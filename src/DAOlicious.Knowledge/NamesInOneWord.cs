@@ -22,7 +22,7 @@ internal static partial class NamesInOneWord
         _ => "ringeltaubenei",
     };
 
-    [GeneratedRegex(@"(?<!\p{L})(?:(?<front>brat|back|koch|fritt?ier|fritt?eusen)[\s-](?<food>(?:fett|öl)e?)|(?<front>(?:wild|feld)hasen)-(?<food>pfeffer)|(?<front>(?:rot|weiß|weiss|port)?wein)-(?<food>(?:sauce|soße|sosse)n?))(?!\p{L})", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    [GeneratedRegex(@"(?<!\p{L})(?:(?<front>brat|back|koch|fritt?ier|fritt?eusen)[\s-](?<food>(?:fett|öl)e?)|(?<front>(?:rot|weiß|weiss|port)?wein)-(?<food>(?:sauce|soße|sosse)n?))(?!\p{L})", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex Hyphenated();
 
     private const string Bird = "(?<bird>wildg(?:ans|änsen?|aensen?)|wildtauben?|ringeltauben?)";
