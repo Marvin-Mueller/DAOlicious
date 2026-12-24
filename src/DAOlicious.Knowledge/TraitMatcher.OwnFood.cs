@@ -130,13 +130,26 @@ public sealed partial class TraitMatcher
     private const string FreeBehind = " glutenfrei";
 
     /// <summary>
-    /// What gluten-free bakes and crumbs may still hold: the wheat starch they may be made of, and in a bread full of
-    /// dried fruit the fructans of the fruit.
+    /// What gluten-free bakes, doughs and crumbs may still hold: the wheat starch they may be made of (pasta is mostly
+    /// maize or rice), and in a bread full of dried fruit the fructans of the fruit.
     /// </summary>
     private FoodTraits KeptWithoutGluten(TraitEntry entry, FoodTraits removed) =>
-        removed.HasFlag(FoodTraits.Gluten) && (entry.Bake || _crumbs.Exists(c => entry.Key.EndsWith(c, StringComparison.Ordinal)))
+        removed.HasFlag(FoodTraits.Gluten)
+        && (entry.Bake || entry.Grain == GrainRole.Dough || IsBreadOrBiscuit(entry) || _crumbs.Exists(c => entry.Key.EndsWith(c, StringComparison.Ordinal)))
             ? entry.Contains & (HoldsDriedFruit(entry) ? FoodTraits.Wheat | FoodTraits.Fructans : FoodTraits.Wheat)
             : FoodTraits.None;
+
+    /// <summary>
+    /// What a dough labelled gluten-free may hold (<see cref="TraitEntry.MayGlutenFree"/>). "Pizzateig aus
+    /// glutenfreier Mehlmischung" is mixed at home: without the fibres of a bought one, but the flour may hold wheat starch.
+    /// </summary>
+    private static FoodTraits GlutenFreeMayOf(TraitEntry entry, string text, FoodTraits removed)
+    {
+        var may = removed.HasFlag(FoodTraits.Gluten) ? entry.MayGlutenFree : FoodTraits.None;
+        return may != FoodTraits.None && FromGlutenFreeFlourRegex().Matches(text).Any(m => m.Groups["dough"].Value.Contains(entry.Key, StringComparison.Ordinal))
+            ? may & FoodTraits.Wheat
+            : may;
+    }
 
     /// <summary>Fruit sugars for sure and possible sulphites: dried fruit, not the fresh apple of an "Apfelschnecke".</summary>
     private static bool HoldsDriedFruit(TraitEntry entry) =>
@@ -225,7 +238,8 @@ public sealed partial class TraitMatcher
                 _ = choices.Add(inBracket);
             }
 
-            var free = isJoiner || isChoice || added.Exists(a => a.Index <= token.Index && token.Index < a.End) ? default : QualifiersIn(folded);
+            var free = isJoiner || isChoice || added.Exists(a => a.Index <= token.Index && token.Index < a.End)
+                || part.Prepared.Any(p => p.Start <= token.Index && token.Index < p.End) ? default : QualifiersIn(folded);
             parenthesis.Add(inBracket);
             words.Add(new(folded, offset, food, bracket, piece, char.IsUpper(token.Value[0]), free,
                 found.Exists(f => pieceStart <= StartOf(f) && StartOf(f) < offset + folded.Length && offset < f.End), opening));
@@ -312,6 +326,9 @@ public sealed partial class TraitMatcher
 
     [GeneratedRegex("^(?:alles|alle|beides|beide|jeweils|saemtliche|saemtliches|komplett)$", RegexOptions.CultureInvariant)]
     private static partial Regex AllOfThemRegex();
+
+    [GeneratedRegex(@"(?<dough>\p{L}+(?:[ -]\p{L}+)?) (?:aus|mit) glutenfrei\p{L}* (?:\p{L}+ )?\p{L}*mehl", RegexOptions.CultureInvariant)]
+    private static partial Regex FromGlutenFreeFlourRegex();
 
     [GeneratedRegex("(?<!panier)mehl(?:mischung|mix)?$", RegexOptions.CultureInvariant)]
     private static partial Regex FlourRegex();

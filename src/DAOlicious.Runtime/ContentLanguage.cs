@@ -37,6 +37,35 @@ public sealed record ContentLanguage(IReadOnlyList<string> Chain, bool SwissSpel
         return Spell(german);
     }
 
+    /// <summary>Ends the language code of a plain-language text among the translations ("de.Plain").</summary>
+    public const string PlainSuffix = ".Plain";
+
+    /// <summary>
+    /// The plain-language version stored next to the translations, or null when this language has
+    /// none. Only a variant of German falls back to German plain: a normal text in the reader's
+    /// language is easier than a plain one in another.
+    /// </summary>
+    public string? PickPlain(IReadOnlyDictionary<string, string>? translations)
+    {
+        if (translations is null)
+        {
+            return null;
+        }
+
+        foreach (var code in Chain)
+        {
+            if (translations.TryGetValue(code + PlainSuffix, out var text) && !string.IsNullOrWhiteSpace(text))
+            {
+                return text;
+            }
+        }
+
+        return (IsOriginal || SwissSpelling)
+            && translations.TryGetValue("de" + PlainSuffix, out var german) && !string.IsNullOrWhiteSpace(german)
+            ? Spell(german)
+            : null;
+    }
+
     /// <summary>German text in the chosen spelling ("ß" → "ss" for Swiss German).</summary>
     public string Spell(string german)
     {

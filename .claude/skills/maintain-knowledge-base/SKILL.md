@@ -38,6 +38,9 @@ Keep the groups and comment headers in the files.
   Derive changes to `sighi-cache.json` only from the list, do not invent them;
   when in doubt, rather do not change it and mention it in the PR.
 - No medical promise in `note` texts ("tolerable according to the list").
+- A new or changed `note` in `substitutions.json` needs its translations and its plain-language
+  versions (`de.Plain`, `en.Plain`, `es.Plain`) in `names.json`; rules in `docs/design/README.md`,
+  "Plain language".
 - Every substitute states in `fixes` what it solves (`Histamine`, `Lactose`, traits such as
   `Milk`, `Gluten`). What the substitute itself brings along, the knowledge base finds via
   its name or `toCanonical`. `"fixes": ["Cooked"]` (alone) marks the cooked form of the same food:
