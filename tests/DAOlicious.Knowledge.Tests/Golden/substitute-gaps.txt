@@ -2287,51 +2287,16 @@ Nickel bohne
 Nickel bohnensprosse
 Nickel borlotti
 Nickel brechbohne
-Nickel brownie
 Nickel buchweizen porridge
 Nickel buschbohne
 Nickel butterbohne
 Nickel cannellini
 Nickel cantucci
 Nickel cashew
-Nickel cashewbutter
-Nickel cashewdrink
 Nickel cashewkern
+Nickel cashewbutter
 Nickel cashewmilch
-Nickel cashewmus
-Nickel cashewnuesse
-Nickel cashewnuss
-Nickel chana dal
-Nickel dal
-Nickel dose
-Nickel dosen
-Nickel dukkah
-Nickel edamame
-Nickel erbse
-Nickel erbsenhack
-Nickel erbsenmehl
-Nickel erbsenmilch
-Nickel erbsenprotein
-Nickel erbsli
-Nickel erdnuesse
-Nickel erdnuessli
-Nickel erdnuss
-Nickel erdnussbutter
-Nickel erdnussmilch
-Nickel falafel
-Nickel fisole
-Nickel frangipane
-Nickel gianduja
-Nickel granola
-Nickel gruene bohne
-Nickel gruene bohnen
-Nickel gyoza dip
-Nickel gyoza sauce
-Nickel gyoza sosse
-Nickel gyozadip
-Nickel gyozasauce
-Nickel gyozasosse
-Nickel hafer
+Nickel cashewdrink
 Nickel hafer brei
 Nickel hafer kleie
 Nickel hafer porridge
@@ -2344,11 +2309,44 @@ Nickel haferkleie
 Nickel haferkleieflocke
 Nickel haferkoerner
 Nickel haferkorn
-Nickel haferobers
 Nickel haferporridge
-Nickel hafersahne
 Nickel haferschrot
 Nickel hafervollkornflocke
+Nickel hirse porridge
+Nickel keniabohne
+Nickel kichererbse
+Nickel pistaziendrink
+Nickel pistazienmilch
+Nickel cashewmus
+Nickel cashewnuesse
+Nickel cashewnuss
+Nickel chana dal
+Nickel dal
+Nickel dose
+Nickel dosen
+Nickel dukkah
+Nickel edamame
+Nickel erbse
+Nickel erbsenhack
+Nickel erbsenprotein
+Nickel erbsenmehl
+Nickel erbsenmilch
+Nickel erbsli
+Nickel erdnuesse
+Nickel erdnuessli
+Nickel erdnuss
+Nickel erdnussbutter
+Nickel erdnussmilch
+Nickel falafel
+Nickel frangipane
+Nickel fisole
+Nickel gianduja
+Nickel granola
+Nickel gruene bohne
+Nickel gruene bohnen
+Nickel hafer
+Nickel haferobers
+Nickel hafersahne
 Nickel halbe baumnuesse
 Nickel halbe baumnuss
 Nickel halbe walnuesse
@@ -2364,7 +2362,6 @@ Nickel haselnussmilch
 Nickel haselnussmus
 Nickel haselnussschnecke
 Nickel heidensterz
-Nickel hirse porridge
 Nickel hoisin
 Nickel hommus
 Nickel houmous
@@ -2375,17 +2372,28 @@ Nickel hummus
 Nickel humus
 Nickel kakao
 Nickel kakaobohne
-Nickel keniabohne
-Nickel kichererbse
 Nickel kichererbsenmehl
 Nickel konserve
 Nickel krokant
 Nickel leckerli
+Nickel masoor dal
+Nickel mung dal
+Nickel porridge
+Nickel prinzessbohne
+Nickel sonnenblumen hack
+Nickel sonnenblumen kern
+Nickel sonnenblumen mus
+Nickel sonnenblumen samen
+Nickel sonnenblumenhack
+Nickel sonnenblumenkern
+Nickel sonnenblumenmus
+Nickel sonnenblumensamen
+Nickel toor dal
+Nickel urad dal
+Nickel zuercherleckerli
 Nickel linse
 Nickel linsenhack
 Nickel linsenmehl
-Nickel linzer torte
-Nickel linzertorte
 Nickel lupine
 Nickel lupinen
 Nickel lupinenmehl
@@ -2393,21 +2401,17 @@ Nickel macadamia
 Nickel macadamianuesse
 Nickel macadamianuss
 Nickel mandel
-Nickel mandel hoernchen
 Nickel mandel schnecke
 Nickel mandelbutter
 Nickel mandeleis
-Nickel mandelhoernchen
 Nickel mandelmehl
 Nickel mandelmilch
 Nickel mandelmus
 Nickel mandelschnecke
 Nickel marzipan
-Nickel masoor dal
 Nickel miso
 Nickel mueesli
 Nickel muesli
-Nickel mung dal
 Nickel natto
 Nickel nattobohne
 Nickel nougat
@@ -2431,44 +2435,29 @@ Nickel pekan
 Nickel pekannuesse
 Nickel pekannuss
 Nickel pistazie
-Nickel pistaziendrink
 Nickel pistazieneis
-Nickel pistazienmilch
 Nickel pizzoccheri
-Nickel porridge
-Nickel prinzessbohne
-Nickel rehruecken kuchen
-Nickel rehrueckenkuchen
 Nickel schoko schnecke
 Nickel schokobohne
-Nickel schokoladen schnecke
 Nickel schokoladenbohne
+Nickel schokoladen schnecke
 Nickel schokoladenschnecke
 Nickel schokoschnecke
-Nickel smarties
 Nickel soja
 Nickel sojabohne
 Nickel sojadrink
 Nickel sojafleisch
 Nickel sojagranulat
 Nickel sojahack
+Nickel sojaprotein
 Nickel sojajoghurt
 Nickel sojamehl
 Nickel sojamilch
 Nickel sojaobers
-Nickel sojaprotein
 Nickel sojasahne
 Nickel sojaschnetzel
 Nickel sojawuerstchen
 Nickel sojawurst
-Nickel sonnenblumen hack
-Nickel sonnenblumen kern
-Nickel sonnenblumen mus
-Nickel sonnenblumen samen
-Nickel sonnenblumenhack
-Nickel sonnenblumenkern
-Nickel sonnenblumenmus
-Nickel sonnenblumensamen
 Nickel spanische nuessli
 Nickel speckbohne
 Nickel stangenbohne
@@ -2481,11 +2470,8 @@ Nickel tofuhack
 Nickel tofuschnitzel
 Nickel tofuwuerstchen
 Nickel tofuwurst
-Nickel toor dal
-Nickel urad dal
 Nickel vanille kipferl
 Nickel vanillekipferl
-Nickel vollkornreiskuchen
 Nickel wachsbohne
 Nickel walnuesse
 Nickel walnuss
@@ -2496,7 +2482,21 @@ Nickel walnussmehl
 Nickel walnussmilch
 Nickel walnussstueck
 Nickel zimtstern
-Nickel zuercherleckerli
+Nickel linzertorte
+Nickel vollkornreiskuchen
+Nickel mandelhoernchen
+Nickel linzer torte
+Nickel mandel hoernchen
+Nickel brownie
+Nickel gyoza dip
+Nickel gyoza sauce
+Nickel gyoza sosse
+Nickel gyozadip
+Nickel gyozasauce
+Nickel gyozasosse
+Nickel rehruecken kuchen
+Nickel rehrueckenkuchen
+Nickel smarties
 
 ## open: No substitute fixes Nightshades for these entries yet.
 Nightshades ajvar
