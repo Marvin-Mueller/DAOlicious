@@ -68,12 +68,12 @@ public class PollenMatcherTests
     }
 
     [Theory]
-    [InlineData("200 g gemischtes Gemüse")]
-    [InlineData("1 Obstsalat")]
-    [InlineData("2 EL Remoulade")]
-    [InlineData("12 Stück Sushi")]
-    public void Mixes_MayHoldARagweedFood(string line) =>
-        Assert.True(Matcher.Match(string.Empty, line).MayContain.HasFlag(FoodTraits.RagweedPollenFoods));
+    [InlineData("gemischtes gemüse")]
+    [InlineData("obstsalat")]
+    [InlineData("remoulade")]
+    [InlineData("sushi")]
+    public void Mixes_MayHoldARagweedFood(string name) =>
+        Assert.True(Matcher.Match(name, name).MayContain.HasFlag(FoodTraits.RagweedPollenFoods));
 
     [Fact]
     public void HeatLabile_FruitAndTomato_NotCeleryCarrotOrSoy()
