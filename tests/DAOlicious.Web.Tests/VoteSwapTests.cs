@@ -10,15 +10,9 @@ public sealed class VoteSwapTests : IDisposable
 {
     private static readonly DateOnly Today = new(2026, 12, 9);
     private static readonly DateTimeOffset Now = new(2026, 12, 9, 17, 0, 0, TimeSpan.Zero);
-    private readonly string _dir = Path.Combine(Path.GetTempPath(), "dao-swap-" + Guid.NewGuid().ToString("N"));
+    private readonly TestDataDir _dir = new("dao-swap-");
 
-    public void Dispose()
-    {
-        if (Directory.Exists(_dir))
-        {
-            Directory.Delete(_dir, recursive: true);
-        }
-    }
+    public void Dispose() => _dir.Dispose();
 
     private static DefaultHttpContext WithCookie(string? value)
     {

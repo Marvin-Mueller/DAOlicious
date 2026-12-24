@@ -14,7 +14,7 @@ namespace DAOlicious.Web.Tests;
 /// <summary>The share key and <c>POST /share/image</c> of the iPhone image Shortcut (ADR 0081).</summary>
 public sealed class ShareImageTests : IDisposable
 {
-    private readonly string _dir = Path.Combine(Path.GetTempPath(), "dao-share-image-" + Guid.NewGuid().ToString("N"));
+    private readonly TestDataDir _dir = new("dao-share-image-");
     private readonly ManualTimeProvider _time = new();
 
     public ShareImageTests()
@@ -28,7 +28,7 @@ public sealed class ShareImageTests : IDisposable
     public void Dispose()
     {
         SqliteConnection.ClearAllPools();
-        Directory.Delete(_dir, recursive: true);
+        _dir.Dispose();
     }
 
     private AccountStore StoreWithAccount()

@@ -21,7 +21,7 @@ namespace DAOlicious.Web.Tests;
 /// </summary>
 public sealed class OpsEndpointTests : IDisposable
 {
-    private readonly string _dir = Path.Combine(Path.GetTempPath(), "dao-ops-" + Guid.NewGuid().ToString("N"));
+    private readonly TestDataDir _dir = new("dao-ops-");
 
     public OpsEndpointTests()
     {
@@ -53,7 +53,7 @@ public sealed class OpsEndpointTests : IDisposable
     public void Dispose()
     {
         SqliteConnection.ClearAllPools();
-        Directory.Delete(_dir, recursive: true);
+        _dir.Dispose();
     }
 
     [Fact]

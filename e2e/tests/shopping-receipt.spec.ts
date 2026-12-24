@@ -1,4 +1,4 @@
-import { test, expect, expectNoHorizontalScroll, afterPost, openDone } from './fixtures';
+import { test, expect, expectNoHorizontalScroll, afterPost, openDone, addOwnLine } from './fixtures';
 
 // Prices from a receipt: from "Note prices", paste a receipt's text, check the prefilled
 // amount and save. The list is shared server state, so only the phone run touches it, and
@@ -14,8 +14,7 @@ test('Shopping list: prices from a pasted receipt', async ({ page }, info) => {
   // Other phone specs clear ticked-off lines; retry the whole step with a fresh line then.
   await expect(async () => {
     await page.goto('/shopping');
-    await page.locator('#shop-add-name').fill(item);
-    await afterPost(page, () => page.locator('form[action="/shopping/own"] button[type=submit]').click());
+    await addOwnLine(page, item);
     await afterPost(page, () => page.locator('.shop-item', { hasText: item }).tap({ timeout: 3_000 }));
 
     await openDone(page);
@@ -66,8 +65,7 @@ test('Shopping list: a picked receipt line is remembered', async ({ page }, info
 
   await expect(async () => {
     await page.goto('/shopping');
-    await page.locator('#shop-add-name').fill(item);
-    await afterPost(page, () => page.locator('form[action="/shopping/own"] button[type=submit]').click());
+    await addOwnLine(page, item);
     await afterPost(page, () => page.locator('.shop-item', { hasText: item }).tap({ timeout: 3_000 }));
     await readReceipt();
 
@@ -113,8 +111,7 @@ test('Shopping list: a receipt line kept as our product', async ({ page }, info)
 
   await expect(async () => {
     await page.goto('/shopping');
-    await page.locator('#shop-add-name').fill(item);
-    await afterPost(page, () => page.locator('form[action="/shopping/own"] button[type=submit]').click());
+    await addOwnLine(page, item);
     await afterPost(page, () => page.locator('.shop-item', { hasText: item }).tap({ timeout: 3_000 }));
     await readReceipt();
     await expect(keep).not.toBeChecked({ timeout: 3_000 });

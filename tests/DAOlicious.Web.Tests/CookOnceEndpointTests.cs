@@ -72,16 +72,10 @@ public sealed partial class MealPlanEndpointsTests
 public sealed class MealPlanLeftoversStoreTests : IDisposable
 {
     private static readonly DateOnly Today = new(2026, 12, 9);
-    private readonly string _dir = Path.Combine(Path.GetTempPath(), "dao-plan-rest-" + Guid.NewGuid().ToString("N"));
+    private readonly TestDataDir _dir = new("dao-plan-rest-");
 
     /// <inheritdoc/>
-    public void Dispose()
-    {
-        if (Directory.Exists(_dir))
-        {
-            Directory.Delete(_dir, recursive: true);
-        }
-    }
+    public void Dispose() => _dir.Dispose();
 
     [Fact]
     public void SetLeftovers_Persists_AndOlderFilesReadAsCookedFresh()

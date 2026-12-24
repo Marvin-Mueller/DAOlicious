@@ -1,4 +1,4 @@
-import { test, expect, afterPost, openItem, type Page } from './fixtures';
+import { test, expect, afterPost, openItem, addOwnLine } from './fixtures';
 import { ownPerson } from './diary-person';
 import { dragFinger, evenly, swipeLeft } from './swipe-left';
 
@@ -50,8 +50,7 @@ test('Shopping: an own line removed offline stays away, undo keeps it, online it
   test.skip(info.project.name !== 'handy', 'one shared list, phone run only');
   const item = `Wischweg ${Date.now()}`;
   await page.goto('/shopping');
-  await page.locator('#shop-add-name').fill(item);
-  await afterPost(page, () => page.locator('form[action="/shopping/own"] button[type=submit]').click());
+  await addOwnLine(page, item);
   const row = page.locator('[data-swipe-remove]', { hasText: item });
   await expect(row).toBeVisible();
   try {
@@ -75,8 +74,7 @@ test('Shopping: the item sheet removes an own line', async ({ page }, info) => {
   test.skip(info.project.name !== 'handy', 'one shared list, phone run only');
   const item = `Blattweg ${Date.now()}`;
   await page.goto('/shopping');
-  await page.locator('#shop-add-name').fill(item);
-  await afterPost(page, () => page.locator('form[action="/shopping/own"] button[type=submit]').click());
+  await addOwnLine(page, item);
   await openItem(page, item);
   await afterPost(page, () => page.locator('#shop-move').getByRole('button', { name: 'Entfernen' }).click());
   await expect(page.locator('#shop-move')).toBeHidden();

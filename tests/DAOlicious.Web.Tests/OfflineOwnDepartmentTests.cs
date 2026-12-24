@@ -10,7 +10,7 @@ public sealed partial class ShoppingEndpointsTests
     {
         var html = await _client.GetStringAsync(new Uri("/shopping", UriKind.Relative));
         using var form = new FormUrlEncodedContent([
-            new("__RequestVerificationToken", TokenPattern().Match(html).Groups[1].Value),
+            new(PageForm.TokenField, PageForm.TokenIn(html)),
             .. fields.Select(f => new KeyValuePair<string, string>(f.Field, f.Value)),
         ]);
         return await _client.PostAsync(new Uri(ShoppingEndpoints.SyncPath, UriKind.Relative), form);

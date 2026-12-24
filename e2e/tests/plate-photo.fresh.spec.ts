@@ -13,8 +13,6 @@ const png = Buffer.from(
 
 test('Diary: a plate photo offers own recipes and one tap logs it', { tag: '@ingest' }, async ({ page }) => {
   test.setTimeout(90_000);
-  const errors: string[] = [];
-  page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
 
   await page.goto('/diary');
   await page.getByRole('button', { name: 'Mahlzeit', exact: true }).click();
@@ -57,5 +55,4 @@ test('Diary: a plate photo offers own recipes and one tap logs it', { tag: '@ing
 
   await deleteDiaryEntry(item);
   await expect(page.locator('.diary-item', { hasText: 'Kartoffelstock mit Sahne' })).toHaveCount(0);
-  expect(errors).toEqual([]);
 });

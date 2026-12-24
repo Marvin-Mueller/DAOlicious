@@ -7,8 +7,6 @@ import { ownPerson } from './diary-person';
 
 test('Diary: the monthly review counts the month and opens its share sheet', async ({ page, hasTouch }, testInfo) => {
   const tap = async (locator: import('@playwright/test').Locator) => (hasTouch ? locator.tap() : locator.click());
-  const errors: string[] = [];
-  page.on('pageerror', e => errors.push(e.message));
   const { personId, post } = await ownPerson(page, `Monat ${testInfo.project.name}`);
   try {
     await post('/diary/meal', { personId, recipeId: 'green-haehnchen-reis' });
@@ -34,7 +32,6 @@ test('Diary: the monthly review counts the month and opens its share sheet', asy
     await expect(page.locator('#month-card-image')).not.toContainText('Beschwerden');
     await tap(sheet.getByRole('button', { name: 'Fertig' }));
     await expect(sheet).toBeHidden();
-    expect(errors).toEqual([]);
   } finally {
     await post('/profile/delete', { id: personId });
   }

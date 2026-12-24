@@ -21,7 +21,7 @@ namespace DAOlicious.Web.Tests;
 public sealed class MealPlanStoreTests : IDisposable
 {
     private static readonly DateOnly Today = new(2026, 12, 9);
-    private readonly string _dir = Path.Combine(Path.GetTempPath(), "dao-plan-" + Guid.NewGuid().ToString("N"));
+    private readonly TestDataDir _dir = new("dao-plan-");
     private readonly MealPlanStore _store;
 
     public MealPlanStoreTests()
@@ -30,13 +30,7 @@ public sealed class MealPlanStoreTests : IDisposable
     }
 
     /// <inheritdoc/>
-    public void Dispose()
-    {
-        if (Directory.Exists(_dir))
-        {
-            Directory.Delete(_dir, recursive: true);
-        }
-    }
+    public void Dispose() => _dir.Dispose();
 
     [Fact]
     public void Missing_File_IsEmptyPlan() => Assert.Empty(_store.GetAll());
@@ -121,7 +115,7 @@ public sealed class MealPlanStoreTests : IDisposable
 /// <summary>Integration tests: plan a recipe for today's people, see the week, shop the week.</summary>
 public sealed partial class MealPlanEndpointsTests : IDisposable
 {
-    private readonly string _dir = Path.Combine(Path.GetTempPath(), "dao-plan-int-" + Guid.NewGuid().ToString("N"));
+    private readonly TestDataDir _dir = new("dao-plan-int-");
     private readonly FakeRecipeQuery _query = new();
     private readonly ProfileStore _people;
     private readonly ShoppingListStore _list;
@@ -156,24 +150,13 @@ public sealed partial class MealPlanEndpointsTests : IDisposable
     {
         _client.Dispose();
         _factory.Dispose();
-        if (Directory.Exists(_dir))
-        {
-            Directory.Delete(_dir, recursive: true);
-        }
+        _dir.Dispose();
     }
-
-    [GeneratedRegex("name=\"__RequestVerificationToken\" value=\"([^\"]+)\"")]
-    private static partial Regex TokenPattern();
 
     private static string Iso(DateOnly day) => day.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
 
-    private async Task<HttpResponseMessage> PostAsync(string page, string action, Dictionary<string, string> fields)
-    {
-        var html = await _client.GetStringAsync(new Uri(page, UriKind.Relative));
-        fields["__RequestVerificationToken"] = TokenPattern().Match(html).Groups[1].Value;
-        using var form = new FormUrlEncodedContent(fields);
-        return await _client.PostAsync(new Uri(action, UriKind.Relative), form);
-    }
+    private Task<HttpResponseMessage> PostAsync(string page, string action, Dictionary<string, string> fields) =>
+        _client.PostFormAsync(page, action, fields);
 
     private Task<HttpResponseMessage> PlanAsync(DateOnly day, string meal = "Dinner") =>
         PostAsync("/recipe/gratin", "/week/plan", new() { ["recipeId"] = "gratin", ["day"] = Iso(day), ["meal"] = meal });

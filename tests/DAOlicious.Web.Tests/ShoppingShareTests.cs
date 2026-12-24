@@ -17,7 +17,7 @@ namespace DAOlicious.Web.Tests;
 /// <summary>Unit tests for the shared link and the page Bring! imports.</summary>
 public sealed class ShoppingShareUnitTests : IDisposable
 {
-    private readonly string _dir = Path.Combine(Path.GetTempPath(), "dao-share-" + Guid.NewGuid().ToString("N"));
+    private readonly TestDataDir _dir = new("dao-share-");
     private readonly ShoppingShareStore _store;
 
     public ShoppingShareUnitTests()
@@ -26,13 +26,7 @@ public sealed class ShoppingShareUnitTests : IDisposable
     }
 
     /// <inheritdoc/>
-    public void Dispose()
-    {
-        if (Directory.Exists(_dir))
-        {
-            Directory.Delete(_dir, recursive: true);
-        }
-    }
+    public void Dispose() => _dir.Dispose();
 
     private static ShoppingLine Line(string name, string qty = "", bool done = false) =>
         new(ShoppingList.KeyOf(name), name, qty, [], [], false, [], done);
@@ -174,9 +168,9 @@ public sealed class ShoppingShareUnitTests : IDisposable
 }
 
 /// <summary>Integration tests: turning the link on and off, the public page behind the token.</summary>
-public sealed partial class ShoppingShareEndpointsTests : IDisposable
+public sealed class ShoppingShareEndpointsTests : IDisposable
 {
-    private readonly string _dir = Path.Combine(Path.GetTempPath(), "dao-share-int-" + Guid.NewGuid().ToString("N"));
+    private readonly TestDataDir _dir = new("dao-share-int-");
     private readonly ShoppingListStore _list;
     private readonly ShoppingShareStore _share;
     private readonly ShareFactory _factory;
@@ -195,24 +189,10 @@ public sealed partial class ShoppingShareEndpointsTests : IDisposable
     {
         _client.Dispose();
         _factory.Dispose();
-        if (Directory.Exists(_dir))
-        {
-            Directory.Delete(_dir, recursive: true);
-        }
+        _dir.Dispose();
     }
 
-    [GeneratedRegex("name=\"__RequestVerificationToken\" value=\"([^\"]+)\"")]
-    private static partial Regex TokenPattern();
-
-    private async Task<HttpResponseMessage> PostAsync(string action)
-    {
-        var html = await _client.GetStringAsync(new Uri("/shopping", UriKind.Relative));
-        using var form = new FormUrlEncodedContent(new Dictionary<string, string>
-        {
-            ["__RequestVerificationToken"] = TokenPattern().Match(html).Groups[1].Value,
-        });
-        return await _client.PostAsync(new Uri(action, UriKind.Relative), form);
-    }
+    private Task<HttpResponseMessage> PostAsync(string action) => _client.PostFormAsync("/shopping", action, []);
 
     [Fact]
     public async Task CreateLink_ShowsBringButton_AndPublicPageListsOpenItems()

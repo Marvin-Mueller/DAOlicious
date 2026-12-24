@@ -8,7 +8,7 @@ namespace DAOlicious.Web.Tests;
 /// <summary>Pictures per step (docs/features/step-media.md): shown in the cooking mode, marked on the recipe page.</summary>
 public sealed class CookStepMediaTests : IDisposable
 {
-    private readonly string _dir = Path.Combine(Path.GetTempPath(), "dao-step-media-" + Guid.NewGuid().ToString("N"));
+    private readonly TestDataDir _dir = new("dao-step-media-");
     private readonly FakeRecipeQuery _query = new();
     private readonly ProfileTestFactory _factory;
 
@@ -35,10 +35,7 @@ public sealed class CookStepMediaTests : IDisposable
     public void Dispose()
     {
         _factory.Dispose();
-        if (Directory.Exists(_dir))
-        {
-            Directory.Delete(_dir, recursive: true);
-        }
+        _dir.Dispose();
     }
 
     private async Task<string> Get(string path)

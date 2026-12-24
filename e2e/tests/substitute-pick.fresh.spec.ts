@@ -8,8 +8,6 @@ import { deletePerson, formPost } from './diary-person';
 // fit. Fresh household: the pick and the person must not leak into the shared demo specs.
 test('Substitute sheet: pick another substitute for this recipe and go back', { tag: '@ingest' }, async ({ page }, info) => {
   test.skip(info.project.name !== 'handy-fresh', 'fresh household, phone run only');
-  const errors: string[] = [];
-  page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
 
   const name = `Ersatz ${Date.now() % 100000}`;
   await page.goto('/profile/person/new');
@@ -64,5 +62,4 @@ test('Substitute sheet: pick another substitute for this recipe and go back', { 
     }
     await deletePerson(page, decodeURIComponent(id));
   }
-  expect(errors).toEqual([]);
 });

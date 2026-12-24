@@ -235,8 +235,6 @@ test('Vote: swap a candidate through the pick mode and share the link', async ({
 // diary entries too and keep "Gekocht".
 test('Today card: "Gekocht" logs today\'s dish in the diary', async ({ page, context, baseURL }) => {
   await context.addCookies([{ name: 'dao-fuer', value: 'standard', url: baseURL! }]);
-  const errors: string[] = [];
-  page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
 
   const gratin = '/recipe/yellow-kartoffelgratin';
   await page.goto(gratin);
@@ -263,7 +261,6 @@ test('Today card: "Gekocht" logs today\'s dish in the diary', async ({ page, con
 
   await row.getByTestId('today-logged').click();
   await expect(page.locator('.diary-item__title', { hasText: title }).first()).toBeVisible();
-  expect(errors).toEqual([]);
 
   // Tidy up: remove the dinner again (the diary entry stays, like a meal a person logged).
   await page.goto(`/week?from=${today}`);

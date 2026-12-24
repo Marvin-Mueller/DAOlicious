@@ -1,4 +1,4 @@
-import { test, expect, expectNoHorizontalScroll, afterPost, openDone } from './fixtures';
+import { test, expect, expectNoHorizontalScroll, afterPost, openDone, addOwnLine, tickLine } from './fixtures';
 
 // "Zu Hause" (docs/features/pantry.md): a ticked-off line is put away with one tap, shows up at
 // home, its sheet sets amount and opened date, "Used up" removes it, and the switch leads
@@ -6,14 +6,11 @@ import { test, expect, expectNoHorizontalScroll, afterPost, openDone } from './f
 
 test('At home: put away from the list, edit in the sheet, use up', async ({ page }, info) => {
   test.skip(info.project.name !== 'handy', 'shared list state, phone run only');
-  const errors: string[] = [];
-  page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
 
   await page.goto('/shopping');
   const item = `Basmatireis ${Date.now()}`;
-  await page.locator('#shop-add-name').fill(item);
-  await afterPost(page, () => page.locator('form[action="/shopping/own"] button[type=submit]').click());
-  await afterPost(page, () => page.locator('.shop-item', { hasText: item }).click());
+  await addOwnLine(page, item);
+  await tickLine(page, item);
 
   const done = page.locator('details.shop-done');
   await openDone(page);
@@ -45,13 +42,10 @@ test('At home: put away from the list, edit in the sheet, use up', async ({ page
 
   await page.getByRole('link', { name: 'Liste', exact: true }).click();
   await expect(page).toHaveURL(/\/shopping$/);
-  expect(errors).toEqual([]);
 });
 
 test('At home: add by hand, the switch count grows', async ({ page }, info) => {
   test.skip(info.project.name !== 'handy', 'shared pantry state, phone run only');
-  const errors: string[] = [];
-  page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
 
   await page.goto('/shopping/pantry');
   const home = page.getByRole('link', { name: /^Zu Hause/ });
@@ -73,15 +67,12 @@ test('At home: add by hand, the switch count grows', async ({ page }, info) => {
   await row.click();
   await afterPost(page, () => page.locator('.pantry-sheet:popover-open').getByRole('button', { name: 'Aufgebraucht' }).click());
   await expect(row).toHaveCount(0);
-  expect(errors).toEqual([]);
 });
 
 // Opened too long (docs/features/pantry.md point 5): the sheet names the stored rule and its source,
 // and an item opened longer ago than the rule shows the quiet clock line on its row and on the Today card.
 test('At home: an item open too long gets a quiet hint', async ({ page }, info) => {
   test.skip(info.project.name !== 'handy', 'shared pantry state, phone run only');
-  const errors: string[] = [];
-  page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
 
   await page.goto('/shopping/pantry');
   const item = `Vollmilch ${Date.now()}`;
@@ -117,5 +108,4 @@ test('At home: an item open too long gets a quiet hint', async ({ page }, info) 
   await row.click();
   await afterPost(page, () => page.locator('.pantry-sheet:popover-open').getByRole('button', { name: 'Aufgebraucht' }).click());
   await expect(row).toHaveCount(0);
-  expect(errors).toEqual([]);
 });

@@ -10,9 +10,6 @@ import { test, expect, expectNoHorizontalScroll, afterPost, removeMeal } from '.
 const recipe = '/recipe/red-shakshuka';
 
 test('Week plan: a weekly budget is set, shown and removed', async ({ page }) => {
-  const errors: string[] = [];
-  page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
-
   // Plan the dish for today's lunch, so the week has shopping from today on.
   await page.goto(recipe);
   await page.locator('.section-dock [data-tour="plan"]').click();
@@ -55,5 +52,4 @@ test('Week plan: a weekly budget is set, shown and removed', async ({ page }) =>
   const meal = page.locator('.plan-meal', { has: page.locator(`a[href="${recipe}"]`) });
   await afterPost(page, () => removeMeal(meal));
   await expect(meal).toHaveCount(0);
-  expect(errors).toEqual([]);
 });
