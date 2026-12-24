@@ -46,9 +46,10 @@ public sealed class ImportJobScheduler : IImportJobScheduler
     }
 
     /// <summary>
-    /// Waits until no other ingest process runs, and holds the turn until the result is
-    /// disposed. Two of them next to the web app nearly fill the small machine (ADR 0003), so
-    /// what starts one outside this queue takes a turn as well.
+    /// Waits until nobody else holds the turn, and holds it until the result is disposed. Two
+    /// ingest processes next to the web app nearly fill the small machine (ADR 0003), so what
+    /// starts one outside this queue takes a turn as well. The market search does not: a person
+    /// waits for it on the page, and <see cref="MemoryGuard"/> stops it when memory runs low.
     /// </summary>
     public async Task<IDisposable> TakeTurnAsync(CancellationToken ct)
     {

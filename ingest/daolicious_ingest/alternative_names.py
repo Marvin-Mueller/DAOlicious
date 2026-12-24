@@ -1,0 +1,112 @@
+"""The food behind "oder" ("oder 1 Dose Kichererbsen aus dem Glas"), told apart from a mere note."""
+
+from __future__ import annotations
+
+import re
+from collections.abc import Callable
+
+from daolicious_ingest.alternative_notes import (
+    PACK_OR_MEDIUM_RE,
+    UNREAD_OPENING_RE,
+    says_no_food,
+    without_opening,
+)
+from daolicious_ingest.departments import OTHER, department_of
+from daolicious_ingest.describing_words import only_describes
+from daolicious_ingest.either_or import NOT_A_FOOD, named_foods, names_one_food
+
+_CAPITAL_RE = re.compile(r"[A-ZÄÖÜ]")
+_INNER_BRACKET_RE = re.compile(r"\s*\([^()]*\)")
+# "ein kleines Stück Butter" is an amount like "1 kleines Stück Butter"; "ein paar" is read later.
+_ARTICLE = r"ein(?:e[mnrs]?)?\s+"
+_WORDED_AMOUNTS = (
+    (re.compile(rf"{_ARTICLE}bisschen\s+", re.IGNORECASE), ""),
+    (re.compile(rf"{_ARTICLE}halbe[nrs]?\s+", re.IGNORECASE), "1/2 "),
+    (
+        re.compile(
+            rf"{_ARTICLE}(?:(?:gut|kräftig|ordentlich)e[nrs]?\s+)?(?!paar\b)", re.IGNORECASE
+        ),
+        "1 ",
+    ),
+)
+_NUMBER = r"[\d½¼¾⅓⅔][\d½¼¾⅓⅔.,/]*"
+# Amounts the line parser reads only in part: "1 bis 2 EL", "2 x 400 g", "1 Dose à 400 g",
+# "etwas Miso", "1 Schluck Rotwein". "etwas mehr" is no amount of a food.
+_AMOUNT_IN_FRONT_RE = re.compile(
+    rf"{_NUMBER}\s*(?:bis|[-\u2013x\u00d7])\s*(?=\d)"
+    rf"|{_NUMBER}\s+\w+\s+(?:à|zu(?:\s+je)?)\s+(?:(?:ca\.?|je)\s+)?(?=\d)"
+    r"|etwas\s+(?!mehr\b|weniger\b|ander|ähnlich)"
+    rf"|(?:{_NUMBER}\s+)?(?:schluck|stückchen)\s+",
+    re.IGNORECASE,
+)
+_SPACED_FRACTION_RE = re.compile(r"(?<=\d)\s*/\s*(?=\d)")
+# Where the words about the food begin: "Kichererbsen | aus der Dose", "Schokolade | mit Nüssen".
+_BEHIND_FOOD_RE = re.compile(r"\s+(?=(?:aus|in|im|mit|vom|von|nach|ohne|am)\s)")
+# "1 ganz reife Tomate" is a food, unlike "(oder ganz)".
+_HOW_RIPE = frozenset({"ganz", "halb"})
+_MAX_WORDS_BEHIND = 4
+# How much a pack holds is no food: "oder Füllmenge 400 g".
+_PACK_SIZE_RE = re.compile(r"(?:füllmenge|(?:abtropf|füll|netto|brutto)gewicht)\W*")
+
+
+def alternative_name(text: str, name_of: Callable[[str], str]) -> str | None:
+    """The canonical name of the food behind "oder", or None when *text* names no food.
+
+    None for "mehr", "1 Prise mehr", "nach Belieben", for the same food in another state
+    ("getrocknet", "TK") and for a choice of its own or a sentence.
+    """
+    text = without_opening(_SPACED_FRACTION_RE.sub("/", text.strip()))
+    text = _without_half_read_amount(_with_number(text))
+    words = text.lower().split()
+    if not words or words[0] in NOT_A_FOOD or _PACK_SIZE_RE.fullmatch(words[0]):
+        return None
+    name = name_of(text)
+    # "200 g andere Nudeln" is as open as "andere Nudeln", and "Hafer-" is half a word.
+    if not name or name.split()[0] in NOT_A_FOOD - _HOW_RIPE or name.endswith("-"):
+        return None
+    if says_no_food(name):
+        return None
+    if UNREAD_OPENING_RE.fullmatch(name):
+        return name
+    # "Gemüse-/Hühnerbrühe" and "Gemüse- und Hühnerbrühe" are one alternative of two foods: each
+    # must be a food.
+    names = [name] if " oder " in text else named_foods(name)
+    if all(names_one_food(n) for n in names) or _is_described_food(text, name):
+        return name
+    return None
+
+
+def _with_number(text: str) -> str:
+    """ "eine halbe Dose Mais" as "1/2 Dose Mais"."""
+    for worded, number in _WORDED_AMOUNTS:
+        if said := worded.match(text):
+            return number + text[said.end() :]
+    return text
+
+
+def _without_half_read_amount(text: str) -> str:
+    amount = _AMOUNT_IN_FRONT_RE.match(text)
+    return text[amount.end() :] if amount else text
+
+
+def _is_described_food(text: str, name: str) -> bool:
+    """Whether a longer *name* is one food with words about it: "fein gehackte getrocknete
+    tomaten", "kichererbsen aus der dose", not "reste vom vortag verwenden"."""
+    food, *behind = _BEHIND_FOOD_RE.split(name, maxsplit=1)
+    words = food.split()
+    while len(words) > 1 and only_describes(words[0]):
+        words = words[1:]
+    # "fertig gekocht aus dem Beutel" is the food in front, only bought another way.
+    if not names_one_food(" ".join(words)) or only_describes(words[-1]):
+        return False
+    if not behind:
+        return True
+    in_front = _INNER_BRACKET_RE.sub("", text).split(",")[0].split()
+    if not in_front:
+        return False
+    last = in_front[-1]
+    return len(behind[0].split()) <= _MAX_WORDS_BEHIND and (
+        _CAPITAL_RE.match(last) is not None
+        or PACK_OR_MEDIUM_RE.fullmatch(last) is not None
+        or (_CAPITAL_RE.search(text) is None and department_of(words[-1]) != OTHER)
+    )

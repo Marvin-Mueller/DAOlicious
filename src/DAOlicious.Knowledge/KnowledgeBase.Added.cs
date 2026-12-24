@@ -168,16 +168,28 @@ public sealed partial class KnowledgeBase
     /// its name warns: "Butter oder Margarine ohne Salz, mit Tomaten" keeps the tomatoes whichever fat is taken.
     /// </summary>
     private IReadOnlyList<Substitution> KeepingHistamineOutsideName(
-        IReadOnlyList<Substitution> swaps, string canonicalName, string rawText, CookingContext context)
-    {
-        if (!rawText.Contains("ohne", StringComparison.OrdinalIgnoreCase) || neutral.IsNonFood(canonicalName))
-        {
-            return swaps;
-        }
+        IReadOnlyList<Substitution> swaps, string canonicalName, string rawText, CookingContext context) =>
+        !rawText.Contains("ohne", StringComparison.OrdinalIgnoreCase) || neutral.IsNonFood(canonicalName)
+            ? swaps
+            : KeepingHistamineOf(OutsideName(canonicalName, rawText).Select(a => a.Name), swaps, context);
 
-        var warning = OutsideName(canonicalName, rawText)
-            .Where(a => HistaminesIn(a.Name).Rated.Exists(h => h.Class != ToleranceClass.WellTolerated))
-            .Select(a => SingleSubstitutions(a.Name, a.Name, context).Select(s => s.ToDisplay).ToHashSet(StringComparer.OrdinalIgnoreCase))
+    /// <summary>
+    /// The same for what the name itself adds: "Walnüsse mit oder ohne Rotwein" may still hold the wine when the nuts are
+    /// swapped, and swapping the wine leaves the nuts.
+    /// </summary>
+    private IReadOnlyList<Substitution> KeepingHistamineInName(IReadOnlyList<Substitution> swaps, string canonicalName, CookingContext context) =>
+        swaps.Count > 0 && TraitMatcher.AddedApart(AddingWords.Respell(canonicalName)) is { } parts
+            ? KeepingHistamineOf(parts.Added.Select(a => a.Name).Prepend(parts.Food), swaps, context)
+            : swaps;
+
+    /// <summary>A swap that settles the histamine of a food itself is a swap for that food, any other leaves it in the dish.</summary>
+    private IReadOnlyList<Substitution> KeepingHistamineOf(IEnumerable<string> foods, IReadOnlyList<Substitution> swaps, CookingContext context)
+    {
+        var warning = foods
+            .Where(food => HistaminesIn(food).Rated.Exists(h => h.Class != ToleranceClass.WellTolerated))
+            .Select(food => SingleSubstitutions(food, food, context)
+                .Where(s => s.Fixes is null or { Histamine: true })
+                .Select(s => s.ToDisplay).ToHashSet(StringComparer.OrdinalIgnoreCase))
             .ToList();
         return warning.Count == 0 ? swaps : [.. swaps
             .Select(s => warning.Exists(own => !own.Contains(s.ToDisplay)) ? KeepingHistamine(s) : s)
