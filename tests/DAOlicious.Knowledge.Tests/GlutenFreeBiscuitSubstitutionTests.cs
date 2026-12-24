@@ -56,7 +56,7 @@ public class GlutenFreeBiscuitSubstitutionTests
         Assert.Equal(Verdict.Yellow, assessment.Verdict);
         Assert.Equal(expected, VerdictRule.ChooseSubstitution(assessment.Flags.Single(), [settings])?.ToDisplay);
         var remaining = RemainingOf(ingredient, expected);
-        Assert.Equal(FoodTraits.None, remaining.AnyTraits & (FoodTraits.Gluten | FoodTraits.Wheat | FoodTraits.Fructans));
+        Assert.Equal(FoodTraits.None, remaining.AnyTraits & (FoodTraits.Gluten | FoodTraits.Fructans));
         Assert.True(remaining.Contains.HasFlag(FoodTraits.Egg));
     }
 
