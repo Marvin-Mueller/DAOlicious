@@ -618,8 +618,8 @@ Butter zum Ausbraten                   => Milk ; -
 200 g Toor Dal                           => Gos, Legumes, Nickel ; AllPulses
 200 g Dal                                => Gos, Legumes, Lentil, Nickel ; Pea, Chickpea, Bean
 1 Dose Kicher-Erbsen (400 g)             => Legumes, Chickpea, Gos, Nickel ; -
-250 g Kicher Erbsen                      => Legumes, Chickpea, Gos ; -
-Kicher-Erbsen (30%)                      => Legumes, Chickpea, Gos ; -
+250 g Kicher Erbsen                      => Legumes, Chickpea, Gos, Nickel ; -
+Kicher-Erbsen (30%)                      => Legumes, Chickpea, Gos, Nickel ; -
 100 g Kicher-Erbsenmehl                  => Gos, Legumes, Chickpea, Nickel ; -
 200 g Soja-Bohnen                        => Soy, Gos, Nickel, BirchPollenFoods ; -
 200 g Soja Bohnen                        => Soy, Gos, Nickel, BirchPollenFoods ; -
@@ -788,8 +788,8 @@ Currypulver ohne Bockshornklee           => Salicylates ; Celery, Mustard, Night
 100 g Pflanzenkäse, gerieben           => - ; TreeNuts, AllNutKinds, Soy, BirchPollenFoods
 
 # --- seed and coconut swaps for nuts, peanut, sesame and soy (SEED) ---
-100 g Sonnenblumenkerne, gemahlen      => - ; -
-3 EL Sonnenblumenkernmus               => - ; -
+100 g Sonnenblumenkerne, gemahlen      => Nickel ; -
+3 EL Sonnenblumenkernmus               => Nickel ; -
 2 EL Kokos-Aminos                      => - ; -
 2 EL Kokosaminos                       => - ; -
 3 EL Kürbiskerne, geröstet            => - ; -
@@ -1994,7 +1994,7 @@ Butter, Schnecken                      => Milk ; -
 
 # A pack or state behind the food, and meat by how it is kept
 400 g Tomaten aus der Dose             => Nightshades, GrassPollenFoods, Nickel ; - ; H=Avoid
-400 g Kichererbsen aus dem Glas        => Gos, Legumes, Chickpea ; - ; H=Avoid
+400 g Kichererbsen aus dem Glas        => Gos, Legumes, Chickpea, Nickel ; - ; H=Avoid
 50 g Pilze getrocknet                  => Mannitol ; - ; H=Avoid
 500 g Kartoffeln gekocht               => Nightshades ; - ; H=WellTolerated
 100 g Mandeln geröstet und gesalzen    => TreeNuts, Nickel, Almond ; - ; H=Uncertain
@@ -2041,7 +2041,7 @@ Butter, Schnecken                      => Milk ; -
 300 g Tofu-Hackfleisch-Suppe           => Soy, Nickel, BirchPollenFoods, Meat ; MammalMeat, Pork
 300 g Quorn-Hackfleisch-Mischung       => Egg, Meat ; Gluten, Wheat, Milk, MammalMeat, Pork
 1 Tofu-Hackbraten                      => Soy, Nickel, BirchPollenFoods ; Gluten, Wheat, Egg, Milk
-100 g Sonnenblumenhack                 => - ; -
+100 g Sonnenblumenhack                 => Nickel ; -
 3 EL Hefeflocken                       => - ; Gluten, Wheat
 3 EL Hefe-Flocken                      => - ; Gluten, Wheat
 3 EL Hefe - Flocken                    => - ; Gluten, Wheat
@@ -2261,3 +2261,16 @@ Reis, gefüllt mit Tomaten              => Nightshades, GrassPollenFoods ; - ; H
 200 g Tofu Hackfleisch vom Weiderind    => Soy, Nickel, BirchPollenFoods, Meat ; MammalMeat, Pork
 4 Würstchen aus Soja                    => Soy, Nickel, BirchPollenFoods ; Gluten, Wheat, Egg, Milk
 4 Würstchen (aus Soja)                  => Soy, Nickel, BirchPollenFoods ; Gluten, Wheat, Egg, Milk
+
+# --- nickel in chickpeas, thin green beans, bean sprouts and sunflower seeds (NI) ---
+250 g getrocknete Kichererbsen         => Gos, Legumes, Chickpea, Nickel ; -
+250 g Kicher-Erbsen                    => Gos, Legumes, Chickpea, Nickel ; -
+300 g Keniabohnen                      => Legumes, Bean, Nickel ; -
+300 g Prinzessbohnen                   => Legumes, Bean, Nickel ; -
+100 g Bohnensprossen                   => Legumes, Bean, Nickel ; -
+2 EL geröstete Sonnenblumenkerne       => Nickel ; -
+2 EL Sonnenblumen-Kerne                => Nickel ; -
+50 g Haferflocken, Sonnenblumenkerne   => Gluten, Nickel ; -
+2 EL Sonnenblumenöl                    => - ; -
+2 EL Sonnenblumenkernöl                => - ; -
+200 g Salat ohne Sonnenblumenkerne     => - ; -
