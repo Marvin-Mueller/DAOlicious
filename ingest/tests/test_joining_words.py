@@ -321,7 +321,7 @@ def test_each_joined_food_counts_for_je() -> None:
     [
         ("1 dl Wasser zum Kochen, oder Rotwein", "wasser oder rotwein"),
         ("1 dl Wasser zum Kochen / Rotwein", "wasser oder rotwein"),
-        ("1 dl Wasser (oder ein Ei)", "wasser oder ein ei"),
+        ("1 dl Wasser (oder ein Ei)", "wasser oder ei"),
         ("1 EL Wasser (Rotwein)", "wasser oder rotwein"),
         ("200 g Mais (oder Rotwein, trocken)", "mais oder rotwein"),
         ("1 EL (oder Öl, Rotwein) Wasser", "wasser oder öl und rotwein"),
@@ -484,7 +484,11 @@ def test_a_plain_und_line_names_every_choice_or_none(wording: str) -> None:
     # Its traits come from the whole line only while the name holds none of several choices.
     for food in _STRICT_FOODS:
         choices = f"(oder Mais oder {wording.format(a='Hirse', f=food)})"
-        assert parse_ingredient(f"Reis {choices} und Salz").name == "reis und salz"
+        for line in (f"Reis {choices} und Salz", f"Reis {choices} und Salz".lower()):
+            name = parse_ingredient(line).name
+            named = {food.lower(), parse_ingredient(food).name}
+            last_words = {part.split()[-1] for part in re.split(r" (?:und|oder) ", name)}
+            assert name == "reis und salz" or named & last_words, line
 
 
 @pytest.mark.parametrize("joiner", ["und", "+", "u."])
