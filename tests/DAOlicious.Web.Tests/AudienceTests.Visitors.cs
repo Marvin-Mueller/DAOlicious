@@ -16,7 +16,7 @@ public sealed partial class AudienceEndpointsTests
     [Fact]
     public async Task NewPerson_FromTodayFor_JoinsTheSignedInPersonAlone_WhoKeepsStartingAlone()
     {
-        using var signedIn = SignedInAs(LactoseOnly.Id);
+        await using var signedIn = SignedInAs(LactoseOnly.Id);
 
         using var resp = await SaveNewPerson("?today=1&returnUrl=%2F", party: null, signedIn);
 
@@ -33,7 +33,7 @@ public sealed partial class AudienceEndpointsTests
     public async Task NewPerson_FromTodayFor_LeavesTheHouseholdGroupOfASignedInPersonAsItIs()
     {
         var home = _groups.Save(null, "Haushalt", [ProfileStore.DefaultId, LactoseOnly.Id], isDefault: true);
-        using var signedIn = SignedInAs(LactoseOnly.Id);
+        await using var signedIn = SignedInAs(LactoseOnly.Id);
 
         using var resp = await SaveNewPerson("?today=1&returnUrl=%2F", party: null, signedIn);
 
