@@ -1,0 +1,63 @@
+/* ---------------------------------------------------------------------------
+   Shopping list (/shopping): add field, tappable rows with a round check,
+   swap/warn notes in the verdict tones. Recipe page: full-width call to action.
+--------------------------------------------------------------------------- */
+.shop-cta { margin-top: var(--space-4); }
+.shop-add { display: flex; gap: var(--space-2); margin-block: var(--space-4); }
+.shop-add__btn { flex-shrink: 0; width: 3rem; min-height: 3rem; padding: 0; }
+.shop-list form { display: block; }
+.shop-item {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-3);
+    width: 100%;
+    min-height: var(--tap-min);
+    padding: var(--space-3) 0;
+    border: 0;
+    background: transparent;
+    color: var(--color-text);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+.shop-item:active { background: var(--color-overlay); }
+.shop-item__check {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 1.5rem;
+    height: 1.5rem;
+    margin-top: 1px;
+    border: 2px solid var(--color-control-line);
+    border-radius: var(--radius-small);
+}
+.shop-item__check .icon { width: 1rem; height: 1rem; }
+.shop-item:not(.shop-item--done) .shop-item__check .icon { visibility: hidden; }
+.shop-item--done .shop-item__check { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-on-accent); }
+.shop-item__body { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-2); min-width: 0; }
+.shop-item__name { font-weight: var(--weight-medium); overflow-wrap: anywhere; }
+.shop-item__qty { color: var(--color-text-2); font: var(--type-subhead); }
+/* A line of the shopping list: the name alone, amount and dish on a quiet line below (prototype). */
+.shop-item--line :is(.shop-item__name, .shop-item__qty) { flex-basis: 100%; overflow-wrap: anywhere; }
+.shop-item--line .shop-item__note--product { min-width: 0; max-width: 100%; }
+.shop-item--done .shop-item__name { color: var(--color-text-2); text-decoration: line-through; }
+.shop-item__note {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    flex-basis: 100%;
+    font: var(--type-footnote);
+}
+.shop-item__note .icon { width: 1rem; height: 1rem; flex-shrink: 0; }
+.shop-item__note--swap { color: var(--color-warn); }
+.shop-item__note--warn { color: var(--color-stop); }
+.shop-done__summary, .shop-more > summary { cursor: pointer; list-style: none; }
+.shop-done { margin-top: var(--space-6); }
+.shop-done__summary { font-weight: var(--weight-strong); min-height: var(--tap-min); display: flex; align-items: center; gap: var(--space-2); }
+.shop-done__chevron { width: 1.25rem; height: 1.25rem; color: var(--color-text-2); transition: transform var(--dur) var(--ease); }
+.shop-done[open] .shop-done__chevron { transform: rotate(180deg); }
+.shop-done__summary::-webkit-details-marker, .shop-more > summary::-webkit-details-marker { display: none; }
+.shop-more { margin-top: var(--space-3); }
+.shop-more .hint { margin: var(--space-2) 0; }
+.shop-bring { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin-top: var(--space-3); }

@@ -6,14 +6,15 @@ namespace DAOlicious.Web.Appearance;
 /// Stylesheets and scripts every page loads, found in wwwroot instead of listed by hand in
 /// App.razor, so a feature adds its own <c>css/x.css</c> or <c>js/x.js</c> without editing a
 /// shared file (ADR 0023). Subfolders (<c>css/pages/</c>, <c>js/pages/</c>) are left out: their
-/// files load only on the pages that ask for them. Fixed frame: tokens and the base styles first, print last;
+/// files load only on the pages that ask for them. Fixed frame: tokens and the base styles
+/// (<c>css/base/</c>, numbered) first, print last;
 /// <c>js/app.js</c> (defines <c>window.dao</c>) and <c>js/outbox.js</c> (used by the instant
 /// actions and the shopping list) before the feature scripts. The rest in name order.
 /// Read once at startup.
 /// </summary>
 public static class PageAssets
 {
-    private static readonly string[] FirstStyles = ["css/tokens.css", "app.css"];
+    private const string FirstStyle = "css/tokens.css";
     private const string LastStyle = "css/print.css";
     private static readonly string[] FirstScripts = ["js/app.js", "js/outbox.js"];
 
@@ -26,12 +27,13 @@ public static class PageAssets
     /// <summary>Scripts in load order, after blazor.web.js (paths relative to wwwroot).</summary>
     public static IReadOnlyList<string> Scripts(IFileProvider webRoot) => Load(webRoot).Scripts;
 
-    /// <summary>Orders the files of css/ and js/ (pure, for tests).</summary>
-    public static (IReadOnlyList<string> Styles, IReadOnlyList<string> Scripts) Order(IEnumerable<string> css, IEnumerable<string> js)
+    /// <summary>Orders the files of css/base/, css/ and js/ (pure, for tests).</summary>
+    public static (IReadOnlyList<string> Styles, IReadOnlyList<string> Scripts) Order(IEnumerable<string> baseCss, IEnumerable<string> css, IEnumerable<string> js)
     {
-        var styles = css.Select(n => "css/" + n).Where(p => !FirstStyles.Contains(p) && p != LastStyle).Order(StringComparer.Ordinal);
+        var baseStyles = baseCss.Select(n => "css/base/" + n).Order(StringComparer.Ordinal);
+        var styles = css.Select(n => "css/" + n).Where(p => p is not (FirstStyle or LastStyle)).Order(StringComparer.Ordinal);
         var scripts = js.Select(n => "js/" + n).Where(p => !FirstScripts.Contains(p)).Order(StringComparer.Ordinal);
-        return ([.. FirstStyles, .. styles, LastStyle], [.. FirstScripts, .. scripts]);
+        return ([FirstStyle, .. baseStyles, .. styles, LastStyle], [.. FirstScripts, .. scripts]);
     }
 
     private static (IReadOnlyList<string> Styles, IReadOnlyList<string> Scripts) Load(IFileProvider webRoot)
@@ -39,7 +41,7 @@ public static class PageAssets
         ArgumentNullException.ThrowIfNull(webRoot);
         lock (Gate)
         {
-            return _cached ??= Order(Names(webRoot, "css", ".css"), Names(webRoot, "js", ".js"));
+            return _cached ??= Order(Names(webRoot, "css/base", ".css"), Names(webRoot, "css", ".css"), Names(webRoot, "js", ".js"));
         }
     }
 

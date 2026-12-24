@@ -55,4 +55,3 @@
 .nutri__table thead th { padding-block: 0; font: var(--type-footnote); color: var(--color-text-2); }
 .nutri__share { width: 4.5rem; color: var(--color-text-2); }
 .nutri__sub th { padding-inline-start: var(--space-4); font-weight: var(--weight-regular); color: var(--color-text-2); }
-.nutri__note { margin-top: var(--space-3); }
