@@ -91,6 +91,24 @@ public class RecipeScorerTests
     private static RecipeIngredient Ing(string name, StructuralRole role) =>
         new(RawText: name, CanonicalName: name, Amount: null, Role: role);
 
+    /// <summary>A name with two meanings is looked up as the food the recipe makes of it; the flag keeps the name.</summary>
+    [Theory]
+    [InlineData("nudel", LactoseLoad.High)]
+    [InlineData(null, LactoseLoad.Low)]
+    [InlineData(" ", LactoseLoad.Low)]
+    public void RatedAs_IsLookedUp_AndTheFlagKeepsTheName(string? ratedAs, LactoseLoad expected)
+    {
+        var low = new IntoleranceProfile(new HistamineProfile(ToleranceClass.WellTolerated, HistamineMechanisms.None, false), new LactoseProfile(LactoseLoad.Low));
+        var scorer = MakeScorer(
+            profileMap: new() { ["hörnchen"] = low, ["nudel"] = Profiles.HighLactose() },
+            subMap: new() { ["nudel"] = Subs.Lactose("nudel") });
+
+        var flag = Assert.Single(scorer.CollectFlags([Ing("hörnchen", StructuralRole.Supporting) with { RatedAs = ratedAs }]));
+
+        Assert.Equal((expected, "hörnchen"), (flag.Lactose, flag.CanonicalName));
+        Assert.Equal(ratedAs == "nudel", flag.SuggestedSubstitution is not null);
+    }
+
     /// <summary>No relevant load => Green, HasUnfixableCore=false, no flags.</summary>
     [Fact]
     public void NoRelevantLoad_ReturnsGreen()

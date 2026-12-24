@@ -117,8 +117,8 @@ public class PastrySwapTests
         using var stream = typeof(TraitMatcher).Assembly.GetManifestResourceStream("DAOlicious.Knowledge.data.traits.json")!;
         using var json = JsonDocument.Parse(stream, new JsonDocumentOptions { CommentHandling = JsonCommentHandling.Skip, AllowTrailingCommas = true });
         var silent = json.RootElement.GetProperty("entries").EnumerateArray()
-            .Where(e => e.TryGetProperty("contains", out var c) && c.EnumerateArray().Any(t => t.GetString() == "Wheat"))
-            .Where(e => !e.TryGetProperty("grain", out var g) || g.GetString() == "Dough")
+            .Where(e => e.TryGetProperty("contains", out var c) && c.EnumerateArray().Any(t => t.GetString() == "Wheat")
+                && (!e.TryGetProperty("grain", out var g) || g.GetString() == "Dough"))
             .Select(e => e.GetProperty("key").GetString()!)
             .Where(key => Kb.LookupProfile($"glutenfreie {key}", $"glutenfreie {key}") is not { } line
                 || !(line.Contains | line.MayContain).HasFlag(FoodTraits.Wheat))

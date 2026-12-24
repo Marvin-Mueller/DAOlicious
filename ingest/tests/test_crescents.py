@@ -25,6 +25,7 @@ def _line(line: str, *steps: str) -> dict[str, Any]:
         ("300 g Hörnchen", "Hörnchen in Salzwasser garen."),
         ("300 g Hörnchen", "In Salzwasser Hörnchen garen."),
         ("300 g Hörnchen", "Die Hörnchen al dente kochen und abgiessen."),
+        ("300 g Hörnchen", "Die Hörnchen ins Wasser geben und bissfest kochen."),
         ("300 g Hörnchen", "Die Hörnchen nach Packungsanweisung kochen."),
         ("300 g Hörnchen", "Die Nudeln (Hörnchen) nach Anweisung garen."),
         ("300 g Hörnchen", "Die al dente gekochten Hörnchen unterheben."),
@@ -47,6 +48,7 @@ def test_cooked_crescents_are_pasta(line: str, step: str) -> None:
         ("4 Hörnchen", "Brokkoli in Salzwasser garen und zu den Hörnchen servieren."),
         ("4 Hörnchen", "Brokkoli bissfest garen, mit den warmen Hörnchen servieren."),
         ("4 Hörnchen", "Die Hörnchen mit in Salzwasser gegartem Brokkoli servieren."),
+        ("4 Hörnchen", "Hörnchen halbieren und Brokkoli in Salzwasser garen."),
         ("6 Hörnchen", "Die Hörnchen nach Packungsanweisung im Ofen backen."),
     ],
 )
@@ -69,6 +71,8 @@ def test_counted_or_cut_crescents_are_a_pastry(line: str, step: str) -> None:
         ("300 g Hörnchen", ["Brokkoli in Salzwasser garen."]),
         ("300 g Hörnchen", ["Tomaten aufschneiden und mit den Hörnchen mischen."]),
         ("300 g Hörnchen", ["Die Hörnchen zu den Nudeln servieren."]),
+        ("300 g Hörnchen", ["Hörnchen halbieren und Brokkoli in Salzwasser garen."]),
+        ("300 g Hörnchen", ["Hörnchen aufwärmen und den Brokkoli in Salzwasser garen."]),
         # Pretzel crescents are boiled in lye.
         ("300 g Hörnchen", ["Hörnchen in kochendes Wasser mit Natron geben und backen."]),
         # Ice cream cones.

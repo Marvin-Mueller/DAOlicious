@@ -44,6 +44,14 @@ _IN_PASSING = re.compile(
 _COOKED_OTHER = re.compile(
     r"(?:al dente|bissfest|wasser)\s+(?:\w+\s+)?ge(?:koch|gar)te[mnrs]?(?!\w)(?!\s+hörnchen)"
 )
+#: ``clauses_of`` drops these; here they may still say that the crescents boil.
+_SIDE_CLAUSE = re.compile(r"(?<!\w)(?:während|sobald|solange|wenn|bis)\s[^,;]*")
+#: "Hörnchen aufwärmen und den Brokkoli ...": a verb ``clauses_of`` does not know may end the
+#: clause. After a verb of the pot the crescents go on.
+_NEXT_FOOD = re.compile(
+    r"(?<=hörnchen)(?!\w).*?(?<!\w)(?!\w*(?:geben|bringen|kochen|garen|salzen|lassen)\s)"
+    r"\w+(?:en|eln|ern)\s+und\s.*"
+)
 _AL_DENTE = re.compile(r"al dente|bissfest")
 _BOILED = re.compile(
     r"salzwasser|(?:gesalzen|kochend|siedend)\w* wasser|abgie(?:ss|ß)en|abschütten"
@@ -76,26 +84,27 @@ def settle(line: ParsedIngredient, title: str, instructions: Sequence[str]) -> s
     counted = (
         line.unit in (None, "stück") and line.amount is not None and line.amount <= _MOST_PIECES
     )
-    clauses = [c for s in named for c in _about_crescents(s)]
+    clauses = [c for s in named for c in _handling(clauses_of(s, [_NAMED]))]
+    beside = [c for s in named for c in _handling(_SIDE_CLAUSE.findall(s))]
     handled = any(_PASTRY_HANDLED.search(c) for c in clauses)
     if any(_PASTA_IN_STEP.search(s) for s in sentences) or any(
         _says_pasta(c, may_be_potatoes) for c in clauses
     ):
         contradicted = counted or handled or any(_PASTRY_MADE.search(c) for c in clauses)
         return None if contradicted else PASTA
-    if may_be_potatoes or any(_MAYBE_BOILED.search(c) for c in clauses):
+    if may_be_potatoes or any(_MAYBE_BOILED.search(c) for c in [*clauses, *beside]):
         return None
     return PASTRY if counted or handled else None
 
 
-def _about_crescents(sentence: str) -> list[str]:
-    """The clauses that do something to the crescents, also "während die Hörnchen kochen"."""
-    parts = [*clauses_of(sentence, [_NAMED]), *re.split(r"[,;:]", sentence)]
-    clauses = [_COOKED_OTHER.sub(" ", p) for p in parts]
-    return [c for c in clauses if _NAMED.search(_IN_PASSING.sub(" ", c))]
+def _handling(clauses: Sequence[str]) -> list[str]:
+    """The clauses that do something to the crescents, without what was cooked beside them."""
+    own = [_COOKED_OTHER.sub(" ", c) for c in clauses]
+    return [c for c in own if _NAMED.search(_IN_PASSING.sub(" ", c))]
 
 
 def _says_pasta(clause: str, may_be_potatoes: bool) -> bool:
+    clause = _NEXT_FOOD.sub("", clause)
     if _AL_DENTE.search(clause):
         return True
     by_package = _PACKAGE.search(clause) and not _OVEN.search(clause)
