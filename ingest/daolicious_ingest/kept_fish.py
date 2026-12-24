@@ -42,7 +42,9 @@ _PLANT_FISH_RE = re.compile(
     r"(?:vegan|veggie|soja|tofu|seitan|karotten|m(?:ö|oe)hren|r(?:ü|ue)bli|pflanzen)-?"
 )
 # "Fischbällchen", "Speisefisch": long enough never to be a part of another word.
-_FISH_IN_NAME_RE = re.compile(r"fisch|lachs|forelle|hering|makrele|sardin|sardell|kabeljau|dorsch|surimi")
+_FISH_IN_NAME_RE = re.compile(
+    r"fisch|lachs|forelle|hering|makrele|sardin|sardell|kabeljau|dorsch|surimi"
+)
 # They only end like a fish ("hai", "rochen").
 _NO_FISH = frozenset({"thai", "gebrochen", "gebrochene", "gebrochenen", "gebrochener"})
 _FISH_CUT_RE = re.compile(r"(?:-?(?:filets?|seiten?|scheiben?|rücken|steaks?|stücke?|loins?))?$")
