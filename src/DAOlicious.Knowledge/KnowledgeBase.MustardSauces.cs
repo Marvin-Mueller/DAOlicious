@@ -29,16 +29,9 @@ public sealed partial class KnowledgeBase
                 ? Worst([mustard, histamine ?? mustard])
                 : histamine;
 
-    /// <summary>
-    /// The traits leave out what a food is bought for with all that follows, so "zum Braten" goes first: in
-    /// "Senfkohlsauce zum Braten und Senf" the mustard behind it is a food of the line.
-    /// </summary>
     private bool HasMustardNextToGreens(string name, string line) =>
-        traits.Match(MustardGreens().Replace(name, " "), Purpose().Replace(MustardGreens().Replace(line, " "), " "))
+        traits.Match(MustardGreens().Replace(name, " "), MustardGreens().Replace(line, " "))
             .Contains.HasFlag(FoodTraits.Mustard);
-
-    [GeneratedRegex(@"(?<!\p{L})zu[mr]\s+\p{L}+(?=\s+(?:und|sowie|plus|mit)\s)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
-    private static partial Regex Purpose();
 
     [GeneratedRegex(@"(?:sauce|so(?:ß|ss)e|dressing|vinaigrette|marinade|dip|creme)[ns]?(?!\p{L})", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex SauceWord();

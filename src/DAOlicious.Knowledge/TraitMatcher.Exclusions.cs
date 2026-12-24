@@ -77,8 +77,9 @@ public sealed partial class TraitMatcher
     /// Separates asides from the ingredient: purposes ("Öl <b>zum Anbraten</b>") and replaced
     /// ingredients ("Tofu (<b>statt Hähnchen</b>)") are dropped; exclusions
     /// ("Tamari <b>ohne Weizen</b>") are returned separately because they remove traits.
-    /// An aside runs to the next comma or parenthesis, an exclusion also ends at a "mit"
-    /// ("Brot ohne Zucker <b>mit Haselnüssen</b>": the nuts are in it).
+    /// An aside runs to the next comma or parenthesis. A purpose also ends where another food joins
+    /// ("Öl zum Braten <b>und Butter</b>"), an exclusion at a "mit" ("Brot ohne Zucker <b>mit
+    /// Haselnüssen</b>": the nuts are in it).
     /// </summary>
     private static AsideSplit SplitAsides(string text)
     {
@@ -256,9 +257,6 @@ public sealed partial class TraitMatcher
 
         return foods;
     }
-
-    [GeneratedRegex(AsideWord + "[^,()]*|" + ExclusionPattern, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
-    private static partial Regex AsideRegex();
 
     [GeneratedRegex(With + "(?<added>[^,()]*)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex AddedRegex();

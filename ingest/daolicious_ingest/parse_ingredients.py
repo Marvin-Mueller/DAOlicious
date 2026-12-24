@@ -48,6 +48,7 @@ from daolicious_ingest.pickled_vegetables import (
     pickles_only_the_choice,
 )
 from daolicious_ingest.prepared_states import drop_trailing_state
+from daolicious_ingest.purposes import without_purpose_in_front_of_food
 from daolicious_ingest.spellings import colour_in_front, fold_spelling, form_in_front
 from daolicious_ingest.suspended_compounds import write_out, write_out_colours
 
@@ -193,6 +194,7 @@ def parse_ingredient(line: str) -> ParsedIngredient:
     # 1. Amount and unit in front of the name, then the joining words and shared word parts.
     counted = remainder
     amount, unit, remainder = take_amount(counted)
+    remainder = without_purpose_in_front_of_food(remainder)
     written = remainder
     joined = joined_with_und(written)
     remainder = forms_out_of_brackets(write_out_colours(write_out(joined)))
