@@ -8,6 +8,80 @@
 # "Lactose" (high load from lactose.json or the trait fallback); <key> is the traits.json key
 # or the lactose.json name. Histamine is not checked here: the full SIGHI list is private.
 
+## deliberate: Fruit bread is made of dried fruit; without it, it is plain bread.
+Fructans birn brot
+Fructans birnbrot
+Fructans birne brot
+Fructans birnen brot
+Fructans birnenbrot
+Fructans birnenweggen
+Fructans birnweggen
+Fructans doerrfruechtebrot
+Fructans doerrobstbrot
+Fructans frucht brot
+Fructans fruchtbrot
+Fructans fruechte brot
+Fructans fruechtebrot
+Fructans hutzel brot
+Fructans hutzelbrot
+Fructans hutzenbrot
+Fructans huxelbrot
+Fructans kletzen brot
+Fructans kletzenbrot
+Fructans kloetzenbrot
+Fructans klotzenbrot
+Fructans obstbrot
+Fructans schnitzbrot
+Fructans trockenfruechtebrot
+Fructose birn brot
+Fructose birnbrot
+Fructose birne brot
+Fructose birnen brot
+Fructose birnenbrot
+Fructose birnenweggen
+Fructose birnweggen
+Fructose doerrfruechtebrot
+Fructose doerrobstbrot
+Fructose frucht brot
+Fructose fruchtbrot
+Fructose fruechte brot
+Fructose fruechtebrot
+Fructose hutzel brot
+Fructose hutzelbrot
+Fructose hutzenbrot
+Fructose huxelbrot
+Fructose kletzen brot
+Fructose kletzenbrot
+Fructose kloetzenbrot
+Fructose klotzenbrot
+Fructose obstbrot
+Fructose schnitzbrot
+Fructose trockenfruechtebrot
+Sorbitol birn brot
+Sorbitol birnbrot
+Sorbitol birne brot
+Sorbitol birnen brot
+Sorbitol birnenbrot
+Sorbitol birnenweggen
+Sorbitol birnweggen
+Sorbitol doerrfruechtebrot
+Sorbitol doerrobstbrot
+Sorbitol frucht brot
+Sorbitol fruchtbrot
+Sorbitol fruechte brot
+Sorbitol fruechtebrot
+Sorbitol hutzel brot
+Sorbitol hutzelbrot
+Sorbitol hutzenbrot
+Sorbitol huxelbrot
+Sorbitol kletzen brot
+Sorbitol kletzenbrot
+Sorbitol kloetzenbrot
+Sorbitol klotzenbrot
+Sorbitol obstbrot
+Sorbitol schnitzbrot
+Sorbitol trockenfruechtebrot
+
 ## deliberate: The fish, shellfish or mollusc is the dish itself; a recipe without it is another recipe.
 Crustaceans butterkrebs
 Crustaceans crevette
