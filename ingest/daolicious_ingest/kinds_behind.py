@@ -5,6 +5,7 @@ from __future__ import annotations
 import re
 
 from daolicious_ingest.describing_words import only_describes
+from daolicious_ingest.spellings import DRIED_FOODS
 
 # Words that are a part or kind only behind some foods, and a food of their own behind any other:
 # "Kalbsschnitzel, Nuss" is the cut, "Schokolade, Nuss" is not; "Hackfleisch, Rind" is one food,
@@ -56,7 +57,9 @@ def kinds_behind(text: str, name: str) -> frozenset[str]:
     The meat may stand in a note ("Plätzli, vom Kalb, Nuss"), the egg only in the name itself
     ("Mehl, ein Ei gross").
     """
-    return frozenset().union(
+    # ``form_in_front`` names these dried, so the note may go; behind any other food it is a gap.
+    is_named_dried = "," not in text and name in DRIED_FOODS
+    return frozenset({"sonnengetrocknet"} if is_named_dried else ()).union(
         _CUTS_BEHIND_MEAT if _is_plain_meat(text.lower()) else (),
         *(kinds for food, kinds in _KINDS_BEHIND_TEXT if food.search(text.lower())),
         *(kinds for food, kinds in _KINDS_BEHIND_NAME if food.search(name.lower())),
