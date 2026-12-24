@@ -22,11 +22,13 @@ public sealed class FruitBreadTests
         return profile;
     }
 
-    private static IReadOnlyList<Substitution> Swaps(string canonical, FoodTraits avoid) =>
-        Scorer.CollectFlags([new RecipeIngredient(canonical, canonical, null, StructuralRole.Supporting, CookingContext.Any)])
+    private static string[] SwapNames(string canonical, FoodTraits avoid) =>
+    [
+        .. Scorer.CollectFlags([new RecipeIngredient(canonical, canonical, null, StructuralRole.Supporting, CookingContext.Any)])
             .SelectMany(f => f.Candidates)
             .Where(s => s.Fixes?.Traits.HasFlag(avoid) == true)
-            .ToList();
+            .Select(s => s.ToDisplay),
+    ];
 
     [Theory]
     [InlineData("birnbrot")]
@@ -82,10 +84,11 @@ public sealed class FruitBreadTests
     [Fact]
     public void GlutenFreeFruitBread_SettlesTheGluten_NotTheFructansOfTheFruit()
     {
-        Assert.Contains(Swaps("birnbrot", FoodTraits.Gluten), s => s.ToDisplay == "Glutenfreies Früchtebrot");
-        Assert.Contains(
-            Swaps("birnbrot", FoodTraits.Wheat), s => s.ToDisplay == "Glutenfreies Früchtebrot ohne Weizenstärke");
+        Assert.Contains("Glutenfreies Früchtebrot", SwapNames("birnbrot", FoodTraits.Gluten));
+        Assert.Contains("Glutenfreies Früchtebrot ohne Weizenstärke", SwapNames("birnbrot", FoodTraits.Wheat));
         Assert.DoesNotContain(
-            Swaps("birnbrot", FoodTraits.Fructans), s => s.ToDisplay.StartsWith("Glutenfrei", StringComparison.Ordinal));
+            SwapNames("birnbrot", FoodTraits.Fructans), n => n.StartsWith("Glutenfrei", StringComparison.Ordinal));
+        Assert.True(Profile("glutenfreies früchtebrot").MayContain.HasFlag(FoodTraits.Fructans | FoodTraits.TreeNuts));
+        Assert.False(Profile("glutenfreies früchtebrot").Contains.HasFlag(FoodTraits.Gluten));
     }
 }

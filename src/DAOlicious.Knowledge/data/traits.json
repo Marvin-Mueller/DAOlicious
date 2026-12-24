@@ -570,6 +570,12 @@
     { "key": "glutenfreies brot", "match": "word", "may": ["Wheat", "Milk", "Sesame", "Soy", "Lupin"] },
     { "key": "glutenfreie broetchen", "match": "word", "may": ["Wheat", "Milk", "Sesame", "Soy", "Lupin"] },
     { "key": "glutenfreies broetchen", "match": "word", "may": ["Wheat", "Milk", "Sesame", "Soy", "Lupin"] },
+    // The fruit stays, and dried fruit may hold fructans of its own [FRB].
+    { "key": "glutenfreies fruechtebrot", "match": "word", "contains": ["Fructose", "Sorbitol"], "may": ["Wheat", "Fructans", "Milk", "Egg", "TreeNuts", "Soy", "Sesame", "Lupin", "Alcohol", "Sulphites", "Salicylates"], "lactose": "Low" },
+    { "key": "glutenfreies birnbrot", "match": "word", "contains": ["Fructose", "Sorbitol"], "may": ["Wheat", "Fructans", "Milk", "Egg", "TreeNuts", "Soy", "Sesame", "Lupin", "Alcohol", "Sulphites", "Salicylates"], "lactose": "Low" },
+    { "key": "glutenfreies birnenbrot", "match": "word", "contains": ["Fructose", "Sorbitol"], "may": ["Wheat", "Fructans", "Milk", "Egg", "TreeNuts", "Soy", "Sesame", "Lupin", "Alcohol", "Sulphites", "Salicylates"], "lactose": "Low" },
+    { "key": "glutenfreies kletzenbrot", "match": "word", "contains": ["Fructose", "Sorbitol"], "may": ["Wheat", "Fructans", "Milk", "Egg", "TreeNuts", "Soy", "Sesame", "Lupin", "Alcohol", "Sulphites", "Salicylates"], "lactose": "Low" },
+    { "key": "glutenfreies hutzelbrot", "match": "word", "contains": ["Fructose", "Sorbitol"], "may": ["Wheat", "Fructans", "Milk", "Egg", "TreeNuts", "Soy", "Sesame", "Lupin", "Alcohol", "Sulphites", "Salicylates"], "lactose": "Low" },
     { "key": "glutenfreier zwieback", "match": "word", "may": ["Wheat", "Milk", "Egg"] },
     { "key": "glutenfreies paniermehl", "match": "word", "may": ["Wheat"] },
     { "key": "glutenfreie brosmen", "match": "word", "may": ["Wheat"] },
