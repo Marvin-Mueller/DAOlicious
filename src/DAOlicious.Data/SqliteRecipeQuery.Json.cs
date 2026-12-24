@@ -123,8 +123,9 @@ public sealed partial class SqliteRecipeQuery
     private const int FlagsVersionWithRye = 11;
 
     /// <summary>
-    /// Flags of a row nobody re-rates by itself (scanned products, saved menus): one from before the
-    /// rye trait may be rye wherever its gluten leaves that open.
+    /// Flags of a row that can still carry an older format: a saved menu, which nobody re-rates by itself,
+    /// or a scanned product until the start job has re-rated it (or when it could not). One from before
+    /// the rye trait may be rye wherever its gluten leaves that open.
     /// </summary>
     internal static FlaggedIngredientDto[] DeserializeFlags(string json, int? version)
     {

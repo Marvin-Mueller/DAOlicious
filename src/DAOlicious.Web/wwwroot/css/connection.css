@@ -18,7 +18,7 @@ html::before {
 }
 html.dao-pending::before {
     opacity: 1;
-    animation: dao-pending 1.1s var(--ease) infinite;
+    animation: dao-pending var(--dur-sweep) var(--ease) infinite;
 }
 @keyframes dao-pending {
     from { background-position: -40% 0; }

@@ -74,3 +74,11 @@ within the **same** 45 s budget, with the same rules (shared loop in
 categories change the rating: a row that got some has its `rules_stamp` cleared, so the next
 start re-rates it from its stored lines as usual. A page without categories leaves the row
 untouched (NULL, no re-rating).
+
+## Addendum 2026-12-24: scanned products and label photos
+
+The same job re-rates the rows of `products` and `product_labels` with an outdated stamp, after the
+recipes and with the same batches and failure markers (`daolicious_ingest.product_rerate`, details in
+[ADR 0032](0032-products-as-one-line-per-ingredient-recipes.md) item 7). A failed product is logged,
+not reported as a failed job, and keeps its answer until the next rule change. The job is queued only
+when there is at least one recipe, so a database that holds products alone waits for its first recipe.

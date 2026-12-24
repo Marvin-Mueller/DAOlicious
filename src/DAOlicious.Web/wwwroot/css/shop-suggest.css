@@ -23,7 +23,7 @@
 .shop-suggest[open] > .shop-suggest__summary .icon { transform: rotate(180deg); }
 .shop-suggest__list { list-style: none; margin: 0; padding: 0 var(--space-3); display: grid; gap: var(--space-3); }
 .shop-suggest__item { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
-.shop-suggest__body { display: grid; gap: 0.125rem; min-width: 0; }
+.shop-suggest__body { display: grid; gap: var(--space-half); min-width: 0; }
 .shop-suggest__name { overflow-wrap: anywhere; }
 .shop-suggest__why { color: var(--color-text-2); font: var(--type-footnote); }
 .shop-suggest__item .btn, .shop-suggest__all .btn { min-height: var(--tap-min); flex: none; }

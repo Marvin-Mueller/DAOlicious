@@ -8,7 +8,7 @@
 .shop-item__price {
   flex: none;
   margin-inline-start: auto;
-  padding-top: 0.125rem;
+  padding-top: var(--space-half);
   color: var(--color-text-2);
   font: var(--type-subhead);
   font-variant-numeric: tabular-nums;

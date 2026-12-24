@@ -83,7 +83,7 @@
 .tour-spot {
     z-index: var(--z-overlay);
     border-radius: var(--radius-card);
-    box-shadow: 0 0 0 100vmax var(--color-scrim);
+    box-shadow: var(--ring-dim) var(--color-scrim);
     pointer-events: none;
     transition: left var(--dur) var(--ease), top var(--dur) var(--ease),
                 width var(--dur) var(--ease), height var(--dur) var(--ease);
