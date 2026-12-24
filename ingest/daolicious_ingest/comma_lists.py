@@ -30,6 +30,7 @@ _COMMA_RE = re.compile(r"\s*[,;](?:\s+|(?=[^\s\d]))")
 # The last foods of the list. "oder" too: which of the foods it offers a choice of is open
 # ("Salz, Pfeffer, Thymian oder Rosmarin"), and rating all of them is the safe reading.
 _LAST_JOINER_RE = re.compile(r"(?:^|\s+)(?:und|sowie|plus|oder|bzw\.?|u\.|&|\+)\s+")
+_OR_JOINER_RE = re.compile(r"\s+(?:oder|bzw\.?)\s+")
 _AND_JOINER_RE = re.compile(r"(?:^|\s+)(?:und|sowie|plus|u\.|&|\+)\s+")
 # German nouns: the piece names a thing, not only a state ("fein gehackt"). No unit ("2 EL") and
 # no quoted hint ("siehe «Gewusst wie»").
@@ -211,6 +212,7 @@ class _Foods:
         # While notes on it may follow: as written, and its place in _others.
         self._last_choice = ("", 0)
         self._is_one_choice = False  # "Butter oder Margarine", with no other food
+        self._mixed = ""  # "Butter oder Margarine und Salz" as written, a choice next to a food
 
     def read(self, marked_part: str) -> None:
         """Take the foods and notes of one comma part."""
@@ -222,6 +224,8 @@ class _Foods:
             part = self._read_otherwise(part[otherwise.end() :])
         if not before:
             self._is_one_choice = not _AND_JOINER_RE.search(part)
+            is_mixed = not self._is_one_choice and _OR_JOINER_RE.search(part)
+            self._mixed = _MARK_RE.sub("", part) if is_mixed else ""
         # "mit Butter oder Margarine" is one note, not a note and a food.
         pieces = [part] if _opens_a_note(part) else filter(None, _LAST_JOINER_RE.split(part))
         for piece in pieces:
@@ -296,6 +300,8 @@ class _Foods:
             others = [name for names in self._others.values() for name, _ in names]
             joiner = " oder " if self._is_one_choice else _AND
             foods = joiner.join(dict.fromkeys(map(self._name_of, self._foods)))
+            if self._mixed:
+                foods = self._name_of(self._mixed)
             return " oder ".join(dict.fromkeys([foods, *others]))
         if self._parts_with_food < _MIN_FOODS:
             return None  # "Butter oder Margarine, weich" keeps its choice

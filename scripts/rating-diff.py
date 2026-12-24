@@ -70,6 +70,10 @@ WORDINGS = (
     "Reis (oder 1 Dose {a} (400 g))",
     "Reis (oder {a} aus der Dose)",
     "Reis (alternativ: {a})",
+    "Reis (oder auch {a})",
+    "Reis (oder ein paar Tropfen {a})",
+    "Reis (oder 1 / 2 dl {a})",
+    "Reis (alternativ: Weglassen), {a}",
     "Reis (oder Hirse oder {a}) und Zucchini",
     "Reis oder 100 g {a}, getrocknet",
     "Reis oder Hirse, oder {a}",
@@ -147,7 +151,20 @@ WORDINGS = (
 )
 HISTAMINE = ["WellTolerated", "Uncertain", "Avoid"]
 LACTOSE = ["None", "Low", "High"]
-SMALL_WORDS = {"und", "oder", "mit", "in", "im", "ohne", "zum", "zur", "für", "aus", "von", "vom"}
+SMALL_WORDS = {
+    "und",
+    "oder",
+    "mit",
+    "in",
+    "im",
+    "ohne",
+    "zum",
+    "zur",
+    "für",
+    "aus",
+    "von",
+    "vom",
+}
 
 # Runs inside each version with that version's ingest package.
 RATE = """
@@ -171,7 +188,9 @@ def run(*cmd: str, cwd: Path = ROOT) -> str:
 def corpus(foods: list[str], extra: list[str]) -> list[str]:
     golden = (ROOT / GOLDEN).read_text(encoding="utf-8").splitlines()
     lines = [
-        row.split("=>")[0].strip() for row in golden if "=>" in row and not row.startswith("#")
+        row.split("=>")[0].strip()
+        for row in golden
+        if "=>" in row and not row.startswith("#")
     ]
     tested = foods + FOODS
     for i, a in enumerate(tested):
@@ -188,13 +207,17 @@ def corpus(foods: list[str], extra: list[str]) -> list[str]:
 
 def shared(path: str) -> Path | None:
     """A file git ignores: from this tree, or from the main checkout when this is a worktree of it."""
-    main = Path(run("git", "rev-parse", "--path-format=absolute", "--git-common-dir")).parent
+    main = Path(
+        run("git", "rev-parse", "--path-format=absolute", "--git-common-dir")
+    ).parent
     return next((tree / path for tree in (ROOT, main) if (tree / path).is_file()), None)
 
 
 def histamine_list() -> str:
     given = os.environ.get("DAOLICIOUS_SIGHI_CACHE")
-    return given or str(shared("data/sighi-cache.json") or ROOT / "data/sighi-demo.json")
+    return given or str(
+        shared("data/sighi-cache.json") or ROOT / "data/sighi-demo.json"
+    )
 
 
 def rate(tree: Path, lines: list[str]) -> list[dict[str, Any]]:
@@ -215,7 +238,9 @@ def rate(tree: Path, lines: list[str]) -> list[dict[str, Any]]:
     return [summary(*result) for result in json.loads(done.stdout)]
 
 
-def summary(ingredients: list[dict[str, Any]], flags: list[dict[str, Any]]) -> dict[str, Any]:
+def summary(
+    ingredients: list[dict[str, Any]], flags: list[dict[str, Any]]
+) -> dict[str, Any]:
     """The strictest reading of a line over all its flags."""
 
     def worst(key: str, order: list[str]) -> str:
@@ -237,7 +262,9 @@ def summary(ingredients: list[dict[str, Any]], flags: list[dict[str, Any]]) -> d
         "may": union("may_contain"),
         "gap": sorted({f["gap"] for f in flags if f.get("gap")}),
         "swaps": {
-            s["to_display"]: swap_load(s) for f in flags for s in f.get("alternatives") or []
+            s["to_display"]: swap_load(s)
+            for f in flags
+            for s in f.get("alternatives") or []
         },
         "forgiven": forgiven(flags),
     }
@@ -251,9 +278,15 @@ def forgiven(flags: list[dict[str, Any]]) -> dict[str, set[str]]:
 
     def reasons(flag: dict[str, Any]) -> dict[str, set[str]]:
         small = {t for t, dose in (flag.get("doses") or {}).items() if dose == "small"}
-        cooked = set(flag.get("heat_labile") or []) if flag.get("heat") == "heated" else set()
+        cooked = (
+            set(flag.get("heat_labile") or [])
+            if flag.get("heat") == "heated"
+            else set()
+        )
         # Freshness never forgives the strictest class (VerdictRule).
-        fresh = flag.get("freshness_dependent") and flag["histamine_class"] != HISTAMINE[-1]
+        fresh = (
+            flag.get("freshness_dependent") and flag["histamine_class"] != HISTAMINE[-1]
+        )
         return {
             "small dose": small,
             "cooked away": cooked,
@@ -262,7 +295,11 @@ def forgiven(flags: list[dict[str, Any]]) -> dict[str, set[str]]:
 
     def loads(flag: dict[str, Any]) -> set[str]:
         histamine = {"histamine"} if flag["histamine_class"] != HISTAMINE[0] else set()
-        return {*(flag.get("contains") or []), *(flag.get("may_contain") or []), *histamine}
+        return {
+            *(flag.get("contains") or []),
+            *(flag.get("may_contain") or []),
+            *histamine,
+        }
 
     found: dict[str, set[str]] = {}
     for load in {load for f in flags for load in loads(f)}:
@@ -296,11 +333,21 @@ def milder_swap(old: dict[str, Any], new: dict[str, Any]) -> list[str]:
         and new["histamine"] != HISTAMINE[-1]
     )
     return [
-        *(["histamine"] if fresh or milder(old["histamine"], new["histamine"], HISTAMINE) else []),
+        *(
+            ["histamine"]
+            if fresh or milder(old["histamine"], new["histamine"], HISTAMINE)
+            else []
+        ),
         *(["less lactose"] if milder(old["lactose"], new["lactose"], LACTOSE) else []),
         *(f"no {t}" for t in sorted(carried - new["contains"] - new["may"])),
-        *(f"{t} only may" for t in sorted(old["contains"] & new["may"] - new["contains"])),
-        *(f"{t} cooked away" for t in sorted((new["cooked"] - old["cooked"]) & carried)),
+        *(
+            f"{t} only may"
+            for t in sorted(old["contains"] & new["may"] - new["contains"])
+        ),
+        *(
+            f"{t} cooked away"
+            for t in sorted((new["cooked"] - old["cooked"]) & carried)
+        ),
     ]
 
 
@@ -335,12 +382,21 @@ def compare(old: dict[str, Any], new: dict[str, Any]) -> tuple[str, str] | None:
     if milder(old["lactose"], new["lactose"], LACTOSE):
         lost.append(f"lactose {old['lactose']} > {new['lactose']}")
     if lost:
-        return "LOST", ", ".join(lost) + (f" (gap: {', '.join(new['gap'])})" if new["gap"] else "")
+        return "LOST", ", ".join(lost) + (
+            f" (gap: {', '.join(new['gap'])})" if new["gap"] else ""
+        )
     if gone := set(old["gap"]) - set(new["gap"]):
         return "GAP GONE", ", ".join(sorted(gone))
-    weaker = [f"{t} only may" for t in sorted(old["contains"] & new["may"] - new["contains"])]
+    weaker = [
+        f"{t} only may" for t in sorted(old["contains"] & new["may"] - new["contains"])
+    ]
     weaker += [f"-may {t}" for t in sorted(old["may"] - new["may"] - new["contains"])]
-    weaker += [f"{t} now {r}" for r, loads in now.items() if r != "fresh" for t in sorted(loads)]
+    weaker += [
+        f"{t} now {r}"
+        for r, loads in now.items()
+        if r != "fresh"
+        for t in sorted(loads)
+    ]
     weaker += [f"{s}: {', '.join(changes)}" for s, changes in swaps.items() if changes]
     if weaker:
         return "WEAKER", ", ".join(weaker)
@@ -356,11 +412,15 @@ def lost_words(old: str, new: str) -> list[str]:
     """Words of the old name without a match in the new one; only a plural ending may differ ("tomate(n)")."""
 
     def words(name: str) -> list[str]:
-        return [w for w in re.findall(r"[^\W\d_]{2,}", name.lower()) if w not in SMALL_WORDS]
+        return [
+            w for w in re.findall(r"[^\W\d_]{2,}", name.lower()) if w not in SMALL_WORDS
+        ]
 
     def same(a: str, b: str) -> bool:
         short, long = sorted((a, b), key=len)
-        return a == b or (len(short) > 2 and long in {short + end for end in ("n", "e", "er", "s")})
+        return a == b or (
+            len(short) > 2 and long in {short + end for end in ("n", "e", "er", "s")}
+        )
 
     return [w for w in words(old) if not any(same(w, n) for n in words(new))]
 
@@ -416,7 +476,10 @@ def main() -> int:
                     (line, old, new)
                     for i, part in enumerate(parts)
                     for line, old, new in zip(
-                        part, jobs[tree, i].result(), jobs[ROOT, i].result(), strict=True
+                        part,
+                        jobs[tree, i].result(),
+                        jobs[ROOT, i].result(),
+                        strict=True,
                     )
                 ]
         finally:
@@ -431,14 +494,18 @@ def main() -> int:
     }
     for line, old, new in pairs:
         if found := compare(old, new):
-            groups[found[0]].append(f"  {line}\n      {found[1]}   [{old['name']} > {new['name']}]")
+            groups[found[0]].append(
+                f"  {line}\n      {found[1]}   [{old['name']} > {new['name']}]"
+            )
     changed = sum(old != new for _, old, new in pairs)
     for group, rows in groups.items():
         if rows:
             print(f"\n{group}: {len(rows)}")
             print("\n".join(rows if args.all else rows[:40]))
     counts = ", ".join(f"{group.lower()} {len(rows)}" for group, rows in groups.items())
-    print(f"\n{len(pairs)} lines against {base[:9]}: {changed} read or rated differently; {counts}")
+    print(
+        f"\n{len(pairs)} lines against {base[:9]}: {changed} read or rated differently; {counts}"
+    )
     if Path(histamine_list()).name == "sighi-demo.json":
         print("demo list used: lost histamine ratings are NOT covered")
     return 0

@@ -193,7 +193,7 @@ def parse_ingredient(line: str) -> ParsedIngredient:
     written = remainder
     joined = joined_with_und(written)
     remainder = forms_out_of_brackets(write_out_colours(write_out(joined)))
-    remainder = without_own_amounts(remainder)
+    remainder = without_own_amounts(remainder, _name_of)
 
     # 2. Canonicalise the ingredient name; a bracketed alternative "(oder B)" joins it
     # as "A oder B", the same line the knowledge base splits for "A oder B" (#499), and

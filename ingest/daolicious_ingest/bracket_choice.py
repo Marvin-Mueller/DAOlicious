@@ -10,7 +10,7 @@ from __future__ import annotations
 import re
 from collections.abc import Callable
 
-from daolicious_ingest.alternative_names import alternative_name, names_a_known_food
+from daolicious_ingest.alternative_names import alternative_name
 from daolicious_ingest.amount_and_unit import take_amount
 from daolicious_ingest.comma_lists import alternative_mark
 from daolicious_ingest.spellings import form_in_front
@@ -19,24 +19,28 @@ _FILLER = r"(?:auch|stattdessen|alternativ|wahlweise|ersatzweise)"
 # With one more bracket inside: "(oder Mais (Dose))". A colon or a second word for the choice may
 # follow: "(alternativ: Milch)", "(oder auch Milch)".
 _BRACKET_OR_RE = re.compile(
-    r"\(\s*(?:(?:oder|bzw\.?|beziehungsweise|alternativ)(?:(?P<colon>\s*:\s*)|\s+)"
-    rf"(?P<weak>{_FILLER}\s*:?\s+)?"
-    rf"|(?P<open>(?:wahlweise|ersatzweise)(?:\s*:\s*|\s+)(?:{_FILLER}\s*:?\s+)?))"
+    r"\(\s*(?:(?:oder|bzw\.?|beziehungsweise|alternativ)(?:\s*:\s*|\s+)"
+    rf"|(?:wahlweise|ersatzweise)(?:\s*:\s*|\s+))(?:{_FILLER}\s*:?\s+)?"
     r"(?P<offered>(?:[^()]|\([^()]*\))+?)\s*\)",
     re.IGNORECASE,
 )
 _OR_RE = re.compile(r"\s+oder\s+(?![^()]*\))", re.IGNORECASE)
-# "(oder Hirse bzw. Mais)", "(oder Hirse / Mais)"; "Raps-/Sonnenblumenöl" is read by its own rule.
+# "(oder Hirse bzw. Mais)", "(oder Hirse / Mais)"; "Raps-/Sonnenblumenöl" has a rule of
+# its own, and "1 / 2 dl" is a fraction.
 _CHOICE_RE = re.compile(
-    r"(?:\s+(?:oder|bzw\.?|beziehungsweise)\s+|\s+/\s+)(?![^()]*\))", re.IGNORECASE
+    r"(?:\s+(?:oder|bzw\.?|beziehungsweise)\s+|(?<![\d\s])\s+/\s+|\s+/\s+(?!\d))(?![^()]*\))",
+    re.IGNORECASE,
 )
 _INNER_BRACKET_RE = re.compile(r"\s*\([^()]*\)")
 # "Zwiebel (oder eine kleine rote Zwiebel)": in front of the food of the line these offer no other.
-_SAME_FOOD_RE = re.compile(
-    r"(?:(?:kleine|gro(?:ss|ß)e|rote|wei(?:ss|ß)e|gelbe|halbe|ganze)[mnrs]?\s+)+"
-)
+_SIZES = r"kleine|gro(?:ss|ß)e|halbe|ganze"
+_SAME_FOOD_RE = re.compile(rf"(?:(?:{_SIZES})[mnrs]?\s+)+")
+# "weisse Schokolade" and "roter Kohl" are foods of their own.
+_SAME_ONION_RE = re.compile(rf"(?:(?:{_SIZES}|rote|wei(?:ss|ß)e|gelbe)[mnrs]?\s+)+")
 _ENDS_WITH_NUMBER_RE = re.compile(r"[\d½¼¾⅓⅔]\s*$")
 _OWN_AMOUNT_RE = re.compile(r"\s*[\d½¼¾⅓⅔]")
+# What is left of an amount that was read only in part: "x 400 g", "bis 2 EL", "à 400 ml".
+_MORE_AMOUNT_RE = re.compile(r"(?:x|à|a|bis|mal|zu|je)\s*[\d½¼¾⅓⅔]", re.IGNORECASE)
 
 
 def mark_alternatives(text: str, name_of: Callable[[str], str]) -> str:
@@ -58,7 +62,8 @@ def bracket_alternative(text: str, front: str, name_of: Callable[[str], str]) ->
     if len(brackets) != 1:
         return None
     names = _names_in(brackets[0], name_of)
-    found = [n for n in names if n and not _SAME_FOOD_RE.fullmatch(n.removesuffix(front))]
+    same = _SAME_ONION_RE if front.endswith(("zwiebel", "schalotte")) else _SAME_FOOD_RE
+    found = [n for n in names if n and not same.fullmatch(n.removesuffix(front))]
     return " oder ".join(dict.fromkeys(found)) if len(found) == len(names) else None
 
 
@@ -72,21 +77,32 @@ def bracket_alternatives(text: str, name_of: Callable[[str], str]) -> list[str]:
     return list(dict.fromkeys(filter(None, names)))
 
 
-def without_own_amounts(text: str) -> str:
+def without_own_amounts(text: str, name_of: Callable[[str], str]) -> str:
     """ "Reis oder 1 Dose Mais" as "Reis oder Mais": the amount is no part of the second name.
 
-    What the pack adds to the rating is read from the written line.
+    What the pack adds to the rating is read from the written line. An amount that is not read
+    completely stays, and so does one that tells two equal foods apart ("Mais oder 1 Dose Mais").
     """
     first, *others = _OR_RE.split(text)
     parts = [first]
     for other in others:
         # "1 oder 2 Zwiebeln" and "Knoblauch, 1 oder 2 Zehen" leave the choice of the amount.
         if _OWN_AMOUNT_RE.match(other) and not _ENDS_WITH_NUMBER_RE.search(parts[-1]):
-            food = take_amount(other.strip())[2]
-            parts.append(food if food[:1].isalpha() else other)
+            food = _behind_amount(other)
+            is_same = food is not None and name_of(food) in map(name_of, parts)
+            parts.append(other if food is None or is_same else food)
         else:
             parts.append(other)
     return " oder ".join(parts)
+
+
+def _behind_amount(text: str) -> str | None:
+    """The food behind the amount of *text*, or None when the amount is not read completely."""
+    food = take_amount(text.strip())[2]
+    amount = text.removesuffix(food)
+    # "405er Mehl" and "100 g/Person Tofu" go on right behind the number or the unit.
+    is_whole = food[:1].isalpha() and amount.endswith(" ") and not _MORE_AMOUNT_RE.match(food)
+    return food if is_whole else None
 
 
 def kept_choice(text: str) -> str:
@@ -109,11 +125,4 @@ def kept_choice(text: str) -> str:
 
 
 def _names_in(bracket: re.Match[str], name_of: Callable[[str], str]) -> list[str | None]:
-    names: list[str | None] = []
-    for offered in _CHOICE_RE.split(bracket["offered"]):
-        name = alternative_name(offered, name_of)
-        # "Milch (wahlweise laktosefrei)" is the same milk and "(alternativ: Weglassen)" no food,
-        # so these need one the app knows.
-        is_open = bracket["weak"] or bracket["open"] or bracket["colon"]
-        names.append(name if name and (not is_open or names_a_known_food(name)) else None)
-    return names
+    return [alternative_name(offered, name_of) for offered in _CHOICE_RE.split(bracket["offered"])]

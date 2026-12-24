@@ -45,6 +45,27 @@ def test_bracketed_alternative_joins_the_name(line: str, name: str) -> None:
         ("Reis (oder Hirse bzw. Tomaten)", "reis oder hirse oder tomate"),
         ("Milch (wahlweise auch Hafermilch)", "milch oder hafermilch"),
         ("Reis (oder 1 ganz reife Tomate)", "reis oder ganz reife tomate"),
+        # No shopping department and a hyphen, still foods.
+        ("Reis (oder auch Miso)", "reis oder miso"),
+        ("Reis (oder stattdessen Kimchi)", "reis oder kimchi"),
+        ("Reis (oder auch Sardellen-Paste)", "reis oder sardellen-paste"),
+        ("Rahm (wahlweise Soja-Rahm)", "rahm oder soja-rahm"),
+        ("Reis (alternativ: Miso)", "reis oder miso"),
+        ("Rahm (wahlweise Miso), Zwiebeln", "rahm und miso und zwiebel"),
+        ("Mehl (oder Vollkorn-Dinkelmehl)", "mehl oder vollkorn-dinkelmehl"),
+        ("Reis (oder selbst gemachte Mayonnaise)", "reis oder selbst gemachte mayonnaise"),
+        ("Reis (oder 1 / 2 dl Sojasauce)", "reis oder sojasauce"),
+        ("Reis (oder 200 g Mais / 2 Tomaten)", "reis oder mais oder tomate"),
+        ("Reis (oder ein paar Tropfen Essig)", "reis oder essig"),
+        ("Reis (oder ein paar Eier)", "reis oder ei"),
+        ("Reis (oder ein halbes Päckchen Trockenhefe)", "reis oder trockenhefe"),
+        ("Reis (oder eine halbe Dose Mais)", "reis oder mais"),
+        ("Reis (oder ein guter Schuss Rotwein)", "reis oder rotwein"),
+        ("Reis (oder ein bisschen Butter)", "reis oder butter"),
+        ("Schokolade (oder weisse Schokolade)", "schokolade oder weisse schokolade"),
+        ("Öl (oder Fett)", "öl oder fett"),
+        ("Kohl (oder roter Kohl)", "kohl oder roter kohl"),
+        ("Zwiebel (oder rote Zwiebel)", "zwiebel"),
     ],
 )
 def test_a_choice_with_words_about_it_is_named(line: str, name: str) -> None:
@@ -71,6 +92,13 @@ def test_a_choice_with_words_about_it_is_named(line: str, name: str) -> None:
             "reis und lachs und tomate und zucchini",
         ),
         ("Butter, oder besser Margarine, weich", "butter oder margarine"),
+        ("Reis oder Butter und Salz, oder Öl", "reis oder butter und salz oder öl"),
+        # An amount that is not read completely stays, and so does a pack that is the choice.
+        ("Rahm oder 1 Dose à 400 ml Kokosmilch", "rahm oder 1 dose à 400 ml kokosmilch"),
+        ("Butter oder 1 bis 2 EL Öl", "butter oder 1 bis 2 el öl"),
+        ("Mehl oder 405er Mehl", "mehl oder 405er mehl"),
+        ("Reis oder 100 g/Person Tofu", "reis oder 100 g/person tofu"),
+        ("400 g Tomaten oder 1 Dose Tomaten", "tomaten oder 1 dose tomaten"),
         ("Reis, oder Milch (laktosefrei), gekühlt", "reis oder milch"),
     ],
 )
@@ -154,6 +182,26 @@ def test_amount_unit_and_raw_stay_the_first_alternatives() -> None:
 )
 def test_brackets_that_name_no_single_food_stay_a_note(line: str, name: str) -> None:
     assert parse_ingredient(line).name == name
+
+
+@pytest.mark.parametrize(
+    "note",
+    [
+        "alternativ: Weglassen",
+        "alternativ: Siehe Tipp",
+        "alternativ: Rezept siehe unten",
+        "wahlweise 35 % Fettgehalt",
+        "wahlweise 1,5 % Fett",
+        "wahlweise in Bio-Qualität",
+        "wahlweise laktosefrei",
+        "oder nach Belieben",
+        "oder aus der Dose",
+        "oder 200 g andere Nudeln",
+        "oder fertig gekocht aus dem Beutel",
+    ],
+)
+def test_such_a_bracket_is_a_note_in_a_comma_list_too(note: str) -> None:
+    assert parse_ingredient(f"2 dl Rahm ({note}), Zwiebeln").name == "rahm und zwiebel"
 
 
 def test_two_alternative_brackets_are_left_as_notes() -> None:
