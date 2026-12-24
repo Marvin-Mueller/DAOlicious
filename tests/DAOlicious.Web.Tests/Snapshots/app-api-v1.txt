@@ -350,6 +350,7 @@ PersonProfile
   name: string
   photo: string?
   settings: IntoleranceSettings
+  visitor: bool
 
 PlannedMeal
   audienceKey: string

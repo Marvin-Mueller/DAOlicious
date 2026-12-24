@@ -6,12 +6,12 @@ import { deletePerson } from './diary-person';
 test('"Heute für": everyone together is called the same in the sheet and on the pill', async ({ page }, info) => {
   test.skip(info.project.name !== 'handy-fresh', 'fresh household, phone run only');
 
-  const name = `Besuch ${Date.now() % 100000}`;
+  const name = `Robin ${Date.now() % 100000}`;
   await page.goto('/profile/person/new');
   const form = page.locator('form[action="/profile/save"]');
   await form.locator('input[name=name]').fill(name);
-  // Outside the household, so no group covers everyone and the row shows.
-  await form.locator('input[name=household]').uncheck({ force: true });
+  // In the household: a visitor is not part of "everyone", and one person alone has no such row.
+  await expect(form.locator('input[name=household]')).toBeChecked();
   await savePerson(page);
   await expect(page).toHaveURL(/\/profile(\?|$)/);
   await page.goto('/profile');

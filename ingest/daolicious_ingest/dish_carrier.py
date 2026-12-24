@@ -8,9 +8,10 @@ line *is* helps: most dishes have one main protein and one base.
 - **Protein** (meat, poultry, fish, seafood, tofu): the heaviest one of the recipe. Bacon, ham
   and other cured cuts season more dishes than they carry, so they never count here.
 - **Base** (dough, flatbread, pasta, rice, bread, flour, grains, legumes): the heaviest one. A
-  dough or a wrap around the filling (tortilla, piadina) shapes the dish however thin it is;
-  the others need a bigger share, because rice, bread, naan and pasta are also served on the
-  side and flour also thickens a sauce. Green beans are a vegetable here, not a legume.
+  dough or a wrap around the filling (tortilla, piadina, rice paper) shapes the dish however
+  thin it is; the others need a bigger share, because rice, bread, naan and pasta are also
+  served on the side and flour also thickens a sauce. Green beans are a vegetable here, not a
+  legume.
 - **Nothing found:** a dish without any 'defining' line is built on something all the same.
   Then a smaller share of a protein or base among the foods is enough, else the heaviest
   line counts; a liquid or fat only when no other line is heavy enough (drinks, dressings).
@@ -76,6 +77,9 @@ _KIND_OF_ICON: dict[str, _Kind] = {
 # Flatbreads that hold the filling; naan or pita is mostly eaten alongside.
 _WRAPS: tuple[str, ...] = ("tortilla", "wrap", "piadina", "yufka")
 
+# Rice paper has no icon of a bread, but wraps a summer roll the same way.
+_RICE_PAPER: tuple[str, ...] = ("reispapier", "reispapierblaett", "reisblaett", "reisteigblaett")
+
 # Meat cuts without an icon of their own, matched like the icon stems.
 _CUTS: tuple[str, ...] = (
     "schulter", "hals", "haxe", "rippe", "ragout", "voressen", "plaetzli", "nierstueck",
@@ -123,12 +127,18 @@ def _kind(line: DishLine) -> _Kind | None:
         return None
     if _any_stem(words, _LEGUMES):
         return _STARCH
-    if icon == "flatbread" and _any_stem(words, _WRAPS) and "chips" not in words:
+    if _is_wrap(words, icon):
         return _WRAPPING
     kind = _KIND_OF_ICON.get(icon or "")
     if kind is None and _any_stem(words, _CUTS):
         return _MAIN
     return kind
+
+
+def _is_wrap(words: list[str], icon: str | None) -> bool:
+    if icon == "flatbread":
+        return _any_stem(words, _WRAPS) and "chips" not in words
+    return _any_stem(words, _RICE_PAPER) or {"rice", "paper"}.issubset(words)
 
 
 def _is_pod_bean(words: list[str], written: list[str]) -> bool:
