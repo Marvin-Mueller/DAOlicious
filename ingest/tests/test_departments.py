@@ -156,7 +156,7 @@ def test_a_finished_bake_counts_only_without_another_food() -> None:
     assert department_of("Glutenfreies Schneckengebäck") == "bakery"
     assert department_of("Glutenfreie Gebäckstangen ohne Weizenstärke") == "bakery"
     assert department_of("Glutenfreie Muffins") == "bakery"
-    assert department_of("Glutenfreie Hörnchen") == "bakery"
+    assert department_of("Glutenfreie Gebäckhörnchen") == "bakery"
     assert department_of("Butter für Muffins") == "dairy"
     assert department_of("Butter für Kuchen") == "dairy"
     assert department_of("Öl für die Nuggets") == "pantry"

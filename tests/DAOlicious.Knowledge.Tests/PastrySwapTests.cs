@@ -11,18 +11,20 @@ public class PastrySwapTests
     private static readonly KnowledgeBase Kb = KnowledgeBase.Create(TestSighi.Load());
 
     [Theory]
-    [InlineData("Zimtschnecken", "Glutenfreies Schneckengebäck")]
-    [InlineData("Nussschnecken", "Glutenfreies Schneckengebäck")]
+    [InlineData("Zimtschnecken", "Glutenfreie Zimtschnecken")]
+    [InlineData("Nussschnecken", "Glutenfreie Nussschnecken")]
     [InlineData("Käse-Schnecken", "Glutenfreies Schneckengebäck")]
     [InlineData("Nussecken", "Glutenfreie Gebäckecken")]
-    [InlineData("Kokosecken", "Glutenfreie Gebäckecken")]
+    [InlineData("Kokosecken", "Glutenfreie Kokosecken")]
     [InlineData("Käsestangen", "Glutenfreie Gebäckstangen")]
-    [InlineData("Blätterteigstangen", "Glutenfreie Gebäckstangen")]
-    [InlineData("Pizzastangen", "Glutenfreie Gebäckstangen")]
+    [InlineData("Blätterteigstangen", "Glutenfreie Blätterteigstangen")]
+    [InlineData("Pizzastangen", "Glutenfreie Pizzastangen")]
     [InlineData("Schokomuffins", "Glutenfreie Muffins")]
     [InlineData("Rehrückenkuchen", "Glutenfreier Rehrückenkuchen")]
-    [InlineData("Nusshörnchen", "Glutenfreie Hörnchen")]
-    [InlineData("Schoko-Hörnchen", "Glutenfreie Hörnchen")]
+    [InlineData("Zopf", "Glutenfreier Zopf")]
+    [InlineData("Biskuitboden", "Biskuit aus glutenfreier Mehlmischung")]
+    [InlineData("Nusshörnchen", "Glutenfreie Gebäckhörnchen")]
+    [InlineData("Schoko-Hörnchen", "Glutenfreie Gebäckhörnchen")]
     public void Pastry_GetsTheGlutenFreeOne(string ingredient, string expected)
     {
         Assert.Equal(expected, SwapFor(ingredient, FoodTraits.Gluten)?.ToDisplay);
@@ -58,7 +60,7 @@ public class PastrySwapTests
     public void SettledCrescents_GetTheSwapOfTheirKind()
     {
         Assert.Equal("Glutenfreie Nudeln", SwapFor("hörnchennudeln", FoodTraits.Gluten, "300 g Hörnchen")?.ToDisplay);
-        Assert.Equal("Glutenfreie Hörnchen", SwapFor("frühstückshörnchen", FoodTraits.Gluten, "4 Hörnchen")?.ToDisplay);
+        Assert.Equal("Glutenfreie Gebäckhörnchen", SwapFor("frühstückshörnchen", FoodTraits.Gluten, "4 Hörnchen")?.ToDisplay);
         Assert.False(Kb.LookupProfile("hörnchennudeln", "300 g Hörnchen")!.MayContain.HasFlag(FoodTraits.TreeNuts));
     }
 
