@@ -50,8 +50,8 @@ public sealed partial class RecipeScorer(
         var doseLines = new List<DoseLine>();
         foreach (var ingredient in ingredients)
         {
-            var profile = profiles.LookupProfile(ingredient.CanonicalName, ingredient.RawText);
-            var gap = profiles.GapOf(ingredient.CanonicalName, ingredient.RawText);
+            var profile = profiles.LookupProfile(ingredient.LookupName, ingredient.RawText);
+            var gap = profiles.GapOf(ingredient.LookupName, ingredient.RawText);
             if (profile is null || !VerdictRule.IsCandidate(profile))
             {
                 // Unproblematic ingredient: no flag, green contribution. A line some list does
@@ -68,10 +68,10 @@ public sealed partial class RecipeScorer(
             // The cooking context (determined during ingest) only steers which
             // substitution fits; it never changes the intrinsic load.
             var load = profile.ToLoad();
-            var content = doses?.Lookup(ingredient.CanonicalName, ingredient.RawText);
+            var content = doses?.Lookup(ingredient.LookupName, ingredient.RawText);
             var heatLabile = profile.HeatLabile & load.AnyTraits & PollenKinds.Kinds;
             var candidates = substitutions
-                .FindAll(ingredient.CanonicalName, ingredient.RawText, ingredient.Context)
+                .FindAll(ingredient.LookupName, ingredient.RawText, ingredient.Context)
                 // Cooking it only helps a line that is not heated yet and whose kinds cooking removes.
                 .Where(s => !(s.NotWhenDefining && ingredient.Role == StructuralRole.Defining)
                     && (!s.Cooks || (heatLabile != FoodTraits.None && ingredient.Heat != HeatState.Heated)))
