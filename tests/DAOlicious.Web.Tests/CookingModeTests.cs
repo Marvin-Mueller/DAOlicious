@@ -220,7 +220,7 @@ public sealed class CookingModeTests : IDisposable
 
         Assert.DoesNotContain("data-cook-check=\"0\"", adapted, StringComparison.Ordinal);
         Assert.Contains("data-cook-check=\"1\"", adapted, StringComparison.Ordinal);
-        Assert.Contains("data-testid=\"cook-left-out\">Weggelassen: Tomate</p>", adapted, StringComparison.Ordinal);
+        Assert.Contains("data-testid=\"cook-left-out\">Weggelassen: Tomaten</p>", adapted, StringComparison.Ordinal);
 
         var original = WebUtility.HtmlDecode(await client.GetStringAsync(new Uri($"/recipe/{TestData.ValidId}/cook?version=original", UriKind.Relative)));
         Assert.Contains("data-cook-check=\"0\"", original, StringComparison.Ordinal);

@@ -10,7 +10,7 @@ food, the histamine diet a typed food. Mock-up: `docs/design/mockups/reintroduct
 
 A test day is never read as "fine" without an answer: the day check asks, and a complaint entry
 within the diary window (8 h) answers it by itself. The note field once planned for the day
-check (Design 6) is the day marks of `diary-cofactors` instead (Design 8).
+check (Design 6) is the [day marks](day-marks.md) instead (Design 8).
 
 ## Sources and what they say
 
