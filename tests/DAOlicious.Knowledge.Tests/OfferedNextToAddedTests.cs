@@ -167,6 +167,65 @@ public sealed class OfferedNextToAddedTests
     public void FoodJoinedToAnOfferedExclusion_Counts(string name, string line, FoodTraits load) =>
         Assert.Equal(load, Knowledge.LookupProfile(name, line)!.Contains & load);
 
+    /// <summary>What a recipe offers to leave out may be in the dish, and only the "ohne" of the line names it.</summary>
+    [Theory]
+    [InlineData("Reis (auch ohne {0})")]
+    [InlineData("Reis (evtl. ohne {0})")]
+    [InlineData("Reis, bei Bedarf ohne {0}")]
+    [InlineData("Reis (nicht ohne {0})")]
+    [InlineData("Reis (nicht ganz ohne {0})")]
+    [InlineData("Reis (am besten ohne {0})")]
+    [InlineData("Reis (möglichst ohne {0})")]
+    [InlineData("Reis (nach Möglichkeit ohne {0})")]
+    [InlineData("Reis (ohne Salz, auch ohne {0})")]
+    [InlineData("Reis (je nach Wunsch ohne {0}), gekocht")]
+    [InlineData("Reis (evtl. ohne {0}) und Mais")]
+    public void FoodThatMayBeLeftOut_MayBeInIt(string wording)
+    {
+        var name = wording.Contains("Mais", StringComparison.Ordinal) ? "reis und mais" : "reis";
+        var (butter, tomato, certain) = (Read("Butter"), Read("Tomaten"), Knowledge.LookupProfile("reis", "Reis (ohne Butter)") ?? Nothing);
+
+        Assert.True(butter.MayContain.HasFlag(FoodTraits.Milk));
+        Assert.False(butter.Contains.HasFlag(FoodTraits.Milk));
+        Assert.NotEqual(LactoseLoad.None, butter.Lactose.Load);
+        Assert.NotEqual(ToleranceClass.WellTolerated, tomato.Histamine.Class);
+        Assert.False(certain.MayContain.HasFlag(FoodTraits.Milk));
+
+        IntoleranceProfile Read(string food)
+        {
+            return Knowledge.LookupProfile(name, string.Format(CultureInfo.InvariantCulture, wording, food)) ?? Nothing;
+        }
+    }
+
+    /// <summary>Whoever cooks the rice without the butter it may come with has nothing left to avoid.</summary>
+    [Fact]
+    public void LeavingItOut_IsASwap() =>
+        Assert.Contains(
+            Knowledge.FindAll("reis", "Reis (evtl. ohne Butter)", CookingContext.Any),
+            s => s is { ToDisplay: "Reis", Fixes.Lactose: true } && s.Fixes.Traits.HasFlag(FoodTraits.Milk));
+
+    /// <summary>"Am besten ohne" is a wish, so it takes nothing away from what the food itself holds.</summary>
+    [Fact]
+    public void PreferredExclusion_LeavesNothingOut()
+    {
+        Assert.True(Knowledge.LookupProfile("gemüsebrühe", "Gemüsebrühe (am besten ohne Sellerie)")!.MayContain.HasFlag(FoodTraits.Celery));
+        Assert.False(Knowledge.LookupProfile("gemüsebrühe", "Gemüsebrühe (ohne Sellerie)")!.MayContain.HasFlag(FoodTraits.Celery));
+        Assert.Equal(LactoseLoad.High, Knowledge.LookupProfile("milch", "Milch (möglichst ohne Laktose)")!.Lactose.Load);
+    }
+
+    /// <summary>Gluten or lactose is no food that could be in the dish next to the oats.</summary>
+    [Theory]
+    [InlineData("haferflocken", "Haferflocken", "Gluten")]
+    [InlineData("reis", "Reis", "Laktose")]
+    public void LoadThatMayBeLeftOut_IsNoFurtherFood(string name, string food, string load)
+    {
+        var plain = Knowledge.LookupProfile(name, food) ?? Nothing;
+        var offered = Knowledge.LookupProfile(name, $"{food} (evtl. ohne {load})") ?? Nothing;
+
+        Assert.Equal((plain.Contains, plain.MayContain), (offered.Contains, offered.MayContain));
+        Assert.Equal((plain.Histamine.Class, plain.Lactose.Load), (offered.Histamine.Class, offered.Lactose.Load));
+    }
+
     [Theory]
     [InlineData("reis evtl. ohne zucker und blubber", "Reis evtl. ohne Zucker, Blubber")]
     [InlineData("reis und nicht ohne salz", "Reis, nicht ohne Salz, mit Käse")]
