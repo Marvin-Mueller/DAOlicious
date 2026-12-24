@@ -14,14 +14,12 @@ public sealed partial class KnowledgeBase
     private bool IsFoodMadeOfGrain(IReadOnlyList<FoodAtPlace> foods, int own, int other)
     {
         var name = foods[other].Name;
-        if (MadeFrom().Match(name) is { Success: true } from && !HoldsGluten(from.Groups["food"].Value))
-        {
-            return CanBeMadeOfGrain(from.Groups["food"].Value);
-        }
-
-        return IsNamedAfterItsGrain(MadeFrom().Match(name) is { Success: true } origin ? origin.Groups["food"].Value : name)
-            || foods.Skip(own + 1).Take(other - own - 1).Any(f => Filling().IsMatch(f.Name))
-            || IsFurtherPartOfAMixture();
+        var head = MadeFrom().Match(name) is { Success: true } from ? from.Groups["food"].Value : name;
+        return head != name && !HoldsGluten(head)
+            ? CanBeMadeOfGrain(head)
+            : IsNamedAfterItsGrain(head)
+                || foods.Skip(own + 1).Take(other - own - 1).Any(f => Filling().IsMatch(f.Name))
+                || IsFurtherPartOfAMixture();
 
         // "Bratlinge aus Linsen <b>und Dinkel</b>", but not "Wurst vom Metzger und Roggenmehl"
         bool IsFurtherPartOfAMixture()
