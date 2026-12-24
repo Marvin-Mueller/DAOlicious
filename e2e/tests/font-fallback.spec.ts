@@ -2,6 +2,8 @@ import { test, expect } from './fixtures';
 
 // Until our fonts are there, the device's fonts stand in at the same width and line position
 // (css/tokens.css, docs/design/README.md "Fallback fonts"), so nothing moves when they arrive.
+// Titles in Fraunces are only checked where Georgia, Gelasio or Noto Serif is installed: without
+// them (CI) they use the generic serif.
 
 // Held answers come from page.route, which the service worker would bypass.
 test.use({ serviceWorkers: 'block' });
@@ -23,7 +25,14 @@ test('Text stays where it is when the fonts arrive late', async ({ page }) => {
   await page.goto('/', { waitUntil: 'domcontentloaded' });
   await expect(page.locator('[data-results] a.row').first()).toBeVisible();
   expect(await loaded()).not.toContain('loaded');
-  const before = await tops();
+  // Rows skipped off screen (content-visibility, css/base/05-lists.css) get their real height
+  // shortly after the first paint, fonts or not: wait until nothing moves on its own.
+  let before: string[] = [];
+  await expect.poll(async () => {
+    const last = before;
+    before = await tops();
+    return before.length > 0 && before.join('\n') === last.join('\n');
+  }).toBe(true);
 
   release();
   await expect.poll(loaded).toEqual(['loaded', 'loaded']);
