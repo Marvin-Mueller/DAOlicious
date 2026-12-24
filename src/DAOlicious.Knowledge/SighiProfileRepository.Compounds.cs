@@ -118,8 +118,57 @@ public sealed partial class SighiProfileRepository
         var food = name[..^ending.Length].TrimEnd('-');
         var last = food.Split([' ', '-'])[^1];
         var hasOwnEntry = CommonNameKey(name) is not null || Known(last + ending) is not null;
-        return last.Length > 3 && !hasOwnEntry ? food + (LostItsE(last) ? "e" : string.Empty) : null;
+        return last.Length > 3 && !hasOwnEntry ? food[..^last.Length] + WithItsE(last) : null;
     }
+
+    /// <summary>
+    /// The foods in front of the last one of a powder, paste or cube: "tomaten" for "Tomaten-Paprika-Paste" and
+    /// "Tomaten-Paprikapaste". Two words that are one food together are that food ("erdnussbutter" for
+    /// "Erdnuss-Butter-Pulver"), not each on its own. A separate word is mostly an adjective, so it counts only when
+    /// it is listed: "glutenfreier" is no egg ("Eier"). Empty for any other name.
+    /// </summary>
+    /// <param name="canonicalName">The name of the powder.</param>
+    /// <param name="isOwnFood">Whether the other lists know a joined word as a food of its own ("weintrauben").</param>
+    public IReadOnlyList<string> OtherFoodsOfPowder(string canonicalName, Func<string, bool> isOwnFood)
+    {
+        ArgumentNullException.ThrowIfNull(canonicalName);
+        ArgumentNullException.ThrowIfNull(isOwnFood);
+        var name = Normalize(canonicalName);
+        if (NonHeadEndings.FirstOrDefault(e => name.EndsWith(e, StringComparison.Ordinal)) is not { } ending)
+        {
+            return [];
+        }
+
+        var groups = name[..^ending.Length].TrimEnd(' ', '-', '/').Replace(" - ", "-", StringComparison.Ordinal)
+            .Split(' ', StringSplitOptions.RemoveEmptyEntries)
+            .Select(g => g.Split(['-', '/'], StringSplitOptions.RemoveEmptyEntries)).ToList();
+        List<string> foods = [];
+        foreach (var words in groups)
+        {
+            var isLast = ReferenceEquals(words, groups[^1]);
+            for (var i = 0; i < words.Length - (isLast ? 1 : 0); i++)
+            {
+                var joined = i + 1 < words.Length ? WithItsE(words[i] + words[i + 1]) : string.Empty;
+                if (joined.Length > 0 && (Known(joined) is not null || isOwnFood(joined)))
+                {
+                    foods.Add(joined);
+                    i++;
+                }
+                else if ((words.Length > 1 || Known(words[i]) is not null) && !IsLeftOut(words, i))
+                {
+                    foods.Add(WithItsE(words[i]));
+                }
+            }
+        }
+
+        return foods;
+    }
+
+    /// <summary>"Tomaten-freie Paprika-Paste" holds no tomatoes.</summary>
+    private static bool IsLeftOut(string[] words, int at) =>
+        at + 1 < words.Length && words[at + 1] is ("frei" or "freie" or "freier" or "freies" or "freien" or "freiem");
+
+    private string WithItsE(string word) => LostItsE(word) ? word + "e" : word;
 
     /// <summary>
     /// Histamine profile via the head of a German compound when the exact name is not listed:
