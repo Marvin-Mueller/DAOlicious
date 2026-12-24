@@ -39,7 +39,8 @@
     protected override void OnInitialized()
     {
         _people = Audiences.People;
-        _groups = [.. Audiences.Groups.Where(g => !g.IsDefault)];
+        var home = CookingGroup.Household(Audiences.Groups, _people);
+        _groups = [.. Audiences.Groups.Where(g => g.Id != home?.Id)];
     }
 
     private string Members(CookingGroup g) =>

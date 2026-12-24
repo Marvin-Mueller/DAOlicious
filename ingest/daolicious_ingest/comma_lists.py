@@ -11,6 +11,12 @@ from __future__ import annotations
 import re
 from collections.abc import Callable
 
+from daolicious_ingest.alternative_names import alternative_name
+from daolicious_ingest.alternative_notes import (
+    UNREAD_OPENING_RE,
+    says_no_food,
+    without_opening,
+)
 from daolicious_ingest.departments import OTHER, department_of
 from daolicious_ingest.describing_words import only_describes
 from daolicious_ingest.either_or import (
@@ -18,8 +24,8 @@ from daolicious_ingest.either_or import (
     STATE_WORDS,
     alternatives,
     named_foods,
-    names_one_food,
 )
+from daolicious_ingest.kinds_behind import kinds_behind
 from daolicious_ingest.lactose_free_notes import (
     LACTOSE_FREE_PART_RE,
     LACTOSE_FREE_RE,
@@ -38,6 +44,7 @@ _COMMA_RE = re.compile(r"\s*[,;](?:\s+|(?=[^\s\d]))")
 # The last foods of the list. "oder" too: which of the foods it offers a choice of is open
 # ("Salz, Pfeffer, Thymian oder Rosmarin"), and rating all of them is the safe reading.
 _LAST_JOINER_RE = re.compile(r"(?:^|\s+)(?:und|sowie|plus|oder|bzw\.?|u\.|&|\+)\s+")
+_OR_JOINER_RE = re.compile(r"\s+(?:oder|bzw\.?)\s+")
 _AND_JOINER_RE = re.compile(r"(?:^|\s+)(?:und|sowie|plus|u\.|&|\+)\s+")
 # German nouns: the piece names a thing, not only a state ("fein gehackt"). No unit ("2 EL") and
 # no quoted hint ("siehe «Gewusst wie»").
@@ -103,30 +110,6 @@ _PARTS_OF_A_FOOD = frozenset(f"{_PART_WORDS} {_PACK_WORDS}".split())
 _FROZEN_RE = re.compile(
     r"(?:tk|tiefkühl)(?:-?(?:ware|kost|produkte?))?|(?:tief)?gefroren\w*|tiefgekühlt\w*"
 )
-# Words that are a part or kind only behind some foods, and a food of their own behind any other:
-# "Kalbsschnitzel, Nuss" is the cut, "Schokolade, Nuss" is not; "Hackfleisch, Rind" is one food,
-# "Zwiebeln, Rind" is two.
-_MEAT_CUT = (
-    r"fleisch|schnitzel|braten|\bhack|\bfilet|steak|geschnetzelte|plätzli|kotelett|wurst|würst"
-    r"|ragout|gulasch|voressen"
-)
-_KINDS_BEHIND_TEXT: tuple[tuple[re.Pattern[str], frozenset[str]], ...] = (
-    (
-        re.compile(rf"kalb|rind(?!e)|schwein|lamm|hirsch|reh|{_MEAT_CUT}"),
-        frozenset({"nuss"}),
-    ),
-    (
-        re.compile(rf"{_MEAT_CUT}|gehacktes|entrec[oô]te|medaillon|roulade|roastbeef|ossobuco"),
-        frozenset({"kalb", "lamm", "rind", "schwein"}),
-    ),
-)
-_KINDS_BEHIND_NAME: tuple[tuple[re.Pattern[str], frozenset[str]], ...] = (
-    (
-        re.compile(r"\b(?:freiland|bio|hühner|land|wachtel)?-?ei(?:er|ern)?\b"),
-        frozenset({"eigelb", "eiweiss", "eiweiß"}),
-    ),
-    (re.compile(r"schoko|kuvertüre|couverture"), frozenset({"vollmilch", "zartbitter"})),
-)
 # "Schokolade, 70 % Kakao" says what its food holds; "35% Rahm" and "3,5%ige Milch" are foods.
 _NUMBER = r"\d+(?:[.,]\d+)?\s*"
 _SHARE = (
@@ -162,13 +145,7 @@ def is_note_in_a_list(part: str, line: str) -> bool:
     """
     if any(c.isdigit() for c in part):
         return False
-    kinds = frozenset().union(
-        *(
-            kinds
-            for food, kinds in _KINDS_BEHIND_TEXT + _KINDS_BEHIND_NAME
-            if food.search(line.lower())
-        )
-    )
+    kinds = kinds_behind(line, line)
     words = [w.strip(".:") for w in part.lower().split()]
     return bool(words) and all(
         w in _PARTS_OF_A_FOOD or w in kinds or _only_describes(w) for w in words
@@ -210,6 +187,10 @@ class _Foods:
         self._parts_with_food = 0
         self._has_choice = False
         self._has_known_choice = False
+        # While notes on it may follow: as written, and its place in _others.
+        self._last_choice = ("", 0)
+        self._is_one_choice = False  # "Butter oder Margarine", with no other food
+        self._mixed = ""  # "Butter oder Margarine und Salz" as written, a choice next to a food
 
     def read(self, marked_part: str) -> None:
         """Take the foods and notes of one comma part."""
@@ -219,6 +200,10 @@ class _Foods:
         )
         if before and (otherwise := _OTHERWISE_RE.match(part)):
             part = self._read_otherwise(part[otherwise.end() :])
+        if not before:
+            self._is_one_choice = not _AND_JOINER_RE.search(part)
+            is_mixed = not self._is_one_choice and _OR_JOINER_RE.search(part)
+            self._mixed = MARK_RE.sub("", part) if is_mixed else ""
         # "mit Butter oder Margarine" is one note, not a note and a food.
         pieces = [part] if _opens_a_note(part) else filter(None, _LAST_JOINER_RE.split(part))
         for piece in pieces:
@@ -236,10 +221,21 @@ class _Foods:
         """
         choice, *rest = _AND_JOINER_RE.split(text, maxsplit=1)
         named = _alternative_foods(choice, self._name_of)
-        self._add_others(len(self._foods) - 1, named)
+        food = len(self._foods) - 1
+        written = "" if rest or len(named) != 1 else _alternative_text(choice, self._name_of)
+        self._last_choice = (written, len(self._others.get(food, [])))
+        self._add_others(food, named)
         self._has_choice |= bool(named)
         self._has_known_choice |= any(department_of(name) != OTHER for name, _ in named)
         return "".join(rest)
+
+    def _say_of_choice(self, note: str) -> None:
+        """Name "Reis, oder Lachs, geräuchert" by the smoked fish."""
+        written, place = self._last_choice
+        if written:
+            self._last_choice = (f"{written}, {note}", place)
+            others = self._others[len(self._foods) - 1]
+            others[place] = (self._name_of(self._last_choice[0]), others[place][1])
 
     def _add_others(self, food: int, names: list[tuple[str, str | None]]) -> None:
         self._others.setdefault(max(food, 0), []).extend(names)
@@ -269,16 +265,22 @@ class _Foods:
             piece, name, foods[-1], self._name_of, has_capitals=self._has_capitals
         ):
             foods.append(piece)
+            self._last_choice = ("", 0)
         else:
             foods[-1] += f", {piece}"
+            self._say_of_choice(piece)
         if marks:
             note_lactose_free(self._lactose_free, len(foods) - 1, marks)
 
     def joined(self) -> str | None:
         """The name of the list, the choice of a line that has only one, or None."""
-        if self._has_choice and len(self._foods) == 1:
-            others = [name for name, _ in self._others[0]]
-            return " oder ".join(dict.fromkeys([self._name_of(self._foods[0]), *others]))
+        if self._has_choice and self._parts_with_food < _MIN_FOODS:
+            others = [name for names in self._others.values() for name, _ in names]
+            joiner = " oder " if self._is_one_choice else _AND
+            foods = joiner.join(dict.fromkeys(map(self._name_of, self._foods)))
+            if self._mixed:
+                foods = self._name_of(self._mixed)
+            return " oder ".join(dict.fromkeys([foods, *others]))
         if self._parts_with_food < _MIN_FOODS:
             return None  # "Butter oder Margarine, weich" keeps its choice
         # A food behind ", oder" counts, one in a bracket ("Rahm (oder Milch), kühl") does not.
@@ -322,16 +324,29 @@ def _only_describes(text: str) -> bool:
     return bool(words) and all(_is_state(w.lower()) or only_describes(w) for w in words)
 
 
+def _alternative_text(marked: str, name_of: Callable[[str], str]) -> str:
+    """ "besser Margarine [vegan]" as "Margarine"; "für Käse Spätzle" keeps the cheese."""
+    unmarked = without_opening(_ALTERNATIVE_OPENING_RE.sub("", MARK_RE.sub("", marked)).strip())
+    if UNREAD_OPENING_RE.fullmatch(unmarked):
+        return unmarked
+    return _without_opening(unmarked, name_of, is_first=True)
+
+
 def _alternative_foods(text: str, name_of: Callable[[str], str]) -> list[tuple[str, str | None]]:
     """The foods *text* offers instead of another ("Margarine oder Rahm"), each with its note."""
     foods: list[tuple[str, str | None]] = []
     for marked in re.split(r"\s+oder\s+", text):
-        unmarked = _ALTERNATIVE_OPENING_RE.sub("", MARK_RE.sub("", marked))
-        part = _without_opening(unmarked, name_of, is_first=True)
+        # Asked before the preposition goes: "vom Vortag" would be left as "Vortag".
+        if says_no_food(MARK_RE.sub("", marked).lower()):
+            continue
+        part = without_opening(_alternative_text(marked, name_of))
         name = alternative_name(part, name_of)
         # "Zucchini (oder tomaten)": this word was meant as a food even without its capital.
         has_capitals = _NOUN_RE.search(part) is not None
-        if name and _names_a_food(part, name, "", name_of, has_capitals=has_capitals):
+        if name and (
+            UNREAD_OPENING_RE.fullmatch(part)
+            or _names_a_food(part, name, "", name_of, has_capitals=has_capitals)
+        ):
             note = next(iter(MARK_RE.findall(marked)), None)
             foods += [(food, note) for food in named_foods(name)]
     return foods
@@ -343,22 +358,6 @@ def _is_state(word: str) -> bool:
 
 def _without_states(name: str) -> str:
     return " ".join(w for w in name.split() if not _is_state(w))
-
-
-def alternative_name(text: str, name_of: Callable[[str], str]) -> str | None:
-    """The canonical name of the food behind "oder", or None when *text* names no food.
-
-    None for "mehr", "1 Prise mehr", "nach Belieben", for the same food in another state
-    ("getrocknet", "TK") and for a choice of its own or a sentence.
-    """
-    words = text.lower().split()
-    if not words or words[0] in NOT_A_FOOD:
-        return None
-    name = name_of(text)
-    # "Gemüse-/Hühnerbrühe" and "Gemüse- und Hühnerbrühe" are one alternative of two foods: each
-    # must be a food.
-    names = [name] if " oder " in text else named_foods(name)
-    return name if all(names_one_food(n) for n in names) else None
 
 
 def _opens_a_note(piece: str) -> bool:
@@ -375,7 +374,7 @@ def _names_a_food(
         return False
     if not _without_states(name):
         return False
-    parts = _PARTS_OF_A_FOOD | _kinds_behind(front, name_of)
+    parts = _PARTS_OF_A_FOOD | (kinds_behind(front, name_of(front)) if front else frozenset())
     if has_capitals:
         nouns = [noun.lower() for noun in _NOUN_RE.findall(piece)]
         if not nouns or any(noun not in parts and not _is_state(noun) for noun in nouns):
@@ -389,16 +388,3 @@ def _names_a_food(
     # Capitals mark the foods, so a small word is only one when it is known. Without them an
     # unknown word stays visible as a gap.
     return not has_capitals or department_of(rest) != OTHER
-
-
-def _kinds_behind(front: str, name_of: Callable[[str], str]) -> frozenset[str]:
-    """The words that are a part or kind behind *front*, a food with its notes."""
-    if not front:
-        return frozenset()
-    # The meat may stand in a note ("Plätzli, vom Kalb, Nuss"), the egg only in the name itself
-    # ("Mehl, ein Ei gross").
-    text, name = front.lower(), name_of(front)
-    return frozenset().union(
-        *(kinds for food, kinds in _KINDS_BEHIND_TEXT if food.search(text)),
-        *(kinds for food, kinds in _KINDS_BEHIND_NAME if food.search(name)),
-    )

@@ -10,7 +10,8 @@ public sealed partial class KnowledgeBase
     /// <param name="Name">The food as the line spells it.</param>
     /// <param name="Added">true = it stands behind "mit" or "gefüllt", not behind "und".</param>
     /// <param name="Filled">true = it is what the food in front is filled or topped with, so no part of its dough.</param>
-    private sealed record FoodAtPlace(string Name, bool Added, bool Filled);
+    /// <param name="Apart">true = the line joins it with "plus" or weighs it, so the food in front is not made of it.</param>
+    private sealed record FoodAtPlace(string Name, bool Added, bool Filled, bool Apart = false);
 
     /// <summary>
     /// A gluten-free swap changes one food of the line. Another one that surely holds gluten keeps its own,
@@ -26,9 +27,11 @@ public sealed partial class KnowledgeBase
         }
 
         var isForGluten = fixes.Traits.HasFlag(FoodTraits.Gluten);
-        bool HoldsIt(FoodTraits contains, FoodTraits may)
+        bool HoldsIt(FoodTraits contains, FoodTraits may, IEnumerable<TraitEntry> entries)
         {
-            return isForGluten ? contains.HasFlag(FoodTraits.Gluten) : (contains | may).HasFlag(FoodTraits.Rye);
+            return isForGluten
+                ? contains.HasFlag(FoodTraits.Gluten) || entries.Any(MayNeedItsOwnSwap)
+                : (contains | may).HasFlag(FoodTraits.Rye);
         }
 
         var matches = foods.Select(f => traits.Match(f.Name)).ToList();
@@ -39,7 +42,7 @@ public sealed partial class KnowledgeBase
         for (var i = 0; i < foods.Count; i++)
         {
             // "Mehl und Weizenmehl" is one swap: the second food takes the same.
-            if (i == own || IsEatenWithGrain(source, foods[i].Name) || !HoldsIt(matches[i].Contains, matches[i].MayContain)
+            if (i == own || IsEatenWithGrain(source, foods[i].Name) || !HoldsIt(matches[i].Contains, matches[i].MayContain, matches[i].HeadEntries)
                 || matches[i].HeadEntries.Any(TakesTheSameSwap)
                 || IsGrainOfTheProduct(source, foods, matches, own, i))
             {
@@ -49,7 +52,7 @@ public sealed partial class KnowledgeBase
             // The line knows what a word stands for ("Mehl für Kuchen und Spätzle"), the bare food does not.
             var keys = matches[i].Entries.Select(e => e.Key).ToHashSet(StringComparer.Ordinal);
             rest = line.EntriesInLine
-                .Where(e => keys.Contains(e.Key) && !TakesTheSameSwap(e) && HoldsIt(e.Contains, e.MayContain) && !BelongsTo(source, e, foods, own, i))
+                .Where(e => keys.Contains(e.Key) && !TakesTheSameSwap(e) && HoldsIt(e.Contains, e.MayContain, [e]) && !BelongsTo(source, e, foods, own, i))
                 .Aggregate(rest, (all, e) => all | e.Contains | e.MayContain);
         }
 
@@ -59,10 +62,19 @@ public sealed partial class KnowledgeBase
         // The line often says the word of the food again: "Nudeln (mit Ei), für Nudelauflauf".
         bool TakesTheSameSwap(TraitEntry e)
         {
+            // "Tamari ohne Weizen" is bought instead of the tamari next to the soy sauce too.
             return e.Key == source.Key || e.Alternatives.Any(a => a.ToDisplay == swap.ToDisplay)
+                || (MayNeedItsOwnSwap(e) && TraitMatcher.Fold(swap.ToDisplay).Split(' ')[0] == e.Key)
                 || IsKindOf(e, source) || IsKindOf(source, e);
         }
     }
+
+    /// <summary>
+    /// Soba is often mixed with wheat, so it has a gluten-free swap of its own and stays a problem next to the one
+    /// for the soy sauce. Baking powder, which only may hold a trace, has none.
+    /// </summary>
+    private static bool MayNeedItsOwnSwap(TraitEntry entry) =>
+        entry.MayContain.HasFlag(FoodTraits.Gluten) && entry.Alternatives.Any(a => a.FixesTraits.HasFlag(FoodTraits.Gluten));
 
     /// <summary>
     /// "Nudeln, Spaghetti" and "Kekse, Butterkekse" name one food by its general word and its kind. The parser
@@ -114,7 +126,7 @@ public sealed partial class KnowledgeBase
         var family = FamilyOf(source);
         var isPasta = Pasta.Contains(family);
         var isBaked = source.Grain == GrainRole.None && !isPasta && !CookedGrains.Contains(family) && !SaucesAndDrinks.Contains(family);
-        return own >= 0 && own < other && !source.Bake && source.Grain is GrainRole.None or GrainRole.Flour
+        return own >= 0 && own < other && !foods[other].Apart && !source.Bake && source.Grain is GrainRole.None or GrainRole.Flour
             && foods.Skip(own + 1).Take(other - own).Any(f => f.Added)
             && Enumerable.Range(own + 1, other - own).All(i => !foods[i].Filled && (IsInBetween(i) || IsGrain(i)));
 
@@ -241,7 +253,8 @@ public sealed partial class KnowledgeBase
         if (foods.Count >= 2)
         {
             var made = MadeIntoIt().Matches(rawText).Select(m => m.Value).ToList();
-            return [.. foods.Where(f => !OfferedInstead().IsMatch(f.Name) && !made.Exists(m => m.Contains(f.Name, StringComparison.OrdinalIgnoreCase)))];
+            return [.. foods.Where(f => !OfferedInstead().IsMatch(f.Name) && !made.Exists(m => m.Contains(f.Name, StringComparison.OrdinalIgnoreCase)))
+                .Select(f => IsFoodOfItsOwn(f.Name, rawText) ? f with { Added = false, Apart = true } : f)];
         }
 
         var line = JoinedAside().Replace(MadeIntoIt().Replace(rawText, string.Empty), " und ");
@@ -255,6 +268,17 @@ public sealed partial class KnowledgeBase
         foods = FoodsAtTheirPlace(rest);
         return foods.Count >= 2 || rest.Length < line.Length ? foods : [];
     }
+
+    /// <summary>
+    /// "Brot ohne Hefe plus 100 g Gerste": the parser writes "mit" for the "plus" and drops the amount, but no
+    /// bread is made of a grain that is weighed next to it.
+    /// </summary>
+    private static bool IsFoodOfItsOwn(string name, string rawText) =>
+        JoinedBehind().Matches(rawText).Any(m => m.Groups["food"].Value.Contains(name, StringComparison.OrdinalIgnoreCase));
+
+    /// <summary>What "plus" adds, with any amount and pack in front ("plus 1 Dose Gerste"), up to the next word that joins.</summary>
+    [GeneratedRegex(@"(?:(?<!\p{L})(?:plus|sowie|dazu)\s+|\+\s*)(?<food>(?:(?!(?<!\p{L})(?:und|mit|ohne|in|aus|für|von|vom|plus|sowie|oder)(?!\p{L}))[^,;+])+)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex JoinedBehind();
 
     /// <summary>"Nudeln (und Paniermehl)", "Nudeln plus Paniermehl"</summary>
     [GeneratedRegex(@"\s*[,(]\s*(?:und|&)\s+|(?:\s*[,(]\s*|\s+)(?:(?:plus|sowie|dazu)\s+|\+\s*)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
