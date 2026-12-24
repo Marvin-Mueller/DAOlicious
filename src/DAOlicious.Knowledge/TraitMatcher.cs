@@ -76,7 +76,7 @@ public sealed partial class TraitMatcher
     {
         ArgumentNullException.ThrowIfNull(canonicalName);
         ArgumentNullException.ThrowIfNull(rawText);
-        (canonicalName, rawText) = OfferedFreeWords.Drop(canonicalName, rawText);
+        (canonicalName, rawText) = OfferedFreeWords.Drop(canonicalName, Crescents.AsSettled(canonicalName, rawText));
         var name = SplitAsides(Respell(canonicalName));
         var line = SplitAsides(Respell(rawText));
         var (canonicalContent, rawContent) = (name.Content, line.Content);
@@ -95,7 +95,7 @@ public sealed partial class TraitMatcher
         }
 
         found = WithGrainRoles(
-            found.ConvertAll(f => AsPurposeOfDough(f, all, text, canonicalContent, rawContent)), text, joined, canonicalContent, rawContent);
+            found.ConvertAll(f => AsPurposeOfDough(WithSwapOnlyForPastry(f, text, joined), all, text, canonicalContent, rawContent)), text, joined, canonicalContent, rawContent);
         found = WithNamedPulses(WithPoultrySausages(found, text, canonicalContent, rawContent), text, written, canonicalContent);
         var lineStart = Fold(canonicalContent) is { Length: > 0 } foldedName ? foldedName.Length + 1 : 0;
         var added = AddedFoods(name).Concat(AddedFoods(line, lineStart)).ToList();

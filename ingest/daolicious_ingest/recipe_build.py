@@ -18,6 +18,7 @@ from typing import Any
 
 from daolicious_ingest.amount_units import line_grams, total_grams
 from daolicious_ingest.cooking_context import detect_context, eggs_cooked_in_base
+from daolicious_ingest.crescents import settle as settle_crescent
 from daolicious_ingest.dish_carrier import DishLine, carriers
 from daolicious_ingest.heat_state import detect_heat
 from daolicious_ingest.llm_role import RecipeContext, RoleClassifier
@@ -161,7 +162,10 @@ def build_recipe_dict(
         ingredient_dicts.append(
             {
                 "raw": p.raw,
-                "canonical_name": p.name,
+                # Only the rating needs the settled name: title and steps say "Hörnchen".
+                "canonical_name": settle_crescent(
+                    p.name, p.raw, p.amount, p.unit, recipe_title, instructions
+                ),
                 "amount": p.amount,
                 "unit": p.unit,
                 "role": role,

@@ -129,9 +129,10 @@ public sealed partial class TraitMatcher
 
     private const string FreeBehind = " glutenfrei";
 
-    /// <summary>The wheat starch gluten-free bakes and crumbs may be made of.</summary>
+    /// <summary>The wheat starch gluten-free bakes, doughs and crumbs may be made of. Pasta is mostly maize or rice.</summary>
     private FoodTraits StarchOf(TraitEntry entry, FoodTraits removed) =>
-        removed.HasFlag(FoodTraits.Gluten) && (entry.Bake || _crumbs.Exists(c => entry.Key.EndsWith(c, StringComparison.Ordinal)))
+        removed.HasFlag(FoodTraits.Gluten)
+        && (entry.Bake || entry.Grain == GrainRole.Dough || IsBreadOrBiscuit(entry) || _crumbs.Exists(c => entry.Key.EndsWith(c, StringComparison.Ordinal)))
             ? entry.Contains & FoodTraits.Wheat
             : FoodTraits.None;
 
