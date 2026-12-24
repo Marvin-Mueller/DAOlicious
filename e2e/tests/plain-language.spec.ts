@@ -37,6 +37,18 @@ test('"Einfach" switches the rating texts to plain language and back', async ({ 
   await expect(page.getByText('Enthält Histamin und setzt Histamin frei.').first()).toBeAttached(); // in the why sheet
 });
 
+// The note comes from the knowledge base, not from the app's texts, and has its own plain version.
+test("A substitute's note speaks plainly too", async ({ page, context, baseURL }) => {
+  await context.addCookies([{ name: 'dao-plain', value: 'an', url: baseURL! }]);
+  await page.goto('/recipe/yellow-pasta-cremefraiche');
+  await page.getByRole('button', { name: 'Warum Crème fraîche?' }).first().click();
+  const opener = page.locator('.why-sheet .why .swap-link').filter({ visible: true }).first();
+  await opener.click();
+  const sheet = page.locator(`#${await opener.getAttribute('popovertarget')}`);
+  await expect(sheet.locator('.facts')).toContainText('Macht Saucen schön dick. Schmeckt leicht nach Kokos.');
+  await expectNoHorizontalScroll(page);
+});
+
 // The a11y gate once more with plain language on (plan point 5): the plain texts sit in the
 // same elements, so only the pages that show them are checked, not the whole list again.
 for (const path of ['/profile', '/', '/recipe/red-shakshuka']) {
