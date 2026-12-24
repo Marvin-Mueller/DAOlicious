@@ -158,6 +158,9 @@ public class BorrowedNameTests
     [InlineData("Walnussbutter", "Walnuss")]
     [InlineData("Bierhefetabletten", "Bierhefe")]
     [InlineData("Bierhefe-Extrakt", "Hefeextrakt")]
+    [InlineData("Tomätchen", "Tomate")]
+    [InlineData("Ochsenherztomätchen", "Tomate")]
+    [InlineData("Datteltomätchen", "Tomate")]
     public void ProductOfAFood_HasItsHistamine(string name, string food) => Assert.Equal(Histamine(food), Histamine(name));
 
     /// <summary>A food the demo list does not have reads as well tolerated, like in a profile that only knows its allergens.</summary>

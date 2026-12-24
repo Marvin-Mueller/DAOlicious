@@ -66,6 +66,10 @@ internal static partial class BorrowedNames
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex TomatoVariety();
 
+    /// <summary>Without the word "Ochsenherz" in front, nothing else would know "Ochsenherztomätchen".</summary>
+    [GeneratedRegex(@"tom(?:ä|ae)tchen", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex SmallTomatoes();
+
     /// <summary>"Nussbutter" is browned butter and no part of this.</summary>
     [GeneratedRegex(
         @"(?<paste>erdnuss|erdnuß|cashew(?:nuss)?|mandel|haselnuss)-?butter(?!\p{L})|(?<nut>walnuss|baumnuss|pistazie|pekannuss)n?-?butter(?!\p{L})",
@@ -79,7 +83,7 @@ internal static partial class BorrowedNames
         text = BrewersYeastName().Replace(text, m => m.Groups["extract"].Success ? BrewersYeast + "extrakt" : BrewersYeast);
         text = CherryFood().Replace(text, "kirsch");
         text = CarrotSalmon().Replace(text, CuredCarrot);
-        return TomatoVariety().Replace(text, string.Empty);
+        return SmallTomatoes().Replace(TomatoVariety().Replace(text, string.Empty), "tomaten");
     }
 
     /// <summary>The name as the histamine list knows it: a nut butter is rated as the nut, not as butter.</summary>

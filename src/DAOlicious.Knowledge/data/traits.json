@@ -3528,7 +3528,6 @@
     { "key": "paradeiser", "match": "part", "contains": ["Nightshades", "GrassPollenFoods"], "note": "Austrian word for tomato", "alternativesOf": "tomate", "heatLabile": ["GrassPollenFoods"] },
     { "key": "pico de gallo", "match": "word", "contains": ["Nightshades", "GrassPollenFoods"], "heatLabile": ["GrassPollenFoods"] },
     { "key": "salsadip", "match": "part", "may": ["Nightshades", "GrassPollenFoods"], "heatLabile": ["GrassPollenFoods"] },
-    { "key": "tomaetchen",  "match": "part",   "contains": ["Nightshades", "GrassPollenFoods"], "heatLabile": ["GrassPollenFoods"], "alternativesOf": "tomate" },
     { "key": "tomatillo",   "match": "part",   "contains": ["Nightshades"] },
     { "key": "pomodor",     "match": "part",   "contains": ["Nightshades", "GrassPollenFoods"], "heatLabile": ["GrassPollenFoods"] },
     { "key": "passata",     "match": "part",   "contains": ["Nightshades", "GrassPollenFoods"], "heatLabile": ["GrassPollenFoods"],
