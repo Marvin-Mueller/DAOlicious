@@ -109,7 +109,8 @@ Gemüsebouillon").
 - Amounts: host amount ÷ homemade yield (servings or a yield in ml/l/g/kg read from the
   recipe's yield text at ingest) scales the homemade lines for the amount class; without a
   convertible pair the class is `unknown`.
-- Depth 3, cycles drop the link. The overlay's default `verdict` follows the same rule as
+- Depth 3, cycles between recipes drop the link; an own recipe that contains the ingredient it
+  stands for counts that line as bought and is still followed elsewhere. The overlay's default `verdict` follows the same rule as
   `recipes.verdict` (default settings).
 
 ### Shopping list and cooking mode (stage d)

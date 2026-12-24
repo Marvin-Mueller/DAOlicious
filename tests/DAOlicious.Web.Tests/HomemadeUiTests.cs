@@ -343,6 +343,33 @@ public sealed class HomemadeUiTests : ProfileHostTestBase
     }
 
     [Fact]
+    public void ACarriedFoodListedTwice_SpeaksThroughTheFlagWithoutASubstitute_AlsoOffItsLine()
+    {
+        var swapped = new FlaggedIngredientDto("Rahm", "Supporting", "WellTolerated", [], false, "High",
+            new SubstitutionDto("Laktosefreier Rahm", "Any", "Good", ""), CanonicalName: "rahm", Via: "stock");
+        var open = swapped with { SuggestedSubstitution = null };
+        var elsewhere = swapped with { Via = "sauce" };
+        FlaggedIngredientDto[] flags = [swapped, elsewhere, open];
+
+        Assert.Equal([open], IngredientMarks.Carried([null], flags, "stock"));
+        // Cream from another own recipe is a reason of its own.
+        Assert.Equal([elsewhere, open], IngredientMarks.Unmarked([null], flags));
+    }
+
+    [Fact]
+    public async Task CookingMode_NamesACarriedFoodListedTwiceOnce()
+    {
+        var celery = new FlaggedIngredientDto("Sellerie", "Supporting", "Avoid", [], false, "None", null, CanonicalName: "sellerie", Via: "stock");
+        SetupSoupAndStock(celery, celery with { Grams = 5 });
+        Query.Links.Add(Stock);
+
+        var html = await PageAsync("soup/cook");
+
+        var watch = html[html.IndexOf("cook-step__watch", StringComparison.Ordinal)..];
+        _ = Assert.Single(watch[..watch.IndexOf("</ul>", StringComparison.Ordinal)].Split("<li").Skip(1));
+    }
+
+    [Fact]
     public async Task HomemadeLine_KeepsItsReason_WhenItsOwnRecipeContainsAFoodOfTheSameName()
     {
         // A homemade yoghurt is started with yoghurt: the substitute belongs into that recipe.

@@ -115,7 +115,7 @@ test('Ingredient line: every problem the own recipe brings along opens its reaso
   test.skip(info.project.name !== 'handy-fresh', 'fresh household, phone run only');
   test.setTimeout(180_000);
   const n = Date.now() % 100000;
-  const own = await saveOwn(page, `Topf${n} Quark`, '500 g Reis\n200 g Tomaten\n200 ml Rahm\n1 l Wasser\n100 ml Rahm');
+  const own = await saveOwn(page, `Topf${n} Quark`, '500 g Reis\n200 g Tomaten\n200 ml Rahm\n1 l Wasser\n100 ml Rahm\n50 g Quark');
   const host = await saveOwn(page, `Gratin ${n}`, '200 g Quark\n100 g Reis');
 
   try {
@@ -129,9 +129,10 @@ test('Ingredient line: every problem the own recipe brings along opens its reaso
     const line = page.locator('.ingredients__item', { hasText: 'Quark' });
     const chips = line.locator('button.ingredients__why');
     // Cream is listed twice and still has one chip: two of the same name could not be told apart.
-    await expect(chips).toHaveCount(2);
+    // The quark it is started with is bought there and no reason to drop the link here.
+    await expect(chips).toHaveCount(3);
     await expectNoHorizontalScroll(page);
-    for (const name of ['Tomate', 'Rahm']) {
+    for (const name of ['Tomate', 'Rahm', 'Quark']) {
       await chips.filter({ hasText: name }).click();
       const why = page.locator('.why-sheet:popover-open');
       await expect(why.locator('.why__head')).toContainText(name);
@@ -139,6 +140,12 @@ test('Ingredient line: every problem the own recipe brings along opens its reaso
       await page.keyboard.press('Escape');
       await expect(why).toHaveCount(0);
     }
+    // The substitute for that quark belongs into the own recipe, so this line keeps its text.
+    await expect(line.getByTestId('homemade-line')).toHaveText(`Selbst gemacht: Topf${n} Quark`);
+    await expect(line).not.toHaveClass(/ingredients__item--adapted/);
+
+    await page.goto(`${host}/cook`);
+    await expect(page.locator('.cook-step__watch li').filter({ hasText: 'Rahm' })).toHaveCount(1);
   } finally {
     await trash(page, own);
     await trash(page, host);
