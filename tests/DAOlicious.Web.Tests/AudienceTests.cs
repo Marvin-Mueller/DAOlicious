@@ -291,7 +291,7 @@ public sealed partial class AudienceEndpointsTests : ProfileHostTestBase
 
     [Theory]
     [InlineData("?today=1&returnUrl=%2F", true, false)] // a visitor for today
-    [InlineData("?today=1&returnUrl=%2F", false, true)] // no default group: everyone is the household
+    [InlineData("?today=1&returnUrl=%2F", false, false)] // no default group yet
     [InlineData("", true, true)] // added in the settings
     public async Task NewPerson_StartsInTheHousehold_UnlessAddedForToday(string query, bool defaultGroup, bool expected)
     {
@@ -319,6 +319,23 @@ public sealed partial class AudienceEndpointsTests : ProfileHostTestBase
         Assert.Equal([ProfileStore.DefaultId], new GroupStore(_groups.FilePath).Default?.MemberIds);
     }
 
+    [Theory]
+    [InlineData(null)] // nobody chosen today
+    [InlineData(AudienceResolver.AllKey)]
+    public async Task NewPerson_FromTodayFor_WithoutADefaultGroup_StaysOutOfTheNewOne(string? party)
+    {
+        var before = People.GetAll().Select(p => p.Id).ToList();
+
+        using var resp = await SaveNewPerson("?today=1&returnUrl=%2F", party);
+
+        var lena = Assert.Single(People.GetAll(), p => p.Name == "Lena");
+        Assert.Equal(before, new GroupStore(_groups.FilePath).Default?.MemberIds);
+        if (party is null)
+        {
+            Assert.Contains(lena.Id, PartyCookie(resp), StringComparison.Ordinal);
+        }
+    }
+
     [Fact]
     public async Task NewPerson_FromTodayFor_NeverLeadsToAnotherSite()
     {
@@ -330,11 +347,16 @@ public sealed partial class AudienceEndpointsTests : ProfileHostTestBase
     }
 
     /// <summary>Opens the page of a new person with this query, fills it in and sends every field it shows.</summary>
-    private async Task<HttpResponseMessage> SaveNewPerson(string query, string party)
+    private async Task<HttpResponseMessage> SaveNewPerson(string query, string? party)
     {
         using var client = Factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false, HandleCookies = false });
         using var open = new HttpRequestMessage(HttpMethod.Get, new Uri("/profile/person/new" + query, UriKind.Relative));
-        open.Headers.Add("Cookie", $"{AudienceResolver.CookieName}={Uri.EscapeDataString(party)}");
+        string[] chosen = party is null ? [] : [$"{AudienceResolver.CookieName}={Uri.EscapeDataString(party)}"];
+        if (chosen.Length > 0)
+        {
+            open.Headers.Add("Cookie", chosen);
+        }
+
         using var page = await client.SendAsync(open);
         var html = await page.Content.ReadAsStringAsync();
         var form = html[html.IndexOf("action=\"/profile/save\"", StringComparison.Ordinal)..];
@@ -344,7 +366,7 @@ public sealed partial class AudienceEndpointsTests : ProfileHostTestBase
             .Append(KeyValuePair.Create("lactose", "true"));
         using var send = new HttpRequestMessage(HttpMethod.Post, new Uri("/profile/save", UriKind.Relative)) { Content = new FormUrlEncodedContent(fields) };
         var antiforgery = page.Headers.GetValues("Set-Cookie").Select(c => c.Split(';')[0]);
-        send.Headers.Add("Cookie", string.Join("; ", antiforgery.Append($"{AudienceResolver.CookieName}={Uri.EscapeDataString(party)}")));
+        send.Headers.Add("Cookie", string.Join("; ", antiforgery.Concat(chosen)));
         return await client.SendAsync(send);
     }
 

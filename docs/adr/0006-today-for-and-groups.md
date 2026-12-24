@@ -35,8 +35,8 @@ preselection (group) including a default. Later, tastes should count too.
   automatically gets future diets/allergies) and is selected for today right away.
   *Replaced:* "+ Person" took the place of the guest sheet. It opens the page of a new person
   and brings them to today's table after saving. The switch "Part of the household" starts
-  off there when a default group exists, so a visitor does not join the household by accident;
-  without a default group everyone is the household, and the switch stays on.
+  off there, so a visitor does not join the household by accident. Without a default group,
+  saving creates one with everybody else, as the switch always does.
 - **No reload:** the chip forms carry `data-enhance`; Blazor sends them via
   fetch, follows the redirect and patches the page. Without JS it stays a
   normal form.
