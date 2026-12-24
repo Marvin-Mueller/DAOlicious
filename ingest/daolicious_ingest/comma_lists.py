@@ -31,7 +31,7 @@ from daolicious_ingest.either_or import (
     alternatives,
     named_foods,
 )
-from daolicious_ingest.kinds_behind import kinds_behind
+from daolicious_ingest.kinds_behind import kinds_behind, with_states_of_cuts
 from daolicious_ingest.known_foods import is_known_food
 from daolicious_ingest.lactose_free_notes import (
     LACTOSE_FREE_PART_RE,
@@ -134,8 +134,8 @@ def is_note_in_a_list(part: str, line: str) -> bool:
     """
     if any(c.isdigit() for c in part):
         return False
-    kinds = kinds_behind(line, line).union(
-        *(kinds_behind(food, food) for food in _FOODS_OF_A_LINE_RE.split(line))
+    kinds = kinds_behind(line, line, part).union(
+        *(kinds_behind(food, food, part) for food in _FOODS_OF_A_LINE_RE.split(line))
     )
     words = [w.strip(".:") for w in part.lower().split()]
     return bool(words) and all(
@@ -155,7 +155,7 @@ def listed_foods(text: str, name_of: Callable[[str], str]) -> str | None:
         return None
     has_capitals = text != text.lower()
     text = LACTOSE_FREE_PART_RE.sub(MARK, text)
-    parts = [p for p in _COMMA_RE.split(text) if p]
+    parts = with_states_of_cuts([p for p in _COMMA_RE.split(text) if p])
     # "Zitronen-, Orangen- und Limettensaft" shares its last part.
     if len(parts) < _MIN_FOODS or any(p.endswith("-") for p in parts):
         return None
@@ -430,7 +430,8 @@ def _names_a_food(
     if _REMARK_RE.fullmatch(piece):
         return False
     is_kind = front and not _AMOUNT_RE.search(piece)
-    parts = PARTS_OF_A_FOOD | (kinds_behind(front, name_of(front)) if is_kind else frozenset())
+    kinds = kinds_behind(front, name_of(front), piece) if is_kind else frozenset()
+    parts = PARTS_OF_A_FOOD | kinds
     if has_capitals:
         nouns = [noun.lower() for noun in _NOUN_RE.findall(piece)]
         if not nouns or any(noun not in parts and not _is_state(noun) for noun in nouns):

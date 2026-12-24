@@ -82,6 +82,47 @@ def test_a_note_is_no_food(word: str) -> None:
         # An amount of its own makes the cut a second food.
         ("500 g Rindfleisch, 300 g Braten, Zwiebeln", "rindfleisch und braten und zwiebel"),
         ("500 g Rindfleisch, einige Rouladen, Zwiebeln", "rindfleisch und rouladen und zwiebel"),
+        # So does a word that keeps the meat or adds to it.
+        (
+            "Schweinefleisch, geräuchertes Kotelett, Kartoffeln",
+            "schweinefleisch und geräuchertes kotelett und kartoffel",
+        ),
+        (
+            "Kalbfleisch, Kotelett geräuchert, Kartoffeln",
+            "kalbfleisch und kotelett geräuchert und kartoffel",
+        ),
+        (
+            "Rindfleisch, gepökelter Braten, Zwiebeln",
+            "rindfleisch und gepökelter braten und zwiebel",
+        ),
+        (
+            "Rindfleisch, Entrecôte mariniert, Butter",
+            "rindfleisch und entrecôte mariniert und butter",
+        ),
+        (
+            "rindfleisch, getrocknetes entrecôte, kartoffeln",
+            "rindfleisch und getrocknetes entrecôte und kartoffel",
+        ),
+        (
+            "Rindfleisch, gefüllte Rouladen, Zwiebeln",
+            "rindfleisch und gefüllte rouladen und zwiebel",
+        ),
+        (
+            "Rindfleisch, Kotelett, geräuchert, Kartoffeln",
+            "rindfleisch und kotelett geräuchert und kartoffel",
+        ),
+        (
+            "Rindfleisch, Rouladen (gefüllt), Kartoffeln",
+            "rindfleisch und rouladen gefüllt und kartoffel",
+        ),
+        ("Rindfleisch, Braten, fermentiert", "rindfleisch und braten fermentiert"),
+        ("Rindfleisch, Rouladen gefüllt", "rindfleisch und rouladen gefüllt"),
+        (
+            "Rindfleisch, panierte Koteletts, Zwiebeln",
+            "rindfleisch und panierte koteletts und zwiebel",
+        ),
+        ("Kartoffeln, Speckwürfel", "kartoffel und speckwürfel"),
+        ("Reis, Butterflöckchen", "reis und butterflöckchen"),
         ("Tomatensauce, Ochsenherz", "tomatensauce und ochsenherz"),
         ("Zwiebeln, Tomaten Kerne entfernt", "zwiebel und tomaten kerne entfernt"),
     ],
@@ -108,6 +149,12 @@ def test_a_second_food_without_a_department_is_kept(line: str, name: str) -> Non
             "500 g mageres Rindfleisch vom Weiderind, Tafelspitz, Butter",
             "mageres rindfleisch vom weiderind und butter",
         ),
+        ("Rindfleisch, magerer Tafelspitz am Stück, Zwiebeln", "rindfleisch und zwiebel"),
+        ("rindfleisch, frisches kotelett, zwiebeln", "rindfleisch und zwiebel"),
+        ("Butter, Butterflöckchen", "butter"),
+        ("Butter, Flöckchen", "butter"),
+        ("Butter, Butterwürfel", "butter"),
+        ("Fisch, Fischhändler", "fisch"),
         ("Rindfleisch, Fett entfernt", "rindfleisch"),
         ("Poulet, Hühnerhaut entfernt", "poulet"),
         ("Speck, Speckschwarte entfernt", "speck"),

@@ -37,7 +37,7 @@ _HANDLING_RE = re.compile(
 #: food is or where it is from, whatever food is in the word. Told by the ending, because a food
 #: caught by mistake is only not known here ("Honig" has a department).
 _DESCRIBES_RE = re.compile(
-    r"\b\w+(?:gross|groesse|anteil|gehalt|theke|markt|dick|arm|reich|frei|los|farben|foermig|ig"
+    r"\b\w+(?:gross|groesse|anteil|gehalt|theke|markt|haendler|dick|arm|reich|frei|los|farben|foermig|ig"
     r"|iert|buttert|mehlt|suess|gelb|gruen|(?<!b)rot)(?:e[mnrs]?|n)?\b"
 )
 _CARRIES = ("contains", "may", "lactose")
