@@ -14,16 +14,14 @@ public sealed partial class KnowledgeBase
     private static List<(string Name, string Line)> ReadingsOf(string canonicalName, string? rawText)
     {
         var line = rawText ?? string.Empty;
+        var name = WithAndOr(canonicalName, line);
         List<(string Name, string Line)> readings =
-            [(canonicalName, line), .. OfferedFreeWords.WithCertainExclusions(AddingWords.Respell(canonicalName), line).Distinct()];
-        // "Tomaten und/oder Reis" is looked up by its last food as long as nothing splits it. Both may be in the dish.
-        return AndOr().IsMatch(canonicalName)
-            ? [.. readings, .. readings.Select(r => (AndOr().Replace(r.Name, " und "), AndOr().Replace(r.Line, " und ")))]
+            [(name, line), .. OfferedFreeWords.WithCertainExclusions(AddingWords.Respell(name), line).Distinct()];
+        // "tomaten und/oder reis" is looked up by its last food as long as nothing splits it. Both may be in the dish.
+        return name.Contains(AndOr, StringComparison.Ordinal)
+            ? [.. readings, .. readings.Select(r => (r.Name.Replace(AndOr, " und ", StringComparison.Ordinal), AndOrInLine().Replace(r.Line, " und ")))]
             : readings;
     }
-
-    [GeneratedRegex(@"\s+(?:und\s*/\s*oder|oder\s*/\s*und)\s+", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
-    private static partial Regex AndOr();
 
     private IntoleranceProfile? ProfileOf((string Name, string Line) reading)
     {

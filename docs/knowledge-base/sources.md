@@ -175,6 +175,10 @@ them, so the line must not become two lines with two amounts.
   stay in the dish keeps its traits and lactose.
 - "Walnüsse mit oder ohne Rotwein" and "Walnüsse und/oder Rotwein" are no such choice: both foods may be in the dish,
   so each is rated, and a swap for one leaves the histamine, lactose and traits of the other.
+  "und/oder" counts in every spelling ("und / oder", "u./o.", "and/or") and as a remark ("gerne auch beides", "je zur
+  Hälfte"). It is read from the whole line, because the parser shortens some of these to "oder".
+- A line is a plain choice only when nothing speaks against it (`KnowledgeBase.PlainChoice.cs`): any word beyond the
+  foods, their amounts and how they are cut, or a second food in one alternative, keeps the old reading.
 - A note adds to its own alternative (`FoodNotes.OfAlternatives`): "Essiggurken (mit Sellerie)
   oder Tomaten" contains celery, picking the gherkins keeps it, picking the tomatoes does not.
   A note between the joiner and a food ("Tomaten oder (mit Sellerie) Essiggurken") belongs to that food.

@@ -177,7 +177,7 @@ public sealed partial class KnowledgeBase
     private Dictionary<string, IngredientLoad> LoadsOfSingleFoods(string canonicalName, string[] alternatives, string rawText)
     {
         var loads = new Dictionary<string, IngredientLoad>(StringComparer.Ordinal);
-        if (HasMeatOnlyAsAWhole(canonicalName, alternatives))
+        if (HasMeatOnlyAsAWhole(canonicalName, alternatives) || !SaysOnlyTheChoice(canonicalName, rawText))
         {
             return loads;
         }
@@ -186,6 +186,7 @@ public sealed partial class KnowledgeBase
         {
             var own = SingleProfile(alternative, alternative)?.ToLoad() ?? IngredientLoad.Harmless;
             var isPlain = Known(alternative)
+                && NamesOneFood(alternative)
                 && FoodsSideBySide(alternative).Count < 2
                 && FoodsInMedium(alternative, alternative).Count < 2
                 && !alternative.Contains(AddingWords.OptionalMark, StringComparison.Ordinal)

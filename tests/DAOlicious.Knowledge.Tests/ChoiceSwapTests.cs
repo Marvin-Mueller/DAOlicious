@@ -87,11 +87,56 @@ public class ChoiceSwapTests
     public void PickNextToAnOptionalFood_IsNotRatedByTheOtherChoice() =>
         Assert.Equal(ToleranceClass.WellTolerated, LeftBy("Reis", "reis oder salami mit oder ohne salz")?.Histamine);
 
+    /// <summary>The names are the ones the parser gives these lines.</summary>
+    [Theory]
+    [InlineData("walnüsse oder schmand", "Walnüsse und / oder Schmand")]
+    [InlineData("walnüsse und oder schmand", "Walnüsse und oder Schmand")]
+    [InlineData("walnüsse oder schmand", "Walnüsse & / oder Schmand")]
+    [InlineData("walnüsse und oder o. schmand", "Walnüsse u./o. Schmand")]
+    [InlineData("walnüsse u oder o schmand", "Walnüsse u/o Schmand")]
+    [InlineData("walnüsse and oder or schmand", "Walnüsse and/or Schmand")]
+    [InlineData("walnüsse und/ oder schmand", "Walnüsse und/ oder Schmand")]
+    [InlineData("walnüsse oder schmand", "Walnüsse oder Schmand, gerne auch beides")]
+    [InlineData("walnüsse oder schmand", "Walnüsse oder Schmand (auch beides)")]
+    [InlineData("walnüsse oder schmand", "Walnüsse oder Schmand, je zur Hälfte")]
+    [InlineData("walnüsse oder schmand", "Walnüsse oder Schmand, am besten gemischt")]
+    [InlineData("walnüsse oder schmand", "Walnüsse oder Schmand, zusammen verrührt")]
+    [InlineData("walnüsse oder schmand", "Walnüsse + Schmand oder nur eines")]
+    public void LineThatAllowsBoth_KeepsWhatTheOtherFoodCarries(string canonical, string raw)
+    {
+        var swaps = FlagFor(canonical, raw).Alternatives ?? [];
+
+        Assert.All(swaps.Where(s => s.ToDisplay == "Laktosefreier Schmand"), s => Assert.True(s.Remaining!.AnyTraits.HasFlag(FoodTraits.Walnut)));
+        Assert.All(swaps.Where(s => s.ToDisplay == "Macadamianüsse"), s => Assert.True(s.Remaining!.AnyTraits.HasFlag(FoodTraits.Milk)));
+        Assert.DoesNotContain(swaps, s => s.ToDisplay.Contains("und", StringComparison.OrdinalIgnoreCase));
+    }
+
+    [Theory]
+    [InlineData("nudeln {0} schmand oder walnüsse", "Macadamianüsse")]
+    [InlineData("schmand oder walnüsse {0} nudeln", "Laktosefreier Schmand")]
+    public void FurtherFoodNextToAChoice_StaysWhateverJoinsIt(string wording, string swap)
+    {
+        string[] joiners = ["auf", "an", "zu", "dazu", "samt", "mitsamt", "nebst", "inkl.", "zzgl.", "über", "unter", "neben", "bei", "für", "aus", "von", "-", "", "irgendwie"];
+        foreach (var joiner in joiners)
+        {
+            var line = string.Format(System.Globalization.CultureInfo.InvariantCulture, wording, joiner).Replace("  ", " ", StringComparison.Ordinal);
+            Assert.True(LeftBy(swap, line)?.AnyTraits.HasFlag(FoodTraits.Gluten) ?? true, line);
+        }
+    }
+
+    [Theory]
+    [InlineData("salami oder schmand", "100 g Salami, fein gewürfelt, oder 2 EL Schmand")]
+    [InlineData("salami oder schmand", "Salami (ersatzweise Schmand), nach Belieben")]
+    [InlineData("geräucherte salami oder schmand", "geräucherte Salami oder Schmand")]
+    public void PlainChoiceWithAmountsAndCuts_StaysAChoice(string canonical, string raw) =>
+        Assert.Equal(FoodTraits.None, LeftBy("Hähnchenbrust", canonical, raw)!.AnyTraits & FoodTraits.Milk);
+
     [Theory]
     [InlineData("tomate und/oder reis")]
     [InlineData("reis und/oder tomate")]
     [InlineData("tomate und / oder reis")]
     [InlineData("tomate oder/und reis")]
+    [InlineData("tomate und oder o. reis")]
     public void AndOr_RatesEveryFood(string canonical) =>
         Assert.Equal(ToleranceClass.Avoid, Kb.LookupProfile(canonical, canonical)?.Histamine.Class);
 
