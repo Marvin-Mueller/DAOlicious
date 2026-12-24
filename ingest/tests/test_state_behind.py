@@ -69,6 +69,33 @@ from daolicious_ingest.parse_ingredients import parse_ingredient
         ("Basilikum (gerebelt, getrocknet)", "getrocknetes basilikum"),
         ("Tomaten (gewaschen, sonnen getrocknet)", "getrocknete tomaten"),
         ("Pflaumen (von Steinen befreit, getrocknet)", "dörrpflaumen"),
+        # Dried food is washed or trimmed first as well: one other step keeps it dried.
+        ("Pflaumen (gewaschen, geschwefelt, getrocknet)", "dörrpflaumen"),
+        ("Pflaumen (geschwefelt, gewaschen, getrocknet)", "dörrpflaumen"),
+        ("Pflaumen, gewaschen, entsteint und getrocknet", "dörrpflaumen"),
+        ("Pflaumen, entsteint, gewaschen und getrocknet", "dörrpflaumen"),
+        ("Pflaumen (gewaschen, getrocknet, ungeschwefelt)", "dörrpflaumen"),
+        ("Geschwefelte Pflaumen (gewaschen, getrocknet)", "geschwefelte dörrpflaumen"),
+        ("Feigen (gewaschen, gezuckert, getrocknet)", "getrocknete feigen"),
+        ("Tomaten (gewaschen, blanchiert, getrocknet)", "getrocknete tomaten"),
+        ("Tomaten (gewaschen, unbekannt, getrocknet)", "getrocknete tomaten"),
+        (
+            "Rindfleisch (pariert, in Streifen geschnitten, getrocknet)",
+            "getrocknetes rindfleisch",
+        ),
+        (
+            "Rindfleisch, in Streifen geschnitten, pariert und getrocknet",
+            "getrocknetes rindfleisch",
+        ),
+        ("Rindfleisch, gewaschen und gesalzen, getrocknet", "getrocknetes rindfleisch"),
+        (
+            "Mageres Rindfleisch (gesalzen, gewaschen, getrocknet)",
+            "mageres getrocknetes rindfleisch",
+        ),
+        # Cooled down after cooking is no cleaning.
+        ("Rindfleisch, gekocht und abgekühlt, getrocknet", "getrocknetes rindfleisch"),
+        ("Pflaumen (abgekühlt, gekocht, getrocknet)", "dörrpflaumen"),
+        ("Pflaumen (ausgekühlt, getrocknet)", "dörrpflaumen"),
     ],
 )
 def test_the_state_goes_to_the_food_it_is_said_of(line: str, name: str) -> None:
@@ -160,6 +187,12 @@ def test_the_state_stays_away_from_other_foods(line: str, name: str) -> None:
         ("Mageres Rindfleisch, gewaschen und getrocknet", "mageres rindfleisch"),
         ("Zwiebeln und Rindfleisch, gewaschen und getrocknet", "zwiebeln und rindfleisch"),
         ("Schweinefleisch vom Hals, gewaschen und getrocknet", "schweinefleisch vom hals"),
+        # Several cleaning steps, and words that are no step.
+        ("Lachsfilet (aufgetaut, abgespült, entgrätet und getrocknet)", "lachsfilet"),
+        ("Lachsfilet, Bio, gewaschen, ohne Haut, getrocknet", "lachsfilet"),
+        ("Lachsfilet (gewaschen, aus Norwegen, getrocknet)", "lachsfilet"),
+        ("Tomaten, klein, gewaschen und getrocknet", "tomate"),
+        ("Rindfleisch, unter kaltem Wasser abgespült, getrocknet", "rindfleisch"),
     ],
 )
 def test_food_that_is_washed_and_patted_dry_stays_fresh(line: str, name: str) -> None:
