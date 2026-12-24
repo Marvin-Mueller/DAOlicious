@@ -31,7 +31,7 @@ be noticed and be fixable, without the maintainer and without new accounts or co
   stores are replaced in one step, SQLite rolls back. A running import is lost, and a photo, an import draft,
   a feedback message or the error log being written at that moment can end up cut off.
 - **Memory is checked before a deploy goes live** (added 2026-12-23): `scripts/memory-check.py`
-  runs the image with the server's 461 MB, saves recipes while pages are read, and fails when
+  runs the image with the server's 461 MB, waits for the demo household, saves recipes while pages are read, and fails when
   the processes hold more than 180 MB at once. Measured on GitHub's runner: 148 to 154 MB with
   the heap setting of ADR 0003, 225 MB with the heap .NET takes on the server without it, which
   is what left production 21 MB. The demo is lighter than real use, so the limit finds a change
