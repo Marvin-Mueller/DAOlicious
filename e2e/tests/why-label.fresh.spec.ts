@@ -30,7 +30,9 @@ test('Recipe: "Warum?" names every person, the allergens and the diet', async ({
     await expect(sheet.getByTestId('why-allergens')).toContainText('Milcheiweiss');
     // An allergen alone is no verdict: no traffic-light colour.
     await expect(sheet.getByTestId('why-allergens').locator('[class*="value--"]')).toHaveCount(0);
-    await expect(sheet.getByTestId('why-diet')).toContainText('Vegetarisch');
+    // Hard cheese can be made with animal rennet, so the gratin is not called vegetarian outright.
+    await expect(sheet.getByTestId('why-diet')).toContainText('evtl. tierisches Lab');
+    await expect(sheet.getByTestId('why-diet')).not.toContainText('Vegetarisch');
     await expectNoHorizontalScroll(page);
 
     await sheet.getByRole('button', { name: 'Schliessen' }).click();
