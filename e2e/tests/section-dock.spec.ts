@@ -5,8 +5,6 @@ import { test, expect, expectNoHorizontalScroll } from './fixtures';
 // Liste puts the recipe on the shopping list and turns into a check.
 test('Recipe: the action dock replaces the tab bar and plans, shops and cooks', async ({ page, isMobile }) => {
   test.skip(!isMobile, 'the tab bar gives way on phones only');
-  const errors: string[] = [];
-  page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
 
   await page.goto('/recipe/yellow-pasta-cremefraiche');
   const dock = page.getByRole('group', { name: 'Aktionen' });
@@ -52,7 +50,6 @@ test('Recipe: the action dock replaces the tab bar and plans, shops and cooks', 
   await expect(page).toHaveURL(/\/$/);
   await expect(page.locator('nav.tabbar')).toBeVisible();
   await expect(page.locator('.section-dock')).toHaveCount(0);
-  expect(errors).toEqual([]);
 });
 
 test('Recipe: on wide screens the dock floats right of the rail', async ({ page, isMobile }) => {

@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { test, expect, afterPost, openDone } from './fixtures';
+import { test, expect, afterPost, openDone, addOwnLine } from './fixtures';
 
 // "All done" rises in when the person ticks the last open line (js/offline.js, css/motion.css):
 // on every last tick, but not on an earlier one, on load or when somebody else ticked it. On the
@@ -9,8 +9,7 @@ const openLines = (page: Page) => page.locator('form[action="/shopping/tick"] bu
 const allDone = (page: Page) => page.locator('[data-shop-all-done]');
 
 async function addLine(page: Page, name: string): Promise<void> {
-  await page.locator('#shop-add-name').fill(name);
-  await afterPost(page, () => page.locator('form[action="/shopping/own"] button[type=submit]').click());
+  await addOwnLine(page, name);
   await expect(openLines(page).filter({ hasText: name })).toHaveCount(1);
 }
 

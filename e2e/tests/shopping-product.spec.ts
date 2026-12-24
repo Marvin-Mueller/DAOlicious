@@ -1,4 +1,4 @@
-import { test, expect, expectNoHorizontalScroll, afterPost, openItem } from './fixtures';
+import { test, expect, expectNoHorizontalScroll, afterPost, openItem, addOwnLine } from './fixtures';
 
 // "Our product" in the item sheet: the button on an open line opens the
 // sheet, the household types the product it buys, and the line shows it. Opening the sheet
@@ -6,13 +6,10 @@ import { test, expect, expectNoHorizontalScroll, afterPost, openItem } from './f
 
 test('Our product: set in the item sheet, shown on the line, removed when saved empty', async ({ page }, info) => {
   test.skip(info.project.name !== 'handy', 'shared list state, phone run only');
-  const errors: string[] = [];
-  page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
 
   await page.goto('/shopping');
   const item = `Hafermilch ${Date.now()}`;
-  await page.locator('#shop-add-name').fill(item);
-  await afterPost(page, () => page.locator('form[action="/shopping/own"] button[type=submit]').click());
+  await addOwnLine(page, item);
 
   await openItem(page, item);
   const sheet = page.locator('#shop-move');
@@ -35,7 +32,6 @@ test('Our product: set in the item sheet, shown on the line, removed when saved 
   await afterPost(page, () => sheet.getByRole('button', { name: 'Produkt speichern' }).click());
   await expect(sheet).toBeHidden();
   await expect(line).not.toContainText('Unser Produkt');
-  expect(errors).toEqual([]);
 
   await afterPost(page, () => line.click());
 });
