@@ -18,6 +18,8 @@ _PACK_OR_MEDIUM_RE = re.compile(
     r"(?:dose|glas|packung|beutel|tube|\w*öl|essig|wasser|lake|salz|saft)", re.IGNORECASE
 )
 _MAX_WORDS_BEHIND = 4
+# How much a pack holds is no food: "oder Füllmenge 400 g".
+_PACK_SIZE_RE = re.compile(r"(?:füllmenge|(?:abtropf|füll|netto|brutto)gewicht)\W*")
 
 
 def alternative_name(text: str, name_of: Callable[[str], str]) -> str | None:
@@ -29,7 +31,7 @@ def alternative_name(text: str, name_of: Callable[[str], str]) -> str | None:
     # "ein kleines Stück Butter" is an amount like "1 kleines Stück Butter".
     text = _ARTICLE_RE.sub("1 ", text.strip(), count=1) if _ARTICLE_RE.match(text) else text.strip()
     words = text.lower().split()
-    if not words or words[0] in NOT_A_FOOD:
+    if not words or words[0] in NOT_A_FOOD or _PACK_SIZE_RE.fullmatch(words[0]):
         return None
     name = name_of(text)
     # "Gemüse-/Hühnerbrühe" and "Gemüse- und Hühnerbrühe" are one alternative of two foods: each

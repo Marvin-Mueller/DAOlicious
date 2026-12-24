@@ -499,6 +499,7 @@ BirchPollenFoods doerrpflaume
 BirchPollenFoods edamame
 BirchPollenFoods eierpflaume
 BirchPollenFoods getrocknete aprikose
+BirchPollenFoods getrocknete aprikosen
 BirchPollenFoods getrocknete pflaume
 BirchPollenFoods getrocknete pflaumen
 BirchPollenFoods golden delicious
@@ -2513,6 +2514,7 @@ Salicylates fuenf gewuerz
 Salicylates fuenfgewuerz
 Salicylates garam masala
 Salicylates getrocknete aprikose
+Salicylates getrocknete aprikosen
 Salicylates getrocknete feige
 Salicylates getrocknete feigen
 Salicylates getrocknete pflaume
@@ -2631,6 +2633,7 @@ Sorbitol golden delicious
 Sorbitol guacamol
 Sorbitol guacamole
 Sorbitol getrocknete aprikose
+Sorbitol getrocknete aprikosen
 Sorbitol getrocknete pflaume
 Sorbitol getrocknete pflaumen
 Sorbitol marille
