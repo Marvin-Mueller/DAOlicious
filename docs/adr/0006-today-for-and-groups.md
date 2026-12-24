@@ -35,10 +35,14 @@ preselection (group) including a default. Later, tastes should count too.
   automatically gets future diets/allergies) and is selected for today right away.
   *Replaced:* "+ Person" took the place of the guest sheet. It opens the page of a new person
   and brings them to today's table after saving. The switch "Part of the household" starts
-  off there, so a visitor does not join the household by accident. Without a default group,
-  saving creates one with everybody else (guests of one meal aside), or the visitor would count
-  every day as part of "everyone". Not so when a signed-in person saves: they start each day alone
-  (ADR 0015), so the visitor does not count anyway, and a new group would change their start.
+  off there, so a visitor does not join the household by accident.
+- **Who is in the household:** the default group, if there is one. Without one it is everybody
+  except the people whose switch "Part of the household" is off. That answer is stored on the
+  person (`PersonProfile.Visitor` in `profiles.json`; missing means no). "Everyone together" leaves
+  visitors out, with or without a default group: they count only where they are named or in a group.
+  Switching it off used to create a default group with everybody else. That changed whom signed-in
+  people start the day with (ADR 0015: alone, or with the default group they are in), so it no
+  longer does. Making a group the default clears the mark for its members.
 - **No reload:** the chip forms carry `data-enhance`; Blazor sends them via
   fetch, follows the redirect and patches the page. Without JS it stays a
   normal form.

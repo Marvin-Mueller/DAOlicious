@@ -152,12 +152,13 @@
         _myPerson = DAOlicious.Web.Accounts.SignedIn.PersonId(HttpContext);
         _people = Audiences.People;
         _groups = Audiences.Groups;
-        // The household is the default group; without one everybody belongs to it.
+        // The household is the default group; without one everybody but the visitors.
         _home = _groups.FirstOrDefault(g => g.IsDefault);
         // Guests of one meal (docs/features/guests.md) have their own short list.
         _guests = [.. _people.Where(p => p.Guest is not null)];
         // Your own person first; the ring on its tile says "you" (prototype).
-        _household = [.. _people.Where(p => p.Guest is null && (_home is null || _home.MemberIds.Contains(p.Id))).OrderBy(p => p.Id != _myPerson)];
+        _household = [.. (_home is null ? PersonProfile.Everyone(_people) : _people.Where(p => p.Guest is null && _home.MemberIds.Contains(p.Id)))
+            .OrderBy(p => p.Id != _myPerson)];
         _others = [.. _people.Where(p => p.Guest is null && !_household.Contains(p))];
         _signsIn = [.. (HttpContext?.RequestServices.CurrentAccounts() ?? []).Select(a => a.ProfileId).OfType<string>()];
         _theme = ThemePreference.Resolve(HttpContext);

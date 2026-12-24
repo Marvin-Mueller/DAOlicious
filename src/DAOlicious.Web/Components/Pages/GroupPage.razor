@@ -43,7 +43,7 @@ else
         }
         else
         {
-            @Fields(_groups.Count == 0 ? T["Groups.DefaultName"] : "", [.. _people.Select(p => p.Id)], _groups.Count == 0)
+            @Fields(_groups.Count == 0 ? T["Groups.DefaultName"] : "", [.. PersonProfile.Everyone(_people).Select(p => p.Id)], _groups.Count == 0)
         }
         <div class="person-form__footer">
             <button type="submit" class="btn btn--primary">@(IsNew ? T["Groups.Add"] : T["Common.Save"])</button>

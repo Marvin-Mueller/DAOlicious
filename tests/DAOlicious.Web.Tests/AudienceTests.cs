@@ -322,18 +322,16 @@ public sealed partial class AudienceEndpointsTests : ProfileHostTestBase
     [Theory]
     [InlineData(null)] // nobody chosen today
     [InlineData(AudienceResolver.AllKey)]
-    public async Task NewPerson_FromTodayFor_WithoutADefaultGroup_StaysOutOfTheNewOne(string? party)
+    public async Task NewPerson_FromTodayFor_WithoutADefaultGroup_StaysOutOfTheHousehold(string? party)
     {
         var before = People.GetAll().Select(p => p.Id).ToList();
 
         using var resp = await SaveNewPerson("?today=1&returnUrl=%2F", party);
 
         var lena = Assert.Single(People.GetAll(), p => p.Name == "Lena");
-        Assert.Equal(before, new GroupStore(_groups.FilePath).Default?.MemberIds);
-        if (party is null)
-        {
-            Assert.Equal([.. before, lena.Id], Table(resp));
-        }
+        Assert.Empty(new GroupStore(_groups.FilePath).GetAll());
+        Assert.Equal([.. before, lena.Id], Table(resp));
+        Assert.Equal(before, Later(party));
     }
 
     [Fact]

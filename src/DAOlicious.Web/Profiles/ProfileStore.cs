@@ -133,6 +133,28 @@ public sealed class ProfileStore(string filePath, Lock? gate = null, Func<DateOn
         }
     }
 
+    /// <summary>
+    /// Marks a person as a visitor or as one of the household (<see cref="PersonProfile.Visitor"/>).
+    /// The last one of the household stays in it.
+    /// </summary>
+    public void SetVisitor(string id, bool visitor)
+    {
+        lock (_gate)
+        {
+            var all = Load();
+            var index = all.FindIndex(p => string.Equals(p.Id, id, StringComparison.Ordinal));
+            if (index < 0
+                || all[index].Visitor == visitor
+                || (visitor && !all.Any(p => p.Id != id && p.Guest is null && !p.Visitor)))
+            {
+                return;
+            }
+
+            all[index] = all[index] with { Visitor = visitor };
+            _file.Save(all);
+        }
+    }
+
     /// <summary>Sets or (null) removes a person's photo; false when the person does not exist.</summary>
     public bool SetPhoto(string? id, string? photo)
     {

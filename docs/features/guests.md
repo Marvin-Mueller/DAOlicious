@@ -10,7 +10,7 @@ that suits everyone. What exists today:
 - "Today for" (ADR 0006) already takes guests: its stepper counts a guest for the amounts, and
   "+ Person" opens the person page for someone with an intolerance and puts them at today's
   table. They are a normal `PersonProfile` in `profiles.json` that stays there for good. The switch
-  "Part of the household" starts off, so on later days they count only when chosen. The host
+  "Part of the household" starts off (`PersonProfile.Visitor`), so on later days they count only when chosen. The host
   types what the guest said, and nothing ever removes the guest again.
 - The week plan stores each dish with the party as a "Today for" key (`PlannedMeal.AudienceKey`);
   the verdict is computed when the week is shown (ADR 0001).

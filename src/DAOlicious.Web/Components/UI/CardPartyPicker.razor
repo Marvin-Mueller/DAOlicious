@@ -63,8 +63,9 @@
     protected override void OnParametersSet()
     {
         var people = Audiences.People;
-        var household = Audiences.Groups.FirstOrDefault(g => g.IsDefault)?.MemberIds.ToHashSet(StringComparer.Ordinal);
-        _shown = [.. people.Where(p => (household is null ? p.Guest is null : household.Contains(p.Id)) || IsChosen(p.Id))];
+        var household = (Audiences.Groups.FirstOrDefault(g => g.IsDefault)?.MemberIds ?? PersonProfile.Everyone(people).Select(p => p.Id))
+            .ToHashSet(StringComparer.Ordinal);
+        _shown = [.. people.Where(p => household.Contains(p.Id) || IsChosen(p.Id))];
         _more = [.. people.Except(_shown)];
     }
 

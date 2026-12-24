@@ -320,13 +320,13 @@ public sealed class ProfileEndpointsTests : ProfileHostTestBase
 
         await Save("", household: false);
         var kim = Assert.Single(People.GetAll(), p => p.Name == "Kim");
-        Assert.False(groups.InHousehold(kim.Id));
-        Assert.True(groups.InHousehold(LactoseOnly.Id));
+        Assert.False(groups.InHousehold(kim.Id, People.GetAll()));
+        Assert.True(groups.InHousehold(LactoseOnly.Id, People.GetAll()));
         var overview = await client.GetStringAsync(new Uri("/profile", UriKind.Relative));
         Assert.Matches($"<li data-other[^>]*>\\s*<a href=\"/profile/person/{kim.Id}\"", overview);
 
         await Save(kim.Id, household: true);
-        Assert.True(groups.InHousehold(kim.Id));
+        Assert.True(groups.InHousehold(kim.Id, People.GetAll()));
         // Back in the household: no longer marked as another person, and one add row only.
         var after = await client.GetStringAsync(new Uri("/profile", UriKind.Relative));
         Assert.DoesNotMatch($"<li data-other[^>]*>\\s*<a href=\"/profile/person/{kim.Id}\"", after);

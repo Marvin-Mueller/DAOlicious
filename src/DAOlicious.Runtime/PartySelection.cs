@@ -9,8 +9,8 @@ namespace DAOlicious.Data;
 /// <param name="Key">Canonical key: <see cref="AllKey"/>, a group id or comma-separated person ids.</param>
 /// <param name="People">The selected people in display order; never empty when the household has people.</param>
 /// <param name="Group">The saved group the selection is shown as, if any.</param>
-/// <param name="IsEveryone">True when every person of the household (guests aside) is selected.</param>
-/// <param name="HouseholdSize">How many of the household's own people there are (guests aside).</param>
+/// <param name="IsEveryone">True when every person of the household (visitors and guests aside) is selected.</param>
+/// <param name="HouseholdSize">How many of the household's own people there are (visitors and guests aside).</param>
 public sealed record PartySelection(
     string Key,
     IReadOnlyList<PersonProfile> People,
@@ -38,9 +38,9 @@ public sealed record PartySelection(
         ArgumentNullException.ThrowIfNull(people);
         ArgumentNullException.ThrowIfNull(groups);
 
-        // Guests of one meal (docs/features/guests.md) count only where they are named:
+        // Visitors and guests of one meal (docs/features/guests.md) count only where they are named:
         // "everyone" and the fallbacks mean the household's own people.
-        var household = people.Where(p => p.Guest is null).ToList();
+        var household = PersonProfile.Everyone(people);
         var tokens = (key ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
         var chosenGroup = tokens.Length == 1 ? groups.FirstOrDefault(g => g.Id == tokens[0]) : null;
 
@@ -83,7 +83,7 @@ public sealed record PartySelection(
             selected = [.. household];
         }
 
-        return Build(selected, household, groups, chosenGroup, tokens);
+        return Build(selected, people, household, groups, chosenGroup, tokens);
     }
 
     /// <summary>Key after tapping a person: adds or removes them, never empties the selection.</summary>
@@ -140,7 +140,8 @@ public sealed record PartySelection(
 
     private static PartySelection Build(
         List<PersonProfile> selected,
-        List<PersonProfile> household,
+        IReadOnlyList<PersonProfile> people,
+        IReadOnlyList<PersonProfile> household,
         IReadOnlyList<CookingGroup> groups,
         CookingGroup? chosenGroup,
         string[] tokens)
@@ -151,7 +152,7 @@ public sealed record PartySelection(
         // A selection that equals a saved group is shown under the group's name (default first).
         var group = chosenGroup ?? groups
             .OrderByDescending(g => g.IsDefault)
-            .FirstOrDefault(g => ids.SetEquals(g.MemberIds.Where(m => household.Any(p => p.Id == m))));
+            .FirstOrDefault(g => ids.SetEquals(g.MemberIds.Where(m => people.Any(p => p.Guest is null && p.Id == m))));
 
         var everyoneByChoice = isEveryone && (tokens.Length == 0 || tokens.Contains(AllKey));
         var key = (chosenGroup, everyoneByChoice) switch

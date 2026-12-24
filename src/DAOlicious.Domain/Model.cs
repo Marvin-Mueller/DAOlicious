@@ -332,6 +332,22 @@ public sealed record PersonProfile(string Id, string Name, IntoleranceSettings S
     /// </summary>
     public GuestVisit? Guest { get; init; }
 
+    /// <summary>
+    /// Eats along now and then without belonging to the household (ADR 0006). Counts only where they
+    /// are named. A default group, if there is one, says who is in the household and who is not.
+    /// </summary>
+    public bool Visitor { get; init; }
+
+    /// <summary>
+    /// Who "everyone" means (ADR 0006): neither visitors nor guests of one meal. With nobody else
+    /// left the visitors stand in, so that it never means nobody.
+    /// </summary>
+    public static IReadOnlyList<PersonProfile> Everyone(IEnumerable<PersonProfile> people)
+    {
+        List<PersonProfile> stored = [.. people.Where(p => p.Guest is null)];
+        return stored.All(p => p.Visitor) ? stored : [.. stored.Where(p => !p.Visitor)];
+    }
+
     /// <summary>True for a guest whose meal day lies before <paramref name="today"/> (and who is not kept).</summary>
     public bool IsPastGuest(DateOnly today) => Guest is { } visit && visit.IsOver(today);
 }

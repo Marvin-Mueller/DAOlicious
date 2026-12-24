@@ -71,6 +71,12 @@ public static class ProfileEndpoints
             // Back to where the group is listed: the household heads the overview, the others
             // have the page "Gruppen".
             var saved = groups.Save(form["id"].ToString(), form["name"].ToString(), members, IsChecked(form, "isDefault"));
+            if (saved.IsDefault)
+            {
+                // They stay in the household when this group is deleted one day.
+                members.ForEach(id => people.SetVisitor(id, visitor: false));
+            }
+
             return Results.LocalRedirect(saved.IsDefault ? "/profile?group=1" : GroupsPath + "?saved=1");
         });
 
@@ -83,7 +89,7 @@ public static class ProfileEndpoints
 
         _ = app.MapPost("/profile/save", (
             HttpContext ctx, IFormCollection form, ProfileStore store, GroupStore groups, AudienceResolver audiences,
-            Household.HouseholdFolder household, Localization.Texts texts) =>
+            Household.HouseholdFolder household) =>
         {
             var diet = Enum.TryParse<Diet>(form["diet"].ToString(), out var parsed) && Enum.IsDefined(parsed) ? parsed : Diet.Omnivore;
             var avoid = AvoidedTraits(form);
@@ -107,9 +113,6 @@ public static class ProfileEndpoints
                 TracesToo = Switches(form, avoid, Components.UI.TraitText.Traceable, Components.UI.TraceFields.Field),
                 CookedFine = Switches(form, avoid, Components.UI.TraitText.HeatLabile, Components.UI.CookedFineFields.Field),
             };
-            var forToday = IsChecked(form, Components.Pages.PersonSettings.TodayKey);
-            // Read before saving: a household group created below would otherwise become today's party.
-            var party = audiences.Resolve(ctx);
             // Person and household membership change in one step under the household's gate
             // (ADR 0027), so nobody sees a new person whose household switch is not applied yet.
             PersonProfile saved;
@@ -122,29 +125,22 @@ public static class ProfileEndpoints
                     IsChecked(form, "mildShown") ? IsChecked(form, "mild") : null,
                     ParseEnum<Appetite>(form["appetite"]));
                 // The household switch on the person page (absent in older forms: membership stays).
-                // A signed-in person without a household group starts every day alone (PartySelection), so a
-                // visitor is not counted later anyway; creating the group would change who that start means.
-                var startsAlone = groups.Default is null && store.Find(Accounts.SignedIn.PersonId(ctx)) is not null;
-                if (IsChecked(form, "householdShown") && !(forToday && startsAlone))
+                if (IsChecked(form, "householdShown"))
                 {
-                    // Guests of one meal (docs/features/guests.md) never join a group by themselves.
-                    groups.SetInHousehold(
-                        saved.Id, IsChecked(form, "household"), store.GetAll().Where(p => p.Guest is null).Select(p => p.Id),
-                        texts["Groups.DefaultName"]);
+                    store.SetVisitor(saved.Id, !groups.SetInHousehold(saved.Id, IsChecked(form, "household")));
                 }
             }
 
             // Added from the "Today for" sheet: they eat along, and the reader goes on where they were.
-            if (!forToday)
+            if (!IsChecked(form, Components.Pages.PersonSettings.TodayKey))
             {
                 return Results.LocalRedirect("/profile?saved=1");
             }
 
-            // "Everyone", or a group they just joined, holds them already.
-            var key = audiences.Resolve(party.Key).Includes(saved.Id) ? party.Key : audiences.Toggle(party, saved.Id);
-            if (audiences.Resolve(ctx).Key != key)
+            var party = audiences.Resolve(ctx);
+            if (!party.Includes(saved.Id))
             {
-                Remember(ctx, audiences, key);
+                Remember(ctx, audiences, audiences.Toggle(party, saved.Id));
             }
 
             return Results.LocalRedirect(SafeReturnUrl(form["returnUrl"].ToString()));

@@ -27,6 +27,56 @@ public sealed partial class AudienceEndpointsTests
         Assert.Empty(groups.GetAll());
         var tomorrow = AudienceTestData.Resolver(People, groups).Resolve(null, LactoseOnly.Id);
         Assert.Equal(LactoseOnly.Id, Assert.Single(tomorrow.People).Id);
+        // Nor for "everyone", or on a device nobody is signed in on.
+        Assert.False(groups.InHousehold(lena.Id, People.GetAll()));
+        Assert.DoesNotContain(lena.Id, Later(null));
+        Assert.DoesNotContain(lena.Id, Later(AudienceResolver.AllKey));
+        var page = await Client.GetStringAsync(new Uri($"/profile/person/{lena.Id}", UriKind.Relative));
+        Assert.DoesNotContain("checked", HouseholdSwitch().Match(page).Value, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task ASecondVisitor_DoesNotBringTheFirstOneIntoTheHousehold()
+    {
+        var household = People.GetAll().Select(p => p.Id).ToList();
+        await using var signedIn = SignedInAs(LactoseOnly.Id);
+
+        using var first = await SaveNewPerson("?today=1&returnUrl=%2F", party: null, signedIn);
+        using var second = await SaveNewPerson("?today=1&returnUrl=%2F", party: null);
+
+        Assert.Equal(household.Count + 2, People.GetAll().Count);
+        Assert.Equal(household, Later(null));
+    }
+
+    [Fact]
+    public async Task AVisitorAddedWithoutSignIn_DoesNotChangeWhomSignedInPeopleStartWith()
+    {
+        using var resp = await SaveNewPerson("?today=1&returnUrl=%2F", party: null);
+
+        Assert.Equal([LactoseOnly.Id], Later(null, LactoseOnly.Id));
+    }
+
+    [Fact]
+    public async Task AGroupWithAVisitor_IsRecognizedOnlyWithThem_AndMakesThemHouseholdOnceItIsTheDefault()
+    {
+        using var resp = await SaveNewPerson("?today=1&returnUrl=%2F", party: null);
+        var lena = Assert.Single(People.GetAll(), p => p.Name == "Lena");
+        var round = _groups.Save(null, "Sonntag", [LactoseOnly.Id, lena.Id], isDefault: false);
+        var resolver = AudienceTestData.Resolver(People, _groups);
+        Assert.Equal(round.Id, resolver.Resolve($"{LactoseOnly.Id},{lena.Id}").GroupId);
+        Assert.Null(resolver.Resolve(LactoseOnly.Id).GroupId);
+
+        using var client = Factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
+        var html = await client.GetStringAsync(new Uri($"/profile/group/{round.Id}", UriKind.Relative));
+        var token = HiddenField().Matches(html).First(m => m.Groups[1].Value == "__RequestVerificationToken").Groups[2].Value;
+        using var form = new FormUrlEncodedContent(
+        [
+            new("__RequestVerificationToken", token), new("id", round.Id), new("name", "Sonntag"),
+            new("member", LactoseOnly.Id), new("member", lena.Id), new("isDefault", "true"),
+        ]);
+        using var saved = await client.PostAsync(new Uri("/groups/save", UriKind.Relative), form);
+
+        Assert.False(People.Find(lena.Id)!.Visitor);
     }
 
     [Fact]
@@ -43,7 +93,7 @@ public sealed partial class AudienceEndpointsTests
     }
 
     [Fact]
-    public async Task NewPerson_FromTodayFor_WithoutADefaultGroup_LeavesGuestsOfAMealOutOfTheNewOne()
+    public async Task NewPerson_FromTodayFor_WithoutADefaultGroup_LeavesGuestsOfAMealOut()
     {
         var household = People.GetAll().Select(p => p.Id).ToList();
         var guest = People.SaveGuest(
@@ -51,7 +101,7 @@ public sealed partial class AudienceEndpointsTests
 
         using var resp = await SaveNewPerson("?today=1&returnUrl=%2F", party: null);
 
-        Assert.Equal(household, new GroupStore(_groups.FilePath).Default?.MemberIds);
+        Assert.Equal(household, Later(null));
         var table = Table(resp);
         Assert.Contains(People.GetAll().Single(p => p.Name == "Lena").Id, table);
         Assert.DoesNotContain(guest!.Id, table);
@@ -63,6 +113,10 @@ public sealed partial class AudienceEndpointsTests
         var key = PartyCookie(resp).Split(';')[0][(AudienceResolver.CookieName.Length + 1)..];
         return [.. AudienceTestData.Resolver(People, new GroupStore(_groups.FilePath)).Resolve(key).People.Select(p => p.Id)];
     }
+
+    /// <summary>Who eats on another day for this key, or without a choice.</summary>
+    private List<string> Later(string? key, string? ownPersonId = null) =>
+        [.. AudienceTestData.Resolver(People, new GroupStore(_groups.FilePath)).Resolve(key, ownPersonId).People.Select(p => p.Id)];
 
     /// <summary>The same host for a request signed in with an account of this person.</summary>
     private WebApplicationFactory<Program> SignedInAs(string personId)
