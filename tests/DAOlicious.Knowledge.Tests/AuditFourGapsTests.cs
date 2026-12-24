@@ -199,14 +199,16 @@ public class AuditFourGapsTests
     [InlineData("erdbeerkonzentrat")]
     [InlineData("walderdbeerpulver")]
     [InlineData("minzpaste")]
+    [InlineData("soja milch-pulver")]
+    [InlineData("soja milchpulver")]
     public void PowderWithoutAnEntry_IsRatedLikeItsWholeFood(string canonical) =>
         Assert.Equal(ToleranceClass.Avoid, Powders.LookupProfile(canonical, canonical)?.Histamine.Class);
 
     [Theory]
-    [InlineData("soja milch-pulver")]
+    [InlineData("hafer milch-pulver")]
     [InlineData("reis-milch-pulver")]
     [InlineData("mandel-milch-pulver")]
-    [InlineData("soja milchpulver")]
+    [InlineData("hafer milchpulver")]
     [InlineData("veganes milchpulver")]
     public void PlantMilkPowder_IsNoDairyMilk(string canonical) =>
         Assert.True(Powders.GapOf(canonical, canonical) is KnowledgeGap.Histamine or KnowledgeGap.Unknown);
