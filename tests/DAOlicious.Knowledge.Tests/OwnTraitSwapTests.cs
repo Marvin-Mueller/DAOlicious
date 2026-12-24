@@ -75,6 +75,7 @@ public class OwnTraitSwapTests
     [InlineData("hackfleisch vom rind und vom schwein", "500 g Hackfleisch vom Rind und vom Schwein", FoodTraits.MammalMeat)]
     [InlineData("fleisch vom rind und schwein", "500 g Fleisch vom Rind und Schwein", FoodTraits.Meat)]
     [InlineData("gulasch vom rind und schwein", "500 g Gulasch vom Rind und Schwein", FoodTraits.Meat)]
+    [InlineData("brühe vom rind und schwein", "500 ml Brühe vom Rind und Schwein", FoodTraits.Meat)]
     [InlineData("wurst und salami und chorizo", "200 g Wurst, Salami und Chorizo", FoodTraits.Meat)]
     [InlineData("käse und gouda und emmentaler", "200 g Käse, Gouda und Emmentaler", FoodTraits.AnimalRennet)]
     [InlineData("reibekäse und gouda", "200 g Reibekäse, Gouda", FoodTraits.AnimalRennet)]

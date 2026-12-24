@@ -101,7 +101,6 @@ public sealed partial class KnowledgeBase
     private bool IsMeatOfBoth(LineFood meat, LineFood animal) =>
         AnimalAlone().IsMatch(animal.Name)
         && MeatOfAnimal().IsMatch(meat.Name)
-        && !MadeOfMeat().IsMatch(meat.Name)
         && traits.Match(meat.Name).Contains.HasFlag(FoodTraits.Meat);
 
     /// <summary>The joining word in front of the last kind belongs to the kind before it when that one is named as a kind too.</summary>
@@ -184,7 +183,7 @@ public sealed partial class KnowledgeBase
     [GeneratedRegex(@"^(?:(?:vom|von|aus|dem)\s+)*" + Animals + "$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex AnimalAlone();
 
-    /// <summary>"Hackfleisch vom Rind": the meat with its first animal.</summary>
+    /// <summary>"Hackfleisch vom Rind", "Brühe vom Rind": the meat or broth with its first animal.</summary>
     [GeneratedRegex(@"\S\s+(?:vom|von|aus)\s+(?:dem\s+)?" + Animals + "$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex MeatOfAnimal();
 

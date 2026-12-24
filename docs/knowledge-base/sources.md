@@ -314,9 +314,10 @@ Parmesan", "Wein, Rotwein") is read as two foods: the rating is on the safe side
 word nobody rated keeps its gap although the line says which kind it is.
 On a line with several foods a swap from `traits.json` settles only what no other food of the line contains or
 may contain (`KnowledgeBase.OwnTraits.cs`): plant butter for "Brot mit Butter" leaves the milk the bread may hold.
-A food that takes the same swap, or that names the same food ("Käse, Gouda, in Scheiben"), counts as replaced, and one the
-line frees of the trait ("Brot (milchfrei) mit Butter") brings nothing. "milchfrei" takes milk and lactose out of its food, and
-in "milchfreie oder normale Butter" no free-from word counts. A food that only may
+A food that takes the same swap, or that names the same food ("Käse, Gouda, in Scheiben", "Wurst, Salami und Chorizo", "Hackfleisch vom Rind und Schwein"), counts as
+replaced, and one the line frees of the trait ("Brot (vegan) mit Butter") brings nothing. "milchfrei" is read only there: a line
+with "milchfreie Butter" alone keeps its milk, because the word is too often a wish ("möglichst milchfrei"). In "vegane oder normale
+Butter" no free-from word counts. A food that only may
 hold gluten counts against a gluten-free swap when it has one of its own (soba), not when it has none (baking powder).
 A line that says what a food lies in ("getrocknete Tomaten in Olivenöl", "Rindfleisch in
 Rotwein") is rated the same way (`FoodInMedium`): the food before "in", "im" or "in der" and
