@@ -141,7 +141,8 @@
    Inputs and toggles
 --------------------------------------------------------------------------- */
 .form { display: grid; gap: var(--space-4); }
-.field { display: grid; gap: var(--space-2); }
+/* The column may be narrower than a date field asks for with very large text. */
+.field { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
 .field__label { font: var(--type-subhead); font-weight: var(--weight-strong); }
 .field__hint { font: var(--type-footnote); color: var(--color-text-2); }
 /* A group of radios (segmented control) as one field: label flush with the other fields. */
