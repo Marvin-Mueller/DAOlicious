@@ -8,6 +8,20 @@
 # "Lactose" (high load from lactose.json or the trait fallback); <key> is the traits.json key
 # or the lactose.json name. Histamine is not checked here: the full SIGHI list is private.
 
+## deliberate: A potato omelette is made of egg and potatoes.
+Egg kartoffel tortilla
+Egg kartoffeltortilla
+Egg spanische tortilla
+Egg tortilla de patata
+Egg tortilla de patatas
+Egg tortilla espanola
+Nightshades kartoffel tortilla
+Nightshades kartoffeltortilla
+Nightshades spanische tortilla
+Nightshades tortilla de patata
+Nightshades tortilla de patatas
+Nightshades tortilla espanola
+
 ## deliberate: Fruit bread is made of dried fruit; without it, it is plain bread.
 Fructans birn brot
 Fructans birnbrot

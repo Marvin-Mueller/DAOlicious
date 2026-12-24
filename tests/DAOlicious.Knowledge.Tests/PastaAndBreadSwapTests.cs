@@ -6,6 +6,7 @@ namespace DAOlicious.Knowledge.Tests;
 public class PastaAndBreadSwapTests
 {
     private static readonly KnowledgeBase Kb = KnowledgeBase.Create(TestSighi.Load());
+    private static readonly TraitMatcher Matcher = TraitMatcher.LoadEmbedded();
 
     [Theory]
     [InlineData("Lasagneblätter", "Glutenfreie Lasagneblätter")]
@@ -19,6 +20,14 @@ public class PastaAndBreadSwapTests
     [InlineData("Eierteigwaren", "Glutenfreie Nudeln")]
     [InlineData("Orzo", "Glutenfreie Orzo")]
     [InlineData("Kritharaki", "Glutenfreie Orzo")]
+    public void Pasta_GetsTheGlutenFreeOne(string ingredient, string expected)
+    {
+        Assert.Equal(expected, SwapFor(ingredient, FoodTraits.Gluten)?.ToDisplay);
+        Assert.Equal(expected, SwapFor(ingredient, FoodTraits.Gluten | FoodTraits.Wheat)?.ToDisplay);
+    }
+
+    /// <summary>Bought ware like bread: only the one without wheat starch is for a person who avoids wheat (VIS).</summary>
+    [Theory]
     [InlineData("Gnocchi", "Glutenfreie Gnocchi")]
     [InlineData("Spätzle", "Glutenfreie Spätzle")]
     [InlineData("Knöpfli", "Glutenfreie Spätzle")]
@@ -26,11 +35,52 @@ public class PastaAndBreadSwapTests
     [InlineData("Tortelloni", "Glutenfreie Tortelloni")]
     [InlineData("Ravioli", "Glutenfreie Ravioli")]
     [InlineData("Maultaschen", "Glutenfreie Maultaschen")]
-    public void Pasta_GetsTheGlutenFreeOne(string ingredient, string expected)
+    public void DumplingsAndFilledPasta_WarnAboutWheatStarch(string ingredient, string expected)
     {
         Assert.Equal(expected, SwapFor(ingredient, FoodTraits.Gluten)?.ToDisplay);
-        Assert.Equal(expected, SwapFor(ingredient, FoodTraits.Gluten | FoodTraits.Wheat)?.ToDisplay);
+
+        var withoutStarch = SwapFor(ingredient, FoodTraits.Gluten | FoodTraits.Wheat);
+        Assert.Equal(expected + " ohne Weizenstärke", withoutStarch?.ToDisplay);
+        Assert.Contains("Zutatenliste prüfen", withoutStarch!.Note, StringComparison.Ordinal);
     }
+
+    [Theory]
+    [InlineData("glutenfreie Gnocchi")]
+    [InlineData("frische glutenfreie Kartoffelgnocchi")]
+    [InlineData("glutenfreie Spätzle")]
+    [InlineData("glutenfreie Ravioli")]
+    [InlineData("glutenfreie Tortellini")]
+    [InlineData("glutenfreie Maultaschen")]
+    [InlineData("glutenfreie Wraps")]
+    public void GlutenFreeWare_KeepsWheatOpen(string ingredient)
+    {
+        var match = Matcher.Match(ingredient);
+
+        Assert.False(match.Contains.HasFlag(FoodTraits.Wheat));
+        Assert.False((match.Contains | match.MayContain).HasFlag(FoodTraits.Gluten));
+        Assert.True(match.MayContain.HasFlag(FoodTraits.Wheat));
+        Assert.False(Matcher.Match(ingredient + " ohne Weizenstärke").MayContain.HasFlag(FoodTraits.Wheat));
+    }
+
+    public static TheoryData<string, FoodTraits> BreadsWithASecondAllergy()
+    {
+        var data = new TheoryData<string, FoodTraits>();
+        foreach (var bread in (string[])["Baguette", "Ciabatta", "Fladenbrot", "Pita", "Naan", "Brezeln", "Croutons", "Tortillas", "Wraps"])
+        {
+            foreach (var other in (FoodTraits[])[FoodTraits.Milk, FoodTraits.Soy, FoodTraits.Lupin, FoodTraits.Sesame])
+            {
+                data.Add(bread, other);
+            }
+        }
+
+        return data;
+    }
+
+    /// <summary>Gluten-free bread often holds milk, soy, lupin or sesame, so it is no answer for a person who avoids one of them too.</summary>
+    [Theory]
+    [MemberData(nameof(BreadsWithASecondAllergy))]
+    public void Bread_IsNoSwapForASecondAllergy(string ingredient, FoodTraits other) =>
+        Assert.Null(SwapFor(ingredient, FoodTraits.Gluten | other));
 
     [Theory]
     [InlineData("Baguette", "Glutenfreies Baguette")]
@@ -74,10 +124,13 @@ public class PastaAndBreadSwapTests
     [InlineData("Maistortillas")]
     [InlineData("Tortillachips")]
     [InlineData("glutenfreie Tagliatelle")]
-    [InlineData("glutenfreie Gnocchi")]
     [InlineData("glutenfreie Ravioli")]
     [InlineData("Gemüselasagne")]
     [InlineData("Lasagne Bolognese")]
+    [InlineData("Kartoffeltortilla")]
+    [InlineData("Kartoffel-Tortilla")]
+    [InlineData("Tortilla Española")]
+    [InlineData("Spanische Tortilla")]
     public void NoSwap_WhereNoneFits(string ingredient)
     {
         var line = new RecipeIngredient($"100 g {ingredient}", ingredient, null, StructuralRole.Supporting);
@@ -89,6 +142,11 @@ public class PastaAndBreadSwapTests
     [Theory]
     [InlineData("Tagliatelle und Panko", "200 g Tagliatelle mit 50 g Panko")]
     [InlineData("Ravioli und Baguette", "Ravioli und Baguette")]
+    [InlineData("Lasagneblätter und Nudeln", "250 g Lasagneblätter und 200 g Nudeln")]
+    [InlineData("Cannelloni und Nudeln", "250 g Cannelloni und 200 g Nudeln")]
+    [InlineData("Gnocchi mit Gerste", "200 g Gnocchi mit Gerste")]
+    [InlineData("Spätzle mit Grünkern", "200 g Spätzle mit Grünkern")]
+    [InlineData("Ravioli mit Grünkern", "200 g Ravioli mit Grünkern")]
     public void SwapForOneFood_LeavesTheOther(string name, string raw) =>
         Assert.Null(SwapFor(name, FoodTraits.Gluten, raw));
 

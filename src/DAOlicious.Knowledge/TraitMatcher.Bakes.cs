@@ -165,6 +165,12 @@ public sealed partial class TraitMatcher
         "crepe", "flaedli", "flaedle", "blini", "schenkeli",
     ];
 
+    /// <summary>Dumplings and filled pasta: the gluten-free ones are bought ware like bread, not plain maize or rice.</summary>
+    private static readonly HashSet<string> BoughtPasta =
+    [
+        "gnocchi", "schupfnudel", "spaetzle", "spaetzli", "knoepfle", "knoepfli", "tortellini", "tortelloni", "ravioli", "maultasche",
+    ];
+
     private static bool IsBreadOrBiscuit(TraitEntry entry) => BreadsFromDough.Contains(entry.Key) || BoughtBreads.Contains(entry.Key);
 
     /// <summary>What a cake is for or looks like, no food. A missing word only keeps the gluten.</summary>
