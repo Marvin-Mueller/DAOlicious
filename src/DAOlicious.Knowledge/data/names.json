@@ -4478,6 +4478,126 @@
     "en": "Home-baked: the same amount of gluten-free flour mix instead of wheat flour, a little lighter with some starch in it. The egg stays. For a wheat allergy, use a mix without wheat starch.",
     "es": "Hecho en casa: la misma cantidad de mezcla de harinas sin gluten en lugar de harina de trigo, algo más esponjoso con una parte de almidón. El huevo se mantiene. En caso de alergia al trigo, usa una mezcla sin almidón de trigo."
   },
+  "Glutenfreier Pizzateig": {
+    "en": "Gluten-free pizza dough",
+    "es": "Masa de pizza sin gluten"
+  },
+  "Pizzateig aus glutenfreier Mehlmischung": {
+    "en": "Pizza dough made with a gluten-free flour mix",
+    "es": "Masa de pizza de mezcla de harinas sin gluten"
+  },
+  "Glutenfreier Blätterteig": {
+    "en": "Gluten-free puff pastry",
+    "es": "Hojaldre sin gluten"
+  },
+  "Glutenfreier Blätterteig ohne Weizenstärke": {
+    "en": "Gluten-free puff pastry without wheat starch",
+    "es": "Hojaldre sin gluten y sin almidón de trigo"
+  },
+  "Quark-Blätterteig aus glutenfreier Mehlmischung": {
+    "en": "Quark puff pastry made with a gluten-free flour mix",
+    "es": "Hojaldre de quark con mezcla de harinas sin gluten"
+  },
+  "Glutenfreier Kuchenteig": {
+    "en": "Gluten-free tart dough",
+    "es": "Masa para tartas sin gluten"
+  },
+  "Kuchenteig aus glutenfreier Mehlmischung": {
+    "en": "Tart dough made with a gluten-free flour mix",
+    "es": "Masa para tartas de mezcla de harinas sin gluten"
+  },
+  "Mürbeteig aus glutenfreier Mehlmischung": {
+    "en": "Shortcrust made with a gluten-free flour mix",
+    "es": "Masa quebrada de mezcla de harinas sin gluten"
+  },
+  "Mürbeteig aus glutenfreier Mehlmischung ohne Weizenstärke": {
+    "en": "Shortcrust made with a gluten-free flour mix without wheat starch",
+    "es": "Masa quebrada de mezcla de harinas sin gluten y sin almidón de trigo"
+  },
+  "Hefeteig aus glutenfreier Mehlmischung": {
+    "en": "Yeast dough made with a gluten-free flour mix",
+    "es": "Masa de levadura de mezcla de harinas sin gluten"
+  },
+  "Hefeteig aus glutenfreier Mehlmischung ohne Weizenstärke": {
+    "en": "Yeast dough made with a gluten-free flour mix without wheat starch",
+    "es": "Masa de levadura de mezcla de harinas sin gluten y sin almidón de trigo"
+  },
+  "Strudelteig aus glutenfreier Mehlmischung": {
+    "en": "Strudel dough made with a gluten-free flour mix",
+    "es": "Masa de strudel de mezcla de harinas sin gluten"
+  },
+  "Strudelteig aus glutenfreier Mehlmischung ohne Weizenstärke": {
+    "en": "Strudel dough made with a gluten-free flour mix without wheat starch",
+    "es": "Masa de strudel de mezcla de harinas sin gluten y sin almidón de trigo"
+  },
+  "Als glutenfrei gekennzeichneter Teig oder Boden; weniger elastisch als gewohnt. Enthält oft Zichorienfaser, manchmal Weizenstärke: bei FODMAP-Diät oder Weizenallergie besser selbst machen.": {
+    "en": "Dough or base labelled gluten-free; less elastic than usual. Often contains chicory fibre, sometimes wheat starch: on a FODMAP diet or with a wheat allergy, better make it yourself.",
+    "es": "Masa o base etiquetada sin gluten; menos elástica de lo habitual. Suele llevar fibra de achicoria y a veces almidón de trigo: con dieta FODMAP o alergia al trigo, mejor hacerla en casa."
+  },
+  "Selbst gemacht mit Hefe und glutenfreier Mehlmischung, am besten mit Flohsamenschalen. Er klebt mehr und lässt sich nicht ziehen: auf dem Blech flach drücken. Bei Weizenallergie eine Mischung ohne Weizenstärke nehmen.": {
+    "en": "Home-made with yeast and a gluten-free flour mix, best with psyllium husk. It is stickier and cannot be stretched: press it flat on the tray. For a wheat allergy, use a mix without wheat starch.",
+    "es": "Hecha en casa con levadura y mezcla de harinas sin gluten, mejor con cáscara de psilio. Es más pegajosa y no se puede estirar: aplánala sobre la bandeja. En caso de alergia al trigo, usa una mezcla sin almidón de trigo."
+  },
+  "Als glutenfrei gekennzeichnete Ware, gekühlt oder tiefgekühlt, mit Margarine statt Butter; geht weniger auf und bricht leichter. Enthält oft Zichorienfaser: bei FODMAP-Diät nicht geeignet.": {
+    "en": "Labelled gluten-free, chilled or frozen, with margarine instead of butter; rises less and breaks more easily. Often contains chicory fibre: not suitable for a FODMAP diet.",
+    "es": "Etiquetado sin gluten, refrigerado o congelado, con margarina en lugar de mantequilla; sube menos y se rompe antes. Suele llevar fibra de achicoria: no apto para una dieta FODMAP."
+  },
+  "Als glutenfrei gekennzeichnete Ware, gekühlt oder tiefgekühlt, mit Margarine statt Butter; geht weniger auf und bricht leichter. Enthält oft Zichorienfaser: bei FODMAP-Diät nicht geeignet. Auch glutenfreie Ware kann Weizenstärke enthalten: Zutatenliste prüfen.": {
+    "en": "Labelled gluten-free, chilled or frozen, with margarine instead of butter; rises less and breaks more easily. Often contains chicory fibre: not suitable for a FODMAP diet. Gluten-free products can contain wheat starch too: check the ingredients list.",
+    "es": "Etiquetado sin gluten, refrigerado o congelado, con margarina en lugar de mantequilla; sube menos y se rompe antes. Suele llevar fibra de achicoria: no apto para una dieta FODMAP. Los productos sin gluten también pueden contener almidón de trigo: revisa la lista de ingredientes."
+  },
+  "Selbst gemacht aus glutenfreier Mehlmischung, Magerquark und Margarine, mehrmals gefaltet; wird mürber und weniger blättrig. Bei Weizenallergie eine Mischung ohne Weizenstärke nehmen.": {
+    "en": "Home-made from a gluten-free flour mix, low-fat quark and margarine, folded several times; it turns out shorter and less flaky. For a wheat allergy, use a mix without wheat starch.",
+    "es": "Hecho en casa con mezcla de harinas sin gluten, quark desnatado y margarina, plegado varias veces; queda más quebradizo y menos hojaldrado. En caso de alergia al trigo, usa una mezcla sin almidón de trigo."
+  },
+  "Als glutenfrei gekennzeichnete Ware, gekühlt; bricht leichter als gewohnt. Kann Ei enthalten.": {
+    "en": "Labelled gluten-free, chilled; breaks more easily than usual. May contain egg.",
+    "es": "Etiquetada sin gluten, refrigerada; se rompe antes de lo habitual. Puede contener huevo."
+  },
+  "Selbst gemacht mit glutenfreier Mehlmischung statt Weizenmehl; er bricht leichter, darum zwischen zwei Lagen Backpapier ausrollen. Bei Weizenallergie eine Mischung ohne Weizenstärke nehmen.": {
+    "en": "Home-made with a gluten-free flour mix instead of wheat flour; it breaks more easily, so roll it out between two sheets of baking paper. For a wheat allergy, use a mix without wheat starch.",
+    "es": "Hecha en casa con mezcla de harinas sin gluten en lugar de harina de trigo; se rompe antes, así que extiéndela entre dos hojas de papel de horno. En caso de alergia al trigo, usa una mezcla sin almidón de trigo."
+  },
+  "Selbst gemacht mit glutenfreier Mehlmischung, am besten mit Flohsamenschalen; er klebt mehr und wird kompakter. Bei Weizenallergie eine Mischung ohne Weizenstärke nehmen.": {
+    "en": "Home-made with a gluten-free flour mix, best with psyllium husk; it is stickier and turns out denser. For a wheat allergy, use a mix without wheat starch.",
+    "es": "Hecha en casa con mezcla de harinas sin gluten, mejor con cáscara de psilio; es más pegajosa y queda más compacta. En caso de alergia al trigo, usa una mezcla sin almidón de trigo."
+  },
+  "Selbst gemacht mit glutenfreier Mehlmischung, am besten mit Flohsamenschalen; er klebt mehr und wird kompakter.": {
+    "en": "Home-made with a gluten-free flour mix, best with psyllium husk; it is stickier and turns out denser.",
+    "es": "Hecha en casa con mezcla de harinas sin gluten, mejor con cáscara de psilio; es más pegajosa y queda más compacta."
+  },
+  "Selbst gemacht: glutenfreie Mehlmischung, Öl, etwas Essig und warmes Wasser, gut geknetet und geruht. Er reisst leichter und wird dicker als gekaufte Blätter. Bei Weizenallergie eine Mischung ohne Weizenstärke nehmen.": {
+    "en": "Home-made: gluten-free flour mix, oil, a little vinegar and warm water, kneaded well and rested. It tears more easily and turns out thicker than bought sheets. For a wheat allergy, use a mix without wheat starch.",
+    "es": "Hecha en casa: mezcla de harinas sin gluten, aceite, un poco de vinagre y agua templada, bien amasada y reposada. Se rompe antes y queda más gruesa que las láminas compradas. En caso de alergia al trigo, usa una mezcla sin almidón de trigo."
+  },
+  "Selbst gemacht: glutenfreie Mehlmischung, Öl, etwas Essig und warmes Wasser, gut geknetet und geruht. Er reisst leichter und wird dicker als gekaufte Blätter.": {
+    "en": "Home-made: gluten-free flour mix, oil, a little vinegar and warm water, kneaded well and rested. It tears more easily and turns out thicker than bought sheets.",
+    "es": "Hecha en casa: mezcla de harinas sin gluten, aceite, un poco de vinagre y agua templada, bien amasada y reposada. Se rompe antes y queda más gruesa que las láminas compradas."
+  },
+  "Selbst gemacht mit Hefe und glutenfreier Mehlmischung, am besten mit Flohsamenschalen. Er klebt mehr und lässt sich nicht ziehen: auf dem Blech flach drücken.": {
+    "en": "Home-made with yeast and a gluten-free flour mix, best with psyllium husk. It is stickier and cannot be stretched: press it flat on the tray.",
+    "es": "Hecha en casa con levadura y mezcla de harinas sin gluten, mejor con cáscara de psilio. Es más pegajosa y no se puede estirar: aplánala sobre la bandeja."
+  },
+  "Pizzateig aus glutenfreier Mehlmischung ohne Weizenstärke": {
+    "en": "Pizza dough made with a gluten-free flour mix without wheat starch",
+    "es": "Masa de pizza de mezcla de harinas sin gluten y sin almidón de trigo"
+  },
+  "Selbst gemacht aus glutenfreier Mehlmischung, Magerquark und Margarine, mehrmals gefaltet; wird mürber und weniger blättrig.": {
+    "en": "Home-made from a gluten-free flour mix, low-fat quark and margarine, folded several times; it turns out shorter and less flaky.",
+    "es": "Hecho en casa con mezcla de harinas sin gluten, quark desnatado y margarina, plegado varias veces; queda más quebradizo y menos hojaldrado."
+  },
+  "Quark-Blätterteig aus glutenfreier Mehlmischung ohne Weizenstärke": {
+    "en": "Quark puff pastry made with a gluten-free flour mix without wheat starch",
+    "es": "Hojaldre de quark con mezcla de harinas sin gluten y sin almidón de trigo"
+  },
+  "Selbst gemacht mit glutenfreier Mehlmischung statt Weizenmehl; er bricht leichter, darum zwischen zwei Lagen Backpapier ausrollen.": {
+    "en": "Home-made with a gluten-free flour mix instead of wheat flour; it breaks more easily, so roll it out between two sheets of baking paper.",
+    "es": "Hecha en casa con mezcla de harinas sin gluten en lugar de harina de trigo; se rompe antes, así que extiéndela entre dos hojas de papel de horno."
+  },
+  "Kuchenteig aus glutenfreier Mehlmischung ohne Weizenstärke": {
+    "en": "Tart dough made with a gluten-free flour mix without wheat starch",
+    "es": "Masa para tartas de mezcla de harinas sin gluten y sin almidón de trigo"
+  },
   "Glutenfreie Croissants": {
     "en": "Gluten-free croissants",
     "es": "Cruasanes sin gluten"
@@ -5061,6 +5181,136 @@
     "de.Plain": "Für Müsli, Porridge, Smoothie oder obendrauf. Sie sind frisch und fruchtig, nicht cremig. Sie sind weniger süss. Die Histaminliste sagt: Heidelbeeren sind gut verträglich. Meide Bananen.",
     "en.Plain": "For muesli, porridge, smoothies or as a topping. They are fresh and fruity, not creamy. They are less sweet. The histamine list says: blueberries are easy to tolerate. Avoid bananas.",
     "es.Plain": "Para muesli, gachas, batidos o por encima. Son frescos y afrutados, no cremosos. Son menos dulces. La lista de histamina dice: los arándanos se toleran bien. Evita los plátanos."
+  },
+  "Auf Brot, auf Pizza, im Nudelsalat und in Füllungen: gleich verwenden wie Mortadella. Die Histaminliste führt frischen Kochschinken als gut verträglich, Mortadella als zu meiden. Magerer, fester und weniger würzig.": {
+    "en": "On bread, on pizza, in pasta salad and in fillings: use it just like mortadella. The histamine list rates fresh cooked ham as well tolerated and mortadella as one to avoid. Leaner, firmer and less spiced.",
+    "es": "Sobre pan, en pizza, en ensalada de pasta y en rellenos: usarlo igual que la mortadela. La lista de histamina valora el jamón cocido fresco como bien tolerado y la mortadela como a evitar. Más magro, más firme y menos especiado.",
+    "de.Plain": "Für Brot, Pizza, Nudelsalat und Füllungen. Nimm ihn gleich wie Mortadella. Kochschinken ist magerer, fester und weniger würzig. Die Histaminliste sagt: Frischer Kochschinken ist gut verträglich. Meide Mortadella.",
+    "en.Plain": "For bread, pizza, pasta salad and fillings. Use it just like mortadella. Cooked ham is leaner, firmer and less spiced. The histamine list says: fresh cooked ham is easy to tolerate. Avoid mortadella.",
+    "es.Plain": "Para pan, pizza, ensalada de pasta y rellenos. Úsalo igual que la mortadela. El jamón cocido es más magro, más firme y menos especiado. La lista de histamina dice: el jamón cocido fresco se tolera bien. Evita la mortadela."
+  },
+  "In Füllungen, Saucen und auf Pizza: fein schneiden, kräftig salzen und ganz durchbraten; roh oder für kalte Platten passt es nicht. Die Histaminliste führt frisches Huhn als gut verträglich, Mortadella als zu meiden. Magerer und weniger würzig.": {
+    "en": "In fillings, sauces and on pizza: cut it finely, salt it well and fry it all the way through; not for eating raw or for cold platters. The histamine list rates fresh chicken as well tolerated and mortadella as one to avoid. Leaner and less spiced.",
+    "es": "En rellenos, salsas y sobre pizza: cortarla fina, salarla bien y freírla hasta que esté hecha del todo; no sirve cruda ni para tablas frías. La lista de histamina valora el pollo fresco como bien tolerado y la mortadela como a evitar. Más magra y menos especiada.",
+    "de.Plain": "Für Füllungen, Saucen und Pizza. Schneide das Huhn fein und salze es kräftig. Brate es ganz durch. Roh oder kalt auf der Platte passt es nicht. Huhn ist magerer und weniger würzig. Die Histaminliste sagt: Frisches Huhn ist gut verträglich. Meide Mortadella.",
+    "en.Plain": "For fillings, sauces and pizza. Cut the chicken finely and salt it well. Fry it all the way through. It does not work raw or on cold platters. Chicken is leaner and less spiced. The histamine list says: fresh chicken is easy to tolerate. Avoid mortadella.",
+    "es.Plain": "Para rellenos, salsas y pizza. Corta el pollo fino y sálalo bien. Hazlo del todo por dentro. No sirve crudo ni para platos fríos. El pollo es más magro y menos especiado. La lista de histamina dice: el pollo fresco se tolera bien. Evita la mortadela."
+  },
+  "In Eintöpfen, Pfannengerichten und auf Pizza: würfeln, kurz in etwas Öl anbraten und kräftiger würzen. Die Histaminliste führt frischen Kochschinken als gut verträglich, Chorizo als zu meiden. Viel milder; Schärfe, Paprikaaroma und das rote Fett fehlen.": {
+    "en": "In stews, pan dishes and on pizza: dice it, fry it briefly in a little oil and season more strongly. The histamine list rates fresh cooked ham as well tolerated and chorizo as one to avoid. Much milder; the heat, the paprika flavour and the red fat are missing.",
+    "es": "En guisos, salteados y sobre pizza: cortarlo en dados, dorarlo un momento en un poco de aceite y sazonar con más fuerza. La lista de histamina valora el jamón cocido fresco como bien tolerado y el chorizo como a evitar. Mucho más suave; faltan el picante, el aroma a pimentón y la grasa roja.",
+    "de.Plain": "Für Eintöpfe, die Pfanne und Pizza. Schneide ihn in Würfel. Brate ihn kurz in etwas Öl an. Würze kräftiger. Kochschinken ist viel milder. Schärfe, Paprikageschmack und rotes Fett fehlen. Die Histaminliste sagt: Frischer Kochschinken ist gut verträglich. Meide Chorizo.",
+    "en.Plain": "For stews, the pan and pizza. Cut it into cubes. Fry it briefly in a little oil. Season more strongly. Cooked ham is much milder. The heat, the paprika taste and the red fat are missing. The histamine list says: fresh cooked ham is easy to tolerate. Avoid chorizo.",
+    "es.Plain": "Para guisos, la sartén y pizza. Córtalo en dados. Dóralo un momento en un poco de aceite. Sazona con más fuerza. El jamón cocido es mucho más suave. Faltan el picante, el sabor a pimentón y la grasa roja. La lista de histamina dice: el jamón cocido fresco se tolera bien. Evita el chorizo."
+  },
+  "In Eintöpfen, Pfannengerichten und auf Pizza: klein schneiden, kräftig salzen und ganz durchbraten; roh oder für kalte Platten passt es nicht. Die Histaminliste führt frisches Huhn als gut verträglich, Chorizo als zu meiden. Viel milder; Schärfe, Paprikaaroma und das rote Fett fehlen.": {
+    "en": "In stews, pan dishes and on pizza: cut it small, salt it well and fry it all the way through; not for eating raw or for cold platters. The histamine list rates fresh chicken as well tolerated and chorizo as one to avoid. Much milder; the heat, the paprika flavour and the red fat are missing.",
+    "es": "En guisos, salteados y sobre pizza: cortarla pequeña, salarla bien y freírla hasta que esté hecha del todo; no sirve cruda ni para tablas frías. La lista de histamina valora el pollo fresco como bien tolerado y el chorizo como a evitar. Mucho más suave; faltan el picante, el aroma a pimentón y la grasa roja.",
+    "de.Plain": "Für Eintöpfe, die Pfanne und Pizza. Schneide das Huhn klein und salze es kräftig. Brate es ganz durch. Roh oder kalt auf der Platte passt es nicht. Huhn ist viel milder. Schärfe, Paprikageschmack und rotes Fett fehlen. Die Histaminliste sagt: Frisches Huhn ist gut verträglich. Meide Chorizo.",
+    "en.Plain": "For stews, the pan and pizza. Cut the chicken small and salt it well. Fry it all the way through. It does not work raw or on cold platters. Chicken is much milder. The heat, the paprika taste and the red fat are missing. The histamine list says: fresh chicken is easy to tolerate. Avoid chorizo.",
+    "es.Plain": "Para guisos, la sartén y pizza. Corta el pollo pequeño y sálalo bien. Hazlo del todo por dentro. No sirve crudo ni para platos fríos. El pollo es mucho más suave. Faltan el picante, el sabor a pimentón y la grasa roja. La lista de histamina dice: el pollo fresco se tolera bien. Evita el chorizo."
+  },
+  "Im Wurstsalat, in der Pfanne und auf Brot: dick aufschneiden und in Streifen oder Würfel schneiden. Die Histaminliste führt frischen Kochschinken als gut verträglich, Cervelat als zu meiden. Magerer, ohne Raucharoma; ganz vom Grill passt er nicht.": {
+    "en": "In sausage salad, in the pan and on bread: have it sliced thickly and cut it into strips or cubes. The histamine list rates fresh cooked ham as well tolerated and cervelat as one to avoid. Leaner, without the smoky flavour; it does not work whole on the grill.",
+    "es": "En ensalada de salchicha, en la sartén y sobre pan: pedirlo en lonchas gruesas y cortarlo en tiras o dados. La lista de histamina valora el jamón cocido fresco como bien tolerado y el cervelat como a evitar. Más magro, sin aroma ahumado; no sirve entero a la parrilla.",
+    "de.Plain": "Für Wurstsalat, die Pfanne und Brot. Schneide dicke Scheiben in Streifen oder Würfel. Kochschinken ist magerer. Der Rauchgeschmack fehlt. Ganz vom Grill passt er nicht. Die Histaminliste sagt: Frischer Kochschinken ist gut verträglich. Meide Cervelat.",
+    "en.Plain": "For sausage salad, the pan and bread. Cut thick slices into strips or cubes. Cooked ham is leaner. The smoky taste is missing. It does not work whole on the grill. The histamine list says: fresh cooked ham is easy to tolerate. Avoid cervelat.",
+    "es.Plain": "Para ensalada de salchicha, la sartén y pan. Corta lonchas gruesas en tiras o dados. El jamón cocido es más magro. Falta el sabor ahumado. No sirve entero a la parrilla. La lista de histamina dice: el jamón cocido fresco se tolera bien. Evita el cervelat."
+  },
+  "In der Pfanne und vom Grill: kräftig salzen und ganz durchbraten; im Salat gebraten und frisch abgekühlt. Die Histaminliste führt frisches Huhn als gut verträglich, Cervelat als zu meiden. Fester, ohne Raucharoma.": {
+    "en": "In the pan and on the grill: salt it well and cook it all the way through; in a salad, fried and freshly cooled. The histamine list rates fresh chicken as well tolerated and cervelat as one to avoid. Firmer, without the smoky flavour.",
+    "es": "En la sartén y a la parrilla: salarla bien y hacerla del todo; en ensalada, frita y recién enfriada. La lista de histamina valora el pollo fresco como bien tolerado y el cervelat como a evitar. Más firme, sin aroma ahumado.",
+    "de.Plain": "Für die Pfanne und den Grill. Salze das Huhn kräftig und brate es ganz durch. Für Salat brätst du es und lässt es kurz abkühlen. Huhn ist fester. Der Rauchgeschmack fehlt. Die Histaminliste sagt: Frisches Huhn ist gut verträglich. Meide Cervelat.",
+    "en.Plain": "For the pan and the grill. Salt the chicken well and cook it all the way through. For salad, fry it and let it cool briefly. Chicken is firmer. The smoky taste is missing. The histamine list says: fresh chicken is easy to tolerate. Avoid cervelat.",
+    "es.Plain": "Para la sartén y la parrilla. Sala bien el pollo y hazlo del todo por dentro. Para ensalada, fríelo y déjalo enfriar un momento. El pollo es más firme. Falta el sabor ahumado. La lista de histamina dice: el pollo fresco se tolera bien. Evita el cervelat."
+  },
+  "Als Topping, im Müsli, im Obstsalat oder auf dem Kuchen: ähnlich saftig und fruchtig, aber fester und herber als Himbeeren. Die Histaminliste führt Brombeeren als gut verträglich, Himbeeren als zu meiden.": {
+    "en": "As a topping, in muesli, fruit salad or on a cake: similarly juicy and fruity, but firmer and tarter than raspberries. The histamine list rates blackberries as well tolerated, raspberries as to be avoided.",
+    "es": "Como topping, en el muesli, en la macedonia o sobre la tarta: parecidas en jugo y fruta, pero más firmes y ácidas que las frambuesas. La lista de histamina considera las moras bien toleradas y las frambuesas, a evitar.",
+    "de.Plain": "Obendrauf, fürs Müsli, für Obstsalat oder Kuchen. Sie sind ähnlich saftig und fruchtig. Brombeeren sind fester und herber als Himbeeren. Die Histaminliste sagt: Brombeeren sind gut verträglich. Meide Himbeeren.",
+    "en.Plain": "As a topping, in muesli, in fruit salad or on cake. They are similarly juicy and fruity. Blackberries are firmer and tarter than raspberries. The histamine list says: blackberries are easy to tolerate. Avoid raspberries.",
+    "es.Plain": "Por encima, en el muesli, en macedonia o en pasteles. Son parecidas en jugo y fruta. Las moras son más firmes y ácidas que las frambuesas. La lista de histamina dice: las moras se toleran bien. Evita las frambuesas."
+  },
+  "Als Topping, im Müsli, im Obstsalat oder auf dem Kuchen: ebenso saftig, aber milder und ohne Himbeeraroma. Die Histaminliste führt Heidelbeeren als gut verträglich, Himbeeren als zu meiden.": {
+    "en": "As a topping, in muesli, fruit salad or on a cake: just as juicy, but milder and without the raspberry flavour. The histamine list rates blueberries as well tolerated, raspberries as to be avoided.",
+    "es": "Como topping, en el muesli, en la macedonia o sobre la tarta: igual de jugosos, pero más suaves y sin el aroma a frambuesa. La lista de histamina considera los arándanos bien tolerados y las frambuesas, a evitar.",
+    "de.Plain": "Obendrauf, fürs Müsli, für Obstsalat oder Kuchen. Sie sind auch saftig, aber milder. Der Himbeergeschmack fehlt. Die Histaminliste sagt: Heidelbeeren sind gut verträglich. Meide Himbeeren.",
+    "en.Plain": "As a topping, in muesli, in fruit salad or on cake. They are juicy too, but milder. The raspberry taste is missing. The histamine list says: blueberries are easy to tolerate. Avoid raspberries.",
+    "es.Plain": "Por encima, en el muesli, en macedonia o en pasteles. También son jugosos, pero más suaves. Falta el sabor a frambuesa. La lista de histamina dice: los arándanos se toleran bien. Evita las frambuesas."
+  },
+  "Im Salat, im Obstsalat oder als Topping: ebenso herb-säuerlich und saftig, aber kleiner und ohne Zitrusaroma. Für Saft oder abgeriebene Schale sind sie kein Ersatz. Die Histaminliste führt rote Johannisbeeren als gut verträglich, Grapefruits als zu meiden.": {
+    "en": "In a salad, fruit salad or as a topping: just as tart and juicy, but smaller and without the citrus flavour. For juice or grated zest, they are no substitute. The histamine list rates redcurrants as well tolerated, grapefruit as to be avoided.",
+    "es": "En ensalada, en macedonia o como topping: igual de ácidas y jugosas, pero más pequeñas y sin aroma cítrico. Para zumo o ralladura no sirven de sustituto. La lista de histamina considera las grosellas rojas bien toleradas y el pomelo, a evitar.",
+    "de.Plain": "Für Salat, Obstsalat oder obendrauf. Sie sind auch herb, sauer und saftig, aber kleiner. Der Zitrusgeschmack fehlt. Für Saft oder Schale passen sie nicht. Die Histaminliste sagt: Rote Johannisbeeren sind gut verträglich. Meide Grapefruit.",
+    "en.Plain": "For salad, fruit salad or as a topping. They are tart and juicy too, but smaller. The citrus taste is missing. They do not work for juice or zest. The histamine list says: redcurrants are easy to tolerate. Avoid grapefruit.",
+    "es.Plain": "Para ensalada, macedonia o por encima. También son ácidas y jugosas, pero más pequeñas. Falta el sabor cítrico. No sirven para zumo ni ralladura. La lista de histamina dice: las grosellas rojas se toleran bien. Evita el pomelo."
+  },
+  "Als Fruchtstücke im Salat oder im Obstsalat: in feinen Schnitzen ähnlich frisch, aber fester, süsser und ohne Zitrusaroma. Für Saft oder abgeriebene Schale ist der Apfel kein Ersatz. Die Histaminliste führt Äpfel als gut verträglich, Grapefruits als zu meiden.": {
+    "en": "As fruit pieces in a salad or fruit salad: in thin wedges similarly fresh, but firmer, sweeter and without the citrus flavour. For juice or grated zest, apple is no substitute. The histamine list rates apples as well tolerated, grapefruit as to be avoided.",
+    "es": "En trozos en ensalada o macedonia: en gajos finos es igual de fresca, pero más firme, más dulce y sin aroma cítrico. Para zumo o ralladura, la manzana no sirve de sustituto. La lista de histamina considera las manzanas bien toleradas y el pomelo, a evitar.",
+    "de.Plain": "Für Fruchtstücke im Salat oder Obstsalat. Schneide den Apfel in feine Schnitze. Er ist auch frisch, aber fester und süsser. Der Zitrusgeschmack fehlt. Für Saft oder Schale passt er nicht. Die Histaminliste sagt: Äpfel sind gut verträglich. Meide Grapefruit.",
+    "en.Plain": "For fruit pieces in salad or fruit salad. Cut the apple into thin wedges. It is fresh too, but firmer and sweeter. The citrus taste is missing. It does not work for juice or zest. The histamine list says: apples are easy to tolerate. Avoid grapefruit.",
+    "es.Plain": "Para trozos de fruta en ensalada o macedonia. Corta la manzana en gajos finos. También es fresca, pero más firme y dulce. Falta el sabor cítrico. No sirve para zumo ni ralladura. La lista de histamina dice: las manzanas se toleran bien. Evita el pomelo."
+  },
+  "Statt reifer Papaya im Obstsalat, in der Bowl oder als Topping: ähnlich weich, saftig und süss, aber ohne das tropische Aroma. Die Histaminliste führt Honigmelonen als gut verträglich, Papayas als zu meiden.": {
+    "en": "Instead of ripe papaya in fruit salad, a bowl or as a topping: similarly soft, juicy and sweet, but without the tropical flavour. The histamine list rates honeydew melons as well tolerated, papayas as to be avoided.",
+    "es": "En lugar de papaya madura en macedonia, en un bol o como topping: parecido en textura, jugo y dulzor, pero sin el aroma tropical. La lista de histamina considera el melón bien tolerado y la papaya, a evitar.",
+    "de.Plain": "Statt reifer Papaya. Für Obstsalat, Bowls oder obendrauf. Honigmelone ist ähnlich weich, saftig und süss. Der tropische Geschmack fehlt. Die Histaminliste sagt: Honigmelonen sind gut verträglich. Meide Papaya.",
+    "en.Plain": "Instead of ripe papaya. For fruit salad, bowls or as a topping. Honeydew melon is similarly soft, juicy and sweet. The tropical taste is missing. The histamine list says: honeydew melons are easy to tolerate. Avoid papaya.",
+    "es.Plain": "En lugar de papaya madura. Para macedonia, boles o por encima. El melón es parecido de blando, jugoso y dulce. Falta el sabor tropical. La lista de histamina dice: el melón se tolera bien. Evita la papaya."
+  },
+  "Reif duftet sie am Stielansatz und gibt dort auf Druck leicht nach.": {
+    "en": "A ripe one smells sweet at the stem end and gives slightly there when pressed.",
+    "es": "Maduro, huele dulce por el lado del tallo y allí cede un poco al apretar."
+  },
+  "Für asiatische Salate grob raspeln oder in feine Streifen schneiden: ebenso knackig, aber süsser. Die Histaminliste führt Karotten als gut verträglich, Papayas als zu meiden.": {
+    "en": "For Asian salads, grate them coarsely or cut them into thin strips: just as crunchy, but sweeter. The histamine list rates carrots as well tolerated, papayas as to be avoided.",
+    "es": "Para ensaladas asiáticas, rallarlas gruesas o cortarlas en tiras finas: igual de crujientes, pero más dulces. La lista de histamina considera las zanahorias bien toleradas y la papaya, a evitar.",
+    "de.Plain": "Für asiatische Salate. Reibe die Karotten grob oder schneide feine Streifen. Sie sind auch knackig, aber süsser. Die Histaminliste sagt: Karotten sind gut verträglich. Meide Papaya.",
+    "en.Plain": "For Asian salads. Grate the carrots coarsely or cut thin strips. They are crunchy too, but sweeter. The histamine list says: carrots are easy to tolerate. Avoid papaya.",
+    "es.Plain": "Para ensaladas asiáticas. Ralla las zanahorias gruesas o córtalas en tiras finas. También son crujientes, pero más dulces. La lista de histamina dice: las zanahorias se toleran bien. Evita la papaya."
+  },
+  "Feste, frische Karotten; sie lassen sich am besten in lange Streifen schneiden.": {
+    "en": "Firm, fresh carrots; they are the easiest to cut into long strips.",
+    "es": "Zanahorias firmes y frescas; son las más fáciles de cortar en tiras largas."
+  },
+  "In Saucen, Marinaden, Teig, Smoothies oder zum Trinken: gleich viel nehmen; fruchtig und süss, aber weniger sauer und ohne Orangenaroma. Die Histaminliste führt Äpfel als gut verträglich, Orangensaft als zu meiden.": {
+    "en": "In sauces, marinades, batter, smoothies or as a drink: use the same amount; fruity and sweet, but less sour and without the orange flavour. The histamine list rates apples as well tolerated, orange juice as to be avoided.",
+    "es": "En salsas, marinadas, masas, batidos o para beber: usar la misma cantidad; afrutado y dulce, pero menos ácido y sin aroma a naranja. La lista de histamina considera las manzanas bien toleradas y el zumo de naranja, a evitar.",
+    "de.Plain": "Für Saucen, Marinaden, Teig, Smoothies oder zum Trinken. Nimm gleich viel. Er ist fruchtig und süss, aber weniger sauer. Der Orangengeschmack fehlt. Die Histaminliste sagt: Äpfel sind gut verträglich. Meide Orangensaft.",
+    "en.Plain": "For sauces, marinades, batter, smoothies or as a drink. Use the same amount. It is fruity and sweet, but less sour. The orange taste is missing. The histamine list says: apples are easy to tolerate. Avoid orange juice.",
+    "es.Plain": "Para salsas, marinadas, masas, batidos o para beber. Usa la misma cantidad. Es afrutado y dulce, pero menos ácido. Falta el sabor a naranja. La lista de histamina dice: las manzanas se toleran bien. Evita el zumo de naranja."
+  },
+  "Direktsaft aus Äpfeln ohne Zitronensaft und ohne andere Früchte in der Zutatenliste.": {
+    "en": "Pure apple juice, not from concentrate, with no lemon juice and no other fruit in the ingredient list.",
+    "es": "Zumo de manzana directo, sin zumo de limón ni otras frutas en la lista de ingredientes."
+  },
+  "In Saucen, Marinaden, Teig, Smoothies oder zum Trinken: gleich viel nehmen, dafür weniger anderen Zucker; süsser, weniger sauer und ohne Orangenaroma. Die Histaminliste führt Trauben als gut verträglich, Orangensaft als zu meiden.": {
+    "en": "In sauces, marinades, batter, smoothies or as a drink: use the same amount and less of any other sugar; sweeter, less sour and without the orange flavour. The histamine list rates grapes as well tolerated, orange juice as to be avoided.",
+    "es": "En salsas, marinadas, masas, batidos o para beber: usar la misma cantidad y menos azúcar; más dulce, menos ácido y sin aroma a naranja. La lista de histamina considera las uvas bien toleradas y el zumo de naranja, a evitar.",
+    "de.Plain": "Für Saucen, Marinaden, Teig, Smoothies oder zum Trinken. Nimm gleich viel, aber weniger anderen Zucker. Er ist süsser und weniger sauer. Der Orangengeschmack fehlt. Die Histaminliste sagt: Trauben sind gut verträglich. Meide Orangensaft.",
+    "en.Plain": "For sauces, marinades, batter, smoothies or as a drink. Use the same amount, but less other sugar. It is sweeter and less sour. The orange taste is missing. The histamine list says: grapes are easy to tolerate. Avoid orange juice.",
+    "es.Plain": "Para salsas, marinadas, masas, batidos o para beber. Usa la misma cantidad, pero menos azúcar. Es más dulce y menos ácido. Falta el sabor a naranja. La lista de histamina dice: las uvas se toleran bien. Evita el zumo de naranja."
+  },
+  "Weisser Direktsaft ohne Zuckerzusatz; auf dem Etikett keine Schwefelzusätze (E 220 bis E 228).": {
+    "en": "White, not from concentrate, with no added sugar; no added sulphites (E 220 to E 228) on the label.",
+    "es": "Zumo directo blanco sin azúcar añadido; en la etiqueta, sin sulfitos añadidos (E 220 a E 228)."
+  },
+  "Honigmelone": {
+    "en": "Honeydew melon",
+    "es": "Melón"
+  },
+  "Karotten": {
+    "en": "Carrots",
+    "es": "Zanahorias"
+  },
+  "Apfelsaft": {
+    "en": "Apple juice",
+    "es": "Zumo de manzana"
+  },
+  "Weisser Traubensaft": {
+    "en": "White grape juice",
+    "es": "Zumo de uva blanca"
   },
   "Geriebener Apfel": {
     "en": "Grated apple",
