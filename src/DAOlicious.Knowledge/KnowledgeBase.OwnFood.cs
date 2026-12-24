@@ -95,12 +95,8 @@ public sealed partial class KnowledgeBase
             .DefaultIfEmpty(LactoseLoad.None)
             .Max();
 
-        return left switch
-        {
-            LactoseLoad.None => swap => swap,
-            _ when left == dairy.Max(x => x.Lactose) => LeavingLactose,
-            _ => swap => KeepingLactose(swap, left),
-        };
+        Func<Substitution, Substitution?> leaving = dairy.Exists(x => x.Lactose > left) ? swap => KeepingLactose(swap, left) : LeavingLactose;
+        return left == LactoseLoad.None ? swap => swap : leaving;
     }
 
     /// <summary>
