@@ -25,7 +25,7 @@ def _line(line: str, *steps: str) -> dict[str, Any]:
         ("300 g Hörnchen", "Hörnchen in Salzwasser garen."),
         ("300 g Hörnchen", "In Salzwasser Hörnchen garen."),
         ("300 g Hörnchen", "Die Hörnchen al dente kochen und abgiessen."),
-        ("300 g Hörnchen", "Die Hörnchen ins Wasser geben und bissfest kochen."),
+        ("300 g Hörnchen", "Die Hörnchen ins kochende Wasser geben und bissfest garen."),
         ("300 g Hörnchen", "Die Hörnchen nach Packungsanweisung kochen."),
         ("300 g Hörnchen", "Die Nudeln (Hörnchen) nach Anweisung garen."),
         ("300 g Hörnchen", "Die al dente gekochten Hörnchen unterheben."),
