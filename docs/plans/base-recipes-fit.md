@@ -94,7 +94,8 @@ Gemüsebouillon").
 ### How a linked line shows (mock-up state `line`)
 - The line keeps its text ("100 ml Gemüsebouillon"); under it, in the accent colour, "›
   Selbst gemacht: Unsere Gemüsebouillon", a link to that recipe. Its dot and swap follow the
-  carried flags: no flag, no dot.
+  carried flags: no flag, no dot. One carried flag opens with "Warum?"; with several, each has its
+  own chip with the ingredient's name, blocking ones first.
 - "Why?" names a carried flag with its place: "Tomate in Unsere Gemüsebouillon", and its swap
   is the homemade recipe's swap ("dort durch … ersetzen").
 - A linked line whose homemade recipe is in the trash or no longer the household's counts as
