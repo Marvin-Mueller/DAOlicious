@@ -138,8 +138,7 @@ must never be better than the data behind it (no medical promise).
 - **Compound ingredients:** a compound line whose bracketed lines are all recognised
   ("Gewürze (Pfeffer, Muskat)") does not make the answer "not sure" by itself; its contents
   are known (`ProductAnswer`).
-- **Re-rating after a rules update** (item 7) is not built yet: stored products keep their
-  rating until the 30-day refresh fetches and rates them again. Tracked as an idea for later.
+- **Re-rating after a rules update** came later, with schema 19: item 7.
 
 ## Addendum (2026-12-08, stage 13d)
 
@@ -155,8 +154,8 @@ must never be better than the data behind it (no medical promise).
   (`ProductAnswer.Lifted`), with the line as the reason. Unlike a recipe, the amount holds for
   the producer's serving, and more than one serving can be too much; the answer says so.
   Problems and unrecognised lines still win, in that order.
-- Stored products get the classes with their next fetch (item 7, re-rating not built yet);
-  until then their lines have no amount and count in full.
+- A product stored before these classes has neither `source_json` nor grams to work a serving out from
+  (item 7), so it gets them with its next fetch; until then its lines have no amount and count in full.
 
 ## Addendum (2026-12-09, `scanner-label-photo`)
 
@@ -202,7 +201,7 @@ Known problems still win. Two exceptions to the rules above:
 - On a product with a lactose-free claim (item 9) the gap counts only for people who avoid a trait, and
   the answer then says that the allergens are not checked, without lactose.
 
-Products rated before flags version 10 get the gap with their next fetch.
+Products rated before flags version 10 get the gap with the next re-rating (item 7).
 
 ## Addendum (2026-12-24, `additives-checked`)
 
@@ -223,7 +222,7 @@ Modified maize, waxy maize and tapioca starch are checked for every line, in rec
 
 Rejected: "may contain meat, alcohol, …" on every flavouring, which would make most products Red for these
 people instead of "not sure". A reader that does not know the gap reads `unknown`. Stored products change
-with their next fetch.
+with the next re-rating (item 7).
 
 ## Addendum (2026-12-22, `native-scanner`)
 
