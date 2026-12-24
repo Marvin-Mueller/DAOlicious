@@ -204,7 +204,7 @@ _BESIDE_A_FOOD_RE = re.compile(
     rf"(?<=\w) (?:(?:fuer|zum?) (?:(?:den|einen) )?{_CURED_FISH}"
     rf"|(?:mit|in|ohne)(?: \w+)? {_CURED_FISH_SAUCE})$"
 )
-# As written: "Graved Lachs Honig-Senf-Sauce" is the fish and its sauce, unlike "Gravlax-Senf-Sauce".
+# As written: "Graved Lachs Honig-Senf-Sauce" is the fish and its sauce, "Gravlax-Senf-Sauce" not.
 _FISH_AND_SAUCE_RE = re.compile(
     r"(?<!\w)(?P<fish>grav(?:ed|ad)?[\s-]?(?:lachs|lax)|beizlachs)\s+"
     r"(?:(?:honig|senf|dill)[\s-]?)+(?:saucen?|so(?:ß|ss)en?|dressings?)\b",
