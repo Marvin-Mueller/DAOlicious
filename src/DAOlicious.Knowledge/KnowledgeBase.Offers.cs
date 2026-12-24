@@ -5,7 +5,7 @@ namespace DAOlicious.Knowledge;
 /// <summary>
 /// Lines that offer to leave something out ("Nudeln, evtl. ohne Knoblauch, in Sahnesauce"). Where the
 /// exclusion ends is a guess, so such a line is read without the offered part, which leaves nothing out, with a
-/// certain "ohne", and with one that ends at the next food. The strictest reading counts on every axis, so an offer
+/// certain "ohne", with one that ends at the next food, and with a "mit oder ohne". The strictest reading counts on every axis, so an offer
 /// never makes a line milder than the same line without it.
 /// </summary>
 public sealed partial class KnowledgeBase
@@ -13,7 +13,7 @@ public sealed partial class KnowledgeBase
     private static List<(string Name, string Line)> ReadingsOf(string canonicalName, string? rawText)
     {
         var line = rawText ?? string.Empty;
-        return [(canonicalName, line), .. OfferedFreeWords.WithCertainExclusions(AddingWords.Respell(canonicalName), line).Distinct()];
+        return [(canonicalName, line), .. OfferedFreeWords.OtherReadings(AddingWords.Respell(canonicalName), line).Distinct()];
     }
 
     private IntoleranceProfile? ProfileOf((string Name, string Line) reading)

@@ -30,10 +30,19 @@
         ],
         "font-size": [
           "/^var\\(--(?!size-)/"
+        ],
+        "/^(scroll-)?(margin|padding)|gap$/": [
+          "/^([^()]|\\(([^()]|\\(([^()]|\\([^()]*\\))*\\))*\\))*(?<![^\\s,])-?(?!1px)(?!0+(\\.0+)?[a-z])(\\d+\\.?\\d*|\\.\\d+)(px|rem)\\b/"
+        ],
+        "box-shadow": [
+          "/^([^()]|\\(([^()]|\\(([^()]|\\([^()]*\\))*\\))*\\))*(?<![^\\s,])-?(?!0+(\\.0+)?[a-z])(\\d+\\.?\\d*|\\.\\d+)[a-z]+\\b/"
+        ],
+        "/^(animation|transition)(-duration|-delay)?$/": [
+          "/(?<![\\w.#-])-?(?!0+(\\.0+)?[a-z])(\\d+\\.?\\d*|\\.\\d+)m?s\\b/"
         ]
       },
       {
-        "message": "Text takes a type role: `font: var(--type-…)` (docs/design/README.md, \"Type roles\"); only a title that grows on wide screens sets `font-size: var(--size-…)`."
+        "message": "Use a token from css/tokens.css (docs/design/README.md, \"Enforcement\"): text `font: var(--type-…)` (`font-size: var(--size-…)` only for a title that grows on wide screens), spacing `var(--space-…)`, shadows and rings `var(--shadow-…)`, `var(--ring…)`, times `var(--dur-…)`."
       }
     ],
     "scale-unlimited/declaration-strict-value": [

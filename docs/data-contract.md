@@ -34,10 +34,11 @@ versioned ([ADR 0026](adr/0026-versioned-db-contract.md)).
   carry the kind `unlabelled` (a flavouring or yeast extract: allergens and lactose are settled by the labelling rules, other traits are open,
   [ADR 0032](adr/0032-products-as-one-line-per-ingredient-recipes.md)); it came without a new version, because an older reader
   takes it for `unknown` and stays on the safe side. Version 11 adds
-  the trait `Rye` next to `Gluten`. Products and saved menus are not re-rated by themselves, so an older
+  the trait `Rye` next to `Gluten`. Saved menus are not re-rated by themselves (products only since schema 19), so an older
   row reads as "may be rye" where its gluten leaves that open (`GrainKinds.OldFlagMayBeRye`), and wheat among its traces as "wheat and maybe
   other cereals" (`GrainKinds.OldTracesMayBeRye`). Known limit: a product whose only trace was the Open Food
-  Facts tag `en:rye` stored no trace at all before version 11, so it shows none until it is fetched again.
+  Facts tag `en:rye` stored no trace at all before version 11, so it shows none until it is fetched again (a row
+  without `source_json`).
   Optional fields of a substitute added without a new version, because a reader that ignores
   them shows the substitute as before: `ratio` (ADR 0034) and `units`
   (`[{"from": ["Blatt"], "per": 6, "amount": 0.75, "unit": "TL"}]`: the substitute in its own
@@ -84,6 +85,7 @@ versioned ([ADR 0026](adr/0026-versioned-db-contract.md)).
 | 16 | `recipes.source_categories_json`: the portal's own categories and keywords as scraped (`["Hauptspeise", "Geflügel"]`, `categorize.source_categories`), so the scorer can settle a generic cut's species from them when the title names none (`TraitMatcher.SpeciesOfRecipe`) on the import and on every re-rating; NULL = none known (photo, text, older row; older web rows are filled from their page on quiet starts, `categories_backfill`, ADR 0019 addendum). An import path that knows no categories keeps the stored ones. The app does not read it |
 | 17 | `recipes.finds_json`: hard-to-find lines (`[{"line", "key", "what", "what_names", "where", "where_names", "alternatives"}]`, `line` = index into `ingredients_json`), each alternative shaped like a substitute in `flags_json` with its own load in `remaining` ([features/hard-to-find.md](features/hard-to-find.md)); NULL = no such line, or an older row until it is re-rated |
 | 18 | `homemade_links` (`household_id`, `canonical_name`, `recipe_id`, `linked_at`; key household and canonical name): in that household, every line of the ingredient is the household's own recipe. `recipe_homemade_flags` (`recipe_id`, `household_id`, `flags_json`, `flags_version`, `verdict`, `has_unfixable_core`, `links_stamp`; key recipe and household): the recipe's flags for a household that links one of its lines, read in place of `recipes.flags_json` for that household ([ADR 0073](adr/0073-homemade-ingredients-as-stored-flag-overlay.md), `homemade.py`). Written only by the ingest; a file without the tables reads as "no links". An own version (`own:<household>`) gets no overlay: its row in `recipe_variants` is rated with the links in place, recorded in `ingest_meta` (`homemade_own:<household>:<recipe>`) |
+| 19 | `products.source_json`, `product_labels.source_json`: the fields of the product answer (or the checked label) the rating was read from, as they came (`product_import.source_of`), so a rule change re-rates scanned products too, traces and amounts included ([ADR 0032](adr/0032-products-as-one-line-per-ingredient-recipes.md) item 7, `product_rerate.py`); NULL = an unknown product, or an older row until it is fetched again: that one is re-rated from its `lines_json`. The app does not read it |
 
 ## Rules
 
