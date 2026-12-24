@@ -45,7 +45,7 @@ public sealed partial class SighiProfileRepository
 
             if (!isLast && !words[i + 1].BehindSlash && !IsLeftOut(words, i + 1)
                 && WithItsE(words[i].Word + words[i + 1].Word) is var joined
-                && (Known(joined) is not null || isOwnFood(words[i].Word, joined)))
+                && (Known(joined) is not null || IsPlantMilk(words[i].Word, words[i + 1].Word) || isOwnFood(words[i].Word, joined)))
             {
                 if (i + 1 == words.Count - 1)
                 {
@@ -65,6 +65,10 @@ public sealed partial class SighiProfileRepository
 
         string Named(string word) => Known(word + ending) is not null ? word + ending : WithItsE(word);
     }
+
+    /// <summary>"Soja Milch-Pulver" is one food even when no list has its milk: next to the soy it holds no dairy milk.</summary>
+    private static bool IsPlantMilk(string first, string second) =>
+        IsPlantBase(first) && (second == "milch" || PlantProductForms.Contains(second, StringComparer.Ordinal));
 
     private static List<PowderWord> WordsOfPowder(string name)
     {
