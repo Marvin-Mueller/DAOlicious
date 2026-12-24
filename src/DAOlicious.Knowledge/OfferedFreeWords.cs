@@ -32,15 +32,7 @@ internal static partial class OfferedFreeWords
     private const string InFront = "(?<leavesOut>" + LeavesOut + ")|" + OnRequest + "|gerne?|" + AlsoOffered;
 
     /// <summary>In front of a free-from word a recommendation offers too: "Mehl, am besten glutenfrei" is flour of any kind.</summary>
-    private const string InFrontOfFree = InFront + "|" + StartsItsPart + Advice + "|" + Advice + @"(?!\.?\s{0,3}[,)])";
-
-    private const string Advice = "(?:" + Recommended + ")" + Suits + AlsoRecommended;
-
-    /// <summary>
-    /// Only advice that starts its part of the line may reach over the comma behind it: "Mehl, am besten, glutenfrei". In
-    /// "Brot, selbst gebacken am besten, glutenfrei" it speaks of the words in front of it, and the bread is gluten-free.
-    /// </summary>
-    private const string StartsItsPart = @"(?<=(?:\A|[,;:(–-])\s{0,3})";
+    private const string InFrontOfFree = InFront + "|(?<advice>(?:" + Recommended + ")" + Suits + AlsoRecommended + ")";
 
     private const string Behind =
         "(?:" + LeavesOut + "|" + OnRequest + "|(?:(?:ist|sind|wird|w(?:ä|ae)re)\\s+)?(?:" + Recommended + ")" + NamesNoProduct + "|(?:auch\\s+)?(?:möglich|moeglich)|geht\\s+auch|nicht\\s+(?:zwingend\\s+)?" + Need + ")";
@@ -294,12 +286,21 @@ internal static partial class OfferedFreeWords
             (_, var food) => $"{food} {string.Concat(choice.Value.Where(c => c is '(' or ')'))} ",
         };
 
-    /// <summary>True where the words in front are about a food that may be left out, or about its amount.</summary>
+    /// <summary>True where the words in front are about a food that may be left out, about its amount or about something else.</summary>
     private static bool IsClear(Match offer, string text) =>
         (AmountInFrontRegex().IsMatch(offer.Value) && IsOutsideBrackets(offer.Index, text))
+        || (offer.Groups["advice"] is { Success: true } advice && IsAboutTheWordsInFront(advice, text))
         || (offer.Groups["leavesOut"].Success
             && !text.Take(offer.Index).Any(char.IsLetterOrDigit)
             && NamesFoodRegex().IsMatch(text, offer.Groups["free"].Index + offer.Groups["free"].Length));
+
+    /// <summary>
+    /// Only advice that starts its part of the line may reach over the comma behind it: "Mehl, am besten, glutenfrei". In
+    /// "Brot, selbst gebacken am besten, glutenfrei" it speaks of the words in front of it, and the bread is gluten-free.
+    /// </summary>
+    private static bool IsAboutTheWordsInFront(Group advice, string text) =>
+        text.AsSpan(advice.Index + advice.Length).TrimStart(". ") is [',' or ')', ..]
+        && text.AsSpan(0, advice.Index).TrimEnd() is [.., not (',' or ';' or ':' or '(' or '–' or '-')];
 
     /// <summary>"Mehl, glutenfrei, nach Bedarf": behind a comma of its own, outside a note in brackets, it says how much.</summary>
     private static bool IsAmount(Match offer, string text) =>
