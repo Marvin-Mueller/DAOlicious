@@ -399,7 +399,7 @@
     { "key": "mischbrot",   "match": "part",   "contains": ["Gluten", "Wheat", "Fructans", "Rye"], "may": ["Milk", "Sesame", "Soy", "Lupin"], "alternativesOf": "brot" },
     { "key": "brotzeit",    "match": "part" },
     // Fruit bread [FRB]: dried fruit, mostly with nuts, in a bread or yeast dough. The gluten-free one
-    // keeps its fruit, so it does not take the fructans away as plain gluten-free bread does.
+    // keeps its fruit, so it does not take the fructans away as plain gluten-free bread does (TraitMatcher.OwnFood.cs).
     { "key": "fruechtebrot", "match": "part",   "contains": ["Gluten", "Wheat", "Fructans", "Fructose", "Sorbitol"], "may": ["Rye", "Milk", "Egg", "TreeNuts", "Soy", "Sesame", "Lupin", "Alcohol", "Sulphites", "Salicylates"], "lactose": "Low", "bake": true,
       "alternatives": [ { "toDisplay": "Glutenfreies Früchtebrot", "context": "Any", "quality": "Acceptable", "fixes": ["Gluten"], "note": "Selbst gebacken mit glutenfreier Mehlmischung, am besten nach einem glutenfreien Rezept: Der Teig braucht mehr Flüssigkeit und ein Bindemittel. Gekauft nur als glutenfrei gekennzeichnet." },
                         { "toDisplay": "Glutenfreies Früchtebrot ohne Weizenstärke", "toCanonical": "glutenfreies früchtebrot", "context": "Any", "quality": "Acceptable", "fixes": ["Gluten", "Wheat"], "note": "Selbst gebacken mit glutenfreier Mehlmischung, am besten nach einem glutenfreien Rezept: Der Teig braucht mehr Flüssigkeit und ein Bindemittel. Gekauft nur als glutenfrei gekennzeichnet. Auch glutenfreie Ware kann Weizenstärke enthalten: Zutatenliste prüfen." } ] },
@@ -431,6 +431,9 @@
     { "key": "birnenbrotgewuerz", "match": "part", "note": "Spice mix" },
     { "key": "kletzenbrotgewuerz", "match": "part", "note": "Spice mix" },
     { "key": "klotzenbrotgewuerz", "match": "part", "note": "Spice mix" },
+    { "key": "kloetzenbrotgewuerz", "match": "part", "note": "Spice mix" },
+    { "key": "doerrobstbrotgewuerz", "match": "part", "note": "Spice mix" },
+    { "key": "trockenfruechtebrotgewuerz", "match": "part", "note": "Spice mix" },
     { "key": "hutzelbrotgewuerz", "match": "part", "note": "Spice mix" },
     { "key": "hutzenbrotgewuerz", "match": "part", "note": "Spice mix" },
     { "key": "schnitzbrotgewuerz", "match": "part", "note": "Spice mix" },
@@ -571,12 +574,6 @@
     { "key": "glutenfreies brot", "match": "word", "may": ["Wheat", "Milk", "Sesame", "Soy", "Lupin"] },
     { "key": "glutenfreie broetchen", "match": "word", "may": ["Wheat", "Milk", "Sesame", "Soy", "Lupin"] },
     { "key": "glutenfreies broetchen", "match": "word", "may": ["Wheat", "Milk", "Sesame", "Soy", "Lupin"] },
-    // The fruit stays, and dried fruit may hold fructans of its own [FRB].
-    { "key": "glutenfreies fruechtebrot", "match": "word", "contains": ["Fructose", "Sorbitol"], "may": ["Wheat", "Fructans", "Milk", "Egg", "TreeNuts", "Soy", "Sesame", "Lupin", "Alcohol", "Sulphites", "Salicylates"], "lactose": "Low" },
-    { "key": "glutenfreies birnbrot", "match": "word", "contains": ["Fructose", "Sorbitol"], "may": ["Wheat", "Fructans", "Milk", "Egg", "TreeNuts", "Soy", "Sesame", "Lupin", "Alcohol", "Sulphites", "Salicylates"], "lactose": "Low" },
-    { "key": "glutenfreies birnenbrot", "match": "word", "contains": ["Fructose", "Sorbitol"], "may": ["Wheat", "Fructans", "Milk", "Egg", "TreeNuts", "Soy", "Sesame", "Lupin", "Alcohol", "Sulphites", "Salicylates"], "lactose": "Low" },
-    { "key": "glutenfreies kletzenbrot", "match": "word", "contains": ["Fructose", "Sorbitol"], "may": ["Wheat", "Fructans", "Milk", "Egg", "TreeNuts", "Soy", "Sesame", "Lupin", "Alcohol", "Sulphites", "Salicylates"], "lactose": "Low" },
-    { "key": "glutenfreies hutzelbrot", "match": "word", "contains": ["Fructose", "Sorbitol"], "may": ["Wheat", "Fructans", "Milk", "Egg", "TreeNuts", "Soy", "Sesame", "Lupin", "Alcohol", "Sulphites", "Salicylates"], "lactose": "Low" },
     { "key": "glutenfreier zwieback", "match": "word", "may": ["Wheat", "Milk", "Egg"] },
     { "key": "glutenfreies paniermehl", "match": "word", "may": ["Wheat"] },
     { "key": "glutenfreie brosmen", "match": "word", "may": ["Wheat"] },

@@ -78,6 +78,9 @@ public sealed class FruitBreadTests
     [InlineData("früchtebrotgewürz")]
     [InlineData("birnbrotgewürz")]
     [InlineData("kletzenbrotgewürz")]
+    [InlineData("klötzenbrotgewürz")]
+    [InlineData("dörrobstbrotgewürz")]
+    [InlineData("trockenfrüchtebrotgewürz")]
     public void TheSpiceMix_IsNoBread(string name) =>
         Assert.False(Kb.LookupProfile(name, name)?.Contains.HasFlag(FoodTraits.Gluten) ?? false);
 
@@ -88,7 +91,37 @@ public sealed class FruitBreadTests
         Assert.Contains("Glutenfreies Früchtebrot ohne Weizenstärke", SwapNames("birnbrot", FoodTraits.Wheat));
         Assert.DoesNotContain(
             SwapNames("birnbrot", FoodTraits.Fructans), n => n.StartsWith("Glutenfrei", StringComparison.Ordinal));
-        Assert.True(Profile("glutenfreies früchtebrot").MayContain.HasFlag(FoodTraits.Fructans | FoodTraits.TreeNuts));
-        Assert.False(Profile("glutenfreies früchtebrot").Contains.HasFlag(FoodTraits.Gluten));
+    }
+
+    [Theory]
+    [InlineData("glutenfreies früchtebrot")]
+    [InlineData("glutenfreie früchtebrote")]
+    [InlineData("glutenfreies früchte-brot")]
+    [InlineData("glutenfreies fruchtbrot")]
+    [InlineData("glutenfreies schnitzbrot")]
+    [InlineData("glutenfreies dörrobstbrot")]
+    [InlineData("glutenfreies trockenfrüchtebrot")]
+    [InlineData("glutenfreie birnweggen")]
+    [InlineData("früchtebrot", "Früchtebrot, glutenfrei")]
+    [InlineData("früchtebrot", "2 Früchtebrote (glutenfrei)")]
+    public void EveryWordingOfTheGlutenFreeOne_LeavesTheFructansOpen(string name, string? line = null)
+    {
+        var profile = Kb.LookupProfile(name, line ?? name);
+
+        Assert.NotNull(profile);
+        Assert.False((profile.Contains | profile.MayContain).HasFlag(FoodTraits.Gluten));
+        Assert.True(profile.Contains.HasFlag(Fruit));
+        Assert.True(profile.MayContain.HasFlag(FoodTraits.Fructans | FoodTraits.Wheat | FoodTraits.TreeNuts));
+    }
+
+    [Theory]
+    [InlineData("glutenfreies brot")]
+    [InlineData("glutenfreier kuchen")]
+    [InlineData("glutenfreie apfelschnecken")]
+    public void AGlutenFreeBakeWithoutDriedFruit_HoldsNoFructans(string name)
+    {
+        var profile = Profile(name);
+
+        Assert.False((profile.Contains | profile.MayContain).HasFlag(FoodTraits.Fructans));
     }
 }
