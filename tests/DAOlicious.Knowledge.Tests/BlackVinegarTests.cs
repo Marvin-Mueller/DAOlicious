@@ -106,6 +106,12 @@ public sealed class BlackVinegarTests
         Assert.Equal(FoodTraits.None, (profile.Contains | profile.MayContain) & Grain);
     }
 
+    [Theory]
+    [InlineData("chinkiang-nudeln")]
+    [InlineData("zhenjiang-nudeln")]
+    public void DishNamedAfterThePlace_GetsNoVinegarSwap(string canonical) =>
+        Assert.DoesNotContain(Kb.FindAll(canonical, canonical, CookingContext.Any), s => s.ToDisplay is "Branntweinessig" or "Heller Reisessig");
+
     [Fact]
     public void SwapOnALineWithSoySauce_SettlesOnlyTheVinegar()
     {

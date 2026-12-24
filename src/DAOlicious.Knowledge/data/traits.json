@@ -3715,17 +3715,23 @@
     // Black vinegar is brewed with wheat bran or barley next to the rice and is not distilled, so the
     // gluten stays: every label of Chinkiang and Shanxi vinegar names it, a "black" or "Chinese" vinegar
     // and the Japanese kurozu depend on the product [BVI].
-    { "key": "chinkiang", "match": "part", "contains": ["Gluten", "Wheat"], "note": "Black vinegar from Zhenjiang",
+    { "key": "chinkiang", "match": "word", "hyphenBefore": [], "contains": ["Gluten", "Wheat"], "note": "Black vinegar from Zhenjiang",
       "alternatives": [
-        { "toDisplay": "Heller Reisessig", "toCanonical": "reisessig", "context": "Any", "quality": "Noticeable", "fixes": ["Gluten", "Wheat", "Pea", "Legumes"], "notWhenDefining": true, "note": "Für Saucen, Dips und Dressings: ebenso aus Reis, aber milder, hell und ohne das Malzige; mit einer Prise braunem Zucker abrunden." } ] },
-    // Joined with "essig" or put behind it, the place alone would not carry its swap.
+        { "toDisplay": "Heller Reisessig", "toCanonical": "reisessig", "context": "Any", "quality": "Noticeable", "fixes": ["Gluten", "Wheat", "Pea"], "notWhenDefining": true, "note": "Für Saucen, Dips und Dressings: ebenso aus Reis, aber milder, hell und ohne das Malzige; mit einer Prise braunem Zucker abrunden." } ] },
+    // The place alone is the vinegar only as a word of its own: "Zhenjiang-Nudeln" are noodles.
+    { "key": "chinkiang essig", "match": "word", "together": true, "contains": ["Gluten", "Wheat"], "alternativesOf": "chinkiang" },
+    { "key": "chinkiang reisessig", "match": "word", "together": true, "contains": ["Gluten", "Wheat"], "alternativesOf": "chinkiang" },
+    { "key": "zhenjiang essig", "match": "word", "together": true, "contains": ["Gluten", "Wheat"], "alternativesOf": "chinkiang" },
+    { "key": "zhenjiang reisessig", "match": "word", "together": true, "contains": ["Gluten", "Wheat"], "alternativesOf": "chinkiang" },
+    { "key": "baoning essig", "match": "word", "together": true, "contains": ["Gluten", "Wheat"], "alternativesOf": "chinkiang" },
+    { "key": "baoning reisessig", "match": "word", "together": true, "contains": ["Gluten", "Wheat"], "alternativesOf": "chinkiang" },
     { "key": "chinkiangessig", "match": "part", "contains": ["Gluten", "Wheat"], "alternativesOf": "chinkiang" },
     { "key": "zhenjiangessig", "match": "part", "contains": ["Gluten", "Wheat"], "alternativesOf": "chinkiang" },
     { "key": "baoningessig", "match": "part", "contains": ["Gluten", "Wheat"], "alternativesOf": "chinkiang" },
     { "key": "reisessig chinkiang", "match": "word", "contains": ["Gluten", "Wheat"], "alternativesOf": "chinkiang" },
     { "key": "essig chinkiang", "match": "word", "contains": ["Gluten", "Wheat"], "alternativesOf": "chinkiang" },
-    { "key": "zhenjiang", "match": "part", "contains": ["Gluten", "Wheat"], "alternativesOf": "chinkiang" },
-    { "key": "baoning", "match": "part", "contains": ["Gluten", "Wheat"], "alternativesOf": "chinkiang" },
+    { "key": "zhenjiang", "match": "word", "hyphenBefore": [], "contains": ["Gluten", "Wheat"], "alternativesOf": "chinkiang" },
+    { "key": "baoning", "match": "word", "hyphenBefore": [], "contains": ["Gluten", "Wheat"], "alternativesOf": "chinkiang" },
     { "key": "shanxiessig", "match": "part", "contains": ["Gluten"], "may": ["Wheat", "Pea"], "alternativesOf": "chinkiang" },
     { "key": "shanxi essig", "match": "word", "together": true, "contains": ["Gluten"], "may": ["Wheat", "Pea"], "alternativesOf": "chinkiang" },
     { "key": "shanxi vinegar", "match": "word", "together": true, "contains": ["Gluten"], "may": ["Wheat", "Pea"], "alternativesOf": "chinkiang" },

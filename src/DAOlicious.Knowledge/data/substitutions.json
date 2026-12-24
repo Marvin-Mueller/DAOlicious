@@ -1494,7 +1494,7 @@
     "context": "Any",
     "quality": "Noticeable",
     "note": "Für Dressings, Marinaden und zum Einlegen: ähnlich sauer, aber neutraler, ohne Wein- oder Fruchtaroma; erst wenig nehmen und abschmecken. Laut Histaminliste der histaminärmste Essig, aber nicht histaminfrei.",
-    "fixes": ["Histamine", "Sulphites", "Gluten", "Wheat", "Pea", "Legumes"],
+    "fixes": ["Histamine", "Sulphites", "Gluten", "Wheat", "Pea"],
     "toCanonical": "branntweinessig",
     "product": "Im Essigregal als Branntwein- oder Weingeistessig; bei «Tafelessig» auf der Zutatenliste prüfen, dass kein Weinessig drin ist.",
     "notWhenDefining": true
