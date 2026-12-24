@@ -1,3 +1,4 @@
+using System.Collections.Frozen;
 using System.Text.RegularExpressions;
 using DAOlicious.Domain;
 
@@ -19,7 +20,7 @@ public sealed partial class KnowledgeBase
         }
 
         var others = line.EntriesInLine
-            .Where(e => e.Key != source.Key && e.Contains.HasFlag(FoodTraits.Nickel) && !e.Grain.HasFlag(GrainRole.Purpose)
+            .Where(e => e.Key != source.Key && (e.Contains | e.MayContain).HasFlag(FoodTraits.Nickel) && !e.Grain.HasFlag(GrainRole.Purpose)
                 && e.Alternatives.All(a => a.ToDisplay != swap.ToDisplay) && !IsLeftOut(e, line))
             .ToList();
         if (others.Count == 0)
@@ -54,24 +55,40 @@ public sealed partial class KnowledgeBase
         other.Key.StartsWith(source.Key, StringComparison.Ordinal)
         || source.Key.StartsWith(other.Key, StringComparison.Ordinal)
         || (other.Contains & source.Contains).HasFlag(FoodTraits.Buckwheat)
+        || (SoySauces.Contains(other.Key) && SoySauces.Contains(source.Key))
         || other.Key is "dose" or "dosen" or "konserve"
         || (other.Key is "soja" or "sojabohne" && source.Contains.HasFlag(FoodTraits.Soy))
         || (other.Key == "vollkorn" && IsNickelGrain(source))
         || (source.Key == "vollkorn" && IsNickelGrain(other));
+
+    /// <summary>"Ponzu (<b>Sojasauce</b>)" and "Teriyakisauce (Sojasauce)" name one sauce by its kind and by what it is made of.</summary>
+    private static readonly FrozenSet<string> SoySauces =
+        FrozenSet.Create(StringComparer.Ordinal, "sojasauce", "sojasosse", "shoyu", "tamari", "ponzu", "teriyaki", "kecap");
 
     private static bool IsNickelGrain(TraitEntry entry) =>
         entry.Contains.HasFlag(FoodTraits.Buckwheat)
         || entry.Key.StartsWith("hafer", StringComparison.Ordinal)
         || entry.Key.StartsWith("hirse", StringComparison.Ordinal);
 
-    /// <summary>"70 % Kakao", "Kakaoanteil", but not "20 % Kakaopulver".</summary>
-    [GeneratedRegex(@"\d+\s*(?:%|prozent)[\s(]*kakao(?:masse|anteil|gehalt)?\b|\bkakao-?(?:anteil|gehalt)\w*", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    /// <summary>
+    /// "70 % Kakao", "Kakao mind. 70 %", "Kakaoanteil", but not "20 % Kakaopulver" and not the first food of
+    /// "Kakao 30 % Haselnüsse", where the number may belong to the next one.
+    /// </summary>
+    [GeneratedRegex("""
+        \d+\s*(?:%|prozent)[\s(]*(?:(?:bio|edel|fairtrade)[\s-]*)?kakao(?:-?(?:trocken)?masse|-?anteil|-?gehalt|-?bestandteilen?)?\b(?!-)
+        | \bkakao(?:-?(?:trocken)?masse)?[\s:(]*(?:(?:mindestens|mind\.?|min\.?|ca\.?)\s*)?\d+\s*(?:%|prozent)(?!\s*(?!(?:und|mit|oder)\b)\p{L})
+        | \bkakao-?(?:anteil|gehalt)\w*
+        """, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.IgnorePatternWhitespace)]
     private static partial Regex CocoaContentRegex();
 
     /// <summary>
-    /// What stands between two foods. A comma does not when it is inside brackets ("Sojasauce (Wasser,
-    /// Sojabohnen)") or a description follows ("Soba, aus Buchweizen", "Buchweizenmehl, Vollkorn").
+    /// What stands between two foods. Inside brackets nothing does, they list what one food is made of
+    /// ("Sojasauce (aus Weizen und Sojabohnen)"), unless they open with another food ("Hirse (mit Linsen)").
+    /// A comma does not either when a description follows ("Soba, aus Buchweizen", "Buchweizenmehl, Vollkorn").
     /// </summary>
-    [GeneratedRegex(@"\b(?:mit|und|sowie|samt|plus|oder|in|auf)\b|[+&/]|\s[-\u2013]\s|[,;](?![^()]*\))(?!\s*(?:aus\b|vollkorn\s*(?:$|[,;])))", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    [GeneratedRegex("""
+        (?:\b(?:mit|und|sowie|samt|plus|oder|in|auf)\b | [+&/] | \s[-\u2013]\s | [,;](?!\s*(?:aus\b|vollkorn\s*(?:$|[,;]))))(?![^()]*\))
+        | (?<=\(\s*)(?:(?:mit|und|sowie|samt|plus|oder|in|auf)\b|[+&/])
+        """, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.IgnorePatternWhitespace)]
     private static partial Regex PartSeparatorRegex();
 }
