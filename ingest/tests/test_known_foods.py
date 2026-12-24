@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
 
 import pytest
@@ -63,7 +64,7 @@ def test_a_note_is_no_food(word: str) -> None:
         ("Rindfleisch, Gehacktes", "rindfleisch und gehacktes"),
         # Additives are weak department stems, but still foods to rate.
         ("Reis, Glutamat", "reis und glutamat"),
-        # Only the plain meat has cuts behind it: no stock, bone, organ, mince or other cut.
+        # Only the plain meat can have its cut behind it: no stock, bone, organ, mince or other cut.
         (
             "1.5 l Rindsbouillon, 1 kg Tafelspitz, 2 Karotten",
             "rindsbouillon und tafelspitz und karotte",
@@ -109,13 +110,9 @@ def test_a_note_is_no_food(word: str) -> None:
         ),
         (
             "Rindfleisch, Kotelett, geräuchert, Kartoffeln",
-            "rindfleisch und kotelett geräuchert und kartoffel",
+            "rindfleisch und kotelett und kartoffel",
         ),
-        (
-            "Rindfleisch, Rouladen (gefüllt), Kartoffeln",
-            "rindfleisch und rouladen gefüllt und kartoffel",
-        ),
-        ("Rindfleisch, Braten, fermentiert", "rindfleisch und braten fermentiert"),
+        ("Rindfleisch, Braten, fermentiert", "rindfleisch und braten"),
         ("Rindfleisch, Rouladen gefüllt", "rindfleisch und rouladen gefüllt"),
         (
             "Rindfleisch, panierte Koteletts, Zwiebeln",
@@ -146,11 +143,11 @@ def test_a_second_food_without_a_department_is_kept(line: str, name: str) -> Non
         ("Rindfleisch, Schmorbraten", "rindfleisch"),
         ("Rindfleisch, Ribeye", "rindfleisch"),
         (
-            "500 g mageres Rindfleisch vom Weiderind, Tafelspitz, Butter",
-            "mageres rindfleisch vom weiderind und butter",
+            "500 g mageres Rindfleisch vom Weiderind, Tafelspitz",
+            "mageres rindfleisch vom weiderind",
         ),
-        ("Rindfleisch, magerer Tafelspitz am Stück, Zwiebeln", "rindfleisch und zwiebel"),
-        ("rindfleisch, frisches kotelett, zwiebeln", "rindfleisch und zwiebel"),
+        ("Rindfleisch, magerer Tafelspitz am Stück", "rindfleisch"),
+        ("rindfleisch, frisches kotelett", "rindfleisch"),
         ("Butter, Butterflöckchen", "butter"),
         ("Butter, Flöckchen", "butter"),
         ("Butter, Butterwürfel", "butter"),
@@ -172,6 +169,42 @@ def test_a_second_food_without_a_department_is_kept(line: str, name: str) -> Non
 )
 def test_a_note_stays_with_its_food(line: str, name: str) -> None:
     assert parse_ingredient(line).name == name
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        # Something is said of the cut, somewhere in the line.
+        "Rindfleisch, magerer Braten, geräuchert, Lauch",
+        "Rindfleisch, magere Rouladen (gefüllt), Lauch",
+        "Rindfleisch, Braten am Stück (geräuchert), Zwiebeln",
+        "Rindfleisch, Braten, gewürfelt, geräuchert, Kartoffeln",
+        "Rindfleisch, gewürfelt, Braten, geräuchert, Lauch",
+        "Rindfleisch, Braten (geräuchert, gewürfelt), Zwiebeln",
+        "Schweinefleisch, mageres Kotelett, geräuchert, Kartoffeln",
+        "Rindfleisch, Braten, gut gepökelt, Zwiebeln",
+        "Rindfleisch, Braten (über Nacht mariniert), Zwiebeln",
+        "Rindfleisch, Braten, aus dem Rauch, Kartoffeln",
+        "Rindfleisch, Braten Dose, Kartoffeln",
+        "Rindfleisch, Braten (aus der Dose)",
+        "Rindfleisch, Rouladen, mit Käse, Kartoffeln",
+        "Rindfleisch, Rouladen (gefüllt mit Speck)",
+        # An amount of its own.
+        "Rindfleisch, Braten (300 g), Zwiebeln",
+        "Rindfleisch, Rouladen (4 Stück)",
+        # A joiner names a second food.
+        "Zwiebeln, Rindfleisch und Rouladen",
+        "Zwiebeln, Rindfleisch + Braten",
+        "Zwiebeln, Rindfleisch sowie Braten",
+        "Zwiebeln, Rindfleisch oder Braten",
+        "Rindfleisch, gewürfelt und Braten, Zwiebeln",
+        # More foods than the meat.
+        "Rindfleisch, Tafelspitz, Lauch",
+        "Zwiebeln und Rindfleisch, Tafelspitz",
+    ],
+)
+def test_a_cut_is_only_a_note_when_the_line_holds_nothing_else(line: str) -> None:
+    assert re.search("braten|roulade|kotelett|tafelspitz", parse_ingredient(line).name)
 
 
 def test_the_image_carries_the_knowledge_data() -> None:

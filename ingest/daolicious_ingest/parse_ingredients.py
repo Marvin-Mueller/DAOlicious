@@ -37,7 +37,7 @@ from daolicious_ingest.comma_lists import listed_foods
 from daolicious_ingest.either_or import join_choice, names_one_food
 from daolicious_ingest.ice_cream import flavoured_ice
 from daolicious_ingest.joining_words import joined_with_und
-from daolicious_ingest.kinds_behind import states_of_cuts_out_of_brackets
+from daolicious_ingest.kinds_behind import without_cut_behind_meat
 from daolicious_ingest.lactose_free_notes import (
     mark_lactose_free,
 )
@@ -204,7 +204,7 @@ def _parse(line: str) -> ParsedIngredient:
     # 1. Amount and unit in front of the name, then the joining words and shared word parts.
     counted = remainder
     amount, unit, remainder = take_amount(counted)
-    written = remainder
+    written = without_cut_behind_meat(remainder)
     joined = joined_with_und(written)
     remainder = forms_out_of_brackets(write_out_colours(write_out(joined)))
     remainder = without_own_amounts(remainder, _name_of)
@@ -247,8 +247,7 @@ _MAX_CHOICE_PARTS = 3
 
 def _listed(text: str) -> str | None:
     """The joined name of a line that lists foods with commas, or None."""
-    text = states_of_cuts_out_of_brackets(write_out_colours(write_out(text)))
-    text = forms_out_of_brackets(text)
+    text = forms_out_of_brackets(write_out_colours(write_out(text)))
     marked = mark_alternatives(text, _name_of)
     return listed_foods(_drop_parens(mark_lactose_free(marked)), _name_in_list)
 
