@@ -556,6 +556,8 @@ BirchPollenFoods reineclaude
 BirchPollenFoods reneklode
 BirchPollenFoods ringlotte
 BirchPollenFoods steinobst
+BirchPollenFoods reineklode
+BirchPollenFoods reneclaude
 
 ## open: No substitute fixes BrazilNut for these entries yet (backlog nut-sesame-soy-swaps).
 BrazilNut paranussmilch
@@ -990,6 +992,7 @@ Fructose hutzel
 Fructose kernobst
 Fructose kletzen
 Fructose nashi
+Fructose doerrobst
 
 ## open: No substitute fixes Gluten for these entries yet.
 Gluten apfel schnecke
@@ -1543,6 +1546,11 @@ GrassPollenFoods tonkatsusauce
 GrassPollenFoods tonkatsusosse
 GrassPollenFoods tonkatsu dip
 GrassPollenFoods tonkatsudip
+GrassPollenFoods pesto rossa
+GrassPollenFoods pesto rosso
+GrassPollenFoods rotem pesto
+GrassPollenFoods roter pesto
+GrassPollenFoods rotes pesto
 
 ## open: No substitute fixes Hazelnut for these entries yet (backlog nut-sesame-soy-swaps).
 Hazelnut gianduja
@@ -2455,6 +2463,11 @@ Nightshades baumtomate
 Nightshades pfirsichpaprika
 Nightshades tomatenpaprika
 Nightshades goji beeren
+Nightshades pesto rossa
+Nightshades pesto rosso
+Nightshades rotem pesto
+Nightshades roter pesto
+Nightshades rotes pesto
 
 ## open: No substitute fixes Pea for these entries yet (another pulse would often do).
 Pea erbse
@@ -2621,6 +2634,7 @@ Salicylates zimt schnecke
 Salicylates zimtschnecke
 Salicylates zimtstern
 Salicylates panettone
+Salicylates doerrobst
 
 ## open: No substitute fixes Sesame for these entries yet (backlog nut-sesame-soy-swaps).
 Sesame dukkah
@@ -2701,6 +2715,9 @@ Sorbitol reineclaude
 Sorbitol reneklode
 Sorbitol ringlotte
 Sorbitol steinobst
+Sorbitol doerrobst
+Sorbitol reineklode
+Sorbitol reneclaude
 
 ## open: No substitute fixes Soy for these entries yet (backlog nut-sesame-soy-swaps).
 Soy edamame
@@ -2979,3 +2996,10 @@ LtpFoods reineclaude
 LtpFoods reneklode
 LtpFoods ringlotte
 LtpFoods steinobst
+LtpFoods pesto rossa
+LtpFoods pesto rosso
+LtpFoods reineklode
+LtpFoods reneclaude
+LtpFoods rotem pesto
+LtpFoods roter pesto
+LtpFoods rotes pesto

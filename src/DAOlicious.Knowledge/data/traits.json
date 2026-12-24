@@ -2354,6 +2354,11 @@
     { "key": "macadamianuesse","match": "part",   "contains": ["TreeNuts", "Macadamia", "Nickel"],
       "alternatives": [ { "toDisplay": "Geröstete Kürbiskerne", "toCanonical": "kürbiskerne", "context": "RawTopping", "quality": "Noticeable", "fixes": ["TreeNuts"], "notWhenDefining": true, "note": "Ohne Fett in der Pfanne rösten, bis sie zu knacken beginnen; knusprig und nussig wie die Nüsse obendrauf." } ] },
     { "key": "gianduja",    "match": "part",   "contains": ["TreeNuts", "Hazelnut", "Nickel"], "may": ["Milk", "Soy"] },
+    { "key": "pesto rosso", "match": "word", "contains": ["Nightshades", "GrassPollenFoods", "LtpFoods"], "may": ["TreeNuts", "PineNuts", "Milk", "AnimalRennet"], "heatLabile": ["GrassPollenFoods"], "lactose": "Low", "alternativesOf": "pesto", "note": "Made of dried tomatoes" },
+    { "key": "pesto rossa", "match": "word", "contains": ["Nightshades", "GrassPollenFoods", "LtpFoods"], "may": ["TreeNuts", "PineNuts", "Milk", "AnimalRennet"], "heatLabile": ["GrassPollenFoods"], "lactose": "Low", "alternativesOf": "pesto" },
+    { "key": "rotes pesto", "match": "word", "contains": ["Nightshades", "GrassPollenFoods", "LtpFoods"], "may": ["TreeNuts", "PineNuts", "Milk", "AnimalRennet"], "heatLabile": ["GrassPollenFoods"], "lactose": "Low", "alternativesOf": "pesto" },
+    { "key": "rotem pesto", "match": "word", "contains": ["Nightshades", "GrassPollenFoods", "LtpFoods"], "may": ["TreeNuts", "PineNuts", "Milk", "AnimalRennet"], "heatLabile": ["GrassPollenFoods"], "lactose": "Low", "alternativesOf": "pesto" },
+    { "key": "roter pesto", "match": "word", "contains": ["Nightshades", "GrassPollenFoods", "LtpFoods"], "may": ["TreeNuts", "PineNuts", "Milk", "AnimalRennet"], "heatLabile": ["GrassPollenFoods"], "lactose": "Low", "alternativesOf": "pesto" },
     { "key": "pesto",       "match": "part",   "may": ["TreeNuts", "PineNuts", "Milk", "AnimalRennet"], "lactose": "Low", "note": "Pesto genovese: pine nuts, often cashew; Parmesan/Pecorino" },
     { "key": "praline",     "match": "part",   "may": ["TreeNuts", "Milk", "Peanut", "Soy", "Nickel"] },
     { "key": "amaretto",    "match": "part",   "contains": ["Alcohol"], "may": ["TreeNuts"] },
@@ -2556,6 +2561,7 @@
 
     // ======================= Sulfites [EU] (> 10 mg/kg) =======================
     { "key": "trockenobst", "match": "part",   "contains": ["Fructose", "Sorbitol", "Salicylates"], "may": ["Sulphites", "BirchPollenFoods", "LatexFruits", "RagweedPollenFoods", "LtpFoods"], "heatLabile": ["BirchPollenFoods", "RagweedPollenFoods"] },
+    { "key": "doerrobst",   "match": "part",   "contains": ["Fructose", "Sorbitol", "Salicylates"], "may": ["Sulphites", "BirchPollenFoods", "LatexFruits", "RagweedPollenFoods", "LtpFoods"], "heatLabile": ["BirchPollenFoods", "RagweedPollenFoods"] },
     { "key": "trockenfruecht","match": "part", "contains": ["Fructose", "Sorbitol", "Salicylates"], "may": ["Sulphites", "BirchPollenFoods", "LatexFruits", "RagweedPollenFoods", "LtpFoods"], "heatLabile": ["BirchPollenFoods", "RagweedPollenFoods"] },
     { "key": "softaprikose", "match": "part",  "contains": ["Sorbitol", "Salicylates", "BirchPollenFoods", "LtpFoods"], "may": ["Sulphites"], "heatLabile": ["BirchPollenFoods"] },
     { "key": "aprikosen getrocknet", "match": "word", "contains": ["Sorbitol", "Salicylates", "BirchPollenFoods", "LtpFoods"], "may": ["Sulphites"], "heatLabile": ["BirchPollenFoods"] },
@@ -3239,6 +3245,9 @@
     { "key": "frucht",      "match": "prefix", "may": ["LtpFoods"], "allergensOpen": true },
     { "key": "fruechte",    "match": "prefix", "may": ["LtpFoods"], "allergensOpen": true },
     { "key": "beeren",      "match": "prefix", "may": ["LtpFoods"], "allergensOpen": true },
+    { "key": "saisonobst",  "match": "prefix", "may": ["LtpFoods"], "allergensOpen": true },
+    { "key": "sommerobst",  "match": "prefix", "may": ["LtpFoods"], "allergensOpen": true },
+    { "key": "sommerfruecht", "match": "prefix", "may": ["LtpFoods"], "allergensOpen": true },
     { "key": "waldbeer",    "match": "prefix", "may": ["LtpFoods"], "allergensOpen": true },
     { "key": "wildbeer",    "match": "prefix", "may": ["LtpFoods"], "allergensOpen": true },
     { "key": "waldfrucht",  "match": "prefix", "may": ["LtpFoods"], "allergensOpen": true },
@@ -3258,6 +3267,7 @@
     { "key": "goji beeren", "match": "word",   "contains": ["Nightshades"] },
     { "key": "wacholder beeren", "match": "word", "allergensOpen": true },
     { "key": "acai beeren", "match": "word", "allergensOpen": true },
+    { "key": "rosa beeren", "match": "word", "allergensOpen": true, "note": "Pink pepper" },
     // Mixed fruit names no fruit: banana and kiwi are common in it. Nothing else is known about it.
     { "key": "obstsalat",   "match": "part",   "may": ["LatexFruits", "RagweedPollenFoods", "LtpFoods"], "heatLabile": ["RagweedPollenFoods"], "allergensOpen": true },
     { "key": "fruchtsalat", "match": "part",   "may": ["LatexFruits", "RagweedPollenFoods", "LtpFoods"], "heatLabile": ["RagweedPollenFoods"], "allergensOpen": true },
@@ -3305,7 +3315,9 @@
     { "key": "wassermelone","match": "part",   "contains": ["Fructose", "RagweedPollenFoods"], "heatLabile": ["RagweedPollenFoods"] },
     // Bare "Kirsch" is the Swiss cherry spirit (fondue); listed before the fruit entry
     // because of equal length the earlier entry wins.
-    { "key": "kirsch",      "match": "word",   "contains": ["Alcohol"], "note": "Cherry spirit" },
+    { "key": "zuger kirsch", "match": "word",  "contains": ["Alcohol"], "alternativesOf": "kirsch", "note": "The spirit, also in the hyphenated \"Zuger Kirsch-Torte\"" },
+    { "key": "kirsch",      "match": "word",   "hyphenBefore": ["wasser", "schnaps", "brand", "geist"], "contains": ["Alcohol"], "note": "Cherry spirit" },
+    { "key": "kirsch",      "match": "word",   "contains": ["Fructose", "Sorbitol", "BirchPollenFoods", "LtpFoods"], "may": ["Alcohol"], "heatLabile": ["BirchPollenFoods"], "note": "\"Kirsch-Streusel\": before another food it is mostly the cherry" },
     { "key": "kirsch",      "match": "part",   "contains": ["Fructose", "Sorbitol", "BirchPollenFoods", "LtpFoods"], "heatLabile": ["BirchPollenFoods"] },
     { "key": "weichsel", "match": "part", "contains": ["Fructose", "Sorbitol", "BirchPollenFoods", "LtpFoods"], "note": "Sour cherry", "heatLabile": ["BirchPollenFoods"] },
     { "key": "schattenmorelle", "match": "part", "contains": ["Fructose", "Sorbitol", "BirchPollenFoods", "LtpFoods"], "note": "Sour cherry", "heatLabile": ["BirchPollenFoods"] },
@@ -3358,6 +3370,9 @@
     { "key": "pflaumentomate","match": "part", "contains": ["Nightshades", "GrassPollenFoods", "LtpFoods"], "heatLabile": ["GrassPollenFoods"] },
     { "key": "mirabelle", "match": "part",   "contains": ["Sorbitol", "BirchPollenFoods", "LtpFoods"], "heatLabile": ["BirchPollenFoods"], "note": "Kind of plum" },
     { "key": "reineclaude", "match": "part",   "contains": ["Sorbitol", "BirchPollenFoods", "LtpFoods"], "heatLabile": ["BirchPollenFoods"], "note": "Kind of plum" },
+    { "key": "reneclaude", "match": "part",   "contains": ["Sorbitol", "BirchPollenFoods", "LtpFoods"], "heatLabile": ["BirchPollenFoods"] },
+    { "key": "reneklode", "match": "part",   "contains": ["Sorbitol", "BirchPollenFoods", "LtpFoods"], "heatLabile": ["BirchPollenFoods"] },
+    { "key": "reineklode", "match": "part",   "contains": ["Sorbitol", "BirchPollenFoods", "LtpFoods"], "heatLabile": ["BirchPollenFoods"] },
     { "key": "reneklode", "match": "part",   "contains": ["Sorbitol", "BirchPollenFoods", "LtpFoods"], "heatLabile": ["BirchPollenFoods"], "note": "Kind of plum" },
     { "key": "ringlotte", "match": "part",   "contains": ["Sorbitol", "BirchPollenFoods", "LtpFoods"], "heatLabile": ["BirchPollenFoods"], "note": "Kind of plum" },
     { "key": "zwetsch",     "match": "part",   "contains": ["Sorbitol", "BirchPollenFoods", "LtpFoods"], "heatLabile": ["BirchPollenFoods"] },

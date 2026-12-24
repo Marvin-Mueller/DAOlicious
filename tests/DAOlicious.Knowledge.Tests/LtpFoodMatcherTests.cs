@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using DAOlicious.Domain;
 
 namespace DAOlicious.Knowledge.Tests;
@@ -50,6 +51,16 @@ public class LtpFoodMatcherTests
     [InlineData("Müesli ohne Früchte mit Erdbeeren")]
     [InlineData("Tomaten-Paprika-Sauce")]
     [InlineData("2 Tomaten, Paprika")]
+    [InlineData("Kirsch-Rhabarber-Kompott")]
+    [InlineData("Kirsch-Ingwer-Konfitüre")]
+    [InlineData("Kirsch-Topfen-Strudel")]
+    [InlineData("Kirsch-Topfenstrudel")]
+    [InlineData("Kirsch-Honig-Eis")]
+    [InlineData("Kirsch-Schoko-Eis")]
+    [InlineData("Kirsch-Streusel")]
+    [InlineData("2 EL Pesto rosso")]
+    [InlineData("Rotes Pesto")]
+    [InlineData("500 g Reneclauden")]
     public void LtpFoods_CarryTheTrait_AndHeatNeverLiftsIt(string line)
     {
         var match = Matcher.Match(line, line);
@@ -99,6 +110,12 @@ public class LtpFoodMatcherTests
     [InlineData("Müesli ohne Obst")]
     [InlineData("Pizzasauce ohne Tomaten")]
     [InlineData("Gemüse ohne Tomaten")]
+    [InlineData("2 EL hausgemachte Heidelbeerkonfitüre")]
+    [InlineData("Mango-Bananen-Konfitüre")]
+    [InlineData("Schoko-Bananen-Eis")]
+    [InlineData("Spinat-Feta-Strudel")]
+    [InlineData("2 cl Kirsch-Schnaps")]
+    [InlineData("1 TL rosa Beeren")]
     public void OtherFoods_DoNot(string line)
     {
         var match = Matcher.Match(line, line);
@@ -143,11 +160,41 @@ public class LtpFoodMatcherTests
     [InlineData("Müesli ohne Äpfel")]
     [InlineData("Müesli ohne Früchte mit Konfitüre")]
     [InlineData("Gemüse ohne Äpfel")]
+    [InlineData("Kirsch Mohn Strudel")]
+    [InlineData("Griottes-Ingwer-Konfitüre")]
+    [InlineData("Vierfrucht-Orangen-Marmelade")]
+    [InlineData("Powidl-Mohn-Strudel")]
+    [InlineData("Tuttifrutti-Bananen-Eis")]
+    [InlineData("Dörrobst")]
+    [InlineData("Saisonobst")]
+    [InlineData("Sommerfrüchte")]
     public void MixedFoods_DependOnTheProduct(string line)
     {
         var match = Matcher.Match(line, line);
         Assert.False(match.Contains.HasFlag(FoodTraits.LtpFoods));
         Assert.True(match.MayContain.HasFlag(FoodTraits.LtpFoods));
+    }
+
+    /// <summary>In front of another food "Kirsch-" is mostly the cherry; the spirit stays possible ("Kirsch-Torte").</summary>
+    [Theory]
+    [InlineData("Kirsch-Torte", FoodTraits.None, FoodTraits.Alcohol)]
+    [InlineData("2 cl Kirsch", FoodTraits.Alcohol, FoodTraits.None)]
+    [InlineData("2 cl Kirsch-Wasser", FoodTraits.Alcohol, FoodTraits.None)]
+    public void Kirsch_IsTheSpirit_OnlyOnItsOwn(string line, FoodTraits contains, FoodTraits may)
+    {
+        var match = Matcher.Match(line, line);
+        Assert.Equal((contains, may), (match.Contains & FoodTraits.Alcohol, match.MayContain & FoodTraits.Alcohol));
+    }
+
+    [Fact]
+    public void ManyFruitsInOneWord_AreReadInTime()
+    {
+        var line = string.Concat(Enumerable.Repeat("feigen", 200)) + "x Konfitüre";
+        var watch = Stopwatch.StartNew();
+
+        _ = Matcher.Match(line, line);
+
+        Assert.True(watch.Elapsed < TimeSpan.FromSeconds(5), $"{watch.Elapsed}");
     }
 
     [Theory]
