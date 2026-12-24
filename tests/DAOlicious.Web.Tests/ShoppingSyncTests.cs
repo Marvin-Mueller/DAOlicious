@@ -7,7 +7,7 @@ namespace DAOlicious.Web.Tests;
 /// <summary>Explicit tick-off states, as a phone sends them after shopping offline (ADR 0017).</summary>
 public sealed class ShoppingSyncStoreTests : IDisposable
 {
-    private readonly string _dir = Path.Combine(Path.GetTempPath(), "dao-shop-sync-" + Guid.NewGuid().ToString("N"));
+    private readonly TestDataDir _dir = new("dao-shop-sync-");
     private readonly ShoppingListStore _store;
 
     public ShoppingSyncStoreTests()
@@ -16,13 +16,7 @@ public sealed class ShoppingSyncStoreTests : IDisposable
     }
 
     /// <inheritdoc/>
-    public void Dispose()
-    {
-        if (Directory.Exists(_dir))
-        {
-            Directory.Delete(_dir, recursive: true);
-        }
-    }
+    public void Dispose() => _dir.Dispose();
 
     [Fact]
     public void SetDone_IsSafeToReplay()
@@ -143,7 +137,7 @@ public sealed partial class ShoppingEndpointsTests
         if (withToken)
         {
             var html = await _client.GetStringAsync(new Uri("/shopping", UriKind.Relative));
-            fields.Add(new("__RequestVerificationToken", TokenPattern().Match(html).Groups[1].Value));
+            fields.Add(new(PageForm.TokenField, PageForm.TokenIn(html)));
         }
 
         foreach (var (key, done) in changes)
@@ -175,11 +169,11 @@ public sealed partial class ShoppingEndpointsTests
     public async Task Sync_AddsOwnLinesTypedInOffline_Once()
     {
         var html = await _client.GetStringAsync(new Uri("/shopping", UriKind.Relative));
-        var token = TokenPattern().Match(html).Groups[1].Value;
+        var token = PageForm.TokenIn(html);
         async Task<HttpResponseMessage> PostAsync()
         {
             using var form = new FormUrlEncodedContent([
-                new("__RequestVerificationToken", token),
+                new(PageForm.TokenField, token),
                 new("ownId", "a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d"),
                 new("ownName", "Hafermilch"),
             ]);
@@ -197,14 +191,10 @@ public sealed partial class ShoppingEndpointsTests
     [Fact]
     public async Task Sync_WithOwnIdWithoutName_IsRejected()
     {
-        var html = await _client.GetStringAsync(new Uri("/shopping", UriKind.Relative));
-        using var form = new FormUrlEncodedContent(new Dictionary<string, string>
+        var resp = await _client.PostFormAsync("/shopping", ShoppingEndpoints.SyncPath, new Dictionary<string, string>
         {
-            ["__RequestVerificationToken"] = TokenPattern().Match(html).Groups[1].Value,
             ["ownId"] = "a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d",
         });
-
-        var resp = await _client.PostAsync(new Uri(ShoppingEndpoints.SyncPath, UriKind.Relative), form);
 
         Assert.Equal(HttpStatusCode.BadRequest, resp.StatusCode);
         Assert.Empty(_list.GetAll());
@@ -225,14 +215,10 @@ public sealed partial class ShoppingEndpointsTests
     public async Task Sync_WithMismatchedFields_IsRejected()
     {
         _ = _list.AddOwn("Brot");
-        var html = await _client.GetStringAsync(new Uri("/shopping", UriKind.Relative));
-        using var form = new FormUrlEncodedContent(new Dictionary<string, string>
+        var resp = await _client.PostFormAsync("/shopping", ShoppingEndpoints.SyncPath, new Dictionary<string, string>
         {
-            ["__RequestVerificationToken"] = TokenPattern().Match(html).Groups[1].Value,
             ["key"] = ShoppingList.KeyOf("Brot"),
         });
-
-        var resp = await _client.PostAsync(new Uri(ShoppingEndpoints.SyncPath, UriKind.Relative), form);
 
         Assert.Equal(HttpStatusCode.BadRequest, resp.StatusCode);
     }

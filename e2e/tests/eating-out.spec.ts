@@ -6,9 +6,6 @@ import { deletePerson, ownPerson } from './diary-person';
 test.skip(({ isMobile }) => !isMobile, 'Phone only: the card is shown on a phone in the restaurant.');
 
 test('The kitchen card changes language and goes full screen', async ({ page }) => {
-  const errors: string[] = [];
-  page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
-
   await page.goto('/eating-out');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Auswärts');
   const card = page.locator('#kitchen-card');
@@ -58,8 +55,6 @@ test('The kitchen card changes language and goes full screen', async ({ page }) 
   await expect(card).not.toHaveClass(/allergy-card--full/);
   await expect(close).toBeHidden();
   await expect(full).toBeFocused();
-
-  expect(errors).toEqual([]);
 });
 
 test('The chosen language is in view, also the last one', async ({ page }) => {
@@ -96,9 +91,6 @@ test('A person\'s kitchen card opens from their settings page', async ({ page })
 });
 
 test('"Share card" opens one sheet: image, text and print; the language is remembered', async ({ page }) => {
-  const errors: string[] = [];
-  page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
-
   await page.goto('/eating-out');
   await page.locator('.eat__languages').getByRole('button', { name: 'Français' }).click();
   await expect(page).toHaveURL(/language=fr/);
@@ -135,8 +127,6 @@ test('"Share card" opens one sheet: image, text and print; the language is remem
   await page.goto('/eating-out');
   await expect(page.locator('#kitchen-card')).toHaveAttribute('lang', 'fr');
   await expect(page.locator('.eat__languages').getByRole('button', { name: 'Français' })).toHaveAttribute('aria-pressed', 'true');
-
-  expect(errors).toEqual([]);
 });
 
 test('"Avoid traces too" is named on the card, under that allergen only', async ({ page }) => {

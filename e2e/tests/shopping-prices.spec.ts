@@ -1,4 +1,4 @@
-import { test, expect, expectNoHorizontalScroll, afterPost, openDone } from './fixtures';
+import { test, expect, expectNoHorizontalScroll, afterPost, openDone, addOwnLine } from './fixtures';
 
 // "Note prices" under the ticked-off lines: type what you paid, and the next time the item
 // is on the list its line shows the last price. The list is shared server state, so only
@@ -10,8 +10,7 @@ test('Shopping list: a noted price shows on the line next time', async ({ page }
 
   let item = '';
   const add = async () => {
-    await page.locator('#shop-add-name').fill(item);
-    await afterPost(page, () => page.locator('form[action="/shopping/own"] button[type=submit]').click());
+    await addOwnLine(page, item);
   };
 
   // Other phone specs share the list and clear its ticked-off lines (print-lists, own lines),

@@ -15,7 +15,7 @@ namespace DAOlicious.Web.Tests;
 /// </summary>
 public sealed class HouseholdDeleteTests : IDisposable
 {
-    private readonly string _dir = Path.Combine(Path.GetTempPath(), "dao-household-delete-" + Guid.NewGuid().ToString("N"));
+    private readonly TestDataDir _dir = new("dao-household-delete-");
 
     public HouseholdDeleteTests()
     {
@@ -23,13 +23,7 @@ public sealed class HouseholdDeleteTests : IDisposable
     }
 
     /// <inheritdoc/>
-    public void Dispose()
-    {
-        if (Directory.Exists(_dir))
-        {
-            Directory.Delete(_dir, recursive: true);
-        }
-    }
+    public void Dispose() => _dir.Dispose();
 
     [Fact]
     public void Delete_RemovesTheHousehold_AndLeavesTheOthers()

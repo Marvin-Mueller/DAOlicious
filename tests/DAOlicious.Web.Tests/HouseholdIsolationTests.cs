@@ -26,7 +26,7 @@ public sealed class HouseholdIsolationTests : IDisposable
 {
     private const string Marker = "Zuhausegeheimnis";
 
-    private readonly string _dir = Path.Combine(Path.GetTempPath(), "dao-isolation-" + Guid.NewGuid().ToString("N"));
+    private readonly TestDataDir _dir = new("dao-isolation-");
     private readonly ManualTimeProvider _time = new();
 
     public HouseholdIsolationTests()
@@ -38,7 +38,7 @@ public sealed class HouseholdIsolationTests : IDisposable
     public void Dispose()
     {
         SqliteConnection.ClearAllPools();
-        Directory.Delete(_dir, recursive: true);
+        _dir.Dispose();
     }
 
     /// <summary>All stores of a household: every property of <see cref="HouseholdStores"/> but id, folder and recipe DB.</summary>

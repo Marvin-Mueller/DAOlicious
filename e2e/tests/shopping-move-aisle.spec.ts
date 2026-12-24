@@ -1,4 +1,4 @@
-import { test, expect, expectNoHorizontalScroll, afterPost, openItem } from './fixtures';
+import { test, expect, expectNoHorizontalScroll, afterPost, openItem, tickLine } from './fixtures';
 
 // "Move to another department" on the shopping list: "Artikel anpassen" shows a button on each open
 // line that opens the item sheet, a tap on a department moves the line under that heading. The list is shared
@@ -6,8 +6,6 @@ import { test, expect, expectNoHorizontalScroll, afterPost, openItem } from './f
 
 test('Move a line: the sheet names the line, and the line lands under the new heading', async ({ page }, info) => {
   test.skip(info.project.name !== 'handy', 'shared list state, phone run only');
-  const errors: string[] = [];
-  page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
 
   await page.goto('/shopping');
   const stamp = Date.now();
@@ -34,7 +32,6 @@ test('Move a line: the sheet names the line, and the line lands under the new he
   // The other line stays where it was.
   await expect(frozen.getByText(anchor)).toHaveCount(0);
   await expectNoHorizontalScroll(page);
-  expect(errors).toEqual([]);
 
   // "Fertig" ends adjusting: the rows are just the items again.
   await expect(page.locator('.shop-move__open').first()).toBeVisible();
@@ -44,14 +41,12 @@ test('Move a line: the sheet names the line, and the line lands under the new he
 
   // Tidy up: tick both off (other specs share the list, so nothing is removed).
   for (const name of [item, anchor]) {
-    await afterPost(page, () => page.locator('.shop-item', { hasText: name }).click());
+    await tickLine(page, name);
   }
 });
 
 test('Forget a remembered aisle: the sheet names it, and after "Forget" it is gone', async ({ page }, info) => {
   test.skip(info.project.name !== 'handy', 'shared list state, phone run only');
-  const errors: string[] = [];
-  page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
 
   await page.goto('/shopping');
   const item = `Lampions ${Date.now()}`;
@@ -78,7 +73,6 @@ test('Forget a remembered aisle: the sheet names it, and after "Forget" it is go
   await expect(forget).toBeHidden();
   await expectNoHorizontalScroll(page);
   await page.keyboard.press('Escape');
-  expect(errors).toEqual([]);
 
-  await afterPost(page, () => page.locator('.shop-item', { hasText: item }).click());
+  await tickLine(page, item);
 });

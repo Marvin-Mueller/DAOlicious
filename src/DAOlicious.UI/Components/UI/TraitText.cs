@@ -41,11 +41,11 @@ public static class TraitText
         [FoodTraits.Pea, FoodTraits.Lentil, FoodTraits.Chickpea, FoodTraits.Bean, FoodTraits.Fenugreek];
 
     /// <summary>
-    /// The three pollen kinds (ADR 0071): members of the family <see cref="FoodTraits.PollenFoods"/>,
+    /// The pollen kinds (ADR 0071): members of the family <see cref="FoodTraits.PollenFoods"/>,
     /// for people who know which pollen they react to. "Pollen allergy" still covers them all.
     /// </summary>
     public static readonly FoodTraits[] PollenKindsInOrder =
-        [FoodTraits.BirchPollenFoods, FoodTraits.GrassPollenFoods, FoodTraits.MugwortPollenFoods];
+        [FoodTraits.BirchPollenFoods, FoodTraits.GrassPollenFoods, FoodTraits.MugwortPollenFoods, FoodTraits.RagweedPollenFoods];
 
     /// <summary>Traits with a "cooked is fine" switch (ADR 0071): the pollen parent and its kinds.</summary>
     public static readonly FoodTraits[] HeatLabile = [FoodTraits.PollenFoods, .. PollenKindsInOrder];
@@ -230,6 +230,7 @@ public static class TraitText
             FoodTraits.BirchPollenFoods => t["Trait.BirchPollenFoods"],
             FoodTraits.GrassPollenFoods => t["Trait.GrassPollenFoods"],
             FoodTraits.MugwortPollenFoods => t["Trait.MugwortPollenFoods"],
+            FoodTraits.RagweedPollenFoods => t["Trait.RagweedPollenFoods"],
             FoodTraits.LatexFruits => t["Trait.LatexFruits"],
             FoodTraits.LtpFoods => t["Trait.LtpFoods"],
             FoodTraits.None => "",
@@ -260,6 +261,7 @@ public static class TraitText
         [FoodTraits.BirchPollenFoods] = new TextRef("Trait.BirchPollenFoods.Name"),
         [FoodTraits.GrassPollenFoods] = new TextRef("Trait.GrassPollenFoods.Name"),
         [FoodTraits.MugwortPollenFoods] = new TextRef("Trait.MugwortPollenFoods.Name"),
+        [FoodTraits.RagweedPollenFoods] = new TextRef("Trait.RagweedPollenFoods.Name"),
         [FoodTraits.LatexFruits] = new TextRef("Trait.LatexFruits.Name"),
         [FoodTraits.LtpFoods] = new TextRef("Trait.LtpFoods.Name"),
     };

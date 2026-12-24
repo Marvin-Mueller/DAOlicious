@@ -17,7 +17,7 @@ public sealed partial class MealPlanEndpointsTests
             new("id", id),
             new("einfrieren", freezer.ToString(System.Globalization.CultureInfo.InvariantCulture)),
             new(MealPlanEndpoints.WeekParam, Iso(week)),
-            new("__RequestVerificationToken", TokenPattern().Match(page).Groups[1].Value),
+            new(PageForm.TokenField, PageForm.TokenIn(page)),
             .. days.Select(d => new KeyValuePair<string, string>("tag", Iso(d))),
         ];
         using var content = new FormUrlEncodedContent(pairs);

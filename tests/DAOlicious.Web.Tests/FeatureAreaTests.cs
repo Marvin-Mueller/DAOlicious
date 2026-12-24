@@ -10,7 +10,7 @@ namespace DAOlicious.Web.Tests;
 /// <summary>Switchable areas (ADR 0078): the rules, the store, the news mapping and what the pages leave out.</summary>
 public sealed class FeatureAreaTests : IDisposable
 {
-    private readonly string _dir = Path.Combine(Path.GetTempPath(), "dao-areas-" + Guid.NewGuid().ToString("N"));
+    private readonly TestDataDir _dir = new("dao-areas-");
     private readonly ProfileStore _people;
     private readonly ProfileTestFactory _factory;
     private readonly HttpClient _client;
@@ -29,10 +29,7 @@ public sealed class FeatureAreaTests : IDisposable
     {
         _client.Dispose();
         _factory.Dispose();
-        if (Directory.Exists(_dir))
-        {
-            Directory.Delete(_dir, recursive: true);
-        }
+        _dir.Dispose();
     }
 
     [Fact]
@@ -171,14 +168,7 @@ public sealed class FeatureAreaTests : IDisposable
     private async Task<HttpResponseMessage> Post(string path, KeyValuePair<string, string>[] fields)
     {
         using var client = _factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false, HandleCookies = true });
-        using var page = new HttpRequestMessage(HttpMethod.Get, "/");
-        var html = await (await client.SendAsync(page)).Content.ReadAsStringAsync();
-        const string marker = "name=\"__RequestVerificationToken\" value=\"";
-        var start = html.IndexOf(marker, StringComparison.Ordinal) + marker.Length;
-        var token = WebUtility.HtmlDecode(html[start..html.IndexOf('"', start, StringComparison.Ordinal)]);
-
-        using var form = new FormUrlEncodedContent([new("__RequestVerificationToken", token), .. fields]);
-        return await client.PostAsync(new Uri(path, UriKind.Relative), form);
+        return await client.PostFormAsync("/", path, fields);
     }
 
     private async Task<string> Get(string url)

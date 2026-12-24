@@ -10,19 +10,13 @@ public sealed class PersonAgeGroupTests : ProfileHostTestBase
 {
     private static async Task<HttpResponseMessage> SaveAsync(HttpClient client, string id, string name, string ageGroup, string? appetite = null)
     {
-        var html = await client.GetStringAsync(new Uri("/profile/person/new", UriKind.Relative));
-        const string marker = "name=\"__RequestVerificationToken\" value=\"";
-        var start = html.IndexOf(marker, StringComparison.Ordinal) + marker.Length;
-        var token = html[start..html.IndexOf('"', start, StringComparison.Ordinal)];
-        using var form = new FormUrlEncodedContent(
+        return await client.PostFormAsync("/profile/person/new", "/profile/save",
         [
-            new("__RequestVerificationToken", token),
             new("id", id),
             new("name", name),
             new("ageGroup", ageGroup),
             .. appetite is null ? Array.Empty<KeyValuePair<string, string>>() : [new("appetite", appetite)],
         ]);
-        return await client.PostAsync(new Uri("/profile/save", UriKind.Relative), form);
     }
 
     [Fact]

@@ -15,16 +15,10 @@ namespace DAOlicious.Web.Tests;
 /// <summary>Print designs of one's own (docs/features/menu-booklet.md point 11).</summary>
 public sealed class MenuOwnDesignTests : IDisposable
 {
-    private readonly string _dir = Path.Combine(Path.GetTempPath(), "dao-designs-" + Guid.NewGuid().ToString("N"));
+    private readonly TestDataDir _dir = new("dao-designs-");
 
     /// <inheritdoc/>
-    public void Dispose()
-    {
-        if (Directory.Exists(_dir))
-        {
-            Directory.Delete(_dir, recursive: true);
-        }
-    }
+    public void Dispose() => _dir.Dispose();
 
     private static MenuDesign Design(string? name = "Lavendel", MenuPalette palette = MenuPalette.Lavender) =>
         new(MenuDesignStore.IdOf(Guid.NewGuid().ToString("N")), palette, MenuOrnament.Lavender, MenuLettering.Italic, name);
@@ -122,11 +116,8 @@ public sealed partial class MealPlanEndpointsTests
 
     private async Task<HttpResponseMessage> DescribeAsync(HttpClient client, string action, Dictionary<string, string> fields)
     {
-        var html = await client.GetStringAsync(new Uri("/week/menu" + Days(0, 0), UriKind.Relative));
-        fields["__RequestVerificationToken"] = TokenPattern().Match(html).Groups[1].Value;
         fields["from"] = fields["to"] = Iso(_today);
-        using var form = new FormUrlEncodedContent(fields);
-        return await client.PostAsync(new Uri(action, UriKind.Relative), form);
+        return await client.PostFormAsync("/week/menu" + Days(0, 0), action, fields);
     }
 
     private static async Task<string> FinishedAsync(HttpClient client, Uri address)

@@ -9,7 +9,7 @@ namespace DAOlicious.Web.Tests;
 /// <summary>Tastes per person (ADR 0006): stored in the profile, shown as a note on the recipe page.</summary>
 public sealed class TasteTests : IDisposable
 {
-    private readonly string _dir = Path.Combine(Path.GetTempPath(), "dao-tastes-" + Guid.NewGuid().ToString("N"));
+    private readonly TestDataDir _dir = new("dao-tastes-");
     private readonly FakeRecipeQuery _query = new();
     private readonly ProfileStore _store;
     private readonly ProfileTestFactory _factory;
@@ -37,10 +37,7 @@ public sealed class TasteTests : IDisposable
     public void Dispose()
     {
         _factory.Dispose();
-        if (Directory.Exists(_dir))
-        {
-            Directory.Delete(_dir, recursive: true);
-        }
+        _dir.Dispose();
     }
 
     [Fact]
@@ -70,15 +67,9 @@ public sealed class TasteTests : IDisposable
     {
         using var client = _factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false, HandleCookies = true });
         var robin = Robin();
-        var html = await client.GetStringAsync(new Uri($"/profile/person/{robin.Id}", UriKind.Relative));
-        const string marker = "name=\"__RequestVerificationToken\" value=\"";
-        var start = html.IndexOf(marker, StringComparison.Ordinal) + marker.Length;
-        var token = html[start..html.IndexOf('"', start, StringComparison.Ordinal)];
-
         // Two chips plus what is still typed in the field (pasted with commas).
-        using var form = new FormUrlEncodedContent(
+        using var resp = await client.PostFormAsync($"/profile/person/{robin.Id}", "/profile/save",
         [
-            new("__RequestVerificationToken", token),
             new("id", robin.Id),
             new("name", "Robin"),
             new("histamine", "true"),
@@ -86,7 +77,6 @@ public sealed class TasteTests : IDisposable
             new("dislikes", "kapern"),
             new("dislikes", " Rosenkohl,, kapern ; Fenchel "),
         ]);
-        using var resp = await client.PostAsync(new Uri("/profile/save", UriKind.Relative), form);
 
         Assert.Equal(HttpStatusCode.Redirect, resp.StatusCode);
         Assert.Equal(["Kapern", "Rosenkohl", "Fenchel"], Robin().Dislikes);

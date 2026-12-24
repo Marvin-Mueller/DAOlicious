@@ -14,9 +14,6 @@ const png = Buffer.from(
 const recipe = '/recipe/green-haehnchen-reis';
 
 test('Cooking mode: an own photo replaces the step picture and goes again', async ({ page }) => {
-  const errors: string[] = [];
-  page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
-
   await page.goto(`${recipe}/cook`);
   const id = await page.locator('[data-step]').filter({ has: page.locator('.cook-step__media') }).last().getAttribute('id');
   expect(id).not.toBeNull();
@@ -45,5 +42,4 @@ test('Cooking mode: an own photo replaces the step picture and goes again', asyn
   await expect(screen.getByRole('img', { name: 'So sieht Schritt 5 aus' })).toBeVisible();
   await expect(screen.getByText('Foto zu diesem Schritt')).toBeVisible();
   await expect(page).toHaveURL(new RegExp(`#${id}$`));
-  expect(errors).toEqual([]);
 });

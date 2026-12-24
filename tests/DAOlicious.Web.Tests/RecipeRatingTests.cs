@@ -12,16 +12,10 @@ public sealed class RecipeRatingTests : IDisposable
     private static readonly DateOnly Day = new(2026, 12, 8);
     private static readonly PersonProfile Kim = new("kim", "Kim", IntoleranceSettings.Default);
     private static readonly PersonProfile Robin = new("robin", "Robin", IntoleranceSettings.Default);
-    private readonly string _dir = Path.Combine(Path.GetTempPath(), "dao-stars-" + Guid.NewGuid().ToString("N"));
+    private readonly TestDataDir _dir = new("dao-stars-");
 
     /// <inheritdoc/>
-    public void Dispose()
-    {
-        if (Directory.Exists(_dir))
-        {
-            Directory.Delete(_dir, recursive: true);
-        }
-    }
+    public void Dispose() => _dir.Dispose();
 
     private RecipeExtrasStore Store() => new(Path.Combine(_dir, RecipeExtrasStore.FileName));
 

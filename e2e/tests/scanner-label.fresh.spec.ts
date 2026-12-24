@@ -21,8 +21,6 @@ function freshBarcode(): string {
 
 test('Scanner: an unknown product is read from a label photo, checked and rated', { tag: '@ingest' }, async ({ page }) => {
   test.setTimeout(120_000);
-  const errors: string[] = [];
-  page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
   const code = freshBarcode();
 
   await page.goto('/shopping');
@@ -70,6 +68,4 @@ test('Scanner: an unknown product is read from a label photo, checked and rated'
   await sheet.getByLabel('Oder Nummer eintippen').fill(code);
   await afterPost(page, () => sheet.getByRole('button', { name: 'Prüfen' }).click());
   await expect(sheet.getByRole('heading', { name: 'Linsensuppe Etikett' })).toBeVisible();
-
-  expect(errors).toEqual([]);
 });

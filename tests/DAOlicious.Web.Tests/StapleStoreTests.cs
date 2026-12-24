@@ -9,7 +9,7 @@ public sealed class StapleStoreTests : IDisposable
 {
     private static readonly DateOnly Today = new(2026, 12, 8);
 
-    private readonly string _dir = Path.Combine(Path.GetTempPath(), "dao-staples-" + Guid.NewGuid().ToString("N"));
+    private readonly TestDataDir _dir = new("dao-staples-");
     private readonly HouseholdStores _stores;
 
     public StapleStoreTests()
@@ -19,13 +19,7 @@ public sealed class StapleStoreTests : IDisposable
     }
 
     /// <inheritdoc/>
-    public void Dispose()
-    {
-        if (Directory.Exists(_dir))
-        {
-            Directory.Delete(_dir, recursive: true);
-        }
-    }
+    public void Dispose() => _dir.Dispose();
 
     [Fact]
     public void Set_StoresInTheHouseholdFolder_AndIgnoresBadInput()

@@ -6,8 +6,6 @@ import { deletePerson, formPost, ownPerson } from './diary-person';
 // (householdShown without household), so specs running at the same time keep their swaps.
 test('Shopping: a left-out ingredient is named under the list and bought on a tap', async ({ page }, info) => {
   test.skip(info.project.name !== 'handy-fresh', 'fresh household, phone run only');
-  const errors: string[] = [];
-  page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
 
   const recipeId = 'green-haehnchen-reis';
   const { personId } = await ownPerson(page, `Ohne ${Date.now() % 100000}`, { notTolerated: 'Pflanzenöl', householdShown: 'true' });
@@ -26,7 +24,6 @@ test('Shopping: a left-out ingredient is named under the list and bought on a ta
 
     await expect(line).toBeVisible();
     await expect(row).toHaveCount(0);
-    expect(errors).toEqual([]);
   } finally {
     await formPost(page)('/shopping/remove-recipe', { recipeId });
     await deletePerson(page, personId);

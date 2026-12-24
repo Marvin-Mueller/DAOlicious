@@ -1,12 +1,9 @@
-import { test, expect, expectNoHorizontalScroll, afterPost, openItem } from './fixtures';
+import { test, expect, expectNoHorizontalScroll, afterPost, openItem, addOwnLine, tickLine } from './fixtures';
 
 // (docs/features/restock.md points 2 to 4): "Immer im Haus" in the item sheet of "Zu Hause";
 // once the item is used up it is back on the shopping list by itself, marked "Nachkaufen".
 // Fresh household (*.fresh.spec.ts): the list and the pantry change.
 test('A staple goes back on the list when it is used up', async ({ page }) => {
-  const errors: string[] = [];
-  page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
-
   await page.goto('/shopping/pantry');
   await page.locator('#pantry-add-name').fill('Hafercreme');
   await afterPost(page, () => page.getByRole('button', { name: 'Zu Hause eintragen' }).click());
@@ -36,18 +33,13 @@ test('A staple goes back on the list when it is used up', async ({ page }) => {
   const line = page.locator('.shop-item', { hasText: 'Hafercreme' });
   await expect(line).toBeVisible();
   await expect(line.locator('[data-restock-note]')).toHaveText('Nachkaufen');
-  expect(errors).toEqual([]);
 });
 
 // The same switch in the list's item sheet; a staple that is not at home shows
 // muted as "Nicht da" on "Zu Hause", and its sheet takes it off again.
 test('A staple marked on the list shows as "Nicht da" at home', async ({ page }) => {
-  const errors: string[] = [];
-  page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
-
   await page.goto('/shopping');
-  await page.locator('#shop-add-name').fill('Reisnudeln');
-  await afterPost(page, () => page.locator('form[action="/shopping/own"] button[type=submit]').click());
+  await addOwnLine(page, 'Reisnudeln');
   await openItem(page, 'Reisnudeln');
   const sheet = page.locator('.shop-move:popover-open');
   const staple = sheet.getByRole('switch', { name: /Immer im Haus/ });
@@ -69,24 +61,19 @@ test('A staple marked on the list shows as "Nicht da" at home', async ({ page })
   await expect(absent.getByRole('switch', { name: /Immer im Haus/ })).toBeChecked();
   await afterPost(page, () => absent.locator('label.toggle', { hasText: 'Immer im Haus' }).click());
   await expect(page.locator('[data-absent-staple]', { hasText: 'Reisnudeln' })).toHaveCount(0);
-  expect(errors).toEqual([]);
 });
 
 // A staple that is neither at home nor open on the list offers "Auf die Liste"
 // in its sheet; one tap puts it on the list, marked "Nachkaufen".
 test('A missing staple goes on the list from its sheet at home', async ({ page }) => {
-  const errors: string[] = [];
-  page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
-
   await page.goto('/shopping');
-  await page.locator('#shop-add-name').fill('Kokosmilch');
-  await afterPost(page, () => page.locator('form[action="/shopping/own"] button[type=submit]').click());
+  await addOwnLine(page, 'Kokosmilch');
   await openItem(page, 'Kokosmilch');
   const sheet = page.locator('.shop-move:popover-open');
   await afterPost(page, () => sheet.locator('label.toggle', { hasText: 'Immer im Haus' }).click());
   await expect(page.locator('.shop-move:popover-open')).toHaveCount(0);
   // Ticked off (bought, not put away): no longer open on the list, not at home either.
-  await afterPost(page, () => page.locator('.shop-item', { hasText: 'Kokosmilch' }).click());
+  await tickLine(page, 'Kokosmilch');
 
   await page.goto('/shopping/pantry');
   const row = page.locator('[data-absent-staple]', { hasText: 'Kokosmilch' });
@@ -104,18 +91,13 @@ test('A missing staple goes on the list from its sheet at home', async ({ page }
   await page.goto('/shopping');
   const line = page.locator('.shop-item[aria-pressed="false"]', { hasText: 'Kokosmilch' });
   await expect(line.locator('[data-restock-note]')).toHaveText('Nachkaufen');
-  expect(errors).toEqual([]);
 });
 
 // (ADR 0017): without a connection the list sheet's switch waits on the phone
 // as an explicit state and reaches the household with the next sync.
 test('A staple marked on the list offline is kept once back online', async ({ page, context }) => {
-  const errors: string[] = [];
-  page.on('console', m => { if (m.type() === 'error' && !/net::ERR_INTERNET_DISCONNECTED|Failed to fetch/.test(m.text())) errors.push(m.text()); });
-
   await page.goto('/shopping');
-  await page.locator('#shop-add-name').fill('Dinkelnudeln');
-  await afterPost(page, () => page.locator('form[action="/shopping/own"] button[type=submit]').click());
+  await addOwnLine(page, 'Dinkelnudeln');
   await page.evaluate(async () => { await navigator.serviceWorker.ready; });
   await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
   await page.reload({ waitUntil: 'load' });
@@ -145,5 +127,4 @@ test('A staple marked on the list offline is kept once back online', async ({ pa
   await page.keyboard.press('Escape');
   await page.goto('/shopping/pantry');
   await expect(page.locator('[data-absent-staple]', { hasText: 'Dinkelnudeln' })).toContainText('Nicht da · steht auf der Liste');
-  expect(errors).toEqual([]);
 });

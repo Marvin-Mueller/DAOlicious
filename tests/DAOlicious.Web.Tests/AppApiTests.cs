@@ -17,7 +17,7 @@ namespace DAOlicious.Web.Tests;
 /// <summary>The native app's API: device tokens, sign-in and the read routes.</summary>
 public sealed class AppApiTests : IDisposable
 {
-    private readonly string _dir = Path.Combine(Path.GetTempPath(), "dao-appapi-" + Guid.NewGuid().ToString("N"));
+    private readonly TestDataDir _dir = new("dao-appapi-");
     private readonly ManualTimeProvider _time = new();
     private readonly FakeRecipeQuery _query = new();
 
@@ -30,7 +30,7 @@ public sealed class AppApiTests : IDisposable
     public void Dispose()
     {
         SqliteConnection.ClearAllPools();
-        Directory.Delete(_dir, recursive: true);
+        _dir.Dispose();
     }
 
     private static Account NewAccount(string id, string name) =>
