@@ -141,6 +141,7 @@ public static class AppRoutes
         new("/guide/share", AppRouteKind.Browser),
         new("/invite/{Token}", AppRouteKind.Browser),
         new("/guest/{Token}", AppRouteKind.Browser),
+        new("/host/{Token}", AppRouteKind.Browser),
     ];
 
     /// <summary>The row for a path (query and fragment are ignored), or null when the table has none.</summary>

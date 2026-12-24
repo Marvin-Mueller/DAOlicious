@@ -1,0 +1,42 @@
+import { test, expect, expectNoHorizontalScroll } from './fixtures';
+import { expectAccessibleInBothSchemes } from './axe';
+
+// The link for whoever cooks for the household (docs/features/host-guide.md): made below the
+// allergy card, opened without the household's cookies, ended again. Leaves no link behind.
+
+test('A host opens the link without an account until it is ended', async ({ page, browser }, info) => {
+  test.skip(info.project.name !== 'handy', 'shared household, phone run only');
+
+  await page.goto('/eating-out');
+  await page.getByRole('button', { name: 'Für Gastgeber' }).click();
+  const sheet = page.locator('#host-link');
+  await sheet.getByRole('button', { name: 'Link erstellen' }).click();
+  const field = sheet.locator('#host-link-url');
+  await expect(field).toHaveValue(/\/host\/[A-Za-z0-9_-]{30,}$/);
+  const link = await field.inputValue();
+
+  const host = await browser.newContext({ locale: 'de-CH', viewport: info.project.use.viewport });
+  try {
+    const theirs = await host.newPage();
+    await theirs.goto(link);
+    await expect(theirs.getByRole('heading', { level: 1 })).toHaveText('Kochen für uns');
+    await expect(theirs.getByRole('heading', { name: 'Bitte ohne' })).toBeVisible();
+    await expect(theirs.getByRole('navigation')).toHaveCount(0);
+    await expectNoHorizontalScroll(theirs);
+    await expectAccessibleInBothSchemes(theirs);
+
+    // Shown once: opening the card again has the open link to end, not its address.
+    await page.goto('/eating-out');
+    await page.getByRole('button', { name: 'Für Gastgeber' }).click();
+    await expect(field).toHaveCount(0);
+    const end = sheet.getByRole('button', { name: /^Link beenden/ });
+    const open = await end.count();
+    await end.first().click();
+    await expect(end).toHaveCount(open - 1);
+
+    await theirs.goto(link);
+    await expect(theirs.getByRole('heading', { level: 1 })).toHaveText('Dieser Link gilt nicht mehr');
+  } finally {
+    await host.close();
+  }
+});

@@ -125,7 +125,9 @@ and that is often lacking in histamine intolerance, where the project started.
   print for what to avoid, for the shop abroad. A photographed menu, checked once, marks
   each dish "probably not" or "ask about X", including what kitchens often add; never
   "fine", because a menu names too little. Restaurants remember what each person had
-  where and whether they tolerated it, shown before the next visit.
+  where and whether they tolerated it, shown before the next visit. Invited to someone's home,
+  send a link with what to leave out, dishes that suit you and words for the shop; it names
+  nobody and ends with the day of the meal.
 
 **Look back**
 - **Food and symptom diary** per person with hints about what often came before

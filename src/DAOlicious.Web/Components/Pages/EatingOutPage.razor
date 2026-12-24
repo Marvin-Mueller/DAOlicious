@@ -106,6 +106,7 @@ else
             <Icon Name="maximize" />@T["EatingOut.Full"]
         </button>
         <KitchenCardShare Title="@_card.Language["title"]" Text="@_card.ToText()" FileName="@($"kitchen-card-{_card.Language.Code}.png")" />
+        <HostLink People="_chosen" Open="@(HostParam is not null)" />
     </div>
 
     <CardLabelWords Party="_party" Language="_card.Language" />
@@ -131,6 +132,9 @@ else
 
     /// <summary>A chip tapped in the "For" sheet: adds or removes that person.</summary>
     [SupplyParameterFromQuery(Name = "toggle")] private string? ToggleParam { get; set; }
+
+    /// <summary>Set on the way back from making or ending a link for a host: its sheet opens again.</summary>
+    [SupplyParameterFromQuery(Name = HostGuideEndpoints.SheetParam)] private string? HostParam { get; set; }
 
     private static AllergyCardTemplates Templates => AllergyCardTemplates.Shared;
 

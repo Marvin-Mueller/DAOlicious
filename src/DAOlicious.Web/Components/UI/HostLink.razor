@@ -1,0 +1,102 @@
+@using DAOlicious.Web.Accounts
+@using DAOlicious.Web.EatingOut
+@using DAOlicious.Web.Planning
+@inject HostGuideStore Links
+@inject AudienceResolver Audiences
+
+@* The way to the page for whoever cooks for the people on the card (docs/features/host-guide.md):
+   one button next to "Share card" and a sheet that makes the link, shows it once and ends open ones. *@
+<button type="button" class="btn btn--secondary" popovertarget="host-link" data-tour="host-link">
+    <Icon Name="users" />@T["HostLink.Button"]
+</button>
+<div id="host-link" popover class="sheet" aria-labelledby="host-link-title" data-open="@(Open || _url is not null ? "" : null)">
+    <div class="sheet__head">
+        <h2 id="host-link-title" class="sheet__title">@T["HostLink.Title"]</h2>
+        <button type="button" class="btn btn--quiet" popovertarget="host-link" popovertargetaction="hide">@T["Common.Done"]</button>
+    </div>
+    @if (_url is { } url)
+    {
+        @* Shown once: only the hash is stored. *@
+        <label for="host-link-url" class="field__label">@T["HostLink.Link"]</label>
+        <input id="host-link-url" class="input access-secret" data-live-hold readonly value="@url" />
+        <p class="hint">@T["HostLink.Hint"]</p>
+        <div class="sheet__actions" data-share-from="host-link-url" data-share-title="@T["Host.Title"]">
+            <button type="button" class="btn btn--primary" data-share hidden><Icon Name="share" />@T["Shopping.Share.Apps"]</button>
+            <button type="button" class="btn btn--secondary" data-copy hidden><Icon Name="copy" />@T["Guests.Link.Copy"]</button>
+            <p class="hint" role="status" data-copy-status="@T["Guests.Link.Copied"]"></p>
+        </div>
+    }
+    else
+    {
+        <p class="hint">@T["HostLink.Text"]</p>
+        <p class="hint">@T["HostLink.Hint"]</p>
+        <p class="hint">@T["Restaurants.For", string.Join(", ", People.Select(p => p.Name))]</p>
+        @if (_open.Count >= HostGuideStore.MaxLinks)
+        {
+            <Notice Kind="info">@T["HostLink.Full"]</Notice>
+        }
+        else
+        {
+            <form method="post" data-enhance action="@HostGuideEndpoints.CreatePath" class="form">
+                <AntiforgeryToken />
+                @PeopleFields
+                <div class="field">
+                    <label for="host-link-day" class="field__label">@T["HostLink.Day"]</label>
+                    <input id="host-link-day" name="day" type="date" class="input" required value="@MealPlanEndpoints.Iso(Saturday)"
+                           min="@MealPlanEndpoints.Iso(_today)" max="@MealPlanEndpoints.Iso(_today.AddDays(HostGuideStore.MaxDaysAhead))" />
+                </div>
+                <button type="submit" class="btn btn--primary btn--block"><Icon Name="share" />@T["Guests.Create"]</button>
+            </form>
+        }
+    }
+    @if (_open.Count > 0)
+    {
+        <h3 class="field__label">@T["HostLink.Open"]</h3>
+        <ul class="list">
+            @foreach (var link in _open)
+            {
+                var day = PlanDates.Relative(link.Day, _today, T);
+                <li class="row row--compact">
+                    <span class="row__body">@day</span>
+                    <form method="post" data-enhance action="@HostGuideEndpoints.EndPath">
+                        <AntiforgeryToken />
+                        @PeopleFields
+                        <input type="hidden" name="link" value="@link.Id" />
+                        <button type="submit" class="btn btn--quiet btn--sm" aria-label="@($"{T["Guests.End"]}: {day}")">@T["Guests.End"]</button>
+                    </form>
+                </li>
+            }
+        </ul>
+    }
+</div>
+
+@code {
+    [CascadingParameter] private HttpContext? HttpContext { get; set; }
+
+    /// <summary>The people on the card, whom the host cooks for.</summary>
+    [Parameter, EditorRequired] public IReadOnlyList<PersonProfile> People { get; set; } = [];
+
+    /// <summary>Opens the sheet when the page loads (coming back from making or ending a link).</summary>
+    [Parameter] public bool Open { get; set; }
+
+    private DateOnly _today;
+    private string? _url;
+    private IReadOnlyList<HostGuideLink> _open = [];
+
+    /// <summary>Most invitations are for a weekend, so the next Saturday (or today) is filled in.</summary>
+    private DateOnly Saturday => _today.AddDays(((int)DayOfWeek.Saturday - (int)_today.DayOfWeek + 7) % 7);
+
+    private RenderFragment PeopleFields => @<text>@foreach (var person in People)
+        {
+            <input type="hidden" name="for" value="@person.Id" />
+        }</text>;
+
+    protected override void OnInitialized()
+    {
+        _today = Audiences.Today();
+        _open = Links.Open(_today);
+        _url = HttpContext is { } ctx && OneTimeSecret.Take(ctx, OneTimeSecret.HostLink, HostGuideEndpoints.CardPath) is { } token
+            ? AccountEndpoints.Origin(ctx.Request) + HostGuideEndpoints.PageUrl(token)
+            : null;
+    }
+}

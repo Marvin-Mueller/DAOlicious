@@ -40,6 +40,8 @@ public static class DataFiles
         DAOlicious.Web.EatingOut.MenuStore.FileName,
         // Restaurants and what each person had there: household data, never shared.
         DAOlicious.Web.EatingOut.RestaurantStore.FileName,
+        // Links for whoever cooks for the household (token hashes and person ids only).
+        DAOlicious.Web.EatingOut.HostGuideStore.FileName,
         MarketWalkOrderStore.FileName,
         // Ticks of past trips and aisles written down: how the household walks each store (ADR 0079).
         MarketWalkOrderStore.WalksFileName,
