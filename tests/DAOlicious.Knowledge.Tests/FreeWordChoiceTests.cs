@@ -27,6 +27,9 @@ public sealed class FreeWordChoiceTests
     [InlineData("sahne", "Sahne, pflanzlich oder laktosefrei")]
     [InlineData("joghurt", "Joghurt, vegan oder laktosefrei")]
     [InlineData("vegan sahne und speck", "Sahne, vegan oder laktosefrei, und Speck")]
+    [InlineData("vegan oder laktosefreie butter", "200 g vegan oder laktosefreie Butter")]
+    [InlineData("vegan/laktosefreie sahne", "200 g vegan/laktosefreie Sahne")]
+    [InlineData("entweder vegan oder laktosefreie sahne", "200 ml entweder vegan oder laktosefreie Sahne")]
     public void LactoseFreePick_IsMadeOfMilk_AndHasNoLactose(string name, string line)
     {
         var profile = Knowledge.LookupProfile(name, line)!;
@@ -37,7 +40,12 @@ public sealed class FreeWordChoiceTests
 
     [Theory]
     [InlineData("butter", "Butter, vegan oder laktosearm")]
+    [InlineData("butter", "Butter, vegan oder lactosearm")]
+    [InlineData("butter", "Butter, vegan oder lactosereduziert")]
     [InlineData("butter", "Butter, vegan oder normal")]
+    [InlineData("butter", "Butter, vegan oder nicht")]
+    [InlineData("butter", "Butter (vegan oder nicht)")]
+    [InlineData("vegane oder tierische butter", "200 g vegane oder tierische Butter")]
     [InlineData("butter", "Butter, vegan, laktosefrei oder glutenfrei")]
     public void PickWithLactose_KeepsMilkAndLactose(string name, string line)
     {
@@ -78,6 +86,42 @@ public sealed class FreeWordChoiceTests
         Assert.Contains(
             Knowledge.FindAll("butter", "Butter, vegan oder laktosefrei", CookingContext.Any),
             s => s.ToDisplay == "Pflanzenbutter (Block)" && s.Fixes!.Traits.HasFlag(FoodTraits.Milk));
+
+    /// <summary>"Check the label" of the gluten-free kind is called like the swap, but is no twin of it.</summary>
+    [Theory]
+    [InlineData("glutenfreie oder vegane nudeln", "200 g glutenfreie oder vegane Nudeln", "Glutenfreie Nudeln")]
+    [InlineData("glutenfreie oder normale nudeln", "200 g glutenfreie oder normale Nudeln", "Glutenfreie Nudeln")]
+    [InlineData("vegane oder glutenfreie nudeln", "200 g vegane oder glutenfreie Nudeln", "Glutenfreie Nudeln")]
+    [InlineData("gluten- oder laktosefreie kekse", "gluten- oder laktosefreie Kekse", "Glutenfreie Kekse")]
+    public void KindTheLineNames_StaysItsSwap(string name, string line, string swap) =>
+        Assert.Contains(
+            Knowledge.FindAll(name, line, CookingContext.Any),
+            s => s.ToDisplay == swap && !s.LabelCheck && s.Fixes!.Traits.HasFlag(FoodTraits.Gluten));
+
+    [Theory]
+    [InlineData("glutenfreie nudeln", "glutenfreie Nudeln, vegan oder eifrei", Gluten)]
+    [InlineData("glutenfreie nudeln", "glutenfreie Nudeln, milchfrei oder normal", Gluten)]
+    [InlineData("glutenfreie kekse", "glutenfreie Kekse, vegan oder laktosefrei", FoodTraits.Gluten)]
+    [InlineData("glutenfreies mehl", "glutenfreies Mehl, vegan oder laktosefrei", FoodTraits.Gluten)]
+    [InlineData("vegane butter", "vegane Butter, laktosefrei oder glutenfrei", FoodTraits.Milk)]
+    [InlineData("vegane sahne", "vegane Sahne, laktosefrei oder glutenfrei", FoodTraits.Milk)]
+    [InlineData("veganes hack", "veganes Hack, glutenfrei oder sojafrei", FoodTraits.Meat)]
+    [InlineData("vegane würstchen", "vegane Würstchen, milchfrei oder normal", FoodTraits.Meat)]
+    public void WordInFrontOfTheFood_HoldsForEveryKindBehindTheComma(string name, string line, FoodTraits gone) =>
+        Assert.Equal(FoodTraits.None, (Knowledge.LookupProfile(name, line)?.Contains ?? FoodTraits.None) & gone);
+
+    [Theory]
+    [InlineData("hackfleisch oder vegetarisches/veganes hack", "Hackfleisch oder vegetarisches/veganes Hack")]
+    [InlineData("wurst oder vegetarische/vegane wurst", "Wurst oder vegetarische/vegane Wurst")]
+    public void AlternativeWithTwoKinds_SolvesWhatBothAreFreeOf(string name, string line)
+    {
+        var picks = Knowledge.FindAll(name, line, CookingContext.Any).Where(s => s.Note == KnowledgeBase.EitherOrNote).ToList();
+
+        Assert.Equal(2, picks.Count);
+        Assert.False(picks[1].Fixes!.Brings!.AnyTraits.HasFlag(FoodTraits.Meat), line);
+        Assert.True(picks[1].Fixes!.Traits.HasFlag(FoodTraits.Meat), line);
+        Assert.True(picks[1].Fixes!.Brings!.MayContain.HasFlag(FoodTraits.Milk), line);
+    }
 
     [Fact]
     public void WordOfAnotherFood_IsNoKindOfTheFirst() =>

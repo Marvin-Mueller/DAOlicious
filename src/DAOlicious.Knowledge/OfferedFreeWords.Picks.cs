@@ -58,7 +58,7 @@ internal static partial class OfferedFreeWords
     private static bool IsOfOneFood(Match choice, string text)
     {
         var namesFood = NamesFoodRegex().IsMatch(text, choice.Index + choice.Length);
-        var isNoteOnFoodInFront = !InflectedRegex().IsMatch(choice.Groups["pick"].Captures[0].Value) && text.Take(choice.Index).Any(char.IsLetter);
+        var isNoteOnFoodInFront = !InflectedRegex().IsMatch(choice.Groups["pick"].Captures[0].Value) && !OnlyAmountInFrontRegex().IsMatch(text.AsSpan(0, choice.Index));
         return FreeWordRegex().IsMatch(choice.Value)
             && !(namesFood && isNoteOnFoodInFront)
             && !(choice.Groups["food"].Success && (namesFood || choice.Groups["bare"].Success));
@@ -70,17 +70,25 @@ internal static partial class OfferedFreeWords
     private const string Pick = @"(?<pick>(?:(?<!\p{L})\p{L}+-" + And + "){0,5}" + FreeWord + "(?:" + And + @"(?:\p{L}+-" + And + "){0,5}" + FreeWord
         + @"){0,5}|(?<!\p{L})(?:" + NoFood + @"|milch|ei|nuss|soja|weizen)-(?=\s{0,3}(?:,|/|oder|bzw))|" + OtherKind + ")";
 
-    /// <summary>A kind without a free-from word: "vegan oder <b>normal</b>", "vegan oder <b>ohne Laktose</b>", "vegan oder <b>laktosearm</b>".</summary>
-    private const string OtherKind = @"(?<!\p{L})(?:(?:normal|gewöhnlich|herkömmlich|konventionell|klassisch|(?:laktose|gluten)(?:arm|reduziert))(?:e[mnrs]?)?|ohne\s{1,3}(?:"
+    /// <summary>A kind without a free-from word: "vegan oder <b>normal</b>", "vegan oder <b>nicht</b>", "vegan oder <b>ohne Laktose</b>", "vegan oder <b>laktosearm</b>".</summary>
+    private const string OtherKind = @"(?<!\p{L})(?:(?:normal|gewöhnlich|herkömmlich|konventionell|klassisch|tierisch|(?:la[ck]tose|gluten)(?:arm|reduziert))(?:e[mnrs]?)?|nicht(?=\s{0,3}(?:[,;.)]|\z|" + FreeWord + @"))|ohne\s{1,3}(?:"
         + NoFood + @"|milch|eier|ei))(?![\p{L}-])";
 
     private const string PickJoiner =
         @"[\s,;(–-]{0,5}(?:(?:und\s{0,3}/\s{0,3})?(?<!\p{L})(?:oder|od?\.|bzw\.?|beziehungsweise|respektive|alternativ|ersatzweise|(?<bare>wahlweise))(?!\p{L})|/)[\s,:(–-]{0,5}(?:(?:zumindest|mindestens|wenigstens|nur|eben|sonst|zur\s+not|am\s+besten)\s{1,3})?" + Filler;
 
-    [GeneratedRegex(Pick + @"(?<food>(?<=e[mnrs]?)(?:\s{1,3}(?!(?:und|oder|sowie|bzw|mit|ohne)(?!\p{L}))\p{L}[\p{L}-]{0,40}){1,3}?)?(?:\s{0,3},\s{0,3}"
-        + Pick + "){0,4}(?:" + PickJoiner + Pick + "){1,4}", Options)]
+    /// <summary>
+    /// A word with its food behind it is a kind only of an "oder" that follows right there: "vegane Butter, laktosefrei oder
+    /// glutenfrei" is vegan in any case, and only the words behind the comma are the choice.
+    /// </summary>
+    [GeneratedRegex(Pick + @"(?:(?<food>(?<=e[mnrs]?)(?:\s{1,3}(?!(?:und|oder|sowie|bzw|mit|ohne)(?!\p{L})|" + FreeWord + @")\p{L}[\p{L}-]{0,40}){1,3}?)|(?:\s{0,3},\s{0,3}"
+        + Pick + "){0,4})(?:" + PickJoiner + Pick + "){1,4}", Options)]
     private static partial Regex PlainChoiceRegex();
 
-    [GeneratedRegex(@"(?:-|(?<=frei|vegan|isch|lich|felt|veggie)e[mnrs]?-?)\z", Options)]
+    [GeneratedRegex(@"(?:-|(?<=frei|vegan|isch|lich|felt|veggie|normal|ell|arm|iert)e[mnrs]?-?)\z", Options)]
     private static partial Regex InflectedRegex();
+
+    /// <summary>"200 g (entweder) vegan oder laktosefreie Butter": no food stands in front, so the words are about the butter.</summary>
+    [GeneratedRegex(@"\A" + Describing + @"(?:entweder\s{1,3})?\z", Options)]
+    private static partial Regex OnlyAmountInFrontRegex();
 }

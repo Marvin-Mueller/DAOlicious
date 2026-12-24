@@ -104,14 +104,21 @@ public sealed partial class KnowledgeBase
     /// </summary>
     private static IReadOnlyList<Substitution> SettlingEveryReading(IReadOnlyList<(IntoleranceProfile? Profile, IReadOnlyList<Substitution> Swaps)> readings)
     {
-        // A kind that is a swap of its own ("laktosefreie Brühe") is no product to check as well.
-        var picks = readings.SelectMany(r => r.Swaps).Where(s => !s.LabelCheck).Select(s => s.ToDisplay).ToHashSet(StringComparer.OrdinalIgnoreCase);
-        return readings.Count == 1 ? readings[0].Swaps : [.. readings
-            .SelectMany(r => r.Swaps)
-            .Where(s => !s.LabelCheck || !picks.Contains(s.ToDisplay))
-            .DistinctBy(s => s.LabelCheck ? string.Empty : s.ToDisplay, StringComparer.OrdinalIgnoreCase)
-            .Select(s => s.LabelCheck ? OfEveryLabel(s) : readings.Aggregate((Substitution?)s, SettledIn))
+        if (readings.Count == 1)
+        {
+            return readings[0].Swaps;
+        }
+
+        List<Substitution> settled = [.. readings
+            .SelectMany(r => r.Swaps.Select(s => (Swap: s, Offered: r.Swaps)))
+            // "vegetarisches/veganes Hack" is one alternative of its line, and no third and fourth one next to it.
+            .Where(x => TwinIn(readings[0].Swaps, x.Swap, x.Offered) is not { } twin || IsNamedLike(twin, x.Swap))
+            .DistinctBy(x => x.Swap.LabelCheck ? string.Empty : x.Swap.ToDisplay, StringComparer.OrdinalIgnoreCase)
+            .Select(x => x.Swap.LabelCheck ? OfEveryLabel(x.Swap) : readings.Aggregate((Substitution?)x.Swap, (swap, r) => SettledIn(swap, r, TwinIn(r.Swaps, x.Swap, x.Offered)?.Fixes)))
             .OfType<Substitution>()];
+
+        // A kind that is a swap of its own ("laktosefreie Brühe") is no product to check as well.
+        return [.. settled.Where(s => !s.LabelCheck || !settled.Exists(other => !other.LabelCheck && IsNamedLike(other, s)))];
 
         // The label tells of every product in the line, but takes nothing away that is certainly in one of them.
         Substitution OfEveryLabel(Substitution check)
@@ -120,14 +127,13 @@ public sealed partial class KnowledgeBase
             return check with { Fixes = check.Fixes! with { Traits = load.MayContain } };
         }
 
-        static Substitution? SettledIn(Substitution? swap, (IntoleranceProfile? Profile, IReadOnlyList<Substitution> Swaps) reading)
+        static Substitution? SettledIn(Substitution? swap, (IntoleranceProfile? Profile, IReadOnlyList<Substitution> Swaps) reading, SubstitutionFixes? twin)
         {
             if (swap?.Fixes is not { } fixes)
             {
                 return swap;
             }
 
-            var twin = reading.Swaps.FirstOrDefault(s => string.Equals(s.ToDisplay, swap.ToDisplay, StringComparison.OrdinalIgnoreCase))?.Fixes;
             var load = reading.Profile?.ToLoad() ?? IngredientLoad.Harmless;
             var settled = fixes with
             {
@@ -140,4 +146,25 @@ public sealed partial class KnowledgeBase
             return settled is { Histamine: false, Lactose: false, Traits: FoodTraits.None } && fixes != settled ? null : swap with { Fixes = settled };
         }
     }
+
+    /// <summary>
+    /// The same swap in another reading. An alternative the line names itself may be called differently there ("vegetarisches/veganes
+    /// Hack" and "veganes Hack"), so it is found by its place among them. A label check is no twin of the product it is named like.
+    /// </summary>
+    private static Substitution? TwinIn(IReadOnlyList<Substitution> swaps, Substitution swap, IReadOnlyList<Substitution> offered)
+    {
+        if (swaps.FirstOrDefault(s => !s.LabelCheck && IsNamedLike(s, swap)) is { } sameName)
+        {
+            return sameName;
+        }
+
+        List<Substitution> own = [.. offered.Where(IsAlternativeOfLine)];
+        List<Substitution> there = [.. swaps.Where(IsAlternativeOfLine)];
+        var place = own.IndexOf(swap);
+        return place >= 0 && own.Count == there.Count ? there[place] : null;
+    }
+
+    private static bool IsNamedLike(Substitution a, Substitution b) => string.Equals(a.ToDisplay, b.ToDisplay, StringComparison.OrdinalIgnoreCase);
+
+    private static bool IsAlternativeOfLine(Substitution swap) => swap.Note == EitherOrNote;
 }
