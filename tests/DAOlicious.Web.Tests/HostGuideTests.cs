@@ -230,7 +230,7 @@ public sealed partial class HostGuideTests : IDisposable
     }
 
     [Fact]
-    public void Dishes_FindADislikeInAnyLanguage_WhateverTheHostReads()
+    public void Dishes_FindOwnWordsInAnyLanguage_WhateverTheHostReads()
     {
         Add("olives", [Line("Oliven", "oliven")]);
         _recipes.Items[0] = _recipes.Items[0] with { CanonicalNames = ["oliven"], TranslatedNames = ["olives", "aceitunas"] };
@@ -239,6 +239,9 @@ public sealed partial class HostGuideTests : IDisposable
         Assert.NotEmpty(Dishes(robin));
         Assert.Empty(Dishes(robin with { Dislikes = ["olives"] }));
         Assert.Empty(Dishes(robin with { Dislikes = ["aceitunas"] }));
+        Assert.Empty(Dishes(robin with { Settings = robin.Settings with { NotTolerated = ["olives"] } }));
+        Assert.Empty(Dishes(robin with { Settings = robin.Settings with { NotTolerated = ["Aceituna"] } }));
+        Assert.NotEmpty(Dishes(robin with { Settings = robin.Settings with { NotTolerated = ["courgettes"] } }));
     }
 
     [Fact]
@@ -266,6 +269,9 @@ public sealed partial class HostGuideTests : IDisposable
     [InlineData(Diet.Vegetarian, FoodTraits.None, null, false)]
     [InlineData(Diet.Vegan, FoodTraits.None, null, false)]
     [InlineData(Diet.Omnivore, FoodTraits.None, "Fisch", false)]
+    [InlineData(Diet.Omnivore, FoodTraits.None, "Fische", false)]
+    [InlineData(Diet.Omnivore, FoodTraits.None, "Fisch und Meeresfrüchte", false)]
+    [InlineData(Diet.Omnivore, FoodTraits.None, "Thunfisch", true)]
     public void Tips_SayNothingAboutFish_WhenSomeoneEatsNone(Diet diet, FoodTraits avoid, string? word, bool expected)
     {
         var settings = new IntoleranceSettings(false, false, true, Diet: diet, Avoid: avoid) { NotTolerated = word is null ? null : [word] };

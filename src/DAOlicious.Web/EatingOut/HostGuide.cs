@@ -41,7 +41,7 @@ public static class HostGuide
     private static readonly string[] NoDish = ["fruehstueck", "beilage", "sauce", "backen", "snack", "getraenk"];
 
     /// <summary>
-    /// The names translated at import in every language: a dislike is found however the person typed
+    /// The names translated at import in every language: an own word is found however the person typed
     /// it, whatever language the host reads in.
     /// </summary>
     private static readonly ContentLanguage EveryLanguage =
@@ -74,7 +74,7 @@ public static class HostGuide
     {
         ArgumentNullException.ThrowIfNull(people);
         var noFish = people.Any(p => p.Settings.EffectiveAvoid.HasFlag(FoodTraits.Fish)
-            || Words([p.Settings.NotTolerated, p.Dislikes]).Any(word => Fish.Any(fish => TasteRule.SameWord(word, fish))));
+            || Words([p.Settings.NotTolerated, p.Dislikes]).Any(NamesFish));
         return [.. AllergyCard.Compose(people.Select(p => p.Settings))
             .Where(i => i.Kind == CardItemKind.Ask && !(noFish && i.Key == AllergyCard.AskFishFresh))
             .Select(i => i.Key)];
@@ -99,11 +99,12 @@ public static class HostGuide
         ArgumentNullException.ThrowIfNull(people);
         ArgumentNullException.ThrowIfNull(t);
         IReadOnlyList<IntoleranceSettings> party = [.. people.Select(p => p.Settings)];
+        var refused = Words(party.Select(p => p.NotTolerated));
         var homemade = recipes.HomemadeLinks();
         var candidates = recipes.Query(new RecipeFilter(HideRed: true, Audience: party, Language: EveryLanguage))
             .Select(r => (Recipe: r, Extras: extras.GetValueOrDefault(r.Id)))
             .Where(c => c.Extras is not { DeletedAt: not null } and not { Book: not null } && IsOffered(c.Recipe)
-                && RecipeListView.Notes(c.Recipe, people).Count == 0)
+                && RecipeListView.Notes(c.Recipe, people).Count == 0 && !NamesUntolerated(c.Recipe, refused))
             .Select(c => (c.Recipe, Favourite: c.Extras?.Favorite == true, Tags: RecipeTags.Effective(c.Recipe.Tags, c.Extras)))
             .Where(c => !c.Tags.Any(tag => NoDish.Contains(tag, StringComparer.OrdinalIgnoreCase)) || IsCourse(c.Tags))
             .OrderByDescending(c => c.Favourite)
@@ -117,6 +118,17 @@ public static class HostGuide
                 [.. candidates[c.Course].Select(id => DishOf(recipes.GetOriginal(id, t.Language.Content), people, party, homemade, t)).OfType<HostDish>().Take(c.Count)]))
             .Where(c => c.Dishes.Count > 0)];
     }
+
+    /// <summary>"Fisch", "Fische" or "Fisch und Meeresfrüchte", but not one kind of fish.</summary>
+    private static bool NamesFish(string words) =>
+        words.Split([' ', ',', '/', '-'], StringSplitOptions.RemoveEmptyEntries).Any(word => Fish.Any(fish => TasteRule.Matches(word, fish)));
+
+    /// <summary>
+    /// The verdict compares "not tolerated" words with the German names only. A word typed in another
+    /// language stands in the host's list, so no dish with that food may stand below it.
+    /// </summary>
+    private static bool NamesUntolerated(RecipeListItem recipe, IReadOnlyList<string> refused) =>
+        (recipe.TranslatedNames ?? []).Any(name => refused.Any(word => TasteRule.MatchesTranslated(word, name)));
 
     private static bool IsOffered(RecipeListItem recipe) =>
         recipe.Verdict != Verdict.Red && !recipe.Uncertain && !recipe.HasLegacyFlags && SourceOf(recipe.SourceUrl) is not null;

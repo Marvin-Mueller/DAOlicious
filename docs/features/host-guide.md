@@ -15,7 +15,8 @@ household's own export. Past links are deleted at the next change or start, link
 person when the next one is made. Open links can be ended from an empty card too.
 
 Guests of a meal are never on a link: the guest form promises that only the inviting household sees
-their answers. The sheet says so when a guest is on the card.
+their answers. The sheet says so when a guest is on the card. A guest who asked to be kept and whom the
+household confirmed is a person of the household from then on, so a link can be for them too.
 
 ## The page (`/host/{token}`)
 In the host's browser language, top to bottom:
@@ -36,8 +37,10 @@ the household's own lists, because the host cooks from the source and does not k
 - The **original** is judged, not the household's own version. Texts edited in place and recipes
   without a web source are left out.
 - Recipes with a line the household makes itself are left out: the host would use the bought one.
-- No line that no list knows, no disliked ingredient (typed in any language of the app), nothing hot
-  when someone likes it mild, no old rating, at most four changes.
+- No line that no list knows, nothing hot when someone likes it mild, no old rating, at most four
+  changes.
+- No disliked ingredient, typed in any language of the app. A "not tolerated" word in another language
+  than German rules the dish out too: the verdict only compares the German names.
 - A line without a substitute says "Leave out", never "or use sparingly".
 - A problem that cannot be matched to a line is still named.
 
