@@ -6,7 +6,7 @@ namespace DAOlicious.Web.Tests;
 /// <summary>How-to hints show once (declutter): a key in the dao-seen cookie leaves the hint out.</summary>
 public sealed class OnceHintTests : IDisposable
 {
-    private readonly string _dir = Path.Combine(Path.GetTempPath(), "dao-once-" + Guid.NewGuid().ToString("N"));
+    private readonly TestDataDir _dir = new("dao-once-");
     private readonly ProfileTestFactory _factory;
     private readonly HttpClient _client;
 
@@ -21,10 +21,7 @@ public sealed class OnceHintTests : IDisposable
     {
         _client.Dispose();
         _factory.Dispose();
-        if (Directory.Exists(_dir))
-        {
-            Directory.Delete(_dir, recursive: true);
-        }
+        _dir.Dispose();
     }
 
     [Fact]

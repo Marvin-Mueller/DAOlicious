@@ -9,7 +9,7 @@ namespace DAOlicious.Web.Tests;
 /// <summary>Cooking mode (docs/features/cooking-mode.md): durations as timers, ingredients per step, the page.</summary>
 public sealed class CookingModeTests : IDisposable
 {
-    private readonly string _dir = Path.Combine(Path.GetTempPath(), "dao-cook-" + Guid.NewGuid().ToString("N"));
+    private readonly TestDataDir _dir = new("dao-cook-");
     private readonly FakeRecipeQuery _query = new();
     private readonly ProfileTestFactory _factory;
 
@@ -35,10 +35,7 @@ public sealed class CookingModeTests : IDisposable
     public void Dispose()
     {
         _factory.Dispose();
-        if (Directory.Exists(_dir))
-        {
-            Directory.Delete(_dir, recursive: true);
-        }
+        _dir.Dispose();
     }
 
     [Theory]

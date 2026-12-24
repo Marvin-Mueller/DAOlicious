@@ -17,7 +17,7 @@ public sealed class MarketNoteStoreTests : IDisposable
 {
     private static readonly DateTimeOffset Monday = new(2026, 12, 7, 9, 0, 0, TimeSpan.Zero);
 
-    private readonly string _dir = Path.Combine(Path.GetTempPath(), "dao-market-notes-" + Guid.NewGuid().ToString("N"));
+    private readonly TestDataDir _dir = new("dao-market-notes-");
     private readonly MarketNoteStore _store;
 
     public MarketNoteStoreTests()
@@ -27,13 +27,7 @@ public sealed class MarketNoteStoreTests : IDisposable
     }
 
     /// <inheritdoc/>
-    public void Dispose()
-    {
-        if (Directory.Exists(_dir))
-        {
-            Directory.Delete(_dir, recursive: true);
-        }
-    }
+    public void Dispose() => _dir.Dispose();
 
     [Fact]
     public void Missing_Or_Broken_File_HasNoNotes()
@@ -124,9 +118,9 @@ public sealed class MarketNoteStoreTests : IDisposable
 }
 
 /// <summary>Notes through the markets page and on the shopping list.</summary>
-public sealed partial class MarketNoteEndpointsTests : IDisposable
+public sealed class MarketNoteEndpointsTests : IDisposable
 {
-    private readonly string _dir = Path.Combine(Path.GetTempPath(), "dao-market-notes-int-" + Guid.NewGuid().ToString("N"));
+    private readonly TestDataDir _dir = new("dao-market-notes-int-");
     private readonly MarketStore _markets;
     private readonly MarketNoteStore _notes;
     private readonly NotesFactory _factory;
@@ -147,22 +141,11 @@ public sealed partial class MarketNoteEndpointsTests : IDisposable
     {
         _client.Dispose();
         _factory.Dispose();
-        if (Directory.Exists(_dir))
-        {
-            Directory.Delete(_dir, recursive: true);
-        }
+        _dir.Dispose();
     }
 
-    [GeneratedRegex("name=\"__RequestVerificationToken\" value=\"([^\"]+)\"")]
-    private static partial Regex TokenPattern();
-
-    private async Task<HttpResponseMessage> PostAsync(string action, Dictionary<string, string> fields)
-    {
-        var html = await _client.GetStringAsync(new Uri(MarketEndpoints.PagePath, UriKind.Relative));
-        fields["__RequestVerificationToken"] = TokenPattern().Match(html).Groups[1].Value;
-        using var form = new FormUrlEncodedContent(fields);
-        return await _client.PostAsync(new Uri(action, UriKind.Relative), form);
-    }
+    private Task<HttpResponseMessage> PostAsync(string action, Dictionary<string, string> fields) =>
+        _client.PostFormAsync(MarketEndpoints.PagePath, action, fields);
 
     private async Task<string> PageAsync(string path) =>
         WebUtility.HtmlDecode(await _client.GetStringAsync(new Uri(path, UriKind.Relative)));

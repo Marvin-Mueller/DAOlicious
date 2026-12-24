@@ -409,7 +409,7 @@ else ("mit Dill", "(Essig, Salz)", "Kräuter dazu") keeps the pickle, "sauer" or
 ("eingelegt, in Joghurt") is another step.
 In a list with commas the vinegar, salt or dill of a pickle goes with the vegetable ("Gurken, eingelegt in Essig, Tomaten
 und Salz" are pickled gherkins, tomatoes and salt); a food joined to the vinegar with "und" or "mit" ("in Reisessig und Sojasauce") stays a food of its own, and milk, buttermilk or wine it lies in is rated as a food of its own.
-The ingest reads the form behind a comma (`pickled_vegetables.py`, the same words as the C# side) and matches a
+The ingest reads the form behind a comma (`pickled_vegetables.py`, with the same words as the C# side in `pickled_patterns.py`) and matches a
 recipe title by the vegetable alone.
 In "eingelegte Gurken und Zwiebeln" the word in front counts for both, so the line gets the swap for mixed pickles;
 "Gurken und Zwiebeln, eingelegt in Essig" says it of both too.

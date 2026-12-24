@@ -61,19 +61,13 @@ public sealed class RoadmapTests : IDisposable
         Pull(32, "Taken wish", true, "auto/taken"),
     ];
 
-    private readonly string _dir = Path.Combine(Path.GetTempPath(), "dao-roadmap-" + Guid.NewGuid().ToString("N"));
+    private readonly TestDataDir _dir = new("dao-roadmap-");
 
     private static PullRequestInfo Pull(int n, string title, bool draft, string head, params string[] labels) =>
         new(n, title, draft, BacklogParser.PullUrl(Repo, n), head, labels);
 
     /// <inheritdoc/>
-    public void Dispose()
-    {
-        if (Directory.Exists(_dir))
-        {
-            Directory.Delete(_dir, recursive: true);
-        }
-    }
+    public void Dispose() => _dir.Dispose();
 
     [Fact]
     public void Parser_ReadsWishesIdeasDecisionsAndRunningWork()

@@ -38,7 +38,7 @@ public sealed partial class DiaryEndpointTests
     private static async Task<HttpResponseMessage> PostDishAsync(HttpClient client, string id, params (string Name, string Value)[] fields)
     {
         using var form = new FormUrlEncodedContent([
-            new("__RequestVerificationToken", await TokenOfAsync(client)),
+            new(PageForm.TokenField, await TokenOfAsync(client)),
             new("personId", ProfileStore.DefaultId),
             new("name", "Carbonara"),
             new("shown", "spaghetti"), new("shown", "speck"),
@@ -182,7 +182,7 @@ public sealed partial class DiaryEndpointTests
         using var client = PhotoClient(app);
         var id = await GuessedAsync(app.Services.GetRequiredService<DraftStore>());
         using var form = new FormUrlEncodedContent([
-            new("__RequestVerificationToken", await TokenOfAsync(client)), new("personId", ProfileStore.DefaultId), new("name", " "), new("step", "save")]);
+            new(PageForm.TokenField, await TokenOfAsync(client)), new("personId", ProfileStore.DefaultId), new("name", " "), new("step", "save")]);
 
         var resp = await client.PostAsync(new Uri($"{PlateEndpoints.Path}/{id}", UriKind.Relative), form);
 

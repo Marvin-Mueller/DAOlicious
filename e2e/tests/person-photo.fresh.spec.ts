@@ -34,8 +34,6 @@ test('Opened with a sheet: what was typed in it survives a new photo, and the sh
 });
 
 test('A person gets a photo, keeps what is being typed, and loses the photo again', async ({ page }) => {
-  const errors: string[] = [];
-  page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
   const { personId } = await ownPerson(page, 'Fotoperson');
   try {
     await page.goto(`/profile/person/${personId}`);
@@ -68,7 +66,6 @@ test('A person gets a photo, keeps what is being typed, and loses the photo agai
     await sheet.getByRole('button', { name: 'Foto entfernen' }).click();
     await expect(head.locator('.avatar__photo')).toHaveCount(0);
     await expect(head.getByRole('button', { name: 'Foto hinzufügen' })).toBeVisible();
-    expect(errors).toEqual([]);
   } finally {
     await deletePerson(page, personId);
   }

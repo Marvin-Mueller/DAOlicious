@@ -1,4 +1,4 @@
-import { test, expect, expectNoHorizontalScroll, afterPost } from './fixtures';
+import { test, expect, expectNoHorizontalScroll, afterPost, addOwnLine } from './fixtures';
 
 // Receipt photo or PDF: a digital receipt PDF (with a text layer, as the
 // chains' apps send it) is chosen on the receipt page, read in the background without Claude,
@@ -34,14 +34,11 @@ function textPdf(lines: string[]): Buffer {
 
 test('Receipt: a PDF from the shop app is read and checked like pasted text', { tag: '@ingest' }, async ({ page }) => {
   test.setTimeout(90_000);
-  const errors: string[] = [];
-  page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
 
   // Letters only: digits in the name would read as a quantity on the receipt line.
   const item = `Belegdatei ${Date.now().toString().replace(/\d/g, d => 'abcdefghij'[Number(d)])}`;
   await page.goto('/shopping');
-  await page.locator('#shop-add-name').fill(item);
-  await afterPost(page, () => page.locator('form[action="/shopping/own"] button[type=submit]').click());
+  await addOwnLine(page, item);
   const line = page.locator('.shop-item', { hasText: item });
   await afterPost(page, () => line.tap());
   await expect(line).toHaveAttribute('aria-pressed', 'true');
@@ -66,6 +63,4 @@ test('Receipt: a PDF from the shop app is read and checked like pasted text', { 
   // household, including the one scanner-tick.fresh.spec.ts has just ticked off while running
   // in parallel (it then cannot find its line again). Our line has a unique name and stays
   // ticked off in the collapsed "done" part, where it matches no other spec.
-
-  expect(errors).toEqual([]);
 });

@@ -18,7 +18,7 @@ namespace DAOlicious.Web.Tests;
 /// <summary>Unit tests for the JSON-file shopping list.</summary>
 public sealed class ShoppingListStoreTests : IDisposable
 {
-    private readonly string _dir = Path.Combine(Path.GetTempPath(), "dao-shop-" + Guid.NewGuid().ToString("N"));
+    private readonly TestDataDir _dir = new("dao-shop-");
     private readonly ShoppingListStore _store;
 
     public ShoppingListStoreTests()
@@ -27,13 +27,7 @@ public sealed class ShoppingListStoreTests : IDisposable
     }
 
     /// <inheritdoc/>
-    public void Dispose()
-    {
-        if (Directory.Exists(_dir))
-        {
-            Directory.Delete(_dir, recursive: true);
-        }
-    }
+    public void Dispose() => _dir.Dispose();
 
     private static ShoppingEntry Entry(string id, string name, string recipe) =>
         new(id, name, 1, "Stück", null, [], false, recipe, recipe, false);
@@ -129,7 +123,7 @@ public sealed class ShoppingListStoreTests : IDisposable
 /// <summary>Integration tests: recipe → list for today's people, page, form protection.</summary>
 public sealed partial class ShoppingEndpointsTests : IDisposable
 {
-    private readonly string _dir = Path.Combine(Path.GetTempPath(), "dao-shop-int-" + Guid.NewGuid().ToString("N"));
+    private readonly TestDataDir _dir = new("dao-shop-int-");
     private readonly FakeRecipeQuery _query = new();
     private readonly ProfileStore _people;
     private readonly ShoppingListStore _list;
@@ -170,22 +164,11 @@ public sealed partial class ShoppingEndpointsTests : IDisposable
     {
         _client.Dispose();
         _factory.Dispose();
-        if (Directory.Exists(_dir))
-        {
-            Directory.Delete(_dir, recursive: true);
-        }
+        _dir.Dispose();
     }
 
-    [GeneratedRegex("name=\"__RequestVerificationToken\" value=\"([^\"]+)\"")]
-    private static partial Regex TokenPattern();
-
-    private async Task<HttpResponseMessage> PostAsync(string page, string action, Dictionary<string, string> fields)
-    {
-        var html = await _client.GetStringAsync(new Uri(page, UriKind.Relative));
-        fields["__RequestVerificationToken"] = TokenPattern().Match(html).Groups[1].Value;
-        using var form = new FormUrlEncodedContent(fields);
-        return await _client.PostAsync(new Uri(action, UriKind.Relative), form);
-    }
+    private Task<HttpResponseMessage> PostAsync(string page, string action, Dictionary<string, string> fields) =>
+        _client.PostFormAsync(page, action, fields);
 
     [Fact]
     public async Task AddRecipe_ForRobin_PutsSubstituteOnList()

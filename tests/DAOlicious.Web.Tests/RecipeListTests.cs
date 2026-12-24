@@ -110,16 +110,10 @@ public sealed class RecipeListViewTests
 /// <summary>Favourites and other own additions in recipe-extras.json.</summary>
 public sealed class RecipeExtrasStoreTests : IDisposable
 {
-    private readonly string _dir = Path.Combine(Path.GetTempPath(), "dao-extras-" + Guid.NewGuid().ToString("N"));
+    private readonly TestDataDir _dir = new("dao-extras-");
 
     /// <inheritdoc/>
-    public void Dispose()
-    {
-        if (Directory.Exists(_dir))
-        {
-            Directory.Delete(_dir, recursive: true);
-        }
-    }
+    public void Dispose() => _dir.Dispose();
 
     [Fact]
     public void Favorite_IsStored_AndEmptyEntriesAreDropped()
@@ -140,7 +134,7 @@ public sealed class RecipeExtrasStoreTests : IDisposable
 /// <summary>Recipe list page and favourite endpoint end to end.</summary>
 public sealed partial class RecipeListEndpointTests : IDisposable
 {
-    private readonly string _dir = Path.Combine(Path.GetTempPath(), "dao-list-" + Guid.NewGuid().ToString("N"));
+    private readonly TestDataDir _dir = new("dao-list-");
     private readonly ListQuery _query = new();
     /// <summary>The extras store behind the app.</summary>
     internal RecipeExtrasStore Extras { get; }
@@ -166,10 +160,7 @@ public sealed partial class RecipeListEndpointTests : IDisposable
     {
         Client.Dispose();
         _factory.Dispose();
-        if (Directory.Exists(_dir))
-        {
-            Directory.Delete(_dir, recursive: true);
-        }
+        _dir.Dispose();
     }
 
     /// <summary>Services of the app under test (e.g. the profile store).</summary>
@@ -180,18 +171,15 @@ public sealed partial class RecipeListEndpointTests : IDisposable
 
     /// <summary>Antiforgery token from a page.</summary>
     internal async Task<string> TokenAsync(string url) =>
-        TokenPattern().Match(await Client.GetStringAsync(new Uri(url, UriKind.Relative))).Groups[1].Value;
+        await Client.TokenAsync(url);
 
     /// <summary>Posts a form with the token.</summary>
     internal async Task<HttpResponseMessage> PostAsync(string url, string token, params (string Key, string Value)[] fields)
     {
         using var form = new FormUrlEncodedContent(
-            [new("__RequestVerificationToken", token), .. fields.Select(f => new KeyValuePair<string, string>(f.Key, f.Value))]);
+            [new(PageForm.TokenField, token), .. fields.Select(f => new KeyValuePair<string, string>(f.Key, f.Value))]);
         return await Client.PostAsync(new Uri(url, UriKind.Relative), form);
     }
-
-    [GeneratedRegex("name=\"__RequestVerificationToken\" value=\"([^\"]+)\"")]
-    private static partial Regex TokenPattern();
 
     [GeneratedRegex("class=\"row__title\">([^<]+)<")]
     private static partial Regex TitlePattern();
@@ -223,7 +211,7 @@ public sealed partial class RecipeListEndpointTests : IDisposable
         {
             ["recipeId"] = "pasta",
             ["favorite"] = "true",
-            ["__RequestVerificationToken"] = TokenPattern().Match(page).Groups[1].Value,
+            [PageForm.TokenField] = PageForm.TokenIn(page),
         });
 
         var resp = await Client.PostAsync(new Uri("/recipes/favorite", UriKind.Relative), form);
@@ -279,12 +267,12 @@ public sealed partial class RecipeListEndpointTests : IDisposable
     public async Task Note_Post_IsShown_Searchable_AndDeletable()
     {
         var page = await Client.GetStringAsync(new Uri("/recipe/gratin", UriKind.Relative));
-        var token = TokenPattern().Match(page).Groups[1].Value;
+        var token = PageForm.TokenIn(page);
         using var save = new FormUrlEncodedContent(new Dictionary<string, string>
         {
             ["recipeId"] = "gratin",
             ["note"] = "  Mit Gruyère überbacken\r\nweniger Salz ",
-            ["__RequestVerificationToken"] = token,
+            [PageForm.TokenField] = token,
         });
 
         var resp = await Client.PostAsync(new Uri("/recipes/note", UriKind.Relative), save);
@@ -299,7 +287,7 @@ public sealed partial class RecipeListEndpointTests : IDisposable
             ["recipeId"] = "gratin",
             ["note"] = "egal",
             ["delete"] = "true",
-            ["__RequestVerificationToken"] = token,
+            [PageForm.TokenField] = token,
         });
         _ = await Client.PostAsync(new Uri("/recipes/note", UriKind.Relative), delete);
         Assert.Null(Extras.Get("gratin").Note);
@@ -308,7 +296,7 @@ public sealed partial class RecipeListEndpointTests : IDisposable
     private async Task<HttpResponseMessage> PostTagsAsync(string page, params (string Key, string Value)[] fields)
     {
         using var form = new FormUrlEncodedContent(
-            [new("recipeId", "gratin"), new("__RequestVerificationToken", TokenPattern().Match(page).Groups[1].Value),
+            [new("recipeId", "gratin"), new(PageForm.TokenField, PageForm.TokenIn(page)),
              .. fields.Select(f => new KeyValuePair<string, string>(f.Key, f.Value))]);
         return await Client.PostAsync(new Uri("/recipes/categories", UriKind.Relative), form);
     }

@@ -16,7 +16,7 @@ public sealed class ProxySchemeTests : IDisposable
     {
         var token = await _host.TokenAsync("/import");
         using var form = new FormUrlEncodedContent(
-            [new("__RequestVerificationToken", token), new("_handler", "own-recipe")]);
+            [new(PageForm.TokenField, token), new("_handler", "own-recipe")]);
         using var request = new HttpRequestMessage(HttpMethod.Post, new Uri("/import", UriKind.Relative)) { Content = form };
         request.Headers.Add("X-Forwarded-Proto", "https");
 

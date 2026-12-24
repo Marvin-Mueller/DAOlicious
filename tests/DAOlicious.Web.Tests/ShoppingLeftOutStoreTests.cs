@@ -6,7 +6,7 @@ namespace DAOlicious.Web.Tests;
 /// <summary>Left-out foods in the store: beside the list until their recipe goes, bought anyway on a tap.</summary>
 public sealed class ShoppingLeftOutStoreTests : IDisposable
 {
-    private readonly string _dir = Path.Combine(Path.GetTempPath(), "dao-left-out-" + Guid.NewGuid().ToString("N"));
+    private readonly TestDataDir _dir = new("dao-left-out-");
     private readonly ShoppingListStore _store;
 
     public ShoppingLeftOutStoreTests()
@@ -15,13 +15,7 @@ public sealed class ShoppingLeftOutStoreTests : IDisposable
     }
 
     /// <inheritdoc/>
-    public void Dispose()
-    {
-        if (Directory.Exists(_dir))
-        {
-            Directory.Delete(_dir, recursive: true);
-        }
-    }
+    public void Dispose() => _dir.Dispose();
 
     private static ShoppingEntry[] Pasta() =>
     [

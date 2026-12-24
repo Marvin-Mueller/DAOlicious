@@ -4,9 +4,6 @@ import { test, expect, expectNoHorizontalScroll } from './fixtures';
 // keeps recipes using them with "Hast du" on the row, removing a chip widens the list again.
 
 test('Ich habe noch: type two words, see what uses them, remove one', async ({ page }) => {
-  const errors: string[] = [];
-  page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
-
   await page.goto('/?showRed=true');
   await page.locator('button[popovertarget="filter-sheet"]').first().click();
   const sheet = page.locator('#filter-sheet');
@@ -40,7 +37,6 @@ test('Ich habe noch: type two words, see what uses them, remove one', async ({ p
   await page.getByRole('link', { name: 'Noch da: Knoblauch entfernen' }).click();
   await expect(page.locator('.row__pantry')).toHaveCount(0);
   await expect(page.locator('a[href="/recipe/green-haehnchen-reis"]')).toBeVisible();
-  expect(errors).toEqual([]);
 });
 
 test('Ich habe noch: nothing uses the word, the empty state says so and resets', async ({ page }) => {

@@ -1,4 +1,4 @@
-import { test, expect, afterPost } from './fixtures';
+import { test, expect, afterPost, addOwnLine } from './fixtures';
 import type { Locator, Page } from '@playwright/test';
 
 // Swipe right to tick (prototype, js/swipe-rows.js): the open line scrolls sideways over the
@@ -7,8 +7,7 @@ import type { Locator, Page } from '@playwright/test';
 // the row themselves.
 async function ownLine(page: Page, name: string): Promise<Locator> {
   await page.goto('/shopping');
-  await page.locator('#shop-add-name').fill(name);
-  await afterPost(page, () => page.locator('form[action="/shopping/own"] button[type=submit]').click());
+  await addOwnLine(page, name);
   return page.locator('[data-swipe-tick]', { hasText: name });
 }
 

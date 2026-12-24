@@ -14,7 +14,7 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 namespace DAOlicious.Web.Tests;
 
 /// <summary>The restaurants half of "Auswärts essen" over HTTP.</summary>
-public sealed partial class RestaurantEndpointTests : IDisposable
+public sealed class RestaurantEndpointTests : IDisposable
 {
     private readonly string _dir = Directory.CreateTempSubdirectory("dao-restaurant-web-").FullName;
     private readonly ProfileStore _people;
@@ -43,16 +43,8 @@ public sealed partial class RestaurantEndpointTests : IDisposable
         Directory.Delete(_dir, recursive: true);
     }
 
-    [GeneratedRegex("name=\"__RequestVerificationToken\" value=\"([^\"]+)\"")]
-    private static partial Regex TokenPattern();
-
-    private async Task<HttpResponseMessage> PostAsync(string action, Dictionary<string, string> fields)
-    {
-        var html = await _client.GetStringAsync(new Uri(RestaurantEndpoints.PagePath, UriKind.Relative));
-        fields["__RequestVerificationToken"] = TokenPattern().Match(html).Groups[1].Value;
-        using var form = new FormUrlEncodedContent(fields);
-        return await _client.PostAsync(new Uri(action, UriKind.Relative), form);
-    }
+    private Task<HttpResponseMessage> PostAsync(string action, Dictionary<string, string> fields) =>
+        _client.PostFormAsync(RestaurantEndpoints.PagePath, action, fields);
 
     private async Task<string> PageAsync(string path) =>
         WebUtility.HtmlDecode(await _client.GetStringAsync(new Uri(path, UriKind.Relative)));
