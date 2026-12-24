@@ -297,16 +297,16 @@ public sealed partial class TraitMatcher
 
     /// <summary>
     /// What a bake may hold beyond its entry. A gluten-free one may be made with gluten-free wheat
-    /// starch, which a wheat allergy still reacts to. A "…schnecke" is a bun only when its first part
+    /// starch, which a wheat allergy still reacts to, and keeps its dried fruit. A "…schnecke" is a bun only when its first part
     /// is a usual filling (<see cref="IsBun"/>); any other may be a snail nobody listed.
     /// </summary>
     private FoodTraits BakeMayOf((TraitEntry Entry, int End) match, string text, FoodTraits removed)
     {
         var (entry, end) = match;
-        var starch = StarchOf(entry, removed);
+        var kept = KeptWithoutGluten(entry, removed);
         return entry.Bake && IsSnailWord(entry) && !IsBun(text[..(end - entry.Key.Length)].TrimEnd(' '))
-            ? starch | FoodTraits.Molluscs
-            : starch;
+            ? kept | FoodTraits.Molluscs
+            : kept;
     }
 
     /// <summary>
