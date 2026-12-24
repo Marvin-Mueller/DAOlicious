@@ -99,6 +99,7 @@
     font-weight: var(--weight-strong);
 }
 .list-tools__sort .icon { width: 1rem; height: 1rem; }
+.list-cookbook { margin: 0 0 var(--space-3); }
 .sort-choices__item {
     display: flex;
     align-items: center;
