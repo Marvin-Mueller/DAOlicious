@@ -45,7 +45,7 @@ from daolicious_ingest import (
     image_tones,
     page_backfill,
     servings,
-    write_variant,
+    variant_refresh,
 )
 from daolicious_ingest import translate_recipes as translation
 from daolicious_ingest.llm_role import RoleClassifier, default_role_classifier
@@ -241,7 +241,7 @@ def rerate_stale(  # noqa: PLR0913 -- all keyword parameters are injection point
         _forget_old_failures(conn, effective_stamp)
         conn.commit()
         ids = stale_ids(conn, effective_stamp)
-        variants_due = write_variant.variants_due(conn, effective_stamp)
+        variants_due = variant_refresh.variants_due(conn, effective_stamp)
         classifier = (
             role_classifier
             if role_classifier is not None
@@ -275,7 +275,7 @@ def _refresh_variants(
 ) -> None:
     """Written variants (ADR 0034) follow their recipe; a problem there never stops a start."""
     try:
-        write_variant.refresh_variants(conn, stamp, score_many, classifier)
+        variant_refresh.refresh_variants(conn, stamp, score_many, classifier)
         conn.commit()
     except (sqlite3.Error, ValueError, TypeError) as exc:
         conn.rollback()
