@@ -1,0 +1,58 @@
+@using DAOlicious.Domain
+@using DAOlicious.Web.Recipes
+
+@* What the recipe contains, whoever eats along, as rows of the "Warum?" label: green only when
+   nothing is in it or left open, else in the text colour, because an allergen alone is no verdict.
+   A version part: a written version can add an ingredient, so the switch swaps the rows along. *@
+<ul class="fact-label__rows" aria-label="@T["Recipe.Contents"]" data-version-part="why-contents">
+    <li class="fact-label__row" data-testid="why-allergens">
+        <span>@T["Recipe.Contents.Allergens"]</span>
+        @Fact(Allergens(Contents), Maybe(RecipeContents.AllergensIn(Contents.MaybeAllergens)), Contents.Unchecked)
+    </li>
+    <li class="fact-label__row" data-testid="why-diet">
+        <span>@T["People.Diet.Title"]</span>
+        @Fact(DietOf(Contents), Maybe(RecipeContents.NoVegetarianFoodIn(Contents.MaybeNotVegetarian)), Contents.Unchecked)
+    </li>
+</ul>
+
+@code {
+    /// <summary>The contents to name.</summary>
+    [Parameter, EditorRequired] public RecipeContents Contents { get; set; } = null!;
+
+    /// <summary>A known fact with what is open under it; the open part alone when nothing is known.</summary>
+    private RenderFragment Fact((string? Text, bool Clear) known, string? maybe, bool open) => __builder =>
+    {
+        <span class="fact-label__facts">
+            @if (known.Text is { } text)
+            {
+                <strong class="fact-label__value @(known.Clear && maybe is null && !open ? "fact-label__value--ok" : null)">@text</strong>
+            }
+            @if (maybe is not null)
+            {
+                <span class="fact-label__maybe">@T["Recipe.Contents.Maybe", maybe]</span>
+            }
+            @if (open)
+            {
+                <span class="fact-label__maybe">@T["Recipe.Contents.Unchecked"]</span>
+            }
+        </span>
+    };
+
+    // "None" only when that is sure; with something open the open part speaks alone.
+    private (string?, bool) Allergens(RecipeContents contents) =>
+        contents.Allergens != FoodTraits.None ? (Names(RecipeContents.AllergensIn(contents.Allergens)), false)
+        : contents.Unchecked || contents.MaybeAllergens != FoodTraits.None ? (null, false)
+        : (T["Recipe.Contents.None"], true);
+
+    private (string?, bool) DietOf(RecipeContents contents) =>
+        contents.NotVegetarian != FoodTraits.None ? (Names(RecipeContents.NoVegetarianFoodIn(contents.NotVegetarian)), false)
+        : contents.Diet is { } diet ? (T.DietName(diet), true)
+        : (null, false);
+
+    // One list reads as a sentence: only its first name starts with a capital.
+    private string? Names(IEnumerable<FoodTraits> traits) => Joined(traits.Select((t, i) => i == 0 ? T.TraitName(t) : T.TraitWord(t)));
+
+    private string? Maybe(IEnumerable<FoodTraits> traits) => Joined(traits.Select(t => T.TraitWord(t)));
+
+    private string? Joined(IEnumerable<string> names) => names.ToList() is { Count: > 0 } all ? T.Text(TextRef.List(all)) : null;
+}

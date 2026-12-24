@@ -67,6 +67,35 @@ public sealed partial class ShoppingEndpointsTests
     }
 
     [Fact]
+    public async Task WrittenVersion_WithAHelperLine_NamesItsAllergenUnderWhy_AlsoWhenNobodyAvoidsIt()
+    {
+        var id = SeedVariantRecipe("gratin-helper-" + Guid.NewGuid().ToString("N")[..6]);
+        var written = _query.WrittenVariants[id][0];
+        _query.WrittenVariants[id] =
+        [
+            written with
+            {
+                Ingredients = [.. written.Ingredients, new(new("1 EL Mehl", "mehl", 1, "EL", "Supporting"), -1)],
+                Flags = [new("Mehl", "Supporting", "WellTolerated", [], false, "None", null, ["Gluten", "Wheat"], [])],
+            },
+        ];
+
+        var page = await RecipePageAsync(id + "?version=original");
+
+        // The original lists no flour; the adapted text, waiting for the switch, does.
+        Assert.DoesNotContain("Gluten", AllergenRow(ShownPage.Of(page)), StringComparison.Ordinal);
+        Assert.Contains("Gluten", AllergenRow(ShownPage.AlternativeOf(page)), StringComparison.Ordinal);
+        Assert.Contains("Gluten", AllergenRow(ShownPage.Of(await RecipePageAsync(id))), StringComparison.Ordinal);
+    }
+
+    private static string AllergenRow(string html)
+    {
+        var from = html.IndexOf("data-testid=\"why-allergens\"", StringComparison.Ordinal);
+        Assert.True(from >= 0, "No allergen row.");
+        return html[from..html.IndexOf("</li>", from, StringComparison.Ordinal)];
+    }
+
+    [Fact]
     public async Task WrittenVersion_OnOurVersion_IsShownOnOurText()
     {
         var id = "gratin-ours-" + Guid.NewGuid().ToString("N")[..6];
