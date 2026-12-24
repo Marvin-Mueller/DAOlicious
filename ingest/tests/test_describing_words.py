@@ -5,6 +5,7 @@ from __future__ import annotations
 import pytest
 
 from daolicious_ingest.parse_ingredients import parse_ingredient
+from daolicious_ingest.structural_role import build_ingredient_signals
 
 
 @pytest.mark.parametrize(
@@ -20,6 +21,22 @@ from daolicious_ingest.parse_ingredients import parse_ingredient
         ("brot, altbacken, milch", "brot und milch"),
         ("knoblauch, durchgepresst, butter", "knoblauch und butter"),
         ("zwiebeln, geachtelt, speck", "zwiebel und speck"),
+        # Without an amount and with a capital the first word looks like a noun.
+        ("Säuerliche, feste Äpfel", "feste äpfel"),
+        ("Säuerliche, feste Äpfel, geschält", "feste äpfel"),
+        ("Säuerliche, feste Äpfel (oder Birnen)", "feste äpfel oder birne"),
+        ("Durchwachsener, dünner Speck", "dünner speck"),
+        ("Altbackenes, gewürfeltes Brot", "gewürfeltes brot"),
+        ("Entrindetes, gewürfeltes Toastbrot", "gewürfeltes toastbrot"),
+        ("Knuspriges, frisches Baguette", "frisches baguette"),
+        ("Halbfester, milder Käse", "milder käse"),
+        ("Streichfähige, weiche Butter", "weiche butter"),
+        ("Weiche, milde Butter, laktosefrei", "laktosefrei milde butter"),
+        ("Kernlose, grüne Trauben", "grüne trauben"),
+        ("Frischgemahlener, schwarzer Pfeffer", "schwarzer pfeffer"),
+        ("Reife, rote Tomaten", "rote tomaten"),
+        ("2 reife, rote, saftige Tomaten", "saftige tomaten"),
+        ("butter, entrindetes, gewürfeltes toastbrot", "butter und gewürfeltes toastbrot"),
         # Typed small, the comma rule would name the line after its adjective.
         ("säuerliche, feste äpfel", "feste äpfel"),
         ("reife, eingelegte gurken", "eingelegte gurken"),
@@ -29,6 +46,14 @@ from daolicious_ingest.parse_ingredients import parse_ingredient
         ("Rindfleisch, sonnengetrocknet, Salz", "getrocknetes rindfleisch und salz"),
         # "-es" without a noun can be meat.
         ("Gehacktes, Zwiebeln", "gehacktes und zwiebel"),
+        ("Aufgeschnittenes, Walnüsse", "aufgeschnittenes und walnuss"),
+        ("Aufgeschnittenes, Butter, Mehl", "aufgeschnittenes und butter und mehl"),
+        ("Gewürfeltes, Spinat", "gewürfeltes und spinat"),
+        ("gewürfeltes, zwiebeln", "gewürfeltes und zwiebel"),
+        ("1 Dose Gewürfeltes (400 g), Spinat", "gewürfeltes und spinat"),
+        ("Geriebenes, Butter", "geriebenes und butter"),
+        ("Reis (oder Aufgeschnittenes)", "reis oder aufgeschnittenes"),
+        ("Reis oder Hirse, oder Gewürfeltes", "reis oder hirse oder gewürfeltes"),
     ],
 )
 def test_describing_words_are_no_food(line: str, name: str) -> None:
@@ -42,10 +67,32 @@ def test_describing_words_are_no_food(line: str, name: str) -> None:
         ("sonnengetrocknete, zarte fische, salz", "sonnengetrocknete"),
         ("geräucherte, feine forelle", "geräucherte"),
         ("kleine, feste gurken, eingelegt in essig", "kleine"),
+        # No entry of their own as dried tomatoes have one.
+        ("kirschtomaten, sonnengetrocknet, mehl", "sonnengetrocknet"),
+        ("cocktailtomaten, sonnengetrocknet, mehl", "sonnengetrocknet"),
+        ("tomatenmark, sonnengetrocknet, mehl", "sonnengetrocknet"),
+        ("tomaten, gehackt, sonnengetrocknet, mehl", "sonnengetrocknet"),
+        # What is in it is not said.
+        ("gefüllte, frische nudeln", "gefüllte"),
+        ("Gefüllte, frische Nudeln", "gefüllte"),
+        ("gefüllte, grüne oliven", "gefüllte"),
+        ("gemischte, frische pilze", "gemischte"),
     ],
 )
-def test_a_way_of_keeping_food_never_goes_silently(line: str, word: str) -> None:
+def test_a_word_for_another_food_never_goes_silently(line: str, word: str) -> None:
     assert word in parse_ingredient(line).name
+
+
+@pytest.mark.parametrize(
+    ("line", "food"),
+    [
+        ("geräucherte, feine forelle", "forelle"),
+        ("kleine, feste gurken, eingelegt in essig", "gurken"),
+        ("Gefüllte, frische Nudeln", "nudeln"),
+    ],
+)
+def test_the_food_stays_next_to_such_a_word(line: str, food: str) -> None:
+    assert food in parse_ingredient(line).name
 
 
 @pytest.mark.parametrize(
@@ -61,6 +108,9 @@ def test_a_way_of_keeping_food_never_goes_silently(line: str, word: str) -> None
         ("Münchner Helles", "münchner helles bier"),
         ("Brot, 1 Flasche Helles, Butter", "brot und helles bier und butter"),
         ("1 Flasche helles Bier", "helles bier"),
+        ("Helles oder Dunkles", "helles bier oder dunkles bier"),
+        ("Helles, Gehacktes, Zwiebeln", "helles bier und gehacktes und zwiebel"),
+        ("Reis (oder 1 Dose Helles (400 g))", "reis oder helles bier"),
     ],
 )
 def test_a_beer_named_by_its_colour_is_a_beer(line: str, name: str) -> None:
@@ -81,7 +131,27 @@ def test_a_beer_named_by_its_colour_is_a_beer(line: str, name: str) -> None:
         "Sesammus (helles)",
         "1 Glas helles, cremiges Sesammus",
         "2 EL helles Sesammus",
+        "Helles und Dunkles Mehl",
+        "Dunkles oder Helles Brot",
+        "Helles / Dunkles Mehl",
+        "Helles + dunkles Mehl",
+        "Helles sowie dunkles Mehl",
+        "Helles oder Vollkornmehl",
+        "helles, nicht zu grobes mehl",
+        "1 Glas helles (ungesalzenes) Mandelmus",
+        "Helles (glutenfreies) Mehl",
+        "gemüse, helles",
+        "kakaopulver, dunkles, zucker",
+        "ciabatta, dunkles",
+        "Brot, 200 g, Helles",
     ],
 )
 def test_a_colour_of_another_food_is_no_beer(line: str) -> None:
     assert "bier" not in parse_ingredient(line).name
+
+
+def test_the_steps_may_name_the_beer_by_its_colour() -> None:
+    beer = parse_ingredient("1 Flasche Helles")
+    steps = "Braten anbraten. Helles angiessen. Mit Helles begiessen."
+    signals = build_ingredient_signals(beer, 1, 3, 1500.0, "Schweinebraten", steps)
+    assert signals.step_mention_ratio == pytest.approx(2 / 3)

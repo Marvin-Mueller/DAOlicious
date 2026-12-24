@@ -46,11 +46,12 @@ _PARTICIPLES = """
     abgeschreckt angedrückt ausgedrückt ausgespült gewässert gebürstet geschrotet pariert angetaut
     temperiert vorgewärmt aufgekocht aufgeschäumt überbrüht abgebrüht
 """
-# The ones of them that name no food with "-es" either: "entrindetes, gewürfeltes Toastbrot".
-_NEVER_A_FOOD = """
+# With "-es" these describe only in front of a food ("entrindetes, gewürfeltes Toastbrot"). Alone
+# they are a noun of their own: "Gewürfeltes" can be meat or cheese and keeps its gap.
+_BEFORE_A_FOOD = """
     entrindet gewürfelt feingewürfelt grobgewürfelt halbiert geviertelt geachtelt gedrittelt
     geschält ungeschält geschnitten feingeschnitten kleingeschnitten dünngeschnitten
-    aufgeschnitten gewaschen geputzt gerüstet entkernt entsteint entstielt zerkleinert zerdrückt
+    gewaschen geputzt gerüstet entkernt entsteint entstielt zerkleinert zerdrückt
     zerbröckelt zerbröselt zerpflückt gemahlen feingemahlen grobgemahlen frischgemahlen gerieben
     geröstet ungeröstet aufgetaut ungesalzen ungesüsst ungesüßt
 """
@@ -63,10 +64,10 @@ BEFORE_A_NOUN = (
 )
 # In front of such a word: "sehr fein gemahlenes".
 DEGREE = r"(?:sehr|extra|leicht|besonders)"
-# Not every "-es": "gehacktes" and "geräuchertes" alone are meat.
-_PARTICIPLE_RE = re.compile(
-    rf"(?:{'|'.join(_PARTICIPLES.split())})(?:e[nrm]?)?|(?:{'|'.join(_NEVER_A_FOOD.split())})es"
-)
+# Not "-es": "gehacktes" and "geräuchertes" alone are meat.
+_PARTICIPLE_RE = re.compile(rf"(?:{'|'.join(_PARTICIPLES.split())})(?:e[nrm]?)?")
+_BEFORE_A_FOOD_RE = re.compile(rf"(?:{'|'.join(_BEFORE_A_FOOD.split())})es")
+_DESCRIBES_NEUTER_RE = re.compile(rf"{BEFORE_A_NOUN}(?<=es)")
 # Words for a way of keeping food. Kept fish or meat is another food than the fresh one, so a word
 # like "kaltgeräuchert" is never just dropped.
 PRESERVED_RE = re.compile(
@@ -74,6 +75,8 @@ PRESERVED_RE = re.compile(
     r"|eingelegt|eingemacht|konserv",
     re.IGNORECASE,
 )
+# Words that say another food is in it, without naming it: "gefüllte, frische Nudeln".
+HOLDS_MORE_RE = re.compile(r"gefüllt|gemischt|gemixt|gewürzt|bestäubt", re.IGNORECASE)
 _ADVERBS = """
     sehr extra leicht etwas eher nicht zu davon dazu evtl eventuell ca und oder längs quer
 """
@@ -89,3 +92,20 @@ def only_describes(text: str) -> bool:
         or _PARTICIPLE_RE.fullmatch(word) is not None
         for word in words
     )
+
+
+def describes_what_follows(parts: list[str]) -> bool:
+    """Whether the first comma part only describes the food of a later one.
+
+    "entrindetes, gewürfeltes Toastbrot" does; "Gewürfeltes, Spinat" names two foods.
+    """
+    first, *rest = ([w.strip("-.") for w in part.lower().split()] for part in parts)
+    if not first or not all(only_describes(w) or _BEFORE_A_FOOD_RE.fullmatch(w) for w in first):
+        return False
+    for words in rest:
+        named = [w for w in words if w not in ADVERBS and not _DESCRIBES_NEUTER_RE.fullmatch(w)]
+        if len(named) == len(words):
+            return False
+        if named:
+            return words[-1] == named[-1] and not only_describes(named[-1])
+    return False

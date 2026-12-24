@@ -105,6 +105,8 @@ _FORMS: dict[str, dict[str, str]] = {
     "mariniert": {"fisch": "marinierte fische", "fleisch": "mariniertes fleisch"},
 }
 _FORMS["gedörrt"] = _FORMS["getrocknet"]
+#: Foods that ``form_in_front`` names by their dried form.
+DRIED_FOODS = frozenset(_FORMS["getrocknet"])
 _FORM_SPELLINGS = {"geraeuchert": "geräuchert", "gedoerrt": "gedörrt", "gepoekelt": "gepökelt"}
 _FORM_SPELLINGS |= {"graved": "gebeizt", "gravad": "gebeizt"}
 

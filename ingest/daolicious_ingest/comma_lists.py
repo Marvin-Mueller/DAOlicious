@@ -18,7 +18,12 @@ from daolicious_ingest.alternative_notes import (
     without_opening,
 )
 from daolicious_ingest.departments import OTHER, department_of
-from daolicious_ingest.describing_words import PRESERVED_RE, only_describes
+from daolicious_ingest.describing_words import (
+    HOLDS_MORE_RE,
+    PRESERVED_RE,
+    describes_what_follows,
+    only_describes,
+)
 from daolicious_ingest.either_or import (
     NOT_A_FOOD,
     STATE_WORDS,
@@ -169,8 +174,11 @@ def listed_foods(text: str, name_of: Callable[[str], str]) -> str | None:
         return None
 
     found = _Foods(name_of, has_capitals=has_capitals)
-    for part in parts:
-        found.read(part)
+    for i, part in enumerate(parts):
+        if describes_what_follows(parts[i:]):
+            found.skip(part)
+        else:
+            found.read(part)
     return found.joined()
 
 
@@ -187,11 +195,16 @@ class _Foods:
         self._parts_with_food = 0
         self._has_choice = False
         self._has_known_choice = False
-        self._opens_with_a_state = False
+        self._openings: list[str] = []  # "Säuerliche" of "Säuerliche, feste Äpfel"
         # While notes on it may follow: as written, and its place in _others.
         self._last_choice = ("", 0)
         self._is_one_choice = False  # "Butter oder Margarine", with no other food
         self._mixed = ""  # "Butter oder Margarine und Salz" as written, a choice next to a food
+
+    def skip(self, part: str) -> None:
+        """Pass over a comma part that only describes what follows it."""
+        if not self._foods:
+            self._openings.append(part)
 
     def read(self, marked_part: str) -> None:
         """Take the foods and notes of one comma part."""
@@ -257,11 +270,10 @@ class _Foods:
         )
         if before_comma and not is_note:
             # A note needs a food and a comma in front of it, so whatever stands first is a food.
-            if not name or _only_describes(piece) or _ONLY_PURPOSE_RE.fullmatch(piece):
-                # "geräucherte, feine forelle" is no fresh trout, so there the gap stays.
-                self._opens_with_a_state |= _only_describes(piece) and not PRESERVED_RE.search(
-                    piece
-                )
+            if _only_describes(piece):
+                self._openings.append(piece)
+                return
+            if not name or _ONLY_PURPOSE_RE.fullmatch(piece):
                 return
             foods.append(piece)
         elif is_lactose_free_kind(name, self._name_of(foods[-1]), self._name_of):
@@ -286,8 +298,8 @@ class _Foods:
             if self._mixed:
                 foods = self._name_of(self._mixed)
             return " oder ".join(dict.fromkeys([foods, *others]))
-        if self._is_one_food_behind_its_state():
-            return self._name_of(self._foods[0])
+        if self._openings and len(self._foods) == 1:
+            return self._food_behind_its_state()
         if self._parts_with_food < _MIN_FOODS:
             return None  # "Butter oder Margarine, weich" keeps its choice
         # A food behind ", oder" counts, one in a bracket ("Rahm (oder Milch), kühl") does not.
@@ -306,20 +318,29 @@ class _Foods:
                 names += with_note([name], lactose_free)
         return _AND.join(dict.fromkeys(names))
 
-    def _is_one_food_behind_its_state(self) -> bool:
-        """Whether a line typed small is "reife, rote äpfel": the comma rule would keep "reife".
+    def _food_behind_its_state(self) -> str:
+        """The name of "Säuerliche, feste Äpfel": the comma rule would keep only "säuerliche".
 
-        With capitals the noun shows where the food is, and that rule finds it by itself.
+        A word that may make another food of it ("Gefüllte, frische Nudeln", "feste gurken,
+        eingelegt") stays in front as an unknown food, so the line keeps its gap.
         """
-        return (
-            self._opens_with_a_state
-            and not self._has_capitals
-            and len(self._foods) == 1
-            # "feste gurken, eingelegt": a note may make another food of it, so the gap stays.
-            and "," not in self._foods[0]
-            and not any(self._others.values())
-            and not self._lactose_free
-        )
+        _, *notes = self._foods[0].split(", ")
+        names = with_note(alternatives(self._name_of(self._foods[0])), self._lactose_free.get(0))
+        names += [name for others in self._others.values() for name, _ in others]
+        # Typed small in front of a noun, the comma rule drops it as well ("gesalzene, geröstete
+        # Pistazien").
+        if self._has_capitals and self._openings[0][0].islower():
+            unread = []
+        elif all(map(_only_describes, notes)) and not _says_more(", ".join(notes)):
+            unread = [part for part in self._openings if _says_more(part)]
+        else:
+            unread = self._openings
+        return _AND.join(dict.fromkeys([*map(str.lower, unread), " oder ".join(names)]))
+
+
+def _says_more(words: str) -> bool:
+    """ "geräucherte" and "gefüllte": the food is another one than its name says."""
+    return any(pattern.search(words) for pattern in (PRESERVED_RE, HOLDS_MORE_RE))
 
 
 def _without_opening(part: str, name_of: Callable[[str], str], *, is_first: bool) -> str:
