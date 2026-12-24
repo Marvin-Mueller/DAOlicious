@@ -7,8 +7,9 @@ namespace DAOlicious.Knowledge;
 /// The knowledge base for the full ingredient list of a product. A label has to name every EU
 /// allergen, also one in a flavouring or in what a yeast grew on (source LBL in
 /// docs/knowledge-base/sources.md), and its line is rated by itself: "Aroma (enthält Gerste)" is not
-/// silent. So a flavouring without one holds none, and only what a label need not say stays open.
-/// A recipe line ("1 Fläschchen Aroma") has no label to go by and keeps its gap. Ingest only.
+/// silent. So a flavouring or yeast extract without one holds none, and only what a label need not say
+/// stays open: meat or alcohol in a flavouring, salicylates in yeast extract. A recipe line
+/// ("1 Fläschchen Aroma") has no label to go by and keeps its gap. Ingest only.
 /// </summary>
 /// <param name="knowledge">The knowledge base, or the one of the product's title.</param>
 public sealed partial class LabelKnowledge(IIntoleranceProfileLookup knowledge) : IIntoleranceProfileLookup
@@ -39,8 +40,7 @@ public sealed partial class LabelKnowledge(IIntoleranceProfileLookup knowledge) 
     private static KnowledgeGap AllergensOnLabel(string printed) =>
         TraitMatcher.Fold(LactoseFreeRegex().Replace(printed ?? string.Empty, string.Empty)).Trim() switch
         {
-            var text when YeastExtractRegex().IsMatch(text) => KnowledgeGap.None,
-            var text when IsFlavouring(text) => KnowledgeGap.Unlabelled,
+            var text when YeastExtractRegex().IsMatch(text) || IsFlavouring(text) => KnowledgeGap.Unlabelled,
             _ => KnowledgeGap.Allergens,
         };
 

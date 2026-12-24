@@ -255,6 +255,17 @@ public class ProductAnswerTests
     }
 
     [Fact]
+    public void YeastExtractOnALabel_IsNeverGreenForSomeoneWhoAvoidsSalicylates()
+    {
+        var facts = Facts([Line("Zucker"), Line("Hefeextrakt")], [Gap("Hefeextrakt", KnowledgeGap.Unlabelled)]);
+
+        var answer = ProductAnswer.For(facts, [Lactose with { Avoid = FoodTraits.Salicylates }]);
+
+        Assert.Null(answer.Verdict);
+        Assert.Equal(["Hefeextrakt"], answer.Unlabelled);
+    }
+
+    [Fact]
     public void RedBeatsUnlabelledContents_ButStillNamesThem()
     {
         var facts = Facts([Line("Milch"), Line("Aroma")], [Flag("Milch", lactose: LactoseLoad.High), Gap("Aroma", KnowledgeGap.Unlabelled)]);

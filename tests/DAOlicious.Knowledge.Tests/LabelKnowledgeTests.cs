@@ -35,10 +35,10 @@ public class LabelKnowledgeTests
     [InlineData("hefeextraktpulver", "Hefeextraktpulver")]
     [InlineData("bio-hefeextrakt", "Bio-Hefeextrakt")]
     [InlineData("hefeextrakt", "Hefeextrakt (laktosefrei)")]
-    public void YeastExtractWithoutANamedAllergen_IsChecked(string canonical, string printed)
+    public void YeastExtractWithoutANamedAllergen_LeavesOpenOnlyWhatALabelNeedNotName(string canonical, string printed)
     {
         Assert.Equal(KnowledgeGap.Allergens, Kb.GapOf(canonical, printed));
-        Assert.Equal(KnowledgeGap.None, Label.GapOf(canonical, printed));
+        Assert.Equal(KnowledgeGap.Unlabelled, Label.GapOf(canonical, printed));
     }
 
     [Theory]
