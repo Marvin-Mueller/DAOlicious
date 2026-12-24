@@ -7,6 +7,7 @@ SQL query and nothing else.
 
 Re-rating works from the stored recipe lines, as for photo and text recipes: no web
 page is fetched again, images, origin, categories and the first import time stay.
+Scanned products and label photos follow the same way (``product_rerate.py``).
 The only fetching is the page backfill
 (``page_backfill.py``, ADR 0019 addenda): on a start with nothing to re-rate, a few older
 web recipes get their number of portions and their portal categories within a 45 s budget
@@ -44,6 +45,7 @@ from daolicious_ingest import (
     homemade,
     image_tones,
     page_backfill,
+    product_rerate,
     servings,
     variant_refresh,
 )
@@ -52,7 +54,7 @@ from daolicious_ingest.llm_role import RoleClassifier, default_role_classifier
 from daolicious_ingest.logs import get_logger
 from daolicious_ingest.recipe_build import build_recipe_dict
 from daolicious_ingest.rules_stamp import current_stamp
-from daolicious_ingest.score_bridge import score_recipes
+from daolicious_ingest.score_bridge import score_each, score_recipes
 from daolicious_ingest.scrape_web import scrape_any
 from daolicious_ingest.trash import deleted_recipe_ids
 from daolicious_ingest.write_db import connect, create_schema, upsert_recipe
@@ -80,6 +82,8 @@ class RerateSummary:
     rerated: int
     failed: int
     translated: int
+    #: Scanned products and label photos (product_rerate.py), apart from the recipes.
+    products: int = 0
 
 
 def stale_ids(conn: sqlite3.Connection, stamp: str) -> list[str]:
@@ -165,22 +169,6 @@ def _merge(row: dict[str, Any], scorer_in: dict[str, Any], enriched: dict[str, A
         enriched["tags"] = json.loads(row["tags_json"])
 
 
-def _score_batch(
-    inputs: list[dict[str, Any]], score_many: ScoreMany
-) -> list[dict[str, Any] | Exception]:
-    """Score a batch at once; if that fails, one by one so one bad row stays alone."""
-    try:
-        return list(score_many(inputs))
-    except Exception:  # fall back to single scoring to find the culprit
-        results: list[dict[str, Any] | Exception] = []
-        for item in inputs:
-            try:
-                results.append(score_many([item])[0])
-            except Exception as exc:  # reported per row, never aborts
-                results.append(exc)
-        return results
-
-
 def _translate_once(
     db_path: str, stamp: str, translator: translation.RecipeTranslator | None
 ) -> int:
@@ -261,13 +249,14 @@ def rerate_stale(  # noqa: PLR0913 -- all keyword parameters are injection point
         )
         _refresh_variants(conn, effective_stamp, effective_score, classifier)
         _refresh_homemade(conn, db_path, effective_score)
+        products = _refresh_products(conn, effective_stamp, effective_score)
     finally:
         conn.close()
 
     translated = _translate_once(db_path, effective_stamp, translator)
     # Every start passes here: the count is as of the last start or batch URL import.
     coverage.refresh(db_path)
-    return RerateSummary(rerated, failed, translated)
+    return RerateSummary(rerated, failed, translated, products)
 
 
 def _refresh_variants(
@@ -290,6 +279,16 @@ def _refresh_homemade(conn: sqlite3.Connection, db_path: str, score_many: ScoreM
     except (sqlite3.Error, ValueError, TypeError, RuntimeError) as exc:
         conn.rollback()
         _warn(f"homemade overlays not refreshed: {exc}")
+
+
+def _refresh_products(conn: sqlite3.Connection, stamp: str, score_many: ScoreMany) -> int:
+    """Scanned products follow the rules like recipes; a problem there never stops a start."""
+    try:
+        return product_rerate.rerate_products(conn, stamp, score_many)
+    except sqlite3.Error as exc:
+        conn.rollback()
+        _warn(f"products not re-rated: {exc}")
+        return 0
 
 
 def _rerate_ids(  # noqa: PLR0913 -- internal helper, keyword-only
@@ -319,7 +318,7 @@ def _rerate_ids(  # noqa: PLR0913 -- internal helper, keyword-only
                 failed += 1
                 _mark_failed(conn, recipe_id, stamp, exc)
 
-        scored = _score_batch([scorer_in for _, scorer_in in batch], score_many)
+        scored = score_each([scorer_in for _, scorer_in in batch], score_many)
         for (row, scorer_in), enriched in zip(batch, scored, strict=True):
             if isinstance(enriched, Exception):
                 failed += 1
@@ -382,7 +381,9 @@ def main(argv: Sequence[str] | None = None) -> None:
         progress_fn=lambda i, n, rid: print(f"Progress: {i}/{n} {rid}", flush=True),
     )
     print(f"Summary: {summary.rerated} refreshed, 0 skipped, {summary.failed} failed.")
-    if summary.rerated == 0 and summary.failed == 0:
+    if summary.products:
+        print(f"Products: {summary.products} re-rated.")
+    if summary.rerated == 0 and summary.failed == 0 and summary.products == 0:
         # Fetching only on a quiet start: after a rule change the re-rating gets the job's time.
         _backfill_from_pages(args.db)
     if summary.failed:
