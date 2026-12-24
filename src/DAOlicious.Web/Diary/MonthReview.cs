@@ -18,7 +18,7 @@ namespace DAOlicious.Web.Diary;
 /// <param name="Meals">Meals the person logged in the month.</param>
 /// <param name="FromCollection">Of those, meals logged from the recipe collection.</param>
 /// <param name="Complaints">Complaint entries in the month, counted like the doctor report.</param>
-/// <param name="Marks">Days of the month the person marked, per mark (docs/plans/diary-cofactors.md); never shared.</param>
+/// <param name="Marks">Days of the month the person marked, per mark (docs/features/day-marks.md); never shared.</param>
 public sealed record MonthSummary(
     DateOnly Month,
     int Cooked,

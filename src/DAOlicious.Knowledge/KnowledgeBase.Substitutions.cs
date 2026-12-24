@@ -38,14 +38,14 @@ public sealed partial class KnowledgeBase
         var match = WithFoodsInMedium(traits.Match(TraitNameOf(canonicalName, rawText), rawText ?? string.Empty), foods);
 
         var line = string.IsNullOrWhiteSpace(rawText) ? canonicalName : rawText;
-        var sideBySide = foods.Count > 1 ? SplitFurther(foods) : FoodsSideBySide(canonicalName);
+        var sideBySide = SplitPowders(foods.Count > 1 ? SplitFurther(foods) : FoodsSideBySide(canonicalName));
 
         var beside = foods.Count < 2 ? FoodsBeside(canonicalName, rawText) : [];
 
         // Only alternatives of the ingredient itself: "Haferdrink" gets none of the oat entry's.
         var fromTraits = match.HeadEntries
             .SelectMany(e => e.Alternatives, (e, a) => (Entry: e, Swap: LeavingOtherNickel(e, FixesOwnPart(e, LeavingOtherLactose(e, a, match), match), match, line)))
-            .Where(x => !IsFreedInLine(x.Entry, x.Swap, match)
+            .Where(x => !IsFreedInLine(x.Entry, x.Swap, match) && !IsGrainOfADish(x.Entry, canonicalName, line)
                 && (x.Swap.Context == context || x.Swap.Context == CookingContext.Any) && !IsAlreadyDone(x.Swap, match, canonicalName))
             // Before the other foods take the gluten off the swap, which tells here that it changes the grain.
             .Select(x => (x.Entry, Swap: WithNutsOfTheRest(x.Entry, WithFodmapsOfTheRest(x.Entry, ToSubstitution(x.Swap, canonicalName), match, line), match, line)))
@@ -129,19 +129,23 @@ public sealed partial class KnowledgeBase
     /// the ingredient's own name, never from the rest of the line ("Sahne oder Joghurt" gets no
     /// yoghurt swap), and only when the rest of the name is no food of its own: "Haferjoghurt"
     /// and "Sojaquark" are no dairy yoghurt or quark. The caller asks only when the ingredient
-    /// has no curated swaps of its own ("Rohmilch" keeps its pasteurised milk). A fruit passes its
+    /// has no curated swaps of its own ("Rohmilch" keeps its pasteurised milk). A flavour keeps the
+    /// lactose-free version ("Bananenmilch", <see cref="HasOnlyFlavoursBesideHead"/>). A fruit passes its
     /// swaps on only to a line that means pieces of it (<see cref="MeansTheFruit"/>).
     /// </summary>
     private IEnumerable<Substitution> Inherited(string canonicalName, CookingContext context, string? rawText)
     {
         var name = traits.MatchName(canonicalName, rawText);
         var line = traits.Match(canonicalName, rawText ?? string.Empty);
-        return name.Entries.All(name.HeadEntries.Contains)
+        var onlyHeads = name.Entries.All(name.HeadEntries.Contains);
+        return onlyHeads || HasOnlyFlavoursBesideHead(name)
             ? name.HeadEntries
                 .Where(e => !e.Fruit || MeansTheFruit(e, canonicalName))
                 .SelectMany(e => new[] { e.Key, e.AlternativesOf }.OfType<string>(), (e, key) => (Entry: e, Key: key))
                 .DistinctBy(x => x.Key, StringComparer.Ordinal)
                 .SelectMany(x => substitutions.FindAll(x.Key, context).Where(s => !IsForFreedFood(x.Entry, s, line)))
+                .Select(s => onlyHeads ? s : WithoutLactoseOnly(s, name))
+                .OfType<Substitution>()
                 // A compound of the fruit ("Apfelmus", "Zwetschgenkompott") is usually cooked already.
                 .Where(s => !s.Cooks && !IsSameFood(s.ToDisplay, canonicalName) && !BringsBackRemoved(s, name))
                 .Select(s => s with { FromCanonical = canonicalName })
