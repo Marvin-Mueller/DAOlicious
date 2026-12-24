@@ -45,8 +45,16 @@ _COMMA_RE = re.compile(r"\s*[,;](?:\s+|(?=[^\s\d]))")
 # The last foods of the list. "oder" too: which of the foods it offers a choice of is open
 # ("Salz, Pfeffer, Thymian oder Rosmarin"), and rating all of them is the safe reading.
 _LAST_JOINER_RE = re.compile(r"(?:^|\s+)(?:und|sowie|plus|oder|bzw\.?|u\.|&|\+)\s+")
+_FOODS_OF_A_LINE_RE = re.compile(rf"{_COMMA_RE.pattern}|{_LAST_JOINER_RE.pattern}")
 _OR_JOINER_RE = re.compile(r"\s+(?:oder|bzw\.?)\s+")
 _AND_JOINER_RE = re.compile(r"(?:^|\s+)(?:und|sowie|plus|u\.|&|\+)\s+")
+# "Rindfleisch, 300 g Braten": with an amount of its own a cut is a second food.
+_AMOUNT_RE = re.compile(r"[\d¼½¾⅓⅔]|\b(?:eine?[nr]?|zwei|drei|vier|einige|mehrere|paar)\b", re.I)
+# What to do with the food in front: "Poulet, Hühnerhaut entfernt". One noun only, so that
+# "Zwiebeln, Tomaten Kerne entfernt" keeps the tomato. Or that a choice may be both.
+_REMARK_RE = re.compile(
+    r"(?:(?:der|die|das|den)\s+)?[\w-]+\s+entfern(?:t|en)|(?:gerne?\s+)?(?:auch\s+)?beides", re.I
+)
 # German nouns: the piece names a thing, not only a state ("fein gehackt"). No unit ("2 EL") and
 # no quoted hint ("siehe «Gewusst wie»").
 _NOUN_RE = re.compile(r"(?<![\w«-])(?:[A-ZÄÖÜ][\w-]*[a-zäöüß]|[A-ZÄÖÜ]{3,})(?!\w)")
@@ -146,7 +154,9 @@ def is_note_in_a_list(part: str, line: str) -> bool:
     """
     if any(c.isdigit() for c in part):
         return False
-    kinds = kinds_behind(line, line)
+    kinds = kinds_behind(line, line).union(
+        *(kinds_behind(food, food) for food in _FOODS_OF_A_LINE_RE.split(line))
+    )
     words = [w.strip(".:") for w in part.lower().split()]
     return bool(words) and all(
         w in _PARTS_OF_A_FOOD or w in kinds or _only_describes(w) for w in words
@@ -382,7 +392,10 @@ def _names_a_food(
         return False
     if not _without_states(name):
         return False
-    parts = _PARTS_OF_A_FOOD | (kinds_behind(front, name_of(front)) if front else frozenset())
+    if _REMARK_RE.fullmatch(piece):
+        return False
+    is_kind = front and not _AMOUNT_RE.search(piece)
+    parts = _PARTS_OF_A_FOOD | (kinds_behind(front, name_of(front)) if is_kind else frozenset())
     if has_capitals:
         nouns = [noun.lower() for noun in _NOUN_RE.findall(piece)]
         if not nouns or any(noun not in parts and not _is_state(noun) for noun in nouns):

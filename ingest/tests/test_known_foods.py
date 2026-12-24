@@ -40,6 +40,10 @@ def test_knows_the_foods_of_the_knowledge_base(food: str) -> None:
         "Konserve",
         "Fett entfernt",
         "Kochwasser aufheben",
+        "Walnussgrösse",
+        "Baumnussgrosse Stücke",
+        "Kakaoanteil",
+        "Fischtheke",
         "",
     ],
 )
@@ -57,6 +61,29 @@ def test_a_note_is_no_food(word: str) -> None:
         ("Reis, oder Kimchi", "reis oder kimchi"),
         # A mince is rated by itself, a cut is the meat in front.
         ("Rindfleisch, Gehacktes", "rindfleisch und gehacktes"),
+        # Additives are weak department stems, but still foods to rate.
+        ("Reis, Glutamat", "reis und glutamat"),
+        # Only the plain meat has cuts behind it: no stock, bone, organ, mince or other cut.
+        (
+            "1.5 l Rindsbouillon, 1 kg Tafelspitz, 2 Karotten",
+            "rindsbouillon und tafelspitz und karotte",
+        ),
+        ("Kalbsfond, Entrecôte, Butter", "kalbsfond und entrecôte und butter"),
+        (
+            "Rindsmarkknochen, Tafelspitz, Karotten",
+            "rindsmarkknochen und tafelspitz und karotte",
+        ),
+        ("Rindfleisch Suppe, Tafelspitz, Lauch", "rindfleisch suppe und tafelspitz und lauch"),
+        ("Fleischtomaten, Braten, Zwiebeln", "fleischtomaten und braten und zwiebel"),
+        ("Flammkuchenteig, Braten, Zwiebeln", "flammkuchenteig und braten und zwiebel"),
+        ("Hackfleisch, Braten, Zwiebeln", "hackfleisch und braten und zwiebel"),
+        ("Rehrücken, Braten, Lauch", "rehrücken und braten und lauch"),
+        ("Kalbsleber, Kotelett, Zwiebeln", "kalbsleber und kotelett und zwiebel"),
+        # An amount of its own makes the cut a second food.
+        ("500 g Rindfleisch, 300 g Braten, Zwiebeln", "rindfleisch und braten und zwiebel"),
+        ("500 g Rindfleisch, einige Rouladen, Zwiebeln", "rindfleisch und rouladen und zwiebel"),
+        ("Tomatensauce, Ochsenherz", "tomatensauce und ochsenherz"),
+        ("Zwiebeln, Tomaten Kerne entfernt", "zwiebel und tomaten kerne entfernt"),
     ],
 )
 def test_a_second_food_without_a_department_is_kept(line: str, name: str) -> None:
@@ -72,7 +99,27 @@ def test_a_second_food_without_a_department_is_kept(line: str, name: str) -> Non
         ("joghurt, rahmig", "joghurt"),
         ("Tomaten, Konserve", "tomate"),
         ("Rindfleisch, Tafelspitz", "rindfleisch"),
+        ("Rindfleisch, Rouladen", "rindfleisch"),
+        ("Schweinefleisch, Koteletts", "schweinefleisch"),
+        ("Rindfleisch, Entrecôtes", "rindfleisch"),
+        ("Rindfleisch, Schmorbraten", "rindfleisch"),
+        ("Rindfleisch, Ribeye", "rindfleisch"),
+        (
+            "500 g mageres Rindfleisch vom Weiderind, Tafelspitz, Butter",
+            "mageres rindfleisch vom weiderind und butter",
+        ),
         ("Rindfleisch, Fett entfernt", "rindfleisch"),
+        ("Poulet, Hühnerhaut entfernt", "poulet"),
+        ("Speck, Speckschwarte entfernt", "speck"),
+        ("Ingwer, Walnussgrösse", "ingwer"),
+        ("Ingwer, Baumnussgrosse Stücke", "ingwer"),
+        ("Butter, Haselnussgröße", "butter"),
+        ("Schokolade, Kakaoanteil mind. 70 %", "schokolade"),
+        ("Lachs, Fischtheke", "lachs"),
+        ("Tomaten, Fischmarkt", "tomate"),
+        ("Tomaten, Ochsenherz", "tomate"),
+        ("Kohl, Ochsenherz", "kohl"),
+        ("schinken oder sauerkraut, gerne auch beides", "schinken oder sauerkraut"),
         ("Käse, Rahmstufe", "käse"),
     ],
 )

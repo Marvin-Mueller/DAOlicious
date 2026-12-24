@@ -29,15 +29,16 @@ _WHOLE_WORD = r"\b{}\b"
 #: Alone these words mean something else ("Köhler" is a fish only in front of a cut).
 _ONLY_BEFORE_A_CUT = "beforeCut"
 #: Behind another food these say how it is packed or what is done with it: "Tomaten, Konserve",
-#: "Speck, Knochen entfernt", "Kartoffeln, Kochwasser aufheben".
+#: "Speck, Knochen entfernt", "Kartoffeln, Kochwasser aufheben". "Stücke" would hold an "Ecke".
 _HANDLING_RE = re.compile(
-    r"\b(?:(?:koch)?wasser|fett|knochen|konserven?|teig|boden|ecken?|rahmstufe)\b"
+    r"\b(?:(?:koch)?wasser|fett|knochen|konserven?|teig|boden|ecken?|rahmstufe)\b|stuecken?\b"
 )
-#: "Butter, baumnussgross", "Joghurt, rahmig": how a food is, whatever food is in the word. Told by
-#: the ending, because a food caught by mistake is only not known here ("Honig" has a department).
+#: "Butter, baumnussgross", "Joghurt, rahmig", "Schokolade, Kakaoanteil", "Lachs, Fischtheke": how a
+#: food is or where it is from, whatever food is in the word. Told by the ending, because a food
+#: caught by mistake is only not known here ("Honig" has a department).
 _DESCRIBES_RE = re.compile(
-    r"\b\w+(?:gross|dick|arm|reich|frei|los|farben|foermig|ig|iert|buttert|mehlt|suess|gelb|gruen"
-    r"|(?<!b)rot)(?:e[mnrs]?)?\b"
+    r"\b\w+(?:gross|groesse|anteil|gehalt|theke|markt|dick|arm|reich|frei|los|farben|foermig|ig"
+    r"|iert|buttert|mehlt|suess|gelb|gruen|(?<!b)rot)(?:e[mnrs]?|n)?\b"
 )
 _CARRIES = ("contains", "may", "lactose")
 
