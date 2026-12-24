@@ -35,10 +35,7 @@ internal static partial class OfferedFreeWords
     private const string InFrontOfFree = InFront + "|(?<advice>(?:" + Recommended + ")" + Suits + AlsoRecommended + ")";
 
     private const string Behind =
-        "(?:" + LeavesOut + "|" + OnRequest + "|(?:(?:ist|sind|wird|w(?:ä|ae)re)\\s+)?(?:" + Recommended + ")" + NamesNoProduct + "|(?:auch\\s+)?(?:möglich|moeglich)|geht\\s+auch|nicht\\s+(?:zwingend\\s+)?" + Need + ")";
-
-    /// <summary>"Hackfleisch, vegan (Empfehlung: Rügenwalder)" says which one to buy; that it is a vegan one stays certain. The dot of "mögl. frisch" ends no note either.</summary>
-    private const string NamesNoProduct = @"(?!(?:\.?\s{0,3}:|(?<=gl|sw)\.)\s{0,3}[\p{L}\d])";
+        "(?:" + LeavesOut + "|" + OnRequest + "|(?:(?:ist|sind|wird|w(?:ä|ae)re)\\s+)?(?<advice>" + Recommended + ")|(?:auch\\s+)?(?:möglich|moeglich)|geht\\s+auch|nicht\\s+(?:zwingend\\s+)?" + Need + ")";
 
     /// <summary>What may stand between "bei Bedarf" and the word: "bei Bedarf <b>durch eine</b> vegane".</summary>
     private const string Filler =
@@ -80,17 +77,6 @@ internal static partial class OfferedFreeWords
     /// <summary>"am besten ohne Ei" is what the recipe would like, not what the pack holds.</summary>
     private const string Preferred =
         @"m(?:ö|oe)glichst|am\s+(?:aller)?(?:besten|liebsten)|besser|lieber|eher|bevorzugt|idealerweise|optimalerweise|im\s+idealfall|vorzugsweise|nach\s+m(?:ö|oe)glichkeit";
-
-    /// <summary>What the cook of the recipe takes is advice as well: "Mehl, ich nehme glutenfreies".</summary>
-    private const string Recommended = Preferred
-        + @"|m(?:ö|oe)gl(?=\.)|vorzugsw(?=\.)|bevorzugterweise|(?:optimal|ideal|empfehlenswert)(?:\s+(?:ist|sind|w(?:ä|ae)ren?))?|empfohlen(?:erweise)?|empfehlung"
-        + @"|(?:ich|wir)\s+(?:nehmen?|verwenden?|benutzen?|empfehlen?)|bei\s+(?:mir|uns)";
-
-    /// <summary>"am besten <b>eignet sich</b> glutenfreies", "ich nehme <b>immer</b> glutenfreies".</summary>
-    private const string Suits = @"(?:\s{1,3}(?:ist|sind|w(?:ä|ae)ren?|passt|nimmt\s{1,3}(?:man|ihr)|eigne[nt]\s{1,3}sich|immer|stets|meist(?:ens)?|gerne?))?";
-
-    /// <summary>"am besten <b>frisch und</b> glutenfrei" and "am besten <b>feines</b> glutenfreies" recommend both. Only words that name no food: they go with the offer.</summary>
-    private const string AlsoRecommended = @"(?:[.:]?\s{1,3}(?:(?:bio|öko|oeko|frisch|regional|saisonal|hochwertig|fein|grob|zart|mild|natur|griechisch|(?:selbst|haus)\s?ge(?:macht|backen))(?:e[mnrs]?)?|\d[\d.,]{0,3}\s?%(?:\s{1,3}fett)?)(?:\s{1,3}(?:und|oder|sowie|bzw\.?|&))?(?=\s{1,3}\p{L}))?";
 
     /// <summary>A wish has to stand right in front of its "ohne": in "selbst gemacht am besten, ohne Sellerie" it speaks of something else.</summary>
     private const string Wished = "(?:(?:" + Preferred + @")\s+|\((?:" + Preferred + @")\)\s*)" + Filler;
@@ -253,8 +239,8 @@ internal static partial class OfferedFreeWords
         var whole = SharedFirstPartRegex().Replace(respelled, WithItsOwnEnd);
         var chosen = OfferedChoiceRegex().Replace(whole, m => WithCutOff(m, WithoutCertainty(m, whole), cutOff));
         var meant = NegatedRegex().Replace(chosen, " ");
-        var certain = InFrontRegex().Replace(meant, m => IsClear(m, meant) ? m.Value : WithCutOff(m, " ", cutOff));
-        var rest = BehindRegex().Replace(certain, m => IsAmount(m, certain) ? m.Value : WithCutOff(m, " ", cutOff));
+        var certain = DropInFront(meant, cutOff);
+        var rest = BehindRegex().Replace(certain, m => IsAmount(m, certain) || IsTip(m, certain) ? m.Value : WithCutOff(m, CertainInFront(m), cutOff));
         var tidy = rest == respelled ? text : Tidy(rest);
         return tidy.Length > 0 ? tidy : text;
     }
@@ -286,21 +272,12 @@ internal static partial class OfferedFreeWords
             (_, var food) => $"{food} {string.Concat(choice.Value.Where(c => c is '(' or ')'))} ",
         };
 
-    /// <summary>True where the words in front are about a food that may be left out, about its amount or about something else.</summary>
+    /// <summary>True where the words in front are about a food that may be left out, or about its amount.</summary>
     private static bool IsClear(Match offer, string text) =>
         (AmountInFrontRegex().IsMatch(offer.Value) && IsOutsideBrackets(offer.Index, text))
-        || (offer.Groups["advice"] is { Success: true } advice && IsAboutTheWordsInFront(advice, text))
         || (offer.Groups["leavesOut"].Success
             && !text.Take(offer.Index).Any(char.IsLetterOrDigit)
             && NamesFoodRegex().IsMatch(text, offer.Groups["free"].Index + offer.Groups["free"].Length));
-
-    /// <summary>
-    /// Only advice that starts its part of the line may reach over the comma behind it: "Mehl, am besten, glutenfrei". In
-    /// "Brot, selbst gebacken am besten, glutenfrei" it speaks of the words in front of it, and the bread is gluten-free.
-    /// </summary>
-    private static bool IsAboutTheWordsInFront(Group advice, string text) =>
-        text.AsSpan(advice.Index + advice.Length).TrimStart(". ") is [',' or ')', ..]
-        && text.AsSpan(0, advice.Index).TrimEnd() is [.., not (',' or ';' or ':' or '(' or '–' or '-')];
 
     /// <summary>"Mehl, glutenfrei, nach Bedarf": behind a comma of its own, outside a note in brackets, it says how much.</summary>
     private static bool IsAmount(Match offer, string text) =>
