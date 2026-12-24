@@ -106,12 +106,12 @@ public class BorrowedNameTests
     [InlineData("Bierhefe-Extrakt", "Hefeextrakt")]
     public void ProductOfAFood_HasItsHistamine(string name, string food) => Assert.Equal(Histamine(food), Histamine(name));
 
-    private static ToleranceClass Histamine(string name) => Kb.LookupProfile(name, name).Histamine;
+    private static ToleranceClass Histamine(string name) => Kb.LookupProfile(name, name)!.Histamine.Class;
 
     private static (FoodTraits, FoodTraits, LactoseLoad, ToleranceClass, KnowledgeGap) Rating(string name)
     {
-        var profile = Kb.LookupProfile(name, name);
+        var profile = Kb.LookupProfile(name, name)!;
         var match = Matcher.Match(name, name);
-        return (match.Contains, match.MayContain, profile.Lactose, profile.Histamine, Kb.GapOf(name, name));
+        return (match.Contains, match.MayContain, profile.Lactose.Load, profile.Histamine.Class, Kb.GapOf(name, name));
     }
 }

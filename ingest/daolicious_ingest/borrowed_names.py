@@ -14,7 +14,7 @@ _PATTY_RE = re.compile(
     r"|pilz|champignon|(?<!schoko)(?<!schoko )(?<!schokolade)(?<!schokolade )(?<!schokoladen)"
     r"(?<!schokoladen )(?<!kakao)(?<!kakao )linsen|erbsen|tofu|gruenkern) ?plaetzchen\b"
 )
-_CARROT = r"\b(karotten?|moehren?|mohren?|rueebli)"
+_CARROT = r"\b(?:karotten?|moehren?|rueebli)"
 _CARROT_SALMON_RE = re.compile(
     rf"{_CARROT} ?(?:gravlax|gravad ?lax|graved lachs)$|{_CARROT}(?:raeucher)?lachs$"
 )
@@ -25,6 +25,6 @@ _CABBAGE_RE = re.compile(r"\bochsenherz kohl\b")
 def fold_borrowed_name(name: str) -> str:
     """ "Fisch-Plätzchen" is a fried patty, "Karottenlachs" the carrot, "Erdnuss-Butter" one word."""
     name = _PATTY_RE.sub(r"\1bratplaetzchen", name)
-    name = _CARROT_SALMON_RE.sub(lambda m: m[1] or m[2], name)
+    name = _CARROT_SALMON_RE.sub("karotte", name)
     name = _CABBAGE_RE.sub("ochsenherzkohl", name)
     return _JOINED_RE.sub(lambda m: "".join(part for part in m.groups() if part), name)
