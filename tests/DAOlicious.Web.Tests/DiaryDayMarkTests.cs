@@ -4,7 +4,7 @@ using DAOlicious.Web.Profiles;
 
 namespace DAOlicious.Web.Tests;
 
-/// <summary>Day marks of the diary (docs/plans/diary-cofactors.md): set, change and remove per day, from the complaint sheet too.</summary>
+/// <summary>Day marks of the diary (docs/features/day-marks.md): set, change and remove per day, from the complaint sheet too.</summary>
 public sealed partial class DiaryEndpointTests
 {
     private IEnumerable<DiaryEntry> Marks() => Diary.For(ProfileStore.DefaultId).Where(e => e.Kind == DiaryKind.DayMark);

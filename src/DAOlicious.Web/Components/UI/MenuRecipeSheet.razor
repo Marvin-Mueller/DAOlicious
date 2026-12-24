@@ -132,7 +132,7 @@
             yield return $"{T["Recipe.Adapt.Replaced"]} {string.Join(", ", swaps.Select(s => $"{s.Substitute} {T["Recipe.Adapt.Instead", s.Original]}"))}";
         }
 
-        var gone = _leftOut.Select(i => _marks[i]!.DisplayName).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+        var gone = LeftOutLines.WordsAt(text.Ingredients, _leftOut);
         if (gone.Count > 0)
         {
             yield return $"{T["Recipe.Adapt.LeftOut"]} {string.Join(", ", gone)}";

@@ -50,7 +50,7 @@
                 @if (LeftOutLines.Count > 0)
                 {
                     @* Named like the recipe page's summary, so nobody wonders where the line went. *@
-                    <p class="hint" data-testid="cook-left-out">@T["Recipe.Adapt.LeftOut"] @string.Join(", ", LeftOutLines.Order().Select(i => _marks[i]!.DisplayName).Distinct(StringComparer.OrdinalIgnoreCase))</p>
+                    <p class="hint" data-testid="cook-left-out">@T["Recipe.Adapt.LeftOut"] @string.Join(", ", DAOlicious.Data.LeftOutLines.WordsAt(Recipe.Ingredients, LeftOutLines))</p>
                 }
                 <ChecksReset RecipeId="@Recipe.Id" />
             }
