@@ -409,6 +409,7 @@ Alcohol kirschbrand
 Alcohol kirschgeist
 Alcohol kirschschnaps
 Alcohol kirschwasser
+Alcohol zuger kirsch
 Alcohol likoer
 Alcohol madeira
 Alcohol marillenbrand

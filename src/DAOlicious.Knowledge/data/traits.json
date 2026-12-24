@@ -3315,7 +3315,7 @@
     { "key": "wassermelone","match": "part",   "contains": ["Fructose", "RagweedPollenFoods"], "heatLabile": ["RagweedPollenFoods"] },
     // Bare "Kirsch" is the Swiss cherry spirit (fondue); listed before the fruit entry
     // because of equal length the earlier entry wins.
-    { "key": "zuger kirsch", "match": "word",  "contains": ["Alcohol"], "alternativesOf": "kirsch", "note": "The spirit, also in the hyphenated \"Zuger Kirsch-Torte\"" },
+    { "key": "zuger kirsch", "match": "word",  "contains": ["Alcohol"], "alternativesOf": "kirschwasser", "note": "The spirit, also in the hyphenated \"Zuger Kirsch-Torte\"" },
     { "key": "kirsch",      "match": "word",   "hyphenBefore": ["wasser", "schnaps", "brand", "geist"], "contains": ["Alcohol"], "note": "Cherry spirit" },
     { "key": "kirsch",      "match": "word",   "contains": ["Fructose", "Sorbitol", "BirchPollenFoods", "LtpFoods"], "may": ["Alcohol"], "heatLabile": ["BirchPollenFoods"], "note": "\"Kirsch-Streusel\": before another food it is mostly the cherry" },
     { "key": "kirsch",      "match": "part",   "contains": ["Fructose", "Sorbitol", "BirchPollenFoods", "LtpFoods"], "heatLabile": ["BirchPollenFoods"] },

@@ -178,6 +178,7 @@ public class LtpFoodMatcherTests
     /// <summary>In front of another food "Kirsch-" is mostly the cherry; the spirit stays possible ("Kirsch-Torte").</summary>
     [Theory]
     [InlineData("Kirsch-Torte", FoodTraits.None, FoodTraits.Alcohol)]
+    [InlineData("Zuger Kirsch-Torte", FoodTraits.Alcohol, FoodTraits.None)]
     [InlineData("2 cl Kirsch", FoodTraits.Alcohol, FoodTraits.None)]
     [InlineData("2 cl Kirsch-Wasser", FoodTraits.Alcohol, FoodTraits.None)]
     public void Kirsch_IsTheSpirit_OnlyOnItsOwn(string line, FoodTraits contains, FoodTraits may)
