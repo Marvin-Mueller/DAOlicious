@@ -96,4 +96,41 @@ public sealed class RecipeLeftOutTests
         Assert.Equal(["Knoblauchzehen", "Braune Champignons", "Knoblauchgranulat"], LeftOutLines.WordsAt(recipe.Ingredients, LeftOutLines.IndexesOf(recipe)));
         Assert.Empty(LeftOutLines.ReasonsOf(recipe with { Verdict = Verdict.Red }));
     }
+
+    [Fact]
+    public void ReasonsOf_TwoPreparedLinesOfOneFood_ReadAsTwoFoods()
+    {
+        var garlic = Flag("Knoblauch frisch", "seasoning") with { CanonicalName = "knoblauch" };
+        var recipe = Recipe(Verdict.Yellow, garlic) with
+        {
+            Ingredients =
+            [
+                new("2 Knoblauchzehen, fein gehackt", "knoblauch", 2, null, "seasoning"),
+                new("1 TL Knoblauchgranulat (mild), gestrichen", "knoblauch", 1, "TL", "seasoning"),
+            ],
+        };
+
+        Assert.Equal("Knoblauchzehen, Knoblauchgranulat", Assert.Single(LeftOutLines.ReasonsOf(recipe)).Name);
+    }
+
+    [Theory]
+    [InlineData("2 Zwiebeln, in feine Würfel geschnitten", "zwiebel", "Zwiebeln")]
+    [InlineData("2 Zwiebeln (rot), gewürfelt", "zwiebel", "Zwiebeln")]
+    [InlineData("Pilze (Champignons, Austernpilze)", "pilz", "Pilze")]
+    [InlineData("Paprikaschote(n), gewürfelt", "paprikaschote", "Paprikaschote(n)")]
+    [InlineData("Paprikaschote(n) (rot)", "paprikaschote", "Paprikaschote(n)")]
+    [InlineData("(junger) Knoblauch, gepresst", "knoblauch", "(junger) Knoblauch")]
+    [InlineData("Tomaten, getrocknet, in Streifen", "getrocknete tomaten", "Tomaten, getrocknet")]
+    [InlineData("rote, scharfe Chilischote, entkernt", "scharfe chilischote", "Rote, scharfe Chilischote")]
+    [InlineData("Milch 1,5 % Fett, warm", "milch", "Milch 1,5 % Fett")]
+    [InlineData("Schinken, gekocht, Pfeffer", "schinken und pfeffer", "Schinken, gekocht, Pfeffer")]
+    [InlineData("Salz, Pfeffer", "salz und pfeffer", "Salz, Pfeffer")]
+    [InlineData("Knoblauch, gepresst", "", "Knoblauch, gepresst")]
+    [InlineData("Knoblauch (frisch", "knoblauch", "Knoblauch")]
+    public void WordsAt_DropsThePreparationButNoFood(string raw, string canonical, string expected) =>
+        Assert.Equal([expected], LeftOutLines.WordsAt([new(raw, canonical, null, null, "seasoning")], [0]));
+
+    [Fact]
+    public void WordsAt_KeepsATranslatedItemAsItIs() =>
+        Assert.Equal(["Salt, pepper"], LeftOutLines.WordsAt([new("Salt, pepper", "salz", null, null, "seasoning", "Salt, pepper")], [0]));
 }
