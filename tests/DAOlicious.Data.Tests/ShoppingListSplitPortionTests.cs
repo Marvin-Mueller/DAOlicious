@@ -119,4 +119,18 @@ public sealed class ShoppingListSplitPortionTests
         Assert.Equal(100, Assert.Single(entries, e => e.Name == "Crème fraîche").Amount);
         Assert.Equal(100, Assert.Single(entries, e => e.Replaces == "Crème fraîche").Amount);
     }
+
+    [Theory]
+    [InlineData(null, true)]
+    [InlineData("own-creme", false)]
+    public void AProblemOfTheHouseholdsOwnRecipe_IsNeverTakenOut_AlsoWithAStoredPick(string? via, bool split)
+    {
+        // The line is homemade from an own recipe that contains the bought food itself.
+        var recipe = Pasta("crème fraîche");
+        var flag = recipe.Flags[0] with { Via = via };
+        recipe = recipe with { Flags = [flag] };
+
+        Assert.Equal(split, RecipeEvaluation.SplitOfferFor(flag, recipe.Ingredients, [EatsAll, LactoseOnly]) is not null);
+        Assert.Equal(split, RecipeEvaluation.PickedSplitFor(recipe, flag, [EatsAll, LactoseOnly], [1, 1]) is not null);
+    }
 }
