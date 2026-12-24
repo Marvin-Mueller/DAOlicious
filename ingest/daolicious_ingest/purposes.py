@@ -42,6 +42,10 @@ _VERB = rf"(?:{_any('verb_adverbs')}\s+)*{_any('verb_prefixes')}?{_any('verbs')}
 # "Voressen" is a stew.
 _PURPOSE = rf"(?!voressen)(?:{_VERB}|{_any('nouns')}{_END})"
 _PLACE = rf"{_any('vessels', 'surfaces', 'parts_of_a_dish', 'dishes_as_place')}{_END}"
+# Behind a bare article only these are places: "zum Servieren die Rahmsauce" names a food.
+_BARE_PLACE = rf"{_any('vessels', 'surfaces', 'parts_of_a_dish')}{_END}"
+# "2 Stunden", "für ca. 10 Min.", "über Nacht", "bei 180 °C"
+_A_TIME = _any("times")
 # An adjective, but no verb: "zum gegrillten Fleisch", not "zum Confieren Fleisch".
 _ADJECTIVE = r"(?!\w+ieren)\w+en\s+"
 _DISH = rf"(?:{_ADJECTIVE})?{_any('dishes')}{_END}"
@@ -69,7 +73,7 @@ _PURPOSE_WORD_RE = _regex(rf"{_any('purpose_words')}{_END}")
 # "und das Blech", "und des Blechs", "und in die Pfanne". A bare "Teig" and "die Sojasauce" are
 # foods, "den Teig" and "die Sauce" are places.
 _NEXT_PLACE_RE = _regex(
-    rf"{_ARTICLE}\s+{_any('vessels', 'surfaces', 'parts_of_a_dish')}{_END}"
+    rf"{_ARTICLE}\s+{_BARE_PLACE}"
     rf"|{_any('vessels', 'shapes')}{_END}|{_IN_A_PLACE}"
 )
 # "zum Einfetten der Form und der Brötchen"
@@ -108,7 +112,8 @@ _LISTED_RE = _regex(
 _LISTED_WORDS = r"\s*(?:(?-i:[a-zäöü])\w*e[nrs]\s+)*[\w-]+"
 _MORE_OF_IT = (
     rf"(?:\s+(?:{_REPLACED}.*|{_LIST}{_LISTED_WORDS}|{_IN_A_PLACE}|{HOW}{_any('states')}{_END}"
-    rf"|(?:f(?:ü|ue)r\s+)?{_ARTICLE}\s+(?:\w+en\s+)?{_PLACE}"
+    rf"|(?:f(?:ü|ue)r\s+{_ARTICLE}|der|des|eine[rs])\s+(?:\w+en\s+)?{_PLACE}|{_ARTICLE}\s+(?:\w+en\s+)?{_BARE_PLACE}"
+    rf"|{_A_TIME}"
     rf"|(?:je\s+)?(?:nach|vor)\s+(?:dem\s+)?{_PURPOSE}|wie\s+(?:gewohnt|(?:ü|ue)blich|immer){_END})"
     rf"|\s*/\s*{_PURPOSE})*"
 )
@@ -189,6 +194,8 @@ def _goes_on(
     rest = joiner.end()
     replaced = _REPLACED_RE.search(said) is not None
     listed = replaced or _LISTED_RE.search(said) is not None
+    # A plus never goes on with a list: "zum Fleisch + Crevetten".
+    adds = joiner["plus"] is not None
     if joiner["with"]:
         rules = [_TOOL_OR_MEASURE_RE, _DESCRIBING_IN_A_LIST_RE if listed else _DESCRIBING_RE]
     elif replaced and joiner["or"]:
@@ -199,14 +206,14 @@ def _goes_on(
         if word := _PURPOSE_WORD_RE.match(text, rest):
             return word.end(), _WHAT_FOR_RE
         rules = [_NEW_PURPOSE_RE, _NEXT_PLACE_RE, _STATE_RE]
-        rules += [_GENITIVE_RE] if _GENITIVE_RE.search(said) else []
-        rules += [_NEXT_DISH_RE] if dish else []
+        rules += [_GENITIVE_RE] if not adds and _GENITIVE_RE.search(said) else []
+        rules += [_NEXT_DISH_RE] if not adds and dish else []
         rules += [_DESCRIBING_RE] if _DESCRIBED_RE.search(said) else []
         rules += [_MINCED_STATE_RE] if minced_stays_the_same(food) else []
     for rule in rules:
         if more := rule.match(text, rest):
             return more.end(), _ALL_RE if replaced else _REST_OF_PURPOSE_RE
-    if joiner["with"] or joiner["plus"] or not listed:
+    if joiner["with"] or adds or not listed:
         return None
     return rest, _ALL_RE if replaced else _REST_OF_LIST_RE
 
@@ -229,10 +236,13 @@ def _next_purpose(text: str) -> tuple[int, int] | None:
 # for more that is left out, "mit" for a food that is in it.
 _LEFT_OUT_IN_FRONT_RE = _regex(r"\bohne\s[^,;()]*$")
 _AND_RE = _regex(rf"\A({_BRACKETS})\s+(?:und|sowie|plus|u\.|&|\+)(?=\s)(?!\s+{_AMOUNT})")
-_WITH_AMOUNT_RE = _regex(rf"\A({_BRACKETS})\s+mit(?=\s+{_AMOUNT})(?!\s+[\d.,]+\s*(?:%|prozent))")
+# Foods the traits only know by their whole name ("Teig", "Wild") count next to an "und", not next
+# to a "mit". A share would be read as an amount: "mit 40 % Rum".
+_WITH_RE = _regex(
+    rf"\A({_BRACKETS})\s+(?:mit|inkl\.?|inklusive|samt)(?:\s+[\d.,]+\s*(?:%|prozent))?(?=\s)"
+)
 # Written the way the rating splits a line into its foods.
 _OR_RE = _regex(rf"\A({_BRACKETS})\s+(?:ersatzweise|alternativ|wahlweise)(?=\s)")
-_INCLUDING_RE = _regex(rf"\A({_BRACKETS})\s+(?:inkl\.?|inklusive|samt)(?=\s)")
 
 
 # "zum Braten (oder Butter) und Speck": the butter is a choice for the oil, not for the bacon.
@@ -240,27 +250,30 @@ _CHOICE_IN_BRACKETS_RE = _regex(rf"\A\s*\(({_any('or')}\s[^()]*)\)(?=\s)")
 # "zum Braten Butter und 100 g Speck": nothing joins the butter to the food in front.
 _FOOD_RIGHT_BEHIND_RE = _regex(
     rf"\A(?!{_JOINER_RE.pattern})"
-    rf"(?!\s+(?:{_any('examples', 'purpose_words', 'free_words', 'minced_states')}(?!\w)"
-    r"|\w+t\s+(?:in|mit)\s|(?:je|in|im|ins|auf|aus|an|am|bei|beim|neben|über|vor|unter|dazu)\s))\s+(?=\w)"
+    rf"(?!\s+(?:{_any('purpose_words', 'free_words', 'minced_states')}(?!\w)"
+    r"|\w+t\s+(?:in|mit)\s|(?:je|in|im|ins)\s))\s+(?=\w)"
 )
 
 
-# The rating knows no "neben": "Brot neben Käse".
-_BESIDE_RE = _regex(r"\A\s+neben(?=\s)")
+# "Brot zum Servieren neben Käse", "Teig zum Backen aus Mehl", "Öl zum Braten z.B. Erdnussöl": these
+# words would hide the food in front from the traits, too. "in" stays, the rating knows it.
+_BESIDE_RE = _regex(
+    rf"\A(?:\.|\s+(?:{_any('examples')}\.?|(?:neben|dazu(?:\s+(?:noch|auch))?|auf|aus|an|am|beim?|über|unter|vor)))(?=\s)"
+)
 
 
 def without_purpose_in_front_of_food(text: str) -> str:
     """*text* without each purpose that another food follows.
 
-    Only behind "und" does a food lose its own amount: "zum Braten mit 100 g Speck".
+    The food is joined by an "und" also where the line says "mit": only there does it lose its own
+    amount ("zum Braten mit 100 g Speck"), and the food in front keeps what its name alone says.
     """
     while purpose := _next_purpose(text):
         in_front, behind = text[: purpose[0]], text[purpose[1] :]
         behind = _CHOICE_IN_BRACKETS_RE.sub(r" \1", behind)
-        behind = _FOOD_RIGHT_BEHIND_RE.sub(" und ", behind)
-        behind = _BESIDE_RE.sub(" und", behind)
+        behind = _FOOD_RIGHT_BEHIND_RE.sub(" und ", _BESIDE_RE.sub("", behind))
         behind = _OR_RE.sub(r"\1 oder", behind)
-        behind = _WITH_AMOUNT_RE.sub(r"\1 und", _INCLUDING_RE.sub(r"\1 mit", behind))
+        behind = _WITH_RE.sub(r"\1 und", behind)
         if _LEFT_OUT_IN_FRONT_RE.search(in_front):
             behind = _AND_RE.sub(r"\1 mit", behind)
         text = in_front + behind

@@ -49,7 +49,9 @@ SHARDS = 2  # per version; both run at once and every shard starts two processes
 
 FOODS = (
     "Tomaten Thunfisch Parmesan Mehl Butter Sahne Eier Walnüsse Sellerie Senf Sojasauce Garnelen Salami "
-    "Sauerkraut Rotwein Spinat Joghurt Erdnüsse Sesam Schmand Lachs Gerste Mandeln Schinken Essiggurken"
+    "Sauerkraut Rotwein Spinat Joghurt Erdnüsse Sesam Schmand Lachs Gerste Mandeln Schinken Essiggurken "
+    # Count only by their whole name.
+    "Teig Wild"
 ).split()
 # {a} is the food under test, {b} another food with a load. Each also runs in small letters.
 WORDINGS = (

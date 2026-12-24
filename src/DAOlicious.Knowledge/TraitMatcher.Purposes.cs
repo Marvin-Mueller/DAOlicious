@@ -33,6 +33,9 @@ public sealed partial class TraitMatcher
 
         private static readonly string Place = Any("vessels", "surfaces", "parts_of_a_dish", "dishes_as_place") + End;
 
+        /// <summary>Behind a bare article only these are places: "zum Servieren die Rahmsauce" names a food.</summary>
+        private static readonly string BarePlace = Any("vessels", "surfaces", "parts_of_a_dish") + End;
+
         private static readonly string Dish = $"(?:{Adjective})?{Any("dishes")}{End}";
 
         private static readonly string Tool = $@"(?:{Any("tool_adjectives")}\s+)*{Any("tools")}{End}";
@@ -62,7 +65,8 @@ public sealed partial class TraitMatcher
         /// </summary>
         private static readonly string MoreOfIt =
             $@"(?:\s+(?:{ReplacedWord}.*|{List}{ListedWords}|{InAPlace}|{State}"
-            + $@"|(?:f(?:ü|ue)r\s+)?{Article}\s+(?:\w+en\s+)?{Place}"
+            + $@"|(?:f(?:ü|ue)r\s+{Article}|der|des|eine[rs])\s+(?:\w+en\s+)?{Place}|{Article}\s+(?:\w+en\s+)?{BarePlace}"
+            + $"|{Any("times")}"
             + $@"|(?:je\s+)?(?:nach|vor)\s+(?:dem\s+)?{Purpose}|wie\s+(?:gewohnt|(?:ü|ue)blich|immer){End})"
             + $@"|\s*/\s*{Purpose})*";
 
@@ -96,7 +100,7 @@ public sealed partial class TraitMatcher
         /// Sauce" are places.
         /// </summary>
         private static readonly Regex NextPlace = AtStart(
-            $@"{Article}\s+{Any("vessels", "surfaces", "parts_of_a_dish")}{End}|{Any("vessels", "shapes")}{End}|{InAPlace}");
+            $@"{Article}\s+{BarePlace}|{Any("vessels", "shapes")}{End}|{InAPlace}");
 
         /// <summary>"zum Einfetten der Form und der Brötchen".</summary>
         private static readonly Regex Genitive = Rule(@"(?<!\w)(?:der|des|eine[rs])\s+[\w-]+");
@@ -187,6 +191,8 @@ public sealed partial class TraitMatcher
             var rest = joiner.Index + joiner.Length;
             var replaced = Replaced.IsMatch(said);
             var listed = replaced || Listed.IsMatch(said);
+            // Never goes on with a list: "zum Fleisch + Crevetten".
+            var adds = joiner.Groups["plus"].Success;
             var behindMore = replaced ? Everything : RestOfPurpose;
             return joiner switch
             {
@@ -196,10 +202,10 @@ public sealed partial class TraitMatcher
                 _ when Amount.IsMatch(text, rest) => null,
                 _ => Next(WhatFor, PurposeWord)
                     ?? Next(behindMore, NewPurpose, NextPlace, NextState)
-                    ?? (Genitive.IsMatch(said) ? Next(behindMore, NextGenitive) : null)
-                    ?? (forADish ? Next(behindMore, NextDish) : null)
+                    ?? (!adds && Genitive.IsMatch(said) ? Next(behindMore, NextGenitive) : null)
+                    ?? (!adds && forADish ? Next(behindMore, NextDish) : null)
                     ?? (Described.IsMatch(said) ? Next(behindMore, NextDescribing) : null)
-                    ?? (listed && !joiner.Groups["plus"].Success ? (rest, replaced ? Everything : RestOfList) : null),
+                    ?? (listed && !adds ? (rest, replaced ? Everything : RestOfList) : null),
             };
 
             (int End, Regex Known)? Next(Regex known, params ReadOnlySpan<Regex> rules)

@@ -38,10 +38,36 @@ public sealed class PurposeThenFoodTests
     [InlineData("Reis zum Servieren und die Sojasauce", FoodTraits.Soy)]
     [InlineData("Öl zum Bestreichen der Brötchen + Butter", FoodTraits.Milk)]
     [InlineData("Butter zum Einfetten einer Form und Mehl", FoodTraits.Gluten)]
+    [InlineData("Reis zum Servieren die Erdnusssauce und 100 g Speck", FoodTraits.Peanut | FoodTraits.Pork)]
+    [InlineData("Pasta zum Servieren die Rahmsauce und 100 g Speck", FoodTraits.Milk | FoodTraits.Pork)]
+    [InlineData("Lachs zum Einwickeln den Blätterteig und 1 EL Senf", FoodTraits.Gluten | FoodTraits.Mustard)]
+    [InlineData("Lachs zum Einwickeln und den Blätterteig", FoodTraits.Gluten)]
+    [InlineData("Fleisch zum Marinieren 2 Stunden in Sojasauce und 1 EL Honig", FoodTraits.Soy)]
+    [InlineData("Reis zum Fleisch + Crevetten", FoodTraits.Crustaceans)]
+    [InlineData("Öl zum Braten im Ofen und 100 g Speck", FoodTraits.Pork)]
     public void FoodBehindAPurpose_IsInTheLine(string line, FoodTraits expected)
     {
         Assert.Equal(expected, Matcher.Match(line, line).Contains & expected);
         Assert.Equal(expected, Matcher.Match(string.Empty, line).Contains & expected);
+    }
+
+    /// <summary>
+    /// These foods count only by their whole name, so the name is given as the parser writes it (the same lines
+    /// are in <c>test_purposes.py</c>).
+    /// </summary>
+    [Theory]
+    [InlineData("Teig zum Ausrollen mit Butter", "teig und butter", FoodTraits.Gluten | FoodTraits.Wheat, FoodTraits.None)]
+    [InlineData("Wild zum Schmoren mit Rotwein", "wild und rotwein", FoodTraits.Meat, FoodTraits.None)]
+    [InlineData("Schnecken zum Überbacken mit Käse", "schnecken und käse", FoodTraits.Molluscs, FoodTraits.None)]
+    [InlineData("Filet zum Braten samt Butter", "filet und butter", FoodTraits.None, FoodTraits.Fish | FoodTraits.Pork)]
+    [InlineData("Gemüse zum Dippen mit Hummus", "gemüse und hummus", FoodTraits.None, FoodTraits.Celery)]
+    [InlineData("Teig zum Backen mit 40 % Butter", "teig und butter", FoodTraits.Gluten, FoodTraits.None)]
+    public void TheFoodInFront_KeepsItsOwnTraits(string line, string name, FoodTraits contained, FoodTraits possible)
+    {
+        var match = Matcher.Match(name, line);
+
+        Assert.Equal(contained, match.Contains & contained);
+        Assert.Equal(possible, match.MayContain & possible);
     }
 
     [Theory]
