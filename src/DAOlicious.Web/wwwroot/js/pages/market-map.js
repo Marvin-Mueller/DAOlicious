@@ -102,7 +102,7 @@
             attribution: `<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">${el.dataset.textTiles}</a>`,
         }).addTo(map);
 
-        // A 44 px tap target around a small dot (styled in app.css, tokens for both themes).
+        // A 44 px tap target around a small dot (styled in css/base/11-markets.css, tokens for both themes).
         const pin = fav => L.divIcon({
             className: `market-pin${fav ? ' market-pin--fav' : ''}`,
             html: '<span class="market-pin__dot"></span>',

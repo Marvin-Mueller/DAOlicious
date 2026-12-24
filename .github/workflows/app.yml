@@ -32,7 +32,6 @@ on:
       - "src/DAOlicious.App.Core/**"
       # The app renders the shared components and links the web CSS (ADR 0084).
       - "src/DAOlicious.UI/**"
-      - "src/DAOlicious.Web/wwwroot/app.css"
       - "src/DAOlicious.Web/wwwroot/css/**"
       - "tests/DAOlicious.App*/**"
       - "native/**"

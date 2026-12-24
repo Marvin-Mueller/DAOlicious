@@ -1,0 +1,84 @@
+/* ---------------------------------------------------------------------------
+   Verdict (traffic light): dot + text, optional chip
+--------------------------------------------------------------------------- */
+.verdict {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    font: var(--type-subhead);
+    font-weight: var(--weight-strong);
+    white-space: nowrap;
+}
+.verdict__dot {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    flex-shrink: 0;
+    background: currentColor;
+}
+.verdict--ok   { color: var(--color-ok); }
+.verdict--warn { color: var(--color-warn); }
+.verdict--stop { color: var(--color-stop); }
+.verdict--ok   .verdict__dot { background: var(--color-ok-dot); }
+.verdict--warn .verdict__dot { background: var(--color-warn-dot); }
+.verdict--stop .verdict__dot { background: var(--color-stop-dot); }
+
+.verdict--chip {
+    padding: var(--space-1) var(--space-3);
+    border-radius: var(--radius-pill);
+}
+.verdict--chip.verdict--ok   { background: var(--color-ok-bg); }
+.verdict--chip.verdict--warn { background: var(--color-warn-bg); }
+.verdict--chip.verdict--stop { background: var(--color-stop-bg); }
+
+/* ---------------------------------------------------------------------------
+   Notices and empty states
+--------------------------------------------------------------------------- */
+.notice {
+    display: flex;
+    gap: var(--space-3);
+    margin: var(--space-4) 0;
+    padding: var(--space-3) var(--space-4);
+    border-radius: var(--radius-card);
+    font: var(--type-footnote);
+    background: var(--color-surface-2);
+}
+.notice__icon { width: 1.25rem; height: 1.25rem; margin-top: 1px; }
+.notice__body { display: grid; gap: 2px; }
+.notice__title { font-weight: var(--weight-strong); }
+/* A text someone wrote, of several lines: set apart from the next one and from the notice's own words. */
+.notice__quote { margin-bottom: var(--space-3); }
+.notice--success { background: var(--color-ok-bg);   color: var(--color-ok); }
+.notice--warn    { background: var(--color-warn-bg); color: var(--color-warn); }
+.notice--error   { background: var(--color-stop-bg); color: var(--color-stop); }
+/* Shared look of the quiet pills: no connection, and the floating one (css/connection.css). */
+.offline-bar,
+.status-pill {
+    padding: var(--space-1) var(--space-3);
+    border-radius: var(--radius-pill);
+    background: var(--color-surface-2);
+    color: var(--color-text-2);
+}
+/* No connection (ADR 0017): a quiet pill at the top of the page, set by js/app.js. */
+.offline-bar {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    width: fit-content;
+    margin: 0 0 var(--space-4);
+    font: var(--type-footnote);
+}
+.offline-bar[hidden] { display: none; }
+.offline-bar .icon { width: 1rem; height: 1rem; flex-shrink: 0; }
+
+.empty {
+    display: grid;
+    justify-items: center;
+    gap: var(--space-2);
+    padding: var(--space-12) var(--space-4);
+    text-align: center;
+}
+.empty__title { font: var(--type-headline); }
+.empty__text { color: var(--color-text-2); max-width: 22rem; display: grid; gap: var(--space-2); }
+.empty__detail { font: var(--type-footnote); }
+.empty__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-2); margin-top: var(--space-4); }

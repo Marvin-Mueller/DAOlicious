@@ -1,4 +1,4 @@
-/* Layout styles live in app.css (one design system, see docs/design). */
+/* Layout styles live in css/base/ (one design system, see docs/design). */
 #blazor-error-ui {
     display: none;
     position: fixed;
