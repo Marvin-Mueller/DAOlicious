@@ -51,86 +51,9 @@
     </div>
 </section>
 
-<section class="section" aria-labelledby="ds-verdict">
-    <h2 id="ds-verdict" class="section__title">Ampel</h2>
-    <div class="demo-stack">
-        <VerdictBadge Verdict="Verdict.Green" />
-        <VerdictBadge Verdict="Verdict.Yellow" />
-        <VerdictBadge Verdict="Verdict.Red" />
-    </div>
-    <div class="demo-stack" style="margin-top: var(--space-3)">
-        <VerdictBadge Verdict="Verdict.Green" Chip="true" />
-        <VerdictBadge Verdict="Verdict.Yellow" Chip="true" />
-        <VerdictBadge Verdict="Verdict.Red" Chip="true" />
-    </div>
-    <div style="margin-top: var(--space-4)">
-        <section class="verdict-panel verdict-panel--warn" aria-label="Beispiel Bewertung">
-            <p class="verdict-panel__label"><span class="verdict__dot" aria-hidden="true"></span>@T.Label(Verdict.Yellow)</p>
-            <ul class="why" aria-label="Beispiel: Warum diese Bewertung">
-                <li class="why__item why__item--warn">
-                    <p class="why__head"><strong>Sahne</strong><Icon Name="chevron-right" Class="why__arrow" /><strong>laktosefreie Sahne</strong></p>
-                    <p class="why__reason">Enthält viel Laktose.</p>
-                </li>
-                <li class="why__item why__item--warn">
-                    <p class="why__head"><strong>Petersilie</strong></p>
-                    <p class="why__reason">Ist laut Liste unsicher. Nur Deko: einfach weglassen.</p>
-                </li>
-            </ul>
-            <p class="articles-more verdict-panel__more"><span>Mehr dazu:</span> <a href="/knowledge/histamine-in-food">Histamin im Essen</a> <a href="/knowledge/lactose">Laktose</a></p>
-        </section>
-    </div>
-    <DesignCode For="verdict" />
-</section>
+<DesignVerdict />
 
-<section class="section" aria-labelledby="ds-chips">
-    <h2 id="ds-chips" class="section__title">Auswahl-Chips („Heute für“)</h2>
-    <div class="audience">
-        <button type="button" class="chip audience__pill" popovertarget="ds-sheet" aria-haspopup="dialog">
-            <AvatarStack People="@([new("ds-a", "Alex", IntoleranceSettings.Default), new("ds-s", "Sam", IntoleranceSettings.Default)])" /><span class="audience__pill-text">Für <strong>Haushalt</strong></span><span class="audience__pill-guests">+2</span><Icon Name="chevron-down" />
-        </button>
-        <p id="ds-audience-label" class="audience__label">Im Blatt</p>
-        <div class="audience__chips" role="group" aria-labelledby="ds-audience-label">
-            <button type="button" class="chip chip--group" aria-pressed="true"><Icon Name="users" />Haushalt</button>
-            <button type="button" class="chip chip--group" aria-pressed="false"><Icon Name="users" />Alle</button>
-            <span class="audience__divider" aria-hidden="true"></span>
-            <button type="button" class="chip" aria-pressed="true"><Icon Name="check" />Luca</button>
-            <button type="button" class="chip" aria-pressed="true"><Icon Name="check" />Robin</button>
-            <span class="audience__divider" aria-hidden="true"></span>
-            <button type="button" class="chip" aria-pressed="false">Kim</button>
-        </div>
-        <div class="audience__guests">
-            <span id="ds-guests" class="audience__guests-label">Gäste</span>
-            <div class="stepper" role="group" aria-labelledby="ds-guests">
-                <button type="button" class="stepper__btn" aria-label="Ein Gast weniger" disabled><Icon Name="minus" /></button>
-                <output class="stepper__value">0</output>
-                <button type="button" class="stepper__btn" aria-label="Ein Gast mehr"><Icon Name="plus" /></button>
-            </div>
-        </div>
-    </div>
-    <div id="ds-sheet" popover class="sheet" aria-labelledby="ds-sheet-title">
-        <div class="sheet__head">
-            <h2 id="ds-sheet-title" class="sheet__title">Bottom-Sheet</h2>
-            <button type="button" class="btn btn--quiet" popovertarget="ds-sheet" popovertargetaction="hide">Schliessen</button>
-        </div>
-        <p class="hint">Natives Popover, ohne JS. Für kurze Eingaben direkt dort, wo man gerade ist.</p>
-        <dl class="facts">
-            <dt>Menge</dt><dd>gleiche Menge</dd>
-            <dt>Wofür</dt><dd>nur in Saucen</dd>
-        </dl>
-    </div>
-    @* Action list of the "⋯" sheet (49i): one row per action, destructive ones in their own card. *@
-    <p class="hint">Aktionsliste („⋯“ auf der Rezeptseite)</p>
-    <ul class="more-sheet__list" aria-label="Beispiel Aktionsliste">
-        <li><button type="button" class="more-row"><Icon Name="share" /><span>Rezept teilen</span></button></li>
-        <li><button type="button" class="more-row"><Icon Name="printer" /><span>Drucken oder als PDF</span></button></li>
-    </ul>
-    <div class="more-sheet__danger">
-        <button type="button" class="more-row more-row--danger"><Icon Name="trash" /><span>Rezept löschen</span></button>
-    </div>
-    <DesignCode For="chips" />
-    <DesignMenu />
-    <DesignCode For="sheet" />
-</section>
+<DesignChips />
 
 <section class="section" aria-labelledby="ds-buttons">
     <h2 id="ds-buttons" class="section__title">Buttons</h2>
@@ -156,51 +79,7 @@
     </div>
 </section>
 
-<section class="section" aria-labelledby="ds-controls">
-    <h2 id="ds-controls" class="section__title">Eingaben</h2>
-    <nav class="segmented" aria-label="Beispiel Filter">
-        <a href="/design" class="segmented__item" aria-current="page">Passende</a>
-        <a href="/design" class="segmented__item">Alle</a>
-    </nav>
-    <AccentPicker ReturnUrl="/design" />
-    <div class="finder__row">
-        <label class="search">
-            <Icon Name="search" Class="search__icon" />
-            <input type="search" class="input search__input" placeholder="Rezept oder Zutat" aria-label="Suche" />
-        </label>
-        <button type="button" class="btn btn--secondary finder__toggle"><Icon Name="filter" />Filter<span class="finder__count">2</span></button>
-    </div>
-    <ul class="active-filters" aria-label="Aktive Filter">
-        <li><a class="chip chip--remove" href="/design">bis 30 Min.<Icon Name="x" /></a></li>
-    </ul>
-    <div class="segmented segmented--fill segmented--radio">
-        <label class="segmented__item"><input type="radio" name="ds-zeit" class="visually-hidden" checked />Egal</label>
-        <label class="segmented__item"><input type="radio" name="ds-zeit" class="visually-hidden" />bis 30 Min.</label>
-        <label class="segmented__item"><input type="radio" name="ds-zeit" class="visually-hidden" />bis 1 Std.</label>
-    </div>
-    <DesignQuestion />
-    <div class="demo-stack">
-        <button type="button" class="icon-btn fav-btn" aria-pressed="false" aria-label="Favorit"><Icon Name="heart" /></button>
-        <button type="button" class="icon-btn fav-btn" aria-pressed="true" aria-label="Favorit"><Icon Name="heart" /></button>
-    </div>
-    <div class="field">
-        <label for="ds-input" class="field__label">Link zum Rezept</label>
-        <input id="ds-input" class="input" placeholder="https://www.chefkoch.de/rezepte/…" />
-        <p class="field__hint">Hinweistext unter dem Feld.</p>
-    </div>
-    @* Dependent switches: master bold, dependants indented and hidden while it is off. *@
-    <div class="toggle-group">
-        <label class="toggle toggle--master" for="ds-switch">
-            <span class="toggle__text"><span>Laktoseintoleranz</span></span>
-            <input type="checkbox" role="switch" class="switch" id="ds-switch" checked />
-        </label>
-        <label class="toggle toggle--sub" for="ds-switch-sub">
-            <span class="toggle__text"><span>Auch wenig Laktose meiden</span><span class="toggle__hint">Aus-Zustand</span></span>
-            <input type="checkbox" role="switch" class="switch" id="ds-switch-sub" />
-        </label>
-    </div>
-    <DesignCode For="controls" />
-</section>
+<DesignControls />
 
 <section class="section" aria-labelledby="ds-picker">
     <h2 id="ds-picker" class="section__title">Gruppierte Auswahl (Allergien)</h2>
@@ -265,26 +144,7 @@
 
 <DesignSettingsRows />
 
-<section class="section" aria-labelledby="ds-tags">
-    <h2 id="ds-tags" class="section__title">Zutatenliste</h2>
-    <ul class="list ingredients">
-        @* Amounts in their own right-aligned column (AmountLine); a flagged line's dot sits at the column's left edge. *@
-        @* The chip of a flagged line opens its reason. Drawn icons (IngredientIcon) only in the cooking mode. *@
-        <li class="ingredients__item"><CheckLine><AmountLine Text="400 g Kartoffeln" /></CheckLine></li>
-        <li class="ingredients__item"><CheckLine><AmountLine Text="1 ½ EL Olivenöl" /></CheckLine></li>
-        <li class="ingredients__item ingredients__item--warn"><CheckLine><AmountLine Text="200 ml Sahne" Dot="warn" /></CheckLine><LineWhy Reason="null"><span class="ingredients__action"><Icon Name="swap" Class="adapted__arrow" />laktosefreie Sahne</span></LineWhy></li>
-        <li class="ingredients__item ingredients__item--stop"><CheckLine><AmountLine Text="4 Tomaten" Dot="stop" /></CheckLine><LineWhy Reason="null"><span class="ingredients__action">Kein Ersatz</span></LineWhy></li>
-        @* A long amount widens its own line's column instead of running into the name. *@
-        <li class="ingredients__item"><CheckLine><AmountLine Text="250-300 g Rahm" /></CheckLine></li>
-        <li class="ingredients__item"><CheckLine><AmountLine Text="1 Packung Blätterteig" /></CheckLine></li>
-        <li class="ingredients__item"><CheckLine><AmountLine Text="Salz und Pfeffer" /></CheckLine></li>
-    </ul>
-    @* "In season" (ADR 0039) as meta item: a muted leaf, never green. *@
-    <p class="recipe__facts"><span class="row__season"><Icon Name="leaf" />Saison</span></p>
-    @* Fact labels (direction D, fact boxes only): nutrition per serving (ADR 0031), the "Warum?" rows per person and what the recipe contains. *@
-    <NutritionTable Values="SampleNutrition.Values" Title="Pro Portion" Caption="Nährwerte pro Person und Anteil am Tagesbedarf" Foot="Geschätzt aus öffentlichen Tabellen, ohne Gewähr." />
-    <RecipePeopleLabel Title="Kartoffelgratin" Rows="SamplePeople"><RecipeContentsRows Contents="@(new(DAOlicious.Domain.FoodTraits.Milk, DAOlicious.Domain.FoodTraits.Celery, DAOlicious.Domain.Diet.Vegetarian, default, default, false))" /></RecipePeopleLabel>
-</section>
+<DesignIngredients />
 
 <section class="section" aria-labelledby="ds-shop">
     <h2 id="ds-shop" class="section__title">Abhak-Zeilen (Einkaufsliste)</h2>
@@ -296,23 +156,7 @@
     </ul>
 </section>
 
-<section class="section" aria-labelledby="ds-cook">
-    <h2 id="ds-cook" class="section__title">Kochmodus</h2>
-    <p class="cook-step__text">Die Zwiebeln <button type="button" class="timer-chip"><Icon Name="clock" />5 Minuten</button> andünsten.</p>
-    <div class="cook__timers">
-        <div class="cook-timer"><svg class="cook-timer__ring" viewBox="0 0 36 36" aria-hidden="true"><circle class="cook-timer__track" cx="18" cy="18" r="15" /><circle class="cook-timer__arc" cx="18" cy="18" r="15" pathLength="100" style="stroke-dashoffset: 23" /><path class="cook-timer__tick" d="m12 18.5 4 4 8-9" pathLength="100" /></svg><span class="cook-timer__label">Schritt 2: 10 Minuten</span><span class="cook-timer__left">7:42</span><button type="button" class="icon-btn" aria-label="Timer abbrechen"><Icon Name="x" /></button></div>
-        <div class="cook-timer cook-timer--done"><svg class="cook-timer__ring" viewBox="0 0 36 36" aria-hidden="true"><circle class="cook-timer__track" cx="18" cy="18" r="15" /><circle class="cook-timer__arc" cx="18" cy="18" r="15" pathLength="100" style="stroke-dashoffset: 100" /><path class="cook-timer__tick" d="m12 18.5 4 4 8-9" pathLength="100" /></svg><span class="cook-timer__label">Schritt 3: 1 Std.</span><span class="cook-timer__left">Abgelaufen</span><button type="button" class="btn btn--sm">OK</button></div>
-    </div>
-    @* Voice (docs/features/voice-in-cooking-mode.md, js/cook-voice.js): the switch rings while it listens; the pill says what it heard. *@
-    <div class="cook-voice-sample">
-        <button type="button" class="icon-btn cook-voice" aria-pressed="true" aria-label="Sprachsteuerung ausschalten"><Icon Name="mic" /></button>
-        <button type="button" class="icon-btn cook-voice cook-voice--auto" aria-pressed="true" aria-label="Neue Schritte nicht mehr vorlesen"><Icon Name="speaker-steps" /></button>
-        <button type="button" class="icon-btn cook-read" aria-label="Vorlesen"><Icon Name="speaker" /></button>
-    </div>
-    <p class="status-pill status-pill--inline" role="status">Weiter</p>
-    @* Step media (docs/features/step-media.md): a step's picture sits here full width; a step video is only this link. *@
-    <CookStepMedia Media="@(new DAOlicious.Data.StepMedia(null, "https://www.example.org/video"))" Step="2" />
-</section>
+<DesignCooking />
 
 <section class="section" aria-labelledby="ds-scan">
     <h2 id="ds-scan" class="section__title">Kamera-Ausschnitt</h2>
@@ -441,10 +285,3 @@
     </div>
 </section>
 </div>
-
-@code {
-    private static readonly RecipePeopleLabel.Person[] SamplePeople = [new("Robin", Verdict.Yellow, false, ["Rahm", "Joghurt"]), new("Luca", Verdict.Green, false, [])];
-
-    private static readonly NutritionPerServing SampleNutrition =
-        new(new Nutrients(610, 34, 21, 52, 4, 5, 19, 1.2m), NutritionCertainty.Estimate, [], []);
-}
