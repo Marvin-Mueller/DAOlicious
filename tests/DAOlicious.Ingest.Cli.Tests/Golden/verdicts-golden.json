@@ -2850,19 +2850,19 @@
         "lactose-strict": "Yellow: Bergkäse (omit), Butter → Pflanzenöl (z. B. Rapsöl)",
         "vegetarian": "Yellow: Bergkäse → Vegetarischer Käse (mikrobielles Lab)",
         "vegan": "Red: Spätzle (no substitute), Bergkäse (omit), Butter → Pflanzenöl (z. B. Rapsöl)",
-        "gluten": "Red: Spätzle (no substitute)",
+        "gluten": "Yellow: Spätzle → Glutenfreie Spätzle",
         "default+vegan": "Red: Spätzle (no substitute), Bergkäse (omit), Butter → Pflanzenöl (z. B. Rapsöl)",
-        "fructans-small-fine": "Red: Spätzle (no substitute), Zwiebel → Frühlingszwiebelgrün",
+        "fructans-small-fine": "Yellow: Spätzle → Glutenfreie Spätzle, Zwiebel → Frühlingszwiebelgrün",
         "own-experience": "Yellow: Zwiebel → Frühlingszwiebelgrün",
-        "household": "Red: Spätzle (no substitute), Bergkäse → Vegetarischer Käse (mikrobielles Lab)"
+        "household": "Yellow: Spätzle → Glutenfreie Spätzle, Bergkäse → Vegetarischer Käse (mikrobielles Lab)"
       },
       "avoid": {
-        "Gluten": "Red: Spätzle (no substitute)",
+        "Gluten": "Yellow: Spätzle → Glutenfreie Spätzle",
         "Egg": "Red: Spätzle (no substitute)",
         "Milk": "Yellow: Bergkäse (omit), Butter → Pflanzenöl (z. B. Rapsöl)",
         "AnimalRennet": "Yellow: Bergkäse → Vegetarischer Käse (mikrobielles Lab)",
-        "Fructans": "Red: Spätzle (no substitute), Zwiebel → Frühlingszwiebelgrün",
-        "Wheat": "Red: Spätzle (no substitute)"
+        "Fructans": "Yellow: Spätzle → Glutenfreie Spätzle, Zwiebel → Frühlingszwiebelgrün",
+        "Wheat": "Yellow: Spätzle → Glutenfreie Spätzle ohne Weizenstärke"
       }
     },
     {
