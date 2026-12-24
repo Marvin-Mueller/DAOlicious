@@ -210,6 +210,11 @@ public sealed partial class KnowledgeBase
             return [.. Prepared(food, words).Select(name => new PreparedFood(name))];
         }
 
+        if (words.Any(PreparationPhrases.IsUnratedState))
+        {
+            return [new(text, IsUnsettled: true), .. FoodsWithPreparation($"{food} {string.Join(' ', words.Where(w => !PreparationPhrases.IsUnratedState(w)))}".TrimEnd())];
+        }
+
         // "rindfleisch gehackt" has a rating of its own, "butter weich gekocht" has none but the one of butter.
         var whole = $"{food} {preparation}";
         return [new(HistaminesIn(whole).IsOpen ? food : whole)];
@@ -226,16 +231,37 @@ public sealed partial class KnowledgeBase
             return null;
         }
 
-        var inFront = FoodsWithPreparation($"{into.Food} {preparation}".TrimEnd());
-        var saidOfShape = PreparationPhrases.ShapeIn(into.Result);
-        return (saidOfShape is not null && !NamesKnownFood(saidOfShape), NamesKnownFood(into.Result)) switch
+        // "zwiebeln zu rotweinjus im topf zu einer sauce": each result is judged by itself.
+        if (PreparationPhrases.WorkedInto(into.Result) is { } again)
         {
-            (true, _) => inFront,
-            _ when saidOfShape is not null => [.. inFront, new(saidOfShape), .. FoodsWithPreparation($"{into.Result} {preparation}".TrimEnd())],
-            (_, true) => [.. inFront, .. FoodsWithPreparation($"{into.Result} {preparation}".TrimEnd())],
-            _ => [new(text, IsUnsettled: true), .. inFront],
-        };
+            return [.. new[] { again.Food, again.Result }.SelectMany(result => FoodsWithPreparation($"{into.Food} zu {result} {preparation}".TrimEnd()))];
+        }
+
+        var shape = PreparationPhrases.ShapeIn(into.Result);
+        var inFront = FoodsWithPreparation(WithWords(into.Food, preparation, shape?.States ?? []));
+        if (shape is { IsKnown: true })
+        {
+            return inFront;
+        }
+
+        var isFood = NamesKnownFood(into.Result);
+        List<PreparedFood> foods = isFood ? [.. inFront, .. FoodsWithPreparation($"{into.Result} {preparation}".TrimEnd())] : [.. inFront];
+        if (shape is { } named && NamesKnownFood(string.Join(' ', named.Loose)))
+        {
+            // The form hides them from a lookup by the last word ("tomaten creme").
+            foods.Add(new(string.Join(' ', named.Loose)));
+        }
+
+        if (!isFood || shape?.Loose.All(NamesKnownFood) == false)
+        {
+            foods.Insert(0, new(text, IsUnsettled: true));
+        }
+
+        return foods;
     }
+
+    private static string WithWords(string food, string preparation, IEnumerable<string> states) =>
+        string.Join(' ', states.Prepend(preparation).Prepend(food).Where(w => w.Length > 0));
 
     /// <summary>
     /// The foods without the last thing said about where, how long or how hot; null when there is none to take off. Only
@@ -251,10 +277,10 @@ public sealed partial class KnowledgeBase
 
         var preparation = string.Join(' ', words);
         var isFood = NamesKnownFood(said.What);
-        var isHarmless = said.IsHarmless && !isFood;
+        var isHarmless = said.Words.IsKnown && !isFood;
         if (KitchenTools.IsOnly(said.Food))
         {
-            return (isFood, isHarmless) switch
+            return (isFood, isHarmless && said.Words.States.Count == 0) switch
             {
                 (true, _) => FoodsWithPreparation($"{said.What} {preparation}".TrimEnd()),
                 (_, true) => [],
@@ -263,10 +289,10 @@ public sealed partial class KnowledgeBase
         }
 
         var changesTheFood = said.IsCuring || (words.Count > 0 && FoodInMedium.EndsWithPack(food)) || (words.Any(PreparationWords.ChangesTheFood) && !said.KeepsTheFood);
-        return (StaysWhole: changesTheFood || !(isFood || isHarmless), ComesOff: words.Count > 0 && isHarmless) switch
+        return (StaysWhole: changesTheFood || !(isFood || isHarmless), ComesOff: isHarmless && words.Count + said.Words.States.Count > 0) switch
         {
-            (true, _) => [new(text, IsUnsettled: true), .. FoodsWithPreparation($"{said.Food} {preparation}".TrimEnd())],
-            (_, true) => FoodsWithPreparation($"{said.Food} {preparation}"),
+            (true, _) => [new(text, IsUnsettled: true), .. FoodsWithPreparation(WithWords(said.Food, preparation, said.Words.States))],
+            (_, true) => FoodsWithPreparation(WithWords(said.Food, preparation, said.Words.States)),
             _ => null,
         };
     }

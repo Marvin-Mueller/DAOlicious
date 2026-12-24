@@ -85,6 +85,13 @@ public sealed class CompanyBehindCommaTests
     [InlineData("kartoffel", "Kartoffeln, mit Butter zu einer Mehlschwitze verrührt")]
     [InlineData("kartoffel", "Kartoffeln, mit Butter zu einer glatten Sauce verrührt")]
     [InlineData("kartoffel", "Kartoffeln, mit Butter zu Hefeteig verknetet")]
+    [InlineData("kartoffel", "Kartoffeln, mit Butter zu einer dickflüssigen Creme verrührt")]
+    [InlineData("kartoffel", "Kartoffeln, mit Butter bei kleiner Flamme gekocht")]
+    [InlineData("kartoffel", "Kartoffeln, mit Butter auf mittlerer Flamme gekocht")]
+    [InlineData("kartoffel", "Kartoffeln, mit Butter in ca. 2 cm große Würfel geschnitten")]
+    [InlineData("kartoffel", "Kartoffeln, mit Butter im vorgeheizten Ofen gebacken")]
+    [InlineData("kartoffel", "Kartoffeln, mit Butter unter ständigem Rühren erhitzt")]
+    [InlineData("kartoffel", "Kartoffeln, mit Butter in einer Schüssel zu einem weichen Teig verknetet")]
     [InlineData("sahne", "Sahne, mit Butter steif geschlagen")]
     [InlineData("kartoffel mit butter", "Kartoffeln mit 2 EL Butter verquirlt")]
     public void PreparationBehindARatedFood_OpensNoGap(string name, string line) =>
@@ -150,8 +157,41 @@ public sealed class CompanyBehindCommaTests
     [InlineData("Reis ohne Salz, mit Butter in Gemüsepfanne gewendet")]
     [InlineData("Reis ohne Salz, mit Butter zu Blubber verkocht")]
     [InlineData("Reis ohne Salz, mit Butter in feinem Blubber gekocht")]
+    [InlineData("Reis ohne Salz, mit Butter in geräucherten Streifen serviert")]
+    [InlineData("Reis ohne Salz, mit Butter in geräucherte Streifen geschnitten")]
+    [InlineData("Reis ohne Salz, mit Butter in fermentierter Form serviert")]
+    [InlineData("Reis ohne Salz, mit Butter in Bolognese Sauce gekocht")]
+    [InlineData("Reis ohne Salz, mit Butter in blubberigen Streifen serviert")]
+    [InlineData("Reis ohne Salz, mit Butter im Topf Blubber gekocht")]
+    [InlineData("Reis ohne Salz, mit Butter zu geräucherten Bällchen verarbeitet")]
+    [InlineData("Reis ohne Salz, mit Butter zu einer fermentierten Paste verarbeitet")]
+    [InlineData("Reis ohne Salz, mit Butter zu Bolognese Sauce verkocht")]
+    [InlineData("Reis ohne Salz, mit Butter zu einer Bolognese Sauce 10 Minuten verkocht")]
+    [InlineData("Reis ohne Salz, mit Butter zu weinhaltiger Sauce verkocht")]
+    [InlineData("Reis ohne Salz, mit Butter zu Blubber Masse verkocht")]
+    [InlineData("Reis ohne Salz, mit Butter zu Rotweinjus im Topf zu einer Sauce verkocht")]
+    [InlineData("Reis ohne Salz, mit Butter zu Rotweinjus zu Brei verkocht")]
+    [InlineData("Reis ohne Salz, mit Butter zu Rotweinjus Butter Creme verkocht")]
+    [InlineData("Reis ohne Salz, mit Butter über offener Flamme gegart")]
+    [InlineData("Reis ohne Salz, mit Butter an der Flamme gegart")]
+    [InlineData("Reis ohne Salz, mit Butter 4 Wochen gelagert")]
+    [InlineData("Reis ohne Salz, mit Butter im Keller gelagert")]
+    [InlineData("Reis ohne Salz, mit Butter geselcht")]
     public void SmokeCuringOrUnknownWord_LeavesTheHistamineOpen(string line) =>
         Assert.True(Knowledge.GapOf("reis ohne salz", line).HasFlag(KnowledgeGap.Histamine));
+
+    /// <summary>A state in front of the form ("in geräucherten Scheiben") belongs to the food, which has a rating of its own with it.</summary>
+    [Theory]
+    [InlineData("lachs in geräucherten Scheiben serviert")]
+    [InlineData("lachs in dünne geräucherte Scheiben geschnitten")]
+    [InlineData("lachs zu geräucherten Streuseln verarbeitet")]
+    [InlineData("lachs zu einer feinen geräucherten Paste verarbeitet")]
+    public void StateInFrontOfAForm_IsSaidOfTheFood(string food)
+    {
+        var smoked = Knowledge.LookupProfile("reis", "Reis, mit geräuchertem Lachs");
+
+        Assert.Equal(smoked?.Histamine.Class, Knowledge.LookupProfile("reis", $"Reis, gekocht, mit {food}")?.Histamine.Class);
+    }
 
     [Theory]
     [InlineData("Seewolf")]

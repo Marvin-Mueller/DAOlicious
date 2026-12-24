@@ -34,6 +34,11 @@ internal static partial class PreparationWords
     /// <summary>Whether the word makes another food of the one it belongs to, so it must stay with it.</summary>
     public static bool ChangesTheFood(string word) => Changing().IsMatch(word);
 
+    /// <summary>The same for a word with its ending, which comes off ("geräucherten" → "geräuchert"); null for any other word.</summary>
+    public static string? ChangedState(string word) =>
+        NutritionKnowledge.AdjectiveEndings.Prepend(string.Empty)
+            .Where(e => word.EndsWith(e, StringComparison.Ordinal)).Select(e => word[..^e.Length]).FirstOrDefault(ChangesTheFood);
+
     /// <summary>Whether the word names a state the food got without another food, unlike "mariniert".</summary>
     public static bool IsSmokedOrDried(string word) => SmokedOrDried().IsMatch(word);
 
