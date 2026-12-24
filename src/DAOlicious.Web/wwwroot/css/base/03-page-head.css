@@ -1,0 +1,94 @@
+/* ---------------------------------------------------------------------------
+   Page header (large title, iOS-style)
+--------------------------------------------------------------------------- */
+.page-header {
+    padding: var(--space-4) 0 var(--space-5);
+}
+.page-header__row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3) var(--space-1); }
+
+/* Round icon button for a page's primary action ("+" on the recipe list). */
+.icon-btn {
+    display: inline-grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: var(--tap-min);
+    height: var(--tap-min);
+    border: 0;
+    border-radius: 50%;
+    cursor: pointer;
+    color: var(--color-text);
+    background: var(--color-surface-2);
+    transition: background-color var(--dur-fast) var(--ease);
+}
+.icon-btn:hover { background: var(--color-line); }
+.icon-btn:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.icon-btn .icon { width: 1.5rem; height: 1.5rem; }
+.icon-btn--accent { color: var(--color-on-ink); background: var(--color-ink); }
+.icon-btn--accent:hover { background: var(--color-ink-hover); }
+.page-title {
+    font: var(--type-large-title);
+    letter-spacing: var(--tracking-display);
+    overflow-wrap: anywhere;
+    hyphens: auto;
+}
+.page-subtitle {
+    margin-top: var(--space-1);
+    color: var(--color-text-2);
+    font: var(--type-footnote);
+}
+.page-subtitle strong { color: var(--color-text); font-weight: var(--weight-strong); }
+
+@media (min-width: 48rem) {
+    .page-header { padding-top: var(--space-8); }
+}
+
+/* Title + filter: stacked on phones, one row on wide screens */
+.page-toolbar__row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    margin-bottom: var(--space-4);
+}
+.page-toolbar__row .segmented { flex: none; }
+/* The pill gives way first: a long party name ends in "…" instead of wrapping the row. */
+.page-toolbar__row .audience { margin-bottom: 0; min-width: 0; }
+.page-toolbar__row .audience__pill { padding-inline-end: var(--space-2); }
+@media (min-width: 48rem) {
+    .page-toolbar {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: var(--space-6);
+        padding-bottom: var(--space-5);
+    }
+    .page-toolbar .page-header { padding-bottom: 0; }
+    .page-toolbar__row { margin-bottom: 0; }
+    .page-toolbar .segmented { margin-bottom: 0; }
+}
+
+/* ---------------------------------------------------------------------------
+   Sections
+--------------------------------------------------------------------------- */
+.section { margin-top: var(--space-10); }
+.section__title {
+    font: var(--type-title-3);
+    letter-spacing: var(--tracking-display);
+    margin-bottom: var(--space-3);
+}
+
+/* Quiet heading of a group inside a section (news kinds, parts of a cooking step). */
+.cook-step__label,
+.cook-step__sub,
+.news-group {
+    font: var(--type-subhead);
+    font-weight: var(--weight-strong);
+    color: var(--color-text-2);
+}
+
+.hint,
+.list-footer {
+    margin-top: var(--space-2);
+    font: var(--type-footnote);
+    color: var(--color-text-2);
+}

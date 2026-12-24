@@ -59,7 +59,7 @@ const paths = [
   // Markets: favourite from the list (the map stays, no reload).
   ['Market favourite', '/shopping/markets', p => p.locator('.market__fav').first()],
   // Cooking mode: open it, page forward, tick off, start a timer (all without a reload).
-  ['Cooking mode', '/recipe/yellow-kartoffelgratin', p => p.locator('a.cook-cta')],
+  ['Cooking mode', '/recipe/yellow-kartoffelgratin', p => p.getByRole('group', { name: 'Aktionen' }).getByRole('link', { name: 'Kochen' })],
   ['Cook tick off', '/recipe/yellow-kartoffelgratin/cook', p => p.locator('.cook-step.is-current [data-cook-check]').first()],
   ['Cook next', '/recipe/yellow-kartoffelgratin/cook', p => p.locator('.cook-step.is-current a.btn--primary')],
   ['Cook timer', '/recipe/yellow-kartoffelgratin/cook#schritt-6', p => p.locator('.cook-step.is-current .timer-chip')],
