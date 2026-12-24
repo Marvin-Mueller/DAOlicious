@@ -311,8 +311,6 @@
     { "key": "haferbrei", "match": "part", "contains": ["Gluten", "Nickel"], "may": ["Milk"], "grain": "Cereal", "bake": true, "alternativesOf": "porridge" },
     { "key": "hafer porridge", "match": "word", "together": true, "contains": ["Gluten", "Nickel"], "may": ["Milk"], "grain": "Cereal", "bake": true, "alternativesOf": "porridge" },
     { "key": "hafer brei", "match": "word", "together": true, "contains": ["Gluten", "Nickel"], "may": ["Milk"], "grain": "Cereal", "bake": true, "alternativesOf": "porridge" },
-    { "key": "hirse porridge", "match": "word", "together": true, "contains": ["Nickel"], "may": ["Milk"], "bake": true, "allergensOpen": true, "note": "No oats" },
-    { "key": "buchweizen porridge", "match": "word", "together": true, "contains": ["Nickel", "Buckwheat"], "may": ["Milk"], "bake": true, "note": "No oats" },
     { "key": "seitan",      "match": "part", "protein": true, "contains": ["Gluten", "Wheat"] },
     { "key": "bulgur",      "match": "part",   "contains": ["Gluten", "Wheat", "Fructans"],
       "alternatives": [ { "toDisplay": "Quinoa", "context": "Any", "quality": "Noticeable", "fixes": ["Gluten", "Wheat", "Fructans"], "note": "Ähnliche Körnung, eigener Geschmack." } ] },

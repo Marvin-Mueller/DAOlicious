@@ -623,7 +623,6 @@ BirchPollenFoods donutpfirsich
 BrazilNut paranussmilch
 
 ## open: No substitute fixes Buckwheat for these entries yet (pizzoccheri and Heidensterz are buckwheat dishes).
-Buckwheat buchweizen porridge
 Buckwheat heidensterz
 Buckwheat pizzoccheri
 
@@ -2361,7 +2360,6 @@ Nickel bohne
 Nickel bohnensprosse
 Nickel borlotti
 Nickel brechbohne
-Nickel buchweizen porridge
 Nickel buschbohne
 Nickel butterbohne
 Nickel cannellini
@@ -2386,7 +2384,6 @@ Nickel haferkorn
 Nickel haferporridge
 Nickel haferschrot
 Nickel hafervollkornflocke
-Nickel hirse porridge
 Nickel keniabohne
 Nickel kichererbse
 Nickel pistaziendrink
