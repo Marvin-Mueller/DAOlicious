@@ -141,8 +141,7 @@ public sealed partial class KnowledgeBase
         var onlyHeads = name.Entries.All(name.HeadEntries.Contains);
         return onlyHeads || HasOnlyFlavoursBesideHead(name)
             ? name.HeadEntries
-                .Where(e => !e.Fruit || MeansTheFruit(e, canonicalName))
-                .Where(e => !IsOnlyItsFlavour(e, canonicalName))
+                .Where(e => (!e.Fruit || MeansTheFruit(e, canonicalName)) && !IsOnlyItsFlavour(e, canonicalName))
                 .SelectMany(e => SwapKeys(e, canonicalName), (e, key) => (Entry: e, Key: key))
                 .DistinctBy(x => x.Key, StringComparer.Ordinal)
                 .SelectMany(x => substitutions.FindAll(x.Key, context).Where(s => !IsForFreedFood(x.Entry, s, line)))
