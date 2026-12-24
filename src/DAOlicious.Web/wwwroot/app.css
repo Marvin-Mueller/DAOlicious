@@ -831,6 +831,8 @@ button.row {
 .recipe__meta .icon { width: 1rem; height: 1rem; }
 .recipe__facts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); margin-top: var(--space-2); }
 .recipe__facts .recipe__meta { margin-top: 0; }
+.recipe__chips { display: contents; }
+.recipe__facts .row__season { font: var(--type-subhead); }
 .recipe__facts .recipe-tags__list { margin-top: 0; }
 @media (min-width: 48rem) {
     .recipe__title { font-size: var(--size-large-title); }
@@ -951,7 +953,7 @@ button.row {
 .why__item--stop::before { background: var(--color-stop-dot); }
 .why__item--ok::before { background: var(--color-ok-dot); }
 .why__head { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-1); }
-.why__arrow, .ingredients__arrow { width: 1rem; height: 1rem; vertical-align: -0.15em; }
+.why__arrow { width: 1rem; height: 1rem; vertical-align: -0.15em; }
 .why__arrow { color: var(--color-text-2); }
 .why__detail { font: var(--type-footnote); color: var(--color-text-2); }
 .why__detail::before { content: '· '; }
@@ -969,17 +971,41 @@ button.row {
     background: var(--color-warn-dot);
 }
 .ingredients__item--stop .ingredients__dot, .ingredients__dot--stop { background: var(--color-stop-dot); }
+/* The chip of a marked line: what to do about it, a tap opens the reason. It stands at the row's
+   end beside the tap-to-tick line, or below it when the two do not fit side by side. */
+.ingredients__item:has(> .ingredients__why, > .ingredients__find) { display: flex; align-items: center; column-gap: var(--space-2); }
+.ingredients__item:has(> .ingredients__why, > .ingredients__find) > .check { flex: 1; min-width: 0; }
+/* Only a line with a chip wraps: a lone "?" stays beside its name, however long that is. */
+.ingredients__item:has(> .ingredients__why) { flex-wrap: wrap; justify-content: flex-end; }
+.ingredients__item:has(> .ingredients__why) > .check { flex-basis: auto; }
+.ingredients__why {
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-end;
+    max-width: 100%;
+    min-height: var(--tap-min);
+    /* Below the name it reaches into the line's padding, so a wrapped row stays compact. */
+    margin-block: calc(-1 * var(--space-2));
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    text-align: start;
+    text-decoration: none;
+}
+:is(a, button).ingredients__why { cursor: pointer; }
+.ingredients__why:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; border-radius: var(--radius-small); }
 .ingredients__action {
-    display: block;
-    font: var(--type-subhead);
+    padding: 0.1em 0.55em;
+    border-radius: var(--radius-pill);
+    font: var(--type-footnote);
     font-weight: var(--weight-strong);
+    background: var(--color-warn-bg);
     color: var(--color-warn);
 }
-.ingredients__item--stop .ingredients__action { color: var(--color-stop); }
-/* The "i" of a marked line: its reason and substitute in a sheet, beside the tap-to-tick line. */
-.ingredients__item:has(> .ingredients__why) { display: flex; align-items: flex-start; gap: var(--space-1); }
-.ingredients__item:has(> .ingredients__why) > .check { flex: 1; min-width: 0; }
-.ingredients__why {
+.ingredients__item--stop .ingredients__action { background: var(--color-stop-bg); color: var(--color-stop); }
+.ingredients__action .adapted__arrow { width: 0.9em; height: 0.9em; margin-right: 0.1em; vertical-align: -0.1em; }
+.ingredients__find {
     flex: none;
     display: inline-grid;
     place-items: center;
@@ -992,9 +1018,11 @@ button.row {
     color: var(--color-text-2);
     cursor: pointer;
 }
-.ingredients__why .icon { width: 1.125rem; height: 1.125rem; }
-.ingredients__why:hover { background: var(--color-overlay); color: var(--color-text); }
-.ingredients__why:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+/* Behind a chip that fills the row it wraps to the row's end; that row stays compact like the chip's. */
+.ingredients__why ~ .ingredients__find { margin-block: calc(-1 * var(--space-2)); }
+.ingredients__find .icon { width: 1.125rem; height: 1.125rem; }
+.ingredients__find:hover { background: var(--color-overlay); color: var(--color-text); }
+.ingredients__find:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
 
 .times {
     display: grid;
@@ -1042,7 +1070,7 @@ button.row {
     text-decoration-color: var(--color-text-2);
 }
 .check:has(.check__box:checked) .ingredients__dot { opacity: 0.4; }
-.check:has(.check__box:checked) .ingredients__action { color: var(--color-text-2); }
+.check:has(.check__box:checked) ~ .ingredients__why :is(.ingredients__action, .adapted--line) { background: var(--color-surface-2); color: var(--color-text-2); }
 .steps__item:has(.check__box:checked)::before { content: '✓'; color: var(--color-text-2); }
 .check-hint { margin-bottom: var(--space-2); }
 .check { transition: color var(--dur-fast) var(--ease); }

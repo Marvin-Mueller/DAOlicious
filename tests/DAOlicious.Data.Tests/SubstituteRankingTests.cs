@@ -67,6 +67,19 @@ public sealed class SubstituteRankingTests
         Assert.Same(recipe, Ranked(recipe, Answers()));
     }
 
+    /// <summary>The stored score counts the default's substitute: it stays right for the party that still takes that one, wherever it moved.</summary>
+    [Fact]
+    public void StoredScorePicks_FollowTheirCandidate()
+    {
+        var recipe = Gratin(LactoseFreeCream, OatCream) with { Scores = new RecipeScores(new('D', PlateParts.None, false), new('B', PlateParts.None, false), [0]) };
+
+        var ranked = Ranked(recipe, Answers(("Haferrahm", 1)));
+
+        Assert.Equal([1], ranked.Scores!.DefaultPicks);
+        Assert.Equal(new RecipeScore('D', PlateParts.None, WithoutSubstitute: true), ranked.Scores.For(ranked.Flags, [LactoseOnly]));
+        Assert.Equal('B', recipe.Scores!.For(recipe.Flags, [LactoseOnly]).NutriScore);
+    }
+
     /// <summary>Values that do not belong to the candidates one by one stay where they are; a wrong number would be worse.</summary>
     [Fact]
     public void NutritionThatDoesNotMatchTheCandidates_IsLeftAlone()

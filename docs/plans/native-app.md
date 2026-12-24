@@ -354,7 +354,7 @@ bars, put together from the same parts as the web's `RecipeDetail`:
 - Shared parts: `VerdictSummary`, `RecipeLine` (one ingredient line), `RecipeSteps`, and below them
   `AmountLine`, `CheckLine`, `AdaptedText`. The web page keeps what needs the household's stores
   (homemade lines, photos, changing portions) and puts it into their slots.
-- `WhyOpener` is the one place that knows both ways to a reason: a popover on the web, a link to the
+- `WhyOpener` (used by the line's chip, `LineWhy`) is the one place that knows both ways to a reason: a popover on the web, a link to the
   sheet's route in the app. `FlagText.BlockingFirst` gives the order both count by.
 - `DeviceMeasures` replaces the request cookie inside components, so they need no `HttpContext`.
 - Ticks last as long as the page is open.

@@ -30,5 +30,5 @@ best first. Nothing else changes: the line, its tick and the traffic light stay 
 
 ## Not (yet)
 - Not a substitute: availability and tolerance are separate axes. A line that is a problem
-  for someone keeps its "i" and its substitute; both buttons can stand on one line.
+  for someone keeps its chip with the substitute; both can stand on one line.
 - Not in the shopping list or the cooking mode yet; the same stored data can serve them.

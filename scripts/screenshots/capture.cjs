@@ -36,6 +36,7 @@ async function newContext(browser, viewport, scheme, storageState) {
   const context = await browser.newContext({
     baseURL: base, viewport, deviceScaleFactor: 2, colorScheme: scheme, storageState,
     isMobile: viewport === PHONE, hasTouch: viewport === PHONE, locale: 'en-GB',
+    timezoneId: process.env.SCREENSHOTS_ZONE,
   });
   await context.addCookies([{ name: 'dao-lang', value: 'en', url: base }]);
   return context;

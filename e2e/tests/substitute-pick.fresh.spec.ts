@@ -27,7 +27,7 @@ test('Substitute sheet: pick another substitute for this recipe and go back', { 
 
   try {
     await page.goto(`/for/choose?person=${id}&returnUrl=%2Frecipe%2Fyellow-kartoffelgratin`);
-    // The reason sits in the line's sheet: the "i" beside the potatoes opens it.
+    // The reason sits in the line's sheet: the chip of the potatoes opens it.
     await page.locator('.ingredients__item', { hasText: 'Kartoffeln' }).locator('.ingredients__why').click();
     const row = page.locator('.why-sheet .why__item', { hasText: 'Kartoffeln' });
     const opener = row.locator('.swap-link');

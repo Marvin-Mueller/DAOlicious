@@ -46,7 +46,8 @@ public sealed record StoredVariant(
     string WrittenAt,
     string? Title = null,
     int? Servings = null,
-    StoredNutrition? Nutrition = null)
+    StoredNutrition? Nutrition = null,
+    RecipeScores? Scores = null)
 {
     /// <summary>Base of variants written on top of the recipe's own text.</summary>
     public const string OriginalBase = "original";
@@ -90,6 +91,8 @@ public sealed record StoredVariant(
             // An own version's values once the ingest computed them; until then, and for
             // adapted texts, the original's.
             Nutrition = Nutrition ?? original.Nutrition,
+            // Scores index the flags they were computed with, so the original's never fit.
+            Scores = Scores,
             Verdict = Verdict,
             HasUnfixableCore = Verdict == Verdict.Red,
             Ingredients = [.. Ingredients.Select(l => l.Line)],

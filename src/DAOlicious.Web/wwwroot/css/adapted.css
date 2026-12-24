@@ -75,7 +75,5 @@ mark.adapted .adapted__arrow {
     text-decoration-thickness: 1px;
 }
 
-/* Ingredient line: amount, the original struck through, the chip at the end of the row. */
-.ingredients__item--adapted .amount-line__name { display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--space-2); }
-.ingredients__item--adapted .amount-line__name > .adapted__was ~ * { margin-inline-start: auto; }
+/* Ingredient line: amount, the original struck through; the chip stands at the end of the row (.ingredients__why). */
 .ingredients__item--adapted s.adapted__was { font-size: inherit; color: var(--color-text-2); }

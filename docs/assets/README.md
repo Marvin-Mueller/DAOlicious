@@ -24,7 +24,8 @@ app, fills it through the UI with a made-up household (`scripts/screenshots/scen
 Alex and Sam, a favourite, three planned dinners, a shopping list, a diary entry), takes
 phone (390 × 844) and desktop (1440 × 900) shots in light and dark with the English UI
 (`dao-lang=en` cookie), and frames them (`scripts/screenshots/compose.cjs`) with the app's
-fonts and colors. The shot list is at the top of `scripts/screenshots/capture.cjs`.
+fonts and colors. The household's clock always stands at late morning, so the time of the
+run does not show. The shot list is at the top of `scripts/screenshots/capture.cjs`.
 
 Run it whenever a page shown in the README changes visibly, a tab or main feature is
 added, or the texts on these pages change. Then look at every image before committing.

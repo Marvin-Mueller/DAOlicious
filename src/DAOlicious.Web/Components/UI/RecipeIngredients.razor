@@ -1,6 +1,5 @@
 @using DAOlicious.Data
 @using DAOlicious.Web.Recipes
-@inject SeasonMonth Month
 @inject HomemadeView Homemade
 
 @* Ingredients of the recipe page: amounts scaled to "Today for", flagged lines with their
@@ -21,11 +20,11 @@
         {
             @if (AdaptedView && _splitMarks[index] is { } taken && _splits.GetValueOrDefault(taken) is { } split)
             {
-                <SplitLine Index="index" Line="ing" Flag="taken" Split="split" Factor="Factor">@WhyButton(taken)</SplitLine>
+                <SplitLine Index="index" Line="ing" Flag="taken" Split="split" Factor="Factor" Why="WhyOf(taken)" />
             }
             else if (Adapted?.LineAt(index) is { } adapted)
             {
-                <SwappedLine Index="index" Line="ing" Adapted="adapted">@WhyButton(flag)</SwappedLine>
+                <SwappedLine Index="index" Line="ing" Adapted="adapted" Why="WhyOf(flag)" />
             }
             else if (LeftOut(flag))
             {
@@ -34,9 +33,8 @@
             else if (flag is null && IngredientMarks.Carried(Marks, Recipe.Flags, Homemade.ForLine(ing)?.RecipeId) is { } carried)
             {
                 @* Homemade, and the own recipe brings a problem along (ADR 0073): its dot and reason, the fix sits there. *@
-                <RecipeLine Index="index" Line="ing" Text="@Line(ing)" Season="Recipe.Season" Flag="carried" Number="Flags.IndexOf(carried) + 1" Advice="false">
+                <RecipeLine Index="index" Line="ing" Text="@Line(ing)" Season="Recipe.Season" Flag="carried" Number="Flags.IndexOf(carried) + 1" Advice="false" Why="WhyOf(carried)">
                     @FindButton(index, ing)
-                    @WhyButton(carried)
                     @HomemadeLine(ing)
                 </RecipeLine>
             }
@@ -46,9 +44,8 @@
             }
             else
             {
-                <RecipeLine Index="index" Line="ing" Text="@Line(ing)" Season="Recipe.Season" Flag="flag" Number="Flags.IndexOf(flag) + 1">
+                <RecipeLine Index="index" Line="ing" Text="@Line(ing)" Season="Recipe.Season" Flag="flag" Number="Flags.IndexOf(flag) + 1" Why="WhyOf(flag)">
                     @FindButton(index, ing)
-                    @WhyButton(flag)
                     @HomemadeLine(ing)
                 </RecipeLine>
             }
@@ -61,10 +58,6 @@
         {
             <IngredientFindSheet Find="find" Name="@NameOf(Recipe.Ingredients[find.Line])" Audience="Audience.Settings" Id="@IngredientFindSheet.SheetId(find.Line)" />
         }
-    }
-    @if (Recipe.Season is { } season && season.InSeason(Month.Current) && !season.Lines.Keys.Any(i => Adapted?.LineAt(i) is not null))
-    {
-        <p class="hint season-hint"><Icon Name="leaf" />@T["Season.Hint"]</p>
     }
 </aside>
 
@@ -113,12 +106,9 @@
 
     private bool LeftOut(FlaggedIngredientDto? flag) => AdaptedView && LeftOutLines.Applies(flag, Flags) && !_splits.ContainsKey(flag!);
 
-    // "i" beside a marked line: reason, substitute and notes in the line's RecipeWhySheet
-    // (rendered once in the traffic light). Not on paper: the reasons print in full there.
-    private RenderFragment? WhyButton(FlaggedIngredientDto? flag) => flag is null || Flags.IndexOf(flag) < 0 ? null : __builder =>
-    {
-        <WhyOpener Class="ingredients__why" Index="Flags.IndexOf(flag)" Name="@flag.DisplayName"><Icon Name="info" /></WhyOpener>
-    };
+    // The chip of a marked line opens reason, substitute and notes in the line's RecipeWhySheet
+    // (rendered once in the traffic light).
+    private LineWhy.Target? WhyOf(FlaggedIngredientDto? flag) => flag is null ? null : new(Flags.IndexOf(flag), flag.DisplayName);
 
     private RenderFragment? HomemadeLine(RecipeIngredientDto line) =>
         Homemade.ForLine(line) is not { } link || string.Equals(link.RecipeId, Recipe.Id, StringComparison.Ordinal) ? null : __builder =>
@@ -129,7 +119,7 @@
     // "?" beside a hard-to-find line: what it is and what to take instead, in its IngredientFindSheet.
     private RenderFragment? FindButton(int index, RecipeIngredientDto line) => Recipe.FindAt(index) is null ? null : __builder =>
     {
-        <button type="button" class="ingredients__why" popovertarget="@IngredientFindSheet.SheetId(index)" aria-haspopup="dialog"
+        <button type="button" class="ingredients__find" popovertarget="@IngredientFindSheet.SheetId(index)" aria-haspopup="dialog"
                 aria-label="@T["Find.Open", NameOf(line)]" data-testid="find-open"><Icon Name="help" /></button>
     };
 

@@ -269,18 +269,18 @@
     <h2 id="ds-tags" class="section__title">Zutatenliste</h2>
     <ul class="list ingredients">
         @* Amounts in their own right-aligned column (AmountLine); a flagged line's dot sits at the column's left edge. *@
-        @* With drawn ingredient icons (IngredientIcon): a column between amount and name; a line without one keeps the slot. *@
-        <li class="ingredients__item"><CheckLine><AmountLine Text="400 g Kartoffeln" Icon="potato" /></CheckLine></li>
-        <li class="ingredients__item"><CheckLine><AmountLine Text="1 ½ EL Olivenöl" Icon="oil" /></CheckLine></li>
-        <li class="ingredients__item ingredients__item--warn"><CheckLine><AmountLine Text="200 ml Sahne" Icon="cream" Dot="warn"><span class="ingredients__action"><Icon Name="chevron-right" Class="ingredients__arrow" /><span class="visually-hidden">Ersetzen durch</span>laktosefreie Sahne</span></AmountLine></CheckLine></li>
-        <li class="ingredients__item ingredients__item--stop"><CheckLine><AmountLine Text="4 Tomaten" Icon="tomato" Dot="stop"><span class="ingredients__action">Kein Ersatz</span></AmountLine></CheckLine></li>
+        @* The chip of a flagged line opens its reason. Drawn icons (IngredientIcon) only in the cooking mode. *@
+        <li class="ingredients__item"><CheckLine><AmountLine Text="400 g Kartoffeln" /></CheckLine></li>
+        <li class="ingredients__item"><CheckLine><AmountLine Text="1 ½ EL Olivenöl" /></CheckLine></li>
+        <li class="ingredients__item ingredients__item--warn"><CheckLine><AmountLine Text="200 ml Sahne" Dot="warn" /></CheckLine><LineWhy Reason="null"><span class="ingredients__action"><Icon Name="swap" Class="adapted__arrow" />laktosefreie Sahne</span></LineWhy></li>
+        <li class="ingredients__item ingredients__item--stop"><CheckLine><AmountLine Text="4 Tomaten" Dot="stop" /></CheckLine><LineWhy Reason="null"><span class="ingredients__action">Kein Ersatz</span></LineWhy></li>
         @* A long amount widens its own line's column instead of running into the name. *@
         <li class="ingredients__item"><CheckLine><AmountLine Text="250-300 g Rahm" /></CheckLine></li>
         <li class="ingredients__item"><CheckLine><AmountLine Text="1 Packung Blätterteig" /></CheckLine></li>
-        <li class="ingredients__item"><CheckLine><AmountLine Text="Salz und Pfeffer" Icon="pepper" /></CheckLine></li>
+        <li class="ingredients__item"><CheckLine><AmountLine Text="Salz und Pfeffer" /></CheckLine></li>
     </ul>
-    @* "In season" (ADR 0039): muted leaf as meta item, after a line and as one hint; never green. *@
-    <p class="hint season-hint"><Icon Name="leaf" />Gerade Saison in der Schweiz</p>
+    @* "In season" (ADR 0039) as meta item: a muted leaf, never green. *@
+    <p class="recipe__facts"><span class="row__season"><Icon Name="leaf" />Saison</span></p>
     @* Fact labels (direction D, fact boxes only): nutrition per serving (ADR 0031), the "Warum?" rows per person and what the recipe contains. *@
     <NutritionTable Values="SampleNutrition.Values" Title="Pro Portion" Caption="Nährwerte pro Person und Anteil am Tagesbedarf" Foot="Geschätzt aus öffentlichen Tabellen, ohne Gewähr." />
     <RecipePeopleLabel Title="Kartoffelgratin" Rows="SamplePeople"><RecipeContentsRows Contents="@(new(DAOlicious.Domain.FoodTraits.Milk, DAOlicious.Domain.FoodTraits.Celery, DAOlicious.Domain.Diet.Vegetarian, default, default, false))" /></RecipePeopleLabel>

@@ -352,6 +352,8 @@ public sealed partial class HomemadeUiTests : ProfileHostTestBase
 
         var line = html.Split("<li class=\"ingredients__item").Single(l => l.Contains("data-testid=\"homemade-line\"", StringComparison.Ordinal));
         Assert.StartsWith(" ingredients__item--warn", line, StringComparison.Ordinal);
+        // The chip only asks "Warum?" (the fix sits in the own recipe), so paper leaves it out (css/print.css).
+        Assert.Contains("ingredients__action--ask", line, StringComparison.Ordinal);
         Assert.Contains("popovertarget=\"why-1\"", line, StringComparison.Ordinal);
     }
 

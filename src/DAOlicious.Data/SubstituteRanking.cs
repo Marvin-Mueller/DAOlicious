@@ -74,8 +74,8 @@ public static class SubstituteRanking
 
     /// <summary>
     /// The detail with each flag's candidates in the given order, the stored nutrition per
-    /// candidate moved along (so <see cref="RecipeDetail.ChosenCandidates"/> still indexes the
-    /// right values) and the suggestion following the first candidate. The orders come from
+    /// candidate and the scores' picks moved along (so <see cref="RecipeDetail.ChosenCandidates"/>
+    /// still indexes the right values) and the suggestion following the first candidate. The orders come from
     /// <see cref="Orders"/> on the same recipe (any language: the lists are aligned).
     /// </summary>
     public static RecipeDetail Apply(RecipeDetail detail, IReadOnlyList<int[]?> orders)
@@ -97,7 +97,10 @@ public static class SubstituteRanking
                         : line)],
             }
             : null;
-        return detail with { Flags = flags, Nutrition = nutrition };
+        var scores = detail.Scores is { } s && s.DefaultPicks.Count == orders.Count
+            ? s with { DefaultPicks = [.. s.DefaultPicks.Select((pick, i) => pick is { } p && orders[i] is { } order ? Array.IndexOf(order, p) : pick)] }
+            : detail.Scores;
+        return detail with { Flags = flags, Nutrition = nutrition, Scores = scores };
     }
 
     private static int IndexOf(IReadOnlyList<SubstitutionDto> candidates, string substitute)

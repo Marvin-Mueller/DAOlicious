@@ -1,0 +1,16 @@
+@using DAOlicious.Data
+
+@* "Saison" in the recipe's meta row (ADR 0039). Not while a seasonal line shows its substitute:
+   the calendar speaks for the original. *@
+@if (Season is { } season && !season.Lines.Keys.Any(i => Adapted?.LineAt(i) is not null))
+{
+    <SeasonMark Season="season" />
+}
+
+@code {
+    /// <summary>The stored masks; null = neutral.</summary>
+    [Parameter, EditorRequired] public RecipeSeason? Season { get; set; }
+
+    /// <summary>The adapted lines when they are shown; null = as written.</summary>
+    [Parameter] public AdaptedRecipe? Adapted { get; set; }
+}
