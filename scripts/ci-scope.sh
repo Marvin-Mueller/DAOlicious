@@ -50,11 +50,13 @@ for_path() {
     .github/workflows/ci.yml) everything ;;
     .github/workflows/*) ;;
 
-    # ingest/tests/test_auto_triage.py, test_rating_diff.py, test_watch_live.py and test_newer_deploy.py
-    scripts/auto-triage.py | scripts/rating-diff.py | scripts/watch-live.py | scripts/newer-deploy.sh) python=true ;;
+    # ingest/tests/test_auto_triage.py, test_guardrails.py, test_rating_diff.py, test_watch_live.py
+    # and test_newer_deploy.py
+    scripts/auto-triage.py | scripts/guardrails.sh | scripts/rating-diff.py | scripts/watch-live.py \
+      | scripts/newer-deploy.sh) python=true ;;
     scripts/memory-check.py) docker=true ;;
     # Tools of the automation and the maintainer: no build, no test and no page reads them.
-    scripts/run-budget.sh | scripts/scorecard.py | scripts/guardrails.sh | scripts/stylelint.sh \
+    scripts/run-budget.sh | scripts/scorecard.py | scripts/stylelint.sh \
       | scripts/duplication.sh | scripts/check.sh | scripts/live-check.sh | scripts/setup-cloud.sh | scripts/zap-* \
       | scripts/screenshots.sh | scripts/app-screens.sh | scripts/screenshots/* | scripts/icons.sh | scripts/icons/* | scripts/phosphor.sh | scripts/phosphor/*)
       ;;

@@ -55,7 +55,13 @@ jobs:
              || ! git diff --stat "$BASE" HEAD; then
             echo "No base to compare with."
           fi
-      - run: bash scripts/guardrails.sh
+      # An auto/* branch is judged by the rules on master, not by its own copy of them.
+      - name: Guardrails
+        run: |
+          if [[ "$GITHUB_HEAD_REF" == auto/* ]]; then
+            git show origin/master:scripts/guardrails.sh > scripts/guardrails.sh
+          fi
+          bash scripts/guardrails.sh
         env:
           REPO_PRIVATE: ${{ github.event.repository.private }}
           # Commits to check for a tool identity (guardrails.sh, section 5).
