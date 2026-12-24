@@ -115,7 +115,7 @@ public sealed partial class KnowledgeBase(
 
     private (TraitMatch Match, HistamineProfile? Histamine, LactoseLoad? Lactose) LookupOne(string canonicalName, string? rawText, string? line = null)
     {
-        var match = traits.Match(TraitNameOf(canonicalName, rawText), rawText ?? string.Empty);
+        var match = WithNamedOil(traits.Match(TraitNameOf(canonicalName, rawText), rawText ?? string.Empty), rawText);
         // A maize snack with its flavour behind the name ("Nachos, Käse") has no rating of its own.
         var histamine = sighi.IsSnackWithFlavourInText(TraitMatcher.WithoutExclusions(canonicalName), rawText)
             ? null : HistamineWithCompany(HistamineOfSausageOrDish(match, canonicalName, rawText), canonicalName, rawText);

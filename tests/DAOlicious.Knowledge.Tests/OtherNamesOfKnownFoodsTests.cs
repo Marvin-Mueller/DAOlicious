@@ -253,6 +253,26 @@ public sealed class OtherNamesOfKnownFoodsTests
     [InlineData("rinderragout", "Rinderragout, gestern gekocht")]
     [InlineData("rinderragout", "Rinderragout (vorgekocht)")]
     [InlineData("rinderragout", "Rinderragout (Fertiggericht)")]
+    [InlineData("rinderragout", "Rinderragout, aus der Konservendose")]
+    [InlineData("rinderragout", "Rinderragout (Fleischkonserve)")]
+    [InlineData("rinderragout", "Rinderragout, Halbkonserve")]
+    [InlineData("rinderragout", "Rinderragout (Glaskonserve)")]
+    [InlineData("rinderragout", "Rinderragout, im Schraubglas")]
+    [InlineData("rinderragout", "Rinderragout, aus dem Vorratsglas")]
+    [InlineData("rinderragout", "Rinderragout, in Kräuterbeize")]
+    [InlineData("rinderragout", "Rinderragout, übrig geblieben")]
+    [InlineData("rinderragout", "Rinderragout, übriggeblieben")]
+    [InlineData("rinderragout", "Rinderragout (Überbleibsel)")]
+    [InlineData("rinderragout", "Rinderragout, am Tag davor gekocht")]
+    [InlineData("rinderragout", "Rinderragout, tags zuvor gekocht")]
+    [InlineData("rindersteak", "Rindersteak, aus der Konservendose")]
+    [InlineData("rindermedaillons", "Rindermedaillons, in Trockenreife")]
+    [InlineData("rindermedaillons", "Rindermedaillons, Nassreife")]
+    [InlineData("rindermedaillons", "Rindermedaillons, Reifedauer 28 Tage")]
+    [InlineData("rindermedaillons", "Rindermedaillons, Reifegrad 4 Wochen")]
+    [InlineData("rindermedaillons", "Rindermedaillons, dryager")]
+    [InlineData("rindermedaillons", "Rindermedaillons, in Pökelsalz")]
+    [InlineData("rindermedaillons", "Rindermedaillons, Pökelware")]
     public void KeptMeatInWordsNobodyListed_StaysOpenWithItsRating(string canonical, string raw)
     {
         Assert.Equal(KnowledgeGap.Histamine, Kb.GapOf(canonical, raw));
@@ -294,6 +314,16 @@ public sealed class OtherNamesOfKnownFoodsTests
     [InlineData("Rindersteak (Rest einfrieren)")]
     [InlineData("Rindersteak, gebraucht")]
     [InlineData("Rindersteak, beste Qualität")]
+    [InlineData("Rindersteak, Tomatendose")]
+    [InlineData("Rindersteak, Gurkenglas")]
+    [InlineData("Rindersteak, 1 Konservendose Tomaten")]
+    [InlineData("Rindersteak, Mais (Konservendose)")]
+    [InlineData("Rindersteak, 1 Wasserglas Wasser")]
+    [InlineData("Rindersteak, in Streifen")]
+    [InlineData("Rindersteak, vollreife Tomaten")]
+    [InlineData("Rindersteak, übriges Olivenöl")]
+    [InlineData("Rindersteak, ungepökelt")]
+    [InlineData("Rindersteak, 1 Stunde zuvor aus dem Kühlschrank nehmen")]
     public void StateOfAnotherFood_IsNotTheMeats(string raw)
     {
         Assert.Equal(ToleranceClass.WellTolerated, Kb.LookupProfile("rindersteak", raw)?.Histamine.Class);
@@ -366,6 +396,34 @@ public sealed class OtherNamesOfKnownFoodsTests
     public void WildAnimalAndItsCuts_AreChecked(string canonical) =>
         Assert.Equal(KnowledgeGap.None, Kb.GapOf(canonical, canonical));
 
+    [Theory]
+    [InlineData("wildhasenblanquette", "Wildhasenblanquette")]
+    [InlineData("wildhasen-blanquette", "Wildhasen-Blanquette")]
+    [InlineData("wildgans blanquette", "Wildgans Blanquette")]
+    [InlineData("blanquette vom wildhasen", "Blanquette vom Wildhasen")]
+    [InlineData("blanquette von der wildtaube", "Blanquette von der Wildtaube")]
+    [InlineData("blanquette mit wildhase", "Blanquette mit Wildhase")]
+    [InlineData("wildhase mit blanquette", "Wildhase mit Blanquette")]
+    [InlineData("wildhase", "Wildhase (Blanquette)")]
+    [InlineData("wildhase", "Wildhase, als Blanquette")]
+    [InlineData("wildhasenkeulen-topf", "Wildhasenkeulen-Topf")]
+    [InlineData("salat mit wildgans", "Salat mit Wildgans")]
+    [InlineData("gefüllte wildgans", "Gefüllte Wildgans")]
+    [InlineData("wildtaube", "Wildtaube, gefüllt")]
+    [InlineData("wildhase mit füllung", "Wildhase mit Füllung")]
+    public void DishOfAWildAnimalNobodyListed_KeepsItsAllergensOpen(string canonical, string raw) =>
+        Assert.True(Kb.GapOf(canonical, raw) is KnowledgeGap.Allergens or KnowledgeGap.Unknown);
+
+    [Theory]
+    [InlineData("wildhase", "1 Wildhase (ca. 1,5 kg), vom Metzger in 8 Teile zerlegt")]
+    [InlineData("küchenfertige wildgans", "1 küchenfertige Wildgans")]
+    [InlineData("keulen vom wildhasen", "4 Keulen vom Wildhasen")]
+    [InlineData("wildhasen-keulen", "4 Wildhasen-Keulen, geschmort")]
+    [InlineData("wildgans mit rotkohl", "Wildgans mit Rotkohl")]
+    [InlineData("wildhase", "Wildhase, Zwiebeln, Salz")]
+    public void WildAnimalWithHarmlessWordsOrACheckedFood_HasItsAllergensChecked(string canonical, string raw) =>
+        Assert.True(Kb.GapOf(canonical, raw) is KnowledgeGap.None or KnowledgeGap.Histamine);
+
     [Fact]
     public void StewOfAWildBird_HoldsNoEgg() =>
         Assert.Equal(FoodTraits.Meat, Kb.LookupProfile("wildganseintopf", "Wildganseintopf")!.Contains);
@@ -391,6 +449,31 @@ public sealed class OtherNamesOfKnownFoodsTests
         Assert.True(Kb.LookupProfile(canonical, canonical)!.MayContain.HasFlag(FoodTraits.Peanut));
         Assert.Equal(KnowledgeGap.None, Kb.GapOf(canonical, canonical));
     }
+
+    [Theory]
+    [InlineData("frittieröl", "Frittieröl (Rapsöl)")]
+    [InlineData("frittieröl", "Frittieröl, z. B. Sonnenblumenöl")]
+    [InlineData("frittieröl", "Frittieröl (z. B. Rapsöl oder Sonnenblumenöl)")]
+    [InlineData("bratfett", "Bratfett (Rapsöl)")]
+    [InlineData("frittier-fett", "Frittier-Fett (Kokosfett)")]
+    public void PlantOilNamedNextToACookingFat_SettlesWhatItMayHold(string canonical, string raw)
+    {
+        Assert.Equal(FoodTraits.None, Kb.LookupProfile(canonical, raw)!.MayContain);
+        Assert.Empty(Kb.SubstitutionsFor(canonical, CookingContext.Any, raw));
+    }
+
+    [Theory]
+    [InlineData("frittieröl", "Frittieröl (Pflanzenöl)")]
+    [InlineData("frittieröl", "Frittieröl (kein Rapsöl)")]
+    [InlineData("frittieröl", "Frittieröl (nicht Rapsöl)")]
+    [InlineData("frittieröl", "Frittieröl (Rapsöl oder ein anderes)")]
+    [InlineData("bratfett", "Bratfett, Rapsöl")]
+    public void OilThatSettlesNothing_LeavesThePeanut(string canonical, string raw) =>
+        Assert.True(Kb.LookupProfile(canonical, raw)!.MayContain.HasFlag(FoodTraits.Peanut));
+
+    [Fact]
+    public void PeanutOilNamedNextToACookingFat_Counts() =>
+        Assert.True(Kb.LookupProfile("frittieröl", "Frittieröl (Rapsöl oder Erdnussöl)")!.Contains.HasFlag(FoodTraits.Peanut));
 
     [Fact]
     public void WineSauce_HoldsAlcoholAndLeavesItsOtherAllergensOpen()

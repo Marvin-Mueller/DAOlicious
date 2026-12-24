@@ -35,7 +35,7 @@ public sealed partial class KnowledgeBase
     private IReadOnlyList<Substitution> FindAllOf(string canonicalName, string rawText, CookingContext context)
     {
         var foods = FoodsInMedium(canonicalName, rawText);
-        var match = WithFoodsInMedium(traits.Match(TraitNameOf(canonicalName, rawText), rawText ?? string.Empty), foods);
+        var match = WithFoodsInMedium(WithNamedOil(traits.Match(TraitNameOf(canonicalName, rawText), rawText ?? string.Empty), rawText), foods);
 
         var line = string.IsNullOrWhiteSpace(rawText) ? canonicalName : rawText;
         var sideBySide = SplitPowders(foods.Count > 1 ? SplitFurther(foods) : FoodsSideBySide(canonicalName));
