@@ -84,10 +84,11 @@ def _keeps(before: str) -> bool:
     return all(_BEFORE_KEEPING_SALT_RE.fullmatch(step) for step in _STEP_RE.split(before))
 
 
-def kept_name(food: str, note: str, before: str, behind: str) -> str | None:
+def kept_name(food: str, note: str, before: str, behind: str, said: str = "") -> str | None:
     """The name of ``food`` when ``note`` says how it is kept, or None.
 
-    ``before`` and ``behind`` are what the line says around the food and its note.
+    ``before`` and ``behind`` are what the line says around the food and its note, ``said``
+    the steps in brackets between the food and a note behind the comma.
     """
     if (
         _PLANT_NOTE_RE.search(note)
@@ -96,7 +97,7 @@ def kept_name(food: str, note: str, before: str, behind: str) -> str | None:
         or _PLANT_BEHIND_RE.match(behind)
     ):
         return None
-    note = without_patting_dry(note, before)
+    note = without_patting_dry(note, before, said, behind)
     for step in _STEP_RE.finditer(f",{note}"):
         rest = f",{note}"[step.end() :]
         said = note[: len(note) - len(rest)]

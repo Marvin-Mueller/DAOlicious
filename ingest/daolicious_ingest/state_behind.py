@@ -8,6 +8,7 @@ before (``form_in_front``); with more words in front ("Wilder Lachs", "Forelle m
 import re
 
 from daolicious_ingest.bracket_forms import is_plant_version, kept_name
+from daolicious_ingest.patted_dry import steps_in_brackets
 
 _COMMA_RE = re.compile(r",(?![^(\[]*[)\]])")
 _BRACKET_RE = re.compile(r"\([^()]*\)|\[[^\[\]]*\]")
@@ -68,8 +69,9 @@ _SAME_FOOD_RE = re.compile(
     r"|(?:am|im)\s+(?:st(?:ü|ue)ck|ganzen)(?!\w)))*\s*",
     re.IGNORECASE,
 )
-# Pickled vegetables have rules of their own (``pickled_lines``).
-_PICKLED_RE = re.compile(r"eingelegt", re.IGNORECASE)
+# Pickled vegetables have rules of their own (``pickled_lines``); food that is dried first
+# ("gewaschen, getrocknet und in Öl eingelegt") is none.
+_PICKLED_RE = re.compile(r"(?:(?!getrocknet|ged(?:ö|oe)rrt).)*eingelegt", re.IGNORECASE)
 # "ohne" would open what the dish does without, which ends the reading of a note.
 _WITHOUT_PART_RE = re.compile(rf"ohne\s+{_PART}(?!\w)\s*(?:,|und\b)?\s*", re.IGNORECASE)
 # "Wilder Lachs, geräucherte Forelle": inflected in front of a noun, the state is said of that one.
@@ -96,7 +98,7 @@ def state_to_its_food(text: str) -> str:
     if _CHOICE_RE.search(front):
         return text
     is_cured = _CURED_RE.search(note) is not None
-    if not is_cured and _PICKLED_RE.search(note):
+    if not is_cured and _PICKLED_RE.match(note):
         return text
     # From the back, so that a longer name moves no word that is still to be read.
     for word in reversed(list(_WORD_RE.finditer(front))):
@@ -113,7 +115,8 @@ def state_to_its_food(text: str) -> str:
         own = _BRACKET_RE.findall(text[word.end() : own_end])
         if any(is_plant_version(bracket[1:-1]) for bracket in own):
             continue
-        if named := kept_name(word[0], note, before, text[word.end() : comma.start()]):
+        said = steps_in_brackets(text[word.end() : own_end])
+        if named := kept_name(word[0], note, before, text[word.end() : comma.start()], said):
             text = f"{text[: word.start()]}{named}{text[word.end() :]}"
             if not is_cured:
                 break

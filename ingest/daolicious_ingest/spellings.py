@@ -11,7 +11,7 @@ from daolicious_ingest.kept_fish import (
     is_seasoned_or_cooked,
     kept_fish,
 )
-from daolicious_ingest.patted_dry import without_patting_dry
+from daolicious_ingest.patted_dry import steps_in_brackets, without_patting_dry
 from daolicious_ingest.pickled_vegetables import only_soaked, pickled_in_front
 
 # Every spelling shares its alias and swaps: "Nori-Blätter" and "Nori Blätter" are
@@ -124,6 +124,7 @@ _KEPT_STEP_RE = re.compile(
 _OTHER_STEP_RE = re.compile(
     r"(?:in\s+\S+\s+)?(?:[a-zäöüß]+\s+)*(?:(?:ge|ab|ent|zer)[a-zäöüß]+(?:t|en)|frisch|mager|roh|zart|tk)"
 )
+_BRACKET = r"(?:\([^()]*\)|\[[^\[\]]*\])"
 _MEAT_LINE_RE = re.compile(r"([^\W\d_][\w-]*)\s*,\s*(.+)", re.DOTALL)
 _KEPT_WORDS = frozenset(f"{method}es" for method in (*_FORMS, "gehackt", "gemahlen"))
 
@@ -132,17 +133,22 @@ def _method(word: str) -> str:
     return _FORM_SPELLINGS.get(word.lower(), word.lower())
 
 
-def _kept_meat(text: str) -> str | None:
+def _kept_meat(text: str, written: str) -> str | None:
     """The meat with every way it is kept in front ("gehacktes mariniertes rindfleisch").
 
     None when the line is no listed meat or says nothing of the kind. Salt behind a meat is
     seasoning ("Rindfleisch, gesalzen und gepfeffert"), no curing, and washed meat is patted dry.
+    ``written`` still has the bracket of the meat ("Rindfleisch (gesalzen), gewaschen, getrocknet").
     """
     line = _MEAT_LINE_RE.match(text)
     if line is None or not _MEAT_RE.fullmatch(line.group(1).lower()):
         return None
+    own = re.search(
+        rf"(?<![\w-]){re.escape(line.group(1))}((?:\s*{_BRACKET})+)", written, re.IGNORECASE
+    )
+    note = without_patting_dry(line.group(2).strip(), said=steps_in_brackets(own[1]) if own else "")
     methods: list[str] = []
-    for step in _STEP_SPLIT_RE.split(without_patting_dry(line.group(2).strip())):
+    for step in _STEP_SPLIT_RE.split(note):
         if kept := _KEPT_STEP_RE.match(step):
             methods.append(_method(kept.group(1)))
         elif not _OTHER_STEP_RE.fullmatch(step):
@@ -176,7 +182,7 @@ def form_in_front(text: str, written: str | None = None, *, soaking: bool = True
     ``written`` is the text with its brackets, which can say what else is in the water. Without
     ``soaking``, a food "eingelegt in Milch" keeps the pickled form too.
     """
-    if meat := _kept_meat(text):
+    if meat := _kept_meat(text, written or text):
         return meat
     if match := _FORM_AFTER_RE.match(text):
         method = _method(match["cured"] or match["kept"])

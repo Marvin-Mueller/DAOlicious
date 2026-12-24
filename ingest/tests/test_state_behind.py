@@ -96,6 +96,34 @@ from daolicious_ingest.parse_ingredients import parse_ingredient
         ("Rindfleisch, gekocht und abgekühlt, getrocknet", "getrocknetes rindfleisch"),
         ("Pflaumen (abgekühlt, gekocht, getrocknet)", "dörrpflaumen"),
         ("Pflaumen (ausgekühlt, getrocknet)", "dörrpflaumen"),
+        # A step in the bracket of the food is one in front, too.
+        ("Rindfleisch (gesalzen), gewaschen, getrocknet", "getrocknetes rindfleisch"),
+        ("Rindfleisch (gekocht), gewaschen, getrocknet", "getrocknetes rindfleisch"),
+        ("Rindfleisch (Bio) (gewürfelt), gewaschen, getrocknet", "getrocknetes rindfleisch"),
+        (
+            "Schweinefleisch (in Streifen geschnitten), gewaschen, getrocknet",
+            "getrocknetes schweinefleisch",
+        ),
+        (
+            "Mageres Rindfleisch (über Nacht eingeweicht), gewaschen, getrocknet",
+            "mageres getrocknetes rindfleisch",
+        ),
+        ("Pflaumen (entsteint), gewaschen, getrocknet", "dörrpflaumen"),
+        # Only dried food is soaked, ground or kept in oil or alcohol.
+        ("Pflaumen (gewaschen, getrocknet, eingeweicht)", "dörrpflaumen"),
+        ("Pflaumen (gewaschen, getrocknet), über Nacht eingeweicht", "dörrpflaumen"),
+        ("Pflaumen (gewaschen, getrocknet, in Rum eingelegt)", "dörrpflaumen"),
+        ("Pflaumen (gewaschen, getrocknet), geschwefelt", "dörrpflaumen"),
+        ("Feigen (gewaschen, getrocknet, in warmem Wasser eingeweicht)", "getrocknete feigen"),
+        ("Feigen (gewaschen, getrocknet, in Öl)", "getrocknete feigen"),
+        ("Tomaten (gewaschen, getrocknet und in Öl eingelegt)", "getrocknete tomaten"),
+        ("Tomaten, gewaschen, getrocknet und in Öl eingelegt", "getrocknete tomaten"),
+        ("Rindfleisch, gewaschen, getrocknet, über Nacht eingeweicht", "getrocknetes rindfleisch"),
+        ("Rindfleisch (gewaschen, getrocknet), in Olivenöl", "getrocknetes rindfleisch"),
+        ("Basilikum (gewaschen, getrocknet, gerebelt)", "getrocknetes basilikum"),
+        # A word nobody listed counts within a step as well.
+        ("Rindfleisch (gewaschen in Scheiben, getrocknet)", "getrocknetes rindfleisch"),
+        ("Tomaten (halbiert gewaschen, getrocknet)", "getrocknete tomaten"),
     ],
 )
 def test_the_state_goes_to_the_food_it_is_said_of(line: str, name: str) -> None:
@@ -193,6 +221,17 @@ def test_the_state_stays_away_from_other_foods(line: str, name: str) -> None:
         ("Lachsfilet (gewaschen, aus Norwegen, getrocknet)", "lachsfilet"),
         ("Tomaten, klein, gewaschen und getrocknet", "tomate"),
         ("Rindfleisch, unter kaltem Wasser abgespült, getrocknet", "rindfleisch"),
+        ("Forelle, innen und außen gründlich gewaschen, getrocknet", "forelle"),
+        ("Lachsfilet, im Kühlschrank aufgetaut, mit Küchenpapier getrocknet", "lachsfilet"),
+        ("Rindfleisch, vom Metzger pariert, getrocknet", "rindfleisch"),
+        # The bracket of the food names no other step.
+        ("Rindfleisch (Bio), gewaschen, getrocknet", "rindfleisch"),
+        ("Rindfleisch (aus Italien), gewaschen, getrocknet", "rindfleisch"),
+        ("Schweinefleisch (gewaschen), getrocknet", "schweinefleisch"),
+        # What the cook does with fresh food too.
+        ("Pflaumen (gewaschen, getrocknet, entsteint)", "pflaume"),
+        ("Rindfleisch, gewaschen, getrocknet und in Scheiben geschnitten", "rindfleisch"),
+        ("Rindfleisch, gewaschen, getrocknet, in Öl angebraten", "rindfleisch"),
     ],
 )
 def test_food_that_is_washed_and_patted_dry_stays_fresh(line: str, name: str) -> None:
