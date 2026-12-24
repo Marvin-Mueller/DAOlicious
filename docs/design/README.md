@@ -153,6 +153,24 @@ comes first. There are no loose text sizes; Stylelint refuses the old `--text-*`
 screens, the full-screen allergy card). The mock-ups in `mockups/` are historical and may still
 name the old sizes.
 
+### Fallback fonts
+
+Both faces load with `font-display: swap`. So that nothing moves when they arrive, the font
+stacks name device fonts resized to the same width and line position first (`Fraunces Fallback`,
+`Hanken Fallback` in `tokens.css`; Georgia and Arial, on Android Noto Serif and Roboto):
+
+- `size-adjust` = average glyph width of our face / of the device font, over the letters of all
+  texts in `Locales/{de,en,es}.json`; regular against weight 400, bold against 600.
+- `ascent-override` and `descent-override` = our face's `hhea` values / `size-adjust`.
+- Georgia was measured on Gelasio and Arial on Liberation Sans, which have the same widths; both
+  are also named as sources, for Linux.
+- `unicode-range` holds only letters our files have, so arrows and ticks still come from the
+  system font.
+- Safari ignores the two line overrides; there only the width matches, which is what breaks lines.
+
+Exchanging or re-instancing a face means measuring again. `e2e/tests/font-fallback.spec.ts` holds
+the fonts back and checks that no text moves.
+
 ### Dark mode
 
 The default is **Automatic** (follows the phone, `prefers-color-scheme`). In the
