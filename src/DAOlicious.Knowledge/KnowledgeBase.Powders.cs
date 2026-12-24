@@ -59,7 +59,7 @@ public sealed partial class KnowledgeBase
     /// count, at the end it keeps the "vegan". None when the powder is only what a nut is bought for ("Pistazien für
     /// Tomaten-Paprika-Paste").
     /// </summary>
-    private SighiProfileRepository.PowderFoods FoodsOfPowder(string name)
+    private PowderFoods FoodsOfPowder(string name)
     {
         if (NutForms.NutBeforePurpose(name) is not null)
         {
@@ -80,7 +80,10 @@ public sealed partial class KnowledgeBase
             Last = IsReplaced(foods.Last) ? $"{plant.Value.Trim()} {foods.Last}" : foods.Last,
         };
 
-        bool IsReplaced(string food) => (traits.Match(food).Contains & replaced) != FoodTraits.None;
+        bool IsReplaced(string food)
+        {
+            return (traits.Match(food).Contains & replaced) != FoodTraits.None;
+        }
     }
 
     /// <summary>

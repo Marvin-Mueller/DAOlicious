@@ -3,12 +3,13 @@ using System.Text.RegularExpressions;
 namespace DAOlicious.Knowledge;
 
 /// <summary>The foods in the name of a powder, paste or cube.</summary>
+/// <param name="Front">"tomaten" of "Tomaten-Paprika-Paste".</param>
+/// <param name="Last">"paprika"; null for any name that is no powder.</param>
+public sealed record PowderFoods(IReadOnlyList<string> Front, string? Last);
+
+/// <summary>Splits the name of a powder, paste or cube into its foods.</summary>
 public sealed partial class SighiProfileRepository
 {
-    /// <param name="Front">"tomaten" of "Tomaten-Paprika-Paste".</param>
-    /// <param name="Last">"paprika"; null for any name that is no powder.</param>
-    public sealed record PowderFoods(IReadOnlyList<string> Front, string? Last);
-
     /// <param name="Word">One word of the name.</param>
     /// <param name="Piece">Number of the hyphenated word it is part of.</param>
     /// <param name="InCompound">Whether a hyphen or slash joins it to others; a word on its own is mostly an adjective.</param>
@@ -63,7 +64,10 @@ public sealed partial class SighiProfileRepository
 
         return new(front, Named(words[^1].Word));
 
-        string Named(string word) => Known(word + ending) is not null ? word + ending : WithItsE(word);
+        string Named(string word)
+        {
+            return Known(word + ending) is not null ? word + ending : WithItsE(word);
+        }
     }
 
     private static List<PowderWord> WordsOfPowder(string name)
