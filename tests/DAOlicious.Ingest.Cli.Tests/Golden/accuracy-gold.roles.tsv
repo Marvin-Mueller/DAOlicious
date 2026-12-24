@@ -1,8 +1,8 @@
 # Generated from accuracy-gold.json with build_recipe_dict, without the LLM tie-breaker.
 # Per role: precision, recall, right lines / detected lines / expected lines.
-# defining	0.767	0.729	234/305/321
-# supporting	0.760	0.799	558/734/698
-# garnish	0.643	0.588	137/213/233
+# defining	0.764	0.726	233/305/321
+# supporting	0.764	0.798	557/729/698
+# garnish	0.651	0.609	142/218/233
 # Differences: recipe, line, expected, detected, borderline (the LLM is asked).
 shakshuka	2 Knoblauchzehen, gepresst	supporting	garnish
 spaghetti-carbonara	3 Eier (Größe M)	defining	supporting	borderline
@@ -84,12 +84,13 @@ gebratener-reis	1 EL Sesamöl	supporting	garnish
 gebratener-reis	3 Frühlingszwiebel(n), in Ringen	garnish	supporting
 ramen	3 EL helle Misopaste	defining	supporting
 ramen	500 g Schweinebauch	supporting	defining	borderline
-ramen	4 Blätter Nori	garnish	supporting
 ramen	2 Bundzwiebeln mit Grün	garnish	supporting
 sushi	1 Gurke	supporting	defining
 sushi	50 ml Sojasauce	garnish	supporting
 teriyaki-lachs	1 EL gerösteter Sesam	garnish	supporting
 teriyaki-lachs	2 Frühlingszwiebeln	garnish	supporting
+sommerrollen	12 Blätter Reispapier	defining	supporting
+sommerrollen	300 g rohe Crevetten, geschält	supporting	defining	borderline
 sommerrollen	1 Bund Minze	garnish	supporting
 sommerrollen	100 g Erdnussbutter	supporting	defining
 sommerrollen	3 EL Hoisin-Sauce	supporting	garnish
@@ -202,7 +203,6 @@ garnelen-knoblauch	2 EL Olivenöl	defining	supporting
 garnelen-knoblauch	½ Bund glatte Petersilie	garnish	supporting
 hummer	1 Zitrone	garnish	supporting
 calamari	1 Bio-Zitrone, in Scheiben	garnish	supporting
-jakobsmuscheln	10 Minzeblätter	garnish	supporting
 sardinen-pasta	400 g Bucatini	defining	supporting
 kedgeree	1 EL Currypulver	supporting	garnish
 poulet-ofen	1 ganzes Poulet (ca. 1.2 kg)	defining	supporting
@@ -217,7 +217,6 @@ cordon-bleu	Bratbutter zum Braten	supporting	garnish
 frikadellen	1 TL mittelscharfer Senf	supporting	garnish
 frikadellen	1 EL Bratbutter	supporting	garnish
 pouletspiesse	½ Limette	garnish	supporting
-kalbsleber	8 Blätter Salbei	garnish	supporting
 spareribs	Paprikapulver	garnish	supporting
 burger	2 Essiggurken	garnish	supporting
 hotdog	4 EL Röstzwiebeln	garnish	supporting
@@ -239,7 +238,6 @@ bohnen-chili-vegan	250 g Kidneybohnen, abgetropft	supporting	defining
 bohnen-chili-vegan	½ Zwiebel	supporting	garnish
 kartoffel-lauch-suppe	5 dl Gemüsebouillon	supporting	defining
 broccoli-quiche	300 g Brokkoli	defining	supporting
-zucchetti-gratin	10 Basilikumblätter	garnish	supporting
 pilz-stroganoff	300 g braune Champignons, in Scheiben	defining	supporting	borderline
 pilz-stroganoff	1 EL scharfer Senf	supporting	garnish
 pilz-stroganoff	400 g Bandnudeln	supporting	defining
@@ -261,7 +259,6 @@ spaghetti-aglio	2 EL Olivenöl	defining	supporting
 spaghetti-aglio	1 Peperoncini, entkernt	supporting	defining
 tortellini-panna	100 g Parmesan am Stück	garnish	supporting
 ravioli-salbei	250 g Ricotta	supporting	defining
-ravioli-salbei	12 Salbeiblätter	garnish	supporting
 tagliatelle-lachs	2 cl Wodka	garnish	supporting
 mac-and-cheese	150 g geriebener Cheddar	defining	supporting
 mac-and-cheese	etwas Mehl zum Wenden	supporting	garnish
