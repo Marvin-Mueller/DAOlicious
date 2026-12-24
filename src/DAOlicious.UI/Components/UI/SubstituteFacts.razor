@@ -22,7 +22,7 @@
         <dt>@T["Swap.Sheet.Brings"]</dt>
         <dd>@brings</dd>
     }
-    @if (Sub.Note is { Length: > 0 } note)
+    @if (T.Note(Sub) is { Length: > 0 } note)
     {
         <dt>@T["Swap.Sheet.Note"]</dt>
         <dd>@note</dd>

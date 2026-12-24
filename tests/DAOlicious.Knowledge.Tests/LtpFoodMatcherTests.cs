@@ -38,7 +38,6 @@ public class LtpFoodMatcherTests
     [InlineData("200 g Birnbrot")]
     [InlineData("Birnweggen")]
     [InlineData("Hutzelbrot")]
-    [InlineData("Birnweggen")]
     [InlineData("Birnen-Brot")]
     [InlineData("Schnitzbrot")]
     [InlineData("500 g Mirabellen")]
@@ -174,6 +173,8 @@ public class LtpFoodMatcherTests
     [InlineData("Powidl-Mohn-Strudel")]
     [InlineData("Tuttifrutti-Bananen-Eis")]
     [InlineData("Dörrobst")]
+    [InlineData("Pesto (grün oder rot)")]
+    [InlineData("Pesto, grün oder rot")]
     [InlineData("Saisonobst")]
     [InlineData("Sommerfrüchte")]
     public void MixedFoods_DependOnTheProduct(string line)
@@ -208,6 +209,17 @@ public class LtpFoodMatcherTests
     [InlineData("Kirsch Streuselkuchen", FoodTraits.None, FoodTraits.Alcohol)]
     [InlineData("Kirsch Torte", FoodTraits.None, FoodTraits.Alcohol)]
     [InlineData("Kirsch & Mandel Kuchen", FoodTraits.None, FoodTraits.Alcohol)]
+    [InlineData("Kirsch Clafoutis", FoodTraits.None, FoodTraits.Alcohol)]
+    [InlineData("Kirsch Pie", FoodTraits.None, FoodTraits.Alcohol)]
+    [InlineData("Kirsch Taschen", FoodTraits.None, FoodTraits.Alcohol)]
+    [InlineData("Kirsch Plunder", FoodTraits.None, FoodTraits.Alcohol)]
+    [InlineData("Kirsch und Vanille Eis", FoodTraits.None, FoodTraits.Alcohol)]
+    [InlineData("200 ml Kirsch und Vanille Sauce", FoodTraits.None, FoodTraits.Alcohol)]
+    [InlineData("1 EL Kirsch und Vanille Eis", FoodTraits.Alcohol, FoodTraits.None)]
+    [InlineData("2 cl Kirsch & Schokoladen Eis", FoodTraits.Alcohol, FoodTraits.None)]
+    [InlineData("4 cl Kirsch und Vanille Glace", FoodTraits.Alcohol, FoodTraits.None)]
+    [InlineData("2 EL Kirsch und Schokoladen Sauce", FoodTraits.Alcohol, FoodTraits.None)]
+    [InlineData("20 ml Kirsch und Vanille Eis", FoodTraits.Alcohol, FoodTraits.None)]
     [InlineData("Kirsch- und Zwetschgenwasser", FoodTraits.Alcohol, FoodTraits.None)]
     [InlineData("2 cl Kirsch- oder Himbeergeist", FoodTraits.Alcohol, FoodTraits.None)]
     [InlineData("Kirsch-, Wacholder- und Himbeergeist", FoodTraits.Alcohol, FoodTraits.None)]
@@ -224,6 +236,15 @@ public class LtpFoodMatcherTests
         var match = Matcher.Match(line, line);
         Assert.Equal((contains, may), (match.Contains & FoodTraits.Alcohol, match.MayContain & FoodTraits.Alcohol));
         Assert.Equal(may == FoodTraits.Alcohol, match.Contains.HasFlag(FoodTraits.LtpFoods));
+    }
+
+    /// <summary>In an ingested recipe the name comes without the amount that tells the spirit.</summary>
+    [Fact]
+    public void Kirsch_MeasuredWithASpoon_IsTheSpirit_AlsoWhenTheNameLacksTheAmount()
+    {
+        var match = Matcher.Match("kirsch und vanille eis", "1 EL Kirsch und Vanille Eis");
+        Assert.True(match.Contains.HasFlag(FoodTraits.Alcohol));
+        Assert.False(match.Contains.HasFlag(FoodTraits.LtpFoods));
     }
 
     /// <summary>A choice is rated part by part, and "Kirsch-" on its own would be the spirit.</summary>

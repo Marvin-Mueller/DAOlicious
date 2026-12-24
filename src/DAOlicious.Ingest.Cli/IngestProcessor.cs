@@ -52,7 +52,7 @@ public sealed class IngestProcessor(
 
         // 1. Map input ingredients to RecipeIngredient
         var ingredients = input.Ingredients
-            .Select(l => input.FullLabel ? MapIngredient(l) with { RawText = TraitMatcher.WithOwnMarinade(l.CanonicalName, l.Raw) } : MapIngredient(l))
+            .Select(l => input.FullLabel ? IngredientMapping.Map(l) with { RawText = TraitMatcher.WithOwnMarinade(l.CanonicalName, l.Raw) } : IngredientMapping.Map(l))
             .ToList();
 
         // 2. Collect all potentially problematic ingredients (person-independent).
@@ -60,7 +60,7 @@ public sealed class IngestProcessor(
         var scorer = ScorerFor(input);
         var collected = scorer.CollectFlags(ingredients, input.Servings);
         var nutritionResult = nutrition?.Calculate(
-            [.. input.Ingredients.Select(l => new NutritionInputLine(l.CanonicalName, l.Amount is { } a ? (decimal)a : null, l.Unit))],
+            [.. input.Ingredients.Select(l => new NutritionInputLine(l.LookupName, l.Amount is { } a ? (decimal)a : null, l.Unit))],
             collected);
         var candidates = WithNutritionGrams(collected, nutritionResult, input.Servings);
 
@@ -234,99 +234,16 @@ public sealed class IngestProcessor(
     /// </summary>
     private List<string> UnknownNames(IReadOnlyList<IngredientInputDto> lines) =>
         [.. lines
-            .Where(l => profiles.GapOf(l.CanonicalName, l.Raw) switch
+            .Where(l => profiles.GapOf(l.LookupName, l.Raw) switch
             {
                 KnowledgeGap.None => false,
                 // Also with a profile: of "panierte Jackfruitdinger" only the breading is known.
                 KnowledgeGap.Unknown => true,
                 KnowledgeGap.Histamine or KnowledgeGap.Allergens or KnowledgeGap.Unlabelled or _ =>
-                    profiles.LookupProfile(l.CanonicalName, l.Raw) is null || profiles.LeavesFoodOpen(l.CanonicalName, l.Raw),
+                    profiles.LookupProfile(l.LookupName, l.Raw) is null || profiles.LeavesFoodOpen(l.LookupName, l.Raw),
             })
             .Select(l => l.CanonicalName)
             .Distinct(StringComparer.Ordinal)];
-
-    // -----------------------------------------------------------------------
-    // Private mapping helpers
-    // -----------------------------------------------------------------------
-
-    private static RecipeIngredient MapIngredient(IngredientInputDto dto)
-    {
-        var role = MapRole(dto.Role);
-        var amount = dto.Amount.HasValue
-            ? new Quantity((decimal)dto.Amount.Value, dto.Unit ?? string.Empty)
-            : null;
-
-        return new RecipeIngredient(
-            RawText: dto.Raw,
-            CanonicalName: dto.CanonicalName,
-            Amount: amount,
-            Role: role,
-            Context: MapContext(dto.Context),
-            Heat: MapHeat(dto.Heat));
-    }
-
-    /// <summary>
-    /// Maps the optional heat state from the JSON contract (ADR 0071). Missing = unknown; an
-    /// unknown value fails fast like the context, so a typo never reads as "heated".
-    /// </summary>
-    private static HeatState MapHeat(string? heat)
-    {
-        if (string.IsNullOrWhiteSpace(heat))
-        {
-            return HeatState.Unknown;
-        }
-
-        foreach (var value in Enum.GetValues<HeatState>())
-        {
-            if (string.Equals(value.ToString(), heat.Trim(), StringComparison.OrdinalIgnoreCase))
-            {
-                return value;
-            }
-        }
-
-        throw new ArgumentOutOfRangeException(nameof(heat), $"Unknown heat state: '{heat}'. Expected: heated | raw | unknown");
-    }
-
-    /// <summary>
-    /// Maps the optional context string from the JSON contract to the CookingContext enum.
-    /// Missing/empty = Any (backwards compatible). Fail-fast on unknown values.
-    /// </summary>
-    private static CookingContext MapContext(string? context)
-    {
-        if (string.IsNullOrWhiteSpace(context))
-        {
-            return CookingContext.Any;
-        }
-
-        // Exact name match only: Enum.TryParse would also accept numbers and
-        // comma lists ("searing,baking"), which must fail fast instead.
-        var normalized = context.Replace("_", string.Empty, StringComparison.Ordinal).Trim();
-        foreach (var value in Enum.GetValues<CookingContext>())
-        {
-            if (string.Equals(value.ToString(), normalized, StringComparison.OrdinalIgnoreCase))
-            {
-                return value;
-            }
-        }
-
-        throw new ArgumentOutOfRangeException(nameof(context),
-                $"Unknown cooking context: '{context}'. Expected: any | searing | baking | raw_topping | sauce");
-    }
-
-    /// <summary>
-    /// Maps the Role string from the JSON contract to the StructuralRole enum.
-    /// Fail-fast on unknown values.
-    /// </summary>
-#pragma warning disable CA1308 // Normalisation to lowercase is intentional; not a globalisation concern
-    private static StructuralRole MapRole(string role) => role.ToLowerInvariant() switch
-#pragma warning restore CA1308
-    {
-        "defining" => StructuralRole.Defining,
-        "supporting" => StructuralRole.Supporting,
-        "garnish" => StructuralRole.Garnish,
-        _ => throw new ArgumentOutOfRangeException(nameof(role),
-                $"Unknown structural role: '{role}'. Expected: defining | supporting | garnish"),
-    };
 
     private IReadOnlyDictionary<string, string>? Translate(string text) =>
         translate is null || string.IsNullOrWhiteSpace(text) ? null : translate(text);

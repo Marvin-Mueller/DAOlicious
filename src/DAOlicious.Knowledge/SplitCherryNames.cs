@@ -14,7 +14,7 @@ internal static partial class SplitCherryNames
     private const string Joining = @"(?:[,&/+]|(?:und|oder|u\.|bzw\.?|sowie|resp\.?)(?!\p{L}))";
 
     private const string Bake =
-        @"(?:kuchen|k(?:ü|ue)chlein|torten?|t(?:ö|oe)rtchen|tarte?s?|w(?:ä|ae)he|streusel|strudel|crumble|muffins?|auflauf|michel|eis|eiscreme|glac(?:e|é)|sorbet|parfait|gr(?:ü|ue)tze|cr(?:e|è)me|creme|dessert|kaltschale|sauce|so(?:ß|ss)e)(?!\p{L})";
+        @"(?:kuchen|k(?:ü|ue)chlein|torten?|t(?:ö|oe)rtchen|tarte?s?|w(?:ä|ae)he|streusel|strudel|crumble|muffins?|auflauf|michel|eis|eiscreme|glac(?:e|é)|sorbet|parfait|gr(?:ü|ue)tze|cr(?:e|è)me|creme|dessert|kaltschale|clafoutis|cobbler|pies?|taschen?|plunder|sauce|so(?:ß|ss)e)(?!\p{L})";
 
     /// <summary>What a list completes is known only at its end: "Kirsch-, Zwetschgen- und Himbeergeist" are three spirits.</summary>
     [GeneratedRegex(
@@ -27,6 +27,20 @@ internal static partial class SplitCherryNames
         $@"(?<!\p{{L}}|zuger[\x20-])kirsch(?:(?<apart>\x20)(?=\p{{L}}*{Bake})|(?=\x20{Joining}\x20\p{{L}}+[\x20-]{Bake}))",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex EndStandsApart();
+
+    /// <summary>
+    /// A spoon or a small glass measures the spirit: "2 EL Kirsch und Vanille Eis" are two foods. Larger amounts can be a sauce or an ice cream.
+    /// </summary>
+    [GeneratedRegex(
+        $@"(?:(?<!\p{{L}})(?:el|tl|essl(?:ö|oe)ffel|teel(?:ö|oe)ffel|schuss|spritzer|gl(?:ä|ae)schen)\.?|(?<!\d)\d\s*cl|(?<![\d.,])\d{{1,2}}\s*ml)\s+kirsch(?=\x20{Joining}\x20\p{{L}}+[\x20-]{Bake})",
+        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex Measured();
+
+    /// <summary>The name of a line has lost its amount, so the line decides for both.</summary>
+    public static (string Name, string Line) NameMeasuredSpirit(string name, string line) =>
+        Measured().IsMatch(line) ? (AsSpirit(name), AsSpirit(line)) : (name, line);
+
+    private static string AsSpirit(string text) => EndStandsApart().Replace(text, m => m.Groups["apart"].Success ? m.Value : "Kirschwasser");
 
     /// <summary>The parts of a choice, where "Kirsch- oder Mohnkuchen" stays one: on its own the first half would be the spirit.</summary>
     public static List<string> KeepWhole(string[] parts, string separator)
