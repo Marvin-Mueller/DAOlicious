@@ -23,7 +23,7 @@ public sealed partial class TraitMatcher
     /// with what the line leaves out.
     /// </summary>
     private const string MarinatedIn =
-        @"(?:in|an)(?!" + AddingWords.Shape + @"\s*" + AndSign + @")\s+(?:[^\s,()]+\s+){0,4}?\p{L}*(?:mariniert|marinade)";
+        "(?:in|an)(?!" + AddingWords.Shape + @"\s*" + AndSign + @")\s+(?:[^\s,()]+\s+){0,4}?\p{L}*(?:mariniert|marinade)";
 
     /// <summary>
     /// What was done to the food in front, not to what it leaves out ("Pouletbrust ohne Haut <b>mariniert</b>", "… <b>nicht paniert</b>",
@@ -54,7 +54,7 @@ public sealed partial class TraitMatcher
 
     /// <summary>The content with blanks for what was done to the food, so that its free-from words reach no other food.</summary>
     private static string WithoutPrepared(AsideSplit part) =>
-        part.Prepared.Aggregate(part.Content, (text, p) => $"{text[..p.Start]}{new string(' ', p.Text.Length)}{text[p.End..]}");
+        part.Prepared.Aggregate(part.Content, (text, p) => text[..p.Start] + new string(' ', p.Text.Length) + text[p.End..]);
 
     private List<PreparedSpan> PreparedSpans(AsideSplit part, int offset)
     {
