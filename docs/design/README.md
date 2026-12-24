@@ -727,6 +727,7 @@ The "Say" and "Don't say" columns are the German UI words. `GlossaryTests` fails
 | Gruppe | Haushalt-Profil, Audience | saved selection of people (group) |
 | Heute für | Bewertet für (as a control) | "Today for": who is eating today |
 | Gäste | Besuch, Gast-Profil | guests: extra people at the table without their own settings, count for the amounts only |
+| Stimme aufnehmen, Aufnahme · „Oma erzählt“ | Audio, Voice, Memo, Tonspur | someone tells a recipe aloud; the recording is an „Aufnahme“, its card says who „erzählt“ |
 | Portionen, „Für 3 Personen“ | Servings, Ausbeute, Yield | portions: what the recipe's amounts are for; amounts are shown "for" the people under „Heute für“ |
 | Unverträglichkeit, Histaminintoleranz, Laktoseintoleranz | Allergie, HIT | intolerance, histamine intolerance, lactose intolerance: a property of a person |
 | die Liste, Verträglichkeitsliste | SIGHI, Wissensbasis, DB | "the list", tolerability list: basis of the assessment |

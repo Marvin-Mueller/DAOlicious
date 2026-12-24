@@ -14,7 +14,7 @@
 .voice__head .avatar { width: 3.5rem; height: 3.5rem; font: var(--type-title-3); }
 .voice__who { flex: 1; min-width: 0; }
 .voice__name { margin: 0; font: var(--type-headline); overflow-wrap: anywhere; }
-.voice__meta { display: flex; gap: var(--space-3); margin: 0; color: var(--color-text-2); font: var(--type-footnote); }
+.voice__meta { margin: 0; color: var(--color-text-2); font: var(--type-footnote); }
 .voice__player { display: block; width: 100%; }
 
 .recorder { display: grid; justify-items: center; gap: var(--space-3); }

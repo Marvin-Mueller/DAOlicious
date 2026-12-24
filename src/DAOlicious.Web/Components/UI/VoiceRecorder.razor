@@ -3,6 +3,8 @@
    Hidden until the script finds a microphone; the file field alone works without it. The form shows its
    other fields (.recorder-then) once there is a recording. *@
 <div class="recorder" data-recorder data-state="none" data-max-seconds="@(DAOlicious.Web.Recipes.RecipeVoiceStore.MaxMinutes * 60)"
+     data-max-bytes="@DAOlicious.Web.Recipes.RecipeVoiceStore.MaxFileBytes"
+     data-text-large="@T["Recipe.Voice.Problem.Large", DAOlicious.Web.Recipes.RecipeVoiceStore.MaxFileBytes / (1024 * 1024)]"
      data-text-record="@T["Recipe.Voice.Record"]" data-text-pause="@T["Recipe.Voice.Pause"]" data-text-resume="@T["Recipe.Voice.Resume"]"
      data-text-denied="@T["Recipe.Voice.Denied"]" data-text-found="@T["Recipe.Voice.Found"]">
     <div class="recorder__live" data-recorder-live hidden>

@@ -153,6 +153,10 @@ public sealed class RecipeExtrasStore(string filePath, Lock? gate = null, Househ
         return old;
     }
 
+    /// <summary>Replaces the recipe's recordings (after a restore).</summary>
+    public void SetVoices(string recipeId, IReadOnlyList<VoiceRecording> voices) =>
+        Change(recipeId, e => e with { Voices = voices is { Count: > 0 } ? voices : null });
+
     /// <summary>Who told a recipe before, for suggestions: distinct, alphabetical.</summary>
     public IReadOnlyList<string> VoiceNames() =>
         [.. GetAll().Values.SelectMany(e => e.Voices ?? []).Select(v => v.By).OfType<string>().Distinct(StringComparer.OrdinalIgnoreCase).Order(StringComparer.CurrentCultureIgnoreCase)];

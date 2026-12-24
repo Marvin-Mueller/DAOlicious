@@ -63,6 +63,48 @@ public sealed class FamilyVoiceTests : IDisposable
         Assert.Equal(RecipePhotoStore.SaveResult.StoreFull, _store.Save(new MemoryStream(Mp4), Mp4.Length).Result);
     }
 
+    [Fact]
+    public void AVolumeNearlyFull_TakesNoRecording_ForTheOtherHouseholdsSake()
+    {
+        var free = RecipeVoiceStore.KeepFreeBytes + Mp4.Length;
+        var store = new RecipeVoiceStore(new HouseholdFolder(_dir), _ => free);
+        Assert.Equal(RecipePhotoStore.SaveResult.Saved, store.Save(new MemoryStream(Mp4), Mp4.Length).Result);
+
+        free--;
+        Assert.Equal(RecipePhotoStore.SaveResult.StoreFull, store.Save(new MemoryStream(Mp4), Mp4.Length).Result);
+    }
+
+    [Fact]
+    public void ABrokenOffCopy_LeavesNothingBehind()
+    {
+        using var broken = new BrokenStream();
+
+        _ = Assert.Throws<IOException>(() => _store.Save(broken, 1000));
+
+        Assert.Empty(Directory.EnumerateFiles(_store.Folder));
+    }
+
+    [Fact]
+    public void ARestore_KeepsRecordingsWhoseFileIsHere_AndDropsTheOthers()
+    {
+        var day = new DateOnly(2026, 12, 1);
+        var here = new VoiceRecording(_store.Save(new MemoryStream(Mp4), Mp4.Length).Name!, day);
+        var newer = new VoiceRecording(_store.Save(new MemoryStream(Mp4), Mp4.Length).Name!, day);
+        var gone = new VoiceRecording("0123456789abcdef0123456789abcdef.m4a", day);
+        var extras = new RecipeExtrasStore(Path.Combine(_dir, RecipeExtrasStore.FileName));
+        extras.SetVoices("a", [here, gone]);
+        var before = new Dictionary<string, RecipeExtras>(StringComparer.Ordinal)
+        {
+            ["a"] = new("a", Voices: [here]),
+            ["b"] = new("b", Voices: [newer]),
+        };
+
+        _store.KeepAfterRestore(before, extras);
+
+        Assert.Equal([here], extras.Get("a").Voices);
+        Assert.Equal([newer], extras.Get("b").Voices);
+    }
+
     [Theory]
     [InlineData("../recipe-extras.json")]
     [InlineData("0123456789abcdef0123456789abcdef.m4a")]
@@ -79,14 +121,13 @@ public sealed class FamilyVoiceTests : IDisposable
     [Fact]
     public async Task ARecording_ShowsOnTheRecipe_AndPlaysFromAnyPlace()
     {
-        Assert.Equal($"{Page}?voice=saved#voices", await AddAsync(Mp4, RecipeMediaTests.Jpeg, ("by", " Oma "), ("seconds", "75")));
+        Assert.Equal($"{Page}?voice=saved#voices", await AddAsync(Mp4, RecipeMediaTests.Jpeg, ("by", " Oma ")));
 
         var voice = Assert.Single(Voices);
-        Assert.Equal(("Oma", 75), (voice.By, voice.Seconds));
+        Assert.Equal("Oma", voice.By);
         var page = await _host.Client.GetStringAsync(new Uri(Page, UriKind.Relative));
         Assert.Contains(RecipeVoiceEndpoints.FilePath(voice.File), page, StringComparison.Ordinal);
         Assert.Contains(RecipeVoiceEndpoints.FilePath(voice.Photo!), page, StringComparison.Ordinal);
-        Assert.Contains("1:15", page, StringComparison.Ordinal);
 
         using var request = new HttpRequestMessage(HttpMethod.Get, RecipeVoiceEndpoints.FilePath(voice.File));
         request.Headers.Range = new RangeHeaderValue(4, 7);
@@ -134,7 +175,8 @@ public sealed class FamilyVoiceTests : IDisposable
         Assert.Equal(HttpStatusCode.NotFound, await StatusAsync(before.Photo!));
         Assert.Equal(HttpStatusCode.OK, await StatusAsync(after.Photo!));
 
-        _ = await SendAsync(RecipeVoiceEndpoints.ChangePath, null, null, ("file", before.File), ("by", "Oma"));
+        Assert.Equal($"{Page}?voice=foto-wechsel#voices",
+            await SendAsync(RecipeVoiceEndpoints.ChangePath, null, "<svg/>"u8.ToArray(), ("file", before.File), ("by", "Oma")));
         Assert.Equal(after.Photo, Assert.Single(Voices).Photo);
     }
 
@@ -152,6 +194,25 @@ public sealed class FamilyVoiceTests : IDisposable
         Assert.Empty(Voices);
         Assert.Equal(HttpStatusCode.NotFound, await StatusAsync(voice.File));
         Assert.Equal(HttpStatusCode.NotFound, await StatusAsync(voice.Photo!));
+    }
+
+    /// <summary>Only an add that stored the audio lets the device drop its own copy.</summary>
+    [Theory]
+    [InlineData(RecipeVoiceEndpoints.Saved, true)]
+    [InlineData(RecipeVoiceEndpoints.SavedWithoutPhoto, true)]
+    [InlineData(RecipeVoiceEndpoints.PhotoNotChanged, false)]
+    [InlineData("typ", false)]
+    public async Task TheDevicesCopy_GoesOnlyOnceStored_AlsoWithoutRoomForMore(string result, bool stored)
+    {
+        for (var i = 0; i < RecipeVoiceStore.MaxPerRecipe; i++)
+        {
+            _host.Extras.AddVoice("gratin", new VoiceRecording($"{i}.m4a", new DateOnly(2026, 12, 1)));
+        }
+
+        var page = await _host.Client.GetStringAsync(new Uri($"{Page}?voice={result}", UriKind.Relative));
+
+        Assert.Contains("data-voice-of=\"home/gratin\"", page, StringComparison.Ordinal);
+        Assert.Equal(stored, page.Contains("data-voice-stored", StringComparison.Ordinal));
     }
 
     private async Task<HttpStatusCode> StatusAsync(string name)
@@ -176,5 +237,16 @@ public sealed class FamilyVoiceTests : IDisposable
 
         using var response = await _host.Client.PostAsync(new Uri(path, UriKind.Relative), form);
         return response.Headers.Location?.OriginalString;
+    }
+
+    /// <summary>Starts like a recording, then the connection to the disk or person breaks.</summary>
+    private sealed class BrokenStream : MemoryStream
+    {
+        public BrokenStream()
+            : base([.. Mp4])
+        {
+        }
+
+        public override void CopyTo(Stream destination, int bufferSize) => throw new IOException("broken");
     }
 }

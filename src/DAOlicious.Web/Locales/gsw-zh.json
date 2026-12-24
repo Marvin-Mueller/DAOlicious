@@ -1230,6 +1230,7 @@
   "Recipe.Voice.Problem.Type": "Die Datei gaht nöd. M4A, MP3, OGG und WebM gönd.",
   "Recipe.Voice.Problem.Storage": "De Speicher für Ufnahme isch voll. Lösch alti, dänn gaht s wider.",
   "Recipe.Voice.Problem.Photo": "S Foti isch nöd gange. D Ufnahm isch da.",
+  "Recipe.Voice.Problem.PhotoChange": "S Foti isch nöd gange. Nimm es anders.",
   "Recipe.Gallery": "Eui Fotos",
   "Recipe.Gallery.Open": "Foto gross zeige",
   "Recipe.Gallery.MakeCover": "Als Rezäptbild",

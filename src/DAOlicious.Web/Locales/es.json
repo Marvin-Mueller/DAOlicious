@@ -1230,6 +1230,7 @@
   "Recipe.Voice.Problem.Type": "Este archivo no sirve. Sí sirven M4A, MP3, OGG y WebM.",
   "Recipe.Voice.Problem.Storage": "No queda espacio para grabaciones. Borra alguna antigua.",
   "Recipe.Voice.Problem.Photo": "La foto no funcionó. La grabación está guardada.",
+  "Recipe.Voice.Problem.PhotoChange": "La foto no ha funcionado. Prueba con otra.",
   "Recipe.Gallery": "Tus fotos",
   "Recipe.Gallery.Open": "Ver foto en grande",
   "Recipe.Gallery.MakeCover": "Usar como imagen",

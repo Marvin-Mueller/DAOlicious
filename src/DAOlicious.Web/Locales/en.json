@@ -1230,6 +1230,7 @@
   "Recipe.Voice.Problem.Type": "This file does not work. M4A, MP3, OGG and WebM do.",
   "Recipe.Voice.Problem.Storage": "The space for recordings is full. Delete old ones to make room.",
   "Recipe.Voice.Problem.Photo": "The photo did not work. The recording is there.",
+  "Recipe.Voice.Problem.PhotoChange": "That photo didn't work. Try another one.",
   "Recipe.Gallery": "Your photos",
   "Recipe.Gallery.Open": "Show photo large",
   "Recipe.Gallery.MakeCover": "Use as recipe picture",

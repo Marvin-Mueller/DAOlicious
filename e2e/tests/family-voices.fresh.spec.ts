@@ -1,18 +1,34 @@
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 import { test, expect, expectNoHorizontalScroll } from './fixtures';
+
+type Mic = { askFor: number; streams: MediaStream[] };
 
 // Someone tells a recipe (docs/features/family-voices.md). The real microphone is never used: a
 // tone stands in for it, everything behind it (recorder, parts on the device, upload, player) is real.
 const recipe = '/recipe/green-haehnchen-reis';
 
+// The start of an MP3 is all the server checks; a 2 x 2 px PNG is enough for the browser to shrink.
+const mp3 = Buffer.concat([Buffer.from([0xff, 0xfb, 0x90, 0x00]), Buffer.alloc(413)]);
+const png = Buffer.from(
+  'iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAEElEQVR4nGM4UaEBRAwQCgAp7gWhjAnOiAAAAABJRU5ErkJggg==',
+  'base64');
+
+// All tests share one recipe's recordings.
+test.describe.configure({ mode: 'serial' });
+
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => {
+    const mic = window as unknown as Mic;
+    mic.askFor = 0;
+    mic.streams = [];
     navigator.mediaDevices.getUserMedia = async () => {
+      await new Promise(done => setTimeout(done, mic.askFor));
       const audio = new AudioContext();
       const tone = audio.createOscillator();
       const out = audio.createMediaStreamDestination();
       tone.connect(out);
       tone.start();
+      mic.streams.push(out.stream);
       return out.stream;
     };
   });
@@ -26,20 +42,36 @@ async function openRecorder(page: Page) {
   return sheet;
 }
 
-async function removeRecording(page: Page) {
-  await page.getByRole('button', { name: 'Aufnahme bearbeiten' }).click();
+async function startRecording(sheet: Locator, until: string) {
+  await sheet.getByRole('button', { name: 'Aufnehmen', exact: true }).click();
+  await expect(sheet.locator('[data-recorder-time]')).toHaveText(until);
+}
+
+const liveTracks = (page: Page) => page.evaluate(() =>
+  (window as unknown as Mic).streams.flatMap(s => s.getTracks()).filter(t => t.readyState === 'live').length);
+
+/** Goes to a page the way a tapped link does: the document stays, its content is patched. */
+async function enhancedLoad(page: Page, path: string) {
+  await page.evaluate(to => new Promise<void>(done => {
+    const blazor = (window as unknown as { Blazor: { addEventListener(e: string, f: () => void): void; navigateTo(to: string): void } }).Blazor;
+    blazor.addEventListener('enhancedload', () => done());
+    blazor.navigateTo(to);
+  }), path);
+}
+
+async function removeRecording(page: Page, left = 0) {
+  await page.getByRole('button', { name: 'Aufnahme bearbeiten' }).first().click();
   const edit = page.getByRole('dialog', { name: 'Aufnahme bearbeiten' });
   await edit.getByText('Aufnahme löschen').click();
   await edit.getByRole('button', { name: 'Endgültig löschen' }).click();
-  await expect(page.locator('.voice')).toHaveCount(0);
+  await expect(page.locator('.voice')).toHaveCount(left);
 }
 
 test('A recording survives a closed page, is saved with a name, plays and can be deleted', async ({ page }) => {
   await page.goto(recipe);
   let sheet = await openRecorder(page);
   await expect(sheet.getByRole('button', { name: 'Speichern' })).toBeHidden();
-  await sheet.getByRole('button', { name: 'Aufnehmen', exact: true }).click();
-  await expect(sheet.locator('[data-recorder-time]')).toHaveText('0:03');
+  await startRecording(sheet, '0:03');
 
   // Closing the sheet pauses; the time stands still.
   await sheet.getByRole('button', { name: 'Abbrechen' }).click();
@@ -70,8 +102,7 @@ test('A recording survives a closed page, is saved with a name, plays and can be
 test('"Fertig" shows the recording to listen to, and "Neu aufnehmen" starts over', async ({ page }) => {
   await page.goto(recipe);
   const sheet = await openRecorder(page);
-  await sheet.getByRole('button', { name: 'Aufnehmen', exact: true }).click();
-  await expect(sheet.locator('[data-recorder-time]')).toHaveText('0:01');
+  await startRecording(sheet, '0:01');
   await sheet.getByRole('button', { name: 'Fertig' }).click();
 
   await expect(sheet.getByLabel('Aufnahme anhören')).toBeVisible();
@@ -80,4 +111,131 @@ test('"Fertig" shows the recording to listen to, and "Neu aufnehmen" starts over
   await sheet.getByRole('button', { name: 'Neu aufnehmen' }).click();
   await expect(sheet.getByRole('button', { name: 'Aufnehmen', exact: true })).toBeVisible();
   await expect(sheet.getByRole('button', { name: 'Speichern' })).toBeHidden();
+});
+
+test('The round button pauses and goes on', async ({ page }) => {
+  await page.goto(recipe);
+  const sheet = await openRecorder(page);
+  const time = sheet.locator('[data-recorder-time]');
+  await startRecording(sheet, '0:01');
+  await sheet.getByRole('button', { name: 'Pause' }).click();
+  const paused = await time.textContent();
+  await page.waitForTimeout(1200);
+  await expect(time).toHaveText(paused!);
+  await sheet.getByRole('button', { name: 'Weiter aufnehmen' }).click();
+  await expect(time).not.toHaveText(paused!);
+});
+
+test('A chosen audio file is saved; one that is too large says so at once', async ({ page }) => {
+  await page.goto(recipe);
+  const sheet = await openRecorder(page);
+  const file = sheet.getByLabel('Audiodatei wählen');
+  await file.evaluate((input: HTMLInputElement) => {
+    const files = new DataTransfer();
+    files.items.add(new File([new Uint8Array(20 * 1024 * 1024 + 1)], 'lang.mp3', { type: 'audio/mpeg' }));
+    input.files = files.files;
+    input.dispatchEvent(new Event('change', { bubbles: true }));
+  });
+  await expect(sheet.getByText(/Die Datei ist zu gro(ß|ss)\. Bis 20 MB gehen\./)).toBeVisible();
+  await expect(sheet.getByRole('button', { name: 'Speichern' })).toBeHidden();
+
+  await file.setInputFiles({ name: 'nachricht.mp3', mimeType: 'audio/mpeg', buffer: mp3 });
+  await sheet.getByRole('button', { name: 'Speichern' }).click();
+  await expect(page.locator('.voice').getByRole('heading', { name: 'Erzählt' })).toBeVisible();
+  await removeRecording(page);
+});
+
+test('Name and photo change later; a refused photo costs no unsaved recording', async ({ page }) => {
+  await page.goto(recipe);
+  let sheet = await openRecorder(page);
+  await sheet.getByLabel('Audiodatei wählen').setInputFiles({ name: 'a.mp3', mimeType: 'audio/mpeg', buffer: mp3 });
+  await sheet.getByRole('button', { name: 'Speichern' }).click();
+  await expect(page.locator('.voice')).toHaveCount(1);
+
+  // A second recording that is not saved yet.
+  sheet = await openRecorder(page);
+  await startRecording(sheet, '0:03');
+  await sheet.getByRole('button', { name: 'Fertig' }).click();
+  await sheet.getByRole('button', { name: 'Abbrechen' }).click();
+
+  const edit = page.getByRole('dialog', { name: 'Aufnahme bearbeiten' });
+  await page.getByRole('button', { name: 'Aufnahme bearbeiten' }).click();
+  await edit.getByLabel('Wer erzählt?').fill('Grossmutter');
+  await edit.locator('input[name=photo]').setInputFiles({ name: 'bild.svg', mimeType: 'image/svg+xml', buffer: Buffer.from('<svg/>') });
+  await edit.getByRole('button', { name: 'Speichern' }).click();
+  await expect(page.getByText('Das Foto ging nicht. Nimm ein anderes.')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Grossmutter erzählt' })).toBeVisible();
+
+  await page.reload();
+  sheet = await openRecorder(page);
+  await expect(sheet.getByText('Diese Aufnahme war noch nicht gespeichert.')).toBeVisible();
+  await sheet.getByRole('button', { name: 'Abbrechen' }).click();
+
+  // "Speichern" right after choosing waits for the small copy (js/app.js).
+  await page.getByRole('button', { name: 'Aufnahme bearbeiten' }).click();
+  await edit.locator('input[name=photo]').setInputFiles({ name: 'foto.png', mimeType: 'image/png', buffer: png });
+  await edit.getByRole('button', { name: 'Speichern' }).click();
+  await expect(page.locator('.voice .avatar__photo')).toHaveAttribute('style', /[0-9a-f]{32}\.jpg/);
+  await removeRecording(page);
+});
+
+test('A refresh in place keeps a paused recording; another recipe never gets it', async ({ page }) => {
+  await page.goto(recipe);
+  const sheet = await openRecorder(page);
+  await startRecording(sheet, '0:03');
+  await sheet.getByRole('button', { name: 'Abbrechen' }).click();
+  await enhancedLoad(page, recipe);
+  const box = page.locator('[data-recorder]');
+  await expect(box).toHaveAttribute('data-state', 'paused');
+  await expect(await openRecorder(page)).toContainText('Fertig');
+  await page.getByRole('dialog', { name: 'Stimme aufnehmen' }).getByRole('button', { name: 'Abbrechen' }).click();
+
+  await enhancedLoad(page, '/recipe/red-shakshuka');
+  await expect.poll(() => liveTracks(page)).toBe(0);
+  await expect(box).toHaveAttribute('data-state', 'idle');
+  expect(await page.locator('[data-recorder-file]').evaluate((f: HTMLInputElement) => f.files!.length)).toBe(0);
+
+  await enhancedLoad(page, recipe);
+  await expect(box).toHaveAttribute('data-state', 'done');
+});
+
+test('Two quick taps start one recording, and none starts behind a closed sheet', async ({ page }) => {
+  await page.goto(recipe);
+  let sheet = await openRecorder(page);
+  await page.evaluate(() => { (window as unknown as Mic).askFor = 400; });
+  await sheet.getByRole('button', { name: 'Aufnehmen', exact: true }).evaluate((b: HTMLButtonElement) => { b.click(); b.click(); });
+  await expect(page.locator('[data-recorder]')).toHaveAttribute('data-state', 'recording');
+  expect(await liveTracks(page)).toBe(1);
+  await sheet.getByRole('button', { name: 'Fertig' }).click();
+  await expect.poll(() => liveTracks(page)).toBe(0);
+  await sheet.getByRole('button', { name: 'Neu aufnehmen' }).click();
+
+  // The browser still asks for the microphone when the sheet is closed.
+  await sheet.getByRole('button', { name: 'Aufnehmen', exact: true }).click();
+  await sheet.getByRole('button', { name: 'Abbrechen' }).click();
+  await page.waitForTimeout(800);
+  expect(await liveTracks(page)).toBe(0);
+  sheet = await openRecorder(page);
+  await expect(page.locator('[data-recorder]')).not.toHaveAttribute('data-state', 'recording');
+});
+
+test('The fifth recording is dropped from the device too, once stored', async ({ page }) => {
+  await page.goto(recipe);
+  for (let n = 1; n <= 4; n++) {
+    const sheet = await openRecorder(page);
+    await sheet.getByLabel('Audiodatei wählen').setInputFiles({ name: 'a.mp3', mimeType: 'audio/mpeg', buffer: mp3 });
+    await sheet.getByRole('button', { name: 'Speichern' }).click();
+    await expect(page.locator('.voice')).toHaveCount(n);
+  }
+  const sheet = await openRecorder(page);
+  await startRecording(sheet, '0:03');
+  await sheet.getByRole('button', { name: 'Fertig' }).click();
+  await sheet.getByRole('button', { name: 'Speichern' }).click();
+  await expect(page.locator('.voice')).toHaveCount(5);
+  await expect(page.locator('[data-recorder]')).toHaveCount(0);
+
+  for (let left = 4; left >= 0; left--) await removeRecording(page, left);
+  await page.reload();
+  await openRecorder(page);
+  await expect(page.locator('[data-recorder]')).toHaveAttribute('data-state', 'idle');
 });

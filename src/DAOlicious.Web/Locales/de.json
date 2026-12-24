@@ -1230,6 +1230,7 @@
   "Recipe.Voice.Problem.Type": "Diese Datei geht nicht. M4A, MP3, OGG und WebM gehen.",
   "Recipe.Voice.Problem.Storage": "Der Speicher für Aufnahmen ist voll. Lösche alte, dann geht es wieder.",
   "Recipe.Voice.Problem.Photo": "Das Foto ging nicht. Die Aufnahme ist da.",
+  "Recipe.Voice.Problem.PhotoChange": "Das Foto ging nicht. Nimm ein anderes.",
   "Recipe.Gallery": "Eure Fotos",
   "Recipe.Gallery.Open": "Foto gross anzeigen",
   "Recipe.Gallery.MakeCover": "Als Rezeptbild",

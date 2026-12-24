@@ -26,6 +26,12 @@ public static class RecipeVoiceEndpoints
     /// <summary>Value of <see cref="Param"/> once a recording is stored: the device drops its own copy.</summary>
     public const string Saved = "saved";
 
+    /// <summary>The recording is stored, but its photo was not.</summary>
+    public const string SavedWithoutPhoto = "foto";
+
+    /// <summary>The new photo of a recording that was there already was not stored.</summary>
+    public const string PhotoNotChanged = "foto-wechsel";
+
     /// <summary>Anchor of the recordings on the recipe page.</summary>
     public const string Anchor = "voices";
 
@@ -54,14 +60,14 @@ public static class RecipeVoiceEndpoints
                 return Back(id, null);
             }
 
-            var (problem, photo) = SavePhoto(form, voices);
+            var (refused, photo) = SavePhoto(form, voices);
             extras.ChangeVoice(id, file, v => v with { By = VoiceRecording.CleanName(form["by"]), Photo = photo ?? v.Photo });
             if (photo is not null)
             {
                 voices.DeletePhoto(voice.Photo);
             }
 
-            return Back(id, problem);
+            return Back(id, refused ? PhotoNotChanged : null);
         }).WithMetadata(new RequestSizeLimitAttribute(RecipePhotoStore.MaxFileBytes + (1024 * 1024)));
 
         _ = app.MapPost(DeletePath, (IFormCollection form, RecipeExtrasStore extras, RecipeVoiceStore voices) =>
@@ -110,22 +116,28 @@ public static class RecipeVoiceEndpoints
         }
 
         // A photo that does not work never costs the recording: it can be added again.
-        var (problem, photo) = SavePhoto(form, voices);
-        _ = int.TryParse(form["seconds"], System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var seconds);
-        extras.AddVoice(id, new VoiceRecording(name, today, seconds, VoiceRecording.CleanName(form["by"]), photo));
-        return problem ?? Saved;
+        var (refused, photo) = SavePhoto(form, voices);
+        extras.AddVoice(id, new VoiceRecording(name, today, VoiceRecording.CleanName(form["by"]), photo));
+        return refused ? SavedWithoutPhoto : Saved;
     }
 
-    private static (string? Problem, string? Name) SavePhoto(IFormCollection form, RecipeVoiceStore voices)
+    private static (bool Refused, string? Name) SavePhoto(IFormCollection form, RecipeVoiceStore voices)
     {
         if (form.Files.GetFile("photo") is not { Length: > 0 } file)
         {
-            return (null, null);
+            return (false, null);
         }
 
-        using var content = file.OpenReadStream();
-        var (result, name) = voices.SavePhoto(content, file.Length);
-        return (StepPhotoEndpoints.Problem(result) is null ? null : "foto", name);
+        try
+        {
+            using var content = file.OpenReadStream();
+            var name = voices.SavePhoto(content, file.Length).Name;
+            return (name is null, name);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            return (true, null);
+        }
     }
 
     private static IResult Back(string id, string? result) =>

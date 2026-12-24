@@ -36,6 +36,8 @@ no speech service.
 - **The browser's speech recognition**: Safari has no way to demand recognition on the device.
 
 ## Consequences
-- The daily backup grows by up to 100 MB per household.
+- The daily backup grows by up to 100 MB for each household.
+- All households share one volume, so their limits together can exceed it. A recording is refused
+  once less than 200 MB would stay free (`RecipeVoiceStore.KeepFreeBytes`).
 - Writing a told recipe down needs a model on the phone; its accuracy for German and Swiss
   German has to be measured before it is built.

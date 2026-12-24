@@ -4,7 +4,9 @@
 //  - Every few seconds the part recorded so far goes into IndexedDB, on this device only. It is
 //    dropped once the server has stored the recording; until then a closed app, a call or a lost
 //    connection costs nothing: the sheet offers it again.
-//  - Closing the sheet pauses, leaving the page ends the recording and frees the microphone.
+//  - Closing the sheet pauses, leaving the recipe ends the recording and frees the microphone.
+//  - [data-voice-of] names household and recipe. Parts are kept under that name, so neither another
+//    recipe nor another household on this device is ever offered them.
 (() => {
     const $ = (sel, root) => root.querySelector(sel);
     const partMs = 2000;
@@ -15,7 +17,7 @@
     let opened = null;
     const database = () => opened ??= new Promise((resolve, reject) => {
         const request = indexedDB.open('dao-voice', 1);
-        request.onupgradeneeded = () => request.result.createObjectStore('parts', { keyPath: ['recipe', 'n'] });
+        request.onupgradeneeded = () => request.result.createObjectStore('parts', { keyPath: ['of', 'n'] });
         request.onsuccess = () => resolve(request.result);
         request.onerror = () => { opened = null; reject(request.error); };
     });
@@ -28,16 +30,22 @@
             store.transaction.onabort = () => reject(store.transaction.error);
         });
     };
-    const allOf = recipe => IDBKeyRange.bound([recipe], [recipe, []]);
+    const allOf = of => IDBKeyRange.bound([of], [of, []]);
     // Without storage (private mode, full device) the recording still works, only unprotected.
     const quietly = promise => promise.catch(() => null);
-    const drop = recipe => quietly(inParts('readwrite', store => store.delete(allOf(recipe))));
+    const drop = of => quietly(inParts('readwrite', store => store.delete(allOf(of))));
 
-    // The recording under way: one at a time, on the page it was started on.
+    // The recording under way: one at a time, for the recipe it was started on.
     let take = null;
+    let starting = false;
+    let finished = null; // { box, of } whose form holds a recording that is not saved yet
     const clock = seconds => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`;
-
     const elapsed = () => take.before + (take.since ? (performance.now() - take.since) / 1000 : 0);
+    const shownOf = () => $('[data-voice-of]', document)?.dataset.voiceOf;
+    const maxBytes = box => Number(box.dataset.maxBytes);
+
+    const canRecord = () => typeof MediaRecorder === 'function' && !!navigator.mediaDevices?.getUserMedia;
+    const isOpen = box => box.isConnected && box.closest('[popover]').matches(':popover-open');
 
     const show = (box, state) => {
         box.dataset.state = state;
@@ -46,12 +54,11 @@
         $('[data-recorder-live]', box).hidden = state === 'done' || !canRecord();
         $('[data-recorder-result]', box).hidden = state !== 'done';
     };
+    const showTime = (box, seconds) => { $('[data-recorder-time]', box).textContent = clock(seconds); };
     const say = (box, text) => { $('[data-recorder-status]', box).textContent = text ?? ''; };
 
-    const canRecord = () => typeof MediaRecorder === 'function' && !!navigator.mediaDevices?.getUserMedia;
-
     // Shows a finished recording and puts it into the form.
-    const finish = (box, blob, seconds) => {
+    const finish = (box, of, blob) => {
         const extension = blob.type.includes('mp4') ? 'm4a' : 'webm';
         const files = new DataTransfer();
         files.items.add(blob instanceof File ? blob : new File([blob], `aufnahme.${extension}`, { type: blob.type }));
@@ -62,59 +69,81 @@
         blob.arrayBuffer().then(bytes => {
             preview.src = URL.createObjectURL(new Blob([bytes], { type: blob.type.startsWith('audio/') ? blob.type : '' }));
         });
-        const field = $('[data-voice-seconds]', box.closest('form'));
-        const put = value => { if (field && Number.isFinite(value)) field.value = String(Math.round(value)); };
-        put(seconds ?? 0);
-        // The file's own length counts: a chosen one has no other, and a recovered one ends with its last stored part.
-        preview.addEventListener('loadedmetadata', () => put(preview.duration), { once: true });
+        finished = { box, of };
         show(box, 'done');
     };
 
-    const awake = async () => {
-        try { return await navigator.wakeLock?.request('screen'); } catch { return null; }
+    const clear = box => {
+        finished = null;
+        $('[data-recorder-preview]', box).pause();
+        $('[data-recorder-file]', box).value = '';
+        showTime(box, 0);
+        say(box, '');
+        show(box, 'idle');
     };
 
-    const start = async (box, recipe) => {
+    // The system lets the screen sleep again whenever the app was in the background.
+    const keepAwake = async now => {
+        let lock = null;
+        try { lock = await navigator.wakeLock?.request('screen'); } catch { /* the screen may sleep */ }
+        if (take === now) now.wake = lock;
+        else lock?.release();
+    };
+
+    const start = async (box, of) => {
+        if (starting) return;
+        starting = true;
         say(box, '');
-        let stream;
+        let stream = null;
         try {
             stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, autoGainControl: true, noiseSuppression: true } });
+            // Closed or gone to another recipe while the browser asked: never record unseen.
+            const wanted = () => isOpen(box) && shownOf() === of;
+            if (wanted()) await drop(of);
+            if (wanted()) record(box, of, stream);
         } catch {
             say(box, box.dataset.textDenied);
-            return;
+        } finally {
+            starting = false;
+            if (take?.stream !== stream) stream?.getTracks().forEach(t => t.stop());
         }
-        // Gone or started twice while the browser asked for permission.
-        if (take || !box.isConnected) { stream.getTracks().forEach(t => t.stop()); return; }
-        await drop(recipe);
+    };
+
+    const record = (box, of, stream) => {
         const mimeType = types.find(t => MediaRecorder.isTypeSupported(t));
         const recorder = new MediaRecorder(stream, { mimeType, audioBitsPerSecond: 64000 });
         const parts = [];
-        const now = take = { box, recipe, stream, recorder, before: 0, since: performance.now(), wake: null, timer: 0 };
+        let size = 0;
+        const now = { box, of, stream, recorder, before: 0, since: performance.now(), wake: null, timer: 0 };
         recorder.ondataavailable = e => {
             if (!e.data.size) return;
             parts.push(e.data);
-            quietly(inParts('readwrite', store => store.put({ recipe, n: parts.length, data: e.data, type: recorder.mimeType, seconds: now.length ?? elapsed() })));
+            size += e.data.size;
+            quietly(inParts('readwrite', store => store.put({ of, n: parts.length, data: e.data, type: recorder.mimeType })));
+            // A browser may record at a higher rate than asked: end while the file can still be stored.
+            if (size > maxBytes(box) * 0.95) stop(now);
         };
         recorder.onstop = () => {
             stream.getTracks().forEach(t => t.stop());
-            if (box.isConnected && parts.length) finish(box, new Blob(parts, { type: recorder.mimeType }), now.length);
-            else if (box.isConnected) show(box, 'idle');
+            // Another recipe's form by now: the parts on the device wait for this one.
+            if (!box.isConnected || shownOf() !== of) return;
+            if (parts.length) finish(box, of, new Blob(parts, { type: recorder.mimeType }));
+            else show(box, 'idle');
         };
         // A call or another app took the microphone: keep what there is.
         stream.getAudioTracks()[0].onended = () => stop(now);
         recorder.start(partMs);
+        take = now;
         show(box, 'recording');
         now.timer = setInterval(() => {
-            $('[data-recorder-time]', box).textContent = clock(elapsed());
+            showTime(box, elapsed());
             if (elapsed() >= Number(box.dataset.maxSeconds)) stop(now);
         }, 250);
-        now.wake = await awake();
-        if (take !== now) now.wake?.release();
+        keepAwake(now);
     };
 
     const stop = which => {
         if (!which || take !== which) return;
-        which.length = elapsed();
         clearInterval(which.timer);
         which.wake?.release();
         take = null;
@@ -138,30 +167,34 @@
 
     // Wiring ------------------------------------------------------------------------
     const boxOf = el => el instanceof Element ? el.closest('[data-recorder]') : null;
-    const recipeOf = box => box.closest('[data-voice-sheet]')?.dataset.voiceSheet ?? '';
 
     document.addEventListener('click', e => {
         const box = boxOf(e.target);
         if (!box) return;
         if (e.target.closest('[data-recorder-toggle]')) {
-            if (!take) start(box, recipeOf(box));
+            if (!take) start(box, shownOf());
             else if (take.recorder.state === 'recording') pause();
             else resume();
         } else if (e.target.closest('[data-recorder-stop]')) {
             stop(take);
         } else if (e.target.closest('[data-recorder-again]')) {
-            $('[data-recorder-preview]', box).pause();
-            $('[data-recorder-file]', box).value = '';
-            $('[data-recorder-time]', box).textContent = clock(0);
-            say(box, '');
-            show(box, 'idle');
+            clear(box);
         }
     });
 
     document.addEventListener('change', e => {
         const input = e.target;
         if (!(input instanceof HTMLInputElement) || !input.files) return;
-        if (input.matches('[data-recorder-file]') && input.files.length) finish(boxOf(input), input.files[0]);
+        if (input.matches('[data-recorder-file]') && input.files.length) {
+            const box = boxOf(input);
+            if (input.files[0].size > maxBytes(box)) {
+                clear(box);
+                say(box, box.dataset.textLarge);
+            } else {
+                say(box, '');
+                finish(box, shownOf(), input.files[0]);
+            }
+        }
         input.closest('.voice__photo')?.toggleAttribute('data-chosen', input.files.length > 0);
     });
 
@@ -170,32 +203,48 @@
         if (e.newState === 'closed' && take && e.target.contains?.(take.box)) pause();
     }, true);
 
-    // Another app comes to the front, and this one may never be opened again.
     document.addEventListener('visibilitychange', () => {
-        if (document.hidden && take?.recorder.state === 'recording') take.recorder.requestData();
+        if (take?.recorder.state !== 'recording') return;
+        // Another app comes to the front, and this one may never be opened again.
+        if (document.hidden) take.recorder.requestData();
+        else keepAwake(take);
     });
 
+    // After every page change and refresh: the server's markup knows nothing of the state here.
     const init = async () => {
-        if (take && !take.box.isConnected) stop(take);
-        const sheet = $('[data-voice-sheet]', document);
-        const box = sheet && $('[data-recorder]', sheet);
-        if (!box || take?.box === box) return;
-        const recipe = sheet.dataset.voiceSheet;
-        if (sheet.hasAttribute('data-voice-stored')) {
-            sheet.removeAttribute('data-voice-stored');
+        const mark = $('[data-voice-of]', document);
+        const of = mark?.dataset.voiceOf;
+        const box = $('[data-recorder]', document);
+        if (take && (take.of !== of || take.box !== box)) stop(take);
+        if (!mark) return;
+        const stored = mark.hasAttribute('data-voice-stored');
+        if (stored) {
+            mark.removeAttribute('data-voice-stored');
+            finished = null;
+            // The next voice may be someone else's: name and photo start empty again.
+            const form = box?.closest('form');
+            form?.reset();
+            form?.querySelector('[data-chosen]')?.removeAttribute('data-chosen');
             // Out of the address first: opening it again must not drop a newer recording.
             const url = new URL(location.href);
             url.searchParams.delete('voice');
             history.replaceState(history.state, '', url);
-            await drop(recipe);
+            await drop(of);
         }
-        $('[data-recorder-file]', box).value = '';
-        say(box, '');
-        show(box, 'idle');
-        const parts = await quietly(inParts('readonly', store => store.getAll(allOf(recipe))));
-        if (!parts?.length || !box.isConnected || box.dataset.state !== 'idle' || take) return;
-        const last = parts[parts.length - 1];
-        finish(box, new Blob(parts.map(p => p.data), { type: last.type }), last.seconds);
+        if (!box?.isConnected || shownOf() !== of) return;
+        if (take) {
+            show(box, take.recorder.state === 'recording' ? 'recording' : 'paused');
+            showTime(box, elapsed());
+            return;
+        }
+        if (finished?.box === box && finished.of === of && $('[data-recorder-file]', box).files.length) {
+            show(box, 'done');
+            return;
+        }
+        clear(box);
+        const parts = await quietly(inParts('readonly', store => store.getAll(allOf(of))));
+        if (!parts?.length || !box.isConnected || shownOf() !== of || box.dataset.state !== 'idle' || take || starting) return;
+        finish(box, of, new Blob(parts.map(p => p.data), { type: parts[0].type }));
         say(box, box.dataset.textFound);
     };
 

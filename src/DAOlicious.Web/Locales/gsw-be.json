@@ -1230,6 +1230,7 @@
   "Recipe.Voice.Problem.Type": "Die Datei geit nid. M4A, MP3, OGG u WebM göh.",
   "Recipe.Voice.Problem.Storage": "Dr Spicher für Ufnahme isch voll. Lösch auti, de geits wieder.",
   "Recipe.Voice.Problem.Photo": "Ds Föteli isch nid gange. D Ufnahm isch da.",
+  "Recipe.Voice.Problem.PhotoChange": "Ds Foti isch nid gange. Nimm es angers.",
   "Recipe.Gallery": "Euji Fotos",
   "Recipe.Gallery.Open": "Foto gross zeige",
   "Recipe.Gallery.MakeCover": "Aus Rezäptbiud",

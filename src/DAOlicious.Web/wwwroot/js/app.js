@@ -307,6 +307,19 @@
     });
     document.addEventListener('focusout', e => sendTypedDate(e.target));
 
+    // "Save" right after choosing a photo waits for the small copy, else the full-size file would go out.
+    const shrinking = new Map(); // form -> photos still being made smaller
+    window.addEventListener('submit', async e => {
+        const pending = shrinking.get(e.target);
+        if (!pending) return;
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        if (pending.asked) return;
+        pending.asked = true;
+        await pending;
+        if (e.target.isConnected) e.target.requestSubmit(e.submitter);
+    }, true);
+
     document.addEventListener('change', async e => {
         const form = e.target instanceof Element ? e.target.closest('form[data-autosubmit]') : null;
         if (typedDates.has(e.target)) typedDates.set(e.target, true);
@@ -318,9 +331,13 @@
         if (!input) return;
         if (input.hasAttribute('data-resize') && window.DataTransfer) {
             input.closest('label')?.setAttribute('aria-busy', 'true'); // the form itself is marked on submit
+            const owner = input.form;
+            const work = Promise.all([...input.files].map(file => shrink(file, Number(input.dataset.resize) || maxSide)));
+            if (owner) shrinking.set(owner, work);
             const files = new DataTransfer();
-            for (const file of input.files) files.items.add(await shrink(file, Number(input.dataset.resize) || maxSide));
+            for (const file of await work) files.items.add(file);
             input.files = files.files;
+            if (owner) shrinking.delete(owner);
             input.closest('label')?.removeAttribute('aria-busy');
         }
         input.closest('form[data-upload]')?.requestSubmit();

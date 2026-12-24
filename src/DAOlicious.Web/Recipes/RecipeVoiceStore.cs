@@ -8,7 +8,9 @@ namespace DAOlicious.Web.Recipes;
 /// ADR 0091): files in <c>recipe-voices/</c> in the household's own folder, so another household
 /// never reaches them and they go with the household. Named by <see cref="VoiceRecording"/>.
 /// </summary>
-public sealed partial class RecipeVoiceStore(HouseholdFolder household)
+/// <param name="household">The household's own folder.</param>
+/// <param name="freeBytes">Free space where a folder lies; tests stand in for the drive.</param>
+public sealed partial class RecipeVoiceStore(HouseholdFolder household, Func<string, long>? freeBytes = null)
 {
     /// <summary>Folder name in the household's folder (also in the backup).</summary>
     public const string FolderName = "recipe-voices";
@@ -25,7 +27,16 @@ public sealed partial class RecipeVoiceStore(HouseholdFolder household)
     /// <summary>Most bytes the household's recordings may use on the 1 GB volume (about 3.5 hours).</summary>
     public const long MaxTotalBytes = 100L * 1024 * 1024;
 
+    /// <summary>
+    /// Free space recordings never touch: every household writes to the same volume, and a full one
+    /// would stop all of them from saving anything.
+    /// </summary>
+    public const long KeepFreeBytes = 200L * 1024 * 1024;
+
+    private const string PartSuffix = ".part";
+
     private readonly Lock _gate = new();
+    private readonly Func<string, long> _freeBytes = freeBytes ?? (folder => new DriveInfo(folder).AvailableFreeSpace);
     private readonly RecipePhotoStore _photos = new(household.PathOf(FolderName));
 
     /// <summary>Folder holding the files.</summary>
@@ -50,16 +61,31 @@ public sealed partial class RecipeVoiceStore(HouseholdFolder household)
         lock (_gate)
         {
             _ = Directory.CreateDirectory(Folder);
-            if (new DirectoryInfo(Folder).EnumerateFiles().Sum(f => f.Length) + length > MaxTotalBytes)
+            if (new DirectoryInfo(Folder).EnumerateFiles().Sum(f => f.Length) + length > MaxTotalBytes
+                || _freeBytes(Folder) - length < KeepFreeBytes)
             {
                 return (RecipePhotoStore.SaveResult.StoreFull, null);
             }
 
             // Straight to disk: the machine has little memory, and a long story is many megabytes.
+            // Under its name only once complete: a broken-off copy would count towards the limit for ever.
             var name = $"{Guid.NewGuid():N}.{extension}";
-            using var file = File.Create(Path.Combine(Folder, name));
-            file.Write(head[..read]);
-            content.CopyTo(file);
+            var part = Path.Combine(Folder, name + PartSuffix);
+            try
+            {
+                using (var file = File.Create(part))
+                {
+                    file.Write(head[..read]);
+                    content.CopyTo(file);
+                }
+
+                File.Move(part, Path.Combine(Folder, name));
+            }
+            finally
+            {
+                File.Delete(part);
+            }
+
             return (RecipePhotoStore.SaveResult.Saved, name);
         }
     }
@@ -93,6 +119,27 @@ public sealed partial class RecipeVoiceStore(HouseholdFolder household)
 
     /// <summary>Deletes a photo that was replaced.</summary>
     public void DeletePhoto(string? name) => _photos.Delete(name);
+
+    /// <summary>
+    /// After a restore (the ZIP holds no recordings): keeps every recording whose file is still here,
+    /// also those newer than the ZIP, and drops entries of the ZIP whose file is gone.
+    /// </summary>
+    public void KeepAfterRestore(IReadOnlyDictionary<string, RecipeExtras> before, RecipeExtrasStore extras)
+    {
+        ArgumentNullException.ThrowIfNull(before);
+        ArgumentNullException.ThrowIfNull(extras);
+        var restored = extras.GetAll();
+        foreach (var id in before.Keys.Union(restored.Keys, StringComparer.Ordinal).ToList())
+        {
+            var old = before.GetValueOrDefault(id)?.Voices ?? [];
+            var now = restored.GetValueOrDefault(id)?.Voices ?? [];
+            var kept = now.UnionBy(old, v => v.File, StringComparer.Ordinal).Where(v => Find(v.File) is not null).ToList();
+            if (!kept.SequenceEqual(now))
+            {
+                extras.SetVoices(id, kept);
+            }
+        }
+    }
 
     /// <summary>
     /// Type from the first bytes, never from the file name or the browser's claim: what browsers

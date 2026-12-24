@@ -83,10 +83,9 @@ public sealed record StepPhoto(int Step, string Photo);
 /// <summary>Someone telling a recipe aloud (docs/features/family-voices.md).</summary>
 /// <param name="File">Audio file name in <c>RecipeVoiceStore</c>.</param>
 /// <param name="On">Day it was added.</param>
-/// <param name="Seconds">Length as the browser measured it; 0 when it could not.</param>
 /// <param name="By">Who tells it; null when nobody was named.</param>
 /// <param name="Photo">Photo of that person, a file in <c>RecipeVoiceStore</c>; null when none.</param>
-public sealed record VoiceRecording(string File, DateOnly On, int Seconds = 0, string? By = null, string? Photo = null)
+public sealed record VoiceRecording(string File, DateOnly On, string? By = null, string? Photo = null)
 {
     /// <summary>Longest name kept.</summary>
     public const int MaxNameLength = 60;
