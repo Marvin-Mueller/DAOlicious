@@ -11,8 +11,14 @@ import pytest
 from daolicious_ingest import import_draft, own_version
 from daolicious_ingest.llm_variant import Change, WrittenVariant
 from daolicious_ingest.own_version import UnknownRecipeError, diff_lines
+from daolicious_ingest.variant_refresh import (
+    refresh_variants,
+    stale_variants,
+)
 from daolicious_ingest.write_db import add_membership, create_schema, upsert_recipe
-from daolicious_ingest.write_variant import refresh_variants, stale_variants, write_variant
+from daolicious_ingest.write_variant import (
+    write_variant,
+)
 
 NOW = "2026-12-09T10:00:00+00:00"
 LINES = ["500 g Kartoffeln", "200 ml Sahne", "1 Prise Salz"]

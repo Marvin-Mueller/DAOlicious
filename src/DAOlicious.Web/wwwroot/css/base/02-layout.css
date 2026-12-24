@@ -1,0 +1,101 @@
+/* ---------------------------------------------------------------------------
+   Layout: top bar, content column, bottom tab bar (phone)
+--------------------------------------------------------------------------- */
+.topbar {
+    position: sticky;
+    top: 0;
+    z-index: var(--z-bar);
+    padding-top: env(safe-area-inset-top);
+    background: var(--color-bg);
+    box-shadow: var(--shadow-bar);
+}
+
+.topbar__inner {
+    max-width: var(--page-max);
+    margin: 0 auto;
+    height: var(--topbar-h);
+    padding: 0 var(--gutter);
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+}
+
+.brand {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    color: var(--color-text);
+    min-height: var(--tap-min);
+}
+.brand:hover { color: var(--color-text); }
+.brand__logo { width: 1.5rem; height: 1.5rem; color: var(--color-accent); }
+.brand__name {
+    font: var(--type-headline);
+    font-family: var(--font-display);
+    letter-spacing: var(--tracking-display);
+}
+
+.main {
+    max-width: var(--page-max);
+    margin: 0 auto;
+    padding: var(--space-4) var(--gutter) calc(var(--tabbar-space) + var(--space-8));
+}
+
+/* Text and form pages keep a reading width even on wide screens. */
+.narrow { max-width: var(--content-max); }
+
+.verdict-panel__info {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    margin-left: var(--space-2);
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+.verdict-panel__info .icon { width: 1rem; height: 1rem; }
+.verdict-panel__info:first-child { margin-left: 0; }
+
+/* Navigation items (shared by top nav and tab bar) */
+.nav-item {
+    display: flex;
+    align-items: center;
+    color: var(--color-text-2);
+    font-weight: var(--weight-medium);
+    transition: color var(--dur-fast) var(--ease);
+}
+.nav-item:hover { color: var(--color-text); }
+.nav-item.active { color: var(--color-text); font-weight: var(--weight-strong); }
+
+/* Bottom tab bar: phones. A floating, fully round glass bar like the recipe page's action dock
+   (shape and glass: css/glass.css). */
+.tabbar {
+    position: fixed;
+    inset: auto var(--dock-lift) calc(env(safe-area-inset-bottom) + var(--dock-lift));
+    z-index: var(--z-bar);
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+    gap: 2px;
+    max-width: var(--content-max);
+    height: var(--tabbar-h);
+    margin-inline: auto;
+}
+.tabbar .nav-item {
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px;
+    font: var(--type-tab);
+}
+.tabbar .nav-item__icon { width: 1.5rem; height: 1.5rem; }
+/* Every area switched off (ADR 0078), or a sub-page that hides the bar (css/shell.css): no room
+   kept for it, neither below the page nor under toasts and scrolled-to fields. */
+@media (max-width: 47.99rem) {
+    html:has(.tabbar--sub) { --tabbar-space: calc(2 * var(--dock-lift) + env(safe-area-inset-bottom)); }
+    .main:not(:has(~ .tabbar:not(.tabbar--sub))) { padding-bottom: calc(env(safe-area-inset-bottom) + var(--space-8)); }
+}
+
+@media (min-width: 48rem) {
+    html { scroll-padding-bottom: 0; }
+    .main { padding-bottom: var(--space-16); }
+}
