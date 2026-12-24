@@ -68,6 +68,12 @@ from daolicious_ingest.write_db import create_schema, upsert_recipe
         ("Himbeeren für Eis, gefroren", "frozen"),
         ("Weißwein", "drinks"),
         ("Baguette", "bakery"),
+        ("Fettuccine", "pantry"),
+        ("Pappardelle", "pantry"),
+        ("Linguine", "pantry"),
+        ("Kritharaki", "pantry"),
+        ("Knöpfli", "chilled"),
+        ("Glutenfreie Ravioli ohne Weizenstärke", "chilled"),
         ("Hafer-Kochcreme", "chilled"),  # the knowledge base's oat cream substitute
         ("Hafermilch", "chilled"),  # like "Haferdrink", not next to the milk
         ("Glutenfreier Reis", "pantry"),  # "-freier" must not reach the stem "eier"
