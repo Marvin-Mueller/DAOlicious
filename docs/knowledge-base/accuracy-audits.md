@@ -24,7 +24,7 @@ the numbers can be compared. Run by the idea agent as core source C1
 ## Gold set
 
 The audits above sample real recipes once; the gold set keeps a fixed yardstick in CI.
-`tests/DAOlicious.Ingest.Cli.Tests/Golden/accuracy-gold.json` holds 204 own short recipes
+`tests/DAOlicious.Ingest.Cli.Tests/Golden/accuracy-gold.json` holds 209 own short recipes
 (Swiss, German, Mediterranean, Asian, Indian, Mexican, baking, breakfast, drinks): per line
 the canonical name, the structural role, every flag a careful person expects (including what
 depends on the product, "check label") and the line as a recipe writes it, with amounts,

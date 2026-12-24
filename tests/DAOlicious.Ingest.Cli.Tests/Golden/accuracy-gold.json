@@ -3813,6 +3813,22 @@
     "knoblauch|s||1 Knoblauchzehe, gehackt",
     "basilikum|g||1 Handvoll Basilikum"
    ]
+  },
+  {
+   "id": "pfannkuchen-bei-bedarf-glutenfrei",
+   "title": "Pfannkuchen mit Zimtzucker",
+   "steps": [
+    "Mehl, Milch, Eier und Salz zu einem glatten Teig verrühren.",
+    "Butter in der Pfanne schmelzen und die Pfannkuchen darin backen.",
+    "Mit Zucker und Zimt bestreuen."
+   ],
+   "lines": [
+    "mehl|d|Gluten|250 g Mehl, bei Bedarf glutenfrei",
+    "milch|s|Milk,Lactose|500 ml Milch (evtl. laktosefrei)",
+    "ei|s|Egg|3 Eier",
+    "butter|s|Milk,Lactose|40 g Butter, auf Wunsch vegan",
+    "zucker|s||3 EL Zucker"
+   ]
   }
  ]
 }

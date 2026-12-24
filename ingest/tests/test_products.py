@@ -275,6 +275,7 @@ def test_fetch_treats_404_as_not_found():
 def _fake_score(recipe: dict) -> dict:
     lines = recipe["ingredients"]
     assert recipe["report_unknown"] is True
+    assert recipe["full_label"] is True
     assert {line["role"] for line in lines} == {"defining"}
     return {
         "flags": [

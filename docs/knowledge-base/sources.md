@@ -101,6 +101,7 @@
 | PLM | Read 2026-12-22: Planted, FAQ (eatplanted.com: pea, soy, sunflower and fungus protein; breaded products with wheat flour, traces of gluten in the others), Planted staff sheet for restaurants (peas, sunflower, oats; pulled and schnitzel with gluten) and product page "planted.schnitzel" (fungus protein, wheat flour). Quorn: entry [UNK]. |
 | GAM | Read 2026-12-22: rewe.de Lexikon "Wildfleisch" (game animals are wild boar, roe deer, deer, rabbit and hare, plus wild duck, pheasant and quail as game birds); srf.ch, A Point "Rehpfeffer" (shoulder marinated for days in red wine and wine vinegar); stayspiced.com "Voatsiperifery" (a wild-grown pepper); pharmawiki.ch "Hirschhornsalz" (ammonium hydrogen carbonate, made synthetically) | game by cut and dish (`wild-may-be-pork`): "Wild-" with a cut or dish is meat that may be pork, a named animal ("Rehgulasch", "Wildgulasch vom Hirsch") settles it. Cuts of roe deer, deer and wild boar take the list entry of that animal instead of a bare "Filet" or "Schnitzel". "Rehpfeffer" and "Hirschpfeffer" stay out because of the marinade; "Wildpfeffer" is a stew or a pepper, so its meat depends on the product. Hartshorn salt holds nothing of the deer |
 | ICE | Read 2026-12-23: Verbraucherzentrale, "Qualität von Speiseeis ist in der Eisdiele oft schwer zu erkennen" (German guidelines for ice cream: Milcheis at least 70 % milk, Cremeeis with milk and egg, Fruchteis only at least 20 % fruit, sorbet without milk or milk components); Open Food Facts 4017194489029, Schrozberger Milchbauern "Erdbeer-Eis" (strawberry, cream, skimmed milk, skimmed milk powder, egg yolk); lecker.de, "Spaghetti-Eis" (vanilla ice cream, cream, strawberries, white chocolate); Wikipedia (en) "Stracciatella" (ice cream with chocolate, cheese, soup) and "Stracciatella (soup)" (egg and grated Parmesan) | ice cream named after a flavour (`fruit-ice-milk`): fruit and other flavours that name no milk may hold milk and egg, because the guideline sets only the share of fruit; Stracciatella and Spaghettieis hold milk; sorbet and Wassereis stay free. A flavour nobody listed ("Schlumpfeis") stays unchecked |
+| MAR | Read 2026-12-23: codecheck.info, "Marinierte Schweinenackensteaks" (Meisters and Feuerabend, mustard marinade: rapeseed oil, mustard; Feuerabend, herb marinade: spices with celery); fleisch24.at, "Bauchfleisch Steak mariniert" (six marinades and seasonings of a butcher: two with soy sauce and anchovy paste, declared as wheat, soy and fish, two with celery, two with no allergen); baumannshof.de, "Tofu mariniert" (soy sauce with wheat); Open Food Facts 0100743716432 (marinated chicken breast: mustard, sulphites), 4061458025171 and 4061458025218 (marinated prawns: rapeseed oil, garlic, paprika; the second with metabisulphite), 4010871001101 (marinated salmon with a mustard sauce); migros.ch 166002000000 (marinated chicken: only salt and spices) | what the marinade of bought meat, fish, seafood or tofu may hold when the line says only "mariniert" (`TraitMatcher.Marinades.cs`): mustard, celery, soy, gluten, wheat, nightshades, sulphites and, except for tofu, fish. All "depends on the product": products with none of them exist. Not when the line says "selbst mariniert", and not on a product's full ingredient list. A marinating step does not take it back, because free text cannot tell for sure that no bought marinade is meant. Vegetables, olives and cheese in a marinade are left out, as no source here covers them |
 
 ## Rules for new entries (`traits.json`)
 - "Contains" only if the product practically does not exist without the trait;
@@ -177,6 +178,18 @@ them, so the line must not become two lines with two amounts.
 - Split only when every part is known on its own; otherwise the line stays one name
   ("frische oder getrocknete Kräuter" is one food in two states). A name with an exact
   histamine entry or alias, or a neutral food, is never split.
+- A dough or a flour for either of two bakes ("Kuchenteig für Quiche oder Wähe") stays one food: the
+  choice is between the bakes, and no finished bake is offered. Only when that dough is the one food
+  before the "für": "glutenfreies Mehl oder Weizenmehl für Kuchen oder Brot" is split, and with "und"
+  or "mit" there the second flour is not cleared by the "glutenfrei" of the first. "Spätzle" are left
+  out ("Hefeteig für Spätzle oder Brot" is split), because their egg would stay without a way out. Only
+  bakes, bread and biscuits count as made from it: couscous, seitan, pasta or rusks behind the "oder"
+  are a food of their own, which "glutenfreies Mehl" does not clear. So are bread cubes, crispbread, ice
+  cream wafers and ready-made cakes: the word must be the bake itself, and in front of bread only a listed
+  word may stand (`FrontsOfBread`), in front of a cake a listed word (`FrontsOfCake`) or a food known to
+  hold no gluten ("Apfelkuchen"). A word nobody knows there keeps its gluten ("Oreotorte"). So does a word
+  that names the gluten itself ("Dinkelbrot", "Mischbrot", "Haferflockenkuchen", "Mehrkornkuchen",
+  "Zwiebacktorte"): nobody makes it from gluten-free flour.
 - One exception: when some parts are known but the whole name is not fully known
   ("tomate oder quorn"), the line is split anyway: the known parts are rated and their own
   swaps offered, no part is offered as a pick, and the line keeps the unknown gap of the other
@@ -354,6 +367,32 @@ pepper that are none (allspice, Sichuan, pink peppercorns) never take the pepper
 (`NotPepper`). Every new
 case goes with `H=` into the golden set, which runs through the real parser
 (`traits-golden.canonical.tsv`, regenerate with `DAO_UPDATE_GOLDEN=1 pytest tests/test_golden_canonical.py`).
+
+**Offered free-from words**: "Mehl, bei Bedarf glutenfrei" is ordinary flour. A free-from word next to
+"bei Bedarf", "evtl.", "ev.", "ggf.", "falls nötig", "notfalls", "optional", "wahlweise", "gerne", "nach/auf Wunsch", "auch" or
+"nicht" frees nothing (`OfferedFreeWords`), and neither does an offered "ohne ..." ("bei Bedarf ohne
+Nüsse"). In doubt it counts as offered. What stays free: "glutenfreies Mehl nach Bedarf", "Mehl,
+glutenfrei, nach Bedarf" and "Mehl nach Bedarf, glutenfrei" (the amount), "Nudeln (glutenfrei), bei Bedarf
+mehr", "Nudeln (glutenfrei, auch vegan)", and "evtl. vegane Butter" at the start of a line (the butter may be
+left out). In "Nudeln (glutenfrei, gerne auch vegan)" only the "vegan" is offered. A "nicht" ends at
+a comma: "Brot (nicht vegan, glutenfrei)" is gluten-free. Behind "oder", "/" or "bzw." the offer is an
+alternative: "Mehl oder ggf. glutenfreies Mehl" offers the gluten-free flour as a pick with its own load, but
+"normales oder evtl. glutenfreies Mehl" names one food and stays flour. Two free-from words with an offer
+behind "oder", "bzw.", "/", "alternativ" or "ersatzweise" are a choice, so neither is certain: "Butter (vegan oder
+evtl. laktosefrei)" is rated as butter. A bare "wahlweise" makes a choice only directly between the two words
+("Butter (vegan, wahlweise laktosefrei)"); behind a food it offers another kind, and "glutenfreie Nudeln, wahlweise
+vegan" stay gluten-free. Where one word includes the other, the weaker one is certain: vegetarian or vegan mince is
+rated and shown as vegetarian mince, plant or vegan milk as plant milk, vegan or egg-free mayonnaise as egg-free
+(`OfferedFreeWords.Shared.cs`). Behind its food such a word would also free the other foods of the line, so next to
+one both words go: "Hack (vegetarisch oder evtl. vegan) und 100 g Speck" is meat. Behind "und" the first one stays ("vegane und evtl. glutenfreie Kekse" are vegan). A shared first part keeps its
+meaning: "laktose- und evtl. glutenfreie Kekse" are lactose-free. Where it could be a food ("Weizen- und
+evtl. glutenfreie Nudeln"), it is read as that food, also in "milch- und evtl. glutenfreies Brot".
+Where an offered "ohne" (also "nicht ohne") ends is a guess, so such a line is read without the offered part, with a certain
+"ohne", and with one that ends at the next food; the strictest reading counts for histamine, lactose, traits and gap, and a
+swap settles only what it settles in each (`KnowledgeBase.Offers.cs`). So "Nudeln, evtl. ohne Knoblauch in Sahnesauce" has
+milk, and "Brot, bei Bedarf ohne Nüsse und Käse" too. The food named first behind the "ohne" is not rated. An offered pick keeps
+its word only when it is a single food: "Reis oder wahlweise veganer Reis und Speck" and "... veganer Reis-Käse" free nothing. Where the parser leaves a " / " in the name, the line
+stays one food, so that nothing only the line says is lost.
 
 A vegetable whose name says it was pickled ("eingelegte rote Zwiebeln", "Rote Bete, sauer eingelegt",
 "Mixed-Pickles") takes the list's group entry "Eingelegtes Gemüse" (`PickledVegetables.cs`), never the

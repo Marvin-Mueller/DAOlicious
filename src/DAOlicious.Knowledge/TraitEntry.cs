@@ -161,6 +161,9 @@ public sealed record TraitEntry(
     /// <summary>true = a meat word that names a plant or fish product in this line ("Tofu-<b>Hack</b>", "Lachs<b>steak</b>"). Set by the matcher, never in traits.json.</summary>
     public bool IsNoMeat { get; init; }
 
+    /// <summary>What the bought marinade of this food may hold; none for a food without one. Set by the matcher (TraitMatcher.Marinades.cs), never in traits.json.</summary>
+    public FoodTraits Marinade { get; init; }
+
     /// <summary>true = says something about the food itself; a guard entry and a coating do not.</summary>
     public bool States =>
         !Coating && !AllergensOpen && (Contains != FoodTraits.None || MayContain != FoodTraits.None || Lactose is not null);

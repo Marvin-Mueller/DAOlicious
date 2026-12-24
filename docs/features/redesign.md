@@ -23,8 +23,8 @@ The native app's frame (tab bar, bars, sheets, menus) is the system's own (ADR 0
    floating search, the recipe dock, the timer pill, and the cooking mode's top bar and back
    and next pill. Cards and reading text are never glass; the one exception is a small label
    on a photo (the chip on a photo card, the label on a photo tile, the caption of the today
-   card, "Foto ändern"). Toasts float too, but are opaque in their notice colour (glass toasts
-   are open, backlog row R11b). Tint and filter come from the `--glass-*` tokens; most rules
+   card, "Foto ändern"). Toasts with an action ("Rückgängig") are glass pills with the
+   notice colour only on the icon's chip; toasts without one are opaque in their notice colour. Tint and filter come from the `--glass-*` tokens; most rules
    that use them are in `css/glass.css`, the cooking mode's pill in `css/cooking.css` and
    "Foto ändern" in `css/settings-sheets.css`. No automatic check guards this, so review it. With
    `prefers-reduced-transparency`, glass becomes the solid page colour.

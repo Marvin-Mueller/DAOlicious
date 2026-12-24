@@ -13,6 +13,8 @@
     .gallery__thumb, .input--area {
         corner-shape: squircle;
     }
+    /* A glass pill among the notices. */
+    .notice--toast:has(.notice__action) { corner-shape: round; }
 }
 
 /* /design: the corner system on one card. */

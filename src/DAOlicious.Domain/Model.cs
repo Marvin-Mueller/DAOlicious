@@ -420,6 +420,7 @@ public interface IIntoleranceProfileLookup
     IntoleranceProfile? LookupProfile(string canonicalName, string rawText) => LookupProfile(canonicalName);
 
     string DisplayName(string canonicalName);
+    string DisplayName(string canonicalName, string rawText) => DisplayName(canonicalName);
 
     /// <summary>
     /// Which rating lists do not know the line (ADR 0070). Default: a line without any profile is

@@ -80,7 +80,9 @@
     position: sticky;
     bottom: 0;
     padding-block: var(--space-3) var(--space-1);
-    background: var(--color-bg);
+    background: var(--glass-bg);
+    -webkit-backdrop-filter: var(--glass-filter);
+    backdrop-filter: var(--glass-filter);
 }
 .filter-sheet__actions .btn--primary { flex: 1; font-variant-numeric: tabular-nums; }
 

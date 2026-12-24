@@ -57,11 +57,7 @@ public sealed partial class KnowledgeBase(
     public IntoleranceProfile? LookupProfile(string canonicalName, string rawText)
     {
         ArgumentNullException.ThrowIfNull(canonicalName);
-        canonicalName = AddingWords.Respell(canonicalName);
-        var profile = AlternativesOf(canonicalName) is { } alternatives
-            ? EitherOrProfile(canonicalName, alternatives, rawText)
-            : SingleProfile(canonicalName, rawText);
-        return WithHistamineOfWholeLine(profile, canonicalName, rawText);
+        return Strictest([.. ReadingsOf(canonicalName, rawText).Select(ProfileOf).OfType<IntoleranceProfile>()]);
     }
 
     private IntoleranceProfile? SingleProfile(string canonicalName, string rawText)
@@ -200,6 +196,10 @@ public sealed partial class KnowledgeBase(
             ? string.Join(Or, alternatives.Select(a => AlternativeName(canonicalName!, a)))
             : SingleDisplayName(canonicalName ?? string.Empty);
 
+    /// <inheritdoc />
+    public string DisplayName(string canonicalName, string rawText) =>
+        DisplayName(ChoiceOf(canonicalName ?? string.Empty, rawText).Name);
+
     private string SingleDisplayName(string canonicalName)
     {
         if (string.IsNullOrWhiteSpace(canonicalName))
@@ -268,12 +268,12 @@ public sealed partial class KnowledgeBase(
     public IReadOnlyList<Substitution> FindAll(string canonicalName, string rawText, CookingContext context)
     {
         ArgumentNullException.ThrowIfNull(canonicalName);
-        var name = AddingWords.Respell(canonicalName);
-        var swaps = AlternativesOf(name) is { } alternatives
-            ? EitherOrSubstitutions(canonicalName, alternatives, rawText, context)
-            : SingleSubstitutions(canonicalName, rawText, context);
-        return KeepingHistamineBesidePickle(KeepingHistamineOutsideName(swaps, name, rawText, context), name, rawText);
+        return From(canonicalName, SettlingEveryReading([.. ReadingsOf(canonicalName, rawText)
+            .Select(reading => (ProfileOf(reading), SwapsOf(reading, context)))]));
     }
+
+    private static IReadOnlyList<Substitution> From(string canonicalName, IReadOnlyList<Substitution> swaps) =>
+        swaps.All(s => s.FromCanonical == canonicalName) ? swaps : [.. swaps.Select(s => s with { FromCanonical = canonicalName })];
 
     private IReadOnlyList<Substitution> SingleSubstitutions(string canonicalName, string rawText, CookingContext context)
     {
@@ -301,7 +301,7 @@ public sealed partial class KnowledgeBase(
             // Before the other foods take the gluten off the swap, which tells here that it changes the grain.
             .Select(x => (x.Entry, Swap: WithNutsOfTheRest(x.Entry, WithFructansOfTheRest(x.Entry, ToSubstitution(x.Swap, canonicalName), match, line), match, line)))
             .Select(x => (x.Entry, Swap: foods.Count < 2 ? WithGrainOfTheFoodsBeside(x.Swap, x.Entry, match, beside) : x.Swap))
-            .Select(x => WithinItsFood(x.Swap, f => traits.Match(f).HeadEntries.Any(e => e.Key == x.Entry.Key)))
+            .Select(x => WithinItsFood(KeepingMarinade(x.Swap, x.Entry, match), f => traits.Match(f).HeadEntries.Any(e => e.Key == x.Entry.Key)))
             .OfType<Substitution>();
 
         Substitution? WithinItsFood(Substitution? swap, Func<string, bool> isItsFood)
