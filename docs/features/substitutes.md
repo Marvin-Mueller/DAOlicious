@@ -118,7 +118,8 @@ may change.
    adapted steps and the pantry cut a name there. The plain name stays for a food that names the grain
    ("Dinkelkuchen"), several bakes, or a line whose coating is on a second food ("Salat mit panierten
    Hähnchenstreifen"). The shown name may have lost that second food ("Reis, panierte Schnitzel" is shown as
-   "Reis"), so the raw line decides whether the coating is on the shown one (`CoatsShownFood`); in doubt the
+   "Reis"), so the raw line decides whether the coating is on the shown one (`CoatsShownFood`): only when every
+   other word is known to say how the food is cut or cooked; any unknown word may be the breaded food, and the
    plain name stays. The load is that of the plain name; the shelf goes by `shelved_as`
    ([data contract](../data-contract.md)). The check whether a person does not tolerate the substitute itself
    (`VerdictRule.IsRefused`) reads the shown name, so what the food is *without* stays out of it ("Apfelkuchen
