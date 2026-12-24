@@ -16,7 +16,8 @@ First read `docs/product/principles.md`: the product principles apply to every c
 
 1. Read `docs/design/README.md` completely (direction, tokens, building blocks, language).
 2. Start the app and look at `/design`: does the building block already exist? Then use it.
-3. Only if nothing fits, build a new building block: in `app.css` (tokens only) and,
+3. Only if nothing fits, build a new building block: in its own `css/<feature>.css`, a shared
+   element in the matching file in `css/base/` (tokens only), and,
    if it needs markup, as a component under `Components/UI/`. Add it to `/design`
    and enter it in the building block table in `docs/design/README.md`.
 4. **Fit, not bolted on** (principles item 3, `docs/automation/developer-build.md` section
@@ -32,7 +33,7 @@ Every rule is a review finding when violated.
 
 **Values**
 - Only tokens from `wwwroot/css/tokens.css`. No hex colors, `px` font sizes,
-  free spacing or durations in `app.css`, components or `style=""`; `scripts/stylelint.sh`
+  free spacing or durations in any other stylesheet, components or `style=""`; `scripts/stylelint.sh`
   fails the CI on raw colours, type, radii, z-index and durations. Text: a type role
   (`font: var(--type-…)`), or nothing at all for plain `h1`–`h3`, `small` and body text.
 - Every color must work in light **and** dark. New color = new token in `tokens.css`
