@@ -57,7 +57,17 @@ public sealed record RecipeIngredient(
     StructuralRole Role,
     CookingContext Context = CookingContext.Any,
     /// <summary>Raw or heated on the plate (ADR 0071, ingest); unknown counts as raw.</summary>
-    HeatState Heat = HeatState.Unknown);
+    HeatState Heat = HeatState.Unknown)
+{
+    /// <summary>
+    /// The food the recipe makes of a name with two meanings ("Hörnchen" cooked al dente are pasta), decided during
+    /// ingest. Only lookups use it: steps, links and the shown name keep <see cref="CanonicalName"/>.
+    /// </summary>
+    public string? RatedAs { get; init; }
+
+    /// <summary>The name to look the food up by.</summary>
+    public string LookupName => string.IsNullOrWhiteSpace(RatedAs) ? CanonicalName : RatedAs;
+}
 
 /// <summary>
 /// Assessment result of a recipe for one set of intolerance settings (or a group of people).
