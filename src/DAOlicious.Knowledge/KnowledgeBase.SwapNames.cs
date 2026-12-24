@@ -123,7 +123,7 @@ public sealed partial class KnowledgeBase
         var followsDropped = false;
         foreach (var addition in additions.Select(a => LastState().Replace(a, string.Empty)))
         {
-            var madeOf = MadeOf().IsMatch(addition);
+            var madeOf = MadeOfFood().IsMatch(addition);
             var says = (madeOf && !followsDropped && !StateOrDough().IsMatch(addition)) || With().IsMatch(addition);
             // "mit Panierung aus Eiern": the eggs belong to the coating that is gone.
             followsDropped = !says || Coating().IsMatch(addition) || HoldsGrain(addition);
@@ -177,7 +177,7 @@ public sealed partial class KnowledgeBase
     private static partial Regex With();
 
     [GeneratedRegex(@"^(?:aus|vom|von)\s", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
-    private static partial Regex MadeOf();
+    private static partial Regex MadeOfFood();
 
     [GeneratedRegex(@"^(?:mit|in|auf)\s", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex SecondFood();
