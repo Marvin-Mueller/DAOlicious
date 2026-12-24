@@ -100,7 +100,7 @@ public sealed class CookbookBuilder(CookbookStore books, RecipeExtrasStore extra
         };
     }
 
-    // A recipe sent by another household brings that household's photos along, among our own.
+    /// <summary>A recipe sent by another household brings that household's photos along, among our own.</summary>
     private static bool PhotosAreOurs(RecipeExtras own, bool gift) => !gift || own.SharedFrom is null;
 
     private static string? OwnPhoto(RecipeExtras own) =>
