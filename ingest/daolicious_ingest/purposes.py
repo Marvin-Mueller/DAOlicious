@@ -245,6 +245,10 @@ _FOOD_RIGHT_BEHIND_RE = _regex(
 )
 
 
+# The rating knows no "neben": "Brot neben Käse".
+_BESIDE_RE = _regex(r"\A\s+neben(?=\s)")
+
+
 def without_purpose_in_front_of_food(text: str) -> str:
     """*text* without each purpose that another food follows.
 
@@ -254,6 +258,7 @@ def without_purpose_in_front_of_food(text: str) -> str:
         in_front, behind = text[: purpose[0]], text[purpose[1] :]
         behind = _CHOICE_IN_BRACKETS_RE.sub(r" \1", behind)
         behind = _FOOD_RIGHT_BEHIND_RE.sub(" und ", behind)
+        behind = _BESIDE_RE.sub(" und", behind)
         behind = _OR_RE.sub(r"\1 oder", behind)
         behind = _WITH_AMOUNT_RE.sub(r"\1 und", _INCLUDING_RE.sub(r"\1 mit", behind))
         if _LEFT_OUT_IN_FRONT_RE.search(in_front):

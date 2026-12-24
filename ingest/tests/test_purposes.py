@@ -146,7 +146,7 @@ def test_what_a_purpose_goes_on_with_is_no_food(line: str, name: str) -> None:
         ),
         ("Pouletbrust zum Braten in Butter mit Speck", "pouletbrust in butter mit speck"),
         ("Sauce zum Dippen aus Joghurt und 1 EL Senf", "sauce aus joghurt und senf"),
-        ("Brot zum Servieren neben Käse und 100 g Speck", "brot neben käse und speck"),
+        ("Brot zum Servieren neben Käse und 100 g Speck", "brot und käse und speck"),
         ("Öl zum Braten/Butter und Speck", "öl oder butter und speck"),
         ("Öl zum Braten / Butter mit Speck", "öl oder butter mit speck"),
         ("Butter zum Braten - Sesam und 100 g Speck", "butter und speck und sesam"),
