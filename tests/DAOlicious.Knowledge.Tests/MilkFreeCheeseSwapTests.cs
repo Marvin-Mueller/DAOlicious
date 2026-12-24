@@ -155,7 +155,7 @@ public class MilkFreeCheeseSwapTests
         Assert.False((own.Contains | own.MayContain).HasFlag(FoodTraits.AnimalRennet));
     }
 
-    // Here the name holds only the first food, the other one stands behind a comma or in a bracket.
+    /// <summary>Here the name holds only the first food, the other one stands behind a comma or in a bracket.</summary>
     [Theory]
     [InlineData("paneer", "250 g Paneer, in Ghee gebraten")]
     [InlineData("paneer", "250 g Paneer, Ghee zum Braten")]
