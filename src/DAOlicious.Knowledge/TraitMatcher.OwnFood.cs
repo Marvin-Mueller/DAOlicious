@@ -218,7 +218,8 @@ public sealed partial class TraitMatcher
                 _ = choices.Add(inBracket);
             }
 
-            var free = isJoiner || isChoice || added.Exists(a => a.Index <= token.Index && token.Index < a.End) ? default : QualifiersIn(folded);
+            var free = isJoiner || isChoice || added.Exists(a => a.Index <= token.Index && token.Index < a.End)
+                || part.Prepared.Any(p => p.Start <= token.Index && token.Index < p.End) ? default : QualifiersIn(folded);
             parenthesis.Add(inBracket);
             words.Add(new(folded, offset, food, bracket, piece, char.IsUpper(token.Value[0]), free,
                 found.Exists(f => pieceStart <= StartOf(f) && StartOf(f) < offset + folded.Length && offset < f.End), opening));

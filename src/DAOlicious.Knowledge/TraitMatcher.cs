@@ -100,7 +100,8 @@ public sealed partial class TraitMatcher
         var lineStart = Fold(canonicalContent) is { Length: > 0 } foldedName ? foldedName.Length + 1 : 0;
         var added = AddedFoods(name).Concat(AddedFoods(line, lineStart)).ToList();
         var segments = SegmentStarts(text, canonicalContent, rawContent);
-        found = WithMarinade(found, text, lineStart, segments);
+        List<PreparedSpan> prepared = [.. PreparedSpans(name, 0), .. PreparedSpans(line, lineStart)];
+        found = WithMarinade(found, text, lineStart, segments, prepared);
         List<int> foodStarts = [.. segments, .. added.Select(span => span.Start)];
         var foods = IngredientLine.Of(text, written, foodStarts, canonicalContent);
 
@@ -125,6 +126,7 @@ public sealed partial class TraitMatcher
         // "Hackfleisch oder veganes Hack" stays meat. Nor in what an "ohne … mit" adds, nor for another food.
         var ofLine = QualifiersIn($"{WithoutAlternatives(WithoutAdded(name))} {WithoutAlternatives(WithoutAdded(line))}");
         var (byFood, (removes, along, lactoseFree), plantMays) = QualifiedByFood(found, foods, name, line, lineStart, ofLine, noWheat);
+        byFood = QualifiedAsPrepared(byFood, foods, prepared, noWheat);
 
         // The result names the entries as they are, so that a "vegane Wurst" still counts as checked.
         var asNamed = QualifiedWhereAdded(byFood, foods, added, noWheat, optional, optionalQualifiers);
@@ -189,7 +191,7 @@ public sealed partial class TraitMatcher
         removes = (removes | nuts) & ~kept;
 
         contains &= ~removes;
-        may = ((may & ~(removes | excluded)) | mayBeAdded) & ~contains;
+        may = ((may & ~(removes | excluded)) | mayBeAdded | (GlutenWithoutWheat(counted, prepared) & ~removes)) & ~contains;
         (contains, may) = WithOpenNutFodmaps(PollenKinds.Normalize(TreeNutKinds.Normalize(contains, LegumeKinds.Settled(may), removes & ~mayBeAdded)), counted, text);
         return new TraitMatch(contains, may, lactoseFree ? LactoseLoad.None : lactose, lactoseFree, found.ConvertAll(f => f.Entry))
         {
