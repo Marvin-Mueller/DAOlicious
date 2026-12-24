@@ -12,7 +12,7 @@ public sealed partial class KnowledgeBase
     /// others in the dish, wherever they stand: oil for the ghee takes no milk out of the paneer. Only the foods of the
     /// name when the rest of the line adds none.
     /// </summary>
-    private List<LineFood> WithDairyBeside(List<LineFood> sideBySide, string canonicalName, string line)
+    private List<LineFood> WithDairyBeside(List<LineFood> sideBySide, string canonicalName, TraitMatch match, string line)
     {
         List<LineFood> foods = sideBySide.Count > 0 ? [.. sideBySide] : [new(canonicalName, canonicalName)];
         var known = foods.SelectMany(f => traits.Match(f.Name).Entries).Select(e => e.Key).ToHashSet(StringComparer.Ordinal);
@@ -53,6 +53,8 @@ public sealed partial class KnowledgeBase
         {
             return traits.Match(part) is { HeadEntries: { Count: > 0 } heads }
                 && heads.Any(e => (e.Contains | e.MayContain).HasFlag(FoodTraits.Milk) || e.Lactose > LactoseLoad.None)
+                // The butter of "Blätterteig mit Butter" is no entry of the line: it belongs to the pastry, whose swap replaces it.
+                && heads.Any(e => match.Entries.Any(m => m.Key == e.Key))
                 && !heads.Any(e => known.Contains(e.Key));
         }
 

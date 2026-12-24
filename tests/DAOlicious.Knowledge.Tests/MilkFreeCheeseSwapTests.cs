@@ -179,7 +179,7 @@ public class MilkFreeCheeseSwapTests
 
     [Theory]
     [InlineData("paneer", "250 g Paneer, in Ghee gebraten")]
-    [InlineData("raclettekäse", "Raclettekäse, z. B. mit Camembert")]
+    [InlineData("raclette", "Raclette, z. B. mit Camembert")]
     [InlineData("schokoladeneis", "Schokoladeneis, mit Vanilleeis")]
     [InlineData("raclette", "Raclette, Halloumi")]
     public void Swap_LeavesTheLactose_OfTheOtherFoodInTheLine(string name, string line) =>
