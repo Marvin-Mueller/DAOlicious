@@ -36,6 +36,15 @@ public class PollenMatcherTests
     [InlineData("2 reife Bananen", FoodTraits.RagweedPollenFoods)]
     [InlineData("1 Kochbanane", FoodTraits.RagweedPollenFoods)]
     [InlineData("200 g Tzatziki", FoodTraits.RagweedPollenFoods)]
+    [InlineData("200 g Tsatsiki", FoodTraits.RagweedPollenFoods)]
+    [InlineData("200 g Zaziki", FoodTraits.RagweedPollenFoods)]
+    [InlineData("1 Gürkli", FoodTraits.RagweedPollenFoods)]
+    [InlineData("4 Essiggürkli", FoodTraits.RagweedPollenFoods)]
+    [InlineData("4 Gewürzgürkli", FoodTraits.RagweedPollenFoods)]
+    [InlineData("1 Zucchetto", FoodTraits.RagweedPollenFoods)]
+    [InlineData("2 Zucchine", FoodTraits.RagweedPollenFoods)]
+    [InlineData("2 Zuchini", FoodTraits.RagweedPollenFoods)]
+    [InlineData("2 Zuccini", FoodTraits.RagweedPollenFoods)]
     [InlineData("1 cucumber", FoodTraits.RagweedPollenFoods)]
     [InlineData("2 courgettes", FoodTraits.RagweedPollenFoods)]
     public void Line_CarriesItsPollenKinds(string line, FoodTraits kinds) =>
@@ -48,6 +57,12 @@ public class PollenMatcherTests
     [InlineData("1 EL Sojaöl")]
     [InlineData("300 g Kürbis")]
     [InlineData("1 Bund Gurkenkraut")]
+    [InlineData("1 Wassermelonenrettich")]
+    [InlineData("1 Wassermelonen-Rettich")]
+    [InlineData("2 Melonenrettiche")]
+    [InlineData("1 watermelon radish")]
+    [InlineData("2 EL Gurkengewürz")]
+    [InlineData("2 EL Gurken-Gewürz")]
     [InlineData("1 Seegurke")]
     [InlineData("1 Melonenbirne")]
     [InlineData("2 EL Mandelmus")]
@@ -56,6 +71,17 @@ public class PollenMatcherTests
         var match = Matcher.Match(string.Empty, line);
 
         Assert.Equal(FoodTraits.None, (match.Contains | match.MayContain) & PollenKinds.All);
+    }
+
+    [Theory]
+    [InlineData("1 Pck. Gurkengewürzmischung")]
+    [InlineData("1 Pck. Gurken-Gewürzmischung")]
+    public void PicklingSpiceMix_HoldsNoCucumber_ButStaysASpiceMix(string line)
+    {
+        var match = Matcher.Match(string.Empty, line);
+
+        Assert.False((match.Contains | match.MayContain).HasFlag(FoodTraits.RagweedPollenFoods));
+        Assert.True(match.MayContain.HasFlag(FoodTraits.Mustard | FoodTraits.Celery));
     }
 
     [Fact]
