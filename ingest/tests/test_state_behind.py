@@ -30,6 +30,18 @@ from daolicious_ingest.parse_ingredients import parse_ingredient
         ("Forelle, am besten geräuchert", "räucherforelle"),
         ("Forelle, möglichst geräuchert", "räucherforelle"),
         ("Forelle, über Buchenholz geräuchert", "räucherforelle"),
+        ("Lachs in Scheiben, gesalzen", "gesalzener lachs"),
+        ("Forelle am Stück, getrocknet", "getrocknete forelle"),
+        # A state of the next food ends the note, it does not hide what stands in front of it.
+        ("Wilder Lachs, geräuchert, mit getrocknetem Dill", "wilder räucherlachs"),
+        ("Forelle mit Haut, geräuchert, dazu gesalzene Butter", "räucherforelle"),
+        # A fraction is no choice.
+        ("Lachs mit 1/2 TL Dill, gebeizt", "gebeizter lachs mit 1/2 tl dill"),
+        ("Forelle mit 1/2 Zitrone, geräuchert", "räucherforelle mit 1/2 zitrone"),
+        # Not only patted dry.
+        ("Wilde Forelle, gewaschen, luftgetrocknet", "wilde getrocknete forelle"),
+        ("Wilde Forelle, gewaschen, getrocknet, geräuchert", "wilde räucherforelle"),
+        ("Wilder Lachs (oder Tofu), geräuchert", "wilder räucherlachs oder tofu"),
     ],
 )
 def test_the_state_goes_to_the_food_it_is_said_of(line: str, name: str) -> None:
@@ -48,6 +60,14 @@ def test_the_state_goes_to_the_food_it_is_said_of(line: str, name: str) -> None:
         ("Nudeln mit Lachs, gesalzen und gepfeffert", "nudeln mit lachs"),
         ("Lachs mit gebratenem Spargel, gesalzen", "lachs mit gebratenem spargel"),
         ("Lachs mit Tomaten, getrocknet", "lachs mit getrocknete tomaten"),
+        ("Forelle in Butter, gesalzen", "forelle in butter"),
+        ("Lachs vom Grill, gesalzen", "lachs vom grill"),
+        ("Lachs aus dem Ofen, gesalzen", "lachs aus dem ofen"),
+        ("Lachs in Dill, getrocknet", "lachs in dill"),
+        ("Wilder Lachs (vegan), geräuchert", "wilder lachs"),
+        ("Wilder Lachs vegan, geräuchert", "wilder lachs vegan"),
+        ("Kartoffeln und Lachs (Tofu), geräuchert", "kartoffeln und lachs"),
+        ("Kartoffeln und Lachs (aus Karotten), geräuchert", "kartoffeln und lachs"),
         # The state belongs to the food behind the comma.
         ("Wilder Lachs, geräucherte Forelle", "wilder lachs und geräucherte forelle"),
         ("Forelle, Tofu, geräuchert", "forelle und tofu"),
@@ -57,4 +77,26 @@ def test_the_state_goes_to_the_food_it_is_said_of(line: str, name: str) -> None:
     ],
 )
 def test_the_state_stays_away_from_other_foods(line: str, name: str) -> None:
+    assert parse_ingredient(line).name == name
+
+
+@pytest.mark.parametrize(
+    ("line", "name"),
+    [
+        ("4 Forellen, gewaschen, getrocknet", "forellen"),
+        ("4 Forellen (gewaschen, getrocknet)", "forellen"),
+        ("Forelle (ausgenommen, gewaschen, getrocknet)", "forelle"),
+        ("Lachsfilet, abgespült und getrocknet", "lachsfilet"),
+        ("Lachsfilet (gewaschen und gut getrocknet)", "lachsfilet"),
+        ("Petersilie und Forelle, gewaschen und getrocknet", "petersilie und forelle"),
+        ("1 Bund Basilikum, gewaschen, getrocknet", "basilikum"),
+        ("1 Bund Basilikum (gewaschen, getrocknet)", "basilikum"),
+        ("1 Bund gewaschenes Basilikum, getrocknet", "gewaschenes basilikum"),
+        ("500 g kleine Tomaten, gewaschen, getrocknet und halbiert", "tomate"),
+        ("500 g Tomaten (gewaschen und getrocknet)", "tomate"),
+        ("Zwetschgen, gewaschen und getrocknet", "zwetschgen"),
+        ("Zwetschgen (gewaschen und getrocknet)", "zwetschgen"),
+    ],
+)
+def test_food_that_is_washed_and_patted_dry_stays_fresh(line: str, name: str) -> None:
     assert parse_ingredient(line).name == name

@@ -134,9 +134,19 @@ public sealed partial class SighiProfileRepository
         ArgumentNullException.ThrowIfNull(isFish);
         var words = Normalize(canonicalName).Split([' ', '-'], StringSplitOptions.RemoveEmptyEntries);
         var isDried = Enumerable.Range(0, words.Length).Any(i => Dried().Match(words[i]) is { Success: true } dried
-            && words.ElementAtOrDefault(dried.Groups["ending"].Success ? i + 1 : i - 1) is { } fish && isFish(fish));
+            && (dried.Groups["ending"] is { Success: true, Value: var ending }
+                ? IsFishBehind(words.Skip(i + 1), ending, isFish)
+                : i > 0 && isFish(words[i - 1])));
         return isDried && _sighiIndex.TryGetValue(DriedFishKey, out var entry) ? MapHistamine(entry) : null;
     }
+
+    /// <summary>
+    /// Whether the noun behind "getrocknete" is a fish, further adjectives aside ("getrocknete norwegische Forelle"):
+    /// those take the same ending, "und" or "mit" does not.
+    /// </summary>
+    private static bool IsFishBehind(IEnumerable<string> words, string ending, Func<string, bool> isFish) =>
+        words.TakeWhile(word => isFish(word) || word == "bio" || (word != "oder" && word.EndsWith(ending, StringComparison.Ordinal)))
+            .Any(isFish);
 
     /// <summary>Cured fish is listed as salted fish.</summary>
     private const string CuredFishKey = "gesalzene fische";

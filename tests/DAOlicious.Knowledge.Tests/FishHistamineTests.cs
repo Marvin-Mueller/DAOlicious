@@ -49,6 +49,9 @@ public class FishHistamineTests
     [InlineData("frischer getrockneter lachs")]
     [InlineData("getrockneter kabeljau aus norwegen")]
     [InlineData("reis und getrocknete forelle")]
+    [InlineData("getrocknete norwegische forelle")]
+    [InlineData("getrockneter wilder kabeljau")]
+    [InlineData("getrockneter bio-kabeljau")]
     public void DriedFish_RatesLikeDriedFish(string name) =>
         Assert.Equal(ToleranceClass.Avoid, Histamine(name).Class);
 
@@ -56,6 +59,8 @@ public class FishHistamineTests
     [InlineData("forelle und getrocknete aprikosen")]
     [InlineData("lachs mit getrockneten aprikosen")]
     [InlineData("lachs mit getrocknetem dill")]
+    [InlineData("getrocknete tomaten und forelle")]
+    [InlineData("getrocknete feine kräuter mit forelle")]
     public void SomethingDriedNextToTheFish_LeavesTheFishFresh(string name) =>
         Assert.NotEqual(ToleranceClass.Avoid, Histamine(name).Class);
 

@@ -7,7 +7,7 @@ before (``form_in_front``); with more words in front ("Wilder Lachs", "Forelle m
 
 import re
 
-from daolicious_ingest.bracket_forms import kept_name
+from daolicious_ingest.bracket_forms import is_plant_version, kept_name
 
 _COMMA_RE = re.compile(r",(?![^(\[]*[)\]])")
 _BRACKET_RE = re.compile(r"\([^()]*\)|\[[^\[\]]*\]")
@@ -17,15 +17,25 @@ _NOT_IN_THE_DISH_RE = re.compile(
     r"(?<![\w-])(?:ohne|statt|anstatt|anstelle|f(?:ü|ue)r|zum?|zur)(?:\s+[\w-]+)?\s+$",
     re.IGNORECASE,
 )
-_CHOICE_RE = re.compile(r"(?<!\w)(?:oder|bzw\.?|beziehungsweise)(?!\w)|/", re.IGNORECASE)
+# "1/2 Zitrone" is an amount, no choice.
+_CHOICE_RE = re.compile(
+    r"(?<!\w)(?:oder|bzw\.?|beziehungsweise)(?!\w)|(?<!\d)/|/(?!\d)", re.IGNORECASE
+)
 # Smoke and a cure are said of every fish and meat of a line, whatever is named last ("Lachs mit
 # Dill, gebeizt", "Forelle und Lachs, geräuchert"): one read too strictly is the safer mistake.
 # Salt, drying and a marinade are said of the food right in front of the comma.
 _CURED_RE = re.compile(r"ger(?:ä|ae)uchert|gebeizt|grav[ae]d", re.IGNORECASE)
 _PART = r"(?:haut|kopf|knochen|gr(?:ä|ae)ten?|schwanz|schwarte|fettrand)"
+_COOKED_ON = (
+    r"(?:holzkohle|(?:back|holz)?ofen|(?:holzkohle|elektro|kugel|tisch)?grill|(?:back)?blech"
+    r"|rost|smoker|spie(?:ß|ss)|(?:grill)?pfanne|wok|topf|dampf|sud)"
+)
+_CUTS = r"(?:st(?:ü|ue)cke?n?|scheiben|streifen|w(?:ü|ue)rfeln?|tranchen|filets)"
+# Where the fish is from and how it is cut, not what it is cooked in ("in Butter", "vom Grill").
 _SAME_FOOD_RE = re.compile(
-    rf"(?:\s+(?:(?:mit|ohne)\s+{_PART}"
-    r"|(?:aus|vom|von)\s+(?:dem\s+|der\s+)?[\w-]+|in\s+[\w-]+|(?:am|im)\s+[\w-]+))*\s*",
+    rf"(?:\s+(?:(?:mit|ohne)\s+{_PART}(?!\w)|in\s+{_CUTS}(?!\w)"
+    rf"|(?:aus|vom|von)\s+(?:(?:dem|der)\s+)?(?!(?:dem|der|{_COOKED_ON})(?!\w))[\w-]+"
+    r"|(?:am|im)\s+(?:st(?:ü|ue)ck|ganzen)(?!\w)))*\s*",
     re.IGNORECASE,
 )
 # Pickled vegetables have rules of their own (``pickled_lines``).
@@ -46,9 +56,11 @@ def state_to_its_food(text: str) -> str:
     A choice ("Reis oder Lachs, geräuchert") is read by ``kept_choice``, food by food.
     """
     comma = _COMMA_RE.search(text)
-    if comma is None or _OF_THE_NEXT_RE.search(text, comma.end()):
+    if comma is None:
         return text
-    note = _WITHOUT_PART_RE.sub("", text[comma.end() :].strip())
+    of_the_next = _OF_THE_NEXT_RE.search(text, comma.end())
+    note = text[comma.end() : of_the_next.start() if of_the_next else len(text)]
+    note = _WITHOUT_PART_RE.sub("", note.strip())
     # Brackets keep their length, so that the places in the line stay the same.
     front = _BRACKET_RE.sub(lambda bracket: " " * len(bracket[0]), text[: comma.start()])
     if _CHOICE_RE.search(front):
@@ -59,10 +71,15 @@ def state_to_its_food(text: str) -> str:
     # From the back, so that a longer name moves no word that is still to be read.
     for word in reversed(list(_WORD_RE.finditer(front))):
         before = front[: word.start()]
-        is_meant = is_cured or _SAME_FOOD_RE.fullmatch(front, word.end())
+        same_food = _SAME_FOOD_RE.match(front, word.end())
+        own_end = same_food.end() if same_food else word.end()
+        is_meant = is_cured or own_end == len(front)
         if not is_meant or _NOT_IN_THE_DISH_RE.search(before):
             continue
-        if named := kept_name(word[0], note, before, ""):
+        own = _BRACKET_RE.findall(text[word.end() : own_end])
+        if any(is_plant_version(bracket[1:-1]) for bracket in own):
+            continue
+        if named := kept_name(word[0], note, before, text[word.end() : comma.start()]):
             text = f"{text[: word.start()]}{named}{text[word.end() :]}"
             if not is_cured:
                 break
