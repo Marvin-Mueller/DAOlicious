@@ -30,8 +30,8 @@ public sealed partial class KnowledgeBase
     private List<(string Name, string Line)> ReadingsForGap(string canonicalName, string? rawText)
     {
         var readings = ReadingsOf(canonicalName, rawText);
-        return !readings[0].Name.Contains(AndOr, StringComparison.Ordinal) ? readings
-            : NamesOneFoodInTwoStates(readings[0].Name) ? [(canonicalName, rawText ?? string.Empty)]
+        return readings[0].Name.Contains(AndOr, StringComparison.Ordinal) && NamesOneFoodInTwoStates(readings[0].Name)
+            ? [(canonicalName, rawText ?? string.Empty)]
             : readings.FindAll(r => !r.Name.Contains(AndOr, StringComparison.Ordinal));
     }
 
