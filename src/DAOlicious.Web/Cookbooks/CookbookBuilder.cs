@@ -1,0 +1,117 @@
+using DAOlicious.Data;
+using DAOlicious.Web.Planning;
+using DAOlicious.Web.Profiles;
+using DAOlicious.Web.Recipes;
+
+namespace DAOlicious.Web.Cookbooks;
+
+/// <summary>
+/// Puts the printed cookbook together (docs/features/printed-cookbook.md) from the stored favourites,
+/// recipes and flags, with the runtime rule only (ADR 0001).
+/// </summary>
+public sealed class CookbookBuilder(CookbookStore books, RecipeExtrasStore extras, AudienceResolver audiences, PaperRecipes paper)
+{
+    /// <summary>Most own photos below the text of a recipe.</summary>
+    private const int MorePhotos = 3;
+
+    /// <summary>Builds the book in the reader's language.</summary>
+    public PrintedCookbook Build(IRecipeQuery recipes, ContentLanguage language)
+    {
+        ArgumentNullException.ThrowIfNull(recipes);
+        var book = books.Get();
+        // Without a key: the default group, else everyone. Today's choice of people must not change a book.
+        var household = audiences.Resolve((string?)null);
+        var source = RecipeListSource.Load(recipes, extras, household, showRed: true, language);
+        var leftOut = (book.LeftOut ?? []).ToHashSet(StringComparer.Ordinal);
+        var favourites = source.Recipes
+            .Where(r => source.Extras.TryGetValue(r.Id, out var e) && e.Favorite)
+            .Select(r => (Item: r, Extras: source.Extras[r.Id], Chapter: ChapterOf(RecipeTags.Effective(r.Tags, source.Extras[r.Id]), ownWords: !book.Gift)))
+            .OrderBy(r => ChapterOrder(r.Chapter)).ThenBy(r => r.Chapter, StringComparer.CurrentCultureIgnoreCase)
+            .ThenBy(r => r.Item.Title, StringComparer.CurrentCultureIgnoreCase)
+            .ToList();
+
+        // Written by another household and nowhere to be found: not ours to give away, and no way to lead there.
+        var chosen = favourites.Where(f => !leftOut.Contains(f.Item.Id)).ToList();
+        var given = chosen.Where(f => !book.Gift || f.Extras is { SharedFrom: null } or { Book: not null } || AddressOf(f.Item.SourceUrl) is not null).ToList();
+        var printed = new List<CookbookRecipe>();
+        foreach (var (item, own, chapter) in given.Take(PrintedCookbook.MaxRecipes))
+        {
+            if (Recipe(printed.Count + 1, item.Id, own, chapter, book.Gift, household, recipes, language) is { } recipe)
+            {
+                printed.Add(recipe);
+            }
+        }
+
+        var usualCover = printed.Find(p => p.Sheet.Image is { } image && image.StartsWith(RecipePhotoPaths.Own, StringComparison.Ordinal))
+            ?? printed.Find(p => p.Sheet.Image is not null);
+        return new PrintedCookbook(
+            [.. favourites.Select(f => new CookbookChoice(f.Item.Id, f.Item.Title, f.Chapter, !leftOut.Contains(f.Item.Id)))],
+            printed,
+            household,
+            printed.Find(p => p.Id == book.Cover && p.Sheet.Image is not null) ?? usualCover,
+            usualCover)
+        {
+            NotGiven = chosen.Count - given.Count,
+            Overfull = given.Count > PrintedCookbook.MaxRecipes,
+        };
+    }
+
+    /// <summary>The chapter a recipe belongs to: its first category, the app's own before the household's words; null without one.</summary>
+    /// <param name="tags">Its categories.</param>
+    /// <param name="ownWords">Whether the household's words count. Not in a gift: they can name a person or what they do not tolerate.</param>
+    public static string? ChapterOf(IReadOnlyList<string> tags, bool ownWords)
+    {
+        ArgumentNullException.ThrowIfNull(tags);
+        return RecipeTags.Categories.FirstOrDefault(c => RecipeTags.Has(tags, c)) ?? (ownWords && tags.Count > 0 ? tags[0] : null);
+    }
+
+    private static string? AddressOf(string source) =>
+        Uri.TryCreate(source, UriKind.Absolute, out var uri) && uri.Scheme is "http" or "https" ? source : null;
+
+    private static int ChapterOrder(string? chapter) =>
+        chapter is null ? int.MaxValue
+        : RecipeTags.Categories.Index().Where(c => c.Item == chapter).Select(c => c.Index).DefaultIfEmpty(RecipeTags.Categories.Count).First();
+
+    private CookbookRecipe? Recipe(
+        int number, string id, RecipeExtras own, string? chapter, bool gift, ActiveAudience household, IRecipeQuery recipes, ContentLanguage language)
+    {
+        if (recipes.GetById(id, language) is not { } shown)
+        {
+            return null;
+        }
+
+        var address = AddressOf(shown.SourceUrl);
+        var foreign = address is not null || own.Book is not null;
+        var elsewhere = gift && foreign;
+        var image = elsewhere ? OwnPhoto(own) : RecipeImage.For(shown.ImagePath, own);
+        var note = gift || string.IsNullOrWhiteSpace(own.Note) ? null : own.Note.Trim();
+        List<string> photos = [.. (PhotosAreOurs(own, gift) ? own.Photos ?? [] : []).Select(RecipeImage.PhotoPath).Where(p => p != image).Take(MorePhotos)];
+        var sheet = gift
+            // The steps are read at the source, so its ingredients have to be the source's too, not our version's.
+            ? Given(number, image, household, elsewhere ? (recipes.GetOriginal(id, language) ?? shown) with { Instructions = [] } : shown, own.Servings)
+            : paper.Print(number, id, image, household, null, null, recipes, language);
+        return sheet is null ? null : new CookbookRecipe(id, chapter, sheet with { More = Below(note, photos.Count) })
+        {
+            Note = note,
+            Photos = photos,
+            Address = address,
+            Book = own.Book,
+            StepsElsewhere = elsewhere,
+        };
+    }
+
+    /// <summary>A recipe sent by another household brings that household's photos along, among our own.</summary>
+    private static bool PhotosAreOurs(RecipeExtras own, bool gift) => !gift || own.SharedFrom is null;
+
+    private static string? OwnPhoto(RecipeExtras own) =>
+        PhotosAreOurs(own, gift: true) && own.Photos is { Count: > 0 } photos ? RecipeImage.PhotoPath(own.Cover is { } cover && photos.Contains(cover, StringComparer.Ordinal) ? cover : photos[0]) : null;
+
+    /// <summary>For someone else's kitchen: the recipe as written, without a word on what the household tolerates.</summary>
+    private static MenuRecipe Given(int number, string? image, ActiveAudience household, RecipeDetail recipe, int? servings) => new(
+        number, image, recipe with { Flags = [], GapFlags = null, HasLegacyFlags = false }, null, null, household,
+        new Dictionary<FlaggedIngredientDto, PickedSplit>(), servings ?? recipe.Servings, 1);
+
+    /// <summary>Lines that note and photos take below the text, so a sheet that gets too full runs onto a second page.</summary>
+    private static double Below(string? note, int photos) =>
+        (note is null ? 0 : 2 + note.Split('\n').Sum(l => Math.Ceiling((l.Length + 1) / 90.0))) + (photos > 0 ? 9 : 0);
+}
