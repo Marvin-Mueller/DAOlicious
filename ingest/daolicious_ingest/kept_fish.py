@@ -1,4 +1,4 @@
-"""Smoked, cured, salted and dried fish: the fish it can be said of, and when salt is only seasoning."""
+"""Smoked, cured, salted and dried fish: which fish it can be, and when salt is only seasoning."""
 
 import re
 

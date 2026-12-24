@@ -130,6 +130,7 @@ public sealed partial class SighiProfileRepository
     /// </summary>
     public HistamineProfile? HistamineOfDriedFish(string canonicalName, Func<string, bool> isFish)
     {
+        ArgumentNullException.ThrowIfNull(canonicalName);
         ArgumentNullException.ThrowIfNull(isFish);
         var words = Normalize(canonicalName).Split([' ', '-'], StringSplitOptions.RemoveEmptyEntries);
         var isDried = Enumerable.Range(0, words.Length).Any(i => Dried().Match(words[i]) is { Success: true } dried
