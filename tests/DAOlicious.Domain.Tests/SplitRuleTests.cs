@@ -110,6 +110,20 @@ public class SplitRuleTests
         Assert.Null(SplitRule.Offer(hazelnuts, new SplitPoint(5, SplitKind.Serve), [Relaxed, nutAllergy]));
     }
 
+    /// <summary>An LTP allergy covers peanut, but a tomato is no peanut: here only the histamine concerns the person.</summary>
+    [Theory]
+    [InlineData(FoodTraits.Peanut)]
+    [InlineData(FoodTraits.Almond)]
+    [InlineData(FoodTraits.TreeNuts)]
+    public void LtpFood_IsNoNutForANutAllergy(FoodTraits nut)
+    {
+        var tomato = new FlaggedIngredient("Tomaten", StructuralRole.Garnish, ToleranceClass.Avoid, HistamineMechanisms.None,
+            false, LactoseLoad.None, null, Contains: FoodTraits.Nightshades | FoodTraits.GrassPollenFoods | FoodTraits.LtpFoods, CanonicalName: "tomaten");
+        var person = new IntoleranceSettings(true, false, true, Avoid: nut);
+
+        Assert.Equal([1], SplitRule.Offer(tomato, new SplitPoint(5, SplitKind.Serve), [Relaxed, person])?.Affected);
+    }
+
     [Fact]
     public void DefiningLine_NeverSplits() =>
         Assert.Null(SplitRule.Offer(CremeFraiche(StructuralRole.Defining), Pot4, [Relaxed, LactoseOnly]));

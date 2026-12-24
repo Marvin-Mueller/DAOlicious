@@ -27,6 +27,12 @@ public static class TraitFamilies
     public static FoodTraits Expand(FoodTraits avoided) =>
         PollenKinds.WithKinds(TreeNutKinds.WithKinds(WithMembers(WithMembers(avoided, FoodTraits.Legumes, LegumeAllergens | LegumeKinds.All), FoodTraits.LtpFoods, LtpNuts)));
 
+    /// <summary>
+    /// What a food with these traits could be: a general word ("nuts") any of its members. A peach is
+    /// none of the nuts an LTP allergy covers as well, so that family only counts for the person.
+    /// </summary>
+    public static FoodTraits CouldBe(FoodTraits ofFood) => Expand(ofFood & ~FoodTraits.LtpFoods) | ofFood;
+
     private static FoodTraits WithMembers(FoodTraits avoided, FoodTraits family, FoodTraits members) =>
         avoided.HasFlag(family) ? avoided | members : avoided;
 

@@ -61,7 +61,7 @@ public static class AllergyTraits
         ArgumentNullException.ThrowIfNull(settings);
         var own = TraitFamilies.Expand(settings.Avoid) & All;
         return own != FoodTraits.None
-            && (TraitFamilies.Expand(VerdictRule.LoadFor(flag, settings).AnyTraits) & own) != FoodTraits.None;
+            && (TraitFamilies.CouldBe(VerdictRule.LoadFor(flag, settings).AnyTraits) & own) != FoodTraits.None;
     }
 }
 

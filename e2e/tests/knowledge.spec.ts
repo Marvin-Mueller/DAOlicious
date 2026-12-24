@@ -36,7 +36,7 @@ test('Help: "Hintergründe" lists the articles', async ({ page }) => {
   await page.locator('#wissen > .fold > .fold__summary').click();
   // The background articles come first; the kitchen how-tos follow as their own group.
   const rows = page.locator('#wissen ul.list').first().locator('a.row');
-  await expect(rows).toHaveCount(15);
+  await expect(rows).toHaveCount(16);
   await expect(rows.filter({ hasText: 'Nickel im Essen' })).toHaveCount(1);
   await expect(page.locator('#techniken + ul.list a.row')).toHaveCount(3);
   await rows.filter({ hasText: 'Was ist DAO?' }).click();

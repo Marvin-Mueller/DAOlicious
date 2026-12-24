@@ -100,7 +100,7 @@ public sealed partial class TraitMatcher
         var lineStart = Fold(canonicalContent) is { Length: > 0 } foldedName ? foldedName.Length + 1 : 0;
         var added = AddedFoods(name).Concat(AddedFoods(line, lineStart)).ToList();
         var segments = SegmentStarts(text, canonicalContent, rawContent);
-        found = WithMarinade(found, text, lineStart, segments);
+        found = WithNamedFruit(WithMarinade(found, text, lineStart, segments), text, written, segments);
         List<int> foodStarts = [.. segments, .. added.Select(span => span.Start)];
         var foods = IngredientLine.Of(text, written, foodStarts, canonicalContent);
 
@@ -113,6 +113,11 @@ public sealed partial class TraitMatcher
         {
             leftOut |= GrainKinds.WithKinds(FoodTraits.Gluten);
             settledForAdded |= GrainKinds.WithKinds(FoodTraits.Gluten);
+        }
+
+        if (LeavesOutAllFruit(foldedWithout))
+        {
+            leftOut |= FoodTraits.LtpFoods;
         }
 
         // A substitute without gluten is not made of spelt or wheat protein either.
@@ -183,7 +188,8 @@ public sealed partial class TraitMatcher
         // because several foods share it ("Vollkornbrot ohne Nüsse" keeps the nickel of the
         // whole grain, "Nüsse ohne Mandeln" the nickel of the other nuts).
         var addedToTheEnd = counted.Where(f => IsAddedToTheEnd(f, name, 0) || IsAddedToTheEnd(f, line, lineStart));
-        var excluded = WithoutAddedBack(leftOut, settledForAdded, addedToTheEnd.Select(f => f.Entry), removes);
+        var excluded = WithoutAddedBack(leftOut, settledForAdded, addedToTheEnd.Select(f => f.Entry), removes)
+            & ~(LeavesOutAllFruit(foldedWithout) ? FoodTraits.None : StillOpen(counted.ConvertAll(f => f.Entry), leftOutFoods.ConvertAll(f => f.Entry)));
         var nuts = excluded & (FoodTraits.TreeNuts | TreeNutKinds.All);
         var kept = counted.Where(f => IsAdded(f, behindOptional)).Aggregate(FoodTraits.None, (all, f) => all | f.Entry.Contains) & ~nuts;
         removes = (removes | nuts) & ~kept;

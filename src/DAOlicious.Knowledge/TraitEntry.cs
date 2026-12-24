@@ -156,7 +156,9 @@ public sealed record TraitEntry(
     /// </summary>
     bool Foreign = false,
     /// <summary>true = holds only when nothing but a note on the food follows its key in the line, see TraitMatcher.EndsLine.cs.</summary>
-    bool EndsLine = false)
+    bool EndsLine = false,
+    /// <summary>true = made of the fruit it names ("Konfitüre"): a listed other food in front of it settles what the fruit may be, see TraitMatcher.UnnamedFruit.cs.</summary>
+    bool OneFruit = false)
 {
     /// <summary>true = a meat word that names a plant or fish product in this line ("Tofu-<b>Hack</b>", "Lachs<b>steak</b>"). Set by the matcher, never in traits.json.</summary>
     public bool IsNoMeat { get; init; }
