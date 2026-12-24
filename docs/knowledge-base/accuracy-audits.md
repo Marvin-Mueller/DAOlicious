@@ -103,10 +103,11 @@ never hides a flag error.
   asparagus dish. That is intended: what is served next to the dish neither makes it seasonal nor
   makes two dishes alike. A big share of asparagus still becomes defining by its amount.
 - **More words for sides (2026-12-24):** dumplings, rösti and pilaf are starches ("Kartoffelknödel mit
-  Spinat"), "-füllung" is a filling, and pesto, gravy, jus, dressing, "-curry" and "-rahm" keep the
-  food they are named after ("Poulet mit Erdnusspesto"), but not the plain pesto, curry powder or sour
-  cream served with a dish. "Ohne …" is cut off to the end of the phrase, and "kohlenhydratarm" no
-  longer reads as cabbage.
+  Spinat"), but a dumpling of meat, fish or fruit is the dish itself. "-füllung" is a filling. Pesto,
+  gravy, jus, dressing, "-curry" and a cream sauce ("Senfrahm") keep the food in front of them ("Poulet
+  mit Erdnusspesto"), but neither the pesto, curry powder or cream itself nor a colour ("in rotem
+  Curry"). Cream named after a spice or herb is read as a topping. "Ohne …" is cut off to the end of
+  the phrase, and "kohlenhydratarm" no longer reads as cabbage.
 - **Fixed while building it:** "Hörnli", "Bucatini", "Grissini", "Bürli", English muffins and
   "Röstzwiebeln" had no gluten; "Thon", "Rotbarbe" and "Seeteufel" no fish; "Greyerzer" and
   "Vacherin" no milk; vanilla "Glace" was unknown; "Kalbsnuss" carried tree nuts and
