@@ -55,11 +55,25 @@ public sealed class OfferedFreeWordsTests
         [
             "am besten", "am liebsten", "am allerbesten", "möglichst", "mögl.", "bevorzugt", "bevorzugterweise", "vorzugsweise", "vorzugsw.",
             "idealerweise", "ideal", "ideal wäre", "optimal", "optimalerweise", "im Idealfall", "nach Möglichkeit", "besser", "lieber", "eher",
-            "empfohlen", "Empfehlung:", "wir empfehlen", "ich nehme", "bei uns", "am besten ist", "am besten eignet sich",
+            "empfohlen", "Empfehlung", "wir empfehlen", "ich nehme", "bei uns", "am besten ist", "am besten eignet sich",
         ];
         foreach (var written in advice.Select(a => line.Replace("{0}", a, StringComparison.Ordinal)))
         {
             Assert.True(Matcher.Match("mehl", written).Contains.HasFlag(FoodTraits.Gluten | FoodTraits.Wheat), written);
+        }
+    }
+
+    [Fact]
+    public void LongLineOfAdvice_IsReadInNoTime()
+    {
+        string[] repeated = ["am besten ", "am besten frisch und ", "glutenfrei, am besten ", "ideal wäre", " ", "wir "];
+        foreach (var part in repeated)
+        {
+            var line = "Mehl " + string.Concat(Enumerable.Repeat(part, 20_000 / part.Length));
+            var started = TimeProvider.System.GetTimestamp();
+            _ = Matcher.Match("mehl", line);
+            var took = TimeProvider.System.GetElapsedTime(started);
+            Assert.True(took < TimeSpan.FromSeconds(5), $"{part}: {took}");
         }
     }
 

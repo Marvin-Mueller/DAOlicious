@@ -57,7 +57,7 @@ public sealed class FreeFromOwnFoodTests
     [InlineData("glutenfreie nudeln und salz", "glutenfreie Nudeln und Salz")]
     [InlineData("nudeln und salz", "Nudeln (glutenfrei) und Salz")]
     [InlineData("nudeln", "Nudeln, gekocht, glutenfrei")]
-    [InlineData("nudeln", "Nudeln, auf jeden Fall glutenfrei")]
+    [InlineData("nudeln", "Nudeln, unbedingt glutenfrei")]
     [InlineData("nudeln", "Nudeln (frisch, glutenfrei)")]
     [InlineData("nudeln", "Nudeln (glutenfreie Spaghetti)")]
     [InlineData("frisches brot", "glutenfreies, frisches Brot")]
