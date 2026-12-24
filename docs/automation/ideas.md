@@ -78,6 +78,7 @@ thread's last PR is merged; the idea agent then drops what the thread already di
 the slug out of this list for the rest.
 
 - `host-guide`: "Cooking for us", a link for whoever invites the household (ADR 0092).
+- `printed-cookbook`: the favourites as a printed book (`/cookbook`, `docs/features/printed-cookbook.md`).
 
 ## Core track (about 70 % of the feature work)
 

@@ -31,6 +31,7 @@ public static class DataFiles
         OccasionStore.FileName,
         SavedMenuStore.FileName,
         MenuDesignStore.FileName,
+        Cookbooks.CookbookStore.FileName,
         // Food and symptom diary: health data per person (ADR 0025).
         DAOlicious.Web.Diary.DiaryStore.FileName,
         MarketStore.FileName,
