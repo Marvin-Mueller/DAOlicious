@@ -916,6 +916,9 @@
     { "key": "roux",        "match": "word",   "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Milk"] },
     { "key": "bier",        "match": "part",   "contains": ["Gluten", "Alcohol"], "may": ["Wheat"],
       "alternatives": [ { "toDisplay": "Glutenfreies Bier", "context": "Any", "quality": "Equivalent", "fixes": ["Gluten"], "note": "Löst nur das Gluten, der Alkohol bleibt." } ] },
+    // Brewer's yeast is sold dried: no alcohol is left, but it grew in the malt and is not free of gluten.
+    { "key": "bierhefe",    "match": "part",   "contains": ["Gluten"], "may": ["Wheat"], "note": "Brewer's yeast, no beer [BNA]", "alternativesOf": "hefeflocke" },
+    { "key": "bierhefeflocke", "match": "part", "contains": ["Gluten"], "may": ["Wheat"], "alternativesOf": "hefeflocke" },
     { "key": "pils", "match": "word", "contains": ["Gluten", "Alcohol"], "may": ["Wheat"], "alternativesOf": "bier" },
     { "key": "pilsner", "match": "word", "contains": ["Gluten", "Alcohol"], "may": ["Wheat"], "alternativesOf": "bier" },
     { "key": "pilsener", "match": "word", "contains": ["Gluten", "Alcohol"], "may": ["Wheat"], "alternativesOf": "bier" },
@@ -2438,6 +2441,10 @@
       "alternatives": [ { "toDisplay": "Gemüsebrühe", "context": "Any", "quality": "Equivalent", "fixes": ["Meat", "Pork"], "note": "Für eine fleischlose Variante." } ] },
     { "key": "gemuesebruehe","match": "part",  "may": ["Celery", "Gluten", "Wheat", "Fructans"] },
     { "key": "gemuesebouillon","match": "part", "may": ["Celery", "Gluten", "Wheat", "Fructans"] },
+    { "key": "broth",       "match": "word",   "foreign": true, "may": ["Meat", "Celery", "Gluten", "Wheat", "Fructans"], "note": "English for Brühe, no \"Brot\"", "alternativesOf": "bruehe" },
+    { "key": "vegetable broth", "match": "word", "together": true, "foreign": true, "may": ["Celery", "Gluten", "Wheat", "Fructans"], "alternativesOf": "bruehe" },
+    { "key": "bone broth",  "match": "word",   "together": true, "foreign": true, "contains": ["Meat"], "may": ["Celery", "Gluten", "Wheat", "Fructans"], "alternativesOf": "bruehe" },
+    { "key": "broths",      "match": "word",   "foreign": true, "may": ["Meat", "Celery", "Gluten", "Wheat", "Fructans"], "alternativesOf": "bruehe" },
     { "key": "bouillon",    "match": "part",   "may": ["Meat", "Celery", "Gluten", "Wheat", "Fructans"],
       "alternatives": [ { "toDisplay": "Gemüsebrühe", "context": "Any", "quality": "Equivalent", "fixes": ["Meat", "Pork"], "note": "Für eine fleischlose Variante." } ] },
     { "key": "fond",        "match": "suffix", "may": ["Meat", "Celery"],
@@ -2701,7 +2708,11 @@
     { "key": "rinder",      "match": "part",   "contains": ["Meat", "MammalMeat"], "species": true },
     { "key": "beef",        "match": "part",   "contains": ["Meat", "MammalMeat"], "species": true },
     { "key": "ochse",       "match": "prefix", "contains": ["Meat", "MammalMeat"], "species": true },
-    { "key": "ochsenherz",  "match": "part",   "contains": ["Nightshades"], "note": "Tomato variety" },
+    // Mostly the tomato variety, so its load stays certain, but it may be beef heart. Next to the word tomato it is
+    // only the tomato (BorrowedNames.cs).
+    { "key": "ochsenherz",  "match": "part",   "contains": ["Nightshades"], "may": ["GrassPollenFoods", "Meat", "MammalMeat"], "heatLabile": ["GrassPollenFoods"], "note": "Tomato variety or beef heart [BNA]" },
+    { "key": "ochsenherzkohl", "match": "part", "note": "Pointed cabbage, neither tomato nor meat [BNA]" },
+    { "key": "ochsenherz kohl", "match": "part", "together": true, "note": "Pointed cabbage [BNA]" },
     { "key": "kalb",        "match": "part",   "contains": ["Meat", "MammalMeat"], "species": true },
     { "key": "kalbs",       "match": "prefix", "contains": ["Meat", "MammalMeat"], "species": true },
     { "key": "kalbsnuss",   "match": "part",   "contains": ["Meat", "MammalMeat"], "species": true, "note": "Veal cut, not a nut" },
