@@ -57,6 +57,13 @@
         position: static;
         padding: 0;
         background: none;
+        /* A closed sheet waits below the screen as glass; on paper it would cover the lines after it. */
+        transform: none !important;
+        border: 0;
+        border-radius: 0;
+        box-shadow: none;
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
     }
     .why-sheet .sheet__head, .why-sheet .sheet, .ingredients__find, .find-sheet { display: none !important; }
     .why__item { counter-increment: why; padding-left: var(--space-5); }

@@ -981,6 +981,8 @@ button.row {
     justify-content: flex-end;
     max-width: 100%;
     min-height: var(--tap-min);
+    /* Below the name it reaches into the line's padding, so a wrapped row stays compact. */
+    margin-block: calc(-1 * var(--space-2));
     margin-inline-start: auto;
     padding: 0;
     border: 0;
