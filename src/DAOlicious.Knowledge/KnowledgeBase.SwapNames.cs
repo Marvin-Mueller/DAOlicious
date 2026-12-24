@@ -45,10 +45,17 @@ public sealed partial class KnowledgeBase
         var starch = toDisplay.EndsWith(WithoutStarch, StringComparison.Ordinal) ? WithoutStarch : string.Empty;
         var plain = toDisplay[..^starch.Length];
         food = food.Trim();
-        return food.Contains("glutenfrei", StringComparison.OrdinalIgnoreCase) ? null
-            : plain == "Glutenfrei Paniertes" ? BreadedName(food, starch)
-            : SwapsByNoun.FirstOrDefault(s => s.Plain == plain) is { Nouns: { } nouns } ? BakeName(plain, nouns, food, starch)
-            : null;
+        if (food.Contains("glutenfrei", StringComparison.OrdinalIgnoreCase))
+        {
+            return null;
+        }
+
+        if (plain == "Glutenfrei Paniertes")
+        {
+            return BreadedName(food, starch);
+        }
+
+        return SwapsByNoun.FirstOrDefault(s => s.Plain == plain) is { Nouns: { } nouns } ? BakeName(plain, nouns, food, starch) : null;
     }
 
     private SwapName? BreadedName(string line, string starch)
