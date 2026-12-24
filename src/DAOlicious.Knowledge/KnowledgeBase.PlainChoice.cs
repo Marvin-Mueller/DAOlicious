@@ -35,12 +35,19 @@ public sealed partial class KnowledgeBase
 
     /// <summary>
     /// "Nudeln auf Schmand" and "Nudelauflauf Schmand" name two foods whatever stands between them: two words that are a food
-    /// each, or a cut with one on either side ("crème fraîche | auf nudeln").
+    /// each, or a cut with one on either side ("crème fraîche | auf nudeln"). The parser keeps some remarks in the name
+    /// ("schmand gemischt", "zusätzlich schmand"), so beside the food only an adjective in front, a cut or an amount may stand.
     /// </summary>
     private bool NamesOneFood(string alternative)
     {
         string[] words = [.. Words().Matches(alternative).Select(w => w.Value)];
+        var food = Array.FindIndex(words, Known);
         return words.Count(Known) < 2
+            && !Array.Exists(words, w => Together().IsMatch(w))
+            && (food < 0 || words.Index().All(w => w.Index == food
+                || ChoiceOrAmount().IsMatch(w.Item)
+                || PreparationWords.Describes(w.Item)
+                || (w.Index < food && Attributive().IsMatch(w.Item))))
             && !Enumerable.Range(1, Math.Max(words.Length - 1, 0))
                 .Any(cut => Known(string.Join(' ', words[..cut])) && Known(string.Join(' ', words[cut..])));
     }
@@ -76,7 +83,11 @@ public sealed partial class KnowledgeBase
         """, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.IgnorePatternWhitespace)]
     private static partial Regex ChoiceOrAmount();
 
-    /// <summary>Words of the cook that put both foods in the bowl: "gemischt", "vermengt", "zusammen", "darauf".</summary>
-    [GeneratedRegex("misch|meng|mix|kombini|rühr|zusammen|miteinander|gemeinsam|halb|abwechselnd|^dar|^durch$|^wieder$|^extra$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    /// <summary>"rote", "griechischer": told by the ending.</summary>
+    [GeneratedRegex(@"\p{L}{2,}e[mnrs]?$", RegexOptions.CultureInvariant)]
+    private static partial Regex Attributive();
+
+    /// <summary>Words of the cook that put both foods in the bowl: "gemischt", "vermengt", "zusammen", "zusätzlich", "darauf".</summary>
+    [GeneratedRegex("misch|meng|mix|zusätz|kombini|rühr|zusammen|miteinander|gemeinsam|halb|abwechselnd|^dar|^durch$|^wieder$|^extra$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex Together();
 }
