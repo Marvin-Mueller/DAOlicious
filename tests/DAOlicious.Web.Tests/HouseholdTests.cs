@@ -30,13 +30,17 @@ public sealed class HouseholdTests : IDisposable
     {
         var groups = new GroupStore(Path.Combine(_dir, "groups.json"));
         var people = new ProfileStore(Path.Combine(_dir, "profiles.json"));
-        var ids = new[] { "A", "B", "C" }.Select(name => people.Save(null, name, DAOlicious.Domain.IntoleranceSettings.Default).Id).ToList();
+        var ids = Enumerable.Range(1, 3).Select(n => people.Save(null, $"P{n}", DAOlicious.Domain.IntoleranceSettings.Default).Id).ToList();
         foreach (var other in people.GetAll().Where(p => !ids.Contains(p.Id)).ToList())
         {
             _ = people.Delete(other.Id);
         }
 
-        bool[] Household() => [.. ids.Select(id => groups.InHousehold(id, people.GetAll()))];
+        bool[] Household()
+        {
+            return [.. ids.Select(id => groups.InHousehold(id, people.GetAll()))];
+        }
+
         Assert.Equal([true, true, true], Household());
 
         Assert.False(groups.SetInHousehold(ids[2], member: false));
@@ -57,13 +61,13 @@ public sealed class HouseholdTests : IDisposable
         var groups = new GroupStore(Path.Combine(_dir, "groups.json"));
         var home = groups.Save(null, "Zuhause", ["p1"], isDefault: true);
 
-        groups.SetInHousehold("p2", member: true);
+        _ = groups.SetInHousehold("p2", member: true);
         Assert.Equal(["p1", "p2"], groups.Default!.MemberIds);
         Assert.Equal("Zuhause", groups.Default.Name);
         Assert.Equal(home.Id, groups.Default.Id);
 
-        groups.SetInHousehold("p1", member: false);
-        groups.SetInHousehold("p2", member: false);
+        _ = groups.SetInHousehold("p1", member: false);
+        _ = groups.SetInHousehold("p2", member: false);
         Assert.Equal(["p2"], groups.Default!.MemberIds);
     }
 
@@ -76,8 +80,8 @@ public sealed class HouseholdTests : IDisposable
         var before = DateTime.UtcNow.AddHours(-1);
         File.SetLastWriteTimeUtc(path, before);
 
-        groups.SetInHousehold("p1", member: true);
-        groups.SetInHousehold("p3", member: false);
+        _ = groups.SetInHousehold("p1", member: true);
+        _ = groups.SetInHousehold("p3", member: false);
 
         Assert.Equal(before, File.GetLastWriteTimeUtc(path));
         Assert.Equal(["p1", "p2"], groups.Default!.MemberIds);
