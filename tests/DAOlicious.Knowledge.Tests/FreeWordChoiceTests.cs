@@ -92,6 +92,7 @@ public sealed class FreeWordChoiceTests
     [InlineData("glutenfreie oder vegane nudeln", "200 g glutenfreie oder vegane Nudeln", "Glutenfreie Nudeln")]
     [InlineData("glutenfreie oder normale nudeln", "200 g glutenfreie oder normale Nudeln", "Glutenfreie Nudeln")]
     [InlineData("vegane oder glutenfreie nudeln", "200 g vegane oder glutenfreie Nudeln", "Glutenfreie Nudeln")]
+    [InlineData("gluten- oder milchfreie kekse", "gluten- oder milchfreie Kekse", "Glutenfreie Kekse")]
     [InlineData("gluten- oder laktosefreie kekse", "gluten- oder laktosefreie Kekse", "Glutenfreie Kekse")]
     public void KindTheLineNames_StaysItsSwap(string name, string line, string swap) =>
         Assert.Contains(
@@ -121,6 +122,15 @@ public sealed class FreeWordChoiceTests
         Assert.False(picks[1].Fixes!.Brings!.AnyTraits.HasFlag(FoodTraits.Meat), line);
         Assert.True(picks[1].Fixes!.Traits.HasFlag(FoodTraits.Meat), line);
         Assert.True(picks[1].Fixes!.Brings!.MayContain.HasFlag(FoodTraits.Milk), line);
+    }
+
+    [Fact]
+    public void MilkFreeKind_BringsNoLactose_AndKeepsTheLactoseFreeSwap()
+    {
+        Assert.Equal(LactoseLoad.None, Knowledge.LookupProfile("butter", "Butter, vegan oder milchfrei")!.Lactose.Load);
+        Assert.Contains(
+            Knowledge.FindAll("milchfreie oder eifreie joghurt", "200 g milchfreie oder eifreie Joghurt", CookingContext.Any),
+            s => s.ToDisplay == "Laktosefreier Joghurt" && s.Fixes!.Lactose);
     }
 
     [Fact]

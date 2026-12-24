@@ -42,12 +42,15 @@ internal static partial class OfferedFreeWords
         ? PickOf(choice, index) + choice.Groups["food"].Value + string.Concat(choice.Value.Where(c => c is '(' or ')'))
         : choice.Value);
 
-    /// <summary>The kind as it is written, "laktose-" with the end it shares with the last one.</summary>
+    /// <summary>
+    /// The kind as it is written, "laktose-" with the end it shares with the last one. No list knows "milchfrei", and its "milch"
+    /// would bring lactose to the food, so it is read as the weaker "laktosefrei".
+    /// </summary>
     private static string PickOf(Match choice, int index)
     {
         var picks = choice.Groups["pick"].Captures;
         var pick = picks[Math.Min(index, picks.Count - 1)].Value;
-        return pick[^1] == '-' ? $"{pick[..^1]}frei{EndingOf(picks[^1].Value)}" : pick;
+        return MilkFreeRegex().Replace(pick[^1] == '-' ? $"{pick[..^1]}frei{EndingOf(picks[^1].Value)}" : pick, "laktosefrei");
     }
 
     /// <summary>
@@ -87,6 +90,9 @@ internal static partial class OfferedFreeWords
 
     [GeneratedRegex(@"(?:-|(?<=frei|vegan|isch|lich|felt|veggie|normal|ell|arm|iert)e[mnrs]?-?)\z", Options)]
     private static partial Regex InflectedRegex();
+
+    [GeneratedRegex(@"(?<!\p{L})milch-?frei", Options)]
+    private static partial Regex MilkFreeRegex();
 
     /// <summary>"200 g (entweder) vegan oder laktosefreie Butter": no food stands in front, so the words are about the butter.</summary>
     [GeneratedRegex(@"\A" + Describing + @"(?:entweder\s{1,3})?\z", Options)]
