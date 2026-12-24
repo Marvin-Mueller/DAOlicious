@@ -140,7 +140,7 @@ def test_a_backup_counts_only_once_it_is_stored(
         {"tag_name": "backups", "assets": assets},
     ]
     monkeypatch.setattr(watch, "github", lambda path: releases)
-    assert watch.backup_overdue(now) is overdue
+    assert watch.backup_overdue(watch.stored_backups(), now) is overdue
     assert (watch.BACKUP in watch.problems(FINE, no_backup=overdue)) is overdue
     assert (watch.BACKUP in watch.problems(None, no_backup=overdue)) is overdue
 
@@ -149,22 +149,40 @@ def test_backups_go_after_14_days_even_when_no_new_one_comes(
     watch: ModuleType, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     now = datetime(2026, 12, 23, 12, tzinfo=UTC)
-    assets = [
+    backups = [
         {"id": days, "state": "uploaded", "created_at": (now - timedelta(days=days)).isoformat()}
         for days in (13, 15, 20)
     ]
     calls: list[tuple[str, ...]] = []
-
-    def github(path: str, *fields: str) -> list | dict:
-        calls.append((path, *fields))
-        return [{"tag_name": "backups", "assets": assets}] if path.startswith("releases?") else {}
-
-    monkeypatch.setattr(watch, "github", github)
-    assert watch.backup_overdue(now)
-    assert calls[1:] == [
+    monkeypatch.setattr(watch, "github", lambda *call: calls.append(call))
+    assert watch.backup_overdue(backups, now)
+    watch.delete_expired(backups, now)
+    assert calls == [
         ("releases/assets/15", "-X", "DELETE"),
         ("releases/assets/20", "-X", "DELETE"),
     ]
+
+
+def test_an_outage_is_filed_even_when_an_old_backup_cannot_be_deleted(
+    watch: ModuleType, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    issues = Issues()
+    old = {"id": 1, "state": "uploaded", "created_at": "2026-01-01T00:00:00Z"}
+
+    def github(path: str, *fields: str) -> list | dict:
+        if path.startswith("releases?"):
+            return [{"tag_name": "backups", "assets": [old]}]
+        if path.startswith("releases/"):
+            sys.exit("refused")
+        return issues(path, *fields)
+
+    monkeypatch.setattr(watch, "github", github)
+    monkeypatch.setattr(watch, "read_status", lambda password: None)
+    monkeypatch.setenv("SITE_PASSWORD", "x")
+    monkeypatch.setenv("GH_TOKEN", "x")
+    with pytest.raises(SystemExit, match="refused"):
+        watch.main()
+    assert len(issues.opened) == 2
 
 
 def test_only_what_passes_by_itself_is_closed(

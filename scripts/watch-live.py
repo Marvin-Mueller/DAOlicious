@@ -2,11 +2,12 @@
 """Asks the live app how it is and files what needs attention as issues in the private data repo
 (.github/workflows/watch.yml, ADR 0009).
 
-It runs from the public code repo on purpose: the data repo's own check and backup stop without
-a word when GitHub no longer starts jobs there, and nobody noticed for a day. The log of this
+It runs from the public code repo on purpose: the data repo's own check stops without a
+word when GitHub no longer starts jobs there, and nobody noticed for a day. The log of this
 run is public, so it only names the kind of problem, never error texts or household data.
 
-SITE_PASSWORD reads the status, GH_TOKEN (DATA_REPO_TOKEN) files the issues.
+SITE_PASSWORD reads the status, GH_TOKEN (DATA_REPO_TOKEN) files the issues and deletes
+old backups.
 """
 
 from __future__ import annotations
@@ -100,20 +101,29 @@ def read_status(password: str) -> dict | None:
     return None
 
 
-def backup_overdue(now: datetime) -> bool:
-    """Looks at the stored files themselves: a backup that was fetched but not stored is none.
+def stored_backups() -> list[dict]:
+    return [
+        asset
+        for release in github("releases?per_page=100")
+        if release["tag_name"] == "backups"
+        for asset in release["assets"]
+    ]
 
-    Deletes the expired ones here and not in the backup run, because they have to go also when no
-    new backup comes."""
-    stored = []
-    for release in github("releases?per_page=100"):
-        for asset in release["assets"] if release["tag_name"] == "backups" else ():
-            created = datetime.fromisoformat(asset["created_at"])
-            if now - created > BACKUP_KEPT:
-                github(f"releases/assets/{asset['id']}", "-X", "DELETE")
-            elif asset["state"] == "uploaded":
-                stored.append(created)
-    return not stored or now - max(stored) > BACKUP_OVERDUE
+
+def age(backup: dict, now: datetime) -> timedelta:
+    return now - datetime.fromisoformat(backup["created_at"])
+
+
+def backup_overdue(backups: list[dict], now: datetime) -> bool:
+    """Looks at the stored files themselves: a backup that was fetched but not stored is none."""
+    return not any(b["state"] == "uploaded" and age(b, now) <= BACKUP_OVERDUE for b in backups)
+
+
+def delete_expired(backups: list[dict], now: datetime) -> None:
+    """Here and not in the backup run: they have to go also when no new backup comes."""
+    for backup in backups:
+        if age(backup, now) > BACKUP_KEPT:
+            github(f"releases/assets/{backup['id']}", "-X", "DELETE")
 
 
 def problems(status: dict | None, *, no_backup: bool = False) -> dict[Problem, str | None]:
@@ -185,9 +195,13 @@ def main() -> None:
         print("::warning::SITE_PASSWORD or DATA_REPO_TOKEN missing, nothing watched.")
         return
     status = read_status(password)
-    found = problems(status, no_backup=backup_overdue(datetime.now(UTC)))
+    now = datetime.now(UTC)
+    backups = stored_backups()
+    found = problems(status, no_backup=backup_overdue(backups, now))
     new = report(found, answered=status is not None)
     print("\n".join(f"Open: {p.title}" for p in found) or "All good.")
+    # After the report: a refused deletion ends the run, and must not hide an outage.
+    delete_expired(backups, now)
     # Red only for something new: GitHub mails the maintainer once per problem, not every hour.
     if new:
         sys.exit("\n".join(f"::error::{p.title}" for p in new))
