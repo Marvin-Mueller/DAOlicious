@@ -53,7 +53,8 @@ public sealed class FeedbackStore(string directory, TimeProvider time)
 
             var item = new FeedbackItem(Guid.NewGuid().ToString("N")[..12], time.GetUtcNow(), clean, version, language);
             _ = Directory.CreateDirectory(directory);
-            File.AppendAllText(PendingPath, JsonSerializer.Serialize(item, Json) + "\n");
+            // Starts on a new line: a message cut off by a crash must not take this one with it.
+            File.AppendAllText(PendingPath, "\n" + JsonSerializer.Serialize(item, Json) + "\n");
             return true;
         }
     }
@@ -81,7 +82,10 @@ public sealed class FeedbackStore(string directory, TimeProvider time)
             }
 
             File.AppendAllLines(FiledPath, filed.Select(f => JsonSerializer.Serialize(f, Json)));
-            File.WriteAllLines(PendingPath, pending.Where(f => !done.Contains(f.Id)).Select(f => JsonSerializer.Serialize(f, Json)));
+            // In one step: the watchdog may kill the app at any moment, and these are not filed yet.
+            var temp = PendingPath + ".tmp";
+            File.WriteAllLines(temp, pending.Where(f => !done.Contains(f.Id)).Select(f => JsonSerializer.Serialize(f, Json)));
+            File.Move(temp, PendingPath, overwrite: true);
             return filed.Count;
         }
     }

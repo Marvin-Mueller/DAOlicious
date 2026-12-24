@@ -20,12 +20,16 @@ import time
 import urllib.error
 import urllib.request
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import UTC, datetime, timedelta
 
 APP = "https://daolicious.fly.dev"
 DATA_REPO = "Marvin-Mueller/DAOlicious-data"
 RUNBOOK = "Runbook: docs/automation/operations.md in the code repo."
 TRIES = 6
+# The backup is due daily (backup.yml) and often starts hours late.
+BACKUP_OVERDUE = timedelta(hours=36)
+# /privacy promises that deleted data leaves the backups after this time.
+BACKUP_KEPT = timedelta(days=14)
 LABEL = "watch"
 
 
@@ -50,7 +54,8 @@ DOWN = Problem(
 )
 MEMORY = Problem(
     "Watch: the server was short of memory",
-    "Available memory fell below the warning mark in the last 24 hours (`memory` in `/ops/status`). "
+    "Available memory fell below the warning mark in the last 24 hours (`memory` in "
+    "`/ops/status`). "
     "At 32 MB an import is stopped, below that the app hangs. Find what grew (section "
     '"The app hangs") before it happens.',
 )
@@ -67,8 +72,9 @@ CHECK = Problem(
 )
 BACKUP = Problem(
     "Watch: no backup for over 36 hours",
-    "Nothing asked the app for the daily backup. Usually GitHub no longer starts this repo's jobs: see "
-    "https://github.com/settings/billing. Fly's daily volume snapshots go on.",
+    'No new file in the release "backups" of this repo. See the last run of backup.yml in the code '
+    "repo; a refused upload usually means that DATA_REPO_TOKEN has expired or lacks the permission "
+    "contents: write. Fly's daily volume snapshots go on.",
     needs_maintainer=True,
 )
 # These end by themselves; the others stay open until someone found the cause.
@@ -76,7 +82,7 @@ PASSING = (DOWN, CHECK, BACKUP)
 
 
 def read_status(password: str) -> dict | None:
-    """The status, or None when the app does not answer; a deploy or a restart takes about a minute."""
+    """The status, or None when the app does not answer; a restart takes about a minute."""
     login = base64.b64encode(f"dao:{password}".encode()).decode()
     request = urllib.request.Request(
         f"{APP}/ops/status", headers={"Authorization": f"Basic {login}"}
@@ -94,11 +100,28 @@ def read_status(password: str) -> dict | None:
     return None
 
 
-def problems(status: dict | None) -> dict[Problem, str | None]:
+def backup_overdue(now: datetime) -> bool:
+    """Looks at the stored files themselves: a backup that was fetched but not stored is none.
+
+    Deletes the expired ones here and not in the backup run, because they have to go also when no
+    new backup comes."""
+    stored = []
+    for release in github("releases?per_page=100"):
+        for asset in release["assets"] if release["tag_name"] == "backups" else ():
+            created = datetime.fromisoformat(asset["created_at"])
+            if now - created > BACKUP_KEPT:
+                github(f"releases/assets/{asset['id']}", "-X", "DELETE")
+            elif asset["state"] == "uploaded":
+                stored.append(created)
+    return not stored or now - max(stored) > BACKUP_OVERDUE
+
+
+def problems(status: dict | None, *, no_backup: bool = False) -> dict[Problem, str | None]:
     """What the status says is wrong, and when it last happened if that is known. A field an older
     version does not send is no problem."""
+    backup = {BACKUP: None} if no_backup else {}
     if status is None:
-        return {DOWN: None}
+        return {DOWN: None} | backup
     memory = status.get("memory") or {}
     restarts = status.get("restarts") or {}
     outside = status.get("outsideChecks") or {}
@@ -106,9 +129,8 @@ def problems(status: dict | None) -> dict[Problem, str | None]:
         (MEMORY, memory.get("low"), memory.get("lastLowAt")),
         (RESTARTS, restarts.get("last24Hours"), restarts.get("lastAt")),
         (CHECK, outside.get("checkOverdue"), None),
-        (BACKUP, outside.get("backupOverdue"), None),
     ]
-    return {problem: at for problem, wrong, at in found if wrong}
+    return {problem: at for problem, wrong, at in found if wrong} | backup
 
 
 def github(path: str, *fields: str) -> list | dict:
@@ -120,7 +142,7 @@ def github(path: str, *fields: str) -> list | dict:
     )
     if done.returncode:
         sys.exit(f"::error::GitHub refused {path.partition('?')[0]}: {done.stderr.strip()}")
-    return json.loads(done.stdout)
+    return json.loads(done.stdout or "{}")  # a delete answers with nothing
 
 
 def report(found: dict[Problem, str | None], *, answered: bool) -> list[Problem]:
@@ -136,6 +158,11 @@ def report(found: dict[Problem, str | None], *, answered: bool) -> list[Problem]
             and datetime.fromisoformat(i["closed_at"]) > datetime.fromisoformat(at)
             for i in filed
         )
+
+    # Not left to GitHub: without its label an issue is not found again and gets filed every hour.
+    known = {label["name"] for label in github("labels?per_page=100")} if found else set()
+    for name in {label for problem in found for label in problem.labels} - known:
+        github("labels", "-f", f"name={name}")
 
     new = [p for p, at in found.items() if p.title not in issues and not settled(p, at)]
     for problem in new:
@@ -158,7 +185,7 @@ def main() -> None:
         print("::warning::SITE_PASSWORD or DATA_REPO_TOKEN missing, nothing watched.")
         return
     status = read_status(password)
-    found = problems(status)
+    found = problems(status, no_backup=backup_overdue(datetime.now(UTC)))
     new = report(found, answered=status is not None)
     print("\n".join(f"Open: {p.title}" for p in found) or "All good.")
     # Red only for something new: GitHub mails the maintainer once per problem, not every hour.

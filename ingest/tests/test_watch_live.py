@@ -15,7 +15,7 @@ SCRIPT = Path(__file__).resolve().parents[2] / "scripts/watch-live.py"
 FINE = {
     "memory": {"availableBytes": 300_000_000, "low": False},
     "restarts": {"last24Hours": 0},
-    "outsideChecks": {"checkOverdue": False, "backupOverdue": False},
+    "outsideChecks": {"checkOverdue": False},
 }
 
 
@@ -39,11 +39,16 @@ class Issues:
         ]
         self.opened: list[tuple[str, ...]] = []
         self.closed: list[str] = []
+        self.labels: list[str] = []
 
     def __call__(self, path: str, *fields: str) -> list | dict:
         if path.startswith("issues?"):
             return self.filed
-        if path == "issues":
+        if path.startswith("labels?"):
+            return [{"name": "prod-error"}]
+        if path == "labels":
+            self.labels.append(fields[-1])
+        elif path == "issues":
             self.opened.append(fields)
         else:
             self.closed.append(path)
@@ -60,8 +65,7 @@ def test_fine_and_older_versions_have_no_problem(watch: ModuleType) -> None:
     [
         ({"memory": {"low": True}}, "MEMORY"),
         ({"restarts": {"last24Hours": 2}}, "RESTARTS"),
-        ({"outsideChecks": {"checkOverdue": True, "backupOverdue": False}}, "CHECK"),
-        ({"outsideChecks": {"checkOverdue": False, "backupOverdue": True}}, "BACKUP"),
+        ({"outsideChecks": {"checkOverdue": True}}, "CHECK"),
     ],
 )
 def test_each_finding_is_its_own_problem(watch: ModuleType, change: dict, problem: str) -> None:
@@ -104,6 +108,15 @@ def test_what_only_the_maintainer_fixes_never_collects_production_errors(watch: 
         assert "auto:needs-human" not in problem.labels
 
 
+def test_missing_labels_are_created_before_the_first_issue(
+    watch: ModuleType, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    issues = Issues()
+    monkeypatch.setattr(watch, "github", issues)
+    assert watch.report({watch.BACKUP: None}, answered=True) == [watch.BACKUP]
+    assert sorted(issues.labels) == ["name=auto:needs-human", "name=watch"]
+
+
 def test_an_issue_with_another_finding_in_it_stays_open(
     watch: ModuleType, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -112,6 +125,46 @@ def test_an_issue_with_another_finding_in_it_stays_open(
     monkeypatch.setattr(watch, "github", issues)
     assert watch.report({}, answered=True) == []
     assert issues.closed == []
+
+
+@pytest.mark.parametrize(("hours", "overdue"), [(None, True), (30, False), (40, True)])
+def test_a_backup_counts_only_once_it_is_stored(
+    watch: ModuleType, monkeypatch: pytest.MonkeyPatch, hours: int | None, overdue: bool
+) -> None:
+    now = datetime(2026, 12, 23, 12, tzinfo=UTC)
+    broken = {"state": "starter", "created_at": now.isoformat()}
+    stored = {"state": "uploaded", "created_at": (now - timedelta(hours=hours or 0)).isoformat()}
+    assets = [broken] if hours is None else [broken, stored]
+    releases = [
+        {"tag_name": "other", "assets": [{"state": "uploaded", "created_at": now.isoformat()}]},
+        {"tag_name": "backups", "assets": assets},
+    ]
+    monkeypatch.setattr(watch, "github", lambda path: releases)
+    assert watch.backup_overdue(now) is overdue
+    assert (watch.BACKUP in watch.problems(FINE, no_backup=overdue)) is overdue
+    assert (watch.BACKUP in watch.problems(None, no_backup=overdue)) is overdue
+
+
+def test_backups_go_after_14_days_even_when_no_new_one_comes(
+    watch: ModuleType, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    now = datetime(2026, 12, 23, 12, tzinfo=UTC)
+    assets = [
+        {"id": days, "state": "uploaded", "created_at": (now - timedelta(days=days)).isoformat()}
+        for days in (13, 15, 20)
+    ]
+    calls: list[tuple[str, ...]] = []
+
+    def github(path: str, *fields: str) -> list | dict:
+        calls.append((path, *fields))
+        return [{"tag_name": "backups", "assets": assets}] if path.startswith("releases?") else {}
+
+    monkeypatch.setattr(watch, "github", github)
+    assert watch.backup_overdue(now)
+    assert calls[1:] == [
+        ("releases/assets/15", "-X", "DELETE"),
+        ("releases/assets/20", "-X", "DELETE"),
+    ]
 
 
 def test_only_what_passes_by_itself_is_closed(

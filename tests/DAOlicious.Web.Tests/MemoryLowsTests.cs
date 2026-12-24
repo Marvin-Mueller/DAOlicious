@@ -69,32 +69,27 @@ public sealed class MemoryLowsTests : IDisposable
     }
 
     [Fact]
-    public void OutsideChecks_AreOverdueOnlyAfterTheirGap()
+    public void OutsideChecks_IsOverdueOnlyAfterItsGap()
     {
         var path = Path.Combine(_dir, "outside.json");
         var checks = new OutsideChecks(path, _clock);
-        Assert.Equal(new OutsideCheckState(null, null, false, false), checks.State());
+        Assert.Equal(new OutsideCheckState(null, false), checks.State());
 
         _clock.Now += TimeSpan.FromHours(20);
         checks.CheckRan();
-        checks.BackupRan();
         var ran = _clock.Now;
 
         _clock.Now += TimeSpan.FromHours(30);
-        Assert.Equal(new OutsideCheckState(ran, ran, true, false), new OutsideChecks(path, _clock).State());
-
-        _clock.Now += TimeSpan.FromHours(10);
-        Assert.True(checks.State().BackupOverdue);
+        Assert.Equal(new OutsideCheckState(ran, true), new OutsideChecks(path, _clock).State());
     }
 
     [Fact]
-    public void OutsideChecks_ThatNeverCame_AreOverdueToo()
+    public void OutsideChecks_ThatNeverCame_IsOverdueToo()
     {
         var path = Path.Combine(_dir, "outside.json");
         _ = new OutsideChecks(path, _clock).State();
         _clock.Now += TimeSpan.FromHours(40);
-        var state = new OutsideChecks(path, _clock).State();
-        Assert.True(state is { CheckOverdue: true, BackupOverdue: true });
+        Assert.True(new OutsideChecks(path, _clock).State().CheckOverdue);
     }
 
     [Fact]

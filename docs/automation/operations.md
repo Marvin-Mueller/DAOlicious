@@ -6,7 +6,7 @@ Decision and reasons: [ADR 0009](../adr/0009-operations-backup-rollback-monitori
 ## Overview
 
 The workflow "Operations" (`ops.yml`) runs in the **private** repo
-`Marvin-Mueller/DAOlicious-data`, because its logs, backup artifacts and issues
+`Marvin-Mueller/DAOlicious-data`, because its logs and issues
 contain private data (ADR 0016). The issues `prod-error` and `feedback` live there
 too. PRs in the public code repo close them with
 `Fixes Marvin-Mueller/DAOlicious-data#<n>`. Never copy error texts, feedback content or
@@ -16,7 +16,7 @@ names into public PRs, commits or comments, only describe them in your own words
 |---|---|---|
 | Smoke test + automatic rollback | `.github/workflows/deploy.yml` | every deploy |
 | Health, error accumulation, storage | workflow "Operations" (`ops.yml` in DAOlicious-data), job *Health and errors* | hourly at minute 23 (GitHub often starts scheduled runs late or skips some) |
-| Backup outside Fly + restore test | `ops.yml`, job *Backup* | daily 03:23 UTC |
+| Backup outside Fly + restore test | `.github/workflows/backup.yml` (`scripts/backup.sh`), stored in the release `backups` of DAOlicious-data; the watch deletes each after 14 days | daily 04:12 UTC |
 | Volume snapshots (incl. images, own photos `recipe-photos/` and profile photos `person-photos/`) | Fly.io, 14 days | daily, automatic |
 | Feedback from the app as issues (label `feedback`) | `ops.yml`, job *Health and errors* | hourly, with the check |
 | Short of memory, restarts, check or backup missing | `.github/workflows/watch.yml` (`scripts/watch-live.py`) in the code repo | hourly at minute 52 |
@@ -38,9 +38,7 @@ key, see [prod-access.md](prod-access.md)) returns JSON:
   the app hangs instead of failing, see "The app hangs" below. `memory.lowestLast24Hours` is
   the worst moment, `memory.low` says it was under the warning mark of 64 MB
 - `restarts.last24Hours`: how often the watchdog restarted a hanging app
-- `outsideChecks`: when the hourly check and the backup last came, and whether they are overdue.
-  A backup counts once it is requested: a failed download, restore test or upload shows only
-  in the run of the data repo
+- `outsideChecks`: when the hourly check of the data repo last came, and whether it is overdue
 - `timings.areas[]` (area = first path segment, `count`, `medianMs`, `p95Ms`, `maxMs` of
   the last 100 requests since the start, slowest first) and `timings.slow[]` (last
   requests over 1 s). In memory, reset by a deploy. The ops check opens a `prod-error`
@@ -129,11 +127,14 @@ check, the deploy and backups.
 Replaces the DB, people and groups in production. The previous version stays in
 `/data/backups` on the volume. Only with the maintainer's consent (data change).
 
-1. Actions → "Operations" → open the run with the desired backup, note the run ID from the
-   URL (artifact `backup-<run_id>`, kept for 14 days).
-2. "Run workflow": action `restore`, `run_id`, confirmation `RESTORE`.
-3. The job restores the backup with `deploy/restore-data.sh`, restarts the
-   machine and shows `/ops/status`.
+1. Pick the file (`backup-<date>-<time>.tar.gz`, UTC) in the release `backups` of DAOlicious-data.
+2. Code repo, Actions → "Backup" → "Run workflow": action `restore`, the file name, confirmation
+   `RESTORE`.
+3. The job restores the backup with `deploy/restore-data.sh`, restarts the machine and checks
+   `/healthz`.
+
+`DATA_REPO_TOKEN` needs `contents: write` on the data repo to store a backup. Agents never
+download or open one, it holds real household data.
 
 Locally the same works with `scripts/upload-data.sh` (upload your own DB).
 
@@ -160,5 +161,6 @@ full on every PR push and master push, but not on drafts: the account runs at mo
 jobs at a time, and with many parallel agent PRs jobs waited 2-12 min for a runner
 (measured 2026-12-08), so CI starts as few jobs as possible. The private repo
 `DAOlicious-data` stays on GitHub Free's included compute (12 USD per month, after that
-GitHub blocks its workflows; no paid budget). The hourly
-operations check uses about half of it. Measure new workflows in the data repo against this.
+GitHub blocks its workflows; no paid budget). That repo itself needs little: about an hour of
+runner time in the first 23 days of December 2026. GitHub counts the whole account, and it also
+blocks after a failed payment; only the maintainer's billing page tells which.

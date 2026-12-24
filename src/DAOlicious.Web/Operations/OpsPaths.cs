@@ -28,7 +28,7 @@ public sealed record OpsPaths(
     /// <summary>Lowest available memory per hour (<see cref="MemoryLows"/>).</summary>
     public string MemoryPath => Path.Combine(DataDir, "ops", "memory.json");
 
-    /// <summary>Last calls of the scheduled check and the backup (<see cref="OutsideChecks"/>).</summary>
+    /// <summary>Last call of the scheduled check (<see cref="OutsideChecks"/>).</summary>
     public string OutsideChecksPath => Path.Combine(DataDir, "ops", "outside-checks.json");
 
     /// <summary>Restarts of a hanging app, written by <c>deploy/watchdog.sh</c>.</summary>

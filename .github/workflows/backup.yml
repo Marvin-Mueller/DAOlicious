@@ -1,0 +1,83 @@
+name: Backup
+
+# Backs the live app up once a day outside of Fly. Runs here because Actions are free in a public
+# repo, but this run's log and artifacts are public too: the backup holds household data, so it is
+# only stored as a file of a release in the private data repo (scripts/backup.sh, ADR 0009).
+#
+# Restore: only by hand and only with the maintainer's consent. Runbook:
+# docs/automation/operations.md.
+
+on:
+  schedule:
+    # An odd minute: GitHub delays the busy full and half hours most.
+    - cron: "12 4 * * *"
+  workflow_dispatch:
+    inputs:
+      action:
+        description: "backup or restore"
+        type: choice
+        options: [backup, restore]
+        default: backup
+      file:
+        description: "Only for restore: file name from the release \"backups\" in the data repo"
+        required: false
+      confirmation:
+        description: "Only for restore: type RESTORE"
+        required: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    if: github.event_name == 'schedule' || inputs.action == 'backup'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - name: Fetch, test and store the backup
+        run: scripts/backup.sh
+        env:
+          SITE_PASSWORD: ${{ secrets.SITE_PASSWORD }}
+          GH_TOKEN: ${{ secrets.DATA_REPO_TOKEN }}
+
+  restore:
+    if: github.event_name == 'workflow_dispatch' && inputs.action == 'restore'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      FILE: ${{ inputs.file }}
+      CONFIRMATION: ${{ inputs.confirmation }}
+    steps:
+      - name: Check the input
+        run: |
+          [ "$CONFIRMATION" = "RESTORE" ] || { echo "::error::Confirmation missing"; exit 1; }
+          [[ "$FILE" =~ ^backup-[0-9]{8}-[0-9]{4}\.tar\.gz$ ]] || { echo "::error::No backup file name"; exit 1; }
+      - name: Download the backup
+        run: gh release download backups --repo Marvin-Mueller/DAOlicious-data --pattern "$FILE" --output backup.tar.gz
+        env:
+          GH_TOKEN: ${{ secrets.DATA_REPO_TOKEN }}
+      - uses: superfly/flyctl-actions/setup-flyctl@master
+      - name: Restore
+        # The current DB stays in /data/backups (restore-data.sh). Its output can name files of
+        # the household, and this log is public.
+        env:
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+          FLY_APP: daolicious
+        run: |
+          machine=$(flyctl machine list --app "$FLY_APP" --json | jq -r '.[0].id')
+          flyctl machine start "$machine" --app "$FLY_APP" >/dev/null 2>&1 || true
+          flyctl machine wait "$machine" --app "$FLY_APP" --state started
+          flyctl ssh console --app "$FLY_APP" -C "rm -f /data/upload-bundle.tar.gz"
+          flyctl ssh sftp put --app "$FLY_APP" backup.tar.gz /data/upload-bundle.tar.gz
+          flyctl ssh console --app "$FLY_APP" -C "/app/restore-data.sh /data/upload-bundle.tar.gz" > restore.log 2>&1 \
+            || { echo "::error::The restore failed, maybe halfway. The files from before are in /data/backups on the volume."; exit 1; }
+          flyctl machine restart "$machine" --app "$FLY_APP"
+      - name: Verify
+        run: |
+          curl --fail --silent --show-error --retry 6 --retry-delay 10 --retry-all-errors --max-time 30 \
+            --output /dev/null https://daolicious.fly.dev/healthz && echo "The app is healthy."
