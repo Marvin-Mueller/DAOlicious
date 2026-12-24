@@ -11,6 +11,7 @@ import pytest
 
 from daolicious_ingest.cooking_context import detect_context
 from daolicious_ingest.heat_state import HEATED, detect_heat
+from daolicious_ingest.kept_fish import COALFISH, FISH_ENDINGS
 from daolicious_ingest.parse_ingredients import parse_ingredient
 from daolicious_ingest.structural_role import build_ingredient_signals
 
@@ -228,6 +229,9 @@ def test_the_amount_of_the_second_choice_is_no_part_of_its_name(amount: str, joi
         ("Reis oder eine Dose heller Fisch", "reis oder heller fisch aus der dose"),
         ("Reis oder zwei Dosen Lachswürfel", "reis oder lachswürfel aus der dose"),
         ("Reis oder zwei Dosen Thai Curry", "reis oder thai curry"),
+        ("Reis oder 1 Konservendose/150 g Lachs", "reis oder lachs aus der dose"),
+        ("Reis oder eine Dose Flachssamen", "reis oder flachssamen"),
+        ("Reis oder eine Dose Schalotten", "reis oder schalotten"),
         # The fish may be in the can or beside it; behind "und" it is a food of its own.
         ("Reis bzw. 1 Dose Butter mit Lachs", "reis bzw. 1 dose butter mit lachs"),
         ("Reis oder zwei Dosen Mais und Lachs", "reis oder mais und lachs"),
@@ -243,6 +247,11 @@ def test_the_amount_of_the_second_choice_is_no_part_of_its_name(amount: str, joi
         ("Hähnchen / 180 Grad", "hähnchen / 180 grad"),
         ("Backofen / 20 Min", "backofen / 20 min"),
         ("Hackfleisch / 2 Kinder", "hackfleisch / 2 kinder"),
+        ("Hähnchen / 2 Hälften", "hähnchen / 2 hälften"),
+        ("Teig / 26 Springform", "teig / 26 springform"),
+        ("Tomaten / 400 g Dose", "tomaten / 400 g dose"),
+        ("Tomaten / 2 Gläser", "tomaten / 2 gläser"),
+        ("Nudeln / 500 g Packung", "nudeln / 500 g packung"),
         ("Mehl Type 405 / 550", "mehl type 405 / 550"),
         ("Salz / 1 Prise Pfeffer", "salz / 1 prise pfeffer"),
         ("Butter oder etwas mehr", "butter oder etwas mehr"),
@@ -253,6 +262,43 @@ def test_the_amount_of_the_second_choice_is_no_part_of_its_name(amount: str, joi
 )
 def test_only_a_second_food_loses_its_amount(line: str, name: str) -> None:
     assert parse_ingredient(line).name == name
+
+
+@pytest.mark.parametrize("slash", ["/", " / ", "/ca. "])
+@pytest.mark.parametrize(
+    ("pack", "food", "name"),
+    [
+        ("1 Dose", "Lachs", "lachs aus der dose"),
+        ("eine große Dose", "Lachs", "lachs aus der dose"),
+        ("1 Würfel", "frische Hefe", "frische hefe"),
+        ("ein Becher", "Sahne", "sahne"),
+        ("2 EL", "Öl", "öl"),
+    ],
+)
+def test_a_pack_with_its_size_is_one_amount(slash: str, pack: str, food: str, name: str) -> None:
+    amount = f"{pack}{slash}150 g {food}"
+    for joiner in (" oder ", " bzw. "):
+        assert parse_ingredient(f"Reis{joiner}{amount}").name == f"reis oder {name}"
+    assert " oder " not in parse_ingredient(amount.capitalize()).name
+
+
+@pytest.mark.parametrize("ending", ["", "klößchen", "nklößchen", "sklößchen", "filets"])
+def test_every_fish_and_what_is_made_of_it_keeps_the_can(ending: str) -> None:
+    lost = [
+        fish
+        for fish in [*(name for name, _ in FISH_ENDINGS), *COALFISH, "bückling", "branzino"]
+        if parse_ingredient(f"Reis oder zwei Dosen à 150 g {(fish + ending).capitalize()}").name
+        != f"reis oder {fish}{ending} aus der dose"
+    ]
+    assert not lost
+
+
+@pytest.mark.parametrize(
+    "fish", ["Lotte", "Rouget", "Tuna", "Matjes", "Bücklinge", "guter Bückling"]
+)
+def test_fish_by_another_name_keeps_the_can(fish: str) -> None:
+    line = f"Reis bzw. 1 Dose {fish} in Öl"
+    assert parse_ingredient(line).name == f"reis oder {fish.lower()} aus der dose in öl"
 
 
 @pytest.mark.parametrize(

@@ -11,6 +11,7 @@ import re
 from collections.abc import Callable
 
 from daolicious_ingest.alternative_names import alternative_name, food_behind_amount
+from daolicious_ingest.amount_and_unit import UNIT_RE
 from daolicious_ingest.comma_lists import alternative_mark
 from daolicious_ingest.either_or import join_choice
 from daolicious_ingest.spellings import form_in_front
@@ -48,7 +49,25 @@ _JOINED_AMOUNT_RE = re.compile(
 # "Hähnchen / 4 Personen": what is counted here is no food.
 _COUNTED_RE = re.compile(
     r"(?:Pers(?:on(?:en)?)?|Port(?:ion(?:en)?)?|Kind(?:er)?|Erwachsenen?|Leute|Gäste|Esser|Stücke?"
-    r"|Tage?|Stunden?|Std|Minuten?|Min|Sekunden?|Sek|Grad|Celsius|Watt|Stufe|Bleche?|Formen)\b"
+    r"|Tage?|Stunden?|Std|Minuten?|Min|Sekunden?|Sek|Grad|Celsius|Watt|Stufe|Bleche?|Hälften?|Viertel"
+    r"|(?:\w+f|F)orm(?:en)?|Zimmerwarm)\b"
+)
+_PACK = (
+    r"(?:\w*(?:dosen?|b(?:ü|ue)chsen?|konserven?|gl(?:a|ä|ae)s(?:er|chen)?|becher|beutel|flaschen?"
+    r"|packung(?:en)?|p(?:ä|ae)ck(?:chen|li)|pakete?|tuben?|t(?:ü|ue)ten?|schachteln?|riegel|tafeln?)"
+    r"|packs?|pck|pkt|würfel|netze?|blocks?|blöcke?|rollen?|kugeln?|schalen?|sch(?:ä|ae)lchen|kartons?)"
+)
+_PACK_RE = re.compile(_PACK, re.IGNORECASE)
+_COUNT_OR_SIZE = (
+    r"(?:[\d½¼¾⅓⅔][\d½¼¾⅓⅔.,/]*|ca\.?|etwa|rund|je|ein(?:e[mnrs]?)?|zwei|drei|vier|fünf|sechs"
+    r"|(?:halb|klein|gro(?:ß|ss))e?[mnrs]?)"
+)
+# "1 Dose / 150 g Lachs", "2 EL/30 ml Öl": only an amount stands in front of "/", so what follows
+# is the same amount once more and no second food.
+_AMOUNT_ALONE_RE = re.compile(
+    r"(?:^|[,;:+&]|\b(?:und|mit|plus|sowie|oder)\b|\b(?:bzw\.?|beziehungsweise)(?=\s))\s*"
+    rf"(?:{_COUNT_OR_SIZE}\s*)+(?:{_PACK}|k?g|gramm|[mcd]?l|[et]l|tassen?)\.?\s*$",
+    re.IGNORECASE,
 )
 
 
@@ -92,7 +111,7 @@ def without_own_amounts(text: str, name_of: Callable[[str], str]) -> str:
     What the pack adds to the rating is read from the written line. An amount that is not read
     completely stays, and so does one that tells two equal foods apart ("Mais oder 1 Dose Mais").
     """
-    first, *others = _JOINED_AMOUNT_RE.split(text)
+    first, *others = _choices(text)
     line, foods = first, [first]
     for joiner, other in zip(others[::2], others[1::2], strict=True):
         # "1 oder 2 Zwiebeln" and "Knoblauch, eine oder zwei Zehen" leave the choice of the amount.
@@ -105,12 +124,26 @@ def without_own_amounts(text: str, name_of: Callable[[str], str]) -> str:
     return line
 
 
+def _choices(text: str) -> list[str]:
+    """The foods to choose from with what joins them; an amount given twice stays one."""
+    first, *others = _JOINED_AMOUNT_RE.split(text)
+    parts = [first]
+    for joiner, other in zip(others[::2], others[1::2], strict=True):
+        if "/" in joiner and _AMOUNT_ALONE_RE.search(parts[-1]):
+            parts[-1] += joiner + other
+        else:
+            parts += [joiner, other]
+    return parts
+
+
 def _is_other(food: str, foods: list[str]) -> bool:
     """Whether "/" or "bzw." offers *food* instead: "Butter / 80 ml Öl", not "/ 3 oz"."""
     names = [one.strip().lower() for one in (*foods, food)]
     return (
         food != food.lower()
         and not _COUNTED_RE.match(food)
+        and _PACK_RE.fullmatch(food) is None
+        and UNIT_RE.fullmatch(food) is None
         and join_choice(names) != " und ".join(names)
     )
 

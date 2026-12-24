@@ -47,6 +47,8 @@ _NUMBER = r"[\d½¼¾⅓⅔][\d½¼¾⅓⅔.,/]*"
 _AMOUNT_IN_FRONT_RE = re.compile(
     rf"{_NUMBER}\s*(?:bis|[-\u2013x\u00d7])\s*(?=\d)"
     rf"|{_NUMBER}\s+\w+\s+(?:à|je|zu|von|mit)\s+(?:(?:ca\.?|etwa|je)\s+){{0,2}}(?=\d)"
+    # "1 Dose/150 g Lachs": the pack and its size.
+    rf"|{_NUMBER}\s+(?:\w+\s+)?\w+\s*/\s*(?:(?:ca\.?|etwa|je|à)\s+)?(?=[\d.,]+\s*(?:k?g|gramm|[mcd]?l)\b)"
     r"|etwas\s+(?!mehr\b|weniger\b|ander|ähnlich)"
     rf"|(?:{_NUMBER}\s+)?(?:schluck|stückchen|löffel)\s+",
     re.IGNORECASE,
@@ -75,7 +77,7 @@ _MAX_WORDS_BEHIND = 4
 _WORD_RE = re.compile(r"[^\W\d_][\w-]*")
 _CAN_RE = re.compile(r"\b(?:dose|konserve)\b", re.IGNORECASE)
 _FROM_THE_CAN = "aus der Dose"
-_CAN_IN_AMOUNT_RE = re.compile(r"\b(?:dosen?|konserven?|b(?:ü|ue)chsen?)\b", re.IGNORECASE)
+_CAN_IN_AMOUNT_RE = re.compile(r"(?:dosen?|konserven?|b(?:ü|ue)chsen?)\b", re.IGNORECASE)
 # Another food follows "und". Behind "mit" and "in" the fish may be in the can or beside it.
 _NEXT_FOOD = frozenset({"und", "oder", "ohne"})
 _INGREDIENT_OF = frozenset({"mit", "in"})
