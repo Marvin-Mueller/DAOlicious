@@ -1,13 +1,13 @@
 @* Opens the reason of one marked ingredient: on the web its popover sheet (RecipeWhySheet), in
-   the native app a link to the sheet's route (ADR 0088). *@
+   the native app a link to the sheet's route (ADR 0088). Its text is what the person taps; the
+   spoken name adds what opens. *@
 @if (Href is { Length: > 0 } href)
 {
-    <a class="@Class" href="@href" aria-label="@T["Recipe.Why.Open", Name]">@ChildContent</a>
+    <a class="@Class" href="@href">@ChildContent<span class="visually-hidden">, @T["Recipe.Why.Open", Name]</span></a>
 }
 else
 {
-    <button type="button" class="@Class" popovertarget="@SheetId(Index)" aria-haspopup="dialog"
-            aria-label="@T["Recipe.Why.Open", Name]">@ChildContent</button>
+    <button type="button" class="@Class" popovertarget="@SheetId(Index)" aria-haspopup="dialog">@ChildContent<span class="visually-hidden">, @T["Recipe.Why.Open", Name]</span></button>
 }
 
 @code {

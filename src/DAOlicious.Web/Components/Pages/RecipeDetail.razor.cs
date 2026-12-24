@@ -250,4 +250,16 @@ public partial class RecipeDetail
 
     /// <summary>Id of the "Warum?" sheet with the whole background.</summary>
     internal const string WhySheetId = "why-sheet";
+
+    // "Saison" goes with the seasonal line's substitute, so the chips are a part of each version.
+    private Microsoft.AspNetCore.Components.RenderFragment Facts(string? version) => builder =>
+    {
+        builder.OpenComponent<UI.RecipeFactChips>(0);
+        builder.AddAttribute(1, "data-version-part", "facts");
+        builder.AddAttribute(2, nameof(UI.RecipeFactChips.Recipe), ShownRecipeFor(version));
+        builder.AddAttribute(3, nameof(UI.RecipeFactChips.Score), _stored?.Scores?.For(_stored.Flags, _audience.Settings));
+        builder.AddAttribute(4, nameof(UI.RecipeFactChips.Adapted), ShownAdaptedFor(version));
+        builder.AddAttribute(5, nameof(UI.RecipeFactChips.Servings), _servings);
+        builder.CloseComponent();
+    };
 }

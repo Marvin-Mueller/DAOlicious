@@ -1,10 +1,12 @@
 @using DAOlicious.Data
 
-@* An ingredient line of the adapted view: the original struck through, the substitute as a yellow swap chip after it. *@
+@* An ingredient line of the adapted view: the original struck through where it stood, the
+   substitute as a yellow swap chip at the end of the row, which opens the reason. *@
 <li class="ingredients__item ingredients__item--adapted">
     <CheckLine CheckKey="Index">
-        <AmountLine Segments="Adapted.Segments" Unit="@Line.Unit" Icon="@Adapted.Icon"><Lead><span class="visually-hidden">@T["Recipe.Adapt.Replaced"]@(" ")</span><s class="adapted__was">@Adapted.Original</s>@(" ")</Lead></AmountLine>
+        <AmountLine Segments="_start" Unit="@Line.Unit"><span class="visually-hidden">@T["Recipe.Adapt.Replaced"]@(" ")</span><s class="adapted__was">@Adapted.Original</s>@_after</AmountLine>
     </CheckLine>
+    <LineWhy Reason="Why"><mark class="adapted adapted--line"><Icon Name="swap" Class="adapted__arrow" />@_substitute</mark></LineWhy>
     @ChildContent
 </li>
 
@@ -17,6 +19,24 @@
     /// <summary>The line with its substitute.</summary>
     [Parameter, EditorRequired] public AdaptedLine Adapted { get; set; } = null!;
 
-    /// <summary>What opens the reason.</summary>
+    /// <summary>The reason the chip opens.</summary>
+    [Parameter] public LineWhy.Target? Why { get; set; }
+
+    /// <summary>What else follows the line.</summary>
     [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    private IReadOnlyList<AdaptedSegment> _start = [];
+    private string _after = "";
+    private string? _substitute;
+
+    protected override void OnParametersSet()
+    {
+        var segments = Adapted.Segments;
+        var at = segments.TakeWhile(s => s.Substitute is null).Count();
+        _substitute = at < segments.Count ? segments[at].Substitute : null;
+        // A second, empty part lets the amount stand alone when only the original followed it.
+        _start = [new(string.Concat(segments.Take(at).Select(s => s.Text))), new("")];
+        // A line has one substitute; should its name come up again, the text keeps the original there.
+        _after = string.Concat(segments.Skip(at + 1).Select(s => s.Text));
+    }
 }

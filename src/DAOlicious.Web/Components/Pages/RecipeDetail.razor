@@ -89,6 +89,7 @@ else
             {
                 <p class="recipe__meta"><Icon Name="clock" />@T.Minutes(total)</p>
             }
+            @Facts(Version)
             @if (_recipe.IsTranslated)
             {
                 <p class="recipe__meta"><Icon Name="languages" />@T["Recipe.Translated"] <a href="/recipe/@Uri.EscapeDataString(Id)?original=1">@T["Recipe.ShowOriginal"]</a></p>
@@ -257,6 +258,7 @@ else
                whose content it would otherwise keep. *@
             <template data-version-alt data-href="@UI.RecipeAdaptSwitch.Href(Nav, DoneParams, other)" data-permanent="@Guid.NewGuid().ToString("N")">
                 @Share(other)
+                @Facts(other)
                 @ShopVersion(other)
                 @Ingredients(flags, other)
                 @Steps(other)

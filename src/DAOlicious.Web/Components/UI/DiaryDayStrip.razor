@@ -1,26 +1,48 @@
 @using DAOlicious.Web.Planning
+@inject NavigationManager Nav
 
-@* The diary's days at a glance (prototype): one chip per listed day, today in ink, a dot on days
-   with complaints; a tap jumps to the day. *@
+@* The last seven days at a glance (prototype): one chip per day, today in ink, a dot on days
+   with complaints; a tap on a day with entries jumps to it, a day without is only a date. *@
 <nav class="plan-strip diary-strip" aria-label="@T["Diary.Days"]">
-    @foreach (var (date, complaint) in Days)
+    @foreach (var day in Days)
     {
-        <a href="#diary-day-@date.DayNumber" class="plan-strip__day@(date == Today ? " is-today" : "")"
-           aria-current="@(date == Today ? "date" : null)">
-            <span class="plan-strip__name">@PlanDates.ShortWeekday(date, T)</span>
-            <span class="plan-strip__no">@date.Day</span>
-            @if (complaint)
-            {
-                <span class="diary-strip__mark"><span class="visually-hidden">@T["Diary.Days.Complaint"]</span></span>
-            }
-        </a>
+        if (day.Listed)
+        {
+            @* The page's own address: a bare "#" would resolve against the base address and leave the diary. *@
+            <a href="@($"{Nav.Uri.Split('#')[0]}#diary-day-{day.Date.DayNumber}")" class="@Chip(day)" aria-current="@Current(day)">@Face(day)</a>
+        }
+        else
+        {
+            <span class="@Chip(day)" aria-current="@Current(day)">@Face(day)</span>
+        }
     }
 </nav>
 
 @code {
-    /// <summary>The listed days, oldest first, and whether each has a complaint.</summary>
-    [Parameter, EditorRequired] public IEnumerable<(DateOnly Date, bool Complaint)> Days { get; set; } = [];
+    /// <summary>One day of the strip.</summary>
+    /// <param name="Date">The day.</param>
+    /// <param name="Listed">The page lists it below, so the chip leads there.</param>
+    /// <param name="Complaint">It has a complaint.</param>
+    public sealed record StripDay(DateOnly Date, bool Listed, bool Complaint);
+
+    /// <summary>The days, oldest first.</summary>
+    [Parameter, EditorRequired] public IEnumerable<StripDay> Days { get; set; } = [];
 
     /// <summary>Today in the household's zone.</summary>
     [Parameter, EditorRequired] public DateOnly Today { get; set; }
+
+    private string Chip(StripDay day) =>
+        "plan-strip__day" + (day.Date == Today ? " is-today" : "") + (day.Listed ? "" : " diary-strip__day--empty");
+
+    private string? Current(StripDay day) => day.Date == Today ? "date" : null;
+
+    private RenderFragment Face(StripDay day) => __builder =>
+    {
+        <span class="plan-strip__name">@PlanDates.ShortWeekday(day.Date, T)</span>
+        <span class="plan-strip__no">@day.Date.Day</span>
+        @if (day.Complaint)
+        {
+            <span class="diary-strip__mark"><span class="visually-hidden">@T["Diary.Days.Complaint"]</span></span>
+        }
+    };
 }

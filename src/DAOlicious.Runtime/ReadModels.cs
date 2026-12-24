@@ -127,6 +127,8 @@ public sealed record RecipeDetail(
     bool Uncertain = false,
     /// <summary>Stored nutrient values per line (nutrition_json, ADR 0031); null = not computed.</summary>
     StoredNutrition? Nutrition = null,
+    /// <summary>Nutri-Score and plate stored at ingest (nutrition_json.scores); null = not computed.</summary>
+    RecipeScores? Scores = null,
     /// <summary>
     /// After evaluation for an audience: per stored flag (index into the flags as read from the
     /// DB), the position of the candidate the audience uses, or null when the original stays.

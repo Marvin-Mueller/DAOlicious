@@ -11,10 +11,13 @@
         <div class="recipe__main">
             <header class="recipe__header">
                 <h1 class="recipe__title">@Recipe.Title</h1>
-                @if (Recipe.TotalTimeMinutes is { } minutes)
-                {
-                    <div class="recipe__facts"><p class="recipe__meta"><Icon Name="clock" />@T.Minutes(minutes)</p></div>
-                }
+                <div class="recipe__facts">
+                    @if (Recipe.TotalTimeMinutes is { } minutes)
+                    {
+                        <p class="recipe__meta"><Icon Name="clock" />@T.Minutes(minutes)</p>
+                    }
+                    <RecipeSeasonFact Season="Recipe.Season" Adapted="@(Adapted ? _view.Swaps : null)" />
+                </div>
             </header>
             <section id="@RecipeSections.Verdict" class="verdict-panel verdict-panel--@VerdictText.Tone(Recipe.Verdict)" aria-label="@T["Recipe.Verdict"]">
                 <VerdictSummary Recipe="Recipe" Flags="_flags" People="Each" SheetHref="WhyHref" />
@@ -55,19 +58,18 @@
                         var carried = _carried[index];
                         @if (Adapted && _splitMarks[index] is { } taken && _splits.GetValueOrDefault(taken) is { } split)
                         {
-                            <SplitLine @key="index" Index="index" Line="line" Flag="taken" Split="split" Factor="Factor">@Why(taken)</SplitLine>
+                            <SplitLine @key="index" Index="index" Line="line" Flag="taken" Split="split" Factor="Factor" Why="Why(taken)" />
                         }
                         else if (Adapted && _view.Swaps?.LineAt(index) is { } swapped)
                         {
-                            <SwappedLine @key="index" Index="index" Line="line" Adapted="swapped">@Why(flag)</SwappedLine>
+                            <SwappedLine @key="index" Index="index" Line="line" Adapted="swapped" Why="Why(flag)" />
                         }
                         else if (flag is null || !_leftOut.Contains(flag))
                         {
                             @* A homemade line has the dot and reason its own recipe brings along; the fix sits there (ADR 0073). *@
                             var shown = flag ?? carried;
                             <RecipeLine @key="index" Index="index" Line="line" Text="@Portions.ScaleLine(line.RawText, line.Amount, line.Unit, Factor)"
-                                        Season="Recipe.Season" Flag="shown" Number="@(shown is null ? 0 : _flags.IndexOf(shown) + 1)" Advice="@(carried is null)">
-                                @Why(shown)
+                                        Season="Recipe.Season" Flag="shown" Number="@(shown is null ? 0 : _flags.IndexOf(shown) + 1)" Advice="@(carried is null)" Why="Why(shown)">
                                 @HomemadeLine(line)
                             </RecipeLine>
                         }
@@ -175,11 +177,8 @@
             : [];
     }
 
-    private RenderFragment? Why(FlaggedIngredientDto? flag) => flag is null ? null : __builder =>
-    {
-        var reason = _flags.IndexOf(flag);
-        <WhyOpener Class="ingredients__why" Index="reason" Name="@flag.DisplayName" Href="@WhyHref(reason)"><Icon Name="info" /></WhyOpener>
-    };
+    private LineWhy.Target? Why(FlaggedIngredientDto? flag) =>
+        flag is not null && _flags.IndexOf(flag) is >= 0 and var reason ? new(reason, flag.DisplayName, WhyHref(reason)) : null;
 
     private StoredHomemadeLink? LinkOf(RecipeIngredientDto line) => StoredHomemadeLink.Of(Homemade, line.CanonicalName);
 
