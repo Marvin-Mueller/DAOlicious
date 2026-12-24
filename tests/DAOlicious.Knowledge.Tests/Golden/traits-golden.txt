@@ -1165,6 +1165,11 @@ Salz, 2 spitze Paprika, eingelegt in Essig => Nightshades ; Sulphites ; H=Avoid
 1 Bierrettich                          => - ; -
 2 Ochsenherzkarotten                   => BirchPollenFoods, MugwortPollenFoods ; -
 2 Ochsenherztomaten                    => Nightshades, GrassPollenFoods ; -
+1 Ochsenherz                           => Nightshades ; GrassPollenFoods, Meat, MammalMeat
+2 EL Erdnuss-Butter                    => Peanut, Nickel, GrassPollenFoods ; -
+1 EL Bierhefe                          => Gluten ; Wheat
+2 EL Kirsch-Essig                      => Fructose, Sorbitol, BirchPollenFoods ; -
+150 g Karottenlachs                    => BirchPollenFoods, MugwortPollenFoods ; Soy, Gluten, Wheat, Nickel
 # --- names only the histamine list knew: allergens and lactose hidden before (silent-allergens) ---
 500 g Spätzli                          => Gluten, Fructans, Wheat, Egg ; -
 500 g Knöpfli                          => Gluten, Fructans, Wheat, Egg ; -
