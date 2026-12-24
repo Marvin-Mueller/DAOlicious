@@ -10,7 +10,7 @@ namespace DAOlicious.Web.Tests;
 /// <summary>Every page loads one stylesheet that holds all of wwwroot/css in load order (ADR 0023).</summary>
 public sealed partial class StyleBundleTests : IDisposable
 {
-    private readonly string _dir = Path.Combine(Path.GetTempPath(), "dao-bundle-" + Guid.NewGuid().ToString("N"));
+    private readonly TestDataDir _dir = new("dao-bundle-");
     private readonly ProfileStore _people;
 
     public StyleBundleTests()
@@ -19,13 +19,7 @@ public sealed partial class StyleBundleTests : IDisposable
     }
 
     /// <inheritdoc/>
-    public void Dispose()
-    {
-        if (Directory.Exists(_dir))
-        {
-            Directory.Delete(_dir, recursive: true);
-        }
-    }
+    public void Dispose() => _dir.Dispose();
 
     [Fact]
     public void Join_KeepsOrderAndText_MarksEachFile_DropsTheByteOrderMark()

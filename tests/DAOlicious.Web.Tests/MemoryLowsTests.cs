@@ -7,7 +7,7 @@ public sealed class MemoryLowsTests : IDisposable
 {
     private const long Mb = 1024 * 1024;
 
-    private readonly string _dir = Path.Combine(Path.GetTempPath(), "dao-watch-" + Guid.NewGuid().ToString("N"));
+    private readonly TestDataDir _dir = new("dao-watch-");
     private readonly Clock _clock = new();
 
     public MemoryLowsTests()
@@ -15,7 +15,7 @@ public sealed class MemoryLowsTests : IDisposable
         _ = Directory.CreateDirectory(_dir);
     }
 
-    public void Dispose() => Directory.Delete(_dir, recursive: true);
+    public void Dispose() => _dir.Dispose();
 
     [Fact]
     public void Lowest_SurvivesARestart_AndIsForgottenAfterADay()

@@ -1,5 +1,5 @@
 import { test as base, expect, type Browser, type Page } from '@playwright/test';
-import { afterInstant, afterPost } from './fixtures';
+import { afterInstant, tickLine } from './fixtures';
 
 // Stored pages open at once (ADR 0089 point 5, docs/plans/instant.md 53e): a page the device
 // holds and that is still current does not wait for the network; one that turns out older
@@ -582,7 +582,7 @@ test('Stored pages: an own entry stays when a check from before it found somethi
   } finally {
     await page.context().unrouteAll({ behavior: 'ignoreErrors' });
     await page.goto('/shopping');
-    await afterPost(page, () => page.locator('.shop-item', { hasText: name }).click());
+    await tickLine(page, name);
   }
 });
 

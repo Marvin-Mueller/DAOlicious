@@ -43,7 +43,7 @@ public sealed class NewsTests : IDisposable
     /// <summary>The first-visit setup comes first; these tests are about what follows.</summary>
     private const string Confirmed = $"{FirstSetup.Cookie}=spaeter";
 
-    private readonly string _dir = Path.Combine(Path.GetTempPath(), "dao-news-" + Guid.NewGuid().ToString("N"));
+    private readonly TestDataDir _dir = new("dao-news-");
     private readonly ProfileTestFactory _factory;
     private readonly HttpClient _client;
 
@@ -58,10 +58,7 @@ public sealed class NewsTests : IDisposable
     {
         _client.Dispose();
         _factory.Dispose();
-        if (Directory.Exists(_dir))
-        {
-            Directory.Delete(_dir, recursive: true);
-        }
+        _dir.Dispose();
     }
 
     [Fact]

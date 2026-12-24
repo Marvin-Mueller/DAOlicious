@@ -126,6 +126,23 @@ export async function removeMeal(meal: Locator): Promise<void> {
   await meal.locator('form[action="/week/remove"] button').first().click();
 }
 
+/** Adds an own line on the shopping list, which has to be open; the app guesses its department. */
+export async function addOwnLine(page: Page, name: string): Promise<void> {
+  await page.locator('#shop-add-name').fill(name);
+  await afterPost(page, () => page.locator('form[action="/shopping/own"] button[type=submit]').click());
+}
+
+/** Opens a recipe and puts its ingredients on the shopping list. */
+export async function addRecipeToList(page: Page, recipeId: string): Promise<void> {
+  await page.goto(`/recipe/${recipeId}`);
+  await afterPost(page, () => page.locator('button[form="shop-cta"]').first().click());
+}
+
+/** Ticks a line of the shopping list off (or back on); only one line may carry the name. */
+export async function tickLine(page: Page, name: string): Promise<void> {
+  await afterPost(page, () => page.locator('.shop-item', { hasText: name }).click());
+}
+
 /** Opens an open line's item sheet: "⋯" > "Artikel anpassen" first shows the buttons on the rows. */
 export async function openItem(page: Page, name: string): Promise<void> {
   const adjusting = page.locator('.shop-edit__done');

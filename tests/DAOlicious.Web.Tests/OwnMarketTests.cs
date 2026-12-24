@@ -5,7 +5,7 @@ namespace DAOlicious.Web.Tests;
 /// <summary>Own shops the household adds by hand.</summary>
 public sealed class OwnMarketTests : IDisposable
 {
-    private readonly string _dir = Path.Combine(Path.GetTempPath(), "dao-own-market-" + Guid.NewGuid().ToString("N"));
+    private readonly TestDataDir _dir = new("dao-own-market-");
     private readonly MarketStore _store;
 
     public OwnMarketTests()
@@ -15,13 +15,7 @@ public sealed class OwnMarketTests : IDisposable
     }
 
     /// <inheritdoc/>
-    public void Dispose()
-    {
-        if (Directory.Exists(_dir))
-        {
-            Directory.Delete(_dir, recursive: true);
-        }
-    }
+    public void Dispose() => _dir.Dispose();
 
     [Fact]
     public void Create_TrimsAndCuts_KeepsPlaceAndKind()

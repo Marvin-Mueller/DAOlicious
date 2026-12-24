@@ -12,7 +12,7 @@ public sealed class DataRestoreOwnRecipesTests : IDisposable
 {
     private static readonly DateTimeOffset Now = new(2026, 12, 8, 9, 0, 0, TimeSpan.Zero);
 
-    private readonly string _dir = Path.Combine(Path.GetTempPath(), "dao-restore-own-" + Guid.NewGuid().ToString("N"));
+    private readonly TestDataDir _dir = new("dao-restore-own-");
     private readonly FakeRecipeQuery _query = new();
     private readonly ImportJobScheduler _jobs = new(TimeProvider.System);
     private readonly DraftStore _drafts;
@@ -24,13 +24,7 @@ public sealed class DataRestoreOwnRecipesTests : IDisposable
     }
 
     /// <inheritdoc/>
-    public void Dispose()
-    {
-        if (Directory.Exists(_dir))
-        {
-            Directory.Delete(_dir, recursive: true);
-        }
-    }
+    public void Dispose() => _dir.Dispose();
 
     [Fact]
     public void AnOwnRecipeFromTheExport_BecomesAReadyDraftUnderItsOldId_AndIsSaved()

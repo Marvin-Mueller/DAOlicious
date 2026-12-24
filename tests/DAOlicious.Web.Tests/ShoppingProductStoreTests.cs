@@ -7,7 +7,7 @@ namespace DAOlicious.Web.Tests;
 public sealed class ShoppingProductStoreTests : IDisposable
 {
     private static readonly DateTimeOffset Monday = new(2026, 12, 7, 18, 0, 0, TimeSpan.Zero);
-    private readonly string _dir = Path.Combine(Path.GetTempPath(), "dao-products-" + Guid.NewGuid().ToString("N"));
+    private readonly TestDataDir _dir = new("dao-products-");
     private readonly ShoppingProductStore _store;
 
     public ShoppingProductStoreTests()
@@ -16,13 +16,7 @@ public sealed class ShoppingProductStoreTests : IDisposable
     }
 
     /// <inheritdoc/>
-    public void Dispose()
-    {
-        if (Directory.Exists(_dir))
-        {
-            Directory.Delete(_dir, recursive: true);
-        }
-    }
+    public void Dispose() => _dir.Dispose();
 
     private ShoppingProductStore Reloaded() => new(new HouseholdFolder(_dir));
 

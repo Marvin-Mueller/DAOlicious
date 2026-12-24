@@ -12,15 +12,9 @@ public sealed class DishVoteTests : IDisposable
     private static readonly DateOnly Today = new(2026, 12, 9);
     private static readonly DateTimeOffset Now = new(2026, 12, 9, 17, 0, 0, TimeSpan.Zero);
     private static readonly Dictionary<string, RecipeExtras> NoExtras = [];
-    private readonly string _dir = Path.Combine(Path.GetTempPath(), "dao-vote-" + Guid.NewGuid().ToString("N"));
+    private readonly TestDataDir _dir = new("dao-vote-");
 
-    public void Dispose()
-    {
-        if (Directory.Exists(_dir))
-        {
-            Directory.Delete(_dir, recursive: true);
-        }
-    }
+    public void Dispose() => _dir.Dispose();
 
     private static RecipeListItem Recipe(string id, Verdict verdict = Verdict.Green, string[]? mains = null, params string[] tags) =>
         new(id, id, "manual", verdict, false, [], Tags: tags.Length == 0 ? ["hauptgericht"] : tags, MainIngredients: mains);

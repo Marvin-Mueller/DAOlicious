@@ -11,7 +11,7 @@ namespace DAOlicious.Web.Tests;
 /// </summary>
 public sealed class SettingsLinksTests : IDisposable
 {
-    private readonly string _dir = Path.Combine(Path.GetTempPath(), "dao-links-" + Guid.NewGuid().ToString("N"));
+    private readonly TestDataDir _dir = new("dao-links-");
     private readonly ProfileTestFactory _factory;
     private readonly HttpClient _client;
 
@@ -25,10 +25,7 @@ public sealed class SettingsLinksTests : IDisposable
     {
         _client.Dispose();
         _factory.Dispose();
-        if (Directory.Exists(_dir))
-        {
-            Directory.Delete(_dir, recursive: true);
-        }
+        _dir.Dispose();
     }
 
     [Theory]

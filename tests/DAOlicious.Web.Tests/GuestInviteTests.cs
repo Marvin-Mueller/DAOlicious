@@ -14,7 +14,7 @@ public sealed class GuestInviteTests : IDisposable
     private static readonly DateTimeOffset Noon = new(2026, 12, 12, 11, 0, 0, TimeSpan.Zero);
     private static readonly DateOnly Day = new(2026, 12, 12);
 
-    private readonly string _dir = Path.Combine(Path.GetTempPath(), "dao-guests-" + Guid.NewGuid().ToString("N"));
+    private readonly TestDataDir _dir = new("dao-guests-");
     private readonly HouseholdFolder _folder;
     private readonly ProfileStore _people;
     private readonly GroupStore _groups;
@@ -35,13 +35,7 @@ public sealed class GuestInviteTests : IDisposable
     }
 
     /// <inheritdoc/>
-    public void Dispose()
-    {
-        if (Directory.Exists(_dir))
-        {
-            Directory.Delete(_dir, recursive: true);
-        }
-    }
+    public void Dispose() => _dir.Dispose();
 
     private GuestHost Host(DateTimeOffset? now = null) =>
         new(_invites, _people, _plan, AudienceTestData.Resolver(_people, _groups, now ?? Noon));

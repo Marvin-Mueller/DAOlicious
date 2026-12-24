@@ -7,7 +7,7 @@ namespace DAOlicious.Web.Tests;
 /// <summary>Every page loads one script that holds all of wwwroot/js; page-only scripts load on demand (ADR 0023).</summary>
 public sealed partial class ScriptBundleTests : IAsyncDisposable
 {
-    private readonly string _dir = Path.Combine(Path.GetTempPath(), "dao-scripts-" + Guid.NewGuid().ToString("N"));
+    private readonly TestDataDir _dir = new("dao-scripts-");
     private readonly ProfileTestFactory _factory;
 
     public ScriptBundleTests()
@@ -19,10 +19,7 @@ public sealed partial class ScriptBundleTests : IAsyncDisposable
     public async ValueTask DisposeAsync()
     {
         await _factory.DisposeAsync();
-        if (Directory.Exists(_dir))
-        {
-            Directory.Delete(_dir, recursive: true);
-        }
+        _dir.Dispose();
     }
 
     [Fact]

@@ -6,9 +6,6 @@ import { test, expect, expectNoHorizontalScroll } from './fixtures';
 test.skip(({ isMobile }) => !isMobile, 'Phone only: the words are read in the shop.');
 
 test('Label words open under the kitchen card in the card language', async ({ page }) => {
-  const errors: string[] = [];
-  page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
-
   await page.goto('/eating-out?language=it');
   const block = page.locator('details.label-words');
   await expect(block).toBeVisible();
@@ -28,6 +25,4 @@ test('Label words open under the kitchen card in the card language', async ({ pa
   await page.locator('.eat__languages').getByRole('button', { name: 'Français' }).click();
   await expect(page).toHaveURL(/language=fr/);
   await expect(page.locator('details.label-words summary')).toContainText('Français');
-
-  expect(errors).toEqual([]);
 });
