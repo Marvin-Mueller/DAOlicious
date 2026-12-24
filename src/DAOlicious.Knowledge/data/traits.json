@@ -171,6 +171,7 @@
     { "key": "lactosefrei",  "match": "part",   "removes": [], "removesLactose": true },
     { "key": "eifrei",       "match": "prefix", "removes": ["Egg"] },
     { "key": "sojafrei",     "match": "part",   "removes": ["Soy"] },
+    { "key": "senffrei",     "match": "part",   "removes": ["Mustard"] },
     { "key": "alkoholfrei",  "match": "part",   "removes": ["Alcohol"] },
     { "key": "fructosefrei", "match": "part",   "removes": ["Fructose"] },
     { "key": "fruktosefrei", "match": "part",   "removes": ["Fructose"] },
@@ -1562,6 +1563,8 @@
     { "key": "graved forelle", "match": "part", "contains": ["Fish"], "alternativesOf": "gebeizte forelle" },
     { "key": "graved lachs sauce", "match": "word", "contains": ["Mustard", "MugwortPollenFoods"], "may": ["Egg", "Honey", "Fructose", "Salicylates"], "bake": true, "together": true },
     { "key": "graved lachs gewuerz", "match": "word", "may": ["Mustard", "Celery", "Nightshades", "MugwortPollenFoods", "Salicylates"], "bake": true, "together": true },
+    // PlantGravlax.cs reads "Tofu-Gravlax" and "Kohlrabi-Gravlax" as this; the plant in front keeps its own traits.
+    { "key": "gravlaxart", "match": "word", "may": ["Fish"] },
     { "key": "lachsbeize", "match": "part", "may": ["Mustard", "Celery", "Nightshades", "MugwortPollenFoods", "Salicylates"], "bake": true },
     { "key": "thunfisch",   "match": "part",   "contains": ["Fish"] },
     { "key": "schwertfisch","match": "part",   "contains": ["Fish"] },

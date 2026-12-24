@@ -265,7 +265,10 @@ ingredients; fish by the fish, by any of its names and also as what a dish is ma
 fish itself is to be avoided ("Thonfilet", "Tunasteak", "Thonsalat" → "Thunfisch"), smoked fish as such ("Rauchforelle"), cured fish like salted fish ("Graved Lachs", "gebeizte Forelle"); the head of the compound ("Gemüsebrühe" → "Brühe"); last, the
 last word of a longer name through the same table ("rote Zwiebeln", "Bio-Zitrone"), not when
 an earlier word makes another food of it ("Mandel Milch", "Kokos-Joghurt", "Käse-Spätzle") or the name says
-pickled, marinated or smoked. Nut oils, seed oils other than rapeseed, sunflower and corn, processed meat, egg white under "Ei", mint and
+pickled, marinated or smoked. When all of that finds nothing, a sauce, dressing, marinade, dip or cream that
+certainly holds mustard ("Honig-Senf-Sauce") is rated like mustard; one of mustard greens ("Senfkohlsauce") stays a gap,
+unless the name or the rest of the line names other mustard. A vegetable or tofu cured like salmon ("Kohlrabi-Gravlax", `PlantGravlax.cs`) takes the
+rating of the plant only when that warns, else it stays a gap; whether it holds fish depends on the product. Nut oils, seed oils other than rapeseed, sunflower and corn, processed meat, egg white under "Ei", mint and
 spices the list does not name stay out on purpose; so do mayonnaise and mango chutney (the kind
 of vinegar decides, and it varies by product), peanut oil (the list rates soy oil milder than soy, so an oil does not
 simply take its seed's rating) and gingerbread spice. Lemongrass, saffron, capers and passion
@@ -315,6 +318,13 @@ choice ("Milch (laktosefrei) oder Haferdrink"). Histamine is looked up without "
 ("laktosefreier Parmesan" is rated as Parmesan), but not without "vegan", which is another food. A kind behind its generic name ("Käse,
 Parmesan", "Wein, Rotwein") is read as two foods: the rating is on the safe side, but a generic
 word nobody rated keeps its gap although the line says which kind it is.
+On a line with several foods a swap from `traits.json` settles only what no other food of the line contains or
+may contain (`KnowledgeBase.OwnTraits.cs`): plant butter for "Brot mit Butter" leaves the milk the bread may hold.
+A food that takes the same swap, or that names the same food ("Käse, Gouda, in Scheiben", "Wurst, Salami und Chorizo", "Hackfleisch vom Rind und Schwein",
+"Rindfleisch, Rinderfilet"), counts as replaced (`KnowledgeBase.SameFood.cs`; an animal with an amount or "mit" in front, "Brühe vom Rind und 1 Huhn", is a food of its own), and one the line frees of the trait ("Brot (vegan) mit Butter") brings nothing. "milchfrei" is read only there: a line
+with "milchfreie Butter" alone keeps its milk, because the word is too often a wish ("möglichst milchfrei"). In "vegane oder normale
+Butter" no free-from word counts. A food that only may
+hold gluten counts against a gluten-free swap when it has one of its own (soba), not when it has none (baking powder).
 A line that says what a food lies in ("getrocknete Tomaten in Olivenöl", "Rindfleisch in
 Rotwein") is rated the same way (`FoodInMedium`): the food before "in", "im" or "in der" and
 the medium after it, the worse of both. Packs, cuts and grades ("im Glas", "in Scheiben", "in
