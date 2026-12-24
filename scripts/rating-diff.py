@@ -76,6 +76,7 @@ WORDINGS = (
     "Reis und 100 g {a} (ohne {b} oder wenig)",
     "Reis (auch ohne {a})",
     "{a} (am besten ohne {b})",
+    "{a} (glutenfrei, evtl. ohne {b})",
     "Reis und 100 g {a} (dafür {b})",
     "Brot ohne Hefe + {a}",
     "Milch ohne Laktose sowie {a}",

@@ -36,7 +36,7 @@ internal static partial class OfferedFreeWords
 
     /// <summary>What may stand between "bei Bedarf" and the word: "bei Bedarf <b>durch eine</b> vegane".</summary>
     private const string Filler =
-        @"(?:(?:auch|bitte|gerne?|lieber|einfach|unbedingt|zwingend|rein|eine?[mnrs]?|d(?:ie|as|er|en|em)|zu|zur|in|durch|gegen|mit|als|auf)\s+){0,5}";
+        @"(?:(?:auch|bitte|gerne?|lieber|einfach|unbedingt|zwingend|rein|eine?[mnrs]?|d(?:ie|as|er|en|em)|zu|zur|in|durch|gegen|mit|als|auf|ganz|g(?:ä|ae)nzlich|komplett|vollst(?:ä|ae)ndig|v(?:ö|oe)llig|(?:ein)?mal|gut|gleich|sogar)\s+){0,5}";
 
     private const string FreeWord =
         @"(?<!\p{L})(?:\p{L}+-?frei|vegan|vegetarisch|pflanzlich|ungeschwefelt|veggie)(?:e[mnrs]?)?(?!\p{L})-?";
@@ -69,16 +69,21 @@ internal static partial class OfferedFreeWords
     /// </summary>
     private const string ChoiceBetween = @"[\s,;()–-]{0,5}(?:(?:und\s?/\s?)?(?:(?<!\p{L})(?:oder|bzw\.?|beziehungsweise|alternativ|ersatzweise)(?!\p{L})|/)[\s,:(–-]{0,5}|(?<bare>(?=wahlweise)))";
 
-    private const string NotMeant = "nicht|keine?[mnrs]?";
+    private const string NotMeant = @"nicht|keine?[mnrs]?|nie(?:mals)?|auf\s+keinen\s+fall";
 
     /// <summary>In front of an "ohne" only: "am besten ohne Ei" is what the recipe would like, not what the pack holds.</summary>
     private const string Preferred =
-        @"m(?:ö|oe)glichst|am\s+(?:besten|liebsten)|lieber|eher|bevorzugt|idealerweise|vorzugsweise|nach\s+m(?:ö|oe)glichkeit|nicht\s+ganz";
+        @"m(?:ö|oe)glichst|am\s+(?:besten|liebsten)|besser|lieber|eher|bevorzugt|idealerweise|vorzugsweise|nach\s+m(?:ö|oe)glichkeit";
 
     private const string OfferGap = @")\.?(?:\s*\)\s*|[\s:,(–-]+)" + Filler;
 
     /// <summary>Loads that are no food: "Laktose-" in front of "und glutenfrei" can only mean lactose-free.</summary>
-    private const string NoFood = "(?:laktose|lactose|gluten|fruktose|fructose|histamin|sorbit|kasein|casein|allergen)";
+    private const string NoFood = "(?:laktose|lactose|milchzucker|gluten|fru[kc]tose|fruchtzucker|histamin|sorbit(?:ol)?|[kc]asein|allergene?n?)";
+
+    /// <summary>What an offered "ohne" adds nothing for: a load, or a part of the food itself ("Hackfleisch, evtl. ohne Fett", "Lachs, evtl. ohne Knochen").</summary>
+    private const string NotAdded = "(?:" + NoFood + "|fett(?:rand|schicht)?|knochen)";
+
+    private const string OhneFood = @"ohne(?!\p{L}|\s+" + NotAdded + @"(?!\p{L}))";
 
     private const string PickAmount = @"(?<amount>\d[\d\s.,/½¼¾–-]{0,9}\p{L}{1,12}\.?\s{1,3})?";
 
@@ -129,11 +134,32 @@ internal static partial class OfferedFreeWords
         [
             (InFrontOfOhneRegex().Replace(canonicalName, " "), InFrontOfOhneRegex().Replace(rawText, m => WithCutOff(m, " ", CutOffIn(canonicalName)))),
             (WithAddedFoods(canonicalName, string.Empty), WithAddedFoods(rawText, CutOffIn(canonicalName))),
-            (AsOptional(canonicalName, string.Empty), AsOptional(rawText, CutOffIn(canonicalName))),
+            (NameAsOptional(canonicalName, rawText), AsOptional(rawText, CutOffIn(canonicalName))),
         ];
 
+    /// <summary>
+    /// The parser writes the comma of "Butter, auch ohne Salz" as an "und", and only the line tells that from the certain
+    /// "glutenfrei, auch ohne Nüsse", whatever else the line offers.
+    /// </summary>
+    private static string NameAsOptional(string canonicalName, string rawText) =>
+        (AlsoOhneRegex().Count(rawText) > OfferedAlsoOhneRegex().Count(rawText) ? OfferedOhneRegex() : OfferedOhneInNameRegex())
+            .Replace(canonicalName, AddingWords.OptionalMark);
+
     private static string AsOptional(string text, string cutOff) =>
-        OfferedOhneRegex().Replace(text, m => WithCutOff(m, string.Empty, cutOff) + AddingWords.OptionalMark);
+        OfferedOhneRegex().Replace(
+            NoteRegex().Replace(text, WithCertainNoteInFront),
+            m => WithCutOff(m, string.Empty, cutOff) + AddingWords.OptionalMark);
+
+    /// <summary>
+    /// "Nudeln (glutenfrei, evtl. ohne Ei)": a "mit oder ohne" leaves open which food the other words of its bracket
+    /// speak of, so what the note says for certain gets a bracket of its own in front. In front of the offer it
+    /// speaks of the offered food as well: the cheese of "Nudeln (evtl. ohne Käse, vegan)" is a vegan one.
+    /// </summary>
+    private static string WithCertainNoteInFront(Match note)
+    {
+        var certain = OfferedOhneRegex().IsMatch(note.Value) ? DropFrom(note.Value) : string.Empty;
+        return FreeWordRegex().IsMatch(certain) ? $"{certain} {certain[..^1]}, {note.Value[1..]}" : note.Value;
+    }
 
     /// <summary>
     /// The parser ends the food of "Nudeln oder je nach Wunsch glutenfreie Nudeln mit Speck" behind the "je". The line of
@@ -280,8 +306,8 @@ internal static partial class OfferedFreeWords
     [GeneratedRegex(JoinedToFree + @"(?<!\p{L})(?:(?:" + Preferred + OfferGap + Without + "|(?:" + InFront + OfferGap + "(?:" + Without + "|" + FreeWords + "))", Options)]
     private static partial Regex InFrontRegex();
 
-    /// <summary>Not the "/" of "1/2" or "mit/ohne", and not in front of another "ohne".</summary>
-    [GeneratedRegex(@"\s{0,3}(?:(?<!\d|mit)/(?!\d)|[&+;]|(?<=\s)[–-](?=\s)|(?<!\p{L})(?:und|oder|sowie|bzw|beziehungsweise|u)(?!\p{L})\.?)\s{0,3}(?:mit(?![\p{L}/])\s{0,3})?(?!ohne(?!\p{L}))(?=[\p{L}\d(])", Options)]
+    /// <summary>Not the "/" of "1/2" or "mit/ohne", and not in front of another "ohne" or of the "vegan" that ends "ohne Salz, glutenfrei und vegan".</summary>
+    [GeneratedRegex(@"\s{0,3}(?:(?<!\d|mit)/(?!\d)|[&+;]|(?<=\s)[–-](?=\s)|(?<!\p{L})(?:und|oder|sowie|bzw|beziehungsweise|u)(?!\p{L})\.?)\s{0,3}(?:mit(?![\p{L}/])\s{0,3})?(?!ohne(?!\p{L})|" + SharedFree + FreeWord + @"\s{0,3}(?:[,;()]|\z|" + CloseJoiner + @"))(?=[\p{L}\d(])", Options)]
     private static partial Regex JoinerBehindExclusionRegex();
 
     [GeneratedRegex(@"(?<!\p{L})(?:" + Preferred + "|" + InFront + "|" + NotMeant + OfferGap + @"(?=ohne(?!\p{L}))", Options)]
@@ -292,8 +318,20 @@ internal static partial class OfferedFreeWords
     private static partial Regex InFrontOfOhneRegex();
 
     /// <summary>Not "evtl. ohne Gluten": that is no food, and whatever holds it is rated by its own name.</summary>
-    [GeneratedRegex(@"(?<!\p{L})(?:" + Preferred + "|" + InFront + "|auch|" + NotMeant + OfferGap + @"ohne(?!\p{L}|\s+" + NoFood + @"(?!\p{L}))", Options)]
+    [GeneratedRegex(@"(?<!\p{L})(?:" + Preferred + "|" + InFront + "|" + NotMeant + OfferGap + OhneFood, Options)]
     private static partial Regex OfferedOhneRegex();
+
+    [GeneratedRegex(@"(?<!\p{L})(?:" + Preferred + "|" + InFront + "|auch|" + NotMeant + OfferGap + OhneFood, Options)]
+    private static partial Regex OfferedOhneInNameRegex();
+
+    [GeneratedRegex(@"(?<!\p{L})(?:auch" + OfferGap + @"ohne(?!\p{L})", Options)]
+    private static partial Regex AlsoOhneRegex();
+
+    [GeneratedRegex(@"(?<!\p{L})(?:" + AlsoOffered + OfferGap + @"ohne(?!\p{L})", Options)]
+    private static partial Regex OfferedAlsoOhneRegex();
+
+    [GeneratedRegex(@"\([^()]*\)")]
+    private static partial Regex NoteRegex();
 
     [GeneratedRegex(JoinedToFree + @"(?<!\p{L})(?:" + NotMeant + OfferGap + "(?:" + Without + "|" + NegatedWords + ")", Options)]
     private static partial Regex NegatedRegex();

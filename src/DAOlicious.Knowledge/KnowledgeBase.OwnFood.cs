@@ -12,10 +12,18 @@ public sealed partial class KnowledgeBase
     private static (TraitMatch Match, HistamineProfile? Histamine, LactoseLoad? Lactose) WithLactoseInLine(
         (TraitMatch Match, HistamineProfile? Histamine, LactoseLoad? Lactose) food, TraitMatch line)
     {
-        var dairy = food.Match.Entries.Where(e => e.Lactose > LactoseLoad.None).ToList();
-        return dairy.Count > 0 && dairy.TrueForAll(e => InLine(e, line) is { Count: > 0 } own && own.TrueForAll(o => o.Lactose is LactoseLoad.None))
-            ? food with { Lactose = LactoseLoad.None }
-            : food;
+        return IsLactoseFreeInLine(food.Match, line) ? food with { Lactose = LactoseLoad.None } : food;
+    }
+
+    /// <summary>"Joghurt, laktosefrei, mit oder ohne Butter": the butter keeps its lactose, so the line as a whole is not free of it, but the yoghurt is.</summary>
+    private bool IsLactoseFreeInLine(string name, TraitMatch line) =>
+        line.EntriesInLine.Any(e => e.Lactose is LactoseLoad.None) && line.Entries.Any(e => e.Lactose > LactoseLoad.None)
+        && IsLactoseFreeInLine(traits.Match(name, name), line);
+
+    private static bool IsLactoseFreeInLine(TraitMatch food, TraitMatch line)
+    {
+        var dairy = food.Entries.Where(e => e.Lactose > LactoseLoad.None).ToList();
+        return dairy.Count > 0 && dairy.TrueForAll(e => InLine(e, line) is { Count: > 0 } own && own.TrueForAll(o => o.Lactose is LactoseLoad.None));
     }
 
     /// <summary>
