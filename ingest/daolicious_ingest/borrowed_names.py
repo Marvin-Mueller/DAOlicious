@@ -23,7 +23,7 @@ _CABBAGE_RE = re.compile(r"\bochsenherz kohl\b")
 
 
 def fold_borrowed_name(name: str) -> str:
-    """ "Fisch-Plätzchen" is a fried patty, "Karottenlachs" the carrot, "Erdnuss-Butter" one word."""
+    """One name for fried patties, carrots cured like salmon and foods written apart."""
     name = _PATTY_RE.sub(r"\1bratplaetzchen", name)
     name = _CARROT_SALMON_RE.sub("karotte", name)
     name = _CABBAGE_RE.sub("ochsenherzkohl", name)
