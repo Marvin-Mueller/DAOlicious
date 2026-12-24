@@ -35,7 +35,7 @@ _SAYS_MORE_RE = re.compile(r"(?:^|\s)(?:am|aus|für|im|in|mit|ohne|vo[nm]|zu[mr]
 # "Rindfleisch, Tafelspitz" as the whole line. No cut that names its animal ("Schweinsbraten") or
 # is more than meat ("Sauerbraten"): that is a food of its own.
 _MEAT_AND_CUT_RE = re.compile(
-    r"(?P<meat>[^,;()\[\]]+)[,;]\s*"
+    r"(?P<meat>[^,;()\[\]]+),\s*"
     r"(?:(?:frisch|ganz|mager|zart)e[nrs]?\s+)?"
     r"(?:(?:hals|nacken|roll|schmor|schulter)?braten|entrec[oô]te|hochrippe|hohrücken|kotelett"
     r"|medaillon|rib-?eye|roulade|tafelspitz)(?:en|n|s)?"

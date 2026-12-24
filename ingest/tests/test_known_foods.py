@@ -192,7 +192,8 @@ def test_a_note_stays_with_its_food(line: str, name: str) -> None:
         # An amount of its own.
         "Rindfleisch, Braten (300 g), Zwiebeln",
         "Rindfleisch, Rouladen (4 Stück)",
-        # A joiner names a second food.
+        # A joiner or a semicolon names a second food.
+        "Rindfleisch; Rouladen",
         "Zwiebeln, Rindfleisch und Rouladen",
         "Zwiebeln, Rindfleisch + Braten",
         "Zwiebeln, Rindfleisch sowie Braten",
