@@ -45,18 +45,11 @@ public sealed partial class KnowledgeBase
         var starch = toDisplay.EndsWith(WithoutStarch, StringComparison.Ordinal) ? WithoutStarch : string.Empty;
         var plain = toDisplay[..^starch.Length];
         food = food.Trim();
-        if (food.Contains("glutenfrei", StringComparison.OrdinalIgnoreCase))
-        {
-            return null;
-        }
-
-        if (plain == "Glutenfrei Paniertes")
-        {
-            return BreadedName(food, starch);
-        }
-
-        return SwapsByNoun.FirstOrDefault(s => s.Plain == plain) is { Nouns: { } nouns } ? BakeName(plain, nouns, food, starch) : null;
+        return food.Contains("glutenfrei", StringComparison.OrdinalIgnoreCase) ? null : NameOfPlain(plain, food, starch);
     }
+
+    private SwapName? NameOfPlain(string plain, string food, string starch) =>
+        plain == "Glutenfrei Paniertes" ? BreadedName(food, starch) : BakeName(plain, food, starch);
 
     private SwapName? BreadedName(string line, string starch)
     {
@@ -79,8 +72,9 @@ public sealed partial class KnowledgeBase
         return new SwapName(char.ToUpperInvariant(german[0]) + german[1..] + Joined(starch, tail), bare + tail, bare);
     }
 
-    private SwapName? BakeName(string plain, string[] nouns, string line, string starch)
+    private SwapName? BakeName(string plain, string line, string starch)
     {
+        var nouns = SwapsByNoun.FirstOrDefault(s => s.Plain == plain).Nouns ?? [];
         var (head, tail) = HeadAndTail(line);
         if (nouns.FirstOrDefault(n => head.EndsWith(n, StringComparison.OrdinalIgnoreCase)) is not { } noun
             || JoiningWord().IsMatch(head)
