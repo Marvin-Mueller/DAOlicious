@@ -9,16 +9,16 @@ internal static partial class MeatStates
     internal enum Named
     {
         /// <summary>No food: "irisch", "küchenfertig".</summary>
-        Nothing,
+        Nothing = 0,
 
         /// <summary>The meat the line is about, or a cut of it.</summary>
-        ThisMeat,
+        ThisMeat = 1,
 
         /// <summary>Another meat.</summary>
-        OtherMeat,
+        OtherMeat = 2,
 
         /// <summary>A food without meat.</summary>
-        OtherFood,
+        OtherFood = 3,
     }
 
     /// <summary>
@@ -47,10 +47,14 @@ internal static partial class MeatStates
         Named NamedBy(string word)
         {
             var one = OrganicWord().Replace(word, string.Empty);
-            return one.Equals(name, StringComparison.OrdinalIgnoreCase) || Cut().IsMatch(one) ? Named.ThisMeat
-                : PackPart().Replace(one, string.Empty) is not { Length: > 0 } food ? Named.Nothing
-                : named(food) is var other && other == Named.OtherMeat && SameAnimal(one, name) ? Named.ThisMeat
-                : other;
+            if (one.Equals(name, StringComparison.OrdinalIgnoreCase) || Cut().IsMatch(one))
+            {
+                return Named.ThisMeat;
+            }
+
+            var food = PackPart().Replace(one, string.Empty);
+            var names = food.Length == 0 ? Named.Nothing : named(food);
+            return names == Named.OtherMeat && SameAnimal(one, name) ? Named.ThisMeat : names;
         }
     }
 

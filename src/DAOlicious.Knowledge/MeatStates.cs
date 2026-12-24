@@ -73,11 +73,11 @@ internal static partial class MeatStates
     /// <summary>The pieces between commas and brackets, trimmed, and where each starts in the line.</summary>
     private static IEnumerable<(int At, string Text)> PartsOf(string line, int from)
     {
-        foreach (var end in Separator().Matches(line, from).Select(m => (At: m.Index, Next: m.Index + m.Length)).Append((At: line.Length, Next: line.Length)))
+        foreach (var (end, next) in Separator().Matches(line, from).Select(m => (m.Index, m.Index + m.Length)).Append((line.Length, line.Length)))
         {
-            var text = line[from..end.At];
+            var text = line[from..end];
             yield return (from + text.Length - text.TrimStart().Length, text.Trim());
-            from = end.Next;
+            from = next;
         }
     }
 
