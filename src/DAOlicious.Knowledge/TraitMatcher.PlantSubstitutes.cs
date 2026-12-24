@@ -74,19 +74,12 @@ public sealed partial class TraitMatcher
                 : FoodTraits.None;
     }
 
-    private static bool StandsInWord(PlantSubstitute rule, (TraitEntry Entry, int End) match, IngredientLine line)
-    {
-        if (rule.Words is not { } words)
+    private static bool StandsInWord(PlantSubstitute rule, (TraitEntry Entry, int End) match, IngredientLine line) =>
+        rule.Words is not { } words || line.WordsAround(match).Any(word =>
         {
-            return true;
-        }
-
-        var end = line.Text.IndexOf(' ', match.End - 1, StringComparison.Ordinal);
-        var upToEnd = line.Text[..(end < 0 ? line.Text.Length : end)];
-        var word = upToEnd[(upToEnd.LastIndexOf(' ', StringComparison.Ordinal) + 1)..];
-        var food = ProductFormEndRegex().Replace(word, string.Empty);
-        return words.Any(w => word.EndsWith(w, StringComparison.Ordinal) || food.EndsWith(w, StringComparison.Ordinal));
-    }
+            var food = ProductFormEndRegex().Replace(word, string.Empty);
+            return words.Any(w => word.EndsWith(w, StringComparison.Ordinal) || food.EndsWith(w, StringComparison.Ordinal));
+        });
 
     private static bool HoldsMilk(TraitEntry entry) => (entry.Contains | entry.MayContain).HasFlag(FoodTraits.Milk);
 
@@ -149,17 +142,20 @@ public sealed partial class TraitMatcher
 
     /// <summary>
     /// The folded line: the canonical name up to <paramref name="WrittenStart"/>, then the line as
-    /// written. <paramref name="Starts"/> are the starts of its parts, one food each.
+    /// written. <paramref name="Starts"/> are the starts of its parts, one food each, <paramref name="Hyphens"/>
+    /// and <paramref name="Loose"/> the spaces that stand for a hyphen and for a comma, a bracket or the like.
     /// </summary>
-    private sealed record IngredientLine(string Text, List<int> Starts, int WrittenStart)
+    private sealed record IngredientLine(string Text, List<int> Starts, int WrittenStart, List<int> Hyphens, List<int> Loose)
     {
-        public static IngredientLine Of(string text, List<int> segments, string canonical)
+        public static IngredientLine Of(string text, string written, List<int> segments, string canonical)
         {
             var name = Fold(canonical);
             return new(
                 text,
                 [.. segments, .. AlternativeRegex().Matches(text).Select(m => m.Index + m.Length)],
-                name.Length == 0 ? 0 : name.Length + 1);
+                name.Length == 0 ? 0 : name.Length + 1,
+                GapsAt(HyphenRegex(), written),
+                LooseGaps(written));
         }
 
         public bool IsWritten((TraitEntry Entry, int End) match) => match.End > WrittenStart;
@@ -170,13 +166,56 @@ public sealed partial class TraitMatcher
             return (Starts.Where(s => s <= start).DefaultIfEmpty(0).Max(),
                 Math.Min(Starts.Where(s => s > start).DefaultIfEmpty(Text.Length).Min(), Text.Length));
         }
+
+        /// <summary>
+        /// The word the food stands in, and the whole name when it is written in several: "Hühner-Bouillon" and
+        /// "Fisch Sauce" are the stock and the sauce, "Fisch, Sauce" and "Hähnchen Sauce" are not.
+        /// </summary>
+        public IEnumerable<string> WordsAround((TraitEntry Entry, int End) match)
+        {
+            var to = WordEnd(Text, match.End - 1);
+            var word = Text[(Text.LastIndexOf(' ', to - 1) + 1)..to];
+            yield return word;
+
+            // The key may hold several words itself ("fish sauce").
+            var start = Text.LastIndexOf(' ', match.End - match.Entry.Key.Length) + 1;
+            if (SpacedStockRegex().Match(Text, start) is { Success: true } spaced
+                && start + spaced.Length <= PartOf(match).To && !Loose.Exists(gap => gap > start && gap < start + spaced.Length))
+            {
+                to = Math.Max(to, WordEnd(Text, start + spaced.Length));
+            }
+
+            while (to < Text.Length && Hyphens.Contains(to) && to + 1 != WrittenStart)
+            {
+                to = WordEnd(Text, to + 1);
+            }
+
+            var name = Text[start..to].Replace(" ", string.Empty, StringComparison.Ordinal);
+            if (name != word)
+            {
+                yield return name;
+            }
+        }
     }
 
     [GeneratedRegex("(?:^| )(?:oder|bzw) ", RegexOptions.CultureInvariant)]
     private static partial Regex AlternativeRegex();
 
+    /// <summary>A hyphen inside a name; a spaced dash separates two foods.</summary>
+    [GeneratedRegex(@"(?<=[\p{L}\p{M}])[-\u2010\u2011](?=\p{L})", RegexOptions.CultureInvariant)]
+    private static partial Regex HyphenRegex();
+
+    /// <summary>
+    /// Stocks and sauces written with a space. Only these pairs: other words side by side may be two foods.
+    /// </summary>
+    [GeneratedRegex(
+        @"\G(?:(?:huehner|gefluegel|puten|enten|gaense|rinder|rinds|rindfleisch|kalbs|schweine|schweins|wild|fleisch|knochen|fisch|krebs|krustentier|hummer)"
+        + " (?:kraft)?(?:brueh|bouillon|fond|schmalz|glace)|(?:fisch|fish|austern|oyster) (?:sauce|sosse)|braten (?:sauce|sosse|saft|fond)|(?:garnelen|shrimp) paste)",
+        RegexOptions.CultureInvariant)]
+    private static partial Regex SpacedStockRegex();
+
     /// <summary>Endings that keep the food what it is: "Hühnerbrüh<b>würfel</b>", "Bouillon<b>pulver</b>".</summary>
-    [GeneratedRegex("(?:n|s|pulver|wuerfel|konzentrat|paste)$", RegexOptions.CultureInvariant)]
+    [GeneratedRegex("(?:n|s|pulver|wuerfeli?|granulat|konzentrat|paste)$", RegexOptions.CultureInvariant)]
     private static partial Regex ProductFormEndRegex();
 
     /// <summary>Plants in front of the food; hazelnut and coconut are left out, they are usually its flavour.</summary>

@@ -6,8 +6,10 @@
         const chip = e.target instanceof HTMLInputElement ? e.target.closest('label.chip') : null;
         chip?.toggleAttribute('data-instant-just', e.target.checked);
     });
-    // Off again once drawn, so a chip that is hidden and shown again stays still.
-    document.addEventListener('animationend', e => {
+    // Off again once drawn or cut short, so a chip that is hidden and shown again stays still.
+    const settle = e => {
         if (e.animationName === 'check-draw') e.target.closest('[data-instant-just]')?.removeAttribute('data-instant-just');
-    });
+    };
+    document.addEventListener('animationend', settle);
+    document.addEventListener('animationcancel', settle);
 })();

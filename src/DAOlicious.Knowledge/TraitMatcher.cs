@@ -53,7 +53,7 @@ public sealed record TraitMatch(
             var labile = FoodTraits.None;
             var stable = FoodTraits.None;
             var brought = FoodTraits.None;
-            foreach (var entry in Entries)
+            foreach (var entry in Entries.Concat(EntriesInLine))
             {
                 var (contains, may) = PollenKinds.Normalize(TreeNutKinds.Normalize(entry.Contains, entry.MayContain));
                 var kinds = (contains | may) & PollenKinds.Kinds;
@@ -168,7 +168,7 @@ public sealed partial class TraitMatcher
         var segments = SegmentStarts(text, canonicalContent, rawContent);
         found = WithMarinade(found, text, lineStart, segments);
         List<int> foodStarts = [.. segments, .. added.Select(span => span.Start)];
-        var foods = IngredientLine.Of(text, foodStarts, canonicalContent);
+        var foods = IngredientLine.Of(text, written, foodStarts, canonicalContent);
 
         var without = $"{name.Without} {line.Without}";
         var foldedWithout = Fold(without);
