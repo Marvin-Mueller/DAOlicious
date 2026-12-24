@@ -2,8 +2,9 @@
 
 @* One line of a recipe's ingredient list as written: tick, amount, season leaf, and
    for a marked line its dot, the short advice as a chip that opens the reason and, on paper,
-   the number of that reason under "Why?". What else opens from the line follows as ChildContent. *@
-@if (Flag is null)
+   the number of that reason under "Why?". A homemade line opens every reason its own recipe
+   brings along. What else opens from the line follows as ChildContent. *@
+@if (Flag is null && Carried.Count == 0)
 {
     <li class="ingredients__item"><CheckLine CheckKey="Index"><AmountLine Text="@Text" Unit="@Line.Unit"><SeasonMark Season="Season" Line="Index" /></AmountLine></CheckLine>@ChildContent</li>
 }
@@ -13,31 +14,46 @@ else
         <CheckLine CheckKey="Index">
         <AmountLine Text="@Text" Unit="@Line.Unit" Dot="@Tone">
             <SeasonMark Season="Season" Line="Index" />
-            <sup class="print-only">@Number</sup>
+            <sup class="print-only">@Numbers</sup>
         </AmountLine>
         </CheckLine>
-        <LineWhy Reason="Why">
-            <span class="@(Advice ? "ingredients__action" : "ingredients__action ingredients__action--ask")">
-                @if (!Advice)
-                {
-                    @T["Recipe.Why.Short"]
-                }
-                else
-                {
-                    if (FlagText.HasSwap(Flag))
+        @if (Flag is not null)
+        {
+            <LineWhy Reason="Why">
+                <span class="ingredients__action">
+                    @if (FlagText.HasSwap(Flag))
                     {
                         <Icon Name="swap" Class="adapted__arrow" />
                         <span class="visually-hidden">@T["Swap.ReplaceWith"]</span>
                     }
                     @T.ShortAction(Flag)
+                </span>
+            </LineWhy>
+        }
+        else if (Carried is [var only])
+        {
+            <LineWhy Reason="only.Why"><span class="ingredients__action ingredients__action--ask">@T["Recipe.Why.Short"]</span></LineWhy>
+        }
+        else
+        {
+            @* Several "Why?" side by side would look the same, so each chip names its ingredient. *@
+            <span class="ingredients__why ingredients__why--several">
+                @foreach (var reason in Carried)
+                {
+                    <LineWhy Reason="reason.Why"><span class="ingredients__action ingredients__action--ask ingredients__action--@ToneOf(reason.Flag)">@reason.Flag.DisplayName</span></LineWhy>
                 }
             </span>
-        </LineWhy>
+        }
         @ChildContent
     </li>
 }
 
 @code {
+    /// <summary>A problem the line brings along from the household's own recipe.</summary>
+    /// <param name="Flag">The problem.</param>
+    /// <param name="Why">The reason its chip opens.</param>
+    public sealed record CarriedReason(FlaggedIngredientDto Flag, LineWhy.Target? Why);
+
     /// <summary>Position of the line in the recipe; the tick is kept under it.</summary>
     [Parameter, EditorRequired] public int Index { get; set; }
 
@@ -49,20 +65,25 @@ else
     /// <summary>The recipe's season marks; null = neutral.</summary>
     [Parameter] public RecipeSeason? Season { get; set; }
 
-    /// <summary>The problem the line is marked with; null = none.</summary>
+    /// <summary>The line's own problem; null = none.</summary>
     [Parameter] public FlaggedIngredientDto? Flag { get; set; }
-
-    /// <summary>Number of the reason under "Why?", from 1.</summary>
-    [Parameter] public int Number { get; set; }
-
-    /// <summary>Say what to do about it on the line; off when the fix sits in another recipe (homemade, ADR 0073).</summary>
-    [Parameter] public bool Advice { get; set; } = true;
 
     /// <summary>The reason the chip opens.</summary>
     [Parameter] public LineWhy.Target? Why { get; set; }
 
+    /// <summary>
+    /// Without a <see cref="Flag"/>: what a homemade line brings from its own recipe, blocking first
+    /// (ADR 0073). The chips only ask why, because the fix sits in that recipe.
+    /// </summary>
+    [Parameter] public IReadOnlyList<CarriedReason> Carried { get; set; } = [];
+
     /// <summary>Further buttons beside the line and what follows below it.</summary>
     [Parameter] public RenderFragment? ChildContent { get; set; }
 
-    private string Tone => FlagText.Blocks(Flag!) ? "stop" : "warn";
+    private string Tone => ToneOf(Flag ?? Carried[0].Flag);
+
+    // As under "Why?", from 1.
+    private string Numbers => string.Join(", ", (Flag is null ? Carried.Select(c => c.Why) : [Why]).OfType<LineWhy.Target>().Select(w => w.Index + 1));
+
+    private static string ToneOf(FlaggedIngredientDto flag) => FlagText.Blocks(flag) ? "stop" : "warn";
 }

@@ -16,7 +16,7 @@ public sealed partial class KnowledgeBase
     public KnowledgeGap GapOf(string canonicalName, string rawText)
     {
         ArgumentNullException.ThrowIfNull(canonicalName);
-        return KnowledgeGapRule.Combine(ReadingsOf(canonicalName, rawText).Select(GapOf));
+        return KnowledgeGapRule.Combine(ReadingsForGap(canonicalName, rawText).Select(GapOf));
     }
 
     /// <param name="canonicalName">The food.</param>
@@ -50,7 +50,7 @@ public sealed partial class KnowledgeBase
         // bake whose filling nobody knows ("Blubberstrudel"), nor what is next to a caviar of no known kind.
         var allergensChecked = !OtherCaviars.NamesUnknown(canonicalName) && (match.Entries.Any(e => e.States && !(e.Bake && match.OpenFilling) && AnswersFor(e, line))
             || (allergenFree.Contains(NutritionalYeasts.Respell(FoodParts.Without(TraitNameOf(canonicalName, rawText))), line) && !SighiProfileRepository.NamesSnackFlavour(TraitMatcher.WithoutExclusions(canonicalName), line)));
-        return (histamine is not null && !HasUnratedFoodAtMit(canonicalName, rawText), allergensChecked) switch
+        return (histamine is not null && !HasUnratedFoodAtMit(canonicalName, rawText) && !HasUnratedLastFoodOfPowder(canonicalName), allergensChecked) switch
         {
             (true, true) => KnowledgeGap.None,
             (true, false) => KnowledgeGap.Allergens,
