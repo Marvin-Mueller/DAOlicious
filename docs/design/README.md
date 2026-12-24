@@ -766,7 +766,10 @@ texts that decide what is safe to eat have one: the verdict meanings, the "why" 
 substitutes (sheet, short actions next to a line, step notes, also in cooking mode), the
 disclaimer, "So bewerten wir" and the recipe list's empty states (the set is listed in
 `PlainLanguageTests`; a new key there needs its `.Plain` in de, en, es, gsw-zh and gsw-be;
-Swiss Standard German shows German plain with Swiss spelling). Rules for a plain version:
+Swiss Standard German shows German plain with Swiss spelling). The notes of the substitutes come
+from the knowledge base: their plain versions (`de.Plain`, `en.Plain`, `es.Plain`) sit next to the
+translations in `names.json`, required for every note in `substitutions.json`; the dialects show
+the German ones. A note without one is shown as it is. Rules for a plain version:
 - One idea per sentence, about twelve words at most; split rather than join with commas.
 - The app's own words (Ampel, Ersatz, die Liste, Passt / Mit Anpassung / Passt nicht); the
   verdict labels themselves never get a plain version.
