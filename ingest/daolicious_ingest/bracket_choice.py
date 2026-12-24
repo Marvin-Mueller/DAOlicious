@@ -18,7 +18,7 @@ from daolicious_ingest.spellings import form_in_front
 # With one more bracket inside: "(oder Mais (Dose))". A colon or a second word for the choice may
 # follow: "(alternativ: Milch)", "(oder auch Milch)".
 _BRACKET_OR_RE = re.compile(
-    r"\(\s*(?:(?:oder|bzw\.?|beziehungsweise|alternativ)(?:\s*:\s*|\s+)"
+    r"\(\s*(?:(?:oder|bzw\.?|beziehungsweise|alternativ)(?:(?P<colon>\s*:\s*)|\s+)"
     r"(?P<weak>(?:auch|stattdessen|alternativ|wahlweise|ersatzweise)\s*:?\s+)?"
     r"|(?P<open>(?:wahlweise|ersatzweise)(?:\s*:\s*|\s+)))"
     r"(?P<offered>(?:[^()]|\([^()]*\))+?)\s*\)",
@@ -111,7 +111,8 @@ def _names_in(bracket: re.Match[str], name_of: Callable[[str], str]) -> list[str
     names: list[str | None] = []
     for offered in _CHOICE_RE.split(bracket["offered"]):
         name = alternative_name(offered, name_of)
-        # "Milch (wahlweise laktosefrei)" is the same milk, so these words need a food.
-        is_open = bracket["weak"] or bracket["open"]
+        # "Milch (wahlweise laktosefrei)" is the same milk and "(alternativ: weglassen)" no food,
+        # so these need one the app knows or a noun.
+        is_open = bracket["weak"] or bracket["open"] or bracket["colon"]
         names.append(name if name and (not is_open or names_a_known_food(offered, name)) else None)
     return names

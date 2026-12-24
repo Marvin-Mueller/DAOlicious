@@ -58,6 +58,32 @@ public class NotesOfChoicesAndKeptMeatTests
         Assert.Equal(FoodTraits.None, PickOf(Raw, Canonical, "Zucchini"));
     }
 
+    [Theory]
+    [InlineData("Zucchini (oder 1 Dose Mais) und Gurken", "zucchini und gurken oder mais", "Mais")]
+    [InlineData("Zucchini (oder 1 Dose Mais) + Gurken", "zucchini und gurken oder mais", "Mais")]
+    [InlineData("Zucchini (oder Mais (Dose)) und Gurken", "zucchini und gurken oder mais", "Mais")]
+    [InlineData("Zucchini (oder Milch oder 1 Dose Mais) und Gurken", "zucchini und gurken oder milch oder mais", "Mais")]
+    public void ChoiceInsideAnUndLine_KeepsWhatItsOwnTextSays(string raw, string canonical, string pick)
+    {
+        Assert.True(FlagFor(raw, canonical).Contains.HasFlag(FoodTraits.Nickel));
+        Assert.True(PickOf(raw, canonical, pick).HasFlag(FoodTraits.Nickel));
+        Assert.False(PickOf(raw, canonical, "Zucchini und gurken").HasFlag(FoodTraits.Nickel));
+    }
+
+    [Fact]
+    public void ChoiceInsideAnUndLine_LeavesTheOtherNotesWithTheirFood()
+    {
+        const string Raw = "Zucchini (oder Mais) und 1 Dose Gurken";
+        const string Canonical = "zucchini und gurken oder mais";
+
+        Assert.True(PickOf(Raw, Canonical, "Zucchini und gurken").HasFlag(FoodTraits.Nickel));
+        Assert.False(PickOf(Raw, Canonical, "Mais").HasFlag(FoodTraits.Nickel));
+    }
+
+    [Fact]
+    public void ChoiceInsideAnUndLine_WithAnUnfoundFood_CountsEveryNote() =>
+        Assert.True(FlagFor("Zucchini (oder Zuckermais, Dose) und Gurken", "zucchini und gurken oder mais").Contains.HasFlag(FoodTraits.Nickel));
+
     [Fact]
     public void NoteBehindAComma_CountsForEveryPick() =>
         Assert.True(PickOf("Gurken oder Zucchini, mit Sellerie", "gurken oder zucchini", "Gurken").HasFlag(FoodTraits.Celery));

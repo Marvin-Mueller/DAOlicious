@@ -176,6 +176,12 @@ them, so the line must not become two lines with two amounts.
   when an alternative is not found in the line. The pick brings only
   the load of its own note: "Reis (mit Butter) oder Milch" leaves the rice with little lactose. A note never takes anything away: in "Sahne
   oder Milch, laktosefrei" it is open which one is meant.
+- "(oder 1 Dose Kichererbsen) und …" in the middle of a line: each food of the bracket keeps what its own
+  piece says, the foods around it the rest of the line.
+- The parser joins what a bracket offers with "oder" ("(oder …)", "(alternativ: …)", "(wahlweise …)", also
+  several foods), but only when every one of them names a food (`bracket_choice.py`). "Reis (oder den Rest vom
+  Vortag)" stays rice. The amount of the second food is dropped from the name, and a state behind the
+  choice ("Reis oder Lachs, geräuchert") goes to every food that is listed in that form.
 - Split only when every part is known on its own; otherwise the line stays one name
   ("frische oder getrocknete Kräuter" is one food in two states). A name with an exact
   histamine entry or alias, or a neutral food, is never split.

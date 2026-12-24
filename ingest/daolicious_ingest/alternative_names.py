@@ -52,7 +52,8 @@ def _is_described_food(text: str, name: str) -> bool:
     words = food.split()
     while len(words) > 1 and only_describes(words[0]):
         words = words[1:]
-    if not names_one_food(" ".join(words)):
+    # "fertig gekocht aus dem Beutel" is the food in front, only bought another way.
+    if not names_one_food(" ".join(words)) or only_describes(words[-1]):
         return False
     if not behind:
         return True

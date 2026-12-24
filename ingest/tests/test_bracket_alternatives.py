@@ -30,6 +30,45 @@ def test_bracketed_alternative_joins_the_name(line: str, name: str) -> None:
     assert parse_ingredient(line).name == name
 
 
+@pytest.mark.parametrize(
+    ("line", "name"),
+    [
+        ("Reis (oder Kichererbsen aus der Dose)", "reis oder kichererbsen aus der dose"),
+        ("reis (oder kichererbsen aus der dose)", "reis oder kichererbsen aus der dose"),
+        ("Reis (oder 1 Dose Kichererbsen (400 g))", "reis oder kichererbse"),
+        ("Reis (alternativ: 1 Dose Kichererbsen)", "reis oder kichererbse"),
+        ("Reis (wahlweise Kichererbsen)", "reis oder kichererbse"),
+        ("Reis (oder auch Lachs, geräuchert)", "reis oder räucherlachs"),
+        ("Reis (oder ein kleines Stück Butter)", "reis oder butter"),
+        ("Reis (oder dunkle Schokolade mit Nüssen)", "reis oder dunkle schokolade mit nüssen"),
+        ("1 dl Weisswein (oder Bouillon oder Wasser)", "weisswein oder bouillon oder wasser"),
+        ("Reis (oder Hirse bzw. Tomaten)", "reis oder hirse oder tomate"),
+    ],
+)
+def test_a_choice_with_words_about_it_is_named(line: str, name: str) -> None:
+    assert parse_ingredient(line).name == name
+
+
+@pytest.mark.parametrize(
+    ("line", "name"),
+    [
+        ("Reis oder 1 Dose Kichererbsen", "reis oder kichererbsen"),
+        ("Reis oder 200 g Lachs, geräuchert", "reis oder räucherlachs"),
+        ("Lachs oder Forelle, geräuchert", "räucherlachs oder räucherforelle"),
+        ("Lachs oder Reis, gekocht", "lachs oder reis"),
+        ("Knoblauch 1 oder 2 Zehen", "knoblauch 1 oder 2 zehen"),
+        ("Reis, alternativ Lachs, geräuchert", "reis oder räucherlachs"),
+        ("Reis oder Hirse, oder 1 Dose Kichererbsen", "reis oder hirse oder kichererbse"),
+        ("Reis und Mais, oder Tomaten", "reis und mais oder tomate"),
+        ("Reis, oder Lachs, geräuchert, Zucchini", "reis und räucherlachs und zucchini"),
+    ],
+)
+def test_a_choice_without_a_bracket_keeps_its_state_and_drops_its_amount(
+    line: str, name: str
+) -> None:
+    assert parse_ingredient(line).name == name
+
+
 def test_same_name_as_the_plain_either_or_line() -> None:
     assert (
         parse_ingredient("200 g Rahm (oder Milch)").name
@@ -55,7 +94,6 @@ def test_amount_unit_and_raw_stay_the_first_alternatives() -> None:
         ("1 Prise Salz (oder nach Belieben)", "salz"),
         ("Basilikum (oder ähnliches)", "basilikum"),
         ("200 g Mehl (oder Mehl)", "mehl"),
-        ("1 dl Weisswein (oder Bouillon oder Wasser)", "weisswein"),
         ("2 EL Öl (Raps- oder Sonnenblumenöl)", "öl"),
         ("2 Zwiebeln (gehackt)", "zwiebel"),
         ("400 g Hackfleisch (oder vegane Alternative)", "hackfleisch"),
@@ -65,6 +103,12 @@ def test_amount_unit_and_raw_stay_the_first_alternatives() -> None:
         ("300 g Erbsen (oder TK)", "erbse"),
         ("400 g Tomaten (oder aus der Dose)", "tomate"),
         ("Salz (oder 1 Prise mehr)", "salz"),
+        ("200 ml Milch (wahlweise laktosefrei)", "milch"),
+        ("200 g Reis (alternativ: weglassen)", "reis"),
+        ("200 g Reis (oder den Rest vom Vortag)", "reis"),
+        ("200 g Reis (oder Reste vom Vortag verwenden)", "reis"),
+        ("200 g Reis (oder fertig gekocht aus dem Beutel)", "reis"),
+        ("200 g Reis (oder Mais oder nach Belieben)", "reis"),
     ],
 )
 def test_brackets_that_name_no_single_food_stay_a_note(line: str, name: str) -> None:

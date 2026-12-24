@@ -2189,6 +2189,13 @@ Mehl (oder Maisstärke oder fein gemahlene geschälte Mandeln) und Zucker => Glu
 Reis (oder Mais oder 400 g Tomaten aus der Dose) und Salz => Nightshades, GrassPollenFoods, Nickel ; -
 Zucker (oder Ahornsirup) und Öl (oder ein kleines Stück Butter) => Milk ; -
 Reis (oder Mais) und Gurke (oder halb Sellerie) => Celery, BirchPollenFoods, MugwortPollenFoods ; -
+# What a bracket says of the food it offers counts, also in the middle of the line.
+Reis (oder 1 Dose Kichererbsen) und Salz => Gos, Legumes, Chickpea, Nickel ; -
+Reis (oder 1 Dose Kichererbsen (400 g)) + Zucchini => Gos, Legumes, Chickpea, Nickel ; -
+Reis (oder 100 g Aprikosen, getrocknet, geschwefelt) und Salz => Sulphites, Sorbitol, Salicylates, BirchPollenFoods ; -
+Reis (alternativ: Kichererbsen aus der Dose) => Gos, Legumes, Chickpea, Nickel ; -
+Reis oder 1 Dose Mais => Nickel ; -
+100 g getrocknete Aprikosen            => Sorbitol, Salicylates, BirchPollenFoods ; Sulphites
 # --- ice cream named after a flavour (fruit-ice-milk) ---
 4 Kugeln Erdbeereis                    => Salicylates ; Milk, Egg
 1 Becher Fruchteis                     => - ; Milk, Egg
