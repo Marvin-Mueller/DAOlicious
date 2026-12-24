@@ -124,8 +124,8 @@ public sealed partial class MealPlanEndpointsTests : IDisposable
     private readonly PlanFactory _factory;
     private readonly HttpClient _client;
     private readonly PersonProfile _robin;
-    private readonly DateOnly _today = DateOnly.FromDateTime(
-        TimeZoneInfo.ConvertTime(DateTimeOffset.UtcNow, AudienceZone.Find(null)).DateTime);
+    private readonly NoonClock _clock = new(AudienceZone.Find(null));
+    private readonly DateOnly _today;
 
     public MealPlanEndpointsTests()
     {
@@ -141,7 +141,8 @@ public sealed partial class MealPlanEndpointsTests : IDisposable
             [new("Sahne", "supporting", "WellTolerated", [], false, "High",
                 new SubstitutionDto("Laktosefreie Sahne", "Any", "Equivalent", ""), CanonicalName: "sahne")],
             []));
-        _factory = new PlanFactory(_query, _people, _list, _plan, _pantry);
+        _today = _clock.Today;
+        _factory = new PlanFactory(_query, _people, _list, _plan, _pantry, _clock);
         _client = _factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
     }
 
@@ -366,7 +367,24 @@ public sealed partial class MealPlanEndpointsTests : IDisposable
             [MealPlanEndpoints.WeekParam] = Iso(week),
         });
 
-    private sealed class PlanFactory(IRecipeQuery query, ProfileStore people, ShoppingListStore list, MealPlanStore plan, PantryStore pantry)
+    /// <summary>Runs on from noon of the real day: a test that starts just before midnight must not end on another day than it planned for.</summary>
+    private sealed class NoonClock : TimeProvider
+    {
+        private readonly TimeSpan _ahead;
+
+        public NoonClock(TimeZoneInfo zone)
+        {
+            var now = DateTimeOffset.UtcNow;
+            Today = DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(now, zone).DateTime);
+            _ahead = TimeZoneInfo.ConvertTimeToUtc(Today.ToDateTime(new TimeOnly(12, 0)), zone) - now.UtcDateTime;
+        }
+
+        public DateOnly Today { get; }
+
+        public override DateTimeOffset GetUtcNow() => base.GetUtcNow() + _ahead;
+    }
+
+    private sealed class PlanFactory(IRecipeQuery query, ProfileStore people, ShoppingListStore list, MealPlanStore plan, PantryStore pantry, TimeProvider clock)
         : WebApplicationFactory<Program>
     {
         protected override void ConfigureWebHost(IWebHostBuilder builder)
@@ -385,6 +403,8 @@ public sealed partial class MealPlanEndpointsTests : IDisposable
                 _ = services.RemoveAll<ShoppingListStore>();
                 _ = services.RemoveAll<MealPlanStore>();
                 _ = services.RemoveAll<PantryStore>();
+                _ = services.RemoveAll<TimeProvider>();
+                _ = services.AddSingleton(clock);
                 _ = services.AddSingleton(query);
                 _ = services.AddSingleton(people);
                 _ = services.AddSingleton(new GroupStore(Path.Combine(Path.GetDirectoryName(people.FilePath)!, "groups.json")));
