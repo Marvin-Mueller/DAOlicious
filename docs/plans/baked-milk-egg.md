@@ -24,6 +24,8 @@ only right if it never says "baked" too early and never suggests trying it.
 | Topic | Source | What we take |
 |---|---|---|
 | What was tested | [DRACMA], [BMED] | the usual milk challenge is a muffin with 1.33 g milk protein in a wheat matrix, about 180 °C for 30 to 35 min; egg muffins held about 2.2 g egg protein in one study, over 1 g in another |
+| Flour in the egg muffins | [OHSU], [ASCIA] | [OHSU]: 2 eggs, 1 cup of flour, 6 muffins, 30 to 35 min at 350 °F, about 60 g of flour per egg; [ASCIA]: 2 eggs and 220 g of flour for 12 muffins. A UK recipe has about 33 g per egg but bakes for only 20 min [EVE], so it is no measure here |
+| Without wheat | [WAO15] | 9 of 15 children reacted to an egg muffin with a wheat replacer, 27 of 89 to the one with wheat (odds ratio 5.3) |
 | Dough and crumb | [DRACMA] | at most 1 cup of milk to 1¼ cups of flour; dry crumb, never wet or gummy in the middle; whether a shorter bake of small items changes the allergen is unknown |
 | Not baked, though heated | [DRACMA], [HIL], [IMP] | custard, pudding, heated milk, macaroni cheese, pancakes, quiche, homemade Yorkshire pudding, boiled, fried or scrambled egg |
 | Never, even in a bake | [DRACMA], [HIL] | cheese, chocolate pieces, frosting, icing and fillings |
@@ -65,18 +67,33 @@ gets `Milk` or `Egg`.
 
 ### 1. When a line counts as baked (ingest)
 
-New pure module `ingest/daolicious_ingest/baked_state.py`; it may reuse the step helpers of
-`heat_state.py`. A line is baked only when **every** rule holds; anything missing or unclear means
-"not baked":
+A line is baked only when **every** rule holds; anything missing or unclear means "not baked". Two
+places decide, because the facts live in two places:
+
+| Where | Decides | Why there |
+|---|---|---|
+| Python, new pure module `ingest/daolicious_ingest/bake_evidence.py` | rules 2, 4 and 6; passes on per line `bake: { minutes, celsius }`, or nothing | it reads steps and title; may reuse the step helpers of `heat_state.py` |
+| Ingest CLI (C#), new pure `BakedRule`, called from `IngestProcessor.Process` after the nutrition step | rules 1, 3 and 5; writes `baked` | food matching and grams and protein per line exist only there |
+
+A line the nutrition table does not know, or an ingest run without the table, means "not baked" for
+every line of that allergen: a total with a gap in it is not a total.
 
 1. **Food:** milk, buttermilk, yoghurt, quark, cream, butter, or whole egg, egg white or egg yolk.
    Never cheese, chocolate, or a bought product that contains milk or egg. A line of several foods
    only when all of them qualify.
 2. **Into the dough:** the steps mix it into the same dough or batter as the flour, before the oven.
    No other step uses it. Glaze, filling, frosting, topping, "for the tin" and "the rest" do not count.
-3. **Wheat flour:** the dough holds wheat or spelt flour in grams, with at least 1 g of flour per
-   1.5 g of all milk lines together. That is the cup rule of [DRACMA] at about 240 g milk to 150 g
-   flour (our conversion, slightly stricter). Gluten-free, rye, oat, nut and starch doughs: not baked.
+3. **Wheat flour:** the dough holds wheat or spelt flour in grams, enough for each allergen it is to
+   carry:
+   - **Milk:** at least 1 g of flour per 1.5 g of all milk lines together. That is the cup rule of
+     [DRACMA] at about 240 g milk to 150 g flour (our conversion, slightly stricter).
+   - **Egg:** at least 10 g of flour per 1 g of egg protein, whole egg, white and yolk together, so
+     about 60 g per egg. That is the muffin of [OHSU] (our conversion: 1 cup = 120 g as for milk,
+     2 eggs = 12.6 g protein, rounded up). A gâteau au chocolat with 3 eggs and 1 tbsp of flour is far below it.
+   - The same flour may count for milk and for egg: the tested egg muffin has milk in it too.
+   - **Any other flour, starch or ground nuts in the dough: not baked**, however much wheat there is.
+     No source tested a mix, and without wheat clearly more children react [WAO15]. That costs cakes
+     with cornflour or almonds; it is loosened only with a source.
 4. **Oven:** a step names at least 180 °C top and bottom heat and at least 30 minutes; with a range the
    lower number counts. A recipe that names only fan heat is not baked until stage 1 has a source for
    the conversion.
@@ -89,9 +106,27 @@ New pure module `ingest/daolicious_ingest/baked_state.py`; it may reuse the step
 
 Biscuits baked for 12 minutes fail rule 4 on purpose.
 
-**Stored:** `"baked": ["Milk"]` in the flag (absent = none), the allergens of the line that count as
-baked. `flags_version` goes up by one, no schema change, re-rating as in ADR 0019. A value that is
-neither `Milk` nor `Egg` is ignored when read.
+**Stored** in the flag (absent = not baked), all of it in stage 1, so stage 2 needs no second
+`flags_version` bump and the runtime never reads the steps (ADR 0001):
+
+```json
+"baked": { "minutes": 45, "celsius": 180, "protein": { "Milk": 0.9 } }
+```
+
+The keys of `protein` are the allergens of the line that count as baked; the value is what **one
+portion** of the recipe holds of it in grams, all lines together. `flags_version` goes up by one, no
+schema change, re-rating as in ADR 0019. A key that is neither `Milk` nor `Egg` is ignored when read; a
+missing or impossible number drops the whole mark.
+
+**Homemade ingredients (ADR 0073):** as soon as a homemade recipe replaces a line, the merged flags hold
+**no `baked` at all**, neither on the carried flags nor on the host's own lines.
+- A carried mark was decided for the homemade recipe's own portions: a sponge for 12 used whole in a
+  dessert for 4 is three times the amount, and without a scale nobody knows the amount.
+- The host's own marks were decided with the replaced line: it may have been the flour, and what comes
+  in its place may bring more milk or egg into the same dough.
+- Both places that build the merged flags have to drop the mark, `HomemadeMerge.Trace` (domain records) and
+  `HomemadeOverlay.Apply` (stored output, which copies the homemade flag's fields). The homemade
+  recipe's own page keeps its marks.
 
 ### 2. Per person (runtime)
 
@@ -100,6 +135,12 @@ neither `Milk` nor `Egg` is ignored when read.
 - **Only the allergy is lifted.** Lactose, histamine and every other trait of the line stay. A trait the
   person's diet excludes stays too: for a vegan with a milk allergy, baked milk is still milk.
 - **Everyone in the party** needs the switch, as with cooked food. Guests never get it.
+- **Who eats more gets a lower limit.** A portion is one adult serving; a person set to "eats rather
+  more" is planned 1.25 of it (`PortionFactors`). The stored protein times that factor must stay within
+  the limit of rule 5, otherwise nothing is lifted for this person. Smaller portions (children, "eats
+  rather less") never raise the limit, and the age band is not multiplied in. The factor reaches the
+  pure rule as a plain number. This is the one place where the appetite touches a verdict; stage 2 says
+  so in `docs/plans/kids.md`, the comment on `Appetite` and the help.
 - **The wheat has to stay.** If a wheat line is a problem for anyone in the party, or the household's
   version swaps it, the cake is baked with another flour and the rule no longer holds. Then nobody's
   `BakedFine` counts for that recipe. This is decided once per recipe and party, from stored flags,
@@ -122,7 +163,12 @@ German first; the other languages follow with stage 2.
 | "Why?" | Allergen, hier aber in Weizenteig verbacken: für euch ok. |
 
 - The verdict line names the allergen on every lifted recipe, so Green never hides milk or egg.
-- "Why?" shows what the ingest relied on: time, temperature and amount per portion.
+- **Cooked pollen food in the same recipe:** pollen has its own line ("Passt: Heikles nur gekocht oder
+  gebacken.", `Verdict.Green.Cooked`). When both lifts apply, the milk and egg line wins, because these
+  allergens have to be named; "Why?" lists the lines of both.
+- "Why?" shows what the ingest relied on, from the stored field: time, temperature and amount per portion.
+- **Glossary** (`docs/design/README.md`, stage 2): "Verbacken" = milk or egg baked through in a wheat
+  dough, set apart from "Gekocht" (pollen food, any heating).
 - Never "try", "test", "ladder", "step", "probably" or a share of people who tolerate it.
 - Help gets one question: what "baked" means here, that the app cannot tell who tolerates it, and that
   a reaction means switching it off and calling the practice.
@@ -131,21 +177,28 @@ German first; the other languages follow with stage 2.
 
 | Stage | Slug | What | State |
 |---|---|---|---|
-| 1 | `baked-milk-egg-detect` | `baked_state.py`, stored field, ADR, golden cases, and the measurement below; nothing visible, no verdict changes | open |
+| 1 | `baked-milk-egg-detect` | `bake_evidence.py`, `BakedRule`, stored field, ADR, golden cases, and the measurement below; nothing visible, no verdict changes | open |
 | 2 | `baked-milk-egg-fine` | setting, rule, switches, verdict line, "Why?", help, tour spot, all languages, app API | open, only after stage 1 passes |
 | 3 | `baked-milk-egg-bought` | bought sponge fingers, biscuits and rusks as recipe lines: check whether label order (milk third or later, [DRACMA]) can be used at all | open, may end as rejected |
 
-**Gate between 1 and 2:** at least 100 real baking recipes from the allowed portals plus 50 dishes from
-rule 6, each `baked` mark read by hand. **Not one wrong mark** is allowed; a missed cake is fine. The
-share of cakes found is reported as well: if it is so low that the switch would hardly ever do
-anything, stage 2 is not built and the idea goes to `rejected.md`.
+**Gate between 1 and 2:** at least 100 real baking recipes from the allowed portals plus 50
+counter-examples, each `baked` mark read by hand. **Not one wrong mark** is allowed; a missed cake is fine.
+The counter-examples are dishes from rule 6 and, at least 15 of them, cakes with little or no wheat
+whose title and steps do not give it away (gâteau au chocolat, nut and almond cakes, sponges with
+starch). Portal recipes have no homemade links, so the tests below cover those. The share of cakes
+found is reported as well: if it is so low that the switch would hardly ever do anything, stage 2 is not built and the idea goes to `rejected.md`.
 
 ## Tests
 
 - **Ingest:** one failing case per rule, each differing from a passing cake in that one point (25 min,
-  170 °C, fan only, rye flour, icing from the same butter, 6 portions instead of 12, no amount), and
-  every dish of rule 6.
-- **Domain:** off by default; lactose stays; vegan stays; one strict person in the party; a coeliac
+  170 °C, fan only, rye flour, 3 eggs with 1 tbsp of wheat flour, a nut cake with 2 tbsp of wheat flour,
+  enough wheat flour plus cornflour, a line without nutrition values, no nutrition table, icing
+  from the same butter, 6 portions instead of 12, no amount), and every dish of rule 6.
+- **Homemade:** a marked sponge used in a dessert, with a scale above 1, below 1 and without one; a
+  homemade recipe in place of the flour, and of the butter, in the host's own dough. No `baked` in the
+  merged domain flags nor in the stored output.
+- **Domain:** off by default; an amount that fits one portion but not 1.25; milk and pollen lifted in one
+  recipe; lactose stays; vegan stays; one strict person in the party; a coeliac
   person in the party; swaps with and without the allergen; unknown stored values ignored. Mutation
   score not below the floor.
 - **Old rows:** a flag without `baked` rates exactly as before.
@@ -157,7 +210,9 @@ anything, stage 2 is not built and the idea goes to `rejected.md`.
 - **A false "baked" can cause a severe reaction.** Hence all rules at once, the gate, and off by default.
 - **Real ovens differ:** a cake taken out early is not covered by what the recipe says. The hint says
   "durchgebacken", and "Why?" shows the time so it can be followed.
-- **Two portions** hold twice the tested amount. The amount in "Why?" is per portion and says so.
+- **Two portions** hold twice the tested amount. The planned portion is covered (Design 2, "Who eats
+  more"), a second helping is not: a known limit. The amount in "Why?" is per portion and says so, and
+  the help names it.
 - **Read as advice to try it.** The hint starts with the condition, and nothing in the app promotes the
   switch (no tip, no suggestion after a filter with few hits).
 
@@ -192,6 +247,12 @@ before they go into code.
   milk allergy", World Allergy Organ J 2024;17(8):100931, PMC11369454.
 - [BMED] Leonard S. A., "Debates in allergy medicine: baked milk and egg ingestion accelerates resolution
   of milk and egg allergy", 2016, doi 10.1186/s40413-015-0089-5, PMC4727383.
+- [OHSU] Oregon Health & Science University, "Baked egg recipe" (for the food challenge).
+- [ASCIA] Australasian Society of Clinical Immunology and Allergy, "Baked egg muffin recipe", 2023. It bakes
+  for 20 min, so only its flour is used.
+- [EVE] Evelina London, "Sponge muffins to use in baked egg challenges".
+- [WAO15] "Baked egg goods without wheat flour carry an increased risk of reaction", World Allergy
+  Organization symposium 2015, abstract 1011.
 - [S2k] Worm M. et al., "Update of the S2k guideline on the management of IgE-mediated food allergies",
   Allergologie Select 2021;5:195-243, PMC8276640.
 - [IMP] Imperial College Healthcare NHS, "Dietary advice for egg allergic children who tolerate baked egg".
