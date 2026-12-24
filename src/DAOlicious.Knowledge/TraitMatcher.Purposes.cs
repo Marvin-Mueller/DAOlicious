@@ -117,15 +117,12 @@ public sealed partial class TraitMatcher
                 return rest;
             }
 
-            if (Amount.IsMatch(text, rest))
-            {
-                return null;
-            }
-
-            return EndOfMatch(NewPurpose, text, rest)
-                ?? EndOfMatch(NextPlace, text, rest)
-                ?? (forADish ? EndOfMatch(NextDish, text, rest) : null)
-                ?? (listed ? rest : null);
+            return Amount.IsMatch(text, rest)
+                ? null
+                : EndOfMatch(NewPurpose, text, rest)
+                    ?? EndOfMatch(NextPlace, text, rest)
+                    ?? (forADish ? EndOfMatch(NextDish, text, rest) : null)
+                    ?? (listed ? rest : null);
         }
 
         private static int? EndOfMatch(Regex rule, string text, int start) =>
