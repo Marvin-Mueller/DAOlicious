@@ -130,11 +130,12 @@ public sealed partial class TraitMatcher
     private const string FreeBehind = " glutenfrei";
 
     /// <summary>
-    /// What gluten-free bakes and crumbs may still hold: the wheat starch they may be made of, and in a bread full of
-    /// dried fruit the fructans of the fruit.
+    /// What gluten-free bakes, doughs and crumbs may still hold: the wheat starch they may be made of (pasta is mostly
+    /// maize or rice), and in a bread full of dried fruit the fructans of the fruit.
     /// </summary>
     private FoodTraits KeptWithoutGluten(TraitEntry entry, FoodTraits removed) =>
-        removed.HasFlag(FoodTraits.Gluten) && (entry.Bake || _crumbs.Exists(c => entry.Key.EndsWith(c, StringComparison.Ordinal)))
+        removed.HasFlag(FoodTraits.Gluten)
+        && (entry.Bake || entry.Grain == GrainRole.Dough || IsBreadOrBiscuit(entry) || _crumbs.Exists(c => entry.Key.EndsWith(c, StringComparison.Ordinal)))
             ? entry.Contains & (HoldsDriedFruit(entry) ? FoodTraits.Wheat | FoodTraits.Fructans : FoodTraits.Wheat)
             : FoodTraits.None;
 
@@ -237,7 +238,8 @@ public sealed partial class TraitMatcher
                 _ = choices.Add(inBracket);
             }
 
-            var free = isJoiner || isChoice || added.Exists(a => a.Index <= token.Index && token.Index < a.End) ? default : QualifiersIn(folded);
+            var free = isJoiner || isChoice || added.Exists(a => a.Index <= token.Index && token.Index < a.End)
+                || part.Prepared.Any(p => p.Start <= token.Index && token.Index < p.End) ? default : QualifiersIn(folded);
             parenthesis.Add(inBracket);
             words.Add(new(folded, offset, food, bracket, piece, char.IsUpper(token.Value[0]), free,
                 found.Exists(f => pieceStart <= StartOf(f) && StartOf(f) < offset + folded.Length && offset < f.End), opening));
