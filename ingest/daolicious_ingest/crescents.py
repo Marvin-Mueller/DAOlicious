@@ -29,7 +29,7 @@ PASTRY = "frühstückshörnchen"
 _NAMED = re.compile(r"(?<![\w-])hörnchen(?![\w-])")
 _POTATO = re.compile(r"kartoffel|bamberger|erdäpfel")
 #: An ice cream cone is called "Hörnchen" too.
-_ICE_CREAM = re.compile(r"\w*waffel|(?<!\w)(?:speise)?eis(?:creme|kugeln?|tüten?)?(?!\w)|(?<!\w)glace")
+_ICE_CREAM = re.compile(r"waffel|(?<!\w)(?:speise)?eis(?:creme|kugeln?|tüten?)?(?!\w)|(?<!\w)glace")
 _PASTA_WORD = r"(?:nudeln?|teigwaren|pasta)"
 _PASTA_IN_LINE = re.compile(rf"(?<!\w){_PASTA_WORD}(?!\w)")
 _PASTA_IN_STEP = re.compile(
@@ -45,11 +45,15 @@ _COOKED_OTHER = re.compile(
     r"(?:al dente|bissfest|wasser)\s+(?:\w+\s+)?ge(?:koch|gar)te[mnrs]?(?!\w)(?!\s+hörnchen)"
 )
 _AL_DENTE = re.compile(r"al dente|bissfest")
-_BOILED = re.compile(r"salzwasser|(?:gesalzen|kochend|siedend)\w* wasser|abgie(?:ss|ß)en|abschütten")
+_BOILED = re.compile(
+    r"salzwasser|(?:gesalzen|kochend|siedend)\w* wasser|abgie(?:ss|ß)en|abschütten"
+)
 _PACKAGE = re.compile(r"packungsa\w+")
 _OVEN = re.compile(r"ofen|back|toast|grad|°|mikrowelle")
 #: Too weak to say pasta, but enough to doubt a counted pastry.
-_MAYBE_BOILED = re.compile(r"wasser|(?<!\w)(?:kochen|gekocht|garen|gegart)(?!\w)|abgegossen|abtropfen")
+_MAYBE_BOILED = re.compile(
+    r"wasser|(?<!\w)(?:kochen|gekocht|garen|gegart)(?!\w)|abgegossen|abtropfen"
+)
 _PASTRY_HANDLED = re.compile(r"aufschneid|aufgeschnitt|waag(?:e)?recht|aufback|aufgeback|toasten")
 #: Pretzel crescents are boiled in lye before they are baked.
 _PASTRY_MADE = re.compile(r"natron|lauge|blech")
@@ -85,7 +89,7 @@ def settle(line: ParsedIngredient, title: str, instructions: Sequence[str]) -> s
 
 
 def _about_crescents(sentence: str) -> list[str]:
-    """The clauses that do something to the crescents, side clauses ("während die Hörnchen kochen") too."""
+    """The clauses that do something to the crescents, also "während die Hörnchen kochen"."""
     parts = [*clauses_of(sentence, [_NAMED]), *re.split(r"[,;:]", sentence)]
     clauses = [_COOKED_OTHER.sub(" ", p) for p in parts]
     return [c for c in clauses if _NAMED.search(_IN_PASSING.sub(" ", c))]
