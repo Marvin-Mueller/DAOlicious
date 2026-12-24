@@ -299,9 +299,12 @@ public class NutFormTests
         Assert.Equal(FoodTraits.None, contains & WheatBeyondTheNut(contains));
     }
 
-    /// <summary>Cashew and pistachio bring fructans of their own, so theirs say nothing about wheat.</summary>
+    /// <summary>Cashew and pistachio, or nuts that may be either, bring fructans of their own, so theirs say nothing about wheat.</summary>
     private static FoodTraits WheatBeyondTheNut(FoodTraits contains) =>
-        (contains & (FoodTraits.Cashew | FoodTraits.Pistachio)) == FoodTraits.None ? Wheat : Wheat & ~FoodTraits.Fructans;
+        contains.HasFlag(FoodTraits.TreeNuts)
+        && (contains & TreeNutKinds.All & ~(FoodTraits.Cashew | FoodTraits.Pistachio)) == FoodTraits.None
+            ? Wheat & ~FoodTraits.Fructans
+            : Wheat;
 
     [Theory]
     [InlineData("halbe walnuss", 2)]

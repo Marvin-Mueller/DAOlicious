@@ -69,12 +69,12 @@ public sealed partial class KnowledgeBase
     /// a gluten-free one the grain ("<b>Zwiebel</b>brot" keeps its onion), any other one its own food
     /// ("<b>panierte</b> Zwiebelringe" keep their breading, unless the line calls it gluten-free, and
     /// "Cashewkerne mit <b>Zwiebeln</b>" their onion). It does not solve fructans the rest of the line still
-    /// brings. A food with the same swap ("Cashewkerne und Pistazien") is replaced with it, and one that the line
+    /// brings, nor the GOS of the chickpeas in "Kichererbsen mit <b>Nüssen</b>". A food with the same swap ("Cashewkerne und Pistazien") is replaced with it, and one that the line
     /// only offers instead is not cooked (<see cref="OnlyInAlternative"/>).
     /// </summary>
-    private Substitution WithFructansOfTheRest(TraitEntry source, Substitution swap, TraitMatch line, string text)
+    private Substitution WithFodmapsOfTheRest(TraitEntry source, Substitution swap, TraitMatch line, string text)
     {
-        if (swap.LabelCheck || swap.Fixes is not { } fixes || !fixes.Traits.HasFlag(FoodTraits.Fructans))
+        if (swap.LabelCheck || swap.Fixes is not { } fixes || (fixes.Traits & (FoodTraits.Fructans | FoodTraits.Gos)) == FoodTraits.None)
         {
             return swap;
         }
@@ -82,17 +82,23 @@ public sealed partial class KnowledgeBase
         var changesGrain = fixes.Traits.HasFlag(FoodTraits.Gluten);
         var offeredInstead = OnlyInAlternative(swap.ToDisplay, swap.FromCanonical, text);
 
-        bool IsLeft(TraitEntry entry)
+        bool IsOtherFood(TraitEntry entry)
+        {
+            return entry.Key != source.Key && entry.Alternatives.All(a => a.ToDisplay != swap.ToDisplay)
+                && !IsDishOf(entry, source) && !DescribesTheNut(entry, source, text);
+        }
+
+        bool KeepsFructans(TraitEntry entry)
         {
             return entry.Contains.HasFlag(FoodTraits.Gluten)
                 ? !changesGrain && line.Contains.HasFlag(FoodTraits.Gluten)
-                : changesGrain || (entry.Key != source.Key && entry.Alternatives.All(a => a.ToDisplay != swap.ToDisplay)
-                    && !IsDishOf(entry, source) && !DescribesTheNut(entry, source, text));
+                : changesGrain || IsOtherFood(entry);
         }
 
-        return line.EntriesInLine.Any(e => !offeredInstead.Contains(e.Key) && !e.Grain.HasFlag(GrainRole.Purpose) && e.Contains.HasFlag(FoodTraits.Fructans) && IsLeft(e))
-            ? swap with { Fixes = fixes with { Traits = fixes.Traits & ~FoodTraits.Fructans } }
-            : swap;
+        var others = line.EntriesInLine.Where(e => !offeredInstead.Contains(e.Key) && !e.Grain.HasFlag(GrainRole.Purpose)).ToList();
+        var kept = (others.Any(e => e.Contains.HasFlag(FoodTraits.Fructans) && KeepsFructans(e)) ? FoodTraits.Fructans : FoodTraits.None)
+            | (others.Any(e => e.Contains.HasFlag(FoodTraits.Gos) && IsOtherFood(e)) ? FoodTraits.Gos : FoodTraits.None);
+        return (fixes.Traits & kept) == FoodTraits.None ? swap : swap with { Fixes = fixes with { Traits = fixes.Traits & ~kept } };
     }
 
     /// <summary>"Schnecken in <b>Knoblauch</b>-Kräuterbutter" is a dish whose fructans are those of the garlic in its name.</summary>
