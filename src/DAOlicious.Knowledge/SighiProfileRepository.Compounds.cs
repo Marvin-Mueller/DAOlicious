@@ -169,7 +169,7 @@ public sealed partial class SighiProfileRepository
 
     /// <summary>"Tomaten-freie Paprika-Paste" holds no tomatoes.</summary>
     private static bool IsLeftOut(string[] words, int at) =>
-        at + 1 < words.Length && words[at + 1] is ("frei" or "freie" or "freier" or "freies" or "freien" or "freiem");
+        at + 1 < words.Length && words[at + 1] is "frei" or "freie" or "freier" or "freies" or "freien" or "freiem";
 
     private string WithItsE(string word) => LostItsE(word) ? word + "e" : word;
 
