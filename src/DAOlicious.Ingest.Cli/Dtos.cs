@@ -60,6 +60,7 @@ public sealed record HomemadeInputDto(
 /// amount and unit may be null (BRIEF contract).
 /// context is optional (any | searing | baking | raw_topping | sauce); missing = any.
 /// heat is optional (heated | raw | unknown, ADR 0071); missing = unknown.
+/// rated_as is optional: the food the recipe makes of a name with two meanings; missing = canonical_name.
 /// </summary>
 public sealed record IngredientInputDto(
     [property: JsonPropertyName("raw")] string Raw,
@@ -68,7 +69,13 @@ public sealed record IngredientInputDto(
     [property: JsonPropertyName("unit")] string? Unit,
     [property: JsonPropertyName("role")] string Role,
     [property: JsonPropertyName("context")] string? Context = null,
-    [property: JsonPropertyName("heat")] string? Heat = null);
+    [property: JsonPropertyName("heat")] string? Heat = null,
+    [property: JsonPropertyName("rated_as"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? RatedAs = null)
+{
+    /// <summary>The name to look the food up by.</summary>
+    [JsonIgnore]
+    public string LookupName => string.IsNullOrWhiteSpace(RatedAs) ? CanonicalName : RatedAs;
+}
 
 // ---------------------------------------------------------------------------
 // Output DTOs — C# writes, Python/DB reads

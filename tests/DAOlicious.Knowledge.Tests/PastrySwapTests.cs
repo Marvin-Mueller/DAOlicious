@@ -1,3 +1,4 @@
+using System.Text.Json;
 using DAOlicious.Domain;
 
 namespace DAOlicious.Knowledge.Tests;
@@ -53,7 +54,16 @@ public class PastrySwapTests
     [InlineData("Vollkornhörnchen")]
     [InlineData("Eishörnchen")]
     [InlineData("Hefeteig für Zimtschnecken")]
-    public void NoCertainPastry_GetsNoPastrySwap(string ingredient) => Assert.Null(SwapFor(ingredient, FoodTraits.Gluten));
+    [InlineData("Teig für Muffins")]
+    [InlineData("Butter für die Muffins")]
+    public void NoCertainPastry_GetsNoPastrySwap(string ingredient)
+    {
+        var line = new RecipeIngredient($"100 g {ingredient}", ingredient, null, StructuralRole.Supporting);
+        var flags = new RecipeScorer(Kb, Kb).CollectFlags([line]);
+
+        Assert.DoesNotContain(flags.SelectMany(f => f.Candidates), s => s.ToDisplay.StartsWith("Glutenfreie", StringComparison.Ordinal)
+            && !s.ToDisplay.Contains("teig", StringComparison.OrdinalIgnoreCase));
+    }
 
     /// <summary>The ingest names the crescents of a recipe as pasta or as a pastry; the written line stays as it is.</summary>
     [Fact]
@@ -62,6 +72,18 @@ public class PastrySwapTests
         Assert.Equal("Glutenfreie Nudeln", SwapFor("hörnchennudeln", FoodTraits.Gluten, "300 g Hörnchen")?.ToDisplay);
         Assert.Equal("Glutenfreie Gebäckhörnchen", SwapFor("frühstückshörnchen", FoodTraits.Gluten, "4 Hörnchen")?.ToDisplay);
         Assert.False(Kb.LookupProfile("hörnchennudeln", "300 g Hörnchen")!.MayContain.HasFlag(FoodTraits.TreeNuts));
+    }
+
+    /// <summary>Steps, homemade links and the reason find the line by the name the recipe uses.</summary>
+    [Fact]
+    public void SettledCrescents_KeepTheNameOfTheRecipe()
+    {
+        var line = new RecipeIngredient("300 g Hörnchen", "hörnchen", null, StructuralRole.Supporting) { RatedAs = "hörnchennudeln" };
+
+        var flag = Assert.Single(new RecipeScorer(Kb, Kb).CollectFlags([line]));
+
+        Assert.Equal(("hörnchen", "Hörnchen"), (flag.CanonicalName, flag.DisplayName));
+        Assert.Contains(flag.Candidates, s => s.ToDisplay == "Glutenfreie Nudeln");
     }
 
     [Theory]
@@ -73,6 +95,10 @@ public class PastrySwapTests
     [InlineData("glutenfreie Cracker")]
     [InlineData("glutenfreie Waffeln")]
     [InlineData("glutenfreier Blätterteig")]
+    [InlineData("glutenfreies Stangenbrot")]
+    [InlineData("glutenfreie Cantuccini")]
+    [InlineData("glutenfreie Pfannkuchen")]
+    [InlineData("glutenfreie Crêpes")]
     public void GlutenFreeBakeryProduct_MayHoldWheatStarch(string ingredient)
     {
         var line = Kb.LookupProfile(ingredient, ingredient)!;
@@ -80,6 +106,46 @@ public class PastrySwapTests
         Assert.True(line.MayContain.HasFlag(FoodTraits.Wheat));
         Assert.False((line.Contains | line.MayContain).HasFlag(FoodTraits.Gluten));
     }
+
+    /// <summary>
+    /// Every wheat food either warns about wheat starch when it is called gluten-free or is listed here as no bakery
+    /// product, so that a new bread or biscuit cannot be missed.
+    /// </summary>
+    [Fact]
+    public void EveryWheatFood_WarnsAboutStarchOrIsNoBakeryProduct()
+    {
+        using var stream = typeof(TraitMatcher).Assembly.GetManifestResourceStream("DAOlicious.Knowledge.data.traits.json")!;
+        using var json = JsonDocument.Parse(stream, new JsonDocumentOptions { CommentHandling = JsonCommentHandling.Skip, AllowTrailingCommas = true });
+        var silent = json.RootElement.GetProperty("entries").EnumerateArray()
+            .Where(e => e.TryGetProperty("contains", out var c) && c.EnumerateArray().Any(t => t.GetString() == "Wheat"))
+            .Where(e => !e.TryGetProperty("grain", out var g) || g.GetString() == "Dough")
+            .Select(e => e.GetProperty("key").GetString()!)
+            .Where(key => Kb.LookupProfile($"glutenfreie {key}", $"glutenfreie {key}") is not { } line
+                || !(line.Contains | line.MayContain).HasFlag(FoodTraits.Wheat))
+            .Distinct(StringComparer.Ordinal)
+            .Except(NoBakeryProducts, StringComparer.Ordinal);
+
+        var missed = string.Join(", ", silent);
+        Assert.True(missed.Length == 0, missed);
+    }
+
+    /// <summary>Grain, pasta, sauces and other dishes, and endings that are a pastry only behind their filling ("Nussecke").</summary>
+    private static readonly string[] NoBakeryProducts =
+    [
+        "seitan", "bulgur", "bulghur", "boulghour", "boulgour", "couscous", "griess", "ebly", "freekeh", "frikeh", "weizenprotein",
+        "ecke", "eckchen", "ecklein", "eckli", "stange", "staengel", "staengchen", "staenglein", "teig", "boden", "schnecke", "schnecken",
+        "teigwaren", "eierteigwaren", "nudel", "muschelnudel", "pasta", "spaghetti", "spaghettini", "linguine", "penne", "rigatoni",
+        "fusilli", "farfalle", "makkaroni", "hoernli", "bucatini", "maccheroni", "orecchiette", "conchiglie", "orzo", "kritharaki",
+        "fregola", "fregula", "fideli", "magronen", "aelplermagronen", "aelpler magronen", "tagliatelle", "pappardelle", "fettuccine",
+        "lasagne", "cannelloni", "tortellini", "tortelloni", "ravioli", "gnocchi", "spaetzle", "knoepfle", "spaetzli", "knoepfli",
+        "pizokel", "capuns", "maultasche", "schupfnudel", "udon", "ramen", "mie", "sobanudel", "soba nudel", "buchweizen nudel", "pizzoccheri",
+        "krokette", "frikadelle", "smarties", "mehlschwitze", "roux", "bechamel", "dinkelmilch", "suppenwuerze", "maggi",
+        "unagisauce", "unagi sauce", "unagisosse", "unagi sosse", "unagi tare", "aalsauce", "aal sauce", "aalsosse", "aal sosse", "eel sauce",
+        "sojasauce", "sojasosse", "shoyu", "ponzu", "teriyaki",
+        "chinkiang", "chinkiang essig", "chinkiang reisessig", "chinkiangessig", "essig chinkiang", "reisessig chinkiang",
+        "zhenjiang", "zhenjiang essig", "zhenjiang reisessig", "zhenjiangessig",
+        "baoning", "baoning essig", "baoning reisessig", "baoningessig",
+    ];
 
     [Theory]
     [InlineData("glutenfreie Nudeln")]

@@ -52,6 +52,18 @@ public sealed class AdaptedRecipeTests
         Assert.Equal("Kartoffeln und Sahne mischen.", string.Concat(adapted.Steps[0].Select(s => s.Text)));
     }
 
+    /// <summary>The ingest rates these crescents as another food, but the flag keeps the word the steps use.</summary>
+    [Fact]
+    public void Step_MarksCrescents_SwappedOrLeftOut()
+    {
+        const string step = "Die Hörnchen aufschneiden und füllen.";
+        var flag = Flag("Hörnchen", "hörnchen", Sub("Glutenfreie Gebäckhörnchen"));
+        var adapted = AdaptedRecipe.For(Recipe([Line("4 Hörnchen", "hörnchen", 4)], [flag], [step]))!;
+
+        Assert.Equal("Glutenfreie Gebäckhörnchen", adapted.Steps[0].Single(s => s.Substitute is not null).Substitute);
+        Assert.Equal(["Hörnchen"], AdaptedRecipe.MarkStep(step, null, AdaptedRecipe.NamesOf(flag)).Where(p => p.LeftOut).Select(p => p.Text));
+    }
+
     [Fact]
     public void LongerName_WinsOverAShorterOne()
     {

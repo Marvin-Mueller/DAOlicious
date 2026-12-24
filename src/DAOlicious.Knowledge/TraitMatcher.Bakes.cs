@@ -156,11 +156,13 @@ public sealed partial class TraitMatcher
         "lebkuchen", "pfefferkuchen",
     ];
 
-    /// <summary>Bread and biscuits nobody calls a bake made from a dough, but whose gluten-free ware is a bakery product too.</summary>
+    /// <summary>Bread, biscuits and batter bakes nobody calls a bake made from a dough, but whose gluten-free ware may hold wheat starch too.</summary>
     private static readonly HashSet<string> BoughtBreads =
     [
         "toast", "cracker", "crouton", "wrap", "wraps", "weggli", "butterzopf", "buttergipfeli", "loeffelbiskuit", "zwieback",
         "butterkeks", "butterguetzli", "ingwerkeks", "sable", "pfeffernuss", "pfeffernuesse", "printen", "honigkuchen", "spekulatius",
+        "stangenbrot", "stangenweissbrot", "mischbrot", "semmelknoedel", "ingwerguetzli", "cantucci", "oblate", "pfannkuchen",
+        "crepe", "flaedli", "flaedle", "blini", "schenkeli",
     ];
 
     private static bool IsBreadOrBiscuit(TraitEntry entry) => BreadsFromDough.Contains(entry.Key) || BoughtBreads.Contains(entry.Key);

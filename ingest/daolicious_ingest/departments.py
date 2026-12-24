@@ -166,7 +166,7 @@ def _rank_words(words: list[str]) -> tuple[int, str]:
 
 
 def _line_department(line: dict[str, Any]) -> str:
-    rank, department = _ranked_department(line.get("canonical_name"))
+    rank, department = _ranked_department(line.get("rated_as") or line.get("canonical_name"))
     if rank == 0:
         written = department_of(line.get("raw"))
         # "1 Strudel, tiefgekühlt": the parser drops the state, and only it moves a finished bake.

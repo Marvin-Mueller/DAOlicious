@@ -4,7 +4,7 @@ namespace DAOlicious.Knowledge;
 
 /// <summary>
 /// "Hörnchen" are pasta or a pastry. The written line does not tell, but the recipe often does: the ingest then
-/// names them "hörnchennudeln" or "frühstückshörnchen" (ingest, crescents.py).
+/// rates them as "hörnchennudeln" or "frühstückshörnchen" (ingest, crescents.py).
 /// </summary>
 internal static partial class Crescents
 {

@@ -159,17 +159,19 @@ def build_recipe_dict(
                 borderline_signals[idx] = signals
                 if p.name not in borderline_names:
                     borderline_names.append(p.name)
+        # The name stays as the recipe says it, or its steps and links no longer find the line.
+        settled = settle_crescent(p, recipe_title, instructions)
         ingredient_dicts.append(
             {
                 "raw": p.raw,
-                # Only the rating needs the settled name: title and steps say "Hörnchen".
-                "canonical_name": settle_crescent(p, recipe_title, instructions),
+                "canonical_name": p.name,
                 "amount": p.amount,
                 "unit": p.unit,
                 "role": role,
                 "context": cooking_context,
                 "heat": detect_heat(p.raw, p.name, cooking_context, instructions),
             }
+            | ({"rated_as": settled} if settled else {})
         )
 
     # The food the dish is built on carries it even when title and steps do not name it. Kept
