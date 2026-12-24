@@ -46,17 +46,36 @@ internal static partial class FondueNames
     /// "Raclette Gewürz" may be two foods, so only a hyphen or one word joins them; "Fondue Chinoise Gewürz" is one.
     /// With more behind it ("Raclettegewürzbutter", "Spekulatius-Gewürzkekse") the dish stays too.
     /// </summary>
-    [GeneratedRegex(
-        $@"(?<!\p{{L}})(?:(?:(?:k(?:ä|ae)se-?)?(?:fondue|raclette)|(?<biscuit>spekulatius))-?|(?:{NamedDish})[-\s]?)"
-        + $@"gew(?:ü|ue)rz(?:e|salz|[-\s]?(?:mischung(?:en)?|zubereitung(?:en)?|pulver))?{FoodEnds}",
-        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    [GeneratedRegex(Spice, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex SpiceMix();
 
-    /// <summary>A sauce in any wording, also as a part of a word: "Saucenpulver", "Knoblauchdip", "Knoblauchcreme".</summary>
-    [GeneratedRegex(
-        @"(?<!\p{L}|(?<!\p{L})ohne\s)\p{L}*?(?:sau[cs]e|so(?:ss|ß)e|tunke|dressing|(?<!\p{L})dip|dips?(?!\p{L})|cr(?:e|è)mes?(?!\p{L}|\s(?:fra(?:i|î)che|double)))\p{L}*",
-        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private const string Spice =
+        $@"(?<!\p{{L}})(?:(?:(?:k(?:ä|ae)se-?)?(?:fondue|raclette)|(?<biscuit>spekulatius))-?|(?:{NamedDish})[-\s]?)"
+        + $@"gew(?:ü|ue)rz(?:e|salz|[-\s]?(?:mischung(?:en)?|zubereitung(?:en)?|pulver))?{FoodEnds}";
+
+    /// <summary>
+    /// A sauce in any wording, also as a part of a word: "Saucenpulver", "Knoblauchdip", "Knoblauchcreme". Small
+    /// forms ("Sösschen", "Säuceli"), other languages ("Sour Cream", "Salsa") and misspellings ("Créme") count too: a
+    /// word that is missing here loses the milk.
+    /// </summary>
+    private const string SauceWord =
+        @"\p{L}*?(?:s(?:au|äu|aeu)[cs]|s(?:oo?|ö|oe)(?:ss|ß)|salsa|tunke|dressing|cream|(?<!\p{L})dip|dip(?:p?s?|p?(?:li|chen))(?!\p{L})"
+        + @"|[ck]r[eèéê]m[eèéêa]s?(?!\p{L}|\s(?:fra(?:i|î)che|double)))\p{L}*";
+
+    [GeneratedRegex($@"(?<!\p{{L}}|(?<!\p{{L}})ohne\s){SauceWord}", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex Sauce();
+
+    private const string ForTheSauce =
+        $@"(?<!\p{{L}})f(?:ü|ue)r(?:s|\s(?:die|den|das|(?:eine?|unsere?|meine?|deine?)n?))?\s(?:\p{{L}}+e[nrs]?\s)?{SauceWord}(?!\p{{L}})";
+
+    /// <summary>
+    /// The sauce a spice mix is for: "1 TL Spekulatiusgewürz <b>für die Creme</b>", "<b>Für die Creme</b>: 1 TL
+    /// Spekulatiusgewürz". The mix stays a mix there.
+    /// </summary>
+    [GeneratedRegex(
+        $@"(?<=(?:{Spice})[\s,(]{{1,3}}){ForTheSauce}|{ForTheSauce}(?=\s?:)",
+        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex SeasonedSauce();
 
     /// <summary>The place to part a mix from its dish: only the parted name keeps the dish.</summary>
     [GeneratedRegex(@"(?<=(?<!\p{L})(?:fondue|raclette|spekulatius))-?(?=gew(?:ü|ue)rz)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
@@ -137,7 +156,7 @@ internal static partial class FondueNames
         }
 
         var sauce = Sauce().Match(text);
-        if (sauce.Success)
+        if (sauce.Success && !OnlySeasonsSauce(text))
         {
             var parted = DishOfSpice().Replace(text, " ");
             sauce = Sauce().Match(parted);
@@ -150,6 +169,13 @@ internal static partial class FondueNames
             ? withCheese(m, meat(m))
             : meat(m));
     }
+
+    /// <summary>The line holds a spice mix for a sauce, and neither a dish nor a sauce of its own.</summary>
+    private static bool OnlySeasonsSauce(string text) =>
+        SpiceMix().IsMatch(text)
+        && SeasonedSauce().Replace(text, string.Empty) is var rest
+        && !Sauce().IsMatch(rest)
+        && !DishWord().IsMatch(SpiceMix().Replace(rest, string.Empty));
 
     private static bool ComesWith(string text, Match dish, Match sauce)
     {

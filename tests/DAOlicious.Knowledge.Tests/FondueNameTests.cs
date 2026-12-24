@@ -128,6 +128,24 @@ public class FondueNameTests
     [InlineData("Fondue Chinoise Crème")]
     [InlineData("Fondue Chinoise Knoblauchcreme")]
     [InlineData("Creme für Fondue Chinoise")]
+    [InlineData("Sour Cream für Fondue Chinoise")]
+    [InlineData("Fondue Chinoise Sourcream")]
+    [InlineData("Knoblauch-Cream für Fleischfondue")]
+    [InlineData("Cream Cheese für Fondue Chinoise")]
+    [InlineData("Créme für Fondue Chinoise")]
+    [InlineData("Fleischfondue Knoblauchcréme")]
+    [InlineData("Knoblauch Crema für Fondue Chinoise")]
+    [InlineData("Sößchen für Fondue Chinoise")]
+    [InlineData("Sösschen für Fleischfondue")]
+    [InlineData("Sössli für Fondue Chinoise")]
+    [InlineData("Soosse für Fondue Chinoise")]
+    [InlineData("Sösseli für Fondue Chinoise")]
+    [InlineData("Säuceli für Fondue Chinoise")]
+    [InlineData("Salsa für Fondue Chinoise")]
+    [InlineData("Kräuterdipp für Fondue Chinoise")]
+    [InlineData("Knoblauchdippli für Fleischfondue")]
+    [InlineData("Raclettegewürz für die Sauce, Dip")]
+    [InlineData("Raclettegewürz und Raclette für die Sauce")]
     public void CheeseAndSauces_KeepTheirMilk(string name) =>
         Assert.True(Matcher.Match(name, "200 g " + name).Contains.HasFlag(FoodTraits.Milk));
 
@@ -144,6 +162,12 @@ public class FondueNameTests
     [InlineData("Käse-Fleischfondue")]
     [InlineData("Fonduefleisch mit Sauce")]
     [InlineData("Fondue Chinoise für 4 Personen mit Saucen")]
+    [InlineData("Fondue Chinoise mit Sour Cream")]
+    [InlineData("Fondue Chinoise, Sour Cream")]
+    [InlineData("Fleischfondue mit Knoblauchcréme")]
+    [InlineData("Fondue Chinoise mit Sösschen")]
+    [InlineData("Fondue Chinoise mit Säuceli")]
+    [InlineData("Fleischfondue mit Kräuterdipp")]
     public void MeatFondueNextToCheeseOrSauce_KeepsBoth(string name) =>
         Assert.True(Matcher.Match(name, "200 g " + name).Contains.HasFlag(FoodTraits.Milk | FoodTraits.Meat));
 
@@ -173,6 +197,11 @@ public class FondueNameTests
     [InlineData("Fleischfondue Gewürz")]
     [InlineData("Raclette-Gewürz-Mischung")]
     [InlineData("Fondue-Gewürz-Mischung")]
+    [InlineData("Raclettegewürz für den Dip")]
+    [InlineData("Raclettegewürz für die Sauce")]
+    [InlineData("Raclettegewürz (für die helle Sauce)")]
+    [InlineData("Für den Dip: 1 TL Raclettegewürz")]
+    [InlineData("Fondue Chinoise Gewürz für die Saucen")]
     public void CheeseSpice_HoldsNoCheese(string name)
     {
         var match = Matcher.Match(name, "1 TL " + name);
@@ -189,6 +218,10 @@ public class FondueNameTests
     [InlineData("Spekulatiusgewürzmischung")]
     [InlineData("Spekulatius-Gewürz-Mischung")]
     [InlineData("Spekulatiusgewürzpulver")]
+    [InlineData("Spekulatiusgewürz für die Creme")]
+    [InlineData("Spekulatiusgewürz (für die Creme)")]
+    [InlineData("Spekulatiusgewürz, für die Creme")]
+    [InlineData("Für die Creme: 1 TL Spekulatiusgewürz")]
     public void BiscuitSpice_IsRatedLikeGingerbreadSpice(string name)
     {
         var spice = Matcher.Match("Lebkuchengewürz", "1 TL Lebkuchengewürz");
@@ -260,6 +293,9 @@ public class FondueNameTests
     [InlineData(" mit fondue chinoise sauce")]
     [InlineData("käse-")]
     [InlineData(" und zutaten für fleischfondue")]
+    [InlineData(" raclettegewürz für die creme")]
+    [InlineData(" für die creme")]
+    [InlineData("sosse")]
     [InlineData(" - ")]
     public void LongText_IsReadInTime(string part)
     {
