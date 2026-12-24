@@ -151,6 +151,28 @@ def test_an_older_row_is_rated_from_its_lines_without_small_amounts(db: str) -> 
     assert rules.asked[0]["full_label"] is True
 
 
+@pytest.mark.parametrize(
+    ("flags", "amounts"),
+    [
+        ([{"canonical_name": "hafer", "grams": 21.0}], [21.0, 0.9]),
+        # Grams of a line without a printed share say nothing certain about the serving.
+        ([{"canonical_name": "salz", "grams": 0.9}], [None, None]),
+        ([{"canonical_name": "hafer"}], [None, None]),
+    ],
+)
+def test_an_older_row_gets_its_serving_back_from_a_printed_share(
+    db: str, flags: list[dict[str, Any]], amounts: list[float | None]
+) -> None:
+    _import(db, ingredients_text_de="Hafer 70 %, Honig 3 %, Salz")
+    _forget_source(db)
+    _change(db, "UPDATE products SET flags_json = ?", json.dumps(flags))
+    rules = _Rules("new")
+
+    _rerate(db, rules)
+
+    assert [line["amount"] for line in rules.asked[0]["ingredients"]][:2] == amounts
+
+
 def test_an_older_lactose_free_row_reads_the_same_lines(db: str) -> None:
     _import(db, product_name_de="Joghurt laktosefrei", ingredients_text_de="Milch, Zucker")
     before = _row(db)
@@ -165,7 +187,7 @@ def test_an_older_lactose_free_row_reads_the_same_lines(db: str) -> None:
 
 
 def test_an_older_row_keeps_the_heat_of_its_category_but_not_of_a_name(db: str) -> None:
-    _import(db, ingredients_text_de="Tomaten, Basilikum", categories_tags=["en:tomato-purees"])
+    _import(db, ingredients_text_de="Tomaten, Basilikum", categories_tags=["en:compotes"])
     _import(db, OTHER_EAN, ingredients_text_de="Tomatenmark, Apfel")
     _forget_source(db)
 

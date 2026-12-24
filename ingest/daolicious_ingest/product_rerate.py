@@ -6,8 +6,8 @@ The product side of ``rerate.py`` (ADR 0019, ADR 0032 item 7): every row of ``pr
 - A row that keeps what it was read from (``source_json``, schema 19) goes through the whole
   import again, only without the lookup: splitting, traces, lactose-free claim, amounts.
 - A row from before that has only its lines. They are named and rated anew; the serving size is
-  not known any more, so no line counts as a small amount until the product is fetched again,
-  and the traces stay as they were read.
+  worked out from the grams of a flagged line with a printed share (without one no line counts
+  as a small amount until the product is fetched again), and the traces stay as they were read.
 
 Barcode, household and the dates (``fetched_at``, ``saved_at``, ``source_modified``) stay: the
 data is as old as before, only the rules are new.
@@ -53,6 +53,7 @@ _COLUMNS = (
     "brand",
     "quantity",
     "lines_json",
+    "flags_json",
     "traces_json",
     "lactose_free",
     "flags_version",
@@ -154,7 +155,8 @@ def _parse(stored: dict[str, Any]) -> ParsedProduct:
     if stored["source_json"] is not None:
         source = json.loads(stored["source_json"])
         return parse_product(stored["barcode"], {"status": 1, "product": source})
-    lines = _named_anew(json.loads(stored["lines_json"]), bool(stored["lactose_free"]))
+    stored_lines = json.loads(stored["lines_json"])
+    lines = _named_anew(stored_lines, bool(stored["lactose_free"]))
     if not lines:
         raise ValueError("Stored product has no lines.")
     return ParsedProduct(
@@ -166,7 +168,30 @@ def _parse(stored: dict[str, Any]) -> ParsedProduct:
         lines=lines,
         traces=_traces(json.loads(stored["traces_json"]), stored["flags_version"]),
         lactose_free_claim=bool(stored["lactose_free"]),
+        serving_grams=_serving(stored_lines, json.loads(stored["flags_json"])),
     )
+
+
+def _serving(lines: list[dict[str, Any]], flags: list[dict[str, Any]]) -> float | None:
+    """The serving the flags' grams were counted from, or None when no line tells.
+
+    Only a top-level line with its own printed share tells it (grams = share of the serving).
+    The highest answer counts: a serving too large is safe, one too small is not.
+    """
+    names = [line.get("canonical_name") for line in lines]
+    shares = {
+        line["canonical_name"]: line["percent"]
+        for line in lines
+        if line.get("percent")
+        and not line.get("nested")
+        and names.count(line["canonical_name"]) == 1
+    }
+    servings = [
+        flag["grams"] * 100 / shares[flag["canonical_name"]]
+        for flag in flags
+        if flag.get("grams") and flag.get("canonical_name") in shares
+    ]
+    return max(servings, default=None)
 
 
 def _named_anew(stored: list[dict[str, Any]], lactose_free: bool) -> list[ProductLine]:

@@ -62,8 +62,12 @@ must never be better than the data behind it (no medical promise).
    open, `traces` holds `Rye`, `Barley` or `Oats` next to `Gluten`, and that note stays away. Rye is a trait
    of its own, so it is stored in an open statement too ("rye and other cereals"), next to `Open`; the note for
    someone who avoids rye alone works the same way. Recipes have no "may contain" list and never change.
-7. **Re-rating and freshness.** A rules update re-rates products from their stored lines like
-   recipes (ADR 0019), without fetching. A scan of a product fetched more than 30 days ago
+7. **Re-rating and freshness.** A rules update re-rates products and label photos on the next start
+   like recipes (ADR 0019), without fetching (`product_rerate.py`). A row keeps the answer it was read
+   from (`source_json`, schema 19), so new rules also split the list, read the traces and count the
+   amounts anew. An older row has only its lines: its names and flags follow the rules, its traces stay
+   as read, and its serving size is worked out from a printed share where it can be; otherwise nothing in
+   it counts as a small amount until the product is fetched again. A scan of a product fetched more than 30 days ago
    shows the stored answer at once and starts one background refresh.
 8. **Scanning in the PWA, decoding on the device.** The camera image never leaves the phone.
    `js/pages/scanner.js` uses the native `BarcodeDetector` where present and otherwise the
