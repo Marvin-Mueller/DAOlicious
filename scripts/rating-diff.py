@@ -84,6 +84,8 @@ WORDINGS = (
     "Reis (oder im Winter {a})",
     "Reis (oder am besten {a})",
     "Reis (oder etwas {a})",
+    "Reis (oder vom {a})",
+    "Reis (oder auf {a})",
     "{a} (mit {b}) oder Zucchini",
     "Zucchini oder (mit {b}) {a}",
     "1/2 Glas {a}, mit {b}, oder Zucchini",

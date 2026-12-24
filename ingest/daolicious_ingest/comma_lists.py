@@ -12,7 +12,7 @@ import re
 from collections.abc import Callable
 
 from daolicious_ingest.alternative_names import alternative_name
-from daolicious_ingest.alternative_notes import without_opening
+from daolicious_ingest.alternative_notes import says_no_food, without_opening
 from daolicious_ingest.departments import OTHER, department_of
 from daolicious_ingest.describing_words import only_describes
 from daolicious_ingest.either_or import (
@@ -330,6 +330,9 @@ def _alternative_foods(text: str, name_of: Callable[[str], str]) -> list[tuple[s
     """The foods *text* offers instead of another ("Margarine oder Rahm"), each with its note."""
     foods: list[tuple[str, str | None]] = []
     for marked in re.split(r"\s+oder\s+", text):
+        # Asked before the preposition goes: "vom Vortag" would be left as "Vortag".
+        if says_no_food(MARK_RE.sub("", marked).lower()):
+            continue
         part = without_opening(_alternative_text(marked, name_of))
         name = alternative_name(part, name_of)
         # "Zucchini (oder tomaten)": this word was meant as a food even without its capital.

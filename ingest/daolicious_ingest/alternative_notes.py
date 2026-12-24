@@ -8,7 +8,6 @@ from __future__ import annotations
 
 import re
 
-from daolicious_ingest.departments import OTHER, department_of
 from daolicious_ingest.describing_words import BEFORE_A_NOUN, only_describes
 
 _ARTICLES = frozenset(
@@ -31,7 +30,8 @@ _OPENING_RE = re.compile(
     r"|(?:je\s+)?nach\s+(?:saison|jahreszeit|belieben|geschmack|wunsch|bedarf)"
     r"|zur\s+(?:not|abwechslung)"
     r"|(?:wenn|falls)\s+(?:vorhanden|verfügbar|möglich|erhältlich|nötig)"
-    r")\s*[:,]?\s+(?=\S)",
+    # "für Thunfisch Salat" is one dish, so the tuna must stay in the name.
+    r")\s*[:,]?\s+(?=\S)(?!(?:salat|suppe|sauce|soße|eintopf|auflauf|bowl)\b)",
     re.IGNORECASE,
 )
 # What to do, how much of it and which kind: "Weglassen", "Rezept siehe unten", "Doppelte Menge".
@@ -41,20 +41,32 @@ _NOTE_WORD_RE = re.compile(
     r"|kann|können|geht|gehen|werden|wird|ist|sein|auch|ohne|mehr|weniger|optional\w{0,2}|nichts"
     r"|keine?[nrs]?|light|selbe[rn]|selbst|gemacht\w*|doppelte?|mengen?|geschmack|belieben|bedarf"
     r"|gestern|aufgewärmt|kontrolliert\w{0,2}|eigene[mnrs]?|fettgehalt|type?|vollkorn|halbfett"
+    r"|besten|liebsten|ehesten|wenn|falls|vorhanden|verfügbar|möglich|erhältlich|nötig"
+    r"|gar|garnieren|kochen|lassen|(?:nach)?würzen|abschmecken|variieren|verzichten|austauschen"
+    r"|dazugeben|hinzufügen|mitkochen|familie|tage?|stunden?|minuten?|wochen?|unterwegs"
     r"|starke[mnr]?|hitze|personen|portionen|(?:gluten|laktose|lactose|zucker|alkohol)-"
-    r"|\S*temperatur|\S*qualität|\S*(?:lich|haltig)(?:e[mnrs]?)?"
+    r"|\S*temperatur|\S*qualität|\S*lich(?:e[mnrs]?)?"
+    # "etwas länger", "etwas fettärmer", "etwas Passendes".
+    r"|\w*(?:ärm|dick|dünn|dunkl|fein|fest|frisch|früh|gröb|gröss|größ|günstig|heiss|heiß|hell"
+    r"|höh|jüng|kält|klein|knackig|kräftig|kürz|läng|leicht|mager|mild|niedrig|reich|reif|säur"
+    r"|schärf|schmal|schnell|spät|stärk|süss|süß|wärm|weich|weniger|würzig)er(?:e[mnrs]?)?"
+    r"|(?:ähnlich|ander|einfach|leicht|passend|vergleichbar|gleichwertig)es"
 )
-# The word behind such a preposition belongs to it: "vom Vortag", "für Kinder".
-_PREPOSITIONS = frozenset({"ab", "am", "auf", "bei", "für", "von", "vom"})
-# Behind these a food may stand that nobody lists ("in Ghee gebraten", "aus Kamut", "als Kimchi").
-_MADE_OF = frozenset({"als", "aus", "in", "im"})
+# The word behind one of these may belong to it ("vom Vortag") or be a food nobody lists ("vom
+# Hirsch", "auf Kimchi", "in Ghee gebraten", "aus Kamut").
+_PREPOSITIONS = frozenset({"ab", "als", "am", "auf", "aus", "bei", "für", "in", "im", "von", "vom"})
 # Only plain words: "in Sesamöl", "in Essig" and "als Milchpulver" bring a load of their own.
 _PLACE_OR_FORM_RE = re.compile(
     r"dosen?|glas|gläsern?|packung|beutel|tube|öl|olivenöl|rapsöl|sonnenblumenöl|wasser|lake|salz"
-    r"|saft|scheiben|stücken?|stückchen|würfeln?|streifen|ringen?|spalten|hälften|\w*form|schale"
+    r"|saft|scheiben|stücken?|stückchen|würfeln?|streifen|ringen?|spalten|hälften|schale"
+    r"|(?:back|kasten|spring|auflauf|pulver)?form"
     r"|hülsen?|ganzen|voraus|(?:back)?ofen|mixer|kühlschrank|tiefkühler|anbau|region|garten|handel"
     r"|haltung|vorrat|umgebung|\w*land|winter|sommer|herbst|frühling|ersatz|alternative|variante"
-    r"|option|pulver|granulat|beilage|garnitur|dekoration|topping"
+    r"|option|pulver|granulat|beilage|garnitur|dekoration|topping|art|vortag|vorabend|abend|morgen"
+    r"|wochenende|stück|\w*markt|metzger|metzgerei|bäcker|bäckerei|\w*händler|laden|hofladen|hof"
+    r"|bauern?|bauernhof|\w*theke|grill|herd|blech|pfanne|feld|baum|strauch|hand|tisch|teller"
+    r"|wunsch|verlangen|sorte|marke|kindern?|erwachsenen?|gästen?|veganer|vegetarier|allergiker"
+    r"|mutige"
 )
 PACK_OR_MEDIUM_RE = re.compile(
     r"(?:dose|glas|packung|beutel|tube|\w*öl|essig|wasser|lake|salz|saft)", re.IGNORECASE
@@ -62,8 +74,11 @@ PACK_OR_MEDIUM_RE = re.compile(
 
 
 def without_opening(text: str) -> str:
-    """ "im Winter Kimchi" and "bei Bedarf Ghee" as the food behind; "im Winter" stays."""
-    while opening := _OPENING_RE.match(text):
+    """ "im Winter Kimchi" and "bei Bedarf Ghee" as the food behind; "im Winter" stays.
+
+    So does "für Knoblauch frisch": without a food behind it, the opening may name the food.
+    """
+    while (opening := _OPENING_RE.match(text)) and not says_no_food(text[opening.end() :].lower()):
         text = text[opening.end() :]
     return text
 
@@ -72,20 +87,12 @@ def says_no_food(name: str) -> bool:
     """Whether *name* is a share, an instruction or a state: "% fett", "von gestern"."""
     if name.startswith("%"):
         return True
-    preposition: str | None = None
+    after_preposition = False
     for word in name.split():
-        if word in _PREPOSITIONS or word in _MADE_OF:
-            preposition = word
-        elif preposition and _belongs_to(preposition, word):
-            preposition = None
+        if word in _PREPOSITIONS:
+            after_preposition = True
+        elif after_preposition and _PLACE_OR_FORM_RE.fullmatch(word):
+            after_preposition = False
         elif not (_NOTE_WORD_RE.fullmatch(word) or word in _ARTICLES or only_describes(word)):
             return False
     return True
-
-
-def _belongs_to(preposition: str, word: str) -> bool:
-    if only_describes(word) or word in _ARTICLES:
-        return False
-    if _PLACE_OR_FORM_RE.fullmatch(word):
-        return True
-    return preposition in _PREPOSITIONS and department_of(word) == OTHER
