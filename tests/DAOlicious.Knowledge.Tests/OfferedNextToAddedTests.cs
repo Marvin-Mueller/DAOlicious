@@ -182,6 +182,7 @@ public sealed class OfferedNextToAddedTests
     [InlineData("Reis (evtl. ohne {0}) und Mais")]
     public void FoodThatMayBeLeftOut_MayBeInIt(string wording)
     {
+        ArgumentNullException.ThrowIfNull(wording);
         var name = wording.Contains("Mais", StringComparison.Ordinal) ? "reis und mais" : "reis";
         var (butter, tomato, certain) = (Read("Butter"), Read("Tomaten"), Knowledge.LookupProfile("reis", "Reis (ohne Butter)") ?? Nothing);
 
