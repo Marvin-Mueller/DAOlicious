@@ -77,8 +77,7 @@ LOST and GAP GONE line, or gives the reason in the PR body, next to the last lin
 In the night to 2026-12-23 these PRs needed twice as many correction rounds as all others, nearly
 always for a line that `master` rated right and the PR did not. Name lines, never histamine classes (the full list is private).
 
-Do not change: `fly.toml`, `.github/workflows/*`, `scripts/guardrails.sh`,
-`docs/automation/README.md`, `developer.md`, `reviewer.md`, `idea-finder.md`.
+Do not change the protected files (`docs/automation/README.md`, section "Guardrails").
 Commit no data.
 
 Before the PR, go through the **quality criteria** below and add the changelog entry as
