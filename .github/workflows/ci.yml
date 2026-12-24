@@ -55,11 +55,12 @@ jobs:
              || ! git diff --stat "$BASE" HEAD; then
             echo "No base to compare with."
           fi
-      # An auto/* branch is judged by the rules on master, not by its own copy of them.
+      # An auto/* branch is judged by the rules on master, not by its own copy of them
+      # (checkout replaces whatever the branch has at that path, a symlink too).
       - name: Guardrails
         run: |
           if [[ "$GITHUB_HEAD_REF" == auto/* ]]; then
-            git show origin/master:scripts/guardrails.sh > scripts/guardrails.sh
+            git checkout origin/master -- scripts/guardrails.sh
           fi
           bash scripts/guardrails.sh
         env:
