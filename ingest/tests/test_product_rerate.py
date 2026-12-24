@@ -135,7 +135,7 @@ def test_only_the_fields_the_rating_reads_are_kept(db: str) -> None:
 
 def test_an_older_row_is_rated_from_its_lines_without_small_amounts(db: str) -> None:
     _import(db, serving_size="30 g")
-    _change(db, "UPDATE products SET lines_json = replace(lines_json, 'canonical_name', 'x')")
+    _change(db, "UPDATE products SET lines_json = replace(lines_json, '\"hafer\"', '\"x\"')")
     _forget_source(db)
     rules = _Rules("new")
 
