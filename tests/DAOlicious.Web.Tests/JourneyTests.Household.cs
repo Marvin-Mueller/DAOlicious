@@ -77,7 +77,7 @@ public sealed partial class JourneyTests
     [Fact]
     public async Task RestoringAnExport_TakesItsJourneyRecipesAgain()
     {
-        using var zip = new MemoryStream();
+        await using var zip = new MemoryStream();
         await using (var archive = new ZipArchive(zip, ZipArchiveMode.Create, leaveOpen: true))
         {
             foreach (var (name, text) in new[]
@@ -109,10 +109,10 @@ public sealed partial class JourneyTests
     [Fact]
     public async Task ATakenDish_ShowsTheHouseholdsOwnVersion()
     {
-        using (var conn = new SqliteConnection($"Data Source={Path.Combine(_dir, "recipes.db")};Pooling=False"))
+        await using (var conn = new SqliteConnection($"Data Source={Path.Combine(_dir, "recipes.db")};Pooling=False"))
         {
-            conn.Open();
-            using var cmd = conn.CreateCommand();
+            await conn.OpenAsync();
+            await using var cmd = conn.CreateCommand();
             cmd.CommandText = """
                 INSERT INTO recipe_households VALUES ('journey-it', 'home', 'x');
                 CREATE TABLE recipe_variants (recipe_id TEXT NOT NULL, base TEXT NOT NULL, concerns TEXT NOT NULL,
@@ -125,7 +125,7 @@ public sealed partial class JourneyTests
                         changes_json, verdict, source_hash, written_at, title)
                     VALUES ('journey-it', 'own:home', '', '[]', '[]', '[]', '[]', 0, 'h', 'w', 'Unsere Gnocchi');
                 """;
-            _ = cmd.ExecuteNonQuery();
+            _ = await cmd.ExecuteNonQueryAsync();
         }
 
         using var client = _factory.CreateClient();
