@@ -7,7 +7,7 @@ namespace DAOlicious.Web.Tests;
 /// <summary>Sign-up limits on the one machine (ADR 0036 decision 10).</summary>
 public sealed class SignUpLimitsTests : IDisposable
 {
-    private readonly string _dir = Path.Combine(Path.GetTempPath(), "dao-limits-" + Guid.NewGuid().ToString("N"));
+    private readonly TestDataDir _dir = new("dao-limits-");
 
     public SignUpLimitsTests()
     {
@@ -15,13 +15,7 @@ public sealed class SignUpLimitsTests : IDisposable
     }
 
     /// <inheritdoc/>
-    public void Dispose()
-    {
-        if (Directory.Exists(_dir))
-        {
-            Directory.Delete(_dir, recursive: true);
-        }
-    }
+    public void Dispose() => _dir.Dispose();
 
     [Theory]
     [InlineData(0, 0, 0, true)]

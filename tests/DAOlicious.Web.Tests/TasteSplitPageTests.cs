@@ -15,7 +15,7 @@ public sealed class TasteSplitPageTests : IDisposable
     private const string Said = "Die Portion für Lena abnehmen, bevor Oliven dazukommt.";
     private const string Written = "Kokosmilch nur leicht erwärmen.";
 
-    private readonly string _dir = Path.Combine(Path.GetTempPath(), "dao-taste-" + Guid.NewGuid().ToString("N"));
+    private readonly TestDataDir _dir = new("dao-taste-");
     private readonly FakeRecipeQuery _query = new();
     private readonly SubstitutePickStore _picks;
     private readonly ProfileTestFactory _factory;
@@ -42,10 +42,7 @@ public sealed class TasteSplitPageTests : IDisposable
     public void Dispose()
     {
         _factory.Dispose();
-        if (Directory.Exists(_dir))
-        {
-            Directory.Delete(_dir, recursive: true);
-        }
+        _dir.Dispose();
     }
 
     private static RecipeDetail Pasta()

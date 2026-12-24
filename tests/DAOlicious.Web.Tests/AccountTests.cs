@@ -14,7 +14,7 @@ namespace DAOlicious.Web.Tests;
 /// </summary>
 public sealed partial class AccountTests : IDisposable
 {
-    private readonly string _dir = Path.Combine(Path.GetTempPath(), "dao-accounts-" + Guid.NewGuid().ToString("N"));
+    private readonly TestDataDir _dir = new("dao-accounts-");
     private readonly ManualTimeProvider _time = new();
 
     public AccountTests()
@@ -28,7 +28,7 @@ public sealed partial class AccountTests : IDisposable
     public void Dispose()
     {
         SqliteConnection.ClearAllPools();
-        Directory.Delete(_dir, recursive: true);
+        _dir.Dispose();
     }
 
     private static Account NewAccount(string id, string name) =>
@@ -300,7 +300,7 @@ public sealed partial class AccountTests : IDisposable
         await using var factory = new HostedFactory(_dir);
         using var client = factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
 
-        var antiforgery = await AntiforgeryTokenAsync(client, "/sign-in");
+        var antiforgery = KeyValuePair.Create(PageForm.TokenField, await client.TokenAsync("/sign-in"));
         using var body = new FormUrlEncodedContent([new("name", "Mallory"), antiforgery]);
         using var response = await client.PostAsync(new Uri("/account/passkey/options", UriKind.Relative), body);
         Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
@@ -323,24 +323,12 @@ public sealed partial class AccountTests : IDisposable
         await using var factory = new HostedFactory(_dir);
         using var client = factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
 
-        var antiforgery = await AntiforgeryTokenAsync(client, "/invite/" + token);
+        var antiforgery = KeyValuePair.Create(PageForm.TokenField, await client.TokenAsync("/invite/" + token));
         using var body = new FormUrlEncodedContent([new("name", "Robin"), new("einladung", token), antiforgery]);
         using var response = await client.PostAsync(new Uri("/account/passkey/options", UriKind.Relative), body);
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Contains("\"challenge\"", await response.Content.ReadAsStringAsync(), StringComparison.Ordinal);
     }
-
-    /// <summary>The antiforgery field of a page's form (the client keeps the matching cookie).</summary>
-    private static async Task<KeyValuePair<string, string>> AntiforgeryTokenAsync(HttpClient client, string page)
-    {
-        var html = await client.GetStringAsync(new Uri(page, UriKind.Relative));
-        var match = AntiforgeryField().Match(html);
-        Assert.True(match.Success, "no antiforgery token on " + page);
-        return new("__RequestVerificationToken", System.Net.WebUtility.HtmlDecode(match.Groups[1].Value));
-    }
-
-    [System.Text.RegularExpressions.GeneratedRegex("name=\"__RequestVerificationToken\" value=\"([^\"]+)\"")]
-    private static partial System.Text.RegularExpressions.Regex AntiforgeryField();
 
     private sealed class HostedFactory(string dir) : WebApplicationFactory<Program>
     {

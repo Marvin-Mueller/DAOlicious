@@ -9,7 +9,7 @@ namespace DAOlicious.Web.Tests;
 /// <summary>"Cooked is fine" for pollen traits (ADR 0071): saved with the person, used for the verdict and named under "Why?".</summary>
 public sealed class CookedFineTests : IDisposable
 {
-    private readonly string _dir = Path.Combine(Path.GetTempPath(), "dao-cooked-" + Guid.NewGuid().ToString("N"));
+    private readonly TestDataDir _dir = new("dao-cooked-");
     private readonly FakeRecipeQuery _query = new();
     private readonly ProfileStore _store;
     private readonly ProfileTestFactory _factory;
@@ -35,21 +35,12 @@ public sealed class CookedFineTests : IDisposable
     public void Dispose()
     {
         _factory.Dispose();
-        if (Directory.Exists(_dir))
-        {
-            Directory.Delete(_dir, recursive: true);
-        }
+        _dir.Dispose();
     }
 
     private async Task<HttpStatusCode> Save(HttpClient client, params KeyValuePair<string, string>[] fields)
     {
-        var html = await client.GetStringAsync(new Uri($"/profile/person/{Standard().Id}", UriKind.Relative));
-        const string marker = "name=\"__RequestVerificationToken\" value=\"";
-        var start = html.IndexOf(marker, StringComparison.Ordinal) + marker.Length;
-        var token = html[start..html.IndexOf('"', start, StringComparison.Ordinal)];
-        using var form = new FormUrlEncodedContent(
-            [new("__RequestVerificationToken", token), new("id", Standard().Id), new("name", "Standard"), .. fields]);
-        using var resp = await client.PostAsync(new Uri("/profile/save", UriKind.Relative), form);
+        using var resp = await client.PostFormAsync($"/profile/person/{Standard().Id}", "/profile/save", [new("id", Standard().Id), new("name", "Standard"), .. fields]);
         return resp.StatusCode;
     }
 

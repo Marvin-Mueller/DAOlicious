@@ -17,17 +17,11 @@ namespace DAOlicious.Web.Tests;
 /// <summary>Unit tests for the JSON-file profile store and the audience resolution.</summary>
 public sealed class ProfileStoreTests : IDisposable
 {
-    private readonly string _dir = Path.Combine(Path.GetTempPath(), "dao-profiles-" + Guid.NewGuid().ToString("N"));
+    private readonly TestDataDir _dir = new("dao-profiles-");
     private string FilePath => Path.Combine(_dir, "profiles.json");
 
     /// <inheritdoc/>
-    public void Dispose()
-    {
-        if (Directory.Exists(_dir))
-        {
-            Directory.Delete(_dir, recursive: true);
-        }
-    }
+    public void Dispose() => _dir.Dispose();
 
     [Fact]
     public void MissingFile_YieldsSingleStandardProfile()
@@ -171,14 +165,8 @@ public sealed class ProfileEndpointsTests : ProfileHostTestBase
     public async Task SaveProfile_StoresDietAllergiesAndRennet()
     {
         using var client = Factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false, HandleCookies = true });
-        var html = await client.GetStringAsync(new Uri("/profile/person/new", UriKind.Relative));
-        const string marker = "name=\"__RequestVerificationToken\" value=\"";
-        var start = html.IndexOf(marker, StringComparison.Ordinal) + marker.Length;
-        var token = html[start..html.IndexOf('"', start, StringComparison.Ordinal)];
-
-        using var form = new FormUrlEncodedContent(
+        using var resp = await client.PostFormAsync("/profile/person/new", "/profile/save",
         [
-            new("__RequestVerificationToken", token),
             new("id", ""),
             new("name", "Mia"),
             new("diet", "Vegetarian"),
@@ -188,7 +176,6 @@ public sealed class ProfileEndpointsTests : ProfileHostTestBase
             new("avoid", "Unicorn"),
             new("allowRennet", "true"),
         ]);
-        using var resp = await client.PostAsync(new Uri("/profile/save", UriKind.Relative), form);
 
         Assert.Equal(HttpStatusCode.Redirect, resp.StatusCode);
         var mia = Assert.Single(People.GetAll(), p => p.Name == "Mia").Settings;
@@ -204,14 +191,8 @@ public sealed class ProfileEndpointsTests : ProfileHostTestBase
     public async Task SaveProfile_Vegan_DropsHiddenRennetSwitch_AndDietOnlyTraits()
     {
         using var client = Factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false, HandleCookies = true });
-        var html = await client.GetStringAsync(new Uri("/profile/person/new", UriKind.Relative));
-        const string marker = "name=\"__RequestVerificationToken\" value=\"";
-        var start = html.IndexOf(marker, StringComparison.Ordinal) + marker.Length;
-        var token = html[start..html.IndexOf('"', start, StringComparison.Ordinal)];
-
-        using var form = new FormUrlEncodedContent(
+        using var resp = await client.PostFormAsync("/profile/person/new", "/profile/save",
         [
-            new("__RequestVerificationToken", token),
             new("id", ""),
             new("name", "Vero"),
             new("diet", "Vegan"),
@@ -220,7 +201,6 @@ public sealed class ProfileEndpointsTests : ProfileHostTestBase
             new("avoid", "AnimalRennet"),
             new("allowRennet", "true"),
         ]);
-        using var resp = await client.PostAsync(new Uri("/profile/save", UriKind.Relative), form);
 
         Assert.Equal(HttpStatusCode.Redirect, resp.StatusCode);
         var vero = Assert.Single(People.GetAll(), p => p.Name == "Vero").Settings;
@@ -265,17 +245,14 @@ public sealed class ProfileEndpointsTests : ProfileHostTestBase
     public async Task DeletingAPerson_UnlinksTheirAccount_SoItsAccessStaysOnTheOverview()
     {
         using var client = Factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false, HandleCookies = true });
-        var html = await client.GetStringAsync(new Uri("/profile/person/new", UriKind.Relative));
-        const string marker = "name=\"__RequestVerificationToken\" value=\"";
-        var start = html.IndexOf(marker, StringComparison.Ordinal) + marker.Length;
-        var token = html[start..html.IndexOf('"', start, StringComparison.Ordinal)];
+        var token = await client.TokenAsync("/profile/person/new");
         var accounts = Factory.Services.GetRequiredService<AccountStore>();
         var gone = People.Save(null, "Weg", new IntoleranceSettings(true, false, true));
         Assert.True(accounts.TryCreate(LinkedAccount("acc-weg", null)));
         accounts.SetPerson("acc-weg", gone.Id);
         Assert.Equal(gone.Id, AccountEndpoints.KnownPerson(accounts.Find("acc-weg"), People));
 
-        using var form = new FormUrlEncodedContent([new("__RequestVerificationToken", token), new("id", gone.Id)]);
+        using var form = new FormUrlEncodedContent([new(PageForm.TokenField, token), new("id", gone.Id)]);
         using var resp = await client.PostAsync(new Uri("/profile/delete", UriKind.Relative), form);
 
         Assert.Equal(HttpStatusCode.Redirect, resp.StatusCode);
@@ -299,15 +276,13 @@ public sealed class ProfileEndpointsTests : ProfileHostTestBase
         using var client = Factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false, HandleCookies = true });
         var html = await client.GetStringAsync(new Uri("/profile/person/new", UriKind.Relative));
         Assert.Contains("name=\"household\"", html, StringComparison.Ordinal);
-        const string marker = "name=\"__RequestVerificationToken\" value=\"";
-        var start = html.IndexOf(marker, StringComparison.Ordinal) + marker.Length;
-        var token = html[start..html.IndexOf('"', start, StringComparison.Ordinal)];
+        var token = PageForm.TokenIn(html);
         var groups = Factory.Services.GetRequiredService<GroupStore>();
 
         async Task Save(string id, bool household)
         {
             List<KeyValuePair<string, string>> fields =
-                [new("__RequestVerificationToken", token), new("id", id), new("name", "Kim"), new("householdShown", "true")];
+                [new(PageForm.TokenField, token), new("id", id), new("name", "Kim"), new("householdShown", "true")];
             if (household)
             {
                 fields.Add(new("household", "true"));
@@ -354,7 +329,7 @@ public sealed class ProfileEndpointsTests : ProfileHostTestBase
 
         var html = await Client.GetStringAsync(new Uri($"/profile/person/{person.Id}", UriKind.Relative));
         Assert.Contains($"name=\"id\" value=\"{person.Id}\"", html, StringComparison.Ordinal);
-        Assert.Contains("__RequestVerificationToken", html, StringComparison.Ordinal);
+        Assert.Contains(PageForm.TokenField, html, StringComparison.Ordinal);
 
         var missing = await Client.GetStringAsync(new Uri("/profile/person/gibtsnicht", UriKind.Relative));
         Assert.DoesNotContain("action=\"/profile/save\"", missing, StringComparison.Ordinal);

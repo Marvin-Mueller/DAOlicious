@@ -1,4 +1,4 @@
-import { test, expect, expectNoHorizontalScroll, afterPost, addDays, openDone, openSavedRecipe, fillRows, removeMeal } from './fixtures';
+import { test, expect, expectNoHorizontalScroll, afterPost, addDays, openDone, openSavedRecipe, fillRows, removeMeal, addOwnLine } from './fixtures';
 import type { Page } from '@playwright/test';
 import { firstLines, repeatRows } from './pdf-text';
 
@@ -21,8 +21,7 @@ test('Shopping list: print button opens the dialog, paper shows only the lines',
 
   await page.goto('/shopping');
   const own = `Druck-Test ${Date.now()}`;
-  await page.locator('#shop-add-name').fill(own);
-  await afterPost(page, () => page.locator('form[action="/shopping/own"] button[type=submit]').click());
+  await addOwnLine(page, own);
 
   // Print is a row of the list's "⋯"; it closes the sheet before the dialog opens.
   await page.locator('[aria-haspopup][popovertarget="shop-more"]').click();
@@ -230,8 +229,7 @@ test.describe('live', () => {
 
     await page.goto('/shopping');
     // Only a list with something on it can be printed.
-    await page.locator('#shop-add-name').fill(`Kerzen ${Date.now()}`);
-    await afterPost(page, () => page.locator('form[action="/shopping/own"] button[type=submit]').click());
+    await addOwnLine(page, `Kerzen ${Date.now()}`);
     await expect.poll(liveOpen).toBe(1);
 
     await page.evaluate(() => {

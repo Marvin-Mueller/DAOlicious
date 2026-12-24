@@ -6,7 +6,7 @@ namespace DAOlicious.Web.Tests;
 /// <summary>Unit tests for the household's walking order per market.</summary>
 public sealed class MarketWalkOrderStoreTests : IDisposable
 {
-    private readonly string _dir = Path.Combine(Path.GetTempPath(), "dao-walk-" + Guid.NewGuid().ToString("N"));
+    private readonly TestDataDir _dir = new("dao-walk-");
     private readonly MarketWalkOrderStore _store;
 
     public MarketWalkOrderStoreTests()
@@ -15,13 +15,7 @@ public sealed class MarketWalkOrderStoreTests : IDisposable
     }
 
     /// <inheritdoc/>
-    public void Dispose()
-    {
-        if (Directory.Exists(_dir))
-        {
-            Directory.Delete(_dir, recursive: true);
-        }
-    }
+    public void Dispose() => _dir.Dispose();
 
     [Fact]
     public void NoOrder_IsTheDefault_AndWritesNothing()

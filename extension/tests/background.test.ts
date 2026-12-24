@@ -251,8 +251,19 @@ describe("background.ts — handleMessage", () => {
   // -------------------------------------------------------------------------
 
   describe("Error mapping", () => {
-    it("401 → {ok:false, error:'unauthorized'}", async () => {
-      vi.stubGlobal("fetch", makeFetchMock(401, { error: "unauthorized" }, false));
+    const answers = (status: number, body: unknown) => makeFetchMock(status, body, false);
+    const throws = (error: Error) => vi.fn().mockRejectedValue(error);
+
+    it.each([
+      ["401", () => answers(401, { error: "unauthorized" }), "unauthorized"],
+      ["502 with import_failed", () => answers(502, { error: "import_failed", detail: "Scraping fehlgeschlagen" }), "import_failed"],
+      ["502 with import_inconsistent", () => answers(502, { error: "import_inconsistent" }), "import_inconsistent"],
+      ["400 with invalid_url", () => answers(400, { error: "invalid_url" }), "invalid_url"],
+      ["unknown HTTP error (500)", () => answers(500, { error: "internal_server_error" }), "unknown"],
+      ["network error (fetch throws)", () => throws(new Error("ECONNREFUSED")), "backend_unreachable"],
+      ["AbortError (timeout)", () => throws(new DOMException("Aborted", "AbortError")), "backend_unreachable"],
+    ])("verdict: %s → {ok:false, error}", async (_case, fetchMock, error) => {
+      vi.stubGlobal("fetch", fetchMock());
 
       const handleMessage = await getHandleMessage();
       const result = await handleMessage({
@@ -261,73 +272,7 @@ describe("background.ts — handleMessage", () => {
       }) as ErrorResponse;
 
       expect(result.ok).toBe(false);
-      expect(result.error).toBe("unauthorized");
-    });
-
-    it("502 with import_failed → {ok:false, error:'import_failed'}", async () => {
-      vi.stubGlobal("fetch", makeFetchMock(502, { error: "import_failed", detail: "Scraping fehlgeschlagen" }, false));
-
-      const handleMessage = await getHandleMessage();
-      const result = await handleMessage({
-        type: "verdict",
-        url: "https://www.chefkoch.de/rezepte/1/Test.html",
-      }) as ErrorResponse;
-
-      expect(result.ok).toBe(false);
-      expect(result.error).toBe("import_failed");
-    });
-
-    it("502 with import_inconsistent → {ok:false, error:'import_inconsistent'}", async () => {
-      vi.stubGlobal("fetch", makeFetchMock(502, { error: "import_inconsistent" }, false));
-
-      const handleMessage = await getHandleMessage();
-      const result = await handleMessage({
-        type: "verdict",
-        url: "https://www.chefkoch.de/rezepte/1/Test.html",
-      }) as ErrorResponse;
-
-      expect(result.ok).toBe(false);
-      expect(result.error).toBe("import_inconsistent");
-    });
-
-    it("400 with invalid_url → {ok:false, error:'invalid_url'}", async () => {
-      vi.stubGlobal("fetch", makeFetchMock(400, { error: "invalid_url" }, false));
-
-      const handleMessage = await getHandleMessage();
-      const result = await handleMessage({
-        type: "verdict",
-        url: "https://www.chefkoch.de/rezepte/1/Test.html",
-      }) as ErrorResponse;
-
-      expect(result.ok).toBe(false);
-      expect(result.error).toBe("invalid_url");
-    });
-
-    it("network error (fetch throws) → {ok:false, error:'backend_unreachable'}", async () => {
-      vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("ECONNREFUSED")));
-
-      const handleMessage = await getHandleMessage();
-      const result = await handleMessage({
-        type: "verdict",
-        url: "https://www.chefkoch.de/rezepte/1/Test.html",
-      }) as ErrorResponse;
-
-      expect(result.ok).toBe(false);
-      expect(result.error).toBe("backend_unreachable");
-    });
-
-    it("AbortError (Timeout) → {ok:false, error:'backend_unreachable'}", async () => {
-      const abortError = new DOMException("Aborted", "AbortError");
-      vi.stubGlobal("fetch", vi.fn().mockRejectedValue(abortError));
-
-      const handleMessage = await getHandleMessage();
-      const result = await handleMessage({
-        type: "verdict",
-        url: "https://www.chefkoch.de/rezepte/1/Test.html",
-      }) as ErrorResponse;
-
-      expect(result.ok).toBe(false);
-      expect(result.error).toBe("backend_unreachable");
+      expect(result.error).toBe(error);
     });
 
     it("missing backendUrl → online app as default", async () => {
@@ -341,19 +286,6 @@ describe("background.ts — handleMessage", () => {
       const calledUrl = fetchMock.mock.calls[0]?.[0] as string;
       expect(calledUrl).toBe("https://daolicious.fly.dev/api/verdicts/batch");
       expect(result.ok).toBe(true);
-    });
-
-    it("unknown HTTP error (500) → {ok:false, error:'unknown'}", async () => {
-      vi.stubGlobal("fetch", makeFetchMock(500, { error: "internal_server_error" }, false));
-
-      const handleMessage = await getHandleMessage();
-      const result = await handleMessage({
-        type: "verdict",
-        url: "https://www.chefkoch.de/rezepte/1/Test.html",
-      }) as ErrorResponse;
-
-      expect(result.ok).toBe(false);
-      expect(result.error).toBe("unknown");
     });
   });
 

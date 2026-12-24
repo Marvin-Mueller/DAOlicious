@@ -20,7 +20,7 @@ public sealed class ReminderTests : IDisposable
     private const string Auth = "BTBZMqHH6r4Tts7J_aSIgg";
     private static readonly DateTimeOffset Now = new(2026, 12, 9, 16, 0, 0, TimeSpan.Zero);
 
-    private readonly string _dir = Path.Combine(Path.GetTempPath(), "dao-reminders-" + Guid.NewGuid().ToString("N"));
+    private readonly TestDataDir _dir = new("dao-reminders-");
 
     public ReminderTests()
     {
@@ -31,7 +31,7 @@ public sealed class ReminderTests : IDisposable
     public void Dispose()
     {
         SqliteConnection.ClearAllPools();
-        Directory.Delete(_dir, recursive: true);
+        _dir.Dispose();
     }
 
     private static PushEndpoint Device(string id = "a") => new($"https://web.push.apple.com/{id}", Key, Auth);

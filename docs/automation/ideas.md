@@ -89,10 +89,6 @@ the slug out of this list for the rest.
 
 - Any dish from a photo, from the diary and from eating out
   ([features/plate-photo.md](../features/plate-photo.md)); no backlog row.
-- Code cleanup after the redesign, no change in behaviour or looks: `app.css` split into
-  `css/base/`, files at the 450-line limit split (`size-cap-headroom`), and the test clones of
-  `dedupe-web-test-forms`, `dedupe-e2e-console-errors`, `dedupe-e2e-shopping-steps` and
-  `dedupe-extension-background-tests`.
 
 ## Core track (about 70 % of the feature work, 30 % while "Wishes first" applies)
 
@@ -165,12 +161,7 @@ Order: rows with N ≥ 3 first by score, then the rest by score (idea-finder.md 
 | `purine-fit` | **Low-purine for gout: plan**: gout is common among adults in Germany and Switzerland, and the low-purine diet is something a household cooks around every day; plan whether purine becomes a dose trait computed at ingest (uric acid per 100 g: BLS 3.02 had it, check BLS 4.0 first, otherwise a free source), how "wenig Purin" works per person (per-portion limit like the dose rules, never a medical target) and its limits text (for diagnosed gout, talk to your doctor); plan only (core source C2, 2026-12-20) | 2 | 2 | 3 | 1 | 1.5 |  |
 | `sucrose-fit` | **Sucrose intolerance: plan**: sucrase-isomaltase deficiency means avoiding table sugar and for some people starch; it is found in part of adults with irritable bowel symptoms, but the studies are small (review by Viswanathan and Rao 2023, PMC10226910). Plan whether sucrose becomes a dose trait at ingest (check BLS 4.0 for sucrose per 100 g), what starch would mean, and the limits text (only after a diagnosis); plan only (core source C2, 2026-12-23) | 2 | 2 | 3 | 1 | 1.5 |  |
 | `e2e-first-run-diary-pantry` | **First-run E2E for diary and "At home"**: the fresh household checks the empty diary and the empty "Zuhause" page on the phone (idea from #509) | 1 | 0 | 1 | 0 | 1.0 |  |
-| `size-cap-headroom` | **Room under the size limit**: `TraitMatcher.cs`, `ingest/daolicious_ingest/write_variant.py` and the new `DesignSystem.razor` sit exactly at the 450-line limit, as does `ShoppingList.cs`; `Model.cs` (449) and `DeviceStore.cs` (446) are close (`ShoppingListPage.razor` is down to 421): split each along its own seams now, so the next feature does not split under pressure (architecture checks 2026-12-10, 2026-12-20 and 2026-12-23) | 1 | 0 | 1 | 0 | 1.0 |  |
 | `radius-token-check` | **Corners only from tokens**: a test that fails on raw `border-radius` values in CSS outside `tokens.css`, so the corner system of 49g stays one system (idea from #528) | 1 | 0 | 1 | 0 | 1.0 |  |
-| `dedupe-web-test-forms` | **One form helper for Web tests**: 29 files in `tests/DAOlicious.Web.Tests` each write their own antiforgery-token regex and form post, and most their own temp data folder (`MarketNoteTests`, `MarketTests`, `MealPlanTests`, `ShoppingTests` the biggest clones); extract a shared `TestDataDir` (IDisposable) and `FormClient.PostAsync(page, fields)` and use them where the clones are (duplication sweep 2026-12-20) | 1 | 0 | 1 | 0 | 1.0 |  |
-| `dedupe-e2e-console-errors` | **No second console check in E2E**: `e2e/tests/fixtures.ts` already fails every test on console errors, yet 30 specs (`cook-keep-ours`, `eating-out`, `freezer.fresh`, `restock.fresh` and others) still collect them with their own `page.on('console')` block; drop those blocks, keep only checks that test something else (duplication sweep 2026-12-20) | 1 | 0 | 1 | 0 | 1.0 |  |
-| `dedupe-e2e-shopping-steps` | **One set of shopping steps in E2E**: `walk-order.spec.ts`, `shopping-receipt.spec.ts`, `pantry.spec.ts` and `offline.spec.ts` each write out adding an own line, putting a recipe on the list, ticking a line and choosing the market; extract `addOwnLine`, `addRecipeToList`, `tickLine` and `startTrip` next to `afterPost` in `fixtures.ts` (duplication sweep 2026-12-21) | 1 | 0 | 1 | 0 | 1.0 |  |
-| `dedupe-extension-background-tests` | **Error cases of the extension as a table**: `background.test.ts` repeats the same failed-fetch test for every status and message kind (the biggest clone group outside the C# tests); one `it.each` table per message kind (duplication sweep 2026-12-21) | 1 | 0 | 1 | 0 | 1.0 |  |
 | `ds-brand-colors-guard` | **Brand colours outside CSS**: a guardrail compares `theme-color`, the native app's icon and splash colours and the browser extension's palette with `tokens.css`; move the extension from its own blue (`#1a56db`) and greys to the brand tokens (design-system re-grade, 2026-12-20) | 2 | 0 | 2 | 0 | 1.0 |  |
 | `ds-catalogue-coverage` | **Catalogue complete**: a test fails when a token in `tokens.css` or a component in `Components/UI` is missing on `/design`; `/design?both` shows light and dark side by side for screenshots (design-system re-grade, 2026-12-20) | 2 | 0 | 2 | 0 | 1.0 |  |
 | `app-ui-browser-host` | **Tap tests for the app's pages**: a small browser host in the tests that shows the native app's Razor pages with the demo data, so Playwright can tap their controls; today no test does, and two reviews had to build one by hand (ideas from #822 and #787) | 2 | 0 | 2 | 0 | 1.0 |  |
@@ -349,6 +340,7 @@ Rows with an open auto PR are reserved.
 | `plant-cream-storage` | **Oat cream keeps like oat cream**: the storage rule for dairy cream and the nutrition lookup know only a few plant cream names, so "Hafer-Sahne" may get the storage time and the fat of dairy cream (ideas from #833) | 1 | 0 | 1 | 0 | 1.0 |  |
 | `department-new-names` | **New foods in the right aisle**: shopping departments and icons for the names the latest knowledge PRs added (romanesco, radicchio, black salsify, coconut flour, bakes and meats) (ideas from #842 and #832) | 1 | 0 | 1 | 0 | 1.0 |  |
 | `news-spot-top-bar` | **"Show me" points at the right place**: the news entry about the phone's top bar opens the own-recipe form; plus one outdated comment on the help page (#903) | 1 | 0 | 1 | 0 | 1.0 |  |
+| `design-page-finder-row` | **Search row on the design page**: on `/design` at 390 px the label of the "Filter" button runs out of its round background and the active filter chip touches the search field (`DesignControls.razor`); show the row as the recipe list does (review of #1060) | 1 | 0 | 1 | 0 | 1.0 |  |
 | `small-list-photos` | **Small photos for the list**: source pictures are stored as downloaded, up to 10 MB each; smaller versions at ingest for the list and the app (idea from #882) | 2 | 0 | 2 | 0 | 1.0 |  |
 | `app-photos-more` | **Photo viewer and own photos in the app**: open a recipe photo full screen, step pictures and adding photos in the native app (ideas from #882) | 2 | 0 | 2 | 0 | 1.0 |  |
 | `app-diary-marks` | **Day marks and test meals in the app**: day marks, test meals and the "Tolerated it?" answers in the diary's sync, so the app shows the same timeline as the web (ideas from #885) | 2 | 0 | 2 | 0 | 1.0 |  |
@@ -393,6 +385,7 @@ they move to "Ready" once it is. One line each: `slug`: title and source.
 
 ## Done
 
+- Code cleanup after the redesign: `css/base/` instead of `app.css` (#1038), files at the size limit split, one set of helpers for the test clones (`size-cap-headroom`, `dedupe-*`)
 - Redesign "cookbook under glass" R1 to R10 (#657 to #1005), README screenshots in the new look (`readme-shots-scenario`)
 - Native app: timers that ring (18c-4e, #825), changing a recipe (18c-4f, #855, #890), recipe photos (18c-4g, #882), week plan (18c-4h, #884), diary (18c-4i, #885), Android bars (18c-3i, #881)
 - Running timer on Android's lock screen (18e-1, #846), Android home screen widgets (18e-3, #887), meals to the health apps (18e-4, #908), no silent timer on the iPhone (18e-5, #945)

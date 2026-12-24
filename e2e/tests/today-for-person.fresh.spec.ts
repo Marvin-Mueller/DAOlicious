@@ -6,8 +6,6 @@ import { deletePerson } from './diary-person';
 test('"Heute für": "+ Person" brings a new person straight to the table', async ({ page, context, baseURL }, info) => {
   test.skip(info.project.name !== 'handy-fresh', 'fresh household, phone run only');
 
-  const errors: string[] = [];
-  page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
   await context.addCookies([{ name: 'dao-fuer', value: 'standard', url: baseURL! }]);
   const name = `Zoe ${Date.now() % 100000}`;
   let id: string | undefined;
@@ -35,7 +33,6 @@ test('"Heute für": "+ Person" brings a new person straight to the table', async
     await expect(chosen).toHaveAttribute('aria-pressed', 'true');
     id = await chosen.getAttribute('value') ?? undefined;
     await expectNoHorizontalScroll(page);
-    expect(errors).toEqual([]);
   } finally {
     if (id) await deletePerson(page, id);
   }

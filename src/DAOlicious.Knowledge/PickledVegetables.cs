@@ -20,7 +20,7 @@ internal static partial class PickledVegetables
     /// <summary>
     /// Only known adjectives may stand next to the vegetable: any other word can be a second food
     /// ("eingelegte Heringe Zwiebeln") whose own rating and swaps must stay.
-    /// <c>pickled_vegetables.py</c> knows the same words.
+    /// <c>pickled_patterns.py</c> knows the same words.
     /// </summary>
     private const string Describing =
         "(?>(?:(?:(?:hell|dunkel)?(?:rot|gelb|gr(?:ü|ue)n|orangen?|violett|schwarz|wei(?:ss|ß)|bunt)"

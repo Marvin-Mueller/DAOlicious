@@ -169,8 +169,6 @@ const liveTracks = (page: import('@playwright/test').Page) =>
 test('Check a product: the camera keeps working after "Next product" and after the background', async ({ page }, info) => {
   test.skip(info.project.name !== 'handy', 'phone tool');
 
-  const errors: string[] = [];
-  page.on('pageerror', e => errors.push(e.message));
   await page.addInitScript(fakeCamera);
   await page.goto('/shopping?scan=2000000000015');
   const sheet = page.locator('#scan');
@@ -204,7 +202,6 @@ test('Check a product: the camera keeps working after "Next product" and after t
   // Closing stops it.
   await sheet.getByRole('button', { name: 'Fertig' }).click();
   await expect.poll(() => liveTracks(page)).toBe(0);
-  expect(errors).toEqual([]);
 });
 
 test('Check a product: after a page change the camera plays in a video this page made itself', async ({ page }, info) => {

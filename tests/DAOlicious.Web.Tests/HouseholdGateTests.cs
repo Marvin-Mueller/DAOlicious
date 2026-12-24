@@ -20,16 +20,10 @@ namespace DAOlicious.Web.Tests;
 /// </summary>
 public sealed class HouseholdGateTests : IDisposable
 {
-    private readonly string _dir = Path.Combine(Path.GetTempPath(), "dao-gate-" + Guid.NewGuid().ToString("N"));
+    private readonly TestDataDir _dir = new("dao-gate-");
 
     /// <inheritdoc/>
-    public void Dispose()
-    {
-        if (Directory.Exists(_dir))
-        {
-            Directory.Delete(_dir, recursive: true);
-        }
-    }
+    public void Dispose() => _dir.Dispose();
 
     /// <summary>Every singleton the app keeps in the household's folder.</summary>
     public static TheoryData<Type> HouseholdStores() =>
