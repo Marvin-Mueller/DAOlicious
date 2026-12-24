@@ -87,7 +87,7 @@ public sealed partial class KnowledgeBase
     {
         var dairy = sideBySide.Count < 2 ? [] : sideBySide
             .Select(food => (Food: food, Lactose: LookupProfile(food.Name, food.Text)?.Lactose.Load ?? LactoseLoad.None))
-            .Where(x => x.Lactose > LactoseLoad.None && !IsLactoseFreeInLine(x.Food.Name, line))
+            .Where(x => x.Lactose > LactoseLoad.None && !IsLactoseFreeInLine(x.Food.Name, line) && !IsPartOfOneEntry(x.Food.Name, line))
             .ToList();
         var left = dairy
             .Where(x => !SingleSubstitutions(x.Food.Name, x.Food.Text, context).Any(s => s.Fixes is { Lactose: true }))
@@ -101,6 +101,11 @@ public sealed partial class KnowledgeBase
                 ? swap with { Fixes = fixes with { Brings = (fixes.Brings ?? IngredientLoad.Harmless).Combine(IngredientLoad.Harmless with { Lactose = left }) } }
                 : swap;
     }
+
+    /// <summary>"Mürbeteig mit Butter" is an entry of its own, whose swaps settle the dough and the butter together.</summary>
+    private bool IsPartOfOneEntry(string food, TraitMatch line) =>
+        traits.Match(food, food).HeadEntries is { Count: > 0 } own
+        && own.All(e => line.HeadEntries.Any(whole => whole.Key.Split(" mit ") is { Length: > 1 } parts && parts.Contains(e.Key)));
 
     /// <summary>The entry as each food of the line has it.</summary>
     private static List<TraitEntry> InLine(TraitEntry entry, TraitMatch line) => [.. line.EntriesInLine.Where(e => e.Key == entry.Key)];

@@ -113,15 +113,21 @@ public class MilkFreeCheeseSwapTests
     }
 
     [Fact]
-    public void Swap_KeepsWhatElseItFixes_NextToAFoodWithoutALactoseSwap()
+    public void Swap_KeepsWhatElseItFixes_WhenTheLactoseIsThatOfTheOtherFood()
     {
-        const string Line = "rohmilch und paneer";
-        var own = Kb.FindAll("rohmilch", "rohmilch", CookingContext.Any).Where(s => s.Fixes is { Lactose: true, Histamine: true });
-        var beside = Kb.FindAll(Line, Line, CookingContext.Any);
+        var swap = Assert.Single(
+            Kb.FindAll("rohmilch", "Rohmilch, laktosefrei, mit oder ohne Sahne", CookingContext.Any),
+            s => s.ToDisplay == "Laktosefreie (pasteurisierte) Milch");
 
-        Assert.All(own, s => Assert.Contains(beside, b => b.ToDisplay == s.ToDisplay && b.Fixes is { Histamine: true, Lactose: false }));
-        Assert.NotEmpty(own);
+        Assert.True(swap.Fixes!.Histamine);
+        Assert.False(swap.Fixes.Lactose);
     }
+
+    [Theory]
+    [InlineData("mürbeteig mit butter", "Veganer Mürbeteig")]
+    [InlineData("feiner mürbeteig mit butter", "Veganer Mürbeteig")]
+    public void Swap_OfAnEntryThatNamesBothFoods_SettlesBoth(string line, string expected) =>
+        Assert.Contains(Kb.FindAll(line, line, CookingContext.Any), s => s.ToDisplay == expected && s.Fixes is { Lactose: true, Brings: null });
 
     [Fact]
     public void CrumbledTofu_ForCottageCheese_IsRatedNoMilderThanTofu()
