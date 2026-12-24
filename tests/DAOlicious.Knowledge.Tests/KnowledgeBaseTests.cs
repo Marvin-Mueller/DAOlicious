@@ -67,7 +67,7 @@ public class KnowledgeBaseTests
 
     [Fact]
     public void UnknownIngredient_HasNoProfile() =>
-        Assert.Null(Kb.LookupProfile("zucchini", "2 Zucchini"));
+        Assert.Null(Kb.LookupProfile("radieschen", "2 Radieschen"));
 
     [Fact]
     public void Milk_Candidates_CarryTheirOwnLoad()
