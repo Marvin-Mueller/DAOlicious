@@ -162,6 +162,9 @@ public class NickelSalicylateSubstitutionTests
     [InlineData("schokolade", "Schokolade, gehackt, Kakao (20 %)", CookingContext.Any, "Weisse Schokolade")]
     [InlineData("schokolade", "Schokolade, Kakao 99 %", CookingContext.Any, "Weisse Schokolade")]
     [InlineData("schokolade", "Schokolade, gesiebter Kakao 70 %", CookingContext.Any, "Weisse Schokolade")]
+    [InlineData("schokolade", "Schokolade, Kakao 70 % entölt", CookingContext.Any, "Weisse Schokolade")]
+    [InlineData("schokolade", "Schokolade, Kakao 70 %, gesiebt", CookingContext.Any, "Weisse Schokolade")]
+    [InlineData("ponzu und sojasauce", "Ponzu (Sojasauce) und Sojasauce", CookingContext.Any, "Kokos-Aminos")]
     public void Swap_LeavesTheNickelOfAnotherFoodInTheLine(string canonical, string text, CookingContext context, string swapName) =>
         Assert.DoesNotContain(Kb.FindAll(canonical, text, context),
             s => s.ToDisplay == swapName && s.Fixes!.Traits.HasFlag(FoodTraits.Nickel));

@@ -81,7 +81,7 @@ public sealed partial class KnowledgeBase
     private static partial Regex SuspendedForm();
 
     [GeneratedRegex(
-        "^(?:und|o|oder|menge|sowie|bzw|beziehungsweise|wahlweise|alternativ|ca|circa|etwa|evtl|ggf|mit|ohne|samt|plus|dazu|statt|für|zum|zur|als|aus|von|vom|im|in|an|am"
+        "^(?:und|o|oder|menge|sowie|bzw|beziehungsweise|wahlweise|alternativ|ca|circa|etwa|evtl|ggf|mit|ohne|samt|plus|dazu|etwas|wenig|statt|für|zum|zur|als|aus|von|vom|im|in|an|am"
         + "|nach|gemä(?:ss|ß)|laut|wie|je|pro|z|unter|über|bei|auf|bis|inkl|inklusive|eine?[nmrs]?|zwei|drei|vier|fünf|sechs|halbe?[nrs]?)\\.?$",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex EndsTheName();

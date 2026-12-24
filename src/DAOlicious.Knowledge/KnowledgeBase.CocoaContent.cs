@@ -24,7 +24,7 @@ public sealed partial class KnowledgeBase
             var isContent = cocoa.Groups["share"].Success
                 || (cocoa.Groups["named"] is { Success: true } named
                     ? isBehind && IsShareOfAChocolate(named.Value) && IsRightBehind(text[from..cocoa.Index])
-                        && IsOnlyPrepared(text[(cocoa.Index + cocoa.Length)..].Trim(' ', ')', ',', '.'))
+                        && OnlyCutUp().IsMatch(text[(cocoa.Index + cocoa.Length)..])
                     : !HasAmountBehind(text, cocoa) && !IsPureCocoa(text, cocoa)
                         && ((isBehind && IsAboutTheChocolate(text[from..cocoa.Index])) || IsInFrontOfAChocolate(text, cocoa)));
             hasCocoaBeside |= !isContent;
@@ -65,11 +65,9 @@ public sealed partial class KnowledgeBase
     }
 
     /// <summary>"gehackt", "100 g" and "z. B. Muster" between the chocolate and its content.</summary>
-    private static bool SaysNoFood(string piece) => AmountOnly().IsMatch(piece) || IsOnlyPrepared(piece);
-
-    private static bool IsOnlyPrepared(string text) =>
+    private static bool SaysNoFood(string piece) =>
 #pragma warning disable CA1308 // the preparation words are lower case by design
-        !AmountRegex().IsMatch(text) && PreparationWords.Split(text.ToLowerInvariant()).Food.Length == 0;
+        AmountOnly().IsMatch(piece) || PreparationWords.Split(piece.ToLowerInvariant()).Food.Length == 0;
 #pragma warning restore CA1308
 
     /// <summary>"70 % Kakao <b>Edelbitter-Schokolade</b>".</summary>
@@ -93,6 +91,10 @@ public sealed partial class KnowledgeBase
 
     [GeneratedRegex(@"(?<!\d)100\s*(?:%|prozent)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex PureShare();
+
+    /// <summary>What is done to a chocolate, unlike "gesiebt" and "entölt" to a powder.</summary>
+    [GeneratedRegex(@"^[\s,.)]*(?:(?:fein|grob|in stücken|(?:klein)?gehackte?r?|geraspelt|gerieben|geschmolzen|zerkleinert)[\s,.)]*)*$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex OnlyCutUp();
 
     [GeneratedRegex(@"\d\s*(?:%|prozent)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex AnyShare();

@@ -55,16 +55,23 @@ public sealed partial class KnowledgeBase
 
     /// <summary>
     /// The line without a soy sauce that is named twice, by its kind and by what it is made of ("Ponzu (Sojasauce)",
-    /// "Teriyaki Sauce (Sojasauce und Zucker)", "Ponzu-Sojasauce"). Anywhere else another soy sauce is a food of its own.
+    /// "Teriyaki Sauce (Sojasauce und Zucker)", "Ponzu-Sojasauce"). Anywhere else another soy sauce is a food of its own,
+    /// also next to such a pair ("Ponzu (Sojasauce) und Sojasauce").
     /// </summary>
-    private string WithoutSauceNamedTwice(string text, TraitEntry source) =>
-        SoySauces.Contains(source.Key)
-            ? SauceNamedTwice().Replace(text, sauce =>
-                NamesASoySauce(sauce.Groups["name"].Value) && Names(sauce.Value, source)
-                    && (sauce.Groups["inside"] is not { Success: true } inside || (NamesASoySauce(inside.Value) && IsMadeOf(inside.Value)))
-                    ? " "
-                    : sauce.Value)
-            : text;
+    private string WithoutSauceNamedTwice(string text, TraitEntry source)
+    {
+        if (!SoySauces.Contains(source.Key))
+        {
+            return text;
+        }
+
+        var rest = SauceNamedTwice().Replace(text, sauce => IsSauceNamedTwice(sauce) && Names(sauce.Value, source) ? " " : sauce.Value);
+        return NamesASoySauce(rest) ? text : rest;
+    }
+
+    private bool IsSauceNamedTwice(Match sauce) =>
+        NamesASoySauce(sauce.Groups["name"].Value)
+        && (sauce.Groups["inside"] is not { Success: true } inside || (NamesASoySauce(inside.Value) && IsMadeOf(inside.Value)));
 
     private bool NamesASoySauce(string text) => traits.Match(text).EntriesInLine.Any(e => SoySauces.Contains(e.Key));
 
