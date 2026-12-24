@@ -50,6 +50,14 @@ def test_a_thin_dough_carries() -> None:
     assert _carried(*lines) == ["ausgewallter kuchenteig"]
 
 
+@pytest.mark.parametrize(
+    "paper", ["blätter reispapier", "reispapierblätter", "reisblätter", "rice paper sheets"]
+)
+def test_rice_paper_carries_like_a_wrap(paper: str) -> None:
+    lines = [DishLine(paper, 120), DishLine("karotte", 900), DishLine("minze", 30)]
+    assert paper in _carried(*lines)
+
+
 def test_a_side_starch_does_not_hide_a_thin_dough() -> None:
     cake = [DishLine("kuchenteig", 250), DishLine("linsen", 300), DishLine("karotte", 900)]
     assert _carried(*cake) == ["kuchenteig"]
