@@ -1,6 +1,6 @@
 /* ---------------------------------------------------------------------------
    Food and symptom diary (/diary, ADR 0025) and its link under "Tolerated it?".
-   Tokens only, like app.css. Days are plain sections with hairline lists and reuse the week
+   Tokens only, like css/base/. Days are plain sections with hairline lists and reuse the week
    plan's day title (plan.css); complaints carry a small strength badge instead of colouring the whole row.
 --------------------------------------------------------------------------- */
 

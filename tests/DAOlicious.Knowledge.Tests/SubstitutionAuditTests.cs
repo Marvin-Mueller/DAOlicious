@@ -60,6 +60,13 @@ public class SubstitutionAuditTests
         var unclaimed = fixes.SubstituteKey is { } key
             && (key is "sonnenblumenkerne" or "kürbiskerne" || key.StartsWith("glutenfrei", StringComparison.Ordinal))
                 ? FoodTraits.Nickel : FoodTraits.None;
+
+        // Nobody checked sunflower butter for FODMAPs or grass pollen; only its nickel is known.
+        if (fixes.SubstituteKey == "sonnenblumenkernmus")
+        {
+            unclaimed |= FoodTraits.Fructans | FoodTraits.Gos | FoodTraits.GrassPollenFoods;
+        }
+
         var removed = original.Contains & ~(own.Contains | own.MayContain) & ~unclaimed;
         Assert.Equal(removed, removed & fixes.Traits);
         if (original.Lactose.Load != LactoseLoad.None && own.Lactose.Load == LactoseLoad.None)

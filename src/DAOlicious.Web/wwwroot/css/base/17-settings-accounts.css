@@ -1,0 +1,40 @@
+/* Person settings: allergies as chips (checkbox inside the label), the rest behind "more". */
+.chip__check { display: none; }
+.chip-choices .chip:is(:has(input:checked), [aria-pressed="true"]) .chip__check { display: inline-block; }
+.more { margin-top: var(--space-3); }
+.more__summary {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    min-height: var(--tap-min);
+    color: var(--color-accent);
+    font-weight: var(--weight-medium);
+    cursor: pointer;
+    list-style: none;
+}
+.more__summary::-webkit-details-marker { display: none; }
+.more__summary .icon { width: 1rem; height: 1rem; transition: transform var(--dur) var(--ease); }
+.more[open] > .more__summary .icon { transform: rotate(180deg); }
+.more[open] > .more__summary { margin-bottom: var(--space-2); }
+/* "Cheese with animal rennet is fine" only matters for pescetarian and vegetarian. */
+.diet__rennet { margin-top: var(--space-3); }
+.diet:not(:has(input[name="diet"][value="Pescetarian"]:checked, input[name="diet"][value="Vegetarian"]:checked)) .diet__rennet { display: none; }
+
+/* ---- Sign-in and invitation (ADR 0015) ---- */
+.auth__form { margin-block: var(--space-6) var(--space-3); }
+.auth__alt { margin-top: var(--space-5); }
+.passkey-status { margin-top: var(--space-2); color: var(--color-stop); }
+.access-link .input { margin-block: var(--space-2); }
+.access-secret { font: var(--type-subhead); font-family: var(--font-mono); margin-block: var(--space-2); }
+.confirm > summary { list-style: none; cursor: pointer; }
+.confirm > summary::-webkit-details-marker { display: none; }
+.confirm[open] > summary { display: none; }
+.confirm > form { margin-top: var(--space-2); }
+.shop-item__by { display: block; font: var(--type-footnote); color: var(--color-text-2); }
+.access-person { margin-bottom: var(--space-4); }
+.access-setup { margin-block: var(--space-4) var(--space-3); }
+/* In the settings cards, buttons size to their content like the rest of the section. */
+.group .sheet__actions > .btn,
+.access-person > .btn { justify-self: start; }
+/* Where a redirect lands (app.js): a little air below the top bar (root scroll-padding). */
+[data-scroll-here] { scroll-margin-top: var(--space-4); }

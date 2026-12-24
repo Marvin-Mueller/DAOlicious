@@ -20,6 +20,15 @@ from daolicious_ingest.either_or import (
     named_foods,
     names_one_food,
 )
+from daolicious_ingest.lactose_free_notes import (
+    LACTOSE_FREE_PART_RE,
+    LACTOSE_FREE_RE,
+    MARK,
+    MARK_RE,
+    is_lactose_free_kind,
+    note_lactose_free,
+    with_note,
+)
 
 _AND = " und "
 _MIN_FOODS = 2
@@ -133,22 +142,6 @@ _DRY_MATTER = r"(?:\s*(?:i\.\s*(?:d\.\s*)?T(?:r\b)?\.?|in\s+(?:der\s+)?Trockenma
 SHARE_NOTE = rf"{_SHARE}(?!\w)(?:\s*{_HELD}\.?{_DRY_MATTER})?"
 _SHARE_OF_FRONT_RE = re.compile(rf"\s*{_SHARE}\s*{_HELD}", re.IGNORECASE)
 _SHARE_RE = re.compile(rf"\s*{_SHARE}(?:$|\s+(?!{_HELD}))", re.IGNORECASE)
-# These take the lactose out of the one food they are said of (qualifiers in traits.json), and
-# the joined name is rated food by food, so they must stand in the name of that food.
-_LACTOSE_FREE = r"(?P<free>la[kc]tosefrei|vegan|pflanzlich)(?:e[mnrs]?)?"
-_LACTOSE_FREE_BRACKET_RE = re.compile(rf"\s*\(\s*{_LACTOSE_FREE}\s*\)", re.IGNORECASE)
-# The same said between commas, also in front of a choice ("Milch, laktosefrei oder Haferdrink").
-_LACTOSE_FREE_PART_RE = re.compile(
-    rf"\s*[,;]\s*{_LACTOSE_FREE}(?=\s*(?:[,;]|$)|\s+(?:oder|bzw\.?)\s)", re.IGNORECASE
-)
-# In front of "und" the comma stays, a second food follows: "Milch, laktosefrei und Parmesan".
-_LACTOSE_FREE_RE = re.compile(_LACTOSE_FREE, re.IGNORECASE)
-_CHOICE_RE = re.compile(r"\b(?:oder|bzw|od)\b|/", re.IGNORECASE)
-# How such a note is carried behind its food until the foods are told apart: no comma, which would
-# make a list of a line that has none, and no round bracket, which the parser drops.
-_MARK = r" [\g<free>]"
-_MARK_RE = re.compile(r"\s*\[(la[kc]tosefrei|vegan|pflanzlich)\]", re.IGNORECASE)
-_LACTOSE_FREE_FOOD_RE = re.compile(rf"{_LACTOSE_FREE}\s+(?P<food>.+)")
 # A bracketed alternative, carried the same way: "Zucchini (oder Tomaten), Zwiebeln".
 _OR_MARK_RE = re.compile(r"\s*\[oder ([^\]]+)\]")
 
@@ -182,26 +175,6 @@ def is_note_in_a_list(part: str, line: str) -> bool:
     )
 
 
-def lactose_free_food(text: str) -> str:
-    """ "Milch (laktosefrei)" as "laktosefrei Milch", where a joined line looks its foods up.
-
-    A choice stays: in "Rahm oder Milch (laktosefrei)" only one of the two may be lactose-free.
-    """
-    said = _LACTOSE_FREE_BRACKET_RE.search(text)
-    if not said or _CHOICE_RE.search(text):
-        return text
-    return f"{said['free'].lower()} {_LACTOSE_FREE_BRACKET_RE.sub('', text).strip()}"
-
-
-def is_lactose_free_note(part: str) -> bool:
-    return _LACTOSE_FREE_RE.fullmatch(part.strip()) is not None
-
-
-def mark_lactose_free(text: str) -> str:
-    """ "Rahm (laktosefrei), Zucker" with the note marked, before brackets are dropped."""
-    return _LACTOSE_FREE_BRACKET_RE.sub(_MARK, text)
-
-
 def listed_foods(text: str, name_of: Callable[[str], str]) -> str | None:
     """The joined name of the foods *text* lists with commas, or None when it names one food.
 
@@ -212,7 +185,7 @@ def listed_foods(text: str, name_of: Callable[[str], str]) -> str | None:
     if "," not in text and ";" not in text:
         return None
     has_capitals = text != text.lower()
-    text = _LACTOSE_FREE_PART_RE.sub(_MARK, text)
+    text = LACTOSE_FREE_PART_RE.sub(MARK, text)
     parts = [p for p in _COMMA_RE.split(text) if p]
     # "Zitronen-, Orangen- und Limettensaft" shares its last part.
     if len(parts) < _MIN_FOODS or any(p.endswith("-") for p in parts):
@@ -272,9 +245,9 @@ class _Foods:
         self._others.setdefault(max(food, 0), []).extend(names)
 
     def _read_piece(self, marked: str, *, before_comma: bool) -> None:
-        said = _LACTOSE_FREE_RE.fullmatch(marked.strip())
-        marks = [said["free"]] if said else _MARK_RE.findall(marked)
-        unmarked = "" if said else _MARK_RE.sub("", marked)
+        said = LACTOSE_FREE_RE.fullmatch(marked.strip())
+        marks = [said["free"]] if said else MARK_RE.findall(marked)
+        unmarked = "" if said else MARK_RE.sub("", marked)
         piece = _SHARE_RE.sub(" ", unmarked).strip()
         name = self._name_of(piece)
         foods = self._foods
@@ -290,7 +263,7 @@ class _Foods:
             if not name or _only_describes(piece) or _ONLY_PURPOSE_RE.fullmatch(piece):
                 return
             foods.append(piece)
-        elif _is_lactose_free_kind(name, self._name_of(foods[-1]), self._name_of):
+        elif is_lactose_free_kind(name, self._name_of(foods[-1]), self._name_of):
             foods[-1] = piece
         elif not _SHARE_OF_FRONT_RE.match(unmarked) and _names_a_food(
             piece, name, foods[-1], self._name_of, has_capitals=self._has_capitals
@@ -299,7 +272,7 @@ class _Foods:
         else:
             foods[-1] += f", {piece}"
         if marks:
-            _note_lactose_free(self._lactose_free, len(foods) - 1, marks)
+            note_lactose_free(self._lactose_free, len(foods) - 1, marks)
 
     def joined(self) -> str | None:
         """The name of the list, the choice of a line that has only one, or None."""
@@ -319,9 +292,9 @@ class _Foods:
         # A choice inside the list ("Öl/Butter, Mehl") is joined with "und" for the same reason.
         names: list[str] = []
         for i, food in enumerate(self._foods):
-            names += _with_note(alternatives(self._name_of(food)), self._lactose_free.get(i))
+            names += with_note(alternatives(self._name_of(food)), self._lactose_free.get(i))
             for name, lactose_free in self._others.get(i, []):
-                names += _with_note([name], lactose_free)
+                names += with_note([name], lactose_free)
         return _AND.join(dict.fromkeys(names))
 
 
@@ -353,13 +326,13 @@ def _alternative_foods(text: str, name_of: Callable[[str], str]) -> list[tuple[s
     """The foods *text* offers instead of another ("Margarine oder Rahm"), each with its note."""
     foods: list[tuple[str, str | None]] = []
     for marked in re.split(r"\s+oder\s+", text):
-        unmarked = _ALTERNATIVE_OPENING_RE.sub("", _MARK_RE.sub("", marked))
+        unmarked = _ALTERNATIVE_OPENING_RE.sub("", MARK_RE.sub("", marked))
         part = _without_opening(unmarked, name_of, is_first=True)
         name = alternative_name(part, name_of)
         # "Zucchini (oder tomaten)": this word was meant as a food even without its capital.
         has_capitals = _NOUN_RE.search(part) is not None
         if name and _names_a_food(part, name, "", name_of, has_capitals=has_capitals):
-            note = next(iter(_MARK_RE.findall(marked)), None)
+            note = next(iter(MARK_RE.findall(marked)), None)
             foods += [(food, note) for food in named_foods(name)]
     return foods
 
@@ -386,25 +359,6 @@ def alternative_name(text: str, name_of: Callable[[str], str]) -> str | None:
     # must be a food.
     names = [name] if " oder " in text else named_foods(name)
     return name if all(names_one_food(n) for n in names) else None
-
-
-def _note_lactose_free(notes: dict[int, str], food: int, said: list[str]) -> None:
-    """Keep what is said of *food*: "vegan" and "pflanzlich" name another food, so they win."""
-    words = [w.lower() for w in ([notes[food]] if food in notes else []) + said]
-    notes[food] = next((w for w in words if not w.endswith("tosefrei")), words[0])
-
-
-def _with_note(names: list[str], lactose_free: str | None) -> list[str]:
-    """The names with what the line says of their food; for a choice it is open which is meant."""
-    if lactose_free is None or len(names) != 1:
-        return names
-    return [f"{lactose_free} {names[0]}"]
-
-
-def _is_lactose_free_kind(name: str, front: str, name_of: Callable[[str], str]) -> bool:
-    """ "Milch, laktosefreie Milch": the second piece only says which milk it is."""
-    kind = _LACTOSE_FREE_FOOD_RE.fullmatch(name)
-    return kind is not None and name_of(kind["food"]) == front
 
 
 def _opens_a_note(piece: str) -> bool:
