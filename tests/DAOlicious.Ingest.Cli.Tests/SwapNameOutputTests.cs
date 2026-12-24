@@ -6,6 +6,8 @@ namespace DAOlicious.Ingest.Cli.Tests;
 /// <summary>The food in a swap's name reaches the flags in every language, next to what it is on the shelf.</summary>
 public sealed class SwapNameOutputTests
 {
+    private const string Plain = "Glutenfrei Paniertes";
+
     private static readonly KnowledgeBase Kb = KnowledgeBase.Create(SighiProfileRepository.LoadFromJsonStrings("[]", "[]"));
 
     private static readonly IngestProcessor Processor = new(Kb, Kb, new NameTranslations().For, nameWithFood: Kb.NameWithFood);
@@ -38,6 +40,46 @@ public sealed class SwapNameOutputTests
 
         Assert.Equal("Gluten-free breaded pieces: Chicken", names["en"]);
         Assert.Equal("Empanado sin gluten: Pollo", names["es"]);
+    }
+
+    /// <summary>The shown name has lost "paniert", so only the line tells which food wears the coating.</summary>
+    [Theory]
+    [InlineData("4 Schnitzel, paniert", "schnitzel", "Schnitzel mit glutenfreier Panade")]
+    [InlineData("4 Schnitzel (vom Schwein, paniert)", "schnitzel", "Schnitzel mit glutenfreier Panade")]
+    [InlineData("4 Schnitzel (Schwein), paniert", "schnitzel", "Schnitzel mit glutenfreier Panade")]
+    [InlineData("4 Schnitzel, dünn geklopft und paniert", "schnitzel", "Schnitzel mit glutenfreier Panade")]
+    [InlineData("4 Schnitzel (panierte)", "schnitzel", "Schnitzel mit glutenfreier Panade")]
+    [InlineData("4 schnitzel, paniert", "schnitzel", "Schnitzel mit glutenfreier Panade")]
+    [InlineData("200 g Tofu, in Sesam paniert", "tofu", "Tofu mit glutenfreier Panade")]
+    [InlineData("2 Auberginen in Scheiben, TK, vorpaniert", "aubergine", "Aubergine mit glutenfreier Panade")]
+    [InlineData("Reis, panierte Schnitzel", "reis", Plain)]
+    [InlineData("Reis, 4 panierte Schnitzel", "reis", Plain)]
+    [InlineData("Reis, Schnitzel paniert", "reis", Plain)]
+    [InlineData("Reis, Schnitzel (paniert)", "reis", Plain)]
+    [InlineData("Reis, in Butter geschwenkt, Schnitzel paniert", "reis", Plain)]
+    [InlineData("reis, schnitzel paniert", "reis", Plain)]
+    [InlineData("Reis mit Schnitzel, paniert", "reis", Plain)]
+    [InlineData("Pommes, panierte Schnitzel", "pommes", Plain)]
+    [InlineData("Pommes, Schnitzel paniert", "pommes", Plain)]
+    [InlineData("Pommes, Schnitzel, paniert", "pommes", Plain)]
+    [InlineData("Erbsen, panierte Schnitzel", "erbse", Plain)]
+    [InlineData("Kartoffelpüree, dazu panierte Schnitzel", "kartoffelpüree", Plain)]
+    [InlineData("Salat (mit panierten Garnelen)", "salat", Plain)]
+    [InlineData("Salat (dazu panierte Garnelen)", "salat", Plain)]
+    [InlineData("Salat (mit Garnelen), paniert", "salat", Plain)]
+    public void CoatingIsNamed_OnlyOnTheFoodThatHasIt(string raw, string canonical, string german) =>
+        Assert.Contains(german, Swaps(raw, canonical).Select(s => s.ToDisplay));
+
+    [Fact]
+    public void LinesWithOneName_ButDifferentCoatedFoods_KeepThePlainName()
+    {
+        var recipe = Processor.Process(new RecipeInputDto("x", "x", "manual",
+        [
+            new IngredientInputDto("Schnitzel, paniert", "schnitzel", null, null, "supporting"),
+            new IngredientInputDto("Schnitzel, dazu panierte Garnelen", "schnitzel", null, null, "supporting"),
+        ]));
+
+        Assert.All(recipe.Flags, f => Assert.Contains(Plain, f.Alternatives!.Select(a => a.ToDisplay)));
     }
 
     [Fact]

@@ -35,7 +35,7 @@ public sealed class IngestProcessor(
     Func<string, IReadOnlyList<string>?, RecipeTitleKnowledge?>? forRecipe = null,
     IMeasuredHistamineLookup? measured = null,
     HardToFind? hardToFind = null,
-    Func<string, string, SwapName?>? nameWithFood = null)
+    Func<string, string, string, SwapName?>? nameWithFood = null)
 {
     private readonly RecipeScorer _scorer = new(profiles, substitutions, doses);
 
@@ -66,7 +66,7 @@ public sealed class IngestProcessor(
 
         // 3. Build the flags: ALL candidates, not only the default-relevant ones. A household's
         //    homemade recipes stand in for their lines (ADR 0073).
-        var flags = candidates.ConvertAll(MapFlag);
+        var flags = candidates.ConvertAll(f => MapFlag(f, input.Ingredients));
         if (input.Homemade is { Count: > 0 } homemade)
         {
             (candidates, flags) = HomemadeOverlay.Apply(candidates, flags, input, homemade);
@@ -331,8 +331,9 @@ public sealed class IngestProcessor(
     private IReadOnlyDictionary<string, string>? Translate(string text) =>
         translate is null || string.IsNullOrWhiteSpace(text) ? null : translate(text);
 
-    private FlagOutputDto MapFlag(FlaggedIngredient flag)
+    private FlagOutputDto MapFlag(FlaggedIngredient flag, IReadOnlyList<IngredientInputDto> lines)
     {
+        string[] raws = [.. lines.Where(l => l.CanonicalName == flag.CanonicalName).Select(l => l.Raw).Distinct(StringComparer.Ordinal)];
         var mechanisms = ExtractMechanismNames(flag.Mechanisms);
 
 #pragma warning disable CA1308 // Normalisation to lowercase is intentional for JSON contract
@@ -343,10 +344,10 @@ public sealed class IngestProcessor(
             Mechanisms: mechanisms,
             FreshnessDependent: flag.FreshnessDependent,
             Lactose: flag.Lactose.ToString(),
-            SuggestedSubstitution: flag.SuggestedSubstitution is { } sub ? MapSubstitution(sub, flag.DisplayName) : null,
+            SuggestedSubstitution: flag.SuggestedSubstitution is { } sub ? MapSubstitution(sub, flag.DisplayName, raws) : null,
             Contains: TraitNames(flag.Contains),
             MayContain: TraitNames(flag.MayContain),
-            Alternatives: [.. flag.Candidates.Select(s => MapSubstitution(s, flag.DisplayName))],
+            Alternatives: [.. flag.Candidates.Select(s => MapSubstitution(s, flag.DisplayName, raws))],
             CanonicalName: flag.CanonicalName,
             DisplayNames: Translate(flag.DisplayName),
             Doses: DoseNames(flag.Doses),
@@ -363,9 +364,9 @@ public sealed class IngestProcessor(
             ? new MeasuredHistamineOutputDto(m.Group, m.Source, m.Samples, m.Median, m.Mean, m.Max)
             : null;
 
-    private SubstitutionOutputDto MapSubstitution(Substitution sub, string food)
+    private SubstitutionOutputDto MapSubstitution(Substitution sub, string food, string[] raws)
     {
-        var (name, names, shelvedAs) = NameOfSwap(sub, food);
+        var (name, names, shelvedAs) = NameOfSwap(sub, food, raws);
         return new(
             ToDisplay: name,
             Context: sub.Context.ToString(),
@@ -392,10 +393,12 @@ public sealed class IngestProcessor(
     /// behind the plain name, in German when it has no translation, as the line itself is shown then. Never in brackets: the
     /// adapted steps and the pantry leave out what stands in brackets.
     /// </summary>
-    private (string Name, IReadOnlyDictionary<string, string>? Others, string? ShelvedAs) NameOfSwap(Substitution sub, string food)
+    private (string Name, IReadOnlyDictionary<string, string>? Others, string? ShelvedAs) NameOfSwap(Substitution sub, string food, string[] raws)
     {
         var plain = Translate(sub.ToDisplay);
-        if (sub.LabelCheck || nameWithFood?.Invoke(sub.ToDisplay, food) is not { } named)
+        // Flags are linked to their line by its name only, so lines that share it have to agree.
+        SwapName?[] all = nameWithFood is null || sub.LabelCheck ? [] : [.. raws.Select(raw => nameWithFood(sub.ToDisplay, food, raw)).Distinct()];
+        if (all is not [{ } named])
         {
             return (sub.ToDisplay, plain, null);
         }

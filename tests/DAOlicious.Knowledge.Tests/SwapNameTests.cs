@@ -11,6 +11,10 @@ public class SwapNameTests
 
     private static readonly KnowledgeBase Kb = KnowledgeBase.Create(TestSighi.Load());
 
+    /// <summary>For a shown name that says how the food is coated; one that has lost it stands for "&lt;food&gt;, paniert".</summary>
+    private static SwapName? Named(string swap, string shown) =>
+        Kb.NameWithFood(swap, shown, shown.Contains("paniert", StringComparison.OrdinalIgnoreCase) ? shown : shown + ", paniert");
+
     [Theory]
     [InlineData("Panierte Schnitzel", "Glutenfrei panierte Schnitzel", "Schnitzel")]
     [InlineData("Paniertes Fischfilet", "Glutenfrei paniertes Fischfilet", "Fischfilet")]
@@ -40,7 +44,7 @@ public class SwapNameTests
     [InlineData("Huhn (frisch)", "Huhn mit glutenfreier Panade", "Huhn")]
     public void BreadedFood_IsNamed(string line, string german, string food)
     {
-        var name = Kb.NameWithFood(Breaded, line);
+        var name = Named(Breaded, line);
 
         Assert.Equal((german, food), (name?.German, name?.Food));
     }
@@ -55,6 +59,8 @@ public class SwapNameTests
     [InlineData("Glutenfreie Nuggets", "Nuggets aus Hähnchen", "Glutenfreie Nuggets aus Hähnchen")]
     [InlineData(Cake, "Zitronenkuchen vom Vortag", "Glutenfreier Zitronenkuchen")]
     [InlineData(Cake, "Veganer Schokokuchen", "Glutenfreier veganer Schokokuchen")]
+    [InlineData(Cake, "Zuckerfreier Apfelkuchen", "Glutenfreier zuckerfreier Apfelkuchen")]
+    [InlineData(Cake, "Trockener Kuchen", "Glutenfreier trockener Kuchen")]
     [InlineData(Cake, "Apfelkuchen mit Mürbeteig", "Glutenfreier Apfelkuchen")]
     [InlineData("Glutenfreie Torte", "Schwarzwälder Kirschtorte", "Glutenfreie Schwarzwälder Kirschtorte")]
     [InlineData("Glutenfreie Torte", "Obsttorten", "Glutenfreie Obsttorten")]
@@ -65,7 +71,7 @@ public class SwapNameTests
     [InlineData("Glutenfreie Nuggets", "Tofu-Nuggets", "Glutenfreie Tofu-Nuggets")]
     public void Bake_IsNamed_AndStandsWithItsKind(string swap, string line, string german)
     {
-        var name = Kb.NameWithFood(swap, line);
+        var name = Named(swap, line);
 
         Assert.Equal((german, swap), (name?.German, name?.ShelvedAs));
     }
@@ -76,7 +82,7 @@ public class SwapNameTests
     [InlineData(Cake, "Apfelkuchen", "Glutenfreier Apfelkuchen ohne Weizenstärke")]
     [InlineData(Cake, "Kuchen mit Äpfeln", "Glutenfreier Kuchen ohne Weizenstärke, mit Äpfeln")]
     public void WheatStarch_StaysInTheName(string swap, string line, string german) =>
-        Assert.Equal(german, Kb.NameWithFood(swap + WithoutStarch, line)?.German);
+        Assert.Equal(german, Named(swap + WithoutStarch, line)?.German);
 
     /// <summary>A name that holds the grain would contradict "glutenfrei"; a bare or joined one adds nothing to buy.</summary>
     [Theory]
@@ -86,10 +92,15 @@ public class SwapNameTests
     [InlineData(Breaded, "Salat mit Schnitzel, paniert")]
     [InlineData(Breaded, "Salat mit Fischstäbchen")]
     [InlineData(Breaded, "Salat auf paniertem Fisch")]
+    [InlineData(Breaded, "Salat an panierten Garnelen")]
+    [InlineData(Breaded, "Salat zu panierten Schnitzeln")]
+    [InlineData(Breaded, "Salat dazu panierte Garnelen")]
+    [InlineData(Breaded, "Für die Gäste panierte Schnitzel")]
     [InlineData(Breaded, "Panierte Seitanschnitzel")]
     [InlineData(Breaded, "Mehlpanierte Schnitzel")]
     [InlineData(Breaded, "Schnitzel und Kartoffeln")]
     [InlineData(Cake, "Kuchen")]
+    [InlineData(Cake, "Für die Gäste Kuchen")]
     [InlineData(Cake, "Kuchen ohne Ei")]
     [InlineData(Cake, "Kuchen vom Blech")]
     [InlineData(Cake, "Dinkelkuchen")]
@@ -103,7 +114,7 @@ public class SwapNameTests
     [InlineData("Glutenfreies Brot", "Walnussbrot")]
     [InlineData("Hafersahne", "Sahne")]
     public void PlainName_Stays(string swap, string line) =>
-        Assert.Null(Kb.NameWithFood(swap, line));
+        Assert.Null(Named(swap, line));
 
     /// <summary>A person's own "not tolerated" words are looked for in the shown name, so it must not name what is missing.</summary>
     [Theory]
@@ -116,7 +127,7 @@ public class SwapNameTests
             [new RecipeIngredient("1 " + line, line, null, StructuralRole.Defining)]);
         var named = flags.Select(f => f with
         {
-            Alternatives = [.. f.Candidates.Select(s => s with { ToDisplay = Kb.NameWithFood(s.ToDisplay, line)?.German ?? s.ToDisplay })],
+            Alternatives = [.. f.Candidates.Select(s => s with { ToDisplay = Named(s.ToDisplay, line)?.German ?? s.ToDisplay })],
         }).ToList();
 
         Assert.Equal(Verdict.Yellow, VerdictRule.Evaluate(flags, person).Verdict);

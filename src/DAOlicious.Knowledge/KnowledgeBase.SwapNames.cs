@@ -17,6 +17,8 @@ public sealed record SwapName(string German, string Food, string ShelvedAs);
 /// </summary>
 public sealed partial class KnowledgeBase
 {
+    private const string JoiningWords = "(?:mit|ohne|aus|vom|von|in|im|auf|an|am|nach|zu|dazu|zum|zur|für)";
+
     private const string WithoutStarch = " ohne Weizenstärke";
 
     /// <summary>
@@ -36,27 +38,31 @@ public sealed partial class KnowledgeBase
     /// <summary>
     /// The name of the swap <paramref name="toDisplay"/> for the line shown as <paramref name="food"/>; null
     /// when the plain name stays: another kind of swap, or a food that names the grain itself ("Dinkelkuchen").
+    /// <paramref name="raw"/> is the line as the recipe writes it: the shown name may have lost a second food.
     /// </summary>
-    public SwapName? NameWithFood(string toDisplay, string food)
+    public SwapName? NameWithFood(string toDisplay, string food, string raw)
     {
         ArgumentNullException.ThrowIfNull(toDisplay);
         ArgumentNullException.ThrowIfNull(food);
+        ArgumentNullException.ThrowIfNull(raw);
 
         var starch = toDisplay.EndsWith(WithoutStarch, StringComparison.Ordinal) ? WithoutStarch : string.Empty;
         var plain = toDisplay[..^starch.Length];
         food = food.Trim();
-        return food.Contains("glutenfrei", StringComparison.OrdinalIgnoreCase) ? null : NameOfPlain(plain, food, starch);
+        // "Für die Gäste Kuchen": an adjective does not fit in front of such a name.
+        return food.Contains("glutenfrei", StringComparison.OrdinalIgnoreCase) || LeadingPreposition().IsMatch(food) ? null : NameOfPlain(plain, food, raw, starch);
     }
 
-    private SwapName? NameOfPlain(string plain, string food, string starch) =>
-        plain == "Glutenfrei Paniertes" ? BreadedName(food, starch) : BakeName(plain, food, starch);
+    private SwapName? NameOfPlain(string plain, string food, string raw, string starch) =>
+        plain == "Glutenfrei Paniertes" ? BreadedName(food, raw, starch) : BakeName(plain, food, starch);
 
-    private SwapName? BreadedName(string line, string starch)
+    private SwapName? BreadedName(string line, string raw, string starch)
     {
         var (head, additions) = Parts(line);
         var breaded = BreadedWord().Match(head);
         // "Salat mit panierten Hähnchenstreifen": the coating is on the food behind "mit".
-        if (!breaded.Success && !IsBreaded(head) && additions.Any(CoatsAnotherFood))
+        if (!breaded.Success && !IsBreaded(head)
+            && (additions.Any(CoatsAnotherFood) || (!BreadedWord().IsMatch(line) && !additions.Any(a => Coating().IsMatch(a)) && !CoatsShownFood(raw, head))))
         {
             return null;
         }
@@ -166,8 +172,11 @@ public sealed partial class KnowledgeBase
     [GeneratedRegex(@"\s?\([^)]*\)?", RegexOptions.CultureInvariant)]
     private static partial Regex Bracket();
 
-    [GeneratedRegex(@"\s+(?=(?:mit|ohne|aus|vom|von|in|im|auf|nach|zum|zur|für)\s)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    [GeneratedRegex(@"\s+(?=" + JoiningWords + @"\s)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex AdditionStart();
+
+    [GeneratedRegex("^" + JoiningWords + @"\s", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex LeadingPreposition();
 
     /// <summary>"mit Äpfeln und | ohne Zucker" ends with a word that joins nothing any more.</summary>
     [GeneratedRegex(@"[\s,]+(?:und|oder|aber)$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
@@ -179,7 +188,7 @@ public sealed partial class KnowledgeBase
     [GeneratedRegex(@"^(?:aus|vom|von)\s", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex MadeOfFood();
 
-    [GeneratedRegex(@"^(?:mit|in|auf)\s", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    [GeneratedRegex(@"^(?:mit|in|auf|an|zu|dazu)\s", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex SecondFood();
 
     [GeneratedRegex(@"teig(?!\p{L})|\d|^aus\sde[mr]\s|^\p{L}+\s(?:der\s)?(?:dies\p{L}+|eigen\p{L}+|gestern|vor(?:tag|abend)|bäcker|konditor|metzger|blech|grill|ofen|markt|supermarkt|theke|haus)(?!\p{L})", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
@@ -193,6 +202,6 @@ public sealed partial class KnowledgeBase
     private static partial Regex LastState();
 
     /// <summary>Adjectives that a display name writes with a capital only because they come first. "Schwarzwälder" keeps its own.</summary>
-    [GeneratedRegex(@"^(?:vegan|vegetarisch|laktosefrei|klein|gro(?:ß|ss)|rund|frisch|saftig|gedeckt|gefüllt|warm|kalt|gebacken|tiefgekühlt|gekauft|fertig|hausgemacht|selbst ?ge(?:macht|backen))e[mnrs]?\s", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    [GeneratedRegex(@"^(?:vegan|vegetarisch|\p{L}+frei|trocken|klein|gro(?:ß|ss)|rund|frisch|saftig|gedeckt|gefüllt|warm|kalt|gebacken|tiefgekühlt|gekauft|fertig|hausgemacht|selbst ?ge(?:macht|backen))e[mnrs]?\s", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex LeadingAdjective();
 }
