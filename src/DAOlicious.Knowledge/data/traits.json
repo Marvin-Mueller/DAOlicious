@@ -3116,7 +3116,7 @@
     // ======================= Honey [PV] =======================
     { "key": "honig",       "match": "part",   "contains": ["Honey", "Fructose", "Salicylates"],
       "alternatives": [ { "toDisplay": "Ahornsirup", "context": "Any", "quality": "Equivalent", "fixes": ["Honey", "Fructose", "Salicylates"], "note": "Gleiche Menge, etwas flüssiger." } ] },
-    { "key": "honigmelone", "match": "part", "contains": ["RagweedPollenFoods"], "heatLabile": ["RagweedPollenFoods"] },
+    { "key": "honigmelone", "match": "part", "contains": ["RagweedPollenFoods"], "heatLabile": ["RagweedPollenFoods"], "allergensOpen": true },
     // Beeswax [GLZ]: a bee product like honey, so vegetarian but not vegan; none of the sugar of honey.
     { "key": "bienenwachs", "match": "part",   "contains": ["Honey"], "note": "Beeswax, E 901 [GLZ]",
       "alternatives": [ { "toDisplay": "Pflanzenbutter (Block)", "toCanonical": "pflanzenbutter", "context": "Any", "quality": "Acceptable", "fixes": ["Honey"], "note": "Zum Einfetten von Förmchen: schmelzen und dünn auspinseln." } ] },
