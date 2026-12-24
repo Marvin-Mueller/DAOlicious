@@ -20,8 +20,12 @@ public sealed class TraitLeadTests
             var words = TraitLeads.All
                 .SelectMany(l => t.Text(l.Words).Split(',', StringSplitOptions.TrimEntries)).ToList();
 
-            // The search asks for three letters; a word in two leads would show both lines.
+            // Shorter words mean too much; a word in two leads would show both lines. An entry that
+            // starts with "allergy" would show its line to everybody who types that word.
             Assert.All(words, w => Assert.True(w.Length >= 3, $"{lang.Code}: '{w}'"));
+            Assert.All(words, w => Assert.False(
+                w.StartsWith("allerg", StringComparison.OrdinalIgnoreCase) ||
+                w.StartsWith("alerg", StringComparison.OrdinalIgnoreCase), $"{lang.Code}: '{w}'"));
             Assert.Equal(words.Count, words.Distinct(StringComparer.OrdinalIgnoreCase).Count());
         }
     }
@@ -38,6 +42,15 @@ public sealed class TraitLeadTests
             Assert.False(string.IsNullOrWhiteSpace(l.Source));
             Assert.Equal("https", l.SourceUrl?.Scheme);
         });
+    }
+
+    [Fact]
+    public void Source_OpensInGerman_ForGermanAndDialects()
+    {
+        var mites = TraitLeads.All[0];
+
+        Assert.All(UiLanguage.All, lang => Assert.Equal(
+            lang.BaseLanguage == "de", mites.LinkFor(lang)!.Query.Contains("lang=de", StringComparison.Ordinal)));
     }
 
     [Fact]

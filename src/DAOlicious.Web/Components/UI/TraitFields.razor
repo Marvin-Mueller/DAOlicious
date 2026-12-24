@@ -56,7 +56,7 @@
             {
                 <p class="hint traits__lead" hidden data-trait-lead="@string.Join(' ', lead.Traits)" data-trait-words="@T.Text(lead.Words)">
                     @T.Text(lead.Why)
-                    @if (lead.SourceUrl is { } url)
+                    @if (lead.LinkFor(T.Language) is { } url)
                     {
                         <a class="traits__source" href="@url" target="_blank" rel="noopener noreferrer">@T["People.Allergies.Lead.Source", lead.Source ?? url.Host]</a>
                     }

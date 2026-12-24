@@ -28,7 +28,10 @@
     display: block;
     width: fit-content;
     padding-block: var(--space-1);
+    position: relative;
 }
+/* A finger-sized target without a gap to see; it ends before the chips below. */
+.traits__source::after { content: ""; position: absolute; inset: -0.5625rem 0; }
 .traits__none { margin-top: var(--space-2); }
 /* `display` rules above and in css/base/ beat the browser rule for [hidden]. */
 .traits [hidden] { display: none; }

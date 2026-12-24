@@ -12,11 +12,21 @@
         for (const box of document.querySelectorAll('[data-trait-search-box][hidden]')) box.hidden = false;
     }
 
-    // From the third letter on, and from the start of a word only: "ei" must not lead to feathers.
-    // "Katzenallergie" goes on after the word; short words ("cat") would then also match "catfish".
-    const leadsTo = (lead, query) => query.length >= 3 &&
-        lead.dataset.traitWords.split(',').map(fold).some(word =>
-            word.startsWith(query) || (word.length >= 5 && query.startsWith(word)));
+    // "Katzenallergie", "alergia al gato" and "allergic to cats" all become the food or animal and
+    // one word "allergy", so the words listed for a lead need no form for each way to say it.
+    const plain = s => fold(s).replace(/all?erg\p{L}*/gu, ' allergy ').match(/\p{L}+/gu) ?? [];
+
+    // A lead shows from the fourth letter of a listed word on ("mil" may still become "Milch"), or
+    // when all its words stand in the search as whole words: "cat allergy", but not "catfish". The
+    // word "allergy" alone meets nothing. Longer words may also go on ("Zeckenbisse").
+    function leadsTo(lead, query) {
+        const said = plain(query);
+        const typed = said.join(' ');
+        return lead.dataset.traitWords.split(',').map(plain).some(words =>
+            (typed.length >= 4 && words.join(' ').startsWith(typed)) ||
+            words.every(word => said.includes(word)) ||
+            (words.length === 1 && words[0].length >= 5 && said.some(word => word.startsWith(words[0]))));
+    }
 
     // Shows the lines of the leads a search meets and returns the traits they lead to.
     function showLeads(picker, query) {
