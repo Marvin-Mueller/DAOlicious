@@ -62,11 +62,11 @@ public sealed partial class KnowledgeBase
 
     /// <summary>
     /// "Milch, laktosefrei, mit oder ohne Sahne": the lactose left on the line is that of the cream, which no swap for the
-    /// milk settles. A swap that was only for the lactose goes.
+    /// milk settles. A swap that was only for the lactose goes, one that settles more ("Rohmilch") stays for the rest.
     /// </summary>
     private static Substitution? LeavingLactose(Substitution swap) => swap.Fixes switch
     {
-        { Lactose: true } when LactoseFreeWord().IsMatch(swap.ToDisplay) => null,
+        { Lactose: true, Histamine: false, Traits: FoodTraits.None } => null,
         { Lactose: true } fixes => swap with { Fixes = fixes with { Lactose = false } },
         _ => swap,
     };
@@ -80,13 +80,27 @@ public sealed partial class KnowledgeBase
 
     /// <summary>
     /// "Paneer und Ghee": nothing takes the lactose out of the paneer, so oil for the ghee does not settle the lactose of
-    /// the line, and neither does lactose-free vanilla ice next to chocolate ice.
+    /// the line, and neither does lactose-free vanilla ice next to chocolate ice. "Milch und Raclette" keeps the little
+    /// of the raclette: enough for a person who tolerates small amounts, not for one who avoids them.
     /// </summary>
-    private bool HasLactoseWithoutSwap(List<LineFood> sideBySide, TraitMatch line, CookingContext context) =>
-        sideBySide.Count > 1 && sideBySide.Exists(food =>
-            LookupProfile(food.Name, food.Text)?.Lactose.Load == LactoseLoad.High
-            && !IsLactoseFreeInLine(food.Name, line)
-            && !SingleSubstitutions(food.Name, food.Text, context).Any(s => s.Fixes is { Lactose: true }));
+    private Func<Substitution, Substitution?> LeavingLactoseWithoutSwap(List<LineFood> sideBySide, TraitMatch line, CookingContext context)
+    {
+        var dairy = sideBySide.Count < 2 ? [] : sideBySide
+            .Select(food => (Food: food, Lactose: LookupProfile(food.Name, food.Text)?.Lactose.Load ?? LactoseLoad.None))
+            .Where(x => x.Lactose > LactoseLoad.None && !IsLactoseFreeInLine(x.Food.Name, line))
+            .ToList();
+        var left = dairy
+            .Where(x => !SingleSubstitutions(x.Food.Name, x.Food.Text, context).Any(s => s.Fixes is { Lactose: true }))
+            .Select(x => x.Lactose)
+            .DefaultIfEmpty(LactoseLoad.None)
+            .Max();
+
+        return left == LactoseLoad.None ? swap => swap
+            : left == dairy.Max(x => x.Lactose) ? LeavingLactose
+            : swap => swap.Fixes is { Lactose: true } fixes
+                ? swap with { Fixes = fixes with { Brings = (fixes.Brings ?? IngredientLoad.Harmless).Combine(IngredientLoad.Harmless with { Lactose = left }) } }
+                : swap;
+    }
 
     /// <summary>The entry as each food of the line has it.</summary>
     private static List<TraitEntry> InLine(TraitEntry entry, TraitMatch line) => [.. line.EntriesInLine.Where(e => e.Key == entry.Key)];

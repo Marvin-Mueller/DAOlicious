@@ -91,4 +91,59 @@ public class MilkFreeCheeseSwapTests
     [InlineData("burrata und tomaten", "Laktosefreie Burrata")]
     public void Swap_KeepsSettlingTheLactose_NextToFoodsThatHaveOne(string line, string expected) =>
         Assert.Contains(Kb.FindAll(line, line, CookingContext.Any), s => s.ToDisplay == expected && s.Fixes is { Lactose: true });
+
+    [Theory]
+    [InlineData("ghee und raclette")]
+    [InlineData("camembert und appenzeller")]
+    [InlineData("halloumi und manchego")]
+    [InlineData("butter und raclette")]
+    public void Swap_DoesNotSettleTheLittleLactoseOfACheeseWithoutASwap(string line) =>
+        Assert.DoesNotContain(Kb.FindAll(line, line, CookingContext.Any), s => s.Fixes is { Lactose: true });
+
+    [Theory]
+    [InlineData("milch und raclette", "Laktosefreie Milch")]
+    [InlineData("mozzarella und manchego", "Laktosefreier Mozzarella")]
+    [InlineData("vanilleeis und raclette", "Veganes Vanilleeis")]
+    public void Swap_TakesOutTheHighLactose_AndLeavesTheLittleOfTheCheese(string line, string swap)
+    {
+        var fixes = Assert.Single(Kb.FindAll(line, line, CookingContext.Any), s => s.ToDisplay == swap).Fixes!;
+
+        Assert.True(fixes.Lactose);
+        Assert.Equal(LactoseLoad.Low, fixes.Brings?.Lactose);
+    }
+
+    [Fact]
+    public void Swap_KeepsWhatElseItFixes_NextToAFoodWithoutALactoseSwap()
+    {
+        const string Line = "rohmilch und paneer";
+        var own = Kb.FindAll("rohmilch", "rohmilch", CookingContext.Any).Where(s => s.Fixes is { Lactose: true, Histamine: true });
+        var beside = Kb.FindAll(Line, Line, CookingContext.Any);
+
+        Assert.All(own, s => Assert.Contains(beside, b => b.ToDisplay == s.ToDisplay && b.Fixes is { Histamine: true, Lactose: false }));
+        Assert.NotEmpty(own);
+    }
+
+    [Fact]
+    public void CrumbledTofu_ForCottageCheese_IsRatedNoMilderThanTofu()
+    {
+        var swap = Assert.Single(MilkFree("hüttenkäse", CookingContext.Any), s => s.ToDisplay == "Tofu mit Sojajoghurt");
+        var own = Kb.LookupProfile(swap.Fixes!.SubstituteKey!, swap.ToDisplay)!;
+        var tofu = Kb.LookupProfile("tofu", "tofu")!;
+
+        Assert.True(own.Histamine.Class >= tofu.Histamine.Class);
+        Assert.True((own.Contains | own.MayContain).HasFlag(tofu.Contains | FoodTraits.Gos));
+    }
+
+    [Theory]
+    [InlineData("parmesan")]
+    [InlineData("pecorino")]
+    [InlineData("sbrinz")]
+    public void VegetarianHardCheese_MayHoldEgg(string ingredient)
+    {
+        var swap = Assert.Single(Kb.FindAll(ingredient, ingredient, CookingContext.Any), s => s.ToDisplay.StartsWith("Vegetarischer Hartkäse", StringComparison.Ordinal));
+        var own = Kb.LookupProfile(swap.Fixes!.SubstituteKey!, swap.ToDisplay)!;
+
+        Assert.True(own.MayContain.HasFlag(FoodTraits.Egg));
+        Assert.False((own.Contains | own.MayContain).HasFlag(FoodTraits.AnimalRennet));
+    }
 }

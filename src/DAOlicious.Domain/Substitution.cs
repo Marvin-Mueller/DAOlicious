@@ -113,7 +113,8 @@ public sealed record SubstitutionFixes(
 
     /// <summary>
     /// A load the substitute has in this line on top of its own: the celery of "Gurken (mit Sellerie) oder
-    /// Tomaten" when the gherkins are picked. Null when the line says nothing more of it.
+    /// Tomaten" when the gherkins are picked, or the little lactose of the raclette next to a swapped milk.
+    /// Null when the line says nothing more of it.
     /// </summary>
     public IngredientLoad? Brings { get; init; }
 }

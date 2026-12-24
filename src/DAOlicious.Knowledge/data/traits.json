@@ -2166,15 +2166,16 @@
     { "key": "labaneh",     "match": "prefix", "contains": ["Milk"], "lactose": "High", "alternativesOf": "frischkaese" },
     { "key": "huettenkaese","match": "part",   "contains": ["Milk"], "may": ["AnimalRennet"], "lactose": "High",
       "alternatives": [
-        { "toDisplay": "Tofu mit Sojajoghurt", "toCanonical": "sojajoghurt", "context": "Any", "quality": "Noticeable", "fixes": ["Milk", "Lactose", "AnimalRennet"], "note": "Festen Tofu fein zerbröseln und mit etwas Sojajoghurt und Salz verrühren (rund 150 g Joghurt auf 400 g Tofu)." } ] },
+        { "toDisplay": "Tofu mit Sojajoghurt", "toCanonical": "tofu mit sojajoghurt", "context": "Any", "quality": "Noticeable", "fixes": ["Milk", "Lactose", "AnimalRennet"], "note": "Festen Tofu fein zerbröseln und mit etwas Sojajoghurt und Salz verrühren (rund 150 g Joghurt auf 400 g Tofu)." } ] },
     { "key": "schichtkaese","match": "part",   "contains": ["Milk"], "lactose": "High" },
     { "key": "leberkaese",  "match": "part", "meatForm": true,   "contains": ["Meat"], "may": ["Pork"], "note": "Sausage meat, not cheese" },
     { "key": "fleischkaese","match": "part", "meatForm": true,   "contains": ["Meat"], "may": ["Pork"] },
     { "key": "parmesan",    "match": "part",   "contains": ["Milk", "AnimalRennet"], "lactose": "Low", "note": "Parmigiano Reggiano PDO: calf rennet required [PDO]",
       "alternatives": [
-        { "toDisplay": "Vegetarischer Hartkäse (mikrobielles Lab)", "toCanonical": "hartkäse", "context": "Any", "quality": "Equivalent", "fixes": ["AnimalRennet"], "note": "Italienischer Hartkäse ohne tierisches Lab." },
+        { "toDisplay": "Vegetarischer Hartkäse (mikrobielles Lab)", "toCanonical": "vegetarischer hartkäse", "context": "Any", "quality": "Equivalent", "fixes": ["AnimalRennet"], "note": "Italienischer Hartkäse ohne tierisches Lab." },
         { "toDisplay": "Hefeflocken", "toCanonical": "hefeflocken", "context": "RawTopping", "quality": "Noticeable", "fixes": ["Milk", "Lactose", "AnimalRennet"], "note": "Würzig-käsig zum Bestreuen." },
         { "toDisplay": "Hefeflocken auf Melassebasis", "toCanonical": "hefeflocken auf melassebasis", "context": "RawTopping", "quality": "Noticeable", "fixes": ["Milk", "Lactose", "AnimalRennet"], "note": "Würzig-käsig zum Bestreuen. Ohne Getreide hergestellt; Etikett prüfen." } ] },
+    { "key": "vegetarischer hartkaese", "match": "part", "contains": ["Milk"], "may": ["Egg"], "lactose": "Low", "note": "Microbial rennet; may be ripened with lysozyme from egg like Grana Padano [PDO]" },
     { "key": "parmigiano",  "match": "part",   "contains": ["Milk", "AnimalRennet"], "lactose": "Low", "alternativesOf": "parmesan" },
     { "key": "grana",       "match": "word",   "contains": ["Milk", "AnimalRennet", "Egg"], "lactose": "Low", "note": "Grana Padano: calf rennet and lysozyme from egg [PDO]",
       "alternatives": [

@@ -98,7 +98,9 @@ public sealed partial class KnowledgeBase
             .Select(s => s with { FromCanonical = canonicalName })
             .Concat(fromTraits);
 
-        List<Substitution> candidates = [.. (HasLactoseWithoutSwap(sideBySide, match, context) ? own.Select(LeavingLactose).OfType<Substitution>() : own)
+        List<Substitution> candidates = [.. own
+            .Select(LeavingLactoseWithoutSwap(sideBySide, match, context))
+            .OfType<Substitution>()
             .Concat(labelCheck)
             .DistinctBy(s => s.ToDisplay, StringComparer.OrdinalIgnoreCase)
             .OrderBy(s => (int)s.Quality)
