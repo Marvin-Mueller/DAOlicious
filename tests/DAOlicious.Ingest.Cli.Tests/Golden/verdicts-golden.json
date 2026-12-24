@@ -396,6 +396,7 @@
         "Lentil": "Yellow: Gemüse (alle übrigen, frisch oder tiefgekühlt) (check label)",
         "Chickpea": "Yellow: Gemüse (alle übrigen, frisch oder tiefgekühlt) (check label)",
         "Bean": "Yellow: Gemüse (alle übrigen, frisch oder tiefgekühlt) (check label)",
+        "RagweedPollenFoods": "Yellow: Gemüse (alle übrigen, frisch oder tiefgekühlt) (check label)",
         "Legumes": "Yellow: Gemüse (alle übrigen, frisch oder tiefgekühlt) (check label)",
         "Nightshades": "Yellow: Gemüse (alle übrigen, frisch oder tiefgekühlt) (check label)",
         "PollenFoods": "Yellow: Gemüse (alle übrigen, frisch oder tiefgekühlt) (check label)",
@@ -545,6 +546,7 @@
         "Lentil": "Yellow: Gemüse (alle übrigen, frisch oder tiefgekühlt) (check label)",
         "Chickpea": "Yellow: Gemüse (alle übrigen, frisch oder tiefgekühlt) (check label)",
         "Bean": "Yellow: Gemüse (alle übrigen, frisch oder tiefgekühlt) (check label)",
+        "RagweedPollenFoods": "Yellow: Gemüse (alle übrigen, frisch oder tiefgekühlt) (check label)",
         "Legumes": "Yellow: Gemüse (alle übrigen, frisch oder tiefgekühlt) (check label)",
         "Nightshades": "Yellow: Kartoffeln → Süsskartoffel, Gemüse (alle übrigen, frisch oder tiefgekühlt) (check label)",
         "PollenFoods": "Yellow: Gemüse (alle übrigen, frisch oder tiefgekühlt) (check label)",
@@ -781,10 +783,10 @@
         }
       ],
       "expected": {
-        "default": "Yellow (uncertain): Sojasauce, Sesamöl",
-        "histamine": "Yellow (uncertain): Sojasauce, Sesamöl",
-        "histamine-not-fresh": "Yellow (uncertain): Sojasauce, Sesamöl",
-        "histamine-avoid-only": "Yellow (uncertain): Sojasauce, Sesamöl",
+        "default": "Yellow (uncertain): Erdnussbutter, Sojasauce, Sesamöl",
+        "histamine": "Yellow (uncertain): Erdnussbutter, Sojasauce, Sesamöl",
+        "histamine-not-fresh": "Yellow (uncertain): Erdnussbutter, Sojasauce, Sesamöl",
+        "histamine-avoid-only": "Yellow (uncertain): Erdnussbutter, Sojasauce, Sesamöl",
         "lactose": "Green",
         "lactose-strict": "Green",
         "vegetarian": "Green",
@@ -792,7 +794,7 @@
         "gluten": "Yellow: Mie-Nudeln → Glutenfreie Nudeln, Sojasauce → Tamari ohne Weizen",
         "default+vegan": "Yellow: Mie-Nudeln (check label)",
         "fructans-small-fine": "Yellow: Mie-Nudeln → Glutenfreie Nudeln",
-        "own-experience": "Yellow (uncertain): Sojasauce, Sesamöl",
+        "own-experience": "Yellow (uncertain): Erdnussbutter, Sojasauce, Sesamöl",
         "household": "Yellow: Mie-Nudeln → Glutenfreie Nudeln, Erdnussbutter → Sonnenblumenkernmus, Sojasauce → Tamari ohne Weizen"
       },
       "avoid": {
@@ -882,8 +884,9 @@
       "avoid": {
         "Soy": "Red: Tofu (no substitute)",
         "Nickel": "Red: Tofu (no substitute)",
+        "RagweedPollenFoods": "Yellow: Zucchini (omit)",
         "Legumes": "Red: Tofu (no substitute)",
-        "PollenFoods": "Red: Tofu (no substitute)",
+        "PollenFoods": "Red: Tofu (no substitute), Zucchini (omit)",
         "BirchPollenFoods": "Red: Tofu (no substitute)"
       }
     },
@@ -3350,7 +3353,9 @@
       "avoid": {
         "Gluten": "Red: Haferflocken (no substitute)",
         "Nickel": "Red: Haferflocken (no substitute)",
-        "LatexFruits": "Yellow: Banane → Heidelbeeren, Kiwi → Rote Johannisbeeren"
+        "LatexFruits": "Yellow: Banane → Heidelbeeren, Kiwi → Rote Johannisbeeren",
+        "RagweedPollenFoods": "Yellow: Banane → Heidelbeeren",
+        "PollenFoods": "Yellow: Banane → Heidelbeeren"
       }
     },
     {

@@ -152,6 +152,7 @@ public sealed partial class SighiProfileRepository
             ("sahne", ["vollrahm", "halbrahm", "doppelrahm", "kaffeerahm", "saucenhalbrahm", "schlagrahm"]),
             ("sauerrahm", ["saurer halbrahm", "saurer rahm", "sauerhalbrahm"]),
             ("angesäuerte buttermilch", ["buttermilch"]),
+            ("brühe", ["broth"]),
             ("joghurt", ["jogurt"]),
             ("butter", ["butterflöckli", "butterflocken"]),
             ("ziegenfrischkäse", ["ziegen-frischkäse"]),

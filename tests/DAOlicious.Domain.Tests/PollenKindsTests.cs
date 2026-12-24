@@ -1,7 +1,7 @@
 namespace DAOlicious.Domain.Tests;
 
 /// <summary>
-/// Pollen food syndrome (ADR 0071, stage 1): birch, grass and mugwort under "pollen allergy,
+/// Pollen food syndrome (ADR 0071, stage 1): birch, grass, mugwort and ragweed under "pollen allergy,
 /// kind unknown", and the kinds that follow from celery, hazelnut and peanut.
 /// </summary>
 public class PollenKindsTests
