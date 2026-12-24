@@ -41,8 +41,8 @@ public sealed partial class KnowledgeBase
         string[] words = [.. Words().Matches(alternative).Select(w => w.Value)];
         // The shortest run of words that is a food: "schmand", but "crème fraîche" as a whole.
         var (start, end) = Enumerable.Range(1, words.Length)
-            .SelectMany(length => Enumerable.Range(0, words.Length - length + 1).Select(from => (from, from + length)))
-            .FirstOrDefault(run => Known(string.Join(' ', words[run.Item1..run.Item2])));
+            .SelectMany(length => Enumerable.Range(0, words.Length - length + 1).Select(from => (Start: from, End: from + length)))
+            .FirstOrDefault(run => Known(string.Join(' ', words[run.Start..run.End])));
         return end > 0
             && words[..start].All(w => SaysHow(w) || Attributive().IsMatch(w))
             && words[end..].All(SaysHow)
