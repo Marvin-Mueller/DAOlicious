@@ -275,7 +275,9 @@ class _Foods:
                 return
             if not name or _ONLY_PURPOSE_RE.fullmatch(piece):
                 return
-            foods.append(piece)
+            # "geräucherte, feine forelle" is no fresh trout.
+            kept = [] if foods else filter(_is_kept, self._openings)
+            foods.append(" ".join([*kept, piece]))
         elif is_lactose_free_kind(name, self._name_of(foods[-1]), self._name_of):
             foods[-1] = piece
         elif not _SHARE_OF_FRONT_RE.match(unmarked) and _names_a_food(
@@ -331,16 +333,16 @@ class _Foods:
         # Pistazien").
         if self._has_capitals and self._openings[0][0].islower():
             unread = []
-        elif all(map(_only_describes, notes)) and not _says_more(", ".join(notes)):
-            unread = [part for part in self._openings if _says_more(part)]
+        elif all(map(_only_describes, notes)) and not PRESERVED_RE.search(", ".join(notes)):
+            unread = [part for part in self._openings if HOLDS_MORE_RE.search(part)]
         else:
             unread = self._openings
         return _AND.join(dict.fromkeys([*map(str.lower, unread), " oder ".join(names)]))
 
 
-def _says_more(words: str) -> bool:
-    """ "geräucherte" and "gefüllte": the food is another one than its name says."""
-    return any(pattern.search(words) for pattern in (PRESERVED_RE, HOLDS_MORE_RE))
+def _is_kept(state: str) -> bool:
+    """ "geräucherte", never "gesalzene": salted nuts or butter are no other food."""
+    return PRESERVED_RE.search(state) is not None and "salz" not in state.lower()
 
 
 def _without_opening(part: str, name_of: Callable[[str], str], *, is_first: bool) -> str:

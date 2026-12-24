@@ -40,6 +40,11 @@ from daolicious_ingest.structural_role import build_ingredient_signals
         # Typed small, the comma rule would name the line after its adjective.
         ("säuerliche, feste äpfel", "feste äpfel"),
         ("reife, eingelegte gurken", "eingelegte gurken"),
+        # Smoked or dried it is another food, so that word stays with it.
+        ("geräucherte, feine forelle", "geräucherte feine forelle"),
+        ("2 geräucherte, feine Forellen", "geräucherte feine forellen"),
+        ("Getrocknete, reife Tomaten, Salz", "getrocknete reife tomaten und salz"),
+        ("ungesalzene, weiche butter", "weiche butter"),
         # Dried tomatoes are an entry of their own, whoever dried them.
         ("tomaten, sonnengetrocknet, mehl", "getrocknete tomaten und mehl"),
         ("Tomaten, sonnengetrocknet", "getrocknete tomaten"),
@@ -65,7 +70,7 @@ def test_describing_words_are_no_food(line: str, name: str) -> None:
     [
         ("rindfleisch, sonnengetrocknet, salz", "sonnengetrocknet"),
         ("sonnengetrocknete, zarte fische, salz", "sonnengetrocknete"),
-        ("geräucherte, feine forelle", "geräucherte"),
+        ("gesalzene, feine fische", "gesalzene"),
         ("kleine, feste gurken, eingelegt in essig", "kleine"),
         # No entry of their own as dried tomatoes have one.
         ("kirschtomaten, sonnengetrocknet, mehl", "sonnengetrocknet"),
@@ -86,7 +91,7 @@ def test_a_word_for_another_food_never_goes_silently(line: str, word: str) -> No
 @pytest.mark.parametrize(
     ("line", "food"),
     [
-        ("geräucherte, feine forelle", "forelle"),
+        ("gesalzene, feine fische", "fische"),
         ("kleine, feste gurken, eingelegt in essig", "gurken"),
         ("Gefüllte, frische Nudeln", "nudeln"),
     ],
@@ -152,6 +157,6 @@ def test_a_colour_of_another_food_is_no_beer(line: str) -> None:
 
 def test_the_steps_may_name_the_beer_by_its_colour() -> None:
     beer = parse_ingredient("1 Flasche Helles")
-    steps = "Braten anbraten. Helles angiessen. Mit Helles begiessen."
+    steps = "braten anbraten. helles angiessen. mit helles begiessen."
     signals = build_ingredient_signals(beer, 1, 3, 1500.0, "Schweinebraten", steps)
     assert signals.step_mention_ratio == pytest.approx(2 / 3)

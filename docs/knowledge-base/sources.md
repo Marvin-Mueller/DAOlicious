@@ -329,12 +329,16 @@ is always a food of the list, without its heading ("Für die Sauce: Tomaten, Rah
 rahm"): a note needs a food in front of it. Only listed describing words ("sehr reife",
 `describing_words.py`) and a bare purpose ("Für die Form") are skipped there. A line typed without
 capitals follows the same rules: an unknown word that is not listed as describing is a food with a
-gap ("zwiebeln, sauerkraut, salz"). A way of keeping food ("sonnengetrocknet", "geräucherte") is never
-dropped as a description where the kept food has no name of its own, so the gap stays; so do
-"gefüllte" and "gemischte" in front, which leave open what else is in it. A describing word with
-"-es" ("gewürfeltes") only counts in front of a food it fits ("gewürfeltes, frisches Brot"), alone it
-is a food with a gap. A beer named by its colour alone
-("1 Flasche Helles", "Zwiebeln, Dunkles") is written out as "Helles Bier" first (`beer_names.py`). "laktosefrei", "vegan" and
+gap ("zwiebeln, sauerkraut, salz"). Describing words in front of the
+only food go, with a capital too ("Säuerliche, feste Äpfel" is "feste äpfel"). A way of keeping food
+is never dropped as a description: in front it stays with the food ("geräucherte, feine Forelle"),
+behind it leaves a gap where the kept food has no name of its own ("kirschtomaten,
+sonnengetrocknet"). "Gefüllte", "gemischte" and "gesalzene" in front leave a gap too, because it is
+open what else is in it. A word with "-es" ("gewürfeltes") only describes in front of a food it fits
+("gewürfeltes, frisches Brot"); alone it is a food with a gap. A beer named by its colour alone
+("1 Flasche Helles", "Zwiebeln, Dunkles") is written out as "Helles Bier" first (`beer_names.py`),
+but "Mehl, helles" and "Helles oder dunkles Mehl" are flour.
+"laktosefrei", "vegan" and
 "pflanzlich" behind a food move into its name ("Rahm, laktosefrei, Zucker" is "laktosefrei rahm und
 zucker"), so they hold for that food and not for the others; such a note alone makes no list of a
 choice ("Milch (laktosefrei) oder Haferdrink"). Histamine is looked up without "laktosefrei"

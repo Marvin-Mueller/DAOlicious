@@ -75,8 +75,10 @@ PRESERVED_RE = re.compile(
     r"|eingelegt|eingemacht|konserv",
     re.IGNORECASE,
 )
-# Words that say another food is in it, without naming it: "gefüllte, frische Nudeln".
-HOLDS_MORE_RE = re.compile(r"gefüllt|gemischt|gemixt|gewürzt|bestäubt", re.IGNORECASE)
+# Words that say more is in it than the name: "gefüllte, frische Nudeln", "gesalzene, feine Fische".
+HOLDS_MORE_RE = re.compile(
+    r"gefüllt|gemischt|gemixt|gewürzt|bestäubt|(?<!un)gesalzen", re.IGNORECASE
+)
 _ADVERBS = """
     sehr extra leicht etwas eher nicht zu davon dazu evtl eventuell ca und oder längs quer
 """
