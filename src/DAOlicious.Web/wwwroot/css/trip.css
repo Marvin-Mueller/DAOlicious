@@ -51,3 +51,7 @@
 .trip-route__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
 .trip-route__actions .btn { min-height: var(--tap-min); }
 .market-section__cost { white-space: nowrap; }
+
+/* "Open the list by itself in the shop" (InStoreOffer): the last thing on the trip card. */
+.in-store[hidden] { display: none; }
+.in-store__done > * { margin: var(--space-2) 0 0; }

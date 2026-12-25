@@ -3,7 +3,7 @@
    state of each permission hidden except "Unbekannt", and js/permissions.js shows the right one
    (Permissions API where it exists, Notification.permission for notifications) and follows
    changes while the page is open. Nothing here asks for a permission: the features ask when
-   they are used. *@
+   they are used; only switching on "list opens in the shop" is such a use itself. *@
 <SettingsSheet Id="@Id" Title="@T["Permissions.Title"]">
     <p class="hint">@T["Permissions.Lead"]</p>
     <ul class="list permissions">
@@ -23,6 +23,18 @@
                 </span>
             </li>
         }
+        @* No state here: Safari says "not asked yet" for the location also where it is allowed. The
+           switch is this device's own choice (js/in-store.js) and the way to end it. *@
+        <li>
+            <label class="toggle" for="in-store-switch" data-testid="permission-geolocation">
+                <span class="toggle__text">
+                    <span>@T["InStore.Switch"]</span>
+                    <span class="toggle__hint">@T["InStore.Use"]</span>
+                </span>
+                <input type="checkbox" role="switch" class="switch" id="in-store-switch" data-in-store-switch
+                       data-error="@T["Markets.GeoError"]" data-error-hint="@T["Markets.GeoError.Text"]" />
+            </label>
+        </li>
     </ul>
     <div class="permissions__change">
         <p class="settings__label">@T["Permissions.Change"]</p>

@@ -273,6 +273,7 @@ public static class ShoppingEndpoints
         _ = app.MapShoppingMarketEndpoints();
         // The walk learnt from ticks, aisles written down (ADR 0079).
         _ = app.MapShoppingWalkEndpoints();
+        _ = app.MapShoppingArrivalEndpoints();
         return app.MapShoppingTogetherEndpoints();
     }
 }

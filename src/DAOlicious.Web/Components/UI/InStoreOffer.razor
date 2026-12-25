@@ -1,0 +1,12 @@
+@* On the trip card, while somebody shops at a market they chose by hand: from now on the list can
+   open by itself there (docs/features/in-store.md). js/in-store.js shows the button only where this
+   device can tell its location and has not switched it on; the system asks for the location
+   on the tap, never before. Afterwards the card says what happens now, until the page changes. *@
+<button type="button" class="btn btn--quiet btn--sm in-store" data-in-store-offer hidden
+        data-error="@T["Markets.GeoError"]" data-error-hint="@T["Markets.GeoError.Text"]">
+    <Icon Name="locate" />@T["InStore.Offer"]
+</button>
+<div class="in-store__done" role="status" data-in-store-done>
+    <p class="hint" data-in-store-text hidden>@T["InStore.Done"]</p>
+    <p class="hint" data-in-store-iphone hidden>@T["InStore.Iphone"]</p>
+</div>
