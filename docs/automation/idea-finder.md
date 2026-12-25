@@ -217,7 +217,7 @@ fit stage and no developer run before the maintainer has picked.
 an ideas PR. A picked idea becomes a maintainer wish that starts with its fit stage ("Fit stage
 first" in section 2), unless a manual thread already builds it; then it belongs under "In progress".
 The parking rule for breadth (section 4) does not apply to it. An idea that was not picked stays
-in the list as "not picked" and is **not** rejected; it goes to `rejected.md` only when the
+in the list as "not picked" (or "later", when the maintainer says so) and is **not** rejected; it goes to `rejected.md` only when the
 maintainer says so.
 
 ## 3. Score (score, visible in the backlog)
