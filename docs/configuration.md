@@ -53,7 +53,7 @@ All under `Daolicious:Ingest`, bound to `RecipeImportOptions` (`Import/RecipeImp
 | `RefreshTimeoutSeconds` | `600` | Batch re-rating and translation. |
 | `ReevaluateOnStartup` | unset (production only) | Re-rate recipes, scanned products and label photos rated with older rules after a start. |
 | `ReevaluateDelaySeconds` | `60` | Wait after the start before that job runs. |
-| `ExtractTimeoutSeconds` | `150` | Reading a photo, PDF or text into a draft with Claude. |
+| `ExtractTimeoutSeconds` | `200` | Reading a photo, PDF or text into a draft with Claude, or drafting a recipe. |
 | `MenuReadTimeoutSeconds` | `660` | Reading a menu photo when eating out. |
 | `ProductTimeoutSeconds` | `45` | Looking up one scanned product. |
 

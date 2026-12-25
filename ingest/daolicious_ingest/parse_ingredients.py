@@ -38,6 +38,7 @@ from daolicious_ingest.comma_lists import listed_foods
 from daolicious_ingest.either_or import join_choice, names_one_food
 from daolicious_ingest.ice_cream import flavoured_ice
 from daolicious_ingest.joining_words import joined_with_und
+from daolicious_ingest.kinds_behind import without_cut_behind_meat
 from daolicious_ingest.lactose_free_notes import (
     mark_lactose_free,
 )
@@ -203,7 +204,7 @@ def _parse(line: str) -> ParsedIngredient:
     counted = remainder
     amount, unit, remainder = take_amount(counted)
     remainder = without_purpose_in_front_of_food(remainder)
-    written = remainder
+    written = without_cut_behind_meat(remainder)
     joined = joined_with_und(written)
     remainder = forms_out_of_brackets(write_out_colours(write_out(joined)))
     remainder = without_own_amounts(remainder, _name_of)

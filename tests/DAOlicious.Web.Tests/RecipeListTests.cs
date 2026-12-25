@@ -188,7 +188,15 @@ public sealed partial class RecipeListEndpointTests : IDisposable
     private async Task<string[]> TitlesAsync(string url)
     {
         var html = await Client.GetStringAsync(new Uri(url, UriKind.Relative));
-        return [.. TitlePattern().Matches(html).Select(m => m.Groups[1].Value)];
+        // Only the list itself: the cookbook's card above it and the add sheet behind it have rows too.
+        var list = html.IndexOf("data-results", StringComparison.Ordinal);
+        if (list < 0)
+        {
+            return [];
+        }
+
+        var sheet = html.IndexOf("id=\"add-recipe\"", list, StringComparison.Ordinal);
+        return [.. TitlePattern().Matches(html[list..sheet]).Select(m => m.Groups[1].Value)];
     }
 
     [Fact]

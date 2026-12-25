@@ -59,17 +59,27 @@ else
             <input type="hidden" name="@TodayKey" value="true" />
             <input type="hidden" name="returnUrl" value="@BackLink" />
         }
-        @Fields(_person?.Name ?? "", _person?.Settings ?? IntoleranceSettings.Default, _person?.Dislikes ?? [])
+        @Fields(_shown.Name, _shown.Settings, _shown.Dislikes ?? [])
         <div class="person-form__footer">
-            <button type="submit" class="btn btn--primary">@(IsNew ? T["People.Add"] : T["Common.Save"])</button>
+            <button type="submit" class="btn btn--primary" data-asks-restrictions="@Asks">@(IsNew ? T["People.Add"] : T["Common.Save"])</button>
         </div>
+        @if (Asks)
+        {
+            @* Nothing chosen is either true or forgotten, and forgotten would rate everything green: ask once.
+               The answer can land where the button just was: settings-sheets.js holds it for a moment. *@
+            <input type="hidden" name="@AskedKey" value="true" />
+            <div class="person-form__ask" data-no-restrictions hidden="@(_draft is null)">
+                <Notice Kind="warn">@T["People.Unrestricted.Ask"]</Notice>
+                <button type="submit" name="@UnrestrictedKey" value="true" class="btn btn--secondary">@T["People.Summary.None"]</button>
+            </div>
+        }
     </form>
     @if (_person is not null)
     {
         @* Background to what they avoid (ADR 0041), after the form so a tap never drops unsaved
            changes; from the saved settings. *@
         <ArticleLinks Topics="@DAOlicious.Web.Articles.ArticleTopics.ForSettings([_person.Settings])" Class="person-form__articles" />
-        @if (FoodOverviewPage.IsUseful(_person.Settings))
+        @if (_person.Settings.HasRestrictions())
         {
             <a href="@FoodOverviewPage.Url(_person.Id)" class="row row--compact person-form__card" data-tour="person-foods">
                 <span class="row__body"><span class="row__title">@T["Foods.Title", _person.Name]</span></span>
@@ -105,6 +115,18 @@ else
     /// <summary>Query key and form field: the new person joins "Today for" and the reader goes back there.</summary>
     internal const string TodayKey = "today";
 
+    /// <summary>Form field of a page that asks: a person without any restriction needs the answer <see cref="UnrestrictedKey"/>.</summary>
+    internal const string AskedKey = "restrictionsAsked";
+
+    /// <summary>The answer "Keine Einschränkungen".</summary>
+    internal const string UnrestrictedKey = "unrestricted";
+
+    /// <summary>Query key of the page a new account lands on.</summary>
+    internal const string WelcomeKey = "welcome";
+
+    /// <summary>Where a person first says what they avoid: nothing chosen there may just be forgotten.</summary>
+    private bool Asks => IsNew || (IsMe && Welcome);
+
     [SupplyParameterFromQuery(Name = TodayKey)] private string? TodayParam { get; set; }
 
     [SupplyParameterFromQuery(Name = "returnUrl")] private string? ReturnUrlParam { get; set; }
@@ -118,7 +140,7 @@ else
     private bool IsAgent => HttpContext is { } ctx && DAOlicious.Web.Security.AgentAccessMiddleware.IsAgent(ctx);
 
     /// <summary>First sign-in with a new passkey lands here (AccountEndpoints.WelcomePath).</summary>
-    [SupplyParameterFromQuery(Name = "welcome")] private string? WelcomeParam { get; set; }
+    [SupplyParameterFromQuery(Name = WelcomeKey)] private string? WelcomeParam { get; set; }
 
     /// <summary>The account was just linked to this person under "Zugang".</summary>
     [SupplyParameterFromQuery(Name = "person")] private string? LinkedParam { get; set; }
@@ -152,6 +174,15 @@ else
     private bool IsMe => _person is not null && _person.Id == DAOlicious.Web.Accounts.SignedIn.PersonId(HttpContext);
 
     private PersonProfile? _person;
+
+    /// <summary>Filled in before the question came up without script; null while it is closed.</summary>
+    private PersonDraft? _draft;
+
+    /// <summary>What the form shows: the draft, the stored person or an empty new one.</summary>
+    private PersonProfile _shown = NewPerson;
+
+    private static readonly PersonProfile NewPerson = new("", "", IntoleranceSettings.Unrestricted);
+
     private string _formKey = "";
     private int _count;
     private string _title = "";
@@ -167,11 +198,14 @@ else
         var all = Store.GetAll();
         _count = all.Count;
         _person = IsNew ? null : all.FirstOrDefault(p => p.Id == Id);
+        _draft = Asks ? PersonDraft.Read(HttpContext?.Request.Query, _person) : null;
+        _shown = _draft?.Person ?? _person ?? NewPerson;
         _title = IsNew ? T["People.Add"] : _person?.Name ?? T["People.NotFound"];
         _suggestions = _person is null && !IsNew ? [] : Recipes.IngredientNames();
         // Someone added for today is mostly a visitor and must not count on later days by accident.
         _inHousehold = _person is null ? !ForToday : Groups.InHousehold(_person.Id, all);
         _lastInHousehold = _inHousehold && _person is not null && all.Count(p => p.Guest is null && Groups.InHousehold(p.Id, all)) == 1;
+        _inHousehold = _draft?.InHousehold ?? _inHousehold;
         _formKey = FormKey();
         _causes = _person is null ? [] : DAOlicious.Web.Recipes.TriedCommonCauses.For(_person, Extras.GetAll(), id => Recipes.GetById(id));
     }
@@ -181,7 +215,7 @@ else
     /// nor the sheet to open counts, or setting a photo on a page opened with <c>?sheet=</c> would drop what was typed.
     /// </summary>
     private string FormKey() => Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Json.JsonSerializer.SerializeToUtf8Bytes(
-        new { Person = _person is null ? null : _person with { Photo = null }, _inHousehold, _lastInHousehold, T.Language.Code })))[..16];
+        new { Person = _shown with { Photo = null }, _inHousehold, _lastInHousehold, Asked = _draft is not null, T.Language.Code })))[..16];
 
     // Labels describe the person ("hat Histaminintoleranz"), not what the app does with it.
     // Fine-tuning options belong to their intolerance and only show while it is switched on.
@@ -212,10 +246,10 @@ else
             <li><SettingsRow Sheet="person-own" Changed="@T["People.Changed"]" Icon="notebook" Title="@T["People.Own"]" Meta="@OwnMeta(s)" TestId="person-row-own" /></li>
             <li><SettingsRow Sheet="person-diet" Changed="@T["People.Changed"]" Icon="@TraitIcons.For(s.Diet)" Title="@T["People.Diet.Title"]" Meta="@T.DietName(s.Diet)" TestId="person-row-diet" /></li>
             <li><SettingsRow Sheet="person-taste" Changed="@T["People.Changed"]" Icon="heart" Title="@T["People.Taste"]" Meta="@TasteMeta(dislikes)" Tour="person-mild" TestId="person-row-taste" /></li>
-            <PersonListScore Value="_person?.ListScore ?? ListScore.None" />
+            <PersonListScore Value="_shown.ListScore" />
         </ul>
         <SettingsSheet Id="person-portion" Open="@(OpenSheet == "person-portion")" Title="@T["People.Age"]">
-            <PersonAgeGroup Value="_person?.AgeGroup ?? AgeGroup.Adult" Appetite="_person?.Appetite ?? Appetite.Normal" Name="@name" />
+            <PersonAgeGroup Value="_shown.AgeGroup" Appetite="_shown.Appetite" Name="@name" />
         </SettingsSheet>
         <SettingsSheet Id="person-intolerances" Open="@(OpenSheet == "person-intolerances")" Title="@T["People.Intolerances"]">
             <fieldset class="group__set">
@@ -272,7 +306,7 @@ else
                        Hint="@T["People.Dislikes.Hint"]" Values="dislikes" SuggestionsId="@SuggestionsId" />
             @* Taste, like the dislikes (docs/plans/kids.md point 4): hot lines get a quiet note, never a colour. *@
             <input type="hidden" name="mildShown" value="true" />
-            @Toggle("mild", _person?.LikesMild() ?? false, T["People.Mild"], T["People.Mild.Hint"])
+            @Toggle("mild", _shown.LikesMild(), T["People.Mild"], T["People.Mild.Hint"])
         </SettingsSheet>
         <IngredientSuggestions Id="@SuggestionsId" Names="_suggestions" />
     };
@@ -280,9 +314,7 @@ else
     // The values the rows show (saved state): a few words, the rest as "+n".
     private string PortionMeta()
     {
-        var age = _person?.AgeGroup ?? AgeGroup.Adult;
-        var appetite = _person?.Appetite ?? Appetite.Normal;
-        var ageText = age switch
+        var ageText = _shown.AgeGroup switch
         {
             AgeGroup.Older => T["People.Age.Older"],
             AgeGroup.School => T["People.Age.School"],
@@ -290,7 +322,7 @@ else
             AgeGroup.Toddler => T["People.Age.Toddler"],
             _ => T["People.Age.Adult.Short"],
         };
-        return appetite switch
+        return _shown.Appetite switch
         {
             Appetite.Small => $"{ageText} · {T["People.Appetite.Small"]}",
             Appetite.Big => $"{ageText} · {T["People.Appetite.Big"]}",
@@ -308,7 +340,7 @@ else
     private string OwnMeta(IntoleranceSettings s) => Few([.. s.Tolerated ?? [], .. s.NotTolerated ?? []]);
 
     private string TasteMeta(IReadOnlyList<string> dislikes) =>
-        Few([.. _person?.LikesMild() == true ? [T["People.Mild"]] : Array.Empty<string>(), .. dislikes]);
+        Few([.. _shown.LikesMild() ? [T["People.Mild"]] : Array.Empty<string>(), .. dislikes]);
 
     private string Few(IReadOnlyList<string> parts) => parts switch
     {

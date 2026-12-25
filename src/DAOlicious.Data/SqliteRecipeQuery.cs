@@ -94,6 +94,18 @@ public sealed partial class SqliteRecipeQuery(string connectionString, string? h
     }
 
     /// <inheritdoc />
+    public bool IsShared(string id)
+    {
+        if (household is null)
+        {
+            return false;
+        }
+
+        using var conn = OpenConnection();
+        return RecipeHouseholds.HasTable(conn) && RecipeHouseholds.Owners(conn, id).Any(owner => owner != household);
+    }
+
+    /// <inheritdoc />
     public RecipeDetail? GetById(string id, ContentLanguage? language = null)
     {
         using var conn = OpenConnection();

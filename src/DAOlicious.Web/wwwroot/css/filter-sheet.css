@@ -99,7 +99,15 @@
     font-weight: var(--weight-strong);
 }
 .list-tools__sort .icon { width: 1rem; height: 1rem; }
-.list-cookbook { margin: 0 0 var(--space-3); }
+/* The way to the printed cookbook: a slim paper card like the "Today" one. */
+.cookbook-card {
+    margin: var(--space-3) 0 var(--space-4);
+    padding: var(--space-2) var(--space-3);
+    border-radius: var(--radius-card);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-card);
+}
+.cookbook-card .row__meta { color: var(--color-text-2); font: var(--type-footnote); }
 .sort-choices__item {
     display: flex;
     align-items: center;

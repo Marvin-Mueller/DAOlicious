@@ -267,9 +267,9 @@ test('A late answer to an upload does not cost the next recording', async ({ pag
   let answer = () => {};
   const held = new Promise<void>(done => { answer = done; });
   await page.route('**/recipes/voice', async route => { await held; await route.continue(); });
-  await sheet.getByRole('button', { name: 'Speichern' }).click();
   // The app stops waiting (js/app.js, data-busy-timeout), but the upload is still on its way.
-  await page.evaluate(() => (window as unknown as { dao: { holdBusy(ms: number): void } }).dao.holdBusy(50));
+  await sheet.locator('form[action="/recipes/voice"]').evaluate((form: HTMLFormElement) => { form.dataset.busyTimeout = '50'; });
+  await sheet.getByRole('button', { name: 'Speichern' }).click();
   await sheet.getByRole('button', { name: 'Neu aufnehmen' }).click();
   await startRecording(sheet, '0:03');
   answer();
