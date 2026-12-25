@@ -24,6 +24,7 @@ public class FishHistamineTests
           { "name": "Tiefgekühlter Fisch", "canonical_name": "tiefgekühlter fisch", "category": "Fish", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": true },
           { "name": "Geräucherte Fische", "canonical_name": "geräucherte fische", "category": "Fish", "class": "Avoid", "mechanisms": ["HighHistamineContent"], "freshness_dependent": false },
           { "name": "Gesalzene Fische", "canonical_name": "gesalzene fische", "category": "Fish", "class": "Avoid", "mechanisms": ["HighHistamineContent"], "freshness_dependent": false },
+          { "name": "Getrocknete Fische", "canonical_name": "getrocknete fische", "category": "Fish", "class": "Avoid", "mechanisms": ["HighHistamineContent"], "freshness_dependent": false },
           { "name": "Senf", "canonical_name": "senf", "category": "Other", "class": "Avoid", "mechanisms": ["HighHistamineContent"], "freshness_dependent": false },
           { "name": "Brühe", "canonical_name": "brühe", "category": "Spices", "class": "Avoid", "mechanisms": ["HighHistamineContent"], "freshness_dependent": false },
           { "name": "Fischkonserven", "canonical_name": "fischkonserven", "category": "Fish", "class": "Avoid", "mechanisms": ["HighHistamineContent"], "freshness_dependent": false },
@@ -40,6 +41,28 @@ public class FishHistamineTests
     private static readonly KnowledgeBase Kb = KnowledgeBase.Create(Sighi);
 
     private static HistamineProfile Histamine(string name) => Kb.LookupProfile(name, name)!.Histamine;
+
+    [Theory]
+    [InlineData("getrockneter kabeljau")]
+    [InlineData("kabeljau getrocknet")]
+    [InlineData("luftgetrocknete forelle")]
+    [InlineData("frischer getrockneter lachs")]
+    [InlineData("getrockneter kabeljau aus norwegen")]
+    [InlineData("reis und getrocknete forelle")]
+    [InlineData("getrocknete norwegische forelle")]
+    [InlineData("getrockneter wilder kabeljau")]
+    [InlineData("getrockneter bio-kabeljau")]
+    public void DriedFish_RatesLikeDriedFish(string name) =>
+        Assert.Equal(ToleranceClass.Avoid, Histamine(name).Class);
+
+    [Theory]
+    [InlineData("forelle und getrocknete aprikosen")]
+    [InlineData("lachs mit getrockneten aprikosen")]
+    [InlineData("lachs mit getrocknetem dill")]
+    [InlineData("getrocknete tomaten und forelle")]
+    [InlineData("getrocknete feine kräuter mit forelle")]
+    public void SomethingDriedNextToTheFish_LeavesTheFishFresh(string name) =>
+        Assert.NotEqual(ToleranceClass.Avoid, Histamine(name).Class);
 
     [Theory]
     [InlineData("Lachsfilet")]

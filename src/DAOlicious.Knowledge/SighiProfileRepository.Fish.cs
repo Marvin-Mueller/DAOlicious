@@ -57,13 +57,13 @@ public sealed partial class SighiProfileRepository
         ("anchovi", "sardelle"),
         ("rollmops", "marinierte fische"),
         ("bismarck", "marinierte fische"),
-        ("stockfisch", "getrocknete fische"),
-        ("klippfisch", "getrocknete fische"),
-        ("bacalao", "getrocknete fische"),
-        ("baccala", "getrocknete fische"),
-        ("baccalà", "getrocknete fische"),
-        ("bonitoflocken", "getrocknete fische"),
-        ("dashi", "getrocknete fische"),
+        ("stockfisch", DriedFishKey),
+        ("klippfisch", DriedFishKey),
+        ("bacalao", DriedFishKey),
+        ("baccala", DriedFishKey),
+        ("baccalà", DriedFishKey),
+        ("bonitoflocken", DriedFishKey),
+        ("dashi", DriedFishKey),
         ("fischstäbchen", "tiefgekühlter fisch"),
         ("fischstaebchen", "tiefgekühlter fisch"),
         ("worcester", "fischsauce"),
@@ -80,7 +80,7 @@ public sealed partial class SighiProfileRepository
         (ForeignFishStock(), StockKey),
         (ForeignBreadedFish(), "tiefgekühlter fisch"),
         (ForeignPickledFish(), "fische in essig"),
-        (ForeignDriedFish(), "getrocknete fische"),
+        (ForeignDriedFish(), DriedFishKey),
         (ForeignSaltedFish(), CuredFishKey),
         (Kippers(), SmokedFishKey),
         (SmokedHaddock(), SmokedFishKey),
@@ -119,6 +119,36 @@ public sealed partial class SighiProfileRepository
     /// </summary>
     [GeneratedRegex(@"(?<!un)gebeizt|beizlachs|\bgrav(?:(?:ed|ad)\b|(?:ed|ad)? ?(?:lachs|lax))")]
     private static partial Regex CuredFish();
+
+    /// <summary>"Getrockneter Kabeljau", "luftgetrocknete Forelle": inflected, the word stands in front of the fish.</summary>
+    [GeneratedRegex(@"^(?:luft|sonnen|gefrier)?ge(?:trocknet|dörrt|doerrt)(?<ending>e[rsnm]?)?$")]
+    private static partial Regex Dried();
+
+    private const string DriedFishKey = "getrocknete fische";
+
+    /// <summary>
+    /// The entry for dried fish when the fish itself is dried ("getrockneter Kabeljau", "Kabeljau getrocknet"), not
+    /// what goes with it ("Lachs mit getrockneten Tomaten"); null for any other name or when the list lacks the entry.
+    /// </summary>
+    public HistamineProfile? HistamineOfDriedFish(string canonicalName, Func<string, bool> isFish)
+    {
+        ArgumentNullException.ThrowIfNull(canonicalName);
+        ArgumentNullException.ThrowIfNull(isFish);
+        var words = Normalize(canonicalName).Split([' ', '-'], StringSplitOptions.RemoveEmptyEntries);
+        var isDried = Enumerable.Range(0, words.Length).Any(i => Dried().Match(words[i]) is { Success: true } dried
+            && (dried.Groups["ending"] is { Success: true, Value: var ending }
+                ? IsFishBehind(words.Skip(i + 1), ending, isFish)
+                : i > 0 && isFish(words[i - 1])));
+        return isDried && _sighiIndex.TryGetValue(DriedFishKey, out var entry) ? MapHistamine(entry) : null;
+    }
+
+    /// <summary>
+    /// Whether the noun behind "getrocknete" is a fish, further adjectives aside ("getrocknete norwegische Forelle"):
+    /// those take the same ending, "und" or "mit" does not.
+    /// </summary>
+    private static bool IsFishBehind(IEnumerable<string> words, string ending, Func<string, bool> isFish) =>
+        words.TakeWhile(word => isFish(word) || word == "bio" || (word != "oder" && word.EndsWith(ending, StringComparison.Ordinal)))
+            .Any(isFish);
 
     /// <summary>Cured fish is listed as salted fish.</summary>
     private const string CuredFishKey = "gesalzene fische";

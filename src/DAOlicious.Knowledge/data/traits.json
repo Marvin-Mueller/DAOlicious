@@ -2130,7 +2130,9 @@
     // plant drink 1:1 does not replace the acid of buttermilk or the thick, sweet
     // condensed milk (substitute audit). Their substitutes are in substitutions.json.
     { "key": "buttermilch", "match": "part",   "contains": ["Milk"], "lactose": "High" },
-    { "key": "kondensmilch", "match": "part",  "contains": ["Milk"], "lactose": "High" },
+    { "key": "kondensmilch", "match": "part",  "contains": ["Milk"], "lactose": "High",
+      "alternatives": [
+        { "toDisplay": "Kokosmilch (vollfett)", "toCanonical": "kokosmilch", "context": "Any", "quality": "Noticeable", "fixes": ["Milk", "Lactose"], "note": "Für ungezuckerte Kondensmilch gleich viel nehmen. Für gezuckerte 400 ml mit 150 g Zucker etwa 45 Minuten offen dick einkochen. Schmeckt nach Kokos." } ] },
     { "key": "dulce de leche", "match": "word", "contains": ["Milk"], "lactose": "High", "note": "Milk boiled down with sugar" },
     { "key": "baileys",     "match": "part",   "contains": ["Milk", "Alcohol"], "lactose": "High", "note": "Irish cream liqueur: cream and milk protein [UNK]" },
     { "key": "kokosmilch",  "match": "part" },
@@ -2304,7 +2306,9 @@
         { "toDisplay": "Pflanzliche Quark-Alternative", "toCanonical": "pflanzenquark", "context": "Any", "quality": "Noticeable", "fixes": ["Milk", "Lactose"], "note": "Etwas weicher und milder als Quark; für Dips, Füllungen und Cremes gut." } ] },
     { "key": "topfen", "match": "part", "contains": ["Milk"], "lactose": "High", "note": "Austrian word for quark", "alternativesOf": "quark" },
     { "key": "stopfen", "match": "part", "note": "\"zum Stopfen\"" },
-    { "key": "skyr",        "match": "part",   "contains": ["Milk"], "lactose": "High" },
+    { "key": "skyr",        "match": "part",   "contains": ["Milk"], "lactose": "High",
+      "alternatives": [
+        { "toDisplay": "Pflanzliche Skyr-Alternative", "toCanonical": "sojajoghurt", "context": "Any", "quality": "Acceptable", "fixes": ["Milk", "Lactose"], "note": "Dick und säuerlich wie Skyr, aus Soja; ungesüsst nehmen." } ] },
     { "key": "joghurt",     "match": "part",   "contains": ["Milk"], "lactose": "High",
       "alternatives": [
         { "toDisplay": "Sojajoghurt (natur)", "toCanonical": "sojajoghurt", "context": "Any", "quality": "Acceptable", "fixes": ["Milk", "Lactose"], "note": "Ähnlich cremig und säuerlich wie Joghurt." },
@@ -2331,9 +2335,11 @@
     { "key": "butter",      "match": "part",   "contains": ["Milk"], "lactose": "Low",
       "alternatives": [
         { "toDisplay": "Pflanzenbutter (Block)", "toCanonical": "pflanzenbutter", "context": "Any", "quality": "Acceptable", "fixes": ["Milk", "Lactose"], "note": "Schmilzt, bräunt und streicht sich ähnlich wie Butter; Menge 1:1." } ] },
-    { "key": "butterschmalz","match": "part",  "contains": ["Milk"], "lactose": "Low" },
+    { "key": "butterschmalz","match": "part",  "contains": ["Milk"], "lactose": "Low", "alternativesOf": "ghee" },
     { "key": "bratcreme",   "match": "part",   "contains": ["Milk"], "lactose": "Low", "note": "Swiss frying cream of butter fractions and clarified butter [GAP]", "alternativesOf": "butter" },
-    { "key": "ghee",        "match": "part",   "contains": ["Milk"], "lactose": "Low" },
+    { "key": "ghee",        "match": "part",   "contains": ["Milk"], "lactose": "Low",
+      "alternatives": [
+        { "toDisplay": "Pflanzenöl (z. B. Rapsöl)", "context": "Any", "quality": "Acceptable", "fixes": ["Milk", "Lactose"], "note": "Zum Braten raffiniertes Öl nehmen; es verträgt Hitze ebenso gut, schmeckt aber neutral statt buttrig." } ] },
     { "key": "nussbutter",  "match": "word",   "contains": ["Milk"], "lactose": "Low", "note": "Brown butter (beurre noisette)" },
     { "key": "erdnussbutter","match": "part",  "contains": ["Peanut", "Nickel"],
       "alternatives": [
@@ -2390,6 +2396,10 @@
     { "key": "pflanzenquark", "match": "part",  "may": ["Soy", "Gluten"] },
     { "key": "pflanzenfrischkaese", "match": "part", "may": ["TreeNuts", "Soy", "Gluten"] },
     { "key": "pflanzenkaese", "match": "part",  "may": ["TreeNuts", "Soy"] },
+    // A grilling block is often coconut oil and starch, one brand with barley; a blue one may be made of
+    // nuts, tofu or field bean and pea protein (milk-free-cheese-swaps, sources.md DFC).
+    { "key": "pflanzengrillkaese", "match": "part", "may": ["TreeNuts", "Soy", "Gluten"] },
+    { "key": "pflanzenblauschimmelkaese", "match": "part", "may": ["TreeNuts", "Soy", "Legumes", "Bean", "Pea"] },
     { "key": "fett",        "match": "word",   "may": ["Milk"], "note": "\"Fett für die Form\": butter or margarine" },
     // Plant fat, clarified butter, lard or tallow; frying fat may be peanut oil [NDE].
     { "key": "bratfett", "match": "word", "may": ["Milk", "Meat", "MammalMeat", "Pork", "Peanut"] },
@@ -2422,34 +2432,51 @@
         { "toDisplay": "Pflanzlicher Frischkäse", "toCanonical": "pflanzenfrischkäse", "context": "Any", "quality": "Acceptable", "fixes": ["Milk", "Lactose"], "note": "Streicht und bindet ähnlich, schmeckt etwas milder." } ] },
     { "key": "labne",       "match": "prefix", "contains": ["Milk"], "lactose": "High", "note": "Labneh: strained yoghurt [UNK]", "alternativesOf": "frischkaese" },
     { "key": "labaneh",     "match": "prefix", "contains": ["Milk"], "lactose": "High", "alternativesOf": "frischkaese" },
-    { "key": "huettenkaese","match": "part",   "contains": ["Milk"], "may": ["AnimalRennet"], "lactose": "High" },
+    { "key": "huettenkaese","match": "part",   "contains": ["Milk"], "may": ["AnimalRennet"], "lactose": "High",
+      "alternatives": [
+        { "toDisplay": "Tofu mit Sojajoghurt", "toCanonical": "tofu mit sojajoghurt", "context": "Any", "quality": "Noticeable", "fixes": ["Milk", "Lactose", "AnimalRennet"], "note": "Festen Tofu fein zerbröseln und mit etwas Sojajoghurt und Salz verrühren (rund 150 g Joghurt auf 400 g Tofu)." } ] },
     { "key": "schichtkaese","match": "part",   "contains": ["Milk"], "lactose": "High" },
     { "key": "leberkaese",  "match": "part", "meatForm": true,   "contains": ["Meat"], "may": ["Pork"], "note": "Sausage meat, not cheese" },
     { "key": "fleischkaese","match": "part", "meatForm": true,   "contains": ["Meat"], "may": ["Pork"] },
     { "key": "parmesan",    "match": "part",   "contains": ["Milk", "AnimalRennet"], "lactose": "Low", "note": "Parmigiano Reggiano PDO: calf rennet required [PDO]",
       "alternatives": [
-        { "toDisplay": "Vegetarischer Hartkäse (mikrobielles Lab)", "toCanonical": "hartkäse", "context": "Any", "quality": "Equivalent", "fixes": ["AnimalRennet"], "note": "Italienischer Hartkäse ohne tierisches Lab." },
+        { "toDisplay": "Vegetarischer Hartkäse (mikrobielles Lab)", "toCanonical": "vegetarischer hartkäse", "context": "Any", "quality": "Equivalent", "fixes": ["AnimalRennet"], "note": "Italienischer Hartkäse ohne tierisches Lab." },
         { "toDisplay": "Hefeflocken", "toCanonical": "hefeflocken", "context": "RawTopping", "quality": "Noticeable", "fixes": ["Milk", "Lactose", "AnimalRennet"], "note": "Würzig-käsig zum Bestreuen." },
         { "toDisplay": "Hefeflocken auf Melassebasis", "toCanonical": "hefeflocken auf melassebasis", "context": "RawTopping", "quality": "Noticeable", "fixes": ["Milk", "Lactose", "AnimalRennet"], "note": "Würzig-käsig zum Bestreuen. Ohne Getreide hergestellt; Etikett prüfen." } ] },
-    { "key": "parmigiano",  "match": "part",   "contains": ["Milk", "AnimalRennet"], "lactose": "Low" },
-    { "key": "grana",       "match": "word",   "contains": ["Milk", "AnimalRennet", "Egg"], "lactose": "Low", "note": "Grana Padano: calf rennet and lysozyme from egg [PDO]" },
-    { "key": "pecorino",    "match": "part",   "contains": ["Milk", "AnimalRennet"], "lactose": "Low", "note": "Lamb rennet [PDO]" },
+    { "key": "vegetarischer hartkaese", "match": "part", "contains": ["Milk"], "may": ["Egg"], "lactose": "Low", "note": "Microbial rennet; may be ripened with lysozyme from egg like Grana Padano [PDO]",
+      "alternatives": [
+        { "toDisplay": "Hefeflocken", "toCanonical": "hefeflocken", "context": "RawTopping", "quality": "Noticeable", "fixes": ["Milk", "Lactose", "Egg"], "note": "Würzig-käsig zum Bestreuen." },
+        { "toDisplay": "Hefeflocken auf Melassebasis", "toCanonical": "hefeflocken auf melassebasis", "context": "RawTopping", "quality": "Noticeable", "fixes": ["Milk", "Lactose", "Egg"], "note": "Würzig-käsig zum Bestreuen. Ohne Getreide hergestellt; Etikett prüfen." },
+        { "toDisplay": "Pflanzlicher Reibkäse", "toCanonical": "pflanzenkäse", "context": "Baking", "quality": "Noticeable", "fixes": ["Milk", "Lactose", "Egg"], "note": "Schmilzt im Ofen, zieht aber kaum Fäden und schmeckt milder." } ] },
+    { "key": "parmigiano",  "match": "part",   "contains": ["Milk", "AnimalRennet"], "lactose": "Low", "alternativesOf": "parmesan" },
+    { "key": "grana",       "match": "word",   "contains": ["Milk", "AnimalRennet", "Egg"], "lactose": "Low", "note": "Grana Padano: calf rennet and lysozyme from egg [PDO]",
+      "alternatives": [
+        { "toDisplay": "Hefeflocken", "toCanonical": "hefeflocken", "context": "RawTopping", "quality": "Noticeable", "fixes": ["Milk", "Lactose", "AnimalRennet", "Egg"], "note": "Würzig-käsig zum Bestreuen." },
+        { "toDisplay": "Hefeflocken auf Melassebasis", "toCanonical": "hefeflocken auf melassebasis", "context": "RawTopping", "quality": "Noticeable", "fixes": ["Milk", "Lactose", "AnimalRennet", "Egg"], "note": "Würzig-käsig zum Bestreuen. Ohne Getreide hergestellt; Etikett prüfen." } ] },
+    { "key": "pecorino",    "match": "part",   "contains": ["Milk", "AnimalRennet"], "lactose": "Low", "note": "Lamb rennet [PDO]", "alternativesOf": "parmesan" },
     { "key": "gruyere",     "match": "part",   "contains": ["Milk", "AnimalRennet"], "lactose": "Low", "note": "AOP: animal rennet [PDO]",
       "alternatives": [ { "toDisplay": "Pflanzlicher Reibkäse", "toCanonical": "pflanzenkäse", "context": "Baking", "quality": "Noticeable", "fixes": ["Milk", "Lactose", "AnimalRennet"], "note": "Schmilzt im Ofen, zieht aber kaum Fäden und schmeckt milder." } ] },
-    { "key": "sbrinz",      "match": "part",   "contains": ["Milk", "AnimalRennet"], "lactose": "Low" },
+    { "key": "sbrinz",      "match": "part",   "contains": ["Milk", "AnimalRennet"], "lactose": "Low", "alternativesOf": "parmesan" },
     { "key": "greyerzer",   "match": "part",   "contains": ["Milk", "AnimalRennet"], "lactose": "Low", "note": "German name of Gruyère", "alternativesOf": "gruyere" },
     { "key": "vacherin",    "match": "part",   "contains": ["Milk"], "may": ["AnimalRennet"], "lactose": "Low", "note": "Vacherin fribourgeois and Mont-d'Or" },
     { "key": "manchego",    "match": "part",   "contains": ["Milk"], "may": ["AnimalRennet"], "lactose": "Low" },
-    { "key": "gorgonzola",  "match": "part",   "contains": ["Milk"], "may": ["AnimalRennet"], "lactose": "Low" },
+    { "key": "gorgonzola",  "match": "part",   "contains": ["Milk"], "may": ["AnimalRennet"], "lactose": "Low",
+      "alternatives": [
+        { "toDisplay": "Pflanzlicher Blauschimmelkäse", "toCanonical": "pflanzenblauschimmelkäse", "context": "Any", "quality": "Noticeable", "fixes": ["Milk", "Lactose", "AnimalRennet"], "note": "Kräftig und salzig, etwas milder als das Original; über Salat bröseln oder in die Sauce rühren." } ] },
     { "key": "mozzarella",  "match": "part",   "contains": ["Milk"], "may": ["AnimalRennet"], "lactose": "High",
       "alternatives": [ { "toDisplay": "Pflanzlicher Reibkäse", "toCanonical": "pflanzenkäse", "context": "Baking", "quality": "Noticeable", "fixes": ["Milk", "Lactose", "AnimalRennet"], "note": "Schmilzt im Ofen, zieht aber kaum Fäden und schmeckt milder." } ] },
-    { "key": "burrata",     "match": "part",   "contains": ["Milk"], "may": ["AnimalRennet"], "lactose": "High" },
-    { "key": "burratina",   "match": "part",   "contains": ["Milk"], "may": ["AnimalRennet"], "lactose": "High", "note": "Small burrata [GAP]" },
+    { "key": "burrata",     "match": "part",   "contains": ["Milk"], "may": ["AnimalRennet"], "lactose": "High",
+      "alternatives": [
+        { "toDisplay": "Pflanzliche Burrata", "toCanonical": "pflanzenkäse", "context": "Any", "quality": "Noticeable", "fixes": ["Milk", "Lactose", "AnimalRennet"], "note": "Aussen fest, innen cremig, meist aus Cashews und Mandeln; schmeckt nussiger. Eher im Bioladen oder veganen Onlineshop zu finden." } ] },
+    { "key": "burratina",   "match": "part",   "contains": ["Milk"], "may": ["AnimalRennet"], "lactose": "High", "note": "Small burrata [GAP]", "alternativesOf": "burrata" },
     // Raw toppings get a plant swap (plant-raw-dairy-swaps, sources.md DFS); Milk and Lactose only, never Histamine.
     { "key": "feta",        "match": "part",   "contains": ["Milk"], "may": ["AnimalRennet"], "lactose": "Low",
       "alternatives": [
         { "toDisplay": "Pflanzlicher Feta (Block)", "toCanonical": "pflanzenkäse", "context": "RawTopping", "quality": "Noticeable", "fixes": ["Milk", "Lactose", "AnimalRennet"], "note": "Salzig und krümelig wie Feta, schmeckt aber milder; über Salat oder Gemüse bröseln." } ] },
-    { "key": "halloumi",    "match": "part",   "contains": ["Milk"], "may": ["AnimalRennet"], "lactose": "Low" },
+    { "key": "halloumi",    "match": "part",   "contains": ["Milk"], "may": ["AnimalRennet"], "lactose": "Low",
+      "alternatives": [
+        { "toDisplay": "Pflanzlicher Grillkäse", "toCanonical": "pflanzengrillkäse", "context": "Any", "quality": "Acceptable", "fixes": ["Milk", "Lactose", "AnimalRennet"], "note": "Bleibt beim Braten und Grillen in Form und ist salzig wie Halloumi; Etikett prüfen, manche Sorten enthalten Gerste." },
+        { "toDisplay": "Fester Tofu, gewürzt", "toCanonical": "tofu", "context": "Any", "quality": "Noticeable", "fixes": ["Milk", "Lactose", "AnimalRennet"], "note": "In Scheiben mit Öl, Salz und Oregano marinieren, dann scharf anbraten; weniger salzig und quietscht nicht." } ] },
     { "key": "ricotta",     "match": "part",   "contains": ["Milk"], "lactose": "High",
       "alternatives": [
         { "toDisplay": "Pflanzlicher Frischkäse", "toCanonical": "pflanzenfrischkäse", "context": "RawTopping", "quality": "Acceptable", "fixes": ["Milk", "Lactose"], "note": "Cremig wie Ricotta, etwas fester und säuerlicher; in Klecksen auf Pasta oder Pizza geben." } ] },
@@ -2471,8 +2498,10 @@
       "alternatives": [ { "toDisplay": "Pflanzlicher Reibkäse", "toCanonical": "pflanzenkäse", "context": "Baking", "quality": "Noticeable", "fixes": ["Milk", "Lactose", "AnimalRennet"], "note": "Schmilzt im Ofen, zieht aber kaum Fäden und schmeckt milder." } ] },
     { "key": "cheddar",     "match": "part",   "contains": ["Milk"], "may": ["AnimalRennet"], "lactose": "Low",
       "alternatives": [ { "toDisplay": "Pflanzlicher Reibkäse", "toCanonical": "pflanzenkäse", "context": "Baking", "quality": "Noticeable", "fixes": ["Milk", "Lactose", "AnimalRennet"], "note": "Schmilzt im Ofen, zieht aber kaum Fäden und schmeckt milder." } ] },
-    { "key": "camembert",   "match": "part",   "contains": ["Milk"], "may": ["AnimalRennet"], "lactose": "Low" },
-    { "key": "brie",        "match": "word",   "contains": ["Milk"], "may": ["AnimalRennet"], "lactose": "Low" },
+    { "key": "camembert",   "match": "part",   "contains": ["Milk"], "may": ["AnimalRennet"], "lactose": "Low",
+      "alternatives": [
+        { "toDisplay": "Pflanzlicher Camembert", "toCanonical": "pflanzenkäse", "context": "Any", "quality": "Acceptable", "fixes": ["Milk", "Lactose", "AnimalRennet"], "note": "Cremig mit weisser Rinde, meist aus Cashews; geht auch warm aus dem Ofen." } ] },
+    { "key": "brie",        "match": "word",   "contains": ["Milk"], "may": ["AnimalRennet"], "lactose": "Low", "alternativesOf": "camembert" },
     { "key": "raclette",    "match": "part",   "contains": ["Milk"], "may": ["AnimalRennet"], "lactose": "Low" },
     { "key": "appenzeller", "match": "part",   "contains": ["Milk"], "may": ["AnimalRennet"], "lactose": "Low" },
     { "key": "tilsiter",    "match": "part",   "contains": ["Milk"], "may": ["AnimalRennet"], "lactose": "Low" },
@@ -2488,8 +2517,8 @@
     { "key": "taleggio",    "match": "part",   "contains": ["Milk"], "may": ["AnimalRennet"], "lactose": "Low" },
     { "key": "provolone",   "match": "part",   "contains": ["Milk"], "may": ["AnimalRennet"], "lactose": "Low" },
     { "key": "scamorza",    "match": "part",   "contains": ["Milk"], "may": ["AnimalRennet"], "lactose": "Low", "note": "Stretched-curd cheese like mozzarella, drier [UNK]", "alternativesOf": "mozzarella" },
-    { "key": "roquefort",   "match": "part",   "contains": ["Milk"], "may": ["AnimalRennet"], "lactose": "Low" },
-    { "key": "rochefort", "match": "part", "contains": ["Milk"], "may": ["AnimalRennet"], "lactose": "Low", "note": "Common misspelling of Roquefort" },
+    { "key": "roquefort",   "match": "part",   "contains": ["Milk"], "may": ["AnimalRennet"], "lactose": "Low", "alternativesOf": "gorgonzola" },
+    { "key": "rochefort", "match": "part", "contains": ["Milk"], "may": ["AnimalRennet"], "lactose": "Low", "note": "Common misspelling of Roquefort", "alternativesOf": "gorgonzola" },
     { "key": "paneer",      "match": "part",   "contains": ["Milk"], "lactose": "High" },
     { "key": "fondue",      "match": "part",   "contains": ["Milk"], "may": ["AnimalRennet", "Alcohol"], "lactose": "Low" },
     // The fondues without cheese and the mixes named after a dish, spelled by FondueNames.cs [FON]
@@ -2531,7 +2560,9 @@
     { "key": "pistazieneis", "match": "part", "contains": ["Milk", "TreeNuts", "Pistachio", "Fructans", "Gos", "Nickel"], "may": ["Egg"], "lactose": "High" },
     { "key": "nusseis", "match": "part", "contains": ["Milk", "TreeNuts", "Nickel"], "may": ["Fructans", "Gos", "Egg"], "lactose": "High" },
     { "key": "kokoseis", "match": "part", "contains": ["Milk"], "may": ["Egg"], "lactose": "High" },
-    { "key": "vanilleeis",  "match": "part",   "contains": ["Milk"], "may": ["Egg"], "lactose": "High", "note": "Ice cream; plain \"Eis\" may be ice cubes" },
+    { "key": "vanilleeis",  "match": "part",   "contains": ["Milk"], "may": ["Egg"], "lactose": "High", "note": "Ice cream; plain \"Eis\" may be ice cubes",
+      "alternatives": [
+        { "toDisplay": "Veganes Vanilleeis", "context": "Any", "quality": "Acceptable", "fixes": ["Milk", "Lactose", "Egg"], "note": "Je nach Sorte aus Soja, Hafer, Reis oder Kokos, schmilzt etwas schneller; Etikett prüfen." } ] },
     { "key": "schokoladeneis", "match": "part", "contains": ["Milk"], "may": ["Egg", "Soy"], "lactose": "High" },
     { "key": "schokoeis",   "match": "part",   "contains": ["Milk"], "may": ["Egg", "Soy"], "lactose": "High" },
     { "key": "sahneeis",    "match": "part",   "contains": ["Milk"], "may": ["Egg"], "lactose": "High" },
@@ -3079,8 +3110,8 @@
     { "key": "flammkuchen", "match": "part",   "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Milk"] },
     { "key": "hammel",      "match": "part",   "contains": ["Meat", "MammalMeat"], "species": true },
     { "key": "schaf",       "match": "prefix", "contains": ["Meat", "MammalMeat"], "species": true },
-    { "key": "schafskaese", "match": "part",   "contains": ["Milk"], "may": ["AnimalRennet"], "lactose": "Low" },
-    { "key": "schafkaese",  "match": "part",   "contains": ["Milk"], "may": ["AnimalRennet"], "lactose": "Low" },
+    { "key": "schafskaese", "match": "part",   "contains": ["Milk"], "may": ["AnimalRennet"], "lactose": "Low", "alternativesOf": "feta" },
+    { "key": "schafkaese",  "match": "part",   "contains": ["Milk"], "may": ["AnimalRennet"], "lactose": "Low", "alternativesOf": "feta" },
     { "key": "schafsjoghurt","match": "part",  "contains": ["Milk"], "lactose": "High" },
     { "key": "schafsmilch", "match": "part",   "contains": ["Milk"], "lactose": "High" },
     { "key": "ziegenfleisch","match": "part",  "contains": ["Meat", "MammalMeat"], "species": true },
