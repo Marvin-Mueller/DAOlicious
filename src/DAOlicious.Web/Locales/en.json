@@ -2655,6 +2655,7 @@
   "Permissions.Change": "How to change it",
   "Permissions.Iphone": "iPhone: notifications under Settings → Notifications → DAOlicious, the camera under Settings → Apps → Safari → Camera.",
   "Permissions.Browser": "In the browser: tap the icon left of the address and open the site settings.",
+  "People.Unrestricted.Ask": "Can this person eat everything?",
   "People.Summary.None": "No restrictions",
   "People.NotFound": "Person not found",
   "Groups.NotFound": "Group not found",
