@@ -56,6 +56,7 @@
         /* Chosen: chips, segments, the active tab, pressed answers, a running timer. */
         .chip:is([aria-pressed="true"], [aria-current="true"]),
         .chip-choices .chip:has(input:checked),
+        .add-way:has(input:checked),
         .chip-choices .chip[aria-pressed="true"],
         .segmented__item[aria-current="page"],
         .segmented--radio .segmented__item:has(input:checked),
@@ -73,7 +74,8 @@
             color: HighlightText;
         }
         /* forced-color-adjust is inherited, so a child with its own colour keeps it on the fill. */
-        .segmented__item[aria-current="page"] .roadmap__count { color: inherit; }
+        .segmented__item[aria-current="page"] .roadmap__count,
+        .add-way:has(input:checked) .icon { color: inherit; }
         .nav-item__pill { background: Highlight; }
         .person-pick[aria-pressed="true"] .avatar { outline: 3px solid Highlight; }
         .person-head__avatar--me,

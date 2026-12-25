@@ -37,7 +37,7 @@ internal static partial class PickledVegetables
 
     /// <summary>Media that pickle. In milk, buttermilk or water a vegetable is only soaked.</summary>
     private const string Medium =
-        @"(?:(?:\p{L}+e[mr]|etwas|viel|wenig)\s+)*(?:[^\s,]*(?:essig|essigsud|öl|oel|lake|salz|salzwasser)|marinade|sud)";
+        @"(?:(?:\p{L}+e[mr]|etwas|viel|wenig)\s+)*(?:[^\s,]*(?:essig(?:essenz|sud)?|öl|oel|lake|salz|salzwasser)|marinade|sud)";
 
     private const string BesideMedium = "(?:zucker|wasser|dill|senf|kr(?:ä|ae)utern?|gew(?:ü|ue)rzen?)";
 
