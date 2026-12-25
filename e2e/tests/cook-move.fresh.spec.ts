@@ -161,10 +161,20 @@ test('A minute more on the new device counts, even after the old one rang', asyn
       localStorage.setItem('dao-cook-away', JSON.stringify([{ ...item, timer, heard: true }]));
       (window as any).daoCook.replaceTimers([], [timer]);
     });
-    await expect.poll(() => page.evaluate(() => (window as any).daoCook.timers().length)).toBe(0);
+    // The device asks every five seconds.
+    await expect.poll(() => page.evaluate(() => (window as any).daoCook.timers().length), { timeout: 15_000 }).toBe(0);
     const [watched] = await page.evaluate(() => JSON.parse(localStorage.getItem('dao-cook-away')!));
     expect(watched.heard).toBeFalsy();
     expect(watched.timer.end).toBeGreaterThan(Date.now());
+
+    // Given more time on both: the longer one here stays.
+    await page.evaluate(() => {
+      const [item] = JSON.parse(localStorage.getItem('dao-cook-away')!);
+      localStorage.setItem('dao-cook-away', JSON.stringify([{ ...item, timer: { ...item.timer, end: Date.now() - 20_000 }, heard: true }]));
+      (window as any).daoCook.replaceTimers([], [{ ...item.timer, end: Date.now() + 3_600_000 }]);
+    });
+    await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('dao-cook-away')!)[0].next ?? 0), { timeout: 15_000 }).toBeGreaterThan(0);
+    expect(await page.evaluate(() => (window as any).daoCook.timers().length)).toBe(1);
   } finally {
     await clearStove(tablet);
     await context.close();
@@ -201,6 +211,45 @@ test('A bad line loses neither the timers nor the step', async ({ page, browser 
   } finally {
     await clearStove(tablet);
     await context.close();
+  }
+});
+
+test('A device that missed the move asks again, and a step told on a bad line still arrives', async ({ browser }, info) => {
+  const tablet = await (await browser.newContext(info.project.use)).newPage();
+  const phone = await (await browser.newContext({ ...info.project.use, serviceWorkers: 'block' })).newPage();
+  try {
+    await clearStove(tablet);
+    await phone.goto(cook);
+    const begun = told(phone);
+    await next(phone);
+    await begun;
+
+    // The step is turned while nothing gets through, and the page is left.
+    await phone.route('**/cook-now', route => (route.request().method() === 'POST' ? route.fulfill({ status: 502 }) : route.continue()));
+    const lost = told(phone);
+    await next(phone);
+    await lost;
+    const step = await text(phone).innerText();
+    await phone.evaluate(() => (window as any).Blazor.navigateTo('/'));
+    await phone.waitForURL(url => url.pathname === '/');
+    await phone.unroute('**/cook-now');
+    await told(phone);
+    await tablet.goto('/');
+    await tablet.locator('[data-cook-offer]').waitFor();
+
+    // Back at the step; it moves away while this device hears no answer.
+    await phone.locator('[data-cook-offer] .cook-move__go').click();
+    await expect(text(phone)).toHaveText(step);
+    let refused = 0;
+    await phone.route('**/cook-now', route => (route.request().method() === 'GET' && refused++ < 2 ? route.fulfill({ status: 502 }) : route.continue()));
+    await afterPost(tablet, () => offer(tablet).click());
+    await expect(text(tablet)).toHaveText(step);
+    await expect(phone.locator('[data-cook-away]')).toBeVisible({ timeout: 15_000 });
+    expect(refused).toBeGreaterThan(1);
+  } finally {
+    await clearStove(tablet);
+    await phone.context().close();
+    await tablet.context().close();
   }
 });
 

@@ -10,6 +10,7 @@
     const awayKey = 'dao-cook-away'; // [{ cooking, timer, heard, next }]: timers that ring on another device, or rang here after all
     const patienceMs = 15_000;
     const againMs = 30_000;
+    const lineMs = 3_000;
     const answerMs = 2_000;
     const $ = (sel, root = document) => root.querySelector(sel);
     const read = (key, empty) => { try { return JSON.parse(localStorage.getItem(key)) ?? empty; } catch { return empty; } };
@@ -104,8 +105,13 @@
             if (state.over) { setMine(recipe, null); if (onPage && ready === page) tell(); continue; } // forgotten for long: begun anew
             if (known[recipe] && !now) continue; // ended meanwhile
             if (state.here && !state.held) { compare(); continue; } // it moved here, and this page has not heard yet
-            if (state.here) setMine(recipe, { ...now, id: state.id, fields, sent: timers });
-            else lost(recipe, state);
+            if (state.here) {
+                // A step turned meanwhile is still to be told.
+                const newer = now?.fields && known[recipe] && JSON.stringify(now.fields) !== JSON.stringify(fields);
+                setMine(recipe, { ...now, id: state.id, fields: newer ? now.fields : fields, sent: newer ? undefined : timers });
+                // The card here was drawn before this step arrived and leads to the one before.
+                if (!onPage && !known[recipe].sent && $('[data-cook-offer] a.cook-move__go')) window.dao.refresh?.();
+            } else lost(recipe, state);
         }
     };
     const place = page => {
@@ -164,11 +170,13 @@
         if (list && before !== posted) return compare();
         if (!list) {
             // It moved here, but its timers have not arrived: nothing to say before they have.
-            if (page && page === pageNow() && ready !== page && 'cookArriving' in page.dataset) {
+            const arriving = page && page === pageNow() && ready !== page && 'cookArriving' in page.dataset;
+            // Or it moved away and this device missed it: both would cook on, and ring.
+            if (navigator.onLine && (arriving || (Object.keys(mine()).length && document.visibilityState === 'visible'))) {
                 clearTimeout(waiting);
-                waiting = setTimeout(compare, 3_000);
-                return false;
+                waiting = setTimeout(compare, lineMs);
             }
+            if (arriving) return false;
             // Offline: go on here, the server compares with the first word that gets through.
             if (page && page === pageNow()) ready = page;
             if (owed) tell();
@@ -237,7 +245,10 @@
             if (!due.some(d => d.timer.id === item.timer.id)) { left.push(item); continue; }
             const state = list?.find(s => s.id === item.cooking);
             const there = state?.place.timers.find(t => t.id === item.timer.id);
-            if (there && there.end > item.timer.end) { // a minute more
+            const own = item.heard && window.daoCook.timers().find(t => t.id === item.timer.id);
+            if (own && there && own.end >= there.end) { // given more time here as well: that one stays
+                left.push({ ...item, next: Date.now() + againMs });
+            } else if (there && there.end > item.timer.end) { // a minute more
                 if (item.heard) longer.push(item.timer);
                 left.push({ cooking: item.cooking, timer: { ...item.timer, end: there.end } });
             } else if (item.heard) {
@@ -264,7 +275,8 @@
         for (const el of [copy, ...copy.querySelectorAll('*')]) for (const name of el.getAttributeNames()) if (/^(data-|id$|name$)/.test(name)) el.removeAttribute(name);
         copy.style.setProperty('--card-height', `${last.height}px`);
         if (before?.parentElement === parent) before.after(copy); else parent.prepend(copy);
-        Promise.allSettled(copy.getAnimations().map(a => a.finished)).then(() => copy.remove());
+        // A card that arrives meanwhile may have been patched into the copy: that one stays.
+        Promise.allSettled(copy.getAnimations().map(a => a.finished)).then(() => { if (copy.matches('.is-leaving')) copy.remove(); });
     };
 
     // Wiring ------------------------------------------------------------------------------------
@@ -288,10 +300,19 @@
             });
         } else if (Object.keys(mine()).length) {
             compare();
+            if (Object.values(mine()).some(own => !own.gone && !own.sent)) tell(); // left before it got through
         }
     };
-    document.addEventListener('dao-cook-step', () => { over = false; tell(); });
-    for (const type of ['dao-timers-changed', 'dao-checks-changed']) document.addEventListener(type, () => { if (!taking) tell(); });
+    // Kept until the server has it, also when the page is left on a bad line.
+    const note = () => {
+        const page = pageNow();
+        const recipe = page?.dataset.cookNow;
+        const own = mine()[recipe];
+        if (own && !own.gone && ready === page) setMine(recipe, { ...own, fields: place(page), sent: undefined });
+        tell();
+    };
+    document.addEventListener('dao-cook-step', () => { over = false; note(); });
+    for (const type of ['dao-timers-changed', 'dao-checks-changed']) document.addEventListener(type, () => { if (!taking) note(); });
     document.addEventListener('dao-household', () => { if (pageNow() || Object.keys(mine()).length) compare(); });
     document.addEventListener('visibilitychange', () => {
         if (document.visibilityState !== 'visible') return;
