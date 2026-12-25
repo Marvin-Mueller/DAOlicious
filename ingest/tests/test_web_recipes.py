@@ -1,0 +1,39 @@
+"""Names of a portal's recipes, read back from their addresses (ADR 0094)."""
+
+from __future__ import annotations
+
+import pytest
+
+from daolicious_ingest.web_recipes import name_of, words_of
+
+
+@pytest.mark.parametrize(
+    ("slug", "name"),
+    [
+        ("lasagne-al-forno", "Lasagne al Forno"),
+        ("kuerbis-lasagne-mit-feta", "Kürbis Lasagne mit Feta"),
+        ("sauerkraut-mit-rueebli", "Sauerkraut mit Rüebli"),
+        ("kraeuterfondue", "Kräuterfondue"),
+        ("boeuf-bourguignon", "Boeuf Bourguignon"),
+        ("nussguetzli", "Nussguetzli"),
+        ("ziegenkaese-cr-me-br-l-e", "Ziegenkäse Crème Brûlée"),
+        ("marronikuchen-und-mostcr-me", "Marronikuchen und Mostcrème"),
+        ("pizza-bianca-ai-funghi", "Pizza Bianca ai Funghi"),
+        ("a-ai-kokos-bowl", "Açaí Kokos Bowl"),
+        ("t-bone-steak-mit-papaya-salsa", "T Bone Steak mit Papaya Salsa"),
+        ("mac-n-cheese", "Mac N Cheese"),
+    ],
+)
+def test_an_address_reads_like_the_dish(slug: str, name: str) -> None:
+    assert name_of(f"https://fooby.ch/de/rezepte/1/{slug}") == name
+
+
+def test_a_name_with_letters_nobody_can_guess_is_left_out() -> None:
+    assert name_of("https://fooby.ch/de/rezepte/1/r-mmegr-t-norwegisches-porridge") is None
+
+
+def test_words_are_folded_like_the_search_of_the_app_does() -> None:
+    # Same pairs as WebRecipeSearchTests.TheIngest_FoldsNamesLikeTheSearch.
+    assert words_of("Käse-Spätzle") == "kase spatzle"
+    assert words_of("Boeuf à la Crème Brûlée") == "bouf a la creme brulee"
+    assert words_of("Süsse Grüsse, 2 Stück") == "susse grusse 2 stuck"

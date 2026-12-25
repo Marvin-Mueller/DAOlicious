@@ -1,0 +1,35 @@
+@using DAOlicious.Data
+@using DAOlicious.Web.Recipes
+
+@* "From the web" below a searched dish (docs/features/discover.md): name and source only, no
+   traffic light, because nobody has read these recipes yet. A tap imports and rates one. Same
+   paper card and rows as "New finds". *@
+@if (Hits.Count > 0)
+{
+    <section class="today-card" aria-labelledby="web-recipes-heading" data-testid="web-recipes">
+        <div class="today-card__head">
+            <h2 id="web-recipes-heading" class="today-card__title"><Icon Name="globe" />@T["Finds.Web"]</h2>
+            <small class="today-card__quiet">@string.Join(", ", Hits.Select(h => h.Portal).Distinct())</small>
+        </div>
+        <ul class="list today-card__list">
+            @foreach (var hit in Hits)
+            {
+                <li>
+                    <form method="post" action="@NewFindEndpoints.ImportPath" data-enhance>
+                        <AntiforgeryToken />
+                        <input type="hidden" name="id" value="@hit.Id" />
+                        <button type="submit" class="row row--compact" title="@T["Finds.Add"]">
+                            <span class="row__body"><span class="row__title">@hit.Title</span></span>
+                            <Icon Name="plus" Class="row__chevron" />
+                        </button>
+                    </form>
+                </li>
+            }
+        </ul>
+    </section>
+}
+
+@code {
+    /// <summary>What the search found; empty shows nothing.</summary>
+    [Parameter, EditorRequired] public IReadOnlyList<WebRecipe> Hits { get; set; } = [];
+}

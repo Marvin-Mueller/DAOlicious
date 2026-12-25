@@ -44,6 +44,14 @@ A portal joins `PORTALS` in `discover.py` only after its terms were read and thi
 7. **Off by default** (`Daolicious:Ingest:DiscoverRecipes`), on in `fly.toml`: whoever runs their
    own copy decides for themselves whether it visits a portal.
 
+8. **The sitemap also answers a search by name** (added 2026-12-25). Whoever types "Lasagne" wants
+   real recipes to pick from. Asking a portal's search while somebody types would be a request per
+   letter, and search services cost money, need a key, or lead to portals whose terms forbid it. The
+   sitemap is read every night anyway, so the names of all its recipes are kept in `web_recipes`
+   (name, address, nothing else) and searched locally: no further request, no model, no cost. The names
+   come from the addresses; the import after a tap reads the real title and rates the recipe. Until
+   then nothing is said about who can eat it.
+
 ## Consequences
 
 - One portal in German for now; titles stay German in every language.

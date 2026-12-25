@@ -24,5 +24,20 @@ that suit the people of "Today for". Which portals are read, and why only those:
 5. **A tap** posts the find's id; the server takes the address from its own row, starts the normal
    import and opens the recipe.
 
+## From the web: a recipe by its name
+
+Searching a dish on the recipe list, or typing its name on the add page (which leads there), shows up
+to five recipes "From the web" (`WebRecipeSearch`, `WebRecipeHits`): below the household's own hits, or
+first when there are none.
+
+- **Source**: the names in the portal's sitemap, stored each night (`web_recipes.py`, about 8,500 for
+  Fooby). Searching asks nobody anything. The first names arrive with the first nightly search.
+- **Match**: like the household's own recipes (`RecipeSearch`: spellings, typos), plus words written
+  apart ("Kürbislasagne"). The plain dish comes before its variations.
+- **Name**: read back from the address, so umlauts and lost accents are restored by rule and list; an
+  address with letters nobody can guess is left out. The import takes the real title.
+- **No traffic light**: nobody has read these recipes. A tap imports and rates one, like a find.
+- Hidden with a filter (time, diet, ...), because a name says nothing about it.
+
 Not done on purpose: no picture (it belongs to the portal), no "not interested" button (a find
 leaves by itself after a week), no push.

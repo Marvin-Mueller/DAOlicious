@@ -9,7 +9,9 @@ Rules (ADR 0094):
     its crawl delay obeyed, a handful of pages per night and never a page twice;
   - no recipe text is kept: title, address, time and the rating of the lines, never the
     lines as written, the steps or the picture. A tap imports the recipe as usual;
-  - a find is dropped after ``KEEP_DAYS``.
+  - a find is dropped after ``KEEP_DAYS``;
+  - the sitemap also gives the names of all the portal's recipes (``web_recipes.py``), which the
+    recipe search shows below the household's own.
 
 CLI::
 
@@ -31,7 +33,7 @@ from dataclasses import dataclass
 from datetime import date, timedelta
 from typing import Any
 
-from daolicious_ingest import discover_store
+from daolicious_ingest import discover_store, web_recipes
 from daolicious_ingest.logs import get_logger
 from daolicious_ingest.page_backfill import is_transient
 from daolicious_ingest.recipe_build import build_recipe_dict
@@ -206,6 +208,9 @@ def _read_portal(
     addresses = recipe_addresses(
         portal, net.fetch_patiently(portal.sitemap, MAX_SITEMAP_BYTES, delay)
     )
+    if addresses:  # an empty answer must not forget the names of yesterday
+        web_recipes.store(conn, portal.name, addresses.values())
+        conn.commit()
     stored = 0
     left = PAGES_PER_NIGHT - _read_today(conn, day)
     for url in pick(addresses, newest, lambda url: _known(conn, url), day, left):
@@ -239,7 +244,8 @@ def discover(
     oldest = date.fromisoformat(day) - timedelta(days=KEEP_DAYS)
     discover_store.drop_until(conn, oldest.isoformat())
     conn.commit()
-    if _meta(conn, _DAY_KEY) == day:
+    # Without names (first start with this table) the sitemap is read again, but no page twice.
+    if _meta(conn, _DAY_KEY) == day and not web_recipes.is_empty(conn):
         return 0
 
     def rate_and_store(portal: Portal, url: str, page: dict[str, Any]) -> None:

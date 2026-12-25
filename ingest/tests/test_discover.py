@@ -282,3 +282,34 @@ def test_the_sitemap_is_asked_for_packed_and_read_either_way(monkeypatch, packed
     assert asked == ["gzip"]
     with pytest.raises(scrape_web.RecipeNotFoundError, match="larger"):
         module.fetch_text("https://fooby.ch/sitemap.xml", 5)
+
+
+def _names(conn: sqlite3.Connection) -> list[tuple[str, str]]:
+    return conn.execute("SELECT source_url, title FROM web_recipes ORDER BY source_url").fetchall()
+
+
+def test_the_sitemap_also_gives_the_names_for_the_search(conn):
+    _run(conn, Web(1, 2))
+    assert _names(conn) == [(_url(1), "Gericht 1"), (_url(2), "Gericht 2")]
+
+    _run(conn, Web(2, 3), "2026-12-25")
+    assert [url for url, _ in _names(conn)] == [_url(2), _url(3)]
+
+
+def test_an_empty_sitemap_keeps_the_names(conn):
+    _run(conn, Web(1))
+    _run(conn, Web(), "2026-12-25")
+
+    assert [url for url, _ in _names(conn)] == [_url(1)]
+
+
+def test_a_day_already_done_still_fetches_missing_names_without_reading_more_pages(conn):
+    numbers = range(1, 50)
+    _run(conn, Web(*numbers))
+    conn.execute("DELETE FROM web_recipes")
+    again = Web(*numbers)
+
+    _run(conn, again)
+
+    assert again.scraped == []
+    assert len(_names(conn)) == len(numbers)

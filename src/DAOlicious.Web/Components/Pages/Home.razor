@@ -6,6 +6,7 @@
 @inject IRecipeQuery RecipeQuery
 @inject AudienceResolver Audiences
 @inject RecipeExtrasStore Extras
+@inject WebRecipeSearch Web
 @inject ILoggerFactory Logs
 @inject SeasonMonth Month
 @inject DAOlicious.Web.Shopping.PantryStore Pantry
@@ -97,6 +98,8 @@ else if (_dietUnknown > 0)
 }
 else if (!_recipes.Any())
 {
+    @* Nothing of their own: what the web has answers the search, so it comes first. *@
+    <WebRecipeHits Hits="_web" />
     @if (!_dbMissing && _view.FilterCount > 0)
     {
         <RecipeListTools View="_view" OffersSeason="_offersSeason" />
@@ -107,7 +110,7 @@ else if (!_recipes.Any())
     }
     else if (_total > 0)
     {
-        <EmptyState Title="@(_view.HasQuery ? T["Home.NotFound", _view.Query] : _view.HasHave ? T["Home.NotFound.Have"] : T["Home.NotFound.Filter"])" IconName="search">
+        <EmptyState Title="@(_web.Count > 0 ? T["Home.NotFound.Own"] : _view.HasQuery ? T["Home.NotFound", _view.Query] : _view.HasHave ? T["Home.NotFound.Have"] : T["Home.NotFound.Filter"])" IconName="search">
             <ChildContent>
                 @if (_view.HasHave)
                 {
@@ -197,6 +200,11 @@ else
     }
 }
 
+@if (_recipes.Count > 0)
+{
+    <WebRecipeHits Hits="_web" />
+}
+
 <AddRecipeSheet />
 
 @code {
@@ -226,6 +234,9 @@ else
     private List<RecipeListItem> _recipes = new();
     private bool _offersTried;
 
+    /// <summary>Recipes from the web with the searched name; a filter says nothing about a mere name.</summary>
+    private IReadOnlyList<WebRecipe> _web = [];
+
     /// <summary>Scores the people of "Today for" chose for the list; empty = no badge.</summary>
     private IReadOnlyList<ListScore> _scoreKinds = [];
     private bool _offersTastes;
@@ -249,6 +260,7 @@ else
         _audience = Audiences.Resolve(HttpContext);
         _view = RecipeListView.From(HttpContext?.Request.Query);
         LoadRecipes();
+        _web = _view.HasQuery && _view.FilterCount == 0 ? Web.For(_view.Query) : [];
         _deleted = DeletedId is { Length: > 0 } id && Extras.Get(id).DeletedAt is not null && !_dbMissing && !_loadError
             ? RecipeQuery.GetById(id, T.Language.Content)
             : null;
