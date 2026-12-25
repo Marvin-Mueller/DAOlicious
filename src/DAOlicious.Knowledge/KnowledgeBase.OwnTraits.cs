@@ -115,15 +115,18 @@ public sealed partial class KnowledgeBase
             return isMade;
         }
 
-        var isMeat = host.Contains.HasFlag(FoodTraits.Meat);
-        if (isMeat && BoneWord().IsMatch(part))
-        {
-            return goesOn || WithInFront().IsMatch(before);
-        }
+        return host.Contains.HasFlag(FoodTraits.Meat) && BoneWord().IsMatch(part)
+            ? goesOn || WithInFront().IsMatch(before)
+            : NamesItsAnimalOrCut(host, part, match, before, isMade);
+    }
 
+    private bool NamesItsAnimalOrCut(TraitMatch host, string part, TraitMatch match, string before, bool isMade)
+    {
+        var isMeat = host.Contains.HasFlag(FoodTraits.Meat);
+        var isList = PutsFoodsTogether().IsMatch(before);
         return isMeat && OnlyNamesAnimal(part, ofMeat: true)
-            ? isMade || (!PutsFoodsTogether().IsMatch(before) && OnlyNamesAnimal(part, ofMeat: false))
-            : (isMeat || host.Contains.HasFlag(FoodTraits.Fish)) && IsBareCut(part, match) && !PutsFoodsTogether().IsMatch(before)
+            ? isMade || (!isList && OnlyNamesAnimal(part, ofMeat: false))
+            : (isMeat || host.Contains.HasFlag(FoodTraits.Fish)) && !isList && IsBareCut(part, match)
                 && !host.HeadEntries.Any(e => e.Sausage || Sausages.Contains(e.Key) || KeptOrOffal().IsMatch(e.Key));
     }
 
