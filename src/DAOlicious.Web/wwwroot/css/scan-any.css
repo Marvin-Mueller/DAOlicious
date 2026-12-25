@@ -89,6 +89,22 @@ body:has(.allergy-card--full) .scan-btn { display: none; }
 .scan-any__ways .btn { padding-inline: var(--space-3); }
 .scan-any__files { display: grid; margin: 0; }
 .scan-any__text { min-height: 3rem; padding-block: calc((3rem - 1lh) / 2 - 1px); field-sizing: content; max-height: 10rem; resize: none; }
+/* Typing is for when the other ways fail: without a camera the field is there at once, and a code the
+   camera cannot read brings the button to it along with the hint in the picture. */
+.scan-any__entry:has([data-scan-nocam]:not([hidden])) .import-words.scan-any__words { display: grid; }
+.scan-any__type { justify-self: center; }
+.scan-any__entry:not([data-scan-any=""]:has([data-scan-hint]:not(:empty))) .scan-any__type:not(:focus-visible) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    min-height: 0;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+}
+/* Nothing left to open. */
+.scan-any__entry:has(.import-words.is-open, .import-words:focus-within) .scan-any__type,
+.scan-any__entry[data-scan-any=""]:has([data-scan-nocam]:not([hidden])) .scan-any__type { display: none; }
 /* The button comes once there is something to send. */
 .scan-form:has(.scan-any__text:placeholder-shown) .btn { display: none; }
 .scan-any__choice { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }

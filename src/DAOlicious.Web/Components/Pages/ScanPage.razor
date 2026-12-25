@@ -29,7 +29,9 @@
     }
     <ScanEntry Kinds="@(string.Join("\u00a0· ", Kinds))">
         <Words>
-            <form method="post" action="@ScanEndpoints.Path" enctype="multipart/form-data" data-enhance class="scan-form" data-scan-form>
+            @* Like the field on /import: with JavaScript it shows only when it is needed. *@
+            <form method="post" action="@ScanEndpoints.Path" enctype="multipart/form-data" data-enhance data-scan-form
+                  class="scan-form import-words scan-any__words @(ProblemText is null ? null : "is-open")">
                 <AntiforgeryToken />
                 <label for="scan-text" class="scan-form__label">@T["Recognise.Text"]</label>
                 <div class="scan-form__row">

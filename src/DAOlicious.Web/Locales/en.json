@@ -1982,6 +1982,7 @@
   "Recognise.Offline": "Nothing can be recognised without a connection.",
   "Recognise.Photo": "Photo or file",
   "Recognise.Text": "Link, text or number",
+  "Recognise.Type": "Type it in",
   "Recognise.Go": "Go",
   "Recognise.Nothing": "There was nothing to read.",
   "Recognise.Working": "Recognising …",

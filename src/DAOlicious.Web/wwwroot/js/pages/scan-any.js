@@ -112,6 +112,7 @@
         const target = e.target instanceof Element ? e.target : null;
         if (target?.closest('[data-scan-shutter]')) shoot();
         else if (target?.closest('[data-scan-paste]')) paste();
+        else if (target?.closest('[data-scan-type]')) openField()?.focus();
     });
 
     // Back to where the scan was opened from; without a page before it the link leads home.
