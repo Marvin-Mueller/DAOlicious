@@ -70,7 +70,10 @@
         // An answer the person is reading or tapping in is not replaced by the same one.
         if (now.firstElementChild !== (open?.answer ?? null)) now.replaceChildren(...(open?.answer ? [open.answer] : []));
         now.hidden = !open?.answer;
-        rows.replaceChildren(...listed.map(rowOf));
+        // Only what is new moves in: a row put in again would drop in again.
+        const wanted = listed.map(rowOf);
+        [...rows.children].filter(r => !wanted.includes(r)).forEach(r => r.remove());
+        wanted.forEach((r, i) => { if (rows.children[i] !== r) rows.insertBefore(r, rows.children[i] ?? null); });
         rows.hidden = !listed.length;
         part('stock').hidden = !walk;
         box.hidden = !catches.length && !walk;

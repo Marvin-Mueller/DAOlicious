@@ -13,6 +13,7 @@
 .scan-any__entry:has([data-keep-stock]:not([hidden])) :is(.scan-any__ways, .scan-any__type, .scan-form, [data-scan-offline]) { display: none; }
 .scan-keep__now .scan-answer { margin: 0; }
 .scan-keep__rows { margin: 0; }
+.scan-keep__rows > li { animation: food-in var(--dur-slow) var(--ease) both; }
 .scan-keep__row {
     display: grid;
     grid-template-columns: 2.75rem minmax(0, 1fr) auto;
