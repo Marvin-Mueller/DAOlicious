@@ -41,7 +41,7 @@ public static class ScanHandover
             ScanKind.Recipe when drafts.Read(id) is not null => $"/import/draft/{id}",
             ScanKind.Menu when drafts.ReadMenu(id) is not null => $"{EatingOut.MenuEndpoints.PagePath}/draft/{id}",
             ScanKind.Meal when drafts.PlateDishOf(id, drafts.PlateOwner(id)) is not null => PlateDishEndpoints.PageHref(id),
-            _ => null,
+            ScanKind.Other or ScanKind.Package or ScanKind.Food or _ => null,
         };
     }
 
@@ -49,6 +49,6 @@ public static class ScanHandover
     {
         ScanKind.Menu => ImportJobKind.ReadMenu,
         ScanKind.Meal => ImportJobKind.MatchPlate,
-        _ => ImportJobKind.ExtractDraft,
+        ScanKind.Recipe or ScanKind.Other or ScanKind.Package or ScanKind.Food or _ => ImportJobKind.ExtractDraft,
     };
 }

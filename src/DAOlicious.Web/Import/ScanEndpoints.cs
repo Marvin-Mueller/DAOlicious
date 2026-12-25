@@ -40,22 +40,22 @@ public static class ScanEndpoints
     internal enum Words
     {
         /// <summary>Nothing.</summary>
-        Empty,
+        Empty = 0,
 
         /// <summary>The number of a barcode.</summary>
-        Barcode,
+        Barcode = 1,
 
         /// <summary>A number that is no barcode (a digit is wrong or missing).</summary>
-        WrongNumber,
+        WrongNumber = 2,
 
         /// <summary>A link to a recipe page or post.</summary>
-        Link,
+        Link = 3,
 
         /// <summary>The name of a food or dish.</summary>
-        Name,
+        Name = 4,
 
         /// <summary>A recipe as text.</summary>
-        Text,
+        Text = 5,
     }
 
     /// <summary>Address of a scan.</summary>
@@ -116,9 +116,9 @@ public static class ScanEndpoints
             Words.Link when DraftEndpoints.IsInstagram(input.Link) && (input.TextWithoutLink?.Length ?? 0) <= MaxNameChars =>
                 Results.LocalRedirect(DraftEndpoints.InstagramAddress(input.Link!)),
             Words.Link when !DraftEndpoints.IsSocial(input.Link) && (input.TextWithoutLink?.Length ?? 0) <= MaxNameChars
-                && RecipeImportHelper.ValidateRecipeAddress(input.Link!) is not null =>
+                && RecipeImportHelper.ValidateRecipeAddress(input.Link) is not null =>
                 Results.LocalRedirect($"{Path}?{ProblemParam}=link"),
-            _ => await DraftEndpoints.StartAsync(input, drafts, reading, jobs, ct).ConfigureAwait(false),
+            Words.Link or Words.Text or _ => await DraftEndpoints.StartAsync(input, drafts, reading, jobs, ct).ConfigureAwait(false),
         };
     }
 
@@ -134,9 +134,11 @@ public static class ScanEndpoints
         }
 
         var services = ctx.RequestServices;
-        var person = services.GetRequiredService<FeatureAreaStore>().Shows(FeatureArea.Diary)
-            ? DiaryAccess.Visible(ctx, services.GetRequiredService<AudienceResolver>().People).FirstOrDefault()?.Id
-            : null;
+        // Who a dish is for, as on the diary's own photo button; nobody without a diary.
+        var people = services.GetRequiredService<FeatureAreaStore>().Shows(FeatureArea.Diary)
+            ? DiaryAccess.Visible(ctx, services.GetRequiredService<AudienceResolver>().People)
+            : [];
+        var person = people is [var first, ..] ? first.Id : null;
         var language = services.GetRequiredService<Localization.Texts>().Language.BaseLanguage;
         var uploads = files.ConvertAll(static f => new DraftFile(f.FileName, f.ContentType, f.OpenReadStream()));
         try
@@ -168,10 +170,10 @@ public static class ScanEndpoints
             return PageHref(id);
         }
 
-        _ = await ScanHandover.StartAsync(drafts, id, kind, (job, draft) => job switch
+        _ = await ScanHandover.StartAsync(drafts, id, kind, (job, draft) => draft switch
         {
-            ImportJobKind.ReadMenu => jobs.EnqueueReadMenu(draft),
-            ImportJobKind.MatchPlate => jobs.EnqueueMatchPlate(draft),
+            _ when job == ImportJobKind.ReadMenu => jobs.EnqueueReadMenu(draft),
+            _ when job == ImportJobKind.MatchPlate => jobs.EnqueueMatchPlate(draft),
             _ => jobs.EnqueueExtractDraft(draft),
         }, ct).ConfigureAwait(false);
         // Else the wrong reading would stay behind as an open draft. One still being read is dropped

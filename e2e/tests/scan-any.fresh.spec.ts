@@ -35,13 +35,14 @@ test('Scan: one tap opens the camera, its picture becomes a recipe to check, and
   await expect(page).toHaveURL(/\/import\/draft\//, { timeout: 60_000 });
   await expect(page.getByRole('heading', { name: 'Rezept prüfen' })).toBeVisible();
 
+  const wrong = page.url();
   await page.getByRole('link', { name: /Etwas anderes\?/ }).click();
   await expect(page.getByRole('heading', { name: 'Was ist es?' })).toBeVisible();
   await page.getByRole('button', { name: 'Gericht', exact: true }).click();
   await expect(page.getByLabel('Gericht', { exact: true })).toHaveValue('Spaghetti Carbonara', { timeout: 60_000 });
   // The wrong reading does not stay behind.
-  await page.goto('/');
-  await expect(page.getByText(/Entw(u|ü)rfe? offen/)).toHaveCount(0);
+  await page.goto(wrong);
+  await expect(page.locator('input[name="Form.Title"]')).toHaveCount(0);
 });
 
 test('Scan: a photo from the library is recognised', { tag: '@ingest' }, async ({ page }) => {
@@ -50,6 +51,9 @@ test('Scan: a photo from the library is recognised', { tag: '@ingest' }, async (
   await expect(page.getByText('Kamera nicht verfügbar')).toBeVisible();
   await page.locator('[data-scan-files] input[type=file]').setInputFiles({ name: 'karte.png', mimeType: 'image/png', buffer: png });
   await expect(page).toHaveURL(/\/import\/draft\//, { timeout: 60_000 });
+  // The household is shared by the specs: leave no open draft behind.
+  await page.locator('button[name="Form.Action"][value="discard"]').click();
+  await expect(page).not.toHaveURL(/\/import\/draft\//);
 });
 
 test('Scan: a pasted barcode, food name and wrong number each find their place', async ({ page }) => {

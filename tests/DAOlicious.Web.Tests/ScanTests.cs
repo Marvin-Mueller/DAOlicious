@@ -192,7 +192,7 @@ public sealed partial class ScanTests : IDisposable
         Assert.Contains("Das konnte ich nicht lesen", page, StringComparison.Ordinal);
         Assert.Contains("value=\"Recipe\"", page, StringComparison.Ordinal);
         Assert.True(Drafts.CanRead(id, ScanKind.Menu));
-        Assert.Single(Directory.GetFiles(Path.Combine(Drafts.FolderOf(id), "input")));
+        _ = Assert.Single(Directory.GetFiles(Path.Combine(Drafts.FolderOf(id), "input")));
     }
 
     [Fact]
@@ -226,7 +226,7 @@ public sealed partial class ScanTests : IDisposable
 
     private static async Task<string?> ScanAsync(DraftStore drafts)
     {
-        using var photo = new MemoryStream([1, 2, 3]);
+        await using var photo = new MemoryStream([1, 2, 3]);
         return await drafts.CreateScanAsync([new DraftFile("a.jpg", "image/jpeg", photo)], personId: null, "de", CancellationToken.None);
     }
 
