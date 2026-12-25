@@ -22,11 +22,16 @@ public sealed record ComebackDish(string Dish, IReadOnlyList<ComebackVersion>? E
     [JsonIgnore]
     public int Current => (Earlier is { Count: > 0 } earlier ? earlier[^1].Number : 0) + 1;
 
-    /// <summary>The dish once <paramref name="replaced"/>, the text cooked so far, gives way to a new version.</summary>
+    /// <summary>
+    /// The dish once <paramref name="replaced"/>, the text cooked so far, gives way to a new version.
+    /// What was missing stays with the version it was said about: it is dropped when that one is no
+    /// longer the current one (0: the number is not known).
+    /// </summary>
     public ComebackDish Next(ComebackVersion replaced)
     {
         ArgumentNullException.ThrowIfNull(replaced);
-        return this with { Earlier = [.. (Earlier ?? []).TakeLast(MaxEarlier - 1), replaced with { Number = Current }], LikeBefore = null };
+        var cooked = replaced.Number is 0 || replaced.Number == Current ? replaced : replaced with { Missing = null, Note = null };
+        return this with { Earlier = [.. (Earlier ?? []).TakeLast(MaxEarlier - 1), cooked with { Number = Current }], LikeBefore = null };
     }
 
     /// <summary>The dish name trimmed to one line of at most <see cref="MaxDishLength"/> characters; null when empty.</summary>
