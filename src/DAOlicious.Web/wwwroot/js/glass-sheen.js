@@ -7,7 +7,7 @@
 // screen. iOS sends the tilt only after a yes to its motion question, which js/eggs.js asks on
 // the week plan; nothing is asked for a mere shimmer.
 (() => {
-    const glass = '.tabbar, .section-dock, .glass-btn, .back-link, .sheet, .more-menu';
+    const glass = '.tabbar, .scan-btn, .section-dock, .glass-btn, .back-link, .sheet, .more-menu';
     let lit = null;
 
     const light = event => {
@@ -27,7 +27,7 @@
         lit = null;
     };
 
-    const floating = '.tabbar, .section-dock, .glass-btn, .back-link';
+    const floating = '.tabbar, .scan-btn, .section-dock, .glass-btn, .back-link';
     const still = matchMedia('(prefers-reduced-motion: reduce)');
     const clamp = v => Math.max(-1, Math.min(1, v));
     let lamp = null;
