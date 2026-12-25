@@ -19,7 +19,8 @@ internal sealed partial class SentenceTimes
 
             var twoWords = tokens.LengthAt(i - 2, words.DateLead) == 2 ? 2 : 0;
             var lead = tokens.LengthAt(i - 1, words.DateLead) == 1 ? 1 : twoWords;
-            if (Numeric(tokens, i, lead) is { } date)
+            var isClock = lead == 0 && (tokens.LengthAt(i - 1, words.At) == 1 || tokens.LengthAt(i - 2, words.At) == 2);
+            if (!isClock && Numeric(tokens, i, lead) is { } date)
             {
                 AddDate(i - lead, date.End, date.Day, date.Month, date.Year);
                 continue;
@@ -53,7 +54,7 @@ internal sealed partial class SentenceTimes
         }
     }
 
-    /// <summary>"5.12.", "5.12.2026"; "um 5.12" is a clock time.</summary>
+    /// <summary>"5.12.", "5.12.2026"; "um 5.12." is a clock time.</summary>
     private static (int Day, int Month, int? Year, int End)? Numeric(SentenceTokens tokens, int index, int lead)
     {
         var parts = tokens[index].Split('.');

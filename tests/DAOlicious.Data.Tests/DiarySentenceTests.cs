@@ -503,6 +503,7 @@ public sealed class DiarySentenceTests
     [InlineData("de", "Bauchweh am 5.12.", 21.5, "05 12:00")]
     [InlineData("de", "Am 5.12.2026 Bauchweh", 21.5, "05 12:00")]
     [InlineData("de", "Um 5.12 Bauchweh", 21.5, "11 17:12")]
+    [InlineData("de", "Bauchweh um 5.12.", 21.5, "11 17:12")]
     [InlineData("de", "Am 5. Bauchweh", 21.5, "05 12:00")]
     [InlineData("de", "Am 5. Dezember am Abend Bauchweh", 21.5, "05 20:00")]
     [InlineData("de", "Am 31.2. Bauchweh", 21.5, "11 21:30")]
