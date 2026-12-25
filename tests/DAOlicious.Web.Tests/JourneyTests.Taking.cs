@@ -101,7 +101,7 @@ public sealed partial class JourneyTests
         using var client = host.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
         var person = host.Services.GetRequiredService<ProfileStore>().GetAll()[0].Id;
         var today = DateOnly.FromDateTime(TimeProvider.System.GetLocalNow().Date);
-        Assert.NotNull(host.Services.GetRequiredService<MealPlanStore>().Add(today, MealSlot.Dinner, "journey-it", "Gnocchi", "alle", today));
+        Assert.True(host.Services.GetRequiredService<MealPlanStore>().Add(today, MealSlot.Dinner, "journey-it", "Gnocchi", "alle", today));
         var token = await client.TokenAsync("/diary");
         SqliteConnection.ClearAllPools();
         await File.WriteAllTextAsync(Path.Combine(_dir, "recipes.db"), "not a database");

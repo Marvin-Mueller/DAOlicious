@@ -55,8 +55,9 @@ public sealed class JourneyRecipeQuery(IRecipeQuery inner, IRecipeQuery? journey
     /// <remarks>
     /// Without the written versions the recipe page would take each one for missing and order it again.
     /// </remarks>
-    public override IReadOnlyList<StoredVariant> Variants(string recipeId) =>
-        Inner.Variants(recipeId) is { Count: > 0 } own
-            ? own
-            : JourneyRecipes.Is(recipeId) && journey is not null ? journey.Variants(recipeId) : [];
+    public override IReadOnlyList<StoredVariant> Variants(string recipeId)
+    {
+        var own = Inner.Variants(recipeId);
+        return own.Count == 0 && JourneyRecipes.Is(recipeId) && journey is not null ? journey.Variants(recipeId) : own;
+    }
 }
