@@ -23,7 +23,7 @@ public class HeadFirstSwapTests
     [Theory]
     [InlineData("quark mit butter", "200 g Quark mit Butter", null)]
     [InlineData("butter mit quark", "200 g Butter mit Quark", null)]
-    [InlineData("quark", "200 g Quark (mit Butter)", "Pflanzliche Quark-Alternative")]
+    [InlineData("quark", "200 g Quark (mit Butter)", null)]
     public void MilkInBothFoods_IsNotSettledByOneSwap(string canonical, string raw, string? expected) =>
         Assert.Equal(expected, ChosenFor(canonical, raw, Avoiding(FoodTraits.Milk)));
 

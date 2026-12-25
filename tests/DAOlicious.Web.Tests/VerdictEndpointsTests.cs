@@ -68,6 +68,12 @@ internal sealed class FakeRecipeQuery : IRecipeQuery
     /// <summary>What <see cref="IngredientDepartments"/> returns (empty by default); throws <see cref="Failure"/> when set.</summary>
     public Dictionary<string, string> Departments { get; } = [with(StringComparer.OrdinalIgnoreCase)];
 
+    /// <summary>What <see cref="TranslatedIngredients"/> returns.</summary>
+    public Dictionary<string, IReadOnlyList<string>> Translated { get; } = [with(StringComparer.OrdinalIgnoreCase)];
+
+    /// <inheritdoc/>
+    public IReadOnlyDictionary<string, IReadOnlyList<string>> TranslatedIngredients() => Translated;
+
     /// <inheritdoc/>
     public IReadOnlyDictionary<string, string> IngredientDepartments() => Failure is { } f ? throw f : Departments;
 
@@ -125,6 +131,21 @@ internal sealed class FakeRecipeImporter : IRecipeImporter
     {
         ImportCallCount++;
         return Task.FromResult(_outcome);
+    }
+
+    /// <summary>What rating a host's list writes as <c>rated.json</c>; null = rating fails.</summary>
+    public string? RatedList { get; set; }
+
+    /// <inheritdoc/>
+    public async Task<ImportOutcome> RateHostListAsync(string draftFolder, CancellationToken ct)
+    {
+        if (RatedList is null)
+        {
+            return ImportOutcome.Failed("failed");
+        }
+
+        await File.WriteAllTextAsync(Path.Combine(draftFolder, "rated.json"), RatedList, ct).ConfigureAwait(false);
+        return ImportOutcome.Success("ok");
     }
 
     /// <summary>Gets the number of ReevaluateAsync calls received.</summary>
