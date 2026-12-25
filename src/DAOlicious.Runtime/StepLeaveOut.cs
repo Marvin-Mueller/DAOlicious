@@ -85,7 +85,7 @@ public static partial class StepLeaveOut
         {
             if (OnlyLeftOut(sentence, leftOut, keptOnly)
                 && Mentions(sentence, leftOut).Count == Mentions(sentence, listed).Count
-                && !ListsWithSalt(sentence, leftOut, salt))
+                && !AsksForSalt(sentence, leftOut, salt))
             {
                 continue;
             }
@@ -139,13 +139,25 @@ public static partial class StepLeaveOut
     }
 
     /// <summary>
-    /// "Mit Salz, Pfeffer würzen.": the salt is an item of its own and still goes in. In "Die
-    /// Auberginen mit Salz bestreuen." it only serves the left-out food and goes along.
+    /// True when the sentence needs its salt without the left-out food too: "Salz zugeben, Pfeffer
+    /// darübermahlen." In "Die Auberginen mit Salz bestreuen." the salt only serves that food.
     /// </summary>
-    private static bool ListsWithSalt(string sentence, IReadOnlyList<string> leftOut, IReadOnlyList<string> salt) =>
-        Foods(sentence, salt).Any(s =>
-            (sentence.AsSpan(s.Start + s.Length).StartsWith(", ", StringComparison.Ordinal) && NameStartsAt(sentence, s.Start + s.Length + 2, leftOut))
-            || (sentence.AsSpan(0, s.Start).EndsWith(", ", StringComparison.Ordinal) && NameEndsAt(sentence, s.Start - 2, leftOut)));
+    private static bool AsksForSalt(string sentence, IReadOnlyList<string> leftOut, IReadOnlyList<string> salt) =>
+        Foods(sentence, salt).Any(s => !ServesLeftOut(sentence, s.Start, leftOut));
+
+    /// <summary>True when the salt at <paramref name="salt"/> follows a left-out food with a preposition in between, in the same clause.</summary>
+    private static bool ServesLeftOut(string sentence, int salt, IReadOnlyList<string> leftOut)
+    {
+        var before = sentence[..WithDeterminer(sentence, salt)];
+        if (LastWord(before) is not { } word || !Prepositions.Contains(word.Trim()))
+        {
+            return false;
+        }
+
+        var clause = before[..^word.Length];
+        return Mentions(clause, leftOut) is { Count: > 0 } found
+            && !clause[(found[^1].Start + found[^1].Length)..].Any(char.IsPunctuation);
+    }
 
     private static string CleanSentence(string sentence, IReadOnlyList<string> leftOut, IReadOnlyList<string> names)
     {

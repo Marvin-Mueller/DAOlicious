@@ -18,7 +18,7 @@
             @if (part.Seconds is not null)
             {
                 <button type="button" class="timer-chip" data-timer="@part.Seconds" data-label="@T["Cook.Timer.Label", Number, part.Text]"
-                        data-step-no="@Number" aria-label="@T[TimerLabel, part.Text]"><Icon Name="clock" />@part.Text</button>
+                        data-step-no="@Number" aria-label="@TimerLabel(part.Text)"><Icon Name="clock" />@part.Text</button>
             }
             else
             {
@@ -44,8 +44,8 @@
     /// <summary>Names of every line of the recipe (<see cref="AdaptedRecipe.LineNames"/>).</summary>
     [Parameter, EditorRequired] public IReadOnlyList<string> LineNames { get; set; } = [];
 
-    /// <summary>Text key of what a tap on a time does.</summary>
-    [Parameter, EditorRequired] public string TimerLabel { get; set; } = "";
+    /// <summary>What a tap on a time does, as the button says it.</summary>
+    [Parameter, EditorRequired] public Func<string, string> TimerLabel { get; set; } = time => time;
 
     private IReadOnlyList<AdaptedSegment> _segments = [];
 

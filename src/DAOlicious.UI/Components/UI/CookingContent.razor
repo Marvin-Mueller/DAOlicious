@@ -92,7 +92,7 @@
                     }
                 }
                 <p class="cook-step__text">
-                    <StepText Text="@Device.Step(screen.Text)" Number="screen.Step" Adapted="Adapted" LeftOut="LeftOut" LineNames="_lineNames" TimerLabel="Cook.Timer.SetTo" />
+                    <StepText Text="@Device.Step(screen.Text)" Number="screen.Step" Adapted="Adapted" LeftOut="LeftOut" LineNames="_lineNames" TimerLabel="@(time => T["Cook.Timer.SetTo", time])" />
                 </p>
                 @(StepExtras is null ? null : StepExtras(screen))
                 @if (screen.Note is { } note)
