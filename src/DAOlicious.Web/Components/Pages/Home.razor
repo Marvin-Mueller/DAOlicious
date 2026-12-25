@@ -17,13 +17,13 @@
     <header class="page-header">
         <div class="page-header__row">
             <h1 class="page-title" data-tour="recipes-title">@T["Nav.Recipes"]</h1>
-            @* Importing is an action on the list, not a place: "+" like adding in a native app. *@
+            @* Adding is an action on the list, not a place: "+" like in a native app. *@
             <div class="page-header__actions">
-                <ImportActivityLink />
-                <a href="/import" class="icon-btn" data-tour="import" aria-label="@T["Import.Title"]" title="@T["Import.Title"]">
+                <button type="button" class="icon-btn icon-btn--accent" popovertarget="@AddRecipeSheet.Id" data-tour="import" aria-label="@T["Import.Title"]" title="@T["Import.Title"]">
                     <Icon Name="plus" />
-                </a>
+                </button>
             </div>
+            <ImportActivityLink />
         </div>
     </header>
 </div>
@@ -131,6 +131,10 @@ else if (!_recipes.Any())
                 {
                     <RecipeLeftoverDraft Words="_view.HaveWords" Back="@_view.Url()" />
                 }
+                @if (_view.HasQuery && _view.FilterCount == 0)
+                {
+                    <ComebackOffer Dish="@(_view.Query!)" Back="@_view.Url()" Audience="_audience" />
+                }
                 @if (_view.FilterCount > 0)
                 {
                     <a href="@((_view.WithoutFilters() with { Sort = _view.Sort }).Url())" class="btn btn--secondary">@T["Home.Filter.Reset"]</a>
@@ -192,6 +196,8 @@ else
         </div>
     }
 }
+
+<AddRecipeSheet />
 
 @code {
     [CascadingParameter] private HttpContext? HttpContext { get; set; }
@@ -301,7 +307,7 @@ else
     {
         <EmptyState Title="@T["Home.Empty"]">
             <ChildContent><p>@T["Home.Empty.Text"]</p></ChildContent>
-            <Actions><a href="/import" class="btn btn--primary">@T["Home.Empty.Action"]</a></Actions>
+            <Actions><button type="button" class="btn btn--primary" popovertarget="@AddRecipeSheet.Id">@T["Import.Title"]</button></Actions>
         </EmptyState>
     };
 

@@ -15,7 +15,7 @@ async function watchShakes(page: Page): Promise<() => Promise<string[]>> {
     const w = window as unknown as { shakes: string[] };
     w.shakes = [];
     document.addEventListener('animationstart', e => {
-      if ((e.target as Element).querySelector(':scope > #recipe-url')) w.shakes.push(e.animationName);
+      if ((e.target as Element).matches('[data-refused]')) w.shakes.push(e.animationName);
     }, true);
   });
   return () => page.evaluate(() => (window as unknown as { shakes: string[] }).shakes);
