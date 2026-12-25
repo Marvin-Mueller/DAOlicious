@@ -28,8 +28,8 @@ public sealed partial class KnowledgeBase
     /// <summary>A joining word in the bracket adds a food ("Schinken (mit Leber gefüllt)"), "aus" and "vom" do not.</summary>
     private static bool StaysInBracket(string before, bool inBracket)
     {
-        var closed = before.LastIndexOf(')');
-        var opened = before.LastIndexOf('(');
+        var closed = before.LastIndexOf(')', StringComparison.Ordinal);
+        var opened = before.LastIndexOf('(', StringComparison.Ordinal);
         return (opened > closed || (inBracket && closed < 0)) && !AddsInBracket().IsMatch(BehindLastMark(before));
     }
 
