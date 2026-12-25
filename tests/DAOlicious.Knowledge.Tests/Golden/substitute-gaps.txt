@@ -2989,3 +2989,6 @@ LtpFoods kletzenbrot
 LtpFoods kloetzenbrot
 LtpFoods klotzenbrot
 LtpFoods schnitzbrot
+LtpFoods tomatendoppelkonzentrat
+LtpFoods tomaten doppelkonzentrat
+LtpFoods tomatenextrakt
