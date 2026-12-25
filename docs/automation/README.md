@@ -4,8 +4,8 @@ DAOlicious is developed further by Claude agents in the cloud, without the maint
 step in (approved on 2026-12-06). All agents run as scheduled Claude Code cloud sessions;
 CI and deploy run on GitHub Actions and Fly.io. Three roles, each its own session:
 the **idea agent** ([idea-finder.md](idea-finder.md), every 3 h) scores ideas into the
-backlog [ideas.md](ideas.md); **developer runs** ([developer.md](developer.md), hourly
-and fired by each other) build the top free entry as a PR on `auto/<slug>`; **review
+backlog [ideas.md](ideas.md) and offers the maintainer big ideas once a week;
+**developer runs** ([developer.md](developer.md), hourly and fired by each other) build the top free entry as a PR on `auto/<slug>`; **review
 runs** ([reviewer.md](reviewer.md), fired right away, hourly as safety net) review and
 merge, which deploys. The long version: [background.md](background.md).
 
