@@ -123,7 +123,7 @@ public sealed partial class TraitMatcher
     /// <summary>A form of the product, how it is sold or what it is like.</summary>
     private const string ProductForm =
         "(?:pulver|paste|mix|mischung|gewuerz(?:mischung|zubereitung)?|bbq|barbecue|basis|ansatz|konzentrat|granulat|wuerfel|fix|zubereitung|bio|tk|instant|light|art|style"
-        + "|flaschen?|glas|glaeser|dosen?|tuben?|beutel|becher|packung|paeckchen|tuete|eimer|kanister"
+        + "|flaschen?|glas|glaeser|dosen?|buechsen?|tuben?|beutel|becher|packung|paeckchen|tuete|eimer|kanister"
         + "|fertig ?produkt|(?:[a-z]+frei|fettarm|fettreduziert|vegan|vegetarisch|fertig|mild|scharf|wuerzig|rauchig|suess|cremig|hell|dunkel|warm|kalt|heiss|fein|grob|frisch|trocken"
         + "|klassisch|schwedisch|japanisch|gekauft|(?:selbst|haus) ?gemacht)(?:e[mnrs]?)?)";
 
@@ -163,7 +163,7 @@ public sealed partial class TraitMatcher
     /// What a sauce is in without being next to it. Any other noun behind "in" may be food it lies in ("in Pita").
     /// </summary>
     private const string Holder =
-        "(?:(?:schale|schaelchen|(?:bio )?[a-z]*(?:schuessel|form|glas|glaeser|dose|packung|beutel|tuete|flasche|tube|becher|eimer|behaelter|kasserolle|braeter|mikrowelle|wasserbad|thermomix|mixer"
+        "(?:(?:schale|schaelchen|(?:bio )?[a-z]*(?:schuessel|form|glas|glaeser|dose|buechse|packung|beutel|tuete|flasche|tube|becher|eimer|behaelter|kasserolle|braeter|mikrowelle|wasserbad|thermomix|mixer"
         + "|regal|abteilung|(?<!f)laden|laeden|shop|markt|maerkte|theke|kuehlschrank|gefrierfach|qualitaet|portion|menge|rezept|kochbuch))(?:en|e|n|s)?(?![a-z]))";
 
     /// <summary>A shop or a maker written in two words, also when a preposition stands in front of it.</summary>

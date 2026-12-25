@@ -15,5 +15,8 @@ _PART_WORDS = """
     jahr jahre jahren grad flüssig abtropfgewicht zimmertemperatur raumtemperatur
 """
 # What the food in front of it is packed in: "Thunfisch, Dose, Saft abgegossen".
-_PACK_WORDS = "beutel dose dosen flasche glas karton packung päckchen tetrapak tube"
+_PACK_WORDS = """
+    beutel büchse büchsen buechse buechsen dose dosen flasche glas karton packung päckchen
+    tetrapak tube
+"""
 PARTS_OF_A_FOOD = frozenset(f"{_PART_WORDS} {_PACK_WORDS}".split())

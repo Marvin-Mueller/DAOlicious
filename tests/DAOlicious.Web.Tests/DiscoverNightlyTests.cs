@@ -170,6 +170,13 @@ public sealed class DiscoverNightlyTests : IDisposable
             PythonRecipeImporter.BuildDiscoverArgumentList("x.db", new DateOnly(2026, 12, 4)));
     }
 
+    [Fact]
+    public void ALongFailure_KeepsItsEnd_WhereTheReasonStands()
+    {
+        Assert.Equal("…reason", PythonRecipeImporter.End("a warning\nthe reason", 6));
+        Assert.Equal("short", PythonRecipeImporter.End("short", 6));
+    }
+
     private DiscoverNightly Create(int recipes = 1)
     {
         var services = new ServiceCollection();
