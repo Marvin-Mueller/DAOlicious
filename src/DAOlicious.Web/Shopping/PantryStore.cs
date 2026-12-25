@@ -108,12 +108,13 @@ public sealed class PantryStore(HouseholdFolder household, StapleStore? staples 
     /// Puts back what cooking took out (<see cref="Pantry.PutBack"/>) and takes the staples it had
     /// put on the list off again, unless they still run low or somebody has ticked them off.
     /// </summary>
-    public void PutBack(IReadOnlyList<PantryTake> takes, IReadOnlyCollection<string> restocked, DateOnly cookedOn)
+    /// <param name="usedUpSince">Rows a dish cooked later used up.</param>
+    public void PutBack(IReadOnlyList<PantryTake> takes, IReadOnlyCollection<string> restocked, DateOnly cookedOn, IReadOnlySet<string>? usedUpSince = null)
     {
         ArgumentNullException.ThrowIfNull(restocked);
         lock (_gate)
         {
-            _ = Change(all => Pantry.PutBack(all, takes, cookedOn));
+            _ = Change(all => Pantry.PutBack(all, takes, cookedOn, usedUpSince));
             if (staples is not null && list is not null && restocked.Count > 0)
             {
                 var rows = Load();

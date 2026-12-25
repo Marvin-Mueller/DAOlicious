@@ -63,11 +63,12 @@
                             <h2 id="@($"{sheet}-title")" class="sheet__title">@T["Recipe.Tried.Question", person.Name]</h2>
                             <button type="button" class="btn btn--quiet" popovertarget="@sheet" popovertargetaction="hide">@T["Common.Cancel"]</button>
                         </div>
+                        @* "Alles gut" right after cooking picks neither: a note alone must not turn it into a final answer. *@
                         <fieldset class="field">
                             <legend class="visually-hidden">@T["Recipe.Tried.Question", person.Name]</legend>
                             <div class="segmented segmented--fill segmented--radio">
                                 <label class="segmented__item">
-                                    <input type="radio" name="tolerated" value="true" checked="@entry.Tolerated" class="visually-hidden" />@T["Recipe.Tried.Yes.State"]
+                                    <input type="radio" name="tolerated" value="true" checked="@(entry is { Tolerated: true, Early: false })" class="visually-hidden" />@T["Recipe.Tried.Yes.State"]
                                 </label>
                                 <label class="segmented__item">
                                     <input type="radio" name="tolerated" value="false" checked="@(!entry.Tolerated)" class="visually-hidden" />@T["Recipe.Tried.No.State"]

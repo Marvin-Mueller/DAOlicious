@@ -165,9 +165,12 @@ public static partial class Pantry
     /// <summary>
     /// Puts back what cooking took out ("Undo"). It adds to what is there now, so what somebody
     /// bought or changed since stays. A row that went comes back; one that cooking left and somebody
-    /// removed since stays away. The pack counts as closed again when cooking had opened it.
+    /// removed since stays away, unless a later dish used up the rest: then it comes back with what this one
+    /// took. The pack counts as closed again when cooking had opened it.
     /// </summary>
-    public static IReadOnlyList<PantryItem> PutBack(IReadOnlyList<PantryItem> pantry, IReadOnlyList<PantryTake> takes, DateOnly cookedOn)
+    /// <param name="usedUpSince">Rows a dish cooked later used up.</param>
+    public static IReadOnlyList<PantryItem> PutBack(
+        IReadOnlyList<PantryItem> pantry, IReadOnlyList<PantryTake> takes, DateOnly cookedOn, IReadOnlySet<string>? usedUpSince = null)
     {
         ArgumentNullException.ThrowIfNull(pantry);
         ArgumentNullException.ThrowIfNull(takes);
@@ -185,7 +188,9 @@ public static partial class Pantry
                     },
                 }
                 : p),
-            .. takes.Where(t => t.Gone && !there.Contains(t.Before.Key)).Select(t => t.Before)];
+            .. takes.Where(t => t.Gone && !there.Contains(t.Before.Key)).Select(t => t.Before),
+            .. takes.Where(t => !t.Gone && t.Taken.Count > 0 && !there.Contains(t.Before.Key) && usedUpSince?.Contains(t.Before.Key) == true)
+                .Select(t => t.Before with { Amounts = t.Taken, Opened = t.Before.Opened ?? cookedOn })];
     }
 
     private static PantryUse TakeOut(PantryItem item, IReadOnlyList<ShoppingEntry> used)

@@ -2904,6 +2904,7 @@
   "Pantry.Absent.Open": "{0}: nöd da, uftue",
   "Pantry.Absent.ToList": "Uf d Lischte",
   "Pantry.Cooked.Out": "Dihei abzoge: {0}",
+  "Pantry.Cooked.Opened": "Jetzt offe: {0}",
   "Pantry.Cooked.After": "Abzoge nach {0}",
   "Pantry.Cooked.Undo": "Abzug nach {0} rückgängig mache",
   "Pantry.Cooked.Restocked.one": "{1} staht wieder uf de Lischte.",

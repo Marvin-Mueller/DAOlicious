@@ -8,7 +8,8 @@ namespace DAOlicious.Web.Recipes;
 /// <param name="PersonId">The person.</param>
 /// <param name="Tolerated">The answer to "Tolerated it?".</param>
 /// <param name="Stars">The stars.</param>
-public sealed record CookedAnswer(string PersonId, bool? Tolerated, int? Stars);
+/// <param name="Replaced">The "all good" of an earlier cooking this took the place of.</param>
+public sealed record CookedAnswer(string PersonId, bool? Tolerated, int? Stars, TriedEntry? Replaced = null);
 
 /// <summary>
 /// A dish that was just cooked (<c>cooked.json</c>, docs/features/after-cooking.md): what left the
@@ -39,9 +40,17 @@ public sealed record CookedDish(
     [System.Text.Json.Serialization.JsonIgnore]
     public IReadOnlyList<PantryTake> TakenOut => [.. Takes.Where(t => t.Gone || t.Taken.Count > 0)];
 
+    /// <summary>Packs that count as open since: used in an amount nobody knows.</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public IReadOnlyList<PantryTake> Opened => [.. Takes.Where(t => !t.Gone && t.Taken.Count == 0 && t.Before.Opened is null)];
+
+    /// <summary>Whether the pantry changed.</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public bool ChangedPantry => TakenOut.Count + Opened.Count > 0;
+
     /// <summary>Nothing to say and nothing to undo.</summary>
     [System.Text.Json.Serialization.JsonIgnore]
-    public bool IsQuiet => TakenOut.Count == 0 && Answers.Count == 0 && Swaps.Count == 0;
+    public bool IsQuiet => !ChangedPantry && Answers.Count == 0 && Swaps.Count == 0;
 }
 
 /// <summary>
@@ -72,6 +81,16 @@ public sealed class CookedStore(HouseholdFolder household)
 
     /// <summary>The cooking of this recipe that still counts, or null.</summary>
     public CookedDish? Of(string recipeId, DateTimeOffset now) => Recent(now).FirstOrDefault(d => d.RecipeId == recipeId && now - d.At < Lifetime);
+
+    /// <summary>Pantry rows a dish cooked after this one used up.</summary>
+    public IReadOnlySet<string> UsedUpSince(CookedDish dish)
+    {
+        ArgumentNullException.ThrowIfNull(dish);
+        lock (_gate)
+        {
+            return Load(dish.Stored).Where(d => d.At > dish.At).SelectMany(d => d.Takes).Where(t => t.Gone).Select(t => t.Before.Key).ToHashSet(StringComparer.Ordinal);
+        }
+    }
 
     /// <summary>
     /// Finishes a cooking under the household's lock, so two phones at once take the pantry's

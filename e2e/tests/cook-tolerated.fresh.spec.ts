@@ -37,8 +37,16 @@ test('Cooking mode: "Nicht vertragen" on the last screen asks which ingredient i
     const step = page.locator('.cook-step.is-current');
     await step.getByText('Nicht ganz').click();
     await expect(step.getByRole('button', { name: 'Alles gut' })).toBeHidden();
-    await step.locator(`.chip:has(input[name=notTolerated][value="${id}"])`).click();
-    await step.getByRole('button', { name: 'Fertig' }).click();
+    const tick = step.locator(`input[name=notTolerated][value="${id}"]`);
+    await tick.press('Space');
+    await expect(tick).toBeChecked();
+    // Folded away, a tick no longer counts.
+    await step.getByText('Nicht ganz').click();
+    await step.getByText('Nicht ganz').click();
+    await expect(tick).not.toBeChecked();
+    // Enter is "Fertig", not the hidden "Alles gut".
+    await tick.press('Space');
+    await tick.press('Enter');
 
     await expect(page).toHaveURL(new RegExp(`/recipe/${recipe}\\?cooked=\\w+#vertragen$`));
     const learn = page.locator(`#vertragen form.tried__learn:has(input[name=personId][value="${id}"])`);

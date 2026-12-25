@@ -108,7 +108,7 @@ and that is often lacking in histamine intolerance, where the project started.
   favourite markets (also your own shops that no chain search finds; several on one trip, each with its own section in its walking order, a suggested market per item from your own prices and products, the stops ordered by opening hours with one maps link through all of them, and what each market will cost), opening hours, the prices you paid (also read from a receipt's text, PDF or photo) and your usual product per item.
 - **At home**: after shopping, put the ticked-off items away with one tap; the Shopping
   tab then knows what is in the cupboard, how much is left and since when a pack is open.
-  After cooking, "What is used up?" takes out what the recipe used. A product scanned in the shop goes in straight from its answer, with its package size, and
+  What you cook leaves the cupboard by itself at the end of the cooking mode, with one tap to undo. A product scanned in the shop goes in straight from its answer, with its package size, and
   "Cook with what's at home" lists the recipes the pantry covers, with what is still missing.
   Basics you always keep (oil, rice, lactose-free milk) go back on the list when they run out.
 - **Check a product in the shop.** Scan the barcode (or type the number) and see whether

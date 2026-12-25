@@ -49,7 +49,7 @@ public sealed class PantryCookedTests
     [Theory]
     [InlineData("Laktosefreie Sahne", "Sahne")]
     [InlineData("Sahne", "Laktosefreie Sahne")]
-    public void Used_EachFoodTakesFromItsOwnRow_WhateverTheOrder(string first, string second)
+    public void Used_EachFoodTakesFromItsOwnCupboardWhateverTheOrder(string first, string second)
     {
         var uses = Pantry.Used(
             [Row(first, new PantryAmount(200, "g")), Row(second, new PantryAmount(200, "g"))],
@@ -218,6 +218,34 @@ public sealed class PantryCookedTests
 
         Assert.False(use.Unclear);
         Assert.Equal([new PantryAmount(1, null)], use.Left);
+    }
+
+    [Fact]
+    public void PutBack_ARowALaterDishUsedUp_ComesBackWithWhatThisOneTook()
+    {
+        Cupboard cupboard = new([Row("Kartoffeln", new PantryAmount(400, "g"))]);
+        var first = cupboard.Cook(Line("Kartoffeln", 200, "g"));
+        var second = cupboard.Cook(Line("Kartoffeln", 200, "g"));
+        Assert.Empty(cupboard.Rows);
+
+        Assert.Empty(Pantry.PutBack(cupboard.Rows, first, Thursday));
+        var back = Pantry.PutBack(cupboard.Rows, first, Thursday, new HashSet<string> { "KARTOFFELN" });
+
+        Assert.Equal([new PantryAmount(200, "g")], Assert.Single(back).Amounts);
+        Assert.Equal([new PantryAmount(400, "g")], Assert.Single(Pantry.PutBack(back, second, Thursday)).Amounts);
+    }
+
+    private sealed class Cupboard(IReadOnlyList<PantryItem> rows)
+    {
+        public IReadOnlyList<PantryItem> Rows { get; private set; } = rows;
+
+        public IReadOnlyList<PantryTake> Cook(ShoppingEntry line)
+        {
+            var uses = Pantry.Used(Rows, [line]);
+            var takes = Pantry.Takes(Rows, uses, []);
+            Rows = Pantry.TakeOut(Rows, uses, [], Thursday);
+            return takes;
+        }
     }
 
     [Fact]

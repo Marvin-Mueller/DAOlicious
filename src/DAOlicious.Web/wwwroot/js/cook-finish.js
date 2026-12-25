@@ -30,7 +30,13 @@
             window.Blazor.navigateTo(document.querySelector('.cook [data-swipe-close]').href);
             return;
         }
-        if (e.submitter?.value !== 'good' && form.querySelector('[name="notTolerated"]:checked')) form.removeAttribute('data-enhance');
+        if (form.querySelector('[name="notTolerated"]:checked')) form.removeAttribute('data-enhance');
+    }, true);
+
+    // Folding "Nicht ganz" away takes its ticks back: nobody sees them any more.
+    window.addEventListener('toggle', e => {
+        if (!e.target.matches?.('.cook-finish__except') || e.target.open) return;
+        e.target.querySelectorAll('input:checked').forEach(tick => { tick.checked = false; });
     }, true);
 
     window.addEventListener('click', e => {

@@ -93,7 +93,7 @@ else
             }
         </StepExtras>
         <End>
-            <CookFinishCard RecipeId="@_recipe.Id" Party="_party" View="_finish" Extras="_extras" Several="Audiences.People.Count > 1" Original="@ShowOriginal" Version="@VersionRaw" />
+            <CookFinishCard RecipeId="@_recipe.Id" Party="_party" View="_finish" Several="Audiences.People.Count > 1" Original="@ShowOriginal" Version="@VersionRaw" />
             @* Other ways on from here: js/cook-finish.js takes the pantry's amounts out for them too. *@
             <div data-cook-left>
                 <ComebackAsk RecipeId="@_recipe.Id" Dish="_extras.Comeback" OnlyOpen />
@@ -256,10 +256,13 @@ else
             _leftOutLines = new HashSet<int>();
         }
         _cooking = audience.People;
-        _party = audience;
+        // What two people cooked together was for the party of the one who started, whoever is picked on this phone.
+        _party = _together is null && Together.Ended(Id, Time.GetUtcNow()) is { } shared
+            ? Audiences.Resolve(shared.Party) with { Guests = shared.Guests }
+            : audience;
         _finish = stored is null || _together is not null
             ? CookFinishView.None
-            : CookFinish.View(Services, stored, audience, extras, ShowOriginal ? ContentLanguage.Original : T.Language.Content, VersionRaw);
+            : CookFinish.View(Services, stored, _party, extras, ShowOriginal ? ContentLanguage.Original : T.Language.Content, VersionRaw);
     }
 
     /// <summary>The flags with the substitute each line shows: a portion taken out can get another one than the whole table.</summary>

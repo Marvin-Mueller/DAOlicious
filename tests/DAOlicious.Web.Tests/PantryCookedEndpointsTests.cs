@@ -255,6 +255,115 @@ public sealed partial class ShoppingEndpointsTests
         _ = Assert.Single(Extras.Ratings ?? []);
     }
 
+    [Fact]
+    public async Task Ticks_WinOverAGoodTheBrowserSentAlong()
+    {
+        _ = await FinishAsync(("answer", CookFinish.Good), ("person", _robin.Id), ("notTolerated", _robin.Id));
+
+        Assert.False(Assert.Single(Extras.Tried ?? []).Tolerated);
+        Assert.Null(Extras.Ratings);
+    }
+
+    [Fact]
+    public async Task Undo_WhenALaterDishUsedUpTheRest_LosesNothing()
+    {
+        _query.Setup("stampf", new RecipeDetail(
+            "stampf", "Kartoffelstampf", "manual", Domain.Verdict.Green, false, [new("800 g Kartoffeln", "kartoffel", 800, "g", "Defining")], [], []));
+        _ = Pantry.Add("Kartoffeln", "vegetables", new DateOnly(2026, 12, 1));
+        _ = Pantry.Update("KARTOFFELN", 1600, "g", null);
+        var gratin = await FinishAsync();
+        using var stampf = await _client.PostFormAsync("/recipe/stampf/cook", CookFinish.Path, [new("recipeId", "stampf")]);
+        Assert.Empty(Pantry.All());
+
+        using var first = await PostAsync("/recipe/gratin", CookFinish.UndoPath, new() { ["id"] = gratin.Split('=')[^1] });
+        Assert.Equal([new PantryAmount(800, "g")], Assert.Single(Pantry.All()).Amounts);
+
+        using var second = await PostAsync("/recipe/gratin", CookFinish.UndoPath, new() { ["id"] = stampf.Headers.Location!.OriginalString.Split('=')[^1] });
+        Assert.Equal([new PantryAmount(1600, "g")], Assert.Single(Pantry.All()).Amounts);
+    }
+
+    [Fact]
+    public async Task Finish_APackWithoutAnAmount_IsNamedAsOpen_AndUndone()
+    {
+        _ = Pantry.Add("Kartoffeln", "vegetables", new DateOnly(2026, 12, 1));
+
+        var next = await FinishAsync();
+
+        _ = Assert.NotNull(Assert.Single(Pantry.All()).Opened);
+        Assert.Contains("Jetzt offen: Kartoffeln", await TextAsync(next), StringComparison.Ordinal);
+        Assert.Contains("Jetzt offen: Kartoffeln", await TextAsync(PantryEndpoints.PagePath), StringComparison.Ordinal);
+
+        using var undo = await PostAsync("/recipe/gratin", CookFinish.UndoPath, new() { ["id"] = next.Split('=')[^1] });
+        Assert.Null(Assert.Single(Pantry.All()).Opened);
+    }
+
+    [Fact]
+    public async Task ANoteAlone_LeavesAllGoodOpen()
+    {
+        _ = await FinishAsync(("person", _robin.Id), ("answer", CookFinish.Good));
+
+        using var noted = await PostAsync("/recipe/gratin", "/recipes/tolerated", new() { ["recipeId"] = "gratin", ["personId"] = _robin.Id, ["note"] = "mehr Salz" });
+
+        var tried = Assert.Single(Extras.Tried ?? []);
+        Assert.Equal((true, "mehr Salz"), (tried.Early, tried.Note));
+    }
+
+    [Fact]
+    public async Task CookedAgain_AnAllGoodFromLastTime_IsAskedAnew_AndUndoBringsItBack()
+    {
+        _ = await _client.GetAsync(new Uri($"/profile/choose?id={_robin.Id}", UriKind.Relative));
+        var store = new RecipeExtrasStore(Path.Combine(_dir, RecipeExtrasStore.FileName));
+        var last = DateTimeOffset.UtcNow.AddDays(-3);
+        _ = store.SetTried("gratin", _robin.Id, tolerated: true, "mehr Salz", DateOnly.FromDateTime(last.Date), last);
+        _ = store.SetRating("gratin", _robin.Id, 5, DateOnly.FromDateTime(last.Date));
+        Assert.Contains("data-cook-finish=\"ask\"", await TextAsync(CookPath), StringComparison.Ordinal);
+
+        var next = await FinishAsync(("person", _robin.Id), ("answer", CookFinish.Good));
+
+        var tried = Assert.Single(Extras.Tried ?? []);
+        Assert.Equal((true, "mehr Salz"), (tried.At > last.AddDays(1), tried.Note));
+        Assert.Equal(5, Assert.Single(Extras.Ratings ?? []).Stars);
+
+        using var undo = await PostAsync("/recipe/gratin", CookFinish.UndoPath, new() { ["id"] = next.Split('=')[^1] });
+        Assert.Equal(last, Assert.Single(Extras.Tried ?? []).At);
+    }
+
+    [Fact]
+    public async Task AfterCookingTogether_ItCountsForThePartyThatWasCookedFor()
+    {
+        _ = await _client.GetAsync(new Uri($"/profile/choose?id={_robin.Id}", UriKind.Relative));
+        var store = new CookTogetherStore(new Household.HouseholdFolder(_dir));
+        var party = $"{ProfileStore.DefaultId},{_robin.Id}";
+        store.Start(new CookTogether(DateTimeOffset.UtcNow.AddMinutes(-5), "gratin", false, null, ContentLanguage.Original, party, 2, [ProfileStore.DefaultId, _robin.Id], [0], []));
+        store.Mark(store.Running(DateTimeOffset.UtcNow)!.Id, 1, done: true, DateTimeOffset.UtcNow);
+        Assert.Null(store.Running(DateTimeOffset.UtcNow));
+
+        var page = await TextAsync(CookPath);
+
+        Assert.Contains($"name=\"party\" value=\"{party}\"", page, StringComparison.Ordinal);
+        Assert.Contains("name=\"guests\" value=\"2\"", page, StringComparison.Ordinal);
+        Assert.Contains($"name=\"person\" value=\"{ProfileStore.DefaultId}\"", page, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task ASubstituteNobodyCookedWith_IsNotJudged()
+    {
+        // Red is cooked as written, whatever substitute its other line could have.
+        _query.Setup("rahmtomaten", new RecipeDetail(
+            "rahmtomaten", "Rahmtomaten", "manual", Domain.Verdict.Red, true,
+            [new("4 Tomaten", "tomate", 4, null, "Defining"), new("200 ml Sahne", "sahne", 200, "ml", "Supporting")],
+            [
+                new("Tomate", "defining", "Avoid", [], false, "None", null, CanonicalName: "tomate"),
+                new("Sahne", "supporting", "WellTolerated", [], false, "High", new SubstitutionDto("Laktosefreie Sahne", "Any", "Equivalent", ""), CanonicalName: "sahne"),
+            ],
+            []));
+
+        var page = await TextAsync("/recipe/rahmtomaten/cook");
+
+        Assert.Contains("data-cook-finish", page, StringComparison.Ordinal);
+        Assert.DoesNotContain("name=\"notWorked\"", page, StringComparison.Ordinal);
+    }
+
     /// <summary>The next posts come from a phone that had no connection for so long.</summary>
     private void Waited(TimeSpan age) => _client.DefaultRequestHeaders.Add(
         Pwa.InstantReplayMiddleware.AgeHeader, age.TotalMilliseconds.ToString("0", System.Globalization.CultureInfo.InvariantCulture));

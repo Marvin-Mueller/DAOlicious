@@ -256,6 +256,18 @@ public sealed class RecipeExtrasStore(string filePath, Lock? gate = null, Househ
         return stored;
     }
 
+    /// <summary>Changes only the note of a person's answer. False without an answer.</summary>
+    public bool SetTriedNote(string recipeId, string personId, string? note)
+    {
+        var stored = false;
+        Change(recipeId, e =>
+        {
+            stored = e.Tried?.Any(t => t.PersonId == personId) == true;
+            return stored ? e with { Tried = [.. e.Tried!.Select(t => t.PersonId == personId ? t with { Note = TriedEntry.CleanNote(note) } : t)] } : e;
+        });
+        return stored;
+    }
+
     /// <summary>The first day to keep with an answer of <paramref name="on"/>; null when that is the first.</summary>
     private static DateOnly? FirstDay(DateOnly? earlier, DateOnly on) => earlier < on ? earlier : null;
 

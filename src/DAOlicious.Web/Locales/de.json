@@ -2904,6 +2904,7 @@
   "Pantry.Absent.Open": "{0}: nicht da, öffnen",
   "Pantry.Absent.ToList": "Auf die Liste",
   "Pantry.Cooked.Out": "Zu Hause abgezogen: {0}",
+  "Pantry.Cooked.Opened": "Jetzt offen: {0}",
   "Pantry.Cooked.After": "Abgezogen nach {0}",
   "Pantry.Cooked.Undo": "Abzug nach {0} rückgängig machen",
   "Pantry.Cooked.Restocked.one": "{1} steht wieder auf der Liste.",

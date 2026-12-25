@@ -11,11 +11,18 @@ namespace DAOlicious.Web.Recipes;
 /// <summary>What the cooking mode's last screen still has to ask (docs/features/after-cooking.md).</summary>
 /// <param name="People">Today's people who have not said how it was.</param>
 /// <param name="Swaps">Substitutes nobody has judged in this recipe.</param>
+/// <param name="TasteOpen">Those of them who have not given stars.</param>
+/// <param name="ToleranceOpen">Those of them who have not said whether they tolerated it.</param>
 /// <param name="Uses">Pantry rows the recipe used; empty when this cooking was finished already.</param>
-public sealed record CookFinishView(IReadOnlyList<PersonProfile> People, IReadOnlyList<SubstituteWorkedRow> Swaps, IReadOnlyList<PantryUse> Uses)
+public sealed record CookFinishView(
+    IReadOnlyList<PersonProfile> People,
+    IReadOnlyList<SubstituteWorkedRow> Swaps,
+    IReadOnlyList<PersonProfile> TasteOpen,
+    IReadOnlyList<PersonProfile> ToleranceOpen,
+    IReadOnlyList<PantryUse> Uses)
 {
     /// <summary>Nothing to ask and nothing to take out.</summary>
-    public static readonly CookFinishView None = new([], [], []);
+    public static readonly CookFinishView None = new([], [], [], [], []);
 
     /// <summary>Whether "How was it?" is still open for somebody or something.</summary>
     public bool Asks => People.Count > 0 || Swaps.Count > 0;
@@ -61,10 +68,15 @@ public static class CookFinish
         ArgumentNullException.ThrowIfNull(extras);
         ArgumentNullException.ThrowIfNull(language);
         var household = services.CurrentHousehold();
-        var done = household.Cooked.Of(recipe.Id, services.GetRequiredService<TimeProvider>().GetUtcNow()) is not null;
+        var now = services.GetRequiredService<TimeProvider>().GetUtcNow();
+        var done = household.Cooked.Of(recipe.Id, now) is not null;
+        var tried = Answered(extras, now);
+        var people = TriedOpen.For(tried, audience.People, extras.Ratings);
         return new CookFinishView(
-            TriedOpen.For(extras.Tried, audience.People, extras.Ratings),
+            people,
             OpenSwaps(services, recipe.Id, audience, language, version),
+            [.. people.Where(p => extras.Ratings?.Any(r => r.PersonId == p.Id) != true)],
+            [.. people.Where(p => !tried.Any(t => t.PersonId == p.Id))],
             done || RecipeVersionText.Load(services.GetRequiredService<IRecipeQuery>(), recipe.Id, language, version) is not { } stored
                 ? []
                 : PantryCooked.Uses(PantryCooked.Lines(services, stored, audience, extras.Servings, version), household.Pantry));
@@ -125,14 +137,10 @@ public static class CookFinish
                 dish = dish with { Takes = takes, Restocked = restocked };
             }
 
-            if (form["answer"].ToString() == Good)
-            {
-                return Answer(dish, [], [], []);
-            }
-
-            // Whoever ticks something has answered: the rest was good. Without a tick nobody said anything.
+            // Whoever ticks something has answered: the rest was good, also when the browser sent "all good"
+            // along. Without a tick only "all good" says anything.
             var (notTolerated, notLiked, notWorked) = (Values(form, "notTolerated"), Values(form, "notLiked"), Values(form, "notWorked"));
-            return notTolerated.Count + notLiked.Count + notWorked.Count == 0 ? dish : Answer(dish, notTolerated, notLiked, notWorked);
+            return notTolerated.Count + notLiked.Count + notWorked.Count == 0 && form["answer"].ToString() != Good ? dish : Answer(dish, notTolerated, notLiked, notWorked);
         });
 
         CookedDish Answer(CookedDish dish, HashSet<string> notTolerated, HashSet<string> notLiked, HashSet<string> notWorked)
@@ -141,8 +149,8 @@ public static class CookFinish
             var named = Values(form, "person");
             var people = household.People.GetAll().Where(p => named.Contains(p.Id));
             var extras = household.Extras.Get(recipe.Id);
-            var day = DateOnly.FromDateTime(at.UtcDateTime);
-            var answers = TriedOpen.For(extras.Tried, [.. people], extras.Ratings)
+            var day = audiences.LocalDate(at);
+            var answers = TriedOpen.For(Answered(extras, at), [.. people], extras.Ratings)
                 .Select(p => Store(p.Id, extras, notTolerated.Contains(p.Id), notLiked.Contains(p.Id), day))
                 .Where(a => a is not { Tolerated: null, Stars: null })
                 .ToList();
@@ -158,17 +166,19 @@ public static class CookFinish
 
         CookedAnswer Store(string personId, RecipeExtras extras, bool notTolerated, bool notLiked, DateOnly day)
         {
-            bool? tolerated = extras.Tried?.Any(t => t.PersonId == personId) == true ? null : !notTolerated;
+            bool? tolerated = Answered(extras, at).Any(t => t.PersonId == personId) ? null : !notTolerated;
             // A tap that waited offline can arrive after the complaints it did not know about.
             if (tolerated == true && household.Diary.For(personId).Any(e => e.Kind == DiaryKind.Complaint && TriedEntry.Doubts(at, e.At)))
             {
                 tolerated = null;
             }
 
+            TriedEntry? replaced = null;
             if (tolerated is { } answer)
             {
+                replaced = extras.Tried?.FirstOrDefault(t => t.PersonId == personId);
                 // "All good" at the table is not yet "tolerated": the moment is kept, so complaints of the next hours take it back.
-                _ = household.Extras.SetTried(recipe.Id, personId, answer, note: null, day, answer ? at : null);
+                _ = household.Extras.SetTried(recipe.Id, personId, answer, replaced?.Note, day, answer ? at : null);
             }
 
             // Whoever did not tolerate it has said nothing about the taste.
@@ -179,7 +189,7 @@ public static class CookFinish
                 _ = household.Extras.SetRating(recipe.Id, personId, stars, day);
             }
 
-            return new CookedAnswer(personId, tolerated, stars);
+            return new CookedAnswer(personId, tolerated, stars, replaced);
         }
     }
 
@@ -192,16 +202,20 @@ public static class CookFinish
     /// <summary>Takes back what a cooking stored.</summary>
     internal static void Revert(HouseholdStores household, CookedDish dish, DateOnly cookedOn)
     {
-        household.Pantry.PutBack(dish.Takes, [.. dish.Restocked.Select(s => s.Key)], cookedOn);
+        household.Pantry.PutBack(dish.Takes, [.. dish.Restocked.Select(s => s.Key)], cookedOn, household.Cooked.UsedUpSince(dish));
         foreach (var answer in dish.Answers)
         {
             // An answer somebody changed since is theirs and stays.
             var now = household.Extras.Get(dish.RecipeId);
             if (answer.Tolerated is { } tolerated
-                && now.Tried?.FirstOrDefault(t => t.PersonId == answer.PersonId) is { Note: null } tried
-                && tried.Tolerated == tolerated && tried.Early == tolerated)
+                && now.Tried?.FirstOrDefault(t => t.PersonId == answer.PersonId) is { } tried
+                && tried.Note == answer.Replaced?.Note && tried.Tolerated == tolerated && tried.Early == tolerated)
             {
                 household.Extras.RemoveTried(dish.RecipeId, answer.PersonId);
+                if (answer.Replaced is { } before)
+                {
+                    _ = household.Extras.SetTried(dish.RecipeId, before.PersonId, before.Tolerated, before.Note, before.On, before.At);
+                }
             }
 
             if (answer.Stars is { } stars && now.Ratings?.FirstOrDefault(r => r.PersonId == answer.PersonId) is { } rating && rating.Stars == stars)
@@ -216,7 +230,17 @@ public static class CookFinish
         }
     }
 
-    /// <summary>The substitutes that were cooked and not judged yet; none when the text was cooked as written.</summary>
+    /// <summary>
+    /// The answers that count for a cooking at this moment. "All good" said after an earlier one is
+    /// open again: complaints after today's would not take that one back.
+    /// </summary>
+    private static List<TriedEntry> Answered(RecipeExtras extras, DateTimeOffset at) =>
+        [.. (extras.Tried ?? []).Where(t => !(t.Early && at - t.At >= CookedStore.Lifetime))];
+
+    /// <summary>
+    /// The substitutes that were really cooked and not judged yet: those of the adapted view and of portions
+    /// taken out. None when the text was cooked as written or a written version was, which may do without them.
+    /// </summary>
     private static IReadOnlyList<SubstituteWorkedRow> OpenSwaps(IServiceProvider services, string recipeId, ActiveAudience audience, ContentLanguage language, string? version)
     {
         var recipes = services.GetRequiredService<IRecipeQuery>();
@@ -225,8 +249,22 @@ public static class CookFinish
             return [];
         }
 
+        var recipe = german.EvaluatedFor(audience.Settings);
+        var swaps = AdaptedView.For(recipe, audience.People, 1, audience.Guests).Swaps;
+        if (swaps is not null && RecipeVariantEndpoints.Cooked(services, recipe, audience) is not null)
+        {
+            return [];
+        }
+
+        var portions = SplitLines.Picked(recipe, audience.People, audience.Guests);
         var shown = language.IsOriginal ? german : recipes.GetById(recipeId, language) ?? german;
-        return [.. SubstituteWorked.Rows(german, shown, audience.Settings, services.CurrentHousehold().SubstituteExperience.ForRecipe(recipeId)).Where(r => r.Answer is null)];
+        return [.. SubstituteWorked.Rows(german, shown, audience.Settings, services.CurrentHousehold().SubstituteExperience.ForRecipe(recipeId)).Where(r => r.Answer is null && Cooked(r))];
+
+        bool Cooked(SubstituteWorkedRow row)
+        {
+            return (swaps is not null && recipe.Flags.Any(f => SubstituteRanking.OriginalKey(f) == row.Original && swaps.SwapOf(f) is not null))
+                || portions.Any(p => p.Value.Portion?.ToDisplay == row.Substitute && SubstituteRanking.OriginalKey(p.Key) == row.Original);
+        }
     }
 
     private static HashSet<string> Values(IFormCollection form, string name) =>

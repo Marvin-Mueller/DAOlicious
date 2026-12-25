@@ -17,9 +17,21 @@ public static class CookedText
         ArgumentNullException.ThrowIfNull(dish);
         ArgumentNullException.ThrowIfNull(text);
         // Protected spaces: an amount never loses its unit or its food at a line break.
-        var named = dish.TakenOut.Take(MaxNamed)
-            .Select(t => $"{Pantry.Format([.. t.Taken.Select(Small)], text.Language.Culture).Replace(' ', Protected)}{Protected}{t.Before.Name}".Trim());
-        var more = dish.TakenOut.Count - MaxNamed;
+        return Named(dish.TakenOut, t => $"{Pantry.Format([.. t.Taken.Select(Small)], text.Language.Culture).Replace(' ', Protected)}{Protected}{t.Before.Name}".Trim(), text);
+    }
+
+    /// <summary>"Basmatireis, Butter, +2".</summary>
+    public static string Opened(CookedDish dish, Texts text)
+    {
+        ArgumentNullException.ThrowIfNull(dish);
+        ArgumentNullException.ThrowIfNull(text);
+        return Named(dish.Opened, t => t.Before.Name, text);
+    }
+
+    private static string Named(IReadOnlyList<PantryTake> takes, Func<PantryTake, string> name, Texts text)
+    {
+        var more = takes.Count - MaxNamed;
+        var named = takes.Take(MaxNamed).Select(name);
         return string.Join(", ", more > 0 ? named.Append($"+{more.ToString(text.Language.Culture)}") : named);
     }
 
