@@ -48,7 +48,7 @@ public sealed partial class KnowledgeBase
     private HistamineProfile? WithMeatStateInLine(HistamineProfile? histamine, string canonicalName, string? line) =>
         histamine is null or { Class: ToleranceClass.Avoid }
             ? histamine
-            : Worst([.. RatedMeatsIn(canonicalName).SelectMany(meat => MeatStates.In(line, meat, OnlyDescribes, Named).Select(s => HistamineOfState(meat, s.State)))
+            : Worst([.. RatedMeatsIn(WithPlainHyphens(canonicalName)).SelectMany(meat => MeatStates.In(WithPlainHyphens(line ?? string.Empty), meat, OnlyDescribes, Named).Select(s => HistamineOfState(meat, s.State)))
                 .OfType<HistamineProfile>().Append(histamine)]);
 
     /// <summary>
@@ -63,15 +63,26 @@ public sealed partial class KnowledgeBase
             return false;
         }
 
+        canonicalName = WithPlainHyphens(canonicalName);
+        line = WithPlainHyphens(line);
         var inName = sighi.HistamineOfKeptMeat(canonicalName) is not null && line.IndexOf(canonicalName, StringComparison.OrdinalIgnoreCase) is >= 0 and var start
             ? [start..(start + canonicalName.Length)] : Array.Empty<Range>();
         return RatedMeatsIn(canonicalName).Any(meat =>
         {
             var states = MeatStates.In(line, meat, OnlyDescribes, Named);
             return states.Any(s => HistamineOfState(meat, s.State) is null)
-                || MeatStates.LeavesOpen(line, meat, [.. states.Select(s => s.At), .. inName], Named);
+                || MeatStates.LeavesOpen(line, meat, [.. states.Select(s => s.At), .. inName], Named)
+                || IsOfAnotherAnimal(meat, histamine, line)
+                || IsBoughtKept(meat, histamine, line)
+                || IsLeftUnclear(meat, line);
         });
     }
+
+    /// <summary>Web pages write "T\u2011Bone" so that it does not wrap. One sign for one, so places in the line stay the same.</summary>
+    private static string WithPlainHyphens(string text) => TypographicHyphen().Replace(text, "-");
+
+    [GeneratedRegex(@"(?<=[\p{L}\d])[\u2010\u2011\u2013\u2014\u2212](?=\p{L})", RegexOptions.CultureInvariant)]
+    private static partial Regex TypographicHyphen();
 
     /// <summary>The meats of a name that also says what they come with ("rindersteak mit knochen", "rinderragout und reis"). "Dosen-Rinderragout" arrives as "-rinderragout".</summary>
     private IEnumerable<string> RatedMeatsIn(string canonicalName) =>

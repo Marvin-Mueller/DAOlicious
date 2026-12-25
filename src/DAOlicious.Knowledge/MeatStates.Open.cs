@@ -33,6 +33,9 @@ internal static partial class MeatStates
     public static bool LeavesOpen(string line, string meat, IReadOnlyList<Range> read, Func<string, Named> named)
     {
         var name = OrganicWord().Replace(LastWord(meat).TrimStart('-'), string.Empty);
+        // "T-Bone" of a "T-Bone Steak".
+        var isBeefCut = SighiProfileRepository.IsBeefCut(meat);
+        var ownWords = isBeefCut ? meat.Split(' ') : [];
         var bracket = BracketBehind(line, name);
         var parts = PartsOf(line, 0)
             .Select(p => new Part(p.At, p.Text, [.. Word().Matches(p.Text).Select(w => new Token(p.At + w.Index, w.Value, NamedIn(p.At, p.Text, w.Value)))]))
@@ -44,6 +47,12 @@ internal static partial class MeatStates
             && !LeftoversOfThisDish().IsMatch(line[word.Item.At..])
             && !IsWipedDry(line, word.Item.At, word.Item.Text, part.Item.Text)
             && !IsSaidOfAnother(line, parts, part.Index, word.Index)));
+
+        // "Flank Steak, Rind": the cut means beef without saying so.
+        bool IsOfThisAnimal(string word)
+        {
+            return SameAnimal(word, name) || (isBeefCut && SameAnimal(word, "rind"));
+        }
 
         // A meat in the bracket right behind the name says again what the name says, unless it is added to it
         // ("Rindersteak (mit Hähnchen)") or a food of its own ("Rindersteak (Räucherspeck)"). In doubt the line stays open.
@@ -60,7 +69,8 @@ internal static partial class MeatStates
         {
             var one = OrganicWord().Replace(word, string.Empty);
             var plain = StateInFront().Replace(one, string.Empty);
-            if (one.Equals(name, StringComparison.OrdinalIgnoreCase) || plain.Equals(name, StringComparison.OrdinalIgnoreCase) || Cut().IsMatch(plain))
+            if (one.Equals(name, StringComparison.OrdinalIgnoreCase) || plain.Equals(name, StringComparison.OrdinalIgnoreCase) || Cut().IsMatch(plain)
+                || ownWords.Contains(one, StringComparer.OrdinalIgnoreCase))
             {
                 return Named.ThisMeat;
             }
@@ -74,18 +84,18 @@ internal static partial class MeatStates
             if (PackEnd().Match(one) is { Success: true } pack)
             {
                 var inside = one[..pack.Index];
-                return inside.Length == 0 || Cut().IsMatch(inside) || SameAnimal(inside, name) ? Named.Nothing : named(inside);
+                return inside.Length == 0 || Cut().IsMatch(inside) || IsOfThisAnimal(inside) ? Named.Nothing : named(inside);
             }
 
             // The lists rate "Räucherrind" but do not call it a meat.
-            if (plain.Length < one.Length && SameAnimal(plain, name))
+            if (plain.Length < one.Length && IsOfThisAnimal(plain))
             {
                 return Named.ThisMeat;
             }
 
             var food = PackPart().Replace(one, string.Empty);
             var names = food.Length == 0 ? Named.Nothing : named(food);
-            return names == Named.OtherMeat && SameAnimal(plain, name) ? Named.ThisMeat : names;
+            return names == Named.OtherMeat && IsOfThisAnimal(plain) ? Named.ThisMeat : names;
         }
     }
 
@@ -283,7 +293,7 @@ internal static partial class MeatStates
         ^(?:(?:filet|(?:rump|hüft|flank|rib-?eye-?)?steak|medaillon|schnitzel|kotelett|roastbeef|rib-?eye|entrec(?:ô|o)te)[es]?|(?:suppen|sied|schmor|brat|muskel)?fleisch(?:es)?
         |(?:schulter|keule|haxe|lende|hüfte|beinscheibe|hochrippe)n?|huft|brust|rücken|hals|nacken|tafelspitz|ragout|gulasch|geschnetzeltes|braten|stücke?n?)$
         """, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.IgnorePatternWhitespace)]
-    private static partial Regex Cut();
+    internal static partial Regex Cut();
 
     [GeneratedRegex("^(?:mit|in|im|aus|vom|von|am|zum|zur|für|nach|auf|beim?|ohne|über|als|wie|statt)$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex Preposition();

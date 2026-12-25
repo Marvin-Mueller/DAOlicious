@@ -164,7 +164,7 @@ public sealed partial class KnowledgeBase
         && !MadeOfMeat().IsMatch(kind) && !KeptOrOffal().IsMatch(kind)
         && (AnimalInWord().Matches(kind) is { Count: > 0 } animals
             ? animals.All(m => allowed.Contains(StemOf(m.Value)))
-            : match.HeadEntries.Any(e => e.Cut || e.MeatForm || e.ByTitle) || (BeefCuts.Contains(TraitMatcher.Fold(kind)) && allowed.Contains("rind")));
+            : match.HeadEntries.Any(e => e.Cut || e.MeatForm || e.ByTitle) || (SighiProfileRepository.IsBeefCut(kind) && allowed.Contains("rind")));
 
     private static string[] KindsOfAnimal(string animal) => StemOf(animal) switch
     {
@@ -200,8 +200,6 @@ public sealed partial class KnowledgeBase
         ["burrata"] = ["frischkaese"],
         ["huettenkaese"] = ["frischkaese"],
     }.ToFrozenDictionary(StringComparer.Ordinal);
-
-    private static readonly FrozenSet<string> BeefCuts = FrozenSet.Create(StringComparer.Ordinal, "roastbeef", "entrecote");
 
     /// <summary>Sausages whose entry does not carry the mark, which says something about the species of their meat.</summary>
     private static readonly FrozenSet<string> Sausages = FrozenSet.Create(
