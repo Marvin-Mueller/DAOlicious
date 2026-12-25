@@ -1,4 +1,5 @@
 using DAOlicious.Web.Navigation;
+using DAOlicious.Web.Recipes;
 
 namespace DAOlicious.App.Frame;
 

@@ -6,6 +6,7 @@ using Android.Views;
 using Android.Widget;
 using DAOlicious.App.Timers;
 using DAOlicious.Web.Localization;
+using DAOlicious.Web.Recipes;
 using DAOlicious.Web.Widgets;
 using AndroidUri = Android.Net.Uri;
 

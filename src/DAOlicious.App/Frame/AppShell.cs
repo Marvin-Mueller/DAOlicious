@@ -2,6 +2,7 @@ using DAOlicious.App.Accounts;
 using DAOlicious.App.Core;
 using DAOlicious.Web.Localization;
 using DAOlicious.Web.Navigation;
+using DAOlicious.Web.Recipes;
 
 namespace DAOlicious.App.Frame;
 
