@@ -64,6 +64,9 @@ public static class HostCheck
         ["schnitzel", "geschnetzeltes", "gulasch", "goulash", "ragout", "braten", "burger", "nuggets", "cordon bleu", "st\u00e4bchen",
          "fondue", "raclette", "lasagne", "ravioli", "gnocchi", "stew"];
 
+    /// <inheritdoc cref="IsPurpose"/>
+    private static readonly string[] Purposes = ["f\u00fcr ", "for ", "para "];
+
     /// <summary>
     /// Whether the text names one food or dish. Several lines, a comma or an amount make it a list:
     /// that one is parsed and rated line by line.
@@ -132,18 +135,26 @@ public static class HostCheck
             var line = heading.Ingredients[0];
             var found = Judge(null, heading, table);
             var name = ShoppingList.NameOf(line);
-            var isDish = heading.Flags.Any(f => f.Gap is not null) && !table.Own.AreIn([line.CanonicalName, line.RawText, line.Item]);
+            var isDish = IsPurpose(name) || (heading.Flags.Any(f => f.Gap is not null) && !table.Own.AreIn([line.CanonicalName, line.RawText, line.Item]));
             answer = answer with
             {
                 Verdict = found.Changes.Count > 0 && answer.Verdict == Verdict.Green ? Verdict.Yellow : answer.Verdict,
                 Changes = isDish ? answer.Changes : [.. answer.Changes, .. found.Changes],
-                Fresh = isDish ? answer.Fresh : [.. answer.Fresh, .. found.Fresh],
+                // "Für den Fisch" over "4 Filets" may be the only place that names the fish.
+                Fresh = [.. answer.Fresh.Union(found.Fresh, StringComparer.OrdinalIgnoreCase)],
                 Open = isDish && found.Changes.Count > 0 ? [.. answer.Open, name] : answer.Open,
             };
         }
 
-        return answer.Changes.Any(c => c.From.Equals(answer.Title, StringComparison.OrdinalIgnoreCase)) ? answer with { Title = null } : answer;
+        return answer.Changes.Select(c => c.From).Concat(answer.Open).Concat(answer.Fresh).Contains(answer.Title, StringComparer.OrdinalIgnoreCase) ? answer with { Title = null } : answer;
     }
+
+    /// <summary>
+    /// Whether a heading says what its lines are for ("Für die Nudeln"). Nothing to leave out then: the
+    /// lines below tell, and if they do not, it stays open.
+    /// </summary>
+    private static bool IsPurpose(string heading) =>
+        Purposes.Any(word => heading.StartsWith(word, StringComparison.OrdinalIgnoreCase));
 
     /// <summary>
     /// Whether the word is a food and a finished dish: a list calls the meat of "Schnitzel" fine, but most
