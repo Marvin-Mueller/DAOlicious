@@ -18,6 +18,13 @@ from daolicious_ingest.write_db import create_schema, upsert_recipe
     ("name", "expected"),
     [
         ("kartoffel", "produce"),
+        # An additive never moves the food it is in or left out of.
+        ("Wurst ohne Geschmacksverstärker", "meat-fish"),
+        ("Speck ohne Glutamat", "meat-fish"),
+        ("Joghurt ohne Süssstoff", "dairy"),
+        ("Rahm mit Vanillepaste", "dairy"),
+        ("Vanillepaste", "spices"),
+        ("Glutamat", "pantry"),
         ("Kartoffeln", "produce"),
         ("Schlagsahne", "dairy"),
         ("laktosefreie Sahne", "dairy"),

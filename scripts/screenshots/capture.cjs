@@ -19,7 +19,8 @@ const THEMES = ['light', 'dark'];
 // One entry per feature in the README gallery. `scroll` brings a part of the page to
 // the top of the first screen, `tap` opens a sheet; `heroOnly` shots appear only in the hero image.
 const PHONE_SHOTS = [
-  { name: 'recipes', path: '/recipes' },
+  { name: 'today', path: '/' },
+  { name: 'recipes', path: '/recipes', heroOnly: true },
   { name: 'recipe', path: scenario.RECIPES.gratin, heroOnly: true },
   { name: 'check', path: '/recipes?q=tomato&showRed=true', scroll: 'input[name=q]' },
   { name: 'why', path: scenario.RECIPES.gratin, tap: '.verdict-panel__why' },

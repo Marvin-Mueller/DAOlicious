@@ -110,7 +110,7 @@
     private bool IsGenerated => _job?.DraftId is { } id && Drafts.IsGenerated(id);
 
     // A draft already read (measures converted again): back to it. A draft from leftovers: back to the list with the words. A post without usable caption:
-    // open "Paste text" with the link kept.
+    // open the "Text" way with the link kept.
     private string RetryDraftAddress => _job?.DraftId switch
     {
         // Converting the measures again failed: the draft read before is still there.

@@ -93,14 +93,6 @@ test('Settings: own tolerance is entered as chips and saved', async ({ page }, i
   await expect(page).toHaveURL(/\/profile\?deleted=1/);
 });
 
-test('Import page is reachable', async ({ page }) => {
-  await page.goto('/recipes');
-  await page.locator('a[href="/import"]').first().click();
-  await expect(page).toHaveURL(/\/import$/);
-  await expect(page.locator('form').first()).toBeVisible();
-  await expectNoHorizontalScroll(page);
-});
-
 test('Search finds recipes despite typos, without reloading', async ({ page }) => {
   await page.goto('/recipes?showRed=true');
   await page.evaluate(() => ((window as unknown as { marker: number }).marker = 1));
@@ -162,7 +154,7 @@ test('Assign own category and filter by it', async ({ page }, testInfo) => {
   await chip.click();
   await expect(page).toHaveURL(/category=/);
   await page.goto(`/recipes?showRed=true&category=${encodeURIComponent(word)}`);
-  await expect(page.locator('.row__title')).toHaveCount(1);
+  await expect(page.locator('.recipe-list .row__title')).toHaveCount(1);
   await expect(page.locator(`a[href="/recipe/${id}"]`)).toBeVisible();
 
   await page.goto(`/recipe/${id}`);
@@ -185,7 +177,7 @@ test('Write a note and search for it', async ({ page }, testInfo) => {
   await expect(page.locator('.recipe-note__text')).toContainText(word);
 
   await page.goto(`/recipes?q=${word}`);
-  await expect(page.locator('.row__title')).toHaveCount(1);
+  await expect(page.locator('.recipe-list .row__title')).toHaveCount(1);
   await expect(page.locator(`a[href="/recipe/${id}"]`)).toBeVisible();
 
   await page.goto(`/recipe/${id}`);

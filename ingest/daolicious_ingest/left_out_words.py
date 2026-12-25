@@ -12,7 +12,7 @@ import re
 from collections.abc import Callable
 
 from daolicious_ingest.amount_and_unit import NUMBER_WORDS, take_amount
-from daolicious_ingest.comma_lists import SHARE_NOTE, is_note_in_a_list
+from daolicious_ingest.comma_lists import is_note_in_a_list
 from daolicious_ingest.describing_words import describes_what_follows, only_describes
 from daolicious_ingest.either_or import NOT_A_FOOD, STATE_WORDS, VAGUE_HEADS
 from daolicious_ingest.joining_words import (
@@ -22,6 +22,7 @@ from daolicious_ingest.joining_words import (
     only_says_how,
     without_purposes,
 )
+from daolicious_ingest.share_notes import SHARE_NOTE
 from daolicious_ingest.without_notes import ARTICLES, is_left_out_for_sure
 
 # What stands between two foods or notes. Not the decimal comma of "1,5 dl".

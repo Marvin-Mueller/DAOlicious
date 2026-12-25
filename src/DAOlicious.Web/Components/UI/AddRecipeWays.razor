@@ -1,0 +1,204 @@
+@using DAOlicious.Web.Import
+@inject IImportJobScheduler Jobs
+@inject NavigationManager Nav
+@inject DraftStore Drafts
+@inject DraftReading Reading
+@* The ways to add a recipe as equal tiles: in the sheet behind "+" (AddRecipeSheet) and on the
+   import page. Photo and own recipe start at the tap; link and text are radios that show their
+   field below the tiles (css/import.css), so it works without JavaScript. Every form closes the
+   sheet; a refused link opens it again with its reason (OnRefused). *@
+<div class="add-ways">
+    <div class="add-ways__tiles" role="group" aria-label="@T["Import.Title"]">
+        <label class="add-way" data-tour="import-link">
+            <input type="radio" name="__way" value="link" class="add-way__input" checked="@(Way == "link")" />
+            <Icon Name="link" />@T["Import.Way.Link"]
+        </label>
+        @if (Reading.Enabled)
+        {
+            @* The label is the button; js/app.js sends the form as soon as files are chosen.
+               Without JavaScript the button below it does. *@
+            <form method="post" action="/import/extract" enctype="multipart/form-data" data-enhance data-upload data-close-sheet data-busy-timeout="90000" class="add-ways__form" id="foto">
+                <AntiforgeryToken />
+                @if (InstagramUrl is not null)
+                {
+                    <input type="hidden" name="url" value="@InstagramUrl" />
+                }
+                <label class="add-way @(NeedsScreenshots ? "add-way--next" : null)" data-tour="import-photo">
+                    <input type="file" name="files" accept="image/*,application/pdf" multiple class="add-way__input" aria-describedby="photo-hint" />
+                    <Icon Name="camera" />@T["Draft.Photo"]
+                </label>
+                <noscript><button type="submit" class="btn btn--quiet">@T["Draft.Read"]</button></noscript>
+            </form>
+            <label class="add-way">
+                <input type="radio" name="__way" value="text" class="add-way__input" checked="@(Way == "text")" />
+                <Icon Name="text" />@T["Import.Way.Text"]
+            </label>
+        }
+        @* An empty draft opens the same check page as a read one; no reading step, so it works
+           without a Claude key too. *@
+        <form method="post" data-enhance data-close-sheet @formname="own-recipe" @onsubmit="HandleOwnRecipe" class="add-ways__form" data-tour="import-own">
+            <AntiforgeryToken />
+            <button type="submit" class="add-way"><Icon Name="pencil" />@T["Draft.Own"]</button>
+        </form>
+        @if (Reading.Enabled)
+        {
+            <p id="photo-hint" class="field__hint add-ways__hint">@T["Draft.Photo.Hint"]</p>
+        }
+    </div>
+
+    <form method="post" data-enhance data-close-sheet @formname="import-form" @onsubmit="HandleImport" class="form add-ways__panel add-ways__panel--link">
+        <AntiforgeryToken />
+
+        @* A refused link shakes the field once, right after the tap (the post answers with this page).
+           Each try counts up, and the shake alternates between two equal animations: the page patch
+           keeps the element, so only a new animation name plays it again. The "__" keeps the count out
+           of what js/app.js knows the field by, or a live refresh would drop a link typed meanwhile. *@
+        <input type="hidden" name="__tries" value="@((Tries ?? 0) + 1)" />
+        <div class="field" data-refused="@(Refused ? (Tries ?? 0) % 2 : null)">
+            <label for="recipe-url" class="field__label">@T["Import.Link"]</label>
+            <div class="paste-field">
+                <input id="recipe-url"
+                       type="url"
+                       name="Url"
+                       inputmode="url"
+                       autocomplete="off"
+                       placeholder="https://…"
+                       @bind="Url"
+                       class="input"
+                       aria-describedby="@(Refused ? "url-hint url-refused" : "url-hint")"
+                       aria-invalid="@(Refused ? "true" : null)"
+                       required />
+                @* Shown by js/paste-link.js where the browser lets a page read the clipboard. *@
+                <button type="button" class="btn btn--secondary" data-paste-link="recipe-url" hidden>@T["Import.Link.Paste"]</button>
+            </div>
+            <p id="url-hint" class="field__hint">@T["Import.Link.Hint"]</p>
+        </div>
+
+        @if (_outcome is not null && !_outcome.IsSuccess)
+        {
+            <Notice Kind="error" Id="@(Refused ? "url-refused" : null)" Title="@(_outcome.Kind == ImportOutcome.ResultKind.Invalid ? T["Import.Invalid"] : T["Import.Failed"])">
+                @T.Text(_outcome.Message)
+            </Notice>
+        }
+
+        <button type="submit" class="btn btn--primary btn--block">@T["Import.Submit"]</button>
+    </form>
+
+    @if (Reading.Enabled)
+    {
+        @* The endpoint reads files too, so it takes only multipart. *@
+        <form method="post" action="/import/extract" enctype="multipart/form-data" data-enhance data-close-sheet class="form add-ways__panel add-ways__panel--text" id="text">
+            <AntiforgeryToken />
+            @if (SocialUrl is not null)
+            {
+                <input type="hidden" name="url" value="@SocialUrl" />
+                @if (!HasText)
+                {
+                    <p class="hint">@T["Draft.Text.ForPost"]</p>
+                }
+            }
+            <div class="field">
+                <label for="recipe-text" class="field__label">@T["Draft.Text.Label"]</label>
+                <textarea id="recipe-text" name="text" rows="6" maxlength="@DraftEndpoints.MaxTextChars"
+                          class="input input--area" aria-describedby="text-hint" required>@SharedText</textarea>
+                <p id="text-hint" class="field__hint">@T["Draft.Text.Hint"]</p>
+            </div>
+            <button type="submit" class="btn btn--primary btn--block">@T["Draft.Read"]</button>
+        </form>
+    }
+</div>
+
+@code {
+    /// <summary>A link handed over (shared, retried): fills the field, or marks the way a post needs.</summary>
+    [Parameter] public string? SharedUrl { get; set; }
+
+    /// <summary>A text handed over: opens "Text" with it.</summary>
+    [Parameter] public string? SharedText { get; set; }
+
+    /// <summary>The link field is open from the start (the import page).</summary>
+    [Parameter] public bool ShowLink { get; set; }
+
+    /// <summary>A link was refused; the sheet around it has to open again.</summary>
+    [Parameter] public EventCallback OnRefused { get; set; }
+
+    [SupplyParameterFromForm]
+    private string? Url { get; set; }
+
+    [SupplyParameterFromForm(Name = "__tries")]
+    private int? Tries { get; set; }
+
+    /// <summary>An Instagram/TikTok link whose caption has to be pasted.</summary>
+    private string? SocialUrl => DraftEndpoints.IsSocial(SharedUrl) ? SharedUrl : null;
+
+    /// <summary>An Instagram link: its caption comes as screenshots (photo reading).</summary>
+    private string? InstagramUrl => DraftEndpoints.IsInstagram(SharedUrl) ? SharedUrl : null;
+
+    private bool HasText => !string.IsNullOrWhiteSpace(SharedText);
+
+    /// <summary>An Instagram link without its caption: the photo tile is the next step.</summary>
+    private bool NeedsScreenshots => InstagramUrl is not null && !HasText;
+
+    private ImportOutcome? _outcome;
+
+    private bool Refused => _outcome is { IsSuccess: false, Kind: ImportOutcome.ResultKind.Invalid };
+
+    /// <summary>The tile whose field is open: "link", "text" or none.</summary>
+    private string? Way =>
+        _outcome is not null ? "link"
+        : Reading.Enabled && (HasText || (SocialUrl is not null && InstagramUrl is null)) ? "text"
+        : Reading.Enabled && InstagramUrl is not null ? null
+        : ShowLink ? "link"
+        : null;
+
+    protected override void OnInitialized() => Url ??= SocialUrl is null ? SharedUrl : null;
+
+    private async Task HandleImport()
+    {
+        var url = Url?.Trim() ?? string.Empty;
+
+        // Instagram gives no caption: straight to the screenshots, no job that can only fail.
+        if (DraftEndpoints.IsInstagram(url))
+        {
+            Nav.NavigateTo(DraftEndpoints.InstagramAddress(url));
+            return;
+        }
+
+        // TikTok: the recipe is in the caption, read via a draft.
+        if (DraftEndpoints.IsSocial(url))
+        {
+            if (!Reading.Enabled)
+            {
+                await RefuseAsync(new TextRef("Draft.Error.Off"));
+                return;
+            }
+
+            var draftId = await Drafts.CreateAsync([], text: null, url, CancellationToken.None);
+            _ = Jobs.RunInBackground(Jobs.EnqueueExtractDraft(draftId));
+            Nav.NavigateTo(DAOlicious.Web.Recipes.RecipeListView.Page);
+            return;
+        }
+
+        var error = string.IsNullOrEmpty(url)
+            ? new TextRef("Import.Error.Empty")
+            : RecipeImportHelper.ValidateRecipeAddress(url);
+        if (error is not null)
+        {
+            await RefuseAsync(error);
+            return;
+        }
+
+        // Queue the import and go back to the list: it shows the import until it is done, so the
+        // person can go on meanwhile; the slow part runs in the background.
+        _ = Jobs.RunInBackground(Jobs.EnqueueRecipe(url));
+        Nav.NavigateTo(DAOlicious.Web.Recipes.RecipeListView.Page);
+    }
+
+    private Task RefuseAsync(TextRef reason)
+    {
+        _outcome = ImportOutcome.Invalid(reason);
+        return OnRefused.InvokeAsync();
+    }
+
+    private void HandleOwnRecipe() =>
+        Nav.NavigateTo($"/import/draft/{Drafts.CreateBlank()}");
+}

@@ -178,6 +178,11 @@ else
         @* Red is a dead end without them: green recipes of the same category right under the verdict. *@
         @if (_recipe.Verdict == Verdict.Red)
         {
+            @* A version of a missed dish has "Next version" in its own section instead. *@
+            @if (_extras.Comeback is null)
+            {
+                <ComebackOffer RecipeId="@_recipe.Id" Dish="@_recipe.Title" Back="@($"/recipe/{Uri.EscapeDataString(_recipe.Id)}")" Audience="_audience" />
+            }
             <TolerableAlternatives Recipe="_recipe" Tags="EffectiveTags" Audience="_audience" />
         }
 
@@ -239,6 +244,19 @@ else
 
         <RecipeTried RecipeId="@_recipe.Id" People="Audiences.People" Cooking="_audience.People" Tried="_extras.Tried" Ratings="_extras.Ratings" Suspects="_suspects"
                      Audience="_audience.Settings" Language="@(ShowOriginal ? ContentLanguage.Original : T.Language.Content)" />
+
+        @if (_extras.Comeback is { } comeback)
+        {
+            <SectionFold Id="@ComebackEndpoints.SectionId" HeadingId="versions-heading" Title="@T["Comeback.Version", comeback.Current]" Class="comeback"
+                         Value="@(comeback.LikeBefore is null ? null : T["Comeback.LikeBefore"])" KeepOpen="versions">
+                @if (RecipeQuery.IsShared(_recipe.Id))
+                {
+                    <p class="hint">@T["Comeback.Shared"]</p>
+                }
+                <ComebackAsk RecipeId="@_recipe.Id" Dish="comeback" />
+                <ComebackVersions RecipeId="@_recipe.Id" Dish="comeback" />
+            </SectionFold>
+        }
 
         <section class="recipe__photos" aria-labelledby="@(OwnPhotos ? "recipe-photos-heading" : null)"><h2 id="recipe-photos-heading" class="section__title" hidden="@(!OwnPhotos)">@T["Recipe.Photos"]</h2>
             <RecipeGallery RecipeId="@_recipe.Id" Items="Photos" Steps="_recipe.Instructions" HasSourceImage="@(!string.IsNullOrWhiteSpace(_recipe.ImagePath))"

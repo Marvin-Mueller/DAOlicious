@@ -14,6 +14,10 @@ namespace DAOlicious.Web.Recipes;
 /// </summary>
 public static class RecipeEndpoints
 {
+    /// <summary>The recipe is gone meanwhile: nothing stored, back to the list.</summary>
+    private static IResult Gone(HttpRequest request) =>
+        InstantResults.Done(request, stored: false, Results.LocalRedirect(RecipeListView.Page));
+
     /// <summary>Maps <c>POST /recipes/favorite</c> and <c>POST /recipes/categories</c>, <c>POST /recipes/note</c>, <c>POST /recipes/tolerated</c>, <c>POST /recipes/stars</c>,
     /// delete/restore and the media endpoints.</summary>
     public static IEndpointRouteBuilder MapRecipeEndpoints(this IEndpointRouteBuilder app)
@@ -23,7 +27,7 @@ public static class RecipeEndpoints
             var id = form["recipeId"].ToString();
             if (recipes.GetById(id) is null)
             {
-                return InstantResults.Done(request, stored: false, Results.LocalRedirect(RecipeListView.Page));
+                return Gone(request);
             }
 
             extras.SetFavorite(id, form["favorite"] == "true", audiences.Today());
@@ -87,7 +91,7 @@ public static class RecipeEndpoints
             var id = form["recipeId"].ToString();
             if (recipes.GetById(id) is null)
             {
-                return InstantResults.Done(request, stored: false, Results.LocalRedirect(RecipeListView.Page));
+                return Gone(request);
             }
 
             var stored = false;
@@ -117,7 +121,7 @@ public static class RecipeEndpoints
             var parsed = int.TryParse(form["stars"].ToString(), NumberStyles.None, CultureInfo.InvariantCulture, out var stars);
             if (recipes.GetById(recipeId) is null)
             {
-                return InstantResults.Done(request, stored: false, Results.LocalRedirect(RecipeListView.Page));
+                return Gone(request);
             }
 
             var stored = false;

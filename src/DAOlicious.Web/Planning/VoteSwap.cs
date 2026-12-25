@@ -70,15 +70,7 @@ public static class VoteSwap
 
             // One pick mode at a time: choosing for the vote ends choosing for a day of the week.
             ctx.Response.Cookies.Delete(MealPlanEndpoints.PickCookie);
-            ctx.Response.Cookies.Append(Cookie, $"{vote.Id}|{instead}", new CookieOptions
-            {
-                HttpOnly = true,
-                IsEssential = true,
-                SameSite = SameSiteMode.Lax,
-                Secure = ctx.Request.IsHttps,
-                MaxAge = TimeSpan.FromHours(1),
-            });
-            return Results.LocalRedirect(RecipeListView.Page);
+            return MealPlanEndpoints.PickOnTheList(ctx, Cookie, $"{vote.Id}|{instead}");
         });
 
         // "Zur Wahl" on the recipe page: the dish replaces the remembered candidate.

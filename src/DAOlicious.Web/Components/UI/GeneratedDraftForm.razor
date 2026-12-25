@@ -1,0 +1,43 @@
+@using DAOlicious.Web.Import
+@inject DraftReading Reading
+@inject DraftStore Drafts
+@* The button that has the ingest draft a recipe (leftovers, a missed dish), or a line once the
+   day's drafts are used up. Shows nothing without a Claude key. *@
+@if (Reading.Enabled)
+{
+    var used = Drafts.GeneratedToday();
+    @if (used >= DraftStore.MaxGeneratedPerDay)
+    {
+        <p class="leftover-draft__hint">@T["Home.Generate.Limit", used]</p>
+    }
+    else
+    {
+        <form method="post" action="@Action" class="@(Section ? "leftover-draft section" : "leftover-draft")" data-enhance @attributes="Attributes">
+            <AntiforgeryToken />
+            <input type="hidden" name="back" value="@Back" />
+            @ChildContent
+            <button type="submit" class="btn @(Section ? "btn--secondary" : "btn--primary")"><Icon Name="pencil" />@Label</button>
+            <p class="leftover-draft__hint">@T["Home.Generate.Hint"]</p>
+        </form>
+    }
+}
+
+@code {
+    /// <summary>The endpoint that starts the draft.</summary>
+    [Parameter, EditorRequired] public string Action { get; set; } = "";
+
+    /// <summary>The address to come back to.</summary>
+    [Parameter, EditorRequired] public string Back { get; set; } = "/";
+
+    /// <summary>The button's text.</summary>
+    [Parameter, EditorRequired] public string Label { get; set; } = "";
+
+    /// <summary>A quiet section between others instead of an empty state's main action.</summary>
+    [Parameter] public bool Section { get; set; }
+
+    /// <summary>The hidden fields that say what to draft.</summary>
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    /// <summary>Further attributes of the form.</summary>
+    [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? Attributes { get; set; }
+}

@@ -1,3 +1,5 @@
+using DAOlicious.Web.Recipes;
+
 namespace DAOlicious.Web.Import;
 
 /// <summary>
@@ -11,9 +13,27 @@ public static class DraftSaving
     public static bool IsSaving(this IImportJobScheduler jobs, string draftId)
     {
         ArgumentNullException.ThrowIfNull(jobs);
-        return jobs.Recent(int.MaxValue).Any(job =>
-            job is { Kind: ImportJobKind.SaveDraft, State: ImportJobState.Queued or ImportJobState.Running }
-            && job.DraftId == draftId);
+        return jobs.SaveJobOf(draftId) is not null;
+    }
+
+    /// <summary>
+    /// Where a version of a missed dish leads once it is saved (its recipe) or being saved (the
+    /// job); null while it can still be saved, and for every other draft. Saving it again would
+    /// put an old text over the recipe and count its version twice (docs/features/bring-back.md).
+    /// </summary>
+    public static string? ComebackSavedAt(this IImportJobScheduler jobs, DraftStore drafts, string draftId)
+    {
+        ArgumentNullException.ThrowIfNull(jobs);
+        ArgumentNullException.ThrowIfNull(drafts);
+        return drafts.Comeback(draftId) is null
+            ? null
+            : (jobs.SaveJobOf(draftId), drafts.IsSaved(draftId), drafts.SavedAs(draftId)) switch
+            {
+                ({ } job, _, _) => $"/import/status/{job.Id}",
+                (_, false, _) => null,
+                (_, _, { } recipe) => ComebackEndpoints.PageOf(recipe),
+                _ => RecipeListView.Page,
+            };
     }
 
     /// <summary>Open drafts without the ones being saved right now.</summary>
@@ -38,4 +58,9 @@ public static class DraftSaving
         drafts.Delete(id!);
         return true;
     }
+
+    private static ImportJob? SaveJobOf(this IImportJobScheduler jobs, string draftId) =>
+        jobs.Recent(int.MaxValue).FirstOrDefault(job =>
+            job is { Kind: ImportJobKind.SaveDraft, State: ImportJobState.Queued or ImportJobState.Running }
+            && job.DraftId == draftId);
 }

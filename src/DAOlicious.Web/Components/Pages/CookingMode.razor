@@ -98,6 +98,7 @@ else
             @* "How was it?" only for today's people who still owe the yes/no or the stars, and open substitutes. *@
             <RecipeTried RecipeId="@_recipe.Id" People="_cooking" Cooking="_cooking" Tried="_tried" Ratings="_ratings" OnlyOpen="true"
                          Audience="_settings" Language="@(ShowOriginal ? ContentLanguage.Original : T.Language.Content)" />
+            <ComebackAsk RecipeId="@_recipe.Id" Dish="_extras.Comeback" OnlyOpen />
             <CookUsedUp RecipeId="@_recipe.Id" Step="_screens.Count" Original="@OriginalRaw" Version="@VersionRaw" />
             @if (_screens.Count > 0)
             {

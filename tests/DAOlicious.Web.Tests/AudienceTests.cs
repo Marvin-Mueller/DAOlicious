@@ -215,11 +215,11 @@ public sealed partial class AudienceEndpointsTests : ProfileHostTestBase
     }
 
     [Fact]
-    public async Task HomePage_ShowsChips_ForGroupsAndPeople()
+    public async Task RecipeList_ShowsChips_ForGroupsAndPeople()
     {
         _ = _groups.Save(null, "Haushalt", [ProfileStore.DefaultId, LactoseOnly.Id], isDefault: true);
 
-        var html = await Client.GetStringAsync(new Uri("/", UriKind.Relative));
+        var html = await Client.GetStringAsync(new Uri("/recipes", UriKind.Relative));
 
         Assert.Contains("Heute für", html, StringComparison.Ordinal);
         Assert.Matches(@"name=""group""[^>]*aria-pressed=""true""", html);
