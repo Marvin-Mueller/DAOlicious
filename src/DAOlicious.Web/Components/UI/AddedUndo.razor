@@ -4,7 +4,7 @@
 @if (Added is not null && !Deleted)
 {
     <Notice Kind="success" Toast Class="notice--undo">
-        <span>@T["Import.Activity.Added"]</span>
+        <span class="visually-hidden">@T["Import.Activity.Added"]</span>
         <form method="post" action="@RecipeChrome.DeletePath" data-enhance class="notice__action">
             <AntiforgeryToken />
             <input type="hidden" name="recipeId" value="@RecipeId" />

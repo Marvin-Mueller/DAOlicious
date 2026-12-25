@@ -323,9 +323,7 @@ def extract(
     ask = partial(ask_claude, client, model)
     with draft_trust.second_look(ask, blocks) as again:
         draft = to_draft(ask(build_content(blocks, text, post)), kind, post)
-        source = "\n".join(
-            part for part in (post.caption if post is not None else "", text) if part
-        )
+        source = "\n".join(filter(None, (post.caption if post is not None else "", text)))
         draft = draft_trust.judge(draft, source, again)
     if post is not None:  # stored without asking only when it is new (ImportJobWorker)
         draft["stored_as"] = social_recipe_id(post.url)
