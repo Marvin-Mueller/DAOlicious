@@ -47,7 +47,8 @@ payment with any of them, and the links pay nobody.
 2. **One book per household** (`DraftStore.Cookbook`): the next one replaces it, and it goes with the other
    drafts after their lifetime. Ordering the same book again keeps it, finished or in the making; a changed
    one, such as the gift instead of "For us", replaces it, so nobody gets notes they meant to leave out.
-   The page shows a small book that breathes while it is laid out and gets a tick when it is done.
+   Tapped right out of an option, the order waits until that option is saved (`data-after-options`).
+   The page shows a small book, with the name printed in it, that breathes while it is laid out and gets a tick when it is done.
 3. **The printer reads the book.** For "For us" the page says so before the links, and names "To give away"
    as the way without notes and what somebody does not tolerate.
 4. **Printers** (`BookPrinters`): the suggested one first. The country comes from the language of the app and

@@ -46,15 +46,24 @@ test('A favourite becomes a cookbook, to keep or to give away', async ({ page },
 
   await afterPost(page, () => page.getByText('Zum Verschenken', { exact: true }).click());
   await expect(sheets).not.toContainText('Kein medizinisches Versprechen');
-  await page.getByLabel('Widmung').fill('Zum Einzug');
-  await afterPost(page, () => page.getByLabel('Widmung').blur());
-  await expect(page.getByTestId('cookbook-cover')).toContainText('Zum Einzug');
 
   // The gift replaces the finished book and names nobody's intolerances, so nothing to warn about.
+  // Ordered right out of the dedication: the order waits until a slow save of it is through.
+  const posts: string[] = [];
+  await page.context().route(/\/cookbook\/(save|pdf)$/, async route => {
+    const path = new URL(route.request().url()).pathname;
+    if (path.endsWith('/save')) await new Promise(done => setTimeout(done, 700));
+    posts.push(path);
+    await route.continue();
+  });
+  await page.getByLabel('Widmung').fill('Zum Einzug');
   await orderBook(page);
+  await page.context().unroute(/\/cookbook\/(save|pdf)$/);
+  expect(posts).toEqual(['/cookbook/save', '/cookbook/pdf']);
   await expect(page.getByTestId('cookbook-printer').first()).toBeVisible();
   await expect(page.getByText(privacy)).toHaveCount(0);
   await page.goto('/cookbook');
+  await expect(page.getByTestId('cookbook-cover')).toContainText('Zum Einzug');
 
   // On paper: cover, contents and at least one recipe, no controls, text clear of the edge.
   const pdf = await page.pdf({ preferCSSPageSize: true });

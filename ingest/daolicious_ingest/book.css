@@ -28,6 +28,7 @@ body {
     font: 10.5pt/1.5 "Hanken Grotesk";
     color: #1E1B16;
     hyphens: manual;
+    overflow-wrap: anywhere;
 }
 .menu-look--gold { --accent: #7A5C1E; }
 .menu-look--fir { --accent: #24503D; }
@@ -64,7 +65,7 @@ h3 { font: 500 13.5pt/1.3 "Fraunces"; margin-bottom: 2.5mm; break-after: avoid; 
 .sheet--small .menu-recipe__title { font-size: 29pt; hyphens: auto; hyphenate-limit-chars: 12 4 4; }
 .sheet--small .cookbook-cover .menu-paper__name { height: auto; width: auto; }
 
-.menu-cover__title { font: 60pt/1.02 "Fraunces"; letter-spacing: -0.02em; overflow-wrap: anywhere; hyphens: auto; hyphenate-limit-chars: 15 5 5; }
+.menu-cover__title { font: 60pt/1.02 "Fraunces"; letter-spacing: -0.02em; hyphens: auto; hyphenate-limit-chars: 15 5 5; }
 .cookbook-cover { page: title; }
 .cookbook-cover .menu-paper__photo { height: 219mm; }
 .cookbook-cover .menu-paper__art { height: auto; width: 172mm; }
@@ -76,7 +77,7 @@ h3 { font: 500 13.5pt/1.3 "Fraunces"; margin-bottom: 2.5mm; break-after: avoid; 
 .menu-lettering--italic :is(.menu-cover__title, .menu-recipe__title) { font-style: italic; }
 .menu-lettering--modern :is(.menu-cover__title, .menu-recipe__title) { font-family: "Hanken Grotesk"; }
 
-.cookbook-contents__chapter li { overflow-wrap: anywhere; display: flex; justify-content: space-between; gap: 6mm; padding: 1.8mm 0; border-top: 0.3pt solid #E6DFD3; break-inside: avoid; }
+.cookbook-contents__chapter li { display: flex; justify-content: space-between; gap: 6mm; padding: 1.8mm 0; border-top: 0.3pt solid #E6DFD3; break-inside: avoid; }
 .cookbook-contents__chapters { margin-top: 9mm; }
 .cookbook-contents__chapters--two { columns: 2; column-gap: 14mm; }
 .cookbook-contents__chapter { margin-bottom: 7mm; }
@@ -85,7 +86,7 @@ h3 { font: 500 13.5pt/1.3 "Fraunces"; margin-bottom: 2.5mm; break-after: avoid; 
 .menu-item__no::after { content: target-counter(attr(href), page); }
 .cookbook-contents__disclaimer { margin-top: 8mm; font-size: 9.5pt; color: #5E574C; }
 
-.menu-recipe__title { margin: 1mm 0 4mm; font: 38pt/1.06 "Fraunces"; letter-spacing: -0.015em; overflow-wrap: anywhere; }
+.menu-recipe__title { margin: 1mm 0 4mm; font: 38pt/1.06 "Fraunces"; letter-spacing: -0.015em; }
 .menu-recipe__facts li { display: inline-block; margin-right: 6mm; color: #5E574C; }
 .verdict { font-weight: 600; }
 .verdict--ok { color: #2D6A43; }
@@ -99,7 +100,7 @@ h3 { font: 500 13.5pt/1.3 "Fraunces"; margin-bottom: 2.5mm; break-after: avoid; 
 .menu-recipe__ingredients li { padding: 1.7mm 0; border-top: 0.3pt solid #E6DFD3; break-inside: avoid; }
 .amount-line { display: flex; }
 .amount-line__qty { flex: none; width: 17mm; font-weight: 600; }
-.amount-line__name { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.amount-line__name { flex: 1; min-width: 0; }
 .menu-recipe__swap { display: block; font-size: 9.5pt; line-height: 1.4; color: #5E574C; }
 .menu-recipe__note, .cookbook-source, .cookbook-link__address { font-size: 9.5pt; line-height: 1.4; color: #5E574C; }
 .menu-recipe__note { padding-top: 2mm; }
@@ -107,7 +108,7 @@ h3 { font: 500 13.5pt/1.3 "Fraunces"; margin-bottom: 2.5mm; break-after: avoid; 
 mark.adapted { background: none; font-weight: 600; color: #85560A; }
 .adapted--out { color: #5E574C; }
 
-.menu-recipe__steps { flex: 1; }
+.menu-recipe__steps { flex: 1; min-width: 0; }
 .menu-recipe__steps ol { counter-reset: step; }
 .menu-recipe__steps li { position: relative; padding-left: 9mm; margin-bottom: 2.6mm; counter-increment: step; break-inside: avoid; }
 .menu-recipe__steps li::before { content: counter(step); position: absolute; left: 0; top: -0.4mm; font: 500 13.5pt/1.2 "Fraunces"; color: var(--accent); }
@@ -122,13 +123,13 @@ mark.adapted { background: none; font-weight: 600; color: #85560A; }
 .menu-recipe--elsewhere .menu-recipe__ingredients { width: 80mm; }
 .cookbook-link { display: flex; gap: 6mm; align-items: center; }
 .cookbook-link__code { flex: none; width: 30mm; height: 30mm; }
-.cookbook-link__address { margin-top: 1.5mm; overflow-wrap: anywhere; }
+.cookbook-link__address { margin-top: 1.5mm; }
 .cookbook-note { margin-top: 8mm; break-inside: avoid; }
 .cookbook-note h3 { margin-bottom: 1.5mm; }
-.cookbook-note p { white-space: pre-line; overflow-wrap: anywhere; }
+.cookbook-note p { white-space: pre-line; }
 .cookbook-photos { display: flex; gap: 4mm; margin-top: 8mm; break-inside: avoid; }
 .cookbook-photos img { width: 54mm; height: 40mm; object-fit: cover; }
-.cookbook-source { padding-top: 6mm; overflow-wrap: anywhere; }
+.cookbook-source { padding-top: 6mm; }
 
 /* Pages that fill the book up to what a binding needs: lines to write on. */
 .notes h2 { font: 27pt/1.1 "Fraunces"; margin-bottom: 6mm; }

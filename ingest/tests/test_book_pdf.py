@@ -162,15 +162,18 @@ def test_transparent_picture_stands_on_white_paper(tmp_path: Path) -> None:
 @pytest.mark.parametrize("name", ["Weihnachtskochbuch", "Familienrezeptesammlung", "W" * 60])
 def test_long_words_stay_inside_the_margins(tmp_path: Path, name: str) -> None:
     word = "Quellwasserkartoffelstärkemehlersatz" * 3
+    address = "https://example.org/" + "a1b2c3d4" * 16
     recipe = (
         '<article class="menu-paper menu-recipe"><div class="menu-paper__main">'
         f'<h2 class="menu-recipe__title">{word}</h2><div class="menu-recipe__body">'
         '<section class="menu-recipe__ingredients"><ul><li><span class="amount-line">'
         f'<span class="amount-line__qty">200 g</span><span class="amount-line__name">{word}</span>'
-        '</span></li></ul></section><section class="menu-recipe__steps"><ol><li>Kochen</li></ol>'
+        f'</span><small class="menu-recipe__note">{word}</small></li></ul></section>'
+        f'<section class="menu-recipe__steps"><ol><li>{address}</li></ol>'
         f'</section></div><section class="cookbook-note"><p>{word}</p></section></div></article>'
     )
-    cover = COVER.replace("Buch", name)
+    dedication = f'<p class="cookbook-cover__dedication">{address}</p>'
+    cover = COVER.replace("Buch", name).replace("</section>", f"{dedication}</section>")
     book = json.loads((_folder(tmp_path, []) / "sheets.json").read_text(encoding="utf-8"))
     binder = book_pdf.Binder(book, BookFiles(FONTS, tmp_path), tmp_path)
     for sheet in (cover, recipe):
@@ -180,6 +183,37 @@ def test_long_words_stay_inside_the_margins(tmp_path: Path, name: str) -> None:
             texts = [b for b in box.children[0].descendants() if hasattr(b, "text")]
             assert texts
             assert max(b.position_x + b.width for b in texts) <= edge + 1
+
+
+@pytest.mark.parametrize(
+    ("name", "size", "options", "shown"),
+    [
+        ("a.png", (5000, 4000), {}, True),
+        ("a.png", (5100, 4000), {}, False),
+        ("a.webp", (2500, 2000), {}, True),
+        ("a.webp", (2550, 2000), {}, False),
+        ("a.jpg", (6000, 4000), {}, True),
+        ("a.jpg", (6000, 4000), {"progressive": True}, False),
+    ],
+)
+def test_only_photos_the_machine_can_decode_are_printed(
+    tmp_path: Path, name: str, size: tuple[int, int], options: dict[str, bool], shown: bool
+) -> None:
+    Image.new("RGB", size, "teal").save(tmp_path / name, **options)
+    files = BookFiles({f"/p/{name}": str(tmp_path / name)}, tmp_path)
+    assert files.width(f"/p/{name}") == (min(size[0], book_pdf.MAX_PIXELS) if shown else 0)
+
+
+def test_note_pages_follow_the_finished_book_not_the_estimate(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    counted = book_pdf.Binder._counted
+    # As if the contents had grown by a page once their page numbers were in.
+    monkeypatch.setattr(
+        book_pdf.Binder, "_counted", lambda b, s: (s, counted(b, s)[1] - ("contents" in s))
+    )
+    book = _bound(_folder(tmp_path, [_recipe(n) for n in range(1, 16)]))
+    assert len(book.pages) == 20
 
 
 def test_gigantic_photo_does_not_cost_the_book(

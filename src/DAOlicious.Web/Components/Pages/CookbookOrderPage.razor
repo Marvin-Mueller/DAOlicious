@@ -1,7 +1,6 @@
 @page "/cookbook/order"
 @using DAOlicious.Web.Cookbooks
 @using DAOlicious.Web.Import
-@inject CookbookStore Books
 @inject DraftStore Drafts
 @inject IImportJobScheduler Jobs
 
@@ -21,7 +20,7 @@
     @* One element for both states, so that the refresh closes the book in place instead of drawing a new one. *@
     <div class="cookbook-bound" data-state="@(_working ? "working" : "done")" data-autorefresh="@(_working ? "3000" : null)" data-testid="cookbook-bound">
         <div class="cookbook-bound__book" aria-hidden="true">
-            <span class="cookbook-bound__title">@(Books.Get().Title ?? T["Cookbook.Name.Default"])</span>
+            <span class="cookbook-bound__title">@_file?.Title</span>
             <span class="cookbook-bound__tick"><Icon Name="check" /></span>
         </div>
         <p class="visually-hidden" role="status">@(_working ? T["Cookbook.Order.Working"] : T["Cookbook.Order.Ready"])</p>
@@ -61,7 +60,14 @@
                         @foreach (var (index, printer) in country.Printers.Index())
                         {
                             <li data-testid="cookbook-printer">
-                                <h4>@printer.Name</h4>
+                                @if (_printers.Count > 1)
+                                {
+                                    <h4 class="cookbook-printers__name">@printer.Name</h4>
+                                }
+                                else
+                                {
+                                    <h3 class="cookbook-printers__name">@printer.Name</h3>
+                                }
                                 @if (index == 0)
                                 {
                                     <p class="cookbook-printers__pick"><Icon Name="check" />@T["Cookbook.Order.Suggested"]</p>

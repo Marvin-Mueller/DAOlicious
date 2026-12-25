@@ -61,6 +61,13 @@ SMALL_PIXELS = 700
 # Below this a photo over the whole width would look soft (165 dpi); it is printed smaller.
 MIN_WIDE_PIXELS = 1400
 
+# What decoding a photo may take. The machine has 512 MB in all, and the layout needs its part.
+MAX_DECODED_BYTES = 80_000_000
+# Pillow keeps four bytes a pixel. Its WebP decoder holds the picture four times while it reads it;
+# a progressive JPEG is held at full size as coefficients, however small it is wanted.
+_BYTES_PER_PIXEL = {"WEBP": 16}
+_BYTES_PER_PROGRESSIVE_PIXEL = 6
+
 NOTE_LINES = 20
 
 # Never asked for: urljoin only needs a scheme it knows, and BookFiles answers everything itself.
@@ -104,7 +111,7 @@ class BookFiles(URLFetcher):  # type: ignore[misc]
         path = self._files.get(key.removesuffix(_SMALL))
         if path is None or not path.is_file():
             return None
-        if path.suffix.lower() in {".jpg", ".jpeg", ".png", ".webp"}:
+        if path.suffix.lower() in {".jpg", ".jpeg", ".png", ".webp", ".gif"}:
             path = self._photo(key, path)
         self._ready[key] = path
         return path
@@ -117,9 +124,9 @@ class BookFiles(URLFetcher):  # type: ignore[misc]
                 if photo.format == "JPEG" and not turned and max(photo.size) <= most:
                     self._widths[key] = photo.width
                     return path
-                photo.draft("RGB", (most, most))
+                _draft(photo, most)
+                photo.thumbnail((most, most))
                 upright = ImageOps.exif_transpose(photo)
-                upright.thumbnail((most, most))
                 target = self._work / f"{len(self._ready)}.jpg"
                 _on_paper(upright).save(
                     target, quality=88, icc_profile=photo.info.get("icc_profile")
@@ -132,6 +139,18 @@ class BookFiles(URLFetcher):  # type: ignore[misc]
             return None
 
 
+def _draft(photo: Image.Image, most: int) -> None:
+    """Decodes a JPEG at a fraction of its size; refuses what still takes too much memory."""
+    full = photo.width * photo.height
+    shrink = min(1.0, most / max(photo.size))
+    photo.draft("RGB", (int(photo.width * shrink), int(photo.height * shrink)))
+    needed = photo.width * photo.height * _BYTES_PER_PIXEL.get(photo.format or "", 4)
+    if photo.info.get("progressive"):
+        needed += full * _BYTES_PER_PROGRESSIVE_PIXEL
+    if needed > MAX_DECODED_BYTES:
+        raise Image.DecompressionBombError(f"{needed} bytes")
+
+
 def _on_paper(photo: Image.Image) -> Image.Image:
     """The photo without transparency: JPEG has none, and would turn it black instead of white."""
     if not photo.has_transparency_data:
@@ -139,6 +158,10 @@ def _on_paper(photo: Image.Image) -> Image.Image:
     see_through = photo.convert("RGBA")
     paper = Image.new("RGBA", see_through.size, "white")
     return Image.alpha_composite(paper, see_through).convert("RGB")
+
+
+def _pages_missing(pages: int) -> int:
+    return max(MIN_PAGES - pages, -pages % PAGES_STEP)
 
 
 class Binder:
@@ -161,10 +184,20 @@ class Binder:
         title, contents, *recipes = map(self._with_small_photos, self._book["sheets"])
         fitted = [self._counted(self._boxed(s)) for s in (title, contents)]
         fitted += map(self._fitted, recipes)
-        # Counted sheet by sheet: a second go at the whole book would need twice the memory.
+        # Counted sheet by sheet: a second go at the whole book would need twice the time.
         pages = sum(count for _, count in fitted)
-        missing = max(MIN_PAGES - pages, -pages % PAGES_STEP)
-        return self._set([*(sheet for sheet, _ in fitted), *[self._notes()] * missing], whole=True)
+        missing = _pages_missing(pages)
+        document = self._bound(fitted, missing)
+        # Alone, the contents have no page numbers yet: with them a title can need another line,
+        # and the contents another page.
+        real = len(document.pages) - missing
+        if _pages_missing(real) != missing:
+            del document
+            document = self._bound(fitted, _pages_missing(real))
+        return document
+
+    def _bound(self, fitted: Sequence[tuple[str, int]], notes: int) -> Document:
+        return self._set([*(sheet for sheet, _ in fitted), *[self._notes()] * notes], whole=True)
 
     @staticmethod
     def _with_small_photos(sheet: str) -> str:

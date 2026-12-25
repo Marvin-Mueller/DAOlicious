@@ -57,11 +57,11 @@ public static class CookbookEndpoints
         _ = app.MapPost(PdfPath, (IFormCollection _, CookbookSheets sheets, CookbookStore books, DraftStore drafts, IImportJobScheduler jobs, Texts t) =>
             OrderAsync(sheets, books, drafts, jobs, t));
 
-        _ = app.MapGet(PdfPath, (DraftStore drafts, CookbookStore books, Texts t, HttpContext context) =>
+        _ = app.MapGet(PdfPath, (DraftStore drafts, HttpContext context) =>
         {
             context.Response.Headers.CacheControl = "no-store";
             return drafts.Cookbook() is { Pages: not null } file
-                ? Results.File(file.Path, "application/pdf", $"{books.Get().Title ?? t["Cookbook.Name.Default"]}.pdf", enableRangeProcessing: true)
+                ? Results.File(file.Path, "application/pdf", $"{file.Title}.pdf", enableRangeProcessing: true)
                 : Results.LocalRedirect(CookbookOrderPage.PagePath);
         });
 
@@ -83,7 +83,7 @@ public static class CookbookEndpoints
             var (last, working) = Last(drafts, jobs);
             if (last is null || !(working || last.Pages is not null) || last.Gift != book.Gift || !drafts.IsCookbookOf(last.Id, printed))
             {
-                _ = jobs.EnqueueCookbookPdf(drafts.CreateCookbook(printed, book.Gift));
+                _ = jobs.EnqueueCookbookPdf(drafts.CreateCookbook(printed, book.Title ?? t["Cookbook.Name.Default"], book.Gift));
             }
         }
 

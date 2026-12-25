@@ -149,6 +149,34 @@ public sealed class CookbookOrderTests : IDisposable
     }
 
     [Fact]
+    public async Task ARenamedBook_KeepsTheNamePrintedInThePdf()
+    {
+        await MakeAsync();
+        _ = await FinishedAsync();
+        using var renamed = await _client.PostFormAsync("/cookbook", CookbookEndpoints.SavePath, [KeyValuePair.Create("title", "Winterküche")]);
+        Assert.Equal(HttpStatusCode.Redirect, renamed.StatusCode);
+
+        Assert.Contains("cookbook-bound__title\">Unser Kochbuch<", await PageAsync(), StringComparison.Ordinal);
+        using var old = await _client.GetAsync(new Uri(CookbookEndpoints.PdfPath, UriKind.Relative));
+        Assert.Equal("Unser Kochbuch.pdf", old.Content.Headers.ContentDisposition?.FileNameStar);
+
+        await MakeAsync();
+        Assert.Contains("cookbook-bound__title\">Winterküche<", await FinishedAsync(), StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("de-CH", "h3")]
+    [InlineData("de", "h4")]
+    public async Task PrinterNames_FollowTheHeadingAboveThem(string accept, string heading)
+    {
+        await MakeAsync();
+        _ = await FinishedAsync();
+        _client.DefaultRequestHeaders.AcceptLanguage.ParseAdd(accept);
+
+        Assert.Contains($"<{heading} class=\"cookbook-printers__name\">epubli</{heading}>", await PageAsync(), StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task WhileItIsMade_ASecondTapWaits_ButTheGiftReplacesIt()
     {
         using var go = new ManualResetEventSlim();
