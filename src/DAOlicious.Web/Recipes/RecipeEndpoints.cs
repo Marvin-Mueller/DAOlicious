@@ -82,7 +82,7 @@ public static class RecipeEndpoints
         });
 
         // "Tolerated it?" per person after cooking: only stored and shown, never rated.
-        _ = app.MapPost("/recipes/tolerated", (HttpRequest request, IFormCollection form, IRecipeQuery recipes, ProfileStore people, RecipeExtrasStore extras, TimeProvider time) =>
+        _ = app.MapPost("/recipes/tolerated", (HttpRequest request, IFormCollection form, IRecipeQuery recipes, ProfileStore people, RecipeExtrasStore extras, AudienceResolver audiences, TimeProvider time) =>
         {
             var id = form["recipeId"].ToString();
             if (recipes.GetById(id) is null)
@@ -100,7 +100,7 @@ public static class RecipeEndpoints
                 }
                 else if (form["tolerated"].ToString() is "true" or "false")
                 {
-                    var on = DateOnly.FromDateTime(InstantReplayMiddleware.TappedAt(request, time.GetUtcNow()).UtcDateTime);
+                    var on = audiences.LocalDate(InstantReplayMiddleware.TappedAt(request, time.GetUtcNow()));
                     stored = extras.SetTried(id, person.Id, form["tolerated"] == "true", form["note"].ToString(), on);
                 }
             }
@@ -110,7 +110,7 @@ public static class RecipeEndpoints
 
         // Stars per person (docs/features/rating.md): taste only, never the traffic light. 0 clears them,
         // which is what the chosen star sends; the same stars twice are stored once.
-        _ = app.MapPost("/recipes/stars", (HttpRequest request, IFormCollection form, ProfileStore people, RecipeExtrasStore extras, IRecipeQuery recipes, TimeProvider time) =>
+        _ = app.MapPost("/recipes/stars", (HttpRequest request, IFormCollection form, ProfileStore people, RecipeExtrasStore extras, IRecipeQuery recipes, AudienceResolver audiences, TimeProvider time) =>
         {
             var recipeId = form["recipeId"].ToString();
             var person = people.Find(form["personId"].ToString());
@@ -123,7 +123,7 @@ public static class RecipeEndpoints
             var stored = false;
             if (person is not null && parsed && stars <= RatingEntry.Max)
             {
-                stored = extras.SetRating(recipeId, person.Id, stars == 0 ? null : stars, DateOnly.FromDateTime(InstantReplayMiddleware.TappedAt(request, time.GetUtcNow()).UtcDateTime));
+                stored = extras.SetRating(recipeId, person.Id, stars == 0 ? null : stars, audiences.LocalDate(InstantReplayMiddleware.TappedAt(request, time.GetUtcNow())));
             }
 
             return InstantResults.Done(request, stored, Results.LocalRedirect(RecipePath(recipeId) + "#vertragen"));

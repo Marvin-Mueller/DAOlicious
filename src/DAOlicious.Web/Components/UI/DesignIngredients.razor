@@ -17,11 +17,11 @@
     <p class="recipe__facts"><span class="row__season"><Icon Name="leaf" />Saison</span></p>
     @* Fact labels (direction D, fact boxes only): nutrition per serving (ADR 0031), the "Warum?" rows per person and what the recipe contains. *@
     <NutritionTable Values="SampleNutrition.Values" Title="Pro Portion" Caption="Nährwerte pro Person und Anteil am Tagesbedarf" Foot="Geschätzt aus öffentlichen Tabellen, ohne Gewähr." />
-    <RecipePeopleLabel Title="Kartoffelgratin" Rows="SamplePeople"><RecipeContentsRows Contents="@(new(DAOlicious.Domain.FoodTraits.Milk, DAOlicious.Domain.FoodTraits.Celery, DAOlicious.Domain.Diet.Vegetarian, default, default, false))" /></RecipePeopleLabel>
+    <FactLabel><RecipePeopleRows Rows="SamplePeople" /><RecipeContentsRows Contents="@(new(DAOlicious.Domain.FoodTraits.Milk, DAOlicious.Domain.FoodTraits.Celery, DAOlicious.Domain.Diet.Vegetarian, default, default, false))" /></FactLabel>
 </section>
 
 @code {
-    private static readonly RecipePeopleLabel.Person[] SamplePeople = [new("Robin", Verdict.Yellow, false, ["Rahm", "Joghurt"]), new("Luca", Verdict.Green, false, [])];
+    private static readonly RecipePeopleRows.Person[] SamplePeople = [new("Robin", Verdict.Yellow, false, [("Rahm", -1), ("Joghurt", -1)]), new("Luca", Verdict.Green, false, [])];
 
     private static readonly NutritionPerServing SampleNutrition =
         new(new Nutrients(610, 34, 21, 52, 4, 5, 19, 1.2m), NutritionCertainty.Estimate, [], []);

@@ -18,9 +18,10 @@
                 @if (Replaced() is { Count: > 0 } replaced)
                 {
                     <dt>@Label("Recipe.Adapt.Replaced")</dt>
-                    @foreach (var line in replaced)
+                    var instead = T["Recipe.Adapt.Instead"].ToString().Split("{0}");
+                    @foreach (var (substitute, original, flag) in replaced)
                     {
-                        <dd>@line</dd>
+                        <dd data-testid="replaced"><span>@substitute @instead[0]@Original(original, flag)@instead.ElementAtOrDefault(1)</span>@Who(flag)</dd>
                     }
                 }
                 @if (StepNumbers() is { Length: > 0 } steps)
@@ -34,7 +35,7 @@
                     <dt>@Label("Recipe.Adapt.LeftOut")</dt>
                     @foreach (var food in LeftOut)
                     {
-                        <dd data-testid="left-out"><ReasonName Flag="food.Flag" Name="@food.Name" Reasons="Reasons" SheetHref="SheetHref" /></dd>
+                        <dd data-testid="left-out"><ReasonName Flag="food.Flag" Name="@food.Name" Reasons="Reasons" SheetHref="SheetHref" />@Who(food.Flag)</dd>
                     }
                 }
             </dl>
@@ -147,6 +148,28 @@ else
     /// <summary>Address of a reason's sheet route by its position; null = the sheets are on this page.</summary>
     [Parameter] public Func<int, string>? SheetHref { get; set; }
 
+    /// <summary>Whom a reason concerns, shown at its row; null when one person alone needs the changes.</summary>
+    [Parameter] public Func<FlaggedIngredientDto, IReadOnlyList<PersonProfile>>? Concerns { get; set; }
+
+    // In the app the lines stand right below, and their chips open these reasons.
+    private RenderFragment Original(string name, FlaggedIngredientDto? flag) => __builder =>
+    {
+        if (flag is null || SheetHref is not null)
+        {
+            @name
+        }
+        else
+        {
+            <ReasonName Flag="flag" Name="@name" Reasons="Reasons" />
+        }
+    };
+
+    private RenderFragment? Who(FlaggedIngredientDto? flag) =>
+        flag is null || Concerns?.Invoke(flag) is not { Count: > 0 } people ? null : __builder =>
+    {
+        <AvatarStack People="people" /><span class="visually-hidden">@T.Text(TextRef.List([.. people.Select(p => p.Name)]))</span>
+    };
+
     private bool ShowsAdaptedChanges => Adapts && Version is null;
 
     // Our version's own note under the switch.
@@ -161,12 +184,12 @@ else
     // The keys carry a colon for running text; as the label of a row they go without.
     private string Label(string key) => T[key].TrimEnd(':');
 
-    // "Laktosefreie Sahne statt Sahne", one per line of the list, in its order.
-    private List<string> Replaced() => Adapted is null ? [] : [.. Adapted.Lines
+    // "Laktosefreie Sahne statt Sahne", one per line of the list, in its order, with the reason it was replaced for.
+    private List<(string Substitute, string Original, FlaggedIngredientDto? Flag)> Replaced() => Adapted is null ? [] : [.. Adapted.Lines
         .Select(l => (Substitute: l.Segments.FirstOrDefault(s => s.Substitute is not null)?.Substitute, l.Original))
         .Where(l => l.Substitute is not null)
-        .Select(l => $"{l.Substitute} {T["Recipe.Adapt.Instead", l.Original]}")
-        .Distinct(StringComparer.Ordinal)];
+        .Distinct()
+        .Select(l => (l.Substitute!, l.Original, Reasons.Find(f => Adapted.SwapOf(f)?.Original == l.Original)))];
 
     // "2, 4": the steps that name a substitute, counted from 1 like the list.
     private string StepNumbers() => Adapted is null ? "" : string.Join(", ", Adapted.Steps

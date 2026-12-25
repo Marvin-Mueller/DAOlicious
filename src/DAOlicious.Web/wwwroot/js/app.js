@@ -26,6 +26,12 @@
     let timer;
     let liveTimer;
     let busyTimer;
+    let busyUntil = 0;
+    const failAfter = ms => {
+        clearTimeout(busyTimer);
+        busyUntil = performance.now() + ms;
+        busyTimer = setTimeout(failed, ms);
+    };
 
     const remember = () => {
         clearTimeout(timer); // a pending auto-refresh must not overtake this navigation
@@ -62,8 +68,7 @@
     // busy form more time before "failed" shows.
     window.dao.holdBusy = ms => {
         if (!document.querySelector(busy)) return;
-        clearTimeout(busyTimer);
-        busyTimer = setTimeout(failed, ms);
+        if (performance.now() + ms > busyUntil) failAfter(ms); // a form with a longer limit keeps it
     };
 
     // Error next to the button the person just pressed (it stays visible for the retry);
@@ -216,8 +221,7 @@
         lastButton = e.submitter ?? null;
         form.setAttribute('aria-busy', 'true');
         e.submitter?.setAttribute('aria-busy', 'true');
-        clearTimeout(busyTimer);
-        busyTimer = setTimeout(failed, Number(form.dataset.busyTimeout) || busyTimeoutMs);
+        failAfter(Number(form.dataset.busyTimeout) || busyTimeoutMs);
     }, true);
 
     // Live search (form[data-live-search]): navigate shortly after typing stops, replacing

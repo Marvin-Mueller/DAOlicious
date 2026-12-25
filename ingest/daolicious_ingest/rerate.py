@@ -387,6 +387,7 @@ def sync_journey(db_path: str, *, now: str, score_many: ScoreMany | None = None)
             now=now,
             score_many=score_many or score_recipes,
             on_batch=_translate_again,
+            make_classifier=lambda: default_role_classifier(db_path),
         )
     except (sqlite3.Error, ValueError, TypeError, KeyError, RuntimeError, OSError) as exc:
         conn.rollback()

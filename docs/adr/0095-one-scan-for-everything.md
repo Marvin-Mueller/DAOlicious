@@ -50,51 +50,39 @@ there. So one tap leads to a page with all three, the camera already running.
 8. **The clipboard is read without a tap only where the browser has granted it** (Chromium's
    `clipboard-read`). Then only a link or text that is plainly a recipe is shown; anything else that
    was copied is ignored and not sent anywhere. Safari and Firefox have no such permission.
-9. **The picture itself says what happens.** A barcode is taken without a tap: the picture stands
-   still, a frame with a tick snaps around the code and after 0.6 seconds the answer opens. The start is
-   calm: only after five seconds without a code does one short hint stand in the picture. What can
-   be scanned is listed quietly below it. A page that keeps the camera open can take the code itself by
-   cancelling the event `dao:scan-code`.
-10. **Shopping lists are checked, too.** A photographed list is read by the ingest
-   (`shopping_list_extract.py`), a pasted one is told apart and split without a model
-   (`ListText`: short lines without sentences). Both lead to `/shopping/add/{id}`, where lines can be
-   corrected or left out; what is on the list already starts unticked. A short recipe can look like a
-   list, so a pasted one can be read as a recipe from there.
-11. **A package without its barcode is read like a label.** The photo goes to the label reader of
-   ADR 0032: the person compares the list with the package before anything is rated. In place of the
-   barcode it gets a number from the GS1 range that is never printed on a product (`Gtin.Own`), so the
-   answer, the products checked last and the shopping list work as with any other; it is
-   never looked up or shown. A photo without a readable list says that the barcode or the list is needed.
-12. **A receipt goes to the receipt reader** (ADR 0030) and its check against the shopping list. That a
-   receipt belongs to a finished trip is no reason to look for it elsewhere: the check page says
-   so when the list is empty.
-13. **A QR code with a link is a pasted link.** It is shown first (item 7), never opened. Packages carry
-   QR codes with advertising, so a barcode in the picture wins, and a QR code counts only after about
-   a second without one. On `/import` barcodes are ignored and QR codes read.
-14. **A page held still is photographed by itself.** The phone looks at the running picture about three times a
-   second (`js/pages/scan-calm.js`, about 20 ms a look, nothing is sent) for rows of letters. When they stay still
-   for 0.6 seconds, a ring fills around the shutter for 0.9 more, then `js/pages/auto-shutter.js` presses it.
-   Moving away stops it, a code in the picture goes first, the same page is not taken twice, and after six
-   photos in ten minutes only the tap is left. Tried on real photos (textures, food, faces, animals, rooms), on
-   drawn tables, cloths and tiles, and on drawn pages, blurred, tilted and dim: no such scene fired, printed and
-   handwritten pages at reading distance did. Food, plates and the front of a package do not start it: without writing the phone cannot
-   tell them from a table, so they keep the tap. A page that keeps the camera open cancels `dao:still` and takes the photo its own way.
-15. **The reader is up before the photo is, and says what it reads while it reads.** Measured live on a receipt
-16. **On a phone the picture fills the screen**, always and without a choice. The controls lie on it as signs:
-    close and light at the top; paste, photo or file, shutter, typing and what was added last at the bottom. It
-    is a fixed layer of the page (`css/scan-any.css`), not the Fullscreen API, so closing is the ordinary way
-    back. "Type" brings the page below it back with the field, open drafts and the other ways. The layer only
-    exists while the picture runs: without a camera, or when the page has something to say, it stays a page.
-    What to do is shown, not written: viewfinder corners beckon closer after a few seconds, the ring says
-    "hold still", signs name the kinds. The words are there for screen readers.
-   photo: 0.2 s upload, 2.5 s to start Python, 3 s for the model, and a scan started Python twice. Opening the
-   camera now starts one process (`WarmReader`, `warm_reader.py`) that sorts and reads one folder after the
-   other. It holds about 95 MB, so it ends after 45 s without a photo (15 s after one), when memory runs
-   low, and before any other ingest process starts; it is not started with less than 192 MB free, and
-   without it a job starts Python as before. The answer is streamed: the names in it go to `found.json`
-   (`found_so_far.py`), and the page shows them on the photo. They are words from the photo; only the finished answer is a result,
-   checked as before. A specially trained model or one on the phone would not have helped with the
-   start, the larger half of the wait that can be avoided.
+9. **Waiting is a choice nobody has to make.** After "Add" the page of the import shows the recipe
+   taking shape: first what the look at the link already found, then what the import reads
+   (`Found:` line of `import_recipes.py`, before translation and rating). Whoever stays gets the
+   recipe opened; whoever goes on sees a ring around the round button on every page, which leads back,
+   and a message when it is there. The message is shown once per device that was waiting (cookie
+   `dao-adding`), not once per household: two phones must not take it from each other. A failure and a
+   draft to check stay on the button until they were opened. This replaces the chip on the recipe list
+   (addendum of ADR 0011). Pages ask every two seconds, only while something runs and they are in view.
+10. **Lists, packages and receipts use what is there.** A photographed shopping list has its own reader
+   (`shopping_list_extract.py`), a pasted one is told apart without a model (`ListText`). A receipt
+   goes to the receipt reader (ADR 0030), a package without its barcode to the label reader
+   (ADR 0032). How they behave: [scan.md](../features/scan.md).
+11. **A package without a barcode gets a number of its own**, from the GS1 range that is never printed
+   on a product (`Gtin.Own`). So the answer, the products checked last and the shopping list work as
+   with any other; the number is never looked up or shown.
+12. **A QR code with a link is a pasted link** (item 7), except that its page is only read once the
+   person adds it: a code only has to pass through the picture, and a link that works once must not
+   be used up by that.
+13. **The phone decides when a page is photographed.** It looks at the running picture for rows of
+   letters (`js/pages/scan-calm.js`); nothing is sent before a page is held still. Food, plates and the
+   front of a package keep the tap, the phone cannot tell them from a table. A page that keeps the
+   camera open cancels `dao:still` and takes the photo its own way.
+14. **The reader is up before the photo is, and says what it reads while it reads.** Measured live on a
+   receipt photo: 0.2 s upload, 2.5 s to start Python, 3 s for the model, and a scan started Python
+   twice. Opening the camera now starts one process (`WarmReader`, `warm_reader.py`) that sorts and reads
+   one folder after the other. It holds about 95 MB, so it ends after 45 s without a photo (15 s after
+   one), when memory runs low, and before any other ingest process starts; it is not started with less
+   than 192 MB free, and without it a job starts Python as before. The answer is streamed: the names in
+   it go to `found.json` (`found_so_far.py`), and the page shows them on the photo. They are words from the
+   photo; only the finished answer is a result, checked as before. A specially trained model or one on
+   the phone would not have helped with the start, the larger half of the wait that can be avoided.
+15. **On a phone the picture is a fixed layer of the page** (`css/scan-any.css`), not the Fullscreen API,
+   so closing is the ordinary way back. It exists only while the picture runs.
 
 ## Consequences
 - The photo stays a day in the scan folder, for the correction. `DraftCleanup` then deletes it, at

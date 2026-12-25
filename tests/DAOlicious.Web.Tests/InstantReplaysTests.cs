@@ -2,6 +2,7 @@ using System.Net;
 using DAOlicious.Web.Profiles;
 using DAOlicious.Web.Pwa;
 using Microsoft.AspNetCore.Http;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace DAOlicious.Web.Tests;
 
@@ -67,14 +68,18 @@ public sealed class InstantReplaysTests : IDisposable
     [Fact]
     public async Task ATapThatWaited_KeepsTheDayItWasMade()
     {
-        var before = DateTime.UtcNow;
+        var before = TwoDaysAgo();
         using var resp = await PostAsync("/recipes/tolerated", "tap-00000004", age: "172800000", // two days
             ("recipeId", "gratin"), ("personId", ProfileStore.DefaultId), ("tolerated", "true"));
 
         Assert.Equal(HttpStatusCode.NoContent, resp.StatusCode);
         var on = Assert.Single(_host.Extras.Get("gratin").Tried ?? []).On;
-        Assert.InRange(on, DateOnly.FromDateTime(before.AddDays(-2)), DateOnly.FromDateTime(DateTime.UtcNow.AddDays(-2)));
+        Assert.InRange(on, before, TwoDaysAgo());
     }
+
+    /// <summary>The household's day, not the UTC one: around midnight the two differ.</summary>
+    private DateOnly TwoDaysAgo() =>
+        _host.Services.GetRequiredService<AudienceResolver>().LocalDate(DateTimeOffset.UtcNow.AddDays(-2));
 
     [Theory]
     [InlineData("/recipes/stars", "stars", "2")]

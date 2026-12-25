@@ -2,7 +2,10 @@
    then rows split by thin rules, the first one thicker. Only for fact boxes (the "why" sheet,
    nutrition, product checks), never for content cards (docs/design/README.md). *@
 <div class="fact-label">
-    <p class="fact-label__title">@Title</p>
+    @if (Title is not null)
+    {
+        <p class="fact-label__title">@Title</p>
+    }
     @ChildContent
     @if (Foot is not null)
     {
@@ -11,8 +14,8 @@
 </div>
 
 @code {
-    /// <summary>The bold title above the heavy rule.</summary>
-    [Parameter, EditorRequired] public string Title { get; set; } = "";
+    /// <summary>The bold title above the heavy rule; null where the page around it says what it is about.</summary>
+    [Parameter] public string? Title { get; set; }
 
     /// <summary>The rows: a table or a list whose items carry <c>fact-label__row</c>.</summary>
     [Parameter] public RenderFragment? ChildContent { get; set; }

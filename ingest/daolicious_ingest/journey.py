@@ -17,6 +17,7 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
+from daolicious_ingest.llm_role import RoleClassifier
 from daolicious_ingest.logs import get_logger
 from daolicious_ingest.recipe_build import build_recipe_dict
 from daolicious_ingest.score_bridge import score_each
@@ -89,18 +90,20 @@ def _release(conn: sqlite3.Connection, recipe_id: str) -> None:
     )
 
 
-def sync(
+def sync(  # noqa: PLR0913 -- all keyword-only, each a seam of the caller
     conn: sqlite3.Connection,
     *,
     now: str,
     score_many: ScoreMany,
     recipes: dict[str, dict[str, Any]] | None = None,
     on_batch: Callable[[sqlite3.Connection], None] | None = None,
+    make_classifier: Callable[[], RoleClassifier | None] = lambda: None,
 ) -> int:
     """Bring the journey's rows in step with the file; returns how many were written.
 
     Commits before the first rating and after every batch, so the app is never locked out of
     the DB while the scorer works. *on_batch* runs in the transaction of each stored batch.
+    *make_classifier* judges borderline roles as for an import; only asked when there is work.
 
     A recipe the scorer refuses is left out (and tried again on the next start) instead of
     stored without a rating.
@@ -116,11 +119,12 @@ def sync(
         for rid, recipe in wanted.items()
         if rid not in known or _stored_text(conn, rid) != _text(recipe)
     ]
+    classifier = make_classifier() if changed else None
     written = 0
     for start in range(0, len(changed), BATCH_SIZE):
         batch = changed[start : start + BATCH_SIZE]
         inputs = [
-            build_recipe_dict("manual", rid, {**wanted[rid], "source_url": "manual"})
+            build_recipe_dict("manual", rid, {**wanted[rid], "source_url": "manual"}, classifier)
             for rid in batch
         ]
         before = written

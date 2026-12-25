@@ -41,7 +41,11 @@ else
         </div>
         @if (_book.Gift)
         {
-            <p class="hint cookbook-purpose">@T["Cookbook.Gift.Hint"]@(_elsewhere > 0 ? " " + T.Plural("Cookbook.Gift.Elsewhere", _elsewhere) : "")</p>
+            <p class="hint cookbook-purpose">@T["Cookbook.Gift.Hint"]</p>
+            @if (_elsewhere > 0)
+            {
+                <p class="hint cookbook-purpose">@T.Plural("Cookbook.Gift.Elsewhere", _elsewhere)</p>
+            }
             @if (_print.NotGiven > 0)
             {
                 <p class="hint cookbook-purpose">@T.Plural("Cookbook.Gift.Missing", _print.NotGiven)</p>
@@ -63,7 +67,7 @@ else
                 <select id="cookbook-cover" name="cover" class="input">
                     @foreach (var recipe in covers)
                     {
-                        <option value="@(recipe == _print.UsualCover ? "" : recipe.Id)" selected="@(recipe == _print.Cover)">@recipe.Sheet.Recipe.Title</option>
+                        <option value="@CoverValue(recipe)" selected="@(recipe == _print.Cover)">@recipe.Sheet.Recipe.Title</option>
                     }
                 </select>
             </div>
@@ -114,6 +118,16 @@ else
     private bool _failed;
 
     private List<CookbookRecipe> Covers => [.. _print.Recipes.Where(r => r.Sheet.Image is not null)];
+
+    /// <summary>
+    /// What an option of the cover stores. The usual one stores nothing, so a later own photo can still take its place;
+    /// in a gift that may not print the photo of the chosen cover, it stands for that choice, which is still good for "For us".
+    /// </summary>
+    private string CoverValue(CookbookRecipe recipe) =>
+        recipe.Id == _book.Cover || recipe != _print.UsualCover ? recipe.Id : KeptCover ?? "";
+
+    private string? KeptCover =>
+        _book.Gift && _print.Cover?.Id != _book.Cover ? _print.Choices.FirstOrDefault(c => c.Included && c.Id == _book.Cover)?.Id : null;
 
     protected override void OnParametersSet()
     {

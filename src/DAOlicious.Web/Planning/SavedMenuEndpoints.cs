@@ -2,6 +2,7 @@ using System.Globalization;
 using DAOlicious.Data;
 using DAOlicious.Web.Components.Pages;
 using DAOlicious.Web.Guests;
+using DAOlicious.Web.Journey;
 using DAOlicious.Web.Localization;
 using DAOlicious.Web.Profiles;
 using DAOlicious.Web.Recipes;
@@ -100,6 +101,9 @@ public static class SavedMenuEndpoints
                     missing.Add(index);
                     continue;
                 }
+
+                // This form names the menu only, so a journey dish in it is taken here.
+                JourneyTaking.Take(ctx.RequestServices, recipe.Id);
 
                 // Leftovers of a dish that found no place would attach to whatever else is planned the day before.
                 var cooked = planned.Any(d => d.RecipeId == dish.RecipeId && d.Offset == dish.Offset - 1);

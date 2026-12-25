@@ -50,7 +50,7 @@ The native app's frame (tab bar, bars, sheets, menus) is the system's own (ADR 0
    cooking mode. From 1024 px the page splits into photo and text. A yellow verdict shows
    only the label with "Warum?". Everything else is in the why sheet: the
    verdict chip beside the title, then a food-label table (the only hard-edged element, used
-   for facts only) with a row per person, the EU allergens and the diet of the recipe. Red and "Ungeprüft" keep their reason
+   for facts only) with a row per person (their verdict; the ingredients stand once, in the list of changes below, or in the row for the text as written), the EU allergens and the diet of the recipe. Red and "Ungeprüft" keep their reason
    on the card.
 6. **Motion.** Tabs cross-fade and keep their scroll. Push and pop slide with the old page
    drifting 28 % and dimming. A swipe from the left edge goes back in the installed app.

@@ -110,7 +110,7 @@ public static class LinkPreviewEndpoints
     /// <summary>Maps the route (antiforgery checked by the form binding).</summary>
     public static IEndpointRouteBuilder MapLinkPreview(this IEndpointRouteBuilder app)
     {
-        _ = app.MapPost(Path, async ([FromForm] string? url, ILinkPreview preview, Texts t, CancellationToken ct) =>
+        _ = app.MapPost(Path, async ([FromForm] string? url, ILinkPreview preview, IImportJobScheduler jobs, Texts t, CancellationToken ct) =>
         {
             // Posts have no page to read: their recipe is in the caption.
             if (DraftEndpoints.IsSocial(url))
@@ -121,6 +121,11 @@ public static class LinkPreviewEndpoints
             var found = RecipeImportHelper.ValidateRecipeAddress(url) is { } invalid
                 ? new LinkPreviewResult(null, invalid)
                 : await preview.LookAsync(url!.Trim(), ct).ConfigureAwait(false);
+            if (found.Recipe is { } recipe)
+            {
+                jobs.Foresee(url!, new ImportSketch(recipe.Title, recipe.Image));
+            }
+
             return Answer(found, t);
         });
         return app;

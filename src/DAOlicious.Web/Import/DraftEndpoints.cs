@@ -184,8 +184,8 @@ public static partial class DraftEndpoints
             || uri.Host.EndsWith(".tiktok.com", StringComparison.OrdinalIgnoreCase));
 
     /// <summary>
-    /// Starts importing what was handed over. Returns the address to go on to: the recipe list, which
-    /// shows it, or the import page with the reason why not.
+    /// Starts importing what was handed over. Returns the address to go on to: the status page, where
+    /// the recipe takes shape, or the import page with the reason why not.
     /// </summary>
     internal static async Task<string> StartAsync(
         ShareInput input, DraftStore drafts, DraftReading reading, IImportJobScheduler jobs, CancellationToken ct)
@@ -205,8 +205,7 @@ public static partial class DraftEndpoints
         if (files.Count == 0 && link is not null && !IsSocial(link)
             && RecipeImportHelper.ValidateRecipeAddress(link) is null)
         {
-            _ = jobs.RunInBackground(jobs.EnqueueRecipe(link));
-            return "/";
+            return ImportActivity.StatusHref(jobs.RunInBackground(jobs.EnqueueRecipe(link)));
         }
 
         var problem = Check(files, text, link, reading);
@@ -220,9 +219,7 @@ public static partial class DraftEndpoints
         {
             var id = await drafts.CreateAsync(uploads, text, link is not null && IsSocial(link) ? link : null, ct)
                 .ConfigureAwait(false);
-            // Back to the list, which shows the reading until it is done (ImportActivityLink).
-            _ = jobs.RunInBackground(jobs.EnqueueExtractDraft(id));
-            return "/";
+            return ImportActivity.StatusHref(jobs.RunInBackground(jobs.EnqueueExtractDraft(id)));
         }
         finally
         {

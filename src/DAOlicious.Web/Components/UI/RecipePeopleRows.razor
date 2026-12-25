@@ -1,0 +1,42 @@
+@using DAOlicious.Domain
+
+@* The first rows of the "Warum?" label: one per person eating along, with what decides their
+   verdict (each ingredient opens its reason) or the verdict itself, in the verdict's colour.
+   A version part: under "Angepasst" the changes below name the ingredients, as written these rows do. One person
+   alone whose row would only repeat the verdict beside the sheet's title has none; the list
+   itself stays, so the switch finds the part. *@
+<ul class="fact-label__rows" aria-label="@T["Recipe.PerPerson"]" data-version-part="why-people" hidden="@OnlyTheVerdict">
+    @foreach (var row in OnlyTheVerdict ? [] : Rows)
+    {
+        var tone = row.Uncertain ? "gap" : VerdictText.Tone(row.Verdict);
+        var named = !row.Uncertain && row.Ingredients.Count > 0;
+        <li class="fact-label__row">
+            <span class="fact-label__who"><Avatar Name="@row.Name" Photo="@row.Photo" Small />@row.Name</span>
+            <strong class="fact-label__value fact-label__value--@tone @(named ? null : "fact-label__value--verdict")">
+                @if (named)
+                {
+                    <OpenerList Names="row.Ingredients" />
+                }
+                else
+                {
+                    @T.Label(row.Verdict, row.Uncertain)
+                }
+            </strong>
+        </li>
+    }
+</ul>
+
+@code {
+    /// <summary>One person's verdict and the ingredients behind it that nothing else in the sheet names.</summary>
+    /// <param name="Name">The person's name.</param>
+    /// <param name="Verdict">Their own verdict.</param>
+    /// <param name="Uncertain">Only unchecked lines hold the verdict back.</param>
+    /// <param name="Ingredients">Each name with the position of its reason's sheet.</param>
+    /// <param name="Photo">File name of their photo.</param>
+    public sealed record Person(string Name, Verdict Verdict, bool Uncertain, IReadOnlyList<(string Name, int Sheet)> Ingredients, string? Photo = null);
+
+    /// <summary>The people eating along, in the order of "Today for".</summary>
+    [Parameter, EditorRequired] public IReadOnlyList<Person> Rows { get; set; } = [];
+
+    private bool OnlyTheVerdict => Rows is [{ Uncertain: true } or { Ingredients.Count: 0 }];
+}

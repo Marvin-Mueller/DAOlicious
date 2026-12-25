@@ -1,8 +1,9 @@
 # Printed cookbook
 
 `/cookbook` turns the household's favourites into a book to print or keep as a PDF: a cover, the
-contents by chapter and one sheet per recipe. The "Cookbook" button stands above the recipe list
-while it shows the favourites.
+contents by chapter and one sheet per recipe. A card with the book's name (`CookbookCard`) leads there
+from the top of the recipe list as soon as there is a favourite, and from the list with only the
+favourites filter; a search or another filter hides it.
 
 ## How it works
 1. **The favourites are the book.** There is no second list to keep. `cookbook.json` stores only
@@ -16,7 +17,8 @@ while it shows the favourites.
    ([menu-booklet.md](menu-booklet.md) points 8 to 11); `PaperRecipes` makes the recipe for both. A look
    with a drawing has it on the cover, otherwise the cover shows a photo: the chosen one, else the
    first the household took itself, else the first there is. Only a chosen one is stored, so a later
-   own photo can still become the cover.
+   own photo can still become the cover. A gift that may not print the chosen photo shows the usual one
+   and keeps the choice for "For us"; a recipe taken out of the book loses it with the next save.
 4. **"For us"** prints for the default group, not for "Today for": today's guests must not change a
    book. Substitutes stand in place, with verdict, note, up to three more own photos and the source.
 5. **"To give away"** says nothing about the household's health: no verdicts, no substitutes, no
@@ -26,7 +28,9 @@ while it shows the favourites.
    others and stay out: the sheet shows a QR code and the address, or names the book. A photo the
    household took itself prints. A recipe another household sent brings that household's photos along
    (`RecipeExtras.SharedFrom`), so none of its photos print; without an address or a book nothing leads to
-   its steps either, so it stays out of the gift and the page says so. At home such a recipe prints whole, like the recipe page does.
+   its steps either, so it stays out of the gift and the page says so.
+   That also holds for a recipe of one's own that another household sent back, because the mark does not
+   tell the two apart. At home such a recipe prints whole, like the recipe page does.
 7. **At most 60 recipes** (`PrintedCookbook.MaxRecipes`), because a phone holds every photo at once
    to print it. The photos melt one after the other (`js/menu-photos.js`), and the print button waits
    for them (`js/print.js`). The page says when more were chosen.

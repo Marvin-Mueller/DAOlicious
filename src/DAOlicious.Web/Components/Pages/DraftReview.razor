@@ -132,6 +132,7 @@ else
         _draft = DraftStore.IsValidId(DraftId) ? Drafts.Read(DraftId) : null;
         if (_draft is not null && Form.Action is null)
         {
+            ImportActivity.SeeDraft(Jobs, DraftId);
             if (Jobs.ComebackSavedAt(Drafts, DraftId) is { } saved)
             {
                 Nav.NavigateTo(saved);
@@ -200,9 +201,10 @@ else
             return;
         }
 
-        // Saving (rating, translating) runs in the background like reading: back to the list.
-        Jobs.RunInBackground(Jobs.EnqueueSaveDraft(DraftId));
-        Nav.NavigateTo("/");
+        // Saving (rating, translating) runs in the background like reading.
+        var job = Jobs.RunInBackground(Jobs.EnqueueSaveDraft(DraftId));
+        Jobs.Sketch(job, new ImportSketch(Form.Title, null, Form.IngredientLines, Steps: Form.StepLines));
+        Nav.NavigateTo(ImportActivity.StatusHref(job));
     }
 
     // The next version of a missed dish replaces the recipe as it stands now; one deleted meanwhile starts anew.
