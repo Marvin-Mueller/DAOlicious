@@ -10,19 +10,31 @@ namespace DAOlicious.Knowledge;
 public sealed partial class TraitMatcher
 {
     /// <summary>Folded foods outside the LTP group that jam, compote, fruit ice or strudel is made of.</summary>
-    private const string OtherFruit =
-        "heidelbeer|blaubeer|johannisbeer|cassis|stachelbeer|preiselbeer|cranberry|holunder(?:beer|blueten)?|sanddorn|feige|ananas|mango|maracuja"
-        + "|passionsfrucht|papaya|litschi|guave|kiwi|banane|kokos|dattel|granatapfel|(?:wasser)?melone|traube|rhabarber|(?:blut|bitter)?orange|mandarine|clementine"
-        + "|klementine|zitrone|limette|limone|grapefruit|yuzu|kumquat|zwiebel|chili|kuerbis|ingwer|karotte|ruebli";
+    private static readonly string[] OtherFruits =
+    [
+        "heidelbeer", "blaubeer", "johannisbeer", "cassis", "stachelbeer", "preiselbeer", "cranberry", "holunder", "holunderbeer",
+        "holunderblueten", "sanddorn", "feige", "ananas", "mango", "maracuja", "passionsfrucht", "papaya", "litschi", "guave", "kiwi",
+        "banane", "kokos", "dattel", "granatapfel", "melone", "wassermelone", "traube", "rhabarber", "orange", "blutorange", "bitterorange",
+        "mandarine", "clementine", "klementine", "zitrone", "limette", "limone", "grapefruit", "yuzu", "kumquat", "zwiebel", "chili",
+        "kuerbis", "ingwer", "karotte", "ruebli"
+    ];
 
-    /// <summary>Flavours of ice that <see cref="FlavouredIces"/> reads as fruit ice.</summary>
-    private const string Flavour =
-        "kaffee|espresso|cappuccino|mokka|tiramisu|karamell?|caramel|toffee|nougat|cookie|pfefferminz|minz|zimt|malaga|rosine|honig|matcha|lebkuchen"
-        + "|marzipan|krokant|eierlikoer|mohn|lavendel|vanille|schoko(?:lade)?|salz";
+    /// <summary>What ice may be named after: other fruit and the flavours that <see cref="FlavouredIces"/> reads as fruit ice.</summary>
+    private static readonly string[] IceFlavours =
+    [
+        .. OtherFruits,
+        "kaffee", "espresso", "cappuccino", "mokka", "tiramisu", "karamel", "karamell", "caramel", "toffee", "nougat", "cookie",
+        "pfefferminz", "minz", "zimt", "malaga", "rosine", "honig", "matcha", "lebkuchen", "marzipan", "krokant", "eierlikoer", "mohn",
+        "lavendel", "vanille", "schoko", "schokolade", "salz"
+    ];
 
-    private const string StrudelFilling =
-        "topfen|quark|rahm|milchrahm|mohn|nuss|haselnuss|walnuss|mandel|kartoffel|erdaepfel|kraut|weisskraut|sauerkraut|spinat|lauch|pilz|champignon|kaese|feta|lachs|fisch"
-        + "|fleisch|hackfleisch|schinken|speck|blutwurst";
+    private static readonly string[] StrudelFillings =
+    [
+        .. OtherFruits,
+        "topfen", "quark", "rahm", "milchrahm", "mohn", "nuss", "haselnuss", "walnuss", "mandel", "kartoffel", "erdaepfel", "kraut",
+        "weisskraut", "sauerkraut", "spinat", "lauch", "pilz", "champignon", "kaese", "feta", "lachs", "fisch", "fleisch", "hackfleisch",
+        "schinken", "speck", "blutwurst"
+    ];
 
     /// <summary>Whole words in front of a fruit that name no food: amounts, packs, and how it is made or looks.</summary>
     private const string NoFood =
@@ -58,7 +70,7 @@ public sealed partial class TraitMatcher
             _ => OtherFruits,
         };
         var foods = text[nameStart..start].Split(' ', StringSplitOptions.RemoveEmptyEntries).Where(word => !NoFoodInFrontRegex().IsMatch(word)).ToList();
-        return foods.Count > 0 && foods.TrueForAll(listed.IsMatch);
+        return foods.Count > 0 && foods.TrueForAll(word => IsMadeOf(word, listed));
     }
 
     /// <summary>"Müesli ohne Früchte" leaves every fruit out.</summary>
@@ -77,13 +89,53 @@ public sealed partial class TraitMatcher
             : FoodTraits.None;
     }
 
-    private static readonly Regex OtherFruits = MadeOf(OtherFruit);
-    private static readonly Regex IceFlavours = MadeOf(OtherFruit + "|" + Flavour);
-    private static readonly Regex StrudelFillings = MadeOf(OtherFruit + "|" + StrudelFilling);
+    /// <summary>
+    /// true = the word is a chain of nothing but these foods ("wildheidelbeeren", "mangomaracuja"). A loop and not a
+    /// regex: imported pages are foreign text, so it must not backtrack, and the regex engine that cannot costs the scorer
+    /// 10 MB at every start, on a server that has little to spare (ADR 0009).
+    /// </summary>
+    private static bool IsMadeOf(string word, string[] foods)
+    {
+        var chainEnds = new bool[word.Length + 1];
+        chainEnds[0] = true;
+        for (var start = 0; start < word.Length; start++)
+        {
+            if (!chainEnds[start])
+            {
+                continue;
+            }
 
-    /// <summary>A word of nothing but these foods. Imported pages are foreign text, so it must not backtrack.</summary>
-    private static Regex MadeOf(string foods) =>
-        new($"^(?:(?:wald|wild|garten)?(?:{foods})(?:e?n|s)?)+$", RegexOptions.NonBacktracking | RegexOptions.CultureInvariant);
+            foreach (var origin in FruitOrigins)
+            {
+                if (!StartsAt(word, start, origin))
+                {
+                    continue;
+                }
+
+                var foodStart = start + origin.Length;
+                foreach (var food in foods)
+                {
+                    if (!StartsAt(word, foodStart, food))
+                    {
+                        continue;
+                    }
+
+                    var foodEnd = foodStart + food.Length;
+                    foreach (var ending in FruitEndings)
+                    {
+                        chainEnds[foodEnd + (StartsAt(word, foodEnd, ending) ? ending.Length : 0)] = true;
+                    }
+                }
+            }
+        }
+
+        return word.Length > 0 && chainEnds[^1];
+    }
+
+    private static bool StartsAt(string word, int start, string part) => word.AsSpan(start).StartsWith(part, StringComparison.Ordinal);
+
+    private static readonly string[] FruitOrigins = ["", "wald", "wild", "garten"];
+    private static readonly string[] FruitEndings = ["", "n", "en", "s"];
 
     [GeneratedRegex($"^(?:{NoFood})$", RegexOptions.CultureInvariant)]
     private static partial Regex NoFoodInFrontRegex();

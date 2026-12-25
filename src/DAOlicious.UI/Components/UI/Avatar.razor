@@ -16,10 +16,13 @@
     /// <summary>File name of the person's photo (<see cref="PersonProfile.Photo"/>).</summary>
     [Parameter] public string? Photo { get; set; }
 
+    /// <summary>Address of a photo that belongs to no profile (someone who tells a recipe).</summary>
+    [Parameter] public string? PhotoPath { get; set; }
+
     /// <summary>The small size used in stacks (pill, group rows).</summary>
     [Parameter] public bool Small { get; set; }
 
-    private string? PhotoStyle => RecipePhotoPaths.OfPerson(Photo) is { } path ? $"background-image: url('{path}')" : null;
+    private string? PhotoStyle => (PhotoPath ?? RecipePhotoPaths.OfPerson(Photo)) is { } path ? $"background-image: url('{path}')" : null;
 
     /// <summary>First letter of a name, upper case in the page's language; "?" for an empty name.</summary>
     public static string Of(string name) =>
