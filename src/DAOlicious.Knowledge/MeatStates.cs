@@ -102,10 +102,10 @@ internal static partial class MeatStates
             && (part[..state.Index].Split(' ', StringSplitOptions.RemoveEmptyEntries).All(w => How().IsMatch(w)) || Aside().IsMatch(part));
 
     private static string Spelled(string state) =>
-        state.StartsWith("dry", StringComparison.OrdinalIgnoreCase) ? "dry aged" : state.ToUpperInvariant() switch
+        state.EndsWith("aged", StringComparison.OrdinalIgnoreCase) ? "dry aged" : state.ToUpperInvariant() switch
         {
             "EINGELEGT" => "mariniert",
-            "ABGEHANGEN" => "gereift",
+            "ABGEHANGEN" or "TROCKEN-GEREIFT" or "NASS-GEREIFT" => "gereift",
             _ => state,
         };
 
@@ -114,7 +114,7 @@ internal static partial class MeatStates
 
     /// <summary>Only without an ending: "gereifter" opens the name of another food.</summary>
     [GeneratedRegex("""
-        (?<![\p{L}-])(?:dry[ -]?aged|(?:(?:luft|kalt|heiss|heiß)-?)?(?:gereift|getrocknet|gedörrt|geräuchert)|abgehangen|gepökelt|mariniert|eingelegt
+        (?<![\p{L}-])(?:(?:dry|wet)[ -]?aged|(?:trocken|nass)-?gereift|(?:(?:luft|kalt|heiss|heiß)-?)?(?:gereift|getrocknet|gedörrt|geräuchert)|abgehangen|gepökelt|mariniert|eingelegt
         |reif|gebeizt|aufgewärmt|fermentiert|vom[ ]vortag)(?![\p{L}-])
         """, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.IgnorePatternWhitespace)]
     private static partial Regex State();

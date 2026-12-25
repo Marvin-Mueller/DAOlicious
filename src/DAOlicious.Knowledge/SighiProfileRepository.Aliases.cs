@@ -170,7 +170,7 @@ public sealed partial class SighiProfileRepository
             ("kokosnuss", ["kokosraspel", "kokosflocken"]),
             ("agavendicksaft", ["agavensirup"]),
             ("hähnchenschenkel", ["pouletschenkel", "poulet-unterschenkel", "poulet-oberschenkel"]),
-            ("kotelette", ["kotelett", "schweinskotelett"]),
+            ("kotelette", ["kotelett"]),
             ("speck", ["speckwürfeli", "specktranche"]),
             ("salami", ["chorizo"]),
             // Everyday names the full SIGHI food list pass added (pork cuts, minced meat by animal,

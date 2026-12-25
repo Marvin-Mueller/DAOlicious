@@ -36,7 +36,7 @@ public sealed partial class SighiProfileRepository
     private static partial Regex CuredMeat();
 
     /// <summary>"Dry-Aged-Rindersteak", "gut abgehangenes Rindfleisch": the list rates long aged meat apart from fresh.</summary>
-    [GeneratedRegex(@"(?<!\S)(?:dry[ -]?aged(?:-|(?!\S))|(?:gereift|abgehangen)(?:e[nmrs]?)?(?!\S))", RegexOptions.CultureInvariant)]
+    [GeneratedRegex(@"(?<!\S)(?:(?:dry|wet)[ -]?aged(?:-|(?!\S))|(?:(?:trocken|nass)?gereift|abgehangen)(?:e[nmrs]?)?(?!\S))", RegexOptions.CultureInvariant)]
     private static partial Regex AgedMeat();
 
     [GeneratedRegex($@"\s+(?:im|in|aus|von|vom){FoodInMedium.OfThePack}\S*(?:dosen?|büchsen?|konserven?|glas|gläsern)(?!\S)", RegexOptions.CultureInvariant)]
@@ -112,12 +112,12 @@ public sealed partial class SighiProfileRepository
     /// <summary>Whether the list rates the food as meat; lard and gelatine come from an animal and are none.</summary>
     internal bool IsRatedMeat(string canonicalName) => RatedMeat(FoodInMedium.WithoutTrailing(WithoutKept(Normalize(canonicalName)))) is not null;
 
-    /// <summary>The meat's own entry; the last word carries a longer name ("zartes Rindfleisch").</summary>
+    /// <summary>The meat's own entry; the last word carries a longer name ("zartes Rindfleisch"), or the whole does ("Flank Steak").</summary>
     private SighiEntryDto? RatedMeat(string food)
     {
         var words = food.Split(' ', StringSplitOptions.RemoveEmptyEntries);
         return words.Length > 0
-            && (KeyOf(string.Join(' ', words)) ?? KeyOf(words[^1])) is { } key
+            && (KeyOf(string.Join(' ', words)) ?? KeyOf(words[^1]) ?? MeatCutKey(string.Concat(words)) ?? BeefKey(words)) is { } key
             && _sighiIndex.TryGetValue(key, out var entry) && entry.Category == SighiCategory.MeatEggs
                 ? entry
                 : null;
@@ -125,6 +125,12 @@ public sealed partial class SighiProfileRepository
         string? KeyOf(string name)
         {
             return ListedKey(name) ?? StapleKey(name) ?? CompoundHeadKey(name);
+        }
+
+        // Only next to how it was kept ("Dry Aged Beef"): as a known food of its own it would hide the bacon of "Beef Bacon".
+        static string? BeefKey(string[] words)
+        {
+            return words is ["beef"] ? FreshBeef : null;
         }
     }
 }

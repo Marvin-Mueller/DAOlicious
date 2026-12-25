@@ -65,14 +65,23 @@ public sealed partial class SighiProfileRepository
         "filet", "brust", "brüste", "brüstli", "braten", "gulasch", "steaks", "steak", "fleisch",
         "huftsteaks", "huftsteak", "hüftsteaks", "hüftsteak", "huft", "hüfte", "hohrücken",
         "ragout", "medaillon", "medaillons",
+        // Shanks and ribs stay out, they are often sold cured, and so does "Pfeffer": marinated in wine and vinegar.
+        "rücken", "rückenfilet", "rückenfilets", "rückensteak", "rückensteaks", "schulter", "schulterbraten",
+        "plätzli", "kotelett", "koteletts", "kotelette", "karree", "karrees", "lende", "lenden", "nacken",
+        "nackensteak", "nackensteaks", "nackenbraten", "hals", "hochrippe", "nierstück", "tafelspitz", "beinscheibe",
+        "beinscheiben", "filetsteak", "filetsteaks", "rumpsteak", "rumpsteaks", "ribeye", "ribeyes", "ribeyesteak",
+        "ribeyesteaks", "entrecôte", "entrecôtes", "entrecote", "entrecotes",
     ];
 
     /// <summary>
-    /// Further fresh cuts of game. "Pfeffer" stays out: "Rehpfeffer" is sold marinated in wine and vinegar.
+    /// Cuts that mean beef when no animal is named, without blanks and hyphens. Bare "Kotelett", "Lende" and "Steak"
+    /// can be any animal, "Beefsteak" can be minced meat and "Tomahawk-Steak" pork, so they stay out.
     /// </summary>
-    private static readonly string[] GameCuts =
+    private static readonly string[] BeefCuts =
     [
-        "rücken", "rückenfilet", "rückenfilets", "schulter", "plätzli", "kotelett", "koteletts",
+        "tafelspitz", "ribeye", "ribeyes", "ribeyesteak", "ribeyesteaks", "entrecotes", "tbonesteak", "tbonesteaks",
+        "porterhousesteak", "porterhousesteaks", "flanksteak", "flanksteaks", "hüftsteak", "hüftsteaks", "huftsteak",
+        "huftsteaks", "hohrückensteak", "hohrückensteaks", "sirloinsteak", "sirloinsteaks", "flatironsteak", "flatironsteaks",
     ];
 
     private static readonly string[] MinceCuts = ["hackfleisch", "hack"];
@@ -150,7 +159,7 @@ public sealed partial class SighiProfileRepository
             .FirstOrDefault(k => k is not null && _sighiIndex.ContainsKey(k));
     }
 
-    /// <summary>The entry of the animal for one word that names it with a fresh cut ("Rehgulasch"), or null.</summary>
+    /// <summary>The entry of the animal for one word that names it with a fresh cut ("Rehgulasch") or means beef ("Tafelspitz"), or null.</summary>
     private static string? MeatCutKey(string word)
     {
         // Every stem that fits, not only the longest: "Schweinschnitzel" is "Schwein|schnitzel", no "Schweins|chnitzel".
@@ -163,13 +172,12 @@ public sealed partial class SighiProfileRepository
                 return MincedMeat;
             }
 
-            if (MeatCuts.Contains(cut, StringComparer.Ordinal)
-                || (GameKeys.Contains(MeatStems[stem], StringComparer.Ordinal) && GameCuts.Contains(cut, StringComparer.Ordinal)))
+            if (MeatCuts.Contains(cut, StringComparer.Ordinal))
             {
                 return MeatStems[stem];
             }
         }
 
-        return null;
+        return BeefCuts.Contains(word, StringComparer.Ordinal) ? FreshBeef : null;
     }
 }
