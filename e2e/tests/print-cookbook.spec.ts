@@ -15,13 +15,15 @@ test('A favourite becomes a cookbook, to keep or to give away', async ({ page },
   await page.goto('/');
   await page.getByTestId('cookbook-card').click();
   await expect(page.getByRole('heading', { level: 1, name: 'Kochbuch' })).toBeVisible();
-  const sheets = page.locator('.menu-sheets');
+  const sheets = page.locator('.menu-sheets').last();
   const shakshuka = page.getByTestId('menu-recipe').filter({ hasText: 'Shakshuka' });
   await expect(shakshuka).toHaveCount(1);
   await expect(page.getByTestId('cookbook-contents')).toContainText('Shakshuka');
   await expect(sheets).toContainText('Kein medizinisches Versprechen');
   await expectNoHorizontalScroll(page);
 
+  // A tap on the cover opens what can be changed by hand.
+  await page.locator('.menu-sheets--first').click();
   await afterPost(page, () => page.getByText('Zum Verschenken', { exact: true }).click());
   await expect(sheets).not.toContainText('Kein medizinisches Versprechen');
   await page.getByLabel('Widmung').fill('Zum Einzug');

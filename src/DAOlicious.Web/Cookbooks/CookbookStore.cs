@@ -1,4 +1,5 @@
 using DAOlicious.Web.Household;
+using DAOlicious.Web.Import;
 using DAOlicious.Web.Planning;
 using DAOlicious.Web.Profiles;
 
@@ -14,8 +15,11 @@ namespace DAOlicious.Web.Cookbooks;
 /// <param name="Gift">Made to be given away: nothing about the household's health and no text or picture of others.</param>
 /// <param name="LeftOut">Favourites that are not in the book.</param>
 /// <param name="Cover">Recipe whose photo is on the cover; null for the first one that has a photo.</param>
+/// <param name="Made">The design a sentence made for it: it belongs to the book, not to the menus' designs.</param>
+/// <param name="Before">The book before the last sentence, until something is changed by hand.</param>
 public sealed record Cookbook(
-    string? Title = null, string? Dedication = null, string? Design = null, bool Gift = false, IReadOnlyList<string>? LeftOut = null, string? Cover = null)
+    string? Title = null, string? Dedication = null, string? Design = null, bool Gift = false, IReadOnlyList<string>? LeftOut = null, string? Cover = null,
+    MenuDesign? Made = null, Cookbook? Before = null)
 {
     /// <summary>Longest name.</summary>
     public const int MaxTitle = 60;
@@ -28,7 +32,28 @@ public sealed record Cookbook(
 
     /// <summary>The design it is printed in.</summary>
     /// <param name="own">The household's own designs.</param>
-    public MenuDesign DesignFrom(IReadOnlyList<MenuDesign> own) => MenuDesign.Find(Design, own) ?? SuggestedDesign;
+    public MenuDesign DesignFrom(IReadOnlyList<MenuDesign> own) => MenuDesign.Find(Design, Made is null ? own : [.. own, Made]) ?? SuggestedDesign;
+
+    /// <summary>The book a sentence asks for. What it does not mention stays, and it never turns a gift back into the household's own book.</summary>
+    public Cookbook Follow(BookWish wish, MenuDesign design)
+    {
+        ArgumentNullException.ThrowIfNull(wish);
+        ArgumentNullException.ThrowIfNull(design);
+        var named = Clean(wish.Title, MaxTitle);
+        var line = Clean(wish.Dedication, MaxDedication);
+        return this with
+        {
+            Title = named ?? Title,
+            // An old dedication does not belong under a new name.
+            Dedication = named is null ? line ?? Dedication : line,
+            Design = design.Key,
+            Made = design,
+            Gift = Gift || wish.Gift,
+            LeftOut = wish.Recipes.Count == 0 ? LeftOut : [.. wish.Offered.Except(wish.Recipes, StringComparer.Ordinal)],
+            Cover = wish.Cover ?? Cover,
+            Before = this with { Before = null },
+        };
+    }
 
     /// <summary>Trimmed and cut to <paramref name="max"/>; null when nothing is left.</summary>
     public static string? Clean(string? text, int max)

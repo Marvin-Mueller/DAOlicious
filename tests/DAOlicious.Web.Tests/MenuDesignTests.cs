@@ -34,7 +34,15 @@ public sealed partial class MealPlanEndpointsTests
 {
     private const string Disclaimer = "Kein medizinisches Versprechen";
 
-    private static string Sheets(string page) => page[page.IndexOf("class=\"menu-sheets", StringComparison.Ordinal)..];
+    /// <summary>What is printed: the first sheet and the ones behind it, without the previews and notices between them.</summary>
+    private static string Sheets(string page)
+    {
+        const string mark = "class=\"menu-sheets";
+        var first = page.IndexOf(mark, StringComparison.Ordinal);
+        var end = page.IndexOf("</a>", first, StringComparison.Ordinal);
+        var rest = page.IndexOf(mark, end, StringComparison.Ordinal);
+        return page[first..end] + (rest < 0 ? "" : page[rest..]);
+    }
 
     private void PlanUnfitDinner()
     {
@@ -146,8 +154,8 @@ public sealed partial class MealPlanEndpointsTests
     {
         _ = _plan.Add(_today, MealSlot.Dinner, "gratin", "Kartoffelgratin", _robin.Id, _today);
 
-        Assert.Contains("menu-paper__art", await MenuPage(Days(0, 0) + "&design=christmas"), StringComparison.Ordinal);
-        var plain = await MenuPage(Days(0, 0) + "&design=plain");
+        Assert.Contains("menu-paper__art", Sheets(await MenuPage(Days(0, 0) + "&design=christmas")), StringComparison.Ordinal);
+        var plain = Sheets(await MenuPage(Days(0, 0) + "&design=plain"));
         Assert.DoesNotContain("menu-paper__art", plain, StringComparison.Ordinal);
         Assert.Contains("menu-recipe--brief", plain, StringComparison.Ordinal);
         Assert.Contains("menu-paper__numeral", plain, StringComparison.Ordinal);

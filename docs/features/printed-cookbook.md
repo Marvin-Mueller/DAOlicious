@@ -35,6 +35,19 @@ favourites filter; a search or another filter hides it.
    to print it. The photos melt one after the other (`js/menu-photos.js`), and the print button waits
    for them (`js/print.js`). The page says when more were chosen.
 
+## One sentence
+"For Grandma's 80th, lavender, our summer recipes" fills in the whole book: title, dedication, look, whether it is a
+gift, which favourites go in and whose photo is on the cover ([menu-booklet.md](menu-booklet.md) point 11 has the field).
+
+1. **It chooses, it does not write recipes or layout.** `menu_design.py` picks the look from the fixed sets and the
+   recipes from the numbered titles of the favourites; everything else is dropped.
+2. **What it does not mention stays** (`CookbookStore.Follow`), so the same field takes changes: "without desserts".
+3. **A gift stays a gift.** A sentence can turn "For us" into a gift, never back: only a person decides to print
+   notes and verdicts again.
+4. **One tap goes back** to the book before the sentence (`Cookbook.Before`), until something is changed by hand.
+5. **Sent to Claude:** the sentence, the title, dedication and look in use, and only when the sentence asks for
+   certain recipes also the favourites' titles. No verdicts, notes, people or photos.
+
 ## Ordering
 "Order as a book" (`/cookbook/order`) makes a PDF a book printer accepts and leads to printers of the
 household's country. The household orders and pays there itself: the app has no account, contract or

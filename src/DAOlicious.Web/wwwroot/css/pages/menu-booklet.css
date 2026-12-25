@@ -8,6 +8,8 @@
 
 .menu-options { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3) var(--space-4); }
 .menu-options__name { grid-column: 1 / -1; }
+.menu-options__more { grid-column: 1 / -1; min-width: 0; margin: 0; }
+.menu-options__fields { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3) var(--space-4); }
 .menu-options .input { width: 100%; min-width: 0; }
 .menu-options .menu-options__part { border: 0; }
 .menu-booklet__actions { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: var(--space-4); }
@@ -19,6 +21,22 @@
 .menu-booklet__print[hidden] { display: none; }
 
 .menu-sheets { container-type: inline-size; margin-top: var(--space-6); }
+/* The first sheet stands above everything that changes it. */
+.menu-sheets--first { display: block; max-width: 13.5rem; margin: 0 auto var(--space-4); color: inherit; text-decoration: none; }
+.menu-sheets--first .menu-paper { margin-bottom: 0; }
+/* While a sentence is being turned into a design, light passes over the sheet. */
+.menu-sheets--first:has(~ .menu-own .menu-own__state) { position: relative; overflow: hidden; }
+.menu-sheets--first:has(~ .menu-own .menu-own__state)::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(100deg, transparent 30%, color-mix(in srgb, var(--color-accent) 35%, transparent) 50%, transparent 70%);
+    animation: menu-sheet-working var(--dur-sweep) var(--ease) infinite;
+}
+@keyframes menu-sheet-working { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
+/* What a sentence made of it comes in, so the change is seen. */
+.menu-sheets--new { animation: menu-sheet-new var(--dur-slow) var(--ease-enter); }
+@keyframes menu-sheet-new { from { opacity: 0.2; transform: scale(0.94); } }
 .menu-paper {
     color-scheme: light;
     /* The width there is, as a share of the paper's: a plain number out of two lengths. */
@@ -182,10 +200,11 @@
     .menu-booklet > .page-header, .menu-options, .menu-booklet__actions, .menu-kept, .menu-own { display: none !important; }
     /* Empty, but it follows the last sheet and would start a blank page of its own kind. */
     blazor-focus-on-navigate { display: none; }
-    .menu-sheets { container-type: normal; margin: 0; }
+    .menu-sheets { container-type: normal; max-width: none; margin: 0; animation: none; }
     /* A little less than the page: a printer that insists on a margin must not start a blank one. */
     .menu-paper { zoom: 1; width: 100%; min-height: 288mm; margin: 0; box-shadow: none; background: none; break-after: page; }
     .menu-paper:last-child { break-after: auto; }
+    .menu-sheets--first:has(~ .menu-sheets > .menu-paper) .menu-paper { break-after: page; }
     .menu-recipe--spread .menu-paper__first { min-height: 288mm; }
     /* Sheets that may run over: a table repeats its head on every page, but only a head that must not
        break itself. The foot is a page margin. */

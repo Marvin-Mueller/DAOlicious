@@ -66,7 +66,8 @@ test('Week plan: the printer button opens the menu, paper shows its sheets witho
   await expect(page.getByTestId('menu-shopping')).toBeVisible();
   await expectNoHorizontalScroll(page);
 
-  // The name and the parts apply on change.
+  // A tap on the first sheet opens what can be changed; the name and the parts apply on change.
+  await page.locator('.menu-sheets--first').click();
   await page.getByLabel('Titel').fill('Festessen');
   await page.getByLabel('Titel').blur();
   await expect(cover.getByRole('heading', { name: 'Festessen' })).toBeVisible();
@@ -80,8 +81,8 @@ test('Week plan: the printer button opens the menu, paper shows its sheets witho
   await expect(recipe).toBeVisible();
 
   // A look of its own, and the verdicts off the paper while the substitutes stay.
-  const sheets = page.locator('.menu-sheets');
-  await page.getByText('Sommer', { exact: true }).click();
+  const sheets = page.locator('.menu-sheets').last();
+  await page.locator('.menu-designs__item').filter({ hasText: 'Sommer' }).click();
   await expect(sheets).toHaveClass(/menu-look--leaf/);
   await expect(sheets).toContainText('Kein medizinisches Versprechen');
   await page.getByRole('switch', { name: 'Verträglichkeit' }).click();

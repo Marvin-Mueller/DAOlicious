@@ -58,6 +58,7 @@ public sealed class MenuOwnDesignTests : IDisposable
             Assert.NotNull(drafts.CreateDesign("Herbst"));
         }
 
+        Assert.False(drafts.CanDesign());
         Assert.Null(drafts.CreateDesign("Herbst"));
         // The recipes drafted from leftovers have a cap of their own.
         Assert.Equal(0, drafts.GeneratedToday());
@@ -142,11 +143,15 @@ public sealed partial class MealPlanEndpointsTests
         {
             OnExtract = folder => File.WriteAllText(
                 Path.Combine(folder, "design.json"),
-                """{"v":1,"name":"Lavendel","palette":"lavender","ornament":"lavender","lettering":"italic"}"""),
+                """{"v":1,"name":"Lavendel","palette":"lavender","ornament":"lavender","lettering":"italic","title":"Omas 80. Geburtstag"}"""),
         });
 
-        using var sent = await DescribeAsync(client, MenuDesignEndpoints.CreatePath, new() { [MenuDesignEndpoints.TextField] = "Omas 80., Lavendel" });
+        using var sent = await DescribeAsync(client, MenuDesignEndpoints.CreatePath, new() { [MenuDesignEndpoints.TextField] = "Omas 80., Lavendel", ["design"] = "summer", ["title"] = "Alt" });
         var page = await FinishedAsync(client, sent.Headers.Location!);
+
+        // Its name stands in the field, and one tap leads back to what was there.
+        Assert.Contains("value=\"Omas 80. Geburtstag\"", page, StringComparison.Ordinal);
+        Assert.Contains("title=Alt&design=summer\"", page, StringComparison.Ordinal);
 
         Assert.Contains("menu-look--lavender menu-lettering--italic", Sheets(page), StringComparison.Ordinal);
         Assert.Contains("„Lavendel“ löschen", page, StringComparison.Ordinal);
@@ -238,6 +243,6 @@ public sealed partial class MealPlanEndpointsTests
     {
         _ = _plan.Add(_today, MealSlot.Dinner, "gratin", "Kartoffelgratin", _robin.Id, _today);
 
-        Assert.DoesNotContain("menu-designs__new", await MenuPage(Days(0, 0)), StringComparison.Ordinal);
+        Assert.DoesNotContain("menu-own", await MenuPage(Days(0, 0)), StringComparison.Ordinal);
     }
 }

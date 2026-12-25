@@ -1,3 +1,4 @@
+using DAOlicious.Data;
 using DAOlicious.Web.Components.Pages;
 using DAOlicious.Web.Import;
 using DAOlicious.Web.Localization;
@@ -13,6 +14,12 @@ public static class CookbookEndpoints
 
     /// <summary>Route that saves which favourites are in the book.</summary>
     public const string RecipesPath = CookbookPage.PagePath + "/recipes";
+
+    /// <summary>Route that lets a sentence fill in the whole book.</summary>
+    public const string DescribePath = CookbookPage.PagePath + "/describe";
+
+    /// <summary>Route that takes back what the last sentence did.</summary>
+    public const string UndoPath = CookbookPage.PagePath + "/undo";
 
     /// <summary>Route that makes the PDF for a book printer; the same address serves it.</summary>
     public const string PdfPath = CookbookPage.PagePath + "/pdf";
@@ -42,15 +49,38 @@ public static class CookbookEndpoints
                 Gift = form["purpose"] == Gift,
                 // The choice of a cover photo only shows where the look has room for one.
                 Cover = form.ContainsKey("cover") ? Cookbook.Clean(form["cover"], int.MaxValue) : b.Cover,
+                Before = null,
             });
-            return Results.LocalRedirect(CookbookPage.PagePath);
+            return Results.LocalRedirect(CookbookPage.Href(form[MenuDesignEndpoints.JobParam]));
         });
 
         _ = app.MapPost(RecipesPath, (IFormCollection form, CookbookStore books) =>
         {
             // Only what the list showed: a favourite added meanwhile on another phone stays in.
             var kept = form[RecipeField].OfType<string>().ToHashSet(StringComparer.Ordinal);
-            books.Change(b => b with { LeftOut = [.. form[ListedField].OfType<string>().Where(id => !kept.Contains(id)).Distinct(StringComparer.Ordinal)] });
+            books.Change(b => b with { LeftOut = [.. form[ListedField].OfType<string>().Where(id => !kept.Contains(id)).Distinct(StringComparer.Ordinal)], Before = null });
+            return Results.LocalRedirect(CookbookPage.PagePath);
+        });
+
+        _ = app.MapPost(DescribePath, (
+            IFormCollection form, DraftReading reading, CookbookBuilder builder, CookbookStore books, MenuDesignStore designs, IRecipeQuery recipes, DraftStore drafts, IImportJobScheduler jobs, Texts t) =>
+        {
+            var text = MenuDesignEndpoints.Sentence(form);
+            if (!reading.Enabled || string.IsNullOrWhiteSpace(text))
+            {
+                return Results.LocalRedirect(CookbookPage.PagePath);
+            }
+
+            var offered = builder.Build(recipes, t.Language.Content).Choices.Select(c => new OfferedRecipe(c.Id, c.Title, c.HasPhoto, c.Included));
+            var book = books.Get();
+            return Results.LocalRedirect(drafts.CreateDesign(text, book.DesignFrom(designs.GetAll()) with { Title = book.Title }, book.Dedication, [.. offered]) is { } id
+                ? CookbookPage.Href(jobs.EnqueueDesignMenu(id).Id.ToString())
+                : $"{CookbookPage.PagePath}?{SavedMenuEndpoints.ProblemParam}={MenuDesignEndpoints.ProblemLimit}");
+        });
+
+        _ = app.MapPost(UndoPath, (IFormCollection _, CookbookStore books) =>
+        {
+            books.Change(b => b.Before ?? b);
             return Results.LocalRedirect(CookbookPage.PagePath);
         });
 

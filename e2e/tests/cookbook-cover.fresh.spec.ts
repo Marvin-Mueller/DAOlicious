@@ -21,6 +21,7 @@ test('A chosen cover comes back after a look at the gift', { tag: '@ingest' }, a
   }
 
   await page.goto('/cookbook');
+  await page.locator('.menu-sheets--first').click();
   const cover = page.locator('#cookbook-cover');
   const chosen = cover.locator('option:checked');
   await afterPost(page, async () => { await cover.selectOption({ label: 'Pasta mit Zucchini und Crème fraîche' }); });
