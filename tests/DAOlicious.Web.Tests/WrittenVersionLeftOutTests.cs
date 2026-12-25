@@ -1,5 +1,4 @@
 using System.Net;
-using System.Text.RegularExpressions;
 using DAOlicious.Data;
 using DAOlicious.Domain;
 using DAOlicious.Web.Profiles;
@@ -72,8 +71,9 @@ public sealed class WrittenVersionLeftOutTests : IDisposable
     {
         var html = await PageAsync("", helper: true);
 
-        var opener = Regex.Match(html, "(?s)data-testid=\"left-out-fold\">.*?popovertarget=\"(why-\\d+)\"[^>]*>Maisstärke</button>").Groups[1].Value;
-        Assert.NotEmpty(opener);
+        var end = html.IndexOf("\" aria-haspopup=\"dialog\">Maisstärke</button>", html.IndexOf("left-out-fold", StringComparison.Ordinal), StringComparison.Ordinal);
+        var opener = html[(html.LastIndexOf('"', end - 1) + 1)..end];
+        Assert.StartsWith("why-", opener, StringComparison.Ordinal);
         Assert.Matches($"(?s)<div id=\"{opener}\"[^>]*why-sheet[^>]*aria-label=\"[^\"]*Maisstärke", html);
         Assert.Matches($"(?s)data-version-part=\"why-changes\".*?popovertarget=\"{opener}\"[^>]*>Maisstärke</button>.*?data-version-part", html);
         Assert.Matches("(?s)data-version-part=\"print-changes\".*?>Senf</button>.*?>Maisstärke</button>", html);
