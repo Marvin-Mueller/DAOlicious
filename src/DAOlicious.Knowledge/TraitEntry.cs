@@ -157,6 +157,8 @@ public sealed record TraitEntry(
     bool Foreign = false,
     /// <summary>true = holds only when nothing but a note on the food follows its key in the line, see TraitMatcher.EndsLine.cs.</summary>
     bool EndsLine = false,
+    /// <summary>true = made of the fruit it names ("Konfitüre"): a listed other food in front of it settles what the fruit may be, see TraitMatcher.UnnamedFruit.cs.</summary>
+    bool OneFruit = false,
     /// <summary>What the food may hold when it is labelled gluten-free (wheat starch, chicory fibre), see TraitMatcher.OwnFood.cs.</summary>
     FoodTraits MayGlutenFree = FoodTraits.None)
 {
@@ -165,6 +167,9 @@ public sealed record TraitEntry(
 
     /// <summary>What the bought marinade of this food may hold; none for a food without one. Set by the matcher (TraitMatcher.Marinades.cs), never in traits.json.</summary>
     public FoodTraits Marinade { get; init; }
+
+    /// <summary>true = only says that there is fruit of no named kind in the food ("<b>Frucht</b>joghurt").</summary>
+    public bool IsUnnamedFruit => AllergensOpen && Contains == FoodTraits.None && MayContain == FoodTraits.LtpFoods;
 
     /// <summary>true = says something about the food itself; a guard entry and a coating do not.</summary>
     public bool States =>

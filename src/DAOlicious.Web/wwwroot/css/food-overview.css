@@ -1,0 +1,5 @@
+/* "What can I eat?" (FoodOverviewPage.razor): counts below the tab names, room around the groups. */
+.foods__tabs { flex-wrap: nowrap; }
+.foods__tabs .segmented__item { flex-direction: column; gap: 0; padding-inline: var(--space-2); white-space: nowrap; }
+.foods__count { color: var(--color-text-2); font-variant-numeric: tabular-nums; }
+.foods__hint { margin-top: var(--space-6); }

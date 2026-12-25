@@ -41,6 +41,35 @@ KEPT_FISH_WORDS = frozenset(
 _PLANT_FISH_RE = re.compile(
     r"(?:vegan|veggie|soja|tofu|seitan|karotten|m(?:ö|oe)hren|r(?:ü|ue)bli|pflanzen)-?"
 )
+# Fish by another name, which no smoked or salted fish is called after: already kept ("Bückling"),
+# foreign, or roe. As a whole word ("Lotte", not "Schalotten"), or with an "s" behind it.
+_OTHER_FISH = frozenset({
+    "bückling", "bueckling", "matjes", "rollmops", "butt", "barbe", "anchovi", "anchovis",
+    "kaviar", "rogen", "bottarga", "tarama", "tuna", "tonno", "lingcod", "bass", "gravlax",
+    "gravadlax", "lax", "lox", "mahi", "mahimahi", "loup", "lieu", "colin", "lotte",
+    "rouget", "omble", "raie", "branzino", "baccala", "bacalao", "merluza", "merluzzo",
+    "merlu", "morue", "cabillaud", "baudroie", "turbot", "daurade", "saumon", "truite",
+    "poisson", "maquereau", "maquereaux", "anchois", "hareng", "espadon", "brochet",
+    "sandre", "perche", "anguille", "caviar", "salmon", "trout", "haddock", "mackerel",
+    "herring", "anchovy", "anchovies", "halibut", "plaice", "flounder", "cod", "hake",
+    "saithe", "coley", "pike", "perch", "carp", "eel", "bream", "mullet", "whiting",
+    "sprat", "kipper", "pilchard", "sole", "seabass", "seabream", "cobia", "grouper",
+    "conger", "kingklip", "aitel", "hamachi", "hiramasa", "unagi", "tobiko", "ikura",
+    "masago", "eglefin", "aiglefin", "fletan", "carrelet", "taramosalata", "whitebait",
+    "albacore", "rollmöpse", "schillerlocke", "schillerlocken", "mahi-mahi",
+})  # fmt: skip
+_LONG_NAME = 6
+_BY_ANOTHER_NAME = (*(name for name in _OTHER_FISH if len(name) >= _LONG_NAME), "tuna")
+# "Fischbällchen", "Speisefisch", "rockfish": long enough to be found inside another word.
+_FISH_IN_NAME_RE = re.compile(
+    r"fisch|fish|(?<!f)lachs|forelle|hering|makrele|sardin|sardell|kabeljau|dorsch|surimi"
+)
+# They only sound like a fish ("hai", "rochen", "goldbutt", "felchen").
+_NO_FISH_RE = re.compile(
+    r"thai|haiti|haine?\b|\w*(?:b|sp)rochen|wels(?:h|ch)|goldbutter|turbotom|brochettes?\b|schleier"
+    r"|lengua\b|salmon(?:ell|berr)|\w*(?:krapfen|wäsche|waffelchen|würfelchen)|\w*brosmen\b"
+)
+_KEPT_IN_FRONT_RE = re.compile(r"(?:r(?:ä|ae)ucher|rauch|salz|brat|fluss|see|meer(?:es)?)-?(?=\w)")
 _FISH_CUT_RE = re.compile(r"(?:-?(?:filets?|seiten?|scheiben?|rücken|steaks?|stücke?|loins?))?$")
 
 
@@ -59,6 +88,24 @@ def kept_fish(food: str, method: str) -> str | None:
 def is_fish_name(food: str) -> bool:
     """Whether one word (lower case) is a fish of the list, or fish as such."""
     return food in ("fisch", "fische") or food.endswith(tuple(fish for fish, _ in FISH_ENDINGS))
+
+
+def names_fish(word: str) -> bool:
+    """Whether one word (lower case) names fish or a food made of it.
+
+    "forellen", "fischfilets", "lachswürfel", "hechtklößchen", "bücklingsfilets".
+    """
+    if _NO_FISH_RE.match(word) or _PLANT_FISH_RE.match(word):
+        return False
+    whole = _FISH_CUT_RE.sub("", word, count=1)
+    if _FISH_IN_NAME_RE.search(word) or not _OTHER_FISH.isdisjoint(
+        (whole, whole.removesuffix("s"))
+    ):
+        return True
+    if any(is_fish_name(whole.removesuffix(ending)) for ending in ("", "e", "n", "en", "s")):
+        return True
+    fish = tuple(name for name, _ in FISH_ENDINGS) + COALFISH + _BY_ANOTHER_NAME
+    return word.startswith(fish) or _KEPT_IN_FRONT_RE.sub("", word, count=1).startswith(fish)
 
 
 # With a word in front "Köhler" may be a brand, so the kept fish goes by its trade name.

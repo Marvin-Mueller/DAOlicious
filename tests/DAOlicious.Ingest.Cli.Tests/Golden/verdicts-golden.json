@@ -60,6 +60,7 @@
       "avoid": {
         "Egg": "Red: Eier (Huhn) (no substitute)",
         "Fructans": "Yellow: Knoblauch frisch → Knoblauchöl",
+        "LtpFoods": "Red: Tomate (no substitute)",
         "Nightshades": "Red: Tomate (no substitute)",
         "PollenFoods": "Red: Tomate (no substitute)",
         "GrassPollenFoods": "Red: Tomate (no substitute)"
@@ -136,6 +137,7 @@
       "avoid": {
         "Egg": "Red: Eier (Huhn) (no substitute)",
         "Fructans": "Yellow: Zwiebel → Frühlingszwiebelgrün",
+        "LtpFoods": "Red: Tomate (no substitute)",
         "Nightshades": "Red: Tomate (no substitute)",
         "PollenFoods": "Red: Tomate (no substitute)",
         "GrassPollenFoods": "Red: Tomate (no substitute)"
@@ -212,6 +214,7 @@
       "avoid": {
         "Gluten": "Yellow: Spaghetti → Glutenfreie Spaghetti",
         "Fructans": "Yellow: Spaghetti → Glutenfreie Spaghetti, Zwiebel → Frühlingszwiebelgrün",
+        "LtpFoods": "Yellow: Tomate → Kürbis (püriert)",
         "Nightshades": "Yellow: Tomate → Kürbis (püriert)",
         "PollenFoods": "Yellow: Tomate → Kürbis (püriert)",
         "GrassPollenFoods": "Yellow: Tomate → Kürbis (püriert)",
@@ -397,6 +400,7 @@
         "Chickpea": "Yellow: Gemüse (alle übrigen, frisch oder tiefgekühlt) (check label)",
         "Bean": "Yellow: Gemüse (alle übrigen, frisch oder tiefgekühlt) (check label)",
         "RagweedPollenFoods": "Yellow: Gemüse (alle übrigen, frisch oder tiefgekühlt) (check label)",
+        "LtpFoods": "Yellow: Gemüse (alle übrigen, frisch oder tiefgekühlt) (check label)",
         "Legumes": "Yellow: Gemüse (alle übrigen, frisch oder tiefgekühlt) (check label)",
         "Nightshades": "Yellow: Gemüse (alle übrigen, frisch oder tiefgekühlt) (check label)",
         "PollenFoods": "Yellow: Gemüse (alle übrigen, frisch oder tiefgekühlt) (check label)",
@@ -547,6 +551,7 @@
         "Chickpea": "Yellow: Gemüse (alle übrigen, frisch oder tiefgekühlt) (check label)",
         "Bean": "Yellow: Gemüse (alle übrigen, frisch oder tiefgekühlt) (check label)",
         "RagweedPollenFoods": "Yellow: Gemüse (alle übrigen, frisch oder tiefgekühlt) (check label)",
+        "LtpFoods": "Yellow: Gemüse (alle übrigen, frisch oder tiefgekühlt) (check label)",
         "Legumes": "Yellow: Gemüse (alle übrigen, frisch oder tiefgekühlt) (check label)",
         "Nightshades": "Yellow: Kartoffeln → Süsskartoffel, Gemüse (alle übrigen, frisch oder tiefgekühlt) (check label)",
         "PollenFoods": "Yellow: Gemüse (alle übrigen, frisch oder tiefgekühlt) (check label)",
@@ -805,6 +810,7 @@
         "Sesame": "Yellow: Sesamöl (omit)",
         "Fructans": "Yellow: Mie-Nudeln → Glutenfreie Nudeln",
         "Nickel": "Red: Erdnussbutter (no substitute), Sojasauce → Kokos-Aminos",
+        "LtpFoods": "Yellow: Erdnussbutter → Sonnenblumenkernmus",
         "Legumes": "Yellow: Erdnussbutter → Sonnenblumenkernmus, Sojasauce → Kokos-Aminos",
         "PollenFoods": "Yellow: Erdnussbutter → Sonnenblumenkernmus, Karotte (omit)",
         "BirchPollenFoods": "Yellow: Karotte (omit)",
@@ -1401,6 +1407,7 @@
       },
       "avoid": {
         "Salicylates": "Red: Erdbeere (no substitute)",
+        "LtpFoods": "Red: Erdbeere (no substitute)",
         "Insects": "Yellow: Roter Tortenguss → Klarer Tortenguss, Karmin → Rote-Bete-Saft"
       }
     },
@@ -1712,6 +1719,7 @@
         "Fructose": "Yellow: Honig → Ahornsirup",
         "Salicylates": "Yellow: Honig → Ahornsirup",
         "Nickel": "Yellow: Walnusskerne (omit)",
+        "LtpFoods": "Yellow: Walnusskerne → Geröstete Kürbiskerne",
         "Walnut": "Yellow: Walnusskerne → Geröstete Kürbiskerne"
       }
     },
@@ -1964,6 +1972,7 @@
         "Sorbitol": "Red: Apfel (no substitute)",
         "Fructans": "Yellow: Mehl → Glutenfreie Mehlmischung",
         "Nickel": "Yellow: Mandelblättchen (omit)",
+        "LtpFoods": "Red: Apfel (no substitute), Mandelblättchen (omit)",
         "Almond": "Yellow: Mandelblättchen (omit)",
         "PollenFoods": "Red: Apfel (no substitute)",
         "BirchPollenFoods": "Red: Apfel (no substitute)",
@@ -2041,6 +2050,7 @@
         "Fructose": "Red: Birne (no substitute)",
         "Sorbitol": "Red: Birne (no substitute)",
         "Salicylates": "Yellow: Zimtstange (omit)",
+        "LtpFoods": "Red: Birne (no substitute)",
         "PollenFoods": "Red: Birne (no substitute)",
         "BirchPollenFoods": "Red: Birne (no substitute)"
       }
@@ -2277,6 +2287,7 @@
         "Meat": "Red: Rinderhack (no substitute)",
         "Fructans": "Yellow: Zwiebel → Frühlingszwiebelgrün, Spaghetti → Glutenfreie Spaghetti",
         "Salicylates": "Yellow: Tomatenmark (omit)",
+        "LtpFoods": "Yellow: Tomatenmark (omit)",
         "Nightshades": "Yellow: Tomatenmark (omit)",
         "PollenFoods": "Yellow: Tomatenmark (omit)",
         "GrassPollenFoods": "Yellow: Tomatenmark (omit)",
@@ -2434,6 +2445,7 @@
         "TreeNuts": "Yellow: Gemahlene Haselnüsse (omit)",
         "Fructans": "Yellow: Mehl → Glutenfreie Mehlmischung",
         "Nickel": "Yellow: Gemahlene Haselnüsse (omit)",
+        "LtpFoods": "Yellow: Gemahlene Haselnüsse → Macadamianüsse",
         "Hazelnut": "Yellow: Gemahlene Haselnüsse → Macadamianüsse",
         "PollenFoods": "Yellow: Gemahlene Haselnüsse → Macadamianüsse",
         "BirchPollenFoods": "Yellow: Gemahlene Haselnüsse → Macadamianüsse",
@@ -2923,6 +2935,7 @@
         "household": "Red: Tomate (no substitute)"
       },
       "avoid": {
+        "LtpFoods": "Red: Tomate (no substitute)",
         "Nightshades": "Red: Tomate (no substitute)",
         "PollenFoods": "Red: Tomate (no substitute)",
         "GrassPollenFoods": "Red: Tomate (no substitute)"
@@ -3062,7 +3075,8 @@
       },
       "avoid": {
         "Milk": "Yellow: Magerquark → Pflanzliche Quark-Alternative",
-        "Salicylates": "Red: Himbeere (no substitute)"
+        "Salicylates": "Red: Himbeere (no substitute)",
+        "LtpFoods": "Red: Himbeere (no substitute)"
       }
     },
     {

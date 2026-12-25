@@ -34,6 +34,11 @@ public class ProductTracesTests
         Assert.Empty(answer.Problems);
     }
 
+    /// <summary>An LTP allergy covers walnut, but a trace of peach is no trace of a nut.</summary>
+    [Fact]
+    public void LtpTrace_IsNoTraceOfANut() =>
+        Assert.Equal(FoodTraits.None, ProductAnswer.For(Facts(FoodTraits.LtpFoods), [NutTraces]).AvoidedTraces);
+
     [Fact]
     public void Trace_ForAGroup_CountsWhenOnePersonAvoidsTracesToo()
     {

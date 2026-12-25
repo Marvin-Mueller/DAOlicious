@@ -50,7 +50,7 @@ public sealed partial class KnowledgeBase(
     /// </summary>
     public RecipeTitleKnowledge? ForRecipe(string title, IEnumerable<string>? categories) =>
         traits.SpeciesOfRecipe(title ?? string.Empty, categories) is { } species
-            ? new RecipeTitleKnowledge(this, traits, species)
+            ? new RecipeTitleKnowledge(this, species)
             : null;
 
     /// <inheritdoc />

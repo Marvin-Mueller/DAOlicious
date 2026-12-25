@@ -21,6 +21,7 @@ The verdict itself, which every feature below builds on: [How a verdict is made]
 
 **Rating and knowledge**
 - [substitutes.md](substitutes.md): one sheet from the stored flag, household learning only reorders
+- [food-overview.md](food-overview.md): "What can I eat?", the foods of the own recipes per person
 - [unknown-lines.md](unknown-lines.md): say what we do not know, lines no list knows
 - [personal-thresholds.md](personal-thresholds.md): "small amounts" and "up to X g", suggested from the diary
 - [pollen-food-fit.md](pollen-food-fit.md): pollen allergy and raw fruit
@@ -39,6 +40,7 @@ The verdict itself, which every feature below builds on: [How a verdict is made]
 - [techniques.md](techniques.md): technique how-tos for tagged steps
 - [split-portion.md](split-portion.md): one pot, one portion taken out before a late line
 - [cooking-mode.md](cooking-mode.md): cooking mode and timers
+- [cooking-together.md](cooking-together.md): two phones, one recipe, the steps divided
 - [ingredient-icons.md](ingredient-icons.md): small drawn icons beside the ingredient lines
 - [voice-in-cooking-mode.md](voice-in-cooking-mode.md): on-device voice commands
 - [leftovers.md](leftovers.md): recipes from leftovers
