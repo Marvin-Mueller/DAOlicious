@@ -58,6 +58,7 @@ public static partial class RecipeImportHelper
                 "no_caption_instagram" => new TextRef("Draft.Error.NoCaptionInstagram"),
                 "not_recipe" => new TextRef("Draft.Error.NotRecipe"),
                 "no_dish" => new TextRef("Draft.Error.NoDish"),
+                "no_version" => new TextRef("Comeback.Error"),
                 "llm_off" => new TextRef("Draft.Error.Off"),
                 "llm_failed" => new TextRef("Draft.Error.Failed"),
                 "too_large" => new TextRef("Draft.Error.TooLarge"),

@@ -19,6 +19,27 @@ async function openSheet(page, id) {
   await page.waitForTimeout(600); // the sheet slides in
 }
 
+// A missed dish as a saved recipe, made once with the app's fixed drafting answer (SKILL.md, step 1).
+async function openMissedDish(page) {
+  const title = 'Moussaka mit Karotte';
+  const recipe = page.locator('a.row[href^="/recipe/"]', { hasText: title }).first();
+  await page.goto(`${base}/?showRed=true&q=Moussaka`);
+  if (!await recipe.count()) {
+    await page.locator('form[data-comeback-offer] button[type=submit]').click();
+    await page.waitForURL(/\/import\/draft\//, { timeout: 30000 });
+    await page.fill('input[name="Form.Title"]', title);
+    await page.locator('button[name="Form.Action"][value="save"]').click();
+    await page.waitForURL(url => url.pathname === '/');
+    for (let i = 0; i < 20 && !await recipe.count(); i++) {
+      await page.waitForTimeout(1000);
+      await page.goto(`${base}/?showRed=true&q=Moussaka`);
+    }
+  }
+  const address = await recipe.getAttribute('href');
+  await page.goto(`${base}${new URL(address, base).pathname}#versions`);
+  await page.locator('form[data-comeback-ask] label.chip').first().waitFor();
+}
+
 // [name, start page, locator of the element to click, optional preparation (fill a field,
 // open a sheet or a <details>)]. Hrefs and names stay put longer than visible texts. Paths run in order and share server state. Add new paths here.
 const paths = [
@@ -87,6 +108,21 @@ const paths = [
   ['Cook next', '/recipe/yellow-kartoffelgratin/cook', p => p.locator('.cook-step.is-current a.btn--primary')],
   ['Cook timer', '/recipe/yellow-kartoffelgratin/cook#schritt-6', p => p.locator('.cook-step.is-current .timer-chip')],
   ['Clear list', '/shopping', p => p.locator('form[action="/shopping/clear"] button'), p => p.locator('summary', { hasText: 'Liste leeren' }).click()],
+  // A missed dish: the offer on a red recipe, what was missing, the next version, and back.
+  ['Draft version', '/recipe/red-shakshuka', p => p.locator('form[data-comeback-offer] button[type=submit]')],
+  ['Missing chip', '/', p => p.locator('form[data-comeback-ask] label.chip').first(), openMissedDish],
+  ['Next version', '/', p => p.locator('form[data-comeback-ask] button[value="next"]'), openMissedDish],
+  ['Bring back', '/', p => p.locator('.comeback-versions button').first(), async p => {
+    await openMissedDish(p);
+    if (await p.locator('.comeback-versions').count()) return;
+    await p.locator('form[data-comeback-ask] button[value="next"]').click();
+    await p.waitForURL(/\/import\/draft\//, { timeout: 30000 });
+    await p.fill('input[name="Form.Title"]', 'Moussaka mit Karotte');
+    await p.locator('button[name="Form.Action"][value="save"]').click();
+    await p.waitForURL(/\/recipe\//, { timeout: 30000 });
+    await openMissedDish(p);
+  }],
+  ['Tastes like before', '/', p => p.locator('form[data-comeback-ask] button[value="like-before"]'), openMissedDish],
   // Menu to print: another look and the verdict switch keep the page in place. A look can move the
   // text inside the preview (photo or drawing): a small cls there is that layout, not a flicker.
   ['Plan dish', '/recipe/yellow-kartoffelgratin', p => p.locator('form[action="/week/plan"] button[type=submit]'), p => p.locator('.section-dock [data-tour="plan"]').click()],

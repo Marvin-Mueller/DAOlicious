@@ -20,6 +20,15 @@ public sealed record LeftoverDraftRequest(IReadOnlyList<string> Words, IReadOnly
     public static LeftoverDraftRequest For(IReadOnlyList<string> words, IReadOnlyList<IntoleranceSettings> party, int headcount)
     {
         ArgumentNullException.ThrowIfNull(words);
+        return new(words, AvoidOf(party), ServingsFor(headcount));
+    }
+
+    /// <summary>Portions asked for a party of <paramref name="headcount"/>.</summary>
+    public static int ServingsFor(int headcount) => Math.Clamp(headcount, 1, MaxServings);
+
+    /// <summary>The party's restrictions as keys, without saying whose they are. Pure.</summary>
+    public static IReadOnlyList<string> AvoidOf(IReadOnlyList<IntoleranceSettings> party)
+    {
         ArgumentNullException.ThrowIfNull(party);
         List<string> avoid = [];
         if (party.Any(p => p.HistamineActive))
@@ -37,7 +46,7 @@ public sealed record LeftoverDraftRequest(IReadOnlyList<string> Words, IReadOnly
         avoid.AddRange(Enum.GetValues<FoodTraits>()
             .Where(t => long.IsPow2((long)t) && traits.HasFlag(t))
             .Select(t => $"trait:{t}"));
-        return new(words, avoid, Math.Clamp(headcount, 1, MaxServings));
+        return avoid;
     }
 
     /// <summary>The <c>generate.json</c> the ingest reads (<c>generate_draft.py</c>).</summary>

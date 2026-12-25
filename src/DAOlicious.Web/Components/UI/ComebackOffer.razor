@@ -1,0 +1,29 @@
+@using DAOlicious.Web.Import
+@using DAOlicious.Web.Recipes
+@* "Verträgliche Version entwerfen" for a missed dish (docs/features/bring-back.md): in the recipe
+   list when a dish is searched and nothing fits, and on a recipe that does not suit. Only with a
+   Claude key and only for a party that avoids something; the draft is checked before it is saved. *@
+@if (ComebackDish.CleanDish(Dish) is { Length: > 2 } dish && LeftoverDraftRequest.AvoidOf(Audience.Settings).Count > 0)
+{
+    <GeneratedDraftForm Action="@ComebackEndpoints.StartPath" Back="@Back" Label="@T["Comeback.Offer"]" Section="@(RecipeId is not null)" data-comeback-offer>
+        <input type="hidden" name="dish" value="@dish" />
+        @if (RecipeId is not null)
+        {
+            <input type="hidden" name="recipeId" value="@RecipeId" />
+        }
+    </GeneratedDraftForm>
+}
+
+@code {
+    /// <summary>The missed dish: the searched words or the recipe's title.</summary>
+    [Parameter, EditorRequired] public string Dish { get; set; } = "";
+
+    /// <summary>The recipe that does not suit; null when only the name is known.</summary>
+    [Parameter] public string? RecipeId { get; set; }
+
+    /// <summary>Where "Try again" leads.</summary>
+    [Parameter, EditorRequired] public string Back { get; set; } = "/";
+
+    /// <summary>"Today for": whose restrictions the version keeps to.</summary>
+    [Parameter, EditorRequired] public ActiveAudience Audience { get; set; } = null!;
+}
