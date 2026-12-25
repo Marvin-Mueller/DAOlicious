@@ -84,20 +84,35 @@ class GenerateError(ValueError):
     """The request file is missing or malformed."""
 
 
-def read_request(path: Path) -> dict[str, Any]:
-    """Read and clean ``generate.json``; drops anything that is not an allowed key or word."""
+def allowed_keys(value: Any) -> list[str]:  # noqa: ANN401 -- JSON value
+    """The restriction keys of a request; anything else is dropped."""
+    keys = [str(k).strip() for k in value] if isinstance(value, list) else []
+    return [k for k in keys if _KEY_RE.match(k)]
+
+
+def allowed_servings(asked: Any) -> int:  # noqa: ANN401 -- JSON value
+    """The asked number of portions, or the default when it is missing or out of range."""
+    fits = isinstance(asked, int) and not isinstance(asked, bool) and 1 <= asked <= MAX_SERVINGS
+    return asked if fits else DEFAULT_SERVINGS
+
+
+def read_object(path: Path) -> dict[str, Any]:
+    """The JSON object of a request file."""
     try:
         data = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as exc:
         raise GenerateError(str(exc)) from exc
     if not isinstance(data, dict):
         raise GenerateError("not an object")
+    return data
+
+
+def read_request(path: Path) -> dict[str, Any]:
+    """Read and clean ``generate.json``; drops anything that is not an allowed key or word."""
+    data = read_object(path)
     words = [str(w).strip()[:MAX_WORD_CHARS] for w in data.get("words") or [] if str(w).strip()]
-    avoid = [str(k).strip() for k in data.get("avoid") or [] if _KEY_RE.match(str(k).strip())]
-    asked = data.get("servings")
-    servings = DEFAULT_SERVINGS
-    if isinstance(asked, int) and not isinstance(asked, bool) and 1 <= asked <= MAX_SERVINGS:
-        servings = asked
+    avoid = allowed_keys(data.get("avoid"))
+    servings = allowed_servings(data.get("servings"))
     if not words:
         raise GenerateError("no words")
     return {"words": words[:MAX_WORDS], "avoid": avoid[:MAX_AVOID], "servings": servings}

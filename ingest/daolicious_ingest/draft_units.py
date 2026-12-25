@@ -16,6 +16,8 @@ import json
 from pathlib import Path
 from typing import Any
 
+from daolicious_ingest.draft_error import DraftError
+
 #: Conventions the person can pick, with the measures the conversion uses for each.
 #: Indian recipes and blogs use the 240 ml (US) cup and 15 ml tablespoon, so India is "us".
 CONVENTIONS: dict[str, str] = {
@@ -101,7 +103,7 @@ def reconvert(
     no source lines to start from).
     """
     # Imported here: extract_draft imports this module.
-    from daolicious_ingest.extract_draft import DraftError, ask_claude  # noqa: PLC0415
+    from daolicious_ingest.extract_draft import ask_claude  # noqa: PLC0415
 
     (draft_dir / REQUEST_FILE).unlink(missing_ok=True)
     path = draft_dir / "draft.json"

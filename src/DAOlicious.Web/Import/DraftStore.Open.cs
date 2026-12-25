@@ -55,13 +55,19 @@ public sealed partial class DraftStore
     /// can still lead back to it). Throws <see cref="IOException"/> or
     /// <see cref="UnauthorizedAccessException"/> when the marker cannot be written.
     /// </summary>
-    public void MarkSaved(string id)
+    /// <param name="id">The draft.</param>
+    /// <param name="recipeId">The recipe it became, kept in the marker for <see cref="SavedAs"/>.</param>
+    public void MarkSaved(string id, string? recipeId = null)
     {
         if (IsValidId(id) && Directory.Exists(FolderOf(id)))
         {
-            File.WriteAllText(SavedMarkerOf(id), string.Empty);
+            File.WriteAllText(SavedMarkerOf(id), recipeId ?? string.Empty);
         }
     }
+
+    /// <summary>The recipe a saved draft became; null when it is not saved or its marker names none.</summary>
+    public string? SavedAs(string id) =>
+        IsSaved(id) && File.ReadAllText(SavedMarkerOf(id)).Trim() is { Length: > 0 } recipeId ? recipeId : null;
 
     /// <summary>
     /// Keeps what was typed on the check page when saving failed (missing title, bad
