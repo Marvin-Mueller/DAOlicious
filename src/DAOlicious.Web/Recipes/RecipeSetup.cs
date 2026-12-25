@@ -29,6 +29,8 @@ public static class RecipeSetup
             new OwnVersionRecipeQuery(new JourneyRecipeQuery(sp.CurrentRecipes().Query, sp.CurrentJourney()?.Query)), sp.CurrentHousehold().SubstituteExperience, sp.CurrentHousehold().SubstitutePicks));
         _ = services.AddTransient(sp => sp.CurrentRecipes().Products);
         _ = services.AddTransient(sp => sp.CurrentRecipes().StorageRules);
+        _ = services.AddTransient(sp => sp.CurrentRecipes().Discoveries);
+        _ = services.AddTransient<NewFinds>();
         _ = services.AddTransient(sp => sp.CurrentRecipes().Commands);
         _ = services.AddTransient(sp => sp.CurrentRecipes().Photos);
         // The same instance answers "check ingredient"; a replaced recipe query (tests) brings none.
@@ -68,6 +70,7 @@ public static class RecipeSetup
         _ = app.MapRecipeFilterCounts();
         _ = app.MapSubstituteWorked();
         _ = app.MapSubstitutePick();
+        _ = app.MapNewFinds();
         _ = app.MapCookTogether();
         return app;
     }

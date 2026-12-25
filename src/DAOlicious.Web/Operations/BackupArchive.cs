@@ -9,7 +9,7 @@ namespace DAOlicious.Web.Operations;
 /// reads: <c>recipes.db</c> (with every household's recipe memberships), household one's
 /// <c>profiles.json</c>, <c>groups.json</c> and files of <see cref="DataFiles.NextToProfiles"/>
 /// at the top, every further household's files under <c>households/&lt;id&gt;/</c> (ADR 0036,
-/// decision 9), pending feedback, optionally <c>llm-role-cache.sqlite</c> and, with images,
+/// decision 9), each household's voice recordings (<c>recipe-voices/</c>), pending feedback, optionally <c>llm-role-cache.sqlite</c> and, with images,
 /// <c>recipe-images/</c> and <c>recipe-photos/</c>. SQLite files are consistent snapshots, so a
 /// running import cannot produce a torn copy.
 /// </summary>
@@ -46,9 +46,12 @@ public static class BackupArchive
                     AddIfExists(tar, path, prefix + name);
                 }
 
+                // Always, unlike photos: nobody can tell the recipe again once the person is gone.
+                AddFolder(tar, Path.Combine(household.Directory, Recipes.RecipeVoiceStore.FolderName), $"{prefix}{Recipes.RecipeVoiceStore.FolderName}/");
+
                 if (includeImages)
                 {
-                    AddPhotos(tar, Path.Combine(household.Directory, Profiles.PersonPhotoStore.FolderName), $"{prefix}{Profiles.PersonPhotoStore.FolderName}/");
+                    AddFolder(tar, Path.Combine(household.Directory, Profiles.PersonPhotoStore.FolderName), $"{prefix}{Profiles.PersonPhotoStore.FolderName}/");
                 }
             }
 
@@ -63,7 +66,7 @@ public static class BackupArchive
             // artifact (500 MB storage on the free plan). The Fly volume snapshots cover them.
             if (includeImages)
             {
-                AddPhotos(tar, Path.Combine(paths.DataDir, Recipes.RecipePhotoStore.FolderName), $"{Recipes.RecipePhotoStore.FolderName}/");
+                AddFolder(tar, Path.Combine(paths.DataDir, Recipes.RecipePhotoStore.FolderName), $"{Recipes.RecipePhotoStore.FolderName}/");
             }
 
             if (includeImages && Directory.Exists(paths.ImagesPath))
@@ -83,7 +86,7 @@ public static class BackupArchive
         }
     }
 
-    private static void AddPhotos(TarWriter tar, string folder, string prefix)
+    private static void AddFolder(TarWriter tar, string folder, string prefix)
     {
         if (!Directory.Exists(folder))
         {

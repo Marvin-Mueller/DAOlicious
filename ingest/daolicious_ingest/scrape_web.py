@@ -16,6 +16,7 @@ Design constraints (CLAUDE.md):
 
 from __future__ import annotations
 
+import gzip
 import hashlib
 import ipaddress
 import re
@@ -194,20 +195,28 @@ class _SafeRedirectHandler(urllib.request.HTTPRedirectHandler):
         return super().redirect_request(req, fp, code, msg, headers, newurl)
 
 
-def fetch_bytes(url: str, max_bytes: int, accept: str = "*/*") -> tuple[bytes, str | None]:
+def fetch_bytes(
+    url: str, max_bytes: int, accept: str = "*/*", *, compressed: bool = False, timeout: float = 20
+) -> tuple[bytes, str | None]:
     """Download *url* from a public host, following only safe redirects.
 
     The single way this module (and the image download) reaches the network:
     URL rules, public-address check before the request and on every redirect,
-    and a size cap. Returns the body and its charset. Raises ``ValueError``
-    (``UnsafeUrlError``/``RecipeNotFoundError``) or ``OSError``.
+    and a size cap. *compressed* asks for a gzip answer (a sitemap is a sixth of its size
+    then); the cap counts the unpacked bytes. Returns the body and its charset. Raises
+    ``ValueError`` (``UnsafeUrlError``/``RecipeNotFoundError``) or ``OSError``.
     """
     validate_recipe_url(url)
     ensure_public_host(url)
     opener = urllib.request.build_opener(_SafeRedirectHandler)
-    request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT, "Accept": accept})
-    with opener.open(request, timeout=20) as response:
-        data: bytes = response.read(max_bytes + 1)
+    headers = {"User-Agent": USER_AGENT, "Accept": accept}
+    if compressed:
+        headers["Accept-Encoding"] = "gzip"
+    request = urllib.request.Request(url, headers=headers)
+    with opener.open(request, timeout=timeout) as response:
+        packed = compressed and response.headers.get("Content-Encoding") == "gzip"
+        body = gzip.GzipFile(fileobj=response) if packed else response
+        data: bytes = body.read(max_bytes + 1)
         charset = response.headers.get_content_charset()
     if len(data) > max_bytes:
         raise RecipeNotFoundError(f"{url!r} is larger than {max_bytes} bytes.")

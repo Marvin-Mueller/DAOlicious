@@ -1,4 +1,5 @@
 using DAOlicious.Data;
+using DAOlicious.Web.Household;
 using DAOlicious.Web.Operations;
 using DAOlicious.Web.Recipes;
 using DAOlicious.Web.Shopping;
@@ -14,6 +15,7 @@ public sealed class RecipeTrashTests : IDisposable
     private readonly Commands _commands = new();
     private readonly RecipeExtrasStore _extras;
     private readonly RecipePhotoStore _photos;
+    private readonly RecipeVoiceStore _voices;
     private readonly RecipeTrash _trash;
 
     public RecipeTrashTests()
@@ -21,11 +23,12 @@ public sealed class RecipeTrashTests : IDisposable
         _ = Directory.CreateDirectory(Path.Combine(_dir, "recipe-images"));
         _extras = new RecipeExtrasStore(Path.Combine(_dir, RecipeExtrasStore.FileName));
         _photos = new RecipePhotoStore(Path.Combine(_dir, RecipePhotoStore.FolderName));
+        _voices = new RecipeVoiceStore(new HouseholdFolder(_dir));
         var paths = new OpsPaths(
             Path.Combine(_dir, "recipes.db"), Path.Combine(_dir, "profiles.json"), Path.Combine(_dir, "groups.json"),
             Path.Combine(_dir, "recipe-images"), "test", _clock.GetUtcNow());
         _trash = new RecipeTrash(
-            _commands, _extras, _photos, new ShoppingListStore(Path.Combine(_dir, "shopping-list.json")),
+            _commands, _extras, _photos, _voices, new ShoppingListStore(Path.Combine(_dir, "shopping-list.json")),
             paths, _clock, NullLogger<RecipeTrash>.Instance);
     }
 
@@ -52,6 +55,8 @@ public sealed class RecipeTrashTests : IDisposable
         File.WriteAllText(Path.Combine(_dir, "recipe-images", "gratin.jpg"), "jpg");
         var (_, photo) = _photos.Save(new MemoryStream(RecipeMediaTests.Jpeg), RecipeMediaTests.Jpeg.Length);
         _extras.AddPhotos("gratin", [photo!]);
+        var (_, voice) = _voices.Save(new MemoryStream(FamilyVoiceTests.Mp4), FamilyVoiceTests.Mp4.Length);
+        _extras.AddVoice("gratin", new VoiceRecording(voice!, new DateOnly(2026, 12, 7)));
         _trash.Delete("gratin");
 
         _clock.Now = _clock.Now.AddDays(RecipeTrash.KeepDays - 1);
@@ -62,6 +67,7 @@ public sealed class RecipeTrashTests : IDisposable
         Assert.Equal(["gratin"], _commands.Deleted);
         Assert.False(File.Exists(Path.Combine(_dir, "recipe-images", "gratin.jpg")));
         Assert.Null(_photos.Find(photo));
+        Assert.Null(_voices.Find(voice));
         Assert.True(_extras.Get("gratin").IsEmpty);
     }
 

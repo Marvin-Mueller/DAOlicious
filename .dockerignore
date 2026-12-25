@@ -12,5 +12,6 @@ docs/
 extension/
 data/recipes.db
 data/recipe-images/
+data/recipe-voices/
 data/*.local.*
 .data-repo/

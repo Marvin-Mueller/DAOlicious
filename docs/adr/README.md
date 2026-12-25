@@ -108,7 +108,9 @@ Briefly, with a reason.
 - [0089 Instant by default: answer on the device, confirm with the server](0089-instant-by-default.md)
 - [0092 A page without sign-in may show health data, for a host and for one day](0092-host-page-shows-health-data-by-link.md)
 - [0090 What a food overview may show of the histamine list](0090-what-a-food-overview-may-show.md)
+- [0091 Family recipes: recordings are household files, speech stays on the device](0091-family-voices.md)
 - [0093 QR codes on paper come from a library (QRCoder)](0093-qr-codes-from-a-library.md)
+- [0094 New recipes are found at night, from portals that do not forbid it](0094-discover-recipes-at-night.md)
 
 ## Numbers moved out (2026-12-08)
 

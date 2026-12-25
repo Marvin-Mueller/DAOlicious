@@ -45,7 +45,7 @@ may change.
    knowledge-base lookup, CLAUDE.md), in this order:
    - title "Hafersahne statt Sahne";
    - **amount:** the ratio as words ("halb so viel", ADR 0034); without a ratio
-     "gleiche Menge" (the data contract says a missing ratio is 1:1); a substitute with its own
+     "gleich viel" (the data contract says a missing ratio is 1:1); a substitute with its own
      unit (`perUnit` in traits.json, `units` in the flags) reads "¾ TL statt 6 Blatt";
    - **where it works:** the context ("überall", "zum Backen", "zum Anbraten", "in Saucen",
      "als Topping"). "Not for" shows only what the data says: a context other than "Any" reads

@@ -49,6 +49,7 @@ public sealed class HouseholdStores
         People = new ProfileStore(
             folder.PathOf(profilesFileName), gate, () => DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(clock.GetUtcNow(), local).DateTime), stamp);
         PersonPhotos = new PersonPhotoStore(folder);
+        Voices = new RecipeVoiceStore(folder);
         Groups = new GroupStore(folder.PathOf(GroupsFileName), gate, stamp);
         Products = new ShoppingProductStore(folder);
         Checked = new CheckedProductStore(folder);
@@ -98,6 +99,9 @@ public sealed class HouseholdStores
 
     /// <summary>Profile photos of the people.</summary>
     public PersonPhotoStore PersonPhotos { get; }
+
+    /// <summary>Recordings of people telling a recipe.</summary>
+    public RecipeVoiceStore Voices { get; }
 
     /// <summary>Menus read from photos, rated per dish.</summary>
     public MenuStore Menus { get; }
@@ -224,6 +228,9 @@ public sealed record HouseholdRecipes(
     RecipePhotoStore Photos,
     DAOlicious.Data.IStorageRules StorageRules)
 {
+    /// <summary>What the nightly search found (ADR 0094); empty for a DB the search does not write.</summary>
+    public required DAOlicious.Data.IDiscoveries Discoveries { get; init; }
+
     /// <summary>The DB file, whose write time tells open pages that recipes changed (ADR 0089).</summary>
     public string? DbPath { get; init; }
 
@@ -242,5 +249,6 @@ public sealed record HouseholdRecipes(
         new DAOlicious.Data.SqliteStorageRules($"Data Source={dbPath}"))
     {
         DbPath = dbPath,
+        Discoveries = new DAOlicious.Data.SqliteDiscoveries($"Data Source={dbPath}"),
     };
 }
