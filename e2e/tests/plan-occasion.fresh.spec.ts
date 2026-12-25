@@ -27,7 +27,7 @@ test('Week plan: an occasion gets a name, a time and a timeline', async ({ page 
     await sheet.getByLabel('Anlass', { exact: true }).fill('Geburtstag');
     await sheet.getByLabel('Essen um').fill('23:30');
     await sheet.locator('label.segmented__item', { hasText: 'Abendessen' }).click();
-    await sheet.getByRole('button', { name: 'Anlass speichern' }).click();
+    await sheet.getByRole('button', { name: 'Speichern' }).click();
   });
 
   const block = page.getByTestId('plan-occasion');

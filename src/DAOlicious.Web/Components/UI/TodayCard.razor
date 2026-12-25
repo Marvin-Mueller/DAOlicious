@@ -49,7 +49,7 @@
                         }
                     </span>
                     <span class="today-hero__title">@hero.Title</span>
-                    @if (Audiences.People.Count > 1)
+                    @if (hero.ShowParty)
                     {
                         <span class="plan-meal__party"><Icon Name="users" />@T.Text(hero.Party)</span>
                     }
@@ -66,7 +66,7 @@
                         <a href="@($"/recipe/{Uri.EscapeDataString(meal.Entry.RecipeId)}")" class="today-card__meal" data-offline-keep="">
                             <span class="plan-meal__slot">@PlanDates.Meal(meal.Entry.Meal, T)</span>
                             <span class="plan-meal__title row__title">@meal.Title</span>
-                            <PlanMealMeta Verdict="meal.Verdict" Uncertain="meal.Uncertain" LoadError="_loadError" Party="meal.Party" ShowParty="@(Audiences.People.Count > 1)" />
+                            <PlanMealMeta Verdict="meal.Verdict" Uncertain="meal.Uncertain" LoadError="_loadError" Party="meal.Party" ShowParty="meal.ShowParty" />
                         </a>
                         @if (meal.Cooked == CookedState.Open)
                         {
@@ -135,15 +135,15 @@
         <a href="@($"/?{RecipeListView.PantryParam}=1")" class="btn btn--secondary" data-testid="today-pantry"><Icon Name="home" />@T["Today.CookFromPantry"]</a>
     };
 
-    private TodayMeal Rated(PlannedMeal entry, RecipeDetail recipe, ActiveAudience party, CookedState cooked)
+    private TodayMeal Rated(PlannedMeal entry, RecipeDetail recipe, ActiveAudience party, CookedState cooked, bool showParty)
     {
         var rated = recipe.EvaluatedFor(party.Settings);
         // The photo the household sees everywhere else: an own cover photo wins (RecipeImage).
         var image = RecipeImage.For(recipe.ImagePath, Extras.Get(recipe.Id));
-        return new TodayMeal(entry, recipe.Title, rated.Verdict, party.Label, cooked, rated.Uncertain, image, recipe.TotalTimeMinutes);
+        return new TodayMeal(entry, recipe.Title, rated.Verdict, party.Label, cooked, showParty, rated.Uncertain, image, recipe.TotalTimeMinutes);
     }
 
-    private sealed record TodayMeal(PlannedMeal Entry, string Title, Verdict? Verdict, TextRef Party, CookedState Cooked, bool Uncertain = false,
+    private sealed record TodayMeal(PlannedMeal Entry, string Title, Verdict? Verdict, TextRef Party, CookedState Cooked, bool ShowParty, bool Uncertain = false,
         string? ImagePath = null, int? Minutes = null);
 
     /// <summary>The first dish of today with a photo leads the card as a photo (prototype "hero" card, docs/features/redesign.md).</summary>
@@ -205,14 +205,17 @@
         _offerVote = _vote is not { IsOpen: true } && VoteEndpoints.CanStart(VoteGuests.PartyOf(Audiences.Resolve(HttpContext), today, VoteEndpoints.Meal), plan, today);
         _cookFromPantry = pantry.Count > 0 && !TodayGlance.Today(plan, today).Any(m => m.Meal == VoteEndpoints.Meal);
 
+        // The pill above the card already names the chosen party: a dish names its own only when it differs.
+        var chosen = T.Text(Audiences.Resolve(HttpContext).Label);
         _today = [.. TodayGlance.Today(plan, today).Select(entry =>
         {
             var party = Audiences.Resolve(entry.AudienceKey);
             var recipe = recipes.GetById(entry.RecipeId, language);
             var cooked = Cooked(entry, today);
+            var showParty = Audiences.People.Count > 1 && !string.Equals(T.Text(party.Label), chosen, StringComparison.Ordinal);
             return recipe is null
-                ? new TodayMeal(entry, entry.RecipeTitle, null, party.Label, cooked)
-                : Rated(entry, recipe, party, cooked);
+                ? new TodayMeal(entry, entry.RecipeTitle, null, party.Label, cooked, showParty)
+                : Rated(entry, recipe, party, cooked, showParty);
         })];
 
         // Same rule as the week plan's "buy it fresh" hint, only for a party with someone histamine-sensitive;
