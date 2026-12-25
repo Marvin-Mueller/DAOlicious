@@ -1,0 +1,164 @@
+# Shopping abroad: allowances, export slips, stocking up
+
+> Stage 1 is live with the PR that adds this file. The other stages are open.
+
+## Problem
+Households near a border often shop on the other side. What they may bring home free of duty, from which
+receipt on the foreign VAT comes back and what is worth stocking up on is in their heads or
+nowhere. The app knows the list, the people, the markets and the prices, so it can count along.
+
+## Principles
+- **The app notices by itself.** A market abroad on the trip is enough. There is no setting and no mode; a
+  household that never shops abroad sees nothing.
+- **Rules are data** (`Shopping/Abroad/border-rules.json`): value, official page and the day it was
+  checked. Another home country or shop country is another entry. A rule with a known end has an
+  `until` date and vanishes then. Unknown country: say nothing rather than something wrong.
+- **Stay within the limits or declare.** No tricks, no legal promise: the sheet shows the date and the official links.
+- **Never buy to reach a limit.** Nothing is suggested that would be thrown away or that someone
+  who eats along does not tolerate.
+- Runtime only counts what is stored: no network, no scraping of shops (`docs/product/rejected.md`).
+
+## Fit in the flow
+On the shopping list, under the trip's market: the price on a slim scale with two marks (the export slip's limit and the
+value limit of everyone along), as soon as one price paid there is known, and a small ring per allowance the list
+comes near (three quarters). A tap opens who comes along and a bar per allowance; all rules, the links and "stop showing" are folded below. The "⋯" menu opens the
+same sheet at any time. No new page.
+
+- **Concepts:** the markets, the trip and the paid prices are the existing ones. A line keeps the market it was ticked
+  at (`ShoppingEntry.BoughtAt`), because the trip may have moved on. Who comes along is a choice of its own next to
+  "Today for": whoever eats does not always travel.
+- **Design system:** the people picker and guest stepper of "Today for", `ShareRow` for the allowances. New and in the
+  catalogue: `BorderScale` (a bar with two limits) and `FillRing` (a limit in one symbol).
+- **Architecture:** `Shopping/Abroad` in the web project, rules as data, the count is a pure function; one new
+  household file through the usual stores. No new kind of store, no network at runtime, so no ADR.
+
+## Stages
+| Stage | What | State |
+|---|---|---|
+| 1 | Allowances (Switzerland) and the price against the two limits on money on the shopping list, who comes along | this PR |
+| 2 | Currencies with a daily rate, and where to buy what by the real final price | open, next |
+| 2b | Several purchases in a day: one total, each receipt above the slip's limit | open |
+| 3 | Export slips with deadline: open, stamped, redeemed | open |
+| 4 | What to stock up on, how much and when | open |
+| 5 | Is the trip worth it, holidays abroad, cold chain | open |
+
+### 1. Allowances and the distance to the slip
+- **Country of a market** (`MarketCountry`): postcode and place first, a chain that exists in one country only is
+  the fallback, else unknown (nothing is shown). **Home**: Switzerland for a Swiss app language or when at least half
+  of the favourite markets with a known country are there.
+- **What counts:** open lines at a market abroad, a line without a market belongs to the current one, and ticked
+  lines at the market where they were ticked. Meat is meat words or the meat counter without fish and game (the Swiss rule leaves game out). Soup stock is
+  not counted; whether ready meals count as "meat preparations" is not stated clearly by customs.
+  Lines without a weight, or with a number the reading cannot place, are named, never guessed. "Above 10 kg" (a higher duty) is not shown.
+- **Who comes along:** the people of a running [shopping together](../features/shopping-together.md)
+  are in the shop, so they count. Opening the list at home does not make anyone a traveller. Everyone
+  else (children, people without a profile) is one tap in the sheet, remembered for the next trip.
+  Without a choice it is the household. The people are picked like in "Today for", but the choice is kept apart:
+  who eats does not have to travel. Children and people
+  without a profile add no alcohol. Age 13 to 16 cannot be told from adults, the label says "from age 17".
+- Whether *quantities* may be pooled is not stated officially (the value limit may not be
+  transferred), so the sum is what everyone carries together, not a promise.
+- **Price:** the sum of all markets abroad, from prices paid at that very market, because another one's may
+  be in another currency. "≥" instead of "≈" says that items without a price are missing; the sheet names them.
+- **Pictures first:** the row holds only the sum, the scale and symbols (meat, butter, oil, slip, people); a reached slip
+  changes its symbol, so colour is never the only sign. The value limit shows as many people as come along, up to five
+  figures, then the number and one. Words stand in the sheet and for screen readers, except the warning above
+  the value limit ("declare it"), which the row says itself.
+- **Motion:** when someone joins or leaves, bar, marks and rings glide and the numbers roll; the warning never waits.
+- **Three zones**, each with a symbol and a colour that is no verdict colour: below the slip's limit; above it (more than
+  50 euros on one receipt, exactly 50 is not enough); above the value limit. That one is CHF 150 a day per
+  person along, children too, after deducting the foreign VAT the receipt shows; above it Swiss VAT is due on
+  the whole value. The app compares with a dated ECB rate and the reduced German rate of 7 %: goods at 19 %
+  are worth less net, so it warns early rather than late. A single item above CHF 150 is always taxed, that is not shown.
+  The rate is a fixed value in the rules file: refresh it with every check of the rules.
+- With several markets abroad the value counts together and the slip's mark goes, because each receipt stands alone (stage 2b).
+
+### 2. Currencies and the real final price
+Until this stage prices are stored without a currency. The suggestion of a cheaper market therefore already compares only markets
+with the same known currency on a trip across the border (`MarketSuggestions`).
+
+**2-1 Currency by itself.** `PaidPrice` gets a currency from the receipt or the market's country. Stored prices get
+theirs from their market where that is certain; the others stay visible but out of sums and comparisons.
+Everything is also shown in the household's own currency, which follows the home country and can be
+changed in the settings. The original amount stays visible, the converted one says "about".
+
+**2-2 Rate.** Fetched once a day by a background job from an official source (ECB) and stored with its day, never
+while a page is built. Without a new rate the last one stays, with its day. It replaces the fixed rate in
+`border-rules.json`.
+
+**2-3 Where to buy what.** The comparison uses the final price per kg, litre or piece:
+- The foreign VAT is deducted only when that shop's receipt comes above the slip's limit; while that is open, compare without it.
+- Swiss VAT is added when the value limit is exceeded, the duty when an allowance is.
+- Only the household's own paid prices, not old ones, and only a difference worth the way: no extra shop for a few
+  cents. A usual market or a product chosen by hand stays.
+- Shown small on the line, as a symbol with the difference, the calculation behind a tap.
+
+**2-4 By kind of food** ("vegetables are mostly cheaper at ..."), once enough comparable own prices exist.
+No shop prices from the internet (`docs/product/rejected.md`).
+
+### 2b. Several purchases in a day
+- **One total for the day** over all shops: value and quantities. Receipts scanned that day count with their real
+  amounts, the open list with estimates. It starts again the next day.
+- **Each shop its own small bar** towards the slip's limit, on the existing shopping round.
+- When one shop stays just below and another has plenty, one suggestion which open items could move, taken over
+  with one tap: only items the other shop is known to have, never against a usual market or a product
+  chosen by hand.
+- When both limits cannot be met, say what is cheaper only if the numbers are known well enough, else show both.
+
+### 3. Export slips
+The app cannot learn from customs what became of a slip.
+- **Open:** created by itself from a receipt above the limit at a market abroad.
+- **Stamped:** scan the slip with the round button, or one tap.
+- **Redeemed:** the refund on the next receipt of that shop, if real receipts turn out to name it
+  reliably (to be checked). Otherwise the receipt check asks in one line, only when slips of this
+  shop are open: "Redeemed?", all of them preselected, one tap, single ones can be left out. No answer leaves
+  them open, and the same receipt never asks twice.
+- **Expired:** after the deadline (goods must leave by the end of the third month after the month of
+  purchase) an unstamped slip closes by itself.
+- **Take along while planning, not in the shop:** in the shop it is too late, the slip lies at
+  home. As soon as a market with stamped slips is chosen for a trip or the trip is planned, "Take along"
+  stands on top with the slips and what they bring, an ID, and a cool bag when chilled food is
+  on the list. Each is ticked off when packed. If the day is known, the opt-in reminder may name it
+  before leaving. In the shop only a quiet line at the end says to redeem them at the till.
+- **At the till or in cash?** Deducting old slips can pull the amount paid under the limit, and the new
+  receipt may then earn no slip. The app says so only when it matters: the purchase is above the limit and
+  would not be after the deduction. Then the safe way is cash or a separate payment, where the chain offers it.
+  The [ministry's leaflet of 2025-03-12](https://www.steuerschroeder.de/blog/wp-content/uploads/2025/03/2025-03-12-merkblatt-ausfuhrlief-nichtkom-rv.pdf)
+  (no. 1.6) takes the invoice amount as the measure and says nothing about offset refunds, so the hint must be
+  worded as "may". How each chain pays out is up to the shop; to be checked per chain and stored
+  with its source.
+- **Recognising a paper slip:** the scan reads the form (official title
+  ["Ausfuhr- und Abnehmerbescheinigung"](https://www.zoll.de/SharedDocs/Downloads/DE/FormulareMerkblaetter/Privatpersonen/ausfuhr_abnehmerbescheinigung.pdf?__blob=publicationFile),
+  often called "Ausfuhrkassenzettel"), shop, date and amount, and matches them to the saved receipt. It looks for the stamp in the
+  photo and asks "Stamped?" only when unsure.
+- **Digital slip (dAKZ):** the customs app replaces paper and stamp: the shop scans the customer's card, the
+  app recognises the crossing, the proof arrives in the app. Voluntary, from age 18. Such a slip needs no "stamped" step and
+  nothing to take along. No way to read that app from outside and no export function was found, nor a number that links a slip
+  to its receipt. So the slip comes from the receipt, and "exported" is one tap or a shared screenshot.
+- **Suggesting the digital slip:** once, when a trip to a shop that takes part is planned or after the first
+  receipt from there, with a link to the customs app. Afterwards it is assumed for that shop; a scanned paper
+  slip corrects it. Support belongs to a branch, not a chain (Lidl started with some border branches), so the
+  list is data with source and date, and what the household reports counts first. Without a reliable source:
+  "ask at the till". Open: press reports disagree whether it is still a pilot or, since
+  [November 2026](https://ms-aktuell.de/?p=186374), regular; no page of customs with the branches was found.
+
+### 4. Stocking up
+From storage times, what is at home (pantry, freezer), how often something is used and the prices
+on both sides: what to buy, how much and when. More meat than the allowance is spread over people or days. When
+little is missing for the slip, only durable things the household uses anyway are offered.
+
+### 5. The trip itself
+Savings against the usual prices minus travel cost; public holidays of the shop's country before the
+trip; chilled food last, then portion and freeze at once (matters most with histamine).
+
+## Sources (checked 2026-12-25)
+- Swiss allowances: [BAZG](https://www.bazg.admin.ch/en/duty-free-allowances-foodstuffs-alcohol-and-tobacco),
+  value limit: [BAZG](https://www.bazg.admin.ch/de/wertfreigrenze-mehrwertsteuer-einreise-150-franken).
+- German export slip: [zoll.de](https://www.zoll.de/DE/Privatpersonen/Reisen/Reisen-nach-Deutschland-aus-einem-nicht-eu-Staat/Zoll-und-Steuern/Tax-free-einkaufen/tax-free-einkaufen_node.html).
+  The 50 euro limit ends on 2028-12-31 (tax act 2026, passed by both chambers; promulgation was pending).
+
+## Tests
+`BorderCountTests` (country, words, sums, slip, party, store), `BorderPageTests` (row, sheet, hiding).
+
+## Out of scope
+Austria, France and Italy as shop countries only lack their refund rule; other home countries lack all rules. Tobacco.

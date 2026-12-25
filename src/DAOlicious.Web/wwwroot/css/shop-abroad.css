@@ -1,0 +1,87 @@
+/* Shopping abroad (docs/plans/shopping-abroad.md): one slim row of small rings on the list, bars and rules in its sheet. */
+.abroad {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-1) var(--space-4);
+    width: 100%;
+    min-height: var(--tap-min);
+    margin-bottom: var(--space-3);
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: var(--type-subhead);
+    text-align: start;
+    cursor: pointer;
+}
+
+.abroad__price { display: grid; flex: 1 0 100%; gap: var(--space-2); }
+.abroad__head { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-3); align-items: center; justify-content: space-between; }
+.abroad__warn { display: inline-flex; gap: var(--space-1); align-items: center; font-weight: var(--weight-strong); }
+.abroad__warn .icon { width: 1.25rem; height: 1.25rem; color: var(--color-duty); }
+.abroad__unpriced { color: var(--color-text-2); }
+.abroad__meaning.abroad__unpriced { display: flex; gap: var(--space-2); align-items: center; }
+.abroad__sum { font: var(--type-headline); font-variant-numeric: tabular-nums; }
+.abroad__item { display: inline-flex; align-items: center; gap: var(--space-2); }
+.abroad__over { font-weight: var(--weight-strong); }
+.abroad__use { display: grid; gap: var(--space-1); }
+.abroad__use .share-row { font: inherit; }
+.abroad__use[data-over] .share-row__count { color: inherit; font-weight: var(--weight-strong); }
+.abroad__use[data-over] .share-bar::before { background: var(--color-duty); }
+.abroad__meaning { margin-bottom: var(--space-4); }
+
+/* BorderScale: a sum on a bar with the two limits as marks. Its colours are its own, never the verdict's. */
+.border-scale { --at: 0%; --zone: var(--color-text-2); position: relative; display: block; height: 8px; margin-bottom: var(--space-6); border-radius: var(--radius-pill); background: var(--color-surface-2); }
+.border-scale[data-zone="slip"] { --zone: var(--color-gain); }
+.border-scale[data-zone="declare"] { --zone: var(--color-duty); }
+.border-scale::before { content: ""; position: absolute; inset: 0 auto 0 0; width: var(--at); border-radius: inherit; background: var(--zone); transition: width var(--dur-slow) var(--ease-soft); }
+
+/* The tick stands exactly at its amount. The label below moves back by the same share of its own width, so it never
+   leaves the bar. */
+.border-scale__mark { --at: 0%; position: absolute; inset: -2px auto auto var(--at); transition: left var(--dur-slow) var(--ease-soft); }
+.border-scale__mark::before { content: ""; position: absolute; width: 2px; height: 12px; background: var(--color-text); }
+
+.border-scale__label {
+    position: absolute;
+    top: 14px;
+    display: inline-flex;
+    gap: var(--space-1);
+    align-items: center;
+    color: var(--color-text-2);
+    font: var(--type-caption);
+    white-space: nowrap;
+    translate: calc(var(--at) * -1);
+    transition: translate var(--dur-slow) var(--ease-soft);
+}
+
+.border-scale__label .icon { width: 1.125rem; height: 1.125rem; }
+/* Figures overlap like people standing together: each has an edge in the colour of the page. */
+.border-scale__people { display: inline-flex; padding-inline-end: var(--space-2); }
+.border-scale__people > span { width: 0; opacity: 0; transition: width var(--dur-slow) var(--ease-soft), opacity var(--dur) var(--ease); }
+.border-scale__people > [data-on] { width: 0.6875rem; opacity: 1; }
+.border-scale__people .icon { display: block; }
+.border-scale__people .icon__solid { stroke: var(--color-bg); stroke-width: 28; paint-order: stroke; }
+.border-scale__mark[data-reached] .icon { color: var(--color-gain); }
+
+/* FillRing: how full a limit is, around the symbol of what it holds. */
+.fill-ring { position: relative; display: grid; flex: none; place-items: center; width: 2.25rem; height: 2.25rem; }
+.fill-ring > svg:first-child { position: absolute; inset: 0; fill: none; stroke: var(--color-surface-2); stroke-width: 3; transform: rotate(-90deg); }
+.fill-ring > .icon { width: 1.25rem; height: 1.25rem; }
+.fill-ring .fill-ring__arc { stroke: var(--color-text-2); transition: stroke-dasharray var(--dur-slow) var(--ease-soft); }
+.fill-ring[data-over] .fill-ring__arc { stroke: var(--color-duty); }
+
+.abroad__row {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: var(--space-1) var(--space-3);
+    align-items: baseline;
+}
+
+.abroad__value { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.abroad__note { grid-column: 1 / -1; color: var(--color-text-2); font: var(--type-footnote); }
+.abroad__form { margin-bottom: var(--space-4); }
+.abroad__rules { display: grid; gap: var(--space-3); margin: var(--space-4) 0 0; padding: 0; list-style: none; }
+.abroad__all { margin-top: var(--space-4); }
+.abroad__links { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); }
+.abroad__links a { min-height: var(--tap-min); align-content: center; }

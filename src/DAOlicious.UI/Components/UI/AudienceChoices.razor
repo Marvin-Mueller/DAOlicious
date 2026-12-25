@@ -28,7 +28,7 @@
     </div>
 }
 <div class="audience__guests">
-    @GuestStepper($"{LabelId}-guest-count")
+    <GuestStepper Hint="@T["Audience.Guests.Hint"]" Id="@($"{LabelId}-guest-count")" Guests="Guests" Picked="@(v => PickAsync("guests", v))" />
 </div>
 
 @code {
@@ -84,21 +84,5 @@
             <AvatarStack People="members" />
             <Icon Name="check" Class="audience__group-check" />
         </button>
-    };
-
-    private RenderFragment GuestStepper(string id) => __builder =>
-    {
-        <span id="@id" class="audience__guests-label">@T["Audience.Guests"]<span class="audience__guests-hint">@T["Audience.Guests.Hint"]</span></span>
-        <div class="stepper" role="group" aria-labelledby="@id">
-            <button type="submit" name="guests" value="minus" class="stepper__btn" @onclick="@(() => PickAsync("guests", "minus"))"
-                    aria-label="@T["Audience.Guests.Less"]" disabled="@(Guests == 0)">
-                <Icon Name="minus" />
-            </button>
-            <output class="stepper__value" aria-live="polite">@Guests</output>
-            <button type="submit" name="guests" value="plus" class="stepper__btn" @onclick="@(() => PickAsync("guests", "plus"))"
-                    aria-label="@T["Audience.Guests.More"]" disabled="@(Guests >= Portions.MaxGuests)">
-                <Icon Name="plus" />
-            </button>
-        </div>
     };
 }

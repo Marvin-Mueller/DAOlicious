@@ -213,6 +213,13 @@ public sealed partial class ShoppingListStore
         });
     }
 
+    /// <summary>
+    /// The entry ticked off, with the market it was bought at (its own, else the trip's current one),
+    /// or open again. The trip may move on, what lies in the cart stays from there.
+    /// </summary>
+    private ShoppingEntry Ticked(ShoppingEntry entry, bool done) =>
+        entry with { Done = done, BoughtAt = done ? entry.MarketId ?? FirstOf(TripMarketIds()) : null };
+
     private static string? FirstOf(IReadOnlyList<string> stops) => stops.Count > 0 ? stops[0] : null;
 
     /// <summary>

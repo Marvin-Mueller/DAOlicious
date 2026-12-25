@@ -1,11 +1,21 @@
 @* Catalogue sample of facts as elements of their own: label and value per row, and shares as thin
-   bars with their numbers (docs/design/README.md, "Texts"). *@
+   bars with their numbers, the price scale of a trip abroad and the ring of a limit (docs/design/README.md, "Texts"). *@
 <section class="section" aria-labelledby="ds-facts">
     <h2 id="ds-facts" class="section__title">@Title</h2>
     <Facts Rows="_rows" />
     <div class="diary-hints__list">
         <ShareRow Name="Mahlzeiten" Count="7 von 10" Value="7" Of="10" />
+        <ShareRow Symbol="cow" Name="Fleisch" Count="0.6 von 1 kg" Value="60" Of="100" />
         <ShareRow Name="Empfohlen" Count="10 bis 14 Tage" Value="5" Of="14" From="10" />
+    </div>
+    <div class="abroad__rules">
+        <BorderScale Value="new(32, [], 50, 173, 150, 1)" Currency="CHF" />
+        <BorderScale Value="new(93, [], 50, 519, 450, 3)" Currency="CHF" />
+        <BorderScale Value="new(950, [], 50, 865, 750, 5)" Currency="CHF" />
+    </div>
+    <div class="abroad">
+        <FillRing Symbol="cow" Percent="80" />
+        <FillRing Symbol="butter" Percent="100" Over />
     </div>
 </section>
 

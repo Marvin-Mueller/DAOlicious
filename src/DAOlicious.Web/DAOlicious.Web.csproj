@@ -16,6 +16,8 @@
     <Content Remove="EatingOut\allergy-card.json" />
     <EmbeddedResource Include="EatingOut\label-words.json" LogicalName="DAOlicious.Web.EatingOut.label-words.json" WithCulture="false" />
     <Content Remove="EatingOut\label-words.json" />
+    <EmbeddedResource Include="Shopping\Abroad\border-rules.json" LogicalName="DAOlicious.Web.Shopping.border-rules.json" WithCulture="false" />
+    <Content Remove="Shopping\Abroad\border-rules.json" />
     <EmbeddedResource Include="Journey\world-map.json" LogicalName="DAOlicious.Web.Journey.world-map.json" WithCulture="false" />
     <Content Remove="Journey\world-map.json" />
     <EmbeddedResource Include="Locales\roadmap\*.json" LogicalName="DAOlicious.Web.Roadmap.%(Filename)%(Extension)" WithCulture="false" />
