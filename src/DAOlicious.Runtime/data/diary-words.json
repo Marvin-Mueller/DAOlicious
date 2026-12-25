@@ -32,6 +32,9 @@
       "Stress": ["stress", "stressig", "stressiger", "gestresst", "gstresst"],
       "Sick": ["krank", "erkältet", "erkältung", "grippe", "fieber", "magen darm grippe", "magen darm", "chrank", "verchältet"]
     },
+    "without": ["ohne", "ohni"],
+    "neither": ["weder"],
+    "agreeing": [],
     "no": ["weder", "kein", "keine", "keinen", "keinerlei", "ohne", "nicht", "kei", "keis", "ohni", "nöd", "nid", "nichts", "nie", "niemals", "nüt", "kene", "ken"],
     "over": ["weg", "vorbei", "verschwunden", "verbi", "verby"],
     "overLinks": ["ist", "sind", "isch", "si", "war", "wieder", "jetzt", "nun", "schon", "endlich", "inzwischen", "ganz", "komplett", "heute", "hüt", "zum", "glück"],
@@ -123,7 +126,10 @@
       "Stress": ["stress", "stressed", "stressful"],
       "Sick": ["a cold", "flu", "fever", "stomach bug", "i am ill", "ill"]
     },
-    "no": ["no", "not", "without", "never", "don t", "didn t", "isn t", "nothing", "none", "doesn t", "wasn t", "haven t", "hasn t", "hadn t", "aren t", "weren t", "can t", "cannot"],
+    "without": ["without"],
+    "neither": ["neither"],
+    "agreeing": [],
+    "no": ["no", "not", "neither", "without", "never", "don t", "didn t", "isn t", "nothing", "none", "doesn t", "wasn t", "haven t", "hasn t", "hadn t", "aren t", "weren t", "can t", "cannot"],
     "over": ["gone", "over"],
     "overLinks": ["is", "are", "has", "now", "finally", "completely", "already", "again", "all"],
     "but": ["but", "except", "only", "though", "however", "still"],
@@ -204,6 +210,9 @@
       "Stress": ["estrés", "estresado", "estresada", "estresante"],
       "Sick": ["resfriado", "resfriada", "gripe", "fiebre", "enfermo", "enferma", "catarro", "gastroenteritis"]
     },
+    "without": ["sin"],
+    "neither": [],
+    "agreeing": ["ningún", "ninguna", "nada", "ni"],
     "no": ["no", "sin", "ningún", "ninguna", "ni", "nada", "nunca", "ningun", "tampoco"],
     "over": ["desaparecido", "pasado", "ido"],
     "overLinks": ["ha", "han", "se", "ya", "por", "fin", "completamente"],

@@ -66,6 +66,15 @@ public sealed record DiaryWords
     /// <summary>Negations in front of a word.</summary>
     public required IReadOnlyList<string> No { get; init; }
 
+    /// <summary>Those of <see cref="No"/> that say "without": behind another negation the complaint was there ("nie ohne Bauchweh").</summary>
+    public required IReadOnlyList<string> Without { get; init; }
+
+    /// <summary>"Weder": denies what follows its "noch" as well.</summary>
+    public required IReadOnlyList<string> Neither { get; init; }
+
+    /// <summary>Those of <see cref="No"/> that only repeat an earlier negation ("no tengo ningún dolor").</summary>
+    public required IReadOnlyList<string> Agreeing { get; init; }
+
     /// <summary>"Weg", "vorbei": a complaint that is over.</summary>
     public required IReadOnlyList<string> Over { get; init; }
 

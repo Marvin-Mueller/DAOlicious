@@ -15,7 +15,10 @@ internal sealed class SentenceFelt
 
     private readonly List<(int Start, int Length)> _mild;
 
-    private SentenceFelt(Complaints kinds, bool unwell, bool isOver, List<(int Start, int Length)> mild, List<(int Start, int Length)> said, List<(int Start, int Length)> denied)
+    private readonly HashSet<int> _negations;
+
+    private SentenceFelt(
+        Complaints kinds, bool unwell, bool isOver, List<(int Start, int Length)> mild, List<(int Start, int Length)> said, List<(int Start, int Length)> denied, HashSet<int> negations)
     {
         Kinds = kinds;
         Unwell = unwell;
@@ -23,6 +26,7 @@ internal sealed class SentenceFelt
         _mild = mild;
         Said = said;
         _denied = denied;
+        _negations = negations;
     }
 
     private enum State
@@ -38,6 +42,9 @@ internal sealed class SentenceFelt
         None = 0,
         Complaint = 1,
         Degree = 2,
+
+        /// <summary>"Nicht ohne Bauchweh": two negations, so it was there.</summary>
+        Twice = 3,
     }
 
     /// <summary>The kinds it names.</summary>
@@ -64,6 +71,9 @@ internal sealed class SentenceFelt
     /// <summary>Where the denied complaints stand.</summary>
     public IReadOnlyList<(int Start, int Length)> Denied => _denied;
 
+    /// <summary>Whether a negation is the one that denies a complaint. One left over says something else.</summary>
+    public bool IsNegation(int index) => _negations.Contains(index);
+
     /// <summary>Whether a denied complaint follows a word directly ("kein starkes Kopfweh").</summary>
     public bool IsDeniedAfter(int index) => _denied.Exists(d => d.Start == index + 1);
 
@@ -78,14 +88,20 @@ internal sealed class SentenceFelt
         found.Sort((a, b) => a.Place.Start.CompareTo(b.Place.Start));
 
         var states = new State[found.Count];
+        var negations = new HashSet<int>();
         for (var i = 0; i < found.Count; i++)
         {
             var (start, length) = found[i].Place;
-            var negation = NegationOf(tokens, words, start);
+            var (negation, at) = NegationOf(tokens, words, start);
             if (negation == Negation.None && i > 0 && states[i - 1] is State.Denied or State.Mild && GoesOn(tokens, words, [.. found.Skip(i - 1).Select(f => f.Place)]))
             {
                 var from = found[i - 1].Place.Start + found[i - 1].Place.Length;
                 negation = Enumerable.Range(from, Math.Max(0, start - from)).Any(w => IsDegree(tokens, words, w)) ? Negation.Degree : Negation.Complaint;
+            }
+
+            if (negation == Negation.None)
+            {
+                negation = AfterNeither(tokens, words, start);
             }
 
             if (negation == Negation.Complaint && HasDegree(tokens, words, start, length))
@@ -98,8 +114,13 @@ internal sealed class SentenceFelt
                 Negation.Complaint => State.Denied,
                 _ when IsGone(tokens, words, start + length) => State.Over,
                 Negation.Degree => State.Mild,
-                Negation.None or _ => State.Said,
+                Negation.None or Negation.Twice or _ => State.Said,
             };
+
+            if (states[i] == State.Denied && at is { } no)
+            {
+                negations.UnionWith(NegationWords(tokens, words, no));
+            }
         }
 
         List<(Complaints Kind, (int, int) Place)> Of(params State[] wanted)
@@ -114,28 +135,85 @@ internal sealed class SentenceFelt
             Of(State.Over).Count > 0,
             Of(State.Mild).ConvertAll(f => f.Place),
             said.ConvertAll(f => f.Place),
-            Of(State.Denied).ConvertAll(f => f.Place));
+            Of(State.Denied).ConvertAll(f => f.Place),
+            negations);
     }
 
     /// <summary>"Kein Bauchweh", "nicht mehr müde": the negation stands before the word, with only small words between.</summary>
-    public static bool IsDenied(SentenceTokens tokens, DiaryWords words, int start) => NegationOf(tokens, words, start) != Negation.None;
+    public static bool IsDenied(SentenceTokens tokens, DiaryWords words, int start) =>
+        NegationOf(tokens, words, start).Kind is Negation.Complaint or Negation.Degree;
 
     /// <summary>"Nicht gegessen", but not "nicht so viel gegessen".</summary>
-    public static bool IsDeniedAltogether(SentenceTokens tokens, DiaryWords words, int start) => NegationOf(tokens, words, start) == Negation.Complaint;
+    public static bool IsDeniedAltogether(SentenceTokens tokens, DiaryWords words, int start) => NegationOf(tokens, words, start).Kind == Negation.Complaint;
 
-    /// <summary>What a negation in front of a word reaches: "kein starkes Bauchweh" denies the strength, not the complaint.</summary>
-    private static Negation NegationOf(SentenceTokens tokens, DiaryWords words, int start)
+    /// <summary>
+    /// What a negation in front of a word reaches, and where it starts: "kein starkes Bauchweh" denies the
+    /// strength, not the complaint.
+    /// </summary>
+    private static (Negation Kind, int? At) NegationOf(SentenceTokens tokens, DiaryWords words, int start)
     {
         var isDegree = false;
         for (var i = start - 1; i >= 0 && !tokens.BreaksBefore(i + 1); i--)
         {
             // Two words at most ("don't" is "don" and "t").
-            if (tokens.Is(i, words.No) || tokens.LengthAt(i - 1, words.No) == 2)
+            var at = tokens.LengthAt(i - 1, words.No) == 2 ? i - 1 : i;
+            if (at < i || tokens.Is(i, words.No))
             {
-                return isDegree ? Negation.Degree : Negation.Complaint;
+                return (IsTwice(tokens, words, at) ? Negation.Twice : isDegree ? Negation.Degree : Negation.Complaint, at);
             }
 
             if (tokens.IsTaken(i) || !IsSmall(tokens, words, i))
+            {
+                return (Negation.None, null);
+            }
+
+            isDegree |= IsDegree(tokens, words, i);
+        }
+
+        return (Negation.None, null);
+    }
+
+    /// <summary>"Nie ohne Bauchweh", "kein Käse ohne Bauchweh", but not "nichts gegessen und ohne Bauchweh".</summary>
+    private static bool IsTwice(SentenceTokens tokens, DiaryWords words, int without)
+    {
+        if (!tokens.Is(without, words.Without))
+        {
+            return false;
+        }
+
+        for (var i = without - 1; i >= 0 && !tokens.BreaksBefore(i + 1) && !tokens.Is(i, words.And); i--)
+        {
+            if (tokens.Is(i, words.No))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>The words of a negation, with the earlier ones it only repeats ("no tengo ningún dolor").</summary>
+    private static IEnumerable<int> NegationWords(SentenceTokens tokens, DiaryWords words, int at)
+    {
+        var own = Enumerable.Range(at, tokens.LengthAt(at, words.No));
+        return tokens.Is(at, words.Agreeing)
+            ? own.Concat(Enumerable.Range(0, at).Where(i => tokens.Is(i, words.No) && !tokens.Is(i, words.Without) && tokens.InOneClause(i, at)))
+            : own;
+    }
+
+    /// <summary>"Weder schlecht noch schwindlig": the "noch" denies what follows, whatever stood before it.</summary>
+    private static Negation AfterNeither(SentenceTokens tokens, DiaryWords words, int start)
+    {
+        var isDegree = false;
+        for (var i = start - 1; i >= 0 && !tokens.BreaksBefore(i + 1) && !tokens.IsTaken(i); i--)
+        {
+            if (tokens.Is(i, words.Or))
+            {
+                var isDenied = Enumerable.Range(0, i).Any(n => tokens.Is(n, words.Neither) && tokens.InOneClause(n, i));
+                return !isDenied ? Negation.None : isDegree ? Negation.Degree : Negation.Complaint;
+            }
+
+            if (!IsSmall(tokens, words, i))
             {
                 return Negation.None;
             }
@@ -182,7 +260,13 @@ internal sealed class SentenceFelt
         for (var p = 1; p < places.Count; p++)
         {
             var from = places[p - 1].Start + places[p - 1].Length;
-            var between = Enumerable.Range(from, Math.Max(0, places[p].Start - from)).ToList();
+            if (places[p].Start < from)
+            {
+                // "No me duele por los gases la barriga": the gas stands inside the denied pain and was there.
+                return false;
+            }
+
+            var between = Enumerable.Range(from, places[p].Start - from).ToList();
             if (between.Exists(i => !tokens.Is(i, words.Or) && !IsSmall(tokens, words, i)))
             {
                 return false;

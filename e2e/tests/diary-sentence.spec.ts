@@ -22,7 +22,16 @@ test('Diary: one sentence fills the sheet, confirming logs it', async ({ page },
     await field.fill('Alles gut bis zum Mittagessen');
     await field.press('Enter');
     await expect(sheet.getByLabel('Wann', { exact: true })).toBeVisible();
-    await expect(sheet.getByRole('checkbox', { name: 'Ohne Beschwerden' })).not.toBeChecked();
+    const good = sheet.getByRole('checkbox', { name: 'Ohne Beschwerden' });
+    await expect(good).not.toBeChecked();
+    // Nothing chosen would store nothing and lose the sentence.
+    const submit = sheet.getByRole('button', { name: 'Eintragen' });
+    await expect(submit).toBeDisabled();
+    await sheet.getByText('Ohne Beschwerden', { exact: true }).click();
+    await expect(good).toBeChecked();
+    await expect(submit).toBeEnabled();
+    await sheet.getByText('Ohne Beschwerden', { exact: true }).click();
+    await expect(submit).toBeDisabled();
     await sheet.getByRole('button', { name: 'Abbrechen' }).click();
     await expect(sheet).toBeHidden();
 

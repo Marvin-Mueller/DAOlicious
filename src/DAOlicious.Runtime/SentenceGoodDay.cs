@@ -48,10 +48,14 @@ internal sealed class SentenceGoodDay(
 
     private bool IsHarmless(int i) => words.Factors.Any(f => Harmless.HasFlag(f.Key) && tokens.Is(i, f.Value));
 
-    /// <summary>"Kein Bauchweh", "kein Alkohol", but not "gut war es nicht".</summary>
+    /// <summary>
+    /// "Kein Bauchweh", "kein Alkohol", but not "gut war es nicht". "Ohne Alkohol kein Kopfweh" may tell of a
+    /// rule and not of this day.
+    /// </summary>
     private bool IsNegation(int i) =>
-        (tokens.Is(i, words.No) || tokens.LengthAt(i - 1, words.No) == 2)
-        && (IsHarmless(i + 1) || felt.Denied.Any(d => d.Start > i && tokens.InOneClause(i, d.Start)));
+        felt.IsNegation(i)
+        || ((tokens.Is(i, words.No) || tokens.LengthAt(i - 1, words.No) == 2)
+            && IsHarmless(i + 1) && !(tokens.Is(i, words.Without) && Places.Any(p => InOnePart(i, p))));
 
     /// <summary>"Kein Bauchweh oder Kopfweh", but not "noch kein Bauchweh".</summary>
     private bool IsInList(int i) =>

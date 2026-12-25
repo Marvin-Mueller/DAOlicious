@@ -245,6 +245,26 @@ public sealed class DiarySentenceTests
     [InlineData("es", "No tengo dolor de cabeza fuerte", Complaints.Headache)]
     [InlineData("de", "Heute ohne grosse Beschwerden", Complaints.None)]
     [InlineData("es", "No me siento muy bien", Complaints.None)]
+    [InlineData("de", "Heute nicht ohne Bauchweh", Complaints.Stomach)]
+    [InlineData("de", "Nicht ganz ohne Beschwerden", Complaints.None)]
+    [InlineData("de", "Der ganze Tag war nicht ohne Beschwerden", Complaints.None)]
+    [InlineData("de", "Es ging nicht ohne Übelkeit", Complaints.Nausea)]
+    [InlineData("de", "Käse nie ohne Bauchweh", Complaints.Stomach)]
+    [InlineData("de", "Ich war nie ohne Schmerzen", Complaints.None)]
+    [InlineData("de", "Nichts ohne Bauchweh vertragen", Complaints.Stomach)]
+    [InlineData("de", "Kein Tag ohne Bauchweh", Complaints.Stomach)]
+    [InlineData("de", "Nöd ohni Buuchweh", Complaints.Stomach)]
+    [InlineData("de", "Nid ohni Buuchweh gsi", Complaints.Stomach)]
+    [InlineData("en", "Not without pain", Complaints.None)]
+    [InlineData("en", "Wasn't without pain", Complaints.None)]
+    [InlineData("en", "I was not without a headache", Complaints.Headache)]
+    [InlineData("es", "No sin molestias", Complaints.None)]
+    [InlineData("es", "Nunca sin dolor de cabeza", Complaints.Headache)]
+    [InlineData("de", "Noch nie war mir vom Schwindel so schlecht", Complaints.Nausea | Complaints.Heart)]
+    [InlineData("de", "Nie ist mir bei Migräne schlecht", Complaints.Headache)]
+    [InlineData("es", "No me duele por los gases la barriga", Complaints.Bloating)]
+    [InlineData("es", "No me duele con la diarrea la barriga", Complaints.Stomach)]
+    [InlineData("en", "No stomach cramps or hurt", Complaints.Stomach)]
     public void Complaint_IsNeverAGoodDay(string language, string text, Complaints expected)
     {
         var reading = Read(text, language);
@@ -368,6 +388,17 @@ public sealed class DiarySentenceTests
     [InlineData("es", "Ya no me duele la cabeza")]
     [InlineData("es", "Por ahora todo bien")]
     [InlineData("es", "Todo bien después de cenar")]
+    [InlineData("de", "Nie kein Bauchweh")]
+    [InlineData("de", "Heute nicht keine Beschwerden")]
+    [InlineData("de", "Ohne Bauchweh war es nicht")]
+    [InlineData("de", "Es war nicht so, dass ich ohne Bauchweh war")]
+    [InlineData("de", "Mir ist weder schlecht noch schwindlig")]
+    [InlineData("de", "Ohne Alkohol kein Kopfweh")]
+    [InlineData("de", "Ohne Stress keine Beschwerden")]
+    [InlineData("de", "Ohne Brot kein Bauchweh")]
+    [InlineData("en", "Never no headache")]
+    [InlineData("en", "I feel neither sick nor dizzy")]
+    [InlineData("es", "Sin queso no me duele la barriga")]
     public void Doubt_TicksNothing(string language, string text)
     {
         var reading = Read(text, language);
@@ -431,6 +462,11 @@ public sealed class DiarySentenceTests
     [InlineData("es", "Hoy no tengo molestias")]
     [InlineData("es", "Me encuentro muy bien")]
     [InlineData("es", "Todo el día bien")]
+    [InlineData("de", "Kein Bauchweh kein Durchfall")]
+    [InlineData("de", "Heute ohne Alkohol und ohne Bauchweh")]
+    [InlineData("en", "Neither headache nor nausea")]
+    [InlineData("es", "No tengo ningún dolor")]
+    [InlineData("es", "No tengo nada de dolor")]
     public void ClearSentences_AreAGoodDay(string language, string text) => Assert.True(Read(text, language).Good);
 
     [Theory]
@@ -595,6 +631,31 @@ public sealed class DiarySentenceTests
 
     [Fact]
     public void DeniedStrength_BehindTheComplaint_IsMild() => Assert.Equal(1, Read("Sin dolor fuerte", "es").Strength);
+
+    /// <summary>Whatever stands beside or inside something else: a sentence never breaks the page.</summary>
+    [Theory]
+    [InlineData("de")]
+    [InlineData("en")]
+    [InlineData("es")]
+    public void AnyWordsInAnyOrder_AreRead(string language)
+    {
+        var words = DiaryWords.For(language);
+        string[] pool =
+        [
+            .. words.Complaints.Values.Concat(words.Strength.Values).Concat(words.Factors.Values).Concat(words.Meals.Values).Concat(words.Days.Values).SelectMany(w => w),
+            .. words.Unwell, .. words.Good, .. words.No, .. words.No, .. words.Or, .. words.Between, .. words.But, .. words.Over, .. words.After, .. words.Ate, .. words.At, .. words.Ago,
+            "Käse", "8", "5.12.", ",",
+        ];
+        var random = new Random(1163);
+
+        for (var i = 0; i < 3000; i++)
+        {
+            var text = string.Join(' ', Enumerable.Range(0, 7).Select(_ => pool[random.Next(pool.Length)].Replace("*", "", StringComparison.Ordinal).Replace("..", pool[random.Next(pool.Length)].Trim('*'), StringComparison.Ordinal)));
+            var error = Record.Exception(() => Read(text, language));
+
+            Assert.True(error is null, $"{text}: {error}");
+        }
+    }
 
     /// <summary>A word that limits or doubts would tick a good day the person never had.</summary>
     [Theory]

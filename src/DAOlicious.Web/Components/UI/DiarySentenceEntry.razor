@@ -7,7 +7,8 @@
 
 @* The diary in one sentence (docs/features/diary-sentence.md), typed or dictated with the keyboard.
    The page itself takes the sentence, so it stands in no address, and comes back with a sheet that
-   shows what was understood. Only "Eintragen" stores something. *@
+   shows what was understood. Only "Eintragen" stores something, and it stays off while nothing is
+   chosen (js/needs-choice.js), so a sheet left open never closes without an entry. *@
 <form method="post" data-enhance @formname="@FormName" @onsubmit="Read" class="diary-sentence" data-tour="diary-sentence">
     <AntiforgeryToken />
     <input name="Sentence" value="@Sentence" class="input" required maxlength="@DiaryEntry.MaxTextLength" autocomplete="off" enterkeyhint="go"
@@ -17,7 +18,7 @@
 
 @if (_proposal is { Reading: var reading } proposal)
 {
-    <form id="diary-sentence" popover class="sheet" method="post" action="@DiarySentenceEndpoints.Path" data-enhance data-open aria-labelledby="diary-sentence-title">
+    <form id="diary-sentence" popover class="sheet" method="post" action="@DiarySentenceEndpoints.Path" data-enhance data-open data-needs-choice aria-labelledby="diary-sentence-title">
         <AntiforgeryToken />
         <input type="hidden" name="personId" value="@Person.Id" />
         @if (OnStart)
