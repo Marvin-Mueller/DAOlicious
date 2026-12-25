@@ -239,3 +239,84 @@ test('The fifth recording is dropped from the device too, once stored', async ({
   await openRecorder(page);
   await expect(page.locator('[data-recorder]')).toHaveAttribute('data-state', 'idle');
 });
+
+test('While a recording is being sent it cannot be replaced, and a broken-off upload keeps it', async ({ page }) => {
+  await page.goto(recipe);
+  let sheet = await openRecorder(page);
+  await startRecording(sheet, '0:03');
+  await sheet.getByRole('button', { name: 'Fertig' }).click();
+  // Never answered: leaving the page then breaks the upload off.
+  await page.route('**/recipes/voice', () => {});
+  await sheet.getByRole('button', { name: 'Speichern' }).click();
+  await expect(sheet.getByRole('button', { name: 'Neu aufnehmen' })).toBeHidden();
+
+  await page.goto(recipe);
+  await page.unroute('**/recipes/voice');
+  sheet = await openRecorder(page);
+  await expect(sheet.getByText('Diese Aufnahme war noch nicht gespeichert.')).toBeVisible();
+  await sheet.getByRole('button', { name: 'Speichern' }).click();
+  await expect(page.locator('.voice')).toHaveCount(1);
+  await removeRecording(page);
+});
+
+test('A late answer to an upload does not cost the next recording', async ({ page }) => {
+  await page.goto(recipe);
+  let sheet = await openRecorder(page);
+  await startRecording(sheet, '0:02');
+  await sheet.getByRole('button', { name: 'Fertig' }).click();
+  let answer = () => {};
+  const held = new Promise<void>(done => { answer = done; });
+  await page.route('**/recipes/voice', async route => { await held; await route.continue(); });
+  await sheet.getByRole('button', { name: 'Speichern' }).click();
+  // The app stops waiting (js/app.js, data-busy-timeout), but the upload is still on its way.
+  await page.evaluate(() => (window as unknown as { dao: { holdBusy(ms: number): void } }).dao.holdBusy(50));
+  await sheet.getByRole('button', { name: 'Neu aufnehmen' }).click();
+  await startRecording(sheet, '0:03');
+  answer();
+  await expect(page.locator('.voice')).toHaveCount(1);
+
+  await page.goto(recipe);
+  sheet = await openRecorder(page);
+  await expect(sheet.getByText('Diese Aufnahme war noch nicht gespeichert.')).toBeVisible();
+  await sheet.getByRole('button', { name: 'Abbrechen' }).click();
+  await removeRecording(page);
+});
+
+test('The recorder starts again after the browser ended a recording on its own', async ({ page }) => {
+  await page.goto(recipe);
+  const sheet = await openRecorder(page);
+  await page.evaluate(() => {
+    const start = MediaRecorder.prototype.start;
+    MediaRecorder.prototype.start = function (...args) {
+      (window as unknown as { recorder: MediaRecorder }).recorder = this;
+      start.apply(this, args);
+    };
+  });
+  await startRecording(sheet, '0:01');
+  await page.evaluate(() => (window as unknown as { recorder: MediaRecorder }).recorder.stop());
+  await sheet.getByRole('button', { name: 'Neu aufnehmen' }).click();
+  await startRecording(sheet, '0:01');
+});
+
+test('Of two photos chosen in a row the last one counts', async ({ page }) => {
+  await page.goto(recipe);
+  const sheet = await openRecorder(page);
+  await sheet.getByLabel('Audiodatei wählen').setInputFiles({ name: 'a.mp3', mimeType: 'audio/mpeg', buffer: mp3 });
+  const photo = sheet.locator('input[name=photo]');
+  await photo.evaluate(async (input: HTMLInputElement) => {
+    const make = async (name: string, side: number) => {
+      const canvas = document.createElement('canvas');
+      canvas.width = canvas.height = side;
+      canvas.getContext('2d')!.fillRect(0, 0, side, side);
+      return new File([await new Promise<Blob>(done => canvas.toBlob(b => done(b!)))], name, { type: 'image/png' });
+    };
+    for (const file of [await make('gross.png', 5000), await make('klein.png', 20)]) {
+      const files = new DataTransfer();
+      files.items.add(file);
+      input.files = files.files;
+      input.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+  });
+  await page.waitForTimeout(1500);
+  expect(await photo.evaluate((input: HTMLInputElement) => input.files![0].name)).toBe('klein.jpg');
+});

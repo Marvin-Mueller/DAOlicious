@@ -18,6 +18,24 @@ KEEP_BACKUPS=5
 WORK="$(mktemp -d "$DATA_DIR/restore.XXXXXX")"
 trap 'rm -rf "$WORK"' EXIT
 
+# The bundle, its unpacked copy and the kept old version share the volume with the app: check the
+# room before anything is unpacked or replaced, a full volume would stop halfway.
+KEEP_FREE_KB=20480
+bytes=$(tar -tvzf "$BUNDLE" | awk '{ sum += $3 } END { printf "%.0f", sum }')
+db_kb=$( [ -f "$DB" ] && du -k "$DB" | cut -f1 || echo 0)
+need_kb=$((bytes / 1024 + db_kb + KEEP_FREE_KB))
+free_kb=$(df -Pk "$DATA_DIR" | awk 'NR == 2 { print $4 }')
+[ "$free_kb" -ge "$need_kb" ] || { echo "Not enough space: $need_kb KB needed, $free_kb KB free" >&2; exit 1; }
+
+# Puts the files of a folder into another, replacing the ones of the same name. Moved, not copied:
+# recordings and photos would need their space twice.
+move_into() {
+    (cd "$1" && find . -type d) | while IFS= read -r sub; do
+        mkdir -p "$2/$sub"
+        find "$1/$sub" -maxdepth 1 -type f -exec mv -f -t "$2/$sub" {} +
+    done
+}
+
 tar -xzf "$BUNDLE" -C "$WORK"
 [ -f "$WORK/recipes.db" ] || { echo "Bundle contains no recipes.db" >&2; exit 1; }
 
@@ -63,8 +81,7 @@ if [ -d "$WORK/households" ]; then
         done
         for files in person-photos recipe-voices; do
             [ -d "$dir/$files" ] || continue
-            mkdir -p "$DATA_DIR/households/$id/$files"
-            cp -R "$dir/$files/." "$DATA_DIR/households/$id/$files/"
+            move_into "$dir$files" "$DATA_DIR/households/$id/$files"
         done
     done
 fi
@@ -78,14 +95,12 @@ fi
 # Own photos and voice recordings cannot be fetched again: always restore them (add missing ones).
 for photos in recipe-photos person-photos recipe-voices; do
     if [ -d "$WORK/$photos" ]; then
-        mkdir -p "$DATA_DIR/$photos"
-        cp -R "$WORK/$photos/." "$DATA_DIR/$photos/"
+        move_into "$WORK/$photos" "$DATA_DIR/$photos"
     fi
 done
 
 if [ -d "$WORK/recipe-images" ]; then
-    mkdir -p "$DATA_DIR/recipe-images"
-    cp -R "$WORK/recipe-images/." "$DATA_DIR/recipe-images/"
+    move_into "$WORK/recipe-images" "$DATA_DIR/recipe-images"
 fi
 
 # Same file system: mv replaces the DB atomically.

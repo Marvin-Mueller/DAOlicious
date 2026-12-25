@@ -51,6 +51,8 @@
    and "Speichern" come once there is a recording; without the script (state "none") they always show. */
 .recorder[data-state="idle"] .recorder__done { display: none; }
 .recorder:is([data-state="recording"], [data-state="paused"], [data-state="done"]) .recorder__file { display: none; }
+/* While a recording is being sent it cannot be replaced (js/pages/voice-recorder.js). */
+form[aria-busy="true"] [data-recorder-again] { visibility: hidden; }
 form:has(.recorder:is([data-state="idle"], [data-state="recording"], [data-state="paused"])) .recorder-then { display: none; }
 .recorder[data-state="recording"] .recorder__mic { display: none; }
 .recorder[data-state="recording"] .recorder__pause { display: block; }

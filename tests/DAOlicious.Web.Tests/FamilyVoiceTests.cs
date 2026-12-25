@@ -105,6 +105,23 @@ public sealed class FamilyVoiceTests : IDisposable
         Assert.Equal([newer], extras.Get("b").Voices);
     }
 
+    /// <summary>The photo was added or replaced after the ZIP was made, which deleted the older file.</summary>
+    [Theory]
+    [InlineData(null)]
+    [InlineData("0123456789abcdef0123456789abcdef.jpg")]
+    public void ARestore_KeepsThePhotoThatIsStillHere(string? photoInZip)
+    {
+        var day = new DateOnly(2026, 12, 1);
+        var photo = _store.SavePhoto(new MemoryStream(RecipeMediaTests.Jpeg), RecipeMediaTests.Jpeg.Length).Name;
+        var voice = new VoiceRecording(_store.Save(new MemoryStream(Mp4), Mp4.Length).Name!, day, "Oma", photo);
+        var extras = new RecipeExtrasStore(Path.Combine(_dir, RecipeExtrasStore.FileName));
+        extras.SetVoices("a", [voice with { Photo = photoInZip }]);
+
+        _store.KeepAfterRestore(new Dictionary<string, RecipeExtras>(StringComparer.Ordinal) { ["a"] = new("a", Voices: [voice]) }, extras);
+
+        Assert.Equal([voice], extras.Get("a").Voices);
+    }
+
     [Theory]
     [InlineData("../recipe-extras.json")]
     [InlineData("0123456789abcdef0123456789abcdef.m4a")]

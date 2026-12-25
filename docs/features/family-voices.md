@@ -12,10 +12,10 @@ Decisions: [ADR 0091](../adr/0091-family-voices.md). Next stage (writing the tol
 3. **Nothing gets lost**: every two seconds the part recorded so far goes to IndexedDB
    (`dao-voice`) on the device. After a crash, a call or a lost connection the sheet offers the
    recording again until the server has stored it. Closing the sheet pauses; going to another
-   recipe ends the recording. Parts belong to one household and recipe, signing out clears them.
+   recipe ends the recording. Parts belong to one recording, recipe and household, signing out clears them.
 4. **Limits** (`RecipeVoiceStore`): 30 minutes, 20 MB per file, 5 per recipe, 100 MB per
    household, and always 200 MB of the volume left free. M4A, WebM, Ogg and MP3, recognised by their first bytes.
-5. **Private**: the files stay in the household. They are not part of a recipe shared with
+5. **Private**: other households never get the files. They are not part of a recipe shared with
    another household, nor of the ZIP download; each one can be downloaded on its own.
 6. Deleted with the recipe once the trash is emptied (`RecipeTrash`). In every backup.
 

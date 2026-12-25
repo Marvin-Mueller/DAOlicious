@@ -122,7 +122,8 @@ public sealed partial class RecipeVoiceStore(HouseholdFolder household, Func<str
 
     /// <summary>
     /// After a restore (the ZIP holds no recordings): keeps every recording whose file is still here,
-    /// also those newer than the ZIP, and drops entries of the ZIP whose file is gone.
+    /// also those newer than the ZIP, with
+    /// the photo that is still here, and drops entries of the ZIP whose file is gone.
     /// </summary>
     public void KeepAfterRestore(IReadOnlyDictionary<string, RecipeExtras> before, RecipeExtrasStore extras)
     {
@@ -133,13 +134,18 @@ public sealed partial class RecipeVoiceStore(HouseholdFolder household, Func<str
         {
             var old = before.GetValueOrDefault(id)?.Voices ?? [];
             var now = restored.GetValueOrDefault(id)?.Voices ?? [];
-            var kept = now.UnionBy(old, v => v.File, StringComparer.Ordinal).Where(v => Find(v.File) is not null).ToList();
+            var kept = now.UnionBy(old, v => v.File, StringComparer.Ordinal)
+                .Where(v => Find(v.File) is not null)
+                .Select(v => v with { Photo = Here(v.Photo) ?? Here(old.FirstOrDefault(o => o.File == v.File)?.Photo) })
+                .ToList();
             if (!kept.SequenceEqual(now))
             {
                 extras.SetVoices(id, kept);
             }
         }
     }
+
+    private string? Here(string? photo) => Find(photo) is not null ? photo : null;
 
     /// <summary>
     /// Type from the first bytes, never from the file name or the browser's claim: what browsers

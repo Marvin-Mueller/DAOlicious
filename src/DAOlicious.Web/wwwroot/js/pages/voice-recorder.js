@@ -7,6 +7,8 @@
 //  - Closing the sheet pauses, leaving the recipe ends the recording and frees the microphone.
 //  - [data-voice-of] names household and recipe. Parts are kept under that name, so neither another
 //    recipe nor another household on this device is ever offered them.
+//  - Each recording has its own id, and only the one that was sent is dropped once stored: a slow
+//    upload may be answered while the next recording is already under way.
 (() => {
     const $ = (sel, root) => root.querySelector(sel);
     const partMs = 2000;
@@ -17,7 +19,7 @@
     let opened = null;
     const database = () => opened ??= new Promise((resolve, reject) => {
         const request = indexedDB.open('dao-voice', 1);
-        request.onupgradeneeded = () => request.result.createObjectStore('parts', { keyPath: ['of', 'n'] });
+        request.onupgradeneeded = () => request.result.createObjectStore('parts', { keyPath: ['of', 'id', 'n'] });
         request.onsuccess = () => resolve(request.result);
         request.onerror = () => { opened = null; reject(request.error); };
     });
@@ -33,12 +35,19 @@
     const allOf = of => IDBKeyRange.bound([of], [of, []]);
     // Without storage (private mode, full device) the recording still works, only unprotected.
     const quietly = promise => promise.catch(() => null);
+    const oneOf = (of, id) => IDBKeyRange.bound([of, id], [of, id, []]);
     const drop = of => quietly(inParts('readwrite', store => store.delete(allOf(of))));
+    const dropOne = (of, id) => quietly(inParts('readwrite', store => store.delete(oneOf(of, id))));
+
+    // Which recording was sent last. Kept over a reload: the answer may come with a whole new page.
+    const sentKey = 'dao-voice-sent';
+    const sentId = () => { try { return Number(sessionStorage.getItem(sentKey)); } catch { return 0; } };
+    const remember = id => { try { sessionStorage.setItem(sentKey, id); } catch { /* it is offered once more */ } };
 
     // The recording under way: one at a time, for the recipe it was started on.
     let take = null;
     let starting = false;
-    let finished = null; // { box, of } whose form holds a recording that is not saved yet
+    let finished = null; // { box, of, id } whose form holds a recording that is not saved yet
     const clock = seconds => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`;
     const elapsed = () => take.before + (take.since ? (performance.now() - take.since) / 1000 : 0);
     const shownOf = () => $('[data-voice-of]', document)?.dataset.voiceOf;
@@ -58,7 +67,7 @@
     const say = (box, text) => { $('[data-recorder-status]', box).textContent = text ?? ''; };
 
     // Shows a finished recording and puts it into the form.
-    const finish = (box, of, blob) => {
+    const finish = (box, of, id, blob) => {
         const extension = blob.type.includes('mp4') ? 'm4a' : 'webm';
         const files = new DataTransfer();
         files.items.add(blob instanceof File ? blob : new File([blob], `aufnahme.${extension}`, { type: blob.type }));
@@ -69,7 +78,7 @@
         blob.arrayBuffer().then(bytes => {
             preview.src = URL.createObjectURL(new Blob([bytes], { type: blob.type.startsWith('audio/') ? blob.type : '' }));
         });
-        finished = { box, of };
+        finished = { box, of, id };
         show(box, 'done');
     };
 
@@ -86,8 +95,16 @@
     const keepAwake = async now => {
         let lock = null;
         try { lock = await navigator.wakeLock?.request('screen'); } catch { /* the screen may sleep */ }
-        if (take === now) now.wake = lock;
-        else lock?.release();
+        if (take !== now) { lock?.release(); return; }
+        now.wake?.release();
+        now.wake = lock;
+    };
+
+    const letGo = now => {
+        if (take !== now) return;
+        clearInterval(now.timer);
+        now.wake?.release();
+        take = null;
     };
 
     const start = async (box, of) => {
@@ -114,20 +131,22 @@
         const recorder = new MediaRecorder(stream, { mimeType, audioBitsPerSecond: 64000 });
         const parts = [];
         let size = 0;
+        const id = Date.now();
         const now = { box, of, stream, recorder, before: 0, since: performance.now(), wake: null, timer: 0 };
         recorder.ondataavailable = e => {
             if (!e.data.size) return;
             parts.push(e.data);
             size += e.data.size;
-            quietly(inParts('readwrite', store => store.put({ of, n: parts.length, data: e.data, type: recorder.mimeType })));
+            quietly(inParts('readwrite', store => store.put({ of, id, n: parts.length, data: e.data, type: recorder.mimeType })));
             // A browser may record at a higher rate than asked: end while the file can still be stored.
             if (size > maxBytes(box) * 0.95) stop(now);
         };
         recorder.onstop = () => {
+            letGo(now); // the browser may end it on its own
             stream.getTracks().forEach(t => t.stop());
             // Another recipe's form by now: the parts on the device wait for this one.
             if (!box.isConnected || shownOf() !== of) return;
-            if (parts.length) finish(box, of, new Blob(parts, { type: recorder.mimeType }));
+            if (parts.length) finish(box, of, id, new Blob(parts, { type: recorder.mimeType }));
             else show(box, 'idle');
         };
         // A call or another app took the microphone: keep what there is.
@@ -144,9 +163,7 @@
 
     const stop = which => {
         if (!which || take !== which) return;
-        clearInterval(which.timer);
-        which.wake?.release();
-        take = null;
+        letGo(which);
         which.recorder.stop();
     };
 
@@ -163,10 +180,18 @@
         take.since = performance.now();
         take.recorder.resume();
         show(take.box, 'recording');
+        keepAwake(take);
     };
 
     // Wiring ------------------------------------------------------------------------
     const boxOf = el => el instanceof Element ? el.closest('[data-recorder]') : null;
+
+    // js/app.js marks the form while it is on its way, and frees it when sending failed.
+    const isSending = box => box.closest('form').getAttribute('aria-busy') === 'true';
+
+    document.addEventListener('submit', e => {
+        if (finished && e.target.contains(finished.box) && isSending(finished.box)) remember(finished.id);
+    }, true);
 
     document.addEventListener('click', e => {
         const box = boxOf(e.target);
@@ -177,7 +202,7 @@
             else resume();
         } else if (e.target.closest('[data-recorder-stop]')) {
             stop(take);
-        } else if (e.target.closest('[data-recorder-again]')) {
+        } else if (e.target.closest('[data-recorder-again]') && !isSending(box)) {
             clear(box);
         }
     });
@@ -192,7 +217,7 @@
                 say(box, box.dataset.textLarge);
             } else {
                 say(box, '');
-                finish(box, shownOf(), input.files[0]);
+                finish(box, shownOf(), Date.now(), input.files[0]);
             }
         }
         input.closest('.voice__photo')?.toggleAttribute('data-chosen', input.files.length > 0);
@@ -220,16 +245,19 @@
         const stored = mark.hasAttribute('data-voice-stored');
         if (stored) {
             mark.removeAttribute('data-voice-stored');
-            finished = null;
-            // The next voice may be someone else's: name and photo start empty again.
-            const form = box?.closest('form');
-            form?.reset();
-            form?.querySelector('[data-chosen]')?.removeAttribute('data-chosen');
+            const id = sentId();
+            if (!take && (!finished || finished.id === id)) {
+                finished = null;
+                // The next voice may be someone else's: name and photo start empty again.
+                const form = box?.closest('form');
+                form?.reset();
+                form?.querySelector('[data-chosen]')?.removeAttribute('data-chosen');
+            }
             // Out of the address first: opening it again must not drop a newer recording.
             const url = new URL(location.href);
             url.searchParams.delete('voice');
             history.replaceState(history.state, '', url);
-            await drop(of);
+            await dropOne(of, id);
         }
         if (!box?.isConnected || shownOf() !== of) return;
         if (take) {
@@ -244,7 +272,9 @@
         clear(box);
         const parts = await quietly(inParts('readonly', store => store.getAll(allOf(of))));
         if (!parts?.length || !box.isConnected || shownOf() !== of || box.dataset.state !== 'idle' || take || starting) return;
-        finish(box, of, new Blob(parts.map(p => p.data), { type: parts[0].type }));
+        // Sorted by id: the last one is the newest.
+        const { id, type } = parts.at(-1);
+        finish(box, of, id, new Blob(parts.filter(p => p.id === id).map(p => p.data), { type }));
         say(box, box.dataset.textFound);
     };
 
