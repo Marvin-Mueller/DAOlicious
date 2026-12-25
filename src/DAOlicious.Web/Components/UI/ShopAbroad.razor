@@ -21,7 +21,7 @@
         @if (count.Value is { } value)
         {
             <span class="abroad__price" data-zone="@ZoneName(value.Zone)">
-                <span class="abroad__sum">@T[value.Unpriced > 0 ? "Shopping.Abroad.Sum.Least" : "Shopping.Abroad.Sum", Money(value.Sum)]</span>
+                <span class="abroad__sum">@(value.Unpriced > 0 ? T["Shopping.Abroad.Sum.Least", Money(value.Sum)] : T["Shopping.Abroad.Sum", Money(value.Sum)])</span>
                 <span class="visually-hidden">@ZoneText(value)</span>
                 <span class="abroad__scale" style="--at: @value.At(value.Sum)%" aria-hidden="true">
                     @if (value.SlipOver is { } over)

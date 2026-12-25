@@ -1,10 +1,13 @@
 @using DAOlicious.Domain
 @* Guests without details, one up or down per tap (submit buttons of the form around it). Shared by
    "Today for" (AudienceChoices) and who comes along across the border. *@
-<span id="@Id" class="audience__guests-label">@T["Audience.Guests"]@if (Hint is not null)
-{
-    <span class="audience__guests-hint">@Hint</span>
-}</span>
+<span id="@Id" class="audience__guests-label">
+    @T["Audience.Guests"]
+    @if (Hint is not null)
+    {
+        <span class="audience__guests-hint">@Hint</span>
+    }
+</span>
 <div class="stepper" role="group" aria-labelledby="@Id">
     <button type="submit" name="guests" value="minus" class="stepper__btn" @onclick="@(() => Picked.InvokeAsync("minus"))"
             aria-label="@T["Audience.Guests.Less"]" disabled="@(Guests == 0)">

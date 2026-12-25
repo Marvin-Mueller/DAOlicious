@@ -35,15 +35,12 @@ public static class BorderEndpoints
     }
 
     /// <summary>The travellers after a tap on a person; the last one stays, someone has to drive.</summary>
-    private static IReadOnlyList<string> Toggle(IReadOnlyList<string> chosen, string? tapped, IReadOnlyList<PersonProfile> people)
+    private static IReadOnlyList<string> Toggle(IReadOnlyList<string> chosen, string? tapped, IReadOnlyList<PersonProfile> people) => tapped switch
     {
-        if (tapped is null || !people.Any(p => p.Id == tapped))
-        {
-            return chosen;
-        }
-
-        return chosen.Contains(tapped, StringComparer.Ordinal) && chosen.Count > 1
-            ? [.. chosen.Where(id => id != tapped)]
-            : [.. chosen.Append(tapped)];
-    }
+        null => chosen,
+        _ when !people.Any(p => p.Id == tapped) => chosen,
+        _ when !chosen.Contains(tapped, StringComparer.Ordinal) => [.. chosen, tapped],
+        _ when chosen.Count > 1 => [.. chosen.Where(id => id != tapped)],
+        _ => chosen,
+    };
 }

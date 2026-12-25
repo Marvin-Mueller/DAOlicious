@@ -74,7 +74,12 @@ public enum ValueZone
 public sealed record BorderValue(decimal Sum, int Unpriced, decimal? SlipOver, decimal FreeUpTo, decimal FreeAtHome)
 {
     /// <summary>Where the sum lies; the higher limit wins.</summary>
-    public ValueZone Zone => Sum > FreeUpTo ? ValueZone.Declare : Sum > SlipOver ? ValueZone.Slip : ValueZone.Plain;
+    public ValueZone Zone => this switch
+    {
+        _ when Sum > FreeUpTo => ValueZone.Declare,
+        _ when Sum > SlipOver => ValueZone.Slip,
+        _ => ValueZone.Plain,
+    };
 
     /// <summary>Right end of the scale: a little more than the highest of sum and limit.</summary>
     private decimal End => Math.Max(Sum, FreeUpTo) * 1.1m;
