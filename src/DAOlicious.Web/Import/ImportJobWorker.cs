@@ -21,6 +21,9 @@ public sealed partial class ImportJobWorker(
     [LoggerMessage(Level = LogLevel.Warning, Message = "Could not mark draft {DraftId} as saved")]
     private static partial void LogMarkFailed(ILogger logger, Exception ex, string draftId);
 
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Could not note recipe {RecipeId} in the history")]
+    private static partial void LogNoteFailed(ILogger logger, Exception ex, string recipeId);
+
     [LoggerMessage(Level = LogLevel.Warning, Message = "Push for import job {JobId} failed")]
     private static partial void LogPushFailed(ILogger logger, Exception ex, Guid jobId);
 
@@ -313,11 +316,19 @@ public sealed partial class ImportJobWorker(
     /// <summary>The household can undo the new recipe later (docs/features/history.md).</summary>
     private void NoteInHistory(ImportJob job, string recipeId)
     {
-        using var scope = scopeFactory.CreateScope();
-        var household = scope.ServiceProvider.GetService<Household.HouseholdRegistry>()?.Find(job.HouseholdId ?? Household.HouseholdRegistry.HomeId);
-        if (household is not null && RecipesOf(job)?.GetValueOrDefault(recipeId) is { } title)
+        try
         {
-            _ = household.RecordRecipe(recipeId, title, scope.ServiceProvider.GetRequiredService<TimeProvider>().GetUtcNow());
+            using var scope = scopeFactory.CreateScope();
+            var household = scope.ServiceProvider.GetService<Household.HouseholdRegistry>()?.Find(job.HouseholdId ?? Household.HouseholdRegistry.HomeId);
+            if (household is not null && RecipesOf(job)?.GetValueOrDefault(recipeId) is { } title)
+            {
+                _ = household.RecordRecipe(recipeId, title, scope.ServiceProvider.GetRequiredService<TimeProvider>().GetUtcNow());
+            }
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            // The recipe is stored; a full volume only costs its row in the history.
+            LogNoteFailed(logger, ex, recipeId);
         }
     }
 

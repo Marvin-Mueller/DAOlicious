@@ -72,6 +72,13 @@ public sealed class RecipeImportOptions
     public bool DiscoverRecipes { get; set; }
 
     /// <summary>
+    /// Names of the portals the search reads only while there is a single household
+    /// (<see cref="HouseholdOnlyPortals"/>): their terms leave only private use open. None unless
+    /// the installation names them.
+    /// </summary>
+    public IReadOnlyList<string> HouseholdOnlyPortals { get; set; } = [];
+
+    /// <summary>
     /// Timeout for reading or drafting a recipe with Claude (up to 90 s per request, a dish draft may need two,
     /// plus shrinking images and the oEmbed call).
     /// </summary>

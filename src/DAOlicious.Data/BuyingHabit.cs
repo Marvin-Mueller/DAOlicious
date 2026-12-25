@@ -94,6 +94,26 @@ public static class BuyingHabits
         Change(habits, key, h => h.Last is { } last && last.Day == day ? last.Before : h);
 
     /// <summary>
+    /// Takes back the purchase of <paramref name="day"/>, also when later ones were noted since: the
+    /// gap after it is a new one then, so its <see cref="Purchase.Shift"/> no longer fits.
+    /// </summary>
+    public static IReadOnlyList<BuyingHabit> Forget(IReadOnlyList<BuyingHabit> habits, string key, DateOnly day) =>
+        Change(habits, key, h => h.Last is { } last && last.Day == day
+            ? last.Before
+            : Without(h, day) with { Last = h.Last is { } later ? later with { Before = Without(later.Before, day) } : null });
+
+    private static BuyingHabit Without(BuyingHabit habit, DateOnly day)
+    {
+        if (!habit.Bought.Any(p => p.Day == day))
+        {
+            return habit;
+        }
+
+        var next = habit.Bought.FirstOrDefault(p => p.Own && p.Day > day);
+        return habit with { Bought = [.. habit.Bought.Where(p => p.Day != day).Select(p => p == next ? p with { Shift = 0 } : p)] };
+    }
+
+    /// <summary>
     /// Notes that these items just came onto the list by themselves, so that a purchase the offer
     /// brought forward or held back does not count as a new rhythm.
     /// </summary>

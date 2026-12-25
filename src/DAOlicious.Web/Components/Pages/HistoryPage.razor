@@ -49,14 +49,14 @@ else
                                     <span class="visually-hidden">@HistoryText.What(entry, T)</span>
                                 </span>
                                 <span>@When(entry)</span>
+                                @if (item is { CanMove: false, Undone: false, Unreadable: false })
+                                {
+                                    <span>@T["History.Changed"]</span>
+                                }
                             </span>
                             @if (item is { Undone: true, Kept.Count: > 0 })
                             {
-                                <span class="row__meta history__kept">
-                                    <Icon Name="pencil" />
-                                    <span aria-hidden="true">@string.Join(", ", item.Kept)</span>
-                                    <span class="visually-hidden">@T["History.Kept", string.Join(", ", item.Kept)]</span>
-                                </span>
+                                <span class="row__meta">@T["History.Kept", string.Join(", ", item.Kept)]</span>
                             }
                         </span>
                     </a>
@@ -75,11 +75,6 @@ else
                                 <Icon Name="@(item.Undone ? "redo" : "undo")" />
                             </button>
                         </form>
-                    }
-                    else if (!item.Undone)
-                    {
-                        @* Somebody changed it since: a pencil where the undo would be. *@
-                        <span class="history__changed" role="img" aria-label="@T["History.Changed"]" title="@T["History.Changed"]"><Icon Name="pencil" /></span>
                     }
                 </li>
             }

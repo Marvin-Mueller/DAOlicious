@@ -20,7 +20,7 @@ public enum HistorySource
     /// <summary>The bought lines went into the pantry.</summary>
     PutAway = 4,
 
-    /// <summary>A scan put something on the list or into the pantry.</summary>
+    /// <summary>A scanned product went into the pantry.</summary>
     Scan = 5,
 
     /// <summary>A receipt brought prices, and what the app learned from it.</summary>

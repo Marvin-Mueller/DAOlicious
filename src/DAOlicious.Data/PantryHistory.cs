@@ -5,15 +5,15 @@ public static partial class Pantry
     /// <summary>
     /// Takes one earlier step out of a row that later steps changed too: what the step from
     /// <paramref name="from"/> to <paramref name="to"/> adds or takes is added to or taken from
-    /// what is there now (docs/features/history.md). False when less is left than has to go, or when
-    /// an amount was never known.
+    /// what is there now (docs/features/history.md). A row a later step used up comes back with what
+    /// this step had taken. False when less is left than has to go, or when an amount was never known.
     /// </summary>
     public static bool TryShift(PantryItem? current, PantryItem? from, PantryItem? to, out PantryItem? row)
     {
         row = current;
-        if (current is null)
+        if (current is null && (to is null || from is { Amounts.Count: 0 } || to.Amounts.Count == 0))
         {
-            return false; // used up since: nothing is left to take it from
+            return false; // nothing is there to take it from, or nobody knows how much comes back
         }
 
         if ((from is { Amounts.Count: 0 } && to is null) || (to is { Amounts.Count: 0 } && from is null))
@@ -22,7 +22,7 @@ public static partial class Pantry
         }
 
         List<PantryAmount> left = [];
-        foreach (var unit in current.Amounts.Concat(from?.Amounts ?? []).Concat(to?.Amounts ?? []).Select(a => a.Unit).Distinct(StringComparer.OrdinalIgnoreCase))
+        foreach (var unit in (current?.Amounts ?? []).Concat(from?.Amounts ?? []).Concat(to?.Amounts ?? []).Select(a => a.Unit).Distinct(StringComparer.OrdinalIgnoreCase))
         {
             var amount = In(current, unit) + In(to, unit) - In(from, unit);
             if (amount < -Rounding)
@@ -36,11 +36,20 @@ public static partial class Pantry
             }
         }
 
-        // Nothing known is left: the step had brought all there was.
-        row = left.Count == 0 && current.Amounts.Count > 0 && to is null
-            ? null
-            : current with { Amounts = left, Opened = from is not null && to is not null && current.Opened == from.Opened ? to.Opened : current.Opened };
-        return row is null || left.Count > 0 || current.Amounts.Count == 0;
+        if (current is null)
+        {
+            row = to! with { Amounts = left };
+            return left.Count > 0;
+        }
+
+        if (left.Count == 0 && current.Amounts.Count > 0)
+        {
+            row = null; // nothing known is left: the step had brought all there was
+            return to is not { Amounts.Count: 0 };
+        }
+
+        row = current with { Amounts = left, Opened = from is not null && to is not null && current.Opened == from.Opened ? to.Opened : current.Opened };
+        return true;
     }
 
     /// <summary>Below this an amount is a rounding leftover.</summary>

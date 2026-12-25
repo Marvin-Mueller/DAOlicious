@@ -35,11 +35,32 @@ public sealed partial class ShoppingEndpointsTests
     }
 
     [Fact]
+    public async Task ReceiptUndone_AfterTheItemWasBoughtAgain_TakesOnlyItsOwnDay()
+    {
+        _ = _list.AddOwn("Hafermilch");
+        var today = DateOnly.FromDateTime(DateTime.UtcNow);
+        _ = await PostAsync(ShoppingEndpoints.PagePath, ShoppingPriceEndpoints.Path, new()
+        {
+            [ReceiptCheck.Marker] = "",
+            ["name"] = "Hafermilch",
+            ["price"] = "2.40",
+            ["date"] = today.AddDays(-5).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
+        });
+        var receipt = Newest.Id;
+        _ = await PostAsync(ShoppingEndpoints.PagePath, "/shopping/tick", new() { ["key"] = ShoppingList.KeyOf("Hafermilch") });
+        Assert.Equal(2, Assert.Single(_habits.All()).Bought.Count);
+
+        _ = await UndoAsync(receipt);
+
+        Assert.Equal(today, Assert.Single(Assert.Single(_habits.All()).Bought).Day);
+    }
+
+    [Fact]
     public async Task LineThatCameByItself_UndoneInTheHistory_StaysAway_UntilPutBack()
     {
         var today = DateOnly.FromDateTime(DateTime.UtcNow);
         var key = ShoppingList.KeyOf("Hafermilch");
-        Home.Habits.Buy(Enumerable.Range(1, 4).Select(week => new BoughtItem(key, "Hafermilch", "dairy", Own: true, today.AddDays(-7 * (5 - week)))));
+        _ = Home.Habits.Buy(Enumerable.Range(1, 4).Select(week => new BoughtItem(key, "Hafermilch", "dairy", Own: true, today.AddDays(-7 * (5 - week)))));
         _ = Assert.Single(Home.ShoppingList.GetAll());
 
         _ = await UndoAsync(Newest.Id);

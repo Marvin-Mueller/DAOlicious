@@ -127,8 +127,7 @@ public sealed partial class ShoppingListStore
             .Where(b => b.Day is not null)
             .Select(b => new BoughtItem(b.Line.Key, b.Line.First().Name, b.Line.Select(e => e.Department).FirstOrDefault(d => d is not null),
                 b.Line.Any(e => e.RecipeId is null), b.Day!.Value))];
-        Habits?.Buy(bought);
-        return bought;
+        return Habits?.Buy(bought) ?? bought;
     }
 
     /// <summary>Learns that open own lines were taken off the list without buying them.</summary>

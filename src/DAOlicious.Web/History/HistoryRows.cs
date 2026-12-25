@@ -27,6 +27,9 @@ public interface IHistoryRows
     /// <param name="row">The row to store; null removes it.</param>
     bool TryMove(JsonElement? current, JsonElement? known, JsonElement? target, JsonElement? latest, out JsonElement? row);
 
+    /// <summary>Whether bringing <paramref name="row"/> back would double one of the <paramref name="others"/>.</summary>
+    bool IsTwice(JsonElement row, IEnumerable<JsonElement> others);
+
     /// <summary>Stores rows by key; null removes one.</summary>
     void Store(IReadOnlyDictionary<string, JsonElement?> rows);
 }
@@ -43,6 +46,7 @@ public interface IHistoryRows
 /// For rows that several entries change one after the other: takes only the difference between two
 /// states out of the current row. Returns false when that is not possible. Null = the row must be as left.
 /// </param>
+/// <param name="twice">Whether a row brought back would double one that came meanwhile; null = never.</param>
 internal sealed class HistoryRows<T>(
     string name,
     Lock gate,
@@ -50,7 +54,8 @@ internal sealed class HistoryRows<T>(
     Func<T, string> keyOf,
     Action<IReadOnlyList<T>> save,
     Func<T, T, bool>? same = null,
-    HistoryRows<T>.Shift? shift = null) : IHistoryRows
+    HistoryRows<T>.Shift? shift = null,
+    Func<T, IEnumerable<T>, bool>? twice = null) : IHistoryRows
     where T : class
 {
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
@@ -93,6 +98,9 @@ internal sealed class HistoryRows<T>(
         row = null;
         return false;
     }
+
+    public bool IsTwice(JsonElement row, IEnumerable<JsonElement> others) =>
+        twice is not null && FromJson(row) is { } back && twice(back, others.Select(o => FromJson(o)).OfType<T>());
 
     public void Store(IReadOnlyDictionary<string, JsonElement?> rows)
     {

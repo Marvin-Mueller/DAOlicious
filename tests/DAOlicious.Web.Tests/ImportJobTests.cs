@@ -360,6 +360,71 @@ public sealed class ImportJobWorkerTests
         }
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task NewRecipe_IsNotedInTheHistory_AndAFullVolumeDoesNotStopTheJob(bool full)
+    {
+        using var dir = new TestDataDir("dao-note-job-");
+        _ = Directory.CreateDirectory(dir);
+        var db = Path.Combine(dir, "recipes.db");
+        void Execute(string sql)
+        {
+            using var conn = new Microsoft.Data.Sqlite.SqliteConnection($"Data Source={db};Pooling=False");
+            conn.Open();
+            using var cmd = conn.CreateCommand();
+#pragma warning disable CA2100 // Fixed SQL of this test.
+            cmd.CommandText = sql;
+#pragma warning restore CA2100
+            _ = cmd.ExecuteNonQuery();
+        }
+
+        Execute("""
+            CREATE TABLE recipes (id TEXT PRIMARY KEY, title TEXT NOT NULL, source_url TEXT NOT NULL,
+                verdict INTEGER NOT NULL, has_unfixable_core INTEGER NOT NULL, ingredients_json TEXT NOT NULL,
+                flags_json TEXT NOT NULL, instructions_json TEXT NOT NULL DEFAULT '[]',
+                prep_time_minutes INTEGER, cook_time_minutes INTEGER, rest_time_minutes INTEGER,
+                total_time_minutes INTEGER, image_path TEXT, origin TEXT, ingested_at TEXT NOT NULL);
+            """);
+        if (full)
+        {
+            // Nothing can be written where a folder has the file's name.
+            _ = Directory.CreateDirectory(Path.Combine(dir, History.HistoryStore.FileName));
+        }
+
+        var importer = new FakeRecipeImporter
+        {
+            OnImport = () => Execute("""
+                INSERT OR REPLACE INTO recipes (id, title, source_url, verdict, has_unfixable_core, ingredients_json, flags_json, ingested_at)
+                    VALUES ('gratin', 'Gratin', 'manual', 0, 0, '[]', '[]', '2026-12-08')
+                """),
+        };
+        importer.SetupOutcome(ImportOutcome.Success(Localization.TextRef.Raw("ok"), "gratin"));
+        var home = new Household.HouseholdStores(Household.HouseholdRegistry.HomeId, new Household.HouseholdFolder(dir), TimeProvider.System);
+        var services = new ServiceCollection();
+        _ = services.AddScoped<IRecipeImporter>(_ => importer);
+        _ = services.AddSingleton(new Household.SharedRecipes(db, dir));
+        _ = services.AddSingleton(new Household.HouseholdRegistry(home));
+        _ = services.AddSingleton(TimeProvider.System);
+        await using var provider = services.BuildServiceProvider();
+        var jobs = new ImportJobScheduler(TimeProvider.System);
+        using var worker = new ImportJobWorker(
+            jobs, provider.GetRequiredService<IServiceScopeFactory>(), NullLogger<ImportJobWorker>.Instance);
+
+        // The second import finds it there already and is no addition.
+        for (var i = 0; i < 2; i++)
+        {
+            var job = jobs.EnqueueRecipe(TestData.ValidUrl);
+            await worker.RunJobAsync(job.Id, CancellationToken.None);
+            Assert.Equal(ImportJobState.Succeeded, jobs.Find(job.Id)!.State);
+        }
+
+        if (!full)
+        {
+            Assert.Equal(("gratin", "Gratin"), Assert.Single(home.History.Recent(DateTimeOffset.UtcNow)) is var note ? (note.RecipeId, note.Title) : default);
+        }
+    }
+
     [Fact]
     public async Task RunJob_ForwardsProgressIntoJob()
     {

@@ -11,8 +11,9 @@ namespace DAOlicious.Web.Operations;
 /// </summary>
 /// <param name="filePath">The JSON file; a missing or broken file starts empty.</param>
 /// <param name="availableBytes">Reads the available memory, null where the system does not say.</param>
+/// <param name="use">Reads what holds the memory. Only asked for a low under the warning mark, it looks at every process.</param>
 /// <param name="time">Clock for the hour of a reading.</param>
-public sealed class MemoryLows(string filePath, Func<long?> availableBytes, TimeProvider time) : BackgroundService
+public sealed class MemoryLows(string filePath, Func<long?> availableBytes, Func<MemoryUse> use, TimeProvider time) : BackgroundService
 {
     /// <summary>Below this a warning is due: twice what <see cref="MemoryGuard"/> stops an import at.</summary>
     public const long WarnBelowBytes = 2 * MemoryGuard.MinAvailableBytes;
@@ -49,6 +50,25 @@ public sealed class MemoryLows(string filePath, Func<long?> availableBytes, Time
         }
     }
 
+    /// <summary>
+    /// The lowest moment of each hour that went under <see cref="WarnBelowBytes"/>, newest first,
+    /// with what held the memory then.
+    /// </summary>
+    public IReadOnlyList<MemoryLow> Warnings()
+    {
+        lock (_gate)
+        {
+            DropOld();
+            return
+            [
+                .. _hours
+                    .Where(static h => h.Bytes < WarnBelowBytes)
+                    .OrderByDescending(static h => h.Hour)
+                    .Select(static h => new MemoryLow(h.LowestAt, h.Bytes, h.Use)),
+            ];
+        }
+    }
+
     /// <summary>Takes one reading.</summary>
     public void Read()
     {
@@ -70,7 +90,12 @@ public sealed class MemoryLows(string filePath, Func<long?> availableBytes, Time
                 return;
             }
 
-            var next = new HourLow(hour, Math.Min(bytes, known.Bytes), warns ? now : known.WarningAt);
+            var next = known with { WarningAt = warns ? now : known.WarningAt };
+            if (bytes < known.Bytes)
+            {
+                next = next with { Bytes = bytes, LowestAt = now, Use = bytes < WarnBelowBytes ? use() : null };
+            }
+
             if (at < 0)
             {
                 _hours.Add(next);
@@ -104,5 +129,13 @@ public sealed class MemoryLows(string filePath, Func<long?> availableBytes, Time
 
     private void DropOld() => _ = _hours.RemoveAll(h => time.GetUtcNow() - h.Hour > Kept);
 
-    private sealed record HourLow(DateTimeOffset Hour, long Bytes, DateTimeOffset? WarningAt);
+    /// <summary>The last two are missing in files written before they were stored.</summary>
+    private sealed record HourLow(
+        DateTimeOffset Hour, long Bytes, DateTimeOffset? WarningAt, DateTimeOffset? LowestAt = null, MemoryUse? Use = null);
 }
+
+/// <summary>One low under the warning mark (<see cref="MemoryLows.Warnings"/>).</summary>
+/// <param name="At">Null for a low stored by an older version, like <paramref name="Use"/>.</param>
+/// <param name="AvailableBytes">What was left.</param>
+/// <param name="Use">What held the rest.</param>
+public sealed record MemoryLow(DateTimeOffset? At, long AvailableBytes, MemoryUse? Use);

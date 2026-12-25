@@ -7,6 +7,12 @@ test('History: a recipe on the list is undone and put back from its row', async 
   await page.goto('/shopping');
   await formPost(page)('/shopping/recipes', { recipeId: 'yellow-pasta-cremefraiche' });
 
+  // The way in while scanning, and back again.
+  await page.goto('/scan');
+  await page.getByRole('link', { name: /^Verlauf, zuletzt: / }).click();
+  await expect(page).toHaveURL(/\/history\?from=scan$/);
+  await expect(page.locator('.back-link')).toHaveAttribute('href', '/scan');
+
   await page.goto('/history');
   const id = await page.locator('[data-history="RecipeOnList"]').first().getAttribute('id');
   const row = page.locator(`[id="${id}"]`);

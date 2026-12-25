@@ -5,7 +5,7 @@ when, by whom, with an undo on each row. It is there for corrections after the m
 nobody has to watch for one.
 
 1. **What is noted.** A new recipe, a recipe or a week put on the shopping list, bought lines moved
-   home, a scan, a receipt (prices and what the app learned from it), what cooking took out of the
+   home, a scanned product put into the pantry, a receipt (prices and what the app learned from it), what cooking took out of the
    pantry, a line the app put on the list by itself, a meal from a photo. A line typed by hand is
    not: it is visible where it was typed, and has its own delete.
 2. **Ways in.** The last thing as a small picture beside the shutter on the camera page
@@ -19,19 +19,22 @@ nobody has to watch for one.
    at home, which several entries add to, only the entry's own amount goes. What a person changed
    since stays. A food that stays at
    home does not come back on the list as well.
-   Before the undo there is only a pencil where nothing can be undone any more; what stayed is
-   named after it.
+   Where nothing can be undone any more, the row says "Changed since" instead of offering it; what
+   stayed is named after the undo.
 5. **Undone is not gone.** An undone entry stays in the list and can be put back: exactly what the
-   undo had taken.
+   undo had taken, as it was right before. An open line does not come back when the same recipe or
+   item came onto the list again meanwhile, so nothing is bought twice.
 6. **Recipes** go to the trash (ADR 0013), so putting one back works for its seven days. Once the
-   household planned, rated, annotated or rewrote the recipe, only its own page deletes it. Reading
+   household planned, rated, annotated or rewrote the recipe, or has it on the shopping list, only its
+   own page deletes it. Reading
    a recipe again that is already there is not noted.
 7. **Private stays private.** The file never says what somebody ate, only which diary entry it was;
    the title is read from the diary. Only who may see that diary (ADR 0025) sees the row. A deleted
    person takes their rows along. A removed meal can be put back until the server restarts, because
-   what someone deleted must not stay on the disk.
-8. **One walk, one entry.** Writes with the same `group` join: a camera left open brings one row for
-   the whole trip. After an undo, a new entry starts.
+   what someone deleted must not stay on the disk. "Download everything" leaves the file out: it
+   would tell whose meals were added when.
+8. **Joined writes.** `Record` can join writes with the same `group` into one entry, until that one is
+   undone. No feature uses it yet; it is there for a camera that stays open during a whole trip.
 9. **Undoing teaches.** Taking back a receipt also forgets which product and which text it had
    assigned, so the next receipt does not repeat the mistake, and what it noted as bought on its
    day ([restock.md](restock.md) point 7). Taking back a line the app put on the list by itself
@@ -43,7 +46,8 @@ Opened from the camera page, the way back leads there (`?from=scan`).
 
 **Pictures before words.** A row shows the recipe's photo or up to four drawn foods
 (`<HistoryPicture>`), a symbol with a count for what happened, and the undo as a symbol. The
-sentence behind each symbol is there for screen readers only. The drawings are the ones the ingest
+sentence behind each symbol is there for screen readers only. "Changed since" and what stayed are
+words: no symbol says that by itself. The drawings are the ones the ingest
 stamped (`IRecipeQuery.IngredientIcons`); a food no recipe has goes without.
 
 `POST /history/undo` and `/history/redo` take `id` and optionally `back`; a message with an undo

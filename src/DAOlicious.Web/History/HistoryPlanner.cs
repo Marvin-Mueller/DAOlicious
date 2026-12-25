@@ -23,17 +23,17 @@ internal sealed class HistoryPlanner(IReadOnlyList<IHistoryRows> stores, IReadOn
     {
         List<HistoryChange> rows = [];
         List<(string Store, string Key, string Name)> kept = [];
-        var back = entry.IsUndone;
-        var moved = entry.Move?.Rows.Select(r => (r.Store, r.Key)).ToHashSet() ?? [];
-        foreach (var group in entry.Changes.GroupBy(c => (c.Store, c.Key)))
+        // Putting back reverses the undo itself, so a row comes back as it was right before it.
+        var steps = entry.Move is { Undone: true } undo ? undo.Rows : entry.Changes;
+        foreach (var group in steps.GroupBy(c => (c.Store, c.Key)))
         {
-            if (!_stores.TryGetValue(group.Key.Store, out var store) || (back && !moved.Contains(group.Key)))
+            if (!_stores.TryGetValue(group.Key.Store, out var store))
             {
                 continue;
             }
 
             var before = Current(store).TryGetValue(group.Key.Key, out var there) ? there : (JsonElement?)null;
-            if (TryRun(store, back ? group : group.Reverse(), back, before, _latest.Value.GetValueOrDefault(group.Key), out var after))
+            if (TryReverse(store, group.Reverse(), before, _latest.Value.GetValueOrDefault(group.Key), out var after))
             {
                 rows.Add(new HistoryChange(store.Name, group.Key.Key, before, after, now));
             }
@@ -46,8 +46,15 @@ internal sealed class HistoryPlanner(IReadOnlyList<IHistoryRows> stores, IReadOn
         // A food that stays in one place must not come back in the other as well: put away, then half
         // eaten, it is at home and no longer on the list.
         var stays = kept.Select(k => k.Name).ToHashSet(StringComparer.OrdinalIgnoreCase);
-        _ = rows.RemoveAll(r => r is { Before: null, After: not null } && stays.Contains(NameOf(r)));
+        _ = rows.RemoveAll(r => r is { Before: null, After: { } row } && (stays.Contains(NameOf(r)) || IsTwice(entry, r.Store, row)));
         return new HistoryPlan(rows, [.. kept.Select(k => k.Name).Where(n => n.Length > 0).Distinct(StringComparer.OrdinalIgnoreCase)]);
+    }
+
+    /// <summary>Whether the store got the same again meanwhile, by anything but this entry.</summary>
+    private bool IsTwice(HistoryEntry entry, string store, JsonElement row)
+    {
+        var own = entry.Changes.Where(c => c.Store == store).Select(c => c.Key).ToHashSet(StringComparer.Ordinal);
+        return _stores[store].IsTwice(row, Current(_stores[store]).Where(r => !own.Contains(r.Key)).Select(r => r.Value));
     }
 
     /// <summary>The name of the food a row is about.</summary>
@@ -57,14 +64,13 @@ internal sealed class HistoryPlanner(IReadOnlyList<IHistoryRows> stores, IReadOn
             ? name.GetString() ?? ""
             : "";
 
-    private static bool TryRun(
-        IHistoryRows store, IEnumerable<HistoryChange> changes, bool back, JsonElement? current, JsonElement? latest, out JsonElement? row)
+    private static bool TryReverse(
+        IHistoryRows store, IEnumerable<HistoryChange> newestFirst, JsonElement? current, JsonElement? latest, out JsonElement? row)
     {
         row = current;
-        foreach (var change in changes)
+        foreach (var change in newestFirst)
         {
-            var (from, to) = back ? (change.Before, change.After) : (change.After, change.Before);
-            if (!store.TryMove(row, from, to, latest, out row))
+            if (!store.TryMove(row, change.After, change.Before, latest, out row))
             {
                 return false;
             }
