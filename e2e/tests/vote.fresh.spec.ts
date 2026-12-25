@@ -236,18 +236,38 @@ test('Vote: swap a candidate through the pick mode and share the link', async ({
 test('Today card: "Gekocht" logs today\'s dish in the diary', async ({ page, context, baseURL }) => {
   await context.addCookies([{ name: 'dao-fuer', value: 'standard', url: baseURL! }]);
 
+  // Every motion of a logged state and every roll of the meal count.
+  await page.addInitScript(() => {
+    const w = window as unknown as { moved: string[] };
+    w.moved = [];
+    document.addEventListener('animationstart', e => {
+      const el = e.target as Element;
+      if (el.closest('.today-card__logged') || e.animationName === 'count-in') w.moved.push(e.animationName);
+    });
+  });
+  const moved = () => page.evaluate(() => (window as unknown as { moved: string[] }).moved);
+  const twoFrames = () => page.evaluate(() => new Promise<void>(done => requestAnimationFrame(() => requestAnimationFrame(() => done()))));
+
   const gratin = '/recipe/yellow-kartoffelgratin';
+  const lunch = '/recipe/green-haehnchen-reis';
+  let today = '';
+  const plan = async (recipe: string, meal: string) => {
+    await page.goto(recipe);
+    await page.locator('.section-dock [data-tour="plan"]').click();
+    const day = page.locator('form[action="/week/plan"] select[name=day]');
+    today = (await day.locator('option').first().getAttribute('value'))!;
+    await day.selectOption(today);
+    await page.locator('form[action="/week/plan"] select[name=meal]').selectOption(meal);
+    await afterPost(page, () => page.locator('form[action="/week/plan"] button[type=submit]').click());
+  };
+  await plan(lunch, 'Lunch');
+  await plan(gratin, 'Dinner');
   await page.goto(gratin);
   const title = (await page.locator('h1').first().innerText()).trim();
-  await page.locator('.section-dock [data-tour="plan"]').click();
-  const day = page.locator('form[action="/week/plan"] select[name=day]');
-  const today = (await day.locator('option').first().getAttribute('value'))!;
-  await day.selectOption(today);
-  await page.locator('form[action="/week/plan"] select[name=meal]').selectOption('Dinner');
-  await afterPost(page, () => page.locator('form[action="/week/plan"] button[type=submit]').click());
 
   await page.goto('/');
-  const row = page.getByTestId('today-card').locator('.today-card__lead, .today-card__row', { has: page.locator(`a[href="${gratin}"]`) });
+  const rowOf = (recipe: string) => page.getByTestId('today-card').locator('.today-card__lead, .today-card__row', { has: page.locator(`a[href="${recipe}"]`) });
+  const row = rowOf(gratin);
   const cooked = row.getByTestId('today-cooked');
   await expect(cooked).toHaveText('Gekocht');
   await expectNoHorizontalScroll(page);
@@ -255,20 +275,48 @@ test('Today card: "Gekocht" logs today\'s dish in the diary', async ({ page, con
   await afterPost(page, () => cooked.click());
   await expect(row.getByTestId('today-logged')).toHaveText('Im Tagebuch');
   await expect(row.getByTestId('today-cooked')).toHaveCount(0);
+  await expect.poll(moved).toContain('check-draw');
+  await expect(page.locator('[data-just-logged]')).toHaveCount(0);
   // The dish stays reachable: its row, or the photo on top when it has one (docs/features/redesign.md).
   await expect(page.getByTestId('today-card').locator(`a[href="${gratin}"]:visible`).first()).toBeVisible();
   await expectNoHorizontalScroll(page);
 
+  // A page that opens with the dish logged stands still.
+  await page.goto('/');
+  await expect(row.getByTestId('today-logged')).toBeVisible();
+  await twoFrames();
+  expect(await moved()).toEqual([]);
+
+  // The next dish draws its own mark, and the meals in the diary row roll on.
+  await afterPost(page, () => rowOf(lunch).getByTestId('today-cooked').click());
+  await expect(rowOf(lunch).getByTestId('today-logged')).toBeVisible();
+  await expect.poll(async () => [...new Set(await moved())].sort()).toEqual(['check-draw', 'count-in']);
+  await expect(page.locator('[data-just-logged]')).toHaveCount(0);
+
   await row.getByTestId('today-logged').click();
   await expect(page.locator('.diary-item__title', { hasText: title }).first()).toBeVisible();
 
-  // Tidy up: remove the dinner again (the diary entry stays, like a meal a person logged).
+  // Tidy up: remove both dishes again (the diary entries stay, like meals a person logged).
   await page.goto(`/week?from=${today}`);
-  const meal = page
-    .locator('.plan-day', { has: page.locator(`a[href*="day=${today}"]`) })
-    .locator('.plan-meal', { has: page.locator(`a[href="${gratin}"]`) });
-  await afterPost(page, () => removeMeal(meal));
-  await expect(meal).toHaveCount(0);
+  for (const recipe of [gratin, lunch]) {
+    const meal = page
+      .locator('.plan-day', { has: page.locator(`a[href*="day=${today}"]`) })
+      .locator('.plan-meal', { has: page.locator(`a[href="${recipe}"]`) });
+    await afterPost(page, () => removeMeal(meal));
+    await expect(meal).toHaveCount(0);
+  }
+});
+
+test('Today card: with reduced motion the logged state fades in', async ({ page, context, baseURL }) => {
+  await context.addCookies([{ name: 'dao-fuer', value: 'standard', url: baseURL! }]);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  // The mark is set by hand: which motion it gets is the question here, not the tap.
+  const names = await page.evaluate(() => {
+    document.body.insertAdjacentHTML('beforeend', '<a class="today-card__logged" data-just-logged><svg class="icon"></svg></a>');
+    return getComputedStyle(document.querySelector('[data-just-logged] .icon')!).animationName;
+  });
+  expect(names).toBe('instant-fade');
 });
 
 test('Help explains how choosing together works', async ({ page }) => {

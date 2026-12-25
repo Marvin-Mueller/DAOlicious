@@ -15,11 +15,11 @@ public static class FeatureAreaEndpoints
     /// <summary>Target of "Show everything".</summary>
     public const string AllPath = "/profile/areas/all";
 
-    /// <summary>Set by js/app.js for the moment a page refreshes itself.</summary>
-    public const string RefreshCookie = "dao-refresh";
-
     /// <summary>Form field of one switched-on area (repeated).</summary>
     public const string Field = "area";
+
+    /// <summary>Hidden form field of one area that waits (repeated): its switch is open, but not switched off.</summary>
+    public const string WaitedField = "waited";
 
     /// <summary>
     /// Hidden form field that says the area switches were part of the form, so a form with
@@ -35,7 +35,7 @@ public static class FeatureAreaEndpoints
         {
             if (form.ContainsKey(Marker))
             {
-                areas.Save(FeatureAreaChoice.FromForm(form[Field]));
+                areas.Save(FeatureAreaChoice.FromForm(form[Field]), FeatureAreaChoice.Named(form[WaitedField]));
             }
 
             return Results.LocalRedirect(Path);
@@ -47,20 +47,4 @@ public static class FeatureAreaEndpoints
         });
         return app;
     }
-
-    /// <summary>
-    /// Middleware for the start page: opening it lets the next part of the app join a new
-    /// household (<see cref="FeatureAreaStore.Advance"/>), before the page and its stamp are made. Not
-    /// when the open page refreshes itself, so nothing appears under somebody's eyes.
-    /// </summary>
-    public static IApplicationBuilder UseSettlingIn(this IApplicationBuilder app) =>
-        app.Use(async (ctx, next) =>
-        {
-            if (HttpMethods.IsGet(ctx.Request.Method) && ctx.Request.Path == "/" && !ctx.Request.Cookies.ContainsKey(RefreshCookie))
-            {
-                ctx.RequestServices.GetRequiredService<FeatureAreaStore>().Advance();
-            }
-
-            await next(ctx).ConfigureAwait(false);
-        });
 }

@@ -16,6 +16,17 @@ test('A new household starts with the core, and one tap shows everything', async
   await expect(setup).toHaveCount(0);
   await expect(tabs).toHaveText(['Heute', 'Rezepte', 'Einkauf']);
 
+  // A cooked dish makes the diary ready, but it joins overnight: nothing appears while the app is
+  // in use, although the service worker fetches the start page again after every tap.
+  await page.goto('/recipe/green-haehnchen-reis');
+  await page.waitForFunction(() => navigator.serviceWorker.controller !== null);
+  await page.locator('#vertragen > summary, #vertragen summary').first().click();
+  await afterPost(page, () => page.locator('#vertragen .tried__quick button[value="true"]').click());
+  await page.goto('/recipes');
+  await page.waitForTimeout(2500); // longer than renewStart in sw.js waits, plus its fetch
+  await expect(tabs).toHaveText(['Heute', 'Rezepte', 'Einkauf']);
+  await page.goto('/');
+
   // The allergy card protects, so it never waits; the diary does.
   await expect(page.locator('[data-tour="nav-eating-out"]')).toBeVisible();
   await expect(page.locator('[data-tour="nav-diary"]')).toHaveCount(0);

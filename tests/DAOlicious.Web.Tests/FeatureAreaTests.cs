@@ -163,8 +163,7 @@ public sealed class FeatureAreaTests : IDisposable
     [Fact]
     public async Task SettlingIn_ShowsTheCore_AndOneTapShowsEverything()
     {
-        var settling = new FeatureAreaStore(new HouseholdFolder(_dir)) { IsNew = () => true, Today = () => new(2026, 1, 5) };
-        settling.Advance();
+        new FeatureAreaStore(new HouseholdFolder(_dir)) { Today = () => DateOnly.FromDateTime(DateTime.UtcNow) }.Start();
 
         var html = await Get("/");
         Assert.Contains("data-tour=\"nav-shopping\"", html, StringComparison.Ordinal);

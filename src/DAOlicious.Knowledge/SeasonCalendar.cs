@@ -60,7 +60,7 @@ public sealed class SeasonCalendar
     [
         "tk", "tiefgekuehlt", "tiefgefroren", "gefroren", "gefrorene", "gefrorenen", "gefrorener",
         "getrocknet", "getrocknete", "getrockneten", "getrockneter", "gemahlen", "gemahlene", "gemahlener",
-        "pulver", "dose", "dosen", "glas", "eingelegt", "eingelegte", "eingelegten", "konserve", "konserven",
+        "pulver", "dose", "dosen", "buechse", "buechsen", "glas", "eingelegt", "eingelegte", "eingelegten", "konserve", "konserven",
         "passiert", "passierte", "passierten", "pueree", "mark", "saft", "konfituere", "marmelade", "sirup",
         "gedoerrt", "gedoerrte", "kompott",
     ];

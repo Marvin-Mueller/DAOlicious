@@ -133,7 +133,7 @@ else
         <details class="section shop-done" open="@(NotedPrices is not null)">
             <summary class="shop-done__summary">@T["Shopping.Done", _done.Count]<Icon Name="chevron-down" Class="shop-done__chevron" /></summary>
             <ShopLines Lines="_done" Line="LineRow" Label="@T["Shopping.DoneList"]" />
-            <AreaGate Area="DAOlicious.Web.Household.FeatureArea.Budget"><ShopPrices Lines="_done" Prices="_prices" TripMarket="@_trip?.Name" /></AreaGate>
+            <AreaGate Area="DAOlicious.Web.Household.FeatureArea.Budget" WayIn><ShopPrices Lines="_done" Prices="_prices" TripMarket="@_trip?.Name" /></AreaGate>
             <ShopDoneActions />
         </details>
     }

@@ -84,7 +84,6 @@ _ = app.UseGuestHousehold();
 _ = app.UseHttpsRedirection();
 _ = app.UseUiLanguage();
 _ = app.UseNewsBaseline();
-_ = app.UseSettlingIn();
 _ = app.UseAntiforgery();
 _ = app.UseJourneyTaking();
 // The data stamp on every page (ADR 0089): after the access gate, so it is the household's own.

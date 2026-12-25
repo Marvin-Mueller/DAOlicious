@@ -91,15 +91,10 @@
         <p class="hint">@PlanDates.Relative(Day, Today, T). @T["Guests.Sheet.Hint"]</p>
         @if (NewLink is { } link)
         {
-            @* Shown once: only the hash is stored, so a later "new link" makes a new token. *@
-            <label for="@($"{SheetId}-link")" class="field__label">@T["Guests.Link"]</label>
-            <input id="@($"{SheetId}-link")" class="input access-secret" data-live-hold readonly value="@link" data-testid="guest-link" />
-            <p class="hint">@T["Guests.Link.Hint"]</p>
-            <div class="sheet__actions" data-share-from="@($"{SheetId}-link")" data-share-title="@T["Guests.Link.ShareTitle"]">
-                <button type="button" class="btn btn--primary" data-share hidden><Icon Name="share" />@T["Shopping.Share.Apps"]</button>
-                <button type="button" class="btn btn--secondary" data-copy hidden><Icon Name="copy" />@T["Guests.Link.Copy"]</button>
-                <p class="hint" role="status" data-copy-status="@T["Guests.Link.Copied"]"></p>
-            </div>
+            @* A later "new link" makes a new token. *@
+            <LinkOnce Id="@($"{SheetId}-link")" Label="@T["Guests.Link"]" Url="@link" ShareTitle="@T["Guests.Link.ShareTitle"]" TestId="guest-link">
+                <p class="hint">@T["Guests.Link.Hint"]</p>
+            </LinkOnce>
         }
         else
         {

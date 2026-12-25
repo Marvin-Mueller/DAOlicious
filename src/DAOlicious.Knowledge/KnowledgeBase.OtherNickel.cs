@@ -55,7 +55,7 @@ public sealed partial class KnowledgeBase
         other.Key.StartsWith(source.Key, StringComparison.Ordinal)
         || source.Key.StartsWith(other.Key, StringComparison.Ordinal)
         || (other.Contains & source.Contains).HasFlag(FoodTraits.Buckwheat)
-        || other.Key is "dose" or "dosen" or "konserve"
+        || other.Key is "dose" or "dosen" or "buechse" or "buechsen" or "konserve"
         || (other.Key is "soja" or "sojabohne" && source.Contains.HasFlag(FoodTraits.Soy))
         || (other.Key == "vollkorn" && IsNickelGrain(source))
         || (source.Key == "vollkorn" && IsNickelGrain(other));

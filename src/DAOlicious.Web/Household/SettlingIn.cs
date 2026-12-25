@@ -49,9 +49,6 @@ public sealed record SettlingRule(SettlingPart Part, FeatureArea? Area, int? Dis
 
     /// <summary>The rule of an area, or null when the area is there from the start.</summary>
     public static SettlingRule? Of(FeatureArea area) => All.FirstOrDefault(r => r.Area == area);
-
-    /// <summary>True once the part joins by itself.</summary>
-    public bool IsReady(int dishes, int days) => dishes >= Dishes || days >= Days;
 }
 
 /// <summary>What a household has done so far, as far as the rules ask for it.</summary>
@@ -63,20 +60,23 @@ public sealed record SettlingTraces(int Dishes, IReadOnlyCollection<SettlingPart
     public static SettlingTraces None { get; } = new(0, []);
 }
 
-/// <summary>A part that has joined.</summary>
+/// <summary>A part that has joined, or joins on a day to come.</summary>
 /// <param name="Part">Name of the <see cref="SettlingPart"/>; unknown names are ignored.</param>
-/// <param name="On">The day it joined.</param>
+/// <param name="On">The first day it shows.</param>
 /// <param name="ByItself">True when the app brought it, false when the household used it or asked for it.</param>
 public sealed record JoinedPart(string Part, DateOnly On, bool ByItself = false);
 
 /// <summary>
-/// A household that is still settling in: since when, and what has joined. Pure rules; kept with
+/// A household that is still settling in: since when, and what joins when. Pure rules; kept with
 /// the areas in <c>feature-areas.json</c>. A household without this record sees everything.
 /// </summary>
 /// <param name="Since">The household's first day.</param>
-/// <param name="Joined">What has joined so far.</param>
+/// <param name="Joined">What has joined so far and, in the stored record, what joins next.</param>
 public sealed record SettlingIn(DateOnly Since, IReadOnlyList<JoinedPart> Joined)
 {
+    /// <summary>What shows on this day: without the parts whose day is still to come.</summary>
+    public SettlingIn AsOf(DateOnly day) => Joined.All(j => j.On <= day) ? this : this with { Joined = [.. Joined.Where(j => j.On <= day)] };
+
     /// <summary>True while the part has not joined yet.</summary>
     public bool Waits(SettlingPart part) => Joined.All(j => j.Part != part.ToString());
 
@@ -91,24 +91,37 @@ public sealed record SettlingIn(DateOnly Since, IReadOnlyList<JoinedPart> Joined
     public SettlingPart? NewOn(DateOnly day) =>
         Joined.LastOrDefault(j => j.ByItself && j.On == day) is { } joined && Enum.TryParse<SettlingPart>(joined.Part, out var part) ? part : null;
 
-    /// <summary>With these parts joined; those already there keep their day.</summary>
-    public SettlingIn With(IEnumerable<SettlingPart> parts, DateOnly on, bool byItself = false)
+    /// <summary>With these parts there from today on, because the household uses or wants them; those already there keep their day.</summary>
+    public SettlingIn With(IEnumerable<SettlingPart> parts, DateOnly today)
     {
-        var added = parts.Distinct().Where(Waits).Select(p => new JoinedPart(p.ToString(), on, byItself)).ToList();
-        return added.Count == 0 ? this : this with { Joined = [.. Joined, .. added] };
+        var shown = AsOf(today);
+        var added = parts.Distinct().Where(shown.Waits).Select(p => new JoinedPart(p.ToString(), today)).ToList();
+        return added.Count == 0
+            ? this
+            : this with { Joined = [.. Joined.Where(j => added.TrueForAll(a => a.Part != j.Part)), .. added] };
     }
 
     /// <summary>
-    /// What joins when the start page is opened on <paramref name="today"/>: everything the
-    /// household already uses, and at most one part a day by itself, never on the first day.
+    /// Notes what joins: what the household uses, today; what its cooking makes ready, tomorrow at the
+    /// earliest; what its days make ready, today. By itself at most one part a day, never on the first
+    /// day. So nothing the household does not ask for appears in the middle of a day, whoever looks
+    /// and however often this runs. Returns this very record when nothing is new.
     /// </summary>
     public SettlingIn Advance(SettlingTraces traces, DateOnly today)
     {
         ArgumentNullException.ThrowIfNull(traces);
         var now = With(traces.Used, today);
-        var last = now.Joined.Where(j => j.ByItself).Select(j => j.On).DefaultIfEmpty(Since).Max();
-        var next = today <= last ? null
-            : SettlingRule.All.FirstOrDefault(r => now.Waits(r.Part) && r.IsReady(traces.Dishes, today.DayNumber - Since.DayNumber));
-        return next is null ? now : now.With([next.Part], today, byItself: true);
+        foreach (var rule in SettlingRule.All)
+        {
+            var byDays = today.DayNumber - Since.DayNumber >= rule.Days;
+            if (now.Waits(rule.Part) && (byDays || traces.Dishes >= rule.Dishes))
+            {
+                var next = now.Joined.Where(j => j.ByItself).Select(j => j.On).DefaultIfEmpty(Since).Max().AddDays(1);
+                var ready = byDays ? today : today.AddDays(1);
+                now = now with { Joined = [.. now.Joined, new(rule.Part.ToString(), next > ready ? next : ready, ByItself: true)] };
+            }
+        }
+
+        return now;
     }
 }

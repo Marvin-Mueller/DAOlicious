@@ -1,0 +1,292 @@
+@page "/host/{Token}"
+@layout AuthLayout
+@attribute [Microsoft.AspNetCore.Authorization.AllowAnonymous]
+@using DAOlicious.Data
+@using DAOlicious.Domain
+@using DAOlicious.Web.EatingOut
+@using DAOlicious.Web.Guests
+@using DAOlicious.Web.Household
+@using DAOlicious.Web.Import
+@using DAOlicious.Web.Planning
+@using DAOlicious.Web.Recipes
+@inject HouseholdRegistry Households
+@inject AudienceResolver Audiences
+@inject IImportJobScheduler Jobs
+
+@* For whoever cooks for the household (docs/features/host-guide.md, ADR 0092): open without an
+   account, so it names nobody, says nothing of who has what, and its title and head stay neutral
+   for link previews. *@
+<PageTitle>@T["Page.Title", T["Host.Title"]]</PageTitle>
+<HeadContent>
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="referrer" content="no-referrer" />
+    <link rel="stylesheet" href="@Assets["css/pages/host-guide.css"]" />
+</HeadContent>
+
+<div class="narrow host">
+@if (_day is not { } day)
+{
+    <header class="page-header">
+        <h1 class="page-title">@T["Host.Over"]</h1>
+    </header>
+    <p class="hint">@T["Host.Over.Text"]</p>
+}
+else
+{
+    <header class="page-header">
+        <h1 class="page-title">@T["Host.Title"]</h1>
+        <p class="page-subtitle">@PlanDates.Relative(day, Audiences.Today(), T)</p>
+    </header>
+
+    <section id="@HostGuideEndpoints.CheckAnchor" class="section" aria-labelledby="host-check">
+        <h2 id="host-check" class="section__title">@T["Host.Check"]</h2>
+        <form method="post" data-enhance action="@($"{HostGuideEndpoints.PageUrl(Token)}/check")" class="host__check">
+            <AntiforgeryToken />
+            <textarea name="text" class="input host__field @(_answers.Count > 0 ? "host__field--checked" : null)" rows="1" maxlength="@HostCheck.MaxText" required
+                      aria-labelledby="host-check" placeholder="@T["Host.Check.Placeholder"]">@(_typed ?? Name)</textarea>
+            <button type="submit" class="btn btn--primary">@T["Host.Check.Button"]</button>
+        </form>
+        <div class="@(List is null ? null : "host__result")" aria-live="polite" data-autorefresh="@(_waiting ? "2000" : null)">
+            @if (_waiting)
+            {
+                <p class="hint">@T["Host.Check.Waiting"]</p>
+                <noscript><p><a href="">@T["Status.Reload"]</a></p></noscript>
+            }
+            else if (_problem is { } problem)
+            {
+                <Notice Kind="info">@problem</Notice>
+            }
+            else
+            {
+                @* What an answer cannot settle: whoever only uses the field must not miss it. *@
+                @foreach (var note in _notes)
+                {
+                    <p class="host__note"><Icon Name="alert" /><strong>@note</strong></p>
+                }
+            }
+            @foreach (var answer in _answers)
+            {
+                <div class="verdict-panel verdict-panel--@VerdictText.Tone(answer.Verdict) host__answer">
+                    <VerdictBadge Verdict="answer.Verdict" Uncertain="answer.Unchecked" />
+                    @if (answer.Source is { } source)
+                    {
+                        <a href="@source.OriginalString" target="_blank" rel="noopener noreferrer">@answer.Title <Icon Name="external" /></a>
+                    }
+                    else if (answer.Title is { } title)
+                    {
+                        <p>@title</p>
+                    }
+                    <HostChanges Changes="answer.Changes" Fresh="answer.Fresh" Open="answer.Open" NoWay="answer.Verdict == Verdict.Red" />
+                </div>
+            }
+        </div>
+    </section>
+
+    @if (_avoid.Count + _own.Count + _dislikes.Count > 0)
+    {
+        <details class="label-words">
+            <summary class="label-words__summary"><Icon Name="shield" /><span>@T["Host.Avoid"]</span><Icon Name="chevron-down" /></summary>
+            <ul class="host__tips">
+                @foreach (var line in _avoid)
+                {
+                    <li>
+                        @line.Text
+                        @if (line.Traces is { } traces)
+                        {
+                            <strong class="host__own-line">@traces</strong>
+                        }
+                    </li>
+                }
+                @if (_own.Count > 0)
+                {
+                    <li>@string.Join(", ", _own)</li>
+                }
+                @if (_dislikes.Count > 0)
+                {
+                    <li><strong>@T["Host.Dislikes"]</strong> @string.Join(", ", _dislikes)</li>
+                }
+            </ul>
+        </details>
+    }
+
+    @if (_courses.Count > 0)
+    {
+        <details class="label-words">
+            <summary class="label-words__summary"><Icon Name="book" /><span>@T["Host.Dishes"]</span><Icon Name="chevron-down" /></summary>
+            @foreach (var course in _courses)
+            {
+                <h3 class="host__course">@CourseName(course.Course)</h3>
+                <ul class="list">
+                    @foreach (var dish in course.Dishes)
+                    {
+                        <li class="host__dish">
+                            <a href="@dish.Source.OriginalString" class="row row--compact" target="_blank" rel="noopener noreferrer">
+                                <span class="row__body">
+                                    <span class="row__title">@dish.Title</span>
+                                    <span class="row__meta">
+                                        <span>@dish.Website</span>
+                                        @if (dish.Minutes is { } minutes)
+                                        {
+                                            <span>@T.Minutes(minutes)</span>
+                                        }
+                                    </span>
+                                </span>
+                                <Icon Name="external" Class="row__chevron" />
+                            </a>
+                            <HostChanges Changes="dish.Changes" />
+                        </li>
+                    }
+                </ul>
+            }
+        </details>
+    }
+
+    @if (_tips.Count > 0)
+    {
+        <details class="label-words">
+            <summary class="label-words__summary"><Icon Name="info" /><span>@T["Host.Tips"]</span><Icon Name="chevron-down" /></summary>
+            <ul class="host__tips">
+                @foreach (var tip in _tips)
+                {
+                    <li>@tip</li>
+                }
+            </ul>
+        </details>
+    }
+
+    <CardLabelWords Party="_party" Language="_language" />
+
+    <p class="hint">@T["EatingOut.Hint"]</p>
+}
+    <p class="auth__alt"><a href="/privacy">@T["Privacy.Meta"]</a></p>
+</div>
+
+@code {
+    /// <summary>The secret of the link.</summary>
+    [Parameter] public string Token { get; set; } = "";
+
+    /// <summary>The food or dish to check.</summary>
+    [SupplyParameterFromQuery(Name = HostGuideEndpoints.NameParam)] private string? Name { get; set; }
+
+    /// <summary>The job that rates a typed list.</summary>
+    [SupplyParameterFromQuery(Name = HostGuideEndpoints.ListParam)] private string? List { get; set; }
+
+    /// <summary>Why a list was not taken.</summary>
+    [SupplyParameterFromQuery(Name = HostGuideEndpoints.ProblemParam)] private string? Problem { get; set; }
+
+    [CascadingParameter] private HttpContext? HttpContext { get; set; }
+
+    private DateOnly? _day;
+    private CardLanguage _language = null!;
+    private IReadOnlyList<IntoleranceSettings> _party = [];
+    private IReadOnlyList<KitchenCardLine> _avoid = [];
+    private IReadOnlyList<string> _own = [];
+    private IReadOnlyList<string> _dislikes = [];
+    private IReadOnlyList<string> _tips = [];
+    private IReadOnlyList<HostCourse> _courses = [];
+    private IReadOnlyList<HostAnswer> _answers = [];
+    private IReadOnlyList<string> _notes = [];
+    private string? _typed;
+    private bool _waiting;
+    private string? _problem;
+
+    protected override void OnParametersSet()
+    {
+        if (HttpContext is not { } ctx)
+        {
+            return;
+        }
+
+        GuestEndpoints.NoTrace(ctx);
+
+        // An unknown, ended or past link looks the same. The link says whose household this is, also
+        // for a visitor signed in to another one, so its stores are asked for only after the pin.
+        if (Households.OwnerOfHostLink(Token, Audiences.Today()) is not var (household, link))
+        {
+            return;
+        }
+
+        HouseholdRegistry.Pin(ctx, household);
+        if (HostGuide.PeopleOf(link, ctx.RequestServices.GetRequiredService<ProfileStore>()) is not { } people)
+        {
+            return;
+        }
+
+        _day = link.Day;
+        _party = [.. people.Select(p => p.Settings)];
+        _language = AllergyCardTemplates.Shared.Pick(null, T.Language.BaseLanguage);
+        _avoid = [.. KitchenCard.For(_party, _language).Avoid];
+        _own = HostGuide.Words(people.Select(p => p.Settings.NotTolerated));
+        _dislikes = HostGuide.Words(people.Select(p => p.Dislikes));
+        _tips = [.. HostGuide.Tips(people).Select(Tip)];
+        _courses = HostGuide.Dishes(
+            ctx.RequestServices.GetRequiredService<IRecipeQuery>(),
+            ctx.RequestServices.GetRequiredService<RecipeExtrasStore>().GetAll(), people, T, link.Id);
+        Answer(ctx.RequestServices, household, people);
+    }
+
+    private void Answer(IServiceProvider services, HouseholdStores household, IReadOnlyList<PersonProfile> people)
+    {
+        (_answers, _notes, _typed, _waiting, _problem) = ([], [], null, false, null);
+        if (Problem is null && List is null && Name is null)
+        {
+            return;
+        }
+
+        // Only once there is something to judge: the page asks again every two seconds while it waits.
+        var table = new Lazy<HostTable>(() => HostCheck.TableOf(people, services, T));
+        if (Problem is not null)
+        {
+            _problem = Problem == HostGuideEndpoints.UsedUp ? T["Host.Check.UsedUp"] : T["Host.Check.TooLong"];
+        }
+        else if (Guid.TryParse(List, out var id))
+        {
+            var job = Jobs.Find(id) is { Kind: ImportJobKind.HostList } found && found.IsFor(household.Id) ? found : null;
+            _waiting = job is { IsFinished: false };
+            _typed = household.Drafts.HostTextOf(job?.DraftId);
+            if (!_waiting && household.Drafts.HostListOf(job?.DraftId) is { } list)
+            {
+                _answers = Name is null
+                    ? [HostCheck.ForList(list, table.Value)]
+                    : HostCheck.ForRatedName(list, table.Value) is { } answer ? [answer] : [];
+                _problem = _answers.Count == 0 ? T["Host.Check.Unknown"] : null;
+            }
+            else
+            {
+                _problem = _waiting ? null : T["Host.Check.Failed"];
+            }
+        }
+        else if (!string.IsNullOrWhiteSpace(Name) && HostCheck.IsName(Name))
+        {
+            _answers = HostCheck.ForName(Name, services, table.Value);
+            _problem = _answers.Count == 0 ? T["Host.Check.Unknown"] : null;
+        }
+
+        if (_answers.Count > 0)
+        {
+            var traces = AllergyCard.Compose(_party).Where(i => i.TracesToo).Select(i => T[$"Trait.{i.Key["avoid.trait.".Length..]}"]).ToList();
+            _notes = [.. traces.Count > 0 ? [T["Host.Traces", string.Join(", ", traces)]] : Array.Empty<string>(),
+                .. table.Value.Unplaced.Count > 0 ? [T["Host.LookFor", string.Join(", ", table.Value.Unplaced)]] : Array.Empty<string>()];
+        }
+    }
+
+    private string CourseName(MenuCourse course) => course switch
+    {
+        MenuCourse.Starter => T["Tag.Starter"],
+        MenuCourse.Dessert => T["Tag.Dessert"],
+        _ => T["Tag.Main"],
+    };
+
+    /// <summary>What the card asks a restaurant is something the host decides alone: the same topics as advice.</summary>
+    private string Tip(string key) => key switch
+    {
+        AllergyCard.AskFishFresh => T["Host.Tip.FishFresh"],
+        AllergyCard.AskFreshlyCooked => T["Host.Tip.FreshlyCooked"],
+        AllergyCard.AskWineVinegar => T["Host.Tip.WineVinegar"],
+        AllergyCard.AskCreamButter => T["Host.Tip.CreamButter"],
+        AllergyCard.AskStock => T["Host.Tip.Stock"],
+        AllergyCard.AskSauce => T["Host.Tip.Sauce"],
+        AllergyCard.AskFryer => T["Host.Tip.Fryer"],
+        _ => T["Host.Tip.Separate"],
+    };
+}

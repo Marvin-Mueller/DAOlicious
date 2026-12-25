@@ -161,7 +161,5 @@ public sealed partial class AgentDemoHousehold(
         var alex = people.Save(null, "Alex", IntoleranceSettings.Default with { HistamineActive = true, LactoseActive = false });
         var sam = people.Save(null, "Sam", IntoleranceSettings.Default with { HistamineActive = false, LactoseActive = true });
         _ = demo.Groups.Save(null, "Haushalt", [alex.Id, sam.Id], isDefault: true);
-        // Checks look at every part of the app, not at a household's first days.
-        demo.Areas.ShowEverything();
     }
 }

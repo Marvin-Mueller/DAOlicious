@@ -27,6 +27,7 @@ public sealed class HouseholdStores
     /// folder. Household one keeps its drafts next to the recipe DB, where they always were.
     /// </param>
     /// <param name="zone">The household's time zone for its "today" (UTC when not given).</param>
+    /// <param name="logger">Where a restock line that could not be stored is reported.</param>
     public HouseholdStores(
         string id,
         HouseholdFolder folder,
@@ -34,7 +35,8 @@ public sealed class HouseholdStores
         string profilesFileName = "profiles.json",
         HouseholdRecipes? recipes = null,
         string? draftsRoot = null,
-        TimeZoneInfo? zone = null)
+        TimeZoneInfo? zone = null,
+        ILogger? logger = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(id);
         ArgumentNullException.ThrowIfNull(folder);
@@ -46,9 +48,14 @@ public sealed class HouseholdStores
         var gate = folder.Gate;
         var stamp = folder.Stamp;
         var local = zone ?? TimeZoneInfo.Utc;
+        DateOnly DayBefore(TimeSpan ago)
+        {
+            return DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(clock.GetUtcNow() - ago, local).DateTime);
+        }
+
         DateOnly Today()
         {
-            return DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(clock.GetUtcNow(), local).DateTime);
+            return DayBefore(TimeSpan.Zero);
         }
 
         People = new ProfileStore(folder.PathOf(profilesFileName), gate, Today, stamp);
@@ -58,23 +65,28 @@ public sealed class HouseholdStores
         Products = new ShoppingProductStore(folder);
         Checked = new CheckedProductStore(folder);
         Markets = new MarketStore(folder.PathOf(MarketStore.FileName), folder.PathOf(MarketStore.FavouritesFileName), gate, stamp);
+        Habits = new BuyingHabitStore(folder, DayBefore);
         // A new line starts at the market its item is usually bought at (48b, 11c's memory).
         ShoppingList = new ShoppingListStore(folder.PathOf(ShoppingListStore.FileName), gate, stamp)
         {
             UsualMarket = key => Products.UsualMarketId(key, Markets.Favourites()),
+            Habits = Habits,
+            RunningLow = () => Habits.Due(Pantry!.All(), Staples!.All()),
+            Offered = keys => Habits.Offered(keys, Pantry!.All()),
+            Logger = logger,
         };
         Aisles = new ShoppingAisleMemory(folder);
-        Staples = new StapleStore(folder);
-        Pantry = new PantryStore(folder, Staples, ShoppingList);
+        Staples = new StapleStore(folder) { Unmarked = Habits.Stop };
+        Pantry = new PantryStore(folder, Staples, ShoppingList, Habits);
         Diary = new DiaryStore(folder.PathOf(DiaryStore.FileName), gate, stamp);
         MealPlan = new MealPlanStore(folder);
         Votes = new DishVoteStore(folder);
         PlanSettings = new PlanSettingsStore(folder);
         Areas = new FeatureAreaStore(folder)
         {
-            IsNew = () => HouseholdSettling.IsNew(folder),
             Traces = () => HouseholdSettling.Traces(this),
             Today = Today,
+            Logger = logger,
         };
         Occasions = new OccasionStore(folder);
         SavedMenus = new SavedMenuStore(folder);
@@ -90,6 +102,7 @@ public sealed class HouseholdStores
         GuestInvites = new GuestInviteStore(folder.PathOf(GuestInviteStore.FileName), clock, gate, stamp);
         Menus = new MenuStore(folder.PathOf(MenuStore.FileName), gate, stamp);
         Restaurants = new RestaurantStore(folder);
+        HostGuides = new HostGuideStore(folder);
         SubstituteExperience = new SubstituteExperienceStore(folder.PathOf(SubstituteExperienceStore.FileName), gate, stamp);
         SubstitutePicks = new SubstitutePickStore(folder.PathOf(SubstitutePickStore.FileName), gate, stamp);
         Reminders = new Reminders.ReminderStore(folder);
@@ -116,6 +129,9 @@ public sealed class HouseholdStores
 
     /// <summary>Restaurants with what each person had there and how it went.</summary>
     public RestaurantStore Restaurants { get; }
+
+    /// <summary>Links for whoever cooks for the household (docs/features/host-guide.md).</summary>
+    public HostGuideStore HostGuides { get; }
 
     /// <summary>The household's id.</summary>
     public string Id { get; }
@@ -152,6 +168,9 @@ public sealed class HouseholdStores
 
     /// <summary>What is at home (pantry, docs/features/pantry.md).</summary>
     public PantryStore Pantry { get; }
+
+    /// <summary>What the household buys how often (docs/features/restock.md point 7).</summary>
+    public BuyingHabitStore Habits { get; }
 
     /// <summary>The household's staples.</summary>
     public StapleStore Staples { get; }

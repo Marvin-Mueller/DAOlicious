@@ -1,3 +1,4 @@
+using DAOlicious.Web.Household;
 using DAOlicious.Web.Accounts;
 using DAOlicious.Web.Pwa;
 using Microsoft.AspNetCore.DataProtection;
@@ -49,6 +50,7 @@ public sealed class DeviceLookTests : IDisposable
     {
         await using var factory = new LookFactory(_dir);
         using var client = factory.CreateClient();
+        factory.Services.GetRequiredService<HouseholdRegistry>().Home.Areas.ShowEverything();
         using var request = new HttpRequestMessage(HttpMethod.Get, "/week");
         if (cookie is not null)
         {
@@ -58,6 +60,17 @@ public sealed class DeviceLookTests : IDisposable
         using var page = await client.SendAsync(request);
 
         Assert.Equal(chosen, Assert.Single(page.Headers.GetValues(DataStamp.DayChoiceHeader)));
+    }
+
+    [Fact]
+    public async Task Pages_OfAHouseholdThatSettlesIn_AreNotOpenedOnALaterDay()
+    {
+        await using var factory = new LookFactory(_dir);
+        using var client = factory.CreateClient();
+
+        using var page = await client.GetAsync(new Uri("/", UriKind.Relative));
+
+        Assert.Equal("1", Assert.Single(page.Headers.GetValues(DataStamp.DayChoiceHeader)));
     }
 
     [Fact]

@@ -7,6 +7,7 @@ public sealed partial class SqliteRecipeQuery
     private readonly Lock _namesLock = new();
     private (string Key, int Max, IReadOnlyList<string> Names)? _names;
     private (string Key, Dictionary<string, string> Map)? _departments;
+    private Snapshot<IReadOnlyDictionary<string, IReadOnlyList<string>>>? _translated;
 
     /// <inheritdoc />
     public IReadOnlyList<string> IngredientNames(int max = 800)
@@ -55,6 +56,25 @@ public sealed partial class SqliteRecipeQuery
         }
 
         return map;
+    }
+
+    /// <inheritdoc/>
+    public IReadOnlyDictionary<string, IReadOnlyList<string>> TranslatedIngredients() =>
+        // By the file, not by Stamp: a translation is stored later than its recipe.
+        WhileUnchanged(ref _translated, ReadTranslatedIngredients);
+
+    private Dictionary<string, IReadOnlyList<string>> ReadTranslatedIngredients()
+    {
+        using var conn = OpenConnection();
+        var lines = RecipeTranslations.ReadLines(conn);
+        return HouseholdRows()
+            .SelectMany(r => r.Ingredients
+                .SelectMany((line, i) => lines[r.Id].Where(l => l.Count == r.Ingredients.Length).Select(l => (line.CanonicalName, Name: l[i].Item))
+                    .Prepend((line.CanonicalName, Name: "")))
+                .Concat(r.Flags.SelectMany(f => (f.DisplayNames?.Values ?? []).Select(name => (CanonicalName: f.CanonicalName ?? "", Name: name)))))
+            .Where(n => n.CanonicalName.Length > 0)
+            .GroupBy(n => n.CanonicalName, StringComparer.OrdinalIgnoreCase)
+            .ToDictionary(g => g.Key, g => (IReadOnlyList<string>)[.. g.Select(n => n.Name).Where(n => n.Length > 0).Distinct(StringComparer.OrdinalIgnoreCase)], StringComparer.OrdinalIgnoreCase);
     }
 
     private static Dictionary<string, string> ReadDepartments(Microsoft.Data.Sqlite.SqliteConnection conn)

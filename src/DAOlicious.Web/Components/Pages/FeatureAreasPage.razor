@@ -14,6 +14,10 @@
     <form method="post" action="@FeatureAreaEndpoints.Path" data-enhance data-autosubmit class="form areas" data-tour="areas">
         <AntiforgeryToken />
         <input type="hidden" name="@FeatureAreaEndpoints.Marker" value="1" />
+        @foreach (var area in FeatureAreaChoice.All.Where(a => _choice.Settling?.Waits(a) == true))
+        {
+            <input type="hidden" name="@FeatureAreaEndpoints.WaitedField" value="@area" />
+        }
         @foreach (var area in FeatureAreaChoice.All.Where(a => FeatureAreaChoice.Parent(a) is null))
         {
             var subs = FeatureAreaChoice.All.Where(a => FeatureAreaChoice.Parent(a) == area).ToList();
@@ -37,7 +41,7 @@
     <p class="hint">@T["Area.Core"]</p>
     @if (_choice.Settling is { BringsMore: true } settling)
     {
-        <ShowEverything Settling="settling" ReturnUrl="@FeatureAreaEndpoints.Path" />
+        <ShowEverything Settling="settling" OnAreasPage />
     }
 </div>
 

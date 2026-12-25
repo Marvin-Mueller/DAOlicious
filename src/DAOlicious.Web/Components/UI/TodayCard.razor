@@ -79,7 +79,8 @@
         }
         @if (_today.Count == 0 && _planOn && !_offerVote && _vote is not { IsOpen: true })
         {
-            <p class="today-card__none">@T["Today.Nothing"]</p>
+            @* The button to pick a dish shows it by itself; without that button the words are needed. *@
+            <p class="@(_pick ? "visually-hidden" : "today-card__none")">@T["Today.Nothing"]</p>
         }
         @if (_pick && !_offerVote)
         {
@@ -157,7 +158,7 @@
         }
         else if (meal.Cooked == CookedState.Logged)
         {
-            <a class="today-card__logged" href="@DAOlicious.Web.Diary.DiaryEndpoints.PagePath" data-testid="today-logged"><Icon Name="check" />@T["Today.Cooked.Done"]</a>
+            <a class="today-card__logged" href="@DAOlicious.Web.Diary.DiaryEndpoints.PagePath" data-testid="today-logged" data-logged-meal="@meal.Entry.Id"><Icon Name="check" />@T["Today.Cooked.Done"]</a>
         }
     };
 

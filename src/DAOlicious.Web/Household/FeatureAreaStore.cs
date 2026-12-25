@@ -5,16 +5,17 @@ namespace DAOlicious.Web.Household;
 /// <summary>
 /// The household's switched-off areas in <c>feature-areas.json</c> in its folder (ADR 0078):
 /// one record, read by the tab bar, the pages and the news on every request (cached by
-/// <see cref="JsonListFile{T}"/>). A missing or empty file means every area is on,
-/// unless the household is new: then the rest joins by and by (ADR 0099).
+/// <see cref="JsonListFile{T}"/>). A missing or empty file means every area is on. A new
+/// household gets a file when it is created: then the rest joins by and by (ADR 0099).
 /// Switching an area off hides it; its data stays and comes back when it is switched on.
 /// </summary>
-public sealed class FeatureAreaStore(HouseholdFolder household)
+public sealed partial class FeatureAreaStore(HouseholdFolder household)
 {
     /// <summary>File name in the household's folder (in <c>DataFiles</c>, so backup and export carry it).</summary>
     public const string FileName = "feature-areas.json";
 
     private readonly Lock _gate = household.Gate;
+    private readonly HouseholdStamp _stamp = household.Stamp;
     private readonly JsonListFile<FeatureAreaChoice> _file = household.ListFile<FeatureAreaChoice>(FileName);
 
     /// <summary>The current choice (every area on when nothing is stored).</summary>
@@ -22,18 +23,13 @@ public sealed class FeatureAreaStore(HouseholdFolder household)
     {
         lock (_gate)
         {
-            return Current();
+            var choice = Current();
+            return choice.Settling is { } settling ? choice with { Settling = settling.AsOf(Today()) } : choice;
         }
     }
 
     /// <summary>True when the area shows for this household.</summary>
     public bool Shows(FeatureArea area) => Get().Shows(area);
-
-    /// <summary>
-    /// Whether the household has stored nothing yet, so it starts settling in (ADR 0099).
-    /// Not set (tests, tools): every household is settled.
-    /// </summary>
-    public Func<bool> IsNew { get; init; } = () => false;
 
     /// <summary>What the household has done so far, read only while it settles in.</summary>
     public Func<SettlingTraces> Traces { get; init; } = () => SettlingTraces.None;
@@ -41,28 +37,38 @@ public sealed class FeatureAreaStore(HouseholdFolder household)
     /// <summary>The household's today.</summary>
     public Func<DateOnly> Today { get; init; } = () => default;
 
+    /// <summary>Where it is reported that what joins could not be stored.</summary>
+    public ILogger? Logger { get; init; }
+
     /// <summary>
     /// Stores the switches. While the household settles in, an area switched on joins at once and
     /// one that still waits stays waiting instead of being switched off for good.
     /// </summary>
-    public void Save(FeatureAreaChoice choice)
+    /// <param name="choice">The switches as sent.</param>
+    /// <param name="waited">Areas that waited when the form was made: off there only means "not yet".</param>
+    public void Save(FeatureAreaChoice choice, IReadOnlyCollection<FeatureArea>? waited = null)
     {
         ArgumentNullException.ThrowIfNull(choice);
         lock (_gate)
         {
             var before = Current();
-            if (before.Settling is not { } settling)
-            {
-                Write(choice with { Chosen = true, Settling = null });
-                return;
-            }
+            var today = Today();
+            var settling = before.Settling?.With(
+                SettlingRule.All.Where(r => r.Area is { } area && choice.IsOn(area)).Select(r => r.Part), today);
+            var off = choice.Off.Where(name =>
+                !(Enum.TryParse<FeatureArea>(name, out var area)
+                  && (waited?.Contains(area) == true || settling?.AsOf(today).Waits(area) == true))
+                || before.Off.Contains(name));
+            Write(new([.. off], Chosen: true, settling));
+        }
+    }
 
-            var on = SettlingRule.All.Where(r => r.Area is { } area && choice.IsOn(area)).Select(r => r.Part);
-            var after = settling.With(on, Today());
-            Write(new(
-                [.. choice.Off.Where(o => !(Enum.TryParse<FeatureArea>(o, out var area) && after.Waits(area)))],
-                Chosen: true,
-                after));
+    /// <summary>Starts settling in for a household that has just been created (<see cref="HouseholdSettling.Begin"/>).</summary>
+    public void Start()
+    {
+        lock (_gate)
+        {
+            Write(FeatureAreaChoice.AllOn with { Settling = new(Today(), []) });
         }
     }
 
@@ -75,45 +81,60 @@ public sealed class FeatureAreaStore(HouseholdFolder household)
         }
     }
 
-    /// <summary>Lets join what is due (<see cref="SettlingIn.Advance"/>); writes only when something changed.</summary>
-    public void Advance()
-    {
-        lock (_gate)
-        {
-            if (Current() is { Settling: { } settling } choice)
-            {
-                var after = settling.Advance(Traces(), Today());
-                if (after.Joined.Count != Stored()?.Settling?.Joined?.Count)
-                {
-                    Write(choice with { Settling = after });
-                }
-            }
-        }
-    }
-
     private void Write(FeatureAreaChoice choice) => _file.Save([choice with { Off = [.. choice.Off] }]);
 
-    /// <summary>A household without a file is asked once whether it is new; "no" stays true for good.</summary>
-    private bool _known;
+    /// <summary>The last answer while settling in and what it was made from: every part of a page asks, the stores are read once per change and day.</summary>
+    private (FeatureAreaChoice Stored, string Version, DateOnly Day, FeatureAreaChoice Now)? _known;
 
+    /// <summary>The stored choice, with what joins noted. Parts whose day is still to come are in it.</summary>
     private FeatureAreaChoice Current()
     {
-        if (Stored() is { } stored)
+        if (_file.Load(c => c is not null)?.FirstOrDefault() is not { } stored)
         {
-            return stored with
-            {
-                Off = stored.Off ?? [],
-                Settling = stored.Settling is { } settling ? WithUsed(settling with { Joined = settling.Joined ?? [] }) : null,
-            };
+            return FeatureAreaChoice.AllOn;
         }
 
-        _known = _known || !IsNew();
-        return _known ? FeatureAreaChoice.AllOn : FeatureAreaChoice.AllOn with { Settling = new(Today(), []) };
+        var choice = stored with { Off = stored.Off ?? [] };
+        if (choice.Settling is not { } noted)
+        {
+            return choice;
+        }
+
+        var (version, today) = (_stamp.Version, Today());
+        if (_known is { } known && ReferenceEquals(known.Stored, stored) && known.Version == version && known.Day == today)
+        {
+            return known.Now;
+        }
+
+        var before = noted with { Joined = noted.Joined ?? [] };
+        var after = before.Advance(Traces(), today);
+        var now = choice with { Settling = after };
+        _known = (ReferenceEquals(before, after) || !Note(now) ? stored : now, version, today, now);
+        return now;
     }
 
-    private FeatureAreaChoice? Stored() => _file.Load(c => c is not null)?.FirstOrDefault();
+    /// <summary>
+    /// Stores what joins without raising the household's change signal: what shows today follows
+    /// from what was saved before, so no open page has anything to fetch.
+    /// </summary>
+    private bool Note(FeatureAreaChoice choice)
+    {
+        try
+        {
+            _file.Save([choice], quiet: true);
+            return true;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            if (Logger is not null)
+            {
+                LogNoteFailed(Logger, ex);
+            }
 
-    /// <summary>A part in use shows at once, also before the start page has noted it.</summary>
-    private SettlingIn WithUsed(SettlingIn settling) =>
-        SettlingRule.All.Any(r => settling.Waits(r.Part)) ? settling.With(Traces().Used, Today()) : settling;
+            return false;
+        }
+    }
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "What joins a new household could not be stored")]
+    private static partial void LogNoteFailed(ILogger logger, Exception exception);
 }

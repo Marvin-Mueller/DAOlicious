@@ -30,6 +30,8 @@
 .today-card__none { margin: 0; font: var(--type-footnote); color: var(--color-text-2); }
 /* The card's buttons side by side, equally wide (prototype). */
 .today-card__actions { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-3); }
+/* The button alone in the card: as much room above as below. */
+.today-card > .visually-hidden + .today-card__actions { margin-top: var(--space-1); }
 .today-card__actions > *, .today-card__lead .today-card__cooked, .today-card__lead .today-card__logged, .today-card__actions .vote__actions .btn { flex: 1 1 10rem; }
 .today-card__actions .vote__actions { display: flex; flex: 1 1 10rem; }
 .today-card__fresh { margin: 0; }
@@ -95,6 +97,6 @@
 .nav-item__new { position: absolute; top: var(--space-1); inset-inline-start: calc(50% + var(--space-2)); width: var(--space-2); height: var(--space-2); border-radius: var(--radius-pill); background: var(--color-accent); }
 .show-everything { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); margin-top: var(--space-6); }
 .show-everything__parts { display: flex; gap: var(--space-2); }
-.show-everything__part { display: grid; place-items: center; width: var(--space-8); height: var(--space-8); border-radius: var(--radius-pill); background: var(--color-surface-2); color: var(--color-text-2); opacity: 0.6; }
-.show-everything__part--in { background: var(--color-accent-soft); color: var(--color-accent); opacity: 1; }
+.show-everything__part { display: grid; place-items: center; width: var(--space-8); height: var(--space-8); border-radius: var(--radius-pill); background: var(--color-surface-2); color: var(--color-text-2); }
+.show-everything__part--in { background: var(--color-accent-soft); color: var(--color-accent); }
 .show-everything__part .icon { width: 1.125rem; height: 1.125rem; }

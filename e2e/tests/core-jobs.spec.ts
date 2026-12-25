@@ -1,5 +1,6 @@
 import type { Locator, Page } from '@playwright/test';
 import { test, expect, expectNoHorizontalScroll, deleteDiaryEntry } from './fixtures';
+import { schemes, seriousViolations } from './axe';
 import { formPost } from './diary-person';
 
 // The five core jobs of the app, timed in taps on the phone (quality audit, chapter 2):
@@ -150,4 +151,20 @@ test('The idea of the day on the start page opens its dish', async ({ page }) =>
   await idea.click();
   await expect(page).toHaveURL(/\/recipe\/[^/]+$/);
   await expect(page.locator('.recipe__title')).toHaveText(name);
+});
+
+// The start page has it only on days when the journey's dish suits, so its sample in the catalogue stands in.
+test('The idea from the culinary journey is accessible and opens its dish', async ({ page }) => {
+  await page.goto('/design');
+  const idea = page.locator('section[aria-labelledby="ds-idea"]');
+  await expect(idea.getByText('Weltreise · Thailand')).toBeVisible();
+  for (const colorScheme of schemes) {
+    await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
+    expect(await seriousViolations(page, 'section[aria-labelledby="ds-idea"]')).toEqual([]);
+  }
+  for (const link of await idea.getByRole('link').all()) {
+    expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+  }
+  await idea.locator('a.row').click();
+  await expect(page).toHaveURL(/\/recipe\/green-haehnchen-reis$/);
 });

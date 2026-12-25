@@ -1036,6 +1036,21 @@ etwas blaue Lebensmittelfarbe          => - ; -
 # --- a preserved form after the comma names the food (smoked, dried, pickled) ---
 200 g Lachs, geräuchert                => Fish ; - ; H=Avoid
 2 Forellenfilets, heiß geräuchert      => Fish ; - ; H=Avoid
+Kartoffeln und Forelle, geräuchert     => Fish, Nightshades ; - ; H=Avoid
+Wilder Lachs, geräuchert               => Fish ; - ; H=Avoid
+Kartoffeln und Rindfleisch, getrocknet => Meat, MammalMeat, Nightshades ; - ; H=Avoid
+Parma Schinken, luftgetrocknet         => Meat, MammalMeat, Pork ; - ; H=Avoid
+4 Forellen, filetiert und getrocknet   => Fish ; - ; H=WellTolerated
+Rindfleisch, gerollt, getrocknet       => Meat, MammalMeat ; - ; H=Avoid
+Pflaumen (geschwefelt, getrocknet)     => Salicylates, Sorbitol, BirchPollenFoods, LtpFoods, Sulphites ; -
+Rindfleisch, gewaschen und gesalzen, getrocknet => Meat, MammalMeat ; - ; H=Avoid
+Pflaumen (gewaschen, entsteint und getrocknet) => Salicylates, Sorbitol, BirchPollenFoods, LtpFoods ; Sulphites
+Rindfleisch (gesalzen), gewaschen, getrocknet => Meat, MammalMeat ; - ; H=Avoid
+4 Forellen (à 300 g), gewaschen und getrocknet => Fish ; - ; H=WellTolerated
+Feigen (handverlesen, getrocknet)      => Fructose, Salicylates ; Sulphites
+Rindfleisch, gewaschen, getrocknet (eingeweicht), in Streifen => Meat, MammalMeat ; - ; H=Avoid
+Pflaumen (gewaschen, getrocknet, eingeweicht) => Salicylates, Sorbitol, BirchPollenFoods, LtpFoods ; Sulphites
+Rindfleisch (gesalzen), gewaschen, getrocknet, Butter => Milk, Meat, MammalMeat ; - ; H=Avoid
 100 g Tomaten, getrocknet, in Öl       => Nightshades, GrassPollenFoods, LtpFoods ; - ; H=Avoid
 2 Gurken, sauer eingelegt              => RagweedPollenFoods ; Mustard ; H=Avoid
 2 rote Zwiebeln, sauer eingelegt       => Fructans ; - ; H=Avoid
@@ -1475,6 +1490,10 @@ Butter für die Krapfen                 => Milk ; -
 1 Christstollen                        => Gluten, Fructans, Wheat ; Egg, Soy, Milk, TreeNuts, Sulphites, Alcohol, Fructose, Salicylates, AllNutKinds, BirchPollenFoods
 200 g Birnbrot                         => Gluten, Fructose, Fructans, Sorbitol, Wheat, LtpFoods ; Egg, Soy, Milk, TreeNuts, Sesame, Lupin, Sulphites, Alcohol, Salicylates, Rye, AllNutKinds, BirchPollenFoods
 200 g Früchtebrot                      => Gluten, Fructose, Fructans, Sorbitol, Wheat ; Egg, Soy, Milk, TreeNuts, Sesame, Lupin, Sulphites, Alcohol, Salicylates, Rye, AllNutKinds, BirchPollenFoods, LtpFoods
+1 Christbrot                           => Gluten, Fructans, Wheat ; Egg, Soy, Milk, TreeNuts, Sesame, Lupin, Sulphites, Alcohol, Fructose, Sorbitol, Salicylates, Rye, LtpFoods, AllNutKinds, BirchPollenFoods
+1 Osterbrot                            => Gluten, Fructans, Wheat ; Egg, Soy, Milk, TreeNuts, Sesame, Lupin, Sulphites, Alcohol, Fructose, Sorbitol, Salicylates, Rye, LtpFoods, AllNutKinds, BirchPollenFoods
+4 Früchtebrötchen                      => Gluten, Fructose, Fructans, Sorbitol, Wheat ; Egg, Soy, Milk, TreeNuts, Sesame, Lupin, Sulphites, Salicylates, Rye, LtpFoods, AllNutKinds, BirchPollenFoods
+200 g Früchte-Nuss-Brot                => Gluten, TreeNuts, Fructose, Fructans, Nickel, Sorbitol, Wheat ; Egg, Soy, Milk, Sesame, Lupin, Sulphites, Alcohol, Salicylates, Gos, Rye, LtpFoods, AllNutKinds, BirchPollenFoods
 1 Kletzenbrot                          => Gluten, Fructose, Fructans, Sorbitol, Wheat, LtpFoods ; Egg, Soy, Milk, TreeNuts, Sesame, Lupin, Sulphites, Alcohol, Salicylates, Rye, AllNutKinds, BirchPollenFoods
 1 Hutzelbrot                           => Gluten, Fructose, Fructans, Sorbitol, Wheat, LtpFoods ; Egg, Soy, Milk, TreeNuts, Sesame, Lupin, Sulphites, Alcohol, Salicylates, Rye, AllNutKinds, BirchPollenFoods
 100 g Marzipanstollen                  => Gluten, TreeNuts, Fructans, Nickel, Almond, Wheat ; Egg, Soy, Milk, Sulphites, Alcohol, Fructose, Salicylates, Hazelnut, Walnut, Cashew, Pecan, BrazilNut, Pistachio, Macadamia, BirchPollenFoods
@@ -2388,3 +2407,7 @@ Reis oder 1 Dose Loup de Mer statt Butter  => Fish, Nickel ; -
 200 g Rotwein/Butter ersatzweise rote/gelbe Paprika => Alcohol, Milk, Nightshades, Salicylates, Sulphites ; - ; H=Avoid
 200 g Rotwein/Butter/Lachs ersatzweise Sellerie => Alcohol, BirchPollenFoods, Celery, Fish, Milk, MugwortPollenFoods, Salicylates, Sulphites ; - ; H=Avoid
 1 Dose wahlweise Tomaten oder Mais     => GrassPollenFoods, LtpFoods, Nickel, Nightshades ; -
+1 Büchse Forelle                       => Fish, Nickel ; -
+Forelle (Büchse)                       => Fish, Nickel ; -
+2 Büchsen Kokosmilch                   => Nickel ; -
+Büchsen-Forelle                        => Fish, Nickel ; -

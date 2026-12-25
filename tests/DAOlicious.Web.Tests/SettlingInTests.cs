@@ -25,7 +25,7 @@ public sealed class SettlingInTests : IDisposable
     public void Dispose() => _dir.Dispose();
 
     /// <summary>New stores each time: what counts is what is on disk.</summary>
-    private HouseholdStores Home() => new("one", new HouseholdFolder(_dir), _clock);
+    private HouseholdStores Home() => HouseholdSettling.Begin(new("one", new HouseholdFolder(_dir), _clock));
 
     private static SettlingIn New => new(Start, []);
 
@@ -34,7 +34,7 @@ public sealed class SettlingInTests : IDisposable
     private void OpenAppOnDay(int day)
     {
         _clock.Now = new(Start.AddDays(day), new(12, 0), TimeSpan.Zero);
-        Home().Areas.Advance();
+        _ = Home().Areas.Get();
     }
 
     private void Cook(params string[] recipes)
@@ -56,25 +56,45 @@ public sealed class SettlingInTests : IDisposable
 
     [Fact]
     public void FirstDay_BringsNothing_HoweverMuchWasCooked() =>
-        Assert.Empty(New.Advance(Cooked(9), Start).Joined);
+        Assert.Empty(New.Advance(Cooked(9), Start).AsOf(Start).Joined);
 
     [Theory]
     [InlineData(0, 6, null)]
-    [InlineData(0, 7, SettlingPart.Diary)]
-    [InlineData(1, 1, SettlingPart.Diary)]
-    public void Diary_JoinsAfterADishOrAWeek(int dishes, int day, SettlingPart? expected) =>
-        Assert.Equal(expected, New.Advance(Cooked(dishes), Start.AddDays(day)).NewOn(Start.AddDays(day)));
+    [InlineData(0, 7, 7)]
+    [InlineData(0, 9, 9)]
+    [InlineData(1, 0, 1)]
+    [InlineData(1, 3, 4)]
+    [InlineData(1, 8, 8)]
+    public void Diary_JoinsTheDayAfterADish_OrOnceAWeekHasPassed(int dishes, int seenOn, int? joinsOn) =>
+        Assert.Equal(
+            joinsOn is { } day ? Start.AddDays(day) : null,
+            New.Advance(Cooked(dishes), Start.AddDays(seenOn)).Joined.FirstOrDefault(j => j.Part == "Diary")?.On);
 
     [Fact]
     public void AtMostOnePartADay_JoinsByItself()
     {
-        var first = New.Advance(Cooked(5), Start.AddDays(1));
-        var again = first.Advance(Cooked(5), Start.AddDays(1));
-        var next = again.Advance(Cooked(5), Start.AddDays(2));
+        var settling = New.Advance(Cooked(5), Start.AddDays(1));
 
-        Assert.Same(first, again);
-        Assert.Equal(["Diary", "WeekPlan"], next.Joined.Select(j => j.Part));
-        Assert.Equal(SettlingPart.WeekPlan, next.NewOn(Start.AddDays(2)));
+        Assert.Same(settling, settling.Advance(Cooked(5), Start.AddDays(1)));
+        Assert.Equal(["Diary", "WeekPlan", "Nutrition"], settling.Joined.Select(j => j.Part));
+        Assert.Equal([2, 3, 4], settling.Joined.Select(j => j.On.DayNumber - Start.DayNumber));
+        Assert.Equal(SettlingPart.WeekPlan, settling.AsOf(Start.AddDays(3)).NewOn(Start.AddDays(3)));
+    }
+
+    [Fact]
+    public void AfterALongBreak_OnlyOnePartIsThere()
+    {
+        var back = Start.AddDays(60);
+
+        Assert.Equal(["Diary"], New.Advance(Cooked(0), back).AsOf(back).Joined.Select(j => j.Part));
+    }
+
+    [Fact]
+    public void WhatIsUsedBeforeItsDay_JoinsAtOnce_AndOnlyOnce()
+    {
+        var after = New.Advance(Cooked(1), Start).Advance(new(1, [SettlingPart.Diary]), Start);
+
+        Assert.Equal(new JoinedPart("Diary", Start), Assert.Single(after.Joined));
     }
 
     [Fact]
@@ -114,34 +134,76 @@ public sealed class SettlingInTests : IDisposable
     [Fact]
     public void EveryStoredFile_MakesAHouseholdSettled()
     {
-        foreach (var file in DataFiles.NextToProfiles.Except([FeatureAreaStore.FileName, "accounts.json"]))
+        foreach (var file in DataFiles.NextToProfiles.Except([FeatureAreaStore.FileName]).Append("profiles.json").Append(HouseholdStores.GroupsFileName))
         {
             _ = Directory.CreateDirectory(_dir);
             var path = Path.Combine(_dir, file);
             File.WriteAllText(path, "[]");
 
             Assert.Null(Home().Areas.Get().Settling);
+            Assert.False(File.Exists(Path.Combine(_dir, FeatureAreaStore.FileName)));
             File.Delete(path);
         }
     }
 
     [Fact]
-    public void ExistingHousehold_LosesNothing()
+    public void AHouseholdWithOnlyPeople_FromBefore_LosesNothing()
     {
-        _ = Home().MealPlan.Add(Start, MealSlot.Dinner, "r1", "Reis", "alle", Start);
+        _ = new HouseholdStores("one", new HouseholdFolder(_dir), _clock).People.Save(null, "Kim", IntoleranceSettings.Default);
 
         OpenAppOnDay(0);
 
         Assert.Equal(FeatureAreaChoice.All, Home().Areas.Get().Shown);
-        Assert.False(File.Exists(Path.Combine(_dir, FeatureAreaStore.FileName)));
     }
 
     [Fact]
-    public void NamingThePerson_KeepsTheHouseholdNew()
+    public void WhatANewHouseholdStoresFirst_KeepsItNew()
     {
-        _ = Home().People.Save(null, "Kim", IntoleranceSettings.Default);
+        var home = Home();
+        _ = home.People.Save(null, "Kim", IntoleranceSettings.Default);
+        _ = home.ShoppingList.AddOwn("Brot");
 
         Assert.NotNull(Home().Areas.Get().Settling);
+        Assert.False(Home().Areas.Shows(FeatureArea.WeekPlan));
+    }
+
+    [Fact]
+    public void WhatJoins_IsNotedWithoutAChangeSignal()
+    {
+        var home = Home();
+        _ = home.Extras.SetTried("r1", "standard", true, null, Start);
+        var version = home.Folder.Stamp.Version;
+
+        Assert.False(home.Areas.Shows(FeatureArea.Diary));
+
+        Assert.Equal(version, home.Folder.Stamp.Version);
+        Assert.Contains("Diary", File.ReadAllText(Path.Combine(_dir, FeatureAreaStore.FileName)), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void AStaleForm_DoesNotSwitchOffWhatJoinedMeanwhile()
+    {
+        OpenAppOnDay(0);
+        Cook("r1");
+        OpenAppOnDay(0);
+        OpenAppOnDay(1);
+
+        // Made yesterday: the diary's switch was open because it still waited.
+        Home().Areas.Save(FeatureAreaChoice.With([FeatureArea.Shopping, FeatureArea.EatingOut]), [FeatureArea.Diary, FeatureArea.WeekPlan]);
+
+        Assert.True(Home().Areas.Shows(FeatureArea.Diary));
+        Assert.Empty(Home().Areas.Get().Off);
+    }
+
+    [Fact]
+    public void Costs_AreOfferedWhileTheyWait_AndJoinWithTheFirstPrice()
+    {
+        var choice = Home().Areas.Get();
+
+        Assert.False(choice.Shows(FeatureArea.Budget));
+        Assert.True(choice.Offers(FeatureArea.Budget));
+        Assert.False((choice with { Off = ["Shopping"] }).Offers(FeatureArea.Budget));
+        Assert.False((choice with { Off = ["Budget"] }).Offers(FeatureArea.Budget));
     }
 
     [Fact]
@@ -150,12 +212,15 @@ public sealed class SettlingInTests : IDisposable
         OpenAppOnDay(0);
         Cook("r1");
         Assert.False(Home().Areas.Shows(FeatureArea.Diary));
+        Assert.Null(Home().Areas.Get().Settling!.NewOn(Start));
 
         OpenAppOnDay(1);
         Assert.True(Home().Areas.Shows(FeatureArea.Diary));
         Assert.False(Home().Areas.Shows(FeatureArea.WeekPlan));
 
         Cook("r1", "r2", "r3");
+        Assert.False(Home().Areas.Shows(FeatureArea.WeekPlan));
+
         OpenAppOnDay(2);
         Assert.True(Home().Areas.Shows(FeatureArea.WeekPlan));
     }
@@ -168,8 +233,6 @@ public sealed class SettlingInTests : IDisposable
         _ = home.MealPlan.Add(Start, MealSlot.Dinner, "r1", "Reis", "alle", Start);
         Assert.True(home.Areas.Shows(FeatureArea.WeekPlan));
 
-        OpenAppOnDay(0);
-        home = Home();
         home.MealPlan.Remove(Assert.Single(home.MealPlan.GetAll()).Id, Start);
 
         Assert.True(Home().Areas.Shows(FeatureArea.WeekPlan));
@@ -189,6 +252,7 @@ public sealed class SettlingInTests : IDisposable
         Assert.True(choice.Settling!.Waits(FeatureArea.WeekPlan));
 
         Cook("r1", "r2", "r3");
+        OpenAppOnDay(0);
         OpenAppOnDay(1);
         Assert.True(Home().Areas.Shows(FeatureArea.WeekPlan));
         Assert.False(Home().Areas.Shows(FeatureArea.EatingOut));

@@ -54,7 +54,7 @@
         <div class="list today-places">
             @if (_person is not null)
             {
-                <SettingsRow Href="@DiaryEndpoints.PagePath" Icon="notebook" Title="@T["Nav.Diary"]" Meta="@Meals" Tour="nav-diary">
+                <SettingsRow Href="@DiaryEndpoints.PagePath" Icon="notebook" Title="@T["Nav.Diary"]" Meta="@Meals" MetaCount="meals" Tour="nav-diary">
                     <Trailing>
                         @if (_areas.Settling?.NewOn(_today) == SettlingPart.Diary)
                         {
@@ -66,8 +66,7 @@
             @if (_areas.Shows(FeatureArea.EatingOut))
             {
                 @* The allergy card first: it is what you need at the table, also without a signal. *@
-                <SettingsRow Href="/eating-out" Icon="utensils" Title="@T["Tour.EatingOut.Name"]"
-                             Meta="@($"{T["EatingOut.Tab.Card"]}, {T["EatingOut.Tab.Restaurants"]}")" Tour="nav-eating-out" />
+                <SettingsRow Href="/eating-out" Icon="utensils" Title="@T["Tour.EatingOut.Name"]" Tour="nav-eating-out" />
             }
         </div>
     }
@@ -93,7 +92,7 @@
     private (string Field, long Ms) _now = ("", 0);
     private int _meals;
 
-    private string Meals => _meals == 0 ? T["Today.Meals.None"] : T.Plural("Today.Meals", _meals);
+    private string? Meals => _meals == 0 ? null : T.Plural("Today.Meals", _meals);
 
     // The language's own order of day and month, without the year.
     private string Date

@@ -1,0 +1,46 @@
+@using DAOlicious.Web.EatingOut
+@* What the host does about single lines of a dish or list: one row per food (docs/features/host-guide.md). *@
+@if (Changes.Count + Fresh.Count + Open.Count > 0)
+{
+    <ul class="host__changes" aria-label="@T["Host.Changes"]">
+        @foreach (var change in Changes)
+        {
+            <li>
+                <span class="host__from">@change.From</span>
+                <Icon Name="chevron-right" />
+                <span>
+                    <strong>@(change.To ?? (change.CheckLabel ? T["Why.Short.Label"] : NoWay ? T["Why.Short.NoSwap"] : T["Why.Short.Omit"]))</strong>
+                    @if (change.Product is { } product)
+                    {
+                        <span class="host__product"><span class="visually-hidden">@T["Shopping.ProductHint"]</span>@product</span>
+                    }
+                </span>
+            </li>
+        }
+        @foreach (var (names, text) in new[] { (Fresh, T["Foods.If.Fresh"]), (Open, T["Host.Unchecked"]) })
+        {
+            @foreach (var name in names)
+            {
+                <li>
+                    <span class="host__from">@name</span>
+                    <Icon Name="chevron-right" />
+                    <strong>@text</strong>
+                </li>
+            }
+        }
+    </ul>
+}
+
+@code {
+    /// <summary>Lines to replace, leave out or check.</summary>
+    [Parameter, EditorRequired] public IReadOnlyList<HostChange> Changes { get; set; } = [];
+
+    /// <summary>Foods that are only fine very fresh.</summary>
+    [Parameter] public IReadOnlyList<string> Fresh { get; set; } = [];
+
+    /// <summary>Lines nobody checked.</summary>
+    [Parameter] public IReadOnlyList<string> Open { get; set; } = [];
+
+    /// <summary>The dish does not work: a line without a substitute is the reason, not something to leave out.</summary>
+    [Parameter] public bool NoWay { get; set; }
+}

@@ -98,11 +98,11 @@ one), each written by one store class in the web app with an atomic write-then-m
 - Shopping: `shopping-list.json`, `shopping-share.json`, `shopping-prices.json`,
   `receipt-aliases.json`, `shopping-aisles.json`, `shopping-products.json`,
   `checked-products.json` (barcodes checked last), `pantry.json`,
-  `staples.json` (items always kept at home, wish 47b), `markets.json`,
+  `staples.json` (items always kept at home, wish 47b), `purchases.json` (what was bought when), `markets.json`,
   `market-favourites.json`, `market-notes.json`, `market-walk-orders.json`,
   `market-walks.json` and `market-aisles.json` (ticks of past trips and aisles per item the
   walking order is learnt from, [ADR 0079](adr/0079-learned-walking-order.md)).
-- Eating out: `menus.json` (rated menu dishes, wish 14c), `restaurants.json` (restaurants,
+- Eating out: `host-guides.json` (links for hosts, hashes only, ADR 0092), `menus.json` (rated menu dishes, wish 14c), `restaurants.json` (restaurants,
   visits and who tolerated what, [features/restaurant-memory.md](features/restaurant-memory.md)).
 - App: `reminders.json` (devices that get the daily reminder, ADR 0049), `feature-areas.json`
   (areas the household switched off, [ADR 0078](adr/0078-switchable-feature-areas.md), and what still

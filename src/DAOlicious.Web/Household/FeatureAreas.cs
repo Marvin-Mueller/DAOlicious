@@ -54,11 +54,13 @@ public sealed record FeatureAreaChoice(IReadOnlyList<string> Off, bool Chosen = 
     /// <summary>The area's own switch, whatever the area it needs says.</summary>
     public bool IsOn(FeatureArea area) => !SwitchedOff(area) && Settling?.Waits(area) != true;
 
+    private bool SwitchedOff(FeatureArea area) => Off.Contains(area.ToString(), StringComparer.Ordinal);
+
     /// <summary>
-    /// True when the household itself switched the area off. For a way into an area that is
-    /// used on purpose, e.g. a scanned dish: it also brings in an area that still waits.
+    /// True when the area shows or only waits. For a way into an area that is used on purpose, e.g.
+    /// a scanned dish or a paid price: without it the first entry that brings the area in could not be made.
     /// </summary>
-    public bool SwitchedOff(FeatureArea area) => Off.Contains(area.ToString(), StringComparer.Ordinal);
+    public bool Offers(FeatureArea area) => !SwitchedOff(area) && (Parent(area) is not { } parent || Offers(parent));
 
     /// <summary>True when a part that is no area shows, e.g. "At home".</summary>
     public bool Shows(SettlingPart part) => Settling?.Waits(part) != true;
@@ -80,8 +82,14 @@ public sealed record FeatureAreaChoice(IReadOnlyList<string> Off, bool Chosen = 
     /// </summary>
     public static FeatureAreaChoice FromForm(IEnumerable<string?> values)
     {
+        return With(Named(values));
+    }
+
+    /// <summary>The areas a form names; unknown values are ignored.</summary>
+    public static IReadOnlyList<FeatureArea> Named(IEnumerable<string?> values)
+    {
         ArgumentNullException.ThrowIfNull(values);
-        return With(values.Select(v => Enum.TryParse<FeatureArea>(v, ignoreCase: false, out var a) && Enum.IsDefined(a) ? a : (FeatureArea?)null)
-            .OfType<FeatureArea>());
+        return [.. values.Select(v => Enum.TryParse<FeatureArea>(v, ignoreCase: false, out var a) && Enum.IsDefined(a) ? a : (FeatureArea?)null)
+            .OfType<FeatureArea>()];
     }
 }

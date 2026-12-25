@@ -7,14 +7,20 @@ namespace DAOlicious.Web.Household;
 /// <summary>Reads from a household's own stores whether it is new and what it has done (ADR 0099).</summary>
 public static class HouseholdSettling
 {
-    /// <summary>Signing up writes these before anyone has opened a page.</summary>
-    private static readonly string[] FromSignUp = [Accounts.AccountStore.FileName, FeatureAreaStore.FileName];
-
-    /// <summary>True while the household has stored nothing but its people.</summary>
-    public static bool IsNew(HouseholdFolder folder)
+    /// <summary>
+    /// Called once when the app takes a household into use: one without any data file, not even its
+    /// people, has just been created and starts settling in. Every other one keeps what it sees.
+    /// </summary>
+    public static HouseholdStores Begin(HouseholdStores home)
     {
-        ArgumentNullException.ThrowIfNull(folder);
-        return !DataFiles.NextToProfiles.Except(FromSignUp, StringComparer.Ordinal).Any(f => File.Exists(folder.PathOf(f)));
+        ArgumentNullException.ThrowIfNull(home);
+        string[] files = [home.ProfilesFileName, HouseholdStores.GroupsFileName, .. DataFiles.NextToProfiles];
+        if (!files.Any(f => File.Exists(home.Folder.PathOf(f))))
+        {
+            home.Areas.Start();
+        }
+
+        return home;
     }
 
     /// <summary>What the household has cooked and which of the waiting parts it already uses.</summary>

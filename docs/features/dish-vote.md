@@ -75,8 +75,8 @@ it ends and how a tie is broken, all without a new tab, a second plan or a backg
    of today are kept; nothing about health. Part of backup and export like the other
    household files. `meal-plan.json` keeps its shape (several places read it).
 7. **No live updates, no push.** Other phones see the current state when they open or
-   refresh the start page. Under the ballot, "Link teilen" sends the recipe
-   list's address with the existing share pattern (Web Share, copy as fallback,
+   refresh the start page. Under the ballot, "Link teilen" sends the start
+   page's address with the existing share pattern (Web Share, copy as fallback,
    `[data-share-from]`); it opens the same card for anyone signed in to the household. The
    link carries nothing about the vote. A reminder push waits for wish 30 and its VAPID
    key (needs the maintainer).

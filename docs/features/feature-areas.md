@@ -32,21 +32,25 @@ eating out with the allergy card. The rest joins later, one part a day at most:
 
 | Part | Joins by itself | Joins at once with |
 |---|---|---|
-| Diary with "How are you?" | first dish cooked, or after 1 week | the first entry |
-| Week | 3 different dishes cooked, or after 2 weeks | the first planned dish |
-| Nutrition | 5 different dishes cooked, or after 4 weeks | a score chosen for a person |
+| Diary with "How are you?" | the day after the first dish cooked, or after 1 week | the first entry |
+| Week | the day after 3 different dishes cooked, or after 2 weeks | the first planned dish |
+| Nutrition | the day after 5 different dishes cooked, or after 4 weeks | a score chosen for a person |
 | Costs | never | the first paid price or a budget |
 | "At home" beside the shopping list | never | the first thing at home |
 
 - "Cooked" means answered after cooking (tolerated, stars) or logged as a meal.
+- Parts join by themselves overnight, never in the middle of a day.
+- Places where a waiting part gets its first entry stay (`AreaGate WayIn`, `FeatureAreaChoice.Offers`):
+  scanning or photographing a dish, noting paid prices, the week's budget.
 - What joined today by itself is marked where it lives, that day only and without a sentence: the
   diary row carries the "New" badge, the week tab a dot.
-- Beside "Show everything" five symbols show how far the household is: coloured = joined, pale = to come.
+- Beside "Show everything" five symbols show how far the household is: coloured = joined,
+  pale = to come; on the start page they lead to the switches.
 - The market line on the shopping page follows the same idea for everybody: it is there once a
   market is known; choosing one by hand is under "⋯".
 - "Show everything" (end of the start page, and settings) ends it. A switch in the settings brings
   in one area. Links and "⋯" reach every page meanwhile.
-- Households from before, and any household with stored data, are settled: nothing waits.
+- Households from before are settled, also with nothing but their people: nothing waits.
 
 **Adding a feature:** decide which of these it is.
 1. Core or protection (verdict, allergy, warning): always there, no rule.
@@ -57,7 +61,7 @@ Never an empty part that asks to be set up, and no introduction that starts by i
 
 ## Rules
 - Store: `feature-areas.json` (`FeatureAreaStore`), one record with the names of the areas
-  that are off. No file = all on, unless the household is new.
+  that are off. No file = all on; a new household gets one when it is created.
 - New page parts that belong to an area: wrap them in `<AreaGate Area="…">` or check
   `FeatureAreaStore` in the component.
 - News and tours: their area comes from the page they point at (`/week`, `/shopping…`,

@@ -11,6 +11,7 @@ from daolicious_ingest.kept_fish import (
     is_seasoned_or_cooked,
     kept_fish,
 )
+from daolicious_ingest.patted_dry import steps_in_brackets, without_patting_dry
 from daolicious_ingest.pickled_vegetables import only_soaked, pickled_in_front
 
 # Every spelling shares its alias and swaps: "Nori-Blätter" and "Nori Blätter" are
@@ -123,6 +124,7 @@ _KEPT_STEP_RE = re.compile(
 _OTHER_STEP_RE = re.compile(
     r"(?:in\s+\S+\s+)?(?:[a-zäöüß]+\s+)*(?:(?:ge|ab|ent|zer)[a-zäöüß]+(?:t|en)|frisch|mager|roh|zart|tk)"
 )
+_BRACKET = r"(?:\([^()]*\)|\[[^\[\]]*\])"
 _MEAT_LINE_RE = re.compile(r"([^\W\d_][\w-]*)\s*,\s*(.+)", re.DOTALL)
 _KEPT_WORDS = frozenset(f"{method}es" for method in (*_FORMS, "gehackt", "gemahlen"))
 
@@ -131,17 +133,27 @@ def _method(word: str) -> str:
     return _FORM_SPELLINGS.get(word.lower(), word.lower())
 
 
-def kept_meat(text: str) -> str | None:
+def _own_brackets(food: str, written: str) -> str:
+    """What the brackets right behind ``food`` say: "Bio, gesalzen" of "Lachs (Bio) (gesalzen)"."""
+    own = re.search(rf"(?<![\w-]){re.escape(food)}((?:\s*{_BRACKET})+)", written, re.IGNORECASE)
+    return steps_in_brackets(own[1]) if own else ""
+
+
+def kept_meat(text: str, written: str | None = None, *, patting: bool = True) -> str | None:
     """The meat with every way it is kept in front ("gehacktes mariniertes rindfleisch").
 
     None when the line is no listed meat or says nothing of the kind. Salt behind a meat is
-    seasoning ("Rindfleisch, gesalzen und gepfeffert"), no curing.
+    seasoning ("Rindfleisch, gesalzen und gepfeffert"), no curing, and washed meat is patted dry.
+    ``written`` still has the bracket of the meat ("Rindfleisch (gesalzen), gewaschen, getrocknet").
     """
     line = _MEAT_LINE_RE.match(text)
     if line is None or not _MEAT_RE.fullmatch(line.group(1).lower()):
         return None
+    note = line.group(2).strip()
+    if patting:
+        note = without_patting_dry(note, said=_own_brackets(line.group(1), written or text))
     methods: list[str] = []
-    for step in _STEP_SPLIT_RE.split(line.group(2).strip()):
+    for step in _STEP_SPLIT_RE.split(note):
         if kept := _KEPT_STEP_RE.match(step):
             methods.append(_method(kept.group(1)))
         elif not _OTHER_STEP_RE.fullmatch(step):
@@ -168,14 +180,17 @@ def without_kept_state(name: str) -> str:
     return food if is_fish_name(food) and KEPT_FISH_WORDS.issuperset(kept) else name
 
 
-def form_in_front(text: str, written: str | None = None, *, soaking: bool = True) -> str:
+def form_in_front(
+    text: str, written: str | None = None, *, soaking: bool = True, patting: bool = True
+) -> str:
     """Name a listed food by its preserved form ("Lachs, geräuchert" -> "räucherlachs").
 
     Anything after the method ("getrocknet, in Öl") goes, as the comma rule would drop it.
     ``written`` is the text with its brackets, which can say what else is in the water. Without
-    ``soaking``, a food "eingelegt in Milch" keeps the pickled form too.
+    ``soaking``, a food "eingelegt in Milch" keeps the pickled form too. Without ``patting``,
+    "getrocknet" is always the dried food: the caller knows what else the line says of it.
     """
-    if meat := kept_meat(text):
+    if meat := kept_meat(text, written, patting=patting):
         return meat
     if match := _FORM_AFTER_RE.match(text):
         method = _method(match["cured"] or match["kept"])
@@ -183,7 +198,11 @@ def form_in_front(text: str, written: str | None = None, *, soaking: bool = True
         listed = _FORMS[method].get(food) or kept_fish(food, method)
         only_seasoned = method == "gesalzen" and is_seasoned_or_cooked(text[match.end() :])
         soaked = soaking and method == "eingelegt" and only_soaked(written or text)
-        if listed and not only_seasoned and not soaked:
+        # "Forelle (küchenfertig), getrocknet" is patted dry.
+        note = text[match.end(1) :].lstrip(" ,")
+        said = _own_brackets(match.group(1), written or text)
+        patted_dry = patting and without_patting_dry(note, said=said) != note
+        if listed and not (only_seasoned or soaked or patted_dry):
             return listed
     return pickled_in_front(text, written or text) or text
 
@@ -261,7 +280,7 @@ _DESCRIBING = (
 )
 _NO_NOUN = (
     r"(?:und|oder|sowie|bzw|mit|ohne|vom|von|aus|in|im|am|für|fuer|zum|zur|nach|à|je|pro|ca"
-    r"|k?g|gramm|stk|stück|stueck|paar|er|packung|pack|dose|glas"
+    r"|k?g|gramm|stk|stück|stueck|paar|er|packung|pack|dose|b(?:ü|ue)chse|glas"
     r"|(?:auf|klein|fein|grob|ab|vor|tief)?(?:ge)?(?:schnitten|würfelt|wuerfelt|viertelt|halbiert"
     r"|räuchert|raeuchert|brüht|brueht|kocht|braten|grillt|kühlt|kuehlt|froren|häutet|haeutet"
     r"|macht|wärmt|waermt|tropft|pellt|waschen|hackt))"
@@ -379,7 +398,7 @@ _ROE_WORDS = re.compile(
     r"|sevruga|baeri|baerii|kaluga|amur|malossol|imperial|royal|black|red|golden|noirs?|rouges?"
     r"|schwarze?r?|roter?|deutscher?|echter?|german|danish|russian|iranian|french|italian|aquitaine"
     r"|cans?|tins?|canned|tinned|pickled|salted|smoked"
-    r"|g|kg|ml|el|tl|tsp|tbsp|jar|glas|dose|the|fresh|frisch(?:e[rsn]?)?|frais|small|large)"
+    r"|g|kg|ml|el|tl|tsp|tbsp|jar|glas|dose|b(?:ü|ue)chse|the|fresh|frisch(?:e[rsn]?)?|frais|small|large)"
 )
 _CAVIAR_CARRIERS = re.compile(
     r"butter|sauces?|cream|creme|dip|spread|dressing|mayo|mayonnaise|pasta|spaghetti|linguine"
