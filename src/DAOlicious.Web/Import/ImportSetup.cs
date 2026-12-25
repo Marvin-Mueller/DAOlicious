@@ -52,6 +52,7 @@ public static class ImportSetup
         // After an update: re-rate recipes rated with older rules (from stored lines, no fetching).
         _ = services.AddHostedService<ReevaluateOnStartup>();
         _ = services.AddHostedService<DraftCleanup>();
+        _ = services.AddSingleton<HouseholdOnlyPortals>();
         _ = services.AddHostedService(sp => ActivatorUtilities.CreateInstance<DiscoverNightly>(sp, zone));
         return services;
     }

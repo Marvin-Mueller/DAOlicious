@@ -82,6 +82,19 @@ csharp_using_directive_placement = outside_namespace:error
 # (Roslynator RCS1051 would flag this — deliberately not suppressed)
 
 # ============================================================
+# Code written by source generators
+# ============================================================
+[*.g.cs]
+
+# IDE0058 / IDE0059 / IDE0060 — Unused values and parameters.
+# Their analyzer follows every value through the matchers of [GeneratedRegex], 50 MB of code in
+# DAOlicious.Knowledge, and made its build take over 10 minutes instead of 1. Only these options
+# keep it out; a severity of "none" for the rules does not. Handwritten code is still checked.
+csharp_style_unused_value_expression_statement_preference = discard_variable:none
+csharp_style_unused_value_assignment_preference = discard_variable:none
+dotnet_code_quality_unused_parameters = all:none
+
+# ============================================================
 # Test projects — minimal relaxations
 # ============================================================
 [tests/**/*.cs]

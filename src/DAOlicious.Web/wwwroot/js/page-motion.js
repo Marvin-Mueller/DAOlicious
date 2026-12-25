@@ -226,6 +226,20 @@
         transition.finished.finally(() => offset.cancel());
     };
 
+    // What an update waits for: the landing, but not longer than --nav-wait. After that there is
+    // no move, and the late page must not name a photo nobody unnames.
+    const untilLanded = (wait, arrange) => new Promise(resolve => {
+        const timer = setTimeout(() => { wait.over = true; pending = null; resolve(); }, waitMs());
+        pending = () => { clearTimeout(timer); arrange?.(); resolve(); };
+    });
+    const follow = (transition, wait) => {
+        running = transition;
+        transition.ready.then(() => { if (wait.over) transition.skipTransition(); else keepLevel(transition); }, () => { });
+        transition.finished.finally(() => { if (running === transition) finish(); });
+    };
+
+    let pictured = false; // moveTo below has already taken the old page's picture
+    let changed = false; // the running navigation leads to another page
     const start = () => {
         const from = shownPath;
         const to = location.pathname;
@@ -251,6 +265,8 @@
         tap = null;
         shownPath = to;
         shownSearch = location.search;
+        changed = from !== to;
+        if (pictured) { pictured = false; return; }
         // A swipe back (js/swipe-back.js) has already moved the page away.
         if (move === 'none' || !canMove() || window.dao?.swipedBack) return;
 
@@ -277,47 +293,63 @@
         const reflow = move === 'filter' && !reduced();
         if (reflow) nameCards();
 
-        let timedOut = false;
         let early = false;
-        const update = () => new Promise(resolve => {
-            if (early) { resolve(); return; }
-            // Too slow: no move, and the late page must not name a photo nobody unnames.
-            const timer = setTimeout(() => { timedOut = true; pending = null; resolve(); }, waitMs());
-            pending = () => {
-                clearTimeout(timer);
-                unname();
-                if ((growing || settling) && hero()) name(hero());
-                if (card ?? ring) {
-                    unadd();
-                    const end = document.querySelector(card ? '.scan-btn[data-import="adding"]' : '[data-forming]');
-                    if (end) end.style.viewTransitionName = 'adding';
-                }
-                if (shrinking) name(thumbFor(from));
-                // Set on the new page: the landing replaces the attributes of <html>.
-                if (move === 'theme') {
-                    document.documentElement.style.setProperty('--wipe-x', `${recentTap.x}px`);
-                    document.documentElement.style.setProperty('--wipe-y', `${recentTap.y}px`);
-                }
-                if (reflow) nameCards();
-                if (morph) {
-                    uncookName();
-                    cookName(move === 'rise' ? document.querySelector('.main') : cookButton());
-                }
-                resolve();
-            };
+        const wait = {};
+        const update = () => early ? undefined : untilLanded(wait, () => {
+            unname();
+            if ((growing || settling) && hero()) name(hero());
+            if (card ?? ring) {
+                unadd();
+                const end = document.querySelector(card ? '.scan-btn[data-import="adding"]' : '[data-forming]');
+                if (end) end.style.viewTransitionName = 'adding';
+            }
+            if (shrinking) name(thumbFor(from));
+            // Set on the new page: the landing replaces the attributes of <html>.
+            if (move === 'theme') {
+                document.documentElement.style.setProperty('--wipe-x', `${recentTap.x}px`);
+                document.documentElement.style.setProperty('--wipe-y', `${recentTap.y}px`);
+            }
+            if (reflow) nameCards();
+            if (morph) {
+                uncookName();
+                cookName(move === 'rise' ? document.querySelector('.main') : cookButton());
+            }
         });
         const types = [reduced() ? 'fade' : morph ? (move === 'rise' ? 'cook' : 'uncook') : move];
         if (reflow && recentTap.fromSheet) types.push('from-sheet');
         if (card ?? ring) types.push(card ? 'stow' : 'unstow');
         const transition = document.startViewTransition({ update, types });
-        running = transition;
         // A stored page can land before the browser has taken its picture of the old one and
         // called `update`. There is nothing left to move from, and waiting for a landing that
         // is already over would freeze the screen for the whole --nav-wait.
         pending = () => { early = true; transition.skipTransition(); };
-        transition.ready.then(() => { if (timedOut) transition.skipTransition(); else keepLevel(transition); }, () => { });
-        transition.finished.finally(() => { if (running === transition) finish(); });
+        follow(transition, wait);
     };
+
+    // The app changes the page by itself (js/in-store.js). Unlike after a tap, nobody waits for the
+    // answer, so the old page's picture is taken first: even a stored page cannot land before it.
+    const moveTo = path => {
+        const from = location.pathname;
+        const move = pageMove(from, path);
+        if (move === 'none' || !canMove()) { Blazor.navigateTo(path); return; }
+        running?.skipTransition();
+        const wait = {};
+        const transition = document.startViewTransition({
+            types: [reduced() ? 'fade' : move],
+            update: () => {
+                if (location.pathname !== from) return undefined; // tapped away in the meantime
+                const landing = untilLanded(wait);
+                pictured = true;
+                Blazor.navigateTo(path);
+                return landing;
+            },
+        });
+        follow(transition, wait);
+    };
+
+    const endMotion = selector => document.getAnimations()
+        .filter(a => a.effect?.target instanceof Element && a.effect.target.matches(selector))
+        .forEach(a => a.finish());
 
     const landed = () => {
         shownPath = location.pathname;
@@ -327,9 +359,15 @@
         const done = pending;
         pending = null;
         done?.();
+        // Blazor's patch can turn an element of the old page into a closed sheet of the new one,
+        // which would then be seen closing. During a move the stylesheet prevents that; a landing
+        // without one ends it here, before the next frame is painted.
+        if (changed) endMotion('.sheet[popover]:not(:popover-open)');
+        changed = false;
     };
 
     if (window.Blazor) {
+        window.dao.moveTo = moveTo;
         // js/app.js scrolls to the old spot before landed() runs: it asks for the heights first.
         window.dao.keepRows = () => { if (leftPath === location.pathname) restoreHeights(leftPath); };
         Blazor.addEventListener('enhancednavigationstart', start);
@@ -345,9 +383,7 @@
     window.Blazor?.addEventListener('enhancedload', () => {
         if (!sheetStill) return;
         sheetStill = false;
-        document.getAnimations()
-            .filter(a => a.effect?.target instanceof Element && a.effect.target.matches('.sheet[popover], .person-pick'))
-            .forEach(a => a.finish());
+        endMotion('.sheet[popover], .person-pick');
     });
 
     // ---- Swipe down to close -------------------------------------------------------------

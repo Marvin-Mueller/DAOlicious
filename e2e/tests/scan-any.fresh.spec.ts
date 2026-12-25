@@ -16,7 +16,7 @@ test('Scan: one tap opens the camera, its picture becomes a recipe to check, and
   await page.goto('/week');
   await page.getByRole('link', { name: 'Hinzufügen oder scannen' }).click();
   await expect(page).toHaveURL(/\/scan$/);
-  await expect(page.locator('[data-scan-view]')).toBeVisible();
+  await expect(page.locator('[data-scan-view][data-state="live"]')).toBeVisible();
   await expectNoHorizontalScroll(page);
 
   await page.getByRole('button', { name: 'Foto machen' }).click();
@@ -87,4 +87,21 @@ test('Scan: a photo of a product is answered from its barcode, without uploading
     .setInputFiles({ name: 'packung.png', mimeType: 'image/png', buffer: Buffer.from(photo, 'base64') });
   await expect(page).toHaveURL(/\/shopping\?scan=2000000000015/);
   expect(uploads).toBe(0);
+});
+
+test('Scan: nothing moves while the page finds out about camera and clipboard', async ({ page }) => {
+  await page.addInitScript(() => {
+    const seen = window as unknown as { shifts: number };
+    seen.shifts = 0;
+    new PerformanceObserver(list => {
+      for (const entry of list.getEntries()) seen.shifts += (entry as unknown as { value: number }).value;
+    }).observe({ type: 'layout-shift', buffered: true });
+  });
+  for (const path of ['/scan', '/import']) {
+    await page.goto(path);
+    await expect(page.getByText('Kamera nicht verfügbar')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Einfügen', exact: true })).toBeVisible();
+    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    expect(await page.evaluate(() => (window as unknown as { shifts: number }).shifts), path).toBeLessThan(0.001);
+  }
 });
