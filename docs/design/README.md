@@ -714,6 +714,7 @@ The "Say" and "Don't say" columns are the German UI words. `GlossaryTests` fails
 |---|---|---|
 | Bewertung, Ampel | Urteil, Verdict, Score | result per recipe (assessment, traffic light) |
 | Passt / Mit Anpassung / Passt nicht | Grün / Gelb / Rot, verträglich | the three levels ("fits / with adjustment / doesn't fit", from `VerdictText`); „passt“ covers intolerances **and** diets |
+| Passt / Je nachdem / Besser nicht (Zutat) | Erlaubt, Verboten, Mit Anpassung (for a food) | how a single food suits a person, without a recipe ("suits / depends / better not", [features/food-overview.md](../features/food-overview.md)) |
 | Ungeprüft (Rezept) · „Pfeffer: nicht vollständig geprüft“ | Mit Anpassung, Selbst prüfen (als Label) | a yellow recipe whose only reason is a line no list knows, or only one of them (ADR 0074): same colour as „Mit Anpassung“, nothing to replace |
 | Kochbuch | Rezeptbuch, Sammlung | the printed book of the favourites (`/cookbook`); a book a recipe comes from is a „Buch“ |
 | Menükarte | Speisekarte | the printed card of one occasion's courses; a restaurant's menu is a „Speisekarte“ |

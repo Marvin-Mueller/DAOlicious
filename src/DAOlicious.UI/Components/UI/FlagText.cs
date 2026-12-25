@@ -79,6 +79,34 @@ public static class FlagText
     }
 
     /// <summary>
+    /// What speaks against a food in a word each ("Histamin, Laktose"), for a list of many foods:
+    /// never how the food acts, which would copy the histamine list row by row (ADR 0090).
+    /// </summary>
+    public static string ShortReason(this Texts t, Concerns concerns)
+    {
+        ArgumentNullException.ThrowIfNull(t);
+        ArgumentNullException.ThrowIfNull(concerns);
+        List<string> words = [];
+        if (concerns.Personal)
+        {
+            words.Add(t["Foods.Own"]);
+        }
+
+        if (concerns.Histamine)
+        {
+            words.Add(t["People.Histamine.Short"]);
+        }
+
+        if (concerns.Lactose)
+        {
+            words.Add(t["People.Lactose.Short"]);
+        }
+
+        words.AddRange(TraitLabels(t, concerns.Traits, certain: true));
+        return string.Join(", ", words);
+    }
+
+    /// <summary>
     /// The FODMAP groups whose published values disagree (same set as the picker's shared note,
     /// People.Allergies.Fodmap.Hint). Fructose is left out: its threshold tables are the basis
     /// of "small amounts are fine" (ADR 0028).
