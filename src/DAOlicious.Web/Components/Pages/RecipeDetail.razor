@@ -330,7 +330,7 @@ else
         <div class="@(print ? "print-only" : null)" data-version-part="@(print ? "print-changes" : "why-changes")">
             @if (ShowAdaptedFor(version))
             {
-                <RecipeAdaptSwitch Changes View="_view" LeftOut="_leftOut" Reasons="flags" Party="@T.Text(_audience.Label)" Concerns="@(_perPerson.Count(p => p.Recipe.Verdict != Verdict.Green) > 1 ? ConcernedBy : null)" />
+                <RecipeAdaptSwitch Changes View="_view" LeftOut="_leftOut" Reasons="flags" Party="@T.Text(_audience.Label)" Concerns="@(!print && _perPerson.Count(p => p.Recipe is { Verdict: not Verdict.Green, Uncertain: false }) > 1 ? ConcernedBy : null)" />
                 @if (answered)
                 {
                     <RecipeWrittenVariant RecipeId="@Id" State="_written" Answered />

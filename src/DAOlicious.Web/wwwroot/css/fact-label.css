@@ -20,8 +20,10 @@
 .fact-label tbody tr > * { border-top: 1px solid var(--color-ink); }
 .fact-label__row:first-child,
 .fact-label tbody tr:first-child > * { border-top-width: 4px; }
-.fact-label__rows:first-child > .fact-label__row:first-child { border-top: 0; }
 .fact-label__rows + .fact-label__rows > .fact-label__row:first-child { border-top-width: 1px; }
+/* Without a title the box's own edge is the first rule. */
+.fact-label__rows:first-child > .fact-label__row:first-child,
+.fact-label__rows[hidden]:first-child + .fact-label__rows > .fact-label__row:first-child { border-top: 0; }
 .fact-label__row {
     display: flex;
     align-items: center;
@@ -30,8 +32,10 @@
     min-height: var(--tap-min);
     padding-block: var(--space-2);
 }
-.fact-label__who { display: flex; align-items: center; gap: var(--space-2); }
+.fact-label__who { display: grid; grid-template-columns: auto minmax(0, max-content); align-items: center; gap: var(--space-2); flex: none; max-width: 50%; overflow-wrap: break-word; }
 .fact-label__value { text-align: end; font-weight: var(--weight-strong); }
+/* A verdict stays on one line; a long name beside it wraps instead. */
+.fact-label__value--verdict { flex: none; white-space: nowrap; }
 .fact-label__value--ok   { color: var(--color-ok); }
 .fact-label__value--warn { color: var(--color-warn); }
 .fact-label__value--stop { color: var(--color-stop); }

@@ -21,13 +21,13 @@ public sealed partial class RecipeWhyRowsTests : IDisposable
     public void Dispose() => _dir.Dispose();
 
     [Fact]
-    public async Task Adapted_TheChangesNameTheIngredients_ThePersonOnlyTheVerdict()
+    public async Task Adapted_TheChangesNameTheIngredients_AndOnePersonNeedsNoRow()
     {
         var html = await PageAsync(Gratin());
         var shown = ShownPage.Of(html);
 
-        Assert.Contains("Mit Anpassung", Part(shown, "why-people"), StringComparison.Ordinal);
-        Assert.DoesNotContain("swap-link", Part(shown, "why-people"), StringComparison.Ordinal);
+        // The chip beside the title already says "Mit Anpassung".
+        Assert.DoesNotContain("class=\"fact-label__who", Part(shown, "why-people"), StringComparison.Ordinal);
         var changes = Part(shown, "why-changes");
         Assert.Matches("Laktosefreie Sahne statt <button[^>]*popovertarget=\"why-[^>]+>Sahne</button>", changes);
         Assert.Matches("data-testid=\"left-out\"><button[^>]+>Tomaten</button>", changes);
@@ -64,7 +64,11 @@ public sealed partial class RecipeWhyRowsTests : IDisposable
     {
         _ = _people.Save(null, "Robin", IntoleranceSettings.Default with { HistamineActive = false });
 
-        var changes = Part(ShownPage.Of(await PageAsync(Gratin(), cookie: AudienceResolver.AllKey)), "why-changes");
+        var html = ShownPage.Of(await PageAsync(Gratin(), cookie: AudienceResolver.AllKey));
+        var changes = Part(html, "why-changes");
+        Assert.Equal(2, VerdictOnlyPattern().Count(Part(html, "why-people")));
+        // Initials alone would say nothing on paper.
+        Assert.All(RowPattern().Matches(Part(html, "print-changes")), row => Assert.DoesNotContain("avatar", row.Value, StringComparison.Ordinal));
 
         var rows = RowPattern().Matches(changes).Select(m => m.Value).ToList();
         Assert.Contains("Robin", Assert.Single(rows, r => r.Contains(">Sahne<", StringComparison.Ordinal)), StringComparison.Ordinal);
@@ -105,6 +109,9 @@ public sealed partial class RecipeWhyRowsTests : IDisposable
         ],
         Flags = [Flag("Tomate", "tomate"), Flag("Sahne", "sahne", "WellTolerated", "High", new SubstitutionDto("Laktosefreie Sahne", "Any", "Equivalent", ""))],
     };
+
+    [GeneratedRegex("--verdict\">\\s*Mit Anpassung")]
+    private static partial Regex VerdictOnlyPattern();
 
     [GeneratedRegex("<dd[\\s\\S]*?</dd>")]
     private static partial Regex RowPattern();

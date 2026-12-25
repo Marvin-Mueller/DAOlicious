@@ -2,20 +2,24 @@
 
 @* The first rows of the "Warum?" label: one per person eating along, with what decides their
    verdict (each ingredient opens its reason) or the verdict itself, in the verdict's colour.
-   A version part: under "Angepasst" the changes below name the ingredients, as written these rows do. *@
-<ul class="fact-label__rows" aria-label="@T["Recipe.PerPerson"]" data-version-part="why-people">
-    @foreach (var row in Rows)
+   A version part: under "Angepasst" the changes below name the ingredients, as written these rows do. One person
+   alone whose row would only repeat the verdict beside the sheet's title has none; the list
+   itself stays, so the switch finds the part. *@
+<ul class="fact-label__rows" aria-label="@T["Recipe.PerPerson"]" data-version-part="why-people" hidden="@OnlyTheVerdict">
+    @foreach (var row in OnlyTheVerdict ? [] : Rows)
     {
+        var tone = row.Uncertain ? "gap" : VerdictText.Tone(row.Verdict);
+        var named = !row.Uncertain && row.Ingredients.Count > 0;
         <li class="fact-label__row">
             <span class="fact-label__who"><Avatar Name="@row.Name" Photo="@row.Photo" Small />@row.Name</span>
-            <strong class="fact-label__value fact-label__value--@(row.Uncertain ? "gap" : VerdictText.Tone(row.Verdict))">
-                @if (row.Uncertain || row.Ingredients.Count == 0)
+            <strong class="fact-label__value fact-label__value--@tone @(named ? null : "fact-label__value--verdict")">
+                @if (named)
                 {
-                    @T.Label(row.Verdict, row.Uncertain)
+                    <OpenerList Names="row.Ingredients" />
                 }
                 else
                 {
-                    <OpenerList Names="row.Ingredients" />
+                    @T.Label(row.Verdict, row.Uncertain)
                 }
             </strong>
         </li>
@@ -33,4 +37,6 @@
 
     /// <summary>The people eating along, in the order of "Today for".</summary>
     [Parameter, EditorRequired] public IReadOnlyList<Person> Rows { get; set; } = [];
+
+    private bool OnlyTheVerdict => Rows is [{ Uncertain: true } or { Ingredients.Count: 0 }];
 }
