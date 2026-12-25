@@ -27,7 +27,7 @@ public static partial class DraftEndpoints
 
     private const long MaxRequestBytes = (MaxFiles * MaxFileBytes) + (1024 * 1024);
 
-    [GeneratedRegex(@"https?://[^\s<>""']+", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase)]
+    [GeneratedRegex(@"https?://[^\s<>""'“”„«»‹›]+", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase)]
     private static partial Regex LinkRegex();
 
     /// <summary>Maps the draft endpoints.</summary>
@@ -92,7 +92,7 @@ public static partial class DraftEndpoints
         public string? Link => (Url, Text) switch
         {
             ({ } url, _) when !string.IsNullOrWhiteSpace(url) => url.Trim(),
-            (_, { Length: > 0 } text) when LinkRegex().Match(text) is { Success: true } m => m.Value.TrimEnd('.', ',', ')'),
+            (_, { Length: > 0 } text) when LinkRegex().Match(text) is { Success: true } m => m.Value.TrimEnd('.', ',', ';', ':', '!', '?', '…', ')', ']'),
             _ => null,
         };
 
