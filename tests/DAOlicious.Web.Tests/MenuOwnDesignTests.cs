@@ -109,11 +109,16 @@ public sealed class MenuOwnDesignTests : IDisposable
 /// <summary>From the description to the design on <c>/week/menu</c>.</summary>
 public sealed partial class MealPlanEndpointsTests
 {
-    private HttpClient WithClaude(FakeRecipeImporter importer) => _factory.WithWebHostBuilder(b => b.ConfigureServices(s =>
+    private HttpClient WithClaude(FakeRecipeImporter importer) => _factory.WithWebHostBuilder(b =>
     {
-        _ = s.RemoveAll<DraftReading>().AddSingleton(new DraftReading(true));
-        _ = s.RemoveAll<IRecipeImporter>().AddSingleton<IRecipeImporter>(importer);
-    })).CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
+        // The day's sentences are counted next to the database: each test counts its own.
+        _ = b.UseSetting("Daolicious:DbPath", Path.Combine(_dir, "recipes.db"));
+        _ = b.ConfigureServices(s =>
+        {
+            _ = s.RemoveAll<DraftReading>().AddSingleton(new DraftReading(true));
+            _ = s.RemoveAll<IRecipeImporter>().AddSingleton<IRecipeImporter>(importer);
+        });
+    }).CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
 
     private async Task<HttpResponseMessage> DescribeAsync(HttpClient client, string action, Dictionary<string, string> fields)
     {
