@@ -128,4 +128,13 @@ public sealed class LabelWordsTests : ProfileHostTestBase
         Assert.Contains("gereift", html, StringComparison.Ordinal);
         Assert.Contains("Diese Wörter sind noch nicht geprüft.", html, StringComparison.Ordinal);
     }
+
+    [Fact]
+    public async Task Page_InTheReadersOwnLanguage_DoesNotRepeatAWordAsItsTranslation()
+    {
+        var html = await Client.GetStringAsync(new Uri("/eating-out?language=de", UriKind.Relative));
+
+        Assert.Contains("<span lang=\"de\">gereift</span>", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("<span class=\"word-tag__gloss\">gereift</span>", html, StringComparison.Ordinal);
+    }
 }
