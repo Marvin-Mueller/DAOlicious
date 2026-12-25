@@ -145,6 +145,13 @@ public sealed class CookbookSentenceTests : IDisposable
         Assert.Contains("menu-designs", page, StringComparison.Ordinal);
     }
 
+    [Theory]
+    [InlineData(null, true, "plain")]
+    [InlineData(null, false, "festive")]
+    [InlineData("Weihnachten", false, "christmas")]
+    public void WithoutAPhoto_TheCoverHasADrawing(string? title, bool photo, string expected) =>
+        Assert.Equal(expected, new Cookbook(title).DesignFrom([], photo).Key);
+
     [Fact]
     public void WhatASentenceDoesNotMention_Stays()
     {

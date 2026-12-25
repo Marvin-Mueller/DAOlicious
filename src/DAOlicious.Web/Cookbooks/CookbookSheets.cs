@@ -51,7 +51,7 @@ public sealed class CookbookSheets(
             return image;
         }
 
-        var design = book.DesignFrom(designs.GetAll());
+        var design = book.DesignFrom(designs.GetAll(), print.Cover?.Sheet.Image is not null);
         var title = book.Title ?? t["Cookbook.Name.Default"];
         foreach (var asset in design.Art is { } art ? [.. Fonts, art] : Fonts)
         {

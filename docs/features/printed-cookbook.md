@@ -17,7 +17,8 @@ favourites filter; a search or another filter hides it.
    ([menu-booklet.md](menu-booklet.md) points 8 to 11); `PaperRecipes` makes the recipe for both. A look
    with a drawing has it on the cover, otherwise the cover shows a photo: the chosen one, else the
    first the household took itself, else the first there is. Only a chosen one is stored, so a later
-   own photo can still become the cover. A gift that may not print the chosen photo shows the usual one
+   own photo can still become the cover. Without any photo the
+   book suggests the festive drawing, so the cover is never an empty sheet. A gift that may not print the chosen photo shows the usual one
    and keeps the choice for "For us"; a recipe taken out of the book loses it with the next save.
 4. **"For us"** prints for the default group, not for "Today for": today's guests must not change a
    book. Substitutes stand in place, with verdict, note, up to three more own photos and the source.

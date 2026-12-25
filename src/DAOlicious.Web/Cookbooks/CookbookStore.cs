@@ -27,12 +27,15 @@ public sealed record Cookbook(
     /// <summary>Longest dedication.</summary>
     public const int MaxDedication = 140;
 
-    /// <summary>The design that suits its words, unless another one is picked.</summary>
-    public MenuDesign SuggestedDesign => MenuDesign.Suggest($"{Title} {Dedication}", null);
+    /// <summary>The design that suits its words, unless another one is picked. The plain one needs a photo: without, the cover would be an empty sheet.</summary>
+    /// <param name="photo">Whether there is a photo for the cover.</param>
+    public MenuDesign SuggestedDesign(bool photo) =>
+        MenuDesign.Suggest($"{Title} {Dedication}", null) is var design && design == MenuDesign.Plain && !photo ? MenuDesign.Festive : design;
 
     /// <summary>The design it is printed in.</summary>
     /// <param name="own">The household's own designs.</param>
-    public MenuDesign DesignFrom(IReadOnlyList<MenuDesign> own) => MenuDesign.Find(Design, Made is null ? own : [.. own, Made]) ?? SuggestedDesign;
+    /// <param name="photo">Whether there is a photo for the cover.</param>
+    public MenuDesign DesignFrom(IReadOnlyList<MenuDesign> own, bool photo) => MenuDesign.Find(Design, Made is null ? own : [.. own, Made]) ?? SuggestedDesign(photo);
 
     /// <summary>The book a sentence asks for. What it does not mention stays, and it never turns a gift back into the household's own book.</summary>
     public Cookbook Follow(BookWish wish, MenuDesign design)

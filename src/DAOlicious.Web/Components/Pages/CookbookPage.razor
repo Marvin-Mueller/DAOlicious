@@ -225,8 +225,9 @@ else
             _own = [made, .. _own];
         }
 
-        _suggested = _book.SuggestedDesign;
-        _design = _book.DesignFrom(_own);
+        var photo = _print.Cover?.Sheet.Image is not null;
+        _suggested = _book.SuggestedDesign(photo);
+        _design = _book.DesignFrom(_own, photo);
         _elsewhere = _print.Recipes.Count(r => r.StepsElsewhere);
     }
 }

@@ -71,9 +71,10 @@ public static class CookbookEndpoints
                 return Results.LocalRedirect(CookbookPage.PagePath);
             }
 
-            var offered = builder.Build(recipes, t.Language.Content).Choices.Select(c => new OfferedRecipe(c.Id, c.Title, c.HasPhoto, c.Included));
+            var print = builder.Build(recipes, t.Language.Content);
+            var offered = print.Choices.Select(c => new OfferedRecipe(c.Id, c.Title, c.HasPhoto, c.Included));
             var book = books.Get();
-            return Results.LocalRedirect(drafts.CreateDesign(text, book.DesignFrom(designs.GetAll()) with { Title = book.Title }, book.Dedication, [.. offered]) is { } id
+            return Results.LocalRedirect(drafts.CreateDesign(text, book.DesignFrom(designs.GetAll(), print.Cover?.Sheet.Image is not null) with { Title = book.Title }, book.Dedication, [.. offered]) is { } id
                 ? CookbookPage.Href(jobs.EnqueueDesignMenu(id).Id.ToString())
                 : $"{CookbookPage.PagePath}?{SavedMenuEndpoints.ProblemParam}={MenuDesignEndpoints.ProblemLimit}");
         });
