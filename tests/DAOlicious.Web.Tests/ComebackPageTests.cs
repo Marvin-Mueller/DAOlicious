@@ -36,7 +36,7 @@ public sealed class ComebackPageTests : IDisposable
             [new("2 Tomaten", "tomate", 2, null, "Defining")],
             [new("Tomate", "defining", "Avoid", [], false, "None", null, CanonicalName: "tomate")],
             ["Schichten."], Origin: "generated"));
-        _factory = new PageFactory(_query, _importer, people);
+        _factory = new PageFactory(_query, _importer, people, new DraftStore(Path.Combine(_dir, "drafts"), TimeProvider.System));
         _client = _factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
     }
 
@@ -170,7 +170,7 @@ public sealed class ComebackPageTests : IDisposable
         }
     }
 
-    private sealed class PageFactory(IRecipeQuery query, IRecipeImporter importer, ProfileStore people) : WebApplicationFactory<Program>
+    private sealed class PageFactory(IRecipeQuery query, IRecipeImporter importer, ProfileStore people, DraftStore drafts) : WebApplicationFactory<Program>
     {
         protected override void ConfigureWebHost(IWebHostBuilder builder)
         {
@@ -184,6 +184,8 @@ public sealed class ComebackPageTests : IDisposable
                 _ = services.AddSingleton(query);
                 _ = services.RemoveAll<IRecipeImporter>();
                 _ = services.AddSingleton(importer);
+                // The daily limit counts folders: with the shared default folder, other tests use it up.
+                _ = services.RemoveAll<DraftStore>().AddSingleton(drafts);
             });
         }
     }
