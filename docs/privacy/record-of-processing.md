@@ -26,6 +26,7 @@ about 14 days after it leaves the app.
 | 11 | **Operations**: error log, request timings, web vitals, app start times | error messages and stack traces, per area timings, web vitals with the day; for an opening of the installed app also the time of day it was reported, the load type and the area; no ids | GitHub issue `prod-error` (paraphrased) | error log last 500 entries (`ErrorJournal.MaxEntries`); web vitals 7 days (`WebVitals.DaysKept`); timings and the last 30 app start times in memory until the next deploy |
 | 12 | **Usage counters** | how often a page or action is used per month, no person, household or recipe | none | 13 months (`UsageCounters.MonthsKept`) |
 | 13 | **Markets map** | the visible map area | Overpass servers (OpenStreetMap data); the browser loads tiles from OpenStreetMap | not stored by the app |
+| 14 | **List opens in the shop** (per device: after a yes to the app's question, or where the location was already allowed for the app; off again in the settings) | the location, compared with the saved markets on the phone only; the server gets the market, like one chosen by hand | none | the location is not stored |
 
 ## Technical and organisational measures
 

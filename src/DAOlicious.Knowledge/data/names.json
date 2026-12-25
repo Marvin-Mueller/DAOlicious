@@ -6204,6 +6204,18 @@
     "en": "Vegetarian sausages",
     "es": "Salchichas vegetarianas"
   },
+  "Vegetarischer Aufschnitt": {
+    "en": "Vegetarian cold cuts",
+    "es": "Fiambre vegetariano"
+  },
+  "Veganer Aufschnitt": {
+    "en": "Vegan cold cuts",
+    "es": "Fiambre vegano"
+  },
+  "Kokosfett": {
+    "en": "Coconut fat",
+    "es": "Grasa de coco"
+  },
   "Vegetarischer Brotaufstrich": {
     "en": "Vegetarian spread",
     "es": "Paté vegetal para untar"
@@ -6320,9 +6332,21 @@
     "en": "For a meat-free version.",
     "es": "Para una versión sin carne."
   },
-  "Gewürfelt und knusprig angebraten.": {
-    "en": "Diced and fried until crisp.",
-    "es": "En dados y frito hasta que esté crujiente."
+  "Enthält Soja. Gewürfelt und knusprig angebraten.": {
+    "en": "Contains soy. Diced and fried until crisp.",
+    "es": "Contiene soja. En dados y frito hasta que esté crujiente."
+  },
+  "Enthält Soja. In dünne Scheiben oder Streifen schneiden; für warme Gerichte vorher anbraten.": {
+    "en": "Contains soy. Cut into thin slices or strips; for hot dishes, fry them first.",
+    "es": "Contiene soja. Córtalo en lonchas finas o tiras; para platos calientes, dóralo antes."
+  },
+  "Enthält Soja. Würfeln, knusprig anbraten und mit Knoblauch, Kreuzkümmel und Rauchsalz kräftig würzen.": {
+    "en": "Contains soy. Dice, fry until crisp and season well with garlic, cumin and smoked salt.",
+    "es": "Contiene soja. Córtalo en dados, dóralo hasta que cruja y sazónalo bien con ajo, comino y sal ahumada."
+  },
+  "Gleiche Menge, zum Backen und Braten; geschmacksneutrales (desodoriertes) nehmen, sonst schmeckt es nach Kokos.": {
+    "en": "Same amount, for baking and frying; take a neutral-tasting (deodorised) one, otherwise it tastes of coconut.",
+    "es": "La misma cantidad, para hornear y freír; usa una de sabor neutro (desodorizada), si no sabe a coco."
   },
   "Gibt Farbe und Körper wie Tomate, schmeckt erdiger; mit etwas Säure abrunden.": {
     "en": "Gives colour and body like tomato, tastes earthier; round off with a little acidity.",
@@ -6356,9 +6380,9 @@
     "en": "Coarser and yellower, otherwise similar.",
     "es": "Más gruesa y amarilla, por lo demás parecida."
   },
-  "Gut abtropfen, würfeln, kräftig anbraten; vorher marinieren.": {
-    "en": "Drain well, dice and fry until well browned; marinate first.",
-    "es": "Escúrrelo bien, córtalo en dados y dóralo a fuego fuerte; marínalo antes."
+  "Enthält Soja. Gut abtropfen, würfeln, kräftig anbraten; vorher marinieren.": {
+    "en": "Contains soy. Drain well, dice and fry until well browned; marinate first.",
+    "es": "Contiene soja. Escúrrelo bien, córtalo en dados y dóralo a fuego fuerte; marínalo antes."
   },
   "Gut als Stock, im Gratin und gekocht; schmeckt nach Sellerie.": {
     "en": "Good mashed, in a gratin and boiled; tastes of celery.",
@@ -6519,9 +6543,9 @@
     "en": "Sweeter and softer.",
     "es": "Más dulce y blando."
   },
-  "Tofu in Scheiben, panieren und in Öl braten.": {
-    "en": "Slice the tofu, coat it in breadcrumbs and fry it in oil.",
-    "es": "Corta el tofu en lonchas, empánalo y fríelo en aceite."
+  "Enthält Soja. Tofu in Scheiben, panieren und in Öl braten.": {
+    "en": "Contains soy. Slice the tofu, coat it in breadcrumbs and fry it in oil.",
+    "es": "Contiene soja. Corta el tofu en lonchas, empánalo y fríelo en aceite."
   },
   "Trocken ein Drittel der Fleischmenge; in Brühe einweichen, dann scharf anbraten.": {
     "en": "Dry, a third of the amount of meat; soak in broth, then fry over high heat.",

@@ -156,6 +156,8 @@
     </ul>
 </section>
 
+<DesignMarkets />
+
 <DesignCooking />
 
 <section class="section" aria-labelledby="ds-scan">
@@ -165,6 +167,12 @@
         <span class="scan-view__frame" aria-hidden="true"></span>
         <p class="scan-view__hint">Strichcode in den Rahmen halten</p>
         <button type="button" class="icon-btn scan-view__torch" aria-pressed="false" aria-label="Licht"><Icon Name="flashlight" /></button>
+    </div>
+    <div class="scan-view" data-state="refused">
+        <div class="scan-gate">
+            <span class="scan-gate__sign"><Icon Name="camera" /></span>
+            <button type="button" class="btn btn--secondary">Kamera erlauben</button>
+        </div>
     </div>
 </section>
 
