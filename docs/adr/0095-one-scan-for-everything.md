@@ -24,7 +24,7 @@ there. So one tap leads to a page with all three, the camera already running.
    apart by the server without a model.
 3. **One small question to a model for photos.** A photo becomes a scan folder of the draft store
    (`kind.txt` = `scan`); the ingest asks the smallest Claude model what it shows
-   (`recognise.py`): recipe, menu, meal, package, plain food or something else, and whether that is
+   (`recognise.py`): recipe, menu, meal, package, plain food, shopping list or something else, and whether that is
    certain. It never rates anything. Costs well under a tenth of a cent; the reading that follows
    costs what it did before. At most 60 photos per household and day; sorting a photo again counts too.
 4. **The existing readers do the rest.** When it is certain, the worker hands a copy of the photo to
@@ -37,6 +37,16 @@ there. So one tap leads to a page with all three, the camera already running.
    was read. A plain food is never opened by itself: "This looks like tomato" is a proposal to
    tap, because look-alikes differ in what they do. A package is not judged from its picture: it
    needs the barcode, read by the device and not guessed by a model.
+7. **The picture itself says what happens.** A barcode is taken without a tap: the picture stands
+   still, a frame with a tick snaps around the code and after 0.6 seconds the answer opens. The start is
+   calm: only after five seconds without a code does one short hint stand in the picture. What can
+   be scanned is listed quietly below it. A page that keeps the camera open can take the code itself by
+   cancelling the event `dao:scan-code`.
+8. **Shopping lists are checked, too.** A photographed list is read by the ingest
+   (`shopping_list_extract.py`), a pasted one is told apart and split without a model
+   (`ListText`: short lines without sentences). Both lead to `/shopping/add/{id}`, where lines can be
+   corrected or left out; what is on the list already starts unticked. A short recipe can look like a
+   list, so a pasted one can be read as a recipe from there.
 
 ## Consequences
 - The photo stays a day in the scan folder, for the correction. `DraftCleanup` then deletes it, at

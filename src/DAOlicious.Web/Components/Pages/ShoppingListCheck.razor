@@ -1,0 +1,69 @@
+@page "/shopping/add/{DraftId}"
+@using DAOlicious.Data
+@using DAOlicious.Web.Import
+@inject DraftStore Drafts
+@inject DraftReading Reading
+@inject ShoppingListStore Store
+@inject NavigationManager Nav
+@* A scanned or pasted shopping list before it goes on ours (ADR 0095): untick or correct what was
+   read. What is already on the list starts unticked, so nothing is bought twice. *@
+<PageTitle>@T["Page.Title", T["Recognise.List.Title"]]</PageTitle>
+
+<div class="narrow scan-any">
+<a href="@ShoppingEndpoints.PagePath" class="back-link"><Icon Name="chevron-left" />@T["Shopping.Title"]</a>
+<header class="page-header">
+    <h1 class="page-title">@T["Recognise.List.Title"]</h1>
+</header>
+<ScanOrigin DraftId="@DraftId" />
+@if (_text is not null && Reading.Enabled)
+{
+    <form method="post" action="@ScanEndpoints.Path" enctype="multipart/form-data" data-enhance class="scan-origin">
+        <AntiforgeryToken />
+        <input type="hidden" name="text" value="@_text" />
+        <button type="submit" name="@ScanEndpoints.AsField" value="@nameof(ScanKind.Recipe)" class="btn btn--quiet">@T["Recognise.List.Recipe"]</button>
+    </form>
+}
+
+<form method="post" action="@ShoppingScanEndpoints.PageHref(DraftId)" data-enhance class="list-check">
+    <AntiforgeryToken />
+    <ul class="list-check__rows">
+        @foreach (var (name, i) in _names.Select((n, i) => (n, i)))
+        {
+            var there = _known.Contains(ShoppingList.KeyOf(name));
+            <li class="list-check__row">
+                <input type="checkbox" name="@ShoppingScanEndpoints.TakeField" value="@i" checked="@(!there)" aria-label="@T["Recognise.List.Take", name]" />
+                <input name="@ShoppingScanEndpoints.NameField(i)" value="@name" class="input" maxlength="@ShoppingList.MaxNameLength" autocomplete="off"
+                       aria-label="@T["Recognise.List.Item", i + 1]" aria-describedby="@(there ? $"list-there-{i}" : null)" />
+                @if (there)
+                {
+                    <span id="list-there-@i" class="hint list-check__there">@T["Recognise.List.There"]</span>
+                }
+            </li>
+        }
+    </ul>
+    <button type="submit" class="btn btn--primary btn--block">@T["Recognise.List.Add"]</button>
+</form>
+</div>
+
+@code {
+    /// <summary>The draft folder of the list.</summary>
+    [Parameter] public string DraftId { get; set; } = "";
+
+    private IReadOnlyList<string> _names = [];
+    private HashSet<string> _known = [];
+    private string? _text;
+
+    protected override void OnParametersSet()
+    {
+        if (Drafts.ListLinesOf(DraftId) is not { } lines)
+        {
+            // Checked already, or too old: the list itself is what is left.
+            Nav.NavigateTo(ShoppingEndpoints.PagePath);
+            return;
+        }
+
+        _names = ListText.Names(lines);
+        _text = Drafts.ListTextOf(DraftId);
+        _known = Store.GetAll().Where(e => !e.Done).Select(e => ShoppingList.KeyOf(e.Name)).ToHashSet(StringComparer.Ordinal);
+    }
+}

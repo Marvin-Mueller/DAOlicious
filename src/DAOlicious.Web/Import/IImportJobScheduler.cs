@@ -41,6 +41,9 @@ public interface IImportJobScheduler
     /// <summary>Queues recognising what the photo of a scan folder shows (ADR 0095).</summary>
     ImportJob EnqueueRecognise(string draftId);
 
+    /// <summary>Queues reading a photographed shopping list (<see cref="DraftStore.ListLinesOf"/>).</summary>
+    ImportJob EnqueueExtractList(string draftId);
+
     /// <summary>Queues rating and storing a checked draft.</summary>
     ImportJob EnqueueSaveDraft(string draftId);
 

@@ -23,7 +23,16 @@ public enum ScanKind
 
     /// <summary>Plain, unpackaged food.</summary>
     Food = 5,
+
+    /// <summary>A shopping list.</summary>
+    ShoppingList = 6,
 }
+
+/// <summary>Whom a photo is scanned for: what may be done with it later is decided when it is taken.</summary>
+/// <param name="PersonId">Whose diary a meal would go to; null when nobody's.</param>
+/// <param name="Language">Language for the names of foods (de, en, es).</param>
+/// <param name="ShopsHere">Whether the household uses the shopping list.</param>
+public sealed record ScanFor(string? PersonId, string Language, bool ShopsHere);
 
 /// <summary>A plain food the photo may show.</summary>
 /// <param name="German">Its German name, the one the knowledge base and the search know.</param>
@@ -56,6 +65,7 @@ public sealed partial class DraftStore
 
     private const string ScanMark = "scan";
     private const string ScanLog = "scans.log";
+    private const string ShopsMark = "shops.txt";
     private const string ScanTargetFile = "scan-target.json";
     private const string ScanOriginFile = "scan-origin.txt";
 
@@ -69,12 +79,12 @@ public sealed partial class DraftStore
     /// Creates a scan folder and returns its id, or null when today's cap is reached.
     /// </summary>
     /// <param name="files">The photos of one thing.</param>
-    /// <param name="personId">Whose diary a meal would go to; null when nobody's.</param>
-    /// <param name="language">Language for the names of foods (de, en, es).</param>
+    /// <param name="whom">Whom it is scanned for.</param>
     /// <param name="ct">Cancels the upload.</param>
-    public async Task<string?> CreateScanAsync(IReadOnlyList<DraftFile> files, string? personId, string language, CancellationToken ct)
+    public async Task<string?> CreateScanAsync(IReadOnlyList<DraftFile> files, ScanFor whom, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(files);
+        ArgumentNullException.ThrowIfNull(whom);
         if (!CountToday(ScanLog, MaxScansPerDay))
         {
             return null;
@@ -82,10 +92,15 @@ public sealed partial class DraftStore
 
         var id = await CreateAsync(files, text: null, url: null, ct).ConfigureAwait(false);
         var dir = FolderOf(id);
-        await File.WriteAllTextAsync(Path.Combine(dir, "language.txt"), language, ct).ConfigureAwait(false);
-        if (personId is not null)
+        await File.WriteAllTextAsync(Path.Combine(dir, "language.txt"), whom.Language, ct).ConfigureAwait(false);
+        if (whom.PersonId is not null)
         {
-            await File.WriteAllTextAsync(Path.Combine(dir, "person.txt"), personId, ct).ConfigureAwait(false);
+            await File.WriteAllTextAsync(Path.Combine(dir, "person.txt"), whom.PersonId, ct).ConfigureAwait(false);
+        }
+
+        if (whom.ShopsHere)
+        {
+            await File.WriteAllTextAsync(Path.Combine(dir, ShopsMark), "1", ct).ConfigureAwait(false);
         }
 
         await File.WriteAllTextAsync(Path.Combine(dir, "kind.txt"), ScanMark, ct).ConfigureAwait(false);
@@ -110,12 +125,13 @@ public sealed partial class DraftStore
             : null;
 
     /// <summary>
-    /// What the scan's photo can be read as. A meal needs somebody's diary and a photo, not a PDF.
+    /// What the scan's photo can be read as. A meal needs somebody's diary and a photo, not a PDF; a list needs the shopping list.
     /// </summary>
     public bool CanRead(string id, ScanKind kind) => kind switch
     {
         ScanKind.Recipe or ScanKind.Menu => IsScan(id),
         ScanKind.Meal => IsScan(id) && ReadLine(id, "person.txt") is not null && ScanPhotos(id).Any(IsPhoto),
+        ScanKind.ShoppingList => IsScan(id) && ReadLine(id, ShopsMark) is not null,
         ScanKind.Other or ScanKind.Package or ScanKind.Food => false,
         _ => false,
     };
@@ -135,9 +151,12 @@ public sealed partial class DraftStore
         var files = paths.Select(p => new DraftFile(Path.GetFileName(p), null, File.OpenRead(p))).ToList();
         try
         {
-            var copy = kind == ScanKind.Meal
-                ? await CreatePlateAsync(files[0], ReadLine(id, "person.txt")!, [], ReadLine(id, "language.txt") ?? "de", ct).ConfigureAwait(false)
-                : await CreateAsync(files, text: null, url: null, ct).ConfigureAwait(false);
+            var copy = kind switch
+            {
+                ScanKind.Meal => await CreatePlateAsync(files[0], ReadLine(id, "person.txt")!, [], ReadLine(id, "language.txt") ?? "de", ct).ConfigureAwait(false),
+                ScanKind.ShoppingList => await CreateListAsync(files, ct).ConfigureAwait(false),
+                ScanKind.Recipe or ScanKind.Menu or ScanKind.Other or ScanKind.Package or ScanKind.Food or _ => await CreateAsync(files, text: null, url: null, ct).ConfigureAwait(false),
+            };
             await File.WriteAllTextAsync(Path.Combine(FolderOf(copy), ScanOriginFile), id, ct).ConfigureAwait(false);
             return copy;
         }

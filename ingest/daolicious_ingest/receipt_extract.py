@@ -27,7 +27,7 @@ from pathlib import Path
 from typing import Any
 
 from daolicious_ingest.draft_error import DraftError
-from daolicious_ingest.extract_draft import MAX_FILE_BYTES, MAX_FILES, ask_claude, file_blocks
+from daolicious_ingest.extract_draft import MAX_FILES, ask_claude, file_blocks, uploads_of
 from daolicious_ingest.llm_role import DEFAULT_MODEL
 from daolicious_ingest.logs import get_logger
 
@@ -90,12 +90,7 @@ def extract_receipt(
     model: str = DEFAULT_MODEL,
 ) -> dict[str, Any]:
     """Read the receipt in ``draft_dir/input`` and write ``receipt.json``."""
-    folder = draft_dir / "input"
-    inputs = sorted(folder.glob("*")) if folder.is_dir() else []
-    if not inputs:
-        raise DraftError("not_recipe", "nothing to read")
-    if len(inputs) > MAX_FILES or any(p.stat().st_size > MAX_FILE_BYTES for p in inputs):
-        raise DraftError("too_large")
+    inputs = uploads_of(draft_dir)
 
     # Digital receipts: the PDF's own text, no Claude needed.
     text = ""

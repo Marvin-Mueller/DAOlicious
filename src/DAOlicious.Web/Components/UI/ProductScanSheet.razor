@@ -69,9 +69,8 @@
         }
 
         @* Only on the first step: the camera starts when the sheet opens (js/pages/scanner.js). *@
-        <ScanCamera Label="@T["Scan.Camera"]">
+        <ScanCamera Label="@T["Scan.Camera"]" Hint="@T["Scan.Hint"]">
             <span class="scan-view__frame" aria-hidden="true"></span>
-            <p class="scan-view__hint">@T["Scan.Hint"]</p>
         </ScanCamera>
         <p class="hint" data-scan-nocam hidden>@T["Scan.NoCamera"]</p>
         <p class="hint" data-scan-offline hidden>@T["Scan.Offline"]</p>

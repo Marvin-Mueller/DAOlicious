@@ -28,13 +28,16 @@
         <Notice Kind="error">@problem</Notice>
     }
     <div class="scan-any__entry" data-scan-sheet data-scan-any data-page-script="@Assets["js/pages/scanner.js"]">
-        <ScanCamera Label="@T["Recognise.Camera"]" Class="scan-view--any">
-            <p class="scan-view__hint">@CameraHint</p>
+        <ScanCamera Label="@T["Recognise.Camera"]" Hint="@T[Reading.Enabled ? "Recognise.Hint" : "Scan.Hint"]" Class="scan-view--any">
             @if (Reading.Enabled)
             {
                 <button type="button" class="scan-view__shutter" data-scan-shutter aria-label="@T["Recognise.Shutter"]"></button>
             }
         </ScanCamera>
+        @if (Reading.Enabled)
+        {
+            <p class="hint scan-any__kinds">@string.Join("\u00a0· ", Kinds)</p>
+        }
         <p class="hint" data-scan-nocam hidden>@T["Recognise.NoCamera"]</p>
         <p class="hint" data-scan-offline hidden>@T["Recognise.Offline"]</p>
 
@@ -157,10 +160,15 @@ else
     private ScanTarget? _target;
 
     /// <summary>What the camera can take; a dish only when somebody's diary can have it.</summary>
-    private string CameraHint =>
-        !Reading.Enabled ? T["Scan.Hint"]
-        : HttpContext is { } ctx && ScanEndpoints.MealPersonOf(ctx) is not null ? T["Recognise.Hint"]
-        : T["Recognise.Hint.NoDish"];
+    private IEnumerable<string> Kinds =>
+    [
+        T["Recognise.Barcode"],
+        NameOf(ScanKind.Recipe),
+        NameOf(ScanKind.Menu),
+        .. HttpContext is { } ctx && ScanEndpoints.MealPersonOf(ctx) is not null ? [NameOf(ScanKind.Meal)] : Array.Empty<string>(),
+        T["Recognise.Food"],
+        .. Areas.Shows(FeatureArea.Shopping) ? [NameOf(ScanKind.ShoppingList)] : Array.Empty<string>(),
+    ];
 
     private bool Choosing => Choose is not null;
 
@@ -195,6 +203,7 @@ else
     {
         ScanKind.Recipe => T["Recognise.Recipe"],
         ScanKind.Menu => T["EatingOut.Tab.Menu"],
+        ScanKind.ShoppingList => T["Shopping.Title"],
         _ => T["Menu.Review.Dish"],
     };
 
@@ -202,6 +211,7 @@ else
     {
         ScanKind.Recipe => "recipes",
         ScanKind.Menu => "book",
+        ScanKind.ShoppingList => "bag",
         _ => "utensils",
     };
 

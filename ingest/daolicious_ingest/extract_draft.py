@@ -27,9 +27,11 @@ measuring convention the person picked (``draft_units``). A folder with ``kind.t
 ``receipt.json``; ``kind.txt`` = ``label`` is a product label photo (``label_extract``,
 ADR 0032) and writes ``label.json``; ``kind.txt`` = ``design`` is the description of a menu design
 (``menu_design``) and writes ``design.json``; ``kind.txt`` = ``plate`` is a photo of a meal
-(``plate_photo``); ``kind.txt`` = ``scan`` is a photo of anything (``recognise``, ADR 0095) and
-writes ``scan.json``. On success ``draft.json`` is written next to the
-inputs and ``Draft: ok`` printed; on failure ``Error-Code: <code>`` and exit code 1.
+(``plate_photo``); ``kind.txt`` = ``list`` is a shopping list
+(``shopping_list_extract``) and writes ``list.json``; ``kind.txt`` = ``scan`` is a photo of
+anything (``recognise``, ADR 0095) and writes ``scan.json``. On success ``draft.json`` is
+written next to the inputs and ``Draft: ok`` printed; on failure ``Error-Code: <code>`` and
+exit code 1.
 """
 
 from __future__ import annotations
@@ -146,6 +148,17 @@ def shrink_image(data: bytes) -> tuple[bytes, str]:
     out = io.BytesIO()
     image.save(out, format="JPEG", quality=85, optimize=True)
     return out.getvalue(), "image/jpeg"
+
+
+def uploads_of(draft_dir: Path) -> list[Path]:
+    """The uploaded photos or PDFs of a draft folder; fails without any or with too much."""
+    folder = draft_dir / "input"
+    inputs = sorted(folder.glob("*")) if folder.is_dir() else []
+    if not inputs:
+        raise DraftError("not_recipe", "nothing to read")
+    if len(inputs) > MAX_FILES or any(p.stat().st_size > MAX_FILE_BYTES for p in inputs):
+        raise DraftError("too_large")
+    return inputs
 
 
 def file_blocks(paths: list[Path]) -> list[dict[str, Any]]:
@@ -414,6 +427,12 @@ def main(argv: list[str] | None = None) -> int:
             from daolicious_ingest.menu_design import design_menu  # noqa: PLC0415 -- as above
 
             design_menu(folder, client=default_client())
+        elif kind == "list":
+            from daolicious_ingest.shopping_list_extract import (  # noqa: PLC0415 -- as above
+                extract_list,
+            )
+
+            extract_list(folder, client=default_client(), model=model)
         elif kind == "scan":
             from daolicious_ingest.recognise import recognise  # noqa: PLC0415 -- as above
 
