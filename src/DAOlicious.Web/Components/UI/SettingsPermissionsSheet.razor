@@ -34,6 +34,8 @@
                 <input type="checkbox" role="switch" class="switch" id="in-store-switch" data-in-store-switch
                        data-error="@T["Markets.GeoError"]" data-error-hint="@T["Markets.GeoError.Text"]" />
             </label>
+            @* Only on an iPhone whose question was turned down (js/in-store.js). *@
+            <p class="hint" data-in-store-iphone hidden>@T["InStore.Iphone"]</p>
         </li>
     </ul>
     <div class="permissions__change">

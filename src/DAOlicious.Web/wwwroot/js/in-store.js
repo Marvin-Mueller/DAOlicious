@@ -1,16 +1,18 @@
 // Opening the app in a shop (docs/features/in-store.md): when it is opened while the phone is at one
 // of the household's markets, the shopping list comes up by itself, with that market chosen
 // for the trip, so in its walking order.
-//  - Only on a device that switched it on: that tap is where the system asks for the location.
+//  - Only on a device that said yes: asked once after the first ticks of a trip, or by the switch.
+//    That tap is where the system asks for the location. Already allowed counts as yes.
 //  - Only when the app is opened: a fresh start on the start page, or coming back to a tab after a
 //    while. Never on a tap inside the app, a recipe, the cooking mode or a page opened by a link.
 //  - Whoever touches the screen before the position is there wants something else: it does nothing.
 //  - The position is compared here and goes nowhere; the server only hears the market.
-// The switches come from Components/UI/InStoreSwitch.razor and SettingsPermissionsSheet.razor.
+// The question comes from Components/UI/InStoreAsk.razor, the switch from
+// SettingsPermissionsSheet.razor.
 (() => {
     if (!window.Blazor || !navigator.geolocation) return;
 
-    const key = 'dao-in-store'; // { on, refused, places, at: { id, time }, left: { market id: times } }
+    const key = 'dao-in-store'; // { on, refused, asked, places, at: { id, time }, left: { market id: times } }
     const list = '/shopping';
     const tabs = ['/', '/recipes', '/week', list];
     const awayMs = 5 * 60 * 1000;
@@ -84,6 +86,7 @@
     let glance = null; // the list has just opened by itself: { id, until }
     const opened = async () => {
         const start = location.pathname;
+        await allowed;
         if (!read().on || !tabs.includes(start) || location.search || document.visibilityState !== 'visible') return;
         const before = touched;
         const stays = () => touched === before && location.pathname === start && document.visibilityState === 'visible'
@@ -113,7 +116,9 @@
 
     // A tick shows that it was right to open the list, leaving at once that it was not.
     window.addEventListener('submit', e => {
-        if (!glance?.id || !e.target.matches?.('form[action="/shopping/tick"]')) return;
+        if (!e.target.matches?.('form[action="/shopping/tick"]')) return;
+        if (!e.target.querySelector('[aria-pressed="true"]')) { ticks++; showAsk(); }
+        if (!glance?.id) return;
         keep({ left: { ...read().left, [glance.id]: 0 } });
         glance = null;
     }, true);
@@ -126,9 +131,44 @@
 
     // Switching it on ------------------------------------------------------------------
     const iphone = /iPhone|iPad/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    // The question: from the second tick on, for this one visit. Seen counts as asked.
+    let ticks = 0;
+    const seen = new IntersectionObserver(entries => {
+        if (entries.some(x => x.isIntersecting) && !read().asked) keep({ asked: Date.now() });
+    });
+    const showAsk = () => {
+        const { on, asked } = read();
+        const ask = on === undefined && ticks >= 2 && (!asked || Date.now() - asked < visitMs);
+        document.querySelectorAll('[data-in-store-ask]').forEach(el => {
+            el.hidden = !ask;
+            if (ask) seen.observe(el);
+        });
+    };
+    // Said yes in the shop: the market the phone is at is chosen at once, unless one is already.
+    const markHere = async coords => {
+        const known = await places();
+        if (!coords || !known?.open || known.trip) return;
+        const market = marketAt(coords, known.markets, null);
+        if (!market?.id || !await arrived(market.id)) return;
+        keep({ at: { id: market.id, time: Date.now() } });
+        if (location.pathname === list) window.dao.refresh();
+    };
+    document.addEventListener('click', e => {
+        const answer = e.target instanceof Element && e.target.closest('[data-in-store-yes], [data-in-store-no]');
+        if (!answer) return;
+        const yes = answer.matches('[data-in-store-yes]');
+        keep({ on: yes, asked: Date.now() });
+        show();
+        if (!yes) return;
+        // Turned down in the system's own question: off again without a word.
+        position().then(markHere, error => {
+            if (error?.code === 1) { keep({ on: false, refused: true }); show(); } else void places();
+        });
+    });
+
     const show = () => {
+        showAsk();
         const on = read().on === true;
-        document.querySelectorAll('[data-in-store]').forEach(el => { el.hidden = false; });
         document.querySelectorAll('[data-in-store-iphone]').forEach(el => { el.hidden = !iphone || on || !read().refused; });
         document.querySelectorAll('[data-in-store-switch]').forEach(el => { el.checked = on; });
     };
@@ -155,6 +195,13 @@
 
     Blazor.addEventListener('enhancedload', () => { watchGlance(); show(); });
     show();
+    // Allowed on this device before (the markets page asks too): on, unless it was switched off here.
+    const allowed = (async () => {
+        try {
+            const { state } = await navigator.permissions.query({ name: 'geolocation' });
+            if (state === 'granted' && read().on === undefined) { keep({ on: true }); show(); }
+        } catch { /* no such question here: the person is asked */ }
+    })();
 
     let hiddenAt = null;
     document.addEventListener('visibilitychange', () => {

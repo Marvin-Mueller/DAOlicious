@@ -1,5 +1,5 @@
 import { type BrowserContext, type Page } from '@playwright/test';
-import { test, expect, expectNoHorizontalScroll, afterPost, addOwnLine, unfoldTrip } from './fixtures';
+import { test, expect, expectNoHorizontalScroll, afterPost, addOwnLine, unfoldTrip, tickLine } from './fixtures';
 
 // Opening the app in a shop (js/in-store.js, docs/features/in-store.md): the list comes up with
 // that market chosen. On the fresh household and alone, because it saves a market and a trip. Its
@@ -8,7 +8,7 @@ import { test, expect, expectNoHorizontalScroll, afterPost, addOwnLine, unfoldTr
 const shop = { name: 'Laden am Test', latitude: 46.2, longitude: 7.35 };
 const nextDoor = { name: 'Laden daneben', latitude: 46.2005, longitude: 7.35 }; // 55 m further north
 const line = 'Teststandort Birnen';
-const trip = (page: Page) => page.locator('.trip-market');
+const trip = (page: Page) => page.locator('.trip-market').filter({ hasText: 'Du kaufst hier ein' });
 
 const post = (page: Page, path: string, fields: Record<string, string>) => page.evaluate(async ([to, more]) => {
   const token = document.querySelector<HTMLInputElement>('input[name="__RequestVerificationToken"]')!.value;
@@ -19,6 +19,8 @@ const post = (page: Page, path: string, fields: Record<string, string>) => page.
 const at = (context: BrowserContext, place: { latitude: number; longitude: number }, accuracy = 20) =>
   context.setGeolocation({ latitude: place.latitude, longitude: place.longitude, accuracy });
 const switchedOn = (page: Page) => page.evaluate(() => localStorage.setItem('dao-in-store', '{"on":true}'));
+
+const stored = (page: Page) => page.evaluate(() => (JSON.parse(localStorage.getItem('dao-in-store') ?? '{}') as { on?: boolean }).on);
 
 // A new start as from the home screen: a fresh window without a page before it.
 const openApp = async (context: BrowserContext, path = '/') => {
@@ -63,14 +65,15 @@ test('Opened in the shop: the list is there, with this market', async ({ page, c
 
   // Ended by hand: the same visit does not choose the market again.
   await unfoldTrip(again);
-  await afterPost(again, () => again.getByRole('button', { name: 'Nicht hier' }).click());
+  await afterPost(again, () => again.getByRole('button', { name: 'Ohne Markt' }).click());
   const later = await openApp(context);
   await expect(later).toHaveURL(/\/shopping$/);
   await expect(trip(later)).toHaveCount(0);
 });
 
-test('It stays out of the way: not switched on, elsewhere, vague, a link, a tap, nothing to buy', async ({ page, context }) => {
+test('It stays out of the way: switched off, elsewhere, vague, a link, a tap, nothing to buy', async ({ page, context }) => {
   await at(context, shop);
+  await page.evaluate(() => localStorage.setItem('dao-in-store', '{"on":false}'));
   await stays(await openApp(context), '/');
 
   await switchedOn(page);
@@ -137,35 +140,25 @@ test('A list left at once three times stays closed there, until the switch is se
   await stays(await openApp(context), '/');
 });
 
-test('Switched on from the trip card, off in the settings; a refusal says what to do', async ({ page, context }) => {
-  await at(context, shop);
-  const toggle = page.getByRole('switch', { name: 'Liste im Markt von selbst öffnen' });
-  await expect(toggle).toHaveCount(0); // no market chosen: no question
-  const { markets } = await page.evaluate(async () => (await (await fetch('/shopping/places')).json()) as { markets: { id: string }[] });
-  await post(page, '/shopping/market', { id: markets[0]!.id });
-  await page.goto('/shopping');
-  await expect(toggle).toBeHidden(); // the line alone, until it is unfolded
-  await unfoldTrip(page);
+const permissions = async (page: Page) => {
+  await page.goto('/profile');
+  await page.getByTestId('permissions-row').click();
+  return page.getByRole('switch', { name: 'Liste im Markt von selbst öffnen' });
+};
+
+test('The switch in the settings: allowed counts as on; a refusal says what to do', async ({ page }) => {
+  let toggle = await permissions(page);
+  await expect(toggle).toBeChecked();
+  await toggle.click();
+  await expect(toggle).not.toBeChecked();
+  toggle = await permissions(page);
+  await expect(toggle).not.toBeChecked(); // switched off by hand stays off
 
   await page.evaluate(() => {
     navigator.geolocation.getCurrentPosition = (_, fail) => fail?.({ code: 1 } as GeolocationPositionError);
   });
   await toggle.click();
   await expect(page.getByText('Standort nicht verfügbar')).toBeVisible();
-  await expect(toggle).not.toBeChecked();
-
-  await page.reload();
-  await toggle.click();
-  await expect(toggle).toBeEnabled();
-  await expect(toggle).toBeChecked();
-  await expectNoHorizontalScroll(page);
-
-  await page.goto('/profile');
-  await page.getByTestId('permissions-row').click();
-  await expect(toggle).toBeChecked();
-  await toggle.click();
-  await expect(toggle).not.toBeChecked();
-  await page.goto('/shopping');
   await expect(toggle).not.toBeChecked();
 });
 
@@ -175,23 +168,82 @@ test('The way to a lasting permission shows only on an iPhone that refused at th
     if (localStorage.getItem('test-refuse')) navigator.geolocation.getCurrentPosition = (_, fail) => fail?.({ code: 1 } as GeolocationPositionError);
   });
   await at(context, shop);
-  const { markets } = await page.evaluate(async () => (await (await fetch('/shopping/places')).json()) as { markets: { id: string }[] });
-  await post(page, '/shopping/market', { id: markets[0]!.id });
-  await page.goto('/shopping');
-  await unfoldTrip(page);
-  const way = trip(page).getByText('Einstellungen → Apps → Safari');
-  await expect(trip(page).getByRole('switch')).toBeVisible();
+  const way = page.getByText('Einstellungen → Apps → Safari → Standort');
+  await expect(await permissions(page)).toBeVisible();
   await expect(way).toBeHidden();
 
   await switchedOn(page);
   await page.evaluate(() => localStorage.setItem('test-refuse', '1'));
   const app = await openApp(context);
-  await expect.poll(() => app.evaluate(() => JSON.parse(localStorage.getItem('dao-in-store')!).on)).toBe(false);
-  await page.goto('/shopping');
+  await expect.poll(() => stored(app)).toBe(false);
+  await permissions(page);
   await expect(way).toBeVisible();
 
   await page.evaluate(() => localStorage.removeItem('test-refuse'));
-  await page.reload();
-  await trip(page).getByRole('switch').click();
+  const toggle = await permissions(page);
+  await toggle.click();
   await expect(way).toBeHidden();
+});
+
+test('Another market is one tap away, and back again', async ({ page }) => {
+  await post(page, '/shopping/markets/own', { name: nextDoor.name, lat: String(nextDoor.latitude), lon: String(nextDoor.longitude) });
+  await page.goto('/shopping');
+  const tile = (name: string) => page.locator('.market-tiles').getByRole('button', { name });
+  for (const name of [shop.name, nextDoor.name, shop.name]) {
+    await unfoldTrip(page);
+    await afterPost(page, () => tile(name).click());
+    await expect(page.locator('.trip-market__fold')).not.toHaveAttribute('open', '');
+    await expect(trip(page).locator('summary')).toContainText(name);
+  }
+  await unfoldTrip(page);
+  await expectNoHorizontalScroll(page);
+  await afterPost(page, () => tile('Ohne Markt').click());
+  await expect(trip(page)).toHaveCount(0);
+});
+
+// The tests' browser has the location allowed, which alone counts as a yes.
+const notAskedYet = (context: BrowserContext, refuse = false) => context.addInitScript(no => {
+  navigator.permissions.query = () => Promise.resolve({ state: 'prompt' } as PermissionStatus);
+  if (no) navigator.geolocation.getCurrentPosition = (_, fail) => fail?.({ code: 1 } as GeolocationPositionError);
+}, refuse);
+
+test('Asked once while ticking: yes turns it on and chooses the market here', async ({ page, context }) => {
+  await notAskedYet(context);
+  await at(context, shop);
+  for (const more of ['Testfrage Eins', 'Testfrage Zwei']) await addOwnLine(page, more);
+  await page.evaluate(() => localStorage.removeItem('dao-in-store'));
+  await page.reload();
+  const ask = page.getByRole('group', { name: 'Im Markt von selbst öffnen?' });
+  await tickLine(page, 'Testfrage Eins');
+  await expect(ask).toBeHidden();
+  await tickLine(page, 'Testfrage Zwei');
+  await expect(ask).toBeVisible();
+  await expectNoHorizontalScroll(page);
+  await ask.getByRole('button', { name: 'Ja' }).click();
+  await expect(ask).toBeHidden();
+  await expect(trip(page)).toContainText(shop.name);
+  expect(await stored(page)).toBe(true);
+});
+
+test('No, or the system turned down: off without a word, and never asked again', async ({ page, context }) => {
+  await notAskedYet(context, true);
+  for (const more of ['Testfrage Eins', 'Testfrage Zwei']) await addOwnLine(page, more);
+  for (const answer of ['Nein', 'Ja']) {
+    await page.evaluate(() => localStorage.removeItem('dao-in-store'));
+    await page.reload();
+    const ask = page.getByRole('group', { name: 'Im Markt von selbst öffnen?' });
+    for (const each of ['Testfrage Eins', 'Testfrage Zwei']) await tickLine(page, each);
+    await ask.getByRole('button', { name: answer }).click();
+    await expect.poll(() => stored(page)).toBe(false);
+    await expect(ask).toBeHidden();
+    await expect(page.getByText('Standort nicht verfügbar')).toHaveCount(0);
+    await post(page, '/shopping/clear', {});
+    await page.reload();
+    for (const more of [line, 'Testfrage Eins', 'Testfrage Zwei']) await addOwnLine(page, more);
+    for (const each of ['Testfrage Eins', 'Testfrage Zwei']) await tickLine(page, each);
+    await expect(ask).toBeHidden();
+    await post(page, '/shopping/clear', {});
+    await page.reload();
+    for (const more of [line, 'Testfrage Eins', 'Testfrage Zwei']) await addOwnLine(page, more);
+  }
 });

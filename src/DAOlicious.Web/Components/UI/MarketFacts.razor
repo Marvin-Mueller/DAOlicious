@@ -1,6 +1,5 @@
 @inject AudienceResolver Audiences
-@* What there is to know about a market: address and distance, opening hours, own-brand lines for
-   substitutes and the household's notes. In a market's row and in the unfolded trip card. *@
+@* What there is to know about a market in its row: address and distance, opening hours. *@
 @if (MarketRow.MetaText(T, Market) is { Length: > 0 } meta)
 {
     <span class="market__meta">@meta</span>
@@ -19,32 +18,9 @@ else if (Market.OpeningHours.Length > 0)
 {
     <span class="market__hours"><Icon Name="clock" />@Market.OpeningHours</span>
 }
-@if (ShowHints)
-{
-    @foreach (var hint in Market.Hints ?? [])
-    {
-        <span class="market__hint"><Icon Name="swap" />@T["Markets.Hint", hint.Line, string.Join(", ", hint.Kinds.Select(KindText))]</span>
-    }
-}
-@if (Notes.Count > 0)
-{
-    <ul class="market-notes" aria-label="@T["Markets.Notes.Label", Market.Name]">
-        @foreach (var note in Notes)
-        {
-            <li class="market-note"><Icon Name="text" /><span><span class="market-note__text">@note.Text</span><span class="market-note__meta">@NoteMeta(T, Audiences, note)</span></span></li>
-        }
-    </ul>
-}
-
 @code {
     /// <summary>The market.</summary>
     [Parameter, EditorRequired] public Market Market { get; set; } = default!;
-
-    /// <summary>Whether to show the chain's own-brand lines for substitutes.</summary>
-    [Parameter] public bool ShowHints { get; set; }
-
-    /// <summary>The household's notes to show, oldest first.</summary>
-    [Parameter] public IReadOnlyList<MarketNote> Notes { get; set; } = [];
 
     private OpeningStatus _status = new(OpeningState.Unknown);
 
@@ -53,19 +29,4 @@ else if (Market.OpeningHours.Length > 0)
         _status = OpeningStatus.Of(Market, Audiences.LocalNow());
 
     private static bool IsOpen(OpeningStatus s) => s.State is OpeningState.AlwaysOpen or OpeningState.OpenUntil or OpeningState.ClosingSoon;
-
-    /// <summary>
-    /// "Kim · 7. Dezember", or only the date when nobody was signed in; the year only when it
-    /// is not this year, so an old note does not look current.
-    /// </summary>
-    public static string NoteMeta(Texts t, AudienceResolver audiences, MarketNote note)
-    {
-        var day = audiences.LocalDate(note.At);
-        var date = day.ToString(day.Year == audiences.Today().Year ? "M" : "d", t.Language.Culture);
-        return note.Author is { Length: > 0 } author ? t["Markets.Notes.By", author, date] : date;
-    }
-
-    private string KindText(string kind) => kind == MarketHint.Gluten
-        ? T["Markets.HintKind.gluten"]
-        : T["Markets.HintKind.lactose"];
 }

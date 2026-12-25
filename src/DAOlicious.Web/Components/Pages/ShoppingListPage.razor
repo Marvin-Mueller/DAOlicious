@@ -54,17 +54,13 @@
 @if (_lines.Count > 0 || _markets.Count > 0)
 {
     <div class="shop-head">
-        @if (_trip is not null)
+        @if ((_trip ?? _markets.FirstOrDefault()) is { } market)
         {
-            <TripMarketCard Market="_trip" Household="_markets" Count="CountLine()" Next="@([.. _tripMarkets.Skip(1)])" Sections="_sections" Notes="@(_marketNotes.GetValueOrDefault(_trip.Id) ?? [])" ShowHints="_hasSubstitutes" WalkOrder="_walkOrder" />
+            <TripMarketCard Market="market" Chosen="_trip is not null" Household="_markets" Count="CountLine()" Next="@([.. _tripMarkets.Skip(1)])" Sections="_sections" Notes="@(_marketNotes.GetValueOrDefault(market.Id) ?? [])" ShowHints="_hasSubstitutes" WalkOrder="_walkOrder" />
         }
         else
         {
             @CountLine()
-            @if (_markets.FirstOrDefault() is { } first)
-            {
-                <ShopMarketCard Market="first" Household="_markets" />
-            }
         }
         @if (_lines.Count > 0)
         {
@@ -136,6 +132,10 @@ else
     }
     @AddLine()
     <ShopLeftOut Foods="Store.LeftOut()" />
+    @if (_markets.Count > 0)
+    {
+        <InStoreAsk />
+    }
 
     @if (_done.Count > 0)
     {

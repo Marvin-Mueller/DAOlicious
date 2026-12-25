@@ -33,15 +33,3 @@
     margin: var(--space-3) 0;
     font-variant-numeric: tabular-nums;
 }
-
-/* The first market in the top line while no trip is chosen: a tap opens "Wo kaufst du ein?". */
-.shop-market-card {
-    margin-left: auto;
-    padding: 0 var(--space-3);
-    border: 0;
-    background: none;
-    font: inherit;
-    cursor: pointer;
-}
-
-.shop-market-card .icon { flex: none; width: 1.5rem; height: 1.5rem; margin-left: var(--space-1); color: var(--color-accent); }

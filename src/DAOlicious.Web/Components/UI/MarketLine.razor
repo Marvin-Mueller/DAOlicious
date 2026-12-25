@@ -9,7 +9,7 @@
 <span class="market-line__name">@MarketChains.ShortName(Market, Household)</span>
 @if (_closed)
 {
-    @if (OpensText(T, _status) is { } opens)
+    @if (!Short && OpensText(T, _status) is { } opens)
     {
         <span class="market-line__opens" aria-hidden="true">@opens</span>
     }
@@ -22,6 +22,9 @@
 
     /// <summary>The household's markets: with two of a chain the line shows the full name.</summary>
     [Parameter] public IReadOnlyList<Market> Household { get; set; } = [];
+
+    /// <summary>On a tile: the sign alone, without the time it opens.</summary>
+    [Parameter] public bool Short { get; set; }
 
     private OpeningStatus _status = new(OpeningState.Unknown);
     private bool _closed;

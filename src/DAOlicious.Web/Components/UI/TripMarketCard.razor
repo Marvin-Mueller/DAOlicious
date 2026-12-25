@@ -1,9 +1,11 @@
 @using DAOlicious.Web.Shopping
-@* The market chosen for this trip, in the top line of the shopping list behind the open count: its name,
-   "+1" for further stops, and the swap button for another market. A tap on the name unfolds the rest:
-   address, hours, notes, the ways to act on it, the next stops and the route. *@
-<section class="trip-market" aria-labelledby="trip-market-heading">
-    <h2 id="trip-market-heading" class="visually-hidden">@T["Shopping.Trip.Here"]</h2>
+@inject AudienceResolver Audiences
+@* The market in the top line of the shopping list, behind the open count: the one chosen for this
+   trip ("+1" for further stops), or the household's first while none is. A tap unfolds the rest:
+   the household's other markets to go to instead and, on a trip, the way there, the hours,
+   notes, the next stops and the route. *@
+<section class="trip-market" aria-labelledby="trip-market-heading" data-tour="shop-market-card">
+    <h2 id="trip-market-heading" class="visually-hidden">@(Chosen ? T["Shopping.Trip.Here"] : T["Shopping.Trip.Title"])</h2>
     <details class="fold trip-market__fold" data-keep-open="trip-market">
         <summary class="fold__summary" data-tour="shop-stops">
             @Count
@@ -14,46 +16,56 @@
                     <span class="market-line__more">+@Next.Count.ToString(T.Language.Culture)</span>
                 }
             </span>
-            <Icon Name="chevron-down" Class="fold__chevron" />
+            <Icon Name="swap" />
         </summary>
         <div class="trip-market__body">
-            <div class="trip-market__facts">
-                @if (MarketChains.ShortName(Market, Household) != Market.Name)
-                {
-                    <span class="market__name">@Market.Name</span>
-                }
-                <MarketFacts Market="Market" ShowHints="ShowHints" Notes="Notes" />
-            </div>
-            <div class="trip-actions">
-                <a class="trip-action" href="@MarketRow.RouteUrl(Market)" target="_blank" rel="noopener noreferrer"
-                   aria-label="@T["Markets.RouteLabel", Market.Name]"><Icon Name="signpost" />@T["Markets.Route"]</a>
-                <button type="button" class="trip-action" popovertarget="@WalkOrderSheet.SheetId" aria-haspopup="dialog"
-                        aria-label="@T["Shopping.Walk.OpenLabel", Market.Name]"><Icon Name="sort" />@T["Shopping.Walk.Open"]</button>
-                <form method="post" data-enhance action="@ShoppingEndpoints.TripPath">
-                    <AntiforgeryToken />
-                    <input type="hidden" name="id" value="@Market.Id" />
-                    <button type="submit" class="trip-action"><Icon Name="x" />@T["Shopping.Trip.End"]</button>
-                </form>
-            </div>
-            <InStoreSwitch />
-            <TripNextStops Stops="Next" Open="Open" />
-            <TripRouteBar Stops="@([Market, .. Next])" Sections="Sections" />
+            <MarketTiles Markets="Household" Chosen="@(Chosen ? Market : null)" OnTrip="@([.. Next.Select(m => m.Id)])" />
+            @if (Chosen)
+            {
+                <div class="trip-place">
+                    <a class="trip-place__way" href="@MarketRow.RouteUrl(Market)" target="_blank" rel="noopener noreferrer"
+                       aria-label="@T["Markets.RouteLabel", Market.Name]"><Icon Name="signpost" /><span>@(MarketRow.MetaText(T, Market) is { Length: > 0 } place ? place : Market.Name)</span></a>
+                    <button type="button" class="btn btn--quiet btn--sm" popovertarget="@WalkOrderSheet.SheetId" aria-haspopup="dialog"
+                            aria-label="@T["Shopping.Walk.OpenLabel", Market.Name]"><Icon Name="sort" />@T["Shopping.Walk.Open"]</button>
+                </div>
+                <div class="trip-market__facts">
+                    @if (Market is { HoursComplete: true, Hours.Count: > 0 })
+                    {
+                        @if (OpeningStatus.Of(Market, Audiences.LocalNow()) is { State: OpeningState.ClosingSoon } soon)
+                        {
+                            <span class="market__hours"><Icon Name="clock" />@MarketRow.StatusText(T, soon)</span>
+                        }
+                        <MarketWeek Market="Market" />
+                    }
+                    else if (Market.OpeningHours.Length > 0)
+                    {
+                        <span class="market__hours"><Icon Name="clock" />@Market.OpeningHours</span>
+                    }
+                    <MarketNotes Market="Market" ShowHints="ShowHints" Notes="Notes" />
+                </div>
+                <TripNextStops Stops="Next" Open="Open" />
+                <TripRouteBar Stops="@([Market, .. Next])" Sections="Sections" />
+            }
         </div>
     </details>
-    <button type="button" class="icon-btn shop-head__tool trip-market__swap" popovertarget="@TripMarkets.SheetId" aria-haspopup="dialog"
-            aria-label="@T["Shopping.Trip.Other"]" title="@T["Shopping.Trip.Other"]"><Icon Name="swap" /></button>
-    @* Outside the fold: a closed fold would take its open sheet with it. *@
-    <WalkOrderSheet Market="Market" Order="WalkOrder" />
+    @if (Chosen)
+    {
+        @* Outside the fold: a closed fold would take its open sheet with it. *@
+        <WalkOrderSheet Market="Market" Order="WalkOrder" />
+    }
 </section>
 
 @code {
-    /// <summary>The market chosen for this trip.</summary>
+    /// <summary>The market on the line.</summary>
     [Parameter, EditorRequired] public Market Market { get; set; } = default!;
+
+    /// <summary>Whether it is chosen for this trip, and not just the household's first.</summary>
+    [Parameter] public bool Chosen { get; set; }
 
     /// <summary>What stands before the market in the same line: how much is still open.</summary>
     [Parameter] public RenderFragment? Count { get; set; }
 
-    /// <summary>The household's markets, for the name on the line.</summary>
+    /// <summary>The household's markets, in the order to offer them.</summary>
     [Parameter] public IReadOnlyList<Market> Household { get; set; } = [];
 
     /// <summary>The household's notes on it, oldest first.</summary>

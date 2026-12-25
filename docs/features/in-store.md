@@ -8,9 +8,12 @@ shopping list appears at once, with that market chosen for the trip, so in its w
 ## Where it lives
 - `js/in-store.js` decides on the phone. `/shopping/places` gives it the open lines and the places of
   the saved markets, `/shopping/arrived` takes the market it is at (`ShoppingArrivalEndpoints`).
-- Switched on per device: a switch on the unfolded trip card (`InStoreSwitch`) and the same one in
-  Settings → App → Permissions. The tap is where the system asks for the
-  location, never the first start.
+- On per device. Asked once, small and below the open lines, from the second tick of a trip
+  (`InStoreAsk`): most people then stand in the shop. The yes is where the system asks for the
+  location, never the first start; it also chooses the saved market the phone is at, unless the
+  trip has one. No, ignored or turned down in the system's question: never asked again.
+- Where the device already allows the location it is on without a question.
+- It holds for all markets, so its switch is only in Settings → App → Permissions.
 
 ## Rules
 - **Only when the app is opened:** a fresh start on `/`, or coming back after five minutes to a tab
@@ -37,11 +40,11 @@ shopping list appears at once, with that market chosen for the trip, so in its w
 From WebKit's bug tracker (275479, 293089, 275950) and user reports, not measured by us:
 - Safari does not keep "Allow" for good: after two answers it stays quiet for about a day, then asks
   again. The lasting answer is Settings → Apps → Safari → Location → Allow, for all websites.
-  The trip card says so in one line, on an iPhone and only after a refusal at the start: a
+  The settings say so in one line below the switch, on an iPhone and only after a refusal at the start: a
   question answered with yes looks to the app like no question.
 - The Permissions API reports "prompt" at every start, allowed or not, so the app cannot know
-  beforehand whether the question will show. That is why nobody is asked who has not switched it on, and
-  why a refusal switches it off.
+  beforehand whether the question will show. That is why only a device that
+  said yes looks for its place, and why a refusal switches it off quietly.
 - An installed web app cannot be woken by a place: it has to be opened. The native app could keep the
   permission and offer the list on arrival.
 

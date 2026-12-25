@@ -6,7 +6,8 @@
 <div class="market" id="@DomId(Market.Id)" data-scroll-here="@(ScrollHere ? "" : null)">
     <div class="market__body">
         <span class="market__name">@Market.Name</span>
-        <MarketFacts Market="Market" ShowHints="ShowHints" Notes="@(IsFavourite ? Notes : [])" />
+        <MarketFacts Market="Market" />
+        <MarketNotes Market="Market" ShowHints="ShowHints" Notes="@(IsFavourite ? Notes : [])" />
         @if (IsFavourite && CanEditNotes)
         {
             @* The visible text stays the accessible name (WCAG 2.5.3); the market name is added for screen readers. *@
@@ -24,7 +25,7 @@
                         @foreach (var note in Notes)
                         {
                             <li class="market-note">
-                                <span><span class="market-note__text">@note.Text</span><span class="market-note__meta">@MarketFacts.NoteMeta(T, Audiences, note)</span></span>
+                                <span><span class="market-note__text">@note.Text</span><span class="market-note__meta">@MarketNotes.NoteMeta(T, Audiences, note)</span></span>
                                 <form method="post" data-enhance action="/shopping/markets/note/delete">
                                     <AntiforgeryToken />
                                     <input type="hidden" name="id" value="@Market.Id" />

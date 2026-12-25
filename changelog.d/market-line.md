@@ -4,10 +4,10 @@ spot: /shopping shop-market-card
 ---
 
 ## en
-The market on the shopping list now takes one line. Tap its name for hours, directions and walking order, or the arrows for another market. A small red sign means it is closed, with the time it opens again; public holidays count.
+The market on the shopping list now takes one line. Tap it to go to another of your markets, and for the way there, the walking order and the hours as a small week. A small red sign means it is closed, with the time it opens again; public holidays count.
 
 ## de
-Der Markt auf der Einkaufsliste braucht nur noch eine Zeile. Ein Tipp auf den Namen zeigt Öffnungszeiten, Weg und Laufweg, einer auf die Pfeile andere Märkte. Ein kleines rotes Zeichen heißt geschlossen, daneben steht, wann er wieder öffnet. Feiertage zählen mit.
+Der Markt auf der Einkaufsliste braucht nur noch eine Zeile. Ein Tipp darauf zeigt deine anderen Märkte zum Wechseln, dazu Weg, Laufweg und die Öffnungszeiten als kleine Woche. Ein kleines rotes Zeichen heißt geschlossen, daneben steht, wann er wieder öffnet. Feiertage zählen mit.
 
 ## es
-El supermercado ocupa ahora una sola línea en la lista. Toca el nombre para ver horario, cómo llegar y recorrido, o las flechas para elegir otro. Una pequeña señal roja indica que está cerrado, con la hora a la que vuelve a abrir. Los festivos cuentan.
+El supermercado ocupa ahora una sola línea en la lista. Tócalo para cambiar a otra de tus tiendas y ver cómo llegar, el recorrido y el horario como una pequeña semana. Una pequeña señal roja indica que está cerrado, con la hora a la que vuelve a abrir. Los festivos cuentan.

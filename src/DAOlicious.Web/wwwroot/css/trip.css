@@ -5,37 +5,19 @@
 
 .trip-market { position: relative; flex-basis: 100%; min-width: 0; }
 .trip-market__fold > .fold__summary .shop-count { flex: 1; }
-.trip-market__fold > .fold__summary .fold__chevron { margin-left: 0; }
-/* The tools at the end of the line lie over it: a button cannot sit inside a summary. */
-.trip-market__fold > .fold__summary { margin-right: var(--tap-min); }
-.trip-market__swap { position: absolute; top: 0; right: 0; }
+.trip-market__fold > .fold__summary > .icon { flex: none; width: 1.5rem; height: 1.5rem; margin: 0 var(--space-2); color: var(--color-accent); }
 .shop-head__tool { background: none; color: var(--color-accent); }
-.shop-head:has(.shop-head__together > .shop-head__tool) .trip-market__fold > .fold__summary { margin-right: calc(2 * var(--tap-min)); }
-.shop-head:has(.shop-head__together > .shop-head__tool) .trip-market__swap { right: var(--tap-min); }
+/* "Shop together" ends the line; it lies over it, a button cannot sit inside a summary. */
+.shop-head:has(.shop-head__together > .shop-head__tool) .trip-market__fold > .fold__summary { margin-right: var(--tap-min); }
 .trip-market + .shop-head__together > .shop-head__tool { position: absolute; top: 0; right: 0; }
-.trip-market__body { margin-bottom: var(--space-3); padding: var(--space-3) var(--space-3) var(--space-1); border-radius: var(--radius-card); background: var(--color-surface-2); }
+.trip-market__body { margin-bottom: var(--space-3); padding: var(--space-3); border-radius: var(--radius-card); background: var(--color-surface-2); }
 .trip-market__facts { display: flex; flex-direction: column; gap: var(--space-1); }
 
-/* What can be done at this market: symbol above a short word, side by side. */
-.trip-actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-2); margin-top: var(--space-3); }
-.trip-actions form { display: grid; }
-.trip-action {
-    display: grid;
-    justify-items: center;
-    align-content: center;
-    gap: var(--space-1);
-    min-height: var(--tap-min);
-    padding: var(--space-2) var(--space-1);
-    border: 0;
-    border-radius: var(--radius-inner);
-    background: var(--color-surface);
-    color: var(--color-text);
-    font: var(--type-footnote);
-    text-align: center;
-    text-decoration: none;
-    cursor: pointer;
-}
-.trip-action:hover { background: var(--color-surface-2); }
+/* The way there as one line, the walking order behind it. */
+.trip-place { display: flex; align-items: center; gap: var(--space-2); margin-top: var(--space-2); }
+.trip-place__way { display: flex; flex: 1; align-items: center; gap: var(--space-2); min-width: 0; min-height: var(--tap-min); font: var(--type-subhead); overflow-wrap: anywhere; }
+.trip-place__way .icon { flex: none; }
+.trip-place .btn { min-height: var(--tap-min); }
 
 /* Title of the Today card on the recipe list (today-card.css). */
 .today-card__title {

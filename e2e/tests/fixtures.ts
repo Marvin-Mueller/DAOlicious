@@ -169,8 +169,9 @@ export async function unfoldTrip(page: Page): Promise<void> {
   await expect(fold).toHaveAttribute('open', '');
 }
 
-/** Picks a market in the sheet behind the market card or, on a trip, behind its swap button, and unfolds its line. */
+/** Picks a market in the sheet behind the "+" of the unfolded market line, and unfolds it again. */
 export async function pickMarket(page: Page, button: string | RegExp): Promise<void> {
+  await unfoldTrip(page);
   await page.locator('button[popovertarget="shop-markets"]').first().click();
   const sheet = page.locator('#shop-markets');
   await afterPost(page, () => sheet.getByRole('button', { name: button }).click());

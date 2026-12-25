@@ -16,7 +16,7 @@ public sealed partial class MarketEndpointsTests
         var html = await PageAsync("/shopping");
         Assert.Contains("Du kaufst hier ein", html, StringComparison.Ordinal);
         Assert.Contains("Migros Limmatplatz", html, StringComparison.Ordinal);
-        Assert.Contains("Nicht hier", html, StringComparison.Ordinal);
+        Assert.Contains("Ohne Markt", html, StringComparison.Ordinal);
         Assert.Contains("Coop City", html, StringComparison.Ordinal);
 
         _ = await PostAsync(Shopping.ShoppingEndpoints.TripPath, new() { ["id"] = "node/1" });
@@ -84,6 +84,36 @@ public sealed partial class MarketEndpointsTests
         await File.WriteAllTextAsync(_markets.MarketsPath, MarketWith("[]"));
         _markets.ToggleFavourite("node/1");
         Assert.Contains("market-line__shut", await PageAsync("/shopping"), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task TheUnfoldedMarket_OffersTheOthersAsTiles_AndItsHoursAsAWeek()
+    {
+        await File.WriteAllTextAsync(_markets.MarketsPath, MarketStoreTests.SampleJson);
+        _markets.ToggleFavourite("node/1");
+        _markets.ToggleFavourite("way/2");
+        var html = await PageAsync("/shopping");
+        Assert.Equal(2, Tiles(html, "type=\"submit\""));
+        Assert.Equal(0, Tiles(html, "aria-current"));
+
+        _ = await PostAsync(Shopping.ShoppingEndpoints.TripPath, new() { ["id"] = "node/1" });
+        html = await PageAsync("/shopping");
+        Assert.Equal(1, Tiles(html, "aria-current"));
+        Assert.Equal(2, Tiles(html, "type=\"submit\"")); // the other market, and "Ohne Markt"
+
+        _markets.ToggleFavourite("node/1");
+        await File.WriteAllTextAsync(_markets.MarketsPath, MarketWith("""[{"day":0,"from":"07:30","to":"21:00"}]"""));
+        _markets.ToggleFavourite("node/1");
+        html = await PageAsync("/shopping");
+        Assert.Equal(7, html.Split("class=\"market-week__day\"").Length - 1);
+        Assert.Contains("7:30–<wbr>21", html, StringComparison.Ordinal);
+    }
+
+    private static int Tiles(string html, string with)
+    {
+        var from = html.IndexOf("class=\"market-tiles\"", StringComparison.Ordinal);
+        var tiles = html[from..html.IndexOf("popovertarget=\"shop-markets\"", from, StringComparison.Ordinal)];
+        return tiles.Split(with).Length - 1;
     }
 
     private static string MarketWith(string hours)
