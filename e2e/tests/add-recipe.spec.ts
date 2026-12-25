@@ -161,8 +161,8 @@ test('Add recipe: the check runs over the foods, and the verdict lights up last'
   end();
   await expect(verdict).toHaveText('Mit Anpassung');
   await expect(verdict).toHaveClass(/verdict--warn/);
-  await expect(forming.locator('.forming__food')).toHaveText(['Kürbis', 'Apfel', 'Fenchel', 'Kürbiskernöl']);
-  await expect(forming.locator('.forming__food--stop')).toHaveText('Apfel');
+  await expect(forming.locator('.forming__food')).toHaveText(['Kürbis', 'Apfel Passt nicht', 'Fenchel Mit Anpassung', 'Kürbiskernöl']);
+  await expect(forming.locator('.forming__food--stop')).toHaveText('Apfel Passt nicht');
   await expect(forming.locator('.forming__food--warn use')).toHaveAttribute('href', /#fennel$/);
 });
 

@@ -49,7 +49,7 @@ public sealed record ImportActivity(ImportActivityState State, ImportJob? Job)
     public static string StatusHref(Guid job) => $"/import/status/{job}";
 
     /// <summary>What <paramref name="household"/>'s imports are doing.</summary>
-    public static ImportActivity Of(IImportJobScheduler jobs, string household)
+    public static ImportActivity Of(IImportJobScheduler jobs, DraftStore drafts, string household)
     {
         ArgumentNullException.ThrowIfNull(jobs);
         var mine = Mine(jobs, household);
@@ -59,7 +59,7 @@ public sealed record ImportActivity(ImportActivityState State, ImportJob? Job)
         }
 
         // An added recipe needs nothing more: it is in the list, and the message said so.
-        var waiting = mine.Find(static j => !j.Seen && (j.State == ImportJobState.Failed || j.Kind == ImportJobKind.ExtractDraft));
+        var waiting = mine.Find(j => !j.Seen && (j.State == ImportJobState.Failed || j.Kind == ImportJobKind.ExtractDraft) && !IsSettled(j, jobs, drafts));
         return waiting is null ? new ImportActivity(ImportActivityState.None, null)
             : new ImportActivity(waiting.State == ImportJobState.Failed ? ImportActivityState.Failed : ImportActivityState.Check, waiting);
     }

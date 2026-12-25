@@ -20,7 +20,7 @@ public sealed partial class SqliteRecipeQuery
     /// </summary>
     private static readonly TimeSpan RacyWindow = TimeSpan.FromSeconds(2);
 
-    private RowsSnapshot? _rows;
+    private Snapshot<IReadOnlyList<ListRow>>? _rows;
 
     /// <summary>
     /// One recipe as the list needs it, parsed once (fixed for a given database state). The
@@ -50,29 +50,31 @@ public sealed partial class SqliteRecipeQuery
         bool HasOwnTitle = false,
         bool DefaultUncertain = false);
 
-    private sealed record RowsSnapshot(RecipeDbFileStamp Stamp, IReadOnlyList<ListRow> Rows);
+    /// <summary>What was read from the database file while it had the stamp.</summary>
+    private sealed record Snapshot<T>(RecipeDbFileStamp Stamp, T Value);
+
+    /// <summary>The parsed rows, from memory while the file is unchanged.</summary>
+    private IReadOnlyList<ListRow> ListRows() => WhileUnchanged(ref _rows, ReadListRows);
 
     /// <summary>
-    /// The parsed rows, from memory while the file is unchanged. Databases without a file
+    /// A value read from the database, kept while the file is unchanged. Databases without a file
     /// (in-memory, as in some tests) are read every time, since they have no stamp. The read
     /// runs outside any lock: two parallel re-reads are cheaper than a queue of waiting requests.
     /// </summary>
-    private IReadOnlyList<ListRow> ListRows()
+    private T WhileUnchanged<T>(ref Snapshot<T>? kept, Func<T> read)
     {
         var takenAt = DateTime.UtcNow;
         var stamp = RecipeDbFileStamp.Of(_databaseFile);
-        if (stamp is { } current && Volatile.Read(ref _rows) is { } cached && cached.Stamp == current)
+        if (stamp is { } current && Volatile.Read(ref kept) is { } cached && cached.Stamp == current)
         {
-            return cached.Rows;
+            return cached.Value;
         }
 
         // Stamp taken before reading: a write during the read gives a newer stamp, so the
-        // next request reads again instead of keeping a half-old list.
-        var rows = ReadListRows();
-        Volatile.Write(ref _rows, stamp is { } s && s.Newest < takenAt - RacyWindow
-            ? new RowsSnapshot(s, rows)
-            : null);
-        return rows;
+        // next request reads again instead of keeping a half-old value.
+        var value = read();
+        Volatile.Write(ref kept, stamp is { } s && s.Newest < takenAt - RacyWindow ? new Snapshot<T>(s, value) : null);
+        return value;
     }
 
     /// <summary>The database file behind a connection string; null for in-memory databases.</summary>

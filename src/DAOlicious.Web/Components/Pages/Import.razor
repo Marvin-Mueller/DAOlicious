@@ -22,7 +22,7 @@
 }
 @if (ProblemText is { } problem)
 {
-    <Notice Kind="error" Title="@T["Draft.Problem"]">@problem</Notice>
+    <Notice Kind="error">@problem</Notice>
 }
 
 <ScanEntry Recipe CameraHint="@T["Recognise.Hint.Recipe"]" SourceUrl="@(DraftEndpoints.IsInstagram(Prefill) ? Prefill : null)" PhotoIsNext="@NeedsScreenshots">
