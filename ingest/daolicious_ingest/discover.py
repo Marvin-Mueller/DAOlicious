@@ -11,7 +11,9 @@ Rules (ADR 0094):
     its finds go as soon as it does not;
   - no recipe text is kept: title, address, time and the rating of the lines, never the
     lines as written, the steps or the picture. A tap imports the recipe as usual;
-  - a find is dropped after ``KEEP_DAYS``.
+  - a find is dropped after ``KEEP_DAYS``;
+  - Fooby's sitemap also gives the names of all its recipes (``web_recipes.py``), which the
+    recipe search shows below the household's own.
 
 CLI::
 
@@ -34,7 +36,7 @@ from dataclasses import dataclass
 from datetime import date, timedelta
 from typing import Any
 
-from daolicious_ingest import discover_store
+from daolicious_ingest import discover_store, web_recipes
 from daolicious_ingest.logs import get_logger
 from daolicious_ingest.page_backfill import is_transient
 from daolicious_ingest.recipe_build import build_recipe_dict
@@ -97,6 +99,9 @@ class Portal:
     recipe: re.Pattern[str]
     #: The terms forbid it for public and commercial purposes or there are none: read when named.
     private_use_only: bool = False
+    #: The recipe search offers the names of all its recipes. Only for a portal open to everyone
+    #: whose addresses ``web_recipes.name_of`` can read: Migusto's end in a number.
+    names: bool = False
 
 
 #: Portals whose terms were read and do not forbid automated reading; the reasons and
@@ -107,6 +112,7 @@ PORTALS = (
         robots="https://fooby.ch/robots.txt",
         sitemap="https://fooby.ch/sitemap.xml",
         recipe=re.compile(r"<loc>(https://fooby\.ch/de/rezepte/(\d+)/[a-z0-9-]+)</loc>"),
+        names=True,
     ),
     Portal(
         name="Migusto",
@@ -259,8 +265,11 @@ def _read_portal(
     addresses = recipe_addresses(
         portal, net.fetch_patiently(portal.sitemap, MAX_SITEMAP_BYTES, delay)
     )
-    if not addresses:
+    if not addresses:  # an empty answer must not forget the names of yesterday
         raise PortalError("the sitemap names no recipe")
+    if portal.names:
+        web_recipes.store(conn, portal.name, addresses.values())
+        conn.commit()
     stored = 0
     failed: Exception | None = None
     refusals = 0
@@ -306,7 +315,10 @@ def portals(also: Collection[str] = ()) -> list[Portal]:
 
 
 def _done(conn: sqlite3.Connection, portal: Portal, day: str) -> bool:
-    return _meta(conn, _DAY_PREFIX + portal.name) == day
+    """Without names (first start with their table) the sitemap is read again, but no page twice."""
+    return _meta(conn, _DAY_PREFIX + portal.name) == day and not (
+        portal.names and web_recipes.is_empty(conn, portal.name)
+    )
 
 
 def discover(
@@ -326,6 +338,7 @@ def discover(
     discover_store.drop_until(conn, oldest.isoformat())
     active = portals(also)
     discover_store.keep_portals(conn, [portal.name for portal in active])
+    web_recipes.forget_other_portals(conn, [portal.name for portal in active if portal.names])
     conn.commit()
 
     def rate_and_store(portal: Portal, url: str, page: dict[str, Any]) -> None:

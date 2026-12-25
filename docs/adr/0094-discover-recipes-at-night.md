@@ -57,6 +57,21 @@ A portal joins `PORTALS` in `discover.py` only after its terms were read and thi
    at once and deleted by the next search; nobody has to remember a switch. The app shows finds only
    of portals it knows as open to everyone and of the named ones, so a portal taken out of the
    configuration is hidden too.
+9. **Fooby's sitemap also answers a search by name** (added 2026-12-25). Whoever types "Lasagne" wants
+   real recipes to pick from. Asking a portal's search while somebody types would be a request per
+   letter, and search services cost money, need a key, or lead to portals whose terms forbid it. The
+   sitemap is read every night anyway, so the names of all its recipes are kept in `web_recipes`
+   (name, address, nothing else) and searched locally: no further request, no model, no cost. The names
+   come from the addresses; the import after a tap reads the real title and rates the recipe. Until
+   then nothing is said about who can eat it.
+   The cards show the portal's own small picture, loaded by the browser from the portal's server
+   with the portal named, never stored here. Fooby's terms (clause 5, read 2026-12-25) allow personal,
+   non-commercial use only and ask for consent to any public display: right for a private household
+   app behind a sign-in, **to be switched off or agreed with Coop before the app goes public**.
+   The switch is the one of item 7: with it off, stored names are not shown and no picture is asked for.
+   Only Fooby gives names (`Portal.names`). Migusto and Swissmilk are for private use only, so their
+   names would need the rule of item 8 in the search and at the tap as well, and Migusto's addresses
+   end in a number, not in the dish. A portal that no longer gives names loses them with the next search.
 
 ## Consequences
 

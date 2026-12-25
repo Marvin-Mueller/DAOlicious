@@ -1,5 +1,6 @@
 using System.Buffers.Text;
 using System.Security.Cryptography;
+using DAOlicious.Web.Recipes;
 
 namespace DAOlicious.Web.Security;
 
@@ -33,7 +34,8 @@ public static class SecurityHeaders
 
     /// <summary>
     /// The enforced policy. External sources are only those the app uses
-    /// on purpose: OpenStreetMap tiles on the market map (ADR 0020) and the privacy-mode
+    /// on purpose: OpenStreetMap tiles on the market map (ADR 0020), the pictures of recipes
+    /// from the web (ADR 0094) and the privacy-mode
     /// video players on the recipe page. Inline style attributes stay allowed (markup and
     /// Leaflet use them); inline scripts only with this response's nonce (the import map).
     /// <c>'wasm-unsafe-eval'</c> lets the self-hosted barcode reader compile its WebAssembly
@@ -43,7 +45,7 @@ public static class SecurityHeaders
         "default-src 'self'; " +
         $"script-src 'self' 'nonce-{nonce}' 'wasm-unsafe-eval'; " +
         "style-src 'self' 'unsafe-inline'; " +
-        "img-src 'self' data: blob: https://tile.openstreetmap.org; " +
+        $"img-src 'self' data: blob: https://tile.openstreetmap.org {WebRecipePicture.Hosts}; " +
         "media-src 'self' blob:; " +
         "font-src 'self'; " +
         "connect-src 'self'; " +

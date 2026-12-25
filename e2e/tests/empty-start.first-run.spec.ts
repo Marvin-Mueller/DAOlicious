@@ -11,6 +11,8 @@ test('Week plan: an empty week explains where to start and offers to fill it', a
   const empty = page.getByTestId('plan-empty');
   await expect(empty).toBeVisible();
   await expect(empty).toContainText('Diese Woche ist noch frei');
+  // The page passes this as bare text, no <p>: a style that looks for elements must not hide it.
+  await expect(empty.locator('.empty__text')).toBeVisible();
   await expect(page.locator('.plan-meal')).toHaveCount(0);
   await expect(page.locator('.plan-day')).toHaveCount(7);
 
