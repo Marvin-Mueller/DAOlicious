@@ -112,6 +112,12 @@ public class OwnTraitSwapTests
     [InlineData("rindsfilet", "Rindsfilet, zum Garnieren Entenleber", FoodTraits.Meat)]
     [InlineData("schinken", "Schinken, zum Servieren Ente", FoodTraits.Meat)]
     [InlineData("salami", "Salami zum Kochen und Ente zum Garnieren", FoodTraits.Meat)]
+    [InlineData("rindfleisch für 4 personen 200 g entenleber", "Rindfleisch für 4 Personen 200 g Entenleber", FoodTraits.Meat)]
+    [InlineData("rindsfilet", "Rindsfilet, Füllung (z. B. Kalbsleber)", FoodTraits.Meat)]
+    [InlineData("coppa", "Coppa, mit Füllung von Rindfleisch", FoodTraits.Meat)]
+    // The swap is for the note only, and the named food has none.
+    [InlineData("coppa", "Coppa (Rindfleisch)", FoodTraits.Meat)]
+    [InlineData("rindsleber", "Rindsleber (Schweinefleisch, Rindfleisch)", FoodTraits.Meat)]
     // Bones next to something that is no meat, or bought on their own.
     [InlineData("kartoffel", "Kartoffeln mit Knochen, in Schmalz gebraten", FoodTraits.Meat)]
     [InlineData("rindfleisch", "Rindfleisch, Markknochen", FoodTraits.Meat)]
@@ -148,6 +154,7 @@ public class OwnTraitSwapTests
     [InlineData("teig: 100 g butter", "Teig: 100 g Butter für den Kuchen", FoodTraits.Milk)]
     [InlineData("butter für 1 kuchen", "100 g Butter für 1 Kuchen", FoodTraits.Milk)]
     [InlineData("hähnchenbrust für chicken nuggets", "Hähnchenbrust für Chicken Nuggets", FoodTraits.Meat)]
+    [InlineData("wurst", "Wurst, zum Braten des Fleisches", FoodTraits.Meat)]
     // Which part of the food is meant.
     [InlineData("hähnchenschenkel", "4 Hähnchenschenkel, mit Haut und Knochen", FoodTraits.Meat)]
     [InlineData("pouletschenkel", "4 Pouletschenkel (mit Knochen)", FoodTraits.Meat)]

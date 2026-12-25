@@ -69,8 +69,8 @@ public sealed partial class KnowledgeBase
     {
         var named = inName.SelectMany(f => traits.Match(f.Name).Entries).Select(e => e.Key).ToHashSet(StringComparer.Ordinal);
         var found = new List<LineFood>();
-        // What stands right behind a purpose is a food of its own: "Schinken, zum Servieren Ente".
-        line = PartsNotInTheDish().Replace(line, m => m.Groups["purpose"].Success && StartsWithWord().IsMatch(line[(m.Index + m.Length)..]) ? " + " : " ");
+        line = OnlyFoodsInTheDish(line);
+        var notes = new List<(LineFood Food, TraitMatch Match)>();
         var host = default(TraitMatch);
         var hostName = string.Empty;
         var behindNote = false;
@@ -80,6 +80,7 @@ public sealed partial class KnowledgeBase
             behindNote = host is not null && SaysMoreAbout(host, part, match, before, behindNote || EndsWithAnimal(hostName));
             if (behindNote)
             {
+                notes.Add((new LineFood(part, part), match));
                 continue;
             }
 
@@ -94,8 +95,30 @@ public sealed partial class KnowledgeBase
             }
         }
 
+        // "Coppa (Rindfleisch)": a swap for the meat of the note alone would leave the coppa.
+        if (!named.Contains(source.Key) && !found.Exists(f => traits.Match(f.Name).Entries.Any(e => e.Key == source.Key)))
+        {
+            found.AddRange(notes.Where(n => n.Match.Contains.HasFlag(FoodTraits.Meat) && n.Match.Entries.Any(e => e.Key == source.Key)).Select(n => n.Food));
+        }
+
         return found;
     }
+
+    /// <summary>
+    /// A food right behind a purpose is one of its own ("Schinken, zum Servieren Ente"), and so is the example for another part of
+    /// the dish ("Rindsfilet, Füllung (z. B. Kalbsleber)").
+    /// </summary>
+    private static string OnlyFoodsInTheDish(string line) =>
+        PartsNotInTheDish().Replace(line, m => m switch
+        {
+            _ when m.Groups["purpose"].Success && StartsWithWord().IsMatch(line[(m.Index + m.Length)..]) => " + ",
+            _ when m.Groups["example"].Success && OtherPartOfTheDish().IsMatch(line[..m.Index]) => m.Groups["example"].Value,
+            _ => " ",
+        });
+
+    /// <summary>"Füllung" brings nothing itself, but what follows belongs to it and not to the food in front.</summary>
+    [GeneratedRegex(@"(?:füllung|beilage|garnitur|belag|topping)[\s(:,]*$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex OtherPartOfTheDish();
 
     /// <summary>
     /// "Pouletschenkel (mit Knochen)", "Hähnchenbrust, Filet", "Joghurt (aus Kuhmilch)", "Speck (Schweinefleisch)": the words behind
@@ -110,14 +133,12 @@ public sealed partial class KnowledgeBase
 
         var goesOn = behindNote && !before.Contains(')', StringComparison.Ordinal);
         var isMade = goesOn || MadeOfInFront().IsMatch(before) || before.TrimEnd() is [.., '('];
-        if (host.Contains.HasFlag(FoodTraits.Milk) && MilkOrCream().IsMatch(part))
+        return part switch
         {
-            return isMade;
-        }
-
-        return host.Contains.HasFlag(FoodTraits.Meat) && BoneWord().IsMatch(part)
-            ? goesOn || WithInFront().IsMatch(before)
-            : NamesItsAnimalOrCut(host, part, match, before, isMade);
+            _ when host.Contains.HasFlag(FoodTraits.Milk) && MilkOrCream().IsMatch(part) => isMade,
+            _ when host.Contains.HasFlag(FoodTraits.Meat) && BoneWord().IsMatch(part) => goesOn || WithInFront().IsMatch(before),
+            _ => NamesItsAnimalOrCut(host, part, match, before, isMade),
+        };
     }
 
     private bool NamesItsAnimalOrCut(TraitMatch host, string part, TraitMatch match, string before, bool isMade)
@@ -162,7 +183,7 @@ public sealed partial class KnowledgeBase
     private static IEnumerable<LineFood> AtPlaceWords(LineFood food) =>
         PlaceWords().Split(food.Name) is { Length: > 1 } parts ? parts.Where(p => p.Length > 0).Select(p => new LineFood(p, p)) : [food];
 
-    [GeneratedRegex(@"\s+(?:[-–—]|auf|an|unter|neben)\s+|\s*[;\[\]|]\s*|(?<!(?<!\p{L})(?:ca|evtl|inkl|ggf|mind|min|max|bzw|z|b))\.\s+(?=\d)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    [GeneratedRegex(@"\s+(?:[-–—]|auf|an|unter|neben)\s+|\s*[;\[\]|]\s*|(?<!(?<!\p{L})(?:ca|evtl|inkl|ggf|mind|min|max|bzw|z|b))\.\s+(?=\d)|\s+\d[\d.,]*\s*(?:k?g|[mcd]?l|el|tl)\s+(?!und\s)(?=\p{L})", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex PlaceWords();
 
     /// <summary>The foods between everything that may put a second one next to the first, each with what stands in front of it.</summary>
@@ -171,7 +192,8 @@ public sealed partial class KnowledgeBase
         var (start, before) = (0, string.Empty);
         foreach (var cut in BetweenFoods().Matches(line).Append(null))
         {
-            var food = FoodWordsOf(line[start..(cut?.Index ?? line.Length)]);
+            var text = line[start..(cut?.Index ?? line.Length)];
+            var food = OtherPartOfTheDish().IsMatch(text) ? text.Trim() : FoodWordsOf(text);
             if (food.Length > 0)
             {
                 yield return (food, before);
@@ -219,10 +241,10 @@ public sealed partial class KnowledgeBase
                 (?<=fürs?\s+)(?-i:\p{Lu}[\p{L}-]*\s+\p{Lu}[\p{L}-]*)
               | (?-i:(?:(?!(?:mit|und|aus|in|vom|von|oder)\s)\p{Ll}+\s+)*\p{Lu}[\p{L}-]*)
               | (?:(?:den|die|das|dem|der|ein|eine|einen)\s+)?[\p{L}-]+
-              )(?:\s+(?:von|vom)\s+[\p{L}-]+)?
+              )(?:\s+(?:von|vom|des|der)\s+[\p{L}-]+)?
           | (?:ohne|statt|anstatt|anstelle)(?!\p{L})(?:(?!\s(?:mit|und|plus|sowie|samt|nebst|dazu)\s)[^,;():\d&+|])*
             (?:\s(?:und|oder)\s(?:haut|knochen|schwarte|sehnen|gräten|fett)(?!\p{L}))*
-          | (?:z\.\s?B\.|zum\s+Beispiel)(?:(?!\s(?:mit|und|plus|sowie|samt|nebst|dazu)\s)[^,;():\d&+|])*
+          | (?:z\.\s?B\.|zum\s+Beispiel)(?<example>(?:(?!\s(?:mit|und|plus|sowie|samt|nebst|dazu)\s)[^,;():\d&+|])*)
           | (?:oder|bzw\.?|alternativ|ersatzweise|wahlweise)(?!\p{L})(?:(?!(?:\s(?:mit|und|plus|sowie|samt|nebst|dazu)|[&+])\s*\d)[^,;()])*
           | (?:(?:haut|sehnen)\s+und\s+)?knochen\s+(?:entfernt|(?:aus|ab)?gelöst|befreit)(?!\p{L})
           | enthält(?!\p{L})[^,;()]*
