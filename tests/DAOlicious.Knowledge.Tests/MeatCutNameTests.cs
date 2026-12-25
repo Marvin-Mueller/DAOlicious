@@ -18,7 +18,8 @@ public sealed class MeatCutNameTests
           { "name": "Speck", "canonical_name": "speck", "category": "MeatEggs", "class": "Avoid", "mechanisms": [], "freshness_dependent": false },
           { "name": "Dry aged", "canonical_name": "dry aged fleisch", "category": "MeatEggs", "class": "Avoid", "mechanisms": [], "freshness_dependent": false },
           { "name": "Geräuchert", "canonical_name": "geräuchertes fleisch", "category": "MeatEggs", "class": "Avoid", "mechanisms": [], "freshness_dependent": false },
-          { "name": "Mariniert", "canonical_name": "mariniertes fleisch", "category": "MeatEggs", "class": "Avoid", "mechanisms": [], "freshness_dependent": false }
+          { "name": "Mariniert", "canonical_name": "mariniertes fleisch", "category": "MeatEggs", "class": "Avoid", "mechanisms": [], "freshness_dependent": false },
+          { "name": "Konserve", "canonical_name": "fleischkonserven", "category": "MeatEggs", "class": "Avoid", "mechanisms": [], "freshness_dependent": false }
         ]
         """;
 
@@ -73,6 +74,8 @@ public sealed class MeatCutNameTests
     [InlineData("dry aged ribeye", "Dry Aged Ribeye")]
     [InlineData("dry aged beef", "Dry Aged Beef")]
     [InlineData("trockengereiftes hüftsteak", "trockengereiftes Hüftsteak")]
+    [InlineData("t-bone steak", "1 Dose T-Bone Steak")]
+    [InlineData("dose kotelett", "1 dose kotelett, abgetropft")]
     [InlineData("t\u2011bone steak", "T\u2011Bone Steak, dry aged")]
     [InlineData("t\u2011bone steak", "T\u2011Bone Steak (geräuchert)")]
     [InlineData("rib\u2011eye", "Rib\u2011Eye, dry aged")]

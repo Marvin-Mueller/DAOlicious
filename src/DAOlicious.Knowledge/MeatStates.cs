@@ -30,7 +30,9 @@ internal static partial class MeatStates
         }
 
         var states = new List<(string State, Range At)>();
-        if (PackInFront().Match(line[..(line.LastIndexOf(meat, StringComparison.OrdinalIgnoreCase) is >= 0 and var whole ? whole : start)]) is { Success: true } pack)
+        // "1 Dose T-Bone Steak": the cut starts before its last word. In "1 dose rumpsteak" the name holds the pack itself.
+        var cutStart = SighiProfileRepository.IsBeefCut(meat) && line.LastIndexOf(meat, StringComparison.OrdinalIgnoreCase) is >= 0 and var whole ? whole : start;
+        if (PackInFront().Match(line[..cutStart]) is { Success: true } pack)
         {
             states.Add((Can, pack.Index..start));
         }
