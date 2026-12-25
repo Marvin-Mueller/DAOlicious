@@ -1,15 +1,17 @@
 """stocktake.py -- Name the foods in photos of a fridge or cupboard (ADR 0098).
 
 When a scanned photo shows food stores, the camera of the scan page goes on taking stills while
-the person walks along the shelves. They arrive in ``input/`` of the same scan folder, a few at a
-time; every run reads the ones that are not read yet and adds what is new to ``stock.json``. The
-person checks the list once before anything reaches the pantry.
+the person walks along the shelves. They arrive in ``input/`` of the same scan folder while this
+runs; every run reads the ones that are not read yet, several at once, and adds what each shows to
+``stock.json`` as soon as it is known. The person checks the list once before anything reaches the
+pantry.
 
 Design constraints (CLAUDE.md, ADR 0001, ADR 0095):
   - Ingest only: runs as a background job in a scan folder, never at runtime.
   - The model names and counts, it never rates: no word about tolerance is asked for or kept.
-  - Several photos share one request and it is told what is on the list already, so a jar in two
-    pictures counts once.
+  - The walk never waits: a slow answer holds back only its own photo. A request is told what is on
+    the list already, and the same name counts once, so a jar in two pictures is one line.
+  - A photo that cannot be read is tried once more and then stays unread for the next run.
   - Privacy: a read photo is deleted at once. Only the first stays its day like every scanned
     photo, so it can still be sorted as something else.
 
@@ -24,6 +26,7 @@ from __future__ import annotations
 
 import json
 import re
+from concurrent.futures import FIRST_COMPLETED, Future, ThreadPoolExecutor, wait
 from pathlib import Path
 from typing import Any
 
@@ -35,8 +38,10 @@ CONTRACT_VERSION = 1
 # Names and counts, checked by a person: the smallest model, like the sorting before it.
 DEFAULT_MODEL = "claude-haiku-5-5"
 
-MAX_PER_REQUEST = 6
+AT_ONCE = 3  # one ingest process may run on the small machine, its requests mostly wait
+LOOK_AGAIN_S = 0.5  # how long a photo that arrives meanwhile waits for a free place
 MAX_FOODS = 200
+FIRST_PHOTO = "01"  # the scan itself; stills are named by time
 MAX_NAME = 60
 
 _LANGUAGES = {"de": "German", "en": "English", "es": "Spanish"}
@@ -141,28 +146,53 @@ def take_stock(
         raise DraftError("llm_off")
     path = draft_dir / "stock.json"
     stock = _load(path)
-    language = "".join(_lines(draft_dir / "language.txt"))
-    while photos := _unread(draft_dir / "input", stock["read"]):
-        batch = photos[:MAX_PER_REQUEST]
-        listed = [f["de"] for f in stock["foods"]] + _lines(draft_dir / "products.txt")
-        content = [
-            *file_blocks(batch),
-            {
-                "type": "text",
-                "text": f"Language for text: {_LANGUAGES.get(language, 'German')}\n"
-                f"Already on the list: {', '.join(listed) or 'nothing'}",
-            },
-        ]
-        answer = ask_claude(
+    language = _LANGUAGES.get("".join(_lines(draft_dir / "language.txt")), "German")
+
+    def read(photo: Path, listed: list[str]) -> dict[str, Any]:
+        words = (
+            f"Language for text: {language}\nAlready on the list: {', '.join(listed) or 'nothing'}"
+        )
+        content = [*file_blocks([photo]), {"type": "text", "text": words}]
+        return ask_claude(
             client, model, content, system=_SYSTEM_PROMPT, schema=_SCHEMA, max_tokens=8000
         )
-        first = stock["read"][:1] or [batch[0].name]
-        stock["foods"] = add_foods(stock["foods"], answer)
-        stock["read"] += [photo.name for photo in batch]
-        _save(path, stock)
-        for photo in batch:
-            if photo.name not in first:
-                photo.unlink(missing_ok=True)
+
+    running: dict[Future[dict[str, Any]], Path] = {}
+    failures: dict[str, DraftError] = {}
+    given_up: set[str] = set()
+    with ThreadPoolExecutor(max_workers=AT_ONCE) as pool:
+        while True:
+            busy = {photo.name for photo in running.values()}
+            waiting = [
+                photo
+                for photo in _unread(draft_dir / "input", stock["read"])
+                if photo.name not in busy | given_up
+            ]
+            # One that failed goes to the back, so it does not hold up the others.
+            waiting.sort(key=lambda photo: photo.name in failures)
+            listed = [f["de"] for f in stock["foods"]] + _lines(draft_dir / "products.txt")
+            for photo in waiting[: AT_ONCE - len(running)]:
+                running[pool.submit(read, photo, listed)] = photo
+            if not running:
+                break
+            done, _ = wait(running, timeout=LOOK_AGAIN_S, return_when=FIRST_COMPLETED)
+            for future in done:
+                photo = running.pop(future)
+                try:
+                    answer = future.result()
+                except DraftError as exc:
+                    if photo.name in failures:
+                        given_up.add(photo.name)
+                    failures[photo.name] = exc
+                    continue
+                failures.pop(photo.name, None)
+                stock["foods"] = add_foods(stock["foods"], answer)
+                stock["read"].append(photo.name)
+                _save(path, stock)
+                if photo.stem != FIRST_PHOTO:
+                    photo.unlink(missing_ok=True)
+    if failures:
+        raise next(iter(failures.values()))
     return stock
 
 

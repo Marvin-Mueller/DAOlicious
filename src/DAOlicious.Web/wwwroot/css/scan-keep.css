@@ -10,7 +10,7 @@
 /* Open drafts would name the rows a second time. */
 .scan-any:has(.scan-keep:not([hidden])) .scan-any__entry ~ *,
 /* On the walk there is one thing to do. */
-.scan-any__entry:has([data-keep-stock]:not([hidden])) :is(.scan-any__ways, .scan-form) { display: none; }
+.scan-any__entry:has([data-keep-stock]:not([hidden])) :is(.scan-any__ways, .scan-form, [data-scan-offline]) { display: none; }
 .scan-keep__now .scan-answer { margin: 0; }
 .scan-keep__rows { margin: 0; }
 .scan-keep__row {
@@ -34,9 +34,11 @@
 .scan-keep__row > .icon:not(:last-child) { justify-self: center; }
 .scan-keep__thumb { width: 2.75rem; height: 2.75rem; border-radius: var(--radius-small); object-fit: cover; }
 .scan-keep__name { overflow-wrap: anywhere; }
-.scan-keep__stock { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
-.scan-keep__count { margin: 0; font-variant-numeric: tabular-nums; }
+.scan-keep__stock { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); }
+.scan-keep__count { flex: 1; margin: 0; font-variant-numeric: tabular-nums; }
 .scan-keep__count .hint { display: block; }
+/* What was found last, one line: the whole list comes with the check. */
+.scan-keep__names { flex-basis: 100%; min-height: 1lh; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 .stock-check { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); margin: 0; }
 .stock-check__group { min-width: 0; margin: 0; padding: 0; border: 0; }

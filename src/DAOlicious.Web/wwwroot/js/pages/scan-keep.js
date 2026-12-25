@@ -14,7 +14,8 @@
 
     let catches = []; // { code | id, job, title, href, answer, thumb, row, phase }
     let open = null; // the product whose answer is shown
-    let walk = null; // { id, last, prev, still, lastAt, full }
+    let walk = null; // { id, last, prev, still, lastAt, full, queue, sending, leaving, foods, shown }
+    let scout = null; // a walk that may begin: its stills wait on the phone until the first photo is recognised
     let owner = null; // the element all of this belongs to; a new page starts anew
 
     const fresh = () => {
@@ -23,11 +24,12 @@
         catches = [];
         open = null;
         walk = null;
+        scout = null;
     };
 
-    const send = (address, fields) => {
+    const send = (address, fields, as = token()) => {
         const body = new FormData();
-        body.append('__RequestVerificationToken', token());
+        body.append('__RequestVerificationToken', as);
         Object.entries(fields).forEach(([name, value]) => body.append(name, value));
         return fetch(address, { method: 'POST', body });
     };
@@ -115,8 +117,7 @@
         fresh();
         offline(false);
         if (walk) {
-            const response = await send(`/scan/${walk.id}/codes`, { code }).catch(() => null);
-            if (response?.ok) count(await response.json()); else offline(true);
+            enqueue(walk, 'codes', { code });
             return;
         }
         let item = catches.find(c => c.code === code);
@@ -204,12 +205,14 @@
                 // A further page: the first photo's row is read again with it.
                 const id = idIn(state.href);
                 const first = catches.find(c => c.id === id);
+                if (walk?.id === id) { drop(item); show(); return; }
                 if (first) { drop(item); first.href = null; first.job = null; void watch(first); show(); return; }
                 item.id = id;
                 item.job = null;
                 continue;
             }
             if (state.phase === 'gone') { drop(item); show(); return; }
+            if (state.phase !== 'working') scout = null;
             if (state.phase === 'ready' || state.phase === 'ask') {
                 // Alone it opens by itself: one tap for one thing, as without an open camera.
                 if (catches.length === 1 && !item.kept) leave(state.href); else show();
@@ -225,7 +228,12 @@
         const shot = await still();
         if (!shot) return;
         offline(false);
-        if (walk) { await addStill(shot); return; }
+        if (walk) { enqueue(walk, 'photos', { files: shot.file }); return; }
+        // Recognising takes a moment. In front of a fridge the person need not wait for it.
+        if (!catches.length) {
+            scout = newWalk(null);
+            void watchShelves(scout);
+        }
         const before = [...catches].reverse().find(c => c.id);
         const after = before?.id ?? (catches.length ? '' : keep().dataset.after ?? '');
         const item = { id: null, title: part('working').textContent, thumb: shot.thumb };
@@ -262,6 +270,7 @@
     const quiet = 5; // mean difference between two looks (0 to 255) below which the picture is sharp enough
     const isNew = 20; // and from the last still, above which it shows another shelf
     const tooDark = 28;
+    const maxHeld = 8; // stills kept on the phone while it is not known yet that this is a walk
     const look = document.createElement('canvas');
     look.width = grayW;
     look.height = grayH;
@@ -269,28 +278,85 @@
     const count = state => {
         if (!walk || state.phase !== 'stock') return;
         walk.full = state.full;
-        part('count').textContent = String(state.count);
-        part('stock').toggleAttribute('data-busy', state.busy);
+        walk.foods = state.foods;
         part('check').href = state.href;
-        const tip = part('tip');
-        tip.textContent = state.full ? tip.dataset.full : tip.dataset.walk;
+        tell(walk);
+        void drip(walk);
     };
 
-    const addStill = async shot => {
-        const mine = walk;
-        mine.sending = true;
-        try {
-            const response = await send(`/scan/${mine.id}/photos`, { files: shot.file });
-            if (!response.ok) throw new Error(String(response.status));
-            const state = await response.json();
-            if (state.phase === 'gone') { leave(`/scan/${mine.id}`); return; }
-            if (walk === mine) count(state);
-        } catch {
-            offline(true);
-        } finally {
-            mine.sending = false;
-        }
+    const tell = mine => {
+        if (walk !== mine || owner !== keep()) return;
+        const tip = part('tip');
+        tip.textContent = mine.offline ? tip.dataset.offline : mine.leaving ? tip.dataset.sending : mine.full ? tip.dataset.full : tip.dataset.walk;
+        part('check').toggleAttribute('aria-busy', mine.leaving);
     };
+
+    // An answer names a whole shelf; its foods arrive one after the other, as they were found.
+    const drip = async mine => {
+        if (mine.dripping) return;
+        mine.dripping = true;
+        while (walk === mine && owner === keep() && mine.shown.size < mine.foods.length) {
+            const next = mine.foods.find(f => !mine.shown.has(f));
+            if (next === undefined) break;
+            mine.shown.add(next);
+            part('count').textContent = String(mine.shown.size);
+            part('names').textContent = [...mine.shown].slice(-6).reverse().join(' · ');
+            await wait(150);
+        }
+        mine.dripping = false;
+    };
+
+    // Sending never holds up the walk: what is caught waits here and goes out in its order, again and
+    // again while there is no connection. It goes on when another page of the app is opened meanwhile.
+    const enqueue = (mine, path, fields) => {
+        if (!mine.id && mine.queue.length >= maxHeld) return;
+        mine.queue.push({ path, fields });
+        void sendOn(mine);
+    };
+    const online = ms => new Promise(resolve => {
+        const timer = setTimeout(resolve, ms);
+        window.addEventListener('online', () => { clearTimeout(timer); resolve(); }, { once: true });
+    });
+
+    const sendOn = async mine => {
+        if (mine.sending || !mine.id) return;
+        mine.sending = true;
+        for (let failed = 0; mine.queue.length;) {
+            const { path, fields } = mine.queue[0];
+            try {
+                const response = await send(`/scan/${mine.id}/${path}`, fields, mine.token);
+                if (response.status >= 500 || response.status === 429) throw new Error(String(response.status));
+                // Refused for good: sending it again changes nothing.
+                mine.queue.shift();
+                failed = 0;
+                mine.offline = false;
+                if (!response.ok) continue;
+                const state = await response.json();
+                if (state.phase === 'gone') {
+                    mine.queue = [];
+                    if (walk === mine && owner === keep()) leave(`/scan/${mine.id}`);
+                    break;
+                }
+                if (state.full) mine.queue = mine.queue.filter(c => c.path !== 'photos');
+                if (walk === mine) count(state);
+            } catch {
+                mine.offline = true;
+                tell(mine);
+                await online(Math.min(1000 * 2 ** failed++, 10000));
+            }
+        }
+        mine.sending = false;
+        if (mine.leaving && walk === mine && owner === keep()) leave(`/scan/${mine.id}`);
+    };
+
+    // The check shows what arrived, so it waits for what is still on its way.
+    window.addEventListener('click', e => {
+        if (!(e.target instanceof Element) || !e.target.closest('[data-keep-check]') || !walk?.queue.length) return;
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        walk.leaving = true;
+        tell(walk);
+    }, true);
 
     // Brightness taken out, so a cloud or the fridge's lamp is no new shelf.
     const grayNow = () => {
@@ -306,7 +372,7 @@
     const difference = (a, b) => a.reduce((sum, v, i) => sum + Math.abs(v - b[i]), 0) / a.length;
 
     const watchShelves = async mine => {
-        const here = () => walk === mine && owner === keep();
+        const here = () => (walk === mine || scout === mine) && owner === keep();
         for (let round = 0; here(); round++) {
             await wait(lookMs);
             if (!here()) return;
@@ -315,28 +381,35 @@
                 mine.still = mine.prev && difference(mine.prev, now.gray) < quiet ? mine.still + 1 : 0;
                 mine.prev = now.gray;
                 mine.last ??= now.gray;
-                if (mine.still >= 2 && now.mean > tooDark && !mine.full && !mine.sending
+                if (mine.still >= 2 && now.mean > tooDark && !mine.full && !mine.leaving
                     && performance.now() - mine.lastAt > minGapMs && difference(mine.last, now.gray) > isNew) {
                     mine.last = now.gray;
                     mine.lastAt = performance.now();
                     const shot = await still();
-                    if (shot && here()) await addStill(shot);
+                    if (shot && here()) enqueue(mine, 'photos', { files: shot.file });
                 }
             }
-            if (round % 6 === 5 && here()) {
+            if (round % 6 === 5 && walk === mine && here()) {
                 const state = await stateOf(mine).catch(() => null);
                 if (state && here()) count(state);
             }
         }
     };
 
+    const newWalk = id => ({ id, last: null, prev: null, still: 0, lastAt: performance.now(), full: false,
+        queue: [], sending: false, leaving: false, token: token(), foods: [], shown: new Set() });
+
     const startWalk = (item, state) => {
-        walk = { id: item.id, last: null, prev: null, still: 0, lastAt: performance.now(), full: false, sending: false };
+        walk = scout ?? newWalk(item.id);
+        const begun = walk === scout;
+        scout = null;
+        walk.id = item.id;
         open = null;
         drop(item);
         show();
         count(state);
-        void watchShelves(walk);
+        offline(false);
+        if (begun) void sendOn(walk); else void watchShelves(walk);
     };
 
     // ---- Going on with something from before ("Weitere Seite", "Weiter aufnehmen") --------

@@ -1,0 +1,26 @@
+@using DAOlicious.Web.Import
+@inject DraftStore Drafts
+@inject StockList Stock
+@* The way back to a walk along fridge and cupboards that was not checked yet (ADR 0098): the app may be
+   closed while its photos are read. Nothing shows without one. *@
+@if (_open is { } id)
+{
+    <ul class="list">
+        <li>
+            <a href="@ScanEndpoints.PageHref(id)" class="row row--compact">
+                <Icon Name="scan" />
+                <span class="row__body">
+                    <span class="row__title">@T["Stock.Open"]</span>
+                    <span class="row__meta">@Stock.Of(id, Drafts).Count @T["Keep.Foods"]</span>
+                </span>
+                <Icon Name="chevron-right" Class="row__chevron" />
+            </a>
+        </li>
+    </ul>
+}
+
+@code {
+    private string? _open;
+
+    protected override void OnInitialized() => _open = Drafts.OpenStock();
+}

@@ -128,7 +128,7 @@ public sealed class ScanKeepTests : IDisposable
         var id = await ScannedAsync();
         var state = await StateAsync(id);
         Assert.Equal("stock", state.GetProperty("phase").GetString());
-        Assert.Equal(3, state.GetProperty("count").GetInt32());
+        Assert.Equal(["Butter", "Karotte", "Quark"], state.GetProperty("foods").EnumerateArray().Select(static f => f.GetString()));
 
         var more = await PostPhotoAsync($"/scan/{id}/photos");
         Assert.Equal(HttpStatusCode.OK, more.StatusCode);
@@ -146,6 +146,36 @@ public sealed class ScanKeepTests : IDisposable
         Assert.Equal(["Butter", "Karotte"], home.Select(p => p.Name).Order(StringComparer.Ordinal));
         Assert.Empty(home.Single(p => p.Name == "Butter").Amounts);
         Assert.False(Drafts.IsScan(id), "the photos go once the list is taken over");
+    }
+
+    [Fact]
+    public async Task Walk_WaitsUnderAtHome_AndReadsAPhotoAgainThatFailed()
+    {
+        Ingest("""{"v":1,"kind":"stock","sure":true,"foods":[]}""");
+        var id = await ScannedAsync();
+        Assert.Contains($"href=\"/scan/{id}\"", await _client.GetStringAsync(new Uri("/shopping/pantry", UriKind.Relative)), StringComparison.Ordinal);
+        Assert.Contains("1 Foto konnte ich nicht lesen.", await _client.GetStringAsync(new Uri($"/scan/{id}", UriKind.Relative)), StringComparison.Ordinal);
+
+        Ingest("", """{"v":1,"read":["01.jpg"],"foods":[{"de":"Reis","text":"Reis","amount":"","sure":true}]}""");
+        _ = await _client.PostFormAsync($"/scan/{id}", $"/scan/{id}/again", [new("again", "1")]);
+        _ = await Jobs.WaitForCompletionAsync(Drafts.StockJob(id)!.Value, CancellationToken.None);
+
+        var page = await _client.GetStringAsync(new Uri($"/scan/{id}", UriKind.Relative));
+        Assert.Contains("value=\"Reis\"", page, StringComparison.Ordinal);
+        Assert.DoesNotContain("konnte ich nicht lesen", page, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Walk_TakesInAShelfPhotographedBeforeItWasKnown()
+    {
+        Ingest("""{"v":1,"kind":"stock","sure":true,"foods":[]}""");
+        var first = await ScannedAsync();
+        var second = await ScannedAsync(first);
+
+        Assert.Equal("joined", (await StateAsync(second)).GetProperty("phase").GetString());
+        Assert.Equal(first, Drafts.ScanJoined(second));
+        Assert.Equal(2, Drafts.StockPhotos(first));
+        Assert.Equal(first, Drafts.OpenStock());
     }
 
     [Fact]

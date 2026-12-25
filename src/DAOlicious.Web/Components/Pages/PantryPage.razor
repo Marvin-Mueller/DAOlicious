@@ -32,6 +32,7 @@
     <button type="submit" class="btn btn--secondary shop-add__btn" aria-label="@T["Pantry.Add"]"><Icon Name="plus" /></button>
 </form>
 
+<StockOpen />
 @if (_items.Count == 0 && _absent.Count == 0)
 {
     <EmptyState Title="@T["Pantry.Empty"]" IconName="home">

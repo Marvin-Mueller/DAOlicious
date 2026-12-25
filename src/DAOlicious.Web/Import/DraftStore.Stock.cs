@@ -81,10 +81,8 @@ public sealed partial class DraftStore
             return StockAdd.Full;
         }
 
-        // Named by time, so the ingest reads them in the order of the walk; ".part" keeps it from
-        // reading one that is still arriving.
-        var name = time.GetUtcNow().ToString("yyyyMMddHHmmssfff", CultureInfo.InvariantCulture) + Guid.NewGuid().ToString("N")[..4];
-        var target = Path.Combine(FolderOf(id), "input", name + SafeExtension(photo));
+        // ".part" keeps the ingest from reading one that is still arriving.
+        var target = StillPath(id, SafeExtension(photo));
         var file = File.Create(target + ".part");
         await using (file.ConfigureAwait(false))
         {
@@ -94,6 +92,10 @@ public sealed partial class DraftStore
         File.Move(target + ".part", target);
         return StockAdd.Taken;
     }
+
+    /// <summary>Where the next still goes: named by time, so the ingest reads them in the order of the walk.</summary>
+    private string StillPath(string id, string extension) => Path.Combine(FolderOf(id), "input",
+        time.GetUtcNow().ToString("yyyyMMddHHmmssfff", CultureInfo.InvariantCulture) + Guid.NewGuid().ToString("N")[..4] + extension);
 
     /// <summary>Adds a barcode (normalised) read on the walk.</summary>
     public StockAdd AddStockCode(string id, string barcode)
@@ -145,6 +147,18 @@ public sealed partial class DraftStore
     public int StockPhotos(string id) =>
         (ReadStock(id)?.Read ?? []).Union(ScanPhotos(id).Select(static p => Path.GetFileName(p)), StringComparer.Ordinal).Count();
 
+    /// <summary>How many photos of the walk are not read yet.</summary>
+    public int StockUnread(string id) =>
+        ScanPhotos(id).Select(static p => Path.GetFileName(p)).Except(ReadStock(id)?.Read ?? [], StringComparer.Ordinal).Count();
+
+    /// <summary>The newest walk whose list was not taken over yet, or null.</summary>
+    public string? OpenStock() => !Directory.Exists(Root)
+        ? null
+        : Directory.EnumerateDirectories(Root)
+            .OrderByDescending(Directory.GetLastWriteTimeUtc)
+            .Select(static dir => Path.GetFileName(dir))
+            .FirstOrDefault(IsStock);
+
     /// <summary>The job that reads the walk's photos.</summary>
     public Guid? StockJob(string id) => Guid.TryParse(ReadLine(id, StockJobFile), out var job) ? job : null;
 
@@ -158,22 +172,38 @@ public sealed partial class DraftStore
     private async Task RememberBeforeAsync(string dir, string? after, CancellationToken ct)
     {
         var before = ScanJoined(after) ?? after;
-        if (!IsScan(before) || IsStock(before) || ScanPhotos(before!).LastOrDefault() is not { } photo)
+        if (!IsScan(before) || ScanPhotos(before!).LastOrDefault() is not { } photo)
         {
             return;
         }
 
-        var folder = Directory.CreateDirectory(Path.Combine(dir, "before")).FullName;
-        File.Copy(photo, Path.Combine(folder, "01" + Path.GetExtension(photo)));
+        if (!IsStock(before))
+        {
+            var folder = Directory.CreateDirectory(Path.Combine(dir, "before")).FullName;
+            File.Copy(photo, Path.Combine(folder, "01" + Path.GetExtension(photo)));
+        }
+
         await File.WriteAllTextAsync(Path.Combine(dir, ScanAfterFile), before, ct).ConfigureAwait(false);
     }
 
     /// <summary>
     /// When the scan shows a further page of the scan taken right before it (same kind, a recipe or a
     /// menu, room for more pages), its photos move there and that scan's id is returned; else null.
+    /// Another shelf goes to the walk before it, when the person took it before the walk was known.
     /// </summary>
     public string? JoinPages(string id, ScanKind kind)
     {
+        if (kind == ScanKind.Stock && ReadLine(id, ScanAfterFile) is { } walk && IsStock(walk) && walk != id)
+        {
+            foreach (var photo in ScanPhotos(id).ToList())
+            {
+                File.Move(photo, StillPath(walk, Path.GetExtension(photo)));
+            }
+
+            File.WriteAllText(Path.Combine(FolderOf(id), ScanJoinedFile), walk);
+            return walk;
+        }
+
         if (kind is not (ScanKind.Recipe or ScanKind.Menu) || ReadLine(id, ScanAfterFile) is not { } named
             || ReadPlateFile<ScanFile>(id, "scan.json") is not { Continues: true })
         {

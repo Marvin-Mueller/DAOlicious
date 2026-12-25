@@ -21,10 +21,13 @@ must not take one tap more than before.
    the check page leads back to the camera.
 3. **A photo of food stores starts the walk.** `recognise.py` knows the kind `stock`. From then on the
    camera takes stills by itself: when the picture is calm, bright enough and shows something else
-   than the last still. No video leaves the phone. `stocktake.py` names the foods in batches.
+   than the last still. No video leaves the phone. `stocktake.py` names the foods, three photos
+   at a time. The walk never waits: stills queue on the phone, also without a connection, and what was
+   found appears one by one.
    Barcodes read on the way come from the product data, not from the model.
 4. **One check at the end.** Clear foods are ticked, guesses are not, what is at home already is only
-   counted. One button puts the rest away. `Pantry.TakeStock` only adds: an item already there stays
+   counted. One button puts the rest away. While photos are
+   still read the app may be closed; the list waits under "At home". `Pantry.TakeStock` only adds: an item already there stays
    as it is, because the size on a package says nothing about what is left in it.
 5. **Costs stay inside the limit of ADR 0095.** At most 30 stills per walk, each counting towards
    the 60 photos per household and day, read by the smallest model: about a cent per walk.

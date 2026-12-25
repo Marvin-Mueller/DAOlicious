@@ -6,13 +6,31 @@
    Guesses start unticked, and what is at home already is only counted. *@
 @if (_busy)
 {
-    <div aria-live="polite" data-autorefresh="1500">
-        <LoadingShape Shape="rows" />
-        <p class="hint">@T["Stock.Working"]</p>
+    <div data-autorefresh="1500">
+        <p role="status">@T.Plural("Stock.Left", Math.Max(_unread, 1))</p>
+        <p class="hint">@T["Stock.Close"]</p>
     </div>
+    @if (_new.Count > 0)
+    {
+        <ul class="list">
+            @foreach (var line in _new)
+            {
+                <li class="row row--compact">@line.Text</li>
+            }
+        </ul>
+    }
+    <LoadingShape Shape="rows" />
 }
 else
 {
+    @if (_unread > 0)
+    {
+        <Notice Kind="error">@T.Plural("Stock.Unread", _unread)</Notice>
+        <form method="post" action="@ScanKeepEndpoints.AgainHref(ScanId)" data-enhance>
+            <AntiforgeryToken />
+            <button type="submit" name="again" value="1" class="btn btn--secondary btn--block">@T["Stock.Again"]</button>
+        </form>
+    }
     @if (_new.Count == 0)
     {
         <p>@(_atHome > 0 ? T["Stock.AllHome"] : T["Stock.Nothing"])</p>
@@ -54,6 +72,7 @@ else
     [Parameter, EditorRequired] public string ScanId { get; set; } = "";
 
     private bool _busy;
+    private int _unread;
     private int _atHome;
     private IReadOnlyList<StockLine> _new = [];
 
@@ -78,6 +97,7 @@ else
     protected override void OnParametersSet()
     {
         _busy = ScanKeepEndpoints.IsBusy(ScanId, Drafts, Jobs);
+        _unread = Drafts.StockUnread(ScanId);
         var lines = Stock.Of(ScanId, Drafts);
         _new = [.. lines.Where(static l => !l.AtHome)];
         _atHome = lines.Count - _new.Count;

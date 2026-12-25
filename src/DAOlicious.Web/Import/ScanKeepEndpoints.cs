@@ -22,10 +22,12 @@ public static class ScanKeepEndpoints
     /// <param name="Phase">Name of the <see cref="ScanPhase"/>, in lower case.</param>
     /// <param name="Title">What it is, in the person's language.</param>
     /// <param name="Href">Where a tap leads.</param>
-    /// <param name="Count">Foods found on a walk.</param>
-    /// <param name="Busy">Photos of the walk are still being read.</param>
+    /// <param name="Foods">Foods found on a walk so far.</param>
     /// <param name="Full">No further photo is taken.</param>
-    internal sealed record State(string Phase, string Title, string? Href, int Count = 0, bool Busy = false, bool Full = false);
+    internal sealed record State(string Phase, string Title, string? Href, IReadOnlyList<string>? Foods = null, bool Full = false);
+
+    /// <summary>Address that has the walk's unread photos read again.</summary>
+    public static string AgainHref(string id) => $"{ScanEndpoints.PageHref(id)}/again";
 
     /// <summary>Address the walk's checked list is posted to.</summary>
     public static string TakeHref(string id) => $"{ScanEndpoints.PageHref(id)}/stock";
@@ -68,6 +70,16 @@ public static class ScanKeepEndpoints
             }
 
             return Results.Json(StateOf(id, null, tools));
+        });
+
+        _ = app.MapPost(ScanEndpoints.Path + "/{id}/again", (string id, [FromForm] string? again, [AsParameters] Tools tools) =>
+        {
+            if (again is not null && tools.Drafts.IsStock(id) && tools.Drafts.StockUnread(id) > 0 && !IsBusy(id, tools.Drafts, tools.Jobs))
+            {
+                ReadOn(id, tools);
+            }
+
+            return Results.LocalRedirect(ScanEndpoints.PageHref(id));
         });
 
         _ = app.MapPost(ScanEndpoints.Path + "/{id}/stock", (string id, IFormCollection form, [AsParameters] Tools tools,
@@ -122,7 +134,7 @@ public static class ScanKeepEndpoints
             _ => tools.Texts["Recognise.Working"],
         };
         return phase == ScanPhase.Stock
-            ? new State(name, title, href, tools.Stock.Of(id, tools.Drafts).Count, IsBusy(id, tools.Drafts, tools.Jobs),
+            ? new State(name, title, href, [.. tools.Stock.Of(id, tools.Drafts).Select(static l => l.Text)],
                 tools.Drafts.StockPhotos(id) >= DraftStore.MaxStockPhotos)
             : new State(name, title, href);
     }

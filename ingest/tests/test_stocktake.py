@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import io
 import json
+import threading
+from collections.abc import Callable
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
@@ -12,19 +14,23 @@ import pytest
 from PIL import Image
 
 from daolicious_ingest.extract_draft import DraftError, main
-from daolicious_ingest.stocktake import DEFAULT_MODEL, MAX_PER_REQUEST, add_foods, take_stock
+from daolicious_ingest.stocktake import AT_ONCE, DEFAULT_MODEL, add_foods, take_stock
 
 
 class FakeClient:
     """Records the requests and gives one answer after the other."""
 
-    def __init__(self, *answers: list[dict[str, Any]]) -> None:
+    def __init__(
+        self, *answers: list[dict[str, Any]], before: Callable[[], object] = lambda: None
+    ) -> None:
+        self._before = before
         self.requests: list[dict[str, Any]] = []
         self._answers = list(answers)
         self.beta = SimpleNamespace(messages=SimpleNamespace(create=self._create))
 
     def _create(self, **kwargs: Any) -> Any:
         self.requests.append(kwargs)
+        self._before()
         block = SimpleNamespace(type="text", text=json.dumps({"foods": self._answers.pop(0)}))
         return SimpleNamespace(stop_reason="end_turn", content=[block])
 
@@ -68,15 +74,47 @@ def test_a_walk_adds_only_what_is_new_and_deletes_read_photos(folder: Path) -> N
     assert "English" in blocks[-1]["text"]
 
 
-def test_many_photos_are_read_in_groups_and_half_written_ones_wait(folder: Path) -> None:
-    for i in range(2, MAX_PER_REQUEST + 2):
+def test_several_photos_are_read_at_once_and_half_written_ones_wait(folder: Path) -> None:
+    for i in range(2, AT_ONCE + 1):
         _photo(folder, f"{i:02}.jpg")
     (folder / "input" / "99.jpg.part").write_bytes(b"half")
-    client = FakeClient([], [])
+    together = threading.Barrier(AT_ONCE)  # breaks unless all requests are under way at once
+    client = FakeClient(*[[_food("Milch")]] * AT_ONCE, before=lambda: together.wait(timeout=10))
     stock = take_stock(folder, client=client)
-    assert len(client.requests) == 2
-    assert len(stock["read"]) == MAX_PER_REQUEST + 1
+    assert len(stock["read"]) == AT_ONCE
+    assert [f["de"] for f in stock["foods"]] == ["Milch"]
     assert (folder / "input" / "99.jpg.part").exists()
+
+
+def test_a_slow_photo_holds_back_neither_the_others_nor_one_that_arrives_meanwhile(
+    folder: Path,
+) -> None:
+    _photo(folder, "02.jpg")
+    others_done = threading.Event()
+    asked = iter(range(3))
+
+    def before() -> None:
+        turn = next(asked)
+        if turn == 0:
+            assert others_done.wait(timeout=10)
+        elif turn == 1:
+            _photo(folder, "03.jpg")
+        else:
+            others_done.set()
+
+    stock = take_stock(folder, client=FakeClient([], [], [], before=before))
+    assert set(stock["read"]) == {"01.jpg", "02.jpg", "03.jpg"}
+
+
+def test_a_photo_that_fails_is_tried_again_and_then_left_for_the_next_run(folder: Path) -> None:
+    _photo(folder, "02.jpg")
+    broken = folder / "input" / "03.xyz"
+    broken.write_bytes(b"no photo")
+    with pytest.raises(DraftError, match=r"03\.xyz"):
+        take_stock(folder, client=FakeClient([_food("Milch")], [_food("Reis")]))
+    stock = json.loads((folder / "stock.json").read_text(encoding="utf-8"))
+    assert sorted(f["de"] for f in stock["foods"]) == ["Milch", "Reis"]
+    assert broken.exists()
 
 
 def test_the_same_food_counts_once_and_a_sure_sighting_wins() -> None:
