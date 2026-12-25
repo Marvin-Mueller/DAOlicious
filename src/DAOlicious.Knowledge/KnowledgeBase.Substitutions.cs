@@ -18,8 +18,7 @@ public sealed partial class KnowledgeBase
     public IReadOnlyList<Substitution> FindAll(string canonicalName, string rawText, CookingContext context)
     {
         ArgumentNullException.ThrowIfNull(canonicalName);
-        return From(canonicalName, SettlingEveryReading([.. ReadingsOf(canonicalName, rawText)
-            .Select(reading => (ProfileOf(reading), SwapsOf(reading, context)))]));
+        return From(canonicalName, SettlingEveryReading(canonicalName, ReadingsOf(canonicalName, rawText), context));
     }
 
     private static IReadOnlyList<Substitution> From(string canonicalName, IReadOnlyList<Substitution> swaps) =>

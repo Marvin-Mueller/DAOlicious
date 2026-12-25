@@ -1,0 +1,173 @@
+@page "/profile/person/{Id}/foods"
+@using DAOlicious.Data
+@inject ProfileStore Store
+@inject IIngredientCatalog Catalog
+@inject DAOlicious.Web.Recipes.RecipeExtrasStore Extras
+@inject ILoggerFactory Logs
+
+@* "What can I eat?" (docs/features/food-overview.md): the foods of the household's own recipes for
+   one person, by kind of food. A row leads to the recipe search, which says more about the food
+   (IngredientCheck) and lists the recipes with it. *@
+<PageTitle>@T["Page.Title", _title]</PageTitle>
+<div class="narrow">
+<a href="@(_person is null ? "/profile" : PersonUrl(_person.Id))" class="back-link"><Icon Name="chevron-left" />@(_person?.Name ?? T["Nav.Settings"])</a>
+<header class="page-header">
+    <h1 class="page-title">@_title</h1>
+</header>
+
+@if (_person is null)
+{
+    <EmptyState Title="@T["People.NotFound"]" IconName="users">
+        <Actions><a href="/profile" class="btn btn--secondary">@T["Nav.Settings"]</a></Actions>
+    </EmptyState>
+}
+else if (_failed)
+{
+    <EmptyState Title="@T["Home.LoadError"]" Error="true">
+        <p>@T["Common.TryLater"]</p>
+    </EmptyState>
+}
+else if (_foods.Count == 0)
+{
+    <EmptyState Title="@T["Home.Empty"]">
+        <ChildContent><p>@T["Foods.Empty"]</p></ChildContent>
+        <Actions><a href="/import" class="btn btn--primary">@T["Home.Empty.Action"]</a></Actions>
+    </EmptyState>
+}
+else
+{
+    <nav class="segmented segmented--fill foods__tabs" aria-label="@_title" data-tour="foods-tabs">
+        @Tab(FoodFit.Fine, T["Foods.Tab.Fine"])
+        @Tab(FoodFit.Depends, T["Foods.Tab.Depends"])
+        @Tab(FoodFit.Avoid, T["Foods.Tab.Avoid"])
+    </nav>
+    @if (_shown.Count == 0)
+    {
+        <p class="hint">@T["Foods.None"]</p>
+    }
+    @foreach (var (key, title, foods) in _shown)
+    {
+        <SectionFold HeadingId="@($"foods-{key}")" Title="@title" Value="@($"{foods.Count}")" KeepOpen="@($"foods-{_tab}-{key}")"
+                     Open="@(_few || key == _shown[0].Key)">
+            <ul class="list">
+                @foreach (var food in foods)
+                {
+                    <li>@Row(food)</li>
+                }
+            </ul>
+        </SectionFold>
+    }
+    <p class="hint foods__hint">@T["Foods.Hint"]</p>
+    @if (_groupsLeftOut)
+    {
+        <p class="hint">@T["Foods.GroupsLeftOut"]</p>
+    }
+}
+</div>
+
+@code {
+    /// <summary>With this many foods or fewer in a tab every group is open.</summary>
+    private const int FewFoods = 15;
+
+    [Parameter] public string Id { get; set; } = "";
+
+    /// <summary>The tab: <c>depends</c> or <c>avoid</c>, anything else is what suits.</summary>
+    [SupplyParameterFromQuery(Name = "show")] private string? Show { get; set; }
+
+    private PersonProfile? _person;
+    private string _title = "";
+    private FoodFit _tab;
+    private bool _failed;
+    private bool _few;
+    private bool _groupsLeftOut;
+    private IReadOnlyList<FoodEntry> _foods = [];
+    private IReadOnlyList<(string Key, string Title, IReadOnlyList<FoodEntry> Foods)> _shown = [];
+
+    /// <summary>The person's overview.</summary>
+    internal static string Url(string personId) => $"{PersonUrl(personId)}/foods";
+
+    /// <summary>Whether anything is set that could speak against a food.</summary>
+    internal static bool IsUseful(IntoleranceSettings settings) =>
+        settings.HistamineActive || settings.LactoseActive || settings.EffectiveAvoid != FoodTraits.None || settings.NotTolerated is { Count: > 0 };
+
+    private static string PersonUrl(string personId) => $"/profile/person/{Uri.EscapeDataString(personId)}";
+
+    protected override void OnParametersSet()
+    {
+        _person = Store.GetAll().FirstOrDefault(p => p.Id == Id);
+        _title = _person is null ? T["People.NotFound"] : T["Foods.Title", _person.Name];
+        _tab = Show switch
+        {
+            "depends" => FoodFit.Depends,
+            "avoid" => FoodFit.Avoid,
+            _ => FoodFit.Fine,
+        };
+        if (_person is null)
+        {
+            return;
+        }
+
+        try
+        {
+            // Recipes in the trash do not count, like in the ingredient check.
+            var index = Catalog.Ingredients(Extras.DeletedIds());
+            _groupsLeftOut = FoodOverview.LeavesOutGroups(index);
+            _foods = FoodOverview.For(index, _person.Settings, T.Language.Content);
+        }
+        catch (Exception ex)
+        {
+            _failed = true;
+            Logs.CreateLogger<FoodOverviewPage>().LogWarning(ex, "Reading the foods for the overview failed");
+        }
+
+        _few = _foods.Count(f => TabOf(f.Fit) == _tab) <= FewFoods;
+        _shown = [
+            .. _foods.Where(f => f.Fit == _tab)
+                .GroupBy(f => f.Department)
+                .OrderBy(g => ShoppingDepartments.Rank(g.Key))
+                .Select(g => (g.Key, T.DepartmentName(g.Key), (IReadOnlyList<FoodEntry>)[.. g])),
+            .. _tab == FoodFit.Depends && _foods.Any(f => f.Fit == FoodFit.Unchecked)
+                ? [("unchecked", T["Verdict.Uncertain"], [.. _foods.Where(f => f.Fit == FoodFit.Unchecked)])]
+                : Array.Empty<(string, string, IReadOnlyList<FoodEntry>)>(),
+        ];
+    }
+
+    /// <summary>Unchecked foods stand with the ones that depend, never with the ones that suit.</summary>
+    private static FoodFit TabOf(FoodFit fit) => fit == FoodFit.Unchecked ? FoodFit.Depends : fit;
+
+    private RenderFragment Tab(FoodFit tab, string label) => __builder =>
+    {
+        var url = Url(Id) + tab switch
+        {
+            FoodFit.Depends => "?show=depends",
+            FoodFit.Avoid => "?show=avoid",
+            _ => "",
+        };
+        <a href="@url" class="segmented__item" aria-current="@(tab == _tab ? "page" : null)">
+            @label <span class="foods__count">@_foods.Count(f => TabOf(f.Fit) == tab)</span>
+        </a>
+    };
+
+    private RenderFragment Row(FoodEntry food) => __builder =>
+    {
+        var note = Note(food);
+        <a href="@IngredientCheck.Url(food.CanonicalName, Id)" class="row row--compact">
+            <span class="row__body">
+                <span class="row__title">@food.Name</span>
+                @if (note is not null)
+                {
+                    <span class="row__meta">@note</span>
+                }
+            </span>
+            <Icon Name="chevron-right" Class="row__chevron" />
+        </a>
+    };
+
+    private string? Note(FoodEntry food) => food switch
+    {
+        { Concerns: { } concerns } => T.ShortReason(concerns),
+        { Conditions.Count: > 0 } => T.Conditions(food.Conditions, food.UpToGrams),
+        { OwnExperience: true } => T["Foods.Own"],
+        _ => null,
+    };
+}
