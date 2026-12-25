@@ -133,6 +133,7 @@ public static class AppRoutes
         new("/profile/areas", AppRouteKind.Browser),
         new("/profile/reminders", AppRouteKind.Browser),
         new("/profile/language", AppRouteKind.Browser),
+        new("/history", AppRouteKind.Browser),
 
         // Rarely read text pages and pages for guests stay on the web (ADR 0037, point 2).
         new("/help", AppRouteKind.Browser),

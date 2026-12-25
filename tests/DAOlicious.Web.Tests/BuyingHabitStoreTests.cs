@@ -1,4 +1,5 @@
 using DAOlicious.Data;
+using DAOlicious.Web.History;
 using DAOlicious.Web.Household;
 using DAOlicious.Web.Operations;
 using DAOlicious.Web.Shopping;
@@ -63,6 +64,18 @@ public sealed class BuyingHabitStoreTests : IDisposable
     }
 
     [Fact]
+    public void LineThatCameByItself_IsInTheHistory_Once()
+    {
+        BuyWeekly(4);
+        _clock.Days = 28;
+        _ = List.GetAll();
+        _ = List.GetAll();
+
+        var entry = Assert.Single(_stores.History.Recent(_clock.GetUtcNow()));
+        Assert.Equal((HistorySource.Restock, "list"), (entry.Source, Assert.Single(entry.Changes).Store));
+    }
+
+    [Fact]
     public void EmptyingTheList_DoesNotBringTheLineStraightBack()
     {
         BuyWeekly(4);
@@ -94,8 +107,8 @@ public sealed class BuyingHabitStoreTests : IDisposable
         _ = List.AddOwn("Hafermilch", department: "dairy");
         List.Toggle(Key);
 
-        List.NoteBought(["Hafermilch", "Nicht auf der Liste", null], _clock.Today.AddDays(-1));
-        List.NoteBought(["Hafermilch"], _clock.Today.AddDays(-7));
+        _ = List.NoteBought(["Hafermilch", "Nicht auf der Liste", null], _clock.Today.AddDays(-1));
+        _ = List.NoteBought(["Hafermilch"], _clock.Today.AddDays(-7));
 
         var habit = Assert.Single(_stores.Habits.All());
         Assert.Equal([_clock.Today.AddDays(-7), _clock.Today], habit.Bought.Select(p => p.Day));

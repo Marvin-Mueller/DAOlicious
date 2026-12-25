@@ -56,6 +56,23 @@ public sealed class DepartmentGuessTests : IDisposable
         Assert.False(map.ContainsKey("Salz"));
     }
 
+    [Fact]
+    public void IngredientIcons_AreFoundByTheNameOnTheList()
+    {
+        _connection.Execute("""
+            INSERT INTO recipes (id, title, source_url, verdict, has_unfixable_core, ingredients_json, flags_json, ingested_at)
+            VALUES ('a', 'a', 'https://example.com', 0, 0,
+                '[{"raw":"800 g Kartoffeln","canonical_name":"kartoffel","amount":800,"unit":"g","role":"Defining","icon":"potato"},{"raw":"Salz","canonical_name":"salz","role":"Supporting"}]',
+                '[]', '2026-12-07T10:00:00Z')
+        """);
+
+        var icons = new SqliteRecipeQuery(Db).IngredientIcons();
+
+        Assert.Equal("potato", icons[ShoppingList.KeyOf("Kartoffeln")]);
+        Assert.Equal("potato", icons[ShoppingList.KeyOf("Kartoffel")]);
+        Assert.False(icons.ContainsKey(ShoppingList.KeyOf("Salz")));
+    }
+
     private void Insert(string id, params (string Canonical, string? Department)[] lines)
     {
         var json = JsonSerializer.Serialize(lines.Select(l => new { raw = l.Canonical, canonical_name = l.Canonical, role = "Supporting", department = l.Department }));

@@ -264,6 +264,15 @@ public sealed partial class ShoppingListStore(string filePath, Lock? gate = null
         }
     });
 
+    /// <summary>Whether any line belongs to the recipe.</summary>
+    public bool HasRecipe(string recipeId)
+    {
+        lock (_gate)
+        {
+            return Load().Exists(e => e.RecipeId == recipeId);
+        }
+    }
+
     /// <summary>Removes every entry of one recipe.</summary>
     public void RemoveRecipe(string? recipeId) => Change(all => all.RemoveAll(e => e.RecipeId == recipeId));
 

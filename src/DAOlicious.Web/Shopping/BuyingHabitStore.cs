@@ -4,6 +4,15 @@ using DAOlicious.Web.Profiles;
 
 namespace DAOlicious.Web.Shopping;
 
+/// <summary>An item somebody bought.</summary>
+/// <param name="Key">Merge key of the name (<see cref="ShoppingList.KeyOf"/>).</param>
+/// <param name="Name">Name on the list.</param>
+/// <param name="Department">Store department, if known.</param>
+/// <param name="Own">It was on the list for its own sake, not only for a recipe.</param>
+/// <param name="Day">The day.</param>
+/// <param name="Added">Once noted: the day was new. False when a tick had already noted that trip.</param>
+public sealed record BoughtItem(string Key, string Name, string? Department, bool Own, DateOnly Day, bool Added = false);
+
 /// <summary>
 /// What the household bought when, in <c>purchases.json</c> in the household folder (ADR 0027; in
 /// the backup and the export): the memory behind restock lines that come by themselves
@@ -45,13 +54,31 @@ public sealed class BuyingHabitStore(HouseholdFolder household, Func<TimeSpan, D
     /// <summary>The household's day that long ago.</summary>
     public DateOnly DayBefore(TimeSpan ago) => dayBefore(ago);
 
-    /// <summary>Notes purchases with the day they were made.</summary>
-    public void Buy(IEnumerable<(string Key, string Name, string? Department, bool Own, DateOnly Day)> items) =>
+    /// <summary>Notes purchases with the day they were made; returns them with <see cref="BoughtItem.Added"/> set.</summary>
+    public IReadOnlyList<BoughtItem> Buy(IEnumerable<BoughtItem> items)
+    {
+        List<BoughtItem> noted = [];
         Change(all => items.Aggregate(all, (known, i) =>
-            BuyingHabits.Buy(known, i.Key, i.Name, ShoppingDepartments.Normalize(i.Department ?? ""), i.Own, i.Day)));
+        {
+            var after = BuyingHabits.Buy(known, i.Key, i.Name, ShoppingDepartments.Normalize(i.Department ?? ""), i.Own, i.Day);
+            noted.Add(i with { Added = !Has(known, i) && Has(after, i) });
+            return after;
+        }));
+        return noted;
+    }
+
+    private static bool Has(IReadOnlyList<BuyingHabit> habits, BoughtItem item) =>
+        habits.FirstOrDefault(h => h.Key == item.Key)?.Bought.Any(p => p.Day == item.Day) == true;
 
     /// <summary>The line is open again: today's purchase did not happen.</summary>
     public void TakeBack(string key) => Change(all => BuyingHabits.TakeBack(all, key, Today));
+
+    /// <summary>This purchase did not happen; the others stay, also later ones.</summary>
+    public void TakeBack(BoughtItem item)
+    {
+        ArgumentNullException.ThrowIfNull(item);
+        Change(all => item.Added ? BuyingHabits.Forget(all, item.Key, item.Day) : BuyingHabits.TakeBack(all, item.Key, item.Day));
+    }
 
     /// <summary>The household took the line off without buying it.</summary>
     public void Decline(string key, bool offered) => Change(all => BuyingHabits.Decline(all, key, offered, Today));

@@ -69,6 +69,8 @@ out at home.
    - **By hand always wins:** a line taken off (or the list emptied) waits a whole gap again;
      after two restock lines removed in a row the app stops, until the item has been bought
      regularly anew. A receipt from before the removal changes nothing about it. Switching "Immer im Haus" off stops it too. An undo takes this back.
+   - **In the history:** a line that came by itself is noted there ([history.md](history.md)) and can
+     be taken back later, which counts like removing it by hand.
    - **Only what the household buys already:** the line repeats the item's own name, never a new
      product, and it carries no verdict, like a line typed by hand.
 

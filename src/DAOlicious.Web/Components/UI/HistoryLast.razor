@@ -1,0 +1,17 @@
+@using DAOlicious.Web.History
+@inject HistoryUndo History
+
+@* The last thing the app added, small beside the shutter like the last photo in a phone's camera:
+   the way to the history while scanning (docs/features/history.md). Never the scanned photo. *@
+@if (_last is not null)
+{
+    <a href="@HistoryEndpoints.FromScanPath" class="history-last" aria-label="@T["History.Last", HistoryText.Title(_last, T)]">
+        <HistoryPicture Entry="_last" />
+    </a>
+}
+
+@code {
+    private HistoryEntry? _last;
+
+    protected override void OnInitialized() => _last = History.Last();
+}

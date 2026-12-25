@@ -401,6 +401,8 @@ public sealed partial class ShoppingEndpointsTests : IDisposable
     {
         protected override void ConfigureWebHost(IWebHostBuilder builder)
         {
+            // The history reads the household's own stores: they belong in the test's folder too.
+            _ = builder.UseSetting("Daolicious:ProfilesPath", people.FilePath);
             _ = builder.ConfigureAppConfiguration((_, config) =>
                 config.AddInMemoryCollection(new Dictionary<string, string?> { ["Daolicious:DbPath"] = ":memory:" }));
 
