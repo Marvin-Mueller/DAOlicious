@@ -1,0 +1,198 @@
+using DAOlicious.Data;
+using DAOlicious.Domain;
+using DAOlicious.Web.Diary;
+using DAOlicious.Web.Household;
+using DAOlicious.Web.Profiles;
+using DAOlicious.Web.Recipes;
+using DAOlicious.Web.Shopping;
+using Microsoft.AspNetCore.Mvc;
+
+namespace DAOlicious.Web.Import;
+
+/// <summary>
+/// The one entry for anything (ADR 0095): <c>/scan</c> takes a barcode, a link, a text or photos and
+/// leads to the feature that knows what to do with it. Nothing is read or rated here.
+/// </summary>
+public static class ScanEndpoints
+{
+    /// <summary>The page, and where its forms post.</summary>
+    public const string Path = "/scan";
+
+    /// <summary>Query key of the job that recognises the photo.</summary>
+    public const string JobParam = "job";
+
+    /// <summary>Query key of the reason why nothing was started.</summary>
+    public const string ProblemParam = "problem";
+
+    /// <summary>Query key that offers the other kinds although one was read.</summary>
+    public const string ChooseParam = "choose";
+
+    /// <summary>At most this many photos of one thing (what the menu reader takes).</summary>
+    public const int MaxFiles = EatingOut.MenuEndpoints.MaxFiles;
+
+    /// <summary>A single line up to this length is the name of a food or dish, not a recipe.</summary>
+    internal const int MaxNameChars = 60;
+
+    private const long MaxRequestBytes = (MaxFiles * DraftEndpoints.MaxFileBytes) + (1024 * 1024);
+
+    private static readonly FormFileCollection NoFiles = [];
+
+    /// <summary>What pasted or typed words are.</summary>
+    internal enum Words
+    {
+        /// <summary>Nothing.</summary>
+        Empty = 0,
+
+        /// <summary>The number of a barcode.</summary>
+        Barcode = 1,
+
+        /// <summary>A number that is no barcode (a digit is wrong or missing).</summary>
+        WrongNumber = 2,
+
+        /// <summary>A link to a recipe page or post.</summary>
+        Link = 3,
+
+        /// <summary>The name of a food or dish.</summary>
+        Name = 4,
+
+        /// <summary>A recipe as text.</summary>
+        Text = 5,
+    }
+
+    /// <summary>Address of a scan.</summary>
+    public static string PageHref(string id, Guid? job = null) => $"{Path}/{id}" + (job is null ? "" : $"?{JobParam}={job}");
+
+    /// <summary>Address that offers the other kinds for a scan.</summary>
+    public static string ChooseHref(string id) => $"{Path}/{id}?{ChooseParam}=1";
+
+    /// <summary>Maps the routes (antiforgery checked by the form binding).</summary>
+    public static IEndpointRouteBuilder MapScanEndpoints(this IEndpointRouteBuilder app)
+    {
+        _ = app.MapPost(Path, async (IFormCollection form, HttpContext ctx, DraftStore drafts, DraftReading reading,
+            IImportJobScheduler jobs, CancellationToken ct) =>
+        {
+            var files = form.Files.Where(static f => f.Length > 0).ToList();
+            return files.Count > 0
+                ? Results.LocalRedirect(await TakePhotosAsync(files, ctx, drafts, reading, jobs, ct).ConfigureAwait(false))
+                : await TakeWordsAsync(form["text"].ToString().Trim(), ctx, drafts, reading, jobs, ct).ConfigureAwait(false);
+        }).WithMetadata(new RequestSizeLimitAttribute(MaxRequestBytes));
+
+        _ = app.MapPost(Path + "/{id}", async (string id, [FromForm] string? kind, DraftStore drafts, IImportJobScheduler jobs, CancellationToken ct) =>
+            Results.LocalRedirect(await ReadAsAsync(id, kind, drafts, jobs, ct).ConfigureAwait(false)));
+        return app;
+    }
+
+    /// <summary>Tells apart what was pasted or typed, without a model.</summary>
+    internal static Words Sort(string text)
+    {
+        var isNumber = text.Length is > 0 and <= ProductEndpoints.MaxCodeLength && text.All(static c => char.IsAsciiDigit(c) || c is ' ' or '-');
+        return true switch
+        {
+            _ when text.Length == 0 => Words.Empty,
+            _ when isNumber => Gtin.Normalise(text) is null ? Words.WrongNumber : Words.Barcode,
+            _ when new DraftEndpoints.ShareInput(null, text, NoFiles).Link is not null => Words.Link,
+            _ when text.Length <= MaxNameChars && !text.Contains('\n', StringComparison.Ordinal) => Words.Name,
+            _ => Words.Text,
+        };
+    }
+
+    private static async Task<IResult> TakeWordsAsync(
+        string text, HttpContext ctx, DraftStore drafts, DraftReading reading, IImportJobScheduler jobs, CancellationToken ct)
+    {
+        var services = ctx.RequestServices;
+        var input = new DraftEndpoints.ShareInput(null, text, NoFiles);
+        return Sort(text) switch
+        {
+            Words.Empty => Results.LocalRedirect($"{Path}?{ProblemParam}=empty"),
+            Words.WrongNumber => Results.LocalRedirect($"{Path}?{ProblemParam}=number"),
+            Words.Barcode => Results.LocalRedirect(ProductEndpoints.Check(
+                text,
+                services.GetRequiredService<IProductQuery>(),
+                jobs,
+                services.GetRequiredService<CheckedProductStore>(),
+                services.GetRequiredService<TimeProvider>(),
+                services.GetRequiredService<ILoggerFactory>())),
+            Words.Name => Results.LocalRedirect(SearchHref(text)),
+            // Instagram gives no caption: straight to the screenshots, no job that can only fail.
+            Words.Link when DraftEndpoints.IsInstagram(input.Link) && (input.TextWithoutLink?.Length ?? 0) <= MaxNameChars =>
+                Results.LocalRedirect(DraftEndpoints.InstagramAddress(input.Link!)),
+            Words.Link when !DraftEndpoints.IsSocial(input.Link) && (input.TextWithoutLink?.Length ?? 0) <= MaxNameChars
+                && RecipeImportHelper.ValidateRecipeAddress(input.Link) is not null =>
+                Results.LocalRedirect($"{Path}?{ProblemParam}=link"),
+            Words.Link or Words.Text or _ => await DraftEndpoints.StartAsync(input, drafts, reading, jobs, ct).ConfigureAwait(false),
+        };
+    }
+
+    /// <summary>The recipe list searching for a food: its answer per person stands above the recipes.</summary>
+    public static string SearchHref(string name) => $"{RecipeListView.Page}?q={Uri.EscapeDataString(name)}";
+
+    private static async Task<string> TakePhotosAsync(
+        List<IFormFile> files, HttpContext ctx, DraftStore drafts, DraftReading reading, IImportJobScheduler jobs, CancellationToken ct)
+    {
+        if (EatingOut.MenuEndpoints.Check(files, reading) is { } problem)
+        {
+            return $"{Path}?{ProblemParam}={problem}";
+        }
+
+        var services = ctx.RequestServices;
+        var person = MealPersonOf(ctx);
+        var language = services.GetRequiredService<Localization.Texts>().Language.BaseLanguage;
+        var uploads = files.ConvertAll(static f => new DraftFile(f.FileName, f.ContentType, f.OpenReadStream()));
+        try
+        {
+            return await drafts.CreateScanAsync(uploads, person, language, ct).ConfigureAwait(false) is { } id
+                ? PageHref(id, jobs.EnqueueRecognise(id).Id)
+                : $"{Path}?{ProblemParam}=limit";
+        }
+        finally
+        {
+            foreach (var upload in uploads)
+            {
+                await upload.Content.DisposeAsync().ConfigureAwait(false);
+            }
+        }
+    }
+
+    /// <summary>Whose diary a dish goes to, as on the diary's own photo button; null when nobody's or without a diary.</summary>
+    internal static string? MealPersonOf(HttpContext ctx) =>
+        ctx.RequestServices.GetRequiredService<FeatureAreaStore>().Shows(FeatureArea.Diary)
+        && DiaryAccess.Visible(ctx, ctx.RequestServices.GetRequiredService<AudienceResolver>().People) is [var first, ..]
+            ? first.Id
+            : null;
+
+    private static async Task<string> ReadAsAsync(string id, string? chosen, DraftStore drafts, IImportJobScheduler jobs, CancellationToken ct)
+    {
+        if (!drafts.IsScan(id) || !Enum.TryParse<ScanKind>(chosen, ignoreCase: true, out var kind) || !drafts.CanRead(id, kind))
+        {
+            return DraftStore.IsValidId(id) ? ChooseHref(id) : Path;
+        }
+
+        var before = drafts.ScanTargetOf(id);
+        // A second tap on the same kind waits for the first.
+        if (before?.Kind == kind && jobs.Find(before.JobId) is { IsFinished: false })
+        {
+            return PageHref(id);
+        }
+
+        // Reading costs more than recognising: sorting one photo again and again must not get around the cap.
+        if (!drafts.CountRescan())
+        {
+            return $"{Path}?{ProblemParam}=limit";
+        }
+
+        _ = await ScanHandover.StartAsync(drafts, id, kind, (job, draft) => draft switch
+        {
+            _ when job == ImportJobKind.ReadMenu => jobs.EnqueueReadMenu(draft),
+            _ when job == ImportJobKind.MatchPlate => jobs.EnqueueMatchPlate(draft),
+            _ => jobs.EnqueueExtractDraft(draft),
+        }, ct).ConfigureAwait(false);
+        // Else the wrong reading would stay behind as an open draft. One still being read is dropped
+        // by the worker once it is done (DraftStore.IsSuperseded).
+        if (before is not null && jobs.Find(before.JobId) is not { IsFinished: false })
+        {
+            _ = jobs.TryDiscard(drafts, before.DraftId);
+        }
+
+        return PageHref(id);
+    }
+}

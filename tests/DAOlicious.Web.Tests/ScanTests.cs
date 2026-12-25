@@ -1,0 +1,344 @@
+using System.Net;
+using System.Net.Http.Headers;
+using System.Text.RegularExpressions;
+using DAOlicious.Web.Household;
+using DAOlicious.Web.Import;
+using DAOlicious.Web.Recipes;
+using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Logging.Abstractions;
+
+namespace DAOlicious.Web.Tests;
+
+/// <summary>One entry for anything (ADR 0095): what it leads to, and what it never decides itself.</summary>
+public sealed partial class ScanTests : IDisposable
+{
+    private const string Draft = """{"title":"Suppe","ingredients":["1 Karotte"],"instructions":[]}""";
+
+    private readonly TestDataDir _dir = new("dao-scan-");
+    private readonly FakeRecipeImporter _importer = new();
+    private readonly ImportTestFactory _base;
+    private readonly WebApplicationFactory<Program> _app;
+    private readonly HttpClient _client;
+
+    /// <summary>The app with a reader that leaves what a test tells it to.</summary>
+    public ScanTests()
+    {
+        _base = new ImportTestFactory(_importer);
+        _app = _base.WithWebHostBuilder(b => b.UseSetting("Daolicious:DbPath", Path.Combine(_dir, "recipes.db")).ConfigureServices(s =>
+        {
+            _ = s.RemoveAll<DraftReading>().AddSingleton(new DraftReading(true));
+            _ = s.RemoveAll<DraftStore>().AddSingleton(new DraftStore(Path.Combine(_dir, "drafts"), TimeProvider.System));
+        }));
+        _client = _app.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
+    }
+
+    /// <inheritdoc/>
+    public void Dispose()
+    {
+        _client.Dispose();
+        _app.Dispose();
+        _base.Dispose();
+        _dir.Dispose();
+    }
+
+    private DraftStore Drafts => _app.Services.GetRequiredService<DraftStore>();
+
+    private IImportJobScheduler Jobs => _app.Services.GetRequiredService<IImportJobScheduler>();
+
+    /// <summary>The ingest recognises <paramref name="scan"/>; the recipe reader finds a recipe.</summary>
+    private void Recognises(string scan, bool readsRecipe = true) => _importer.OnExtract = folder =>
+    {
+        var kind = Path.Combine(folder, "kind.txt");
+        if (File.Exists(kind) && File.ReadAllText(kind) == "scan")
+        {
+            File.WriteAllText(Path.Combine(folder, "scan.json"), scan);
+        }
+        else if (readsRecipe && !File.Exists(kind))
+        {
+            File.WriteAllText(Path.Combine(folder, "draft.json"), Draft);
+        }
+    };
+
+    private async Task<string> SendPhotoAsync(string fileName = "bild.jpg", string contentType = "image/jpeg")
+    {
+        using var token = new StringContent(await _client.TokenAsync(ScanEndpoints.Path));
+        using var file = new ByteArrayContent([0xFF, 0xD8, 0xFF, 0xE0, 1, 2, 3]);
+        file.Headers.ContentType = new MediaTypeHeaderValue(contentType);
+        using var form = new MultipartFormDataContent { { token, PageForm.TokenField }, { file, "files", fileName } };
+        var answer = await _client.PostAsync(new Uri(ScanEndpoints.Path, UriKind.Relative), form);
+        Assert.Equal(HttpStatusCode.Redirect, answer.StatusCode);
+        return answer.Headers.Location!.OriginalString;
+    }
+
+    private async Task<string> SendTextAsync(string text)
+    {
+        var answer = await _client.PostFormAsync(ScanEndpoints.Path, ScanEndpoints.Path, [new("text", text)]);
+        Assert.Equal(HttpStatusCode.Redirect, answer.StatusCode);
+        return answer.Headers.Location!.OriginalString;
+    }
+
+    /// <summary>Sends a photo and waits until it is recognised and read; returns the scan's id.</summary>
+    private async Task<string> ScannedAsync()
+    {
+        var location = await SendPhotoAsync();
+        var match = ScanAddress().Match(location);
+        Assert.True(match.Success, location);
+        var id = match.Groups[1].Value;
+        _ = await Jobs.WaitForCompletionAsync(Guid.Parse(match.Groups[2].Value), CancellationToken.None);
+        if (Drafts.ScanTargetOf(id) is { } target)
+        {
+            _ = await Jobs.WaitForCompletionAsync(target.JobId, CancellationToken.None);
+        }
+
+        return id;
+    }
+
+    private async Task<string> PageAsync(string id, string query = "")
+    {
+        var answer = await _client.GetAsync(new Uri($"/scan/{id}{query}", UriKind.Relative));
+        Assert.Equal(HttpStatusCode.OK, answer.StatusCode);
+        return WebUtility.HtmlDecode(await answer.Content.ReadAsStringAsync());
+    }
+
+    [Theory]
+    [InlineData("", ScanEndpoints.Words.Empty)]
+    [InlineData("2000 0000 0001 5", ScanEndpoints.Words.Barcode)]
+    [InlineData("2000000000016", ScanEndpoints.Words.WrongNumber)]
+    [InlineData("https://example.com/rezept", ScanEndpoints.Words.Link)]
+    [InlineData("Schau mal: https://example.com/rezept!", ScanEndpoints.Words.Link)]
+    [InlineData("Petersilie", ScanEndpoints.Words.Name)]
+    [InlineData("Suppe\n1 Karotte\nKochen", ScanEndpoints.Words.Text)]
+    public void Words_AreToldApartWithoutAModel(string text, object kind) => Assert.Equal(kind, ScanEndpoints.Sort(text));
+
+    [Fact]
+    public async Task Text_LeadsToTheFeatureThatKnowsIt()
+    {
+        Assert.StartsWith("/shopping?scan=2000000000015", await SendTextAsync("2000000000015"), StringComparison.Ordinal);
+        Assert.Equal("/recipes?q=Petersilie", await SendTextAsync("Petersilie"));
+        Assert.Equal("/scan?problem=number", await SendTextAsync("2000000000016"));
+        Assert.Equal("/scan?problem=empty", await SendTextAsync("  "));
+        Assert.Equal("/scan?problem=link", await SendTextAsync("http://localhost/rezept"));
+        Assert.StartsWith("/import?url=", await SendTextAsync("https://www.instagram.com/p/abc/"), StringComparison.Ordinal);
+        Assert.Equal(RecipeListView.Page, await SendTextAsync("Suppe\n1 Karotte\nAlles weich kochen."));
+    }
+
+    [Fact]
+    public async Task CertainPhoto_GoesToItsReader_AndCanBeReadAsSomethingElse()
+    {
+        Recognises("""{"v":1,"kind":"recipe","sure":true,"foods":[]}""");
+        var id = await ScannedAsync();
+
+        var target = Drafts.ScanTargetOf(id)!;
+        Assert.Equal(ScanKind.Recipe, target.Kind);
+        var forward = await _client.GetAsync(new Uri($"/scan/{id}", UriKind.Relative));
+        Assert.Equal($"/import/draft/{target.DraftId}", forward.Headers.Location?.OriginalString.Replace("http://localhost", "", StringComparison.Ordinal));
+        var check = await _client.GetStringAsync(new Uri($"/import/draft/{target.DraftId}", UriKind.Relative));
+        Assert.Contains($"/scan/{id}?choose=1", check, StringComparison.Ordinal);
+
+        Assert.Contains("value=\"Menu\"", await PageAsync(id, "?choose=1"), StringComparison.Ordinal);
+        var answer = await _client.PostFormAsync($"/scan/{id}?choose=1", $"/scan/{id}", [new("kind", "Menu")]);
+
+        Assert.Equal($"/scan/{id}", answer.Headers.Location?.OriginalString);
+        var second = Drafts.ScanTargetOf(id)!;
+        _ = await Jobs.WaitForCompletionAsync(second.JobId, CancellationToken.None);
+        Assert.Equal(ScanKind.Menu, second.Kind);
+        Assert.Contains("read:" + Drafts.FolderOf(second.DraftId), _importer.MenuCalls);
+        Assert.False(Directory.Exists(Drafts.FolderOf(target.DraftId)), "the wrong reading must not stay as an open draft");
+    }
+
+    [Fact]
+    public async Task UncertainPhoto_IsAsked_AndNotRead()
+    {
+        Recognises("""{"v":1,"kind":"menu","sure":false,"foods":[]}""");
+        var id = await ScannedAsync();
+
+        Assert.Null(Drafts.ScanTargetOf(id));
+        Assert.Empty(_importer.MenuCalls);
+        var page = await PageAsync(id);
+        Assert.Contains("Was ist es?", page, StringComparison.Ordinal);
+        Assert.Contains("value=\"Recipe\"", page, StringComparison.Ordinal);
+        Assert.Contains("value=\"Menu\"", page, StringComparison.Ordinal);
+        Assert.Contains("value=\"Meal\"", page, StringComparison.Ordinal);
+    }
+
+    /// <summary>Look-alikes differ in what they do: also a certain food is only proposed, without any verdict.</summary>
+    [Fact]
+    public async Task PlainFood_IsProposed_NeverOpened()
+    {
+        Recognises("""{"v":1,"kind":"food","sure":true,"foods":[{"de":"Petersilie","text":"Petersilie"},{"de":"Koriander","text":"Koriander"}]}""");
+        var page = await PageAsync(await ScannedAsync());
+
+        Assert.Contains("/recipes?q=Petersilie", page, StringComparison.Ordinal);
+        Assert.Contains("/recipes?q=Koriander", page, StringComparison.Ordinal);
+        Assert.DoesNotContain("class=\"verdict", page, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Package_AsksForItsBarcode()
+    {
+        Recognises("""{"v":1,"kind":"package","sure":true,"foods":[]}""");
+        var id = await ScannedAsync();
+
+        Assert.Null(Drafts.ScanTargetOf(id));
+        Assert.Contains("Strichcode scannen", await PageAsync(id), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task UnreadablePhoto_SaysSo_AndKeepsThePhotoForAnotherTry()
+    {
+        Recognises("""{"v":1,"kind":"recipe","sure":true,"foods":[]}""", readsRecipe: false);
+        var id = await ScannedAsync();
+
+        var page = await PageAsync(id);
+        Assert.Contains("Das konnte ich nicht lesen", page, StringComparison.Ordinal);
+        Assert.Contains("value=\"Recipe\"", page, StringComparison.Ordinal);
+        Assert.True(Drafts.CanRead(id, ScanKind.Menu));
+        _ = Assert.Single(Directory.GetFiles(Path.Combine(Drafts.FolderOf(id), "input")));
+    }
+
+    [Fact]
+    public async Task WrongFile_AndUnknownScan_AreExplained()
+    {
+        Assert.Equal("/scan?problem=type", await SendPhotoAsync("notizen.zip", "application/zip"));
+        Assert.Contains("Foto nicht mehr da", await PageAsync("0123456789abcdef0123456789abcdef"), StringComparison.Ordinal);
+        Assert.Contains("Foto nicht mehr da", await PageAsync("nonsense"), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Scans_AreCappedPerDay_AndGoneAfterOne()
+    {
+        var time = new ManualTimeProvider();
+        var drafts = new DraftStore(Path.Combine(_dir, "capped"), time);
+        var id = (await ScanAsync(drafts))!;
+        Directory.SetLastWriteTimeUtc(drafts.FolderOf(id), time.GetUtcNow().UtcDateTime);
+        Assert.True(drafts.IsScan(id));
+        Assert.False(drafts.CanRead(id, ScanKind.Meal), "nobody's diary");
+        for (var i = 1; i < DraftStore.MaxScansPerDay; i++)
+        {
+            Assert.NotNull(await ScanAsync(drafts));
+        }
+
+        Assert.Null(await ScanAsync(drafts));
+        time.Advance(DraftStore.ScanLifetime + TimeSpan.FromMinutes(1));
+        Assert.False(drafts.IsScan(id));
+        _ = drafts.CreateBlank();
+        Assert.False(Directory.Exists(drafts.FolderOf(id)));
+    }
+
+    /// <summary>The photo goes on time in every household, also when nobody there starts another draft.</summary>
+    [Fact]
+    public async Task Cleanup_DeletesExpiredScans_InEveryHousehold()
+    {
+        var time = new ManualTimeProvider();
+        HouseholdStores Stores(string id, string folder)
+        {
+            return new(id, new HouseholdFolder(Directory.CreateDirectory(Path.Combine(_dir, folder)).FullName), time);
+        }
+
+        var index = new HouseholdIndex(Directory.CreateDirectory(Path.Combine(_dir, "all")).FullName, time);
+        var further = index.Create("Weitere");
+        var registry = new HouseholdRegistry(Stores(HouseholdRegistry.HomeId, "all"), index, (entry, dir) =>
+            new HouseholdStores(entry.Id, new HouseholdFolder(dir), time));
+        registry.UseDemo(Stores(HouseholdRegistry.DemoId, "demo"));
+        DraftStore[] all = [registry.Home.Drafts, registry.Find(further.Id)!.Drafts, registry.Demo!.Drafts];
+        var scans = new List<string>();
+        var drafts = new List<string>();
+        foreach (var store in all)
+        {
+            scans.Add(store.FolderOf((await ScanAsync(store))!));
+            drafts.Add(store.FolderOf(store.CreateBlank()));
+        }
+
+        foreach (var folder in scans.Concat(drafts))
+        {
+            Directory.SetLastWriteTimeUtc(folder, time.GetUtcNow().UtcDateTime);
+        }
+
+        using var cleanup = new DraftCleanup(registry, time, NullLogger<DraftCleanup>.Instance);
+        cleanup.RunOnce();
+        Assert.All(scans, f => Assert.True(Directory.Exists(f)));
+
+        time.Advance(DraftStore.ScanLifetime + TimeSpan.FromMinutes(1));
+        cleanup.RunOnce();
+        Assert.All(scans, f => Assert.False(Directory.Exists(f)));
+        Assert.All(drafts, f => Assert.True(Directory.Exists(f)));
+
+        time.Advance(DraftStore.Lifetime);
+        cleanup.RunOnce();
+        Assert.All(drafts, f => Assert.False(Directory.Exists(f)));
+    }
+
+    /// <summary>The running app does it by itself: a photo left from before the start is gone soon after.</summary>
+    [Fact]
+    public async Task App_DeletesExpiredScans_AtItsStart()
+    {
+        var data = Directory.CreateDirectory(Path.Combine(_dir, "earlier")).FullName;
+        var root = Path.Combine(data, HouseholdStores.DraftsFolderName);
+        var before = new DraftStore(root, TimeProvider.System);
+        var folder = before.FolderOf((await ScanAsync(before))!);
+        Directory.SetLastWriteTimeUtc(folder, DateTime.UtcNow - DraftStore.ScanLifetime - TimeSpan.FromHours(1));
+
+        await using var app = _base.WithWebHostBuilder(b => b.UseSetting("Daolicious:DbPath", Path.Combine(data, "recipes.db")));
+        _ = app.Services;
+        for (var i = 0; i < 100 && Directory.Exists(folder); i++)
+        {
+            await Task.Delay(100);
+        }
+
+        Assert.False(Directory.Exists(folder));
+    }
+
+    [Fact]
+    public async Task SortingAgain_CountsAgainstTheCap()
+    {
+        Recognises("""{"v":1,"kind":"recipe","sure":false,"foods":[]}""");
+        var id = await ScannedAsync();
+        while (Drafts.CountRescan())
+        {
+            // Use up the day.
+        }
+
+        var answer = await _client.PostFormAsync($"/scan/{id}", $"/scan/{id}", [new("kind", "Menu")]);
+        Assert.Equal("/scan?problem=limit", answer.Headers.Location?.OriginalString);
+        Assert.Empty(_importer.MenuCalls);
+    }
+
+    [Fact]
+    public async Task WithoutTheDiary_ThePageSaysWhyADishIsMissing()
+    {
+        Assert.Contains("Speisekarte, Gericht oder Zutat", await EntryAsync(), StringComparison.Ordinal);
+        _app.Services.GetRequiredService<HouseholdRegistry>().Home.Areas.Save(FeatureAreaChoice.AllOn with { Off = [nameof(FeatureArea.Diary)] });
+        Recognises("""{"v":1,"kind":"meal","sure":true,"foods":[]}""");
+        var page = await PageAsync(await ScannedAsync());
+
+        Assert.DoesNotContain("value=\"Meal\"", page, StringComparison.Ordinal);
+        Assert.Contains("Gerichte brauchen das Tagebuch.", page, StringComparison.Ordinal);
+        Assert.Contains("href=\"/profile/areas\"", page, StringComparison.Ordinal);
+        Assert.Contains("Strichcode, Rezept, Speisekarte oder Zutat", await EntryAsync(), StringComparison.Ordinal);
+    }
+
+    private async Task<string> EntryAsync() =>
+        WebUtility.HtmlDecode(await _client.GetStringAsync(new Uri(ScanEndpoints.Path, UriKind.Relative)));
+
+    private static async Task<string?> ScanAsync(DraftStore drafts)
+    {
+        await using var photo = new MemoryStream([1, 2, 3]);
+        return await drafts.CreateScanAsync([new DraftFile("a.jpg", "image/jpeg", photo)], personId: null, "de", CancellationToken.None);
+    }
+
+    /// <summary>The kinds the ingest may answer with are the names of <see cref="ScanKind"/> (recognise.py).</summary>
+    [Fact]
+    public void Ingest_AnswersWithTheKindsOfTheApp()
+    {
+        var python = File.ReadAllText(Path.Combine(DataFilesTests.RepoRoot(), "ingest", "daolicious_ingest", "recognise.py"));
+        var from = python.IndexOf("KINDS = {", StringComparison.Ordinal);
+        var kinds = python[from..python.IndexOf("\n}", from, StringComparison.Ordinal)].Split('\n').Skip(1).Select(l => l.Split('"')[1]);
+
+        Assert.Equal(Enum.GetNames<ScanKind>().Order(StringComparer.OrdinalIgnoreCase), kinds.Order(StringComparer.OrdinalIgnoreCase), StringComparer.OrdinalIgnoreCase);
+    }
+
+    [GeneratedRegex("^/scan/([0-9a-f]{32})\\?job=([0-9a-f-]{36})$")]
+    private static partial Regex ScanAddress();
+}

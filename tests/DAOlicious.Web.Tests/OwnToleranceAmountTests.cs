@@ -123,7 +123,8 @@ public sealed class OwnToleranceAmountTests : IDisposable
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Contains("verdict-panel--warn", html, StringComparison.Ordinal);
-        Assert.Equal(1, PeopleRows(html));
+        // One person alone: the chip beside the title says the verdict, the changes the ingredient.
+        Assert.Equal(0, PeopleRows(html));
     }
 
     [Fact]
@@ -142,5 +143,5 @@ public sealed class OwnToleranceAmountTests : IDisposable
     }
 
     private static int PeopleRows(string html) =>
-        html.Split("class=\"fact-label__who\"", StringSplitOptions.None).Length - 1;
+        ShownPage.Of(html).Split("class=\"fact-label__who\"", StringSplitOptions.None).Length - 1;
 }

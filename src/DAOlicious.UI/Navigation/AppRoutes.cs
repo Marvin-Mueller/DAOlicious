@@ -114,6 +114,8 @@ public static class AppRoutes
         new("/import", AppRouteKind.Browser),
         new("/import/status/{JobId}", AppRouteKind.Browser),
         new("/import/draft/{DraftId}", AppRouteKind.Browser),
+        new("/scan", AppRouteKind.Browser),
+        new("/scan/{ScanId}", AppRouteKind.Browser),
         new("/shopping/markets", AppRouteKind.Browser),
         new("/shopping/pantry", AppRouteKind.Browser),
         new("/shopping/receipt", AppRouteKind.Browser),
