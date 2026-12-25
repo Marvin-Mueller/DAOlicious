@@ -55,13 +55,15 @@ body:has(.allergy-card--full) .scan-btn { display: none; }
 .scan-any__start { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
 .scan-any__start > * { margin: 0; }
 .scan-any__start[hidden], .scan-any__start > .hint:empty { display: none; }
-/* Without a camera its hint comes a moment later: its room is there from the start, so nothing below moves. */
-.scan-any__entry:has(.scan-view[hidden]) [data-scan-nocam][hidden] { display: block; visibility: hidden; }
 /* "Einfügen" needs a script to ask the browser: its place is kept until js/pages/scan-any.js knows. */
 @media (scripting: enabled) {
     .scan-any__ways > [data-scan-paste][hidden]:not([data-asked]) { display: inline-flex; visibility: hidden; }
 }
-.scan-view.scan-view--any { aspect-ratio: 3 / 4; max-height: 56dvh; width: 100%; }
+.scan-view.scan-view--any { aspect-ratio: auto; width: 100%; }
+/* The size, limited on a low screen; a message in larger text may still be higher (css/scanner.css). */
+.scan-view--any::before { content: ""; width: 100%; max-height: 56dvh; aspect-ratio: 3 / 4; }
+.scan-view--any::before,
+.scan-view--any > .scan-gate { grid-area: 1 / 1; }
 .scan-view--any .scan-view__hint {
     inset: var(--space-3) auto auto var(--space-3);
     max-width: calc(100% - var(--tap-min) - 3 * var(--space-3));
@@ -97,15 +99,15 @@ body:has(.allergy-card--full) .scan-btn { display: none; }
 .scan-any__text { min-height: 3rem; padding-block: calc((3rem - 1lh) / 2 - 1px); field-sizing: content; max-height: 10rem; resize: none; }
 /* Typing is for when the other ways fail: without a camera the field is there at once, and a code the
    camera cannot read brings the button to it along with the hint in the picture. */
-.scan-any__entry:has(.scan-view[hidden]) .import-words.scan-any__words { display: grid; }
-/* Its place is kept until the browser has answered about the camera, so nothing below moves. */
+.scan-any__entry:has(.scan-view:not([data-state="live"])) .import-words.scan-any__words { display: grid; }
+/* Its place is kept until the camera has answered, so nothing below moves. */
 @media (scripting: enabled) {
-    .scan-any__entry:has([data-scan-nocam][hidden]) .scan-any__words:not(.is-open, :focus-within, :has(textarea:not(:placeholder-shown))) { visibility: hidden; }
+    .scan-any__entry:has(.scan-view:is([data-state="waiting"], [data-state="idle"])) .scan-any__words:not(.is-open, :focus-within, :has(textarea:not(:placeholder-shown))) { visibility: hidden; }
 }
 .scan-any__type { justify-self: center; transition: opacity var(--dur) var(--ease); }
 /* Beside a running camera its place is kept until the hint comes, so nothing below moves under a finger. */
 .scan-any__entry[data-scan-any=""]:not(:has([data-scan-hint]:not(:empty))) .scan-any__type:not(:focus-visible) { opacity: 0; pointer-events: none; }
-.scan-any__entry:not([data-scan-any=""]:has(.scan-view:not([hidden]))) .scan-any__type:not(:focus-visible) {
+.scan-any__entry:not([data-scan-any=""]:has(.scan-view[data-state="live"])) .scan-any__type:not(:focus-visible) {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -116,7 +118,7 @@ body:has(.allergy-card--full) .scan-btn { display: none; }
 }
 /* Nothing left to open. */
 .scan-any__entry:has(.import-words.is-open, .import-words:focus-within) .scan-any__type,
-.scan-any__entry[data-scan-any=""]:has([data-scan-nocam]:not([hidden])) .scan-any__type { display: none; }
+.scan-any__entry[data-scan-any=""]:has(.scan-view:not([data-state="live"], [data-state="waiting"], [data-state="idle"])) .scan-any__type { display: none; }
 /* The button comes once there is something to send. */
 .scan-form:has(.scan-any__text:placeholder-shown) .btn { display: none; }
 .scan-any__choice { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }

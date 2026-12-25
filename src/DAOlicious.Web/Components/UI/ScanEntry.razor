@@ -52,11 +52,6 @@
         @* Out of sight until the keyboard reaches it or the camera has found nothing for a while. *@
         <button type="button" class="btn btn--quiet scan-any__type" data-scan-type><Icon Name="barcode" />@T["Recognise.Type"]</button>
         @Words
-        @if (Reading.Enabled || !Recipe)
-        {
-            @* Last, because it only shows once the browser has refused: nothing above it moves. *@
-            <p class="hint" data-scan-nocam hidden>@T["Recognise.NoCamera"]</p>
-        }
     </div>
 
     @* What was pasted; filled and shown by js/pages/paste-preview.js. *@
