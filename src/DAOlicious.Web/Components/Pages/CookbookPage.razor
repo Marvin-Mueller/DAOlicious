@@ -79,6 +79,10 @@ else
         @if (_print.Recipes.Count > 0)
         {
             <button type="button" class="btn btn--primary menu-booklet__print" data-print hidden><Icon Name="printer" />@T["Recipe.Print"]</button>
+            <form method="post" action="@CookbookEndpoints.PdfPath" data-enhance data-after-options data-tour="cookbook-order">
+                <AntiforgeryToken />
+                <button type="submit" class="btn btn--secondary"><Icon Name="book" />@T["Cookbook.Order"]</button>
+            </form>
         }
         <button type="button" class="btn btn--secondary" popovertarget="@CookbookPicker.SheetId">@T["Cookbook.Recipes", _print.Choices.Count(c => c.Included), _print.Choices.Count]</button>
     </div>
@@ -137,8 +141,8 @@ else
         _failed = recipes.Failed;
         _title = _book.Title ?? T["Cookbook.Name.Default"];
         _own = Designs.GetAll();
-        _suggested = MenuDesign.Suggest($"{_book.Title} {_book.Dedication}", null);
-        _design = MenuDesign.Find(_book.Design, _own) ?? _suggested;
+        _suggested = _book.SuggestedDesign;
+        _design = _book.DesignFrom(_own);
         _elsewhere = _print.Recipes.Count(r => r.StepsElsewhere);
     }
 }

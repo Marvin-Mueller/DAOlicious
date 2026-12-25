@@ -1,7 +1,8 @@
 @using DAOlicious.Web.Cookbooks
 
 @* The contents of the printed cookbook: chapters with the number of each recipe. Numbers, not pages: a
-   long recipe runs onto a second page, and browsers cannot fill in page numbers. *@
+   long recipe runs onto a second page, and browsers cannot fill in page numbers. The PDF for a book
+   printer can (Pages). *@
 <section class="menu-paper menu-paper--flow cookbook-contents@(Drawing is null ? "" : " menu-paper--art")" aria-labelledby="cookbook-contents-title" data-testid="cookbook-contents">
     @if (Drawing is { } art)
     {
@@ -17,12 +18,16 @@
                     <ul>
                         @foreach (var recipe in chapter)
                         {
-                            <li><span>@recipe.Sheet.Recipe.Title</span> <span class="menu-item__no">@recipe.Sheet.Number</span></li>
+                            <li><span>@recipe.Sheet.Recipe.Title</span> @Number(recipe.Sheet.Number)</li>
                         }
                     </ul>
                 </section>
             }
         </div>
+        @if (Disclaimer is not null)
+        {
+            <p class="cookbook-contents__disclaimer">@Disclaimer</p>
+        }
     </div>
 </section>
 
@@ -35,6 +40,16 @@
 
     /// <summary>The look's drawing; null for type only.</summary>
     [Parameter] public string? Art { get; set; }
+
+    /// <summary>For the PDF, whose layout fills in the page each link leads to (<see cref="CookbookSheets"/>).</summary>
+    [Parameter] public bool Pages { get; set; }
+
+    /// <summary>Printed below the chapters; null when the recipes say it.</summary>
+    [Parameter] public string? Disclaimer { get; set; }
+
+    private RenderFragment Number(int number) => Pages
+        ? @<a class="menu-item__no" href="@($"#menu-recipe-{number}")"></a>
+        : @<span class="menu-item__no">@number</span>;
 
     private string? Drawing => Recipes.Count > OneColumn ? null : Art;
 }

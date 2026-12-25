@@ -187,6 +187,9 @@ internal sealed class FakeRecipeImporter : IRecipeImporter
     public Task? SaveUntil { get; set; }
 
     /// <inheritdoc/>
+    public Task<ImportOutcome> LayOutCookbookAsync(string folder, CancellationToken ct) => ExtractDraftAsync(folder, ct);
+
+    /// <inheritdoc/>
     public async Task<ImportOutcome> SaveDraftAsync(string draftFile, string? householdId, CancellationToken ct)
     {
         DraftCalls.Add(draftFile);
