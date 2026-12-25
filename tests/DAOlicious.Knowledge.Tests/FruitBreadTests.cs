@@ -54,8 +54,68 @@ public sealed class FruitBreadTests
     }
 
     [Theory]
+    [InlineData("christbrot")]
+    [InlineData("christ-brote")]
+    [InlineData("weihnachtsbrot")]
+    [InlineData("osterbrot")]
+    [InlineData("oster-brot")]
+    [InlineData("fränkisches osterbrot")]
+    [InlineData("dinkel-osterbrot")]
+    public void FestiveBread_MayHoldRaisinsNutsAndEgg(string name)
+    {
+        var profile = Profile(name);
+
+        Assert.True(profile.Contains.HasFlag(FoodTraits.Gluten | FoodTraits.Wheat));
+        Assert.True(profile.MayContain.HasFlag(
+            Fruit | FoodTraits.TreeNuts | FoodTraits.Sulphites | FoodTraits.Alcohol | FoodTraits.Milk | FoodTraits.Egg));
+        Assert.Contains("Glutenfreier Zopf", SwapNames(name, FoodTraits.Gluten));
+    }
+
+    [Theory]
+    [InlineData("früchtenussbrot")]
+    [InlineData("früchte-nuss-brot")]
+    [InlineData("früchte-nuss-brote")]
+    [InlineData("früchte-nussbrot")]
+    [InlineData("fruchtnussbrot")]
+    [InlineData("trockenfrüchte-nuss-brot")]
+    [InlineData("birnennussbrot")]
+    [InlineData("birnen-nuss-brot")]
+    public void FruitBreadThatNamesItsNuts_HoldsBoth(string name)
+    {
+        var profile = Profile(name);
+
+        Assert.True(profile.Contains.HasFlag(FoodTraits.Gluten | FoodTraits.TreeNuts | FoodTraits.Nickel | Fruit));
+        Assert.True(profile.MayContain.HasFlag(FoodTraits.Sulphites | FoodTraits.Alcohol | FoodTraits.Milk | FoodTraits.Egg));
+    }
+
+    [Theory]
+    [InlineData("früchtebrötchen")]
+    [InlineData("früchte-brötchen")]
+    [InlineData("fruchtbrötchen")]
+    [InlineData("trockenfrüchtebrötchen")]
+    [InlineData("früchtebrötli")]
+    public void FruitRoll_HoldsDriedFruit_AndMayHoldNutsAndSulphites(string name)
+    {
+        var profile = Profile(name);
+
+        Assert.True(profile.Contains.HasFlag(FoodTraits.Gluten | Fruit));
+        Assert.True(profile.MayContain.HasFlag(FoodTraits.TreeNuts | FoodTraits.Sulphites | FoodTraits.Milk | FoodTraits.Egg));
+        Assert.Contains("Glutenfreie Brötchen", SwapNames(name, FoodTraits.Gluten));
+    }
+
+    [Theory]
+    [InlineData("weihnachtsbrotzeit")]
+    [InlineData("osterbrotzeit")]
+    [InlineData("weihnachtsbrotaufstrich")]
+    [InlineData("butter", "Butter für das Osterbrot")]
+    public void WhatOnlyBorrowsTheName_IsNoBread(string name, string? line = null) =>
+        Assert.False(Kb.LookupProfile(name, line ?? name)?.Contains.HasFlag(FoodTraits.Gluten) ?? false);
+
+    [Theory]
     [InlineData("brot")]
     [InlineData("bauernbrot")]
+    [InlineData("klosterbrot")]
+    [InlineData("kloster-brot")]
     [InlineData("birne und brot")]
     public void PlainBread_StaysWithoutNuts(string name)
     {
@@ -81,6 +141,10 @@ public sealed class FruitBreadTests
     [InlineData("klötzenbrotgewürz")]
     [InlineData("dörrobstbrotgewürz")]
     [InlineData("trockenfrüchtebrotgewürz")]
+    [InlineData("christbrotgewürz")]
+    [InlineData("weihnachtsbrotgewürz")]
+    [InlineData("osterbrotgewürz")]
+    [InlineData("früchtenussbrotgewürz")]
     public void TheSpiceMix_IsNoBread(string name) =>
         Assert.False(Kb.LookupProfile(name, name)?.Contains.HasFlag(FoodTraits.Gluten) ?? false);
 
@@ -102,6 +166,7 @@ public sealed class FruitBreadTests
     [InlineData("glutenfreies dörrobstbrot")]
     [InlineData("glutenfreies trockenfrüchtebrot")]
     [InlineData("glutenfreie birnweggen")]
+    [InlineData("glutenfreie früchtebrötchen")]
     [InlineData("früchtebrot", "Früchtebrot, glutenfrei")]
     [InlineData("früchtebrot", "2 Früchtebrote (glutenfrei)")]
     public void EveryWordingOfTheGlutenFreeOne_LeavesTheFructansOpen(string name, string? line = null)
@@ -111,6 +176,19 @@ public sealed class FruitBreadTests
         Assert.NotNull(profile);
         Assert.False((profile.Contains | profile.MayContain).HasFlag(FoodTraits.Gluten));
         Assert.True(profile.Contains.HasFlag(Fruit));
+        Assert.True(profile.MayContain.HasFlag(FoodTraits.Fructans | FoodTraits.Wheat | FoodTraits.TreeNuts));
+    }
+
+    [Theory]
+    [InlineData("glutenfreies christbrot")]
+    [InlineData("glutenfreies osterbrot")]
+    [InlineData("osterbrot", "1 Osterbrot (glutenfrei)")]
+    public void AGlutenFreeFestiveBread_LeavesTheFructansOfItsRaisinsOpen(string name, string? line = null)
+    {
+        var profile = Kb.LookupProfile(name, line ?? name);
+
+        Assert.NotNull(profile);
+        Assert.False((profile.Contains | profile.MayContain).HasFlag(FoodTraits.Gluten));
         Assert.True(profile.MayContain.HasFlag(FoodTraits.Fructans | FoodTraits.Wheat | FoodTraits.TreeNuts));
     }
 
