@@ -19,8 +19,9 @@ const areas = /.*\.areas\.spec\.ts/;
 // or time taps and page changes:
 // any write of another spec to the household refreshes the page and takes time too, so they run alone
 // on the fresh household, one after the other, before the fresh specs. So does the spec that needs
-// a shopping list with exactly one open line, and the one whose saved market the others must not meet.
-const alone = /(in-store|shopping-last-tick|live-pages|instant-pages|instant-prefetch|instant-budget|count-roll|cook-together)\.fresh\.spec\.ts/;
+// a shopping list with exactly one open line, the one whose saved market the others must not meet, and
+// the scan, whose drafts look like those of the add-recipe specs.
+const alone = /(in-store|shopping-last-tick|live-pages|instant-pages|instant-prefetch|instant-budget|count-roll|cook-together|scan-any)\.fresh\.spec\.ts/;
 // Specs that plan and remove dishes in the shared week plan of the demo household. In parallel
 // workers they removed or counted each other's dishes (flaky in CI), so they run one after
 // the other in their own phone project; the other specs keep running in parallel beside them.

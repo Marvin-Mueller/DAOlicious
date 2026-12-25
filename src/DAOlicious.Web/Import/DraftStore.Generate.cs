@@ -40,7 +40,7 @@ public sealed partial class DraftStore
         }
 
         var id = Guid.NewGuid().ToString("N");
-        PruneOld();
+        RemoveExpired();
         var dir = Directory.CreateDirectory(FolderOf(id)).FullName;
         if (back is { Length: > 0 })
         {
