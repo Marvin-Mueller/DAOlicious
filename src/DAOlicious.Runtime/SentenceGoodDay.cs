@@ -60,12 +60,10 @@ internal sealed class SentenceGoodDay(
     /// <summary>"Zwei Stück Pizza", "ein bisschen Wein", "leichtes Abendessen", "kein bisschen Bauchweh".</summary>
     private bool IsAmount(int i)
     {
-        if (words.Numbers.Values.Any(n => tokens.Is(i, n)) || char.IsAsciiDigit(tokens[i][0]))
-        {
-            return Enumerable.Range(0, tokens.Count).Any(o => (IsHarmless(o) || food?.Words.Contains(o) == true) && tokens.InOneClause(i, o));
-        }
-
-        return tokens.Is(i, words.Strength[1]) && !tokens.Is(i, words.Limits)
+        var isNumber = words.Numbers.Values.Any(n => tokens.Is(i, n)) || char.IsAsciiDigit(tokens[i][0]);
+        return isNumber
+            ? Enumerable.Range(0, tokens.Count).Any(o => (IsHarmless(o) || food?.Words.Contains(o) == true) && tokens.InOneClause(i, o))
+            : tokens.Is(i, words.Strength[1]) && !tokens.Is(i, words.Limits)
             && (isFood(tokens[i + 1]) || IsHarmless(i + 1) || tokens.Is(i + 1, words.Food) || words.Meals.Values.Any(m => tokens.Is(i + 1, m))
                 || (IsNegation(i - 1) && felt.IsDeniedAfter(i)));
     }
@@ -85,14 +83,10 @@ internal sealed class SentenceGoodDay(
     /// <summary>A known food, or the one unknown word the sentence says was eaten: no list knows every dish.</summary>
     private bool IsEaten(int i)
     {
-        if (isFood(tokens[i]))
-        {
-            return true;
-        }
-
-        return food?.Words.Contains(i) == true && !tokens.Is(i, words.Limits)
-            && food.Words.All(w => w == i || _plain.Contains(w) || IsAmount(w))
-            && Enumerable.Range(0, tokens.Count).Any(v => tokens.Is(v, words.Ate) && tokens.InOneClause(v, i));
+        var isNamed = food?.Words.Contains(i) == true && !tokens.Is(i, words.Limits);
+        return isFood(tokens[i]) || (isNamed
+            && food!.Words.All(w => w == i || _plain.Contains(w) || IsAmount(w))
+            && Enumerable.Range(0, tokens.Count).Any(v => tokens.Is(v, words.Ate) && tokens.InOneClause(v, i)));
     }
 
     /// <summary>

@@ -57,7 +57,7 @@ internal sealed partial class SentenceTimes
     private static (int Day, int Month, int? Year, int End)? Numeric(SentenceTokens tokens, int index, int lead)
     {
         var parts = tokens[index].Split('.');
-        var isClosed = tokens.Before(index + 1).StartsWith('.') || (index + 1 == tokens.Count && tokens.EndsWithStop);
+        var isClosed = tokens.Before(index + 1).StartsWith('.', StringComparison.Ordinal) || (index + 1 == tokens.Count && tokens.EndsWithStop);
         if (parts.Length != 2 || (lead == 0 && !isClosed)
             || Whole(parts[0]) is not (>= 1 and <= LongestMonth and var day) || Whole(parts[1]) is not (>= 1 and <= 12 and var month))
         {

@@ -45,7 +45,7 @@ internal sealed partial class SentenceTokens
     public bool IsQuestion => _text.Contains('?', StringComparison.Ordinal);
 
     /// <summary>A full stop at the very end, as in "Bauchweh am 5.12.".</summary>
-    public bool EndsWithStop => _text.TrimEnd().EndsWith('.');
+    public bool EndsWithStop => _text.TrimEnd().EndsWith('.', StringComparison.Ordinal);
 
     /// <summary>What stands between a word and the one before; empty at the start and outside the sentence.</summary>
     public string Before(int index) => index > 0 && index < Count

@@ -33,8 +33,7 @@ internal static class SentenceFood
         }
 
         var runs = Runs(tokens, words).ToList();
-        var known = runs.Where(r => Enumerable.Range(r.First, r.Last - r.First + 1).Any(i => isFood(tokens[i]) || tokens.Is(i, words.Factors[DayFactors.Alcohol])))
-            .Where(r => !notEaten.Exists(v => tokens.InOneClause(v, r.First))).ToList();
+        var known = runs.Where(r => !notEaten.Exists(v => tokens.InOneClause(v, r.First)) && Enumerable.Range(r.First, r.Last - r.First + 1).Any(i => isFood(tokens[i]) || tokens.Is(i, words.Factors[DayFactors.Alcohol]))).ToList();
         if (known.Count > 0)
         {
             return (new(string.Join(", ", known.Select(r => tokens.Written(r.First, r.Last))), [.. known.SelectMany(r => Enumerable.Range(r.First, r.Last - r.First + 1))], true), known[0].First, true);
