@@ -20,6 +20,7 @@
 .fact-label tbody tr > * { border-top: 1px solid var(--color-ink); }
 .fact-label__row:first-child,
 .fact-label tbody tr:first-child > * { border-top-width: 4px; }
+.fact-label__rows:first-child > .fact-label__row:first-child { border-top: 0; }
 .fact-label__rows + .fact-label__rows > .fact-label__row:first-child { border-top-width: 1px; }
 .fact-label__row {
     display: flex;

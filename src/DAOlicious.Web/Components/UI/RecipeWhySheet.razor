@@ -9,7 +9,7 @@
    order, numbered like the marks in the ingredient list (print.css). *@
 <div id="@Id" popover class="sheet why-sheet" role="dialog" aria-labelledby="@($"{Id}-title")">
     <div class="sheet__head">
-        <h2 id="@($"{Id}-title")" class="sheet__title">@T["Recipe.Why.Open", Flag.DisplayName]</h2>
+        <h2 id="@($"{Id}-title")" class="sheet__title">@T["Recipe.Why.Short"]</h2>
         <button type="button" class="btn btn--quiet" popovertarget="@Id" popovertargetaction="hide">@T["Common.Done"]</button>
     </div>
     <WhyReason Flag="Flag" Settings="Audience.Settings" HomemadeTitle="@Homemade.TitleOf(Flag.Via)" SwapSheetId="@SwapId">

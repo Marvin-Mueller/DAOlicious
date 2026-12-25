@@ -142,5 +142,5 @@ public sealed class OwnToleranceAmountTests : IDisposable
     }
 
     private static int PeopleRows(string html) =>
-        html.Split("class=\"fact-label__who\"", StringSplitOptions.None).Length - 1;
+        ShownPage.Of(html).Split("class=\"fact-label__who\"", StringSplitOptions.None).Length - 1;
 }

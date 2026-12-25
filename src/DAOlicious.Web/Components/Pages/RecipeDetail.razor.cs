@@ -62,7 +62,8 @@ public partial class RecipeDetail
     private string? MediaProblem { get; set; }
 
     private ActiveAudience _audience = null!;
-    private List<RecipePeopleLabel.Person> _perPerson = [];
+    /// <summary>The recipe evaluated for each person alone.</summary>
+    private List<(PersonProfile Person, DAOlicious.Data.RecipeDetail Recipe)> _perPerson = [];
     private DAOlicious.Data.RecipeDetail? _stored;
     private List<(TasteNote Note, string Line)> _tastes = [];
     private IReadOnlyList<Recipes.TasteSplit> _tasteSplits = [];
@@ -116,12 +117,6 @@ public partial class RecipeDetail
     /// version is another text and stays a page load. No alternative while the written version
     /// would be asked for by opening "Angepasst": that request needs the server.
     /// </summary>
-    /// <summary>The ingredient lists the page shows now and can swap to on the device.</summary>
-    private IReadOnlyList<IReadOnlyList<DAOlicious.Data.RecipeIngredientDto>> ShownIngredientLists() =>
-        Alternative is (true, var other)
-            ? [ShownRecipeFor(Version).Ingredients, ShownRecipeFor(other).Ingredients]
-            : [ShownRecipeFor(Version).Ingredients];
-
     private (bool Has, string? Version) Alternative
     {
         get
@@ -297,31 +292,54 @@ public partial class RecipeDetail
         });
     }
 
-    /// <summary>
-    /// The ingredients behind one person's verdict, as the verdict sentence names them: for red
-    /// only the blocking ones (all of them when too many go without a substitute, ADR 0086).
-    /// </summary>
     /// <summary>The verdict card's line per person; empty for a party of one.</summary>
     private List<UI.VerdictLines.Person> _verdictPeople = [];
 
     /// <summary>Each person's own verdict (no scoring: the stored flags against their settings).</summary>
-    private (List<UI.RecipePeopleLabel.Person> Label, List<UI.VerdictLines.Person> Lines) PerPerson(DAOlicious.Data.RecipeDetail? stored)
+    private void LoadPerPerson(DAOlicious.Data.RecipeDetail? stored)
     {
-        if (stored is null)
-        {
-            return ([], []);
-        }
-        var each = _audience.People.Select(p => (p.Name, p.Photo, Recipe: stored.EvaluatedFor([p.Settings]))).ToList();
-        return (
-            [.. each.Select(p => new UI.RecipePeopleLabel.Person(p.Name, p.Recipe.Verdict, p.Recipe.Uncertain, Deciding(p.Recipe), p.Photo))],
-            [.. each.Select(p => UI.VerdictLines.Person.For(p.Name, p.Recipe))]);
+        _perPerson = stored is null ? [] : [.. _audience.People.Select(p => (p, stored.EvaluatedFor([p.Settings])))];
+        _verdictPeople = [.. _perPerson.Select(p => UI.VerdictLines.Person.For(p.Person.Name, p.Recipe))];
     }
 
-    private static string[] Deciding(DAOlicious.Data.RecipeDetail recipe)
+    /// <summary>
+    /// The "Warum?" rows per person. Under the adapted view the list of changes names what was replaced
+    /// or left out, so a row keeps only the ingredients that list misses.
+    /// </summary>
+    private List<UI.RecipePeopleRows.Person> PeopleRows(List<FlaggedIngredientDto> flags, string? version)
     {
-        var blocking = recipe.Verdict == Verdict.Red ? recipe.Flags.Where(DAOlicious.Web.Components.UI.FlagText.Blocks).ToList() : [];
-        return [.. (blocking.Count > 0 ? blocking : recipe.Flags).Select(f => f.DisplayName).Distinct(StringComparer.OrdinalIgnoreCase)];
+        List<FlaggedIngredientDto> changed = ShowAdaptedFor(version)
+            ? [.. _leftOut.Select(l => l.Flag), .. flags.Where(f => _view.Swaps?.SwapOf(f) is not null)]
+            : [];
+        return
+        [
+            .. _perPerson.Select(p => new UI.RecipePeopleRows.Person(p.Person.Name, p.Recipe.Verdict, p.Recipe.Uncertain,
+                [
+                    .. Deciding(p.Recipe)
+                        .Where(f => !changed.Exists(c => SameFood(c, f)))
+                        .DistinctBy(f => f.DisplayName, StringComparer.OrdinalIgnoreCase)
+                        .Select(f => (f.DisplayName, flags.FindIndex(r => SameFood(r, f)))),
+                ],
+                p.Person.Photo)),
+        ];
     }
+
+    /// <summary>Who a reason of the whole party concerns.</summary>
+    private IReadOnlyList<PersonProfile> ConcernedBy(FlaggedIngredientDto flag) =>
+        [.. _perPerson.Where(p => p.Recipe.Flags.Any(f => SameFood(f, flag))).Select(p => p.Person)];
+
+    // One person's flag can carry another substitute than the party's, so only the food counts.
+    private static bool SameFood(FlaggedIngredientDto a, FlaggedIngredientDto b) =>
+        a.Via == b.Via && string.Equals(a.CanonicalName ?? a.DisplayName, b.CanonicalName ?? b.DisplayName, StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>
+    /// The ingredients behind one person's verdict, as the verdict sentence names them: for red
+    /// only the blocking ones (all of them when too many go without a substitute, ADR 0086).
+    /// </summary>
+    private static IReadOnlyList<FlaggedIngredientDto> Deciding(DAOlicious.Data.RecipeDetail recipe) =>
+        recipe.Verdict == Verdict.Red && recipe.Flags.Where(DAOlicious.Web.Components.UI.FlagText.Blocks).ToList() is { Count: > 0 } blocking
+            ? blocking
+            : recipe.Flags;
 
     /// <summary>Back from a "Vertrage ich" chip: the sheet opens again on its confirmation.</summary>
     private bool GapNoted => HttpContext!.Request.Query.ContainsKey(DAOlicious.Web.Recipes.RecipeGapEndpoints.PersonParam);

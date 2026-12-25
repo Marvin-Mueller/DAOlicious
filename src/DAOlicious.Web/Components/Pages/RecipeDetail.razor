@@ -126,8 +126,7 @@ else
                 <Mark><VerdictBadge Verdict="_recipe.Verdict" Uncertain="_recipe.Uncertain" Chip /></Mark>
                 <ChildContent>
                 <div class="why-all">
-                <RecipePeopleLabel Title="@_recipe.Title" Rows="_perPerson">@WhyContents(Version)</RecipePeopleLabel>
-                <VerdictSummary Recipe="_recipe" Flags="flags" People="_verdictPeople" Brief InSheet Shown="ShownIngredientLists()" />
+                <FactLabel>@WhyPeople(flags, Version)@WhyContents(Version)</FactLabel>
                 @WhyChanges(flags, Version, answered: true)
                 <RecipeGaps Flags="_recipe.GapFlags ?? []" RecipeId="@Id" People="_audience.People" />
                 @if (tolerated.Count > 0)
@@ -263,6 +262,7 @@ else
                 @Ingredients(flags, other)
                 @Steps(other)
                 @Dock(other)
+                @WhyPeople(flags, other)
                 @WhyContents(other)
                 @WhyChanges(flags, other, answered: true)
                 @WhyChanges(flags, other, answered: false, print: true)
@@ -310,6 +310,11 @@ else
         }
     };
 
+    private RenderFragment WhyPeople(List<FlaggedIngredientDto> flags, string? version) => __builder =>
+    {
+        <RecipePeopleRows Rows="PeopleRows(flags, version)" />
+    };
+
     // Unlike the verdict, the contents follow the text shown: a written version can add an ingredient.
     private RenderFragment WhyContents(string? version) => __builder =>
     {
@@ -323,7 +328,7 @@ else
         <div class="@(print ? "print-only" : null)" data-version-part="@(print ? "print-changes" : "why-changes")">
             @if (ShowAdaptedFor(version))
             {
-                <RecipeAdaptSwitch Changes View="_view" LeftOut="_leftOut" Reasons="flags" Party="@T.Text(_audience.Label)" />
+                <RecipeAdaptSwitch Changes View="_view" LeftOut="_leftOut" Reasons="flags" Party="@T.Text(_audience.Label)" Concerns="@(_perPerson.Count(p => p.Recipe.Verdict != Verdict.Green) > 1 ? ConcernedBy : null)" />
                 @if (answered)
                 {
                     <RecipeWrittenVariant RecipeId="@Id" State="_written" Answered />
@@ -354,7 +359,7 @@ else
             // Verdict and "why?" flags are evaluated for the chosen people (no scoring).
             _recipe    = stored?.EvaluatedFor(_audience.Settings);
             _extras    = Extras.Get(Id);
-            (_perPerson, _verdictPeople) = PerPerson(stored);
+            LoadPerPerson(stored);
             _stored    = stored;
             _tastes    = _recipe is null ? [] : TasteNotes(_recipe, _audience.People);
             _tasteSplits = _recipe is null ? [] : Recipes.TasteSplits.For(_recipe, _audience.People);

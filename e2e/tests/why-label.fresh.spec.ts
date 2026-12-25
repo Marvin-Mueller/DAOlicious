@@ -27,6 +27,9 @@ test('Recipe: "Warum?" names every person, the allergens and the diet', async ({
     const row = (name: string) => sheet.locator('.fact-label__row', { hasText: name });
     await expect(row(robin).locator('.fact-label__value--warn')).toHaveCount(1);
     await expect(row(alex).locator('.fact-label__value--ok')).toHaveText('Passt');
+    // Each ingredient stands once, in the list of changes, not in the person's row too.
+    await expect(row(robin).locator('.fact-label__value')).toHaveText('Mit Anpassung');
+    await expect(sheet.locator('.adapt-changes')).toContainText('Rahm');
     await expect(sheet.getByTestId('why-allergens')).toContainText('Milcheiweiss');
     // An allergen alone is no verdict: no traffic-light colour.
     await expect(sheet.getByTestId('why-allergens').locator('[class*="value--"]')).toHaveCount(0);
