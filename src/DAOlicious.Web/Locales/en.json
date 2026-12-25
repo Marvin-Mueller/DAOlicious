@@ -746,7 +746,7 @@
   "Journey.Title": "World journey",
   "Journey.ThisWeek": "This week",
   "Journey.Count": "{0} of {1} countries cooked",
-  "Journey.HowTo": "Cook a dish and its country fills in.",
+  "Journey.HowTo": "A country fills in once you answer “How was it?” after cooking.",
   "Journey.RegionCount": "{0} of {1}",
   "Journey.Cooked": "Cooked on {0}",
   "Journey.Empty.Title": "The journey starts soon",

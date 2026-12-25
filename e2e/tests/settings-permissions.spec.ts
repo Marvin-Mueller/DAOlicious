@@ -16,7 +16,12 @@ test('Berechtigungen: the sheet shows what this device allows', async ({ page, c
   const state = (name: string) => sheet.getByTestId(`permission-${name}`).locator('[data-state]:visible');
   await expect(state('notifications')).toHaveText('Erlaubt');
   await expect(state('camera')).toHaveText('Erlaubt');
-  await expect(sheet.getByText('So änderst du es')).toBeVisible();
+  // How to change it is folded, for phone and browser.
+  const [iphone, browser] = [sheet.getByText(/^iPhone:/), sheet.getByText(/^Im Browser:/)];
+  await expect(iphone).toBeHidden();
+  await sheet.getByText('So änderst du es').click();
+  await expect(iphone).toBeVisible();
+  await expect(browser).toBeVisible();
   await expectNoHorizontalScroll(page);
 
   // A change in the browser shows while the sheet is open.

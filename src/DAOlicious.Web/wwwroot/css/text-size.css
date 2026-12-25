@@ -35,6 +35,12 @@
 :root[data-text] .scheme-picker { grid-template-columns: repeat(auto-fill, minmax(min(100%, 10em), 1fr)); }
 :root[data-text] .scheme-picker__item { grid-template-columns: 2rem minmax(0, 1fr); justify-items: start; align-items: center; gap: var(--space-3); text-align: start; }
 
+/* Areas (settings-look.css): symbol, name and switch share one narrow row; the symbol keeps its
+   normal size (it carries no text), so "Nährwerte" stays in one piece. */
+:root[data-text] .areas .toggle { gap: var(--space-2); }
+:root[data-text="large"]  .areas .settings-row__tile { width: 1.8rem; height: 1.8rem; }
+:root[data-text="larger"] .areas .settings-row__tile { width: 1.5rem; height: 1.5rem; }
+
 /* The size picker itself: with larger text "Sehr gross" wraps inside its segment instead of
    dropping to a second row; a single word ("Normal") keeps its segment as wide as itself. */
 :root[data-text] .text-size-picker .segmented { flex-wrap: nowrap; }

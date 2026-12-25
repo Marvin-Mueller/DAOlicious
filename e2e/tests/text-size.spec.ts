@@ -95,7 +95,7 @@ const blankTile = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC
 
 const reflowPages = [
   '/', '/shopping', '/week', '/diary', '/profile', '/import', '/help', '/roadmap',
-  '/shopping/markets', '/news', '/profile/person/standard', '/eating-out', '/knowledge/dao',
+  '/shopping/markets', '/news', '/profile/areas', '/profile/person/standard', '/eating-out', '/knowledge/dao',
   '/knowledge/course/histamine-basics', '/recipe/green-haehnchen-reis', '/recipe/yellow-kartoffelgratin',
   '/recipe/green-haehnchen-reis/cook',
 ];
@@ -166,6 +166,22 @@ test.describe('with "Sehr gross" at 320 px', () => {
           expect(box.right <= other.left + 0.5 || box.bottom <= other.top + 0.5, `overlap at ${width} px`).toBe(true);
         }
       }
+    }
+  });
+
+  test('The name of an area never breaks inside a word', async ({ page }) => {
+    for (const width of [320, 390]) {
+      await page.setViewportSize({ width, height: 640 });
+      await page.goto('/profile/areas');
+      const names = page.locator('.areas .toggle__text');
+      await expect(names.first()).toBeVisible();
+      const lines = await names.evaluateAll(all => all.map(el => {
+        const text = document.createRange();
+        text.selectNodeContents(el);
+        return { name: el.textContent, words: el.textContent!.trim().split(/\s+/).length, lines: text.getClientRects().length };
+      }));
+      expect(lines.length).toBeGreaterThan(3);
+      expect(lines.filter(l => l.lines > l.words), `at ${width} px`).toEqual([]);
     }
   });
 

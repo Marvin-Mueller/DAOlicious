@@ -10,6 +10,7 @@
     const known = new Map(); // list name -> its rows: key -> { top: place inside the row around it, … }
     const running = new Map(); // element -> its animation
     let postedOn = ''; // the page the form was on
+    let listsAtPost = []; // names of the lists that page showed
 
     const token = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
     const ms = name => { const value = token(name); return parseFloat(value) * (value.endsWith('ms') ? 1 : 1000) || 0; };
@@ -66,13 +67,18 @@
     const post = window.daoAfterPost(() => {
         remember(); // rows may have moved since the page came (a fold, an instant tap)
         postedOn = location.pathname;
+        listsAtPost = [...document.querySelectorAll('[data-moves]')].map(list => list.dataset.moves);
     });
 
     window.Blazor.addEventListener('enhancedload', () => {
         running.forEach(animation => animation.cancel()); // the patch may have given the element to another row
         running.clear();
-        const lists = document.querySelectorAll('[data-moves]');
+        const lists = [...document.querySelectorAll('[data-moves]')];
         if (!post.answering()) { remember(); return; }
+        // The person's change emptied the page: a row that comes back later is new again.
+        if (postedOn === location.pathname) {
+            listsAtPost.filter(name => !lists.some(list => list.dataset.moves === name)).forEach(name => known.delete(name));
+        }
         if (lists.length === 0) return;
         lists.forEach(show);
         post.forget();

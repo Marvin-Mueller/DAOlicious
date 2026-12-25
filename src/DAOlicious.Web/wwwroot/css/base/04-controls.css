@@ -204,6 +204,7 @@ fieldset.field > .field__label { padding: 0; }
 }
 .toggle + .toggle,
 .toggle + .toggle-group,
+.toggle-group + .toggle,
 .toggle-group + .toggle-group { border-top: 1px solid var(--color-line); }
 .toggle-group:not(.toggle-group--nested) > .toggle--master { font-weight: var(--weight-strong); }
 /* Dependent options sit indented under the switch they refine. */

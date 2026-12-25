@@ -746,7 +746,7 @@
   "Journey.Title": "Vuelta al mundo",
   "Journey.ThisWeek": "Esta semana",
   "Journey.Count": "{0} de {1} países cocinados",
-  "Journey.HowTo": "Cocina un plato y su país se colorea.",
+  "Journey.HowTo": "Un país se colorea en cuanto respondes «¿Qué tal?» después de cocinar.",
   "Journey.RegionCount": "{0} de {1}",
   "Journey.Cooked": "Cocinado el {0}",
   "Journey.Empty.Title": "El viaje empieza pronto",
