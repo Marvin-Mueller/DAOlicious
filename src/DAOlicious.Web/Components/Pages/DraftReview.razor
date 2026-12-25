@@ -4,6 +4,8 @@
 @inject DAOlicious.Web.Recipes.RecipeExtrasStore Extras
 @inject IImportJobScheduler Jobs
 @inject NavigationManager Nav
+@inject DAOlicious.Data.IRecipeQuery Recipes
+@inject AudienceResolver Audiences
 
 <PageTitle>@T["Page.Title", T["Draft.Title"]]</PageTitle>
 
@@ -34,6 +36,19 @@ else
     @if (_draft.SourceKind == "generated")
     {
         <Notice Kind="info" Title="@T["Draft.Generated"]">@T["Draft.Generated.Text"]</Notice>
+        @if (Drafts.ChangesOf(DraftId) is { Count: > 0 } changes)
+        {
+            @* A missed dish (docs/features/bring-back.md): what stands in for what, or what is new. *@
+            <section class="comeback-changes" aria-labelledby="comeback-changes-heading">
+                <h2 id="comeback-changes-heading" class="section__title">@(Drafts.Comeback(DraftId)?.RecipeId is null ? T["Comeback.Changes.First"] : T["Comeback.Changes.Next"])</h2>
+                <ul>
+                    @foreach (var change in changes)
+                    {
+                        <li>@change</li>
+                    }
+                </ul>
+            </section>
+        }
     }
 
     @* Read in another language: written in German with metric measures (ADR 0080), so the rating can read it. *@
@@ -117,6 +132,12 @@ else
         _draft = DraftStore.IsValidId(DraftId) ? Drafts.Read(DraftId) : null;
         if (_draft is not null && Form.Action is null)
         {
+            if (Jobs.ComebackSavedAt(Drafts, DraftId) is { } saved)
+            {
+                Nav.NavigateTo(saved);
+                return;
+            }
+
             Form.Title = _draft.Title;
             Form.Ingredients = string.Join('\n', _draft.Ingredients);
             Form.Steps = string.Join('\n', _draft.Instructions);
@@ -134,6 +155,13 @@ else
     {
         if (_draft is null || Form is null)
         {
+            return;
+        }
+
+        // The page stays reachable after saving (browser back, a second tap).
+        if (Jobs.ComebackSavedAt(Drafts, DraftId) is { } saved)
+        {
+            Nav.NavigateTo(saved);
             return;
         }
 
@@ -160,13 +188,39 @@ else
 
         Drafts.SaveCorrections(DraftId, Form.Title!, Form.IngredientLines, Form.StepLines, numbers);
         Drafts.SaveBook(DraftId, Form.Book);
+        SettleComeback(Form.StepLines.Count);
         if (OwnSource)
         {
             Drafts.SaveSourceUrl(DraftId, Form.SourceUrl);
         }
+        if (Drafts.Comeback(DraftId) is { RecipeId: not null } or { Continues: not null })
+        {
+            // A next version belongs to a recipe that exists: back to it once it is rated, as after an edit.
+            Nav.NavigateTo($"/import/status/{Jobs.EnqueueSaveDraft(DraftId).Id}");
+            return;
+        }
+
         // Saving (rating, translating) runs in the background like reading: back to the list.
         Jobs.RunInBackground(Jobs.EnqueueSaveDraft(DraftId));
         Nav.NavigateTo("/");
+    }
+
+    // The next version of a missed dish replaces the recipe as it stands now; one deleted meanwhile starts anew.
+    private void SettleComeback(int steps)
+    {
+        if (Drafts.Comeback(DraftId)?.RecipeId is not { } id)
+        {
+            return;
+        }
+
+        var extras = Extras.Get(id);
+        var current = extras.DeletedAt is null ? Recipes.GetOriginal(id) : null;
+        var shared = current is not null && Recipes.IsShared(id) ? extras.Comeback : null;
+        Drafts.SettleComeback(DraftId, current is null ? null : ComebackEndpoints.VersionOf(current, Audiences.Today()), shared);
+        if (current is not null && shared is null)
+        {
+            Extras.KeepStepPhotos(id, steps);
+        }
     }
 
     // Keeps what was typed (title, steps, times, book, link), then converts the measures again;

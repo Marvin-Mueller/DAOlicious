@@ -8,6 +8,9 @@ public sealed partial class DraftStore
     /// <summary>At most this many drafts from leftovers per household within a day.</summary>
     public const int MaxGeneratedPerDay = 5;
 
+    /// <summary>The draft's <c>source_kind</c> when the model wrote it.</summary>
+    public const string GeneratedKind = "generated";
+
     private const string GeneratedLog = "generated.log";
     private const string GenerateFile = "generate.json";
     private const string BackFile = "back.txt";
@@ -26,6 +29,11 @@ public sealed partial class DraftStore
     public string? CreateGenerated(LeftoverDraftRequest request, string? back = null)
     {
         ArgumentNullException.ThrowIfNull(request);
+        return CreateGenerated(request.ToJson(), back);
+    }
+
+    private string? CreateGenerated(string request, string? back)
+    {
         if (!CountToday(GeneratedLog, MaxGeneratedPerDay))
         {
             return null;
@@ -39,15 +47,15 @@ public sealed partial class DraftStore
             File.WriteAllText(Path.Combine(dir, BackFile), back);
         }
 
-        File.WriteAllText(Path.Combine(dir, GenerateFile), request.ToJson());
+        File.WriteAllText(Path.Combine(dir, GenerateFile), request);
         return id;
     }
 
-    /// <summary>True when the draft is drafted from leftovers rather than read from a source.</summary>
+    /// <summary>True when the model drafts the recipe (leftovers, a missed dish) rather than reading it from a source.</summary>
     public bool IsGenerated(string id) =>
         IsValidId(id) && File.Exists(Path.Combine(FolderOf(id), GenerateFile));
 
-    /// <summary>The list address a draft from leftovers was started from, or null.</summary>
+    /// <summary>The address a drafted recipe was asked for from, or null.</summary>
     public string? GeneratedBackOf(string id)
     {
         var path = IsValidId(id) ? Path.Combine(FolderOf(id), BackFile) : null;
