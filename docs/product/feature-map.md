@@ -76,7 +76,7 @@ other gaps).
 |---|---|---|
 | Recipe image from the source | ✅ | `data/recipe-images` |
 | Upload your own **photos** | ✅ | resized to 1600 px in the browser, max. 12 per recipe, 300 MB in total (ADR 0012); one can be the recipe picture (list, shelves, hero), a strip under the title opens a full-screen viewer, a photo can belong to a step, "Foto vom fertigen Gericht" at the end of cooking ([features/own-photos.md](../features/own-photos.md)) |
-| Record **voices** | ✅ | someone tells the recipe: recording or audio file with name and photo, played on the recipe page, stays in the household and is in every backup ([features/family-voices.md](../features/family-voices.md)); writing it down is planned ([plans/family-voices.md](../plans/family-voices.md)) |
+| **Person and voice** of a recipe | ✅ | who it comes from, with name and photo, on any recipe; optional recording or audio file of them telling it, played on the recipe page, stays in the household and is in every backup ([features/family-voices.md](../features/family-voices.md)); writing it down is planned ([plans/family-voices.md](../plans/family-voices.md)) |
 | Link **videos** | ✅ | link; YouTube (nocookie) and Vimeo (dnt) embedded, only after a tap |
 | **Notes** per recipe | ✅ | one note per household, searchable (ADR 0012) |
 | "Tolerated it?" per person | ✅ | recipe page, per person, stored in `recipe-extras.json` (no effect on the verdict); on the recipe list as markers per person and filter "Tolerated by everyone"; the person page points out ingredients that keep coming back in "No" recipes ("What didn't agree with you?") |

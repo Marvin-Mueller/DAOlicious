@@ -4862,6 +4862,30 @@
     "en": "Sponge made with a gluten-free flour mix without wheat starch",
     "es": "Bizcocho de mezcla de harinas sin gluten y sin almidón de trigo"
   },
+  "Glutenfreie Früchtebrötchen": {
+    "en": "Gluten-free fruit rolls",
+    "es": "Panecillos de frutas sin gluten"
+  },
+  "Glutenfreie Früchtebrötchen ohne Weizenstärke": {
+    "en": "Gluten-free fruit rolls without wheat starch",
+    "es": "Panecillos de frutas sin gluten y sin almidón de trigo"
+  },
+  "Glutenfreies Osterbrot": {
+    "en": "Gluten-free Easter bread",
+    "es": "Pan de Pascua sin gluten"
+  },
+  "Glutenfreies Osterbrot ohne Weizenstärke": {
+    "en": "Gluten-free Easter bread without wheat starch",
+    "es": "Pan de Pascua sin gluten y sin almidón de trigo"
+  },
+  "Glutenfreies Weihnachtsbrot": {
+    "en": "Gluten-free Christmas bread",
+    "es": "Pan de Navidad sin gluten"
+  },
+  "Glutenfreies Weihnachtsbrot ohne Weizenstärke": {
+    "en": "Gluten-free Christmas bread without wheat starch",
+    "es": "Pan de Navidad sin gluten y sin almidón de trigo"
+  },
   "Glutenfreies Früchtebrot": {
     "en": "Gluten-free fruit bread",
     "es": "Pan de frutas sin gluten"
