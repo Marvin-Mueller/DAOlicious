@@ -60,7 +60,7 @@ public static partial class ListText
     private static partial Regex Checkbox();
 
     // "Eier 6 Stk." ends no sentence.
-    [GeneratedRegex(@"(?<!\p{L})(?:stk|stck|st|pckg?|pkg|pack|pä?ckch|fl|btl|bd|gl|ds|gr|kl|lt|mind|ca|evtl|usw|etc|pcs?|oz|lbs?|uds?|pz|aprox)\.$", RegexOptions.IgnoreCase)]
+    [GeneratedRegex(@"(?<!\p{L})(?:stk|stck|st|pckg?|pkg|pack|p\u00e4?ckch|fl|btl|bd|gl|ds|gr|kl|lt|mind|ca|evtl|usw|etc|pcs?|oz|lbs?|uds?|pz|aprox)\.$", RegexOptions.IgnoreCase)]
     private static partial Regex Abbreviation();
 
     // "Einkaufstaschen" and "Shopping bags" are things to buy: a word that is no list by itself is a title only alone or with a day.

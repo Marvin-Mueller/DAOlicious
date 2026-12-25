@@ -289,6 +289,23 @@ public sealed class ScanKeepTests : IDisposable
     }
 
     [Fact]
+    public async Task Walk_SortedAsSomethingElseMeanwhile_RefusesWhatIsStillSent()
+    {
+        Ingest("""{"v":1,"kind":"stock","sure":true,"foods":[]}""");
+        var id = await ScannedAsync();
+        _ = await _client.PostFormAsync($"/scan/{id}?choose=1", $"/scan/{id}", [new("kind", nameof(ScanKind.Recipe))]);
+
+        var photo = await PostPhotoAsync($"/scan/{id}/photos");
+        var code = await _client.PostFormAsync(ScanEndpoints.Path, $"/scan/{id}/codes", [new("code", "2000000000015")]);
+        foreach (var response in new[] { photo, code })
+        {
+            var answer = JsonElement.Parse(await response.Content.ReadAsStringAsync());
+            Assert.True(answer.GetProperty("refused").GetBoolean());
+            Assert.NotEqual("stock", answer.GetProperty("phase").GetString());
+        }
+    }
+
+    [Fact]
     public async Task Walk_StopsAtItsLimit()
     {
         Ingest("""{"v":1,"kind":"stock","sure":true,"foods":[]}""");

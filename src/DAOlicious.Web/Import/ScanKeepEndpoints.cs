@@ -25,7 +25,7 @@ public static class ScanKeepEndpoints
     /// <param name="Foods">Foods found on a walk so far.</param>
     /// <param name="Full">No further photo is taken.</param>
     /// <param name="Unread">Photos of the walk that are still to be read.</param>
-    /// <param name="Refused">The photo just sent was not taken.</param>
+    /// <param name="Refused">The photo or barcode just sent was not taken.</param>
     internal sealed record State(
         string Phase, string Title, string? Href, IReadOnlyList<string>? Foods = null, bool Full = false, int Unread = 0, bool Refused = false);
 
@@ -58,21 +58,22 @@ public static class ScanKeepEndpoints
                     ReadOn(id, tools);
                 }
 
-                return Results.Json(StateOf(id, null, tools) with { Refused = added == StockAdd.Full });
+                return Results.Json(StateOf(id, null, tools) with { Refused = added != StockAdd.Taken });
             }
         }).WithMetadata(new RequestSizeLimitAttribute(DraftEndpoints.MaxFileBytes + (1024 * 1024)));
 
         _ = app.MapPost(ScanEndpoints.Path + "/{id}/codes", (string id, [FromForm] string? code, [AsParameters] Tools tools,
             CheckedProductStore history, TimeProvider time, ILoggerFactory logs) =>
         {
+            var added = StockAdd.Gone;
             if (tools.Drafts.IsStock(id) && Gtin.Normalise(code) is { } barcode)
             {
                 _ = ProductEndpoints.LookUp(barcode, tools.Products, tools.Jobs, history, time, logs);
-                _ = tools.Drafts.AddStockCode(id, barcode);
+                added = tools.Drafts.AddStockCode(id, barcode);
                 tools.Drafts.SetStockProducts(id, tools.Stock.ProductsOf(id, tools.Drafts).Select(static p => p.Name));
             }
 
-            return Results.Json(StateOf(id, null, tools));
+            return Results.Json(StateOf(id, null, tools) with { Refused = added != StockAdd.Taken });
         });
 
         _ = app.MapPost(ScanEndpoints.Path + "/{id}/again", (string id, [FromForm] string? again, [AsParameters] Tools tools) =>

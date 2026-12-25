@@ -321,7 +321,8 @@
     look.height = grayH;
 
     const count = state => {
-        if (!walk || state.phase !== 'stock') return;
+        if (!walk) return;
+        if (state.phase !== 'stock') { endWalk(walk); return; }
         walk.full = state.full;
         walk.foods = state.foods;
         window.dao.filmRead?.(walk.film, state.unread);
@@ -370,6 +371,16 @@
         window.addEventListener('online', () => { clearTimeout(timer); resolve(); }, { once: true });
     });
 
+    // On another tab or phone it was put away or sorted as something else: nothing more is taken, and
+    // the scan's page shows what became of it.
+    const endWalk = mine => {
+        mine.queue.forEach(c => { c.frame.state = 'refused'; });
+        mine.queue = [];
+        mine.full = true;
+        tell(mine);
+        if (walk === mine && owner === keep()) leave(`/scan/${mine.id}`);
+    };
+
     const sendOn = async mine => {
         if (mine.sending || !mine.id) return;
         mine.sending = true;
@@ -386,11 +397,7 @@
                 if (!response.ok) { tell(mine); continue; }
                 const state = await response.json();
                 if (state.refused) frame.state = 'refused';
-                if (state.phase === 'gone') {
-                    mine.queue = [];
-                    if (walk === mine && owner === keep()) leave(`/scan/${mine.id}`);
-                    break;
-                }
+                if (state.phase !== 'stock') { endWalk(mine); break; }
                 if (state.full) {
                     mine.queue.filter(c => c.path === 'photos').forEach(c => { c.frame.state = 'refused'; });
                     mine.queue = mine.queue.filter(c => c.path !== 'photos');

@@ -139,6 +139,25 @@ test('Walk along the shelves: a photo over the limit is never ticked, and the ca
   await expect(page.getByRole('link', { name: /Vorräte prüfen/ })).toHaveCount(0);
 });
 
+test('Walk along the shelves: sorted as something else on another tab, the camera stops and shows it', { tag: '@ingest' }, async ({ page }) => {
+  test.setTimeout(120_000);
+  await withCamera(page);
+  await startWalk(page);
+  const walk = page.url();
+  await page.getByRole('link', { name: 'Weiter aufnehmen' }).click();
+  await expect(page.locator('[data-keep-check]')).toBeVisible({ timeout: 15_000 });
+
+  const other = await page.context().newPage();
+  await other.goto(`${walk}?choose=1`);
+  await other.getByRole('button', { name: 'Rezept', exact: true }).click();
+  await other.waitForURL(url => !url.search.includes('choose'));
+  await other.close();
+
+  await expect(page).toHaveURL(/\/import\/draft\//, { timeout: 60_000 });
+  await page.locator('button[name="Form.Action"][value="discard"]').click();
+  await expect(page).not.toHaveURL(/\/import\/draft\//);
+});
+
 test('Walk along the shelves: a barcode nobody knows leads to its product check, and "Zu Hause" back to the walk', { tag: '@ingest' }, async ({ page }) => {
   test.setTimeout(180_000);
   await withBarcodes(page);
