@@ -1,0 +1,60 @@
+@using System.Globalization
+@using DAOlicious.Web.Shopping
+@inject AudienceResolver Audiences
+@* A market's opening hours as a small week, today marked. Each day stands for its next date, so a
+   public holiday in the coming days shows as closed, or "?" where only some regions keep it. *@
+<ul class="market-week" aria-label="@T["Markets.Week"]">
+    @foreach (var day in _days)
+    {
+        <li class="market-week__day" aria-current="@(day.Today ? "date" : null)">
+            <span class="market-week__name" aria-hidden="true">@T.Language.Culture.DateTimeFormat.GetAbbreviatedDayName(day.Date.DayOfWeek)</span>
+            <span class="visually-hidden">@T.Language.Culture.DateTimeFormat.GetDayName(day.Date.DayOfWeek) @day.Spoken</span>
+            @if (day.Spans.Count == 0)
+            {
+                <span class="market-week__off" aria-hidden="true">@(day.Unsure ? "?" : "–")</span>
+            }
+            @foreach (var span in day.Spans)
+            {
+                <span aria-hidden="true">@Brief(span.From)–<wbr />@Brief(span.To)</span>
+            }
+        </li>
+    }
+</ul>
+
+@code {
+    /// <summary>The market; its hours must be known (<see cref="Market.HoursComplete"/>).</summary>
+    [Parameter, EditorRequired] public Market Market { get; set; } = default!;
+
+    private IReadOnlyList<Day> _days = [];
+
+    private sealed record Day(DateTime Date, bool Today, bool Unsure, IReadOnlyList<MarketHours> Spans, string Spoken);
+
+    /// <inheritdoc />
+    protected override void OnParametersSet()
+    {
+        var today = Audiences.LocalNow().Date;
+        var monday = ((int)today.DayOfWeek + 6) % 7;
+        _days = [.. Enumerable.Range(0, 7).Select(weekday => On(today.AddDays((weekday - monday + 7) % 7), weekday, today))];
+    }
+
+    private Day On(DateTime date, int weekday, DateTime today)
+    {
+        var usual = (Market.Hours ?? []).Where(h => h.Day == weekday).OrderBy(h => h.From, StringComparer.Ordinal).ToList();
+        var effect = PublicHolidays.EffectOn(Market, date);
+        var unsure = effect == HolidayEffect.Doubtful || (effect == HolidayEffect.ShortDay && usual.Count > 0);
+        IReadOnlyList<MarketHours> spans = unsure || effect == HolidayEffect.Shut ? [] : usual;
+        var spoken = (unsure, spans.Count) switch
+        {
+            (true, _) => T["Markets.Week.Unsure"],
+            (_, 0) => T["Markets.Open.Closed"],
+            _ => string.Join(", ", spans.Select(s => $"{s.From}–{s.To}")),
+        };
+        return new(date, date == today, unsure, spans, spoken);
+    }
+
+    // "07:00" as "7", "07:30" as "7:30": seven days side by side have to fit a phone.
+    private static string Brief(string time) =>
+        TimeSpan.TryParseExact(time, @"hh\:mm", CultureInfo.InvariantCulture, out var t)
+            ? t.ToString(t.Minutes == 0 ? "%h" : @"h\:mm", CultureInfo.InvariantCulture)
+            : time == "24:00" ? "24" : time;
+}

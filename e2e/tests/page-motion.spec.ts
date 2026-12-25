@@ -1,4 +1,4 @@
-import { test, expect } from './fixtures';
+import { test, expect, watchClosedSheets, closedSheetsSeen } from './fixtures';
 import type { Page } from '@playwright/test';
 
 // Pages that move with you (ADR 0077): js/page-motion.js wraps Blazor's enhanced
@@ -178,6 +178,18 @@ test('A page that lands before the move has begun is shown at once', async ({ pa
   expect(waited).toBeLessThan(100); // --nav-wait would be several times that
   expect(await page.evaluate(() => (window as unknown as { __skipped?: boolean }).__skipped)).toBe(true);
   expect(await page.locator('[data-move-photo]').count()).toBe(0);
+});
+
+test('Without a page transition no closed sheet of the new page shows', async ({ page }) => {
+  await page.addInitScript(() => { delete (Document.prototype as Partial<Document>).startViewTransition; });
+  await watchClosedSheets(page);
+  await page.goto('/shopping'); // stored now, so it lands at once below
+  await page.goto('/');
+  await page.evaluate(() => (window as unknown as { Blazor: { navigateTo: (to: string) => void } }).Blazor.navigateTo('/shopping'));
+  await expect(page).toHaveURL(/\/shopping$/);
+  await expect(page.locator('.shop-head')).toBeVisible();
+  await page.waitForTimeout(400); // as long as a sheet takes to sink
+  expect(await closedSheetsSeen(page)).toEqual([]);
 });
 
 test('A sheet closes when pulled down by its top edge', async ({ page, isMobile }) => {

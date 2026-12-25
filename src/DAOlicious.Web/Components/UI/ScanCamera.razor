@@ -1,11 +1,42 @@
-@* The camera viewport js/pages/scanner.js fills: hidden until the picture runs. *@
-<div class="scan-view @Class" data-scan-view hidden>
+@* The camera viewport js/pages/scanner.js fills. The area is always there; `data-state` says what it shows:
+   waiting (starting, or the phone is asking), idle (asked, no answer yet), live (the picture),
+   refused (a tap asks again), blocked (the phone does not even ask: the way to its setting),
+   none (no camera), failed (a camera that does not start). css/scanner.css shows the matching parts. *@
+<div class="scan-view @Class" data-scan-view data-state="waiting">
     <video class="scan-view__video" muted playsinline aria-label="@Label"></video>
     @ChildContent
     <button type="button" class="icon-btn scan-view__torch" data-scan-torch hidden aria-pressed="false"
             aria-label="@T["Scan.Torch"]" title="@T["Scan.Torch"]">
         <Icon Name="flashlight" />
     </button>
+    <div class="scan-gate">
+        <span class="scan-gate__sign"><Icon Name="camera" /></span>
+        <div role="status">
+            @* `data-scan-nocam`: not hidden only while there is a reason to go another way than the camera. *@
+            <div data-scan-nocam hidden>
+                <p class="visually-hidden" data-when="refused">@T["Scan.Camera.Refused"]</p>
+                <p class="scan-gate__text" data-when="none failed">@T["Scan.Camera.None"]</p>
+                <div data-when="blocked">
+                    <p class="visually-hidden">@T["Scan.Camera.Refused"]</p>
+                    <ol class="scan-gate__path" data-scan-setting hidden>
+                        @foreach (var (icon, name, owner) in Setting)
+                        {
+                            <li>
+                                @if (icon is not null)
+                                {
+                                    <Icon Name="@icon" />
+                                }
+                                <span data-scan-owner="@owner">@name</span>
+                            </li>
+                        }
+                    </ol>
+                    <p class="scan-gate__text" data-scan-browser>@T["Permissions.Browser"]</p>
+                </div>
+            </div>
+        </div>
+        <button type="button" class="btn btn--secondary" data-scan-ask data-when="idle refused blocked">@T["Scan.Camera.Allow"]</button>
+        <button type="button" class="btn btn--secondary" data-scan-ask data-when="failed">@T["Status.Retry"]</button>
+    </div>
 </div>
 
 @code {
@@ -17,4 +48,8 @@
 
     /// <summary>What lies over the picture: a frame, a hint, a shutter button.</summary>
     [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    // Where a phone keeps the camera permission of the app; js/pages/scanner.js fills in whose entry it is.
+    private (string? Icon, string Name, bool Owner)[] Setting =>
+        [("settings", T["Scan.Camera.Settings"], false), (null, "Apps", false), (null, "Safari", true), ("camera", T["Permissions.Camera"], false)];
 }

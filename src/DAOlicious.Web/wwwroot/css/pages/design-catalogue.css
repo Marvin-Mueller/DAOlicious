@@ -48,3 +48,5 @@
 }
 .ds-motion:is(:hover, :focus) .ds-motion__dot { left: calc(100% - var(--space-3)); }
 .ds-person-heads { display: flex; gap: var(--space-6); justify-content: center; margin-block: var(--space-4); }
+
+.ds-markets { display: grid; gap: var(--space-3); }
