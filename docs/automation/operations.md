@@ -91,7 +91,7 @@ check. Two things now act before anyone has to:
   restarted over and over.
 
 If that does not help, run the workflow "Deploy (Fly.io)" by hand (`workflow_dispatch`): it
-skips the memory check, so nothing blocks the restart.
+skips the memory check and the wait for a quiet moment, so nothing blocks the restart.
 
 The restart hides the cause. `ops/restarts.log` on the volume has the time and the memory left
 (kB): little memory means something grew (compare `scripts/memory-check.py` on both versions),
