@@ -22,7 +22,9 @@ else
 
 @if (_days.Count == 0)
 {
-    <EmptyState Title="@T["History.Empty"]" IconName="basket" />
+    <EmptyState Title="@T["History.Empty"]" IconName="basket">
+        <Actions><a href="@ScanEndpoints.Path" class="btn btn--primary"><Icon Name="scan" />@T["Recognise.Title"]</a></Actions>
+    </EmptyState>
 }
 @foreach (var day in _days)
 {
@@ -50,7 +52,11 @@ else
                             </span>
                             @if (item is { Undone: true, Kept.Count: > 0 })
                             {
-                                <span class="row__meta">@T["History.Kept", string.Join(", ", item.Kept)]</span>
+                                <span class="row__meta history__kept">
+                                    <Icon Name="pencil" />
+                                    <span aria-hidden="true">@string.Join(", ", item.Kept)</span>
+                                    <span class="visually-hidden">@T["History.Kept", string.Join(", ", item.Kept)]</span>
+                                </span>
                             }
                         </span>
                     </a>

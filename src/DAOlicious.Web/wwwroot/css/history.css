@@ -3,14 +3,29 @@
 .page-header + .history { margin-top: var(--space-4); }
 .history__row { display: flex; align-items: center; gap: var(--space-2); scroll-margin-top: var(--space-16); }
 .history__thing { flex: 1; min-width: 0; }
-.history__title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* Undone: a line is drawn through the name, putting back takes it away again. */
+.history__title {
+    width: fit-content;
+    max-width: 100%;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    background: linear-gradient(currentcolor, currentcolor) 0 55% / 0 1px no-repeat;
+    transition: background-size var(--dur-slow) var(--ease), color var(--dur-fade) var(--ease);
+}
 .history__meta { display: flex; align-items: center; gap: var(--space-3); }
 .history__what { display: inline-flex; align-items: center; gap: var(--space-1); }
 .history__what .icon { width: 1.125rem; height: 1.125rem; }
 .history__undo { flex: none; margin: 0; }
 .history__changed { flex: none; display: grid; place-items: center; width: var(--tap-min); height: var(--tap-min); color: var(--color-text-2); }
-.history__row--undone .history__title { color: var(--color-text-2); text-decoration: line-through; }
+.history__kept { display: flex; align-items: center; gap: var(--space-1); }
+.history__kept .icon { flex: none; width: 1rem; height: 1rem; }
+.history__thing .history-picture { transition: opacity var(--dur-fade) var(--ease); }
+.history__row--undone .history__title { color: var(--color-text-2); background-size: 100% 1px; }
 .history__row--undone .history-picture { opacity: 0.4; }
+@media (forced-colors: active) {
+    .history__row--undone .history__title { text-decoration: line-through; }
+}
 
 .history-picture {
     flex: none;
