@@ -35,7 +35,8 @@ public static class OperationsSetup
         _ = builder.Services.AddSingleton(static sp => new MemoryLows(
             sp.GetRequiredService<OpsPaths>().MemoryPath,
             Import.MemoryGuard.ReadAvailable,
-            () => MemoryUse.OfMachine(sp.GetRequiredService<Import.ImportJobScheduler>().RunningKind()?.ToString()),
+            () => MemoryUse.OfMachine(sp.GetRequiredService<Import.IImportJobScheduler>().Recent(int.MaxValue)
+                .FirstOrDefault(static j => j.State == Import.ImportJobState.Running)?.Kind.ToString()),
             TimeProvider.System));
         _ = builder.Services.AddHostedService(static sp => sp.GetRequiredService<MemoryLows>());
         _ = builder.Services.AddSingleton<AppLaunches>();
