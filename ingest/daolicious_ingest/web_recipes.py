@@ -18,7 +18,8 @@ from collections.abc import Iterable
 
 from daolicious_ingest.scrape_web import recipe_id_for_url
 
-#: Fooby's addresses lose every accented letter ("cr-me-br-l-e"): the words that come back.
+#: Fooby's addresses lose every accented letter and apostrophe ("cr-me-br-l-e", "shepherd-s"): the
+#: words that come back.
 _ACCENTED = (
     ("cr-me-fra-che", "crème fraîche"),
     ("br-l-e", "brûlée"),
@@ -57,13 +58,70 @@ _ACCENTED = (
     ("pralin-s", "pralinés"),
     ("canap-s", "canapés"),
     ("crudit-s", "crudités"),
+    ("pur-e", "purée"),
+    ("entr-e", "entrée"),
+    ("souffl", "soufflé"),
+    ("pralin", "praliné"),
+    ("canap", "canapé"),
+    ("frapp", "frappé"),
+    ("carr", "carré"),
+    ("carr-s", "carrés"),
+    ("feuillet-s", "feuilletés"),
+    ("caf", "café"),
+    ("caff", "caffè"),
+    ("rag", "ragù"),
+    ("ros", "rosé"),
+    ("pok", "poké"),
+    ("cro-tons", "croûtons"),
+    ("cr-perollen", "crêperollen"),
+    ("entrec-tes", "entrecôtes"),
+    ("supr-me", "suprême"),
+    ("ch-vre", "chèvre"),
+    ("goug-res", "gougères"),
+    ("fl-tes", "flûtes"),
+    ("g-teaux", "gâteaux"),
+    ("l-man", "léman"),
+    ("b-che-de-no-l", "bûche de noël"),
+    ("coupe-p-tillant", "coupe pétillant"),
+    ("a-oli", "aïoli"),
+    ("lime-a", "limeña"),
+    ("b-n-thit", "bún thit"),
+    ("chorip-n", "choripán"),
+    ("padr-n", "padrón"),
+    ("sm-rrebr-d", "smørrebrød"),
+    ("skolebr-d", "skolebrød"),
+    ("r-dgr-d-med-fl-de", "rødgrød med fløde"),
+    ("dr-mmekage", "drømmekage"),
+    ("kalbsmedaillons-l-orange", "kalbsmedaillons à l'orange"),
+    ("lillet-j-adore", "lillet j'adore"),
+    ("pain-d-pi", "pain d'épi"),
+    ("d-arancia", "d'arancia"),
+    ("d-espelette", "d'espelette"),
+    ("d-europe", "d'europe"),
+    ("andermatt-s", "andermatt's"),
+    ("beaver-s", "beaver's"),
+    ("bee-s", "bee's"),
+    ("captain-s", "captain's"),
+    ("king-s", "king's"),
+    ("mary-s", "mary's"),
+    ("omi-s", "omi's"),
+    ("pimm-s", "pimm's"),
+    ("shepherd-s", "shepherd's"),
+    ("sheperd-s", "shepherd's"),
+    ("tommy-s", "tommy's"),
+    ("vanillacrunnch-s", "vanillacrunnch's"),
 )
 _ACCENTED_WORDS = dict(_ACCENTED)
 
 
+#: Three letters also end other words ("rag", "ros").
+_SHORT = 3
+
+
 def _starts(plain: str) -> str:
-    """ "most|cr-me" ends in one, but a single letter in front stands alone ("bianc|a-ai")."""
-    return ("(?<![a-z])" if plain[1] == "-" else "") + re.escape(plain)
+    """ "most|cr-me" ends in one, but what is short stands alone ("bianc|a-ai", "ganz|caf")."""
+    alone = plain[1] == "-" or len(plain) <= _SHORT
+    return ("(?<![a-z])" if alone else "") + re.escape(plain)
 
 
 _ACCENTED_PATTERN = re.compile(
@@ -72,12 +130,13 @@ _ACCENTED_PATTERN = re.compile(
     + ")(?![a-z])"
 )
 
-#: "ae", "oe" and "ue" that are no umlaut. After a, e and q a "ue" never is one (sauer, neu).
+#: "ae", "oe" and "ue" that are no umlaut. After a, e and q a "ue" never is one (sauer, neu), nor is
+#: an "ae" or "oe" before an i (Mango|eis, Schoko|eier), except in "europäisch".
 _NO_UMLAUT = re.compile(
-    r"\baero|aktuell|\baloe|baguette|\bblue(?:s|berr\w*)?\b|boeuf|\bbuen[ao]s?\b|caesar|coeur|duell|duett"
-    r"|figues|fondue|fuego|goes|guetzli|huevos|huguette|\bindividuell|israel|\bjoel?\b|lingue|manuel"
-    r"|merguez|meringue|michael|\bnoel|\bnuev|paella|\bpoes|potatoe|pueblo|puert|raphael|samuel|suey"
-    r"|\btrue\b|(?<=[aeq])ue"
+    r"[ao]ei(?!sch)|abuela|\baero|aktuell|\baloe|baguette|barbecue|\bblue(?:s|berr\w*)?\b|\bbuen[ao]s?\b|caesar"
+    r"|cazuela|[cs]oeur|duell|duett|figues|fondue|fuego|genues|goes|guetzli|huevos|huguette|\bindividuell"
+    r"|israel|\bjoel?\b|lingue|maestr|manuel|merguez|meringue|michael|moelleux|\bnoel|\bnuev|oeuf|paella"
+    r"|\bpoes|potatoe|pueblo|puert|raffael|raphael|revuelt|samuel|suey|tomatoe|\btrue\b|(?<=[aeq])ue"
 )
 _UMLAUTS = {"ae": "ä", "oe": "ö", "ue": "ü"}
 
@@ -89,8 +148,12 @@ _SMALL_WORDS = frozenset(
         " in la le mit nach oder ohne on the to und vom von with zu zum zur",
     )
 )
-#: One letter alone although no accent was lost ("aglio e olio", "mac n cheese", "t-bone").
-_LONE_LETTER = re.compile(r"\b(?:[densx]|t(?= bone))\b")
+#: One letter alone although none was lost: the Italian "and" between two words that both can stand
+#: next to it ("aglio e olio"; "pur e" lost an accent), and a few fixed names.
+_LONE_LETTER = re.compile(
+    r"(?<=[aeio] )e(?= [a-z]{4})|\bà\b"
+    r"|\b(?:beeren|crush|mac|surf|sweet) n\b|\bt(?= bone\b)|\bx(?= mas\b)|\w'\w"
+)
 
 
 def _restore_umlauts(words: str) -> str:
@@ -103,6 +166,12 @@ def _restore_umlauts(words: str) -> str:
     return re.sub("ae|oe|ue", umlaut, words)
 
 
+def _capital(word: str) -> str:
+    """ "l'orange" keeps its article small."""
+    article = 2 if re.match(r"[dlj]'", word) else 0
+    return word[:article] + word[article].upper() + word[article + 1 :]
+
+
 def name_of(url: str) -> str | None:
     """The dish as its address names it; None when letters are missing that nobody can guess."""
     slug = url.rstrip("/").rsplit("/", 1)[-1]
@@ -110,7 +179,7 @@ def name_of(url: str) -> str | None:
     words = _restore_umlauts(accented.replace("-", " "))
     if not words.split() or re.search(r"\b[^\W\d]\b", _LONE_LETTER.sub("", words)):
         return None
-    name = " ".join(w if w in _SMALL_WORDS else w[0].upper() + w[1:] for w in words.split())
+    name = " ".join(w if w in _SMALL_WORDS else _capital(w) for w in words.split())
     return name[0].upper() + name[1:]
 
 
@@ -141,6 +210,13 @@ def create(conn: sqlite3.Connection) -> None:
 def is_empty(conn: sqlite3.Connection) -> bool:
     """No portal's names are stored yet."""
     return conn.execute("SELECT 1 FROM web_recipes LIMIT 1").fetchone() is None
+
+
+def forget_other_portals(conn: sqlite3.Connection, portals: Iterable[str]) -> None:
+    """Drop the names of every portal that is no longer one of *portals*."""
+    kept = list(portals)
+    marks = ", ".join("?" * len(kept))
+    conn.execute(f"DELETE FROM web_recipes WHERE portal NOT IN ({marks})", kept)
 
 
 def store(conn: sqlite3.Connection, portal: str, urls: Iterable[str]) -> None:

@@ -57,6 +57,8 @@ A portal joins `PORTALS` in `discover.py` only after its terms were read and thi
    with the portal named, never stored here. Fooby's terms (clause 5, read 2026-12-25) allow personal,
    non-commercial use only and ask for consent to any public display: right for a private household
    app behind a sign-in, **to be switched off or agreed with Coop before the app goes public**.
+   The switch is the one of item 7: with it off, stored names are not shown and no picture is asked for.
+   A portal taken out of `PORTALS` loses its names with the next search.
 
 ## Consequences
 

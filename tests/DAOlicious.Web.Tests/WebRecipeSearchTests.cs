@@ -8,6 +8,7 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.Extensions.Options;
 
 namespace DAOlicious.Web.Tests;
 
@@ -17,7 +18,7 @@ public sealed class WebRecipeSearchTests
     private static readonly WebRecipe[] Portal =
     [
         Recipe("Sommer Lasagne"), Recipe("Kürbis Lasagne mit Feta"), Recipe("Lasagne al Forno"),
-        Recipe("Lasagnesuppe"), Recipe("Rösti"), Recipe("Tomatensuppe"),
+        Recipe("Lasagnesuppe"), Recipe("Rösti"), Recipe("Tomatensuppe"), Recipe("Hummus mit Za'atar"),
     ];
 
     [Fact]
@@ -29,6 +30,8 @@ public sealed class WebRecipeSearchTests
     [InlineData("kuerbislasagne", "Kürbis Lasagne mit Feta")]
     [InlineData("Rosti", "Rösti")]
     [InlineData("tomtaensuppe", "Tomatensuppe")]
+    [InlineData("zaatar", "Hummus mit Za'atar")]
+    [InlineData("za'atar", "Hummus mit Za'atar")]
     public void SpellingsAndTypos_StillFindIt(string typed, string title) => Assert.Equal([title], Found(typed));
 
     [Fact]
@@ -52,6 +55,30 @@ public sealed class WebRecipeSearchTests
 
         Assert.Equal(
             ["Suppe 1", "Suppe 2", "Suppe 3", "Suppe 4", "Suppe 5"], Search(soups, recipes).For("suppe").Select(r => r.Title));
+    }
+
+    [Fact]
+    public void ARecipeInTheTrash_IsOfferedAgain()
+    {
+        using var dir = new TestDataDir("dao-web-");
+        var recipes = new FakeRecipeQuery();
+        recipes.Setup("Rösti", TestData.MakeDetail("Rösti", Verdict.Green));
+        var extras = new RecipeExtrasStore(Path.Combine(dir, RecipeExtrasStore.FileName));
+        var search = Search(Portal, recipes, extras: extras);
+        Assert.Empty(search.For("rösti"));
+
+        extras.SetDeleted("Rösti", DateTimeOffset.UnixEpoch);
+
+        Assert.Equal(["Rösti"], search.For("rösti").Select(r => r.Title));
+    }
+
+    [Fact]
+    public void WithTheNightlySearchOff_StoredNamesAreNotUsed()
+    {
+        var search = Search(Portal, new FakeRecipeQuery(), on: false);
+
+        Assert.Empty(search.For("lasagne"));
+        Assert.Null(search.AddressOf("Rösti"));
     }
 
     [Theory]
@@ -107,6 +134,7 @@ public sealed class WebRecipeSearchTests
         var page = WebUtility.HtmlDecode(await client.GetStringAsync(new Uri(address, UriKind.Relative)));
 
         Assert.Contains($">{title}<", page, StringComparison.Ordinal);
+        Assert.DoesNotContain("Versuch ein anderes Wort", page, StringComparison.Ordinal);
     }
 
     [Theory]
@@ -126,8 +154,11 @@ public sealed class WebRecipeSearchTests
     private static IEnumerable<string> Found(string? typed) =>
         Search(Portal, new FakeRecipeQuery()).For(typed).Select(r => r.Title);
 
-    private static WebRecipeSearch Search(WebRecipe[] all, FakeRecipeQuery recipes) =>
-        new(new Stored(all), recipes, NullLogger<WebRecipeSearch>.Instance);
+    private static WebRecipeSearch Search(WebRecipe[] all, FakeRecipeQuery recipes, bool on = true, RecipeExtrasStore? extras = null) =>
+        new(
+            new Stored(all), recipes,
+            extras ?? new RecipeExtrasStore(Path.Combine(Path.GetTempPath(), Path.GetRandomFileName(), RecipeExtrasStore.FileName)),
+            Options.Create(new RecipeImportOptions { DiscoverRecipes = on }), NullLogger<WebRecipeSearch>.Instance);
 
     private static WebRecipe Recipe(string title) => new(title, $"https://example.org/{title}", "Fooby", title);
 
@@ -148,6 +179,7 @@ public sealed class WebRecipeSearchTests
             builder
                 .UseSetting("Daolicious:DbPath", Path.Combine(dir, "recipes.db"))
                 .UseSetting("Daolicious:ProfilesPath", Path.Combine(dir, "profiles.json"))
+                .UseSetting("Daolicious:Ingest:DiscoverRecipes", "true")
                 .ConfigureTestServices(services =>
                 {
                     _ = services.AddTransient<IRecipeQuery>(_ => recipes ?? new FakeRecipeQuery());

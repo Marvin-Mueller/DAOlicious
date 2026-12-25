@@ -37,8 +37,11 @@ first when there are none.
 
 - **Source**: the names in the portal's sitemap, stored each night (`web_recipes.py`, about 8,500 for
   Fooby). Searching asks nobody anything. The first names arrive with the first nightly search.
+  With `Daolicious:Ingest:DiscoverRecipes` off nothing is shown, also not names stored earlier; the names of
+  a portal no longer in `PORTALS` are deleted by the next search.
 - **Match**: like the household's own recipes (`RecipeSearch`: spellings, typos), plus words written
   apart ("Kürbislasagne"). The plain dish comes before its variations.
+  Left out is what the household has; a recipe in its trash is offered, and the import brings it back.
 - **Name**: read back from the address, so umlauts and lost accents are restored by rule and list; an
   address with letters nobody can guess is left out. The import takes the real title.
 - **No traffic light**: nobody has read these recipes. A tap imports and rates one, like a find.

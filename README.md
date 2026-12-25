@@ -82,6 +82,8 @@ and that is often lacking in histamine intolerance, where the project started.
   sheet on the phone (on the iPhone also for screenshots, through a Shortcut), and a browser extension for Chefkoch and Swiss portals.
 - **New finds.** At night the app can look for recipes on portals that do not forbid automated
   reading, and shows up to three that suit everyone (off by default, `Daolicious:Ingest:DiscoverRecipes`).
+- **From the web.** With the same option on, searching a dish by its name also shows up to five recipes of
+  those portals; a tap imports and rates one. The names are stored at night, so typing asks nobody.
 - **Your collection.** Search while typing, filters, categories, favourites, notes,
   your own photos and videos, your own recipes, editing with re-rating. Photo shelves on
   top (fits today, quick, in season, cooked lately) and categories as photo tiles. "I still have"

@@ -12,7 +12,7 @@ from urllib.error import HTTPError
 import pytest
 
 from daolicious_ingest import discover as module
-from daolicious_ingest import scrape_web
+from daolicious_ingest import scrape_web, web_recipes
 from daolicious_ingest.discover import (
     PAGES_PER_NIGHT,
     PORTALS,
@@ -383,6 +383,14 @@ def test_an_empty_sitemap_keeps_the_names(conn):
         _run(conn, Web(), "2026-12-25")
 
     assert [url for url, _ in _names(conn)] == [_url(1)]
+
+
+def test_the_names_of_a_portal_no_longer_read_are_dropped(conn):
+    web_recipes.store(conn, "Gone", ["https://gone.example/rezepte/lasagne"])
+
+    _run(conn, Web(1))
+
+    assert _names(conn) == [(_url(1), "Gericht 1")]
 
 
 def test_a_day_already_done_still_fetches_missing_names_without_reading_more_pages(conn):

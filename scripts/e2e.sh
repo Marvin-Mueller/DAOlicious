@@ -58,14 +58,17 @@ for number, title in enumerate(("Reispfanne vom Portal", "Kartoffelpfanne vom Po
     }, date.today().isoformat())
 db.commit()' "$fresh/recipes.db"
 # Names for "From the web": two addresses that do not exist and one whose picture the test answers itself.
+# Today counts as searched, so the nightly search, which has to be on to show them, asks no portal.
 "$py" -c 'import sys
-from daolicious_ingest import web_recipes, write_db
+from datetime import date
+from daolicious_ingest import discover, web_recipes, write_db
 db = write_db.connect(sys.argv[1])
 web_recipes.store(db, "Demoportal", [
     "https://portal.invalid/rezept/paella",
     "https://portal.invalid/rezept/paella-mit-linsen",
     "https://fooby.ch/de/rezepte/1/paella-mit-kartoffeln",
 ])
+discover._set_meta(db, discover._DAY_KEY, date.today().isoformat())
 db.commit()' "$fresh/recipes.db"
 
 # Without the full SIGHI list (private repo DAOlicious-data, ADR 0016) edits and
@@ -93,6 +96,7 @@ app=$!
 # the reading job runs for real, only the model's reply comes from the fixture file.
 ASPNETCORE_ENVIRONMENT=Development Daolicious__DbPath="$fresh/recipes.db" Daolicious__SeasonMonth=7 \
   Daolicious__Ingest__PythonPath="$(command -v "$py")" DAOLICIOUS_LLM_FIXTURE="$root/e2e/fixtures/generated-draft.json" \
+  Daolicious__Ingest__DiscoverRecipes=true \
   dotnet run --project src/DAOlicious.Web --no-build --no-launch-profile --urls "http://localhost:$fresh_port" \
   > "$fresh/web.log" 2>&1 &
 fresh_app=$!

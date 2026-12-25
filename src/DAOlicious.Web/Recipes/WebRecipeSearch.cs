@@ -1,14 +1,18 @@
 using System.Data.Common;
 using DAOlicious.Data;
+using DAOlicious.Web.Import;
+using Microsoft.Extensions.Options;
 
 namespace DAOlicious.Web.Recipes;
 
 /// <summary>
 /// "From the web" below a searched dish (ADR 0094): recipes of the portals whose name matches and
 /// that the household does not have. Compares stored names only: no request, and nothing is said
-/// about who can eat them, because nobody has read them yet.
+/// about who can eat them, because nobody has read them yet. Off with the nightly search: names stored
+/// earlier then stay unused, and no browser asks the portal for a picture.
 /// </summary>
-public sealed partial class WebRecipeSearch(IWebRecipes web, IRecipeQuery recipes, ILogger<WebRecipeSearch> logger)
+public sealed partial class WebRecipeSearch(
+    IWebRecipes web, IRecipeQuery recipes, RecipeExtrasStore extras, IOptions<RecipeImportOptions> options, ILogger<WebRecipeSearch> logger)
 {
     /// <summary>A few to choose from, not a second search engine.</summary>
     internal const int Shown = 5;
@@ -25,7 +29,7 @@ public sealed partial class WebRecipeSearch(IWebRecipes web, IRecipeQuery recipe
     /// <summary>The best matches for what was typed; empty when there is none or they cannot be read.</summary>
     public IReadOnlyList<WebRecipe> For(string? query)
     {
-        if (query is null || query.Trim().Length < MinQueryLength)
+        if (!options.Value.DiscoverRecipes || query is null || query.Trim().Length < MinQueryLength)
         {
             return [];
         }
@@ -34,8 +38,10 @@ public sealed partial class WebRecipeSearch(IWebRecipes web, IRecipeQuery recipe
         {
             // Typos need a look at every name, so only a search that nothing else answers pays for that.
             var hits = Matching(web.Holding(RecipeSearch.Parse(query).Words), query);
+            // What lies in the trash is hidden on the household's list, so here it may come back.
+            var deleted = extras.DeletedIds();
             return [.. (hits.Count > 0 ? hits : Matching(web.All(), query))
-                .Where(r => recipes.GetById(r.Id) is null).Take(Shown)];
+                .Where(r => deleted.Contains(r.Id) || recipes.GetById(r.Id) is null).Take(Shown)];
         }
         catch (DbException ex)
         {
@@ -44,12 +50,12 @@ public sealed partial class WebRecipeSearch(IWebRecipes web, IRecipeQuery recipe
         }
     }
 
-    /// <summary>The page of the recipe with <paramref name="id"/>; null for an id that is not stored.</summary>
+    /// <summary>The page of the recipe with <paramref name="id"/>; null for an id that is not stored, or when the search is off.</summary>
     public string? AddressOf(string? id)
     {
         try
         {
-            return id is null ? null : web.Find(id)?.SourceUrl;
+            return id is null || !options.Value.DiscoverRecipes ? null : web.Find(id)?.SourceUrl;
         }
         catch (DbException ex)
         {
@@ -73,7 +79,7 @@ public sealed partial class WebRecipeSearch(IWebRecipes web, IRecipeQuery recipe
         var start = RecipeSearch.Normalize(query).Trim();
         var mayBeApart = search.Words is [{ Length: >= MinJoinedLength }];
         var hits = all
-            .Select(r => (Recipe: r, Score: search.Score(r.Title, mayBeApart ? [Joined(r.Title)] : null)))
+            .Select(r => (Recipe: r, Score: search.Score(r.Title, Spellings(r.Title, mayBeApart))))
             .Where(x => x.Score > 0)
             .ToList();
         var best = hits.Count == 0 ? 0 : hits.Max(x => x.Score);
@@ -89,5 +95,17 @@ public sealed partial class WebRecipeSearch(IWebRecipes web, IRecipeQuery recipe
         ];
     }
 
-    private static string Joined(string title) => title.Replace(" ", "", StringComparison.Ordinal);
+    /// <summary>Other ways to write the name: in one word, and without the apostrophe ("Zaatar" for "Za'atar").</summary>
+    private static IEnumerable<string> Spellings(string title, bool mayBeApart)
+    {
+        if (mayBeApart)
+        {
+            yield return title.Replace(" ", "", StringComparison.Ordinal);
+        }
+
+        if (title.Contains('\'', StringComparison.Ordinal))
+        {
+            yield return title.Replace("'", "", StringComparison.Ordinal);
+        }
+    }
 }

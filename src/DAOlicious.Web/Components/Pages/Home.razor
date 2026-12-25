@@ -129,7 +129,7 @@ else if (!_recipes.Any())
                 {
                     <p>@T["Home.NotFound.TextTolerated"]</p>
                 }
-                else
+                else if (_web.Count == 0)
                 {
                     <p>@T["Home.NotFound.Word"]</p>
                 }

@@ -283,6 +283,8 @@ def discover(
     # Without names (first start with this table) the sitemap is read again, but no page twice.
     if _meta(conn, _DAY_KEY) == day and not web_recipes.is_empty(conn):
         return 0
+    web_recipes.forget_other_portals(conn, [portal.name for portal in PORTALS])
+    conn.commit()
 
     def rate_and_store(portal: Portal, url: str, page: dict[str, Any]) -> None:
         # No tie-breaker for the roles: it would send the portal's text to a paid service, for a

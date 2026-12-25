@@ -30,14 +30,35 @@ from daolicious_ingest.web_recipes import name_of, words_of
         ("a-ai-kokos-bowl", "Açaí Kokos Bowl"),
         ("t-bone-steak-mit-papaya-salsa", "T Bone Steak mit Papaya Salsa"),
         ("mac-n-cheese", "Mac N Cheese"),
+        ("barbecue-sauce", "Barbecue Sauce"),
+        ("mangoeis", "Mangoeis"),
+        ("schokoeier", "Schokoeier"),
+        ("osteuropaeische-teigtaschen", "Osteuropäische Teigtaschen"),
+        ("orangensabl-kipferl", "Orangensablé Kipferl"),
+        ("genuesische-focaccia", "Genuesische Focaccia"),
+        ("revuelto", "Revuelto"),
+        ("oeufs-cocotte", "Oeufs Cocotte"),
+        ("crostini-mit-pur-e", "Crostini mit Purée"),
+        ("kartoffelpur-e", "Kartoffelpurée"),
+        ("kaese-souffl", "Käse Soufflé"),
+        ("kuechlein-mit-pralin-kern", "Küchlein mit Praliné Kern"),
+        ("caf-mocha", "Café Mocha"),
+        ("vegane-pok-bowl", "Vegane Poké Bowl"),
+        ("arancini-al-rag", "Arancini al Ragù"),
+        ("spaghetti-aglio-e-olio", "Spaghetti Aglio e Olio"),
+        ("shepherd-s-pie", "Shepherd's Pie"),
+        ("raclette-tour-d-europe", "Raclette Tour d'Europe"),
     ],
 )
 def test_an_address_reads_like_the_dish(slug: str, name: str) -> None:
     assert name_of(f"https://fooby.ch/de/rezepte/1/{slug}") == name
 
 
-def test_a_name_with_letters_nobody_can_guess_is_left_out() -> None:
-    assert name_of("https://fooby.ch/de/rezepte/1/r-mmegr-t-norwegisches-porridge") is None
+@pytest.mark.parametrize(
+    "slug", ["r-mmegr-t-norwegisches-porridge", "pat-e-maison", "s-dai", "jam-n"]
+)
+def test_a_name_with_letters_nobody_can_guess_is_left_out(slug: str) -> None:
+    assert name_of(f"https://fooby.ch/de/rezepte/1/{slug}") is None
 
 
 def test_an_address_of_hyphens_only_has_no_name() -> None:
