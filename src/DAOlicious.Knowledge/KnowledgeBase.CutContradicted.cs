@@ -18,7 +18,7 @@ public sealed partial class KnowledgeBase
             return false;
         }
 
-        var animals = WordsAround(line, meat).Where(w => !IsNextToTheMeat(w) && NamesAnotherAnimal(w)).ToList();
+        var animals = WordsAround(line, meat).Where(w => !w.BehindAnotherFood && !IsNextToTheMeat(w) && NamesAnotherAnimal(w)).ToList();
 
         // "Roastbeef, Lamm, Huhn" is a list of meats, unless one of them is rated worse and got lost in the name.
         return animals.Count > 0
@@ -29,17 +29,27 @@ public sealed partial class KnowledgeBase
     private bool NamesAnotherAnimal(WordAround word)
     {
         return !OnlyWild().IsMatch(word.Text)
-            && !(word.Text.Equals("Strauß", StringComparison.OrdinalIgnoreCase) && Bunch().IsMatch(word.InFront))
+            && !IsBunch(word)
             && (RareOrForeignAnimal().IsMatch(word.Text)
-                || IsNotBeef(AnimalWord().Match(WithoutFleisch().Replace(word.Text, string.Empty)))
-                || (word.InBracket && IsNotBeef(AnimalInFront().Match(word.Text)) && !MadeOfMeat().IsMatch(word.Text)
-                    && traits.Match(word.Text).Contains.HasFlag(FoodTraits.Meat)));
-
-        static bool IsNotBeef(Match animal)
-        {
-            return animal.Success && StemOf(animal.Groups["animal"].Value) != "rind";
-        }
+                || (IsAnimal(word.Text, out var animal) && animal != "rind")
+                || (word.InBracket && FishSteak().IsMatch(word.Text))
+                || ((word.InBracket || ForExample().IsMatch(word.InFront))
+                    && AnimalInFront().Match(word.Text) is { Success: true } cut && StemOf(cut.Groups["animal"].Value) != "rind"
+                    && !MadeOfMeat().IsMatch(word.Text) && traits.Match(word.Text).Contains.HasFlag(FoodTraits.Meat)));
     }
+
+    /// <summary>"Schwein", "Bio-Schwein", "Weiderind", but not the letters of "Flamme" or "al dente".</summary>
+    private bool IsAnimal(string word, out string stem)
+    {
+        var animal = AnimalWord().Match(WithoutFleisch().Replace(word, string.Empty)) is { Success: true } match ? match.Groups["animal"] : null;
+        stem = animal is null ? string.Empty : StemOf(animal.Value);
+        return animal is not null && (animal.Index == 0 || traits.Match(word).Contains.HasFlag(FoodTraits.Meat));
+    }
+
+    /// <summary>"1 Strauß Petersilie", "Strauß Rosmarin": a bunch of herbs, no ostrich.</summary>
+    private bool IsBunch(WordAround word) =>
+        Ostrich().IsMatch(word.Text)
+        && (Bunch().IsMatch(word.InFront) || (WordBehind().Match(word.Behind) is { Success: true } next && Named(next.Groups["word"].Value) == MeatStates.Named.OtherFood));
 
     /// <summary>
     /// "Schweinerücken (Kasseler)", "Rinderschulter, z.B. Sauerbraten": such a product is rated worse than the fresh meat, or
@@ -48,36 +58,72 @@ public sealed partial class KnowledgeBase
     /// </summary>
     private bool IsBoughtKept(string meat, HistamineProfile histamine, string line)
     {
+        // "Kochschinken (Beinschinken)": the name is the product and has its own rating.
+        if (IsKeptProduct(meat.Split(' ')[^1]))
+        {
+            return false;
+        }
+
         var isPork = traits.Match(meat).Contains.HasFlag(FoodTraits.Pork);
         var isBeefCut = SighiProfileRepository.IsBeefCut(OrganicApart(meat));
         return WordsAround(line, meat).Any(w =>
-            (w.InBracket || ForExample().IsMatch(w.InFront))
-            && KeptProduct().IsMatch(w.Text)
-            && !IsNextToTheMeat(w)
-            && traits.Match(w.Text).Contains is var made && made.HasFlag(FoodTraits.Meat) && (isPork || !made.HasFlag(FoodTraits.Pork) || (isBeefCut && !Bacon().IsMatch(w.Text)))
+            IsKeptProduct(w.Text)
+            && IsSaidOfTheCut(w)
+            && (isPork ? !IsFreshHam(w) && !(w.InListOfAdditions && PlainBacon().IsMatch(w.Text)) : !IsPorkOfItsOwn(w.Text))
             && (Lookup(w.Text, w.Text).Histamine is not { } own || own.Class < histamine.Class));
+
+        // Behind a comma a food the lists know is rated by itself. One they do not know ("Jerky") is lost there, so it counts.
+        bool IsSaidOfTheCut(WordAround w)
+        {
+            return !w.InBracket && Named(w.Text) == MeatStates.Named.Nothing
+                ? !IsAddedOrRuledOut(w)
+                : (w.InBracket || ForExample().IsMatch(w.InFront) || InShape().IsMatch(w.InFront) || ArtBehind().IsMatch(w.Behind)) && !w.BehindAnotherFood && !IsNextToTheMeat(w);
+        }
+
+        bool IsPorkOfItsOwn(string word)
+        {
+            return HamOrBacon().IsMatch(word)
+                && AnimalInWord().Matches(word).All(m => StemOf(m.Value) == "schw")
+                && (!isBeefCut || Bacon().IsMatch(word));
+        }
     }
 
+    /// <summary>The loose words also stand in "Verbrauch", "Räuchertofu" and "Speckbohnen", so there the meat has to be known.</summary>
+    private bool IsKeptProduct(string word) =>
+        KeptProduct().IsMatch(word) || (KeptWordPart().IsMatch(word) && traits.Match(word).Contains.HasFlag(FoodTraits.Meat));
+
+    /// <summary>"aus dem Schinken", "Schulter oder Schinken": the leg of the pig, not what is made of it.</summary>
+    private static bool IsFreshHam(WordAround word) =>
+        PlainHam().IsMatch(word.Text) && (FreshInFront().IsMatch(word.InFront) || OrACut().IsMatch(word.Behind));
+
     /// <summary>
-    /// Whether the word is a food of its own ("oder Lamm", "mit Speck", "Zwiebeln, Huhn") or ruled out ("kein Schwein").
-    /// In "Hüftsteak (Rind oder Schwein)" and "Schweinerücken (frisch oder Kasseler)" both are said of the cut.
+    /// Whether the word is a food of its own ("oder Lamm", "mit Speck") or ruled out ("kein Schwein"). "mit" and "in" excuse
+    /// only the food they belong to: "in Scheiben vom Schwein" and "in Scheiben geschnittener Kasseler" are said of the cut, as
+    /// are both words of "Hüftsteak (Rind oder Schwein)" and "Schweinerücken (frisch oder Kasseler)".
     /// </summary>
-    private static bool IsNextToTheMeat(WordAround word) =>
-        word.BehindAnotherFood
-        || NotInTheLine().IsMatch(word.InFront)
-        || ComesWith().IsMatch(word.InFront)
+    private bool IsNextToTheMeat(WordAround word) =>
+        IsAddedOrRuledOut(word)
         || (InsteadOrAsWell().Match(word.InFront) is { Success: true } joiner
+            && !JoinedOrigin().IsMatch(word.InFront)
             && (word.InBracket
                 ? string.IsNullOrWhiteSpace(word.InFront[..joiner.Index])
-                : !LineWord().Matches(word.InFront[..joiner.Index]).Any(w => AnimalWord().IsMatch(WithoutFleisch().Replace(w.Value, string.Empty)))));
+                : !LineWord().Matches(word.InFront[..joiner.Index]).Any(w => IsAnimal(w.Value, out _))));
 
-    /// <summary>A word of the line and what its part (between commas and brackets) says between the meat and the word.</summary>
-    private sealed record WordAround(string Text, int PartAt, string InFront, bool InBracket, bool BehindAnotherFood);
+    private static bool IsAddedOrRuledOut(WordAround word) =>
+        NotInTheLine().IsMatch(word.InFront)
+        || ComesWith().IsMatch(word.InFront)
+        || (WrappedInSlices().IsMatch(word.InFront) && Wrapped().IsMatch(word.Behind))
+        || BrothOf().IsMatch(word.InFront);
+
+    /// <summary>A word of the line and what its part (between commas and brackets) says around it.</summary>
+    /// <param name="BehindAnotherFood">Behind a comma any food, in a bracket only a meat: "Rücken, Salz (Kasseler)" is said of the cut.</param>
+    /// <param name="InListOfAdditions">"(mit Salbei, Speck)".</param>
+    private sealed record WordAround(
+        string Text, int PartAt, string InFront, string Behind = "", bool InBracket = false, bool BehindAnotherFood = false, bool InListOfAdditions = false);
 
     private IEnumerable<WordAround> WordsAround(string line, string meat)
     {
-        var name = meat.Split(' ')[^1];
-        var start = line.LastIndexOf(name, StringComparison.OrdinalIgnoreCase);
+        var (start, end) = PlaceOf(meat, line);
         if (start < 0)
         {
             yield break;
@@ -86,20 +132,61 @@ public sealed partial class KnowledgeBase
         // What stands in front of the cut belongs to it, unless something joins the two ("Lamm oder Rumpsteak", "Lamm, Rumpsteak").
         foreach (Match word in LineWord().Matches(line[..start]))
         {
-            yield return new(word.Value, 0, JoinedTo().IsMatch(line[(word.Index + word.Length)..start]) ? "oder " : string.Empty, false, false);
+            yield return new(word.Value, 0, JoinedTo().IsMatch(line[(word.Index + word.Length)..start]) ? "oder " : string.Empty);
         }
 
-        var behindAnotherFood = false;
-        foreach (Match part in LinePart().Matches(line, start + name.Length))
+        var behindFood = false;
+        var behindMeat = false;
+        var additions = false;
+        foreach (Match part in LinePart().Matches(line, end))
         {
             var words = LineWord().Matches(part.Value);
-            var inBracket = part.Index > 0 && line[part.Index - 1] is '(' or '[';
+            var before = line.AsSpan(0, part.Index);
+            var inBracket = before.Count('(') + before.Count('[') > before.Count(')') + before.Count(']');
+            additions &= inBracket;
             foreach (Match word in words)
             {
-                yield return new(word.Value, part.Index, part.Value[..word.Index], inBracket, behindAnotherFood);
+                yield return new(word.Value, part.Index, part.Value[..word.Index], part.Value[(word.Index + word.Length)..], inBracket, inBracket ? behindMeat : behindFood, additions);
             }
 
-            behindAnotherFood |= !inBracket && !TellsHow().IsMatch(part.Value) && words.Any(w => KeptProduct().IsMatch(w.Value) || Named(w.Value) == MeatStates.Named.OtherFood);
+            if (inBracket)
+            {
+                additions |= words.Any(w => ComesWith().IsMatch(part.Value[..w.Index]) && Named(w.Value) == MeatStates.Named.OtherFood);
+            }
+            else if (!TellsHow().IsMatch(part.Value))
+            {
+                var isKept = words.Any(w => IsKeptProduct(w.Value));
+                behindMeat |= isKept || words.Any(w => Named(w.Value) == MeatStates.Named.OtherMeat && !IsAnimalOf(meat, w.Value));
+                behindFood |= isKept || words.Any(w => Named(w.Value) == MeatStates.Named.OtherFood);
+            }
+        }
+    }
+
+    private bool IsAnimalOf(string meat, string word) =>
+        IsAnimal(word, out var animal)
+        && animal == (AnimalInWord().Match(meat) is { Success: true } own ? StemOf(own.Value) : "rind");
+
+    /// <summary>
+    /// The whole name first, in "Flank Steak oder Schweinesteak" its last word also stands inside the second meat.
+    /// </summary>
+    private static (int Start, int End) PlaceOf(string meat, string line)
+    {
+        var last = meat.Split(' ')[^1];
+        return Last(meat, wholeWord: true) ?? Last(last, wholeWord: true) ?? Last(last, wholeWord: false) ?? (-1, -1);
+
+        (int Start, int End)? Last(string name, bool wholeWord)
+        {
+            for (var at = line.LastIndexOf(name, StringComparison.OrdinalIgnoreCase); at >= 0;
+                at = at == 0 ? -1 : line.LastIndexOf(name, at - 1, StringComparison.OrdinalIgnoreCase))
+            {
+                var end = at + name.Length;
+                if (!wholeWord || ((at == 0 || !char.IsLetter(line[at - 1])) && (end == line.Length || !char.IsLetter(line[end]))))
+                {
+                    return (at, end);
+                }
+            }
+
+            return null;
         }
     }
 
@@ -110,12 +197,48 @@ public sealed partial class KnowledgeBase
     [GeneratedRegex(@"^\s*(?:mit|in|im|ohne|nach|für|zum|zur|auf|als|z\.\s?B|am\s+besten)(?!\p{L})", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex TellsHow();
 
-    [GeneratedRegex(@"(?<!\p{L})(?:z\.\s?B\.|zum\s+Beispiel|beispielsweise|bspw\.?|am\s+(?:besten|liebsten)|vorzugsweise|idealerweise|bevorzugt|gerne?|etwa|also|hier|sprich|d\.\s?h\.)\s*(?:\p{L}+\s+)?$",
+    /// <summary>"z.B. Kasseler", "vom Kasseler", "nach Kasseler Art".</summary>
+    [GeneratedRegex(@"(?<!\p{L})(?:z\.\s?B\.|zum\s+Beispiel|beispielsweise|bspw\.?|am\s+(?:besten|liebsten)|vorzugsweise|idealerweise|bevorzugt|gerne?|etwa|also|hier|sprich|d\.\s?h\.|vo[mn]|als|wie|typ|nach(?!\s+(?:geschmack|belieben|wunsch|bedarf))|sog\.|sogenannte[nmrs]?|genannt)(?!\p{L})\s*(?:\p{L}+\s+)?$",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex ForExample();
 
-    [GeneratedRegex(@"(?<!\p{L})(?:mit|samt|nebst|inkl\.?|inklusive|zu|in|im)\s", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    /// <summary>"in Scheiben geschnittener Kasseler": the shape of the cut.</summary>
+    [GeneratedRegex(@"^\s*(?:in|im)\s", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex InShape();
+
+    /// <summary>"Kasseler Art".</summary>
+    [GeneratedRegex(@"^[\s-]+Art(?!\p{L})", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex ArtBehind();
+
+    /// <summary>Between "mit" and its food: "etwas geräuchertem", "2 Scheiben", "Tiroler", but no noun of its own and no "vom".</summary>
+    private const string OnlyAdjectives =
+        @"(?:(?!(?i:scheiben|streifen|tranchen|w(?:ü|ue)rfeln?|st(?:ü|ue)cken?|h(?:ä|ae)lften|ganzen|knochen|schwarten?|fettr(?:a|ä)nder|oder)\s)(?:\p{Ll}[\p{L}-]*e[mnrs]?|\p{L}[\p{L}-]*er|etwas|viel|wenig|je|extra)\s+)*";
+
+    private const string Portion = @"(?:(?:ca\.\s*)?[\d½¼¾][\d½¼¾./-]*\s*)?(?:(?i:k?g|dag|EL|TL|scheiben?|tranchen?|streifen|st(?:ü|ue)ck|w(?:ü|ue)rfeln?)\s+)?";
+
+    private const string AddedWith = @"(?<!\p{L})(?i:mit|dazu|samt|nebst|inkl\.?|inklusive)\s+";
+
+    [GeneratedRegex(
+        $@"(?:{AddedWith}{OnlyAdjectives}{Portion}|(?<!\p{{L}})(?i:zu|in|im)\s+){OnlyAdjectives}$"
+        + $@"|(?:{AddedWith}|(?<!\p{{L}})(?i:in|im)\s+(?!(?i:scheiben|streifen|tranchen|w(?:ü|ue)rfeln?|st(?:ü|ue)cken?)\s))(?:(?!(?i:vo[mn]|als|wie|oder)\s)\S+\s+)+(?i:und|u\.|sowie|plus|[+&])\s+{Portion}{OnlyAdjectives}$"
+        + $@"|(?<!\p{{L}})(?i:für)\s+{OnlyAdjectives}(?i:beef\s+)?$",
+        RegexOptions.CultureInvariant)]
     private static partial Regex ComesWith();
+
+    /// <summary>"in dünne Scheiben Speck" of "in dünne Scheiben Speck gewickelt".</summary>
+    [GeneratedRegex(@"(?<!\p{L})in\s(?:\p{L}+\s+)*$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex WrappedInSlices();
+
+    [GeneratedRegex(@"^\s+(?:ein|um)?ge(?:wickelt|h(?:ü|ue)llt|schlagen)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex Wrapped();
+
+    /// <summary>"200 ml Fond vom Kalb".</summary>
+    [GeneratedRegex(@"(?:br(?:ü|ue)he|fond|sauce|so(?:ß|ss)e|schmalz|fett|knochen)\s+vo[mn]\s+(?:\p{L}+\s+)?$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex BrothOf();
+
+    /// <summary>"in Streifen oder vom Schwein".</summary>
+    [GeneratedRegex($@"(?:{FoodJoinerWords})\s+vo[mn]\s+(?:\p{{L}}+\s+)?$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex JoinedOrigin();
 
     private const string FoodJoinerWords = @"(?<!\p{L})(?:oder|od\.|und|u\.|sowie|plus|bzw\.?|beziehungsweise|statt|alternativ|ersatzweise|wahlweise)(?!\p{L})|[+/&]";
 
@@ -128,16 +251,49 @@ public sealed partial class KnowledgeBase
     [GeneratedRegex("speck|bacon", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex Bacon();
 
-    /// <summary>"1 Strauß Petersilie", "kleiner Strauß Thymian": a bunch of herbs, no ostrich.</summary>
-    [GeneratedRegex(@"(?:\d|½|(?<!\p{L})(?:ein|kleiner|gro(?:ß|ss)er|halber))\s*$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    [GeneratedRegex("speck|bacon|schinken|coppa|pancetta|guanciale|prosciutto", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex HamOrBacon();
+
+    [GeneratedRegex("^(?:speck|schinken)(?:w(?:ü|ue)rfel|streifen|scheiben)?$|^(?:roh|koch)schinken$|^bacon$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex PlainBacon();
+
+    [GeneratedRegex("^(?:schweine?)?schinken$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex PlainHam();
+
+    private const string PorkCut = @"(?:schweine?)?(?:schulter|keule|nacken|hals|r(?:ü|ue)cken|lende|filet|bauch|nuss|oberschale|unterschale|h(?:ü|ue)fte|kotelett)";
+
+    [GeneratedRegex($@"(?:(?<!\p{{L}})(?:aus\s+dem|vom|frische[nmrs]?)\s+|(?<!\p{{L}}){PorkCut}\s*(?:oder|bzw\.?|/)\s*)$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex FreshInFront();
+
+    [GeneratedRegex($@"^\s*(?:oder|bzw\.?|/)\s*{PorkCut}(?!\p{{L}})", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex OrACut();
+
+    [GeneratedRegex("^strau(?:ß|ss)$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex Ostrich();
+
+    [GeneratedRegex(@"(?:\d|½|(?<!\p{L})(?:einen?|kl(?:\.|einer)|gr(?:\.|o(?:ß|ss)er)|halber))\s*$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex Bunch();
 
+    /// <summary>The next word that is no adjective: "Strauß glatte Petersilie".</summary>
+    [GeneratedRegex(@"^\s+(?:\p{L}+e[nrs]?\s+)*?(?<word>\p{L}+)(?=\s*$|\s+(?!\p{L}+e[nrs]?\s))", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex WordBehind();
+
+    /// <summary>Products no list has to know as a meat.</summary>
     [GeneratedRegex("""
-        kass(?:e)?ler|rippli|sauerbraten|pastrami|bresaola|coppa|pancetta|guanciale|prosciutto|bacon|speck|schinken(?!braten|schnitzel|steak)
-        |wurst|w(?:ü|ue)rst|salami|jerky|biltong|b(?:ü|ue)ndnerfleisch|trockenfleisch|d(?:ö|oe)rrfleisch|selch|r(?:ä|ae)ucher|rauch
-        |p(?:ö|oe)kel|sur(?:braten|fleisch)|(?:corned|cured|smoked)-?beef
+        [ck]a(?:ss|ß)e?ler|rippli|sch(?:ä|ae|ü|ue)uf(?:ele?|eli|erl)|sch(?:ü|ue)fel[ei]|sauerbraten|pastrami|bresaola|cecina|mostbr(?:ö|oe)ckli|coppa|capocollo|lonz(?:a|ino)|culatello
+        |pancetta|guanciale|prosciutto|jerky|biltong|b(?:ü|ue)ndnerfleisch|(?:trocken|d(?:ö|oe)rr|rauch|r(?:ä|ae)ucher|selch|p(?:ö|oe)kel|sur)fleisch|surbraten
+        |^ge(?:selcht|r(?:ä|ae)uchert|p(?:ö|oe)kelt|surt)es$|^(?:corned|cured|smoked)(?:-?beef)?$|merguez|salsiccia|chorizo|cabanossi|landj(?:ä|ae)ger|mortadella|cervelat|schinkli
         """, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.IgnorePatternWhitespace)]
     private static partial Regex KeptProduct();
+
+    [GeneratedRegex("""
+        bacon|speck|schinken(?!braten|schnitzel|steak|gulasch)|wurst|w(?:ü|ue)rst|salami|selch|r(?:ä|ae)ucher|rauch|p(?:ö|oe)kel
+        """, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.IgnorePatternWhitespace)]
+    private static partial Regex KeptWordPart();
+
+    /// <summary>Only in a bracket, behind a comma it is a second food: "Rumpsteak, Lachs".</summary>
+    [GeneratedRegex("^(?:thunfisch|lachs|schwertfisch|heilbutt|tuna|salmon)(?:steaks?|filets?)?$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex FishSteak();
 
     /// <summary>"wilder Thymian" is no game.</summary>
     [GeneratedRegex("^wilde[mnrs]?$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
