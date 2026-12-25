@@ -24,6 +24,14 @@ value limit of everyone along), as soon as one price paid there is known, and a 
 comes near (three quarters). A tap opens who comes along and a bar per allowance; all rules, the links and "stop showing" are folded below. The "⋯" menu opens the
 same sheet at any time. No new page.
 
+- **Concepts:** the markets, the trip and the paid prices are the existing ones. A line keeps the market it was ticked
+  at (`ShoppingEntry.BoughtAt`), because the trip may have moved on. Who comes along is a choice of its own next to
+  "Today for": whoever eats does not always travel.
+- **Design system:** the people picker and guest stepper of "Today for", `ShareRow` for the allowances. New and in the
+  catalogue: `BorderScale` (a bar with two limits) and `FillRing` (a limit in one symbol).
+- **Architecture:** `Shopping/Abroad` in the web project, rules as data, the count is a pure function; one new
+  household file through the usual stores. No new kind of store, no network at runtime, so no ADR.
+
 ## Stages
 | Stage | What | State |
 |---|---|---|
@@ -35,13 +43,13 @@ same sheet at any time. No new page.
 | 5 | Is the trip worth it, holidays abroad, cold chain | open |
 
 ### 1. Allowances and the distance to the slip
-- **Country of a market** (`MarketCountry`): chain that exists in one country only, else postcode
-  plus coordinates, else unknown. **Home**: Switzerland for a Swiss app language or when at least half
+- **Country of a market** (`MarketCountry`): postcode and place first, a chain that exists in one country only is
+  the fallback, else unknown (nothing is shown). **Home**: Switzerland for a Swiss app language or when at least half
   of the favourite markets with a known country are there.
-- **What counts:** open and ticked lines of markets abroad; a line without a market belongs to the current
-  one. Meat is meat words or the meat counter without fish and game (the Swiss rule leaves game out). Soup stock is
+- **What counts:** open lines at a market abroad, a line without a market belongs to the current one, and ticked
+  lines at the market where they were ticked. Meat is meat words or the meat counter without fish and game (the Swiss rule leaves game out). Soup stock is
   not counted; whether ready meals count as "meat preparations" is not stated clearly by customs.
-  Lines without a weight are named, never guessed. "Above 10 kg" (a higher duty) is not shown.
+  Lines without a weight, or with a number the reading cannot place, are named, never guessed. "Above 10 kg" (a higher duty) is not shown.
 - **Who comes along:** the people of a running [shopping together](../features/shopping-together.md)
   are in the shop, so they count. Opening the list at home does not make anyone a traveller. Everyone
   else (children, people without a profile) is one tap in the sheet, remembered for the next trip.

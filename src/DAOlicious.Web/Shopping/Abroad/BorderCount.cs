@@ -127,10 +127,11 @@ public sealed record BorderCount(HomeRules Rules, IReadOnlyList<AllowanceUse> Us
 
         var known = favourites.Concat(trip).DistinctBy(m => m.Id).ToDictionary(m => m.Id, StringComparer.Ordinal);
         var current = trip.Count > 0 ? trip[0] : null;
-        // A ticked line crosses the border from where it was ticked, wherever the trip went on to; once the trip is over it is at home.
+        // A ticked line crosses the border from where it was ticked, wherever the trip went on to; once the
+        // trip is over it is at home.
         var bought = ShoppingList.Bought(entries)
             .Where(e => !e.Done || trip.Count > 0)
-            .Select(e => (Entry: e, Market: (e.Done ? e.BoughtAt : e.MarketId) is { } id && known.TryGetValue(id, out var market) ? market : e.Done ? null : current))
+            .Select(e => (Entry: e, Market: known.GetValueOrDefault((e.Done ? e.BoughtAt : e.MarketId) ?? "") ?? (e.Done ? null : current)))
             .Where(e => Abroad(e.Market, home))
             .ToList();
         if (bought.Count == 0 && !Abroad(current, home))

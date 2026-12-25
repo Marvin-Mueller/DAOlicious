@@ -103,6 +103,24 @@ public sealed class BorderPageTests : IDisposable
     }
 
     [Fact]
+    public async Task TheCountLine_KeepsThePriceOfWhatIsBoughtAtHome()
+    {
+        var client = _factory.CreateClient();
+        _list.ChooseTrip(German.Id);
+        _ = _list.AddOwn("Olivenöl");
+        _ = _list.AddOwn("Brot");
+        _list.AddTripStop(Swiss.Id);
+        _ = _list.SetLineMarket(ShoppingList.KeyOf("Brot"), Swiss.Id);
+        var prices = _factory.Services.GetRequiredService<ShoppingPriceStore>();
+        _ = prices.Note([("Olivenöl", "60")], German.Name, DateTimeOffset.UtcNow);
+        _ = prices.Note([("Brot", "4")], Swiss.Name, DateTimeOffset.UtcNow);
+
+        var page = System.Net.WebUtility.HtmlDecode(await client.GetStringAsync(Page));
+        Assert.Contains("mind. 60,00 €", page, StringComparison.Ordinal);
+        Assert.Matches("data-count-roll=\"shop-cost\">ca\\. 4,00<", page);
+    }
+
+    [Fact]
     public async Task HidingTheRow_CanBeUndone()
     {
         var client = _factory.CreateClient();
