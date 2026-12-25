@@ -1,5 +1,5 @@
 import { type BrowserContext, type Page } from '@playwright/test';
-import { test, expect, expectNoHorizontalScroll, afterPost, addOwnLine, unfoldTrip, tickLine } from './fixtures';
+import { test, expect, expectNoHorizontalScroll, afterPost, addOwnLine, unfoldTrip, tickLine, watchClosedSheets, closedSheetsSeen } from './fixtures';
 
 // Opening the app in a shop (js/in-store.js, docs/features/in-store.md): the list comes up with
 // that market chosen. On the fresh household and alone, because it saves a market and a trip. Its
@@ -154,16 +154,10 @@ test('The list opens from its stored page: with the page transition, and no clos
   await switchedOn(page);
   await page.goto('/shopping'); // stored by the service worker
   const app = await context.newPage();
+  await watchClosedSheets(app);
   await app.addInitScript(() => {
-    const seen = { sheets: [] as string[], moves: 0 };
+    const seen = { moves: 0 };
     Object.assign(window, { seenOpening: seen });
-    const look = () => {
-      for (const sheet of document.querySelectorAll('[popover]:not(:popover-open)')) {
-        if (getComputedStyle(sheet).display !== 'none') seen.sheets.push(sheet.id);
-      }
-      requestAnimationFrame(look);
-    };
-    requestAnimationFrame(look);
     const start = document.startViewTransition.bind(document);
     document.startViewTransition = (...args: Parameters<typeof start>) => {
       const transition = start(...args);
@@ -178,7 +172,8 @@ test('The list opens from its stored page: with the page transition, and no clos
   await expect(app).toHaveURL(/\/shopping$/);
   await expect(app.locator('.shop-item', { hasText: line })).toBeVisible();
   await app.waitForTimeout(500); // longer than a sheet takes to close
-  expect(await app.evaluate(() => (window as unknown as { seenOpening: unknown }).seenOpening)).toEqual({ sheets: [], moves: 1 });
+  expect(await closedSheetsSeen(app)).toEqual([]);
+  expect(await app.evaluate(() => (window as unknown as { seenOpening: unknown }).seenOpening)).toEqual({ moves: 1 });
 });
 
 // Which animations and transitions started on or in the element since it was watched.
@@ -218,6 +213,20 @@ for (const reducedMotion of ['no-preference', 'reduce'] as const) {
       await (shown ? expect(ask).toBeVisible() : expect(ask).toBeHidden());
       await watchMotion(page, '[data-in-store-ask]');
     }
+
+    // Halfway through its fade it still has its place, so the list below does not jump up before.
+    if (!still) return;
+    await ask.evaluate(el => { el.hidden = false; });
+    await expect(ask).toHaveCSS('opacity', '1');
+    const full = (await ask.boundingBox())!.height;
+    const half = await ask.evaluate(el => {
+      el.hidden = true;
+      for (const a of el.getAnimations()) { a.pause(); a.currentTime = 50; }
+      return { height: el.getBoundingClientRect().height, opacity: Number(getComputedStyle(el).opacity) };
+    });
+    expect(half.height).toBe(full);
+    expect(half.opacity).toBeGreaterThan(0);
+    expect(half.opacity).toBeLessThan(1);
   });
 }
 

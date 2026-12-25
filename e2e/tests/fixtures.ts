@@ -215,3 +215,17 @@ export async function expectTourSpotOn(page: Page, target: Locator) {
     return spot && box ? Math.max(Math.abs(spot.x + 6 - box.x), Math.abs(spot.y + 6 - box.y), Math.abs(spot.height - 12 - box.height)) : Infinity;
   }).toBeLessThanOrEqual(2);
 }
+
+/** Notes in every frame which closed sheets are drawn, for a page that is still to be opened. */
+export const watchClosedSheets = (page: Page) => page.addInitScript(() => {
+  const seen = new Set<string>();
+  Object.assign(window, { closedSheets: seen });
+  const look = () => {
+    for (const el of document.querySelectorAll('[popover]:not(:popover-open)')) {
+      if (getComputedStyle(el).display !== 'none') seen.add(`${location.pathname} ${el.id || el.className}`);
+    }
+    requestAnimationFrame(look);
+  };
+  requestAnimationFrame(look);
+});
+export const closedSheetsSeen = (page: Page) => page.evaluate(() => [...(window as unknown as { closedSheets: Set<string> }).closedSheets]);
