@@ -258,7 +258,7 @@ public sealed partial class TraitMatcher
     /// and plain sides. A word missing here only keeps the meat.
     /// </summary>
     [GeneratedRegex(
-        @"\A(?:(?:k?g|mg|m?l|[cd]l|el|tl|ca|etwa|circa|evtl|je|a|x|stk|st|gr|pck|pkg|pkt)|(?:gramm|kilo|liter|essloeffel|teeloeffel|stueck|scheibe|packung|paeckchen|paket|beutel|dose|glas|becher|bund|handvoll|portion|person|streifen|wuerfel|ring|hand|kind)(?:chen|er|en|e|n|s)?"
+        @"\A(?:(?:k?g|mg|m?l|[cd]l|el|tl|ca|etwa|circa|evtl|je|a|x|stk|st|gr|pck|pkg|pkt)|(?:gramm|kilo|liter|essloeffel|teeloeffel|stueck|scheibe|packung|paeckchen|paket|beutel|dose|buechse|glas|becher|bund|handvoll|portion|person|streifen|wuerfel|ring|hand|kind)(?:chen|er|en|e|n|s)?"
         + @"|mit|in|im|und|oder|sowie|plus|etwas|wenig|viel|ein(?:e[mnrs]?)?|d(?:er|ie|as|em|en)|nicht|zu|sehr|gut|dazu|trocken|bereits|am"
         + @"|(?:grill|brat|rost|curry|knack|weiss|brueh|koch|mini|cocktail|party|wiener|frankfurter|nuernberger|thueringer|pulled|crispy|knusper)s?"
         + @"|(?:vegan|vegetarisch|pflanzlich|fleischlos|veggie|bio|gross|klein|fein|grob|dick|duenn|lang|kurz|frisch|warm|kalt|heiss|roh|fertig|fest|weich|zart|scharf|mild|wuerzig|knusprig|kross|goldbraun|saftig|lecker|hausgemacht|selbstgemacht|natur|klassisch|tk|tiefgekuehlt|optional|laktosefrei|glutenfrei)(?:e[mnrs]?)?"
@@ -280,7 +280,7 @@ public sealed partial class TraitMatcher
     /// Where a product comes from or who makes it, never an animal. A compound counts by its last part ("<b>Back</b>ofen").
     /// </summary>
     [GeneratedRegex(
-        @"\A(?!(?:[a-z]*(?:metzger|fleischer|schlacht|jaeger|rind))|wild)(?:[a-z]*(?:grill|rost|blech|block|stueck|spiess|ofen|pfanne|wok|topf|fryer|fritteuse|mikrowelle|toaster|raeucherkammer|rauch|vortag|glas|dose|packung|beutel|becher|kuehlregal|kuehltheke|kuehlschrank|kuehlung|kuehlfach|gefrierfach|gefrierschrank|truhe|tiefkuehler|tiefkuehlung|vorrat|bauernhof|biohof|biobauern?|markt|laden|regal|abteilung|anbau|landwirtschaft|region|reformhaus|discounter|herstellung|manufaktur)"
+        @"\A(?!(?:[a-z]*(?:metzger|fleischer|schlacht|jaeger|rind))|wild)(?:[a-z]*(?:grill|rost|blech|block|stueck|spiess|ofen|pfanne|wok|topf|fryer|fritteuse|mikrowelle|toaster|raeucherkammer|rauch|vortag|glas|dose|buechse|packung|beutel|becher|kuehlregal|kuehltheke|kuehlschrank|kuehlung|kuehlfach|gefrierfach|gefrierschrank|truhe|tiefkuehler|tiefkuehlung|vorrat|bauernhof|biohof|biobauern?|markt|laden|regal|abteilung|anbau|landwirtschaft|region|reformhaus|discounter|herstellung|manufaktur)"
         + @"|bauern?|tk|hand|gestern|heute|pflanzen|pflanzlich[a-z]*"
         + @"|deutschland|oesterreich|schweiz|italien|frankreich|spanien|holland|niederlanden|belgien|england|daenemark|schweden|polen|europa|eu|norwegen|finnland|island|irland|schottland|grossbritannien|portugal|griechenland|tuerkei|ungarn|tschechien|slowakei|slowenien|kroatien|serbien|rumaenien|bulgarien|ukraine|estland|lettland|litauen|luxemburg|liechtenstein|bayern|tirol|suedtirol|allgaeu|schwarzwald|taiwan|korea|suedkorea|vietnam|indonesien|indien|israel|kanada|brasilien|mexiko|argentinien|australien|neuseeland|asien|china|japan|thailand|usa"
         + @"|taifun|ruegenwalder|alnatura|dmbio|dm|like meat|garden gourmet|beyond|veganz|vivera|lord of tofu|tofutown|viana|wheaty|topas|soto|berief|endori|greenforce|heura|hilcona|iglo|veggyness|vantastic|the vegetarian butcher"

@@ -18,7 +18,7 @@ internal static partial class WrittenAmount
 
     private const string Unit =
         $"(?:{Weight}|el|tl|kl|essl|teel|(?:ess|tee|kaffee)?loffel|prisen?|msp|messerspitzen?|zehen?|stucke?|stk|st|bund"
-        + "|dosen?|glas|glaser|becher|tassen?|packchen|pck|pkg|packung|beutel|scheiben?|handvoll|spritzer|schuss|tropfen|knollen?)";
+        + "|dosen?|bu(?:e)?chsen?|glas|glaser|becher|tassen?|packchen|pck|pkg|packung|beutel|scheiben?|handvoll|spritzer|schuss|tropfen|knollen?)";
 
     /// <summary>A new part behind the food with up to two words of degree, but not "in dicke Scheiben".</summary>
     private const string PartStart = @"(?:^[a-z-]+\s+|[,;(]\s*|\s[-–—]\s+)(?:(?!(?:in|fur|nicht|mittler[a-z]*)\b)[a-z]+\.?\s+){0,2}";
