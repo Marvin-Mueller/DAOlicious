@@ -50,7 +50,8 @@ function repeatedTexts(sheetId) {
     await page.goto(baseUrl + '/');
     const recipe = await page.locator('a[href^="/recipe/"]').first().getAttribute('href').catch(() => null);
     paths = ['/', ...(recipe ? [recipe, `${recipe}/cook`] : []), '/week', '/shopping', '/shopping/pantry', '/shopping/markets',
-      '/eating-out', '/diary', '/cookbook', '/import', '/profile', '/help'];
+      '/eating-out', '/eating-out/menu', '/eating-out/restaurants', '/diary', '/diary/report', '/week/menu', '/cookbook', '/import',
+      '/profile', '/profile/areas', '/profile/person/standard', '/help', '/design'];
   }
 
   const report = async (label, sheetId) => {

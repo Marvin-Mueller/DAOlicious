@@ -1943,6 +1943,7 @@
   "Shopping.Item.ProductPlaceholder": "p. ej. marca y envase",
   "Shopping.Item.Market": "Supermercado",
   "Shopping.Item.AnyMarket": "En cualquier supermercado",
+  "Shopping.Item.Save": "Guardar producto",
   "Shopping.Product.Line": "Nuestro producto: {0}",
   "Shopping.Product.LineAt": "Nuestro producto en {1}: {0}",
   "Shopping.Move.Remembered": "Recordado: la próxima vez vuelve a {0}.",
