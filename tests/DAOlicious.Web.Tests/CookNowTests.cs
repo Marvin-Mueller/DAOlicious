@@ -179,6 +179,20 @@ public sealed class CookNowTests : IDisposable
     }
 
     [Fact]
+    public async Task The_start_page_offers_only_what_was_cooked_last()
+    {
+        var now = DateTimeOffset.UtcNow;
+        _ = _store.Start(Cooking() with { Id = "newer", Device = "one", SeenAt = now }, now);
+        _ = _store.Start(Cooking() with { Id = "older", Device = "two", SeenAt = now.AddMinutes(-20) }, now);
+        using var tablet = Device();
+
+        var page = await Page(tablet, "/");
+
+        Assert.Equal(2, page.Split("data-cook-take").Length);
+        Assert.Contains("value=\"newer\"", page, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task A_cooking_that_is_over_leads_to_the_start_page()
     {
         using var tablet = Device();

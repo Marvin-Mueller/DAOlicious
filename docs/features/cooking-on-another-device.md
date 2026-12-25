@@ -11,7 +11,9 @@ worktop. A second device used to open the recipe at the beginning, without the t
    small card (`CookMoveCard.razor`): the dish, what it is being cooked on, a bell when timers
    run there, and an arrow. It stands on the start page, which is live and so shows it by itself,
    and on the first screen of that recipe's cooking mode. No code, no pairing, no setting. The
-   device that cooks sees the card on its start page too, as the way back to the step.
+   device that cooks sees the card on its start page too, as the way back to the step. The start
+   page shows one card at most, for what was cooked last; any other recipe on the stove offers
+   itself on its own cooking page.
 2. **One tap goes on there**: same step, same ticks, same timers, for the same people ("Today
    for" and its guests move along). With another language, whose steps are cut into other screens,
    it opens the recipe's step.

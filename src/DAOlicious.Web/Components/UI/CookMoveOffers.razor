@@ -5,35 +5,37 @@
 @inject IRecipeQuery Recipes
 @inject RecipeExtrasStore Extras
 @inject TimeProvider Time
-@* What is being cooked right now, on the start page: the way to go on here. It comes and goes by
-   itself, the start page is a live page. *@
-@foreach (var (cooking, title, image) in _offers)
+@* What was cooked last, on the start page: the way to go on here. One card at most, any other
+   recipe on the stove offers itself on its own cooking page. It comes and goes by itself, the
+   start page is a live page. *@
+@if (_offer is var (cooking, title, image))
 {
     <CookMoveCard @key="cooking.Id" Cooking="cooking" Title="@title" Image="@image" Join />
 }
 
 @code {
-    private List<(CookNow Cooking, string Title, string? Image)> _offers = [];
+    private (CookNow Cooking, string Title, string? Image)? _offer;
 
     protected override void OnParametersSet()
     {
-        _offers = [];
+        _offer = null;
         var now = Time.GetUtcNow();
         // While two cook a recipe together, <CookTogetherJoin> leads there.
         var together = Together.Running(now)?.RecipeId;
-        foreach (var cooking in Store.Running(now).Where(c => c.RecipeId != together))
+        try
         {
-            try
+            foreach (var cooking in Store.Running(now).Where(c => c.RecipeId != together).OrderByDescending(c => c.SeenAt))
             {
                 if (Recipes.GetById(cooking.RecipeId, T.Language.Content) is { } recipe)
                 {
-                    _offers.Add((cooking, recipe.Title, RecipeImage.For(recipe.ImagePath, Extras.Get(recipe.Id))));
+                    _offer = (cooking, recipe.Title, RecipeImage.For(recipe.ImagePath, Extras.Get(recipe.Id)));
+                    return;
                 }
             }
-            catch (System.Data.Common.DbException)
-            {
-                return; // the list below says that the recipes cannot be read
-            }
+        }
+        catch (System.Data.Common.DbException)
+        {
+            // the list below says that the recipes cannot be read
         }
     }
 }

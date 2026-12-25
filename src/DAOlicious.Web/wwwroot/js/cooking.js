@@ -437,10 +437,10 @@
         for (const t of list) {
             if (t.rung || Date.now() < t.end) continue;
             const quiet = t.clock || elsewhere.has(t.id); // the Clock app rings, or the native app's notification
+            showFinish(t); // also where it may not sound yet
             if (!quiet && !mayRing()) continue;
             t.rung = true;
             changed = true;
-            showFinish(t);
             if (!quiet) ringOut(t);
         }
         if (changed) writeTimers(list);
