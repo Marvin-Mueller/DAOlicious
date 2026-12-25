@@ -5,7 +5,7 @@ namespace DAOlicious.Web.EatingOut;
 /// <summary>
 /// The foods people wrote down themselves ("not tolerated" and disliked), as a host needs them compared
 /// (docs/features/host-guide.md). Wider than <see cref="TasteRule"/> and the verdict, which the household's
-/// own lists use: any language of the app, lists typed as one entry, and a word at the start or end of a longer one. On the
+/// own lists use: any language of the app, lists typed as one entry, and a word anywhere in a longer one. On the
 /// host's page a dish too few does no harm; a dish with a food from the list above it does.
 /// </summary>
 /// <param name="entries">The entries as typed.</param>
@@ -23,10 +23,21 @@ internal sealed class OwnWords(IEnumerable<string> entries)
     /// <summary>German plural endings, and none.</summary>
     private static readonly string[] PluralEndings = ["", "en", "n", "e", "s"];
 
-    private static readonly string[] EggParts = ["eigelb", "eiwei", "eiklar", "eidotter", "eischnee"];
+    /// <summary>How a food is prepared says nothing about which food is meant: "rohe Zwiebeln".</summary>
+    private static readonly string[] States =
+        ["roh", "rohe", "roher", "rohes", "rohen", "frisch", "frische", "frischer", "frisches", "frischen", "raw", "fresh", "crudo", "cruda", "crudos", "crudas"];
 
-    /// <summary>A food this long counts as the start of a longer word.</summary>
-    private const int MinStart = 4;
+    /// <summary>"Ei" is too short to look for inside a word ("Eisbergsalat"), so its words are named.</summary>
+    private static readonly string[] EggStarts = ["eier", "eigelb", "eiwei", "eiklar", "eidotter", "eischnee"];
+
+    /// <inheritdoc cref="EggStarts"/>
+    private static readonly string[] EggEnds = ["vollei", "huhnerei", "wachtelei", "ruhrei", "spiegelei"];
+
+    /// <summary>A food this long counts inside a longer word.</summary>
+    private const int MinInside = 4;
+
+    /// <summary>Shorter, but clear at the end of a word ("hazelnut").</summary>
+    private const string Nut = "nut";
 
     /// <summary>What a person may have typed for fish in general.</summary>
     private static readonly string[] Fish = ["fisch", "fish", "pescado"];
@@ -48,40 +59,54 @@ internal sealed class OwnWords(IEnumerable<string> entries)
         });
 
     private static IEnumerable<string> FoodsOf(string entry) =>
-        entry.Split(ListSeparators, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Select(WithoutQuantifier);
+        entry.Split(ListSeparators, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            .Select(food => WithoutFirst(WithoutFirst(WithoutNote(food), Quantifiers), States))
+            .Where(food => food.Length > 0);
 
-    private static string WithoutQuantifier(string food) =>
-        food.Split(' ', 2) is [var first, var rest] && Quantifiers.Contains(first, StringComparer.OrdinalIgnoreCase) ? rest : food;
+    /// <summary>"Champignons (roh)" is the food in front of the bracket.</summary>
+    private static string WithoutNote(string food) => food.Split('(')[0].Trim() is { Length: > 0 } plain ? plain : food.Trim('(', ')', ' ');
+
+    private static string WithoutFirst(string food, string[] words) =>
+        food.Split(' ', 2) is [var first, var rest] && words.Contains(first, StringComparer.OrdinalIgnoreCase) ? rest : food;
 
     private static string[] Parts(string name) => name.Split(NameSeparators, StringSplitOptions.RemoveEmptyEntries);
 
-    /// <summary>
-    /// Whether the parts of a food stand in the name side by side, each in singular or plural, or as the
-    /// start or end of a compound ("Kokos" in "Kokosmilch", "milk" in "buttermilk").
-    /// </summary>
+    /// <summary>Whether the parts of a food stand in the name side by side, each alone or inside a longer word.</summary>
     private static bool HasRun(string[] name, string[] food) =>
         food.Length > 0 && Enumerable.Range(0, Math.Max(0, name.Length - food.Length + 1))
             .Any(start => food.Index().All(part => Meets(part.Item, name[start + part.Index])));
 
     private static bool Meets(string part, string word) =>
-        TasteRule.Matches(part, word) || TasteRule.MatchesTranslated(part, word) || Starts(part, word);
+        TasteRule.Matches(part, word) || TasteRule.MatchesTranslated(part, word) || IsInside(part, word);
 
     /// <summary>
-    /// "Erdnüsse" starts "Erdnussöl", so plural endings and umlauts are taken off. Short words only
-    /// count whole ("Ei" is not in "Eisbergsalat"), but the parts of an egg are named.
+    /// "Kirsche" is in "Sauerkirschen" and "Nüsse" in "Walnusskerne": umlauts and plural endings are
+    /// taken off, then the stem counts anywhere in the word.
     /// </summary>
-    private static bool Starts(string part, string word)
+    private static bool IsInside(string part, string word)
     {
         var (food, name) = TasteRule.CompoundKeys(part, word);
-        (food, name) = (WithoutUmlauts(food), WithoutUmlauts(name));
-        return Stems(food).Any(stem => name.StartsWith(stem, StringComparison.Ordinal))
-            || (food is "ei" or "eier" && EggParts.Any(egg => name.StartsWith(egg, StringComparison.Ordinal)));
+        (food, name) = (Plain(food), Plain(name));
+        return food switch
+        {
+            "ei" or "eier" => name is "ei" || EggStarts.Any(egg => name.StartsWith(egg, StringComparison.Ordinal))
+                || EggEnds.Any(egg => name.EndsWith(egg, StringComparison.Ordinal)),
+            Nut or "nuts" => name.EndsWith(Nut, StringComparison.Ordinal) || name.EndsWith("nuts", StringComparison.Ordinal),
+            // The one common food that only sounds like it holds the other.
+            "reis" when name.StartsWith("preiselbeer", StringComparison.Ordinal) => false,
+            _ => name == food || Stems(food).Any(stem => name.Contains(stem, StringComparison.Ordinal)),
+        };
     }
 
     private static IEnumerable<string> Stems(string food) =>
         PluralEndings.Where(ending => food.EndsWith(ending, StringComparison.Ordinal))
             .Select(ending => food[..^ending.Length])
-            .Where(stem => stem.Length >= MinStart);
+            .Where(stem => stem.Length >= MinInside);
 
-    private static string WithoutUmlauts(string text) => text.Replace('ä', 'a').Replace('ö', 'o').Replace('ü', 'u');
+    /// <summary>Without umlauts, and the Spanish plural of "nuez" and "pez" in the singular.</summary>
+    private static string Plain(string text)
+    {
+        var plain = text.Replace('ä', 'a').Replace('ö', 'o').Replace('ü', 'u');
+        return plain.EndsWith("eces", StringComparison.Ordinal) ? plain[..^3] + "z" : plain;
+    }
 }

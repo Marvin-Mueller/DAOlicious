@@ -14,7 +14,8 @@ namespace DAOlicious.Web.EatingOut;
 /// <param name="TokenHash">SHA-256 of the link token (base64url).</param>
 /// <param name="Day">Day of the meal, the last day the link works (household's local date).</param>
 /// <param name="People">Ids of the people the host cooks for.</param>
-public sealed record HostGuideLink(string Id, string TokenHash, DateOnly Day, IReadOnlyList<string> People)
+/// <param name="Checks">How many ingredient lists were checked over this link.</param>
+public sealed record HostGuideLink(string Id, string TokenHash, DateOnly Day, IReadOnlyList<string> People, int Checks = 0)
 {
     /// <summary>True until the day of the meal is over.</summary>
     public bool IsOpen(DateOnly today) => Day >= today;
@@ -34,6 +35,9 @@ public sealed class HostGuideStore(HouseholdFolder household)
 
     /// <summary>How far ahead the meal can be, and so how long a link can live (days).</summary>
     public const int MaxDaysAhead = 60;
+
+    /// <summary>Lists one link can have checked: each starts a process on the one small machine.</summary>
+    public const int MaxChecks = 100;
 
     private readonly Lock _gate = household.Gate;
     private readonly JsonListFile<HostGuideLink> _file = household.ListFile<HostGuideLink>(FileName);
@@ -87,6 +91,24 @@ public sealed class HostGuideStore(HouseholdFolder household)
 
         var hash = Encoding.ASCII.GetBytes(GuestInviteStore.Hash(token));
         return Open(today).FirstOrDefault(l => CryptographicOperations.FixedTimeEquals(Encoding.ASCII.GetBytes(l.TokenHash), hash));
+    }
+
+    /// <summary>Counts one checked list; false when the link has used up <see cref="MaxChecks"/>.</summary>
+    public bool TakeCheck(string id)
+    {
+        lock (_gate)
+        {
+            var all = Load();
+            var at = all.FindIndex(l => l.Id == id);
+            if (at < 0 || all[at].Checks >= MaxChecks)
+            {
+                return false;
+            }
+
+            all[at] = all[at] with { Checks = all[at].Checks + 1 };
+            _file.Save(all);
+            return true;
+        }
     }
 
     /// <summary>Ends a link at once: it is deleted, so nothing can bring it back.</summary>

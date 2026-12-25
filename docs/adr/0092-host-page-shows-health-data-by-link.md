@@ -32,14 +32,19 @@ links and shopping words.
 5. **Dishes are links.** A title, the time, the website and our own changes; never the recipe's
    text or photo.
 6. **No trace.** `no-store`, `noindex`, `no-referrer`, no view log.
-
 7. **Household members only.** A guest of a meal answered for this household alone and is never on a
    link.
+8. **The host can type, nothing is kept.** The page checks a food, a dish or an ingredient list. A
+   list is rated by our own rules in a local process, never by a paid service, at most 100 per
+   link and 60 lines each. It never becomes a recipe and is deleted after about two hours (at the
+   next check or start).
 
 The person who makes the link reads in the sheet what it shows and to whom.
 
 ## Consequences
 - What a host has read or copied cannot be taken back. The sheet and the privacy page say so in
   plain words, and points 1 and 2 keep small what a leaked link gives away.
+- Whoever has the link can ask about foods one by one and learn what the folded list says anyway,
+  and which dishes with a web source the household has stored under a title.
 - The rejected diary link stays rejected: it names a person and lasts as a record.
 - A further page of this kind needs its own decision.

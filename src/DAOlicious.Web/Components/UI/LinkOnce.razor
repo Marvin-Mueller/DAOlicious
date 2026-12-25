@@ -1,5 +1,6 @@
 @* A private link shown once after making it (guests, host): only its hash is stored. Read-only field,
    what to know about it, share and copy. data-live-hold: a live refresh would render the page without it. *@
+<Notice Kind="success">@T["Guests.Link.Made"]</Notice>
 <label for="@Id" class="field__label">@Label</label>
 <input id="@Id" class="input access-secret" data-live-hold readonly value="@Url" data-testid="@TestId" />
 @ChildContent

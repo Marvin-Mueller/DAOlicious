@@ -38,6 +38,9 @@ public interface IImportJobScheduler
     /// <summary>Queues picking a print design for a description (<see cref="DraftStore.CreateDesign"/>).</summary>
     ImportJob EnqueueDesignMenu(string draftId);
 
+    /// <summary>Queues rating the list a host typed (<see cref="DraftStore.CreateHostListAsync"/>).</summary>
+    ImportJob EnqueueHostList(string draftId);
+
     /// <summary>Queues rating and storing a checked draft.</summary>
     ImportJob EnqueueSaveDraft(string draftId);
 

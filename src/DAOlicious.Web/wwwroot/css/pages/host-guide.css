@@ -39,3 +39,36 @@
 }
 
 .host__tips li:last-child { border-bottom: 0; }
+
+.host__check {
+    display: grid;
+    gap: var(--space-3);
+}
+
+/* Grows with a pasted list, where the browser can. */
+.host__field {
+    field-sizing: content;
+    min-height: var(--tap-min);
+    max-height: 50vh;
+    padding-block: var(--space-3);
+    border-radius: var(--radius-card);
+    resize: none;
+}
+
+.host__traces {
+    display: flex;
+    gap: var(--space-2);
+    margin-top: var(--space-4);
+    color: var(--color-stop);
+}
+
+.host__traces .icon { flex: none; width: 1.25rem; height: 1.25rem; }
+
+.host__answer {
+    display: grid;
+    gap: var(--space-2);
+    margin-top: var(--space-4);
+}
+
+.host__answer .host__changes { padding-bottom: 0; }
+.host__answer a .icon { width: 1rem; height: 1rem; }

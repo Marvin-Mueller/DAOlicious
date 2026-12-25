@@ -2,13 +2,16 @@
 @layout AuthLayout
 @attribute [Microsoft.AspNetCore.Authorization.AllowAnonymous]
 @using DAOlicious.Data
+@using DAOlicious.Domain
 @using DAOlicious.Web.EatingOut
 @using DAOlicious.Web.Guests
 @using DAOlicious.Web.Household
+@using DAOlicious.Web.Import
 @using DAOlicious.Web.Planning
 @using DAOlicious.Web.Recipes
 @inject HouseholdRegistry Households
 @inject AudienceResolver Audiences
+@inject IImportJobScheduler Jobs
 
 @* For whoever cooks for the household (docs/features/host-guide.md, ADR 0092): open without an
    account, so it names nobody, says nothing of who has what, and its title and head stay neutral
@@ -35,46 +38,78 @@ else
         <p class="page-subtitle">@PlanDates.Relative(day, Audiences.Today(), T)</p>
     </header>
 
-    @if (_avoid.Count + _own.Count > 0)
+    <section id="@HostGuideEndpoints.CheckAnchor" class="section" aria-labelledby="host-check">
+        <h2 id="host-check" class="section__title">@T["Host.Check"]</h2>
+        <form method="post" data-enhance action="@($"{HostGuideEndpoints.PageUrl(Token)}/check")" class="host__check">
+            <AntiforgeryToken />
+            <textarea name="text" class="input host__field" rows="1" maxlength="@HostCheck.MaxText" required
+                      aria-labelledby="host-check" placeholder="@T["Host.Check.Placeholder"]">@Name</textarea>
+            <button type="submit" class="btn btn--primary">@T["Host.Check.Button"]</button>
+        </form>
+        <div aria-live="polite" data-autorefresh="@(_waiting ? "2000" : null)">
+            @if (_waiting)
+            {
+                <p class="hint">@T["Host.Check.Waiting"]</p>
+                <noscript><p><a href="">@T["Status.Reload"]</a></p></noscript>
+            }
+            else if (_problem is { } problem)
+            {
+                <Notice Kind="info">@problem</Notice>
+            }
+            else if (_answers.Count > 0 && _traces.Count > 0)
+            {
+                @* An allergy: whoever only uses the field must not miss it. *@
+                <p class="host__traces"><Icon Name="alert" /><strong>@T["Host.Traces", string.Join(", ", _traces)]</strong></p>
+            }
+            @foreach (var answer in _answers)
+            {
+                <div class="verdict-panel verdict-panel--@VerdictText.Tone(answer.Verdict) host__answer">
+                    <VerdictBadge Verdict="answer.Verdict" Uncertain="answer.Unchecked" />
+                    @if (answer.Source is { } source)
+                    {
+                        <a href="@source.OriginalString" target="_blank" rel="noopener noreferrer">@answer.Title <Icon Name="external" /></a>
+                    }
+                    else if (answer.Title is { } title)
+                    {
+                        <p>@title</p>
+                    }
+                    <HostChanges Changes="answer.Changes" Fresh="answer.Fresh" Open="answer.Open" NoWay="answer.Verdict == Verdict.Red" />
+                </div>
+            }
+        </div>
+    </section>
+
+    @if (_avoid.Count + _own.Count + _dislikes.Count > 0)
     {
-        <section class="allergy-card" aria-labelledby="host-avoid">
-            <h2 id="host-avoid" class="allergy-card__title">@T["Host.Avoid"]</h2>
-            <ul class="allergy-card__list">
+        <details class="label-words">
+            <summary class="label-words__summary"><Icon Name="shield" /><span>@T["Host.Avoid"]</span><Icon Name="chevron-down" /></summary>
+            <ul class="host__tips">
                 @foreach (var line in _avoid)
                 {
                     <li>
                         @line.Text
                         @if (line.Traces is { } traces)
                         {
-                            <strong class="allergy-card__traces">@traces</strong>
+                            <strong>@traces</strong>
                         }
                     </li>
                 }
-                @foreach (var word in _own)
+                @if (_own.Count > 0)
                 {
-                    <li>@word</li>
+                    <li>@string.Join(", ", _own)</li>
+                }
+                @if (_dislikes.Count > 0)
+                {
+                    <li><strong>@T["Host.Dislikes"]</strong> @string.Join(", ", _dislikes)</li>
                 }
             </ul>
-        </section>
-    }
-
-    @if (_dislikes.Count > 0)
-    {
-        <section class="section" aria-labelledby="host-dislikes">
-            <h2 id="host-dislikes" class="section__title">@T["Host.Dislikes"]</h2>
-            <ul class="label-words__tags" role="list">
-                @foreach (var word in _dislikes)
-                {
-                    <li class="word-tag">@word</li>
-                }
-            </ul>
-        </section>
+        </details>
     }
 
     @if (_courses.Count > 0)
     {
-        <section class="section" aria-labelledby="host-dishes">
-            <h2 id="host-dishes" class="section__title">@T["Host.Dishes"]</h2>
+        <details class="label-words">
+            <summary class="label-words__summary"><Icon Name="book" /><span>@T["Host.Dishes"]</span><Icon Name="chevron-down" /></summary>
             @foreach (var course in _courses)
             {
                 <h3 class="host__course">@CourseName(course.Course)</h3>
@@ -95,43 +130,25 @@ else
                                 </span>
                                 <Icon Name="external" Class="row__chevron" />
                             </a>
-                            @if (dish.Changes.Count > 0)
-                            {
-                                <ul class="host__changes" aria-label="@T["Host.Changes"]">
-                                    @foreach (var change in dish.Changes)
-                                    {
-                                        <li>
-                                            <span class="host__from">@change.From</span>
-                                            <Icon Name="chevron-right" />
-                                            <span>
-                                                <strong>@(change.To ?? (change.CheckLabel ? T["Why.Short.Label"] : T["Why.Short.Omit"]))</strong>
-                                                @if (change.Product is { } product)
-                                                {
-                                                    <span class="host__product"><span class="visually-hidden">@T["Shopping.ProductHint"]</span>@product</span>
-                                                }
-                                            </span>
-                                        </li>
-                                    }
-                                </ul>
-                            }
+                            <HostChanges Changes="dish.Changes" />
                         </li>
                     }
                 </ul>
             }
-        </section>
+        </details>
     }
 
     @if (_tips.Count > 0)
     {
-        <section class="section" aria-labelledby="host-tips">
-            <h2 id="host-tips" class="section__title">@T["Host.Tips"]</h2>
+        <details class="label-words">
+            <summary class="label-words__summary"><Icon Name="info" /><span>@T["Host.Tips"]</span><Icon Name="chevron-down" /></summary>
             <ul class="host__tips">
                 @foreach (var tip in _tips)
                 {
                     <li>@tip</li>
                 }
             </ul>
-        </section>
+        </details>
     }
 
     <CardLabelWords Party="_party" Language="_language" />
@@ -145,6 +162,15 @@ else
     /// <summary>The secret of the link.</summary>
     [Parameter] public string Token { get; set; } = "";
 
+    /// <summary>The food or dish to check.</summary>
+    [SupplyParameterFromQuery(Name = HostGuideEndpoints.NameParam)] private string? Name { get; set; }
+
+    /// <summary>The job that rates a typed list.</summary>
+    [SupplyParameterFromQuery(Name = HostGuideEndpoints.ListParam)] private string? List { get; set; }
+
+    /// <summary>Why a list was not taken.</summary>
+    [SupplyParameterFromQuery(Name = HostGuideEndpoints.ProblemParam)] private string? Problem { get; set; }
+
     [CascadingParameter] private HttpContext? HttpContext { get; set; }
 
     private DateOnly? _day;
@@ -155,6 +181,10 @@ else
     private IReadOnlyList<string> _dislikes = [];
     private IReadOnlyList<string> _tips = [];
     private IReadOnlyList<HostCourse> _courses = [];
+    private IReadOnlyList<HostAnswer> _answers = [];
+    private IReadOnlyList<string> _traces = [];
+    private bool _waiting;
+    private string? _problem;
 
     protected override void OnParametersSet()
     {
@@ -173,11 +203,8 @@ else
         }
 
         HouseholdRegistry.Pin(ctx, household);
-        var stored = ctx.RequestServices.GetRequiredService<ProfileStore>().GetAll();
-        var people = stored.Where(p => link.People.Contains(p.Id) && HostGuide.MayBeShown(p)).ToList();
-        if (people.Count < link.People.Count)
+        if (HostGuide.PeopleOf(link, ctx.RequestServices.GetRequiredService<ProfileStore>()) is not { } people)
         {
-            // Someone was deleted: a page without their part would call things fine that may not be.
             return;
         }
 
@@ -185,12 +212,44 @@ else
         _party = [.. people.Select(p => p.Settings)];
         _language = AllergyCardTemplates.Shared.Pick(null, T.Language.BaseLanguage);
         _avoid = [.. KitchenCard.For(_party, _language).Avoid];
+        _traces = [.. AllergyCard.Compose(_party).Where(i => i.TracesToo).Select(i => T[$"Trait.{i.Key["avoid.trait.".Length..]}"])];
         _own = HostGuide.Words(people.Select(p => p.Settings.NotTolerated));
         _dislikes = HostGuide.Words(people.Select(p => p.Dislikes));
         _tips = [.. HostGuide.Tips(people).Select(Tip)];
         _courses = HostGuide.Dishes(
             ctx.RequestServices.GetRequiredService<IRecipeQuery>(),
             ctx.RequestServices.GetRequiredService<RecipeExtrasStore>().GetAll(), people, T, link.Id);
+        Answer(ctx.RequestServices, household, people);
+    }
+
+    private void Answer(IServiceProvider services, HouseholdStores household, IReadOnlyList<PersonProfile> people)
+    {
+        (_answers, _waiting, _problem) = ([], false, null);
+        if (Problem is not null)
+        {
+            _problem = Problem == HostGuideEndpoints.UsedUp ? T["Host.Check.UsedUp"] : T["Host.Check.TooLong"];
+        }
+        else if (Guid.TryParse(List, out var id))
+        {
+            var job = Jobs.Find(id) is { Kind: ImportJobKind.HostList } found && found.IsFor(household.Id) ? found : null;
+            _waiting = job is { IsFinished: false };
+            if (!_waiting && household.Drafts.HostListOf(job?.DraftId) is { } list)
+            {
+                _answers = Name is null
+                    ? [HostCheck.ForList(list, people, T)]
+                    : HostCheck.ForRatedName(list, people, T) is { } answer ? [answer] : [];
+                _problem = _answers.Count == 0 ? T["Host.Check.Unknown"] : null;
+            }
+            else
+            {
+                _problem = _waiting ? null : T["Host.Check.Failed"];
+            }
+        }
+        else if (!string.IsNullOrWhiteSpace(Name) && HostCheck.IsName(Name))
+        {
+            _answers = HostCheck.ForName(Name, services, people, T);
+            _problem = _answers.Count == 0 ? T["Host.Check.Unknown"] : null;
+        }
     }
 
     private string CourseName(MenuCourse course) => course switch

@@ -4,6 +4,7 @@ using DAOlicious.Web.Components.UI;
 using DAOlicious.Web.Guests;
 using DAOlicious.Web.Localization;
 using DAOlicious.Web.Planning;
+using DAOlicious.Web.Profiles;
 using DAOlicious.Web.Recipes;
 
 namespace DAOlicious.Web.EatingOut;
@@ -52,6 +53,18 @@ public static class HostGuide
     {
         ArgumentNullException.ThrowIfNull(person);
         return person.Guest is null;
+    }
+
+    /// <summary>
+    /// The people a link is for, or null when one of them was deleted: an answer without their part
+    /// would call things fine that may not be.
+    /// </summary>
+    public static IReadOnlyList<PersonProfile>? PeopleOf(HostGuideLink link, ProfileStore people)
+    {
+        ArgumentNullException.ThrowIfNull(link);
+        ArgumentNullException.ThrowIfNull(people);
+        var found = people.GetAll().Where(p => link.People.Contains(p.Id) && MayBeShown(p)).ToList();
+        return found.Count < link.People.Count ? null : found;
     }
 
     /// <summary>
@@ -122,14 +135,21 @@ public static class HostGuide
     private static bool IsCourse(IReadOnlyList<string> tags) =>
         RecipeTags.Has(tags, "hauptgericht") || RecipeTags.Has(tags, "vorspeise") || RecipeTags.Has(tags, "dessert");
 
+    /// <summary>
+    /// Whether the stored text is what the source prints, without a line the household makes itself:
+    /// the host cooks from the source and would take the bought one.
+    /// </summary>
+    internal static bool IsAsPrinted(RecipeDetail stored, IReadOnlyList<StoredHomemadeLink> homemade) =>
+        OwnVersions.KeepsOriginal(stored.Origin)
+        && !stored.Flags.Any(f => f.Via is not null)
+        && !stored.Ingredients.Any(i => StoredHomemadeLink.Of(homemade, i.CanonicalName) is not null);
+
     /// <summary>The dish as its source prints it, or null when that text does not suit everybody.</summary>
     private static HostDish? DishOf(
         RecipeDetail? stored, IReadOnlyList<PersonProfile> people, IReadOnlyList<IntoleranceSettings> party,
         OwnWords own, IReadOnlyList<StoredHomemadeLink> homemade, Texts t)
     {
-        if (stored is null || SourceOf(stored.SourceUrl) is not { } source || !OwnVersions.KeepsOriginal(stored.Origin)
-            || stored.Flags.Any(f => f.Via is not null)
-            || stored.Ingredients.Any(i => StoredHomemadeLink.Of(homemade, i.CanonicalName) is not null)
+        if (stored is null || SourceOf(stored.SourceUrl) is not { } source || !IsAsPrinted(stored, homemade)
             || own.AreIn([stored.Title, .. stored.Ingredients.SelectMany(i => new[] { i.CanonicalName, i.RawText, i.Item }),
                 .. stored.Flags.SelectMany(f => f.DisplayNames?.Values ?? [])])
             || (people.Any(p => p.LikesMild()) && stored.Ingredients.Any(i => i.Hot)))
@@ -152,14 +172,15 @@ public static class HostGuide
     /// Whether the page would tell the host to buy what stands in its own list: the substitute, or a
     /// product named for it.
     /// </summary>
-    private static bool IsOwn(OwnWords own, SubstitutionDto swap) =>
+    internal static bool IsOwn(OwnWords own, SubstitutionDto swap) =>
         own.AreIn([swap.GermanName ?? swap.ToDisplay, .. swap.ToDisplayNames?.Values ?? [], swap.Product, .. swap.ProductNames?.Values ?? []]);
 
-    private static OwnWords OwnOf(IEnumerable<PersonProfile> people) =>
+    /// <summary>Everybody's own words, not tolerated and disliked alike.</summary>
+    internal static OwnWords OwnOf(IEnumerable<PersonProfile> people) =>
         new(Words(people.SelectMany(p => new[] { p.Settings.NotTolerated, p.Dislikes })));
 
     /// <summary>Every marked line, then every problem no line shows, so nothing goes unseen.</summary>
-    private static List<HostChange> ChangesOf(RecipeDetail recipe, Texts t)
+    internal static List<HostChange> ChangesOf(RecipeDetail recipe, Texts t)
     {
         var marks = IngredientMarks.Match(recipe.Ingredients, recipe.Flags);
         var adapted = AdaptedRecipe.For(recipe);
@@ -180,6 +201,7 @@ public static class HostGuide
             CheckLabel: false, swap.Product),
     };
 
-    private static Uri? SourceOf(string? url) =>
+    /// <summary>The recipe's web page, or null when it has none.</summary>
+    internal static Uri? SourceOf(string? url) =>
         Uri.TryCreate(url, UriKind.Absolute, out var uri) && uri.Scheme is "http" or "https" ? uri : null;
 }

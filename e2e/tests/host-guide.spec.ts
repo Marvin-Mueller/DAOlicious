@@ -20,8 +20,22 @@ test('A host opens the link without an account until it is ended', async ({ page
     const theirs = await host.newPage();
     await theirs.goto(link);
     await expect(theirs.getByRole('heading', { level: 1 })).toHaveText('Kochen für uns');
-    await expect(theirs.getByRole('heading', { name: 'Bitte ohne' })).toBeVisible();
+    await expect(theirs.getByRole('heading', { name: 'Passt das?' })).toBeVisible();
+    await expect(theirs.locator('details[open]')).toHaveCount(0);
     await expect(theirs.getByRole('navigation')).toHaveCount(0);
+    await expectNoHorizontalScroll(theirs);
+    await expectAccessibleInBothSchemes(theirs);
+
+    // A food is answered at once, a list after the ingest has rated it.
+    const typed = theirs.getByRole('textbox');
+    const answer = theirs.locator('.host__answer');
+    await typed.fill('Rahm');
+    await theirs.getByRole('button', { name: 'Prüfen' }).click();
+    await expect(answer).toContainText('Rahm');
+    await typed.fill('200 g Reis\n2 dl Rahm\n1 Quarxyz');
+    await theirs.getByRole('button', { name: 'Prüfen' }).click();
+    await expect(answer).toContainText('Quarxyz', { timeout: 30_000 });
+    await expect(answer).toContainText('nicht geprüft');
     await expectNoHorizontalScroll(theirs);
     await expectAccessibleInBothSchemes(theirs);
 

@@ -4,6 +4,7 @@ using DAOlicious.Data;
 using DAOlicious.Domain;
 using DAOlicious.Web.EatingOut;
 using DAOlicious.Web.Household;
+using DAOlicious.Web.Import;
 using DAOlicious.Web.Localization;
 using DAOlicious.Web.Planning;
 using DAOlicious.Web.Recipes;
@@ -192,7 +193,7 @@ public sealed partial class HostGuideTests : IDisposable
 
         Assert.True(home.People.Delete(luca.Id));
 
-        Assert.DoesNotContain("class=\"allergy-card\"", await client.GetStringAsync(url), StringComparison.Ordinal);
+        Assert.DoesNotContain("name=\"text\"", await client.GetStringAsync(url), StringComparison.Ordinal);
     }
 
     [Fact]
@@ -288,9 +289,45 @@ public sealed partial class HostGuideTests : IDisposable
     }
 
     [Theory]
+    [InlineData("Eier", "1 Ei")]
+    [InlineData("Ei", "eiernudeln")]
+    [InlineData("Ei", "eierteigwaren")]
+    [InlineData("Ei", "hühnerei")]
+    [InlineData("Eier", "vollei")]
+    [InlineData("Ei", "hartgekochte eier")]
+    [InlineData("Nüsse", "Walnusskerne")]
+    [InlineData("Nuss", "Haselnusskerne")]
+    [InlineData("Nüsse", "gemahlene Haselnüsse")]
+    [InlineData("Nuss", "Macadamianüsse")]
+    [InlineData("Nüsse", "walnuss")]
+    [InlineData("nuts", "hazelnut")]
+    [InlineData("nuez", "nueces")]
+    [InlineData("Kirsche", "Sauerkirschen")]
+    [InlineData("Bohne", "Kidneybohnen")]
+    [InlineData("Gurke", "essiggurken")]
+    [InlineData("Champignons (roh)", "champignons")]
+    [InlineData("rohe Zwiebeln", "zwiebel")]
+    public void Dishes_FindOwnWordsInsideALongerOne_AsIngredientAndAsSubstitute(string word, string name)
+    {
+        var robin = new PersonProfile("p1", "Robin", new IntoleranceSettings(false, true, true));
+        PersonProfile[] both = [robin with { Dislikes = [word] }, robin with { Settings = robin.Settings with { NotTolerated = [word] } }];
+        Add("dish", [Line(name, "zutat")]);
+        Assert.NotEmpty(Dishes(robin));
+        Assert.All(both, person => Assert.Empty(Dishes(person)));
+
+        _recipes.Items.Clear();
+        Add("swapped", [Line("Rahm", "sahne")], [Flag("Sahne", "sahne", "Supporting", new SubstitutionDto(name, "Any", "Equivalent", ""))]);
+        Assert.Contains(Dishes(robin).Single().Dishes.Single().Changes, c => c.To!.Contains(name, StringComparison.Ordinal));
+        Assert.All(both, person => Assert.DoesNotContain(
+            Dishes(person).SelectMany(c => c.Dishes).SelectMany(d => d.Changes), c => c.To?.Contains(name, StringComparison.Ordinal) == true));
+    }
+
+    [Theory]
     [InlineData("Ei", "eisbergsalat")]
     [InlineData("Reis", "preiselbeeren")]
     [InlineData("Rum", "krume")]
+    [InlineData("Ei", "reis")]
+    [InlineData("Ei", "weizen")]
     public void Dishes_KeepWhatOnlySoundsLikeAnOwnWord(string word, string name)
     {
         Add("dish", [Line(name, name)]);
@@ -470,7 +507,7 @@ public sealed partial class HostGuideTests : IDisposable
     [GeneratedRegex("<h1.*?</h1>", RegexOptions.Singleline)]
     private static partial Regex Heading();
 
-    private sealed class HostFactory(string dir, FakeRecipeQuery recipes, string password = Secret) : WebApplicationFactory<Program>
+    private sealed class HostFactory(string dir, FakeRecipeQuery recipes, string password = Secret, FakeRecipeImporter? importer = null) : WebApplicationFactory<Program>
     {
         protected override void ConfigureWebHost(IWebHostBuilder builder) =>
             builder
@@ -480,6 +517,11 @@ public sealed partial class HostGuideTests : IDisposable
                 {
                     _ = services.RemoveAll<IRecipeQuery>();
                     _ = services.AddSingleton<IRecipeQuery>(recipes);
+                    if (importer is not null)
+                    {
+                        _ = services.RemoveAll<IRecipeImporter>();
+                        _ = services.AddSingleton<IRecipeImporter>(importer);
+                    }
                 });
     }
 }

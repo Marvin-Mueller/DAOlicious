@@ -11,7 +11,7 @@ public static class StartupCleanup
     /// <summary>
     /// Recipes deleted more than a week ago go for good (ADR 0013; also after every delete), and
     /// guests of every household whose meal is over (docs/features/guests.md; also whenever the
-    /// week plan is shown) and host links whose day is over (docs/features/host-guide.md).
+    /// week plan is shown) and host links whose day is over, with the lists their hosts checked (docs/features/host-guide.md).
     /// </summary>
     public static WebApplication CleanUpExpired(this WebApplication app)
     {
@@ -30,6 +30,7 @@ public static class StartupCleanup
         {
             GuestHost.Sweep(household.GuestInvites, household.People, today);
             household.HostGuides.Sweep(today);
+            household.Drafts.SweepHostLists();
         }
 
         return app;

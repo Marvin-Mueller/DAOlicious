@@ -369,9 +369,12 @@ public static class IngredientCatalog
     /// ("Nüsse (allgemein)"). A group without the mark ("Küchenkräuter") is what recipes
     /// themselves write, so it stays a food like any other.
     /// </summary>
-    internal static bool IsCollective(IngredientInfo info) =>
-        info.CanonicalName.Contains("allgemein", StringComparison.OrdinalIgnoreCase)
-        || info.Flag?.DisplayName.Contains("allgemein", StringComparison.OrdinalIgnoreCase) == true;
+    public static bool IsCollective(IngredientInfo info)
+    {
+        ArgumentNullException.ThrowIfNull(info);
+        return info.CanonicalName.Contains("allgemein", StringComparison.OrdinalIgnoreCase)
+            || info.Flag?.DisplayName.Contains("allgemein", StringComparison.OrdinalIgnoreCase) == true;
+    }
 
     private static IEnumerable<string> Names(IngredientInfo info) =>
         [Fold(info.CanonicalName), Fold(info.Flag?.DisplayName), .. (info.Flag?.DisplayNames?.Values ?? []).Select(Fold)];

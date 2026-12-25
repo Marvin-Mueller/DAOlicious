@@ -19,16 +19,42 @@ their answers. The sheet says so when a guest is on the card. A guest who asked 
 household confirmed is a person of the household from then on, so a link can be for them too.
 
 ## The page (`/host/{token}`)
-In the host's browser language, top to bottom:
+Most hosts already have a plan, so the page is one field, "Does this suit?", and little to read.
+Everything else is folded below it.
 
-1. **Please leave out**: the allergy card's reviewed lines, merged for everybody, with "not even
-   traces" where someone set it, then the household's own "not tolerated" words as typed, all of them: a word that is missing would read as fine.
-2. **We don't like**: dislikes, apart from the list above, so nobody takes them for an allergy.
-3. **What you can cook**: up to six mains, three starters and three desserts, favourites first.
-   Each links to its source and lists what to change, with amount and product hint.
-4. **While cooking**: the card's questions to a restaurant, turned into advice. The tip on buying fish
-   goes when anyone eats no fish at all, not for "smoked fish".
-5. **On labels in the shop**: the same block as under the card ([travel-packs.md](travel-packs.md)).
+**The field** takes a food, a dish or a pasted ingredient list. The answer is "Suits", "With changes"
+with the change next to each line, or "Doesn't suit". It also says what must be very fresh and what
+nobody checked. When someone may not even have traces of a food, that stands with every answer, so a
+host who only uses the field does not miss it.
+
+| Typed | Where the answer comes from (`HostCheck`) |
+|---|---|
+| a food the recipes know | the ingredient catalog, at once |
+| part of a dish's title | up to three of the household's dishes with a web source |
+| another single word | rated like a list; if a list only knows part of it, "we don't know that one" |
+| other words ("Spaghetti Carbonara") | "we don't know that one, paste its ingredients": rating the name would only see the spaghetti |
+| several lines, commas or amounts | rated line by line by `daolicious_ingest.host_list` in the import queue, about two seconds |
+
+A name alone never counts as fine. A list uses the same parse, role and score path as a draft but
+stores no recipe and asks no paid service. Limits: 4,000 characters, 60 lines, 100 lists per link;
+too much is refused, never cut. The list is deleted after about two hours, at the next check or start.
+Without a way around it a single food is a "no", because there is no dish left to cook.
+
+**Folded, in the host's browser language:**
+
+- **Please leave out**: the allergy card's reviewed lines, merged for everybody, with "not even
+  traces" where someone set it, then all of the household's own "not tolerated" words as typed, and
+  apart from them the dislikes, so nobody takes them for an allergy.
+- **Ideas for cooking**: up to six mains, three starters and three desserts, favourites first.
+  Each links to its source and lists what to change, with amount and product hint.
+- **Cooking tips**: the card's questions to a restaurant, turned into advice. The tip on buying fish
+  goes when anyone eats no fish at all, not for "smoked fish".
+- **On labels in the shop**: the same block as under the card ([travel-packs.md](travel-packs.md)).
+
+### Next step
+Photo, file and web link in the same field, over the app's shared scan page, with an own limit for paid
+reading per link. A recipe checked that way is kept for the household only when the host taps "Share
+the recipe with them" after the answer; otherwise it is deleted like a list.
 
 ## Which dishes
 `HostGuide` compares stored flags with the settings of the people (ADR 0001). It is stricter than
@@ -42,10 +68,11 @@ the household's own lists, because the host cooks from the source and does not k
 - No own word (disliked or not tolerated) in the title, in an ingredient as stored or as printed, in a
   substitute or in the product named for it. `OwnWords` compares in every language of the app, splits
   lists typed as one entry ("rice and pasta") and finds a word next to others ("rice" in "basmati
-  rice") or at the start or end of a longer one ("Kokos" in "Kokosmilch"). That is wider than the
+  rice") or anywhere in a longer one ("Kirsche" in "Sauerkirschen", "Nüsse" in "Walnusskerne").
+  "Ei" is too short for that, so its words are listed; "Reis" is not found in "Preiselbeeren". That is wider than the
   verdict, on purpose: a dish too few does no harm here. Other names of a food are not known: with
-  "Nudeln" not tolerated a dish with "Teigwaren" can still appear. The word itself always stands in
-  the list on top.
+  "Nudeln" not tolerated a dish with "Teigwaren" can still appear, and with "Rindfleisch" one with
+  "Rinderhackfleisch". The word itself always stands in the list.
 - A line without a substitute says "Leave out", never "or use sparingly".
 - A problem that cannot be matched to a line is still named.
 
