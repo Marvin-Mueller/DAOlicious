@@ -18,6 +18,14 @@ test('Diary: one sentence fills the sheet, confirming logs it', async ({ page },
     await expect(sheet).toBeHidden();
     await expect(page.locator('.diary-item')).toHaveCount(0);
 
+    // Good only for part of the day: the sheet asks instead of ticking a good day.
+    await field.fill('Alles gut bis zum Mittagessen');
+    await field.press('Enter');
+    await expect(sheet.getByText('Nicht verstanden', { exact: false })).toBeVisible();
+    await expect(sheet.getByRole('checkbox', { name: 'Ohne Beschwerden' })).toHaveCount(0);
+    await sheet.getByRole('button', { name: 'Abbrechen' }).click();
+    await expect(sheet).toBeHidden();
+
     await field.fill('Gestern Abend Käsebrot gegessen, danach starkes Bauchweh');
     await page.getByRole('button', { name: 'Weiter', exact: true }).click();
     await expect(sheet).toBeVisible();
