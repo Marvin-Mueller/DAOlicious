@@ -60,7 +60,7 @@ internal static partial class OfferedFreeWords
             var isWholeNote = front is [.., '(' or '['];
             rest = (standIn.InBrackets, asFood) switch
             {
-                (true, _) when isWholeNote => $"{front[..^1].TrimEnd()} {rest[(standIn.End + (standIn.End < rest.Length ? 1 : 0))..].TrimStart()}",
+                (true, _) when isWholeNote => front[..^1].TrimEnd() + rest[Math.Min(standIn.End + 1, rest.Length)..],
                 (true, _) => front + rest[standIn.End..],
                 (false, true) => $"{front}, {rest[standIn.Food..]}",
                 (false, false) => front,
