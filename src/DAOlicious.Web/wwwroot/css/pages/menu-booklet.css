@@ -34,9 +34,15 @@
     animation: menu-sheet-working var(--dur-sweep) var(--ease) infinite;
 }
 @keyframes menu-sheet-working { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
-/* What a sentence made of it comes in, so the change is seen. */
+/* A new look, name or picture comes in, so the change is seen (js/menu-photos.js). */
 .menu-sheets--new { animation: menu-sheet-new var(--dur-slow) var(--ease-enter); }
 @keyframes menu-sheet-new { from { opacity: 0.2; transform: scale(0.94); } }
+@media (prefers-reduced-motion: reduce) {
+    /* The light stands still on the sheet instead. */
+    .menu-sheets--first:has(~ .menu-own .menu-own__state)::after { animation: none; }
+    .menu-sheets--new { animation: menu-sheet-fade var(--dur-fade) var(--ease); }
+    @keyframes menu-sheet-fade { from { opacity: 0.2; } }
+}
 .menu-paper {
     color-scheme: light;
     /* The width there is, as a share of the paper's: a plain number out of two lengths. */

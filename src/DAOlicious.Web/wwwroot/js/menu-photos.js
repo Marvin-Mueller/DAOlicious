@@ -143,9 +143,28 @@
         photos().forEach(run);
     };
 
+    // The first sheet comes in anew when its look, name or picture changed: by a sentence, a tap or "Undo".
+    const face = () => {
+        const sheet = document.querySelector('.menu-sheets--first');
+        if (!sheet) return null;
+        const picture = sheet.querySelector('.menu-paper__art')?.getAttribute('src') ?? sheet.querySelector('.menu-paper__photo')?.dataset.permanent;
+        return [location.pathname, sheet.className.replace(' menu-sheets--new', ''), sheet.textContent.trim(), picture].join('|');
+    };
+    let shownFace = face();
+    const renew = () => {
+        const next = face();
+        const changed = next && shownFace?.startsWith(`${location.pathname}|`) && next !== shownFace;
+        shownFace = next;
+        const sheet = document.querySelector('.menu-sheets--first');
+        sheet?.classList.remove('menu-sheets--new');
+        if (!changed) return;
+        void sheet.offsetWidth; // so the motion starts again when the last one is still running
+        sheet.classList.add('menu-sheets--new');
+    };
+
     window.dao = window.dao || {};
     window.dao.menuPhotos = () => [...running.values()];
     document.addEventListener('DOMContentLoaded', all);
-    window.Blazor?.addEventListener('enhancedload', all);
+    window.Blazor?.addEventListener('enhancedload', () => { all(); renew(); });
     all();
 })();

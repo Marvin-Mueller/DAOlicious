@@ -39,7 +39,7 @@ else
 {
     @if (_print.Recipes.Count > 0)
     {
-        <a class="menu-sheets menu-sheets--first @(JobRaw is null || _designing ? "" : "menu-sheets--new") @_design.Css" href="@($"{PagePath}#{AdjustId}")" aria-label="@T["Booklet.Adjust"]">
+        <a class="menu-sheets menu-sheets--first @_design.Css" href="@($"{PagePath}#{AdjustId}")" aria-label="@T["Booklet.Adjust"]">
             <CookbookCover Title="@_title" Dedication="@_book.Dedication" Photo="@_print.Cover?.Sheet.Image" Art="@_design.Art" />
         </a>
     }

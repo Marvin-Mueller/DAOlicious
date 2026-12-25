@@ -84,6 +84,7 @@ test('Week plan: the printer button opens the menu, paper shows its sheets witho
   const sheets = page.locator('.menu-sheets').last();
   await page.locator('.menu-designs__item').filter({ hasText: 'Sommer' }).click();
   await expect(sheets).toHaveClass(/menu-look--leaf/);
+  await expect(page.locator('.menu-sheets--first')).toHaveClass(/menu-sheets--new/);
   await expect(sheets).toContainText('Kein medizinisches Versprechen');
   await page.getByRole('switch', { name: 'Verträglichkeit' }).click();
   await expect(sheets).not.toContainText('Kein medizinisches Versprechen');
