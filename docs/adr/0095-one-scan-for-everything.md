@@ -1,0 +1,50 @@
+# 0095. One scan that works out what it sees
+
+- Status: accepted
+- Date: 2026-12-25
+
+## Context
+The app reads recipes, menus, meals, product labels and barcodes, each from its own place:
+"+" on the recipe list, "Eating out", the diary, the shopping list. Whoever stands in front of
+something has to know first which feature is meant for it. Wanted is one entry that takes
+anything, from the camera, from the clipboard or from the photo library, and finds out itself.
+
+What the iPhone's home-screen app allows sets the frame: the camera runs in the page
+(`getUserMedia`; iOS asks again now and then), the clipboard is read only after a tap and iOS
+shows its own "Paste" bubble, the photo picker needs a tap. App shortcuts on the icon do not exist
+there. So one tap leads to a page with all three, the camera already running.
+
+## Decision
+1. **One entry.** A round "Scan" button beside the tab bar (in the rail on wide screens) opens
+   `/scan`, a page of its own, so back leaves it and every tab reaches it with one tap. The "+"
+   sheet stays: it also writes own recipes.
+2. **The phone decides what it can.** A barcode is read on the device, in the live picture
+   and in a chosen or pasted photo (`js/pages/scanner.js`, ADR 0032). Book and magazine codes
+   (977 to 979) are ignored, they stand next to the recipe. A link, a number and a text are told
+   apart by the server without a model.
+3. **One small question to a model for photos.** A photo becomes a scan folder of the draft store
+   (`kind.txt` = `scan`); the ingest asks the smallest Claude model what it shows
+   (`recognise.py`): recipe, menu, meal, package, plain food or something else, and whether that is
+   certain. It never rates anything. Costs well under a tenth of a cent; the reading that follows
+   costs what it did before. At most 60 photos per household and day; sorting a photo again counts too.
+4. **The existing readers do the rest.** When it is certain, the worker hands a copy of the photo to
+   the reader for recipes, menus or meals and `/scan/{id}` shows what was recognised, waits and moves on
+   to that reader's own check page. Nothing is read or rated in a second way.
+5. **Correcting is one tap.** While it is being read, after a failure and on the check page, the
+   other kinds are offered; the photo is still there, nothing is taken again. When uncertain the
+   app asks instead of guessing.
+6. **Never reassuring by mistake.** Recognition leads only to pages where the person checks what
+   was read. A plain food is never opened by itself: "This looks like tomato" is a proposal to
+   tap, because look-alikes differ in what they do. A package is not judged from its picture: it
+   needs the barcode, read by the device and not guessed by a model.
+
+## Consequences
+- The photo stays a day in the scan folder, for the correction. `DraftCleanup` then deletes it, at
+  the start of the app and every hour while it is awake, in every household; the readers still delete
+  their own copy as soon as they are done.
+- Meals from here are estimated like a dish in a restaurant, without searching the household's
+  own recipes; the diary's own photo button still does that. Without the diary area there is
+  nowhere to put them, so the page says that dishes need it.
+- The older buttons ("Check a product", "Photograph the dish", the menu photo) stay for now. Once
+  the scan has proven itself in daily use, the ones that only duplicate it go.
+- Receipts are not part of it: they belong to a finished shopping trip and are matched against it.
