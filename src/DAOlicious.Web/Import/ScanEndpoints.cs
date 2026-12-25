@@ -134,7 +134,10 @@ public static class ScanEndpoints
         {
             Words.Empty => new TextRef("Import.Error.Empty"),
             _ when DraftEndpoints.IsSocial(link) => reading.Enabled ? null : new TextRef("Draft.Error.Off"),
-            Words.Link => RecipeImportHelper.ValidateRecipeAddress(link),
+            // A whole recipe with a link no page answers to is still a recipe.
+            Words.Link => reading.Enabled && (new DraftEndpoints.ShareInput(postUrl, text, NoFiles).TextWithoutLink?.Length ?? 0) > MaxNameChars
+                ? null
+                : RecipeImportHelper.ValidateRecipeAddress(link),
             Words.Text => reading.Enabled ? null : new TextRef("Draft.Error.Off"),
             Words.WrongNumber or Words.Barcode or Words.Name or _ => new TextRef("Import.Error.NotWhole"),
         };

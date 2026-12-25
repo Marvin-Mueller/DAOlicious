@@ -57,6 +57,20 @@
             }
         </div>
     }
+    @* Grey lines first; once the steps are known, each line of text takes the place of its own grey one. *@
+    @if (Sketch?.Steps is { } steps)
+    {
+        <ol class="forming__steps">
+            @foreach (var (index, step) in steps.Index())
+            {
+                <li class="forming__step" style="--i: @Math.Min(index, 8)"><span class="forming__step-text">@step</span></li>
+            }
+        </ol>
+    }
+    else
+    {
+        <LoadingShape Shape="lines" />
+    }
 </div>
 
 @code {

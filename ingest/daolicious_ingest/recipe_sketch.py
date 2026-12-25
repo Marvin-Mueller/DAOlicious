@@ -15,17 +15,20 @@ from daolicious_ingest.parse_ingredients import parse_ingredient
 
 _MAX_LINES = 60
 _MAX_CHARS = 200
+_MAX_STEP_CHARS = 400  # the page shows the first lines of a step
 
 
 def sketch(recipe: dict[str, Any]) -> dict[str, Any]:
-    """Title, ingredient lines, foods, minutes and servings of a read page or draft."""
+    """Title, ingredient lines, foods, minutes, servings and steps of a read page or draft."""
     lines = [str(line)[:_MAX_CHARS] for line in recipe["ingredients"][:_MAX_LINES]]
+    steps = recipe.get("instructions") or []
     return {
         "title": str(recipe["title"])[:_MAX_CHARS],
         "ingredients": lines,
         "foods": [_food(line) for line in lines],
         "minutes": recipe.get("total_time_minutes"),
         "servings": recipe.get("servings"),
+        "steps": [str(step)[:_MAX_STEP_CHARS] for step in steps[:_MAX_LINES]],
     }
 
 

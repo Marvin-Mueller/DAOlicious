@@ -12,7 +12,7 @@
     const entry = () => document.querySelector('[data-scan-any]');
     const box = () => entry()?.querySelector('[data-scan-preview]');
 
-    // What is shown: { from, title, text, pictures, refused, add, sent, href }; null = the ways in.
+    // What is shown: { from, title, text, pictures, refused, add, link, reading, sent, href }; null = the ways in.
     let shown = null;
     let looking = null; // the running look at a link
     let openedFor = null; // the address whose words were already shown
@@ -37,7 +37,12 @@
         put('[data-preview-from]', shown.from);
         put('[data-preview-title]', shown.title);
         put('[data-preview-text]', shown.text);
+        // Grey places for picture and facts show it; the words are for screen readers.
+        at.querySelector('[data-preview-text]').classList.toggle('paste-preview__text--reading', shown.reading);
         at.querySelector('[data-preview-add]').hidden = Boolean(shown.refused);
+        const place = at.querySelector('[data-preview-place]');
+        place.hidden = !shown.link || shown.pictures.length > 0;
+        place.classList.toggle('paste-preview__place--reading', shown.reading);
         const pictures = at.querySelector('[data-preview-pictures]');
         pictures.hidden = !shown.pictures.length;
         if ([...pictures.children].map(i => i.src).join() !== shown.pictures.join()) {
@@ -56,7 +61,7 @@
 
     const show = what => {
         clear();
-        shown = { from: '', title: '', text: '', pictures: [], href: location.href, ...what };
+        shown = { from: '', title: '', text: '', pictures: [], reading: false, href: location.href, ...what };
         pause(true);
         render();
         box().querySelector('[data-preview-title]').focus({ preventScroll: true });
@@ -76,6 +81,7 @@
         } catch { /* offline, or no longer wanted */ }
         if (shown !== mine) return;
         looking = null;
+        mine.reading = false;
         mine.title = found.title ?? mine.title;
         mine.text = found.refusal ?? found.facts ?? '';
         mine.refused = found.refusal;
@@ -93,16 +99,17 @@
             try { url = new URL(link); } catch { return false; }
             const rest = text.replace(link, '').trim();
             const from = url.hostname.replace(/^www\./, '');
+            let path = url.pathname;
+            try { path = decodeURI(path); } catch { /* shown as it is */ }
+            path = path.replace(/^\/|\/$/g, '');
             if (!isPost(url.hostname)) {
-                let path = url.pathname;
-                try { path = decodeURI(path); } catch { /* shown as it is */ }
-                show({ from, title: from + path.replace(/\/$/, ''), text: box().dataset.textReading, add });
+                show({ from: path && from, title: path || from, text: box().dataset.textReading, link: true, reading: true, add });
                 look(link);
                 return true;
             }
             // Instagram without its caption needs screenshots: the server says so.
             if (!canRead || (/instagram\.com$/.test(url.hostname) && rest.length <= maxNameChars)) return false;
-            show({ from, title: rest.split('\n')[0] || from + url.pathname, text: rest.split('\n').slice(1).join('\n').trim(), add });
+            show({ from, title: rest.split('\n')[0] || path, text: rest.split('\n').slice(1).join('\n').trim(), add });
             return true;
         }
         if (!canRead || (text.length <= maxNameChars && !text.includes('\n'))) return false;

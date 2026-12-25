@@ -59,6 +59,41 @@
 /* No fitting picture: the name alone, as tall as its neighbours. */
 .forming__food--plain { align-content: center; min-height: 3.5rem; }
 .forming__food--wait { width: 2.25rem; height: 2.25rem; margin-inline: auto; border-radius: 50%; background: var(--color-surface-2); animation: none; }
+/* Steps: a sheen runs over grey lines, then the text takes the place of its own lines, so nothing moves. */
+.forming > .loading-shape--lines,
+.forming__step-text::before {
+    mask: linear-gradient(100deg, var(--color-text) 35%, transparent 50%, var(--color-text) 65%) 100% 0 / 300% 100%;
+    animation: sheen var(--dur-pulse) linear infinite;
+}
+.forming__steps { display: grid; gap: var(--space-4); padding: 0; list-style: none; counter-reset: step; }
+.forming__step {
+    --i: 0;
+    --step-wait: calc(var(--dur-liquid) + var(--i) * var(--dur-slow));
+    display: grid;
+    grid-template-columns: var(--space-6) minmax(0, 1fr);
+    counter-increment: step;
+}
+.forming__step::before { content: counter(step); color: var(--color-text-2); font-weight: var(--weight-strong); }
+.forming__step-text {
+    position: relative;
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    overflow-wrap: anywhere;
+    animation: text-in var(--dur-slow) var(--ease) var(--step-wait) both;
+}
+.forming__step-text::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(transparent 0 0.2lh, var(--color-surface-2) 0.2lh 0.8lh, transparent 0.8lh 1lh);
+    animation:
+        sheen var(--dur-pulse) linear infinite,
+        page-fade-out var(--dur-slow) var(--ease) var(--step-wait) both;
+}
+@keyframes sheen { to { mask-position: -50% 0; } }
+@keyframes text-in { from { color: transparent; } }
 @keyframes photo-sharpen { from { filter: blur(1.5rem) saturate(0.7); transform: scale(1.12); } }
 @keyframes line-in { from { opacity: 0; transform: translateY(var(--space-3)); } }
 @keyframes food-in { from { opacity: 0; transform: translateY(var(--space-3)) scale(0.6); } }
@@ -160,6 +195,8 @@ html:active-view-transition-type(land)::view-transition-new(page) { animation: p
     .forming__frame--wait,
     .scan-btn__ring, .forming__ring { animation: none; }
     .scan-btn__ring, .forming__ring { mask: none; }
-    .forming__photo, .forming__title, .forming__food:not(.forming__food--wait), .forming__fact--known :is(.icon, .verdict__dot), .import-ended__photo .icon { animation: page-fade-in var(--dur-fade) var(--ease) both; }
+    .forming > .loading-shape--lines { mask: none; animation: none; }
+    .forming__step-text::before { content: none; }
+    .forming__photo, .forming__title, .forming__step-text, .forming__food:not(.forming__food--wait), .forming__fact--known :is(.icon, .verdict__dot), .import-ended__photo .icon { animation: page-fade-in var(--dur-fade) var(--ease) both; }
     .notice--toast.import-ended--grown { animation-name: page-fade-in, toast-out; animation-duration: var(--dur-fade), var(--dur-slow); }
 }

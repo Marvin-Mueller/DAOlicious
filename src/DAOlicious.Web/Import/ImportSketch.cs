@@ -16,9 +16,10 @@ public sealed record SketchFood(string Name, string? Icon = null);
 /// <param name="Foods">The same lines as pictures with a short name (<c>recipe_sketch.py</c>).</param>
 /// <param name="Minutes">Total time.</param>
 /// <param name="Servings">Portions the amounts are for.</param>
+/// <param name="Steps">The steps, long ones cut.</param>
 public sealed record ImportSketch(
     string? Title, string? Image = null, IReadOnlyList<string>? Ingredients = null,
-    IReadOnlyList<SketchFood>? Foods = null, int? Minutes = null, int? Servings = null)
+    IReadOnlyList<SketchFood>? Foods = null, int? Minutes = null, int? Servings = null, IReadOnlyList<string>? Steps = null)
 {
     private const string Prefix = "Found: ";
 
@@ -27,7 +28,7 @@ public sealed record ImportSketch(
     {
         ArgumentNullException.ThrowIfNull(newer);
         return new ImportSketch(newer.Title ?? Title, newer.Image ?? Image, newer.Ingredients ?? Ingredients,
-            newer.Foods ?? Foods, newer.Minutes ?? Minutes, newer.Servings ?? Servings);
+            newer.Foods ?? Foods, newer.Minutes ?? Minutes, newer.Servings ?? Servings, newer.Steps ?? Steps);
     }
 
     /// <summary>The recipe an import read from its page (<c>Found: {json}</c> on stdout), or null for any other line.</summary>

@@ -923,6 +923,7 @@ class TestProgressReporting:
         assert kind == "Found:"
         assert set(json.loads(content)) == {
             "title",
+            "steps",
             "ingredients",
             "foods",
             "minutes",
