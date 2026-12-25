@@ -36,14 +36,24 @@ internal sealed partial class SentenceTokens
     public string this[int index] => index >= 0 && index < Count ? _folded[index] : "";
 
     /// <summary>Whether a word is understood already.</summary>
-    public bool IsTaken(int index) => _taken[index];
+    public bool IsTaken(int index) => index >= 0 && index < Count && _taken[index];
 
     /// <summary>Marks words as understood.</summary>
     public void Take(int start, int length) => Array.Fill(_taken, true, start, length);
 
+    /// <summary>"Alles gut?" asks and tells nothing.</summary>
+    public bool IsQuestion => _text.Contains('?', StringComparison.Ordinal);
+
+    /// <summary>A full stop at the very end, as in "Bauchweh am 5.12.".</summary>
+    public bool EndsWithStop => _text.TrimEnd().EndsWith('.');
+
+    /// <summary>What stands between a word and the one before; empty at the start and outside the sentence.</summary>
+    public string Before(int index) => index > 0 && index < Count
+        ? _text[(_words[index - 1].Index + _words[index - 1].Length).._words[index].Index]
+        : "";
+
     /// <summary>Whether a comma or a full stop stands before a word.</summary>
-    public bool BreaksBefore(int index) => index > 0 && index < Count
-        && Break().IsMatch(_text[(_words[index - 1].Index + _words[index - 1].Length).._words[index].Index]);
+    public bool BreaksBefore(int index) => Break().IsMatch(Before(index));
 
     /// <summary>Whether no comma or full stop stands between two words.</summary>
     public bool InOneClause(int one, int other) =>
@@ -126,7 +136,8 @@ internal sealed partial class SentenceTokens
         _ => string.Equals(word, pattern, StringComparison.Ordinal),
     };
 
-    [GeneratedRegex(@"\d{1,2}[:.]\d{2}(?!\d)|\d+[.,]\d(?!\d)|\d+|\p{L}[\p{L}\p{M}]*")]
+    // Only the digits a number is parsed from: \d takes those of every script.
+    [GeneratedRegex(@"[0-9]{1,2}[:.][0-9]{2}(?![0-9])|[0-9]+[.,][0-9](?![0-9])|[0-9]+|\p{L}[\p{L}\p{M}]*")]
     private static partial Regex Words();
 
     // A full stop only with a space: "p.m." is one time.

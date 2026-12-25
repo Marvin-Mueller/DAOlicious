@@ -42,11 +42,16 @@
         {
             <input type="hidden" name="at" value="@Field(reading.ComplaintAt)" />
         }
-        @if (reading.Good)
+        @if (reading is { IsEmpty: true, MaybeGood: true })
+        {
+            @* The day is the one of "Wann" above. *@
+            <div class="chip-choices">@Chip("good", "true", T["Diary.NoComplaints.State"], false)</div>
+        }
+        else if (reading.Good || reading.MaybeGood)
         {
             <fieldset class="field">
                 <legend class="field__label">@PlanDates.Relative(DateOnly.FromDateTime(reading.ComplaintAt), Today, T)</legend>
-                <div class="chip-choices">@Chip("good", "true", T["Diary.NoComplaints.State"], true)</div>
+                <div class="chip-choices">@Chip("good", "true", T["Diary.NoComplaints.State"], reading.Good)</div>
             </fieldset>
         }
         @if (proposal.Dishes.Count > 0)
@@ -68,8 +73,8 @@
                 <input id="diary-sentence-what" name="what" class="input" maxlength="@DiaryEntry.MaxTextLength" autocomplete="off" value="@proposal.Food" />
             </div>
         }
-        @* With a planned dish the time shows as well: it decides whether the complaint came after it. *@
-        @if (proposal.Food is not null || proposal.Dishes.Count > 0)
+        @* Shown wherever something eaten can be added: it decides whether the complaint came after it. *@
+        @if (proposal.AsksForFood || proposal.Dishes.Count > 0)
         {
             @When("mealAt", reading.MealAt, T["Diary.Sentence.EatenAt"])
         }

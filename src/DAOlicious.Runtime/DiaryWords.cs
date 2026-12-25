@@ -36,6 +36,18 @@ public sealed record DiaryWords
     /// <summary>Words for a day or meal without complaints.</summary>
     public required IReadOnlyList<string> Good { get; init; }
 
+    /// <summary>Those of <see cref="Good"/> that speak of a meal ("vertragen").</summary>
+    public required IReadOnlyList<string> Tolerated { get; init; }
+
+    /// <summary>
+    /// Every small word a clearly good day may hold ("mir", "ist", "den ganzen Tag"). Whatever is not in here
+    /// leaves it open, so a word that limits or doubts ("noch", "nach", "mehr", "vielleicht") never belongs in it.
+    /// </summary>
+    public required IReadOnlyList<string> Plain { get; init; }
+
+    /// <summary>"Und".</summary>
+    public required IReadOnlyList<string> And { get; init; }
+
     /// <summary>Words that only mean a good day when the sentence says nothing else ("Gut").</summary>
     public required IReadOnlyList<string> GoodAlone { get; init; }
 
@@ -98,6 +110,15 @@ public sealed record DiaryWords
 
     /// <summary>Words per weekday (0 is Sunday).</summary>
     public required IReadOnlyDictionary<int, IReadOnlyList<string>> Weekdays { get; init; }
+
+    /// <summary>Names of the months (1 is January).</summary>
+    public required IReadOnlyDictionary<int, IReadOnlyList<string>> Months { get; init; }
+
+    /// <summary>"Am", in front of a date: "am 5.12.", "am 5.".</summary>
+    public required IReadOnlyList<string> DateLead { get; init; }
+
+    /// <summary>Small words inside a date ("5th of December").</summary>
+    public required IReadOnlyList<string> DateLinks { get; init; }
 
     /// <summary>"Letzten" beside a weekday.</summary>
     public required IReadOnlyList<string> Last { get; init; }

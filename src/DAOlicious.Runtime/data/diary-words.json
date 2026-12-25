@@ -2,8 +2,8 @@
   "_about": "Words that DiarySentence recognises in a diary sentence, per language. Compared without case and accents. 'x*' starts with x, '*x' ends with x, '..' stands for up to five words between. Hours of 'parts' are local.",
   "de": {
     "complaints": {
-      "Headache": ["*kopfschmerz*", "*kopfweh", "*migraene*", "*migräne*", "schädelbrummen", "brummschädel", "chopfweh", "chopfschmärze", "kopf tut .. weh", "kopf brummt", "kopf dröhnt"],
-      "Stomach": ["*bauchweh", "bauchschmerz*", "bauchkrämpf*", "bauchkrampf", "bauchgrummeln", "magenschmerz*", "magenweh", "magenkrämpf*", "magenkrampf", "magengrummeln", "sodbrennen", "durchfall", "krämpfe", "buuchweh", "buchweh", "buchwee", "ranzeweh", "dünnpfiff", "dünner stuhl", "weicher stuhl", "bauch tut .. weh", "magen tut .. weh", "bauch .. drückt", "magen .. drückt", "bauchdrücken", "magendrücken"],
+      "Headache": ["*kopfschmerz*", "*kopfweh", "*migraene*", "*migräne*", "schädelbrummen", "brummschädel", "chopfweh", "chopfschmärze", "kopf tut .. weh", "tut .. kopf .. weh", "chopf tuet .. weh", "kopf brummt", "kopf dröhnt"],
+      "Stomach": ["*bauchweh", "bauchschmerz*", "bauchkrämpf*", "bauchkrampf", "bauchgrummeln", "magenschmerz*", "magenweh", "magenkrämpf*", "magenkrampf", "magengrummeln", "sodbrennen", "durchfall", "krämpfe", "buuchweh", "buchweh", "buchwee", "ranzeweh", "dünnpfiff", "dünner stuhl", "weicher stuhl", "bauch tut .. weh", "tut .. bauch .. weh", "tut .. magen .. weh", "buuch tuet .. weh", "magen tut .. weh", "bauch .. drückt", "magen .. drückt", "bauchdrücken", "magendrücken"],
       "Bloating": ["blähung*", "blähbauch", "gebläht", "aufgebläht", "aufbläht", "völlegefühl", "luft im bauch", "blähige", "blähige buuch"],
       "Nausea": ["übelkeit", "übel", "brechreiz", "erbrochen", "erbrechen", "übergeben", "kotzübel", "gekotzt", "schlecht gsi", "mir ist .. schlecht", "ist mir .. schlecht", "mir war .. schlecht", "war mir .. schlecht", "mir wurde .. schlecht", "wurde mir .. schlecht", "mir wird .. schlecht", "wird mir .. schlecht", "mir isch .. schlächt", "isch mir .. schlächt", "mir isch .. schlecht", "isch mir .. schlecht"],
       "Skin": ["*ausschlag", "juckreiz", "jucken", "juckt", "juckende", "quaddel*", "nesselsucht", "hautrötung*", "rötung*", "flush", "rotes gesicht", "rote flecken", "roter kopf", "gesicht .. rot", "pickel", "ekzem", "bisst", "bissts"],
@@ -11,8 +11,11 @@
       "Heart": ["herzrasen", "herzklopfen", "herzstolpern", "schwindel", "schwindlig", "schwindelig", "kreislauf*", "blutdruck", "herz rast", "trümmlig", "sturm im chopf"],
       "Tired": ["müde", "müdigkeit", "erschöpft", "erschöpfung", "schlapp", "kaputt", "todmüde", "hundemüde", "mued", "müed", "müedi", "matt"]
     },
-    "unwell": ["problem", "probleme", "beschwerden", "beschwerde", "bschwärde", "symptome", "schmerzen", "unwohl", "nicht .. vertragen", "schlecht vertragen", "nicht gut", "nicht so gut", "geht .. schlecht", "ging .. schlecht", "reagiert", "reaktion", "nöd guet", "nid guet", "nöd vertreit", "nid vertreit", "nicht .. gut", "nichts .. vertragen", "tut .. weh", "halsweh", "*schmerzen", "*weh", "nöd .. guet", "nid .. guet", "nüt .. vertreit", "fühle mich .. schlecht", "fühl mich .. schlecht", "fühle ich mich .. schlecht", "fühl ich mich .. schlecht", "fühlte mich .. schlecht", "fühlte ich mich .. schlecht", "füehl mi .. schlächt", "fühl mi .. schlecht", "elend", "mies", "miserabel", "gehts .. schlecht", "nicht .. wohl"],
+    "unwell": ["problem", "probleme", "beschwerden", "beschwerde", "bschwärde", "symptome", "schmerzen", "unwohl", "nicht .. vertragen", "schlecht vertragen", "nicht gut", "nicht so gut", "geht .. schlecht", "ging .. schlecht", "reagiert", "reaktion", "nöd guet", "nid guet", "nöd vertreit", "nid vertreit", "nicht .. gut", "nichts .. vertragen", "tut .. weh", "halsweh", "*schmerzen", "*weh", "nöd .. guet", "nid .. guet", "nüt .. vertreit", "fühle mich .. schlecht", "fühl mich .. schlecht", "fühle ich mich .. schlecht", "fühl ich mich .. schlecht", "fühlte mich .. schlecht", "fühlte ich mich .. schlecht", "füehl mi .. schlächt", "fühl mi .. schlecht", "elend", "mies", "miserabel", "gehts .. schlecht", "nicht .. wohl", "mir .. nicht bekommen", "mir .. nicht .. bekommen", "bekam mir .. nicht"],
     "good": ["alles gut", "alles bestens", "alles ok", "geht .. gut", "ging .. gut", "gings .. gut", "gut vertragen", "beschwerdefrei", "vertragen", "alles guet", "gaht .. guet", "geit .. guet", "guet vertreit", "vertreit", "fühle mich .. gut", "fühl mich .. gut", "fühle ich mich .. gut", "fühl ich mich .. gut", "fühlte mich .. gut", "fühlte ich mich .. gut", "fühle mich .. wohl", "fühle ich mich .. wohl", "füehl mi .. guet", "fühl mi .. guet", "gehts .. gut", "gahts .. guet", "geits .. guet"],
+    "tolerated": ["gut vertragen", "vertragen", "guet vertreit", "vertreit"],
+    "plain": ["ich", "i", "mir", "mer", "mich", "mi", "wir", "uns", "habe", "hab", "han", "ha", "haben", "hat", "hatte", "hatten", "gehabt", "gha", "bin", "bi", "war", "waren", "ist", "isch", "sind", "gsi", "gewesen", "es", "s", "der", "die", "das", "den", "dem", "dr", "d", "ein", "eine", "einen", "einem", "einer", "e", "en", "em", "und", "u", "mit", "vom", "zum", "beim", "bim", "im", "am", "an", "auch", "ganz", "gar", "überhaupt", "wirklich", "echt", "total", "richtig", "voll", "mega", "sehr", "absolut", "einfach", "rundum", "alles", "geht", "gehts", "ging", "gings", "fühle", "fühl", "fühlte", "stück", "portion", "glas", "gläser", "wie geplant", "wie immer", "zum glück", "den ganzen tag", "der ganze tag", "de ganz tag", "dr ganz tag"],
+    "and": ["und", "u", "ond"],
     "goodAlone": ["gut", "super", "prima", "bestens", "guet", "ok"],
     "strength": {
       "1": ["leicht", "leichte", "leichtes", "leichter", "leichten", "bisschen", "etwas", "wenig", "schwach", "schwaches", "schwache", "chli", "chly", "bitzeli", "kaum", "chuum"],
@@ -57,6 +60,9 @@
       "1": ["montag", "mäntig"], "2": ["dienstag", "zischtig"], "3": ["mittwoch", "mittwuch"], "4": ["donnerstag", "donnschtig"],
       "5": ["freitag", "friitig"], "6": ["samstag", "sonnabend", "samschtig"], "0": ["sonntag", "sunntig"]
     },
+    "months": { "1": ["januar", "jänner", "jan"], "2": ["februar", "feb"], "3": ["märz"], "4": ["april", "apr"], "5": ["mai"], "6": ["juni"], "7": ["juli"], "8": ["august", "aug"], "9": ["september", "sept"], "10": ["oktober", "okt"], "11": ["november", "nov"], "12": ["dezember", "dezämber", "dez"] },
+    "dateLead": ["am", "vom"],
+    "dateLinks": [],
     "last": ["letzten", "letzter", "letzte", "vergangenen", "letscht", "letschte"],
     "dayUnits": { "1": ["tag", "tage", "tagen"], "7": ["woche", "wochen", "wuche"] },
     "parts": [
@@ -87,8 +93,8 @@
   },
   "en": {
     "complaints": {
-      "Headache": ["headache*", "migraine*", "head hurts", "sore head", "head is pounding"],
-      "Stomach": ["stomach ache*", "stomachache*", "stomach pain*", "stomach cramp*", "tummy ache*", "tummyache", "belly ache", "bellyache", "belly pain", "abdominal pain", "cramps", "diarrhea", "diarrhoea", "heartburn", "stomach hurts", "tummy hurts", "belly hurts", "stomach upset", "upset stomach", "loose stool*"],
+      "Headache": ["headache*", "migraine*", "head .. hurt*", "sore head", "head is pounding"],
+      "Stomach": ["stomach ache*", "stomachache*", "stomach pain*", "stomach cramp*", "tummy ache*", "tummyache", "belly ache", "bellyache", "belly pain", "abdominal pain", "cramps", "diarrhea", "diarrhoea", "heartburn", "stomach .. hurt*", "tummy .. hurt*", "belly .. hurt*", "stomach upset", "upset stomach", "loose stool*"],
       "Bloating": ["bloating", "bloated", "gassy", "flatulence", "wind"],
       "Nausea": ["nausea", "nauseous", "nauseated", "queasy", "vomit*", "threw up", "throwing up", "feel sick", "felt sick", "feeling sick"],
       "Skin": ["rash", "itch*", "hives", "flush", "flushed", "flushing", "red face", "red spots", "eczema"],
@@ -96,8 +102,11 @@
       "Heart": ["racing heart", "heart .. racing", "palpitation*", "dizzy", "dizziness", "light headed", "lightheaded"],
       "Tired": ["tired", "tiredness", "exhausted", "exhaustion", "fatigue", "worn out"]
     },
-    "unwell": ["complaints", "problem", "symptoms", "pain", "problems", "unwell", "not well", "not good", "not so good", "not great", "felt bad", "feel bad", "feeling bad", "did not tolerate", "didn t tolerate", "didn t agree", "reaction", "reacted", "not .. good", "not .. well", "not .. great", "not .. fine", "don t .. good", "don t .. well", "don t .. great", "don t .. fine", "didn t .. good", "didn t .. well", "didn t .. great", "didn t .. fine", "doesn t .. good", "doesn t .. well", "doesn t .. great", "doesn t .. fine", "isn t .. good", "isn t .. well", "isn t .. great", "isn t .. fine", "wasn t .. good", "wasn t .. well", "wasn t .. great", "wasn t .. fine", "hurts", "ache", "aches", "sore throat", "feels weird", "feel weird", "felt weird", "didn t .. sit", "didn t .. go down"],
+    "unwell": ["complaints", "problem", "symptoms", "pain", "problems", "unwell", "not well", "not good", "not so good", "not great", "felt bad", "feel bad", "feeling bad", "did not tolerate", "didn t tolerate", "didn t agree", "reaction", "reacted", "not .. good", "not .. well", "not .. great", "not .. fine", "don t .. good", "don t .. well", "don t .. great", "don t .. fine", "didn t .. good", "didn t .. well", "didn t .. great", "didn t .. fine", "doesn t .. good", "doesn t .. well", "doesn t .. great", "doesn t .. fine", "isn t .. good", "isn t .. well", "isn t .. great", "isn t .. fine", "wasn t .. good", "wasn t .. well", "wasn t .. great", "wasn t .. fine", "hurts", "hurt", "not .. tolerated", "wasn t .. tolerated", "ache", "aches", "sore throat", "feels weird", "feel weird", "felt weird", "didn t .. sit", "didn t .. go down"],
     "good": ["all good", "everything .. fine", "everything .. good", "all fine", "feel .. good", "feel .. fine", "feel .. great", "feeling .. good", "feeling .. fine", "feeling .. great", "felt .. good", "felt .. fine", "felt .. great", "doing .. well", "symptom free", "tolerated", "went down .. well", "sat .. well", "agreed with me"],
+    "tolerated": ["tolerated", "went down .. well", "sat .. well", "agreed with me"],
+    "plain": ["i", "we", "me", "my", "have", "had", "has", "am", "m", "ve", "is", "was", "were", "been", "be", "it", "s", "the", "a", "an", "of", "some", "with", "and", "also", "very", "really", "absolutely", "totally", "completely", "simply", "just as planned", "as planned", "as usual", "all", "any", "at all", "everything", "feel", "felt", "feeling", "doing", "went", "sat", "down", "piece", "glass", "glasses", "luckily", "thankfully", "all day", "all day long", "the whole day", "the entire day"],
+    "and": ["and"],
     "goodAlone": ["good", "fine", "great", "well", "ok", "okay"],
     "strength": {
       "1": ["mild", "slight", "slightly", "light", "little", "bit", "barely", "hardly"],
@@ -134,6 +143,9 @@
     "now": ["now", "right now", "just now", "just"],
     "days": { "0": ["today"], "-1": ["yesterday"], "-2": ["day before yesterday"], "-7": ["last week"] },
     "weekdays": { "1": ["monday"], "2": ["tuesday"], "3": ["wednesday"], "4": ["thursday"], "5": ["friday"], "6": ["saturday"], "0": ["sunday"] },
+    "months": { "1": ["january", "jan"], "2": ["february", "feb"], "3": ["march"], "4": ["april", "apr"], "5": ["may"], "6": ["june"], "7": ["july"], "8": ["august", "aug"], "9": ["september", "sept"], "10": ["october", "oct"], "11": ["november", "nov"], "12": ["december", "dec"] },
+    "dateLead": ["on the"],
+    "dateLinks": ["th", "st", "nd", "rd", "of"],
     "last": ["last"],
     "dayUnits": { "1": ["day", "days"], "7": ["week", "weeks"] },
     "parts": [
@@ -162,8 +174,8 @@
   },
   "es": {
     "complaints": {
-      "Headache": ["dolor de cabeza", "dolores de cabeza", "migraña*", "jaqueca*", "duele .. cabeza"],
-      "Stomach": ["dolor de barriga", "dolor de estómago", "dolor de tripa", "dolor de panza", "dolor abdominal", "retortijones", "retortijón", "cólico*", "calambres", "diarrea", "acidez", "ardor de estómago", "duele .. barriga", "duele .. estómago", "duele .. tripa", "duele .. panza"],
+      "Headache": ["dolor de cabeza", "dolores de cabeza", "migraña*", "jaqueca*", "duele .. cabeza", "dolió .. cabeza", "dolía .. cabeza"],
+      "Stomach": ["dolor de barriga", "dolor de estómago", "dolor de tripa", "dolor de panza", "dolor abdominal", "retortijones", "retortijón", "cólico*", "calambres", "diarrea", "acidez", "ardor de estómago", "duele .. barriga", "duele .. estómago", "duele .. tripa", "duele .. panza", "dolió .. barriga", "dolió .. estómago", "dolió .. tripa", "dolió .. panza", "dolía .. barriga", "dolía .. estómago", "dolía .. tripa", "dolía .. panza"],
       "Bloating": ["hinchazón", "hinchado", "hinchada", "gases", "flatulencia*", "barriga hinchada"],
       "Nausea": ["náusea*", "ganas de vomitar", "vómito*", "vomitado", "vomité", "mareo de estómago"],
       "Skin": ["picor*", "picazón", "me pica", "sarpullido", "urticaria", "ronchas", "erupción", "cara roja", "rojeces", "enrojecimiento"],
@@ -171,8 +183,11 @@
       "Heart": ["palpitaciones", "taquicardia", "mareo", "mareos", "mareado", "mareada", "vértigo"],
       "Tired": ["cansancio", "cansado", "cansada", "agotado", "agotada", "agotamiento", "fatiga"]
     },
-    "unwell": ["molestias", "síntomas", "dolor", "problemas", "me siento mal", "me encuentro mal", "me sentí mal", "me sentó mal", "me ha sentado mal", "me cayó mal", "no .. bien", "reacción", "malestar", "duele", "duelen", "no .. bueno", "mal cuerpo", "nada bien", "no .. nada bien"],
+    "unwell": ["molestias", "síntomas", "dolor", "problemas", "me siento mal", "me encuentro mal", "me sentí mal", "me sentó mal", "me ha sentado mal", "me cayó mal", "no .. bien", "reacción", "malestar", "duele", "duelen", "dolió", "dolía", "no .. bueno", "mal cuerpo", "nada bien", "no .. nada bien"],
     "good": ["todo bien", "estoy .. bien", "me siento .. bien", "me encuentro .. bien", "me ha sentado bien", "me sentó bien"],
+    "tolerated": ["me ha sentado bien", "me sentó bien"],
+    "plain": ["yo", "me", "mi", "he", "hemos", "ha", "han", "tengo", "tuve", "tenido", "estado", "estoy", "estaba", "está", "es", "fue", "la", "el", "los", "las", "un", "una", "de", "del", "con", "y", "e", "que", "también", "muy", "realmente", "totalmente", "completamente", "absolutamente", "todo", "siento", "encuentro", "en absoluto", "por suerte", "como siempre", "todo el día"],
+    "and": ["y", "e"],
     "goodAlone": ["bien", "genial", "perfecto"],
     "strength": {
       "1": ["leve", "leves", "ligero", "ligera", "ligeras", "poco", "algo", "apenas"],
@@ -209,6 +224,9 @@
     "now": ["ahora", "ahora mismo"],
     "days": { "0": ["hoy"], "-1": ["ayer"], "-2": ["anteayer"], "-7": ["la semana pasada"] },
     "weekdays": { "1": ["lunes"], "2": ["martes"], "3": ["miércoles"], "4": ["jueves"], "5": ["viernes"], "6": ["sábado"], "0": ["domingo"] },
+    "months": { "1": ["enero"], "2": ["febrero"], "3": ["marzo"], "4": ["abril"], "5": ["mayo"], "6": ["junio"], "7": ["julio"], "8": ["agosto"], "9": ["septiembre"], "10": ["octubre"], "11": ["noviembre"], "12": ["diciembre"] },
+    "dateLead": ["el", "el día"],
+    "dateLinks": ["de"],
     "last": ["pasado", "último"],
     "dayUnits": { "1": ["día", "días"], "7": ["semana", "semanas"] },
     "parts": [

@@ -86,6 +86,50 @@ public sealed partial class DiaryEndpointTests
         Assert.True(Ticked(await SayAsync("Mir geht es nicht gut"), "Other"));
     }
 
+    /// <summary>A second cheese bread would count twice in the hints.</summary>
+    [Fact]
+    public async Task Sentence_AboutALoggedMeal_LogsNoSecondOne()
+    {
+        var audiences = _factory.Services.GetRequiredService<AudienceResolver>();
+        var midnight = audiences.FromLocal(audiences.Today().ToDateTime(new TimeOnly(0, 1)));
+        Assert.True(Diary.Add(new DiaryEntry("", ProfileStore.DefaultId, midnight, DiaryKind.Meal, Title: "Käsebrot"), DateTimeOffset.UtcNow));
+        var reading = DiarySentence.Read("Bauchweh nach dem Käsebrot", DiaryWords.For("de"), audiences.LocalNow(), _ => false, (_, _) => null);
+        if (reading.MealAt.Date != audiences.LocalNow().Date)
+        {
+            // In the first hour of the day the bread was eaten yesterday.
+            return;
+        }
+
+        Assert.DoesNotContain("name=\"what\"", await SayAsync("Bauchweh nach dem Käsebrot"), StringComparison.Ordinal);
+        // Without a word on how it went, it is another one.
+        Assert.Contains("value=\"Käsebrot\"", await SayAsync("Käsebrot gegessen"), StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("Bauchweh nach dem Käsebrot", "Käsebrot", 12)]
+    [InlineData("Käsebrot gut vertragen", "käsebrot", 12)]
+    [InlineData("Bauchweh nach dem Käsebrot", "Spaghetti", null)]
+    [InlineData("Um 20 Uhr Käsebrot gegessen, jetzt Bauchweh", "Käsebrot", null)]
+    [InlineData("Käsebrot gegessen", "Käsebrot", null)]
+    [InlineData("Bauchweh nach dem Käsebrot mit Lachs", "Käsebrot", null)]
+    public void LoggedMeal_IsTheOneTheSentenceNames(string sentence, string title, int? hour)
+    {
+        var now = new DateTime(2026, 12, 11, 21, 30, 0, DateTimeKind.Unspecified);
+        var reading = DiarySentence.Read(sentence, DiaryWords.For("de"), now, w => w is "KASEBROT", (_, _) => null);
+
+        Assert.Equal(hour is { } h ? now.Date.AddHours(h) : null, SentenceProposal.Logged(reading, [(now.Date.AddHours(12), title), (now.Date.AddHours(-3), title)]));
+    }
+
+    [Fact]
+    public async Task Sentence_LeftOpen_OffersAGoodDayUnticked_AndTheTimeEaten()
+    {
+        var sheet = await SayAsync("Heute Morgen alles gut");
+
+        Assert.Contains("name=\"good\"", sheet, StringComparison.Ordinal);
+        Assert.False(Ticked(sheet, "true"));
+        Assert.Matches("<input id=\"diary-sentence-mealAt\"[^>]*type=\"datetime-local\"", sheet);
+    }
+
     [Fact]
     public async Task Confirmed_StoresTheMealWithItsFoods_TheComplaint_AndTheMark()
     {

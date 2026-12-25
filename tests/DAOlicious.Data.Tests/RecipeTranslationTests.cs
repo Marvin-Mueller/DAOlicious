@@ -63,6 +63,13 @@ public sealed class RecipeTranslationTests : IDisposable
     public void Dispose() => _connection.Dispose();
 
     [Fact]
+    public void TranslatedIngredientNames_AreTheStoredItems()
+    {
+        Assert.Equal(["cream", "nutmeg"], _query.TranslatedIngredientNames(English).Order());
+        Assert.Empty(_query.TranslatedIngredientNames(new ContentLanguage([])));
+    }
+
+    [Fact]
     public void Original_IsUnchanged()
     {
         var recipe = _query.GetById("gratin")!;

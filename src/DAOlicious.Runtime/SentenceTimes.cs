@@ -11,6 +11,9 @@ internal sealed partial class SentenceTimes
     /// <summary>Hours between eating and the complaint ("zwei Stunden später").</summary>
     private TimeSpan? _delay;
 
+    /// <summary>It names how long something was ("eine Stunde alles gut").</summary>
+    private bool _hasDuration;
+
     private SentenceTimes(SentenceTokens tokens)
     {
         _tokens = tokens;
@@ -32,10 +35,19 @@ internal sealed partial class SentenceTimes
     /// <summary>Where "danach" or "später" stands: what comes before it was eaten first.</summary>
     public int? Later { get; private set; }
 
-    /// <summary>It only speaks of a part of the day ("vor dem Essen", "seit zwei Stunden"); "seit gestern" covers today.</summary>
+    /// <summary>
+    /// Whether what is said to be good holds for one whole day: "gestern", but not "am Morgen", "um 8",
+    /// "nach dem Abendessen", "seit zwei Stunden" or two days. "Seit gestern" covers today.
+    /// </summary>
     /// <param name="now">Local time.</param>
-    public bool IsPartOfADay(DateTime now) =>
-        _mentions.Exists(m => m is { IsMeal: true, Relation: Relation.Before } || (m.IsStart && !(m.Day?.Invoke(now) < 0)));
+    /// <param name="isOfMeal">Whether the time at a word only says when something was eaten.</param>
+    public bool IsWholeDay(DateTime now, Func<int, bool> isOfMeal)
+    {
+        var left = _mentions.FindAll(m => m.Relation != Relation.During || !isOfMeal(m.Index));
+        return !_hasDuration && _delay is null && Later is null
+            && left.TrueForAll(m => m.IsStart ? m.Day?.Invoke(now) < 0 : m is { Day: not null, Hour: null, IsPeriod: false })
+            && left.Select(m => m.IsStart ? 0 : m.Day!(now)).Distinct().Count() <= 1;
+    }
 
     /// <summary>"Seit gestern alles gut" is about today, not about the day it started.</summary>
     public void ForgetStart()
@@ -56,7 +68,7 @@ internal sealed partial class SentenceTimes
     /// <param name="food">Where the food stands; null when there is none.</param>
     /// <param name="eatenAt">When a meal was logged.</param>
     /// <param name="wellAt">Where the sentence says that something went well, beside a complaint.</param>
-    public (DateTime Complaint, DateTime Meal) Resolve(DateTime now, int? complaint, int? food, Func<DateOnly, MealSlot?, DateTime?> eatenAt, IReadOnlyList<int> wellAt)
+    public (DateTime Complaint, DateTime Meal, bool KnowsMeal) Resolve(DateTime now, int? complaint, int? food, Func<DateOnly, MealSlot?, DateTime?> eatenAt, IReadOnlyList<int> wellAt)
     {
         DropOtherDays(complaint, food, wellAt);
         var (ofFood, ofComplaint) = Split(complaint, food);
@@ -71,7 +83,7 @@ internal sealed partial class SentenceTimes
         // "Zum Zmittag Pizza, Bauchweh": both times unknown means now, eaten a little earlier.
         var complaintAt = Past(felt ?? now, now);
         var mealAt = meal ?? NamedMeal(complaintDay, complaintAt, now, eatenAt) ?? (complaint is null ? now : complaintAt - (_delay ?? UsualDelay));
-        return (complaintAt, Past(mealAt, now));
+        return (complaintAt, Past(mealAt, now), ofFood.Exists(m => m.IsMeal || m.Hour is not null || IsPoint(m)));
     }
 
     /// <summary>"Bauchweh nach dem Abendessen": the meal has a time although no food is named.</summary>
@@ -259,6 +271,9 @@ internal sealed partial class SentenceTimes
         public MealSlot? Slot { get; init; }
 
         public Relation Relation { get; init; }
+
+        /// <summary>More than a day ("letzte Woche").</summary>
+        public bool IsPeriod { get; init; }
 
         /// <summary>When something began ("seit gestern").</summary>
         public bool IsStart { get; init; }

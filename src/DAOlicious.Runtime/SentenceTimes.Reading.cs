@@ -8,6 +8,9 @@ internal sealed partial class SentenceTimes
     /// <summary>The diary keeps longer than that, but nobody counts further back in days.</summary>
     private const double MostDays = 31;
 
+    /// <summary>"Letzte Woche" in the list of days.</summary>
+    private const int LastWeek = -7;
+
     /// <summary>Longer ago is no diary entry of today or yesterday any more.</summary>
     private const double MostHours = 72;
 
@@ -16,6 +19,8 @@ internal sealed partial class SentenceTimes
     {
         var times = new SentenceTimes(tokens);
         times.DaysAgo(tokens, words);
+        times.Dates(tokens, words);
+        times.JoinedWeekdays(tokens, words);
         times.Amounts(tokens, words);
         times.Clocks(tokens, words);
         times.Add(tokens.Find(words.Now), i => new Mention(i) { Ago = TimeSpan.Zero });
@@ -24,9 +29,10 @@ internal sealed partial class SentenceTimes
             times.Add(tokens.Find(part.Words), i => new Mention(i) { Hour = part.Hour, Day = _ => part.Day!.Value });
         }
 
-        foreach (var (days, patterns) in words.Days)
+        // The longest first: "day before yesterday" holds "yesterday".
+        foreach (var (days, patterns) in words.Days.OrderByDescending(d => d.Value.Max(p => p.Length)))
         {
-            times.Add(tokens.Find(patterns), i => new Mention(i) { Day = _ => days });
+            times.Add(tokens.Find(patterns), i => new Mention(i) { Day = _ => days, IsPeriod = days == LastWeek });
         }
 
         foreach (var (weekday, patterns) in words.Weekdays)
@@ -131,6 +137,10 @@ internal sealed partial class SentenceTimes
             else if (isDelay || tokens.Is(i + 1, words.Later) || tokens.Is(i + 1, words.After))
             {
                 _delay = span;
+            }
+            else
+            {
+                _hasDuration = true;
             }
 
             var start = isAgo || isDelay ? first - 1 : first;

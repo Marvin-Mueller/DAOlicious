@@ -19,16 +19,20 @@ public sealed record SentenceDish(string Id, string Title, bool IsEaten);
 /// </summary>
 /// <param name="Reading">What the sentence says.</param>
 /// <param name="Dishes">Dishes to tick.</param>
-public sealed record SentenceProposal(SentenceReading Reading, IReadOnlyList<SentenceDish> Dishes)
+/// <param name="IsLogged">The meal the sentence speaks of is in the diary already.</param>
+public sealed record SentenceProposal(SentenceReading Reading, IReadOnlyList<SentenceDish> Dishes, bool IsLogged = false)
 {
-    /// <summary>What to write into the field for food; empty when a dish of the household covers it.</summary>
-    public string? Food => Dishes.Any(d => d.IsEaten) ? null : Reading.Food;
+    /// <summary>How far a named time may be from a logged meal that is still the same one.</summary>
+    private static readonly TimeSpan SameMeal = TimeSpan.FromHours(2);
+
+    /// <summary>What to write into the field for food; empty when a dish of the household covers it or it is logged.</summary>
+    public string? Food => IsLogged || Dishes.Any(d => d.IsEaten) ? null : Reading.Food;
 
     /// <summary>The kinds to tick: "Anderes" when it only says that something was wrong, the note has the words.</summary>
     public Complaints Complaints => Reading is { Unwell: true, Complaints: Complaints.None } ? Complaints.Other : Reading.Complaints;
 
     /// <summary>Whether the sheet asks what was eaten.</summary>
-    public bool AsksForFood => Reading.IsEmpty || Food is not null || (Reading.Ate && Dishes.Count == 0);
+    public bool AsksForFood => Reading.IsEmpty || Food is not null || (Reading.Ate && !IsLogged && Dishes.Count == 0);
 
     /// <summary>Reads a sentence for a person.</summary>
     public static SentenceProposal For(string sentence, PersonProfile person, IServiceProvider services)
@@ -46,8 +50,13 @@ public sealed record SentenceProposal(SentenceReading Reading, IReadOnlyList<Sen
             .Select(m => m with { RecipeTitle = recipes.GetById(m.RecipeId, language.Content)?.Title ?? m.RecipeTitle })
             .ToList();
 
-        var foods = new SentenceFoods(recipes.IngredientNames(), plan.Select(m => m.RecipeTitle));
+        var foods = new SentenceFoods([.. recipes.IngredientNames(), .. recipes.TranslatedIngredientNames(language.Content)], plan.Select(m => m.RecipeTitle));
         var reading = DiarySentence.Read(sentence, DiaryWords.For(language.BaseLanguage), now, foods.Contains, EatenAt);
+        if (Logged(reading, [.. meals.Select(e => (audiences.ToLocal(e.At), e.Title))]) is { } logged)
+        {
+            return new SentenceProposal(reading with { MealAt = logged }, [], IsLogged: true);
+        }
+
         var day = DateOnly.FromDateTime(reading.MealAt);
         var ofDay = plan.Where(m => m.Day == day && !meals.Any(e => e.RecipeId == m.RecipeId && audiences.LocalDate(e.At) == day)).ToList();
         return new SentenceProposal(reading, [.. Asked(reading, ofDay).DistinctBy(d => d.Id)]);
@@ -58,6 +67,27 @@ public sealed record SentenceProposal(SentenceReading Reading, IReadOnlyList<Sen
                 .Where(at => DateOnly.FromDateTime(at) == on && (slot is null || SlotOf(at) == slot))
                 .Max(at => (DateTime?)at);
         }
+    }
+
+    /// <summary>
+    /// When the named food was eaten, if the diary has it: "Bauchweh nach dem Käsebrot" speaks of the bread
+    /// logged at noon, and a second one would count twice in the hints. "Käsebrot gegessen" alone logs a new one.
+    /// </summary>
+    internal static DateTime? Logged(SentenceReading reading, IReadOnlyList<(DateTime At, string? Title)> meals)
+    {
+        ArgumentNullException.ThrowIfNull(reading);
+        ArgumentNullException.ThrowIfNull(meals);
+        if (reading.Food is not { } food || !(reading.HasComplaint || reading.Good || reading.MaybeGood))
+        {
+            return null;
+        }
+
+        return meals
+            .Where(m => m.At.Date == reading.MealAt.Date
+                && (!reading.HasComplaint || m.At <= reading.ComplaintAt)
+                && (!reading.KnowsMealTime || (m.At - reading.MealAt).Duration() <= SameMeal)
+                && m.Title is { } title && (string.Equals(title, food, StringComparison.CurrentCultureIgnoreCase) || SentenceFoods.IsAllOf(food, title)))
+            .Max(m => (DateTime?)m.At);
     }
 
     /// <summary>

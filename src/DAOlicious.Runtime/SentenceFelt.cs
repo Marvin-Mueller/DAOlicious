@@ -13,12 +13,14 @@ internal sealed class SentenceFelt
 
     private readonly List<(int Start, int Length)> _denied;
 
-    private SentenceFelt(Complaints kinds, bool unwell, bool isOver, bool isMild, List<(int Start, int Length)> said, List<(int Start, int Length)> denied)
+    private readonly List<(int Start, int Length)> _mild;
+
+    private SentenceFelt(Complaints kinds, bool unwell, bool isOver, List<(int Start, int Length)> mild, List<(int Start, int Length)> said, List<(int Start, int Length)> denied)
     {
         Kinds = kinds;
         Unwell = unwell;
         IsOver = isOver;
-        IsMild = isMild;
+        _mild = mild;
         Said = said;
         _denied = denied;
     }
@@ -48,7 +50,7 @@ internal sealed class SentenceFelt
     public bool IsOver { get; }
 
     /// <summary>Only the strength of a complaint is denied ("kein starkes Bauchweh"): it was there, but mild.</summary>
-    public bool IsMild { get; }
+    public bool IsMild => _mild.Count > 0;
 
     /// <summary>Where the complaints stand.</summary>
     public IReadOnlyList<(int Start, int Length)> Said { get; }
@@ -64,6 +66,9 @@ internal sealed class SentenceFelt
 
     /// <summary>Whether a denied complaint follows a word directly ("kein starkes Kopfweh").</summary>
     public bool IsDeniedAfter(int index) => _denied.Exists(d => d.Start == index + 1);
+
+    /// <summary>Whether a word follows a complaint whose strength is denied ("sin dolor fuerte").</summary>
+    public bool IsMildBefore(int index) => _mild.Exists(m => m.Start + m.Length == index);
 
     /// <summary>Finds the complaints and takes their words.</summary>
     public static SentenceFelt Read(SentenceTokens tokens, DiaryWords words)
@@ -107,13 +112,16 @@ internal sealed class SentenceFelt
             said.Aggregate(Complaints.None, (all, f) => all | f.Kind),
             said.Exists(f => f.Kind == Complaints.None),
             Of(State.Over).Count > 0,
-            Of(State.Mild).Count > 0,
+            Of(State.Mild).ConvertAll(f => f.Place),
             said.ConvertAll(f => f.Place),
             Of(State.Denied).ConvertAll(f => f.Place));
     }
 
     /// <summary>"Kein Bauchweh", "nicht mehr müde": the negation stands before the word, with only small words between.</summary>
     public static bool IsDenied(SentenceTokens tokens, DiaryWords words, int start) => NegationOf(tokens, words, start) != Negation.None;
+
+    /// <summary>"Nicht gegessen", but not "nicht so viel gegessen".</summary>
+    public static bool IsDeniedAltogether(SentenceTokens tokens, DiaryWords words, int start) => NegationOf(tokens, words, start) == Negation.Complaint;
 
     /// <summary>What a negation in front of a word reaches: "kein starkes Bauchweh" denies the strength, not the complaint.</summary>
     private static Negation NegationOf(SentenceTokens tokens, DiaryWords words, int start)

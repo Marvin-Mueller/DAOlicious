@@ -23,7 +23,9 @@ internal static class SentenceFood
     {
         var eatenMeal = times.EatenMeal;
         var verbs = tokens.Find(words.Ate).Select(v => v.Start).ToList();
-        var denied = verbs.Exists(v => tokens.Is(v - 1, words.No));
+        // "Didn't eat much cheese" is some cheese.
+        var notEaten = verbs.FindAll(v => SentenceFelt.IsDeniedAltogether(tokens, words, v) && !tokens.Is(v + 1, words.Degree));
+        var denied = notEaten.Count > 0;
         var served = tokens.Find(words.Served);
         if (verbs.Count == 0 && served.Count > 0 && !hasComplaint)
         {
@@ -31,7 +33,8 @@ internal static class SentenceFood
         }
 
         var runs = Runs(tokens, words).ToList();
-        var known = runs.Where(r => Enumerable.Range(r.First, r.Last - r.First + 1).Any(i => isFood(tokens[i]) || tokens.Is(i, words.Factors[DayFactors.Alcohol]))).ToList();
+        var known = runs.Where(r => Enumerable.Range(r.First, r.Last - r.First + 1).Any(i => isFood(tokens[i]) || tokens.Is(i, words.Factors[DayFactors.Alcohol])))
+            .Where(r => !notEaten.Exists(v => tokens.InOneClause(v, r.First))).ToList();
         if (known.Count > 0)
         {
             return (new(string.Join(", ", known.Select(r => tokens.Written(r.First, r.Last))), [.. known.SelectMany(r => Enumerable.Range(r.First, r.Last - r.First + 1))], true), known[0].First, true);
