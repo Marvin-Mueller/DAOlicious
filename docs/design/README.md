@@ -600,7 +600,8 @@ content.
   keeps its own opaque chip inside it; the title sits below the photo, never on it. Categories
   follow as square photo tiles with a glass label. While a photo loads its card shimmers in
   the photo's stored colour (still with reduced motion); `js/photo-shelves.js` stops the
-  shimmer once the photo is painted. In `/design` under "Fotoregal".
+  shimmer once the photo is painted. In `/design` under "Fotoregal". "Aus dem Netz"
+  (`WebRecipeHits`) uses the same cards as buttons with a plus, the first letter under the photo.
 - **Never** verdict text or a traffic-light dot directly on glass: they keep their own
   opaque chip. With `prefers-reduced-transparency` glass becomes the solid page colour.
 
