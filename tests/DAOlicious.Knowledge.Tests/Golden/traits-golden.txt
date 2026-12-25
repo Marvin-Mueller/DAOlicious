@@ -2348,6 +2348,10 @@ Reis, gefüllt mit Tomaten              => Nightshades, GrassPollenFoods, LtpFoo
 200 g Haferbrei                        => Gluten, Nickel ; Milk
 200 g Hirse-Porridge                   => Nickel ; Milk
 2 EL Haferkleie                        => Gluten, Nickel ; -
+# The can of a fish offered instead goes with the fish, not with what the fish replaces.
+Reis oder 1 Dose Lachs statt Butter        => Fish, Nickel ; -
+Reis oder zwei Dosen à 150 g Sardinen statt Sellerie => Fish, Nickel ; -
+Reis oder 1 Dose Loup de Mer statt Butter  => Fish, Nickel ; -
 # "wahlweise aus glutenfreiem Mehl" is only an offer, and every food of a slash choice counts
 2 Scheiben Brot wahlweise aus glutenfreiem Mehl => Gluten, Fructans, Wheat ; Lupin, Milk, Rye, Sesame, Soy
 250 g Nudeln alternativ aus glutenfreiem Mehl => Gluten, Fructans, Wheat ; Egg

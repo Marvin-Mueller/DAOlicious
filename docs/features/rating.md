@@ -27,8 +27,9 @@ uses (German "Bewertung" already means the traffic light: "So bewerten wir").
    and the words keep the meaning clear for people who do not think in stars. Optional:
    a person who only answers "Vertragen?" has no stars, and that is not a zero.
 2. **Stored in recipe extras, next to `Tried`, not inside it.** A new optional list
-   `RecipeExtras.Ratings` of `RatingEntry(PersonId, int Stars, DateOnly On)`, one entry per
-   person (the latest answer replaces the earlier one, the date moves). Taste and tolerance
+   `RecipeExtras.Ratings` of `RatingEntry(PersonId, int Stars, DateOnly On, DateOnly? First)`, one entry per
+   person (the latest answer replaces the earlier one, the date moves; `First` keeps the day of the
+   first one, for the [culinary journey](journey.md)). Taste and tolerance
    stay two axes (ADR 0006): a dish can be tolerated and not liked, or liked and not
    tolerated, and a rating never needs a tolerance answer first. `recipe-extras.json` lives
    in the household folder and is already in the backup and the export (ADR 0027, 0036).

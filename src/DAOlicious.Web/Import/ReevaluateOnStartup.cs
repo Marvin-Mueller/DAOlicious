@@ -1,5 +1,3 @@
-using DAOlicious.Data;
-using Microsoft.Data.Sqlite;
 using Microsoft.Extensions.Options;
 
 namespace DAOlicious.Web.Import;
@@ -17,7 +15,6 @@ namespace DAOlicious.Web.Import;
 /// </summary>
 public sealed partial class ReevaluateOnStartup(
     IImportJobScheduler jobs,
-    IServiceScopeFactory scopeFactory,
     IOptions<RecipeImportOptions> options,
     IHostEnvironment environment,
     TimeProvider time,
@@ -47,34 +44,17 @@ public sealed partial class ReevaluateOnStartup(
             return;
         }
 
-        _ = TryQueue();
+        _ = Queue();
     }
 
-    /// <summary>Queues the job when there are recipes; returns it, or null.</summary>
-    public ImportJob? TryQueue()
+    /// <summary>
+    /// Queues the job and returns it; also without any recipe, because the job stores the
+    /// culinary journey's own recipes (docs/features/journey.md) on a new install.
+    /// </summary>
+    public ImportJob Queue()
     {
-        using var scope = scopeFactory.CreateScope();
-        if (!HasRecipes(scope.ServiceProvider.GetRequiredService<IRecipeQuery>()))
-        {
-            return null;
-        }
-
         var job = jobs.EnqueueReevaluate();
         LogQueued(logger, job.Id);
         return job;
-    }
-
-    /// <summary>True when the database exists and holds at least one recipe.</summary>
-    public static bool HasRecipes(IRecipeQuery recipes)
-    {
-        ArgumentNullException.ThrowIfNull(recipes);
-        try
-        {
-            return recipes.Query(new RecipeFilter(HideRed: false)).Count > 0;
-        }
-        catch (SqliteException)
-        {
-            return false; // no database yet
-        }
     }
 }
