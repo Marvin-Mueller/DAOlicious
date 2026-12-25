@@ -60,10 +60,11 @@ public sealed partial class TraitMatcher
 
         /// <summary>
         /// "von Avocado und Lachs", "der Brötchen und Croissants", "für Fleisch und Fisch". What follows a place or
-        /// stands in it is no such list: "der Form und Mehl", "in der Pfanne und Speck".
+        /// stands in it is no such list ("der Form und Mehl", "in der Pfanne und Speck"), nor what follows a size
+        /// ("in Streifen von 2 cm und Butter").
         /// </summary>
         private static readonly string List =
-            $@"(?:{Any("listed")}{End}|(?:(?:der|des|eine[rs])|(?!{Any("servings")})f(?:ü|ue)r(?!\s+\d)(?:\s+{Article})?)\s+(?!(?:{Article}\s+)?(?:\w+en\s+)?{Place}))";
+            $@"(?:(?!{Any("sizes")}){Any("listed")}{End}|(?:(?:der|des|eine[rs])|(?!{Any("servings")})f(?:ü|ue)r(?!\s+\d)(?:\s+{Article})?)\s+(?!(?:{Article}\s+)?(?:\w+en\s+)?{Place}))";
 
         private static readonly string Describing = $@"(?:{Any("or", "and")}\s+ohne\s+)?{Any("describing")}{End}";
 

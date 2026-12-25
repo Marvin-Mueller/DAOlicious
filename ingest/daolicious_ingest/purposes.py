@@ -114,9 +114,10 @@ _WITHOUT_RE = _regex(_WITHOUT)
 _REPLACED = rf"{_any('replaced')}{_END}"
 _REPLACED_RE = _regex(rf"(?<!\w){_REPLACED}")
 # "von Avocado und Lachs", "der Brötchen und Croissants", "für Fleisch und Fisch": what follows a
-# place or stands in it is no such list ("der Form und Mehl", "in der Pfanne und Speck").
+# place or stands in it is no such list ("der Form und Mehl", "in der Pfanne und Speck"), nor what
+# follows a size ("in Streifen von 2 cm und Butter").
 _LIST = (
-    rf"(?:{_any('listed')}{_END}"
+    rf"(?:(?!{_any('sizes')}){_any('listed')}{_END}"
     rf"|(?:(?:der|des|eine[rs])|(?!{_any('servings')})f(?:ü|ue)r(?!\s+\d)(?:\s+{_ARTICLE})?)\s+(?!(?:{_ARTICLE}\s+)?(?:\w+en\s+)?{_PLACE}))"
 )
 _LISTED_RE = _regex(
@@ -305,9 +306,10 @@ _FREE_RE = _regex(rf"\A(?:\s+(?:(?:und|oder)\s+)?{_any('free_words')}{_END})+")
 
 
 # "Brot zum Servieren neben Käse", "Teig zum Backen aus Mehl", "Öl zum Braten z.B. Erdnussöl": these
-# words would hide the food in front from the traits, too. "in" stays, the rating knows it.
+# words would hide the food in front from the traits, too. "in" stays, the rating knows it, but not
+# "in Streifen vom Speck".
 _BESIDE_RE = _regex(
-    rf"\A(?:\.|\s+(?:{_any('examples')}\.?|(?:neben|dazu(?:\s+(?:noch|auch))?|auf|aus|an|am|beim?|über|unter|vor|je|pro)))(?=\s)"
+    rf"\A(?:\.|\s+(?:in\s+(?:\w+en\s+)?{_any('shapes')}\s+vo[nm]|{_any('examples')}\.?|(?:neben|dazu(?:\s+(?:noch|auch))?|auf|aus|an|am|beim?|über|unter|vor|je|pro)))(?=\s)"
 )
 
 

@@ -340,8 +340,11 @@ def test_a_food_right_behind_minced_is_not_part_of_the_state(line: str, name: st
         ("Öl zum Braten und Scheiben von 100 g Speck", "öl und scheiben von 100 g speck"),
         (
             "Lachs zum Braten in Streifen vom Speck und 1 EL Senf",
-            "lachs in streifen vom speck und senf",
+            "lachs und speck und senf",
         ),
+        ("Lachs zum Braten in Streifen von 2 cm und Butter", "lachs und butter"),
+        ("Lachs zum Braten und Scheiben von 1 cm und Butter und Mehl", "lachs und butter und mehl"),
+        ("Teig zum Belegen in dünnen Streifen vom Speck und 1 EL Senf", "teig und speck und senf"),
         ("Öl zum Braten und in Scheiben vom Speck", "öl und in scheiben vom speck"),
         ("Zwiebeln zum Braten in Scheiben von Hand und 20 g Butter", "zwiebeln und butter"),
     ],
