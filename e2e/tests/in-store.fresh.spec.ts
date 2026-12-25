@@ -149,6 +149,38 @@ test('A tap before the app loads itself again: the list stays shut', async ({ pa
   await stays(app, '/');
 });
 
+test('The list opens from its stored page: with the page transition, and no closed sheet shows', async ({ page, context }) => {
+  await at(context, shop);
+  await switchedOn(page);
+  await page.goto('/shopping'); // stored by the service worker
+  const app = await context.newPage();
+  await app.addInitScript(() => {
+    const seen = { sheets: [] as string[], moves: 0 };
+    Object.assign(window, { seenOpening: seen });
+    const look = () => {
+      for (const sheet of document.querySelectorAll('[popover]:not(:popover-open)')) {
+        if (getComputedStyle(sheet).display !== 'none') seen.sheets.push(sheet.id);
+      }
+      requestAnimationFrame(look);
+    };
+    requestAnimationFrame(look);
+    const start = document.startViewTransition.bind(document);
+    document.startViewTransition = (...args: Parameters<typeof start>) => {
+      const transition = start(...args);
+      transition.ready.then(() => { seen.moves++; }, () => { });
+      return transition;
+    };
+    // The position takes a moment, as on a phone: the page has settled by then.
+    const locate = navigator.geolocation.getCurrentPosition.bind(navigator.geolocation);
+    navigator.geolocation.getCurrentPosition = (...args) => { setTimeout(() => locate(...args), 1500); };
+  });
+  await app.goto('/');
+  await expect(app).toHaveURL(/\/shopping$/);
+  await expect(app.locator('.shop-item', { hasText: line })).toBeVisible();
+  await app.waitForTimeout(500); // longer than a sheet takes to close
+  expect(await app.evaluate(() => (window as unknown as { seenOpening: unknown }).seenOpening)).toEqual({ sheets: [], moves: 1 });
+});
+
 // Which animations and transitions started on or in the element since it was watched.
 const watchMotion = (page: Page, selector: string) => page.evaluate(sel => {
   const seen: string[] = [];
@@ -181,7 +213,8 @@ for (const reducedMotion of ['no-preference', 'reduce'] as const) {
     for (const shown of [true, false]) {
       await ask.evaluate((el, hide) => { el.hidden = hide; }, !shown);
       await expect.poll(() => motion(page)).toContain('opacity');
-      expect((await motion(page)).includes('height')).toBe(!still);
+      // Without motion the gap opens at once, and closes at once after the fade.
+      expect((await motion(page)).includes('height')).toBe(!still || !shown);
       await (shown ? expect(ask).toBeVisible() : expect(ask).toBeHidden());
       await watchMotion(page, '[data-in-store-ask]');
     }

@@ -134,7 +134,7 @@
         if (!stays()) return;
         if (start === list) { if (choose) window.dao.refresh(); return; }
         glance = { id: market.id, until: Date.now() + glanceMs };
-        Blazor.navigateTo(list);
+        window.dao.moveTo(list);
     };
 
     // A tick shows that it was right to open the list, leaving at once that it was not.

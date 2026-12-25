@@ -60,6 +60,10 @@
 .in-store-ask { interpolate-size: allow-keywords; display: flex; align-items: center; gap: var(--space-2); overflow: clip; overflow-clip-margin: var(--space-1); margin-top: var(--space-3); transition: height var(--dur-slow) var(--ease-soft), margin-top var(--dur-slow) var(--ease-soft), opacity var(--dur-slow) var(--ease-soft), display var(--dur-slow) allow-discrete; }
 .in-store-ask[hidden] { display: none; height: 0; margin-top: 0; opacity: 0; }
 @starting-style { .in-store-ask:not([hidden]) { height: 0; margin-top: 0; opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { .in-store-ask { transition: opacity var(--dur-fade) var(--ease), display var(--dur-fade) allow-discrete; } }
+@media (prefers-reduced-motion: reduce) {
+    .in-store-ask { transition: opacity var(--dur-fade) var(--ease), display var(--dur-fade) allow-discrete; }
+    /* The gap stays until the fade is over, then closes at once. */
+    .in-store-ask[hidden] { transition: opacity var(--dur-fade) var(--ease), display var(--dur-fade) allow-discrete, height var(--dur-fade) step-end, margin-top var(--dur-fade) step-end; }
+}
 .in-store-ask > .icon { flex: none; color: var(--color-accent); }
 .in-store-ask__text { flex: 1; min-width: 0; }
