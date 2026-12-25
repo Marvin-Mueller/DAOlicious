@@ -1,6 +1,6 @@
 // An invitation as a code on the screen (InviteCode.razor). A one-time link asks the server every
 // few seconds whether it still works ([data-invite-watch]): once somebody came in the code gives way
-// to a check mark, once it has ended or expired it goes, so no dead code stays on the screen. Only
+// to a check mark, once it has ended or expired it leaves, so no dead code stays on the screen. Only
 // while the page is visible and in use: each question keeps the server awake (ADR 0003).
 (() => {
     if (!window.Blazor) return;
@@ -12,7 +12,7 @@
     let lastUse = Date.now();
     let goneSince = 0;
 
-    const waiting = () => document.querySelector('[data-invite-watch]:not([data-invite-in])');
+    const waiting = () => document.querySelector('[data-invite-watch]:not([data-invite-in], [data-removed])');
 
     // The secret leaves the page with the code, not only the sight of it.
     const forget = code => { const field = code.querySelector('input'); field.value = field.defaultValue = ''; };
@@ -21,8 +21,19 @@
         code.setAttribute('data-invite-in', '');
         const joined = code.querySelector('[data-invite-joined]');
         joined.textContent = joined.dataset.inviteJoined;
+        const tile = code.querySelector('[role="img"]');
+        tile.removeAttribute('role');
+        tile.removeAttribute('aria-label');
         forget(code);
         setTimeout(() => { if (code.isConnected) window.dao.refresh(); }, shownMs);
+    };
+
+    // It closes like a removed row (css/swipe-remove.css), so what stands below glides up.
+    const leave = async code => {
+        forget(code);
+        code.style.setProperty('--row-height', `${code.offsetHeight}px`);
+        code.setAttribute('data-removed', 'now');
+        await Promise.allSettled(code.getAnimations().map(motion => motion.finished));
     };
 
     const ask = async () => {
@@ -40,9 +51,16 @@
         // The invitation is taken a moment before the account is saved: "gone" counts once it lasts.
         goneSince = state === 'gone' ? goneSince || Date.now() : 0;
         if (state === 'in') cameIn(code);
-        else if (goneSince && Date.now() - goneSince >= everyMs) { forget(code); code.remove(); window.dao.refresh(); }
+        else if (goneSince && Date.now() - goneSince >= everyMs) leave(code).then(() => { if (code.isConnected) { code.remove(); window.dao.refresh(); } });
         else timer = setTimeout(ask, everyMs);
     };
+
+    // "Beenden" next to the code: it leaves at the tap, the page that follows no longer has it.
+    document.addEventListener('submit', e => {
+        const code = waiting();
+        const id = e.target.matches('form[action="/account/end-invite"]') && new FormData(e.target).get('id');
+        if (code && id && code.dataset.inviteWatch.endsWith(`/${id}`)) leave(code);
+    });
 
     const start = () => { goneSince = 0; ask(); };
     const used = () => { lastUse = Date.now(); ask(); };

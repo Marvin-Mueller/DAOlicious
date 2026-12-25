@@ -92,7 +92,7 @@
         {
             @* A later "new link" makes a new token. *@
             <p class="hint">@PlanDates.Relative(Day, Today, T)</p>
-            <InviteCode Id="@($"{SheetId}-link")" Link="@link" ShareTitle="@T["Guests.Link.ShareTitle"]" TestId="guest-link" />
+            <InviteCode Id="@($"{SheetId}-link")" Link="@link" What="@T["Guests.Sheet.Title"]" ShareTitle="@T["Guests.Link.ShareTitle"]" TestId="guest-link" />
         }
         else
         {

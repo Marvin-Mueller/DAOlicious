@@ -19,7 +19,7 @@
     </div>
     @if (_url is { } url)
     {
-        <InviteCode Id="host-link-url" Link="@url" ShareTitle="@T["Host.Title"]" />
+        <InviteCode Id="host-link-url" Link="@url" What="@T["HostLink.Button"]" ShareTitle="@T["Host.Title"]" />
     }
     else if (CanMake)
     {

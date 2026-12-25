@@ -48,10 +48,6 @@
                     }
                 </ul>
             }
-            @if (_new is null)
-            {
-                <p class="hint">@T["Access.Invite.Person.Hint", Person.Name]</p>
-            }
             @if (_invitations.Count == 0 && _full)
             {
                 <p class="hint" data-testid="invite-full">@T["SignUp.Full.Accounts"]</p>

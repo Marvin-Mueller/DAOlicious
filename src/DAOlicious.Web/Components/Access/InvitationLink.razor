@@ -1,6 +1,6 @@
 @using DAOlicious.Web.Accounts
 @* A new one-time link (invitation, device or new household) as a code, until it is used or ended. *@
-<InviteCode Id="@Id" Link="@Made.Link" ShareTitle="@T["Access.Link.Title"]" Joined="@Joined"
+<InviteCode Id="@Id" Link="@Made.Link" What="@What" ShareTitle="@T["Access.Link.Title"]" Joined="@Joined"
             Watch="@InvitationWatch.PathOf(Made.Invitation)" />
 
 @code {
@@ -9,6 +9,13 @@
 
     /// <summary>The invitation just made, with its link.</summary>
     [Parameter, EditorRequired] public NewInvitation Made { get; set; } = null!;
+
+    private string What => Made.Invitation switch
+    {
+        { ForAccountId: not null } => T["Access.Device.Link"],
+        { NewHousehold: { } household } => T["Household.Invite.For", household],
+        var person => T["Access.Invitation.For", person.Name],
+    };
 
     private string Joined => Made.Invitation switch
     {

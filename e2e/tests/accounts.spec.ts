@@ -173,6 +173,7 @@ test('Set up, invite, sign out and sign in again with passkeys', async ({ page, 
   await expect(page.locator('#zugang form[action="/account/invite"]')).toHaveCount(0);
   await expect(page.locator('#zugang form[action="/account/end-invite"]')).toBeVisible();
   await expect(page.locator('.invite-code__qr')).toBeInViewport({ ratio: 1 }); // nothing to scroll before somebody can scan it
+  await expect(page.getByRole('img', { name: 'QR-Code: Einladung für Robin' })).toBeVisible(); // named for a screen reader
   // What the app's scan button does with a code: only our own invitations open.
   expect(await page.evaluate(() => ['https://example.org/invite/abc', `${location.origin}/shopping`, 'no link']
     .map(text => (window as unknown as { dao: { openInvitation(t: string): boolean } }).dao.openInvitation(text)))).toEqual([false, false, false]);
@@ -204,6 +205,7 @@ test('Set up, invite, sign out and sign in again with passkeys', async ({ page, 
   // The inviting phone sees it without a tap: the code gives way to who came in, then to the new state.
   const code = page.getByTestId('invite-code');
   await expect(code).toContainText('Robin ist dabei');
+  await expect(code.getByRole('img')).toHaveCount(0);
   await expect(page.locator('#access-link')).toHaveValue('');
   await expect(code).toHaveCount(0);
   await expect(page.locator('#zugang')).toContainText('Robin meldet sich selbst an');

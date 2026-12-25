@@ -14,6 +14,11 @@
     border-radius: var(--radius-card);
     box-shadow: var(--shadow-card);
 }
+/* The code is on the page only right after it was made, so it rises in as the answer to that tap. */
+.invite-code__tile { animation: rise-in var(--dur-slow) var(--ease-enter) both; }
+@media (prefers-reduced-motion: reduce) { .invite-code__tile { animation: instant-fade var(--dur-fade) var(--ease) both; } }
+/* Ended or expired: it closes (css/swipe-remove.css) and takes its distances along. */
+.invite-code[data-removed] { margin-block: 0; transition: margin-block var(--dur) var(--ease-exit); animation-timing-function: var(--ease-exit); }
 .invite-code__tile > * { grid-area: 1 / 1; }
 .invite-code__qr { width: 100%; height: 100%; fill: var(--color-text); }
 .invite-code__actions { display: grid; justify-items: center; margin-top: var(--space-3); }
