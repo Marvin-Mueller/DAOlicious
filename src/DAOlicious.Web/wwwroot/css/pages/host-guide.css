@@ -1,0 +1,82 @@
+/* The page for whoever cooks for the household (docs/features/host-guide.md). */
+
+.host__course {
+    margin-block: var(--space-4) var(--space-1);
+    font: var(--type-headline);
+}
+
+.host__changes,
+.host__tips {
+    display: grid;
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.host__changes { padding-bottom: var(--space-3); font: var(--type-subhead); }
+
+/* What the recipe says, then what to do about it: wraps as one line per change. */
+.host__changes li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1.6fr);
+    gap: var(--space-2);
+    overflow-wrap: break-word;
+}
+
+.host__changes .icon {
+    width: 1rem;
+    height: 1rem;
+    color: var(--color-text-2);
+}
+
+.host__from { color: var(--color-text-2); }
+.host__product { display: block; color: var(--color-text-2); }
+
+.host__tips li {
+    padding-bottom: var(--space-2);
+    border-bottom: 1px solid var(--color-line);
+}
+
+.host__tips li:last-child { border-bottom: 0; }
+
+.host__check {
+    display: grid;
+    gap: var(--space-3);
+}
+
+/* Grows with a pasted list, where the browser can. */
+.host__field {
+    field-sizing: content;
+    min-height: var(--tap-min);
+    max-height: 50vh;
+    padding-block: var(--space-3);
+    border-radius: var(--radius-card);
+    resize: none;
+}
+
+/* The answer matters now, the list stays to be corrected. */
+.host__field--checked { max-height: 9rem; }
+
+/* Room for the answer while the list is being checked, so the rows below stay where they are. */
+.host__result { min-height: 12rem; }
+
+.host__own-line { display: block; }
+
+.host__note {
+    display: flex;
+    gap: var(--space-2);
+    margin-top: var(--space-4);
+    color: var(--color-stop);
+}
+
+.host__note .icon { flex: none; width: 1.25rem; height: 1.25rem; }
+
+.host__answer {
+    display: grid;
+    gap: var(--space-2);
+    margin-top: var(--space-4);
+}
+
+.host__answer .host__changes { padding-bottom: 0; }
+.host__answer a .icon { width: 1rem; height: 1rem; }

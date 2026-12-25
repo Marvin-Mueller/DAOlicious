@@ -297,6 +297,32 @@ public sealed class OpsEndpointTests : IDisposable
     }
 
     [Fact]
+    public async Task StatusNamesTheSearchForRecipes_AlsoBeforeTheFirst()
+    {
+        await using (var conn = new SqliteConnection($"Data Source={DbPath}"))
+        {
+            await conn.OpenAsync();
+            await using var cmd = conn.CreateCommand();
+            cmd.CommandText = """
+                CREATE TABLE discoveries (id TEXT, source_url TEXT, portal TEXT, title TEXT, total_time_minutes INTEGER,
+                  lines_json TEXT, flags_json TEXT, flags_version INTEGER, found_on TEXT);
+                INSERT INTO discoveries VALUES ('f1', 'https://example.org/1', 'Portal', 'Suppe', NULL, '[]', '[]', $version, '2026-12-23');
+                """;
+            _ = cmd.Parameters.AddWithValue("$version", Data.RecipeDbSchema.FlagsVersion);
+            _ = await cmd.ExecuteNonQueryAsync();
+        }
+
+        await using var factory = new OpsFactory(DbPath);
+        using var client = Authorized(factory);
+
+        using var doc = JsonDocument.Parse(await client.GetStringAsync(new Uri("/ops/status", UriKind.Relative)));
+        var discover = doc.RootElement.GetProperty("discover");
+        Assert.Equal(JsonValueKind.Null, discover.GetProperty("state").ValueKind);
+        Assert.Equal(1, discover.GetProperty("finds").GetInt32());
+        Assert.Equal("2026-12-23", discover.GetProperty("newestFind").GetString());
+    }
+
+    [Fact]
     public async Task StatusShowsTheKnowledgeCoverageOnceTheIngestWroteIt()
     {
         await using var factory = new OpsFactory(DbPath);
