@@ -45,6 +45,9 @@ internal static partial class MeatStates
             && !IsWipedDry(line, word.Item.At, word.Item.Text, part.Item.Text)
             && !IsSaidOfAnother(line, parts, part.Index, word.Index)));
 
+        // "Flank Steak, Rind": the cut means beef without saying so.
+        bool IsOfThisAnimal(string word) => SameAnimal(word, name) || (SighiProfileRepository.IsBeefCut(meat) && SameAnimal(word, "rind"));
+
         // A meat in the bracket right behind the name says again what the name says, unless it is added to it
         // ("Rindersteak (mit Hähnchen)") or a food of its own ("Rindersteak (Räucherspeck)"). In doubt the line stays open.
         Named NamedIn(int at, string part, string word)
@@ -74,18 +77,18 @@ internal static partial class MeatStates
             if (PackEnd().Match(one) is { Success: true } pack)
             {
                 var inside = one[..pack.Index];
-                return inside.Length == 0 || Cut().IsMatch(inside) || SameAnimal(inside, name) ? Named.Nothing : named(inside);
+                return inside.Length == 0 || Cut().IsMatch(inside) || IsOfThisAnimal(inside) ? Named.Nothing : named(inside);
             }
 
             // The lists rate "Räucherrind" but do not call it a meat.
-            if (plain.Length < one.Length && SameAnimal(plain, name))
+            if (plain.Length < one.Length && IsOfThisAnimal(plain))
             {
                 return Named.ThisMeat;
             }
 
             var food = PackPart().Replace(one, string.Empty);
             var names = food.Length == 0 ? Named.Nothing : named(food);
-            return names == Named.OtherMeat && SameAnimal(plain, name) ? Named.ThisMeat : names;
+            return names == Named.OtherMeat && IsOfThisAnimal(plain) ? Named.ThisMeat : names;
         }
     }
 
@@ -118,6 +121,13 @@ internal static partial class MeatStates
         ["hirsch", "wild"],
         ["hase", "wild"],
     ];
+
+    /// <summary>What the bracket right behind the meat says, empty without one.</summary>
+    public static string BracketBehindMeat(string line, string meat) => line[BracketBehind(line, LastWord(meat))];
+
+    /// <summary>"Schweinelende", "Steak", "Schmorbraten", but not "Sauerbraten" or "Kasselerkotelett".</summary>
+    public static bool IsFreshCut(string word) =>
+        !KeptProduct().IsMatch(word) && (SighiProfileRepository.IsFreshCut(word) || SighiProfileRepository.IsBeefCut(word) || EndsInACut().IsMatch(word));
 
     private static Range BracketBehind(string line, string name)
     {
@@ -284,6 +294,13 @@ internal static partial class MeatStates
         |(?:schulter|keule|haxe|lende|hüfte|beinscheibe|hochrippe)n?|huft|brust|rücken|hals|nacken|tafelspitz|ragout|gulasch|geschnetzeltes|braten|stücke?n?)$
         """, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.IgnorePatternWhitespace)]
     private static partial Regex Cut();
+
+    [GeneratedRegex("sauer|kass(?:e)?ler|schinken|speck|selch|r(?:ä|ae)ucher|rauch|p(?:ö|oe)kel|sur(?:braten|fleisch)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex KeptProduct();
+
+    [GeneratedRegex("(?:filets?|steaks?|medaillons?|schnitzel|koteletts?|braten|gulasch|ragout|geschnetzeltes|fleisch|schulter|keule|lende|nacken|hals|r(?:ü|ue)cken|karree|stücke?)$",
+        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex EndsInACut();
 
     [GeneratedRegex("^(?:mit|in|im|aus|vom|von|am|zum|zur|für|nach|auf|beim?|ohne|über|als|wie|statt)$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex Preposition();

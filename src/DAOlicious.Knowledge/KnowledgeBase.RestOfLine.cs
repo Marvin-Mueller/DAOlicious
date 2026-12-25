@@ -69,9 +69,44 @@ public sealed partial class KnowledgeBase
         {
             var states = MeatStates.In(line, meat, OnlyDescribes, Named);
             return states.Any(s => HistamineOfState(meat, s.State) is null)
-                || MeatStates.LeavesOpen(line, meat, [.. states.Select(s => s.At), .. inName], Named);
+                || MeatStates.LeavesOpen(line, meat, [.. states.Select(s => s.At), .. inName], Named)
+                || IsOfAnotherAnimal(meat, line)
+                || IsBoughtKept(meat, histamine, line);
         });
     }
+
+    /// <summary>"Hüftsteak (Schwein)", "Flank Steak, Lamm": the cut alone is rated as beef, which the line contradicts.</summary>
+    private static bool IsOfAnotherAnimal(string meat, string line) =>
+        SighiProfileRepository.IsBeefCut(OrganicApart(meat))
+        && (LineWord().Matches(line).Any(w => NamesOtherThanBeef(AnimalWord().Match(WithoutFleisch().Replace(w.Value, string.Empty))) || ForeignAnimal().IsMatch(w.Value))
+            || LineWord().Matches(MeatStates.BracketBehindMeat(line, meat)).Any(w => NamesOtherThanBeef(AnimalInFront().Match(w.Value))));
+
+    private static bool NamesOtherThanBeef(Match animal) => animal.Success && StemOf(animal.Groups["animal"].Value) != "rind";
+
+    /// <summary>
+    /// "Schweinerücken (Kasseler)", "Rinderschulter (Sauerbraten)": the bracket names what was made of the cut. Such a product
+    /// is rated worse than the fresh meat, or the lists do not know its histamine.
+    /// </summary>
+    private bool IsBoughtKept(string meat, HistamineProfile histamine, string line)
+    {
+        var bracket = MeatStates.BracketBehindMeat(line, meat);
+        return LineWord().Matches(bracket).Any(w =>
+            Named(w.Value) == MeatStates.Named.OtherMeat
+            && !AnimalWord().IsMatch(w.Value)
+            && !MeatStates.IsFreshCut(w.Value)
+            && !NotInTheLine().IsMatch(bracket[..w.Index])
+            && (Lookup(w.Value, w.Value).Histamine is not { } own || own.Class < histamine.Class));
+    }
+
+    [GeneratedRegex("fleisch(?:es)?$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex WithoutFleisch();
+
+    /// <summary>"Schweinehüfte", "Lammkeule".</summary>
+    [GeneratedRegex("^" + Animals, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex AnimalInFront();
+
+    [GeneratedRegex("^(?:pork|veal|lamb|mutton|venison|ib(?:é|e)rico|duroc)$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex ForeignAnimal();
 
     /// <summary>The meats of a name that also says what they come with ("rindersteak mit knochen", "rinderragout und reis"). "Dosen-Rinderragout" arrives as "-rinderragout".</summary>
     private IEnumerable<string> RatedMeatsIn(string canonicalName) =>

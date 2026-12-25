@@ -112,12 +112,12 @@ public sealed partial class SighiProfileRepository
     /// <summary>Whether the list rates the food as meat; lard and gelatine come from an animal and are none.</summary>
     internal bool IsRatedMeat(string canonicalName) => RatedMeat(FoodInMedium.WithoutTrailing(WithoutKept(Normalize(canonicalName)))) is not null;
 
-    /// <summary>The meat's own entry; the last word carries a longer name ("zartes Rindfleisch"), or the whole does ("Flank Steak").</summary>
+    /// <summary>The meat's own entry; the last word carries a longer name ("zartes Rindfleisch").</summary>
     private SighiEntryDto? RatedMeat(string food)
     {
         var words = food.Split(' ', StringSplitOptions.RemoveEmptyEntries);
         return words.Length > 0
-            && (KeyOf(string.Join(' ', words)) ?? KeyOf(words[^1]) ?? MeatCutKey(string.Concat(words)) ?? BeefKey(words)) is { } key
+            && (KeyOf(string.Join(' ', words)) ?? KeyOf(words[^1]) ?? BeefKey(words)) is { } key
             && _sighiIndex.TryGetValue(key, out var entry) && entry.Category == SighiCategory.MeatEggs
                 ? entry
                 : null;

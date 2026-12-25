@@ -79,7 +79,8 @@ public sealed partial class SighiProfileRepository
     /// </summary>
     private static readonly string[] BeefCuts =
     [
-        "tafelspitz", "ribeye", "ribeyes", "ribeyesteak", "ribeyesteaks", "entrecotes", "tbonesteak", "tbonesteaks",
+        "roastbeef", "rumpsteak", "rumpsteaks", "entrecôte", "entrecôtes", "entrecote", "entrecotes",
+        "tafelspitz", "ribeye", "ribeyes", "ribeyesteak", "ribeyesteaks", "tbonesteak", "tbonesteaks",
         "porterhousesteak", "porterhousesteaks", "flanksteak", "flanksteaks", "hüftsteak", "hüftsteaks", "huftsteak",
         "huftsteaks", "hohrückensteak", "hohrückensteaks", "sirloinsteak", "sirloinsteaks", "flatironsteak", "flatironsteaks",
     ];
@@ -128,6 +129,11 @@ public sealed partial class SighiProfileRepository
             return PickledVegetables.Group;
         }
 
+        if (IsBeefCut(name))
+        {
+            return FreshBeef;
+        }
+
         if (name.Contains(' ', StringComparison.Ordinal))
         {
             return null;
@@ -139,6 +145,18 @@ public sealed partial class SighiProfileRepository
                 ? word[..^part.Length]
                 : MeatCutKey(word);
     }
+
+    /// <summary>
+    /// Whether the whole name is a cut that means beef, however it is spelled ("T-Bone Steak", "frisches Rib-Eye-Steak").
+    /// Only the whole name: in "Hüftsteak vom Schwein" and "Ribeye Bacon" the other word says which meat it is.
+    /// </summary>
+    internal static bool IsBeefCut(string name) =>
+        BeefCuts.Contains(
+            string.Concat(Normalize(name).Split([' ', '-'], StringSplitOptions.RemoveEmptyEntries).SkipWhile(w => HarmlessBeforeMeat().IsMatch(w))),
+            StringComparer.Ordinal);
+
+    /// <summary>"Schweinelende", "Rindergulasch": one word for an animal and a fresh cut of it.</summary>
+    internal static bool IsFreshCut(string word) => MeatCutKey(Normalize(word)) is { } key && key != MincedMeat;
 
     private string? Known(string word) =>
         Listed(word) ?? (MeatCutKey(word) is { } meat && _sighiIndex.ContainsKey(meat) ? meat : null);
@@ -159,7 +177,7 @@ public sealed partial class SighiProfileRepository
             .FirstOrDefault(k => k is not null && _sighiIndex.ContainsKey(k));
     }
 
-    /// <summary>The entry of the animal for one word that names it with a fresh cut ("Rehgulasch") or means beef ("Tafelspitz"), or null.</summary>
+    /// <summary>The entry of the animal for one word that names it with a fresh cut ("Rehgulasch"), or null.</summary>
     private static string? MeatCutKey(string word)
     {
         // Every stem that fits, not only the longest: "Schweinschnitzel" is "Schwein|schnitzel", no "Schweins|chnitzel".
@@ -178,6 +196,6 @@ public sealed partial class SighiProfileRepository
             }
         }
 
-        return BeefCuts.Contains(word, StringComparer.Ordinal) ? FreshBeef : null;
+        return null;
     }
 }

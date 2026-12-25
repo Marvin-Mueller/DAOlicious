@@ -30,6 +30,8 @@ public sealed class MeatCutNameTests
     [InlineData("rib eye steak", ToleranceClass.WellTolerated)]
     [InlineData("t-bone-steak", ToleranceClass.WellTolerated)]
     [InlineData("flank steak", ToleranceClass.WellTolerated)]
+    [InlineData("t-bone steak", ToleranceClass.WellTolerated)]
+    [InlineData("frisches rib-eye steak", ToleranceClass.WellTolerated)]
     [InlineData("hüftsteak", ToleranceClass.WellTolerated)]
     [InlineData("rinderlende", ToleranceClass.WellTolerated)]
     [InlineData("rindsnierstück", ToleranceClass.WellTolerated)]
@@ -51,6 +53,16 @@ public sealed class MeatCutNameTests
     [InlineData("rib-eye-steak", "Rib-Eye-Steak (28 Tage gereift)")]
     [InlineData("flank steak", "Flank Steak, dry aged")]
     [InlineData("flank steak", "Flank Steak (geräuchert)")]
+    [InlineData("t-bone steak", "T-Bone Steak, dry aged")]
+    [InlineData("t-bone steak", "T-Bone Steak (geräuchert)")]
+    [InlineData("dry aged t-bone steak", "Dry Aged T-Bone Steak")]
+    [InlineData("rib-eye steak", "Rib-Eye Steak, mariniert")]
+    [InlineData("rib-eye steak", "Rib-Eye Steak (dry aged)")]
+    [InlineData("dry aged rib-eye steak", "Dry Aged Rib-Eye Steak")]
+    [InlineData("flat-iron steak", "Flat-Iron Steak, 28 Tage gereift")]
+    [InlineData("flat-iron steak", "Flat-Iron Steak (mariniert)")]
+    [InlineData("geräuchertes flat-iron steak", "geräuchertes Flat-Iron Steak")]
+    [InlineData("hüftsteak vom schwein", "Hüftsteak vom Schwein, dry aged")]
     [InlineData("tafelspitz", "Tafelspitz, gut abgehangen")]
     [InlineData("rinderlende", "Rinderlende, wet aged")]
     [InlineData("rinderlende", "Rinderlende, trockengereift")]
@@ -81,7 +93,52 @@ public sealed class MeatCutNameTests
     public void NameThatLeavesAnimalOrKeepingOpen_StaysNotChecked(string canonical) =>
         Assert.Equal(KnowledgeGap.Histamine, Kb.GapOf(canonical, canonical));
 
-    [Fact]
-    public void Beef_DoesNotHideTheBaconBehindIt() =>
-        Assert.Equal(ToleranceClass.Avoid, Kb.LookupProfile("beef bacon", "Beef Bacon")?.Histamine.Class);
+    [Theory]
+    [InlineData("hüftsteak vom schwein", ToleranceClass.Uncertain)]
+    [InlineData("tafelspitz vom schwein", ToleranceClass.Uncertain)]
+    [InlineData("ribeye-steak vom schwein", ToleranceClass.Uncertain)]
+    [InlineData("flank steak vom schwein", ToleranceClass.Uncertain)]
+    [InlineData("hüftsteak vom lamm", ToleranceClass.WellTolerated)]
+    [InlineData("hüftsteak vom rind", ToleranceClass.WellTolerated)]
+    public void AnimalBehindTheCut_DecidesTheRating(string canonical, ToleranceClass expected)
+    {
+        Assert.Equal(expected, Kb.LookupProfile(canonical, canonical)?.Histamine.Class);
+        Assert.Equal(KnowledgeGap.None, Kb.GapOf(canonical, canonical));
+    }
+
+    [Theory]
+    [InlineData("hüftsteak", "Hüftsteak (Schwein)")]
+    [InlineData("hüftsteak", "Hüftsteak, vom Schwein")]
+    [InlineData("hüftsteak", "Hüftsteak (Lamm)")]
+    [InlineData("hüftsteak", "Hüftsteak (Schweinehüfte)")]
+    [InlineData("flank steak", "Flank Steak, Schwein")]
+    [InlineData("flank steak", "Flank Steak (pork)")]
+    [InlineData("t-bone-steak", "T-Bone-Steak (Schwein)")]
+    [InlineData("rumpsteak", "Rumpsteak (Schwein)")]
+    [InlineData("flank steak", "Flank Steak, Rind, dry aged")]
+    [InlineData("rumpsteak", "Rumpsteak, Rind, dry aged")]
+    [InlineData("schweinerücken", "Schweinerücken (Kasseler)")]
+    [InlineData("schweinenacken", "Schweinenacken (Kasseler)")]
+    [InlineData("schweinekotelett", "Schweinekotelett (Rippli)")]
+    [InlineData("schweinelende", "Schweinelende (Lachsschinken)")]
+    [InlineData("rinderschulter", "Rinderschulter (Sauerbraten)")]
+    public void LineThatNamesAnotherMeatOrProduct_StaysNotChecked(string canonical, string raw) =>
+        Assert.Equal(KnowledgeGap.Histamine, Kb.GapOf(canonical, raw));
+
+    [Theory]
+    [InlineData("hüftsteak", "Hüftsteak (Rind)")]
+    [InlineData("tafelspitz", "Tafelspitz (Rindfleisch)")]
+    [InlineData("rinderschulter", "Rinderschulter (Schmorbraten)")]
+    [InlineData("rinderschulter", "Rinderschulter (für Sauerbraten)")]
+    [InlineData("schweinelende", "Schweinelende (Schweinefilet)")]
+    public void BracketThatRepeatsTheMeat_LeavesNothingOpen(string canonical, string raw) =>
+        Assert.Equal(KnowledgeGap.None, Kb.GapOf(canonical, raw));
+
+    [Theory]
+    [InlineData("beef bacon", "Beef Bacon")]
+    [InlineData("ribeye bacon", "Ribeye Bacon")]
+    [InlineData("ribeye-bacon", "Ribeye-Bacon")]
+    [InlineData("tafelspitz bacon", "Tafelspitz Bacon")]
+    public void Beef_DoesNotHideTheBaconBehindIt(string canonical, string raw) =>
+        Assert.Equal(ToleranceClass.Avoid, Kb.LookupProfile(canonical, raw)?.Histamine.Class);
 }
