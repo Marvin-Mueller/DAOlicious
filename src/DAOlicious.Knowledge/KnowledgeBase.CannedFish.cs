@@ -15,9 +15,12 @@ public sealed partial class KnowledgeBase
                 ? canned
                 : histamine;
 
-    private CannedFish.Named NamedInCan(string word) =>
-        IsFish(word) && !FishOil().IsMatch(word) ? CannedFish.Named.Fish
-            : Named(word) == MeatStates.Named.Nothing ? CannedFish.Named.Nothing : CannedFish.Named.OtherFood;
+    private CannedFish.Named NamedInCan(string word) => word switch
+    {
+        _ when IsFish(word) && !FishOil().IsMatch(word) => CannedFish.Named.Fish,
+        _ when Named(word) == MeatStates.Named.Nothing => CannedFish.Named.Nothing,
+        _ => CannedFish.Named.OtherFood,
+    };
 
     /// <summary>"1 Dose Fischölkapseln": the oil of a fish holds none of its flesh.</summary>
     [GeneratedRegex("(?:fisch|leber)-?(?:ö|oe)l", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]

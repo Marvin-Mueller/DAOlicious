@@ -36,15 +36,11 @@ internal static partial class CannedFish
         }
 
         var tokens = Token().Matches(WithoutSizes(line)).Select(m => m.Value).ToList();
-        if (tokens.Find(t => PackInFront().Match(t) is { Length: > 0 } front && named(t[front.Length..]) == Named.Fish) is { } joined)
-        {
-            return joined;
-        }
-
-        return Enumerable.Range(0, tokens.Count)
-            .Where(i => Pack().IsMatch(tokens[i]) && !IsNegated(tokens, i))
-            .Select(i => FishOf(tokens, i, named))
-            .FirstOrDefault(fish => fish is not null);
+        return tokens.Find(t => PackInFront().Match(t) is { Length: > 0 } front && named(t[front.Length..]) == Named.Fish)
+            ?? Enumerable.Range(0, tokens.Count)
+                .Where(i => Pack().IsMatch(tokens[i]) && !IsNegated(tokens, i))
+                .Select(i => FishOf(tokens, i, named))
+                .FirstOrDefault(fish => fish is not null);
     }
 
     private static string? FishOf(List<string> tokens, int pack, Func<string, Named> named)
@@ -135,7 +131,7 @@ internal static partial class CannedFish
     [GeneratedRegex("^gl(?:ä|ae)ser$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex Glasses();
 
-    [GeneratedRegex(@"gl(?:as|äsern?|aesern?)|^gl$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    [GeneratedRegex("gl(?:as|äsern?|aesern?)|^gl$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex Jar();
 
     [GeneratedRegex(@"((?<!\p{L})(?:dosen?|b(?:ü|ue)chsen?|konserven?|gl(?:as|äsern?|aesern?)))\s*(?:[(\[/,:]\s*)?(?:(?:à|a|je|zu|von|ca\.?|etwa|mit)\s+)*[\d.,½¼¾–-]+\s*(?:g|gr|gramm|kg|ml)(?!\p{L})\.?(?:\s*(?:abtropfgewicht|füllgewicht|füllmenge|netto|abgetropft))?\s*[)\],]?",
