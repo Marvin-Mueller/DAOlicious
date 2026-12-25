@@ -260,6 +260,19 @@ def test_unreadable_photo_does_not_cost_the_book(tmp_path: Path) -> None:
     assert not (folder / "photos").exists()
 
 
+@pytest.mark.parametrize("kept", [0.02, 0.5])
+def test_photo_cut_off_halfway_is_counted(tmp_path: Path, kept: float) -> None:
+    whole = tmp_path / "whole.jpg"
+    Image.effect_noise((1500, 1000), 80).convert("RGB").save(whole)
+    data = whole.read_bytes()
+    cut = tmp_path / "cut.jpg"
+    cut.write_bytes(data[: int(len(data) * kept)])
+    folder = _folder(tmp_path, [_recipe(1, photo="/p/cut.jpg")], {"/p/cut.jpg": str(cut)})
+    page = _bound(folder, skipped=1).pages[2]
+    assert "Gericht 1" in page.extract_text()
+    assert not _pictures(page)
+
+
 @pytest.mark.parametrize("name", ["a.png", "a.webp"])
 def test_photo_with_a_broken_exif_block_does_not_cost_the_book(tmp_path: Path, name: str) -> None:
     Image.new("RGB", (60, 40), "teal").save(tmp_path / name, exif=b"Exif\0\0no tiff header")

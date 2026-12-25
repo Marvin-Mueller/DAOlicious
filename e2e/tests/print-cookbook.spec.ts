@@ -1,11 +1,20 @@
 import { readFileSync } from 'node:fs';
-import type { Page } from '@playwright/test';
+import { test as plain, type Page } from '@playwright/test';
 import { test, expect, expectNoHorizontalScroll, afterInstant, afterPost } from './fixtures';
 import { firstLines } from './pdf-text';
 
 // The printed cookbook (docs/features/printed-cookbook.md): from a heart to a book on paper.
 // Favourites and the book are shared server state, so only the phone run changes them.
 const privacy = 'Die Druckerei sieht alles im Buch';
+
+/** Puts the heart on a recipe no other spec marks, or takes it off; a failed test may have left it on. */
+async function setFavourite(page: Page, on: boolean): Promise<void> {
+  const heart = page.locator('form[action="/recipes/favorite"] button');
+  await page.goto('/recipe/red-shakshuka');
+  await expect(heart).toBeVisible();
+  if (await heart.getAttribute('aria-pressed') !== String(on)) await afterInstant(page, () => heart.click());
+  await expect(heart).toHaveAttribute('aria-pressed', String(on));
+}
 
 /** Orders the book on /cookbook and waits until the ingest has laid it out. */
 async function orderBook(page: Page): Promise<void> {
@@ -18,11 +27,7 @@ test('A favourite becomes a cookbook, to keep or to give away', async ({ page },
   test.skip(info.project.name !== 'handy', 'one shared cookbook, phone run only');
   test.slow(); // the real ingest lays the book out twice
 
-  // A recipe no other spec marks as a favourite.
-  const heart = page.locator('form[action="/recipes/favorite"] button');
-  await page.goto('/recipe/red-shakshuka');
-  await afterInstant(page, () => heart.click());
-  await expect(heart).toHaveAttribute('aria-pressed', 'true');
+  await setFavourite(page, true);
 
   await page.goto('/');
   await page.getByTestId('cookbook-card').click();
@@ -46,30 +51,6 @@ test('A favourite becomes a cookbook, to keep or to give away', async ({ page },
 
   await afterPost(page, () => page.getByText('Zum Verschenken', { exact: true }).click());
   await expect(sheets).not.toContainText('Kein medizinisches Versprechen');
-
-  // An order whose save failed is off: the next save that works must not send it.
-  let failing = true;
-  let orders = 0;
-  await page.context().route(/\/cookbook\/(save|pdf)$/, async route => {
-    if (route.request().url().endsWith('/pdf')) orders++;
-    else if (failing) {
-      await new Promise(done => setTimeout(done, 700));
-      return route.abort();
-    }
-    return route.continue();
-  });
-  await page.getByLabel('Widmung').fill('Zum Einzugg');
-  await page.getByRole('button', { name: 'Als Buch bestellen' }).click();
-  await expect(page.getByText('Hat nicht geklappt')).toBeVisible();
-  failing = false;
-  await afterPost(page, async () => {
-    await page.getByLabel('Widmung').fill('Zum Umzug');
-    await page.getByLabel('Widmung').blur();
-  });
-  await expect(page.getByTestId('cookbook-cover')).toContainText('Zum Umzug');
-  await expect(page).toHaveURL(/\/cookbook$/);
-  expect(orders).toBe(0);
-  await page.context().unroute(/\/cookbook\/(save|pdf)$/);
 
   // The gift replaces the finished book and names nobody's intolerances, so nothing to warn about.
   // Ordered right out of the dedication: the order waits until a slow save of it is through.
@@ -111,6 +92,42 @@ test('A favourite becomes a cookbook, to keep or to give away', async ({ page },
   await tick.check();
   await afterPost(page, () => page.locator('#cookbook-recipes').getByRole('button', { name: 'Speichern' }).click());
   await expect(shakshuka).toHaveCount(1);
-  await page.goto('/recipe/red-shakshuka');
-  await afterInstant(page, () => heart.click());
+  await setFavourite(page, false);
+});
+
+// Plain test: the browser logs the refused save as a console error, which is the point here.
+// In this file because both tests change the one cookbook, and a file runs its tests in turn.
+plain('An order whose save failed is off, the next save that works does not send it', async ({ page }, info) => {
+  plain.skip(info.project.name !== 'handy', 'one shared cookbook, phone run only');
+
+  await setFavourite(page, true); // a book needs a recipe
+  await page.goto('/cookbook');
+
+  let failing = true;
+  let orders = 0;
+  const posts = /\/cookbook\/(save|pdf)$/;
+  await page.context().route(posts, async route => {
+    if (route.request().url().endsWith('/pdf')) orders++;
+    else if (failing) {
+      await new Promise(done => setTimeout(done, 700));
+      return route.abort();
+    }
+    return route.continue();
+  });
+  const dedication = page.getByLabel('Widmung');
+  await dedication.fill('Zum Einzugg');
+  await page.getByRole('button', { name: 'Als Buch bestellen' }).click();
+  await expect(page.getByText('Hat nicht geklappt')).toBeVisible();
+  failing = false;
+  await afterPost(page, async () => {
+    await dedication.fill('Zum Umzug');
+    await dedication.blur();
+  });
+  await expect(page.getByTestId('cookbook-cover')).toContainText('Zum Umzug');
+  await expect(page).toHaveURL(/\/cookbook$/);
+  expect(orders).toBe(0);
+  await page.context().unroute(posts);
+
+  // Tidy up.
+  await setFavourite(page, false);
 });

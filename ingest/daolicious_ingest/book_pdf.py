@@ -36,13 +36,16 @@ from collections.abc import Mapping, Sequence
 from pathlib import Path
 from typing import Any
 
-from PIL import Image, ImageOps
+from PIL import Image, ImageFile, ImageOps
 from weasyprint import CSS, HTML
 from weasyprint.document import Document
 from weasyprint.text.fonts import FontConfiguration
 from weasyprint.urls import URLFetcher, URLFetcherResponse
 
 CONTRACT_VERSION = 1
+
+# WeasyPrint turns this on for the whole process, and a photo cut off halfway would print grey.
+ImageFile.LOAD_TRUNCATED_IMAGES = False
 
 # A hardcover takes at least 16 pages. Some printers bind in fours and would add blank pages.
 MIN_PAGES = 16
@@ -130,6 +133,9 @@ class BookFiles(URLFetcher):  # type: ignore[misc]
             with Image.open(path) as photo:
                 turned = photo.getexif().get(0x0112, 1) != 1
                 if photo.format == "JPEG" and not turned and max(photo.size) <= most:
+                    # Opening reads the header only: a file cut off behind it would pass.
+                    _draft(photo, most)
+                    photo.load()
                     self._widths[key] = photo.width
                     return path
                 _draft(photo, most)
