@@ -23,6 +23,9 @@ public interface IImportJobScheduler
     /// </summary>
     ImportJob EnqueueReevaluate();
 
+    /// <summary>Queues the nightly search for new recipes for <paramref name="day"/> (<see cref="DiscoverNightly"/>).</summary>
+    ImportJob EnqueueDiscover(DateOnly day);
+
     /// <summary>Queues reading a draft folder (photo, PDF, text, post) with Claude.</summary>
     ImportJob EnqueueExtractDraft(string draftId);
 
