@@ -93,6 +93,8 @@ one), each written by one store class in the web app with an atomic write-then-m
 - Planning: `meal-plan.json`, `plan-occasions.json` (named meals with a serving time,
   [features/occasions.md](features/occasions.md)), `saved-menus.json` and `menu-designs.json` (menus and print designs of one's own,
   [features/menu-booklet.md](features/menu-booklet.md)).
+- Cooking: `cook-together.json` (a recipe two people are cooking right now,
+  [features/cooking-together.md](features/cooking-together.md)).
 - Shopping: `shopping-list.json`, `shopping-share.json`, `shopping-prices.json`,
   `receipt-aliases.json`, `shopping-aisles.json`, `shopping-products.json`,
   `checked-products.json` (barcodes checked last), `pantry.json`,

@@ -21,12 +21,14 @@
             <div class="cook__progress" style="@(Last + 1 <= MaxSegments ? $"--cook-screens: {Last + 1}" : null)" aria-hidden="true"><span data-cook-bar></span></div>
             @Tools
         </header>
+        @Top
     </div>
 
     <ol class="cook__steps">
         <li class="cook-step is-current" id="schritt-0" data-step>
             <p class="cook-step__label">@T["Cook.Prepare"]@LabelTools</p>
             <p class="cook-step__verdict"><VerdictBadge Verdict="Recipe.Verdict" Uncertain="Recipe.Uncertain" /></p>
+            @Start
             @* Lines carry their substitute only when every flag found its line (IngredientMarks); flags
                without a line, also those inside a homemade ingredient, are listed here. *@
             @if (_unmarked.Count > 0)
@@ -63,7 +65,7 @@
         @foreach (var screen in _screens)
         {
             var used = _used[screen.Number - 1].Where(i => !LeftOutLines.Contains(i)).ToList();
-            <li class="cook-step" id="schritt-@screen.Number" data-step>
+            <li class="cook-step" id="schritt-@screen.Number" data-recipe-step="@screen.Step" data-step>
                 <p class="cook-step__label">
                     @T["Cook.Step", screen.Step, Recipe.Instructions.Count]
                     @if (screen.PartCount > 1)
@@ -134,6 +136,7 @@
             </li>
         }
     </ol>
+    @Rest
 
     @Sheets
 
@@ -198,6 +201,18 @@
     /// <summary>The way out at the start of the bar; the native app has its own bar for that.</summary>
     [Parameter] public RenderFragment? Close { get; set; }
 
+    /// <summary>The screens of the steps when the page cuts them its own way (cooking together); null = as for one person.</summary>
+    [Parameter] public IReadOnlyList<CookScreen>? Screens { get; set; }
+
+    /// <summary>A line below the bar that stays on top while the steps change.</summary>
+    [Parameter] public RenderFragment? Top { get; set; }
+
+    /// <summary>What can be chosen before the first step, on the first screen.</summary>
+    [Parameter] public RenderFragment? Start { get; set; }
+
+    /// <summary>What stands in a step's place while there is none to do.</summary>
+    [Parameter] public RenderFragment? Rest { get; set; }
+
     /// <summary>Buttons at the end of the bar.</summary>
     [Parameter] public RenderFragment? Tools { get; set; }
 
@@ -224,7 +239,7 @@
 
     protected override void OnParametersSet()
     {
-        _screens = CookScreen.Of(Recipe.Instructions);
+        _screens = Screens ?? CookScreen.Of(Recipe.Instructions);
         // A name listed twice (dough and filling) goes to one screen each, in list order.
         _used = StepIngredients.ForAll([.. _screens.Select(screen => screen.Text)], Recipe.Ingredients);
         _marks = SplitLines.Marks(Recipe, Splits);
