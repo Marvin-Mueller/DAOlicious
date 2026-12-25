@@ -32,6 +32,21 @@ public sealed partial class KnowledgeBase
                     && source.Key.Split(' ').Contains(TraitMatcher.Fold(food.Name)));
         }
 
+        // "Käse: Raclette und Camembert": plant camembert replaces one of the two, plant cheese for the "Käse" both.
+        bool IsAnotherCheese(LineFood food)
+        {
+            return !PlainCheeses.Contains(FamilyOf(source))
+                && foods.Exists(f => f != food && traits.Match(f.Name).HeadEntries.Any(e => PlainCheeses.Contains(e.Key)) && IsKindOf(food, f));
+        }
+
+        // "Camembert, geriebener Käse": the plain cheese lies next to it. Only in front ("Käse, Camembert") it names the same food.
+        bool IsPlainCheeseBeside(LineFood food, LineFood kind)
+        {
+            return !PlainCheeses.Contains(FamilyOf(source))
+                && traits.Match(food.Name).HeadEntries.Any(e => PlainCheeses.Contains(e.Key))
+                && foods.IndexOf(food) > foods.IndexOf(kind);
+        }
+
         foods = WithKindsBehindColon(foods);
         var replaced = foods.FindAll(TakesTheSwap);
         if (replaced.Count == 0)
@@ -41,7 +56,7 @@ public sealed partial class KnowledgeBase
         }
 
         // "Rindfleisch, Rinderfilet und Rinderhüfte": the hip belongs to the fillet through the meat in front of both.
-        while (foods.Find(f => !replaced.Contains(f) && replaced.Exists(r => IsSameFoodInList(f, r, foods, line))) is { } same)
+        while (foods.Find(f => !replaced.Contains(f) && !IsAnotherCheese(f) && replaced.Exists(r => !IsPlainCheeseBeside(f, r) && IsSameFoodInList(f, r, foods, line))) is { } same)
         {
             replaced.Add(same);
         }

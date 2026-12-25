@@ -76,6 +76,18 @@ public sealed record UnitSwap(IReadOnlyList<string> From, double Per, double Amo
 {
     /// <summary>Amount of the substitute per one unit of the original.</summary>
     public double Ratio => Amount / Per;
+
+    /// <summary>
+    /// True when <paramref name="unit"/> is one of <paramref name="from"/> ("Blatt", "Blatt." and "blatt"
+    /// alike); a line without a unit ("2 Eier") counts pieces and matches "Stück".
+    /// </summary>
+    public static bool Matches(IReadOnlyList<string> from, string? unit)
+    {
+        var u = unit?.Trim().TrimEnd('.');
+        return from.Any(f => string.IsNullOrEmpty(u)
+            ? string.Equals(f.Trim(), "Stück", StringComparison.OrdinalIgnoreCase)
+            : string.Equals(f.Trim().TrimEnd('.'), u, StringComparison.OrdinalIgnoreCase));
+    }
 }
 
 /// <summary>
@@ -113,7 +125,8 @@ public sealed record SubstitutionFixes(
 
     /// <summary>
     /// A load the substitute has in this line on top of its own: the celery of "Gurken (mit Sellerie) oder
-    /// Tomaten" when the gherkins are picked. Null when the line says nothing more of it.
+    /// Tomaten" when the gherkins are picked, or the little lactose of the raclette next to a swapped milk.
+    /// Null when the line says nothing more of it.
     /// </summary>
     public IngredientLoad? Brings { get; init; }
 }

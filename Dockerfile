@@ -32,7 +32,7 @@ RUN --mount=type=cache,id=nuget,target=/root/.nuget/packages \
 # Runtime: ASP.NET + Python for the on-demand import
 # ---------------------------------------------------------------------------
 FROM mcr.microsoft.com/dotnet/aspnet:11.0-resolute AS runtime
-# Pango and HarfBuzz set the text of the cookbook's PDF (WeasyPrint, ADR 0099).
+# Pango and HarfBuzz set the text of the cookbook's PDF (WeasyPrint, ADR 0100).
 RUN apt-get update \
  && apt-get install -y --no-install-recommends python3 python3-venv ca-certificates \
         libpango-1.0-0 libpangoft2-1.0-0 libharfbuzz-subset0 \

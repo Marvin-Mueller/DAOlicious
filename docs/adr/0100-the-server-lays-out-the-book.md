@@ -1,4 +1,4 @@
-# 0099. The server lays out the book for a printer (WeasyPrint)
+# 0100. The server lays out the book for a printer (WeasyPrint)
 
 - Status: accepted
 - Date: 2026-12-25

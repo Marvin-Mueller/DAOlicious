@@ -18,7 +18,7 @@ dependencies = [
     "pillow>=12,<14",
     # Reads the text layer of receipt PDFs without Claude (receipt_extract.py).
     "pypdf>=7,<8",
-    # Lays out the cookbook as a PDF for a book printer (book_pdf.py, ADR 0099). Needs Pango (Dockerfile).
+    # Lays out the cookbook as a PDF for a book printer (book_pdf.py, ADR 0100). Needs Pango (Dockerfile).
     "weasyprint>=70,<71",
 ]
 

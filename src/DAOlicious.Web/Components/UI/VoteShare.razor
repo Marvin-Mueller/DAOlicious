@@ -7,8 +7,7 @@
     <label for="vote-link" class="visually-hidden">@T["Vote.Share.Link"]</label>
     <input id="vote-link" class="input" readonly value="@_link" />
     <button type="button" class="btn btn--quiet btn--sm" data-share hidden><Icon Name="share" />@T["Vote.Share"]</button>
-    <button type="button" class="btn btn--quiet btn--sm" data-copy hidden><Icon Name="copy" />@T["Guests.Link.Copy"]</button>
-    <p class="hint" role="status" data-copy-status="@T["Guests.Link.Copied"]"></p>
+    <CopyLink Class="btn--quiet btn--sm" />
 </div>
 
 @code {

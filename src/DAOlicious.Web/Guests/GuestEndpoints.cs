@@ -229,7 +229,8 @@ public static class GuestEndpoints
         $"{MealPlanEndpoints.WeekUrl(day)}&{SheetParam}={MealPlanEndpoints.Iso(day)}";
 #pragma warning restore CA1055
 
-    private static void NoTrace(HttpContext ctx)
+    /// <summary>Headers of every page and answer behind a private link: not stored, not indexed, no referrer.</summary>
+    internal static void NoTrace(HttpContext ctx)
     {
         ctx.Response.Headers.CacheControl = "no-store";
         ctx.Response.Headers["X-Robots-Tag"] = "noindex, nofollow";

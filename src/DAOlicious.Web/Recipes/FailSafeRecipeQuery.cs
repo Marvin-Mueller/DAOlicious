@@ -47,6 +47,10 @@ public sealed partial class FailSafeRecipeQuery(IRecipeQuery inner, ILogger logg
     /// <inheritdoc/>
     public IReadOnlyList<string> RecipesNamed(string ingredient) => Guard(() => inner.RecipesNamed(ingredient), []);
 
+    /// <inheritdoc/>
+    public IReadOnlyDictionary<string, IReadOnlyList<string>> TranslatedIngredients() =>
+        Guard(inner.TranslatedIngredients, new Dictionary<string, IReadOnlyList<string>>());
+
     private T Guard<T>(Func<T> read, T fallback)
     {
         if (Failed)
