@@ -1973,6 +1973,7 @@
   "Shopping.Item.ProductPlaceholder": "z. B. Marke und Packung",
   "Shopping.Item.Market": "Markt",
   "Shopping.Item.AnyMarket": "In jedem Markt",
+  "Shopping.Item.Save": "Produkt speichern",
   "Shopping.Product.Line": "Unser Produkt: {0}",
   "Shopping.Product.LineAt": "Unser Produkt bei {1}: {0}",
   "Shopping.Move.Remembered": "Gemerkt: kommt nächstes Mal wieder zu {0}.",
