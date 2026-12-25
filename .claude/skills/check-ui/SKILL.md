@@ -14,7 +14,7 @@ have looked at it at 390 px width.
 cd "$CLAUDE_PROJECT_DIR"
 rm -rf /tmp/dao-ui-data && mkdir -p /tmp/dao-ui-data
 [ -f data/nutrition-cache.json ] || export DAOLICIOUS_NUTRITION_TABLE="$PWD/data/nutrition-demo.json"
-ingest/.venv/bin/python ingest/seed_demo.py --db /tmp/dao-ui-data/recipes.db
+ingest/.venv/bin/python ingest/seed_demo.py --db /tmp/dao-ui-data/recipes.db --journey
 cp e2e/fixtures/markets.json /tmp/dao-ui-data/
 [ -f data/sighi-cache.json ] || export DAOLICIOUS_SIGHI_CACHE="$PWD/data/sighi-demo.json"
 ASPNETCORE_ENVIRONMENT=Development Daolicious__DbPath=/tmp/dao-ui-data/recipes.db \

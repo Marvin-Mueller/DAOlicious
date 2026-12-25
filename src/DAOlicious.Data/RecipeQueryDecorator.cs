@@ -30,7 +30,7 @@ public abstract class RecipeQueryDecorator(IRecipeQuery inner) : IRecipeQuery, I
     public bool IsShared(string id) => inner.IsShared(id);
 
     /// <inheritdoc />
-    public IReadOnlyList<StoredVariant> Variants(string recipeId) => inner.Variants(recipeId);
+    public virtual IReadOnlyList<StoredVariant> Variants(string recipeId) => inner.Variants(recipeId);
 
     /// <inheritdoc />
     public IReadOnlyDictionary<string, string> ImageTones() => inner.ImageTones();

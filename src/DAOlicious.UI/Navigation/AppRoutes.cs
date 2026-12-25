@@ -107,6 +107,7 @@ public static class AppRoutes
         // Not in the shared components yet.
         new("/recipe/{Id}/edit", AppRouteKind.Browser),
         new("/week/menu", AppRouteKind.Browser),
+        new("/journey", AppRouteKind.Browser),
         new("/cookbook", AppRouteKind.Browser),
         new("/import", AppRouteKind.Browser),
         new("/import/status/{JobId}", AppRouteKind.Browser),
@@ -123,6 +124,7 @@ public static class AppRoutes
         new("/eating-out/restaurants/{Id}", AppRouteKind.Browser),
         new("/profile", AppRouteKind.Browser),
         new("/profile/person/{Id}", AppRouteKind.Browser),
+        new("/profile/person/{Id}/foods", AppRouteKind.Browser),
         new("/profile/group/{Id}", AppRouteKind.Browser),
         new("/profile/groups", AppRouteKind.Browser),
         new("/profile/households", AppRouteKind.Browser),

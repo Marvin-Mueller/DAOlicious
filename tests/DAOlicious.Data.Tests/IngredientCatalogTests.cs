@@ -61,6 +61,14 @@ public sealed class IngredientCatalogTests
     public void Find_TooShortOrUnknown_IsNull(string? typed) =>
         Assert.Null(IngredientCatalog.Find(Index, typed));
 
+    [Theory]
+    [InlineData("ei", "ei")]
+    [InlineData("tomate", "tomate")]
+    [InlineData("tomaten", null)]
+    [InlineData("", null)]
+    public void Named_TakesTheExactName_HoweverShort(string name, string? expected) =>
+        Assert.Equal(expected, IngredientCatalog.Named(Index, name)?.CanonicalName);
+
     [Fact]
     public void Find_InAnotherLanguage_ShowsTranslatedNames()
     {
@@ -123,12 +131,13 @@ public sealed class IngredientCatalogTests
     }
 
     [Fact]
-    public void Advice_SubstituteStillProblematic_IsRedWithoutSubstitute()
+    public void Advice_SubstituteStillUncertain_OffersNoneAndNamesTheCondition()
     {
         // Lactose-free cream is still "uncertain" on the histamine list.
         var advice = IngredientCatalog.AdviceFor(IngredientCatalog.Find(Index, "sahne")!, Histamine);
 
-        Assert.Equal(Verdict.Red, advice.Verdict);
+        Assert.Equal(Verdict.Yellow, advice.Verdict);
+        Assert.Equal([FoodCondition.Uncertain], advice.Conditions);
         Assert.Null(advice.Substitution);
         Assert.True(advice.Concerns!.Histamine);
     }
@@ -217,5 +226,17 @@ public sealed class IngredientCatalogTests
         var histamine = IngredientCatalog.AdviceFor(flour, Histamine);
         Assert.Equal(Verdict.Green, histamine.Verdict);
         Assert.False(histamine.OldRating);
+    }
+
+    [Fact]
+    public void Advice_NotOnAListThePersonNeeds_IsUncheckedNeverGreen()
+    {
+        var capers = IngredientCatalog.Build([([Tomato with { CanonicalName = "kapern", HistamineClass = "WellTolerated", Gap = "histamine" }], [Line("kapern")], false)])[0];
+
+        var advice = IngredientCatalog.AdviceFor(capers, Histamine);
+        Assert.Equal(Verdict.Yellow, advice.Verdict);
+        Assert.True(advice.Unchecked);
+        Assert.Equal(Verdict.Green, IngredientCatalog.AdviceFor(capers, Lactose).Verdict);
+        Assert.Equal(Verdict.Green, IngredientCatalog.AdviceFor(capers, Histamine with { Tolerated = ["kapern"] }).Verdict);
     }
 }

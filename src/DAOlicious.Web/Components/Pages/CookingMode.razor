@@ -9,6 +9,8 @@
 @inject DAOlicious.Web.Import.IImportJobScheduler Jobs
 @inject DAOlicious.Web.Import.DraftReading Reading
 @inject IServiceProvider Services
+@inject CookTogetherStore Together
+@inject TimeProvider Time
 
 @* Cooking mode (docs/features/cooking-mode.md): the steps come from <CookingContent>, shared with the native
    app; this page adds what needs the household. Static page: without JavaScript all steps are listed below each other and the arrows
@@ -46,10 +48,28 @@ else
 
     <CookingContent Recipe="_recipe" Factor="_factor" Adapted="_adapted" LeftOut="_leftOut" LeftOutLines="_leftOutLines"
                     Splits="_splits" TasteSplits="_tasteSplits"
-                    RecipeUrl="@recipeUrl" CookUrl="@cookUrl" SwapSheet="CookSwapSheets.Id" ClockHref="@TimerGuide.Address(cookUrl)">
+                    Screens="_screens" RecipeUrl="@recipeUrl" CookUrl="@cookUrl" SwapSheet="CookSwapSheets.Id" ClockHref="@TimerGuide.Address(cookUrl)">
         <Close>
             <a href="@recipeUrl" class="icon-btn" data-swipe-close aria-label="@T["Cook.Close"]" title="@T["Cook.Close"]"><Icon Name="x" /></a>
         </Close>
+        <Top>
+            @if (_together is { } together)
+            {
+                <CookTogetherBar Cooking="together" Division="_division" Cooks="_cooks" Me="CookTogetherEndpoints.Me(HttpContext, together)" />
+            }
+        </Top>
+        <Start>
+            @if (_together is null && _cooks.Count > 1 && _division.Screens.Count >= CookDivision.MinScreens)
+            {
+                <CookTogetherStart RecipeId="@_recipe.Id" Division="_division" Cooks="_cooks" Original="@ShowOriginal" Version="@VersionRaw" Skip="@_ended" />
+            }
+        </Start>
+        <Rest>
+            @if (_together is not null)
+            {
+                <CookTogetherRest />
+            }
+        </Rest>
         <Tools>
             <CookVoice />
             @* A timer without a time in the step: opens the large timer to set by hand (js/timer-hero.js). *@
@@ -116,6 +136,14 @@ else
     // The adapted view the recipe page showed; null = as written (nothing to adapt, Red, or chosen).
     private AdaptedRecipe? _adapted;
 
+    // Two people cooking this recipe together, and the steps divided between two (docs/features/cooking-together.md).
+    private CookTogether? _together;
+    private CookDivision _division = new([], [], []);
+    private IReadOnlyList<DAOlicious.Domain.PersonProfile> _cooks = [];
+
+    // One that runs for this recipe but no longer fits its steps or people (changed meanwhile): js/cook-together.js leaves it alone.
+    private string? _ended;
+
     // Names of the lines the adapted view leaves out, marked in the steps as on the recipe page.
     private IReadOnlyList<string> _leftOut = [];
 
@@ -147,49 +175,80 @@ else
     {
         try
         {
-            var audience = Audiences.Resolve(HttpContext);
-            var stored = RecipeVersionText.Load(RecipeQuery, Id, ShowOriginal ? ContentLanguage.Original : T.Language.Content, VersionRaw);
-            // Verdict and substitutes for the chosen people, as on the recipe page (no scoring).
-            _recipe = stored?.EvaluatedFor(audience.Settings);
-            var extras = _extras = Extras.Get(Id);
-            _ownPhotos = true;
-            _factor = Portions.Factor(extras.Servings ?? _recipe?.Servings, audience.Portions);
-            var view = _recipe is null || AsWritten ? AdaptedView.None : AdaptedView.For(_recipe, audience.People, _factor, audience.Guests);
-            _adapted = view.Swaps;
-            _leftOut = view.LeftOutNames;
-            _splits = _recipe is null || AsWritten ? new Dictionary<FlaggedIngredientDto, PickedSplit>() : SplitLines.Picked(_recipe, audience.People, audience.Guests);
-            // Tastes change no line, so they hold for the text as written too.
-            _tasteSplits = _recipe is null ? [] : TasteSplits.Picked(_recipe, audience.People);
-            _leftOutLines = _recipe is null || AsWritten ? new HashSet<int>() : LeftOutLines.IndexesOf(_recipe, _splits.Keys);
-            // An accepted written version is what the recipe page shows under "Angepasst".
-            // Written versions adapt the household's base text, our version included. They have their own
-            // steps, so they cannot say when to take a chosen portion out, as on the recipe page.
-            if (_adapted is not null && _tasteSplits.Count == 0
-                && RecipeVariantEndpoints.StateFor(Id, RecipeQuery, Extras, audience, Jobs, Reading, Services.CurrentHousehold().Id) is { } written
-                && RecipeVariantEndpoints.AcceptedVersion(written, Id, RecipeQuery, audience) is { } version)
+            _cooks = CookTogetherEndpoints.Cooks(Audiences.People);
+            _together = Together.Running(Time.GetUtcNow()) is { } running && running.RecipeId == Id ? running : null;
+            var (original, version) = (OriginalRaw, VersionRaw);
+            LoadRecipe();
+            _division = CookDivision.Of(_recipe?.Instructions ?? [], _recipe?.Ingredients ?? []);
+            _ended = null;
+            if (_together is not null && (_together.Owners.Count != _division.Screens.Count || !_together.People.All(id => _cooks.Any(p => p.Id == id))))
             {
-                // Own step pictures follow the stored step numbers: only while the counts still match.
-                _ownPhotos = version.Instructions.Count == _recipe!.Instructions.Count;
-                _recipe = version;
-                _adapted = null;
-                _leftOut = [];
-                _leftOutLines = new HashSet<int>();
+                (_ended, _together) = (_together.Id, null);
+                (OriginalRaw, VersionRaw) = (original, version); // this phone's own address again
+                LoadRecipe();
+                _division = CookDivision.Of(_recipe?.Instructions ?? [], _recipe?.Ingredients ?? []);
             }
-            _screens = CookScreen.Of(_recipe?.Instructions ?? []);
-            _cooking = audience.People;
-            _settings = audience.Settings;
-            _tried = extras.Tried;
-            _ratings = extras.Ratings;
+
+            _screens = _together is null ? CookScreen.Of(_recipe?.Instructions ?? []) : _division.Screens;
             _loadError = false;
         }
         catch (Exception ex)
         {
             _recipe = null;
+            _together = null;
             _adapted = null;
             _leftOutLines = new HashSet<int>();
             _loadError = true;
             Logs.CreateLogger<CookingMode>().LogError(ex, "Loading recipe {RecipeId} for cooking failed", Id);
         }
+    }
+
+    /// <summary>
+    /// The recipe as this phone shows it. Two phones that cook together show what the one that
+    /// started showed: its text, its people and with them the same substitutes and amounts.
+    /// </summary>
+    private void LoadRecipe()
+    {
+        if (_together is { } together)
+        {
+            OriginalRaw = together.Original ? "1" : null;
+            VersionRaw = together.Version;
+        }
+
+        var audience = _together is null
+            ? Audiences.Resolve(HttpContext)
+            : Audiences.Resolve(_together.Party) with { Guests = _together.Guests };
+        var stored = RecipeVersionText.Load(RecipeQuery, Id, _together?.Language ?? (ShowOriginal ? ContentLanguage.Original : T.Language.Content), VersionRaw);
+        // Verdict and substitutes for the chosen people, as on the recipe page (no scoring).
+        _recipe = stored?.EvaluatedFor(audience.Settings);
+        var extras = _extras = Extras.Get(Id);
+        _ownPhotos = true;
+        _factor = Portions.Factor(extras.Servings ?? _recipe?.Servings, audience.Portions);
+        var view = _recipe is null || AsWritten ? AdaptedView.None : AdaptedView.For(_recipe, audience.People, _factor, audience.Guests);
+        _adapted = view.Swaps;
+        _leftOut = view.LeftOutNames;
+        _splits = _recipe is null || AsWritten ? new Dictionary<FlaggedIngredientDto, PickedSplit>() : SplitLines.Picked(_recipe, audience.People, audience.Guests);
+        // Tastes change no line, so they hold for the text as written too.
+        _tasteSplits = _recipe is null ? [] : TasteSplits.Picked(_recipe, audience.People);
+        _leftOutLines = _recipe is null || AsWritten ? new HashSet<int>() : LeftOutLines.IndexesOf(_recipe, _splits.Keys);
+        // An accepted written version is what the recipe page shows under "Angepasst".
+        // Written versions adapt the household's base text, our version included. They have their own
+        // steps, so they cannot say when to take a chosen portion out, as on the recipe page.
+        if (_adapted is not null && _tasteSplits.Count == 0
+            && RecipeVariantEndpoints.StateFor(Id, RecipeQuery, Extras, audience, Jobs, Reading, Services.CurrentHousehold().Id) is { } written
+            && RecipeVariantEndpoints.AcceptedVersion(written, Id, RecipeQuery, audience) is { } version)
+        {
+            // Own step pictures follow the stored step numbers: only while the counts still match.
+            _ownPhotos = version.Instructions.Count == _recipe!.Instructions.Count;
+            _recipe = version;
+            _adapted = null;
+            _leftOut = [];
+            _leftOutLines = new HashSet<int>();
+        }
+        _cooking = audience.People;
+        _settings = audience.Settings;
+        _tried = extras.Tried;
+        _ratings = extras.Ratings;
     }
 
     /// <summary>The flags with the substitute each line shows: a portion taken out can get another one than the whole table.</summary>
