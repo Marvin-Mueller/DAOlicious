@@ -82,7 +82,7 @@ public sealed class PersonWordsTests : ProfileHostTestBase
         using var client = ClientOf(app);
         var review = await DescribeAsync(client, "Haselnussallergie");
 
-        var back = await PostAsync(client, review, review, F("name", "Robin"), F("shown", "trait:Hazelnut"), F("proposed", "trait:Hazelnut"));
+        var back = await PostAsync(client, review, review, F("name", "Robin"), F("shown", "trait:Hazelnut"));
 
         Assert.EndsWith("?words=none", back, StringComparison.Ordinal);
         Assert.DoesNotContain(People.GetAll(), p => p.Name == "Robin");
@@ -115,27 +115,29 @@ public sealed class PersonWordsTests : ProfileHostTestBase
     }
 
     [Fact]
-    public async Task SwitchNobodyTouched_FollowsTheNextReading_AndOneSwitchedOffByHandStaysOff()
+    public async Task EveryProposalStartsOn_AndOneSwitchedOffByHandStaysOffAfterTheReading()
     {
         await using var app = App();
         using var client = ClientOf(app);
         var review = await DescribeAsync(client, "Vertr\u00E4gt Haseln\u00FCsse. Sellerieallergie. Reagiert auf Blubber");
         var before = await PageAsync(client, review);
-        Assert.DoesNotMatch("name=\"pick\" value=\"trait:Hazelnut\"[^>]*\\schecked", before);
+        Assert.Matches("name=\"pick\" value=\"trait:Hazelnut\"[^>]*\\schecked", before);
+        Assert.Matches("name=\"pick\" value=\"trait:Celery\"[^>]*\\schecked", before);
         Assert.Contains("\u201EVertr\u00E4gt Haseln\u00FCsse\u201C", WebUtility.HtmlDecode(before), StringComparison.Ordinal);
-        Assert.Contains("name=\"proposed\" value=\"trait:Celery\"", before, StringComparison.Ordinal);
-        Assert.DoesNotContain("name=\"proposed\" value=\"trait:Hazelnut\"", before, StringComparison.Ordinal);
 
-        // Celery is switched off by hand, hazelnut was never on.
-        _ = await PostAsync(client, review, review, F("name", "Robin"), F("step", "read"),
-            F("shown", "trait:Hazelnut"), F("shown", "trait:Celery"), F("proposed", "trait:Celery"));
+        var job = await PostAsync(client, review, review, F("name", "Robin"), F("step", "read"),
+            F("shown", "trait:Hazelnut"), F("shown", "trait:Celery"), F("pick", "trait:Hazelnut"));
+        _ = await app.Services.GetRequiredService<IImportJobScheduler>().WaitForCompletionAsync(Guid.Parse(job.Split("job=")[1]), CancellationToken.None);
         await File.WriteAllTextAsync(Path.Combine(app.Services.GetRequiredService<DraftStore>().FolderOf(IdOf(review)), "person.json"), """
-            {"v":1,"asked":true,"lines":[],"items":[{"choice":"trait:Hazelnut","food":"","traces":false,"sure":true,"quote":"Blubber"}],"left":[]}
+            {"v":1,"asked":true,"lines":[],"items":[{"choice":"trait:Celery","food":"","traces":false,"sure":true,"quote":"Blubber"},{"choice":"trait:Egg","food":"","traces":false,"sure":true,"quote":"Blubber"}],"left":[]}
             """);
 
-        var after = await PageAsync(client, review);
+        var after = await PageAsync(client, job);
         Assert.Matches("name=\"pick\" value=\"trait:Hazelnut\"[^>]*\\schecked", after);
+        Assert.Matches("name=\"pick\" value=\"trait:Egg\"[^>]*\\schecked", after);
         Assert.DoesNotMatch("name=\"pick\" value=\"trait:Celery\"[^>]*\\schecked", after);
+        // Only the row the reading added moves in.
+        _ = Assert.Single(System.Text.RegularExpressions.Regex.Matches(after, "data-just-read"));
     }
 
     [Fact]

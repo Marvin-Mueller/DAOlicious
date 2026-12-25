@@ -12,20 +12,21 @@ test('Describe a person: proposals are confirmed one by one', { tag: '@ingest' }
   await expect(page).toHaveURL(/\/profile\/words\/[0-9a-f]{32}$/);
   await expect(page.locator('input[value="lactose"][name="pick"]')).toBeChecked();
   await expect(page.locator('input[value="diet:Vegetarian"][name="pick"]')).toBeChecked();
-  await expect(page.locator('input[value="trait:Hazelnut"][name="pick"]')).not.toBeChecked();
+  // Sounds tolerated, but only a person can say so: it starts on and asks to be checked.
+  await expect(page.locator('input[value="trait:Hazelnut"][name="pick"]')).toBeChecked();
   await expect(page.getByText('„Verträgt Haselnüsse“')).toBeVisible();
   await expect(page.getByText('Nicht ganz verstanden')).toBeVisible();
   await expect(page.getByText('(Anthropic, USA)')).toBeVisible();
   await expectNoHorizontalScroll(page);
 
-  // Switched off before the rest is read: it stays off. The untouched hazelnut follows the new reading.
+  // Switched off before the rest is read: it stays off.
   await page.locator('label.toggle', { has: page.locator('input[value="diet:Vegetarian"]') }).click();
   await page.locator('#name').fill(name);
   await page.getByRole('button', { name: 'Von Claude lesen lassen' }).click();
-  await expect(page.locator('input[value="trait:Hazelnut"][name="pick"]')).toBeChecked({ timeout: 60_000 });
+  await expect(page.getByText('Nicht übernommen')).toBeVisible({ timeout: 60_000 });
+  await expect(page.locator('input[value="trait:Hazelnut"][name="pick"]')).toBeChecked();
   await expect(page.locator('input[value="diet:Vegetarian"][name="pick"]')).not.toBeChecked();
   await expect(page.locator('#name')).toHaveValue(name);
-  await expect(page.getByText('Nicht übernommen')).toBeVisible();
 
   await page.getByRole('button', { name: 'Person hinzufügen' }).click();
   await expect(page).toHaveURL(/\/profile\/person\/.+\?words=open$/);

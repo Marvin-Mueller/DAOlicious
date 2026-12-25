@@ -4,3 +4,6 @@
 .person-words__open { display: grid; gap: var(--space-3); }
 .person-words__open h2, .person-words__open .hint { margin: 0; }
 .person-words__open .row__body { overflow-wrap: anywhere; }
+/* Rows the reading just added slide into place. They never fade in: a warning is readable at once. */
+[data-just-read] { animation: words-land var(--dur-slow) var(--ease-enter) both; }
+@keyframes words-land { from { transform: translateY(var(--space-6)); } }

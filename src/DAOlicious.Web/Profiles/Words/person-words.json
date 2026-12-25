@@ -1,7 +1,7 @@
 {
   "choices": {
     "histamine": ["Histamin", "HIT", "Diaminoxidase", "DAO", "histamine", "histamina"],
-    "lactose": ["Laktose", "Lactose", "Laktase", "Lactase", "Milchzucker", "lactose", "milk sugar", "lactosa"],
+    "lactose": ["Laktose", "Lactose", "Laktase", "Lactase", "Milchzucker", "lactose", "milk sugar", "lactosa", "lactasa"],
     "fodmap": ["Low FODMAP", "FODMAP", "FODMAPs"],
     "diet:Vegan": ["vegan", "Veganer", "Veganerin", "vegane", "vegana", "vegano", "vegan diet"],
     "diet:Vegetarian": ["vegetarisch", "Vegetarier", "Vegetarierin", "Vegi", "vegetarian", "veggie", "vegetariano", "vegetariana"],
@@ -152,7 +152,7 @@
     { "de": ["Zwiebel", "Zwiebeln"], "other": ["onion", "onions", "cebolla", "cebollas"] }
   ],
   "talk": {
-    "filler": ["u", "mini", "em", "dr",
+    "filler": ["darauf", "davon", "daran", "damit", "it", "them", "u", "mini", "em", "dr",
       "ich", "du", "er", "sie", "es", "wir", "ihr", "ihm", "ihn", "ihnen", "man", "mein", "meine", "meiner", "meinem", "sein", "seine", "ihre", "unser", "unsere",
       "Sohn", "Tochter", "Kind", "Mann", "Frau", "Partner", "Partnerin", "Mutter", "Vater", "Mama", "Papa", "Oma", "Opa", "Bruder", "Schwester", "Freund", "Freundin", "Person",
       "der", "die", "das", "den", "dem", "des", "ein", "eine", "einen", "einer", "und", "oder", "sowie", "aber", "auch", "schon", "noch", "mehr", "gar", "überhaupt", "ausserdem", "zudem", "alle", "allen", "aller",
@@ -161,14 +161,14 @@
       "I", "he", "she", "they", "we", "my", "our", "his", "her", "son", "daughter", "child", "husband", "wife", "mother", "father", "mum", "dad", "friend", "the", "a", "an", "and", "or", "but", "also", "any", "all", "to", "of", "with", "diet",
       "yo", "él", "ella", "mi", "mis", "su", "sus", "hijo", "hija", "marido", "mujer", "madre", "padre", "amigo", "amiga", "el", "la", "los", "las", "un", "una", "y", "o", "e", "pero", "también", "todos", "todas", "al", "de", "del", "con" 
     ],
-    "verb": ["het", "hät", "isch", "si", "hat", "habe", "haben", "ist", "bin", "sind", "ernährt", "ernähre", "lebt", "lebe", "has", "have", "does", "do", "is", "am", "are", "tiene", "tengo", "tener", "es"],
-    "negative": ["nichts", "ni", "jamás", "tampoco", "ningún", "ninguno", "ninguna", "nid", "nöd", "kei", "ke", "kener", "keni", "kes", "keis", "nicht", "kein", "keine", "keinen", "keiner", "keinerlei", "ohne", "nie", "niemals", "weder", "frei", "schlecht", "no", "not", "none", "never", "without", "free", "badly", "cannot", "can't", "don't", "doesn't", "sin", "nunca" ],
+    "verb": ["bekommt", "kriegt", "gets", "het", "hät", "isch", "si", "hat", "habe", "haben", "ist", "bin", "sind", "ernährt", "ernähre", "lebt", "lebe", "has", "have", "does", "do", "is", "am", "are", "tiene", "tengo", "tener", "es"],
+    "negative": ["nein", "nichts", "ni", "jamás", "tampoco", "ningún", "ninguno", "ninguna", "nid", "nöd", "kei", "ke", "kener", "keni", "kes", "keis", "nicht", "kein", "keine", "keinen", "keiner", "keinerlei", "ohne", "nie", "niemals", "weder", "frei", "schlecht", "no", "not", "none", "never", "without", "free", "badly", "cannot", "can't", "don't", "doesn't", "sin", "nunca" ],
     "tolerate": ["vertreit", "verträgt", "vertrage", "vertragen", "tolerates", "tolerate", "tolera", "tolero"],
     "positive": ["isst", "esse", "essen", "trinkt", "trinke", "trinken", "eats", "eat", "eating", "drinks", "drink", "come", "comer", "como", "bebe"],
     "modal": ["darf", "dürfen", "kann", "können", "gut", "can", "may", "good", "well", "bien", "puede", "puedo"],
-    "avoid": ["avoid", "avoids", "avoiding", "vermeidet", "vermeide", "vermeiden", "meidet", "meide", "meiden", "evita", "evito", "evitar"],
+    "avoid": ["verboten", "tabu", "forbidden", "prohibido", "prohibida", "avoid", "avoids", "avoiding", "vermeidet", "vermeide", "vermeiden", "meidet", "meide", "meiden", "evita", "evito", "evitar"],
     "reacts": ["reagiert", "reagiere", "reagieren", "leidet", "leide", "leiden", "reacts", "react", "reacting", "suffers", "suffer", "reacciona", "reacciono", "reaccionar", "sufre", "sufro", "padece"],
-    "severe": ["hoch", "stark", "starke", "starken", "schwer", "schwere", "schweren", "schwerer", "heftig", "heftige", "heftigen", "schlimm", "schlimme", "gefährlich", "lebensgefährlich", "tödlich", "Reaktion", "Reaktionen", "Schock", "ärztlich", "festgestellt", "festgestellte", "Diagnose", "diagnostiziert", "Anaphylaxie", "anaphylaktisch", "gegen", "wegen", "severe", "severely", "strong", "strongly", "serious", "seriously", "dangerous", "fatal", "deadly", "reaction", "reactions", "shock", "disease", "illness", "diagnosed", "diagnosis", "anaphylaxis", "anaphylactic", "grave", "graves", "fuerte", "fuertes", "fuertemente", "gravemente", "peligroso", "reacción", "reacciones", "enfermedad", "diagnóstico", "anafilaxia"],
+    "severe": ["Vorsicht", "Achtung", "Problem", "Probleme", "Ausschlag", "Bauchweh", "Bauchschmerzen", "Durchfall", "caution", "warning", "danger", "problem", "problems", "rash", "hives", "cuidado", "peligro", "problema", "problemas", "hoch", "stark", "starke", "starken", "schwer", "schwere", "schweren", "schwerer", "heftig", "heftige", "heftigen", "schlimm", "schlimme", "gefährlich", "lebensgefährlich", "tödlich", "Reaktion", "Reaktionen", "Schock", "ärztlich", "festgestellt", "festgestellte", "Diagnose", "diagnostiziert", "Anaphylaxie", "anaphylaktisch", "gegen", "wegen", "severe", "severely", "strong", "strongly", "serious", "seriously", "dangerous", "fatal", "deadly", "reaction", "reactions", "shock", "disease", "illness", "diagnosed", "diagnosis", "anaphylaxis", "anaphylactic", "grave", "graves", "fuerte", "fuertes", "fuertemente", "gravemente", "peligroso", "reacción", "reacciones", "enfermedad", "diagnóstico", "anafilaxia"],
     "limit": ["kaum", "wenig", "wenige", "weniger", "selten", "niemand", "nur", "bloss", "lediglich", "manchmal", "teilweise", "begrenzt", "bedingt", "höchstens", "maximal", "fast", "beinahe", "etwas", "bisschen", "einige", "manche", "ungern", "mühsam", "hardly", "barely", "rarely", "seldom", "scarcely", "little", "few", "only", "just", "sometimes", "occasionally", "nobody", "nothing", "some", "less", "nearly", "almost", "partly", "apenas", "poco", "poca", "pocos", "pocas", "raramente", "rara", "casi", "solo", "solamente", "únicamente", "nadie", "nada", "algo", "algunos", "algunas", "veces", "difícilmente"],
     "illness": ["Zöliakie", "Zöliaki", "Sprue", "coeliac", "celiac", "celiaquía", "celíaco", "celíaca", "HIT"],
     "dislike": ["gärn", "mag", "mögen", "gern", "gerne", "schmeckt", "schmecken", "likes", "like", "gusta", "gustan"],

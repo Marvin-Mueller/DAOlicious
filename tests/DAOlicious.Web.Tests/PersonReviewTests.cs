@@ -84,6 +84,17 @@ public sealed class PersonReviewTests
         Assert.Equal(["Erdnuss negativ"], reading.Open);
     }
 
+    /// <summary>Someone typed it themselves: that the model placed the sentence nowhere is no reason to drop the food.</summary>
+    [Fact]
+    public void WhatTheModelLeavesOfTypedWords_IsStillProposed()
+    {
+        var reading = PersonReview.Of(
+            Reader, "Vertr\u00E4gt N\u00FCsse, aber nicht roh", Answer(asked: true, [], [], "Vertr\u00E4gt N\u00FCsse, aber nicht roh"));
+
+        Assert.Equal(["trait:TreeNuts!"], Keys(reading));
+        Assert.Equal(["Vertr\u00E4gt N\u00FCsse, aber nicht roh"], reading.Open);
+    }
+
     [Fact]
     public void AWordThatIsNotInTheText_AsksToBeChecked()
     {

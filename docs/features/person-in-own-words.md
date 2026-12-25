@@ -31,18 +31,22 @@ missed or misread allergy is dangerous, so what is understood is only ever a pro
 ## Rules that keep it safe
 - **Never milder.** There is no proposal for small amounts, "cooked is fine" or "tolerated", and on
   a stored person `PersonChoice.Apply` only adds: the stricter diet of the two stays.
-- **Doubt stays switched on.** A switch starts off only on evidence: a word for eating or tolerating
-  that stands with the food, and beside it only words known to be harmless ("verträgt Milch"). "Can" or
-  "may" alone prove nothing ("may have coeliac disease"); a word for a reaction, an illness or a limit
-  ("schwer", "kaum") rules it out. A first name is a guess and could be a "hardly" the app does not
-  know, so "Robin verträgt Milch" stays on with "Bitte prüfen"; "Robin: verträgt Milch" is sure. The
-  other way to start off is an allergy that merely can go together with a food (dust mites and shellfish). A "not" at the end of a list counts for all of it ("verträgt Nüsse, Milch und Eier
-  nicht"); where it may count for one food only ("verträgt Nüsse, aber Milch nicht"), all stay on with
-  "Bitte prüfen".
-- **Untouched switches follow the next reading.** Only what the person changed by hand is kept when
-  Claude has read the rest, so a food first read as tolerated is not left off by accident.
+- **No proposal starts switched off.** The app never reads out of a sentence that a food is tolerated:
+  "all but nuts", "hardly", "milk with lactase" and a "not" at the end of a list showed that every
+  rule for that sooner or later loses an allergy. Whatever a statement names starts on. Where the
+  words sound like the food is fine ("verträgt Milch"), or may mean either, the row says "Bitte
+  prüfen" with the whole statement, and one tap turns it off. The same holds for foods an allergy
+  merely can go together with (dust mites and shellfish).
+- **"Bitte prüfen" is for doubt only.** A "not" at the end counts for the whole list ("verträgt Nüsse,
+  Milch und Eier nicht"), so that ordinary sentence carries no mark.
+- **Words behind a food belong to it.** "Verträgt Nüsse, aber nicht roh" is listed and sent as a whole;
+  "aber nicht roh" alone nobody could place.
+- **"Isst Fleisch" is no diet.** It names no setting, so it is listed as not used instead of proposing
+  "vegetarian".
+- **What a person switched off stays off** when Claude has read the rest.
 - **A dislike never hides an allergen.** "Like" can mean "such as" ("can't eat nuts like almonds"), so
-  next to a word for eating or avoiding the allergen itself is proposed.
+  next to a word for eating or avoiding the allergen itself is proposed. So it is when a reaction follows
+  ("mag keine Nüsse, ist allergisch", also in the next sentence).
 - **Traces come with their food.** A confirmed "auch Spuren" also saves the food itself.
 - **Nothing is dropped silently.** One found food does not settle a sentence: it stays listed until
   the answer covers every word the app did not know. Too many single foods for the list, or too many entries on a

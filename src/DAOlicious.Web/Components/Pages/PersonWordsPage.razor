@@ -69,7 +69,7 @@ else
                 <div class="group__set" data-testid="person-words-proposals">
                     @foreach (var p in _reading.Proposals)
                     {
-                        <label class="toggle toggle--master">
+                        <label class="toggle toggle--master" data-just-read="@(_new.Contains(p.Key) ? "" : null)">
                             <span class="toggle__text">
                                 <span>@PersonChoice.Name(T, p.Key)</span>
                                 @if (Source(p) is { } source)
@@ -80,7 +80,7 @@ else
                                 {
                                     <span class="toggle__hint">@T.Text(why)</span>
                                 }
-                                @if (p.Check && p.Why is null)
+                                @if (p.Check)
                                 {
                                     <span class="person-words__check"><Icon Name="info" />@T["People.Words.Check"]</span>
                                 }
@@ -92,10 +92,6 @@ else
                 @foreach (var p in _reading.Proposals)
                 {
                     <input type="hidden" name="@PersonWordsEndpoints.ShownField" value="@p.Key" />
-                    @if (p.Ticked)
-                    {
-                        <input type="hidden" name="@PersonWordsEndpoints.ProposedField" value="@p.Key" />
-                    }
                 }
             }
             else
@@ -158,6 +154,7 @@ else
     private PersonWords? _words;
     private PersonReading _reading = new([], []);
     private IReadOnlyList<string> _unread = [];
+    private HashSet<string> _new = [];
     private bool _running;
     private string? _failed;
     private string _start = "";
@@ -190,6 +187,10 @@ else
         var reader = new PersonReader(T, Recipes.IngredientNames());
         _reading = PersonReview.Of(reader, _words.Text, answer);
         _unread = PersonReview.Unread(reader, _words.Text, answer);
+        if (JobId is not null && answer is not null)
+        {
+            _new = [.. _reading.Proposals.Select(p => p.Key).Except(reader.Read(_words.Text).Proposals.Select(p => p.Key), StringComparer.OrdinalIgnoreCase)];
+        }
     }
 
     /// <summary>
@@ -210,8 +211,7 @@ else
             : T["People.Words.Quote", words];
     }
 
-    private bool IsOn(PersonProposal proposal) =>
-        _words?.Picks?.TryGetValue(proposal.Key, out var on) == true ? on : proposal.Ticked;
+    private bool IsOn(PersonProposal proposal) => _words?.Off?.Contains(proposal.Key) != true;
 
     /// <summary>What to do about a problem code.</summary>
     internal static string ProblemOf(DAOlicious.Web.Localization.Texts texts, string code) => code switch

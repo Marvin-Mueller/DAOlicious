@@ -5,19 +5,24 @@ using DAOlicious.Web.Localization;
 namespace DAOlicious.Web.Profiles.Words;
 
 /// <summary>One statement of a text and what it names.</summary>
-/// <param name="Text">The statement as written, without the person's name.</param>
+/// <param name="Text">The statement as written, with the part whose verb it shares and without the person's name.</param>
 /// <param name="Clear">Whether every word of it is understood and they fit together.</param>
 /// <param name="Proposals">What it names.</param>
 /// <param name="Unknown">The words nobody knows and those that limit what is said, as compared.</param>
 /// <param name="Name">The first name it starts with, if any.</param>
 internal sealed record PersonStatement(
-    string Text, bool Clear, IReadOnlyList<PersonProposal> Proposals, IReadOnlyList<string> Unknown, string? Name = null);
+    string Text, bool Clear, IReadOnlyList<PersonProposal> Proposals, IReadOnlyList<string> Unknown, string? Name = null)
+{
+    /// <summary>The texts of the unclear ones, each once: parts that share a verb share their text.</summary>
+    internal static IReadOnlyList<string> Unclear(IEnumerable<PersonStatement> statements) =>
+        [.. statements.Where(s => !s.Clear && s.Text.Length > 0).Select(s => s.Text).DistinctBy(PersonVocabulary.Key)];
+}
 
 /// <summary>
 /// Reads what someone wrote about a person, on this server alone (docs/features/person-in-own-words.md).
 /// It only trusts a statement whose every word it knows: "only cooked", "a little is fine" or a
-/// misspelt allergy leave it unclear, so nothing is overheard. An unclear statement still
-/// proposes the settings it names, to be looked at. Pure: words in, proposals out.
+/// misspelt allergy leave it unclear, so nothing is overheard. It never reads that a food is
+/// tolerated: whatever a statement names is proposed. Pure: words in, proposals out.
 /// </summary>
 internal sealed partial class PersonReader
 {
@@ -58,14 +63,14 @@ internal sealed partial class PersonReader
         var statements = Statements(text);
         return new PersonReading(
             PersonReading.Once(statements.SelectMany(s => s.Proposals)),
-            [.. statements.Where(s => !s.Clear).Select(s => s.Text)]);
+            PersonStatement.Unclear(statements));
     }
 
     /// <summary>The statements of a text, in order.</summary>
     public IReadOnlyList<PersonStatement> Statements(string text)
     {
         ArgumentNullException.ThrowIfNull(text);
-        return [.. SentenceRegex().Matches(text).SelectMany(m => Parts(m.Value)).Select(Understand)];
+        return [.. Parts(text).Select(Understand)];
     }
 
     private Said Listen(string text)
@@ -83,45 +88,44 @@ internal sealed partial class PersonReader
         return said;
     }
 
+    /// <summary>
+    /// Every setting a statement names is proposed, whatever the words around it say: reading "tolerates" out
+    /// of a sentence would sooner or later lose an allergy. Those words only decide what asks to be checked.
+    /// </summary>
     private PersonStatement Understand(Part part)
     {
-        var (text, said, shared) = (part.Text, part.Said, part.Not != SharedNot.None);
+        var said = part.Said;
         var allergy = said.Talk.Contains(Talk.Allergy);
-        var negative = said.Negative || shared;
-        var affirms = said.Affirms && !shared;
-        // The guessed name may be the "not" as well ("Niemand"): only a sure one lets a switch start off.
-        var speaksFor = affirms && !said.NameGuessed;
-        var taste = negative && said.OnlyTaste;
-        var found = said.Named.Count + said.Leads.Count > 0;
-        // "No nut allergy" may mean either; what speaks for a food names no setting to switch on.
-        var clear = found && said.Unknown.Count == 0 && !(negative && (allergy || said.Illness));
-        // "Can eat", "likes" or "tolerates" that neither speak for the food nor say no to it.
-        var mixed = (!negative && said.HasVoice && !said.Free && !speaksFor) || (negative && said.Talk.Contains(Talk.Dislike) && !taste);
-        var unsure = !clear || part.Not == SharedNot.Maybe;
-        var doubt = unsure || mixed;
+        var negative = said.Negative || part.Denied;
+        var taste = negative && said.OnlyTaste && !part.Objected;
+        // "Tolerates", "can eat" or "likes", and no "not" with it.
+        var spoken = said.HasVoice && !negative && !said.Free;
+        // Whoever eats meat is no vegetarian: the word names no setting, so it is listed instead.
+        var eatsMeat = spoken && !allergy && !part.Objected && said.Named.Exists(n => IsOnlyADietWithout(n.Term));
+        // "No nut allergy" and "not gluten-free" may mean either.
+        var clear = said.NamesSomething && said.Unknown.Count == 0 && !part.Open && !eatsMeat && !(negative && (allergy || said.Illness || said.Free));
+        var unsure = !clear || part.Doubt;
+        var doubt = unsure || spoken || (negative && said.Talk.Contains(Talk.Dislike) && !taste);
 
         var proposals = new List<PersonProposal>();
-        foreach (var (term, quote) in said.Named)
+        foreach (var (term, quote) in said.Named.Where(n => !(eatsMeat && IsOnlyADietWithout(n.Term))))
         {
             var keys = Keys(term, allergy, taste, quote);
             var sureTerm = taste || (allergy ? term.ClearAsAllergy : term.Clear);
-            var sure = !doubt && sureTerm;
-            proposals.AddRange(keys.Select(key => key.StartsWith("diet:", StringComparison.Ordinal)
-                // "Eats meat" is no vegetarian, "eats vegan" is one.
-                ? new PersonProposal(key, quote, Check: unsure || !sureTerm || said.Negative == term.Clear, Ticked: term.Clear || !affirms)
-                : new PersonProposal(key, quote, Check: !sure || speaksFor, Ticked: !speaksFor)));
+            proposals.AddRange(keys.Select(key => new PersonProposal(key, quote, Check: !sureTerm
+                // "Eats vegan" says it, "not vegan" does not.
+                || (key.StartsWith("diet:", StringComparison.Ordinal) ? unsure || said.Negative == term.Clear : doubt))));
             if (said.Talk.Contains(Talk.Traces) && !taste)
             {
-                proposals.AddRange(keys.Where(MayBeInTraces).Select(k => new PersonProposal(PersonChoice.Traces + k[PersonChoice.Trait.Length..], quote, Check: doubt || speaksFor, Ticked: !speaksFor)));
+                proposals.AddRange(keys.Where(MayBeInTraces).Select(k => new PersonProposal(PersonChoice.Traces + k[PersonChoice.Trait.Length..], quote, doubt)));
             }
         }
 
-        proposals.AddRange(said.Leads.SelectMany(l => l.Lead.Traits.Select(t => new PersonProposal(PersonChoice.Trait + t, l.Quote, Check: true, Ticked: false, l.Lead.Why))));
-        proposals = proposals.ConvertAll(p => p with { Statement = part.Around });
-        return said.Name is not { } name
-            ? new PersonStatement(text, clear, proposals, said.Unknown)
-            : new PersonStatement(text.Remove(text.IndexOf(name, StringComparison.Ordinal), name.Length).Trim(' ', ':'), clear, proposals, said.Unknown, name);
+        proposals.AddRange(said.Leads.SelectMany(l => l.Lead.Traits.Select(t => new PersonProposal(PersonChoice.Trait + t, l.Quote, Check: true, l.Lead.Why))));
+        return new PersonStatement(part.Text, clear, proposals.ConvertAll(p => p with { Statement = part.Text }), said.Unknown, said.Name);
     }
+
+    private static bool IsOnlyADietWithout(PersonTerm term) => !term.Clear && term.Keys.Any(k => k.StartsWith("diet:", StringComparison.Ordinal));
 
     private static bool MayBeInTraces(string key) =>
         key.StartsWith(PersonChoice.Trait, StringComparison.Ordinal) && PersonChoice.TraitOf(key) is { } trait && TraitText.Traceable.Contains(trait);
@@ -203,7 +207,6 @@ internal sealed partial class PersonReader
         }
 
         said.Name = Quote(text, tokens, i, length);
-        said.NameGuessed = !IsBeforeColon(text, tokens[i + length - 1]);
         return length;
     }
 

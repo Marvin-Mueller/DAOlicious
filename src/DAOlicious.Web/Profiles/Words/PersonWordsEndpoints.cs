@@ -47,9 +47,6 @@ public static class PersonWordsEndpoints
     /// <summary>Form field with every setting the page showed.</summary>
     public const string ShownField = "shown";
 
-    /// <summary>Form field with every setting the page proposed switched on, whatever the switch says now.</summary>
-    public const string ProposedField = "proposed";
-
     /// <summary>Problem code on the person page: something was not understood and has to be set by hand.</summary>
     public const string OpenProblem = "open";
 
@@ -133,13 +130,10 @@ public static class PersonWordsEndpoints
             }
 
             var chosen = form[PickField].OfType<string>().Where(PersonChoice.IsKnown).Distinct(StringComparer.Ordinal).ToList();
-            var proposed = form[ProposedField].OfType<string>().ToHashSet(StringComparer.Ordinal);
             words = words with
             {
                 Name = form["name"].ToString().Trim(),
-                // Only what the person changed: a switch nobody touched follows the next reading.
-                Picks = form[ShownField].OfType<string>().Distinct(StringComparer.Ordinal)
-                    .Where(k => chosen.Contains(k) != proposed.Contains(k)).ToDictionary(k => k, chosen.Contains, StringComparer.Ordinal),
+                Off = [.. form[ShownField].OfType<string>().Except(chosen, StringComparer.Ordinal)],
             };
             drafts.WritePerson(id, words);
             var found = Read(id, words, drafts, texts, recipes);

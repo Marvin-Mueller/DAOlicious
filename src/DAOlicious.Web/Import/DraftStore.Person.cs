@@ -10,9 +10,9 @@ namespace DAOlicious.Web.Import;
 /// <param name="Text">The words, as typed.</param>
 /// <param name="ForToday">Whether the new person joins "Today for" and the reader goes on at <paramref name="ReturnUrl"/>.</param>
 /// <param name="ReturnUrl">Where the reader came from.</param>
-/// <param name="Picks">Switches set on the review page, by setting.</param>
+/// <param name="Off">The settings they switched off on the review page.</param>
 public sealed record PersonWords(
-    string? PersonId, string? Name, string Text, bool ForToday, string? ReturnUrl, IReadOnlyDictionary<string, bool>? Picks = null);
+    string? PersonId, string? Name, string Text, bool ForToday, string? ReturnUrl, IReadOnlyList<string>? Off = null);
 
 /// <summary>A setting the ingest may answer with.</summary>
 public sealed record PersonWordsChoice(

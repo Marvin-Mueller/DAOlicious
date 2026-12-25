@@ -18,13 +18,14 @@ internal static class PersonReview
         var own = reader.Statements(text);
         if (answer is null)
         {
-            return Result(own.SelectMany(s => s.Proposals), own.Where(s => !s.Clear).Select(s => s.Text));
+            return Result(own.SelectMany(s => s.Proposals), PersonStatement.Unclear(own));
         }
 
         // Words are only sent on request: until then the open ones stay as they are next to a read photo.
-        var read = own.Where(s => answer.Asked && !s.Clear)
-            .Concat((answer.Lines ?? []).SelectMany(reader.Statements)).ToList();
-        var kept = own.Except(read).ToList();
+        var typed = own.Where(s => answer.Asked && !s.Clear).ToList();
+        var card = (answer.Lines ?? []).SelectMany(reader.Statements).ToList();
+        var read = typed.Concat(card).ToList();
+        var kept = own.Except(typed).ToList();
         var sources = read.ConvertAll(s => PersonVocabulary.Key(s.Text));
         var left = (answer.Left ?? []).Where(l => !string.IsNullOrWhiteSpace(l)).Select(l => l.Trim()).ToList();
         var found = new List<PersonProposal>();
@@ -47,7 +48,9 @@ internal static class PersonReview
         }
 
         var settled = left.Concat(found.Select(f => f.Quote)).Select(PersonVocabulary.Key).Where(q => q.Length > 0).ToList();
-        var second = read.SelectMany(s => s.Proposals).Where(p => !IsCovered(p, found, left)).Select(p => p with { Check = true });
+        // A line of a card may be a negative test result; what someone typed is proposed whatever the answer says.
+        var second = typed.SelectMany(s => s.Proposals).Where(p => !IsCovered(p, found, []))
+            .Concat(card.SelectMany(s => s.Proposals).Where(p => !IsCovered(p, found, left))).Select(p => p with { Check = true });
         var untouched = read.Where(s => !s.Clear && !IsSettled(s, settled));
         return Result(
             kept.SelectMany(s => s.Proposals).Concat(found).Concat(second),
@@ -58,7 +61,7 @@ internal static class PersonReview
     public static IReadOnlyList<string> Unread(PersonReader reader, string text, PersonWordsAnswer? answer)
     {
         ArgumentNullException.ThrowIfNull(reader);
-        return answer is { Asked: true } ? [] : [.. reader.Statements(text).Where(s => !s.Clear && s.Text.Length > 0).Select(s => s.Text)];
+        return answer is { Asked: true } ? [] : PersonStatement.Unclear(reader.Statements(text));
     }
 
     /// <summary>
