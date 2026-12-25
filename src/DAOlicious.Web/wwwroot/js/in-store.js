@@ -91,8 +91,12 @@
     let glance = null; // the list has just opened by itself: { id, until }
     const opened = async () => {
         flag(true);
-        try { await openHere(); } finally { flag(false); }
+        try { await openHere(); } finally { if (!leaving) flag(false); }
     };
+    // A page on its way out drops its requests, which ends the opening above: the flag stays for the next page.
+    let leaving = false;
+    ['beforeunload', 'pagehide'].forEach(type => window.addEventListener(type, () => { leaving = true; }));
+    window.addEventListener('pageshow', () => { leaving = false; });
     // Since a deploy the app loads itself again (js/app.js), perhaps while the position is still
     // being looked for: that reload carries the opening on.
     const flagKey = 'dao-in-store-opening';
