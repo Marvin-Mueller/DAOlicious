@@ -96,5 +96,22 @@ public static class MarketChains
         return Spellings.GetValueOrDefault(chain, plain);
     }
 
+    /// <summary>
+    /// What people call a market: its chain ("Migros" for "Migros Limmatplatz"). The full name when
+    /// the household has another market of that chain, or when the name does not begin with it.
+    /// </summary>
+    public static string ShortName(Market market, IEnumerable<Market> household)
+    {
+        ArgumentNullException.ThrowIfNull(market);
+        ArgumentNullException.ThrowIfNull(household);
+        if (market.Chain.Length == 0 || household.Any(m => m.Id != market.Id && m.Chain == market.Chain))
+        {
+            return market.Name;
+        }
+
+        var chain = Name(market.Chain);
+        return market.Name.StartsWith(chain, StringComparison.OrdinalIgnoreCase) ? chain : market.Name;
+    }
+
     private static bool IsKey(string key) => key.Length is > 0 and <= 30 && key.All(c => char.IsAsciiLetterLower(c) || char.IsAsciiDigit(c) || c == '-');
 }
