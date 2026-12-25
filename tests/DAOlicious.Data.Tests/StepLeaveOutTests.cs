@@ -79,6 +79,28 @@ public class StepLeaveOutTests
         Assert.Equal(expected, Text(step, [leftOut], [$"frische {leftOut}", "Kümmel", "Wasser", "Nudeln"]));
 
     [Theory]
+    [InlineData("Grüne Oliven", "Olivenöl", "Oliven und Salz unterrühren.", "Salz unterrühren.")]
+    [InlineData("Schwarze Oliven", "natives Olivenöl, mild", "Kümmel und Oliven zugeben.", "Kümmel zugeben.")]
+    public void MarkStep_AKeptOilIsNotTheFoodAlone(string leftOut, string oil, string step, string expected) =>
+        Assert.Equal(expected, Text(step, [leftOut], [leftOut, oil, "Kümmel"]));
+
+    [Theory]
+    [InlineData("Gemüsebrühwürfel", "Reis und Gemüsebrühe zugeben.")]
+    [InlineData("Hühnerbrühwürfel", "Reis zugeben, mit Hühnerbrühe auffüllen und garen.")]
+    [InlineData("Bouillonwürfel", "Reis und Bouillon zugeben.")]
+    [InlineData("Suppenwürfel", "Reis und Suppe zugeben.")]
+    [InlineData("Fondwürfel", "Reis und Fond zugeben.")]
+    public void MarkStep_KeepsTheLiquid_WhenTheStockCubeGoes(string leftOut, string step)
+    {
+        var parts = AdaptedRecipe.MarkStep(step, null, [leftOut], [leftOut, "Reis"]);
+
+        Assert.Equal(step, string.Concat(parts.Select(p => p.Text)));
+        Assert.DoesNotContain(parts, p => p.LeftOut);
+    }
+
+    [Theory]
+    [InlineData("Rote Zwiebeln", "Zwiebel", "Kümmel und Zwiebeln anbraten.")] // the kept one in singular
+    [InlineData("Schwarze Oliven", "Grüne Olive", "Kümmel und Oliven zugeben.")]
     [InlineData("Knoblauchzehen", "Knoblauchpulver", "Knoblauch und Kümmel zugeben.")] // the powder may be meant
     [InlineData("Teigblätter", "Mehl", "Den Teig kneten.")]
     [InlineData("Rote Sauce", "Mehl", "Die Sauce abschmecken und Kümmel zugeben.")]

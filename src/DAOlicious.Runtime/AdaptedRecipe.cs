@@ -200,19 +200,36 @@ public sealed record AdaptedRecipe(
     /// <summary>
     /// The left-out names plus the food alone where the list names a piece or a colour of it: a step
     /// says "Knoblauch" where the list said "Knoblauchzehen", "Oliven" where it said "Schwarze Oliven".
-    /// Not when a kept line has the food in its name (<paramref name="kept"/> may hold every line):
-    /// the step could mean that one.
+    /// Not when the step could mean a kept line (<paramref name="kept"/> may hold every line,
+    /// <see cref="CouldMean"/>).
     /// </summary>
     private static IReadOnlyList<string> WithFoodAlone(IReadOnlyList<string> leftOut, IReadOnlyList<string> kept)
     {
         var others = kept.Where(k => !leftOut.Any(n => k.Contains(n, StringComparison.OrdinalIgnoreCase))).ToList();
         return [.. leftOut
-            .Concat(leftOut.Select(FoodAlone).OfType<string>()
-                .Where(food => !others.Any(k => k.Contains(food, StringComparison.OrdinalIgnoreCase))))
+            .Concat(leftOut.Select(FoodAlone).OfType<string>().Where(food => !others.Any(k => CouldMean(food, k))))
             .Distinct(StringComparer.OrdinalIgnoreCase)];
     }
 
-    /// <summary>"Knoblauchzehen" → "Knoblauch", "Schwarze Oliven" → "Oliven"; null when the name has neither piece nor colour.</summary>
+    /// <summary>
+    /// True when a step's <paramref name="food"/> could mean the kept <paramref name="line"/>, in
+    /// singular or plural ("Zwiebeln" and "Zwiebel", "Knoblauch" and "Knoblauchpulver"). An oil is
+    /// never called by its food alone, and olives often stand next to olive oil.
+    /// </summary>
+    private static bool CouldMean(string food, string line)
+    {
+        var stems = Endings
+            .Where(e => food.Length - e.Length > 3 && food.EndsWith(e, StringComparison.OrdinalIgnoreCase))
+            .Select(e => food[..^e.Length])
+            .ToList();
+        var named = string.Join(' ', line.Split(' ').Where(w => !w.TrimEnd(',').EndsWith("öl", StringComparison.OrdinalIgnoreCase)));
+        return stems.Any(stem => named.Contains(stem, StringComparison.OrdinalIgnoreCase));
+    }
+
+    /// <summary>
+    /// "Knoblauchzehen" → "Knoblauch", "Schwarze Oliven" → "Oliven"; null when the name has neither
+    /// piece nor colour, and for a stock cube: the step's "Gemüsebrühe" is the liquid, still needed.
+    /// </summary>
     private static string? FoodAlone(string name)
     {
         var space = name.IndexOf(' ', StringComparison.Ordinal);
@@ -220,7 +237,11 @@ public sealed record AdaptedRecipe(
         var food = space > 0 && Colours.Contains(name[..space], StringComparer.OrdinalIgnoreCase)
             ? name[(space + 1)..]
             : name[..^(piece?.Length ?? name.Length)].Trim();
-        return food is { Length: > 3 } && !MeansTheDish.Contains(food, StringComparer.OrdinalIgnoreCase) ? food : null;
+        return food is { Length: > 3 }
+            && !MeansTheDish.Contains(food, StringComparer.OrdinalIgnoreCase)
+            && !Stocks.Any(s => food.EndsWith(s, StringComparison.OrdinalIgnoreCase))
+                ? food
+                : null;
     }
 
     /// <summary>The names an ingredient goes by in a recipe's text: canonical and shown name, without a bracket.</summary>
@@ -344,6 +365,9 @@ public sealed record AdaptedRecipe(
 
     /// <summary>Words that stand in a step for the dish or for plain seasoning, never for one left-out line.</summary>
     private static readonly string[] MeansTheDish = ["Teig", "Sauce", "Soße", "Salat", "Salz"];
+
+    /// <summary>What is left of a stock cube's name without its piece word ("Gemüsebrüh|würfel").</summary>
+    private static readonly string[] Stocks = ["brüh", "brühe", "bouillon", "suppe", "suppen", "fond"];
 
     /// <summary>Linking letters between the food and a piece word ("Tomate|n|würfel", "Knoblauch||zehe").</summary>
     private static readonly string[] Links = ["", "n", "en", "s", "es"];
