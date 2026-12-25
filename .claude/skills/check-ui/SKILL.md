@@ -26,7 +26,7 @@ until curl -sf localhost:5241/healthz >/dev/null; do sleep 2; done
 
 - `ASPNETCORE_ENVIRONMENT=Development` is required, otherwise the `_framework/*` files are missing (500).
 - No password set, so no login. The demo DB has one green, one yellow and one
-  red recipe; red ones are hidden by default (`/?showRed=true`).
+  red recipe; red ones are hidden by default (`/recipes?showRed=true`).
 - The nutrition table and the markets are made-up demo data; without them the recipe page has no
   nutrition label and the markets page no shop to tap.
 - `DAOLICIOUS_LLM_FIXTURE` gives every drafted recipe the same fixed answer, so the drafting

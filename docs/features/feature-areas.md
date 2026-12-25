@@ -12,8 +12,8 @@ when it is switched on again.
 | Week (`WeekPlan`) | tab, "Plan" and the dish vote on a recipe, the week parts of the "Today" card |
 | Shopping | tab, "On the shopping list" on a recipe and "Shop the week" on the week plan, opened pantry items on "Today" |
 | Costs (`Budget`, needs shopping) | cost lines on recipe and week, weekly budget, paid prices on the list |
-| Eating out | tab, "Tolerated it?" on "Today" |
-| Diary | tab, "Cooked" on "Today", the diary link under "Tried it" |
+| Eating out | row on "Today", "Tolerated it?" on "Today" |
+| Diary | "How are you?" and row on "Today", "Cooked" on "Today", the diary link under "Tried it" |
 | Nutrition | nutrition label on a recipe, score badges in the list, the score choice on a person, nutrition in the diary report and the nutrient gaps |
 
 Rating, substitutes and the recipe collection are the core: no switch, the settings page

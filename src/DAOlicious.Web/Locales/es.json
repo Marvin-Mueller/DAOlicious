@@ -1156,7 +1156,7 @@
   "Today.Card": "Planificado para hoy",
   "Today.Pick": "Elegir un plato",
   "Today.Cook.Label": "Cocinar: {0}",
-  "Today.Meals.None": "Aún no hay nada anotado",
+  "Today.Meals.None": "Ninguna comida anotada hoy",
   "Today.Meals.one": "{0} comida hoy",
   "Today.Meals.other": "{0} comidas hoy",
   "Today.Idea.One": "Una idea para ti",

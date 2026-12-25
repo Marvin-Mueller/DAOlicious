@@ -51,6 +51,10 @@
     {
         _audience = Audiences.Resolve(HttpContext);
         var today = Audiences.Today();
+        var planned = Plan.GetAll()
+            .Where(m => Math.Abs(m.Day.DayNumber - today.DayNumber) <= PlannedDays)
+            .Select(m => m.RecipeId)
+            .ToHashSet(StringComparer.Ordinal);
         Func<bool>[] sources = [FromFinds, FromJourney, FromRecipes];
         for (var i = 0; i < sources.Length; i++)
         {
@@ -58,6 +62,14 @@
             {
                 return;
             }
+        }
+
+        // For everyone at the table: tolerable, nothing somebody dislikes, and not on the plan anyway.
+        bool Suits(RecipeListItem recipe)
+        {
+            return recipe is { Uncertain: false, Verdict: not Verdict.Red }
+                && !planned.Contains(recipe.Id)
+                && RecipeListView.Tastes(recipe, _audience.People).Count == 0;
         }
 
         bool FromFinds()
@@ -70,8 +82,7 @@
         bool FromJourney()
         {
             // The week's dish suits the usual party; with guests or others tonight it may not.
-            if (JourneyView.For(HttpContext, Services, _audience, T.Language.Content).ThisWeek is not { } stop
-                || stop.Recipe is { Verdict: Verdict.Red } or { Uncertain: true })
+            if (JourneyView.For(HttpContext, Services, _audience, T.Language.Content).ThisWeek is not { } stop || !Suits(stop.Recipe))
             {
                 return false;
             }
@@ -82,15 +93,11 @@
 
         bool FromRecipes()
         {
-            var planned = Plan.GetAll()
-                .Where(m => Math.Abs(m.Day.DayNumber - today.DayNumber) <= PlannedDays)
-                .Select(m => m.RecipeId)
-                .ToHashSet(StringComparer.Ordinal);
             try
             {
                 // Those that suit as they are; only without any, those that need a swap.
                 var fitting = RecipeListSource.Load(RecipeQuery, Extras, _audience, showRed: false, T.Language.Content).Recipes
-                    .Where(r => r is { Uncertain: false, Verdict: not Verdict.Red } && !planned.Contains(r.Id))
+                    .Where(Suits)
                     .GroupBy(r => r.Verdict)
                     .MinBy(g => g.Key == Verdict.Green ? 0 : 1)?
                     .OrderBy(r => r.Id, StringComparer.Ordinal)

@@ -1156,7 +1156,7 @@
   "Today.Card": "Heute geplant",
   "Today.Pick": "Gericht aussuchen",
   "Today.Cook.Label": "Kochen: {0}",
-  "Today.Meals.None": "Noch nichts eingetragen",
+  "Today.Meals.None": "Noch keine Mahlzeit heute",
   "Today.Meals.one": "{0} Mahlzeit heute",
   "Today.Meals.other": "{0} Mahlzeiten heute",
   "Today.Idea.One": "Idee für dich",

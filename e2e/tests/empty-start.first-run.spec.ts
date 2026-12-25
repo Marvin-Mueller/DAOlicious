@@ -1,9 +1,9 @@
-import { test, expect, expectNoHorizontalScroll } from './fixtures';
+import { test, expect, afterPost, expectNoHorizontalScroll, removeMeal } from './fixtures';
 
 // First run of a household (idea from #215): the week plan and the shopping list before anyone
 // has planned a dish or put a line on the list. Runs in the project handy-first-run against the
 // fresh household BEFORE the fresh specs (a project dependency in playwright.config.ts), so it
-// sees the household untouched. Read-only: the fresh specs then start from the same state.
+// sees the household untouched. What a test plans it removes: the fresh specs then start from the same state.
 
 test('Week plan: an empty week explains where to start and offers to fill it', async ({ page }) => {
   await page.goto('/week');
@@ -61,4 +61,25 @@ test('Shopping list: an empty list says how lines get there and leads to the rec
   await empty.getByRole('link', { name: 'Zur Rezeptliste' }).click();
   await expect(page).toHaveURL(/\/recipes(\?.*)?$/);
   await expect(page.locator('[data-shop-empty]')).toHaveCount(0);
+});
+
+test('Start page: a dish picked for tonight ends up on it', async ({ page }) => {
+  await page.goto('/');
+  await page.getByTestId('today-pick').click();
+  await expect(page).toHaveURL(/\/recipes(\?.*)?$/);
+  await expect(page.locator('.plan-pick')).toContainText('Wähle ein Rezept für heute (Abendessen).');
+  await page.locator('main a[href^="/recipe/"]').first().click();
+  const title = (await page.locator('.recipe__title').innerText()).trim();
+  await page.locator('.section-dock [data-tour="plan"]').click();
+  await afterPost(page, () => page.locator('form[action="/week/plan"] button[type=submit]').click());
+
+  await page.goto('/');
+  const card = page.getByTestId('today-card');
+  await expect(card).toContainText(title);
+  await expect(page.getByTestId('today-pick')).toHaveCount(0);
+  await expectNoHorizontalScroll(page);
+
+  await page.goto('/week');
+  await afterPost(page, () => removeMeal(page.locator('.plan-day--today .plan-meal')));
+  await expect(page.locator('.plan-meal')).toHaveCount(0);
 });

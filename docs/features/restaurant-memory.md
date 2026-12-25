@@ -58,4 +58,4 @@ risotto was fine and the fish soup was not.
 - **Stars per restaurant:** the wish is "what went well for whom", not a review site.
 - **Linking a menu to a restaurant automatically (by date or location):** guesses; the person
   picks the restaurant once on the menu.
-- **A sixth tab or a header button:** the tab bar is full (#207) and eating out has its home.
+- **A sixth tab or a header button:** the tab bar holds the four daily places, and eating out has its home on "Today".

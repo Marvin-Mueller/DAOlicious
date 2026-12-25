@@ -29,6 +29,15 @@ public sealed class TodayGlanceTests
     public void Today_NothingPlanned_Empty() =>
         Assert.Empty(TodayGlance.Today([Meal("a", "2026-12-09")], Today));
 
+    [Theory]
+    [InlineData(MealSlot.Breakfast, 10, false)]
+    [InlineData(MealSlot.Breakfast, 11, true)]
+    [InlineData(MealSlot.Lunch, 14, false)]
+    [InlineData(MealSlot.Lunch, 15, true)]
+    [InlineData(MealSlot.Dinner, 23, false)]
+    public void IsOver_OnceTheUsualTimeHasPassed(MealSlot meal, int hour, bool over) =>
+        Assert.Equal(over, TodayGlance.IsOver(meal, new TimeOnly(hour, 0)));
+
     [Fact]
     public void FreshAhead_NextThreeDaysOnly_Ordered()
     {

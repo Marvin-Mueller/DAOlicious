@@ -50,7 +50,7 @@ Every rule is a review finding when violated.
 - No emojis as icons or decoration in the UI. Icons only via `<Icon>` (line, 24px).
 - No colored side stripes on cards ("left border accent"), no stacked shadows.
 - No marketing phrases ("Discover…", "Welcome to…", "✨"), no hero section
-  on working pages. The list is the start page.
+  on working pages. The start page is "Today": tonight's dish first.
 - No letter-spaced ALL CAPS for navigation or buttons (only small group labels).
 - Animation only as feedback (press, state change, progress), never as a
   fly-in/stagger show. `prefers-reduced-motion` is respected via the tokens.

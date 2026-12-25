@@ -175,12 +175,15 @@
         public bool HasPhoto => !string.IsNullOrEmpty(ImagePath);
     }
 
-    /// <summary>The next dish still to cook leads the card, large; once all are cooked, the first one.</summary>
-    private TodayMeal? Lead => _today.FirstOrDefault(m => m.Cooked != CookedState.Logged) ?? _today.FirstOrDefault();
+    /// <summary>The next dish still to cook leads the card, large; else one whose time has passed, else the first one.</summary>
+    private TodayMeal? Lead => _today.FirstOrDefault(m => m.Cooked != CookedState.Logged && !TodayGlance.IsOver(m.Entry.Meal, _now))
+        ?? _today.LastOrDefault(m => m.Cooked != CookedState.Logged)
+        ?? _today.FirstOrDefault();
 
     // Nobody whose diary this request may see eats it (no button), someone still owes the entry, or all logged.
     private enum CookedState { None, Open, Logged }
 
+    private TimeOnly _now;
     private List<TodayMeal> _today = [];
     private IReadOnlyList<DAOlicious.Web.EatingOut.OwedAnswer> _owed = [];
     private List<string> _fresh = [];
@@ -207,6 +210,7 @@
     {
         _areas = Areas.Get();
         var today = Audiences.Today();
+        _now = TimeOnly.FromDateTime(Audiences.LocalNow());
         var language = T.Language.Content;
         var recipes = new FailSafeRecipeQuery(RecipeQuery, Logs.CreateLogger<TodayCard>());
         _owed = _areas.Shows(DAOlicious.Web.Household.FeatureArea.EatingOut)
