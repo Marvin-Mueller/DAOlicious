@@ -88,8 +88,8 @@ public sealed class FamilyVoiceTests : IDisposable
     public void ARestore_KeepsRecordingsWhoseFileIsHere_AndDropsTheOthers()
     {
         var day = new DateOnly(2026, 12, 1);
-        var here = new VoiceRecording(_store.Save(new MemoryStream(Mp4), Mp4.Length).Name!, day);
-        var newer = new VoiceRecording(_store.Save(new MemoryStream(Mp4), Mp4.Length).Name!, day);
+        var here = new VoiceRecording(_store.Save(new MemoryStream(Mp4), Mp4.Length).Name, day);
+        var newer = new VoiceRecording(_store.Save(new MemoryStream(Mp4), Mp4.Length).Name, day);
         var gone = new VoiceRecording("0123456789abcdef0123456789abcdef.m4a", day);
         var extras = new RecipeExtrasStore(Path.Combine(_dir, RecipeExtrasStore.FileName));
         extras.SetVoices("a", [here, gone]);
@@ -105,6 +105,48 @@ public sealed class FamilyVoiceTests : IDisposable
         Assert.Equal([newer], extras.Get("b").Voices);
     }
 
+    /// <summary>A person without a recording has no file to look for; one whose recording is gone keeps their name.</summary>
+    [Fact]
+    public void ARestore_KeepsThePeople()
+    {
+        var day = new DateOnly(2026, 12, 1);
+        const string lost = "0123456789abcdef0123456789abcdef.m4a";
+        var extras = new RecipeExtrasStore(Path.Combine(_dir, RecipeExtrasStore.FileName));
+        extras.SetVoices("a", [new VoiceRecording(null, day, "Oma", Id: "p1"), new VoiceRecording(lost, day, "Opa")]);
+
+        _store.KeepAfterRestore(new Dictionary<string, RecipeExtras>(StringComparer.Ordinal), extras);
+
+        Assert.Equal([new VoiceRecording(null, day, "Oma", Id: "p1"), new VoiceRecording(null, day, "Opa", Id: lost)], extras.Get("a").Voices);
+    }
+
+    /// <summary>The ZIP holds the people: who was added later goes, and who was added again appears once, with their recording.</summary>
+    [Fact]
+    public void ARestore_BringsThePeopleOfTheZip_AndNobodyTwice()
+    {
+        var day = new DateOnly(2026, 12, 1);
+        var file = _store.Save(new MemoryStream(Mp4), Mp4.Length).Name;
+        var (replaced, kept, dropped, alone) = (Photo(), Photo(), Photo(), Photo());
+        var extras = new RecipeExtrasStore(Path.Combine(_dir, RecipeExtrasStore.FileName));
+        extras.SetVoices("a", [new VoiceRecording(null, day, "Oma", replaced, "p1"), new VoiceRecording(null, day, "Opa", Id: "p2")]);
+        var before = new Dictionary<string, RecipeExtras>(StringComparer.Ordinal)
+        {
+            ["a"] = new("a", Voices: [new(null, day, "Opa", Id: "p3"), new(file, day, "Oma", kept), new(null, day, "Rosa", dropped, "p4")]),
+            ["b"] = new("b", Voices: [new(null, day, "Rosa", alone, "p5")]),
+        };
+
+        _store.KeepAfterRestore(before, extras);
+
+        Assert.Equal([new VoiceRecording(file, day, "Oma", kept, "p1"), new VoiceRecording(null, day, "Opa", Id: "p2")], extras.Get("a").Voices);
+        Assert.Null(extras.Get("b").Voices);
+        // Files nobody names any more would stay in the backups and count towards the limit for ever.
+        Assert.Equal(new[] { file, kept }.Order(StringComparer.Ordinal), Directory.EnumerateFiles(_store.Folder).Select(Path.GetFileName).Order(StringComparer.Ordinal));
+
+        string? Photo()
+        {
+            return _store.SavePhoto(new MemoryStream(RecipeMediaTests.Jpeg), RecipeMediaTests.Jpeg.Length).Name;
+        }
+    }
+
     /// <summary>The photo was added or replaced after the ZIP was made, which deleted the older file.</summary>
     [Theory]
     [InlineData(null)]
@@ -113,7 +155,7 @@ public sealed class FamilyVoiceTests : IDisposable
     {
         var day = new DateOnly(2026, 12, 1);
         var photo = _store.SavePhoto(new MemoryStream(RecipeMediaTests.Jpeg), RecipeMediaTests.Jpeg.Length).Name;
-        var voice = new VoiceRecording(_store.Save(new MemoryStream(Mp4), Mp4.Length).Name!, day, "Oma", photo);
+        var voice = new VoiceRecording(_store.Save(new MemoryStream(Mp4), Mp4.Length).Name, day, "Oma", photo);
         var extras = new RecipeExtrasStore(Path.Combine(_dir, RecipeExtrasStore.FileName));
         extras.SetVoices("a", [voice with { Photo = photoInZip }]);
 
@@ -143,10 +185,10 @@ public sealed class FamilyVoiceTests : IDisposable
         var voice = Assert.Single(Voices);
         Assert.Equal("Oma", voice.By);
         var page = await _host.Client.GetStringAsync(new Uri(Page, UriKind.Relative));
-        Assert.Contains(RecipeVoiceEndpoints.FilePath(voice.File), page, StringComparison.Ordinal);
+        Assert.Contains(RecipeVoiceEndpoints.FilePath(voice.File!), page, StringComparison.Ordinal);
         Assert.Contains(RecipeVoiceEndpoints.FilePath(voice.Photo!), page, StringComparison.Ordinal);
 
-        using var request = new HttpRequestMessage(HttpMethod.Get, RecipeVoiceEndpoints.FilePath(voice.File));
+        using var request = new HttpRequestMessage(HttpMethod.Get, RecipeVoiceEndpoints.FilePath(voice.File!));
         request.Headers.Range = new RangeHeaderValue(4, 7);
         using var part = await _host.Client.SendAsync(request);
         Assert.Equal(HttpStatusCode.PartialContent, part.StatusCode);
@@ -171,11 +213,117 @@ public sealed class FamilyVoiceTests : IDisposable
 
         for (var i = 0; i < RecipeVoiceStore.MaxPerRecipe; i++)
         {
-            _host.Extras.AddVoice("gratin", new VoiceRecording($"{i}.m4a", new DateOnly(2026, 12, 1)));
+            _ = _host.Extras.AddVoice("gratin", new VoiceRecording($"{i}.m4a", new DateOnly(2026, 12, 1)));
         }
 
         Assert.Equal($"{Page}?voice=voll#voices", await AddAsync(Mp4, null));
         Assert.Equal(RecipeVoiceStore.MaxPerRecipe, Voices.Count);
+    }
+
+    [Fact]
+    public async Task APerson_NeedsNoRecording_AndGetsItLater()
+    {
+        Assert.Equal($"{Page}?voice=saved#voices", await SendAsync(RecipeVoiceEndpoints.AddPath, null, RecipeMediaTests.Jpeg, ("by", "Oma")));
+        var person = Assert.Single(Voices);
+        Assert.Null(person.File);
+        var page = await _host.Client.GetStringAsync(new Uri(Page, UriKind.Relative));
+        Assert.Contains("Von Oma", page, StringComparison.Ordinal);
+        Assert.DoesNotContain("<audio class=\"voice__player\" controls preload", page, StringComparison.Ordinal);
+
+        _ = await SendAsync(RecipeVoiceEndpoints.ChangePath, null, null, ("key", person.Key), ("by", " "));
+        Assert.Equal("Oma", Assert.Single(Voices).By);
+
+        _ = await AddAsync(Mp4, null, ("by", "oma"));
+        var told = Assert.Single(Voices);
+        Assert.Equal((person.Key, "Oma", person.Photo), (told.Key, told.By, told.Photo));
+        Assert.NotNull(told.File);
+    }
+
+    /// <summary>An upload takes long: the entry it was meant for can be filled or gone once it is there.</summary>
+    [Fact]
+    public async Task UploadsAtTheSameTime_LoseNoRecording()
+    {
+        _ = await SendAsync(RecipeVoiceEndpoints.AddPath, null, null, ("by", "Oma"));
+
+        var results = await Task.WhenAll(Enumerable.Range(0, 4).Select(_ => AddAsync(Mp4, null, ("by", "Oma"))));
+
+        Assert.All(results, r => Assert.Equal($"{Page}?voice=saved#voices", r));
+        Assert.Equal(4, Voices.Select(v => v.File).OfType<string>().Distinct(StringComparer.Ordinal).Count());
+        Assert.Equal(4, Voices.Count);
+    }
+
+    [Fact]
+    public void ARecording_StandsOnItsOwn_WhenItsPersonWasFilledOrRemoved()
+    {
+        var day = new DateOnly(2026, 12, 1);
+        var extras = new RecipeExtrasStore(Path.Combine(_dir, RecipeExtrasStore.FileName));
+        var first = new VoiceRecording("1.m4a", day, "Oma");
+        var second = new VoiceRecording("2.m4a", day, "Oma");
+
+        _ = extras.AddVoice("a", new VoiceRecording(null, day, "Oma", Id: "p1"));
+        Assert.True(extras.AddVoice("a", first).Stored);
+        Assert.True(extras.AddVoice("a", second).Stored);
+        Assert.Equal([first with { Id = "p1" }, second], extras.Get("a").Voices);
+
+        // Removing the person from a page that shows no recording never takes one along.
+        Assert.Null(extras.RemoveVoice("a", "p1", null));
+        Assert.NotNull(extras.RemoveVoice("a", "p1", "1.m4a"));
+        Assert.NotNull(extras.RemoveVoice("a", "p1", null));
+        Assert.True(extras.AddVoice("a", first).Stored);
+        Assert.Equal([second, first], extras.Get("a").Voices);
+    }
+
+    [Fact]
+    public async Task NameAndPhoto_ForSomebodyWithARecording_JoinTheirCard()
+    {
+        _ = await AddAsync(Mp4, RecipeMediaTests.Jpeg, ("by", "Oma"));
+        var before = Assert.Single(Voices);
+
+        Assert.Equal($"{Page}?voice=saved#voices", await SendAsync(RecipeVoiceEndpoints.AddPath, null, RecipeMediaTests.Jpeg, ("by", "oma")));
+
+        var after = Assert.Single(Voices);
+        Assert.Equal(before with { Photo = after.Photo }, after);
+        Assert.NotEqual(before.Photo, after.Photo);
+        Assert.Equal(HttpStatusCode.NotFound, await StatusAsync(before.Photo!));
+    }
+
+    [Fact]
+    public async Task WithFivePeople_OneWithoutARecording_CanStillGetIt()
+    {
+        var day = new DateOnly(2026, 12, 1);
+        const string sheet = "id=\"voice-add\"";
+        for (var i = 1; i < RecipeVoiceStore.MaxPerRecipe; i++)
+        {
+            _ = _host.Extras.AddVoice("gratin", new VoiceRecording($"{i}.m4a", day));
+        }
+
+        _ = _host.Extras.AddVoice("gratin", new VoiceRecording(null, day, "Oma", Id: "p1"));
+        Assert.Contains(sheet, await _host.Client.GetStringAsync(new Uri(Page, UriKind.Relative)), StringComparison.Ordinal);
+        Assert.Equal($"{Page}?voice=voll#voices", await AddAsync(Mp4, null, ("by", "Opa")));
+
+        Assert.Equal($"{Page}?voice=saved#voices", await AddAsync(Mp4, null, ("by", "Oma")));
+        Assert.Equal(RecipeVoiceStore.MaxPerRecipe, Voices.Count);
+        Assert.DoesNotContain(sheet, await _host.Client.GetStringAsync(new Uri(Page, UriKind.Relative)), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task DeletingTheRecording_KeepsThePerson_UntilTheyAreRemoved()
+    {
+        _ = await AddAsync(Mp4, RecipeMediaTests.Jpeg, ("by", "Oma"));
+        var voice = Assert.Single(Voices);
+        var token = await _host.TokenAsync(Page);
+
+        _ = await _host.PostAsync(RecipeVoiceEndpoints.DeletePath, token, ("recipeId", "gratin"), ("key", voice.Key), ("file", voice.File!));
+        // The same tap from a page that still shows the recording.
+        _ = await _host.PostAsync(RecipeVoiceEndpoints.DeletePath, token, ("recipeId", "gratin"), ("key", voice.Key), ("file", voice.File!));
+        var person = Assert.Single(Voices);
+        Assert.Equal((null, "Oma", voice.Photo, voice.Key), (person.File, person.By, person.Photo, person.Key));
+        Assert.Equal(HttpStatusCode.NotFound, await StatusAsync(voice.File!));
+        Assert.Equal(HttpStatusCode.OK, await StatusAsync(voice.Photo!));
+
+        _ = await _host.PostAsync(RecipeVoiceEndpoints.DeletePath, token, ("recipeId", "gratin"), ("key", person.Key));
+        Assert.Empty(Voices);
+        Assert.Equal(HttpStatusCode.NotFound, await StatusAsync(voice.Photo!));
     }
 
     [Fact]
@@ -184,7 +332,7 @@ public sealed class FamilyVoiceTests : IDisposable
         _ = await AddAsync(Mp4, RecipeMediaTests.Jpeg, ("by", "Oma"));
         var before = Assert.Single(Voices);
 
-        _ = await SendAsync(RecipeVoiceEndpoints.ChangePath, null, RecipeMediaTests.Jpeg, ("file", before.File), ("by", "Grossmutter"));
+        _ = await SendAsync(RecipeVoiceEndpoints.ChangePath, null, RecipeMediaTests.Jpeg, ("key", before.Key), ("by", "Grossmutter"));
 
         var after = Assert.Single(Voices);
         Assert.Equal((before.File, "Grossmutter"), (after.File, after.By));
@@ -193,7 +341,7 @@ public sealed class FamilyVoiceTests : IDisposable
         Assert.Equal(HttpStatusCode.OK, await StatusAsync(after.Photo!));
 
         Assert.Equal($"{Page}?voice=foto-wechsel#voices",
-            await SendAsync(RecipeVoiceEndpoints.ChangePath, null, "<svg/>"u8.ToArray(), ("file", before.File), ("by", "Oma")));
+            await SendAsync(RecipeVoiceEndpoints.ChangePath, null, "<svg/>"u8.ToArray(), ("key", before.Key), ("by", "Oma")));
         Assert.Equal(after.Photo, Assert.Single(Voices).Photo);
     }
 
@@ -204,12 +352,12 @@ public sealed class FamilyVoiceTests : IDisposable
         var voice = Assert.Single(Voices);
         var token = await _host.TokenAsync(Page);
 
-        _ = await _host.PostAsync(RecipeVoiceEndpoints.DeletePath, token, ("recipeId", "other"), ("file", voice.File));
-        Assert.Equal(HttpStatusCode.OK, await StatusAsync(voice.File));
+        _ = await _host.PostAsync(RecipeVoiceEndpoints.DeletePath, token, ("recipeId", "other"), ("key", voice.Key), ("file", voice.File!));
+        Assert.Equal(HttpStatusCode.OK, await StatusAsync(voice.File!));
 
-        _ = await _host.PostAsync(RecipeVoiceEndpoints.DeletePath, token, ("recipeId", "gratin"), ("file", voice.File));
+        _ = await _host.PostAsync(RecipeVoiceEndpoints.DeletePath, token, ("recipeId", "gratin"), ("key", voice.Key), ("file", voice.File!));
         Assert.Empty(Voices);
-        Assert.Equal(HttpStatusCode.NotFound, await StatusAsync(voice.File));
+        Assert.Equal(HttpStatusCode.NotFound, await StatusAsync(voice.File!));
         Assert.Equal(HttpStatusCode.NotFound, await StatusAsync(voice.Photo!));
     }
 
@@ -223,7 +371,7 @@ public sealed class FamilyVoiceTests : IDisposable
     {
         for (var i = 0; i < RecipeVoiceStore.MaxPerRecipe; i++)
         {
-            _host.Extras.AddVoice("gratin", new VoiceRecording($"{i}.m4a", new DateOnly(2026, 12, 1)));
+            _ = _host.Extras.AddVoice("gratin", new VoiceRecording($"{i}.m4a", new DateOnly(2026, 12, 1)));
         }
 
         var page = await _host.Client.GetStringAsync(new Uri($"{Page}?voice={result}", UriKind.Relative));
