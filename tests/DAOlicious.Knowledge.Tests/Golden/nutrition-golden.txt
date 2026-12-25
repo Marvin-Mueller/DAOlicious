@@ -708,6 +708,110 @@ Petersilie                             => negligible
 200 g pflanzlicher Joghurt             => not counted
 100 g kandierter Ingwer                => not counted
 #
+# --- slices, pieces and halves: converted by their own unit, never as whole foods ---
+4 dünne Scheiben Baguette              => B781200 ; 60
+4 Scheiben Baguette                    => B781200 ; 60
+8 kleine Stücke Baguette               => not counted
+4 dicke Scheiben Mozzarella            => not counted
+4 dünne Tranchen Mozzarella            => not counted
+8 dünne Scheiben Gurke                 => not counted
+4 dünne Scheiben Aubergine             => not counted
+4 dünne Scheiben rote Paprika          => not counted
+1 dicke Scheibe Brot                   => B251000 ; 45
+4 kleine Stücke Hokkaidokürbis         => not counted
+1 kleines Stück Knollensellerie        => not counted
+1 kleines Stück Ingwer                 => R211200 ; 15
+1 Stück Ingwer                         => R211200 ; 15
+2 Stück Zwiebeln                       => zwiebel ; 160
+2 Stücke Zwiebeln                      => not counted
+6 Hälften Aprikosen                    => F201100 ; 135
+4 halbe Birnen                         => F130100 ; 300
+1 halbe Gurke                          => G520100 ; 200
+1 Viertel Weißkohl                     => G342100 ; 250
+1 halbe Dose Mais                      => G570902 ; 142.5
+1 kleine Dose Mais                     => not counted
+1 halber Bund Petersilie               => G250100 ; 15
+2 dicke Stangen Lauch                  => G470100 ; 400
+2 kleine Würfel Butter                 => not counted
+2 Paar Wienerli                        => W211200 ; 200
+2 Filets Lachs                         => not counted
+2 Große Keile Hokkaidokürbis           => not counted
+3 kleine Röschen Brokkoli              => not counted
+4 Blätter Eisbergsalat                 => not counted
+5 Blätter Basilikum                    => G061000 ; 2.5
+3 Blätter Mangold                      => G230100 ; 75
+4 Blatt Gelatine                       => R468000 ; 8
+6 Blätter Gelatine                     => R468000 ; 12
+2 Rote Zwiebeln                        => zwiebel ; 160
+2 geviertelte Äpfel                    => F110100 ; 300
+2 Äpfel, geviertelt                    => F110100 ; 300
+200 g Champignons, in Scheiben         => K701100 ; 200
+#
+# --- a state behind the food: its own entry, or not counted ---
+250 g Kichererbsen, getrocknet         => G770400 ; 250
+200 g Kichererbsen (getrocknet)        => G770400 ; 200
+200 g weiße Bohnen, getrocknet         => H739400 ; 200
+200 g Linsen, getrocknet               => H725100 ; 200
+200 g rote Linsen, getrocknet          => H730000 ; 200
+200 g Linsen, gekocht                  => H730132 ; 200
+200 g rote Linsen, gegart              => H730132 ; 200
+400 g Linsen (Dose)                    => not counted
+200 g Kichererbsen (Dose)              => H720902 ; 200
+200 g Aprikosen, getrocknet            => F201400 ; 200
+4 Aprikosen, getrocknet                => F201400 ; 32
+200 g Pfirsiche (Dose)                 => not counted
+30 g Steinpilze, getrocknet            => K718400 ; 30
+200 g Reis, gekocht                    => not counted
+200 g Reis (gekocht)                   => not counted
+200 g Couscous, gekocht                => not counted
+500 g Kartoffeln, gekocht und gepellt  => K110132 ; 500
+300 g Rote Bete, gekocht               => G613132 ; 300
+4 Eier, hart gekocht                   => ei ; 220
+200 g Lachs, geräuchert                => T410600 ; 200
+200 g Tofu, geräuchert                 => not counted
+200 g Joghurt, fettarm                 => M141200 ; 200
+200 g Joghurt (vegan)                  => not counted
+200 g Butter (vegan)                   => not counted
+# not a state of the weighed food: a step of the recipe, an offer, a stand-in
+250 g Spaghetti, al dente gekocht      => teigwaren-roh ; 250
+200 g Linsen, nach Packungsangabe gekocht => H725100 ; 200
+200 g Linsen, über Nacht eingeweicht   => H725100 ; 200
+200 g Aprikosen, gewaschen und getrocknet => F201100 ; 200
+2 EL Petersilie, frisch oder getrocknet => G250100 ; 6
+200 g Butter (vegan: Margarine)        => butter ; 200
+200 g Butter, bei Bedarf vegan         => butter ; 200
+#
+# --- small varieties have their own weight ---
+12 Cherrytomaten                       => tomate ; 180
+10 Kirschtomaten                       => tomate ; 150
+10 reife Kirschtomaten                 => tomate ; 150
+100 g getrocknete Kirschtomaten        => not counted
+10 Datteltomaten                       => tomate ; 150
+12 Mini-Tomaten                        => tomate ; 180
+12 Cocktailtomaten                     => tomate ; 360
+2 Fleischtomaten                       => tomate ; 400
+4 Babykarotten                         => not counted
+2 Lauchzwiebeln                        => zwiebel ; 30
+2 Bund Lauchzwiebeln                   => zwiebel ; 240
+8 Mini-Mozzarella                      => M032100 ; 64
+8 Mini-Mozzarellakugeln                => M032100 ; 64
+100 g Trockentomaten                   => G560400 ; 100
+50 g Röstzwiebeln                      => not counted
+#
+# --- broth by the spoon or cube is powder, by volume it is ready to drink ---
+2 EL Gemüsebrühe                       => R821000 ; 24
+1 TL Gemüsebrühe                       => R821000 ; 4
+6 EL Gemüsebrühe                       => not counted
+500 ml Gemüsebrühe                     => X416243 ; 500
+1 Würfel Gemüsebrühe                   => R810000 ; 10
+1 TL Hühnerbrühe                       => R821000 ; 4
+#
+# --- only the zest ---
+1 Zitrone (Abrieb)                     => negligible
+1 Zitrone, Abrieb davon                => negligible
+1 Bio-Zitrone, abgeriebene Schale      => negligible
+1 Zitrone, Saft und Abrieb             => F601100 ; 60
+#
 # --- not in the table ---
 2 EL Ahornsirup                        => not counted
 50 g Kokosflocken                      => not counted

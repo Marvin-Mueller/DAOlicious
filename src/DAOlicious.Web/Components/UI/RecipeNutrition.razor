@@ -70,13 +70,24 @@
         return counted + T["Nutrition.Note.Rough", Names(s.NotCounted)];
     }
 
-    // Null when nothing is missing: a recipe of water and spices has no values worth a section.
-    private string? Missing() => Recipe.NutritionPerServing(Servings) switch
+    // Everything that is missing at once, so filling one gap does not reveal the next. Null when
+    // nothing is: a recipe of water and spices has no values worth a section.
+    private string? Missing()
     {
-        null => T["Nutrition.Missing.Servings"],
-        { NotCounted.Count: 0 } => null,
-        { } s => T["Nutrition.Missing.Lines", Names(s.NotCounted)],
-    };
+        var hasServings = Servings is > 0;
+        if (Recipe.NutritionPerServing(hasServings ? Servings : 1) is not { } s
+            || s is { Certainty: NutritionCertainty.None, NotCounted.Count: 0 })
+        {
+            return null;
+        }
+
+        string?[] parts =
+        [
+            hasServings ? null : T["Nutrition.Missing.Servings"],
+            s.Certainty == NutritionCertainty.None ? T["Nutrition.Missing.Lines", Names(s.NotCounted)] : null,
+        ];
+        return string.Join(' ', parts.OfType<string>());
+    }
 
     private string Names(IEnumerable<int> lines) => T.Text(TextRef.List(
         lines.Where(i => i < Ingredients.Count).Select(i => ShoppingList.NameOf(Ingredients[i])).Distinct(StringComparer.OrdinalIgnoreCase)));

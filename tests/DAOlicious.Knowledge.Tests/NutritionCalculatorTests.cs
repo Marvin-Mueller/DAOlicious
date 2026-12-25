@@ -146,4 +146,13 @@ public sealed class NutritionCalculatorTests
     [InlineData(500, "ml", "500 ml Rapsöl", true)]
     public void FryingBath_IsNotCounted_ASpoonForThePanIs(int amount, string unit, string raw, bool counted) =>
         Assert.Equal(counted ? 1 : 0, Calculator.Calculate([new("rapsöl", amount, unit, raw)], []).Lines.Count);
+
+    [Fact]
+    public void PortionOfAFlaggedLine_ConvertsTheSubstituteTheSameWay()
+    {
+        var flags = new[] { Flag("halbe kartoffeln", Sub("Kartoffel")) };
+        var line = Assert.Single(Calculator.Calculate([new("halbe kartoffeln", 4, null, "4 halbe Kartoffeln")], flags).Lines);
+        Assert.Equal(300m, line.Grams);
+        Assert.Equal(line.Values, line.Swaps![0]);
+    }
 }

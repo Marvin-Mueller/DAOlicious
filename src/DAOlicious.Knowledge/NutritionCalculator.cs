@@ -5,8 +5,8 @@ namespace DAOlicious.Knowledge;
 
 /// <summary>
 /// One ingredient line as the ingest hands it over (amount and unit already parsed).
-/// <paramref name="Raw"/> is the line as written: it tells a part of a food and a frying bath from
-/// an amount that is eaten.
+/// <paramref name="Raw"/> is the line as written: it tells a part of a food, another state of it and
+/// a frying bath from an amount of the plain food that is eaten.
 /// </summary>
 public sealed record NutritionInputLine(string CanonicalName, decimal? Amount, string? Unit, string? Raw = null);
 
@@ -58,7 +58,7 @@ public sealed partial class NutritionCalculator(NutritionKnowledge knowledge)
         for (var i = 0; i < lines.Count; i++)
         {
             var line = lines[i];
-            var entry = knowledge.Match(line.CanonicalName);
+            var entry = knowledge.Match(line);
             if (IsNegligible(line, entry))
             {
                 negligible.Add(i);
@@ -90,21 +90,14 @@ public sealed partial class NutritionCalculator(NutritionKnowledge knowledge)
     }
 
     /// <summary>
-    /// Grams of the line, or null when they would be wrong rather than unknown: "4 Blätter
-    /// Eisbergsalat" are not four heads, and a litre of oil for deep-frying is not eaten.
+    /// Grams of the line, or null when they would be wrong rather than unknown: a litre of oil for
+    /// deep-frying is not eaten.
     /// </summary>
     private static decimal? EatenGrams(NutritionFoodEntry entry, NutritionInputLine line)
     {
-        var raw = line.Raw ?? string.Empty;
-        var grams = NutritionKnowledge.Grams(entry, line.Amount, line.Unit);
-        var partOfAFood = string.IsNullOrEmpty(line.Unit) && PartOfAFood().IsMatch(raw);
-        var fryingBath = grams >= FryingBathGrams && DeepFrying().IsMatch(raw);
-        return partOfAFood || fryingBath ? null : grams;
+        var grams = NutritionKnowledge.Grams(entry, line);
+        return grams >= FryingBathGrams && DeepFrying().IsMatch(line.Raw ?? string.Empty) ? null : grams;
     }
-
-    /// <summary>A counted part or group of a food the parser has no unit for ("4 Blätter", "3 kleine Röschen", "4 Paar").</summary>
-    [GeneratedRegex(@"^[\d\s.,/½¼¾⅓⅔–-]+(?:(?:kleine|gro(?:ß|ss)e|dünne|dicke|frische)[rns]?\s+)?(?:Bl(?:att|ätter|ättchen)|Streifen|Röschen|Ecken?|Würfel|Spalten?|Schnitze?|Viertel|Achtel|Ringe?|Tropfen|Paar|Portion(?:en)?)\s", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
-    private static partial Regex PartOfAFood();
 
     [GeneratedRegex(@"\b(?:zum|fürs?)\s+(?:\p{L}+\s+(?:und|oder)\s+)?(?:Frittieren|Fritieren|Ausbacken|Ausbraten)\b|\bFritt?ier(?:öl|fett)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex DeepFrying();
@@ -128,7 +121,7 @@ public sealed partial class NutritionCalculator(NutritionKnowledge knowledge)
 
     private Nutrients? Substitute(Substitution candidate, NutritionInputLine line, decimal grams)
     {
-        var entry = SubstituteEntry(candidate);
+        var entry = SubstituteEntry(candidate, line);
         return entry is not null && knowledge.Food(entry.Food) is { } food
             ? food.ForGrams(SubstituteGrams(entry, line, grams))
             : null;
@@ -139,15 +132,15 @@ public sealed partial class NutritionCalculator(NutritionKnowledge knowledge)
     /// grams, otherwise the substitute's food at the grams <see cref="Substitute"/> used.
     /// </summary>
     private List<SwapWeight> SwapGroups(FlaggedIngredient flag, NutritionInputLine line, decimal grams, FoodGroup original) =>
-        [.. flag.Candidates.Select(c => c.LabelCheck || SubstituteEntry(c) is not { } entry
+        [.. flag.Candidates.Select(c => c.LabelCheck || SubstituteEntry(c, line) is not { } entry
             ? new SwapWeight(original, grams)
             : new SwapWeight(knowledge.Group(entry.Food), SubstituteGrams(entry, line, grams)))];
 
-    private NutritionFoodEntry? SubstituteEntry(Substitution candidate) =>
-        knowledge.Match(candidate.Fixes?.SubstituteKey ?? WithoutParentheses(candidate.ToDisplay));
+    private NutritionFoodEntry? SubstituteEntry(Substitution candidate, NutritionInputLine line) =>
+        knowledge.ForUnit(knowledge.Match(candidate.Fixes?.SubstituteKey ?? WithoutParentheses(candidate.ToDisplay)), line);
 
     private static decimal SubstituteGrams(NutritionFoodEntry entry, NutritionInputLine line, decimal grams) =>
-        NutritionKnowledge.Grams(entry, line.Amount, line.Unit) ?? grams;
+        NutritionKnowledge.Grams(entry, line) ?? grams;
 
     private static string WithoutParentheses(string display)
     {

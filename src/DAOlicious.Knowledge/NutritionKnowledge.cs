@@ -26,13 +26,20 @@ public sealed record NutritionFoodEntry(
     string? Food,
     IReadOnlyDictionary<string, decimal> Units,
     decimal Density,
-    NutritionNegligible Negligible);
+    NutritionNegligible Negligible)
+{
+    /// <summary>
+    /// Keys of the entries that count for a unit instead of this one: a spoon of "Gemüsebrühe" is
+    /// powder, a litre is the ready broth.
+    /// </summary>
+    public IReadOnlyDictionary<string, string> UnitFoods { get; init; } = new Dictionary<string, string>();
+}
 
 /// <summary>
 /// Food composition table plus the curated ingredient mapping (ADR 0031). Ingest only: the
 /// runtime never reads it. Pure lookups after loading; deterministic.
 /// </summary>
-public sealed class NutritionKnowledge
+public sealed partial class NutritionKnowledge
 {
     /// <summary>Millilitres per volume unit (grams through the food's density).</summary>
     private static readonly Dictionary<string, decimal> VolumeUnits = new(StringComparer.Ordinal)
@@ -132,7 +139,10 @@ public sealed class NutritionKnowledge
                 "without-amount" => NutritionNegligible.WithoutAmount,
                 "always" => NutritionNegligible.Always,
                 _ => throw new InvalidOperationException($"Unknown negligible '{e.Negligible}' for '{e.Key}'."),
-            })).ToList();
+            })
+        {
+            UnitFoods = e.UnitFoods?.ToDictionary(u => Normalize(u.Key), u => Normalize(u.Value), StringComparer.Ordinal) ?? [],
+        }).ToList();
         foreach (var (food, group) in mapping.Entries.Where(e => e is { Food: not null, Group: not null }).Select(e => (e.Food!, e.Group)))
         {
             groups[food] = ParseGroup(group, food);
@@ -149,11 +159,18 @@ public sealed class NutritionKnowledge
     /// A multi-word name that matches nothing as a whole is tried by its last word when every
     /// word before it looks like an adjective ("weiche butter", "rote zwiebeln"); a
     /// counter-entry for the whole name ("gekochter reis") keeps a different food out, and so do
-    /// adjectives that make another food of it ("getrocknete aprikosen").
+    /// adjectives that make another food of it ("getrocknete aprikosen"). A portion in front of the
+    /// food ("dünne scheiben baguette") is no part of its name; <see cref="Grams(NutritionFoodEntry, NutritionInputLine)"/> converts it.
     /// </summary>
     public NutritionFoodEntry? Match(string canonicalName)
     {
-        var name = Normalize(canonicalName);
+        var normalized = Normalize(canonicalName);
+        if (Longest(normalized) is { } asWritten)
+        {
+            return asWritten;
+        }
+
+        var name = NutritionPortions.WithoutPortion(normalized);
         if (Longest(name) is { } whole)
         {
             return whole;
@@ -184,7 +201,7 @@ public sealed class NutritionKnowledge
     {
         var words = name.Split(' ');
         return words.Length > 1
-            && words[..^1].All(w => w.Length > 3 && w.All(char.IsLetter) && AdjectiveEndings.Any(e => w.EndsWith(e, StringComparison.Ordinal)))
+            && words[..^1].All(NutritionPortions.LooksLikeAdjective)
                 ? words[^1]
                 : null;
     }
@@ -226,9 +243,10 @@ public sealed class NutritionKnowledge
         }
     }
 
+    // A compound is one word: "reife kirschtomaten" is matched by its last word, not as a tomato.
     private static bool Hits(string name, NutritionFoodEntry entry) =>
         name == entry.Key
-        || (entry.Suffix && name.Length > entry.Key.Length && name.EndsWith(entry.Key, StringComparison.Ordinal)
+        || (entry.Suffix && name.Length > entry.Key.Length && !name.Contains(' ', StringComparison.Ordinal) && name.EndsWith(entry.Key, StringComparison.Ordinal)
             && (char.IsLetter(name[name.Length - entry.Key.Length - 1]) || name[name.Length - entry.Key.Length - 1] == '-'));
 
     /// <summary>Values per 100 g of a food id, or null when the table lacks it.</summary>
@@ -330,5 +348,6 @@ public sealed class NutritionKnowledge
         string? Group,
         IReadOnlyDictionary<string, decimal>? Units,
         decimal? Density,
-        [property: JsonPropertyName("negligible")] string? Negligible);
+        [property: JsonPropertyName("negligible")] string? Negligible,
+        IReadOnlyDictionary<string, string>? UnitFoods = null);
 }

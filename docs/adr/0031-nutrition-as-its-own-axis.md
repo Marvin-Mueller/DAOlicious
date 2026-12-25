@@ -57,9 +57,11 @@ Three forces shape it:
    "rough estimate" naming the not-counted lines from 0.8, and no values below.
    *Amended 2026-12-25:* below 0.8, or without servings, the section stays and names what is
    missing; an absent section looked like a broken setting. Dried spices and leavening are
-   always negligible. A line that is a part of a food the parser has no unit for ("4 Blätter
-   Eisbergsalat") and fat for deep-frying from 100 g on are not counted: a wrong value is worse
-   than a missing one.
+   always negligible. Portions behind an adjective
+   ("4 dünne Scheiben Baguette") and halves are converted by their own unit, or the line is not
+   counted; a state behind the food ("Kichererbsen, getrocknet") takes the entry of that state,
+   or none; fat for deep-frying from 100 g on is not counted: a wrong value is worse than a
+   missing one.
 5. **Runtime only sums and divides.** A pure function in `DAOlicious.Domain`
    (`NutritionSummary`) takes the stored lines, the candidate the evaluation already picked
    per flag for the chosen party (`RecipeEvaluation`, the same choice the ingredient list

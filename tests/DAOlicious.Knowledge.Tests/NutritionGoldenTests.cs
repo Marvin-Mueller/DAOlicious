@@ -51,7 +51,8 @@ public sealed class NutritionGoldenTests
         var input = new NutritionInputLine(
             canonical,
             string.IsNullOrEmpty(amount) ? null : decimal.Parse(amount, CultureInfo.InvariantCulture),
-            string.IsNullOrEmpty(unit) ? null : unit);
+            string.IsNullOrEmpty(unit) ? null : unit,
+            line);
 
         Assert.True(expected == Actual(input), $"{line}: expected '{expected}', got '{Actual(input)}'");
     }
@@ -92,7 +93,7 @@ public sealed class NutritionGoldenTests
 
         if (result.Lines is [var counted])
         {
-            var food = Knowledge.Match(input.CanonicalName)!.Food;
+            var food = Knowledge.Match(input)!.Food;
             return $"{food} ; {counted.Grams.ToString("0.#", CultureInfo.InvariantCulture)}";
         }
 
