@@ -1,33 +1,20 @@
 @using DAOlicious.Web.Accounts
 @using DAOlicious.Web.Recipes
 @* Go on here with what another device is cooking (docs/features/cooking-on-another-device.md): the
-   dish, what it is cooking on, and an arrow. One tap takes it over (js/cook-move.js says what this device is). *@
+   dish, what it is cooking on, and an arrow. One tap takes it over (js/cook-move.js says what this device is). On the device that cooks it is
+   a plain link: a redirect after a post would lose the step of the address. *@
 <form method="post" action="@CookNowEndpoints.TakePath" data-enhance class="@(Large ? "cook-move cook-move--large" : "cook-move")" data-cook-offer="@Cooking.RecipeId" data-testid="cook-move">
     <AntiforgeryToken />
     <input type="hidden" name="id" value="@Cooking.Id" />
     <input type="hidden" name="kind" data-cook-kind />
-    <button type="submit" class="cook-move__go" data-cook-take aria-label="@T["Cook.Move", Title]">
-        @if (Image is not null)
-        {
-            <img class="cook-move__photo" src="@Image" alt="" decoding="async" />
-        }
-        else
-        {
-            <span class="cook-move__photo"><Icon Name="bowl" /></span>
-        }
-        <span class="cook-move__title">@Title</span>
-        <span class="cook-move__way">
-            @if (!Here)
-            {
-                if (Cooking.Ringing)
-                {
-                    <Icon Name="bell" Class="cook-move__bell" />
-                }
-                <Icon Name="@Cooking.Kind.ToString().ToLowerInvariant()" />
-            }
-            <Icon Name="arrow-right" Class="cook-move__arrow" />
-        </span>
-    </button>
+    @if (Here)
+    {
+        <a href="@CookNowEndpoints.Address(Cooking)" class="cook-move__go" aria-label="@T["Cook.Move", Title]">@Dish</a>
+    }
+    else
+    {
+        <button type="submit" class="cook-move__go" data-cook-take aria-label="@T["Cook.Move", Title]">@Dish</button>
+    }
     @if (_someoneElse)
     {
         <a href="@CookingAddress.For(Cooking.RecipeId, Cooking.Original ? "1" : null, Cooking.Version, 0)" class="icon-btn cook-move__join"
@@ -56,6 +43,29 @@
     private bool Here => CookNowEndpoints.DeviceOf(HttpContext) == Cooking.Device;
 
     private bool _someoneElse;
+
+    private RenderFragment Dish => @<text>
+        @if (Image is not null)
+        {
+            <img class="cook-move__photo" src="@Image" alt="" decoding="async" />
+        }
+        else
+        {
+            <span class="cook-move__photo"><Icon Name="bowl" /></span>
+        }
+        <span class="cook-move__title">@Title</span>
+        <span class="cook-move__way">
+            @if (!Here)
+            {
+                if (Cooking.Ringing)
+                {
+                    <Icon Name="bell" Class="cook-move__bell" />
+                }
+                <Icon Name="@Cooking.Kind.ToString().ToLowerInvariant()" />
+            }
+            <Icon Name="arrow-right" Class="cook-move__arrow" />
+        </span>
+    </text>;
 
     protected override void OnParametersSet() =>
         _someoneElse = Join && !Here && Cooking.Person is { } cook && SignedIn.PersonId(HttpContext) is { } me && me != cook;

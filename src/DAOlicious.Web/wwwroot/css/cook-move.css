@@ -17,6 +17,7 @@
     background: var(--color-accent-soft);
     color: var(--color-text);
     text-align: start;
+    text-decoration: none;
     cursor: pointer;
 }
 .cook-move__go:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }

@@ -156,11 +156,14 @@
         rest(false);
         plan = element = null;
         unsent.clear();
+        if (last) window.daoCookMove?.finished($('[data-cook]')?.dataset.cook);
         const landed = () => {
             window.Blazor.removeEventListener('enhancedload', landed);
             const now = $$('[data-step]');
             const to = recipeStep === null ? now.length - 1 : now.findIndex(li => li.dataset.recipeStep === recipeStep);
-            window.daoCook.show(Math.max(0, to));
+            // Finished: the last screen opens like any page, turning to it would begin a cooking (js/cook-move.js).
+            window.daoCook.show(Math.max(0, to), !last);
+            if (last) history.replaceState(history.state, '', `${location.pathname}${location.search}#schritt-${now.length - 1}`);
         };
         window.Blazor.addEventListener('enhancedload', landed);
         window.Blazor.navigateTo(location.pathname + location.search, { replaceHistoryEntry: true });

@@ -24,6 +24,22 @@ const countRings = (page: Page) => page.addInitScript(() => {
   (window as any).rings = 0;
   navigator.vibrate = () => { (window as any).rings++; return true; };
 });
+// What an attempt before left on the stove would be offered here.
+const clearStove = async (page: Page) => {
+  await page.goto(cook);
+  await page.evaluate(async () => {
+    const token = document.querySelector<HTMLInputElement>('input[name="__RequestVerificationToken"]')!.value;
+    const post = (to: string, id: string) => {
+      const body = new FormData();
+      for (const [name, value] of [['__RequestVerificationToken', token], ['id', id]]) body.set(name, value);
+      return fetch(to, { method: 'POST', body });
+    };
+    for (const { id } of await (await fetch('/cook-now')).json()) {
+      await post('/cook-now/take', id);
+      await post('/cook-now/end', id);
+    }
+  });
+};
 const rings = (page: Page) => page.evaluate(() => (window as any).rings as number);
 
 test('The cooking moves to another device and back, with its timers', async ({ page, browser }, info) => {
@@ -32,6 +48,7 @@ test('The cooking moves to another device and back, with its timers', async ({ p
   await countRings(page);
   await countRings(tablet);
   try {
+    await clearStove(tablet);
     await tablet.goto('/');
     await expect(offer(tablet)).toHaveCount(0);
 
@@ -92,6 +109,7 @@ test('A timer nobody hears on the new device rings on the old one', async ({ pag
   const tablet = await context.newPage();
   await countRings(page);
   try {
+    await clearStove(tablet);
     await page.goto(cook);
     const begun = told(page);
     await next(page);
@@ -108,10 +126,46 @@ test('A timer nobody hears on the new device rings on the old one', async ({ pag
 
     await afterPost(page, () => offer(page).click());
     await expect(text(page)).toBeVisible();
+    await expect(timers(page)).toHaveCount(1);
+    await page.waitForTimeout(2500); // two ticks
+    expect(await rings(page)).toBe(1); // heard already
     await page.locator('[data-cook-timer-off]').first().click();
     await page.locator('.cook__bar [data-swipe-close]').click();
     await expect(page).toHaveURL(new RegExp(`/recipe/${recipe}$`));
   } finally {
+    await context.close();
+  }
+});
+
+test('A bad line loses neither the timers nor the step', async ({ page, browser }, info) => {
+  const context = await browser.newContext({ ...info.project.use, serviceWorkers: 'block' });
+  const tablet = await context.newPage();
+  try {
+    await clearStove(tablet);
+    await page.goto(cook);
+    await page.locator('.cook-step.is-current [data-cook-check]').first().click();
+    const begun = told(page);
+    await next(page);
+    await begun;
+    await startTimer(page, 600, 'Sauce');
+    await tablet.goto('/');
+
+    // The first question after the move gets no answer, and the step is turned meanwhile.
+    let refused = 0;
+    await tablet.route('**/cook-now', route => (route.request().method() === 'GET' && refused++ < 2 ? route.fulfill({ status: 502 }) : route.continue()));
+    await afterPost(tablet, () => offer(tablet).click());
+    await expect(text(tablet)).toBeVisible();
+    const before = await text(tablet).innerText();
+    await next(tablet);
+    const turned = await text(tablet).innerText();
+    expect(turned).not.toBe(before);
+
+    await expect(timers(tablet)).toHaveCount(1);
+    await expect(page.locator('[data-cook-away]')).toBeVisible();
+    await expect(text(tablet)).toHaveText(turned);
+    await expect(tablet.locator('[data-cook-check][aria-pressed="true"]')).not.toHaveCount(0);
+  } finally {
+    await clearStove(tablet);
     await context.close();
   }
 });

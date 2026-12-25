@@ -25,7 +25,8 @@ worktop. A second device used to open the recipe at the beginning, without the t
    over, and on its own 90 minutes after the last sign of life.
 5. **Somebody else cooks**: a signed-in person who is not the cook gets a second button for
    [cooking together](cooking-together.md). It opens the recipe with the cook set at the
-   stove, and the steps they have done count as done.
+   stove, and the steps they have done when the other person starts count as done. The steps are divided as
+   the cook sees them, because other people at the table can mean another text.
 
 ## Which device rings
 The one that shows the timers, and that is the one that has the cooking. "Never on none" comes before "never twice":
@@ -36,6 +37,7 @@ The one that shows the timers, and that is the one that has the cooking. "Never 
 - After handing over, the old device still looks after the timers it gave away
   (`localStorage['dao-cook-away']`). One that nobody has rung 15 seconds after its end (tablet
   asleep, closed or empty) rings on the old device after all.
+- A timer that rang there does not ring again when the cooking comes back.
 - A timer in the iPhone's Clock app cannot be moved. It rings there and on the new device.
 - A web page can only ring while the system lets it run, on every device
   ([cooking-mode.md](cooking-mode.md)): with both devices locked, the timer rings when one wakes.
@@ -46,6 +48,9 @@ The one that shows the timers, and that is the one that has the cooking. "Never 
 - `js/cook-move.js` posts the place (`/cook-now`), only the device that has the cooking can
   change it, and the answer tells any other one that it has lost it. A device is a random id in the cookie
   `dao-device`, set with its first cooking.
+- Lost and late answers: a device that took a cooking over says nothing before it has the timers, it asks
+  again until it has them. An answer older than the device's own last post is thrown away.
+- The page without the steps (stand-by, just moved) is not stored for offline use.
 - Timers from another device are data from outside: only those that point to the recipe's own pages are kept.
 - **Tablet layout**: from 48rem on the step stands in `--size-far` with its ingredients beside
   it, upright and across; the first screen uses the whole width.

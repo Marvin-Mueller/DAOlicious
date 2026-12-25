@@ -1,5 +1,6 @@
 @page "/recipe/{Id}/cook"
 @using DAOlicious.Data
+@using DAOlicious.Web.Accounts
 @using DAOlicious.Web.Recipes
 @using DAOlicious.Web.Household
 @inject IRecipeQuery RecipeQuery
@@ -75,7 +76,7 @@ else
             }
             @if (_together is null && _cooks.Count > 1 && _division.Screens.Count >= CookDivision.MinScreens)
             {
-                <CookTogetherStart RecipeId="@_recipe.Id" Division="_division" Cooks="_cooks" Original="@ShowOriginal" Version="@VersionRaw" Skip="@_ended" With="_offer" />
+                <CookTogetherStart RecipeId="@_recipe.Id" Division="_joinDivision ?? _division" Cooks="_cooks" Original="@ShowOriginal" Version="@VersionRaw" Skip="@_ended" With="_offer" />
             }
         </Start>
         <Rest>
@@ -128,7 +129,7 @@ else
             @if (_together is null)
             {
                 @* Where the cook is, so that another device can go on (js/cook-move.js). *@
-                <div hidden data-cook-now="@_recipe.Id" data-cook-here="@_taken?.Place.Screen">
+                <div hidden data-cook-now="@_recipe.Id" data-cook-here="@_taken?.Place.Screen" data-cook-arriving="@(_taken is null ? null : "")">
                     <AntiforgeryToken />
                     <input type="hidden" name="recipeId" value="@_recipe.Id" />
                     <input type="hidden" name="original" value="@(ShowOriginal ? "1" : null)" />
@@ -172,6 +173,14 @@ else
     private CookNow? _moved;
     private CookNow? _offer;
 
+    // The steps as the cook on the other device has them, for joining: their people can mean another text.
+    private CookDivision? _joinDivision;
+
+    // Whose view to load instead of this device's own.
+    private Shown? _as;
+
+    private sealed record Shown(bool Original, string? Version, ContentLanguage? Language, string Party, int Guests);
+
     // Just taken over: js/cook-here.js opens its step.
     private CookNow? _taken;
 
@@ -209,18 +218,20 @@ else
             _cooks = CookTogetherEndpoints.Cooks(Audiences.People);
             _together = Together.Running(Time.GetUtcNow()) is { } running && running.RecipeId == Id ? running : null;
             var (original, version) = (OriginalRaw, VersionRaw);
+            _as = _together is { } pair ? new(pair.Original, pair.Version, pair.Language, pair.Party, pair.Guests) : null;
             LoadRecipe();
             _division = CookDivision.Of(_recipe?.Instructions ?? [], _recipe?.Ingredients ?? []);
             _ended = null;
             if (_together is not null && (_together.Owners.Count != _division.Screens.Count || !_together.People.All(id => _cooks.Any(p => p.Id == id))))
             {
-                (_ended, _together) = (_together.Id, null);
+                (_ended, _together, _as) = (_together.Id, null, null);
                 (OriginalRaw, VersionRaw) = (original, version); // this phone's own address again
                 LoadRecipe();
                 _division = CookDivision.Of(_recipe?.Instructions ?? [], _recipe?.Ingredients ?? []);
             }
 
             FindElsewhere();
+            DivideForJoining(original, version);
             _screens = _together is null ? CookScreen.Of(_recipe?.Instructions ?? []) : _division.Screens;
             _loadError = false;
         }
@@ -228,7 +239,7 @@ else
         {
             _recipe = null;
             _together = null;
-            (_moved, _offer, _taken) = (null, null, null);
+            (_moved, _offer, _taken, _joinDivision) = (null, null, null, null);
             _adapted = null;
             _leftOutLines = new HashSet<int>();
             _loadError = true;
@@ -251,24 +262,45 @@ else
             _moved = running.Find(c => device is not null && c.Before.Contains(device, StringComparer.Ordinal));
             _offer = _moved is null ? running[0] : null;
         }
+
+        // Only right now: the stored copy for offline (sw.js) stays the one with the steps.
+        if ((_moved ?? _taken) is not null && HttpContext is { Response.HasStarted: false } ctx)
+        {
+            ctx.Response.Headers[OneTimeSecret.OnceHeader] = "1";
+        }
+    }
+
+    private void DivideForJoining(string? original, string? version)
+    {
+        _joinDivision = null;
+        if (_offer is not { } cook || _cooks.Count < 2)
+        {
+            return;
+        }
+
+        _as = new(cook.Original, cook.Version, null, cook.Party, cook.Guests);
+        LoadRecipe();
+        _joinDivision = CookDivision.Of(_recipe?.Instructions ?? [], _recipe?.Ingredients ?? []);
+        (_as, OriginalRaw, VersionRaw) = (null, original, version);
+        LoadRecipe();
     }
 
     /// <summary>
     /// The recipe as this phone shows it. Two phones that cook together show what the one that
-    /// started showed: its text, its people and with them the same substitutes and amounts.
+    /// started showed (<see cref="_as"/>): its text, its people and with them the same substitutes and amounts.
     /// </summary>
     private void LoadRecipe()
     {
-        if (_together is { } together)
+        if (_as is { } shown)
         {
-            OriginalRaw = together.Original ? "1" : null;
-            VersionRaw = together.Version;
+            OriginalRaw = shown.Original ? "1" : null;
+            VersionRaw = shown.Version;
         }
 
-        var audience = _together is null
+        var audience = _as is null
             ? Audiences.Resolve(HttpContext)
-            : Audiences.Resolve(_together.Party) with { Guests = _together.Guests };
-        var stored = RecipeVersionText.Load(RecipeQuery, Id, _together?.Language ?? (ShowOriginal ? ContentLanguage.Original : T.Language.Content), VersionRaw);
+            : Audiences.Resolve(_as.Party) with { Guests = _as.Guests };
+        var stored = RecipeVersionText.Load(RecipeQuery, Id, _as?.Language ?? (ShowOriginal ? ContentLanguage.Original : T.Language.Content), VersionRaw);
         // Verdict and substitutes for the chosen people, as on the recipe page (no scoring).
         _recipe = stored?.EvaluatedFor(audience.Settings);
         var extras = _extras = Extras.Get(Id);

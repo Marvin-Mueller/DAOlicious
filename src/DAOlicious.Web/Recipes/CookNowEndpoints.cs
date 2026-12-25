@@ -89,7 +89,7 @@ public static class CookNowEndpoints
         _ = app.MapPost(TakePath, (IFormCollection form, HttpContext ctx, CookNowStore store, AudienceResolver audiences, TimeProvider time) =>
         {
             var device = DeviceOf(ctx) ?? NewDevice(ctx);
-            if (store.Take(form["id"].ToString(), device, Kind(form["kind"]), time.GetUtcNow()) is not { } cooking)
+            if (store.Take(form["id"].ToString(), device, Kind(form["kind"]), SignedIn.PersonId(ctx), time.GetUtcNow()) is not { } cooking)
             {
                 return Results.LocalRedirect("/");
             }

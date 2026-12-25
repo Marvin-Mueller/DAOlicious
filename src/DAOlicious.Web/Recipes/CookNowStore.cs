@@ -26,7 +26,7 @@ public sealed record CookPlace(int Screen, int Step, IReadOnlyList<CookTimer> Ti
 /// <param name="Version">The text as written that was chosen (<see cref="RecipeVersion"/>), or null.</param>
 /// <param name="Party">Who eats (<see cref="ActiveAudience.Key"/>).</param>
 /// <param name="Guests">Guests at the table.</param>
-/// <param name="Person">Who is signed in on the device that started, or null.</param>
+/// <param name="Person">Who cooks: signed in on the device that has it, or null.</param>
 /// <param name="Device">The device that has the cooking, and with it the timers.</param>
 /// <param name="Kind">What that device is.</param>
 /// <param name="Held">That device has the timers. Until it says so, the one before keeps ringing.</param>
@@ -91,13 +91,22 @@ public sealed class CookNowStore(HouseholdFolder household)
         }
     }
 
-    /// <summary>Writes down a cooking that began; the device's earlier one of the same recipe is over.</summary>
+    /// <summary>
+    /// Writes down a cooking that began; the device's earlier one of the same recipe is over. One that
+    /// just moved there and whose timers it does not hold yet goes on instead: they would be lost.
+    /// </summary>
     public CookNow Start(CookNow cooking, DateTimeOffset now)
     {
         ArgumentNullException.ThrowIfNull(cooking);
         lock (_gate)
         {
-            _file.Save([cooking, .. Load(now).Where(c => c.RecipeId != cooking.RecipeId || c.Device != cooking.Device)]);
+            var running = Load(now);
+            if (running.Find(c => c.RecipeId == cooking.RecipeId && c.Device == cooking.Device && !c.Held) is { } arriving)
+            {
+                return arriving;
+            }
+
+            _file.Save([cooking, .. running.Where(c => c.RecipeId != cooking.RecipeId || c.Device != cooking.Device)]);
             return cooking;
         }
     }
@@ -123,8 +132,8 @@ public sealed class CookNowStore(HouseholdFolder household)
         }
     }
 
-    /// <summary>Moves a cooking to <paramref name="device"/>; null when it is over.</summary>
-    public CookNow? Take(string id, string device, CookDevice kind, DateTimeOffset now)
+    /// <summary>Moves a cooking to <paramref name="device"/>, where <paramref name="person"/> is signed in; null when it is over.</summary>
+    public CookNow? Take(string id, string device, CookDevice kind, string? person, DateTimeOffset now)
     {
         lock (_gate)
         {
@@ -138,6 +147,7 @@ public sealed class CookNowStore(HouseholdFolder household)
             {
                 Device = device,
                 Kind = kind,
+                Person = person ?? cooking.Person,
                 Held = false,
                 Before = [.. cooking.Before.Where(d => d != device), cooking.Device],
                 SeenAt = now,

@@ -1,6 +1,7 @@
 using System.Net;
 using System.Text.Json;
 using DAOlicious.Domain;
+using DAOlicious.Web.Accounts;
 using DAOlicious.Web.Household;
 using DAOlicious.Web.Profiles;
 using DAOlicious.Web.Recipes;
@@ -87,7 +88,7 @@ public sealed class CookNowTests : IDisposable
         Assert.Equal(3, _store.Keep("c1", "phone", At(3), Now)!.Place.Screen);
         Assert.Equal(before, _folder.Stamp.Version);
 
-        _ = _store.Take("c1", "tablet", CookDevice.Tablet, Now);
+        _ = _store.Take("c1", "tablet", CookDevice.Tablet, null, Now);
         Assert.NotEqual(before, _folder.Stamp.Version);
     }
 
@@ -95,7 +96,7 @@ public sealed class CookNowTests : IDisposable
     public void The_device_before_changes_nothing_and_learns_when_the_new_one_has_the_timers()
     {
         _ = _store.Start(Cooking(), Now);
-        _ = _store.Take("c1", "tablet", CookDevice.Tablet, Now);
+        _ = _store.Take("c1", "tablet", CookDevice.Tablet, null, Now);
 
         var late = _store.Keep("c1", "phone", At(1), Now)!;
         Assert.Equal(("tablet", false, 2), (late.Device, late.Held, late.Place.Screen));
@@ -110,8 +111,8 @@ public sealed class CookNowTests : IDisposable
     public void Going_back_to_the_first_device_makes_it_the_one_that_cooks()
     {
         _ = _store.Start(Cooking(), Now);
-        _ = _store.Take("c1", "tablet", CookDevice.Tablet, Now);
-        var back = _store.Take("c1", "phone", CookDevice.Phone, Now)!;
+        _ = _store.Take("c1", "tablet", CookDevice.Tablet, null, Now);
+        var back = _store.Take("c1", "phone", CookDevice.Phone, null, Now)!;
 
         Assert.Equal("phone", back.Device);
         Assert.Equal(["tablet"], back.Before);
@@ -163,6 +164,49 @@ public sealed class CookNowTests : IDisposable
         var standby = await Page(phone);
         Assert.Contains("data-cook-away", standby, StringComparison.Ordinal);
         Assert.DoesNotContain("data-step", standby, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void A_page_that_missed_the_move_does_not_begin_anew()
+    {
+        _ = _store.Start(Cooking() with { Place = At(2, Timer(Now.AddMinutes(9))) }, Now);
+        _ = _store.Take("c1", "tablet", CookDevice.Tablet, _second, Now);
+
+        var told = _store.Start(Cooking("c2", "tablet") with { Place = At(1) }, Now);
+
+        Assert.Equal("c1", told.Id);
+        Assert.False(told.Held);
+        Assert.Equal(_second, told.Person);
+        _ = Assert.Single(Assert.Single(_store.Running(Now)).Place.Timers);
+    }
+
+    [Fact]
+    public async Task The_page_without_steps_is_not_kept_for_offline()
+    {
+        using var phone = Device();
+        using var tablet = Device();
+        var id = (await Tell(phone, 2)).GetProperty("id").GetString()!;
+        using (var steps = await phone.GetAsync(new Uri(Cook, UriKind.Relative)))
+        {
+            Assert.False(steps.Headers.Contains(OneTimeSecret.OnceHeader));
+        }
+
+        using var taken = await Take(tablet, id);
+
+        using var standby = await phone.GetAsync(new Uri(Cook, UriKind.Relative));
+        Assert.True(standby.Headers.Contains(OneTimeSecret.OnceHeader));
+    }
+
+    [Fact]
+    public async Task The_device_that_cooks_gets_a_link_back_to_its_step()
+    {
+        using var phone = Device();
+        _ = await Tell(phone, 2);
+
+        var start = await Page(phone, "/");
+
+        Assert.Contains($"href=\"{Cook}#schritt-2\"", start, StringComparison.Ordinal);
+        Assert.DoesNotContain("data-cook-take", start, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -219,10 +263,10 @@ public sealed class CookNowTests : IDisposable
     {
         _ = _store.Start(Cooking() with { Party = _second, Place = At(2), SeenAt = DateTimeOffset.UtcNow }, DateTimeOffset.UtcNow);
         using var other = Device();
-        Assert.Contains("name=\"done\" value=\"1\"", await Page(other), StringComparison.Ordinal);
+        Assert.Contains("name=\"steps\" value=\"1,2,3\"", await Page(other), StringComparison.Ordinal);
 
         using var started = await other.PostFormAsync(Cook, CookTogetherEndpoints.Path,
-            [new("recipeId", TestData.ValidId), new("owners", "010"), new("stove", _first), new("beside", _second), new("with", "c1"), new("done", "1")]);
+            [new("recipeId", TestData.ValidId), new("owners", "010"), new("stove", _first), new("beside", _second), new("with", "c1"), new("steps", "1,2,3")]);
 
         var together = _together.Running(DateTimeOffset.UtcNow)!;
         Assert.Equal(_second, together.Party);

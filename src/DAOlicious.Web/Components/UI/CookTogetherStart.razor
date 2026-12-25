@@ -14,13 +14,13 @@
         <form method="post" action="@CookTogetherEndpoints.Path" data-enhance class="form">
             <AntiforgeryToken />
             <input type="hidden" name="recipeId" value="@RecipeId" />
-            <input type="hidden" name="original" value="@(Original ? "1" : null)" />
-            <input type="hidden" name="version" value="@Version" />
+            <input type="hidden" name="original" value="@((With?.Original ?? Original) ? "1" : null)" />
+            <input type="hidden" name="version" value="@(With is null ? Version : With.Version)" />
             <input type="hidden" name="owners" value="@string.Concat(Division.Owners)" />
             @if (With is not null)
             {
                 <input type="hidden" name="with" value="@With.Id" />
-                <input type="hidden" name="done" value="@Division.Screens.Count(s => s.Step < With.Place.Step)" />
+                <input type="hidden" name="steps" value="@string.Join(',', Division.Screens.Select(s => s.Step))" />
             }
             @Role("stove", T["Cook.Together.Stove"], _first)
             @Role("beside", T["Cook.Together.Beside"], _second)
@@ -36,7 +36,7 @@
     /// <summary>The recipe on the page.</summary>
     [Parameter, EditorRequired] public string RecipeId { get; set; } = "";
 
-    /// <summary>The suggested division of the steps on the page.</summary>
+    /// <summary>The suggested division of the steps on the page, or of those <see cref="With"/> has on theirs.</summary>
     [Parameter, EditorRequired] public CookDivision Division { get; set; } = null!;
 
     /// <summary>The people to choose from, at least two.</summary>

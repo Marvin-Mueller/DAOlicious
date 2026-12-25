@@ -7,7 +7,7 @@
 (() => {
     const path = '/cook-now';
     const mineKey = 'dao-cook-now'; // { recipe id: { id, fields } }: what this device cooks
-    const awayKey = 'dao-cook-away'; // [{ cooking, timer }]: timers that ring on another device
+    const awayKey = 'dao-cook-away'; // [{ cooking, timer, heard }]: timers that ring on another device, or rang here after all
     const patienceMs = 15_000;
     const answerMs = 2_000;
     const $ = (sel, root = document) => root.querySelector(sel);
@@ -58,6 +58,9 @@
     let ready = null; // the page whose cooking was compared with the server
     let taking = false; // the server's timers are being written: no news to tell
     let owed = false; // a step was turned before the page was compared
+    let adopted = ''; // the cooking whose place this page took over: a slow second answer must not turn the step back
+    let over = false; // two people have finished it together: nothing to go on with until a step is turned
+    let overAt = '';
     let telling = 0;
     let retry = 0;
     const tell = () => { clearTimeout(telling); telling = setTimeout(tellNow, 300); };
@@ -76,26 +79,31 @@
         const page = pageNow();
         const recipes = new Set(Object.keys(known).filter(recipe => !known[recipe].gone));
         const here = page?.dataset.cookNow;
-        if (here && ready === page && !known[here]?.gone && (window.daoCook.current() > 0 || timersOf(here).length)) recipes.add(here);
+        if (here && ready === page && !over && !known[here]?.gone && (window.daoCook.current() > 0 || timersOf(here).length)) recipes.add(here);
         else if (here && ready !== page) owed = true;
         for (const recipe of recipes) {
             const onPage = recipe === here;
             if (onPage && ready !== page) { owed = true; continue; }
             const fields = onPage ? place(page) : known[recipe].fields;
             // The page was left with a timer running, and that one is over now.
-            if (!onPage && known[recipe].left && !timersOf(recipe).length) { end(recipe); continue; }
+            if (!onPage && known[recipe].left && !timersOf(recipe).some(t => !t.rung)) { end(recipe); continue; }
+            const timers = JSON.stringify(timersOf(recipe).map(({ id, label, start, end: until, rung, url }) => ({ id, label, start, end: until, rung, url })));
+            // Only news: saying the same again would keep a recipe nobody cooks any more.
+            if (!onPage && known[recipe].sent === timers) continue;
             done.delete(recipe);
             const state = await send(path, {
                 ...fields, __RequestVerificationToken: token() ?? '', id: known[recipe]?.id ?? '', kind: kind(),
-                timers: JSON.stringify(timersOf(recipe).map(({ id, label, start, end: over, rung, url }) => ({ id, label, start, end: over, rung, url }))),
+                timers,
                 checks: sessionStorage.getItem(checksKey(recipe)) ?? '[]',
             });
+            posted++;
             if (!state) { retry = setTimeout(tellNow, 10_000); continue; }
             const now = mine()[recipe];
             if (done.delete(recipe)) { finish(state.id); continue; } // left while the first word was on its way
             if (state.over) { setMine(recipe, null); if (onPage && ready === page) tell(); continue; } // forgotten for long: begun anew
             if (known[recipe] && !now) continue; // ended meanwhile
-            if (state.here) setMine(recipe, { ...now, id: state.id, fields });
+            if (state.here && !state.held) { compare(); continue; } // it moved here, and this page has not heard yet
+            if (state.here) setMine(recipe, { ...now, id: state.id, fields, sent: timers });
             else lost(recipe, state);
         }
     };
@@ -108,6 +116,7 @@
     // Moving --------------------------------------------------------------------------------
     // Another device has this recipe now; its timers stay here until that one holds them.
     const lost = (recipe, state) => {
+        adopted = '';
         if (state.held) {
             const gone = timersOf(recipe);
             write(awayKey, [...away().filter(a => a.cooking !== state.id), ...gone.map(timer => ({ cooking: state.id, timer }))]);
@@ -122,14 +131,19 @@
 
     // This device took it over: timers, ticks, and the step when the text is cut differently here.
     const adopt = state => {
-        const kept = new Map(away().filter(a => a.cooking === state.id).map(a => [a.timer.id, a.timer]));
+        const kept = new Map(away().filter(a => a.cooking === state.id).map(a => [a.timer.id, a]));
+        const rang = t => t.rung || Boolean(kept.get(t.id)?.heard && kept.get(t.id).timer.end >= t.end);
         write(awayKey, away().filter(a => a.cooking !== state.id));
         taking = true;
         // One that rings in this phone's Clock app still does.
-        window.daoCook.replaceTimers(timersOf(state.recipeId), state.place.timers.map(t => ({ ...t, clock: kept.get(t.id)?.clock ?? false })));
-        try { sessionStorage.setItem(checksKey(state.recipeId), JSON.stringify(state.place.checks)); } catch { /* the ticks stay behind */ }
+        window.daoCook.replaceTimers(timersOf(state.recipeId), state.place.timers.map(t => ({ ...t, rung: rang(t), clock: kept.get(t.id)?.timer.clock ?? false })));
+        // Turned on already while the answer was on its way: that step stays, and the ticks add up.
+        const ticks = owed ? [...new Set([...state.place.checks, ...JSON.parse(sessionStorage.getItem(checksKey(state.recipeId)) ?? '[]')])] : state.place.checks;
+        try { sessionStorage.setItem(checksKey(state.recipeId), JSON.stringify(ticks)); } catch { /* the ticks stay behind */ }
         document.dispatchEvent(new CustomEvent('dao-checks-changed'));
         taking = false;
+        adopted = state.id;
+        if (owed) return;
         const { step, screen: at } = state.place;
         const all = [...document.querySelectorAll('[data-step]')];
         const same = n => Number(all[n]?.dataset.recipeStep ?? 0) === step;
@@ -138,10 +152,22 @@
     };
 
     let refreshed = '';
+    let waiting = 0;
+    let posted = 0; // answers to this device's own posts
     const compare = async () => {
         const page = pageNow();
+        const before = posted;
         const list = await send(path);
+        // Asked before the own post was through, so it is older than what this page knows. The very
+        // first post even gives the device its name: without it the own cooking looks like another one's.
+        if (list && before !== posted) return compare();
         if (!list) {
+            // It moved here, but its timers have not arrived: nothing to say before they have.
+            if (page && page === pageNow() && ready !== page && 'cookArriving' in page.dataset) {
+                clearTimeout(waiting);
+                waiting = setTimeout(compare, 3_000);
+                return false;
+            }
             // Offline: go on here, the server compares with the first word that gets through.
             if (page && page === pageNow()) ready = page;
             if (owed) tell();
@@ -149,6 +175,7 @@
             return false;
         }
         const recipe = page?.dataset.cookNow;
+        write(awayKey, away().filter(a => !a.heard || list.some(s => s.id === a.cooking)));
         for (const [id, own] of Object.entries(mine())) {
             const state = list.find(s => s.id === own.id);
             if (!state) setMine(id, null); // over; what still runs stays
@@ -158,7 +185,7 @@
         if (page && page === pageNow()) {
             const here = list.find(s => s.here && s.recipeId === recipe);
             if (here) {
-                if (!here.held) adopt(here);
+                if (!here.held && adopted !== here.id) adopt(here);
                 setMine(recipe, { id: here.id, fields: place(page) });
             }
             ready = page;
@@ -195,7 +222,7 @@
     // One that is over on the other device, but was not heard there (asleep, closed, no sound allowed).
     let watching = false;
     const lookAfter = async () => {
-        const due = away().filter(a => Date.now() > a.timer.end + patienceMs);
+        const due = away().filter(a => !a.heard && Date.now() > a.timer.end + patienceMs);
         if (!due.length || watching) return;
         watching = true;
         const list = await send(path);
@@ -206,7 +233,7 @@
             const state = list?.find(s => s.id === item.cooking);
             const there = state?.place.timers.find(t => t.id === item.timer.id);
             if (there && there.end > item.timer.end) left.push({ ...item, timer: { ...item.timer, end: there.end } }); // a minute more
-            else if (!list || (there && !there.rung)) back.push(item.timer);
+            else if (!list || (there && !there.rung)) { back.push(item.timer); left.push({ ...item, heard: true }); }
         }
         write(awayKey, left);
         if (back.length) window.daoCook.replaceTimers([], back);
@@ -224,6 +251,9 @@
         // Every time: a page patched in place keeps its elements, whatever it shows now.
         ready = null;
         owed = false;
+        adopted = '';
+        if (page?.dataset.cookNow !== overAt) over = false;
+        clearTimeout(waiting);
         if (page) {
             compare().then(list => {
                 // The other device is done: this one has nothing to go on with.
@@ -233,7 +263,7 @@
             compare();
         }
     };
-    document.addEventListener('dao-cook-step', tell);
+    document.addEventListener('dao-cook-step', () => { over = false; tell(); });
     for (const type of ['dao-timers-changed', 'dao-checks-changed']) document.addEventListener(type, () => { if (!taking) tell(); });
     document.addEventListener('dao-household', () => { if (pageNow() || Object.keys(mine()).length) compare(); });
     document.addEventListener('visibilitychange', () => {
@@ -249,7 +279,10 @@
         if (page && e.target.closest?.('.cook-step__nav a:not([data-cook-go]), .cook__bar [data-swipe-close]')) end(page.dataset.cookNow);
     }, true);
 
-    window.daoCookMove = { ringing, cooking: () => Object.keys(mine()).length > 0, open: () => pageNow() !== null };
+    window.daoCookMove = {
+        finished: recipe => { over = true; overAt = recipe; },
+        ringing, cooking: () => Object.keys(mine()).length > 0, open: () => pageNow() !== null,
+    };
 
     // After js/cooking.js, which comes later in the bundle.
     const initLast = () => queueMicrotask(init);
