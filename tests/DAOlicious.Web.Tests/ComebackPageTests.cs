@@ -194,6 +194,33 @@ public sealed class ComebackPageTests : IDisposable
     }
 
     [Fact]
+    public async Task TextSentDuringASaveThatFails_StaysOnTheDraft_AndCanBeSaved()
+    {
+        var saving = new TaskCompletionSource();
+        _importer.SaveUntil = saving.Task;
+        _importer.SetupOutcome(ImportOutcome.Failed(new DAOlicious.Web.Localization.TextRef("Import.Error.NoResult")));
+        var draft = Drafted(new ComebackDraft("Lasagne"));
+        var address = new Uri($"/import/draft/{draft}", UriKind.Relative);
+        using var first = await PostDraftAsync(draft, "1 Zucchini");
+        using var late = await PostDraftAsync(draft, "2 Zucchini");
+        Assert.Contains("Wird schon gespeichert", await late.Content.ReadAsStringAsync(), StringComparison.Ordinal);
+        saving.SetResult();
+        await WaitForSavesAsync();
+
+        var open = await _client.GetStringAsync(address);
+        Assert.Contains("2 Zucchini", open, StringComparison.Ordinal);
+        Assert.DoesNotContain("data-scroll-here", open, StringComparison.Ordinal);
+
+        _importer.SetupOutcome(ImportOutcome.Success(new DAOlicious.Web.Localization.TextRef("Import.Done"), "lasagne"));
+        using var again = await PostDraftAsync(draft, "2 Zucchini");
+        await WaitForSavesAsync();
+
+        // Saved now, so the page has nothing left to say.
+        using var opened = await _client.GetAsync(address);
+        Assert.EndsWith("/recipe/lasagne#versions", opened.Headers.Location!.OriginalString, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task TwoSaveJobsOfOneDraft_CountItsVersionOnce()
     {
         Extras.SetComeback("lasagne", new ComebackDish("Lasagne"));

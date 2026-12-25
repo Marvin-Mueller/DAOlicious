@@ -18,7 +18,20 @@ test('A missed dish: first version, what was missing, next version, and back', {
   const offer = page.locator('form[data-comeback-offer]');
   await expect(offer.locator('.leftover-draft__hint')).toContainText('du prüfst ihn');
   await expectNoHorizontalScroll(page);
-  await offer.getByRole('button', { name: 'Passende Version entwerfen' }).click();
+  await expect(offer.getByRole('button', { name: 'Passende Version entwerfen' })).toBeVisible();
+
+  // The same by name, behind "+"; a name of spaces only is not sent.
+  await page.locator('button[popovertarget="add-recipe"]').first().click();
+  const sheet = page.locator('#add-recipe');
+  await sheet.getByText('Ein Gericht, das dir fehlt').click();
+  const dish = sheet.getByRole('textbox', { name: 'Ein Gericht, das dir fehlt' });
+  await dish.fill('    ');
+  await sheet.getByRole('button', { name: 'Passende Version entwerfen' }).click();
+  expect(await dish.evaluate((el: HTMLInputElement) => el.validity.patternMismatch)).toBe(true);
+  await expect(sheet).toBeVisible();
+  await dish.fill('Moussaka');
+  await sheet.getByRole('button', { name: 'Passende Version entwerfen' }).click();
+  await expect(sheet).toBeHidden();
 
   await expect(page).toHaveURL(/\/import\/draft\//, { timeout: 30_000 });
   await expect(page.getByRole('heading', { name: 'So kommt es ans Original heran' })).toBeVisible();

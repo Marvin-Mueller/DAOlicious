@@ -2942,7 +2942,7 @@
   "Help.Have.Q": "Was choche i mit däm, wo no da isch?",
   "Help.Have.A": "Im Filter under „I ha no“ tippsch y, was wäg mues, zum Bispiu Zucchini u Reis.\nD Lischte zeigt de nume Rezäpt, wo öppis dervo bruuche, zersch die, wo am meischte dervo bruuche u dene am wenigschte fäut.\nSalz, Pfäffer, Öl u Wasser zelle nie als fäuend.\nBruucht keis vo dine Rezäpt die Wörter, cha d KI drus e Entwurf schribe (mit Claude-Schlüssel, höchstens füf Entwürf am Tag, zäme mit dene für Gricht, wo dir fähle).\nDu luegsch ne aa, u bewärtet wird er bim Spichere wie jedes Rezäpt.",
   "Help.Comeback.Q": "Wie hole i es Gricht zrügg, wo mer fählt?",
-  "Help.Comeback.A": "Suech i dr Lischte nach em Gricht. Passt nüt, tippsch uf „Passendi Version entwärfe“ (mit Claude-Schlüssel). Dr Chnopf steit o bi Rezäpt, wo nid passe.\nDu luegsch dr Entwurf aa, u bewärtet wird er bim Spichere wie jedes Rezäpt.\nSäg nach em Choche, was no fählt, de chunt di nächschti Version nöcher häre.\nFrüecheri Versione blybe bim Rezäpt, u du chasch se zrügghole.\nHöchstens {0} Entwürf am Tag, zäme mit dene us Räschte.",
+  "Help.Comeback.A": "Tipp uf „+“ u de uf „Es Gricht, wo dir fählt“ (mit Claude-Schlüssel). „Passendi Version entwärfe“ steit o ir Suechi, we nüt passt, u bi Rezäpt, wo nid passe.\nDu luegsch dr Entwurf aa, u bewärtet wird er bim Spichere wie jedes Rezäpt.\nSäg nach em Choche, was no fählt, de chunt di nächschti Version nöcher häre.\nFrüecheri Versione blybe bim Rezäpt, u du chasch se zrügghole.\nHöchstens {0} Entwürf am Tag, zäme mit dene us Räschte.",
   "Pantry.Recipes": "Choche mit däm, wo deheime isch",
   "Pantry.Recipes.Fit.one": "{0} Rezäpt passt",
   "Pantry.Recipes.Fit.other": "{0} Rezäpt passe",

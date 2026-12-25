@@ -9,7 +9,7 @@
     <details class="group group--add">
         <summary class="group__summary"><Icon Name="plus" />@T["Comeback.Add"]</summary>
         <GeneratedDraftForm Action="@ComebackEndpoints.StartPath" Back="/" Label="@T["Comeback.Offer"]" data-comeback-add data-close-sheet>
-            <input type="text" name="dish" class="input" required minlength="3" maxlength="@ComebackDish.MaxDishLength"
+            <input type="text" name="dish" class="input" required minlength="3" pattern=".*\S.*" maxlength="@ComebackDish.MaxDishLength"
                    autocomplete="off" aria-label="@T["Comeback.Add"]" placeholder="@T["Comeback.Add.Example"]" />
         </GeneratedDraftForm>
     </details>

@@ -147,18 +147,22 @@ else
         _draft = DraftStore.IsValidId(DraftId) ? Drafts.Read(DraftId) : null;
         if (_draft is not null && Form.Action is null)
         {
-            if (Jobs.ComebackSavedAt(Drafts, DraftId) is { } saved)
+            var savedAt = Jobs.ComebackSavedAt(Drafts, DraftId);
+            if (Drafts.Unsaved<DraftForm>(DraftId) is { } kept)
             {
-                if (Drafts.Unsaved<DraftForm>(DraftId) is { } kept)
+                // Back from the recipe, or the save it came too late for failed: what was typed is still here.
+                Form = kept;
+                Form.Action = null;
+                if (savedAt is not null)
                 {
-                    // Back from the recipe: what was typed is still here to carry over.
-                    Form = kept;
-                    Form.Action = null;
-                    SayNotSaved(saved);
-                    return;
+                    SayNotSaved(savedAt);
                 }
+                return;
+            }
 
-                Nav.NavigateTo(saved);
+            if (savedAt is not null)
+            {
+                Nav.NavigateTo(savedAt);
                 return;
             }
 
@@ -196,6 +200,9 @@ else
             Nav.NavigateTo(saved);
             return;
         }
+
+        // The draft is open (again): the form just sent takes the place of an earlier one.
+        Drafts.DropUnsaved(DraftId);
 
         if (Form.Action == "units")
         {

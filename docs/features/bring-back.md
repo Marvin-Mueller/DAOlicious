@@ -43,7 +43,8 @@ still missing and drafts the next version from that, until it tastes like it use
    text is the one that stands at that moment. If the recipe was deleted meanwhile, the draft
    becomes a new one. A draft counts once: when it is saved or being saved, its page leads to
    the recipe or to the running job, so an old page cannot bring back an old text. Other text
-   sent from such a page stays there (`unsaved.json`), with a line that it is not in the recipe.
+   sent from such a page stays there (`unsaved.json`), with a line that it is not in the recipe;
+   when the running save fails, the draft opens with it.
    What was missing carries the number of the version it was said about: when another draft
    made a newer version meanwhile, that one does not inherit it.
 6. **A recipe another household has too keeps its text.** Its row is stored once (ADR 0036) and the
