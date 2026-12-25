@@ -1,12 +1,6 @@
-using System.Security.Claims;
 using DAOlicious.Domain;
-using DAOlicious.Web.Accounts;
 using DAOlicious.Web.Profiles;
-using Microsoft.AspNetCore.Builder;
-using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace DAOlicious.Web.Tests;
 
@@ -247,34 +241,4 @@ public sealed partial class AudienceEndpointsTests
     /// <summary>Who eats on another day for this key, or without a choice.</summary>
     private List<string> Later(string? key, string? ownPersonId = null) =>
         [.. AudienceTestData.Resolver(People, new GroupStore(_groups.FilePath)).Resolve(key, ownPersonId).People.Select(p => p.Id)];
-
-    /// <summary>The same host for a request signed in with an account of this person.</summary>
-    private WebApplicationFactory<Program> SignedInAs(string personId)
-    {
-        var accounts = new AccountStore(Path.Combine(Dir, AccountStore.FileName), TimeProvider.System);
-        Assert.True(accounts.TryCreate(new Account
-        {
-            Id = "acc",
-            Name = "acc",
-            SecurityStamp = "s",
-            CreatedAt = DateTimeOffset.UnixEpoch,
-            ProfileId = personId,
-        }));
-        return Factory.WithWebHostBuilder(builder => builder.ConfigureServices(services =>
-            services.RemoveAll<AccountStore>().AddSingleton(accounts).AddTransient<IStartupFilter, SignIn>()));
-    }
-
-    /// <summary>Signs every request in, ahead of the app's own middleware.</summary>
-    private sealed class SignIn : IStartupFilter
-    {
-        public Action<IApplicationBuilder> Configure(Action<IApplicationBuilder> next) => app =>
-        {
-            _ = app.Use((context, rest) =>
-            {
-                context.User = new ClaimsPrincipal(new ClaimsIdentity([new Claim(ClaimTypes.NameIdentifier, "acc")], "Identity.Application"));
-                return rest(context);
-            });
-            next(app);
-        };
-    }
 }

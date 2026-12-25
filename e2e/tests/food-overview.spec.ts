@@ -1,4 +1,6 @@
 import { test, expect, expectNoHorizontalScroll } from './fixtures';
+import { cookForStandard } from './cook-for';
+import { deletePerson, ownPerson } from './diary-person';
 
 // "What can I eat?" (docs/features/food-overview.md): from the person page to the overview, its
 // tabs, and from a food to the recipe search.
@@ -24,6 +26,23 @@ test('The person page leads to the foods, sorted by tab, and a food to its check
   // The check answers for the person whose list it was, not for "Today for".
   await expect(page).toHaveURL(/person=/);
   await expect(page.locator('.ingredient-check__people > li')).toHaveCount(1);
-  // Another choice under "Today for" gives the question back to the party.
-  await expect(page.locator('.home-party input[name="returnUrl"]').first()).not.toHaveValue(/person=/);
+});
+
+test('Another choice under "Today for" gives the question back to the party, also for "Ei"', async ({ page }) => {
+  await cookForStandard(page);
+  const name = `Ei ${Date.now() % 100000}`;
+  const { personId } = await ownPerson(page, name, { avoid: 'Egg', householdShown: 'true' });
+  try {
+    await page.goto('/?q=ei&person=standard');
+    const people = page.locator('.ingredient-check__people > li');
+    await expect(people).toHaveCount(1);
+
+    await page.locator('.audience__pill').first().click();
+    await page.locator('#audience-label-guest').getByRole('button', { name }).click({ timeout: 5000 });
+    await expect(page).not.toHaveURL(/person=/);
+    await expect(people).toHaveCount(2);
+    await expect(people.filter({ hasText: name })).toBeVisible();
+  } finally {
+    await deletePerson(page, personId);
+  }
 });
