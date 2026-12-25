@@ -6,7 +6,7 @@
 @inject ShoppingListStore Store
 @inject NavigationManager Nav
 @* A scanned or pasted shopping list before it goes on ours (ADR 0095): untick or correct what was
-   read. What is already on the list starts unticked, so nothing is bought twice. *@
+   read. What is already on the list, in whatever amount, starts unticked, so nothing is bought twice. *@
 <PageTitle>@T["Page.Title", T["Recognise.List.Title"]]</PageTitle>
 
 <div class="narrow scan-any">
@@ -34,7 +34,7 @@
     <ul class="list-check__rows">
         @foreach (var (name, i) in _names.Select((n, i) => (n, i)))
         {
-            var there = _known.Contains(ShoppingList.KeyOf(name));
+            var there = _known.Contains(ListText.FoodKey(name));
             <li class="list-check__row">
                 <label class="list-check__take">
                     <input type="checkbox" name="@ShoppingScanEndpoints.TakeField" value="@i" checked="@(!there)" class="visually-hidden" aria-label="@T["Recognise.List.Take", name]" />
@@ -74,6 +74,6 @@
         _names = ListText.Names(lines);
         _missed = Drafts.ListHasGaps(DraftId);
         _text = Drafts.ListTextOf(DraftId);
-        _known = Store.GetAll().Where(e => !e.Done).Select(e => ShoppingList.KeyOf(e.Name)).ToHashSet(StringComparer.Ordinal);
+        _known = Store.GetAll().Where(e => !e.Done).Select(e => ListText.FoodKey(e.Name)).ToHashSet(StringComparer.Ordinal);
     }
 }

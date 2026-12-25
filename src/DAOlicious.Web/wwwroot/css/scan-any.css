@@ -102,8 +102,10 @@ body:has(.allergy-card--full) .scan-btn { display: none; }
 @media (scripting: enabled) {
     .scan-any__entry:has([data-scan-nocam][hidden]) .scan-any__words:not(.is-open, :focus-within, :has(textarea:not(:placeholder-shown))) { visibility: hidden; }
 }
-.scan-any__type { justify-self: center; }
-.scan-any__entry:not([data-scan-any=""]:has([data-scan-hint]:not(:empty))) .scan-any__type:not(:focus-visible) {
+.scan-any__type { justify-self: center; transition: opacity var(--dur) var(--ease); }
+/* Beside a running camera its place is kept until the hint comes, so nothing below moves under a finger. */
+.scan-any__entry[data-scan-any=""]:not(:has([data-scan-hint]:not(:empty))) .scan-any__type:not(:focus-visible) { opacity: 0; pointer-events: none; }
+.scan-any__entry:not([data-scan-any=""]:has(.scan-view:not([hidden]))) .scan-any__type:not(:focus-visible) {
     position: absolute;
     width: 1px;
     height: 1px;

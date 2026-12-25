@@ -114,7 +114,12 @@ public sealed partial class ScanTests : IDisposable
     [InlineData("Zutaten\n1 Karotte\nSalz", ScanEndpoints.Words.Text)]
     [InlineData("Milch\nEier\n500 g Mehl", ScanEndpoints.Words.ShoppingList)]
     [InlineData("Einkaufsliste:\n- [ ] Milch\n- [ ] Eier", ScanEndpoints.Words.ShoppingList)]
-    [InlineData("Einkaufsliste:\nMilch", ScanEndpoints.Words.Text)]
+    [InlineData("Einkaufsliste:\nMilch", ScanEndpoints.Words.ShoppingList)]
+    [InlineData("- [x] Brot\n- [ ] Milch", ScanEndpoints.Words.ShoppingList)]
+    [InlineData("- [x] Brot\n- [x] Milch", ScanEndpoints.Words.Text)]
+    [InlineData("Milch\nEier 6 Stk.", ScanEndpoints.Words.ShoppingList)]
+    [InlineData("Suppe\nMilch", ScanEndpoints.Words.ShoppingList)]
+    [InlineData("Suppe\nKochen.", ScanEndpoints.Words.Text)]
     public void Words_AreToldApartWithoutAModel(string text, object kind) => Assert.Equal(kind, ScanEndpoints.Sort(text));
 
     [Fact]
@@ -212,7 +217,7 @@ public sealed partial class ScanTests : IDisposable
     {
         var list = _app.Services.GetRequiredService<HouseholdRegistry>().Home.ShoppingList;
         _ = list.AddOwn("Eier");
-        const string pasted = "Einkaufsliste:\n- [ ] Milch\n- [x] Brot\n- eier\n- Mehl";
+        const string pasted = "Einkaufsliste:\n- [ ] Milch\n- [x] Brot\n- 6 eier\n- Mehl";
         var page = await SendTextAsync(pasted);
         Assert.StartsWith("/shopping/add/", page, StringComparison.Ordinal);
 
@@ -343,9 +348,15 @@ public sealed partial class ScanTests : IDisposable
     public async Task PackageWithoutItsList_AsksForBarcodeOrList()
     {
         Reads("package", "label.json", """{"name":"Linsensuppe","ingredients":"","traces":[]}""");
-        var page = await PageAsync(await ScannedAsync());
+        var id = await ScannedAsync();
+        var page = await PageAsync(id);
+        var label = Drafts.ScanTargetOf(id)!.DraftId;
+        var typing = $"/shopping?scan={Drafts.LabelBarcodeOf(label)}&label={label}";
 
-        Assert.Contains("Strichcode oder die Zutatenliste", page, StringComparison.Ordinal);
+        Assert.Contains("Strichcode oder die deutsche Zutatenliste", page, StringComparison.Ordinal);
+        Assert.Contains($"href=\"{typing}\"", page, StringComparison.Ordinal);
+        var sheet = WebUtility.HtmlDecode(await _client.GetStringAsync(new Uri(typing, UriKind.Relative)));
+        Assert.Contains("id=\"label-list\"", sheet, StringComparison.Ordinal);
         Assert.DoesNotContain("Das konnte ich nicht lesen", page, StringComparison.Ordinal);
     }
 

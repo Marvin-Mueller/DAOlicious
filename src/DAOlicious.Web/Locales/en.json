@@ -2033,7 +2033,7 @@
   "Recognise.List.Missed": "Something could not be read. Compare with your list.",
   "Recognise.List.Add": "Add to the list",
   "Recognise.Package": "Product",
-  "Recognise.Package.Text": "For that I need the barcode or the ingredient list on the package.",
+  "Recognise.Package.Text": "For that I need the barcode or the German ingredient list on the package.",
   "Recognise.Receipt": "Receipt",
   "Recognise.Gone": "Photo no longer there",
   "Recognise.Gone.Text": "Scanned photos are kept for a day.",

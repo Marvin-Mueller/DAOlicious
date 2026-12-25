@@ -52,3 +52,19 @@ export const showRecipeQr = (page: Page) => page.evaluate(() => {
     .forEach((bit, x) => { if (bit === '1') context.fillRect(40 + x * 10, 40 + y * 10, 10, 10); }));
   window.cameraShows = canvas;
 });
+
+/** The browser's own reader finds this QR code in every picture. */
+export const withQrCode = (page: Page, text: string) => page.addInitScript(link => {
+  Object.assign(window, {
+    BarcodeDetector: class {
+      static getSupportedFormats = async () => ['ean_13', 'qr_code'];
+      detect = async () => [{ rawValue: link, format: 'qr_code', cornerPoints: [] }];
+    },
+  });
+}, text);
+
+/** The reader of codes in /lib/barcode/ does not start, and the browser has none of its own. */
+export const withoutBarcodeReader = (page: Page) => page.addInitScript(() => {
+  Reflect.deleteProperty(window, 'BarcodeDetector');
+  Object.assign(window, { ZXingWASM: { prepareZXingModule: () => { throw new Error('reader blocked'); } } });
+});

@@ -15,13 +15,17 @@ public static partial class ListText
     /// <summary>"500 g festkochende Kartoffeln (Bio)" fits, a step of a recipe rarely does.</summary>
     private const int MaxItemChars = 40;
 
-    /// <summary>True when the text reads like a shopping list of at least two items.</summary>
+    /// <summary>
+    /// True when the text reads like a shopping list: at least two items, or one that a title or a
+    /// checkbox marks as one.
+    /// </summary>
     public static bool IsList(string text)
     {
         ArgumentNullException.ThrowIfNull(text);
         var raw = RawLines(text);
-        return raw.Count >= 2 && raw.TrueForAll(static l => l.Length <= MaxItemChars && l[^1] is not ('.' or '!' or '?'))
-            && !raw.Exists(static l => RecipeHeading().IsMatch(l)) && Items(raw).Count >= 2;
+        var least = raw.Count > 0 && (ListTitle().IsMatch(raw[0]) || raw.Exists(static l => Checkbox().IsMatch(l))) ? 1 : 2;
+        return raw.Count >= 2 && raw.TrueForAll(static l => l.Length <= MaxItemChars && (l[^1] is not ('.' or '!' or '?') || Abbreviation().IsMatch(l)))
+            && !raw.Exists(static l => RecipeHeading().IsMatch(l)) && Items(raw).Count >= least;
     }
 
     /// <summary>
@@ -37,6 +41,9 @@ public static partial class ListText
     public static IReadOnlyList<string> Names(IEnumerable<string> lines) =>
         [.. lines.Where(static l => !string.IsNullOrWhiteSpace(l)).Select(ShoppingList.CleanName).DistinctBy(ShoppingList.KeyOf, StringComparer.Ordinal).Take(MaxLines)];
 
+    /// <summary>What an item is without its amount: "2 l Milch" and "Milch" are the same thing to buy.</summary>
+    public static string FoodKey(string name) => ShoppingList.KeyOf(IngredientAmount.Split(name).Name);
+
     private static IReadOnlyList<string> Items(List<string> raw) =>
         Names(raw.Where(static (l, i) => !Ticked().IsMatch(l) && !(i == 0 && ListTitle().IsMatch(l))).Select(static l => Bullet().Replace(l, "")));
 
@@ -48,6 +55,13 @@ public static partial class ListText
 
     [GeneratedRegex(@"^(?:[-*•–·]\s*)?(?:\[[xX✓]\]|[☑☒✓✔✅])")]
     private static partial Regex Ticked();
+
+    [GeneratedRegex(@"^(?:[-*•–·]\s*)?(?:\[[ xX✓]?\]|[☐☑☒✅])")]
+    private static partial Regex Checkbox();
+
+    // "Eier 6 Stk." ends no sentence.
+    [GeneratedRegex(@"(?<!\p{L})(?:stk|stck|st|pckg?|pkg|pack|pä?ckch|fl|btl|bd|gl|ds|gr|kl|lt|mind|ca|evtl|usw|etc|pcs?|oz|lbs?|uds?|pz|aprox)\.$", RegexOptions.IgnoreCase)]
+    private static partial Regex Abbreviation();
 
     // "Einkaufstaschen" and "Shopping bags" are things to buy: a word that is no list by itself is a title only alone or with a day.
     [GeneratedRegex(@"^(?:(?:einkaufs?(?:liste|zettel)|shopping list|lista de la compra)\b[^,]*|(?:einkauf|einkaufen|shopping|groceries|compras?)(?:\s+(?:(?:f\u00fcr|am|vom|for|on|para|del?)\s[^,]*|heute|morgen|today|tomorrow|hoy|\w+(?:tag|day|woch)|\d[\d./-]*))?\s*:?)$", RegexOptions.IgnoreCase)]

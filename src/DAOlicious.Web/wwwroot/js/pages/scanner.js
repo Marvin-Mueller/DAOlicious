@@ -260,7 +260,7 @@
                 const code = codeOf(bars);
                 // While things are collected (js/pages/scan-keep.js), a package's advertising must not lead away.
                 const collecting = anywhere?.querySelector('[data-scan-keep][data-live-hold]');
-                const link = !collecting && hits.find(h => h.qr && /^https?:\/\/\S+$/i.test(h.text));
+                const link = !collecting && hits.find(h => h.qr && /^https?:\/\/\S+$/i.test(h.text) && window.dao.knowsCode?.(h.text));
                 countFrame([code, link && link.text]);
                 const view = video.closest('[data-scan-view]');
                 // A barcode beside a recipe means nothing.
@@ -343,7 +343,13 @@
             if (noCamera) noCamera.hidden = true;
             setUpTorch(view, stream.getVideoTracks()[0]);
             hintLater(view);
-            detect ??= await makeDetector();
+            try {
+                detect ??= await makeDetector();
+            } catch (error) {
+                // Without the reader of codes the picture still takes photos.
+                if (view.querySelector('[data-scan-shutter]')) return;
+                throw error;
+            }
             if (lost()) return;
             scanLoop(video, form, mine);
         } catch {

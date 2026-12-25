@@ -69,10 +69,11 @@ else
             <p class="hint">@(_target is null ? T["Recognise.Working"] : T["Recognise.Reading"])</p>
         </div>
     }
-    else if (_needsList && !Choosing)
+    else if (_unread is not null && !Choosing)
     {
         <p>@T["Recognise.Package.Text"]</p>
         <a href="@ScanEndpoints.Path" class="btn btn--primary btn--block"><Icon Name="camera" />@T["Recognise.Again"]</a>
+        <a href="@ProductLabelEndpoints.CheckHref(_unread.Barcode, _target!.DraftId)" class="btn btn--quiet btn--block">@T["Recognise.Type"]</a>
     }
     else if (_failed)
     {
@@ -141,8 +142,8 @@ else
     private bool _kept;
     private bool _waiting;
     private bool _failed;
-    // The package was photographed, but not its list: nothing can be said about it yet.
-    private bool _needsList;
+    // The package was photographed, but without a list the reader can use: missing, or not in German.
+    private ProductLabel? _unread;
     private ScanResult? _found;
     private ScanTarget? _target;
 
@@ -217,8 +218,8 @@ else
             return;
         }
 
-        _needsList = _target is { Kind: ScanKind.Package } && Drafts.LabelOf(_target.DraftId) is not null;
+        _unread = _target is { Kind: ScanKind.Package } ? Drafts.LabelOf(_target.DraftId) : null;
         // Read without a result, not recognised, or lost with a restart: the photo is still there.
-        _failed = !_waiting && !_needsList && (_target is not null || _found is null);
+        _failed = !_waiting && _unread is null && (_target is not null || _found is null);
     }
 }

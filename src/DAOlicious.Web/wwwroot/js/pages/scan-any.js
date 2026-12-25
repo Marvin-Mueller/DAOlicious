@@ -36,12 +36,26 @@
 
     // The preview hands back what the person wants to add.
     const showWords = (text, look) => window.dao.previewWords?.(text, (words = text) => sendText(words), look);
-    // The link of an invitation is a secret: it is opened, never sent as words.
-    const isInvitation = text => window.dao.openInvitation?.(text) ?? false;
-    const takeWords = text => { if (!isInvitation(text) && !showWords(text)) sendText(text); };
+    const urlIn = text => {
+        try { return new URL(text.match(/https?:\/\/[^\s<>"']+/i)?.[0]); } catch { return null; }
+    };
+    // The link of an invitation (InvitationPage.razor) is a secret: it is opened, never sent as words.
+    const openInvitation = text => {
+        const url = urlIn(text);
+        if (url?.origin !== location.origin || !/^\/invite\/[^/]+\/?$/.test(url.pathname)) return false;
+        location.assign(url.pathname);
+        return true;
+    };
+    const takeWords = text => { if (!openInvitation(text) && !showWords(text)) sendText(text); };
+    // Packages carry the maker's Instagram page as a QR code: only a post can hold a recipe.
+    window.dao.knowsCode = link => {
+        const url = urlIn(link);
+        return url !== null && (!/(^|\.)instagram\.com$/.test(url.hostname) || /\/(p|reels?|tv)\/[^/]+/.test(url.pathname));
+    };
     // A QR code only passed through the picture (js/pages/scanner.js): its page, perhaps a link that
-    // works once, is not read before the person adds it.
-    window.dao.takeCode = link => { if (!isInvitation(link)) showWords(link, false); };
+    // works once, is not read before the person adds it. What cannot be shown (an Instagram post
+    // without its caption) is answered by the server, which says that it needs screenshots.
+    window.dao.takeCode = link => { if (!openInvitation(link) && !showWords(link, false)) sendText(link); };
     const takeFiles = files => (isRecipe() && filesForm() && window.dao.previewFiles?.(files, () => sendFiles(files))) || sendFiles(files);
 
     const openField = () => {
@@ -133,7 +147,7 @@
         if (!text) return;
         const field = e.target instanceof Element ? e.target.closest('input, textarea') : null;
         if (!field) { e.preventDefault(); takeWords(text); }
-        else if (field === textForm()?.elements.text && !field.value.trim() && showWords(text)) e.preventDefault();
+        else if (field === textForm()?.elements.text && !field.value.trim() && (openInvitation(text) || showWords(text))) e.preventDefault();
     });
 
     document.addEventListener('dragover', e => { if (filesForm()) e.preventDefault(); });
