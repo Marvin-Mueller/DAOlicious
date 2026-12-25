@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+import time
 from pathlib import Path
 
 import pytest
@@ -257,6 +258,33 @@ def test_a_food_in_front_of_the_next_one_stays(line: str, name: str) -> None:
 )
 def test_what_is_left_out_replaced_or_an_example_joins_no_food(line: str, name: str) -> None:
     assert parse_ingredient(line).name == name
+
+
+@pytest.mark.parametrize(
+    ("line", "name"),
+    [
+        ("Öl zum Braten und/oder Butter", "öl oder butter"),
+        ("Öl zum Braten und / oder 20 g Butter", "öl oder butter"),
+        ("Öl zum Braten und/oder Backen und Speck", "öl und speck"),
+        ("Öl zum Braten und/oder Backen", "öl"),
+        ("Brot zum Servieren ohne Nüsse und/oder Soja", "brot"),
+        ("Öl zum Braten und Scheiben vom Speck", "öl und scheiben vom speck"),
+        ("Butter zum Einfetten und Backen und Scheiben von Käse", "butter und scheiben von käse"),
+        ("Öl zum Braten und Backen gut geeignet", "öl"),
+    ],
+)
+def test_and_or_and_a_shape_join_a_food(line: str, name: str) -> None:
+    assert parse_ingredient(line).name == name
+
+
+@pytest.mark.parametrize("words", ["kräftig ", "abgetropft glutenfrei ", "und/oder halbiert "])
+def test_many_states_are_read_quickly(words: str) -> None:
+    line = "Öl zum Braten und Backen " + words * 2_000 + "Speck"
+    start = time.perf_counter()
+
+    assert "speck" in parse_ingredient(line).name
+
+    assert time.perf_counter() - start < 20
 
 
 def test_foods_known_by_their_whole_name_keep_a_state_out_of_it() -> None:

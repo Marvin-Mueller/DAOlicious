@@ -75,19 +75,21 @@ _NEW_PURPOSE_RE = _regex(rf"{_PURPOSE}|{_any('more')}{_END}")
 # "zum Einfetten und für die Form"
 _PURPOSE_WORD_RE = _regex(rf"{_any('purpose_words')}{_END}")
 # "und das Blech", "und des Blechs", "und in die Pfanne". A bare "Teig" and "die Sojasauce" are
-# foods, "den Teig" and "die Sauce" are places.
+# foods, "den Teig" and "die Sauce" are places. "Scheiben vom Speck" is the bacon.
 _NEXT_PLACE_RE = _regex(
     rf"{_ARTICLE}\s+{_BARE_PLACE}"
-    rf"|{_any('vessels', 'shapes')}{_END}|{_IN_A_PLACE}"
+    rf"|{_any('vessels')}{_END}|{_any('shapes')}{_END}(?!\s+vo[nm]\s)|{_IN_A_PLACE}"
 )
 # "zum Einfetten der Form und der Brötchen"
 _GENITIVE_RE = _regex(r"(?<!\w)(?:der|des|eine[rs])\s+[\w-]+")
 _NEXT_DISH_RE = _regex(_DISH)
 _STATE_RE = _regex(rf"{HOW}{_any('states')}{_END}|{_any('free_words')}{_END}")
 # "zum Braten und Backen gut geeignet", "und Garnieren grob gehackt": nothing but a state is left.
-_ONLY_STATES_RE = _regex(
-    rf"(?:{_any('verb_adverbs', 'states', 'free_words', 'minced_states', 'left_at_the_end')}{_END}"
-    rf"|(?-i:[a-zäöü])\w*(?:ge\w+t|iert|ig|lich){_END}|[\s&]|(?:und|oder){_END})+"
+# Asked word by word: in one repeated group a word like "kräftig" fits twice, and each more of them
+# doubles the time.
+_WORD_OF_A_STATE_RE = _regex(
+    rf"{_any('verb_adverbs', 'states', 'free_words', 'minced_states', 'left_at_the_end')}"
+    r"|(?-i:[a-zäöü])\w*(?:ge\w+t|iert|ig|lich)|und|oder"
 )
 _MINCED_STATE_RE = _regex(rf"{HOW}{_any('minced_states')}{_END}")
 # "zum Hähnchen" is a dish, though it ends like a verb.
@@ -135,10 +137,11 @@ _PURPOSE_STARTS = ((_SERVED_RE, _REST_OF_PURPOSE_RE), (_PURPOSE_WORD_RE, _WHAT_F
 _REST_OF_LIST_RE = _regex(rf"{_LISTED_WORDS}{_MORE_OF_IT}")
 _ALL_RE = re.compile(".*", re.DOTALL)
 
-# A slash, a dash, a colon and a full stop end the purpose like a comma, not in "zum Braten/Backen".
+# A slash, a dash, a colon and a full stop end the purpose like a comma, not in "zum Braten/Backen"
+# and "und/oder".
 _SEGMENT_RE = _regex(
     rf"(?:[^,;:/.()\s]|(?<=\d)[,/](?=\d)|/(?=\s*{_PURPOSE})"
-    r"|(?<!\w\w\w\w)\.|(?<=evtl|inkl|bspw|mind)\.|\.(?!\s)|\s(?!\s*[-\u2013\u2014]\s))*"
+    r"|(?:(?<=\sund)|(?<=\sund\s))/(?=\s?oder\s)|(?<!\w\w\w\w)\.|(?<=evtl|inkl|bspw|mind)\.|\.(?!\s)|\s(?!\s*[-\u2013\u2014]\s))*"
 )
 
 # "zum Beispiel", "zum Teil" and "zur Hälfte" say nothing of what the food is for.
@@ -205,7 +208,11 @@ def _food_at_the_end(text: str, start: int, end: int, known: re.Pattern[str]) ->
     words = known.match(text, start, end)
     read_until = words.end() if words else start
     left = text[read_until:end].strip()
-    return read_until if left and not _ONLY_STATES_RE.fullmatch(left) else None
+    return read_until if left and not _only_states(left) else None
+
+
+def _only_states(text: str) -> bool:
+    return all(_WORD_OF_A_STATE_RE.fullmatch(word) for word in text.replace("&", " ").split())
 
 
 def _goes_on(
@@ -267,7 +274,7 @@ _WITH_RE = _regex(
     rf"\A({_BRACKETS})\s+(?:mit|inkl\.?|inklusive|samt)(?:\s+[\d.,]+\s*(?:%|prozent))?(?=\s)"
 )
 # Written the way the rating splits a line into its foods.
-_OR_RE = _regex(rf"\A({_BRACKETS})\s+(?:ersatzweise|alternativ|wahlweise)(?=\s)")
+_OR_RE = _regex(rf"\A({_BRACKETS})\s+(?:ersatzweise|alternativ|wahlweise|und\s?/\s?oder)(?=\s)")
 
 
 # "zum Braten (oder Butter) und Speck": the butter is a choice for the oil, not for the bacon.

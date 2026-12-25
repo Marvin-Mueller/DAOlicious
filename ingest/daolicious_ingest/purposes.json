@@ -26,7 +26,7 @@
     "mitnahme", "belieben", "geschmack", "bedarf", "wunsch", "gusto", "lust", "laune", "frühstück", "znüni", "zvieri", "brunch", "apéro", "abendessen", "mittagessen",
     "dessert", "nachtisch"
   ],
-  "or": ["oder", "bzw\\.?", "ersatzweise", "alternativ", "wahlweise"],
+  "or": ["oder", "und ?/ ?oder", "bzw\\.?", "ersatzweise", "alternativ", "wahlweise"],
   "and": ["und", "sowie", "u\\.", "&"],
   "plus": ["plus", "\\+"],
   "with": ["mit", "inkl\\.?", "inklusive", "samt"],

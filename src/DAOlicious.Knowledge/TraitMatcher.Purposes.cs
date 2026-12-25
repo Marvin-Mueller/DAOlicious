@@ -84,9 +84,9 @@ public sealed partial class TraitMatcher
 
         private static readonly Regex Everything = AtStart(".*");
 
-        /// <summary>A slash, a dash, a colon and a full stop end the purpose like a comma, not in "zum Braten/Backen".</summary>
+        /// <summary>A slash, a dash, a colon and a full stop end the purpose like a comma, not in "zum Braten/Backen" and "und/oder".</summary>
         private static readonly Regex Segment = AtStart(
-            $@"(?:[^,;:/.()\s]|(?<=\d)[,/](?=\d)|/(?=\s*{Purpose})"
+            $@"(?:[^,;:/.()\s]|(?<=\d)[,/](?=\d)|/(?=\s*{Purpose})|(?<=\sund\s?)/(?=\s?oder\s)"
             + @"|(?<!\w\w\w\w)\.|(?<=evtl|inkl|bspw|mind)\.|\.(?!\s)|\s(?!\s*[-\u2013\u2014]\s))*");
 
         private static readonly Regex Joiner =
@@ -102,10 +102,10 @@ public sealed partial class TraitMatcher
 
         /// <summary>
         /// "und das Blech", "und in die Pfanne". A bare "Teig" and "die Sojasauce" are foods, "den Teig" and "die
-        /// Sauce" are places.
+        /// Sauce" are places. "Scheiben vom Speck" is the bacon.
         /// </summary>
         private static readonly Regex NextPlace = AtStart(
-            $@"{Article}\s+{BarePlace}|{Any("vessels", "shapes")}{End}|{InAPlace}");
+            $@"{Article}\s+{BarePlace}|{Any("vessels")}{End}|{Any("shapes")}{End}(?!\s+vo[nm]\s)|{InAPlace}");
 
         /// <summary>"zum Einfetten der Form und der Brötchen".</summary>
         private static readonly Regex Genitive = Rule(@"(?<!\w)(?:der|des|eine[rs])\s+[\w-]+");
@@ -116,10 +116,13 @@ public sealed partial class TraitMatcher
 
         private static readonly Regex NextServed = AtStart(Served);
 
-        /// <summary>"zum Braten und Backen gut geeignet", "und Garnieren grob gehackt": nothing but a state is left.</summary>
-        private static readonly Regex OnlyStates = AtStart(
-            $"(?:{Any("verb_adverbs", "states", "free_words", "minced_states", "left_at_the_end")}{End}"
-            + $@"|(?-i:[a-zäöü])\w*(?:ge\w+t|iert|ig|lich){End}|[\s&]|(?:und|oder){End})+\z");
+        /// <summary>
+        /// "zum Braten und Backen gut geeignet", "und Garnieren grob gehackt": nothing but a state is left. Asked word
+        /// by word: in one repeated group a word like "kräftig" fits twice, and each more of them doubles the time.
+        /// </summary>
+        private static readonly Regex WordOfAState = AtStart(
+            $"(?:{Any("verb_adverbs", "states", "free_words", "minced_states", "left_at_the_end")}"
+            + @"|(?-i:[a-zäöü])\w*(?:ge\w+t|iert|ig|lich)|und|oder)\z");
 
         private static readonly Regex NextDish = AtStart(Dish);
 
@@ -187,10 +190,13 @@ public sealed partial class TraitMatcher
             // "und Scheiben Speck" ends the line with a food. Not in a list: "ohne Nüsse und ohne Soja" adds no soy.
             return position > purpose.Index + purpose.Length && (known == RestOfPurpose || known == WhatFor)
                 && FirstOtherWord(known, text, position, segmentEnd) is { } food
-                && !OnlyStates.IsMatch(text[food..segmentEnd].Trim())
+                && !OnlyStates(text[food..segmentEnd])
                     ? food
                     : end;
         }
+
+        private static bool OnlyStates(string text) =>
+            text.Replace('&', ' ').Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries).All(word => WordOfAState.IsMatch(word));
 
         private static int? FirstOtherWord(Regex known, string text, int start, int end)
         {

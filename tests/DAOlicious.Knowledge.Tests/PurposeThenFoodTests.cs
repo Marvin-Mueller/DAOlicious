@@ -136,6 +136,33 @@ public sealed class PurposeThenFoodTests
         Assert.Equal(FoodTraits.None, Matcher.Match(name, line).Contains & absent);
     }
 
+    [Theory]
+    [InlineData("Öl zum Braten und/oder Butter", "öl oder butter", FoodTraits.Milk)]
+    [InlineData("Öl zum Braten und / oder Butter", "öl oder butter", FoodTraits.Milk)]
+    [InlineData("Öl zum Braten und/oder Backen und Speck", "öl und speck", FoodTraits.Pork)]
+    [InlineData("Öl zum Braten und Scheiben vom Speck", "öl und scheiben vom speck", FoodTraits.Pork)]
+    [InlineData("Butter zum Einfetten und Backen und Scheiben von Lachs", "butter und scheiben von lachs", FoodTraits.Fish)]
+    public void AndOrAndAShape_JoinAFood(string line, string name, FoodTraits added)
+    {
+        var match = Matcher.Match(name, line);
+
+        Assert.Equal(added, (match.Contains | match.MayContain) & added);
+    }
+
+    [Theory]
+    [InlineData("kräftig ")]
+    [InlineData("abgetropft glutenfrei ")]
+    [InlineData("und/oder halbiert ")]
+    public void ManyStates_AreReadQuickly(string words)
+    {
+        var line = "Öl zum Braten und Backen " + string.Concat(Enumerable.Repeat(words, 2_000)) + "Speck";
+        var watch = System.Diagnostics.Stopwatch.StartNew();
+
+        _ = Matcher.Match("öl und speck", line);
+
+        Assert.True(watch.Elapsed < TimeSpan.FromSeconds(20), $"{words}: {watch.Elapsed}");
+    }
+
     [Fact]
     public void AnExampleBehindTheFood_StaysAnExample()
     {
