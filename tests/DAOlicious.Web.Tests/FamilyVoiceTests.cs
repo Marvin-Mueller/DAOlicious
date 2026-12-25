@@ -141,7 +141,10 @@ public sealed class FamilyVoiceTests : IDisposable
         // Files nobody names any more would stay in the backups and count towards the limit for ever.
         Assert.Equal(new[] { file, kept }.Order(StringComparer.Ordinal), Directory.EnumerateFiles(_store.Folder).Select(Path.GetFileName).Order(StringComparer.Ordinal));
 
-        string? Photo() => _store.SavePhoto(new MemoryStream(RecipeMediaTests.Jpeg), RecipeMediaTests.Jpeg.Length).Name;
+        string? Photo()
+        {
+            return _store.SavePhoto(new MemoryStream(RecipeMediaTests.Jpeg), RecipeMediaTests.Jpeg.Length).Name;
+        }
     }
 
     /// <summary>The photo was added or replaced after the ZIP was made, which deleted the older file.</summary>
