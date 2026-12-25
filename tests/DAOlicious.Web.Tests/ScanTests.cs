@@ -23,7 +23,7 @@ public sealed partial class ScanTests : IDisposable
     public ScanTests()
     {
         _base = new ImportTestFactory(_importer);
-        _app = _base.WithWebHostBuilder(b => b.ConfigureServices(s =>
+        _app = _base.WithWebHostBuilder(b => b.UseSetting("Daolicious:DbPath", Path.Combine(_dir, "recipes.db")).ConfigureServices(s =>
         {
             _ = s.RemoveAll<DraftReading>().AddSingleton(new DraftReading(true));
             _ = s.RemoveAll<DraftStore>().AddSingleton(new DraftStore(Path.Combine(_dir, "drafts"), TimeProvider.System));
