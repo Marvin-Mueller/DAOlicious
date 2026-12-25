@@ -54,6 +54,8 @@
              data-text-reading="@T["Recognise.Reading"]" hidden>
         <div class="paste-preview__card">
             <div class="paste-preview__pictures" data-preview-pictures hidden></div>
+            @* Holds the picture's place while the link is read, so nothing below jumps when it arrives. *@
+            <div class="paste-preview__place" data-preview-place hidden><Icon Name="image" /></div>
             <div class="paste-preview__body">
                 <p class="hint" data-preview-from></p>
                 <h2 class="paste-preview__title" data-preview-title tabindex="-1"></h2>

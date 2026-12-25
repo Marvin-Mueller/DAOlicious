@@ -39,8 +39,8 @@
     }
 </nav>
 }
-@* Not on sub-pages, where the bar is gone too. *@
-@if (!IsSubPage)
+@* Not on sub-pages, where the bar is gone too, nor where recipes are added: it leads to much the same page. *@
+@if (!IsSubPage && Path != "import")
 {
     <ScanButton Plain="@(Path.StartsWith("import/status/", StringComparison.Ordinal))" />
 }

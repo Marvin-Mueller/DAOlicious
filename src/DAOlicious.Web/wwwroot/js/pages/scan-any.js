@@ -148,6 +148,20 @@
         button.hidden = !(navigator.clipboard?.read || navigator.clipboard?.readText);
         if (button.hidden) openField();
     };
-    window.Blazor?.addEventListener('enhancedload', arm);
-    arm();
+    // A refused try answers below the camera, out of sight on a phone: the field comes into view.
+    let refusal = null;
+    const showRefusal = () => {
+        const form = textForm();
+        const field = form?.elements.text;
+        const now = field?.getAttribute('aria-invalid') === 'true' ? form.elements.__tries?.value : null;
+        if (now && now !== refusal) {
+            field.focus({ preventScroll: true });
+            form.scrollIntoView({ block: 'center' });
+        }
+        refusal = now;
+    };
+
+    const arrive = () => { arm(); showRefusal(); };
+    window.Blazor?.addEventListener('enhancedload', arrive);
+    arrive();
 })();

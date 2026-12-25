@@ -91,7 +91,6 @@ body:has(.allergy-card--full) .scan-btn { display: none; }
 .scan-any__text { min-height: 3rem; padding-block: calc((3rem - 1lh) / 2 - 1px); field-sizing: content; max-height: 10rem; resize: none; }
 /* The button comes once there is something to send. */
 .scan-form:has(.scan-any__text:placeholder-shown) .btn { display: none; }
-.scan-form:has(.scan-any__text:placeholder-shown) .scan-form__row { grid-template-columns: minmax(0, 1fr); }
 .scan-any__choice { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
 .scan-any__choice > * { margin: 0; }
 .scan-any__choice .add-ways__tiles { grid-template-columns: repeat(auto-fit, minmax(min(6.5rem, 100%), 1fr)); }
@@ -124,6 +123,17 @@ body:has(.allergy-card--full) .scan-btn { display: none; }
     overflow-y: auto;
     background: var(--color-surface-2);
 }
+.paste-preview__place {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 4 / 3;
+    max-height: 48dvh;
+    width: 100%;
+    background: var(--color-surface-2);
+    color: var(--color-text-2);
+}
+.paste-preview__place .icon { width: var(--space-8); height: var(--space-8); }
+.paste-preview__place--reading { animation: calm-pulse var(--dur-pulse) var(--ease) infinite alternate; }
 .paste-preview__pictures img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
 .paste-preview__body { display: grid; gap: var(--space-1); padding: var(--space-4); }
 .paste-preview__body > * { margin: 0; overflow-wrap: anywhere; }
@@ -142,4 +152,11 @@ body:has(.allergy-card--full) .scan-btn { display: none; }
     -webkit-line-clamp: 5;
     color: var(--color-text-2);
     white-space: pre-line;
+}
+.paste-preview__text--reading {
+    width: 55%;
+    border-radius: var(--radius-pill);
+    background: var(--color-surface-2);
+    color: transparent;
+    animation: calm-pulse var(--dur-pulse) var(--ease) infinite alternate;
 }
