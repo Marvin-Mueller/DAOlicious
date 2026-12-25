@@ -122,8 +122,8 @@
         _marks = SplitLines.Marks(text, Entry.Splits);
         _portions = PortionNotes.ByStep(T, text, _marks, Entry.Splits, [], Entry.Factor);
         _leftOut = LeftOutLines.IndexesOf(text, Entry.Splits.Keys);
-        // A written version's steps already read right, so nothing is marked in them.
-        var leftOutNames = Entry.Written is null ? LeftOutLines.NamesOf(SplitLines.WithoutPicked(text, Entry.Party.People, Entry.Party.Guests)) : [];
+        // Also for a written version: only its substitutes are worked into the steps.
+        var leftOutNames = LeftOutLines.NamesOf(SplitLines.WithoutPicked(text, Entry.Party.People, Entry.Party.Guests));
         var lineNames = AdaptedRecipe.LineNames(text);
         _steps = [.. text.Instructions.Select(s => AdaptedRecipe.MarkStep(Device.Step(s), InPlace, leftOutNames, lineNames))];
         _notes = [.. Notes(text)];

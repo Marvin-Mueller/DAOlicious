@@ -46,6 +46,41 @@ public class StepLeaveOutTests
     public void Clean_TakesLeftOutIngredientsOutWhereTheSentenceStaysWhole(string step, string expected) =>
         Assert.Equal(expected, StepLeaveOut.Clean(step, LeftOut, Kept));
 
+    [Theory]
+    [InlineData("Mit Salz und Pfeffer abschmecken.", "Mit Salz abschmecken.")]
+    [InlineData("Salz, Pfeffer und Paprika zugeben.", "Salz und Paprika zugeben.")]
+    [InlineData("Season with salt and Pfeffer.", "Season with salt.")]
+    public void Clean_KnowsSaltAsKept_WithoutALineForIt(string step, string expected) =>
+        Assert.Equal(expected, StepLeaveOut.Clean(step, ["Pfeffer"], ["Paprika"]));
+
+    [Theory]
+    [InlineData("Das Fleisch salzen und Pfeffer darübermahlen.")]
+    [InlineData("Das Wasser salzen und Pfeffer zugeben.")]
+    [InlineData("Das Fleisch salzen, Pfeffer und Zucker zugeben.", "Das Fleisch salzen, Zucker zugeben.")]
+    [InlineData("Das Blech buttern und Pfeffer aufstreuen.")]
+    [InlineData("Das Fleisch pfeffern, Zucker zugeben.")] // the left-out food as a verb
+    public void Clean_NeverTakesAVerbForAFood(string step, string? expected = null)
+    {
+        string[][] lists = [["Fleisch", "Zucker", "Butter"], ["Fleisch", "Zucker", "Butter", "Salz"]];
+        Assert.All(lists, kept => Assert.Equal(expected ?? step, StepLeaveOut.Clean(step, ["Pfeffer"], kept)));
+    }
+
+    [Theory]
+    [InlineData("Das Fleisch braten. Die Auberginen mit Salz bestreuen.", "Das Fleisch braten.")]
+    [InlineData("Das Fleisch braten. Die Auberginen salzen.", "Das Fleisch braten.")]
+    [InlineData("Das Fleisch braten. Mit Salz, Auberginen anrichten.", "Das Fleisch braten. Mit Salz, Auberginen anrichten.")]
+    public void Clean_SaltOnTheLeftOutFoodGoesAlong(string step, string expected) =>
+        Assert.Equal(expected, StepLeaveOut.Clean(step, ["Auberginen"], ["Fleisch"]));
+
+    [Theory]
+    [InlineData("Die Nudeln kochen. Salz zugeben, Pfeffer darübermahlen.")]
+    [InlineData("Die Nudeln kochen. Mit Salz & Pfeffer abschmecken.")]
+    [InlineData("Die Nudeln kochen. Mit Salz/Pfeffer würzen.")]
+    [InlineData("Die Nudeln kochen. Mit Pfeffer, mit Salz abschmecken.", "Die Nudeln kochen. Mit Salz abschmecken.")]
+    [InlineData("Die Nudeln kochen. Den Pfeffer mit etwas Salz mörsern.", "Die Nudeln kochen.")] // the salt only serves the pepper
+    public void Clean_KeepsTheSaltASentenceAsksFor(string step, string? expected = null) =>
+        Assert.Equal(expected ?? step, StepLeaveOut.Clean(step, ["Pfeffer"], ["Nudeln"]));
+
     [Fact]
     public void Clean_KeepsASentenceWithANumber_AndNeverEmptiesAStep()
     {
@@ -62,4 +97,67 @@ public class StepLeaveOutTests
         Assert.Equal("Das Hühnerbrühepulver mit dem heißen Wasser verrühren.", string.Concat(parts.Select(p => p.Text)));
         Assert.Equal(["Hühnerbrühepulver"], parts.Where(p => p.LeftOut).Select(p => p.Text));
     }
+
+    [Theory]
+    [InlineData("Knoblauchzehen", "Gehackten Knoblauch, Kümmel, Salz und wenig Wasser zugeben.", "Gehackten Kümmel, Salz und wenig Wasser zugeben.")]
+    [InlineData("knoblauchzehe", "Die Nudeln mit Knoblauch und Kümmel mischen.", "Die Nudeln mit Kümmel mischen.")]
+    [InlineData("Zwiebelringe", "Kümmel und Zwiebel anbraten.", "Kümmel anbraten.")]
+    [InlineData("Schwarze Oliven", "Kümmel und Oliven zugeben.", "Kümmel zugeben.")]
+    public void MarkStep_KnowsTheFoodAlone_WhereTheListNamesAPieceOrColour(string leftOut, string step, string expected) =>
+        Assert.Equal(expected, Text(step, [leftOut], [$"frische {leftOut}", "Kümmel", "Wasser", "Nudeln"]));
+
+    [Theory]
+    [InlineData("Grüne Oliven", "Olivenöl", "Oliven und Salz unterrühren.", "Salz unterrühren.")]
+    [InlineData("Schwarze Oliven", "natives Olivenöl, mild", "Kümmel und Oliven zugeben.", "Kümmel zugeben.")]
+    public void MarkStep_AKeptOilIsNotTheFoodAlone(string leftOut, string oil, string step, string expected) =>
+        Assert.Equal(expected, Text(step, [leftOut], [leftOut, oil, "Kümmel"]));
+
+    [Fact]
+    public void MarkStep_ASentenceWithOnlyTheFoodAlone_StaysMarked()
+    {
+        var parts = AdaptedRecipe.MarkStep("Die Nudeln kochen. Den Knoblauch hacken.", null, ["Knoblauchzehen"], ["Knoblauchzehen", "Nudeln"]);
+
+        Assert.Equal("Die Nudeln kochen. Den Knoblauch hacken.", string.Concat(parts.Select(p => p.Text)));
+        Assert.Equal(["Knoblauch"], parts.Where(p => p.LeftOut).Select(p => p.Text));
+    }
+
+    [Theory]
+    [InlineData("Gemüsebrühwürfel", "Reis und Gemüsebrühe zugeben.")]
+    [InlineData("Hühnerbrühwürfel", "Reis zugeben, mit Hühnerbrühe auffüllen und garen.")]
+    [InlineData("Bouillonwürfel", "Reis und Bouillon zugeben.")]
+    [InlineData("Suppenwürfel", "Reis und Suppe zugeben.")]
+    [InlineData("Fondwürfel", "Reis und Fond zugeben.")]
+    public void MarkStep_KeepsTheLiquid_WhenTheStockCubeGoes(string leftOut, string step)
+    {
+        var parts = AdaptedRecipe.MarkStep(step, null, [leftOut], [leftOut, "Reis"]);
+
+        Assert.Equal(step, string.Concat(parts.Select(p => p.Text)));
+        Assert.DoesNotContain(parts, p => p.LeftOut);
+    }
+
+    [Theory]
+    [InlineData("Rote Zwiebeln", "Zwiebel", "Kümmel und Zwiebeln anbraten.")] // the kept one in singular
+    [InlineData("Schwarze Oliven", "Grüne Olive", "Kümmel und Oliven zugeben.")]
+    [InlineData("Knoblauchzehen", "Knoblauchpulver", "Knoblauch und Kümmel zugeben.")] // the powder may be meant
+    [InlineData("Teigblätter", "Mehl", "Den Teig kneten.")]
+    [InlineData("Rote Sauce", "Mehl", "Die Sauce abschmecken und Kümmel zugeben.")]
+    [InlineData("Weiße Schokolade", "Kuvertüre", "Den Teig rühren. Die Schokolade schmelzen.")]
+    [InlineData("Schokoladenstücke", "Kuvertüre", "Den Teig rühren. Die Schokoladen schmelzen.")]
+    [InlineData("Käsescheiben", "Parmesan", "Den Auflauf backen. Mit Käse bestreuen.")]
+    [InlineData("Käsescheiben", "Parmesan", "Käse und Kümmel mischen.")]
+    [InlineData("Weinblätter", "Riesling", "Reis zugeben. Mit Wein ablöschen.")]
+    [InlineData("Schwarzer Essig", "Balsamico", "Kümmel zugeben. Mit Essig abschmecken.")]
+    [InlineData("Lasagneblätter", "Mehl", "Kümmel zugeben. Die Lasagne servieren.")]
+    [InlineData("Glutenfreie Lasagneblätter", "Mehl", "Kümmel zugeben. Die glutenfreie Lasagne servieren.")]
+    [InlineData("Pizzastangen", "Mehl", "Kümmel zugeben. Die Pizza backen.")]
+    public void MarkStep_KeepsAWordThatCanMeanAnotherThing(string leftOut, string kept, string step)
+    {
+        var parts = AdaptedRecipe.MarkStep(step, null, [leftOut], [leftOut, kept, "Kümmel"]);
+
+        Assert.Equal(step, string.Concat(parts.Select(p => p.Text)));
+        Assert.DoesNotContain(parts, p => p.LeftOut);
+    }
+
+    private static string Text(string step, string[] leftOut, string[] kept) =>
+        string.Concat(AdaptedRecipe.MarkStep(step, null, leftOut, kept).Select(p => p.Text));
 }

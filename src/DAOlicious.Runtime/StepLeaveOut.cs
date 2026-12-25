@@ -36,6 +36,19 @@ public static partial class StepLeaveOut
     /// <summary>Words that join the last item of an enumeration.</summary>
     private static readonly string[] Joins = [" und ", " oder ", " sowie ", " and ", " or ", " y ", " e ", " o "];
 
+    /// <summary>
+    /// Salt counts as kept even when no line lists it (de, en, es): steps ask for it anyway, and
+    /// "mit Salz und Pfeffer abschmecken" is where pepper is mostly left out.
+    /// </summary>
+    private static readonly string[] Salt = ["Salz", "salt", "sal"];
+
+    /// <summary>
+    /// Verbs that read like a food's name with an ending ("Salz" + "en"). They ask to do something, so
+    /// they are never an item of an enumeration: "Das Fleisch salzen und Pfeffer zugeben."
+    /// </summary>
+    private static readonly HashSet<string> Verbs = new(
+        ["salzen", "salze", "pfeffern", "zuckern", "buttern", "fetten", "mehlen", "würzen"], StringComparer.OrdinalIgnoreCase);
+
     /// <summary>Prepositions that go along when the whole enumeration after them goes.</summary>
     private static readonly HashSet<string> Prepositions = new(
     [
@@ -48,8 +61,10 @@ public static partial class StepLeaveOut
     /// <paramref name="step"/> without the left-out ingredients it can drop cleanly.
     /// <paramref name="leftOut"/> are the names of the left-out lines, <paramref name="kept"/>
     /// the names of every other line (to tell a sentence about left-out things only).
+    /// <paramref name="guessed"/> are those of <paramref name="leftOut"/> the list does not say itself:
+    /// a sentence that needs one of them never goes as a whole, it may be about another food.
     /// </summary>
-    public static string Clean(string step, IReadOnlyList<string> leftOut, IReadOnlyList<string> kept)
+    public static string Clean(string step, IReadOnlyList<string> leftOut, IReadOnlyList<string> kept, IReadOnlyList<string>? guessed = null)
     {
         ArgumentNullException.ThrowIfNull(step);
         ArgumentNullException.ThrowIfNull(leftOut);
@@ -59,13 +74,18 @@ public static partial class StepLeaveOut
             return step;
         }
 
-        var keptOnly = kept.Where(k => !leftOut.Contains(k, StringComparer.OrdinalIgnoreCase)).ToList();
-        var names = leftOut.Concat(keptOnly).ToList();
+        var gone = leftOut.ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var keptOnly = kept.Where(k => !gone.Contains(k)).ToList();
+        var salt = Salt.Where(k => !gone.Contains(k)).ToList();
+        var names = leftOut.Concat(keptOnly).Concat(salt).ToList();
+        var listed = guessed is null ? leftOut : [.. leftOut.Except(guessed, StringComparer.OrdinalIgnoreCase)];
         var sentences = SentenceEnd().Split(step);
         var result = new StringBuilder();
         foreach (var sentence in sentences)
         {
-            if (OnlyLeftOut(sentence, leftOut, keptOnly))
+            if (OnlyLeftOut(sentence, leftOut, keptOnly)
+                && Mentions(sentence, leftOut).Count == Mentions(sentence, listed).Count
+                && !AsksForSalt(sentence, leftOut, salt))
             {
                 continue;
             }
@@ -89,7 +109,7 @@ public static partial class StepLeaveOut
     private static bool OnlyLeftOut(string sentence, IReadOnlyList<string> leftOut, IReadOnlyList<string> keptOnly)
     {
         var mentions = Mentions(sentence, leftOut);
-        if (mentions.Count == 0 || Mentions(sentence, keptOnly).Count > 0 || sentence.Any(char.IsDigit))
+        if (mentions.Count == 0 || Foods(sentence, keptOnly).Count > 0 || sentence.Any(char.IsDigit))
         {
             return false;
         }
@@ -118,11 +138,32 @@ public static partial class StepLeaveOut
         return words.Count() <= 3;
     }
 
+    /// <summary>
+    /// True when the sentence needs its salt without the left-out food too: "Salz zugeben, Pfeffer
+    /// darübermahlen." In "Die Auberginen mit Salz bestreuen." the salt only serves that food.
+    /// </summary>
+    private static bool AsksForSalt(string sentence, IReadOnlyList<string> leftOut, IReadOnlyList<string> salt) =>
+        Foods(sentence, salt).Any(s => !ServesLeftOut(sentence, s.Start, leftOut));
+
+    /// <summary>True when the salt at <paramref name="salt"/> follows a left-out food with a preposition in between, in the same clause.</summary>
+    private static bool ServesLeftOut(string sentence, int salt, IReadOnlyList<string> leftOut)
+    {
+        var before = sentence[..WithDeterminer(sentence, salt)];
+        if (LastWord(before) is not { } word || !Prepositions.Contains(word.Trim()))
+        {
+            return false;
+        }
+
+        var clause = before[..^word.Length];
+        return Mentions(clause, leftOut) is { Count: > 0 } found
+            && !clause[(found[^1].Start + found[^1].Length)..].Any(char.IsPunctuation);
+    }
+
     private static string CleanSentence(string sentence, IReadOnlyList<string> leftOut, IReadOnlyList<string> names)
     {
         var text = sentence;
         var limit = text.Length;
-        while (Mentions(text[..limit], leftOut) is { Count: > 0 } found)
+        while (Foods(text[..limit], leftOut) is { Count: > 0 } found)
         {
             var (at, length) = found[^1];
             var (start, end) = (WithDeterminer(text, at), at + length);
@@ -223,12 +264,13 @@ public static partial class StepLeaveOut
             pos = space + 1;
         }
 
-        return pos < text.Length && names.Any(n => n.Length > 1 && AdaptedRecipe.WordLengthAt(text, pos, n, inflected: true) > 0);
+        return pos < text.Length && names.Any(n => n.Length > 1
+            && AdaptedRecipe.WordLengthAt(text, pos, n, inflected: true) is > 0 and var length && !Verbs.Contains(text.Substring(pos, length)));
     }
 
     /// <summary>True when a mention of an ingredient name ends right at <paramref name="pos"/>.</summary>
     private static bool NameEndsAt(string text, int pos, IReadOnlyList<string> names) =>
-        Mentions(text[..pos], names) is { Count: > 0 } found && found[^1].Start + found[^1].Length == pos;
+        Foods(text[..pos], names) is { Count: > 0 } found && found[^1].Start + found[^1].Length == pos;
 
     private static int WithDeterminer(string text, int start) =>
         LastWord(text[..start]) is { } word && Determiners.Contains(word.Trim()) ? start - word.Length : start;
@@ -239,12 +281,16 @@ public static partial class StepLeaveOut
         var tidy = DoubleComma().Replace(Spaces().Replace(text, " "), ",")
             .Replace(" ,", ",", StringComparison.Ordinal)
             .Replace(" .", ".", StringComparison.Ordinal)
-            .Trim();
+            .TrimStart(' ', ',').TrimEnd();
         var first = original.TrimStart();
         return tidy.Length > 0 && char.IsLower(tidy[0]) && first.Length > 0 && char.IsUpper(first[0])
             ? char.ToUpperInvariant(tidy[0]) + tidy[1..]
             : tidy;
     }
+
+    /// <summary>The <see cref="Mentions"/> that name a food, without the <see cref="Verbs"/>.</summary>
+    private static List<(int Start, int Length)> Foods(string text, IReadOnlyList<string> names) =>
+        [.. Mentions(text, names).Where(m => !Verbs.Contains(text.Substring(m.Start, m.Length)))];
 
     /// <summary>Whole-word mentions of the names in <paramref name="text"/>, in order; longer names first where they overlap.</summary>
     private static List<(int Start, int Length)> Mentions(string text, IReadOnlyList<string> names)

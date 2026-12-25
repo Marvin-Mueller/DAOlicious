@@ -26,9 +26,9 @@
             {
                 <SwappedLine Index="index" Line="ing" Adapted="adapted" Why="WhyOf(flag)" />
             }
-            else if (LeftOut(flag))
+            else if (_leftOut.Contains(index))
             {
-                @* Adapted view: a line to leave out is left out, named behind the switch's summary. *@
+                @* Adapted view: a line to leave out is left out, named in the fold below. *@
             }
             else if (flag is null && IngredientMarks.Carried(Marks, Recipe.Flags, Homemade.ForLine(ing)?.RecipeId) is { Count: > 0 } carried)
             {
@@ -51,6 +51,7 @@
             }
         }
     </ul>
+    <LeftOutFold Foods="_leftOutFoods" Reasons="Flags" />
     @* Sheets of the hard-to-find lines (docs/features/hard-to-find.md), once per list. *@
     @foreach (var find in Recipe.Finds ?? [])
     {
@@ -85,7 +86,7 @@
 
     /// <summary>
     /// The adapted view is shown (also when a written version replaces <see cref="Adapted"/>): lines whose
-    /// only advice is to leave them out leave the list; the switch's summary names them on a tap.
+    /// only advice is to leave them out leave the list and are named in the fold below it.
     /// </summary>
     [Parameter] public bool AdaptedView { get; set; }
 
@@ -97,18 +98,23 @@
     // Split lines also when Marks gave up; kept apart, so the other lines still count as unmarked.
     private IReadOnlyList<FlaggedIngredientDto?> _splitMarks = [];
 
+    // By the rule the cooking mode and the shopping list use, on the text shown: a written version carries its own flags.
+    private HashSet<int> _leftOut = [];
+
+    private IReadOnlyList<LeftOutReason> _leftOutFoods = [];
+
     protected override void OnParametersSet()
     {
         _splits = SplitLines.Picked(Recipe, Audience.People, Audience.Guests);
         _splitMarks = SplitLines.Marks(Recipe, _splits);
         Marks = IngredientMarks.Match(Recipe.Ingredients, Recipe.Flags);
+        _leftOut = AdaptedView ? LeftOutLines.IndexesOf(Recipe, _splits.Keys) : [];
+        _leftOutFoods = LeftOutLines.ReasonsOf(Recipe.Ingredients, Marks, [.. _leftOut.Order().Select(i => Marks[i]).OfType<FlaggedIngredientDto>().Distinct()]);
     }
-
-    private bool LeftOut(FlaggedIngredientDto? flag) => AdaptedView && LeftOutLines.Applies(flag, Flags) && !_splits.ContainsKey(flag!);
 
     // The chip of a marked line opens reason, substitute and notes in the line's RecipeWhySheet
     // (rendered once in the traffic light).
-    private LineWhy.Target? WhyOf(FlaggedIngredientDto? flag) => flag is null ? null : new(Flags.IndexOf(flag), flag.DisplayName);
+    private LineWhy.Target? WhyOf(FlaggedIngredientDto? flag) => flag is null ? null : new(IngredientMarks.PositionOf(Flags, flag), flag.DisplayName);
 
     private RenderFragment? HomemadeLine(RecipeIngredientDto line) =>
         Homemade.ForLine(line) is not { } link || string.Equals(link.RecipeId, Recipe.Id, StringComparison.Ordinal) ? null : __builder =>

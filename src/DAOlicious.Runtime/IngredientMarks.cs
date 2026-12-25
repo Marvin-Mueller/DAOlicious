@@ -81,6 +81,30 @@ public static class IngredientMarks
         return open.Where(f => f.Via is null || once.Contains(f));
     }
 
+    /// <summary>
+    /// Whether two flags are about the same food. One evaluated for other people or read from a written
+    /// version is another object and can carry another substitute, so only the food counts.
+    /// </summary>
+    public static bool SameFood(FlaggedIngredientDto a, FlaggedIngredientDto b)
+    {
+        ArgumentNullException.ThrowIfNull(a);
+        ArgumentNullException.ThrowIfNull(b);
+        return a.Via == b.Via && string.Equals(a.CanonicalName ?? a.DisplayName, b.CanonicalName ?? b.DisplayName, StringComparison.OrdinalIgnoreCase);
+    }
+
+    /// <summary>
+    /// Position of the reason for <paramref name="flag"/> in <paramref name="reasons"/>, or -1: the very
+    /// flag first (a food listed twice has two), else the one for the same food (<see cref="SameFood"/>).
+    /// </summary>
+    public static int PositionOf(IReadOnlyList<FlaggedIngredientDto> reasons, FlaggedIngredientDto flag)
+    {
+        var own = Position(reasons, r => r == flag);
+        return own >= 0 ? own : Position(reasons, r => SameFood(r, flag));
+    }
+
+    private static int Position(IReadOnlyList<FlaggedIngredientDto> reasons, Func<FlaggedIngredientDto, bool> found) =>
+        reasons.Index().Where(r => found(r.Item)).Select(r => r.Index).FirstOrDefault(-1);
+
     /// <summary>The name <see cref="Match"/> compares a flag by.</summary>
     internal static string NameOf(FlaggedIngredientDto flag) => Normalize(flag.CanonicalName ?? flag.DisplayName);
 

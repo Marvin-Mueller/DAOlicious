@@ -92,24 +92,7 @@
                     }
                 }
                 <p class="cook-step__text">
-                    @foreach (var part in StepTimers.Split(screen.Text))
-                    {
-                        @if (part.Seconds is { } seconds)
-                        {
-                            <button type="button" class="timer-chip" data-timer="@seconds"
-                                    data-label="@T["Cook.Timer.Label", screen.Step, part.Text]"
-                                    data-step-no="@screen.Step" aria-label="@T["Cook.Timer.SetTo", part.Text]"><Icon Name="clock" />@part.Text</button>
-                        }
-                        else if (Adapted is not null || LeftOut.Count > 0)
-                        {
-                            <AdaptedText Segments="AdaptedRecipe.MarkStep(Device.Step(part.Text), Adapted, LeftOut, _lineNames)" InStep="true" />
-                        }
-                        else
-                        {
-                            @* Oven temperatures and amounts in the device's measures (ADR 0080). *@
-                            @Device.Step(part.Text)
-                        }
-                    }
+                    <StepText Text="@Device.Step(screen.Text)" Number="screen.Step" Adapted="Adapted" LeftOut="LeftOut" LineNames="_lineNames" TimerLabel="@(time => T["Cook.Timer.SetTo", time])" />
                 </p>
                 @(StepExtras is null ? null : StepExtras(screen))
                 @if (screen.Note is { } note)

@@ -1,0 +1,56 @@
+@using DAOlicious.Data
+@using DAOlicious.Web.Recipes
+
+@* A step's text on the recipe page and in the cooking mode. Substitutes follow their original; a left-out
+   line goes from the step where it reads cleanly and is struck through where it must stay, until a written
+   version replaces the text. Marked on the whole text first, so leaving out still sees every sentence;
+   then times become chips. *@
+@foreach (var segment in _segments)
+{
+    @if (segment.Substitute is not null || segment.LeftOut)
+    {
+        <AdaptedText Segments="[segment]" InStep="true" />
+    }
+    else
+    {
+        @foreach (var part in StepTimers.Split(segment.Text))
+        {
+            @if (part.Seconds is not null)
+            {
+                <button type="button" class="timer-chip" data-timer="@part.Seconds" data-label="@T["Cook.Timer.Label", Number, part.Text]"
+                        data-step-no="@Number" aria-label="@TimerLabel(part.Text)"><Icon Name="clock" />@part.Text</button>
+            }
+            else
+            {
+                @part.Text
+            }
+        }
+    }
+}
+
+@code {
+    /// <summary>The text as shown, already in the device's measures (ADR 0080).</summary>
+    [Parameter, EditorRequired] public string Text { get; set; } = "";
+
+    /// <summary>The step's number, from 1.</summary>
+    [Parameter, EditorRequired] public int Number { get; set; }
+
+    /// <summary>The adapted view when it is shown (ADR 0034); null = the original text.</summary>
+    [Parameter] public AdaptedRecipe? Adapted { get; set; }
+
+    /// <summary>Names of the lines the adapted view leaves out; empty = none or the original.</summary>
+    [Parameter] public IReadOnlyList<string> LeftOut { get; set; } = [];
+
+    /// <summary>Names of every line of the recipe (<see cref="AdaptedRecipe.LineNames"/>).</summary>
+    [Parameter, EditorRequired] public IReadOnlyList<string> LineNames { get; set; } = [];
+
+    /// <summary>What a tap on a time does, as the button says it.</summary>
+    [Parameter, EditorRequired] public Func<string, string> TimerLabel { get; set; } = time => time;
+
+    private IReadOnlyList<AdaptedSegment> _segments = [];
+
+    protected override void OnParametersSet() =>
+        _segments = Adapted is not null || LeftOut.Count > 0
+            ? AdaptedRecipe.MarkStep(Text, Adapted, LeftOut, LineNames)
+            : [new AdaptedSegment(Text)];
+}
