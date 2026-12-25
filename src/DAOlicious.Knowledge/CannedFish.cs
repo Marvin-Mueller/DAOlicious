@@ -52,7 +52,8 @@ internal static partial class CannedFish
         var isAllOfThem = tokens.Take(pack).Reverse().TakeWhile(t => !Stop().IsMatch(t)).Any(t => Each().IsMatch(t));
         if (isAllOfThem)
         {
-            return tokens.Find(t => IsWord(t) && named(t) == Named.Fish);
+            var each = FoodBehind(tokens, pack + 1, named) is { } first ? tokens[first..OwnAmount(tokens, first)] : tokens;
+            return each.Find(t => IsWord(t) && named(t) == Named.Fish);
         }
 
         // "aus der Dose" is said of the food in front, "1 Dose" of the one behind.
@@ -95,7 +96,8 @@ internal static partial class CannedFish
 
     /// <summary>
     /// Where the food in the pack is named behind it, or null. A bracket without a food tells of the pack ("1 Dose (150 g,
-    /// abgetropft) Lachs"), one with a fish of what is in it ("1 Dose Filets (Lachs)").
+    /// abgetropft) Lachs"), one with a fish of what is in it ("1 Dose Filets (Lachs)"). What the food lies in is not the
+    /// food ("1 Dose in Öl eingelegte Forelle").
     /// </summary>
     private static int? FoodBehind(List<string> tokens, int from, Func<string, Named> named)
     {
@@ -111,6 +113,10 @@ internal static partial class CannedFish
 
                 i = end;
             }
+            else if (EndOfMedium(tokens, i, named) is { } medium)
+            {
+                i = medium;
+            }
             else if (Stop().IsMatch(tokens[i]))
             {
                 return null;
@@ -122,6 +128,59 @@ internal static partial class CannedFish
         }
 
         return null;
+    }
+
+    /// <summary>
+    /// The last word of "in Öl eingelegte", "mit Kräutern marinierter" or "in Olivenöl" at <paramref name="at"/>, or null.
+    /// Without a word like "eingelegte" only a food directly behind the "in" is what the fish lies in: in "in Stücken
+    /// Tomaten" it is the content.
+    /// </summary>
+    private static int? EndOfMedium(List<string> tokens, int at, Func<string, Named> named)
+    {
+        var isIn = Medium().IsMatch(tokens[at]);
+        if (!isIn && !Company().IsMatch(tokens[at]))
+        {
+            return null;
+        }
+
+        var noun = tokens.FindIndex(at + 1, t => IsWord(t) && (char.IsUpper(t[0]) || NamesFood(t, named)));
+        if (noun < 0 || tokens[at..noun].Exists(t => t != tokens[at] && Stop().IsMatch(t)))
+        {
+            return null;
+        }
+
+        for (var i = noun + 1; i < tokens.Count && (IsWord(tokens[i]) || tokens[i] == ","); i++)
+        {
+            if (Kept().IsMatch(tokens[i]))
+            {
+                return i;
+            }
+        }
+
+        return isIn && NamesFood(tokens[noun], named) ? noun : null;
+    }
+
+    /// <summary>Where the foods of a "je 1 Dose" end: at the next food with an amount of its own or a fresh one.</summary>
+    private static int OwnAmount(List<string> tokens, int from)
+    {
+        var depth = 0;
+        for (var i = from + 1; i < tokens.Count; i++)
+        {
+            depth += tokens[i] switch
+            {
+                "(" or "[" => 1,
+                ")" or "]" => -1,
+                _ => 0,
+            };
+            // The "5" of "1,5 kg" is no new amount.
+            var isAmount = char.IsDigit(tokens[i][0]) && Stop().IsMatch(tokens[i - 1]) && !char.IsDigit(tokens[i - 2][0]);
+            if (depth == 0 && (isAmount || OnItsOwn().IsMatch(tokens[i])))
+            {
+                return i;
+            }
+        }
+
+        return tokens.Count;
     }
 
     /// <summary>
@@ -280,6 +339,10 @@ internal static partial class CannedFish
 
     [GeneratedRegex("^(?:in|im)$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex Medium();
+
+    /// <summary>"eingelegte", "eingekochter", "marinierten", "haltbar gemachte" in front of a food.</summary>
+    [GeneratedRegex(@"^\p{L}*(?:ge\p{L}+(?:t|en)|iert)e[nmrs]?$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex Kept();
 
     [GeneratedRegex("^mit$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex Company();
