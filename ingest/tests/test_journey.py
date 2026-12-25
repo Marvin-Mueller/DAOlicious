@@ -76,6 +76,30 @@ def test_sync_stores_once_for_the_reserved_household_only(
     assert {r[0] for r in conn.execute("SELECT origin FROM recipes")} == {"journey"}
 
 
+def test_borderline_roles_are_judged_like_an_import(
+    conn: sqlite3.Connection, two: dict[str, dict[str, Any]], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    judge = object()
+    made: list[object] = []
+    used: list[object] = []
+    build = journey.build_recipe_dict
+
+    def make() -> Any:
+        made.append(judge)
+        return judge
+
+    def spy(url: str, rid: str, raw: dict[str, Any], classifier: Any) -> dict[str, Any]:
+        used.append(classifier)
+        return build(url, rid, raw)
+
+    monkeypatch.setattr(journey, "build_recipe_dict", spy)
+    journey.sync(conn, now=NOW, score_many=_score, recipes=two, make_classifier=make)
+    journey.sync(conn, now=NOW, score_many=_score, recipes=two, make_classifier=make)
+
+    assert used == [judge, judge]
+    assert made == [judge]  # nothing to write, nobody asked
+
+
 def test_a_changed_text_is_written_again(
     conn: sqlite3.Connection, two: dict[str, dict[str, Any]]
 ) -> None:
