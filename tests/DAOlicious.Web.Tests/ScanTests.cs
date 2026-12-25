@@ -120,7 +120,7 @@ public sealed partial class ScanTests : IDisposable
         Assert.Equal("/scan?problem=empty", await SendTextAsync("  "));
         Assert.Equal("/scan?problem=link", await SendTextAsync("http://localhost/rezept"));
         Assert.StartsWith("/import?url=", await SendTextAsync("https://www.instagram.com/p/abc/"), StringComparison.Ordinal);
-        Assert.Equal("/", await SendTextAsync("Suppe\n1 Karotte\nAlles weich kochen."));
+        Assert.StartsWith("/import/status/", await SendTextAsync("Suppe\n1 Karotte\nAlles weich kochen."), StringComparison.Ordinal);
     }
 
     private async Task<HttpResponseMessage> AddWordsAsync(string words) =>
@@ -133,8 +133,8 @@ public sealed partial class ScanTests : IDisposable
     {
         var answer = await AddWordsAsync(words);
         Assert.Equal(HttpStatusCode.Redirect, answer.StatusCode);
-        Assert.Equal("/", new Uri(answer.Headers.Location!.OriginalString, UriKind.RelativeOrAbsolute) is { IsAbsoluteUri: true } u ? u.AbsolutePath : answer.Headers.Location.OriginalString);
-        _ = Assert.Single(Jobs.Recent(5));
+        var job = Assert.Single(Jobs.Recent(5));
+        Assert.EndsWith(ImportActivity.StatusHref(job.Id), answer.Headers.Location!.OriginalString, StringComparison.Ordinal);
     }
 
     [Theory]

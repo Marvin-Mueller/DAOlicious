@@ -283,7 +283,9 @@ Playwright with `forcedColors: 'active'` (`e2e/tests/forced-colors.spec.ts`).
 |---|---|---|
 | Top bar | `Layout/MainLayout.razor` | logo, "?" for help and feedback (`.topbar__help`, `/help`); from 768px also the navigation. Below 48rem a sub-page (a `.back-link` in the page) shows neither "?" nor the profile button: its bar holds the back button and the compact title only (`css/shell.css`); `/design` and the recipe's own bar are exempt. Help and settings (`/help`, `/profile/…`) also have no tab bar on phones (`.tabbar--sub`), the rail stays; their back button leads to the page they were opened from |
 | Bottom tab bar | `Layout/NavMenu.razor`, `css/shell.css`, `js/shell.js` | places only (recipes, week, shopping, eating out, diary), max. 5 tabs (full again). On phones it shrinks to one round button with the active place while scrolling down a long page (only where a tab is active); it opens again near where it shrank, near the top of the page, or on a tap. From 48rem the same nav is a glass rail on the left (`--rail-w`), the page beside it. Household and settings are the round button with the signed-in person's initial at the top right (`.topbar__me`), help the "?" next to it (ADR 0025 addendum 2); both only on tab pages on phones (see "Top bar") |
-| Scan button | `.scan-btn` in `Layout/NavMenu.razor`, `css/scan-any.css` | the one way in to everything with a camera, a photo or the clipboard, and to a new recipe (ADR 0095): a plus inside viewfinder corners (`scan-plus`, drawn in `Icon.razor`), round glass, as high as the tab bar and to its right, at the foot of the rail from 48rem, above the bar with larger text or below 360 px; gives way to the recipe page's action dock and the opened search |
+| Scan button | `<ScanButton>`, `css/scan-any.css`, `css/import-activity.css` | the one way in to everything with a camera, a photo or the clipboard, and to a new recipe (ADR 0095): a plus inside viewfinder corners (`scan-plus`, drawn in `Icon.razor`), round glass, as high as the tab bar and to its right, at the foot of the rail from 48rem, above the bar with larger text or below 360 px; gives way to the recipe page's action dock and the opened search. While a recipe is added it carries a ring and leads back to it; a read recipe to check or a failure leaves a dot until it was opened |
+| Recipe taking shape | `<RecipeForming>`, `css/import-activity.css`, `js/import-activity.js` | the page of an import (`/import/status/…`): photo, title and ingredients as they become known, the rest as `<LoadingShape>`; opens the recipe by itself |
+| Import has ended | `<ImportEnded>` in `MainLayout` | toast with photo, title and "Ansehen", once on every device that showed the import running; nobody is taken away from their page |
 | Action dock | `<RecipeSectionDock>` (its items come from the page's chrome, `RecipeChrome`), `.section-dock` (`__item`, `__cook`, `__list`, `__list--done`; `css/section-dock.css`) | the recipe page's three next steps on one floating glass pill (inset `--dock-lift`, height `--dock-h`), on every width: Kochen in ink, Einplanen opens the plan sheet (`<PlanRecipe>`), Liste submits the page's shopping form through the `form` attribute and turns into a green check once the recipe is on the list. On phones the tab bar slides away for it; on wide screens it floats right of the rail. The page gets bottom padding for it, so it never covers the last lines |
 | Page title | `.page-header`, `.page-title`, `.page-subtitle` | every main page, exactly one h1 |
 | Section | `.section`, `.section__title` | structure within a page |
@@ -420,6 +422,12 @@ Motion answers something the person just did or where they are going; it never d
   (`js/count-roll.js`; the number stands in the element's first text). A loading placeholder
   (`<LoadingShape>`, a photo on its way) breathes slowly while it waits: the one loop allowed,
   it ends with the content.
+- **Yes, a recipe taking shape** (`<RecipeForming>`, `css/import-activity.css`): what the import
+  finds out arrives once, in the order it is known: the photo sharpens out of a blur, the title
+  and the ingredient lines glide in one after another. Going on shrinks the card into the round
+  button (type `stow`), whose ring runs until the import has ended, closes and becomes a tick; the
+  message grows out of the button. A tap on the ring opens the card again (`unstow`), and the
+  finished recipe takes its place (`land`). The ring says that something runs, never how far it is.
 - **Yes, navigation:** a page answers the way the person moves, like a native app.
   Going deeper (list to recipe, recipe to cooking mode) slides the new page in from the
   right over the old one, which drifts 28 % left and dims; back does the reverse. Sheets rise
@@ -440,7 +448,7 @@ Motion answers something the person just did or where they are going; it never d
 - **Yes, scrolling:** a scroll-linked effect is allowed where it says where you are, e.g. a
   recipe photo that gives way to the title while the bar turns to glass. Never on text the
   person is reading.
-- **No:** fly-ins or staggered lists on page load, loops, decorative parallax, a slide on a
+- **No:** fly-ins or staggered lists on page load (the forming recipe above is the one exception), loops, decorative parallax, a slide on a
   tab change (tabs are places: only a short cross-fade), motion when only the same page
   updates (forms, search while typing, "Heute für"), a cross-fade of the whole page (text ghosts).
 - **Curves:** something that arrives takes `--ease-enter` (fast, then settles), the same thing
@@ -837,7 +845,9 @@ so **the assessment is the heart of the UI**:
      The guardrail in the CI checks this.
    - `wwwroot/js/app.js` keeps the scroll position when you stay on the same page.
      It shows a subtle waiting state and prevents double submission.
-   - The status page refreshes without reloading (`data-autorefresh`, no meta refresh).
+   - The status page refreshes without reloading (`data-autorefresh`, no meta refresh); while a
+     recipe is added it asks first and renders again only when there is more to see
+     (`js/import-activity.js`).
    - Feedback after an action appears as a notice at the bottom (`<Notice Toast>`), because
      the top of the page is often out of view then.
    - Fonts are preloaded. Page moves inside the app follow "Motion" (ADR 0077): they

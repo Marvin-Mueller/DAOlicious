@@ -1,0 +1,133 @@
+using DAOlicious.Web.Components.UI;
+using DAOlicious.Web.Household;
+using Microsoft.AspNetCore.Http.HttpResults;
+
+namespace DAOlicious.Web.Import;
+
+/// <summary>What the round button beside the tabs says about the household's imports.</summary>
+public enum ImportActivityState
+{
+    /// <summary>Nothing runs and nothing waits to be looked at.</summary>
+    None = 0,
+
+    /// <summary>A recipe is being added.</summary>
+    Adding = 1,
+
+    /// <summary>A recipe was read and waits to be checked.</summary>
+    Check = 2,
+
+    /// <summary>An import failed and nobody has looked at it yet.</summary>
+    Failed = 3,
+}
+
+/// <summary>The state of a job for the page that waits for it (<c>js/import-activity.js</c>).</summary>
+/// <param name="Stage">Changes whenever the page has something new to show.</param>
+/// <param name="Done">The job has ended.</param>
+public sealed record ImportStage(string Stage, bool Done);
+
+/// <summary>
+/// The household's background imports, most urgent first: one still running, then one that failed or
+/// waits to be checked. The round button shows it on every page (<c>ScanButton.razor</c>) and leads to
+/// the job's status page; when a job ends, <c>ImportEnded.razor</c> says so once on each device that showed it.
+/// </summary>
+/// <param name="State">What the button shows.</param>
+/// <param name="Job">The import it is about.</param>
+public sealed record ImportActivity(ImportActivityState State, ImportJob? Job)
+{
+    /// <summary>Where the script asks while something runs.</summary>
+    public const string Path = "/import/activity";
+
+    private const string Cookie = "dao-adding";
+    private const int Looked = 50;
+    private const int Remembered = 5;
+
+    /// <summary>The status page of a job.</summary>
+    public static string StatusHref(Guid job) => $"/import/status/{job}";
+
+    /// <summary>What <paramref name="household"/>'s imports are doing.</summary>
+    public static ImportActivity Of(IImportJobScheduler jobs, string household)
+    {
+        ArgumentNullException.ThrowIfNull(jobs);
+        var mine = Mine(jobs, household);
+        if (mine.Find(static j => !j.IsFinished) is { } running)
+        {
+            return new ImportActivity(ImportActivityState.Adding, running);
+        }
+
+        // An added recipe needs nothing more: it is in the list, and the message said so.
+        var waiting = mine.Find(static j => !j.Seen && (j.State == ImportJobState.Failed || j.Kind == ImportJobKind.ExtractDraft));
+        return waiting is null ? new ImportActivity(ImportActivityState.None, null)
+            : new ImportActivity(waiting.State == ImportJobState.Failed ? ImportActivityState.Failed : ImportActivityState.Check, waiting);
+    }
+
+    /// <summary>
+    /// The import that has ended since this device last showed it running, once; null = none.
+    /// The device remembers what it showed in a cookie, so in a household with several phones each
+    /// one that was waiting is told. The cookie also keeps pages stored by the service worker from
+    /// showing an old button (<see cref="Pwa.DeviceLook"/>).
+    /// </summary>
+    public static ImportJob? TakeEnded(IImportJobScheduler jobs, HttpContext ctx)
+    {
+        ArgumentNullException.ThrowIfNull(jobs);
+        ArgumentNullException.ThrowIfNull(ctx);
+        var mine = Mine(jobs, ctx.RequestServices.CurrentHousehold().Id);
+        var before = ctx.Request.Cookies[Cookie] ?? string.Empty;
+        var shown = before.Split('.', StringSplitOptions.RemoveEmptyEntries).ToHashSet(StringComparer.Ordinal);
+        var ended = mine.Find(j => j is { IsFinished: true, Seen: false } && shown.Contains(Key(j)));
+
+        // Others that ended meanwhile wait for the next page: one message at a time.
+        var after = string.Join('.', mine.Where(j => j != ended && (!j.IsFinished || (!j.Seen && shown.Contains(Key(j))))).Take(Remembered).Select(Key));
+        if (!string.Equals(before, after, StringComparison.Ordinal))
+        {
+            Security.PreferenceCookie.Append(ctx, Cookie, after, after.Length == 0 ? TimeSpan.Zero : TimeSpan.FromDays(1));
+        }
+
+        return ended;
+    }
+
+    private static string Key(ImportJob job) => job.Id.ToString("N");
+
+    private static List<ImportJob> Mine(IImportJobScheduler jobs, string household) =>
+        [.. jobs.Recent(Looked).Where(j => j.AddsRecipe && j.IsFor(household))];
+
+    /// <summary>The person opened the draft a job read, by whichever way: nothing to tell any more.</summary>
+    public static void SeeDraft(IImportJobScheduler jobs, string draftId)
+    {
+        ArgumentNullException.ThrowIfNull(jobs);
+        foreach (var job in jobs.Recent(Looked).Where(j => j.Kind == ImportJobKind.ExtractDraft && string.Equals(j.DraftId, draftId, StringComparison.Ordinal)))
+        {
+            jobs.MarkSeen(job.Id);
+        }
+    }
+
+    /// <summary>What a page waiting for <paramref name="job"/> compares.</summary>
+    public static ImportStage StageOf(ImportJob job)
+    {
+        ArgumentNullException.ThrowIfNull(job);
+        var known = job.Sketch is { } sketch ? (sketch.Title is null ? 0 : 1) + (sketch.Image is null ? 0 : 2) + (sketch.Ingredients is null ? 0 : 4) : 0;
+        return new ImportStage($"{job.State}-{known}", job.IsFinished);
+    }
+}
+
+/// <summary>The two questions the pages ask while an import runs.</summary>
+public static class ImportActivityEndpoints
+{
+    /// <summary>Maps the routes.</summary>
+    public static IEndpointRouteBuilder MapImportActivity(this IEndpointRouteBuilder app)
+    {
+        // The button as it is now and, once, the message that an import has ended.
+        _ = app.MapGet(ImportActivity.Path, static (HttpContext ctx) =>
+        {
+            ctx.Response.Headers.CacheControl = "no-store";
+            return new RazorComponentResult<ImportNow>();
+        });
+        _ = app.MapGet(ImportActivity.Path + "/{id:guid}", static Results<JsonHttpResult<ImportStage>, NotFound> (Guid id, HttpContext ctx, IImportJobScheduler jobs) =>
+        {
+            ctx.Response.Headers.CacheControl = "no-store";
+            return jobs.Find(id) is { } job && job.IsFor(ctx.RequestServices.CurrentHousehold().Id)
+                ? TypedResults.Json(ImportActivity.StageOf(job))
+                : TypedResults.NotFound();
+        });
+        return app;
+    }
+}

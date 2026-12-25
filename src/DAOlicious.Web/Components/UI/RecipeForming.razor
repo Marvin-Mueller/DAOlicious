@@ -1,0 +1,47 @@
+@using DAOlicious.Web.Import
+@* A recipe taking shape while it is being added: what is known stands in its place, the rest is
+   still a placeholder. Nothing here counts or estimates. css/import-activity.css lets each part
+   arrive once, js/page-motion.js shrinks the card into the round button when the person goes on. *@
+<div class="forming" data-forming>
+    @if (Sketch?.Image is { } image)
+    {
+        <div class="forming__frame" data-forming-photo><img src="@image" alt="" class="forming__photo" /></div>
+    }
+    else
+    {
+        <div class="forming__frame forming__frame--wait" aria-hidden="true"></div>
+    }
+    @if (Sketch?.Title is { Length: > 0 } title)
+    {
+        <h1 class="page-title forming__title">@title</h1>
+    }
+    else
+    {
+        <h1 class="page-title">@Fallback</h1>
+    }
+    <p class="forming__state" role="status">@State</p>
+    @if (Sketch?.Ingredients is { Count: > 0 } lines)
+    {
+        <ul class="forming__lines">
+            @foreach (var (index, line) in lines.Index())
+            {
+                <li style="--i: @Math.Min(index, 14)">@line</li>
+            }
+        </ul>
+    }
+    else
+    {
+        <LoadingShape Shape="lines" Count="4" />
+    }
+</div>
+
+@code {
+    /// <summary>What is known so far.</summary>
+    [Parameter] public ImportSketch? Sketch { get; set; }
+
+    /// <summary>The heading while no title is known.</summary>
+    [Parameter, EditorRequired] public string Fallback { get; set; } = "";
+
+    /// <summary>What is happening.</summary>
+    [Parameter, EditorRequired] public string State { get; set; } = "";
+}

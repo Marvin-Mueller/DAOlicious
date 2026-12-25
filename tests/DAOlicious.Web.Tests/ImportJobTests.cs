@@ -435,7 +435,7 @@ public sealed class ImportStatusPageTests
     }
 
     [Fact]
-    public async Task RunningJob_ShowsProgressAndAutoRefreshes_ThenRedirectsToRecipe()
+    public async Task RunningJob_ShowsTheRecipeTakingShape_ThenRedirectsToRecipe()
     {
         var importer = new BlockingImporter();
         await using var factory = new ImportTestFactory(importer);
@@ -446,8 +446,14 @@ public sealed class ImportStatusPageTests
         _ = await WaitForStateAsync(jobs, job.Id, ImportJobState.Running);
 
         var running = await client.GetStringAsync(new Uri($"/import/status/{job.Id}", UriKind.Relative));
-        Assert.Contains("data-autorefresh=\"2000\"", running, StringComparison.Ordinal);
-        Assert.Contains("Rezept wird geladen und bewertet", running, StringComparison.Ordinal);
+        Assert.Contains($"data-forming-job=\"{job.Id}\"", running, StringComparison.Ordinal);
+        Assert.Contains("Wird hinzugefügt", System.Net.WebUtility.HtmlDecode(running), StringComparison.Ordinal);
+
+        // What the import has read so far stands on the page.
+        jobs.Sketch(job.Id, new ImportSketch("Zitronenreis", Ingredients: ["200 g Reis"]));
+        var known = await client.GetStringAsync(new Uri($"/import/status/{job.Id}", UriKind.Relative));
+        Assert.Contains("Zitronenreis", known, StringComparison.Ordinal);
+        Assert.Contains("200 g Reis", known, StringComparison.Ordinal);
 
         importer.Release(ImportOutcome.Success("ok"));
         _ = await WaitForStateAsync(jobs, job.Id, ImportJobState.Succeeded);

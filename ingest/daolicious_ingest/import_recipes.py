@@ -8,9 +8,11 @@ web app (``python -m daolicious_ingest.import_recipes``) keep working unchanged.
 from __future__ import annotations
 
 import argparse
+import json
 import sys
 from datetime import UTC, datetime
 from pathlib import Path
+from typing import Any
 
 from daolicious_ingest import coverage, homemade
 from daolicious_ingest.importer import ImportResult, error_code, import_many, import_url
@@ -76,6 +78,18 @@ def _print_progress(index: int, total: int, url: str) -> None:
     progress indicator.  Flushing matters: stdout is a pipe, not a TTY.
     """
     print(f"Progress: {index}/{total} {url}", flush=True)
+
+
+def _print_found(recipe: dict[str, Any]) -> None:
+    """Print the recipe a page holds, so whoever waits in the web app sees it already.
+
+    Format: ``Found: {"title": ..., "ingredients": [...]}`` (``ImportSketch.cs``).
+    """
+    found = {
+        "title": str(recipe["title"])[:200],
+        "ingredients": [str(line)[:200] for line in recipe["ingredients"][:60]],
+    }
+    print("Found: " + json.dumps(found), flush=True)
 
 
 def _print_results(results: list[ImportResult]) -> None:
@@ -220,6 +234,7 @@ def main() -> None:
         delay_s=args.delay,
         progress_fn=_print_progress,
         household=args.household,
+        found_fn=_print_found if len(all_urls) == 1 else None,
     )
 
     _print_results(results)

@@ -109,6 +109,7 @@ def import_url(  # noqa: PLR0913 -- all parameters are distinct injection points
     image_fetch_fn: Callable[[str], bytes] | None = None,
     role_classifier: RoleClassifier | None = None,
     translator: translation.RecipeTranslator | None = None,
+    found_fn: Callable[[dict[str, Any]], None] | None = None,
 ) -> dict[str, Any]:
     """Validate, scrape, score, and persist a single recipe URL (any website).
 
@@ -146,6 +147,8 @@ def import_url(  # noqa: PLR0913 -- all parameters are distinct injection points
     translator:
         Translates the stored recipe (``translate_recipes``), and a page in another language
         into German before rating (``to_german``); never fails the import.
+    found_fn:
+        Gets the scraped recipe as soon as the page was read, before translation and rating.
 
     Returns
     -------
@@ -177,7 +180,10 @@ def import_url(  # noqa: PLR0913 -- all parameters are distinct injection points
     effective_translator = translation.resolve(translator, db_path)
 
     # A page in another language is rated and stored in German with metric measures (ADR 0080).
-    raw_recipe = translation.to_german(effective_scrape(url), effective_translator)
+    scraped = effective_scrape(url)
+    if found_fn is not None:
+        found_fn(scraped)
+    raw_recipe = translation.to_german(scraped, effective_translator)
     recipe_dict = build_recipe_dict(url, recipe_id, raw_recipe, effective_classifier)
     enriched = effective_score(recipe_dict)
 
@@ -246,6 +252,7 @@ def import_many(  # noqa: PLR0913 -- 9 parameters are all distinct injection poi
     role_classifier: RoleClassifier | None = None,
     translator: translation.RecipeTranslator | None = None,
     household: str | None = HOME_HOUSEHOLD,
+    found_fn: Callable[[dict[str, Any]], None] | None = None,
 ) -> list[ImportResult]:
     """Import multiple recipe URLs, collecting errors per URL.
 
@@ -279,6 +286,8 @@ def import_many(  # noqa: PLR0913 -- 9 parameters are all distinct injection poi
         Forwarded to ``import_url``; resolved once for the whole batch.
     translator:
         Forwarded to ``import_url``; resolved once for the whole batch.
+    found_fn:
+        Forwarded to ``import_url``.
 
     Returns
     -------
@@ -317,6 +326,7 @@ def import_many(  # noqa: PLR0913 -- 9 parameters are all distinct injection poi
                 score_fn=score_fn,
                 role_classifier=effective_classifier,
                 translator=effective_translator,
+                found_fn=found_fn,
                 household=household,
             )
             results.append(_ok_result(url, enriched))

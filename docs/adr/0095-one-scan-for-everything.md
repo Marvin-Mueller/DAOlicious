@@ -51,6 +51,14 @@ there. So one tap leads to a page with all three, the camera already running.
 8. **The clipboard is read without a tap only where the browser has granted it** (Chromium's
    `clipboard-read`). Then only a link or text that is plainly a recipe is shown; anything else that
    was copied is ignored and not sent anywhere. Safari and Firefox have no such permission.
+9. **Waiting is a choice nobody has to make.** After "Add" the page of the import shows the recipe
+   taking shape: first what the look at the link already found, then what the import reads
+   (`Found:` line of `import_recipes.py`, before translation and rating). Whoever stays gets the
+   recipe opened; whoever goes on sees a ring around the round button on every page, which leads back,
+   and a message when it is there. The message is shown once per device that was waiting (cookie
+   `dao-adding`), not once per household: two phones must not take it from each other. A failure and a
+   draft to check stay on the button until they were opened. This replaces the chip on the recipe list
+   (addendum of ADR 0011). Pages ask every two seconds, only while something runs and they are in view.
 
 ## Consequences
 - The photo stays a day in the scan folder, for the correction. `DraftCleanup` then deletes it, at
