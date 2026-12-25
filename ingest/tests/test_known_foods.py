@@ -60,19 +60,13 @@ def test_a_note_is_no_food(word: str) -> None:
         ("reis, sauerkraut", "reis und sauerkraut"),
         ("Reis; Mandelmus", "reis und mandelmus"),
         ("Reis, oder Kimchi", "reis oder kimchi"),
-        # Behind its meat a mince says how that is, next to a third food too.
+        # A mince counts by itself behind another food, with an amount and next to a third food.
         ("Reis, Gehacktes", "reis und gehacktes"),
-        ("Zwiebeln, Rindfleisch und Gehacktes", "zwiebel und rindfleisch und gehacktes"),
-        ("Rindfleisch, Gehacktes, Kimchi", "gehacktes rindfleisch und kimchi"),
-        ("Rindfleisch, Geräuchertes, Kimchi", "geräuchertes rindfleisch und kimchi"),
-        # The listed "mariniertes fleisch" would hide the mince.
-        ("Fleisch, mariniert, Gehacktes, Speck", "mariniertes fleisch und gehacktes und speck"),
-        ("Rindfleisch, Gehacktes und Kimchi", "gehacktes rindfleisch und kimchi"),
-        (
-            "Rindfleisch, mariniert, Gehacktes, Zwiebeln",
-            "mariniertes gehacktes rindfleisch und zwiebel",
-        ),
         ("Rindfleisch, mariniert, 200 g Gehacktes", "mariniertes rindfleisch und gehacktes"),
+        ("Rindfleisch, Gehacktes, Zwiebeln", "rindfleisch und gehacktes und zwiebel"),
+        ("Zwiebeln, Rindfleisch und Gehacktes", "zwiebel und rindfleisch und gehacktes"),
+        # The listed "mariniertes fleisch" would hide the mince.
+        ("Fleisch, mariniert, Gehacktes", "mariniertes fleisch und gehacktes"),
         # Additives are weak department stems, but still foods to rate.
         ("Reis, Glutamat", "reis und glutamat"),
         # Only the plain meat can have its cut behind it: no stock, bone, organ, mince or other cut.

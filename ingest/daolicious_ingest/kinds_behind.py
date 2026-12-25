@@ -85,8 +85,8 @@ def without_cut_behind_meat(text: str) -> str:
 def says_how_kept(meat: str, piece: str) -> bool:
     """Whether *piece* names how the *meat* in front is kept: "Rindfleisch, Gehacktes".
 
-    Minced or smoked meat is an entry of its own on the histamine list, which neither word alone
-    finds. The two stay apart when the meat would not take the word up.
+    Minced meat is an entry of its own on the histamine list, which neither word alone finds, so
+    such a piece does not make the line a list of two foods.
     """
     kept = kept_meat(f"{meat}, {piece}") if _KEPT_AS_NOUN_RE.fullmatch(piece) else None
     return kept is not None and kept != kept_meat(meat)
