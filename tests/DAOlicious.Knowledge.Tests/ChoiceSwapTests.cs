@@ -79,7 +79,8 @@ public class ChoiceSwapTests
 
     [Theory]
     [InlineData("rotwein oder saft von 1 zitrone", "Rotwein oder Saft von 1 Zitrone", "Rotwein", "Saft von 1 zitrone")]
-    [InlineData("rotwein oder saft von etwa 1 zitrone", "Rotwein oder Saft von etwa 1 Zitrone", "Rotwein", "Saft von etwa 1 zitrone")]
+    [InlineData("milch oder mus aus 50 bis 60 mandeln", "Milch oder Mus aus 50 bis 60 Mandeln", "Milch", "Mus aus 50 bis 60 mandeln")]
+    [InlineData("lachs oder creme aus etwa 20 cashewkernen", "Lachs oder Creme aus etwa 20 Cashewkernen", "Lachs", "Creme aus etwa 20 cashewkernen")]
     [InlineData("lachs oder haxe vom kalb", "Lachs oder Haxe vom Kalb", "Lachs", "Haxe vom kalb")]
     [InlineData("milch oder drink aus hafer", "Milch oder Drink aus Hafer", "Milch", "Drink aus hafer")]
     public void FoodNamedByWhatItIsMadeOf_StaysAPick(string canonical, string raw, params string[] picks) =>
