@@ -6,7 +6,7 @@ namespace DAOlicious.Knowledge.Tests;
 /// <summary>Everyday names of fresh cuts take the entry of their animal, and what the line says about keeping them still counts.</summary>
 public sealed class MeatCutNameTests
 {
-    // Every entry has a class or category of its own where a test has to tell them apart; made up, not the list's.
+    /// <summary>Made-up classes, only different where a test has to tell the entries apart.</summary>
     private const string SighiFixture = """
         [
           { "name": "Rindfleisch", "canonical_name": "rindfleisch frisch", "category": "MeatEggs", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": true },
