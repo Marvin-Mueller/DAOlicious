@@ -1,4 +1,4 @@
-import { test, expect, expectNoHorizontalScroll, afterPost } from './fixtures';
+import { test, expect, expectNoHorizontalScroll, afterPost, unfoldTrip } from './fixtures';
 
 // Runs against the second household of scripts/e2e.sh, which starts without favourite
 // markets (project "handy-fresh"). With the Migros chips chosen on this device, the shopping
@@ -13,8 +13,9 @@ test('Market suggestion: without favourites the chosen chain is suggested and be
   await context.addCookies([{ name: 'maerkte-ketten', value: 'migros', url: baseURL! }]);
 
   await page.goto('/shopping');
-  // The first suggestion is the card on top, a tap opens all of them.
-  await page.locator('.shop-market-card').click();
+  // The first suggestion stands in the top line, "+" below it opens all of them.
+  await unfoldTrip(page);
+  await page.getByRole('button', { name: 'Andere Märkte' }).click();
   const section = page.locator('#shop-markets');
   await expect(section.getByText('Aus deinen Ketten in der Nähe.')).toBeVisible();
   await expect(section.locator('.market__name')).toHaveText([market, 'Migros Demoweg']);
@@ -22,8 +23,9 @@ test('Market suggestion: without favourites the chosen chain is suggested and be
 
   // Shop at the first suggestion: the trip starts there and the hint is gone.
   await afterPost(page, () => section.getByRole('button', { name: new RegExp(`einkaufen \\(${market}\\)`) }).click());
-  await expect(page.getByRole('button', { name: 'Nicht mehr hier' })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Lieber woanders?' })).toBeVisible();
+  await unfoldTrip(page);
+  await expect(page.getByRole('button', { name: 'Ohne Markt' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Andere Märkte' })).toBeVisible();
   await expect(page.getByText('Aus deinen Ketten in der Nähe.')).toHaveCount(0);
 
   // The market is now one of the household's markets.
@@ -33,13 +35,14 @@ test('Market suggestion: without favourites the chosen chain is suggested and be
 
   // Back to the empty state: end the trip, then the market is no favourite any more.
   await page.goto('/shopping');
-  const end = page.getByRole('button', { name: 'Nicht mehr hier' });
+  const end = page.getByRole('button', { name: 'Ohne Markt' });
   if (await end.count() > 0) {
     await afterPost(page, () => end.click());
   }
   await page.goto('/shopping/markets');
   await afterPost(page, () => page.getByRole('button', { name: `${market} nicht mehr als Lieblingsmarkt` }).click());
   await page.goto('/shopping');
-  await page.locator('.shop-market-card').click();
+  await unfoldTrip(page);
+  await page.getByRole('button', { name: 'Andere Märkte' }).click();
   await expect(page.getByText('Aus deinen Ketten in der Nähe.')).toBeVisible();
 });

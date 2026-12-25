@@ -7,7 +7,7 @@
 @supports (corner-shape: squircle) {
     .group, .notice, .recipe__aside, .verdict-panel, .taste, .recipe__hero,
     .recipe-list .row__thumb, .row__thumb, .sheet, .month-card, .ingredient-check,
-    .diary-hints, .label-words, .news-hint, .shop-suggest, .today-card, .trip-market,
+    .diary-hints, .label-words, .news-hint, .shop-suggest, .today-card, .trip-market__body,
     .causes, .allergy-card, .menu-questions, .plan-occasion, .plan-guests,
     .diary-offers, .cook-step__picture, .cook-timer, .guide-art,
     .gallery__thumb, .input--area {
