@@ -23,7 +23,8 @@ public static class ImportSetup
                 opts.DbPath = dbConfigPath;
                 configuration.GetSection("Daolicious:Ingest").Bind(opts);
             })
-            .AddScoped<IRecipeImporter, PythonRecipeImporter>();
+            .AddScoped<IRecipeImporter, PythonRecipeImporter>()
+            .AddScoped<ILinkPreview, PythonLinkPreview>();
 
         // Without a Claude key the app hides the draft sources (photos, PDFs, text and posts).
         // DAOLICIOUS_LLM_FIXTURE: a fixed answer for end-to-end tests (scripts/e2e.sh), no request leaves.

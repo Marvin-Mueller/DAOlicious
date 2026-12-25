@@ -150,17 +150,6 @@ def shrink_image(data: bytes) -> tuple[bytes, str]:
     return out.getvalue(), "image/jpeg"
 
 
-def uploads_of(draft_dir: Path) -> list[Path]:
-    """The uploaded photos or PDFs of a draft folder; fails without any or with too much."""
-    folder = draft_dir / "input"
-    inputs = sorted(folder.glob("*")) if folder.is_dir() else []
-    if not inputs:
-        raise DraftError("not_recipe", "nothing to read")
-    if len(inputs) > MAX_FILES or any(p.stat().st_size > MAX_FILE_BYTES for p in inputs):
-        raise DraftError("too_large")
-    return inputs
-
-
 def file_blocks(paths: list[Path]) -> list[dict[str, Any]]:
     """Claude content blocks for uploaded images and PDFs (PDFs first, then images)."""
     if len(paths) > MAX_FILES:

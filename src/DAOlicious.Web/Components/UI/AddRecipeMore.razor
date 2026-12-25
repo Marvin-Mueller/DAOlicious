@@ -39,8 +39,7 @@
 }
 
 @code {
-    /// <summary>How many of the last imports show.</summary>
-    [Parameter] public int Recent { get; set; } = 5;
+    private const int Recent = 5;
 
     private IReadOnlyList<ImportJob> _recent = [];
 

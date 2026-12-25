@@ -234,7 +234,7 @@ lactose and tree nuts and doesn't like courgette.
 <td valign="top">
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/screens/import-dark.png">
-  <img src="docs/assets/screens/import-light.png" alt="Import page: paste a link or write your own recipe">
+  <img src="docs/assets/screens/import-light.png" alt="Add a recipe: paste a link or write your own">
 </picture>
 <br><b>Import</b> from a link, photo, PDF, text or social media.
 </td>

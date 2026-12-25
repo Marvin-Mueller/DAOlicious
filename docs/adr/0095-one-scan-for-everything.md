@@ -16,8 +16,11 @@ there. So one tap leads to a page with all three, the camera already running.
 
 ## Decision
 1. **One entry.** A round "Scan" button beside the tab bar (in the rail on wide screens) opens
-   `/scan`, a page of its own, so back leaves it and every tab reaches it with one tap. The "+"
-   sheet stays: it also writes own recipes.
+   `/scan`, a page of its own, so back leaves it and every tab reaches it with one tap. It is also
+   the way to add a recipe, so it writes own recipes too and the recipe list has no "+" (two
+   buttons to one page only raise the question which one to take). Its sign is a plus inside the
+   corners of a viewfinder. `/import` is the same entry (`ScanEntry.razor`) where it is known to be
+   a recipe: shared links, "try again", the empty recipe list.
 2. **The phone decides what it can.** A barcode is read on the device, in the live picture
    and in a chosen or pasted photo (`js/pages/scanner.js`, ADR 0032). Book and magazine codes
    (977 to 979) are ignored, they stand next to the recipe. A link, a number and a text are told
@@ -37,12 +40,22 @@ there. So one tap leads to a page with all three, the camera already running.
    was read. A plain food is never opened by itself: "This looks like tomato" is a proposal to
    tap, because look-alikes differ in what they do. A package is not judged from its picture: it
    needs the barcode, read by the device and not guessed by a model.
-7. **The picture itself says what happens.** A barcode is taken without a tap: the picture stands
+7. **What was pasted is shown before it is added.** A link or text would start an import at once;
+   instead the page shows the recipe behind the link, or the first lines of the text, and only then
+   the button to add it exists. Pictures pasted on `/import` are shown too; on `/scan` the next page
+   says what they are. For a link the server reads the page once more than the import does
+   (`peek.py`, same URL rules, robots.txt and size caps; nothing is stored or rated). A person waits
+   for that answer, so it is no queued job, but it takes its turn like every ingest process and ends
+   when the person goes on. If it finds nothing out in 20 seconds, the link can still be added.
+8. **The clipboard is read without a tap only where the browser has granted it** (Chromium's
+   `clipboard-read`). Then only a link or text that is plainly a recipe is shown; anything else that
+   was copied is ignored and not sent anywhere. Safari and Firefox have no such permission.
+9. **The picture itself says what happens.** A barcode is taken without a tap: the picture stands
    still, a frame with a tick snaps around the code and after 0.6 seconds the answer opens. The start is
    calm: only after five seconds without a code does one short hint stand in the picture. What can
    be scanned is listed quietly below it. A page that keeps the camera open can take the code itself by
    cancelling the event `dao:scan-code`.
-8. **Shopping lists are checked, too.** A photographed list is read by the ingest
+10. **Shopping lists are checked, too.** A photographed list is read by the ingest
    (`shopping_list_extract.py`), a pasted one is told apart and split without a model
    (`ListText`: short lines without sentences). Both lead to `/shopping/add/{id}`, where lines can be
    corrected or left out; what is on the list already starts unticked. A short recipe can look like a

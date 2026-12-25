@@ -21,7 +21,8 @@ from pathlib import Path
 from typing import Any
 
 from daolicious_ingest.draft_error import DraftError
-from daolicious_ingest.extract_draft import ask_claude, file_blocks, uploads_of
+from daolicious_ingest.draft_uploads import uploads_of
+from daolicious_ingest.extract_draft import ask_claude, file_blocks
 from daolicious_ingest.llm_role import DEFAULT_MODEL
 
 CONTRACT_VERSION = 1

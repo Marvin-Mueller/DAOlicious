@@ -127,6 +127,40 @@ public sealed partial class ScanTests : IDisposable
         Assert.Equal("/", await SendTextAsync("Suppe\n1 Karotte\nAlles weich kochen."));
     }
 
+    private async Task<HttpResponseMessage> AddWordsAsync(string words) =>
+        await _client.PostFormAsync("/import", "/import", [new("_handler", "import-form"), new("text", words)]);
+
+    [Theory]
+    [InlineData("https://example.com/rezept")]
+    [InlineData("Suppe\n1 Karotte\nAlles weich kochen.")]
+    public async Task AddPage_TakesALinkOrAWholeText(string words)
+    {
+        var answer = await AddWordsAsync(words);
+        Assert.Equal(HttpStatusCode.Redirect, answer.StatusCode);
+        Assert.Equal("/", new Uri(answer.Headers.Location!.OriginalString, UriKind.RelativeOrAbsolute) is { IsAbsoluteUri: true } u ? u.AbsolutePath : answer.Headers.Location.OriginalString);
+        _ = Assert.Single(Jobs.Recent(5));
+    }
+
+    [Theory]
+    [InlineData("Petersilie", "noch kein Rezept")]
+    [InlineData("2000000000015", "noch kein Rezept")]
+    [InlineData("https://kuchen/rezept", "vollständigen Link")]
+    [InlineData(" ", "Füge einen Link")]
+    public async Task AddPage_SaysWhatIsMissing_AndStartsNothing(string words, string reason)
+    {
+        var answer = await AddWordsAsync(words);
+        Assert.Contains(reason, WebUtility.HtmlDecode(await answer.Content.ReadAsStringAsync()), StringComparison.Ordinal);
+        Assert.Empty(Jobs.Recent(5));
+    }
+
+    [Fact]
+    public async Task AddPage_InstagramLinkAlone_AsksForScreenshots()
+    {
+        var answer = await AddWordsAsync("https://www.instagram.com/p/abc/");
+        Assert.Contains("problem=instagram", answer.Headers.Location!.OriginalString, StringComparison.Ordinal);
+        Assert.Empty(Jobs.Recent(5));
+    }
+
     [Fact]
     public async Task CertainPhoto_GoesToItsReader_AndCanBeReadAsSomethingElse()
     {

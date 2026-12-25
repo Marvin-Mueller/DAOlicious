@@ -44,7 +44,7 @@ public static partial class DraftEndpoints
             CancellationToken ct) =>
         {
             var input = new ShareInput(url, text, files ?? EmptyFiles);
-            return await StartAsync(input, drafts, reading, jobs, ct).ConfigureAwait(false);
+            return Results.Redirect(await StartAsync(input, drafts, reading, jobs, ct).ConfigureAwait(false));
         }).WithMetadata(new RequestSizeLimitAttribute(MaxRequestBytes));
 
         // Share target of the installed app (Android): a top-level navigation the person
@@ -60,9 +60,9 @@ public static partial class DraftEndpoints
         {
             var form = await ctx.Request.ReadFormAsync(ct).ConfigureAwait(false);
             var input = new ShareInput(form["url"], $"{form["title"]}\n{form["text"]}".Trim(), form.Files);
-            return IsUserInitiated(ctx.Request)
+            return Results.Redirect(IsUserInitiated(ctx.Request)
                 ? await StartAsync(input, drafts, reading, jobs, ct).ConfigureAwait(false)
-                : Results.Redirect(PrefillAddress(input));
+                : PrefillAddress(input));
         }).DisableAntiforgery().WithMetadata(new RequestSizeLimitAttribute(MaxRequestBytes));
 
         // "Discard" in the open drafts on the import page (antiforgery checked by the form binding).
@@ -184,10 +184,10 @@ public static partial class DraftEndpoints
             || uri.Host.EndsWith(".tiktok.com", StringComparison.OrdinalIgnoreCase));
 
     /// <summary>
-    /// Starts importing what was handed over and leads to the recipe list, which shows it, or back to
-    /// the import page with the reason why not.
+    /// Starts importing what was handed over. Returns the address to go on to: the recipe list, which
+    /// shows it, or the import page with the reason why not.
     /// </summary>
-    internal static async Task<IResult> StartAsync(
+    internal static async Task<string> StartAsync(
         ShareInput input, DraftStore drafts, DraftReading reading, IImportJobScheduler jobs, CancellationToken ct)
     {
         var link = input.Link;
@@ -206,13 +206,13 @@ public static partial class DraftEndpoints
             && RecipeImportHelper.ValidateRecipeAddress(link) is null)
         {
             _ = jobs.RunInBackground(jobs.EnqueueRecipe(link));
-            return Results.Redirect("/");
+            return "/";
         }
 
         var problem = Check(files, text, link, reading);
         if (problem is not null)
         {
-            return Results.Redirect($"/import?problem={problem}");
+            return $"/import?problem={problem}";
         }
 
         var uploads = files.ConvertAll(static f => new DraftFile(f.FileName, f.ContentType, f.OpenReadStream()));
@@ -222,7 +222,7 @@ public static partial class DraftEndpoints
                 .ConfigureAwait(false);
             // Back to the list, which shows the reading until it is done (ImportActivityLink).
             _ = jobs.RunInBackground(jobs.EnqueueExtractDraft(id));
-            return Results.Redirect("/");
+            return "/";
         }
         finally
         {

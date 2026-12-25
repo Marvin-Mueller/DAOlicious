@@ -11,7 +11,7 @@
 @* One entry for anything (ADR 0095). Without an id: camera, clipboard, photos and a text field,
    all posting to ScanEndpoints. With one: what the photo shows, the way on to the reader's own
    check page, and the other kinds one tap away. Nothing here says whether something is tolerated. *@
-<PageTitle>@T["Page.Title", T["Recognise.Title"]]</PageTitle>
+<PageTitle>@T["Page.Title", Title]</PageTitle>
 
 <div class="narrow scan-any">
 <a href="@(ScanId is null ? "/" : ScanEndpoints.Path)" class="back-link" data-scan-back="@(ScanId is null ? "" : null)">
@@ -27,49 +27,24 @@
     {
         <Notice Kind="error">@problem</Notice>
     }
-    <div class="scan-any__entry" data-scan-sheet data-scan-any data-page-script="@Assets["js/pages/scanner.js"]">
-        <ScanCamera Label="@T["Recognise.Camera"]" Hint="@T[Reading.Enabled ? "Recognise.Hint" : "Scan.Hint"]" Class="scan-view--any">
-            @if (Reading.Enabled)
-            {
-                <button type="button" class="scan-view__shutter" data-scan-shutter aria-label="@T["Recognise.Shutter"]"></button>
-            }
-        </ScanCamera>
-        @if (Reading.Enabled)
-        {
-            <p class="hint scan-any__kinds">@string.Join("\u00a0· ", Kinds)</p>
-        }
-        <p class="hint" data-scan-nocam hidden>@T["Recognise.NoCamera"]</p>
-        <p class="hint" data-scan-offline hidden>@T["Recognise.Offline"]</p>
+    <ScanEntry Kinds="@(string.Join("\u00a0· ", Kinds))">
+        <Words>
+            <form method="post" action="@ScanEndpoints.Path" enctype="multipart/form-data" data-enhance class="scan-form" data-scan-form>
+                <AntiforgeryToken />
+                <label for="scan-text" class="scan-form__label">@T["Recognise.Text"]</label>
+                <div class="scan-form__row">
+                    <textarea id="scan-text" name="text" rows="1" maxlength="@DraftEndpoints.MaxTextChars" required placeholder="https://…"
+                              class="input scan-any__text" autocomplete="off"></textarea>
+                    <button type="submit" class="btn btn--primary">@T["Recognise.Go"]</button>
+                </div>
+            </form>
+        </Words>
+    </ScanEntry>
 
-        <div class="scan-any__ways">
-            @if (Reading.Enabled)
-            {
-                @* js/app.js shrinks the photos and sends the form as soon as they are chosen. *@
-                <form method="post" action="@ScanEndpoints.Path" enctype="multipart/form-data" data-enhance data-upload
-                      data-busy-timeout="90000" class="scan-any__files" data-scan-files>
-                    <AntiforgeryToken />
-                    <label class="btn btn--secondary btn--block upload">
-                        <Icon Name="image" />@T["Recognise.Photo"]
-                        <input type="file" name="files" accept="image/*,application/pdf" multiple class="upload__input" data-resize />
-                    </label>
-                    <noscript><button type="submit" class="btn btn--quiet">@T["Draft.Read"]</button></noscript>
-                </form>
-            }
-            @* Shown by js/pages/scan-any.js where the browser lets a page read the clipboard. *@
-            <button type="button" class="btn btn--secondary btn--block" data-scan-paste hidden
-                    data-page-script="@Assets["js/pages/scan-any.js"]"><Icon Name="copy" />@T["Import.Link.Paste"]</button>
-        </div>
-        <p class="hint" role="status" data-scan-nothing data-text="@T["Recognise.Nothing"]"></p>
+    <ImportOpenDrafts />
 
-        <form method="post" action="@ScanEndpoints.Path" enctype="multipart/form-data" data-enhance class="scan-form" data-scan-form>
-            <AntiforgeryToken />
-            <label for="scan-text" class="scan-form__label">@T["Recognise.Text"]</label>
-            <div class="scan-form__row">
-                <textarea id="scan-text" name="text" rows="1" maxlength="@DraftEndpoints.MaxTextChars" required
-                          class="input scan-any__text" autocomplete="off"></textarea>
-                <button type="submit" class="btn btn--primary">@T["Recognise.Go"]</button>
-            </div>
-        </form>
+    <div class="section add-recipe__more">
+        <AddRecipeMore />
     </div>
 }
 else if (!_kept)
@@ -180,7 +155,7 @@ else
 
     private string Title => (ScanId, _target, _found) switch
     {
-        (null, _, _) => T["Recognise.Title"],
+        (null, _, _) => T["Recognise.Ask"],
         (_, { } target, _) when !Choosing => NameOf(target.Kind),
         (_, null, { Kind: ScanKind.Food, Foods.Count: > 0 }) when !Choosing => T["Recognise.Food"],
         (_, null, { Kind: ScanKind.Package }) when !Choosing => T["Recognise.Package"],

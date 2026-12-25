@@ -1,0 +1,177 @@
+// What was pasted, shown before it is added (ADR 0095, ScanEntry.razor): the recipe behind a link
+// (LinkPreview.cs reads the page), the first lines of a text, or the pictures. Only then the button
+// to add it exists. js/pages/scan-any.js hands over what came from the clipboard; a link or text
+// the address brought along is shown when the page opens, and so is a copied recipe where the
+// browser lets the page look at the clipboard without a tap.
+(() => {
+    const maxNameChars = 60; // like ScanEndpoints.MaxNameChars: shorter words are no recipe
+    // Same link as DraftEndpoints.ShareInput.Link finds.
+    const linkIn = text => text.match(/https?:\/\/[^\s<>"'“”„«»‹›]+/i)?.[0].replace(/[.,;:!?…)\]]+$/, '');
+    const isPost = host => /(^|\.)(instagram|tiktok)\.com$/.test(host);
+
+    const entry = () => document.querySelector('[data-scan-any]');
+    const box = () => entry()?.querySelector('[data-scan-preview]');
+
+    // What is shown: { from, title, text, pictures, refused, add, sent, href }; null = the ways in.
+    let shown = null;
+    let looking = null; // the running look at a link
+    let openedFor = null; // the address whose words were already shown
+
+    const pause = on => {
+        if (Boolean(window.dao.scanPaused) === on) return;
+        window.dao.scanPaused = on;
+        document.dispatchEvent(new CustomEvent('dao:scan-paused'));
+    };
+
+    const render = () => {
+        const at = box();
+        if (!at) return;
+        at.hidden = !shown;
+        entry().querySelector('[data-scan-start]').hidden = Boolean(shown);
+        if (!shown) return;
+        const put = (name, text) => {
+            const el = at.querySelector(name);
+            if (el.textContent !== text) el.textContent = text;
+            el.hidden = !text;
+        };
+        put('[data-preview-from]', shown.from);
+        put('[data-preview-title]', shown.title);
+        put('[data-preview-text]', shown.text);
+        at.querySelector('[data-preview-add]').hidden = Boolean(shown.refused);
+        const pictures = at.querySelector('[data-preview-pictures]');
+        pictures.hidden = !shown.pictures.length;
+        if ([...pictures.children].map(i => i.src).join() !== shown.pictures.join()) {
+            pictures.replaceChildren(...shown.pictures.map(src => Object.assign(new Image(), { src, alt: '' })));
+        }
+    };
+
+    const clear = () => {
+        looking?.abort();
+        looking = null;
+        shown?.pictures.filter(p => p.startsWith('blob:')).forEach(p => URL.revokeObjectURL(p));
+        shown = null;
+        render();
+        pause(false);
+    };
+
+    const show = what => {
+        clear();
+        shown = { from: '', title: '', text: '', pictures: [], href: location.href, ...what };
+        pause(true);
+        render();
+        box().querySelector('[data-preview-title]').focus({ preventScroll: true });
+    };
+
+    // A slow or silent page changes nothing: the link stands there and can be added.
+    const look = async link => {
+        const mine = shown;
+        looking = new AbortController();
+        const body = new FormData();
+        body.set('url', link);
+        body.set('__RequestVerificationToken', entry().querySelector('[name="__RequestVerificationToken"]').value);
+        let found = {};
+        try {
+            const answer = await fetch(box().dataset.href, { method: 'POST', body, signal: looking.signal });
+            if (answer.ok) found = await answer.json();
+        } catch { /* offline, or no longer wanted */ }
+        if (shown !== mine) return;
+        looking = null;
+        mine.title = found.title ?? mine.title;
+        mine.text = found.refusal ?? found.facts ?? '';
+        mine.refused = found.refusal;
+        if (found.image) mine.pictures = [found.image];
+        render();
+    };
+
+    // Returns false for words that are no recipe (a number, a name): the server sorts those.
+    window.dao.previewWords = (text, add) => {
+        if (!box()) return false;
+        const link = linkIn(text);
+        const canRead = Boolean(entry().querySelector('[data-scan-files]'));
+        if (link) {
+            let url;
+            try { url = new URL(link); } catch { return false; }
+            const rest = text.replace(link, '').trim();
+            const from = url.hostname.replace(/^www\./, '');
+            if (!isPost(url.hostname)) {
+                let path = url.pathname;
+                try { path = decodeURI(path); } catch { /* shown as it is */ }
+                show({ from, title: from + path.replace(/\/$/, ''), text: box().dataset.textReading, add });
+                look(link);
+                return true;
+            }
+            // Instagram without its caption needs screenshots: the server says so.
+            if (!canRead || (/instagram\.com$/.test(url.hostname) && rest.length <= maxNameChars)) return false;
+            show({ from, title: rest.split('\n')[0] || from + url.pathname, text: rest.split('\n').slice(1).join('\n').trim(), add });
+            return true;
+        }
+        if (!canRead || (text.length <= maxNameChars && !text.includes('\n'))) return false;
+        const [first, ...rest] = text.split('\n').map(line => line.trim()).filter(Boolean);
+        // One long paragraph has no title of its own.
+        show(first.length > 100 ? { text, add } : { title: first, text: rest.join('\n'), add });
+        return true;
+    };
+
+    window.dao.previewFiles = (files, add) => {
+        if (!box() || !files.length) return false;
+        const pictures = files.filter(f => f.type.startsWith('image/'));
+        const names = files.filter(f => !pictures.includes(f)).map(f => f.name);
+        show({
+            title: names.join(', ') || box().dataset.textPicture,
+            pictures: pictures.map(f => URL.createObjectURL(f)),
+            add,
+        });
+        return true;
+    };
+
+    document.addEventListener('click', e => {
+        const target = e.target instanceof Element ? e.target : null;
+        if (!shown) return;
+        if (target?.closest('[data-preview-back]')) {
+            clear();
+            entry().querySelector('[data-scan-paste]:not([hidden]), [data-scan-form] textarea')?.focus({ preventScroll: true });
+            return;
+        }
+        const button = target?.closest('[data-preview-add]');
+        if (!button || shown.sent) return;
+        looking?.abort(); // the import is waiting for its turn
+        shown.sent = true;
+        shown.add();
+        button.setAttribute('aria-busy', 'true');
+    });
+
+    window.addEventListener('dao:failed', () => { if (shown) shown.sent = false; });
+
+    // The address brought a link or text along (shared, "try again"): it is shown right away.
+    const open = () => {
+        const form = entry()?.querySelector('[data-scan-prefilled]');
+        if (!form) { openedFor = null; return; }
+        if (openedFor === location.href) return;
+        openedFor = location.href;
+        window.dao.previewWords(form.elements.text.value.trim(), () => form.requestSubmit());
+    };
+
+    const arrive = () => {
+        // An answer to what was added, or another page; a live refresh keeps the preview.
+        if (shown && (shown.sent || !box() || shown.href !== location.href)) clear();
+        else if (shown) render();
+        open();
+    };
+
+    // A copied recipe needs no tap where the browser has granted reading (Chrome).
+    const lookAtClipboard = async () => {
+        if (shown || !entry() || entry().querySelector('[data-scan-prefilled]')) return;
+        const text = await window.dao.copiedRecipe?.();
+        if (!text || shown || !entry()) return;
+        window.dao.previewWords(text, () => {
+            const form = entry().querySelector('[data-scan-form]');
+            form.elements.text.value = text.slice(0, form.elements.text.maxLength);
+            form.requestSubmit();
+        });
+    };
+
+    window.Blazor?.addEventListener('enhancedload', () => { arrive(); lookAtClipboard(); });
+    window.addEventListener('focus', lookAtClipboard);
+    arrive();
+    lookAtClipboard();
+})();
