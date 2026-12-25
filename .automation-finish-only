@@ -1,2 +1,0 @@
-Ends at the weekly usage reset, 2026-12-31 12:00 UTC, or earlier when the usage is reset.
-Then delete this file. Do not replace it with .automation-paused, even when no auto PR is open.
