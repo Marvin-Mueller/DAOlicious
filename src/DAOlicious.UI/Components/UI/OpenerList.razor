@@ -1,0 +1,39 @@
+@* "Quark, Rahm und Vanille": names in one list, each opening its reason. A name and the punctuation
+   behind it stay on one line. Built in code: whitespace between the parts would put a space
+   before the commas. *@
+@_list
+
+@code {
+    /// <summary>Each name and the position of its reason's sheet; a negative position is plain text.</summary>
+    [Parameter, EditorRequired] public IReadOnlyList<(string Name, int Sheet)> Names { get; set; } = [];
+
+    /// <summary>Punctuation right behind the last name.</summary>
+    [Parameter] public string End { get; set; } = "";
+
+    /// <summary>Address of a reason's sheet route by its position; null = the sheets are on this page.</summary>
+    [Parameter] public Func<int, string>? SheetHref { get; set; }
+
+    private RenderFragment _list = _ => { };
+
+    protected override void OnParametersSet()
+    {
+        var last = T["Common.ListLast"].ToString().Split("{0}") is [_, var rest] ? rest.Split("{1}")[0] : ", ";
+        _list = __builder =>
+        {
+            for (var n = 0; n < Names.Count; n++)
+            {
+                var (name, sheet) = Names[n];
+                var behind = n == Names.Count - 1 ? End : n == Names.Count - 2 ? "" : ",";
+                @(n == 0 ? "" : n == Names.Count - 1 ? last : " ")
+                if (sheet < 0)
+                {
+                    @(name + behind)
+                }
+                else
+                {
+                    <span class="opener-list__name"><WhyOpener Class="swap-link" Index="sheet" Name="@name" Href="@SheetHref?.Invoke(sheet)">@name</WhyOpener>@behind</span>
+                }
+            }
+        };
+    }
+}
