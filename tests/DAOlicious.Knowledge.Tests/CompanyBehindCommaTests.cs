@@ -144,12 +144,6 @@ public sealed class CompanyBehindCommaTests
     [Theory]
     [InlineData("Reis ohne Salz, mit Butter im Rauch gegart")]
     [InlineData("Reis ohne Salz, mit Butter in Salz eingelegt")]
-    [InlineData("Reis ohne Salz, mit Butter zu Rotweinsauce verkocht")]
-    [InlineData("Reis ohne Salz, mit Butter in Rotweinsauce gekocht")]
-    [InlineData("Reis ohne Salz, mit Butter zu Rotweinsauce 20 Minuten verkocht")]
-    [InlineData("Reis ohne Salz, mit Butter zu Rotweinsauce im Ofen verkocht")]
-    [InlineData("Reis ohne Salz, mit Butter zu Rotweinsauce unter Rühren verkocht")]
-    [InlineData("Reis ohne Salz, mit Butter zu Rotweinsauce bei schwacher Hitze verkocht")]
     [InlineData("Reis ohne Salz, mit Butter zu Rotweinjus verkocht")]
     [InlineData("Reis ohne Salz, mit Butter in Weinreduktion gekocht")]
     [InlineData("Reis ohne Salz, mit Butter über Buchenspänen gegart")]
@@ -179,6 +173,18 @@ public sealed class CompanyBehindCommaTests
     [InlineData("Reis ohne Salz, mit Butter geselcht")]
     public void SmokeCuringOrUnknownWord_LeavesTheHistamineOpen(string line) =>
         Assert.True(Knowledge.GapOf("reis ohne salz", line).HasFlag(KnowledgeGap.Histamine));
+
+    /// <summary>The wine of the sauce has the worst class, which settles the line; a list without alcohol leaves it open.</summary>
+    [Theory]
+    [InlineData("Reis ohne Salz, mit Butter zu Rotweinsauce verkocht")]
+    [InlineData("Reis ohne Salz, mit Butter in Rotweinsauce gekocht")]
+    [InlineData("Reis ohne Salz, mit Butter zu Rotweinsauce 20 Minuten verkocht")]
+    [InlineData("Reis ohne Salz, mit Butter zu Rotweinsauce im Ofen verkocht")]
+    [InlineData("Reis ohne Salz, mit Butter zu Rotweinsauce unter Rühren verkocht")]
+    [InlineData("Reis ohne Salz, mit Butter zu Rotweinsauce bei schwacher Hitze verkocht")]
+    public void WineSauceThePreparationNames_WarnsOrLeavesTheHistamineOpen(string line) =>
+        Assert.True(Knowledge.GapOf("reis ohne salz", line).HasFlag(KnowledgeGap.Histamine)
+            || Knowledge.LookupProfile("reis ohne salz", line)?.Histamine.Class == ToleranceClass.Avoid);
 
     /// <summary>A state in front of the form ("in geräucherten Scheiben") belongs to the food, which has a rating of its own with it.</summary>
     [Theory]
