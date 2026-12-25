@@ -9,6 +9,7 @@ from typing import Any
 
 import pytest
 
+from daolicious_ingest import translate_recipes
 from daolicious_ingest.import_recipes import import_url
 from daolicious_ingest.translate_recipes import (
     ClaudeRecipeTranslator,
@@ -408,3 +409,15 @@ def test_import_url_stores_a_foreign_page_in_german(tmp_path: Any) -> None:
     ]
     conn = sqlite3.connect(db)
     assert conn.execute("SELECT title FROM recipes").fetchone()[0] == "Egg noodles [de]"
+
+
+@pytest.mark.parametrize(("translator", "said"), [(FakeTranslator(), True), (None, False)])
+def test_a_translation_left_for_later_is_said_only_when_one_can_be_made(
+    translator: FakeTranslator | None,
+    said: bool,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    monkeypatch.setattr(translate_recipes, "default_translator", lambda _db: translator)
+    translate_recipes.say_later("recipes.db")
+    assert ("Translation: later" in capsys.readouterr().out) is said

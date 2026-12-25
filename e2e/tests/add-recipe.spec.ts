@@ -100,6 +100,36 @@ test('Add recipe: nothing moves under the finger when the recipe behind a link a
   expect(Math.abs((after?.y ?? 0) - (before?.y ?? 0))).toBeLessThan(4);
 });
 
+test('Add recipe: the check runs over the foods, and the verdict lights up last', async ({ page }) => {
+  // The sample on /design as a running import whose check has just ended; the recipe page never comes.
+  let shown = false;
+  await page.route('**/design', async route => {
+    if (shown) return;
+    shown = true;
+    const answer = await route.fetch();
+    await route.fulfill({ response: answer, body: (await answer.text()).replace('<div class="forming">', '<div data-forming-job="sample"><div class="forming">') });
+  });
+  const foods = [{ line: '1 Zwiebel', tone: 'warn', swap: 'Fenchel', icon: 'fennel' }, { line: '1 Apfel', tone: 'stop' }];
+  let end = () => {};
+  const checked = new Promise<void>(resolve => { end = resolve; });
+  await page.route('**/import/activity/sample', async route => {
+    await checked;
+    await route.fulfill({ json: { stage: 'done', done: true, verdict: { tone: 'warn', label: 'Mit Anpassung', foods } } });
+  });
+  await page.goto('/design');
+  const forming = page.locator('[data-forming-job]');
+  const verdict = forming.locator('[data-forming-verdict]');
+  await expect(forming.locator('.forming__food')).toHaveText(['Kürbis', 'Apfel', 'Zwiebel', 'Kürbiskernöl']);
+  await expect(verdict).toHaveClass(/forming__fact--checking/);
+  await expect(verdict).not.toHaveClass(/verdict--/);
+  end();
+  await expect(verdict).toHaveText('Mit Anpassung');
+  await expect(verdict).toHaveClass(/verdict--warn/);
+  await expect(forming.locator('.forming__food')).toHaveText(['Kürbis', 'Apfel', 'Fenchel', 'Kürbiskernöl']);
+  await expect(forming.locator('.forming__food--stop')).toHaveText('Apfel');
+  await expect(forming.locator('.forming__food--warn use')).toHaveAttribute('href', /#fennel$/);
+});
+
 test('Add recipe: writing it yourself opens an empty draft', async ({ page }) => {
   await page.goto('/import');
   await afterPost(page, () => page.getByRole('button', { name: 'Selbst schreiben' }).click());

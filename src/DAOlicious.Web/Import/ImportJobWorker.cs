@@ -75,13 +75,14 @@ public sealed partial class ImportJobWorker(
             outcome = job.Kind switch
             {
                 ImportJobKind.Reevaluate => await importer.ReevaluateAsync(progress, ct).ConfigureAwait(false),
+                ImportJobKind.Translate => await TranslateAsync(importer, ct).ConfigureAwait(false),
                 ImportJobKind.Discover when job.Day is { } day => await queue.RunGivingWayAsync(stop => importer.DiscoverAsync(day, stop), ct).ConfigureAwait(false),
-                ImportJobKind.ExtractDraft => await ReadRecipeAsync(scope, importer, job, ct).ConfigureAwait(false),
+                ImportJobKind.ExtractDraft => await ReadRecipeAsync(scope, importer, job, progress, ct).ConfigureAwait(false),
                 ImportJobKind.ExtractReceipt or ImportJobKind.MatchPlate or ImportJobKind.ExtractLabel => await ExtractAsync(DraftsOf(scope, job), importer, job.DraftId!, ct).ConfigureAwait(false),
                 ImportJobKind.Recognise => await RecogniseAsync(DraftsOf(scope, job), importer, job, ct).ConfigureAwait(false),
                 ImportJobKind.DesignMenu => await DesignMenuAsync(scope, importer, job, ct).ConfigureAwait(false),
                 ImportJobKind.SaveDraft => await importer.SaveDraftAsync(
-                    DraftsOf(scope, job).DraftFileOf(job.DraftId!), job.HouseholdId, ct).ConfigureAwait(false),
+                    DraftsOf(scope, job).DraftFileOf(job.DraftId!), job.HouseholdId, progress, ct).ConfigureAwait(false),
                 ImportJobKind.ReadMenu => await ReadMenuAsync(DraftsOf(scope, job), importer, job.DraftId!, ct).ConfigureAwait(false),
                 ImportJobKind.RateMenu => await importer.RateMenuAsync(
                     DraftsOf(scope, job).FolderOf(job.DraftId!), ct).ConfigureAwait(false),
@@ -152,10 +153,35 @@ public sealed partial class ImportJobWorker(
         }
 
         queue.Complete(id, outcome);
+        if (outcome.Untranslated)
+        {
+            _ = queue.EnqueueTranslate();
+        }
+
         LogJobFinished(logger, id, job.Kind, outcome.IsSuccess ? ImportJobState.Succeeded : ImportJobState.Failed);
         // Not awaited: a slow push service must not hold up the next import in the queue.
         var finished = queue.Find(id) ?? job;
         _ = Task.Run(() => TellDeviceAsync(finished, outcome, ct), CancellationToken.None);
+    }
+
+    /// <summary>Translates until somebody waits for another job, then goes on behind it.</summary>
+    private async Task<ImportOutcome> TranslateAsync(IRecipeImporter importer, CancellationToken ct)
+    {
+        var interrupted = false;
+        var outcome = await queue.RunGivingWayAsync(
+            async stop =>
+            {
+                var result = await importer.TranslateAsync(stop).ConfigureAwait(false);
+                interrupted = stop.IsCancellationRequested && !result.IsSuccess;
+                return result;
+            },
+            ct).ConfigureAwait(false);
+        if (interrupted && !ct.IsCancellationRequested)
+        {
+            _ = queue.EnqueueTranslate();
+        }
+
+        return outcome;
     }
 
     /// <summary>A background import tells the device that started it (<see cref="ImportDonePush"/>); never throws.</summary>
@@ -200,7 +226,7 @@ public sealed partial class ImportJobWorker(
     }
 
     /// <summary>Reads a recipe and, when the reading is certain (<c>draft_trust.py</c>), stores it right away.</summary>
-    private async Task<ImportOutcome> ReadRecipeAsync(IServiceScope scope, IRecipeImporter importer, ImportJob job, CancellationToken ct)
+    private async Task<ImportOutcome> ReadRecipeAsync(IServiceScope scope, IRecipeImporter importer, ImportJob job, JobProgress progress, CancellationToken ct)
     {
         var drafts = DraftsOf(scope, job);
         var id = job.DraftId!;
@@ -210,8 +236,8 @@ public sealed partial class ImportJobWorker(
             return outcome;
         }
 
-        queue.GoOnSaving(job.Id, new ImportSketch(draft.Title, null, draft.Ingredients));
-        return await importer.SaveDraftAsync(drafts.DraftFileOf(id), job.HouseholdId, ct).ConfigureAwait(false);
+        queue.GoOnSaving(job.Id, new ImportSketch(draft.Title, Steps: draft.Instructions));
+        return await importer.SaveDraftAsync(drafts.DraftFileOf(id), job.HouseholdId, progress, ct).ConfigureAwait(false);
     }
 
     /// <summary>

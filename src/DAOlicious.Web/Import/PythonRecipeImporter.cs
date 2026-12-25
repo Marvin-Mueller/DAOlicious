@@ -77,6 +77,21 @@ public sealed partial class PythonRecipeImporter : IRecipeImporter
     }
 
     /// <inheritdoc />
+    public async Task<ImportOutcome> TranslateAsync(CancellationToken ct)
+    {
+        var (pythonPath, workingDir, dbPath) = ResolvePaths(_options);
+        return await RunPipelineAsync(
+            pythonPath,
+            workingDir,
+            ["-m", "daolicious_ingest.translate_recipes", "--db", dbPath],
+            timeoutSeconds: _options.RefreshTimeoutSeconds,
+            successFallback: new TextRef("Import.Done"),
+            progress: null,
+            ct,
+            background: true).ConfigureAwait(false);
+    }
+
+    /// <inheritdoc />
     public async Task<ImportOutcome> ExtractDraftAsync(string draftFolder, CancellationToken ct)
     {
         var (pythonPath, workingDir, _) = ResolvePaths(_options);
@@ -91,16 +106,20 @@ public sealed partial class PythonRecipeImporter : IRecipeImporter
     }
 
     /// <inheritdoc />
-    public async Task<ImportOutcome> SaveDraftAsync(string draftFile, string? householdId, CancellationToken ct)
+    public Task<ImportOutcome> SaveDraftAsync(string draftFile, string? householdId, CancellationToken ct) =>
+        SaveDraftAsync(draftFile, householdId, progress: null, ct);
+
+    /// <inheritdoc />
+    public async Task<ImportOutcome> SaveDraftAsync(string draftFile, string? householdId, IProgress<ImportProgress>? progress, CancellationToken ct)
     {
         var (pythonPath, workingDir, dbPath) = ResolvePaths(_options);
         return await RunPipelineAsync(
             pythonPath,
             workingDir,
-            ["-m", "daolicious_ingest.import_draft", draftFile, "--db", dbPath, .. HouseholdArgs(householdId)],
+            ["-m", "daolicious_ingest.import_draft", draftFile, "--db", dbPath, TranslateLater, .. HouseholdArgs(householdId)],
             timeoutSeconds: _options.TimeoutSeconds,
             successFallback: new TextRef("Import.Done"),
-            progress: null,
+            progress,
             ct).ConfigureAwait(false);
     }
 
@@ -260,7 +279,7 @@ public sealed partial class PythonRecipeImporter : IRecipeImporter
             var parsedSummary = RecipeImportHelper.ParseRefreshSummary(stdout);
             var summary = parsedSummary
                 ?? (string.IsNullOrWhiteSpace(stdout) ? successFallback : TextRef.Raw(stdout.Trim()));
-            return ImportOutcome.Success(summary, RecipeImportHelper.ParseImportedRecipeId(stdout));
+            return ImportOutcome.Success(summary, RecipeImportHelper.ParseImportedRecipeId(stdout), RecipeImportHelper.LeftTranslation(stdout));
         }
 
         // A single import that failed for a known reason gets a message that says what to do.
@@ -327,26 +346,6 @@ public sealed partial class PythonRecipeImporter : IRecipeImporter
     /// <summary>Returns the first non-null value from <paramref name="errors"/>, or null.</summary>
     private static TextRef? FirstError(params TextRef?[] errors) =>
         Array.Find(errors, static e => e is not null);
-
-    /// <summary>
-    /// Builds the argument list for a single-recipe import subprocess.
-    /// Returns the list in the order: <c>-m, module, url, --db, dbPath</c>.
-    /// Internal for testability — call without starting a real process.
-    /// </summary>
-    internal static IReadOnlyList<string> BuildArgumentList(
-        string module, string url, string dbPath, string? householdId = null) =>
-        ["-m", module, url, "--db", dbPath, .. HouseholdArgs(householdId)];
-
-    /// <summary>
-    /// <c>--household id</c> for a household other than household one (the pipeline's default),
-    /// only for a well-formed id (ADR 0036).
-    /// </summary>
-    internal static IReadOnlyList<string> HouseholdArgs(string? householdId) =>
-        Household.HouseholdIndex.IsId(householdId) ? ["--household", householdId!] : [];
-
-    /// <summary>Argument list for re-rating outdated rows: <c>-m daolicious_ingest.rerate --db dbPath</c>.</summary>
-    internal static IReadOnlyList<string> BuildReevaluateArgumentList(string dbPath) =>
-        ["-m", "daolicious_ingest.rerate", "--db", dbPath];
 
     // ------------------------------------------------------------------
     // Private helpers

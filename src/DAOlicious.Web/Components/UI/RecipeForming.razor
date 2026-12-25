@@ -1,7 +1,9 @@
 @using DAOlicious.Web.Import
 @* A recipe taking shape while it is being added, in pictures: the photo in a ring that runs like the
    one on the round button, each food as its symbol, time, portions and verdict lighting up once
-   they are known. What is happening is said in words to screen readers only. Nothing here counts
+   they are known. The verdict's place stays grey and breathes while the recipe is checked; then the
+   check runs over the foods, a substitute takes the place of its original, and the verdict
+   lights up. What is happening is said in words to screen readers only. Nothing here counts
    or estimates. css/import-activity.css lets each part arrive once, js/import-activity.js closes
    the ring at the end, js/page-motion.js shrinks the card into the round button on going on. *@
 <div class="forming">
@@ -35,14 +37,14 @@
                 <span class="visually-hidden">@T.Plural("Portions.Count", servings)</span>
             }
         </li>
-        <li class="verdict forming__fact" data-forming-verdict><span class="verdict__dot" aria-hidden="true"></span><span data-forming-verdict-label></span></li>
+        <li class="@(Foods is null ? "verdict forming__fact" : "verdict forming__fact forming__fact--checking")" data-forming-verdict><span class="verdict__dot" aria-hidden="true"></span><span data-forming-verdict-label></span></li>
     </ul>
     @if (Foods is { Count: > 0 } foods)
     {
-        <ul class="forming__foods">
-            @foreach (var (index, food) in foods.Index())
+        <ul class="forming__foods" data-sprite="@Assets["img/ingredients.svg"]">
+            @foreach (var (index, (food, line)) in foods.Index())
             {
-                <li class="@(food.Icon is null ? "forming__food forming__food--plain" : "forming__food")" style="--i: @Math.Min(index, 14)">
+                <li class="@(food.Icon is null ? "forming__food forming__food--plain" : "forming__food")" style="--i: @Math.Min(index, 14)" data-line="@line">
                     <IngredientIcon Id="@food.Icon" /><span>@food.Name</span>
                 </li>
             }
@@ -84,9 +86,10 @@
     [Parameter, EditorRequired] public string State { get; set; } = "";
 
     // Those with a picture first, so the pictures make one block. A draft typed or corrected by hand has only lines.
-    private IReadOnlyList<SketchFood>? Foods => Sketch?.Foods is { } foods
-        ? [.. foods.OrderBy(f => f.Icon is null)]
-        : Sketch?.Ingredients?.Select(line => new SketchFood(line)).ToList();
+    // Each knows its line, by which the check finds it.
+    private IReadOnlyList<(SketchFood Food, string? Line)>? Foods => Sketch?.Foods is { } foods
+        ? [.. foods.Select((food, i) => (food, Sketch.Ingredients?.ElementAtOrDefault(i))).OrderBy(f => f.food.Icon is null)]
+        : Sketch?.Ingredients?.Select(line => (new SketchFood(line), (string?)line)).ToList();
 
     private static string Known(int? value) => value is null ? "forming__fact" : "forming__fact forming__fact--known";
 }

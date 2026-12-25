@@ -18,7 +18,6 @@ import pytest
 from PIL import Image
 
 from daolicious_ingest.import_recipes import (
-    _print_found,
     _print_progress,
     _print_results,
     download_recipe_image,
@@ -28,6 +27,7 @@ from daolicious_ingest.import_recipes import (
     read_source_urls,
     refresh_all,
 )
+from daolicious_ingest.recipe_sketch import print_found
 
 VALID_URL = (
     "https://www.chefkoch.de/rezepte/4432551781096876/Erdbeer-Holunderblueten-Marmelade.html"
@@ -906,7 +906,7 @@ class TestProgressReporting:
 
         def found(recipe: dict[str, Any]) -> None:
             order.append("found")
-            _print_found(recipe)
+            print_found(recipe)
 
         import_many(
             [VALID_URL],

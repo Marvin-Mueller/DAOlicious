@@ -43,6 +43,7 @@ from daolicious_ingest.households import refuse_shared
 from daolicious_ingest.llm_role import RoleClassifier, default_role_classifier
 from daolicious_ingest.recipe_build import KeptRoles, build_recipe_dict, stored_roles
 from daolicious_ingest.recipe_images import _IMAGE_DIR_NAME, download_recipe_image
+from daolicious_ingest.recipe_sketch import print_found
 from daolicious_ingest.score_bridge import score_recipe
 from daolicious_ingest.scrape_web import social_recipe_id
 from daolicious_ingest.servings import parse_servings
@@ -286,12 +287,14 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--household", default=HOME_HOUSEHOLD, help="Household that gets the recipe (ADR 0036)"
     )
+    translation.add_later_option(parser)
     args = parser.parse_args(argv)
     path = Path(args.draft)
     try:
         draft = json.loads(path.read_text(encoding="utf-8"))
         if draft.get("source_kind") == OWN_VERSION_KIND:
             return _save_own_version(draft, args.db, args.household)
+        print_found(draft)
         enriched = import_draft(
             draft,
             db_path=args.db,
@@ -299,6 +302,7 @@ def main(argv: list[str] | None = None) -> int:
             draft_name=path.parent.name,
             household=args.household,
             keep_roles=True,
+            translate=not args.translate_later,
         )
     except (OSError, ValueError) as exc:
         print(f"  ERR     {path}  -- {exc}")
@@ -306,6 +310,8 @@ def main(argv: list[str] | None = None) -> int:
         return 1
     print(f"  OK      {enriched['id']}  verdict={enriched.get('verdict_name', '')}  draft")
     print("\nSummary: 1 refreshed, 0 skipped, 0 failed.")
+    if args.translate_later:
+        translation.say_later(args.db)
     return 0
 
 

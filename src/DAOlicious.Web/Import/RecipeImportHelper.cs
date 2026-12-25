@@ -39,6 +39,10 @@ public static partial class RecipeImportHelper
             ? null
             : m.Groups[1].Value;
 
+    /// <summary>Whether the pipeline left the translation for later (<c>translate_recipes.say_later</c>).</summary>
+    public static bool LeftTranslation(string? stdout) =>
+        stdout?.Split('\n').Any(static line => line.TrimEnd() == "Translation: later") == true;
+
     /// <summary>
     /// Turns the pipeline's <c>Error-Code:</c> line into a message that says what to do,
     /// or null when there is none or the reason is unknown.

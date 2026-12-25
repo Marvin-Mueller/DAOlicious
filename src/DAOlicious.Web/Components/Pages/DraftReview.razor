@@ -99,13 +99,13 @@ else
         {
             @* Stands in the source, but the draft does not have it: a tap adds it. *@
             <fieldset class="field draft-missed">
-                <legend class="field__label">@T["Draft.Missed"]</legend>
+                <legend class="@(OnlyUnclear ? "visually-hidden" : "field__label")">@T["Draft.Missed"]</legend>
                 <div class="chip-choices">
                     @for (var i = 0; i < _draft.LeftOut.Count; i++)
                     {
                         <label class="chip">
                             <input type="checkbox" name="@($"Form.Missed[{i}]")" value="@_draft.LeftOut[i]" class="visually-hidden" />
-                            <Icon Name="check" Class="chip__check" />@_draft.LeftOut[i]
+                            <Icon Name="plus" Class="draft-missed__plus" /><Icon Name="check" Class="chip__check" />@_draft.LeftOut[i]
                         </label>
                     }
                 </div>
@@ -231,7 +231,7 @@ else
 
         // Saving (rating, translating) runs in the background like reading.
         var job = Jobs.RunInBackground(Jobs.EnqueueSaveDraft(DraftId));
-        Jobs.Sketch(job, new ImportSketch(Form.Title, null, Form.IngredientLines, Steps: Form.StepLines));
+        Jobs.Sketch(job, new ImportSketch(Form.Title, Steps: Form.StepLines));
         Nav.NavigateTo(ImportActivity.StatusHref(job));
     }
 

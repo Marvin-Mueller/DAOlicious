@@ -27,10 +27,7 @@ public enum ImportActivityState
 /// <param name="Stage">Changes whenever the page has something new to show.</param>
 /// <param name="Done">The job has ended.</param>
 /// <param name="Verdict">How the added recipe fits today's party; null while unknown.</param>
-public sealed record ImportStage(string Stage, bool Done, StageVerdict? Verdict = null);
-
-/// <summary>A verdict as the page lights it up: its colour (<c>VerdictText.Tone</c>) and its words.</summary>
-public sealed record StageVerdict(string Tone, string Label);
+public sealed record ImportStage(string Stage, bool Done, CheckedRecipe? Verdict = null);
 
 /// <summary>
 /// The household's background imports, most urgent first: one still running, then one that failed or
@@ -138,8 +135,8 @@ public static class ImportActivityEndpoints
         return app;
     }
 
-    private static StageVerdict? VerdictOf(ImportJob job, IRecipeQuery recipes, ActiveAudience audience, Texts t) =>
+    private static CheckedRecipe? VerdictOf(ImportJob job, IRecipeQuery recipes, ActiveAudience audience, Texts t) =>
         job is { State: ImportJobState.Succeeded, RecipeId: { } id } && recipes.GetById(id)?.EvaluatedFor(audience.Settings) is { } recipe
-            ? new StageVerdict(VerdictText.Tone(recipe.Verdict), t.Label(recipe.Verdict, recipe.Uncertain))
+            ? CheckedRecipe.Of(recipe, t)
             : null;
 }

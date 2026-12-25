@@ -67,12 +67,14 @@ __all__ = [
     "RecipeTranslator",
     "Translation",
     "TranslationCache",
+    "add_later_option",
     "build_prompt",
     "cache_key",
     "default_translator",
     "parse_translation",
     "read_source",
     "resolve",
+    "say_later",
     "to_german",
     "translate_after_import",
     "translate_all",
@@ -188,6 +190,21 @@ def translate_after_import(
         conn.commit()
     except (sqlite3.Error, ValueError, TypeError, AttributeError) as exc:
         _warn(f"Translation skipped: {exc}")
+
+
+def add_later_option(parser: argparse.ArgumentParser) -> None:
+    """``--translate-later``, for the web app: it starts this module once nobody waits any more."""
+    parser.add_argument(
+        "--translate-later",
+        action="store_true",
+        help="Leave the stored recipe untranslated and say so (Translation: later).",
+    )
+
+
+def say_later(db_path: str) -> None:
+    """Tell the web app that a translation is still to be made, if one can be made at all."""
+    if default_translator(db_path) is not None:
+        print("Translation: later")
 
 
 def translate_all(
