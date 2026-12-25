@@ -27,6 +27,7 @@ public sealed class HouseholdStores
     /// folder. Household one keeps its drafts next to the recipe DB, where they always were.
     /// </param>
     /// <param name="zone">The household's time zone for its "today" (UTC when not given).</param>
+    /// <param name="logger">Where a restock line that could not be stored is reported.</param>
     public HouseholdStores(
         string id,
         HouseholdFolder folder,
@@ -34,7 +35,8 @@ public sealed class HouseholdStores
         string profilesFileName = "profiles.json",
         HouseholdRecipes? recipes = null,
         string? draftsRoot = null,
-        TimeZoneInfo? zone = null)
+        TimeZoneInfo? zone = null,
+        ILogger? logger = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(id);
         ArgumentNullException.ThrowIfNull(folder);
@@ -46,9 +48,14 @@ public sealed class HouseholdStores
         var gate = folder.Gate;
         var stamp = folder.Stamp;
         var local = zone ?? TimeZoneInfo.Utc;
+        DateOnly DayBefore(TimeSpan ago)
+        {
+            return DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(clock.GetUtcNow() - ago, local).DateTime);
+        }
+
         DateOnly Today()
         {
-            return DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(clock.GetUtcNow(), local).DateTime);
+            return DayBefore(TimeSpan.Zero);
         }
 
         People = new ProfileStore(folder.PathOf(profilesFileName), gate, Today, stamp);
@@ -58,13 +65,15 @@ public sealed class HouseholdStores
         Products = new ShoppingProductStore(folder);
         Checked = new CheckedProductStore(folder);
         Markets = new MarketStore(folder.PathOf(MarketStore.FileName), folder.PathOf(MarketStore.FavouritesFileName), gate, stamp);
-        Habits = new BuyingHabitStore(folder, Today);
+        Habits = new BuyingHabitStore(folder, DayBefore);
         // A new line starts at the market its item is usually bought at (48b, 11c's memory).
         ShoppingList = new ShoppingListStore(folder.PathOf(ShoppingListStore.FileName), gate, stamp)
         {
             UsualMarket = key => Products.UsualMarketId(key, Markets.Favourites()),
             Habits = Habits,
             RunningLow = () => Habits.Due(Pantry!.All(), Staples!.All()),
+            Offered = keys => Habits.Offered(keys, Pantry!.All()),
+            Logger = logger,
         };
         Aisles = new ShoppingAisleMemory(folder);
         Staples = new StapleStore(folder) { Unmarked = Habits.Stop };

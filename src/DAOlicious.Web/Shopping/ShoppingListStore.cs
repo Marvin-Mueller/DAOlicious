@@ -51,7 +51,7 @@ public sealed partial class ShoppingListStore(string filePath, Lock? gate = null
     {
         lock (_gate)
         {
-            _ = AddRestock(RunningLow?.Invoke() ?? []);
+            AddRunningLow();
             return [.. ShoppingList.Bought(Load())];
         }
     }
@@ -179,10 +179,11 @@ public sealed partial class ShoppingListStore(string filePath, Lock? gate = null
 
     /// <summary>
     /// Sets lines to an explicit state (ticked off or open again), as sent by a phone that
-    /// ticked them off without a connection (ADR 0017). Unlike <see cref="Toggle"/> this is
+    /// ticked them off without a connection (ADR 0017), with how long <paramref name="ago"/> a line
+    /// was ticked where the phone said so. Unlike <see cref="Toggle"/> this is
     /// safe to replay: the last word per line wins, lines removed meanwhile are skipped.
     /// </summary>
-    public void SetDone(IReadOnlyCollection<(string Key, bool Done)> changes)
+    public void SetDone(IReadOnlyCollection<(string Key, bool Done)> changes, IReadOnlyDictionary<string, TimeSpan>? ago = null)
     {
         ArgumentNullException.ThrowIfNull(changes);
         var wanted = new Dictionary<string, bool>(StringComparer.Ordinal);
@@ -210,7 +211,7 @@ public sealed partial class ShoppingListStore(string filePath, Lock? gate = null
                 }
             }
 
-            LearnTicks(before, all);
+            LearnTicks(before, all, ago);
         });
     }
 

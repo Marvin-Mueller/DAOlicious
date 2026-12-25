@@ -81,7 +81,7 @@ public sealed class BuyingHabitsTests
 
         var twice = BuyingHabits.Decline(once, Key, offered: true, Day(34));
         Assert.False(IsDue(twice, 41));
-        Assert.Empty(BuyingHabits.WithStaples(twice, []));
+        Assert.Empty(BuyingHabits.WithStaples(twice, [], Day(34)));
         Assert.True(IsDue(BuyingHabits.Undecline(twice, Key, offered: true), 34));
 
         // Recipes do not revive it; buying it for its own sake starts from scratch.
@@ -117,8 +117,94 @@ public sealed class BuyingHabitsTests
     {
         Staple[] marked = [new(Key, "Hafermilch", "dairy", new PantryAmount(1, "l"))];
 
-        Assert.Equal(marked, BuyingHabits.WithStaples(Bought(0, 7, 14, 21), marked));
-        Assert.Equal("Hafermilch", Assert.Single(BuyingHabits.WithStaples(Bought(0, 7, 14, 21), [])).Name);
-        Assert.Empty(BuyingHabits.WithStaples(Bought(0, 7), []));
+        Assert.Equal(marked, BuyingHabits.WithStaples(Bought(0, 7, 14, 21), marked, Day(22)));
+        Assert.Equal("Hafermilch", Assert.Single(BuyingHabits.WithStaples(Bought(0, 7, 14, 21), [], Day(42))).Name);
+        Assert.Empty(BuyingHabits.WithStaples(Bought(0, 7), [], Day(8)));
+        Assert.Empty(BuyingHabits.WithStaples(Bought(0, 7, 14, 21), [], Day(43)));
     }
+
+    [Theory]
+    [InlineData(7, false, 0)]
+    [InlineData(7, true, 0)]
+    [InlineData(14, false, 0)]
+    [InlineData(14, true, 0)]
+    [InlineData(3, false, 0)]
+    [InlineData(7, true, 4)] // still at home by its row, bought on the next weekly trip
+    [InlineData(7, false, 1)]
+    public void BuyingWhenOffered_KeepsTheRhythm(int rhythm, bool atHome, int daysLater)
+    {
+        var habits = Bought(0, rhythm, 2 * rhythm, 3 * rhythm);
+        PantryItem[] pantry = atHome ? [new PantryItem(Key, "Hafermilch", [], "dairy", Start)] : [];
+        var day = 3 * rhythm;
+        for (var round = 0; round < 20; round++)
+        {
+            while (!IsDue(habits, day, atHome))
+            {
+                day++;
+                Assert.True(day < 2000);
+            }
+
+            habits = BuyingHabits.Offered(habits, [Key], pantry, Day(day));
+            day += daysLater;
+            habits = Buy(habits, day);
+            Assert.Equal(rhythm, BuyingHabits.Rhythm(Assert.Single(habits)));
+        }
+    }
+
+    [Fact]
+    public void BuyingLongAfterTheOffer_OrBeforeIt_ChangesTheRhythm()
+    {
+        var slower = Bought(0, 7, 14, 21);
+        var faster = slower;
+        for (var i = 1; i <= 6; i++)
+        {
+            slower = Buy(BuyingHabits.Offered(slower, [Key], [], Day((12 * i) + 15)), (12 * i) + 21);
+            faster = Buy(faster, (4 * i) + 21);
+        }
+
+        Assert.Equal(12, BuyingHabits.Rhythm(Assert.Single(slower)));
+        Assert.Equal(4, BuyingHabits.Rhythm(Assert.Single(faster)));
+    }
+
+    [Fact]
+    public void RecipePurchases_NeverPushOutTheOwnOnes()
+    {
+        IReadOnlyList<BuyingHabit> habits = [];
+        for (var week = 0; week < 12; week++)
+        {
+            habits = Buy(habits, week * 7);
+            habits = Buy(habits, (week * 7) + 4, own: false);
+        }
+
+        var habit = Assert.Single(habits);
+        Assert.Equal(7, BuyingHabits.Rhythm(habit));
+        Assert.Equal(BuyingHabits.KeptPurchases + 1, habit.Bought.Count);
+    }
+
+    [Fact]
+    public void TakeBack_IsAsBeforeTheTick()
+    {
+        var declined = BuyingHabits.Decline(Bought(0, 7, 14, 21, 28, 35), Key, offered: true, Day(41));
+        Assert.Equal(Assert.Single(declined) with { Last = null }, Assert.Single(BuyingHabits.TakeBack(Buy(declined, 45), Key, Day(45))));
+
+        // A purchase of the same day stays when only a second tick was a mistake.
+        var bought = Buy(declined, 45);
+        var after = Assert.Single(BuyingHabits.TakeBack(Buy(bought, 45), Key, Day(45)));
+        Assert.Equal(Day(45), after.Bought[^1].Day);
+    }
+
+    [Fact]
+    public void AReceiptOlderThanARefusal_DoesNotUndoIt()
+    {
+        var once = Buy(BuyingHabits.Decline(Bought(0, 7, 14), Key, offered: true, Day(28)), 21);
+        Assert.Equal(1, Assert.Single(once).Declined);
+        Assert.False(IsDue(once, 28));
+        Assert.True(IsDue(once, 34));
+
+        var twice = BuyingHabits.Decline(once, Key, offered: true, Day(34));
+        Assert.Same(twice, Buy(twice, 30));
+    }
+
+    private static IReadOnlyList<BuyingHabit> Buy(IReadOnlyList<BuyingHabit> habits, int day, bool own = true) =>
+        BuyingHabits.Buy(habits, Key, "Hafermilch", "dairy", own, Day(day));
 }

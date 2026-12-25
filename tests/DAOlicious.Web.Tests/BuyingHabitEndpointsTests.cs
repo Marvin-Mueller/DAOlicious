@@ -28,6 +28,25 @@ public sealed partial class ShoppingEndpointsTests
         Assert.Equal(new Purchase(day, Own: true), Assert.Single(habit.Bought));
     }
 
+    [Theory]
+    [InlineData("gestern")]
+    [InlineData("2020-01-01")]
+    [InlineData("2099-01-01")]
+    public async Task ReceiptWithoutAUsableDate_IsNoPurchase(string date)
+    {
+        _ = _list.AddOwn("Hafermilch");
+
+        _ = await PostAsync(ShoppingEndpoints.PagePath, ShoppingPriceEndpoints.Path, new()
+        {
+            [ReceiptCheck.Marker] = "",
+            ["name"] = "Hafermilch",
+            ["price"] = "2.40",
+            ["date"] = date,
+        });
+
+        Assert.Empty(_habits.All());
+    }
+
     [Fact]
     public async Task PricesNotedByHand_AreNoPurchase_TheTickIs()
     {

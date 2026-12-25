@@ -125,6 +125,66 @@ public sealed class BuyingHabitStoreTests : IDisposable
         Assert.Empty(List.GetAll());
     }
 
+    [Fact]
+    public void BoughtOnTheDayItIsOffered_StaysWeekly()
+    {
+        BuyWeekly(4);
+        for (var day = 22; day < 120; day++)
+        {
+            _clock.Days = day;
+            if (List.GetAll().Count > 0)
+            {
+                List.Toggle(Key);
+                _ = List.TakeDone();
+            }
+        }
+
+        Assert.Equal(7, BuyingHabits.Rhythm(Assert.Single(_stores.Habits.All())));
+    }
+
+    [Fact]
+    public void TickedOffline_CountsOnItsOwnDay_AndTooOldNotAtAll()
+    {
+        _clock.Days = 10;
+        _ = List.AddOwn("Hafermilch");
+        _ = List.AddOwn("Reis");
+
+        List.SetDone([(Key, true), (ShoppingList.KeyOf("Reis"), true)], new Dictionary<string, TimeSpan>
+        {
+            [Key] = TimeSpan.FromDays(2),
+            [ShoppingList.KeyOf("Reis")] = ShoppingWalks.MaxAge + TimeSpan.FromMilliseconds(1),
+        });
+
+        var habit = Assert.Single(_stores.Habits.All());
+        Assert.Equal((Key, _clock.Today.AddDays(-2)), (habit.Key, Assert.Single(habit.Bought).Day));
+    }
+
+    [Fact]
+    public void AFailedRestockWrite_StillShowsTheList()
+    {
+        BuyWeekly(4);
+        _ = List.AddOwn("Reis");
+        _clock.Days = 28;
+        // A folder where the temporary file goes makes every write of the list fail.
+        var blocked = Directory.CreateDirectory(List.FilePath + ".tmp");
+
+        Assert.Equal("Reis", Assert.Single(List.GetAll()).Name);
+
+        blocked.Delete();
+        Assert.Equal(2, List.GetAll().Count);
+    }
+
+    [Fact]
+    public void UsedUpWhileCooking_TheNoticeNamesALearnedItemToo()
+    {
+        BuyWeekly(4);
+        _ = _stores.Pantry.Add("Hafermilch", "dairy", _clock.Today);
+        _ = _stores.Pantry.UseUp(Key);
+        ShoppingEntry[] cooked = [new("c1", "Hafermilch", null, null, null, [], false, null, null, false)];
+
+        Assert.Equal(["Hafermilch"], PantryCookedEndpoints.Restocked(cooked, _stores.Habits.WithStaples(_stores.Staples.All()), List.GetAll()));
+    }
+
     /// <summary>Types the item in, ticks it off and tidies up, once a week from day 0.</summary>
     private void BuyWeekly(int times)
     {

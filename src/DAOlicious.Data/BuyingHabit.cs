@@ -6,17 +6,34 @@ namespace DAOlicious.Data;
 /// The item was on the list for its own sake. False: only recipes needed it. That says
 /// something is at home again, but nothing about how often the household buys it.
 /// </param>
-public sealed record Purchase(DateOnly Day, bool Own);
+/// <param name="Shift">
+/// Days to add to the gap before it, where the app's own offer moved the purchase
+/// (<see cref="Offer"/>): the app must not learn from its own reminder.
+/// </param>
+public sealed record Purchase(DateOnly Day, bool Own, int Shift = 0);
+
+/// <summary>The app put the item on the list by itself.</summary>
+/// <param name="Day">The day it did.</param>
+/// <param name="Late">Days it held the item back beyond the usual gap: still at home, or bought for a recipe meanwhile.</param>
+public sealed record Offer(DateOnly Day, int Late);
+
+/// <summary>What was known before the last purchase was noted, for a tick taken back.</summary>
+/// <param name="Day">Day of that purchase.</param>
+/// <param name="Before">The habit before it.</param>
+public sealed record LastNoted(DateOnly Day, BuyingHabit Before);
 
 /// <summary>What the household bought when, per item key (docs/features/restock.md point 7).</summary>
 /// <param name="Key">Merge key of the name (<see cref="ShoppingList.KeyOf"/>), shared with list and pantry.</param>
 /// <param name="Name">Name as last bought, for the restock line.</param>
 /// <param name="Department">Store department (ADR 0024) of the restock line.</param>
-/// <param name="Bought">The last purchases, oldest first.</param>
+/// <param name="Bought">The last purchases for its own sake and the last one for a recipe, oldest first.</param>
 /// <param name="Paused">Day the household last took the item off the list without buying it.</param>
 /// <param name="Declined">Restock lines removed in a row without a purchase in between.</param>
+/// <param name="Offered">The app's last offer since the last purchase.</param>
+/// <param name="Last">How to take the last purchase back.</param>
 public sealed record BuyingHabit(
-    string Key, string Name, string Department, IReadOnlyList<Purchase> Bought, DateOnly? Paused = null, int Declined = 0);
+    string Key, string Name, string Department, IReadOnlyList<Purchase> Bought, DateOnly? Paused = null, int Declined = 0,
+    Offer? Offered = null, LastNoted? Last = null);
 
 /// <summary>
 /// Learns how often the household buys an item and says when it is probably running low
@@ -28,7 +45,7 @@ public static class BuyingHabits
     /// <summary>Purchases needed before an item counts as bought regularly.</summary>
     public const int MinPurchases = 4;
 
-    /// <summary>Purchases kept per item: old ones must not outvote how the household buys today.</summary>
+    /// <summary>Purchases for its own sake kept per item: old ones must not outvote how the household buys today.</summary>
     public const int KeptPurchases = 6;
 
     /// <summary>Restock lines removed in a row after which the app stops offering the item.</summary>
@@ -46,28 +63,58 @@ public static class BuyingHabits
     /// <summary>
     /// Notes that an item was bought. Ticking on one day and a receipt dated the day before are
     /// the same trip, so a neighbouring day adds nothing. An item the household had turned down
-    /// for good starts from scratch.
+    /// for good starts from scratch. A receipt from before the item was taken off the list says
+    /// nothing about that choice, so the choice stays.
     /// </summary>
     public static IReadOnlyList<BuyingHabit> Buy(
         IReadOnlyList<BuyingHabit> habits, string key, string name, string department, bool own, DateOnly day)
     {
         ArgumentNullException.ThrowIfNull(habits);
-        var known = habits.FirstOrDefault(h => h.Key == key);
-        var before = known is null || IsStopped(known) ? [] : known.Bought;
-        var same = before.FirstOrDefault(p => Math.Abs(p.Day.DayNumber - day.DayNumber) <= 1);
-        IReadOnlyList<Purchase> bought = same is null
-            ? [.. before.Append(new Purchase(day, own)).OrderBy(p => p.Day).TakeLast(KeptPurchases)]
-            : [.. before.Select(p => p == same ? p with { Own = p.Own || own } : p)];
+        var known = habits.FirstOrDefault(h => h.Key == key) ?? new BuyingHabit(key, name, department, []);
+        var beforePause = day < known.Paused;
         // Only a purchase for its own sake revives an item that was turned down for good.
-        return known is not null && IsStopped(known) && !own
-            ? habits
-            : [.. habits.Where(h => h.Key != key).Append(new BuyingHabit(key, name, department, bought, Declined: own ? 0 : known?.Declined ?? 0))
-                .OrderBy(h => h.Bought.Count == 0 ? DateOnly.MinValue : h.Bought[^1].Day).TakeLast(MaxItems)];
+        if (IsStopped(known) && (!own || beforePause))
+        {
+            return habits;
+        }
+
+        var bought = new BuyingHabit(key, name, department, Add(known, own, day),
+            Paused: beforePause ? known.Paused : null,
+            Declined: own && !beforePause ? 0 : known.Declined,
+            Last: new LastNoted(day, known with { Last = null }));
+        return [.. habits.Where(h => h.Key != key).Append(bought)
+            .OrderBy(h => h.Bought.Count == 0 ? DateOnly.MinValue : h.Bought[^1].Day).TakeLast(MaxItems)];
     }
 
-    /// <summary>Takes back what was noted on <paramref name="day"/>: the line was ticked off by mistake.</summary>
+    /// <summary>
+    /// Takes back what was noted for <paramref name="day"/>: the line was ticked off by mistake.
+    /// Everything is as before the tick, also an earlier purchase of that day and a refusal.
+    /// </summary>
     public static IReadOnlyList<BuyingHabit> TakeBack(IReadOnlyList<BuyingHabit> habits, string key, DateOnly day) =>
-        Change(habits, key, h => h with { Bought = [.. h.Bought.Where(p => p.Day != day)] });
+        Change(habits, key, h => h.Last is { } last && last.Day == day ? last.Before : h);
+
+    /// <summary>
+    /// Notes that these items just came onto the list by themselves, so that a purchase the offer
+    /// brought forward or held back does not count as a new rhythm.
+    /// </summary>
+    public static IReadOnlyList<BuyingHabit> Offered(
+        IReadOnlyList<BuyingHabit> habits, IReadOnlyCollection<string> keys, IReadOnlyList<PantryItem> pantry, DateOnly today)
+    {
+        ArgumentNullException.ThrowIfNull(keys);
+        ArgumentNullException.ThrowIfNull(pantry);
+        return keys.Aggregate(habits, (all, key) => Change(all, key, h =>
+        {
+            if (Rhythm(h) is not { } rhythm)
+            {
+                return h;
+            }
+
+            var own = h.Bought.Last(p => p.Own).Day;
+            var heldBack = pantry.Any(p => p.Key == key) || h.Bought[^1].Day > own;
+            var usual = (h.Paused > own ? h.Paused.Value : own).AddDays(rhythm);
+            return h with { Offered = new Offer(today, heldBack ? Math.Max(0, today.DayNumber - usual.DayNumber) : 0) };
+        }));
+    }
 
     /// <summary>
     /// The household took the item off the list without buying it: it waits a whole rhythm again.
@@ -91,13 +138,13 @@ public static class BuyingHabits
     public static int? Rhythm(BuyingHabit habit)
     {
         ArgumentNullException.ThrowIfNull(habit);
-        int[] days = [.. habit.Bought.Where(p => p.Own).Select(p => p.Day.DayNumber)];
-        if (IsStopped(habit) || days.Length < MinPurchases)
+        Purchase[] own = [.. habit.Bought.Where(p => p.Own)];
+        if (IsStopped(habit) || own.Length < MinPurchases)
         {
             return null;
         }
 
-        int[] gaps = [.. days.Zip(days.Skip(1), (a, b) => b - a).Order()];
+        int[] gaps = [.. own.Zip(own.Skip(1), (a, b) => b.Day.DayNumber - a.Day.DayNumber + b.Shift).Order()];
         var usual = gaps[gaps.Length / 2];
         var slack = Math.Max(2, usual * 0.4);
         return usual is >= ShortestRhythm and <= LongestRhythm && gaps.Count(g => Math.Abs(g - usual) > slack) <= gaps.Length / 4
@@ -125,14 +172,14 @@ public static class BuyingHabits
 
     /// <summary>
     /// The household's staples and the items it buys regularly, for the moment something runs out
-    /// at home. A staple marked by hand wins with its threshold.
+    /// at home. A staple marked by hand wins with its threshold; a habit that has ended is none.
     /// </summary>
-    public static IReadOnlyList<Staple> WithStaples(IReadOnlyList<BuyingHabit> habits, IReadOnlyList<Staple> staples)
+    public static IReadOnlyList<Staple> WithStaples(IReadOnlyList<BuyingHabit> habits, IReadOnlyList<Staple> staples, DateOnly today)
     {
         ArgumentNullException.ThrowIfNull(habits);
         ArgumentNullException.ThrowIfNull(staples);
         var marked = staples.Select(s => s.Key).ToHashSet(StringComparer.Ordinal);
-        return [.. staples, .. habits.Where(h => !marked.Contains(h.Key) && Rhythm(h) is not null).Select(AsStaple)];
+        return [.. staples, .. habits.Where(h => !marked.Contains(h.Key) && Rhythm(h) is { } rhythm && !HasEnded(h, rhythm, today)).Select(AsStaple)];
     }
 
     private static bool IsDue(BuyingHabit habit, bool atHome, DateOnly today)
@@ -144,7 +191,50 @@ public static class BuyingHabits
 
         var last = habit.Bought[^1].Day.DayNumber;
         var since = today.DayNumber - Math.Max(last, habit.Paused?.DayNumber ?? last);
-        return since >= (atHome ? rhythm * 3 / 2 : rhythm - 1) && today.DayNumber - last <= rhythm * 3;
+        return since >= (atHome ? rhythm * 3 / 2 : rhythm - 1) && !HasEnded(habit, rhythm, today);
+    }
+
+    /// <summary>Three gaps without a purchase: the household buys it no more.</summary>
+    private static bool HasEnded(BuyingHabit habit, int rhythm, DateOnly today) =>
+        today.DayNumber - habit.Bought[^1].Day.DayNumber > rhythm * 3;
+
+    /// <summary>
+    /// The purchases with one more. Recipe purchases never push out the item's own: only the
+    /// last one is kept, which is all the wait needs.
+    /// </summary>
+    private static IReadOnlyList<Purchase> Add(BuyingHabit habit, bool own, DateOnly day)
+    {
+        var before = IsStopped(habit) ? [] : habit.Bought;
+        if (before.FirstOrDefault(p => Math.Abs(p.Day.DayNumber - day.DayNumber) <= 1) is { } same)
+        {
+            return [.. before.Select(p => p == same ? p with { Own = p.Own || own } : p)];
+        }
+
+        // An older receipt splits the gap of the next purchase, so its shift no longer fits.
+        var next = before.FirstOrDefault(p => p.Own && p.Day > day);
+        List<Purchase> all = [.. before.Select(p => own && p == next ? p with { Shift = 0 } : p),
+            new Purchase(day, own, own && next is null ? ShiftOf(habit, day) : 0)];
+        return [.. all.Where(p => p.Own).OrderBy(p => p.Day).TakeLast(KeptPurchases)
+            .Concat(all.Where(p => !p.Own).OrderBy(p => p.Day).TakeLast(1)).OrderBy(p => p.Day)];
+    }
+
+    /// <summary>
+    /// How far the app's offer moved a purchase on <paramref name="day"/>. Bought early because the
+    /// line was already there: the usual gap counts. Held back: the days the app waited do not
+    /// count, nor those until the next trip. Without an offer the gap counts as it is, so a
+    /// household that buys more often than before still shortens its rhythm.
+    /// </summary>
+    private static int ShiftOf(BuyingHabit habit, DateOnly day)
+    {
+        if (habit.Offered is not { } offer || offer.Day > day || habit.Paused >= offer.Day || Rhythm(habit) is not { } rhythm)
+        {
+            return 0;
+        }
+
+        var gap = day.DayNumber - habit.Bought.Last(p => p.Own).Day.DayNumber;
+        var open = day.DayNumber - offer.Day.DayNumber;
+        var waited = offer.Late == 0 ? 0 : offer.Late + (open <= rhythm ? open : 0);
+        return Math.Max(rhythm, gap - waited) - gap;
     }
 
     private static bool IsStopped(BuyingHabit habit) => habit.Declined >= MaxDeclined;

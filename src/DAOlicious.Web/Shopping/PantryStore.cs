@@ -125,7 +125,7 @@ public sealed class PantryStore(HouseholdFolder household, StapleStore? staples 
             if (staples is not null && list is not null)
             {
                 // Same gate as the list (the household's), so the restock line lands with the change.
-                _ = list.AddRestock(Restock.Due(BuyingHabits.WithStaples(habits?.All() ?? [], staples.All()), before, after));
+                _ = list.AddRestock(Restock.Due(habits?.WithStaples(staples.All()) ?? staples.All(), before, after));
             }
 
             return true;

@@ -137,7 +137,7 @@ public sealed partial class ShoppingEndpointsTests : IDisposable
         _people = new ProfileStore(Path.Combine(_dir, "profiles.json"));
         _ = _people.Save(ProfileStore.DefaultId, "Luca", IntoleranceSettings.Default);
         _robin = _people.Save(null, "Robin", new IntoleranceSettings(false, true, true));
-        _habits = new BuyingHabitStore(new HouseholdFolder(_dir), () => DateOnly.FromDateTime(DateTime.UtcNow));
+        _habits = new BuyingHabitStore(new HouseholdFolder(_dir), ago => DateOnly.FromDateTime(DateTime.UtcNow - ago));
         _list = new ShoppingListStore(Path.Combine(_dir, "shopping-list.json")) { Habits = _habits };
         _query.Setup("gratin", new RecipeDetail(
             "gratin", "Kartoffelgratin", "manual", Verdict.Yellow, false,

@@ -55,10 +55,10 @@ public static class ShoppingPriceEndpoints
                 : MarketTrip.Chosen(markets.Favourites(), list.TripMarketId())?.Name;
             var at = fromReceipt ? Receipts.ReceiptCheck.At(form["date"], now) : now;
             var noted = prices.Note(typed, market, at);
-            if (fromReceipt)
+            // Without a date that can be right, the receipt says nothing about when it was bought.
+            if (fromReceipt && Receipts.ReceiptCheck.Day(form["date"], audiences.Today()) is { } day)
             {
-                list.NoteBought(typed.Where(t => PaidPrice.TryParse(t.Item2, out _)).Select(t => t.Item1),
-                    at == now ? audiences.Today() : DateOnly.FromDateTime(at.UtcDateTime));
+                list.NoteBought(typed.Where(t => PaidPrice.TryParse(t.Item2, out _)).Select(t => t.Item1), day);
             }
 
             foreach (var (item, product) in kept)

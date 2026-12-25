@@ -48,21 +48,27 @@ out at home.
 7. **Learned from what is bought.** Most households never switch anything on, so the app
    notices what they buy regularly and how often.
    - **Memory:** `purchases.json` (household folder, gate, `DataFiles`, backup, export) keeps
-     the last six purchases per item key. A purchase is a line going from open to ticked off
-     (page, scan, offline sync, native app) or an item of a saved receipt, with the receipt's
-     date. Neighbouring days are one trip. Opening the line again the same day takes it back.
+     the last six purchases per item key, plus the last one only a recipe needed. A purchase is a
+     line going from open to ticked off (page, scan, offline sync, native app; a tick the browser
+     made offline counts on its own day), or an item of a saved receipt that is on the list at
+     that moment, on the receipt's date (no usable date: nothing is learned). Neighbouring days
+     are one trip. Opening the line again the same day restores what was known before the tick.
    - **Rhythm:** `BuyingHabits.Rhythm` (`DAOlicious.Data`, pure) needs four purchases of the item
      for its own sake, with similar gaps (one in four may differ, for a holiday) of 3 to 60
      days. Lines only a recipe needed do not count towards it, but they do restart the wait.
+     The app does not learn from its own reminder: a purchase its offer brought forward or held
+     back counts with the usual gap (`Purchase.Shift`). Buying before the offer or long after it
+     still changes the rhythm.
    - **Due:** one day before the usual gap is over. An item still on "Zu Hause" waits half a
      gap longer, not for ever, because things like milk are rarely marked as used up; a staple
      at home follows its own rule (point 3). When it runs out at home, it comes at once, like a
      staple. Three gaps without a purchase end the habit.
    - **When it is worked out:** on reading the list (`ShoppingListStore.RunningLow`), from the
-     day and the stored purchases. No background job, no request to anyone.
+     day and the stored purchases. No background job, no request to anyone. If the
+     line cannot be stored, the list is shown without it.
    - **By hand always wins:** a line taken off (or the list emptied) waits a whole gap again;
      after two restock lines removed in a row the app stops, until the item has been bought
-     regularly anew. Switching "Immer im Haus" off stops it too. An undo takes this back.
+     regularly anew. A receipt from before the removal changes nothing about it. Switching "Immer im Haus" off stops it too. An undo takes this back.
    - **Only what the household buys already:** the line repeats the item's own name, never a new
      product, and it carries no verdict, like a line typed by hand.
 
