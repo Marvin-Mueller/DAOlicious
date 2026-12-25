@@ -54,7 +54,7 @@
   "Client.Removed": "Removed",
   "Client.Offline": "No connection",
   "Client.Offline.Hint": "Nothing was sent. Try again in a moment.",
-  "Client.Reconnecting": "Reconnecting, the app is being updated …",
+  "Client.Reconnecting": "Reconnecting …",
   "Common.Cancel": "Cancel",
   "Common.Close": "Close",
   "Common.Done": "Done",
