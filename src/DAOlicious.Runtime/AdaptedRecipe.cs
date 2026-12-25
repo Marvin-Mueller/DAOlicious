@@ -216,11 +216,10 @@ public sealed record AdaptedRecipe(
     private static string? FoodAlone(string name)
     {
         var space = name.IndexOf(' ', StringComparison.Ordinal);
+        var piece = PieceWords.Where(p => name.EndsWith(p, StringComparison.OrdinalIgnoreCase)).MaxBy(p => p.Length);
         var food = space > 0 && Colours.Contains(name[..space], StringComparer.OrdinalIgnoreCase)
             ? name[(space + 1)..]
-            : PieceWords.Where(p => name.EndsWith(p, StringComparison.OrdinalIgnoreCase)).MaxBy(p => p.Length) is { } piece
-                ? name[..^piece.Length].Trim()
-                : null;
+            : name[..^(piece?.Length ?? name.Length)].Trim();
         return food is { Length: > 3 } && !MeansTheDish.Contains(food, StringComparer.OrdinalIgnoreCase) ? food : null;
     }
 
