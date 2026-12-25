@@ -228,7 +228,7 @@
         const shot = await still();
         if (!shot) return;
         offline(false);
-        if (walk) { enqueue(walk, 'photos', { files: shot.file }); return; }
+        if (walk) { enqueue(walk, 'photos', { files: shot.file }, shot.thumb); return; }
         // Recognising takes a moment. In front of a fridge the person need not wait for it.
         if (!catches.length) {
             scout = newWalk(null);
@@ -279,6 +279,7 @@
         if (!walk || state.phase !== 'stock') return;
         walk.full = state.full;
         walk.foods = state.foods;
+        window.dao.filmRead?.(walk.film, state.unread);
         part('check').href = state.href;
         tell(walk);
         void drip(walk);
@@ -289,6 +290,7 @@
         const tip = part('tip');
         tip.textContent = mine.offline ? tip.dataset.offline : mine.leaving ? tip.dataset.sending : mine.full ? tip.dataset.full : tip.dataset.walk;
         part('check').toggleAttribute('aria-busy', mine.leaving);
+        window.dao.showFilm?.(mine.film, mine);
     };
 
     // An answer names a whole shelf; its foods arrive one after the other, as they were found.
@@ -300,7 +302,9 @@
             if (next === undefined) break;
             mine.shown.add(next);
             part('count').textContent = String(mine.shown.size);
-            part('names').textContent = [...mine.shown].slice(-6).reverse().join(' · ');
+            const food = document.createElement('li');
+            food.textContent = next;
+            part('names').prepend(food);
             await wait(150);
         }
         mine.dripping = false;
@@ -308,9 +312,12 @@
 
     // Sending never holds up the walk: what is caught waits here and goes out in its order, again and
     // again while there is no connection. It goes on when another page of the app is opened meanwhile.
-    const enqueue = (mine, path, fields) => {
+    const enqueue = (mine, path, fields, thumb) => {
         if (!mine.id && mine.queue.length >= maxHeld) return;
-        mine.queue.push({ path, fields });
+        const frame = { thumb, state: 'waiting' };
+        mine.film.push(frame);
+        mine.queue.push({ path, fields, frame });
+        tell(mine);
         void sendOn(mine);
     };
     const online = ms => new Promise(resolve => {
@@ -322,12 +329,13 @@
         if (mine.sending || !mine.id) return;
         mine.sending = true;
         for (let failed = 0; mine.queue.length;) {
-            const { path, fields } = mine.queue[0];
+            const { path, fields, frame } = mine.queue[0];
             try {
                 const response = await send(`/scan/${mine.id}/${path}`, fields, mine.token);
                 if (response.status >= 500 || response.status === 429) throw new Error(String(response.status));
                 // Refused for good: sending it again changes nothing.
                 mine.queue.shift();
+                frame.state = path === 'codes' ? 'read' : 'sent';
                 failed = 0;
                 mine.offline = false;
                 if (!response.ok) continue;
@@ -386,24 +394,25 @@
                     mine.last = now.gray;
                     mine.lastAt = performance.now();
                     const shot = await still();
-                    if (shot && here()) enqueue(mine, 'photos', { files: shot.file });
+                    if (shot && here()) enqueue(mine, 'photos', { files: shot.file }, shot.thumb);
                 }
             }
             if (round % 6 === 5 && walk === mine && here()) {
                 const state = await stateOf(mine).catch(() => null);
-                if (state && here()) count(state);
+                if (state && here() && !mine.queue.length) count(state);
             }
         }
     };
 
     const newWalk = id => ({ id, last: null, prev: null, still: 0, lastAt: performance.now(), full: false,
-        queue: [], sending: false, leaving: false, token: token(), foods: [], shown: new Set() });
+        queue: [], sending: false, leaving: false, token: token(), foods: [], shown: new Set(), film: [] });
 
     const startWalk = (item, state) => {
         walk = scout ?? newWalk(item.id);
         const begun = walk === scout;
         scout = null;
         walk.id = item.id;
+        if (item.thumb) walk.film.unshift({ thumb: item.thumb, state: 'sent' });
         open = null;
         drop(item);
         show();

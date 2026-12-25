@@ -24,6 +24,8 @@ must not take one tap more than before.
    than the last still. No video leaves the phone. `stocktake.py` names the foods, three photos
    at a time. The walk never waits: stills queue on the phone, also without a connection, and what was
    found appears one by one.
+   Each still is seen as a small picture whose sign says whether it waits, is read or is done; the
+   words for it are for screen readers only.
    Barcodes read on the way come from the product data, not from the model.
 4. **One check at the end.** Clear foods are ticked, guesses are not, what is at home already is only
    counted. One button puts the rest away. While photos are

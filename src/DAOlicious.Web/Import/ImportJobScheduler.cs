@@ -48,6 +48,11 @@ public sealed partial class ImportJobScheduler : IImportJobScheduler
         _ = _turn.Writer.TryWrite(true);
     }
 
+    /// <summary>Not the app's own upkeep: the re-rating after a start, what homemade links change, the search.</summary>
+    private static bool SomebodyWaitsFor(ImportJob job) =>
+        job.Kind is not (ImportJobKind.Reevaluate or ImportJobKind.Discover)
+        && job is not { Kind: ImportJobKind.Homemade, Ingredient: null };
+
     /// <inheritdoc />
     public Guid RunInBackground(ImportJob job)
     {

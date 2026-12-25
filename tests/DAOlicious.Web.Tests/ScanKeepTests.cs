@@ -153,6 +153,7 @@ public sealed class ScanKeepTests : IDisposable
     {
         Ingest("""{"v":1,"kind":"stock","sure":true,"foods":[]}""");
         var id = await ScannedAsync();
+        Assert.Equal(1, (await StateAsync(id)).GetProperty("unread").GetInt32());
         Assert.Contains($"href=\"/scan/{id}\"", await _client.GetStringAsync(new Uri("/shopping/pantry", UriKind.Relative)), StringComparison.Ordinal);
         Assert.Contains("1 Foto konnte ich nicht lesen.", await _client.GetStringAsync(new Uri($"/scan/{id}", UriKind.Relative)), StringComparison.Ordinal);
 
@@ -163,6 +164,7 @@ public sealed class ScanKeepTests : IDisposable
         var page = await _client.GetStringAsync(new Uri($"/scan/{id}", UriKind.Relative));
         Assert.Contains("value=\"Reis\"", page, StringComparison.Ordinal);
         Assert.DoesNotContain("konnte ich nicht lesen", page, StringComparison.Ordinal);
+        Assert.Equal(0, (await StateAsync(id)).GetProperty("unread").GetInt32());
     }
 
     [Fact]
