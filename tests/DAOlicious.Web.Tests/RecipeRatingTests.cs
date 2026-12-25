@@ -29,7 +29,7 @@ public sealed class RecipeRatingTests : IDisposable
 
         var ratings = Store().Get("gratin").Ratings ?? [];
         Assert.Equal(2, ratings.Count);
-        Assert.Contains(new RatingEntry("kim", 4, Day.AddDays(1)), ratings);
+        Assert.Contains(new RatingEntry("kim", 4, Day.AddDays(1), First: Day), ratings);
         Assert.Contains(new RatingEntry("robin", 5, Day), ratings);
     }
 
