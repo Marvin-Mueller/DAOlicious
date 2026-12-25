@@ -150,6 +150,13 @@ _WHAT_FOR_RE = _regex(
 _PURPOSE_STARTS = ((_SERVED_RE, _REST_OF_PURPOSE_RE), (_PURPOSE_WORD_RE, _WHAT_FOR_RE))
 # "zum Braten", "zum kurz Braten", "zum Fleisch": nothing behind it that an "oder" could go on with.
 _BARE_PURPOSE_RE = _regex(rf"\s*(?:{_ARTICLE}\s+)?(?:{_any('verb_adverbs')}\s+)*[\w-]*\s*")
+# "oder flüssige Butter", not "oder Zubereiten von Reis": the rice would make the verb a known food,
+# and the rating would offer it in place of the food in front.
+_ONE_FOOD_RE = _regex(
+    rf"(?:etwa|rund|circa|ungef(?:ä|ae)hr)\s+{_AMOUNT}"
+    r"|(?:(?-i:[a-zäöü])\w*e[nrsm]?\s+)*[\w-]+"
+    rf"(?=\s*(?:\.?\s*\Z|[,;()/])|\s[-\u2013\u2014]\s|{_JOINER_RE.pattern})"
+)
 _REST_OF_LIST_RE = _regex(rf"{_LISTED_WORDS}{_MORE_OF_IT}")
 _ALL_RE = re.compile(".*", re.DOTALL)
 
@@ -181,7 +188,7 @@ def _end_of_purpose(
 
     *food* is what it stands behind. A *short* one is complete at *start*. The spans are the words
     for "oder" that belong to the purpose: "für Kinder oder Gäste" is no choice for the food, nor is
-    "als Vorspeise oder Hauptgang". Behind the bare purpose it is one: "zum Braten oder Butter".
+    "als Vorspeise oder Hauptgang". Behind the bare purpose one food is: "zum Braten oder Butter".
     """
     end = _segment_end(text, start)
     for_a_dish = not short and _NOT_A_DISH_RE.match(text, start) is None
@@ -237,11 +244,12 @@ def _end_of_purpose(
 def _choice_within(
     text: str, joiner: re.Match[str], context: int, said_until: int
 ) -> list[tuple[int, int]]:
-    """The "oder" of *joiner* behind more than the bare purpose: "als Vorspeise oder"."""
+    """The "oder" of *joiner*, unless it offers a food: "zum Braten oder Butter", "oder 20 g Butter"."""
     rest = joiner.end()
     names_a_food = _AMOUNT_RE.match(text, rest) or _MINCED_STATE_RE.match(text, rest)
     is_bare = _BARE_PURPOSE_RE.fullmatch(text, context, said_until)
-    return [joiner.span("or")] if joiner["or"] and not names_a_food and not is_bare else []
+    is_choice = names_a_food or (is_bare and _ONE_FOOD_RE.match(text, rest))
+    return [joiner.span("or")] if joiner["or"] and not is_choice else []
 
 
 def _food_at_the_end(text: str, start: int, end: int, known: re.Pattern[str]) -> int | None:

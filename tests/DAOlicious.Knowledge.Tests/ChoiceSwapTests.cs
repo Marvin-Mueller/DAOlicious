@@ -74,6 +74,12 @@ public class ChoiceSwapTests
         Assert.Subset(SwapsOf("crevetten mit butter", "Crevetten mit Butter"), SwapsOf(canonical, raw));
 
     [Fact]
+    public void VerbInFrontOfAFood_IsNotOfferedForTheFish() =>
+        Assert.DoesNotContain(
+            FlagFor("lachs und zubereiten von reis", "Lachs zum Braten oder Zubereiten von Reis").Alternatives ?? [],
+            swap => swap.Remaining is not { } left || !left.AnyTraits.HasFlag(FoodTraits.Fish));
+
+    [Fact]
     public void FoodWithCompany_StaysAPick() =>
         Assert.Contains("Reis mit butter", SwapsOf("crevetten oder reis mit butter", "Crevetten oder Reis mit Butter"));
 
