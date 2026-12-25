@@ -13,9 +13,8 @@
 @if (_job is { IsFinished: false, AddsRecipe: true })
 {
     @* js/import-activity.js asks how far it is and renders the page again when there is more to see. *@
-    <div class="status-page narrow" data-forming-job="@_job.Id" data-forming-stage="@ImportActivity.StageOf(_job).Stage">
+    <div class="status-page narrow" data-forming data-forming-job="@_job.Id" data-forming-stage="@ImportActivity.StageOf(_job).Stage">
         <RecipeForming Sketch="_job.Sketch" Fallback="@Title" State="@FormingState" />
-        <p class="hint">@T["Import.Activity.Background"]</p>
         <noscript><p><a href="">@T["Status.Reload"]</a></p></noscript>
     </div>
 }

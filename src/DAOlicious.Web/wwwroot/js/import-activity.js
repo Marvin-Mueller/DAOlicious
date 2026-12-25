@@ -4,6 +4,7 @@
     if (!window.Blazor) return;
     const everyMs = 2000;
     const tickMs = 500; // long enough to be read as done
+    const finishMs = 1100; // the verdict is seen before the recipe takes the page
     const path = '/import/activity';
     const closingMs = 350; // the message grows out once the ring has closed
     let timer;
@@ -21,12 +22,25 @@
         } catch { return null; } // offline: asked again
     };
 
+    // The ring around the photo closes and the verdict lights up: the moment it is there.
+    const finish = async (page, verdict) => {
+        const light = page.querySelector('[data-forming-verdict]');
+        if (verdict && light) {
+            light.classList.add(`verdict--${verdict.tone}`, 'forming__fact--known');
+            light.querySelector('[data-forming-verdict-label]').textContent = verdict.label;
+        }
+        page.querySelector('.forming')?.classList.add('forming--done');
+        await new Promise(resolve => setTimeout(resolve, verdict ? finishMs : tickMs));
+    };
+
     // The page of the import: rendered again only when there is something new to show.
     const askForming = async page => {
         const answer = await get(`${path}/${page.dataset.formingJob}`);
         if (!answer) return;
-        const { stage, done } = await answer.json();
+        const { stage, done, verdict } = await answer.json();
         if (!page.isConnected || page !== forming() || stage === page.dataset.formingStage) return;
+        if (done) await finish(page, verdict);
+        if (!page.isConnected || page !== forming()) return;
         if (done) window.dao.landing = true; // js/page-motion.js: the finished recipe takes its place
         Blazor.navigateTo(location.pathname + location.search, { replaceHistoryEntry: true });
     };

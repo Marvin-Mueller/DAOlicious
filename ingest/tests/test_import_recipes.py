@@ -921,7 +921,13 @@ class TestProgressReporting:
         assert order == ["found", "rated"]
         kind, _, content = capsys.readouterr().out.partition(" ")
         assert kind == "Found:"
-        assert set(json.loads(content)) == {"title", "ingredients"}
+        assert set(json.loads(content)) == {
+            "title",
+            "ingredients",
+            "foods",
+            "minutes",
+            "servings",
+        }
 
 
 class TestPrintResultsSummary:

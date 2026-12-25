@@ -1,0 +1,37 @@
+"""recipe_sketch.py -- What a recipe holds, as far as it was read, for whoever waits for it.
+
+The page of an import shows it while the recipe is still being rated (``ImportSketch.cs``): each
+food as its small picture (``ingredient_icons``) with its name, or as its name alone when no
+picture fits. Nothing here is stored or rated.
+"""
+
+from __future__ import annotations
+
+import re
+from typing import Any
+
+from daolicious_ingest.ingredient_icons import icon_of
+from daolicious_ingest.parse_ingredients import parse_ingredient
+
+_MAX_LINES = 60
+_MAX_CHARS = 200
+
+
+def sketch(recipe: dict[str, Any]) -> dict[str, Any]:
+    """Title, ingredient lines, foods, minutes and servings of a read page or draft."""
+    lines = [str(line)[:_MAX_CHARS] for line in recipe["ingredients"][:_MAX_LINES]]
+    return {
+        "title": str(recipe["title"])[:_MAX_CHARS],
+        "ingredients": lines,
+        "foods": [_food(line) for line in lines],
+        "minutes": recipe.get("total_time_minutes"),
+        "servings": recipe.get("servings"),
+    }
+
+
+def _food(line: str) -> dict[str, str | None]:
+    name = parse_ingredient(line).name
+    # As the page writes it: the parser's own name is in lower case and singular.
+    found = re.search(re.escape(name) + r"\w*", line, re.IGNORECASE) if name else None
+    written = found[0] if found else name or line
+    return {"name": written[:1].upper() + written[1:], "icon": icon_of(name, line)}

@@ -9,7 +9,7 @@
     <div class="notice notice--@(Failed ? "error" : "success") notice--toast import-ended" role="@(Failed ? "alert" : "status")" data-import-ended>
         @if (job.Sketch?.Image is { } image && !Failed)
         {
-            <img src="@image" alt="" class="import-ended__photo" />
+            <span class="import-ended__photo"><img src="@image" alt="" /><Icon Name="check" /></span>
         }
         else
         {
@@ -21,9 +21,17 @@
                 {
                     <strong class="notice__title">@title</strong>
                 }
-                @(Failed ? T["Import.Activity.Failed"] : job.Kind == ImportJobKind.ExtractDraft ? T["Import.Activity.Check"] : T["Import.Activity.Added"])
+                @if (Failed || job.Kind == ImportJobKind.ExtractDraft)
+                {
+                    @(Failed ? T["Import.Activity.Failed"] : T["Import.Activity.Check"])
+                }
+                else
+                {
+                    @* The tick says it; in words only without a title or for a screen reader. *@
+                    <span class="@(Title is { Length: > 0 } ? "visually-hidden" : null)">@T["Import.Activity.Added"]</span>
+                }
             </span>
-            <span class="notice__action"><a href="@ImportActivity.StatusHref(job.Id)" class="btn btn--quiet">@T["Import.Activity.Open"]</a></span>
+            <span class="notice__action"><a href="@ImportActivity.StatusHref(job.Id)" class="import-ended__open" aria-label="@T["Import.Activity.Open"]"><Icon Name="chevron-right" /></a></span>
         </div>
     </div>
 }
