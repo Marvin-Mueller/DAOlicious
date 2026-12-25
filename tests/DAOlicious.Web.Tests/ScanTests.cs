@@ -129,6 +129,7 @@ public sealed partial class ScanTests : IDisposable
     [Theory]
     [InlineData("https://example.com/rezept")]
     [InlineData("Suppe\n1 Karotte\nAlles weich kochen.")]
+    [InlineData("Suppe von http://localhost/suppe\n1 Karotte, fein gewürfelt\n1 Liter Wasser\nAlles 20 Minuten weich kochen.")]
     public async Task AddPage_TakesALinkOrAWholeText(string words)
     {
         var answer = await AddWordsAsync(words);

@@ -36,6 +36,7 @@ test('Import: a refused link shakes the field after every try', async ({ page })
   await tryRefusedLink(page);
   await expect.poll(shakes).toHaveLength(1);
   await expect(linkField(page)).toHaveAccessibleDescription(/vollständigen Link/);
+  await expect(page.locator('#words-refused')).toBeInViewport();
   await tryRefusedLink(page);
   await expect.poll(shakes).toHaveLength(2);
   const [first, second] = await shakes();

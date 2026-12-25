@@ -25,3 +25,9 @@ def test_minutes_and_servings_only_when_the_page_has_them() -> None:
     page = {"title": "Suppe", "ingredients": [], "total_time_minutes": 35, "servings": 4}
     assert (sketch(page)["minutes"], sketch(page)["servings"]) == (35, 4)
     assert sketch({"title": "Suppe", "ingredients": []})["minutes"] is None
+
+
+def test_steps_come_along_when_the_page_has_them() -> None:
+    page = {"title": "Suppe", "ingredients": [], "instructions": ["Rüsten.", "Kochen."]}
+    assert sketch(page)["steps"] == ["Rüsten.", "Kochen."]
+    assert sketch({"title": "Suppe", "ingredients": []})["steps"] == []

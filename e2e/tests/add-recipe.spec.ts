@@ -80,6 +80,26 @@ test('Add recipe: the page holds on a small phone with very large text', async (
   await expectNoHorizontalScroll(page);
 });
 
+test('Add recipe: nothing moves under the finger when the recipe behind a link arrives', async ({ page }) => {
+  let answer = () => {};
+  const held = new Promise<void>(resolve => { answer = resolve; });
+  const image = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="4" height="3"/>')}`;
+  await page.route('**/import/preview', async route => {
+    await held;
+    await route.fulfill({ json: { title: 'Kürbissuppe', facts: '9 Zutaten', image } });
+  });
+  await page.goto(`/import?url=${encodeURIComponent(link)}`);
+  const card = page.locator(preview);
+  // The address says the site once.
+  await expect(card.getByRole('heading')).toHaveText('rezepte/1/kuerbissuppe.html');
+  const add = card.getByRole('button', { name: 'Hinzufügen' });
+  const before = await add.boundingBox();
+  answer();
+  await expect(card.locator('img')).toBeVisible();
+  const after = await add.boundingBox();
+  expect(Math.abs((after?.y ?? 0) - (before?.y ?? 0))).toBeLessThan(4);
+});
+
 test('Add recipe: writing it yourself opens an empty draft', async ({ page }) => {
   await page.goto('/import');
   await afterPost(page, () => page.getByRole('button', { name: 'Selbst schreiben' }).click());
