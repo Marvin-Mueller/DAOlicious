@@ -96,6 +96,26 @@ test('Scan: a barcode in the picture gets a frame and its answer without a tap, 
   await expectNoHorizontalScroll(page);
 });
 
+test('Scan: the picture fills the screen, typing brings the page back', async ({ page }) => {
+  await withCamera(page);
+  await page.goto('/scan');
+  const view = page.locator('[data-scan-view]');
+  await expect(view).toBeVisible();
+  const screen = page.viewportSize()!;
+  await expect.poll(() => view.boundingBox()).toEqual({ x: 0, y: 0, ...screen });
+  await expect(page.locator('.tabbar')).toBeHidden();
+  for (const way of ['[data-scan-files] label', '[data-scan-type]']) {
+    const box = (await page.locator(way).boundingBox())!;
+    expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44);
+  }
+
+  await page.getByRole('button', { name: 'Tippen und mehr' }).click();
+  await expect(page.locator('#scan-text')).toBeFocused();
+  expect((await view.boundingBox())!.height).toBeLessThan(screen.height * 0.7);
+  await expect(view).toBeVisible();
+  await expectNoHorizontalScroll(page);
+});
+
 test('Scan: a page held still is photographed by itself, a cloth is not', { tag: '@ingest' }, async ({ page }) => {
   test.setTimeout(120_000);
   await withCamera(page);

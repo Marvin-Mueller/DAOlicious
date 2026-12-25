@@ -234,7 +234,7 @@ public sealed partial class ScanTests : IDisposable
 
         _app.Services.GetRequiredService<HouseholdRegistry>().Home.Areas.Save(FeatureAreaChoice.AllOn with { Off = [nameof(FeatureArea.Shopping)] });
         Assert.DoesNotContain("value=\"ShoppingList\"", await PageAsync(await ScannedAsync()), StringComparison.Ordinal);
-        Assert.DoesNotContain("· Einkaufsliste", await EntryAsync(), StringComparison.Ordinal);
+        Assert.DoesNotContain("Einkaufsliste", await KindsAsync());
         Assert.Equal("/", await SendTextAsync("Milch\nEier"));
     }
 
@@ -504,7 +504,7 @@ public sealed partial class ScanTests : IDisposable
     [Fact]
     public async Task WithoutTheDiary_ThePageSaysWhyADishIsMissing()
     {
-        Assert.Contains("Speisekarte\u00a0· Gericht\u00a0· Zutat\u00a0· Einkaufsliste\u00a0· Kassenzettel\u00a0· Vorräte", await EntryAsync(), StringComparison.Ordinal);
+        Assert.Equal(["Produkt", "Rezept", "Speisekarte", "Gericht", "Zutat", "Einkaufsliste", "Kassenzettel", "Vorräte"], await KindsAsync());
         _app.Services.GetRequiredService<HouseholdRegistry>().Home.Areas.Save(FeatureAreaChoice.AllOn with { Off = [nameof(FeatureArea.Diary)] });
         Recognises("""{"v":1,"kind":"meal","sure":true,"foods":[]}""");
         var page = await PageAsync(await ScannedAsync());
@@ -512,8 +512,15 @@ public sealed partial class ScanTests : IDisposable
         Assert.DoesNotContain("value=\"Meal\"", page, StringComparison.Ordinal);
         Assert.Contains("Gerichte brauchen das Tagebuch.", page, StringComparison.Ordinal);
         Assert.Contains("href=\"/profile/areas\"", page, StringComparison.Ordinal);
-        Assert.Contains("Produkt\u00a0· Rezept\u00a0· Speisekarte\u00a0· Zutat\u00a0· Einkaufsliste\u00a0· Kassenzettel\u00a0· Vorräte", await EntryAsync(), StringComparison.Ordinal);
+        Assert.Equal(["Produkt", "Rezept", "Speisekarte", "Zutat", "Einkaufsliste", "Kassenzettel", "Vorräte"], await KindsAsync());
     }
+
+    /// <summary>What the camera page shows as signs of what can be scanned.</summary>
+    private async Task<IReadOnlyList<string>> KindsAsync() =>
+        [.. KindSign.Matches(await EntryAsync()).Select(static m => m.Groups[1].Value)];
+
+    [GeneratedRegex("<li title=\"([^\"]+)\">")]
+    private static partial Regex KindSign { get; }
 
     private async Task<string> EntryAsync() =>
         WebUtility.HtmlDecode(await _client.GetStringAsync(new Uri(ScanEndpoints.Path, UriKind.Relative)));

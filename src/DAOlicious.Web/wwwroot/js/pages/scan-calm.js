@@ -82,7 +82,7 @@
             if (h >= lowest && h <= highest && w <= h * 8 && w >= 2 && count > 8 && count < w * h * 0.8) {
                 // In handwriting a whole word is one spot, with much of the ground showing through.
                 const letters = w >= h * 2 && count < w * h * 0.45 ? Math.round(w / h * 1.5) : 1;
-                spots.push({ left, right, h, middle: (top + bottom) / 2, w, letters });
+                spots.push({ left, right, h, middle: (top + bottom) / 2, w, letters, ink: count / (w * h) });
             }
         }
         return spots;
@@ -122,14 +122,17 @@
                 row.forEach((s, i) => { taken.add(s); if (i) gaps.push(s.left - row[i - 1].left); });
             }
         }
-        // Tiles and checked cloth stand in rows, too, but each as wide and as far away as the next.
+        // Tiles and checked cloth stand in rows, too, but each as wide and as far away as the next. So are the
+        // letters on a receipt, only that an M has more ink than an l.
         const uneven = Math.max(spread([...taken].map(s => s.w)), spread(gaps));
-        return { lines, letters, share: taken.size / (spots.length || 1), uneven };
+        const ink = spread([...taken].map(s => s.ink));
+        return { lines, letters, share: taken.size / (spots.length || 1), uneven, ink };
     };
 
     // Set on photos of pages, textures, food and rooms (docs/adr/0095): a page read at arm's length passes,
     // a table, a cloth or a plate does not. The few words on the front of a package are too few on purpose.
-    const isWritten = w => w.lines >= 3 && w.letters >= 25 && w.share >= 0.55 && w.uneven >= 0.25;
+    const isWritten = w => w.lines >= 3 && w.letters >= 25 && w.share >= 0.55
+        && (w.uneven >= 0.25 || (w.ink >= 0.1 && w.ink <= 0.25));
 
     /** What a picture shows: a coarse look to compare with, its brightness, and whether it is a page of writing. */
     window.dao.lookAt = (source, shape = width / height) => {

@@ -80,6 +80,13 @@ there. So one tap leads to a page with all three, the camera already running.
    handwritten pages at reading distance did. Food, plates and the front of a package do not start it: without writing the phone cannot
    tell them from a table, so they keep the tap. A page that keeps the camera open cancels `dao:still` and takes the photo its own way.
 15. **The reader is up before the photo is, and says what it reads while it reads.** Measured live on a receipt
+16. **On a phone the picture fills the screen**, always and without a choice. The controls lie on it as signs:
+    close and light at the top; paste, photo or file, shutter, typing and what was added last at the bottom. It
+    is a fixed layer of the page (`css/scan-any.css`), not the Fullscreen API, so closing is the ordinary way
+    back. "Type" brings the page below it back with the field, open drafts and the other ways. The layer only
+    exists while the picture runs: without a camera, or when the page has something to say, it stays a page.
+    What to do is shown, not written: viewfinder corners beckon closer after a few seconds, the ring says
+    "hold still", signs name the kinds. The words are there for screen readers.
    photo: 0.2 s upload, 2.5 s to start Python, 3 s for the model, and a scan started Python twice. Opening the
    camera now starts one process (`WarmReader`, `warm_reader.py`) that sorts and reads one folder after the
    other. It holds about 95 MB, so it ends after 45 s without a photo (15 s after one), when memory runs

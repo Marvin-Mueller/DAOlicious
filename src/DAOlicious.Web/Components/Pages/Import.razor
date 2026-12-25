@@ -10,7 +10,7 @@
 @* The page of the round button (ScanPage.razor, ADR 0095) where it is known to be a recipe: shared
    links, refused uploads, "try again", the app icon's shortcut and the empty recipe list lead here. *@
 <div class="narrow scan-any">
-<a href="/" class="back-link" data-scan-back><Icon Name="chevron-left" />@T["Nav.Recipes"]</a>
+<a href="/" class="back-link" data-scan-back><Icon Name="chevron-left" /><Icon Name="x" Class="scan-any__close" /><span>@T["Nav.Recipes"]</span></a>
 <header class="page-header">
     <h1 class="page-title">@T["Import.Title"]</h1>
 </header>
@@ -25,7 +25,8 @@
     <Notice Kind="error" Title="@T["Draft.Problem"]">@problem</Notice>
 }
 
-<ScanEntry Recipe SourceUrl="@(DraftEndpoints.IsInstagram(Prefill) ? Prefill : null)" PhotoIsNext="@NeedsScreenshots">
+<ScanEntry Recipe SourceUrl="@(DraftEndpoints.IsInstagram(Prefill) ? Prefill : null)" PhotoIsNext="@NeedsScreenshots"
+           Full="@(ProblemText is null && Shortcut is null && _refused is null && !NeedsScreenshots && string.IsNullOrWhiteSpace(Words))">
     <Words>
         @* With JavaScript the field shows only when it is needed: the clipboard is closed to the page,
            something was handed over, or a try was refused. *@

@@ -15,7 +15,7 @@
 
 <div class="narrow scan-any">
 <a href="@(ScanId is null ? "/" : ScanEndpoints.Path)" class="back-link" data-scan-back="@(ScanId is null ? "" : null)">
-    <Icon Name="chevron-left" />@(ScanId is null ? T["Common.ToRecipes"] : T["Recognise.Title"])
+    <Icon Name="chevron-left" /><Icon Name="x" Class="scan-any__close" /><span>@(ScanId is null ? T["Common.ToRecipes"] : T["Recognise.Title"])</span>
 </a>
 @* The camera and the photo being read say it all; the name is there for screen readers. *@
 <header class="page-header@(ScanId is null || _waiting ? " visually-hidden" : "")">
@@ -28,7 +28,7 @@
     {
         <Notice Kind="error">@problem</Notice>
     }
-    <ScanEntry Kinds="@(string.Join("\u00a0· ", Kinds))" After="@After">
+    <ScanEntry Kinds="Kinds" After="@After" Full="@(ProblemText is null)">
         <Words>
             <form method="post" action="@ScanEndpoints.Path" enctype="multipart/form-data" data-enhance class="scan-form" data-scan-form>
                 <AntiforgeryToken />
@@ -144,15 +144,28 @@ else
     private ScanTarget? _target;
 
     /// <summary>What the camera can take; a dish only when somebody's diary can have it.</summary>
-    private IEnumerable<string> Kinds =>
-    [
-        NameOf(ScanKind.Package),
-        NameOf(ScanKind.Recipe),
-        NameOf(ScanKind.Menu),
-        .. HttpContext is { } ctx && ScanEndpoints.MealPersonOf(ctx) is not null ? [NameOf(ScanKind.Meal)] : Array.Empty<string>(),
-        T["Recognise.Food"],
-        .. Areas.Shows(FeatureArea.Shopping) ? [NameOf(ScanKind.ShoppingList), NameOf(ScanKind.Receipt), NameOf(ScanKind.Stock)] : Array.Empty<string>(),
-    ];
+    private IReadOnlyList<(string Icon, string Name)> Kinds =>
+        [.. KindsNow.Select(k => (k == ScanKind.Food ? "leaf" : IconOf(k), NameOf(k)))];
+
+    private IEnumerable<ScanKind> KindsNow
+    {
+        get
+        {
+            var list = new List<ScanKind> { ScanKind.Package, ScanKind.Recipe, ScanKind.Menu };
+            if (HttpContext is { } ctx && ScanEndpoints.MealPersonOf(ctx) is not null)
+            {
+                list.Add(ScanKind.Meal);
+            }
+
+            list.Add(ScanKind.Food);
+            if (Areas.Shows(FeatureArea.Shopping))
+            {
+                list.AddRange(ScanKind.ShoppingList, ScanKind.Receipt, ScanKind.Stock);
+            }
+
+            return list;
+        }
+    }
 
     private bool Choosing => Choose is not null;
 

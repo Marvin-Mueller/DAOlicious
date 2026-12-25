@@ -77,7 +77,8 @@
         }
         if (at.view !== seenView) { seenView = at.view; wakeReader(); }
         const now = performance.now();
-        const seen = window.dao.lookAt(at.video, at.view.clientWidth / at.view.clientHeight);
+        // Full screen, the controls cover the lower end: the middle is looked at, in the shape the check was set on.
+        const seen = window.dao.lookAt(at.video, Math.max(3 / 4, at.view.clientWidth / at.view.clientHeight));
         if (!seen) return;
         const apart = window.dao.lookDiffers;
         const isStill = before && apart(before, seen) < calm && (!held || apart(held.look, seen) < 2 * calm);

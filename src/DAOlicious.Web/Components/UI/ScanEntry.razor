@@ -3,12 +3,15 @@
 
 @* The ways in that /scan (anything) and /import (a recipe) share (ADR 0095): the camera, the
    clipboard, photos and files, and a field for words. js/pages/paste-preview.js shows what was
-   pasted before it is added; without JavaScript the file button and the field do the work. *@
-<div class="scan-any__entry" data-scan-sheet data-scan-any="@(Recipe ? "recipe" : "")" data-page-script="@Assets["js/pages/scanner.js"]">
+   pasted before it is added; without JavaScript the file button and the field do the work.
+   On a phone the running picture fills the screen and the ways lie on it as icons; "type" brings
+   back the page below it with everything else (css/scan-any.css, js/pages/scan-any.js). *@
+<div class="scan-any__entry" data-scan-full="@(Full ? "" : null)" data-scan-sheet data-scan-any="@(Recipe ? "recipe" : "")" data-page-script="@Assets["js/pages/scanner.js"]">
     <div class="scan-any__start" data-scan-start data-page-script="@Assets["js/pages/scan-calm.js"]">
         @if (Reading.Enabled || !Recipe)
         {
             <ScanCamera Label="@T["Recognise.Camera"]" Hint="@CameraHint" Class="scan-view--any">
+                <span class="scan-view__corners" aria-hidden="true"></span>
                 @if (Reading.Enabled)
                 {
                     <button type="button" class="scan-view__shutter" data-scan-shutter aria-label="@T["Recognise.Shutter"]"
@@ -21,7 +24,12 @@
             }
             @if (Reading.Enabled && Kinds is not null)
             {
-                <p class="hint scan-any__kinds">@Kinds</p>
+                <ul class="scan-any__kinds">
+                    @foreach (var (icon, name) in Kinds)
+                    {
+                        <li title="@name"><Icon Name="@icon" /><span class="visually-hidden">@name</span></li>
+                    }
+                </ul>
             }
             <p class="hint" data-scan-nocam hidden>@T["Recognise.NoCamera"]</p>
         }
@@ -30,7 +38,7 @@
         <div class="scan-any__ways">
             @* Shown by js/pages/scan-any.js where the browser lets a page read the clipboard. *@
             <button type="button" class="btn btn--secondary btn--block" data-scan-paste hidden data-tour="import-link"
-                    data-page-script="@Assets["js/pages/scan-any.js"]"><Icon Name="copy" />@T["Import.Link.Paste"]</button>
+                    data-page-script="@Assets["js/pages/scan-any.js"]"><Icon Name="copy" /><span class="scan-any__way">@T["Import.Link.Paste"]</span></button>
             @if (Reading.Enabled)
             {
                 @* js/app.js shrinks the photos and sends the form as soon as they are chosen. *@
@@ -42,12 +50,13 @@
                         <input type="hidden" name="url" value="@SourceUrl" />
                     }
                     <label class="btn @(PhotoIsNext ? "btn--primary" : "btn--secondary") btn--block upload" data-tour="import-photo">
-                        <Icon Name="image" />@T["Recognise.Photo"]
+                        <Icon Name="image" /><span class="scan-any__way">@T["Recognise.Photo"]</span>
                         <input type="file" name="files" accept="image/*,application/pdf" multiple class="upload__input" data-resize />
                     </label>
                     <noscript><button type="submit" class="btn btn--quiet">@T["Draft.Read"]</button></noscript>
                 </form>
             }
+            <button type="button" class="btn scan-any__type" data-scan-type aria-label="@T["Recognise.Type"]"><Icon Name="pencil" /></button>
             <OwnRecipeButton />
         </div>
         <p class="hint" role="status" data-page-script="@Assets["js/pages/clipboard.js"]" data-scan-nothing data-text="@T["Recognise.Nothing"]"></p>
@@ -65,8 +74,10 @@
                 <p class="paste-preview__text" data-preview-text aria-live="polite"></p>
             </div>
         </div>
-        <button type="button" class="btn btn--primary btn--block" data-preview-add>@T["Import.Submit"]</button>
-        <button type="button" class="btn btn--quiet btn--block" data-preview-back>@T["Import.Preview.Other"]</button>
+        <div class="paste-preview__do">
+            <button type="button" class="icon-btn" data-preview-back aria-label="@T["Import.Preview.Other"]" title="@T["Import.Preview.Other"]"><Icon Name="camera" /></button>
+            <button type="button" class="btn btn--primary" data-preview-add>@T["Import.Submit"]</button>
+        </div>
     </section>
 </div>
 
@@ -74,8 +85,8 @@
     /// <summary>Everything taken here is a recipe; otherwise it is sorted first.</summary>
     [Parameter] public bool Recipe { get; set; }
 
-    /// <summary>What can be scanned, as a quiet line below the picture.</summary>
-    [Parameter] public string? Kinds { get; set; }
+    /// <summary>What can be scanned: signs in the picture, the words for screen readers.</summary>
+    [Parameter] public IReadOnlyList<(string Icon, string Name)>? Kinds { get; set; }
 
     /// <summary>The scan the camera goes on with (ADR 0098).</summary>
     [Parameter] public string? After { get; set; }
@@ -86,9 +97,12 @@
     /// <summary>Only photos can help now: that way stands out.</summary>
     [Parameter] public bool PhotoIsNext { get; set; }
 
+    /// <summary>The camera may cover the page on a phone; not while the page has something to say.</summary>
+    [Parameter] public bool Full { get; set; }
+
     /// <summary>The form for words, marked <c>data-scan-form</c>, its field named <c>text</c>.</summary>
     [Parameter, EditorRequired] public RenderFragment Words { get; set; } = default!;
 
-    // Shown only after a few seconds, for whom the picture alone does not say what to do.
+    // Read out after a few seconds; what is seen are the corners, which then beckon closer (css/scan-any.css).
     private string CameraHint => Reading.Enabled ? T["Recognise.Hint"] : T["Scan.Hint"];
 }

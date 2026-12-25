@@ -21,15 +21,12 @@ public sealed class WarmReaderTests : IDisposable
     private WarmReader Reader(string perFolder, bool enabled = true)
     {
         _ = Directory.CreateDirectory(_dir);
-        var script = Path.Combine(_dir, "python");
-        File.WriteAllText(script, $"#!/bin/sh\necho x >> '{Started}'\nwhile read -r line; do\n{perFolder}\ndone\n");
-        if (!OperatingSystem.IsWindows())
-        {
-            File.SetUnixFileMode(script, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
-        }
+        // "sh -m <name>" runs that file. The script is not started itself: a process another test starts at
+        // the same moment can still hold it open for writing, and Linux then refuses to run it.
+        File.WriteAllText(Path.Combine(_dir, "daolicious_ingest.warm_reader"), $"echo x >> '{Started}'\nwhile read -r line; do\n{perFolder}\ndone\n");
 
         return new WarmReader(
-            Options.Create(new RecipeImportOptions { PythonPath = script, WorkingDirectory = _dir }),
+            Options.Create(new RecipeImportOptions { PythonPath = "/bin/sh", WorkingDirectory = _dir }),
             new DraftReading(enabled),
             NullLogger<WarmReader>.Instance);
     }

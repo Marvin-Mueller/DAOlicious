@@ -17,7 +17,8 @@ async function expectDraftFrom(page: Page, source: string): Promise<void> {
   await expect(page.locator('[data-testid="import-activity"], [data-testid="open-drafts-link"]')).toBeVisible();
   const draft = page.locator('.open-draft', { hasText: source });
   await expect(async () => {
-    await page.goto('/import');
+    await page.goto('/'); // a new hash alone loads nothing
+    await page.goto('/import#drafts-heading');
     await expect(draft).toHaveCount(1, { timeout: 1_000 });
   }).toPass({ timeout: 60_000 });
   await draft.locator('.open-draft__link').click();
