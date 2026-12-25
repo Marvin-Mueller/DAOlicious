@@ -69,15 +69,10 @@
         }
 
         @* Only on the first step: the camera starts when the sheet opens (js/pages/scanner.js). *@
-        <div class="scan-view" data-scan-view hidden>
-            <video class="scan-view__video" muted playsinline aria-label="@T["Scan.Camera"]"></video>
+        <ScanCamera Label="@T["Scan.Camera"]">
             <span class="scan-view__frame" aria-hidden="true"></span>
             <p class="scan-view__hint">@T["Scan.Hint"]</p>
-            <button type="button" class="icon-btn scan-view__torch" data-scan-torch hidden aria-pressed="false"
-                    aria-label="@T["Scan.Torch"]" title="@T["Scan.Torch"]">
-                <Icon Name="flashlight" />
-            </button>
-        </div>
+        </ScanCamera>
         <p class="hint" data-scan-nocam hidden>@T["Scan.NoCamera"]</p>
         <p class="hint" data-scan-offline hidden>@T["Scan.Offline"]</p>
 
