@@ -10,10 +10,7 @@ test('Settings: the low-FODMAP chip ticks all FODMAP groups and lactose', async 
   // Tap the switch like a person (no forced click): with the age group above it, the switch
   // starts below the fold on the phone, where a forced click lands on the bottom tab bar.
   const lactoseToggle = form.locator('label[for="lactose"]');
-  await expect(lactose).toBeChecked();
-  await openPersonSheet(page, 'intolerances');
-  await lactoseToggle.click();
-  await expect(lactose).not.toBeChecked();
+  await expect(lactose).not.toBeChecked(); // a new person starts with nothing ticked
 
   const groups = ['Fructose', 'Sorbitol', 'Fructans', 'Gos', 'Mannitol'];
   const box = (value: string) => form.locator(`input[name="avoid"][value="${value}"]`);

@@ -130,7 +130,7 @@ const paths = [
   ['Menu verdicts', '/week/menu', p => p.locator('input[name="tolerance"][role="switch"]')],
   // Groups need two people, and the first-visit setup above needs exactly one, so these come
   // last: add a second person, add a group with both, then open and save it from the overview.
-  ['Add person', '/profile/person/new', p => p.locator('form[action="/profile/save"] .person-form__footer button'), p => p.fill('#name', 'Robin')],
+  ['Add person', '/profile/person/new', p => p.locator('[data-no-restrictions] button'), async p => { await p.fill('#name', 'Robin'); await p.click('.person-form__footer button'); }],
   ['Add group', '/profile/group/new', p => p.locator('form[action="/groups/save"] .person-form__footer button'), async p => {
     await p.fill('#group-name', 'Abendessen');
     for (const member of await p.locator('input[name="member"]').all()) await member.check();

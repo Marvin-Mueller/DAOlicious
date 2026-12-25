@@ -76,12 +76,19 @@ export async function closePersonSheet(page: Page): Promise<void> {
   await expect(page.locator('.settings-sheet:popover-open')).toHaveCount(0);
 }
 
-/** Saves the person page: closes an open sheet first, then taps "Speichern" under the rows. */
+/**
+ * Saves the person page: closes an open sheet first, then taps "Speichern" under the rows. A new
+ * person with nothing chosen is asked about once: "Keine Einschränkungen".
+ */
 export async function savePerson(page: Page): Promise<void> {
   if (await page.locator('.settings-sheet:popover-open').count() > 0) {
     await closePersonSheet(page);
   }
   await page.locator('form[action="/profile/save"] .person-form__footer button').click();
+  const none = page.locator('[data-no-restrictions] button');
+  if (await none.isVisible()) {
+    await none.click();
+  }
 }
 
 /**
