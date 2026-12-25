@@ -68,6 +68,8 @@ and that is often lacking in histamine intolerance, where the project started.
   the plan suggests a starter, main dish and dessert that suit everyone at the table.
 - **Check an ingredient.** Type it into the search and see at once what it means for
   each person.
+- **What can I eat?** A page per person sorts the ingredients of your own recipes into suits,
+  depends (say, "up to 50 g per serving") and better not.
 - **Nutri-Score and balanced plate.** Each person picks which score the recipe list
   shows, computed at import for the original and the substituted recipe.
 

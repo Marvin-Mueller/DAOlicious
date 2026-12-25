@@ -1,0 +1,13 @@
+@* Cooking together (docs/features/cooking-together.md): in a step's place while this person has none
+   left. Offers the next open step the other one has not begun. Filled by js/cook-together.js. *@
+<section class="cook-rest" data-together-rest hidden aria-live="polite">
+    <h2 class="cook-rest__title">@T["Cook.Together.Rest"]</h2>
+    <div class="cook-rest__next" data-together-offer hidden>
+        <p class="cook-step__label">@T["Cook.Together.Next"]</p>
+        <p class="cook-step__text" data-together-offer-text></p>
+    </div>
+    <nav class="cook-step__nav" aria-label="@T["Cook.Nav"]">
+        <button type="button" class="btn btn--secondary" data-together-back><Icon Name="chevron-left" />@T["Cook.Back"]</button>
+        <button type="button" class="btn btn--primary" data-together-take hidden>@T["Cook.Together.Take"]</button>
+    </nav>
+</section>
