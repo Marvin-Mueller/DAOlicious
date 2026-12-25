@@ -92,6 +92,7 @@
 }
 .person-form__ask { display: grid; gap: var(--space-3); margin-top: var(--space-4); scroll-margin-bottom: var(--space-4); }
 .person-form__ask[hidden] { display: none; }
+.person-form__ask .notice { margin: 0; }
 @media (min-width: 48rem) {
     .person-form__ask .btn { justify-self: start; }
 }

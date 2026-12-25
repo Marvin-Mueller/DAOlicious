@@ -5,22 +5,17 @@ public class HasRestrictionsTests
 {
     private static readonly IntoleranceSettings Nothing = IntoleranceSettings.Unrestricted;
 
-    public static TheoryData<IntoleranceSettings> Restricted =>
-    [
-        Nothing with { HistamineActive = true },
-        Nothing with { LactoseActive = true },
-        Nothing with { Avoid = FoodTraits.Gluten },
-        Nothing with { Diet = Diet.Vegetarian, AllowAnimalRennet = true },
-        Nothing with { NotTolerated = ["knoblauch"] },
-    ];
-
-    [Theory]
-    [MemberData(nameof(Restricted))]
-    public void AnyChoice_IsARestriction(IntoleranceSettings settings)
-    {
-        ArgumentNullException.ThrowIfNull(settings);
-        Assert.True(settings.HasRestrictions);
-    }
+    [Fact]
+    public void AnyChoice_IsARestriction() =>
+        Assert.All<IntoleranceSettings>(
+            [
+                Nothing with { HistamineActive = true },
+                Nothing with { LactoseActive = true },
+                Nothing with { Avoid = FoodTraits.Gluten },
+                Nothing with { Diet = Diet.Vegetarian, AllowAnimalRennet = true },
+                Nothing with { NotTolerated = ["knoblauch"] },
+            ],
+            settings => Assert.True(settings.HasRestrictions));
 
     [Fact]
     public void NothingChosen_AndToleratedFoods_AreNone()
