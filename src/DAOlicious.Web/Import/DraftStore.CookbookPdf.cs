@@ -10,7 +10,7 @@ namespace DAOlicious.Web.Import;
 public sealed record CookbookPdfFile(string Id, int? Pages, bool Gift, string Path);
 
 /// <summary>
-/// The cookbook for a book printer (docs/features/printed-cookbook.md): a folder with <c>book.json</c>, which the
+/// The cookbook for a book printer (docs/features/printed-cookbook.md): a folder with <c>sheets.json</c>, which the
 /// ingest (<c>daolicious_ingest.book_pdf</c>) turns into <c>book.pdf</c> and, last, <c>pages.json</c>.
 /// </summary>
 public sealed partial class DraftStore
@@ -21,6 +21,9 @@ public sealed partial class DraftStore
     /// <summary>Not <c>book.json</c>: that names the printed book a draft comes from.</summary>
     private const string SheetsFile = "sheets.json";
     private const string GiftMark = "gift.txt";
+
+    /// <summary>Held while the household's book is looked up, replaced and queued: two phones may order at once.</summary>
+    public Lock CookbookGate { get; } = new();
 
     /// <summary>Creates the folder for a book and drops the household's last one: a book with photos is large, and the volume small.</summary>
     /// <param name="sheets">What the ingest lays out.</param>

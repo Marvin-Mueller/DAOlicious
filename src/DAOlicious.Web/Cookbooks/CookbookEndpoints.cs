@@ -70,26 +70,36 @@ public static class CookbookEndpoints
 
     private static async Task<IResult> OrderAsync(CookbookSheets sheets, CookbookStore books, DraftStore drafts, IImportJobScheduler jobs, Texts t)
     {
-        var gift = books.Get().Gift;
-        if (await sheets.WriteAsync(t).ConfigureAwait(false) is not { } book)
+        var book = books.Get();
+        if (await sheets.WriteAsync(book, t).ConfigureAwait(false) is not { } printed)
         {
             return Results.LocalRedirect(CookbookPage.PagePath);
         }
 
-        // A second tap waits for the same book. A changed one must replace it: whoever switched to
-        // the gift must not get the pages with the household's notes.
-        if (drafts.Cookbook() is not { } last || !IsWorking(last, jobs) || !drafts.IsCookbookOf(last.Id, book))
+        lock (drafts.CookbookGate)
         {
-            _ = jobs.EnqueueCookbookPdf(drafts.CreateCookbook(book, gift));
+            // The same book is kept, finished or in the making. A changed one must replace it: whoever
+            // switched to the gift must not get the pages with the household's notes.
+            var (last, working) = Last(drafts, jobs);
+            if (last is null || !(working || last.Pages is not null) || last.Gift != book.Gift || !drafts.IsCookbookOf(last.Id, printed))
+            {
+                _ = jobs.EnqueueCookbookPdf(drafts.CreateCookbook(printed, book.Gift));
+            }
         }
 
         return Results.LocalRedirect(CookbookOrderPage.PagePath);
     }
 
-    /// <summary>Whether the book is waiting for its layout or getting it right now.</summary>
-    public static bool IsWorking(CookbookPdfFile? file, IImportJobScheduler jobs)
+    /// <summary>The household's last book, and whether it is waiting for its layout or getting it right now.</summary>
+    public static (CookbookPdfFile? File, bool Working) Last(DraftStore drafts, IImportJobScheduler jobs)
     {
+        ArgumentNullException.ThrowIfNull(drafts);
         ArgumentNullException.ThrowIfNull(jobs);
-        return file is { Pages: null } && jobs.Recent(int.MaxValue).Any(j => j.DraftId == file.Id && !j.IsFinished);
+        lock (drafts.CookbookGate)
+        {
+            // The job before the file: one that finishes in between then counts as still running, not as failed.
+            var working = drafts.Cookbook() is { Pages: null } file && jobs.Recent(int.MaxValue).Any(j => j.DraftId == file.Id && !j.IsFinished);
+            return (drafts.Cookbook(), working);
+        }
     }
 }

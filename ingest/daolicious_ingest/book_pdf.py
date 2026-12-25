@@ -1,8 +1,8 @@
 """book_pdf.py -- Lay out the household's cookbook as a PDF that a book printer takes.
 
-The web app writes the sheets of ``/cookbook`` into a draft folder (``Cookbooks/CookbookPdf.cs``);
-this module sets them on A4 with 3 mm bleed, fills in page numbers and pads the book to what a
-binding needs (docs/features/printed-cookbook.md, ADR 0100).
+The web app (``Cookbooks/CookbookSheets.cs``) writes the sheets of ``/cookbook`` into a draft
+folder; this module sets them on A4 with 3 mm bleed, fills in page numbers and pads the book to
+what a binding needs (docs/features/printed-cookbook.md, ADR 0100).
 
 Design constraints (CLAUDE.md, ADR 0001, ADR 0003):
   - Runs as a background job in a draft folder, never in a request.
@@ -79,7 +79,7 @@ class BookFiles(URLFetcher):  # type: ignore[misc]
         super().__init__()
         self._files = {self._key(name): Path(path) for name, path in files.items()}
         self._work = work
-        self._ready: dict[str, Path] = {}
+        self._ready: dict[str, Path | None] = {}
         self._widths: dict[str, int] = {}
 
     @staticmethod
@@ -109,7 +109,7 @@ class BookFiles(URLFetcher):  # type: ignore[misc]
         self._ready[key] = path
         return path
 
-    def _photo(self, key: str, path: Path) -> Path:
+    def _photo(self, key: str, path: Path) -> Path | None:
         most = SMALL_PIXELS if key.endswith(_SMALL) else MAX_PIXELS
         try:
             with Image.open(path) as photo:
@@ -121,16 +121,24 @@ class BookFiles(URLFetcher):  # type: ignore[misc]
                 upright = ImageOps.exif_transpose(photo)
                 upright.thumbnail((most, most))
                 target = self._work / f"{len(self._ready)}.jpg"
-                upright.convert("RGB").save(
+                _on_paper(upright).save(
                     target, quality=88, icc_profile=photo.info.get("icc_profile")
                 )
                 self._widths[key] = upright.width
                 return target
-        except (
-            OSError
-        ) as exc:  # a broken photo leaves its place empty, not the household without a book
+        except (OSError, ValueError, Image.DecompressionBombError) as exc:
+            # A broken or gigantic photo leaves its place empty, not the household without a book.
             _log.warning("Photo skipped: %s", type(exc).__name__)
-            return path
+            return None
+
+
+def _on_paper(photo: Image.Image) -> Image.Image:
+    """The photo without transparency: JPEG has none, and would turn it black instead of white."""
+    if not photo.has_transparency_data:
+        return photo.convert("RGB")
+    see_through = photo.convert("RGBA")
+    paper = Image.new("RGBA", see_through.size, "white")
+    return Image.alpha_composite(paper, see_through).convert("RGB")
 
 
 class Binder:

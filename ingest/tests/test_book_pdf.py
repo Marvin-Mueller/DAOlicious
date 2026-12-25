@@ -151,6 +151,46 @@ def test_only_files_of_the_book_are_read(tmp_path: Path, src: str) -> None:
     assert "Gericht 1" in _bound(_folder(tmp_path, [_recipe(1, photo=src)])).pages[2].extract_text()
 
 
+def test_transparent_picture_stands_on_white_paper(tmp_path: Path) -> None:
+    Image.new("RGBA", (40, 30), (0, 0, 0, 0)).save(tmp_path / "clear.png")
+    files = BookFiles({"/p/clear.png": str(tmp_path / "clear.png")}, tmp_path)
+    assert files.width("/p/clear.png") == 40
+    with Image.open(tmp_path / "0.jpg") as printed:
+        assert min(low for low, _ in printed.getextrema()) > 250
+
+
+@pytest.mark.parametrize("name", ["Weihnachtskochbuch", "Familienrezeptesammlung", "W" * 60])
+def test_long_words_stay_inside_the_margins(tmp_path: Path, name: str) -> None:
+    word = "Quellwasserkartoffelstärkemehlersatz" * 3
+    recipe = (
+        '<article class="menu-paper menu-recipe"><div class="menu-paper__main">'
+        f'<h2 class="menu-recipe__title">{word}</h2><div class="menu-recipe__body">'
+        '<section class="menu-recipe__ingredients"><ul><li><span class="amount-line">'
+        f'<span class="amount-line__qty">200 g</span><span class="amount-line__name">{word}</span>'
+        '</span></li></ul></section><section class="menu-recipe__steps"><ol><li>Kochen</li></ol>'
+        f'</section></div><section class="cookbook-note"><p>{word}</p></section></div></article>'
+    )
+    cover = COVER.replace("Buch", name)
+    book = json.loads((_folder(tmp_path, []) / "sheets.json").read_text(encoding="utf-8"))
+    binder = book_pdf.Binder(book, BookFiles(FONTS, tmp_path), tmp_path)
+    for sheet in (cover, recipe):
+        for page in binder._set([binder._boxed(sheet)]).pages:
+            box = page._page_box
+            edge = box.content_box_x() + box.width
+            texts = [b for b in box.children[0].descendants() if hasattr(b, "text")]
+            assert texts
+            assert max(b.position_x + b.width for b in texts) <= edge + 1
+
+
+def test_gigantic_photo_does_not_cost_the_book(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    files = {"/p/huge.png": _photo(tmp_path / "huge.png", 200, 200)}
+    monkeypatch.setattr(Image, "MAX_IMAGE_PIXELS", 10_000)
+    folder = _folder(tmp_path, [_recipe(1, photo="/p/huge.png")], files)
+    assert "Gericht 1" in _bound(folder).pages[2].extract_text()
+
+
 def test_unreadable_photo_does_not_cost_the_book(tmp_path: Path) -> None:
     (tmp_path / "broken.jpg").write_bytes(b"\xff\xd8\xff nonsense")
     files = {"/p/broken.jpg": str(tmp_path / "broken.jpg")}

@@ -1,10 +1,22 @@
+import { readFileSync } from 'node:fs';
+import type { Page } from '@playwright/test';
 import { test, expect, expectNoHorizontalScroll, afterInstant, afterPost } from './fixtures';
 import { firstLines } from './pdf-text';
 
 // The printed cookbook (docs/features/printed-cookbook.md): from a heart to a book on paper.
 // Favourites and the book are shared server state, so only the phone run changes them.
+const privacy = 'Die Druckerei sieht alles im Buch';
+
+/** Orders the book on /cookbook and waits until the ingest has laid it out. */
+async function orderBook(page: Page): Promise<void> {
+  await page.getByRole('button', { name: 'Als Buch bestellen' }).click();
+  await expect(page).toHaveURL(/\/cookbook\/order$/);
+  await expect(page.getByTestId('cookbook-bound')).toHaveAttribute('data-state', 'done', { timeout: 60_000 });
+}
+
 test('A favourite becomes a cookbook, to keep or to give away', async ({ page }, info) => {
   test.skip(info.project.name !== 'handy', 'one shared cookbook, phone run only');
+  test.slow(); // the real ingest lays the book out twice
 
   // A recipe no other spec marks as a favourite.
   const heart = page.locator('form[action="/recipes/favorite"] button');
@@ -22,11 +34,27 @@ test('A favourite becomes a cookbook, to keep or to give away', async ({ page },
   await expect(sheets).toContainText('Kein medizinisches Versprechen');
   await expectNoHorizontalScroll(page);
 
+  // Bound by a printer: the PDF, a warning about what the printer reads, and where to order.
+  await orderBook(page);
+  await expect(page.getByText(privacy)).toBeVisible();
+  await expect(page.getByTestId('cookbook-printer').first()).toBeVisible();
+  await expectNoHorizontalScroll(page);
+  const download = page.waitForEvent('download');
+  await page.getByRole('link', { name: 'PDF laden' }).click();
+  expect(readFileSync(await (await download).path()).subarray(0, 5).toString()).toBe('%PDF-');
+  await page.goto('/cookbook');
+
   await afterPost(page, () => page.getByText('Zum Verschenken', { exact: true }).click());
   await expect(sheets).not.toContainText('Kein medizinisches Versprechen');
   await page.getByLabel('Widmung').fill('Zum Einzug');
   await afterPost(page, () => page.getByLabel('Widmung').blur());
   await expect(page.getByTestId('cookbook-cover')).toContainText('Zum Einzug');
+
+  // The gift replaces the finished book and names nobody's intolerances, so nothing to warn about.
+  await orderBook(page);
+  await expect(page.getByTestId('cookbook-printer').first()).toBeVisible();
+  await expect(page.getByText(privacy)).toHaveCount(0);
+  await page.goto('/cookbook');
 
   // On paper: cover, contents and at least one recipe, no controls, text clear of the edge.
   const pdf = await page.pdf({ preferCSSPageSize: true });
