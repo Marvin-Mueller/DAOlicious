@@ -74,7 +74,7 @@ public sealed class MarketTripTests : IDisposable
         Assert.Equal("node/1", new ShoppingListStore(path).LastTripMarketId());
 
         list.ChooseTrip("node/2");
-        list.ChooseTrip("node/2"); // "Nicht mehr hier" ends it too
+        list.ChooseTrip("node/2"); // "Ohne Markt" ends it too
         Assert.Null(list.TripMarketId());
         Assert.Equal("node/2", list.LastTripMarketId());
     }

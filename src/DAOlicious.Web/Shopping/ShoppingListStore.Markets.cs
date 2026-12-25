@@ -80,6 +80,27 @@ public sealed partial class ShoppingListStore
     }
 
     /// <summary>
+    /// Somebody opened the app at this market (docs/features/in-store.md): a stop of the trip becomes
+    /// the current one, any other market takes the current one's place. Unlike
+    /// <see cref="ChooseTrip"/>, being there twice does not end the trip.
+    /// </summary>
+    public void ArriveAt(string marketId)
+    {
+        lock (_gate)
+        {
+            var stops = TripMarketIds();
+            if (stops.Contains(marketId, StringComparer.Ordinal))
+            {
+                MakeTripStopCurrent(marketId);
+            }
+            else
+            {
+                ChooseTrip(marketId);
+            }
+        }
+    }
+
+    /// <summary>
     /// Puts the trip's stops in <paramref name="order"/> (48d, "Nach Öffnungszeiten ordnen"); the
     /// first becomes the current one. Ignored unless it holds at least two of the trip's stops and
     /// nothing else; stops it leaves out (e.g. a market that is no favourite any more) follow
