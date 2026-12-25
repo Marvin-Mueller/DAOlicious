@@ -25,6 +25,8 @@ test('A missed dish: first version, what was missing, next version, and back', {
   const sheet = page.locator('#add-recipe');
   await sheet.getByText('Ein Gericht, das dir fehlt').click();
   const dish = sheet.getByRole('textbox', { name: 'Ein Gericht, das dir fehlt' });
+  // Only the list says what went wrong with a draft.
+  await expect(sheet.locator('form[data-comeback-add] input[name="back"]')).toHaveValue('/recipes');
   await dish.fill('    ');
   await sheet.getByRole('button', { name: 'Passende Version entwerfen' }).click();
   expect(await dish.evaluate((el: HTMLInputElement) => el.validity.patternMismatch)).toBe(true);

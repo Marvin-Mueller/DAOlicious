@@ -44,7 +44,7 @@ test('Another choice under "Today for" gives the question back to the party, als
     await expect(people.filter({ hasText: name })).toBeVisible();
 
     // The plural is what people type.
-    await page.goto('/?q=eier');
+    await page.goto('/recipes?q=eier');
     await expect(people.filter({ hasText: name })).toBeVisible();
   } finally {
     await deletePerson(page, personId);
