@@ -24,7 +24,8 @@ public static class ScanKeepEndpoints
     /// <param name="Href">Where a tap leads.</param>
     /// <param name="Foods">Foods found on a walk so far.</param>
     /// <param name="Full">No further photo is taken.</param>
-    internal sealed record State(string Phase, string Title, string? Href, IReadOnlyList<string>? Foods = null, bool Full = false);
+    /// <param name="Unread">Photos of the walk that are still to be read.</param>
+    internal sealed record State(string Phase, string Title, string? Href, IReadOnlyList<string>? Foods = null, bool Full = false, int Unread = 0);
 
     /// <summary>Address that has the walk's unread photos read again.</summary>
     public static string AgainHref(string id) => $"{ScanEndpoints.PageHref(id)}/again";
@@ -135,7 +136,7 @@ public static class ScanKeepEndpoints
         };
         return phase == ScanPhase.Stock
             ? new State(name, title, href, [.. tools.Stock.Of(id, tools.Drafts).Select(static l => l.Text)],
-                tools.Drafts.StockPhotos(id) >= DraftStore.MaxStockPhotos)
+                tools.Drafts.StockPhotos(id) >= DraftStore.MaxStockPhotos, tools.Drafts.StockUnread(id))
             : new State(name, title, href);
     }
 

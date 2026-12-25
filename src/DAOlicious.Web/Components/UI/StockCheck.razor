@@ -7,8 +7,14 @@
 @if (_busy)
 {
     <div data-autorefresh="1500">
-        <p role="status">@T.Plural("Stock.Left", Math.Max(_unread, 1))</p>
-        <p class="hint">@T["Stock.Close"]</p>
+        @* One tile per photo, ticked as soon as it was read. *@
+        <ol class="scan-film scan-film--all" aria-hidden="true">
+            @for (var i = 0; i < _photos; i++)
+            {
+                <li class="scan-film__frame" data-state="@(i < _photos - _unread ? "read" : "sent")"><Icon Name="image" /><span class="scan-film__state"><Icon Name="cloud-off" /><Icon Name="check" /></span></li>
+            }
+        </ol>
+        <p class="visually-hidden" role="status">@T.Plural("Stock.Left", Math.Max(_unread, 1)) @T["Stock.Close"]</p>
     </div>
     @if (_new.Count > 0)
     {
@@ -73,6 +79,7 @@ else
 
     private bool _busy;
     private int _unread;
+    private int _photos;
     private int _atHome;
     private IReadOnlyList<StockLine> _new = [];
 
@@ -98,6 +105,7 @@ else
     {
         _busy = ScanKeepEndpoints.IsBusy(ScanId, Drafts, Jobs);
         _unread = Drafts.StockUnread(ScanId);
+        _photos = Drafts.StockPhotos(ScanId);
         var lines = Stock.Of(ScanId, Drafts);
         _new = [.. lines.Where(static l => !l.AtHome)];
         _atHome = lines.Count - _new.Count;
