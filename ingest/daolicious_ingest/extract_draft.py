@@ -22,14 +22,13 @@ The folder holds ``input/`` (uploaded files), optional ``text.txt`` (told aloud 
 ``told.txt`` is there) and ``url.txt``, or ``generate.json`` for a recipe from leftovers
 (``generate_draft``) or a tolerable version of a missed dish (``bring_back``). A read draft with
 ``units.txt`` is converted again for the measuring convention the person picked
-(``draft_units``). A folder with ``kind.txt`` = ``receipt`` is a receipt photo or PDF instead
+(``draft_units``). A folder with ``kind.txt`` = ``receipt`` is a receipt photo or PDF
 (``receipt_extract``, ADR 0030); it writes ``receipt.json``; ``kind.txt`` = ``label`` is a
 product label photo (``label_extract``, ADR 0032) and writes ``label.json``; ``kind.txt`` =
 ``design`` is the description of a menu design (``menu_design``) and writes ``design.json``;
 ``kind.txt`` = ``plate`` is a photo of a meal (``plate_photo``); ``kind.txt`` = ``scan`` is a
 photo of anything (``recognise``, ADR 0095) and writes ``scan.json``. On success ``draft.json``
-is written next to the inputs and ``Draft: ok`` printed; on failure ``Error-Code: <code>`` and
-exit code 1.
+is written there and ``Draft: ok`` printed; on failure ``Error-Code: <code>`` and exit code 1.
 """
 
 from __future__ import annotations
