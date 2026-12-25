@@ -50,7 +50,7 @@ All under `Daolicious:Ingest`, bound to `RecipeImportOptions` (`Import/RecipeImp
 | `Module` | `daolicious_ingest.import_recipes` | Module started as `python -m`. |
 | `DbPath` | `Daolicious:DbPath` | DB the ingest writes; follows the app's DB unless set. |
 | `TimeoutSeconds` | `120` | One recipe import (scrape, score, translate). |
-| `RefreshTimeoutSeconds` | `600` | Batch re-rating and translation. |
+| `RefreshTimeoutSeconds` | `600` | Batch re-rating and translation. The nightly search gets this time once per portal. |
 | `ReevaluateOnStartup` | unset (production only) | Re-rate recipes, scanned products and label photos rated with older rules after a start. |
 | `ReevaluateDelaySeconds` | `60` | Wait after the start before that job runs. |
 | `ExtractTimeoutSeconds` | `200` | Reading a photo, PDF or text into a draft with Claude, or drafting a recipe. |

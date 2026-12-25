@@ -89,10 +89,12 @@ public sealed class ImportJobScheduler : IImportJobScheduler
         }
     }
 
-    /// <summary>Not the app's own upkeep: the re-rating after a start, what homemade links change, the search.</summary>
+    /// <summary>
+    /// Not the re-rating after a start and not the search itself. What homemade links change counts:
+    /// until it is done a recipe may lack an allergen.
+    /// </summary>
     private static bool SomebodyWaitsFor(ImportJob job) =>
-        job.Kind is not (ImportJobKind.Reevaluate or ImportJobKind.Discover)
-        && job is not { Kind: ImportJobKind.Homemade, Ingredient: null };
+        job.Kind is not (ImportJobKind.Reevaluate or ImportJobKind.Discover);
 
     /// <inheritdoc />
     public Guid RunInBackground(ImportJob job)

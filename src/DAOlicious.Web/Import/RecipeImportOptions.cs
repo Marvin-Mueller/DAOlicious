@@ -50,6 +50,7 @@ public sealed class RecipeImportOptions
     /// Maximum time in seconds to wait for the re-rating batch subprocess to complete.
     /// Default: 600 seconds (batch may re-score and translate many recipes;
     /// role and translation requests stop at their own time budgets well before).
+    /// The nightly search gets this time once per portal.
     /// </summary>
     public int RefreshTimeoutSeconds { get; set; } = 600;
 
