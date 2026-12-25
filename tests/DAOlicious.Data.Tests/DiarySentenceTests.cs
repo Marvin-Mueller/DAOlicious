@@ -265,11 +265,47 @@ public sealed class DiarySentenceTests
     [InlineData("es", "No me duele por los gases la barriga", Complaints.Bloating)]
     [InlineData("es", "No me duele con la diarrea la barriga", Complaints.Stomach)]
     [InlineData("en", "No stomach cramps or hurt", Complaints.Stomach)]
+    [InlineData("de", "Heute nicht wenig Kopfweh", Complaints.Headache)]
+    [InlineData("de", "Nicht wenig Bauchweh nach Käse", Complaints.Stomach)]
+    [InlineData("de", "War nicht wenig müde", Complaints.Tired)]
+    [InlineData("de", "Nicht wenig gebläht", Complaints.Bloating)]
+    [InlineData("de", "Nid wenig Buuchweh", Complaints.Stomach)]
+    [InlineData("de", "Nid wenig müed", Complaints.Tired)]
+    [InlineData("de", "Kein leichtes Bauchweh", Complaints.Stomach)]
+    [InlineData("de", "Nicht schwaches Bauchweh", Complaints.Stomach)]
+    [InlineData("de", "Nicht etwas Bauchweh", Complaints.Stomach)]
+    [InlineData("en", "No slight headache", Complaints.Headache)]
+    [InlineData("en", "No little headache", Complaints.Headache)]
+    [InlineData("en", "Not little pain", Complaints.None)]
+    [InlineData("en", "Not slightly tired", Complaints.Tired)]
+    [InlineData("es", "No poco dolor de cabeza", Complaints.Headache)]
+    [InlineData("es", "Nada leve dolor", Complaints.None)]
+    [InlineData("de", "Kein Bauchweh, leichtes Kopfweh oder Schwindel", Complaints.Headache | Complaints.Heart)]
+    [InlineData("de", "Weder gegessen noch geschlafen und noch müde", Complaints.Tired)]
+    [InlineData("de", "Weder Wein noch Bier und noch Bauchweh", Complaints.Stomach)]
     public void Complaint_IsNeverAGoodDay(string language, string text, Complaints expected)
     {
         var reading = Read(text, language);
 
         Assert.Equal((expected, true, false), (reading.Complaints, reading.HasComplaint, reading.Good));
+    }
+
+    /// <summary>"Nicht wenig" is a lot, whatever the words: only "kein bisschen" denies.</summary>
+    [Theory]
+    [InlineData("de", "Bauchweh")]
+    [InlineData("en", "headache")]
+    [InlineData("es", "dolor de cabeza")]
+    public void NegationBeforeASmallStrength_NeverDeniesTheComplaint(string language, string complaint)
+    {
+        var words = DiaryWords.For(language);
+        var texts = words.No.SelectMany(no => words.Strength[1].Except(words.Least).Select(weak => $"{no} {weak} {complaint}")).ToList();
+
+        Assert.NotEmpty(texts);
+        Assert.All(texts, text =>
+        {
+            var reading = Read(text, language);
+            Assert.True(reading is { HasComplaint: true, Good: false }, text);
+        });
     }
 
     /// <summary>Neither ticked as a complaint nor as a good day: the sheet asks.</summary>
@@ -399,6 +435,13 @@ public sealed class DiarySentenceTests
     [InlineData("en", "Never no headache")]
     [InlineData("en", "I feel neither sick nor dizzy")]
     [InlineData("es", "Sin queso no me duele la barriga")]
+    [InlineData("de", "Nie Wein und Bier ohne Kopfweh")]
+    [InlineData("de", "Kein Wein und Bier ohne Kopfweh")]
+    [InlineData("de", "Nie Wein, Bier und Schnaps ohne Kopfweh")]
+    [InlineData("de", "Nie Alkohol und Stress ohne Kopfweh")]
+    [InlineData("de", "Ohne Wein und Bier kein Kopfweh")]
+    [InlineData("en", "Never wine and beer without a headache")]
+    [InlineData("es", "Nunca vino y cerveza sin dolor de cabeza")]
     public void Doubt_TicksNothing(string language, string text)
     {
         var reading = Read(text, language);
@@ -467,13 +510,16 @@ public sealed class DiarySentenceTests
     [InlineData("en", "Neither headache nor nausea")]
     [InlineData("es", "No tengo ningún dolor")]
     [InlineData("es", "No tengo nada de dolor")]
+    [InlineData("de", "Kein Alkohol und kein Kopfweh")]
+    [InlineData("de", "Ohne Kopfweh und ohne Bauchweh")]
+    [InlineData("de", "Kei bitzeli müed")]
     public void ClearSentences_AreAGoodDay(string language, string text) => Assert.True(Read(text, language).Good);
 
     [Theory]
     [InlineData("Kopfweh, aber nicht stark", 1)]
     [InlineData("Kopfweh, nicht so schlimm", 1)]
     [InlineData("Kein starkes Kopfweh, aber müde", 1)]
-    [InlineData("Kein leichtes Kopfweh, aber müde", 0)]
+    [InlineData("Kein leichtes Kopfweh, aber müde", 2)]
     [InlineData("Kein starkes Bauchweh, nur leicht", 1)]
     [InlineData("Kopfweh, nicht sehr stark", 1)]
     [InlineData("Nicht so müde", 1)]
@@ -481,6 +527,8 @@ public sealed class DiarySentenceTests
     [InlineData("Bauchweh, nicht nur leicht", 2)]
     [InlineData("Mir war nach der Pizza richtig schlecht", 3)]
     [InlineData("Mir geht es nicht sehr gut", 1)]
+    [InlineData("Nicht wenig Bauchweh", 2)]
+    [InlineData("Kein leichtes Kopfweh", 2)]
     public void Strength_CanBeDenied(string text, int expected) => Assert.Equal(expected, Read(text).Strength);
 
     /// <summary>The meal has a time of its own although only "nach dem Abendessen" names it.</summary>

@@ -100,8 +100,8 @@ public static class DiarySentence
                     }
                     else if (!felt.IsDeniedAfter(i))
                     {
-                        // "Aber nicht stark".
-                        strength = Math.Max(strength, 1);
+                        // "Aber nicht stark" is mild, "nicht wenig" is not.
+                        strength = Math.Max(strength, SentenceFelt.IsMoreThanWeak(tokens, words, i) ? 2 : 1);
                     }
 
                     used.Add(i);

@@ -24,10 +24,11 @@ marks filled in. "Eintragen" stores them as ordinary diary entries; before that 
   something is chosen. Never add a limiting word to `plain`.
 - **Two negations** say that it was there: "nicht ohne Bauchweh" and "kein Tag ohne Kopfweh" are read as
   felt. Any other negation nothing needs ("nie kein Bauchweh") leaves it open, and so does "ohne Alkohol
-  kein Kopfweh", which may be a rule. Spanish repeats its negation ("no tengo ningún dolor", list `agreeing`).
+  kein Kopfweh", which may be a rule, and "nie Wein und Bier ohne Kopfweh", with or without "und". Spanish repeats its negation ("no tengo ningún dolor", list `agreeing`).
 - **A negation** ends at a comma ("kein Bauchweh, müde") unless a list goes on with "oder" or "noch"; behind
   "weder" every "noch" denies, known word before it or not.
-  "Kein starkes Bauchweh" denies the strength, not the complaint: it is a mild one. "Nicht weg" is
+  "Kein starkes Bauchweh" denies the strength, not the complaint: it is a mild one. "Nicht wenig" and "kein
+  leichtes Bauchweh" are felt, at medium strength; only "kein bisschen" denies it (list `least`). "Nicht weg" is
   still there, and "Bauchweh ist weg" is neither felt nor good. The sheet of a good day keeps the
   complaints and the note one tap away.
 - **Times** go to what follows them in the sentence. "After dinner" is one hour after the logged

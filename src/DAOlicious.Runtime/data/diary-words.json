@@ -33,6 +33,7 @@
       "Sick": ["krank", "erkältet", "erkältung", "grippe", "fieber", "magen darm grippe", "magen darm", "chrank", "verchältet"]
     },
     "without": ["ohne", "ohni"],
+    "least": ["bisschen", "bitzeli"],
     "neither": ["weder"],
     "agreeing": [],
     "no": ["weder", "kein", "keine", "keinen", "keinerlei", "ohne", "nicht", "kei", "keis", "ohni", "nöd", "nid", "nichts", "nie", "niemals", "nüt", "kene", "ken"],
@@ -127,6 +128,7 @@
       "Sick": ["a cold", "flu", "fever", "stomach bug", "i am ill", "ill"]
     },
     "without": ["without"],
+    "least": ["bit"],
     "neither": ["neither"],
     "agreeing": [],
     "no": ["no", "not", "neither", "without", "never", "don t", "didn t", "isn t", "nothing", "none", "doesn t", "wasn t", "haven t", "hasn t", "hadn t", "aren t", "weren t", "can t", "cannot"],
@@ -211,6 +213,7 @@
       "Sick": ["resfriado", "resfriada", "gripe", "fiebre", "enfermo", "enferma", "catarro", "gastroenteritis"]
     },
     "without": ["sin"],
+    "least": [],
     "neither": [],
     "agreeing": ["ningún", "ninguna", "nada", "ni"],
     "no": ["no", "sin", "ningún", "ninguna", "ni", "nada", "nunca", "ningun", "tampoco"],

@@ -69,6 +69,9 @@ public sealed record DiaryWords
     /// <summary>Those of <see cref="No"/> that say "without": behind another negation the complaint was there ("nie ohne Bauchweh").</summary>
     public required IReadOnlyList<string> Without { get; init; }
 
+    /// <summary>"Bisschen": the one small strength a negation denies altogether ("kein bisschen müde").</summary>
+    public required IReadOnlyList<string> Least { get; init; }
+
     /// <summary>"Weder": denies what follows its "noch" as well.</summary>
     public required IReadOnlyList<string> Neither { get; init; }
 

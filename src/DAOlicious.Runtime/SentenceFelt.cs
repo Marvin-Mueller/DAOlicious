@@ -43,8 +43,8 @@ internal sealed class SentenceFelt
         Complaint = 1,
         Degree = 2,
 
-        /// <summary>"Nicht ohne Bauchweh": two negations, so it was there.</summary>
-        Twice = 3,
+        /// <summary>"Nicht ohne Bauchweh", "nicht wenig Bauchweh": it was there.</summary>
+        Undone = 3,
     }
 
     /// <summary>The kinds it names.</summary>
@@ -114,7 +114,7 @@ internal sealed class SentenceFelt
                 Negation.Complaint => State.Denied,
                 _ when IsGone(tokens, words, start + length) => State.Over,
                 Negation.Degree => State.Mild,
-                Negation.None or Negation.Twice or _ => State.Said,
+                Negation.None or Negation.Undone or _ => State.Said,
             };
 
             if (states[i] == State.Denied && at is { } no)
@@ -143,6 +143,10 @@ internal sealed class SentenceFelt
     public static bool IsDenied(SentenceTokens tokens, DiaryWords words, int start) =>
         NegationOf(tokens, words, start).Kind is Negation.Complaint or Negation.Degree;
 
+    /// <summary>"Nicht wenig", "kein leichtes": a small strength that is denied.</summary>
+    public static bool IsMoreThanWeak(SentenceTokens tokens, DiaryWords words, int index) =>
+        IsWeak(tokens, words, index) && IsDenied(tokens, words, index);
+
     /// <summary>"Nicht gegessen", but not "nicht so viel gegessen".</summary>
     public static bool IsDeniedAltogether(SentenceTokens tokens, DiaryWords words, int start) => NegationOf(tokens, words, start).Kind == Negation.Complaint;
 
@@ -153,13 +157,14 @@ internal sealed class SentenceFelt
     private static (Negation Kind, int? At) NegationOf(SentenceTokens tokens, DiaryWords words, int start)
     {
         var isDegree = false;
+        var isWeak = false;
         for (var i = start - 1; i >= 0 && !tokens.BreaksBefore(i + 1); i--)
         {
             // Two words at most ("don't" is "don" and "t").
             var at = tokens.LengthAt(i - 1, words.No) == 2 ? i - 1 : i;
             if (at < i || tokens.Is(i, words.No))
             {
-                return (IsTwice(tokens, words, at) ? Negation.Twice : Reach(isDegree), at);
+                return (isWeak || IsTwice(tokens, words, at) ? Negation.Undone : Reach(isDegree), at);
             }
 
             if (tokens.IsTaken(i) || !IsSmall(tokens, words, i))
@@ -168,6 +173,7 @@ internal sealed class SentenceFelt
             }
 
             isDegree |= IsDegree(tokens, words, i);
+            isWeak |= IsWeak(tokens, words, i);
         }
 
         return (Negation.None, null);
@@ -211,11 +217,10 @@ internal sealed class SentenceFelt
         {
             if (tokens.Is(i, words.Or))
             {
-                var isDenied = Enumerable.Range(0, i).Any(n => tokens.Is(n, words.Neither) && tokens.InOneClause(n, i));
-                return isDenied ? Reach(isDegree) : Negation.None;
+                return IsSecondHalf(tokens, words, i) ? Reach(isDegree) : Negation.None;
             }
 
-            if (!IsSmall(tokens, words, i))
+            if (!IsSmall(tokens, words, i) || IsWeak(tokens, words, i))
             {
                 return Negation.None;
             }
@@ -224,6 +229,23 @@ internal sealed class SentenceFelt
         }
 
         return Negation.None;
+    }
+
+    /// <summary>
+    /// Whether a "noch" belongs to a "weder" before it. "Weder gegessen noch geschlafen und noch müde": behind the
+    /// "und" of a finished pair it only means "still".
+    /// </summary>
+    private static bool IsSecondHalf(SentenceTokens tokens, DiaryWords words, int or)
+    {
+        var before = Enumerable.Range(0, or).Where(i => tokens.InOneClause(i, or)).ToList();
+        var neither = before.FindLastIndex(i => tokens.Is(i, words.Neither));
+        if (neither < 0 || tokens.Is(or - 1, words.And))
+        {
+            return false;
+        }
+
+        var pair = before.FindIndex(neither, i => tokens.Is(i, words.Or));
+        return pair < 0 || !before.Skip(pair).Any(i => tokens.Is(i, words.And));
     }
 
     /// <summary>A strength inside or behind the complaint: "no me duele mucho la cabeza", "no tengo dolor de cabeza fuerte".</summary>
@@ -250,6 +272,13 @@ internal sealed class SentenceFelt
     private static bool IsDegree(SentenceTokens tokens, DiaryWords words, int index) =>
         !tokens.Is(index, words.Between) && (tokens.Is(index, words.Degree) || IsStrong(tokens, words, index));
 
+    /// <summary>
+    /// A small strength. "Nicht wenig" and "kein leichtes" mean more than that, so they never deny a complaint; only
+    /// "kein bisschen" does.
+    /// </summary>
+    private static bool IsWeak(SentenceTokens tokens, DiaryWords words, int index) =>
+        tokens.Is(index, words.Strength[1]) && !tokens.Is(index, words.Least);
+
     private static bool IsStrong(SentenceTokens tokens, DiaryWords words, int index) =>
         words.Strength.Any(s => s.Key > 1 && tokens.Is(index, s.Value));
 
@@ -269,7 +298,7 @@ internal sealed class SentenceFelt
             }
 
             var between = Enumerable.Range(from, places[p].Start - from).ToList();
-            if (between.Exists(i => !tokens.Is(i, words.Or) && !IsSmall(tokens, words, i)))
+            if (between.Exists(i => !tokens.Is(i, words.Or) && (!IsSmall(tokens, words, i) || IsWeak(tokens, words, i))))
             {
                 return false;
             }

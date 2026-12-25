@@ -37,10 +37,18 @@ internal sealed class SentenceGoodDay(
     {
         // "Gut" alone is only clear when the sentence is about nothing else.
         var isSaid = saidGood.Count > 0 || felt.HasDenied || (Places.Count > 0 && food is null && !ate && factors == DayFactors.None);
-        return isSaid && !felt.HasComplaint && !felt.IsOver && (factors & ~Harmless) == DayFactors.None && !tokens.IsQuestion
+        return isSaid && !felt.HasComplaint && !felt.IsOver && (factors & ~Harmless) == DayFactors.None && !tokens.IsQuestion && !IsRuleWithout()
             && Enumerable.Range(0, tokens.Count).All(i => !tokens.Is(i, words.But) && IsExplained(i))
             && times.IsWholeDay(now, IsOfMeal);
     }
+
+    /// <summary>
+    /// "Nie Wein und Bier ohne Kopfweh": a negation about something else before the "ohne" of a complaint may
+    /// turn it around, whatever stands between them. "Ohne Wein und ohne Kopfweh" only lists.
+    /// </summary>
+    private bool IsRuleWithout() =>
+        Enumerable.Range(0, tokens.Count).Any(i => tokens.Is(i, words.Without) && felt.IsNegation(i)
+            && Enumerable.Range(0, i).Any(n => tokens.Is(n, words.No) && !felt.IsNegation(n) && !(tokens.Is(n, words.Without) && tokens.Is(i - 1, words.And))));
 
     private bool IsExplained(int i) =>
         tokens.IsTaken(i) || _plain.Contains(i) || (tokens.Is(i, words.Since) && tokens.IsTaken(i + 1)) || tokens.Is(i, words.GoodAlone) || IsHarmless(i)
@@ -55,7 +63,7 @@ internal sealed class SentenceGoodDay(
     private bool IsNegation(int i) =>
         felt.IsNegation(i)
         || ((tokens.Is(i, words.No) || tokens.LengthAt(i - 1, words.No) == 2)
-            && IsHarmless(i + 1) && !(tokens.Is(i, words.Without) && Places.Any(p => InOnePart(i, p))));
+            && IsHarmless(i + 1) && !(tokens.Is(i, words.Without) && Places.Any(p => tokens.InOneClause(i, p))));
 
     /// <summary>"Kein Bauchweh oder Kopfweh", but not "noch kein Bauchweh".</summary>
     private bool IsInList(int i) =>
