@@ -29,6 +29,7 @@ public sealed class TokenContrastTests
         (["--color-on-media"], ["--color-media"], Text),
         (["--color-control-line", "--color-focus", "--color-ink"], Surfaces, Control),
         (["--color-ok-dot", "--color-warn-dot", "--color-stop-dot"], Surfaces, Control),
+        (["--color-gain", "--color-duty"], Surfaces, Control),
         (["--color-switch-off"], ["--color-bg"], Control),
         (["--color-knob"], ["--color-switch-off"], Control),
     ];
