@@ -76,7 +76,7 @@ public class StepLeaveOutTests
     [InlineData("Die Nudeln kochen. Salz zugeben, Pfeffer darübermahlen.")]
     [InlineData("Die Nudeln kochen. Mit Salz & Pfeffer abschmecken.")]
     [InlineData("Die Nudeln kochen. Mit Salz/Pfeffer würzen.")]
-    [InlineData("Die Nudeln kochen. Mit Pfeffer, mit Salz abschmecken.")]
+    [InlineData("Die Nudeln kochen. Mit Pfeffer, mit Salz abschmecken.", "Die Nudeln kochen. Mit Salz abschmecken.")]
     [InlineData("Die Nudeln kochen. Den Pfeffer mit etwas Salz mörsern.", "Die Nudeln kochen.")] // the salt only serves the pepper
     public void Clean_KeepsTheSaltASentenceAsksFor(string step, string? expected = null) =>
         Assert.Equal(expected ?? step, StepLeaveOut.Clean(step, ["Pfeffer"], ["Nudeln"]));

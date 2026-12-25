@@ -281,7 +281,7 @@ public static partial class StepLeaveOut
         var tidy = DoubleComma().Replace(Spaces().Replace(text, " "), ",")
             .Replace(" ,", ",", StringComparison.Ordinal)
             .Replace(" .", ".", StringComparison.Ordinal)
-            .Trim();
+            .TrimStart(' ', ',').TrimEnd();
         var first = original.TrimStart();
         return tidy.Length > 0 && char.IsLower(tidy[0]) && first.Length > 0 && char.IsUpper(first[0])
             ? char.ToUpperInvariant(tidy[0]) + tidy[1..]
