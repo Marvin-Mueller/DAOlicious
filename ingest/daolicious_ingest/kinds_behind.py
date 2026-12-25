@@ -5,7 +5,7 @@ from __future__ import annotations
 import re
 
 from daolicious_ingest.describing_words import only_describes
-from daolicious_ingest.spellings import DRIED_FOODS
+from daolicious_ingest.spellings import DRIED_FOODS, kept_meat
 
 # Words that are a part or kind only behind some foods, and a food of their own behind any other:
 # "Kalbsschnitzel, Nuss" is the cut, "Schokolade, Nuss" is not; "Hackfleisch, Rind" is one food,
@@ -42,6 +42,8 @@ _MEAT_AND_CUT_RE = re.compile(
     r"(?:\s+am\s+stück)?\s*",
     re.IGNORECASE,
 )
+# "Gehacktes", "fein Gehacktes": which words count is up to ``kept_meat``.
+_KEPT_AS_NOUN_RE = re.compile(r"\s*(?:\w+\s+)?\w+es\s*")
 _KINDS_BEHIND_NAME: tuple[tuple[re.Pattern[str], frozenset[str]], ...] = (
     (
         re.compile(r"\b(?:freiland|bio|hühner|land|wachtel)?-?ei(?:er|ern)?\b"),
@@ -78,6 +80,16 @@ def without_cut_behind_meat(text: str) -> str:
     """
     line = _MEAT_AND_CUT_RE.fullmatch(text)
     return line["meat"].rstrip() if line and _is_plain_meat(line["meat"].lower()) else text
+
+
+def says_how_kept(meat: str, piece: str) -> bool:
+    """Whether *piece* names how the *meat* in front is kept: "Rindfleisch, Gehacktes".
+
+    Minced or smoked meat is an entry of its own on the histamine list, which neither word alone
+    finds. The two stay apart when the meat would not take the word up.
+    """
+    kept = kept_meat(f"{meat}, {piece}") if _KEPT_AS_NOUN_RE.fullmatch(piece) else None
+    return kept is not None and kept != kept_meat(meat)
 
 
 def _is_plain_meat(text: str) -> bool:

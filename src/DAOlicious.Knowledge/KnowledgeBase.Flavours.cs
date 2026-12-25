@@ -10,7 +10,7 @@ public sealed partial class KnowledgeBase
     /// (gluten, soy, nuts, nickel, the nightshades of the potato), so "Haferjoghurt" names no flavour.
     /// </summary>
     private const FoodTraits FlavourTraits = FoodTraits.Fructose | FoodTraits.Sorbitol | FoodTraits.Fructans
-        | FoodTraits.Salicylates | FoodTraits.LatexFruits | FoodTraits.Honey | PollenKinds.All;
+        | FoodTraits.Salicylates | FoodTraits.LatexFruits | FoodTraits.LtpFoods | FoodTraits.Honey | PollenKinds.All;
 
     private static bool HasOnlyFlavoursBesideHead(TraitMatch name) =>
         name.Entries.All(e => name.HeadEntries.Contains(e)

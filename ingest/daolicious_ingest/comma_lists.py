@@ -31,7 +31,7 @@ from daolicious_ingest.either_or import (
     alternatives,
     named_foods,
 )
-from daolicious_ingest.kinds_behind import kinds_behind
+from daolicious_ingest.kinds_behind import kinds_behind, says_how_kept
 from daolicious_ingest.known_foods import is_known_food
 from daolicious_ingest.lactose_free_notes import (
     LACTOSE_FREE_PART_RE,
@@ -222,7 +222,10 @@ class _Foods:
             is_mixed = not self._is_one_choice and _OR_JOINER_RE.search(part)
             self._mixed = MARK_RE.sub("", part) if is_mixed else ""
         # "mit Butter oder Margarine" is one note, not a note and a food.
-        pieces = [part] if _opens_a_note(part) else filter(None, _LAST_JOINER_RE.split(part))
+        pieces = [part] if _opens_a_note(part) else [*filter(None, _LAST_JOINER_RE.split(part))]
+        # Behind the comma only: "Rindfleisch und Gehacktes" are two.
+        if before and pieces and says_how_kept(self._foods[-1], pieces[0]):
+            self._foods[-1] += f", {pieces.pop(0)}"
         for piece in pieces:
             self._read_piece(
                 _without_opening(piece, self._name_of, is_first=False), before_comma=not before

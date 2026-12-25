@@ -60,8 +60,19 @@ def test_a_note_is_no_food(word: str) -> None:
         ("reis, sauerkraut", "reis und sauerkraut"),
         ("Reis; Mandelmus", "reis und mandelmus"),
         ("Reis, oder Kimchi", "reis oder kimchi"),
-        # A mince is rated by itself, a cut is the meat in front.
-        ("Rindfleisch, Gehacktes", "rindfleisch und gehacktes"),
+        # Behind its meat a mince says how that is, next to a third food too.
+        ("Reis, Gehacktes", "reis und gehacktes"),
+        ("Zwiebeln, Rindfleisch und Gehacktes", "zwiebel und rindfleisch und gehacktes"),
+        ("Rindfleisch, Gehacktes, Kimchi", "gehacktes rindfleisch und kimchi"),
+        ("Rindfleisch, Geräuchertes, Kimchi", "geräuchertes rindfleisch und kimchi"),
+        # The listed "mariniertes fleisch" would hide the mince.
+        ("Fleisch, mariniert, Gehacktes, Speck", "mariniertes fleisch und gehacktes und speck"),
+        ("Rindfleisch, Gehacktes und Kimchi", "gehacktes rindfleisch und kimchi"),
+        (
+            "Rindfleisch, mariniert, Gehacktes, Zwiebeln",
+            "mariniertes gehacktes rindfleisch und zwiebel",
+        ),
+        ("Rindfleisch, mariniert, 200 g Gehacktes", "mariniertes rindfleisch und gehacktes"),
         # Additives are weak department stems, but still foods to rate.
         ("Reis, Glutamat", "reis und glutamat"),
         # Only the plain meat can have its cut behind it: no stock, bone, organ, mince or other cut.
@@ -148,6 +159,16 @@ def test_a_second_food_without_a_department_is_kept(line: str, name: str) -> Non
         ),
         ("Rindfleisch, magerer Tafelspitz am Stück", "rindfleisch"),
         ("rindfleisch, frisches kotelett", "rindfleisch"),
+        # Minced meat is an entry of its own, which neither word alone finds.
+        ("Rindfleisch, Gehacktes", "gehacktes rindfleisch"),
+        ("500 g rindfleisch, gehacktes", "gehacktes rindfleisch"),
+        ("Kalbfleisch, fein Gehacktes", "gehacktes kalbfleisch"),
+        ("Rindfleisch, Gehacktes, mager", "gehacktes rindfleisch"),
+        ("Rindfleisch, Gehacktes (mager)", "gehacktes rindfleisch"),
+        ("Schweinefleisch, Gehacktes", "gehacktes schweinefleisch"),
+        ("Rindfleisch, Gehacktes, geräuchert", "gehacktes geräuchertes rindfleisch"),
+        ("Rindfleisch, geräuchert, Gehacktes, mager", "geräuchertes gehacktes rindfleisch"),
+        ("Hirschfleisch, Gehacktes, mariniert", "gehacktes mariniertes hirschfleisch"),
         ("Butter, Butterflöckchen", "butter"),
         ("Butter, Flöckchen", "butter"),
         ("Butter, Butterwürfel", "butter"),
@@ -165,6 +186,12 @@ def test_a_second_food_without_a_department_is_kept(line: str, name: str) -> Non
         ("Kohl, Ochsenherz", "kohl"),
         ("schinken oder sauerkraut, gerne auch beides", "schinken oder sauerkraut"),
         ("Käse, Rahmstufe", "käse"),
+        ("Käse, Käsesorte nach Wahl", "käse"),
+        ("Butter, Buttersorte nach Wahl", "butter"),
+        ("Mehl, Mehlsorte nach Wahl", "mehl"),
+        ("Käse, Käserei", "käse"),
+        ("Käse, Käseabteilung", "käse"),
+        ("Brot, Bäckerei", "brot"),
     ],
 )
 def test_a_note_stays_with_its_food(line: str, name: str) -> None:

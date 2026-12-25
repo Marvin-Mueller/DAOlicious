@@ -32,12 +32,14 @@ _ONLY_BEFORE_A_CUT = "beforeCut"
 #: "Speck, Knochen entfernt", "Kartoffeln, Kochwasser aufheben". "Stücke" would hold an "Ecke".
 _HANDLING_RE = re.compile(
     r"\b(?:(?:koch)?wasser|fett|knochen|konserven?|teig|boden|ecken?|rahmstufe)\b|stuecken?\b"
+    # The shop: "Käse, Käserei". No ending for all of them, "Metzgereiwurst" is a food.
+    r"|\b\w*(?:kaeserei|baeckerei|fleischerei|metzgerei|molkerei)(?:en)?\b"
 )
 #: "Butter, baumnussgross", "Joghurt, rahmig", "Schokolade, Kakaoanteil", "Lachs, Fischtheke": how a
 #: food is or where it is from, whatever food is in the word. Told by the ending, because a food
 #: caught by mistake is only not known here ("Honig" has a department).
 _DESCRIBES_RE = re.compile(
-    r"\b\w+(?:gross|groesse|anteil|gehalt|theke|markt|haendler|dick|arm|reich|frei|los|farben|foermig|ig"
+    r"\b\w+(?:gross|groesse|anteil|gehalt|theke|abteilung|markt|haendler|sorte|dick|arm|reich|frei|los|farben|foermig|ig"
     r"|iert|buttert|mehlt|suess|gelb|gruen|(?<!b)rot)(?:e[mnrs]?|n)?\b"
 )
 _CARRIES = ("contains", "may", "lactose")
