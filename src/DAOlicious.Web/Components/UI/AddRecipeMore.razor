@@ -2,8 +2,9 @@
 @using DAOlicious.Web.Household
 @inject IImportJobScheduler Jobs
 @inject IServiceProvider Services
-@* Quietly below the ways to add a recipe: the guide for sharing from other apps and what the
+@* Quietly below the ways to add a recipe: a dish you miss, the guide for sharing from other apps and what the
    household imported last. *@
+<ComebackAdd />
 <ul class="list">
     @* Sharing from Instagram, TikTok & co. needs a one-time setup per phone: illustrated
        guide on its own page (ShareSetupPage.razor), opened for the phone at hand. *@
@@ -48,11 +49,11 @@
         // The check after each start shows up only when it actually re-rated something.
         // Only this household's imports (ADR 0036); the app-wide re-rating shows for
         // everyone. Receipts are household prices and menu designs a look, not imports: they
-        // stay on their own pages.
+        // stay on their own pages. What a host checks is the host's.
         var household = Services.CurrentHousehold().Id;
         _recent = [.. Jobs.Recent(50).Where(j => j.Kind switch
         {
-            ImportJobKind.ExtractReceipt or ImportJobKind.DesignMenu or ImportJobKind.Discover or ImportJobKind.Recognise => false,
+            ImportJobKind.ExtractReceipt or ImportJobKind.DesignMenu or ImportJobKind.Discover or ImportJobKind.Recognise or ImportJobKind.HostList => false,
             // Without an ingredient it only follows a save: nobody asked for it.
             ImportJobKind.Homemade when j.Ingredient is null => false,
             ImportJobKind.Reevaluate => j.Progress is not null,

@@ -118,3 +118,13 @@ test('Import page: a shared post opens the way it needs', async ({ page }) => {
   await page.getByRole('button', { name: 'Etwas anderes' }).click();
   await expect(page.locator('#recipe-words')).toHaveValue(caption);
 });
+
+// Drafting itself runs in bring-back.fresh.spec.ts: the household has five drafts a day.
+test('Add recipe: a dish you miss is named below the ways in', async ({ page }) => {
+  await page.goto('/import');
+  const dish = page.getByRole('textbox', { name: 'Ein Gericht, das dir fehlt' });
+  await expect(dish).toBeHidden();
+  await page.getByText('Ein Gericht, das dir fehlt').click();
+  await dish.fill('Lasagne');
+  await expect(page.getByRole('button', { name: 'Passende Version entwerfen' })).toBeVisible();
+});

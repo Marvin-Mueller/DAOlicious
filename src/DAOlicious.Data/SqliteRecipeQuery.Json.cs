@@ -29,7 +29,7 @@ public sealed partial class SqliteRecipeQuery
         }
     }
 
-    private static RecipeIngredientDto[] DeserializeIngredients(string json)
+    internal static RecipeIngredientDto[] DeserializeIngredients(string json)
     {
         if (string.IsNullOrWhiteSpace(json) || json == "[]")
         {

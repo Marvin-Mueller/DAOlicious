@@ -173,6 +173,13 @@ public sealed class ImportJobScheduler : IImportJobScheduler
     }
 
     /// <inheritdoc />
+    public ImportJob EnqueueHostList(string draftId)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(draftId);
+        return Enqueue(ImportJobKind.HostList, url: null, draftId);
+    }
+
+    /// <inheritdoc />
     public ImportJob EnqueueRecognise(string draftId)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(draftId);
@@ -427,8 +434,10 @@ public sealed class ImportJobScheduler : IImportJobScheduler
     private void PruneLocked()
     {
         var cutoff = _time.GetUtcNow() - FinishedJobRetention;
+        // The last nightly search stays: /ops/status shows how it went for the whole day.
+        var lastSearch = _jobs.Values.Where(j => j.Kind == ImportJobKind.Discover).MaxBy(j => j.EnqueuedAt)?.Id;
         var expired = _jobs.Values
-            .Where(j => j.IsFinished && j.FinishedAt < cutoff)
+            .Where(j => j.IsFinished && j.FinishedAt < cutoff && j.Id != lastSearch)
             .Select(j => j.Id)
             .ToList();
         foreach (var id in expired)
