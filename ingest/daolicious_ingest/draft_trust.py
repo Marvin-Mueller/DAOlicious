@@ -69,7 +69,7 @@ _UNITS = {
 #: Left over between two ingredients of one line these name nothing: "Salz und Pfeffer".
 _JOINERS = frozenset({"und", "u", "sowie", "zutaten", "ca", "etwa"})
 _HASHTAG_RE = re.compile(r"[#@][\w.]+")
-_BREAK_RE = re.compile(r"[\r\n•▪◦‣;]+")
+_BULLET_RE = re.compile(r"[•▪◦‣;]+")
 #: "Für 4 Personen", "30 Minuten", "180 °C": numbers that are no amount of a food.
 _NO_AMOUNT_RE = re.compile(
     r"\d+(?:\s*(?:-|\u2013|bis)\s*\d+)?\s*(?:personen|person|portionen|portion|min(?:uten?|\.)?\b"
@@ -220,8 +220,7 @@ def _compare_readings(lines: list[str], reading: dict[str, Any]) -> tuple[set[in
 
 def _compare_with_text(draft: dict[str, Any], source: str) -> tuple[set[int], list[str]]:
     """Lines that do not stand in the text, and lines of the text the draft does not have."""
-    parts = _BREAK_RE.split(_HASHTAG_RE.sub(" ", source))
-    texts = [_STEP_NUMBER_RE.sub("", part.strip()) for part in parts]
+    texts = _lines_of(_HASHTAG_RE.sub(" ", source))
     text_lines = [_Line(text, words_of(text)) for text in texts]
     # The shortest first: "Salz" is the line of the list, not a word of a step.
     by_length = sorted(text_lines, key=lambda line: len(line.words))
@@ -235,7 +234,7 @@ def _compare_with_text(draft: dict[str, Any], source: str) -> tuple[set[int], li
     title = words_of(draft["title"])
     # "Zitronenpasta, so einfach!": the dish is no ingredient the draft misses.
     listed = {word for line in draft["ingredients"] for word in words_of(line)} | set(title)
-    steps = [set(words_of(step)) for step in draft["instructions"]]
+    steps = [words_of(step) for step in draft["instructions"]]
     in_list = _list_lines(text_lines)
     left_out = [
         line.text
@@ -243,6 +242,15 @@ def _compare_with_text(draft: dict[str, Any], source: str) -> tuple[set[int], li
         if line.words != title and _misses_food(line, steps, listed, in_list=i in in_list)
     ]
     return doubts, left_out
+
+
+def _lines_of(source: str) -> list[str]:
+    """Lines and bullets. An empty line stays: it ends the ingredient list."""
+    texts: list[str] = []
+    for line in source.splitlines():
+        parts = [part.strip() for part in _BULLET_RE.split(line)]
+        texts += [_STEP_NUMBER_RE.sub("", part) for part in parts if part] or [""]
+    return texts
 
 
 def _list_lines(lines: list[_Line]) -> set[int]:
@@ -272,20 +280,29 @@ def _is_heading(line: _Line) -> bool:
     )
 
 
-def _misses_food(line: _Line, steps: list[set[str]], listed: set[str], *, in_list: bool) -> bool:
+def _misses_food(line: _Line, steps: list[list[str]], listed: set[str], *, in_list: bool) -> bool:
     """Whether the line may name an ingredient the draft does not have."""
     left = line.left()
     if not left or _PART_OF_THE_DISH_RE.match(line.text):
         return False
     if any(line.used):
         return not _is_heading_with_food(line, left)
-    if len(line.words) >= _STEP_WORDS and any(step.issuperset(line.words) for step in steps):
+    if _is_step(line, steps, in_list=in_list):
         return False
     foreign = [word for word in left if word not in listed]
     if any(is_known_food(word) for word in foreign):
         return True
     amounts = (word for word in words_of(_NO_AMOUNT_RE.sub(" ", line.text)) if word[0].isdigit())
     return not _is_heading(line) and (in_list or any(amounts))
+
+
+def _is_step(line: _Line, steps: list[list[str]], *, in_list: bool) -> bool:
+    """A step as a whole, or a sentence of one. "Salz" in the list is no step that names salt."""
+    if not in_list and line.words in steps:
+        return True
+    return len(line.words) >= _STEP_WORDS and any(
+        set(step).issuperset(line.words) for step in steps
+    )
 
 
 def _is_heading_with_food(line: _Line, left: list[str]) -> bool:

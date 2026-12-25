@@ -126,6 +126,14 @@ def test_a_caption_with_numbered_steps_and_its_dish_named_is_sure() -> None:
     assert judge(DRAFT, text)["sure"] is True
 
 
+def test_a_short_step_is_no_ingredient() -> None:
+    steps = ["Linsen in Wasser garen.", "Alles mischen."]
+    text = TEXT[: TEXT.index("Zubereitung")] + "\n".join(steps)
+    draft = {**DRAFT, "instructions": steps}
+    assert judge(draft, text)["sure"] is True
+    assert judge(draft, text.replace("\n", "\r\n"))["sure"] is True
+
+
 def test_a_part_of_the_dish_is_no_ingredient() -> None:
     text = TEXT.replace("200g Linsen", "Für die Tomatensuppe:\n200g Linsen")
     assert judge(DRAFT, text)["sure"] is True
