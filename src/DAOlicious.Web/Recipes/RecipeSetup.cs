@@ -32,6 +32,8 @@ public static class RecipeSetup
         _ = services.AddTransient(sp => sp.CurrentRecipes().Discoveries);
         _ = services.AddTransient<HouseholdTaste>();
         _ = services.AddTransient<NewFinds>();
+        _ = services.AddTransient(sp => sp.CurrentRecipes().WebRecipes);
+        _ = services.AddTransient<WebRecipeSearch>();
         _ = services.AddTransient(sp => sp.CurrentRecipes().Commands);
         _ = services.AddTransient(sp => sp.CurrentRecipes().Photos);
         // The same instance answers "check ingredient"; a replaced recipe query (tests) brings none.

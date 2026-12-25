@@ -214,7 +214,7 @@
         if (failures === 0 && navigator.onLine && list().length > 0) schedule();
     };
 
-    window.dao.outbox = { add, addAll, list, newId, flush: () => schedule() };
+    window.dao.outbox = { add, addAll, list, newId, flush: () => schedule(), token, freshToken }; // the last two: js/in-store.js
     window.dao.pendingSync = () => list().length > 0; // js/app.js opens the live stream after the sync
 
     ['online', 'pageshow'].forEach(type => window.addEventListener(type, () => { failures = 0; schedule(); }));
