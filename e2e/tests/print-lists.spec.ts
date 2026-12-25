@@ -263,6 +263,7 @@ test.describe('Menu while the changed options are still loading', () => {
     await page.getByRole('link', { name: 'Menü drucken' }).click();
     const cover = page.getByTestId('menu-cover');
     await expect(cover).toBeVisible();
+    await page.locator('.menu-sheets--first').click();
 
     let answer = () => {};
     await page.route(/\/week\/menu\?.*title=/, async route => {
