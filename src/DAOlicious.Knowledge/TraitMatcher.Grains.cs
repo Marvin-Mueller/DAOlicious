@@ -261,7 +261,7 @@ public sealed partial class TraitMatcher
     private static partial Regex DoughLabelRegex();
 
     /// <summary>"aus <b>der</b> Dose"</summary>
-    [GeneratedRegex("^(?:de[rmn]|eine[rmn]?|bio|region|dose|glas|packung|kuehlregal)$", RegexOptions.CultureInvariant)]
+    [GeneratedRegex("^(?:de[rmn]|eine[rmn]?|bio|region|dose|buechse|glas|packung|kuehlregal)$", RegexOptions.CultureInvariant)]
     private static partial Regex FromWhereRegex();
 
     /// <summary>"aus <b>feinem</b> Dinkel"</summary>

@@ -179,7 +179,10 @@ public sealed partial class JourneyTests : IDisposable
         // The day the idea starts with the journey (TodayIdea takes its sources in turn).
         await using var noon = At(new DateTimeOffset(2026, 12, 23, 11, 0, 0, TimeSpan.Zero));
         using var client = noon.CreateClient();
-        Assert.Contains("href=\"/recipe/journey-it\"", Idea(await Get(client, "/")), StringComparison.Ordinal);
+        var before = Idea(await Get(client, "/"));
+        Assert.Contains("href=\"/recipe/journey-it\"", before, StringComparison.Ordinal);
+        // The journey is named, but no second target sits right above the dish.
+        Assert.Contains("<p class=\"hint\">Weltreise · Italien</p>", before, StringComparison.Ordinal);
 
         _ = new MealPlanStore(new HouseholdFolder(_dir)).Add(Monday.AddDays(2), MealSlot.Dinner, "journey-it", "Gnocchi", "alle", Monday);
 

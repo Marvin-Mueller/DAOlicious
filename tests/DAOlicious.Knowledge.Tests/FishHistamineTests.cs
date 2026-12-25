@@ -24,6 +24,7 @@ public class FishHistamineTests
           { "name": "Tiefgekühlter Fisch", "canonical_name": "tiefgekühlter fisch", "category": "Fish", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": true },
           { "name": "Geräucherte Fische", "canonical_name": "geräucherte fische", "category": "Fish", "class": "Avoid", "mechanisms": ["HighHistamineContent"], "freshness_dependent": false },
           { "name": "Gesalzene Fische", "canonical_name": "gesalzene fische", "category": "Fish", "class": "Avoid", "mechanisms": ["HighHistamineContent"], "freshness_dependent": false },
+          { "name": "Getrocknete Fische", "canonical_name": "getrocknete fische", "category": "Fish", "class": "Avoid", "mechanisms": ["HighHistamineContent"], "freshness_dependent": false },
           { "name": "Senf", "canonical_name": "senf", "category": "Other", "class": "Avoid", "mechanisms": ["HighHistamineContent"], "freshness_dependent": false },
           { "name": "Brühe", "canonical_name": "brühe", "category": "Spices", "class": "Avoid", "mechanisms": ["HighHistamineContent"], "freshness_dependent": false },
           { "name": "Fischkonserven", "canonical_name": "fischkonserven", "category": "Fish", "class": "Avoid", "mechanisms": ["HighHistamineContent"], "freshness_dependent": false },
@@ -40,6 +41,28 @@ public class FishHistamineTests
     private static readonly KnowledgeBase Kb = KnowledgeBase.Create(Sighi);
 
     private static HistamineProfile Histamine(string name) => Kb.LookupProfile(name, name)!.Histamine;
+
+    [Theory]
+    [InlineData("getrockneter kabeljau")]
+    [InlineData("kabeljau getrocknet")]
+    [InlineData("luftgetrocknete forelle")]
+    [InlineData("frischer getrockneter lachs")]
+    [InlineData("getrockneter kabeljau aus norwegen")]
+    [InlineData("reis und getrocknete forelle")]
+    [InlineData("getrocknete norwegische forelle")]
+    [InlineData("getrockneter wilder kabeljau")]
+    [InlineData("getrockneter bio-kabeljau")]
+    public void DriedFish_RatesLikeDriedFish(string name) =>
+        Assert.Equal(ToleranceClass.Avoid, Histamine(name).Class);
+
+    [Theory]
+    [InlineData("forelle und getrocknete aprikosen")]
+    [InlineData("lachs mit getrockneten aprikosen")]
+    [InlineData("lachs mit getrocknetem dill")]
+    [InlineData("getrocknete tomaten und forelle")]
+    [InlineData("getrocknete feine kräuter mit forelle")]
+    public void SomethingDriedNextToTheFish_LeavesTheFishFresh(string name) =>
+        Assert.NotEqual(ToleranceClass.Avoid, Histamine(name).Class);
 
     [Theory]
     [InlineData("Lachsfilet")]
@@ -418,6 +441,77 @@ public class FishHistamineTests
         Assert.Equal(ToleranceClass.Avoid, histamine.Class);
         Assert.False(histamine.FreshnessDependent);
     }
+
+    [Theory]
+    [InlineData("forelle", "1 Dose Forelle")]
+    [InlineData("forelle", "1 Büchse Forelle")]
+    [InlineData("forelle", "1 Glas Forelle")]
+    [InlineData("forelle", "1 Gl. Forelle")]
+    [InlineData("forelle", "1 Dose (150 g) Forelle")]
+    [InlineData("forelle", "1 Dose, ca. 150 g, Forelle")]
+    [InlineData("forelle", "2 Dosen à 150 g Forelle")]
+    [InlineData("forelle", "Forelle (Dose)")]
+    [InlineData("forelle", "Forelle (400-g-Dose)")]
+    [InlineData("forelle", "Forelle (1 kleine Dose, abgetropft)")]
+    [InlineData("forelle", "Forelle, abgetropft, aus der Dose")]
+    [InlineData("forelle", "Forelle (tiefgekühlt oder Dose)")]
+    [InlineData("forelle", "Dose: Forelle")]
+    [InlineData("-forelle", "Dosen-Forelle")]
+    [InlineData("rosa forelle", "1 Dose rosa Forelle")]
+    [InlineData("forelle in rapsöl", "Forelle in Rapsöl (Dose)")]
+    [InlineData("forelle mit rapsöl", "Forelle mit Rapsöl (Dose)")]
+    [InlineData("rapsöl und forelle", "Rapsöl, 1 Dose Forelle")]
+    [InlineData("forelle und rapsöl", "Forelle, Rapsöl (je 1 Dose)")]
+    [InlineData("forelle aus der büchse", "Forelle aus der Büchse")]
+    [InlineData("fischfilet", "1 Dose Fischfilet")]
+    [InlineData("loup de mer", "1 Dose Loup de Mer")]
+    [InlineData("loup de mer", "Loup de Mer (Dose)")]
+    [InlineData("rapsöl und forelle", "Rapsöl, 1 Dose (150 g, abgetropft) Forelle")]
+    [InlineData("filet von der forelle", "1 Dose Filet von der Forelle")]
+    [InlineData("döschen forelle", "1 Döschen Forelle")]
+    [InlineData("gläschen forelle", "1 Gläschen Forelle")]
+    [InlineData("forelle", "Forelle (1 Büchsli)")]
+    public void FishInACan_IsReadFromTheRestOfTheLine(string canonical, string raw)
+    {
+        var histamine = Kb.LookupProfile(canonical, raw)!.Histamine;
+        Assert.Equal(ToleranceClass.Avoid, histamine.Class);
+        Assert.False(histamine.FreshnessDependent);
+    }
+
+    [Theory]
+    [InlineData("rapsöl oder forelle", "1 Dose Rapsöl oder Forelle")]
+    [InlineData("rapsöl oder forelle", "1 Dose Rapsöl (oder Forelle)")]
+    public void ACanOfOneOrTheOther_MayHoldTheFish(string canonical, string raw) =>
+        Assert.Equal(ToleranceClass.Avoid, Kb.LookupProfile(canonical, raw)!.Histamine.Class);
+
+    [Theory]
+    [InlineData("forelle", "Forelle (nicht aus der Dose)")]
+    [InlineData("forelle", "Forelle, frisch, keine Dose")]
+    [InlineData("forelle", "Forelle, frisch statt aus der Dose")]
+    [InlineData("forelle", "Forelle für die Dose")]
+    [InlineData("forelle", "Forelle, auf 4 Gläser verteilen")]
+    [InlineData("forelle", "Forelle, in Gläser geschichtet")]
+    [InlineData("rapsöl und forelle", "1 Dose Rapsöl, 200 g Forelle")]
+    [InlineData("rapsöl und forelle", "1 Dose (425 ml) Rapsöl, 200 g Forelle")]
+    [InlineData("forelle und rapsöl", "200 g Forelle, 1 Dose Rapsöl")]
+    [InlineData("forelle und rapsöl", "Forelle und Rapsöl (Dose)")]
+    [InlineData("forelle mit rapsöl", "Forelle mit Rapsöl (Glas)")]
+    [InlineData("forelle und rote bete", "200 g Forelle, 1 Glas Rote Bete")]
+    [InlineData("forelle und rote bete", "Forelle, Rote Bete (Glas)")]
+    [InlineData("forelle mit rote bete", "Forelle mit Rote Bete (Glas)")]
+    [InlineData("forelle und pak choi", "200 g Forelle, 1 Dose Pak Choi")]
+    [InlineData("forelle und rapsöl", "200 g Forelle, 1 Dose (150 g, abgetropft) Rapsöl")]
+    [InlineData("rapsöl oder forelle", "1 Dose Rapsöl oder 200 g Forelle")]
+    [InlineData("rapsöl oder frische forelle", "1 Dose Rapsöl oder frische Forelle")]
+    [InlineData("forelle", "Forelle (frisch, keine Dosenforelle)")]
+    public void FreshFishNextToACan_StaysFresh(string canonical, string raw) =>
+        Assert.Equal(ToleranceClass.WellTolerated, Kb.LookupProfile(canonical, raw)!.Histamine.Class);
+
+    [Theory]
+    [InlineData("fischölkapseln", "1 Dose Fischölkapseln")]
+    [InlineData("karottenlachs", "1 Dose Karottenlachs")]
+    public void CanOfSomethingWithoutFishFlesh_IsNoCannedFish(string canonical, string raw) =>
+        Assert.NotEqual(ToleranceClass.Avoid, Kb.LookupProfile(canonical, raw)!.Histamine.Class);
 
     [Fact]
     public void FishFingers_AreFrozenFish() =>

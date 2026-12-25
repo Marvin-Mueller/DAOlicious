@@ -87,6 +87,23 @@ public sealed class HouseholdRegistry(
         string.IsNullOrEmpty(token) ? null : Kept.FirstOrDefault(h => h.Share.Find(token) is not null);
 
     /// <summary>
+    /// The household whose host link (docs/features/host-guide.md) is <paramref name="token"/>, with the
+    /// link, or null once it is ended or past. The demo household counts too, so its links can be tried.
+    /// </summary>
+    public (HouseholdStores Household, EatingOut.HostGuideLink Link)? OwnerOfHostLink(string? token, DateOnly today)
+    {
+        foreach (var household in Kept.Concat(Demo is { } demo ? [demo] : []))
+        {
+            if (household.HostGuides.Find(token, today) is { } link)
+            {
+                return (household, link);
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>
     /// Makes <paramref name="household"/> the request's household before anything resolves a
     /// store: for requests that carry a token instead of a sign-in cookie (extension, app).
     /// </summary>

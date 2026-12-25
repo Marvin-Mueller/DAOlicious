@@ -79,6 +79,7 @@ public static class ComebackEndpoints
         var party = audiences.Resolve(ctx);
         var cooked = VersionOf(recipe, audiences.Today()) with
         {
+            Number = dish.Current,
             Missing = ComebackMissing.Clean(missing),
             Note = ComebackVersion.Clean(note, ComebackVersion.MaxNoteLength),
         };

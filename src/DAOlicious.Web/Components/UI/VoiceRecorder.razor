@@ -1,7 +1,7 @@
 @* The recorder inside a form (js/pages/voice-recorder.js): one round button records and pauses,
    "Fertig" ends it, then the recording can be heard before it is sent as the file field "audio".
-   Hidden until the script finds a microphone; the file field alone works without it. The form shows its
-   other fields (.recorder-then) once there is a recording. *@
+   Hidden until the script finds a microphone; the file field alone works without it. The form's
+   button (.recorder-save) goes while something is being recorded. *@
 <div class="recorder" data-recorder data-state="none" data-max-seconds="@(DAOlicious.Web.Recipes.RecipeVoiceStore.MaxMinutes * 60)"
      data-max-bytes="@DAOlicious.Web.Recipes.RecipeVoiceStore.MaxFileBytes"
      data-text-large="@T["Recipe.Voice.Problem.Large", DAOlicious.Web.Recipes.RecipeVoiceStore.MaxFileBytes / (1024 * 1024)]"
