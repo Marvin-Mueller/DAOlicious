@@ -19,7 +19,7 @@ say counts, not only its robots.txt.
 | Betty Bossi | Private use only; copying and linking need prior written consent | no, only with that consent |
 | Chefkoch | Forbids automated reading and building own search services from it (clause 5.1) | no |
 | GuteKueche (.at, .ch) | Collections and links need written consent | no |
-| Migusto (read 2026-12-25) | The legal notice of Migros it links to forbids crawlers and links for public, business and commercial purposes without written consent and does not mention private use. Migusto's own terms could not be opened. robots.txt allows recipe pages and the sitemap | only while a single household uses the app (the maintainer's decision, see 8) |
+| Migusto (read 2026-12-25) | The legal notice of Migros it links to forbids crawlers and links for public, business and commercial purposes without written consent and does not mention private use. Migusto's own terms (those of Cumulus) say nothing on reading or copying recipes and rule out commercial use of the programme. robots.txt allows recipe pages and the sitemap | only while a single household uses the app (the maintainer's decision, see 8) |
 | Swissmilk | Terms do not settle it | no |
 
 A portal joins `PORTALS` in `discover.py` only after its terms were read and this table has its row
