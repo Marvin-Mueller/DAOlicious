@@ -1,5 +1,6 @@
-// Product scanner on the shopping list (ADR 0032 item 8).
-// When the scan sheet opens on its first step, the back camera starts and a frame is read
+// Barcode camera of the shopping list's scan sheet (ADR 0032 item 8) and of the page that scans
+// anything (ADR 0095, [data-scan-any]; its other ways in are js/pages/scan-any.js).
+// When the sheet opens on its first step, or the page shows, the back camera starts and a frame is read
 // about every 150 ms: with the native BarcodeDetector where the browser has one, otherwise
 // with the self-hosted ZXing reader in /lib/barcode/ (loaded only now, never from a CDN).
 // The image never leaves the phone: only the number goes into the form, which is submitted
@@ -31,6 +32,17 @@
     let lastInput = -Infinity;
 
     const sheet = () => document.querySelector('[data-scan-sheet]');
+    // The page has no sheet to open: it is there or it is not.
+    const isShown = el => el.isConnected && (!el.hasAttribute('popover') || el.matches(':popover-open'));
+    const fieldOf = form => form.elements.code ?? form.elements.text;
+
+    // A photo of anything needs more than the 640 x 480 a browser hands out by default.
+    const wishes = el => el.matches('[data-scan-any]')
+        ? { facingMode: 'environment', width: { ideal: 1920 }, height: { ideal: 1440 } }
+        : { facingMode: 'environment' };
+    const maxReadSide = 1600; // a barcode needs no more, and every frame costs time
+    // Books and magazines (ISBN, ISSN): the number beside a recipe, not a product.
+    const isPrint = code => /^97[789]\d{10}$/.test(code);
 
     // 8-digit UPC-E to its 12-digit UPC-A (same rule as upce_to_upca in the ingest).
     const upceToUpca = code => {
@@ -79,21 +91,32 @@
         });
         const canvas = document.createElement('canvas');
         const context = canvas.getContext('2d', { willReadFrequently: true });
-        return async video => {
-            const { videoWidth: w, videoHeight: h } = video;
-            if (!w || !h) return [];
+        return async source => {
+            const [fullW, fullH] = [source.videoWidth ?? source.width, source.videoHeight ?? source.height];
+            if (!fullW || !fullH) return [];
+            const scale = Math.min(1, maxReadSide / Math.max(fullW, fullH));
+            const [w, h] = [Math.round(fullW * scale), Math.round(fullH * scale)];
             canvas.width = w;
             canvas.height = h;
-            context.drawImage(video, 0, 0, w, h);
+            context.drawImage(source, 0, 0, w, h);
             const results = await zxing.readBarcodes(context.getImageData(0, 0, w, h), { formats: zxingFormats, maxNumberOfSymbols: 1 });
             return results.filter(r => r.isValid).map(r => ({ text: r.text, upce: r.format === 'UPCE' }));
         };
     };
 
+    const codeOf = hit => hit?.upce ? upceToUpca(hit.text) : hit?.text;
+
+    // The product barcode in a chosen or pasted photo, or null (js/pages/scan-any.js).
+    window.dao.readBarcode = async source => {
+        detect ??= await makeDetector();
+        const code = (await detect(source)).map(codeOf).find(c => /^\d{8,14}$/.test(c) && !isPrint(c));
+        return code ?? null;
+    };
+
     // The submit listener below stops the camera, but only for a submit that is really sent.
     const submit = (form, code) => {
         tried.set(code, 0);
-        form.elements.code.value = filled = code;
+        fieldOf(form).value = filled = code;
         navigator.vibrate?.(30);
         form.requestSubmit();
     };
@@ -110,7 +133,7 @@
     // replace it, or the answer would be for another product than the one they asked about.
     // `defaultValue` is a number the server has already answered (a wrong check digit).
     const isTyped = form => {
-        const input = form.elements.code;
+        const input = fieldOf(form);
         const waiting = !['', input.defaultValue, filled].includes(input.value);
         return waiting || (input === document.activeElement && performance.now() - lastInput < typingMs);
     };
@@ -122,9 +145,9 @@
                 const [hit] = await detect(video);
                 // Stopped while this frame was read (another product was tapped): its code comes too late.
                 if (mine !== generation) return;
-                const code = hit?.upce ? upceToUpca(hit.text) : hit?.text;
+                const code = codeOf(hit);
                 countFrame(code);
-                if (/^\d{8,14}$/.test(code) && !tried.has(code) && !isTyped(form)) submit(form, code);
+                if (/^\d{8,14}$/.test(code) && !(form.closest('[data-scan-any]') && isPrint(code)) && !tried.has(code) && !isTyped(form)) submit(form, code);
             } catch { /* a frame that cannot be read: try the next one */ }
             if (stream && mine === generation) scanLoop(video, form, mine);
         }, intervalMs);
@@ -175,11 +198,11 @@
         stop();
         video = ownVideo(video);
         const mine = generation;
-        const lost = () => mine !== generation || !el.isConnected || !el.matches(':popover-open');
+        const lost = () => mine !== generation || !isShown(el);
         startingFor = video;
         let own = null;
         try {
-            own = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false });
+            own = await navigator.mediaDevices.getUserMedia({ video: wishes(el), audio: false });
             if (lost()) { own.getTracks().forEach(t => t.stop()); return; }
             stream = own;
             video.srcObject = stream;
@@ -204,7 +227,7 @@
     // The open sheet on its camera step, if there is one.
     const openCameraSheet = () => {
         const el = sheet();
-        return el?.matches(':popover-open') && el.querySelector('[data-scan-view]') ? el : null;
+        return el && isShown(el) && el.querySelector('[data-scan-view]') ? el : null;
     };
 
     // Opening starts the camera; closing stops it and takes the step out of the address,
@@ -233,13 +256,13 @@
 
     // js/app.js listens before this script and has already prevented a submit it does not send.
     document.addEventListener('submit', e => {
-        if (e.defaultPrevented || !e.target.matches?.('[data-scan-form], [data-scan-recent]')) return;
+        if (e.defaultPrevented || !e.target.matches?.('[data-scan-form], [data-scan-recent], [data-scan-files]')) return;
         stop();
         // Sent with Enter the field would keep the focus, and the phone its keyboard over the answer.
-        if (e.target.matches('[data-scan-form]')) e.target.elements.code.blur();
+        if (e.target.matches('[data-scan-form]')) fieldOf(e.target).blur();
     }, true);
     document.addEventListener('input', e => {
-        if (e.target.matches?.('[data-scan-form] input')) lastInput = performance.now();
+        if (e.target.matches?.('[data-scan-form] :is(input, textarea)')) lastInput = performance.now();
     });
     // Sent, but the server was not reached: the sheet stays on its camera step.
     window.addEventListener('dao:failed', () => {

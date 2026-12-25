@@ -1,0 +1,87 @@
+/* The scan button beside the tab bar and the page behind it (ADR 0095, ScanPage.razor).
+   The glass of the button is decided in css/glass.css. */
+.scan-btn {
+    position: fixed;
+    inset: auto var(--dock-lift) calc(env(safe-area-inset-bottom) + var(--dock-lift)) auto;
+    z-index: var(--z-bar);
+    display: grid;
+    place-items: center;
+    width: var(--tabbar-h);
+    height: var(--tabbar-h);
+    border-radius: 50%;
+    color: var(--color-text);
+}
+.scan-btn .icon { width: 1.625rem; height: 1.625rem; }
+.scan-btn:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+body:has(.cook) .scan-btn,
+body:has(.allergy-card--full) .scan-btn { display: none; }
+
+@media (max-width: 47.99rem) {
+    /* The tab bar makes room for it. */
+    body:has(> .scan-btn) .tabbar { right: calc(var(--tabbar-h) + 2 * var(--dock-lift)); }
+    /* The recipe page has its own dock there. */
+    body:has([data-section-dock]) .scan-btn { visibility: hidden; }
+    /* While the bar is shrunk the round search sits left of it; opened, it takes the room. */
+    html body:has(> .scan-btn) .fsearch { right: calc(var(--tabbar-h) + 2 * var(--dock-lift)); }
+    html body:has(> .scan-btn) .fsearch.is-open { right: var(--dock-lift); }
+    body:has(.fsearch.is-open) .scan-btn { visibility: hidden; }
+}
+/* Larger text or a very narrow phone: the tabs need the whole width for their words, so the button
+   floats above the bar. */
+@media (max-width: 47.99rem) {
+    :root[data-text] body:has(> .tabbar) .scan-btn { bottom: var(--tabbar-space); }
+    :root[data-text]:not([data-tabbar="min"]) body:has(> .scan-btn) .tabbar { right: var(--dock-lift); }
+    :root[data-text] body:has(> .scan-btn) .fsearch { right: var(--dock-lift); }
+}
+@media (max-width: 22.49rem) {
+    body:has(> .tabbar) .scan-btn { bottom: var(--tabbar-space); }
+    body:has(> .scan-btn) .tabbar { right: var(--dock-lift); }
+    html body:has(> .scan-btn) .fsearch { right: var(--dock-lift); }
+}
+@media (min-width: 48rem) {
+    /* At the foot of the rail; without a rail (every area off) it stays at the right. */
+    body:has(> .tabbar) .scan-btn {
+        right: auto;
+        left: calc(var(--space-4) + (var(--rail-w) - var(--tabbar-h)) / 2);
+        bottom: calc(var(--space-4) + (var(--rail-w) - var(--tabbar-h)) / 2);
+    }
+}
+
+/* The page: the picture first, everything else within reach of the thumb below it. */
+.scan-any { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
+.scan-any > * { margin-block: 0; }
+.scan-any__entry { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
+.scan-any__entry > * { margin: 0; }
+.scan-any__entry > .hint:empty { display: none; }
+.scan-view.scan-view--any { aspect-ratio: 3 / 4; max-height: 56dvh; width: 100%; }
+.scan-view--any .scan-view__hint {
+    inset: var(--space-3) auto auto var(--space-3);
+    max-width: calc(100% - var(--tap-min) - 3 * var(--space-3));
+    padding: var(--space-1) var(--space-3);
+    border-radius: var(--radius-pill);
+    background: color-mix(in srgb, var(--color-media) 60%, transparent);
+}
+.scan-view__shutter {
+    position: absolute;
+    bottom: var(--space-4);
+    left: 50%;
+    width: 4.25rem;
+    height: 4.25rem;
+    translate: -50% 0;
+    border: 3px solid var(--color-on-media);
+    border-radius: 50%;
+    background: var(--color-on-media);
+    background-clip: content-box;
+    padding: var(--space-1);
+    cursor: pointer;
+    transition: scale var(--dur-fast) var(--ease);
+}
+.scan-view__shutter:active { scale: 0.92; }
+.scan-view__shutter:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 3px; }
+.scan-any__ways { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(9.5rem, 100%), 1fr)); gap: var(--space-3); }
+.scan-any__files { display: grid; margin: 0; }
+.scan-any__text { min-height: 3rem; field-sizing: content; max-height: 10rem; resize: none; }
+.scan-any__choice { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
+.scan-any__choice > * { margin: 0; }
+.scan-any__choice .add-ways__tiles { grid-template-columns: repeat(auto-fit, minmax(min(6.5rem, 100%), 1fr)); }
+.scan-origin { margin: 0 0 var(--space-4); font: var(--type-subhead); }
