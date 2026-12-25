@@ -179,6 +179,24 @@ public sealed partial class MealPlanEndpointsTests : IDisposable
     }
 
     [Fact]
+    public async Task Plan_OnAFullDay_SaysSo_AndLeadsToThatWeek()
+    {
+        var full = _today.AddDays(9);
+        for (var i = 0; i < MealPlan.MaxPerDay; i++)
+        {
+            _ = _plan.Add(full, MealSlot.Lunch, $"r{i}", $"R{i}", "alle", _today);
+        }
+
+        var resp = await PlanAsync(full);
+
+        Assert.Equal($"/recipe/gratin?day-full={Iso(full)}", resp.Headers.Location?.OriginalString);
+        Assert.Equal(MealPlan.MaxPerDay, _plan.GetAll().Count);
+        var page = WebUtility.HtmlDecode(await _client.GetStringAsync(resp.Headers.Location));
+        Assert.Contains("An diesem Tag ist schon viel geplant.", page, StringComparison.Ordinal);
+        Assert.Contains($"class=\"btn\" href=\"{MealPlanEndpoints.WeekUrl(full)}\"", page, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task Plan_CountsAsUse_ThoughItAnswersWithA302()
     {
         var usage = _factory.Services.GetRequiredService<UsageCounters>();

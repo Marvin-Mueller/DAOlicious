@@ -33,18 +33,24 @@ public partial class RecipeDetail
             ? n
             : null;
 
-    /// <summary>"?planned=&lt;day&gt;" after planning, "?planned=voll" when that day was full.</summary>
+    /// <summary>"?planned=&lt;day&gt;" after planning.</summary>
     [SupplyParameterFromQuery(Name = DAOlicious.Web.Planning.MealPlanEndpoints.PlannedParam)]
     private string? PlannedRaw { get; set; }
 
     private DateOnly? PlannedDay => DAOlicious.Web.Planning.MealPlanEndpoints.ParseDay(PlannedRaw);
+
+    /// <summary>"?day-full=&lt;day&gt;" when nothing was planned because that day was full.</summary>
+    [SupplyParameterFromQuery(Name = DAOlicious.Web.Planning.MealPlanEndpoints.DayFullParam)]
+    private string? DayFullRaw { get; set; }
+
+    private DateOnly? FullDay => DAOlicious.Web.Planning.MealPlanEndpoints.ParseDay(DayFullRaw);
 
     /// <summary>
     /// One-time "done" states (added to the list, planned, sent to a household): a later
     /// in-place post must not show them again or reopen their sheet.
     /// </summary>
     internal static readonly string[] DoneParams =
-        ["shopping", DAOlicious.Web.Planning.MealPlanEndpoints.PlannedParam, DAOlicious.Web.Household.RecipeSharing.SentParam];
+        ["shopping", DAOlicious.Web.Planning.MealPlanEndpoints.PlannedParam, DAOlicious.Web.Planning.MealPlanEndpoints.DayFullParam, DAOlicious.Web.Household.RecipeSharing.SentParam];
 
     /// <summary>"?original=1": show the German original instead of a stored translation.</summary>
     [SupplyParameterFromQuery(Name = "original")]
