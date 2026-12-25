@@ -106,7 +106,7 @@
 
     // `add` sends what was handed over, or the words it is called with.
     // Returns false for words that are no recipe (a number, a name): the server sorts those.
-    window.dao.previewWords = (text, add) => {
+    window.dao.previewWords = (text, add, mayLook = true) => {
         if (!box()) return false;
         const link = linkIn(text);
         const canRead = Boolean(entry().querySelector('[data-scan-files]'));
@@ -119,8 +119,8 @@
             try { path = decodeURI(path); } catch { /* shown as it is */ }
             path = path.replace(/^\/|\/$/g, '');
             if (!isPost(url.hostname)) {
-                show({ from: path && from, title: path || from, text: box().dataset.textReading, link: true, reading: true, words: canRead && rest.length > maxNameChars ? rest : null, add });
-                look(link);
+                show({ from: path && from, title: path || from, text: mayLook ? box().dataset.textReading : '', link: true, reading: mayLook, words: canRead && rest.length > maxNameChars ? rest : null, add });
+                if (mayLook) look(link);
                 return true;
             }
             // Instagram without its caption needs screenshots: the server says so.

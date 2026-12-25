@@ -27,7 +27,7 @@ there. So one tap leads to a page with all three, the camera already running.
    apart by the server without a model.
 3. **One small question to a model for photos.** A photo becomes a scan folder of the draft store
    (`kind.txt` = `scan`); the ingest asks the smallest Claude model what it shows
-   (`recognise.py`): recipe, menu, meal, package, plain food or something else, and whether that is
+   (`recognise.py`): recipe, menu, meal, package, plain food, shopping list, receipt or something else, and whether that is
    certain. It never rates anything. Costs well under a tenth of a cent; the reading that follows
    costs what it did before. At most 60 photos per household and day; sorting a photo again counts too.
 4. **The existing readers do the rest.** When it is certain, the worker hands a copy of the photo to
@@ -38,9 +38,8 @@ there. So one tap leads to a page with all three, the camera already running.
    app asks instead of guessing.
 6. **Never reassuring by mistake.** Recognition leads only to pages where the person checks what
    was read. A plain food is never opened by itself: "This looks like tomato" is a proposal to
-   tap, because look-alikes differ in what they do. A package is not judged from its picture: it
-   needs the barcode, read by the device and not guessed by a model.
-
+   tap, because look-alikes differ in what they do. A package is not judged from its picture:
+   it needs the barcode, read by the device and not guessed by a model, or its ingredient list (item 11).
 7. **What was pasted is shown before it is added.** A link or text would start an import at once;
    instead the page shows the recipe behind the link, or the first lines of the text, and only then
    the button to add it exists. Pictures pasted on `/import` are shown too; on `/scan` the next page
@@ -61,6 +60,16 @@ there. So one tap leads to a page with all three, the camera already running.
    what restoring a backup queues, and the ring closes with a tick only after a success. A failure and a
    draft to check stay on the button until they were opened. This replaces the chip on the recipe list
    (addendum of ADR 0011). Pages ask every two seconds, only while something runs and they are in view.
+10. **Lists, packages and receipts use what is there.** A photographed shopping list has its own reader
+   (`shopping_list_extract.py`), a pasted one is told apart without a model (`ListText`). A receipt
+   goes to the receipt reader (ADR 0030), a package without its barcode to the label reader
+   (ADR 0032). How they behave: [scan.md](../features/scan.md).
+11. **A package without a barcode gets a number of its own**, from the GS1 range that is never printed
+   on a product (`Gtin.Own`). So the answer, the products checked last and the shopping list work as
+   with any other; the number is never looked up or shown.
+12. **A QR code with a link is a pasted link** (item 7), except that its page is only read once the
+   person adds it: a code only has to pass through the picture, and a link that works once must not
+   be used up by that.
 
 ## Consequences
 - The photo stays a day in the scan folder, for the correction. `DraftCleanup` then deletes it, at
@@ -71,4 +80,5 @@ there. So one tap leads to a page with all three, the camera already running.
   nowhere to put them, so the page says that dishes need it.
 - The older buttons ("Check a product", "Photograph the dish", the menu photo) stay for now. Once
   the scan has proven itself in daily use, the ones that only duplicate it go.
-- Receipts are not part of it: they belong to a finished shopping trip and are matched against it.
+- A receipt photo stays the same day in the scan folder as every other scan, longer than one sent from the
+  receipt page, which is deleted right after reading.

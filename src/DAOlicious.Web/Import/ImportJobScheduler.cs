@@ -2,9 +2,6 @@ using System.Threading.Channels;
 
 namespace DAOlicious.Web.Import;
 
-/// <summary>The device a background import reports back to: its reminder subscription and the app's origin.</summary>
-public sealed record PushTarget(string SubscriptionId, string Origin);
-
 /// <summary>
 /// Thread-safe, in-memory implementation of <see cref="IImportJobScheduler"/>.
 /// Registered as a singleton; <see cref="ImportJobWorker"/> consumes it.
@@ -161,6 +158,13 @@ public sealed partial class ImportJobScheduler : IImportJobScheduler
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(draftId);
         return Enqueue(ImportJobKind.Recognise, url: null, draftId);
+    }
+
+    /// <inheritdoc />
+    public ImportJob EnqueueExtractList(string draftId)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(draftId);
+        return Enqueue(ImportJobKind.ExtractList, url: null, draftId);
     }
 
     /// <summary>

@@ -67,6 +67,9 @@ public enum ImportJobKind
 
     /// <summary>Rate an ingredient list a host typed, without storing a recipe (docs/features/host-guide.md).</summary>
     HostList = 17,
+
+    /// <summary>Read a photographed shopping list into lines to check (Claude, ADR 0095).</summary>
+    ExtractList = 18,
 }
 
 /// <summary>Lifecycle state of an import job.</summary>
@@ -152,6 +155,7 @@ public sealed record ImportJob(
         ImportJobKind.Homemade => new TextRef("Homemade.Job"),
         ImportJobKind.DesignMenu => new TextRef("Booklet.Design.Own.Working"),
         ImportJobKind.Recognise => new TextRef("Recognise.Working"),
+        ImportJobKind.ExtractList => new TextRef("Recognise.Reading"),
         ImportJobKind.Recipe or ImportJobKind.Product or ImportJobKind.Discover or ImportJobKind.HostList => null,
         _ => null,
     };

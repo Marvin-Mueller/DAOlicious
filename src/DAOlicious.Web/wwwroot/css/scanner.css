@@ -109,6 +109,36 @@
     font: var(--type-footnote);
     color: var(--color-on-media);
 }
+.scan-view__hint:empty { display: none; }
+.scan-view__still {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+/* The code that was read: the frame snaps around it, the tick says the answer is on its way. */
+.scan-view__found {
+    position: absolute;
+    display: grid;
+    place-items: center;
+    border: 3px solid var(--color-on-media);
+    border-radius: var(--radius-small);
+    box-shadow: var(--ring-dim) color-mix(in srgb, var(--color-media) 45%, transparent);
+    animation: scan-found var(--dur-liquid) var(--ease-liquid);
+}
+.scan-view__found[hidden] { display: none; }
+.scan-view__found .icon {
+    width: 3rem;
+    height: 3rem;
+    padding: var(--space-2);
+    border-radius: 50%;
+    background: var(--color-on-media);
+    color: var(--color-media);
+}
+.scan-view[data-found] :is(.scan-view__frame, .scan-view__shutter, .scan-view__torch) { visibility: hidden; }
+@keyframes scan-found { from { opacity: 0; scale: 1.35; } }
+@media (prefers-reduced-motion: reduce) { .scan-view__found { animation: none; } }
 .scan-view__torch {
     position: absolute;
     top: var(--space-2);

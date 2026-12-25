@@ -37,7 +37,7 @@ public static class ReceiptUploadEndpoints
             var upload = new DraftFile(file!.FileName, file.ContentType, file.OpenReadStream());
             await using (upload.Content.ConfigureAwait(false))
             {
-                var id = await drafts.CreateReceiptAsync(upload, ct).ConfigureAwait(false);
+                var id = await drafts.CreateReceiptAsync([upload], ct).ConfigureAwait(false);
                 var job = jobs.EnqueueExtractReceipt(id);
                 return Results.LocalRedirect($"{ReceiptCheck.PagePath}?{ReceiptParam}={id}&{JobParam}={job.Id}");
             }

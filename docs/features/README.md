@@ -73,6 +73,7 @@ The verdict itself, which every feature below builds on: [How a verdict is made]
 - [monthly-review.md](monthly-review.md): a month card that only counts what is stored
 - [nutrient-gaps.md](nutrient-gaps.md): fibre and calcium during elimination phases
 - [doctor-report.md](doctor-report.md): the report a person hands to their doctor
+- [scan.md](scan.md): scan anything: frame around the code, lists, packages, receipts, QR codes
 - [plate-photo.md](plate-photo.md): log a meal from a plate photo
 - [restaurant-memory.md](restaurant-memory.md): restaurants and who tolerated what
 - [travel-packs.md](travel-packs.md): travel mode and label words abroad

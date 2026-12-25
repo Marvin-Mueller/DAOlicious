@@ -50,5 +50,11 @@
   "lettering": "italic",
   "kind": "recipe",
   "sure": true,
-  "foods": []
+  "foods": [],
+  "receipt": true,
+  "text": "Dorfladen\nBackpapier 3.10\nTotal 3.10",
+  "lines": [
+    "2 l Milch",
+    "Eier"
+  ]
 }

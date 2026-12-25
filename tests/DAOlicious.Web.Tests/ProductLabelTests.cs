@@ -68,7 +68,7 @@ public sealed class ProductLabelTests : IDisposable
     [Fact]
     public async Task CheckedText_IsStoredForTheSaveJob_WithKnownTracesOnly()
     {
-        var id = await _drafts.CreateLabelAsync(new DraftFile("a.jpg", "image/jpeg", new MemoryStream([1, 2, 3])), Barcode, CancellationToken.None);
+        var id = await _drafts.CreateLabelAsync([new DraftFile("a.jpg", "image/jpeg", new MemoryStream([1, 2, 3]))], Barcode, CancellationToken.None);
 
         var next = ProductLabelEndpoints.Save(Form(id, "Tomaten,\n  Salz", "Celery", "Unicorn", "Celery"), _drafts, _products, _jobs);
 
@@ -87,7 +87,7 @@ public sealed class ProductLabelTests : IDisposable
     [Fact]
     public async Task EmptyList_GoesBackToTheCheck_AndStartsNothing()
     {
-        var id = await _drafts.CreateLabelAsync(new DraftFile("a.jpg", "image/jpeg", new MemoryStream([1])), Barcode, CancellationToken.None);
+        var id = await _drafts.CreateLabelAsync([new DraftFile("a.jpg", "image/jpeg", new MemoryStream([1]))], Barcode, CancellationToken.None);
 
         var next = ProductLabelEndpoints.Save(Form(id, "  "), _drafts, _products, _jobs);
 
@@ -98,7 +98,7 @@ public sealed class ProductLabelTests : IDisposable
     [Fact]
     public async Task OtherDrafts_AreNoLabels()
     {
-        var receipt = await _drafts.CreateReceiptAsync(new DraftFile("a.jpg", "image/jpeg", new MemoryStream([1])), CancellationToken.None);
+        var receipt = await _drafts.CreateReceiptAsync([new DraftFile("a.jpg", "image/jpeg", new MemoryStream([1]))], CancellationToken.None);
 
         Assert.Null(_drafts.LabelBarcodeOf(receipt));
         Assert.Null(_drafts.LabelBarcodeOf("../etc"));
@@ -122,7 +122,7 @@ public sealed class ProductLabelTests : IDisposable
     [Fact]
     public async Task GermanListAtOpenFoodFacts_RefusesTheCheckedText_AndDropsTheFolder()
     {
-        var id = await _drafts.CreateLabelAsync(new DraftFile("a.jpg", "image/jpeg", new MemoryStream([1])), Barcode, CancellationToken.None);
+        var id = await _drafts.CreateLabelAsync([new DraftFile("a.jpg", "image/jpeg", new MemoryStream([1]))], Barcode, CancellationToken.None);
         _products.Product = Product(ProductState.Ok, fromLabel: false);
 
         var next = ProductLabelEndpoints.Save(Form(id, "Salz"), _drafts, _products, _jobs);

@@ -141,7 +141,8 @@ public static partial class ProductEndpoints
         ArgumentNullException.ThrowIfNull(logs);
         var product = products.Find(barcode);
         var fresh = product is not null && time.GetUtcNow() - product.FetchedAt <= RefreshAfter;
-        var job = fresh || LookupsInLastMinute(jobs, time) >= MaxLookupsPerMinute ? null : jobs.EnqueueProduct(barcode);
+        // Nobody else knows a number the app made up itself.
+        var job = fresh || Gtin.IsOwn(barcode) || LookupsInLastMinute(jobs, time) >= MaxLookupsPerMinute ? null : jobs.EnqueueProduct(barcode);
         if (product is not null || job is not null)
         {
             Remember(barcode, history, time, logs);
@@ -151,7 +152,7 @@ public static partial class ProductEndpoints
     }
 
     /// <summary>The list of checked products is a convenience: a full or read-only disk must not cost the answer.</summary>
-    private static void Remember(string barcode, CheckedProductStore history, TimeProvider time, ILoggerFactory logs)
+    internal static void Remember(string barcode, CheckedProductStore history, TimeProvider time, ILoggerFactory logs)
     {
         try
         {
