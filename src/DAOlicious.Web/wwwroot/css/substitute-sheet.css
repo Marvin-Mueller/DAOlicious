@@ -14,6 +14,9 @@
     text-underline-offset: 3px;
     cursor: pointer;
 }
+/* A name and the comma behind it wrap together; a long name still wraps inside its button. */
+.opener-list__name { white-space: nowrap; }
+.opener-list__name .swap-link { white-space: normal; }
 .swap-link:hover,
 .swap-link:focus-visible { text-decoration-color: currentColor; }
 
