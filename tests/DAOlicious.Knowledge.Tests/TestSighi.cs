@@ -7,7 +7,7 @@ namespace DAOlicious.Knowledge.Tests;
 /// </summary>
 internal static class TestSighi
 {
-    private static readonly string RepoRoot =
+    public static readonly string RepoRoot =
         Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", ".."));
 
     /// <summary>True when <c>data/sighi-cache.json</c> (full list) is present.</summary>

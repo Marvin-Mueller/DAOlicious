@@ -84,9 +84,8 @@
             // Recipes in the trash do not count, like on the list.
             var asked = PersonId is { Length: > 0 } id ? Store.GetAll().FirstOrDefault(p => p.Id == id) : null;
             _people = asked is null ? Audience.People : [asked];
-            // The list of foods names the ingredient itself; a name too short to search for ("Ei") must match exactly.
-            var exact = asked is not null || Query.Trim().Length < IngredientCatalog.MinQueryLength;
-            _ingredient = (!exact ? null : IngredientCatalog.Named(Catalog.Ingredients(Extras.DeletedIds()), Query, T.Language.Content))
+            // The list of foods names the ingredient itself.
+            _ingredient = (asked is null ? null : IngredientCatalog.Named(Catalog.Ingredients(Extras.DeletedIds()), Query, T.Language.Content))
                 ?? Catalog.FindIngredient(Query, T.Language.Content, Extras.DeletedIds());
             _advice = _ingredient is { } found
                 ? [.. _people.Select(p => (p, IngredientCatalog.AdviceFor(found, p.Settings)))]

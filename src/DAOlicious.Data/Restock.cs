@@ -12,8 +12,9 @@ public sealed record Staple(string Key, string Name, string Department, PantryAm
 
 /// <summary>
 /// Restocking rules (docs/features/restock.md points 1 and 3): which staples just crossed into
-/// "low" with one pantry change, and the list lines that brings. A line comes from a crossing,
-/// never from a timer, so a line the household removed stays removed until the next crossing.
+/// "low" with one pantry change, and the list lines that brings. Here a line comes from a crossing,
+/// so a line the household removed stays removed until the next crossing; what is due by the
+/// household's own rhythm is worked out by <see cref="BuyingHabits"/>.
 /// Pure: no I/O, ids come in as a function.
 /// </summary>
 public static class Restock

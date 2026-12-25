@@ -27,9 +27,12 @@
         {
             @if (_country is { } country)
             {
-                <p class="hint"><a href="@JourneyView.Path">@T["Journey.Title"] · @T[$"Journey.Country.{country}"]</a></p>
+                <JourneyIdea Country="@country" Recipe="recipe" />
             }
-            <RecipeRow Recipe="recipe" Season="false" />
+            else
+            {
+                <RecipeRow Recipe="recipe" Season="false" />
+            }
         }
     </section>
 }

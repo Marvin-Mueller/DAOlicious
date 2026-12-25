@@ -24,7 +24,7 @@ public static class OpsEndpoints
             ErrorJournal journal, RequestTimings timings, WebVitals vitals, AppLaunches launches, HealthCheckService health, TimeProvider time,
             Household.HouseholdRegistry households, Household.SignUpLimits limits, Reminders.PushKeys pushKeys,
             Reminders.ReminderHealth reminders, UsageCounters usage, EndpointDataSource endpoints,
-            MemoryLows memory, OutsideChecks outside, CancellationToken ct) =>
+            MemoryLows memory, OutsideChecks outside, Import.IImportJobScheduler jobs, CancellationToken ct) =>
         {
             var now = time.GetUtcNow();
             var report = await health.CheckHealthAsync(ct).ConfigureAwait(false);
@@ -104,6 +104,8 @@ public static class OpsEndpoints
                 },
                 // The daily reminder's wake-ups (ADR 0049): if the workflow stops, lastRunAt falls behind.
                 reminders = new { configured = pushKeys.IsConfigured, malformedKey = pushKeys.IsMalformed, lastRunAt = reminders.LastRunAt, last = reminders.LastResult },
+                // The nightly search for new recipes: whether it reached the portal and what is stored.
+                discover = DiscoverStatus.Read(jobs, paths.DbPath),
                 // Schema version stamped by the ingest vs. the newest one this app reads (docs/data-contract.md).
                 schema = new { db = Data.RecipeDbSchema.ReadVersion(paths.DbPath), app = Data.RecipeDbSchema.KnownVersion },
                 // Recipe lines no rating list knows, counted by the ingest (features/unknown-lines.md stage 1b):

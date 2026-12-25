@@ -48,6 +48,9 @@ public abstract class RecipeQueryDecorator(IRecipeQuery inner) : IRecipeQuery, I
     public IReadOnlyList<string> RecipesNamed(string ingredient) => inner.RecipesNamed(ingredient);
 
     /// <inheritdoc />
+    public IReadOnlyDictionary<string, IReadOnlyList<string>> TranslatedIngredients() => inner.TranslatedIngredients();
+
+    /// <inheritdoc />
     public IngredientInfo? FindIngredient(string? query, ContentLanguage? language = null, IReadOnlySet<string>? excludeIds = null) =>
         (inner as IIngredientCatalog ?? NoIngredientCatalog.Instance).FindIngredient(query, language, excludeIds);
 

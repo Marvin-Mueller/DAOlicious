@@ -105,6 +105,6 @@ tabs, ADR 0025).
 - **Histamine:** no stricter value is stored yet. The searched food-safety sources give general
   storage times only; a histamine-specific value comes only with a source of its own.
 - **Today card (`today-opened-past`):** items past their rule (not the "soon" days) are also named
-  on the today card of the recipe list in one quiet clock line with a link to "Zu Hause", longest
+  on the today card of the start page in one quiet clock line with a link to "Zu Hause", longest
   over first (`PantryStorage.OpenTooLong`). It shows for every party, like the pantry row: the
   guide values are general storage times, not a histamine rule.
