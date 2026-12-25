@@ -24,11 +24,11 @@
 else
 {
     <header class="page-header">
-        <h1 class="page-title">@(_draft.Blank ? T["Draft.Own.Title"] : T["Draft.Title"])</h1>
+        <h1 class="page-title">@(_draft.Blank ? T["Draft.Own.Title"] : OnlyUnclear ? _draft.Title : T["Draft.Title"])</h1>
         @* A generated draft was not "read" from anything: its notice below says what it is. *@
         @if (_draft.SourceKind != "generated")
         {
-            <p class="page-subtitle">@(_draft.Blank ? T["Draft.Own.Subtitle"] : T["Draft.Subtitle"])</p>
+            <p class="page-subtitle">@(_draft.Blank ? T["Draft.Own.Subtitle"] : OnlyUnclear ? T["Draft.Unclear"] : T["Draft.Subtitle"])</p>
         }
     </header>
     <ScanOrigin DraftId="@DraftId" />
@@ -75,11 +75,11 @@ else
         </Notice>
     }
 
-    @if (_draft.Uncertain.Count > 0)
+    @if (OtherUncertain is { Count: > 0 } uncertain)
     {
         <Notice Kind="warn" Title="@T["Draft.Uncertain"]">
             <ul class="draft-uncertain">
-                @foreach (var line in _draft.Uncertain)
+                @foreach (var line in uncertain)
                 {
                     <li>@line</li>
                 }
@@ -92,9 +92,29 @@ else
         <Notice Kind="error">@T.Text(_error)</Notice>
     }
 
-    <form id="draft-form" data-live-hold method="post" data-enhance @formname="draft-form" @onsubmit="HandleSubmit" class="form">
+    <form id="draft-form" data-live-hold method="post" data-enhance @formname="draft-form" @onsubmit="HandleSubmit" class="@(OnlyUnclear ? "form form--unclear" : "form")">
         <AntiforgeryToken />
-        <RecipeDraftFields Prefix="Form." Title="@(Form?.Title)" Ingredients="@(Form?.IngredientLines ?? [])" Steps="@(Form?.StepLines ?? [])" />
+        <RecipeDraftFields Prefix="Form." Title="@(Form?.Title)" Ingredients="@(Form?.IngredientLines ?? [])" Steps="@(Form?.StepLines ?? [])" Doubts="@(_error is null ? _draft.Doubts : [])" />
+        @if (_error is null && _draft.LeftOut.Count > 0)
+        {
+            @* Stands in the source, but the draft does not have it: a tap adds it. *@
+            <fieldset class="field draft-missed">
+                <legend class="field__label">@T["Draft.Missed"]</legend>
+                <div class="chip-choices">
+                    @for (var i = 0; i < _draft.LeftOut.Count; i++)
+                    {
+                        <label class="chip">
+                            <input type="checkbox" name="@($"Form.Missed[{i}]")" value="@_draft.LeftOut[i]" class="visually-hidden" />
+                            <Icon Name="check" Class="chip__check" />@_draft.LeftOut[i]
+                        </label>
+                    }
+                </div>
+            </fieldset>
+        }
+        @if (OnlyUnclear)
+        {
+            <label class="btn btn--quiet draft-all"><input type="checkbox" class="visually-hidden" />@T["Draft.ShowAll"]</label>
+        }
         <RecipeTimesFields Prefix="Form." Prep="@(Form?.Prep)" Cook="@(Form?.Cook)" Total="@(Form?.Total)"
                            ShowServings="true" Servings="@(Form?.Servings)" />
         <RecipeBookFields Prefix="Form." Form="Form" Titles="Extras.BookTitles()" ShowLink="OwnSource" />
@@ -125,6 +145,14 @@ else
     // Photos, text and own recipes take a link the person sets; a post keeps its own address (its id).
     private bool OwnSource => _draft?.SourceKind is "photo" or "text";
     private TextRef? _error;
+
+    // Only the unclear lines, the rest one tap away. Not when something else needs a look too.
+    private bool OnlyUnclear => _error is null && (_draft is { Doubts.Count: > 0 } or { LeftOut.Count: > 0 })
+        && _draft is { Title.Length: > 0, Instructions.Count: > 0, TranslatedFrom: null } && OtherUncertain.Count == 0;
+
+    // What the reader was unsure of and no marked ingredient line shows already.
+    private IReadOnlyList<string> OtherUncertain => _draft is null ? []
+        : [.. _draft.Uncertain.Except(_draft.Doubts.Where(i => i >= 0 && i < _draft.Ingredients.Count).Select(i => _draft.Ingredients[i]), StringComparer.Ordinal)];
 
     protected override void OnInitialized()
     {
@@ -187,7 +215,7 @@ else
             return;
         }
 
-        Drafts.SaveCorrections(DraftId, Form.Title!, Form.IngredientLines, Form.StepLines, numbers);
+        Drafts.SaveCorrections(DraftId, Form.Title!, [.. Form.IngredientLines, .. Form.Missed?.Values ?? []], Form.StepLines, numbers);
         Drafts.SaveBook(DraftId, Form.Book);
         SettleComeback(Form.StepLines.Count);
         if (OwnSource)
@@ -258,5 +286,8 @@ else
         public string? Action { get; set; }
 
         public string? Units { get; set; }
+
+        /// <summary>Lines of the source the person added to the draft, by their place in the list.</summary>
+        public IReadOnlyDictionary<int, string>? Missed { get; set; }
     }
 }

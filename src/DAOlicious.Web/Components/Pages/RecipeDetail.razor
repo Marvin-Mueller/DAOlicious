@@ -49,6 +49,8 @@ else
         </Notice>
     }
 
+    <AddedUndo RecipeId="@_recipe.Id" Deleted="@(_extras.DeletedAt is not null)" />
+
     <article class="recipe" style="@(HeroViewerIndex is null && _recipe.ImageTone is { } photoTone ? $"--photo-tone: {photoTone}" : null)">
         @* Photo first: no app bar on the recipe page; back, save and "⋯"
            float on the photo as round glass buttons (css/recipe-hero.css). *@

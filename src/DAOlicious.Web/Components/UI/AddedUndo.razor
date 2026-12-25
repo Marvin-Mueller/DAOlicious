@@ -1,0 +1,24 @@
+@using DAOlicious.Web.Import
+@using DAOlicious.Web.Recipes
+@* A recipe stored without a check (ADR 0095) can be taken back right where it opens. *@
+@if (Added is not null && !Deleted)
+{
+    <Notice Kind="success" Toast Class="notice--undo">
+        <span>@T["Import.Activity.Added"]</span>
+        <form method="post" action="@RecipeChrome.DeletePath" data-enhance class="notice__action">
+            <AntiforgeryToken />
+            <input type="hidden" name="recipeId" value="@RecipeId" />
+            <button type="submit" class="btn btn--quiet">@T["Home.Deleted.Undo"]</button>
+        </form>
+    </Notice>
+}
+
+@code {
+    [Parameter, EditorRequired] public string RecipeId { get; set; } = string.Empty;
+
+    /// <summary>Already in the trash: the page says so itself.</summary>
+    [Parameter] public bool Deleted { get; set; }
+
+    [SupplyParameterFromQuery(Name = ImportJob.AddedParam)]
+    private string? Added { get; set; }
+}

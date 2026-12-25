@@ -189,6 +189,16 @@ public sealed class ImportJobScheduler : IImportJobScheduler
         return EnqueueFor(householdId, kind, url: null, draftId);
     }
 
+    /// <summary>
+    /// The running job read a draft nobody has to check: the same job goes on and stores it, so
+    /// whoever waits for it, on its page or by its ring, waits for the recipe.
+    /// </summary>
+    public void GoOnSaving(Guid id, ImportSketch sketch)
+    {
+        ArgumentNullException.ThrowIfNull(sketch);
+        _ = Update(id, j => j with { Kind = ImportJobKind.SaveDraft, Unchecked = true, Sketch = j.Sketch?.With(sketch) ?? sketch });
+    }
+
     /// <inheritdoc />
     public ImportJob EnqueueSaveDraft(string draftId)
     {

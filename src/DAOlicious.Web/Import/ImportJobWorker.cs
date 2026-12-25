@@ -76,7 +76,8 @@ public sealed partial class ImportJobWorker(
             {
                 ImportJobKind.Reevaluate => await importer.ReevaluateAsync(progress, ct).ConfigureAwait(false),
                 ImportJobKind.Discover when job.Day is { } day => await queue.RunGivingWayAsync(stop => importer.DiscoverAsync(day, stop), ct).ConfigureAwait(false),
-                ImportJobKind.ExtractDraft or ImportJobKind.ExtractReceipt or ImportJobKind.MatchPlate or ImportJobKind.ExtractLabel => await ExtractAsync(DraftsOf(scope, job), importer, job.DraftId!, ct).ConfigureAwait(false),
+                ImportJobKind.ExtractDraft => await ReadRecipeAsync(scope, importer, job, ct).ConfigureAwait(false),
+                ImportJobKind.ExtractReceipt or ImportJobKind.MatchPlate or ImportJobKind.ExtractLabel => await ExtractAsync(DraftsOf(scope, job), importer, job.DraftId!, ct).ConfigureAwait(false),
                 ImportJobKind.Recognise => await RecogniseAsync(DraftsOf(scope, job), importer, job, ct).ConfigureAwait(false),
                 ImportJobKind.DesignMenu => await DesignMenuAsync(scope, importer, job, ct).ConfigureAwait(false),
                 ImportJobKind.SaveDraft => await importer.SaveDraftAsync(
@@ -100,6 +101,8 @@ public sealed partial class ImportJobWorker(
             outcome = ImportOutcome.Failed(new TextRef("Import.Error.Unexpected", ex.Message));
         }
 
+        // A recipe read with certainty was stored by the same job, as if its draft had been saved.
+        job = queue.Find(id) ?? job;
         if (outcome.StoppedForMemory)
         {
             LogStoppedForMemory(logger, id, job.Kind);
@@ -195,6 +198,30 @@ public sealed partial class ImportJobWorker(
             LogMarkFailed(logger, ex, draftId);
         }
     }
+
+    /// <summary>Reads a recipe and, when the reading is certain (<c>draft_trust.py</c>), stores it right away.</summary>
+    private async Task<ImportOutcome> ReadRecipeAsync(IServiceScope scope, IRecipeImporter importer, ImportJob job, CancellationToken ct)
+    {
+        var drafts = DraftsOf(scope, job);
+        var id = job.DraftId!;
+        var outcome = await ExtractAsync(drafts, importer, id, ct).ConfigureAwait(false);
+        if (!outcome.IsSuccess || drafts.Read(id) is not { Sure: true } draft || !IsNew(scope, job, draft))
+        {
+            return outcome;
+        }
+
+        queue.GoOnSaving(job.Id, new ImportSketch(draft.Title, null, draft.Ingredients));
+        return await importer.SaveDraftAsync(drafts.DraftFileOf(id), job.HouseholdId, ct).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// A post added before may have been corrected by the household since: replacing it, or taking
+    /// it back afterwards, is for the person to decide.
+    /// </summary>
+    private static bool IsNew(IServiceScope scope, ImportJob job, RecipeDraft draft) =>
+        draft.StoredAs is not { } recipe
+        || (scope.ServiceProvider.GetService<Household.SharedRecipes>() is { } shared
+            && shared.For(job.HouseholdId ?? Household.HouseholdRegistry.HomeId).Query.GetOriginal(recipe) is null);
 
     /// <summary>Reads a draft, then drops the uploads: only the small draft JSON stays.</summary>
     private static async Task<ImportOutcome> ExtractAsync(

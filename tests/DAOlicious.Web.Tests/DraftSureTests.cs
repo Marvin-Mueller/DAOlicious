@@ -1,0 +1,197 @@
+using System.Text.Json.Nodes;
+using DAOlicious.Data;
+using DAOlicious.Domain;
+using DAOlicious.Web.Import;
+using DAOlicious.Web.Localization;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging.Abstractions;
+
+namespace DAOlicious.Web.Tests;
+
+/// <summary>
+/// A recipe read with certainty is stored without the check page and can be taken back; otherwise
+/// the check page shows only what is unclear (ADR 0095).
+/// </summary>
+public sealed class DraftSureTests : IDisposable
+{
+    private readonly RecipeListEndpointTests _host = new();
+
+    public DraftSureTests()
+    {
+        _host.Setup(new RecipeDetail(
+            "suppe", "Linsensuppe", "manual", Verdict.Green, false,
+            [new("200 g Linsen", "linsen", 200, "g", "Defining")], [], ["Kochen."]));
+    }
+
+    /// <inheritdoc/>
+    public void Dispose() => _host.Dispose();
+
+    private DraftStore Drafts => _host.Services.GetRequiredService<DraftStore>();
+
+    private static JsonObject Soup() => new()
+    {
+        ["title"] = "Linsensuppe",
+        ["ingredients"] = new JsonArray("200 g Linsen", "1 Zwiebel"),
+        ["instructions"] = new JsonArray("Kochen."),
+        ["source_kind"] = "text",
+    };
+
+    private async Task<string> DraftAsync(Action<JsonObject> change)
+    {
+        var id = Drafts.CreateBlank();
+        var json = Soup();
+        change(json);
+        await File.WriteAllTextAsync(Drafts.DraftFileOf(id), json.ToJsonString());
+        return id;
+    }
+
+    private Task<string> PageAsync(string path) => _host.Client.GetStringAsync(new Uri(path, UriKind.Relative));
+
+    private async Task<(ImportJob Job, bool Stored)> ReadAsync(Action<JsonObject> change, bool saves = true)
+    {
+        var id = Drafts.CreateBlank();
+        var json = Soup();
+        change(json);
+        var importer = new ReadingImporter(json.ToJsonString(), saves);
+        var services = new ServiceCollection();
+        _ = services.AddScoped<IRecipeImporter>(_ => importer);
+        _ = services.AddSingleton(Drafts);
+        await using var provider = services.BuildServiceProvider();
+        var jobs = new ImportJobScheduler(TimeProvider.System);
+        using var worker = new ImportJobWorker(jobs, provider.GetRequiredService<IServiceScopeFactory>(), NullLogger<ImportJobWorker>.Instance);
+        var job = jobs.EnqueueExtractDraft(id);
+        await worker.RunJobAsync(job.Id, CancellationToken.None);
+        return (jobs.Find(job.Id)!, Drafts.IsSaved(id));
+    }
+
+    [Fact]
+    public async Task ACertainReading_IsStoredByTheSameJob()
+    {
+        var (job, stored) = await ReadAsync(json => json["sure"] = true);
+
+        Assert.True(stored);
+        Assert.Equal((ImportJobKind.SaveDraft, ImportJobState.Succeeded), (job.Kind, job.State));
+        Assert.Equal("Linsensuppe", job.Sketch?.Title);
+        Assert.Equal("/recipe/suppe?added=1", job.RecipeHref);
+    }
+
+    [Fact]
+    public async Task AnUncertainReading_WaitsForThePerson()
+    {
+        var (job, stored) = await ReadAsync(json => json["sure"] = false);
+
+        Assert.False(stored);
+        Assert.Equal((ImportJobKind.ExtractDraft, ImportJobState.Succeeded), (job.Kind, job.State));
+    }
+
+    /// <summary>Nothing here can tell whether the household has the post already, so the person decides.</summary>
+    [Fact]
+    public async Task APostThatMayBeThereAlready_WaitsForThePerson()
+    {
+        var (job, stored) = await ReadAsync(json => (json["sure"], json["stored_as"]) = (true, "social-1"));
+
+        Assert.False(stored);
+        Assert.Equal(ImportJobKind.ExtractDraft, job.Kind);
+    }
+
+    [Fact]
+    public async Task StoringThatFails_LeavesTheDraftToOpen()
+    {
+        var (job, stored) = await ReadAsync(json => json["sure"] = true, saves: false);
+
+        Assert.False(stored);
+        Assert.Equal((ImportJobKind.SaveDraft, ImportJobState.Failed), (job.Kind, job.State));
+    }
+
+    [Fact]
+    public async Task ARecipeStoredUnchecked_CanBeTakenBack_OnlyRightAfterAdding()
+    {
+        Assert.Contains("action=\"/recipes/delete\" data-enhance class=\"notice__action\"", await PageAsync("/recipe/suppe?added=1"), StringComparison.Ordinal);
+        Assert.DoesNotContain("class=\"notice__action\"", await PageAsync("/recipe/suppe"), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task TheCheckPage_ShowsOnlyWhatIsUnclear()
+    {
+        var id = await DraftAsync(json => (json["doubts"], json["uncertain"], json["left_out"]) =
+            (new JsonArray(1), new JsonArray("1 Zwiebel"), new JsonArray("1 Ei")));
+
+        var page = await PageAsync($"/import/draft/{id}");
+
+        Assert.Contains("form form--unclear", page, StringComparison.Ordinal);
+        Assert.Equal(2, page.Split("rows__row--doubt").Length);
+        Assert.Contains("name=\"Form.Missed[0]\" value=\"1 Ei\"", page, StringComparison.Ordinal);
+        Assert.DoesNotContain("draft-uncertain", page, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("""{"uncertain": ["Kochen."]}""")]
+    [InlineData("""{"title": ""}""")]
+    [InlineData("""{"instructions": []}""")]
+    [InlineData("""{"translated_from": "en"}""")]
+    [InlineData("""{"doubts": []}""")]
+    public async Task TheCheckPage_ShowsEverythingWhenMoreNeedsALook(string more)
+    {
+        var id = await DraftAsync(json =>
+        {
+            json["doubts"] = new JsonArray(1);
+            foreach (var (key, value) in JsonNode.Parse(more)!.AsObject())
+            {
+                json[key] = value?.DeepClone();
+            }
+        });
+
+        Assert.DoesNotContain("form--unclear", await PageAsync($"/import/draft/{id}"), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task ALineTheDraftMissed_IsAddedWhenPicked()
+    {
+        var id = await DraftAsync(json => json["left_out"] = new JsonArray("1 Ei", "2 EL Sahne"));
+        var path = $"/import/draft/{id}";
+        using var answer = await _host.Client.PostFormAsync(path, path, new Dictionary<string, string>
+        {
+            ["_handler"] = "draft-form",
+            ["Form.Title"] = "Linsensuppe",
+            ["Form.IngredientRows[0]"] = "200 g Linsen",
+            ["Form.StepRows[0]"] = "Kochen.",
+            ["Form.Missed[1]"] = "2 EL Sahne",
+            ["Form.Action"] = "save",
+        });
+
+        Assert.Equal(["200 g Linsen", "2 EL Sahne"], Drafts.Read(id)!.Ingredients);
+    }
+
+    [Fact]
+    public async Task TypedLines_ForgetTheMarksOfTheOldOnes()
+    {
+        var id = await DraftAsync(json => json["doubts"] = new JsonArray(1));
+
+        Drafts.KeepTyped(id, new RecipeFormInput { Title = "Suppe", Ingredients = "1 Zwiebel" });
+
+        Assert.Empty(Drafts.Read(id)!.Doubts);
+    }
+
+    /// <summary>Reads every draft as the given JSON.</summary>
+    private sealed class ReadingImporter(string draft, bool saves) : IRecipeImporter
+    {
+        public Task<ImportOutcome> ImportAsync(string url, string? householdId, IProgress<ImportProgress>? progress, CancellationToken ct) => throw new NotSupportedException();
+
+        public Task<ImportOutcome> ReevaluateAsync(IProgress<ImportProgress>? progress, CancellationToken ct) => throw new NotSupportedException();
+
+        public async Task<ImportOutcome> ExtractDraftAsync(string draftFolder, CancellationToken ct)
+        {
+            await File.WriteAllTextAsync(Path.Combine(draftFolder, "draft.json"), draft, ct);
+            return ImportOutcome.Success(new TextRef("Draft.Ready"));
+        }
+
+        public Task<ImportOutcome> SaveDraftAsync(string draftFile, string? householdId, CancellationToken ct) =>
+            Task.FromResult(saves ? ImportOutcome.Success(new TextRef("Draft.Ready"), "suppe") : ImportOutcome.Failed(new TextRef("Draft.Error.Failed")));
+
+        public Task<ImportOutcome> ImportProductAsync(string barcode, CancellationToken ct) => throw new NotSupportedException();
+
+        public Task<ImportOutcome> ReadMenuAsync(string draftFolder, CancellationToken ct) => throw new NotSupportedException();
+
+        public Task<ImportOutcome> RateMenuAsync(string draftFolder, CancellationToken ct) => throw new NotSupportedException();
+    }
+}

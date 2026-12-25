@@ -15,7 +15,7 @@
         @for (var i = 0; i <= Ingredients.Count; i++)
         {
             var text = i < Ingredients.Count ? Ingredients[i] : null;
-            <li class="rows__row">
+            <li class="@(Doubts.Contains(i) ? "rows__row rows__row--doubt" : "rows__row")">
                 @Grip(T["Draft.Row.Ingredient", i + 1])
                 <input name="@($"{Prefix}IngredientRows[{i}]")" value="@text" class="input" data-row-field enterkeyhint="next"
                        aria-label="@T["Draft.Row.Ingredient", i + 1]" placeholder="@(i == Ingredients.Count ? T["Draft.Row.Ingredient.Example"] : null)" />
@@ -53,6 +53,9 @@
 
     /// <summary>The ingredient lines.</summary>
     [Parameter] public IReadOnlyList<string> Ingredients { get; set; } = [];
+
+    /// <summary>Indexes of ingredient lines to look at (the check page shows only these at first).</summary>
+    [Parameter] public IReadOnlyList<int> Doubts { get; set; } = [];
 
     /// <summary>The steps.</summary>
     [Parameter] public IReadOnlyList<string> Steps { get; set; } = [];

@@ -109,13 +109,23 @@ public sealed record ImportJob(
     string? Ingredient = null,
     string? HomemadeRecipe = null,
     DateOnly? Day = null,
-    ImportSketch? Sketch = null)
+    ImportSketch? Sketch = null,
+    bool Unchecked = false)
 {
     /// <summary>
     /// Started to run on while the person does something else
     /// (<see cref="IImportJobScheduler.RunInBackground"/>): a push says when it has ended.
     /// </summary>
     public bool IsBackgroundImport => InBackground && Kind is ImportJobKind.Recipe or ImportJobKind.ExtractDraft or ImportJobKind.SaveDraft;
+
+    /// <summary>
+    /// Where the finished import leads: the recipe, with a way to take it back when it was
+    /// stored without a person checking it (<see cref="Unchecked"/>).
+    /// </summary>
+    public string? RecipeHref => RecipeId is { } recipe ? $"/recipe/{recipe}{(Unchecked ? $"?{AddedParam}=1" : null)}" : null;
+
+    /// <summary>Query parameter of a recipe page that offers to take the recipe back.</summary>
+    public const string AddedParam = "added";
 
     /// <summary>
     /// Stable recipe ID derived from <see cref="Url"/> (for example
