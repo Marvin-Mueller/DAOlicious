@@ -74,7 +74,8 @@ review slots any more. Three roles, each as its own cloud session:
   thread handed over on a `claude/…` branch are adopted onto `auto/adopt-…` after 30
   minutes without movement (developer.md section 2), because agents may only push to
   `auto/…`. Those on guardrail-protected paths cannot be adopted: they stay with their
-  thread, and the watchdog posts the stuck alert for them. Threads that hand over a PR stay
+  thread, and the watchdog posts the stuck alert for them. Threads that hand over a PR start
+  its review themselves, like a developer run (`CLAUDE.md`, "Handing a pull request over"), and stay
   on it until it is merged. A hand-over needs both labels `auto` and `auto:review-requested`; the reviewer adds a missing `auto` itself.
 - **Nothing gets stuck:** in every run the reviewer goes through all open PRs (PR hygiene,
   [reviewer.md](reviewer.md), section 2a), but only PRs from the trusted circle (see "Whom
