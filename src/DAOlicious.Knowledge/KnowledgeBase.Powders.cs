@@ -106,12 +106,15 @@ public sealed partial class KnowledgeBase
     private bool IsOwnFood(string first, string joined)
     {
         var folded = TraitMatcher.Fold(joined);
-        return allergenFree.HasEntry(joined)
+        return !IsVarietyInOneWordOnly(folded) && (allergenFree.HasEntry(joined)
             || NutForms.RatedName(joined)?.Length <= first.Length
             || (SauceWord().Match(joined, first.Length) is { Success: true } sauce && sauce.Index == first.Length && IsFish(first))
             || traits.Match(joined).Entries.Any(e => e.Key.Length > TraitMatcher.Fold(first).Length
-                && folded.StartsWith(e.Key, StringComparison.Ordinal) && folded[e.Key.Length..] is "" or "e" or "n" or "en" or "s" or "se" or "er");
+                && folded.StartsWith(e.Key, StringComparison.Ordinal) && folded[e.Key.Length..] is "" or "e" or "n" or "en" or "s" or "se" or "er"));
     }
+
+    /// <summary>"Tomatenpaprika" is a pepper and "Tomatenbasilikum" a basil, but "Tomaten-Paprika-Paste" is made of both.</summary>
+    private static bool IsVarietyInOneWordOnly(string folded) => folded is "tomatenpaprika" or "tomatenbasilikum";
 
     [GeneratedRegex(@"(?<!\p{L})(?:vegan|pflanzlich|(?<egg>vegetarisch))(?:e[mnrs]?)?(?:[\s-]+|$)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex PlantWord();
