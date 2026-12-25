@@ -49,7 +49,10 @@ internal static partial class MeatStates
             && !IsSaidOfAnother(line, parts, part.Index, word.Index)));
 
         // "Flank Steak, Rind": the cut means beef without saying so.
-        bool IsOfThisAnimal(string word) => SameAnimal(word, name) || (isBeefCut && SameAnimal(word, "rind"));
+        bool IsOfThisAnimal(string word)
+        {
+            return SameAnimal(word, name) || (isBeefCut && SameAnimal(word, "rind"));
+        }
 
         // A meat in the bracket right behind the name says again what the name says, unless it is added to it
         // ("Rindersteak (mit Hähnchen)") or a food of its own ("Rindersteak (Räucherspeck)"). In doubt the line stays open.

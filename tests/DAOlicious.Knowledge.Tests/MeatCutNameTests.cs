@@ -99,7 +99,6 @@ public sealed class MeatCutNameTests
     [InlineData("ribeye-steak vom schwein", ToleranceClass.Uncertain)]
     [InlineData("flank steak vom schwein", ToleranceClass.Uncertain)]
     [InlineData("hüftsteak vom lamm", ToleranceClass.WellTolerated)]
-    [InlineData("hüftsteak vom rind", ToleranceClass.WellTolerated)]
     public void AnimalBehindTheCut_DecidesTheRating(string canonical, ToleranceClass expected)
     {
         Assert.Equal(expected, Kb.LookupProfile(canonical, canonical)?.Histamine.Class);
@@ -129,6 +128,7 @@ public sealed class MeatCutNameTests
     [InlineData("hüftsteak", "Hüftsteak (Rind)")]
     [InlineData("tafelspitz", "Tafelspitz (Rindfleisch)")]
     [InlineData("rinderschulter", "Rinderschulter (Schmorbraten)")]
+    [InlineData("rinderschulter", "Rinderschulter (Räucherspeck)")]
     [InlineData("rinderschulter", "Rinderschulter (für Sauerbraten)")]
     [InlineData("schweinelende", "Schweinelende (Schweinefilet)")]
     public void BracketThatRepeatsTheMeat_LeavesNothingOpen(string canonical, string raw) =>

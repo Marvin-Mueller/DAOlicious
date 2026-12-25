@@ -86,13 +86,16 @@ public sealed partial class KnowledgeBase
 
     /// <summary>
     /// "Schweinerücken (Kasseler)", "Rinderschulter (Sauerbraten)": the bracket names what was made of the cut. Such a product
-    /// is rated worse than the fresh meat, or the lists do not know its histamine. "(mit Speck)" is rated as company.
+    /// is rated worse than the fresh meat, or the lists do not know its histamine. "(mit Speck)" is rated as company,
+    /// and the bacon of "Rindersteak (Räucherspeck)" is no product of the beef.
     /// </summary>
     private bool IsBoughtKept(string meat, HistamineProfile histamine, string line)
     {
         var bracket = MeatStates.BracketBehindMeat(line, meat);
+        var isPork = traits.Match(meat).Contains.HasFlag(FoodTraits.Pork);
         return !Mit().IsMatch(bracket) && LineWord().Matches(bracket).Any(w =>
             Named(w.Value) == MeatStates.Named.OtherMeat
+            && (isPork || !traits.Match(w.Value).Contains.HasFlag(FoodTraits.Pork))
             && !AnimalWord().IsMatch(w.Value)
             && !MeatStates.IsFreshCut(w.Value)
             && !NotInTheLine().IsMatch(bracket[..w.Index])
