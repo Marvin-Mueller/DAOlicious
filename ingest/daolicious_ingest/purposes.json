@@ -24,7 +24,7 @@
   "nouns": [
     "deko", "dekoration", "garnitur", "garnierung", "verzierung", "verfeinerung", "bindung", "schluss", "vorrat",
     "mitnahme", "belieben", "geschmack", "bedarf", "wunsch", "gusto", "lust", "laune", "frühstück", "znüni", "zvieri", "brunch", "apéro", "abendessen", "mittagessen",
-    "dessert", "nachtisch"
+    "dessert", "nachtisch", "barbecue(?=\\s*$|\\s*[,;()]|\\s+(?:und|oder|sowie|mit|samt|plus|in|im|auf)\\s|\\s*\\d)"
   ],
   "or": ["oder", "und ?/ ?oder", "bzw\\.?", "beziehungsweise", "ersatzweise", "alternativ", "wahlweise"],
   "and": ["und", "sowie", "u\\.", "&"],
@@ -47,7 +47,7 @@
     "kuchens?", "rand(?:e?s)?", "ränder", "bodens?", "tisch(?:e?s)?", "grills?", "hände", "masse", "oberfläche"
   ],
   "served_in": [
-    "\\w*tellern?", "schalen?", "schälchen", "platten?", "gläsern?", "glas", "slow ?cookers?", "crock-?pot", "instant ?pot"
+    "\\w*tellern?", "schalen?", "schälchen", "platten?", "gläsern?", "glas", "slow ?cookers?", "crock-?pot", "instant ?pot", "bechern?"
   ],
   "parts_of_a_dish": [
     "teig(?:e?s)?", "füllung", "sauce", "soße", "creme", "glasur", "guss(?:es)?", "belag(?:e?s)?",

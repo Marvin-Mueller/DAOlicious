@@ -116,6 +116,12 @@ public sealed partial class TraitMatcher
         private static readonly Regex NextPlace = AtStart(
             $@"{Article}\s+{BarePlace}|{Any("vessels")}{End}|{Shape}|{InAPlace}");
 
+        private static readonly Regex EndsInAPlace = Rule($@"\s{InAPlace}\s*\z");
+
+        /// <summary>"im Glas oder Becher und Butter". "und ein Glas Oliven" goes on with a food.</summary>
+        private static readonly Regex NextServedIn = AtStart(
+            $@"{Any("served_in")}{End}(?=\s*(?:\z|[,;()])|\s{Any("or", "and", "plus", "with")}\s)");
+
         /// <summary>"zum Einfetten der Form und der Brötchen".</summary>
         private static readonly Regex Genitive = Rule(@"(?<!\w)(?:der|des|eine[rs])\s+[\w-]+");
 
@@ -124,6 +130,8 @@ public sealed partial class TraitMatcher
         private static readonly Regex NextState = AtStart($"{State}|{Any("free_words")}{End}");
 
         private static readonly Regex NextServed = AtStart(Served);
+
+        private static readonly Regex EndsWithCount = Rule(@"(?<!\w)(?<for>f(?:ü|ue)r\s+)\d+\s*\z");
 
         /// <summary>
         /// "zum Braten und Backen gut geeignet", "und Garnieren grob gehackt": nothing but a state is left. Asked word
@@ -248,16 +256,24 @@ public sealed partial class TraitMatcher
                     Next(behindMore, ToolOrMeasure, listed ? NextDescribingInAList : NextDescribing)
                     ?? Next(moreOfList, NextOrWithout),
                 _ when replaced && joiner.Groups["or"].Success => (rest, Everything, false),
-                _ when Amount.IsMatch(text, rest) => null,
+                _ when Amount.IsMatch(text, rest) => MoreServings(),
                 _ => Next(RestOfPurpose, NextServed)
                     ?? Next(WhatFor, PurposeWord)
                     ?? Next(behindMore, NewPurpose, NextPlace, NextState)
+                    ?? (!adds && EndsInAPlace.IsMatch(said) ? Next(behindMore, NextServedIn) : null)
                     ?? (!adds && Genitive.IsMatch(said) ? Next(behindMore, NextGenitive) : null)
                     ?? (!adds && forADish ? Next(behindMore, NextDish) : null)
                     ?? (Described.IsMatch(said) ? Next(behindMore, NextDescribing) : null)
                     ?? Next(moreOfList, NextWithout)
                     ?? (listed && !adds ? (rest, moreOfList, !replaced) : null),
             };
+
+            // The second number of "für 4 oder 6 Personen".
+            (int End, Regex Known, bool OnlyListed)? MoreServings() =>
+                joiner.Groups["or"].Success && EndsWithCount.Match(said) is { Success: true } count
+                    && EndOfMatch(NextServed, count.Groups["for"].Value + text[rest..], 0) is { } end
+                    ? (rest + end - count.Groups["for"].Length, RestOfPurpose, false)
+                    : null;
 
             (int End, Regex Known, bool OnlyListed)? Next(Regex known, params ReadOnlySpan<Regex> rules)
             {

@@ -55,8 +55,27 @@ public class ChoiceSwapTests
         var usual = SwapsOf("crevetten mit butter", "Crevetten mit Butter");
 
         Assert.Subset(usual, SwapsOf("crevetten und gäste mit butter", line));
-        Assert.Contains("Gäste mit butter", SwapsOf("crevetten oder gäste mit butter", line));
+        Assert.Subset(usual, SwapsOf("crevetten oder gäste mit butter", line));
     }
+
+    [Theory]
+    [InlineData("crevetten und hauptgang mit butter", "Crevetten zum Braten als Vorspeise oder Hauptgang mit Butter")]
+    [InlineData("crevetten und snack mit butter", "Crevetten zum Servieren als Vorspeise oder Snack mit Butter")]
+    [InlineData("crevetten und butter", "Crevetten zum Servieren für 4 oder 6 Personen mit Butter")]
+    [InlineData("crevetten oder personen mit butter", "Crevetten zum Servieren für 4 oder 6 Personen mit Butter")]
+    [InlineData("crevetten oder smoken 20 g butter", "Crevetten zum Braten oder Smoken 20 g Butter")]
+    [InlineData("crevetten und auflaufschale mit butter", "Crevetten zum Braten in der Pfanne oder Auflaufschale mit Butter")]
+    [InlineData("crevetten und länger mit butter", "Crevetten zum Braten 5 Minuten oder länger mit Butter")]
+    [InlineData("crevetten oder smoken mit butter", "Crevetten zum Braten oder Smoken mit Butter")]
+    [InlineData("crevetten oder hauptgang mit butter", "Crevetten oder Hauptgang mit Butter")]
+    [InlineData("crevetten oder hauptgang an butter", "Crevetten oder Hauptgang an Butter")]
+    [InlineData("crevetten oder hauptgang auf butter", "Crevetten oder Hauptgang auf Butter")]
+    public void WordNobodyKnowsInFrontOfAFood_IsNotOfferedForTheFood(string canonical, string raw) =>
+        Assert.Subset(SwapsOf("crevetten mit butter", "Crevetten mit Butter"), SwapsOf(canonical, raw));
+
+    [Fact]
+    public void FoodWithCompany_StaysAPick() =>
+        Assert.Contains("Reis mit butter", SwapsOf("crevetten oder reis mit butter", "Crevetten oder Reis mit Butter"));
 
     private static HashSet<string> SwapsOf(string canonical, string raw) =>
         [.. (FlagFor(canonical, raw).Alternatives ?? []).Select(s => s.ToDisplay)];

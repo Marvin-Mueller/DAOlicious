@@ -393,6 +393,27 @@ def test_a_food_behind_a_bare_und_stays_when_another_one_follows(words: str) -> 
         ),
         ("Lachs zum Braten von oben oder unten mit Butter", "lachs und unten mit butter"),
         (
+            "Crevetten zum Braten als Vorspeise oder Hauptgang mit Butter",
+            "crevetten und hauptgang mit butter",
+        ),
+        (
+            "Crevetten zum Braten in der Pfanne oder Auflaufschale mit Butter",
+            "crevetten und auflaufschale mit butter",
+        ),
+        (
+            "Crevetten zum Braten 5 Minuten oder länger mit Butter",
+            "crevetten und länger mit butter",
+        ),
+        ("Crevetten zum Servieren für 4 oder 6 Personen mit Butter", "crevetten und butter"),
+        ("Teig zum Backen für 4 oder 20 g Butter", "teig oder butter"),
+        ("Crevetten zum Braten oder Barbecue in Butter", "crevetten in butter"),
+        ("Teig zum Servieren im Glas oder Becher und Butter", "teig und butter"),
+        ("Teig zum Servieren im Glas oder Becher und 20 g Butter", "teig und butter"),
+        ("Teig oder Becher und Butter", "teig und butter"),
+        ("Teig zum Kneten auf der Arbeitsfläche oder 20 g Butter", "teig oder butter"),
+        ("Öl zum Braten oder Barbecuesauce", "öl oder barbecuesauce"),
+        ("Öl zum Braten oder Barbecue Sauce", "öl oder barbecue sauce"),
+        (
             "Crevetten zum Braten vom Metzger oder Fischhändler und 20 g Butter",
             "crevetten und fischhändler und butter",
         ),

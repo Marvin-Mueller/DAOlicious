@@ -63,6 +63,7 @@ _IN_A_PLACE = (
 # "für 4 Personen", "je 100 g", "als Beilage"
 _SERVED = rf"(?:{_any('servings')}|als\s+(?:{_ARTICLE}\s+)?(?:\w+en?r?\s+)?{_any('roles')}{_END})"
 _SERVED_RE = _regex(_SERVED)
+_ENDS_WITH_COUNT_RE = _regex(r"(?<!\w)(?P<for>f(?:ü|ue)r\s+)\d+\s*\Z")
 _BRACKETS = r"(?:\s*\([^()]*\))*"
 _BRACKETS_RE = re.compile(r"(?:\s*\([^()]*\))+")
 
@@ -84,6 +85,9 @@ _NEXT_PLACE_RE = _regex(
     rf"{_ARTICLE}\s+{_BARE_PLACE}"
     rf"|{_any('vessels')}{_END}|{_SHAPE}|{_IN_A_PLACE}"
 )
+# "im Glas oder Becher und Butter". "und ein Glas Oliven" goes on with a food.
+_ENDS_IN_A_PLACE_RE = _regex(rf"\s{_IN_A_PLACE}\s*\Z")
+_NEXT_SERVED_IN_RE = _regex(rf"{_any('served_in')}{_END}(?=\s*(?:\Z|[,;()])|{_JOINER_RE.pattern})")
 # "zum Einfetten der Form und der Brötchen"
 _GENITIVE_RE = _regex(r"(?<!\w)(?:der|des|eine[rs])\s+[\w-]+")
 _NEXT_DISH_RE = _regex(_DISH)
@@ -144,6 +148,8 @@ _WHAT_FOR_RE = _regex(
     rf"\s*(?:{_ARTICLE}\s+(?:\w+en\s+)?{_PLACE}|(?:{_ARTICLE}\s+)?(?:{_PURPOSE}|{_DISH}|[\w-]+)){_MORE_OF_IT}"
 )
 _PURPOSE_STARTS = ((_SERVED_RE, _REST_OF_PURPOSE_RE), (_PURPOSE_WORD_RE, _WHAT_FOR_RE))
+# "zum Braten", "zum kurz Braten", "zum Fleisch": nothing behind it that an "oder" could go on with.
+_BARE_PURPOSE_RE = _regex(rf"\s*(?:{_ARTICLE}\s+)?(?:{_any('verb_adverbs')}\s+)*[\w-]*\s*")
 _REST_OF_LIST_RE = _regex(rf"{_LISTED_WORDS}{_MORE_OF_IT}")
 _ALL_RE = re.compile(".*", re.DOTALL)
 
@@ -174,7 +180,8 @@ def _end_of_purpose(
     """Where the purpose that goes on at *start* ends, None when no other food follows.
 
     *food* is what it stands behind. A *short* one is complete at *start*. The spans are the words
-    for "oder" that belong to the purpose: "für Kinder oder Gäste" is no choice for the food.
+    for "oder" that belong to the purpose: "für Kinder oder Gäste" is no choice for the food, nor is
+    "als Vorspeise oder Hauptgang". Behind the bare purpose it is one: "zum Braten oder Butter".
     """
     end = _segment_end(text, start)
     for_a_dish = not short and _NOT_A_DISH_RE.match(text, start) is None
@@ -210,6 +217,8 @@ def _end_of_purpose(
         goes_on = _goes_on(text, joiner, text[context:said_until], food, dish=for_a_dish)
         joined_at = end if behind_brackets else joiner.start()
         if goes_on is None:
+            within = _choice_within(text, joiner, context, said_until)
+            own_choices += within if first_other_word is None else []
             found = (first_other_word, maybe_a_food, joined_at)
             return min(at for at in found if at is not None), own_choices
         position, known, only_listed = goes_on
@@ -223,6 +232,16 @@ def _end_of_purpose(
             context, for_a_dish = rest, False
         if behind_brackets:
             end = _segment_end(text, rest)
+
+
+def _choice_within(
+    text: str, joiner: re.Match[str], context: int, said_until: int
+) -> list[tuple[int, int]]:
+    """The "oder" of *joiner* behind more than the bare purpose: "als Vorspeise oder"."""
+    rest = joiner.end()
+    names_a_food = _AMOUNT_RE.match(text, rest) or _MINCED_STATE_RE.match(text, rest)
+    is_bare = _BARE_PURPOSE_RE.fullmatch(text, context, said_until)
+    return [joiner.span("or")] if joiner["or"] and not names_a_food and not is_bare else []
 
 
 def _food_at_the_end(text: str, start: int, end: int, known: re.Pattern[str]) -> int | None:
@@ -261,12 +280,13 @@ def _goes_on(
     elif replaced and joiner["or"]:
         return rest, _ALL_RE, False
     elif _AMOUNT_RE.match(text, rest):
-        return None
+        return _more_servings(text, joiner, said)
     else:
         for start, known in _PURPOSE_STARTS:
             if word := start.match(text, rest):
                 return word.end(), known, False
         rules = [_NEW_PURPOSE_RE, _NEXT_PLACE_RE, _STATE_RE]
+        rules += [_NEXT_SERVED_IN_RE] if not adds and _ENDS_IN_A_PLACE_RE.search(said) else []
         rules += [_GENITIVE_RE] if not adds and _GENITIVE_RE.search(said) else []
         rules += [_NEXT_DISH_RE] if not adds and dish else []
         rules += [_DESCRIBING_RE] if _DESCRIBED_RE.search(said) else []
@@ -279,6 +299,17 @@ def _goes_on(
         return None
     end = without.end() if without else rest
     return end, more_of_list, without is None and not replaced
+
+
+def _more_servings(
+    text: str, joiner: re.Match[str], said: str
+) -> tuple[int, re.Pattern[str], bool] | None:
+    """The second number of "für 4 oder 6 Personen"; None for the amount of a food."""
+    if not joiner["or"] or not (count := _ENDS_WITH_COUNT_RE.search(said)):
+        return None
+    served = _SERVED_RE.match(count["for"] + text[joiner.end() :])
+    at = joiner.end() - len(count["for"])
+    return (at + served.end(), _REST_OF_PURPOSE_RE, False) if served else None
 
 
 def _next_purpose(text: str) -> tuple[int, str] | None:

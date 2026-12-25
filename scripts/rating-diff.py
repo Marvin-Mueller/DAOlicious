@@ -153,6 +153,7 @@ WORDINGS = (
     "{a} zum Servieren mit und ohne {b}",
     "{a} zum Braten von Hand und {b} und 20 g Zucker",
     "{a} zum Braten bzw. {b} oder Reis",
+    "{a} zum Braten als Vorspeise oder Hauptgang mit {b}",
     "2 EL {b} zum Bestreichen, {a}",
     "{a}, fein gehackt",
     "{a} (20 % Fett)",
