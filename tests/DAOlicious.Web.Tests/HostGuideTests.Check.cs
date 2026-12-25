@@ -87,6 +87,7 @@ public sealed partial class HostGuideTests
     [InlineData("erdnuss", null, false, true)]
     [InlineData("erdnuss-curry", null, false, true)]
     [InlineData("lasagne", "histamine", true, false)]
+    [InlineData("F\u00fcr die Erdnusssauce", null, true, false)]
     [InlineData("sauce", "unknown", false, false)]
     public void Check_AHeadingIsShown_WhenAListKnowsAProblemInIt(string name, string? gap, bool open, bool change)
     {
@@ -99,6 +100,7 @@ public sealed partial class HostGuideTests
         Assert.Equal(open || change ? Verdict.Yellow : Verdict.Green, answer.Verdict);
         Assert.Equal(open ? 1 : 0, answer.Open.Count);
         Assert.Equal(change ? 1 : 0, answer.Changes.Count);
+        Assert.Equal(open || change, answer.Title is null);
     }
 
     [Fact]
