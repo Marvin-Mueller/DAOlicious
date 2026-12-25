@@ -58,28 +58,36 @@ public static class DiarySentence
 
         var tokens = new SentenceTokens(text, [.. words.No, .. words.But]);
         var felt = SentenceFelt.Read(tokens, words);
-        var saidGood = tokens.Find(words.Good).Any(g => !SentenceFelt.IsDenied(tokens, words, g.Start));
+        var saidGood = tokens.Find(words.Good).Select(g => g.Start).Where(g => !SentenceFelt.IsDenied(tokens, words, g)).ToList();
+        List<int> wellAt = [.. saidGood, .. felt.Denied.Select(d => d.Start)];
         var strength = StrengthNear(tokens, words, felt);
         var times = SentenceTimes.Read(tokens, words);
         var factors = Factors(tokens, words);
-        var (food, foodAt, ate) = SentenceFood.Read(tokens, words, isFood, felt.HasComplaint || felt.HasDenied, times);
+        var (food, foodAt, ate) = SentenceFood.Read(tokens, words, isFood, felt.HasComplaint || felt.HasDenied, times, wellAt);
 
         // Only a clear sentence is a good day: its meals then count as tolerated.
         var good = !felt.HasComplaint && !felt.IsOver
-            && (saidGood || felt.HasDenied || (food is null && !ate && SaysOnly(tokens, words)))
-            && !LeavesDoubt(tokens, words, food?.Words ?? [], isFood, felt.HasDenied);
-        var (complaintAt, mealAt) = times.Resolve(now, felt.HasComplaint || good ? felt.Said.Select(f => f.Start).DefaultIfEmpty(tokens.Count).Min() : null, foodAt, eatenAt);
+            && (saidGood.Count > 0 || felt.HasDenied || (food is null && !ate && SaysOnly(tokens, words)))
+            && !times.IsPartOfADay(now) && !IsLimited(tokens, words, isFood)
+            && !LeavesDoubt(tokens, words, food, isFood, felt);
+        if (good)
+        {
+            times.ForgetStart();
+        }
+
+        var (complaintAt, mealAt) = times.Resolve(now, felt.HasComplaint || good ? felt.Said.Select(f => f.Start).DefaultIfEmpty(tokens.Count).Min() : null, foodAt, eatenAt, felt.HasComplaint ? wellAt : []);
         return new SentenceReading(felt.Kinds, strength, felt.Unwell, good, complaintAt, food?.Text, ate, times.Meal, mealAt, factors);
     }
 
     private static int StrengthNear(SentenceTokens tokens, DiaryWords words, SentenceFelt felt)
     {
-        var strength = 0;
+        var strength = felt.IsMild ? 1 : 0;
+        var used = new List<int>();
         foreach (var (value, patterns) in words.Strength)
         {
             for (var i = 0; i < tokens.Count; i++)
             {
-                if (!tokens.IsTaken(i) && tokens.Is(i, patterns) && felt.Said.Any(f => Distance(f, i) <= NearWords) && !BelongsToMeal(tokens, words, i))
+                if (!tokens.IsTaken(i) && tokens.LengthAt(i, patterns) is > 0 and var length && felt.Said.Any(f => Math.Min(Distance(f, i), Distance(f, i + length - 1)) <= NearWords) && !BelongsToMeal(tokens, words, i))
                 {
                     if (!SentenceFelt.IsDenied(tokens, words, i))
                     {
@@ -91,11 +99,13 @@ public static class DiarySentence
                         strength = Math.Max(strength, 1);
                     }
 
-                    tokens.Take(i, 1);
+                    used.Add(i);
                 }
             }
         }
 
+        // Only now: "nicht sehr stark" needs all its words.
+        used.ForEach(i => tokens.Take(i, 1));
         return strength;
     }
 
@@ -137,11 +147,30 @@ public static class DiarySentence
             && !rest.Exists(i => tokens.Is(i, words.No));
     }
 
+    /// <summary>"Alles gut bis zum Znacht", "Pizza kaum vertragen", "etwas vertragen": good, but not all of it.</summary>
+    private static bool IsLimited(SentenceTokens tokens, DiaryWords words, Func<string, bool> isFood)
+    {
+        // "Ein bisschen Wein", "etwas Käse", "leichtes Abendessen", "kein bisschen Bauchweh".
+        bool IsOfSomethingElse(int i)
+        {
+            return isFood(tokens[i + 1]) || BelongsToMeal(tokens, words, i) || words.Factors.Values.Any(f => tokens.Is(i + 1, f)) || SentenceFelt.IsDenied(tokens, words, i);
+        }
+
+        // "Heute kein Kopfweh, gestern starkes".
+        bool IsAlone(int i)
+        {
+            return (i + 1 == tokens.Count || tokens.BreaksBefore(i + 1)) && words.Strength.Values.Any(w => tokens.Is(i, w));
+        }
+
+        return Enumerable.Range(0, tokens.Count).Any(i => !tokens.IsTaken(i)
+            && (tokens.Is(i, words.Limits) || IsAlone(i) || (tokens.Is(i, words.Strength[1]) && !IsOfSomethingElse(i))));
+    }
+
     /// <summary>
     /// Whether the sentence says more than was understood: words nothing explains ("mein Bauch drückt"),
     /// or anything at all behind "aber". Then nobody can tell whether the day was good.
     /// </summary>
-    private static bool LeavesDoubt(SentenceTokens tokens, DiaryWords words, IReadOnlyList<int> food, Func<string, bool> isFood, bool denied)
+    private static bool LeavesDoubt(SentenceTokens tokens, DiaryWords words, EatenFood? food, Func<string, bool> isFood, SentenceFelt felt)
     {
         // "Kein Alkohol und alles gut".
         bool IsFactor(int i)
@@ -149,16 +178,30 @@ public static class DiarySentence
             return words.Factors.Values.Any(f => tokens.Is(i, f));
         }
 
+        // "Kein Bauchweh", but not "gut war es nicht".
+        bool IsNegation(int i)
+        {
+            return (tokens.Is(i, words.No) || tokens.LengthAt(i - 1, words.No) == 2) && felt.Denied.Any(d => d.Start > i && tokens.InOneClause(i, d.Start));
+        }
+
+        // "Zwei Stück Pizza".
+        bool IsNumber(int i)
+        {
+            return words.Numbers.Values.Any(n => tokens.Is(i, n)) || char.IsAsciiDigit(tokens[i][0]);
+        }
+
         bool IsSmall(int i)
         {
             return tokens.IsTaken(i) || tokens.Is(i, words.Edge) || tokens.Is(i, words.Between) || tokens.Is(i, words.GoodAlone) || tokens.Is(i, words.But)
                 || IsFactor(i) || (tokens.Is(i, words.No) && IsFactor(i + 1))
-                || words.Strength.Values.Any(w => tokens.Is(i, w)) || (denied && (tokens.Is(i, words.No) || tokens.LengthAt(i - 1, words.No) == 2 || tokens.Is(i, words.Or)));
+                || words.Strength.Values.Any(w => tokens.Is(i, w)) || IsNumber(i) || IsNegation(i) || (felt.HasDenied && tokens.Is(i, words.Or));
         }
 
         var open = Enumerable.Range(0, tokens.Count).Where(i => !IsSmall(i)).ToList();
         var but = Enumerable.Range(0, tokens.Count).FirstOrDefault(i => tokens.Is(i, words.But), tokens.Count);
-        // One unknown word beside the known ones is the name of a dish; more may be a complaint ("Pizza komisch").
-        return open.Exists(i => i > but || !food.Contains(i)) || open.Count(i => !isFood(tokens[i])) > 1;
+        // No list knows every dish, so one unknown word may be its name, but not beside a known food
+        // ("Pizza komisch") and only where the sentence says that it was eaten.
+        var mayBeUnknown = food is { IsNamed: true } && !food.Words.Any(i => isFood(tokens[i])) ? 1 : 0;
+        return open.Exists(i => i > but || food?.Words.Contains(i) != true) || open.Count(i => !isFood(tokens[i])) > mayBeUnknown;
     }
 }

@@ -14,13 +14,18 @@ marks filled in. "Eintragen" stores them as ordinary diary entries; before that 
   when, never that one caused the other.
 - **A complaint never becomes a good day.** That entry makes the day's meals count as tolerated, so
   "Ohne Beschwerden" is only ticked for a clear sentence: words nothing explains, or anything behind
-  "aber", leave it open. A negation ends at a comma ("kein Bauchweh, müde") unless a list goes on
-  with "oder" or "noch"; "nicht weg" is still there, and "Bauchweh ist weg" is neither felt nor good.
-  The sheet of a good day keeps the complaints one tap away.
+  "aber", leave it open. So do words that limit it (`limits`: "bis", "kaum", "wieder"), "vor dem
+  Essen" and "seit zwei Stunden"; "seit gestern alles gut" is about today. One unknown word passes as
+  the name of a dish, but only where the sentence says it was eaten, and not beside a known food.
+- **A negation** ends at a comma ("kein Bauchweh, müde") unless a list goes on with "oder" or "noch".
+  "Kein starkes Bauchweh" denies the strength, not the complaint: it is a mild one. "Nicht weg" is
+  still there, and "Bauchweh ist weg" is neither felt nor good. The sheet of a good day keeps the
+  complaints and the note one tap away.
 - **Times** go to what follows them in the sentence. "After dinner" is one hour after the logged
   dinner, else after the usual time. Nothing lies in the future, and in the morning "after dinner"
-  means last night. With two times, each side keeps its own. The time of the meal shows as soon as
-  there is a dish to tick, because the hints count complaints *after* a meal.
+  means last night. With two times, each side keeps its own; the day of a clause about something else
+  is left out ("gestern Bauchweh, heute alles gut"). The time of the meal shows as soon as there is a
+  dish to tick, because the hints count complaints *after* a meal.
 - **Food** is the person's own words, found beside "gegessen", after "nach", or because they hold
   an ingredient of the collection. An exact recipe title logs the recipe with its foods.
 - **Planned is not eaten.** A dish from the week plan that fits the meal is asked about, unticked,

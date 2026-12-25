@@ -36,10 +36,7 @@
         {
             <DiaryComplaintFields Kinds="proposal.Complaints" Strength="@(reading.Strength == 0 ? 2 : reading.Strength)" />
             @When("at", reading.ComplaintAt, T["Diary.When"])
-            <div class="field">
-                <label for="diary-sentence-note" class="field__label">@T["Diary.Note"]</label>
-                <input id="diary-sentence-note" name="note" class="input" maxlength="@DiaryEntry.MaxTextLength" autocomplete="off" value="@Sentence" />
-            </div>
+            @Note
         }
         else
         {
@@ -98,7 +95,7 @@
             <details class="fold diary__fold">
                 <summary class="fold__summary"><span>@T["Diary.Today.Complaints"]</span><Icon Name="chevron-down" Class="fold__chevron" /></summary>
                 <DiaryComplaintFields Kinds="Complaints.None" Strength="2" />
-                <input type="hidden" name="note" value="@Sentence" />
+                @Note
             </details>
         }
         <div class="sheet__actions">
@@ -130,6 +127,14 @@
     }
 
     private static string Field(DateTime at) => at.ToString(DiaryEndpoints.TimeFormat, CultureInfo.InvariantCulture);
+
+    private RenderFragment Note => __builder =>
+    {
+        <div class="field">
+            <label for="diary-sentence-note" class="field__label">@T["Diary.Note"]</label>
+            <input id="diary-sentence-note" name="note" class="input" maxlength="@DiaryEntry.MaxTextLength" autocomplete="off" value="@Sentence" />
+        </div>
+    };
 
     private RenderFragment When(string name, DateTime at, string label) => __builder =>
     {

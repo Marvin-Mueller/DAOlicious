@@ -7,6 +7,9 @@ internal sealed class SentenceTimes
 {
     private static readonly TimeSpan UsualDelay = TimeSpan.FromHours(1);
 
+    /// <summary>The diary keeps longer than that, but nobody counts further back in days.</summary>
+    private const double MostDays = 31;
+
     /// <summary>Longer ago is no diary entry of today or yesterday any more.</summary>
     private const double MostHours = 72;
 
@@ -37,10 +40,25 @@ internal sealed class SentenceTimes
     /// <summary>Where "danach" or "später" stands: what comes before it was eaten first.</summary>
     public int? Later { get; private set; }
 
+    /// <summary>It only speaks of a part of the day ("vor dem Essen", "seit zwei Stunden"); "seit gestern" covers today.</summary>
+    /// <param name="now">Local time.</param>
+    public bool IsPartOfADay(DateTime now) =>
+        _mentions.Exists(m => m is { IsMeal: true, Relation: Relation.Before } || (m.IsStart && !(m.Day?.Invoke(now) < 0)));
+
+    /// <summary>"Seit gestern alles gut" is about today, not about the day it started.</summary>
+    public void ForgetStart()
+    {
+        if (_mentions.Exists(m => m.IsStart))
+        {
+            _ = _mentions.RemoveAll(m => !m.IsMeal);
+        }
+    }
+
     /// <summary>Finds every time in the sentence and takes its words.</summary>
     public static SentenceTimes Read(SentenceTokens tokens, DiaryWords words)
     {
         var times = new SentenceTimes(tokens);
+        times.DaysAgo(tokens, words);
         times.Amounts(tokens, words);
         times.Clocks(tokens, words);
         times.Add(tokens.Find(words.Now), i => new Mention(i) { Ago = TimeSpan.Zero });
@@ -56,7 +74,11 @@ internal sealed class SentenceTimes
 
         foreach (var (weekday, patterns) in words.Weekdays)
         {
-            times.Add(tokens.Find(patterns), i => new Mention(i) { Day = today => -(((int)today.DayOfWeek - weekday + 7) % 7) });
+            foreach (var (start, length) in tokens.Find(patterns))
+            {
+                var isLast = times.IsLast(start - 1, words) || times.IsLast(start + length, words);
+                times._mentions.Add(new Mention(start) { Day = today => -DaysSince(weekday, today, isLast) });
+            }
         }
 
         times.Slots(tokens, words);
@@ -65,8 +87,18 @@ internal sealed class SentenceTimes
             times.Add(tokens.Find(part.Words), i => new Mention(i) { Hour = part.Hour });
         }
 
+        for (var i = 0; i < times._mentions.Count; i++)
+        {
+            times._mentions[i] = times._mentions[i] with { IsStart = IsStart(tokens, words, times._mentions[i].Index) };
+        }
+
         return times;
     }
+
+    /// <summary>"Seit gestern", "desde hace dos días", "seit dem Mittagessen".</summary>
+    private static bool IsStart(SentenceTokens tokens, DiaryWords words, int index) =>
+        tokens.Is(index, words.Since) || tokens.Is(index - 1, words.Since)
+            || (index > 1 && tokens.Is(index - 2, words.Since) && (tokens.Is(index - 1, words.Edge) || tokens.Is(index - 1, words.Ago)));
 
     /// <summary>
     /// The local times of the complaint and the meal. Each named time belongs to what comes next in
@@ -77,10 +109,12 @@ internal sealed class SentenceTimes
     /// <param name="complaint">Where the complaint stands; null when there is none.</param>
     /// <param name="food">Where the food stands; null when there is none.</param>
     /// <param name="eatenAt">When a meal was logged.</param>
-    public (DateTime Complaint, DateTime Meal) Resolve(DateTime now, int? complaint, int? food, Func<DateOnly, MealSlot?, DateTime?> eatenAt)
+    /// <param name="wellAt">Where the sentence says that something went well, beside a complaint.</param>
+    public (DateTime Complaint, DateTime Meal) Resolve(DateTime now, int? complaint, int? food, Func<DateOnly, MealSlot?, DateTime?> eatenAt, IReadOnlyList<int> wellAt)
     {
+        DropOtherDays(complaint, food, wellAt);
         var (ofFood, ofComplaint) = Split(complaint, food);
-        var complaintDay = Day(ofComplaint, now);
+        var complaintDay = Day(food is null && complaint is { } c ? [.. ofComplaint.OrderBy(m => _tokens.InOneClause(m.Index, c) ? 0 : 1).ThenBy(m => Math.Abs(m.Index - c)).ThenBy(m => m.Index)] : ofComplaint, now);
         var mealDay = Day(ofFood, now);
 
         var meal = At(ofFood, mealDay ?? complaintDay, now, eatenAt);
@@ -105,6 +139,26 @@ internal sealed class SentenceTimes
         var at = AroundMeal(meal with { Relation = Relation.During }, now.Date.AddDays(day ?? 0), day, now, eatenAt);
         // Felt this morning, after the dinner of last night.
         return meal.Relation == Relation.After && at > complaintAt ? at.Value.AddDays(at.Value.Date == complaintAt.Date && complaintAt.TimeOfDay < UsualTime(meal.Slot!.Value) ? -1 : 0) : at;
+    }
+
+    /// <summary>
+    /// "Gestern Bauchweh, heute alles gut": the day of a clause that is about something else says nothing
+    /// about the complaint, unless it is the only one ("gestern kein Kopfweh, aber Bauchweh").
+    /// </summary>
+    private void DropOtherDays(int? complaint, int? food, IReadOnlyList<int> wellAt)
+    {
+        if (complaint is not { } c)
+        {
+            return;
+        }
+
+        var days = _mentions.FindAll(m => m.Day is not null);
+        var hasOwn = days.Exists(d => _tokens.InOneClause(d.Index, c));
+        var others = days.FindAll(d => !_tokens.InOneClause(d.Index, c)
+            && !(food is { } f && _tokens.InOneClause(d.Index, f))
+            && !_mentions.Exists(m => m.IsMeal && _tokens.InOneClause(d.Index, m.Index))
+            && (hasOwn || (wellAt.Any(w => _tokens.InOneClause(d.Index, w)) && (d.Index > c || days.Exists(o => !_tokens.InOneClause(o.Index, d.Index))))));
+        _ = _mentions.RemoveAll(m => others.Exists(d => _tokens.InOneClause(d.Index, m.Index)));
     }
 
     /// <summary>Which times go with the food and which with the complaint.</summary>
@@ -132,7 +186,7 @@ internal sealed class SentenceTimes
 
     /// <summary>"Sitzung um 12, um 15 Uhr Bauchweh": the time beside the complaint is its own.</summary>
     private Mention? Nearest(int complaint) =>
-        _mentions.Where(IsPoint).OrderBy(m => InOneClause(m.Index, complaint) ? 0 : 1).ThenBy(m => Math.Abs(m.Index - complaint)).FirstOrDefault();
+        _mentions.Where(IsPoint).OrderBy(m => _tokens.InOneClause(m.Index, complaint) ? 0 : 1).ThenBy(m => Math.Abs(m.Index - complaint)).FirstOrDefault();
 
     private static void GiveFirst(List<Mention> from, List<Mention> to)
     {
@@ -155,7 +209,7 @@ internal sealed class SentenceTimes
             return mention.Relation == Relation.During;
         }
 
-        var (besideFood, besideComplaint) = (InOneClause(mention.Index, food), InOneClause(mention.Index, complaint));
+        var (besideFood, besideComplaint) = (_tokens.InOneClause(mention.Index, food), _tokens.InOneClause(mention.Index, complaint));
         return besideFood != besideComplaint
             ? besideFood
             : (mention.Index < food, mention.Index < complaint) switch
@@ -167,8 +221,24 @@ internal sealed class SentenceTimes
             };
     }
 
-    private bool InOneClause(int one, int other) =>
-        !Enumerable.Range(Math.Min(one, other) + 1, Math.Abs(one - other)).Any(_tokens.BreaksBefore);
+    /// <summary>"Letzten Freitag", "el viernes pasado".</summary>
+    private bool IsLast(int index, DiaryWords words)
+    {
+        if (index < 0 || index >= _tokens.Count || _tokens.IsTaken(index) || !_tokens.Is(index, words.Last))
+        {
+            return false;
+        }
+
+        _tokens.Take(index, 1);
+        return true;
+    }
+
+    /// <summary>How long ago a weekday was; "letzten Freitag", said on a Friday, is a week ago.</summary>
+    private static int DaysSince(int weekday, DateTime today, bool isLast) => (((int)today.DayOfWeek - weekday + 7) % 7) switch
+    {
+        0 when isLast => 7,
+        var days => days,
+    };
 
     private static int? Day(List<Mention> mentions, DateTime now) => mentions.Find(m => m.Day is not null)?.Day!(now);
 
@@ -245,6 +315,34 @@ internal sealed class SentenceTimes
 
     private void Add(IEnumerable<(int Start, int Length)> found, Func<int, Mention> mention) =>
         _mentions.AddRange(found.Select(f => mention(f.Start)));
+
+    /// <summary>"Vor zwei Tagen", "two days ago", "zwei Tage nach der Pizza".</summary>
+    private void DaysAgo(SentenceTokens tokens, DiaryWords words)
+    {
+        for (var i = 1; i < tokens.Count; i++)
+        {
+            var unit = words.DayUnits.FirstOrDefault(u => tokens.Is(i, u.Value)).Key;
+            var isBehind = tokens.Is(i + 1, words.AgoBehind);
+            var isAgo = tokens.Is(i - 2, words.Ago);
+            if (unit == 0 || Number(tokens[i - 1], words) is not { } number || number * unit is not (>= 1 and <= MostDays and var days))
+            {
+                continue;
+            }
+
+            var isLater = tokens.Is(i + 1, words.Later);
+            if (isLater || tokens.Is(i + 1, words.After))
+            {
+                _delay = TimeSpan.FromDays(days);
+                tokens.Take(i - 1, isLater ? 3 : 2);
+            }
+            else if (isAgo || isBehind)
+            {
+                _mentions.Add(new Mention(i - 1) { Day = _ => -(int)days });
+                var start = isAgo ? i - 2 : i - 1;
+                tokens.Take(start, i + (isBehind ? 2 : 1) - start);
+            }
+        }
+    }
 
     /// <summary>"Vor zwei Stunden", "two hours ago", "zwei Stunden später".</summary>
     private void Amounts(SentenceTokens tokens, DiaryWords words)
@@ -405,5 +503,8 @@ internal sealed class SentenceTimes
         public MealSlot? Slot { get; init; }
 
         public Relation Relation { get; init; }
+
+        /// <summary>When something began ("seit gestern").</summary>
+        public bool IsStart { get; init; }
     }
 }

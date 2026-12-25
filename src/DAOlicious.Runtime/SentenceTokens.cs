@@ -45,6 +45,10 @@ internal sealed partial class SentenceTokens
     public bool BreaksBefore(int index) => index > 0 && index < Count
         && Break().IsMatch(_text[(_words[index - 1].Index + _words[index - 1].Length).._words[index].Index]);
 
+    /// <summary>Whether no comma or full stop stands between two words.</summary>
+    public bool InOneClause(int one, int other) =>
+        !Enumerable.Range(Math.Min(one, other) + 1, Math.Abs(one - other)).Any(BreaksBefore);
+
     /// <summary>The sentence between two words, both included, as it was written.</summary>
     public string Written(int first, int last) => _text[_words[first].Index..(_words[last].Index + _words[last].Length)];
 

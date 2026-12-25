@@ -42,6 +42,12 @@ public sealed record DiaryWords
     /// <summary>Words per strength (1 to 3).</summary>
     public required IReadOnlyDictionary<int, IReadOnlyList<string>> Strength { get; init; }
 
+    /// <summary>"So", "besonders": like a strength, a negation in front denies only the degree ("nicht so müde").</summary>
+    public required IReadOnlyList<string> Degree { get; init; }
+
+    /// <summary>"Bis", "kaum", "wieder": it was not all good, or not all the time. Never a food.</summary>
+    public required IReadOnlyList<string> Limits { get; init; }
+
     /// <summary>Words per day mark.</summary>
     public required IReadOnlyDictionary<DayFactors, IReadOnlyList<string>> Factors { get; init; }
 
@@ -93,11 +99,20 @@ public sealed record DiaryWords
     /// <summary>Words per weekday (0 is Sunday).</summary>
     public required IReadOnlyDictionary<int, IReadOnlyList<string>> Weekdays { get; init; }
 
+    /// <summary>"Letzten" beside a weekday.</summary>
+    public required IReadOnlyList<string> Last { get; init; }
+
+    /// <summary>Names of the day and the week as an amount, keyed by their days.</summary>
+    public required IReadOnlyDictionary<int, IReadOnlyList<string>> DayUnits { get; init; }
+
     /// <summary>Times of day.</summary>
     public required IReadOnlyList<DayPart> Parts { get; init; }
 
     /// <summary>"Vor", "seit" in front of an amount of time.</summary>
     public required IReadOnlyList<string> Ago { get; init; }
+
+    /// <summary>"Seit": something began then and goes on.</summary>
+    public required IReadOnlyList<string> Since { get; init; }
 
     /// <summary>"Ago" behind an amount of time.</summary>
     public required IReadOnlyList<string> AgoBehind { get; init; }

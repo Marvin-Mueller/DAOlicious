@@ -13,11 +13,12 @@ internal sealed class SentenceFelt
 
     private readonly List<(int Start, int Length)> _denied;
 
-    private SentenceFelt(Complaints kinds, bool unwell, bool isOver, List<(int Start, int Length)> said, List<(int Start, int Length)> denied)
+    private SentenceFelt(Complaints kinds, bool unwell, bool isOver, bool isMild, List<(int Start, int Length)> said, List<(int Start, int Length)> denied)
     {
         Kinds = kinds;
         Unwell = unwell;
         IsOver = isOver;
+        IsMild = isMild;
         Said = said;
         _denied = denied;
     }
@@ -27,6 +28,14 @@ internal sealed class SentenceFelt
         Said = 0,
         Denied = 1,
         Over = 2,
+        Mild = 3,
+    }
+
+    private enum Negation
+    {
+        None = 0,
+        Complaint = 1,
+        Degree = 2,
     }
 
     /// <summary>The kinds it names.</summary>
@@ -38,6 +47,9 @@ internal sealed class SentenceFelt
     /// <summary>A complaint that was there and is gone: neither felt now nor a good day.</summary>
     public bool IsOver { get; }
 
+    /// <summary>Only the strength of a complaint is denied ("kein starkes Bauchweh"): it was there, but mild.</summary>
+    public bool IsMild { get; }
+
     /// <summary>Where the complaints stand.</summary>
     public IReadOnlyList<(int Start, int Length)> Said { get; }
 
@@ -46,6 +58,9 @@ internal sealed class SentenceFelt
 
     /// <summary>It says that a complaint was not there.</summary>
     public bool HasDenied => _denied.Count > 0;
+
+    /// <summary>Where the denied complaints stand.</summary>
+    public IReadOnlyList<(int Start, int Length)> Denied => _denied;
 
     /// <summary>Whether a denied complaint follows a word directly ("kein starkes Kopfweh").</summary>
     public bool IsDeniedAfter(int index) => _denied.Exists(d => d.Start == index + 1);
@@ -61,44 +76,94 @@ internal sealed class SentenceFelt
         for (var i = 0; i < found.Count; i++)
         {
             var (start, length) = found[i].Place;
-            var isDenied = IsDenied(tokens, words, start) || (i > 0 && states[i - 1] == State.Denied && GoesOn(tokens, words, [.. found.Skip(i - 1).Select(f => f.Place)]));
-            var state = IsGone(tokens, words, start + length) ? State.Over : State.Said;
-            states[i] = isDenied ? State.Denied : state;
+            var negation = NegationOf(tokens, words, start);
+            if (negation == Negation.None && i > 0 && states[i - 1] is State.Denied or State.Mild && GoesOn(tokens, words, [.. found.Skip(i - 1).Select(f => f.Place)]))
+            {
+                var from = found[i - 1].Place.Start + found[i - 1].Place.Length;
+                negation = Enumerable.Range(from, Math.Max(0, start - from)).Any(w => IsDegree(tokens, words, w)) ? Negation.Degree : Negation.Complaint;
+            }
+
+            if (negation == Negation.Complaint && HasDegree(tokens, words, start, length))
+            {
+                negation = Negation.Degree;
+            }
+
+            states[i] = negation switch
+            {
+                Negation.Complaint => State.Denied,
+                _ when IsGone(tokens, words, start + length) => State.Over,
+                Negation.Degree => State.Mild,
+                Negation.None or _ => State.Said,
+            };
         }
 
-        List<(Complaints Kind, (int, int) Place)> Of(State state)
+        List<(Complaints Kind, (int, int) Place)> Of(params State[] wanted)
         {
-            return [.. found.Where((_, i) => states[i] == state)];
+            return [.. found.Where((_, i) => wanted.Contains(states[i]))];
         }
 
-        var said = Of(State.Said);
+        var said = Of(State.Said, State.Mild);
         return new SentenceFelt(
             said.Aggregate(Complaints.None, (all, f) => all | f.Kind),
             said.Exists(f => f.Kind == Complaints.None),
             Of(State.Over).Count > 0,
+            Of(State.Mild).Count > 0,
             said.ConvertAll(f => f.Place),
             Of(State.Denied).ConvertAll(f => f.Place));
     }
 
     /// <summary>"Kein Bauchweh", "nicht mehr müde": the negation stands before the word, with only small words between.</summary>
-    public static bool IsDenied(SentenceTokens tokens, DiaryWords words, int start)
+    public static bool IsDenied(SentenceTokens tokens, DiaryWords words, int start) => NegationOf(tokens, words, start) != Negation.None;
+
+    /// <summary>What a negation in front of a word reaches: "kein starkes Bauchweh" denies the strength, not the complaint.</summary>
+    private static Negation NegationOf(SentenceTokens tokens, DiaryWords words, int start)
     {
+        var isDegree = false;
         for (var i = start - 1; i >= 0 && !tokens.BreaksBefore(i + 1); i--)
         {
             // Two words at most ("don't" is "don" and "t").
             if (tokens.Is(i, words.No) || tokens.LengthAt(i - 1, words.No) == 2)
             {
-                return true;
+                return isDegree ? Negation.Degree : Negation.Complaint;
             }
 
             if (tokens.IsTaken(i) || !IsSmall(tokens, words, i))
             {
-                return false;
+                return Negation.None;
             }
+
+            isDegree |= IsDegree(tokens, words, i);
         }
 
-        return false;
+        return Negation.None;
     }
+
+    /// <summary>A strength inside or behind the complaint: "no me duele mucho la cabeza", "no tengo dolor de cabeza fuerte".</summary>
+    private static bool HasDegree(SentenceTokens tokens, DiaryWords words, int start, int length)
+    {
+        var end = start + length;
+        if (Enumerable.Range(start, length).Any(i => !tokens.IsTaken(i) && IsDegree(tokens, words, i)))
+        {
+            return true;
+        }
+
+        var next = end;
+        while (next < tokens.Count && !tokens.BreaksBefore(next) && IsStrong(tokens, words, next))
+        {
+            next++;
+        }
+
+        // "Kein Bauchweh, sehr müde" without the comma: the strength belongs to what follows.
+        return next > end
+            && (next == tokens.Count || tokens.BreaksBefore(next) || !(tokens.IsTaken(next) || tokens.Is(next, words.Good) || tokens.Is(next, words.GoodAlone)));
+    }
+
+    /// <summary>A word that says how strong something is, more than a little; "nicht wirklich" is a plain "nicht".</summary>
+    private static bool IsDegree(SentenceTokens tokens, DiaryWords words, int index) =>
+        !tokens.Is(index, words.Between) && (tokens.Is(index, words.Degree) || IsStrong(tokens, words, index));
+
+    private static bool IsStrong(SentenceTokens tokens, DiaryWords words, int index) =>
+        words.Strength.Any(s => s.Key > 1 && tokens.Is(index, s.Value));
 
     /// <summary>
     /// Whether the negation of the first complaint reaches the second: "weder Bauchweh noch Kopfweh",
@@ -130,7 +195,7 @@ internal sealed class SentenceFelt
     }
 
     private static bool IsSmall(SentenceTokens tokens, DiaryWords words, int index) =>
-        tokens.Is(index, words.Between) || words.Strength.Values.Any(w => tokens.Is(index, w));
+        tokens.Is(index, words.Between) || tokens.Is(index, words.Degree) || words.Strength.Values.Any(w => tokens.Is(index, w));
 
     /// <summary>"Bauchweh ist weg", "Kopfweh vorbei"; not "geht nicht weg" and not "auf dem Weg".</summary>
     private static bool IsGone(SentenceTokens tokens, DiaryWords words, int end)

@@ -137,6 +137,8 @@ public sealed partial class DiaryEndpointTests
         var good = await SayAsync("Alles gut");
         Assert.True(Ticked(good, "true"));
         Assert.Contains("name=\"complaint\"", good, StringComparison.Ordinal);
+        // The note is stored with a complaint picked here, so it can be seen and changed.
+        Assert.Matches("<input id=\"diary-sentence-note\"[^>]*value=\"Alles gut\"", good);
 
         PlanDinner("shak", "Shakshuka");
         Assert.Matches("<input id=\"diary-sentence-mealAt\"[^>]*T19:00\"", await SayAsync("Bauchweh nach dem Abendessen"));
