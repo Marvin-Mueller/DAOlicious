@@ -27,7 +27,9 @@
         const at = box();
         if (!at) return;
         at.hidden = !shown;
-        entry().querySelector('[data-scan-start]').hidden = Boolean(shown);
+        const start = entry().querySelector('[data-scan-start]');
+        start.hidden = Boolean(shown);
+        if (shown) start.classList.add('scan-any__start--back'); // fades in once put away
         if (!shown) return;
         const put = (name, text) => {
             const el = at.querySelector(name);

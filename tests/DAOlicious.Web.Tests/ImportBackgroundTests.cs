@@ -178,11 +178,12 @@ public sealed class ImportBackgroundTests
     public void WhatNobodyStarted_LeavesTheButtonAlone()
     {
         var jobs = new ImportJobScheduler(TimeProvider.System);
+        var drafts = new DraftStore(Path.Combine(Path.GetTempPath(), $"no-drafts-{Guid.NewGuid():N}"), TimeProvider.System);
         var restored = jobs.EnqueueRecipe(TestData.ValidUrl); // as restoring a backup does
-        Assert.Equal(ImportActivityState.None, ImportActivity.Of(jobs, HouseholdRegistry.HomeId).State);
+        Assert.Equal(ImportActivityState.None, ImportActivity.Of(jobs, drafts, HouseholdRegistry.HomeId).State);
 
         _ = jobs.RunInBackground(restored);
-        Assert.Equal(ImportActivityState.Adding, ImportActivity.Of(jobs, HouseholdRegistry.HomeId).State);
+        Assert.Equal(ImportActivityState.Adding, ImportActivity.Of(jobs, drafts, HouseholdRegistry.HomeId).State);
     }
 
     [Theory]
