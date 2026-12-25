@@ -51,7 +51,7 @@ public static class TraceRule
                 continue;
             }
 
-            var covers = TraitFamilies.Expand(trace);
+            var covers = TraitFamilies.CouldBe(trace);
             if ((covers & avoid) != FoodTraits.None)
             {
                 avoided |= trace;

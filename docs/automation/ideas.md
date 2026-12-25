@@ -77,8 +77,10 @@ Every backlog slug named here in backticks is not free (`auto-triage.py` skips i
 thread's last PR is merged; the idea agent then drops what the thread already did and takes
 the slug out of this list for the rest.
 
+- Culinary journey ([features/journey.md](../features/journey.md)): a dish from another country
+  each week and a map that fills up. `travel-dishes` stays free: it is about eating out abroad.
 - **What can I eat?** (`food-overview-fit`): #1113, waits for its review.
-- Six more big features the maintainer chose on 2026-12-24, and the new add-recipe sheet, each with one open
+- Five more big features the maintainer chose on 2026-12-24, and the new add-recipe sheet, each with one open
   PR: cooking for us (#1114), a relative's voice (#1115), culinary journey (#1117),
   recipes found at night (#1118), cook together (#1119), bring back a missed dish (#1120), add a recipe (#1112).
 - `printed-cookbook`: the favourites as a printed book (`/cookbook`, `docs/features/printed-cookbook.md`).
@@ -208,7 +210,6 @@ Rows with an open auto PR are reserved.
 | `homemade-link-count` | **How many turn green**: when a homemade recipe is linked, the sheet says how many of the household's recipes turn "Passt" with it, counted from a dry overlay rebuild (idea from #714) | 1 | 1 | 1 | 0 | 3.0 |  |
 | `homemade-hard-to-find` | **Our own instead of hard to find**: the hard-to-find sheet of a line offers the household's homemade recipe that can stand in for it, next to the shop tips (idea from #739) | 1 | 1 | 1 | 0 | 3.0 |  |
 | `article-insects` | **Why insects count as crustaceans**: a short knowledge article "Insekten und Kreuzallergien" (crustaceans, house dust mites) with the EU labelling source, linked from the "Why?" of #743 (idea from #743) | 1 | 1 | 1 | 0 | 3.0 |  |
-| `food-overview-fit` | **What can I eat? Plan**: someone newly diagnosed first wants an overview, while "Check an ingredient" answers only for a name they already think of; plan a list per person grouped by food kind (fine, small amounts, better not), own exceptions included, read from the ingredient check's index, and where it lives (likely the person page); must settle first what may be shown, because the histamine list is not in the public domain (ADR 0016) (comparison with food-list apps for intolerances) | 4 | 1 | 1 | 1 | 3.0 |  |
 | `scan-why-cooked` | **Cooked lines in the scan answer**: the scan answer lists the lines that "Cooked is fine" lifts under "Gekocht", as the recipe's "Why?" does, instead of dropping them silently (idea from #641) | 1 | 1 | 1 | 0 | 3.0 |  |
 | `homemade-near-names` | **Homemade under a close name**: the substitute sheet of "Bouillon" also offers the homemade recipe already linked to "Gemüsebouillon" (idea from #773) | 1 | 1 | 1 | 0 | 3.0 |  |
 | `swap-question-same-name` | **No question about swapping a thing for itself**: after a "check the label" swap "How was it?" asks "Rote Lebensmittelfarbe statt Rote Lebensmittelfarbe: did it work?"; leave the question out there (idea from #836) | 1 | 1 | 1 | 0 | 3.0 |  |
