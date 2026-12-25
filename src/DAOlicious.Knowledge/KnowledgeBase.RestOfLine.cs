@@ -76,21 +76,22 @@ public sealed partial class KnowledgeBase
     }
 
     /// <summary>"Hüftsteak (Schwein)", "Flank Steak, Lamm": the cut alone is rated as beef, which the line contradicts.</summary>
-    private static bool IsOfAnotherAnimal(string meat, string line) =>
+    private bool IsOfAnotherAnimal(string meat, string line) =>
         SighiProfileRepository.IsBeefCut(OrganicApart(meat))
         && (LineWord().Matches(line).Any(w => NamesOtherThanBeef(AnimalWord().Match(WithoutFleisch().Replace(w.Value, string.Empty))) || ForeignAnimal().IsMatch(w.Value))
-            || LineWord().Matches(MeatStates.BracketBehindMeat(line, meat)).Any(w => NamesOtherThanBeef(AnimalInFront().Match(w.Value))));
+            || LineWord().Matches(MeatStates.BracketBehindMeat(line, meat))
+                .Any(w => NamesOtherThanBeef(AnimalInFront().Match(w.Value)) && traits.Match(w.Value).Contains.HasFlag(FoodTraits.Meat)));
 
     private static bool NamesOtherThanBeef(Match animal) => animal.Success && StemOf(animal.Groups["animal"].Value) != "rind";
 
     /// <summary>
     /// "Schweinerücken (Kasseler)", "Rinderschulter (Sauerbraten)": the bracket names what was made of the cut. Such a product
-    /// is rated worse than the fresh meat, or the lists do not know its histamine.
+    /// is rated worse than the fresh meat, or the lists do not know its histamine. "(mit Speck)" is rated as company.
     /// </summary>
     private bool IsBoughtKept(string meat, HistamineProfile histamine, string line)
     {
         var bracket = MeatStates.BracketBehindMeat(line, meat);
-        return LineWord().Matches(bracket).Any(w =>
+        return !Mit().IsMatch(bracket) && LineWord().Matches(bracket).Any(w =>
             Named(w.Value) == MeatStates.Named.OtherMeat
             && !AnimalWord().IsMatch(w.Value)
             && !MeatStates.IsFreshCut(w.Value)

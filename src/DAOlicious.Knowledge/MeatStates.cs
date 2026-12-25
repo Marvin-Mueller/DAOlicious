@@ -30,7 +30,7 @@ internal static partial class MeatStates
         }
 
         var states = new List<(string State, Range At)>();
-        if (PackInFront().Match(line[..start]) is { Success: true } pack)
+        if (PackInFront().Match(line[..(line.LastIndexOf(meat, StringComparison.OrdinalIgnoreCase) is >= 0 and var whole ? whole : start)]) is { Success: true } pack)
         {
             states.Add((Can, pack.Index..start));
         }

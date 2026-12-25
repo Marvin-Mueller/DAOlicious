@@ -33,6 +33,9 @@ internal static partial class MeatStates
     public static bool LeavesOpen(string line, string meat, IReadOnlyList<Range> read, Func<string, Named> named)
     {
         var name = OrganicWord().Replace(LastWord(meat).TrimStart('-'), string.Empty);
+        // "T-Bone" of a "T-Bone Steak".
+        var isBeefCut = SighiProfileRepository.IsBeefCut(meat);
+        var ownWords = isBeefCut ? meat.Split(' ') : [];
         var bracket = BracketBehind(line, name);
         var parts = PartsOf(line, 0)
             .Select(p => new Part(p.At, p.Text, [.. Word().Matches(p.Text).Select(w => new Token(p.At + w.Index, w.Value, NamedIn(p.At, p.Text, w.Value)))]))
@@ -46,7 +49,7 @@ internal static partial class MeatStates
             && !IsSaidOfAnother(line, parts, part.Index, word.Index)));
 
         // "Flank Steak, Rind": the cut means beef without saying so.
-        bool IsOfThisAnimal(string word) => SameAnimal(word, name) || (SighiProfileRepository.IsBeefCut(meat) && SameAnimal(word, "rind"));
+        bool IsOfThisAnimal(string word) => SameAnimal(word, name) || (isBeefCut && SameAnimal(word, "rind"));
 
         // A meat in the bracket right behind the name says again what the name says, unless it is added to it
         // ("Rindersteak (mit Hähnchen)") or a food of its own ("Rindersteak (Räucherspeck)"). In doubt the line stays open.
@@ -63,7 +66,8 @@ internal static partial class MeatStates
         {
             var one = OrganicWord().Replace(word, string.Empty);
             var plain = StateInFront().Replace(one, string.Empty);
-            if (one.Equals(name, StringComparison.OrdinalIgnoreCase) || plain.Equals(name, StringComparison.OrdinalIgnoreCase) || Cut().IsMatch(plain))
+            if (one.Equals(name, StringComparison.OrdinalIgnoreCase) || plain.Equals(name, StringComparison.OrdinalIgnoreCase) || Cut().IsMatch(plain)
+                || ownWords.Contains(one, StringComparer.OrdinalIgnoreCase))
             {
                 return Named.ThisMeat;
             }
@@ -127,7 +131,7 @@ internal static partial class MeatStates
 
     /// <summary>"Schweinelende", "Steak", "Schmorbraten", but not "Sauerbraten" or "Kasselerkotelett".</summary>
     public static bool IsFreshCut(string word) =>
-        !KeptProduct().IsMatch(word) && (SighiProfileRepository.IsFreshCut(word) || SighiProfileRepository.IsBeefCut(word) || EndsInACut().IsMatch(word));
+        !KeptProduct().IsMatch(word) && (NoFood().IsMatch(word) || SighiProfileRepository.IsFreshCut(word) || SighiProfileRepository.IsBeefCut(word) || EndsInACut().IsMatch(word));
 
     private static Range BracketBehind(string line, string name)
     {
@@ -298,7 +302,7 @@ internal static partial class MeatStates
     [GeneratedRegex("sauer|kass(?:e)?ler|schinken|speck|selch|r(?:ä|ae)ucher|rauch|p(?:ö|oe)kel|sur(?:braten|fleisch)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex KeptProduct();
 
-    [GeneratedRegex("(?:filets?|steaks?|medaillons?|schnitzel|koteletts?|braten|gulasch|ragout|geschnetzeltes|fleisch|schulter|keule|lende|nacken|hals|r(?:ü|ue)cken|karree|stücke?)$",
+    [GeneratedRegex("(?:filets?|steaks?|medaillons?|schnitzel|koteletts?|braten|gulasch|ragout|geschnetzeltes|fleisch|schulter|keule|lende|nacken|hals|r(?:ü|ue)cken|karree|rouladen?|stücke?)$",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex EndsInACut();
 

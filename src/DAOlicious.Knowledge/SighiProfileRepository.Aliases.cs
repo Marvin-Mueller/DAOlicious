@@ -425,8 +425,12 @@ public sealed partial class SighiProfileRepository
         !BaseWords.Any(b => word.StartsWith(b, StringComparison.Ordinal))
         && !(FillableKeys.Contains(lastKey, StringComparer.Ordinal) && FillingWords.Any(f => word.Contains(f, StringComparison.Ordinal)))
         && !(MeatKeys.Contains(lastKey, StringComparer.Ordinal) && MeatFreeWords.Any(m => word.StartsWith(m, StringComparison.Ordinal)))
-        && (Known(word) is not { } own || own == lastKey)
+        && (Known(word) is not { } own || own == lastKey || IsCutOfAStricterMeat(word, own, lastKey))
         && !IsShapeOfAStricterNut(word, lastKey);
+
+    /// <summary>"Schweinerücken Bacon": the cut in front must not hide that the bacon is rated worse.</summary>
+    private bool IsCutOfAStricterMeat(string word, string own, string lastKey) =>
+        IsFreshCut(word) && _sighiIndex[lastKey].Category == SighiCategory.MeatEggs && _sighiIndex[lastKey].ParsedClass < _sighiIndex[own].ParsedClass;
 
     /// <summary>
     /// "Walnusskern-Nudeln": the pasta alone would hide the walnut, also when the walnut's own rating is
