@@ -56,9 +56,10 @@ public sealed partial class DraftStore
     /// Settles on saving which recipe the draft becomes: with <paramref name="replaced"/>, the
     /// recipe's text right now, it replaces that recipe; without (the recipe is gone) it is a new one.
     /// With <paramref name="shared"/>, the dish of a recipe another household has too, it becomes
-    /// a recipe of its own that carries the versions on.
+    /// a recipe of its own that carries the versions on. What was missing stays with the version it
+    /// was said about: it is left out when another one became the <paramref name="current"/> one meanwhile.
     /// </summary>
-    public void SettleComeback(string id, ComebackVersion? replaced, ComebackDish? shared = null)
+    public void SettleComeback(string id, ComebackVersion? replaced, ComebackDish? shared = null, int? current = null)
     {
         if (Comeback(id) is not { RecipeId: { } recipeId } comeback)
         {
@@ -71,7 +72,12 @@ public sealed partial class DraftStore
             return;
         }
 
-        var cooked = replaced with { Missing = comeback.Replaces?.Missing, Note = comeback.Replaces?.Note };
+        var stillCurrent = current is null || comeback.Replaces?.Number == current;
+        var cooked = replaced with
+        {
+            Missing = stillCurrent ? comeback.Replaces?.Missing : null,
+            Note = stillCurrent ? comeback.Replaces?.Note : null,
+        };
         if (shared is not null)
         {
             WriteComeback(id, new ComebackDraft(comeback.Dish, Continues: shared.Next(cooked)));

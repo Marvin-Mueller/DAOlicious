@@ -91,6 +91,14 @@ else
         <Notice Kind="error">@T.Text(_error)</Notice>
     }
 
+    @if (_savedAt is not null)
+    {
+        <Notice Kind="warn" Title="@T["Draft.SavedAlready"]">
+            <p>@T["Draft.SavedAlready.Text"]</p>
+            <div class="notice__action"><a class="btn" href="@_savedAt">@T["Draft.SavedAlready.Open"]</a></div>
+        </Notice>
+    }
+
     <form id="draft-form" data-live-hold method="post" data-enhance @formname="draft-form" @onsubmit="HandleSubmit" class="form">
         <AntiforgeryToken />
         <RecipeDraftFields Prefix="Form." Title="@(Form?.Title)" Ingredients="@(Form?.IngredientLines ?? [])" Steps="@(Form?.StepLines ?? [])" />
@@ -124,6 +132,9 @@ else
     // Photos, text and own recipes take a link the person sets; a post keeps its own address (its id).
     private bool OwnSource => _draft?.SourceKind is "photo" or "text";
     private TextRef? _error;
+
+    // Where the saved recipe is, once an old open page with other text was sent again.
+    private string? _savedAt;
 
     protected override void OnInitialized()
     {
@@ -160,6 +171,13 @@ else
         // The page stays reachable after saving (browser back, a second tap).
         if (Jobs.ComebackSavedAt(Drafts, DraftId) is { } saved)
         {
+            if (Form.Action == "save" && Differs(_draft, Form))
+            {
+                // The typed text stays on the page, so it can be carried over to the recipe.
+                _savedAt = saved;
+                return;
+            }
+
             Nav.NavigateTo(saved);
             return;
         }
@@ -215,12 +233,19 @@ else
         var extras = Extras.Get(id);
         var current = extras.DeletedAt is null ? Recipes.GetOriginal(id) : null;
         var shared = current is not null && Recipes.IsShared(id) ? extras.Comeback : null;
-        Drafts.SettleComeback(DraftId, current is null ? null : ComebackEndpoints.VersionOf(current, Audiences.Today()), shared);
+        Drafts.SettleComeback(DraftId, current is null ? null : ComebackEndpoints.VersionOf(current, Audiences.Today()), shared, extras.Comeback?.Current);
         if (current is not null && shared is null)
         {
             Extras.KeepStepPhotos(id, steps);
         }
     }
+
+    private static bool Differs(RecipeDraft saved, DraftForm typed) =>
+        typed.Check(out var numbers) is not null
+        || typed.Title?.Trim() != saved.Title
+        || !typed.IngredientLines.SequenceEqual(saved.Ingredients)
+        || !typed.StepLines.SequenceEqual(saved.Instructions)
+        || numbers != saved.Numbers;
 
     // Keeps what was typed (title, steps, times, book, link), then converts the measures again;
     // the ingredient lines come anew from the source's own lines. Not once the draft is (being) saved.

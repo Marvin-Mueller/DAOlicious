@@ -109,7 +109,7 @@ public sealed class ComebackPageTests : IDisposable
     {
         _importer.SetupOutcome(ImportOutcome.Success(new DAOlicious.Web.Localization.TextRef("Import.Done"), "lasagne"));
         var first = Drafted(new ComebackDraft("Lasagne"));
-        var next = Drafted(new ComebackDraft("Lasagne", "lasagne", new(0, new DateOnly(2026, 12, 20), "Lasagne", [], [], Missing: ["colour"])));
+        var next = Drafted(new ComebackDraft("Lasagne", "lasagne", new(1, new DateOnly(2026, 12, 20), "Lasagne", [], [], Missing: ["colour"])));
         _ = await SubmitAsync(first);
         _ = await SubmitAsync(next);
         Assert.Equal(2, Extras.Get("lasagne").Comeback!.Current);
@@ -124,11 +124,45 @@ public sealed class ComebackPageTests : IDisposable
     }
 
     [Fact]
+    public async Task OtherTextFromASavedDraftsOldPage_StaysOnScreen_AndSaysSo()
+    {
+        _importer.SetupOutcome(ImportOutcome.Success(new DAOlicious.Web.Localization.TextRef("Import.Done"), "lasagne"));
+        var draft = Drafted(new ComebackDraft("Lasagne"));
+        _ = await SubmitAsync(draft);
+
+        using var answer = await PostDraftAsync(draft, "2 Zucchini");
+        var page = WebUtility.HtmlDecode(await answer.Content.ReadAsStringAsync());
+
+        Assert.Equal(HttpStatusCode.OK, answer.StatusCode);
+        Assert.Contains("Schon gespeichert", page, StringComparison.Ordinal);
+        Assert.Contains("href=\"/recipe/lasagne#versions\"", page, StringComparison.Ordinal);
+        Assert.Contains("2 Zucchini", page, StringComparison.Ordinal);
+        _ = Assert.Single(_importer.DraftCalls);
+    }
+
+    [Fact]
+    public async Task TwoDraftsOfOneVersion_KeepWhatWasMissingWithTheVersionItWasSaidAbout()
+    {
+        Extras.SetComeback("lasagne", new ComebackDish("Lasagne"));
+        _importer.SetupOutcome(ImportOutcome.Success(new DAOlicious.Web.Localization.TextRef("Import.Done"), "lasagne"));
+        var cooked = new ComebackVersion(1, new DateOnly(2026, 12, 20), "Lasagne", [], []);
+        var creamier = Drafted(new ComebackDraft("Lasagne", "lasagne", cooked with { Missing = ["creaminess"] }));
+        var redder = Drafted(new ComebackDraft("Lasagne", "lasagne", cooked with { Missing = ["colour"] }));
+
+        _ = await SubmitAsync(creamier);
+        _ = await SubmitAsync(redder);
+
+        var earlier = Extras.Get("lasagne").Comeback!.Earlier!;
+        Assert.Equal(["creaminess"], earlier[0].Missing!);
+        Assert.Null(earlier[1].Missing);
+    }
+
+    [Fact]
     public async Task TwoSaveJobsOfOneDraft_CountItsVersionOnce()
     {
         Extras.SetComeback("lasagne", new ComebackDish("Lasagne"));
         _importer.SetupOutcome(ImportOutcome.Success(new DAOlicious.Web.Localization.TextRef("Import.Done"), "lasagne"));
-        var draft = Drafted(new ComebackDraft("Lasagne", "lasagne", new(0, new DateOnly(2026, 12, 20), "Lasagne", [], [])));
+        var draft = Drafted(new ComebackDraft("Lasagne", "lasagne", new(1, new DateOnly(2026, 12, 20), "Lasagne", [], [])));
 
         _ = Jobs.EnqueueSaveDraft(draft);
         await WaitForSavesAsync();
@@ -152,15 +186,18 @@ public sealed class ComebackPageTests : IDisposable
     /// <summary>Saves the draft's page as it was open, waits for the job and returns where it led.</summary>
     private async Task<string> SubmitAsync(string draft)
     {
-        // The token comes from another page: an old draft page is still open in the browser.
-        using var answer = await _client.PostFormAsync(Page, $"/import/draft/{draft}",
-        [
-            new("_handler", "draft-form"), new("Form.Action", "save"), new("Form.Title", "Lasagne"),
-            new("Form.Ingredients", "1 Zucchini"), new("Form.Steps", "Backen."),
-        ]);
+        using var answer = await PostDraftAsync(draft, "1 Zucchini");
         await WaitForSavesAsync();
         return answer.Headers.Location!.OriginalString;
     }
+
+    /// <summary>Sends the draft's page; the token comes from another page, as when an old one is still open.</summary>
+    private Task<HttpResponseMessage> PostDraftAsync(string draft, string ingredients) =>
+        _client.PostFormAsync(Page, $"/import/draft/{draft}",
+        [
+            new("_handler", "draft-form"), new("Form.Action", "save"), new("Form.Title", "Lasagne"),
+            new("Form.Ingredients", ingredients), new("Form.Steps", "Backen."),
+        ]);
 
     private async Task WaitForSavesAsync()
     {
