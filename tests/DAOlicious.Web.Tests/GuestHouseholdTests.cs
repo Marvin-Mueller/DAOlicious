@@ -145,6 +145,35 @@ public sealed class GuestHouseholdTests : IDisposable
         Assert.Same(_registry.Home, _registry.For(fresh));
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void AfterARestart_PastGuestsAreGoneFromTheFiles_InEveryHousehold(bool further)
+    {
+        var host = further ? _other : _registry.Home;
+        AddGuest(host, "Coming Guest", Tomorrow);
+        // Last, because saving anyone else already drops past guests.
+        AddGuest(host, "Past Guest", Tomorrow.AddDays(-4));
+        Assert.Contains("Past Guest", File.ReadAllText(host.People.FilePath), StringComparison.Ordinal);
+
+        using (var restarted = new HostedFactory(_dir))
+        {
+            _ = restarted.Services;
+        }
+
+        // The files, because the store hides past guests from every reader before they are deleted.
+        var people = File.ReadAllText(host.People.FilePath);
+        Assert.DoesNotContain("Past Guest", people, StringComparison.Ordinal);
+        Assert.Contains("Coming Guest", people, StringComparison.Ordinal);
+        Assert.Equal(Tomorrow, Assert.Single(host.GuestInvites.GetAll()).Day);
+    }
+
+    private static void AddGuest(HouseholdStores host, string name, DateOnly day)
+    {
+        var (invite, _) = host.GuestInvites.Open(day, MealSlot.Dinner, "Alex", "de");
+        Assert.NotNull(host.People.SaveGuest(null, name, IntoleranceSettings.Default, [], new GuestVisit(invite.Id, day)));
+    }
+
     private static KeyValuePair<string, string>[] Answer(string name) =>
         [new("name", name), new("consent", "true"), new("histamine", "true")];
 

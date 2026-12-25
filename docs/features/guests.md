@@ -65,7 +65,7 @@ with consent, for one meal, and for that data to disappear afterwards.
    same device change or withdraw the answers until the link ends.
 6. **Deleted the day after.** A guest whose day is over is filtered out of every read at
    once and removed with the ended invitation by the next write to the household's people
-   or invitations (and at startup), so no new background job is needed, unless
+   or invitations (and at startup, in every household), so no new background job is needed, unless
    the guest switched on "keep" and the host confirms on the person list; then `Guest` is
    cleared and they become a normal person. Past plan entries keep their party key; an id
    that no longer exists is ignored when the key is resolved (the day is in the past and
