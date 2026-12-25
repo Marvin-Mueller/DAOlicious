@@ -1,5 +1,8 @@
+using DAOlicious.Data;
 using DAOlicious.Web.Components.UI;
 using DAOlicious.Web.Household;
+using DAOlicious.Web.Localization;
+using DAOlicious.Web.Profiles;
 using Microsoft.AspNetCore.Http.HttpResults;
 
 namespace DAOlicious.Web.Import;
@@ -23,7 +26,11 @@ public enum ImportActivityState
 /// <summary>The state of a job for the page that waits for it (<c>js/import-activity.js</c>).</summary>
 /// <param name="Stage">Changes whenever the page has something new to show.</param>
 /// <param name="Done">The job has ended.</param>
-public sealed record ImportStage(string Stage, bool Done);
+/// <param name="Verdict">How the added recipe fits today's party; null while unknown.</param>
+public sealed record ImportStage(string Stage, bool Done, StageVerdict? Verdict = null);
+
+/// <summary>A verdict as the page lights it up: its colour (<c>VerdictText.Tone</c>) and its words.</summary>
+public sealed record StageVerdict(string Tone, string Label);
 
 /// <summary>
 /// The household's background imports, most urgent first: one still running, then one that failed or
@@ -121,13 +128,18 @@ public static class ImportActivityEndpoints
             ctx.Response.Headers.CacheControl = "no-store";
             return new RazorComponentResult<ImportNow>();
         });
-        _ = app.MapGet(ImportActivity.Path + "/{id:guid}", static Results<JsonHttpResult<ImportStage>, NotFound> (Guid id, HttpContext ctx, IImportJobScheduler jobs) =>
+        _ = app.MapGet(ImportActivity.Path + "/{id:guid}", static Results<JsonHttpResult<ImportStage>, NotFound> (Guid id, HttpContext ctx, IImportJobScheduler jobs, IRecipeQuery recipes, AudienceResolver audiences, Texts t) =>
         {
             ctx.Response.Headers.CacheControl = "no-store";
             return jobs.Find(id) is { } job && job.IsFor(ctx.RequestServices.CurrentHousehold().Id)
-                ? TypedResults.Json(ImportActivity.StageOf(job))
+                ? TypedResults.Json(ImportActivity.StageOf(job) with { Verdict = VerdictOf(job, recipes, audiences.Resolve(ctx), t) })
                 : TypedResults.NotFound();
         });
         return app;
     }
+
+    private static StageVerdict? VerdictOf(ImportJob job, IRecipeQuery recipes, ActiveAudience audience, Texts t) =>
+        job is { State: ImportJobState.Succeeded, RecipeId: { } id } && recipes.GetById(id)?.EvaluatedFor(audience.Settings) is { } recipe
+            ? new StageVerdict(VerdictText.Tone(recipe.Verdict), t.Label(recipe.Verdict, recipe.Uncertain))
+            : null;
 }

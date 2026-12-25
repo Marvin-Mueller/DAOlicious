@@ -582,7 +582,6 @@
   "Import.Activity.Check": "Ready to check",
   "Import.Activity.Failed": "That did not work",
   "Import.Activity.Open": "View",
-  "Import.Activity.Background": "You can carry on meanwhile.",
   "Import.Push.Draft": "Recipe read",
   "Import.Push.Draft.Text": "Check “{0}” briefly and save it.",
   "Import.Push.Recipe": "Recipe imported",

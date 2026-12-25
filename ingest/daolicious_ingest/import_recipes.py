@@ -17,6 +17,7 @@ from typing import Any
 from daolicious_ingest import coverage, homemade
 from daolicious_ingest.importer import ImportResult, error_code, import_many, import_url
 from daolicious_ingest.recipe_images import download_recipe_image
+from daolicious_ingest.recipe_sketch import sketch
 from daolicious_ingest.refresh import is_refreshable_url, read_source_urls, refresh_all
 from daolicious_ingest.write_db import HOME_HOUSEHOLD
 
@@ -83,13 +84,9 @@ def _print_progress(index: int, total: int, url: str) -> None:
 def _print_found(recipe: dict[str, Any]) -> None:
     """Print the recipe a page holds, so whoever waits in the web app sees it already.
 
-    Format: ``Found: {"title": ..., "ingredients": [...]}`` (``ImportSketch.cs``).
+    Format: ``Found: {json of recipe_sketch.sketch}`` (``ImportSketch.cs``).
     """
-    found = {
-        "title": str(recipe["title"])[:200],
-        "ingredients": [str(line)[:200] for line in recipe["ingredients"][:60]],
-    }
-    print("Found: " + json.dumps(found), flush=True)
+    print("Found: " + json.dumps(sketch(recipe)), flush=True)
 
 
 def _print_results(results: list[ImportResult]) -> None:

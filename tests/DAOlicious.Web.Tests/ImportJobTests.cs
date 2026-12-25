@@ -455,6 +455,13 @@ public sealed class ImportStatusPageTests
         Assert.Contains("Zitronenreis", known, StringComparison.Ordinal);
         Assert.Contains("200 g Reis", known, StringComparison.Ordinal);
 
+        // As pictures as soon as the import names the foods; the time lights up with them.
+        jobs.Sketch(job.Id, new ImportSketch(null, Foods: [new("Sumach"), new("Reis", "rice")], Minutes: 35));
+        var pictured = await client.GetStringAsync(new Uri($"/import/status/{job.Id}", UriKind.Relative));
+        Assert.True(pictured.IndexOf("#rice", StringComparison.Ordinal) < pictured.IndexOf("Sumach", StringComparison.Ordinal));
+        Assert.Contains("35 Min", pictured, StringComparison.Ordinal);
+        Assert.Contains("\"verdict\":null", await client.GetStringAsync(new Uri($"{ImportActivity.Path}/{job.Id}", UriKind.Relative)), StringComparison.Ordinal);
+
         importer.Release(ImportOutcome.Success("ok"));
         _ = await WaitForStateAsync(jobs, job.Id, ImportJobState.Succeeded);
 
