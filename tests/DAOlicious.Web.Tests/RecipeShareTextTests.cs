@@ -82,14 +82,14 @@ public sealed class RecipeShareTextTests
     public void Share_AdaptedView_NamesLeftOutLinesUnderTheListAndDropsThemFromTheSteps()
     {
         var recipe = Recipe(
-            [Line("2 Eier", "ei"), new("1 EL Senf", "senf", 1, "EL", "Garnish")],
-            [Flag("Senf", "garnish", null, "senf")]) with { Instructions = ["Eier und Senf verrühren.", "Den Senf vorher 5 Minuten ruhen lassen."] };
+            [Line("2 Karotten", "karotte"), new("1 EL Senf", "senf", 1, "EL", "Garnish")],
+            [Flag("Senf", "garnish", null, "senf")]) with { Instructions = ["Karotten und Senf verrühren.", "Den Senf vorher 5 Minuten ruhen lassen."] };
 
         var text = German.RecipeShare(recipe, "Person A", leftOut: new HashSet<int> { 1 });
 
-        Assert.Contains("- 2 Eier\nWeggelassen: Senf\n", text, StringComparison.Ordinal);
+        Assert.Contains("- 2 Karotten\nWeggelassen: Senf\n", text, StringComparison.Ordinal);
         Assert.DoesNotContain("- 1 EL Senf", text, StringComparison.Ordinal);
-        Assert.Contains("1. Eier verrühren.\n2. Den Senf (weglassen) vorher", text, StringComparison.Ordinal);
+        Assert.Contains("1. Karotten verrühren.\n2. Den Senf (weglassen) vorher", text, StringComparison.Ordinal);
     }
 
     [Fact]
