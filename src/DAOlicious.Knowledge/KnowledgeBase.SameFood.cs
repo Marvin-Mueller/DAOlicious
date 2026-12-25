@@ -192,7 +192,7 @@ public sealed partial class KnowledgeBase
 
     private const string AnimalEnding = "(?:e?s|e|e?n|ern?)?";
 
-    [GeneratedRegex(@"brühe|fond|glace|sauce|soße|sosse|saft|suppe|gelatine|aspik|schmalz|talg|fett|knochen|speise|marshmallow", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    [GeneratedRegex(@"brühe|fond|glace|sauce|soße|sosse|saft|suppe(?!n(?:huhn|hühner|fleisch))|gelatine|aspik|schmalz|talg|fett|knochen|speise|marshmallow", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex MadeOfMeat();
 
     /// <summary>What "200 g Fett (Butter)" can mean, by the end of the folded entry.</summary>

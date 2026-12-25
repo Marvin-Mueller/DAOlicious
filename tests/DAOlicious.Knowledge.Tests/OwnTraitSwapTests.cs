@@ -121,6 +121,18 @@ public class OwnTraitSwapTests
     // Bones next to something that is no meat, or bought on their own.
     [InlineData("kartoffel", "Kartoffeln mit Knochen, in Schmalz gebraten", FoodTraits.Meat)]
     [InlineData("rindfleisch", "Rindfleisch, Markknochen", FoodTraits.Meat)]
+    // A note in front of the second food does not hide it.
+    [InlineData("schinken", "Schinken (Schweinefleisch), Rindsleber", FoodTraits.Meat)]
+    [InlineData("schinken", "Schinken (100 % Schweinefleisch, Leber)", FoodTraits.Meat)]
+    [InlineData("rindsfilet", "Rindsfilet, Knochen auslösen und mit Entenleber füllen", FoodTraits.Meat)]
+    [InlineData("rindsfilet", "Rindsfilet, in Steaks geschnitten, Entenleber", FoodTraits.Meat)]
+    [InlineData("lammgigot", "Lammgigot, Innereien entfernt, mit Lammleber gefüllt", FoodTraits.Meat)]
+    [InlineData("lammgigot", "Lammgigot (Rehrücken)", FoodTraits.Meat)]
+    [InlineData("hackfleisch", "Hackfleisch (100 % Rindfleisch), 100 g Rindsleber", FoodTraits.Meat)]
+    [InlineData("joghurt", "200 g Joghurt (3,5 % Fett), 100 g Quark", FoodTraits.Milk)]
+    [InlineData("rindsfilet umhüllt von coppa", "Rindsfilet umhüllt von Coppa", FoodTraits.Meat)]
+    [InlineData("rindsfilet umgeben von coppa", "Rindsfilet umgeben von Coppa", FoodTraits.Meat)]
+    [InlineData("rindsfilet in coppa gewickelt", "Rindsfilet in Coppa gewickelt", FoodTraits.Meat)]
     public void ASwapForAFoodTheNameLeavesOut_KeepsTheNamedOne(string canonical, string raw, FoodTraits avoided) =>
         Assert.Null(ChosenFor(canonical, raw, avoided));
 
@@ -180,6 +192,42 @@ public class OwnTraitSwapTests
     [InlineData("bratwurst", "200 g Bratwurst (vom Schwein)", FoodTraits.Meat)]
     [InlineData("bratwurst", "Bratwurst (80 % Schweinefleisch)", FoodTraits.Meat)]
     [InlineData("cervelats", "2 Cervelats (Poulet)", FoodTraits.Meat)]
+    // The share or mix of the meat in mince.
+    [InlineData("hackfleisch", "500 g Hackfleisch (100 % Rindfleisch)", FoodTraits.Meat)]
+    [InlineData("hackfleisch", "500 g Hackfleisch (60 % Rindfleisch, 40 % Schweinefleisch)", FoodTraits.Meat)]
+    [InlineData("hackfleisch", "500 g Hackfleisch (70 % mageres Rindfleisch)", FoodTraits.Meat)]
+    [InlineData("hackfleisch", "500 g Hackfleisch (Rind- und Schweinefleisch)", FoodTraits.Meat)]
+    [InlineData("rinderhackfleisch", "500 g Rinderhackfleisch (100 % Rindfleisch)", FoodTraits.Meat)]
+    [InlineData("rindfleisch", "500 g Rindfleisch, durch den Fleischwolf gedreht", FoodTraits.Meat)]
+    // What happens to the bones, the skin or the innards.
+    [InlineData("lammkeule", "1 Lammkeule, Knochen vom Metzger auslösen lassen", FoodTraits.Meat)]
+    [InlineData("lammkeule", "1 Lammkeule, Knochen herausgelöst", FoodTraits.Meat)]
+    [InlineData("pouletschenkel", "4 Pouletschenkel, Haut und Knochen entfernen", FoodTraits.Meat)]
+    [InlineData("hähnchenschenkel", "4 Hähnchenschenkel, Knochen auslösen", FoodTraits.Meat)]
+    [InlineData("poulet", "1 Poulet, Knochen und Haut entfernt", FoodTraits.Meat)]
+    [InlineData("rindfleisch", "1,2 kg Rindfleisch (Knochen mitgeben lassen)", FoodTraits.Meat)]
+    [InlineData("hähnchen", "1 Hähnchen, Innereien entfernt", FoodTraits.Meat)]
+    // The cut with its animal, or how the meat is cut.
+    [InlineData("speck", "150 g Speck (Schweinebauch)", FoodTraits.Meat)]
+    [InlineData("speck", "150 g Speck, durchwachsen, Schweinebauch", FoodTraits.Meat)]
+    [InlineData("schnitzel", "4 Schnitzel (Schweinerücken)", FoodTraits.Meat)]
+    [InlineData("geschnetzeltes", "600 g Geschnetzeltes (Pouletbrust)", FoodTraits.Meat)]
+    [InlineData("rindfleisch", "600 g Rindfleisch, in Steaks geschnitten", FoodTraits.Meat)]
+    [InlineData("rindfleisch", "600 g Rindfleisch (in Stücken, Filet)", FoodTraits.Meat)]
+    // The milk behind a fat content, or in chocolate.
+    [InlineData("feta", "200 g Feta (aus Schafmilch)", FoodTraits.Milk)]
+    [InlineData("feta", "200 g Feta (Schafmilch)", FoodTraits.Milk)]
+    [InlineData("halloumi", "200 g Halloumi (aus Schafmilch)", FoodTraits.Milk)]
+    [InlineData("mozzarella", "200 g Mozzarella (45 % Fett, aus Kuhmilch)", FoodTraits.Milk)]
+    [InlineData("joghurt", "200 g Joghurt (3,5 % Fett, aus Vollmilch)", FoodTraits.Milk)]
+    [InlineData("schokolade", "200 g Schokolade (Vollmilch)", FoodTraits.Milk)]
+    [InlineData("kuvertüre", "200 g Kuvertüre (Vollmilch)", FoodTraits.Milk)]
+    // What soy sauce and broth are made of.
+    [InlineData("sojasauce", "2 EL Sojasauce (aus Sojabohnen)", FoodTraits.Soy)]
+    [InlineData("sojasauce", "2 EL Sojasauce (Soja, Weizen)", FoodTraits.Soy)]
+    [InlineData("sojasauce", "2 EL Sojasauce (Wasser, Sojabohnen, Weizen, Salz)", FoodTraits.Soy)]
+    [InlineData("rinderbrühe", "500 ml Rinderbrühe, aus Rindsknochen", FoodTraits.Meat)]
+    [InlineData("hühnerbrühe", "500 ml Hühnerbrühe (aus Suppenhuhn)", FoodTraits.Meat)]
     public void AKindTheNameLeavesOut_KeepsItsSwap(string canonical, string raw, FoodTraits avoided) =>
         Assert.NotNull(ChosenFor(canonical, raw, avoided));
 
