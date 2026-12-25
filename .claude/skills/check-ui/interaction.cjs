@@ -99,6 +99,10 @@ const paths = [
   ['Add to list again', '/recipe/red-shakshuka', p => p.locator('button[form="shop-cta"]').first()],
   // Markets: favourite from the list (the map stays, no reload).
   ['Market favourite', '/shopping/markets', p => p.locator('.market__fav').first()],
+  // The market in the list's top line: unfold it, go there by tile, end the trip.
+  ['Unfold market', '/shopping', p => p.locator('.trip-market__fold > summary')],
+  ['Go to market', '/shopping', p => p.locator('.market-tiles button[name=step]').first(), p => p.locator('.trip-market__fold > summary').click()],
+  ['End trip', '/shopping', p => p.locator('form[data-trip-end] button'), p => p.locator('.trip-market__fold > summary').click()],
   // Cooking mode: open it, page forward, tick off, start a timer (all without a reload).
   ['Cooking mode', '/recipe/yellow-kartoffelgratin', p => p.getByRole('group', { name: 'Aktionen' }).getByRole('link', { name: 'Kochen' })],
   ['Cook tick off', '/recipe/yellow-kartoffelgratin/cook', p => p.locator('.cook-step.is-current [data-cook-check]').first()],
