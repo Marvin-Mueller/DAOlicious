@@ -85,13 +85,18 @@ public sealed class LearnedTaste
         var tastes = people.Select(p => Of(p, parts, extras, eaten, ballots)).ToList();
 
         var ids = people.Select(p => p.Id).ToHashSet(StringComparer.Ordinal);
-        // "Tolerated it" says nothing about taste, but it does say they have had the dish.
+        // "Tolerated it" says nothing about taste, but it does say they have had the dish. Only offered in a
+        // vote and passed over is the other way round: a light sign against it, but nobody has had it.
         HashSet<string> known =
         [
             with(StringComparer.Ordinal),
-            .. tastes.SelectMany(t => t.Dishes.Keys),
+            .. ballots.Where(b => ids.Contains(b.PersonId)).Select(b => b.Picked),
             .. eaten.Where(e => e.People.Any(ids.Contains)).Select(e => e.RecipeId),
-            .. extras.Values.Where(e => e.Tried?.Any(t => ids.Contains(t.PersonId)) == true).Select(e => e.RecipeId),
+            .. extras.Values
+                .Where(e => e.Favorite
+                    || e.Ratings?.Any(r => ids.Contains(r.PersonId)) == true
+                    || e.Tried?.Any(t => ids.Contains(t.PersonId)) == true)
+                .Select(e => e.RecipeId),
         ];
         HashSet<string> notTolerated = [with(StringComparer.Ordinal), .. extras.Values.Where(e => ids.Any(id => NotTolerated(e, id))).Select(e => e.RecipeId)];
         return new LearnedTaste(tastes, known, notTolerated, dishesWith, parts.Count);

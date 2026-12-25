@@ -46,7 +46,8 @@ With fewer than three dishes nothing is concluded about others.
 - **By hand wins**, and can be taken back.
 - **Everybody gets a turn.** With several suggestions the turns go round the party; a dish one of them
   dislikes comes last in everybody's turn.
-- **Something new on purpose.** One suggestion in three is a dish nobody had yet, whatever it is made of.
+- **Something new on purpose.** One suggestion in three is a dish nobody had yet, whatever it is made of;
+  offered in a vote and passed over does not count as had.
 - **Same data, same order.** No clock, no random numbers.
 
 ## Stages
@@ -70,6 +71,10 @@ order of finds.
 
 - A self-fulfilling loop (suggested, cooked, suggested again): repeats are capped, the week and the
   vote skip recent dishes, and one suggestion in three is new.
+- Meals from before somebody joined: the plan stores "everyone" or a group, not the people of that day, so a
+  person added later is taken to have eaten what was cooked for "everyone" before. It counts lightly, only for dishes
+  cooked again, and ends when those days leave the plan (62 days); their own stars win at once. Keeping the people with each
+  meal would end it and changes the plan's file, so it waits for stage 2.
 - Speed: the recipe rows are cached in memory; a household without any sign does not read them at all.
 
 ## Out of scope

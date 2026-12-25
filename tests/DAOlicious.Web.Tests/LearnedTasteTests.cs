@@ -181,6 +181,24 @@ public sealed class LearnedTasteTests
     }
 
     [Fact]
+    public void OnlyPassedOverInAVote_IsStillSomethingNew()
+    {
+        var taste = Learn([Person(Kim)], ballots: [new TasteBallot(Kim, "huhn-1", ["huhn-1", "linse-1"])]);
+
+        Assert.Equal(TasteStep.Liked, taste.ForSomethingNew(Of("linse-1")));
+        Assert.Equal(TasteStep.Open, taste.ForSomethingNew(Of("huhn-1")));
+    }
+
+    [Fact]
+    public void TheHeart_MakesADishKnown()
+    {
+        var taste = Learn([Person(Kim)], [new RecipeExtras("huhn-1", Favorite: true)]);
+
+        Assert.Equal(TasteStep.Open, taste.ForSomethingNew(Of("huhn-1")));
+        Assert.Equal(TasteStep.Liked, taste.ForSomethingNew(Of("huhn-2")));
+    }
+
+    [Fact]
     public void ASoup_IsNoMainDish_HoweverNewOrLiked_ButBetterThanWhatSomebodyDislikes()
     {
         string[] mains = ["pilz-1", "linse-1", "huhn-1", "lachs-1"];

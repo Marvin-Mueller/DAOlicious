@@ -2618,7 +2618,7 @@
   "Privacy.Stored.People.Title": "People",
   "Privacy.Stored.People": "Names, a profile picture if you add one, intolerances, diets and allergies of the people you set up, and your groups. In the diary, meals and complaints; only the person sees them, or the household if the person has no account of their own.",
   "Privacy.Stored.Plans.Title": "Lists and plans",
-  "Privacy.Stored.Plans": "Shopping list, week plan, the markets you chose and the products you checked last.",
+  "Privacy.Stored.Plans": "Shopping list, week plan, who picked what in a vote, the markets you chose and the products you checked last.",
   "Privacy.Stored.Guests.Title": "Guests",
   "Privacy.Stored.Guests": "Whoever answers through an invitation link gives their name and intolerances with consent. Only the inviting household sees them; they are deleted the day after the meal (from the backups about 14 days later), unless the guest wants to be kept for next time and the household confirms it.",
   "Privacy.Stored.Accounts.Title": "Sign-in",

@@ -203,6 +203,42 @@ public sealed class GuestInviteTests : IDisposable
     }
 
     [Fact]
+    public void OldVotes_GoWithoutAnotherVote()
+    {
+        var old = Day.AddDays(-MealPlanStore.KeepDays - 1);
+        var last = old.AddDays(1);
+        foreach (var day in (DateOnly[])[old, last])
+        {
+            var vote = _votes.Start(day, MealSlot.Dinner, "alle", ["pasta", "suppe"], null, Noon, day);
+            Assert.NotNull(_votes.Cast(vote.Id, _luca.Id, "pasta", day));
+        }
+
+        GuestHost.Sweep(_invites, _people, _votes, Day);
+
+        var stored = File.ReadAllText(_votes.FilePath);
+        Assert.DoesNotContain(MealPlanEndpoints.Iso(old), stored, StringComparison.Ordinal);
+        Assert.Contains(MealPlanEndpoints.Iso(last), stored, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("{ not a list")]
+    [InlineData(null)]
+    public void WhileThePeopleCannotBeRead_NobodysPicksGo(string? people)
+    {
+        var vote = _votes.Start(Day, MealSlot.Dinner, "alle", ["pasta", "suppe"], null, Noon, Day);
+        Assert.NotNull(_votes.Cast(vote.Id, _luca.Id, "pasta", Day));
+        File.Delete(_people.FilePath);
+        if (people is not null)
+        {
+            File.WriteAllText(_people.FilePath, people);
+        }
+
+        GuestHost.Sweep(_invites, _people, _votes, Day);
+
+        Assert.Equal([_luca.Id], _votes.Find(Day, MealSlot.Dinner, Day)!.Ballots.Keys);
+    }
+
+    [Fact]
     public void Decide_KeepMakesTheGuestAHouseholdPerson_WhoCountsForEveryone()
     {
         var (old, _) = _invites.Open(Day.AddDays(-1), MealSlot.Dinner, "", null);

@@ -177,8 +177,8 @@ public sealed class GuestHost(GuestInviteStore invites, ProfileStore people, Mea
     }
 
     /// <summary>
-    /// Deletes guests whose meal is over (not the kept ones the host still decides on), their picks in votes and
-    /// the invitations of past days. Runs at start-up and when the week plan is shown.
+    /// Deletes guests whose meal is over (not the kept ones the host still decides on), their picks in votes,
+    /// the invitations of past days and votes older than the plan. Runs at start-up and when the week plan is shown.
     /// </summary>
     public static void Sweep(GuestInviteStore invites, ProfileStore people, DishVoteStore votes, DateOnly today)
     {
@@ -189,6 +189,7 @@ public sealed class GuestHost(GuestInviteStore invites, ProfileStore people, Mea
         {
             _ = people.RemoveWhere(p => p.IsPastGuest(today));
             votes.Sweep(people);
+            votes.Expire(today);
             _ = invites.RemoveWhere(i => i.Day < today);
         }
     }
