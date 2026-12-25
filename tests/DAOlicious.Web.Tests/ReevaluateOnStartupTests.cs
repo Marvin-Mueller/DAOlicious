@@ -1,5 +1,3 @@
-using DAOlicious.Data;
-using DAOlicious.Domain;
 using DAOlicious.Web.Import;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.FileProviders;
@@ -12,15 +10,6 @@ namespace DAOlicious.Web.Tests;
 /// <summary>Tests for re-rating outdated recipes after the app started.</summary>
 public sealed class ReevaluateOnStartupTests
 {
-    private sealed class ListQuery(int count) : IRecipeQuery
-    {
-        public RecipeDetail? GetById(string id, ContentLanguage? language = null) => null;
-
-        public IReadOnlyList<RecipeListItem> Query(RecipeFilter filter) =>
-            [.. Enumerable.Range(0, count).Select(i =>
-                new RecipeListItem($"r{i}", "Shakshuka", "https://example.org", Verdict.Green, false, []))];
-    }
-
     private sealed class Env(string name) : IHostEnvironment
     {
         public string EnvironmentName { get; set; } = name;
@@ -30,15 +19,11 @@ public sealed class ReevaluateOnStartupTests
     }
 
     private static (ImportJobScheduler Jobs, ReevaluateOnStartup Service) Create(
-        int recipes, string environment = "Production", bool? configured = null)
+        string environment = "Production", bool? configured = null)
     {
-        var services = new ServiceCollection();
-        _ = services.AddSingleton<IRecipeQuery>(new ListQuery(recipes));
-        var provider = services.BuildServiceProvider();
         var jobs = new ImportJobScheduler(TimeProvider.System);
         var service = new ReevaluateOnStartup(
             jobs,
-            provider.GetRequiredService<IServiceScopeFactory>(),
             Options.Create(new RecipeImportOptions { ReevaluateOnStartup = configured, ReevaluateDelaySeconds = 0 }),
             new Env(environment),
             TimeProvider.System,
@@ -49,38 +34,29 @@ public sealed class ReevaluateOnStartupTests
     [Fact]
     public void Enabled_ByDefaultOnlyInProduction()
     {
-        Assert.True(Create(1, "Production").Service.Enabled);
-        Assert.False(Create(1, "Development").Service.Enabled);
-        Assert.True(Create(1, "Development", configured: true).Service.Enabled);
-        Assert.False(Create(1, "Production", configured: false).Service.Enabled);
+        Assert.True(Create("Production").Service.Enabled);
+        Assert.False(Create("Development").Service.Enabled);
+        Assert.True(Create("Development", configured: true).Service.Enabled);
+        Assert.False(Create("Production", configured: false).Service.Enabled);
     }
 
     [Fact]
-    public void TryQueue_WithRecipes_QueuesOneReevaluateJob()
+    public void Queue_WithoutAnyRecipe_QueuesOneReevaluateJob()
     {
-        var (jobs, service) = Create(recipes: 2);
+        // A new install: the job stores the culinary journey's recipes.
+        var (jobs, service) = Create();
 
-        var job = service.TryQueue();
+        var job = service.Queue();
 
-        Assert.NotNull(job);
         Assert.Equal(ImportJobKind.Reevaluate, job.Kind);
-        Assert.Equal(job.Id, service.TryQueue()!.Id); // no second job while one is queued
+        Assert.Equal(job.Id, service.Queue().Id); // no second job while one is queued
         _ = Assert.Single(jobs.Recent(5));
-    }
-
-    [Fact]
-    public void TryQueue_WithoutRecipes_DoesNothing()
-    {
-        var (jobs, service) = Create(recipes: 0);
-
-        Assert.Null(service.TryQueue());
-        Assert.Empty(jobs.Recent(5));
     }
 
     [Fact]
     public async Task Start_InProduction_QueuesAfterDelay()
     {
-        var (jobs, service) = Create(recipes: 1);
+        var (jobs, service) = Create();
 
         await service.StartAsync(CancellationToken.None);
         await service.ExecuteTask!;
@@ -91,7 +67,7 @@ public sealed class ReevaluateOnStartupTests
     [Fact]
     public async Task Start_InDevelopment_QueuesNothing()
     {
-        var (jobs, service) = Create(recipes: 1, environment: "Development");
+        var (jobs, service) = Create(environment: "Development");
 
         await service.StartAsync(CancellationToken.None);
         await service.ExecuteTask!;

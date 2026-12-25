@@ -20,7 +20,7 @@ py="$root/ingest/.venv/bin/python"
 # use the demo excerpt; set before seeding, so the demo recipes get nutrition values and scores.
 [ -f data/nutrition-cache.json ] || export DAOLICIOUS_NUTRITION_TABLE="$root/data/nutrition-demo.json"
 
-"$py" ingest/seed_demo.py --db "$data/recipes.db" >/dev/null
+"$py" ingest/seed_demo.py --db "$data/recipes.db" --journey >/dev/null
 # One made-up favourite market, so the trip and its walking order can be tapped through.
 cp e2e/fixtures/market-favourites.json "$data/market-favourites.json"
 # Three made-up nearby markets of two chains, so the chain chips can be tapped through.
@@ -42,6 +42,20 @@ cp docs/assets/demo-photos/*.jpg "$fresh/recipe-images/"
 "$py" -c 'import sqlite3, sys
 db = sqlite3.connect(sys.argv[1])
 db.execute("UPDATE recipes SET image_path = \x27/recipe-images/\x27 || id || \x27.jpg\x27")
+db.commit()' "$fresh/recipes.db"
+# Two finds as the nightly search would leave them (ADR 0094), rated like a demo recipe that
+# suits everybody. Their addresses do not exist, so a tap starts an import that asks no portal.
+"$py" -c 'import json, sys
+from datetime import date
+from daolicious_ingest import discover_store, write_db
+db = write_db.connect(sys.argv[1])
+flags, version = db.execute(
+    "SELECT flags_json, flags_version FROM recipes WHERE id = \x27green-haehnchen-reis\x27").fetchone()
+for number, title in enumerate(("Reispfanne vom Portal", "Kartoffelpfanne vom Portal"), 1):
+    discover_store.store(db, "Demoportal", {
+        "id": f"find-{number}", "source_url": f"https://portal.invalid/rezept/{number}", "title": title,
+        "total_time_minutes": 25, "flags": json.loads(flags), "flags_version": version,
+    }, date.today().isoformat())
 db.commit()' "$fresh/recipes.db"
 
 # Without the full SIGHI list (private repo DAOlicious-data, ADR 0016) edits and

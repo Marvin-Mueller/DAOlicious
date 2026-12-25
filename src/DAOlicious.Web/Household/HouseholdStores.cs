@@ -220,6 +220,9 @@ public sealed record HouseholdRecipes(
     RecipePhotoStore Photos,
     DAOlicious.Data.IStorageRules StorageRules)
 {
+    /// <summary>What the nightly search found (ADR 0094); empty for a DB the search does not write.</summary>
+    public required DAOlicious.Data.IDiscoveries Discoveries { get; init; }
+
     /// <summary>The DB file, whose write time tells open pages that recipes changed (ADR 0089).</summary>
     public string? DbPath { get; init; }
 
@@ -238,5 +241,6 @@ public sealed record HouseholdRecipes(
         new DAOlicious.Data.SqliteStorageRules($"Data Source={dbPath}"))
     {
         DbPath = dbPath,
+        Discoveries = new DAOlicious.Data.SqliteDiscoveries($"Data Source={dbPath}"),
     };
 }

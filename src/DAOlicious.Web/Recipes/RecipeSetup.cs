@@ -1,5 +1,6 @@
 using DAOlicious.Data;
 using DAOlicious.Web.Household;
+using DAOlicious.Web.Journey;
 using DAOlicious.Web.Operations;
 using Microsoft.Extensions.FileProviders;
 
@@ -23,11 +24,13 @@ public static class RecipeSetup
         _ = services.AddSingleton(new SharedRecipes(
             dbPath, Path.Combine(Path.GetDirectoryName(dbPath)!, RecipePhotoStore.FolderName)));
         // With the household's substitute experience and its picks per recipe: every reader picks the same substitute;
-        // with its own version of a recipe as the text every reader shows.
+        // with its own version of a recipe as the text every reader shows. A dish of the culinary journey opens before it is taken.
         _ = services.AddTransient<IRecipeQuery>(sp => new RankedRecipeQuery(
-            new OwnVersionRecipeQuery(sp.CurrentRecipes().Query), sp.CurrentHousehold().SubstituteExperience, sp.CurrentHousehold().SubstitutePicks));
+            new OwnVersionRecipeQuery(new JourneyRecipeQuery(sp.CurrentRecipes().Query, sp.CurrentJourney()?.Query)), sp.CurrentHousehold().SubstituteExperience, sp.CurrentHousehold().SubstitutePicks));
         _ = services.AddTransient(sp => sp.CurrentRecipes().Products);
         _ = services.AddTransient(sp => sp.CurrentRecipes().StorageRules);
+        _ = services.AddTransient(sp => sp.CurrentRecipes().Discoveries);
+        _ = services.AddTransient<NewFinds>();
         _ = services.AddTransient(sp => sp.CurrentRecipes().Commands);
         _ = services.AddTransient(sp => sp.CurrentRecipes().Photos);
         // The same instance answers "check ingredient"; a replaced recipe query (tests) brings none.
@@ -67,6 +70,7 @@ public static class RecipeSetup
         _ = app.MapRecipeFilterCounts();
         _ = app.MapSubstituteWorked();
         _ = app.MapSubstitutePick();
+        _ = app.MapNewFinds();
         _ = app.MapCookTogether();
         return app;
     }

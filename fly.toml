@@ -9,6 +9,8 @@ primary_region = "fra"
 
 [env]
   ASPNETCORE_ENVIRONMENT = "Production"
+  # The nightly search for new recipes (ADR 0094): off by default, on for this installation.
+  Daolicious__Ingest__DiscoverRecipes = "true"
 
 [http_service]
   internal_port = 8080

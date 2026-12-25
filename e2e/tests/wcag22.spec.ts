@@ -10,7 +10,7 @@ test.skip(({ isMobile }) => !isMobile, 'Phone only: the floating tab bar and the
 
 const bars = '.tabbar, .topbar, [data-section-dock]';
 
-const tabPages = ['/', '/shopping', '/week', '/profile', '/diary', '/import', '/help', '/recipe/green-haehnchen-reis', '/knowledge/dao'];
+const tabPages = ['/', '/shopping', '/week', '/journey', '/profile', '/diary', '/import', '/help', '/recipe/green-haehnchen-reis', '/knowledge/dao'];
 
 for (const path of tabPages) {
   test(`Tabbing through ${path} never hides the focus behind a bar`, async ({ page }) => {

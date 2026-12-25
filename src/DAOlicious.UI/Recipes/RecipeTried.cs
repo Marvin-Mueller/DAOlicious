@@ -11,7 +11,8 @@ namespace DAOlicious.Web.Recipes;
 /// <param name="Tolerated">true = tolerated it, false = did not.</param>
 /// <param name="On">Day of the answer (UTC).</param>
 /// <param name="Note">Short note, e.g. "half a portion was fine"; null when none.</param>
-public sealed record TriedEntry(string PersonId, bool Tolerated, DateOnly On, string? Note = null)
+/// <param name="First">Day of the person's first answer when this one replaced it; null when it is <paramref name="On"/>.</param>
+public sealed record TriedEntry(string PersonId, bool Tolerated, DateOnly On, string? Note = null, DateOnly? First = null)
 {
     /// <summary>Longest note that is kept.</summary>
     public const int MaxNoteLength = 300;
