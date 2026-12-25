@@ -28,6 +28,12 @@ const refresh = async (page: Page) => {
   await answered;
   await page.waitForTimeout(500);
 };
+const leaveAndReturn = (page: Page) => page.evaluate(() => {
+  for (const value of ['hidden', 'visible']) {
+    Object.defineProperty(document, 'visibilityState', { value, configurable: true });
+    document.dispatchEvent(new Event('visibilitychange'));
+  }
+});
 const refusal = { wait: 800, error: 'NotAllowedError' };
 const blocked = { wait: 0, error: 'NotAllowedError' };
 
@@ -44,13 +50,19 @@ test('Scan camera: leaving the app while the camera starts does not lose it', as
   await withCamera(page, { wait: 1500 });
   await page.goto('/scan');
   await page.waitForTimeout(500);
-  await page.evaluate(() => {
-    for (const value of ['hidden', 'visible']) {
-      Object.defineProperty(document, 'visibilityState', { value, configurable: true });
-      document.dispatchEvent(new Event('visibilitychange'));
-    }
-  });
+  await leaveAndReturn(page);
   await expect(area(page)).toHaveAttribute('data-state', 'live', { timeout: 10_000 });
+});
+
+test('Scan camera: a yes counts when the app was left meanwhile, also after an earlier refusal', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('dao-camera-refused', '1'));
+  await withCamera(page, { wait: 1500 }, { wait: 0 });
+  await page.goto('/scan');
+  await allow(page).click();
+  await page.waitForTimeout(300);
+  await leaveAndReturn(page);
+  await expect(area(page)).toHaveAttribute('data-state', 'live', { timeout: 10_000 });
+  expect(await page.evaluate(() => localStorage.getItem('dao-camera-refused'))).toBeNull();
 });
 
 test('Scan camera: an open question leaves the area visible, and a late yes still counts', async ({ page }) => {
@@ -86,8 +98,12 @@ test('Scan camera: a refusal is not final, but only a tap asks again', async ({ 
   await expect(area(page)).toHaveAttribute('data-state', 'live');
 });
 
+const iphone = (browser: string) => `Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) ${browser} Mobile/15E148 Safari/604.1`;
+const agent = (page: Page, value: string) =>
+  page.addInitScript(given => Object.defineProperty(navigator, 'userAgent', { value: given, configurable: true }), value);
+
 test('Scan camera: where the phone does not ask any more, a tap shows the way to its setting', async ({ page }) => {
-  await page.addInitScript(() => Object.defineProperty(navigator, 'userAgent', { value: 'iPhone' }));
+  await agent(page, iphone('Version/26.0'));
   await withCamera(page, blocked);
   await page.goto('/scan');
   await expect(area(page)).toHaveAttribute('data-state', 'refused');
@@ -98,6 +114,82 @@ test('Scan camera: where the phone does not ask any more, a tap shows the way to
   await expect(allow(page)).toBeFocused();
   await refresh(page);
   await expect(way.first()).toBeVisible();
+});
+
+test('Scan camera: the way to the setting names the browser in use, or the installed app', async ({ page }) => {
+  await agent(page, iphone('CriOS/143.0.0.0'));
+  await withCamera(page, blocked);
+  await page.goto('/scan');
+  await allow(page).click();
+  const way = area(page).getByRole('listitem');
+  await expect(way).toHaveText(['Einstellungen', 'Apps', 'Chrome', 'Kamera']);
+
+  await agent(page, 'Mozilla/5.0 (Linux; Android 16) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Mobile Safari/537.36');
+  await page.reload();
+  await allow(page).click();
+  await expect(area(page).getByText('Im Browser')).toBeVisible();
+  await expect(way.first()).toBeHidden();
+
+  await page.addInitScript(() => {
+    const real = window.matchMedia.bind(window);
+    window.matchMedia = query => query === '(display-mode: standalone)' ? { ...real(query), matches: true } : real(query);
+  });
+  await page.reload();
+  await allow(page).click();
+  await expect(way).toHaveText(['Einstellungen', 'Apps', 'DAOlicious', 'Kamera']);
+});
+
+// The area holds its message and the button at every text size (it grows when it has to).
+for (const [text, width] of [['gross', 320], ['sehr-gross', 320], ['sehr-gross', 390]] as const) {
+  test(`Scan camera: message and button stay inside the area, text ${text} at ${width} px`, async ({ page, context, baseURL }) => {
+    await page.setViewportSize({ width, height: 700 });
+    await context.addCookies([{ name: 'dao-text', value: text, url: baseURL! }]);
+    await withCamera(page, blocked);
+    for (const path of ['/scan', '/shopping?scan=1']) {
+      await page.goto(path);
+      await allow(page).click();
+      const hint = area(page).getByText('Im Browser');
+      await expect(hint).toBeVisible();
+      const view = (await area(page).boundingBox())!;
+      for (const part of [area(page).locator('.scan-gate__sign'), hint, allow(page)]) {
+        const box = (await part.boundingBox())!;
+        expect(box.y).toBeGreaterThanOrEqual(view.y);
+        expect(box.y + box.height).toBeLessThanOrEqual(view.y + view.height);
+        expect(box.x).toBeGreaterThanOrEqual(view.x);
+        expect(box.x + box.width).toBeLessThanOrEqual(view.x + view.width);
+      }
+    }
+  });
+}
+
+test.describe('without the barcode reader', () => {
+  test.use({ serviceWorkers: 'block' });
+
+  test('Scan camera: a reader that did not load is said, and tried again', async ({ page }) => {
+    await page.addInitScript(() => { delete (window as unknown as { BarcodeDetector?: unknown }).BarcodeDetector; });
+    await withCamera(page, { wait: 0 });
+    let requests = 0;
+    await page.route('**/lib/barcode/**', route => { requests++; return route.fulfill({ contentType: 'text/javascript', body: '' }); });
+    await page.goto('/shopping?scan=1');
+    await expect(area(page)).toHaveAttribute('data-state', 'failed');
+    await page.unroute('**/lib/barcode/**');
+    const read = page.waitForResponse(/zxing_reader\.wasm/);
+    await area(page).getByRole('button', { name: 'Nochmals versuchen' }).click();
+    await read;
+    await expect(area(page)).toHaveAttribute('data-state', 'live');
+
+    // The page for anything keeps its picture for photos; a refresh loads the reader again.
+    await page.route('**/lib/barcode/**', route => { requests++; return route.fulfill({ contentType: 'text/javascript', body: '' }); });
+    requests = 0;
+    await page.goto('/scan');
+    await expect.poll(() => requests).toBe(1);
+    await expect(area(page)).toHaveAttribute('data-state', 'live');
+    await page.unroute('**/lib/barcode/**');
+    const again = page.waitForResponse(/zxing_reader\.wasm/);
+    await refresh(page);
+    await again;
+    await expect(area(page)).toHaveAttribute('data-state', 'live');
+  });
 });
 
 test('Scan camera: a camera that does not start can be tried again', async ({ page }) => {

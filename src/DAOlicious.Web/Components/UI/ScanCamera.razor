@@ -18,15 +18,15 @@
                 <p class="scan-gate__text" data-when="none failed">@T["Scan.Camera.None"]</p>
                 <div data-when="blocked">
                     <p class="visually-hidden">@T["Scan.Camera.Refused"]</p>
-                    <ol class="scan-gate__path" data-scan-apple hidden>
-                        @foreach (var (icon, name) in AppleSetting)
+                    <ol class="scan-gate__path" data-scan-setting hidden>
+                        @foreach (var (icon, name, owner) in Setting)
                         {
                             <li>
                                 @if (icon is not null)
                                 {
                                     <Icon Name="@icon" />
                                 }
-                                @name
+                                <span data-scan-owner="@owner">@name</span>
                             </li>
                         }
                     </ol>
@@ -49,7 +49,7 @@
     /// <summary>What lies over the picture: a frame, a hint, a shutter button.</summary>
     [Parameter] public RenderFragment? ChildContent { get; set; }
 
-    // Where iOS keeps the camera permission of websites, home-screen apps included.
-    private (string? Icon, string Name)[] AppleSetting =>
-        [("settings", T["Scan.Camera.Settings"]), (null, "Apps"), (null, "Safari"), ("camera", T["Permissions.Camera"])];
+    // Where a phone keeps the camera permission of the app; js/pages/scanner.js fills in whose entry it is.
+    private (string? Icon, string Name, bool Owner)[] Setting =>
+        [("settings", T["Scan.Camera.Settings"], false), (null, "Apps", false), (null, "Safari", true), ("camera", T["Permissions.Camera"], false)];
 }

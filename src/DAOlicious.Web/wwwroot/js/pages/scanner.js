@@ -39,6 +39,18 @@
         try { return (await navigator.permissions.query({ name: 'camera' })).state === 'granted'; } catch { return false; }
     };
     const apple = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    // Whose entry in the phone's settings holds the camera, or null where the browser itself does.
+    // On an iPhone every browser has its own; the home-screen app follows Safari's.
+    const appleBrowsers = [['CriOS', 'Chrome'], ['FxiOS', 'Firefox'], ['EdgiOS', 'Edge'], ['OPT', 'Opera'], ['DuckDuckGo', 'DuckDuckGo'], ['GSA', 'Google']];
+    const settingOwner = () => {
+        const agent = navigator.userAgent;
+        const installed = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+        if (!apple()) return installed && agent.includes('Android') ? 'DAOlicious' : null;
+        if (installed) return 'Safari';
+        const other = appleBrowsers.find(([mark]) => agent.includes(`${mark}/`));
+        // A page shown inside another app: its name is not known.
+        return other?.[1] ?? (agent.includes('Safari/') ? 'Safari' : '…');
+    };
     // Codes the camera has read and tried, each with the number of frames since it was last seen.
     // A code that could not be sent is still in the picture: it must not be tried again with every
     // frame, only once the connection is back or the package was gone for a moment (about 2 s;
@@ -107,7 +119,7 @@
             } catch { /* fall back to the reader below */ }
         }
         const zxing = await loadReader();
-        zxing.prepareZXingModule({
+        await zxing.prepareZXingModule({
             overrides: { locateFile: (path, prefix) => path.endsWith('.wasm') ? `/lib/barcode/${path}` : prefix + path },
             fireImmediately: true,
         });
@@ -200,6 +212,24 @@
         return copy;
     };
 
+    // Reads codes from the running picture, once per stream. On the page for anything the picture still
+    // takes photos without the reader, and the next start tries to load it again.
+    let readingFor = null;
+    const read = async (el, video, form, mine) => {
+        if (timer !== null || readingFor === mine) return;
+        readingFor = mine;
+        try {
+            detect ??= await makeDetector();
+            if (mine === generation && isShown(el)) scanLoop(video, form, mine);
+        } catch {
+            if (mine !== generation || el.matches('[data-scan-any]')) return;
+            stop();
+            show(el, 'failed');
+        } finally {
+            if (readingFor === mine) readingFor = null;
+        }
+    };
+
     const showConnection = () =>
         sheet()?.querySelector('[data-scan-offline]')?.toggleAttribute('hidden', navigator.onLine);
 
@@ -209,8 +239,11 @@
         if (!view) return;
         view.dataset.state = state;
         view.querySelector('[data-scan-nocam]')?.toggleAttribute('hidden', !troubles.includes(state));
-        view.querySelector('[data-scan-apple]')?.toggleAttribute('hidden', !apple());
-        view.querySelector('[data-scan-browser]')?.toggleAttribute('hidden', apple());
+        const owner = settingOwner();
+        view.querySelector('[data-scan-setting]')?.toggleAttribute('hidden', owner === null);
+        view.querySelector('[data-scan-browser]')?.toggleAttribute('hidden', owner !== null);
+        const name = view.querySelector('[data-scan-owner]');
+        if (name && owner !== null) name.textContent = owner;
     };
 
     const troubleOf = (error, asked, tapped) => {
@@ -238,6 +271,7 @@
             show(el, 'live');
             setUpTorch(view, stream.getVideoTracks()[0]);
             if (video.paused) video.play().catch(() => { /* the next opening starts it anew */ });
+            read(el, video, form, generation);
             return;
         }
         if (startingFor === video && !tapped) { show(el, shown); return; }
@@ -257,8 +291,14 @@
         let own = null;
         try {
             own = await navigator.mediaDevices.getUserMedia({ video: wishes(el), audio: false });
-            if (lost()) { own.getTracks().forEach(t => t.stop()); return; }
             keepRefusal(false);
+            if (lost()) {
+                own.getTracks().forEach(t => t.stop());
+                // Left while the phone was asking: the yes counts for the area that shows now.
+                const now = openCameraSheet();
+                if (now && !stream && startingFor === null) start(now);
+                return;
+            }
             stream = own;
             video.srcObject = stream;
             await video.play();
@@ -280,8 +320,7 @@
         } finally {
             if (startingFor === video) startingFor = null;
         }
-        try { detect ??= await makeDetector(); } catch { return; } // the picture still takes photos
-        if (!lost()) scanLoop(video, form, mine);
+        read(el, video, form, mine);
     };
 
     // The open sheet on its camera step, if there is one.
@@ -335,7 +374,13 @@
         if (el) start(el, true);
     });
     window.addEventListener('offline', showConnection);
-    window.addEventListener('online', () => { tried.clear(); showConnection(); });
+    window.addEventListener('online', () => {
+        tried.clear();
+        showConnection();
+        // Without a connection the reader may not have loaded.
+        const el = openCameraSheet();
+        if (el && (stream || shown === 'failed')) start(el);
+    });
     // Hidden (app switched, screen off): free the camera. Visible again with the sheet still
     // on its camera step: start it again, so the viewport does not stay black.
     document.addEventListener('visibilitychange', () => {
