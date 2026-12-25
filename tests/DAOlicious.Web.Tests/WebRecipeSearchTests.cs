@@ -31,6 +31,10 @@ public sealed class WebRecipeSearchTests
     [InlineData("tomtaensuppe", "Tomatensuppe")]
     public void SpellingsAndTypos_StillFindIt(string typed, string title) => Assert.Equal([title], Found(typed));
 
+    [Fact]
+    public void AChanceMatchAcrossTwoWords_DoesNotHideWhatWasMeant() =>
+        Assert.Equal(["Lasagne"], Search([Recipe("Klas Angelika"), Recipe("Lasagne")], new FakeRecipeQuery()).For("lasange").Select(r => r.Title));
+
     [Theory]
     [InlineData(null)]
     [InlineData("la")]
@@ -89,6 +93,23 @@ public sealed class WebRecipeSearchTests
     }
 
     [Theory]
+    [InlineData("/?q=lasagne", "Nichts Passendes in euren Rezepten")]
+    [InlineData("/?q=lasagne&showRed=true", "Nichts in euren Rezepten")]
+    public async Task WithoutOwnHits_TheTitleOnlySaysWhatWasSearched(string address, string title)
+    {
+        // Without "All" a red recipe of the household stays hidden: saying there is none would be wrong.
+        using var dir = new TestDataDir("dao-web-");
+        var recipes = new FakeRecipeQuery();
+        recipes.Items.Add(new RecipeListItem("roesti", "Rösti", "manual", Verdict.Green, false, []));
+        await using var factory = new Factory(dir, recipes);
+        using var client = factory.CreateClient();
+
+        var page = WebUtility.HtmlDecode(await client.GetStringAsync(new Uri(address, UriKind.Relative)));
+
+        Assert.Contains($">{title}<", page, StringComparison.Ordinal);
+    }
+
+    [Theory]
     [InlineData("/")]
     [InlineData("/?q=lasagne&time=30")]
     public async Task WithoutASearch_OrWithAFilter_NothingShows(string address)
@@ -121,7 +142,7 @@ public sealed class WebRecipeSearchTests
         public WebRecipe? Find(string id) => all.FirstOrDefault(r => r.Id == id);
     }
 
-    private sealed class Factory(string dir) : WebApplicationFactory<Program>
+    private sealed class Factory(string dir, FakeRecipeQuery? recipes = null) : WebApplicationFactory<Program>
     {
         protected override void ConfigureWebHost(IWebHostBuilder builder) =>
             builder
@@ -129,7 +150,7 @@ public sealed class WebRecipeSearchTests
                 .UseSetting("Daolicious:ProfilesPath", Path.Combine(dir, "profiles.json"))
                 .ConfigureTestServices(services =>
                 {
-                    _ = services.AddTransient<IRecipeQuery>(_ => new FakeRecipeQuery());
+                    _ = services.AddTransient<IRecipeQuery>(_ => recipes ?? new FakeRecipeQuery());
                     _ = services.AddTransient<IRecipeImporter>(_ => new FakeRecipeImporter());
                     _ = services.AddTransient<IWebRecipes>(_ => new Stored(Portal));
                 });

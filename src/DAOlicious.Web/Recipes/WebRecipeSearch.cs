@@ -32,9 +32,9 @@ public sealed partial class WebRecipeSearch(IWebRecipes web, IRecipeQuery recipe
 
         try
         {
-            // Typos need a look at every name, so only a word that no name holds pays for that.
-            var holding = web.Holding(RecipeSearch.Parse(query).Words);
-            return [.. Matching(holding.Count > 0 ? holding : web.All(), query)
+            // Typos need a look at every name, so only a search that nothing else answers pays for that.
+            var hits = Matching(web.Holding(RecipeSearch.Parse(query).Words), query);
+            return [.. (hits.Count > 0 ? hits : Matching(web.All(), query))
                 .Where(r => recipes.GetById(r.Id) is null).Take(Shown)];
         }
         catch (DbException ex)
@@ -62,7 +62,7 @@ public sealed partial class WebRecipeSearch(IWebRecipes web, IRecipeQuery recipe
     /// Best match first; among equals the name that starts with the search, then the shortest:
     /// the plain dish before its variations. Names that only resemble the word stay away as soon as one has it.
     /// </summary>
-    internal static IEnumerable<WebRecipe> Matching(IReadOnlyList<WebRecipe> all, string query)
+    internal static List<WebRecipe> Matching(IReadOnlyList<WebRecipe> all, string query)
     {
         var search = RecipeSearch.Parse(query);
         if (search.IsEmpty)
@@ -77,13 +77,16 @@ public sealed partial class WebRecipeSearch(IWebRecipes web, IRecipeQuery recipe
             .Where(x => x.Score > 0)
             .ToList();
         var best = hits.Count == 0 ? 0 : hits.Max(x => x.Score);
-        return hits
-            .Where(x => x.Score * 2 >= best)
-            .OrderByDescending(x => x.Score)
-            .ThenBy(x => RecipeSearch.Normalize(x.Recipe.Title).StartsWith(start, StringComparison.Ordinal) ? 0 : 1)
-            .ThenBy(x => x.Recipe.Title.Length)
-            .ThenBy(x => x.Recipe.Id, StringComparer.Ordinal)
-            .Select(x => x.Recipe);
+        return
+        [
+            .. hits
+                .Where(x => x.Score * 2 >= best)
+                .OrderByDescending(x => x.Score)
+                .ThenBy(x => RecipeSearch.Normalize(x.Recipe.Title).StartsWith(start, StringComparison.Ordinal) ? 0 : 1)
+                .ThenBy(x => x.Recipe.Title.Length)
+                .ThenBy(x => x.Recipe.Id, StringComparer.Ordinal)
+                .Select(x => x.Recipe),
+        ];
     }
 
     private static string Joined(string title) => title.Replace(" ", "", StringComparison.Ordinal);

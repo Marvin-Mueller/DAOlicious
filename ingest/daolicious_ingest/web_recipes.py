@@ -74,8 +74,10 @@ _ACCENTED_PATTERN = re.compile(
 
 #: "ae", "oe" and "ue" that are no umlaut. After a, e and q a "ue" never is one (sauer, neu).
 _NO_UMLAUT = re.compile(
-    r"baguette|\bblue|boeuf|caesar|coeur|figues|fondue|goes|guetzli|huevos|huguette|\bjoe\b|lingue"
-    r"|merguez|meringue|paella|potatoe|suey|\btrue\b|\baloe|(?<=[aeq])ue"
+    r"\baero|aktuell|\baloe|baguette|\bblue(?:s|berr\w*)?\b|boeuf|\bbuen[ao]s?\b|caesar|coeur|duell|duett"
+    r"|figues|fondue|fuego|goes|guetzli|huevos|huguette|\bindividuell|israel|\bjoel?\b|lingue|manuel"
+    r"|merguez|meringue|michael|\bnoel|\bnuev|paella|\bpoes|potatoe|pueblo|puert|raphael|samuel|suey"
+    r"|\btrue\b|(?<=[aeq])ue"
 )
 _UMLAUTS = {"ae": "ä", "oe": "ö", "ue": "ü"}
 

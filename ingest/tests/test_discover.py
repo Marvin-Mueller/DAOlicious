@@ -216,11 +216,51 @@ def test_a_dropped_connection_is_tried_again(conn):
     assert web.waits == [10.0] * 4
 
 
+def test_the_program_says_what_it_did_or_what_failed(monkeypatch, tmp_path, capsys):
+    monkeypatch.setattr(
+        "sys.argv", ["discover", "--db", str(tmp_path / "recipes.db"), "--day", DAY]
+    )
+    monkeypatch.setattr(module, "discover", lambda _conn, _day: 0)
+    module.main()
+    assert capsys.readouterr().out == "Discovered: 0, pages read today: 0 of 6\n"
+
+    def fails(error: Exception) -> Any:
+        def run(_conn: sqlite3.Connection, _day: str) -> int:
+            raise error
+
+        return run
+
+    for error in (
+        TimeoutError("handshake"),
+        scrape_web.UnsafeUrlError("Host 'fooby.ch' not found."),
+        module.PortalError("nothing"),
+    ):
+        monkeypatch.setattr(module, "discover", fails(error))
+        with pytest.raises(SystemExit) as stopped:
+            module.main()
+        assert stopped.value.code == f"The search ended early: {error!r}"
+
+
 def test_a_forbidden_sitemap_is_not_read(conn):
     web = Web(1, robots="User-agent: *\nDisallow: /\n")
 
-    assert _run(conn, web) == 0
+    with pytest.raises(module.PortalError, match=r"robots\.txt"):
+        _run(conn, web)
     assert web.scraped == []
+
+
+def test_a_sitemap_without_recipes_is_no_quiet_night(conn):
+    with pytest.raises(module.PortalError, match="no recipe"):
+        _run(conn, Web())
+
+
+def test_a_night_without_any_answer_leaves_the_day_open(conn):
+    web = Web(1, 2)
+    web.broken = {_url(n): TimeoutError("slow") for n in (1, 2)}
+    with pytest.raises(module.PortalError, match="slow"):
+        _run(conn, web)
+
+    assert _run(conn, Web(1, 2)) == 2
 
 
 def test_finds_leave_after_a_week(conn):
@@ -298,7 +338,8 @@ def test_the_sitemap_also_gives_the_names_for_the_search(conn):
 
 def test_an_empty_sitemap_keeps_the_names(conn):
     _run(conn, Web(1))
-    _run(conn, Web(), "2026-12-25")
+    with pytest.raises(module.PortalError, match="no recipe"):
+        _run(conn, Web(), "2026-12-25")
 
     assert [url for url, _ in _names(conn)] == [_url(1)]
 

@@ -26,6 +26,7 @@ import argparse
 import random
 import re
 import sqlite3
+import sys
 import time
 import urllib.robotparser
 from collections.abc import Callable
@@ -97,6 +98,11 @@ PORTALS = (
         recipe=re.compile(r"<loc>(https://fooby\.ch/de/rezepte/(\d+)/[a-z0-9-]+)</loc>"),
     ),
 )
+
+
+class PortalError(Exception):
+    """The portal gave nothing to read tonight; the day stays open for another try."""
+
 
 Fetch = Callable[[str, int], str]
 Scrape = Callable[[str, Callable[[str], bool]], dict[str, Any]]
@@ -202,16 +208,18 @@ def _read_portal(
         return robots.can_fetch(USER_AGENT, url)
 
     if not allowed(portal.sitemap):
-        return 0
+        raise PortalError("robots.txt does not allow the sitemap")
     delay = max(MIN_DELAY_SECONDS, float(robots.crawl_delay(USER_AGENT) or 0))
     net.sleep(delay)
     addresses = recipe_addresses(
         portal, net.fetch_patiently(portal.sitemap, MAX_SITEMAP_BYTES, delay)
     )
-    if addresses:  # an empty answer must not forget the names of yesterday
-        web_recipes.store(conn, portal.name, addresses.values())
-        conn.commit()
+    if not addresses:  # an empty answer must not forget the names of yesterday
+        raise PortalError("the sitemap names no recipe")
+    web_recipes.store(conn, portal.name, addresses.values())
+    conn.commit()
     stored = 0
+    failed: Exception | None = None
     left = PAGES_PER_NIGHT - _read_today(conn, day)
     for url in pick(addresses, newest, lambda url: _known(conn, url), day, left):
         net.sleep(delay)
@@ -222,9 +230,12 @@ def _read_portal(
             conn.rollback()
             _log.warning("discover: %s: %s", url, exc)
             if is_transient(exc):
+                failed = exc
                 continue
         _set_meta(conn, _SEEN_PREFIX + recipe_id_for_url(url), day)
         conn.commit()
+    if failed is not None and _read_today(conn, day) == 0:
+        raise PortalError(f"no recipe page answered, last: {failed!r}")
     _set_meta(conn, _NEWEST_PREFIX + portal.name, str(max([newest, *addresses])))
     conn.commit()
     return stored
@@ -272,10 +283,16 @@ def main() -> None:
     try:
         create_schema(conn)
         conn.commit()
-        found = discover(conn, args.day.isoformat())
+        day = args.day.isoformat()
+        found = discover(conn, day)
+        read = _read_today(conn, day)
+    except (PortalError, OSError, ValueError) as exc:
+        # One line instead of a stack trace: /ops/status shows it. ValueError covers what
+        # fetch_bytes raises for a name that does not resolve or a sitemap that is too large.
+        sys.exit(f"The search ended early: {exc!r}")
     finally:
         conn.close()
-    print(f"Discovered: {found}")
+    print(f"Discovered: {found}, pages read today: {read} of {PAGES_PER_NIGHT}")
 
 
 if __name__ == "__main__":

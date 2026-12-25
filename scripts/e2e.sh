@@ -57,6 +57,16 @@ for number, title in enumerate(("Reispfanne vom Portal", "Kartoffelpfanne vom Po
         "total_time_minutes": 25, "flags": json.loads(flags), "flags_version": version,
     }, date.today().isoformat())
 db.commit()' "$fresh/recipes.db"
+# Names for "From the web": two addresses that do not exist and one whose picture the test blocks.
+"$py" -c 'import sys
+from daolicious_ingest import web_recipes, write_db
+db = write_db.connect(sys.argv[1])
+web_recipes.store(db, "Demoportal", [
+    "https://portal.invalid/rezept/paella",
+    "https://portal.invalid/rezept/paella-mit-linsen",
+    "https://fooby.ch/de/rezepte/1/paella-mit-kartoffeln",
+])
+db.commit()' "$fresh/recipes.db"
 
 # Without the full SIGHI list (private repo DAOlicious-data, ADR 0016) edits and
 # imports are scored with the demo excerpt, like the seed.

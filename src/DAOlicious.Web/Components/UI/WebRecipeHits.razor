@@ -15,26 +15,20 @@
         <ul class="shelf__track">
             @foreach (var hit in Hits)
             {
+                var picture = WebRecipePicture.Of(hit);
                 <li class="shelf__item">
                     <form method="post" action="@NewFindEndpoints.ImportPath" data-enhance>
                         <AntiforgeryToken />
                         <input type="hidden" name="id" value="@hit.Id" />
                         <button type="submit" class="photo-card photo-card--add" title="@T["Finds.Add"]">
-                            @if (WebRecipePicture.Of(hit) is { } picture)
-                            {
-                                <span class="photo-card__photo">
-                                    <span class="photo-card__initial" aria-hidden="true">@RecipeInitial.Of(hit.Title)</span>
+                            <span class="photo-card__photo" data-loaded="@(picture is null ? "" : null)">
+                                <span class="photo-card__initial" aria-hidden="true">@RecipeInitial.Of(hit.Title)</span>
+                                @if (picture is not null)
+                                {
                                     <img class="photo-card__img" src="@picture" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180" />
-                                    <span class="photo-card__chip photo-card__plus"><Icon Name="plus" /></span>
-                                </span>
-                            }
-                            else
-                            {
-                                <span class="photo-card__photo" data-loaded>
-                                    <span class="photo-card__initial" aria-hidden="true">@RecipeInitial.Of(hit.Title)</span>
-                                    <span class="photo-card__chip photo-card__plus"><Icon Name="plus" /></span>
-                                </span>
-                            }
+                                }
+                                <span class="photo-card__chip photo-card__plus"><Icon Name="plus" /></span>
+                            </span>
                             <span class="photo-card__title">@hit.Title</span>
                         </button>
                     </form>

@@ -160,6 +160,8 @@
     color: var(--color-text-2);
     font: var(--type-large-title);
 }
+/* Hidden, not taken out: a photo that waits for its turn (loading="lazy") has to keep its place. */
+.photo-card__photo[data-missing] .photo-card__img { visibility: hidden; }
 .photo-card__plus { right: var(--space-2); left: auto; padding: var(--space-2); }
 .photo-card__plus .icon { width: 1.25rem; height: 1.25rem; }
 
