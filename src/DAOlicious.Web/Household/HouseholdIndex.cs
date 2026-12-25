@@ -46,6 +46,26 @@ public sealed class HouseholdIndex(string dataRoot, TimeProvider clock)
         }
     }
 
+    /// <summary>
+    /// Whether there is no further household for certain. <see cref="All"/> is empty for a damaged
+    /// file too; whoever may only do something for a single household must not take that as a yes.
+    /// </summary>
+    public bool IsSurelyEmpty()
+    {
+        lock (_lock)
+        {
+            try
+            {
+                return _file.Load(IsValid) is not { Count: > 0 }
+                    && (!File.Exists(_file.FilePath) || File.ReadAllText(_file.FilePath).Trim() == "[]");
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                return false;
+            }
+        }
+    }
+
     /// <summary>The listed household with this id, or null.</summary>
     public HouseholdEntry? Find(string? id) =>
         string.IsNullOrEmpty(id) ? null : All().FirstOrDefault(e => string.Equals(e.Id, id, StringComparison.Ordinal));

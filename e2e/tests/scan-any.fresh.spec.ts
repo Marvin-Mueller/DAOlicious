@@ -17,7 +17,7 @@ test('Scan: one tap opens the camera, its picture becomes a recipe to check, and
   await page.goto('/week');
   await page.getByRole('link', { name: 'Hinzufügen oder scannen' }).click();
   await expect(page).toHaveURL(/\/scan$/);
-  await expect(page.locator('[data-scan-view]')).toBeVisible();
+  await expect(page.locator('[data-scan-view][data-state="live"]')).toBeVisible();
   await expectNoHorizontalScroll(page);
 
   await page.getByRole('button', { name: 'Foto machen' }).click();
@@ -67,7 +67,7 @@ test('Scan: a pasted barcode, food name and wrong number each find their place',
 test('Scan: with a running camera the field for words waits until it is needed', async ({ page }) => {
   await withCamera(page);
   await page.goto('/scan');
-  const view = page.locator('[data-scan-view]');
+  const view = page.locator('[data-scan-view][data-state="live"]');
   await expect(view).toBeVisible();
   const field = page.getByLabel('Link, Text oder Nummer');
   await expect(field).toBeHidden();
@@ -113,7 +113,7 @@ test('Scan: a barcode in the picture gets a frame and its answer without a tap, 
   await withBarcodes(page);
   await withCamera(page);
   await page.goto('/scan');
-  const view = page.locator('[data-scan-view]');
+  const view = page.locator('[data-scan-view][data-state="live"]');
   await expect(view).toBeVisible();
   const hint = view.getByText('Strichcode näher halten');
   await expect(hint).toHaveCount(0);
@@ -131,7 +131,7 @@ for (const path of ['/scan', '/import']) {
   test(`Scan: a QR code with a link is shown like a pasted link on ${path}`, async ({ page }) => {
     await withCamera(page);
     await page.goto(path);
-    await expect(page.locator('[data-scan-view]')).toBeVisible();
+    await expect(page.locator('[data-scan-view][data-state="live"]')).toBeVisible();
     let looks = 0;
     page.on('request', r => { if (/rezept/.test(r.postData() ?? '')) looks++; });
     await showRecipeQr(page);

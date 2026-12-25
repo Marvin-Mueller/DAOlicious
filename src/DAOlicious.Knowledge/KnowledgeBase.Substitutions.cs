@@ -56,7 +56,7 @@ public sealed partial class KnowledgeBase
             .Select(x => (x.Entry, Swap: WithNutsOfTheRest(x.Entry, WithFodmapsOfTheRest(x.Entry, ToSubstitution(x.Swap, canonicalName), match, line), match, line)))
             .Select(x => (x.Entry, Swap: foods.Count < 2 ? WithGrainOfTheFoodsBeside(x.Swap, x.Entry, match, beside) : x.Swap))
             .Select(x => (x.Entry, Swap: KeepingMarinade(x.Swap, x.Entry, match)))
-            .Select(x => (x.Entry, Swap: x.Swap is null ? null : LeavingOtherTraits(x.Swap, x.Entry, withDairy, match, line)))
+            .Select(x => (x.Entry, Swap: x.Swap is null ? null : LeavingOtherTraits(x.Swap, x.Entry, withDairy, match, canonicalName, line)))
             .Select(x => (x.Entry, Swap: alone ? x.Swap : LeavingDairyOfTheName(x.Swap, x.Entry, withDairy, match, line)))
             .Select(x => WithinItsFood(x.Swap, f => traits.Match(f).HeadEntries.Any(e => e.Key == x.Entry.Key)))
             .OfType<Substitution>();

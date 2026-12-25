@@ -16,7 +16,8 @@ public sealed record NewFind(Discovery Find, Verdict Verdict);
 /// with the people's settings only, like every recipe. A find that is unchecked, holds something
 /// somebody dislikes, or is a recipe of the household already is left out.
 /// </summary>
-public sealed partial class NewFinds(IDiscoveries discoveries, IRecipeQuery recipes, ILogger<NewFinds> logger)
+public sealed partial class NewFinds(
+    IDiscoveries discoveries, IRecipeQuery recipes, HouseholdOnlyPortals householdOnly, ILogger<NewFinds> logger)
 {
     /// <summary>Rows on the list: a glance, not a second recipe list.</summary>
     internal const int Shown = 3;
@@ -30,7 +31,7 @@ public sealed partial class NewFinds(IDiscoveries discoveries, IRecipeQuery reci
         ArgumentNullException.ThrowIfNull(audience);
         try
         {
-            return [.. Fitting(discoveries.All(), audience).Where(f => recipes.GetById(f.Find.Id) is null).Take(Shown)];
+            return [.. Fitting([.. Allowed()], audience).Where(f => recipes.GetById(f.Find.Id) is null).Take(Shown)];
         }
         catch (DbException ex)
         {
@@ -44,7 +45,7 @@ public sealed partial class NewFinds(IDiscoveries discoveries, IRecipeQuery reci
     {
         try
         {
-            return discoveries.All().FirstOrDefault(d => string.Equals(d.Id, id, StringComparison.Ordinal));
+            return Allowed().FirstOrDefault(d => string.Equals(d.Id, id, StringComparison.Ordinal));
         }
         catch (DbException ex)
         {
@@ -52,6 +53,8 @@ public sealed partial class NewFinds(IDiscoveries discoveries, IRecipeQuery reci
             return null;
         }
     }
+
+    private IEnumerable<Discovery> Allowed() => discoveries.All().Where(d => householdOnly.MayShow(d.Portal));
 
     internal static IEnumerable<NewFind> Fitting(IReadOnlyList<Discovery> finds, ActiveAudience audience)
     {
