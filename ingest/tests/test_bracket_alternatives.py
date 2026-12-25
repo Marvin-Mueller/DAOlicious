@@ -40,6 +40,7 @@ def test_bracketed_alternative_joins_the_name(line: str, name: str) -> None:
     [
         ("Reis (oder Kichererbsen aus der Dose)", "reis oder kichererbsen aus der dose"),
         ("reis (oder kichererbsen aus der dose)", "reis oder kichererbsen aus der dose"),
+        ("reis (oder kichererbsen aus der büchse)", "reis oder kichererbsen aus der büchse"),
         ("Reis (oder 1 Dose Kichererbsen (400 g))", "reis oder kichererbse"),
         ("Reis (alternativ: 1 Dose Kichererbsen)", "reis oder kichererbse"),
         ("Reis (wahlweise Kichererbsen)", "reis oder kichererbse"),
@@ -220,6 +221,7 @@ def test_the_amount_of_the_second_choice_is_no_part_of_its_name(amount: str, joi
         # The list rates canned fish stricter than fresh, so the can stays.
         ("Reis oder zwei Dosen Lachs und Butter", "reis oder lachs aus der dose und butter"),
         ("Reis (oder 1 Dose Lachs)", "reis oder lachs aus der dose"),
+        ("Reis (oder eine Büchse Lachs)", "reis oder lachs aus der dose"),
         ("Reis (oder eine Dose Thunfisch in Öl)", "reis oder thunfisch aus der dose in öl"),
         ("Reis oder 1 Dose zu 150 g Lachs", "reis oder lachs aus der dose"),
         ("Reis oder zwei Dosen à 150 g Forelle", "reis oder forelle aus der dose"),
