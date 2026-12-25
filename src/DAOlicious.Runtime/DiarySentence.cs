@@ -128,7 +128,7 @@ public static class DiarySentence
         {
             for (var i = 0; i < tokens.Count; i++)
             {
-                if (tokens.LengthAt(i, patterns) is > 0 and var length && !tokens.IsTaken(i) && !SentenceFelt.IsDenied(tokens, words, i))
+                if (tokens.LengthAt(i, patterns) is > 0 and var length && !tokens.IsTaken(i) && !IsDeniedMark(tokens, words, i))
                 {
                     factors |= factor;
                     if (factor != DayFactors.Alcohol)
@@ -141,5 +141,15 @@ public static class DiarySentence
         }
 
         return factors;
+    }
+
+    /// <summary>"Kein Wein", and the next one of its list: "weder Wein noch Bier", "ohne Stress und Wein".</summary>
+    private static bool IsDeniedMark(SentenceTokens tokens, DiaryWords words, int index)
+    {
+        var isNext = !tokens.BreaksBefore(index)
+            && (tokens.Is(index - 1, words.And) || SentenceFelt.IsJoiner(tokens, words, index - 1))
+            && (tokens.Is(index - 1, words.Still) || !tokens.BreaksBefore(index - 1));
+        return SentenceFelt.IsDenied(tokens, words, index)
+            || (isNext && Enumerable.Range(0, index - 1).Any(i => words.Factors.Values.Any(f => i + tokens.LengthAt(i, f) == index - 1) && IsDeniedMark(tokens, words, i)));
     }
 }

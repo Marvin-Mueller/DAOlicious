@@ -25,8 +25,10 @@ marks filled in. "Eintragen" stores them as ordinary diary entries; before that 
 - **Two negations** say that it was there: "nicht ohne Bauchweh" and "kein Tag ohne Kopfweh" are read as
   felt. Any other negation nothing needs ("nie kein Bauchweh") leaves it open, and so does "ohne Alkohol
   kein Kopfweh", which may be a rule, and "nie Wein und Bier ohne Kopfweh", with or without "und". Spanish repeats its negation ("no tengo ningún dolor", list `agreeing`).
-- **A negation** ends at a comma ("kein Bauchweh, müde") unless a list goes on with "oder" or "noch"; behind
-  "weder" every "noch" denies, known word before it or not.
+- **A negation** ends at a comma ("kein Bauchweh, müde") unless a plain list goes on to an "oder" ("kein
+  Bauchweh, Kopfweh oder Schwindel"). Any other word, a full stop, or a change from a name to a state ("kein
+  Kopfweh, müde oder schlapp", list `states`) starts a new statement. "Noch" means "still" ("kein Bauchweh, noch
+  müde"); it only denies behind "weder". Marks of a list are denied together ("weder Wein noch Bier").
   "Kein starkes Bauchweh" denies the strength, not the complaint: it is a mild one. "Nicht wenig" and "kein
   leichtes Bauchweh" are felt, at medium strength; only "kein bisschen" denies it (list `least`). "Nicht weg" is
   still there, and "Bauchweh ist weg" is neither felt nor good. The sheet of a good day keeps the

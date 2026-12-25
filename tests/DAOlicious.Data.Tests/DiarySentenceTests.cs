@@ -12,6 +12,8 @@ public sealed class DiarySentenceTests
 
     private static readonly SentenceFoods Foods = new(["Tomate", "Käse", "Brot", "Joghurt", "Reis"], ["Schnelle Shakshuka mit Feta"]);
 
+    private static readonly string[] NewStatements = [".", ";", ":", "!", " -", " –", "...", "…", "\n"];
+
     private static SentenceReading Read(string text, string language = "de", DateTime? now = null, DateTime? eaten = null) =>
         DiarySentence.Read(text, DiaryWords.For(language), now ?? Evening, Foods.Contains, (day, _) => eaten is { } at && DateOnly.FromDateTime(at) == day ? at : null);
 
@@ -170,6 +172,10 @@ public sealed class DiarySentenceTests
     [InlineData("Zwei Gläser Wein, jetzt Kopfweh", DayFactors.Alcohol)]
     [InlineData("Viel Stress und Kopfweh, Ibuprofen genommen", DayFactors.Stress | DayFactors.Painkillers)]
     [InlineData("Kein Alkohol, trotzdem Kopfweh", DayFactors.None)]
+    [InlineData("Weder Wein noch Bier, müde", DayFactors.None)]
+    [InlineData("Ohne Stress und Wein und kein Kopfweh", DayFactors.None)]
+    [InlineData("Kein Stress oder Alkohol, trotzdem Kopfweh", DayFactors.None)]
+    [InlineData("Kein Stress, Wein getrunken, Kopfweh", DayFactors.Alcohol)]
     [InlineData("Weinsauce gegessen", DayFactors.None)]
     public void Factors_AreMarked(string text, DayFactors expected) => Assert.Equal(expected, Read(text).Factors);
 
@@ -283,6 +289,39 @@ public sealed class DiarySentenceTests
     [InlineData("de", "Kein Bauchweh, leichtes Kopfweh oder Schwindel", Complaints.Headache | Complaints.Heart)]
     [InlineData("de", "Weder gegessen noch geschlafen und noch müde", Complaints.Tired)]
     [InlineData("de", "Weder Wein noch Bier und noch Bauchweh", Complaints.Stomach)]
+    [InlineData("de", "Kein Bauchweh, noch müde", Complaints.Tired)]
+    [InlineData("de", "Kein Bauchweh noch müde", Complaints.Tired)]
+    [InlineData("de", "Kein Bauchweh, bin noch müde", Complaints.Tired)]
+    [InlineData("de", "Kein Bauchweh, mir ist noch übel", Complaints.Nausea)]
+    [InlineData("de", "Heute kein Kopfweh, noch schlapp", Complaints.Tired)]
+    [InlineData("de", "Nicht müde, noch Bauchweh", Complaints.Stomach)]
+    [InlineData("de", "Kein Ausschlag, noch Juckreiz", Complaints.Skin)]
+    [InlineData("de", "Kei Buuchweh, noch müed", Complaints.Tired)]
+    [InlineData("de", "Kein Bauchweh, kein Kopfweh, noch müde", Complaints.Tired)]
+    [InlineData("de", "Alles gut, kein Bauchweh, noch müde", Complaints.Tired)]
+    [InlineData("de", "Käse gegessen, kein Bauchweh, noch müde", Complaints.Tired)]
+    [InlineData("de", "Gestern kein Bauchweh, noch müde", Complaints.Tired)]
+    [InlineData("de", "Kein Bauchweh. Noch müde", Complaints.Tired)]
+    [InlineData("de", "Weder Bauchweh noch Kopfweh. Noch müde.", Complaints.Tired)]
+    [InlineData("de", "Weder Bauchweh noch Kopfweh, noch müde", Complaints.Tired)]
+    [InlineData("de", "Kein Bauchweh. Kopfweh oder Migräne", Complaints.Headache)]
+    [InlineData("de", "Kein Bauchweh; Kopfweh oder Schwindel", Complaints.Headache | Complaints.Heart)]
+    [InlineData("de", "Kein Bauchweh: Kopfweh oder Schwindel", Complaints.Headache | Complaints.Heart)]
+    [InlineData("de", "Kein Kopfweh, bin müde oder schlapp", Complaints.Tired)]
+    [InlineData("de", "Kein Kopfweh, müde oder schlapp", Complaints.Tired)]
+    [InlineData("de", "Kein Bauchweh, hatte Kopfweh oder Migräne", Complaints.Headache)]
+    [InlineData("de", "Kein Bauchweh, mir ist übel oder schwindlig", Complaints.Nausea | Complaints.Heart)]
+    [InlineData("de", "Kein Kopfweh, auch müde oder schlapp", Complaints.Tired)]
+    [InlineData("de", "Kei Buuchweh, bi müed oder schlapp", Complaints.Tired)]
+    [InlineData("en", "No headache. Tired or dizzy", Complaints.Tired | Complaints.Heart)]
+    [InlineData("en", "No headache, tired or dizzy", Complaints.Tired | Complaints.Heart)]
+    [InlineData("en", "No headache, was tired or exhausted", Complaints.Tired)]
+    [InlineData("en", "No headache, felt bloated or gassy", Complaints.Bloating)]
+    [InlineData("en", "No headache, had stomach ache or cramps", Complaints.Stomach)]
+    [InlineData("es", "Sin dolor de cabeza. Náuseas o mareos", Complaints.Nausea | Complaints.Heart)]
+    [InlineData("es", "No me duele la cabeza, tengo náuseas o mareo", Complaints.Nausea | Complaints.Heart)]
+    [InlineData("es", "Sin dolor de cabeza, tuve náuseas o mareos", Complaints.Nausea | Complaints.Heart)]
+    [InlineData("es", "No tengo dolor de cabeza, me siento cansado o mareado", Complaints.Tired | Complaints.Heart)]
     public void Complaint_IsNeverAGoodDay(string language, string text, Complaints expected)
     {
         var reading = Read(text, language);
@@ -301,6 +340,27 @@ public sealed class DiarySentenceTests
         var texts = words.No.SelectMany(no => words.Strength[1].Except(words.Least).Select(weak => $"{no} {weak} {complaint}")).ToList();
 
         Assert.NotEmpty(texts);
+        Assert.All(texts, text =>
+        {
+            var reading = Read(text, language);
+            Assert.True(reading is { HasComplaint: true, Good: false }, text);
+        });
+    }
+
+    /// <summary>Only a plain list goes on with a negation: another word or mark starts a new statement.</summary>
+    [Theory]
+    [InlineData("de", "Kein Bauchweh", "Kopfweh oder Schwindel")]
+    [InlineData("en", "No stomach ache", "headache or nausea")]
+    [InlineData("es", "Sin dolor de cabeza", "náuseas o mareo")]
+    public void NewStatement_IsNeverDeniedByTheOneBefore(string language, string denied, string felt)
+    {
+        var words = DiaryWords.For(language);
+        List<string> texts =
+        [
+            .. words.Between.Concat(words.Degree).Concat(words.Still).Except(words.No).Select(word => $"{denied}, {word} {felt}"),
+            .. NewStatements.Select(mark => $"{denied}{mark} {felt}"),
+        ];
+
         Assert.All(texts, text =>
         {
             var reading = Read(text, language);
@@ -452,6 +512,13 @@ public sealed class DiarySentenceTests
     [Theory]
     [InlineData("de", "Weder Bauchweh noch Kopfweh")]
     [InlineData("de", "Kein Bauchweh, Kopfweh oder Schwindel")]
+    [InlineData("de", "Weder Bauchweh, noch Kopfweh")]
+    [InlineData("de", "Kein Bauchweh oder irgendwelche Krämpfe")]
+    [InlineData("de", "Nicht müde, schlapp oder schwindlig")]
+    [InlineData("en", "No headache, nausea or cramps")]
+    [InlineData("en", "No headache or any nausea")]
+    [InlineData("es", "No tengo dolor, náuseas o mareo")]
+    [InlineData("es", "No estoy cansado, mareado o hinchado")]
     [InlineData("de", "Mir geht es heute sehr gut")]
     [InlineData("de", "Alles gut nach der Tomatensuppe")]
     [InlineData("de", "Heute kein Alkohol und alles gut")]

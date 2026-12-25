@@ -41,6 +41,9 @@
     "overLinks": ["ist", "sind", "isch", "si", "war", "wieder", "jetzt", "nun", "schon", "endlich", "inzwischen", "ganz", "komplett", "heute", "hüt", "zum", "glück"],
     "but": ["aber", "doch", "jedoch", "sondern", "nur", "ausser", "dafür", "trotzdem"],
     "or": ["oder", "noch"],
+    "still": ["noch"],
+    "any": ["irgendwelche", "irgendein", "irgendeine"],
+    "states": ["müde", "mued", "müed", "müedi", "todmüde", "hundemüde", "matt", "erschöpft", "schlapp", "kaputt", "schwindlig", "schwindelig", "trümmlig", "übel", "kotzübel", "gebläht", "aufgebläht", "aufbläht", "unwohl", "elend", "mies", "miserabel", "erbrochen", "übergeben", "gekotzt", "geniest", "juckt", "bisst", "bissts", "reagiert", "schlecht", "mir", "ist", "isch", "war", "wurde", "wird", "geht", "gehts", "ging", "tut", "bekam", "fühl*", "füehl", "kopf", "chopf", "bauch", "buuch", "magen", "herz", "gesicht", "nase", "läuft"],
     "between": ["mehr", "ganz", "gar", "wirklich", "irgendwelche", "auch", "mir", "ist", "war", "em", "de", "isch", "bin", "bi", "hatte", "habe", "han", "irgendein", "irgendeine"],
     "meals": {
       "Breakfast": ["frühstück", "zmorge", "zmorgen", "zmorgä", "brunch", "gefrühstückt"],
@@ -136,6 +139,9 @@
     "overLinks": ["is", "are", "has", "now", "finally", "completely", "already", "again", "all"],
     "but": ["but", "except", "only", "though", "however", "still"],
     "or": ["or", "nor"],
+    "still": [],
+    "any": ["any", "a", "an"],
+    "states": ["tired", "exhausted", "worn", "dizzy", "light", "lightheaded", "bloated", "gassy", "nauseous", "nauseated", "queasy", "threw", "throwing", "vomited", "feel*", "felt", "flushed", "congested", "unwell", "reacted", "hurt", "hurts", "itches", "itched", "itchy", "sneezed", "aches", "head .. hurt*", "stomach .. hurt*", "tummy .. hurt*", "belly .. hurt*", "head is", "nose .. running", "nose .. blocked", "heart .. racing"],
     "between": ["more", "any", "at", "all", "really", "a", "feeling", "have", "had", "an", "the", "feel", "felt", "been", "was", "is", "m", "am"],
     "meals": {
       "Breakfast": ["breakfast", "brunch"],
@@ -221,7 +227,10 @@
     "overLinks": ["ha", "han", "se", "ya", "por", "fin", "completamente"],
     "but": ["pero", "salvo", "excepto", "solo", "sino", "aunque"],
     "or": ["o", "ni", "u"],
-    "between": ["más", "tengo", "tuve", "he", "tenido", "de", "me", "ningún", "ninguna", "la", "el", "siento", "encuentro"],
+    "still": [],
+    "any": ["de"],
+    "states": ["cansado", "cansada", "agotado", "agotada", "mareado", "mareada", "hinchado", "hinchada", "congestionado", "vomitado", "vomité", "me", "duele", "duelen", "dolió", "dolía", "nariz"],
+    "between": ["más", "estoy", "estaba", "estuve", "tengo", "tuve", "he", "tenido", "de", "me", "ningún", "ninguna", "la", "el", "siento", "encuentro"],
     "meals": {
       "Breakfast": ["desayuno", "desayunado", "desayuné", "desayunar"],
       "Lunch": ["almuerzo", "almorzado", "almorcé", "almorzar", "mediodía comida"],

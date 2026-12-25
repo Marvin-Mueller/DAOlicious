@@ -90,6 +90,18 @@ public sealed record DiaryWords
     /// <summary>"Oder", "noch": a negation goes on to the next complaint of a list.</summary>
     public required IReadOnlyList<string> Or { get; init; }
 
+    /// <summary>Those of <see cref="Or"/> that mean "still" unless a "weder" stands before them.</summary>
+    public required IReadOnlyList<string> Still { get; init; }
+
+    /// <summary>"Irgendwelche": may stand behind an "oder" that goes on with a negation.</summary>
+    public required IReadOnlyList<string> Any { get; init; }
+
+    /// <summary>
+    /// How a complaint starts that tells how somebody is or what happened ("müde", "mir ist schlecht"), unlike one
+    /// that is a name ("Kopfweh"). A list never mixes the two behind a comma.
+    /// </summary>
+    public required IReadOnlyList<string> States { get; init; }
+
     /// <summary>Words that may stand between a negation and what it negates.</summary>
     public required IReadOnlyList<string> Between { get; init; }
 

@@ -7,7 +7,7 @@ namespace DAOlicious.Data;
 /// "none" would make the day's meals count as tolerated, so a negation only reaches what clearly
 /// belongs to it.
 /// </summary>
-internal sealed class SentenceFelt
+internal sealed partial class SentenceFelt
 {
     private const int NearWords = 3;
 
@@ -209,45 +209,6 @@ internal sealed class SentenceFelt
             : own;
     }
 
-    /// <summary>"Weder schlecht noch schwindlig": the "noch" denies what follows, whatever stood before it.</summary>
-    private static Negation AfterNeither(SentenceTokens tokens, DiaryWords words, int start)
-    {
-        var isDegree = false;
-        for (var i = start - 1; i >= 0 && !tokens.BreaksBefore(i + 1) && !tokens.IsTaken(i); i--)
-        {
-            if (tokens.Is(i, words.Or))
-            {
-                return IsSecondHalf(tokens, words, i) ? Reach(isDegree) : Negation.None;
-            }
-
-            if (!IsSmall(tokens, words, i) || IsWeak(tokens, words, i))
-            {
-                return Negation.None;
-            }
-
-            isDegree |= IsDegree(tokens, words, i);
-        }
-
-        return Negation.None;
-    }
-
-    /// <summary>
-    /// Whether a "noch" belongs to a "weder" before it. "Weder gegessen noch geschlafen und noch müde": behind the
-    /// "und" of a finished pair it only means "still".
-    /// </summary>
-    private static bool IsSecondHalf(SentenceTokens tokens, DiaryWords words, int or)
-    {
-        var before = Enumerable.Range(0, or).Where(i => tokens.InOneClause(i, or)).ToList();
-        var neither = before.FindLastIndex(i => tokens.Is(i, words.Neither));
-        if (neither < 0 || tokens.Is(or - 1, words.And))
-        {
-            return false;
-        }
-
-        var pair = before.FindIndex(neither, i => tokens.Is(i, words.Or));
-        return pair < 0 || !before.Skip(pair).Any(i => tokens.Is(i, words.And));
-    }
-
     /// <summary>A strength inside or behind the complaint: "no me duele mucho la cabeza", "no tengo dolor de cabeza fuerte".</summary>
     private static bool HasDegree(SentenceTokens tokens, DiaryWords words, int start, int length)
     {
@@ -281,41 +242,6 @@ internal sealed class SentenceFelt
 
     private static bool IsStrong(SentenceTokens tokens, DiaryWords words, int index) =>
         words.Strength.Any(s => s.Key > 1 && tokens.Is(index, s.Value));
-
-    /// <summary>
-    /// Whether the negation of the first complaint reaches the second: "weder Bauchweh noch Kopfweh",
-    /// "kein Bauchweh, Kopfweh oder Schwindel". Without "oder" the next one is felt: "kein Bauchweh, müde".
-    /// </summary>
-    private static bool GoesOn(SentenceTokens tokens, DiaryWords words, List<(int Start, int Length)> places)
-    {
-        for (var p = 1; p < places.Count; p++)
-        {
-            var from = places[p - 1].Start + places[p - 1].Length;
-            if (places[p].Start < from)
-            {
-                // "No me duele por los gases la barriga": the gas stands inside the denied pain and was there.
-                return false;
-            }
-
-            var between = Enumerable.Range(from, places[p].Start - from).ToList();
-            if (between.Exists(i => !tokens.Is(i, words.Or) && (!IsSmall(tokens, words, i) || IsWeak(tokens, words, i))))
-            {
-                return false;
-            }
-
-            if (between.Exists(i => tokens.Is(i, words.Or)))
-            {
-                return true;
-            }
-
-            if (!Enumerable.Range(from, places[p].Start - from + 1).Any(tokens.BreaksBefore))
-            {
-                return false;
-            }
-        }
-
-        return false;
-    }
 
     private static bool IsSmall(SentenceTokens tokens, DiaryWords words, int index) =>
         tokens.Is(index, words.Between) || tokens.Is(index, words.Degree) || words.Strength.Values.Any(w => tokens.Is(index, w));

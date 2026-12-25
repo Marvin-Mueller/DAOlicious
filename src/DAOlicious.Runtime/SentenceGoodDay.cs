@@ -72,7 +72,8 @@ internal sealed class SentenceGoodDay(
 
     /// <summary>"Kein Bauchweh oder Kopfweh", but not "noch kein Bauchweh".</summary>
     private bool IsInList(int i) =>
-        tokens.Is(i, words.Or) && felt.Denied.Any(d => d.Start < i) && felt.Denied.Any(d => d.Start > i);
+        (SentenceFelt.IsJoiner(tokens, words, i) && felt.Denied.Any(d => d.Start < i) && felt.Denied.Any(d => d.Start > i))
+        || (tokens.Is(i, words.Any) && SentenceFelt.IsJoiner(tokens, words, i - 1) && felt.IsDeniedAfter(i));
 
     /// <summary>"Zwei Stück Pizza", "ein bisschen Wein", "leichtes Abendessen", "kein bisschen Bauchweh".</summary>
     private bool IsAmount(int i)
