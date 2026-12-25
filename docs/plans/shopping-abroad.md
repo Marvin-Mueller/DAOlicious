@@ -60,8 +60,11 @@ same sheet at any time. No new page.
   transferred), so the sum is what everyone carries together, not a promise.
 - **Price:** the sum of all markets abroad, from prices paid at that very market, because another one's may
   be in another currency. Items without a price are named, the real sum is higher.
-- **Pictures first:** the row holds only the sum, the scale and symbols (meat, butter, oil, slip, people); a reached limit changes
-  its symbol too, so colour is never the only sign. Words stand in the sheet and for screen readers.
+- **Pictures first:** the row holds only the sum, the scale and symbols (meat, butter, oil, slip, people); a reached slip
+  changes its symbol, so colour is never the only sign. The value limit shows as many people as come along, from four on
+  the number and one figure. Words stand in the sheet and for screen readers, except the warning above
+  the value limit ("declare it"), which the row says itself.
+- **Motion:** when someone joins or leaves, bar, marks and rings glide and the numbers roll; the warning never waits.
 - **Three zones**, each with a symbol and a colour that is no verdict colour: below the slip's limit; above it (more than
   50 euros on one receipt, exactly 50 is not enough); above the value limit. That one is CHF 150 a day per
   person along, children too, after deducting the foreign VAT the receipt shows; above it Swiss VAT is due on

@@ -24,6 +24,7 @@
     width: var(--share);
     border-radius: inherit;
     background: var(--color-text-2);
+    transition: width var(--dur-slow) var(--ease-soft);
     print-color-adjust: exact;
 }
 

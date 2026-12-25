@@ -15,7 +15,7 @@ namespace DAOlicious.Web.Shopping.Abroad;
 /// <param name="MinAge">Youngest age the allowance is for; null = everyone.</param>
 /// <param name="Department">Store department whose lines belong to it even when no word matches.</param>
 /// <param name="ExceptHead">Patterns of items that are something else in spite of the word or the department.</param>
-public sealed record AllowanceGroup(
+public sealed partial record AllowanceGroup(
     string Key, decimal PerPerson, string Unit, decimal Duty, IReadOnlyList<string> Words, IReadOnlyList<string> Except,
     int? MinAge = null, string? Department = null, IReadOnlyList<string>? ExceptHead = null)
 {
@@ -26,7 +26,7 @@ public sealed record AllowanceGroup(
     /// <summary>
     /// Whether an item belongs to the group. Only the head of the name says what it is ("Thunfisch in
     /// Olivenöl" is no oil, "Hackfleisch mit Suppengemüse" is meat), the whole name whether it is a
-    /// stand-in ("Rahm (vegan)"). With the department alone nothing in the name may speak against it.
+    /// stand-in ("Rahm (vegan)").
     /// </summary>
     public bool Holds(string name, string? department)
     {
@@ -34,8 +34,8 @@ public sealed record AllowanceGroup(
         var whole = Fold(name);
         var head = Head(whole);
         return !_except.IsMatch(whole)
-            && ((_words.IsMatch(head) && !_exceptHead.IsMatch(head))
-                || (Department is not null && Department == department && !_exceptHead.IsMatch(whole)));
+            && !_exceptHead.IsMatch(head)
+            && (_words.IsMatch(head) || (Department is not null && Department == department));
     }
 
     /// <summary>One spelling for "Hähnchen" and "Haehnchen", "Entrecôte" and "Entrecote".</summary>
@@ -48,10 +48,12 @@ public sealed record AllowanceGroup(
         return string.Concat(plain.Where(c => char.GetUnicodeCategory(c) != UnicodeCategory.NonSpacingMark));
     }
 
+    /// <summary>What stands before a comma, a bracket, "in" or "mit", without the amount in front.</summary>
     private static string Head(string name)
     {
-        var end = name.AsSpan().IndexOfAny(',', '(');
-        var head = end > 0 ? name[..end] : name;
+        var head = LeadingAmount().Replace(name, "");
+        var end = head.AsSpan().IndexOfAny(',', '(');
+        head = end > 0 ? head[..end] : head;
         foreach (var joiner in (string[])[" in ", " mit "])
         {
             var at = head.IndexOf(joiner, StringComparison.OrdinalIgnoreCase);
@@ -60,6 +62,10 @@ public sealed record AllowanceGroup(
 
         return head;
     }
+
+    // "1,5 KG ", "12 X 0,5 L ", "½ KG, "
+    [GeneratedRegex(@"^(?:[\d½¼¾⅓.,/\s]|[X×](?!\p{L}))+(?:(?:KG|KILO|GR|GRAMM|G|ML|CL|DL|LT|LITER|L|PFUND)\b)?[\s,.]*")]
+    private static partial Regex LeadingAmount();
 
     private static Regex Any(IReadOnlyList<string> patterns) => new(
         patterns.Count == 0 ? "(?!)" : string.Join('|', patterns),

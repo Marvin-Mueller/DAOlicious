@@ -2,8 +2,8 @@
 @using DAOlicious.Web.Shopping.Abroad
 @inject BorderView Border
 @* What the list means at the border (docs/plans/shopping-abroad.md): the price on a scale with the two
-   limits on money, and a small ring per allowance the list comes near. Symbols and colour only; the
-   words stand in the sheet. A tap opens who comes along (picked like "Today for", but a choice of its
+   limits on money, and a small ring per allowance the list comes near. Symbols and colour, and words
+   only where the goods must be declared; the rest stands in the sheet. A tap opens who comes along (picked like "Today for", but a choice of its
    own) and a bar per allowance; every rule with its official page is folded below. Only at a market abroad. With Menu it is the "⋯" row that always opens the sheet. *@
 @if (Border.Count is not { } count)
 {
@@ -21,8 +21,17 @@
         @if (count.Value is { } value)
         {
             <span class="abroad__price">
-                <span class="abroad__sum">@(value.Unpriced > 0 ? T["Shopping.Abroad.Sum.Least", Money(value.Sum)] : T["Shopping.Abroad.Sum", Money(value.Sum)])</span>
-                <span class="visually-hidden">@ZoneText(value)</span>
+                <span class="abroad__head">
+                    <span class="abroad__sum" data-count-roll="abroad-sum">@(value.Unpriced > 0 ? T["Shopping.Abroad.Sum.Least", Money(value.Sum)] : T["Shopping.Abroad.Sum", Money(value.Sum)])</span>
+                    @if (value.Zone == ValueZone.Declare)
+                    {
+                        <span class="abroad__warn"><Icon Name="alert" />@T["Shopping.Abroad.Zone.Declare"]</span>
+                    }
+                    else
+                    {
+                        <span class="visually-hidden">@ZoneText(value)</span>
+                    }
+                </span>
                 <BorderScale Value="value" Currency="@count.Rules.Currency" />
             </span>
         }
@@ -33,7 +42,7 @@
                 <span class="visually-hidden">@Label(use.Group)</span>
                 @if (use.Over > 0)
                 {
-                    <span class="abroad__over">@T["Shopping.Abroad.Over", Number(use.Over), use.Unit]</span>
+                    <span class="abroad__over" data-count-roll="@($"abroad-over-{use.Group.Key}")">@T["Shopping.Abroad.Over", Number(use.Over), use.Unit]</span>
                 }
             </span>
         }
@@ -66,7 +75,7 @@
             @foreach (var use in count.Uses.Where(u => u.Lines > 0))
             {
                 <li class="abroad__use" data-over="@(use.Over > 0 ? "" : null)">
-                    <ShareRow Symbol="@Symbol(use.Group)" Name="@Label(use.Group)" Value="Share(use)" Of="100"
+                    <ShareRow Symbol="@Symbol(use.Group)" Name="@Label(use.Group)" Value="Share(use)" Of="100" Roll="@($"abroad-{use.Group.Key}")"
                               Count="@T["Shopping.Abroad.Of", Number(use.Amount), Number(use.Limit), use.Unit]" />
                     @if (use.Unweighed > 0)
                     {

@@ -72,7 +72,8 @@ public enum ValueZone
 /// <param name="SlipOver">The export slip's limit; null without a rule or with more than one receipt.</param>
 /// <param name="FreeUpTo">The value limit of everyone who comes along, as a price in the shop (converted, VAT added).</param>
 /// <param name="FreeAtHome">The same limit in the home currency.</param>
-public sealed record BorderValue(decimal Sum, int Unpriced, decimal? SlipOver, decimal FreeUpTo, decimal FreeAtHome)
+/// <param name="People">How many people the limit is for.</param>
+public sealed record BorderValue(decimal Sum, int Unpriced, decimal? SlipOver, decimal FreeUpTo, decimal FreeAtHome, int People)
 {
     /// <summary>Where the sum lies; the higher limit wins.</summary>
     public ValueZone Zone => this switch
@@ -146,7 +147,7 @@ public sealed record BorderCount(HomeRules Rules, IReadOnlyList<AllowanceUse> Us
         var free = rules.ValueLimit * party.Count;
         var value = new BorderValue(
             costs.Sum(c => c.Sum), costs.Sum(c => c.Unpriced), shops.Count == 1 ? slip?.Over : null,
-            free / rules.Rate.Euro * (1 + ((slip?.Vat ?? 0) / 100)), free);
+            free / rules.Rate.Euro * (1 + ((slip?.Vat ?? 0) / 100)), free, party.Count);
         return new BorderCount(
             rules, Count(rules, [.. bought.Select(b => b.Entry)], party), slip, value.Sum > 0 ? value : null,
             bought.Where(b => !b.Entry.Done).Select(b => ShoppingList.KeyOf(b.Entry.Name)).ToHashSet(StringComparer.Ordinal));

@@ -59,11 +59,13 @@ public static partial class MarketCountry
         4 when code[0] is '7' or '9' => Switzerland,
         5 when (lat >= 47.4 && lon >= 8.3) || (lon >= 7.5 && string.CompareOrdinal(code, "76000") >= 0 && string.CompareOrdinal(code, "80000") < 0) => "DE",
         5 when lat < 46.7 && lon > 7.04 => "IT",
-        5 when lon < 8.3 => "FR",
+        // North of Alsace the border runs further west: the Saar and the Rhineland are German.
+        5 when lat >= 49.5 && lon >= 5.85 => "DE",
+        5 when lon < 8.3 && (lat < 49.1 || lon < 6.5) => "FR",
         _ => null,
     };
 
-    /// <summary>The code in front of the place ("79761 Waldshut"), not a house number at the end.</summary>
-    [GeneratedRegex(@"(?<![\d\p{L}-])\d{4,5}(?=\s+\p{L})")]
+    /// <summary>The code in front of the place ("79761 Waldshut", "D-79761 Waldshut"), not a house number at the end.</summary>
+    [GeneratedRegex(@"(?<=(?<!\p{L})(?:D|DE|CH|A|AT|F|FR|I|IT)-|(?<![\d\p{L}-]))\d{4,5}(?=\s+\p{L})")]
     private static partial Regex Postcode();
 }

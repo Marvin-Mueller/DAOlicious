@@ -121,6 +121,49 @@ public sealed class BorderPageTests : IDisposable
     }
 
     [Fact]
+    public async Task TheValueLimit_ShowsHowManyPeopleItIsFor()
+    {
+        var client = _factory.CreateClient();
+        _list.ChooseTrip(German.Id);
+        _ = _list.AddOwn("Olivenöl");
+        _ = _factory.Services.GetRequiredService<ShoppingPriceStore>().Note([("Olivenöl", "60")], German.Name, DateTimeOffset.UtcNow);
+        var person = _factory.Services.GetRequiredService<ProfileStore>().GetAll()[0].Id;
+
+        _trips.Choose([person], 2, DateTimeOffset.UtcNow);
+        var three = await client.GetStringAsync(Page);
+        Assert.Contains("450 CHF", three, StringComparison.Ordinal);
+        Assert.DoesNotContain("abroad-people", three, StringComparison.Ordinal);
+
+        _trips.Choose([person], 3, DateTimeOffset.UtcNow);
+        var four = await client.GetStringAsync(Page);
+        Assert.Contains("600 CHF", four, StringComparison.Ordinal);
+        Assert.Contains("data-count-roll=\"abroad-people\">4<", four, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task AnAmountWithAComma_CountsLikeOneWithAPoint()
+    {
+        var client = _factory.CreateClient();
+        _list.ChooseTrip(German.Id);
+        _ = _list.AddOwn("1,5 kg Butter");
+
+        var page = System.Net.WebUtility.HtmlDecode(await client.GetStringAsync(Page));
+        Assert.Equal(2, page.Split("1,5 von 1 kg").Length - 1);
+    }
+
+    [Fact]
+    public async Task AboveTheValueLimit_TheRowSaysWhatToDo()
+    {
+        var client = _factory.CreateClient();
+        _list.ChooseTrip(German.Id);
+        _ = _list.AddOwn("Olivenöl");
+        _ = _factory.Services.GetRequiredService<ShoppingPriceStore>().Note([("Olivenöl", "900")], German.Name, DateTimeOffset.UtcNow);
+
+        var page = System.Net.WebUtility.HtmlDecode(await client.GetStringAsync(Page));
+        Assert.Matches("(?s)abroad__warn\">.*?</svg>Beim Zoll anmelden", page);
+    }
+
+    [Fact]
     public async Task HidingTheRow_CanBeUndone()
     {
         var client = _factory.CreateClient();

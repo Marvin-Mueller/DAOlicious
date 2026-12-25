@@ -7,7 +7,7 @@
         }
         @Name
     </span>
-    <span class="share-row__count">@Count</span>
+    <span class="share-row__count" data-count-roll="@Roll">@Count</span>
     <ShareBar Value="Value" Of="Of" From="From" />
 </div>
 
@@ -20,6 +20,9 @@
 
     /// <summary>The numbers as text, e.g. "7 von 10".</summary>
     [Parameter, EditorRequired] public string Count { get; set; } = "";
+
+    /// <summary>Lets the number roll when a tap changes it: what it counts, unique on the page.</summary>
+    [Parameter] public string? Roll { get; set; }
 
     /// <summary>The part.</summary>
     [Parameter, EditorRequired] public int Value { get; set; }

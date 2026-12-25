@@ -45,6 +45,12 @@ public sealed class BorderCountTests : IDisposable
     [InlineData("rossmann", "Beispielplatz 1, 6020 Emmenbrücke", 47.08, 8.28, "CH")]
     [InlineData("rossmann", "", 0, 0, null)]
     [InlineData("migros", "Rue Exemple 2, 74100 Annemasse", 46.19, 6.23, "FR")]
+    [InlineData("rewe", "Beispielweg 4, 50667 Köln", 50.94, 6.96, "DE")]
+    [InlineData("rewe", "Beispielweg 4, 67655 Kaiserslautern", 49.44, 7.77, "DE")]
+    [InlineData("own", "57100 Thionville", 49.36, 6.17, "FR")]
+    [InlineData("own", "67000 Strasbourg", 48.58, 7.75, "FR")]
+    [InlineData("own", "D-79761 Waldshut", 47.62, 8.21, "DE")]
+    [InlineData("own", "CH-8000 Zürich", 47.38, 8.54, "CH")]
     [InlineData("own", "Via Esempio 3, 6900 Lugano", 0, 0, null)]
     [InlineData("own", "Via Esempio 3, 6900 Lugano", 46.0, 8.95, "CH")]
     [InlineData("migros", "", 0, 0, "CH")]
@@ -113,6 +119,20 @@ public sealed class BorderCountTests : IDisposable
     [InlineData("Quark 20% Fett", null)]
     [InlineData("Quark halbfett", null)]
     [InlineData("Bratfett", "oil")]
+    [InlineData("1,5 kg Hackfleisch", "meat")]
+    [InlineData("1,5 kg Butter", "butter")]
+    [InlineData("1,5 l Olivenöl", "oil")]
+    [InlineData("0,75 l Rotwein", "wine")]
+    [InlineData("12 x 0,5 l Bier", "wine")]
+    [InlineData("0,7 l Wodka", "spirits")]
+    [InlineData("500 g, Hackfleisch", "meat")]
+    [InlineData("½ Kilo Hackfleisch", "meat")]
+    [InlineData("Selleriesteak", null)]
+    [InlineData("Käseschnitzel", null)]
+    [InlineData("Speckbohnen", null)]
+    [InlineData("Katzenfutter Huhn", null)]
+    [InlineData("Hackbällchen", "meat")]
+    [InlineData("Cipollata", "meat")]
     public void AnItem_BelongsToAtMostOneAllowance(string name, string? group)
     {
         Assert.Equal(group, BorderRules.Default.Homes["CH"].Groups.FirstOrDefault(g => g.Holds(name, null))?.Key);
@@ -124,6 +144,7 @@ public sealed class BorderCountTests : IDisposable
         var meat = BorderRules.Default.Homes["CH"].Groups[0];
 
         Assert.True(meat.Holds("Tafelspitz", "meat-fish"));
+        Assert.True(meat.Holds("Tafelspitz mit Gemüse", "meat-fish"));
         Assert.False(meat.Holds("Zanderfilet", "meat-fish"));
         Assert.False(meat.Holds("Rehrücken", "meat-fish"));
     }
@@ -175,6 +196,15 @@ public sealed class BorderCountTests : IDisposable
     [InlineData("Butter 4x125g", 500)]
     [InlineData("Hackfleisch 20% Fett 500 g", 500)]
     [InlineData("500 g Hackfleisch", 500)]
+    [InlineData("1,5 kg Hackfleisch", 1500)]
+    [InlineData("500 Gramm Hackfleisch", 500)]
+    [InlineData("1 Kilo Hackfleisch", 1000)]
+    [InlineData("1 Pfund Hackfleisch", 500)]
+    [InlineData("1,5 Pfund Hackfleisch", 750)]
+    [InlineData("1/2 Pfund Butter", 250)]
+    [InlineData("Hackfleisch 1/2 kg", 500)]
+    [InlineData("Hackfleisch 1 1/2 kg", 1500)]
+    [InlineData("3 Hackfleisch 1/2 kg", null)]
     [InlineData("Butter 250g 2 Stück", null)]
     [InlineData("1/2 Huhn", null)]
     [InlineData("2 Hähnchen", null)]
@@ -186,6 +216,10 @@ public sealed class BorderCountTests : IDisposable
         Assert.Equal(grams, (int?)size?.Amount);
         Assert.True(size is null or { Unit: PackSize.Grams });
     }
+
+    [Fact]
+    public void LitresInWords_AreLitres() =>
+        Assert.Equal(new PackSize(2000, PackSize.Millilitres), LineSize.Of("2 Liter Rahm"));
 
     [Fact]
     public void ATickedLine_CrossesTheBorder_FromWhereItWasTicked()
@@ -286,7 +320,7 @@ public sealed class BorderCountTests : IDisposable
         var value = Count([Line("Butter"), Line("Olivenöl")], party: Party(people), prices: Paid(oil, German))!.Value!;
 
         Assert.Equal(zone, value.Zone);
-        Assert.Equal(150m * people, value.FreeAtHome);
+        Assert.Equal((150m * people, people), (value.FreeAtHome, value.People));
         Assert.InRange(value.At(value.Sum), 1, 100);
     }
 
