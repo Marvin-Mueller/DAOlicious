@@ -106,28 +106,6 @@ public sealed class CookDivisionTests
         Assert.Contains(1, division.WaitsFor[2]);
     }
 
-    [Theory]
-    [InlineData("Preheat the oven.", "Cut the potatoes into wedges.", "Spread the potatoes on a baking tray and cook for 30 minutes.")]
-    [InlineData("Backofen vorheizen.", "Kartoffeln schneiden.", "Die Kartoffeln auf ein Backblech legen und 30 Minuten garen.")]
-    [InlineData("Backofen vorheizen.", "Kartoffeln schneiden.", "Die Kartoffeln in eine ofenfeste Form geben und bei 200 Grad goldbraun werden lassen.")]
-    public void Cooking_on_a_tray_waits_for_the_oven_too(string preheat, string cut, string cook) =>
-        Assert.Equal([1, 2], Divide([preheat, cut, cook], "potatoes", "Kartoffeln").WaitsFor[2]);
-
-    [Theory]
-    [InlineData("Kartoffeln schneiden, in eine ofenfeste Form geben und bei 200 Grad goldbraun werden lassen.", StepWorkKind.Main)]
-    [InlineData("Kartoffeln schneiden und auf ein Backblech legen.", StepWorkKind.Prep)]
-    public void A_tray_counts_as_heat_only_when_something_cooks_on_it(string text, StepWorkKind kind) =>
-        Assert.Equal(kind, StepWork.KindOf(text, cold: true));
-
-    [Fact]
-    public void Lining_a_tray_does_not_wait_for_the_oven()
-    {
-        var division = Divide(["Precalienta el horno.", "Forra la bandeja con papel de horno.", "Hornea las patatas 40 minutos."], "patatas");
-
-        Assert.DoesNotContain(1, division.WaitsFor[1]);
-        Assert.Contains(1, division.WaitsFor[2]);
-    }
-
     [Fact]
     public void Baking_powder_in_a_bowl_is_preparation() =>
         Assert.Equal(StepWorkKind.Prep, StepWork.KindOf("Mehl und Backpulver in einer Sch\u00fcssel mischen.", cold: false));

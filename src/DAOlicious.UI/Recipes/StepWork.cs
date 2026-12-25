@@ -44,7 +44,7 @@ public static partial class StepWork
             return StepWorkKind.Main;
         }
 
-        if (Heat().IsMatch(rest) || CooksInOven(rest))
+        if (Heat().IsMatch(rest))
         {
             return Water().IsMatch(rest) ? StepWorkKind.SidePot : StepWorkKind.Main;
         }
@@ -59,7 +59,7 @@ public static partial class StepWork
     internal static bool StartsMeanwhile(string text) => Meanwhile().IsMatch(Fold(text));
 
     /// <summary>Whether something is on the heat in it.</summary>
-    internal static bool IsHot(string text) => Heat().IsMatch(Fold(text)) || UsesOven(text);
+    internal static bool IsHot(string text) => Heat().IsMatch(Fold(text));
 
     /// <summary>Takes up everything prepared so far without naming it ("alles", "das Gemüse", "the remaining ingredients").</summary>
     internal static bool TakesEverything(string text) => Everything().IsMatch(Fold(text));
@@ -68,10 +68,7 @@ public static partial class StepWork
     internal static bool IsWater(string name) => Water().IsMatch(Fold(name));
 
     /// <summary>Names the oven, so it waits for the preheating.</summary>
-    internal static bool UsesOven(string text) => CooksInOven(Fold(text));
-
-    private static bool CooksInOven(string folded) =>
-        Oven().IsMatch(folded) || (OvenDish().IsMatch(folded) && Cooks().IsMatch(folded));
+    internal static bool UsesOven(string text) => Oven().IsMatch(Fold(text));
 
     /// <summary>A sentence that only gets the oven or the water going, with no ingredient work in it.</summary>
     private static bool IsPreheat(string sentence) =>
@@ -123,9 +120,9 @@ public static partial class StepWork
 
     /// <summary>Anything on the stove or in the oven.</summary>
     [GeneratedRegex(
-        @"HITZ|\bHEISS|ERWAERM|AUFWAERM|\bWARM|BRATEN|BRAET|KOCH(?!SCHINKEN|SAHNE)|KOECHEL|\bSIED|DUENST|SCHWITZ|ROEST|\bBACK(?!PULVER|PAPIER|BLECH|FORM)|GEBACKEN|\bAUSBACK|OFEN(?!FEST)|\bTOPF|PFANNE|\bHERD|GRILL|SCHMELZ|GESCHMOLZEN|ZERLASS|SCHMOR|\bGAREN\b|\bGAR\b|BLANCHIER|ABGIESS|ABSCHRECK|ABLOESCH|QUELLEN|\bAUFSETZEN\b|KARAMELL|FRITTIER|DAEMPF|STOCKEN|REDUZIER"
+        @"HITZ|\bHEISS|ERWAERM|AUFWAERM|\bWARM|BRATEN|BRAET|KOCH(?!SCHINKEN|SAHNE)|KOECHEL|\bSIED|DUENST|SCHWITZ|ROEST|\bBACK(?!PULVER|PAPIER|BLECH|FORM)|GEBACKEN|\bAUSBACK|OFEN|\bTOPF|PFANNE|\bHERD|GRILL|SCHMELZ|GESCHMOLZEN|ZERLASS|SCHMOR|\bGAREN\b|\bGAR\b|BLANCHIER|ABGIESS|ABSCHRECK|ABLOESCH|QUELLEN|\bAUFSETZEN\b|KARAMELL|FRITTIER|DAEMPF|STOCKEN|REDUZIER"
         + @"|\bHEAT|\bHOT\b|\bWARM|\bFRY|\bFRIED|\bBOIL|\bSIMMER|\bBAK(?!ING (?:POWDER|SODA|PAPER|PARCHMENT|SHEET|TRAY|DISH|TIN))|\bOVEN|\bPANS?\b|\bPOTS?\b|\bSKILLET|\bWOK|SAUCEPAN|\bROAST|\bSAUT|\bBROWN\b|\bSEAR|\bTOAST|\bMELT|\bDRAIN|\bCOOK|\bSTEAM|\bSTOVE|\bREDUCE"
-        + @"|\bCALIENT|\bCALENT|\bSARTEN|\bOLLA|\bCAZUELA|\bCAZO|\bHERV|\bHIERV|\bCOCE|\bCOCI|\bCUEC|\bFREI|\bFRIE|(?<!PAPEL DE )\bHORN|\bASA[RD]?\b|\bDORA|\bSOFR|\bESCURR|\bDERRET|\bFUEGO|\bSALTEA", Options, 200)]
+        + @"|\bCALIENT|\bCALENT|\bSARTEN|\bOLLA|\bCAZUELA|\bCAZO|\bHERV|\bHIERV|\bCOCE|\bCOCI|\bCUEC|\bFREI|\bFRIE|\bHORN|\bASA[RD]?\b|\bDORA|\bSOFR|\bESCURR|\bDERRET|\bFUEGO|\bSALTEA", Options, 200)]
     private static partial Regex Heat();
 
     /// <summary>Boils in water of its own.</summary>
@@ -153,14 +150,6 @@ public static partial class StepWork
     [GeneratedRegex(@"\bALLES\b|\bALLE \w*ZUTATEN|\b\w*GEMUESE\b|\bZUTATEN\b|\bRESTLICHE|\bUEBRIGE|\bVORBEREITETE|\bEVERYTHING|\bVEGETABLES|\bINGREDIENTS|\bREMAINING|\bTODO|\bVERDURAS|\bINGREDIENTES|\bRESTANTE", Options, 200)]
     private static partial Regex Everything();
 
-    /// <summary>A tray or dish for the oven: only greasing it is no oven step, cooking on it is.</summary>
-    [GeneratedRegex(@"\bBACK(?:BLECH|FORM)|OFENFEST|\bBAKING (?:SHEET|TRAY|DISH|TIN)|\bBANDEJA", Options, 200)]
-    private static partial Regex OvenDish();
-
-    /// <summary>A verb for cooking, a duration or a temperature.</summary>
-    [GeneratedRegex(@"\bGAREN\b|\bGAR\b|\bBRATEN\b|ROEST|\bCOOK|\bCOCIN|\d\s*(?:MIN|STUNDE|STD|HOUR|HORA|GRAD\b|DEGREE|GRADOS|\u00b0)", Options, 200)]
-    private static partial Regex Cooks();
-
-    [GeneratedRegex(@"OFEN(?!FEST)|\bBACK(?!PULVER|PAPIER|BLECH|FORM)|\bOVEN|\bBAK(?!ING (?:POWDER|SODA|PAPER|PARCHMENT|SHEET|TRAY|DISH|TIN))|\bROAST|(?<!PAPEL DE )\bHORN", Options, 200)]
+    [GeneratedRegex(@"OFEN|\bBACK(?!PULVER|PAPIER|BLECH|FORM)|\bOVEN|\bBAK(?!ING (?:POWDER|SODA|PAPER|PARCHMENT|SHEET|TRAY|DISH|TIN))|\bROAST|\bHORN", Options, 200)]
     private static partial Regex Oven();
 }
