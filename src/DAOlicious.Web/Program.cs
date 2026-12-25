@@ -104,6 +104,7 @@ app.MapDiaryEndpoints();
 app.MapRecipeArea();
 app.MapDraftEndpoints();
 app.MapMenuEndpoints();
+_ = app.MapScanEndpoints();
 app.MapAccountEndpoints();
 // Verdict API for the browser extension, and the native app's API.
 app.MapVerdictApi();

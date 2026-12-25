@@ -19,6 +19,13 @@ public static class TodayGlance
     }
 
     /// <summary>
+    /// Whether the usual time of a meal has passed: breakfast at 11, lunch at 15, dinner never.
+    /// The start page then puts the next dish on top, also when nobody logs what was cooked.
+    /// </summary>
+    public static bool IsOver(MealSlot meal, TimeOnly now) =>
+        (meal == MealSlot.Breakfast && now.Hour >= 11) || (meal == MealSlot.Lunch && now.Hour >= 15);
+
+    /// <summary>
     /// Meals of the next <see cref="LookAheadDays"/> days (not today) that may need fish or
     /// meat bought fresh, ordered by day and meal. Meals eaten as yesterday's leftovers or from
     /// the freezer are left out: nothing is bought for them. Whether the party is histamine-sensitive and

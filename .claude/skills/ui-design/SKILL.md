@@ -50,7 +50,7 @@ Every rule is a review finding when violated.
 - No emojis as icons or decoration in the UI. Icons only via `<Icon>` (line, 24px).
 - No colored side stripes on cards ("left border accent"), no stacked shadows.
 - No marketing phrases ("Discover…", "Welcome to…", "✨"), no hero section
-  on working pages. The list is the start page.
+  on working pages. The start page is "Today": tonight's dish first.
 - No letter-spaced ALL CAPS for navigation or buttons (only small group labels).
 - Animation only as feedback (press, state change, progress), never as a
   fly-in/stagger show. `prefers-reduced-motion` is respected via the tokens.
@@ -107,6 +107,12 @@ Every rule is a review finding when violated.
   the value of a closed section; it warns right where overlooking it could make someone ill; it
   is only for screen readers; the same thing sits in two lists with a different purpose (today's
   dish and all recipes). Test: cover one of the two places. If nothing is missing, remove it.
+- **Small until tapped** (docs/design/README.md, "Direction"). Check on the phone screenshot of every
+  changed page, with typical data:
+  - Side information (not the page's main task) is one line, at most 56px high, until it is tapped.
+  - The first item of the main content (first dish, first shopping line) starts in the upper half.
+  - No running text over two lines outside help, notices of a problem and recipe content.
+  - A state or amount that a dot, bar, icon or picture can show is not written as a sentence.
 - Sheets and folds are invisible on ordinary screenshots: check them with `repeats.cjs` (section 3).
 - Only what is relevant to the decision: no details such as "Lactose: none", no role or
   category that does not explain the verdict. Anything that is only detail is collapsed.

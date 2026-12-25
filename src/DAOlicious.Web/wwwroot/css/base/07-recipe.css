@@ -96,7 +96,9 @@
 .verdict-panel__text, .verdict-panel > .verdict-sentence { margin-top: var(--space-3); }
 /* Names that open a sheet stay 44 px to tap; the extra height overlaps the lines instead of
    spreading them apart. */
-.verdict-sentence .swap-link { min-height: 0; padding-block: calc(var(--space-5) / 2); margin-block: calc(var(--space-5) / -2); }
+.verdict-sentence .swap-link,
+.fact-label .swap-link,
+.adapt-changes .swap-link { min-height: 0; padding-block: calc(var(--space-5) / 2); margin-block: calc(var(--space-5) / -2); }
 /* One line per person reads as one paragraph. */
 .verdict-panel > .verdict-sentence + .verdict-sentence { margin-top: var(--space-1); }
 /* "Heute für" on the recipe page is the party line under "Zutaten"; the pill stays on the

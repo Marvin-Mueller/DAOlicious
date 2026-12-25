@@ -142,3 +142,12 @@ test('Core job "what didn\'t agree": complaints land in the diary', async ({ pag
   await deleteDiaryEntry(entries.first());
   await expect(entries).toHaveCount(before);
 });
+
+test('The idea of the day on the start page opens its dish', async ({ page }) => {
+  await page.goto('/');
+  const idea = page.locator('[data-tour="today-idea"] a.row');
+  const name = (await idea.locator('.row__title').innerText()).trim();
+  await idea.click();
+  await expect(page).toHaveURL(/\/recipe\/[^/]+$/);
+  await expect(page.locator('.recipe__title')).toHaveText(name);
+});

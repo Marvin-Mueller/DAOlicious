@@ -1,8 +1,10 @@
+using System.Globalization;
 using System.Net;
 using DAOlicious.Data;
 using DAOlicious.Domain;
 using DAOlicious.Web.Household;
 using DAOlicious.Web.Journey;
+using DAOlicious.Web.Planning;
 using DAOlicious.Web.Profiles;
 using DAOlicious.Web.Recipes;
 using Microsoft.AspNetCore.Hosting;
@@ -138,10 +140,102 @@ public sealed partial class JourneyTests : IDisposable
         Assert.False(Taken());
     }
 
+    [Fact]
+    public async Task AnAnswerInTheNightToMonday_CountsForTheNewWeek()
+    {
+        await using var night = AtNight();
+        using var client = night.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
+        var person = night.Services.GetRequiredService<ProfileStore>().GetAll()[0].Id;
+
+        foreach (var (path, field, value) in new[] { ("/recipes/stars", "stars", "5"), ("/recipes/tolerated", "tolerated", "true") })
+        {
+            using var resp = await client.PostFormAsync(
+                "/recipe/journey-it", path, [new("recipeId", "journey-it"), new("personId", person), new(field, value)]);
+            Assert.Equal(HttpStatusCode.Redirect, resp.StatusCode);
+        }
+
+        var extras = night.Services.GetRequiredService<RecipeExtrasStore>().GetAll()["journey-it"];
+        Assert.Equal(Monday, Assert.Single(extras.Ratings!).On);
+        Assert.Equal(Monday, Assert.Single(extras.Tried!).On);
+    }
+
+    [Fact]
+    public async Task DidTheSubstituteWork_InTheNight_CarriesTheSameDayAsTheOtherAnswers()
+    {
+        GiveTheGratinASubstitute();
+        await using var night = AtNight();
+        using var client = night.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
+
+        using var resp = await client.PostFormAsync("/recipe/gratin", "/recipes/substitute-worked",
+            [new("recipeId", "gratin"), new("original", "sahne"), new("substitute", "Haferrahm"), new("worked", "true")]);
+
+        Assert.Equal(HttpStatusCode.Redirect, resp.StatusCode);
+        Assert.Equal(Monday, Assert.Single(night.Services.GetRequiredService<SubstituteExperienceStore>().ForRecipe("gratin")).On);
+    }
+
+    [Fact]
+    public async Task TheWeeksDish_IsNoIdeaOnceItIsPlanned()
+    {
+        // The day the idea starts with the journey (TodayIdea takes its sources in turn).
+        await using var noon = At(new DateTimeOffset(2026, 12, 23, 11, 0, 0, TimeSpan.Zero));
+        using var client = noon.CreateClient();
+        Assert.Contains("href=\"/recipe/journey-it\"", Idea(await Get(client, "/")), StringComparison.Ordinal);
+
+        _ = new MealPlanStore(new HouseholdFolder(_dir)).Add(Monday.AddDays(2), MealSlot.Dinner, "journey-it", "Gnocchi", "alle", Monday);
+
+        var idea = Idea(await Get(client, "/"));
+        Assert.DoesNotContain("journey-it", idea, StringComparison.Ordinal);
+        Assert.Contains("href=\"/recipe/gratin\"", idea, StringComparison.Ordinal);
+
+        static string Idea(string page)
+        {
+            return page[page.IndexOf("today-idea-title", StringComparison.Ordinal)..];
+        }
+    }
+
+    [Fact]
+    public async Task PlanningASavedMenu_TakesItsDishes()
+    {
+        var today = DateOnly.FromDateTime(DateTime.UtcNow);
+        var menu = new SavedMenuStore(new HouseholdFolder(_dir)).Save(
+            "Reise", [new PlannedMeal("m", today, MealSlot.Dinner, "journey-it", "Gnocchi", "alle")], []);
+        using var client = _factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
+
+        using var resp = await client.PostFormAsync(
+            "/week/menu", SavedMenuEndpoints.PlanPath, [new("id", menu!.Id), new("day", today.AddDays(3).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture))]);
+
+        Assert.EndsWith("planned=1", resp.Headers.Location!.ToString(), StringComparison.Ordinal);
+        Assert.True(Taken());
+    }
+
+    private void GiveTheGratinASubstitute()
+    {
+        using var conn = new SqliteConnection($"Data Source={Path.Combine(_dir, "recipes.db")};Pooling=False");
+        conn.Open();
+        using var cmd = conn.CreateCommand();
+        cmd.CommandText = """
+            UPDATE recipes SET flags_json = '[{"display_name":"Sahne","canonical_name":"sahne","role":"supporting","histamine_class":"WellTolerated","lactose":"High",
+                "suggested_substitution":{"to_display":"Haferrahm","context":"Any","quality":"Acceptable","note":""}}]' WHERE id = 'gratin'
+            """;
+        _ = cmd.ExecuteNonQuery();
+    }
+
+    /// <summary>Monday 00:30 in Zurich, still Sunday in UTC.</summary>
+    private WebApplicationFactory<Program> AtNight() => At(new(2026, 12, 20, 23, 30, 0, TimeSpan.Zero));
+
+    private WebApplicationFactory<Program> At(DateTimeOffset now) => _factory.WithWebHostBuilder(b => b
+        .UseSetting("Daolicious:TimeZone", "Europe/Zurich")
+        .ConfigureServices(s => s.AddSingleton<TimeProvider>(new Clock(now))));
+
     private bool Taken() =>
         _factory.Services.GetRequiredService<SharedRecipes>().For(HouseholdRegistry.HomeId).Query.GetById("journey-it") is not null;
 
     private static Task<string> Get(HttpClient client, string path) => client.GetStringAsync(new Uri(path, UriKind.Relative));
+
+    private sealed class Clock(DateTimeOffset now) : TimeProvider
+    {
+        public override DateTimeOffset GetUtcNow() => now;
+    }
 
     private sealed class Factory(string dir) : WebApplicationFactory<Program>
     {

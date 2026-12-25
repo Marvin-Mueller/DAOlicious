@@ -24,6 +24,8 @@
 }
 .finder { margin-bottom: var(--space-3); }
 .home-party { justify-content: flex-start; }
+/* Alone above the cards of the start page, not in the toolbar row of the list. */
+.narrow > .home-party { margin-bottom: var(--space-4); }
 
 .filter-show { margin: 0; }
 .filter-show .filter-group__head { padding: 0; margin-bottom: var(--space-2); }

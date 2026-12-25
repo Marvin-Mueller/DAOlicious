@@ -312,6 +312,17 @@ test('Opening the app: a stored page from yesterday shows at once, then the fres
   expect(await (await second.goto(recipe))!.text()).not.toContain('from the store');
 });
 
+test('Opening the app: "Gut" on a start page from yesterday waits for today', async ({ page }) => {
+  await start(page, '/');
+  await page.goto('/shopping');
+  await age(page, '/', yesterday(), marked);
+  const { app, html } = await reopen(page, '/');
+  expect(html).toContain('from the store');
+  expect(html).toMatch(/<button disabled data-day-bound[^>]*>Gut</);
+  await expect(app.locator('h1')).not.toContainText('from the store', { timeout: 10_000 });
+  await expect(app.locator('.diary-today').getByRole('button', { name: 'Gut', exact: true })).toBeEnabled();
+});
+
 for (const [what, headers] of Object.entries({
   'older than a week': () => ({ ...yesterday(), 'x-dao-asked': String(Date.now() - 8 * 24 * 3600 * 1000) }),
   'of a running job': () => ({ ...yesterday(), 'x-dao-polls': '1' }),
