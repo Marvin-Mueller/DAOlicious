@@ -93,17 +93,19 @@
         flag(true);
         try { await openHere(); } finally { if (!leaving) flag(false); }
     };
-    // A page on its way out drops its requests, which ends the opening above: the flag stays for the next page.
+    // A page on its way out drops its requests, which ends the opening above:
+    // the flag stays for the next page. `pagehide` alone can come after that.
     let leaving = false;
     ['beforeunload', 'pagehide'].forEach(type => window.addEventListener(type, () => { leaving = true; }));
     window.addEventListener('pageshow', () => { leaving = false; });
     // Since a deploy the app loads itself again (js/app.js), perhaps while the position is still
     // being looked for: that reload carries the opening on.
     const flagKey = 'dao-in-store-opening';
+    const flagMs = 60000; // a flag left behind must not turn a much later reload by hand into an opening
     const flag = on => {
-        try { if (on) sessionStorage.setItem(flagKey, '1'); else sessionStorage.removeItem(flagKey); } catch { /* no storage */ }
+        try { if (on) sessionStorage.setItem(flagKey, Date.now()); else sessionStorage.removeItem(flagKey); } catch { /* no storage */ }
     };
-    const flagged = () => { try { return sessionStorage.getItem(flagKey) !== null; } catch { return false; } };
+    const flagged = () => { try { return Date.now() - sessionStorage.getItem(flagKey) < flagMs; } catch { return false; } };
     const openHere = async () => {
         const start = location.pathname;
         await allowed;

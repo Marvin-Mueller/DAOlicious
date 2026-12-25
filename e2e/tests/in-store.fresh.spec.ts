@@ -115,11 +115,25 @@ test('The app loads itself again while it looks for its place: the list opens al
   const app = await context.newPage();
   await app.route('**/shopping/places', () => {}); // never answered before the reload
   await app.goto('/');
-  await expect.poll(() => app.evaluate(() => sessionStorage.getItem('dao-in-store-opening'))).toBe('1');
+  await expect.poll(() => app.evaluate(() => sessionStorage.getItem('dao-in-store-opening'))).not.toBeNull();
   await app.unroute('**/shopping/places');
-  await app.reload();
+  await app.evaluate(() => location.reload()); // as js/app.js does it
   await expect(app).toHaveURL(/\/shopping$/);
   expect(await app.evaluate(() => sessionStorage.getItem('dao-in-store-opening'))).toBeNull();
+
+  // A mark left behind long ago does not turn a reload by hand into an opening.
+  await switchedOn(page);
+  const later = await context.newPage();
+  await later.route('**/shopping/places', route => route.abort());
+  await later.goto('/');
+  await expect.poll(() => later.evaluate(() => sessionStorage.getItem('dao-in-store-opening'))).toBeNull(); // its own opening is over
+  await later.unroute('**/shopping/places');
+  await later.evaluate(() => {
+    localStorage.setItem('dao-in-store', '{"on":true}');
+    sessionStorage.setItem('dao-in-store-opening', String(Date.now() - 120000));
+  });
+  await later.evaluate(() => location.reload());
+  await stays(later, '/');
 });
 
 test('Without a signal: the stored places count, also those that were shut when they were stored', async ({ page, context }) => {

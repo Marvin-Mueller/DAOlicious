@@ -295,7 +295,7 @@ else
         </form>
     };
 
-    // The sheet behind the market card and the trip card; without any market a link to choose some.
+    // The sheet behind "+" in the market line and the trip card; without any market a link to choose some.
     private RenderFragment MarketsSection() => __builder =>
     {
         <TripMarkets Markets="_markets" Chosen="_trip" Last="@_lastMarket" Notes="_marketNotes" ShowHints="_hasSubstitutes" Suggested="_suggested.Count > 0" OnTrip="@([.. _tripMarkets.Select(m => m.Id)])" />
