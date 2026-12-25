@@ -136,7 +136,7 @@ public static class ScanEndpoints
             _ when DraftEndpoints.IsSocial(link) => reading.Enabled ? null : new TextRef("Draft.Error.Off"),
             Words.Link => RecipeImportHelper.ValidateRecipeAddress(link),
             Words.Text => reading.Enabled ? null : new TextRef("Draft.Error.Off"),
-            _ => new TextRef("Import.Error.NotWhole"),
+            Words.WrongNumber or Words.Barcode or Words.Name or _ => new TextRef("Import.Error.NotWhole"),
         };
     }
 
@@ -145,6 +145,8 @@ public static class ScanEndpoints
         string words, string? postUrl, DraftStore drafts, DraftReading reading, IImportJobScheduler jobs, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(words);
+        ArgumentNullException.ThrowIfNull(drafts);
+        ArgumentNullException.ThrowIfNull(jobs);
         var input = new DraftEndpoints.ShareInput(postUrl, words.Trim(), NoFiles);
         return NeedsScreenshots(input)
             ? Task.FromResult(DraftEndpoints.InstagramAddress(input.Link!))
