@@ -1,0 +1,35 @@
+/* The culinary journey (docs/features/journey.md): the world map that fills up, and its row in the
+   week plan. Cooked countries carry the accent: a verdict colour would read as a rating. */
+
+.journey-map { margin: 0; }
+.journey-map svg { display: block; width: 100%; height: auto; }
+.journey-map__rest { fill: var(--color-line); }
+
+.journey-map__stop {
+    fill: var(--color-line-strong);
+    stroke: var(--color-bg);
+    vector-effect: non-scaling-stroke;
+}
+.journey-map__stop--week { fill: var(--color-accent-soft); stroke: var(--color-accent); }
+.journey-map__stop--cooked { fill: var(--color-accent); }
+
+.journey-map__count {
+    margin-top: var(--space-2);
+    font: var(--type-subhead);
+    color: var(--color-text-2);
+    text-align: center;
+}
+
+.journey__cooked { display: inline-flex; align-items: center; gap: var(--space-1); }
+.journey__cooked .icon { width: 1rem; height: 1rem; color: var(--color-accent); }
+
+.journey-row { margin: var(--space-3) 0; }
+
+@media (min-width: 64rem) {
+    .journey {
+        display: grid;
+        grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+        gap: var(--space-8);
+        align-items: start;
+    }
+}
