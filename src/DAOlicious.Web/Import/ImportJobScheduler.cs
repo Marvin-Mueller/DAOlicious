@@ -282,6 +282,15 @@ public sealed class ImportJobScheduler : IImportJobScheduler
         }
     }
 
+    /// <summary>What kind of job runs right now, or null.</summary>
+    public ImportJobKind? RunningKind()
+    {
+        lock (_gate)
+        {
+            return _jobs.Values.FirstOrDefault(static j => j.State == ImportJobState.Running)?.Kind;
+        }
+    }
+
     /// <inheritdoc />
     public IReadOnlyList<ImportJob> Recent(int count)
     {
