@@ -175,7 +175,7 @@ public sealed partial class SighiProfileRepository
             ("salami", ["chorizo"]),
             // Everyday names the full SIGHI food list pass added (pork cuts, minced meat by animal,
             // pasta and dough kinds, biscuits, offal, mushrooms, nuts, animal fats, black tea kinds).
-            ("schweinefleisch frisch", ["schweinsmedaillon", "schwein", "schweinsfilet", "schweinefilet", "schweinsbraten", "schweinebraten", "schweinenacken", "schweinshals", "schweinebauch", "schweinsplätzli", "schweineschnitzel", "schweinsschnitzel", "schweinsgeschnetzeltes", "schweinsvoressen", "schweinsragout"]),
+            ("schweinefleisch frisch", ["schweinsmedaillon", "schwein", "schweinsfilet", "schweinefilet", "schweinsbraten", "schweinebraten", "schweinenacken", "schweinshals", "schweinebauch", "schweinsplätzli", "schweineschnitzel", "schweinsschnitzel", "schweinskotelett", "schweinsgeschnetzeltes", "schweinsvoressen", "schweinsragout"]),
             ("rindfleisch frisch", ["roastbeef", "rindsfilet", "rindsvoressen", "rindsragout", "rindsgulasch"]),
             ("innereien", ["nierli", "kalbsnierli", "niere", "kutteln"]),
             ("kochschinken", ["hinterschinken"]),

@@ -293,7 +293,7 @@ internal static partial class MeatStates
         ^(?:(?:filet|(?:rump|hüft|flank|rib-?eye-?)?steak|medaillon|schnitzel|kotelett|roastbeef|rib-?eye|entrec(?:ô|o)te)[es]?|(?:suppen|sied|schmor|brat|muskel)?fleisch(?:es)?
         |(?:schulter|keule|haxe|lende|hüfte|beinscheibe|hochrippe)n?|huft|brust|rücken|hals|nacken|tafelspitz|ragout|gulasch|geschnetzeltes|braten|stücke?n?)$
         """, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.IgnorePatternWhitespace)]
-    private static partial Regex Cut();
+    internal static partial Regex Cut();
 
     [GeneratedRegex("^(?:mit|in|im|aus|vom|von|am|zum|zur|für|nach|auf|beim?|ohne|über|als|wie|statt)$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex Preposition();

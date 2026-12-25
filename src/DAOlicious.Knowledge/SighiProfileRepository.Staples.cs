@@ -65,7 +65,14 @@ public sealed partial class SighiProfileRepository
         "filet", "brust", "brüste", "brüstli", "braten", "gulasch", "steaks", "steak", "fleisch",
         "huftsteaks", "huftsteak", "hüftsteaks", "hüftsteak", "huft", "hüfte", "hohrücken",
         "ragout", "medaillon", "medaillons",
-        // Shanks and ribs stay out, they are often sold cured, and so does "Pfeffer": marinated in wine and vinegar.
+    ];
+
+    /// <summary>
+    /// Fresh cuts whose name also stands for what is made of them ("Schweinerücken (Kasseler)"). Shanks and ribs stay out,
+    /// they are cured more often than not, and so does "Pfeffer": marinated in wine and vinegar.
+    /// </summary>
+    private static readonly string[] CutsAlsoSoldKept =
+    [
         "rücken", "rückenfilet", "rückenfilets", "rückensteak", "rückensteaks", "schulter", "schulterbraten",
         "plätzli", "kotelett", "koteletts", "kotelette", "karree", "karrees", "lende", "lenden", "nacken",
         "nackensteak", "nackensteaks", "nackenbraten", "hals", "hochrippe", "nierstück", "tafelspitz", "beinscheibe",
@@ -73,13 +80,16 @@ public sealed partial class SighiProfileRepository
         "ribeyesteaks", "entrecôte", "entrecôtes", "entrecote", "entrecotes",
     ];
 
+    private static readonly string[] CutsOnlyOfBeef =
+        ["roastbeef", "rumpsteak", "rumpsteaks", "entrecôte", "entrecôtes", "entrecote", "entrecotes"];
+
     /// <summary>
     /// Cuts that mean beef when no animal is named, without blanks and hyphens. Bare "Kotelett", "Lende" and "Steak"
     /// can be any animal, "Beefsteak" can be minced meat and "Tomahawk-Steak" pork, so they stay out.
     /// </summary>
     private static readonly string[] BeefCuts =
     [
-        "roastbeef", "rumpsteak", "rumpsteaks", "entrecôte", "entrecôtes", "entrecote", "entrecotes",
+        .. CutsOnlyOfBeef,
         "tafelspitz", "ribeye", "ribeyes", "ribeyesteak", "ribeyesteaks", "tbonesteak", "tbonesteaks",
         "porterhousesteak", "porterhousesteaks", "flanksteak", "flanksteaks", "hüftsteak", "hüftsteaks", "huftsteak",
         "huftsteaks", "hohrückensteak", "hohrückensteaks", "sirloinsteak", "sirloinsteaks", "flatironsteak", "flatironsteaks",
@@ -150,10 +160,26 @@ public sealed partial class SighiProfileRepository
     /// Whether the whole name is a cut that means beef, however it is spelled ("T-Bone Steak", "frisches Rib-Eye-Steak").
     /// Only the whole name: in "Hüftsteak vom Schwein" and "Ribeye Bacon" the other word says which meat it is.
     /// </summary>
-    internal static bool IsBeefCut(string name) =>
-        BeefCuts.Contains(
-            string.Concat(Normalize(name).Split([' ', '-'], StringSplitOptions.RemoveEmptyEntries).SkipWhile(w => HarmlessBeforeMeat().IsMatch(w))),
-            StringComparer.Ordinal);
+    internal static bool IsBeefCut(string name) => BeefCuts.Contains(JoinedCut(name), StringComparer.Ordinal);
+
+    private static string JoinedCut(string name) =>
+        string.Concat(Normalize(name).Split([' ', '-'], StringSplitOptions.RemoveEmptyEntries).SkipWhile(w => HarmlessBeforeMeat().IsMatch(w)));
+
+    /// <summary>
+    /// Whether the name alone does not settle that it is the fresh meat of its animal: "Schweinerücken" may be sold cured and
+    /// "Hüftsteak" be of another animal, "Rindersteak" and "Rumpsteak" are what they say.
+    /// </summary>
+    internal static bool NeedsAClearLine(string name)
+    {
+        if (IsBeefCut(name))
+        {
+            return !CutsOnlyOfBeef.Contains(JoinedCut(name), StringComparer.Ordinal);
+        }
+
+        var word = Normalize(name).Split(' ')[^1].Replace("-", string.Empty, StringComparison.Ordinal);
+        return !HistamineAliases.ContainsKey(word)
+            && MeatStems.Any(s => !GameKeys.Contains(s.Value, StringComparer.Ordinal) && word.StartsWith(s.Key, StringComparison.Ordinal) && CutsAlsoSoldKept.Contains(word[s.Key.Length..], StringComparer.Ordinal));
+    }
 
     /// <summary>"Schweinelende", "Rindergulasch": one word for an animal and a fresh cut of it.</summary>
     internal static bool IsFreshCut(string word) => MeatCutKey(Normalize(word)) is { } key && key != MincedMeat;
@@ -190,7 +216,7 @@ public sealed partial class SighiProfileRepository
                 return MincedMeat;
             }
 
-            if (MeatCuts.Contains(cut, StringComparer.Ordinal))
+            if (MeatCuts.Contains(cut, StringComparer.Ordinal) || CutsAlsoSoldKept.Contains(cut, StringComparer.Ordinal))
             {
                 return MeatStems[stem];
             }

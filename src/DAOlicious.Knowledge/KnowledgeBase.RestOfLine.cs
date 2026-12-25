@@ -73,7 +73,8 @@ public sealed partial class KnowledgeBase
             return states.Any(s => HistamineOfState(meat, s.State) is null)
                 || MeatStates.LeavesOpen(line, meat, [.. states.Select(s => s.At), .. inName], Named)
                 || IsOfAnotherAnimal(meat, histamine, line)
-                || IsBoughtKept(meat, histamine, line);
+                || IsBoughtKept(meat, histamine, line)
+                || IsLeftUnclear(meat, line);
         });
     }
 

@@ -72,14 +72,6 @@ public sealed partial class KnowledgeBase
             && (isPork ? !IsFreshHam(w) && !(w.InListOfAdditions && PlainBacon().IsMatch(w.Text)) : !IsPorkOfItsOwn(w.Text))
             && (Lookup(w.Text, w.Text).Histamine is not { } own || own.Class < histamine.Class));
 
-        // Behind a comma a food the lists know is rated by itself. One they do not know ("Jerky") is lost there, so it counts.
-        bool IsSaidOfTheCut(WordAround w)
-        {
-            return !w.InBracket && Named(w.Text) == MeatStates.Named.Nothing
-                ? !IsAddedOrRuledOut(w)
-                : (w.InBracket || ForExample().IsMatch(w.InFront) || InShape().IsMatch(w.InFront) || ArtBehind().IsMatch(w.Behind)) && !w.BehindAnotherFood && !IsNextToTheMeat(w);
-        }
-
         bool IsPorkOfItsOwn(string word)
         {
             return HamOrBacon().IsMatch(word)
@@ -88,9 +80,55 @@ public sealed partial class KnowledgeBase
         }
     }
 
+    /// <summary>
+    /// "Schweinelende (Teilsames)", "Hüftsteak (Heidschnucke)": there are more products and breeds than any list holds, so a
+    /// cut whose name does not settle what it is stays open for every word that is not known to be harmless.
+    /// </summary>
+    private bool IsLeftUnclear(string meat, string line) =>
+        SighiProfileRepository.NeedsAClearLine(OrganicApart(meat))
+        && WordsAround(line, meat).Any(w => w.PartAt > 0 && !w.InListOfAdditions && IsSaidOfTheCut(w) && !IsHarmless(w.Text, meat));
+
+    /// <summary>Behind a comma a food the lists know is rated by itself. One they do not know ("Jerky") is lost there, so it counts.</summary>
+    private bool IsSaidOfTheCut(WordAround word) =>
+        !word.InBracket && Named(word.Text) == MeatStates.Named.Nothing
+            ? !IsAddedOrRuledOut(word)
+            : (word.InBracket || ForExample().IsMatch(word.InFront) || InShape().IsMatch(word.InFront) || ArtBehind().IsMatch(word.Behind))
+                && !word.BehindAnotherFood && !IsNextToTheMeat(word);
+
+    private bool IsHarmless(string word, string meat) =>
+        SaysHowItIsSold().IsMatch(word)
+        || SeasoningOrSauce().IsMatch(word)
+        || MeatStates.Cut().IsMatch(word)
+        || meat.Split(' ', '-').Contains(word, StringComparer.OrdinalIgnoreCase)
+        || neutral.IsNonFood(word)
+        || (SighiProfileRepository.IsFreshCut(word) ? AnimalInWord().Match(word) is { Success: true } own && IsAnimalOf(meat, own.Value) : IsAnimalOf(meat, word))
+        || (Named(word) == MeatStates.Named.Nothing && (OnlyDescribes(word) || PlainAdjective().IsMatch(word)));
+
     /// <summary>The loose words also stand in "Verbrauch", "Räuchertofu" and "Speckbohnen", so there the meat has to be known.</summary>
     private bool IsKeptProduct(string word) =>
-        KeptProduct().IsMatch(word) || (KeptWordPart().IsMatch(word) && traits.Match(word).Contains.HasFlag(FoodTraits.Meat));
+        !SeasoningOrSauce().IsMatch(word) && (KeptProduct().IsMatch(word) || (KeptWordPart().IsMatch(word) && traits.Match(word).Contains.HasFlag(FoodTraits.Meat)));
+
+    /// <summary>"Pastrami-Gewürz", "Sauerbratengewürz".</summary>
+    [GeneratedRegex("(?:gew(?:ü|ue)rz(?:e|mischung)?|rub|sauce|so(?:ß|ss)e)$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex SeasoningOrSauce();
+
+    /// <summary>Amounts, parts, shapes, shops, origins and purposes, which leave open neither the animal nor how the cut was kept.</summary>
+    [GeneratedRegex("""
+        ^(?:\p{L}{1,2}|und|oder|vo[mn]|de[rmns]|d(?:ie|as)|ein(?:e[mnrs]?)?|aus|beim?|nach|zu[mr]|f(?:ü|ue)r|mit|ohne|auf|pro|per|bis|circa|etwa|ungef(?:ä|ae)hr|knapp|mind(?:estens)?|max(?:imal)?
+        |evtl|ggf|bzw|jeweils|insgesamt|bitte|auch|gerne?|m(?:ö|oe)glichst|besten|liebsten|beispiel|sehr|gut(?:e[mnrs]?)?|lieber|optional|nicht|kein(?:e[mnrs]?)?|quer|l(?:ä|ae)ngs|sch(?:ö|oe)n(?:e[mnrs]?)?
+        |gramm|kilo(?:gramm)?|pfund|dag|(?:st(?:ü|ue)ck|scheibe|tranche|streife|w(?:ü|ue)rfel|portion|person|h(?:ä|ae)lfte|teil)(?:e?n|e)?|ganze[mnrs]?|halbe[mnrs]?|dicke|gewicht|(?:roh|gesamt|netto)gewicht
+        |knochen|bein|haut|schwarte|fett(?:rand|deckel|schicht|anteil|auflage)?|sehnen?|silberhaut|faser(?:n|ung)?|(?:zimmer|raum)(?:temperatur|warm)|k(?:ü|ue)hlschrank
+        |metzger(?:ei)?|fleischer(?:ei)?|(?:fleisch)?theke|markt|hof|bauer(?:n(?:hof)?)?|region|bio(?:qualit(?:ä|ae)t|fleisch)?|qualit(?:ä|ae)t|weide(?:haltung)?|freiland(?:haltung)?|tk|tiefgek(?:ü|ue)hlt
+        |black|angus|aberdeen|hereford|wagyu|galloway|simmental(?:er)?|charolais|limousin|prime|choice|irish|irland|schweiz|deutschland|(?:ö|oe)sterreich|argentinien|uruguay|usa
+        |frisch|roh|mager|zart|saftig|dick|d(?:ü|ue)nn|fein|grob|ganz|halb|klein|gro(?:ß|ss)|lang|kurz|trocken|mehr|belieben|bedarf|geschmack|wunsch
+        |grillen|kochen|schmoren|kurzbraten|schmorbraten|(?:koch|grill)fleisch|grillsteaks?)$
+        """, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.IgnorePatternWhitespace)]
+    private static partial Regex SaysHowItIsSold();
+
+    /// <summary>"argentinisch", "küchenfertig", "gewürfelt", in small letters only: a noun may be a product ("Geselchtes").</summary>
+    [GeneratedRegex(@"^(?:(?:\p{Ll}+(?:ig|lich|(?<!f)isch|iert|end)|\p{Ll}*(?:ge|zer|ent|vor|ver)\p{Ll}+(?:t|en))(?:e[mnrs]?)?|(?:frisch|mager|zart|saftig|dick|d(?:ü|ue)nn|fein|grob|klein|gro(?:ß|ss)|lang|kurz)e[mnrs]?)$",
+        RegexOptions.CultureInvariant)]
+    private static partial Regex PlainAdjective();
 
     /// <summary>"aus dem Schinken", "Schulter oder Schinken": the leg of the pig, not what is made of it.</summary>
     private static bool IsFreshHam(WordAround word) =>
@@ -111,6 +149,7 @@ public sealed partial class KnowledgeBase
 
     private static bool IsAddedOrRuledOut(WordAround word) =>
         NotInTheLine().IsMatch(word.InFront)
+        || ForPurpose().IsMatch(word.InFront)
         || ComesWith().IsMatch(word.InFront)
         || (WrappedInSlices().IsMatch(word.InFront) && Wrapped().IsMatch(word.Behind))
         || BrothOf().IsMatch(word.InFront);
@@ -225,6 +264,10 @@ public sealed partial class KnowledgeBase
         RegexOptions.CultureInvariant)]
     private static partial Regex ComesWith();
 
+    /// <summary>"zum Sauerbraten", but not "zum Beispiel Kasseler".</summary>
+    [GeneratedRegex(@"(?<!\p{L})zu[mr]\s+(?!beispiel)(?:\p{L}+e[nr]\s+)?$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex ForPurpose();
+
     /// <summary>"in dünne Scheiben Speck" of "in dünne Scheiben Speck gewickelt".</summary>
     [GeneratedRegex(@"(?<!\p{L})in\s(?:\p{L}+\s+)*$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex WrappedInSlices();
@@ -281,7 +324,9 @@ public sealed partial class KnowledgeBase
     /// <summary>Products no list has to know as a meat.</summary>
     [GeneratedRegex("""
         [ck]a(?:ss|ß)e?ler|rippli|sch(?:ä|ae|ü|ue)uf(?:ele?|eli|erl)|sch(?:ü|ue)fel[ei]|sauerbraten|pastrami|bresaola|cecina|mostbr(?:ö|oe)ckli|coppa|capocollo|lonz(?:a|ino)|culatello
-        |pancetta|guanciale|prosciutto|jerky|biltong|b(?:ü|ue)ndnerfleisch|(?:trocken|d(?:ö|oe)rr|rauch|r(?:ä|ae)ucher|selch|p(?:ö|oe)kel|sur)fleisch|surbraten
+        |pancetta|guanciale|prosciutto|jerky|biltong|b(?:ü|ue)ndnerfleisch|(?:trocken|d(?:ö|oe)rr|rauch|r(?:ä|ae)ucher|p(?:ö|oe)kel|salz)fleisch
+        |^(?:(?:roh|rinder|schweine?)-?)?(?:selch|sur(?:fleisch|braten|karree|kotelett|schnitzel|haxe|stelze|r(?:ü|ue)cken|schulter|bauch|ripperl))|teilsames|embuchado|^serrano(?:-?schinken)?$|^lardo$
+        |fr(?:ü|ue)hst(?:ü|ue)cksfleisch|aufschnitt|^lyoner|leberk(?:ä|ae)se?|sucuk|past[iı]rma|basturma|^salada$
         |^ge(?:selcht|r(?:ä|ae)uchert|p(?:ö|oe)kelt|surt)es$|^(?:corned|cured|smoked)(?:-?beef)?$|merguez|salsiccia|chorizo|cabanossi|landj(?:ä|ae)ger|mortadella|cervelat|schinkli
         """, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.IgnorePatternWhitespace)]
     private static partial Regex KeptProduct();
@@ -312,7 +357,8 @@ public sealed partial class KnowledgeBase
     /// </summary>
     [GeneratedRegex("""
         ^(?:strau(?:ß|ss)(?:en.*)?|(?:elch|rentier|k(?:ä|ae)nguru|springbock|kudu|antilope|oryx|g(?:ä|ae|e)mse|gams|steinbock|mufflon|gitzi|zebra|krokodil|kamel|esel|lama|alpaka
-        |mangali(?:tz|c)a|duroc|ib(?:é|e)rico).*|kitz(?:fleisch|keule|r(?:ü|ue)cken)?|emu
+        |mangali(?:tz|c)a|duroc|ib(?:é|e)rico|hammel|heidschnucke|frischling|fohlen|sauen|bentheimer|(?:schw(?:ä|ae)bisch-)?h(?:ä|ae)llisch).*
+        |\p{L}{2,}(?:wild|ferkel|schwein)(?:e?s|fleisch)?|\p{L}{3,}lamm(?:s|fleisch)?|widder|keiler|sau|yak|pata|kitz(?:fleisch|keule|r(?:ü|ue)cken)?|emu
         |pork|veal|lamb|mutton|venison|turkey|chicken|duck|goose|goat|rabbit|ostrich|kangaroo|boar|deer|elk|moose|reindeer|horse)$
         """, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.IgnorePatternWhitespace)]
     private static partial Regex RareOrForeignAnimal();

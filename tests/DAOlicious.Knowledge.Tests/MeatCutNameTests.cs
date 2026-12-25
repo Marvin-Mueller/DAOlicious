@@ -15,6 +15,7 @@ public sealed class MeatCutNameTests
           { "name": "Schaffleisch", "canonical_name": "schaffleisch", "category": "MeatEggs", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": true },
           { "name": "Geflügel", "canonical_name": "geflügelfleisch frisch", "category": "MeatEggs", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": true },
           { "name": "Kotelett", "canonical_name": "kotelette", "category": "MeatEggs", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": true },
+          { "name": "Reh", "canonical_name": "rehfleisch", "category": "MeatEggs", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": true },
           { "name": "Butter", "canonical_name": "butter", "category": "Dairy", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": false },
           { "name": "Kochschinken", "canonical_name": "kochschinken", "category": "MeatEggs", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": true },
           { "name": "Speck", "canonical_name": "speck", "category": "MeatEggs", "class": "Avoid", "mechanisms": [], "freshness_dependent": false },
@@ -230,17 +231,128 @@ public sealed class MeatCutNameTests
     [InlineData("rinderschulter", "Mostbröckli")]
     [InlineData("rinderschulter", "Rindersalami")]
     [InlineData("rinderschulter", "Rindswurst")]
+    [InlineData("schweinekarree", "Selchkarree")]
+    [InlineData("schweinekarree", "Selchroller")]
+    [InlineData("schweinekarree", "Selchripperl")]
+    [InlineData("schweinekarree", "Surkarree")]
+    [InlineData("schweinekarree", "Surkotelett")]
+    [InlineData("schweinekarree", "Surschnitzel")]
+    [InlineData("schweinekarree", "Surhaxe")]
+    [InlineData("schweinekarree", "Teilsames")]
+    [InlineData("schweinekarree", "Lomo")]
+    [InlineData("schweinekarree", "Lomo Embuchado")]
+    [InlineData("schweinekarree", "Serrano")]
+    [InlineData("schweinekarree", "Lardo")]
+    [InlineData("schweinekarree", "Frühstücksfleisch")]
+    [InlineData("schweinekarree", "Aufschnitt")]
+    [InlineData("schweinekarree", "Lyoner")]
+    [InlineData("schweinekarree", "Wiener")]
+    [InlineData("schweinekarree", "Leberkäse")]
+    [InlineData("schweinekarree", "Mett")]
+    [InlineData("schweinekarree", "Hackepeter")]
+    [InlineData("schweinekarree", "Presskopf")]
+    [InlineData("rinderschulter", "Carne Salada")]
+    [InlineData("rinderschulter", "Sucuk")]
+    [InlineData("rinderschulter", "Pastirma")]
+    [InlineData("rinderschulter", "Basturma")]
+    [InlineData("rinderschulter", "Salzfleisch")]
+    [InlineData("rinderschulter", "Roastbeef-Aufschnitt")]
+    [InlineData("rinderschulter", "Beef Bacon")]
     public void EveryKeptProduct_InABracket_LeavesTheCutOpen(string canonical, string product)
     {
         Assert.Equal(KnowledgeGap.Histamine, Kb.GapOf(canonical, $"{canonical} ({product})"));
         Assert.Equal(KnowledgeGap.Histamine, Kb.GapOf(canonical, $"{canonical} (ohne Knochen, {product})"));
     }
 
+    /// <summary>The list also counts at a cut that is no other product by its name.</summary>
+    [Theory]
+    [InlineData("Selchkarree")]
+    [InlineData("Surkarree")]
+    [InlineData("Teilsames")]
+    [InlineData("Lomo Embuchado")]
+    [InlineData("Serrano")]
+    [InlineData("Lardo")]
+    [InlineData("Frühstücksfleisch")]
+    [InlineData("Aufschnitt")]
+    [InlineData("Lyoner")]
+    [InlineData("Leberkäse")]
+    [InlineData("Sucuk")]
+    [InlineData("Pastirma")]
+    [InlineData("Basturma")]
+    [InlineData("Salzfleisch")]
+    [InlineData("Carne Salada")]
+    public void KeptProduct_LeavesASettledCutOpenToo(string product) =>
+        Assert.Equal(KnowledgeGap.Histamine, Kb.GapOf("schweinefilet", $"Schweinefilet ({product})"));
+
+    [Theory]
+    [InlineData("Damwild")]
+    [InlineData("vom Damwild")]
+    [InlineData("Rotwild")]
+    [InlineData("Schwarzwild")]
+    [InlineData("Muffelwild")]
+    [InlineData("Frischling")]
+    [InlineData("Keiler")]
+    [InlineData("Hammel")]
+    [InlineData("Hammelfleisch")]
+    [InlineData("Widder")]
+    [InlineData("Heidschnucke")]
+    [InlineData("Weidelamm")]
+    [InlineData("Salzwiesenlamm")]
+    [InlineData("Spanferkel")]
+    [InlineData("Sau")]
+    [InlineData("Sauenfleisch")]
+    [InlineData("Pata Negra")]
+    [InlineData("Bentheimer")]
+    [InlineData("Schwäbisch-Hällisches")]
+    [InlineData("Fohlen")]
+    [InlineData("Fohlenfleisch")]
+    [InlineData("Yak")]
+    public void EveryOtherAnimal_AtABeefCut_LeavesItOpen(string animal)
+    {
+        Assert.Equal(KnowledgeGap.Histamine, Kb.GapOf("rumpsteak", $"Rumpsteak ({animal})"));
+        Assert.Equal(KnowledgeGap.Histamine, Kb.GapOf("hüftsteak", $"Hüftsteak (200 g, {animal})"));
+    }
+
+    /// <summary>No list can name every product, so a cut that is also sold cured or of another animal waits for a line it understands.</summary>
+    [Theory]
+    [InlineData("schweinelende", "Schweinelende (Wollwurzler)")]
+    [InlineData("schweinelende", "Schweinelende, Wollwurzler")]
+    [InlineData("schweinelende", "schweinelende (wollwurzler)")]
+    [InlineData("hüftsteak", "Hüftsteak, vom Wapiti")]
+    [InlineData("t-bone steak", "T-Bone Steak (am Stück, Wapiti)")]
+    public void CutThatIsAlsoSoldAsSomethingElse_StaysOpenForAnUnknownWord(string canonical, string raw) =>
+        Assert.Equal(KnowledgeGap.Histamine, Kb.GapOf(canonical, raw));
+
+    [Theory]
+    [InlineData("rindersteak", "Rindersteak (Wollwurzler)")]
+    [InlineData("rumpsteak", "Rumpsteak, Wollwurzler")]
+    [InlineData("rehrücken", "Rehrücken (Wollwurzler)")]
+    [InlineData("schweinelende", "Schweinelende (vom Metzger, küchenfertig)")]
+    [InlineData("schweinelende", "Schweinelende, in 2 cm große Würfel geschnitten")]
+    [InlineData("schweinelende", "schweinelende (ohne knochen, ohne schwarte)")]
+    [InlineData("schweinekotelett", "4 Schweinekotelett (à 200 g, ca. 3 cm dick)")]
+    [InlineData("hüftsteak", "Hüftsteak (Black Angus)")]
+    [InlineData("hüftsteak", "Hüftsteak, bei Zimmertemperatur")]
+    [InlineData("hüftsteak", "Hüftsteak, trocken getupft")]
+    [InlineData("hüftsteak", "Hüftsteak (quer zur Faser geschnitten)")]
+    [InlineData("rinderschulter", "Rinderschulter (zum Sauerbraten)")]
+    [InlineData("rinderschulter", "Rinderschulter (Pastrami-Gewürz)")]
+    [InlineData("rindfleisch", "Rindfleisch (zum Sauerbraten)")]
+    [InlineData("rindfleisch", "Rindfleisch (Sauerbratengewürz)")]
+    public void WordThatSaysNothingAboutKeeping_LeavesNothingOpen(string canonical, string raw) =>
+        Assert.Equal(KnowledgeGap.None, Kb.GapOf(canonical, raw));
+
+    [Theory]
+    [InlineData("paniertes schweinskotelett")]
+    [InlineData("doppelte schweinskoteletts")]
+    public void SchweinskotelettBehindAnotherWord_StaysRated(string canonical) =>
+        Assert.Equal(ToleranceClass.Uncertain, Kb.LookupProfile(canonical, canonical)?.Histamine.Class);
+
     [Theory]
     [InlineData("hüftsteak", "Hüftsteak (Rind)")]
     [InlineData("tafelspitz", "Tafelspitz (Rindfleisch)")]
     [InlineData("rinderschulter", "Rinderschulter (Schmorbraten)")]
-    [InlineData("rinderschulter", "Rinderschulter (Räucherspeck)")]
+    [InlineData("rindersteak", "Rindersteak (Räucherspeck)")]
     [InlineData("rinderschulter", "Rinderschulter (für Sauerbraten)")]
     [InlineData("schweinelende", "Schweinelende (Schweinefilet)")]
     public void BracketThatRepeatsTheMeat_LeavesNothingOpen(string canonical, string raw) =>
