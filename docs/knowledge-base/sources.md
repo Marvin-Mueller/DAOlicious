@@ -302,7 +302,8 @@ compound word ("Knoblauchzehen" → "Knoblauch", "Hähnchenbrustfilet" → fresh
 nuts after "ohne" do not count, a food in front of the nut is rated too, and a nut
 in front of a food, "Walnusskern-Nudeln", too); plain "Nuss" → "Nüsse"; plant drinks and creams → "…milch"; then "Alkohol" for alcoholic
 ingredients; fish by the fish, by any of its names and also as what a dish is made of when the
-fish itself is to be avoided ("Thonfilet", "Tunasteak", "Thonsalat" → "Thunfisch"), smoked fish as such ("Rauchforelle"), cured fish like salted fish ("Graved Lachs", "gebeizte Forelle"); the head of the compound ("Gemüsebrühe" → "Brühe"); last, the
+fish itself is to be avoided ("Thonfilet", "Tunasteak", "Thonsalat" → "Thunfisch"), smoked fish as such ("Rauchforelle"), cured fish like salted fish ("Graved Lachs", "gebeizte Forelle"), dried fish like the listed dried fish ("getrockneter Kabeljau"; one that is only
+washed and patted dry stays fresh); the head of the compound ("Gemüsebrühe" → "Brühe"); last, the
 last word of a longer name through the same table ("rote Zwiebeln", "Bio-Zitrone"), not when
 an earlier word makes another food of it ("Mandel Milch", "Kokos-Joghurt", "Käse-Spätzle") or the name says
 pickled, marinated or smoked. When all of that finds nothing, a sauce, dressing, marinade, dip or cream that
@@ -422,7 +423,9 @@ rated leaves a gap, also when another one warns ("Kräutersalz mit Rosmarin"). A
 food. What the cook does with the food ("Ei, verquirlt mit Milch", `PreparationWords.cs`) is no food of its own; a state
 that makes another food of it ("eingelegt", "mariniert") is rated next to the food itself. At the end of the line
 ("Rindfleisch mit Rosmarin getrocknet") a state counts for the foods in front too; smoked or dried, it leaves no gap there
-when the lists rate the last food with it ("Kartoffeln mit Lachs geräuchert"). A jar belongs to the food next to it, so "Reis mit
+when the lists rate the last food with it ("Kartoffeln mit Lachs geräuchert"). Behind the comma of a line with more words in
+front ("Kartoffeln und Forelle, geräuchert", `state_behind.py`), smoke and a cure go to every fish and meat in front, salt and
+drying only to the food right in front of the comma. A jar belongs to the food next to it, so "Reis mit
 Zwiebeln im Glas" and "Zwiebeln im Glas mit Reis" keep the gap of the onions, also when a medium follows ("im Glas in Öl"). Foods to choose from ("Lachs oder
 Jackfruit mit Reis") are rated one by one; a state to choose behind a cut or medium ("Reis mit Rindfleisch in Streifen oder
 getrocknet") is rated for every food of the line, and a part of the food itself ("mit Kopf", "mit Schale", `FoodParts.cs`)
