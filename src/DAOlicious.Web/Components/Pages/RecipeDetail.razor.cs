@@ -328,7 +328,7 @@ public partial class RecipeDetail
     private IReadOnlyList<PersonProfile> ConcernedBy(FlaggedIngredientDto flag) =>
         [.. _perPerson.Where(p => p.Recipe.Flags.Any(f => SameFood(f, flag))).Select(p => p.Person)];
 
-    // One person's flag can carry another substitute than the party's, so only the food counts.
+    /// <summary>One person's flag can carry another substitute than the party's, so only the food counts.</summary>
     private static bool SameFood(FlaggedIngredientDto a, FlaggedIngredientDto b) =>
         a.Via == b.Via && string.Equals(a.CanonicalName ?? a.DisplayName, b.CanonicalName ?? b.DisplayName, StringComparison.OrdinalIgnoreCase);
 
