@@ -1,4 +1,4 @@
-"""web_recipes.py -- The ``web_recipes`` table: names of the recipes a portal has (ADR 0094).
+"""web_recipes.py -- The ``web_recipes`` table: names of the recipes Fooby has (ADR 0094).
 
 Whoever searches a dish by its name finds these below the household's own recipes; a tap
 imports one like a pasted link. The nightly search fills the table from the sitemap it reads
@@ -209,13 +209,14 @@ def create(conn: sqlite3.Connection) -> None:
     """)
 
 
-def is_empty(conn: sqlite3.Connection) -> bool:
-    """No portal's names are stored yet."""
-    return conn.execute("SELECT 1 FROM web_recipes LIMIT 1").fetchone() is None
+def is_empty(conn: sqlite3.Connection, portal: str) -> bool:
+    """No name of *portal* is stored yet."""
+    row = conn.execute("SELECT 1 FROM web_recipes WHERE portal = ? LIMIT 1", (portal,)).fetchone()
+    return row is None
 
 
 def forget_other_portals(conn: sqlite3.Connection, portals: Iterable[str]) -> None:
-    """Drop the names of every portal that is no longer one of *portals*."""
+    """Drop the names of every portal that is not one of *portals*."""
     kept = list(portals)
     marks = ", ".join("?" * len(kept))
     conn.execute(f"DELETE FROM web_recipes WHERE portal NOT IN ({marks})", kept)

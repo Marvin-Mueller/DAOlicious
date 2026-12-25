@@ -52,7 +52,7 @@ db = write_db.connect(sys.argv[1])
 flags, version = db.execute(
     "SELECT flags_json, flags_version FROM recipes WHERE id = \x27green-haehnchen-reis\x27").fetchone()
 for number, title in enumerate(("Reispfanne vom Portal", "Kartoffelpfanne vom Portal"), 1):
-    discover_store.store(db, "Demoportal", {
+    discover_store.store(db, "Fooby", {
         "id": f"find-{number}", "source_url": f"https://portal.invalid/rezept/{number}", "title": title,
         "total_time_minutes": 25, "flags": json.loads(flags), "flags_version": version,
     }, date.today().isoformat())
@@ -63,12 +63,13 @@ db.commit()' "$fresh/recipes.db"
 from datetime import date
 from daolicious_ingest import discover, web_recipes, write_db
 db = write_db.connect(sys.argv[1])
-web_recipes.store(db, "Demoportal", [
+web_recipes.store(db, "Fooby", [
     "https://portal.invalid/rezept/paella",
     "https://portal.invalid/rezept/paella-mit-linsen",
     "https://fooby.ch/de/rezepte/1/paella-mit-kartoffeln",
 ])
-discover._set_meta(db, discover._DAY_KEY, date.today().isoformat())
+for portal in discover.PORTALS:
+    discover._set_meta(db, discover._DAY_PREFIX + portal.name, date.today().isoformat())
 db.commit()' "$fresh/recipes.db"
 
 # Without the full SIGHI list (private repo DAOlicious-data, ADR 0016) edits and

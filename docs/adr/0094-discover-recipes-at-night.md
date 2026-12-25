@@ -19,14 +19,20 @@ say counts, not only its robots.txt.
 | Betty Bossi | Private use only; copying and linking need prior written consent | no, only with that consent |
 | Chefkoch | Forbids automated reading and building own search services from it (clause 5.1) | no |
 | GuteKueche (.at, .ch) | Collections and links need written consent | no |
-| Migusto, Swissmilk | Terms could not be read or do not settle it | no |
+| Migusto (read 2026-12-25) | The legal notice of Migros it links to forbids crawlers and links for public, business and commercial purposes without written consent and does not mention private use. Migusto's own terms (those of Cumulus) say nothing on reading or copying recipes and rule out commercial use of the programme. robots.txt allows recipe pages and the sitemap | only while a single household uses the app (the maintainer's decision, see 8) |
+| Swissmilk (read 2026-12-25) | No terms of use found on the site. robots.txt allows recipe pages and the sitemap, and forbids recipes only to crawlers that train AI, which this search does not | only while a single household uses the app (the maintainer's decision, see 8) |
+| Histaminhexe (read 2026-12-25) | Copies for private, non-commercial use only | no, the maintainer decided against it |
+| Eat Tolerant (read 2026-12-25) | No terms of use; 13 of 20 pages hold no recipe data that can be read | no |
+| KochTrotz (2026-12-25) | Turns automated visitors away with a check | no |
 
-A portal joins `PORTALS` in `discover.py` only after its terms were read and this table has its row.
+A portal joins `PORTALS` in `discover.py` only after its terms were read and this table has its row
+(Migusto and Swissmilk are the exceptions, with the limit in the last column).
 
 ## Decision
 
-1. **A few pages a night.** At most six recipe pages, the portal's crawl delay (at least 10 s)
-   between requests, no page twice. Newly published ones first, then a random draw.
+1. **A few pages a night.** At most six recipe pages per portal, the portal's crawl delay (at least 10 s)
+   between requests, no page twice. Newly published ones first where the address
+   has a running number (not at Swissmilk), then a random draw.
    A page the portal refuses (401, 403) counts towards the six and is not asked for again
    either; two refusals in a row end the try.
 2. **Nothing of the recipe is kept but what a link needs.** The table `discoveries` holds title,
@@ -39,14 +45,19 @@ A portal joins `PORTALS` in `discover.py` only after its terms were read and thi
    the tie-breaker for borderline roles would send the portal's whole text to Claude and cost money
    every night, for recipes nobody asked for.
 5. **In the import queue**, one job at a time (ADR 0003): the search never runs next to an import.
-   It takes two minutes at best, several with a slow portal, so it gives way: a job somebody waits
+   It takes two minutes per portal at best, several with a slow portal, so it gives way: a job somebody waits
    for stops it at once. Each page is stored when it is rated, and the next try goes on from there.
 6. **The machine is not kept awake for it.** It sleeps without requests; a night it slept through
    is made up for when it next wakes.
 7. **Off by default** (`Daolicious:Ingest:DiscoverRecipes`), on in `fly.toml`: whoever runs their
    own copy decides for themselves whether it visits a portal.
-
-8. **The sitemap also answers a search by name** (added 2026-12-25). Whoever types "Lasagne" wants
+8. **Portals for private use only** (`private_use_only` in `discover.py`): read when the
+   installation names them (`Daolicious:Ingest:HouseholdOnlyPortals`) and household one is the only
+   household. With a second household, or an unreadable list of households, their finds are hidden
+   at once and deleted by the next search; nobody has to remember a switch. The app shows finds only
+   of portals it knows as open to everyone and of the named ones, so a portal taken out of the
+   configuration is hidden too.
+9. **Fooby's sitemap also answers a search by name** (added 2026-12-25). Whoever types "Lasagne" wants
    real recipes to pick from. Asking a portal's search while somebody types would be a request per
    letter, and search services cost money, need a key, or lead to portals whose terms forbid it. The
    sitemap is read every night anyway, so the names of all its recipes are kept in `web_recipes`
@@ -58,9 +69,11 @@ A portal joins `PORTALS` in `discover.py` only after its terms were read and thi
    non-commercial use only and ask for consent to any public display: right for a private household
    app behind a sign-in, **to be switched off or agreed with Coop before the app goes public**.
    The switch is the one of item 7: with it off, stored names are not shown and no picture is asked for.
-   A portal taken out of `PORTALS` loses its names with the next search.
+   Only Fooby gives names (`Portal.names`). Migusto and Swissmilk are for private use only, so their
+   names would need the rule of item 8 in the search and at the tap as well, and Migusto's addresses
+   end in a number, not in the dish. A portal that no longer gives names loses them with the next search.
 
 ## Consequences
 
-- One portal in German for now; titles stay German in every language.
+- Portals in German only for now; titles stay German in every language.
 - The terms can change: whoever adds a portal or hears of a change reads them again.
