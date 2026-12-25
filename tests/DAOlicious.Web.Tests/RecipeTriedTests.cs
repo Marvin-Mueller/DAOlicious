@@ -27,7 +27,7 @@ public sealed class RecipeTriedStoreTests : IDisposable
         var tried = new RecipeExtrasStore(path).Get("gratin").Tried;
         Assert.NotNull(tried);
         Assert.Equal(
-            [new TriedEntry("a", true, Day, "halbe Portion ging gut"), new TriedEntry("b", false, Day.AddDays(1))],
+            [new TriedEntry("a", true, Day, "halbe Portion ging gut"), new TriedEntry("b", false, Day.AddDays(1), First: Day)],
             tried);
     }
 

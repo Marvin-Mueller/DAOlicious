@@ -71,7 +71,7 @@
             <h2 id="voice-add-title" class="sheet__title">@T["Recipe.Voice.Add"]</h2>
             <button type="button" class="btn btn--quiet" popovertarget="@RecipeChrome.VoiceSheet" popovertargetaction="hide">@T["Common.Cancel"]</button>
         </div>
-        <form method="post" action="@RecipeVoiceEndpoints.AddPath" enctype="multipart/form-data" data-enhance data-close-sheet data-busy-timeout="180000" class="form">
+        <form method="post" action="@RecipeVoiceEndpoints.AddPath" enctype="multipart/form-data" data-enhance data-close-sheet data-busy-timeout="600000" class="form">
             <AntiforgeryToken />
             <input type="hidden" name="recipeId" value="@RecipeId" />
             <VoiceRecorder />

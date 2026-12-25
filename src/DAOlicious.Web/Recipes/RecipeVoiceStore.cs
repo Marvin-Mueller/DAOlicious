@@ -122,8 +122,8 @@ public sealed partial class RecipeVoiceStore(HouseholdFolder household, Func<str
 
     /// <summary>
     /// After a restore (the ZIP holds no recordings): keeps every recording whose file is still here,
-    /// also those newer than the ZIP, with
-    /// the photo that is still here, and drops entries of the ZIP whose file is gone.
+    /// also those newer than the ZIP, with the photo that is still here, and drops entries of the ZIP
+    /// whose file is gone.
     /// </summary>
     public void KeepAfterRestore(IReadOnlyDictionary<string, RecipeExtras> before, RecipeExtrasStore extras)
     {

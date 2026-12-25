@@ -65,13 +65,21 @@ public static partial class ShoppingList
         return name.Length == 0 ? name : char.ToUpper(name[0], CultureInfo.GetCultureInfo("de-CH")) + name[1..];
     }
 
+    /// <summary>Words the ingest skips in front of an amount ("etwa 200 g Mehl"): without it they say nothing.</summary>
+    private static readonly HashSet<string> RoughWords = new(
+        ["etwa", "ca", "circa", "ungefähr", "ungefaehr", "rund", "gut", "knapp", "maximal", "max", "mindestens", "mind", "jeweils"],
+        StringComparer.OrdinalIgnoreCase);
+
     /// <summary>"800 g Kartoffeln" → "Kartoffeln", "1 Prise Muskat" → "Muskat", "1 kg Kartoffeln" stored as 1000 g → "Kartoffeln" (amount and unit stay separate fields).</summary>
     private static string WithoutQuantity(string raw, string? unit, bool hasAmount)
     {
         var tokens = (raw ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
         // "je 1 gelbe und rote Peperoni": the stored amount already counts both.
         var first = Array.FindIndex(tokens, IngredientAmount.HasNumber);
-        var start = hasAmount && first > 0 && IngredientAmount.IsEach(tokens, first) ? first : 0;
+        var start = hasAmount && first > 0
+            && (IngredientAmount.IsEach(tokens, first) || tokens[..first].All(t => RoughWords.Contains(t.TrimEnd('.'))))
+            ? first
+            : 0;
         while (start < tokens.Length && IngredientAmount.HasNumber(tokens[start]))
         {
             start++;
