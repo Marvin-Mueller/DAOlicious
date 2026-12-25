@@ -30,7 +30,7 @@ else
 @code {
     private RenderFragment Body() => __builder =>
     {
-    <p class="hint tried__hint">@(OnlyOpen ? T["Cook.Tried.Hint"] : T["Recipe.Tried.Hint"])</p>
+    <p class="hint tried__hint">@T["Recipe.Tried.Hint"]</p>
     <ul class="tried__list" data-tour="recipe-stars">
         @foreach (var (person, entry, i) in Rows())
         {
