@@ -234,6 +234,7 @@ def test_the_program_says_what_it_did_or_what_failed(monkeypatch, tmp_path, caps
         TimeoutError("handshake"),
         scrape_web.UnsafeUrlError("Host 'fooby.ch' not found."),
         module.PortalError("nothing"),
+        scrape_web.RecipeNotFoundError("larger"),
     ):
         monkeypatch.setattr(module, "discover", fails(error))
         with pytest.raises(SystemExit) as stopped:
@@ -254,10 +255,14 @@ def test_a_sitemap_without_recipes_is_no_quiet_night(conn):
         _run(conn, Web())
 
 
-def test_a_night_without_any_answer_leaves_the_day_open(conn):
+@pytest.mark.parametrize(
+    "error",
+    [TimeoutError("slow"), HTTPError("u", 403, "Forbidden", None, None)],  # type: ignore[arg-type]
+)
+def test_a_night_without_any_answer_leaves_the_day_open(conn, error):
     web = Web(1, 2)
-    web.broken = {_url(n): TimeoutError("slow") for n in (1, 2)}
-    with pytest.raises(module.PortalError, match="slow"):
+    web.broken = {_url(n): error for n in (1, 2)}
+    with pytest.raises(module.PortalError, match=r"slow|403"):
         _run(conn, web)
 
     assert _run(conn, Web(1, 2)) == 2
@@ -322,3 +327,16 @@ def test_the_sitemap_is_asked_for_packed_and_read_either_way(monkeypatch, packed
     assert asked == ["gzip"]
     with pytest.raises(scrape_web.RecipeNotFoundError, match="larger"):
         module.fetch_text("https://fooby.ch/sitemap.xml", 5)
+
+
+def test_a_second_run_of_the_day_says_that_it_is_one(monkeypatch, tmp_path, capsys):
+    db = tmp_path / "recipes.db"
+    monkeypatch.setattr("sys.argv", ["discover", "--db", str(db), "--day", DAY])
+    connection = sqlite3.connect(db)
+    create_schema(connection)
+    _run(connection, Web(1))
+    connection.close()
+
+    module.main()
+
+    assert capsys.readouterr().out.splitlines()[0] == "Already searched today"

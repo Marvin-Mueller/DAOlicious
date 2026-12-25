@@ -39,7 +39,8 @@ key, see [prod-access.md](prod-access.md)) returns JSON:
   the worst moment, `memory.low` says it was under the warning mark of 64 MB
 - `restarts.last24Hours`: how often the watchdog restarted a hanging app
 - `discover`: the last nightly search for new recipes (`lastRunAt`, `state`, `result`; in memory,
-  gone after a deploy) and the stored `finds`, with the day of the newest
+  after a deploy the search runs again and only
+  says "Already searched today") and the stored `finds`, with the day of the newest
 - `outsideChecks`: when the hourly check of the data repo last came, and whether it is overdue
 - `timings.areas[]` (area = first path segment, `count`, `medianMs`, `p95Ms`, `maxMs` of
   the last 100 requests since the start, slowest first) and `timings.slow[]` (last

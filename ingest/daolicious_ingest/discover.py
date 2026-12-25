@@ -39,6 +39,7 @@ from daolicious_ingest.recipe_build import build_recipe_dict
 from daolicious_ingest.score_bridge import score_recipes
 from daolicious_ingest.scrape_web import (
     USER_AGENT,
+    RecipeNotFoundError,
     fetch_bytes,
     recipe_id_for_url,
     scrape_web_recipe,
@@ -66,6 +67,9 @@ FETCH_TIMEOUT_SECONDS = 90.0
 
 #: Tries for robots.txt and the sitemap: without them the whole night is lost.
 TRIES = 3
+
+#: The portal turns the server away; that says nothing about the page.
+_REFUSED = (401, 403)
 
 _DAY_KEY = "discover_day"
 #: ``ingest_meta`` key prefix: this page was read once and is never read again.
@@ -225,7 +229,7 @@ def _read_portal(
         except Exception as exc:  # one page must not end the night
             conn.rollback()
             _log.warning("discover: %s: %s", url, exc)
-            if is_transient(exc):
+            if is_transient(exc) or getattr(exc, "code", None) in _REFUSED:
                 failed = exc
                 continue
         _set_meta(conn, _SEEN_PREFIX + recipe_id_for_url(url), day)
@@ -279,11 +283,13 @@ def main() -> None:
         create_schema(conn)
         conn.commit()
         day = args.day.isoformat()
+        if _meta(conn, _DAY_KEY) == day:  # the app asks again after every start
+            print("Already searched today")
         found = discover(conn, day)
         read = _read_today(conn, day)
-    except (PortalError, OSError, ValueError) as exc:
-        # One line instead of a stack trace: /ops/status shows it. ValueError covers what
-        # fetch_bytes raises for a name that does not resolve or a sitemap that is too large.
+    except (PortalError, RecipeNotFoundError, OSError, ValueError) as exc:
+        # One line instead of a stack trace: /ops/status shows it. RecipeNotFoundError is a
+        # sitemap that is too large, ValueError a name that does not resolve.
         sys.exit(f"The search ended early: {exc!r}")
     finally:
         conn.close()
