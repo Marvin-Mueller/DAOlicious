@@ -14,7 +14,7 @@ public sealed partial class KnowledgeBase
     /// </summary>
     private List<LineFood> WithDairyBeside(List<LineFood> sideBySide, string canonicalName, string line)
     {
-        List<LineFood> foods = sideBySide.Count > 0 ? [.. sideBySide] : [new(canonicalName, canonicalName)];
+        List<LineFood> foods = [.. (sideBySide.Count > 0 ? sideBySide : [new(canonicalName, canonicalName)]).SelectMany(DairyApart)];
         // "mürbeteig mit butter" is one entry that stands for both.
         var known = foods.SelectMany(f => traits.Match(f.Name).Entries)
             .SelectMany(e => e.Key.Split(" mit ").SelectMany(p => traits.Match(p).Entries).Append(e))
@@ -33,18 +33,29 @@ public sealed partial class KnowledgeBase
             }
         }
 
-        // "Käse, z. B. Camembert", "Weichkäse, Brie": a kind of the food in front, which the same swap replaces.
-        foreach (var part in PartsOf([line]).Where(IsNewDairy))
+        // "Käse, z. B. Camembert", "Weichkäse, Brie": a kind of the food in front, which the same swap replaces. Of several
+        // kinds ("Käse: Raclette, Camembert") each is a food of its own, and the swap for one leaves the others.
+        var kinds = PartsOf([line]).Where(IsNewDairy)
+            .Select(part => (Kind: new LineFood(part, part), General: foods.Find(f => IsKindOf(new(part, part), f) && IsNamedAsKind(new(part, part), f, foods, line))))
+            .Where(k => k.General is not null)
+            .ToList();
+        foreach (var (kind, general) in kinds.Where(k => IsNewDairy(k.Kind.Name)))
         {
-            if (foods.FindIndex(f => IsKindOf(new(part, part), f) && IsNamedAsKind(new(part, part), f, foods, line)) is var general and >= 0)
+            var at = foods.IndexOf(general!);
+            if (kinds.Count == 1 && !foods.Exists(f => IsKindOf(f, general!)))
             {
-                foods[general] = foods[general] with { Name = $"{foods[general].Name} {part}" };
-                Know(part);
+                foods[at] = general! with { Name = $"{general.Name} {kind.Name}" };
             }
+            else
+            {
+                foods.Insert(at + 1, kind);
+            }
+
+            Know(kind.Name);
         }
 
         // An example or a choice ("z. B. Schmand") is no further food of the dish, one that comes on top ("z. B. mit Camembert") is.
-        var added = ExampleOnTop().Replace(MadeIntoIt().Replace(line, string.Empty), " mit ");
+        var added = ForWhat().Replace(ExampleOnTop().Replace(MadeIntoIt().Replace(line, string.Empty), " mit "), string.Empty);
         foreach (var part in PartsOf([NoFurtherFood().Replace(added, string.Empty)]).Where(IsNewDairy))
         {
             foods.Add(new(part, part));
@@ -56,7 +67,8 @@ public sealed partial class KnowledgeBase
         bool IsNewDairy(string part)
         {
             return traits.Match(part) is { HeadEntries: { Count: > 0 } heads }
-                && heads.Any(e => (e.Contains | e.MayContain).HasFlag(FoodTraits.Milk) || e.Lactose > LactoseLoad.None)
+                // Only what surely holds milk: "3,5 % Fett" says how fat the milk is and is no second food.
+                && heads.Any(e => e.Contains.HasFlag(FoodTraits.Milk))
                 && !heads.Any(e => known.Contains(e.Key));
         }
 
@@ -64,6 +76,29 @@ public sealed partial class KnowledgeBase
         {
             known.UnionWith(traits.Match(part).Entries.Select(e => e.Key));
         }
+    }
+
+    /// <summary>
+    /// The milk products a name joins without a word: "Raclette; Ghee", "Käse: Raclette", "Gorgonzola-Mascarpone". One food
+    /// stays one: "Gouda-Käse" names its kind, and "Sahne-Joghurt" says what the yoghurt is made with.
+    /// </summary>
+    private IEnumerable<LineFood> DairyApart(LineFood food)
+    {
+        bool IsDairy(string part)
+        {
+            return traits.Match(part).HeadEntries.Any(e => e.Contains.HasFlag(FoodTraits.Milk));
+        }
+
+        bool IsTwoFoods(string front, string back)
+        {
+            return !MadeWithOrKindOf().IsMatch($"{front}-{back}") && !IsKindOf(new LineFood(front, front), new LineFood(back, back));
+        }
+
+        var parts = food.Name.Split([';', ':'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            .SelectMany(p => p.Split('-') is [var front, var back] && IsDairy(front) && IsDairy(back) && IsTwoFoods(front, back) ? [front, back] : new[] { p })
+            .Select(p => JoinInFront().Replace(p, string.Empty))
+            .ToList();
+        return parts.Count(IsDairy) < 2 ? [food] : parts.Select(p => new LineFood(p, p));
     }
 
     /// <summary>
@@ -102,6 +137,17 @@ public sealed partial class KnowledgeBase
     /// <summary>A bracket with one name in it: no list, no amount and no word that joins a food.</summary>
     [GeneratedRegex(@"(?<front>[^,;()]*\p{L})\s*\((?<name>(?:(?!(?<!\p{L})(?:mit|und|plus|sowie|dazu|samt|in|auf|gefüllt|belegt|für|zum|zur)(?!\p{L}))[^(),;&+\d])+)\)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex OtherNameInBracket();
+
+    /// <summary>"Sahne-Joghurt", "Butter-Käse", "Mozzarella-Käse"; "Gorgonzola-Sahne" and "Butter-Camembert" are two foods.</summary>
+    [GeneratedRegex(@"^(?:(?:milch|vollmilch|buttermilch|rahm|sahne|butter)-(?:milch|joghurt|jogurt|quark|eis|frischkäse|käse)|.+-käse)$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex MadeWithOrKindOf();
+
+    [GeneratedRegex(@"^(?:dazu|und|mit|plus|sowie|samt)\s+", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex JoinInFront();
+
+    /// <summary>"Butter für 1 Käsekuchen", "Quark für 2 kleine Quiches": what the food is for does not lie next to it.</summary>
+    [GeneratedRegex(@"(?<!\p{L})fürs?\s+(?:(?!(?<!\p{L})(?:mit|und|plus|sowie|dazu|samt|in|auf|oder)(?!\p{L}))(?:[^,;()+&/]|[,/](?=\d)))+", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex ForWhat();
 
     [GeneratedRegex(@"(?<!\p{L})(?:z\.?\s?B\.?|zum\s+Beispiel|etwa|beispielsweise)\s+(?:mit|in|auf)(?!\p{L})", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex ExampleOnTop();

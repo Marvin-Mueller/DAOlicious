@@ -173,6 +173,12 @@ public class MilkFreeCheeseSwapTests
     [InlineData("käse", "Käse, z. B. mit Camembert")]
     [InlineData("käse", "Käse, dazu Gorgonzola")]
     [InlineData("camembert", "Camembert (Brie, Gorgonzola)")]
+    [InlineData("raclettekäse; dazu halloumi", "Raclettekäse; dazu Halloumi")]
+    [InlineData("raclette; ghee", "Raclette; Ghee")]
+    [InlineData("butter-camembert", "Butter-Camembert")]
+    [InlineData("gorgonzola-mascarpone", "Gorgonzola-Mascarpone")]
+    [InlineData("gorgonzola-sahne", "Gorgonzola-Sahne")]
+    [InlineData("butter für 1 käsekuchen und sahne", "Butter für 1 Käsekuchen und Sahne")]
     public void Swap_LeavesTheMilk_OfTheOtherFoodInTheLine(string name, string line) =>
         Assert.All(Contexts, context => Assert.DoesNotContain(
             Kb.FindAll(name, line, context), s => !s.LabelCheck && s.Fixes?.Traits.HasFlag(FoodTraits.Milk) == true));
@@ -198,6 +204,44 @@ public class MilkFreeCheeseSwapTests
         Assert.Contains(
             Contexts.SelectMany(context => Kb.FindAll(name, line, context)),
             s => s.ToDisplay == expected && s.Fixes is { Lactose: true, Brings: null } fixes && fixes.Traits.HasFlag(FoodTraits.Milk));
+
+    [Theory]
+    [InlineData("käse: raclette und camembert", "Käse: Raclette und Camembert")]
+    [InlineData("käse: raclette", "Käse: Raclette, Camembert, Gorgonzola")]
+    [InlineData("käse", "Käse: Raclette, Camembert, Gorgonzola")]
+    public void SwapForOneKind_LeavesTheMilkOfTheOtherKinds_PlantCheeseSettlesAll(string name, string line)
+    {
+        var swaps = Contexts.SelectMany(context => Kb.FindAll(name, line, context))
+            .Where(s => !s.LabelCheck && s.Fixes?.Traits.HasFlag(FoodTraits.Milk) == true)
+            .Select(s => s.ToDisplay).Distinct();
+
+        Assert.Equal(["Pflanzlicher Reibkäse"], swaps);
+    }
+
+    /// <summary>What the food is for and how much fat it has are no further foods, in any spelling of the line.</summary>
+    [Theory]
+    [InlineData("butter für 1 kuchen", "100 g Butter für 1 Kuchen", "butter")]
+    [InlineData("butter für 12 muffins", "Butter für 12 Muffins", "butter")]
+    [InlineData("quark für 1 käsekuchen", "200 g Quark für 1 Käsekuchen", "quark")]
+    [InlineData("butter", "Butter für 1/2 Käsekuchen", "butter")]
+    [InlineData("milch", "500 ml Milch (3,5 % Fett)", "milch")]
+    [InlineData("milch", "500 ml Milch, 3,5 % Fett", "milch")]
+    [InlineData("magerquark", "500 g Magerquark, 0,2 % Fett", "quark")]
+    [InlineData("skyr", "200 g Skyr (0,2 % Fett)", "skyr")]
+    [InlineData("camembert", "200 g Camembert (45 % Fett i. Tr.)", "camembert")]
+    [InlineData("halloumi", "Halloumi, 43 % Fett", "halloumi")]
+    [InlineData("sahne-joghurt", "Sahne-Joghurt", "joghurt")]
+    [InlineData("camembert-käse", "Camembert-Käse", "camembert")]
+    public void Swap_KeepsSettlingTheMilk_NextToWhatIsNoFurtherFood(string name, string line, string plain)
+    {
+        var expected = MilkFree(plain, CookingContext.Any).Select(s => s.ToDisplay).ToList();
+        var actual = Kb.FindAll(name, line, CookingContext.Any)
+            .Where(s => s.Fixes is { Lactose: true, Brings: null } fixes && fixes.Traits.HasFlag(FoodTraits.Milk))
+            .Select(s => s.ToDisplay).ToList();
+
+        Assert.NotEmpty(expected);
+        Assert.Subset(actual.ToHashSet(), expected.ToHashSet());
+    }
 
     [Fact]
     public void VegetarianHardCheese_KeepsThePlantGratedCheese_InABake() =>

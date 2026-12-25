@@ -90,7 +90,7 @@ public sealed partial class KnowledgeBase
             .Where(x => x.Lactose > LactoseLoad.None && !IsLactoseFreeInLine(x.Food.Name, line))
             .ToList();
         var left = dairy
-            .Where(x => !SingleSubstitutions(x.Food.Name, x.Food.Text, context).Any(s => s.Fixes is { Lactose: true }))
+            .Where(x => !SingleSubstitutions(x.Food.Name, x.Food.Text, context, alone: true).Any(s => s.Fixes is { Lactose: true }))
             .Select(x => x.Lactose)
             .DefaultIfEmpty(LactoseLoad.None)
             .Max();
