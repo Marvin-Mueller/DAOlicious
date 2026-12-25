@@ -82,6 +82,8 @@ and that is often lacking in histamine intolerance, where the project started.
   sheet on the phone (on the iPhone also for screenshots, through a Shortcut), and a browser extension for Chefkoch and Swiss portals.
 - **New finds.** At night the app can look for recipes on portals that do not forbid automated
   reading, and shows up to three that suit everyone (off by default, `Daolicious:Ingest:DiscoverRecipes`).
+  A portal whose terms leave only private use open or that has none (Migusto, Swissmilk) is read only when the installation names it
+  (`Daolicious:Ingest:HouseholdOnlyPortals`) and a single household uses the app.
 - **Your collection.** Search while typing, filters, categories, favourites, notes,
   your own photos and videos, your own recipes, editing with re-rating. Photo shelves on
   top (fits today, quick, in season, cooked lately) and categories as photo tiles. "I still have"
@@ -104,7 +106,8 @@ and that is often lacking in histamine intolerance, where the project started.
   world map fills in with what you have cooked.
 - **Shopping list** that lists the substitute instead of the original, sorted by store
   department and in the order you walk each store (learnt from how you tick things off,
-  offline too), shared live with the household, sent to Bring! if you like, with your
+  offline too) and there at once when you open the app in the shop, once the phone may use its
+  location (it stays on the phone), shared live with the household, sent to Bring! if you like, with your
   favourite markets (also your own shops that no chain search finds; several on one trip, each with its own section in its walking order, a suggested market per item from your own prices and products, the stops ordered by opening hours with one maps link through all of them, and what each market will cost), opening hours, the prices you paid (also read from a receipt's text, PDF or photo) and your usual product per item.
 - **At home**: after shopping, put the ticked-off items away with one tap; the Shopping
   tab then knows what is in the cupboard, how much is left and since when a pack is open.

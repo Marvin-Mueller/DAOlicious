@@ -1,0 +1,32 @@
+@inject AudienceResolver Audiences
+@* What there is to know about a market in its row: address and distance, opening hours. *@
+@if (MarketRow.MetaText(T, Market) is { Length: > 0 } meta)
+{
+    <span class="market__meta">@meta</span>
+}
+@if (MarketRow.StatusText(T, _status) is { } status)
+{
+    <span class="market__open">
+        <span class="market__hours market__hours--@(IsOpen(_status) ? "open" : "closed")"><Icon Name="clock" />@status</span>
+        @if (_status.State != OpeningState.AlwaysOpen)
+        {
+            <span class="market__hours-raw">@Market.OpeningHours</span>
+        }
+    </span>
+}
+else if (Market.OpeningHours.Length > 0)
+{
+    <span class="market__hours"><Icon Name="clock" />@Market.OpeningHours</span>
+}
+@code {
+    /// <summary>The market.</summary>
+    [Parameter, EditorRequired] public Market Market { get; set; } = default!;
+
+    private OpeningStatus _status = new(OpeningState.Unknown);
+
+    /// <inheritdoc />
+    protected override void OnParametersSet() =>
+        _status = OpeningStatus.Of(Market, Audiences.LocalNow());
+
+    private static bool IsOpen(OpeningStatus s) => s.State is OpeningState.AlwaysOpen or OpeningState.OpenUntil or OpeningState.ClosingSoon;
+}
