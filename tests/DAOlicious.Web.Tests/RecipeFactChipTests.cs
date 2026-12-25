@@ -22,6 +22,9 @@ public sealed class RecipeFactChipTests : IDisposable
         query.Setup("plain", plain);
         query.Setup("scored", plain with { Id = "scored", Scores = Scores });
         query.Setup("labelled", plain with { Id = "labelled", Scores = Scores, Nutrition = values });
+        var tooFew = new StoredNutrition(0m, [], [0], []);
+        query.Setup("uncounted", plain with { Id = "uncounted", Nutrition = tooFew });
+        query.Setup("no-servings", plain with { Id = "no-servings", Nutrition = values, Servings = null });
         _factory = new ProfileTestFactory(query, new ProfileStore(Path.Combine(_dir, "profiles.json")));
         _client = _factory.CreateClient();
     }
@@ -57,4 +60,22 @@ public sealed class RecipeFactChipTests : IDisposable
         Assert.Matches("<a class=\"recipe__meta nutri-chip\" href=\"[^\"]*/recipe/labelled#nutrition-heading\"", html);
         Assert.Contains("id=\"nutrition-heading\"", html, StringComparison.Ordinal);
     }
+
+    [Fact]
+    public async Task TooFewLinesCounted_TheSectionNamesThem()
+    {
+        var html = await Page("uncounted");
+
+        Assert.Contains("id=\"nutrition-heading\"", html, StringComparison.Ordinal);
+        Assert.Contains("zu wenig Angaben", html, StringComparison.Ordinal);
+        Assert.Contains("Menge oder Nährwerte fehlen bei: Reis.", html, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task WithoutServings_TheSectionSaysSo() =>
+        Assert.Contains("Die Anzahl Portionen fehlt.", await Page("no-servings"), StringComparison.Ordinal);
+
+    [Fact]
+    public async Task NeverComputed_NoSection() =>
+        Assert.DoesNotContain("id=\"nutrition-heading\"", await Page("plain"), StringComparison.Ordinal);
 }

@@ -15,7 +15,7 @@ public sealed class NutritionGoldenTests
     private const string Negligible = "negligible";
     private const string NotCounted = "not counted";
 
-    private static readonly NutritionKnowledge Knowledge = NutritionKnowledge.LoadDemo();
+    private static readonly NutritionKnowledge Knowledge = TestNutrition.AllFoods;
     private static readonly NutritionCalculator Calculator = new(Knowledge);
 
     public static TheoryData<string, string, string, string, string> GoldenLines()

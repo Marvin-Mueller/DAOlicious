@@ -133,6 +133,11 @@ public sealed class NutritionKnowledge
                 "always" => NutritionNegligible.Always,
                 _ => throw new InvalidOperationException($"Unknown negligible '{e.Negligible}' for '{e.Key}'."),
             })).ToList();
+        foreach (var (food, group) in mapping.Entries.Where(e => e is { Food: not null, Group: not null }).Select(e => (e.Food!, e.Group)))
+        {
+            groups[food] = ParseGroup(group, food);
+        }
+
         return new NutritionKnowledge(foods, groups, entries, table.Source ?? "unknown");
     }
 
@@ -143,13 +148,30 @@ public sealed class NutritionKnowledge
     /// ("mandelmehl"): it wins over a shorter compound head and leaves the line not counted.
     /// A multi-word name that matches nothing as a whole is tried by its last word when every
     /// word before it looks like an adjective ("weiche butter", "rote zwiebeln"); a
-    /// counter-entry for the whole name ("saure sahne") keeps a different food out.
+    /// counter-entry for the whole name ("gekochter reis") keeps a different food out, and so do
+    /// adjectives that make another food of it ("getrocknete aprikosen").
     /// </summary>
     public NutritionFoodEntry? Match(string canonicalName)
     {
         var name = Normalize(canonicalName);
-        return Longest(name) ?? (AdjectiveHead(name) is { } head ? Longest(head) : null);
+        if (Longest(name) is { } whole)
+        {
+            return whole;
+        }
+
+        var entry = AdjectiveHead(name) is { } head ? Longest(head) : null;
+        return entry is { Negligible: not NutritionNegligible.Always } && MakesAnotherFood(name) ? null : entry;
     }
+
+    /// <summary>
+    /// Beginnings of adjectives that change the values a lot: dried apricots have five times the
+    /// energy of fresh ones, vegan mince is no meat. Such a name needs its own entry.
+    /// </summary>
+    private static readonly string[] ChangingAdjectives =
+        ["getrocknet", "gedoerrt", "gekocht", "gegart", "geraeuchert", "eingelegt", "kandiert", "vegan", "vegetarisch", "pflanzlich", "fettarm", "fettreduziert", "entrahmt"];
+
+    private static bool MakesAnotherFood(string name) =>
+        name.Split(' ').Any(w => ChangingAdjectives.Any(a => w.StartsWith(a, StringComparison.Ordinal)));
 
     /// <summary>Adjective endings of German attributive adjectives ("weich-e", "gerieben-er").</summary>
     internal static readonly string[] AdjectiveEndings = ["e", "er", "es", "en", "em"];
@@ -207,7 +229,7 @@ public sealed class NutritionKnowledge
     private static bool Hits(string name, NutritionFoodEntry entry) =>
         name == entry.Key
         || (entry.Suffix && name.Length > entry.Key.Length && name.EndsWith(entry.Key, StringComparison.Ordinal)
-            && char.IsLetter(name[name.Length - entry.Key.Length - 1]));
+            && (char.IsLetter(name[name.Length - entry.Key.Length - 1]) || name[name.Length - entry.Key.Length - 1] == '-'));
 
     /// <summary>Values per 100 g of a food id, or null when the table lacks it.</summary>
     public Nutrients? Food(string? foodId) =>
@@ -218,8 +240,8 @@ public sealed class NutritionKnowledge
         foodId is not null && _groups.TryGetValue(foodId, out var g) ? g : FoodGroup.Other;
 
     /// <summary>
-    /// Group names of the table ("vegetable", "red-meat", …); a missing group is
-    /// <see cref="FoodGroup.Other"/>, an unknown one is an error in the table.
+    /// Group names ("vegetable", "red-meat", …) of the mapping, which win, or of the table (the BLS
+    /// table has none); a missing group is <see cref="FoodGroup.Other"/>, an unknown one an error.
     /// </summary>
     private static FoodGroup ParseGroup(string? name, string foodId)
     {
@@ -250,9 +272,12 @@ public sealed class NutritionKnowledge
     private static decimal? Value(IReadOnlyDictionary<string, decimal> map, string key) =>
         map.TryGetValue(key, out var value) ? value : null;
 
+    /// <summary>Labels in front of a food that leave its values as they are ("Bio-Zitrone", "TK-Erbsen").</summary>
+    private static readonly string[] Labels = ["bio", "tk"];
+
     /// <summary>
     /// Lower case, umlauts as ae/oe/ue, ß as ss, accents dropped, the word "laktosefrei…"
-    /// dropped (same values as the normal product), single spaces.
+    /// and the labels "bio" and "tk" (frozen) dropped (same values as the normal product), single spaces.
     /// </summary>
     public static string Normalize(string text)
     {
@@ -270,6 +295,7 @@ public sealed class NutritionKnowledge
                 'À' or 'Â' => builder.Append('a'),
                 'Î' or 'Ï' => builder.Append('i'),
                 'Ô' => builder.Append('o'),
+                'Û' => builder.Append('u'),
                 'Ç' => builder.Append('c'),
                 _ => builder.Append(char.ToLowerInvariant(c)),
             };
@@ -277,7 +303,8 @@ public sealed class NutritionKnowledge
 
         var words = builder.ToString()
             .Split(' ', StringSplitOptions.RemoveEmptyEntries)
-            .Where(w => !w.StartsWith("laktosefrei", StringComparison.Ordinal));
+            .Select(w => Labels.FirstOrDefault(l => w.StartsWith(l + "-", StringComparison.Ordinal)) is { } label ? w[(label.Length + 1)..] : w)
+            .Where(w => !w.StartsWith("laktosefrei", StringComparison.Ordinal) && !Labels.Contains(w, StringComparer.Ordinal));
         return string.Join(' ', words);
     }
 
@@ -300,6 +327,7 @@ public sealed class NutritionKnowledge
         string Key,
         string Mode,
         string? Food,
+        string? Group,
         IReadOnlyDictionary<string, decimal>? Units,
         decimal? Density,
         [property: JsonPropertyName("negligible")] string? Negligible);

@@ -128,4 +128,22 @@ public sealed class NutritionCalculatorTests
             Calculator.Calculate(lines, []).Lines.Select(l => l.Values),
             Calculator.Calculate(lines, []).Lines.Select(l => l.Values));
     }
+
+    [Theory]
+    [InlineData("4 Blätter Sahne", null)]
+    [InlineData("3 kleine Streifen Kartoffel", null)]
+    [InlineData("2 Paar Kartoffeln", null)]
+    public void PartOfAFood_IsNotCountedAsWholePieces(string raw, string? unit)
+    {
+        Assert.Equal([0], Calculator.Calculate([new("kartoffel", 4, unit, raw)], []).Skipped);
+        Assert.Empty(Calculator.Calculate([new("kartoffel", 4, unit, "4 Kartoffeln, in Streifen")], []).Skipped);
+    }
+
+    [Theory]
+    [InlineData(1, "l", "1 l Rapsöl zum Ausbacken", false)]
+    [InlineData(500, "ml", "500 ml Öl zum Braten und Frittieren", false)]
+    [InlineData(2, "EL", "2 EL Rapsöl zum Ausbacken", true)]
+    [InlineData(500, "ml", "500 ml Rapsöl", true)]
+    public void FryingBath_IsNotCounted_ASpoonForThePanIs(int amount, string unit, string raw, bool counted) =>
+        Assert.Equal(counted ? 1 : 0, Calculator.Calculate([new("rapsöl", amount, unit, raw)], []).Lines.Count);
 }

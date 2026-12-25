@@ -54,7 +54,12 @@ Three forces shape it:
    negligible. Negligible (`negligible`) are only seasonings without an amount or "nach
    Geschmack", a pinch, and water; they are listed but never lower coverage. The runtime
    shows values with "≈" only when every non-negligible line is counted (coverage 1), a
-   "rough estimate" naming the not-counted lines from 0.8, and nothing below.
+   "rough estimate" naming the not-counted lines from 0.8, and no values below.
+   *Amended 2026-12-25:* below 0.8, or without servings, the section stays and names what is
+   missing; an absent section looked like a broken setting. Dried spices and leavening are
+   always negligible. A line that is a part of a food the parser has no unit for ("4 Blätter
+   Eisbergsalat") and fat for deep-frying from 100 g on are not counted: a wrong value is worse
+   than a missing one.
 5. **Runtime only sums and divides.** A pure function in `DAOlicious.Domain`
    (`NutritionSummary`) takes the stored lines, the candidate the evaluation already picked
    per flag for the chosen party (`RecipeEvaluation`, the same choice the ingredient list
@@ -80,6 +85,9 @@ Three forces shape it:
    ingest (`DAOlicious.Ingest.Cli` with `DAOlicious.Knowledge`); Python only hands over
    amount and unit, which it already parses. An LLM may only suggest a mapping at ingest,
    stored as uncertain; never at runtime.
+   *Amended 2026-12-25:* the mapping names foods by their BLS 4.0 code and carries their food
+   group, because the BLS table has none. The codes and groups are ours to publish here, the
+   values stay in the private table.
 8. **Diary keeps a snapshot.** A meal logged in the diary stores the values of the eaten
    portion at that moment on the `DiaryEntry` ([ADR 0025](0025-food-diary.md)), so day totals
    and the doctor report do not change when a recipe is re-rated, edited or deleted.

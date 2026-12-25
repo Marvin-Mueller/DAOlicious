@@ -1,9 +1,14 @@
+using System.Text.RegularExpressions;
 using DAOlicious.Domain;
 
 namespace DAOlicious.Knowledge;
 
-/// <summary>One ingredient line as the ingest hands it over (amount and unit already parsed).</summary>
-public sealed record NutritionInputLine(string CanonicalName, decimal? Amount, string? Unit);
+/// <summary>
+/// One ingredient line as the ingest hands it over (amount and unit already parsed).
+/// <paramref name="Raw"/> is the line as written: it tells a part of a food and a frying bath from
+/// an amount that is eaten.
+/// </summary>
+public sealed record NutritionInputLine(string CanonicalName, decimal? Amount, string? Unit, string? Raw = null);
 
 /// <summary>
 /// A counted line: grams and values for the recipe's own servings. A flagged line also names
@@ -32,8 +37,11 @@ public sealed record RecipeNutrition(
 /// deterministic: same lines, same table, same result. Nothing is guessed: a line without a
 /// food or without convertible grams is "not counted" (<see cref="RecipeNutrition.Skipped"/>).
 /// </summary>
-public sealed class NutritionCalculator(NutritionKnowledge knowledge)
+public sealed partial class NutritionCalculator(NutritionKnowledge knowledge)
 {
+    /// <summary>From this weight on, fat "for deep-frying" is a bath that mostly stays in the pot.</summary>
+    private const decimal FryingBathGrams = 100m;
+
     /// <summary>Computes the values for <paramref name="lines"/> and the flags the scorer collected.</summary>
     /// <param name="lines">All ingredient lines, in recipe order.</param>
     /// <param name="flags">The flags of these lines (one per flagged line, in line order, as <see cref="RecipeScorer.CollectFlags"/> returns them).</param>
@@ -58,7 +66,7 @@ public sealed class NutritionCalculator(NutritionKnowledge knowledge)
             }
 
             var food = entry is null ? null : knowledge.Food(entry.Food);
-            var grams = entry is null ? null : NutritionKnowledge.Grams(entry, line.Amount, line.Unit);
+            var grams = entry is null ? null : EatenGrams(entry, line);
             if (food is null || grams is not { } g)
             {
                 skipped.Add(i);
@@ -80,6 +88,26 @@ public sealed class NutritionCalculator(NutritionKnowledge knowledge)
         var scores = skipped.Count == 0 ? NutritionScoring.Score(counted, groups, flags) : null;
         return new RecipeNutrition(coverage, counted, skipped, negligible, scores);
     }
+
+    /// <summary>
+    /// Grams of the line, or null when they would be wrong rather than unknown: "4 Blätter
+    /// Eisbergsalat" are not four heads, and a litre of oil for deep-frying is not eaten.
+    /// </summary>
+    private static decimal? EatenGrams(NutritionFoodEntry entry, NutritionInputLine line)
+    {
+        var raw = line.Raw ?? string.Empty;
+        var grams = NutritionKnowledge.Grams(entry, line.Amount, line.Unit);
+        var partOfAFood = string.IsNullOrEmpty(line.Unit) && PartOfAFood().IsMatch(raw);
+        var fryingBath = grams >= FryingBathGrams && DeepFrying().IsMatch(raw);
+        return partOfAFood || fryingBath ? null : grams;
+    }
+
+    /// <summary>A counted part or group of a food the parser has no unit for ("4 Blätter", "3 kleine Röschen", "4 Paar").</summary>
+    [GeneratedRegex(@"^[\d\s.,/½¼¾⅓⅔–-]+(?:(?:kleine|gro(?:ß|ss)e|dünne|dicke|frische)[rns]?\s+)?(?:Bl(?:att|ätter|ättchen)|Streifen|Röschen|Ecken?|Würfel|Spalten?|Schnitze?|Viertel|Achtel|Ringe?|Tropfen|Paar|Portion(?:en)?)\s", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex PartOfAFood();
+
+    [GeneratedRegex(@"\b(?:zum|fürs?)\s+(?:\p{L}+\s+(?:und|oder)\s+)?(?:Frittieren|Fritieren|Ausbacken|Ausbraten)\b|\bFritt?ier(?:öl|fett)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex DeepFrying();
 
     /// <summary>
     /// Pinches are negligible; so are entries marked "always" (pepper, water) and those marked
