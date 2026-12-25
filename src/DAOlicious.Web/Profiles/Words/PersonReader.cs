@@ -261,8 +261,11 @@ internal sealed partial class PersonReader
 
         return 0;
 
-        bool IsVerb(int at) => at < tokens.Count
-            && _words.TalkOf(tokens[at].Key) is Talk.Verb or Talk.Tolerate or Talk.Positive or Talk.Modal or Talk.Dislike or Talk.Avoid or Talk.Reacts;
+        bool IsVerb(int at)
+        {
+            return at < tokens.Count
+                && _words.TalkOf(tokens[at].Key) is Talk.Verb or Talk.Tolerate or Talk.Positive or Talk.Modal or Talk.Dislike or Talk.Avoid or Talk.Reacts;
+        }
     }
 
     private static bool IsBeforeColon(string text, Token token) => token.End < text.Length && text[token.End] == ':';
