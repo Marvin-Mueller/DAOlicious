@@ -42,7 +42,7 @@ public sealed class NewPersonTests : ProfileHostTestBase
     {
         Assert.Equal("/profile?saved=1", await SaveAsync("Ria", new KeyValuePair<string, string>("unrestricted", "true")));
 
-        Assert.False(Assert.Single(People.GetAll(), p => p.Name == "Ria").Settings.HasRestrictions);
+        Assert.False(Assert.Single(People.GetAll(), p => p.Name == "Ria").Settings.HasRestrictions());
     }
 
     [Fact]

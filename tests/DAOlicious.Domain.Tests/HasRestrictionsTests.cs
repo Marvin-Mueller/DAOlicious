@@ -15,13 +15,13 @@ public class HasRestrictionsTests
                 Nothing with { Diet = Diet.Vegetarian, AllowAnimalRennet = true },
                 Nothing with { NotTolerated = ["knoblauch"] },
             ],
-            settings => Assert.True(settings.HasRestrictions));
+            settings => Assert.True(settings.HasRestrictions()));
 
     [Fact]
     public void NothingChosen_AndToleratedFoods_AreNone()
     {
-        Assert.False(Nothing.HasRestrictions);
-        Assert.False((Nothing with { NotTolerated = [], Tolerated = ["tomate"] }).HasRestrictions);
+        Assert.False(Nothing.HasRestrictions());
+        Assert.False((Nothing with { NotTolerated = [], Tolerated = ["tomate"] }).HasRestrictions());
     }
 
     [Fact]

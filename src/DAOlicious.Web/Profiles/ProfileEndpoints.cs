@@ -124,7 +124,7 @@ public static class ProfileEndpoints
             };
             if (IsChecked(form, Components.Pages.PersonSettings.AskedKey)
                 && !IsChecked(form, Components.Pages.PersonSettings.UnrestrictedKey)
-                && !settings.HasRestrictions)
+                && !settings.HasRestrictions())
             {
                 return Results.LocalRedirect(Components.Pages.PersonSettings.AskAgainUrl(
                     form["name"].ToString(),

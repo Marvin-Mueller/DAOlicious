@@ -124,6 +124,6 @@ public sealed record IntoleranceSettings(
     public static readonly IntoleranceSettings Unrestricted = Default with { HistamineActive = false, LactoseActive = false };
 
     /// <summary>Whether anything is set that can speak against a food; what the person tolerates only lifts a load.</summary>
-    public bool HasRestrictions =>
+    public bool HasRestrictions() =>
         HistamineActive || LactoseActive || EffectiveAvoid != FoodTraits.None || NotTolerated is { Count: > 0 };
 }

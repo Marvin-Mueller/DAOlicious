@@ -79,7 +79,7 @@ else
         @* Background to what they avoid (ADR 0041), after the form so a tap never drops unsaved
            changes; from the saved settings. *@
         <ArticleLinks Topics="@DAOlicious.Web.Articles.ArticleTopics.ForSettings([_person.Settings])" Class="person-form__articles" />
-        @if (_person.Settings.HasRestrictions)
+        @if (_person.Settings.HasRestrictions())
         {
             <a href="@FoodOverviewPage.Url(_person.Id)" class="row row--compact person-form__card" data-tour="person-foods">
                 <span class="row__body"><span class="row__title">@T["Foods.Title", _person.Name]</span></span>
