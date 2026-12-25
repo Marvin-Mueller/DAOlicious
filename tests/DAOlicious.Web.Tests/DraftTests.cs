@@ -201,6 +201,13 @@ public sealed class DraftEndpointsTests
     public void Prefill_RecipePage_GoesToLinkField() =>
         Assert.Equal("/import?url=https%3A%2F%2Fa.ch%2Fr", DraftEndpoints.PrefillAddress(Input("https://a.ch/r", null)));
 
+    [Theory]
+    [InlineData("Schau (https://a.ch/r)!")]
+    [InlineData("“https://a.ch/r”")]
+    [InlineData("Kennst du „https://a.ch/r“?")]
+    public void Prefill_LinkInASentence_DropsThePunctuationAroundIt(string text) =>
+        Assert.Equal("/import?url=https%3A%2F%2Fa.ch%2Fr", DraftEndpoints.PrefillAddress(Input(null, text)));
+
     [Fact]
     public void Prefill_Post_OpensTextWithLink() =>
         Assert.Equal(

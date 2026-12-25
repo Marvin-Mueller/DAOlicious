@@ -30,6 +30,9 @@ public sealed partial class FailSafeRecipeQuery(IRecipeQuery inner, ILogger logg
     public IReadOnlyList<string> IngredientNames(int max = 800) => Guard(() => inner.IngredientNames(max), []);
 
     /// <inheritdoc/>
+    public bool IsShared(string id) => Guard(() => inner.IsShared(id), false);
+
+    /// <inheritdoc/>
     public IReadOnlyList<StoredVariant> Variants(string recipeId) => Guard(() => inner.Variants(recipeId), []);
 
     /// <inheritdoc/>

@@ -27,7 +27,7 @@ _VEGETABLE = (
 # In front of "eingelegt" only these pickle; in milk, buttermilk or water a vegetable is soaked.
 _MEDIUM = (
     r"(?:(?:[^\W\d_]+e[mr]|etwas|viel|wenig)\s+)*"
-    r"(?:[\w-]*(?:essig|essigsud|(?:ö|oe)l|lake|salz|salzwasser)|marinade|sud)"
+    r"(?:[\w-]*(?:essig(?:essenz|sud)?|(?:ö|oe)l|lake|salz|salzwasser)|marinade|sud)"
 )
 _BESIDE = r"(?:zucker|wasser|dill|senf|kr(?:ä|ae)utern?|gew(?:ü|ue)rzen?)"
 _IN_MEDIUM = (
