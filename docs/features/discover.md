@@ -24,5 +24,7 @@ that suit the people of "Today for". Which portals are read, and why only those:
 5. **A tap** posts the find's id; the server takes the address from its own row, starts the normal
    import and opens the recipe.
 
+Whether the search reached the portal: `discover` in [`/ops/status`](../automation/operations.md#reading-the-status-agents).
+
 Not done on purpose: no picture (it belongs to the portal), no "not interested" button (a find
 leaves by itself after a week), no push.

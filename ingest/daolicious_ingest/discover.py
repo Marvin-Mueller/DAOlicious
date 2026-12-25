@@ -24,6 +24,7 @@ import argparse
 import random
 import re
 import sqlite3
+import sys
 import time
 import urllib.robotparser
 from collections.abc import Callable
@@ -266,10 +267,14 @@ def main() -> None:
     try:
         create_schema(conn)
         conn.commit()
-        found = discover(conn, args.day.isoformat())
+        day = args.day.isoformat()
+        found = discover(conn, day)
+        read = _read_today(conn, day)
+    except OSError as exc:  # one line instead of a stack trace: /ops/status shows it
+        sys.exit(f"Portal out of reach: {exc!r}")
     finally:
         conn.close()
-    print(f"Discovered: {found}")
+    print(f"Discovered: {found}, pages read today: {read}")
 
 
 if __name__ == "__main__":

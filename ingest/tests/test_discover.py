@@ -216,6 +216,22 @@ def test_a_dropped_connection_is_tried_again(conn):
     assert web.waits == [10.0] * 4
 
 
+def test_the_program_says_what_it_did_or_what_failed(monkeypatch, tmp_path, capsys):
+    monkeypatch.setattr(
+        "sys.argv", ["discover", "--db", str(tmp_path / "recipes.db"), "--day", DAY]
+    )
+    monkeypatch.setattr(module, "discover", lambda _conn, _day: 0)
+    module.main()
+    assert capsys.readouterr().out == "Discovered: 0, pages read today: 0\n"
+
+    def offline(_conn: sqlite3.Connection, _day: str) -> int:
+        raise TimeoutError("handshake")
+
+    monkeypatch.setattr(module, "discover", offline)
+    with pytest.raises(SystemExit, match=r"out of reach: TimeoutError\('handshake'\)"):
+        module.main()
+
+
 def test_a_forbidden_sitemap_is_not_read(conn):
     web = Web(1, robots="User-agent: *\nDisallow: /\n")
 

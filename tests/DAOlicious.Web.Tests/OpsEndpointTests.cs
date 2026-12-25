@@ -297,6 +297,18 @@ public sealed class OpsEndpointTests : IDisposable
     }
 
     [Fact]
+    public async Task StatusNamesTheSearchForRecipes_AlsoBeforeTheFirst()
+    {
+        await using var factory = new OpsFactory(DbPath);
+        using var client = Authorized(factory);
+
+        using var doc = JsonDocument.Parse(await client.GetStringAsync(new Uri("/ops/status", UriKind.Relative)));
+        var discover = doc.RootElement.GetProperty("discover");
+        Assert.Equal(JsonValueKind.Null, discover.GetProperty("state").ValueKind);
+        Assert.Equal(0, discover.GetProperty("finds").GetInt32());
+    }
+
+    [Fact]
     public async Task StatusShowsTheKnowledgeCoverageOnceTheIngestWroteIt()
     {
         await using var factory = new OpsFactory(DbPath);

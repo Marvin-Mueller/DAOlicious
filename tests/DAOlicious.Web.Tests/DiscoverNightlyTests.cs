@@ -2,6 +2,7 @@ using DAOlicious.Data;
 using DAOlicious.Domain;
 using DAOlicious.Web.Import;
 using DAOlicious.Web.Localization;
+using DAOlicious.Web.Operations;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
@@ -144,6 +145,22 @@ public sealed class DiscoverNightlyTests : IDisposable
     }
 
     [Fact]
+    public void TheStatus_SaysHowTheLastSearchWent()
+    {
+        var find = new Discovery("f1", "https://example.org/1", "Portal", "Suppe", null, [], [], new DateOnly(2026, 12, 23));
+        var job = _jobs.EnqueueDiscover(new DateOnly(2026, 12, 24));
+        _ = _jobs.MarkRunning(job.Id);
+        Assert.Equal(
+            new DiscoverStatus(_clock.GetUtcNow(), "Running", null, 1, find.FoundOn), DiscoverStatus.Read(_jobs, new Stored([find])));
+
+        _jobs.Complete(job.Id, ImportOutcome.Failed(new TextRef("Import.Error.Process", 1, "Portal out of reach")));
+
+        Assert.Equal(
+            new DiscoverStatus(_clock.GetUtcNow(), "Failed", "Import.Error.Process 1 Portal out of reach", 0, null),
+            DiscoverStatus.Read(_jobs, new Stored([])));
+    }
+
+    [Fact]
     public void TheProcess_GetsTheDayAsIsoDate()
     {
         Assert.Equal(
@@ -160,6 +177,11 @@ public sealed class DiscoverNightlyTests : IDisposable
         return new DiscoverNightly(
             _jobs, provider.GetRequiredService<IServiceScopeFactory>(), Options.Create(new RecipeImportOptions()),
             _clock, Zone, NullLogger<DiscoverNightly>.Instance);
+    }
+
+    private sealed class Stored(IReadOnlyList<Discovery> finds) : IDiscoveries
+    {
+        public IReadOnlyList<Discovery> All() => finds;
     }
 
     private sealed class ListQuery(int count) : IRecipeQuery
