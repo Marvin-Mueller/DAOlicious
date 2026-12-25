@@ -6,7 +6,8 @@
 // The image never leaves the phone: only the number goes into the form, which is submitted
 // like a typed one. The stream stops when the sheet closes, the page hides or a code is sent;
 // it goes on when the code could not be sent (no connection).
-// Without a camera (denied, none, insecure context) only the number field shows.
+// The camera area never disappears: without a picture it shows why (ScanCamera.razor, `data-state`).
+// After a refusal the page does not ask again by itself; a tap on the button does.
 (() => {
     const formats = ['ean_13', 'ean_8', 'upc_a', 'upc_e'];
     const zxingFormats = ['EAN13', 'EAN8', 'UPCA', 'UPCE'];
@@ -19,6 +20,25 @@
     // fires both `toggle` and `enhancedload`, so two starts overlap).
     let generation = 0;
     let startingFor = null;
+    // Asked, but no picture yet: from then on a button offers to ask again. A question of the phone
+    // may still be open, and the picture replaces the button whenever it comes.
+    const patienceMs = 4000;
+    let patience = null;
+    // What the area showed last: a re-render puts the server's "waiting" back.
+    let shown = 'waiting';
+    const troubles = ['refused', 'blocked', 'none', 'failed'];
+    // Nobody reads and answers a question this fast: the browser refused without asking.
+    const answerMs = 500;
+    const refusedKey = 'dao-camera-refused';
+    const wasRefused = () => { try { return localStorage.getItem(refusedKey) !== null; } catch { return false; } };
+    const keepRefusal = refused => {
+        try { if (refused) localStorage.setItem(refusedKey, '1'); else localStorage.removeItem(refusedKey); } catch { /* asks again next time */ }
+    };
+    // Allowed meanwhile in the settings: no question would come.
+    const isAllowed = async () => {
+        try { return (await navigator.permissions.query({ name: 'camera' })).state === 'granted'; } catch { return false; }
+    };
+    const apple = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
     // Codes the camera has read and tried, each with the number of frames since it was last seen.
     // A code that could not be sent is still in the picture: it must not be tried again with every
     // frame, only once the connection is back or the package was gone for a moment (about 2 s;
@@ -58,7 +78,9 @@
 
     const stop = () => {
         generation++;
+        startingFor = null; // the start that lost may still wait for the camera; the next must not wait for it
         clearTimeout(timer);
+        clearTimeout(patience);
         timer = null;
         stream?.getTracks().forEach(t => t.stop());
         stream = null;
@@ -158,7 +180,7 @@
         const caps = track.getCapabilities?.() ?? {};
         if (!torch || !caps.torch) return;
         torch.hidden = false;
-        torch.setAttribute('aria-pressed', 'false'); // a new stream starts with the light off
+        torch.setAttribute('aria-pressed', String(track.getSettings?.().torch === true));
         torch.onclick = async () => {
             const on = torch.getAttribute('aria-pressed') !== 'true';
             try {
@@ -181,47 +203,85 @@
     const showConnection = () =>
         sheet()?.querySelector('[data-scan-offline]')?.toggleAttribute('hidden', navigator.onLine);
 
-    const start = async el => {
+    const show = (el, state) => {
+        shown = state;
+        const view = el.querySelector('[data-scan-view]');
+        if (!view) return;
+        view.dataset.state = state;
+        view.querySelector('[data-scan-nocam]')?.toggleAttribute('hidden', !troubles.includes(state));
+        view.querySelector('[data-scan-apple]')?.toggleAttribute('hidden', !apple());
+        view.querySelector('[data-scan-browser]')?.toggleAttribute('hidden', apple());
+    };
+
+    const troubleOf = (error, asked, tapped) => {
+        if (error?.name === 'NotFoundError') return 'none';
+        if (error?.name !== 'NotAllowedError') return 'failed';
+        if (asked) return 'refused';
+        return tapped || shown === 'blocked' ? 'blocked' : 'refused';
+    };
+
+    // `tapped`: the person asks for the camera. Then nothing may be awaited before getUserMedia,
+    // because Safari asks again after a refusal only within the tap itself.
+    const start = async (el, tapped = false) => {
         const view = el.querySelector('[data-scan-view]');
         const form = el.querySelector('[data-scan-form]');
-        const noCamera = el.querySelector('[data-scan-nocam]');
         showConnection();
         if (!view || !form) return;
         if (document.visibilityState === 'hidden') return; // `visibilitychange` starts it on return
         if (!navigator.mediaDevices?.getUserMedia || !window.isSecureContext) {
-            if (noCamera) noCamera.hidden = false;
+            show(el, 'none');
             return;
         }
         let video = view.querySelector('video');
-        // Already live in this very sheet, or already starting for it: nothing to do.
-        if ((stream && video.srcObject === stream) || startingFor === video) return;
+        // Already live: a re-render only put the server's markup back.
+        if (stream && video.srcObject === stream) {
+            show(el, 'live');
+            setUpTorch(view, stream.getVideoTracks()[0]);
+            if (video.paused) video.play().catch(() => { /* the next opening starts it anew */ });
+            return;
+        }
+        if (startingFor === video && !tapped) { show(el, shown); return; }
+        if (!tapped && wasRefused()) {
+            show(el, shown === 'blocked' ? shown : 'refused');
+            const before = generation;
+            if (!await isAllowed() || before !== generation || !isShown(el)) return;
+        }
         stop();
         video = ownVideo(video);
         const mine = generation;
         const lost = () => mine !== generation || !isShown(el);
         startingFor = video;
+        show(el, !tapped && troubles.includes(shown) ? shown : 'waiting');
+        patience = setTimeout(() => { if (startingFor === video && shown === 'waiting') show(el, 'idle'); }, patienceMs);
+        const askedAt = performance.now();
         let own = null;
         try {
             own = await navigator.mediaDevices.getUserMedia({ video: wishes(el), audio: false });
             if (lost()) { own.getTracks().forEach(t => t.stop()); return; }
+            keepRefusal(false);
             stream = own;
             video.srcObject = stream;
             await video.play();
             if (lost()) return;
-            view.hidden = false;
-            if (noCamera) noCamera.hidden = true;
+            clearTimeout(patience);
+            show(el, 'live');
             setUpTorch(view, stream.getVideoTracks()[0]);
-            detect ??= await makeDetector();
-            if (lost()) return;
-            scanLoop(video, form, mine);
-        } catch {
+        } catch (error) {
             if (mine !== generation) { own?.getTracks().forEach(t => t.stop()); return; }
             stop();
-            view.hidden = true;
-            if (noCamera) noCamera.hidden = false;
+            const asked = performance.now() - askedAt > answerMs;
+            show(el, own ? 'failed' : troubleOf(error, asked, tapped));
+            if (shown === 'refused' && asked) keepRefusal(true);
+            // The tapped button was hidden meanwhile and lost the focus.
+            if (tapped && document.activeElement === document.body) {
+                [...view.querySelectorAll('[data-scan-ask]')].find(b => b.checkVisibility())?.focus({ preventScroll: true });
+            }
+            return;
         } finally {
             if (startingFor === video) startingFor = null;
         }
+        try { detect ??= await makeDetector(); } catch { return; } // the picture still takes photos
+        if (!lost()) scanLoop(video, form, mine);
     };
 
     // The open sheet on its camera step, if there is one.
@@ -268,6 +328,11 @@
     window.addEventListener('dao:failed', () => {
         const el = openCameraSheet();
         if (el) start(el);
+    });
+    document.addEventListener('click', e => {
+        if (!(e.target instanceof Element) || !e.target.closest('[data-scan-ask]')) return;
+        const el = openCameraSheet();
+        if (el) start(el, true);
     });
     window.addEventListener('offline', showConnection);
     window.addEventListener('online', () => { tried.clear(); showConnection(); });
