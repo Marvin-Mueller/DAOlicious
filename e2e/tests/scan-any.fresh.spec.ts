@@ -16,7 +16,7 @@ test('Scan: one tap opens the camera, its picture becomes a recipe to check, and
   await page.goto('/week');
   await page.getByRole('link', { name: 'Hinzufügen oder scannen' }).click();
   await expect(page).toHaveURL(/\/scan$/);
-  await expect(page.locator('[data-scan-view]')).toBeVisible();
+  await expect(page.locator('[data-scan-view][data-state="live"]')).toBeVisible();
   await expectNoHorizontalScroll(page);
 
   await page.getByRole('button', { name: 'Foto machen' }).click();
