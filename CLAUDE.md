@@ -133,6 +133,16 @@ Agents plan, build, review and merge on their own within fixed guardrails (since
 Process, labels, guardrails and the pause switch: `docs/automation/`.
 Branches with the prefix `auto/` belong to the automation.
 
+**Handing a pull request over** (a thread the maintainer started, branch `claude/…`): once it is
+ready, local checks green and `master` merged in, take it out of draft (reviewers skip drafts:
+`docs/automation/developer.md`, section 5, step 2), set the labels `auto` and
+`auto:review-requested`, then start its review right away instead of leaving it to the hourly run:
+`docs/automation/developer.md`, section 6, step 1 (budget check, ledger entry, then the scheduled
+task "DAOlicious review agent"). The review stays independent: fire without text, never review
+your own PR. On `fire=no` or if firing is refused, leave it at the labels; the next review run
+takes it. Do not wait for CI before handing over, and push nothing while `auto:in-progress` is
+set. A verdict comment may not wake the thread: schedule a check after about 45 minutes.
+
 ## Current state
 
 Domain, knowledge base, SQLite runtime path, Blazor web app, Python ingest and the
