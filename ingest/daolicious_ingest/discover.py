@@ -6,16 +6,18 @@ compared at runtime from the stored flags, like for every recipe (ADR 0001).
 
 Rules (ADR 0094):
   - only portals whose terms do not forbid automated reading (``PORTALS``), robots.txt and
-    its crawl delay obeyed, a handful of pages per night and never a page twice;
+    its crawl delay obeyed, a handful of pages per portal and night and never a page twice;
+  - a portal whose terms leave only private use open is read when the app names it (``--also``);
+    its finds go as soon as it does not;
   - no recipe text is kept: title, address, time and the rating of the lines, never the
     lines as written, the steps or the picture. A tap imports the recipe as usual;
   - a find is dropped after ``KEEP_DAYS``.
 
 CLI::
 
-    python -m daolicious_ingest.discover --db data/recipes.db --day 2026-12-24
+    python -m daolicious_ingest.discover --db data/recipes.db --day 2026-12-24 --also Migusto
 
-A second run for the same day ends after one query, so the app may start it after every start.
+A second run for the same day ends after a few queries, so the app may start it after every start.
 """
 
 from __future__ import annotations
@@ -27,7 +29,7 @@ import sqlite3
 import sys
 import time
 import urllib.robotparser
-from collections.abc import Callable
+from collections.abc import Callable, Collection
 from dataclasses import dataclass
 from datetime import date, timedelta
 from typing import Any
@@ -39,7 +41,6 @@ from daolicious_ingest.recipe_build import build_recipe_dict
 from daolicious_ingest.score_bridge import score_recipes
 from daolicious_ingest.scrape_web import (
     USER_AGENT,
-    RecipeNotFoundError,
     fetch_bytes,
     recipe_id_for_url,
     scrape_web_recipe,
@@ -48,7 +49,7 @@ from daolicious_ingest.write_db import connect, create_schema
 
 _log = get_logger(__name__)
 
-#: Recipe pages read per night.
+#: Recipe pages read per portal and night.
 PAGES_PER_NIGHT = 6
 
 #: Days a find stays; a few nights without a fitting one still leave something to show.
@@ -74,9 +75,10 @@ _REFUSED = (401, 403)
 #: Refusals in a row that end a try: one can be a page for members, two mean the server.
 REFUSALS_IN_A_ROW = 2
 
-_DAY_KEY = "discover_day"
+#: ``ingest_meta`` key prefix: the last day this portal was done.
+_DAY_PREFIX = "discover_day:"
 #: ``ingest_meta`` key prefix: this page was asked for once and is never asked for again.
-#: The value is the day, with ``_REFUSED_MARK`` behind it when the portal refused the page.
+#: The value is the day and the portal, with ``_REFUSED_MARK`` behind it when it refused the page.
 _SEEN_PREFIX = "discover_seen:"
 _REFUSED_MARK = " refused"
 #: ``ingest_meta`` key prefix: the highest recipe number of a portal seen so far.
@@ -90,9 +92,11 @@ class Portal:
     name: str
     robots: str
     sitemap: str
-    #: Matches a recipe address (group 1) with the portal's running number (group 2,
-    #: higher = newer).
+    #: Matches a recipe address (group 1), with the portal's running number (group 2,
+    #: higher = newer) when the address has one. Without it every night is a draw.
     recipe: re.Pattern[str]
+    #: The terms forbid it for public and commercial purposes or there are none: read when named.
+    private_use_only: bool = False
 
 
 #: Portals whose terms were read and do not forbid automated reading; the reasons and
@@ -104,11 +108,27 @@ PORTALS = (
         sitemap="https://fooby.ch/sitemap.xml",
         recipe=re.compile(r"<loc>(https://fooby\.ch/de/rezepte/(\d+)/[a-z0-9-]+)</loc>"),
     ),
+    Portal(
+        name="Migusto",
+        robots="https://migusto.migros.ch/robots.txt",
+        sitemap="https://migusto.migros.ch/de/sitemap.xml",
+        recipe=re.compile(r"<loc>(https://migusto\.migros\.ch/de/rezepte/[a-z0-9-]+/(\d+))</loc>"),
+        private_use_only=True,
+    ),
+    Portal(
+        name="Swissmilk",
+        robots="https://www.swissmilk.ch/robots.txt",
+        sitemap="https://www.swissmilk.ch/de/sitemap.xml",
+        recipe=re.compile(
+            r"<loc>(https://www\.swissmilk\.ch/de/rezepte-kochideen/rezepte/[\w-]+/[a-z0-9-]+/)</loc>"
+        ),
+        private_use_only=True,
+    ),
 )
 
 
 class PortalError(Exception):
-    """The portal gave nothing to read tonight; the day stays open for another try."""
+    """A portal gave nothing to read tonight; its day stays open for another try."""
 
 
 Fetch = Callable[[str, int], str]
@@ -147,8 +167,15 @@ class Net:
 
 
 def recipe_addresses(portal: Portal, sitemap: str) -> dict[int, str]:
-    """The portal's recipe addresses by their running number."""
-    return {int(m.group(2)): m.group(1) for m in portal.recipe.finditer(sitemap)}
+    """The portal's recipe addresses by their running number.
+
+    Without one they count down from -1: never above the newest number, so never "new".
+    """
+    numbered = portal.recipe.groups > 1
+    return {
+        int(m.group(2)) if numbered else -place: m.group(1)
+        for place, m in enumerate(portal.recipe.finditer(sitemap), start=1)
+    }
 
 
 def pick(
@@ -196,9 +223,13 @@ def _pages(conn: sqlite3.Connection, mark: str) -> int:
     return int(row[0])
 
 
-def _read_today(conn: sqlite3.Connection, day: str) -> int:
-    """Pages read by all tries of *day* so far."""
-    return _pages(conn, day)
+def _read_today(conn: sqlite3.Connection, portal: Portal, day: str) -> int:
+    """Pages of *portal* read by all tries of *day* so far."""
+    return _pages(conn, f"{day} {portal.name}")
+
+
+def _refused_today(conn: sqlite3.Connection, portal: Portal, day: str) -> int:
+    return _pages(conn, f"{day} {portal.name}{_REFUSED_MARK}")
 
 
 def _read_portal(
@@ -209,8 +240,9 @@ def _read_portal(
     Every page is written before the next request: a run stopped halfway keeps its finds and
     asks no page twice, and the database is never locked for the app while the network is slow.
     """
-    left = PAGES_PER_NIGHT - _read_today(conn, day) - _pages(conn, day + _REFUSED_MARK)
-    if left <= 0 and _read_today(conn, day) == 0:
+    read = f"{day} {portal.name}"
+    left = PAGES_PER_NIGHT - _read_today(conn, portal, day) - _refused_today(conn, portal, day)
+    if left <= 0 and _read_today(conn, portal, day) == 0:
         raise PortalError("the portal refused every page today")
     newest = int(_meta(conn, _NEWEST_PREFIX + portal.name) or 0)
     robots = urllib.robotparser.RobotFileParser()
@@ -244,7 +276,7 @@ def _read_portal(
             if getattr(exc, "code", None) in _REFUSED:
                 failed = exc
                 refusals += 1
-                _set_meta(conn, _SEEN_PREFIX + recipe_id_for_url(url), day + _REFUSED_MARK)
+                _set_meta(conn, _SEEN_PREFIX + recipe_id_for_url(url), read + _REFUSED_MARK)
                 conn.commit()
                 if refusals == REFUSALS_IN_A_ROW:
                     break
@@ -253,31 +285,44 @@ def _read_portal(
                 failed = exc
                 continue
         refusals = 0
-        _set_meta(conn, _SEEN_PREFIX + recipe_id_for_url(url), day)
+        _set_meta(conn, _SEEN_PREFIX + recipe_id_for_url(url), read)
         conn.commit()
-    if failed is not None and _read_today(conn, day) == 0:
+    if _read_today(conn, portal, day) == 0 and (failed or _refused_today(conn, portal, day)):
         raise PortalError(f"no recipe page could be read, last: {failed!r}")
-    _set_meta(conn, _NEWEST_PREFIX + portal.name, str(max([newest, *addresses])))
-    conn.commit()
+    # After refusals the new recipes not asked for stay at the front of the next night.
+    if refusals < REFUSALS_IN_A_ROW:
+        _set_meta(conn, _NEWEST_PREFIX + portal.name, str(max([newest, *addresses])))
+        conn.commit()
     return stored
+
+
+def portals(also: Collection[str] = ()) -> list[Portal]:
+    """The portals to read; one for private use only when *also* names it."""
+    return [p for p in PORTALS if not p.private_use_only or p.name in also]
+
+
+def _done(conn: sqlite3.Connection, portal: Portal, day: str) -> bool:
+    return _meta(conn, _DAY_PREFIX + portal.name) == day
 
 
 def discover(
     conn: sqlite3.Connection,
     day: str,
     *,
+    also: Collection[str] = (),
     net: Net | None = None,
     score_many: ScoreMany = score_recipes,
 ) -> int:
     """Read and rate tonight's recipes; returns how many were stored (0 when *day* is done).
 
-    A portal that cannot be reached leaves the day open, so a later start tries again.
+    A portal that cannot be reached does not keep the others from being read. It leaves its day
+    open, so a later start tries it again.
     """
     oldest = date.fromisoformat(day) - timedelta(days=KEEP_DAYS)
     discover_store.drop_until(conn, oldest.isoformat())
+    active = portals(also)
+    discover_store.keep_portals(conn, [portal.name for portal in active])
     conn.commit()
-    if _meta(conn, _DAY_KEY) == day:
-        return 0
 
     def rate_and_store(portal: Portal, url: str, page: dict[str, Any]) -> None:
         # No tie-breaker for the roles: it would send the portal's text to a paid service, for a
@@ -287,9 +332,22 @@ def discover(
         discover_store.store(conn, portal.name, {**rated, "id": recipe["id"]}, day)
 
     way = net or Net()
-    stored = sum(_read_portal(conn, portal, day, way, rate_and_store) for portal in PORTALS)
-    _set_meta(conn, _DAY_KEY, day)
-    conn.commit()
+    stored = 0
+    failures: list[str] = []
+    for portal in active:
+        if _done(conn, portal, day):
+            continue
+        try:
+            stored += _read_portal(conn, portal, day, way, rate_and_store)
+        except Exception as exc:  # whatever one portal answers must not end the others' night
+            conn.rollback()
+            _log.warning("discover: %s: %r", portal.name, exc)
+            failures.append(f"{portal.name}: {exc!r}")
+            continue
+        _set_meta(conn, _DAY_PREFIX + portal.name, day)
+        conn.commit()
+    if failures:
+        raise PortalError("; ".join(failures))
     return stored
 
 
@@ -298,23 +356,30 @@ def main() -> None:
     parser = argparse.ArgumentParser(prog="python -m daolicious_ingest.discover")
     parser.add_argument("--db", default="data/recipes.db", help="Path to the SQLite database.")
     parser.add_argument("--day", required=True, type=date.fromisoformat, help="The local day.")
+    parser.add_argument(
+        "--also",
+        action="append",
+        default=[],
+        choices=[portal.name for portal in PORTALS if portal.private_use_only],
+        help="A portal that may be read for private use only; repeatable.",
+    )
     args = parser.parse_args()
     conn = connect(args.db)
     try:
         create_schema(conn)
         conn.commit()
         day = args.day.isoformat()
-        if _meta(conn, _DAY_KEY) == day:  # the app asks again after every start
+        active = portals(args.also)
+        if all(_done(conn, portal, day) for portal in active):  # the app asks after every start
             print("Already searched today")
-        found = discover(conn, day)
-        read = _read_today(conn, day)
-    except (PortalError, RecipeNotFoundError, OSError, ValueError) as exc:
-        # One line instead of a stack trace: /ops/status shows it. RecipeNotFoundError is a
-        # sitemap that is too large, ValueError a name that does not resolve.
-        sys.exit(f"The search ended early: {exc!r}")
+        found = discover(conn, day, also=args.also)
+        read = [f"{p.name} {_read_today(conn, p, day)} of {PAGES_PER_NIGHT}" for p in active]
+    except PortalError as exc:
+        # One line instead of a stack trace: /ops/status shows it.
+        sys.exit(f"The search ended early: {exc}")
     finally:
         conn.close()
-    print(f"Discovered: {found}, pages read today: {read} of {PAGES_PER_NIGHT}")
+    print(f"Discovered: {found}, pages read today: {', '.join(read)}")
 
 
 if __name__ == "__main__":

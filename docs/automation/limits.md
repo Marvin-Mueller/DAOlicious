@@ -109,15 +109,17 @@ Rules for **every** `fire_trigger` (developer, reviewer, idea agent):
 2. If it says `fire=no`: do **not** fire and do not retry; the hourly run or a later run
    picks the work up. This is normal, not an error, and needs no message to the maintainer.
 3. **Review** is fired only below "Max review runs in parallel", and next to review runs
-   that already work only while at least 3 unlocked PRs per such run, or one with `auto:urgent` (only while no fired review run is still starting), are waiting (the script
-   checks both for `review` and also counts runs fired in the last 10 minutes without a heartbeat yet).
-   A working review run picks up newly ready PRs itself (reviewer.md section 1), so with
-   fewer PRs waiting another one would only find locked PRs.
+   that already work only while an unlocked PR is waiting that no run fired in the last 10
+   minutes will take (up to 3 PRs per run without a heartbeat yet; the script checks both for `review`).
+   A working run does pick up newly ready PRs itself (reviewer.md section 1), but only once its
+   slowest reviewer is back: on 2026-12-25 PRs waited up to 109 minutes next to working runs, while
+   one of the 5 places was often free.
 4. **Only fire for work that exists now and that nobody holds:** a dev run only for a
    reserved `auto-fanout` entry, an open PR that needs a developer and has no active
    lock (one run per PR, `handback_fires` of `auto-triage.py review --end`), or a red deploy or
    `prod-error` without a fix PR in work or review; a review run only for an unlocked PR with
-   `auto:review-requested` whose CI is not red. "Probably more work later" is no reason.
+   `auto:review-requested` whose CI is not red and that has no verdict for its current head SHA yet
+   (such a PR only waits for its merge). "Probably more work later" is no reason.
 5. **Finishing beats starting:** fan-out and successors leave three tenths of the hourly fires to
    reviews and hand-backs (`auto-triage.py` counts this into `fanout_now` and `successor`). Once `fired_24h` has reached three quarters of the daily
    maximum (`finish_only=yes`), only hand-backs (open PRs that need a developer, red deploy) and reviews are fired;
