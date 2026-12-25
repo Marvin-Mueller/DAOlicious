@@ -1,0 +1,12 @@
+@using DAOlicious.Web.Cookbooks
+@inject CookbookStore Books
+
+@* The way to the printed cookbook from the recipe list (docs/features/printed-cookbook.md). *@
+<a href="@DAOlicious.Web.Components.Pages.CookbookPage.PagePath" class="row cookbook-card" data-tour="cookbook" data-testid="cookbook-card">
+    <Icon Name="book" />
+    <span class="row__body">
+        <span class="row__title">@(Books.Get().Title ?? T["Cookbook.Name.Default"])</span>
+        <span class="row__meta">@T["Cookbook.Card"]</span>
+    </span>
+    <Icon Name="chevron-right" Class="row__chevron" />
+</a>
