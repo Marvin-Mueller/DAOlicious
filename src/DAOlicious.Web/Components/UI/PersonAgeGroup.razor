@@ -23,7 +23,7 @@
         <select id="person-age" name="ageGroup" class="input">
             @foreach (var choice in Choices)
             {
-                <option data-factor="@Invariant(PortionFactors.Default.For(choice))" value="@choice" selected="@(choice == Value)">@Label(choice)</option>
+                <option value="@choice" selected="@(choice == Value)" data-factor="@Invariant(PortionFactors.Default.For(choice))">@Label(choice)</option>
             }
         </select>
     </div>
@@ -33,7 +33,7 @@
             @foreach (var choice in Appetites)
             {
                 <label class="segmented__item">
-                    <input type="radio" name="appetite" data-factor="@Invariant(PortionFactors.Default.For(choice))" value="@choice" checked="@(choice == Appetite)" class="visually-hidden" />@AppetiteLabel(choice)
+                    <input type="radio" name="appetite" value="@choice" checked="@(choice == Appetite)" data-factor="@Invariant(PortionFactors.Default.For(choice))" class="visually-hidden" />@AppetiteLabel(choice)
                 </label>
             }
         </div>
