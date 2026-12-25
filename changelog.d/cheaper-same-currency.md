@@ -3,10 +3,10 @@ kind: fixed
 ---
 
 ## en
-"Cheaper at ..." no longer compares euro prices with franc prices.
+Suggesting a cheaper market no longer compares euro prices with franc prices.
 
 ## de
-„Günstiger bei …“ vergleicht keine Euro-Preise mehr mit Franken-Preisen.
+Der Vorschlag für einen günstigeren Markt vergleicht keine Euro-Preise mehr mit Franken-Preisen.
 
 ## es
-«Más barato en ...» ya no compara precios en euros con precios en francos.
+La sugerencia de un súper más barato ya no compara precios en euros con precios en francos.

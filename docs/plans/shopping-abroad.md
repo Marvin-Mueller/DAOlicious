@@ -63,7 +63,7 @@ same sheet at any time. No new page.
 - With several markets abroad the value counts together and the slip's mark goes, because each receipt stands alone (stage 2b).
 
 ### 2. Currencies and the real final price
-Until this stage prices are stored without a currency. "Cheaper at ..." therefore already compares only markets
+Until this stage prices are stored without a currency. The suggestion of a cheaper market therefore already compares only markets
 with the same known currency on a trip across the border (`MarketSuggestions`).
 
 **2-1 Currency by itself.** `PaidPrice` gets a currency from the receipt or the market's country. Stored prices get
