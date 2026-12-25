@@ -33,6 +33,8 @@
         // A time in the text is a button, and part of the sentence.
         const copy = text.cloneNode(true);
         copy.querySelectorAll('[data-timer]').forEach(chip => chip.replaceWith(` ${words(chip)} `));
+        // A substitute that opens its sheet is a button here, and words of the sentence there.
+        copy.querySelectorAll('.adapted-open').forEach(open => open.replaceWith(...open.childNodes));
         // "Cream → coconut milk", as the page shows it; spelled out it would break the sentence.
         copy.querySelectorAll('.adapted__arrow').forEach(arrow => {
             arrow.parentElement.querySelector('.visually-hidden')?.remove();

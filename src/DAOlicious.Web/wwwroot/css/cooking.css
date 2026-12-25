@@ -65,6 +65,14 @@ body:has(.cook) .tabbar { display: none; }
     line-height: 1.3;
     overflow-wrap: break-word;
 }
+/* The amount beside its ingredient's word (StepAmounts); inside a substitute it keeps that colour. */
+.step-amount { font-weight: var(--weight-strong); color: var(--color-accent); }
+.adapted .step-amount { color: inherit; }
+.adapted-open { display: inline-flex; align-items: center; min-height: var(--tap-min); max-width: 100%; vertical-align: middle; padding: 0; border: 0; background: none; font: inherit; color: inherit; text-align: start; text-decoration: none; cursor: pointer; }
+/* The comma behind the chip stands on its last line and never starts one of its own. */
+.adapted-open__words { display: inline-flex; align-items: last baseline; max-width: 100%; }
+.adapted-open__info { width: 0.9em; height: 0.9em; margin-left: 0.3em; vertical-align: -0.1em; }
+.adapted-open:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
 /* A remark that was at the end of the step ("Anmerkung: …"): quiet, below the action. */
 .cook-step__note {
     display: flex;

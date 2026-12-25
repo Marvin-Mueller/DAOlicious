@@ -36,6 +36,9 @@ else
     /// <summary>The problem the line is marked with; null = none.</summary>
     [Parameter] public FlaggedIngredientDto? Flag { get; set; }
 
+    /// <summary>Shown as a tile with the food in colour instead of a row (laying out).</summary>
+    [Parameter] public bool Tile { get; set; }
+
     /// <summary>What the portion taken out gets instead ("Für Robin: 75 g ..."); the line itself is for the others. Null = none.</summary>
     [Parameter] public string? Portion { get; set; }
 
@@ -61,12 +64,12 @@ else
                 <span class="shop-item__body">
                     @if (Adapted is { } adapted)
                     {
-                        <AmountLine Segments="adapted.Segments" Unit="@Line?.Unit" Icon="@adapted.Icon" NameClass="shop-item__name">@(" ")<span class="shop-item__note shop-item__note--swap"><Icon Name="swap" />@T["Recipe.Adapt.Instead", adapted.Original]</span>
+                        <AmountLine Segments="adapted.Segments" Unit="@Line?.Unit" Icon="@adapted.Icon" InColour="Tile" NameClass="shop-item__name">@(" ")<span class="shop-item__note shop-item__note--swap"><Icon Name="swap" />@T["Recipe.Adapt.Instead", adapted.Original]</span>
                         </AmountLine>
                     }
                     else
                     {
-                        <AmountLine Text="@Text" Unit="@Line?.Unit" Icon="@Line?.Icon" NameClass="shop-item__name">@(Portion is null ? FlagNote : PortionNote)</AmountLine>
+                        <AmountLine Text="@Text" Unit="@Line?.Unit" Icon="@Line?.Icon" InColour="Tile" NameClass="shop-item__name">@(Portion is null ? FlagNote : PortionNote)</AmountLine>
                     }
                 </span>
             </button>

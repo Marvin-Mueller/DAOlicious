@@ -1,12 +1,14 @@
 @using DAOlicious.Data
+@using DAOlicious.Web.Recipes
 
 @* Text of the adapted view (ADR 0034): every change is marked; a left-out ingredient leaves the step where it can. In an ingredient line the
    substitute takes the original's place; in a step the original stays and the substitute
    follows it ("Sahne → Laktosefreie Sahne"), because swapping a noun would break the
    sentence's grammar. A substitute used in another amount or unit says so in the step
    ("× 0,5", "¾ TL statt 6 Blatt"), because an amount written in the step stays the original's. *@
-@foreach (var part in Segments)
+@for (var n = 0; n < Segments.Count; n++)
 {
+    var part = Segments[n];
     if (part.LeftOut)
     {
         @* A left-out line the step could not drop cleanly (StepLeaveOut): struck through quietly, named for screen readers. *@
@@ -14,7 +16,25 @@
     }
     else if (part.Substitute is not { } sub)
     {
-        @part.Text
+        @Plain(n > 0 && Opens(n - 1) ? part.Text[PunctuationOf(n - 1).Length..] : part.Text, 0)
+    }
+    else if (InStep && AmountAt(part) is { } amount)
+    {
+        @* The amount is the substitute's own, so no note about a ratio follows. *@
+        @* A tap on it says all about the substitute, as the info button does in a list. The comma behind it goes
+           along, so no line starts with one. *@
+        if (amount.SwapSheet is { } sheet)
+        {
+            @(part.Text + " ")<button type="button" class="adapted-open" popovertarget="@sheet" aria-haspopup="dialog"><span class="adapted-open__words">@Swapped(amount.Text, sub, opens: true)@PunctuationOf(n)</span></button>
+        }
+        else if (amount.SwapHref is { } href)
+        {
+            @(part.Text + " ")<a href="@href" class="adapted-open"><span class="adapted-open__words">@Swapped(amount.Text, sub, opens: true)@PunctuationOf(n)</span></a>
+        }
+        else
+        {
+            @(part.Text + " ")@Swapped(amount.Text, sub)
+        }
     }
     else if (InStep)
     {
@@ -33,4 +53,50 @@
 
     /// <summary>true = a step (original stays, substitute follows); false = an ingredient line.</summary>
     [Parameter] public bool InStep { get; set; }
+
+    /// <summary>Amounts to put at their ingredient's word in a step (<see cref="StepAmounts"/>).</summary>
+    [Parameter] public IReadOnlyList<StepAmount> Amounts { get; set; } = [];
+
+    private StepAmount? AmountAt(AdaptedSegment part) => Amounts.FirstOrDefault(a => a.SplitAt(part.Text) is not null);
+
+    /// <summary>Whether the piece is shown as a substitute that opens its sheet.</summary>
+    private bool Opens(int n) =>
+        InStep && Segments[n] is { LeftOut: false, Substitute: not null } part && AmountAt(part) is { } amount && (amount.SwapSheet ?? amount.SwapHref) is not null;
+
+    /// <summary>The comma or full stop the text goes on with right behind the piece.</summary>
+    private string PunctuationOf(int n) =>
+        n + 1 < Segments.Count && Segments[n + 1] is { LeftOut: false, Substitute: null, Text: var next }
+            ? next[..^next.AsSpan().TrimStart(".,;:!?)").Length]
+            : "";
+
+    /// <summary>The sign that a tap says more, as on the info button in a list.</summary>
+    private static readonly RenderFragment Info = @<Icon Name="info" Class="adapted-open__info" />;
+
+    /// <summary>The substitute with its own amount.</summary>
+    private RenderFragment Swapped(string amount, string substitute, bool opens = false) => __builder =>
+    {
+        <mark class="adapted adapted--step"><Icon Name="swap" Class="adapted__arrow" /><span class="visually-hidden">@T["Swap.ReplaceWith"] </span><strong class="step-amount">@amount</strong> @substitute@(opens ? Info : null)</mark>
+    };
+
+    /// <summary>Plain words with the amounts from <paramref name="next"/> on; built in code, so no space slips in before a full stop.</summary>
+    private RenderFragment Plain(string text, int next) => builder =>
+    {
+        for (var i = next; i < Amounts.Count; i++)
+        {
+            if (Amounts[i].SplitAt(text) is not { } around)
+            {
+                continue;
+            }
+
+            builder.AddContent(0, Plain(around.Before, i + 1));
+            builder.OpenElement(1, "strong");
+            builder.AddAttribute(2, "class", "step-amount");
+            builder.AddContent(3, Amounts[i].Before ? $"{Amounts[i].Text} {Amounts[i].Word}" : $"{Amounts[i].Word} ({Amounts[i].Text})");
+            builder.CloseElement();
+            builder.AddContent(4, Plain(around.After, i + 1));
+            return;
+        }
+
+        builder.AddContent(5, text);
+    };
 }

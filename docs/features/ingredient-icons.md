@@ -23,6 +23,9 @@ plain. Mock-up: [`docs/design/mockups/ingredient-icons.js`](../design/mockups/in
 - Decorative only: `aria-hidden`, no title, never a tap target. Screen readers read the
   line as before.
 
+- **In colour** (`img/foods.svg`, same ids and drawings, filled): only where the drawing is the picture itself, in the
+  cooking mode's tiles and step pictures ([cooking-mode.md](cooking-mode.md)). A new icon needs both files.
+
 ## How it is stamped
 
 - Ingest only (CLAUDE.md core principle): `ingredient_icons.py` matches the line against
