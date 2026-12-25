@@ -98,7 +98,7 @@ for (const path of ['/scan', '/import']) {
     await page.goto(path);
     await expect(page.locator('[data-scan-view]')).toBeVisible();
     let looks = 0;
-    page.on('request', r => { if (r.postData()?.includes('https://example.org/rezept')) looks++; });
+    page.on('request', r => { if (/rezept/.test(r.postData() ?? '')) looks++; });
     await showRecipeQr(page);
     await expect(page.locator('[data-preview-from]')).toHaveText('example.org', { timeout: 15_000 });
     await expect(page.locator('[data-scan-view]')).toBeHidden();
