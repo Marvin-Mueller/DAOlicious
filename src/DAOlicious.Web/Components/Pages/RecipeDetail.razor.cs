@@ -298,7 +298,7 @@ public partial class RecipeDetail
             HasOwn = _own is not null,
             HasNote = !string.IsNullOrEmpty(_extras.Note),
             CanAddPhoto = _extras.PhotoCount < RecipePhotoStore.MaxPerRecipe,
-            CanAddVoice = (_extras.Voices?.Count ?? 0) < RecipeVoiceStore.MaxPerRecipe,
+            CanAddVoice = RecipeVoiceStore.CanAdd(_extras.Voices),
             CanAddVideo = (_extras.Videos?.Count ?? 0) < RecipeVideo.MaxPerRecipe,
             SourceUrl = HasSource ? _recipe.SourceUrl : null,
             // The page's own URL with the anchor: a bare "#vertragen" resolves against <base href="/">

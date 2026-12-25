@@ -77,7 +77,8 @@ _NOTE_WORD_RE = re.compile(
 _PREPOSITIONS = frozenset({"ab", "als", "am", "auf", "aus", "bei", "für", "in", "im", "von", "vom"})
 # Only plain words: "in Sesamöl", "in Essig" and "als Milchpulver" bring a load of their own.
 _PLACE_OR_FORM_RE = re.compile(
-    r"dosen?|glas|gläsern?|packung|beutel|tube|öl|olivenöl|rapsöl|sonnenblumenöl|wasser|lake|salz"
+    r"dosen?|b(?:ü|ue)chsen?|glas|gläsern?|packung|beutel|tube|öl|olivenöl|rapsöl|sonnenblumenöl"
+    r"|wasser|lake|salz"
     r"|saft|scheiben|stücken?|stückchen|würfeln?|streifen|ringen?|spalten|hälften|schale"
     r"|(?:back|kasten|spring|auflauf|pulver)?form"
     r"|hülsen?|ganzen|voraus|(?:back)?ofen|mixer|kühlschrank|tiefkühler|anbau|region|garten|handel"
@@ -94,7 +95,8 @@ UNREAD_OPENING_RE = re.compile(
     r"(?:für|bei)(?:\s+(?:die|den|das|de[mr]|eine?[nmr]?))?+(?:\s+\S+){2,6}", re.IGNORECASE
 )
 PACK_OR_MEDIUM_RE = re.compile(
-    r"(?:dose|glas|packung|beutel|tube|\w*öl|essig|wasser|lake|salz|saft)", re.IGNORECASE
+    r"(?:dose|b(?:ü|ue)chse|glas|packung|beutel|tube|\w*öl|essig|wasser|lake|salz|saft)",
+    re.IGNORECASE,
 )
 
 

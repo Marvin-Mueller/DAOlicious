@@ -43,6 +43,8 @@ public sealed partial class SighiProfileRepository
         ("sauer eingelegt", "fische in essig"),
         ("konserve", "fischkonserven"),
         ("dose", "fischkonserven"),
+        ("büchse", "fischkonserven"),
+        ("buechse", "fischkonserven"),
         ("matjes", "gesalzene fische"),
         ("kaviar", "gesalzene fische"),
         ("rogen", "gesalzene fische"),
