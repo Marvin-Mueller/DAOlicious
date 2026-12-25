@@ -74,33 +74,63 @@ public sealed record ImportActivity(ImportActivityState State, ImportJob? Job)
     {
         ArgumentNullException.ThrowIfNull(jobs);
         ArgumentNullException.ThrowIfNull(ctx);
-        var mine = Mine(jobs, ctx.RequestServices.CurrentHousehold().Id);
-        var before = ctx.Request.Cookies[Cookie] ?? string.Empty;
-        var shown = before.Split('.', StringSplitOptions.RemoveEmptyEntries).ToHashSet(StringComparer.Ordinal);
-        var ended = mine.Find(j => j is { IsFinished: true, Seen: false } && shown.Contains(Key(j)));
+        var drafts = ctx.RequestServices.GetRequiredService<DraftStore>();
+        var shown = Shown(ctx);
+        // Not Seen: that is the household's, and whoever looked first must not take the message from the others.
+        var waiting = Mine(jobs, ctx.RequestServices.CurrentHousehold().Id)
+            .FindAll(j => !j.IsFinished || (shown.Contains(Key(j)) && !IsSettled(j, jobs, drafts)));
+        var ended = waiting.Find(static j => j.IsFinished);
 
         // Others that ended meanwhile wait for the next page: one message at a time.
-        var after = string.Join('.', mine.Where(j => j != ended && (!j.IsFinished || (!j.Seen && shown.Contains(Key(j))))).Take(Remembered).Select(Key));
-        if (!string.Equals(before, after, StringComparison.Ordinal))
+        Remember(ctx, waiting.Where(j => j != ended).Take(Remembered).Select(Key));
+        return ended;
+    }
+
+    /// <summary>The person looks at how <paramref name="job"/> ended: this device needs no message, the button no mark.</summary>
+    public static void See(IImportJobScheduler jobs, Guid job, HttpContext? ctx)
+    {
+        ArgumentNullException.ThrowIfNull(jobs);
+        jobs.MarkSeen(job);
+        if (ctx is { Response.HasStarted: false })
         {
-            Security.PreferenceCookie.Append(ctx, Cookie, after, after.Length == 0 ? TimeSpan.Zero : TimeSpan.FromDays(1));
+            Remember(ctx, Shown(ctx).Where(key => key != job.ToString("N")));
+        }
+    }
+
+    /// <summary>A read draft that was saved or discarded meanwhile, on whichever device: nothing is left to check.</summary>
+    private static bool IsSettled(ImportJob job, IImportJobScheduler jobs, DraftStore drafts) =>
+        job is { State: ImportJobState.Succeeded, Kind: ImportJobKind.ExtractDraft, DraftId: { } draft }
+        && (drafts.IsSaved(draft) || jobs.IsSaving(draft) || drafts.Read(draft) is null);
+
+    // What this answer has already changed comes before what the device sent.
+    private static string[] Shown(HttpContext ctx) =>
+        (ctx.Items[Cookie] as string ?? ctx.Request.Cookies[Cookie] ?? string.Empty).Split('.', StringSplitOptions.RemoveEmptyEntries);
+
+    private static void Remember(HttpContext ctx, IEnumerable<string> keys)
+    {
+        var after = string.Join('.', keys);
+        if (string.Equals(after, string.Join('.', Shown(ctx)), StringComparison.Ordinal))
+        {
+            return;
         }
 
-        return ended;
+        ctx.Items[Cookie] = after;
+        Security.PreferenceCookie.Append(ctx, Cookie, after, after.Length == 0 ? TimeSpan.Zero : TimeSpan.FromDays(1));
     }
 
     private static string Key(ImportJob job) => job.Id.ToString("N");
 
+    // Only what a person started: restoring a backup queues one job per missing recipe.
     private static List<ImportJob> Mine(IImportJobScheduler jobs, string household) =>
-        [.. jobs.Recent(Looked).Where(j => j.AddsRecipe && j.IsFor(household))];
+        [.. jobs.Recent(Looked).Where(j => j.IsBackgroundImport && j.IsFor(household))];
 
     /// <summary>The person opened the draft a job read, by whichever way: nothing to tell any more.</summary>
-    public static void SeeDraft(IImportJobScheduler jobs, string draftId)
+    public static void SeeDraft(IImportJobScheduler jobs, string draftId, HttpContext? ctx)
     {
         ArgumentNullException.ThrowIfNull(jobs);
         foreach (var job in jobs.Recent(Looked).Where(j => j.Kind == ImportJobKind.ExtractDraft && string.Equals(j.DraftId, draftId, StringComparison.Ordinal)))
         {
-            jobs.MarkSeen(job.Id);
+            See(jobs, job.Id, ctx);
         }
     }
 

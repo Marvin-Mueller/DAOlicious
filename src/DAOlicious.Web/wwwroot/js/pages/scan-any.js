@@ -35,7 +35,7 @@
     };
 
     // The preview hands back what the person wants to add.
-    const showWords = text => window.dao.previewWords?.(text, () => sendText(text));
+    const showWords = text => window.dao.previewWords?.(text, (words = text) => sendText(words));
     const takeWords = text => { if (!showWords(text)) sendText(text); };
     const takeFiles = files => (isRecipe() && filesForm() && window.dao.previewFiles?.(files, () => sendFiles(files))) || sendFiles(files);
 

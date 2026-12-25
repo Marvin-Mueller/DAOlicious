@@ -104,6 +104,8 @@ else
     [Parameter]
     public Guid JobId { get; set; }
 
+    [CascadingParameter] private HttpContext? HttpContext { get; set; }
+
     private ImportJob? _job;
     private int _ahead;
 
@@ -146,7 +148,7 @@ else
         _ahead = _job is null ? 0 : Jobs.JobsAhead(JobId);
         if (_job is { IsFinished: true })
         {
-            Jobs.MarkSeen(JobId); // the round button lets go of it now
+            ImportActivity.See(Jobs, JobId, HttpContext); // the round button lets go of it now
         }
 
         // A finished single-recipe import goes straight to the recipe, a read draft to its review.

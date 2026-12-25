@@ -92,6 +92,17 @@ else
         <Notice Kind="error">@T.Text(_error)</Notice>
     }
 
+    @if (_savedAt is not null)
+    {
+        @* "Save" is far below on a phone: the answer comes into view. *@
+        <div data-scroll-here>
+            <Notice Kind="warn" Title="@(_saving ? T["Draft.SavedAlready.Saving"] : T["Draft.SavedAlready"])">
+                <p>@T["Draft.SavedAlready.Text"]</p>
+                <div class="notice__action"><a class="btn" href="@_savedAt">@(_saving ? T["Draft.SavedAlready.Status"] : T["Draft.SavedAlready.Open"])</a></div>
+            </Notice>
+        </div>
+    }
+
     <form id="draft-form" data-live-hold method="post" data-enhance @formname="draft-form" @onsubmit="HandleSubmit" class="@(OnlyUnclear ? "form form--unclear" : "form")">
         <AntiforgeryToken />
         <RecipeDraftFields Prefix="Form." Title="@(Form?.Title)" Ingredients="@(Form?.IngredientLines ?? [])" Steps="@(Form?.StepLines ?? [])" Doubts="@(_error is null ? _draft.Doubts : [])" />
@@ -140,6 +151,8 @@ else
     [SupplyParameterFromForm(FormName = "draft-form")]
     private DraftForm? Form { get; set; }
 
+    [CascadingParameter] private HttpContext? HttpContext { get; set; }
+
     private RecipeDraft? _draft;
 
     // Photos, text and own recipes take a link the person sets; a post keeps its own address (its id).
@@ -147,12 +160,16 @@ else
     private TextRef? _error;
 
     // Only the unclear lines, the rest one tap away. Not when something else needs a look too.
-    private bool OnlyUnclear => _error is null && (_draft is { Doubts.Count: > 0 } or { LeftOut.Count: > 0 })
+    private bool OnlyUnclear => _error is null && _savedAt is null && (_draft is { Doubts.Count: > 0 } or { LeftOut.Count: > 0 })
         && _draft is { Title.Length: > 0, Instructions.Count: > 0, TranslatedFrom: null } && OtherUncertain.Count == 0;
 
     // What the reader was unsure of and no marked ingredient line shows already.
     private IReadOnlyList<string> OtherUncertain => _draft is null ? []
         : [.. _draft.Uncertain.Except(_draft.Doubts.Where(i => i >= 0 && i < _draft.Ingredients.Count).Select(i => _draft.Ingredients[i]), StringComparer.Ordinal)];
+
+    // Where the saved recipe is, once an old open page with other text was sent again.
+    private string? _savedAt;
+    private bool _saving;
 
     protected override void OnInitialized()
     {
@@ -160,10 +177,23 @@ else
         _draft = DraftStore.IsValidId(DraftId) ? Drafts.Read(DraftId) : null;
         if (_draft is not null && Form.Action is null)
         {
-            ImportActivity.SeeDraft(Jobs, DraftId);
-            if (Jobs.ComebackSavedAt(Drafts, DraftId) is { } saved)
+            ImportActivity.SeeDraft(Jobs, DraftId, HttpContext);
+            var savedAt = Jobs.ComebackSavedAt(Drafts, DraftId);
+            if (Drafts.Unsaved<DraftForm>(DraftId) is { } kept)
             {
-                Nav.NavigateTo(saved);
+                // Back from the recipe, or the save it came too late for failed: what was typed is still here.
+                Form = kept;
+                Form.Action = null;
+                if (savedAt is not null)
+                {
+                    SayNotSaved(savedAt);
+                }
+                return;
+            }
+
+            if (savedAt is not null)
+            {
+                Nav.NavigateTo(savedAt);
                 return;
             }
 
@@ -190,9 +220,20 @@ else
         // The page stays reachable after saving (browser back, a second tap).
         if (Jobs.ComebackSavedAt(Drafts, DraftId) is { } saved)
         {
+            if (Form.Action == "save" && Differs(_draft, Form))
+            {
+                Drafts.KeepUnsaved(DraftId, Form);
+                SayNotSaved(saved);
+                return;
+            }
+
+            Drafts.DropUnsaved(DraftId);
             Nav.NavigateTo(saved);
             return;
         }
+
+        // The draft is open (again): the form just sent takes the place of an earlier one.
+        Drafts.DropUnsaved(DraftId);
 
         if (Form.Action == "units")
         {
@@ -252,6 +293,16 @@ else
             Extras.KeepStepPhotos(id, steps);
         }
     }
+
+    private void SayNotSaved(string savedAt) => (_savedAt, _saving) = (savedAt, Jobs.IsSaving(DraftId));
+
+    private bool Differs(RecipeDraft saved, DraftForm typed) =>
+        typed.Check(out var numbers) is not null
+        || typed.Title?.Trim() != saved.Title
+        || !typed.IngredientLines.SequenceEqual(saved.Ingredients)
+        || !typed.StepLines.SequenceEqual(saved.Instructions)
+        || numbers != saved.Numbers
+        || typed.Book != Drafts.Book(DraftId);
 
     // Keeps what was typed (title, steps, times, book, link), then converts the measures again;
     // the ingredient lines come anew from the source's own lines. Not once the draft is (being) saved.

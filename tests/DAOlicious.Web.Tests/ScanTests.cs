@@ -123,8 +123,26 @@ public sealed partial class ScanTests : IDisposable
         Assert.StartsWith("/import/status/", await SendTextAsync("Suppe\n1 Karotte\nAlles weich kochen."), StringComparison.Ordinal);
     }
 
-    private async Task<HttpResponseMessage> AddWordsAsync(string words) =>
-        await _client.PostFormAsync("/import", "/import", [new("_handler", "import-form"), new("text", words)]);
+    private async Task<HttpResponseMessage> AddWordsAsync(string words, string? post = null) =>
+        await _client.PostFormAsync("/import", "/import", [new("_handler", "import-form"), new("text", words), new("url", post ?? "")]);
+
+    [Fact]
+    public async Task AddPage_ALinkPastedInsteadOfACaption_IsAdded()
+    {
+        _ = await AddWordsAsync("Lieber das: https://example.com/rezept", "https://www.tiktok.com/v/1");
+        var job = Assert.Single(Jobs.Recent(5));
+        Assert.Equal(ImportJobKind.Recipe, job.Kind);
+        Assert.Equal("https://example.com/rezept", job.Url);
+    }
+
+    [Fact]
+    public async Task AddPage_ACaptionThatNamesALink_StaysThePosts()
+    {
+        _ = await AddWordsAsync("Hirse-Pfanne: 150 g Hirse, 2 Pastinaken, etwas Öl. Garen und mischen. Mehr auf https://example.com/ich", "https://www.tiktok.com/v/1");
+        var job = Assert.Single(Jobs.Recent(5));
+        Assert.Equal(ImportJobKind.ExtractDraft, job.Kind);
+        Assert.Equal("https://www.tiktok.com/v/1", Drafts.LinkOf(job.DraftId!));
+    }
 
     [Theory]
     [InlineData("https://example.com/rezept")]
