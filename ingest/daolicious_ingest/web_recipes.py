@@ -108,7 +108,7 @@ def name_of(url: str) -> str | None:
     slug = url.rstrip("/").rsplit("/", 1)[-1]
     accented = _ACCENTED_PATTERN.sub(lambda m: _ACCENTED_WORDS[m.group()].replace(" ", "-"), slug)
     words = _restore_umlauts(accented.replace("-", " "))
-    if re.search(r"\b[^\W\d]\b", _LONE_LETTER.sub("", words)):
+    if not words.split() or re.search(r"\b[^\W\d]\b", _LONE_LETTER.sub("", words)):
         return None
     name = " ".join(w if w in _SMALL_WORDS else w[0].upper() + w[1:] for w in words.split())
     return name[0].upper() + name[1:]

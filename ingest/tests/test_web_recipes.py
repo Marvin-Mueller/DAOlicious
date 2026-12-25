@@ -40,6 +40,10 @@ def test_a_name_with_letters_nobody_can_guess_is_left_out() -> None:
     assert name_of("https://fooby.ch/de/rezepte/1/r-mmegr-t-norwegisches-porridge") is None
 
 
+def test_an_address_of_hyphens_only_has_no_name() -> None:
+    assert name_of("https://fooby.ch/de/rezepte/123/-") is None
+
+
 def test_words_are_folded_like_the_search_of_the_app_does() -> None:
     # Same pairs as WebRecipeSearchTests.TheIngest_FoldsNamesLikeTheSearch.
     assert words_of("Käse-Spätzle") == "kase spatzle"

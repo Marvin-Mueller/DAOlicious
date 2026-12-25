@@ -234,6 +234,7 @@ def test_the_program_says_what_it_did_or_what_failed(monkeypatch, tmp_path, caps
         TimeoutError("handshake"),
         scrape_web.UnsafeUrlError("Host 'fooby.ch' not found."),
         module.PortalError("nothing"),
+        scrape_web.RecipeNotFoundError("larger"),
     ):
         monkeypatch.setattr(module, "discover", fails(error))
         with pytest.raises(SystemExit) as stopped:
@@ -261,6 +262,46 @@ def test_a_night_without_any_answer_leaves_the_day_open(conn):
         _run(conn, web)
 
     assert _run(conn, Web(1, 2)) == 2
+
+
+def _refuse(web: Web, *numbers: int) -> Web:
+    web.broken = {
+        _url(n): HTTPError(_url(n), 403, "Forbidden", None, None)  # type: ignore[arg-type]
+        for n in numbers
+    }
+    return web
+
+
+def test_a_portal_that_refuses_is_not_asked_more_often_over_the_tries_of_a_day(conn):
+    web = _refuse(Web(*range(1, 50)), *range(1, 50))
+
+    for asked in (2, 4, 6, 6):
+        with pytest.raises(module.PortalError, match=r"403|refused"):
+            _run(conn, web)
+        assert len(web.scraped) == asked
+
+    assert len(set(web.scraped)) == PAGES_PER_NIGHT
+
+
+def test_refused_new_pages_do_not_block_the_nights_after(conn):
+    old = range(1, 20)
+    new = range(20, 26)
+    _run(conn, Web(*old))
+
+    for _ in range(3):
+        with pytest.raises(module.PortalError, match="403"):
+            _run(conn, _refuse(Web(*old, *new), *new), "2026-12-25")
+    next_night = _refuse(Web(*old, *new), *new)
+
+    assert _run(conn, next_night, "2026-12-26") == PAGES_PER_NIGHT
+    assert not set(next_night.scraped) & {_url(n) for n in new}
+
+
+def test_a_single_refused_page_does_not_end_the_night(conn):
+    web = _refuse(Web(1, 2, 3), 2)
+
+    assert _run(conn, web) == 2
+    assert len(web.scraped) == 3
 
 
 def test_finds_leave_after_a_week(conn):
@@ -354,3 +395,16 @@ def test_a_day_already_done_still_fetches_missing_names_without_reading_more_pag
 
     assert again.scraped == []
     assert len(_names(conn)) == len(numbers)
+
+
+def test_a_second_run_of_the_day_says_that_it_is_one(monkeypatch, tmp_path, capsys):
+    db = tmp_path / "recipes.db"
+    monkeypatch.setattr("sys.argv", ["discover", "--db", str(db), "--day", DAY])
+    connection = sqlite3.connect(db)
+    create_schema(connection)
+    _run(connection, Web(1))
+    connection.close()
+
+    module.main()
+
+    assert capsys.readouterr().out.splitlines()[0] == "Already searched today"
