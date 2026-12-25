@@ -28,6 +28,9 @@ public sealed record RecipeDraft(
     /// <summary>Lines of the source that may be ingredients the draft does not have.</summary>
     public IReadOnlyList<string> LeftOut { get; init; } = [];
 
+    /// <summary>More than single lines needs a look (cut off, handwritten, servings unknown): the check page shows everything.</summary>
+    public bool WholeUnclear { get; init; }
+
     /// <summary>The recipe id a post is stored under; null for everything that is always a new recipe.</summary>
     public string? StoredAs { get; init; }
 }
@@ -213,6 +216,7 @@ public sealed partial class DraftStore(string root, TimeProvider time)
                 Sure = (bool?)json["sure"] ?? false,
                 Doubts = [.. (json["doubts"] as JsonArray ?? []).Select(static i => (int?)i ?? -1)],
                 LeftOut = Lines(json["left_out"]),
+                WholeUnclear = (bool?)json["whole_unclear"] ?? false,
                 StoredAs = (string?)json["stored_as"],
             };
     }

@@ -26,6 +26,8 @@
     @AddButton(T["Draft.Row.AddIngredient"], T["Draft.Row.AddIngredient.Label"])
 </fieldset>
 
+@AfterIngredients
+
 <fieldset class="field rows" data-rows="Step">
     <legend class="field__label">@T["Draft.Field.Steps"]</legend>
     <ol class="rows__list rows__list--steps" data-rows-list data-name="@($"{Prefix}StepRows")"
@@ -56,6 +58,9 @@
 
     /// <summary>Indexes of ingredient lines to look at (the check page shows only these at first).</summary>
     [Parameter] public IReadOnlyList<int> Doubts { get; set; } = [];
+
+    /// <summary>What belongs to the ingredients and stands right below them.</summary>
+    [Parameter] public RenderFragment? AfterIngredients { get; set; }
 
     /// <summary>The steps.</summary>
     [Parameter] public IReadOnlyList<string> Steps { get; set; } = [];

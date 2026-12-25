@@ -3,7 +3,7 @@
 @* A recipe stored without a check (ADR 0095) can be taken back right where it opens. *@
 @if (Added is not null && !Deleted)
 {
-    <Notice Kind="success" Toast Class="notice--undo">
+    <Notice Kind="success" Toast Class="notice--undo notice--short">
         <span class="visually-hidden">@T["Import.Activity.Added"]</span>
         <form method="post" action="@RecipeChrome.DeletePath" data-enhance class="notice__action">
             <AntiforgeryToken />

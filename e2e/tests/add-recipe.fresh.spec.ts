@@ -90,6 +90,7 @@ test('Add recipe: only the unclear lines are shown, the rest one tap away', { ta
   await page.getByText('Alles zeigen').click();
   await expect(lines).toHaveCount(4);
   await expect(page.locator('input[name="Form.Title"]')).toBeVisible();
+  await expect(page.locator('.form > .field').first()).toBeFocused();
   await discard(page, new URL(page.url()).pathname);
 });
 

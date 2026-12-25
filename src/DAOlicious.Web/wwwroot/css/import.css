@@ -75,7 +75,7 @@
 .draft-missed > legend { margin-bottom: var(--space-2); }
 .draft-missed .chip:has(:checked) .draft-missed__plus { display: none; }
 /* Among only a few lines the page needs no headings to look at. */
-.form--unclear:not(:has(.draft-all input:checked)) [data-rows] > legend { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+.form--unclear:not(:has(.draft-all input:checked)) :is([data-rows], .draft-missed) > legend { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
 .draft-all { justify-self: start; }
 .draft-all:has(input:checked) { display: none; }
 .draft-all:has(input:focus-visible) { outline: 2px solid var(--color-focus); outline-offset: 2px; }

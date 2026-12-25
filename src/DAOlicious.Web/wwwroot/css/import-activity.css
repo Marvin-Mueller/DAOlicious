@@ -57,10 +57,10 @@
 }
 .forming__food .amount-line__icon { width: 2.25rem; height: 2.25rem; margin: 0; align-self: auto; color: var(--color-text); }
 /* Room for two lines: a substitute with a longer name moves nothing. */
-.forming__food > span { min-height: 2lh; display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.forming__food > span:not(.visually-hidden) { min-height: 2lh; display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 /* No fitting picture: the name alone, as tall as its neighbours. */
 .forming__food--plain { align-content: center; min-height: 3.5rem; }
-.forming__food--plain > span { min-height: 0; }
+.forming__food--plain > span:not(.visually-hidden) { min-height: 0; }
 /* The check runs over the foods: each nods, a flagged one gets its dot, a substitute slides into its place. */
 .forming__food--checked { position: relative; animation: food-nod var(--dur-slow) var(--ease-soft); }
 .forming__food--swapped { animation: food-swap var(--dur-liquid) var(--ease-liquid) both; }
@@ -74,7 +74,14 @@
     background: var(--color-warn-dot);
     animation: tick-in var(--dur-liquid) var(--ease-liquid) both;
 }
-.forming__food.forming__food--stop::after { background: var(--color-stop-dot); }
+/* A cross, so the two marks differ without their colours too. */
+.forming__food.forming__food--stop::after {
+    width: 0.875rem;
+    height: 0.875rem;
+    border-radius: 0;
+    clip-path: polygon(20% 0, 50% 30%, 80% 0, 100% 20%, 70% 50%, 100% 80%, 80% 100%, 50% 70%, 20% 100%, 0 80%, 30% 50%, 0 20%);
+    background: var(--color-stop-dot);
+}
 .forming__food--wait { width: 2.25rem; height: 2.25rem; margin-inline: auto; border-radius: 50%; background: var(--color-surface-2); animation: none; }
 /* Steps: a sheen runs over grey lines, then the text takes the place of its own lines, so nothing moves. */
 .forming > .loading-shape--lines,

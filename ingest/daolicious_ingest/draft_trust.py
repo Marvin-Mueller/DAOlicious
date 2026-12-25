@@ -9,8 +9,12 @@ A misread or left-out ingredient can hide an allergen, so the reader's own word 
   request of its own (``second_look``), and both readings have to agree. Handwriting and pages
   that are cut off always go to the person.
 
-``judge`` adds three fields to the draft: ``sure``, ``doubts`` (indexes of the ingredient lines to
-look at) and ``left_out`` (lines of the source, or of the second reading, the draft does not have).
+In both, a food that only a step names may be missing from the list, so it is asked too.
+
+``judge`` adds four fields to the draft: ``sure``, ``doubts`` (indexes of the ingredient lines to
+look at), ``left_out`` (lines of the source or of the second reading, or foods of a step, the draft
+does not list) and ``whole_unclear``: more than single lines needs a look (cut off, handwritten,
+servings unknown), so the check page shows everything.
 """
 
 from __future__ import annotations
@@ -23,7 +27,7 @@ from contextlib import contextmanager
 from dataclasses import dataclass, field
 from typing import Any
 
-from daolicious_ingest.departments import normalize
+from daolicious_ingest.departments import PLURAL_ENDINGS, normalize
 from daolicious_ingest.draft_error import DraftError
 from daolicious_ingest.known_foods import is_known_food
 from daolicious_ingest.logs import get_logger
@@ -72,13 +76,46 @@ _HASHTAG_RE = re.compile(r"[#@][\w.]+")
 _BULLET_RE = re.compile(r"[•▪◦‣;]+")
 #: "Für 4 Personen", "30 Minuten", "180 °C": numbers that are no amount of a food.
 _NO_AMOUNT_RE = re.compile(
-    r"\d+(?:\s*(?:-|\u2013|bis)\s*\d+)?\s*(?:personen|person|portionen|portion|min(?:uten?|\.)?\b"
+    r"(?:personen|portionen)\s*:?\s*\d+"
+    r"|\d+(?:\s*(?:-|\u2013|bis)\s*\d+)?\s*(?:personen|person|portionen|portion|min(?:uten?|\.)?\b"
     r"|std\b|stunden?|sekunden?|sek\b|tage?\b|°\s*c?|grad)",
     re.IGNORECASE,
 )
 #: "Für die Tomatensauce:" names a part of the dish, its ingredients follow.
 _PART_OF_THE_DISH_RE = re.compile(r"(?:f(?:ü|ue)r|zu[mr])\s[^\d,]+:$", re.IGNORECASE)
 _STEP_NUMBER_RE = re.compile(r"^\d{1,2}[.)]\s+")
+#: How many the amounts are for, in front of or behind its word: "4 Personen", "Portionen: 4".
+_SERVINGS_RE = re.compile(
+    r"(\d+)(?:\s*(?:-|\u2013|bis)\s*(\d+))?\s*(?:personen|person|portionen|portion|leute|esser)\b"
+    r"|(?:personen|portionen|portionsanzahl)\s*:?\s*(\d+)"
+    r"|\bf(?:ü|ue)r\s+(\d+)\s*[:.)]?\s*$",
+    re.IGNORECASE | re.MULTILINE,
+)
+#: In a step these stand for what is listed, or are no food there ("braten", "eine Dose").
+_NOT_ASKED = frozenset({"gemuese", "fleisch", "obst", "braten", "dose", "deckel", "kuchen"})
+#: "Kokosmilch" in the list does not explain "Milch" in a step: these have to be listed themselves.
+_LISTED_THEMSELVES = frozenset({"milch", "butter", "sahne", "rahm", "joghurt", "quark", "kaese"})
+#: "Hähnchen" and "Hähnchenfleisch" in a step are the "Hähnchenbrust" of the list.
+_CUTS = (
+    "fleisch",
+    "brust",
+    "brueste",
+    "filet",
+    "filets",
+    "schenkel",
+    "keule",
+    "keulen",
+    "hack",
+    "zehe",
+    "zehen",
+)
+_PASTA = frozenset({"nudel", "nudeln", "pasta"})
+_PASTA_KINDS = frozenset({
+    "spaghetti", "penne", "fusilli", "tagliatelle", "linguine", "rigatoni", "farfalle",
+    "makkaroni", "hoernli", "lasagneblaetter", "conchiglie", "orecchiette", "bucatini",
+})  # fmt: skip
+#: Shorter words also end others by chance: "Ei" in "Brei".
+_HEAD_MIN = 4
 #: A step is a sentence. "Salz" alone is an ingredient, also when a step names salt.
 _STEP_WORDS = 5
 
@@ -166,6 +203,10 @@ def judge(
         reading = second()
         found, left_out = _compare_readings(lines, reading)
         doubts |= found
+        if source:  # words sent along with the photo may name what neither reading lists
+            left_out += [
+                line for line in _compare_with_text(draft, source)[1] if line not in left_out
+            ]
         certain = (
             reading.get("handwritten") is False
             and reading.get("complete") is True
@@ -175,16 +216,74 @@ def judge(
         found, left_out = _compare_with_text(draft, source)
         doubts |= found
         certain = _servings_stand_there(draft, source)
-    sure = (
-        certain
-        and not doubts
-        and not left_out
-        and not draft["uncertain"]
-        and not draft["translated_from"]
-        and not draft["unit_origin"]
-        and bool(draft["title"] and draft["instructions"])
+    left_out += _foods_only_in_steps(draft, left_out)
+    whole_unclear = (
+        not certain
+        or bool(draft["translated_from"] or draft["unit_origin"])
+        or not (draft["title"] and draft["instructions"])
     )
-    return {**draft, "sure": sure, "doubts": sorted(doubts), "left_out": left_out}
+    return {
+        **draft,
+        "sure": not (whole_unclear or doubts or left_out or draft["uncertain"]),
+        "doubts": sorted(doubts),
+        "left_out": left_out,
+        "whole_unclear": whole_unclear,
+    }
+
+
+def _foods_only_in_steps(draft: dict[str, Any], left_out: list[str]) -> list[str]:
+    """Foods the steps name and no ingredient line has, as the step writes them."""
+    listed = {word for line in [*draft["ingredients"], *left_out] for word in words_of(line)}
+    found: dict[str, str] = {}
+    for step in draft["instructions"]:
+        # "würzen", "braten": foods are nouns, unless somebody writes everything small.
+        small = step[1:] == step[1:].lower()
+        for token in _TOKEN_RE.findall(step):
+            word = _plain(token)
+            if (
+                (small or not token.islower())
+                and word not in found
+                and _is_unlisted_food(word, listed)
+            ):
+                found[word] = token
+    return list(found.values())
+
+
+def _is_unlisted_food(word: str, listed: set[str]) -> bool:
+    if word in _NOT_ASKED or word[0].isdigit() or word.endswith("wasser"):
+        return False
+    if not is_known_food(word) or (word in _PASTA and listed & _PASTA_KINDS):
+        return False
+    if word == "eiweiss" and listed & {"ei", "eier"}:
+        return False
+    return not any(_stands_for(word, other) for other in listed)
+
+
+def _stands_for(word: str, listed: str) -> bool:
+    """Whether *word* in a step means *listed*: "Zwiebelringe", "Nudeln" for "Bandnudeln"."""
+    forms, others = _forms(word), _forms(listed)
+    if forms & others:
+        return True
+    if not forms & _LISTED_THEMSELVES and any(
+        len(form) >= _HEAD_MIN and other.endswith(form) for form in forms for other in others
+    ):
+        return True
+    # "Buttermilch" is no butter: what follows is a food of its own.
+    return any(
+        len(other) >= _HEAD_MIN
+        and word.startswith(other)
+        and not is_known_food(word.removeprefix(other))
+        for other in others
+    )
+
+
+def _forms(word: str) -> set[str]:
+    """The word, what it may be in the singular, and the animal a cut is from."""
+    return {word} | {
+        word.removesuffix(ending)
+        for ending in (*PLURAL_ENDINGS, *_CUTS)
+        if ending and len(word.removesuffix(ending)) > 1
+    }
 
 
 def _own_doubts(draft: dict[str, Any]) -> set[int]:
@@ -195,7 +294,8 @@ def _own_doubts(draft: dict[str, Any]) -> set[int]:
 
 def _servings_stand_there(draft: dict[str, Any], source: str) -> bool:
     """The amounts per portion depend on it, so a guessed number is not sure."""
-    return draft["servings"] is None or str(draft["servings"]) in words_of(source)
+    said = {number for match in _SERVINGS_RE.findall(source) for number in match if number}
+    return draft["servings"] is None or str(draft["servings"]) in said
 
 
 def _compare_readings(lines: list[str], reading: dict[str, Any]) -> tuple[set[int], list[str]]:
@@ -276,7 +376,11 @@ def _is_short(line: _Line) -> bool:
 def _is_heading(line: _Line) -> bool:
     """ "Für den Teig:", "Zutaten für 4 Personen", "Zubereitung"."""
     return line.text.endswith(":") or bool(
-        re.match(r"(?:zutaten|zubereitung|anleitung|f(?:ü|ue)r \d)", line.text, re.IGNORECASE)
+        re.match(
+            r"(?:zutaten|zubereitung|anleitung|portionen|personen|f(?:ü|ue)r \d)",
+            line.text,
+            re.IGNORECASE,
+        )
     )
 
 
@@ -287,7 +391,7 @@ def _misses_food(line: _Line, steps: list[list[str]], listed: set[str], *, in_li
         return False
     if any(line.used):
         return not _is_heading_with_food(line, left)
-    if _is_step(line, steps, in_list=in_list):
+    if _is_step(line, steps, listed, in_list=in_list):
         return False
     foreign = [word for word in left if word not in listed]
     if any(is_known_food(word) for word in foreign):
@@ -296,10 +400,17 @@ def _misses_food(line: _Line, steps: list[list[str]], listed: set[str], *, in_li
     return not _is_heading(line) and (in_list or any(amounts))
 
 
-def _is_step(line: _Line, steps: list[list[str]], *, in_list: bool) -> bool:
-    """A step as a whole, or a sentence of one. "Salz" in the list is no step that names salt."""
+def _is_step(line: _Line, steps: list[list[str]], listed: set[str], *, in_list: bool) -> bool:
+    """A step as a whole, or a sentence of one. "Salz" in the list is no step that names salt.
+
+    Nor is "2 EL Butter zum Braten" there, although a step can hold all of its words.
+    """
     if not in_list and line.words in steps:
         return True
+    if in_list and (
+        line.words[0][0].isdigit() or any(_is_unlisted_food(word, listed) for word in line.words)
+    ):
+        return False
     return len(line.words) >= _STEP_WORDS and any(
         set(step).issuperset(line.words) for step in steps
     )

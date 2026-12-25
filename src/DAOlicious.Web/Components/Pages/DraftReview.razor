@@ -105,23 +105,26 @@ else
 
     <form id="draft-form" data-live-hold method="post" data-enhance @formname="draft-form" @onsubmit="HandleSubmit" class="@(OnlyUnclear ? "form form--unclear" : "form")">
         <AntiforgeryToken />
-        <RecipeDraftFields Prefix="Form." Title="@(Form?.Title)" Ingredients="@(Form?.IngredientLines ?? [])" Steps="@(Form?.StepLines ?? [])" Doubts="@(_error is null ? _draft.Doubts : [])" />
-        @if (_error is null && _draft.LeftOut.Count > 0)
-        {
-            @* Stands in the source, but the draft does not have it: a tap adds it. *@
-            <fieldset class="field draft-missed">
-                <legend class="@(OnlyUnclear ? "visually-hidden" : "field__label")">@T["Draft.Missed"]</legend>
-                <div class="chip-choices">
-                    @for (var i = 0; i < _draft.LeftOut.Count; i++)
-                    {
-                        <label class="chip">
-                            <input type="checkbox" name="@($"Form.Missed[{i}]")" value="@_draft.LeftOut[i]" class="visually-hidden" />
-                            <Icon Name="plus" Class="draft-missed__plus" /><Icon Name="check" Class="chip__check" />@_draft.LeftOut[i]
-                        </label>
-                    }
-                </div>
-            </fieldset>
-        }
+        <RecipeDraftFields Prefix="Form." Title="@(Form?.Title)" Ingredients="@(Form?.IngredientLines ?? [])" Steps="@(Form?.StepLines ?? [])" Doubts="@(_error is null ? _draft.Doubts : [])">
+            <AfterIngredients>
+                @if (_error is null && _draft.LeftOut.Count > 0)
+                {
+                    @* Stands in the source, but the draft does not have it: a tap adds it. *@
+                    <fieldset class="field draft-missed">
+                        <legend class="field__label">@T["Draft.Missed"]</legend>
+                        <div class="chip-choices">
+                            @for (var i = 0; i < _draft.LeftOut.Count; i++)
+                            {
+                                <label class="chip">
+                                    <input type="checkbox" name="@($"Form.Missed[{i}]")" value="@_draft.LeftOut[i]" class="visually-hidden" />
+                                    <Icon Name="plus" Class="draft-missed__plus" /><Icon Name="check" Class="chip__check" />@_draft.LeftOut[i]
+                                </label>
+                            }
+                        </div>
+                    </fieldset>
+                }
+            </AfterIngredients>
+        </RecipeDraftFields>
         @if (OnlyUnclear)
         {
             <label class="btn btn--quiet draft-all"><input type="checkbox" class="visually-hidden" />@T["Draft.ShowAll"]</label>
@@ -161,7 +164,7 @@ else
 
     // Only the unclear lines, the rest one tap away. Not when something else needs a look too.
     private bool OnlyUnclear => _error is null && _savedAt is null && (_draft is { Doubts.Count: > 0 } or { LeftOut.Count: > 0 })
-        && _draft is { Title.Length: > 0, Instructions.Count: > 0, TranslatedFrom: null } && OtherUncertain.Count == 0;
+        && _draft is { Title.Length: > 0, Instructions.Count: > 0, TranslatedFrom: null, WholeUnclear: false } && OtherUncertain.Count == 0;
 
     // What the reader was unsure of and no marked ingredient line shows already.
     private IReadOnlyList<string> OtherUncertain => _draft is null ? []

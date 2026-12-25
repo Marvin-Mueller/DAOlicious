@@ -56,6 +56,12 @@
                 swapFood(food, mark, list.dataset.sprite);
                 food.classList.add('forming__food--swapped');
             }
+            if (mark) {
+                const word = document.createElement('span'); // the mark in words, for screen readers
+                word.className = 'visually-hidden';
+                word.textContent = list.dataset[mark.tone];
+                food.append(word);
+            }
             if (step) await sleep(step);
         }
     };

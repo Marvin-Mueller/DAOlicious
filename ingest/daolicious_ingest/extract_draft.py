@@ -74,9 +74,9 @@ _IMAGE_TYPES = {".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png"
 
 _SYSTEM_PROMPT = f"""\
 You transcribe recipes from photos, scans, PDFs and social media captions into \
-a structured draft. A person checks the draft before it is saved, and an \
-allergy/intolerance filter reads every ingredient line in German, so accuracy \
-matters more than completeness.
+a structured draft. A draft can be saved without anybody checking it, and an \
+allergy/intolerance filter reads every ingredient line in German: a wrong or \
+missing line can harm someone. List whatever you are not sure of in "uncertain".
 
 Rules:
 {GERMAN_METRIC_RULES}

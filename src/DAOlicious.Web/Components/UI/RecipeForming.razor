@@ -41,7 +41,7 @@
     </ul>
     @if (Foods is { Count: > 0 } foods)
     {
-        <ul class="forming__foods" data-sprite="@Assets["img/ingredients.svg"]">
+        <ul class="forming__foods" data-sprite="@Assets["img/ingredients.svg"]" data-warn="@T["Verdict.Yellow"]" data-stop="@T["Verdict.Red"]">
             @foreach (var (index, (food, line)) in foods.Index())
             {
                 <li class="@(food.Icon is null ? "forming__food forming__food--plain" : "forming__food")" style="--i: @Math.Min(index, 14)" data-line="@line">

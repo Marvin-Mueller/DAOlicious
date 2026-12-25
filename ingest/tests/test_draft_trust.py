@@ -192,3 +192,73 @@ def test_words_and_numbers_compare_alike() -> None:
     assert words_of("1½ TL Crème") == words_of("1 1/2 Teelöffel creme")
     assert words_of("0,5 l") == words_of("0.5 Liter")
     assert words_of("1 TL") != words_of("1 EL")
+
+
+@pytest.mark.parametrize(
+    ("line", "step"),
+    [
+        ("2 EL Butter zum Braten", "2 EL Butter zum Braten in der Pfanne erhitzen."),
+        ("100 ml Sahne zum Verfeinern", "Mit 100 ml Sahne zum Schluss verfeinern."),
+        ("etwas Butter für die Form", "Die Form mit etwas Butter für den Boden einfetten."),
+        ("2 EL Olivenöl für die Form", "Die Form mit 2 EL Olivenöl für den Boden einfetten."),
+    ],
+)
+def test_a_line_of_the_list_is_no_step_that_holds_its_words(line: str, step: str) -> None:
+    draft = {**DRAFT, "instructions": [*DRAFT["instructions"], step]}
+    judged = judge(draft, TEXT.replace("1 Zwiebel\n", f"1 Zwiebel\n{line}\n") + step)
+    assert judged["sure"] is False
+    assert line in judged["left_out"]
+
+
+@pytest.mark.parametrize(
+    ("step", "asked"),
+    [
+        ("Zwiebel in Butter andünsten, mit Sahne ablöschen.", ["Butter", "Sahne"]),
+        ("Zwiebeln und Zwiebelringe im Öl braten, mit Wasser ablöschen.", []),
+        ("Das Gemüse mit Salz würzen.", []),
+        ("Mit Milch aufgiessen.", ["Milch"]),
+    ],
+)
+def test_a_food_only_a_step_names_is_asked(step: str, asked: list[str]) -> None:
+    lines = [*DRAFT["ingredients"], "200 ml Kokosmilch"]
+    draft = {**DRAFT, "ingredients": lines, "instructions": [step]}
+    judged = judge(draft, TEXT.replace("1 Zwiebel\n", "1 Zwiebel\n200 ml Kokosmilch\n"))
+    assert [food for food in judged["left_out"] if food in {"Butter", "Sahne", "Milch"}] == asked
+    photo = _photo({**READING, "ingredients": lines}, ingredients=lines, instructions=[step])
+    assert (photo["left_out"], photo["sure"]) == (asked, not asked)
+
+
+@pytest.mark.parametrize(
+    ("words", "sure"),
+    [
+        ("Für 4 Personen", True),
+        ("Portionen: 4", True),
+        ("Für 4", True),
+        ("Für 2 Personen", False),
+        ("4 Stunden ziehen lassen", False),
+    ],
+)
+def test_only_the_number_of_people_confirms_the_servings(words: str, sure: bool) -> None:
+    judged = judge(DRAFT, TEXT.replace("Für 4 Personen", words))
+    assert (judged["sure"], judged["whole_unclear"]) == (sure, not sure)
+
+
+@pytest.mark.parametrize(
+    ("change", "whole"),
+    [
+        ({}, False),
+        ({"handwritten": True}, True),
+        ({"complete": False}, True),
+        ({"servings": 2}, True),
+    ],
+)
+def test_a_page_that_is_unclear_as_a_whole_says_so(change: dict[str, Any], whole: bool) -> None:
+    lines = ["300 g Linsen", *DRAFT["ingredients"][1:]]
+    judged = _photo({**READING, "ingredients": lines, **change})
+    assert (judged["doubts"], judged["whole_unclear"]) == ([0], whole)
+
+
+def test_words_sent_along_with_a_photo_are_compared_too() -> None:
+    draft = {**DRAFT, "source_kind": "photo"}
+    judged = judge(draft, "Dazu noch 100 g Butter", lambda: READING)
+    assert (judged["sure"], judged["left_out"]) == (False, ["Dazu noch 100 g Butter"])

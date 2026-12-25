@@ -111,10 +111,20 @@ public sealed class DraftSureTests : IDisposable
     }
 
     [Fact]
+    public async Task WhereTheRecipePageLeadsBackTo_NoLongerOffersToTakeItBack()
+    {
+        var fields = (await PageAsync("/recipe/suppe?added=1")).Split("name=\"returnUrl\"").Skip(1)
+            .Select(static part => part[..part.IndexOf('>', StringComparison.Ordinal)]).ToList();
+
+        Assert.NotEmpty(fields);
+        Assert.DoesNotContain(fields, static field => field.Contains("added=1", StringComparison.Ordinal));
+    }
+
+    [Fact]
     public async Task TheCheckPage_ShowsOnlyWhatIsUnclear()
     {
-        var id = await DraftAsync(json => (json["doubts"], json["uncertain"], json["left_out"]) =
-            (new JsonArray(1), new JsonArray("1 Zwiebel"), new JsonArray("1 Ei")));
+        var id = await DraftAsync(json => (json["doubts"], json["uncertain"], json["left_out"], json["whole_unclear"]) =
+            (new JsonArray(1), new JsonArray("1 Zwiebel"), new JsonArray("1 Ei"), false));
 
         var page = await PageAsync($"/import/draft/{id}");
 
@@ -130,6 +140,7 @@ public sealed class DraftSureTests : IDisposable
     [InlineData("""{"instructions": []}""")]
     [InlineData("""{"translated_from": "en"}""")]
     [InlineData("""{"doubts": []}""")]
+    [InlineData("""{"whole_unclear": true}""")]
     public async Task TheCheckPage_ShowsEverythingWhenMoreNeedsALook(string more)
     {
         var id = await DraftAsync(json =>
