@@ -291,7 +291,11 @@ public sealed class CookbookPageTests : IDisposable
 
         Assert.Contains("href=\"/cookbook\"", list, StringComparison.Ordinal);
         Assert.Contains("Lieblingsessen", list, StringComparison.Ordinal);
-        Assert.DoesNotContain("href=\"/cookbook\"", await _client.GetStringAsync(new Uri("/?q=Suppe", UriKind.Relative)), StringComparison.Ordinal);
+        Assert.Contains("href=\"/cookbook\"", await _client.GetStringAsync(new Uri("/?favorites=1", UriKind.Relative)), StringComparison.Ordinal);
+        foreach (var narrowed in new[] { "/?q=Suppe", "/?favorites=1&q=Suppe", "/?favorites=1&time=30" })
+        {
+            Assert.DoesNotContain("href=\"/cookbook\"", await _client.GetStringAsync(new Uri(narrowed, UriKind.Relative)), StringComparison.Ordinal);
+        }
     }
 
     [Fact]
