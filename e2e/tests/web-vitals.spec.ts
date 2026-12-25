@@ -80,7 +80,7 @@ test('a stored page shown after a long wait for the server does not count as a s
   await page.goto('/shopping', { waitUntil: 'load' });
 
   const beacon = page.waitForRequest(r => r.url().endsWith('/ops/vitals') && r.method() === 'POST');
-  await page.locator('a[href="/diary"]').first().click();
+  await page.locator('a[href="/week"]').first().click();
   const report = (await beacon).postDataJSON() as { path: string; lcp: number; cold: boolean };
   expect(report).toMatchObject({ path: '/shopping', cold: true });
   expect(report.lcp).toBeGreaterThan(5000);
