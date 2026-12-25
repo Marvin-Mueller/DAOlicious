@@ -1,4 +1,5 @@
 import { test, expect } from './fixtures';
+import { blankMapTiles } from './map-tiles';
 
 // The two kinds of repetition a machine can tell for sure (skill ui-design, "At a glance, without
 // duplication"): a value that repeats its own label, and the same text twice side by side. Closed
@@ -11,6 +12,7 @@ const pages = ['/', '/recipe/yellow-kartoffelgratin', '/recipe/red-shakshuka', '
 
 for (const path of pages) {
   test(`Nothing is said twice in a row on ${path}`, async ({ page }) => {
+    await blankMapTiles(page);
     await page.goto(path);
     const repeated = await page.evaluate(() => {
       const textOf = (el: Element | null) => {
