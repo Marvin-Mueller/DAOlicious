@@ -8,7 +8,7 @@ namespace DAOlicious.Web.Shopping;
 /// What the household bought when, in <c>purchases.json</c> in the household folder (ADR 0027; in
 /// the backup and the export): the memory behind restock lines that come by themselves
 /// (docs/features/restock.md point 7). The rules are pure (<see cref="BuyingHabits"/>). Changes
-/// run under the household's gate; no page shows this file, so a write refreshes none.
+/// run under the household's gate.
 /// </summary>
 /// <param name="household">The household's folder.</param>
 /// <param name="today">The household's today.</param>
@@ -18,7 +18,7 @@ public sealed class BuyingHabitStore(HouseholdFolder household, Func<DateOnly> t
     public const string FileName = "purchases.json";
 
     private readonly Lock _gate = household.Gate;
-    private readonly JsonListFile<BuyingHabit> _file = new(household.PathOf(FileName));
+    private readonly JsonListFile<BuyingHabit> _file = household.ListFile<BuyingHabit>(FileName);
 
     /// <summary>Everything noted, the item bought last at the end.</summary>
     public IReadOnlyList<BuyingHabit> All()

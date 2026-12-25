@@ -46,7 +46,11 @@ public sealed class HouseholdStores
         var gate = folder.Gate;
         var stamp = folder.Stamp;
         var local = zone ?? TimeZoneInfo.Utc;
-        DateOnly Today() => DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(clock.GetUtcNow(), local).DateTime);
+        DateOnly Today()
+        {
+            return DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(clock.GetUtcNow(), local).DateTime);
+        }
+
         People = new ProfileStore(folder.PathOf(profilesFileName), gate, Today, stamp);
         PersonPhotos = new PersonPhotoStore(folder);
         Voices = new RecipeVoiceStore(folder);
