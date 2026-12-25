@@ -1,26 +1,41 @@
 @using DAOlicious.Data
 @using DAOlicious.Web.Recipes
 
-@* "From the web" below a searched dish (docs/features/discover.md): name and source only, no
-   traffic light, because nobody has read these recipes yet. A tap imports and rates one. Same
-   paper card and rows as "New finds". *@
+@* "From the web" for a searched dish (docs/features/discover.md): a shelf of photo cards like the
+   ones on the recipe list (css/photo-shelves.css). No time and no traffic light, because nobody has
+   read these recipes yet. The first letter waits under the photo and stays when there is none.
+   A tap imports and rates one. *@
 @if (Hits.Count > 0)
 {
-    <section class="today-card" aria-labelledby="web-recipes-heading" data-testid="web-recipes">
-        <div class="today-card__head">
-            <h2 id="web-recipes-heading" class="today-card__title"><Icon Name="globe" />@T["Finds.Web"]</h2>
-            <small class="today-card__quiet">@string.Join(", ", Hits.Select(h => h.Portal).Distinct())</small>
+    <section class="shelf shelf--web" aria-labelledby="web-recipes-heading" data-testid="web-recipes">
+        <div class="shelf__head">
+            <h2 id="web-recipes-heading" class="shelf__title">@T["Finds.Web"]</h2>
+            <small class="shelf__source">@string.Join(", ", Hits.Select(h => h.Portal).Distinct())</small>
         </div>
-        <ul class="list today-card__list">
+        <ul class="shelf__track">
             @foreach (var hit in Hits)
             {
-                <li>
+                <li class="shelf__item">
                     <form method="post" action="@NewFindEndpoints.ImportPath" data-enhance>
                         <AntiforgeryToken />
                         <input type="hidden" name="id" value="@hit.Id" />
-                        <button type="submit" class="row row--compact" title="@T["Finds.Add"]">
-                            <span class="row__body"><span class="row__title">@hit.Title</span></span>
-                            <Icon Name="plus" Class="row__chevron" />
+                        <button type="submit" class="photo-card photo-card--add" title="@T["Finds.Add"]">
+                            @if (WebRecipePicture.Of(hit) is { } picture)
+                            {
+                                <span class="photo-card__photo">
+                                    <span class="photo-card__initial" aria-hidden="true">@RecipeInitial.Of(hit.Title)</span>
+                                    <img class="photo-card__img" src="@picture" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180" />
+                                    <span class="photo-card__chip photo-card__plus"><Icon Name="plus" /></span>
+                                </span>
+                            }
+                            else
+                            {
+                                <span class="photo-card__photo" data-loaded>
+                                    <span class="photo-card__initial" aria-hidden="true">@RecipeInitial.Of(hit.Title)</span>
+                                    <span class="photo-card__chip photo-card__plus"><Icon Name="plus" /></span>
+                                </span>
+                            }
+                            <span class="photo-card__title">@hit.Title</span>
                         </button>
                     </form>
                 </li>

@@ -77,6 +77,18 @@ public sealed class WebRecipeSearchTests
     }
 
     [Theory]
+    [InlineData("https://fooby.ch/de/rezepte/18229/lasagne-al-forno", "https://recipecontent.fooby.ch/rezeptbilder/rms_data/18229/3_2_480_320.jpeg")]
+    [InlineData("https://example.org/de/rezepte/18229/lasagne", null)]
+    [InlineData("https://fooby.ch/de/kochstudio/18229/lasagne", null)]
+    public void ThePicture_FollowsFromTheNumber_OnlyWhereItIsKnown(string address, string? picture)
+    {
+        var found = WebRecipePicture.Of(new WebRecipe("id", address, "Fooby", "Lasagne"));
+
+        Assert.Equal(picture, found);
+        Assert.StartsWith(WebRecipePicture.Hosts, found ?? WebRecipePicture.Hosts, StringComparison.Ordinal);
+    }
+
+    [Theory]
     [InlineData("/")]
     [InlineData("/?q=lasagne&time=30")]
     public async Task WithoutASearch_OrWithAFilter_NothingShows(string address)

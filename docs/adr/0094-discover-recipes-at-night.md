@@ -51,6 +51,10 @@ A portal joins `PORTALS` in `discover.py` only after its terms were read and thi
    (name, address, nothing else) and searched locally: no further request, no model, no cost. The names
    come from the addresses; the import after a tap reads the real title and rates the recipe. Until
    then nothing is said about who can eat it.
+   The cards show the portal's own small picture, loaded by the browser from the portal's server
+   with the portal named, never stored here. Fooby's terms (clause 5, read 2026-12-25) allow personal,
+   non-commercial use only and ask for consent to any public display: right for a private household
+   app behind a sign-in, **to be switched off or agreed with Coop before the app goes public**.
 
 ## Consequences
 

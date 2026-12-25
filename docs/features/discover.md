@@ -37,7 +37,12 @@ first when there are none.
 - **Name**: read back from the address, so umlauts and lost accents are restored by rule and list; an
   address with letters nobody can guess is left out. The import takes the real title.
 - **No traffic light**: nobody has read these recipes. A tap imports and rates one, like a find.
+- **Picture**: a shelf of photo cards. The browser loads the small picture from the portal's own server
+  (`WebRecipePicture`: the address follows from the recipe's number, so no page is read) and sends no
+  referrer; the portal is named above the cards. Nothing is copied. Without a picture the card keeps
+  the dish's first letter.
 - Hidden with a filter (time, diet, ...), because a name says nothing about it.
 
-Not done on purpose: no picture (it belongs to the portal), no "not interested" button (a find
+Not done on purpose: no time and no traffic light before the import (each would need the recipe page,
+and Fooby asks for 10 seconds between two), no "not interested" button (a find
 leaves by itself after a week), no push.
