@@ -2116,7 +2116,7 @@
   "Shopping.Title": "Shopping list",
   "Shopping.ToBuy": "Still to buy",
   "Status.Background": "You can leave this page; the import keeps running in the background.",
-  "Status.ImportMore": "Import another",
+  "Status.ImportMore": "Add another",
   "Status.Loading": "Loading and rating the recipe …",
   "Status.Progress": "Progress",
   "Status.RecipeOf": "Working on recipe {0} of {1} …",

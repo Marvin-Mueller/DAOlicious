@@ -131,6 +131,8 @@ else
     [SupplyParameterFromForm(FormName = "draft-form")]
     private DraftForm? Form { get; set; }
 
+    [CascadingParameter] private HttpContext? HttpContext { get; set; }
+
     private RecipeDraft? _draft;
 
     // Photos, text and own recipes take a link the person sets; a post keeps its own address (its id).
@@ -147,7 +149,7 @@ else
         _draft = DraftStore.IsValidId(DraftId) ? Drafts.Read(DraftId) : null;
         if (_draft is not null && Form.Action is null)
         {
-            ImportActivity.SeeDraft(Jobs, DraftId);
+            ImportActivity.SeeDraft(Jobs, DraftId, HttpContext);
             var savedAt = Jobs.ComebackSavedAt(Drafts, DraftId);
             if (Drafts.Unsaved<DraftForm>(DraftId) is { } kept)
             {

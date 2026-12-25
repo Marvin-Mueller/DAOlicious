@@ -216,6 +216,7 @@
         if (!navigator.onLine) {
             e.preventDefault();
             showError(text('offline'), text('offlineHint'), e.submitter);
+            window.dispatchEvent(new Event('dao:failed'));
             return;
         }
         remember();

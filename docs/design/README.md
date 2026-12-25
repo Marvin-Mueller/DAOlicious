@@ -750,8 +750,7 @@ The "Say" and "Don't say" columns are the German UI words. `GlossaryTests` fails
 | die Liste, Verträglichkeitsliste | SIGHI, Wissensbasis, DB | "the list", tolerability list: basis of the assessment |
 | Allergiekarte | Küchenkarte, Allergiepass, Chef-Card | card for restaurant staff: what to leave out and what to ask, in the restaurant's language (ADR 0033). The one place "Allergie" is used for intolerances too: the term guests and staff know (decided 2026-12-09) |
 | Eher nicht / Nachfragen | Grün, passt (for menu dishes) | the only two answers for a dish on a photographed menu or on a photo of the plate; a menu dish never „passt“ (ADR 0033) |
-| Importieren | Scrapen, Einlesen | import: fetch a recipe from Chefkoch |
-| Rezept hinzufügen | Rezept importieren (for all ways together) | add recipe: link, photo, text or written by hand |
+| Hinzufügen, Rezept hinzufügen | Importieren, Scrapen, Einlesen | add recipe: link, photo, text or written by hand |
 | Neu bewerten | Aktualisieren, Refresh | re-assess: reload a recipe with an old rating from its page and assess it |
 | Einstellungen | Profile, Settings | settings: page `/profile` |
 | Suchen | Durchsuchen, Finden | search: recipe list by title and ingredient |

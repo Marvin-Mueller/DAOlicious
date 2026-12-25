@@ -2116,7 +2116,7 @@
   "Shopping.Title": "Lista de la compra",
   "Shopping.ToBuy": "Por comprar",
   "Status.Background": "Puedes salir de la página; la importación sigue en segundo plano.",
-  "Status.ImportMore": "Importar otra",
+  "Status.ImportMore": "Añadir otra",
   "Status.Loading": "Cargando y valorando la receta …",
   "Status.Progress": "Progreso",
   "Status.RecipeOf": "Procesando la receta {0} de {1} …",

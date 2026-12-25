@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test';
 import { test, expect, afterPost } from './fixtures';
-import { withClipboard } from './clipboard';
+import { withClipboard, withLinkPreview } from './clipboard';
 import { withCamera } from './camera';
 
 // The fresh household can read photos and texts (a fixed answer instead of Claude), so the
@@ -70,6 +70,20 @@ test('Add recipe: a copied text is shown, then read into a draft', { tag: '@inge
   await page.getByRole('button', { name: 'Etwas anderes' }).click();
   await expect(page.locator('[data-scan-view]')).toBeVisible();
   await page.getByRole('button', { name: 'Einfügen', exact: true }).click();
+  await afterPost(page, () => preview.getByRole('button', { name: 'Hinzufügen' }).click());
+  await expectDraftFrom(page, 'Aus Text');
+});
+
+test('Add recipe: a whole recipe can be added although the page it names cannot be read', { tag: '@ingest' }, async ({ page }) => {
+  test.setTimeout(90_000);
+  const words = 'Hirse-Pfanne\n150 g Hirse, gewaschen\n2 Pastinaken, geschält\nGaren, anbraten, mischen.';
+  await withClipboard(page, `${words}\nhttps://example.org/hirse`);
+  await withLinkPreview(page, { refusal: 'Auf dieser Seite haben wir kein Rezept gefunden.' });
+  await page.goto('/import');
+  await page.getByRole('button', { name: 'Einfügen', exact: true }).click();
+  const preview = page.locator('[data-scan-preview]');
+  await expect(preview).toContainText('kein Rezept gefunden');
+  await expect(preview.getByRole('heading', { name: 'Hirse-Pfanne' })).toBeVisible();
   await afterPost(page, () => preview.getByRole('button', { name: 'Hinzufügen' }).click());
   await expectDraftFrom(page, 'Aus Text');
 });
