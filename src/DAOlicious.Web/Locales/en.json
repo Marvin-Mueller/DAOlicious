@@ -2616,7 +2616,7 @@
   "Setup.Histamine": "I don’t tolerate histamine",
   "Setup.Lactose": "I don’t tolerate lactose",
   "Settling.In": "There: {0}.",
-  "Settling.Next": "Still to come: {0}.",
+  "Settling.Next": "Not there yet: {0}.",
   "Settling.All": "Show everything",
   "Privacy.Title": "Privacy",
   "Privacy.Meta": "What the app stores and where it goes",

@@ -34,7 +34,8 @@ already set up.
 - While something is to join, the first opening of a day waits for the server instead of showing
   yesterday's page.
 - The first-setup card no longer asks for areas; the switches stay in the settings.
-- A restored backup without `feature-areas.json` belongs to a settled household:
+- When the start cannot be stored, the household sees everything and the app still starts.
+- A restored backup with any household file but no `feature-areas.json` belongs to a settled household:
   `deploy/restore-data.sh` moves the file an empty app wrote before to the backups.
 - Rejected: a tour or checklist for beginners (work for the person, starts by itself), letting parts join when
   the start page is opened (the service worker opens it too, so they popped into the page), and opening

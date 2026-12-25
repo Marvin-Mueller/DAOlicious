@@ -17,7 +17,7 @@ public static class HouseholdSettling
         string[] files = [home.ProfilesFileName, HouseholdStores.GroupsFileName, .. DataFiles.NextToProfiles];
         if (!files.Any(f => File.Exists(home.Folder.PathOf(f))))
         {
-            home.Areas.Start();
+            _ = home.Areas.TryStart();
         }
 
         return home;

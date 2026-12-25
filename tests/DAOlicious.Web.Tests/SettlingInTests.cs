@@ -196,6 +196,29 @@ public sealed class SettlingInTests : IDisposable
     }
 
     [Fact]
+    public void AStaleForm_StillSwitchesOff_WhatTheHouseholdSwitchedOnItself()
+    {
+        Home().Areas.Save(FeatureAreaChoice.With([FeatureArea.Shopping, FeatureArea.EatingOut, FeatureArea.Diary]), [FeatureArea.Diary]);
+        Home().Areas.Save(FeatureAreaChoice.With([FeatureArea.Shopping, FeatureArea.EatingOut]), [FeatureArea.Diary]);
+
+        Assert.False(Home().Areas.Shows(FeatureArea.Diary));
+        Assert.Equal(["Diary"], Home().Areas.Get().Off);
+    }
+
+    [Fact]
+    public void AFolderThatCannotBeWritten_DoesNotKeepTheAppFromStarting()
+    {
+        // A file where the folder should be: every write fails, on every system and for every user.
+        var blocked = Path.Combine(_dir, "blocked");
+        _ = Directory.CreateDirectory(_dir);
+        File.WriteAllText(blocked, "");
+
+        var home = HouseholdSettling.Begin(new("one", new HouseholdFolder(blocked), _clock));
+
+        Assert.Equal(FeatureAreaChoice.All, home.Areas.Get().Shown);
+    }
+
+    [Fact]
     public void Costs_AreOfferedWhileTheyWait_AndJoinWithTheFirstPrice()
     {
         var choice = Home().Areas.Get();

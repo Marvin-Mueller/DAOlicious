@@ -59,23 +59,19 @@ ls -1t "$BACKUP_DIR"/recipes-*.db 2>/dev/null | tail -n +$((KEEP_BACKUPS + 1)) |
 # only when in the package; keep the old version next to it. A test checks that this
 # list names every file of DataFiles.NextToProfiles.
 STAMP="$(date -u +%Y%m%d-%H%M%S)"
+household=no
+areas=no
 for f in profiles.json groups.json shopping-list.json shopping-trip.json shopping-together.json shopping-share.json meal-plan.json dish-votes.json reminders.json plan-settings.json feature-areas.json plan-occasions.json saved-menus.json menu-designs.json cookbook.json food-diary.json markets.json market-favourites.json market-notes.json market-walk-orders.json market-walks.json market-aisles.json shopping-prices.json receipt-aliases.json shopping-aisles.json shopping-products.json checked-products.json pantry.json staples.json purchases.json recipe-extras.json substitute-experience.json substitute-picks.json cook-together.json menus.json restaurants.json host-guides.json guest-invites.json accounts.json llm-role-cache.sqlite; do
     [ -f "$WORK/$f" ] || continue
     [ -f "$DATA_DIR/$f" ] && cp "$DATA_DIR/$f" "$BACKUP_DIR/$f.$STAMP"
     mv "$WORK/$f" "$DATA_DIR/$f"
+    case "$f" in feature-areas.json) areas=yes ;; *.json) household=yes ;; esac
 done
-# A bundle with people but without the areas comes from a household that sees everything. The file an
-# empty app wrote before the restore would hide parts of it (ADR 0099).
-# Usage: settled <path of the household in the bundle> <its folder on the volume> <name of the copy>
-in_bundle() {
-    tar -tzf "$BUNDLE" | sed 's#^\./##' | grep -Fx "$1" >/dev/null
-}
-settled() {
-    if [ -f "$2/feature-areas.json" ] && in_bundle "$1profiles.json" && ! in_bundle "$1feature-areas.json"; then
-        mv "$2/feature-areas.json" "$BACKUP_DIR/$3feature-areas.json.$STAMP"
-    fi
-}
-settled "" "$DATA_DIR" ""
+# A household in the bundle without the areas file sees everything. The file an empty app wrote
+# before the restore would hide parts of it (ADR 0099), so it goes to the backups.
+if [ "$household" = yes ] && [ "$areas" = no ] && [ -f "$DATA_DIR/feature-areas.json" ]; then
+    mv "$DATA_DIR/feature-areas.json" "$BACKUP_DIR/feature-areas.json.$STAMP"
+fi
 ls -1t "$BACKUP_DIR"/*.json.* "$BACKUP_DIR"/*.sqlite.* 2>/dev/null | tail -n +$((KEEP_BACKUPS * 10 + 1)) | xargs -r rm -f
 
 # Further households (ADR 0036, decision 9): the same files under households/<id>/, put back
@@ -85,13 +81,18 @@ if [ -d "$WORK/households" ]; then
         [ -d "$dir" ] || continue
         id="$(basename "$dir")"
         mkdir -p "$DATA_DIR/households/$id"
+        household=no
+        areas=no
         for f in "$dir"*.json; do
             [ -f "$f" ] || continue
             name="$(basename "$f")"
             [ -f "$DATA_DIR/households/$id/$name" ] && cp "$DATA_DIR/households/$id/$name" "$BACKUP_DIR/households-$id-$name.$STAMP"
             mv "$f" "$DATA_DIR/households/$id/$name"
+            case "$name" in feature-areas.json) areas=yes ;; *) household=yes ;; esac
         done
-        settled "households/$id/" "$DATA_DIR/households/$id" "households-$id-"
+        if [ "$household" = yes ] && [ "$areas" = no ] && [ -f "$DATA_DIR/households/$id/feature-areas.json" ]; then
+            mv "$DATA_DIR/households/$id/feature-areas.json" "$BACKUP_DIR/households-$id-feature-areas.json.$STAMP"
+        fi
         for files in person-photos recipe-voices; do
             [ -d "$dir/$files" ] || continue
             move_into "$dir$files" "$DATA_DIR/households/$id/$files"

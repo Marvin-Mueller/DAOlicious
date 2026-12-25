@@ -2616,7 +2616,7 @@
   "Setup.Histamine": "Ich vertrage kein Histamin",
   "Setup.Lactose": "Ich vertrage keine Laktose",
   "Settling.In": "Dabei: {0}.",
-  "Settling.Next": "Kommt noch: {0}.",
+  "Settling.Next": "Noch nicht dabei: {0}.",
   "Settling.All": "Alles zeigen",
   "Privacy.Title": "Datenschutz",
   "Privacy.Meta": "Was die App speichert und wohin es geht",

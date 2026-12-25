@@ -2616,7 +2616,7 @@
   "Setup.Histamine": "No tolero la histamina",
   "Setup.Lactose": "No tolero la lactosa",
   "Settling.In": "Ya está: {0}.",
-  "Settling.Next": "Aún por llegar: {0}.",
+  "Settling.Next": "Aún falta: {0}.",
   "Settling.All": "Mostrar todo",
   "Privacy.Title": "Privacidad",
   "Privacy.Meta": "Qué guarda la app y adónde va",
