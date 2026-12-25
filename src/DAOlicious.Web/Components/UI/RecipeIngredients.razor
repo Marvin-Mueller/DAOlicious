@@ -114,7 +114,7 @@
 
     // The chip of a marked line opens reason, substitute and notes in the line's RecipeWhySheet
     // (rendered once in the traffic light).
-    private LineWhy.Target? WhyOf(FlaggedIngredientDto? flag) => flag is null ? null : new(Flags.FindIndex(f => IngredientMarks.SameFood(f, flag)), flag.DisplayName);
+    private LineWhy.Target? WhyOf(FlaggedIngredientDto? flag) => flag is null ? null : new(IngredientMarks.PositionOf(Flags, flag), flag.DisplayName);
 
     private RenderFragment? HomemadeLine(RecipeIngredientDto line) =>
         Homemade.ForLine(line) is not { } link || string.Equals(link.RecipeId, Recipe.Id, StringComparison.Ordinal) ? null : __builder =>

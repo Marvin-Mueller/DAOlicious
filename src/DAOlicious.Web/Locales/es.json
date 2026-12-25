@@ -1858,7 +1858,7 @@
   "Recipe.Adapt.SplitLines.one": "{0} ingrediente con porción aparte",
   "Recipe.Adapt.SplitLines.other": "{0} ingredientes con porción aparte",
   "Recipe.Adapt.Instead": "en lugar de {0}",
-  "Recipe.Adapt.LeftOut": "Omitido:",
+  "Recipe.Adapt.LeftOut": "Omitidos:",
   "Recipe.Adapt.LeaveOutStep": "omitir",
   "Recipe.Adapt.Replaced": "Sustituidos:",
   "Recipe.Adapt.Ours": "Nuestra",

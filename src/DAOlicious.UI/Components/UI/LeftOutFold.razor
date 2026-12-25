@@ -6,7 +6,7 @@
    dish, and nobody has to wonder where a line went. Each name opens its reason. *@
 @if (Foods.Count > 0)
 {
-    <details class="left-out" data-testid="left-out-fold">
+    <details class="left-out" data-testid="left-out-fold" open="@Open">
         <summary class="fold__summary">
             @T["Recipe.Adapt.LeftOut"].TrimEnd(':')
             <span class="left-out__count">@Foods.Count</span>
@@ -33,4 +33,7 @@
 @code {
     /// <summary>The foods left out, in the recipe's own words.</summary>
     [Parameter, EditorRequired] public IReadOnlyList<LeftOutReason> Foods { get; set; } = [];
+
+    /// <summary>Open from the start (design catalogue).</summary>
+    [Parameter] public bool Open { get; set; }
 }

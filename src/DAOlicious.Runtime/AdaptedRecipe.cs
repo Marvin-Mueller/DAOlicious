@@ -181,6 +181,7 @@ public sealed record AdaptedRecipe(
         ArgumentNullException.ThrowIfNull(leftOut);
         if (kept is not null)
         {
+            leftOut = WithFoodAlone(leftOut, kept);
             text = StepLeaveOut.Clean(text, leftOut, kept);
         }
 
@@ -194,6 +195,33 @@ public sealed record AdaptedRecipe(
         var marks = leftOut.Select(n => (n, new AdaptedSegment("", LeftOut: true))).ToList();
         // A step says "Tomaten" where the list said "Tomate": plural and case endings count too.
         return [.. segments.SelectMany(part => part.Substitute is null ? Split(part.Text, marks, inflected: true) : [part])];
+    }
+
+    /// <summary>
+    /// The left-out names plus the food alone where the list names a piece or a colour of it: a step
+    /// says "Knoblauch" where the list said "Knoblauchzehen", "Oliven" where it said "Schwarze Oliven".
+    /// Not when a kept line has the food in its name (<paramref name="kept"/> may hold every line):
+    /// the step could mean that one.
+    /// </summary>
+    private static IReadOnlyList<string> WithFoodAlone(IReadOnlyList<string> leftOut, IReadOnlyList<string> kept)
+    {
+        var others = kept.Where(k => !leftOut.Any(n => k.Contains(n, StringComparison.OrdinalIgnoreCase))).ToList();
+        return [.. leftOut
+            .Concat(leftOut.Select(FoodAlone).OfType<string>()
+                .Where(food => !others.Any(k => k.Contains(food, StringComparison.OrdinalIgnoreCase))))
+            .Distinct(StringComparer.OrdinalIgnoreCase)];
+    }
+
+    /// <summary>"Knoblauchzehen" → "Knoblauch", "Schwarze Oliven" → "Oliven"; null when the name has neither piece nor colour.</summary>
+    private static string? FoodAlone(string name)
+    {
+        var space = name.IndexOf(' ', StringComparison.Ordinal);
+        var food = space > 0 && Colours.Contains(name[..space], StringComparer.OrdinalIgnoreCase)
+            ? name[(space + 1)..]
+            : PieceWords.Where(p => name.EndsWith(p, StringComparison.OrdinalIgnoreCase)).MaxBy(p => p.Length) is { } piece
+                ? name[..^piece.Length].Trim()
+                : null;
+        return food is { Length: > 3 } && !MeansTheDish.Contains(food, StringComparer.OrdinalIgnoreCase) ? food : null;
     }
 
     /// <summary>The names an ingredient goes by in a recipe's text: canonical and shown name, without a bracket.</summary>
@@ -307,6 +335,16 @@ public sealed record AdaptedRecipe(
         "streifen", "ring", "ringe", "ringen", "hälfte", "hälften", "spalte", "spalten", "schnitz", "schnitze",
         "blatt", "blätter", "blättchen", "zweig", "zweige", "stange", "stangen", "stängel", "röschen",
     ];
+
+    /// <summary>Colours a list names and a step mostly drops ("Grüne Oliven", "die Oliven zugeben").</summary>
+    private static readonly string[] Colours =
+    [
+        "grüne", "grüner", "grünes", "schwarze", "schwarzer", "schwarzes", "rote", "roter", "rotes",
+        "gelbe", "gelber", "gelbes", "weiße", "weißer", "weißes", "weisse", "weisser", "weisses",
+    ];
+
+    /// <summary>Words that stand in a step for the dish or for plain seasoning, never for one left-out line.</summary>
+    private static readonly string[] MeansTheDish = ["Teig", "Sauce", "Soße", "Salat", "Salz"];
 
     /// <summary>Linking letters between the food and a piece word ("Tomate|n|würfel", "Knoblauch||zehe").</summary>
     private static readonly string[] Links = ["", "n", "en", "s", "es"];

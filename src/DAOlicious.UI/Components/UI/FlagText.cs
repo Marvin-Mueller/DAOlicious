@@ -160,7 +160,7 @@ public static class FlagText
 
     /// <summary>
     /// The action in two or three words for the ingredient list, same meaning as the panel:
-    /// the substitute's name, "Check the label", "No substitute" or "Leave out": an amount within the person's own limit never counts, so there is no "or use sparingly".
+    /// the substitute's name, "Check the label", "No substitute" or "Leave out".
     /// </summary>
     public static string ShortAction(this Texts t, FlaggedIngredientDto flag)
     {

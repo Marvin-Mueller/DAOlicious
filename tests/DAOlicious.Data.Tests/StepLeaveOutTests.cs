@@ -69,4 +69,27 @@ public class StepLeaveOutTests
         Assert.Equal("Das Hühnerbrühepulver mit dem heißen Wasser verrühren.", string.Concat(parts.Select(p => p.Text)));
         Assert.Equal(["Hühnerbrühepulver"], parts.Where(p => p.LeftOut).Select(p => p.Text));
     }
+
+    [Theory]
+    [InlineData("Knoblauchzehen", "Gehackten Knoblauch, Kümmel, Salz und wenig Wasser zugeben.", "Gehackten Kümmel, Salz und wenig Wasser zugeben.")]
+    [InlineData("knoblauchzehe", "Die Nudeln mit Knoblauch und Kümmel mischen.", "Die Nudeln mit Kümmel mischen.")]
+    [InlineData("Zwiebelringe", "Kümmel und Zwiebel anbraten.", "Kümmel anbraten.")]
+    [InlineData("Schwarze Oliven", "Kümmel und Oliven zugeben.", "Kümmel zugeben.")]
+    public void MarkStep_KnowsTheFoodAlone_WhereTheListNamesAPieceOrColour(string leftOut, string step, string expected) =>
+        Assert.Equal(expected, Text(step, [leftOut], [$"frische {leftOut}", "Kümmel", "Wasser", "Nudeln"]));
+
+    [Theory]
+    [InlineData("Knoblauchzehen", "Knoblauchpulver", "Knoblauch und Kümmel zugeben.")] // the powder may be meant
+    [InlineData("Teigblätter", "Mehl", "Den Teig kneten.")]
+    [InlineData("Rote Sauce", "Mehl", "Die Sauce abschmecken und Kümmel zugeben.")]
+    public void MarkStep_KeepsAWordThatCanMeanAnotherThing(string leftOut, string kept, string step)
+    {
+        var parts = AdaptedRecipe.MarkStep(step, null, [leftOut], [leftOut, kept, "Kümmel"]);
+
+        Assert.Equal(step, string.Concat(parts.Select(p => p.Text)));
+        Assert.DoesNotContain(parts, p => p.LeftOut);
+    }
+
+    private static string Text(string step, string[] leftOut, string[] kept) =>
+        string.Concat(AdaptedRecipe.MarkStep(step, null, leftOut, kept).Select(p => p.Text));
 }
