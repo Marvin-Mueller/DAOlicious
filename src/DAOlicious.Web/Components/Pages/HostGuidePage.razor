@@ -233,7 +233,8 @@ else
             return;
         }
 
-        var table = HostCheck.TableOf(people, services, T);
+        // Only once there is something to judge: the page asks again every two seconds while it waits.
+        var table = new Lazy<HostTable>(() => HostCheck.TableOf(people, services, T));
         if (Problem is not null)
         {
             _problem = Problem == HostGuideEndpoints.UsedUp ? T["Host.Check.UsedUp"] : T["Host.Check.TooLong"];
@@ -246,8 +247,8 @@ else
             if (!_waiting && household.Drafts.HostListOf(job?.DraftId) is { } list)
             {
                 _answers = Name is null
-                    ? [HostCheck.ForList(list, table)]
-                    : HostCheck.ForRatedName(list, table) is { } answer ? [answer] : [];
+                    ? [HostCheck.ForList(list, table.Value)]
+                    : HostCheck.ForRatedName(list, table.Value) is { } answer ? [answer] : [];
                 _problem = _answers.Count == 0 ? T["Host.Check.Unknown"] : null;
             }
             else
@@ -257,7 +258,7 @@ else
         }
         else if (!string.IsNullOrWhiteSpace(Name) && HostCheck.IsName(Name))
         {
-            _answers = HostCheck.ForName(Name, services, table);
+            _answers = HostCheck.ForName(Name, services, table.Value);
             _problem = _answers.Count == 0 ? T["Host.Check.Unknown"] : null;
         }
 
@@ -265,7 +266,7 @@ else
         {
             var traces = AllergyCard.Compose(_party).Where(i => i.TracesToo).Select(i => T[$"Trait.{i.Key["avoid.trait.".Length..]}"]).ToList();
             _notes = [.. traces.Count > 0 ? [T["Host.Traces", string.Join(", ", traces)]] : Array.Empty<string>(),
-                .. table.Unplaced.Count > 0 ? [T["Host.LookFor", string.Join(", ", table.Unplaced)]] : Array.Empty<string>()];
+                .. table.Value.Unplaced.Count > 0 ? [T["Host.LookFor", string.Join(", ", table.Value.Unplaced)]] : Array.Empty<string>()];
         }
     }
 
