@@ -11,6 +11,11 @@
     const formats = ['ean_13', 'ean_8', 'upc_a', 'upc_e'];
     const zxingFormats = ['EAN13', 'EAN8', 'UPCA', 'UPCE'];
     const intervalMs = 150;
+    // How long the frame with the tick stands before the answer opens: seen, but not waited for.
+    const foundMs = 600;
+    // Nobody is told what to do before they had time to do it.
+    const hintAfterMs = 5000;
+    let hintTimer = null;
     let stream = null;
     let timer = null;
     let detect = null;
@@ -56,9 +61,84 @@
         return s + middle + c;
     };
 
+    // Where a code stands in the picture, as shares of its width and height; null when not known.
+    const areaOf = (points, w, h) => {
+        if (!points?.length || !w || !h) return null;
+        const [xs, ys] = [points.map(p => p.x / w), points.map(p => p.y / h)];
+        const [left, top] = [Math.min(...xs), Math.min(...ys)];
+        return { left, top, width: Math.max(...xs) - left, height: Math.max(...ys) - top };
+    };
+
+    const showHint = (view, shown) => {
+        const hint = view.querySelector('[data-scan-hint]');
+        if (hint) hint.textContent = shown ? hint.dataset.text : '';
+    };
+
+    const hintLater = view => {
+        clearTimeout(hintTimer);
+        hintTimer = setTimeout(() => showHint(view, true), hintAfterMs);
+    };
+
+    // The picture stands still while it is being sent, so it is clear what was taken.
+    const freeze = view => {
+        const video = view.querySelector('video');
+        if (!video?.videoWidth) return;
+        const still = document.createElement('canvas');
+        still.className = 'scan-view__still';
+        [still.width, still.height] = [video.videoWidth, video.videoHeight];
+        still.getContext('2d').drawImage(video, 0, 0);
+        view.querySelector('.scan-view__still')?.remove();
+        video.after(still);
+    };
+
+    // The video fills the view (object-fit: cover), so its edges may lie outside.
+    const placeFrame = (view, area) => {
+        const found = view.querySelector('[data-scan-found]');
+        const video = view.querySelector('video');
+        if (!found) return;
+        const [viewW, viewH] = [view.clientWidth, view.clientHeight];
+        let box = { x: viewW * 0.12, y: viewH * 0.32, w: viewW * 0.76, h: viewH * 0.36 };
+        if (area && video.videoWidth) {
+            const scale = Math.max(viewW / video.videoWidth, viewH / video.videoHeight);
+            const [w, h] = [video.videoWidth * scale, video.videoHeight * scale];
+            const pad = 14;
+            // A reader may give one line across the bars instead of their whole height.
+            const smallest = 88;
+            const [cx, cy] = [(viewW - w) / 2 + (area.left + area.width / 2) * w, (viewH - h) / 2 + (area.top + area.height / 2) * h];
+            const boxW = Math.min(viewW - 16, Math.max(area.width * w + 2 * pad, smallest));
+            const boxH = Math.min(viewH - 16, Math.max(area.height * h + 2 * pad, boxW * 0.8, smallest));
+            const inside = (middle, size, room) => Math.min(room - size - 8, Math.max(8, middle - size / 2));
+            box = { x: inside(cx, boxW, viewW), y: inside(cy, boxH, viewH), w: boxW, h: boxH };
+        }
+        Object.assign(found.style, { left: `${box.x}px`, top: `${box.y}px`, width: `${box.w}px`, height: `${box.h}px` });
+        found.hidden = false;
+    };
+
+    const showFound = (view, area) => {
+        clearTimeout(hintTimer);
+        showHint(view, false);
+        freeze(view);
+        placeFrame(view, area);
+        view.toggleAttribute('data-found', true);
+        const seen = view.querySelector('[data-scan-seen]');
+        if (seen) seen.textContent = seen.dataset.text;
+        navigator.vibrate?.(30);
+    };
+
+    // Back to the live picture: a new start, or nothing was sent.
+    const clearFound = view => {
+        if (!view) return;
+        view.querySelector('.scan-view__still')?.remove();
+        view.removeAttribute('data-found');
+        const [found, seen] = [view.querySelector('[data-scan-found]'), view.querySelector('[data-scan-seen]')];
+        if (found) found.hidden = true;
+        if (seen) seen.textContent = '';
+    };
+
     const stop = () => {
         generation++;
         clearTimeout(timer);
+        clearTimeout(hintTimer);
         timer = null;
         stream?.getTracks().forEach(t => t.stop());
         stream = null;
@@ -72,7 +152,7 @@
         document.head.append(script);
     });
 
-    // One function that returns [{ text, format }] for the current video frame.
+    // One function that returns [{ text, upce, area }] for the current video frame.
     const makeDetector = async () => {
         if ('BarcodeDetector' in window) {
             try {
@@ -80,7 +160,11 @@
                 const usable = formats.filter(f => supported.includes(f));
                 if (usable.length > 0) {
                     const native = new window.BarcodeDetector({ formats: usable });
-                    return async video => (await native.detect(video)).map(b => ({ text: b.rawValue, upce: b.format === 'upc_e' }));
+                    return async video => (await native.detect(video)).map(b => ({
+                        text: b.rawValue,
+                        upce: b.format === 'upc_e',
+                        area: areaOf(b.cornerPoints, video.videoWidth ?? video.width, video.videoHeight ?? video.height),
+                    }));
                 }
             } catch { /* fall back to the reader below */ }
         }
@@ -100,7 +184,11 @@
             canvas.height = h;
             context.drawImage(source, 0, 0, w, h);
             const results = await zxing.readBarcodes(context.getImageData(0, 0, w, h), { formats: zxingFormats, maxNumberOfSymbols: 1 });
-            return results.filter(r => r.isValid).map(r => ({ text: r.text, upce: r.format === 'UPCE' }));
+            return results.filter(r => r.isValid).map(r => ({
+                text: r.text,
+                upce: r.format === 'UPCE',
+                area: areaOf(r.position && [r.position.topLeft, r.position.topRight, r.position.bottomRight, r.position.bottomLeft], w, h),
+            }));
         };
     };
 
@@ -114,15 +202,11 @@
     };
 
     // The submit listener below stops the camera, but only for a submit that is really sent.
+    // A page that keeps the camera open takes the code itself by cancelling `dao:scan-code`.
     const submit = (form, code) => {
         tried.set(code, 0);
-        // js/pages/scan-keep.js answers it below the picture and the camera goes on (ADR 0098).
-        if (!form.dispatchEvent(new CustomEvent('dao:scan-code', { detail: code, bubbles: true, cancelable: true }))) {
-            navigator.vibrate?.(30);
-            return;
-        }
+        if (!form.dispatchEvent(new CustomEvent('dao:scan-code', { bubbles: true, cancelable: true, detail: code }))) return;
         fieldOf(form).value = filled = code;
-        navigator.vibrate?.(30);
         form.requestSubmit();
     };
 
@@ -143,6 +227,17 @@
         return waiting || (input === document.activeElement && performance.now() - lastInput < typingMs);
     };
 
+    // The frame first, then the answer. Without a connection nothing is sent and the camera goes on.
+    const take = async (view, form, code, area, mine) => {
+        showFound(view, area);
+        await new Promise(resolve => setTimeout(resolve, foundMs));
+        if (mine !== generation) return;
+        if (!isTyped(form)) submit(form, code);
+        if (mine !== generation) return;
+        clearFound(view);
+        hintLater(view);
+    };
+
     const scanLoop = (video, form, mine) => {
         timer = setTimeout(async () => {
             if (!stream || mine !== generation) return;
@@ -152,7 +247,9 @@
                 if (mine !== generation) return;
                 const code = codeOf(hit);
                 countFrame(code);
-                if (/^\d{8,14}$/.test(code) && !(form.closest('[data-scan-any]') && isPrint(code)) && !tried.has(code) && !isTyped(form)) submit(form, code);
+                if (/^\d{8,14}$/.test(code) && !(form.closest('[data-scan-any]') && isPrint(code)) && !tried.has(code) && !isTyped(form)) {
+                    await take(video.closest('[data-scan-view]'), form, code, hit.area, mine);
+                }
             } catch { /* a frame that cannot be read: try the next one */ }
             if (stream && mine === generation) scanLoop(video, form, mine);
         }, intervalMs);
@@ -201,6 +298,8 @@
         // Already live in this very sheet, or already starting for it: nothing to do.
         if ((stream && video.srcObject === stream) || startingFor === video) return;
         stop();
+        clearFound(view);
+        showHint(view, false);
         video = ownVideo(video);
         const mine = generation;
         const lost = () => mine !== generation || !isShown(el);
@@ -216,6 +315,7 @@
             view.hidden = false;
             if (noCamera) noCamera.hidden = true;
             setUpTorch(view, stream.getVideoTracks()[0]);
+            hintLater(view);
             if (el.dataset.scanAny === 'recipe') return; // a barcode beside a recipe means nothing there
             detect ??= await makeDetector();
             if (lost()) return;
@@ -268,7 +368,12 @@
 
     // js/app.js listens before this script and has already prevented a submit it does not send.
     document.addEventListener('submit', e => {
-        if (e.defaultPrevented || !e.target.matches?.('[data-scan-form], [data-scan-recent], [data-scan-files]')) return;
+        if (!e.target.matches?.('[data-scan-form], [data-scan-recent], [data-scan-files]')) return;
+        if (e.defaultPrevented) {
+            // Not sent, the camera goes on: so must its picture.
+            clearFound(sheet()?.querySelector('[data-scan-view]:not([data-found])'));
+            return;
+        }
         stop();
         // Sent with Enter the field would keep the focus, and the phone its keyboard over the answer.
         if (e.target.matches('[data-scan-form]')) fieldOf(e.target).blur();
@@ -276,6 +381,10 @@
     document.addEventListener('input', e => {
         if (e.target.matches?.('[data-scan-form] :is(input, textarea)')) lastInput = performance.now();
     });
+    document.addEventListener('click', e => {
+        const view = e.target.closest?.('[data-scan-shutter]')?.closest('[data-scan-view]');
+        if (view) { clearTimeout(hintTimer); showHint(view, false); freeze(view); }
+    }, true);
     // Sent, but the server was not reached: the sheet stays on its camera step.
     window.addEventListener('dao:failed', () => {
         const el = openCameraSheet();

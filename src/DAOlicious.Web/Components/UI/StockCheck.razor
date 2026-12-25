@@ -1,16 +1,10 @@
-@using DAOlicious.Web.Household
 @using DAOlicious.Web.Import
 @inject DraftStore Drafts
 @inject IImportJobScheduler Jobs
-@inject FeatureAreaStore Areas
 @inject StockList Stock
 @* The one check at the end of a walk along fridge and cupboards (ADR 0098): what goes home with one tap.
    Guesses start unticked, and what is at home already is only counted. *@
-@if (!Areas.Shows(FeatureArea.Shopping))
-{
-    <p class="hint">@T["Stock.NoShopping"] <a href="/profile/areas">@T["Recognise.NoDiary.On"]</a></p>
-}
-else if (_busy)
+@if (_busy)
 {
     <div aria-live="polite" data-autorefresh="1500">
         <LoadingShape Shape="rows" />

@@ -98,10 +98,24 @@ public sealed partial class ShoppingListStore(string filePath, Lock? gate = null
             return false;
         }
 
-        var clean = ShoppingList.CleanName(name);
-        Change(all => all.AddRange(WithLineMarkets(all, [new ShoppingEntry(StoreText.NewId(), clean, null, null, null, [], false, null, null, false,
-            AddedBy: addedBy, Department: KnownDepartment(department))])));
+        AddOwn([(name, department)], addedBy);
         return true;
+    }
+
+    /// <summary>Adds several own entries at once; empty names are skipped.</summary>
+    public void AddOwn(IReadOnlyCollection<(string Name, string? Department)> items, string? addedBy = null)
+    {
+        ArgumentNullException.ThrowIfNull(items);
+        List<ShoppingEntry> entries =
+        [
+            .. items.Where(static i => !string.IsNullOrWhiteSpace(i.Name)).Select(i => new ShoppingEntry(
+                StoreText.NewId(), ShoppingList.CleanName(i.Name), null, null, null, [], false, null, null, false,
+                AddedBy: addedBy, Department: KnownDepartment(i.Department))),
+        ];
+        if (entries.Count > 0)
+        {
+            Change(all => all.AddRange(WithLineMarkets(all, entries)));
+        }
     }
 
     /// <summary>Prefix of the ids of entries typed in without a connection (ADR 0017).</summary>

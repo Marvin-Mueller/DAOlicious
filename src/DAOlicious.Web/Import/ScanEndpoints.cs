@@ -27,6 +27,9 @@ public static class ScanEndpoints
     /// <summary>Query key that offers the other kinds although one was read.</summary>
     public const string ChooseParam = "choose";
 
+    /// <summary>Form field that says what the words are when the app took them for something else (<see cref="ScanKind.Recipe"/>).</summary>
+    public const string AsField = "as";
+
     /// <summary>At most this many photos of one thing (what the menu reader takes).</summary>
     public const int MaxFiles = EatingOut.MenuEndpoints.MaxFiles;
 
@@ -57,6 +60,9 @@ public static class ScanEndpoints
 
         /// <summary>A recipe as text.</summary>
         Text = 5,
+
+        /// <summary>A shopping list.</summary>
+        ShoppingList = 6,
     }
 
     /// <summary>Form field and query key naming the scan taken before with the same open camera (ADR 0098).</summary>
@@ -80,7 +86,7 @@ public static class ScanEndpoints
             var files = form.Files.Where(static f => f.Length > 0).ToList();
             return Results.LocalRedirect(files.Count > 0
                 ? await TakePhotosAsync(files, form[AfterParam].ToString(), ctx, drafts, reading, jobs, ct).ConfigureAwait(false)
-                : await TakeWordsAsync(form["text"].ToString().Trim(), ctx, drafts, reading, jobs, ct).ConfigureAwait(false));
+                : await TakeWordsAsync(form["text"].ToString().Trim(), form[AsField] == nameof(ScanKind.Recipe), ctx, drafts, reading, jobs, ct).ConfigureAwait(false));
         }).WithMetadata(new RequestSizeLimitAttribute(MaxRequestBytes));
 
         _ = app.MapPost(Path + "/{id}", async (string id, [FromForm] string? kind, DraftStore drafts, IImportJobScheduler jobs, CancellationToken ct) =>
@@ -98,12 +104,13 @@ public static class ScanEndpoints
             _ when isNumber => Gtin.Normalise(text) is null ? Words.WrongNumber : Words.Barcode,
             _ when new DraftEndpoints.ShareInput(null, text, NoFiles).Link is not null => Words.Link,
             _ when text.Length <= MaxNameChars && !text.Contains('\n', StringComparison.Ordinal) => Words.Name,
+            _ when ListText.IsList(text) => Words.ShoppingList,
             _ => Words.Text,
         };
     }
 
     private static async Task<string> TakeWordsAsync(
-        string text, HttpContext ctx, DraftStore drafts, DraftReading reading, IImportJobScheduler jobs, CancellationToken ct)
+        string text, bool asRecipe, HttpContext ctx, DraftStore drafts, DraftReading reading, IImportJobScheduler jobs, CancellationToken ct)
     {
         var services = ctx.RequestServices;
         var input = new DraftEndpoints.ShareInput(null, text, NoFiles);
@@ -119,11 +126,13 @@ public static class ScanEndpoints
                 services.GetRequiredService<TimeProvider>(),
                 services.GetRequiredService<ILoggerFactory>()),
             Words.Name => SearchHref(text),
+            Words.ShoppingList when !asRecipe && services.GetRequiredService<FeatureAreaStore>().Shows(FeatureArea.Shopping) =>
+                ShoppingScanEndpoints.PageHref(await drafts.CreateListAsync(text, ListText.Items(text), ct).ConfigureAwait(false)),
             Words.Link when NeedsScreenshots(input) => DraftEndpoints.InstagramAddress(input.Link!),
             Words.Link when !DraftEndpoints.IsSocial(input.Link) && (input.TextWithoutLink?.Length ?? 0) <= MaxNameChars
                 && RecipeImportHelper.ValidateRecipeAddress(input.Link) is not null =>
                 $"{Path}?{ProblemParam}=link",
-            Words.Link or Words.Text or _ => await DraftEndpoints.StartAsync(input, drafts, reading, jobs, ct).ConfigureAwait(false),
+            Words.Link or Words.Text or Words.ShoppingList or _ => await DraftEndpoints.StartAsync(input, drafts, reading, jobs, ct).ConfigureAwait(false),
         };
     }
 
@@ -141,7 +150,7 @@ public static class ScanEndpoints
             Words.Empty => new TextRef("Import.Error.Empty"),
             _ when DraftEndpoints.IsSocial(link) => reading.Enabled ? null : new TextRef("Draft.Error.Off"),
             Words.Link => RecipeImportHelper.ValidateRecipeAddress(link),
-            Words.Text => reading.Enabled ? null : new TextRef("Draft.Error.Off"),
+            Words.Text or Words.ShoppingList => reading.Enabled ? null : new TextRef("Draft.Error.Off"),
             Words.WrongNumber or Words.Barcode or Words.Name or _ => new TextRef("Import.Error.NotWhole"),
         };
     }
@@ -175,12 +184,14 @@ public static class ScanEndpoints
         }
 
         var services = ctx.RequestServices;
-        var person = MealPersonOf(ctx);
-        var language = services.GetRequiredService<Texts>().Language.BaseLanguage;
+        var whom = new ScanFor(
+            MealPersonOf(ctx),
+            services.GetRequiredService<Texts>().Language.BaseLanguage,
+            services.GetRequiredService<FeatureAreaStore>().Shows(FeatureArea.Shopping));
         var uploads = files.ConvertAll(static f => new DraftFile(f.FileName, f.ContentType, f.OpenReadStream()));
         try
         {
-            return await drafts.CreateScanAsync(uploads, person, language, after, ct).ConfigureAwait(false) is { } id
+            return await drafts.CreateScanAsync(uploads, whom, after, ct).ConfigureAwait(false) is { } id
                 ? PageHref(id, jobs.EnqueueRecognise(id).Id)
                 : $"{Path}?{ProblemParam}=limit";
         }
@@ -223,6 +234,7 @@ public static class ScanEndpoints
         _ = await ScanHandover.StartAsync(drafts, id, kind, (job, draft) => draft switch
         {
             _ when job == ImportJobKind.ReadMenu => jobs.EnqueueReadMenu(draft),
+            _ when job == ImportJobKind.ExtractList => jobs.EnqueueExtractList(draft),
             _ when job == ImportJobKind.TakeStock => jobs.EnqueueTakeStock(draft),
             _ when job == ImportJobKind.MatchPlate => jobs.EnqueueMatchPlate(draft),
             _ => jobs.EnqueueExtractDraft(draft),

@@ -23,6 +23,7 @@ public static class ShoppingSetup
         _ = app.MapProductEndpoints();
         _ = app.MapShoppingShareEndpoints();
         _ = app.MapMarketEndpoints();
+        _ = app.MapShoppingScan();
         return app;
     }
 }

@@ -147,6 +147,7 @@ public static class ScanKeepEndpoints
         ScanKind.Meal => new TextRef("Menu.Review.Dish"),
         ScanKind.Package => new TextRef("Recognise.Package"),
         ScanKind.Food => new TextRef("Recognise.Food"),
+        ScanKind.ShoppingList => new TextRef("Shopping.Title"),
         ScanKind.Stock => new TextRef("Stock.Title"),
         ScanKind.Other or _ => new TextRef("Recognise.What"),
     };

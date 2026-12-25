@@ -117,6 +117,7 @@ public static class AppRoutes
         new("/shopping/markets", AppRouteKind.Browser),
         new("/shopping/pantry", AppRouteKind.Browser),
         new("/shopping/receipt", AppRouteKind.Browser),
+        new("/shopping/add/{DraftId}", AppRouteKind.Browser),
         new("/diary/report", AppRouteKind.Browser),
         new("/diary/plate/{PlateId}", AppRouteKind.Browser),
         new("/eating-out", AppRouteKind.Browser),

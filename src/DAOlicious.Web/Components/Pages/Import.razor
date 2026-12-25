@@ -25,7 +25,7 @@
     <Notice Kind="error" Title="@T["Draft.Problem"]">@problem</Notice>
 }
 
-<ScanEntry Recipe CameraHint="@T["Recognise.Hint.Recipe"]" SourceUrl="@(DraftEndpoints.IsInstagram(Prefill) ? Prefill : null)" PhotoIsNext="@NeedsScreenshots">
+<ScanEntry Recipe SourceUrl="@(DraftEndpoints.IsInstagram(Prefill) ? Prefill : null)" PhotoIsNext="@NeedsScreenshots">
     <Words>
         @* With JavaScript the field shows only when it is needed: the clipboard is closed to the page,
            something was handed over, or a try was refused. *@

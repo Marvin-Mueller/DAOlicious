@@ -45,6 +45,7 @@ KINDS = {
     "meal": "prepared food ready to eat, on a plate, in a bowl or a pan",
     "package": "a packaged product, its label, ingredient list or barcode",
     "food": "one or a few plain, unpackaged foods: fruit, vegetable, herb, meat, cheese",
+    "shoppinglist": "a list of things to buy, handwritten or printed; not one recipe's ingredients",
     "stock": "food stores: an open fridge, cupboard or shelf, or a table of shopping, many foods",
     "other": "none of these, or too blurred to tell",
 }

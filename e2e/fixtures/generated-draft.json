@@ -50,5 +50,9 @@
   "lettering": "italic",
   "kind": "recipe",
   "sure": true,
-  "foods": []
+  "foods": [],
+  "lines": [
+    "2 l Milch",
+    "Eier"
+  ]
 }

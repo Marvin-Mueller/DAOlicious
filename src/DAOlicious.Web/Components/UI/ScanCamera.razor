@@ -1,7 +1,12 @@
-@* The camera viewport js/pages/scanner.js fills: hidden until the picture runs. *@
+@* The camera viewport js/pages/scanner.js fills: hidden until the picture runs. It starts without a
+   word; the hint comes only after a few seconds without a code. A code that is read gets a frame with
+   a tick in the picture, then the answer opens by itself (ADR 0095). *@
 <div class="scan-view @Class" data-scan-view hidden>
     <video class="scan-view__video" muted playsinline aria-label="@Label"></video>
     @ChildContent
+    <p class="scan-view__hint" role="status" data-scan-hint data-text="@Hint"></p>
+    <span class="scan-view__found" data-scan-found hidden aria-hidden="true"><Icon Name="check" /></span>
+    <span class="visually-hidden" role="status" data-scan-seen data-text="@T["Scan.Seen"]"></span>
     <button type="button" class="icon-btn scan-view__torch" data-scan-torch hidden aria-pressed="false"
             aria-label="@T["Scan.Torch"]" title="@T["Scan.Torch"]">
         <Icon Name="flashlight" />
@@ -12,9 +17,12 @@
     /// <summary>What the picture is for.</summary>
     [Parameter, EditorRequired] public string Label { get; set; } = "";
 
+    /// <summary>What to do while no code is found.</summary>
+    [Parameter, EditorRequired] public string Hint { get; set; } = "";
+
     /// <summary>A variant of the viewport.</summary>
     [Parameter] public string? Class { get; set; }
 
-    /// <summary>What lies over the picture: a frame, a hint, a shutter button.</summary>
+    /// <summary>What lies over the picture: a frame, a shutter button.</summary>
     [Parameter] public RenderFragment? ChildContent { get; set; }
 }

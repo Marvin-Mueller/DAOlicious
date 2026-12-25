@@ -172,6 +172,13 @@ public sealed class ImportJobScheduler : IImportJobScheduler
     }
 
     /// <inheritdoc />
+    public ImportJob EnqueueExtractList(string draftId)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(draftId);
+        return Enqueue(ImportJobKind.ExtractList, url: null, draftId);
+    }
+
+    /// <inheritdoc />
     public ImportJob EnqueueTakeStock(string draftId)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(draftId);

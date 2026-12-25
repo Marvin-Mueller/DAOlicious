@@ -9,7 +9,7 @@ namespace DAOlicious.Web.Import;
 public static class ScanHandover
 {
     /// <summary>The kinds a photo can be read as, in the order the page offers them.</summary>
-    public static readonly IReadOnlyList<ScanKind> Readable = [ScanKind.Recipe, ScanKind.Menu, ScanKind.Meal, ScanKind.Stock];
+    public static readonly IReadOnlyList<ScanKind> Readable = [ScanKind.Recipe, ScanKind.Menu, ScanKind.Meal, ScanKind.ShoppingList, ScanKind.Stock];
 
     /// <summary>
     /// Copies the photo for the reader of <paramref name="kind"/>, queues its job and remembers both.
@@ -54,6 +54,7 @@ public static class ScanHandover
             ScanKind.Recipe when drafts.Read(id) is not null => $"/import/draft/{id}",
             ScanKind.Menu when drafts.ReadMenu(id) is not null => $"{EatingOut.MenuEndpoints.PagePath}/draft/{id}",
             ScanKind.Meal when drafts.PlateDishOf(id, drafts.PlateOwner(id)) is not null => PlateDishEndpoints.PageHref(id),
+            ScanKind.ShoppingList when drafts.ListLinesOf(id) is not null => Shopping.ShoppingScanEndpoints.PageHref(id),
             ScanKind.Other or ScanKind.Package or ScanKind.Food or ScanKind.Stock or _ => null,
         };
     }
@@ -62,6 +63,7 @@ public static class ScanHandover
     {
         ScanKind.Menu => ImportJobKind.ReadMenu,
         ScanKind.Meal => ImportJobKind.MatchPlate,
+        ScanKind.ShoppingList => ImportJobKind.ExtractList,
         ScanKind.Recipe or ScanKind.Other or ScanKind.Package or ScanKind.Food or ScanKind.Stock or _ => ImportJobKind.ExtractDraft,
     };
 }
