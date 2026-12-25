@@ -147,6 +147,8 @@ def without_patting_dry(note: str, before: str = "", said: str = "", behind: str
     )
     if not is_prepared or _is_done_in(in_brackets) or not all(map(_only_cleans, cleaning)):
         return note
-    # What a bracket at "getrocknet" says stays a step of its own: "getrocknet (geräuchert)".
-    kept = f"{own}, " if own and following < len(note) else own
+    # What a bracket at "getrocknet" says stays a step of its own: "getrocknet (geräuchert)". Not
+    # "getrocknet (ohne Haut), fein gehackt": "ohne" would end the reading of the note.
+    said_there = "" if _NO_STEP_RE.fullmatch(own) else own
+    kept = f"{said_there}, " if said_there and following < len(note) else said_there
     return f"{note[:start]}{kept}{note[following:]}"

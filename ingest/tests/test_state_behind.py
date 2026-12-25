@@ -117,6 +117,10 @@ from daolicious_ingest.parse_ingredients import parse_ingredient
             "Gekochtes Rindfleisch, gewaschen, getrocknet, fein gehackt",
             "gekochtes getrocknetes gehacktes rindfleisch",
         ),
+        (
+            "Schweinefleisch (aufgetaut, getrocknet [ohne Haut], fein gehackt)",
+            "gehacktes schweinefleisch",
+        ),
         # So does the dried product by its own name.
         ("Rindfleisch, gewaschen, getrocknet (Jerky)", "getrocknetes rindfleisch"),
         ("Pflaumen, gewaschen, getrocknet (Trockenpflaumen)", "dörrpflaumen"),
