@@ -176,7 +176,7 @@ test('Check a product: the camera keeps working after "Next product" and after t
 
   // Next product: back on the camera step with exactly one running camera, no "no camera" hint.
   await afterPost(page, () => sheet.getByRole('link', { name: 'Nächstes Produkt' }).click());
-  const view = sheet.locator('[data-scan-view]');
+  const view = sheet.locator('[data-scan-view][data-state="live"]');
   await expect(view).toBeVisible();
   await expect(sheet.getByText('Kamera nicht verfügbar')).toBeHidden();
   await expect.poll(() => liveTracks(page)).toBe(1);
@@ -226,7 +226,7 @@ test('Check a product: after a page change the camera plays in a video this page
   await expect.poll(parsedElsewhere).toBe(true);
 
   await page.getByRole('button', { name: 'Produkt prüfen' }).click();
-  await expect(video).toBeVisible();
+  await expect(page.locator('#scan [data-scan-view][data-state="live"]')).toBeVisible();
   expect(await parsedElsewhere()).toBe(false);
   expect(await video.evaluate((v: HTMLVideoElement) => v.muted && v.playsInline && !v.paused && v.srcObject !== null)).toBe(true);
   expect(await liveTracks(page)).toBe(1);
@@ -296,7 +296,7 @@ test('Check a product: without a connection the camera goes on, and the code is 
   await page.addInitScript(fakeCamera);
   await page.addInitScript(fakeReader);
   await page.goto('/shopping?scan=1');
-  const view = sheet.locator('[data-scan-view]');
+  const view = sheet.locator('[data-scan-view][data-state="live"]');
   const hint = sheet.getByText('Ohne Verbindung kann ich keine Produkte nachschlagen.');
   await expect(view).toBeVisible();
   await expect(hint).toBeHidden();
@@ -354,7 +354,7 @@ test('Check a product: with a full list the sheet stays on the screen, also with
     await expect(page).toHaveURL(new RegExp(`scan=${code}`));
     await afterPost(page, () => sheet.getByRole('link', { name: 'Nächstes Produkt' }).click());
   }
-  await expect(sheet.locator('[data-scan-view]')).toBeVisible();
+  await expect(sheet.locator('[data-scan-view][data-state="live"]')).toBeVisible();
   const top = () => sheet.evaluate(el => el.getBoundingClientRect().top);
   expect(await top()).toBeGreaterThan(0);
 
@@ -381,7 +381,7 @@ test('Check a product: after a number sent with Enter the camera reads on, also 
   await page.goto('/shopping?scan=1');
   const sheet = page.locator('#scan');
   const field = sheet.getByLabel('Oder Nummer eintippen');
-  await expect(sheet.locator('[data-scan-view]')).toBeVisible();
+  await expect(sheet.locator('[data-scan-view][data-state="live"]')).toBeVisible();
   await field.fill('2000000000016');
   await afterPost(page, () => field.press('Enter'));
   await expect(sheet.getByText('Diese Nummer stimmt nicht.')).toBeVisible();
@@ -392,7 +392,7 @@ test('Check a product: after a number sent with Enter the camera reads on, also 
   // Typed and emptied again: the cursor left in the field blocks only for a moment.
   await holdUp(page, null);
   await afterPost(page, () => sheet.getByRole('link', { name: 'Nächstes Produkt' }).click());
-  await expect(sheet.locator('[data-scan-view]')).toBeVisible();
+  await expect(sheet.locator('[data-scan-view][data-state="live"]')).toBeVisible();
   await field.fill('2');
   await field.fill('');
   await holdUp(page, '2000000000015');
@@ -410,7 +410,7 @@ test('Check a product: a typed number is not replaced once the connection is bac
   await page.goto('/shopping?scan=1');
   const sheet = page.locator('#scan');
   const field = sheet.getByLabel('Oder Nummer eintippen');
-  await expect(sheet.locator('[data-scan-view]')).toBeVisible();
+  await expect(sheet.locator('[data-scan-view][data-state="live"]')).toBeVisible();
   await context.setOffline(true);
   await field.fill('2000000000022');
   await sheet.getByRole('button', { name: 'Prüfen', exact: true }).click();
@@ -463,7 +463,7 @@ test('Check a product: a check the server never answered gives the camera back',
   });
   await page.goto('/shopping?scan=1');
   const sheet = page.locator('#scan');
-  await expect(sheet.locator('[data-scan-view]')).toBeVisible();
+  await expect(sheet.locator('[data-scan-view][data-state="live"]')).toBeVisible();
   const torch = sheet.locator('[data-scan-torch]');
   await torch.click();
   await expect(torch).toHaveAttribute('aria-pressed', 'true');
@@ -480,7 +480,7 @@ test('Check a product: a check the server never answered gives the camera back',
   // The same code is still in the picture: no endless round of tries.
   await page.waitForTimeout(800);
   expect(await submits(page)).toBe(1);
-  await expect(sheet.locator('[data-scan-view]')).toBeVisible();
+  await expect(sheet.locator('[data-scan-view][data-state="live"]')).toBeVisible();
 });
 
 test('Check a product: a check that fails in the background leaves the camera off until the page is back', async ({ page }, info) => {
@@ -490,7 +490,7 @@ test('Check a product: a check that fails in the background leaves the camera of
   await page.addInitScript(fakeReader);
   await page.goto('/shopping?scan=1');
   const sheet = page.locator('#scan');
-  await expect(sheet.locator('[data-scan-view]')).toBeVisible();
+  await expect(sheet.locator('[data-scan-view][data-state="live"]')).toBeVisible();
   await page.context().route('**/shopping/check-product', () => {});
   await sheet.locator('[data-scan-form]').evaluate((form: HTMLFormElement) => { form.dataset.busyTimeout = '1000'; });
   await holdUp(page, '2000000000015');
