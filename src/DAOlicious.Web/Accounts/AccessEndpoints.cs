@@ -179,11 +179,13 @@ internal static class AccessEndpoints
                 return Results.Forbid();
             }
 
-            // "neu": a new person with my name and default settings, then straight to them.
+            // "neu": a new person with my name and nothing chosen, then straight to them; the welcome asks what they avoid.
             var id = form["profil"].ToString();
             if (id == NewPerson)
             {
-                id = people.Save(null, me.Name, DAOlicious.Domain.IntoleranceSettings.Default).Id;
+                var mine = people.Save(null, me.Name, DAOlicious.Domain.IntoleranceSettings.Unrestricted).Id;
+                store.SetPerson(me.Id, mine);
+                return Results.LocalRedirect(AccountEndpoints.WelcomePath(mine));
             }
 
             var person = people.GetAll().Any(p => p.Id == id) ? id : null;

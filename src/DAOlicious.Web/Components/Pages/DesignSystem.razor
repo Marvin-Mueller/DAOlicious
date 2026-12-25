@@ -61,7 +61,7 @@
         <button type="button" class="btn btn--primary">Importieren</button>
         <button type="button" class="btn btn--secondary"><Icon Name="external" />Original</button>
         <button type="button" class="btn btn--quiet"><Icon Name="printer" />Drucken</button>
-        <a href="/design" class="icon-btn icon-btn--accent" aria-label="Beispiel: Rezept importieren"><Icon Name="plus" /></a>
+        <a href="/design" class="icon-btn icon-btn--accent" aria-label="Beispiel: Rezept hinzufügen"><Icon Name="plus" /></a>
         <a href="/design" class="back-link"><Icon Name="chevron-left" />Zurück</a>
         <button type="button" class="glass-btn" aria-label="Beispiel: Merken"><Icon Name="heart" /></button>
         <button type="button" class="btn btn--quiet btn--danger">Löschen</button>
@@ -283,6 +283,8 @@
     </div>
 </section>
 
+<DesignChoiceTiles />
+
 <section class="section" aria-labelledby="ds-journey">
     <h2 id="ds-journey" class="section__title">Weltkarte</h2>
     <JourneyMap Cooked="@(["it", "br", "jp"])" Week="th" />
@@ -291,8 +293,8 @@
 <section class="section" aria-labelledby="ds-empty">
     <h2 id="ds-empty" class="section__title">Leerer Zustand</h2>
     <EmptyState Title="Noch keine Rezepte">
-        <ChildContent><p>Importiere dein erstes Rezept, dann erscheint es hier.</p></ChildContent>
-        <Actions><a href="/import" class="btn btn--primary">Rezept importieren</a></Actions>
+        <ChildContent><p>Füge dein erstes Rezept hinzu, dann erscheint es hier.</p></ChildContent>
+        <Actions><a href="/import" class="btn btn--primary">Rezept hinzufügen</a></Actions>
     </EmptyState>
     @* All drawings side by side: EmptyArt picks one from IconName (book, basket, map); otherwise the logo, cracked for an error. *@
     <div class="ds-empty-art">

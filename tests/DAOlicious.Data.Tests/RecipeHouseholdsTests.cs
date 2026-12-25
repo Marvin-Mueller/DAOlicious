@@ -82,6 +82,19 @@ public sealed class RecipeHouseholdsTests : IDisposable
     }
 
     [Fact]
+    public void IsShared_OnlyWhenAnotherHouseholdHasTheRecipeToo()
+    {
+        Create();
+        var home = new SqliteRecipeQuery(Cs, RecipeHouseholds.Home);
+
+        Assert.True(home.IsShared("shared"));
+        Assert.True(new SqliteRecipeQuery(Cs, "family-2").IsShared("shared"));
+        Assert.False(home.IsShared("ours"));
+        Assert.False(home.IsShared("old"));
+        Assert.False(new SqliteRecipeQuery(Cs).IsShared("shared"));
+    }
+
+    [Fact]
     public void FileFromBeforeMemberships_IsAllHouseholdOnes()
     {
         Create(withMemberships: false);

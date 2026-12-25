@@ -45,6 +45,7 @@ How these fit together: [How a verdict is made](verdict.md).
 | The recipe as imported | Original | Original | `recipes` row |
 | The recipe with substitutes put into lines and steps | Angepasst | Adapted | `AdaptedRecipe`, written variants ([ADR 0034](adr/0034-recipe-variants.md)) |
 | The household's own edited copy | Unsere Fassung | Our version | `own:<household>` rows ([features/our-version.md](features/our-version.md)) |
+| A missed dish rebuilt so that it suits, numbered after every change | Version 1, 2 … | version 1, 2 … | `ComebackDish` ([features/bring-back.md](features/bring-back.md)) |
 | Recipe draft from a photo, PDF or text, checked before saving | Entwurf | draft | `DraftStore` ([ADR 0011](adr/0011-import-sources-draft.md)) |
 | Expensive, offline enrichment of a recipe | – | – | ingest (`ingest/`, `DAOlicious.Ingest.Cli`) |
 | Cheap, read-only work per request | – | – | runtime ([ADR 0001](adr/0001-ingest-and-runtime.md)) |
