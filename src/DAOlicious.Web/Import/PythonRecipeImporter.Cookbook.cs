@@ -2,7 +2,7 @@ using DAOlicious.Web.Localization;
 
 namespace DAOlicious.Web.Import;
 
-/// <summary>The cookbook for a book printer (ADR 0099).</summary>
+/// <summary>The cookbook for a book printer (ADR 0100).</summary>
 public sealed partial class PythonRecipeImporter
 {
     /// <inheritdoc />

@@ -42,7 +42,7 @@ public interface IRecipeImporter
 
     /// <summary>
     /// Lays out the cookbook in <paramref name="folder"/> for a book printer via <c>daolicious_ingest.book_pdf</c>
-    /// (ADR 0099): <c>sheets.json</c> becomes <c>book.pdf</c> and <c>pages.json</c>.
+    /// (ADR 0100): <c>sheets.json</c> becomes <c>book.pdf</c> and <c>pages.json</c>.
     /// </summary>
     Task<ImportOutcome> LayOutCookbookAsync(string folder, CancellationToken ct) =>
         Task.FromResult(ImportOutcome.Failed(new TextRef("Cookbook.Order.Failed")));
@@ -84,6 +84,13 @@ public interface IRecipeImporter
     /// <c>daolicious_ingest.menu_photo --rate</c> (flags per dish, likely hidden ingredients).
     /// </summary>
     Task<ImportOutcome> RateMenuAsync(string draftFolder, CancellationToken ct);
+
+    /// <summary>
+    /// Rates the <c>text.txt</c> of a draft folder into <c>rated.json</c> via
+    /// <c>daolicious_ingest.host_list</c>. Stores no recipe and asks no paid service.
+    /// </summary>
+    Task<ImportOutcome> RateHostListAsync(string draftFolder, CancellationToken ct) =>
+        Task.FromResult(ImportOutcome.Failed(new TextRef("Import.Failed")));
 
     /// <summary>
     /// Writes, rates and stores the adapted version of one recipe for its substitutes via

@@ -77,7 +77,7 @@ by day, one sheet per recipe and the shopping list.
 ## Rejected alternatives
 - **Freely generated page layouts:** too easy to end up unreadable or cut off by the printer.
 - **A server-made PDF:** the print dialog already saves a PDF on every platform. Only a book from a
-  printer needs one ([printed-cookbook.md](printed-cookbook.md), "Ordering", ADR 0099).
+  printer needs one ([printed-cookbook.md](printed-cookbook.md), "Ordering", ADR 0100).
 - **A boxed photo with rounded corners:** looks like a web card on paper.
 - **A straight edge between photo and paper:** too hard next to the quiet type.
 - **A fade as CSS mask or gradient:** depends on the PDF viewer (point 6).

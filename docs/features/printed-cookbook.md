@@ -40,7 +40,7 @@ favourites filter; a search or another filter hides it.
 household's country. The household orders and pays there itself: the app has no account, contract or
 payment with any of them, and the links pay nobody.
 
-1. **The server lays it out** (ADR 0099): `CookbookSheets` renders the sheets of `/cookbook`, the job
+1. **The server lays it out** (ADR 0100): `CookbookSheets` renders the sheets of `/cookbook`, the job
    `CookbookPdf` runs `daolicious_ingest.book_pdf` over them. A4 upright with 3 mm bleed on every side, fonts
    embedded, one recipe per sheet as on `/cookbook`, page numbers in the contents. The page count is a
    multiple of 4 and at least 16, which all listed printers bind; the pages that adds are for notes.

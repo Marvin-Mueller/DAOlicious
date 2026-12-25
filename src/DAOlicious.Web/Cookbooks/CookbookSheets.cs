@@ -13,7 +13,7 @@ using Microsoft.Extensions.FileProviders;
 namespace DAOlicious.Web.Cookbooks;
 
 /// <summary>
-/// Hands the cookbook to the ingest, which lays it out for a book printer (ADR 0099): the sheets of
+/// Hands the cookbook to the ingest, which lays it out for a book printer (ADR 0100): the sheets of
 /// <c>/cookbook</c> as markup, and the files they show. The ingest reads no other file.
 /// </summary>
 public sealed class CookbookSheets(

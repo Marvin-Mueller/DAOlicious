@@ -2,7 +2,7 @@
 
 The web app writes the sheets of ``/cookbook`` into a draft folder (``Cookbooks/CookbookPdf.cs``);
 this module sets them on A4 with 3 mm bleed, fills in page numbers and pads the book to what a
-binding needs (docs/features/printed-cookbook.md, ADR 0099).
+binding needs (docs/features/printed-cookbook.md, ADR 0100).
 
 Design constraints (CLAUDE.md, ADR 0001, ADR 0003):
   - Runs as a background job in a draft folder, never in a request.

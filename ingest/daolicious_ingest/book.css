@@ -1,4 +1,4 @@
-/* The household's cookbook as a PDF for a book printer (book_pdf.py, ADR 0099). The markup is the
+/* The household's cookbook as a PDF for a book printer (book_pdf.py, ADR 0100). The markup is the
    sheets of /cookbook; on screen and on a home printer css/pages/menu-booklet.css lays them out.
    Colours repeat css/tokens.css (test_book_pdf.py compares them). --room is the height the picture
    gets and --text the size of ingredients and steps: book_pdf.py takes the largest pair that keeps a
