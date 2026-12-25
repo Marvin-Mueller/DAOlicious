@@ -29,8 +29,16 @@ internal static partial class NutritionPortions
 
     private static readonly Dictionary<string, decimal> Fractions = new(StringComparer.Ordinal)
     {
-        ["halb"] = 0.5m, ["halbe"] = 0.5m, ["halber"] = 0.5m, ["halbes"] = 0.5m, ["halben"] = 0.5m,
-        ["haelfte"] = 0.5m, ["haelften"] = 0.5m, ["drittel"] = 1m / 3m, ["viertel"] = 0.25m, ["achtel"] = 0.125m,
+        ["halb"] = 0.5m,
+        ["halbe"] = 0.5m,
+        ["halber"] = 0.5m,
+        ["halbes"] = 0.5m,
+        ["halben"] = 0.5m,
+        ["haelfte"] = 0.5m,
+        ["haelften"] = 0.5m,
+        ["drittel"] = 1m / 3m,
+        ["viertel"] = 0.25m,
+        ["achtel"] = 0.125m,
     };
 
     /// <summary>Beginnings of adjectives, for lines that capitalise them ("2 Rote Zwiebeln").</summary>

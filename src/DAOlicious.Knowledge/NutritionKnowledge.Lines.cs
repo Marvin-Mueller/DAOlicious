@@ -34,24 +34,18 @@ public sealed partial class NutritionKnowledge
         }
 
         var name = NutritionPortions.WithoutPortion(Normalize(line.CanonicalName));
-        if (IsCount(line.Unit) && CountsSomethingElse(entry, name, raw))
-        {
-            return null;
-        }
-
-        return ForUnit(InState(entry, name, line, raw), line);
+        return IsCount(line.Unit) && CountsSomethingElse(entry, name, raw)
+            ? null
+            : ForUnit(InState(entry, name, line, raw), line);
     }
 
     /// <summary>The entry that counts for the unit of the line (<see cref="NutritionFoodEntry.UnitFoods"/>), or null.</summary>
     public NutritionFoodEntry? ForUnit(NutritionFoodEntry? entry, NutritionInputLine line)
     {
         ArgumentNullException.ThrowIfNull(line);
-        if (entry is null || !entry.UnitFoods.TryGetValue(Normalize(line.Unit ?? string.Empty), out var key))
-        {
-            return entry;
-        }
-
-        return line.Amount > MaxSpoonsOfPowder ? null : Longest(key);
+        var key = entry?.UnitFoods.GetValueOrDefault(Normalize(line.Unit ?? string.Empty));
+        var powder = key is null || line.Amount > MaxSpoonsOfPowder ? null : Longest(key);
+        return key is null ? entry : powder;
     }
 
     /// <summary>Grams of a line with this entry, or null when the amount or unit cannot be converted.</summary>
@@ -66,14 +60,9 @@ public sealed partial class NutritionKnowledge
             return portion.Unit is { } noun ? GramsOfPortion(entry, line.Amount * portion.Factor, noun) : Grams(entry, line.Amount * portion.Factor, null);
         }
 
-        if (NutritionPortions.IsSmallPack(text, unit))
-        {
-            return null;
-        }
-
-        return CountUnits.Contains(unit) && NutritionPortions.IsPieceOfAFood(text)
-            ? GramsOfPortion(entry, line.Amount, "stueck")
-            : Grams(entry, line.Amount, unit);
+        var isPiece = CountUnits.Contains(unit) && NutritionPortions.IsPieceOfAFood(text);
+        var grams = isPiece ? GramsOfPortion(entry, line.Amount, "stueck") : Grams(entry, line.Amount, unit);
+        return NutritionPortions.IsSmallPack(text, unit) ? null : grams;
     }
 
     /// <summary>A piece of a food weighs what the entry says for "stueck", never the whole food.</summary>
@@ -123,5 +112,5 @@ public sealed partial class NutritionKnowledge
     private NutritionFoodEntry? EntryFor(string adjective, string name) =>
         InflectedEndings
             .Select(ending => Longest($"{adjective}{ending} {name}"))
-            .FirstOrDefault(e => e is not null && e.Key.StartsWith(adjective, StringComparison.Ordinal));
+            .FirstOrDefault(e => e?.Key.StartsWith(adjective, StringComparison.Ordinal) == true);
 }

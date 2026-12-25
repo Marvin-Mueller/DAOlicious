@@ -6,13 +6,13 @@ namespace DAOlicious.Knowledge;
 /// <summary>A state that makes another food of the one in front of it, with other values per 100 g.</summary>
 internal enum NutritionState
 {
-    Dried,
-    Cooked,
-    Smoked,
-    Pickled,
-    LowFat,
-    PlantBased,
-    Tinned,
+    Dried = 0,
+    Cooked = 1,
+    Smoked = 2,
+    Pickled = 3,
+    LowFat = 4,
+    PlantBased = 5,
+    Tinned = 6,
 }
 
 /// <summary>
@@ -51,7 +51,7 @@ internal static partial class NutritionStates
     /// <summary>The states named behind the food, in the order of the line.</summary>
     public static IEnumerable<NutritionState> Read(string line) =>
         Separators().Split(line).Skip(1).Where(part => !part.Contains(':', StringComparison.Ordinal))
-            .Select(part => Words(part)).SelectMany(StatesOf);
+            .Select(Words).SelectMany(StatesOf);
 
     /// <summary>
     /// The adjective an entry for this state begins with ("getrocknet" for "getrocknete aprikose");
@@ -71,6 +71,7 @@ internal static partial class NutritionStates
         NutritionState.PlantBased => group is FoodGroup.Dairy or FoodGroup.Cheese or FoodGroup.Protein or FoodGroup.RedMeat && !PlantFood().IsMatch(entry.Key),
         NutritionState.LowFat => group is FoodGroup.Dairy or FoodGroup.Cheese or FoodGroup.Fat or FoodGroup.Protein or FoodGroup.RedMeat,
         NutritionState.Tinned => !IsTin(entry) && group is FoodGroup.Fruit or FoodGroup.Legume or FoodGroup.Protein or FoodGroup.RedMeat,
+        NutritionState.Smoked or NutritionState.Pickled => true,
         _ => true,
     };
 

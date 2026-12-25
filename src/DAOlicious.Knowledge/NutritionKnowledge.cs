@@ -243,7 +243,7 @@ public sealed partial class NutritionKnowledge
         }
     }
 
-    // A compound is one word: "reife kirschtomaten" is matched by its last word, not as a tomato.
+    /// <summary>A compound is one word: "reife kirschtomaten" is matched by its last word, not as a tomato.</summary>
     private static bool Hits(string name, NutritionFoodEntry entry) =>
         name == entry.Key
         || (entry.Suffix && name.Length > entry.Key.Length && !name.Contains(' ', StringComparison.Ordinal) && name.EndsWith(entry.Key, StringComparison.Ordinal)
