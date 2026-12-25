@@ -98,12 +98,12 @@ else
             {
                 <input type="hidden" name="name" value="@_words.Name" />
             }
-            @if (_reading.Open.Count > 0)
+            @if (_listed.Count > 0)
             {
                 <section class="person-words__open" aria-labelledby="person-words-open">
                     <h2 id="person-words-open">@(_unread.Count > 0 ? T["People.Words.Open"] : T["People.Words.Left"])</h2>
                     <ul class="list">
-                        @foreach (var part in _reading.Open)
+                        @foreach (var part in _listed)
                         {
                             <li class="row row--compact"><span class="row__body">@part</span></li>
                         }
@@ -112,7 +112,7 @@ else
                     {
                         <button type="submit" name="@PersonWordsEndpoints.StepField" value="@PersonWordsEndpoints.ReadStep" formnovalidate class="btn btn--secondary btn--block" aria-describedby="person-words-ask">@T["People.Words.Ask"]</button>
                         <p class="hint" id="person-words-ask">@T["People.Words.Ask.Hint"]</p>
-                        @if (_unread.Count < _reading.Open.Count)
+                        @if (_unread.Count < _listed.Count)
                         {
                             @* A photo is read already: only the typed sentences go. *@
                             <ul class="hint">
@@ -154,6 +154,7 @@ else
     private PersonWords? _words;
     private PersonReading _reading = new([], []);
     private IReadOnlyList<string> _unread = [];
+    private IReadOnlyList<string> _listed = [];
     private HashSet<string> _new = [];
     private bool _running;
     private string? _failed;
@@ -187,6 +188,8 @@ else
         var reader = new PersonReader(T, Recipes.IngredientNames());
         _reading = PersonReview.Of(reader, _words.Text, answer);
         _unread = PersonReview.Unread(reader, _words.Text, answer);
+        // The list names what would be sent. Once that is done, a doubtful row says its statement itself.
+        _listed = _unread.Count > 0 ? _reading.Open : [.. _reading.Open.Where(o => !_reading.Proposals.Any(p => p.Check && Source(p) == T["People.Words.Quote", o]))];
         if (JobId is not null && answer is not null)
         {
             _new = [.. _reading.Proposals.Select(p => p.Key).Except(reader.Read(_words.Text).Proposals.Select(p => p.Key), StringComparer.OrdinalIgnoreCase)];

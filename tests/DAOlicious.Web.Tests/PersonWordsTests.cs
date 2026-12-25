@@ -137,7 +137,26 @@ public sealed class PersonWordsTests : ProfileHostTestBase
         Assert.Matches("name=\"pick\" value=\"trait:Egg\"[^>]*\\schecked", after);
         Assert.DoesNotMatch("name=\"pick\" value=\"trait:Celery\"[^>]*\\schecked", after);
         // Only the row the reading added moves in.
-        _ = Assert.Single(System.Text.RegularExpressions.Regex.Matches(after, "data-just-read"));
+        Assert.Equal(2, after.Split("data-just-read").Length);
+    }
+
+    /// <summary>Before the reading the list names what is sent; afterwards a statement stands in its row or in the list.</summary>
+    [Fact]
+    public async Task StatementShownInItsRow_IsNotListedAgainAfterTheReading()
+    {
+        await using var app = App();
+        using var client = ClientOf(app);
+        const string Statement = "Vertr\u00E4gt Haseln\u00FCsse, aber nicht roh";
+        var review = await DescribeAsync(client, Statement);
+        Assert.Equal(3, WebUtility.HtmlDecode(await PageAsync(client, review)).Split(Statement).Length);
+
+        await File.WriteAllTextAsync(Path.Combine(app.Services.GetRequiredService<DraftStore>().FolderOf(IdOf(review)), "person.json"), """
+            {"v":1,"asked":true,"lines":[],"items":[],"left":[]}
+            """);
+
+        var after = WebUtility.HtmlDecode(await PageAsync(client, review));
+        Assert.Equal(2, after.Split(Statement).Length);
+        Assert.Contains("Bitte pr\u00FCfen", after, StringComparison.Ordinal);
     }
 
     [Fact]
