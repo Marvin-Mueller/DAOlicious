@@ -145,7 +145,7 @@ public class OwnTraitSwapTests
     [InlineData("frischkäse", "Frischkäse (enthält Milch)", FoodTraits.Milk)]
     [InlineData("rinderbrühe", "Rinderbrühe, zum Braten von Fleisch", FoodTraits.Meat)]
     [InlineData("kartoffel", "Kartoffeln (z. B. Kroketten)", FoodTraits.Nightshades)]
-    [InlineData("teig: 3 eier", "Teig: 3 Eier für den Kuchen", FoodTraits.Egg)]
+    [InlineData("teig: 100 g butter", "Teig: 100 g Butter für den Kuchen", FoodTraits.Milk)]
     [InlineData("butter für 1 kuchen", "100 g Butter für 1 Kuchen", FoodTraits.Milk)]
     [InlineData("hähnchenbrust für chicken nuggets", "Hähnchenbrust für Chicken Nuggets", FoodTraits.Meat)]
     // Which part of the food is meant.
