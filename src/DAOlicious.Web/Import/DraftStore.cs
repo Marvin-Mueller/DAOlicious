@@ -280,7 +280,7 @@ public sealed partial class DraftStore(string root, TimeProvider time)
         }
     }
 
-    /// <summary>Deletes drafts past <see cref="Lifetime"/> scanned photos past <see cref="ScanLifetime"/> and words about a person past <see cref="PersonLifetime"/>.</summary>
+    /// <summary>Deletes drafts past <see cref="Lifetime"/>, scanned photos past <see cref="ScanLifetime"/> and words about a person past <see cref="PersonLifetime"/>.</summary>
     public void RemoveExpired()
     {
         if (!Directory.Exists(Root))

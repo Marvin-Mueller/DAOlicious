@@ -1,4 +1,3 @@
-using System.Text.RegularExpressions;
 using DAOlicious.Domain;
 using DAOlicious.Web.Components.UI;
 using DAOlicious.Web.Localization;
@@ -61,82 +60,53 @@ internal sealed partial class PersonReader
     public IReadOnlyList<PersonStatement> Statements(string text)
     {
         ArgumentNullException.ThrowIfNull(text);
-        return [.. SentenceRegex().Matches(text).SelectMany(m => Split(m.Value)).Select(Understand)];
+        return [.. SentenceRegex().Matches(text).SelectMany(m => Parts(m.Value)).Select(Understand)];
     }
 
-    [GeneratedRegex(@"[^.;!?\n\r\u2022]+", RegexOptions.CultureInvariant)]
-    private static partial Regex SentenceRegex();
-
-    /// <summary>
-    /// "Has a lactose intolerance, does not eat nuts and is vegetarian" as three statements: a part
-    /// after a comma or "and" stands alone when it says something of its own, else it goes on
-    /// with the one before ("no nuts, milk and eggs").
-    /// </summary>
-    private IEnumerable<string> Split(string sentence)
-    {
-        var cuts = new List<int> { 0 };
-        var hasCue = false;
-        var from = 0;
-        foreach (var at in Seams(sentence).Append(sentence.Length))
-        {
-            var cue = SaysSomething(sentence[from..at]);
-            if (from > 0 && cue && hasCue)
-            {
-                cuts.Add(from);
-            }
-
-            hasCue = hasCue || cue;
-            from = at;
-        }
-
-        cuts.Add(sentence.Length);
-        return cuts.Zip(cuts.Skip(1), (a, b) => sentence[a..b].Trim(' ', ',', '-', ':')).Where(s => PersonVocabulary.WordRegex().IsMatch(s));
-    }
-
-    /// <summary>Where a new statement could start: behind a comma, or at a word like "and".</summary>
-    private IEnumerable<int> Seams(string sentence) =>
-        sentence.Index().Where(c => c.Item == ',').Select(c => c.Index + 1)
-            .Concat(PersonVocabulary.WordRegex().Matches(sentence).Where(m => m.Index > 0 && _words.Joins(PersonVocabulary.Fold(m.Value))).Select(m => m.Index))
-            .Order();
-
-    private bool SaysSomething(string part) => PersonVocabulary.Key(part).Split(' ').Any(w =>
-        _words.TalkOf(w) is Talk.Verb or Talk.Negative or Talk.Tolerate or Talk.Positive or Talk.Dislike or Talk.Allergy
-        || _words.AllergyStems(w).Any(s => Named(s) is not null)
-        || _words.FreeStems(w).Any(s => Named(s) is not null));
-
-    private PersonStatement Understand(string text)
+    private Said Listen(string text)
     {
         var tokens = PersonVocabulary.WordRegex().Matches(text).Select(m => new Token(m.Index, m.Length, PersonVocabulary.Fold(m.Value))).ToList();
         var said = new Said();
         for (var i = 0; i < tokens.Count;)
         {
-            i += Take(text, tokens, i, said);
+            var before = said.Count;
+            var taken = Take(text, tokens, i, said);
+            said.Place(i, names: said.Count > before, _words.TalkOf(tokens[i].Key), _words.Leans(tokens[i].Key));
+            i += taken;
         }
 
+        return said;
+    }
+
+    private PersonStatement Understand(Part part)
+    {
+        var (text, said, shared) = (part.Text, part.Said, part.Not != SharedNot.None);
         var allergy = said.Talk.Contains(Talk.Allergy);
-        var negative = said.Talk.Contains(Talk.Negative);
+        var negative = said.Talk.Contains(Talk.Negative) || shared;
         // A word nobody knows may be the "not": such a statement never switches anything off.
-        var speaksFor = said.Unknown == 0 && !negative && !allergy && !said.Free && (said.Talk.Contains(Talk.Tolerate) || said.Talk.Contains(Talk.Positive) || said.Talk.Contains(Talk.Dislike));
+        var speaksFor = said.SpeaksFor && !shared;
         var taste = said.Talk.Contains(Talk.Dislike) && negative && !allergy && !said.Talk.Contains(Talk.Tolerate);
         var found = said.Named.Count + said.Leads.Count > 0;
         // "No nut allergy" may mean either; what speaks for a food names no setting to switch on.
         var clear = found && said.Unknown == 0 && !(negative && allergy);
+        var doubt = !clear || part.Not == SharedNot.Maybe;
 
         var proposals = new List<PersonProposal>();
         foreach (var (term, quote) in said.Named)
         {
             var keys = Keys(term, allergy, taste, quote);
-            var sure = clear && (taste || (allergy ? term.ClearAsAllergy : term.Clear));
+            var sure = !doubt && (taste || (allergy ? term.ClearAsAllergy : term.Clear));
             proposals.AddRange(keys.Select(key => key.StartsWith("diet:", StringComparison.Ordinal)
-                ? new PersonProposal(key, quote, Check: !sure || negative == term.Clear)
+                ? new PersonProposal(key, quote, Check: !sure || said.Talk.Contains(Talk.Negative) == term.Clear)
                 : new PersonProposal(key, quote, Check: !sure || speaksFor, Ticked: !speaksFor)));
             if (said.Talk.Contains(Talk.Traces) && !taste)
             {
-                proposals.AddRange(keys.Where(MayBeInTraces).Select(k => new PersonProposal(PersonChoice.Traces + k[PersonChoice.Trait.Length..], quote, Check: !clear)));
+                proposals.AddRange(keys.Where(MayBeInTraces).Select(k => new PersonProposal(PersonChoice.Traces + k[PersonChoice.Trait.Length..], quote, Check: doubt)));
             }
         }
 
         proposals.AddRange(said.Leads.SelectMany(l => l.Lead.Traits.Select(t => new PersonProposal(PersonChoice.Trait + t, l.Quote, Check: true, Ticked: false, l.Lead.Why))));
+        proposals = proposals.ConvertAll(p => p with { Statement = part.Around });
         return said.Name is not { } name
             ? new PersonStatement(text, clear, proposals)
             : new PersonStatement(text.Remove(text.IndexOf(name, StringComparison.Ordinal), name.Length).Trim(' ', ':'), clear, proposals, name);
@@ -253,22 +223,4 @@ internal sealed partial class PersonReader
 
     private static string Quote(string text, List<Token> tokens, int from, int count) =>
         text[tokens[from].Start..(tokens[from + count - 1].Start + tokens[from + count - 1].Length)];
-
-    private readonly record struct Token(int Start, int Length, string Key);
-
-    /// <summary>What a statement said so far.</summary>
-    private sealed class Said
-    {
-        public List<(PersonTerm Term, string Quote)> Named { get; } = [];
-
-        public List<(TraitLead Lead, string Quote)> Leads { get; } = [];
-
-        public HashSet<Talk> Talk { get; } = [];
-
-        public bool Free { get; set; }
-
-        public string? Name { get; set; }
-
-        public int Unknown { get; set; }
-    }
 }

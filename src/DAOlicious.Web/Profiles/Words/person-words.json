@@ -112,15 +112,17 @@
       "I", "he", "she", "they", "we", "my", "our", "his", "her", "son", "daughter", "child", "husband", "wife", "mother", "father", "mum", "dad", "friend", "the", "a", "an", "and", "or", "but", "also", "any", "all", "severe", "severely", "strong", "strongly", "to", "of", "with", "diet", "disease", "diagnosed", "anaphylaxis",
       "yo", "él", "ella", "mi", "mis", "su", "sus", "hijo", "hija", "marido", "mujer", "madre", "padre", "amigo", "amiga", "el", "la", "los", "las", "un", "una", "y", "o", "e", "ni", "pero", "también", "todos", "todas", "grave", "fuerte", "al", "de", "del", "con", "anafilaxia"
     ],
-    "verb": ["het", "hät", "isch", "si", "hat", "habe", "haben", "ist", "bin", "sind", "leidet", "leide", "reagiert", "reagiere", "ernährt", "ernähre", "lebt", "lebe", "has", "have", "is", "am", "are", "reacts", "react", "tiene", "tengo", "es"],
-    "negative": ["nid", "nöd", "kei", "ke", "kener", "keni", "kes", "keis", "nicht", "kein", "keine", "keinen", "keiner", "keinerlei", "ohne", "nie", "niemals", "weder", "frei", "schlecht", "no", "not", "none", "never", "without", "free", "badly", "cannot", "can't", "don't", "doesn't", "avoid", "avoids", "vermeidet", "vermeide", "meidet", "meide", "sin", "nunca", "evita", "evito"],
+    "verb": ["het", "hät", "isch", "si", "hat", "habe", "haben", "ist", "bin", "sind", "leidet", "leide", "reagiert", "reagiere", "ernährt", "ernähre", "lebt", "lebe", "has", "have", "does", "do", "is", "am", "are", "reacts", "react", "tiene", "tengo", "es"],
+    "negative": ["nid", "nöd", "kei", "ke", "kener", "keni", "kes", "keis", "nicht", "kein", "keine", "keinen", "keiner", "keinerlei", "ohne", "nie", "niemals", "weder", "frei", "schlecht", "no", "not", "none", "never", "without", "free", "badly", "cannot", "can't", "don't", "doesn't", "avoid", "avoids", "vermeidet", "vermeide", "vermeiden", "meidet", "meide", "sin", "nunca", "evita", "evito"],
     "tolerate": ["vertreit", "verträgt", "vertrage", "vertragen", "tolerates", "tolerate", "tolera", "tolero"],
     "positive": ["isst", "esse", "essen", "trinkt", "trinke", "trinken", "darf", "dürfen", "kann", "können", "gut", "eats", "eat", "eating", "drinks", "drink", "can", "may", "good", "well", "come", "comer", "como", "bebe", "bien", "puede", "puedo"],
     "dislike": ["gärn", "mag", "mögen", "gern", "gerne", "schmeckt", "schmecken", "likes", "like", "gusta", "gustan"],
     "pronoun": ["le", "me"],
     "allergy": ["Allergie", "Allergien", "allergisch", "Allergiker", "Allergikerin", "Intoleranz", "Intoleranzen", "intolerant", "Unverträglichkeit", "Unverträglichkeiten", "unverträglich", "Überempfindlichkeit", "Malabsorption", "Mangel", "allergy", "allergies", "allergic", "intolerance", "intolerances", "sensitivity", "alergia", "alergias", "alérgico", "alérgica", "intolerancia", "intolerancias", "intolerante"],
     "traces": ["Spur", "Spuren", "trace", "traces", "traza", "trazas"],
-    "joins": ["u", "und", "sowie", "aber", "and", "but", "y", "e", "pero"]
+    "joins": ["u", "und", "sowie", "aber", "and", "but", "y", "e", "pero"],
+    "contrasts": ["aber", "but", "pero"],
+    "leans": ["essen", "trinken", "vertragen", "mögen", "schmecken", "gut", "gern", "gerne", "gärn", "es", "am", "si", "eat", "eating", "drink", "tolerate", "like", "good", "well", "comer", "bien"]
   },
   "endings": {
     "allergy": ["Allergie", "Allergien", "Allergiker", "Allergikerin", "allergisch", "Intoleranz", "intolerant", "Unverträglichkeit", "Malabsorption", "Mangel"],

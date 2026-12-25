@@ -33,7 +33,11 @@ missed or misread allergy is dangerous, so what is understood is only ever a pro
   a stored person `PersonChoice.Apply` only adds: the stricter diet of the two stays.
 - **Doubt stays switched on.** A switch starts off only when every word is known and speaks for the
   food ("verträgt Milch"), or when an allergy merely can go together with a food (dust mites and
-  shellfish).
+  shellfish). A "not" at the end of a list counts for all of it ("verträgt Nüsse, Milch und Eier
+  nicht"); where it may count for one food only ("verträgt Nüsse, aber Milch nicht"), all stay on with
+  "Bitte prüfen".
+- **Untouched switches follow the next reading.** Only what the person changed by hand is kept when
+  Claude has read the rest, so a food first read as tolerated is not left off by accident.
 - **Nothing is dropped silently.** Too many single foods for the list, or too many entries on a
   photo, stop with a message. After saving with open parts the person page asks to add them.
 - "Milch" by itself proposes milk and lactose, "kein Fleisch" vegetarian, both to be checked.

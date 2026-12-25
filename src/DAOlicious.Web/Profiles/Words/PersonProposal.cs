@@ -9,7 +9,8 @@ namespace DAOlicious.Web.Profiles.Words;
 /// <param name="Ticked">Whether the row starts switched on. Off only where the words speak for a food, or name an
 /// allergy that merely can go together with one (<see cref="Why"/>).</param>
 /// <param name="Why">Why an allergy that is no choice itself leads here (<see cref="Components.UI.TraitLeads"/>).</param>
-public sealed record PersonProposal(string Key, string Quote, bool Check = false, bool Ticked = true, TextRef? Why = null);
+/// <param name="Statement">The statement around the quote; empty when the ingest found it.</param>
+public sealed record PersonProposal(string Key, string Quote, bool Check = false, bool Ticked = true, TextRef? Why = null, string Statement = "");
 
 /// <summary>What the app made of the words about a person.</summary>
 /// <param name="Proposals">The proposed settings, each once.</param>

@@ -92,6 +92,10 @@ else
                 @foreach (var p in _reading.Proposals)
                 {
                     <input type="hidden" name="@PersonWordsEndpoints.ShownField" value="@p.Key" />
+                    @if (p.Ticked)
+                    {
+                        <input type="hidden" name="@PersonWordsEndpoints.ProposedField" value="@p.Key" />
+                    }
                 }
             }
             else
@@ -188,12 +192,16 @@ else
         _unread = PersonReview.Unread(reader, _words.Text, answer);
     }
 
-    /// <summary>The words a proposal comes from; null when they are the setting's own name.</summary>
-    private string? Source(PersonProposal proposal) => proposal.Quote switch
+    /// <summary>
+    /// The words a proposal comes from; null when they are the setting's own name and nothing has to be
+    /// checked. A doubtful row shows the whole statement, else nobody could tell what the doubt is.
+    /// </summary>
+    private string? Source(PersonProposal proposal) => proposal switch
     {
-        "" => T["People.Words.NoQuote"],
-        var quote when PersonVocabulary.Key(quote) == PersonVocabulary.Key(PersonChoice.Name(T, proposal.Key) ?? "") => null,
-        var quote => T["People.Words.Quote", quote],
+        { Quote: "" } => T["People.Words.NoQuote"],
+        { Check: true, Why: null, Statement.Length: > 0 } => T["People.Words.Quote", proposal.Statement],
+        { Check: false } when PersonVocabulary.Key(proposal.Quote) == PersonVocabulary.Key(PersonChoice.Name(T, proposal.Key) ?? "") => null,
+        _ => T["People.Words.Quote", proposal.Quote],
     };
 
     private bool IsOn(PersonProposal proposal) =>

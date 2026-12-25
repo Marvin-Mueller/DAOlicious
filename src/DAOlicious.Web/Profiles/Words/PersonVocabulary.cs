@@ -59,6 +59,8 @@ internal sealed partial class PersonVocabulary
     private readonly Dictionary<string, PersonTerm> _terms = [with(StringComparer.Ordinal)];
     private readonly Dictionary<string, Talk> _talk = [with(StringComparer.Ordinal)];
     private readonly HashSet<string> _joins;
+    private readonly HashSet<string> _contrasts;
+    private readonly HashSet<string> _leans;
     private readonly string[] _allergyEnds;
     private readonly string[] _freeEnds;
 
@@ -97,6 +99,8 @@ internal sealed partial class PersonVocabulary
         AddTalk(dto.Talk["filler"], Talk.Filler);
         AddTalk(dto.Talk["pronoun"], Talk.Filler);
         _joins = [.. dto.Talk["joins"].Select(Key)];
+        _contrasts = [.. dto.Talk["contrasts"].Select(Key)];
+        _leans = [.. dto.Talk["leans"].Select(Key)];
         _allergyEnds = [.. dto.Endings["allergy"].Select(Key).OrderByDescending(e => e.Length)];
         _freeEnds = [.. dto.Endings["free"].Select(Key).OrderByDescending(e => e.Length)];
     }
@@ -112,6 +116,15 @@ internal sealed partial class PersonVocabulary
 
     /// <summary>Whether the word can start a new statement ("and", "but").</summary>
     public bool Joins(string key) => _joins.Contains(key);
+
+    /// <summary>Whether a joining word sets the two sides against each other ("but").</summary>
+    public bool Contrasts(string key) => _contrasts.Contains(key);
+
+    /// <summary>
+    /// Whether the word may hang on another verb ("eat" on "can", "gut" on "verträgt"), or is a verb in one
+    /// language and something else in another ("es"): it never proves that a part has a verb of its own.
+    /// </summary>
+    public bool Leans(string key) => _leans.Contains(key);
 
     /// <summary>The names a word like "Nussallergie" may be about, or none when it does not end like that.</summary>
     public IReadOnlyList<string> AllergyStems(string key) => Stems(key, _allergyEnds);
