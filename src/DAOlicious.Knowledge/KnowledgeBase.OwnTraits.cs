@@ -109,7 +109,7 @@ public sealed partial class KnowledgeBase
         }
 
         var goesOn = behindNote && !before.Contains(')', StringComparison.Ordinal);
-        var isMade = goesOn || MadeOfInFront().IsMatch(before) || before.TrimEnd().EndsWith('(');
+        var isMade = goesOn || MadeOfInFront().IsMatch(before) || before.TrimEnd() is [.., '('];
         if (host.Contains.HasFlag(FoodTraits.Milk) && MilkOrCream().IsMatch(part))
         {
             return isMade;
@@ -121,18 +121,17 @@ public sealed partial class KnowledgeBase
             return goesOn || WithInFront().IsMatch(before);
         }
 
-        if (isMeat && OnlyNamesAnimal(part, ofMeat: true))
-        {
-            return isMade || (!PutsFoodsTogether().IsMatch(before) && OnlyNamesAnimal(part, ofMeat: false));
-        }
-
-        return (isMeat || host.Contains.HasFlag(FoodTraits.Fish))
-            && !host.HeadEntries.Any(e => e.Sausage || Sausages.Contains(e.Key) || KeptOrOffal().IsMatch(e.Key))
-            && !part.Contains(' ', StringComparison.Ordinal)
-            && !AnimalInWord().IsMatch(part)
-            && match.Entries.All(e => e.Cut || e.Key is "filet" or "filets")
-            && !PutsFoodsTogether().IsMatch(before);
+        return isMeat && OnlyNamesAnimal(part, ofMeat: true)
+            ? isMade || (!PutsFoodsTogether().IsMatch(before) && OnlyNamesAnimal(part, ofMeat: false))
+            : (isMeat || host.Contains.HasFlag(FoodTraits.Fish)) && IsBareCut(part, match) && !PutsFoodsTogether().IsMatch(before)
+                && !host.HeadEntries.Any(e => e.Sausage || Sausages.Contains(e.Key) || KeptOrOffal().IsMatch(e.Key));
     }
+
+    /// <summary>"Filet" or "Keule" without the animal.</summary>
+    private static bool IsBareCut(string part, TraitMatch match) =>
+        !part.Contains(' ', StringComparison.Ordinal)
+        && !AnimalInWord().IsMatch(part)
+        && match.Entries.All(e => e.Cut || e.Key is "filet" or "filets");
 
     /// <summary>"Hackfleisch Rind und Schwein" goes on with the second animal.</summary>
     private static bool EndsWithAnimal(string part) => part.Split(' ') is { Length: > 1 } words && AnimalWord().IsMatch(words[^1]);
