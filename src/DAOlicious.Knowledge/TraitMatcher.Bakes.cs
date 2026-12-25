@@ -167,8 +167,8 @@ public sealed partial class TraitMatcher
     /// <summary>Bread and biscuits baked at home. What is mostly bought ("Zwieback", pasta) may be a food of its own.</summary>
     private static readonly HashSet<string> BreadsFromDough =
     [
-        "brot", "klosterbrot", "fladenbrot", "magenbrot", "broetchen", "broetli", "buerli", "semmel", "schrippe",
-        "weggen", "gipfeli", "croissant", "zopf", "brezel", "baguette", "parisette", "ciabatta", "focaccia", "grissini",
+        "brot", "klosterbrot", "weihnachtsbrot", "christbrot", "osterbrot", "fladenbrot", "magenbrot",
+        "broetchen", "broetli", "buerli", "semmel", "schrippe", "weggen", "gipfeli", "croissant", "zopf", "brezel", "baguette", "parisette", "ciabatta", "focaccia", "grissini",
         "tortilla", "pita", "naan", "flammkuchen", "gebaeck", "backwaren", "muffin", "waffel", "keks", "guetzli",
         "lebkuchen", "pfefferkuchen",
     ];

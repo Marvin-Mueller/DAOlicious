@@ -102,12 +102,44 @@ public sealed class FruitBreadTests
     }
 
     [Theory]
+    [InlineData("früchtenussbrötchen")]
+    [InlineData("früchte-nuss-brötchen")]
+    [InlineData("frucht-nussbrötchen")]
+    [InlineData("trockenfrüchtenussbrötchen")]
+    [InlineData("früchte-nuss-brötli")]
+    public void FruitRollThatNamesItsNuts_HoldsBoth(string name)
+    {
+        var profile = Profile(name);
+
+        Assert.True(profile.Contains.HasFlag(FoodTraits.Gluten | FoodTraits.TreeNuts | FoodTraits.Nickel | Fruit));
+        Assert.True(profile.MayContain.HasFlag(FoodTraits.Sulphites | FoodTraits.Milk | FoodTraits.Egg));
+    }
+
+    [Theory]
     [InlineData("weihnachtsbrotzeit")]
     [InlineData("osterbrotzeit")]
+    [InlineData("christbrotzeit")]
+    [InlineData("klosterbrotzeit")]
     [InlineData("weihnachtsbrotaufstrich")]
+    [InlineData("fruchtnussbrotaufstrich")]
+    [InlineData("birnnussbrotaufstrich")]
     [InlineData("butter", "Butter für das Osterbrot")]
     public void WhatOnlyBorrowsTheName_IsNoBread(string name, string? line = null) =>
         Assert.False(Kb.LookupProfile(name, line ?? name)?.Contains.HasFlag(FoodTraits.Gluten) ?? false);
+
+    [Theory]
+    [InlineData("früchtenussbrotaufstrich")]
+    [InlineData("fruchtnussbrotaufstrich")]
+    [InlineData("trockenfrüchtenussbrotaufstrich")]
+    [InlineData("birnennussbrotaufstrich")]
+    [InlineData("birnnussbrotaufstrich")]
+    public void SpreadOfFruitAndNuts_KeepsBothWithoutTheBread(string name)
+    {
+        var profile = Profile(name);
+
+        Assert.True(profile.Contains.HasFlag(FoodTraits.TreeNuts | Fruit));
+        Assert.False((profile.Contains | profile.MayContain).HasFlag(FoodTraits.Gluten));
+    }
 
     [Theory]
     [InlineData("brot")]
@@ -143,6 +175,8 @@ public sealed class FruitBreadTests
     [InlineData("weihnachtsbrotgewürz")]
     [InlineData("osterbrotgewürz")]
     [InlineData("früchtenussbrotgewürz")]
+    [InlineData("trockenfrüchtenussbrotgewürz")]
+    [InlineData("birnnussbrotgewürz")]
     public void TheSpiceMix_IsNoBread(string name) =>
         Assert.False(Kb.LookupProfile(name, name)?.Contains.HasFlag(FoodTraits.Gluten) ?? false);
 
