@@ -5,6 +5,7 @@ using DAOlicious.Web.Cookbooks;
 using DAOlicious.Web.Diary;
 using DAOlicious.Web.EatingOut;
 using DAOlicious.Web.Guests;
+using DAOlicious.Web.History;
 using DAOlicious.Web.Household;
 using DAOlicious.Web.Import;
 using DAOlicious.Web.Journey;
@@ -105,6 +106,7 @@ app.MapRecipeArea();
 app.MapDraftEndpoints();
 app.MapMenuEndpoints();
 _ = app.MapScanEndpoints();
+_ = app.MapHistoryEndpoints();
 app.MapAccountEndpoints();
 // Verdict API for the browser extension, and the native app's API.
 app.MapVerdictApi();

@@ -1,0 +1,40 @@
+# History: what the app added, and undoing it later
+
+Whatever the app adds or takes out by itself or in one go lands in one list, `/history`: what,
+when, by whom, with "Undo" on each row. It is there for corrections after the message has gone, so
+nobody has to watch for one.
+
+1. **What is noted.** A new recipe, a recipe or a week put on the shopping list, bought lines moved
+   home, a scan, a receipt (prices and what the app learned from it), what cooking took out of the
+   pantry, a line the app put on the list by itself, a meal from a photo. A line typed by hand is
+   not: it is visible where it was typed, and has its own delete.
+2. **Ways in.** The last thing as a small picture beside the shutter on the camera page
+   (`<HistoryLast>`), like the last photo in a phone's camera: a recipe's picture or an icon, never
+   the scanned photo. And the row "History" in the settings. Nothing else, so daily use stays calm.
+3. **Row by row.** `household.Record(source, now, write, …)` compares the rows of the list, the
+   pantry, the prices, the learned products and the receipt texts before and after a write and keeps
+   the difference. A feature wraps its write and needs no undo of its own. A new store joins by
+   adding an `IHistoryRows` to `HouseholdStores.HistoryRows`.
+4. **Only its own part.** A row goes back only when it still is as the history left it. For amounts
+   at home, which several entries add to, only the entry's own amount goes. What a person changed
+   since stays, and the row says so; when everything changed there is no button. A food that stays at
+   home does not come back on the list as well.
+5. **Undone is not gone.** An undone entry stays in the list and can be put back: exactly what the
+   undo had taken.
+6. **Recipes** go to the trash (ADR 0013), so putting one back works for its seven days. Once the
+   household planned, rated, annotated or rewrote the recipe, only its own page deletes it. Reading
+   a recipe again that is already there is not noted.
+7. **Private stays private.** The file never says what somebody ate, only which diary entry it was;
+   the title is read from the diary. Only who may see that diary (ADR 0025) sees the row. A deleted
+   person takes their rows along. A removed meal can be put back until the server restarts, because
+   what someone deleted must not stay on the disk.
+8. **One walk, one entry.** Writes with the same `group` join: a camera left open brings one row for
+   the whole trip. After an undo, a new entry starts.
+9. **Undoing teaches.** Taking back a receipt also forgets which product and which text it had
+   assigned, so the next receipt does not repeat the mistake.
+10. **Kept** in `history.json` for 30 days, at most 150 entries and 2,000 changed rows. The limits
+    are a choice, not measured.
+
+`POST /history/undo` and `/history/redo` take `id` and optionally `back`; a message with an undo
+posts there too. The undo of a single removal (`UndoBin`, seconds long, in memory) stays separate:
+it brings back what a person removed, the history what the app added.

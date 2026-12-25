@@ -1,0 +1,151 @@
+using DAOlicious.Data;
+using DAOlicious.Web.Diary;
+using DAOlicious.Web.Household;
+using DAOlicious.Web.Import;
+using DAOlicious.Web.Profiles;
+using DAOlicious.Web.Recipes;
+
+namespace DAOlicious.Web.History;
+
+/// <summary>An entry as this request may see it.</summary>
+/// <param name="Entry">The entry.</param>
+/// <param name="Undone">Whether it is undone right now, by whatever way.</param>
+/// <param name="CanMove">Whether the undo, or putting it back, would do something.</param>
+/// <param name="Kept">What stays because somebody changed it since.</param>
+/// <param name="Meal">The meal's title from the diary; null for every other entry.</param>
+public sealed record HistoryItem(HistoryEntry Entry, bool Undone, bool CanMove, IReadOnlyList<string> Kept, string? Meal = null);
+
+/// <summary>
+/// Reads the household's history for the signed-in person and undoes one entry
+/// (docs/features/history.md). A meal is only there for who may see that diary (ADR 0025).
+/// </summary>
+public sealed class HistoryUndo(
+    IHttpContextAccessor http, IRecipeQuery recipes, RecipeTrash trash, HomemadeView homemade, IImportJobScheduler jobs, TimeProvider time)
+{
+    private HttpContext Context => http.HttpContext ?? throw new InvalidOperationException("The history is read within a request.");
+
+    private HouseholdStores Household => Context.RequestServices.CurrentHousehold();
+
+    /// <summary>The newest entry this request may see; cheap, for the picture beside the shutter.</summary>
+    public HistoryEntry? Last() => Visible(Household.History.Recent(time.GetUtcNow())).FirstOrDefault();
+
+    /// <summary>All entries this request may see, newest first.</summary>
+    public IReadOnlyList<HistoryItem> Items()
+    {
+        var household = Household;
+        lock (household.Folder.Gate)
+        {
+            var now = time.GetUtcNow();
+            var all = household.History.Recent(now);
+            var planner = new HistoryPlanner(household.HistoryRows, all);
+            return [.. Visible(all).Select(e => Look(household, e, planner, now).Item).OfType<HistoryItem>()];
+        }
+    }
+
+    /// <summary>
+    /// Undoes an entry (<paramref name="undo"/>) or puts it back. False when it already is so, is
+    /// not this person's, or when everything in it changed since: then nothing changes.
+    /// </summary>
+    public bool Move(string? id, bool undo)
+    {
+        var household = Household;
+        lock (household.Folder.Gate)
+        {
+            var now = time.GetUtcNow();
+            var all = household.History.Recent(now);
+            if (Visible(all).FirstOrDefault(e => e.Id == id) is not { } entry
+                || Look(household, entry, new HistoryPlanner(household.HistoryRows, all), now) is not ({ CanMove: true } item, var plan)
+                || item.Undone == undo)
+            {
+                return false;
+            }
+
+            switch (entry)
+            {
+                case { Source: HistorySource.RecipeAdded, RecipeId: { } recipe } when undo:
+                    HomemadeEndpoints.UnlinkAll(homemade, jobs, recipe);
+                    trash.Delete(recipe);
+                    return true;
+                case { Source: HistorySource.RecipeAdded, RecipeId: { } recipe }:
+                    trash.Restore(recipe);
+                    return true;
+                case { DiaryId: { } meal } when undo:
+                    household.Diary.Remove(meal, entry.PersonId, now);
+                    return true;
+                case { DiaryId: { } meal }:
+                    return household.Diary.Restore(meal, entry.PersonId, now);
+                default:
+                    foreach (var store in household.HistoryRows)
+                    {
+                        var rows = plan!.Rows.Where(r => r.Store == store.Name).ToDictionary(r => r.Key, r => r.After, StringComparer.Ordinal);
+                        if (rows.Count > 0)
+                        {
+                            store.Store(rows);
+                        }
+                    }
+
+                    household.History.SetMove(entry.Id, new HistoryMove(now, undo, plan!.Rows), now);
+                    return true;
+            }
+        }
+    }
+
+    private IEnumerable<HistoryEntry> Visible(IReadOnlyList<HistoryEntry> entries)
+    {
+        var areas = Household.Areas;
+        var diaries = areas.Shows(FeatureArea.Diary)
+            ? DiaryAccess.Visible(Context, Household.People.GetAll()).Select(p => p.Id).ToHashSet(StringComparer.Ordinal)
+            : [];
+        var shopping = areas.Shows(FeatureArea.Shopping);
+        return entries.Where(e => e.PersonId is { } person ? diaries.Contains(person) : e.Source == HistorySource.RecipeAdded || shopping);
+    }
+
+    private (HistoryItem? Item, HistoryPlan? Plan) Look(HouseholdStores household, HistoryEntry entry, HistoryPlanner planner, DateTimeOffset now)
+    {
+        switch (entry)
+        {
+            case { Source: HistorySource.RecipeAdded }:
+                return (LookAtRecipe(household, entry), null);
+            case { DiaryId: { } meal }:
+                var there = household.Diary.For(entry.PersonId).FirstOrDefault(d => d.Id == meal);
+                return (new HistoryItem(entry, there is null, there is not null || household.Diary.CanRestore(meal, entry.PersonId), [], there?.Title), null);
+            default:
+                var plan = planner.Plan(entry, now);
+                // Once undone, the row says what had stayed; that no longer changes.
+                var kept = entry.Move is { Undone: true } move
+                    ? [.. entry.Changes.Where(c => !move.Rows.Any(r => (r.Store, r.Key) == (c.Store, c.Key))).Select(HistoryPlanner.NameOf)
+                        .Where(n => n.Length > 0).Distinct(StringComparer.OrdinalIgnoreCase)]
+                    : plan.Kept;
+                return (new HistoryItem(entry, entry.IsUndone, plan.Rows.Count > 0, kept), plan);
+        }
+    }
+
+    /// <summary>
+    /// The trash knows whether the recipe is undone, so deleting it on its page counts too. Once the
+    /// household planned, rated, annotated or rewrote it, it is no longer a mere addition: then
+    /// only its own page deletes it.
+    /// </summary>
+    private HistoryItem? LookAtRecipe(HouseholdStores household, HistoryEntry entry)
+    {
+        if (entry.RecipeId is not { } id)
+        {
+            return null;
+        }
+
+        var extras = household.Extras.Get(id);
+        if (extras.DeletedAt is not null)
+        {
+            return new HistoryItem(entry, Undone: true, CanMove: true, []);
+        }
+
+        if (recipes.GetById(id) is null)
+        {
+            return new HistoryItem(entry, Undone: true, CanMove: false, []);
+        }
+
+        var used = !(extras with { Book = null, Comeback = null, SharedFrom = null, Servings = null, Variants = null, Cover = null }).IsEmpty
+            || household.MealPlan.GetAll().Any(m => m.RecipeId == id)
+            || recipes.Variants(id).Any(v => v.IsOwnVersion);
+        return new HistoryItem(entry, Undone: false, CanMove: !used, []);
+    }
+}

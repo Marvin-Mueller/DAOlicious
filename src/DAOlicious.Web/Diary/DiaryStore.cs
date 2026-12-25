@@ -245,6 +245,15 @@ public sealed class DiaryStore(string filePath, Lock? gate = null, HouseholdStam
         return there;
     }
 
+    /// <summary>Whether <see cref="Restore(string?, string?, DateTimeOffset)"/> can still bring a removed entry back.</summary>
+    public bool CanRestore(string? id, string? personId)
+    {
+        lock (_gate)
+        {
+            return _removed.Holds(id ?? "", e => string.Equals(e.PersonId, personId, StringComparison.Ordinal));
+        }
+    }
+
     /// <summary>Removes the whole diary of a person (the person was deleted).</summary>
     public void RemovePerson(string? personId, DateTimeOffset now) =>
         Change(now, all =>

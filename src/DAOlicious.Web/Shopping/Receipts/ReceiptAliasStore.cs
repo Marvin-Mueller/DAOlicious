@@ -67,6 +67,11 @@ public sealed class ReceiptAliasStore(string filePath, Lock? gate = null, Househ
         return fresh.Count;
     }
 
+    /// <summary>The rows for the history: a wrongly assigned line must not come back with the next receipt.</summary>
+    internal History.IHistoryRows HistoryRows => new History.HistoryRows<ReceiptAlias>(
+        "aliases", _gate, Load, a => a.Text,
+        rows => _file.Save([.. rows.OrderByDescending(a => a.At).ThenBy(a => a.Text, StringComparer.Ordinal)]));
+
     private List<ReceiptAlias> Load() =>
         [.. _file.Load(a => a is { Text.Length: > 0, Item.Length: > 0 }) ?? []];
 }

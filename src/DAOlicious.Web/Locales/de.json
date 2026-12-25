@@ -3068,5 +3068,24 @@
   "Dao.Hint": "Histamin zum Enzym ziehen",
   "Dao.Count": "{0} von {1} abgebaut",
   "Dao.Done": "Alles abgebaut",
-  "Dao.Again": "Nochmal"
+  "Dao.Again": "Nochmal",
+
+  "History.Title": "Verlauf",
+  "History.Lead": "Hinzugefügtes 30 Tage lang rückgängig machen",
+  "History.Empty": "Noch nichts hinzugefügt",
+  "History.Recipe": "Rezept",
+  "History.Meal": "Mahlzeit",
+  "History.Receipt": "Kassenzettel",
+  "History.Diary": "Tagebuch",
+  "History.OnList.Count": "{0} auf der Einkaufsliste",
+  "History.OnList": "Auf der Einkaufsliste",
+  "History.ToPantry": "Jetzt zu Hause",
+  "History.Restock": "Automatisch auf der Einkaufsliste",
+  "History.Used.Count": "{0} von zu Hause gebraucht",
+  "History.Prices.one": "{0} Preis",
+  "History.Prices.other": "{0} Preise",
+  "History.More": "{0} und {1} mehr",
+  "History.Changed": "Seither geändert",
+  "History.Kept": "Seither geändert, bleibt: {0}",
+  "History.Last": "Verlauf, zuletzt: {0}"
 }

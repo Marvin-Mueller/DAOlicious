@@ -60,6 +60,9 @@ internal sealed class UndoBin<T>(Func<T, string> idOf)
         return true;
     }
 
+    /// <summary>Whether <see cref="Restore"/> would find something.</summary>
+    public bool Holds(string key, Predicate<T> allowed) => _removed.Exists(r => r.Key == key && r.Items.All(i => allowed(i.Item)));
+
     /// <summary>Forgets the removed entries that match: they may not come back.</summary>
     public void Forget(Predicate<T> match) => _ = _removed.RemoveAll(r => r.Items.Any(i => match(i.Item)));
 }

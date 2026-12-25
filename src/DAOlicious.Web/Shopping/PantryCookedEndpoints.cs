@@ -1,4 +1,6 @@
 using DAOlicious.Data;
+using DAOlicious.Web.History;
+using DAOlicious.Web.Household;
 using DAOlicious.Web.Profiles;
 using DAOlicious.Web.Recipes;
 
@@ -75,7 +77,7 @@ public static class PantryCookedEndpoints
     {
         _ = app.MapPost(CookedPath, (
             IFormCollection form, HttpContext ctx, IRecipeQuery recipes, AudienceResolver audiences, RecipeExtrasStore extras,
-            PantryStore pantry) =>
+            PantryStore pantry, TimeProvider time) =>
         {
             // The language the sheet was computed in, so the save matches the names it showed.
             var original = form["original"].ToString();
@@ -86,7 +88,12 @@ public static class PantryCookedEndpoints
 
             var version = form["fassung"].ToString();
             var cooked = Cooked(recipe, audiences.Resolve(ctx), extras.Get(recipe.Id).Servings, version);
-            var changed = pantry.TakeOut(cooked, [.. form["leer"].Select(k => k ?? "")], audiences.Today());
+            var changed = 0;
+            _ = ctx.RequestServices.CurrentHousehold().Record(
+                HistorySource.Cooked,
+                time.GetUtcNow(),
+                () => changed = pantry.TakeOut(cooked, [.. form["leer"].Select(k => k ?? "")], audiences.Today()),
+                Accounts.SignedIn.Account(ctx)?.Name, recipe.Title, recipe.Id);
             _ = int.TryParse(form["schritt"].ToString(), out var step);
             // Nothing changed: no status line, the button stays.
             return Results.LocalRedirect(CookAddress(recipe.Id, original, version, step, changed > 0 ? changed : null));

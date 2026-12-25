@@ -3068,5 +3068,24 @@
   "Dao.Hint": "Histamin zum Enzym zieh",
   "Dao.Count": "{0} vo {1} abbaut",
   "Dao.Done": "Alles abbaut",
-  "Dao.Again": "Nomal"
+  "Dao.Again": "Nomal",
+
+  "History.Title": "Verlauf",
+  "History.Lead": "Zuegfüegts 30 Täg lang rückgängig mache",
+  "History.Empty": "No nüt zuegfüegt",
+  "History.Recipe": "Rezept",
+  "History.Meal": "Mahlziit",
+  "History.Receipt": "Quittig",
+  "History.Diary": "Tagebuech",
+  "History.OnList.Count": "{0} uf de Iichaufsliste",
+  "History.OnList": "Uf de Iichaufsliste",
+  "History.ToPantry": "Jetzt dehei",
+  "History.Restock": "Automatisch uf de Iichaufsliste",
+  "History.Used.Count": "{0} vo dehei bruucht",
+  "History.Prices.one": "{0} Priis",
+  "History.Prices.other": "{0} Priis",
+  "History.More": "{0} und {1} meh",
+  "History.Changed": "Sithär gänderet",
+  "History.Kept": "Sithär gänderet, bliibt: {0}",
+  "History.Last": "Verlauf, zletscht: {0}"
 }

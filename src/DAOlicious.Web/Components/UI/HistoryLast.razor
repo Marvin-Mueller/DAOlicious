@@ -1,0 +1,36 @@
+@using DAOlicious.Data
+@using DAOlicious.Web.History
+@using DAOlicious.Web.Recipes
+@inject HistoryUndo History
+@inject IRecipeQuery Recipes
+@inject RecipeExtrasStore Extras
+
+@* The last thing the app added, small beside the shutter like the last photo in a phone's camera:
+   the way to the history while scanning (docs/features/history.md). Never the scanned photo. *@
+@if (_last is not null)
+{
+    <a href="@HistoryEndpoints.PagePath" class="history-last" aria-label="@T["History.Last", HistoryText.Title(_last, T)]">
+        @if (_image is not null)
+        {
+            <img src="@_image" alt="" width="48" height="48" />
+        }
+        else
+        {
+            <Icon Name="@HistoryText.Icon(_last)" />
+        }
+    </a>
+}
+
+@code {
+    private HistoryEntry? _last;
+    private string? _image;
+
+    protected override void OnInitialized()
+    {
+        _last = History.Last();
+        if (_last?.RecipeId is { } id && RecipeImage.For(Recipes.GetById(id)?.ImagePath, Extras.Get(id)) is { Length: > 0 } image)
+        {
+            _image = image;
+        }
+    }
+}

@@ -3068,5 +3068,24 @@
   "Dao.Hint": "Drag histamine to the enzyme",
   "Dao.Count": "{0} of {1} broken down",
   "Dao.Done": "All broken down",
-  "Dao.Again": "Again"
+  "Dao.Again": "Again",
+
+  "History.Title": "History",
+  "History.Lead": "Undo additions for 30 days",
+  "History.Empty": "Nothing added yet",
+  "History.Recipe": "Recipe",
+  "History.Meal": "Meal",
+  "History.Receipt": "Receipt",
+  "History.Diary": "Diary",
+  "History.OnList.Count": "{0} on the shopping list",
+  "History.OnList": "On the shopping list",
+  "History.ToPantry": "Now at home",
+  "History.Restock": "On the shopping list automatically",
+  "History.Used.Count": "{0} used from home",
+  "History.Prices.one": "{0} price",
+  "History.Prices.other": "{0} prices",
+  "History.More": "{0} and {1} more",
+  "History.Changed": "Changed since",
+  "History.Kept": "Changed since, stays: {0}",
+  "History.Last": "History, last: {0}"
 }

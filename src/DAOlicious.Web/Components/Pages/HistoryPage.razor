@@ -1,0 +1,114 @@
+@page "/history"
+@using DAOlicious.Data
+@using DAOlicious.Web.Accounts
+@using DAOlicious.Web.History
+@using DAOlicious.Web.Household
+@using DAOlicious.Web.Planning
+@using DAOlicious.Web.Recipes
+@inject HistoryUndo History
+@inject AudienceResolver Audiences
+@inject IRecipeQuery Recipes
+@inject RecipeExtrasStore Extras
+
+@* What the app added or took out, newest first, each row with its undo (docs/features/history.md). *@
+<div class="narrow">
+<SettingsSubpageHeader Title="@T["History.Title"]" />
+
+@if (_days.Count == 0)
+{
+    <EmptyState Title="@T["History.Empty"]" IconName="basket" />
+}
+@foreach (var day in _days)
+{
+    <section class="section history" aria-labelledby="day-@day.Key.ToString("yyyyMMdd", System.Globalization.CultureInfo.InvariantCulture)">
+        <h2 class="section__title" id="day-@day.Key.ToString("yyyyMMdd", System.Globalization.CultureInfo.InvariantCulture)">@DayName(day.Key)</h2>
+        <ul class="list">
+            @foreach (var item in day)
+            {
+                var entry = item.Entry;
+                var title = HistoryText.Title(item, T);
+                <li class="history__row @(item.Undone ? "history__row--undone" : null)" id="@entry.Id" data-history="@entry.Source">
+                    <a href="@HistoryText.Href(entry)" class="row row--compact history__thing">
+                        @if (Image(entry) is { } image)
+                        {
+                            <img class="row__thumb history__thumb" src="@image" alt="" loading="lazy" width="44" height="44" />
+                        }
+                        else
+                        {
+                            <span class="settings-row__tile history__tile" aria-hidden="true"><Icon Name="@HistoryText.Icon(entry)" /></span>
+                        }
+                        <span class="row__body">
+                            <span class="row__title history__title">@title</span>
+                            <span class="row__meta">@Meta(entry)</span>
+                            @if (Note(item) is { } note)
+                            {
+                                <span class="row__meta">@note</span>
+                            }
+                        </span>
+                    </a>
+                    @if (item.CanMove)
+                    {
+                        <form method="post" action="@(item.Undone ? HistoryEndpoints.RedoPath : HistoryEndpoints.UndoPath)" data-enhance class="history__undo">
+                            <AntiforgeryToken />
+                            <input type="hidden" name="@HistoryEndpoints.IdField" value="@entry.Id" />
+                            <button type="submit" class="btn btn--quiet btn--sm" aria-describedby="@entry.Id">
+                                @(item.Undone ? T["Recipe.Deleted.Restore"] : T["Menu.Undo"])
+                            </button>
+                        </form>
+                    }
+                </li>
+            }
+        </ul>
+    </section>
+}
+</div>
+
+@code {
+    [CascadingParameter] private HttpContext? HttpContext { get; set; }
+
+    private IReadOnlyList<IGrouping<DateOnly, HistoryItem>> _days = [];
+    private readonly Dictionary<string, string?> _images = new(StringComparer.Ordinal);
+    private bool _several;
+
+    protected override void OnInitialized()
+    {
+        _days = [.. History.Items().GroupBy(i => Audiences.LocalDate(i.Entry.At))];
+        _several = HttpContext?.RequestServices.CurrentAccounts().Count > 1;
+    }
+
+    private string DayName(DateOnly day) => (Audiences.Today().DayNumber - day.DayNumber) switch
+    {
+        0 => T["Roadmap.Today"],
+        1 => T["Roadmap.Yesterday"],
+        _ => PlanDates.Date(day, T),
+    };
+
+    private string Meta(HistoryEntry entry) => string.Join(" · ", new[]
+    {
+        HistoryText.What(entry, T),
+        Audiences.ToLocal(entry.At).ToString("t", T.Language.Culture),
+        _several ? entry.By : null,
+    }.OfType<string>());
+
+    private string? Note(HistoryItem item) => item switch
+    {
+        { Undone: false, CanMove: false } => T["History.Changed"],
+        { Kept.Count: > 0 } => T["History.Kept", string.Join(", ", item.Kept)],
+        _ => null,
+    };
+
+    private string? Image(HistoryEntry entry)
+    {
+        if (entry.RecipeId is not { } id)
+        {
+            return null;
+        }
+
+        if (!_images.TryGetValue(id, out var image))
+        {
+            _images[id] = image = RecipeImage.For(Recipes.GetById(id)?.ImagePath, Extras.Get(id)) is { Length: > 0 } path ? path : null;
+        }
+
+        return image;
+    }
+}

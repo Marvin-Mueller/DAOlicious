@@ -47,6 +47,9 @@ The verdict itself, which every feature below builds on: [How a verdict is made]
 - [bring-back.md](bring-back.md): a missed dish as a version that suits, better after every cooking
 - [filter-counts.md](filter-counts.md): filters that show what they find
 
+**The whole app**
+- [history.md](history.md): what the app added in the last 30 days, each with its undo
+
 **Planning and people**
 - [guests.md](guests.md): guests fill in what they can't eat through a link
 - [discover.md](discover.md): new finds, recipes the app looks for at night

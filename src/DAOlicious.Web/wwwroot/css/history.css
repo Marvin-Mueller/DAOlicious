@@ -1,0 +1,28 @@
+/* The history: one row per thing the app added, the undo beside it; and its picture on the camera page. */
+.history__row { display: flex; align-items: center; gap: var(--space-2); scroll-margin-top: var(--space-16); }
+.history__thing { flex: 1; min-width: 0; }
+.history__thumb,
+.history__tile { width: 2.75rem; height: 2.75rem; flex: none; border-radius: var(--radius-small); }
+.history__title { overflow-wrap: anywhere; }
+.history__undo { flex: none; margin: 0; }
+.history__undo .btn { min-height: var(--tap-min); }
+.history__row--undone .history__title { color: var(--color-text-2); text-decoration: line-through; }
+.history__row--undone :is(.history__thumb, .history__tile) { opacity: 0.5; }
+
+.history-last {
+    position: absolute;
+    bottom: calc(var(--space-4) + 0.625rem); /* centred on the shutter */
+    left: var(--space-4);
+    display: grid;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    overflow: hidden;
+    border: 2px solid var(--color-on-media);
+    border-radius: var(--radius-inner);
+    background: var(--glass-bg-control);
+    color: var(--color-text);
+}
+.history-last img { width: 100%; height: 100%; object-fit: cover; }
+.history-last:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 3px; }
+.scan-view[data-found] .history-last { visibility: hidden; }

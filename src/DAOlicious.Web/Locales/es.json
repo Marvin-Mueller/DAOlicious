@@ -3068,5 +3068,24 @@
   "Dao.Hint": "Arrastra la histamina a la enzima",
   "Dao.Count": "{0} de {1} degradadas",
   "Dao.Done": "Todo degradado",
-  "Dao.Again": "Otra vez"
+  "Dao.Again": "Otra vez",
+
+  "History.Title": "Historial",
+  "History.Lead": "Deshaz lo añadido durante 30 días",
+  "History.Empty": "Aún no hay nada añadido",
+  "History.Recipe": "Receta",
+  "History.Meal": "Comida",
+  "History.Receipt": "Tique",
+  "History.Diary": "Diario",
+  "History.OnList.Count": "{0} en la lista de la compra",
+  "History.OnList": "En la lista de la compra",
+  "History.ToPantry": "Ahora en casa",
+  "History.Restock": "En la lista de la compra automáticamente",
+  "History.Used.Count": "{0} usados de casa",
+  "History.Prices.one": "{0} precio",
+  "History.Prices.other": "{0} precios",
+  "History.More": "{0} y {1} más",
+  "History.Changed": "Cambiado desde entonces",
+  "History.Kept": "Cambiado desde entonces, se queda: {0}",
+  "History.Last": "Historial, lo último: {0}"
 }

@@ -130,6 +130,11 @@ public sealed class ShoppingProductStore(HouseholdFolder household)
         }
     }
 
+    /// <summary>The rows for the history.</summary>
+    internal History.IHistoryRows HistoryRows => new History.HistoryRows<ItemProduct>(
+        "products", _gate, Load, p => p.Item + "\t" + (p.Market ?? "").Trim().ToUpperInvariant(),
+        rows => _file.Save([.. rows.OrderByDescending(p => p.At).ThenBy(p => p.Item, StringComparer.Ordinal)]));
+
     /// <summary>
     /// A product name cut to <see cref="MaxProductLength"/> without splitting an emoji or other
     /// surrogate pair.

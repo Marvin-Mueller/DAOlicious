@@ -1,3 +1,4 @@
+using DAOlicious.Web.History;
 using DAOlicious.Web.Localization;
 
 namespace DAOlicious.Web.Import;
@@ -65,6 +66,7 @@ public sealed partial class ImportJobWorker(
             return;
         }
 
+        var known = job.Kind is ImportJobKind.Recipe or ImportJobKind.SaveDraft ? RecipesOf(job) : null;
         ImportOutcome outcome;
         try
         {
@@ -113,7 +115,13 @@ public sealed partial class ImportJobWorker(
             var extras = job.HouseholdId is null
                 ? scope.ServiceProvider.GetService<Recipes.RecipeExtrasStore>()
                 : scope.ServiceProvider.GetService<Household.HouseholdRegistry>()?.Find(job.HouseholdId)?.Extras;
+            var returned = extras?.Get(recipeId).DeletedAt is not null;
             extras?.SetDeleted(recipeId, null);
+            if (known is not null && (returned || !known.ContainsKey(recipeId)))
+            {
+                NoteInHistory(job, recipeId);
+            }
+
             // A cookbook page keeps its book as household knowledge (docs/features/cookbook-pages.md), in the
             // household that saved the draft.
             if (job is { Kind: ImportJobKind.SaveDraft, DraftId: { } draftId } && DraftsOf(scope, job).Book(draftId) is { } book)
@@ -284,6 +292,31 @@ public sealed partial class ImportJobWorker(
         var shared = scope.ServiceProvider.GetService<Household.SharedRecipes>();
         return shared is not null && new Recipes.FailSafeRecipeQuery(
             shared.For(job.HouseholdId ?? Household.HouseholdRegistry.HomeId).Query, logger).HomemadeLinks().Count > 0;
+    }
+
+    /// <summary>
+    /// Titles by id of what the job's household has, to tell a new recipe from one read again: only the
+    /// new one may be undone. Null when unknown (tests without households); then nothing is noted.
+    /// </summary>
+    private Dictionary<string, string>? RecipesOf(ImportJob job)
+    {
+        using var scope = scopeFactory.CreateScope();
+        var shared = scope.ServiceProvider.GetService<Household.SharedRecipes>();
+        return shared is null
+            ? null
+            : new Recipes.FailSafeRecipeQuery(shared.For(job.HouseholdId ?? Household.HouseholdRegistry.HomeId).Query, logger)
+                .Query(new DAOlicious.Data.RecipeFilter(HideRed: false)).ToDictionary(r => r.Id, r => r.Title, StringComparer.Ordinal);
+    }
+
+    /// <summary>The household can undo the new recipe later (docs/features/history.md).</summary>
+    private void NoteInHistory(ImportJob job, string recipeId)
+    {
+        using var scope = scopeFactory.CreateScope();
+        var household = scope.ServiceProvider.GetService<Household.HouseholdRegistry>()?.Find(job.HouseholdId ?? Household.HouseholdRegistry.HomeId);
+        if (household is not null && RecipesOf(job)?.GetValueOrDefault(recipeId) is { } title)
+        {
+            _ = household.RecordRecipe(recipeId, title, scope.ServiceProvider.GetRequiredService<TimeProvider>().GetUtcNow());
+        }
     }
 
     /// <summary>The job's household was deleted; without households (tests) nothing is.</summary>
