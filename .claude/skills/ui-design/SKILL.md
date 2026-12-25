@@ -102,7 +102,7 @@ Every rule is a review finding when violated.
   the same time: the page, an opened sheet, an unfolded section. Typical duplications: a summary
   and the same list below it; the same ingredients once per person and again per substitute; a
   value or hint that repeats its label ("Amount: same amount"); a button that repeats the title
-  of its sheet ("Save occasion"); a word beside its identical translation.
+  of its sheet ("Save occasion"), unless the sheet has a second button to save; a word beside its identical translation.
 - A repetition stays only for one of these reasons: it leads to details that open with a tap; it is
   the value of a closed section; it warns right where overlooking it could make someone ill; it
   is only for screen readers; the same thing sits in two lists with a different purpose (today's
