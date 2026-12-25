@@ -50,13 +50,17 @@ test('Add person: a double tap does not answer the question', async ({ page }, i
   await page.evaluate(() => scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }));
   const box = (await page.locator('.person-form__footer button').boundingBox())!;
   const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
+  const saves: string[] = [];
+  page.on('request', r => { if (r.url().endsWith('/profile/save')) saves.push(r.method()); });
   await page.touchscreen.tap(x, y);
   await page.waitForTimeout(150);
   await page.touchscreen.tap(x, y);
+  await page.waitForTimeout(500); // a save would be on its way by now
 
   const answer = page.locator('[data-no-restrictions] button');
   await expect(answer).toBeInViewport();
   await expect(answer).toBeEnabled();
+  expect(saves).toEqual([]);
   await expect(page).toHaveURL(/\/profile\/person\/new$/);
 });
 
