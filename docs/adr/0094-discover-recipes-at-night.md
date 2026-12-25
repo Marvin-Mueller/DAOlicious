@@ -27,6 +27,8 @@ A portal joins `PORTALS` in `discover.py` only after its terms were read and thi
 
 1. **A few pages a night.** At most six recipe pages, the portal's crawl delay (at least 10 s)
    between requests, no page twice. Newly published ones first, then a random draw.
+   A page the portal refuses (401, 403) counts towards the six and is not asked for again
+   either; two refusals in a row end the try.
 2. **Nothing of the recipe is kept but what a link needs.** The table `discoveries` holds title,
    address, time and the rating; of the lines only canonical name and role. No line as written, no
    steps, no picture. Rows leave after seven days.

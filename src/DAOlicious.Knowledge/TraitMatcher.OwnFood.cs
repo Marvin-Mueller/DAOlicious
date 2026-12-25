@@ -151,9 +151,12 @@ public sealed partial class TraitMatcher
             : may;
     }
 
-    /// <summary>Fruit sugars for sure and possible sulphites: dried fruit, not the fresh apple of an "Apfelschnecke".</summary>
+    /// <summary>
+    /// Fruit sugars and possible sulphites: dried fruit, certain in a "Früchtebrot" and possible in a "Christbrot",
+    /// not the fresh apple of an "Apfelschnecke".
+    /// </summary>
     private static bool HoldsDriedFruit(TraitEntry entry) =>
-        entry.Contains.HasFlag(FoodTraits.Fructose | FoodTraits.Sorbitol) && entry.MayContain.HasFlag(FoodTraits.Sulphites);
+        (entry.Contains | entry.MayContain).HasFlag(FoodTraits.Fructose | FoodTraits.Sorbitol) && entry.MayContain.HasFlag(FoodTraits.Sulphites);
 
     /// <summary>A word in the name says that the food has no lactose ("laktosefreie Milch", "vegane Butter").</summary>
     internal bool TakesLactose(string name) => QualifiersIn(Fold(name)).LactoseFree;

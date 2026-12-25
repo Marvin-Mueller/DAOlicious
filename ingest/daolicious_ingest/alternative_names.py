@@ -62,7 +62,7 @@ _AMOUNT_IN_FRONT_RE = re.compile(
 )
 _CHOSEN_PACK_RE = re.compile(
     r"(?<=\boder )(?P<count>\w+)(?:\s+(?:klein|gro(?:ß|ss))e[nrs]?)?"
-    r"(?=\s+(?:dosen?|glas|gläser)\b)",
+    r"(?=\s+(?:dosen?|b(?:ü|ue)chsen?|glas|gläser)\b)",
     re.IGNORECASE,
 )
 # "1/2 Würfel (21 g) frische Hefe": the same amount once more, in front of the food.
@@ -95,7 +95,7 @@ _NAME_END_RE = re.compile(
     rf"|{'|'.join((*_INSTEAD_OF, *_TOGETHER_WITH))})(?:\.|(?=\s))",
     re.IGNORECASE,
 )
-_CAN_RE = re.compile(r"\b(?:dose|konserve)\b", re.IGNORECASE)
+_CAN_RE = re.compile(r"\b(?:dose|b(?:ü|ue)chse|konserve)\b", re.IGNORECASE)
 _FROM_THE_CAN = "aus der Dose"
 _CAN_IN_AMOUNT_RE = re.compile(r"(?:dosen?|konserven?|b(?:ü|ue)chsen?)\b", re.IGNORECASE)
 _NEXT_JOINED_RE = re.compile(r"\s+(?:und|oder)\s+", re.IGNORECASE)

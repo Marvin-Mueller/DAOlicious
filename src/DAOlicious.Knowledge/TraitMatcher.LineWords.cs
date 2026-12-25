@@ -189,7 +189,7 @@ public sealed partial class TraitMatcher
     [GeneratedRegex("^[a-z]{2,}frei(?:e[mnrs]?)?$", RegexOptions.CultureInvariant)]
     private static partial Regex FreeOfRegex();
 
-    [GeneratedRegex("^(?:bio|typ|type|natur|zimmertemperatur|raumtemperatur|scheiben|stuecke|wuerfel|weich|warm|kalt|duenn|sorte|marke|packung|pack|pck|pckg|dose|glas|beutel|am|besten|bitte|nur|auch|roh|frisch|fein|grob|[a-z]+iert|(?:ab|an|auf|aus|ein|tief|vor)?ge[a-z]+(?:t|en))$", RegexOptions.CultureInvariant)]
+    [GeneratedRegex("^(?:bio|typ|type|natur|zimmertemperatur|raumtemperatur|scheiben|stuecke|wuerfel|weich|warm|kalt|duenn|sorte|marke|packung|pack|pck|pckg|dose|buechse|glas|beutel|am|besten|bitte|nur|auch|roh|frisch|fein|grob|[a-z]+iert|(?:ab|an|auf|aus|ein|tief|vor)?ge[a-z]+(?:t|en))$", RegexOptions.CultureInvariant)]
     private static partial Regex NoteWordRegex();
 
     [GeneratedRegex("^(?:(?:un)?(?:ge)?(?:paniert|schwefelt)|mehlig)$", RegexOptions.CultureInvariant)]

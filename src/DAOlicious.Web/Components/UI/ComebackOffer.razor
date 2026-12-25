@@ -1,6 +1,6 @@
 @using DAOlicious.Web.Import
 @using DAOlicious.Web.Recipes
-@* "Verträgliche Version entwerfen" for a missed dish (docs/features/bring-back.md): in the recipe
+@* "Passende Version entwerfen" for a missed dish (docs/features/bring-back.md): in the recipe
    list when a dish is searched and nothing fits, and on a recipe that does not suit. Only with a
    Claude key and only for a party that avoids something; the draft is checked before it is saved. *@
 @if (ComebackDish.CleanDish(Dish) is { Length: > 2 } dish && LeftoverDraftRequest.AvoidOf(Audience.Settings).Count > 0)

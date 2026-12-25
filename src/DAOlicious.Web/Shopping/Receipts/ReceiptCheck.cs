@@ -141,7 +141,7 @@ public static class ReceiptCheck
     /// </summary>
     public static DateTimeOffset At(string? date, DateTimeOffset now)
     {
-        if (!DateOnly.TryParseExact(date?.Trim(), "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var day))
+        if (Parse(date) is not { } day)
         {
             return now;
         }
@@ -149,4 +149,11 @@ public static class ReceiptCheck
         var at = new DateTimeOffset(day.ToDateTime(new TimeOnly(12, 0)), TimeSpan.Zero);
         return day >= DateOnly.FromDateTime(now.UtcDateTime) || at < now - MaxAge ? now : at;
     }
+
+    /// <summary>The confirmed date, or null when it is unreadable, in the future or older than <see cref="MaxAge"/>.</summary>
+    public static DateOnly? Day(string? date, DateOnly today) =>
+        Parse(date) is { } day && day <= today && today.DayNumber - day.DayNumber <= MaxAge.TotalDays ? day : null;
+
+    private static DateOnly? Parse(string? date) =>
+        DateOnly.TryParseExact(date?.Trim(), "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var day) ? day : null;
 }

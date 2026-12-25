@@ -1,3 +1,5 @@
+using DAOlicious.Web.Profiles;
+
 namespace DAOlicious.Web.Shopping;
 
 /// <summary>
@@ -20,7 +22,7 @@ public static class ShoppingPriceEndpoints
         _ = Receipts.ReceiptUploadEndpoints.MapReceiptUploadEndpoints(app);
 
         _ = app.MapPost(Path, (IFormCollection form, ShoppingListStore list, MarketStore markets, ShoppingPriceStore prices,
-            Receipts.ReceiptAliasStore aliases, ShoppingProductStore products, Import.DraftStore drafts, TimeProvider time) =>
+            Receipts.ReceiptAliasStore aliases, ShoppingProductStore products, Import.DraftStore drafts, AudienceResolver audiences, TimeProvider time) =>
         {
             var names = form["name"];
             var amounts = form["price"];
@@ -53,6 +55,12 @@ public static class ShoppingPriceEndpoints
                 : MarketTrip.Chosen(markets.Favourites(), list.TripMarketId())?.Name;
             var at = fromReceipt ? Receipts.ReceiptCheck.At(form["date"], now) : now;
             var noted = prices.Note(typed, market, at);
+            // Without a date that can be right, the receipt says nothing about when it was bought.
+            if (fromReceipt && Receipts.ReceiptCheck.Day(form["date"], audiences.Today()) is { } day)
+            {
+                list.NoteBought(typed.Where(t => PaidPrice.TryParse(t.Item2, out _)).Select(t => t.Item1), day);
+            }
+
             foreach (var (item, product) in kept)
             {
                 _ = products.Learn(item, product, market, at);

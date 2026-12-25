@@ -1,6 +1,7 @@
 @page "/cookbook/order"
 @using DAOlicious.Web.Cookbooks
 @using DAOlicious.Web.Import
+@inject CookbookStore Books
 @inject DraftStore Drafts
 @inject IImportJobScheduler Jobs
 
@@ -15,11 +16,23 @@
     <h1 class="page-title">@T["Cookbook.Order"]</h1>
 </header>
 
-@if (_working)
+@if (_working || _file?.Pages is not null)
 {
-    <p class="hint" aria-live="polite" data-autorefresh="3000"><Icon Name="refresh" />@T["Cookbook.Order.Working"]</p>
+    @* One element for both states, so that the refresh closes the book in place instead of drawing a new one. *@
+    <div class="cookbook-bound" data-state="@(_working ? "working" : "done")" data-autorefresh="@(_working ? "3000" : null)" data-testid="cookbook-bound">
+        <div class="cookbook-bound__book" aria-hidden="true">
+            <span class="cookbook-bound__title">@(Books.Get().Title ?? T["Cookbook.Name.Default"])</span>
+            <span class="cookbook-bound__tick"><Icon Name="check" /></span>
+        </div>
+        <p class="visually-hidden" role="status">@(_working ? T["Cookbook.Order.Working"] : T["Cookbook.Order.Ready"])</p>
+        @if (_working)
+        {
+            <p class="hint">@T["Cookbook.Order.Wait"]</p>
+        }
+    </div>
 }
-else if (_file is { Pages: { } pages } file)
+
+@if (_file is { Pages: { } pages } file)
 {
     <ol class="steps-list">
         <li>
@@ -74,13 +87,12 @@ else if (_file is { Pages: { } pages } file)
                     <dt>@T["Cookbook.Order.Pages"]</dt><dd>@pages</dd>
                     <dt>@T["Cookbook.Order.Bleed"]</dt><dd>@T["Cookbook.Order.Bleed.Value"]</dd>
                 </dl>
-                <p class="hint">@T["Cookbook.Order.Pay"]</p>
                 <p class="hint">@T["Cookbook.Order.Rights"]</p>
             </div>
         </li>
     </ol>
 }
-else
+else if (!_working)
 {
     @if (_file is not null)
     {
@@ -105,9 +117,7 @@ else
 
     protected override void OnParametersSet()
     {
-        // The job before the file: one that finishes in between then counts as still running, not as failed.
-        _working = CookbookEndpoints.IsWorking(Drafts.Cookbook(), Jobs);
-        _file = Drafts.Cookbook();
+        (_file, _working) = CookbookEndpoints.Last(Drafts, Jobs);
         _printers = BookPrinters.For(T.Language, HttpContext?.Request.GetTypedHeaders(), _file?.Pages ?? 0);
     }
 

@@ -183,14 +183,18 @@ internal sealed class FakeRecipeImporter : IRecipeImporter
         return Task.FromResult(_outcome);
     }
 
+    /// <summary>When set, a save runs until this task ends.</summary>
+    public Task? SaveUntil { get; set; }
+
     /// <inheritdoc/>
     public Task<ImportOutcome> LayOutCookbookAsync(string folder, CancellationToken ct) => ExtractDraftAsync(folder, ct);
 
     /// <inheritdoc/>
-    public Task<ImportOutcome> SaveDraftAsync(string draftFile, string? householdId, CancellationToken ct)
+    public async Task<ImportOutcome> SaveDraftAsync(string draftFile, string? householdId, CancellationToken ct)
     {
         DraftCalls.Add(draftFile);
-        return Task.FromResult(_outcome);
+        await (SaveUntil ?? Task.CompletedTask).WaitAsync(ct);
+        return _outcome;
     }
 
     /// <summary>Barcodes passed to <see cref="ImportProductAsync"/>, in call order.</summary>

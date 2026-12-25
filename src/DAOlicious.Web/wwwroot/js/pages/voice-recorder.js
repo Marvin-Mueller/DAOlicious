@@ -62,6 +62,11 @@
         button.setAttribute('aria-label', { recording: box.dataset.textPause, paused: box.dataset.textResume }[state] ?? box.dataset.textRecord);
         $('[data-recorder-live]', box).hidden = state === 'done' || !canRecord();
         $('[data-recorder-result]', box).hidden = state !== 'done';
+        // Enter in the name field must not send the form without the recording under way either.
+        const form = box.closest('form');
+        $('.recorder-save', form).disabled = state === 'recording' || state === 'paused';
+        // The browser then asks in the open sheet, where a chosen photo stays; the server would refuse and lose it.
+        $('[name="by"]', form).required = state === 'idle';
     };
     const showTime = (box, seconds) => { $('[data-recorder-time]', box).textContent = clock(seconds); };
     const say = (box, text) => { $('[data-recorder-status]', box).textContent = text ?? ''; };
@@ -190,7 +195,9 @@
     const isSending = box => box.closest('form').getAttribute('aria-busy') === 'true';
 
     document.addEventListener('submit', e => {
-        if (finished && e.target.contains(finished.box) && isSending(finished.box)) remember(finished.id);
+        const box = $('[data-recorder]', e.target);
+        // Only a person, no recording: 0 stands for none, so nothing on the device is dropped for it.
+        if (box && isSending(box)) remember(finished?.box === box ? finished.id : 0);
     }, true);
 
     document.addEventListener('click', e => {
@@ -203,6 +210,8 @@
         } else if (e.target.closest('[data-recorder-stop]')) {
             stop(take);
         } else if (e.target.closest('[data-recorder-again]') && !isSending(box)) {
+            // Thrown away for good: else it would come back, and be saved under the next name.
+            if (finished) dropOne(finished.of, finished.id);
             clear(box);
         }
     });

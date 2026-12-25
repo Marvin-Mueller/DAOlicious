@@ -39,6 +39,8 @@ review slots any more. Three roles, each as its own cloud session:
   [ideas.md](ideas.md) with a visible score, in two tracks: about 70 % core (detection,
   intolerances, substitutes, accuracy, quality) and 30 % breadth (Maintainer wishes in their
   order, then the rest), swapped while "Wishes first" applies; developer.md 4a picks the due track.
+  Once a week it also offers the maintainer three to five big, direction-setting ideas outside the
+  score; only what they pick enters the backlog.
 - **Developer** ([developer.md](developer.md)): almost without pause. A run starts hourly as a
   safety net; in between runs fire their successors themselves (developer.md section 8:
   one more run in parallel right after reserving a feature, one successor when a run stops

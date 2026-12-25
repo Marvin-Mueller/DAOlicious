@@ -51,7 +51,7 @@ public sealed partial class KnowledgeBase
                 : amount.Value);
 
     /// <summary>Words of the trait list that name no food of their own ("Hirse 1 <b>Dose</b>").</summary>
-    private static bool IsPackOrWholeGrain(TraitEntry entry) => entry.Key is "dose" or "dosen" or "konserve" or "vollkorn";
+    private static bool IsPackOrWholeGrain(TraitEntry entry) => entry.Key is "dose" or "dosen" or "buechse" or "buechsen" or "konserve" or "vollkorn";
 
     /// <summary>
     /// The line without a soy sauce that is named twice, by its kind and by what it is made of ("Ponzu (Sojasauce)",

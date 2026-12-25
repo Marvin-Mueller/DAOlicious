@@ -56,7 +56,7 @@ internal static partial class NutritionStates
         ("gefriergetrocknet", NutritionState.Dried), ("eingeweicht", NutritionState.Soaked), ("mager", NutritionState.Lean),
     ];
 
-    private static readonly HashSet<string> TinWords = [with(StringComparer.Ordinal), "dose", "dosen", "konserve", "konserven", "glas"];
+    private static readonly HashSet<string> TinWords = [with(StringComparer.Ordinal), "dose", "dosen", "buechse", "buechsen", "konserve", "konserven", "glas"];
 
     /// <summary>First words of a part that offers something instead of naming what is weighed.</summary>
     private static readonly HashSet<string> OfferWords =

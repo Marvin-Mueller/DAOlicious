@@ -42,3 +42,32 @@
 .cookbook-printers__country { margin: var(--space-4) 0 0; font: var(--type-headline); }
 .cookbook-printers__pick { display: flex; align-items: center; gap: var(--space-1); margin: 0; font: var(--type-footnote); color: var(--color-accent); }
 .cookbook-printers__pick .icon { width: 1rem; height: 1rem; }
+
+/* The book on its way (/cookbook/order): it breathes while it is laid out; then it stands still
+   and a tick draws itself. Transitions, not animations: they run when the waiting page turns into the
+   finished one, never when the finished one is opened. */
+.cookbook-bound { display: grid; justify-items: center; gap: var(--space-3); margin-block: var(--space-5); }
+.cookbook-bound .hint { margin: 0; }
+.cookbook-bound__book {
+    position: relative;
+    display: grid;
+    align-items: end;
+    width: 9rem;
+    aspect-ratio: 210 / 297;
+    padding: var(--space-4) var(--space-3);
+    border-left: var(--space-2) solid var(--color-line-strong);
+    border-radius: var(--radius-inner);
+    background: var(--color-surface-2);
+}
+.cookbook-bound__title { min-width: 0; font: var(--type-title-3); overflow-wrap: anywhere; hyphens: auto; }
+.cookbook-bound__tick {
+    position: absolute;
+    top: var(--space-3);
+    right: var(--space-3);
+    color: var(--color-accent);
+    transition: clip-path var(--dur-slow) var(--ease-out);
+    clip-path: inset(0);
+}
+.cookbook-bound[data-state="working"] .cookbook-bound__book { animation: calm-pulse var(--dur-pulse) var(--ease) infinite alternate; }
+.cookbook-bound[data-state="working"] .cookbook-bound__tick { clip-path: inset(0 100% 0 0); }
+@media (min-width: 48rem) { .cookbook-bound { justify-items: start; } }

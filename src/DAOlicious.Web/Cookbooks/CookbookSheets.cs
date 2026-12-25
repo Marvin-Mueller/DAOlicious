@@ -17,7 +17,7 @@ namespace DAOlicious.Web.Cookbooks;
 /// <c>/cookbook</c> as markup, and the files they show. The ingest reads no other file.
 /// </summary>
 public sealed class CookbookSheets(
-    CookbookBuilder builder, CookbookStore books, MenuDesignStore designs, IRecipeQuery recipes, RecipePhotoStore photos,
+    CookbookBuilder builder, MenuDesignStore designs, IRecipeQuery recipes, RecipePhotoStore photos,
     OpsPaths paths, IWebHostEnvironment web, IServiceProvider services, ILoggerFactory logs)
 {
     /// <summary>Version of the contract with <c>daolicious_ingest.book_pdf</c>.</summary>
@@ -28,12 +28,14 @@ public sealed class CookbookSheets(
     private static readonly string[] Fonts = ["fonts/fraunces-soft-latin.woff2", "fonts/fraunces-soft-italic-latin.woff2", "fonts/hankengrotesk-latin.woff2"];
 
     /// <summary>What the ingest needs, as JSON; null when the book is empty or the recipes cannot be read.</summary>
-    public async Task<string?> WriteAsync(Texts t)
+    /// <param name="book">The book as set up when it was ordered: another phone may change it meanwhile.</param>
+    /// <param name="t">The language it is printed in.</param>
+    public async Task<string?> WriteAsync(Cookbook book, Texts t)
     {
+        ArgumentNullException.ThrowIfNull(book);
         ArgumentNullException.ThrowIfNull(t);
         var safe = new FailSafeRecipeQuery(recipes, logs.CreateLogger<CookbookSheets>());
-        var book = books.Get();
-        var print = builder.Build(safe, t.Language.Content);
+        var print = builder.Build(book, safe, t.Language.Content);
         if (safe.Failed || print.Recipes.Count == 0)
         {
             return null;

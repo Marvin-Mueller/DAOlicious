@@ -107,6 +107,14 @@ Review skeptically and independently of the developer:
   `docs/design/README.md` (section "Texts", glossary). Misleading or
   wrong: blocking. Too long, term not from the glossary, the app's view instead of
   the person's: should.
+  **Show, don't write:** the PR body lists, per changed screen, the words before and after,
+  every text that stays with its reason, and the events with their motion (skill `ui-design`,
+  "Show, don't write", also for what counts as changed). Compare both lists with your own
+  screenshots and taps. **Blocking**, the PR goes back: a list missing or incomplete; anything
+  that protects someone ("Direction" in `docs/design/README.md` names it all) without its clear
+  words or waiting for a motion; made-up progress; and, where the PR adds or changes it, a text
+  the rule does not allow, an event nothing moves for, or a symbol that is not understood by
+  itself or has no words for screen readers. The same in an old, untouched part of the screen: note.
   **Check principles too:** every PR against `docs/product/principles.md`. A
   control that is not recognizable as such (e.g. a switch without a knob
   or without a clear off state), visible flicker or layout jumping on

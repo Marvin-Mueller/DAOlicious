@@ -80,6 +80,7 @@ public sealed class CookbookOrderTests : IDisposable
     private async Task MakeAsync()
     {
         using var answer = await _client.PostFormAsync("/cookbook", CookbookEndpoints.PdfPath, []);
+        Assert.Equal(HttpStatusCode.Redirect, answer.StatusCode);
         Assert.Equal(OrderPath, answer.Headers.Location?.OriginalString);
     }
 
@@ -175,6 +176,31 @@ public sealed class CookbookOrderTests : IDisposable
     }
 
     [Fact]
+    public async Task AFinishedBook_IsKept_UntilSomethingInItChanges()
+    {
+        await MakeAsync();
+        _ = await FinishedAsync();
+        await MakeAsync();
+        Assert.Contains("cookbook-printer", await PageAsync(), StringComparison.Ordinal);
+        _ = Assert.Single(_importer.DraftCalls);
+
+        await GiftAsync();
+        await MakeAsync();
+        _ = await FinishedAsync();
+        Assert.Equal(2, _importer.DraftCalls.Count);
+    }
+
+    [Fact]
+    public async Task OrdersAtTheSameTime_MakeOneBook()
+    {
+        // The first answer sets the form cookie that all of them send back.
+        _ = await PageAsync();
+        await Task.WhenAll(Enumerable.Range(0, 8).Select(_ => MakeAsync()));
+        Assert.Contains("cookbook-printer", await FinishedAsync(), StringComparison.Ordinal);
+        _ = Assert.Single(_importer.DraftCalls);
+    }
+
+    [Fact]
     public async Task ABookThatFailed_SaysSo_AndCanBeTriedAgain()
     {
         _importer.OnExtract = null;
@@ -184,6 +210,9 @@ public sealed class CookbookOrderTests : IDisposable
         Assert.Contains("Das hat nicht geklappt", page, StringComparison.Ordinal);
         Assert.Contains("Neu gestalten", page, StringComparison.Ordinal);
         Assert.DoesNotContain("cookbook-printer", page, StringComparison.Ordinal);
+        await MakeAsync();
+        _ = await FinishedAsync();
+        Assert.Equal(2, _importer.DraftCalls.Count);
         using var none = await _client.GetAsync(new Uri(CookbookEndpoints.PdfPath, UriKind.Relative));
         Assert.Equal(OrderPath, none.Headers.Location?.OriginalString);
     }

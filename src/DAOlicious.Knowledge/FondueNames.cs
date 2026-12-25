@@ -94,7 +94,7 @@ internal static partial class FondueNames
 
     /// <summary>Words before "für" that name no food: "Zutaten für Fondue Chinoise", "1 kg für …".</summary>
     [GeneratedRegex(
-        @"(?<!\p{L})(?!(?:zutat(?:en)?|alles|etwas|bedarf|einkauf|beilagen?|set|gramm|kilo(?:gramm)?|liter|pfund|st(?:ü|ue)ck|pck|p(?:a|ä|ae)ck(?:chen|ung(?:en)?)?|port(?:ion(?:en)?)?|platten?|schalen?|dosen?|personen|ca|circa|etwa|f(?:ü|ue)r|das|die|eine?|und|oder|mit|fondue|chinoise?|bourguignon(?:ne)?)(?!\p{L}))\p{L}{3,}",
+        @"(?<!\p{L})(?!(?:zutat(?:en)?|alles|etwas|bedarf|einkauf|beilagen?|set|gramm|kilo(?:gramm)?|liter|pfund|st(?:ü|ue)ck|pck|p(?:a|ä|ae)ck(?:chen|ung(?:en)?)?|port(?:ion(?:en)?)?|platten?|schalen?|dosen?|b(?:ü|ue)chsen?|personen|ca|circa|etwa|f(?:ü|ue)r|das|die|eine?|und|oder|mit|fondue|chinoise?|bourguignon(?:ne)?)(?!\p{L}))\p{L}{3,}",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex FoodWord();
 

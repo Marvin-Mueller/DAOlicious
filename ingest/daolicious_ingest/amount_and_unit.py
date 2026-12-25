@@ -25,7 +25,7 @@ UNIT_PATTERNS: list[tuple[str, str]] = [
     (r"EL|el|Essl[öo]ffel", "el"),
     (r"TL|tl|Teel[öo]ffel", "tl"),
     # containers / vague
-    (r"Dose[n]?", "dose"),
+    (r"Dose[n]?|B(?:ü|ue)chse[n]?", "dose"),
     (r"Prise[n]?", "prise"),
     # "Pack" too ("1 Pack Blätterteig"), but not the cabbage "Pack Choi" (_not_a_unit).
     (r"Packung(?:en)?|Packs?|Pck\.?|Pkt\.?", "packung"),
@@ -167,9 +167,11 @@ def _not_a_unit(word: str, rest: str) -> bool:
     """True when the unit word before ``rest`` is part of the food's name.
 
     "Schale" is citrus peel, not a punnet ("Schälchen" never is), and "Pack Choi" is the
-    cabbage (usually "Pak Choi"), not a pack of it.
+    cabbage (usually "Pak Choi"), not a pack of it. "Büchsen-Forelle" is one word.
     """
     word = word.lower()
+    if word.startswith(("büchse", "buechse")) and rest.startswith("-"):
+        return True
     if word.startswith("schale"):
         return bool(_PEEL_AFTER_SCHALE_RE.match(rest.strip()))
     return word in ("pack", "packs") and bool(_CHOI_RE.match(rest.strip()))
