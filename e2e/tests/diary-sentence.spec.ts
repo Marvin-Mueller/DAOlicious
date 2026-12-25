@@ -21,7 +21,7 @@ test('Diary: one sentence fills the sheet, confirming logs it', async ({ page },
     // Good only for part of the day: the sheet offers a good day but does not tick it.
     await field.fill('Alles gut bis zum Mittagessen');
     await field.press('Enter');
-    await expect(sheet.getByText('Nicht verstanden', { exact: false })).toBeVisible();
+    await expect(sheet.getByLabel('Wann', { exact: true })).toBeVisible();
     await expect(sheet.getByRole('checkbox', { name: 'Ohne Beschwerden' })).not.toBeChecked();
     await sheet.getByRole('button', { name: 'Abbrechen' }).click();
     await expect(sheet).toBeHidden();

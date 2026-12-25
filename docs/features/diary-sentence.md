@@ -20,7 +20,7 @@ marks filled in. "Eintragen" stores them as ordinary diary entries; before that 
   "seit zwei Stunden", two days, a painkiller, a question. "Seit gestern alles gut" is about today, and
   a time may stand beside what was eaten ("Pizza um 12 gegessen, alles gut"). One unknown word passes as
   the name of a dish, but only beside "gegessen". When it is left open, the sheet offers "Ohne
-  Beschwerden" unticked, so asking once too often costs one tap. Never add a limiting word to `plain`.
+  Beschwerden" unticked with its time, so asking once too often costs one tap. Never add a limiting word to `plain`.
 - **A negation** ends at a comma ("kein Bauchweh, müde") unless a list goes on with "oder" or "noch".
   "Kein starkes Bauchweh" denies the strength, not the complaint: it is a mild one. "Nicht weg" is
   still there, and "Bauchweh ist weg" is neither felt nor good. The sheet of a good day keeps the

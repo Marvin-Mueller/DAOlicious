@@ -38,20 +38,21 @@
             @When("at", reading.ComplaintAt, T["Diary.When"])
             @Note
         }
-        else
+        else if (!reading.MaybeGood)
         {
             <input type="hidden" name="at" value="@Field(reading.ComplaintAt)" />
         }
-        @if (reading is { IsEmpty: true, MaybeGood: true })
+        @if (reading.MaybeGood)
         {
-            @* The day is the one of "Wann" above. *@
+            @* Good, but perhaps not the whole day, or not that day: the person decides both. *@
+            @When("at", reading.ComplaintAt, T["Diary.When"])
             <div class="chip-choices">@Chip("good", "true", T["Diary.NoComplaints.State"], false)</div>
         }
-        else if (reading.Good || reading.MaybeGood)
+        @if (reading.Good)
         {
             <fieldset class="field">
                 <legend class="field__label">@PlanDates.Relative(DateOnly.FromDateTime(reading.ComplaintAt), Today, T)</legend>
-                <div class="chip-choices">@Chip("good", "true", T["Diary.NoComplaints.State"], reading.Good)</div>
+                <div class="chip-choices">@Chip("good", "true", T["Diary.NoComplaints.State"], true)</div>
             </fieldset>
         }
         @if (proposal.Dishes.Count > 0)

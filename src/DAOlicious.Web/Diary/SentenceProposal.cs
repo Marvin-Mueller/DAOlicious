@@ -77,16 +77,12 @@ public sealed record SentenceProposal(SentenceReading Reading, IReadOnlyList<Sen
     {
         ArgumentNullException.ThrowIfNull(reading);
         ArgumentNullException.ThrowIfNull(meals);
-        if (reading.Food is not { } food || !(reading.HasComplaint || reading.Good || reading.MaybeGood))
-        {
-            return null;
-        }
-
+        var isAboutOne = reading.Food is not null && (reading.HasComplaint || reading.Good || reading.MaybeGood);
         return meals
-            .Where(m => m.At.Date == reading.MealAt.Date
+            .Where(m => isAboutOne && m.At.Date == reading.MealAt.Date
                 && (!reading.HasComplaint || m.At <= reading.ComplaintAt)
                 && (!reading.KnowsMealTime || (m.At - reading.MealAt).Duration() <= SameMeal)
-                && m.Title is { } title && (string.Equals(title, food, StringComparison.CurrentCultureIgnoreCase) || SentenceFoods.IsAllOf(food, title)))
+                && m.Title is { } title && (string.Equals(title, reading.Food, StringComparison.OrdinalIgnoreCase) || SentenceFoods.IsAllOf(reading.Food, title)))
             .Max(m => (DateTime?)m.At);
     }
 

@@ -83,6 +83,7 @@ public sealed partial class DiaryEndpointTests
         Assert.Contains("Nicht verstanden", unsure, StringComparison.Ordinal);
         Assert.Contains("name=\"complaint\"", unsure, StringComparison.Ordinal);
         Assert.Contains("name=\"what\"", unsure, StringComparison.Ordinal);
+        Assert.Matches("<input id=\"diary-sentence-mealAt\"[^>]*type=\"datetime-local\"", unsure);
         Assert.True(Ticked(await SayAsync("Mir geht es nicht gut"), "Other"));
     }
 
@@ -121,13 +122,14 @@ public sealed partial class DiaryEndpointTests
     }
 
     [Fact]
-    public async Task Sentence_LeftOpen_OffersAGoodDayUnticked_AndTheTimeEaten()
+    public async Task Sentence_LeftOpen_OffersAGoodDayUnticked_WithItsTime()
     {
         var sheet = await SayAsync("Heute Morgen alles gut");
 
         Assert.Contains("name=\"good\"", sheet, StringComparison.Ordinal);
         Assert.False(Ticked(sheet, "true"));
-        Assert.Matches("<input id=\"diary-sentence-mealAt\"[^>]*type=\"datetime-local\"", sheet);
+        Assert.Matches("<input id=\"diary-sentence-at\"[^>]*type=\"datetime-local\"", sheet);
+        Assert.DoesNotContain("Nicht verstanden", sheet, StringComparison.Ordinal);
     }
 
     [Fact]

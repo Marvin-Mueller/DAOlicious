@@ -33,7 +33,7 @@ public sealed record SentenceReading(
     public bool HasComplaint => Complaints != Complaints.None || Unwell;
 
     /// <summary>Nothing in the sentence was understood.</summary>
-    public bool IsEmpty => !HasComplaint && !Good && Food is null && !Ate && Factors == DayFactors.None;
+    public bool IsEmpty => !HasComplaint && !Good && !MaybeGood && Food is null && !Ate && Factors == DayFactors.None;
 }
 
 /// <summary>
