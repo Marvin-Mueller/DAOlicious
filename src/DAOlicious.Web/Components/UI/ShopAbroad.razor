@@ -2,9 +2,9 @@
 @using DAOlicious.Web.Shopping.Abroad
 @inject BorderView Border
 @* What the list means at the border (docs/plans/shopping-abroad.md): the price on a scale with the two
-   limits on money, and a small ring per allowance the list comes near. Symbols and colour only; the words stand in the sheet. A tap opens who comes along (picked
-   like "Today for", but a choice of its own) and a bar per allowance; every rule with its official page is folded
-   below. Only at a market abroad. With Menu it is the "⋯" row that always opens the sheet. *@
+   limits on money, and a small ring per allowance the list comes near. Symbols and colour only; the
+   words stand in the sheet. A tap opens who comes along (picked like "Today for", but a choice of its
+   own) and a bar per allowance; every rule with its official page is folded below. Only at a market abroad. With Menu it is the "⋯" row that always opens the sheet. *@
 @if (Border.Count is not { } count)
 {
     return;
@@ -20,26 +20,20 @@
         <span class="visually-hidden">@T["Shopping.Abroad.Title"]</span>
         @if (count.Value is { } value)
         {
-            <span class="abroad__price" data-zone="@ZoneName(value.Zone)">
+            <span class="abroad__price">
                 <span class="abroad__sum">@(value.Unpriced > 0 ? T["Shopping.Abroad.Sum.Least", Money(value.Sum)] : T["Shopping.Abroad.Sum", Money(value.Sum)])</span>
                 <span class="visually-hidden">@ZoneText(value)</span>
-                <span class="abroad__scale" style="--at: @value.At(value.Sum)%" aria-hidden="true">
-                    @if (value.SlipOver is { } over)
-                    {
-                        @Mark(value.At(over), value.Sum > over ? "check-strong" : "receipt", value.Sum > over, T["Shopping.Abroad.Amount", Number(over), "€"])
-                    }
-                    @Mark(value.At(value.FreeUpTo), value.Zone == ValueZone.Declare ? "alert" : "users", value.Zone == ValueZone.Declare, T["Shopping.Abroad.Amount", Number(value.FreeAtHome), count.Rules.Currency])
-                </span>
+                <BorderScale Value="value" Currency="@count.Rules.Currency" />
             </span>
         }
         @foreach (var use in Near)
         {
-            <span class="abroad__item" data-over="@(use.Over > 0 ? "true" : null)">
-                @Ring(use)
+            <span class="abroad__item">
+                <FillRing Symbol="@Symbol(use.Group)" Percent="Share(use)" Over="use.Over > 0" />
                 <span class="visually-hidden">@Label(use.Group)</span>
                 @if (use.Over > 0)
                 {
-                    <span class="abroad__over">@T["Shopping.Abroad.Over", Number(use.Over), use.Group.Unit]</span>
+                    <span class="abroad__over">@T["Shopping.Abroad.Over", Number(use.Over), use.Unit]</span>
                 }
             </span>
         }
@@ -71,10 +65,9 @@
         <ul class="abroad__rules">
             @foreach (var use in count.Uses.Where(u => u.Lines > 0))
             {
-                <li class="abroad__row" data-over="@(use.Over > 0 ? "true" : null)">
-                    <span class="abroad__name"><Icon Name="@Symbol(use.Group)" />@Label(use.Group)</span>
-                    <span class="abroad__value @(use.Over > 0 ? "abroad__over" : null)">@T["Shopping.Abroad.Of", Number(use.Amount), Number(use.Limit), use.Group.Unit]</span>
-                    <progress class="progress" value="@Share(use.Amount, use.Limit)" max="100" aria-hidden="true"></progress>
+                <li class="abroad__use" data-over="@(use.Over > 0 ? "" : null)">
+                    <ShareRow Symbol="@Symbol(use.Group)" Name="@Label(use.Group)" Value="Share(use)" Of="100"
+                              Count="@T["Shopping.Abroad.Of", Number(use.Amount), Number(use.Limit), use.Unit]" />
                     @if (use.Unweighed > 0)
                     {
                         <span class="abroad__note">@T["Shopping.Abroad.Unweighed", use.Unweighed]</span>
@@ -136,24 +129,7 @@
 
     private IReadOnlyList<AllowanceUse> Near => [.. Border.Count!.Uses.Where(u => u.Close)];
 
-    private static int Share(decimal amount, decimal limit) => limit > 0 ? (int)Math.Min(100, amount * 100 / limit) : 100;
-
-    /// <summary>How full an allowance is, around the symbol of what it holds.</summary>
-    private static RenderFragment Ring(AllowanceUse use) => __builder =>
-    {
-        <span class="abroad__ring">
-            <svg viewBox="0 0 36 36" aria-hidden="true">
-                <circle cx="18" cy="18" r="16" />
-                <circle class="abroad__arc" cx="18" cy="18" r="16" pathLength="100" stroke-dasharray="@Share(use.Amount, use.Limit) 100" />
-            </svg>
-            <Icon Name="@Symbol(use.Group)" />
-        </span>
-    };
-
-    private static RenderFragment Mark(int at, string icon, bool passed, string label) => __builder =>
-    {
-        <span class="abroad__mark" style="--at: @at%" data-passed="@(passed ? "true" : null)"><Icon Name="@icon" />@label</span>
-    };
+    private static int Share(AllowanceUse use) => use.Limit > 0 ? (int)Math.Min(100, use.Amount * 100 / use.Limit) : 100;
 
     private static string Symbol(AllowanceGroup group) => group.Key switch
     {
@@ -164,20 +140,17 @@
         _ => "martini",
     };
 
-    private string ZoneText(BorderValue value) => value switch
+    private string ZoneText(BorderValue value) => string.Join(' ', new[]
     {
-        { Zone: ValueZone.Declare } => T["Shopping.Abroad.Zone.Declare"],
-        { Zone: ValueZone.Slip } => T["Shopping.Abroad.Zone.Slip"],
-        { SlipOver: { } over } => T["Shopping.Abroad.Zone.Missing", Number(Math.Floor(over - value.Sum) + 1)],
-        _ => "",
-    } + (value.Unpriced > 0 ? " " + T["Shopping.Abroad.Unpriced", value.Unpriced] : "");
-
-    private static string ZoneName(ValueZone zone) => zone switch
-    {
-        ValueZone.Slip => "slip",
-        ValueZone.Declare => "declare",
-        _ => "plain",
-    };
+        value switch
+        {
+            { Zone: ValueZone.Declare } => T["Shopping.Abroad.Zone.Declare"],
+            { Zone: ValueZone.Slip } => T["Shopping.Abroad.Zone.Slip"],
+            { SlipOver: { } over } => T["Shopping.Abroad.Zone.Missing", Number(Math.Floor(over - value.Sum) + 1)],
+            _ => null,
+        },
+        value.Unpriced > 0 ? T["Shopping.Abroad.Unpriced", value.Unpriced] : null,
+    }.OfType<string>());
 
     private string Money(decimal value) => value.ToString("0.00", T.Language.Culture);
 

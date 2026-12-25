@@ -17,13 +17,10 @@ public static partial class MarketCountry
     public static string? Of(Market market)
     {
         ArgumentNullException.ThrowIfNull(market);
-        if (BorderRules.Default.Chains.TryGetValue(market.Chain, out var country))
-        {
-            return country;
-        }
-
+        // The place says it for sure; a chain can open shops on the other side too.
         var code = Postcode().Match(market.Address ?? "");
-        return code.Success ? OfPostcode(code.Value, market.Lat, market.Lon) : null;
+        return (code.Success && (market.Lat != 0 || market.Lon != 0) ? OfPostcode(code.Value, market.Lat, market.Lon) : null)
+            ?? BorderRules.Default.Chains.GetValueOrDefault(market.Chain);
     }
 
     /// <summary>What is paid with there, or null when the country is unsure.</summary>
@@ -51,23 +48,20 @@ public static partial class MarketCountry
 
     /// <summary>
     /// Four digits are Swiss or Austrian, five German, French or Italian. The place decides, since
-    /// German postcodes along the Rhine (79xxx) look like French ones, and own shops may have no place.
+    /// German postcodes along the Rhine (79xxx) look like French ones and 6700 to 6999 is Vorarlberg and
+    /// Ticino. A shop without a place on the map stays unknown.
     /// </summary>
-    private static string? OfPostcode(string code, double lat, double lon)
+    private static string? OfPostcode(string code, double lat, double lon) => code.Length switch
     {
-        var placed = lat != 0 || lon != 0;
-        return (code.Length, placed) switch
-        {
-            (4, true) when lon < 9.5 => Switzerland,
-            (4, true) when lon >= 10.5 => "AT",
-            (4, _) when code[0] == '6' && string.CompareOrdinal(code, "6700") >= 0 => "AT",
-            (4, _) when code[0] is '7' or '9' && placed => Switzerland,
-            (5, true) when (lat >= 47.4 && lon >= 8.3) || (lon >= 7.5 && string.CompareOrdinal(code, "76000") >= 0 && string.CompareOrdinal(code, "80000") < 0) => "DE",
-            (5, true) when lat < 46.7 && lon > 7.04 => "IT",
-            (5, true) when lon < 8.3 => "FR",
-            _ => null,
-        };
-    }
+        4 when lon < 9.5 => Switzerland,
+        4 when lon >= 10.5 => "AT",
+        4 when code[0] == '6' && string.CompareOrdinal(code, "6700") >= 0 => "AT",
+        4 when code[0] is '7' or '9' => Switzerland,
+        5 when (lat >= 47.4 && lon >= 8.3) || (lon >= 7.5 && string.CompareOrdinal(code, "76000") >= 0 && string.CompareOrdinal(code, "80000") < 0) => "DE",
+        5 when lat < 46.7 && lon > 7.04 => "IT",
+        5 when lon < 8.3 => "FR",
+        _ => null,
+    };
 
     /// <summary>The code in front of the place ("79761 Waldshut"), not a house number at the end.</summary>
     [GeneratedRegex(@"(?<![\d\p{L}-])\d{4,5}(?=\s+\p{L})")]

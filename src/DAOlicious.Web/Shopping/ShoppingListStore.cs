@@ -78,15 +78,16 @@ public sealed partial class ShoppingListStore(string filePath, Lock? gate = null
 
             var done = all
                 .Where(e => Replaced(e) && e.Done)
-                .Select(e => ShoppingList.KeyOf(e.Name))
-                .ToHashSet(StringComparer.Ordinal);
+                .GroupBy(e => ShoppingList.KeyOf(e.Name), StringComparer.Ordinal)
+                .ToDictionary(g => g.Key, g => g.First().BoughtAt, StringComparer.Ordinal);
             var before = ShoppingList.Bought(all).ToList();
             var putBack = PutBack(all.Where(e => e.RecipeId == recipeId), entries);
             _ = all.RemoveAll(Replaced);
             all.AddRange(WithLineMarkets(before, putBack.Select(e => e with
             {
                 Batch = batch,
-                Done = e.LeftOut is not true && (e.Done || done.Contains(ShoppingList.KeyOf(e.Name))),
+                Done = e.LeftOut is not true && (e.Done || done.ContainsKey(ShoppingList.KeyOf(e.Name))),
+                BoughtAt = e.BoughtAt ?? done.GetValueOrDefault(ShoppingList.KeyOf(e.Name)),
             })));
         });
 
@@ -169,7 +170,7 @@ public sealed partial class ShoppingListStore(string filePath, Lock? gate = null
             {
                 if (ShoppingList.KeyOf(all[i].Name) == key)
                 {
-                    all[i] = all[i] with { Done = done };
+                    all[i] = Ticked(all[i], done);
                 }
             }
 
@@ -207,7 +208,7 @@ public sealed partial class ShoppingListStore(string filePath, Lock? gate = null
             {
                 if (wanted.TryGetValue(ShoppingList.KeyOf(all[i].Name), out var done) && all[i].Done != done)
                 {
-                    all[i] = all[i] with { Done = done };
+                    all[i] = Ticked(all[i], done);
                 }
             }
 

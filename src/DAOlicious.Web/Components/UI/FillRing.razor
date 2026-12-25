@@ -1,0 +1,21 @@
+@* How full a limit is, as a ring around the symbol of what it holds. The number stands next to it only once
+   the limit is passed (Over): then the ring is closed and in the duty colour. Hidden from screen
+   readers, the caller names it. *@
+<span class="fill-ring" data-over="@(Over ? "" : null)" aria-hidden="true">
+    <svg viewBox="0 0 36 36">
+        <circle cx="18" cy="18" r="16" />
+        <circle class="fill-ring__arc" cx="18" cy="18" r="16" pathLength="100" stroke-dasharray="@Percent 100" />
+    </svg>
+    <Icon Name="@Symbol" />
+</span>
+
+@code {
+    /// <summary>Icon of what is counted.</summary>
+    [Parameter, EditorRequired] public string Symbol { get; set; } = "";
+
+    /// <summary>How much of the limit is used, 0 to 100.</summary>
+    [Parameter, EditorRequired] public int Percent { get; set; }
+
+    /// <summary>The limit is passed.</summary>
+    [Parameter] public bool Over { get; set; }
+}

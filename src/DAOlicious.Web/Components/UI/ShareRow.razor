@@ -1,6 +1,12 @@
 @* One share as an element of its own: name left, numbers right, the bar below. *@
 <div class="share-row">
-    <span class="share-row__name">@Name</span>
+    <span class="share-row__name">
+        @if (Symbol is not null)
+        {
+            <Icon Name="@Symbol" />
+        }
+        @Name
+    </span>
     <span class="share-row__count">@Count</span>
     <ShareBar Value="Value" Of="Of" From="From" />
 </div>
@@ -8,6 +14,9 @@
 @code {
     /// <summary>What is counted.</summary>
     [Parameter, EditorRequired] public string Name { get; set; } = "";
+
+    /// <summary>Icon in front of the name.</summary>
+    [Parameter] public string? Symbol { get; set; }
 
     /// <summary>The numbers as text, e.g. "7 von 10".</summary>
     [Parameter, EditorRequired] public string Count { get; set; } = "";

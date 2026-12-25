@@ -1,3 +1,4 @@
+using System.Text.Json;
 using DAOlicious.Data;
 using DAOlicious.Domain;
 using DAOlicious.Web.Household;
@@ -28,6 +29,8 @@ public sealed class BorderCountTests : IDisposable
     private static ShoppingEntry Line(string name, double? amount = null, string? unit = null, string? market = null, string? department = null) =>
         new(name, name, amount, unit, null, [], false, null, null, false, Department: department, MarketId: market);
 
+    private static readonly Dictionary<string, IReadOnlyList<PaidPrice>> NoPrices = [];
+
     private static BorderParty Party(int count = 1, int? grown = null) => new([], count, grown ?? count);
 
     private static BorderCount? Count(IReadOnlyList<ShoppingEntry> entries, Market? trip = null, BorderParty? party = null,
@@ -39,6 +42,11 @@ public sealed class BorderCountTests : IDisposable
 
     [Theory]
     [InlineData("edeka", "", 0, 0, "DE")]
+    [InlineData("rossmann", "Beispielplatz 1, 6020 Emmenbrücke", 47.08, 8.28, "CH")]
+    [InlineData("rossmann", "", 0, 0, null)]
+    [InlineData("migros", "Rue Exemple 2, 74100 Annemasse", 46.19, 6.23, "FR")]
+    [InlineData("own", "Via Esempio 3, 6900 Lugano", 0, 0, null)]
+    [InlineData("own", "Via Esempio 3, 6900 Lugano", 46.0, 8.95, "CH")]
     [InlineData("migros", "", 0, 0, "CH")]
     [InlineData("dm", "Beispielgasse 3, 8000 Zürich", 47.38, 8.54, "CH")]
     [InlineData("aldi", "Musterweg 12, 79618 Rheinfelden", 47.56, 7.79, "DE")]
@@ -89,6 +97,22 @@ public sealed class BorderCountTests : IDisposable
     [InlineData("Bier, alkoholfrei", null)]
     [InlineData("Rum", "spirits")]
     [InlineData("Karotten", null)]
+    [InlineData("Suppenhuhn", "meat")]
+    [InlineData("Suppenfleisch", "meat")]
+    [InlineData("Hühnersuppe", null)]
+    [InlineData("Lachsschinken", "meat")]
+    [InlineData("Schweinelachse", "meat")]
+    [InlineData("Lammlachs", "meat")]
+    [InlineData("Lachs mit Speck", null)]
+    [InlineData("Kabeljausteak", null)]
+    [InlineData("Hackfleisch mit Suppengemüse", "meat")]
+    [InlineData("Haehnchenbrust", "meat")]
+    [InlineData("Entrecôte", "meat")]
+    [InlineData("Schweineschmalz", "oil")]
+    [InlineData("Hackfleisch 20% Fett", "meat")]
+    [InlineData("Quark 20% Fett", null)]
+    [InlineData("Quark halbfett", null)]
+    [InlineData("Bratfett", "oil")]
     public void AnItem_BelongsToAtMostOneAllowance(string name, string? group)
     {
         Assert.Equal(group, BorderRules.Default.Homes["CH"].Groups.FirstOrDefault(g => g.Holds(name, null))?.Key);
@@ -104,14 +128,105 @@ public sealed class BorderCountTests : IDisposable
         Assert.False(meat.Holds("Rehrücken", "meat-fish"));
     }
 
+    /// <summary>
+    /// The fish exceptions are a copy of what the ingest knows. A new stem there turns up here: a fish goes
+    /// to "exceptHead" of the meat group, a meat to this list.
+    /// </summary>
+    [Fact]
+    public void EveryFishOfTheDepartments_IsNoMeat()
+    {
+        string[] meat =
+        [
+            "~paniertes", "~nuggets", "haehnchennugget", "huehnernugget", "pouletnugget", "haehnchenstreifen", "pouletstreifen", "cordon bleu",
+            "fleisch", "hackfleisch", "rindfleisch", "schweinefleisch", "kalbfleisch", "lammfleisch", "rind", "kalb", "lamm", "schwein", "huhn",
+            "haehnchen", "pouletbrust", "poulet", "pute", "truthahn", "ente", "brust", "keule", "schenkel", "filet", "steak", "schnitzel",
+            "geschnetzeltes", "gulasch", "hack", "wurst", "bratwurst", "speck", "schinken", "salami", "chorizo", "chicken", "beef", "pork",
+            "bacon", "ham", "wuerstchen", "wuerste", "wienerli", "cervelat",
+        ];
+        using var file = JsonDocument.Parse(File.ReadAllText(Path.Combine(Root(), "ingest", "daolicious_ingest", "departments.json")));
+        var stems = file.RootElement.GetProperty("stems").GetProperty("meat-fish").EnumerateArray().Select(e => e.GetString()!);
+        var group = BorderRules.Default.Homes["CH"].Groups[0];
+
+        var counted = stems.Where(s => group.Holds(s.TrimStart('~', '='), "meat-fish"));
+
+        Assert.Equal([], counted.Except(meat).Where(s => !s.EndsWith("medaillon", StringComparison.Ordinal) && !s.EndsWith("ragout", StringComparison.Ordinal)));
+    }
+
+    private static string Root()
+    {
+        var dir = new DirectoryInfo(AppContext.BaseDirectory);
+        while (dir is not null && !File.Exists(Path.Combine(dir.FullName, "Directory.Build.props")))
+        {
+            dir = dir.Parent;
+        }
+
+        return dir!.FullName;
+    }
+
+    [Theory]
+    [InlineData("1/2 kg Hackfleisch", 500)]
+    [InlineData("½ kg Hackfleisch", 500)]
+    [InlineData("1 1/2 kg Hackfleisch", 1500)]
+    [InlineData("1½ kg Hackfleisch", 1500)]
+    [InlineData("1.5 kg Hackfleisch", 1500)]
+    [InlineData("6 Butter 250g", 1500)]
+    [InlineData("2x Butter 250 g", 500)]
+    [InlineData("2 x 250 g Butter", 500)]
+    [InlineData("Butter 4x125g", 500)]
+    [InlineData("Hackfleisch 20% Fett 500 g", 500)]
+    [InlineData("500 g Hackfleisch", 500)]
+    [InlineData("Butter 250g 2 Stück", null)]
+    [InlineData("1/2 Huhn", null)]
+    [InlineData("2 Hähnchen", null)]
+    [InlineData("500 g Hack oder 400 g Wurst", null)]
+    public void TheSizeOfATypedLine_IsCertain_OrUnknown(string name, int? grams)
+    {
+        var size = LineSize.Of(name);
+
+        Assert.Equal(grams, (int?)size?.Amount);
+        Assert.True(size is null or { Unit: PackSize.Grams });
+    }
+
+    [Fact]
+    public void ATickedLine_CrossesTheBorder_FromWhereItWasTicked()
+    {
+        var meat = Line("Hackfleisch", 1500, "g") with { Done = true, BoughtAt = "de" };
+
+        Assert.Equal(1.5m, Use(BorderCount.Of([meat], [Swiss, German], [German, Swiss], "CH", Party(), NoPrices, Today), "meat").Amount);
+        Assert.Equal(0m, Use(Count([meat with { BoughtAt = "ch" }]), "meat").Amount);
+        Assert.Null(BorderCount.Of([meat], [], [German, Swiss], "CH", Party(), NoPrices, Today));
+    }
+
+    [Fact]
+    public void TheMarketOfATick_StaysWhenTheTripMovesOn()
+    {
+        var list = new ShoppingListStore(Path.Combine(_dir, "shopping-list.json"));
+        _ = list.AddOwn("Hackfleisch");
+        list.ChooseTrip("de");
+        list.Toggle(ShoppingList.KeyOf("Hackfleisch"));
+        list.ChooseTrip("ch");
+
+        Assert.Equal("de", Assert.Single(list.GetAll()).BoughtAt);
+        list.Toggle(ShoppingList.KeyOf("Hackfleisch"));
+        Assert.Null(Assert.Single(list.GetAll()).BoughtAt);
+    }
+
+    [Fact]
+    public void AMarketNameOnBothSides_GivesNoPrice()
+    {
+        var twin = Swiss with { Id = "twin", Name = German.Name };
+
+        Assert.Null(BorderCount.Of([Line("Butter")], [German], [German, twin], "CH", Party(), Paid(1m, German), Today)!.Value);
+    }
+
     [Fact]
     public void AtHome_OrWithoutAKnownHome_NothingIsShown()
     {
         ShoppingEntry[] list = [Line("Hackfleisch", 500, "g")];
 
         Assert.Null(Count(list, Swiss));
-        Assert.Null(BorderCount.Of(list, [German], [German], null, Party(), new Dictionary<string, IReadOnlyList<PaidPrice>>(), Today));
-        Assert.Null(BorderCount.Of(list, [], [German], "CH", Party(), new Dictionary<string, IReadOnlyList<PaidPrice>>(), Today));
+        Assert.Null(BorderCount.Of(list, [German], [German], null, Party(), NoPrices, Today));
+        Assert.Null(BorderCount.Of(list, [], [German], "CH", Party(), NoPrices, Today));
     }
 
     [Fact]
@@ -120,13 +235,13 @@ public sealed class BorderCountTests : IDisposable
         ShoppingEntry[] list =
         [
             Line("Rinderhackfleisch", 800, "g"), Line("1 kg Pouletbrust"), Line("Bratwurst", 4, null),
-            Line("Schinken", 300, "g", market: "ch"), Line("Olivenöl", 1, "l") with { Done = true },
+            Line("Schinken", 300, "g", market: "ch"), Line("Olivenöl", 1, "l") with { Done = true, BoughtAt = "de" },
         ];
 
         var meat = Use(Count(list), "meat");
         Assert.Equal((1.8m, 1m, 0.8m, 3, 1), (meat.Amount, meat.Limit, meat.Over, meat.Lines, meat.Unweighed));
         Assert.Equal(0m, Use(Count(list, party: Party(2)), "meat").Over);
-        Assert.Equal(1m, Use(Count(list), "oil").Amount);
+        Assert.Equal((1m, "l"), (Use(Count(list), "oil").Amount, Use(Count(list), "oil").Unit));
     }
 
     [Fact]

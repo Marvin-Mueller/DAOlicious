@@ -1,3 +1,5 @@
+using System.Globalization;
+using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 
@@ -8,28 +10,42 @@ namespace DAOlicious.Web.Shopping.Abroad;
 /// <param name="PerPerson">Free amount per person and day, in kilograms or litres.</param>
 /// <param name="Unit">Unit as shown ("kg", "l", "kg/l").</param>
 /// <param name="Duty">Duty per kilogram or litre above it, in the home currency.</param>
-/// <param name="Words">Patterns of item names that belong to it.</param>
-/// <param name="Except">Patterns of item names that never do.</param>
+/// <param name="Words">Patterns of what the head of a name says when the item belongs to it.</param>
+/// <param name="Except">Patterns anywhere in the name that rule it out (a stand-in without meat).</param>
 /// <param name="MinAge">Youngest age the allowance is for; null = everyone.</param>
 /// <param name="Department">Store department whose lines belong to it even when no word matches.</param>
-/// <param name="DepartmentExcept">Patterns of that department's items that do not.</param>
+/// <param name="ExceptHead">Patterns of items that are something else in spite of the word or the department.</param>
 public sealed record AllowanceGroup(
     string Key, decimal PerPerson, string Unit, decimal Duty, IReadOnlyList<string> Words, IReadOnlyList<string> Except,
-    int? MinAge = null, string? Department = null, IReadOnlyList<string>? DepartmentExcept = null)
+    int? MinAge = null, string? Department = null, IReadOnlyList<string>? ExceptHead = null)
 {
     private readonly Regex _words = Any(Words);
     private readonly Regex _except = Any(Except);
-    private readonly Regex _departmentExcept = Any(DepartmentExcept ?? []);
+    private readonly Regex _exceptHead = Any(ExceptHead ?? []);
 
     /// <summary>
-    /// Whether an item belongs to the group. Only the head of the name counts for the words
-    /// ("Thunfisch in Olivenöl" is no oil), the whole name for the exceptions ("Rahm (vegan)").
+    /// Whether an item belongs to the group. Only the head of the name says what it is ("Thunfisch in
+    /// Olivenöl" is no oil, "Hackfleisch mit Suppengemüse" is meat), the whole name whether it is a
+    /// stand-in ("Rahm (vegan)"). With the department alone nothing in the name may speak against it.
     /// </summary>
     public bool Holds(string name, string? department)
     {
         ArgumentNullException.ThrowIfNull(name);
-        return !_except.IsMatch(name)
-            && (_words.IsMatch(Head(name)) || (Department is not null && Department == department && !_departmentExcept.IsMatch(name)));
+        var whole = Fold(name);
+        var head = Head(whole);
+        return !_except.IsMatch(whole)
+            && ((_words.IsMatch(head) && !_exceptHead.IsMatch(head))
+                || (Department is not null && Department == department && !_exceptHead.IsMatch(whole)));
+    }
+
+    /// <summary>One spelling for "Hähnchen" and "Haehnchen", "Entrecôte" and "Entrecote".</summary>
+    private static string Fold(string name)
+    {
+        var plain = name.Normalize(NormalizationForm.FormC).ToUpperInvariant()
+            .Replace("\u00C4", "AE", StringComparison.Ordinal).Replace("\u00D6", "OE", StringComparison.Ordinal)
+            .Replace("\u00DC", "UE", StringComparison.Ordinal).Replace("\u00DF", "SS", StringComparison.Ordinal)
+            .Normalize(NormalizationForm.FormD);
+        return string.Concat(plain.Where(c => char.GetUnicodeCategory(c) != UnicodeCategory.NonSpacingMark));
     }
 
     private static string Head(string name)

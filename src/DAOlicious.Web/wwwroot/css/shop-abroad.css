@@ -16,15 +16,23 @@
     cursor: pointer;
 }
 
-/* The price on its scale: a sum and a bar with the two limits as marks. Its colours are its own, never the verdict's. */
-.abroad__price { --zone: var(--color-text-2); display: grid; flex: 1 0 100%; gap: var(--space-2); }
-.abroad__price[data-zone="slip"] { --zone: var(--color-gain); }
-.abroad__price[data-zone="declare"] { --zone: var(--color-duty); }
+.abroad__price { display: grid; flex: 1 0 100%; gap: var(--space-2); }
 .abroad__sum { font: var(--type-headline); font-variant-numeric: tabular-nums; }
-.abroad__scale { --at: 0%; position: relative; height: 8px; margin-bottom: var(--space-6); border-radius: var(--radius-pill); background: var(--color-surface-2); }
-.abroad__scale::before { content: ""; position: absolute; inset: 0 auto 0 0; width: var(--at); border-radius: inherit; background: var(--zone); }
+.abroad__item { display: inline-flex; align-items: center; gap: var(--space-2); }
+.abroad__over { font-weight: var(--weight-strong); }
+.abroad__use { display: grid; gap: var(--space-1); }
+.abroad__use .share-row { font: inherit; }
+.abroad__use[data-over] .share-row__count { color: inherit; font-weight: var(--weight-strong); }
+.abroad__use[data-over] .share-bar::before { background: var(--color-duty); }
+.abroad__meaning { margin-bottom: var(--space-4); }
 
-.abroad__mark {
+/* BorderScale: a sum on a bar with the two limits as marks. Its colours are its own, never the verdict's. */
+.border-scale { --at: 0%; --zone: var(--color-text-2); position: relative; display: block; height: 8px; margin-bottom: var(--space-6); border-radius: var(--radius-pill); background: var(--color-surface-2); }
+.border-scale[data-zone="slip"] { --zone: var(--color-gain); }
+.border-scale[data-zone="declare"] { --zone: var(--color-duty); }
+.border-scale::before { content: ""; position: absolute; inset: 0 auto 0 0; width: var(--at); border-radius: inherit; background: var(--zone); }
+
+.border-scale__mark {
     --at: 0%;
 
     position: absolute;
@@ -40,22 +48,17 @@
     translate: -50%;
 }
 
-.abroad__mark .icon { width: 1.125rem; height: 1.125rem; }
-.abroad__mark[data-passed] .icon { color: var(--color-gain); }
-.abroad__mark[data-passed]:last-child .icon { color: var(--zone); }
-.abroad__mark::before { content: ""; position: absolute; bottom: calc(100% - 2px); left: 50%; width: 2px; height: 12px; background: var(--color-text); }
+.border-scale__mark .icon { width: 1.125rem; height: 1.125rem; }
+.border-scale__mark[data-passed] .icon { color: var(--color-gain); }
+.border-scale__mark[data-passed]:last-child .icon { color: var(--zone); }
+.border-scale__mark::before { content: ""; position: absolute; bottom: calc(100% - 2px); left: 50%; width: 2px; height: 12px; background: var(--color-text); }
 
-.abroad__item { display: inline-flex; align-items: center; gap: var(--space-2); }
-.abroad__over { font-weight: var(--weight-strong); }
-.abroad__ring { position: relative; display: grid; flex: none; place-items: center; width: 2.25rem; height: 2.25rem; }
-.abroad__ring > svg:first-child { position: absolute; inset: 0; fill: none; stroke: var(--color-surface-2); stroke-width: 3; transform: rotate(-90deg); }
-.abroad__ring > .icon { width: 1.25rem; height: 1.25rem; }
-.abroad__ring .abroad__arc { stroke: var(--color-text-2); }
-[data-over] .abroad__arc { stroke: var(--color-duty); }
-.abroad__row[data-over] > .progress { --color-accent: var(--color-duty); }
-.abroad__name { display: inline-flex; align-items: center; gap: var(--space-2); }
-.abroad__name > .icon { width: 1.25rem; height: 1.25rem; }
-.abroad__meaning { margin-bottom: var(--space-4); }
+/* FillRing: how full a limit is, around the symbol of what it holds. */
+.fill-ring { position: relative; display: grid; flex: none; place-items: center; width: 2.25rem; height: 2.25rem; }
+.fill-ring > svg:first-child { position: absolute; inset: 0; fill: none; stroke: var(--color-surface-2); stroke-width: 3; transform: rotate(-90deg); }
+.fill-ring > .icon { width: 1.25rem; height: 1.25rem; }
+.fill-ring .fill-ring__arc { stroke: var(--color-text-2); }
+.fill-ring[data-over] .fill-ring__arc { stroke: var(--color-duty); }
 
 .abroad__row {
     display: grid;
@@ -64,7 +67,6 @@
     align-items: baseline;
 }
 
-.abroad__row > .progress { grid-column: 1 / -1; }
 .abroad__value { font-variant-numeric: tabular-nums; white-space: nowrap; }
 .abroad__note { grid-column: 1 / -1; color: var(--color-text-2); font: var(--type-footnote); }
 .abroad__form { margin-bottom: var(--space-4); }

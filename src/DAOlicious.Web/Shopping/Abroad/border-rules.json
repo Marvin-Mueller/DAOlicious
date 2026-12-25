@@ -1,9 +1,9 @@
 {
-  "note": "Rules for shopping abroad and bringing it home, per country the household lives in. Every value is copied from the official page in 'source', on the day in 'checked'. 'words' and 'except' are regular expressions over the (German) item name, without case: a line belongs to the first group with a match that is not excepted.",
+  "note": "Rules for shopping abroad and bringing it home, per country the household lives in. Every value is copied from the official page in 'source', on the day in 'checked'. 'chains' is only asked when postcode and place say nothing, so it lists no chain with shops on both sides of the Swiss border, except Swiss ones: a wrong guess then shows nothing instead of a false warning. 'words', 'except' and 'exceptHead' are regular expressions over the (German) item name in lower case with ae, oe, ue, ss and without accents: a line belongs to the first group whose 'words' match the head of the name (before a comma, bracket, 'in' or 'mit'). 'except' looks at the whole name, 'exceptHead' at the head. The fish of the meat group follows ingest's departments.json, a test compares them.",
   "chains": {
-    "edeka": "DE", "rewe": "DE", "kaufland": "DE", "netto": "DE", "norma": "DE", "tegut": "DE", "rossmann": "DE", "budni": "DE", "biocompany": "DE",
+    "edeka": "DE", "rewe": "DE", "kaufland": "DE", "tegut": "DE", "budni": "DE", "biocompany": "DE",
     "migros": "CH", "denner": "CH", "volg": "CH", "landi": "CH", "manor": "CH",
-    "billa": "AT", "hofer": "AT", "mpreis": "AT"
+    "billa": "AT", "hofer": "AT"
   },
   "homes": {
     "CH": {
@@ -17,28 +17,31 @@
         {
           "key": "meat", "perPerson": 1, "unit": "kg", "duty": 17,
           "department": "meat-fish",
-          "words": ["fleisch", "hack\\b", "speck", "schinken", "w[uü]rst", "salami", "poulet", "huhn", "h[uü]hn", "hähnchen", "\\bpute", "truthahn", "truten", "\\brinds", "\\brinder", "\\brind\\b", "\\bkalb", "\\blamm", "\\bschwein", "\\benten?\\b", "\\bentenb", "\\bgans\\b", "\\bgänse(b|k|f)", "steak", "cervelat", "wienerli", "chorizo", "mortadella", "prosciutto", "pancetta", "guanciale", "\\bbacon", "landjäger", "aufschnitt", "kotelett", "schnitzel", "cordon bleu", "frikadelle", "leberkäse", "gulasch", "entrec[oô]te"],
-          "except": ["vegan", "vegetar", "pflanz", "\\bsoja", "tofu", "seitan", "ersatz", "gewürz", "brühe", "brühwürfel", "bouillon", "\\w+fond\\b", "suppe", "frucht", "kokos", "krebs", "fischfleisch", "muschel", "fleischtomate", "gemüse", "kohlsteak", "\\beier", "\\bei\\b", "hühnerei", "gänseblüm", "\\bwild", "hirsch", "\\breh", "gämse", "thunfisch", "lachs", "fisch"],
-          "departmentExcept": ["fisch", "lachs", "forelle", "thun", "kabeljau", "dorsch", "zander", "\\begli", "felchen", "barsch", "dorade", "seelachs", "pangasius", "scholle", "seezunge", "heilbutt", "hering", "matjes", "makrele", "sardine", "sardelle", "anchovi", "saibling", "karpfen", "hecht", "\\baal", "garnele", "crevette", "shrimp", "scampi", "krabbe", "krebs", "hummer", "languste", "muschel", "auster", "calamar", "tintenfisch", "oktopus", "pulpo", "kaviar", "surimi", "seeteufel", "tilapia", "wels", "seafood", "meeresfr"]
+          "words": ["fleisch", "hack\\b", "speck", "schinken", "w(u|ue)rst", "salami", "poulet", "huhn", "huehn", "haehnchen", "\\bpute", "truthahn", "truten", "\\brinds", "\\brinder", "\\brind\\b", "\\bkalb", "\\blamm", "\\bschwein", "\\benten?\\b", "\\bentenb", "\\bgans\\b", "\\bgaense(b|k|f)", "steak", "cervelat", "wienerli", "chorizo", "mortadella", "prosciutto", "pancetta", "guanciale", "\\bbacon", "landjaeger", "aufschnitt", "kotelett", "schnitzel", "cordon bleu", "frikadelle", "leberkaese", "gulasch", "entrecote"],
+          "except": ["vegan", "vegetar", "pflanz", "\\bsoja", "tofu", "seitan", "ersatz"],
+          "exceptHead": ["gewuerz", "bruehe", "bruehwuerfel", "bouillon", "\\w+fond\\b", "suppen?\\b", "frucht", "kokos", "fleischtomate", "gemuese", "kohlsteak", "\\beier", "\\bei\\b", "huehnerei", "gaensebluem", "\\w(schmalz|fett)\\b", "\\bwild", "hirsch", "\\breh", "gaemse", "\\b(feld)?hase", "ringeltaube", "\\baal\\b", "aalrutte", "\\baesche\\b", "aiglefin", "\\baitel\\b", "albacore", "anchois", "anchovi", "anchovy", "anguille", "auster", "bacalao", "baccala", "\\bbarbe\\b", "barramundi", "barsch", "baudroie", "blaufelchen", "blauhai", "blauleng", "bluefish", "bodenseefelchen", "bottarga", "brachme", "brachse", "brachsme", "branzino", "brasse", "\\bbream\\b", "\\bbrochet\\b", "brosme", "buttfilet", "cabillaud", "calamar", "\\bcarp\\b", "carrelet", "catfish", "caviar", "\\bcobia\\b", "\\bcod\\b", "codfish", "\\bcoley\\b", "\\bcolin\\b", "\\bconger\\b", "congeraal", "crevette", "daurade", "doebel", "dogfish", "dorade", "dornhai", "dorsch", "dover sole", "drachenkopf", "\\beel\\b", "eglefin", "\\begli\\b", "escolar", "espadon", "\\bfelchen\\b", "filet de sole", "filets de sole", "fillet of sole", "fillets of sole", "fisch", "\\bfish\\b", "fish fillet", "fish finger", "fish stick", "fletan", "flounder", "flunder", "flussaal", "flussbarbe", "flusswels", "fogosch", "forelle", "garnele", "\\bglattbutt\\b", "goldbutt", "gravad lax", "gravadlax", "graved lax", "gravlax", "grouper", "haddock", "\\bhai\\b", "\\bhake\\b", "halibut", "hamachi", "hareng", "hecht", "heilbutt", "hering", "herring", "hiramasa", "\\bhoki\\b", "huchen", "hummer", "hundszunge", "ikura", "kabeljau", "karausche", "karpfen", "kaviar", "\\bkingfish\\b", "kingklip", "\\bkipper\\b", "kliesche", "knurrhahn", "krabbe", "krebs", "kretzer", "(?<!(schweine|schweins|kalbs|lamm|rinder|rinds|puten)-?)lachs(?!e?schinken|fleisch)", "languste", "lemon sole", "\\bleng\\b", "lieu jaune", "lieu noir", "limande", "lingcod", "lodde", "\\blotte\\b", "\\blox\\b", "\\blumb\\b", "lumpfish", "mackerel", "\\bmahi\\b", "mahimahi", "makrele", "maquereau", "maraene", "marlin", "masago", "matjes", "meeraal", "meeraesche", "meerbarbe", "meeresfr", "merlan", "\\bmerlu\\b", "merluza", "merluzzo", "monkfish", "\\bmorue\\b", "\\bmullet\\b", "muschel", "nagelrochen", "oktopus", "\\bomble\\b", "pangasius", "\\bperch\\b", "\\bperche\\b", "\\bpike\\b", "\\bpilchard\\b", "plaice", "ploetze", "poisson", "pollack", "pollock", "pulpo", "quappe", "raeucheraal", "raeucherstoer", "raeucherwels", "\\braie\\b", "\\brapfen\\b", "raubwels", "redfish", "reinanke", "\\brenke\\b", "\\brochen\\b", "rochenfluegel", "rockfish", "rogen", "rotauge", "rotbarbe", "rotzunge", "rouget", "sablefish", "saibling", "\\bsaithe\\b", "salmon", "saltfish", "\\bsandre\\b", "sardelle", "sardine", "saumon", "scampi", "schleie", "schnapper", "scholle", "sea bass", "seabass", "seabream", "seafood", "seeaal", "seeteufel", "seewolf", "seezunge", "shellfish", "shrimp", "silberwels", "skrei", "snapper", "sole fillet", "\\bsprat\\b", "sprotte", "steinbeisser", "steinbutt", "sterlet", "\\bstint\\b", "\\bstoer\\b", "streifenbarbe", "striped bass", "surimi", "swordfish", "tarama", "taramosalata", "\\bthon", "thonsalat", "tilapia", "tobiko", "\\btonno\\b", "trout", "truesche", "truite", "\\btuna\\b", "turbot", "unagi", "waller", "weissfelchen", "\\bwels\\b", "whitebait", "whitefish", "\\bwhiting\\b", "wittling", "zander"]
         },
         {
           "key": "butter", "perPerson": 1, "unit": "kg/l", "duty": 16,
-          "words": ["butter\\b", "butterschmalz\\b", "rahm\\b", "sahne\\b", "\\bobers\\b", "cr[eè]me fra[iî]che\\b"],
-          "except": ["erdnuss", "kakao", "mandel", "cashew", "haselnuss", "\\bnussbutter", "shea", "hafer", "soja", "kokos", "reis", "vegan", "pflanz"]
+          "words": ["butter\\b", "butterschmalz\\b", "rahm\\b", "sahne\\b", "\\bobers\\b", "creme fraiche\\b"],
+          "except": ["vegan", "pflanz"],
+          "exceptHead": ["erdnuss", "kakao", "mandel", "cashew", "haselnuss", "\\bnussbutter", "shea", "hafer", "soja", "kokos", "\\breis"]
         },
         {
           "key": "oil", "perPerson": 5, "unit": "kg/l", "duty": 2,
-          "words": ["öl\\b", "margarine\\b", "fett\\b", "schmalz\\b"],
-          "except": ["duftöl", "ätherisch"]
+          "words": ["oel\\b", "margarine\\b", "(?<!%\\s*|halb|voll|viertel|mager)fett\\b", "schmalz\\b"],
+          "except": [],
+          "exceptHead": ["duftoel", "aetherisch"]
         },
         {
           "key": "wine", "perPerson": 5, "unit": "l", "duty": 2, "minAge": 17,
           "words": ["wein\\b", "bier\\b", "\\bsekt\\b", "prosecco\\b", "champagner\\b", "\\bcava\\b", "\\bcidre\\b", "marsala\\b", "wermut\\b"],
-          "except": ["schwein", "alkoholfrei", "portwein", "branntwein", "malzbier"]
+          "except": ["alkoholfrei"],
+          "exceptHead": ["schwein", "portwein", "branntwein", "malzbier"]
         },
         {
           "key": "spirits", "perPerson": 1, "unit": "l", "duty": 15, "minAge": 17,
-          "words": ["\\brum\\b", "wodka\\b", "vodka\\b", "\\bgin\\b", "whiske?y\\b", "cognac\\b", "weinbrand\\b", "branntwein\\b", "kirschwasser\\b", "\\bkirsch\\b", "grappa\\b", "likör\\b", "schnaps\\b", "tequila\\b", "\\bamaretto\\b", "brandy\\b", "calvados\\b", "portwein\\b", "sherry\\b"],
+          "words": ["\\brum\\b", "wodka\\b", "vodka\\b", "\\bgin\\b", "whiske?y\\b", "cognac\\b", "weinbrand\\b", "branntwein\\b", "kirschwasser\\b", "\\bkirsch\\b", "grappa\\b", "likoer\\b", "schnaps\\b", "tequila\\b", "\\bamaretto\\b", "brandy\\b", "calvados\\b", "portwein\\b", "sherry\\b"],
           "except": ["alkoholfrei"]
         }
       ],

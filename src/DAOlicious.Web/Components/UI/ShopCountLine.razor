@@ -28,23 +28,27 @@
     /// <summary>With several markets, each section with its market's name: lines are priced where they are bought, as in the sections.</summary>
     [Parameter] public IReadOnlyList<(ShoppingSection Section, string? Market)>? Sections { get; set; }
 
-    // Only when the budget area shows and some open line has a price; abroad the sum stands in ShopAbroad, with its currency.
+    // Only when the budget area shows and some open line has a price. What is bought abroad stands in ShopAbroad, with its currency.
     private (decimal Sum, int Known, int Items)? Cost()
     {
-        if (!Areas.Shows(DAOlicious.Web.Household.FeatureArea.Budget) || (Border.Count?.Value is not null && !Border.Hidden))
+        if (!Areas.Shows(DAOlicious.Web.Household.FeatureArea.Budget))
         {
             return null;
         }
 
+        var abroad = Border.Count is { Value: not null } count && !Border.Hidden ? count.OpenAbroad : null;
         var (sum, known, items) = Sections is { } sections
-            ? SectionCost.Add(sections.Select(s => SectionCost.Of(Prices, s.Section, s.Market)))
-            : Single();
+            ? SectionCost.Add(sections.Select(s => SectionCost.Of(Prices, s.Section with { Lines = AtHome(s.Section.Lines, abroad) }, s.Market)))
+            : Single(AtHome(Open, abroad));
         return known > 0 ? (sum, known, items) : null;
     }
 
-    private (decimal Sum, int Known, int Items) Single()
+    private static IReadOnlyList<ShoppingLine> AtHome(IReadOnlyList<ShoppingLine> lines, IReadOnlySet<string>? abroad) =>
+        abroad is null ? lines : [.. lines.Where(l => !abroad.Contains(l.Key))];
+
+    private (decimal Sum, int Known, int Items) Single(IReadOnlyList<ShoppingLine> lines)
     {
-        var (sum, known, items, _) = ShoppingPriceStore.Total(Prices.All(Market), Open.Select(l => l.Name), Market);
+        var (sum, known, items, _) = ShoppingPriceStore.Total(Prices.All(Market), lines.Select(l => l.Name), Market);
         return (sum, known, items);
     }
 

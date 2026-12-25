@@ -43,7 +43,8 @@ public sealed record BorderParty(IReadOnlyList<string> PersonIds, int Others, in
 /// <param name="Limit">What the people who come along may bring together.</param>
 /// <param name="Lines">Items of the list that belong to it.</param>
 /// <param name="Unweighed">Items of them without a weight or volume; they are not in <paramref name="Amount"/>.</param>
-public sealed record AllowanceUse(AllowanceGroup Group, decimal Amount, decimal Limit, int Lines, int Unweighed)
+/// <param name="Unit">Unit to show: the one everything on the list is measured in, else the rule's "kg/l".</param>
+public sealed record AllowanceUse(AllowanceGroup Group, decimal Amount, decimal Limit, int Lines, int Unweighed, string Unit)
 {
     /// <summary>Amount above the limit, 0 when within it.</summary>
     public decimal Over => Math.Max(0, Amount - Limit);
@@ -96,7 +97,8 @@ public sealed record BorderValue(decimal Sum, int Unpriced, decimal? SlipOver, d
 /// <param name="Uses">Every allowance in the order of the rules.</param>
 /// <param name="Slip">The export slip rule of the shop's country; null when there is none (any more).</param>
 /// <param name="Value">What it costs; null when no price paid there is known.</param>
-public sealed record BorderCount(HomeRules Rules, IReadOnlyList<AllowanceUse> Uses, ExportSlipRule? Slip, BorderValue? Value)
+/// <param name="OpenAbroad">Merge keys of the open lines bought abroad; the others are paid at home.</param>
+public sealed record BorderCount(HomeRules Rules, IReadOnlyList<AllowanceUse> Uses, ExportSlipRule? Slip, BorderValue? Value, IReadOnlySet<string> OpenAbroad)
 {
     /// <summary>
     /// Counts the list, or null when nothing is bought abroad: the trip's current market is at home
@@ -125,8 +127,10 @@ public sealed record BorderCount(HomeRules Rules, IReadOnlyList<AllowanceUse> Us
 
         var known = favourites.Concat(trip).DistinctBy(m => m.Id).ToDictionary(m => m.Id, StringComparer.Ordinal);
         var current = trip.Count > 0 ? trip[0] : null;
+        // A ticked line crosses the border from where it was ticked, wherever the trip went on to; once the trip is over it is at home.
         var bought = ShoppingList.Bought(entries)
-            .Select(e => (Entry: e, Market: e.MarketId is { } id && known.TryGetValue(id, out var market) ? market : current))
+            .Where(e => !e.Done || trip.Count > 0)
+            .Select(e => (Entry: e, Market: (e.Done ? e.BoughtAt : e.MarketId) is { } id && known.TryGetValue(id, out var market) ? market : e.Done ? null : current))
             .Where(e => Abroad(e.Market, home))
             .ToList();
         if (bought.Count == 0 && !Abroad(current, home))
@@ -137,16 +141,24 @@ public sealed record BorderCount(HomeRules Rules, IReadOnlyList<AllowanceUse> Us
         // One receipt means one market: with lines for several there is no single distance to the slip.
         var shops = bought.Select(b => b.Market!).DefaultIfEmpty(current!).DistinctBy(m => m.Id).ToList();
         var slip = MarketCountry.Of(shops[0]) is { } country && rules.Slips.TryGetValue(country, out var rule) && rule.Holds(today) ? rule : null;
-        var costs = shops.ConvertAll(shop => CostAt(shop, bought.Where(b => b.Market!.Id == shop.Id).Select(b => b.Entry), prices));
+        var costs = shops.ConvertAll(shop => CostAt(shop, bought.Where(b => b.Market!.Id == shop.Id).Select(b => b.Entry), SharesItsName(shop, known.Values) ? NoPrices : prices));
         var free = rules.ValueLimit * party.Count;
         var value = new BorderValue(
             costs.Sum(c => c.Sum), costs.Sum(c => c.Unpriced), shops.Count == 1 ? slip?.Over : null,
             free / rules.Rate.Euro * (1 + ((slip?.Vat ?? 0) / 100)), free);
-        return new BorderCount(rules, Count(rules, [.. bought.Select(b => b.Entry)], party), slip, value.Sum > 0 ? value : null);
+        return new BorderCount(
+            rules, Count(rules, [.. bought.Select(b => b.Entry)], party), slip, value.Sum > 0 ? value : null,
+            bought.Where(b => !b.Entry.Done).Select(b => ShoppingList.KeyOf(b.Entry.Name)).ToHashSet(StringComparer.Ordinal));
     }
 
     private static bool Abroad(Market? market, string home) =>
         market is not null && MarketCountry.Of(market) is { } country && country != home;
+
+    private static readonly Dictionary<string, IReadOnlyList<PaidPrice>> NoPrices = [];
+
+    /// <summary>Prices are noted by the market's name: with a "Lidl" on each side nobody knows which currency they are in.</summary>
+    private static bool SharesItsName(Market shop, IEnumerable<Market> known) =>
+        known.Any(m => ShoppingPriceStore.SameMarket(m.Name, shop.Name) && MarketCountry.Of(m) != MarketCountry.Of(shop));
 
     private static List<AllowanceUse> Count(HomeRules rules, List<ShoppingEntry> entries, BorderParty party)
     {
@@ -159,16 +171,25 @@ public sealed record BorderCount(HomeRules Rules, IReadOnlyList<AllowanceUse> Us
             var sizes = byGroup[group.Key].Select(e => (Key: ShoppingList.KeyOf(e.Name), Size: SizeOf(e))).ToList();
             return new AllowanceUse(
                 group,
-                sizes.Sum(s => s.Size ?? 0) / 1000,
+                sizes.Sum(s => s.Size?.Amount ?? 0) / 1000,
                 group.PerPerson * (group.MinAge is null ? party.Count : party.Grown),
                 sizes.DistinctBy(s => s.Key).Count(),
-                sizes.Where(s => s.Size is null).DistinctBy(s => s.Key).Count());
+                sizes.Where(s => s.Size is null).DistinctBy(s => s.Key).Count(),
+                UnitOf(group, [.. sizes.Select(s => s.Size?.Unit).OfType<string>().Distinct(StringComparer.Ordinal)]));
         })];
     }
 
-    /// <summary>Grams or millilitres of an entry; an own line carries its amount in the name ("1 kg Hackfleisch").</summary>
-    private static decimal? SizeOf(ShoppingEntry entry) =>
-        (PackSize.OfLine(entry.Amount, entry.Unit) ?? PackSize.InName(entry.Name)) is { Unit: not PackSize.Pieces } size ? size.Amount : null;
+    /// <summary>"kg/l" of the rule as the one unit on the list, when there is only one.</summary>
+    private static string UnitOf(AllowanceGroup group, IReadOnlyList<string> units) => (group.Unit, units) switch
+    {
+        ("kg/l", [PackSize.Grams]) => "kg",
+        ("kg/l", [PackSize.Millilitres]) => "l",
+        _ => group.Unit,
+    };
+
+    /// <summary>Weight or volume of an entry; an own line carries its amount in the name ("1 kg Hackfleisch").</summary>
+    private static PackSize? SizeOf(ShoppingEntry entry) =>
+        (PackSize.OfLine(entry.Amount, entry.Unit) ?? LineSize.Of(entry.Name)) is { Unit: not PackSize.Pieces } size ? size : null;
 
     /// <summary>Only prices paid at this market: another one's may be in another currency.</summary>
     private static ShoppingCost CostAt(Market shop, IEnumerable<ShoppingEntry> entries, IReadOnlyDictionary<string, IReadOnlyList<PaidPrice>> prices)
