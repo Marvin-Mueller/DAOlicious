@@ -137,7 +137,8 @@ does not apply, justify briefly as "n/a" in the PR body.
   always check both modes.
 - **Design:** follow the skill `ui-design` for every UI change (design system in
   `docs/design/`, hard rules). Before the PR take phone screenshots light and dark,
-  criticize yourself, improve and fill in the section "Visual check" in the PR body.
+  criticize yourself, improve and fill in the section "Visual check" in the PR body, with the
+  list of texts that stay and why ("Show, don't write" in the skill).
   Without it the reviewer does not approve.
 - **Fit (guiding principle "breadth with guidance", feature map, section 4b):** every
   feature PR has a section "Fit" in the body: where the feature lives in the flow, what

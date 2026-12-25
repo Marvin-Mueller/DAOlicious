@@ -27,6 +27,15 @@ orientation, not as a template. For DAOlicious this means:
   shop, cook), the interface not to the same degree: one main task per
   page, the rest one level deeper, guidance through the flow instead of menus. Guiding
   principle "breadth with guidance" in `docs/product/feature-map.md`.
+- **Show, don't write.** Everything a picture, symbol, bar, ring or motion can say is shown,
+  not written. Words that stay: names (dishes, people, foods, places), numbers with their unit,
+  the label of a control whose symbol is not known to everyone, errors with their next step,
+  help and recipe text. What protects someone always keeps clear words, never a symbol or
+  colour alone: verdicts and their reasons, allergens, warnings, the disclaimer. Not on a page:
+  sentences that tell a state ("This week is still free"), instructions ("Tap on a day to …") and
+  explanations. An empty page shows its picture and one button. A symbol must be understood
+  without its words (cart, clock, camera); if it is not, it gets a label of one or two words.
+  Screen readers always get the words (`aria-label`, `.visually-hidden`).
 
 ## Building a screen
 
@@ -362,7 +371,7 @@ Playwright with `forcedColors: 'active'` (`e2e/tests/forced-colors.spec.ts`).
 | Timeline list | `ol.timeline`, `.timeline__line` (`__time`, `__text`, `__title`, `__meta`) in `css/plan-occasion.css` | steps against the clock: a fixed time column with tabular figures and the text beside it, grouped by short headings ("Am Vortag", "Am Tag"); a line without a clock time keeps the column empty; first used by an occasion's "Ablauf" ([features/occasions.md](../features/occasions.md)), reuse for meal prep or the cooking mode |
 | Notice | `<Notice Kind="info|success|warn|error">` | feedback after actions, warnings |
 | Status pill | `.status-pill` (`role="status"`, css/connection.css) | a short floating "what just happened" that needs no action: the server is restarting, a voice command was heard in the cooking mode (`.cook-voice__pill` sits below the cooking bar); never for errors that need a next step (Notice) |
-| Empty state | `<EmptyState>` with `<EmptyArt>` (css/character.css) | no data, error, not found: a small line drawing (pot, basket, map; picked from `IconName`), otherwise the logo itself (`<BrandMark>`), cracked for an error, what's going on + next step |
+| Empty state | `<EmptyState>` with `<EmptyArt>` (css/character.css) | no data, error, not found: a small line drawing (pot, basket, map; picked from `IconName`), otherwise the logo itself (`<BrandMark>`), cracked for an error, + next step as a button; only an error or a missing page also says what is going on |
 | Icon | `<Icon Name="…">` | Phosphor icons, see Icons; add new icons only there |
 | Progress | `progress.progress` with `value` and `max` | work with a known count (recipe 3 of 8); never as an indeterminate spinner |
 | Loading shape | `<LoadingShape Shape="recipe|rows|lines">` (`css/calm-loading.css`) | something is being made or read (import, reading a receipt or plate photo, looking up a product, writing our version): a placeholder in the shape of the result, breathing slowly (still with reduced motion), next to the waiting text in an `aria-live` region; photos on their way show the same calm fill and fade in once, never again in the same tab (`js/calm-loading.js`); a list being refreshed (`[data-results]`) keeps its old entries and dims until the new ones are there |
@@ -691,9 +700,9 @@ The UI is German; the examples below are the German UI strings, with English glo
   person or ingredient per row; tappable where there is more to see. Running text is for one
   thought only; longer explanations (help answers) are one short paragraph per thought.
   Separate elements need space, not more boxes: no extra borders or cards around them.
-- **Show it when that is faster than reading it.** A share or progress is a thin neutral bar
-  (`ShareRow`, `ShareBar`) next to its numbers and replaces the sentence. Never colour or shape alone;
-  verdicts and allergens keep their words.
+- **Show, don't write** (section "Direction") comes before every rule here: first ask whether the
+  text is needed at all. A share or progress is a thin neutral bar (`ShareRow`, `ShareBar`) next to
+  its numbers and replaces the sentence.
 - **Buttons say what happens:** a verb, with an object if needed („Importieren“, „Neu bewerten“,
   „Gruppe anlegen“, „Alex löschen“: import, re-assess, create group, delete Alex).
   Never „OK“, „Absenden“ ("Submit"), „Klicken Sie hier“ ("Click here").

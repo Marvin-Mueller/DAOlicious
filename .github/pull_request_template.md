@@ -10,7 +10,7 @@
 
 ## Visual check
 
-<!-- UI changes only: phone screenshots in light and dark mode, opened sheets, repetitions that stay and why. Otherwise delete this section. -->
+<!-- UI changes only: phone screenshots in light and dark mode, opened sheets, repetitions that stay and why. Per changed screen: words on the first phone screen before and after, and every text of the app that stays with the reason it is not a picture, symbol, bar, ring or motion (skill `ui-design`, "Show, don't write"). Otherwise delete this section. -->
 
 ## Checklist
 
