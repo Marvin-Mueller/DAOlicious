@@ -108,7 +108,7 @@ def kept_name(food: str, note: str, before: str, behind: str, said: str = "") ->
         line = f"{food}, {_SMOKED_OVER_RE.sub('', _ADVICE_RE.sub('', rest, count=1), count=1)}"
         # The rest of the note is dropped: a food in there must not leave a milder name.
         soaking = says_only_soaked(note, behind)
-        if (named := form_in_front(line, soaking=soaking)) != line:
+        if (named := form_in_front(line, soaking=soaking, patting=False)) != line:
             return _spelled_like(food, named)
     return None
 

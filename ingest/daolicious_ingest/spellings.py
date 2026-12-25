@@ -139,7 +139,7 @@ def _own_brackets(food: str, written: str) -> str:
     return steps_in_brackets(own[1]) if own else ""
 
 
-def _kept_meat(text: str, written: str) -> str | None:
+def _kept_meat(text: str, written: str, *, patting: bool) -> str | None:
     """The meat with every way it is kept in front ("gehacktes mariniertes rindfleisch").
 
     None when the line is no listed meat or says nothing of the kind. Salt behind a meat is
@@ -149,7 +149,9 @@ def _kept_meat(text: str, written: str) -> str | None:
     line = _MEAT_LINE_RE.match(text)
     if line is None or not _MEAT_RE.fullmatch(line.group(1).lower()):
         return None
-    note = without_patting_dry(line.group(2).strip(), said=_own_brackets(line.group(1), written))
+    note = line.group(2).strip()
+    if patting:
+        note = without_patting_dry(note, said=_own_brackets(line.group(1), written))
     methods: list[str] = []
     for step in _STEP_SPLIT_RE.split(note):
         if kept := _KEPT_STEP_RE.match(step):
@@ -178,14 +180,17 @@ def without_kept_state(name: str) -> str:
     return food if is_fish_name(food) and KEPT_FISH_WORDS.issuperset(kept) else name
 
 
-def form_in_front(text: str, written: str | None = None, *, soaking: bool = True) -> str:
+def form_in_front(
+    text: str, written: str | None = None, *, soaking: bool = True, patting: bool = True
+) -> str:
     """Name a listed food by its preserved form ("Lachs, geräuchert" -> "räucherlachs").
 
     Anything after the method ("getrocknet, in Öl") goes, as the comma rule would drop it.
     ``written`` is the text with its brackets, which can say what else is in the water. Without
-    ``soaking``, a food "eingelegt in Milch" keeps the pickled form too.
+    ``soaking``, a food "eingelegt in Milch" keeps the pickled form too. Without ``patting``,
+    "getrocknet" is always the dried food: the caller knows what else the line says of it.
     """
-    if meat := _kept_meat(text, written or text):
+    if meat := _kept_meat(text, written or text, patting=patting):
         return meat
     if match := _FORM_AFTER_RE.match(text):
         method = _method(match["cured"] or match["kept"])
@@ -196,7 +201,7 @@ def form_in_front(text: str, written: str | None = None, *, soaking: bool = True
         # "Forelle (küchenfertig), getrocknet" is patted dry.
         note = text[match.end(1) :].lstrip(" ,")
         said = _own_brackets(match.group(1), written or text)
-        patted_dry = without_patting_dry(note, said=said) != note
+        patted_dry = patting and without_patting_dry(note, said=said) != note
         if listed and not (only_seasoned or soaked or patted_dry):
             return listed
     return pickled_in_front(text, written or text) or text

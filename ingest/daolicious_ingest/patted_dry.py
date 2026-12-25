@@ -21,7 +21,7 @@ _KITCHEN_WORD = (
     r"(?<![\w-])(?!un|(?:ab|aus)gek(?:ü|ue)hlt)"
     r"(?:[a-zäöüß]*(?:waschen|sp(?:ü|ue)lt|braust|putzt|s(?:ä|ae)ubert|reinigt|taut"
     r"|froren|k(?:ü|ue)hlt|tupft|tropft|gr(?:ä|ae)tet|h(?:ä|ae)utet|schuppt|k(?:ö|oe)pft|pariert"
-    r"|filetiert|zupft|lesen)|ausgenommen|k(?:ü|ue)chenfertig"
+    r"|filetiert)|ausgenommen|k(?:ü|ue)chenfertig"
     r"|(?:gr(?:ä|ae)ten?|haut|schuppen|innereien|sehnen)\s+befreit){ending}(?!\w)"
 )
 _KITCHEN_STEP_RE = re.compile(_KITCHEN_WORD.format(ending=""), re.IGNORECASE)
@@ -30,7 +30,7 @@ _KITCHEN_ADJECTIVE_RE = re.compile(_KITCHEN_WORD.format(ending="e[rsnm]?"), re.I
 # or sold is nothing done to it, and "Gewicht", "gesamt" and "Angebot" only look like one.
 _OTHER_PARTICIPLE = (
     r"(?<![\w-])(?!un|verschieden|(?:ins)?gesamt|angebot|belieb|\w*(?:gewicht|geeignet|fangen|angelt|fischt"
-    r"|z(?:ü|ue)chtet|erntet|pfl(?:ü|ue)ckt|kauft|stellt|packt|wachsen|zertifiziert|vakuumiert))"
+    r"|z(?:ü|ue)chtet|erntet|zupft|lesen|pfl(?:ü|ue)ckt|kauft|stellt|packt|wachsen|zertifiziert|vakuumiert))"
     r"[a-zäöüß]*(?:ge[a-zäöüß]{2,}(?:t|en)|iert"
     r"|(?:ent|ver|zer|be|ab|auf|aus|ein|an)[a-zäöüß]{3,}(?:t|en))"
 )
@@ -44,11 +44,13 @@ _DONE_IN_BRACKET_RE = re.compile(
     r"|(?<!\w)mit\s+(?:[\w-]+\s+)*[\w-]*(?:salz|zucker|honig|sirup|pfeffer|gew(?:ü|ue)rz\w*|marinade)(?!\w)",
     re.IGNORECASE,
 )
-# What a note says of the food without doing anything to it.
+# What a note says of the food without doing anything to it. Dried figs are "handverlesen" and dried
+# basil is "gezupft" too, so neither says that the food was washed.
 _NO_STEP = (
     r"(?:(?:bio|msc|tk|frisch|roh|wild|ganz|klein|(?:mittel)?gro(?:ß|ss)|reif|innen|au(?:ß|ss)en|am\s+st(?:ü|ue)ck|im\s+ganzen)(?:e[rsnm]?)?"
     r"|(?:ohne|mit|von|vom)\s+(?:der\s+|den\s+)?"
     r"(?:haut|gr(?:ä|ae)ten?|kopf|k(?:ö|oe)pfen?|schuppen|innereien|sehnen|fett|knochen|schwanz)"
+    r"|(?:bl(?:ä|ae)tt(?:er|chen)\s+)?(?:von\s+den\s+stielen\s+)?[a-zäöüß]*(?:zupft|lesen)"
     r"|aus\s+(?!de[rmn]\b)(?:[a-zäöüß]+e[rsnm]\s+)?[a-zäöüß-]+"
     r"|(?:ca\.?\s*|je\s+|(?:à|á|a)\s*)*\d[\d.\s-]*(?:g|gr|gramm|kg|kilo|st(?:ü|ue)cke?)?"
     r"(?:\s+(?:pro|je)\s+(?:st(?:ü|ue)ck|filet|person))?)"
@@ -65,6 +67,11 @@ _HOW_IT_IS_CLEANED_RE = re.compile(
     r"|(?:vom|beim)\s+(?:metzger|fleischer|fisch\w+))(?!\w))*\s*",
     re.IGNORECASE,
 )
+# A dried product by its own name; "trocken" alone is how fresh food is patted ("trocken getupft").
+_DRIED_PRODUCT = (
+    r"(?:trocken(?:pflaum|fr(?:u|ü|ue)cht|obst|fleisch|fisch|tomat|pilz)|d(?:ö|oe)rr|backpflaum"
+    r"|stockfisch|klippfisch|jerky)"
+)
 # Only dried food is soaked, rubbed or ground, or kept in oil or alcohol: "gewaschen, getrocknet,
 # in Öl". What the cook does with fresh food too ("halbiert", "in Öl angebraten") says nothing.
 _OF_DRIED_FOOD_RE = re.compile(
@@ -72,7 +79,8 @@ _OF_DRIED_FOOD_RE = re.compile(
     r"|konserviert)(?!\w)"
     r"|(?<!\w)in\s+(?:[\w-]+\s+)?(?:(?:[\w-]*(?:(?:ö|oe)l|lake)|essig|sirup|honig|wasser)\s*$"
     r"|(?:rum|alkohol|\w*schnaps|\w*wein|\w*brand|cognac|lik(?:ö|oe)r|grappa|wodka|vodka|amaretto"
-    r"|whiske?y|calvados|kirsch(?:wasser)?|sherry|gin|obstler|marsala)(?:\s+mariniert)?\s*$)",
+    r"|whiske?y|calvados|kirsch(?:wasser)?|sherry|gin|obstler|marsala)(?:\s+mariniert)?\s*$)"
+    rf"|^(?!.*(?<!\w)(?:kein\w*|nicht|ohne|statt|oder)(?!\w)).*(?<!\w){_DRIED_PRODUCT}",
     re.IGNORECASE,
 )
 # "Geschwefelt" or "ungeschwefelt": only dried fruit is sold as one or the other.
@@ -128,8 +136,8 @@ def without_patting_dry(note: str, before: str = "", said: str = "", behind: str
     dried = next((i for i, step in enumerate(steps) if _DRIED_RE.fullmatch(step)), None)
     if dried is None:
         return note
-    start, (end, following) = starts[dried], ends[dried]
-    own = steps_in_brackets(note[start:end])
+    start, (_, following) = starts[dried], ends[dried]
+    own = steps_in_brackets(note[start:following])
     if any(map(_is_of_dried_food, [own, bare[following:], _without_brackets(behind)])):
         return note
     in_brackets = f"{said}, {steps_in_brackets(note[:start])}"

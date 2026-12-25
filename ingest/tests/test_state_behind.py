@@ -96,6 +96,41 @@ from daolicious_ingest.parse_ingredients import parse_ingredient
         ("Rindfleisch, gekocht und abgekühlt, getrocknet", "getrocknetes rindfleisch"),
         ("Pflaumen (abgekühlt, gekocht, getrocknet)", "dörrpflaumen"),
         ("Pflaumen (ausgekühlt, getrocknet)", "dörrpflaumen"),
+        # A bracket at "getrocknet" counts with another step behind it too.
+        (
+            "Rindfleisch, gewaschen, getrocknet (eingeweicht), in Streifen",
+            "getrocknetes rindfleisch",
+        ),
+        ("Rindfleisch, gewaschen, getrocknet (in Öl), in Scheiben", "getrocknetes rindfleisch"),
+        (
+            "Rindfleisch, gewaschen, getrocknet (geräuchert), in Scheiben",
+            "geräuchertes rindfleisch",
+        ),
+        ("Lachs, gewaschen und getrocknet (geräuchert), in Scheiben", "räucherlachs"),
+        ("Pflaumen (gewaschen, getrocknet [eingeweicht], halbiert)", "dörrpflaumen"),
+        # What the bracket of the food says holds with a way of keeping it at the end too.
+        (
+            "Rindfleisch (gesalzen), gewaschen, getrocknet, mariniert",
+            "getrocknetes mariniertes rindfleisch",
+        ),
+        (
+            "Gekochtes Rindfleisch, gewaschen, getrocknet, fein gehackt",
+            "gekochtes getrocknetes gehacktes rindfleisch",
+        ),
+        # So does the dried product by its own name.
+        ("Rindfleisch, gewaschen, getrocknet (Jerky)", "getrocknetes rindfleisch"),
+        ("Pflaumen, gewaschen, getrocknet (Trockenpflaumen)", "dörrpflaumen"),
+        ("Kabeljau, gewaschen, getrocknet (Stockfisch)", "getrockneter kabeljau"),
+        # Sorted or plucked is not washed.
+        ("Feigen (handverlesen, getrocknet)", "getrocknete feigen"),
+        ("Feigen (handverlesen), getrocknet", "getrocknete feigen"),
+        ("Pflaumen (erlesen, getrocknet)", "dörrpflaumen"),
+        ("Pflaumen (verlesen), getrocknet", "dörrpflaumen"),
+        ("Tomaten (handverlesen, getrocknet)", "getrocknete tomaten"),
+        ("Handverlesene Tomaten (getrocknet)", "handverlesene getrocknete tomaten"),
+        ("Handverlesene Feigen (getrocknet)", "handverlesene getrocknete feigen"),
+        ("Basilikum (abgezupft, getrocknet)", "getrocknetes basilikum"),
+        ("Basilikum (gezupft), getrocknet", "getrocknetes basilikum"),
         # A step in the bracket of the food is one in front, too.
         ("Rindfleisch (gesalzen), gewaschen, getrocknet", "getrocknetes rindfleisch"),
         ("Rindfleisch (gekocht), gewaschen, getrocknet", "getrocknetes rindfleisch"),
@@ -284,6 +319,12 @@ def test_the_state_stays_away_from_other_foods(line: str, name: str) -> None:
         # Herbs are sorted and plucked.
         ("Basilikum, verlesen, gewaschen, getrocknet", "basilikum"),
         ("Basilikum (Blätter abgezupft), gewaschen, getrocknet", "basilikum"),
+        ("Handverlesene Tomaten, gewaschen, getrocknet", "handverlesene tomaten"),
+        ("Feigen (handverlesen), gewaschen, getrocknet", "feigen"),
+        # A step behind the bracket at "getrocknet" does not make its amount a state.
+        ("4 Forellen, gewaschen und getrocknet (à 300 g), in Stücken", "forellen"),
+        # Not the dried product.
+        ("Kabeljau, gewaschen, getrocknet (kein Stockfisch)", "kabeljau"),
     ],
 )
 def test_food_that_is_washed_and_patted_dry_stays_fresh(line: str, name: str) -> None:
