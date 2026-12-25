@@ -56,7 +56,7 @@ body:has(.allergy-card--full) .scan-btn { display: none; }
 .scan-any__start > * { margin: 0; }
 .scan-any__start[hidden], .scan-any__start > .hint:empty { display: none; }
 /* Without a camera its hint comes a moment later: its room is there from the start, so nothing below moves. */
-.scan-view[hidden] + [data-scan-nocam][hidden] { display: block; visibility: hidden; }
+.scan-any__entry:has(.scan-view[hidden]) [data-scan-nocam][hidden] { display: block; visibility: hidden; }
 /* "Einfügen" needs a script to ask the browser: its place is kept until js/pages/scan-any.js knows. */
 @media (scripting: enabled) {
     .scan-any__ways > [data-scan-paste][hidden]:not([data-asked]) { display: inline-flex; visibility: hidden; }
@@ -97,7 +97,11 @@ body:has(.allergy-card--full) .scan-btn { display: none; }
 .scan-any__text { min-height: 3rem; padding-block: calc((3rem - 1lh) / 2 - 1px); field-sizing: content; max-height: 10rem; resize: none; }
 /* Typing is for when the other ways fail: without a camera the field is there at once, and a code the
    camera cannot read brings the button to it along with the hint in the picture. */
-.scan-any__entry:has([data-scan-nocam]:not([hidden])) .import-words.scan-any__words { display: grid; }
+.scan-any__entry:has(.scan-view[hidden]) .import-words.scan-any__words { display: grid; }
+/* Its place is kept until the browser has answered about the camera, so nothing below moves. */
+@media (scripting: enabled) {
+    .scan-any__entry:has([data-scan-nocam][hidden]) .scan-any__words:not(.is-open, :focus-within, :has(textarea:not(:placeholder-shown))) { visibility: hidden; }
+}
 .scan-any__type { justify-self: center; }
 .scan-any__entry:not([data-scan-any=""]:has([data-scan-hint]:not(:empty))) .scan-any__type:not(:focus-visible) {
     position: absolute;
