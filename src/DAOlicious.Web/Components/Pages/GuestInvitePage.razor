@@ -15,14 +15,11 @@
 <div class="narrow auth guest-form">
     @if (_invite is null)
     {
-        <header class="page-header">
-            <h1 class="page-title">@T["GuestForm.Over"]</h1>
-        </header>
         @if (Withdrawn)
         {
             <Notice Kind="success">@T["GuestForm.Withdrawn"]</Notice>
         }
-        <p class="hint">@T["GuestForm.Over.Text"]</p>
+        <EmptyState Title="@T["GuestForm.Over"]" IconName="link" Heading><p>@T["GuestForm.Over.Text"]</p></EmptyState>
     }
     else if (_mine is not null && !Editing)
     {

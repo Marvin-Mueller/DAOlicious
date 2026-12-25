@@ -29,7 +29,8 @@ script cover both cases in the browser and in the installed app on iOS and Andro
      pill until one arrives: when Fly moves the machine to another host (about a minute), its
      proxy holds every request for half a minute before it answers 502.
    - A page that was never stored falls back to `/offline`: link to the shopping list
-     and the recipes stored on this device (a small index the service worker keeps).
+     and the recipes stored on this device (a small index the service worker keeps). That page is
+     fetched again after an update, so its copy always matches the scripts.
    - Favourites and the recipes on the shopping list are stored ahead of time
      (`a[data-offline-keep]`, only missing pages, at most 30 per page view).
    - POSTs, `/api`, `/ops`, `/share`, the Blazor circuit and other origins are never

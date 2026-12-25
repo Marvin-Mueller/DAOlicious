@@ -62,22 +62,22 @@
                 <a href="/profile/group/@_home.Id" class="btn btn--quiet btn--sm" aria-describedby="people-heading">@T["Groups.Household.Edit"]</a>
             }
         </div>
-        <ul class="list" data-tour="people-list" data-testid="household-people">
+        <ul class="list" data-moves="people" data-tour="people-list" data-testid="household-people">
             @foreach (var p in _household)
             {
-                <li>@PersonRow(p)</li>
+                <li data-row-key="@p.Id">@PersonRow(p)</li>
             }
             @* People who only eat along now and then follow the household in the same list, their
                row says so; whether someone belongs to the household is a switch on their page, so
                one add row covers both. *@
             @foreach (var p in _others)
             {
-                <li data-other>@PersonRow(p, T["People.Other"])</li>
+                <li data-other data-row-key="@p.Id">@PersonRow(p, T["People.Other"])</li>
             }
-            <li>@AddRow("/profile/person/new", T["People.Add"])</li>
+            <li data-row-key="add">@AddRow("/profile/person/new", T["People.Add"])</li>
             @* Groups mostly bring these people together with the household (the Sunday round
                with grandma), so they sit here. *@
-            <li><SettingsRow Href="@ProfileEndpoints.GroupsPath" Icon="users" Title="@T["Groups.Title"]" Meta="@GroupsSummary()" TestId="groups-row" /></li>
+            <li data-row-key="groups"><SettingsRow Href="@ProfileEndpoints.GroupsPath" Icon="users" Title="@T["Groups.Title"]" Meta="@GroupsSummary()" TestId="groups-row" /></li>
         </ul>
 
         @if (!IsAgent)

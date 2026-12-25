@@ -91,6 +91,10 @@
         .accent-picker__swatch { forced-color-adjust: none; }
         .accent-picker__item[aria-current="page"] .accent-picker__swatch { outline-color: Highlight; }
 
+        /* The small screens of light and dark show their scheme; only the chosen one has the ring. */
+        .scheme-picker__screen { forced-color-adjust: none; }
+        .scheme-picker__item[aria-current] .scheme-picker__screen { outline: 3px solid Highlight; outline-offset: 2px; }
+
         /* Focus: fields that show it as a glow, and rings on top of a chosen fill. Not the
            page title Blazor focuses after a navigation (base/01-elements.css). The offset stays with the
            component: rows in a clipped box draw their ring inside, or it would be cut off. */

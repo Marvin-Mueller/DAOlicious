@@ -4,8 +4,8 @@ using DAOlicious.Web.Localization;
 namespace DAOlicious.Web.Components.UI;
 
 /// <summary>
-/// Name and one-line hint of each area of the app (ADR 0078), from the person's view: the
-/// one place for these labels, used by the settings page, its row and the first-setup card.
+/// Name and icon of each area of the app (ADR 0078), from the person's view: the
+/// one place for them, used by the settings page, its row and the first-setup card.
 /// </summary>
 public static class FeatureAreaText
 {
@@ -21,15 +21,15 @@ public static class FeatureAreaText
         _ => throw new ArgumentOutOfRangeException(nameof(area)),
     };
 
-    /// <summary>What the area holds, in a few words.</summary>
-    public static TextRef Hint(FeatureArea area) => area switch
+    /// <summary>The area's icon: the one of its tab or of the thing it is about.</summary>
+    public static string Icon(FeatureArea area) => area switch
     {
-        FeatureArea.WeekPlan => new TextRef("Area.WeekPlan.Hint"),
-        FeatureArea.Shopping => new TextRef("Area.Shopping.Hint"),
-        FeatureArea.Budget => new TextRef("Area.Budget.Hint"),
-        FeatureArea.EatingOut => new TextRef("Area.EatingOut.Hint"),
-        FeatureArea.Diary => new TextRef("Area.Diary.Hint"),
-        FeatureArea.Nutrition => new TextRef("Area.Nutrition.Hint"),
+        FeatureArea.WeekPlan => "calendar",
+        FeatureArea.Shopping => "bag",
+        FeatureArea.Budget => "receipt",
+        FeatureArea.EatingOut => "utensils",
+        FeatureArea.Diary => "notebook",
+        FeatureArea.Nutrition => "leaf",
         _ => throw new ArgumentOutOfRangeException(nameof(area)),
     };
 }

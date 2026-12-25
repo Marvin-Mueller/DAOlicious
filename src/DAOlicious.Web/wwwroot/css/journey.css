@@ -12,6 +12,10 @@
 }
 .journey-map__stop--week { fill: var(--color-accent-soft); stroke: var(--color-accent); }
 .journey-map__stop--cooked { fill: var(--color-accent); }
+/* Cooked since the last visit (js/pages/journey-map.js): the country lands once the page stands. */
+.journey-map__stop[data-arrived] { transform-box: fill-box; transform-origin: center; animation: journey-arrive var(--dur-liquid) var(--ease-spring) var(--dur-page) both; }
+@keyframes journey-arrive { from { fill: var(--color-line-strong); scale: 0.4; } }
+@media (prefers-reduced-motion: reduce) { .journey-map__stop[data-arrived] { animation: instant-fade var(--dur-fade) var(--ease) both; } }
 
 .journey-map__count {
     margin-top: var(--space-2);

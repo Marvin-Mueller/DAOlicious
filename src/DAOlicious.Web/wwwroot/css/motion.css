@@ -43,6 +43,9 @@
 [data-refused="1"] { animation: refused-shake var(--dur-slow) var(--ease) both; }
 @keyframes refused-shake { 20%, 60% { translate: -4px 0; } 40%, 80% { translate: 4px 0; } }
 
+/* "Saved": the check of a success message draws itself, once with each message. */
+.notice--toast.notice--success .notice__icon { animation: check-draw var(--dur-slow) var(--ease-out) var(--dur) both; }
+
 /* A number a tap changed rolls to its new value (js/count-roll.js): the old one leaves, the new one
    follows in the direction of the change. Both are drawn over the real text, which stays as it is. */
 [data-count-roll] { --roll-x: 0; --roll-y: 0; --roll-height: 1lh; --roll-way: 1; --roll-delay: 0ms; position: relative; }

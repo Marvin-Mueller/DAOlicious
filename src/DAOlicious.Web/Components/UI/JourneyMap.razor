@@ -2,19 +2,23 @@
 
 @* The world with the countries the household cooked filled in. One picture for a screen reader:
    the lists below say the same country by country. *@
-<figure class="journey-map" data-tour="journey-map">
+<figure class="journey-map" data-tour="journey-map" data-page-script="@Assets["js/pages/journey-map.js"]">
     <svg viewBox="0 0 @Map.Width @Map.Height" role="img" aria-labelledby="journey-count">
         <path class="journey-map__rest" d="@Map.Rest" />
         @foreach (var country in Map.Countries)
         {
-            <path class="@Class(country)" d="@country.Path" />
+            <path class="@Class(country)" d="@country.Path" data-cooked="@Code(country)" />
         }
         @foreach (var country in Map.Countries.Where(c => c.Dot is not null))
         {
-            <circle class="@Class(country)" cx="@country.Dot!.Value.X" cy="@country.Dot.Value.Y" r="7" />
+            <circle class="@Class(country)" cx="@country.Dot!.Value.X" cy="@country.Dot.Value.Y" r="7" data-cooked="@Code(country)" />
         }
     </svg>
     <figcaption id="journey-count" class="journey-map__count">@T["Journey.Count", Cooked.Count, Map.Countries.Count]</figcaption>
+    @if (Cooked.Count == 0)
+    {
+        <p class="journey-map__count">@T["Journey.HowTo"]</p>
+    }
 </figure>
 
 @code {
@@ -25,6 +29,9 @@
     [Parameter] public string? Week { get; set; }
 
     private static WorldMap Map => WorldMap.Shared;
+
+    /// <summary>Lets the script tell which cooked countries this device has not shown yet.</summary>
+    private string? Code(MapCountry country) => Cooked.Contains(country.Code) ? country.Code : null;
 
     private string Class(MapCountry country) =>
         Cooked.Contains(country.Code) ? "journey-map__stop journey-map__stop--cooked"

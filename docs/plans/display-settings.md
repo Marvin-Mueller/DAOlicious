@@ -118,7 +118,7 @@ Measured with the root font size raised on the phone (390 px, demo data):
    accent (same cookie and link pattern, same `<html>` attribute). Plain language reuses the
    existing keys with an optional `.Plain` variant instead of a new locale. Read-aloud reuses
    [features/voice-in-cooking-mode.md](../features/voice-in-cooking-mode.md)'s speech code.
-3. **Design system:** the segmented control (theme) and a switch row; the type scale already is
+3. **Design system:** the scheme picker (theme), a segmented control (text size) and a switch row; the type scale already is
    `rem`. The tab bar gets a documented large-text behaviour (labels wrap, then icons only with
    the label as accessible name) in `docs/design/README.md` when 45b builds it.
 4. **Architecture:** `Appearance/` gains `TextSizePreference` and `PlainLanguagePreference`
@@ -160,7 +160,7 @@ Measured with the root font size raised on the phone (390 px, demo data):
   setting is linked from the news).
 
 ### Mock-ups
-No new component: the settings rows use the existing segmented control (theme) and the
+No new component: the settings rows use the existing segmented control (text size) and the
 existing switch row; the effect is the measured scaling above. Screenshots of the current app
 at 200 % (tab bar cut off) are in the project files (`a11y-plus/zoom200-*.png`) as the before
 picture for 45b.

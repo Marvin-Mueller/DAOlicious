@@ -35,24 +35,21 @@
 @if (_items.Count == 0 && _absent.Count == 0)
 {
     <EmptyState Title="@T["Pantry.Empty"]" IconName="home">
-        <ChildContent>
-            <p>@T["Pantry.Empty.Text"]</p>
-        </ChildContent>
         <Actions><a href="@ShoppingEndpoints.PagePath" class="btn btn--secondary">@T["Pantry.ToList"]</a></Actions>
     </EmptyState>
 }
 else
 {
     <PantryRecipesLink Items="_items" />
-    <div class="shop-groups" role="group" aria-label="@T["Pantry.Title"]" data-tour="pantry-items">
+    <div class="shop-groups" data-moves="pantry" role="group" aria-label="@T["Pantry.Title"]" data-tour="pantry-items">
         @foreach (var (department, items, absent) in _groups)
         {
-            <section class="shop-group" aria-labelledby="pantry-dept-@department">
+            <section class="shop-group" data-row-key="@department" aria-labelledby="pantry-dept-@department">
                 <h2 id="pantry-dept-@department" class="shop-group__title">@T.DepartmentName(department)</h2>
                 <ul class="list shop-list">
                     @foreach (var item in items)
                     {
-                        <li>
+                        <li data-row-key="@item.Key">
                             <button type="button" class="shop-item pantry-item" popovertarget="@SheetId(item)"
                                     aria-label="@T["Pantry.Item.Open", item.Name]">
                                 <span class="shop-item__body">
@@ -71,7 +68,7 @@ else
                     @* Staples not at home: muted, at the end of their department. *@
                     @foreach (var staple in absent)
                     {
-                        <li>
+                        <li data-row-key="absent @staple.Key">
                             <button type="button" class="shop-item pantry-item shop-item--absent" popovertarget="@AbsentId(staple)"
                                     aria-label="@T["Pantry.Absent.Open", staple.Name]" data-absent-staple>
                                 <span class="shop-item__body">

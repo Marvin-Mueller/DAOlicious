@@ -202,7 +202,8 @@ test('Set up, invite, sign out and sign in again with passkeys', async ({ page, 
   await expect(guest).toHaveURL(/\/sign-in\?deleted=1/);
   await expect(guest.locator('.notice')).toBeVisible();
   await guest.goto(link);
-  await expect(guest.locator('.notice')).toBeVisible(); // used once, then invalid
+  await expect(guest.locator('.empty')).toBeVisible(); // used once, then invalid
+  await expect(guest.locator('#invite-name')).toHaveCount(0);
   await guestContext.close();
 
   // Another household: a link from the overview starts a fresh, separate household.

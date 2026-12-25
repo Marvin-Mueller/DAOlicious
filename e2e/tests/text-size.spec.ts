@@ -16,11 +16,11 @@ test('Settings: tapping a text size grows the page and marks the choice', async 
   const picker = page.locator('.text-size-picker');
   const rootSize = () => page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).fontSize));
   const before = await rootSize();
-  await expect(picker.locator('[aria-current="page"]')).toHaveText('Normal');
+  await expect(picker.locator('[aria-current="page"]')).toContainText('Normal');
 
   await picker.getByRole('link', { name: 'Gross', exact: true }).click();
   await expect(page.locator('html')).toHaveAttribute('data-text', 'large');
-  await expect(picker.locator('[aria-current="page"]')).toHaveText('Gross');
+  await expect(picker.locator('[aria-current="page"]')).toContainText('Gross');
   expect(await rootSize()).toBeCloseTo(before * 1.25, 1);
   await expect(picker).toBeInViewport();
 
@@ -72,7 +72,7 @@ test('Automatic follows the iPhone text size until the person chooses one', asyn
   await page.reload(); // now the server knows it and offers "Automatisch"
   await page.getByTestId('look-row').click();
   const picker = page.locator('.text-size-picker');
-  await expect(picker.locator('[aria-current="page"]')).toHaveText('Automatisch');
+  await expect(picker.locator('[aria-current="page"]')).toContainText('Automatisch');
   for (const width of [320, 390]) {
     await page.setViewportSize({ width, height: 640 });
     for (const item of await picker.getByRole('link').all()) {
@@ -82,11 +82,11 @@ test('Automatic follows the iPhone text size until the person chooses one', asyn
   }
 
   await picker.getByRole('link', { name: 'Normal', exact: true }).click();
-  await expect(picker.locator('[aria-current="page"]')).toHaveText('Normal');
+  await expect(picker.locator('[aria-current="page"]')).toContainText('Normal');
   await expect(html).not.toHaveAttribute('data-text', /.+/);
 
   await picker.getByRole('link', { name: 'Automatisch', exact: true }).click();
-  await expect(picker.locator('[aria-current="page"]')).toHaveText('Automatisch');
+  await expect(picker.locator('[aria-current="page"]')).toContainText('Automatisch');
   await expect(html).toHaveAttribute('data-text', 'larger');
 });
 
@@ -95,7 +95,7 @@ const blankTile = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC
 
 const reflowPages = [
   '/', '/shopping', '/week', '/diary', '/profile', '/import', '/help', '/roadmap',
-  '/shopping/markets', '/news', '/profile/person/standard', '/eating-out', '/knowledge/dao',
+  '/shopping/markets', '/news', '/profile/areas', '/profile/person/standard', '/eating-out', '/knowledge/dao',
   '/knowledge/course/histamine-basics', '/recipe/green-haehnchen-reis', '/recipe/yellow-kartoffelgratin',
   '/recipe/green-haehnchen-reis/cook',
 ];
@@ -146,6 +146,58 @@ test.describe('with "Sehr gross" at 320 px', () => {
       await page.setViewportSize({ width, height: 640 });
       expect(await card.evaluate(el => el.scrollWidth - el.clientWidth), `card at ${width} px`).toBeLessThanOrEqual(1);
     }
+  });
+
+  test('The three colour schemes are equally wide and never overlap', async ({ page }) => {
+    for (const width of [320, 390]) {
+      await page.setViewportSize({ width, height: 640 });
+      await page.goto('/profile?sheet=darstellung');
+      const items = page.locator('.scheme-picker__item');
+      await expect(items.first()).toBeVisible();
+      const boxes = await items.evaluateAll(all => all.map(el => {
+        const { left, right, top, bottom } = el.getBoundingClientRect();
+        return { left, right, top, bottom, cut: el.scrollWidth - el.clientWidth };
+      }));
+      expect(boxes).toHaveLength(3);
+      for (const [i, box] of boxes.entries()) {
+        expect(box.right - box.left, `width at ${width} px`).toBeCloseTo(boxes[0].right - boxes[0].left, 0);
+        expect(box.cut, `label cut at ${width} px`).toBeLessThanOrEqual(1);
+        for (const other of boxes.slice(i + 1)) {
+          expect(box.right <= other.left + 0.5 || box.bottom <= other.top + 0.5, `overlap at ${width} px`).toBe(true);
+        }
+      }
+    }
+  });
+
+  test('The name of an area never breaks inside a word', async ({ page }) => {
+    for (const width of [320, 390]) {
+      await page.setViewportSize({ width, height: 640 });
+      await page.goto('/profile/areas');
+      const names = page.locator('.areas .toggle__text');
+      await expect(names.first()).toBeVisible();
+      const lines = await names.evaluateAll(all => all.map(el => {
+        const text = document.createRange();
+        text.selectNodeContents(el);
+        return { name: el.textContent, words: el.textContent!.trim().split(/\s+/).length, lines: text.getClientRects().length };
+      }));
+      expect(lines.length).toBeGreaterThan(3);
+      expect(lines.filter(l => l.lines > l.words), `at ${width} px`).toEqual([]);
+    }
+  });
+
+  test('A dependent switch is as high as its text', async ({ page }) => {
+    await page.goto('/profile/person/standard?sheet=person-intolerances');
+    // Its switch may be off; nothing is saved here.
+    const master = page.locator('#avoidUncertain');
+    await expect(page.locator('label[for="avoidUncertain"]')).toBeVisible();
+    if (!await master.isChecked()) await page.locator('label[for="avoidUncertain"]').click();
+    const row = page.locator('label[for="assumeFresh"]');
+    await expect(row).toBeVisible();
+    // Once it has folded out, the text stays inside the row.
+    await expect.poll(() => row.evaluate(el => {
+      const [box, text] = [el, el.querySelector('.toggle__text')!].map(e => e.getBoundingClientRect());
+      return text.top >= box.top && text.bottom <= box.bottom && el.scrollHeight <= el.clientHeight + 1;
+    })).toBe(true);
   });
 
   for (const path of ['/', '/profile', '/recipe/yellow-kartoffelgratin']) {

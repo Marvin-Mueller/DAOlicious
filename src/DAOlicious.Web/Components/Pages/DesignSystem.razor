@@ -304,9 +304,9 @@
         <ChildContent><p>Füge dein erstes Rezept hinzu, dann erscheint es hier.</p></ChildContent>
         <Actions><a href="/import" class="btn btn--primary">Rezept hinzufügen</a></Actions>
     </EmptyState>
-    @* All drawings side by side: EmptyArt picks one from IconName (book, basket, map); otherwise the logo, cracked for an error. *@
+    @* All drawings side by side: EmptyArt picks one from IconName (book, basket, map, home, cloud-off, link, users); otherwise the logo, cracked for an error. *@
     <div class="ds-empty-art">
-        @foreach (var scene in new[] { "pot", "basket", "map" })
+        @foreach (var scene in new[] { "pot", "basket", "map", "shelf", "cloud", "link", "people" })
         {
             <figure><EmptyArt Name="@scene" /><figcaption class="hint">@scene</figcaption></figure>
         }

@@ -1,0 +1,61 @@
+/* ---------------------------------------------------------------------------
+   Settings → Darstellung: the choices show what they do instead of saying it (SettingsLookSheet,
+   TextSizePicker, FeatureAreasPage). Tokens only (tokens.css).
+--------------------------------------------------------------------------- */
+
+/* Three small screens: half and half for "Automatisch", light, dark. */
+.scheme-picker { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-3); }
+.scheme-picker__item {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    gap: var(--space-2);
+    color: var(--color-text-2);
+    font: var(--type-footnote);
+    text-align: center;
+    text-decoration: none;
+}
+.scheme-picker__item[aria-current] { color: var(--color-text); font-weight: var(--weight-strong); }
+.scheme-picker__screen {
+    position: relative;
+    overflow: hidden;
+    width: 100%;
+    max-width: 6rem;
+    aspect-ratio: 4 / 5;
+    border-radius: var(--radius-inner);
+    transition: scale var(--dur-fast) var(--ease);
+}
+.scheme-picker__item[aria-current] .scheme-picker__screen { box-shadow: var(--ring) var(--color-bg), var(--ring-outer) var(--color-accent); }
+.scheme-picker__item:active .scheme-picker__screen { scale: 0.96; }
+/* One drawn page: a title, a photo and two lines on the page colour of its own scheme. */
+.scheme-picker__screen::before,
+.scheme-picker__screen::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border: 1px solid var(--color-line-strong);
+    border-radius: inherit;
+    background:
+        linear-gradient(var(--color-text) 0 0) 20% 14% / 45% 7% no-repeat,
+        linear-gradient(var(--color-accent) 0 0) 50% 44% / 68% 34% no-repeat,
+        linear-gradient(var(--color-line-strong) 0 0) 50% 76% / 68% 5% no-repeat,
+        linear-gradient(var(--color-line-strong) 0 0) 25% 88% / 42% 5% no-repeat,
+        var(--color-bg);
+}
+.scheme-picker__screen::before { color-scheme: light; }
+.scheme-picker__screen::after { color-scheme: dark; clip-path: polygon(100% 0, 100% 100%, 0 100%); }
+.scheme-picker__screen[data-scheme="hell"]::after { display: none; }
+.scheme-picker__screen[data-scheme="dunkel"]::after { clip-path: none; }
+
+/* The letters stand in the size they choose (tokens.css, :root[data-text]). */
+.text-size-picker__item[data-size="gross"] > span { scale: 1.25; }
+.text-size-picker__item[data-size="sehr-gross"] > span { scale: 1.5; }
+
+/* Areas: what is off is still there, only quiet. */
+/* The rows carry their own padding, so each hairline sits midway between two of them. */
+.areas { gap: 0; }
+.areas .toggle { justify-content: flex-start; gap: var(--space-3); }
+.areas .toggle-group > .toggle--sub { grid-template-columns: auto minmax(0, 1fr) auto; }
+.areas .toggle__text { flex: 1; font-weight: var(--weight-strong); }
+.areas .settings-row__tile { transition: background-color var(--dur) var(--ease), color var(--dur) var(--ease); }
+.areas .toggle:has(.switch:not(:checked)) .settings-row__tile { background: var(--color-surface-2); color: var(--color-text-2); }
