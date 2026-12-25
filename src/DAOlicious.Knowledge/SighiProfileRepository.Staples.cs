@@ -49,6 +49,12 @@ public sealed partial class SighiProfileRepository
         ["hirschkalb"] = Venison,
         ["hirschkalbs"] = Venison,
         ["reh"] = RoeDeer,
+        ["wildhasen"] = Game,
+        ["feldhasen"] = Game,
+        ["wildtauben"] = Game,
+        ["ringeltauben"] = Game,
+        ["wildgans"] = Game,
+        ["wildgänse"] = Game,
     };
 
     /// <summary>Fresh cuts, longest first so "brustfilet" wins over "filet".</summary>
@@ -58,6 +64,7 @@ public sealed partial class SighiProfileRepository
         "oberschenkel", "geschnetzeltes", "schnitzel", "schenkel", "keulen", "keule", "filets",
         "filet", "brust", "brüste", "brüstli", "braten", "gulasch", "steaks", "steak", "fleisch",
         "huftsteaks", "huftsteak", "hüftsteaks", "hüftsteak", "huft", "hüfte", "hohrücken",
+        "ragout", "medaillon", "medaillons",
     ];
 
     /// <summary>
@@ -65,8 +72,7 @@ public sealed partial class SighiProfileRepository
     /// </summary>
     private static readonly string[] GameCuts =
     [
-        "ragout", "rücken", "rückenfilet", "rückenfilets", "medaillon", "medaillons", "schulter", "plätzli",
-        "kotelett", "koteletts",
+        "rücken", "rückenfilet", "rückenfilets", "schulter", "plätzli", "kotelett", "koteletts",
     ];
 
     private static readonly string[] MinceCuts = ["hackfleisch", "hack"];
@@ -119,12 +125,34 @@ public sealed partial class SighiProfileRepository
         }
 
         var word = name.Replace("-", string.Empty, StringComparison.Ordinal);
-        if (PlantParts.FirstOrDefault(p => word.Length > p.Length + 3 && word.EndsWith(p, StringComparison.Ordinal)) is { } part
-            && _sighiIndex.ContainsKey(word[..^part.Length]))
-        {
-            return word[..^part.Length];
-        }
+        return PlantParts.FirstOrDefault(p => word.Length > p.Length + 3 && word.EndsWith(p, StringComparison.Ordinal)) is { } part
+            && _sighiIndex.ContainsKey(word[..^part.Length])
+                ? word[..^part.Length]
+                : MeatCutKey(word);
+    }
 
+    private string? Known(string word) =>
+        Listed(word) ?? (MeatCutKey(word) is { } meat && _sighiIndex.ContainsKey(meat) ? meat : null);
+
+    /// <summary>
+    /// Words in front of a cut of meat that leave its histamine alone ("frisches Rehgulasch"). An allow list on purpose:
+    /// any other word may say that the meat was aged, cured or kept ("gereiftes Rindersteak"), so the line stays open.
+    /// </summary>
+    [GeneratedRegex(@"^(?:frisch|bio|mager|zart|saftig|roh|ganz|halb|klein|gro(?:ß|ss)|d(?:ü|ue)nn|dick|fein|grob|gew(?:ü|ue)rfelt|geschnitten)(?:e[mnrs]?)?$", RegexOptions.CultureInvariant)]
+    private static partial Regex HarmlessBeforeMeat();
+
+    private string? Listed(string word)
+    {
+        // Simple plural endings: "Zwiebeln", "Chilis", "Eigelbe".
+        string[] forms = [word, .. PluralEndings.Where(ending => word.Length > 4 && word.EndsWith(ending, StringComparison.Ordinal)).Select(_ => word[..^1])];
+        return forms
+            .Select(f => _sighiIndex.ContainsKey(f) ? f : HistamineAliases.GetValueOrDefault(f))
+            .FirstOrDefault(k => k is not null && _sighiIndex.ContainsKey(k));
+    }
+
+    /// <summary>The entry of the animal for one word that names it with a fresh cut ("Rehgulasch"), or null.</summary>
+    private static string? MeatCutKey(string word)
+    {
         // Every stem that fits, not only the longest: "Schweinschnitzel" is "Schwein|schnitzel", no "Schweins|chnitzel".
         foreach (var stem in MeatStems.Keys.Where(s => word.StartsWith(s, StringComparison.Ordinal))
             .OrderByDescending(s => s.Length))
