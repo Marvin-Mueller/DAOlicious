@@ -28,7 +28,7 @@ public sealed class JourneyView
         ThisWeek = thisWeek;
     }
 
-    /// <summary>All stops, in the map's order.</summary>
+    /// <summary>The stops, in the map's order; without dishes the household deleted.</summary>
     public IReadOnlyList<JourneyStop> Stops { get; }
 
     /// <summary>This week's dish; null when none is left that suits.</summary>
@@ -67,8 +67,9 @@ public sealed class JourneyView
                 FirstCooked(r.Recipe.Id, r.Extras, meals, audiences.LocalDate)))];
 
         // Rated for the usual party, not for "Today for": a guest tonight must not change the week's dish.
+        // A dish in the trash is still one of the countries: without it every later week would move.
         var unsuitable = Dishes(new RecipeFilter(HideRed: false, Audience: audiences.Resolve(null, null).Settings))
-            .Where(r => r.Verdict == Verdict.Red)
+            .Where(r => r.Verdict == Verdict.Red || Deleted(r.Id))
             .Select(r => JourneyRecipes.CountryOf(r.Id))
             .ToHashSet(StringComparer.Ordinal);
         var pick = JourneyWeek.Pick(
@@ -76,7 +77,12 @@ public sealed class JourneyView
             stops.Where(s => s.Cooked is not null).ToDictionary(s => s.Country.Code, s => s.Cooked!.Value, StringComparer.Ordinal),
             c => !unsuitable.Contains(c),
             audiences.Today());
-        return new(stops, stops.FirstOrDefault(s => s.Country.Code == pick));
+        return new([.. stops.Where(s => !Deleted(s.Recipe.Id))], stops.FirstOrDefault(s => s.Country.Code == pick));
+
+        bool Deleted(string recipeId)
+        {
+            return extras.GetValueOrDefault(recipeId)?.DeletedAt is not null;
+        }
 
         // A taken dish as the household reads it: its own version and homemade parts can change the title and the rating.
         IEnumerable<RecipeListItem> Dishes(RecipeFilter filter)
@@ -88,7 +94,7 @@ public sealed class JourneyView
 
     /// <summary>
     /// The first day a recipe counts as cooked: someone answered "How was it?", gave it stars or
-    /// noted it in the diary. Planning it is not enough.
+    /// noted it in the diary. A changed answer keeps its first day. Planning it is not enough.
     /// </summary>
     public static DateOnly? FirstCooked(
         string recipeId, RecipeExtras? extras, IEnumerable<DiaryEntry> meals, Func<DateTimeOffset, DateOnly> localDate)
@@ -96,8 +102,8 @@ public sealed class JourneyView
         ArgumentNullException.ThrowIfNull(meals);
         List<DateOnly> days =
         [
-            .. extras?.Tried?.Select(t => t.On) ?? [],
-            .. extras?.Ratings?.Select(r => r.On) ?? [],
+            .. extras?.Tried?.Select(t => t.First ?? t.On) ?? [],
+            .. extras?.Ratings?.Select(r => r.First ?? r.On) ?? [],
             .. meals.Where(m => m.Kind == DiaryKind.Meal && m.RecipeId == recipeId).Select(m => localDate(m.At)),
         ];
         return days.Count == 0 ? null : days.Min();

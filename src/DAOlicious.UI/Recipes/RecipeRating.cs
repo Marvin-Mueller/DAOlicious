@@ -11,7 +11,8 @@ namespace DAOlicious.Web.Recipes;
 /// <param name="PersonId">Id of the person in <c>profiles.json</c>.</param>
 /// <param name="Stars">1 to 5.</param>
 /// <param name="On">Day of the answer (UTC).</param>
-public sealed record RatingEntry(string PersonId, int Stars, DateOnly On)
+/// <param name="First">Day of the person's first stars when these replaced them; null when it is <paramref name="On"/>.</param>
+public sealed record RatingEntry(string PersonId, int Stars, DateOnly On, DateOnly? First = null)
 {
     /// <summary>Fewest stars a person can give.</summary>
     public const int Min = 1;

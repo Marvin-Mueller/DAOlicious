@@ -50,4 +50,13 @@ public sealed class JourneyRecipeQuery(IRecipeQuery inner, IRecipeQuery? journey
     /// <inheritdoc />
     public override RecipeDetail? GetOriginal(string id, ContentLanguage? language = null) =>
         Inner.GetOriginal(id, language) ?? (JourneyRecipes.Is(id) ? journey?.GetOriginal(id, language) : null);
+
+    /// <inheritdoc />
+    /// <remarks>
+    /// Without the written versions the recipe page would take each one for missing and order it again.
+    /// </remarks>
+    public override IReadOnlyList<StoredVariant> Variants(string recipeId) =>
+        Inner.Variants(recipeId) is { Count: > 0 } own
+            ? own
+            : JourneyRecipes.Is(recipeId) && journey is not null ? journey.Variants(recipeId) : [];
 }
