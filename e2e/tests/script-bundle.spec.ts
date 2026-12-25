@@ -144,6 +144,41 @@ test.describe('Bundles behind a proxy', () => {
     });
   }
 
+  test('A form with a longer limit keeps it when the server restarts', async ({ page }) => {
+    await page.goto(`${origin}/shopping`);
+    hold = path => path.startsWith('/shopping/markets');
+    await page.evaluate(() => {
+      const form = Object.assign(document.createElement('form'), { action: '/shopping/markets' });
+      form.setAttribute('data-enhance', '');
+      form.dataset.busyTimeout = '3000'; // before the service worker's own 'silent' message
+      form.append(document.createElement('button'));
+      document.querySelector('main')!.prepend(form);
+      form.requestSubmit();
+      (window as unknown as { dao: { holdBusy: (ms: number) => void } }).dao.holdBusy(200);
+    });
+    await page.waitForTimeout(1500);
+    await expect(page.getByRole('alert')).toHaveCount(0);
+    await expect(page.getByRole('alert')).toBeVisible({ timeout: 6000 });
+  });
+
+  test('The limit of a finished form does not count for what is busy next', async ({ page }) => {
+    await page.goto(`${origin}/shopping`);
+    hold = path => path.startsWith('/shopping/markets');
+    await page.evaluate(() => {
+      const dao = (window as unknown as { dao: { holdBusy: (ms: number) => void } }).dao;
+      const form = Object.assign(document.createElement('form'), { action: '/shopping/markets' });
+      form.setAttribute('data-enhance', '');
+      form.dataset.busyTimeout = '600000';
+      form.append(document.createElement('button'));
+      document.querySelector('main')!.prepend(form);
+      form.requestSubmit();
+      window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })); // ends every busy state
+      form.setAttribute('aria-busy', 'true');
+      dao.holdBusy(200);
+    });
+    await expect(page.getByRole('alert')).toBeVisible({ timeout: 3000 });
+  });
+
   test('An older bundle in the browser cache does not replace the newest one', async ({ page }) => {
     const old = '/js/bundle.000000000000.js';
     const fetchOld = () => page.evaluate(async p => (await fetch(p)).headers.get('cache-control'), old);

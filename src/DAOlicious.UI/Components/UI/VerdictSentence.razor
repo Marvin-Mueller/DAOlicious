@@ -55,26 +55,15 @@
         }
 
         var template = (open ? T["Recipe.Why.Unchecked"] : tooMuchOut ? T["Recipe.Why.RedLeftOut"] : red ? T["Recipe.Why.Red"] : T["Recipe.Why.Yellow"]).ToString().Split("{0}");
-        var last = T["Common.ListLast"].ToString().Split("{0}") is [_, var rest] ? rest.Split("{1}")[0] : ", ";
-        // Built in code: whitespace between the parts would put a space before the commas.
+        var end = template.Length > 1 ? template[1] : "";
+        // Only punctuation sticks to the last name; words behind it may wrap.
+        var stuck = end.TakeWhile(char.IsPunctuation).Count();
+        var openers = names.Select(name => (name, Sheets is null ? -1 : Sheets.Select(f => f.DisplayName).ToList().FindIndex(d => string.Equals(d.Trim(), name, StringComparison.OrdinalIgnoreCase)))).ToList();
         _sentence = __builder =>
         {
             @template[0]
-            for (var n = 0; n < names.Count; n++)
-            {
-                @(n == 0 ? "" : n == names.Count - 1 ? last : ", ")
-                var name = names[n];
-                var sheet = Sheets is null ? -1 : Sheets.Select(f => f.DisplayName).ToList().FindIndex(d => string.Equals(d.Trim(), name, StringComparison.OrdinalIgnoreCase));
-                if (sheet < 0)
-                {
-                    @name
-                }
-                else
-                {
-                    <WhyOpener Class="swap-link" Index="sheet" Name="@name" Href="@SheetHref?.Invoke(sheet)">@name</WhyOpener>
-                }
-            }
-            @(template.Length > 1 ? template[1] : "")
+            <OpenerList Names="openers" End="@end[..stuck]" SheetHref="SheetHref" />
+            @end[stuck..]
         };
     }
 }

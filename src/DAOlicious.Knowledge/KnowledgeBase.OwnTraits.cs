@@ -40,6 +40,21 @@ public sealed partial class KnowledgeBase
                     && source.Key.Split(' ').Contains(TraitMatcher.Fold(food.Name)));
         }
 
+        // "Käse: Raclette und Camembert": plant camembert replaces one of the two, plant cheese for the "Käse" both.
+        bool IsAnotherCheese(LineFood food)
+        {
+            return !PlainCheeses.Contains(FamilyOf(source))
+                && foods.Exists(f => f != food && traits.Match(f.Name).HeadEntries.Any(e => PlainCheeses.Contains(e.Key)) && IsKindOf(food, f));
+        }
+
+        // "Camembert, geriebener Käse": the plain cheese lies next to it. Only in front ("Käse, Camembert") it names the same food.
+        bool IsPlainCheeseBeside(LineFood food, LineFood kind)
+        {
+            return !PlainCheeses.Contains(FamilyOf(source))
+                && traits.Match(food.Name).HeadEntries.Any(e => PlainCheeses.Contains(e.Key))
+                && foods.IndexOf(food) > foods.IndexOf(kind);
+        }
+
         foods = WithKindsBehindColon(foods);
         var replaced = foods.FindAll(TakesTheSwap);
         if (replaced.Count == 0)
@@ -49,7 +64,7 @@ public sealed partial class KnowledgeBase
         }
 
         // "Rindfleisch, Rinderfilet und Rinderhüfte": the hip belongs to the fillet through the meat in front of both.
-        while (foods.Find(f => !replaced.Contains(f) && replaced.Exists(r => IsSameFoodInList(f, r, foods, line))) is { } same)
+        while (foods.Find(f => !replaced.Contains(f) && !IsAnotherCheese(f) && replaced.Exists(r => !IsPlainCheeseBeside(f, r) && IsSameFoodInList(f, r, foods, line))) is { } same)
         {
             replaced.Add(same);
         }
@@ -69,41 +84,25 @@ public sealed partial class KnowledgeBase
     {
         var named = inName.SelectMany(f => traits.Match(f.Name).Entries).Select(e => e.Key).ToHashSet(StringComparer.Ordinal);
         var found = new List<LineFood>();
-        line = OnlyFoodsInTheDish(line);
-        var notes = new List<(LineFood Food, TraitMatch Match, NoteHost Host)>();
-        var (host, owner) = (default(NoteHost), default(NoteHost));
-        var (behindNote, inBracket) = (false, false);
-        foreach (var (part, before, behind) in WrittenParts(line))
+        var parts = PartsAsWritten(line);
+        foreach (var part in parts.Where(p => p.NoteOf is null))
         {
-            var match = traits.Match(part);
-            inBracket = StaysInBracket(before, inBracket);
-            owner = inBracket ? owner ?? host : null;
-            var place = new NotePlace(before, behind, inBracket, behindNote || EndsWithAnimal(host?.Name ?? string.Empty));
-            var noteOf = new[] { owner, host }.FirstOrDefault(h => h is not null && SaysMoreAbout(h, part, match, place));
-            behindNote = noteOf is not null;
-            if (noteOf is not null)
-            {
-                notes.Add((new LineFood(part, part), match, noteOf));
-                continue;
-            }
-
             // "Rind- und Schweinefleisch" starts with the animal.
-            var isAnimal = host is null && OnlyNamesAnimal(part, ofMeat: false) && BringsNoFoodOfItsOwn(part, line);
-            host = new NoteHost(match, part);
-            var isNew = match.Entries.Any(e => !named.Contains(e.Key));
-            var isTheFat = match.Entries.All(e => FatWord().IsMatch(e.Key) && e.Key != source.Key);
+            var isAnimal = part.IsFirst && OnlyNamesAnimal(part.Name, ofMeat: false) && BringsNoFoodOfItsOwn(part.Name, OnlyFoodsInTheDish(line));
+            var isNew = part.Match.Entries.Any(e => !named.Contains(e.Key));
+            var isTheFat = part.Match.Entries.All(e => FatWord().IsMatch(e.Key) && e.Key != source.Key);
             if (isNew && !isTheFat && !isAnimal)
             {
-                found.Add(new LineFood(part, part));
+                found.Add(new LineFood(part.Name, part.Name));
             }
         }
 
         // "Coppa (Rindfleisch)": a swap for the meat of the note alone would leave the coppa. Mince is that meat itself.
         if (!named.Contains(source.Key) && !found.Exists(f => traits.Match(f.Name).Entries.Any(e => e.Key == source.Key)))
         {
-            found.AddRange(notes
-                .Where(n => n.Match.Contains.HasFlag(FoodTraits.Meat) && !IsPlainMeat(n.Host.Match) && n.Match.Entries.Any(e => e.Key == source.Key))
-                .Select(n => n.Food));
+            found.AddRange(parts
+                .Where(p => p.NoteOf is { } host && p.Match.Contains.HasFlag(FoodTraits.Meat) && !IsPlainMeat(host.Match) && p.Match.Entries.Any(e => e.Key == source.Key))
+                .Select(p => new LineFood(p.Name, p.Name)));
         }
 
         return found;
@@ -186,9 +185,9 @@ public sealed partial class KnowledgeBase
     /// </summary>
     [GeneratedRegex("""
         (?<!\p{L})(?:
-            (?<purpose>für|fürs|zum|zur)\s+(?:\d+\s+)?(?:
+            (?<purpose>für|fürs|zum|zur)\s+(?:(?:ca\.?\s*|etwa\s+)?\d[\d.,/½¼¾-]*\s+|[½¼¾]\s*)?(?:
                 (?<=fürs?\s+)(?-i:\p{Lu}[\p{L}-]*\s+\p{Lu}[\p{L}-]*)
-              | (?-i:(?:(?!(?:mit|und|aus|in|vom|von|oder)\s)\p{Ll}+\s+)*\p{Lu}[\p{L}-]*)
+              | (?-i:(?:(?!(?:mit|und|aus|in|vom|von|oder)\s)\p{Ll}+\s+)*(?:(?:Blech|Portion|Portionen|Stück|Form)\s+(?=\p{Lu}))?\p{Lu}[\p{L}-]*)
               | (?:(?:den|die|das|dem|der|ein|eine|einen)\s+)?[\p{L}-]+
               )(?:\s+(?:von|vom|des|der)\s+[\p{L}-]+)?
           | (?:ohne|statt|anstatt|anstelle)(?!\p{L})(?:(?!\s(?:mit|und|plus|sowie|samt|nebst|dazu)\s)[^,;():\d&+|])*
@@ -200,7 +199,7 @@ public sealed partial class KnowledgeBase
           | enthält(?!\p{L})[^,;()]*
           | \p{L}*(?:teig|füllung|sauce|belag|guss|boden)\s*:
           | \p{L}*stufe(?!\p{L})
-          | \p{L}*fleischwolf\p{L}*
+          | \p{L}*fleisch(?:wolf|klopfer)\p{L}*
           | als\s+(?:\p{Ll}+\s+)?(?:steaks?|schnitzel|gulasch|ragout|geschnetzeltes|braten|koteletts?|filets?|medaillons?)(?!\p{L})
           | in\s+(?:\p{Ll}+\s+)?(?:steaks|schnitzel|koteletts|filets|medaillons|plätzli)(?=\s+(?:ge|zer|auf|teil|schneid)\p{L}+|\s*(?:[,;)]|$))
           | \d+(?:[.,]\d+)?\s*(?:%|Prozent)(?:\s+(?:Fett(?:gehalt|anteil)?(?:\s+i\.\s?Tr\.)?|F\.\s?i\.\s?Tr\.)(?!\p{L}))?

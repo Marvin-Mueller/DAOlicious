@@ -569,10 +569,6 @@ Almond mandelhoernchen
 Almond mandel hoernchen
 
 ## open: No substitute fixes AnimalRennet for these entries yet.
-AnimalRennet grana
-AnimalRennet parmigiano
-AnimalRennet pecorino
-AnimalRennet sbrinz
 AnimalRennet reblochon
 
 ## open: No substitute fixes Bean for these entries yet (another pulse would often do).
@@ -722,7 +718,6 @@ Egg glutenfreies buttercroissant
 Egg glutenfreies buttergipfeli
 Egg glutenfreies croissant
 Egg glutenfreies gipfeli
-Egg grana
 Egg haselnussleckerli
 Egg hollandaise
 Egg japonais
@@ -1447,8 +1442,6 @@ Honey smarties
 Lactose baileys
 Lactose bechamel
 Lactose blini
-Lactose burrata
-Lactose burratina
 Lactose capuns
 Lactose creme double
 Lactose crepe
@@ -1484,7 +1477,6 @@ Lactose schokoeis
 Lactose schokoladeneis
 Lactose sushi
 Lactose semmelknoedel
-Lactose skyr
 Lactose softeis
 Lactose spaghettieis
 Lactose speiseeis
@@ -1492,7 +1484,6 @@ Lactose stracciatella
 Lactose stracciatellaeis
 Lactose tsatsiki
 Lactose tzatziki
-Lactose vanilleeis
 Lactose walnusseis
 Lactose weisse couverture
 Lactose weisse kuvertuere
@@ -1848,13 +1839,8 @@ Milk baileys
 Milk bearnaise
 Milk bechamel
 Milk blini
-Milk brie
-Milk burrata
-Milk burratina
 Milk buttergipfeli
-Milk butterschmalz
 Milk butterzopf
-Milk camembert
 Milk capuns
 Milk creme double
 Milk crepe
@@ -1866,7 +1852,6 @@ Milk fondue
 Milk fontina
 Milk frangipane
 Milk gelato fior di latte
-Milk ghee
 Milk glace
 Milk glutenfreie buttercroissant
 Milk glutenfreie buttergipfeli
@@ -1876,14 +1861,9 @@ Milk glutenfreies buttercroissant
 Milk glutenfreies buttergipfeli
 Milk glutenfreies croissant
 Milk glutenfreies gipfeli
-Milk gorgonzola
-Milk grana
-Milk halloumi
 Milk haselnusseis
 Milk hollandaise
-Milk huettenkaese
 Milk kokoseis
-Milk kondensmilch
 Milk lactose
 Milk laktose
 Milk laktosepulver
@@ -1898,8 +1878,6 @@ Milk nusseis
 Milk nutella
 Milk ovomaltine
 Milk paneer
-Milk parmigiano
-Milk pecorino
 Milk pfannkuchen
 Milk pistazieneis
 Milk provolone
@@ -1907,21 +1885,15 @@ Milk quark schnecke
 Milk quarkschnecke
 Milk raclette
 Milk raita
-Milk rochefort
-Milk roquefort
 Milk sahneeis
 Milk sauce hollandaise
-Milk sbrinz
 Milk schabziger
-Milk schafkaese
 Milk schafsjoghurt
-Milk schafskaese
 Milk schafsmilch
 Milk schichtkaese
 Milk schokoeis
 Milk schokoladeneis
 Milk semmelknoedel
-Milk skyr
 Milk softeis
 Milk spaghettieis
 Milk stracciatella
@@ -1932,7 +1904,6 @@ Milk tilsiterkaese
 Milk tsatsiki
 Milk tzatziki
 Milk vacherin
-Milk vanilleeis
 Milk walnusseis
 Milk weggli
 Milk weisse couverture

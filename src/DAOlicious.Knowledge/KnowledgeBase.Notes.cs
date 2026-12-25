@@ -25,6 +25,42 @@ public sealed partial class KnowledgeBase
         public bool IsMade => GoesOn || InBracket || MadeOfInFront().IsMatch(Before);
     }
 
+    /// <param name="NoteOf">The food in front that the part only says more about, null for a food of its own.</param>
+    /// <param name="IsFirst">No food stands in front of the part.</param>
+    private sealed record WrittenPart(string Name, TraitMatch Match, NoteHost? NoteOf, bool IsFirst);
+
+    /// <summary>The foods of the line as it is written, each a food of its own or a note about the one in front.</summary>
+    private List<WrittenPart> PartsAsWritten(string line)
+    {
+        var parts = new List<WrittenPart>();
+        var (host, owner) = (default(NoteHost), default(NoteHost));
+        var (behindNote, inBracket) = (false, false);
+        foreach (var (name, before, behind) in WrittenParts(OnlyFoodsInTheDish(line)))
+        {
+            var match = traits.Match(name);
+            inBracket = StaysInBracket(before, inBracket);
+            owner = inBracket ? owner ?? host : null;
+            var place = new NotePlace(before, behind, inBracket, behindNote || EndsWithAnimal(host?.Name ?? string.Empty));
+            var noteOf = new[] { owner, host }.FirstOrDefault(h => h is not null && SaysMoreAbout(h, name, match, place));
+            parts.Add(new WrittenPart(name, match, noteOf, host is null));
+            behindNote = noteOf is not null;
+            host = noteOf is null ? new NoteHost(match, name) : host;
+        }
+
+        return parts;
+    }
+
+    /// <summary>
+    /// "Feta (aus Schafmilch)": the milk a milk product is made of lies in no other bowl. Each note stands for one mention, so
+    /// the milk of "Feta (aus Schafmilch) und 100 ml Schafmilch" stays a food.
+    /// </summary>
+    private List<HashSet<string>> MilkItIsMadeOf(string line) =>
+        [.. PartsAsWritten(line)
+            .Where(p => p.NoteOf is { } host && host.Match.Contains.HasFlag(FoodTraits.Milk) && MilkOrCream().IsMatch(p.Name))
+            .Select(p => KeysOf(p.Match))];
+
+    private static HashSet<string> KeysOf(TraitMatch match) => [.. match.Entries.Select(e => e.Key)];
+
     /// <summary>A joining word in the bracket adds a food ("Schinken (mit Leber gefüllt)"), "aus" and "vom" do not.</summary>
     private static bool StaysInBracket(string before, bool inBracket)
     {
@@ -52,6 +88,8 @@ public sealed partial class KnowledgeBase
         {
             _ when host.Match.Contains.HasFlag(FoodTraits.Milk) && MilkOrCream().IsMatch(part) => place.IsMade,
             _ when host.Match.Contains.HasFlag(FoodTraits.Soy) && SoyBean().IsMatch(part) => place.IsMade,
+            // "4 Pouletbrüstchen, das Fleisch in Streifen geschnitten".
+            _ when part.Equals("fleisch", StringComparison.OrdinalIgnoreCase) && IsPlainMeat(host.Match) && isMeat && string.IsNullOrWhiteSpace(place.Joiner) => true,
             _ when isMeat && place.IsMade && part.EndsWith("knochen", StringComparison.OrdinalIgnoreCase) => true,
             _ when isMeat && BoneWord().IsMatch(part) => WithInFront().IsMatch(place.Joiner) || Word().IsMatch(place.Behind),
             _ when match.Contains.HasFlag(FoodTraits.Meat) || IsBareCut(part, match) => (isMeat || host.Match.Contains.HasFlag(FoodTraits.Fish)) && NamesItsMeat(host, part, match, place),

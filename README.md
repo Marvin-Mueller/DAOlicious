@@ -74,6 +74,9 @@ and that is often lacking in histamine intolerance, where the project started.
   shows, computed at import for the original and the substituted recipe.
 
 **Collect**
+- **One scan for anything.** A round button beside the tabs opens the camera; paste and the photo
+  library sit below it. Barcode, recipe, menu, dish or ingredient: the app works out what it is,
+  asks when it is not sure, and never gives a verdict from a picture alone.
 - **Import from anywhere.** Any recipe page with schema.org markup, a photo or PDF of a
   printed or handwritten recipe, pasted text, TikTok captions, screenshots of Instagram captions, the share
   sheet on the phone (on the iPhone also for screenshots, through a Shortcut), and a browser extension for Chefkoch and Swiss portals.
@@ -97,6 +100,8 @@ and that is often lacking in histamine intolerance, where the project started.
   ("thaw the salmon in the fridge tonight", "buy the fish for Thursday on the day") on
   the installed app. Can't decide? Vote on tonight's dish from
   three suggestions that suit everyone; invited guests vote through their link.
+- **World journey.** The week plan suggests a dish from another country each week, and a
+  world map fills in with what you have cooked.
 - **Shopping list** that lists the substitute instead of the original, sorted by store
   department and in the order you walk each store (learnt from how you tick things off,
   offline too), shared live with the household, sent to Bring! if you like, with your
@@ -118,18 +123,20 @@ and that is often lacking in histamine intolerance, where the project started.
 - **In season**: a quiet leaf on recipes whose main ingredients come fresh from Switzerland
   this month, from public seasonal calendars; filter for it, and "Fill the week" prefers it.
   It never changes the traffic light.
-- **Cooking mode** step by step: the screen stays on, two people can share the steps on two phones, timers from the step text, the
-  ingredients each step needs, the source's picture of a step where the recipe page has one, or your own photo of a step,
-  and "How was it?" at the end (tolerated it, and one to five
-  stars per person; sort by "Most stars"). Hands busy? Say "next" or
-  "start timer", or let it read the step aloud; recognition runs only on the device.
+- **Cooking mode** step by step: the screen stays on, two people can share the steps on two
+  phones, timers from the step text, the ingredients each step needs, the source's picture of a
+  step where the recipe page has one, or your own photo of a step, and "How was it?" at the end
+  (tolerated it, and one to five stars per person; sort by "Most stars"). Hands busy? Say "next"
+  or "start timer", or let it read the step aloud; recognition runs only on the device.
 - **Eating out.** An allergy card for the restaurant staff in six languages: what to
   leave out and what to ask, for everyone at the table, full screen and offline, and
   shared as an image, as text or on paper; below it, the words packs in that language
   print for what to avoid, for the shop abroad. A photographed menu, checked once, marks
   each dish "probably not" or "ask about X", including what kitchens often add; never
   "fine", because a menu names too little. Restaurants remember what each person had
-  where and whether they tolerated it, shown before the next visit.
+  where and whether they tolerated it, shown before the next visit. Invited to someone's home,
+  send a link with what to leave out, dishes that suit you and words for the shop; it names
+  nobody and ends with the day of the meal.
 
 **Look back**
 - **Food and symptom diary** per person with hints about what often came before

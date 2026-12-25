@@ -199,6 +199,9 @@ public class OwnTraitSwapTests
     [InlineData("hackfleisch", "500 g Hackfleisch (Rind- und Schweinefleisch)", FoodTraits.Meat)]
     [InlineData("rinderhackfleisch", "500 g Rinderhackfleisch (100 % Rindfleisch)", FoodTraits.Meat)]
     [InlineData("rindfleisch", "500 g Rindfleisch, durch den Fleischwolf gedreht", FoodTraits.Meat)]
+    [InlineData("schweineschnitzel", "4 Schweineschnitzel, mit dem Fleischklopfer flach geklopft", FoodTraits.Meat)]
+    [InlineData("pouletbrüstchen", "4 Pouletbrüstchen, Fleisch in Würfel geschnitten", FoodTraits.Meat)]
+    [InlineData("pouletbrüstchen", "4 Pouletbrüstchen, das Fleisch in Streifen geschnitten", FoodTraits.Meat)]
     // What happens to the bones, the skin or the innards.
     [InlineData("lammkeule", "1 Lammkeule, Knochen vom Metzger auslösen lassen", FoodTraits.Meat)]
     [InlineData("lammkeule", "1 Lammkeule, Knochen herausgelöst", FoodTraits.Meat)]
@@ -215,10 +218,7 @@ public class OwnTraitSwapTests
     [InlineData("rindfleisch", "600 g Rindfleisch, in Steaks geschnitten", FoodTraits.Meat)]
     [InlineData("rindfleisch", "600 g Rindfleisch (in Stücken, Filet)", FoodTraits.Meat)]
     // The milk behind a fat content, or in chocolate.
-    [InlineData("feta", "200 g Feta (aus Schafmilch)", FoodTraits.Milk)]
-    [InlineData("feta", "200 g Feta (Schafmilch)", FoodTraits.Milk)]
     [InlineData("halloumi", "200 g Halloumi (aus Schafmilch)", FoodTraits.Milk)]
-    [InlineData("mozzarella", "200 g Mozzarella (45 % Fett, aus Kuhmilch)", FoodTraits.Milk)]
     [InlineData("joghurt", "200 g Joghurt (3,5 % Fett, aus Vollmilch)", FoodTraits.Milk)]
     [InlineData("schokolade", "200 g Schokolade (Vollmilch)", FoodTraits.Milk)]
     [InlineData("kuvertüre", "200 g Kuvertüre (Vollmilch)", FoodTraits.Milk)]
@@ -230,6 +230,36 @@ public class OwnTraitSwapTests
     [InlineData("hühnerbrühe", "500 ml Hühnerbrühe (aus Suppenhuhn)", FoodTraits.Meat)]
     public void AKindTheNameLeavesOut_KeepsItsSwap(string canonical, string raw, FoodTraits avoided) =>
         Assert.NotNull(ChosenFor(canonical, raw, avoided));
+
+    /// <summary>The milk a cheese is made of changes none of its swaps, and brings none of its own: oat drink replaces no feta.</summary>
+    [Theory]
+    [InlineData("feta", "200 g Feta (aus Schafmilch)")]
+    [InlineData("feta", "200 g Feta (Schafmilch)")]
+    [InlineData("mozzarella", "200 g Mozzarella (45 % Fett, aus Kuhmilch)")]
+    [InlineData("mozzarella", "200 g Mozzarella (aus Milch, Rahm und Salz)")]
+    [InlineData("halloumi", "200 g Halloumi (Kuhmilch)")]
+    [InlineData("halloumi", "200 g Halloumi (aus Kuhmilch und Rahm)")]
+    [InlineData("frischkäse", "200 g Frischkäse (Bio, aus Heumilch)")]
+    [InlineData("frischkäse", "200 g Frischkäse für ein halbes Blech Käsekuchen")]
+    public void TheMilkACheeseIsMadeOf_LeavesItsSwapsAsTheyAre(string canonical, string raw)
+    {
+        var plain = AllSwaps(canonical, canonical);
+
+        Assert.Contains(plain, s => s.Traits.HasFlag(FoodTraits.Milk));
+        Assert.Equal(plain, AllSwaps(canonical, raw));
+    }
+
+    [Theory]
+    [InlineData("feta", "200 g Feta (aus Schafmilch) und 100 ml Schafmilch")]
+    [InlineData("halloumi", "200 g Halloumi (aus Kuhmilch), 100 ml Kuhmilch")]
+    [InlineData("halloumi", "200 g Halloumi (in Milch eingelegt)")]
+    public void MilkBesideACheese_StaysInTheDish(string canonical, string raw) =>
+        Assert.DoesNotContain(AllSwaps(canonical, raw), s => s.Traits.HasFlag(FoodTraits.Milk));
+
+    private static List<(CookingContext Context, string Name, FoodTraits Traits)> AllSwaps(string canonical, string raw) =>
+        [.. Enum.GetValues<CookingContext>().SelectMany(c => Kb.FindAll(canonical, raw, c)
+            .Where(s => !s.LabelCheck)
+            .Select(s => (c, s.ToDisplay, s.Fixes?.Traits ?? FoodTraits.None)))];
 
     [Theory]
     [InlineData("sojasauce mit tofu", "2 EL Sojasauce mit Tofu", FoodTraits.Gluten)]

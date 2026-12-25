@@ -24,15 +24,19 @@ public sealed partial class KnowledgeBase
     private static IReadOnlyList<Substitution> From(string canonicalName, IReadOnlyList<Substitution> swaps) =>
         swaps.All(s => s.FromCanonical == canonicalName) ? swaps : [.. swaps.Select(s => s with { FromCanonical = canonicalName })];
 
-    private IReadOnlyList<Substitution> SingleSubstitutions(string canonicalName, string rawText, CookingContext context)
+    /// <param name="alone">
+    /// The name is one food of a longer line: only its own swaps count, not what stands beside it. Looking there would list
+    /// the same food again and never end.
+    /// </param>
+    private IReadOnlyList<Substitution> SingleSubstitutions(string canonicalName, string rawText, CookingContext context, bool alone = false)
     {
         var name = additives.Resolve(canonicalName);
         return name == canonicalName
-            ? KeepingHistamineInName(FindAllOf(canonicalName, rawText, context), canonicalName, context)
-            : [.. FindAllOf(name, rawText, context).Select(s => s with { FromCanonical = canonicalName })];
+            ? KeepingHistamineInName(FindAllOf(canonicalName, rawText, context, alone), canonicalName, context)
+            : [.. FindAllOf(name, rawText, context, alone).Select(s => s with { FromCanonical = canonicalName })];
     }
 
-    private IReadOnlyList<Substitution> FindAllOf(string canonicalName, string rawText, CookingContext context)
+    private IReadOnlyList<Substitution> FindAllOf(string canonicalName, string rawText, CookingContext context, bool alone)
     {
         var foods = FoodsInMedium(canonicalName, rawText);
         var match = WithFoodsInMedium(WithNamedOil(traits.Match(TraitNameOf(canonicalName, rawText), rawText ?? string.Empty), rawText), foods);
@@ -41,6 +45,7 @@ public sealed partial class KnowledgeBase
         var sideBySide = SplitPowders(foods.Count > 1 ? SplitFurther(foods) : FoodsSideBySide(canonicalName));
 
         var beside = foods.Count < 2 ? FoodsBeside(canonicalName, rawText) : [];
+        var withDairy = alone ? sideBySide : WithDairyBeside(sideBySide, canonicalName, line);
 
         // Only alternatives of the ingredient itself: "Haferdrink" gets none of the oat entry's.
         var fromTraits = match.HeadEntries
@@ -51,7 +56,8 @@ public sealed partial class KnowledgeBase
             .Select(x => (x.Entry, Swap: WithNutsOfTheRest(x.Entry, WithFodmapsOfTheRest(x.Entry, ToSubstitution(x.Swap, canonicalName), match, line), match, line)))
             .Select(x => (x.Entry, Swap: foods.Count < 2 ? WithGrainOfTheFoodsBeside(x.Swap, x.Entry, match, beside) : x.Swap))
             .Select(x => (x.Entry, Swap: KeepingMarinade(x.Swap, x.Entry, match)))
-            .Select(x => (x.Entry, Swap: x.Swap is null ? null : LeavingOtherTraits(x.Swap, x.Entry, sideBySide, match, canonicalName, line)))
+            .Select(x => (x.Entry, Swap: x.Swap is null ? null : LeavingOtherTraits(x.Swap, x.Entry, withDairy, match, canonicalName, line)))
+            .Select(x => (x.Entry, Swap: alone ? x.Swap : LeavingDairyOfTheName(x.Swap, x.Entry, withDairy, match, line)))
             .Select(x => WithinItsFood(x.Swap, f => traits.Match(f).HeadEntries.Any(e => e.Key == x.Entry.Key)))
             .OfType<Substitution>();
 
@@ -76,13 +82,13 @@ public sealed partial class KnowledgeBase
 
         var food = FoodToSwap(canonicalName);
         var curated = Curated(food, context, rawText);
+        bool IsItsFood(Substitution swap, string name)
+        {
+            return Curated(name, context).Any(c => c.ToDisplay == swap.ToDisplay);
+        }
+
         if (sideBySide.Count > 1)
         {
-            bool IsItsFood(Substitution swap, string name)
-            {
-                return Curated(name, context).Any(c => c.ToDisplay == swap.ToDisplay);
-            }
-
             curated = [.. curated
                 .Select(s => foods.Count < 2 ? s : SettlingOnlyItsFood(s, foods, f => IsItsFood(s, f)))
                 .OfType<Substitution>()
@@ -91,12 +97,17 @@ public sealed partial class KnowledgeBase
                 .Select(s => KeepingOtherPollen(s, sideBySide, f => IsItsFood(s, f)))];
         }
 
+        curated = withDairy.Count > 1 ? [.. curated.Select(s => LeavingMilkBeside(s, withDairy, f => IsItsFood(s, f))).OfType<Substitution>()] : curated;
         curated = IsLactoseFreeInLine(canonicalName, match) ? [.. curated.Select(LeavingLactose).OfType<Substitution>()] : curated;
 
-        List<Substitution> candidates = [.. curated
+        var own = curated
             .Where(s => !IsMeatForPlantProduct(s, match))
             .Select(s => s with { FromCanonical = canonicalName })
-            .Concat(fromTraits)
+            .Concat(fromTraits);
+
+        List<Substitution> candidates = [.. own
+            .Select(alone ? s => s : LeavingLactoseWithoutSwap(withDairy, match, context))
+            .OfType<Substitution>()
             .Concat(labelCheck)
             .DistinctBy(s => s.ToDisplay, StringComparer.OrdinalIgnoreCase)
             .OrderBy(s => (int)s.Quality)
