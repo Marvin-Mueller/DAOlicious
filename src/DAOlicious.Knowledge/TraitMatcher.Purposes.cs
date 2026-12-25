@@ -84,7 +84,10 @@ public sealed partial class TraitMatcher
 
         private static readonly Regex Everything = AtStart(".*");
 
-        /// <summary>A slash, a dash, a colon and a full stop end the purpose like a comma, not in "zum Braten/Backen" and "und/oder".</summary>
+        /// <summary>
+        /// A slash, a dash, a colon and a full stop end the purpose like a comma, not in "zum Braten/Backen" and
+        /// "und/oder".
+        /// </summary>
         private static readonly Regex Segment = AtStart(
             $@"(?:[^,;:/.()\s]|(?<=\d)[,/](?=\d)|/(?=\s*{Purpose})|(?<=\sund\s?)/(?=\s?oder\s)"
             + @"|(?<!\w\w\w\w)\.|(?<=evtl|inkl|bspw|mind)\.|\.(?!\s)|\s(?!\s*[-\u2013\u2014]\s))*");
@@ -196,7 +199,9 @@ public sealed partial class TraitMatcher
         }
 
         private static bool OnlyStates(string text) =>
-            text.Replace('&', ' ').Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries).All(word => WordOfAState.IsMatch(word));
+            text.Replace('&', ' ')
+                .Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries)
+                .All(word => WordOfAState.IsMatch(word));
 
         private static int? FirstOtherWord(Regex known, string text, int start, int end)
         {
