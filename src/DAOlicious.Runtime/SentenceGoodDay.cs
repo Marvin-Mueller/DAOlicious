@@ -63,7 +63,12 @@ internal sealed class SentenceGoodDay(
     private bool IsNegation(int i) =>
         felt.IsNegation(i)
         || ((tokens.Is(i, words.No) || tokens.LengthAt(i - 1, words.No) == 2)
-            && IsHarmless(i + 1) && !(tokens.Is(i, words.Without) && Places.Any(p => tokens.InOneClause(i, p))));
+            && IsHarmless(i + 1) && !(tokens.Is(i, words.Without) && Places.Any(p => ReachesTo(i, p))));
+
+    /// <summary>"Ohne Wein und Bier kein Kopfweh", but not "ohne Wein und kein Kopfweh".</summary>
+    private bool ReachesTo(int without, int place) =>
+        tokens.InOneClause(without, place)
+        && !Enumerable.Range(0, place).Any(i => i > without && tokens.Is(i, words.And) && tokens.Is(i + 1, words.No));
 
     /// <summary>"Kein Bauchweh oder Kopfweh", but not "noch kein Bauchweh".</summary>
     private bool IsInList(int i) =>
