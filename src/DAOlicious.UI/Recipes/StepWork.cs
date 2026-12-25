@@ -59,7 +59,7 @@ public static partial class StepWork
     internal static bool StartsMeanwhile(string text) => Meanwhile().IsMatch(Fold(text));
 
     /// <summary>Whether something is on the heat in it.</summary>
-    internal static bool IsHot(string text) => Heat().IsMatch(Fold(text)) || UsesOven(text);
+    internal static bool IsHot(string text) => Heat().IsMatch(Fold(text)) || CooksInOven(Fold(text));
 
     /// <summary>Takes up everything prepared so far without naming it ("alles", "das Gemüse", "the remaining ingredients").</summary>
     internal static bool TakesEverything(string text) => Everything().IsMatch(Fold(text));
@@ -68,10 +68,10 @@ public static partial class StepWork
     internal static bool IsWater(string name) => Water().IsMatch(Fold(name));
 
     /// <summary>Names the oven, so it waits for the preheating.</summary>
-    internal static bool UsesOven(string text) => CooksInOven(Fold(text));
+    internal static bool NamesOven(string text) => Oven().IsMatch(Fold(text));
 
     private static bool CooksInOven(string folded) =>
-        Oven().IsMatch(folded) || OvenDishes.CookOn(folded);
+        Oven().IsMatch(folded) || OvenDishes.Read(folded).Cooks;
 
     /// <summary>A sentence that only gets the oven or the water going, with no ingredient work in it.</summary>
     private static bool IsPreheat(string sentence) =>
