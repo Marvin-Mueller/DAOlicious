@@ -187,6 +187,20 @@ public sealed class FoodOverviewTests
         }
     }
 
+    [Theory]
+    [InlineData("allergens", false)]
+    [InlineData(null, true)]
+    public void Check_OfALiftableProblemWithAnOpenGap_IsUncheckedLikeTheList(string? gap, bool legacy)
+    {
+        var index = IngredientCatalog.Build([([Flag("curry", may: ["Gluten"]) with { Gap = gap }], [], legacy)]);
+        var settings = Nothing with { Avoid = FoodTraits.Gluten };
+
+        Assert.Equal(FoodFit.Unchecked, Assert.Single(FoodOverview.For(index, settings)).Fit);
+        var advice = IngredientCatalog.AdviceFor(index[0], settings);
+        Assert.Equal((Verdict.Yellow, legacy, !legacy), (advice.Verdict, advice.OldRating, advice.Unchecked));
+        Assert.Equal(FoodTraits.Gluten, advice.Concerns!.UncertainTraits);
+    }
+
     [Fact]
     public void Check_NamesTheSameConditionAsTheList()
     {
