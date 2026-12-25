@@ -2,6 +2,7 @@ using System.Net;
 using System.Text.RegularExpressions;
 using DAOlicious.Data;
 using DAOlicious.Domain;
+using DAOlicious.Web.Household;
 using DAOlicious.Web.Profiles;
 using DAOlicious.Web.Recipes;
 using Microsoft.AspNetCore.Hosting;
@@ -336,6 +337,8 @@ public sealed partial class RecipeListEndpointTests : IDisposable
                 _ = services.RemoveAll<RecipeExtrasStore>();
                 _ = services.RemoveAll<RecipePhotoStore>();
                 _ = services.AddSingleton(photos);
+                _ = services.RemoveAll<RecipeVoiceStore>();
+                _ = services.AddSingleton(new RecipeVoiceStore(new HouseholdFolder(Path.GetDirectoryName(extras.FilePath)!)));
                 _ = services.AddSingleton(query);
                 _ = services.AddSingleton(extras);
             });

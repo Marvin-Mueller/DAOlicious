@@ -14,6 +14,8 @@ COPY . .
 # Analyzers and code style are enforced by the required CI check before every merge;
 # here they only cost time (about 5x slower compile) and do not change the output.
 # The NuGet cache mount survives between builds on the builder, so restore downloads nothing.
+# The scorer starts anew for every import: precompiled (ReadyToRun) it needs 27 MB instead of the
+# 57 MB it takes when it compiles itself at each start (ADR 0003).
 RUN --mount=type=cache,id=nuget,target=/root/.nuget/packages \
     tfm=$(sed -n 's:.*<TargetFramework>[[:space:]]*\([^<[:space:]]*\)[[:space:]]*</TargetFramework>.*:\1:p' Directory.Build.props | head -n 1) \
  && test -n "$tfm" \
@@ -22,6 +24,7 @@ RUN --mount=type=cache,id=nuget,target=/root/.nuget/packages \
         -o "/out/src/DAOlicious.Web/bin/Release/$tfm" \
  && dotnet publish src/DAOlicious.Ingest.Cli/DAOlicious.Ingest.Cli.csproj -c Release \
         -p:RunAnalyzers=false -p:EnforceCodeStyleInBuild=false \
+        --use-current-runtime --self-contained false -p:PublishReadyToRun=true \
         -o "/out/src/DAOlicious.Ingest.Cli/bin/Debug/$tfm" \
  && cp Directory.Build.props /out/
 

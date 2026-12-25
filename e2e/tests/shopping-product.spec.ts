@@ -17,7 +17,7 @@ test('Our product: set in the item sheet, shown on the line, removed when saved 
   const field = sheet.getByLabel('Produkt', { exact: true });
   await expect(field).toHaveValue('');
   await field.fill('Oatly Barista 1 l');
-  await afterPost(page, () => sheet.getByRole('button', { name: 'Speichern' }).click());
+  await afterPost(page, () => sheet.getByRole('button', { name: 'Produkt speichern' }).click());
 
   await expect(sheet).toBeHidden();
   const line = page.locator('.shop-item', { hasText: item });
@@ -29,7 +29,7 @@ test('Our product: set in the item sheet, shown on the line, removed when saved 
   await expect(field).toHaveValue('Oatly Barista 1 l');
   await expectNoHorizontalScroll(page);
   await field.fill('');
-  await afterPost(page, () => sheet.getByRole('button', { name: 'Speichern' }).click());
+  await afterPost(page, () => sheet.getByRole('button', { name: 'Produkt speichern' }).click());
   await expect(sheet).toBeHidden();
   await expect(line).not.toContainText('Unser Produkt');
 

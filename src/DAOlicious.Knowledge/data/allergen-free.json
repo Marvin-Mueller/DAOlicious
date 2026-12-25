@@ -77,7 +77,7 @@
         "acerola", "cassis", "jostabeere", "maulbeere", "stachelbeere", "holunderbeere", "holunderblüte",
         "holunderdolde", "holunderblütendolde", "moosbeere", "kokosnuss", "kokos", "kokosraspel", "kokosflocke",
         "kokoswasser", "kokossahne", "kokosobers", "kokoscreme", "erdmandel", "tigernuss", "tigernüsse", "marone", "maroni",
-        "marroni", "kastanie"
+        "marroni", "kastanie", "quittengelee", "holundergelee", "holunderbeergelee", "quittenkonfitüre"
       ],
       // Coconut milk only by its whole name: "Kokosmilchpulver" often holds milk protein (traits.json).
       "names": ["konfitüre", "marmelade", "fruchtgelee", "kokosmilch", "kokosnussmilch",
@@ -110,7 +110,7 @@
         "olivenöl", "rapsöl", "rapskernöl", "sonnenblumenöl", "maiskeimöl", "maisöl", "distelöl", "safloröl", "leinöl",
         "leinsamenöl", "kürbiskernöl", "traubenkernöl", "hanföl", "kokosöl", "kokosnussöl", "kokosfett",
         "kokosnussfett", "palmöl", "palmkernöl", "palmfett", "nachtkerzenöl", "pflanzenöl", "speiseöl", "bratöl",
-        "frittieröl", "kakaobutter"
+        "kakaobutter"
       ],
       "names": ["öl", "pflanzenfett"],
       "describing": ["mild"]
