@@ -18,7 +18,20 @@ test('A missed dish: first version, what was missing, next version, and back', {
   const offer = page.locator('form[data-comeback-offer]');
   await expect(offer.locator('.leftover-draft__hint')).toContainText('du prüfst ihn');
   await expectNoHorizontalScroll(page);
-  await offer.getByRole('button', { name: 'Verträgliche Version entwerfen' }).click();
+  await expect(offer.getByRole('button', { name: 'Passende Version entwerfen' })).toBeVisible();
+
+  // The same by name, behind "+"; a name of spaces only is not sent.
+  await page.locator('button[popovertarget="add-recipe"]').first().click();
+  const sheet = page.locator('#add-recipe');
+  await sheet.getByText('Ein Gericht, das dir fehlt').click();
+  const dish = sheet.getByRole('textbox', { name: 'Ein Gericht, das dir fehlt' });
+  await dish.fill('    ');
+  await sheet.getByRole('button', { name: 'Passende Version entwerfen' }).click();
+  expect(await dish.evaluate((el: HTMLInputElement) => el.validity.patternMismatch)).toBe(true);
+  await expect(sheet).toBeVisible();
+  await dish.fill('Moussaka');
+  await sheet.getByRole('button', { name: 'Passende Version entwerfen' }).click();
+  await expect(sheet).toBeHidden();
 
   await expect(page).toHaveURL(/\/import\/draft\//, { timeout: 30_000 });
   await expect(page.getByRole('heading', { name: 'So kommt es ans Original heran' })).toBeVisible();
@@ -42,6 +55,8 @@ test('A missed dish: first version, what was missing, next version, and back', {
 
   await expect(page).toHaveURL(/\/import\/draft\//, { timeout: 30_000 });
   await expect(page.getByRole('heading', { name: 'Das ist neu' })).toBeVisible();
+  const old = await page.context().newPage();
+  await old.goto(page.url());
   await save('Moussaka');
 
   // Same recipe, new text; the first version stays with what it lacked.
@@ -50,6 +65,20 @@ test('A missed dish: first version, what was missing, next version, and back', {
   const first = page.locator('.comeback-versions li');
   await expect(first).toContainText('Version 1');
   await expect(first).toContainText('Es fehlte: Cremigkeit, mehr Sauce');
+
+  // Other text sent from a page of that draft left open: not saved, says so in view, and is not lost.
+  const line = old.locator('[data-rows="Ingredient"] [data-row-field]').first();
+  await line.fill('300 g Reis');
+  await old.locator('button[name="Form.Action"][value="save"]').click();
+  const notice = old.locator('.notice', { hasText: 'Schon gespeichert' });
+  await expect(notice).toBeInViewport({ ratio: 1 });
+  await expect(line).toHaveValue('300 g Reis');
+  await notice.getByRole('link', { name: 'Zum Rezept' }).click();
+  await expect(old.locator('h1')).toHaveText('Moussaka');
+  await expect(old.locator('main')).not.toContainText('300 g');
+  await old.goBack();
+  await expect(line).toHaveValue('300 g Reis');
+  await old.close();
 
   await first.getByRole('button', { name: 'Zurückholen' }).click();
   await expect(page.locator('h1')).toHaveText(title, { timeout: 30_000 });

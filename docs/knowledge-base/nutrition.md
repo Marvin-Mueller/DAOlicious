@@ -45,7 +45,7 @@ navigation and 12b is design and architecture only; every later stage follows th
   zero and are listed as not counted. An LLM may only suggest a mapping at ingest, marked as
   uncertain; never at runtime.
 - Every recipe stores **coverage**: how much of the weight could be counted. Below a
-  threshold (e.g. 80 %) the app shows "rough estimate" or nothing.
+  threshold (80 %) the app names the missing ingredients instead of values.
 
 ## Scores
 

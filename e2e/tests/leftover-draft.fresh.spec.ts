@@ -6,7 +6,7 @@ import { test, expect, expectNoHorizontalScroll, openSavedRecipe, rowsText } fro
 test('Ich habe noch: nothing fits, draft a recipe, check it and save it', { tag: '@ingest' }, async ({ page }) => {
   await page.goto('/recipes?showRed=true&have=Pastinake&have=Hirse');
   await expect(page.locator('.empty__title')).toHaveText('Kein Rezept braucht das');
-  const draft = page.locator('form.leftover-draft');
+  const draft = page.locator('form.leftover-draft:not([data-comeback-add])');
   await expect(draft.locator('.leftover-draft__hint')).toContainText('du prüfst ihn');
   await expectNoHorizontalScroll(page);
   await draft.getByRole('button', { name: 'Rezept daraus entwerfen' }).click();
