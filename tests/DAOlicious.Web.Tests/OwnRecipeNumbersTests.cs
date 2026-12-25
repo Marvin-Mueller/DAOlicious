@@ -153,7 +153,7 @@ public sealed class DraftPageNumbersTests : IDisposable
     }
 
     [Fact]
-    public async Task Save_RunsInTheBackground_AndGoesBackToTheList()
+    public async Task Save_RunsInTheBackground_AndShowsTheRecipeTakingShape()
     {
         var id = NewDraft(new RecipeNumbers(null, null, null, 2));
         var url = $"/import/draft/{id}";
@@ -163,9 +163,10 @@ public sealed class DraftPageNumbersTests : IDisposable
             ("_handler", "draft-form"), ("Form.Action", "save"), ("Form.Title", "Omas Suppe"),
             ("Form.Ingredients", "1 l Wasser"));
 
-        var body = await resp.Content.ReadAsStringAsync();
-        Assert.True(resp.Headers.Location?.OriginalString is "/" or "http://localhost/", $"{resp.StatusCode} {resp.Headers.Location}: {body[..Math.Min(body.Length, 400)]}");
         var job = Assert.Single(_host.Services.GetRequiredService<IImportJobScheduler>().Recent(10), j => j.Kind == ImportJobKind.SaveDraft);
+        Assert.EndsWith(ImportActivity.StatusHref(job.Id), resp.Headers.Location?.OriginalString, StringComparison.Ordinal);
         Assert.True(job.IsBackgroundImport);
+        Assert.Equal("Omas Suppe", job.Sketch?.Title);
+        Assert.Equal(["1 l Wasser"], job.Sketch?.Ingredients);
     }
 }

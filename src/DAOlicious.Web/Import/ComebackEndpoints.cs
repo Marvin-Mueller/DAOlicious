@@ -136,5 +136,5 @@ public static class ComebackEndpoints
             && extras.Get(id) is { DeletedAt: null, Comeback: { } dish } ? (recipe, dish) : null;
 
     private static IResult Queue(string? draftId, string back, IImportJobScheduler jobs) =>
-        Results.LocalRedirect(draftId is null ? back : $"/import/status/{jobs.EnqueueExtractDraft(draftId).Id}");
+        Results.LocalRedirect(draftId is null ? back : ImportActivity.StatusHref(jobs.RunInBackground(jobs.EnqueueExtractDraft(draftId))));
 }

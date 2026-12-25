@@ -2,6 +2,7 @@ using DAOlicious.Data;
 using DAOlicious.Domain;
 using DAOlicious.Web.Diary;
 using DAOlicious.Web.Household;
+using DAOlicious.Web.Localization;
 using DAOlicious.Web.Profiles;
 using DAOlicious.Web.Shopping;
 using Microsoft.AspNetCore.Mvc;
@@ -71,9 +72,9 @@ public static class ScanEndpoints
             IImportJobScheduler jobs, CancellationToken ct) =>
         {
             var files = form.Files.Where(static f => f.Length > 0).ToList();
-            return files.Count > 0
-                ? Results.LocalRedirect(await TakePhotosAsync(files, ctx, drafts, reading, jobs, ct).ConfigureAwait(false))
-                : await TakeWordsAsync(form["text"].ToString().Trim(), ctx, drafts, reading, jobs, ct).ConfigureAwait(false);
+            return Results.LocalRedirect(files.Count > 0
+                ? await TakePhotosAsync(files, ctx, drafts, reading, jobs, ct).ConfigureAwait(false)
+                : await TakeWordsAsync(form["text"].ToString().Trim(), ctx, drafts, reading, jobs, ct).ConfigureAwait(false));
         }).WithMetadata(new RequestSizeLimitAttribute(MaxRequestBytes));
 
         _ = app.MapPost(Path + "/{id}", async (string id, [FromForm] string? kind, DraftStore drafts, IImportJobScheduler jobs, CancellationToken ct) =>
@@ -95,32 +96,81 @@ public static class ScanEndpoints
         };
     }
 
-    private static async Task<IResult> TakeWordsAsync(
+    private static async Task<string> TakeWordsAsync(
         string text, HttpContext ctx, DraftStore drafts, DraftReading reading, IImportJobScheduler jobs, CancellationToken ct)
     {
         var services = ctx.RequestServices;
         var input = new DraftEndpoints.ShareInput(null, text, NoFiles);
         return Sort(text) switch
         {
-            Words.Empty => Results.LocalRedirect($"{Path}?{ProblemParam}=empty"),
-            Words.WrongNumber => Results.LocalRedirect($"{Path}?{ProblemParam}=number"),
-            Words.Barcode => Results.LocalRedirect(ProductEndpoints.Check(
+            Words.Empty => $"{Path}?{ProblemParam}=empty",
+            Words.WrongNumber => $"{Path}?{ProblemParam}=number",
+            Words.Barcode => ProductEndpoints.Check(
                 text,
                 services.GetRequiredService<IProductQuery>(),
                 jobs,
                 services.GetRequiredService<CheckedProductStore>(),
                 services.GetRequiredService<TimeProvider>(),
-                services.GetRequiredService<ILoggerFactory>())),
-            Words.Name => Results.LocalRedirect(SearchHref(text)),
-            // Instagram gives no caption: straight to the screenshots, no job that can only fail.
-            Words.Link when DraftEndpoints.IsInstagram(input.Link) && (input.TextWithoutLink?.Length ?? 0) <= MaxNameChars =>
-                Results.LocalRedirect(DraftEndpoints.InstagramAddress(input.Link!)),
+                services.GetRequiredService<ILoggerFactory>()),
+            Words.Name => SearchHref(text),
+            Words.Link when NeedsScreenshots(input) => DraftEndpoints.InstagramAddress(input.Link!),
             Words.Link when !DraftEndpoints.IsSocial(input.Link) && (input.TextWithoutLink?.Length ?? 0) <= MaxNameChars
                 && RecipeImportHelper.ValidateRecipeAddress(input.Link) is not null =>
-                Results.LocalRedirect($"{Path}?{ProblemParam}=link"),
+                $"{Path}?{ProblemParam}=link",
             Words.Link or Words.Text or _ => await DraftEndpoints.StartAsync(input, drafts, reading, jobs, ct).ConfigureAwait(false),
         };
     }
+
+    /// <summary>Why pasted or typed words cannot become a recipe (<c>/import</c>); null when they can.</summary>
+    /// <param name="words">What was pasted or typed.</param>
+    /// <param name="postUrl">The Instagram or TikTok post the words are the caption of, if any.</param>
+    /// <param name="reading">Whether texts and posts can be read here.</param>
+    public static TextRef? WhyNoRecipe(string? words, string? postUrl, DraftReading reading)
+    {
+        ArgumentNullException.ThrowIfNull(reading);
+        var text = words?.Trim() ?? string.Empty;
+        var input = HandedOver(text, postUrl);
+        return Sort(text) switch
+        {
+            Words.Empty => new TextRef("Import.Error.Empty"),
+            _ when DraftEndpoints.IsSocial(input.Link) => reading.Enabled ? null : new TextRef("Draft.Error.Off"),
+            // A whole recipe with a link no page answers to is still a recipe.
+            Words.Link => reading.Enabled && (input.TextWithoutLink?.Length ?? 0) > MaxNameChars
+                ? null
+                : RecipeImportHelper.ValidateRecipeAddress(input.Link),
+            Words.Text => reading.Enabled ? null : new TextRef("Draft.Error.Off"),
+            Words.WrongNumber or Words.Barcode or Words.Name or _ => new TextRef("Import.Error.NotWhole"),
+        };
+    }
+
+    /// <summary>Starts adding words that <see cref="WhyNoRecipe"/> accepts; returns where to go on.</summary>
+    public static Task<string> TakeRecipeAsync(
+        string words, string? postUrl, DraftStore drafts, DraftReading reading, IImportJobScheduler jobs, CancellationToken ct)
+    {
+        ArgumentNullException.ThrowIfNull(words);
+        ArgumentNullException.ThrowIfNull(drafts);
+        ArgumentNullException.ThrowIfNull(jobs);
+        var input = HandedOver(words.Trim(), postUrl);
+        return NeedsScreenshots(input)
+            ? Task.FromResult(DraftEndpoints.InstagramAddress(input.Link!))
+            : DraftEndpoints.StartAsync(input, drafts, reading, jobs, ct);
+    }
+
+    /// <summary>
+    /// The words with the post they belong to. A link pasted there instead of a caption is what the
+    /// person wants now; a whole caption stays the post's, also when it names a link.
+    /// </summary>
+    private static DraftEndpoints.ShareInput HandedOver(string words, string? postUrl)
+    {
+        var alone = new DraftEndpoints.ShareInput(null, words, NoFiles);
+        return alone.Link is not null && (alone.TextWithoutLink?.Length ?? 0) <= MaxNameChars
+            ? alone
+            : new DraftEndpoints.ShareInput(postUrl, words, NoFiles);
+    }
+
+    /// <summary>Instagram gives no caption: straight to the screenshots, no job that can only fail.</summary>
+    private static bool NeedsScreenshots(DraftEndpoints.ShareInput input) =>
+        DraftEndpoints.IsInstagram(input.Link) && (input.TextWithoutLink?.Length ?? 0) <= MaxNameChars;
 
     /// <summary>The recipe list searching for a food: its answer per person stands above the recipes.</summary>
     public static string SearchHref(string name) => $"/?q={Uri.EscapeDataString(name)}";
@@ -135,7 +185,7 @@ public static class ScanEndpoints
 
         var services = ctx.RequestServices;
         var person = MealPersonOf(ctx);
-        var language = services.GetRequiredService<Localization.Texts>().Language.BaseLanguage;
+        var language = services.GetRequiredService<Texts>().Language.BaseLanguage;
         var uploads = files.ConvertAll(static f => new DraftFile(f.FileName, f.ContentType, f.OpenReadStream()));
         try
         {
@@ -183,7 +233,7 @@ public static class ScanEndpoints
         {
             _ when job == ImportJobKind.ReadMenu => jobs.EnqueueReadMenu(draft),
             _ when job == ImportJobKind.MatchPlate => jobs.EnqueueMatchPlate(draft),
-            _ => jobs.EnqueueExtractDraft(draft),
+            _ => jobs.Find(jobs.RunInBackground(jobs.EnqueueExtractDraft(draft)))!,
         }, ct).ConfigureAwait(false);
         // Else the wrong reading would stay behind as an open draft. One still being read is dropped
         // by the worker once it is done (DraftStore.IsSuperseded).
