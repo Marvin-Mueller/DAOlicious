@@ -46,22 +46,25 @@ public sealed class HouseholdStores
         var gate = folder.Gate;
         var stamp = folder.Stamp;
         var local = zone ?? TimeZoneInfo.Utc;
-        People = new ProfileStore(
-            folder.PathOf(profilesFileName), gate, () => DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(clock.GetUtcNow(), local).DateTime), stamp);
+        DateOnly Today() => DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(clock.GetUtcNow(), local).DateTime);
+        People = new ProfileStore(folder.PathOf(profilesFileName), gate, Today, stamp);
         PersonPhotos = new PersonPhotoStore(folder);
         Voices = new RecipeVoiceStore(folder);
         Groups = new GroupStore(folder.PathOf(GroupsFileName), gate, stamp);
         Products = new ShoppingProductStore(folder);
         Checked = new CheckedProductStore(folder);
         Markets = new MarketStore(folder.PathOf(MarketStore.FileName), folder.PathOf(MarketStore.FavouritesFileName), gate, stamp);
+        Habits = new BuyingHabitStore(folder, Today);
         // A new line starts at the market its item is usually bought at (48b, 11c's memory).
         ShoppingList = new ShoppingListStore(folder.PathOf(ShoppingListStore.FileName), gate, stamp)
         {
             UsualMarket = key => Products.UsualMarketId(key, Markets.Favourites()),
+            Habits = Habits,
+            RunningLow = () => Habits.Due(Pantry!.All(), Staples!.All()),
         };
         Aisles = new ShoppingAisleMemory(folder);
-        Staples = new StapleStore(folder);
-        Pantry = new PantryStore(folder, Staples, ShoppingList);
+        Staples = new StapleStore(folder) { Unmarked = Habits.Stop };
+        Pantry = new PantryStore(folder, Staples, ShoppingList, Habits);
         Diary = new DiaryStore(folder.PathOf(DiaryStore.FileName), gate, stamp);
         MealPlan = new MealPlanStore(folder);
         Votes = new DishVoteStore(folder);
@@ -143,6 +146,9 @@ public sealed class HouseholdStores
 
     /// <summary>What is at home (pantry, docs/features/pantry.md).</summary>
     public PantryStore Pantry { get; }
+
+    /// <summary>What the household buys how often (docs/features/restock.md point 7).</summary>
+    public BuyingHabitStore Habits { get; }
 
     /// <summary>The household's staples.</summary>
     public StapleStore Staples { get; }
