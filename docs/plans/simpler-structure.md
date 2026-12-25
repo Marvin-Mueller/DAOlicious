@@ -56,6 +56,7 @@ The last two get longer on purpose: they are rarer than the first three.
 | 2 | recipe page: fact strip, "More about this recipe" | open |
 | 3 | week and shopping: two buttons, a sheet with fitting dishes per day, tiles on Recipes | open |
 | 4 | help in the settings, tours and README pictures | open |
+| 5 | "Today" adapts by itself | open |
 
 ## Design notes for stage 1
 
@@ -83,3 +84,16 @@ the page sweeps (contrast, text size, sideways scroll) run on `/` and `/recipes`
 
 Removing or merging features, the look of the pages (ADR 0085), the scan button (its own change), and a
 "paste a recipe" button on the start page: pasting stays behind the round button.
+
+## Design notes for stage 5
+
+- No layout settings: nobody arranges tiles or tabs. Switching areas off stays the only choice.
+- By time: today's dish leads in the evening, the shopping list on the shopping day.
+- By use: rows of "Today" that are never tapped sink below the others; nothing disappears.
+- The tabs and the round button never move.
+- The order is worked out when the page is opened and stays while somebody looks at it, also when
+  the page refreshes itself.
+- An area nobody in the household has used for about two months gets one quiet line on "Today"
+  with "Hide" and "Keep": one area at a time, never again after "Keep", and it says where to switch
+  the area back on. Areas are switched per household (`FeatureAreaStore`), so the use of everybody in
+  it counts. Never for what protects: verdicts and allergies.

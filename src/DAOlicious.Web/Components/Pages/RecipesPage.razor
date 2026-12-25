@@ -81,6 +81,11 @@ else if (_dietUnknown > 0)
     </Notice>
 }
 
+@if (!_loadError && LeadsToTheBook)
+{
+    <CookbookCard />
+}
+
 @if (_loadError)
 {
     <EmptyState Title="@T["Home.LoadError"]" Error="true">
@@ -195,6 +200,11 @@ else
     [CascadingParameter] private HttpContext? HttpContext { get; set; }
 
     private bool ShowRed => _view.ShowRed;
+
+    // The favourites alone are the book, so they lead to it even while it is empty.
+    private bool LeadsToTheBook => !_view.HasQuery && (_view.OnlyFavorites
+        ? _view.FilterCount == 1
+        : _view.FilterCount == 0 && _extras.Values.Any(e => e is { Favorite: true, DeletedAt: null }));
     private RecipeListView _view = new();
     private IReadOnlyDictionary<string, RecipeExtras> _extras = new Dictionary<string, RecipeExtras>();
     private int _total;
