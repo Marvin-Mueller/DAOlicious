@@ -54,12 +54,19 @@ public sealed record AllowanceGroup(
 /// <param name="Over">The receipt must be higher than this.</param>
 /// <param name="Symbol">Currency sign of the amount.</param>
 /// <param name="Until">Last day the limit is known to hold; null = open.</param>
+/// <param name="Vat">The country's reduced VAT in percent: most food, and the least a net value can differ from the price paid.</param>
 /// <param name="Source">Official page.</param>
-public sealed record ExportSlipRule(decimal Over, string Symbol, DateOnly? Until, Uri Source)
+public sealed record ExportSlipRule(decimal Over, string Symbol, DateOnly? Until, decimal Vat, Uri Source)
 {
     /// <summary>Whether the rule still holds on that day.</summary>
     public bool Holds(DateOnly day) => Until is not { } until || day <= until;
 }
+
+/// <summary>A dated exchange rate, good enough for an estimate.</summary>
+/// <param name="Euro">One euro in the home currency.</param>
+/// <param name="On">Day of the rate.</param>
+/// <param name="Source">Where it was published.</param>
+public sealed record EuroRate(decimal Euro, DateOnly On, Uri Source);
 
 /// <summary>The rules for people who live in one country and shop in another.</summary>
 /// <param name="Checked">When the values were compared with the official pages.</param>
@@ -67,10 +74,11 @@ public sealed record ExportSlipRule(decimal Over, string Symbol, DateOnly? Until
 /// <param name="ValueSource">Official page of the value limit.</param>
 /// <param name="Currency">Currency of duties and the value limit.</param>
 /// <param name="ValueLimit">Value per person and day that stays free of VAT.</param>
+/// <param name="Rate">Exchange rate for the value limit.</param>
 /// <param name="Groups">The allowances, the first match wins.</param>
 /// <param name="Slips">Export slip rule per country shopped in.</param>
 public sealed record HomeRules(
-    DateOnly Checked, Uri Source, Uri ValueSource, string Currency, decimal ValueLimit,
+    DateOnly Checked, Uri Source, Uri ValueSource, string Currency, decimal ValueLimit, EuroRate Rate,
     IReadOnlyList<AllowanceGroup> Groups, IReadOnlyDictionary<string, ExportSlipRule> Slips);
 
 /// <summary>

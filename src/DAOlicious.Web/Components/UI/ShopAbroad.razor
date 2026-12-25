@@ -1,23 +1,11 @@
-@using DAOlicious.Data
 @using DAOlicious.Domain
-@using DAOlicious.Web.Accounts
-@using DAOlicious.Web.Household
-@using DAOlicious.Web.Localization
-@using DAOlicious.Web.Profiles
-@using DAOlicious.Web.Shopping
 @using DAOlicious.Web.Shopping.Abroad
-@inject ShoppingListStore Store
-@inject ShoppingPriceStore Prices
-@inject BorderTripStore Trips
-@inject ProfileStore People
-@inject FeatureAreaStore Areas
-@inject AudienceResolver Audiences
-@inject TimeProvider Time
-@* What the list means at the border (docs/plans/shopping-abroad.md): one slim row with a small
-   ring per limit the list comes near, nothing while all are far away. A tap opens who comes along and the
-   bars; every rule with its official page is folded below. Only at a market abroad. With
-   Menu it is the "⋯" row that always opens the sheet. *@
-@if (_count is not { } count)
+@inject BorderView Border
+@* What the list means at the border (docs/plans/shopping-abroad.md): the price on a scale with the two
+   limits on money, and a small ring per allowance the list comes near. Symbols and colour only; the words stand in the sheet. A tap opens who comes along (picked
+   like "Today for", but a choice of its own) and a bar per allowance; every rule with its official page is folded
+   below. Only at a market abroad. With Menu it is the "⋯" row that always opens the sheet. *@
+@if (Border.Count is not { } count)
 {
     return;
 }
@@ -26,35 +14,35 @@
     <li><button type="button" class="more-row" popovertarget="@SheetId" data-more-then><Icon Name="globe" /><span>@T["Shopping.Abroad.Title"]</span></button></li>
     return;
 }
-@if (!_trip.Hidden && (Near.Count > 0 || count.Slip is { Close: true }))
+@if (!Border.Hidden && (count.Value is not null || Near.Count > 0))
 {
     <button type="button" class="abroad" popovertarget="@SheetId" aria-haspopup="dialog" data-tour="shop-abroad">
-        <Icon Name="globe" />
         <span class="visually-hidden">@T["Shopping.Abroad.Title"]</span>
-        @foreach (var use in Near)
+        @if (count.Value is { } value)
         {
-            <span class="abroad__item">
-                @if (use.Over > 0)
-                {
-                    <Icon Name="alert" />
-                }
-                else
-                {
-                    @Ring(use.Amount, use.Limit)
-                }
-                <span class="@(use.Over > 0 ? "abroad__over" : null)">
-                    @(use.Over > 0 ? T["Shopping.Abroad.Over", Label(use.Group), Number(use.Over), use.Group.Unit] : Label(use.Group))
+            <span class="abroad__price" data-zone="@ZoneName(value.Zone)">
+                <span class="abroad__sum">@T[value.Unpriced > 0 ? "Shopping.Abroad.Sum.Least" : "Shopping.Abroad.Sum", Money(value.Sum)]</span>
+                <span class="visually-hidden">@ZoneText(value)</span>
+                <span class="abroad__scale" style="--at: @value.At(value.Sum)%" aria-hidden="true">
+                    @if (value.SlipOver is { } over)
+                    {
+                        @Mark(value.At(over), value.Sum > over ? "check-strong" : "receipt", value.Sum > over, T["Shopping.Abroad.Amount", Number(over), "€"])
+                    }
+                    @Mark(value.At(value.FreeUpTo), value.Zone == ValueZone.Declare ? "alert" : "users", value.Zone == ValueZone.Declare, T["Shopping.Abroad.Amount", Number(value.FreeAtHome), count.Rules.Currency])
                 </span>
             </span>
         }
-        @if (count.Slip is { Close: true, Sum: { } sum } near)
+        @foreach (var use in Near)
         {
-            <span class="abroad__item">
-                @Ring(sum, near.Rule.Over)
-                <span>@(near.Reached ? T["Shopping.Abroad.Slip"] : SlipText(near))</span>
+            <span class="abroad__item" data-over="@(use.Over > 0 ? "true" : null)">
+                @Ring(use)
+                <span class="visually-hidden">@Label(use.Group)</span>
+                @if (use.Over > 0)
+                {
+                    <span class="abroad__over">@T["Shopping.Abroad.Over", Number(use.Over), use.Group.Unit]</span>
+                }
             </span>
         }
-        <Icon Name="chevron-right" Class="abroad__go" />
     </button>
 }
 <div id="@SheetId" popover class="sheet" aria-labelledby="abroad-title">
@@ -62,51 +50,35 @@
         <h2 id="abroad-title" class="sheet__title">@T["Shopping.Abroad.Title"]</h2>
         <button type="button" class="btn btn--quiet" popovertarget="@SheetId" popovertargetaction="hide">@T["Common.Done"]</button>
     </div>
-    <form method="post" data-enhance data-autosubmit action="@BorderEndpoints.PartyPath" class="abroad__form">
+    @if (count.Value is { } price && ZoneText(price) is { Length: > 0 } meaning)
+    {
+        <p class="abroad__meaning">@meaning</p>
+    }
+    <form method="post" data-enhance action="@BorderEndpoints.PartyPath" class="abroad__form">
         <AntiforgeryToken />
-        <fieldset class="together__pick">
-            <legend class="field__label">@T["Shopping.Abroad.Who"]</legend>
-            <div class="chip-choices">
-                @foreach (var person in _people)
-                {
-                    <label class="chip">
-                        <input type="checkbox" name="person" value="@person.Id" checked="@_party.PersonIds.Contains(person.Id)" class="visually-hidden" />
-                        <Icon Name="check" Class="chip__check" />@TogetherNames.Of(person.Id, _me, _people, T["Shopping.Together.You"])
-                    </label>
-                }
-            </div>
-        </fieldset>
-        <div class="abroad__others">
-            <span id="abroad-others">@T["Shopping.Abroad.Others"]</span>
-            <input type="hidden" name="others" value="@_party.Others" />
-            <div class="stepper" role="group" aria-labelledby="abroad-others">
-                <button type="submit" name="step" value="minus" class="stepper__btn" aria-label="@T["Shopping.Abroad.Others.Less"]" disabled="@(_party.Others == 0)"><Icon Name="minus" /></button>
-                <output class="stepper__value" aria-live="polite">@_party.Others</output>
-                <button type="submit" name="step" value="plus" class="stepper__btn" aria-label="@T["Shopping.Abroad.Others.More"]" disabled="@(_party.Others >= BorderTripStore.MaxOthers)"><Icon Name="plus" /></button>
-            </div>
+        <h3 id="abroad-who" class="field__label">@T["Shopping.Abroad.Who"]</h3>
+        <div class="audience__people" role="group" aria-labelledby="abroad-who">
+            <PersonToggleChips Shown="Shown" More="@([.. Border.People.Except(Shown)])" Chosen="Border.Party.PersonIds"
+                               Name="person" LockedId="abroad-locked" Avatars="true" />
+        </div>
+        <p id="abroad-locked" class="visually-hidden">@T["Audience.KeepOne"]</p>
+        <div class="audience__guests">
+            <GuestStepper Id="abroad-guests" Guests="Border.Party.Others" Max="BorderTripStore.MaxOthers" />
         </div>
     </form>
-    @if (count.Uses.Any(u => u.Lines > 0) || count.Slip is { Sum: not null })
+    @if (count.Uses.Any(u => u.Lines > 0))
     {
         <ul class="abroad__rules">
             @foreach (var use in count.Uses.Where(u => u.Lines > 0))
             {
-                <li class="abroad__row">
-                    <span>@Label(use.Group)</span>
+                <li class="abroad__row" data-over="@(use.Over > 0 ? "true" : null)">
+                    <span class="abroad__name"><Icon Name="@Symbol(use.Group)" />@Label(use.Group)</span>
                     <span class="abroad__value @(use.Over > 0 ? "abroad__over" : null)">@T["Shopping.Abroad.Of", Number(use.Amount), Number(use.Limit), use.Group.Unit]</span>
                     <progress class="progress" value="@Share(use.Amount, use.Limit)" max="100" aria-hidden="true"></progress>
                     @if (use.Unweighed > 0)
                     {
                         <span class="abroad__note">@T["Shopping.Abroad.Unweighed", use.Unweighed]</span>
                     }
-                </li>
-            }
-            @if (count.Slip is { Sum: { } sum } slip)
-            {
-                <li class="abroad__row">
-                    <span>@T["Shopping.Abroad.Slip"]</span>
-                    <span class="abroad__value">@SlipText(slip)</span>
-                    <progress class="progress" value="@Share(sum, slip.Rule.Over)" max="100" aria-hidden="true"></progress>
                 </li>
             }
         </ul>
@@ -131,7 +103,7 @@
             {
                 <li class="abroad__row">
                     <span>@T["Shopping.Abroad.Slip"]</span>
-                    <span class="abroad__value">@T["Shopping.Abroad.Slip.Over", Number(rule.Rule.Over), rule.Rule.Symbol]</span>
+                    <span class="abroad__value">@T["Shopping.Abroad.Slip.Over", Number(rule.Over), rule.Symbol]</span>
                     <span class="abroad__note">@T["Shopping.Abroad.Slip.Hint"]</span>
                 </li>
             }
@@ -140,13 +112,13 @@
             <a href="@count.Rules.Source" target="_blank" rel="noopener">@T["Shopping.Abroad.Source"]</a>
             @if (count.Slip is { } linked)
             {
-                <a href="@linked.Rule.Source" target="_blank" rel="noopener">@T["Shopping.Abroad.Slip.Source"]</a>
+                <a href="@linked.Source" target="_blank" rel="noopener">@T["Shopping.Abroad.Slip.Source"]</a>
             }
         </p>
-        <p class="hint">@T["Shopping.Abroad.Checked", count.Rules.Checked.ToString("d", T.Language.Culture)]</p>
+        <p class="hint">@T["Shopping.Abroad.Checked", Day(count.Rules.Checked), count.Rules.Rate.Euro.ToString("0.00", T.Language.Culture), Day(count.Rules.Rate.On)]</p>
         <form method="post" data-enhance data-close-sheet action="@BorderEndpoints.HidePath">
             <AntiforgeryToken />
-            <button type="submit" class="btn btn--quiet" name="hidden" value="@(_trip.Hidden ? "0" : "1")">@(_trip.Hidden ? T["Shopping.Abroad.Show"] : T["Shopping.Abroad.Hide"])</button>
+            <button type="submit" class="btn btn--quiet" name="hidden" value="@(Border.Hidden ? "0" : "1")">@(Border.Hidden ? T["Shopping.Abroad.Show"] : T["Shopping.Abroad.Hide"])</button>
         </form>
     </details>
 </div>
@@ -155,57 +127,61 @@
     /// <summary>Id of the sheet.</summary>
     public const string SheetId = "shop-abroad";
 
-    /// <summary>The trip's markets, the current one first.</summary>
-    [Parameter, EditorRequired] public IReadOnlyList<Market> Trip { get; set; } = [];
-
-    /// <summary>The household's markets.</summary>
-    [Parameter, EditorRequired] public IReadOnlyList<Market> Favourites { get; set; } = [];
-
     /// <summary>Only the menu row that opens the sheet.</summary>
     [Parameter] public bool Menu { get; set; }
 
-    [CascadingParameter] private HttpContext? HttpContext { get; set; }
+    /// <summary>The household and whoever comes along; everyone else follows after a divider.</summary>
+    private List<PersonProfile> Shown =>
+        [.. Border.People.Where(p => PersonProfile.Everyone(Border.People).Contains(p) || Border.Party.PersonIds.Contains(p.Id))];
 
-    private BorderCount? _count;
-    private BorderTrip _trip = BorderTrip.None;
-    private BorderParty _party = new([], 0, 1);
-    private IReadOnlyList<PersonProfile> _people = [];
-    private string? _me;
-
-    protected override void OnParametersSet()
-    {
-        var home = MarketCountry.Home(T.Language, Favourites);
-        if (home is null)
-        {
-            return;
-        }
-
-        _trip = Trips.Get();
-        _people = [.. People.GetAll().Where(p => p.Guest is null)];
-        _me = SignedIn.Account(HttpContext)?.ProfileId;
-        _party = BorderParty.Of(_trip, Store.Together(Time.GetUtcNow()), _people, _me);
-        var prices = Areas.Shows(FeatureArea.Budget) ? Prices.ByItem() : new Dictionary<string, IReadOnlyList<PaidPrice>>();
-        _count = BorderCount.Of(Store.GetAll(), Trip, Favourites, home, _party, prices, Audiences.Today());
-    }
-
-    private IReadOnlyList<AllowanceUse> Near => [.. _count!.Uses.Where(u => u.Close)];
+    private IReadOnlyList<AllowanceUse> Near => [.. Border.Count!.Uses.Where(u => u.Close)];
 
     private static int Share(decimal amount, decimal limit) => limit > 0 ? (int)Math.Min(100, amount * 100 / limit) : 100;
 
-    private static RenderFragment Ring(decimal amount, decimal limit) => __builder =>
+    /// <summary>How full an allowance is, around the symbol of what it holds.</summary>
+    private static RenderFragment Ring(AllowanceUse use) => __builder =>
     {
-        <svg class="abroad__ring" viewBox="0 0 20 20" aria-hidden="true">
-            <circle cx="10" cy="10" r="8" />
-            <circle class="abroad__arc" cx="10" cy="10" r="8" pathLength="100" stroke-dasharray="@Share(amount, limit) 100" />
-        </svg>
+        <span class="abroad__ring">
+            <svg viewBox="0 0 36 36" aria-hidden="true">
+                <circle cx="18" cy="18" r="16" />
+                <circle class="abroad__arc" cx="18" cy="18" r="16" pathLength="100" stroke-dasharray="@Share(use.Amount, use.Limit) 100" />
+            </svg>
+            <Icon Name="@Symbol(use.Group)" />
+        </span>
     };
 
-    private string SlipText(SlipDistance slip) => slip switch
+    private static RenderFragment Mark(int at, string icon, bool passed, string label) => __builder =>
     {
-        { Reached: true } => T["Shopping.Abroad.Slip.Reached"],
-        { Missing: { } missing } => T["Shopping.Abroad.Slip.Missing", Number(Math.Ceiling(missing)), slip.Rule.Symbol],
-        _ => T["Shopping.Abroad.Slip.Over", Number(slip.Rule.Over), slip.Rule.Symbol],
+        <span class="abroad__mark" style="--at: @at%" data-passed="@(passed ? "true" : null)"><Icon Name="@icon" />@label</span>
     };
+
+    private static string Symbol(AllowanceGroup group) => group.Key switch
+    {
+        "meat" => "cow",
+        "butter" => "butter",
+        "oil" => "drop",
+        "wine" => "wine",
+        _ => "martini",
+    };
+
+    private string ZoneText(BorderValue value) => value switch
+    {
+        { Zone: ValueZone.Declare } => T["Shopping.Abroad.Zone.Declare"],
+        { Zone: ValueZone.Slip } => T["Shopping.Abroad.Zone.Slip"],
+        { SlipOver: { } over } => T["Shopping.Abroad.Zone.Missing", Number(Math.Floor(over - value.Sum) + 1)],
+        _ => "",
+    } + (value.Unpriced > 0 ? " " + T["Shopping.Abroad.Unpriced", value.Unpriced] : "");
+
+    private static string ZoneName(ValueZone zone) => zone switch
+    {
+        ValueZone.Slip => "slip",
+        ValueZone.Declare => "declare",
+        _ => "plain",
+    };
+
+    private string Money(decimal value) => value.ToString("0.00", T.Language.Culture);
+
+    private string Day(DateOnly day) => day.ToString("d", T.Language.Culture);
 
     private string Label(AllowanceGroup group) => group.Key switch
     {

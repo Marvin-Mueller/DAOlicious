@@ -138,21 +138,53 @@ public sealed class BorderCountTests : IDisposable
         Assert.NotNull(count!.Slip);
     }
 
+    private static Dictionary<string, IReadOnlyList<PaidPrice>> Paid(decimal oil, Market shop) => new()
+    {
+        ["BUTTER"] = [new("BUTTER", "Butter", 9m, Swiss.Name, Now), new("BUTTER", "Butter", 3m, German.Name, Now)],
+        ["OLIVENÖL"] = [new("OLIVENÖL", "Olivenöl", oil, shop.Name, Now)],
+    };
+
     [Fact]
-    public void TheSlip_UsesOnlyPricesOfThatMarket_AndEndsWithItsRule()
+    public void ThePrice_UsesOnlyPricesOfThatMarket_AndTheSlipEndsWithItsRule()
     {
         ShoppingEntry[] list = [Line("Butter"), Line("Olivenöl")];
-        var prices = new Dictionary<string, IReadOnlyList<PaidPrice>>
-        {
-            ["BUTTER"] = [new("BUTTER", "Butter", 9m, Swiss.Name, Now), new("BUTTER", "Butter", 3m, German.Name, Now)],
-            ["OLIVENÖL"] = [new("OLIVENÖL", "Olivenöl", 35m, German.Name, Now)],
-        };
 
-        Assert.Equal(12m, Count(list, prices: prices)!.Slip!.Missing);
-        Assert.Null(Count(list)!.Slip!.Sum);
-        Assert.True(new SlipDistance(Count(list)!.Slip!.Rule, 50.01m).Reached);
-        Assert.False(new SlipDistance(Count(list)!.Slip!.Rule, 50m).Reached);
-        Assert.Null(Count(list, today: new DateOnly(2029, 1, 1))!.Slip);
+        var value = Count(list, prices: Paid(35m, German))!.Value!;
+        Assert.Equal((38m, 0, 50m), (value.Sum, value.Unpriced, value.SlipOver));
+        Assert.Equal((3m, 1), (Count(list, prices: Paid(35m, Swiss))!.Value!.Sum, Count(list, prices: Paid(35m, Swiss))!.Value!.Unpriced));
+        Assert.Null(Count(list)!.Value);
+
+        var after = Count(list, prices: Paid(35m, German), today: new DateOnly(2029, 1, 1))!;
+        Assert.Null(after.Slip);
+        Assert.Null(after.Value!.SlipOver);
+    }
+
+    [Theory]
+    [InlineData(47, 1, ValueZone.Plain)]
+    [InlineData(47.01, 1, ValueZone.Slip)]
+    [InlineData(160, 1, ValueZone.Slip)]
+    [InlineData(175, 1, ValueZone.Declare)]
+    [InlineData(175, 2, ValueZone.Slip)]
+    [InlineData(350, 2, ValueZone.Declare)]
+    public void TheZone_FollowsTheSlip_AndTheValueLimitOfEveryoneAlong(decimal oil, int people, ValueZone zone)
+    {
+        var value = Count([Line("Butter"), Line("Olivenöl")], party: Party(people), prices: Paid(oil, German))!.Value!;
+
+        Assert.Equal(zone, value.Zone);
+        Assert.Equal(150m * people, value.FreeAtHome);
+        Assert.InRange(value.At(value.Sum), 1, 100);
+    }
+
+    [Fact]
+    public void SeveralShopsAbroad_ShareTheValueLimit_ButNoReceipt()
+    {
+        var other = German with { Id = "de2", Name = "Markt de2" };
+        var prices = Paid(100m, German);
+        prices["BUTTER"] = [new("BUTTER", "Butter", 90m, other.Name, Now)];
+
+        var value = BorderCount.Of([Line("Olivenöl"), Line("Butter", market: "de2")], [German, other], [German, other, Swiss], "CH", Party(), prices, Today)!.Value!;
+
+        Assert.Equal((190m, null, ValueZone.Declare), (value.Sum, value.SlipOver, value.Zone));
     }
 
     [Fact]
@@ -166,8 +198,7 @@ public sealed class BorderCountTests : IDisposable
         var split = new ShoppingTogether(Now, [new ShoppingPart("a", []), new ShoppingPart("b", [])]);
         var chosen = new BorderTrip(["a", "c", "gone"], 1, Now.AddMinutes(-5));
 
-        Assert.Equal(["a"], BorderParty.Of(BorderTrip.None, null, people).PersonIds);
-        Assert.Equal(["b"], BorderParty.Of(BorderTrip.None, null, people, "b").PersonIds);
+        Assert.Equal(["a", "b", "c"], BorderParty.Of(BorderTrip.None, null, people).PersonIds);
         Assert.Equal((1, 1), (BorderParty.Of(BorderTrip.None, null, []).Count, BorderParty.Of(BorderTrip.None, null, []).Grown));
         Assert.Equal(["a", "b"], BorderParty.Of(chosen, split, people).PersonIds);
         var later = BorderParty.Of(chosen with { ChosenAt = Now.AddMinutes(1) }, split, people);
@@ -192,7 +223,7 @@ public sealed class BorderCountTests : IDisposable
     {
         foreach (var home in BorderRules.Default.Homes.Values)
         {
-            Assert.All([home.Source, home.ValueSource, .. home.Slips.Values.Select(s => s.Source)], s => Assert.Equal("https", s.Scheme));
+            Assert.All([home.Source, home.ValueSource, home.Rate.Source, .. home.Slips.Values.Select(s => s.Source)], s => Assert.Equal("https", s.Scheme));
             Assert.All(home.Groups, g => Assert.True(g.PerPerson > 0 && g.Duty > 0));
         }
     }

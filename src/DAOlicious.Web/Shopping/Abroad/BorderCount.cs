@@ -15,23 +15,19 @@ public sealed record BorderParty(IReadOnlyList<string> PersonIds, int Others, in
 
     /// <summary>
     /// The people in the shop: those of a running "shopping together" unless someone chose later,
-    /// else the last choice, else the person at this device (or the household's first adult), so a
-    /// limit is never shown too high. Opening the shared list at home does not make anyone a traveller.
+    /// else the last choice, else the household. Opening the shared list at home does not make
+    /// anyone a traveller, and neither choice touches who eats ("Today for").
     /// </summary>
-    public static BorderParty Of(BorderTrip trip, ShoppingTogether? together, IReadOnlyList<PersonProfile> people, string? me = null)
+    public static BorderParty Of(BorderTrip trip, ShoppingTogether? together, IReadOnlyList<PersonProfile> people)
     {
         ArgumentNullException.ThrowIfNull(trip);
         ArgumentNullException.ThrowIfNull(people);
-        HashSet<string> ids = [.. trip.Persons];
+        HashSet<string> ids = trip.ChosenAt is null ? [.. PersonProfile.Everyone(people).Select(p => p.Id)] : [.. trip.Persons];
         var others = trip.Others;
         if (together is not null && !(trip.ChosenAt > together.StartedAt))
         {
             ids = [.. together.Parts.Select(p => p.PersonId)];
             others = 0;
-        }
-        else if (trip.ChosenAt is null && (people.FirstOrDefault(p => p.Id == me) ?? people.FirstOrDefault(p => p.AgeGroup == AgeGroup.Adult)) is { } alone)
-        {
-            ids = [alone.Id];
         }
 
         var known = people.Where(p => ids.Contains(p.Id)).ToList();
@@ -56,19 +52,35 @@ public sealed record AllowanceUse(AllowanceGroup Group, decimal Amount, decimal 
     public bool Close => Amount > 0 && Amount * 4 >= Limit * 3;
 }
 
-/// <summary>How far the receipt of one market is from the export slip.</summary>
-/// <param name="Rule">The rule of the market's country.</param>
-/// <param name="Sum">Estimated receipt from the prices paid there; null when too few are known.</param>
-public sealed record SlipDistance(ExportSlipRule Rule, decimal? Sum)
+/// <summary>What the price of a trip means at the border.</summary>
+public enum ValueZone
 {
-    /// <summary>The estimate is above the limit.</summary>
-    public bool Reached => Sum > Rule.Over;
+    /// <summary>Below every limit.</summary>
+    Plain = 0,
 
-    /// <summary>Worth a place on the list: at least half of the limit is in the basket.</summary>
-    public bool Close => Sum * 2 >= Rule.Over;
+    /// <summary>The receipt is high enough for the export slip.</summary>
+    Slip = 1,
 
-    /// <summary>What is missing; null when the receipt cannot be estimated or is high enough.</summary>
-    public decimal? Missing => Sum is { } sum && !Reached ? Rule.Over - sum : null;
+    /// <summary>The goods are worth more than the travellers may bring without VAT: declare them.</summary>
+    Declare = 2,
+}
+
+/// <summary>What the list costs abroad, from the prices paid there, against the two limits on money.</summary>
+/// <param name="Sum">Sum of the known prices, in euros with the shop's VAT.</param>
+/// <param name="Unpriced">Items without a price there; the real sum is higher.</param>
+/// <param name="SlipOver">The export slip's limit; null without a rule or with more than one receipt.</param>
+/// <param name="FreeUpTo">The value limit of everyone who comes along, as a price in the shop (converted, VAT added).</param>
+/// <param name="FreeAtHome">The same limit in the home currency.</param>
+public sealed record BorderValue(decimal Sum, int Unpriced, decimal? SlipOver, decimal FreeUpTo, decimal FreeAtHome)
+{
+    /// <summary>Where the sum lies; the higher limit wins.</summary>
+    public ValueZone Zone => Sum > FreeUpTo ? ValueZone.Declare : Sum > SlipOver ? ValueZone.Slip : ValueZone.Plain;
+
+    /// <summary>Right end of the scale: a little more than the highest of sum and limit.</summary>
+    private decimal End => Math.Max(Sum, FreeUpTo) * 1.1m;
+
+    /// <summary>Place of an amount on the scale in percent.</summary>
+    public int At(decimal amount) => (int)Math.Clamp(amount * 100 / End, 0, 100);
 }
 
 /// <summary>
@@ -77,8 +89,9 @@ public sealed record SlipDistance(ExportSlipRule Rule, decimal? Sum)
 /// </summary>
 /// <param name="Rules">Rules of the household's country.</param>
 /// <param name="Uses">Every allowance in the order of the rules.</param>
-/// <param name="Slip">Distance to the export slip; null when the country has no rule (any more).</param>
-public sealed record BorderCount(HomeRules Rules, IReadOnlyList<AllowanceUse> Uses, SlipDistance? Slip)
+/// <param name="Slip">The export slip rule of the shop's country; null when there is none (any more).</param>
+/// <param name="Value">What it costs; null when no price paid there is known.</param>
+public sealed record BorderCount(HomeRules Rules, IReadOnlyList<AllowanceUse> Uses, ExportSlipRule? Slip, BorderValue? Value)
 {
     /// <summary>
     /// Counts the list, or null when nothing is bought abroad: the trip's current market is at home
@@ -116,16 +129,15 @@ public sealed record BorderCount(HomeRules Rules, IReadOnlyList<AllowanceUse> Us
             return null;
         }
 
-        // One receipt means one market: the current one, or the only one abroad with lines.
-        var shop = current;
-        if (!Abroad(current, home))
-        {
-            shop = bought.Select(b => b.Market!).DistinctBy(m => m.Id).ToList() is [var only] ? only : null;
-        }
-
-        return new BorderCount(rules, Count(rules, [.. bought.Select(b => b.Entry)], party), shop is null
-            ? null
-            : SlipAt(rules, shop, [.. bought.Where(b => b.Market!.Id == shop.Id).Select(b => b.Entry)], prices, today));
+        // One receipt means one market: with lines for several there is no single distance to the slip.
+        var shops = bought.Select(b => b.Market!).DefaultIfEmpty(current!).DistinctBy(m => m.Id).ToList();
+        var slip = MarketCountry.Of(shops[0]) is { } country && rules.Slips.TryGetValue(country, out var rule) && rule.Holds(today) ? rule : null;
+        var costs = shops.ConvertAll(shop => CostAt(shop, bought.Where(b => b.Market!.Id == shop.Id).Select(b => b.Entry), prices));
+        var free = rules.ValueLimit * party.Count;
+        var value = new BorderValue(
+            costs.Sum(c => c.Sum), costs.Sum(c => c.Unpriced), shops.Count == 1 ? slip?.Over : null,
+            free / rules.Rate.Euro * (1 + ((slip?.Vat ?? 0) / 100)), free);
+        return new BorderCount(rules, Count(rules, [.. bought.Select(b => b.Entry)], party), slip, value.Sum > 0 ? value : null);
     }
 
     private static bool Abroad(Market? market, string home) =>
@@ -153,15 +165,9 @@ public sealed record BorderCount(HomeRules Rules, IReadOnlyList<AllowanceUse> Us
     private static decimal? SizeOf(ShoppingEntry entry) =>
         (PackSize.OfLine(entry.Amount, entry.Unit) ?? PackSize.InName(entry.Name)) is { Unit: not PackSize.Pieces } size ? size.Amount : null;
 
-    private static SlipDistance? SlipAt(
-        HomeRules rules, Market shop, List<ShoppingEntry> entries, IReadOnlyDictionary<string, IReadOnlyList<PaidPrice>> prices, DateOnly today)
+    /// <summary>Only prices paid at this market: another one's may be in another currency.</summary>
+    private static ShoppingCost CostAt(Market shop, IEnumerable<ShoppingEntry> entries, IReadOnlyDictionary<string, IReadOnlyList<PaidPrice>> prices)
     {
-        if (MarketCountry.Of(shop) is not { } country || !rules.Slips.TryGetValue(country, out var rule) || !rule.Holds(today))
-        {
-            return null;
-        }
-
-        // Only prices paid at this market: another one's may be in another currency.
         var paidHere = new Dictionary<string, PaidPrice>(StringComparer.Ordinal);
         foreach (var (item, paid) in prices)
         {
@@ -171,7 +177,6 @@ public sealed record BorderCount(HomeRules Rules, IReadOnlyList<AllowanceUse> Us
             }
         }
 
-        var cost = ShoppingCost.Of(entries.Select(e => e with { Basic = false }), paidHere);
-        return new SlipDistance(rule, cost.Estimable ? cost.Sum : null);
+        return ShoppingCost.Of(entries.Select(e => e with { Basic = false }), paidHere);
     }
 }

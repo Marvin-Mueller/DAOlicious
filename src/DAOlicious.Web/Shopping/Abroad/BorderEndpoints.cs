@@ -1,4 +1,4 @@
-using DAOlicious.Web.Profiles;
+using DAOlicious.Domain;
 
 namespace DAOlicious.Web.Shopping.Abroad;
 
@@ -17,12 +17,11 @@ public static class BorderEndpoints
     /// <summary>Maps the posts.</summary>
     public static IEndpointRouteBuilder MapBorderEndpoints(this IEndpointRouteBuilder app)
     {
-        _ = app.MapPost(PartyPath, (IFormCollection form, BorderTripStore trips, ProfileStore people, TimeProvider time) =>
+        _ = app.MapPost(PartyPath, (IFormCollection form, BorderView border, BorderTripStore trips, TimeProvider time) =>
         {
-            var known = people.GetAll().Select(p => p.Id).ToHashSet(StringComparer.Ordinal);
-            var step = form["step"].ToString() switch { "plus" => 1, "minus" => -1, _ => 0 };
-            _ = int.TryParse(form["others"], out var others);
-            trips.Choose(form["person"].OfType<string>().Where(known.Contains), Math.Clamp(others, 0, BorderTripStore.MaxOthers) + step, time.GetUtcNow());
+            var party = border.Party;
+            var guests = form["guests"].ToString() switch { "plus" => 1, "minus" => -1, _ => 0 };
+            trips.Choose(Toggle(party.PersonIds, form["person"], border.People), party.Others + guests, time.GetUtcNow());
             return Results.LocalRedirect(ShoppingEndpoints.PagePath);
         });
 
@@ -33,5 +32,18 @@ public static class BorderEndpoints
         });
 
         return app;
+    }
+
+    /// <summary>The travellers after a tap on a person; the last one stays, someone has to drive.</summary>
+    private static IReadOnlyList<string> Toggle(IReadOnlyList<string> chosen, string? tapped, IReadOnlyList<PersonProfile> people)
+    {
+        if (tapped is null || !people.Any(p => p.Id == tapped))
+        {
+            return chosen;
+        }
+
+        return chosen.Contains(tapped, StringComparer.Ordinal) && chosen.Count > 1
+            ? [.. chosen.Where(id => id != tapped)]
+            : [.. chosen.Append(tapped)];
     }
 }

@@ -69,5 +69,9 @@
   "nut": { "icon": "acorn" },
   "fish": { "icon": "fish" },
   "sprout": { "icon": "plant" },
+  "cow": { "icon": "cow" },
+  "drop": { "icon": "drop" },
+  "wine": { "icon": "wine" },
+  "martini": { "icon": "martini" },
   "grip": { "icon": "dots-six-vertical" }
 }

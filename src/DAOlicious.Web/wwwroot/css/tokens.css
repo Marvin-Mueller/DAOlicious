@@ -294,6 +294,9 @@
     --color-warn-dot:  light-dark(#B87A0A, #D9A13E);
     --color-stop:      light-dark(#A33A26, #F29A86);
     --color-stop-bg:   light-dark(#F8E4DF, #33190F);
+    /* Money at the border (css/shop-abroad.css): the VAT comes back, or duty is due. Bars and icons only (>= 3:1), apart from the verdict tones. */
+    --color-gain:      light-dark(#0E7C66, #45C4A5);
+    --color-duty:      light-dark(#C2571A, #F0935A);
     --color-stop-dot:  light-dark(#C4553D, #E0705A);
     --map-tiles-filter: none; /* OSM tiles as they are */
 }

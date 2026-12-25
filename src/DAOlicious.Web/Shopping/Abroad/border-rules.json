@@ -12,6 +12,7 @@
       "valueSource": "https://www.bazg.admin.ch/de/wertfreigrenze-mehrwertsteuer-einreise-150-franken",
       "currency": "CHF",
       "valueLimit": 150,
+      "rate": { "euro": 0.9249, "on": "2026-12-24", "source": "https://www.ecb.europa.eu/stats/shared/pdf/eurofxref.pdf" },
       "groups": [
         {
           "key": "meat", "perPerson": 1, "unit": "kg", "duty": 17,
@@ -43,7 +44,7 @@
       ],
       "slips": {
         "DE": {
-          "over": 50, "symbol": "€", "until": "2028-12-31",
+          "over": 50, "symbol": "€", "until": "2028-12-31", "vat": 7,
           "source": "https://www.zoll.de/DE/Privatpersonen/Reisen/Reisen-nach-Deutschland-aus-einem-nicht-eu-Staat/Zoll-und-Steuern/Tax-free-einkaufen/tax-free-einkaufen_node.html"
         }
       }

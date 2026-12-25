@@ -19,16 +19,17 @@ nowhere. The app knows the list, the people, the markets and the prices, so it c
 - Runtime only counts what is stored: no network, no scraping of shops (`docs/product/rejected.md`).
 
 ## Fit in the flow
-On the shopping list, under the trip's market: one slim row with a small ring per limit the list comes near
-(three quarters of an allowance, half of the export slip's limit), nothing while all are far away. A tap opens
-who comes along and a bar per limit; all rules, the links and "stop showing" are folded below. The "⋯" menu opens the
+On the shopping list, under the trip's market: the price on a slim scale with two marks (the export slip's limit and the
+value limit of everyone along), as soon as one price paid there is known, and a small ring per allowance the list
+comes near (three quarters). A tap opens who comes along and a bar per allowance; all rules, the links and "stop showing" are folded below. The "⋯" menu opens the
 same sheet at any time. No new page.
 
 ## Stages
 | Stage | What | State |
 |---|---|---|
-| 1 | Allowances (Switzerland) and distance to the German export slip on the shopping list, who comes along | this PR |
+| 1 | Allowances (Switzerland) and the price against the two limits on money on the shopping list, who comes along | this PR |
 | 2 | Euro and francs kept apart | open |
+| 2b | Several purchases in a day: one total, each receipt above the slip's limit | open |
 | 3 | Export slips with deadline: open, stamped, redeemed | open |
 | 4 | What to stock up on, how much and when | open |
 | 5 | Is the trip worth it, holidays abroad, cold chain | open |
@@ -44,17 +45,35 @@ same sheet at any time. No new page.
 - **Who comes along:** the people of a running [shopping together](../features/shopping-together.md)
   are in the shop, so they count. Opening the list at home does not make anyone a traveller. Everyone
   else (children, people without a profile) is one tap in the sheet, remembered for the next trip.
-  Without a choice it is the person at the device alone, so a limit is never shown too high. Children and people
+  Without a choice it is the household. The people are picked like in "Today for", but the choice is kept apart:
+  who eats does not have to travel. Children and people
   without a profile add no alcohol. Age 13 to 16 cannot be told from adults, the label says "from age 17".
 - Whether *quantities* may be pooled is not stated officially (the value limit may not be
   transferred), so the sum is what everyone carries together, not a promise.
-- **Slip:** only prices paid at that market count, because another market's may be in another
-  currency. With fewer than half of the items priced no distance is shown.
+- **Price:** the sum of all markets abroad, from prices paid at that very market, because another one's may
+  be in another currency. Items without a price are named, the real sum is higher.
+- **Pictures first:** the row holds only the sum, the scale and symbols (meat, butter, oil, slip, people); a reached limit changes
+  its symbol too, so colour is never the only sign. Words stand in the sheet and for screen readers.
+- **Three zones**, each with a symbol and a colour that is no verdict colour: below the slip's limit; above it (more than
+  50 euros on one receipt, exactly 50 is not enough); above the value limit. That one is CHF 150 a day per
+  person along, children too, after deducting the foreign VAT the receipt shows; above it Swiss VAT is due on
+  the whole value. The app compares with a dated ECB rate and the reduced German rate of 7 %: goods at 19 %
+  are worth less net, so it warns early rather than late. A single item above CHF 150 is always taxed, that is not shown.
+  The rate is a fixed value in the rules file: refresh it with every check of the rules.
+- With several markets abroad the value counts together and the slip's mark goes, because each receipt stands alone (stage 2b).
 
 ### 2. Currencies
 `PaidPrice` gets a currency, from the receipt or the market's country. Sums, comparisons between
-markets, "cheaper elsewhere" and the budget then never add euros to francs. The value limit of
-CHF 150 can be counted only after this stage.
+markets, "cheaper elsewhere" and the budget then never add euros to francs.
+
+### 2b. Several purchases in a day
+- **One total for the day** over all shops: value and quantities. Receipts scanned that day count with their real
+  amounts, the open list with estimates. It starts again the next day.
+- **Each shop its own small bar** towards the slip's limit, on the existing shopping round.
+- When one shop stays just below and another has plenty, one suggestion which open items could move, taken over
+  with one tap: only items the other shop is known to have, never against a usual market or a product
+  chosen by hand.
+- When both limits cannot be met, say what is cheaper only if the numbers are known well enough, else show both.
 
 ### 3. Export slips
 The app cannot learn from customs what became of a slip.

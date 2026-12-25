@@ -54,7 +54,7 @@ public sealed class BorderPageTests : IDisposable
         _list.ChooseTrip(German.Id);
         var page = await client.GetStringAsync(Page);
         Assert.Contains(Row, page, StringComparison.Ordinal);
-        Assert.Contains("Fleisch +0,5 kg", System.Net.WebUtility.HtmlDecode(page), StringComparison.Ordinal);
+        Assert.Contains("+0,5 kg", System.Net.WebUtility.HtmlDecode(page), StringComparison.Ordinal);
         Assert.Contains("1,5 von 1 kg", page, StringComparison.Ordinal);
     }
 
@@ -63,12 +63,43 @@ public sealed class BorderPageTests : IDisposable
     {
         var client = _factory.CreateClient();
         _list.ChooseTrip(German.Id);
-        using var party = await client.PostFormAsync(ShoppingEndpoints.PagePath, BorderEndpoints.PartyPath, [new("others", "2"), new("step", "plus")]);
+        _trips.Choose([], 2, DateTimeOffset.UtcNow);
+        using var party = await client.PostFormAsync(ShoppingEndpoints.PagePath, BorderEndpoints.PartyPath, [new("guests", "plus")]);
 
         var page = await client.GetStringAsync(Page);
         Assert.DoesNotContain(Row, page, StringComparison.Ordinal);
         Assert.Contains("1,5 von 3 kg", page, StringComparison.Ordinal);
         Assert.Contains("popovertarget=\"shop-abroad\" data-more-then", page, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task ATapOnAPerson_ChangesWhoComesAlong_ButTheLastOneStays()
+    {
+        var client = _factory.CreateClient();
+        _list.ChooseTrip(German.Id);
+        var people = _factory.Services.GetRequiredService<ProfileStore>().GetAll();
+        _trips.Choose([.. people.Select(p => p.Id)], 0, DateTimeOffset.UtcNow);
+
+        foreach (var person in people)
+        {
+            using var tap = await client.PostFormAsync(ShoppingEndpoints.PagePath, BorderEndpoints.PartyPath, [new("person", person.Id)]);
+        }
+
+        Assert.Equal([people[^1].Id], _trips.Get().Persons);
+    }
+
+    [Fact]
+    public async Task ThePrice_StandsApart_WithItsCurrency()
+    {
+        var client = _factory.CreateClient();
+        _list.ChooseTrip(German.Id);
+        _ = _list.AddOwn("Olivenöl");
+        _ = _factory.Services.GetRequiredService<ShoppingPriceStore>().Note([("Olivenöl", "60")], German.Name, DateTimeOffset.UtcNow);
+
+        var page = System.Net.WebUtility.HtmlDecode(await client.GetStringAsync(Page));
+        Assert.Contains("mind. 60,00 €", page, StringComparison.Ordinal);
+        Assert.Contains("data-zone=\"slip\"", page, StringComparison.Ordinal);
+        Assert.DoesNotContain("ca. 60,00 für", page, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -97,6 +128,7 @@ public sealed class BorderPageTests : IDisposable
                 _ = services.RemoveAll<ShoppingListStore>().AddSingleton(list);
                 _ = services.RemoveAll<ShoppingShareStore>().AddSingleton(new ShoppingShareStore(Path.Combine(dir, "shopping-share.json"), TimeProvider.System));
                 _ = services.RemoveAll<MarketStore>().AddSingleton(markets);
+                _ = services.RemoveAll<ShoppingPriceStore>().AddSingleton(new ShoppingPriceStore(Path.Combine(dir, "shopping-prices.json")));
                 _ = services.RemoveAll<BorderTripStore>().AddSingleton(trips);
             });
         }
