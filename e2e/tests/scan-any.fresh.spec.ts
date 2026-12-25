@@ -1,6 +1,6 @@
 import { test, expect, expectNoHorizontalScroll } from './fixtures';
 import { withClipboard } from './clipboard';
-import { showRecipeQr, withBarcodes, withCamera } from './camera';
+import { showChecks, showPage, showRecipeQr, withBarcodes, withCamera } from './camera';
 
 // One entry for anything (ADR 0095). Runs in the second household of scripts/e2e.sh, whose ingest
 // answers with e2e/fixtures/generated-draft.json: every photo is "surely a recipe". The camera is
@@ -80,7 +80,7 @@ test('Scan: a barcode in the picture gets a frame and its answer without a tap, 
   await page.goto('/scan');
   const view = page.locator('[data-scan-view]');
   await expect(view).toBeVisible();
-  const hint = view.getByText('Strichcode näher halten');
+  const hint = view.getByText('Näher ran und ruhig halten');
   await expect(hint).toHaveCount(0);
   await expect(hint).toBeVisible({ timeout: 10_000 });
 
@@ -90,6 +90,24 @@ test('Scan: a barcode in the picture gets a frame and its answer without a tap, 
   await expect(hint).toHaveCount(0);
   await expect(page).toHaveURL(/\/shopping\?scan=2000000000015/);
   await expect(page.getByRole('heading', { name: 'Tomatensauce Demo' })).toBeVisible();
+});
+
+test('Scan: a page held still is photographed by itself, a cloth is not', { tag: '@ingest' }, async ({ page }) => {
+  test.setTimeout(120_000);
+  await withCamera(page);
+  await page.goto('/scan');
+  const view = page.locator('[data-scan-view]');
+  await expect(view).toBeVisible();
+  await showChecks(page);
+  await page.waitForTimeout(3500);
+  await expect(view).not.toHaveAttribute('data-steady', '');
+  await expect(page).toHaveURL(/\/scan$/);
+
+  await showPage(page);
+  await expect(view).toHaveAttribute('data-steady', '', { timeout: 10_000 });
+  await expect(page).toHaveURL(/\/import\/draft\//, { timeout: 60_000 });
+  await page.locator('button[name="Form.Action"][value="discard"]').click();
+  await expect(page).not.toHaveURL(/\/import\/draft\//);
 });
 
 for (const path of ['/scan', '/import']) {

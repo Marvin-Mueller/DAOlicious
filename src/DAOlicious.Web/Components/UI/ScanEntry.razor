@@ -5,13 +5,14 @@
    clipboard, photos and files, and a field for words. js/pages/paste-preview.js shows what was
    pasted before it is added; without JavaScript the file button and the field do the work. *@
 <div class="scan-any__entry" data-scan-sheet data-scan-any="@(Recipe ? "recipe" : "")" data-page-script="@Assets["js/pages/scanner.js"]">
-    <div class="scan-any__start" data-scan-start>
+    <div class="scan-any__start" data-scan-start data-page-script="@Assets["js/pages/scan-calm.js"]">
         @if (Reading.Enabled || !Recipe)
         {
             <ScanCamera Label="@T["Recognise.Camera"]" Hint="@CameraHint" Class="scan-view--any">
                 @if (Reading.Enabled)
                 {
-                    <button type="button" class="scan-view__shutter" data-scan-shutter aria-label="@T["Recognise.Shutter"]"></button>
+                    <button type="button" class="scan-view__shutter" data-scan-shutter aria-label="@T["Recognise.Shutter"]"
+                            data-page-script="@Assets["js/pages/auto-shutter.js"]"></button>
                 }
             </ScanCamera>
             @if (Reading.Enabled && Kinds is not null)
@@ -82,5 +83,5 @@
     [Parameter, EditorRequired] public RenderFragment Words { get; set; } = default!;
 
     // Shown only after a few seconds, for whom the picture alone does not say what to do.
-    private string CameraHint => Recipe ? T["Recognise.Hint.Recipe"] : Reading.Enabled ? T["Recognise.Hint"] : T["Scan.Hint"];
+    private string CameraHint => Reading.Enabled ? T["Recognise.Hint"] : T["Scan.Hint"];
 }

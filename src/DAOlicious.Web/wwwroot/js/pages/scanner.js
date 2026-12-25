@@ -256,6 +256,7 @@
                 const hits = await detect(video, Boolean(anywhere));
                 // Stopped while this frame was read (another product was tapped): its code comes too late.
                 if (mine !== generation) return;
+                if (hits.length) window.dao.codeSeenAt = performance.now(); // js/pages/auto-shutter.js waits
                 const bars = hits.find(h => !h.qr);
                 const code = codeOf(bars);
                 const link = hits.find(h => h.qr && /^https?:\/\/\S+$/i.test(h.text));

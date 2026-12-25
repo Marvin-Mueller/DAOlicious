@@ -4,7 +4,7 @@
 <div class="scan-view @Class" data-scan-view hidden>
     <video class="scan-view__video" muted playsinline aria-label="@Label"></video>
     @ChildContent
-    <p class="scan-view__hint" role="status" data-scan-hint data-text="@Hint"></p>
+    <p class="scan-view__hint" role="status" data-scan-hint data-text="@Hint" data-text-steady="@T["Recognise.Steady"]"></p>
     <span class="scan-view__found" data-scan-found hidden aria-hidden="true"><Icon Name="check" /></span>
     <span class="visually-hidden" role="status" data-scan-seen data-text="@T["Scan.Seen"]"></span>
     <button type="button" class="icon-btn scan-view__torch" data-scan-torch hidden aria-pressed="false"

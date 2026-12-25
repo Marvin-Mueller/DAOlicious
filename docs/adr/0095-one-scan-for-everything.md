@@ -71,6 +71,14 @@ there. So one tap leads to a page with all three, the camera already running.
 13. **A QR code with a link is a pasted link.** It is shown first (item 7), never opened. Packages carry
    QR codes with advertising, so a barcode in the picture wins, and a QR code counts only after about
    a second without one. On `/import` barcodes are ignored and QR codes read.
+14. **A page held still is photographed by itself.** The phone looks at the running picture about three times a
+   second (`js/pages/scan-calm.js`, about 20 ms a look, nothing is sent) for rows of letters. When they stay still
+   for 0.6 seconds, a ring fills around the shutter for 0.9 more, then `js/pages/auto-shutter.js` presses it.
+   Moving away stops it, a code in the picture goes first, the same page is not taken twice, and after six
+   photos in ten minutes only the tap is left. Tried on real photos (textures, food, faces, animals, rooms), on
+   drawn tables, cloths and tiles, and on drawn pages, blurred, tilted and dim: no such scene fired, printed and
+   handwritten pages at reading distance did. Food, plates and the front of a package do not start it: without writing the phone cannot
+   tell them from a table, so they keep the tap. A page that keeps the camera open cancels `dao:still` and takes the photo its own way.
 
 ## Consequences
 - The photo stays a day in the scan folder, for the correction. `DraftCleanup` then deletes it, at

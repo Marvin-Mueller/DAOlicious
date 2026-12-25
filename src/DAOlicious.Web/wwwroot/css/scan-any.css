@@ -77,6 +77,23 @@ body:has(.allergy-card--full) .scan-btn { display: none; }
     cursor: pointer;
     transition: scale var(--dur-fast) var(--ease);
 }
+/* Held still: the ring fills, then the photo is taken (js/pages/auto-shutter.js). */
+@property --shutter-ring { syntax: "<percentage>"; inherits: false; initial-value: 0%; }
+.scan-view__shutter::after {
+    content: "";
+    position: absolute;
+    inset: calc(-1 * var(--space-4));
+    border-radius: 50%;
+    opacity: 0;
+    /* A dark track, so the ring also shows on white paper. */
+    background: conic-gradient(var(--color-on-media) var(--shutter-ring), color-mix(in srgb, var(--color-media) 70%, transparent) 0);
+    mask: radial-gradient(farthest-side, transparent calc(100% - 7px), black calc(100% - 6px));
+}
+.scan-view[data-steady] .scan-view__shutter::after {
+    --shutter-ring: 100%;
+    opacity: 1;
+    transition: --shutter-ring var(--dur-hold) linear;
+}
 .scan-view__shutter:active { scale: 0.92; }
 .scan-view__shutter:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 3px; }
 .scan-any__ways { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(9.5rem, 100%), 1fr)); gap: var(--space-3); }

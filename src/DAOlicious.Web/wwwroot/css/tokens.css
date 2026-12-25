@@ -136,6 +136,7 @@
     --ease-liquid: linear(0, 0.009, 0.035 2.1%, 0.141, 0.281 6.7%, 0.723 12.9%, 0.938 16.7%, 1.017, 1.077, 1.121 24%, 1.149 27.3%, 1.159, 1.15 34.2%, 1.12 38.4%, 1.017 51.1%, 0.991, 0.977 60.6%, 0.974 65.7%, 0.988 77.5%, 1);
     --dur-liquid: 550ms;  /* a floating control changing shape or springing back */
     --dur-tick: 1s;        /* a countdown ring follows the clock one second at a time */
+    --dur-hold: 900ms;     /* holding the camera still until it takes the photo: a wait, so kept with reduced motion */
     --dur-dice: 1.2s;      /* the dice rolling on the week plan (css/eggs.css) */
     --dur-bloom: 1.4s;     /* the logo's petals opening */
     --dur-egg: 2.6s;       /* the basket crossing the screen */
