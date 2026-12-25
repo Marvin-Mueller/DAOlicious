@@ -119,4 +119,11 @@ public sealed record IntoleranceSettings(
 
     /// <summary>Default: both axes active, ingredients assumed to be fresh.</summary>
     public static readonly IntoleranceSettings Default = new(true, true, true);
+
+    /// <summary>Nothing avoided: where a new person starts. The finer switches stand as in <see cref="Default"/>.</summary>
+    public static readonly IntoleranceSettings Unrestricted = Default with { HistamineActive = false, LactoseActive = false };
+
+    /// <summary>Whether anything is set that can speak against a food; what the person tolerates only lifts a load.</summary>
+    public bool HasRestrictions =>
+        HistamineActive || LactoseActive || EffectiveAvoid != FoodTraits.None || NotTolerated is { Count: > 0 };
 }

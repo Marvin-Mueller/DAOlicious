@@ -122,6 +122,15 @@ public static class ProfileEndpoints
                 TracesToo = Switches(form, avoid, Components.UI.TraitText.Traceable, Components.UI.TraceFields.Field),
                 CookedFine = Switches(form, avoid, Components.UI.TraitText.HeatLabile, Components.UI.CookedFineFields.Field),
             };
+            if (IsChecked(form, Components.Pages.PersonSettings.AskedKey)
+                && !IsChecked(form, Components.Pages.PersonSettings.UnrestrictedKey)
+                && !settings.HasRestrictions)
+            {
+                return Results.LocalRedirect(Components.Pages.PersonSettings.AskAgainUrl(
+                    form["name"].ToString(),
+                    IsChecked(form, Components.Pages.PersonSettings.TodayKey) ? SafeReturnUrl(form["returnUrl"].ToString()) : null));
+            }
+
             // Person and household membership change in one step under the household's gate
             // (ADR 0027), so nobody sees a new person whose household switch is not applied yet.
             PersonProfile saved;

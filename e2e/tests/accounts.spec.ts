@@ -95,7 +95,10 @@ test('Set up, invite, sign out and sign in again with passkeys', async ({ page, 
   // First a new person of your own, which then gets deleted: your access must stay in reach.
   await page.locator('#access-person').selectOption('neu');
   await page.locator('form[action="/account/person"] button[type="submit"]').click();
-  await expect(page).toHaveURL(/\/profile\/person\/[^/?]+\?person=1/);
+  await expect(page).toHaveURL(/\/profile\/person\/[^/?]+\?welcome=1/);
+  // Nothing is preset for them: the welcome asks what they avoid.
+  await expect(page.locator('.notice--info')).toContainText('Willkommen');
+  await expect(page.getByTestId('person-row-intolerances')).toContainText('Keine');
   await expect(page.locator('#zugang form[action="/account/sign-out"]')).toBeVisible();
   await page.locator('form[action="/profile/delete"] button').click();
   await expect(page).toHaveURL(/\/profile\?deleted=1/);

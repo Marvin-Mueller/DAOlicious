@@ -86,10 +86,6 @@ else
     /// <summary>The person's overview.</summary>
     internal static string Url(string personId) => $"{PersonUrl(personId)}/foods";
 
-    /// <summary>Whether anything is set that could speak against a food.</summary>
-    internal static bool IsUseful(IntoleranceSettings settings) =>
-        settings.HistamineActive || settings.LactoseActive || settings.EffectiveAvoid != FoodTraits.None || settings.NotTolerated is { Count: > 0 };
-
     private static string PersonUrl(string personId) => $"/profile/person/{Uri.EscapeDataString(personId)}";
 
     protected override void OnParametersSet()

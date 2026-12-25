@@ -59,17 +59,27 @@ else
             <input type="hidden" name="@TodayKey" value="true" />
             <input type="hidden" name="returnUrl" value="@BackLink" />
         }
-        @Fields(_person?.Name ?? "", _person?.Settings ?? IntoleranceSettings.Default, _person?.Dislikes ?? [])
+        @Fields(_person?.Name ?? (Unanswered ? TypedName : null) ?? "", _person?.Settings ?? IntoleranceSettings.Unrestricted, _person?.Dislikes ?? [])
         <div class="person-form__footer">
-            <button type="submit" class="btn btn--primary">@(IsNew ? T["People.Add"] : T["Common.Save"])</button>
+            <button type="submit" class="btn btn--primary" data-asks-restrictions="@IsNew">@(IsNew ? T["People.Add"] : T["Common.Save"])</button>
         </div>
+        @if (IsNew)
+        {
+            @* Nothing chosen is either true or forgotten, and forgotten would rate everything green: ask once.
+               Below the button, so a double tap on "Person hinzufügen" never lands on the answer. *@
+            <input type="hidden" name="@AskedKey" value="true" />
+            <div class="person-form__ask" data-no-restrictions hidden="@(!Unanswered)">
+                <Notice Kind="warn">@T["People.Unrestricted.Ask"]</Notice>
+                <button type="submit" name="@UnrestrictedKey" value="true" class="btn btn--secondary">@T["People.Summary.None"]</button>
+            </div>
+        }
     </form>
     @if (_person is not null)
     {
         @* Background to what they avoid (ADR 0041), after the form so a tap never drops unsaved
            changes; from the saved settings. *@
         <ArticleLinks Topics="@DAOlicious.Web.Articles.ArticleTopics.ForSettings([_person.Settings])" Class="person-form__articles" />
-        @if (FoodOverviewPage.IsUseful(_person.Settings))
+        @if (_person.Settings.HasRestrictions)
         {
             <a href="@FoodOverviewPage.Url(_person.Id)" class="row row--compact person-form__card" data-tour="person-foods">
                 <span class="row__body"><span class="row__title">@T["Foods.Title", _person.Name]</span></span>
@@ -104,6 +114,23 @@ else
 
     /// <summary>Query key and form field: the new person joins "Today for" and the reader goes back there.</summary>
     internal const string TodayKey = "today";
+
+    /// <summary>Form field of the "add" page: a person without any restriction needs the answer <see cref="UnrestrictedKey"/>.</summary>
+    internal const string AskedKey = "restrictionsAsked";
+
+    /// <summary>The button "Keine Einschränkungen" of the "add" page.</summary>
+    internal const string UnrestrictedKey = "unrestricted";
+
+    /// <summary>The add page again, with the question open: a save without script that chose nothing.</summary>
+    internal static string AskAgainUrl(string name, string? todayReturnUrl) =>
+        $"/profile/person/new?empty=1&typed={Uri.EscapeDataString(name)}"
+        + (todayReturnUrl is null ? "" : $"&{TodayKey}=1&returnUrl={Uri.EscapeDataString(todayReturnUrl)}");
+
+    [SupplyParameterFromQuery(Name = "empty")] private string? EmptyParam { get; set; }
+
+    [SupplyParameterFromQuery(Name = "typed")] private string? TypedName { get; set; }
+
+    private bool Unanswered => IsNew && EmptyParam == "1";
 
     [SupplyParameterFromQuery(Name = TodayKey)] private string? TodayParam { get; set; }
 
@@ -181,7 +208,7 @@ else
     /// nor the sheet to open counts, or setting a photo on a page opened with <c>?sheet=</c> would drop what was typed.
     /// </summary>
     private string FormKey() => Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Json.JsonSerializer.SerializeToUtf8Bytes(
-        new { Person = _person is null ? null : _person with { Photo = null }, _inHousehold, _lastInHousehold, T.Language.Code })))[..16];
+        new { Person = _person is null ? null : _person with { Photo = null }, _inHousehold, _lastInHousehold, Unanswered, T.Language.Code })))[..16];
 
     // Labels describe the person ("hat Histaminintoleranz"), not what the app does with it.
     // Fine-tuning options belong to their intolerance and only show while it is switched on.
