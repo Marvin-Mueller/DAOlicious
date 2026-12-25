@@ -14,6 +14,9 @@ primary_region = "fra"
   # Read only while a single household uses the app; a second one switches them off by itself.
   Daolicious__Ingest__HouseholdOnlyPortals__0 = "Migusto"
   Daolicious__Ingest__HouseholdOnlyPortals__1 = "Swissmilk"
+  # The chains' logos, for this private installation only: remove before anybody else can sign
+  # up (docs/features/market-logos.md).
+  Daolicious__MarketLogosPath = "/app/data/market-logos"
 
 [http_service]
   internal_port = 8080

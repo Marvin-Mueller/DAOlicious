@@ -64,6 +64,7 @@ The verdict itself, which every feature below builds on: [How a verdict is made]
 - [pantry.md](pantry.md): "At home" as the list's third state
 - [restock.md](restock.md): restocking the basics
 - [learned-walk.md](learned-walk.md): the list learns the way through each store
+- [market-logos.md](market-logos.md): logos of the chains, and when they must be switched off
 - [in-store.md](in-store.md): the list opens by itself when the app is opened in a saved market
 - [multi-market-trip.md](multi-market-trip.md): one trip, several markets
 - [shopping-together.md](shopping-together.md): splitting the trip on the live list

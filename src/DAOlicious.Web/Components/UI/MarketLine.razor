@@ -1,12 +1,27 @@
 @using DAOlicious.Web.Shopping
 @inject AudienceResolver Audiences
-@* What a market says in one line: its short name; while it is shut a small
+@inject MarketLogos Logos
+@* What a market says in one line: its chain's logo, else its short name; while it is shut a small
    no-entry sign before it and when it opens again, unless that is not certain. Open says nothing. *@
-@if (_closed)
+@if (_logo is not null)
+{
+    @* Two markets of a chain need their names beside the same logo. *@
+    <span class="market-logo @(_closed ? "market-logo--shut" : null)">
+        <img class="market-logo__img @(_logo.Plate ? "market-logo__img--plate" : null)" src="@_logo.Url" alt="@(_name == MarketChains.Name(Market.Chain) ? _name : "")" width="@Width(_logo)" height="@LogoHeight" />
+        @if (_closed)
+        {
+            <span class="market-line__shut" aria-hidden="true"></span>
+        }
+    </span>
+}
+else if (_closed)
 {
     <span class="market-line__shut" aria-hidden="true"></span>
 }
-<span class="market-line__name">@MarketChains.ShortName(Market, Household)</span>
+@if (_logo is null || _name != MarketChains.Name(Market.Chain))
+{
+    <span class="market-line__name">@_name</span>
+}
 @if (_closed)
 {
     @if (!Short && OpensText(T, _status) is { } opens)
@@ -28,11 +43,20 @@
 
     private OpeningStatus _status = new(OpeningState.Unknown);
     private bool _closed;
+    private MarketLogo? _logo;
+    private string _name = "";
+
+    // The size before the style sheet's; only the ratio counts.
+    private const int LogoHeight = 24;
+
+    private static int Width(MarketLogo logo) => (int)Math.Round(LogoHeight * logo.Ratio);
 
     /// <inheritdoc />
     protected override void OnParametersSet()
     {
         _status = OpeningStatus.Of(Market, Audiences.LocalNow());
+        _logo = Logos.Of(Market);
+        _name = MarketChains.ShortName(Market, Household);
         _closed = _status.State is OpeningState.Opens or OpeningState.Closed;
     }
 

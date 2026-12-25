@@ -1,3 +1,7 @@
+using System.Text.RegularExpressions;
+using DAOlicious.Web.Shopping;
+using Microsoft.AspNetCore.Hosting;
+
 namespace DAOlicious.Web.Tests;
 
 /// <summary>The trip choice on the shopping page itself (markets from <see cref="MarketStoreTests.SampleJson"/>).</summary>
@@ -44,6 +48,32 @@ public sealed partial class MarketEndpointsTests
             return html[from..html.IndexOf("</summary>", from, StringComparison.Ordinal)];
         }
     }
+
+    [Fact]
+    public async Task WithLogos_TheLineShowsTheChainsLogo_AndServesIt()
+    {
+        var logos = Directory.CreateDirectory(Path.Combine(_dir, "market-logos")).FullName;
+        await File.WriteAllTextAsync(Path.Combine(logos, "migros.svg"), """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 10"/>""");
+        await File.WriteAllTextAsync(_markets.MarketsPath, MarketStoreTests.SampleJson);
+        _markets.ToggleFavourite("node/1");
+        _markets.ToggleFavourite("way/2");
+        Assert.DoesNotContain("market-logo__img", await PageAsync("/shopping"), StringComparison.Ordinal); // no setting
+
+        await using var factory = _factory.WithWebHostBuilder(b => b.UseSetting(MarketLogos.PathKey, logos));
+        using var client = factory.CreateClient();
+        var html = await client.GetStringAsync(new Uri("/shopping", UriKind.Relative));
+
+        var logo = LogoTag().Match(html);
+        Assert.Contains("alt=\"Migros\"", logo.Value, StringComparison.Ordinal);
+        Assert.Contains("width=\"96\"", logo.Value, StringComparison.Ordinal);
+        Assert.Contains("<span class=\"market-line__name\">Coop</span>", html, StringComparison.Ordinal); // no file: its name
+        using var file = await client.GetAsync(new Uri(logo.Groups[1].Value, UriKind.Relative));
+        Assert.Equal("image/svg+xml", file.Content.Headers.ContentType?.MediaType);
+        Assert.True(file.Headers.CacheControl?.Private);
+    }
+
+    [GeneratedRegex("<img class=\"market-logo__img ?\" src=\"([^\"]+)\"[^>]*>")]
+    private static partial Regex LogoTag();
 
     [Fact]
     public async Task ATile_GoesThereAndNeverEndsTheTrip_WithoutAMarketEndsAllStops()
