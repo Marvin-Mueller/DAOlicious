@@ -51,9 +51,12 @@ public sealed class ScanKeepTests : IDisposable
     private void Ingest(string scan, string stock = """{"v":1,"read":[],"foods":[]}""") => _importer.OnExtract = folder =>
     {
         var kind = Path.Combine(folder, "kind.txt");
-        var (file, content) = !File.Exists(kind) ? ("draft.json", """{"title":"Suppe","ingredients":["1 Karotte"],"instructions":[]}""")
-            : File.ReadAllText(kind) == "scan" ? ("scan.json", scan)
-            : ("stock.json", stock);
+        var (file, content) = (File.Exists(kind) ? File.ReadAllText(kind) : "") switch
+        {
+            "scan" => ("scan.json", scan),
+            "stock" => ("stock.json", stock),
+            _ => ("draft.json", """{"title":"Suppe","ingredients":["1 Karotte"],"instructions":[]}"""),
+        };
         File.WriteAllText(Path.Combine(folder, file), content);
     };
 
@@ -82,7 +85,7 @@ public sealed class ScanKeepTests : IDisposable
     }
 
     private async Task<JsonElement> StateAsync(string id) =>
-        JsonDocument.Parse(await _client.GetStringAsync(new Uri($"/scan/{id}/state", UriKind.Relative))).RootElement;
+        JsonElement.Parse(await _client.GetStringAsync(new Uri($"/scan/{id}/state", UriKind.Relative)));
 
     [Fact]
     public async Task FurtherPage_JoinsTheRecipeBeforeIt_WhichIsReadAgain()
@@ -156,7 +159,7 @@ public sealed class ScanKeepTests : IDisposable
             Assert.Equal(StockAdd.Taken, await Drafts.AddStockPhotoAsync(id, new DraftFile("a.jpg", "image/jpeg", photo), CancellationToken.None));
         }
 
-        var answer = JsonDocument.Parse(await (await PostPhotoAsync($"/scan/{id}/photos")).Content.ReadAsStringAsync()).RootElement;
+        var answer = JsonElement.Parse(await (await PostPhotoAsync($"/scan/{id}/photos")).Content.ReadAsStringAsync());
         Assert.True(answer.GetProperty("full").GetBoolean());
         Assert.Equal(DraftStore.MaxStockPhotos, Drafts.StockPhotos(id));
     }
@@ -166,6 +169,6 @@ public sealed class ScanKeepTests : IDisposable
     {
         const string id = "0123456789abcdef0123456789abcdef";
         Assert.Equal("gone", (await StateAsync(id)).GetProperty("phase").GetString());
-        Assert.Equal("gone", JsonDocument.Parse(await (await PostPhotoAsync($"/scan/{id}/photos")).Content.ReadAsStringAsync()).RootElement.GetProperty("phase").GetString());
+        Assert.Equal("gone", JsonElement.Parse(await (await PostPhotoAsync($"/scan/{id}/photos")).Content.ReadAsStringAsync()).GetProperty("phase").GetString());
     }
 }

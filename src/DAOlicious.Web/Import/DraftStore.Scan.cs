@@ -25,7 +25,7 @@ public enum ScanKind
     Food = 5,
 
     /// <summary>The food stores of a home: an open fridge, cupboard or shelf (ADR 0098).</summary>
-    Stock = 7,
+    Stock = 6,
 }
 
 /// <summary>A plain food the photo may show.</summary>
@@ -162,6 +162,9 @@ public sealed partial class DraftStore
     /// <summary>The reader the photo was handed to last, or null.</summary>
     public ScanTarget? ScanTargetOf(string id) =>
         IsScan(id) && ReadPlateFile<ScanTarget>(id, ScanTargetFile) is { } target && IsValidId(target.DraftId) ? target : null;
+
+    /// <summary>Forgets the reader, before the next one is queued.</summary>
+    public void ClearScanTarget(string id) => File.Delete(Path.Combine(FolderOf(id), ScanTargetFile));
 
     /// <summary>Remembers the reader the photo was handed to.</summary>
     public void SetScanTarget(string id, ScanTarget target) =>

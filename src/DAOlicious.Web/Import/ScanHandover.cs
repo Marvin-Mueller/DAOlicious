@@ -36,6 +36,8 @@ public static class ScanHandover
             return null;
         }
 
+        // A quick worker would else see the reader before it and drop this draft as superseded.
+        drafts.ClearScanTarget(id);
         var target = new ScanTarget(kind, draft, enqueue(JobOf(kind), draft).Id);
         drafts.SetScanTarget(id, target);
         return target;

@@ -114,14 +114,22 @@ public static class ScanKeepEndpoints
 #pragma warning disable CA1308 // A name for the script, not a comparison.
         var name = phase.ToString().ToLowerInvariant();
 #pragma warning restore CA1308
-        var title = phase == ScanPhase.Ready && kind == ScanKind.Recipe
-                && tools.Drafts.ScanTargetOf(id) is { } target && tools.Drafts.Read(target.DraftId)?.Title is { Length: > 0 } recipe ? recipe
-            : kind is { } known ? tools.Texts[TitleKey(known)] : tools.Texts[phase == ScanPhase.Ask ? "Recognise.What" : "Recognise.Working"];
+        var title = (kind, phase) switch
+        {
+            (ScanKind.Recipe, ScanPhase.Ready) => RecipeTitle(id, tools.Drafts) ?? tools.Texts.Text(TitleOf(ScanKind.Recipe)),
+            ({ } known, _) => tools.Texts.Text(TitleOf(known)),
+            (null, ScanPhase.Ask) => tools.Texts["Recognise.What"],
+            _ => tools.Texts["Recognise.Working"],
+        };
         return phase == ScanPhase.Stock
             ? new State(name, title, href, tools.Stock.Of(id, tools.Drafts).Count, IsBusy(id, tools.Drafts, tools.Jobs),
                 tools.Drafts.StockPhotos(id) >= DraftStore.MaxStockPhotos)
             : new State(name, title, href);
     }
+
+    /// <summary>What the read recipe is called, so two of them can be told apart in the rows.</summary>
+    private static string? RecipeTitle(string id, DraftStore drafts) =>
+        drafts.ScanTargetOf(id) is { } target && drafts.Read(target.DraftId)?.Title is { Length: > 0 } title ? title : null;
 
     /// <summary>True while photos of a walk are read.</summary>
     public static bool IsBusy(string id, DraftStore drafts, IImportJobScheduler jobs)
@@ -131,15 +139,15 @@ public static class ScanKeepEndpoints
         return drafts.StockJob(id) is { } last && jobs.Find(last) is { IsFinished: false };
     }
 
-    /// <summary>Locale key of a kind's name.</summary>
-    public static string TitleKey(ScanKind kind) => kind switch
+    /// <summary>A kind's name.</summary>
+    public static TextRef TitleOf(ScanKind kind) => kind switch
     {
-        ScanKind.Recipe => "Recognise.Recipe",
-        ScanKind.Menu => "EatingOut.Tab.Menu",
-        ScanKind.Meal => "Menu.Review.Dish",
-        ScanKind.Package => "Recognise.Package",
-        ScanKind.Food => "Recognise.Food",
-        ScanKind.Stock => "Stock.Title",
-        ScanKind.Other or _ => "Recognise.What",
+        ScanKind.Recipe => new TextRef("Recognise.Recipe"),
+        ScanKind.Menu => new TextRef("EatingOut.Tab.Menu"),
+        ScanKind.Meal => new TextRef("Menu.Review.Dish"),
+        ScanKind.Package => new TextRef("Recognise.Package"),
+        ScanKind.Food => new TextRef("Recognise.Food"),
+        ScanKind.Stock => new TextRef("Stock.Title"),
+        ScanKind.Other or _ => new TextRef("Recognise.What"),
     };
 }

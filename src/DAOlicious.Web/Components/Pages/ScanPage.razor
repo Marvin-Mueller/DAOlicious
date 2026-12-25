@@ -201,7 +201,7 @@ else
         _ => T["Recognise.Nothing"],
     };
 
-    private string NameOf(ScanKind kind) => T[ScanKeepEndpoints.TitleKey(kind)];
+    private string NameOf(ScanKind kind) => T.Text(ScanKeepEndpoints.TitleOf(kind));
 
     private static string IconOf(ScanKind kind) => kind switch
     {

@@ -41,31 +41,28 @@ public sealed record ScanProgress(ScanPhase Phase, ScanKind? Kind, string? Href)
     {
         ArgumentNullException.ThrowIfNull(drafts);
         ArgumentNullException.ThrowIfNull(jobs);
-        if (id is null || !drafts.IsScan(id))
+        return id switch
         {
-            return new(ScanPhase.Gone, null, null);
-        }
+            null => new(ScanPhase.Gone, null, null),
+            _ when !drafts.IsScan(id) => new(ScanPhase.Gone, null, null),
+            _ when drafts.IsStock(id) => new(ScanPhase.Stock, ScanKind.Stock, ScanEndpoints.PageHref(id)),
+            _ when drafts.ScanJoined(id) is { } first => new(ScanPhase.Joined, null, ScanEndpoints.PageHref(first)),
+            _ => OfOne(id, recognising, drafts, jobs),
+        };
+    }
 
-        if (drafts.IsStock(id))
-        {
-            return new(ScanPhase.Stock, ScanKind.Stock, ScanEndpoints.PageHref(id));
-        }
-
-        if (drafts.ScanJoined(id) is { } first)
-        {
-            return new(ScanPhase.Joined, null, ScanEndpoints.PageHref(first));
-        }
-
+    private static ScanProgress OfOne(string id, Guid? recognising, DraftStore drafts, IImportJobScheduler jobs)
+    {
         var target = drafts.ScanTargetOf(id);
         var kind = target?.Kind ?? drafts.ScanOf(id)?.Kind;
-        if ((target?.JobId ?? recognising) is { } job && jobs.Find(job) is { IsFinished: false })
+        var waiting = (target?.JobId ?? recognising) is { } job && jobs.Find(job) is { IsFinished: false };
+        return (waiting, target) switch
         {
-            return new(target is null ? ScanPhase.Working : ScanPhase.Reading, kind, null);
-        }
-
-        return target is not null && ScanHandover.CheckPage(drafts, target) is { } page
-            ? new(ScanPhase.Ready, kind, page)
-            : new(ScanPhase.Ask, kind, ScanEndpoints.PageHref(id));
+            (true, null) => new(ScanPhase.Working, kind, null),
+            (true, _) => new(ScanPhase.Reading, kind, null),
+            (_, { } read) when ScanHandover.CheckPage(drafts, read) is { } page => new(ScanPhase.Ready, kind, page),
+            _ => new(ScanPhase.Ask, kind, ScanEndpoints.PageHref(id)),
+        };
     }
 }
 
