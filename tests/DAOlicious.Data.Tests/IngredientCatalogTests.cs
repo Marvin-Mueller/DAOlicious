@@ -131,12 +131,13 @@ public sealed class IngredientCatalogTests
     }
 
     [Fact]
-    public void Advice_SubstituteStillProblematic_IsRedWithoutSubstitute()
+    public void Advice_SubstituteStillUncertain_OffersNoneAndNamesTheCondition()
     {
         // Lactose-free cream is still "uncertain" on the histamine list.
         var advice = IngredientCatalog.AdviceFor(IngredientCatalog.Find(Index, "sahne")!, Histamine);
 
-        Assert.Equal(Verdict.Red, advice.Verdict);
+        Assert.Equal(Verdict.Yellow, advice.Verdict);
+        Assert.Equal([FoodCondition.Uncertain], advice.Conditions);
         Assert.Null(advice.Substitution);
         Assert.True(advice.Concerns!.Histamine);
     }
