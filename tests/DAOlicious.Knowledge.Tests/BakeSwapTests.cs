@@ -311,6 +311,15 @@ public class BakeSwapTests
     [InlineData("Glutenfreies Mehl für Brot oder Christbrot")]
     [InlineData("Glutenfreies Mehl für Brot oder Osterbrot")]
     [InlineData("Glutenfreies Mehl für Klosterbrot oder Brötchen")]
+    [InlineData("Glutenfreies Mehl für Weihnachts-Brot oder Brötchen")]
+    [InlineData("Glutenfreies Mehl für Brot oder Weihnachts-Brot")]
+    [InlineData("Glutenfreies Mehl für Weihnachts-Brote oder Brötchen")]
+    [InlineData("Glutenfreies Mehl für Brot oder Weihnachts-Brote")]
+    [InlineData("Glutenfreies Mehl für Christ-Brot oder Brötchen")]
+    [InlineData("Glutenfreies Mehl für Brot oder Christ-Brote")]
+    [InlineData("Glutenfreies Mehl für Oster-Brot oder Brötchen")]
+    [InlineData("Glutenfreies Mehl für Brot oder Oster-Brote")]
+    [InlineData("Glutenfreies Mehl für Brot oder Christbrote")]
     public void GlutenFreeFlourForAFestiveBread_StaysGlutenFree(string ingredient) =>
         Assert.False(Kb.LookupProfile(ingredient, ingredient)?.Contains.HasFlag(FoodTraits.Gluten) ?? true);
 
@@ -318,6 +327,10 @@ public class BakeSwapTests
     [InlineData("Mehl für Weihnachtsbrot oder Brötchen")]
     [InlineData("Mehl für Brot oder Weihnachtsbrot")]
     [InlineData("Mehl für Brot oder Osterbrot")]
+    [InlineData("Mehl für Weihnachts-Brot oder Brötchen")]
+    [InlineData("Mehl für Brot oder Weihnachts-Brote")]
+    [InlineData("Mehl für Christ-Brot oder Brötchen")]
+    [InlineData("Mehl für Brot oder Oster-Brot")]
     public void FlourForAFestiveBread_IsNoChoice(string ingredient) =>
         Assert.DoesNotContain(Kb.FindAll(ingredient, ingredient, CookingContext.Any), s => s.Note == KnowledgeBase.EitherOrNote);
 

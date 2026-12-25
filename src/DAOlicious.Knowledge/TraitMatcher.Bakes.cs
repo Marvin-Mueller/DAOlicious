@@ -168,6 +168,7 @@ public sealed partial class TraitMatcher
     private static readonly HashSet<string> BreadsFromDough =
     [
         "brot", "klosterbrot", "weihnachtsbrot", "christbrot", "osterbrot", "fladenbrot", "magenbrot",
+        "weihnachts brot", "weihnachts brote", "christ brot", "christ brote", "oster brot", "oster brote",
         "broetchen", "broetli", "buerli", "semmel", "schrippe", "weggen", "gipfeli", "croissant", "zopf", "brezel", "baguette", "parisette", "ciabatta", "focaccia", "grissini",
         "tortilla", "pita", "naan", "flammkuchen", "gebaeck", "backwaren", "muffin", "waffel", "keks", "guetzli",
         "lebkuchen", "pfefferkuchen",
