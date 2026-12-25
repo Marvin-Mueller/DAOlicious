@@ -1,3 +1,4 @@
+using System.Globalization;
 using DAOlicious.Web.Profiles;
 
 namespace DAOlicious.Web.Shopping;
@@ -22,7 +23,7 @@ public static class ShoppingPriceEndpoints
         _ = Receipts.ReceiptUploadEndpoints.MapReceiptUploadEndpoints(app);
 
         _ = app.MapPost(Path, (IFormCollection form, ShoppingListStore list, MarketStore markets, ShoppingPriceStore prices,
-            Receipts.ReceiptAliasStore aliases, ShoppingProductStore products, Import.DraftStore drafts, AudienceResolver audiences, TimeProvider time) =>
+            Receipts.ReceiptAliasStore aliases, ShoppingProductStore products, BoughtProductStore boughtProducts, Import.DraftStore drafts, AudienceResolver audiences, TimeProvider time) =>
         {
             var names = form["name"];
             var amounts = form["price"];
@@ -32,6 +33,7 @@ public static class ShoppingPriceEndpoints
             // From the receipt check (/shopping/receipt): the market and date the person confirmed there.
             var fromReceipt = form.ContainsKey(Receipts.ReceiptCheck.Marker);
             IReadOnlyList<(string Item, string Product)> kept = [];
+            IReadOnlyList<(string Item, string Product)> printed = [];
             if (fromReceipt)
             {
                 // A read photo or PDF is not kept once its prices are saved (ADR 0030, privacy).
@@ -41,13 +43,16 @@ public static class ShoppingPriceEndpoints
                 var lines = form["line"];
                 var packs = form["pack"];
                 // Lines the person ticked "keep as our product" for; saved with the market below.
-                kept = Receipts.ReceiptCheck.Kept(
-                    [.. typed.Select((row, i) => (row.Item1, i < lines.Count ? lines[i] : null, i < sources.Count ? sources[i] : null))],
-                    form["keep"]);
+                IReadOnlyList<(string?, string?, string?)> rows =
+                    [.. typed.Select((row, i) => (row.Item1, i < lines.Count ? lines[i] : null, i < sources.Count ? sources[i] : null))];
+                kept = Receipts.ReceiptCheck.Kept(rows, form["keep"]);
                 var (picked, taught) = Receipts.ReceiptCheck.Picked(
                     [.. typed.Select((row, i) => (row.Item1, row.Item2, i < sources.Count ? sources[i] : null, i < packs.Count ? packs[i] : null))]);
                 typed = picked;
                 _ = aliases.Remember(taught, now);
+                // A row whose price was cleared is no purchase of that item.
+                printed = Receipts.ReceiptCheck.Kept(rows, picked
+                    .Select((row, i) => PaidPrice.TryParse(row.Amount, out _) ? i.ToString(CultureInfo.InvariantCulture) : null));
             }
 
             var market = fromReceipt
@@ -59,6 +64,10 @@ public static class ShoppingPriceEndpoints
             if (fromReceipt && Receipts.ReceiptCheck.Day(form["date"], audiences.Today()) is { } day)
             {
                 list.NoteBought(typed.Where(t => PaidPrice.TryParse(t.Item2, out _)).Select(t => t.Item1), day);
+                foreach (var (item, product) in printed)
+                {
+                    _ = boughtProducts.Note(item, product, market, day, at);
+                }
             }
 
             foreach (var (item, product) in kept)

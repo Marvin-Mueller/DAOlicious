@@ -41,6 +41,15 @@ public sealed class CheckedProductStore(HouseholdFolder household)
         }
     }
 
+    /// <summary>The barcodes checked at or after <paramref name="from"/>.</summary>
+    public IReadOnlyList<string> Since(DateTimeOffset from)
+    {
+        lock (_gate)
+        {
+            return [.. Load().Where(p => p.At >= from).Select(p => p.Barcode)];
+        }
+    }
+
     /// <summary>Remembers a check; a barcode checked before moves to the front. Anything but a barcode is ignored.</summary>
     public void Remember(string? barcode, DateTimeOffset at)
     {

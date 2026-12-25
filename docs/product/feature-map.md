@@ -185,6 +185,7 @@ other gaps).
 | Recipe from leftovers: when nothing uses the words, "Rezept daraus entwerfen" writes a draft with the AI (reviewed before saving, rated like any recipe, five a day, only with a Claude key) | ✅ | wish 28c, [features/leftovers.md](../features/leftovers.md) (amendment 28c), `generate_draft.py`, `LeftoverDraftEndpoints` |
 | Bring back a missed dish: a searched dish nothing suits for, or a red recipe, becomes a drafted version that suits; after cooking "What is still missing?" leads to the next one, earlier versions can be brought back | ✅ M | [features/bring-back.md](../features/bring-back.md), `bring_back.py`, `ComebackEndpoints` |
 | Our product learned from a receipt (switch on the receipt check, never over a hand-set product) | ✅ | wish 11c |
+| The usual market comes first, scanned own brands tell the market of a trip, a product bought twice in a row becomes ours | ✅ | [features/learned-market.md](../features/learned-market.md), `OwnBrands`, `TripLearning`, `bought-products.json` |
 | Receipt photo or PDF on the receipt page: PDFs from the chains' apps read without Claude, photos with one Claude call, checked on the same form, file deleted once read, folder when saved | ✅ | wish 11a stage 2, ADR 0030 amendment |
 | Share the shopping list: one share icon top right, sheet with "Share with app" (Web Share: WhatsApp & co.), "Copy text" and Bring! | ✅ M | |
 | Send the shopping list to Bring! (official deep link, token link) | ✅ M | stage 2 |

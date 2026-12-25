@@ -5,13 +5,14 @@ using DAOlicious.Web.Profiles;
 
 namespace DAOlicious.Web.Shopping;
 
-/// <summary>The product the household buys for an item, set by hand.</summary>
+/// <summary>The product the household buys for an item, set by hand or learned.</summary>
 /// <param name="Item">Merge key of the item name (<see cref="ShoppingList.KeyOf"/>).</param>
 /// <param name="Product">The product as the household calls it ("Valflora laktosefrei 1 l").</param>
 /// <param name="Market">Name of the market it is bought at; null = at any market.</param>
 /// <param name="At">When it was set.</param>
 /// <param name="Barcode">Barcode when the product was kept from a scan; null when typed.</param>
-public sealed record ItemProduct(string Item, string Product, string? Market, DateTimeOffset At, string? Barcode = null);
+/// <param name="Learned">Bought twice in a row and kept by the app; anything set by hand goes before it.</param>
+public sealed record ItemProduct(string Item, string Product, string? Market, DateTimeOffset At, string? Barcode = null, bool Learned = false);
 
 /// <summary>
 /// Which product the household buys per item and market, in <c>shopping-products.json</c> in the
@@ -33,6 +34,9 @@ public sealed class ShoppingProductStore(HouseholdFolder household)
 
     private readonly Lock _gate = household.Gate;
     private readonly JsonListFile<ItemProduct> _file = household.ListFile<ItemProduct>(FileName);
+
+    /// <summary>Told the item key and market when somebody takes a product away.</summary>
+    public Action<string, string?>? Removed { get; init; }
 
     /// <summary>Path of the JSON file.</summary>
     public string FilePath => _file.FilePath;
@@ -57,13 +61,15 @@ public sealed class ShoppingProductStore(HouseholdFolder household)
     /// <summary>
     /// Id of the favourite market item <paramref name="key"/> (merge key) is usually bought at:
     /// the market of its newest product, matched by the market's current name (48b,
-    /// docs/features/multi-market-trip.md point 2); null without one or when that market is not
-    /// among <paramref name="favourites"/>.
+    /// docs/features/multi-market-trip.md point 2); null without one, when that market is not
+    /// among <paramref name="favourites"/>, or when the item was learned at several markets: then none
+    /// is the usual one.
     /// </summary>
     public string? UsualMarketId(string key, IReadOnlyList<Market> favourites)
     {
         ArgumentNullException.ThrowIfNull(favourites);
         return All().TryGetValue(key, out var product) && product.Market is { } name
+            && !(product.Learned && LearnedElsewhere(product))
             ? favourites.FirstOrDefault(m => ShoppingPriceStore.SameMarket(m.Name, name))?.Id
             : null;
     }
@@ -103,6 +109,7 @@ public sealed class ShoppingProductStore(HouseholdFolder household)
                 }
 
                 _file.Save(all);
+                Removed?.Invoke(key, where);
                 return true;
             }
 
@@ -115,8 +122,8 @@ public sealed class ShoppingProductStore(HouseholdFolder household)
 
     /// <summary>
     /// Keeps a product the household confirmed on the receipt check: like
-    /// <see cref="Set"/>, but never over a product set before for that item at the same market
-    /// or at any market. Returns true when it was kept.
+    /// <see cref="Set"/>, but never over a product set by hand before for that item at the same
+    /// market or at any market; one the app learned gives way. Returns true when it was kept.
     /// </summary>
     public bool Learn(string? name, string? product, string? market, DateTimeOffset at)
     {
@@ -125,8 +132,41 @@ public sealed class ShoppingProductStore(HouseholdFolder household)
         lock (_gate)
         {
             return Clean(product).Length > 0
-                && !Load().Any(p => p.Item == key && (p.Market is null || ShoppingPriceStore.SameMarket(p.Market, where)))
+                && !Load().Any(p => p.Item == key && !p.Learned && (p.Market is null || ShoppingPriceStore.SameMarket(p.Market, where)))
                 && Set(name, product, market, at);
+        }
+    }
+
+    /// <summary>
+    /// Keeps a product bought twice in a row (<see cref="BoughtProductStore"/>). Never over one set by
+    /// hand for that item at the same market or at any market; a scanned product is not replaced by
+    /// the printed name of a receipt. Returns true when it was kept.
+    /// </summary>
+    public bool LearnRepeated(string? name, string product, string? market, DateTimeOffset at, string? barcode)
+    {
+        ArgumentNullException.ThrowIfNull(product);
+        var key = ShoppingList.KeyOf(name ?? "");
+        lock (_gate)
+        {
+            var all = Load();
+            var here = all.Find(p => p.Item == key && ShoppingPriceStore.SameMarket(p.Market, market));
+            if (here is { Learned: false } || all.Exists(p => p.Item == key && p is { Market: null, Learned: false })
+                || here?.Product == product || (here?.Barcode is not null && barcode is null)
+                || !Set(name, product, market, at, barcode))
+            {
+                return false;
+            }
+
+            _file.Save([.. Load().Select(p => p.Item == key && ShoppingPriceStore.SameMarket(p.Market, market) ? p with { Learned = true } : p)]);
+            return true;
+        }
+    }
+
+    private bool LearnedElsewhere(ItemProduct product)
+    {
+        lock (_gate)
+        {
+            return Load().Exists(p => p.Item == product.Item && !ShoppingPriceStore.SameMarket(p.Market, product.Market));
         }
     }
 
@@ -148,7 +188,7 @@ public sealed class ShoppingProductStore(HouseholdFolder household)
 
     private static ItemProduct Preferred(IEnumerable<ItemProduct> products, string? market)
     {
-        var newestFirst = products.OrderByDescending(p => p.At).ToList();
+        var newestFirst = products.OrderBy(p => p.Learned).ThenByDescending(p => p.At).ToList();
         if (string.IsNullOrWhiteSpace(market))
         {
             return newestFirst[0]; // no trip: the usual one, with where it is bought

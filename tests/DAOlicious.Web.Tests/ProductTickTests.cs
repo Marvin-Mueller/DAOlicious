@@ -18,6 +18,7 @@ public sealed class ProductTickTests : IDisposable
     private readonly MarketStore _markets;
     private readonly FakeProductQuery _products = new();
     private readonly TimeProvider _time = TimeProvider.System;
+    private readonly TripLearning _learning;
 
     public ProductTickTests()
     {
@@ -25,6 +26,9 @@ public sealed class ProductTickTests : IDisposable
         _list = new ShoppingListStore(Path.Combine(_dir, ShoppingListStore.FileName));
         _kept = new ShoppingProductStore(new HouseholdFolder(_dir));
         _markets = new MarketStore(Path.Combine(_dir, "markets.json"), Path.Combine(_dir, "market-favourites.json"));
+        var folder = new HouseholdFolder(_dir);
+        _learning = new TripLearning(_list, _markets, new MarketWalkOrderStore(Path.Combine(_dir, MarketWalkOrderStore.FileName)),
+            new CheckedProductStore(folder), new BoughtProductStore(folder, _kept), static () => new DateOnly(2026, 12, 7));
         _ = _list.AddOwn("Milch");
         _ = _list.AddOwn("Brot");
         _products.Add(new ProductReadModel(Barcode, "Valflora Vollmilch UHT", "Valflora", "1 l", ProductState.Ok,
@@ -35,7 +39,7 @@ public sealed class ProductTickTests : IDisposable
     public void Dispose() => _dir.Dispose();
 
     private string Tick(params (string Key, string Value)[] fields) =>
-        ProductEndpoints.Tick(new FormCollection(fields.ToDictionary(f => f.Key, f => new StringValues(f.Value))), _products, _list, _kept, _markets, _time);
+        ProductEndpoints.Tick(new FormCollection(fields.ToDictionary(f => f.Key, f => new StringValues(f.Value))), _products, _list, _kept, _markets, _time, _learning);
 
     private ShoppingLine LineOf(string name) => ShoppingList.Merge(_list.GetAll()).Single(l => l.Name == name);
 

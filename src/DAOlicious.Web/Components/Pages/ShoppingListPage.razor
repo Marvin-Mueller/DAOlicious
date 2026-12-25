@@ -231,7 +231,7 @@ else
         // Without favourites, the chains chosen on this device suggest where to shop.
         _suggested = MarketTrip.Suggested(favourites, Markets.Snapshot()?.Markets,
             MarketChains.Parse(HttpContext?.Request.Cookies[MarketChains.Cookie]), Audiences.LocalNow());
-        _markets = favourites.Count > 0 ? MarketTrip.Order(favourites, Audiences.LocalNow(), _lastMarket) : _suggested;
+        _markets = favourites.Count > 0 ? MarketTrip.Order(favourites, Audiences.LocalNow(), _lastMarket, WalkOrders.TripDays()) : _suggested;
         _trip = MarketTrip.Chosen(_markets, Store.TripMarketId());
         // At the chosen market the list follows the household's walk through it: set by hand or
         // learnt from the order of past ticks, line by line (ADR 0079).
