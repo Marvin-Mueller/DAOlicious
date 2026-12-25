@@ -411,8 +411,7 @@ test('Several markets: a second stop, a line moved there (also offline), "Jetzt 
   await expect(page.locator('.market-section')).toHaveCount(0);
   await expect(page.locator('.shop-item__name', { hasText: own })).toBeVisible();
 
-  // Clean up: end the trip stop by stop, tick the line off and remove the second favourite.
-  await afterPost(page, () => page.getByRole('button', { name: 'Ohne Markt' }).click());
+  // Clean up: end the whole trip, tick the line off and remove the second favourite.
   await afterPost(page, () => page.getByRole('button', { name: 'Ohne Markt' }).click());
   await expect(stops).toBeHidden();
   await tickLine(page, own);
@@ -556,7 +555,6 @@ test('Suggested market: free-from items go to the drugstore on the round', async
   await expect(page.locator('.shop-suggest')).toHaveCount(0);
 
   // Clean up: end the trip, tick the lines off and remove the second favourite.
-  await afterPost(page, () => page.getByRole('button', { name: 'Ohne Markt' }).click());
   await afterPost(page, () => page.getByRole('button', { name: 'Ohne Markt' }).click());
   for (const name of lines) {
     await tickLine(page, name);

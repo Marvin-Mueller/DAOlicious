@@ -1,6 +1,7 @@
 /* A market in one line (MarketLine): its name; while it is shut a no-entry sign and when it opens. */
 .market-line { display: flex; align-items: center; gap: var(--space-1); min-width: 0; min-height: var(--tap-min); }
 .market-line__name { min-width: 0; overflow: hidden; color: var(--color-text); font-weight: var(--weight-strong); text-overflow: ellipsis; white-space: nowrap; }
+.market-line__pick { color: var(--color-text-2); white-space: nowrap; }
 .market-line__opens, .market-line__more { flex: none; color: var(--color-text-2); font: var(--type-footnote); }
 .market-line__shut {
     display: grid;

@@ -2729,6 +2729,7 @@
   "InStore.Use": "Needs your location. It stays on the phone.",
   "InStore.Iphone": "Settings → Apps → Safari → Location: Allow",
   "Shopping.Trip.Title": "Where are you shopping?",
+  "Shopping.Trip.Pick": "Choose shop",
   "Shopping.Trip.Other": "Somewhere else?",
   "Shopping.Trip.Choose": "Shop here",
   "Shopping.Trip.Again": "Shop here again",

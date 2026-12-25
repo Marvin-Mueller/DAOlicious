@@ -1,7 +1,7 @@
 @using DAOlicious.Web.Shopping
 @inject AudienceResolver Audiences
 @* The market in the top line of the shopping list, behind the open count: the one chosen for this
-   trip ("+1" for further stops), or the household's first while none is. A tap unfolds the rest:
+   trip ("+1" for further stops), or "choose a shop" while none is. A tap unfolds the rest:
    the household's other markets to go to instead and, on a trip, the way there, the hours,
    notes, the next stops and the route. *@
 <section class="trip-market" aria-labelledby="trip-market-heading" data-tour="shop-market-card">
@@ -10,7 +10,14 @@
         <summary class="fold__summary" data-tour="shop-stops">
             @Count
             <span class="market-line">
-                <MarketLine Market="Market" Household="Household" />
+                @if (Chosen)
+                {
+                    <MarketLine Market="Market" Household="Household" />
+                }
+                else
+                {
+                    <span class="market-line__pick">@T["Shopping.Trip.Pick"]</span>
+                }
                 @if (Next.Count > 0)
                 {
                     <span class="market-line__more">+@Next.Count.ToString(T.Language.Culture)</span>
@@ -19,7 +26,7 @@
             <Icon Name="swap" />
         </summary>
         <div class="trip-market__body">
-            <MarketTiles Markets="Household" Chosen="@(Chosen ? Market : null)" OnTrip="@([.. Next.Select(m => m.Id)])" />
+            <MarketTiles Markets="Household" Chosen="@(Chosen ? Market : null)" />
             @if (Chosen)
             {
                 <div class="trip-place">

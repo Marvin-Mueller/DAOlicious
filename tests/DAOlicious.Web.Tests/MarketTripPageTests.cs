@@ -27,6 +27,45 @@ public sealed partial class MarketEndpointsTests
     }
 
     [Fact]
+    public async Task TheClosedLine_NamesAMarketOnlyWhenItIsChosen()
+    {
+        await File.WriteAllTextAsync(_markets.MarketsPath, MarketStoreTests.SampleJson);
+        _markets.ToggleFavourite("node/1");
+        Assert.Contains("Markt wählen", Line(await PageAsync("/shopping")), StringComparison.Ordinal);
+        Assert.DoesNotContain("Migros", Line(await PageAsync("/shopping")), StringComparison.Ordinal);
+
+        _list.ChooseTrip("node/1");
+        Assert.DoesNotContain("Markt wählen", Line(await PageAsync("/shopping")), StringComparison.Ordinal);
+        Assert.Contains("Migros", Line(await PageAsync("/shopping")), StringComparison.Ordinal);
+
+        static string Line(string html)
+        {
+            var from = html.IndexOf("trip-market__fold", StringComparison.Ordinal);
+            return html[from..html.IndexOf("</summary>", from, StringComparison.Ordinal)];
+        }
+    }
+
+    [Fact]
+    public async Task ATile_GoesThereAndNeverEndsTheTrip_WithoutAMarketEndsAllStops()
+    {
+        await File.WriteAllTextAsync(_markets.MarketsPath, MarketStoreTests.SampleJson);
+        _markets.ToggleFavourite("node/1");
+        _markets.ToggleFavourite("way/2");
+        var tile = new Dictionary<string, string> { ["id"] = "node/1", ["step"] = "now" };
+        _ = await PostAsync(Shopping.ShoppingEndpoints.TripPath, tile);
+        _ = await PostAsync(Shopping.ShoppingEndpoints.TripPath, tile); // from a page that was not refreshed yet
+        Assert.Equal(["node/1"], _list.TripMarketIds());
+
+        _list.AddTripStop("way/2");
+        tile["id"] = "way/2";
+        _ = await PostAsync(Shopping.ShoppingEndpoints.TripPath, tile);
+        Assert.Equal(["way/2", "node/1"], _list.TripMarketIds());
+
+        _ = await PostAsync(Shopping.ShoppingEndpoints.TripPath, new() { ["id"] = "" });
+        Assert.Empty(_list.TripMarketIds());
+    }
+
+    [Fact]
     public async Task WithoutFavourites_TheChosenChainSuggestsMarkets_AndATripMakesItAFavourite()
     {
         await File.WriteAllTextAsync(_markets.MarketsPath, MarketStoreTests.SampleJson);

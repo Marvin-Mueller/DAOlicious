@@ -54,7 +54,9 @@ public static partial class PublicHolidays
         var closedThen = rule.Success
             ? rule.Value.Contains("off", StringComparison.Ordinal) || rule.Value.Contains("closed", StringComparison.Ordinal)
             : market.Hours?.Any(h => h.Day == Sunday) != true;
-        return everywhere && closedThen ? HolidayEffect.Shut : HolidayEffect.Doubtful;
+        // On a day without usual hours it makes no difference whether this region keeps the holiday.
+        var closedAnyway = market.Hours?.Any(h => h.Day == ((int)date.DayOfWeek + 6) % 7) != true;
+        return closedThen && (everywhere || closedAnyway) ? HolidayEffect.Shut : HolidayEffect.Doubtful;
     }
 
     private static (bool Everywhere, bool Somewhere) On(Country country, DateTime date)
@@ -68,7 +70,9 @@ public static partial class PublicHolidays
         var repentance = date is { Month: 11, Day: >= 16 and <= 22, DayOfWeek: DayOfWeek.Wednesday };
         // The Thursday after the first Sunday of September in Geneva, the Monday after the third one in Vaud.
         var fast = date is { Month: 9, Day: >= 5 and <= 11, DayOfWeek: DayOfWeek.Thursday } or { Month: 9, Day: >= 16 and <= 22, DayOfWeek: DayOfWeek.Monday };
-        var swiss = (SwissEverywhere.Contains(day) || ascension, SwissSomewhere.Contains(day) || easterDays || corpusChristi || fast);
+        // The first Thursday of April in Glarus, a week later when that is in Holy Week.
+        var naefels = date is { Month: 4, Day: <= 14, DayOfWeek: DayOfWeek.Thursday };
+        var swiss = (SwissEverywhere.Contains(day) || ascension, SwissSomewhere.Contains(day) || easterDays || corpusChristi || fast || naefels);
         var german = (GermanEverywhere.Contains(day) || ascension || easterDays, GermanSomewhere.Contains(day) || corpusChristi || repentance);
         return country switch
         {

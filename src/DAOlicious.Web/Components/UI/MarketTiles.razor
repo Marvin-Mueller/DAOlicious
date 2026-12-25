@@ -9,8 +9,7 @@
     }
     @foreach (var market in Markets.Where(m => m.Id != Chosen?.Id).Take(MaxTiles))
     {
-        var stop = OnTrip.Contains(market.Id);
-        <form method="post" data-enhance data-close-fold action="@(stop ? ShoppingMarketEndpoints.StopPath : ShoppingEndpoints.TripPath)">
+        <form method="post" data-enhance data-close-fold action="@ShoppingEndpoints.TripPath">
             <AntiforgeryToken />
             <input type="hidden" name="id" value="@market.Id" />
             <button type="submit" name="step" value="now" class="market-tile market-line" title="@market.Name"><MarketLine Market="market" Household="Markets" Short /></button>
@@ -18,10 +17,10 @@
     }
     @if (Chosen is not null)
     {
-        @* The chosen market once more ends the trip there. *@
-        <form method="post" data-enhance data-close-fold data-trip-end action="@ShoppingEndpoints.TripPath">
+        @* Without an id the whole trip ends, later stops included. *@
+        <form method="post" data-enhance data-close-fold data-trip-end="@Chosen.Id" action="@ShoppingEndpoints.TripPath">
             <AntiforgeryToken />
-            <input type="hidden" name="id" value="@Chosen.Id" />
+            <input type="hidden" name="id" value="" />
             <button type="submit" class="market-tile"><Icon Name="x" />@T["Shopping.Trip.End"]</button>
         </form>
     }
@@ -38,7 +37,4 @@
 
     /// <summary>The market of this trip; null while none is chosen.</summary>
     [Parameter] public Market? Chosen { get; set; }
-
-    /// <summary>Ids of all stops of the trip: the tile of a later one moves on to it and keeps the others.</summary>
-    [Parameter] public IReadOnlyCollection<string> OnTrip { get; set; } = [];
 }

@@ -133,7 +133,7 @@
     // A tick shows that it was right to open the list, leaving at once that it was not.
     window.addEventListener('submit', e => {
         // Ended by hand, also a trip that was chosen by hand: not chosen again on this visit.
-        if (e.target.matches?.('form[data-trip-end]')) keep({ at: { id: new FormData(e.target).get('id'), time: Date.now() } });
+        if (e.target.matches?.('form[data-trip-end]')) keep({ at: { id: e.target.dataset.tripEnd, time: Date.now() } });
         if (!e.target.matches?.('form[action="/shopping/tick"]')) return;
         if (!e.target.querySelector('[aria-pressed="true"]')) { ticks++; keep({ ticked: Date.now() }); showAsk(); }
         if (!glance?.id) return;

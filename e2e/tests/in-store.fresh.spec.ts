@@ -119,9 +119,32 @@ test('The app loads itself again while it looks for its place: the list opens al
   await app.unroute('**/shopping/places');
   await app.reload();
   await expect(app).toHaveURL(/\/shopping$/);
+  expect(await app.evaluate(() => sessionStorage.getItem('dao-in-store-opening'))).toBeNull();
+});
+
+test('Without a signal: the stored places count, also those that were shut when they were stored', async ({ page, context }) => {
+  const known = await page.evaluate(async () => (await fetch('/shopping/places')).json() as Promise<{ markets: { shut: boolean }[] }>);
+  for (const market of known.markets) market.shut = true;
+  await page.evaluate(places => localStorage.setItem('dao-in-store', JSON.stringify({ on: true, places })), known);
+  await at(context, shop);
+  const app = await context.newPage();
+  await app.addInitScript(() => {
+    const usual = window.fetch;
+    window.fetch = (to, init) => to === '/shopping/places' ? Promise.reject(new TypeError('offline')) : usual(to, init);
+  });
   await app.goto('/');
-  await app.reload();
-  await stays(app, '/');
+  await expect(app).toHaveURL(/\/shopping$/);
+});
+
+test('Refused because others are shopping: the list opens and the next opening asks again', async ({ page, context }) => {
+  await at(context, shop);
+  await switchedOn(page);
+  let asked = 0;
+  await context.route('**/shopping/arrived', route => { asked++; return route.fulfill({ status: 409 }); });
+  for (const times of [1, 2]) {
+    await expect(await openApp(context)).toHaveURL(/\/shopping$/);
+    expect(asked).toBe(times);
+  }
 });
 
 test('Two shops next to each other: the list opens, the market is left to the person', async ({ page, context }) => {

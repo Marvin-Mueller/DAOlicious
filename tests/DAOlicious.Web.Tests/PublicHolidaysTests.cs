@@ -37,6 +37,9 @@ public sealed class PublicHolidaysTests
     [InlineData(Zurich, MoSa, "2026-09-10 10:00", OpeningState.Unknown, null)]
     [InlineData(Zurich, MoSa, "2026-09-21 10:00", OpeningState.Unknown, null)]
     [InlineData(Zurich, MoSa, "2026-09-14 10:00", OpeningState.OpenUntil, "2026-09-14 20:00")]
+    // A regional holiday on a day that is closed anyway changes nothing (Sunday, All Saints)
+    [InlineData(Zurich, MoSa, "2026-11-01 10:00", OpeningState.Opens, "2026-11-02 08:00")]
+    [InlineData(Zurich, "Mo-Sa 08:00-20:00; PH 10:00-16:00", "2026-11-01 10:00", OpeningState.Unknown, null)]
     // What the hours say about holidays counts
     [InlineData(German, "Mo-Su 08:00-20:00", "2026-12-25 10:00", OpeningState.Unknown, null)] // open on Sundays, as at a station
     [InlineData(German, "Mo-Su 08:00-20:00; PH off", "2026-12-25 10:00", OpeningState.Opens, "2026-12-27 08:00")]
