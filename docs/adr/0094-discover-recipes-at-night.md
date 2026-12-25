@@ -19,13 +19,15 @@ say counts, not only its robots.txt.
 | Betty Bossi | Private use only; copying and linking need prior written consent | no, only with that consent |
 | Chefkoch | Forbids automated reading and building own search services from it (clause 5.1) | no |
 | GuteKueche (.at, .ch) | Collections and links need written consent | no |
-| Migusto, Swissmilk | Terms could not be read or do not settle it | no |
+| Migusto (read 2026-12-25) | The legal notice of Migros it links to forbids crawlers and links for public, business and commercial purposes without written consent and does not mention private use. Migusto's own terms could not be opened. robots.txt allows recipe pages and the sitemap | only while a single household uses the app (the maintainer's decision, see 8) |
+| Swissmilk | Terms do not settle it | no |
 
-A portal joins `PORTALS` in `discover.py` only after its terms were read and this table has its row.
+A portal joins `PORTALS` in `discover.py` only after its terms were read and this table has its row
+(Migusto is the one exception, with the limit in the last column).
 
 ## Decision
 
-1. **A few pages a night.** At most six recipe pages, the portal's crawl delay (at least 10 s)
+1. **A few pages a night.** At most six recipe pages per portal, the portal's crawl delay (at least 10 s)
    between requests, no page twice. Newly published ones first, then a random draw.
    A page the portal refuses (401, 403) counts towards the six and is not asked for again
    either; two refusals in a row end the try.
@@ -45,8 +47,12 @@ A portal joins `PORTALS` in `discover.py` only after its terms were read and thi
    is made up for when it next wakes.
 7. **Off by default** (`Daolicious:Ingest:DiscoverRecipes`), on in `fly.toml`: whoever runs their
    own copy decides for themselves whether it visits a portal.
+8. **Portals for private use only** (`private_use_only` in `discover.py`): read when the
+   installation names them (`Daolicious:Ingest:HouseholdOnlyPortals`) and household one is the only
+   household. With a second household their finds are hidden at once and deleted by the next
+   search; nobody has to remember a switch.
 
 ## Consequences
 
-- One portal in German for now; titles stay German in every language.
+- Portals in German only for now; titles stay German in every language.
 - The terms can change: whoever adds a portal or hears of a change reads them again.

@@ -70,9 +70,9 @@ def _score(recipes: list[dict[str, Any]]) -> list[dict[str, Any]]:
     ]
 
 
-def _run(conn: sqlite3.Connection, web: Web, day: str = DAY) -> int:
+def _run(conn: sqlite3.Connection, web: Web, day: str = DAY, also: tuple[str, ...] = ()) -> int:
     net = Net(web.fetch, web.scrape, web.waits.append)
-    return discover(conn, day, net=net, score_many=_score)
+    return discover(conn, day, also=also, net=net, score_many=_score)
 
 
 @pytest.fixture
@@ -195,7 +195,7 @@ def test_a_portal_out_of_reach_leaves_the_day_open(conn):
     def offline(_url: str, _max_bytes: int) -> str:
         raise OSError("offline")
 
-    with pytest.raises(OSError, match="offline"):
+    with pytest.raises(module.PortalError, match="offline"):
         discover(conn, DAY, net=Net(offline, web.scrape, web.waits.append), score_many=_score)
 
     assert _run(conn, web) == 1
@@ -220,12 +220,12 @@ def test_the_program_says_what_it_did_or_what_failed(monkeypatch, tmp_path, caps
     monkeypatch.setattr(
         "sys.argv", ["discover", "--db", str(tmp_path / "recipes.db"), "--day", DAY]
     )
-    monkeypatch.setattr(module, "discover", lambda _conn, _day: 0)
+    monkeypatch.setattr(module, "discover", lambda _conn, _day, **_: 0)
     module.main()
-    assert capsys.readouterr().out == "Discovered: 0, pages read today: 0 of 6\n"
+    assert capsys.readouterr().out == "Discovered: 0, pages read today: Fooby 0 of 6\n"
 
     def fails(error: Exception) -> Any:
-        def run(_conn: sqlite3.Connection, _day: str) -> int:
+        def run(_conn: sqlite3.Connection, _day: str, **_: Any) -> int:
             raise error
 
         return run
@@ -239,7 +239,7 @@ def test_the_program_says_what_it_did_or_what_failed(monkeypatch, tmp_path, caps
         monkeypatch.setattr(module, "discover", fails(error))
         with pytest.raises(SystemExit) as stopped:
             module.main()
-        assert stopped.value.code == f"The search ended early: {error!r}"
+        assert stopped.value.code == f"The search ended early: {error}"
 
 
 def test_a_forbidden_sitemap_is_not_read(conn):
@@ -376,3 +376,80 @@ def test_a_second_run_of_the_day_says_that_it_is_one(monkeypatch, tmp_path, caps
     module.main()
 
     assert capsys.readouterr().out.splitlines()[0] == "Already searched today"
+
+
+def test_the_second_try_with_nothing_left_after_refusals_fails_too(conn):
+    web = _refuse(Web(1, 2), 1, 2)
+
+    for _ in range(2):
+        with pytest.raises(module.PortalError, match="no recipe page"):
+            _run(conn, web)
+
+    assert len(web.scraped) == 2
+
+
+def test_new_recipes_not_asked_for_after_refusals_stay_first(conn):
+    _run(conn, Web(*range(1, 40)))
+    everything = range(1, 47)
+    _run(conn, _refuse(Web(*everything), 45, 44), "2026-12-25")
+
+    later = Web(*everything)
+    _run(conn, later, "2026-12-26")
+
+    assert later.scraped[:4] == [_url(n) for n in (43, 42, 41, 40)]
+
+
+def _migusto(number: int) -> str:
+    return f"https://migusto.migros.ch/de/rezepte/gericht-{number}/{number}"
+
+
+class TwoPortals(Web):
+    """Both portals; each answers with its own sitemap."""
+
+    def __init__(self, fooby: list[int], migusto: list[int]) -> None:
+        super().__init__(*fooby)
+        self.migusto = "".join(f"<url><loc>{_migusto(n)}</loc></url>" for n in migusto)
+        self.offline = ""
+
+    def fetch(self, url: str, max_bytes: int) -> str:
+        if self.offline and self.offline in url:
+            raise OSError("offline")
+        if url == "https://migusto.migros.ch/de/sitemap.xml":
+            return self.migusto
+        return super().fetch(url, max_bytes)
+
+
+def test_a_portal_for_private_use_is_read_only_when_named(conn):
+    assert _run(conn, TwoPortals([1], [2])) == 1
+    assert _run(conn, TwoPortals([1], [2]), also=("Migusto",)) == 1
+
+    found = {row[0] for row in conn.execute("SELECT portal FROM discoveries")}
+    assert found == {"Fooby", "Migusto"}
+
+
+def test_finds_of_a_portal_no_longer_named_go_at_once(conn):
+    _run(conn, TwoPortals([1], [2]), also=("Migusto",))
+
+    _run(conn, TwoPortals([1], [2]))
+
+    assert conn.execute("SELECT portal FROM discoveries").fetchall() == [("Fooby",)]
+
+
+def test_every_portal_has_its_own_pages_for_the_night(conn):
+    web = TwoPortals(list(range(1, 20)), list(range(1, 20)))
+
+    assert _run(conn, web, also=("Migusto",)) == 2 * PAGES_PER_NIGHT
+
+
+@pytest.mark.parametrize("gone", ["fooby", "migusto"])
+def test_a_portal_out_of_reach_does_not_stop_the_other(conn, gone):
+    web = TwoPortals([1], [2])
+    web.offline = gone
+
+    with pytest.raises(module.PortalError, match=f"(?i){gone}.*offline"):
+        _run(conn, web, also=("Migusto",))
+    assert len(web.scraped) == 1
+
+    web.offline = ""
+    assert _run(conn, web, also=("Migusto",)) == 1
+    assert len(web.scraped) == 2
