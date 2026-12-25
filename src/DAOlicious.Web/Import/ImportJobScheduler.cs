@@ -137,53 +137,25 @@ public sealed class ImportJobScheduler : IImportJobScheduler
         EnqueueFor(householdId: null, ImportJobKind.Discover, url: null, day: day);
 
     /// <inheritdoc />
-    public ImportJob EnqueueExtractDraft(string draftId)
-    {
-        ArgumentException.ThrowIfNullOrWhiteSpace(draftId);
-        return Enqueue(ImportJobKind.ExtractDraft, url: null, draftId);
-    }
+    public ImportJob EnqueueExtractDraft(string draftId) => EnqueueDraft(ImportJobKind.ExtractDraft, draftId);
 
     /// <inheritdoc />
-    public ImportJob EnqueueExtractReceipt(string draftId)
-    {
-        ArgumentException.ThrowIfNullOrWhiteSpace(draftId);
-        return Enqueue(ImportJobKind.ExtractReceipt, url: null, draftId);
-    }
+    public ImportJob EnqueueExtractReceipt(string draftId) => EnqueueDraft(ImportJobKind.ExtractReceipt, draftId);
 
     /// <inheritdoc />
-    public ImportJob EnqueueMatchPlate(string draftId)
-    {
-        ArgumentException.ThrowIfNullOrWhiteSpace(draftId);
-        return Enqueue(ImportJobKind.MatchPlate, url: null, draftId);
-    }
+    public ImportJob EnqueueMatchPlate(string draftId) => EnqueueDraft(ImportJobKind.MatchPlate, draftId);
 
     /// <inheritdoc />
-    public ImportJob EnqueueReadPerson(string draftId)
-    {
-        ArgumentException.ThrowIfNullOrWhiteSpace(draftId);
-        return Enqueue(ImportJobKind.ReadPerson, url: null, draftId);
-    }
+    public ImportJob EnqueueReadPerson(string draftId) => EnqueueDraft(ImportJobKind.ReadPerson, draftId);
 
     /// <inheritdoc />
-    public ImportJob EnqueueDesignMenu(string draftId)
-    {
-        ArgumentException.ThrowIfNullOrWhiteSpace(draftId);
-        return Enqueue(ImportJobKind.DesignMenu, url: null, draftId);
-    }
+    public ImportJob EnqueueDesignMenu(string draftId) => EnqueueDraft(ImportJobKind.DesignMenu, draftId);
 
     /// <inheritdoc />
-    public ImportJob EnqueueHostList(string draftId)
-    {
-        ArgumentException.ThrowIfNullOrWhiteSpace(draftId);
-        return Enqueue(ImportJobKind.HostList, url: null, draftId);
-    }
+    public ImportJob EnqueueHostList(string draftId) => EnqueueDraft(ImportJobKind.HostList, draftId);
 
     /// <inheritdoc />
-    public ImportJob EnqueueRecognise(string draftId)
-    {
-        ArgumentException.ThrowIfNullOrWhiteSpace(draftId);
-        return Enqueue(ImportJobKind.Recognise, url: null, draftId);
-    }
+    public ImportJob EnqueueRecognise(string draftId) => EnqueueDraft(ImportJobKind.Recognise, draftId);
 
     /// <summary>
     /// Queues the reader of a recognised photo for <paramref name="householdId"/>. The worker's call: a job
@@ -196,11 +168,7 @@ public sealed class ImportJobScheduler : IImportJobScheduler
     }
 
     /// <inheritdoc />
-    public ImportJob EnqueueSaveDraft(string draftId)
-    {
-        ArgumentException.ThrowIfNullOrWhiteSpace(draftId);
-        return Enqueue(ImportJobKind.SaveDraft, url: null, draftId);
-    }
+    public ImportJob EnqueueSaveDraft(string draftId) => EnqueueDraft(ImportJobKind.SaveDraft, draftId);
 
     /// <inheritdoc />
     public ImportJob EnqueueProduct(string barcode)
@@ -210,11 +178,7 @@ public sealed class ImportJobScheduler : IImportJobScheduler
     }
 
     /// <inheritdoc />
-    public ImportJob EnqueueExtractLabel(string draftId)
-    {
-        ArgumentException.ThrowIfNullOrWhiteSpace(draftId);
-        return Enqueue(ImportJobKind.ExtractLabel, url: null, draftId);
-    }
+    public ImportJob EnqueueExtractLabel(string draftId) => EnqueueDraft(ImportJobKind.ExtractLabel, draftId);
 
     /// <inheritdoc />
     public ImportJob EnqueueSaveLabel(string draftId, string barcode)
@@ -225,18 +189,10 @@ public sealed class ImportJobScheduler : IImportJobScheduler
     }
 
     /// <inheritdoc />
-    public ImportJob EnqueueReadMenu(string draftId)
-    {
-        ArgumentException.ThrowIfNullOrWhiteSpace(draftId);
-        return Enqueue(ImportJobKind.ReadMenu, url: null, draftId);
-    }
+    public ImportJob EnqueueReadMenu(string draftId) => EnqueueDraft(ImportJobKind.ReadMenu, draftId);
 
     /// <inheritdoc />
-    public ImportJob EnqueueRateMenu(string draftId)
-    {
-        ArgumentException.ThrowIfNullOrWhiteSpace(draftId);
-        return Enqueue(ImportJobKind.RateMenu, url: null, draftId);
-    }
+    public ImportJob EnqueueRateMenu(string draftId) => EnqueueDraft(ImportJobKind.RateMenu, draftId);
 
     /// <inheritdoc />
     public ImportJob EnqueueVariant(string recipeId, string swaps, string? onBase = null)
@@ -364,6 +320,12 @@ public sealed class ImportJobScheduler : IImportJobScheduler
     // ------------------------------------------------------------------
     // Helpers
     // ------------------------------------------------------------------
+
+    private ImportJob EnqueueDraft(ImportJobKind kind, string draftId)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(draftId);
+        return Enqueue(kind, url: null, draftId);
+    }
 
     private ImportJob Enqueue(ImportJobKind kind, string? url, string? draftId = null, string? barcode = null, string? variantOf = null, string? swaps = null, string? variantBase = null, string? ingredient = null, string? homemadeRecipe = null) =>
         EnqueueFor(_household(), kind, url, draftId, barcode, variantOf, swaps, variantBase, ingredient, homemadeRecipe);
