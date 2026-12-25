@@ -35,6 +35,44 @@ public sealed class StepAmountsTests
     [InlineData("Derretir la mitad de la butter.")]
     public void Amount_IsLeftToTheList_WhenItMayBeOnlyAShare(string step) => Assert.Null(Only(step, Butter));
 
+    [Theory]
+    [InlineData("Kein Salz zugeben, Butter statt Öl nehmen.", "Butter")]
+    [InlineData("Salz noch nicht zugeben, Öl erhitzen.", "Öl")]
+    [InlineData("Ohne Butter braten.", null)]
+    [InlineData("Melt without butter.", null)]
+    [InlineData("Fry in oil instead of butter.", null)]
+    [InlineData("Freír sin butter.", null)]
+    [InlineData("Usar aceite en vez de butter.", null)]
+    public void NegatedFood_GetsNoAmount(string step, string? only)
+    {
+        var amounts = StepAmounts.ForAll([step], [Line("1 TL Salz", "Salz", 1, "TL"), Line("2 EL Öl", "Öl", 2, "EL"), Butter])[0];
+        Assert.Equal(only is null ? [] : [only], amounts.Select(a => a.Word));
+    }
+
+    [Theory]
+    [InlineData("100 g Butter weich", "Butter", "Nudeln weich kochen.")]
+    [InlineData("200 ml Milch warm", "Milch", "Nudeln warm machen.")]
+    [InlineData("1 Zwiebel gehackt", "Zwiebel", "Alles fein gehackt untermischen.")]
+    [InlineData("1 Zwiebel geschält und gewürfelt", "Zwiebel", "Nudeln gewürfelt zugeben.")]
+    [InlineData("1 Zwiebel rot", "Zwiebel", "Nudeln rot färben.")]
+    [InlineData("200 g red onion", "Zwiebel", "Fry the red pepper.")]
+    [InlineData("200 g Weiche butter", "Butter", "Weiche Nudeln zugeben.")]
+    public void OwnWordOfALine_IsAFood_NotWhatDescribesIt(string raw, string canonical, string step)
+    {
+        RecipeIngredientDto line = new(raw, canonical, 100, "g", "Supporting");
+        Assert.Empty(StepIngredients.For(step, [line]));
+        Assert.Empty(StepAmounts.ForAll([step], [line])[0]);
+    }
+
+    [Theory]
+    [InlineData("200 g Basmatireis", "Reis", "Basmatireis kochen.", "Basmatireis")]
+    [InlineData("2 Zucchini klein", "Gemüse", "Zucchini schneiden.", "Zucchini")]
+    [InlineData("100 g Butter weich", "Butter", "Butter weich kneten.", "Butter")]
+    [InlineData("500 g Kartoffeln festkochend", "Kartoffel", "Kartoffeln schälen.", "Kartoffeln")]
+    [InlineData("3 Eier Grösse M", "Ei", "Eier verquirlen.", "Eier")]
+    public void OwnWordOfALine_FindsItsStep(string raw, string canonical, string step, string word) =>
+        Assert.Equal(word, Only(step, new RecipeIngredientDto(raw, canonical, 100, "g", "Supporting"))?.Word);
+
     [Fact]
     public void FoodNamedInTwoSteps_MayBeShared_UnlessItWasOnlyCutFirst()
     {

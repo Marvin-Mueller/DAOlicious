@@ -23,11 +23,11 @@
         @* A tap on it says all about the substitute, as the info button does in a list. *@
         if (amount.SwapSheet is { } sheet)
         {
-            @(part.Text + " ")<button type="button" class="adapted-open" popovertarget="@sheet" aria-haspopup="dialog">@Swapped(amount.Text, sub)</button>
+            @(part.Text + " ")<button type="button" class="adapted-open" popovertarget="@sheet" aria-haspopup="dialog">@Swapped(amount.Text, sub, opens: true)</button>
         }
         else if (amount.SwapHref is { } href)
         {
-            @(part.Text + " ")<a href="@href" class="adapted-open">@Swapped(amount.Text, sub)</a>
+            @(part.Text + " ")<a href="@href" class="adapted-open">@Swapped(amount.Text, sub, opens: true)</a>
         }
         else
         {
@@ -55,10 +55,13 @@
     /// <summary>Amounts to put at their ingredient's word in a step (<see cref="StepAmounts"/>).</summary>
     [Parameter] public IReadOnlyList<StepAmount> Amounts { get; set; } = [];
 
+    /// <summary>The sign that a tap says more, as on the info button in a list.</summary>
+    private static readonly RenderFragment Info = @<Icon Name="info" Class="adapted-open__info" />;
+
     /// <summary>The substitute with its own amount.</summary>
-    private RenderFragment Swapped(string amount, string substitute) => __builder =>
+    private RenderFragment Swapped(string amount, string substitute, bool opens = false) => __builder =>
     {
-        <mark class="adapted adapted--step"><Icon Name="swap" Class="adapted__arrow" /><span class="visually-hidden">@T["Swap.ReplaceWith"] </span><strong class="step-amount">@amount</strong> @substitute</mark>
+        <mark class="adapted adapted--step"><Icon Name="swap" Class="adapted__arrow" /><span class="visually-hidden">@T["Swap.ReplaceWith"] </span><strong class="step-amount">@amount</strong> @substitute@(opens ? Info : null)</mark>
     };
 
     /// <summary>Plain words with the amounts from <paramref name="next"/> on; built in code, so no space slips in before a full stop.</summary>

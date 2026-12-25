@@ -17,6 +17,9 @@ public sealed partial class StepScenesTests
     [InlineData("Zugedeckt in den Kühlschrank stellen.", StepScene.Cool)]
     [InlineData("Mit Kräutern anrichten.", StepScene.Serve)]
     [InlineData("Fry the onions.", StepScene.Pan)]
+    [InlineData("Schnitzel darin 3 bis 4 Minuten pro Seite goldbraun ausbacken und auf Küchenpapier abtropfen lassen.", StepScene.Pan)]
+    [InlineData("Im Ofen fertig ausbacken.", StepScene.Oven)]
+    [InlineData("Mit Käse überbacken.", StepScene.Oven)]
     [InlineData("Pelar las patatas.", StepScene.Cut)]
     [InlineData("Reis unter kaltem Wasser abspülen.", StepScene.None)]
     [InlineData("Haut entfernen und beiseitestellen.", StepScene.None)]
@@ -27,6 +30,10 @@ public sealed partial class StepScenesTests
         Assert.Equal(
             [StepScene.Pan, StepScene.Pan, StepScene.Serve, StepScene.None],
             StepScenes.ForAll(["Öl in der Pfanne erhitzen.", "Bei niedriger Hitze stocken lassen.", "Anrichten.", "Bei niedriger Hitze warm halten."]));
+
+    [Fact]
+    public void DeepFrying_KeepsThePotBeforeIt() =>
+        Assert.Equal([StepScene.Pot, StepScene.Pot], StepScenes.ForAll(["Öl in einem Topf erhitzen.", "Teigstücke darin goldbraun ausbacken."]));
 
     [Theory]
     [InlineData("Ofen auf 180 °C vorheizen", "180°")]

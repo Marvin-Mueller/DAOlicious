@@ -95,7 +95,7 @@ public static partial class StepAmounts
         }
 
         var before = screen[..hit.Index];
-        return AmountBefore().IsMatch(StepWork.Fold(before))
+        return AmountBefore().IsMatch(StepWork.Fold(before)) || NotBefore().IsMatch(StepWork.Fold(before)) || NotBehind().IsMatch(StepWork.Fold(screen[(hit.Index + hit.Length)..]))
             ? null
             : new StepAmount(line, hit.Value, NothingBefore().IsMatch(StepWork.Fold(before)));
     }
@@ -117,6 +117,15 @@ public static partial class StepAmounts
     [GeneratedRegex(
         @"(?:\d|[\u00bc-\u00be\u2150-\u215e]|\b(?:EIN|EINE|EINEN|EINER|EINEM|EINES|ZWEI|DREI|VIER|FUENF|SECHS|ACHT|ZEHN|BEIDEN?|ALLE|A|AN|ONE|TWO|THREE|FOUR|FIVE|SIX|BOTH|UN|UNA|DOS|TRES|CUATRO|CINCO|SEIS)\b)[^.,;:!?]{0,24}$", Options, 200)]
     private static partial Regex AmountBefore();
+
+    /// <summary>The food is not to be used here, or stands for another ("Kein Salz zugeben", "Butter statt Öl").</summary>
+    [GeneratedRegex(
+        @"\b(?:KEIN(?:E[NRMS]?)?|OHNE|(?:AN)?STATT|ANSTELLE|NICHT|NIE|NO|NOT|NEVER|DON.?T|WITHOUT|INSTEAD OF|SIN|EN VEZ DEL?|EN LUGAR DEL?|NUNCA)\b[^.,;:!?]*$", Options, 200)]
+    private static partial Regex NotBefore();
+
+    /// <summary>"Salz noch nicht zugeben".</summary>
+    [GeneratedRegex(@"^[^.,;:!?]*\b(?:NICHT|NOT)\b", Options, 200)]
+    private static partial Regex NotBehind();
 
     /// <summary>The word starts the sentence or follows a joining word, so no article or adjective has to agree with it.</summary>
     [GeneratedRegex(@"(?:^|[.,;:!?]|\b(?:UND|MIT|SOWIE|AND|WITH))\s*$", Options, 200)]

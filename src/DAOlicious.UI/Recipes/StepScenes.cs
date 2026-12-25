@@ -123,10 +123,10 @@ public static partial class StepScenes
     private static partial Regex Bowl();
 
     /// <summary>The heat is turned or the food left on it, without a word on where.</summary>
-    [GeneratedRegex(@"\bHITZE\b|\bGAREN\b|EINRUEHREN|\bGAR ZIEHEN|\bSTOCKEN|\bHEAT\b|\bSTIR IN\b|\bFUEGO\b", Options, 200)]
+    [GeneratedRegex(@"\bHITZE\b|AUSBACKEN|AUSGEBACKEN|FRITTIER|\bGAREN\b|EINRUEHREN|\bGAR ZIEHEN|\bSTOCKEN|\bHEAT\b|\bSTIR IN\b|\bFUEGO\b", Options, 200)]
     private static partial Regex Stays();
 
-    [GeneratedRegex(@"\b(?:UEBER|AUS)?BACKEN\b|GRATINIER|\bBAKE\b|\bHORNEA", Options, 200)]
+    [GeneratedRegex(@"\b(?:UEBER)?BACKEN\b|GRATINIER|\bBAKE\b|\bHORNEA", Options, 200)]
     private static partial Regex Bakes();
 
     [GeneratedRegex(@"PFANNE|\bWOK\b|\bPAN\b|\bSKILLET|\bSARTEN", Options, 200)]
@@ -135,7 +135,8 @@ public static partial class StepScenes
     [GeneratedRegex(@"TOPF\b|TOEPFE|\bPOT\b|SAUCEPAN|\bOLLA|\bCAZUELA|\bCAZO\b", Options, 200)]
     private static partial Regex Pot();
 
-    [GeneratedRegex(@"BRATEN\b|\bBRAET|DUENSTEN|SCHWITZEN|ROESTEN|\bFRY\b|\bSAUT|\bSEAR\b|\bSOFR|\bSALTEA|\bDORA[RD]?\b", Options, 200)]
+    /// <summary>In a pan, also deep-frying ("ausbacken"), which is no baking.</summary>
+    [GeneratedRegex(@"AUSBACKEN|AUSGEBACKEN|FRITTIER|BRATEN\b|\bBRAET|DUENSTEN|SCHWITZEN|ROESTEN|\bFRY\b|\bSAUT|\bSEAR\b|\bSOFR|\bSALTEA|\bDORA[RD]?\b", Options, 200)]
     private static partial Regex Fries();
 
     [GeneratedRegex(@"\b(?:AUF|EIN|WEICH|GAR|VOR)?KOCHEN\b|KOECHELN|\bSIEDEN|BLANCHIER|SALZWASSER|\bBOIL|\bSIMMER|\bHERVIR|\bHIERV", Options, 200)]
