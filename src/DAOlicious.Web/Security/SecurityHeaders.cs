@@ -26,9 +26,10 @@ public static class SecurityHeaders
 
     /// <summary>
     /// Location for "markets near me" and the camera for the product scanner (the image is read
-    /// on the device, ADR 0032), both only for the app itself; no microphone, payment or USB.
+    /// on the device, ADR 0032) and the microphone for someone telling a recipe (ADR 0091), all only
+    /// for the app itself; no payment or USB.
     /// </summary>
-    public const string PermissionsPolicy = "camera=(self), microphone=(), geolocation=(self), payment=(), usb=()";
+    public const string PermissionsPolicy = "camera=(self), microphone=(self), geolocation=(self), payment=(), usb=()";
 
     /// <summary>
     /// The enforced policy. External sources are only those the app uses
@@ -43,6 +44,7 @@ public static class SecurityHeaders
         $"script-src 'self' 'nonce-{nonce}' 'wasm-unsafe-eval'; " +
         "style-src 'self' 'unsafe-inline'; " +
         "img-src 'self' data: blob: https://tile.openstreetmap.org; " +
+        "media-src 'self' blob:; " +
         "font-src 'self'; " +
         "connect-src 'self'; " +
         "frame-src https://www.youtube-nocookie.com https://player.vimeo.com; " +

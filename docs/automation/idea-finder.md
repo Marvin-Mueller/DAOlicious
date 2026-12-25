@@ -119,6 +119,8 @@ General sources, in turn:
    FODMAP phases; per-person intolerances, diets, tastes and "small amounts" options)?
    Same term everywhere, settings that keep growing, actions far from where they are
    needed, pages with more than one main task, components styled by hand twice?
+   Does a page or sheet say something twice? Run `repeats.cjs` (skill `check-ui`) over all pages
+   with a filled household and judge the pictures by "At a glance, without duplication" in `ui-design`.
    Enter what you find as rows `consolidate-<area>` with the target picture in one or two
    sentences (what merges, where things move, what disappears) and a score as usual;
    a restructuring of navigation or a data model is effort 3 or more, so split it, the

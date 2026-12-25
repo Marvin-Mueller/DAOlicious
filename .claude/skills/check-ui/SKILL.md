@@ -47,6 +47,21 @@ the tab bar) and `*-full.png` (whole page, tab bar hidden). It reports horizonta
 scrolling and console errors. Look at the images with the Read tool. `/design` is the
 catalog of all building blocks: good for checking tokens and components in both themes.
 
+### Repeated information (sheets and folds)
+
+```bash
+NODE_PATH=$(npm root -g) node .claude/skills/check-ui/repeats.cjs                      # main pages, first recipe
+NODE_PATH=$(npm root -g) node .claude/skills/check-ui/repeats.cjs http://localhost:5241 /tmp/dao-ui/views /week /recipe/red-shakshuka
+```
+
+`screenshots.cjs` shows pages at rest, so nobody sees a sheet on them. This script opens every
+sheet and unfolds every section (phone, light), saves a picture of each into `/tmp/dao-ui/views/`
+and lists the texts that appear more than once in the same view. Give it the changed pages.
+The list only says where to look: judge each hit on the picture by the rule "At a glance, without
+duplication" in the skill `ui-design`. It knows words, not meaning, so also ask of every picture
+whether two places say the same in different words. Empty pages repeat nothing: plan a dish, fill
+the list and add a second person first. `NO PICTURE` means the sheet has to be opened by hand.
+
 ### Interaction (flicker)
 
 ```bash

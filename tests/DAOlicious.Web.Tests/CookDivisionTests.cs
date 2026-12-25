@@ -95,6 +95,21 @@ public sealed class CookDivisionTests
         Assert.Contains(1, division.WaitsFor[3]);
     }
 
+    [Theory]
+    [InlineData("Backofen auf 180 Grad vorheizen.", "Mehl und Backpulver mischen und unterheben.", "Den Teig in die Form f\u00fcllen und 45 Minuten backen.")]
+    [InlineData("Preheat the oven to 180 degrees.", "Mix the flour with the baking powder and fold it in.", "Pour into a baking dish and bake for 45 minutes.")]
+    public void A_cake_waits_for_the_oven_only_when_it_goes_in(string preheat, string flour, string bake)
+    {
+        var division = Divide([preheat, flour, bake], "Mehl", "flour");
+
+        Assert.DoesNotContain(1, division.WaitsFor[1]);
+        Assert.Contains(1, division.WaitsFor[2]);
+    }
+
+    [Fact]
+    public void Baking_powder_in_a_bowl_is_preparation() =>
+        Assert.Equal(StepWorkKind.Prep, StepWork.KindOf("Mehl und Backpulver in einer Sch\u00fcssel mischen.", cold: false));
+
     [Fact]
     public void Steps_that_all_build_on_each_other_are_taken_in_turns()
     {

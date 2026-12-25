@@ -1,0 +1,73 @@
+/* Someone telling the recipe (docs/features/family-voices.md): who tells it above the browser's
+   own player on the recipe page, and the recorder in its sheet (js/pages/voice-recorder.js). */
+
+.voices { display: grid; gap: var(--space-3); margin-block: var(--space-4); }
+.voice {
+    display: grid;
+    gap: var(--space-3);
+    padding: var(--space-4);
+    border-radius: var(--radius-card);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-card);
+}
+.voice__head { display: flex; align-items: center; gap: var(--space-3); }
+.voice__head .avatar { width: 3.5rem; height: 3.5rem; font: var(--type-title-3); }
+.voice__who { flex: 1; min-width: 0; }
+.voice__name { margin: 0; font: var(--type-headline); overflow-wrap: anywhere; }
+.voice__meta { margin: 0; color: var(--color-text-2); font: var(--type-footnote); }
+.voice__player { display: block; width: 100%; }
+
+.recorder { display: grid; justify-items: center; gap: var(--space-3); }
+.recorder__live { display: grid; justify-items: center; gap: var(--space-3); }
+.recorder__result { display: grid; justify-items: center; gap: var(--space-2); width: 100%; }
+.recorder__live[hidden], .recorder__result[hidden], .recorder__status:empty { display: none; }
+.recorder__status, .voice__private { margin: 0; text-align: center; }
+
+.recorder__button {
+    display: grid;
+    place-items: center;
+    width: 5.5rem;
+    height: 5.5rem;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    corner-shape: round;
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+    cursor: pointer;
+}
+.recorder__button:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.recorder__mic { display: grid; }
+.recorder__mic .icon { width: 2.25rem; height: 2.25rem; }
+.recorder__pause {
+    display: none;
+    width: 1.5rem;
+    height: 1.75rem;
+    border-inline: var(--space-2) solid currentColor;
+}
+.recorder__time { margin: 0; font: var(--type-title-2); font-variant-numeric: tabular-nums; }
+
+/* "Fertig" takes the place of "Audiodatei wählen", so nothing jumps under the finger. Who tells it
+   and "Speichern" come once there is a recording; without the script (state "none") they always show. */
+.recorder[data-state="idle"] .recorder__done { display: none; }
+.recorder:is([data-state="recording"], [data-state="paused"], [data-state="done"]) .recorder__file { display: none; }
+/* While a recording is being sent it cannot be replaced (js/pages/voice-recorder.js). */
+form[aria-busy="true"] [data-recorder-again] { visibility: hidden; }
+form:has(.recorder:is([data-state="idle"], [data-state="recording"], [data-state="paused"])) .recorder-then { display: none; }
+.recorder[data-state="recording"] .recorder__mic { display: none; }
+.recorder[data-state="recording"] .recorder__pause { display: block; }
+.recorder[data-state="recording"] .recorder__button { animation: recorder-live var(--dur-pulse) var(--ease) infinite; }
+@keyframes recorder-live {
+    0%, 100% { box-shadow: var(--ring) var(--color-accent-soft); }
+    50%      { box-shadow: 0 0 0 var(--space-3) var(--color-accent-soft); }
+}
+@media (prefers-reduced-motion: reduce) {
+    .recorder[data-state="recording"] .recorder__button { animation: none; box-shadow: var(--ring-outer) var(--color-accent-soft); }
+}
+
+/* A photo was chosen: the button says so with a tick (js/pages/voice-recorder.js). */
+.voice__photo[data-chosen]::after { content: "\2713"; margin-inline-start: var(--space-2); }
+
+@media print {
+    .voices { display: none; }
+}

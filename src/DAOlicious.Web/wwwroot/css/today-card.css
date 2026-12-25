@@ -38,6 +38,8 @@
 .today-card__actions > *, .today-card__actions .vote__actions .btn { flex: 1 1 10rem; }
 .today-card__actions .vote__actions { display: flex; flex: 1 1 10rem; }
 .today-card__fresh { margin: 0; }
+/* Time and source of a find (NewFindsCard): the title and the traffic light lead. */
+.today-card__quiet { color: var(--color-text-2); }
 /* Quiet pantry line (opened too long), own class so the fresh line can change on its own. */
 .today-card__hint { margin: 0; }
 /* "Cooked" sits at the end of a dish row: the dish stays the big tap target, the button or the

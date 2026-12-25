@@ -176,7 +176,7 @@
 }
 
 @* The document says what it is (docs/features/doctor-report.md): when, for whom, which period and which parts. *@
-<p class="diary-report__footer" data-testid="report-footer">@Footer()</p>
+<p class="diary-report__footer" data-testid="report-footer">@Created() <span class="print-only">@PartsSummary()</span></p>
 </div>
 
 @code {
@@ -247,11 +247,10 @@
         : PartNames(included: false) is { Length: > 0 } left ? T["Diary.Report.Parts.Summary", PartNames(included: true), left]
         : T["Diary.Report.Parts.Summary.All", PartNames(included: true)];
 
-    private string Footer()
+    private string Created()
     {
         var now = Audiences.LocalNow();
-        var created = T["Diary.Report.Footer", now.ToString("d", T.Language.Culture), now.ToString("t", T.Language.Culture), _person!.Name, T.Plural("Diary.Report.Weeks", _weeks)];
-        return $"{created} {PartsSummary()}";
+        return T["Diary.Report.Footer", now.ToString("d", T.Language.Culture), now.ToString("t", T.Language.Culture), _person!.Name, T.Plural("Diary.Report.Weeks", _weeks)];
     }
 
     private string Intolerances()

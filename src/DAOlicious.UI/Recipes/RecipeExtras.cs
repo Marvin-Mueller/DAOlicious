@@ -33,6 +33,7 @@ namespace DAOlicious.Web.Recipes;
 /// shown instead of the source's picture; null = the source's picture, else the first own photo.
 /// </param>
 /// <param name="Comeback">The missed dish this recipe brings back, with its earlier versions (docs/features/bring-back.md); null for any other recipe.</param>
+/// <param name="Voices">Recordings of someone telling the recipe (docs/features/family-voices.md), files in <c>RecipeVoiceStore</c>; null when none.</param>
 public sealed record RecipeExtras(
     string RecipeId,
     bool Favorite = false,
@@ -50,14 +51,16 @@ public sealed record RecipeExtras(
     IReadOnlyDictionary<string, bool>? Variants = null,
     IReadOnlyList<StepPhoto>? StepPhotos = null,
     string? Cover = null,
-    ComebackDish? Comeback = null)
+    ComebackDish? Comeback = null,
+    IReadOnlyList<VoiceRecording>? Voices = null)
 {
     /// <summary>true when nothing is stored, so the entry can be dropped from the file.</summary>
     [System.Text.Json.Serialization.JsonIgnore]
     public bool IsEmpty =>
         !Favorite && Tags is null && string.IsNullOrWhiteSpace(Note) && (Photos?.Count ?? 0) == 0 && (Videos?.Count ?? 0) == 0
         && DeletedAt is null && (Tried?.Count ?? 0) == 0 && Servings is null && (Ratings?.Count ?? 0) == 0
-        && SharedFrom is null && Book is null && (Variants?.Count ?? 0) == 0 && (StepPhotos?.Count ?? 0) == 0 && Cover is null && Comeback is null;
+        && SharedFrom is null && Book is null && (Variants?.Count ?? 0) == 0 && (StepPhotos?.Count ?? 0) == 0 && Cover is null
+        && Comeback is null && (Voices?.Count ?? 0) == 0;
 
     /// <summary>Own photo files of the recipe, step photos included (the limit counts both).</summary>
     [System.Text.Json.Serialization.JsonIgnore]
@@ -78,3 +81,21 @@ public sealed record RecipeExtras(
 /// <param name="Step">Step number, 1-based, as the recipe page and the cooking mode count.</param>
 /// <param name="Photo">File name in <c>RecipePhotoStore</c>.</param>
 public sealed record StepPhoto(int Step, string Photo);
+
+/// <summary>Someone telling a recipe aloud (docs/features/family-voices.md).</summary>
+/// <param name="File">Audio file name in <c>RecipeVoiceStore</c>.</param>
+/// <param name="On">Day it was added.</param>
+/// <param name="By">Who tells it; null when nobody was named.</param>
+/// <param name="Photo">Photo of that person, a file in <c>RecipeVoiceStore</c>; null when none.</param>
+public sealed record VoiceRecording(string File, DateOnly On, string? By = null, string? Photo = null)
+{
+    /// <summary>Longest name kept.</summary>
+    public const int MaxNameLength = 60;
+
+    /// <summary>The name as stored: trimmed, at most <see cref="MaxNameLength"/> characters, null when empty.</summary>
+    public static string? CleanName(string? name)
+    {
+        var clean = name?.Trim();
+        return string.IsNullOrEmpty(clean) ? null : clean[..Math.Min(clean.Length, MaxNameLength)].TrimEnd();
+    }
+}

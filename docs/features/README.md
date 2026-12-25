@@ -49,6 +49,7 @@ The verdict itself, which every feature below builds on: [How a verdict is made]
 
 **Planning and people**
 - [guests.md](guests.md): guests fill in what they can't eat through a link
+- [discover.md](discover.md): new finds, recipes the app looks for at night
 - [dish-vote.md](dish-vote.md): vote on tonight's dish
 - [surprise-me.md](surprise-me.md): fill the week from dishes everyone liked
 - [journey.md](journey.md): a dish from another country each week, a map that fills up

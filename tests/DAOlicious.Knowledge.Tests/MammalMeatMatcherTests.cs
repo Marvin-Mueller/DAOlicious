@@ -18,6 +18,7 @@ public class MammalMeatMatcherTests
     [
         "fasan", "wachtel", "taube", "huhn", "huehn", "haehnchen", "hendl", "poulet", "chicken", "pute", "puten",
         "truthahn", "trute", "strauss", "straussenfilet", "strauss filet", "gefluegel", "huehnchen", "haehnchenfilet", "huehnerfilet", "putenfilet", "ente", "wildente", "gans", "gaense",
+        "wildtaube", "ringeltaube", "wildgans", "wildgaense", "wildtaubeneintopf", "ringeltaubeneintopf", "wildganseintopf",
         "putenspeck", "putenschinken", "gefluegelschinken", "poularde",
     ];
 

@@ -66,6 +66,12 @@ public sealed class RecipeImportOptions
     public int ReevaluateDelaySeconds { get; set; } = 60;
 
     /// <summary>
+    /// Look for new recipes once a night (<see cref="DiscoverNightly"/>, ADR 0094). Off unless the
+    /// installation asks for it (fly.toml): nobody's server should visit a portal unasked.
+    /// </summary>
+    public bool DiscoverRecipes { get; set; }
+
+    /// <summary>
     /// Timeout for reading or drafting a recipe with Claude (up to 90 s per request, a dish draft may need two,
     /// plus shrinking images and the oEmbed call).
     /// </summary>
