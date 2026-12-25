@@ -106,4 +106,63 @@ public sealed class StepAmountsTests
         Assert.Null(amount.SplitAt("Eis und Reis"));
         Assert.Equal(("Eis mit ", "."), amount.SplitAt("Eis mit Ei."));
     }
+
+    private static readonly RecipeIngredientDto[] Dough = [Line("500 g Mehl", "Mehl", 500), Line("100 g Butter", "Butter", 100), Line("80 g Zucker", "Zucker", 80)];
+
+    [Theory]
+    [InlineData("Alle Zutaten zu einem glatten Teig verkneten.")]
+    [InlineData("Die Teigzutaten verkneten.")]
+    [InlineData("Die trockenen Zutaten mischen.")]
+    [InlineData("Alles verkneten.")]
+    [InlineData("Einen M\u00fcrbeteig zubereiten.")]
+    [InlineData("Knead all the ingredients into a dough.")]
+    [InlineData("Mix the dry ingredients.")]
+    [InlineData("Amasar todos los ingredientes.")]
+    public void FoodAnotherStepMayTakeUnnamed_GetsNoAmount(string unnamed) =>
+        Assert.All(
+            StepAmounts.ForAll([unnamed, "Die Arbeitsfl\u00e4che mit Mehl best\u00e4uben und den Teig ausrollen.", "Butter schmelzen.", "Mit Zucker bestreuen."], Dough),
+            Assert.Empty);
+
+    [Theory]
+    [InlineData("Restliche Zutaten zugeben.", true)]
+    [InlineData("Unter die trockenen Zutaten r\u00fchren.", true)]
+    [InlineData("Alles verr\u00fchren.", true)]
+    [InlineData("Alle Zutaten verkneten.", false)]
+    public void WhatWasNamedBefore_IsNotTakenAgain_ByTheRest(string later, bool shown) =>
+        Assert.Equal(shown ? ["Butter", "Mehl"] : [], StepAmounts.ForAll(["Butter und Mehl verreiben.", later], Dough)[0].Select(a => a.Word).Order(StringComparer.Ordinal));
+
+    [Theory]
+    [InlineData("Die Arbeitsfl\u00e4che mit Mehl best\u00e4uben und den Teig ausrollen.")]
+    [InlineData("Den Teig auf Mehl ausrollen.")]
+    [InlineData("Die Form mit Butter einfetten und den Teig hineinlegen.")]
+    [InlineData("Die Form mit Butter und Mehl ausstreuen.")]
+    [InlineData("Die Form mit Butter ausstreichen.")]
+    [InlineData("Mit Zucker bestreuen.")]
+    [InlineData("Bestreuen Sie den Teig mit Zucker.")]
+    [InlineData("Dust the worktop with Mehl.")]
+    [InlineData("Grease the tin with Butter.")]
+    [InlineData("Sprinkle with Zucker.")]
+    [InlineData("Engrasar el molde con Butter.")]
+    [InlineData("Espolvorear con Zucker.")]
+    public void DustingGreasingAndSprinkling_TakeOnlyAShare(string step) => Assert.Empty(StepAmounts.ForAll([step], Dough)[0]);
+
+    [Fact]
+    public void ASpoonfulForTheTin_KeepsItsAmount() =>
+        Assert.NotNull(Only("Die Form mit Butter einfetten.", Line("1 EL Butter", "Butter", 1, "EL")));
+
+    [Theory]
+    [InlineData("Poulet salzen und im \u00d6l rundum anbraten.", "Salz")]
+    [InlineData("Salzen und pfeffern.", "Salz")]
+    [InlineData("Alles gut pfeffern.", "Pfeffer")]
+    [InlineData("Die Form buttern.", "Butter")]
+    [InlineData("Die Form \u00f6len.", "\u00d6l")]
+    [InlineData("Die Beeren zuckern.", "Zucker")]
+    [InlineData("Die Form mehlen.", "Mehl")]
+    public void AVerbMadeOfAFood_IsNotTheFood(string step, string food) => Assert.Null(Only(step, Line($"1 TL {food}", food, 1, "TL")));
+
+    [Theory]
+    [InlineData("Gem\u00fcse waschen und in W\u00fcrfel schneiden.", "2 Zucchini", "Gem\u00fcse", "3 Karotten", "Karotte")]
+    [InlineData("K\u00e4se zugeben.", "100 g Gouda", "K\u00e4se", "50 g Parmesan", "Parmesan")]
+    public void AWiderName_GetsNoSingleLinesAmount(string step, string raw, string rated, string otherRaw, string otherRated) =>
+        Assert.Empty(StepAmounts.ForAll([step], [new(raw, rated, 2, null, "Supporting"), new(otherRaw, otherRated, 3, null, "Supporting")])[0]);
 }

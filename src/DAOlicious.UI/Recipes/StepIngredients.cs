@@ -79,9 +79,28 @@ public static partial class StepIngredients
         return [.. perStep.Select(used => (IReadOnlyList<int>)[.. used])];
     }
 
-    /// <summary>Whether <paramref name="word"/> is the line's own name, not just the start of a compound.</summary>
+    /// <summary>Whether <paramref name="word"/> is the line's own name as the step writes it: not just the start of a compound, and no verb made of it ("salzen").</summary>
     internal static bool Names(RecipeIngredientDto line, string word) =>
-        Words(word) is [var only] && Names(line).Select(Head).OfType<string>().Any(head => only == head || only == Stem(head) || Stem(only) == head);
+        Words(word) is [var only] && !SeasoningVerb().IsMatch(word)
+        && Names(line).Select(Head).OfType<string>().Any(head => IsHead(only, head) && (only == head || !LowerCaseVerb().IsMatch(word)));
+
+    /// <summary>
+    /// Whether <paramref name="word"/> is only the wider name a line is rated as ("Gemüse", "Käse") while the recipe
+    /// calls the food something else ("Zucchini", "Gouda"): the step may then mean more than this line.
+    /// </summary>
+    internal static bool IsWiderName(RecipeIngredientDto line, string word) =>
+        Words(word) is [var only] && (string.IsNullOrWhiteSpace(line.Item) ? OwnWord(line) : line.Item) is { } own
+        && Head(own) is { } head && !IsHead(only, head);
+
+    private static bool IsHead(string word, string head) => word == head || word == Stem(head) || Stem(word) == head;
+
+    /// <summary>What seasoning is called as an action, also at the start of a sentence, where a verb is capitalised.</summary>
+    [GeneratedRegex(@"^(?:salzen|pfeffern|buttern|\u00f6len|oelen|zuckern|mehlen|w\u00fcrzen)$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, RegexLimits.MatchMs)]
+    private static partial Regex SeasoningVerb();
+
+    /// <summary>German nouns are capitalised, so a word in lower case that only gets its ending from an infinitive is a verb.</summary>
+    [GeneratedRegex(@"^\p{Ll}+n$", RegexOptions.CultureInvariant, RegexLimits.MatchMs)]
+    private static partial Regex LowerCaseVerb();
 
     /// <summary>Whether the line speaks of <paramref name="word"/> anywhere, also beside its name ("1 TL Butter für die Form").</summary>
     internal static bool Mentions(RecipeIngredientDto line, string word) =>

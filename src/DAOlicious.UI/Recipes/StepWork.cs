@@ -59,6 +59,10 @@ public static partial class StepWork
     internal static bool OnlyCuts(string text) =>
         KindOf(text, cold: true) == StepWorkKind.Prep && !Mix().IsMatch(Fold(text));
 
+    /// <summary>Whether folded text cuts or washes without cooking or mixing anything, also "everything": it is all still there afterwards.</summary>
+    internal static bool UsesNothingUp(string folded) =>
+        Cut().IsMatch(folded) && !Heat().IsMatch(folded) && !Mix().IsMatch(folded) && !CooksInOven(folded);
+
     /// <summary>Where folded text stirs things together.</summary>
     internal static Match MixIn(string folded) => Mix().Match(folded);
 

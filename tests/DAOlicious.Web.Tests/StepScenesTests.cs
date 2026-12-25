@@ -23,6 +23,15 @@ public sealed partial class StepScenesTests
     [InlineData("Pelar las patatas.", StepScene.Cut)]
     [InlineData("Reis unter kaltem Wasser abspülen.", StepScene.None)]
     [InlineData("Haut entfernen und beiseitestellen.", StepScene.None)]
+    [InlineData("2 EL Butter in einer grossen Pfanne schmelzen, Teig hineingeben und zugedeckt bei mittlerer Hitze 5 Minuten backen.", StepScene.Pan)]
+    [InlineData("In der Pfanne anbraten, dann im Ofen fertig garen.", StepScene.Oven)]
+    [InlineData("In der Pfanne anbraten, in eine Auflaufform geben und 30 Minuten bei 200 \u00b0C backen.", StepScene.Oven)]
+    [InlineData("In vier ofenfeste Schalen verteilen und im Dampf 15 Minuten garen.", StepScene.Pot)]
+    [InlineData("Cortar el pan en rebanadas.", StepScene.Cut)]
+    [InlineData("Servir con el pan.", StepScene.Serve)]
+    [InlineData("Heat the oil in a pan.", StepScene.Pan)]
+    [InlineData("Pour into the cake pan and bake.", StepScene.Oven)]
+    [InlineData("Vor dem Servieren 5 Minuten ruhen lassen.", StepScene.None)]
     public void Scene_FollowsTheWords(string step, StepScene expected) => Assert.Equal(expected, StepScenes.Of(step));
 
     [Fact]
@@ -36,6 +45,24 @@ public sealed partial class StepScenesTests
         Assert.Equal([StepScene.Pot, StepScene.Pot], StepScenes.ForAll(["Öl in einem Topf erhitzen.", "Teigstücke darin goldbraun ausbacken."]));
 
     [Theory]
+    [InlineData("Kartoffeln in eine Form schichten, dann die restlichen Auberginen.", StepScene.Dish)]
+    [InlineData("Die H\u00e4lfte mit Kartoffeln, Quark, restlichem Salz und Pfeffer mischen.", StepScene.Mix)]
+    [InlineData("Reis waschen und mit Kurkuma, Piment und restlichem Salz mischen.", StepScene.Mix)]
+    [InlineData("Reis nach Packungsangabe garen.", StepScene.None)]
+    [InlineData("Alles vermischen.", StepScene.Pan)]
+    [InlineData("Das Gem\u00fcse zugeben.", StepScene.Pan)]
+    [InlineData("30 Minuten backen.", StepScene.Oven)]
+    public void AfterAPan_WhatIsDoneElsewhere_LeavesIt(string step, StepScene expected) => Assert.Equal(expected, StepScenes.Of(step, StepScene.Pan));
+
+    [Fact]
+    public void BakingInAPan_StaysInIt() =>
+        Assert.Equal([StepScene.Pan, StepScene.Pan], StepScenes.ForAll(["Teig in die Pfanne geben und 5 Minuten backen.", "Vierteln, wenden und 3 Minuten fertig backen."]));
+
+    [Theory]
+    [InlineData("Bis 65 \u00b0C Kerntemperatur im Ofen garen.", null)]
+    [InlineData("Wasser auf 40 \u00b0C erw\u00e4rmen, Ofen auf 200 \u00b0C heizen.", "200\u00b0")]
+    [InlineData("Ofen auf 180-200 \u00b0C heizen.", null)]
+    [InlineData("Backofen auf 180 \u00b0C (Umluft 160 \u00b0C) vorheizen.", null)]
     [InlineData("Ofen auf 180 °C vorheizen", "180°")]
     [InlineData("Heat the oven to 350°F", "350°")]
     [InlineData("40 Minuten backen", null)]

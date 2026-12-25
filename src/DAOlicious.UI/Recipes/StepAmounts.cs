@@ -72,6 +72,7 @@ public static partial class StepAmounts
             // Named again later: only what was cut or washed first is surely the same food, not a second share of it.
             var first = naming[0];
             if ((naming.Count == 1 || StepWork.OnlyCuts(screens[first]))
+                && !TakenUnnamed(screens, named, first)
                 && Place(screens[first], line, ingredients) is { } place)
             {
                 found[first].Add(place);
@@ -79,6 +80,34 @@ public static partial class StepAmounts
         }
 
         return found;
+    }
+
+    /// <summary>
+    /// Whether some screen may take a share of the food without naming it ("Alle Zutaten verkneten"), so that the
+    /// one that does name it ("mit Mehl bestäuben") says nothing about the whole amount.
+    /// </summary>
+    private static bool TakenUnnamed(IReadOnlyList<string> screens, List<IReadOnlyList<int>> named, int first)
+    {
+        for (var n = 0; n < screens.Count; n++)
+        {
+            var folded = StepWork.Fold(screens[n]);
+
+            // Cutting uses nothing up, and "the remaining ingredients" are not those named before, nor is what goes "to the dry ingredients".
+            if (StepWork.UsesNothingUp(folded) || (n > first && (StepWork.OnlyCuts(screens[first]) || Remaining().IsMatch(folded))))
+            {
+                continue;
+            }
+
+            // "Alles" is what stands ready, unless hardly anything was named before it: then it is the whole list.
+            if (FromTheList().IsMatch(folded)
+                || (n < first && (StepWork.TakesEverything(screens[n]) || (named[n].Count == 0 && MakesDough().IsMatch(folded)))
+                    && named.Take(n).SelectMany(lines => lines).Distinct().Count() < 2))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /// <summary>One food with one amount: no choice, no second amount, nothing said about where a share of it goes.</summary>
@@ -95,12 +124,62 @@ public static partial class StepAmounts
         }
 
         var before = screen[..hit.Index];
-        return AmountBefore().IsMatch(StepWork.Fold(before)) || NotBefore().IsMatch(StepWork.Fold(before)) || NotBehind().IsMatch(StepWork.Fold(screen[(hit.Index + hit.Length)..]))
+        var behind = screen[(hit.Index + hit.Length)..];
+        if (StepIngredients.IsWiderName(ingredients[line], hit.Value) || (IsOnlyDusted(before, behind) && !Spoons().IsMatch(ingredients[line].Unit ?? "")))
+        {
+            return null;
+        }
+
+        return AmountBefore().IsMatch(StepWork.Fold(before)) || NotBefore().IsMatch(StepWork.Fold(before)) || NotBehind().IsMatch(StepWork.Fold(behind))
             ? null
             : new StepAmount(line, hit.Value, NothingBefore().IsMatch(StepWork.Fold(before)));
     }
 
+    /// <summary>
+    /// Whether the food greases, dusts or is sprinkled on something, which seldom takes the whole line. The German verb
+    /// ends the clause, so the first one behind the word is its own; English and Spanish put it in front.
+    /// </summary>
+    private static bool IsOnlyDusted(string before, string behind) =>
+        DustsBefore().IsMatch(StepWork.Fold(before))
+        || (VerbBehind().Match(behind) is { Success: true } verb && DustsBehind().IsMatch(StepWork.Fold(verb.Value)))
+        || (SurfaceBefore().IsMatch(StepWork.Fold(before)) && RollsOut().IsMatch(StepWork.Fold(behind)));
+
     private const RegexOptions Options = RegexOptions.CultureInvariant;
+
+    /// <summary>Ingredients taken from the recipe's list without a name, in whatever group ("Teigzutaten", "die trockenen Zutaten", "all the spices").</summary>
+    [GeneratedRegex(
+        @"\b\w*ZUTATEN\b|\b(?:ALLEN?|DIE|DEN) (?:\w+ )?GEWUERZEN?\b|\bINGREDIENTS?\b|\b(?:ALL|THE) (?:\w+ ){0,2}SPICES\b"
+        + @"|\bINGREDIENTES?\b|\bLAS (?:\w+ )?ESPECIAS\b", Options, RegexLimits.MatchMs)]
+    private static partial Regex FromTheList();
+
+    [GeneratedRegex(@"\bRESTLICHE|\bUEBRIGE|\b(?:ZU DEN|UNTER DIE) (?:\w+ )?\w*ZUTATEN\b|\b(?:TO|INTO) THE (?:\w+ )?INGREDIENTS\b|\bA LOS INGREDIENTES\b|\bREMAINING|\bREST OF\b|\bOTHER\b|\bRESTANTE|\bRESTO\b|\bDEMAS\b", Options, RegexLimits.MatchMs)]
+    private static partial Regex Remaining();
+
+    /// <summary>"Einen Mürbeteig zubereiten.": what goes into it is not said.</summary>
+    [GeneratedRegex(@"TEIG\b|\bDOUGH\b|\bBATTER\b|\bPASTRY\b|\bMASA\b", Options, RegexLimits.MatchMs)]
+    private static partial Regex MakesDough();
+
+    /// <summary>The first verb behind a food: in lower case, and no adjective, because no noun follows it.</summary>
+    [GeneratedRegex(@"^[^.;:!?]*?\b\p{Ll}+n\b(?=\s*(?:$|[^\p{L}\s]|(?:und|oder|dann|danach|sowie)\b))", Options, RegexLimits.MatchMs)]
+    private static partial Regex VerbBehind();
+
+    [GeneratedRegex(@"(?:STREUEN|STAEUBEN|PUDERN|FETTEN|AUSSTREICHEN|BUTTERN|OELEN|AUSREIBEN|AUSKLEIDEN|BEPINSELN)$", Options, RegexLimits.MatchMs)]
+    private static partial Regex DustsBehind();
+
+    [GeneratedRegex(
+        @"\b(?:BESTREUEN? SIE|BESTREUE|BESTAEUBEN? SIE|BESTAEUBE|(?:EIN)?FETTEN SIE|FETTE DIE|DUST(?:ED|ING)?|GREASE[DS]?|GREASING|BUTTER (?:A|THE)|SPRINKLE[DS]?|SPRINKLING|SCATTER|FLOUR (?:A|THE)|BRUSH"
+        + @"|ENGRAS\w+|ESPOLVOR\w+|ENHARIN\w+|UNT(?:A|AR|E)|PINT(?:A|AR|E))\b[^.;:!?]*$", Options, RegexLimits.MatchMs)]
+    private static partial Regex DustsBefore();
+
+    [GeneratedRegex(@"\b(?:AUF|MIT|ON|WITH|SOBRE|CON)(?: (?:DEM|DER|THE|LA|EL))?\s*$", Options, RegexLimits.MatchMs)]
+    private static partial Regex SurfaceBefore();
+
+    [GeneratedRegex(@"^[^.;:!?]*(?:AUSROLLEN|AUSWALLEN|\bROLL|\bESTIR)", Options, RegexLimits.MatchMs)]
+    private static partial Regex RollsOut();
+
+    /// <summary>A spoonful or a handful named once is meant for just that ("1 EL Butter" for the tin).</summary>
+    [GeneratedRegex(@"^(?:EL|TL|KL|Prisen?|Msp\.?|tbsps?|tsps?|tablespoons?|teaspoons?|cdas?|cdtas?|cucharad(?:it)?as?|Handvoll|Bund|handfuls?|bunch|manojos?)$", RegexOptions.IgnoreCase | Options, RegexLimits.MatchMs)]
+    private static partial Regex Spoons();
 
     /// <summary>A word with its hyphens: "Kartoffel-Mix" is not "Kartoffel".</summary>
     [GeneratedRegex(@"\p{L}[\p{L}\p{M}]*(?:-\p{L}+)*", Options, RegexLimits.MatchMs)]
