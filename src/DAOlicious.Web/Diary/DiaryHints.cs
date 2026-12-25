@@ -7,7 +7,9 @@ namespace DAOlicious.Web.Diary;
 /// <summary>
 /// Gathers what the pattern hints count for one person (ADR 0025): the diary's meals with
 /// their complaints, plus "Tolerated it?" answers for recipes that are not in the diary that
-/// day (an answer is explicit, so it also counts when the logged meal's day is unknown). Free-text meals count through names the collection or the diary already knows.
+/// day or the day before, as a dinner is often answered after midnight (an answer is explicit, so it
+/// also counts when the logged meal's day is unknown, and a "no" counts for the logged meal).
+/// Free-text meals count through names the collection or the diary already knows.
 /// Only reads stored data; the counting itself is <see cref="DiaryPatterns"/>.
 /// </summary>
 public static class DiaryHints
@@ -41,11 +43,23 @@ public static class DiaryHints
 
         var meals = DiaryPatterns.FromEntries(entries, text => DiaryPatterns.FoodsOfText(text, known), localDate).ToList();
         var counted = DiaryPatterns.Known(entries, localDate);
+        // The same meals in the same order as in "meals".
+        var logged = entries.Where(e => e.Kind == DiaryKind.Meal && counted(e)).ToList();
         var marked = DiaryDays.Marked(entries, localDate);
         foreach (var (recipeId, answer) in tried)
         {
-            var logged = entries.Any(e => e.Kind == DiaryKind.Meal && e.RecipeId == recipeId && localDate(e.At) == answer.On && counted(e));
-            if (!logged && recipes.GetById(recipeId) is { } recipe)
+            var index = LoggedAt(recipeId, answer.On);
+            if (index < 0)
+            {
+                index = LoggedAt(recipeId, answer.On.AddDays(-1));
+            }
+
+            if (index >= 0)
+            {
+                // The one meal keeps the answer: a "no" must not vanish behind a meal logged as fine.
+                meals[index] = meals[index] with { FollowedByComplaints = meals[index].FollowedByComplaints || !answer.Tolerated };
+            }
+            else if (recipes.GetById(recipeId) is { } recipe)
             {
                 var foods = DiaryFoods.Snapshot(recipe.Ingredients.Select(i => i.CanonicalName), recipe.Flags.Select(RecipeEvaluation.ToDomain));
                 meals.Add(new CountedMeal(foods, !answer.Tolerated, answer.On, marked.ContainsKey(answer.On) ? answer.On : null));
@@ -53,6 +67,11 @@ public static class DiaryHints
         }
 
         return meals;
+
+        int LoggedAt(string recipeId, DateOnly day)
+        {
+            return logged.FindIndex(e => e.RecipeId == recipeId && localDate(e.At) == day);
+        }
     }
 
     /// <summary>The person's "Tolerated it?" answers from the recipe extras.</summary>
