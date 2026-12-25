@@ -3071,7 +3071,6 @@
   "Dao.Again": "Nochmal",
 
   "History.Title": "Verlauf",
-  "History.Lead": "Hinzugefügtes 30 Tage lang rückgängig machen",
   "History.Empty": "Noch nichts hinzugefügt",
   "History.Recipe": "Rezept",
   "History.Meal": "Mahlzeit",
@@ -3084,8 +3083,7 @@
   "History.Used.Count": "{0} von zu Hause gebraucht",
   "History.Prices.one": "{0} Preis",
   "History.Prices.other": "{0} Preise",
-  "History.More": "{0} und {1} mehr",
   "History.Changed": "Seither geändert",
-  "History.Kept": "Seither geändert, bleibt: {0}",
+  "History.Kept": "Bleibt: {0}",
   "History.Last": "Verlauf, zuletzt: {0}"
 }

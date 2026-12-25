@@ -3071,7 +3071,6 @@
   "Dao.Again": "Nomal",
 
   "History.Title": "Verlauf",
-  "History.Lead": "Zuegfüegts 30 Täg lang rückgängig mache",
   "History.Empty": "No nüt zuegfüegt",
   "History.Recipe": "Rezept",
   "History.Meal": "Mahlziit",
@@ -3084,8 +3083,7 @@
   "History.Used.Count": "{0} vo dehei bruucht",
   "History.Prices.one": "{0} Priis",
   "History.Prices.other": "{0} Priis",
-  "History.More": "{0} und {1} meh",
   "History.Changed": "Sithär gänderet",
-  "History.Kept": "Sithär gänderet, bliibt: {0}",
+  "History.Kept": "Bliibt: {0}",
   "History.Last": "Verlauf, zletscht: {0}"
 }

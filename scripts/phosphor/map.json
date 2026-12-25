@@ -10,6 +10,8 @@
   "chevron-up": { "icon": "caret-up" },
   "external": { "icon": "arrow-square-out", "bar": true },
   "refresh": { "icon": "arrows-clockwise" },
+  "undo": { "icon": "arrow-u-up-left" },
+  "redo": { "icon": "arrow-u-up-right" },
   "bell": { "icon": "bell" },
   "snowflake": { "icon": "snowflake" },
   "cloud-off": { "icon": "cloud-slash" },

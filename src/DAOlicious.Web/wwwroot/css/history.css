@@ -1,28 +1,45 @@
-/* The history: one row per thing the app added, the undo beside it; and its picture on the camera page. */
+/* The history: one row per thing the app added, pictures before words, the undo beside it as a symbol;
+   and its last picture on the camera page. */
+.page-header + .history { margin-top: var(--space-4); }
 .history__row { display: flex; align-items: center; gap: var(--space-2); scroll-margin-top: var(--space-16); }
 .history__thing { flex: 1; min-width: 0; }
-.history__thumb,
-.history__tile { width: 2.75rem; height: 2.75rem; flex: none; border-radius: var(--radius-small); }
-.history__title { overflow-wrap: anywhere; }
+.history__title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.history__meta { display: flex; align-items: center; gap: var(--space-3); }
+.history__what { display: inline-flex; align-items: center; gap: var(--space-1); }
+.history__what .icon { width: 1.125rem; height: 1.125rem; }
 .history__undo { flex: none; margin: 0; }
-.history__undo .btn { min-height: var(--tap-min); }
+.history__changed { flex: none; display: grid; place-items: center; width: var(--tap-min); height: var(--tap-min); color: var(--color-text-2); }
 .history__row--undone .history__title { color: var(--color-text-2); text-decoration: line-through; }
-.history__row--undone :is(.history__thumb, .history__tile) { opacity: 0.5; }
+.history__row--undone .history-picture { opacity: 0.4; }
+
+.history-picture {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 3.5rem;
+    height: 3.5rem;
+    border-radius: var(--radius-inner);
+    background: var(--color-accent-soft);
+    color: var(--color-accent);
+    object-fit: cover;
+}
+.history-picture .icon { width: 1.75rem; height: 1.75rem; }
+.history-picture--foods { place-content: center; gap: var(--space-half); background: var(--color-surface-2); }
+.history-picture--foods .amount-line__icon { width: 2rem; height: 2rem; margin: 0; color: var(--color-text); }
+.history-picture--foods:not([data-foods="1"]) { grid-template-columns: repeat(2, auto); }
+.history-picture--foods:not([data-foods="1"]) .amount-line__icon { width: 1.375rem; height: 1.375rem; }
 
 .history-last {
     position: absolute;
-    bottom: calc(var(--space-4) + 0.625rem); /* centred on the shutter */
-    left: var(--space-4);
-    display: grid;
-    place-items: center;
-    width: 3rem;
-    height: 3rem;
+    right: var(--space-4);
+    bottom: calc(var(--space-4) + (4.25rem - var(--tap-min)) / 2); /* centred on the shutter */
+    width: var(--tap-min);
+    height: var(--tap-min);
     overflow: hidden;
     border: 2px solid var(--color-on-media);
     border-radius: var(--radius-inner);
-    background: var(--glass-bg-control);
-    color: var(--color-text);
 }
-.history-last img { width: 100%; height: 100%; object-fit: cover; }
+.history-last .history-picture { width: 100%; height: 100%; border-radius: 0; }
+.history-last .history-picture--foods:not([data-foods="1"]) .amount-line__icon { width: 1.125rem; height: 1.125rem; }
 .history-last:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 3px; }
 .scan-view[data-found] .history-last { visibility: hidden; }

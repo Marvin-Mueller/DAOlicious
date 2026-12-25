@@ -1,0 +1,63 @@
+@using System.Data.Common
+@using DAOlicious.Data
+@using DAOlicious.Web.History
+@using DAOlicious.Web.Recipes
+@inject IRecipeQuery Recipes
+@inject RecipeExtrasStore Extras
+
+@* What an entry of the history looks like: the recipe's photo, up to four drawn foods, or a symbol
+   (docs/features/history.md). Decorative; the row or link beside it carries the words. *@
+@if (_photo is not null)
+{
+    <img class="history-picture" src="@_photo" alt="" loading="lazy" width="56" height="56" decoding="async" />
+}
+else if (_foods.Count > 0)
+{
+    <span class="history-picture history-picture--foods" data-foods="@_foods.Count" aria-hidden="true">
+        @foreach (var icon in _foods)
+        {
+            <IngredientIcon Id="@icon" />
+        }
+    </span>
+}
+else
+{
+    <span class="history-picture" aria-hidden="true"><Icon Name="@HistoryText.Icon(Entry)" /></span>
+}
+
+@code {
+    /// <summary>Drawings a tile has room for.</summary>
+    private const int Most = 4;
+
+    /// <summary>The entry to picture.</summary>
+    [Parameter, EditorRequired] public HistoryEntry Entry { get; set; } = null!;
+
+    private string? _photo;
+    private IReadOnlyList<string> _foods = [];
+
+    protected override void OnParametersSet()
+    {
+        _photo = null;
+        _foods = [];
+        try
+        {
+            if (Entry.RecipeId is { } id && RecipeImage.For(Recipes.GetById(id)?.ImagePath, Extras.Get(id)) is { Length: > 0 } photo)
+            {
+                _photo = photo;
+                return;
+            }
+
+            if (Entry.Source is HistorySource.Receipt)
+            {
+                return;
+            }
+
+            var icons = Recipes.IngredientIcons();
+            _foods = [.. HistoryText.Foods(Entry).Select(f => icons.GetValueOrDefault(ShoppingList.KeyOf(f))).OfType<string>().Distinct(StringComparer.Ordinal).Take(Most)];
+        }
+        catch (Exception ex) when (ex is DbException or IOException or InvalidOperationException)
+        {
+            // An unreadable recipe DB costs the picture, not the undo.
+        }
+    }
+}

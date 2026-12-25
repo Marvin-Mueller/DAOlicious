@@ -1,18 +1,24 @@
 @page "/history"
-@using DAOlicious.Data
 @using DAOlicious.Web.Accounts
 @using DAOlicious.Web.History
 @using DAOlicious.Web.Household
+@using DAOlicious.Web.Import
 @using DAOlicious.Web.Planning
-@using DAOlicious.Web.Recipes
 @inject HistoryUndo History
 @inject AudienceResolver Audiences
-@inject IRecipeQuery Recipes
-@inject RecipeExtrasStore Extras
 
 @* What the app added or took out, newest first, each row with its undo (docs/features/history.md). *@
 <div class="narrow">
-<SettingsSubpageHeader Title="@T["History.Title"]" />
+@if (FromScan)
+{
+    <PageTitle>@T["Page.Title", T["History.Title"]]</PageTitle>
+    <a href="@ScanEndpoints.Path" class="back-link"><Icon Name="chevron-left" />@T["Recognise.Title"]</a>
+    <header class="page-header"><h1 class="page-title">@T["History.Title"]</h1></header>
+}
+else
+{
+    <SettingsSubpageHeader Title="@T["History.Title"]" />
+}
 
 @if (_days.Count == 0)
 {
@@ -26,23 +32,25 @@
             @foreach (var item in day)
             {
                 var entry = item.Entry;
-                var title = HistoryText.Title(item, T);
                 <li class="history__row @(item.Undone ? "history__row--undone" : null)" id="@entry.Id" data-history="@entry.Source">
                     <a href="@HistoryText.Href(entry)" class="row row--compact history__thing">
-                        @if (Image(entry) is { } image)
-                        {
-                            <img class="row__thumb history__thumb" src="@image" alt="" loading="lazy" width="44" height="44" />
-                        }
-                        else
-                        {
-                            <span class="settings-row__tile history__tile" aria-hidden="true"><Icon Name="@HistoryText.Icon(entry)" /></span>
-                        }
+                        <HistoryPicture Entry="entry" />
                         <span class="row__body">
-                            <span class="row__title history__title">@title</span>
-                            <span class="row__meta">@Meta(entry)</span>
-                            @if (Note(item) is { } note)
+                            <span class="row__title history__title">@HistoryText.Title(item, T)</span>
+                            <span class="row__meta history__meta">
+                                <span class="history__what">
+                                    <Icon Name="@HistoryText.Icon(entry)" />
+                                    @if (HistoryText.Count(entry) is { } count)
+                                    {
+                                        <span aria-hidden="true">@count</span>
+                                    }
+                                    <span class="visually-hidden">@HistoryText.What(entry, T)</span>
+                                </span>
+                                <span>@When(entry)</span>
+                            </span>
+                            @if (item is { Undone: true, Kept.Count: > 0 })
                             {
-                                <span class="row__meta">@note</span>
+                                <span class="row__meta">@T["History.Kept", string.Join(", ", item.Kept)]</span>
                             }
                         </span>
                     </a>
@@ -51,10 +59,21 @@
                         <form method="post" action="@(item.Undone ? HistoryEndpoints.RedoPath : HistoryEndpoints.UndoPath)" data-enhance class="history__undo">
                             <AntiforgeryToken />
                             <input type="hidden" name="@HistoryEndpoints.IdField" value="@entry.Id" />
-                            <button type="submit" class="btn btn--quiet btn--sm" aria-describedby="@entry.Id">
-                                @(item.Undone ? T["Recipe.Deleted.Restore"] : T["Menu.Undo"])
+                            @if (FromScan)
+                            {
+                                <input type="hidden" name="@HistoryEndpoints.BackField" value="@HistoryEndpoints.FromScanPath" />
+                            }
+                            <button type="submit" class="icon-btn" aria-describedby="@entry.Id"
+                                    aria-label="@(item.Undone ? T["Recipe.Deleted.Restore"] : T["Menu.Undo"])"
+                                    title="@(item.Undone ? T["Recipe.Deleted.Restore"] : T["Menu.Undo"])">
+                                <Icon Name="@(item.Undone ? "redo" : "undo")" />
                             </button>
                         </form>
+                    }
+                    else if (!item.Undone)
+                    {
+                        @* Somebody changed it since: a pencil where the undo would be. *@
+                        <span class="history__changed" role="img" aria-label="@T["History.Changed"]" title="@T["History.Changed"]"><Icon Name="pencil" /></span>
                     }
                 </li>
             }
@@ -66,8 +85,12 @@
 @code {
     [CascadingParameter] private HttpContext? HttpContext { get; set; }
 
+    /// <summary>Opened from the camera page: the way back leads there.</summary>
+    [SupplyParameterFromQuery(Name = HistoryEndpoints.FromParam)] private string? From { get; set; }
+
+    private bool FromScan => From == HistoryEndpoints.FromScan;
+
     private IReadOnlyList<IGrouping<DateOnly, HistoryItem>> _days = [];
-    private readonly Dictionary<string, string?> _images = new(StringComparer.Ordinal);
     private bool _several;
 
     protected override void OnInitialized()
@@ -83,32 +106,6 @@
         _ => PlanDates.Date(day, T),
     };
 
-    private string Meta(HistoryEntry entry) => string.Join(" · ", new[]
-    {
-        HistoryText.What(entry, T),
-        Audiences.ToLocal(entry.At).ToString("t", T.Language.Culture),
-        _several ? entry.By : null,
-    }.OfType<string>());
-
-    private string? Note(HistoryItem item) => item switch
-    {
-        { Undone: false, CanMove: false } => T["History.Changed"],
-        { Kept.Count: > 0 } => T["History.Kept", string.Join(", ", item.Kept)],
-        _ => null,
-    };
-
-    private string? Image(HistoryEntry entry)
-    {
-        if (entry.RecipeId is not { } id)
-        {
-            return null;
-        }
-
-        if (!_images.TryGetValue(id, out var image))
-        {
-            _images[id] = image = RecipeImage.For(Recipes.GetById(id)?.ImagePath, Extras.Get(id)) is { Length: > 0 } path ? path : null;
-        }
-
-        return image;
-    }
+    private string When(HistoryEntry entry) =>
+        Audiences.ToLocal(entry.At).ToString("t", T.Language.Culture) + (_several && entry.By is { } by ? $" · {by}" : "");
 }

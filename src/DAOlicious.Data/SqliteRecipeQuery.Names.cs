@@ -7,6 +7,7 @@ public sealed partial class SqliteRecipeQuery
     private readonly Lock _namesLock = new();
     private (string Key, int Max, IReadOnlyList<string> Names)? _names;
     private (string Key, Dictionary<string, string> Map)? _departments;
+    private (string Key, Dictionary<string, string> Map)? _icons;
 
     /// <inheritdoc />
     public IReadOnlyList<string> IngredientNames(int max = 800)
@@ -55,6 +56,47 @@ public sealed partial class SqliteRecipeQuery
         }
 
         return map;
+    }
+
+    /// <inheritdoc/>
+    public IReadOnlyDictionary<string, string> IngredientIcons()
+    {
+        // Same cache rule as the names: read again only after an import or a delete.
+        using var conn = OpenConnection();
+        var key = Stamp(conn);
+        lock (_namesLock)
+        {
+            if (_icons?.Key != key)
+            {
+                _icons = (key, ReadIcons(conn));
+            }
+
+            return _icons.Value.Map;
+        }
+    }
+
+    private static Dictionary<string, string> ReadIcons(Microsoft.Data.Sqlite.SqliteConnection conn)
+    {
+        using var cmd = conn.CreateCommand();
+        cmd.CommandText = "SELECT ingredients_json, flags_json FROM recipes WHERE ingredients_json IS NOT NULL";
+        Dictionary<string, string> icons = [];
+        using var reader = cmd.ExecuteReader();
+        while (reader.Read())
+        {
+            var lines = DeserializeIngredients(reader.GetString(0))
+                .SelectMany(l => new[] { (Name: ShoppingList.NameOf(l), l.Icon), (Name: l.CanonicalName, l.Icon) });
+            var swaps = reader.IsDBNull(1) ? [] : DeserializeFlags(reader.GetString(1))
+                .Select(f => f.SuggestedSubstitution).OfType<SubstitutionDto>().Select(s => (Name: s.ToDisplay, s.Icon));
+            foreach (var (name, icon) in lines.Concat(swaps))
+            {
+                if (icon is { Length: > 0 })
+                {
+                    _ = icons.TryAdd(ShoppingList.KeyOf(name), icon);
+                }
+            }
+        }
+
+        return icons;
     }
 
     private static Dictionary<string, string> ReadDepartments(Microsoft.Data.Sqlite.SqliteConnection conn)

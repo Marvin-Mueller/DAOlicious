@@ -8,9 +8,6 @@ namespace DAOlicious.Web.History;
 /// <summary>How a history entry reads: the thing first, then what the app did with it.</summary>
 public static class HistoryText
 {
-    /// <summary>Names shown before the rest is only counted.</summary>
-    private const int Named = 3;
-
     /// <summary>The thing: the recipe, the market, the meal or the first few foods.</summary>
     public static string Title(HistoryItem item, Texts t)
     {
@@ -35,7 +32,21 @@ public static class HistoryText
         };
     }
 
-    /// <summary>What the app did: "6 auf die Einkaufsliste".</summary>
+    /// <summary>How many things it is about, shown beside <see cref="Icon"/>; null where there is nothing to count.</summary>
+    public static int? Count(HistoryEntry entry)
+    {
+        ArgumentNullException.ThrowIfNull(entry);
+        return entry.Source switch
+        {
+            HistorySource.RecipeAdded or HistorySource.Meal => null,
+            HistorySource.RecipeOnList or HistorySource.WeekOnList => Keys(entry, "list", IsBought),
+            HistorySource.Receipt => Keys(entry, "prices", c => c.After is not null),
+            HistorySource.Cooked => Keys(entry, "pantry", _ => true),
+            HistorySource.PutAway or HistorySource.Scan or HistorySource.Restock or HistorySource.None or _ => Foods(entry).Count,
+        };
+    }
+
+    /// <summary>What the app did, in words for whom the symbol says nothing: "6 auf der Einkaufsliste".</summary>
     public static string What(HistoryEntry entry, Texts t)
     {
         ArgumentNullException.ThrowIfNull(entry);
@@ -43,10 +54,9 @@ public static class HistoryText
         return entry.Source switch
         {
             HistorySource.RecipeAdded => t["History.Recipe"],
-            HistorySource.RecipeOnList or HistorySource.WeekOnList =>
-                t["History.OnList.Count", Keys(entry, "list", c => c.After is not null)],
-            HistorySource.Receipt => t.Plural("History.Prices", Keys(entry, "prices", c => c.After is not null)),
-            HistorySource.Cooked => t["History.Used.Count", Keys(entry, "pantry", _ => true)],
+            HistorySource.RecipeOnList or HistorySource.WeekOnList => t["History.OnList.Count", Count(entry) ?? 0],
+            HistorySource.Receipt => t.Plural("History.Prices", Count(entry) ?? 0),
+            HistorySource.Cooked => t["History.Used.Count", Count(entry) ?? 0],
             HistorySource.Meal => t["History.Diary"],
             HistorySource.Restock => t["History.Restock"],
             HistorySource.PutAway or HistorySource.Scan or HistorySource.None or _ => entry.Changes.Any(c => c.Store == "pantry") ? t["History.ToPantry"] : t["History.OnList"],
@@ -84,18 +94,21 @@ public static class HistoryText
         };
     }
 
+    /// <summary>A left-out line is kept with the recipe but not bought, so it does not count.</summary>
+    private static bool IsBought(HistoryChange change) =>
+        change.After is { } line && !(line.TryGetProperty("leftOut", out var leftOut) && leftOut.ValueKind == System.Text.Json.JsonValueKind.True);
+
     private static int Keys(HistoryEntry entry, string store, Func<HistoryChange, bool> counts) =>
         entry.Changes.Where(c => c.Store == store && counts(c)).Select(c => c.Key).Distinct(StringComparer.Ordinal).Count();
 
-    private static string Names(HistoryEntry entry, Texts t)
+    /// <summary>The foods it is about, by name, in the order they came.</summary>
+    public static IReadOnlyList<string> Foods(HistoryEntry entry)
     {
-        List<string> names = [.. entry.Changes.Where(c => c.After is not null).Select(HistoryPlanner.NameOf)
+        ArgumentNullException.ThrowIfNull(entry);
+        return [.. entry.Changes.Where(c => c.After is not null).Select(HistoryPlanner.NameOf)
             .Where(n => n.Length > 0).Distinct(StringComparer.OrdinalIgnoreCase)];
-        return names.Count switch
-        {
-            0 => t["History.Title"],
-            <= Named => string.Join(", ", names),
-            _ => t["History.More", string.Join(", ", names.Take(Named)), names.Count - Named],
-        };
     }
+
+    private static string Names(HistoryEntry entry, Texts t) =>
+        Foods(entry) is { Count: > 0 } foods ? string.Join(", ", foods) : t["History.Title"];
 }

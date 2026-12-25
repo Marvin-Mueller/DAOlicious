@@ -51,7 +51,7 @@ public sealed partial class ShoppingEndpointsTests
         _list.Toggle(ShoppingList.KeyOf(Assert.Single(_list.GetAll()).Name));
 
         var page = await HistoryPageAsync();
-        Assert.Contains("Seither geändert", page, StringComparison.Ordinal);
+        Assert.Contains("aria-label=\"Seither geändert\"", page, StringComparison.Ordinal);
         Assert.DoesNotContain(HistoryEndpoints.UndoPath, page, StringComparison.Ordinal);
 
         _ = await UndoAsync(Newest.Id);

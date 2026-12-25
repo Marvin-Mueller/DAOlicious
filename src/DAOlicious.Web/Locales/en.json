@@ -3071,7 +3071,6 @@
   "Dao.Again": "Again",
 
   "History.Title": "History",
-  "History.Lead": "Undo additions for 30 days",
   "History.Empty": "Nothing added yet",
   "History.Recipe": "Recipe",
   "History.Meal": "Meal",
@@ -3084,8 +3083,7 @@
   "History.Used.Count": "{0} used from home",
   "History.Prices.one": "{0} price",
   "History.Prices.other": "{0} prices",
-  "History.More": "{0} and {1} more",
   "History.Changed": "Changed since",
-  "History.Kept": "Changed since, stays: {0}",
+  "History.Kept": "Stays: {0}",
   "History.Last": "History, last: {0}"
 }

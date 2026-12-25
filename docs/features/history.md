@@ -1,7 +1,7 @@
 # History: what the app added, and undoing it later
 
 Whatever the app adds or takes out by itself or in one go lands in one list, `/history`: what,
-when, by whom, with "Undo" on each row. It is there for corrections after the message has gone, so
+when, by whom, with an undo on each row. It is there for corrections after the message has gone, so
 nobody has to watch for one.
 
 1. **What is noted.** A new recipe, a recipe or a week put on the shopping list, bought lines moved
@@ -17,8 +17,10 @@ nobody has to watch for one.
    adding an `IHistoryRows` to `HouseholdStores.HistoryRows`.
 4. **Only its own part.** A row goes back only when it still is as the history left it. For amounts
    at home, which several entries add to, only the entry's own amount goes. What a person changed
-   since stays, and the row says so; when everything changed there is no button. A food that stays at
+   since stays. A food that stays at
    home does not come back on the list as well.
+   Before the undo there is only a pencil where nothing can be undone any more; what stayed is
+   named after it.
 5. **Undone is not gone.** An undone entry stays in the list and can be put back: exactly what the
    undo had taken.
 6. **Recipes** go to the trash (ADR 0013), so putting one back works for its seven days. Once the
@@ -34,6 +36,13 @@ nobody has to watch for one.
    assigned, so the next receipt does not repeat the mistake.
 10. **Kept** in `history.json` for 30 days, at most 150 entries and 2,000 changed rows. The limits
     are a choice, not measured.
+
+Opened from the camera page, the way back leads there (`?from=scan`).
+
+**Pictures before words.** A row shows the recipe's photo or up to four drawn foods
+(`<HistoryPicture>`), a symbol with a count for what happened, and the undo as a symbol. The
+sentence behind each symbol is there for screen readers only. The drawings are the ones the ingest
+stamped (`IRecipeQuery.IngredientIcons`); a food no recipe has goes without.
 
 `POST /history/undo` and `/history/redo` take `id` and optionally `back`; a message with an undo
 posts there too. The undo of a single removal (`UndoBin`, seconds long, in memory) stays separate:

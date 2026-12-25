@@ -3071,7 +3071,6 @@
   "Dao.Again": "Otra vez",
 
   "History.Title": "Historial",
-  "History.Lead": "Deshaz lo añadido durante 30 días",
   "History.Empty": "Aún no hay nada añadido",
   "History.Recipe": "Receta",
   "History.Meal": "Comida",
@@ -3084,8 +3083,7 @@
   "History.Used.Count": "{0} usados de casa",
   "History.Prices.one": "{0} precio",
   "History.Prices.other": "{0} precios",
-  "History.More": "{0} y {1} más",
   "History.Changed": "Cambiado desde entonces",
-  "History.Kept": "Cambiado desde entonces, se queda: {0}",
+  "History.Kept": "Se queda: {0}",
   "History.Last": "Historial, lo último: {0}"
 }

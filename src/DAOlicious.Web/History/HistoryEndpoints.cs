@@ -8,6 +8,15 @@ public static class HistoryEndpoints
     /// <summary>The page.</summary>
     public const string PagePath = "/history";
 
+    /// <summary>Query parameter naming the page the history was opened from.</summary>
+    public const string FromParam = "from";
+
+    /// <summary><see cref="FromParam"/> for the camera page.</summary>
+    public const string FromScan = "scan";
+
+    /// <summary>The page, opened from the camera.</summary>
+    public const string FromScanPath = $"{PagePath}?{FromParam}={FromScan}";
+
     /// <summary>Form target of "undo"; fields <see cref="IdField"/> and, to return elsewhere, <see cref="BackField"/>.</summary>
     public const string UndoPath = "/history/undo";
 
