@@ -9,7 +9,7 @@
     <details class="fold trip-market__fold" data-keep-open="trip-market">
         <summary class="fold__summary" data-tour="shop-stops">
             @Count
-            <span class="market-line">
+            <span class="market-line" data-trip-line="@(Chosen ? Market.Id : "")">
                 @if (Chosen)
                 {
                     <MarketLine Market="Market" Household="Household" />
@@ -31,7 +31,7 @@
             {
                 <div class="trip-place">
                     <a class="trip-place__way" href="@MarketRow.RouteUrl(Market)" target="_blank" rel="noopener noreferrer"
-                       aria-label="@T["Markets.RouteLabel", Market.Name]"><Icon Name="signpost" /><span>@(MarketRow.MetaText(T, Market) is { Length: > 0 } place ? place : Market.Name)</span></a>
+                       aria-label="@T["Markets.RouteLabel", Market.Name]"><Icon Name="signpost" /><span>@(Market.Address.Length > 0 ? MarketRow.MetaText(T, Market) : T["Markets.Route"])</span></a>
                     <button type="button" class="btn btn--quiet btn--sm" popovertarget="@WalkOrderSheet.SheetId" aria-haspopup="dialog"
                             aria-label="@T["Shopping.Walk.OpenLabel", Market.Name]"><Icon Name="sort" />@T["Shopping.Walk.Open"]</button>
                 </div>

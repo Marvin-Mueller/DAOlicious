@@ -85,8 +85,9 @@
     };
 
     let touched = 0;
+    // It also ends an opening that a reload would carry on: the next page counts from 0 again.
     ['pointerdown', 'keydown', 'wheel'].forEach(type =>
-        window.addEventListener(type, () => { touched++; }, { capture: true, passive: true }));
+        window.addEventListener(type, () => { touched++; flag(false); }, { capture: true, passive: true }));
 
     let glance = null; // the list has just opened by itself: { id, until }
     const opened = async () => {

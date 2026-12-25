@@ -19,7 +19,8 @@ shopping list appears at once, with that market chosen for the trip, so in its w
 - **Only when the app is opened:** a fresh start on `/`, or coming back after five minutes to a tab
   (`/`, `/recipes`, `/week`, `/shopping`) without a query. Never a recipe, the cooking mode, a page
   opened through a link, or a tap inside the app.
-- **The person goes first:** a tap, key or open sheet before the position is there ends it.
+- **The person goes first:** a tap, key or open sheet before the position is there ends it. It stays ended
+  when the app loads itself again after a deploy; without a tap that reload carries the opening on.
 - **Only with something to buy**, and not at a market known to be closed, public holidays
   included (`PublicHolidays`: Switzerland and Germany by postcode and place; a holiday that only some
   regions keep, or a country not known, makes the hours unknown).

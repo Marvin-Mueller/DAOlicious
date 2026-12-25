@@ -136,6 +136,58 @@ test('The app loads itself again while it looks for its place: the list opens al
   await stays(later, '/');
 });
 
+test('A tap before the app loads itself again: the list stays shut', async ({ page, context }) => {
+  await at(context, shop);
+  await switchedOn(page);
+  const app = await context.newPage();
+  await app.route('**/shopping/places', () => {});
+  await app.goto('/');
+  await expect.poll(() => app.evaluate(() => sessionStorage.getItem('dao-in-store-opening'))).not.toBeNull();
+  await app.locator('h1').first().click();
+  await app.unroute('**/shopping/places');
+  await app.evaluate(() => location.reload());
+  await stays(app, '/');
+});
+
+// Which animations and transitions started on or in the element since it was watched.
+const watchMotion = (page: Page, selector: string) => page.evaluate(sel => {
+  const seen: string[] = [];
+  Object.assign(window, { seenMotion: seen });
+  const note = (e: Event) => {
+    if (e.target instanceof Element && e.target.closest(sel)) seen.push(e instanceof AnimationEvent ? e.animationName : (e as TransitionEvent).propertyName);
+  };
+  document.addEventListener('animationstart', note);
+  document.addEventListener('transitionrun', note);
+}, selector);
+const motion = (page: Page) => page.evaluate(() => (window as unknown as { seenMotion: string[] }).seenMotion);
+
+for (const reducedMotion of ['no-preference', 'reduce'] as const) {
+  test(`Another market glides into the line, the question opens and closes its gap (${reducedMotion})`, async ({ page }) => {
+    const still = reducedMotion === 'reduce';
+    await page.emulateMedia({ reducedMotion });
+    await page.goto('/shopping');
+    await watchMotion(page, '[data-trip-line]');
+    expect(await motion(page)).toEqual([]); // not by being opened
+    for (const name of [shop.name, 'Ohne Markt']) {
+      await unfoldTrip(page);
+      await watchMotion(page, '[data-trip-line]');
+      await afterPost(page, () => page.locator('.market-tiles').getByRole('button', { name }).click());
+      await expect.poll(() => motion(page)).toContain(still ? 'instant-fade' : 'market-in');
+    }
+
+    const ask = page.locator('[data-in-store-ask]');
+    await page.evaluate(() => localStorage.removeItem('dao-in-store'));
+    await watchMotion(page, '[data-in-store-ask]');
+    for (const shown of [true, false]) {
+      await ask.evaluate((el, hide) => { el.hidden = hide; }, !shown);
+      await expect.poll(() => motion(page)).toContain('opacity');
+      expect((await motion(page)).includes('height')).toBe(!still);
+      await (shown ? expect(ask).toBeVisible() : expect(ask).toBeHidden());
+      await watchMotion(page, '[data-in-store-ask]');
+    }
+  });
+}
+
 test('Without a signal: the stored places count, also those that were shut when they were stored', async ({ page, context }) => {
   const known = await page.evaluate(async () => (await fetch('/shopping/places')).json() as Promise<{ markets: { shut: boolean }[] }>);
   for (const market of known.markets) market.shut = true;
