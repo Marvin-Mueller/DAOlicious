@@ -1,5 +1,6 @@
 using DAOlicious.Web.History;
 using DAOlicious.Web.Household;
+using DAOlicious.Web.Profiles;
 
 namespace DAOlicious.Web.Shopping;
 
@@ -23,7 +24,7 @@ public static class ShoppingPriceEndpoints
         _ = Receipts.ReceiptUploadEndpoints.MapReceiptUploadEndpoints(app);
 
         _ = app.MapPost(Path, (IFormCollection form, HttpContext ctx, ShoppingListStore list, MarketStore markets, ShoppingPriceStore prices,
-            Receipts.ReceiptAliasStore aliases, ShoppingProductStore products, Import.DraftStore drafts, TimeProvider time) =>
+            Receipts.ReceiptAliasStore aliases, ShoppingProductStore products, Import.DraftStore drafts, AudienceResolver audiences, TimeProvider time) =>
         {
             var names = form["name"];
             var amounts = form["price"];
@@ -57,9 +58,16 @@ public static class ShoppingPriceEndpoints
                 : MarketTrip.Chosen(markets.Favourites(), list.TripMarketId())?.Name;
             var at = fromReceipt ? Receipts.ReceiptCheck.At(form["date"], now) : now;
             var noted = 0;
+            IReadOnlyList<BoughtItem> bought = [];
             void Save()
             {
                 noted = prices.Note(typed, market, at);
+                // Without a date that can be right, the receipt says nothing about when it was bought.
+                if (fromReceipt && Receipts.ReceiptCheck.Day(form["date"], audiences.Today()) is { } day)
+                {
+                    bought = list.NoteBought(typed.Where(t => PaidPrice.TryParse(t.Item2, out _)).Select(t => t.Item1), day);
+                }
+
                 _ = aliases.Remember(learned, now);
                 foreach (var (item, product) in kept)
                 {
@@ -69,7 +77,8 @@ public static class ShoppingPriceEndpoints
 
             if (fromReceipt)
             {
-                _ = ctx.RequestServices.CurrentHousehold().Record(HistorySource.Receipt, now, Save, Accounts.SignedIn.Account(ctx)?.Name, market);
+                _ = ctx.RequestServices.CurrentHousehold().Record(
+                    HistorySource.Receipt, now, Save, Accounts.SignedIn.Account(ctx)?.Name, market, bought: () => bought);
             }
             else
             {

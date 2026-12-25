@@ -1,13 +1,14 @@
 # Restocking the basics
 
-Live since wish 47b (2026-12-09). Extends [pantry.md](pantry.md) and
+Live since wish 47b (2026-12-09), learned restocking since 2026-12-25. Extends [pantry.md](pantry.md) and
 [ADR 0049](../adr/0049-reminders-one-daily-digest.md) (reminders); offline as in
 [ADR 0017](../adr/0017-offline-mode.md). Mock-up: [`docs/design/mockups/restock.js`](../design/mockups/restock.js).
 
 A household with intolerances depends on a few special products (lactose-free milk, oat
 cream, a histamine-safe stock) that not every shop has and that run out at the worst moment.
-The household marks them once as "Immer im Haus"; when one runs out at home, it goes back on
-the shopping list by itself, once and quietly.
+What the household buys regularly comes back on the shopping list by itself, once and quietly
+(point 7). An item can also be marked as "Immer im Haus"; then it comes back as soon as it runs
+out at home.
 
 ## How it works
 
@@ -44,7 +45,40 @@ the shopping list by itself, once and quietly.
    pantry sheets (switch and threshold) post online only, like every pantry change; they
    move to the outbox together with the pantry when the pantry gets an offline path.
 
+7. **Learned from what is bought.** Most households never switch anything on, so the app
+   notices what they buy regularly and how often.
+   - **Memory:** `purchases.json` (household folder, gate, `DataFiles`, backup, export) keeps
+     the last six purchases per item key, plus the last one only a recipe needed. A purchase is a
+     line going from open to ticked off (page, scan, offline sync, native app; a tick the browser
+     made offline counts on its own day), or an item of a saved receipt that is on the list at
+     that moment, on the receipt's date (no usable date: nothing is learned). Neighbouring days
+     are one trip. Opening the line again the same day restores what was known before the tick.
+   - **Rhythm:** `BuyingHabits.Rhythm` (`DAOlicious.Data`, pure) needs four purchases of the item
+     for its own sake, with similar gaps (one in four may differ, for a holiday) of 3 to 60
+     days. Lines only a recipe needed do not count towards it, but they do restart the wait.
+     The app does not learn from its own reminder: a purchase its offer brought forward or held
+     back counts with the usual gap (`Purchase.Shift`). Buying before the offer or long after it
+     still changes the rhythm.
+   - **Due:** one day before the usual gap is over. An item still on "Zu Hause" waits half a
+     gap longer, not for ever, because things like milk are rarely marked as used up; a staple
+     at home follows its own rule (point 3). When it runs out at home, it comes at once, like a
+     staple. Three gaps without a purchase end the habit.
+   - **When it is worked out:** on reading the list (`ShoppingListStore.RunningLow`), from the
+     day and the stored purchases. No background job, no request to anyone. If the
+     line cannot be stored, the list is shown without it.
+   - **By hand always wins:** a line taken off (or the list emptied) waits a whole gap again;
+     after two restock lines removed in a row the app stops, until the item has been bought
+     regularly anew. A receipt from before the removal changes nothing about it. Switching "Immer im Haus" off stops it too. An undo takes this back.
+   - **In the history:** a line that came by itself is noted there ([history.md](history.md)) and can
+     be taken back later, which counts like removing it by hand.
+   - **Only what the household buys already:** the line repeats the item's own name, never a new
+     product, and it carries no verdict, like a line typed by hand.
+
 ## Limits and consequences
+
+- Learning starts with the first tick after the release; older ticks (`market-walks.json`) do
+  not say whether a recipe needed the item, so they are not used.
+- "Milch" and "Milch 1 l" are two items, as everywhere on the list.
 
 - The list's file format is unchanged (a known `Batch` value); shopping cost counts restock
   lines like hand-added ones; the offline list renders them like own lines.
@@ -54,8 +88,9 @@ the shopping list by itself, once and quietly.
 
 - **A staple flag on the pantry row:** lost when the row is used up, the moment that matters.
 - **Checking the pantry on every page view or on a schedule:** repeats lines the household
-  removed, or needs a background job and a clock; the crossing rule needs neither.
-- **Learning staples from purchase frequency:** guesses; the household knows its basics.
-  May come later as a suggestion, never automatically.
+  removed, or needs a background job. Point 7 reads the clock, but remembers removals.
+- **Asking before a learned line is added:** one more question per item; a wrong line is one
+  swipe. (Learning was rejected here at first as guessing; the maintainer decided for it on
+  2026-12-25, with the careful rules of point 7.)
 - **A separate "Basics" page or tab:** the tab bar is full and staples belong to the item.
 - **A recurring list line ("every week oat cream"):** buys whether needed or not.

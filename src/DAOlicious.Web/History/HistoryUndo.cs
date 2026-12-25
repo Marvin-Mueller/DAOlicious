@@ -84,9 +84,49 @@ public sealed class HistoryUndo(
                         }
                     }
 
-                    household.History.SetMove(entry.Id, new HistoryMove(now, undo, plan!.Rows), now);
+                    Teach(household, entry, plan!.Rows, undo);
+                    household.History.SetMove(entry.Id, new HistoryMove(now, undo, plan.Rows), now);
                     return true;
             }
+        }
+    }
+
+    /// <summary>
+    /// What the app learns about regular purchases (docs/features/restock.md point 7). Without it, a
+    /// line the app had added would be back with the next look at the list.
+    /// </summary>
+    private static void Teach(HouseholdStores household, HistoryEntry entry, IReadOnlyList<HistoryChange> rows, bool undo)
+    {
+        if (entry.Source == HistorySource.Restock)
+        {
+            foreach (var key in rows.Where(r => r.Store == "list").Select(r => ShoppingList.KeyOf(HistoryPlanner.NameOf(r))).Distinct(StringComparer.Ordinal))
+            {
+                if (undo)
+                {
+                    household.Habits.Decline(key, offered: true);
+                }
+                else
+                {
+                    household.Habits.Undecline(key, offered: true);
+                }
+            }
+        }
+
+        if (entry.Bought is not { Count: > 0 } bought)
+        {
+            return;
+        }
+
+        if (undo)
+        {
+            foreach (var item in bought)
+            {
+                household.Habits.TakeBack(item.Key, item.Day);
+            }
+        }
+        else
+        {
+            household.Habits.Buy(bought);
         }
     }
 

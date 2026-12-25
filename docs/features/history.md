@@ -33,7 +33,9 @@ nobody has to watch for one.
 8. **One walk, one entry.** Writes with the same `group` join: a camera left open brings one row for
    the whole trip. After an undo, a new entry starts.
 9. **Undoing teaches.** Taking back a receipt also forgets which product and which text it had
-   assigned, so the next receipt does not repeat the mistake.
+   assigned, so the next receipt does not repeat the mistake, and what it noted as bought on its
+   day ([restock.md](restock.md) point 7). Taking back a line the app put on the list by itself
+   counts like removing it by hand: it waits a whole gap, and after two in a row the app stops.
 10. **Kept** in `history.json` for 30 days, at most 150 entries and 2,000 changed rows. The limits
     are a choice, not measured.
 
