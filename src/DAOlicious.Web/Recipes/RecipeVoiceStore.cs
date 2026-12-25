@@ -21,7 +21,7 @@ public sealed partial class RecipeVoiceStore(HouseholdFolder household, Func<str
     /// <summary>Largest accepted file: <see cref="MaxMinutes"/> at the recorder's 64 kbit/s, with room.</summary>
     public const long MaxFileBytes = 20 * 1024 * 1024;
 
-    /// <summary>Most recordings per recipe.</summary>
+    /// <summary>Most people per recipe, with or without a recording.</summary>
     public const int MaxPerRecipe = 5;
 
     /// <summary>Most bytes the household's recordings may use on the 1 GB volume (about 3.5 hours).</summary>
@@ -128,7 +128,8 @@ public sealed partial class RecipeVoiceStore(HouseholdFolder household, Func<str
     /// After a restore (the ZIP holds no recordings): keeps every recording whose file is still here,
     /// also those newer than the ZIP, with the photo that is still here. An entry of the ZIP
     /// whose file is gone keeps its person, or goes when nobody was named. The ZIP does hold the
-    /// people, so one it does not know goes unless they have a recording.
+    /// people, so one it does not know goes unless they have a recording. A photo nobody is left
+    /// with is deleted: no page and no emptied trash would reach it any more.
     /// </summary>
     public void KeepAfterRestore(IReadOnlyDictionary<string, RecipeExtras> before, RecipeExtrasStore extras)
     {
@@ -165,6 +166,11 @@ public sealed partial class RecipeVoiceStore(HouseholdFolder household, Func<str
             if (!kept.SequenceEqual(now))
             {
                 extras.SetVoices(id, kept);
+            }
+
+            foreach (var photo in old.Concat(now).Select(v => v.Photo).Except(kept.Select(v => v.Photo), StringComparer.Ordinal))
+            {
+                DeletePhoto(photo);
             }
         }
     }

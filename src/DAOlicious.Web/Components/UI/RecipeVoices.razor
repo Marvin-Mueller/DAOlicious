@@ -66,12 +66,16 @@
             }
             else
             {
-                <form method="post" action="@RecipeVoiceEndpoints.DeletePath" data-enhance data-close-sheet>
-                    <AntiforgeryToken />
-                    <input type="hidden" name="recipeId" value="@RecipeId" />
-                    <input type="hidden" name="key" value="@voice.Key" />
-                    <button type="submit" class="btn btn--quiet btn--danger btn--block"><Icon Name="trash" />@T["Recipe.Voice.Remove"]</button>
-                </form>
+                @* Name and photo cannot be brought back either. *@
+                <details class="confirm">
+                    <summary class="btn btn--quiet btn--danger btn--block"><Icon Name="trash" />@T["Recipe.Voice.Remove"]</summary>
+                    <form method="post" action="@RecipeVoiceEndpoints.DeletePath" data-enhance data-close-sheet>
+                        <AntiforgeryToken />
+                        <input type="hidden" name="recipeId" value="@RecipeId" />
+                        <input type="hidden" name="key" value="@voice.Key" />
+                        <button type="submit" class="btn btn--secondary btn--danger btn--block">@T["Recipe.Voice.Delete.Confirm"]</button>
+                    </form>
+                </details>
             }
         </div>
     }

@@ -125,18 +125,23 @@ public sealed class FamilyVoiceTests : IDisposable
     {
         var day = new DateOnly(2026, 12, 1);
         var file = _store.Save(new MemoryStream(Mp4), Mp4.Length).Name;
+        var (replaced, kept, dropped, alone) = (Photo(), Photo(), Photo(), Photo());
         var extras = new RecipeExtrasStore(Path.Combine(_dir, RecipeExtrasStore.FileName));
-        extras.SetVoices("a", [new VoiceRecording(null, day, "Oma", Id: "p1"), new VoiceRecording(null, day, "Opa", Id: "p2")]);
+        extras.SetVoices("a", [new VoiceRecording(null, day, "Oma", replaced, "p1"), new VoiceRecording(null, day, "Opa", Id: "p2")]);
         var before = new Dictionary<string, RecipeExtras>(StringComparer.Ordinal)
         {
-            ["a"] = new("a", Voices: [new(null, day, "Opa", Id: "p3"), new(file, day, "Oma"), new(null, day, "Rosa", Id: "p4")]),
-            ["b"] = new("b", Voices: [new(null, day, "Rosa", Id: "p5")]),
+            ["a"] = new("a", Voices: [new(null, day, "Opa", Id: "p3"), new(file, day, "Oma", kept), new(null, day, "Rosa", dropped, "p4")]),
+            ["b"] = new("b", Voices: [new(null, day, "Rosa", alone, "p5")]),
         };
 
         _store.KeepAfterRestore(before, extras);
 
-        Assert.Equal([new VoiceRecording(file, day, "Oma", Id: "p1"), new VoiceRecording(null, day, "Opa", Id: "p2")], extras.Get("a").Voices);
+        Assert.Equal([new VoiceRecording(file, day, "Oma", kept, "p1"), new VoiceRecording(null, day, "Opa", Id: "p2")], extras.Get("a").Voices);
         Assert.Null(extras.Get("b").Voices);
+        // Files nobody names any more would stay in the backups and count towards the limit for ever.
+        Assert.Equal(new[] { file, kept }.Order(StringComparer.Ordinal), Directory.EnumerateFiles(_store.Folder).Select(Path.GetFileName).Order(StringComparer.Ordinal));
+
+        string? Photo() => _store.SavePhoto(new MemoryStream(RecipeMediaTests.Jpeg), RecipeMediaTests.Jpeg.Length).Name;
     }
 
     /// <summary>The photo was added or replaced after the ZIP was made, which deleted the older file.</summary>

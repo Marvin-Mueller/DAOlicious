@@ -59,6 +59,15 @@ async function enhancedLoad(page: Page, path: string) {
   }), path);
 }
 
+async function removePerson(page: Page) {
+  await page.getByRole('button', { name: 'Person bearbeiten' }).click();
+  const edit = page.getByRole('dialog', { name: 'Person bearbeiten' });
+  const sure = edit.getByRole('button', { name: 'Endgültig löschen' });
+  await expect(sure).toBeHidden();
+  await edit.getByText('Person entfernen').click();
+  await sure.click();
+}
+
 async function removeRecording(page: Page, left = 0) {
   await page.getByRole('button', { name: 'Aufnahme bearbeiten' }).first().click();
   const edit = page.getByRole('dialog', { name: 'Aufnahme bearbeiten' });
@@ -66,10 +75,8 @@ async function removeRecording(page: Page, left = 0) {
   await edit.getByRole('button', { name: 'Endgültig löschen' }).click();
   await expect(page.locator('.voice audio')).toHaveCount(left);
   // Who told it stays until they are removed too.
-  const person = page.getByRole('button', { name: 'Person bearbeiten' });
-  if (await person.count()) {
-    await person.click();
-    await page.getByRole('dialog', { name: 'Person bearbeiten' }).getByRole('button', { name: 'Person entfernen' }).click();
+  if (await page.getByRole('button', { name: 'Person bearbeiten' }).count()) {
+    await removePerson(page);
   }
   await expect(page.locator('.voice')).toHaveCount(left);
 }
@@ -352,6 +359,22 @@ test('A recipe says who it is from without a recording, and gets one later', asy
   await removeRecording(page);
 });
 
+test('Saving the empty sheet asks for the name there and keeps a chosen photo', async ({ page }) => {
+  await page.goto(recipe);
+  const sheet = await openRecorder(page);
+  const name = sheet.getByLabel('Von wem ist das Rezept?');
+  await sheet.locator('input[name=photo]').setInputFiles({ name: 'foto.png', mimeType: 'image/png', buffer: png });
+  await sheet.getByRole('button', { name: 'Speichern' }).click();
+  await expect(name).toBeFocused();
+  await expect(sheet).toBeVisible();
+
+  await name.fill('Tante Rosa');
+  await sheet.getByRole('button', { name: 'Speichern' }).click();
+  await expect(page.locator('.voice .avatar__photo')).toHaveAttribute('style', /[0-9a-f]{32}\.jpg/);
+  await removePerson(page);
+  await expect(page.locator('.voice')).toHaveCount(0);
+});
+
 test('A recording thrown away never comes back under another name', async ({ page }) => {
   await page.goto(recipe);
   let sheet = await openRecorder(page);
@@ -370,7 +393,6 @@ test('A recording thrown away never comes back under another name', async ({ pag
     await sheet.getByRole('button', { name: 'Abbrechen' }).click();
   }
 
-  await page.getByRole('button', { name: 'Person bearbeiten' }).click();
-  await page.getByRole('dialog', { name: 'Person bearbeiten' }).getByRole('button', { name: 'Person entfernen' }).click();
+  await removePerson(page);
   await expect(page.locator('.voice')).toHaveCount(0);
 });

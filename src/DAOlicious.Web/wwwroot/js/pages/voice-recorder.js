@@ -63,7 +63,10 @@
         $('[data-recorder-live]', box).hidden = state === 'done' || !canRecord();
         $('[data-recorder-result]', box).hidden = state !== 'done';
         // Enter in the name field must not send the form without the recording under way either.
-        $('.recorder-save', box.closest('form')).disabled = state === 'recording' || state === 'paused';
+        const form = box.closest('form');
+        $('.recorder-save', form).disabled = state === 'recording' || state === 'paused';
+        // The browser then asks in the open sheet, where a chosen photo stays; the server would refuse and lose it.
+        $('[name="by"]', form).required = state === 'idle';
     };
     const showTime = (box, seconds) => { $('[data-recorder-time]', box).textContent = clock(seconds); };
     const say = (box, text) => { $('[data-recorder-status]', box).textContent = text ?? ''; };

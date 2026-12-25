@@ -12,7 +12,8 @@ Decisions: [ADR 0091](../adr/0091-family-voices.md). Next stage (writing the tol
    photo alone; a second recording of the same person gets its own card.
 2. **Card** under the verdict: photo, "Von Oma" or "Oma erzählt", the date, and the browser's own
    player when there is a recording. Its pencil changes name and photo, downloads the recording or
-   deletes it after a second tap. The person stays then, and can be removed the same way.
+   deletes it after a second tap. The person stays then, and can be removed the same way, also
+   with a second tap. "Speichern" on the empty sheet asks for the name there, so a chosen photo stays.
 3. **Nothing gets lost**: every two seconds the part recorded so far goes to IndexedDB
    (`dao-voice`) on the device. After a crash, a call or a lost connection the sheet offers the
    recording again until the server has stored it. Closing the sheet pauses; going to another
@@ -32,7 +33,8 @@ Decisions: [ADR 0091](../adr/0091-family-voices.md). Next stage (writing the tol
   therefore ask the recorder for what it has so far.
 - A WebM recording carries no length: the player shows it only once it has played.
 - Restoring from the ZIP keeps the recordings that are still on the server; an entry whose
-  file is gone keeps its person. The people themselves come from the ZIP (`KeepAfterRestore`).
+  file is gone keeps its person. The people themselves come from the ZIP (`KeepAfterRestore`);
+  photos nobody is left with are deleted.
 - Deleting posts the audio file the page showed; an older page then never removes the person instead.
 - With five people the sheet stays while one of them has no recording yet (`RecipeVoiceStore.CanAdd`).
 - An entry is named by `VoiceRecording.Key`: its `Id`, or the audio file for one that always had it.
