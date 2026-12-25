@@ -10,7 +10,8 @@ public static class StartupCleanup
 {
     /// <summary>
     /// Recipes deleted more than a week ago go for good (ADR 0013; also after every delete), and
-    /// guests whose meal is over (docs/features/guests.md; also whenever the week plan is shown).
+    /// guests of every household whose meal is over (docs/features/guests.md; also whenever the
+    /// week plan is shown).
     /// </summary>
     public static WebApplication CleanUpExpired(this WebApplication app)
     {
@@ -24,8 +25,12 @@ public static class StartupCleanup
             // No DB yet or locked by an import: the next delete purges.
         }
 
-        var home = app.Services.GetRequiredService<HouseholdRegistry>().Home;
-        GuestHost.Sweep(home.GuestInvites, home.People, app.Services.GetRequiredService<AudienceResolver>().Today());
+        var today = app.Services.GetRequiredService<AudienceResolver>().Today();
+        foreach (var household in app.Services.GetRequiredService<HouseholdRegistry>().Kept)
+        {
+            GuestHost.Sweep(household.GuestInvites, household.People, today);
+        }
+
         return app;
     }
 }
