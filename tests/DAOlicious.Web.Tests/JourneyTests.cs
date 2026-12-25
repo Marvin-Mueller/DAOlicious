@@ -1,8 +1,10 @@
+using System.Globalization;
 using System.Net;
 using DAOlicious.Data;
 using DAOlicious.Domain;
 using DAOlicious.Web.Household;
 using DAOlicious.Web.Journey;
+using DAOlicious.Web.Planning;
 using DAOlicious.Web.Profiles;
 using DAOlicious.Web.Recipes;
 using Microsoft.AspNetCore.Hosting;
@@ -138,10 +140,52 @@ public sealed partial class JourneyTests : IDisposable
         Assert.False(Taken());
     }
 
+    [Fact]
+    public async Task AnAnswerInTheNightToMonday_CountsForTheNewWeek()
+    {
+        await using var night = _factory.WithWebHostBuilder(b => b
+            .UseSetting("Daolicious:TimeZone", "Europe/Zurich")
+            .ConfigureServices(s => s.AddSingleton<TimeProvider>(new Night())));
+        using var client = night.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
+        var person = night.Services.GetRequiredService<ProfileStore>().GetAll()[0].Id;
+
+        foreach (var (path, field, value) in new[] { ("/recipes/stars", "stars", "5"), ("/recipes/tolerated", "tolerated", "true") })
+        {
+            using var resp = await client.PostFormAsync(
+                "/recipe/journey-it", path, [new("recipeId", "journey-it"), new("personId", person), new(field, value)]);
+            Assert.Equal(HttpStatusCode.Redirect, resp.StatusCode);
+        }
+
+        var extras = night.Services.GetRequiredService<RecipeExtrasStore>().GetAll()["journey-it"];
+        Assert.Equal(Monday, Assert.Single(extras.Ratings!).On);
+        Assert.Equal(Monday, Assert.Single(extras.Tried!).On);
+    }
+
+    [Fact]
+    public async Task PlanningASavedMenu_TakesItsDishes()
+    {
+        var today = DateOnly.FromDateTime(DateTime.UtcNow);
+        var menu = new SavedMenuStore(new HouseholdFolder(_dir)).Save(
+            "Reise", [new PlannedMeal("m", today, MealSlot.Dinner, "journey-it", "Gnocchi", "alle")], []);
+        using var client = _factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
+
+        using var resp = await client.PostFormAsync(
+            "/week/menu", SavedMenuEndpoints.PlanPath, [new("id", menu!.Id), new("day", today.AddDays(3).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture))]);
+
+        Assert.EndsWith("planned=1", resp.Headers.Location!.ToString(), StringComparison.Ordinal);
+        Assert.True(Taken());
+    }
+
     private bool Taken() =>
         _factory.Services.GetRequiredService<SharedRecipes>().For(HouseholdRegistry.HomeId).Query.GetById("journey-it") is not null;
 
     private static Task<string> Get(HttpClient client, string path) => client.GetStringAsync(new Uri(path, UriKind.Relative));
+
+    /// <summary>Monday 00:30 in Zurich, still Sunday in UTC.</summary>
+    private sealed class Night : TimeProvider
+    {
+        public override DateTimeOffset GetUtcNow() => new(2026, 12, 20, 23, 30, 0, TimeSpan.Zero);
+    }
 
     private sealed class Factory(string dir) : WebApplicationFactory<Program>
     {
