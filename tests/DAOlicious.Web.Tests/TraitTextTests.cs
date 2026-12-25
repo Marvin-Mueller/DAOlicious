@@ -136,6 +136,16 @@ public sealed class TraitTextTests
     }
 
     [Fact]
+    public void LtpFoods_IsAChoiceUnderOther_WithoutACookedOrTracesSwitch()
+    {
+        // Heat does not break these proteins down, and no label warns about a peach.
+        Assert.Contains(FoodTraits.LtpFoods, TraitText.Groups[^1].Traits);
+        Assert.Equal("People.Allergies.LtpFoods.Hint", TraitText.Hint(FoodTraits.LtpFoods)?.Key);
+        Assert.DoesNotContain(FoodTraits.LtpFoods, TraitText.HeatLabile);
+        Assert.DoesNotContain(FoodTraits.LtpFoods, TraitText.Traceable);
+    }
+
+    [Fact]
     public void Salicylates_CarryTheirCertaintyHint()
     {
         // Less certain data than the histamine list: one quiet line under the chip (idea from #198).
