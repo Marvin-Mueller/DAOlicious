@@ -176,6 +176,14 @@ public sealed partial class NutritionKnowledge
             return whole;
         }
 
+        if (NutritionStates.ReadFront(name) is var (state, rest))
+        {
+            // Nobody can tell whether "200 g eingeweichte Kichererbsen" were weighed before or after soaking.
+            var own = state == NutritionState.Soaked ? null : EntryFor(state, rest);
+            return own
+                ?? (Match(rest) is { } plain && !NutritionStates.ChangesValues(state, plain, Group(plain.Food), counted: false) ? plain : null);
+        }
+
         var entry = AdjectiveHead(name) is { } head ? Longest(head) : null;
         return entry is { Negligible: not NutritionNegligible.Always } && MakesAnotherFood(name) ? null : entry;
     }

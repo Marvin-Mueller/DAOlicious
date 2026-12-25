@@ -15,7 +15,10 @@ public sealed partial class NutritionKnowledge
     private static readonly string[] SmallVarieties = ["mini", "baby", "snack", "cherry", "cocktail"];
 
     /// <summary>Beginnings of names that already hold the state the line repeats ("räucherlachs").</summary>
-    private static readonly string[] NamedStates = ["getrocknet", "trocken", "doerr", "gekocht", "raeucher", "geraeuchert", "essig", "gewuerz", "eingelegt"];
+    private static readonly string[] NamedStates = ["getrocknet", "trocken", "doerr", "gekocht", "raeucher", "geraeuchert", "essig", "gewuerz", "eingelegt",
+         "fettarm", "entrahmt", "mager", "buttermilch", "skyr", "rosine", "sultanine", "korinthe"];
+
+    private static readonly HashSet<string> SpoonUnits = [with(StringComparer.Ordinal), "el", "tl"];
 
     private static readonly HashSet<string> Citrus = [with(StringComparer.Ordinal), "zitrone", "limette", "orange"];
 
@@ -43,10 +46,15 @@ public sealed partial class NutritionKnowledge
     public NutritionFoodEntry? ForUnit(NutritionFoodEntry? entry, NutritionInputLine line)
     {
         ArgumentNullException.ThrowIfNull(line);
-        var key = entry?.UnitFoods.GetValueOrDefault(Normalize(line.Unit ?? string.Empty));
-        var powder = key is null || line.Amount > MaxSpoonsOfPowder ? null : Longest(key);
-        return key is null ? entry : powder;
+        var unit = Normalize(line.Unit ?? string.Empty);
+        var key = entry?.UnitFoods.GetValueOrDefault(unit);
+        var concentrate = key is null || (SpoonUnits.Contains(unit) && line.Amount > MaxSpoonsOfPowder) ? null : Longest(key);
+        return key is null ? entry : concentrate;
     }
+
+    /// <summary>true for a food another entry counts as by a unit: broth powder and cubes.</summary>
+    public bool IsUnitFood(NutritionFoodEntry? entry) =>
+        entry?.Food is { } food && Entries.SelectMany(e => e.UnitFoods.Values).Distinct(StringComparer.Ordinal).Any(key => Longest(key)?.Food == food);
 
     /// <summary>Grams of a line with this entry, or null when the amount or unit cannot be converted.</summary>
     public static decimal? Grams(NutritionFoodEntry entry, NutritionInputLine line)
@@ -57,12 +65,17 @@ public sealed partial class NutritionKnowledge
         var unit = Normalize(line.Unit ?? string.Empty);
         if (unit.Length == 0 && NutritionPortions.Read(text) is { } portion)
         {
-            return portion.Unit is { } noun ? GramsOfPortion(entry, line.Amount * portion.Factor, noun) : Grams(entry, line.Amount * portion.Factor, null);
+            return portion.Unit switch
+            {
+                null => Grams(entry, line.Amount * portion.Factor, null),
+                { } noun when NutritionPortions.IsUnusualPack(text, noun) => null,
+                { } noun => GramsOfPortion(entry, line.Amount * portion.Factor, noun),
+            };
         }
 
         var isPiece = CountUnits.Contains(unit) && NutritionPortions.IsPieceOfAFood(text);
         var grams = isPiece ? GramsOfPortion(entry, line.Amount, "stueck") : Grams(entry, line.Amount, unit);
-        return NutritionPortions.IsSmallPack(text, unit) ? null : grams;
+        return NutritionPortions.IsUnusualPack(text, unit) ? null : grams;
     }
 
     /// <summary>A piece of a food weighs what the entry says for "stueck", never the whole food.</summary>
@@ -94,7 +107,7 @@ public sealed partial class NutritionKnowledge
 
         foreach (var state in NutritionStates.Read(raw))
         {
-            if (NutritionStates.AdjectiveOf(state) is { } adjective && EntryFor(adjective, name) is { } own)
+            if (EntryFor(state, name) is { } own)
             {
                 return own;
             }
@@ -109,8 +122,10 @@ public sealed partial class NutritionKnowledge
     }
 
     /// <summary>An entry of its own for the food in this state; a compound head ("kirschtomate") names none.</summary>
-    private NutritionFoodEntry? EntryFor(string adjective, string name) =>
-        InflectedEndings
-            .Select(ending => Longest($"{adjective}{ending} {name}"))
-            .FirstOrDefault(e => e?.Key.StartsWith(adjective, StringComparison.Ordinal) == true);
+    private NutritionFoodEntry? EntryFor(NutritionState state, string name) =>
+        NutritionStates.AdjectiveOf(state) is not { } adjective
+            ? null
+            : InflectedEndings
+                .Select(ending => Longest($"{adjective}{ending} {name}"))
+                .FirstOrDefault(e => e?.Key.StartsWith(adjective, StringComparison.Ordinal) == true);
 }

@@ -91,12 +91,12 @@ public sealed partial class NutritionCalculator(NutritionKnowledge knowledge)
 
     /// <summary>
     /// Grams of the line, or null when they would be wrong rather than unknown: a litre of oil for
-    /// deep-frying is not eaten.
+    /// deep-frying is not eaten. Potatoes for the fryer are.
     /// </summary>
-    private static decimal? EatenGrams(NutritionFoodEntry entry, NutritionInputLine line)
+    private decimal? EatenGrams(NutritionFoodEntry entry, NutritionInputLine line)
     {
         var grams = NutritionKnowledge.Grams(entry, line);
-        return grams >= FryingBathGrams && DeepFrying().IsMatch(line.Raw ?? string.Empty) ? null : grams;
+        return grams >= FryingBathGrams && knowledge.Group(entry.Food) == FoodGroup.Fat && DeepFrying().IsMatch(line.Raw ?? string.Empty) ? null : grams;
     }
 
     [GeneratedRegex(@"\b(?:zum|fürs?)\s+(?:\p{L}+\s+(?:und|oder)\s+)?(?:Frittieren|Fritieren|Ausbacken|Ausbraten)\b|\bFritt?ier(?:öl|fett)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
@@ -112,35 +112,52 @@ public sealed partial class NutritionCalculator(NutritionKnowledge knowledge)
         || (entry?.Negligible == NutritionNegligible.WithoutAmount && line.Amount is not > 0m);
 
     /// <summary>
-    /// One value set per candidate: label check = same food; otherwise the substitute's food,
-    /// with the line's amount converted by the substitute's own density or piece weight
-    /// (oat drink for cream), else at the original's grams.
+    /// One value set per candidate: label check = same food; otherwise the substitute's food at
+    /// the amount the adapted recipe names (<see cref="SubstituteWeight"/>).
     /// </summary>
     private List<Nutrients?> Swaps(FlaggedIngredient flag, NutritionInputLine line, decimal grams, Nutrients original) =>
         [.. flag.Candidates.Select(c => c.LabelCheck ? original : Substitute(c, line, grams))];
 
-    private Nutrients? Substitute(Substitution candidate, NutritionInputLine line, decimal grams)
-    {
-        var entry = SubstituteEntry(candidate, line);
-        return entry is not null && knowledge.Food(entry.Food) is { } food
-            ? food.ForGrams(SubstituteGrams(entry, line, grams))
-            : null;
-    }
+    private Nutrients? Substitute(Substitution candidate, NutritionInputLine line, decimal grams) =>
+        SubstituteWeight(candidate, line, grams) is var (entry, weight) ? knowledge.Food(entry.Food)?.ForGrams(weight) : null;
 
     /// <summary>
     /// Food group and grams per candidate, for the scores: label check = the original's group and
     /// grams, otherwise the substitute's food at the grams <see cref="Substitute"/> used.
     /// </summary>
     private List<SwapWeight> SwapGroups(FlaggedIngredient flag, NutritionInputLine line, decimal grams, FoodGroup original) =>
-        [.. flag.Candidates.Select(c => c.LabelCheck || SubstituteEntry(c, line) is not { } entry
-            ? new SwapWeight(original, grams)
-            : new SwapWeight(knowledge.Group(entry.Food), SubstituteGrams(entry, line, grams)))];
+        [.. flag.Candidates.Select(c => !c.LabelCheck && SubstituteWeight(c, line, grams) is var (entry, weight)
+            ? new SwapWeight(knowledge.Group(entry.Food), weight)
+            : new SwapWeight(original, grams))];
 
-    private NutritionFoodEntry? SubstituteEntry(Substitution candidate, NutritionInputLine line) =>
-        knowledge.ForUnit(knowledge.Match(candidate.Fixes?.SubstituteKey ?? WithoutParentheses(candidate.ToDisplay)), line);
+    /// <summary>
+    /// Food and grams of a substitute, or null when it is not counted. The amount is the one of the
+    /// adapted recipe and the shopping list: the substitute's own unit where the knowledge base names
+    /// one ("1 EL" of linseed per egg), else the line's amount times its ratio. It is converted by the
+    /// substitute's own density or piece weight (oat drink for cream), else from the original's grams.
+    /// </summary>
+    private (NutritionFoodEntry Entry, decimal Grams)? SubstituteWeight(Substitution candidate, NutritionInputLine line, decimal grams)
+    {
+        if (knowledge.Match(candidate.Fixes?.SubstituteKey ?? WithoutParentheses(candidate.ToDisplay)) is not { } match)
+        {
+            return null;
+        }
 
-    private static decimal SubstituteGrams(NutritionFoodEntry entry, NutritionInputLine line, decimal grams) =>
-        NutritionKnowledge.Grams(entry, line) ?? grams;
+        if (line.Amount is > 0m && candidate.Units.FirstOrDefault(u => UnitSwap.Matches(u.From, line.Unit)) is { } swap)
+        {
+            var own = NutritionKnowledge.Grams(match, line.Amount * Exact(swap.Ratio), swap.Unit);
+            return own is { } weight ? (match, weight) : null;
+        }
+
+        var ratio = candidate.Ratio is > 0 and var r ? Exact(r) : 1m;
+        var scaled = line with { Amount = line.Amount * ratio };
+        // A spoon of wine becomes a spoon of ready broth; only broth powder is replaced by powder.
+        var entry = knowledge.IsUnitFood(knowledge.Match(line)) ? knowledge.ForUnit(match, line) : match;
+        return entry is null ? null : (entry, NutritionKnowledge.Grams(entry, scaled) ?? (grams * ratio));
+    }
+
+    /// <summary>The ratio as the knowledge base writes it, without the noise of its binary form.</summary>
+    private static decimal Exact(double ratio) => Math.Round((decimal)ratio, 6, MidpointRounding.AwayFromZero);
 
     private static string WithoutParentheses(string display)
     {

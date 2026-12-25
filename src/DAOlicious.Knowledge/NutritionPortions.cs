@@ -49,7 +49,7 @@ internal static partial class NutritionPortions
          "ungeschaelt", "halb", "italienisch", "griechisch", "schweizer", "deutsch", "getrocknet", "gekocht", "geschaelt",
          "geraeuchert", "gehackt", "gewuerfelt", "gerieben", "tiefgekuehlt", "gefroren", "vegan"];
 
-    /// <summary>Packs whose usual weight a "small" one does not have.</summary>
+    /// <summary>Packs whose usual weight a "small" or "large" one does not have.</summary>
     private static readonly HashSet<string> Packs =
         [with(StringComparer.Ordinal), "wuerfel", "dose", "glas", "becher", "packung", "flasche"];
 
@@ -120,11 +120,14 @@ internal static partial class NutritionPortions
             .Select(NutritionKnowledge.Normalize)
             .Any(w => adjectives.Contains(w) && !IsKnownAdjective(w));
 
-    /// <summary>"1 kleines Stück Sellerie" and "2 Stücke Sellerie" are parts, "2 Stück Zwiebeln" are two onions.</summary>
-    public static bool IsPieceOfAFood(string line) => PieceOfAFood().IsMatch(line);
+    /// <summary>
+    /// "1 kleines Stück Sellerie" and "2 Stücke Sellerie" are parts, "2 Stück Zwiebeln" are two onions.
+    /// Only a noun in front of the food says so: "2 Karotten, in Stücke geschnitten" are two carrots.
+    /// </summary>
+    public static bool IsPieceOfAFood(string line) => PieceOfAFood().IsMatch(LeadingAmount().Replace(line, string.Empty, 1));
 
-    /// <summary>"2 kleine Würfel Butter" are not two packs of butter.</summary>
-    public static bool IsSmallPack(string line, string unit) => Packs.Contains(unit) && SmallAmount().IsMatch(line);
+    /// <summary>"2 kleine Würfel Butter" are not two packs of butter, "1 große Dose" not the usual tin.</summary>
+    public static bool IsUnusualPack(string line, string unit) => Packs.Contains(unit) && SizedAmount().IsMatch(line);
 
     /// <summary>true for a word with the ending of a German attributive adjective.</summary>
     public static bool LooksLikeAdjective(string word) =>
@@ -143,9 +146,9 @@ internal static partial class NutritionPortions
     [GeneratedRegex(@"^\s*(?:(?:ca|etwa|circa|rund|ungefähr)\b\.?\s*)?[\d\s.,/½¼¾⅓⅔⅛–-]*(?:x\s)?", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex LeadingAmount();
 
-    [GeneratedRegex(@"\bStücken?\b|\bStückchen\b|\b(?:klein|gro(?:ß|ss)|dick|dünn|mittelgro(?:ß|ss))e?s\s+Stück\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    [GeneratedRegex(@"^(?:(?:\p{L}+(?:e|er|es|en|em)|kl\.|gr\.)\s+)*(?:Stücken?\b|Stückchen\b|(?<=es\s+)Stück\b)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex PieceOfAFood();
 
-    [GeneratedRegex(@"^[^\p{L}]*(?:kleine[nrs]?\b|kl\.)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
-    private static partial Regex SmallAmount();
+    [GeneratedRegex(@"^[^\p{L}]*(?:(?:kleine|gro(?:ß|ss)e)[nrs]?\b|(?:kl|gr)\.)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex SizedAmount();
 }

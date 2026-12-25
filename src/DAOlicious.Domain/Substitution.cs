@@ -76,6 +76,18 @@ public sealed record UnitSwap(IReadOnlyList<string> From, double Per, double Amo
 {
     /// <summary>Amount of the substitute per one unit of the original.</summary>
     public double Ratio => Amount / Per;
+
+    /// <summary>
+    /// True when <paramref name="unit"/> is one of <paramref name="from"/> ("Blatt", "Blatt." and "blatt"
+    /// alike); a line without a unit ("2 Eier") counts pieces and matches "Stück".
+    /// </summary>
+    public static bool Matches(IReadOnlyList<string> from, string? unit)
+    {
+        var u = unit?.Trim().TrimEnd('.');
+        return from.Any(f => string.IsNullOrEmpty(u)
+            ? string.Equals(f.Trim(), "Stück", StringComparison.OrdinalIgnoreCase)
+            : string.Equals(f.Trim().TrimEnd('.'), u, StringComparison.OrdinalIgnoreCase));
+    }
 }
 
 /// <summary>

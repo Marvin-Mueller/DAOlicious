@@ -13,6 +13,12 @@ internal enum NutritionState
     LowFat = 4,
     PlantBased = 5,
     Tinned = 6,
+
+    /// <summary>Soaked before cooking: the weight is the dry one.</summary>
+    Soaked = 7,
+
+    /// <summary>The lean variety of a dairy product ("Magerstufe", "1,5 % Fett"); lean meat is the usual meat.</summary>
+    Lean = 8,
 }
 
 /// <summary>
@@ -29,6 +35,18 @@ internal static partial class NutritionStates
         (NutritionState.Pickled, ["eingelegt"]),
         (NutritionState.LowFat, ["fettarm", "fettreduziert", "entrahmt"]),
         (NutritionState.PlantBased, ["vegan", "pflanzlich"]),
+        (NutritionState.Soaked, ["eingeweicht", "vorgeweicht"]),
+        (NutritionState.Lean, ["mager", "magerstufe"]),
+    ];
+
+    /// <summary>
+    /// Beginnings of adjectives in front of a food whose meaning depends on it: dry chickpeas are dried
+    /// ones, dry wine and dry bread are not.
+    /// </summary>
+    private static readonly (string Beginning, NutritionState State)[] FrontWords =
+    [
+        ("trocken", NutritionState.Dried), ("sonnengetrocknet", NutritionState.Dried), ("luftgetrocknet", NutritionState.Dried),
+        ("gefriergetrocknet", NutritionState.Dried), ("eingeweicht", NutritionState.Soaked), ("mager", NutritionState.Lean),
     ];
 
     private static readonly HashSet<string> TinWords = [with(StringComparer.Ordinal), "dose", "dosen", "konserve", "konserven", "glas"];
@@ -51,13 +69,38 @@ internal static partial class NutritionStates
     /// <summary>The states named behind the food, in the order of the line.</summary>
     public static IEnumerable<NutritionState> Read(string line) =>
         Separators().Split(line).Skip(1).Where(part => !part.Contains(':', StringComparison.Ordinal))
-            .Select(Words).SelectMany(StatesOf);
+            .Select(Words).SelectMany(StatesOf)
+            .Concat(LowFatShare().IsMatch(line) ? [NutritionState.Lean] : []);
+
+    /// <summary>
+    /// The state an adjective in front of the food names, with the name without it ("trockene weisse
+    /// bohnen" -> dried, "weisse bohnen"), or null.
+    /// </summary>
+    public static (NutritionState State, string Name)? ReadFront(string normalizedName)
+    {
+        var words = normalizedName.Split(' ');
+        for (var i = 0; i < words.Length - 1 && NutritionPortions.LooksLikeAdjective(words[i]); i++)
+        {
+            foreach (var (beginning, state) in FrontWords)
+            {
+                if (words[i].StartsWith(beginning, StringComparison.Ordinal) && words[i].Length <= beginning.Length + 2)
+                {
+                    return (state, string.Join(' ', [.. words[..i], .. words[(i + 1)..]]));
+                }
+            }
+        }
+
+        return null;
+    }
 
     /// <summary>
     /// The adjective an entry for this state begins with ("getrocknet" for "getrocknete aprikose");
     /// null for a tin, which entries name as the food itself.
     /// </summary>
-    public static string? AdjectiveOf(NutritionState state) => StateWords.FirstOrDefault(s => s.State == state).Words?[0];
+    public static string? AdjectiveOf(NutritionState state) =>
+        state == NutritionState.Soaked ? "getrocknet"
+        : state == NutritionState.Lean ? "fettarm"
+        : StateWords.FirstOrDefault(s => s.State == state).Words?[0];
 
     /// <summary>
     /// true when the plain entry would give wrong values for the state. Pasta and grains are weighed
@@ -71,6 +114,8 @@ internal static partial class NutritionStates
         NutritionState.PlantBased => group is FoodGroup.Dairy or FoodGroup.Cheese or FoodGroup.Protein or FoodGroup.RedMeat && !PlantFood().IsMatch(entry.Key),
         NutritionState.LowFat => group is FoodGroup.Dairy or FoodGroup.Cheese or FoodGroup.Fat or FoodGroup.Protein or FoodGroup.RedMeat,
         NutritionState.Tinned => !IsTin(entry) && group is FoodGroup.Fruit or FoodGroup.Legume or FoodGroup.Protein or FoodGroup.RedMeat,
+        NutritionState.Soaked => group is FoodGroup.Legume,
+        NutritionState.Lean => group is FoodGroup.Dairy or FoodGroup.Cheese,
         NutritionState.Smoked or NutritionState.Pickled => true,
         _ => true,
     };
@@ -131,6 +176,10 @@ internal static partial class NutritionStates
 
     [GeneratedRegex(@"[,;()\[\]]|\s[–-]\s")]
     private static partial Regex Separators();
+
+    /// <summary>Up to 2 % fat; "0,1 % Laktose" and an offer ("oder 1,5 % Fett") say nothing about it.</summary>
+    [GeneratedRegex(@"(?<![\d.,]|\boder\s*)(?:[01](?:[.,]\d+)?|2(?:[.,]0+)?)\s*(?:%|Prozent)(?:ige[nrsm]?\b|\s*(?:Fett(?:gehalt|anteil)?\b|(?=$|[,;)\]])))", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex LowFatShare();
 
     [GeneratedRegex("soja|tofu|seitan|hafer|mandel|reis(?:drink|milch)")]
     private static partial Regex PlantFood();

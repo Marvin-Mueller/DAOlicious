@@ -155,4 +155,43 @@ public sealed class NutritionCalculatorTests
         Assert.Equal(300m, line.Grams);
         Assert.Equal(line.Values, line.Swaps![0]);
     }
+
+    private static readonly NutritionCalculator AllFoods = new(TestNutrition.AllFoods);
+
+    /// <summary>Every food of this table has 1 kcal per 100 g, so the energy tells the grams that were counted.</summary>
+    private static decimal SwapGrams(NutritionInputLine line, Substitution substitute) =>
+        Assert.Single(AllFoods.Calculate([line], [Flag(line.CanonicalName, substitute)]).Lines).Swaps![0]!.EnergyKcal * 100m;
+
+    [Fact]
+    public void Substitute_CountsWithItsRatio()
+    {
+        Assert.Equal(200m, SwapGrams(new("hackfleisch", 500, "g"), Sub("Rote Linsen") with { Ratio = 0.4 }));
+        // Half a spoon of starch by its own density, not half the weight of the flour.
+        var starch = TestNutrition.AllFoods.Match("speisestärke")!;
+        Assert.Equal(7.5m * starch.Density, SwapGrams(new("mehl", 1, "EL"), Sub("Speisestärke") with { Ratio = 0.5 }));
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("Stück")]
+    public void Substitute_CountsInItsOwnUnit(string? unit)
+    {
+        var linseed = Sub("Leinsamen") with { Units = [new UnitSwap(["Stück"], 1, 1, "EL")] };
+        Assert.Equal(3 * 15 * 0.65m, SwapGrams(new("ei", 3, unit), linseed));
+    }
+
+    [Fact]
+    public void Substitute_InAUnitNobodyCanConvert_IsNotCounted()
+    {
+        var swap = Sub("Kartoffel") with { Units = [new UnitSwap(["Stück"], 1, 1, "Tasse")] };
+        Assert.Null(Assert.Single(AllFoods.Calculate([new("ei", 3, null)], [Flag("ei", swap)]).Lines).Swaps![0]);
+    }
+
+    [Theory]
+    [InlineData("weißwein", 3, "EL", 45)] // ready broth, not three spoons of powder
+    [InlineData("weißwein", 5, "EL", 75)]
+    [InlineData("hühnerbrühe", 2, "TL", 8)] // powder for powder
+    [InlineData("hühnerbrühe", 2, "Würfel", 20)]
+    public void BrothAsASubstitute_IsPowderOnlyForPowder(string original, int amount, string unit, int grams) =>
+        Assert.Equal(grams, SwapGrams(new(original, amount, unit), Sub("Gemüsebrühe")));
 }

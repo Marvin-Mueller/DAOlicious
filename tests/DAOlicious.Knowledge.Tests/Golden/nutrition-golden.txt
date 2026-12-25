@@ -812,6 +812,72 @@ Petersilie                             => negligible
 1 Bio-Zitrone, abgeriebene Schale      => negligible
 1 Zitrone, Saft und Abrieb             => F601100 ; 60
 #
+# --- cut up afterwards: still whole pieces ---
+2 Karotten, in Stücke geschnitten      => G620100 ; 160
+1 Zwiebel, in grobe Stücke geschnitten => zwiebel ; 80
+4 Kartoffeln, in mundgerechte Stücke geschnitten => kartoffel-roh ; 600
+2 Karotten in Stücken                  => G620100 ; 160
+2 Karotten in Stücke geschnitten       => G620100 ; 160
+1 Aubergine (in Stücken)               => G510100 ; 250
+2 Äpfel, in Stücke geschnitten         => F110100 ; 300
+2 Karotten, in Scheiben geschnitten    => G620100 ; 160
+1 daumengroßes Stück Ingwer            => R211200 ; 15
+2 grobe Stücke Zwiebeln                => not counted
+1 ca. 3 cm großes Stück Ingwer         => not counted
+#
+# --- dried and soaked: the weight is the dry one ---
+250 g trockene Kichererbsen            => G770400 ; 250
+250 g trockene weiße Bohnen            => H739400 ; 250
+100 g sonnengetrocknete Tomaten        => G560400 ; 100
+100 g Tomaten, sonnengetrocknet        => G560400 ; 100
+30 g gefriergetrocknete Himbeeren      => not counted
+100 g luftgetrockneter Schinken        => W441000 ; 100
+100 g luftgetrocknete Tomaten          => G560400 ; 100
+100 ml trockener Weißwein              => P210000 ; 100
+300 g trockene Nudeln                  => teigwaren-roh ; 300
+1 Päckchen trockene Hefe               => R458000 ; 7
+250 g Kichererbsen, über Nacht eingeweicht => G770400 ; 250
+200 g weiße Bohnen, eingeweicht        => H739400 ; 200
+200 g Kidneybohnen (über Nacht eingeweicht) => not counted
+100 g Rosinen, in Rum eingeweicht      => F840300 ; 100
+200 g eingeweichte Kichererbsen        => not counted
+100 g Rosinen, getrocknet              => F840300 ; 100
+#
+# --- fat for the fryer is a bath, food for it is eaten ---
+1 kg Kartoffeln zum Frittieren         => kartoffel-roh ; 1000
+4 Hähnchenschenkel zum Ausbacken       => haehnchenschenkel ; 720
+1 l Rapsöl zum Frittieren              => not counted
+#
+# --- more than three cubes; a large pack is not the usual one ---
+4 Würfel Gemüsebrühe                   => R810000 ; 40
+1 große Dose Kichererbsen              => not counted
+2 große Dosen Tomaten                  => not counted
+1 großes Glas Kichererbsen             => not counted
+1 kl. Dose Mais                        => not counted
+1 große Dose Tomaten (800 g)           => not counted
+#
+# --- lean dairy: "Magerstufe" and up to 2 % fat ---
+250 g Quark (Magerstufe)               => magerquark ; 250
+250 g Quark, mager                     => magerquark ; 250
+250 g magerer Quark                    => magerquark ; 250
+250 g Quark (20 % Fett)                => M713300 ; 250
+250 g Quark (0,2 % Fett)               => magerquark ; 250
+1 l Milch (1,5 % Fett)                 => M111200 ; 1030
+1 l Milch, 1,5 %                       => M111200 ; 1030
+1 l Milch (3,5 % Fett)                 => milch-35 ; 1030
+1 l Milch (0,1 % Laktose)              => milch-35 ; 1030
+200 ml Milch (3,5 % oder 1,5 % Fett)   => milch-35 ; 206
+1 l fettarme Milch (1,5 % Fett)        => M111200 ; 1030
+200 ml Buttermilch (max. 1 % Fett)     => M150000 ; 206
+200 g Joghurt (1,5 % Fett)             => M141200 ; 200
+200 g Frischkäse (0,2 % Fett)          => not counted
+200 ml Sahne (30 % Fett)               => sahne-30 ; 200
+500 g mageres Rindfleisch              => U201000 ; 500
+500 g Rindfleisch, mager               => U201000 ; 500
+#
+# --- dates of a large variety ---
+10 Medjool-Datteln                     => F504400 ; 200
+#
 # --- not in the table ---
 2 EL Ahornsirup                        => not counted
 50 g Kokosflocken                      => not counted

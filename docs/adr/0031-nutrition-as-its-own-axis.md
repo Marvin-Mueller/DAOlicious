@@ -62,6 +62,8 @@ Three forces shape it:
    counted; a state behind the food ("Kichererbsen, getrocknet") takes the entry of that state,
    or none; fat for deep-frying from 100 g on is not counted: a wrong value is worse than a
    missing one.
+   A substitute counts with the amount the adapted recipe names (ADR 0034): in its own unit or
+   times its ratio, never at the weight of the original.
 5. **Runtime only sums and divides.** A pure function in `DAOlicious.Domain`
    (`NutritionSummary`) takes the stored lines, the candidate the evaluation already picked
    per flag for the chosen party (`RecipeEvaluation`, the same choice the ingredient list
