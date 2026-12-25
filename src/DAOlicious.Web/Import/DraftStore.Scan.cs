@@ -31,6 +31,9 @@ public enum ScanKind
 
     /// <summary>A shop's receipt.</summary>
     Receipt = 7,
+
+    /// <summary>The food stores of a home: an open fridge, cupboard or shelf (ADR 0098).</summary>
+    Stock = 8,
 }
 
 /// <summary>Whom a photo is scanned for: what may be done with it later is decided when it is taken.</summary>
@@ -78,15 +81,17 @@ public sealed partial class DraftStore
         [property: JsonPropertyName("v")] int Version,
         [property: JsonPropertyName("kind")] string? Kind,
         [property: JsonPropertyName("sure")] bool Sure,
-        [property: JsonPropertyName("foods")] IReadOnlyList<ScannedFood>? Foods);
+        [property: JsonPropertyName("foods")] IReadOnlyList<ScannedFood>? Foods,
+        [property: JsonPropertyName("continues")] bool Continues = false);
 
     /// <summary>
     /// Creates a scan folder and returns its id, or null when today's cap is reached.
     /// </summary>
     /// <param name="files">The photos of one thing.</param>
     /// <param name="whom">Whom it is scanned for.</param>
+    /// <param name="after">The scan taken right before with the same open camera, which this may be a further page of.</param>
     /// <param name="ct">Cancels the upload.</param>
-    public async Task<string?> CreateScanAsync(IReadOnlyList<DraftFile> files, ScanFor whom, CancellationToken ct)
+    public async Task<string?> CreateScanAsync(IReadOnlyList<DraftFile> files, ScanFor whom, string? after, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(files);
         ArgumentNullException.ThrowIfNull(whom);
@@ -108,6 +113,8 @@ public sealed partial class DraftStore
             await File.WriteAllTextAsync(Path.Combine(dir, ShopsMark), "1", ct).ConfigureAwait(false);
         }
 
+        await RememberBeforeAsync(dir, after, ct).ConfigureAwait(false);
+
         await File.WriteAllTextAsync(Path.Combine(dir, "kind.txt"), ScanMark, ct).ConfigureAwait(false);
         return id;
     }
@@ -117,7 +124,7 @@ public sealed partial class DraftStore
 
     /// <summary>True when the id names a scan folder that is still kept.</summary>
     public bool IsScan(string? id) =>
-        IsValidId(id) && ReadLine(id!, "kind.txt") == ScanMark
+        IsValidId(id) && ReadLine(id!, "kind.txt") is ScanMark or StockMark
         && Directory.GetLastWriteTimeUtc(FolderOf(id!)) >= time.GetUtcNow().UtcDateTime - ScanLifetime;
 
     /// <summary>What the photo shows, or null while it is not recognised (yet).</summary>
@@ -136,6 +143,7 @@ public sealed partial class DraftStore
     {
         ScanKind.Recipe or ScanKind.Menu or ScanKind.Package => IsScan(id),
         ScanKind.Meal => IsScan(id) && ReadLine(id, "person.txt") is not null && ScanPhotos(id).Any(IsPhoto),
+        ScanKind.Stock => IsScan(id) && ReadLine(id, ShopsMark) is not null && ScanPhotos(id).Any(IsPhoto),
         ScanKind.ShoppingList or ScanKind.Receipt => IsScan(id) && ReadLine(id, ShopsMark) is not null,
         ScanKind.Other or ScanKind.Food => false,
         _ => false,
@@ -147,7 +155,7 @@ public sealed partial class DraftStore
     /// </summary>
     public async Task<string?> CopyScanForAsync(string id, ScanKind kind, CancellationToken ct)
     {
-        if (!CanRead(id, kind))
+        if (!CanRead(id, kind) || kind == ScanKind.Stock)
         {
             return null;
         }
@@ -162,7 +170,7 @@ public sealed partial class DraftStore
                 ScanKind.ShoppingList => await CreateListAsync(files, ct).ConfigureAwait(false),
                 ScanKind.Receipt => await CreateReceiptAsync(files, ct).ConfigureAwait(false),
                 ScanKind.Package => await CreateLabelAsync(files, Gtin.Own(RandomNumberGenerator.GetInt32(Gtin.OwnNumbers)), ct).ConfigureAwait(false),
-                ScanKind.Recipe or ScanKind.Menu or ScanKind.Other or ScanKind.Food or _ => await CreateAsync(files, text: null, url: null, ct).ConfigureAwait(false),
+                ScanKind.Recipe or ScanKind.Menu or ScanKind.Other or ScanKind.Food or ScanKind.Stock or _ => await CreateAsync(files, text: null, url: null, ct).ConfigureAwait(false),
             };
             await File.WriteAllTextAsync(Path.Combine(FolderOf(copy), ScanOriginFile), id, ct).ConfigureAwait(false);
             return copy;
@@ -179,6 +187,9 @@ public sealed partial class DraftStore
     /// <summary>The reader the photo was handed to last, or null.</summary>
     public ScanTarget? ScanTargetOf(string id) =>
         IsScan(id) && ReadPlateFile<ScanTarget>(id, ScanTargetFile) is { } target && IsValidId(target.DraftId) ? target : null;
+
+    /// <summary>Forgets the reader, before the next one is queued.</summary>
+    public void ClearScanTarget(string id) => File.Delete(Path.Combine(FolderOf(id), ScanTargetFile));
 
     /// <summary>Remembers the reader the photo was handed to.</summary>
     public void SetScanTarget(string id, ScanTarget target) =>

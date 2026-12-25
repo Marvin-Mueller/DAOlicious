@@ -77,6 +77,8 @@ and that is often lacking in histamine intolerance, where the project started.
 - **One scan for anything.** A round button beside the tabs opens the camera; paste and the photo
   library sit below it. Barcode, ingredient list on a package, recipe, menu, dish, ingredient, shopping list or
   receipt: the app works out what it is, asks when it is not sure, and never gives a verdict from a picture alone.
+  The camera stays open for the next product or page, and a slow walk along fridge and cupboards fills the
+  "At home" list.
 - **Import from anywhere.** Any recipe page with schema.org markup, a photo or PDF of a
   printed or handwritten recipe, pasted text, TikTok captions, screenshots of Instagram captions, the share
   sheet on the phone (on the iPhone also for screenshots, through a Shortcut), and a browser extension for Chefkoch and Swiss portals.

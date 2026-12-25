@@ -259,8 +259,10 @@
                 if (hits.length) window.dao.codeSeenAt = performance.now(); // js/pages/auto-shutter.js waits
                 const bars = hits.find(h => !h.qr);
                 const code = codeOf(bars);
-                const link = hits.find(h => h.qr && /^https?:\/\/\S+$/i.test(h.text));
-                countFrame([code, link?.text]);
+                // While things are collected (js/pages/scan-keep.js), a package's advertising must not lead away.
+                const collecting = anywhere?.querySelector('[data-scan-keep][data-live-hold]');
+                const link = !collecting && hits.find(h => h.qr && /^https?:\/\/\S+$/i.test(h.text));
+                countFrame([code, link && link.text]);
                 const view = video.closest('[data-scan-view]');
                 // A barcode beside a recipe means nothing.
                 const isProduct = /^\d{8,14}$/.test(code) && !(anywhere && isPrint(code)) && anywhere?.dataset.scanAny !== 'recipe';

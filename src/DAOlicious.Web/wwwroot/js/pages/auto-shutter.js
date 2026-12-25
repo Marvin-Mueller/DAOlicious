@@ -44,7 +44,9 @@
         return seen > box.height * 0.7;
     };
 
-    const isBusy = () => document.activeElement?.matches('input, textarea') || Boolean(document.querySelector(':popover-open'));
+    // On a walk along the shelves js/pages/scan-keep.js takes the stills.
+    const isBusy = () => document.activeElement?.matches('input, textarea')
+        || Boolean(document.querySelector(':popover-open, [data-keep-stock]:not([hidden])'));
 
     const showRing = (view, on) => {
         if (view.hasAttribute('data-steady') === on) return;

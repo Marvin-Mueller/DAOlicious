@@ -7,6 +7,7 @@ public static class ShoppingSetup
     public static IServiceCollection AddShopping(this IServiceCollection services)
     {
         _ = services.AddScoped<OwnEntryDepartment>();
+        _ = services.AddScoped<Import.StockList>();
         _ = services.AddSingleton<PythonMarketLoader>();
         _ = services.AddSingleton<IMarketLoader>(sp => new ThrottledMarketLoader(
             sp.GetRequiredService<PythonMarketLoader>(), sp.GetRequiredService<TimeProvider>()));

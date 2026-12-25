@@ -15,6 +15,10 @@
                             data-page-script="@Assets["js/pages/auto-shutter.js"]"></button>
                 }
             </ScanCamera>
+            @if (!Recipe)
+            {
+                <ScanKeep After="@After" />
+            }
             @if (Reading.Enabled && Kinds is not null)
             {
                 <p class="hint scan-any__kinds">@Kinds</p>
@@ -72,6 +76,9 @@
 
     /// <summary>What can be scanned, as a quiet line below the picture.</summary>
     [Parameter] public string? Kinds { get; set; }
+
+    /// <summary>The scan the camera goes on with (ADR 0098).</summary>
+    [Parameter] public string? After { get; set; }
 
     /// <summary>The post the photos belong to (screenshots of its caption), kept as the recipe's source.</summary>
     [Parameter] public string? SourceUrl { get; set; }
