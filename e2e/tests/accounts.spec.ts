@@ -1,4 +1,4 @@
-import { test, expect, afterPost , savePerson } from './fixtures';
+import { test, expect, afterPost, expectClosesSmoothly, savePerson } from './fixtures';
 import { expectAccessibleInBothSchemes } from './axe';
 import type { Page } from '@playwright/test';
 
@@ -167,11 +167,35 @@ test('Set up, invite, sign out and sign in again with passkeys', async ({ page, 
   await expect(page).toHaveURL(/\/profile\?saved=1/);
   await page.locator('#leute a.row', { hasText: 'Robin' }).click();
   await page.locator('#zugang form[action="/account/invite"] button').click();
+  // Ended right away: the code closes before the page without it arrives; then a new one.
+  const endInvite = page.locator('#zugang form[action="/account/end-invite"] button');
+  await expectClosesSmoothly(page, ['.invite-code', '#zugang .row:has(form[data-ends-link])'], () => endInvite.click());
+  // The same without motion: the link really stops working, not only its row on the screen.
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.locator('#zugang form[action="/account/invite"] button').click();
+  const ended = await page.locator('#access-link').inputValue();
+  const invites = async () => (await (await page.request.get(ended)).text()).includes('data-passkey="create"');
+  expect(await invites()).toBe(true);
+  await endInvite.click();
+  await expect(endInvite).toHaveCount(0);
+  await expect.poll(invites).toBe(false);
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.locator('#zugang form[action="/account/invite"] button').click();
   const link = await page.locator('#access-link').inputValue();
   expect(link).toContain('/invite/');
   // One open invitation is enough: the button gives way to the invitation with "Beenden".
   await expect(page.locator('#zugang form[action="/account/invite"]')).toHaveCount(0);
   await expect(page.locator('#zugang form[action="/account/end-invite"]')).toBeVisible();
+  await expect(page.locator('.invite-code__qr')).toBeInViewport({ ratio: 1 }); // nothing to scroll before somebody can scan it
+  await expect(page.getByRole('img', { name: 'QR-Code: Einladung für Robin' })).toBeVisible(); // named for a screen reader
+  // What the app's scan button does with a code: only our own invitations open.
+  expect(await page.evaluate(() => ['https://example.org/invite/abc', `${location.origin}/shopping`, 'no link']
+    .map(text => (window as unknown as { dao: { openInvitation(t: string): boolean } }).dao.openInvitation(text)))).toEqual([false, false, false]);
+  const scanning = await page.context().newPage();
+  await scanning.goto('/profile');
+  await scanning.evaluate(text => (window as unknown as { dao: { openInvitation(t: string): boolean } }).dao.openInvitation(text), link);
+  await expect(scanning).toHaveURL(link);
+  await scanning.close();
 
   const guestContext = await browser.newContext();
   // The guest plays an older browser without the WebAuthn JSON helpers (manual path in passkey.js).
@@ -192,6 +216,13 @@ test('Set up, invite, sign out and sign in again with passkeys', async ({ page, 
   // Invited from Robin's page, the new account is Robin and lands on Robin's settings.
   await expect(guest).toHaveURL(/\/profile\/person\/[^/?]+\?welcome=1/);
   await expect(guest.locator('input[name="name"]')).toHaveValue('Robin');
+  // The inviting phone sees it without a tap: the code gives way to who came in, then to the new state.
+  const code = page.getByTestId('invite-code');
+  await expect(code).toContainText('Robin ist dabei');
+  await expect(code.getByRole('img')).toHaveCount(0);
+  await expect(page.locator('#access-link')).toHaveValue('');
+  await expect(code).toHaveCount(0);
+  await expect(page.locator('#zugang')).toContainText('Robin meldet sich selbst an');
   await guest.locator('form[action="/profile/delete"] button').click(); // keep the shared demo data as it was
   // Robin deletes their own account (two accounts, so it is allowed) after a confirm step.
   await guest.goto('/profile');

@@ -201,7 +201,7 @@ other gaps).
 ### Sharing and access
 | Feature | Status | Note |
 |---|---|---|
-| Sign-in with passkeys, invitations, own token for the extension (ADR 0015; site password only for `/ops`) | ✅ | |
+| Sign-in with passkeys, invitations as a QR code or link, own token for the extension (ADR 0015; site password only for `/ops`) | ✅ | |
 | Browser extension for chefkoch.de | ✅ | |
 | Extension traffic light on more portals (Fooby, Betty Bossi, Swissmilk, Migusto, GuteKüche; schema.org/Recipe pages) | ✅ | `more-portals` |
 | Extension traffic light on any site the person adds (options page, access per site) | ✅ | `extension-any-site` |

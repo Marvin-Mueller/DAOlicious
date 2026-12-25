@@ -8,7 +8,7 @@ here the household tells a host.
 
 ## Making the link
 "For your host" sits below the allergy card on `/eating-out`, because the card already says who
-it is for. The sheet asks for the day of the meal, shows the link once and lists the links that
+it is for. The sheet asks for the day of the meal, shows the link once as a QR code and lists the links that
 still work, with the day and the people, each with "End link". `host-guides.json` (`HostGuideStore`) keeps the token's hash,
 the day and the person ids; at most ten links are open. It is in the backup, not in the
 household's own export. Past links are deleted at the next change or start, links with a deleted

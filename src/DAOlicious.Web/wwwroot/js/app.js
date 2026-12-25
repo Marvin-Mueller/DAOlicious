@@ -149,7 +149,7 @@
         clearBusy();
         origin = null;
         showError(text('failed'), text('failedHint'), lastButton);
-        window.dispatchEvent(new Event('dao:failed')); // js/pages/scanner.js starts its camera again
+        window.dispatchEvent(new Event('dao:failed')); // js/pages/scanner.js starts its camera again, js/invite-code.js shows what it closed
     };
 
     // Forms marked data-geolocate (markets page) first fill their hidden lat/lon from the
