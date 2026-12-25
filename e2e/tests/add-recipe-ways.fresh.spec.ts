@@ -77,3 +77,13 @@ test('Import page: a shared post opens the way it needs', async ({ page }) => {
   await expect(page.locator('.add-way--next')).toHaveCount(0);
   await expect(page.getByText('Diesen Post konnten wir nicht lesen')).toHaveCount(0);
 });
+
+// Drafting itself runs in bring-back.fresh.spec.ts: the household has five drafts a day.
+test('Add recipe: a dish you miss is named below the four ways', async ({ page }) => {
+  const sheet = await openSheet(page);
+  const dish = sheet.getByRole('textbox', { name: 'Ein Gericht, das dir fehlt' });
+  await expect(dish).toBeHidden();
+  await sheet.getByText('Ein Gericht, das dir fehlt').click();
+  await dish.fill('Lasagne');
+  await expect(sheet.getByRole('button', { name: 'Passende Version entwerfen' })).toBeVisible();
+});
