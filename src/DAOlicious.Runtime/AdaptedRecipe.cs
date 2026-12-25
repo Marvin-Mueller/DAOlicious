@@ -181,8 +181,9 @@ public sealed record AdaptedRecipe(
         ArgumentNullException.ThrowIfNull(leftOut);
         if (kept is not null)
         {
-            leftOut = WithFoodAlone(leftOut, kept);
-            text = StepLeaveOut.Clean(text, leftOut, kept);
+            var alone = FoodsAlone(leftOut, kept);
+            leftOut = [.. leftOut, .. alone];
+            text = StepLeaveOut.Clean(text, leftOut, kept, alone);
         }
 
         var segments = adapted?.MarkStep(text) ?? [new AdaptedSegment(text)];
@@ -198,16 +199,17 @@ public sealed record AdaptedRecipe(
     }
 
     /// <summary>
-    /// The left-out names plus the food alone where the list names a piece or a colour of it: a step
+    /// The food alone where a left-out name says a piece or a colour of it: a step
     /// says "Knoblauch" where the list said "Knoblauchzehen", "Oliven" where it said "Schwarze Oliven".
     /// Not when the step could mean a kept line (<paramref name="kept"/> may hold every line,
     /// <see cref="CouldMean"/>).
     /// </summary>
-    private static IReadOnlyList<string> WithFoodAlone(IReadOnlyList<string> leftOut, IReadOnlyList<string> kept)
+    private static IReadOnlyList<string> FoodsAlone(IReadOnlyList<string> leftOut, IReadOnlyList<string> kept)
     {
         var others = kept.Where(k => !leftOut.Any(n => k.Contains(n, StringComparison.OrdinalIgnoreCase))).ToList();
         return [.. leftOut
-            .Concat(leftOut.Select(FoodAlone).OfType<string>().Where(food => !others.Any(k => CouldMean(food, k))))
+            .Select(FoodAlone).OfType<string>()
+            .Where(food => !leftOut.Contains(food, StringComparer.OrdinalIgnoreCase) && !others.Any(k => CouldMean(food, k)))
             .Distinct(StringComparer.OrdinalIgnoreCase)];
     }
 
@@ -238,11 +240,15 @@ public sealed record AdaptedRecipe(
             ? name[(space + 1)..]
             : name[..^(piece?.Length ?? name.Length)].Trim();
         return food is { Length: > 3 }
-            && !MeansTheDish.Contains(food, StringComparer.OrdinalIgnoreCase)
+            && !IsGeneral(food[(food.LastIndexOf(' ') + 1)..])
             && !Stocks.Any(s => food.EndsWith(s, StringComparison.OrdinalIgnoreCase))
                 ? food
                 : null;
     }
+
+    /// <summary>One of <see cref="GeneralWords"/>, also with an ending ("Schokoladen|stücke").</summary>
+    private static bool IsGeneral(string word) =>
+        GeneralWords.Any(g => word.StartsWith(g, StringComparison.OrdinalIgnoreCase) && Endings.Contains(word[g.Length..], StringComparer.OrdinalIgnoreCase));
 
     /// <summary>The names an ingredient goes by in a recipe's text: canonical and shown name, without a bracket.</summary>
     public static IReadOnlyList<string> NamesOf(FlaggedIngredientDto flag)
@@ -363,8 +369,17 @@ public sealed record AdaptedRecipe(
         "gelbe", "gelber", "gelbes", "weiße", "weißer", "weißes", "weisse", "weisser", "weisses",
     ];
 
-    /// <summary>Words that stand in a step for the dish or for plain seasoning, never for one left-out line.</summary>
-    private static readonly string[] MeansTheDish = ["Teig", "Sauce", "Soße", "Salat", "Salz"];
+    /// <summary>
+    /// Words that stand in a step for the dish ("Die Lasagne servieren") or for a whole group a kept line
+    /// can belong to under another name ("Mit Wein ablöschen" for the Riesling), never for one left-out line.
+    /// </summary>
+    private static readonly string[] GeneralWords =
+    [
+        "Teig", "Sauce", "Soße", "Salat", "Lasagne", "Pizza", "Curry", "Kuchen", "Torte", "Gebäck", "Grütze", "Pesto",
+        "Burger", "Sandwich", "Toast", "Raclette", "Fondue", "Guss", "Tortenguss",
+        "Käse", "Schokolade", "Schoggi", "Kuvertüre", "Couverture", "Wein", "Essig", "Salz", "Brot", "Reis", "Nudel", "Pasta",
+        "Fleisch", "Geflügel", "Filet", "Fisch", "Wurst", "Gemüse", "Kohl", "Obst", "Frucht", "Früchte", "Beere", "Kräuter", "Saft", "Limette",
+    ];
 
     /// <summary>What is left of a stock cube's name without its piece word ("Gemüsebrüh|würfel").</summary>
     private static readonly string[] Stocks = ["brüh", "brühe", "bouillon", "suppe", "suppen", "fond"];

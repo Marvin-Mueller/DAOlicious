@@ -115,8 +115,21 @@ public partial class RecipeDetail
     /// <summary>The recipe as the party can cook it.</summary>
     private AdaptedView _view = AdaptedView.None;
 
-    /// <summary>The reasons of the lines that view leaves out, named in the "Warum?" sheet.</summary>
-    private IReadOnlyList<DAOlicious.Data.LeftOutReason> _leftOut = [];
+    /// <summary>The lines the shown text goes without, with their reasons, for "Warum?" and paper; none for the original.</summary>
+    private IReadOnlyList<DAOlicious.Data.LeftOutReason> LeftOutFor(string? version) =>
+        ShowAdaptedFor(version) ? LeftOutLines.ReasonsOf(SplitLines.WithoutPicked(ShownRecipeFor(version), _audience.People, _audience.Guests)) : [];
+
+    /// <summary>
+    /// What only the shown written version leaves out: a helper line it adds that somebody does not
+    /// tolerate. The recipe's own <paramref name="flags"/> hold no reason for it.
+    /// </summary>
+    private List<FlaggedIngredientDto> WrittenLeftOut(List<FlaggedIngredientDto> flags, string? version) =>
+        ShowAdaptedFor(version) && _writtenRecipe is not null
+            ? [.. LeftOutFor(version).Select(l => l.Flag).Where(f => IngredientMarks.PositionOf(flags, f) < 0)]
+            : [];
+
+    /// <summary>Every reason the shown text can open, by the position of its sheet.</summary>
+    private List<FlaggedIngredientDto> ReasonsFor(List<FlaggedIngredientDto> flags, string? version) => [.. flags, .. WrittenLeftOut(flags, version)];
 
     private bool ShowAdapted => ShowAdaptedFor(Version);
 
@@ -329,7 +342,7 @@ public partial class RecipeDetail
     private List<UI.RecipePeopleRows.Person> PeopleRows(List<FlaggedIngredientDto> flags, string? version)
     {
         List<FlaggedIngredientDto> changed = ShowAdaptedFor(version)
-            ? [.. _leftOut.Select(l => l.Flag), .. flags.Where(f => _view.Swaps?.SwapOf(f) is not null)]
+            ? [.. LeftOutFor(version).Select(l => l.Flag), .. flags.Where(f => _view.Swaps?.SwapOf(f) is not null)]
             : [];
         return
         [
@@ -346,7 +359,10 @@ public partial class RecipeDetail
 
     /// <summary>Who a reason of the whole party concerns.</summary>
     private IReadOnlyList<PersonProfile> ConcernedBy(FlaggedIngredientDto flag) =>
-        [.. _perPerson.Where(p => p.Recipe.Flags.Any(f => IngredientMarks.SameFood(f, flag))).Select(p => p.Person)];
+        [.. _perPerson.Where(p => p.Recipe.Flags.Concat(WrittenFlagsOf(p.Person)).Any(f => IngredientMarks.SameFood(f, flag))).Select(p => p.Person)];
+
+    /// <summary>What the shown written version holds for one person alone; empty without one.</summary>
+    private IReadOnlyList<FlaggedIngredientDto> WrittenFlagsOf(PersonProfile person) => ShownWrittenFor(null)?.EvaluatedFor([person.Settings]).Flags ?? [];
 
     /// <summary>
     /// The ingredients behind one person's verdict, as the verdict sentence names them: for red

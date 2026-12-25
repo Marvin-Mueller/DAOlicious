@@ -1,4 +1,5 @@
 using System.Net;
+using System.Text.RegularExpressions;
 using DAOlicious.Data;
 using DAOlicious.Domain;
 using DAOlicious.Web.Profiles;
@@ -25,7 +26,11 @@ public sealed class WrittenVersionLeftOutTests : IDisposable
     private static FlaggedIngredientDto Mustard() =>
         new("Senf", "garnish", "Avoid", ["Histamine"], false, "None", null, CanonicalName: "senf");
 
-    private static FakeRecipeQuery Salad()
+    /// <summary>A helper only the written version adds, which the party does not tolerate either.</summary>
+    private static FlaggedIngredientDto Starch() =>
+        new("Maisstärke", "supporting", "Avoid", ["Histamine"], false, "None", null, CanonicalName: "maisstärke");
+
+    private static FakeRecipeQuery Salad(bool helper)
     {
         var swap = new SubstitutionDto("Laktosefreie Sahne", "Any", "Equivalent", "", Remaining: new LoadDto("WellTolerated", false, "None", [], []));
         RecipeIngredientDto celery = new("1 Knollensellerie", "knollensellerie", 1, null, "Defining");
@@ -45,18 +50,38 @@ public sealed class WrittenVersionLeftOutTests : IDisposable
         query.WrittenVariants[Id] =
         [
             new(StoredVariant.OriginalBase, "2=Laktosefreie Sahne", Verdict.Yellow,
-                [new(celery, 0), new(mustard, 1), new(new("200 ml Laktosefreie Sahne", "laktosefreie sahne", 200, "ml", "Supporting"), 2)],
-                [Mustard()], ["Laktosefreie Sahne und Senf nur lauwarm verrühren."], [], null, null, null, null, false, "hash", "2026-12-08T10:00:00Z"),
+                [
+                    new(celery, 0), new(mustard, 1), new(new("200 ml Laktosefreie Sahne", "laktosefreie sahne", 200, "ml", "Supporting"), 2),
+                    .. helper ? [new VariantLine(new("1 TL Maisstärke", "maisstärke", 1, "TL", "Supporting"), -1)] : Array.Empty<VariantLine>(),
+                ],
+                helper ? [Mustard(), Starch()] : [Mustard()],
+                ["Laktosefreie Sahne und Senf nur lauwarm verrühren.", "Knollensellerie anbraten. Den Senf 2 Minuten mitdünsten."], [], null, null, null, null, false, "hash", "2026-12-08T10:00:00Z"),
         ];
         return query;
     }
 
-    private async Task<string> PageAsync(string address)
+    private async Task<string> PageAsync(string address, bool helper = false)
     {
-        await using var factory = new ProfileTestFactory(Salad(), _people);
+        await using var factory = new ProfileTestFactory(Salad(helper), _people);
         using var client = factory.CreateClient();
         return ShownPage.Of(WebUtility.HtmlDecode(await client.GetStringAsync(new Uri($"/recipe/{Id}{address}", UriKind.Relative))));
     }
+
+    [Fact]
+    public async Task RecipePage_AHelperLineLeftOut_HasItsReasonOnScreenAndPaper()
+    {
+        var html = await PageAsync("", helper: true);
+
+        var opener = Regex.Match(html, "(?s)data-testid=\"left-out-fold\">.*?popovertarget=\"(why-\\d+)\"[^>]*>Maisstärke</button>").Groups[1].Value;
+        Assert.NotEmpty(opener);
+        Assert.Matches($"(?s)<div id=\"{opener}\"[^>]*why-sheet[^>]*aria-label=\"[^\"]*Maisstärke", html);
+        Assert.Matches($"(?s)data-version-part=\"why-changes\".*?popovertarget=\"{opener}\"[^>]*>Maisstärke</button>.*?data-version-part", html);
+        Assert.Matches("(?s)data-version-part=\"print-changes\".*?>Senf</button>.*?>Maisstärke</button>", html);
+    }
+
+    [Fact]
+    public async Task RecipePage_AsWritten_NamesNoHelperLine() =>
+        Assert.DoesNotContain("Maisstärke", await PageAsync("?version=original", helper: true), StringComparison.Ordinal);
 
     [Fact]
     public async Task RecipePage_DropsTheLineAndNamesItInTheFold()
@@ -90,5 +115,14 @@ public sealed class WrittenVersionLeftOutTests : IDisposable
         Assert.Contains("data-testid=\"cook-left-out\">Weggelassen: Senf</p>", html, StringComparison.Ordinal);
         Assert.DoesNotContain("data-cook-check=\"1\"", html, StringComparison.Ordinal);
         Assert.Contains("Laktosefreie Sahne nur lauwarm verrühren.", html, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task CookingMode_AStepWithATime_KeepsTheSentenceAsTheRecipePageDoes()
+    {
+        var html = await PageAsync("/cook");
+
+        // Cut at the time first, "Den Senf" would be a sentence of its own and go.
+        Assert.Matches("(?s)Knollensellerie anbraten\\. Den\\s+<s class=\"adapted--out\">Senf</s>.*?data-timer=\"120\".*?mitdünsten\\.", html);
     }
 }
