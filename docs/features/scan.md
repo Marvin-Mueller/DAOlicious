@@ -30,15 +30,17 @@ Why there is no mode to choose: [ADR 0098](../adr/0098-the-camera-stays-open.md)
 1. **One thing takes no tap more than before.** A single photo opens its check page by itself. Only from
    the second catch on do rows collect below the picture, the newest answer on top.
 2. **Further pages** of the same recipe or menu join the first one, which is read again as a whole (at
-   most six pages); in doubt they stay two things. "Next page" on the check page leads back to the camera.
+   most six pages); in doubt they stay two things. Photos go out one after the other, so each can name the
+   one before it, however quickly they were taken. "Next page" on the check page leads back to the camera.
 3. **A photo of a fridge or cupboard starts a walk.** From then on the camera takes stills by itself when
    the picture is calm, bright enough and shows something else than the last still. An arc round the
-   shutter shows that, and the picture blinks with every still. After "Keep recording" the first shelf
+   shutter shows that, and the picture blinks with every still. After "Keep scanning" the first shelf
    counts as new. The thresholds were set with a drawn picture, not in a real kitchen.
 4. **The walk never waits.** Stills queue on the phone, also without a connection and while the first
    photo is still being recognised; barcodes read in that moment join the walk too. Each still is a small
    picture with a sign: cloud (no connection), arc (under way), tick (read), cross (not taken any more).
-   The words for it are for screen readers.
+   The words for it are for screen readers. What was caught besides the walk keeps its row below it, and
+   nothing else opens by itself while a walk is on.
 5. **Limits.** At most 30 stills per walk, each counting towards the 60 photos per household and day. Once
    one of the two is reached, no still is taken any more, and the shutter becomes a tick that leads to
    the check.
@@ -46,5 +48,8 @@ Why there is no mode to choose: [ADR 0098](../adr/0098-the-camera-stays-open.md)
    foods are ticked, guesses are not, what is at home already is only counted. A barcode nobody knows is
    listed on its own and leads to the product check, where its label can be photographed. An entry
    already at home stays as it is, because the size on a package says nothing about what is left in it.
-7. **What stays stored.** Stills are deleted as soon as they are read, except the first, which stays a
+   When there is nothing new, "Done" ends the walk.
+7. **The walk was none.** Sorted as something else, only the photo that began it is read as that. Stills,
+   foods and barcodes wait in the scan for its day: sorted as food stores again, the walk goes on.
+8. **What stays stored.** Stills are deleted as soon as they are read, except the first, which stays a
    day so the scan can be sorted again. Everything goes when the list is taken over.

@@ -7,6 +7,7 @@
 @inject ShoppingListStore List
 @inject AudienceResolver Audiences
 @inject IStorageRules StorageRules
+@inject DAOlicious.Web.Import.DraftReading Reading
 
 <PageTitle>@T["Page.Title", T["Pantry.Title"]]</PageTitle>
 
@@ -40,8 +41,11 @@
             <p>@T["Pantry.Empty.Text"]</p>
         </ChildContent>
         <Actions>
-            <a href="@DAOlicious.Web.Import.ScanEndpoints.Path" class="btn btn--primary"><Icon Name="scan" />@T["Pantry.Scan"]</a>
-            <a href="@ShoppingEndpoints.PagePath" class="btn btn--secondary">@T["Pantry.ToList"]</a>
+            @if (Reading.Enabled)
+            {
+                <a href="@DAOlicious.Web.Import.ScanEndpoints.Path" class="btn btn--primary"><Icon Name="scan" />@T["Pantry.Scan"]</a>
+            }
+            <a href="@ShoppingEndpoints.PagePath" class="btn @(Reading.Enabled ? "btn--secondary" : "btn--primary")">@T["Pantry.ToList"]</a>
         </Actions>
     </EmptyState>
 }

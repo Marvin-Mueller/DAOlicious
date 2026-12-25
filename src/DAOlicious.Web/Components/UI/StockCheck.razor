@@ -34,7 +34,7 @@ else
         <Notice Kind="error">@T.Plural("Stock.Unread", _unread)</Notice>
         <form method="post" action="@ScanKeepEndpoints.AgainHref(ScanId)" data-enhance>
             <AntiforgeryToken />
-            <button type="submit" name="again" value="1" class="btn btn--secondary btn--block">@T["Stock.Again"]</button>
+            <button type="submit" name="again" value="1" class="btn @(_new.Count == 0 ? "btn--primary" : "btn--secondary") btn--block">@T["Stock.Again"]</button>
         </form>
     }
     @if (_new.Count == 0 && (_atHome > 0 || _unknown.Count == 0))
@@ -81,6 +81,14 @@ else
                     <Icon Name="barcode" /><span class="scan-keep__name">@barcode</span><Icon Name="chevron-right" />
                 </button>
             }
+        </form>
+    }
+    @if (_new.Count == 0)
+    {
+        @* Nothing to put away: the walk and its photo still have to go. *@
+        <form method="post" action="@ScanKeepEndpoints.TakeHref(ScanId)" data-enhance>
+            <AntiforgeryToken />
+            <button type="submit" class="btn @(_unread == 0 ? "btn--primary" : "btn--secondary") btn--block"><Icon Name="check" />@T["Common.Done"]</button>
         </form>
     }
     <a href="@ScanEndpoints.GoOnHref(ScanId)" class="btn btn--secondary btn--block"><Icon Name="scan" />@T["Stock.GoOn"]</a>

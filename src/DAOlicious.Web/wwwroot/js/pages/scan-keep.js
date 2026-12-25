@@ -16,6 +16,8 @@
     let open = null; // the product whose answer is shown
     let walk = null; // { id, last, prev, still, lastAt, full, queue, sending, leaving, foods, shown }
     let scout = null; // a walk that may begin: its stills wait on the phone until the first photo is recognised
+    let lastPhoto = null; // the scan of the photo taken last, which the next one may be a further page of
+    let sending = Promise.resolve(); // photos go out one after the other: each names the one before it
     let owner = null; // the element all of this belongs to; a new page starts anew
 
     const fresh = () => {
@@ -25,6 +27,8 @@
         open = null;
         walk = null;
         scout = null;
+        lastPhoto = null;
+        sending = Promise.resolve();
     };
 
     const send = (address, fields, as = token()) => {
@@ -62,10 +66,10 @@
         if (!box) return;
         const now = part('now');
         const rows = part('rows');
-        const listed = walk ? [] : catches.filter(c => c !== open).reverse();
+        const listed = catches.filter(c => c !== open).reverse();
         // An answer the person is reading or tapping in is not replaced by the same one.
         if (now.firstElementChild !== (open?.answer ?? null)) now.replaceChildren(...(open?.answer ? [open.answer] : []));
-        now.hidden = !open?.answer || Boolean(walk);
+        now.hidden = !open?.answer;
         rows.replaceChildren(...listed.map(rowOf));
         rows.hidden = !listed.length;
         part('stock').hidden = !walk;
@@ -99,7 +103,7 @@
             if (owner !== keep() || !catches.includes(item)) return;
             if (!found.waiting && !found.answer) {
                 // Nothing to show here (number unknown, list busy): the sheet itself explains it.
-                if (catches.length === 1) leave(address);
+                if (catches.length === 1 && !walk) leave(address);
                 else { item.code = null; item.href = address; if (open === item) open = null; show(); }
                 return;
             }
@@ -200,22 +204,32 @@
             item.title = state.title;
             item.href = state.href;
             item.phase = state.phase;
-            if (state.phase === 'stock') { startWalk(item, state); return; }
+            if (state.phase === 'stock') {
+                // Another walk is on the screen: this one keeps its row, which leads to its own check.
+                if (walk) show(); else startWalk(item, state);
+                return;
+            }
             if (state.phase === 'joined') {
                 // A further page: the first photo's row is read again with it.
                 const id = idIn(state.href);
                 const first = catches.find(c => c.id === id);
-                if (walk?.id === id) { drop(item); show(); return; }
+                if (walk?.id === id) {
+                    walk.film.push({ thumb: item.thumb, state: 'sent' });
+                    drop(item);
+                    show();
+                    tell(walk);
+                    return;
+                }
                 if (first) { drop(item); first.href = null; first.job = null; void watch(first); show(); return; }
                 item.id = id;
                 item.job = null;
                 continue;
             }
             if (state.phase === 'gone') { drop(item); show(); return; }
-            if (state.phase !== 'working') scout = null;
+            if (state.phase !== 'working') endScout(item);
             if (state.phase === 'ready' || state.phase === 'ask') {
                 // Alone it opens by itself: one tap for one thing, as without an open camera.
-                if (catches.length === 1 && !item.kept) leave(state.href); else show();
+                if (catches.length === 1 && !item.kept && !walk) leave(state.href); else show();
                 return;
             }
             show();
@@ -223,38 +237,61 @@
         }
     };
 
+    // The photo that might have begun a walk did not: its stills are of no use.
+    const endScout = item => { if (item.scout && scout === item.scout) scout = null; };
+
     const takePhoto = async () => {
         fresh();
         const shot = await still();
         if (!shot) return;
         offline(false);
         if (walk) {
-            if (!walk.full) { window.dao.filmFlash?.(video()); enqueue(walk, 'photos', { files: shot.file }, shot.thumb); }
+            if (hasRoom(walk)) { window.dao.filmFlash?.(video()); enqueue(walk, 'photos', { files: shot.file }, shot.thumb); }
             return;
         }
+        const item = { id: null, title: part('working').textContent, thumb: shot.thumb };
         // Recognising takes a moment. In front of a fridge the person need not wait for it.
         if (!catches.length) {
-            scout = newWalk(null);
+            scout = item.scout = newWalk(null);
             void watchShelves(scout);
         }
-        const before = [...catches].reverse().find(c => c.id);
-        const after = before?.id ?? (catches.length ? '' : keep().dataset.after ?? '');
-        const item = { id: null, title: part('working').textContent, thumb: shot.thumb };
         catches.push(item);
         open = null;
         show();
-        try {
-            const response = await send('/scan', { after, files: shot.file });
-            const id = idIn(response.url);
-            if (!id) { leave(response.url); return; }
-            item.id = id;
-            item.job = new URL(response.url).searchParams.get('job');
-            await watch(item);
-        } catch {
+        const sent = sending.then(() => sendPhoto(item, shot.file));
+        sending = sent;
+        if (await sent) await watch(item);
+    };
+
+    // True when the photo has a scan of its own now that can be watched.
+    const sendPhoto = async (item, file) => {
+        if (owner !== keep() || !catches.includes(item)) return false;
+        // The photo before it turned out to be a shelf while this one waited.
+        if (walk) {
             drop(item);
             show();
+            enqueue(walk, 'photos', { files: file }, item.thumb);
+            return false;
+        }
+        try {
+            const response = await send('/scan', { after: lastPhoto ?? keep().dataset.after ?? '', files: file });
+            if (owner !== keep()) return false;
+            const id = idIn(response.url);
+            if (id) {
+                item.id = lastPhoto = id;
+                item.job = new URL(response.url).searchParams.get('job');
+                return true;
+            }
+            if (!walk) { leave(response.url); return false; }
+            walk.film.push({ thumb: item.thumb, state: 'refused' });
+            tell(walk);
+        } catch {
+            endScout(item);
             offline(true);
         }
+        drop(item);
+        show();
+        return false;
     };
 
     // Ahead of js/pages/scan-any.js, which would send the picture as a form and leave the page.
@@ -317,8 +354,8 @@
 
     // Sending never holds up the walk: what is caught waits here and goes out in its order, again and
     // again while there is no connection. It goes on when another page of the app is opened meanwhile.
+    const hasRoom = mine => !mine.full && (Boolean(mine.id) || mine.queue.length < maxHeld);
     const enqueue = (mine, path, fields, thumb) => {
-        if (!mine.id && mine.queue.length >= maxHeld) return;
         const frame = { thumb, state: 'waiting' };
         mine.film.push(frame);
         mine.queue.push({ path, fields, frame });
@@ -398,7 +435,7 @@
                 mine.still = mine.prev && difference(mine.prev, now.gray) < quiet ? mine.still + 1 : 0;
                 mine.prev = now.gray;
                 if (!mine.goesOn) mine.last ??= now.gray; // the photo that began the walk
-                if (mine.still >= 2 && now.mean > tooDark && !mine.full && !mine.leaving
+                if (mine.still >= 2 && now.mean > tooDark && hasRoom(mine) && !mine.leaving
                     && performance.now() - mine.lastAt > minGapMs && (!mine.last || difference(mine.last, now.gray) > isNew)) {
                     mine.last = now.gray;
                     mine.lastAt = performance.now();

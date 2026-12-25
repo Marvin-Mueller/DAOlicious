@@ -26,6 +26,7 @@ public static class ScanHandover
             // No copy: the scan itself goes on collecting photos (ADR 0098).
             if (drafts.StartStock(id))
             {
+                drafts.ClearScanTarget(id);
                 drafts.SetStockJob(id, enqueue(ImportJobKind.TakeStock, id).Id);
             }
 
@@ -37,6 +38,7 @@ public static class ScanHandover
             return null;
         }
 
+        drafts.EndStock(id);
         // A quick worker would else see the reader before it and drop this draft as superseded.
         drafts.ClearScanTarget(id);
         var target = new ScanTarget(kind, draft, enqueue(JobOf(kind), draft).Id);

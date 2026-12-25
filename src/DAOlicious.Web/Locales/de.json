@@ -1987,6 +1987,8 @@
   "Stock.Unread.other": "{0} Fotos konnte ich nicht lesen.",
   "Stock.Again": "Nochmal lesen",
   "Stock.Open": "Vorräte prüfen",
+  "Stock.Foods.one": "{0} Lebensmittel",
+  "Stock.Foods.other": "{0} Lebensmittel",
   "Stock.AllHome": "Das ist alles schon zu Hause eingetragen.",
   "Stock.Nothing": "Da habe ich keine Lebensmittel erkannt.",
   "Stock.Found": "Gefunden",

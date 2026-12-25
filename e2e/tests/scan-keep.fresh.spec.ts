@@ -138,3 +138,66 @@ test('Walk along the shelves: a photo over the limit is never ticked, and the ca
   await page.getByRole('button', { name: 'Zu Hause einräumen' }).click();
   await expect(page.getByRole('link', { name: /Vorräte prüfen/ })).toHaveCount(0);
 });
+
+test('Walk along the shelves: a barcode nobody knows leads to its product check, and "Zu Hause" back to the walk', { tag: '@ingest' }, async ({ page }) => {
+  test.setTimeout(180_000);
+  await withBarcodes(page);
+  await withCamera(page);
+  await startWalk(page);
+  const walk = page.url();
+  await page.getByRole('link', { name: 'Weiter aufnehmen' }).click();
+  const check = page.locator('[data-keep-check]');
+  await expect(check).toBeVisible({ timeout: 15_000 });
+  const caught = page.waitForResponse('**/scan/*/codes');
+  await page.evaluate(() => { window.cameraShows = window.drawBarcode('2000000000091'); });
+  await caught;
+  await check.click();
+
+  await expect(page).toHaveURL(walk);
+  const unknown = page.getByRole('button', { name: '2000000000091' });
+  await expect(unknown).toBeVisible({ timeout: 60_000 });
+  await expectNoHorizontalScroll(page);
+  await unknown.click();
+  await expect(page).toHaveURL(/\/shopping\?scan=2000000000091/);
+  await expect(page.locator('#scan').getByText(/Produkt nicht gefunden|Nachschlagen hat nicht geklappt/)).toBeVisible({ timeout: 45_000 });
+
+  await page.goto('/shopping/pantry');
+  await page.getByRole('link', { name: /Vorräte prüfen/ }).click();
+  await expect(page).toHaveURL(walk);
+  for (const food of ['Polenta', 'Kapern']) await page.getByRole('checkbox', { name: food }).uncheck({ timeout: 60_000 });
+  await page.getByRole('button', { name: 'Zu Hause einräumen' }).click();
+  await expect(page).toHaveURL(/\/shopping\/pantry$/);
+});
+
+test('Open camera: two quick photos name each other, and a walk is never left by itself', async ({ page }) => {
+  await withCamera(page);
+  const ids = ['a'.repeat(32), 'b'.repeat(32)];
+  const after: string[] = [];
+  // Slow uploads, answered like the server: on to the address of the new scan.
+  await page.route('**/scan', async route => {
+    if (route.request().method() !== 'POST') return route.fallback();
+    after.push(/name="after"\r\n\r\n(.*)\r\n/.exec(route.request().postDataBuffer()!.toString('latin1'))![1]);
+    const id = ids[after.length - 1];
+    await new Promise(resolve => { setTimeout(resolve, 1000); });
+    await route.fulfill({ status: 302, headers: { location: `/scan/${id}` } });
+  });
+  let secondRead = false;
+  await page.route('**/scan/*', route => (ids.some(id => route.request().url().endsWith(id)) ? route.fulfill({ body: '' }) : route.fallback()));
+  await page.route('**/scan/*/state*', route => {
+    const isWalk = route.request().url().includes(ids[0]);
+    const phase = isWalk ? (after.length < 2 ? 'working' : 'stock') : secondRead ? 'ready' : 'working';
+    return route.fulfill({ json: { phase, title: isWalk ? 'Vorräte' : 'Suppe', href: `/scan/${isWalk ? ids[0] : ids[1]}`, foods: [], full: false, unread: 0, refused: false } });
+  });
+
+  await page.goto('/scan');
+  const shutter = page.getByRole('button', { name: 'Foto machen' });
+  await shutter.click();
+  await shutter.click();
+  await expect(page.locator('[data-keep-check]')).toBeVisible({ timeout: 15_000 });
+  expect(after).toEqual(['', ids[0]]);
+  secondRead = true;
+  await expect(page.locator('[data-keep-rows]').getByRole('button', { name: 'Suppe' })).toBeEnabled({ timeout: 15_000 });
+  await page.waitForTimeout(1500);
+  await expect(page).toHaveURL(/\/scan$/);
+  await expect(page.locator('[data-keep-check]')).toBeVisible();
+});

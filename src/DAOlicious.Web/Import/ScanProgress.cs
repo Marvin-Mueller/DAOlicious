@@ -55,6 +55,12 @@ public sealed record ScanProgress(ScanPhase Phase, ScanKind? Kind, string? Href)
     {
         var target = drafts.ScanTargetOf(id);
         var kind = target?.Kind ?? drafts.ScanOf(id)?.Kind;
+        // The old reading is about to go: nobody may open it any more.
+        if (IsGettingAPage(id, drafts, jobs))
+        {
+            return new(ScanPhase.Working, kind, null);
+        }
+
         var waiting = (target?.JobId ?? recognising) is { } job && jobs.Find(job) is { IsFinished: false };
         return (waiting, target) switch
         {
@@ -64,6 +70,10 @@ public sealed record ScanProgress(ScanPhase Phase, ScanKind? Kind, string? Href)
             _ => new(ScanPhase.Ask, kind, ScanEndpoints.PageHref(id)),
         };
     }
+
+    /// <summary>True from the moment a further page joined the scan until its new reading is queued.</summary>
+    private static bool IsGettingAPage(string id, DraftStore drafts, IImportJobScheduler jobs) =>
+        jobs.Recent(int.MaxValue).Any(j => j is { Kind: ImportJobKind.Recognise, IsFinished: false } && drafts.ScanJoined(j.DraftId) == id);
 }
 
 /// <summary>One line of the list a walk is checked with.</summary>

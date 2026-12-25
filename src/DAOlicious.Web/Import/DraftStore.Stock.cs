@@ -67,6 +67,18 @@ public sealed partial class DraftStore
         return true;
     }
 
+    /// <summary>
+    /// Makes a walk an ordinary scan again, because its photo shows something else. What it collected
+    /// stays in the folder: sorted as food stores once more, the walk goes on where it was.
+    /// </summary>
+    public void EndStock(string id)
+    {
+        if (IsStock(id))
+        {
+            File.WriteAllText(Path.Combine(FolderOf(id), "kind.txt"), ScanMark);
+        }
+    }
+
     /// <summary>Adds a still of the walk.</summary>
     public async Task<StockAdd> AddStockPhotoAsync(string id, DraftFile photo, CancellationToken ct)
     {
@@ -154,13 +166,13 @@ public sealed partial class DraftStore
     public int StockUnread(string id) =>
         ScanPhotos(id).Select(static p => Path.GetFileName(p)).Except(ReadStock(id)?.Read ?? [], StringComparer.Ordinal).Count();
 
-    /// <summary>The newest walk whose list was not taken over yet, or null.</summary>
-    public string? OpenStock() => !Directory.Exists(Root)
-        ? null
-        : Directory.EnumerateDirectories(Root)
+    /// <summary>The walks whose list was not taken over yet, newest first.</summary>
+    public IReadOnlyList<string> OpenStocks() => !Directory.Exists(Root)
+        ? []
+        : [.. Directory.EnumerateDirectories(Root)
             .OrderByDescending(Directory.GetLastWriteTimeUtc)
             .Select(static dir => Path.GetFileName(dir))
-            .FirstOrDefault(IsStock);
+            .Where(IsStock)];
 
     /// <summary>The job that reads the walk's photos.</summary>
     public Guid? StockJob(string id) => Guid.TryParse(ReadLine(id, StockJobFile), out var job) ? job : null;
@@ -175,7 +187,7 @@ public sealed partial class DraftStore
     private async Task RememberBeforeAsync(string dir, string? after, CancellationToken ct)
     {
         var before = ScanJoined(after) ?? after;
-        if (!IsScan(before) || ScanPhotos(before!).LastOrDefault() is not { } photo)
+        if (!IsScan(before) || ScanPages(before!).LastOrDefault() is not { } photo)
         {
             return;
         }
@@ -196,7 +208,8 @@ public sealed partial class DraftStore
     /// </summary>
     public string? JoinPages(string id, ScanKind kind)
     {
-        if (kind == ScanKind.Stock && ReadLine(id, ScanAfterFile) is { } walk && IsStock(walk) && walk != id)
+        if (kind == ScanKind.Stock && ReadLine(id, ScanAfterFile) is { } shelf
+            && (ScanJoined(shelf) ?? shelf) is var walk && IsStock(walk) && walk != id)
         {
             foreach (var photo in ScanPhotos(id).ToList())
             {
@@ -215,13 +228,13 @@ public sealed partial class DraftStore
 
         var before = ScanJoined(named) ?? named;
         if (before == id || !IsScan(before) || ScanTargetOf(before)?.Kind != kind
-            || ScanPhotos(before).Count() + ScanPhotos(id).Count() > MaxPages)
+            || ScanPages(before).Count() + ScanPages(id).Count() > MaxPages)
         {
             return null;
         }
 
-        var next = ScanPhotos(before).Count();
-        foreach (var photo in ScanPhotos(id).ToList())
+        var next = ScanPages(before).Count();
+        foreach (var photo in ScanPages(id).ToList())
         {
             File.Move(photo, Path.Combine(FolderOf(before), "input", $"{++next:D2}{Path.GetExtension(photo)}"));
         }

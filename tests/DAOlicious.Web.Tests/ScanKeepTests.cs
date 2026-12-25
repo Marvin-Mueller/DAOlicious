@@ -180,7 +180,112 @@ public sealed class ScanKeepTests : IDisposable
         Assert.Equal("joined", (await StateAsync(second)).GetProperty("phase").GetString());
         Assert.Equal(first, Drafts.ScanJoined(second));
         Assert.Equal(2, Drafts.StockPhotos(first));
-        Assert.Equal(first, Drafts.OpenStock());
+        Assert.Equal([first], Drafts.OpenStocks());
+    }
+
+    [Fact]
+    public async Task Walk_TakesInAThirdShelf_TakenRightAfterTheSecond()
+    {
+        Ingest("""{"v":1,"kind":"stock","sure":true,"foods":[]}""");
+        var first = await ScannedAsync();
+        var second = await ScannedAsync(first);
+        var third = await ScannedAsync(second);
+        Assert.Equal(first, Drafts.ScanJoined(third));
+        Assert.Equal(3, Drafts.StockPhotos(first));
+
+        // Sent before the first was recognised, it names a scan that joins only later.
+        await File.WriteAllTextAsync(Path.Combine(Drafts.FolderOf(third), "after.txt"), second);
+        Assert.Equal(first, Drafts.JoinPages(third, ScanKind.Stock));
+        Assert.Equal([first], Drafts.OpenStocks());
+    }
+
+    [Fact]
+    public async Task Walk_SortedAsARecipe_IsReadAsOne_AndCanGoOnLater()
+    {
+        Ingest("""{"v":1,"kind":"stock","sure":true,"foods":[]}""",
+            """{"v":1,"read":["01.jpg"],"foods":[{"de":"Reis","text":"Reis","amount":"","sure":true}]}""");
+        var id = await ScannedAsync();
+        await using var photo = new MemoryStream([1]);
+        _ = await Drafts.AddStockPhotoAsync(id, new DraftFile("a.jpg", "image/jpeg", photo), CancellationToken.None);
+        _ = Drafts.AddStockCode(id, "2000000000015");
+        var pages = 0;
+        var read = _importer.OnExtract!;
+        _importer.OnExtract = folder =>
+        {
+            pages = Directory.GetFiles(Path.Combine(folder, "input")).Length;
+            read(folder);
+        };
+
+        _ = await _client.PostFormAsync($"/scan/{id}?choose=1", $"/scan/{id}", [new("kind", nameof(ScanKind.Recipe))]);
+        _ = await Jobs.WaitForCompletionAsync(Drafts.ScanTargetOf(id)!.JobId, CancellationToken.None);
+
+        var state = await StateAsync(id);
+        Assert.Equal("ready", state.GetProperty("phase").GetString());
+        Assert.Equal($"/import/draft/{Drafts.ScanTargetOf(id)!.DraftId}", state.GetProperty("href").GetString());
+        Assert.Equal(1, pages);
+        Assert.Empty(Drafts.OpenStocks());
+
+        _ = await _client.PostFormAsync($"/scan/{id}?choose=1", $"/scan/{id}", [new("kind", nameof(ScanKind.Stock))]);
+        Assert.Equal([id], Drafts.OpenStocks());
+        Assert.Equal(["2000000000015"], Drafts.StockCodes(id));
+        Assert.Equal(["Reis"], Drafts.StockFoods(id).Select(static f => f.German));
+    }
+
+    [Fact]
+    public async Task ReadingThatStillRuns_IsDropped_WhenThePhotoShowsAShelf()
+    {
+        Ingest("""{"v":1,"kind":"recipe","sure":true,"foods":[]}""");
+        var id = await ScannedAsync();
+        string draft;
+        using (await _app.Services.GetRequiredService<ImportJobScheduler>().TakeTurnAsync(CancellationToken.None))
+        {
+            _ = await _client.PostFormAsync($"/scan/{id}?choose=1", $"/scan/{id}", [new("kind", nameof(ScanKind.Menu))]);
+            var target = Drafts.ScanTargetOf(id)!;
+            draft = target.DraftId;
+            Assert.False(Drafts.IsSuperseded(draft));
+            _ = await _client.PostFormAsync($"/scan/{id}?choose=1", $"/scan/{id}", [new("kind", nameof(ScanKind.Stock))]);
+            Assert.True(Drafts.IsSuperseded(draft));
+        }
+
+        _ = await Jobs.WaitForCompletionAsync(Drafts.StockJob(id)!.Value, CancellationToken.None);
+        Assert.False(Directory.Exists(Drafts.FolderOf(draft)), "the wrong reading must not stay as an open draft");
+        Assert.Equal("stock", (await StateAsync(id)).GetProperty("phase").GetString());
+    }
+
+    [Fact]
+    public async Task FirstPage_IsAtWork_WhileTheNextOneJoinsIt()
+    {
+        Ingest("""{"v":1,"kind":"recipe","sure":true,"foods":[]}""");
+        var first = await ScannedAsync();
+        var address = "";
+        using (await _app.Services.GetRequiredService<ImportJobScheduler>().TakeTurnAsync(CancellationToken.None))
+        {
+            address = (await PostPhotoAsync(ScanEndpoints.Path, first)).Headers.Location!.OriginalString;
+            var second = address["/scan/".Length..address.IndexOf('?', StringComparison.Ordinal)];
+            Assert.Equal("ready", (await StateAsync(first)).GetProperty("phase").GetString());
+            // What the worker writes first of all when the pages belong together.
+            await File.WriteAllTextAsync(Path.Combine(Drafts.FolderOf(second), "joined.txt"), first);
+            Assert.Equal("working", (await StateAsync(first)).GetProperty("phase").GetString());
+        }
+
+        _ = await Jobs.WaitForCompletionAsync(Guid.Parse(address[(address.IndexOf('=', StringComparison.Ordinal) + 1)..]), CancellationToken.None);
+        Assert.NotEqual("working", (await StateAsync(first)).GetProperty("phase").GetString());
+    }
+
+    [Theory]
+    [InlineData("""{"v":1,"read":["01.jpg"],"foods":[{"de":"Butter","text":"Butter","amount":"","sure":true}]}""")]
+    [InlineData("""{"v":1,"read":["01.jpg"],"foods":[]}""")]
+    public async Task Walk_WithNothingNew_EndsWithOneTap(string stock)
+    {
+        _ = Pantry.Add("Butter", ShoppingDepartments.Other, new DateOnly(2026, 1, 1));
+        Ingest("""{"v":1,"kind":"stock","sure":true,"foods":[]}""", stock);
+        var id = await ScannedAsync();
+        Assert.Matches($"action=\"/scan/{id}/stock\"[\\s\\S]*Fertig", await _client.GetStringAsync(new Uri($"/scan/{id}", UriKind.Relative)));
+
+        _ = await _client.PostFormAsync($"/scan/{id}", $"/scan/{id}/stock", []);
+        Assert.False(Drafts.IsScan(id));
+        Assert.Equal(["Butter"], Pantry.All().Select(static p => p.Name));
+        Assert.DoesNotContain("Vorräte prüfen", WebUtility.HtmlDecode(await _client.GetStringAsync(new Uri("/shopping/pantry", UriKind.Relative))), StringComparison.Ordinal);
     }
 
     [Fact]

@@ -1987,6 +1987,8 @@
   "Stock.Unread.other": "{0} Fotone han i nid chönne läse.",
   "Stock.Again": "Nomau läse",
   "Stock.Open": "Vorrät prüefe",
+  "Stock.Foods.one": "{0} Läbesmittu",
+  "Stock.Foods.other": "{0} Läbesmittu",
   "Stock.AllHome": "Das isch aues scho deheime ytreit.",
   "Stock.Nothing": "Da ha i ke Läbesmittu erkennt.",
   "Stock.Found": "Gfunde",

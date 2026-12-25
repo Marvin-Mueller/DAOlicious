@@ -160,7 +160,7 @@ public sealed partial class DraftStore
             return null;
         }
 
-        var paths = ScanPhotos(id).Where(p => kind != ScanKind.Meal || IsPhoto(p)).Take(kind == ScanKind.Meal ? 1 : int.MaxValue);
+        var paths = ScanPages(id).Where(p => kind != ScanKind.Meal || IsPhoto(p)).Take(kind == ScanKind.Meal ? 1 : int.MaxValue);
         var files = paths.Select(p => new DraftFile(Path.GetFileName(p), null, File.OpenRead(p))).ToList();
         try
         {
@@ -201,13 +201,16 @@ public sealed partial class DraftStore
 
     /// <summary>True for a draft whose photo was meanwhile handed to another reader.</summary>
     public bool IsSuperseded(string draftId) =>
-        ScanBehind(draftId) is { } scan && ScanTargetOf(scan) is { } target && target.DraftId != draftId;
+        ScanBehind(draftId) is { } scan && (IsStock(scan) || (ScanTargetOf(scan) is { } target && target.DraftId != draftId));
 
     private IEnumerable<string> ScanPhotos(string id)
     {
         var input = Path.Combine(FolderOf(id), "input");
         return Directory.Exists(input) ? Directory.EnumerateFiles(input).Order(StringComparer.Ordinal) : [];
     }
+
+    /// <summary>The photos the person took of one thing; the stills of a walk are named by time (<see cref="StillPath"/>).</summary>
+    private IEnumerable<string> ScanPages(string id) => ScanPhotos(id).Where(static p => Path.GetFileNameWithoutExtension(p).Length == 2);
 
     private static bool IsPhoto(string path) => !path.EndsWith(".pdf", StringComparison.OrdinalIgnoreCase);
 

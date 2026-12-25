@@ -240,6 +240,11 @@ public static class ScanEndpoints
             return PageHref(id);
         }
 
+        if (kind == ScanKind.Stock && drafts.IsStock(id))
+        {
+            return PageHref(id);
+        }
+
         // Reading costs more than recognising: sorting one photo again and again must not get around the cap.
         if (!drafts.CountRescan())
         {
