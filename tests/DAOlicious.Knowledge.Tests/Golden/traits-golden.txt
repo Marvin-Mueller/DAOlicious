@@ -2403,3 +2403,7 @@ Reis oder 1 Dose Loup de Mer statt Butter  => Fish, Nickel ; -
 200 g Rotwein/Butter ersatzweise rote/gelbe Paprika => Alcohol, Milk, Nightshades, Salicylates, Sulphites ; - ; H=Avoid
 200 g Rotwein/Butter/Lachs ersatzweise Sellerie => Alcohol, BirchPollenFoods, Celery, Fish, Milk, MugwortPollenFoods, Salicylates, Sulphites ; - ; H=Avoid
 1 Dose wahlweise Tomaten oder Mais     => GrassPollenFoods, LtpFoods, Nickel, Nightshades ; -
+1 Büchse Forelle                       => Fish, Nickel ; -
+Forelle (Büchse)                       => Fish, Nickel ; -
+2 Büchsen Kokosmilch                   => Nickel ; -
+Büchsen-Forelle                        => Fish, Nickel ; -
