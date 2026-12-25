@@ -96,6 +96,34 @@ test('It stays out of the way: switched off, elsewhere, vague, a link, a tap, no
   await stays(await openApp(context), '/');
 });
 
+test('Chosen and ended by hand: the same visit leaves it at that', async ({ page, context }) => {
+  await switchedOn(page);
+  await page.reload();
+  await unfoldTrip(page);
+  await afterPost(page, () => page.locator('.market-tiles').getByRole('button', { name: shop.name }).click());
+  await unfoldTrip(page);
+  await afterPost(page, () => page.locator('.market-tiles').getByRole('button', { name: 'Ohne Markt' }).click());
+  await at(context, shop);
+  const app = await openApp(context);
+  await expect(app).toHaveURL(/\/shopping$/);
+  await expect(trip(app)).toHaveCount(0);
+});
+
+test('The app loads itself again while it looks for its place: the list opens all the same', async ({ page, context }) => {
+  await at(context, shop);
+  await switchedOn(page);
+  const app = await context.newPage();
+  await app.route('**/shopping/places', () => {}); // never answered before the reload
+  await app.goto('/');
+  await expect.poll(() => app.evaluate(() => sessionStorage.getItem('dao-in-store-opening'))).toBe('1');
+  await app.unroute('**/shopping/places');
+  await app.reload();
+  await expect(app).toHaveURL(/\/shopping$/);
+  await app.goto('/');
+  await app.reload();
+  await stays(app, '/');
+});
+
 test('Two shops next to each other: the list opens, the market is left to the person', async ({ page, context }) => {
   await post(page, '/shopping/markets/own', { name: nextDoor.name, lat: String(nextDoor.latitude), lon: String(nextDoor.longitude) });
   await at(context, { latitude: 46.20025, longitude: shop.longitude }, 40);

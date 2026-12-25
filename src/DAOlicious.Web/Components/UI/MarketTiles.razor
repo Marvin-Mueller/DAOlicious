@@ -19,7 +19,7 @@
     @if (Chosen is not null)
     {
         @* The chosen market once more ends the trip there. *@
-        <form method="post" data-enhance data-close-fold action="@ShoppingEndpoints.TripPath">
+        <form method="post" data-enhance data-close-fold data-trip-end action="@ShoppingEndpoints.TripPath">
             <AntiforgeryToken />
             <input type="hidden" name="id" value="@Chosen.Id" />
             <button type="submit" class="market-tile"><Icon Name="x" />@T["Shopping.Trip.End"]</button>

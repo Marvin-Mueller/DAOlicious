@@ -66,7 +66,9 @@ public static partial class PublicHolidays
         var corpusChristi = fromEaster == 60;
         // The Wednesday before 23 November, a holiday in Saxony.
         var repentance = date is { Month: 11, Day: >= 16 and <= 22, DayOfWeek: DayOfWeek.Wednesday };
-        var swiss = (SwissEverywhere.Contains(day) || ascension, SwissSomewhere.Contains(day) || easterDays || corpusChristi);
+        // The Thursday after the first Sunday of September in Geneva, the Monday after the third one in Vaud.
+        var fast = date is { Month: 9, Day: >= 5 and <= 11, DayOfWeek: DayOfWeek.Thursday } or { Month: 9, Day: >= 16 and <= 22, DayOfWeek: DayOfWeek.Monday };
+        var swiss = (SwissEverywhere.Contains(day) || ascension, SwissSomewhere.Contains(day) || easterDays || corpusChristi || fast);
         var german = (GermanEverywhere.Contains(day) || ascension || easterDays, GermanSomewhere.Contains(day) || corpusChristi || repentance);
         return country switch
         {
@@ -78,15 +80,26 @@ public static partial class PublicHolidays
 
     /// <summary>
     /// By the postcode ("Beispielweg 1, 8000 Zürich"): four digits in Switzerland, five in Germany.
-    /// Austria has four too, further east.
+    /// Austria has four too, further east; France and Italy have five.
     /// </summary>
     private static Country CountryOf(Market market) => Postcode().Match(market.Address) switch
     {
         { Success: false } => Country.Unknown,
-        { Groups: [_, { Length: 5 }, ..] } => Country.Germany,
+        { Groups: [_, { Length: 5 } code, ..] } => InGermany(code.Value, market) ? Country.Germany : Country.Unknown,
         _ when market.Lon < 9.53 => Country.Switzerland,
         _ => Country.Unknown,
     };
+
+    /// <summary>
+    /// Along the French border places and postcodes of both countries lie side by side; there the
+    /// first two digits tell them apart, except 67 and 68, which are Alsace in the south and the
+    /// Palatinate further north.
+    /// </summary>
+    private static bool InGermany(string code, Market market) =>
+        market is { Lat: >= 47.27, Lon: >= 5.87 and <= 15.05 }
+        && (market.Lat >= 49.5 || market.Lon >= 8.25
+            || code[..2] is "66" or "69" or "76" or "77" or "78" or "79"
+            || (code[..2] is "67" or "68" && market.Lat >= 49.1));
 
     /// <summary>Easter Sunday by Gauss' rule in the form of Meeus, for the Gregorian calendar.</summary>
     private static DateTime Easter(int year)

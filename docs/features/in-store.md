@@ -21,18 +21,21 @@ shopping list appears at once, with that market chosen for the trip, so in its w
   opened through a link, or a tap inside the app.
 - **The person goes first:** a tap, key or open sheet before the position is there ends it.
 - **Only with something to buy**, and not at a market known to be closed, public holidays
-  included (`PublicHolidays`: Switzerland and Germany by the postcode; a holiday that only some
-  regions keep makes the hours unknown).
+  included (`PublicHolidays`: Switzerland and Germany by postcode and place; a holiday that only some
+  regions keep, or a country not known, makes the hours unknown).
 - **At a market** means within 75 m of its map point plus the inaccuracy (at most 75 m more). A
   position less exact than 150 m counts as unknown.
 - **Two markets close together:** the one already chosen, else the clearly nearer one, else the list
   opens and the person picks.
 - **By hand wins:** a market changed or ended by hand is not chosen again within three hours.
-  Another person who ticked a line at the trip's market in the last 30 minutes keeps the trip.
+- **Others shopping go first:** the trip stays when another person ticked a line at its market in the
+  last 30 minutes, or while the list is split ("Shop together"). The phone says how long ago it ticked
+  itself: when nobody ticked after that, the same person has gone on to the next shop. A refused
+  arrival (409) is not remembered as a visit.
 - **Living next door:** a market whose list was left within 15 seconds three times in a row, without
   a tick, no longer opens it on this device. Switching it on again starts over.
-- **Without a signal** the places of the last time are used and the stored list opens; the market is
-  then not set.
+- **Without a signal** the places of the last time are used, closed or not, and the stored list opens;
+  the market is then not set.
 - **The position never leaves the phone** and is not kept there either; the server learns only the
   market, as when it is chosen by hand.
 

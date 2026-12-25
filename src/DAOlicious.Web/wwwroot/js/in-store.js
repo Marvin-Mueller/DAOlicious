@@ -12,7 +12,7 @@
 (() => {
     if (!window.Blazor || !navigator.geolocation) return;
 
-    const key = 'dao-in-store'; // { on, refused, asked, places, at: { id, time }, left: { market id: times } }
+    const key = 'dao-in-store'; // { on, refused, asked, places, at: { id, time }, ticked, left: { market id: times } }
     const list = '/shopping';
     const tabs = ['/', '/recipes', '/week', list];
     const awayMs = 5 * 60 * 1000;
@@ -62,15 +62,20 @@
             if (res.redirected || !res.ok) return null; // signed out
             const fresh = await res.json();
             keep({ places: fresh });
-            return fresh;
+            // Shut counts for now only: the kept copy may be read on another day.
+            return { ...fresh, markets: fresh.markets.filter(m => !m.shut) };
         } catch { return read().places ?? null; }
     };
 
+    // False too when others are shopping at the trip's market: then nothing is kept about it.
     const arrived = async id => {
         const { token, freshToken } = window.dao.outbox;
+        const { ticked } = read();
+        // How long ago this phone ticked, not when: its clock may differ from the server's.
+        const own = ticked <= Date.now() ? { ticked: Math.round((Date.now() - ticked) / 1000) } : {};
         const post = antiforgery => fetch('/shopping/arrived', {
             method: 'POST', credentials: 'same-origin', signal: AbortSignal.timeout(4000),
-            body: new URLSearchParams({ __RequestVerificationToken: antiforgery, id }),
+            body: new URLSearchParams({ __RequestVerificationToken: antiforgery, id, ...own }),
         });
         try {
             let res = await post(token(document));
@@ -85,6 +90,17 @@
 
     let glance = null; // the list has just opened by itself: { id, until }
     const opened = async () => {
+        flag(true);
+        try { await openHere(); } finally { flag(false); }
+    };
+    // Since a deploy the app loads itself again (js/app.js), perhaps while the position is still
+    // being looked for: that reload carries the opening on.
+    const flagKey = 'dao-in-store-opening';
+    const flag = on => {
+        try { if (on) sessionStorage.setItem(flagKey, '1'); else sessionStorage.removeItem(flagKey); } catch { /* no storage */ }
+    };
+    const flagged = () => { try { return sessionStorage.getItem(flagKey) !== null; } catch { return false; } };
+    const openHere = async () => {
         const start = location.pathname;
         await allowed;
         if (!read().on || !tabs.includes(start) || location.search || document.visibilityState !== 'visible') return;
@@ -116,8 +132,10 @@
 
     // A tick shows that it was right to open the list, leaving at once that it was not.
     window.addEventListener('submit', e => {
+        // Ended by hand, also a trip that was chosen by hand: not chosen again on this visit.
+        if (e.target.matches?.('form[data-trip-end]')) keep({ at: { id: new FormData(e.target).get('id'), time: Date.now() } });
         if (!e.target.matches?.('form[action="/shopping/tick"]')) return;
-        if (!e.target.querySelector('[aria-pressed="true"]')) { ticks++; showAsk(); }
+        if (!e.target.querySelector('[aria-pressed="true"]')) { ticks++; keep({ ticked: Date.now() }); showAsk(); }
         if (!glance?.id) return;
         keep({ left: { ...read().left, [glance.id]: 0 } });
         glance = null;
@@ -210,9 +228,10 @@
         hiddenAt = null;
         if (away >= awayMs) void opened();
     });
-    // A reload, going back and a link from a page of the app are no opening.
+    // A reload by hand, going back and a link from a page of the app are no opening.
     const entry = performance.getEntriesByType('navigation')[0];
-    if (entry?.type === 'navigate' && location.pathname === '/' && !document.referrer.startsWith(location.origin)) {
+    const start = entry?.type === 'navigate' && !document.referrer.startsWith(location.origin);
+    if ((start || (entry?.type === 'reload' && flagged())) && location.pathname === '/') {
         if (document.readyState === 'complete') void opened();
         else window.addEventListener('load', () => void opened(), { once: true });
     }
