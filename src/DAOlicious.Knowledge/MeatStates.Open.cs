@@ -129,13 +129,6 @@ internal static partial class MeatStates
         ["hase", "wild"],
     ];
 
-    /// <summary>What the bracket right behind the meat says, empty without one.</summary>
-    public static string BracketBehindMeat(string line, string meat) => line[BracketBehind(line, LastWord(meat))];
-
-    /// <summary>"Schweinelende", "Steak", "Schmorbraten", but not "Sauerbraten" or "Kasselerkotelett".</summary>
-    public static bool IsFreshCut(string word) =>
-        !KeptProduct().IsMatch(word) && (NoFood().IsMatch(word) || SighiProfileRepository.IsFreshCut(word) || SighiProfileRepository.IsBeefCut(word) || EndsInACut().IsMatch(word));
-
     private static Range BracketBehind(string line, string name)
     {
         var start = line.LastIndexOf(name, StringComparison.OrdinalIgnoreCase);
@@ -301,13 +294,6 @@ internal static partial class MeatStates
         |(?:schulter|keule|haxe|lende|hüfte|beinscheibe|hochrippe)n?|huft|brust|rücken|hals|nacken|tafelspitz|ragout|gulasch|geschnetzeltes|braten|stücke?n?)$
         """, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.IgnorePatternWhitespace)]
     private static partial Regex Cut();
-
-    [GeneratedRegex("sauer|kass(?:e)?ler|schinken|speck|selch|r(?:ä|ae)ucher|rauch|p(?:ö|oe)kel|sur(?:braten|fleisch)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
-    private static partial Regex KeptProduct();
-
-    [GeneratedRegex("(?:filets?|steaks?|medaillons?|schnitzel|koteletts?|braten|gulasch|ragout|geschnetzeltes|fleisch|schulter|keule|lende|nacken|hals|r(?:ü|ue)cken|karree|rouladen?|abschnitte?|stücke?)$",
-        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
-    private static partial Regex EndsInACut();
 
     [GeneratedRegex("^(?:mit|in|im|aus|vom|von|am|zum|zur|für|nach|auf|beim?|ohne|über|als|wie|statt)$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex Preposition();
