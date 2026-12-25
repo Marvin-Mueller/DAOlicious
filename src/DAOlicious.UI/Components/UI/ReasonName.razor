@@ -5,11 +5,11 @@
 @* One ingredient's name that opens its reason: the sheet on this page, or its own route in the app. *@
 @if (SheetHref is null)
 {
-    <button type="button" class="swap-link" popovertarget="@WhyOpener.SheetId(Reasons.IndexOf(Flag))" aria-haspopup="dialog">@Shown</button>
+    <button type="button" class="swap-link" popovertarget="@WhyOpener.SheetId(PositionOf(Flag))" aria-haspopup="dialog">@Shown</button>
 }
 else
 {
-    <a class="swap-link" href="@SheetHref(Reasons.IndexOf(Flag))">@Shown</a>
+    <a class="swap-link" href="@SheetHref(PositionOf(Flag))">@Shown</a>
 }
 
 @code {

@@ -16,9 +16,9 @@
             @foreach (var food in Foods)
             {
                 <li>
-                    @if (Reasons.Find(r => IngredientMarks.SameFood(r, food.Flag)) is { } reason)
+                    @if (PositionOf(food.Flag) >= 0)
                     {
-                        <ReasonName Flag="reason" Name="@food.Name" Reasons="Reasons" SheetHref="SheetHref" />
+                        <ReasonName Flag="food.Flag" Name="@food.Name" Reasons="Reasons" SheetHref="SheetHref" />
                     }
                     else
                     {
