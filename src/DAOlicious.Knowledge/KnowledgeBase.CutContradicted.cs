@@ -260,7 +260,7 @@ public sealed partial class KnowledgeBase
     [GeneratedRegex("^(?:schweine?)?schinken$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex PlainHam();
 
-    private const string PorkCut = @"(?:schweine?)?(?:schulter|keule|nacken|hals|r(?:ü|ue)cken|lende|filet|bauch|nuss|oberschale|unterschale|h(?:ü|ue)fte|kotelett)";
+    private const string PorkCut = "(?:schweine?)?(?:schulter|keule|nacken|hals|r(?:ü|ue)cken|lende|filet|bauch|nuss|oberschale|unterschale|h(?:ü|ue)fte|kotelett)";
 
     [GeneratedRegex($@"(?:(?<!\p{{L}})(?:aus\s+dem|vom|frische[nmrs]?)\s+|(?<!\p{{L}}){PorkCut}\s*(?:oder|bzw\.?|/)\s*)$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex FreshInFront();
@@ -275,7 +275,7 @@ public sealed partial class KnowledgeBase
     private static partial Regex Bunch();
 
     /// <summary>The next word that is no adjective: "Strauß glatte Petersilie".</summary>
-    [GeneratedRegex(@"^\s+(?:\p{L}+e[nrs]?\s+)*?(?<word>\p{L}+)(?=\s*$|\s+(?!\p{L}+e[nrs]?\s))", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    [GeneratedRegex(@"^\s+(?:\p{L}+e[nrs]?\s+)*(?<word>\p{L}+)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex WordBehind();
 
     /// <summary>Products no list has to know as a meat.</summary>

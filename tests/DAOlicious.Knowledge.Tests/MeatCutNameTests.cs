@@ -15,6 +15,8 @@ public sealed class MeatCutNameTests
           { "name": "Schaffleisch", "canonical_name": "schaffleisch", "category": "MeatEggs", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": true },
           { "name": "Geflügel", "canonical_name": "geflügelfleisch frisch", "category": "MeatEggs", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": true },
           { "name": "Kotelett", "canonical_name": "kotelette", "category": "MeatEggs", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": true },
+          { "name": "Butter", "canonical_name": "butter", "category": "Dairy", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": false },
+          { "name": "Kochschinken", "canonical_name": "kochschinken", "category": "MeatEggs", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": true },
           { "name": "Speck", "canonical_name": "speck", "category": "MeatEggs", "class": "Avoid", "mechanisms": [], "freshness_dependent": false },
           { "name": "Dry aged", "canonical_name": "dry aged fleisch", "category": "MeatEggs", "class": "Avoid", "mechanisms": [], "freshness_dependent": false },
           { "name": "Geräuchert", "canonical_name": "geräuchertes fleisch", "category": "MeatEggs", "class": "Avoid", "mechanisms": [], "freshness_dependent": false },
@@ -274,7 +276,7 @@ public sealed class MeatCutNameTests
     [InlineData("schweinefleisch", "Schweinefleisch (Schinkengulasch)")]
     [InlineData("schweinefleisch", "Schweinefleisch (zum sofortigen Verbrauch)")]
     [InlineData("schweinefilet", "Schweinefilet (mit Kräutern und Speck)")]
-    [InlineData("schweinefilet", "Schweinefilet (mit Salbei, Speck)")]
+    [InlineData("schweinefilet", "Schweinefilet (mit Butter, Speck)")]
     [InlineData("schweinefilet", "Schweinefilet (mit 2 Scheiben Speck)")]
     [InlineData("schweinefilet", "Schweinefilet (in dünne Scheiben Speck gewickelt)")]
     [InlineData("schweinefilet", "Schweinefilet, dazu Speck")]
