@@ -35,7 +35,8 @@ nobody has to watch for one.
    what someone deleted must not stay on the disk. "Download everything" leaves the file out: it
    would tell whose meals were added when.
 8. **Joined writes.** `Record` can join writes with the same `group` into one entry, until that one is
-   undone. No feature uses it yet; it is there for a camera that stays open during a whole trip.
+   undone. The bought lines that go home by themselves use it: one entry per day
+   ([pantry.md](pantry.md) point 3).
 9. **Undoing teaches.** Taking back a receipt also forgets which product and which text it had
    assigned, so the next receipt does not repeat the mistake, and what it noted as bought on its
    day ([restock.md](restock.md) point 7). Taking back a line the app put on the list by itself

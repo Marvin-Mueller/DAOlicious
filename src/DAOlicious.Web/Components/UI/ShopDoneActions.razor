@@ -1,4 +1,5 @@
 @using DAOlicious.Web.Shopping
+@inject PantryStore Pantry
 @* End of the trip (docs/features/pantry.md): ticked-off lines go home ("Einräumen", the usual way) or are
    only removed, as before the pantry. *@
 <div class="shop-done__actions">
@@ -11,4 +12,4 @@
         <button type="submit" class="btn btn--quiet">@T["Shopping.RemoveDone"]</button>
     </form>
 </div>
-<p class="hint">@T["Shopping.PutAway.Hint"]</p>
+<p class="hint">@(Pantry.All().Count > 0 ? T["Shopping.PutAway.Auto"] : T["Shopping.PutAway.Hint"])</p>

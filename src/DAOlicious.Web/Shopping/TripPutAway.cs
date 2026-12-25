@@ -1,0 +1,82 @@
+using DAOlicious.Data;
+using DAOlicious.Web.History;
+using DAOlicious.Web.Household;
+
+namespace DAOlicious.Web.Shopping;
+
+/// <summary>
+/// Puts the ticked lines away once a trip is over (<see cref="TripDone"/>, docs/features/pantry.md
+/// point 3), for households that use the pantry. Noted in the history, one entry per day, so it
+/// can be undone as a whole.
+/// </summary>
+public static class TripPutAway
+{
+    /// <summary>How long the shopping page mentions it.</summary>
+    public static readonly TimeSpan Mentioned = TimeSpan.FromHours(3);
+
+    /// <summary>How long a receipt still finds the lines that went home.</summary>
+    public static readonly TimeSpan ReceiptDays = TimeSpan.FromDays(3);
+
+    private const string Group = "trip:";
+
+    /// <summary>Puts away what is due. Returns the history entry, or null when nothing was.</summary>
+    public static HistoryEntry? Run(HouseholdStores household, DateTimeOffset now, DateOnly today)
+    {
+        ArgumentNullException.ThrowIfNull(household);
+        lock (household.Folder.Gate)
+        {
+            if (household.Pantry.All().Count == 0)
+            {
+                return null;
+            }
+
+            var due = TripDone.Due(household.ShoppingList.GetAll(), now, today, Undone(household, now));
+            return due.Count == 0
+                ? null
+                : household.Record(HistorySource.PutAway, now,
+                    () => household.Pantry.PutAway(household.ShoppingList.Take(due), today),
+                    group: Group + today.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture));
+        }
+    }
+
+    /// <summary>What went home by itself a short while ago, to say so on the shopping page.</summary>
+    public static HistoryEntry? Latest(HouseholdStores household, DateTimeOffset now)
+    {
+        ArgumentNullException.ThrowIfNull(household);
+        return household.History.Recent(now).FirstOrDefault(e => IsTrip(e) && !e.IsUndone && now - e.At < Mentioned);
+    }
+
+    /// <summary>
+    /// List entries put away in the last days, so a receipt read at home still finds them
+    /// although they have left the list.
+    /// </summary>
+    public static IReadOnlyList<ShoppingEntry> Bought(HouseholdStores household, DateTimeOffset now)
+    {
+        ArgumentNullException.ThrowIfNull(household);
+        return [.. household.History.Recent(now)
+            .Where(e => e.Source == HistorySource.PutAway && !e.IsUndone && now - e.At < ReceiptDays)
+            .SelectMany(ShoppingListStore.TakenBy)];
+    }
+
+    /// <summary>
+    /// Ticks what a receipt says was paid for although nobody ticked it. What already went home stays
+    /// untouched: it may be on the list again, for the next time.
+    /// </summary>
+    /// <param name="household">The household.</param>
+    /// <param name="paid">Names of the lines with a price.</param>
+    /// <param name="now">Now.</param>
+    public static void TickForgotten(HouseholdStores household, IEnumerable<string?> paid, DateTimeOffset now)
+    {
+        ArgumentNullException.ThrowIfNull(household);
+        var home = Bought(household, now).Select(e => ShoppingList.KeyOf(e.Name)).ToHashSet(StringComparer.Ordinal);
+        var forgotten = paid.OfType<string>().Select(ShoppingList.KeyOf).Where(key => !home.Contains(key)).ToHashSet(StringComparer.Ordinal);
+
+        // Ticks without a day: the receipt has already noted the purchase, and undoing it must leave no second note.
+        household.ShoppingList.SetDone([.. forgotten.Select(key => (key, true))], forgotten.ToDictionary(key => key, _ => TimeSpan.MaxValue, StringComparer.Ordinal));
+    }
+
+    private static DateTimeOffset? Undone(HouseholdStores household, DateTimeOffset now) =>
+        household.History.Recent(now).Where(e => IsTrip(e) && e.IsUndone).Max(e => e.Move?.At);
+
+    private static bool IsTrip(HistoryEntry entry) => entry.Group?.StartsWith(Group, StringComparison.Ordinal) == true;
+}

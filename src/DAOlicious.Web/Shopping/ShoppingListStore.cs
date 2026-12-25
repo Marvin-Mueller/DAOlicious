@@ -37,6 +37,9 @@ public sealed partial class ShoppingListStore(string filePath, Lock? gate = null
 
     private long _changes;
 
+    /// <summary>Clock for the time of a tick (<see cref="ShoppingEntry.DoneAt"/>).</summary>
+    public TimeProvider Clock { get; init; } = TimeProvider.System;
+
     /// <summary>Path of the JSON file.</summary>
     public string FilePath => _file.FilePath;
 
@@ -78,15 +81,16 @@ public sealed partial class ShoppingListStore(string filePath, Lock? gate = null
 
             var done = all
                 .Where(e => Replaced(e) && e.Done)
-                .Select(e => ShoppingList.KeyOf(e.Name))
-                .ToHashSet(StringComparer.Ordinal);
+                .GroupBy(e => ShoppingList.KeyOf(e.Name), StringComparer.Ordinal)
+                .ToDictionary(line => line.Key, line => line.Max(e => e.DoneAt), StringComparer.Ordinal);
             var before = ShoppingList.Bought(all).ToList();
             var putBack = PutBack(all.Where(e => e.RecipeId == recipeId), entries);
             _ = all.RemoveAll(Replaced);
             all.AddRange(WithLineMarkets(before, putBack.Select(e => e with
             {
                 Batch = batch,
-                Done = e.LeftOut is not true && (e.Done || done.Contains(ShoppingList.KeyOf(e.Name))),
+                Done = e.LeftOut is not true && (e.Done || done.ContainsKey(ShoppingList.KeyOf(e.Name))),
+                DoneAt = e.LeftOut is not true ? done.GetValueOrDefault(ShoppingList.KeyOf(e.Name)) : null,
             })));
         });
 
@@ -169,7 +173,7 @@ public sealed partial class ShoppingListStore(string filePath, Lock? gate = null
             {
                 if (ShoppingList.KeyOf(all[i].Name) == key)
                 {
-                    all[i] = all[i] with { Done = done };
+                    all[i] = all[i] with { Done = done, DoneAt = done ? all[i].DoneAt ?? Clock.GetUtcNow() : null };
                 }
             }
 
@@ -207,7 +211,7 @@ public sealed partial class ShoppingListStore(string filePath, Lock? gate = null
             {
                 if (wanted.TryGetValue(ShoppingList.KeyOf(all[i].Name), out var done) && all[i].Done != done)
                 {
-                    all[i] = all[i] with { Done = done };
+                    all[i] = all[i] with { Done = done, DoneAt = done ? all[i].DoneAt ?? Clock.GetUtcNow() : null };
                 }
             }
 
@@ -306,15 +310,25 @@ public sealed partial class ShoppingListStore(string filePath, Lock? gate = null
     public void RemoveDone() => _ = TakeDone();
 
     /// <summary>Removes all ticked-off entries and returns them (to put them away, docs/features/pantry.md).</summary>
-    public IReadOnlyList<ShoppingEntry> TakeDone()
+    public IReadOnlyList<ShoppingEntry> TakeDone() => TakeDone(_ => true);
+
+    private List<ShoppingEntry> TakeDone(Func<ShoppingEntry, bool> which)
     {
         List<ShoppingEntry> taken = [];
         Change(all =>
         {
-            taken = [.. all.Where(e => e.Done)];
-            _ = all.RemoveAll(e => e.Done);
+            taken = [.. all.Where(e => e.Done && which(e))];
+            _ = all.RemoveAll(taken.Contains);
         });
         return taken;
+    }
+
+    /// <summary>Removes these entries, as long as they are still ticked off, and returns them (<see cref="TripPutAway"/>).</summary>
+    public IReadOnlyList<ShoppingEntry> Take(IReadOnlyCollection<ShoppingEntry> entries)
+    {
+        ArgumentNullException.ThrowIfNull(entries);
+        var ids = entries.Select(e => e.Id).ToHashSet(StringComparer.Ordinal);
+        return TakeDone(e => ids.Contains(e.Id));
     }
 
     /// <summary>Empties the list and ends the trip: the next shop starts without a chosen market.</summary>

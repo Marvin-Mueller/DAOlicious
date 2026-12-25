@@ -70,6 +70,7 @@ public sealed class HouseholdStores
         // A new line starts at the market its item is usually bought at (48b, 11c's memory).
         ShoppingList = new ShoppingListStore(folder.PathOf(ShoppingListStore.FileName), gate, stamp)
         {
+            Clock = clock,
             UsualMarket = key => Products.UsualMarketId(key, Markets.Favourites()),
             Habits = Habits,
             RunningLow = () => Habits.Due(Pantry!.All(), Staples!.All()),

@@ -33,3 +33,16 @@
     margin: var(--space-3) 0;
     font-variant-numeric: tabular-nums;
 }
+
+/* A small house with "+12" and the undo (ShopWentHome). */
+.went-home { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
+.went-home__what {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: var(--tap-min);
+    color: var(--color-text-2);
+    text-decoration: none;
+}
+.went-home form { margin: 0; }
+.went-home .btn { min-height: var(--tap-min); }
