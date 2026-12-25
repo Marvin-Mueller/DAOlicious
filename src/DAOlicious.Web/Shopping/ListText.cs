@@ -50,7 +50,7 @@ public static partial class ListText
     private static partial Regex Ticked();
 
     // "Einkaufstaschen" and "Shopping bags" are things to buy: a word that is no list by itself is a title only alone or with a day.
-    [GeneratedRegex(@"^(?:(?:einkaufs?(?:liste|zettel)|shopping list|lista de la compra)\b[^,]*|(?:einkauf|einkaufen|shopping|groceries|compras?)(?:\s+(?:(?:für|am|vom|for|on|para|del?)\s[^,]*|heute|morgen|today|tomorrow|hoy|\w+(?:tag|day|woch)|\d[\d./-]*))?\s*:?)$", RegexOptions.IgnoreCase)]
+    [GeneratedRegex(@"^(?:(?:einkaufs?(?:liste|zettel)|shopping list|lista de la compra)\b[^,]*|(?:einkauf|einkaufen|shopping|groceries|compras?)(?:\s+(?:(?:f\u00fcr|am|vom|for|on|para|del?)\s[^,]*|heute|morgen|today|tomorrow|hoy|\w+(?:tag|day|woch)|\d[\d./-]*))?\s*:?)$", RegexOptions.IgnoreCase)]
     private static partial Regex ListTitle();
 
     [GeneratedRegex(@"^(?:zutaten|zubereitung|anleitung|ingredients|method|directions|instructions|preparation|ingredientes|preparaci[oó]n|elaboraci[oó]n)\b", RegexOptions.IgnoreCase)]
