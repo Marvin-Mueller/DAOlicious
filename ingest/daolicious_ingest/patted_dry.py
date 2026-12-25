@@ -52,7 +52,7 @@ _NO_STEP = (
     r"(?:haut|gr(?:ä|ae)ten?|kopf|k(?:ö|oe)pfen?|schuppen|innereien|sehnen|fett|knochen|schwanz)"
     r"|(?:bl(?:ä|ae)tt(?:er|chen)\s+)?(?:von\s+den\s+stielen\s+)?[a-zäöüß]*(?:zupft|lesen)"
     r"|aus\s+(?!de[rmn]\b)(?:[a-zäöüß]+e[rsnm]\s+)?[a-zäöüß-]+"
-    r"|(?:ca\.?\s*|je\s+|(?:à|á|a)\s*)*\d[\d.\s-]*(?:g|gr|gramm|kg|kilo|st(?:ü|ue)cke?)?"
+    r"|(?:ca\.?\s*|je\s+|(?:à|á|a)\s*)*\d[\d.\s-]*+(?:g|gr|gramm|kg|kilo|st(?:ü|ue)cke?)?"
     r"(?:\s+(?:pro|je)\s+(?:st(?:ü|ue)ck|filet|person))?)"
 )
 _NO_STEP_RE = re.compile(rf"(?:{_NO_STEP})?", re.IGNORECASE)
@@ -80,11 +80,17 @@ _OF_DRIED_FOOD_RE = re.compile(
     r"|(?<!\w)in\s+(?:[\w-]+\s+)?(?:(?:[\w-]*(?:(?:ö|oe)l|lake)|essig|sirup|honig|wasser)\s*$"
     r"|(?:rum|alkohol|\w*schnaps|\w*wein|\w*brand|cognac|lik(?:ö|oe)r|grappa|wodka|vodka|amaretto"
     r"|whiske?y|calvados|kirsch(?:wasser)?|sherry|gin|obstler|marsala)(?:\s+mariniert)?\s*$)"
-    rf"|^(?!.*(?<!\w)(?:kein\w*|nicht|ohne|statt|oder)(?!\w)).*(?<!\w){_DRIED_PRODUCT}",
+    rf"|^(?!.*(?<!\w)(?:kein\w*|nicht|ohne|statt|oder|mit|dazu)(?!\w)).*(?<!\w){_DRIED_PRODUCT}",
     re.IGNORECASE,
 )
 # "Geschwefelt" or "ungeschwefelt": only dried fruit is sold as one or the other.
 _SULPHUR_RE = re.compile(r"schwefelt", re.IGNORECASE)
+# A way of keeping the food that gives it another name; not "nicht geräuchert".
+_KEPT_RE = re.compile(
+    r"(?<!\w)(?:ger(?:ä|ae)uchert|gebeizt|grav[ae]d|gep(?:ö|oe)kelt|mariniert|gesalzen)(?!\w)",
+    re.IGNORECASE,
+)
+_NOT_SAID_RE = re.compile(r"(?<!\w)(?:kein\w*|nicht|ohne|statt|oder)(?!\w)", re.IGNORECASE)
 # The adjectives right in front of the food; a noun with its capital ends them.
 _ADJECTIVES_IN_FRONT_RE = re.compile(
     r"(?:(?:^\s*[^\W\d_]|(?<!\w)[a-zäöüß])[a-zäöüß-]*(?:\s*,\s*|\s+))*$"
@@ -114,6 +120,34 @@ def steps_in_brackets(text: str) -> str:
 def _without_brackets(text: str) -> str:
     """The text with blanks for its brackets, so that every place in it stays the same."""
     return _BRACKET_RE.sub(lambda bracket: " " * len(bracket[0]), text)
+
+
+def _as_steps(bracket: re.Match[str]) -> str:
+    said = bracket[0][1:-1]
+    kept = [] if _NOT_SAID_RE.search(said) else _KEPT_RE.findall(said.lower())
+    if _SULPHUR_RE.search(said):
+        kept.append("geschwefelt")
+    elif _is_of_dried_food(said):
+        kept.append("eingeweicht")
+    elif not kept and _is_done_in(said):
+        kept.append("geschnitten")
+    elif not kept and _KITCHEN_STEP_RE.search(said):
+        kept.append("gewaschen")
+    return "".join(f", {step}" for step in kept) or bracket[0]
+
+
+def bracket_steps_behind_commas(text: str) -> str:
+    """ "Rindfleisch (in Salz gelegt), gewaschen, getrocknet" with the bracket as a comma step.
+
+    A list of foods is read without its brackets, and then nothing would say that this meat is
+    more than patted dry. One plain word stands for each kind of step, because the bracket's own
+    words could be read as foods of the list. Lines where nothing is patted dry stay.
+    """
+    steps = _STEP_RE.split(_without_brackets(text))
+    is_dried = any(_DRIED_RE.fullmatch(step.strip()) for step in steps)
+    if not is_dried or _KITCHEN_STEP_RE.search(text) is None:
+        return text
+    return _BRACKET_RE.sub(_as_steps, text)
 
 
 def without_patting_dry(note: str, before: str = "", said: str = "", behind: str = "") -> str:

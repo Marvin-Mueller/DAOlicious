@@ -333,3 +333,57 @@ def test_the_state_stays_away_from_other_foods(line: str, name: str) -> None:
 )
 def test_food_that_is_washed_and_patted_dry_stays_fresh(line: str, name: str) -> None:
     assert parse_ingredient(line).name == name
+
+
+@pytest.mark.parametrize(
+    ("line", "name"),
+    [
+        # The bracket of the food, next to a food of a department and one only the lists know.
+        ("500 g Rindfleisch (gesalzen), gewaschen, getrocknet, {}", "getrocknetes rindfleisch"),
+        ("Rindfleisch (gekocht), gewaschen, getrocknet, {}", "getrocknetes rindfleisch"),
+        (
+            "Schweinefleisch (in Streifen geschnitten), gewaschen, getrocknet, {}",
+            "getrocknetes schweinefleisch",
+        ),
+        ("Pflaumen (mit Zucker), gewaschen, getrocknet, {}", "dörrpflaumen"),
+        # At the cleaning step and at "getrocknet".
+        ("Rindfleisch, gewaschen (gesalzen), getrocknet, {}", "getrocknetes rindfleisch"),
+        ("Rindfleisch, gewaschen, getrocknet (eingeweicht), {}", "getrocknetes rindfleisch"),
+        ("Schweinefleisch, gewaschen, getrocknet (in Öl), {}", "getrocknetes schweinefleisch"),
+        ("Rindfleisch, gewaschen, getrocknet (geschwefelt), {}", "getrocknetes rindfleisch"),
+        ("Rindfleisch, gewaschen, getrocknet (geräuchert), {}", "geräuchertes rindfleisch"),
+        ("Lachs, gewaschen, getrocknet (geräuchert), {}", "räucherlachs"),
+        # Not the words of the bracket as foods of the list.
+        (
+            "Rindfleisch (mit Zwiebeln, gewürfelt), gewaschen, getrocknet, {}",
+            "getrocknetes rindfleisch",
+        ),
+        # Still only patted dry.
+        ("Rindfleisch, gewaschen, getrocknet, {}", "rindfleisch"),
+        ("4 Forellen (à 300 g), gewaschen und getrocknet, {}", "forellen"),
+        ("Rindfleisch (Bio), gewaschen, getrocknet, {}", "rindfleisch"),
+        ("Lachsfilet (TK, aufgetaut), getrocknet, {}", "lachsfilet"),
+        ("Lachs, gewaschen, getrocknet (nicht geräuchert), {}", "lachs"),
+    ],
+)
+@pytest.mark.parametrize("second", ["Butter", "Mandelmus"])
+def test_a_bracket_counts_in_a_list_of_foods_too(line: str, name: str, second: str) -> None:
+    assert parse_ingredient(line.format(second)).name == f"{name} und {second.lower()}"
+    in_front = f"{second}, {line.removeprefix('500 g ').removesuffix(', {}')}"
+    if not in_front.startswith(f"{second}, 4 "):
+        assert parse_ingredient(in_front).name == f"{second.lower()} und {name}"
+
+
+def test_a_bracket_of_another_food_says_nothing_of_the_meat() -> None:
+    line = "Kartoffeln (gekocht), Rindfleisch, gewaschen, getrocknet"
+    assert parse_ingredient(line).name == "kartoffel und rindfleisch"
+
+
+def test_a_dried_food_next_to_the_fish_does_not_dry_it() -> None:
+    line = "4 Forellen, gewaschen, getrocknet, dazu Trockentomaten"
+    assert "getrocknete forelle" not in parse_ingredient(line).name
+
+
+def test_many_digits_next_to_a_cleaning_step_are_read_at_once() -> None:
+    line = f"Lachs, gewaschen {'0 1 2 3 4 5 6 7 8 9 ' * 4}mal, getrocknet"
+    assert parse_ingredient(line).name == "getrockneter lachs"

@@ -44,6 +44,7 @@ from daolicious_ingest.lactose_free_notes import (
 )
 from daolicious_ingest.left_out_words import with_left_out, without_bare_numbers
 from daolicious_ingest.line_amount import of_each
+from daolicious_ingest.patted_dry import bracket_steps_behind_commas
 from daolicious_ingest.pickled_lines import name_of_pickled_line, with_foods_left_out
 from daolicious_ingest.pickled_vegetables import (
     joined_with_and,
@@ -248,7 +249,11 @@ def _listed(text: str) -> str | None:
     """The joined name of a line that lists foods with commas, or None."""
     text = forms_out_of_brackets(write_out_colours(write_out(text)))
     marked = mark_alternatives(text, _name_of)
-    return listed_foods(_drop_parens(mark_lactose_free(marked)), _name_in_list)
+    return listed_foods(_without_parens_in_list(marked), _name_in_list)
+
+
+def _without_parens_in_list(text: str) -> str:
+    return _drop_parens(bracket_steps_behind_commas(mark_lactose_free(text)))
 
 
 def _pickled_line(text: str) -> str | None:
@@ -257,7 +262,7 @@ def _pickled_line(text: str) -> str | None:
     Reads the line as written: joined_with_und() would take the states of the vegetable away.
     """
     joined = joined_with_and(forms_out_of_brackets(write_out_colours(write_out(text))))
-    in_list = _drop_parens(mark_lactose_free(joined))
+    in_list = _without_parens_in_list(joined)
     return name_of_pickled_line(in_list, joined, _name_in_list, _canonicalise)
 
 

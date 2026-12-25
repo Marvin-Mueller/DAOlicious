@@ -1050,6 +1050,7 @@ Rindfleisch (gesalzen), gewaschen, getrocknet => Meat, MammalMeat ; - ; H=Avoid
 Feigen (handverlesen, getrocknet)      => Fructose, Salicylates ; Sulphites
 Rindfleisch, gewaschen, getrocknet (eingeweicht), in Streifen => Meat, MammalMeat ; - ; H=Avoid
 Pflaumen (gewaschen, getrocknet, eingeweicht) => Salicylates, Sorbitol, BirchPollenFoods, LtpFoods ; Sulphites
+Rindfleisch (gesalzen), gewaschen, getrocknet, Butter => Milk, Meat, MammalMeat ; - ; H=Avoid
 100 g Tomaten, getrocknet, in Öl       => Nightshades, GrassPollenFoods, LtpFoods ; - ; H=Avoid
 2 Gurken, sauer eingelegt              => RagweedPollenFoods ; Mustard ; H=Avoid
 2 rote Zwiebeln, sauer eingelegt       => Fructans ; - ; H=Avoid
