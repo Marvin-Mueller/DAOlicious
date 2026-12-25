@@ -8,7 +8,7 @@ test('Neu entdeckt: a tap imports the recipe of that row', { tag: '@ingest' }, a
   await expect(card.getByRole('heading', { name: 'Neu entdeckt' })).toBeVisible();
   const rows = card.getByRole('button');
   await expect(rows).toHaveCount(2);
-  await expect(rows.first()).toContainText('Demoportal');
+  await expect(rows.first()).toContainText('Fooby');
   await expectNoHorizontalScroll(page);
 
   await rows.filter({ hasText: 'Kartoffelpfanne vom Portal' }).click();
