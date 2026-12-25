@@ -4,6 +4,7 @@ using DAOlicious.Web.Components;
 using DAOlicious.Web.Cookbooks;
 using DAOlicious.Web.Diary;
 using DAOlicious.Web.EatingOut;
+using DAOlicious.Web.Guests;
 using DAOlicious.Web.Household;
 using DAOlicious.Web.Import;
 using DAOlicious.Web.Journey;
@@ -35,7 +36,7 @@ _ = builder.Services
     .AddRoadmap(builder.Configuration)
     .AddPlanning()
     .AddCookbook()
-    .AddImports(builder.Configuration, data.DbConfigPath)
+    .AddImports(builder.Configuration, data.DbConfigPath, audienceZone)
     .AddAgentDemo(builder.Configuration)
     .AddAccessGate(builder.Configuration, builder.Environment.IsDevelopment());
 _ = builder.AddOperations(data);
@@ -78,6 +79,8 @@ _ = app.MapHealthChecks("/healthz");
 _ = app.UseAccessGate();
 _ = app.UseStatusCodePagesWithReExecute("/not-found", createScopeForStatusCodePages: true);
 _ = app.UseBareStatusCodesForShare();
+// A guest's link says whose household it is, before anything asks for that household's stores.
+_ = app.UseGuestHousehold();
 _ = app.UseHttpsRedirection();
 _ = app.UseUiLanguage();
 _ = app.UseNewsBaseline();

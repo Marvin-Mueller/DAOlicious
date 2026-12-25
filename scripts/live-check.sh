@@ -19,7 +19,7 @@ if ! json=$(status); then
 fi
 
 if [ -n "$want" ]; then
-  for _ in $(seq 1 40); do
+  for _ in $(seq 1 70); do
     live=$(field "d['version']" <<<"$json")
     [[ "$live" == "$want"* ]] && break
     sleep 30
@@ -27,7 +27,7 @@ if [ -n "$want" ]; then
   done
   live=$(field "d['version']" <<<"$json")
   if [[ "$live" != "$want"* ]]; then
-    echo "FAIL version $live is live, not $want after 20 minutes (deploy skipped, failed or still waiting)"
+    echo "FAIL version $live is live, not $want after 35 minutes (deploy skipped, failed or still waiting)"
     exit 1
   fi
 fi

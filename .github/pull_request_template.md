@@ -10,7 +10,7 @@
 
 ## Visual check
 
-<!-- UI changes only: phone screenshots in light and dark mode. Otherwise delete this section. -->
+<!-- UI changes only: phone screenshots in light and dark mode, opened sheets, repetitions that stay and why. Otherwise delete this section. -->
 
 ## Checklist
 
