@@ -27,7 +27,7 @@ from daolicious_ingest.extract_draft import ask_claude, file_blocks
 
 CONTRACT_VERSION = 1
 
-# Sorting into seven kinds needs no large model.
+# Sorting into a few kinds needs no large model.
 DEFAULT_MODEL = "claude-haiku-5-5"
 
 # The first pages say what it is.
@@ -43,6 +43,7 @@ KINDS = {
     "package": "a packaged product, its label, ingredient list or barcode",
     "food": "one or a few plain, unpackaged foods: fruit, vegetable, herb, meat, cheese",
     "shoppinglist": "a list of things to buy, handwritten or printed; not one recipe's ingredients",
+    "receipt": "a shop's printed receipt with prices, on paper or on a screen",
     "other": "none of these, or too blurred to tell",
 }
 

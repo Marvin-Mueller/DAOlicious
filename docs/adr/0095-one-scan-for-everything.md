@@ -27,7 +27,7 @@ there. So one tap leads to a page with all three, the camera already running.
    apart by the server without a model.
 3. **One small question to a model for photos.** A photo becomes a scan folder of the draft store
    (`kind.txt` = `scan`); the ingest asks the smallest Claude model what it shows
-   (`recognise.py`): recipe, menu, meal, package, plain food, shopping list or something else, and whether that is
+   (`recognise.py`): recipe, menu, meal, package, plain food, shopping list, receipt or something else, and whether that is
    certain. It never rates anything. Costs well under a tenth of a cent; the reading that follows
    costs what it did before. At most 60 photos per household and day; sorting a photo again counts too.
 4. **The existing readers do the rest.** When it is certain, the worker hands a copy of the photo to
@@ -38,8 +38,8 @@ there. So one tap leads to a page with all three, the camera already running.
    app asks instead of guessing.
 6. **Never reassuring by mistake.** Recognition leads only to pages where the person checks what
    was read. A plain food is never opened by itself: "This looks like tomato" is a proposal to
-   tap, because look-alikes differ in what they do. A package is not judged from its picture: it
-   needs the barcode, read by the device and not guessed by a model.
+   tap, because look-alikes differ in what they do. A package is not judged from its picture:
+   it needs the barcode, read by the device and not guessed by a model, or its ingredient list (item 11).
 7. **What was pasted is shown before it is added.** A link or text would start an import at once;
    instead the page shows the recipe behind the link, or the first lines of the text, and only then
    the button to add it exists. Pictures pasted on `/import` are shown too; on `/scan` the next page
@@ -60,6 +60,17 @@ there. So one tap leads to a page with all three, the camera already running.
    (`ListText`: short lines without sentences). Both lead to `/shopping/add/{id}`, where lines can be
    corrected or left out; what is on the list already starts unticked. A short recipe can look like a
    list, so a pasted one can be read as a recipe from there.
+11. **A package without its barcode is read like a label.** The photo goes to the label reader of
+   ADR 0032: the person compares the list with the package before anything is rated. In place of the
+   barcode it gets a number from the GS1 range that is never printed on a product (`Gtin.Own`), so the
+   answer, the products checked last and the shopping list work as with any other; it is
+   never looked up or shown. A photo without a readable list says that the barcode or the list is needed.
+12. **A receipt goes to the receipt reader** (ADR 0030) and its check against the shopping list. That a
+   receipt belongs to a finished trip is no reason to look for it elsewhere: the check page says
+   so when the list is empty.
+13. **A QR code with a link is a pasted link.** It is shown first (item 7), never opened. Packages carry
+   QR codes with advertising, so a barcode in the picture wins, and a QR code counts only after about
+   a second without one. On `/import` barcodes are ignored and QR codes read.
 
 ## Consequences
 - The photo stays a day in the scan folder, for the correction. `DraftCleanup` then deletes it, at
@@ -70,4 +81,5 @@ there. So one tap leads to a page with all three, the camera already running.
   nowhere to put them, so the page says that dishes need it.
 - The older buttons ("Check a product", "Photograph the dish", the menu photo) stay for now. Once
   the scan has proven itself in daily use, the ones that only duplicate it go.
-- Receipts are not part of it: they belong to a finished shopping trip and are matched against it.
+- A receipt photo stays the same day in the scan folder as every other scan, longer than one sent from the
+  receipt page, which is deleted right after reading.

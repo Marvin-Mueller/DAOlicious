@@ -18,6 +18,10 @@
 <header class="page-header">
     <h1 class="page-title">@T["Receipt.Title"]</h1>
 </header>
+@if (FileId is not null && Noted is null)
+{
+    <ScanOrigin DraftId="@FileId" />
+}
 
 @if (Noted is { } noted)
 {

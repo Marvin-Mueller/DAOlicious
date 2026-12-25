@@ -35,12 +35,12 @@ public sealed partial class DraftStore
     /// <summary>Longest name, brand, size or serving accepted from the check form.</summary>
     public const int MaxLabelField = 120;
 
-    /// <summary>Creates a label folder for <paramref name="barcode"/> with one photo and returns its id.</summary>
-    public async Task<string> CreateLabelAsync(DraftFile photo, string barcode, CancellationToken ct)
+    /// <summary>Creates a label folder for <paramref name="barcode"/> with the photos of one package and returns its id.</summary>
+    public async Task<string> CreateLabelAsync(IReadOnlyList<DraftFile> photos, string barcode, CancellationToken ct)
     {
-        ArgumentNullException.ThrowIfNull(photo);
+        ArgumentNullException.ThrowIfNull(photos);
         ArgumentException.ThrowIfNullOrWhiteSpace(barcode);
-        var id = await CreateAsync([photo], text: null, url: null, ct).ConfigureAwait(false);
+        var id = await CreateAsync(photos, text: null, url: null, ct).ConfigureAwait(false);
         var folder = FolderOf(id);
         await File.WriteAllTextAsync(Path.Combine(folder, "barcode.txt"), barcode, ct).ConfigureAwait(false);
         await File.WriteAllTextAsync(Path.Combine(folder, "kind.txt"), LabelKind, ct).ConfigureAwait(false);

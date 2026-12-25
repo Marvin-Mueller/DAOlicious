@@ -11,6 +11,7 @@
     <input type="hidden" name="id" value="@DraftId" />
     <input type="hidden" name="brand" value="@Label.Brand" />
     <input type="hidden" name="quantity" value="@Label.Quantity" />
+    <ScanOrigin DraftId="@DraftId" />
     <p class="scan-label__lead">@T["Scan.Label.Check"]</p>
     @if (Label.Ingredients.Length == 0)
     {
@@ -22,7 +23,8 @@
     }
     <div class="field">
         <label for="label-name">@T["Scan.Label.Name"]</label>
-        <input id="label-name" name="name" class="input" maxlength="@DraftStore.MaxLabelField" value="@Label.Name" />
+        <input id="label-name" name="name" class="input" maxlength="@DraftStore.MaxLabelField" value="@Label.Name"
+               required="@Gtin.IsOwn(Label.Barcode)" />
     </div>
     <div class="field">
         <label for="label-list">@T["Scan.Label.List"]</label>

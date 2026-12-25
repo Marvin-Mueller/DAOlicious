@@ -50,10 +50,23 @@ public static class ProductLabelEndpoints
             IProductQuery products, IImportJobScheduler jobs, CancellationToken ct) =>
             Results.LocalRedirect(await UploadAsync(form, drafts, reading, products, jobs, ct).ConfigureAwait(false)))
             .WithMetadata(new RequestSizeLimitAttribute(DraftEndpoints.MaxFileBytes + (1024 * 1024)));
-        _ = app.MapPost(SavePath, (IFormCollection form, DraftStore drafts, IProductQuery products, IImportJobScheduler jobs) =>
-            Results.LocalRedirect(Save(form, drafts, products, jobs)));
+        _ = app.MapPost(SavePath, (IFormCollection form, DraftStore drafts, IProductQuery products, IImportJobScheduler jobs,
+            CheckedProductStore history, TimeProvider time, ILoggerFactory logs) =>
+        {
+            // A barcode was remembered when it was scanned; a package without one is first known here.
+            if (drafts.LabelBarcodeOf(form["id"]) is { } barcode && Gtin.IsOwn(barcode))
+            {
+                ProductEndpoints.Remember(barcode, history, time, logs);
+            }
+
+            return Results.LocalRedirect(Save(form, drafts, products, jobs));
+        });
         return app;
     }
+
+    /// <summary>The sheet with what was read from a label, to check.</summary>
+    public static string CheckHref(string barcode, string labelId) =>
+        $"{ShoppingEndpoints.PagePath}?{ProductEndpoints.ScanParam}={barcode}&{LabelParam}={labelId}";
 
     /// <summary>Stores the photo for the barcode <c>code</c>, starts reading it and returns where the sheet goes.</summary>
     public static async Task<string> UploadAsync(IFormCollection form, DraftStore drafts, DraftReading reading,
@@ -85,7 +98,7 @@ public static class ProductLabelEndpoints
         var upload = new DraftFile(file!.FileName, file.ContentType, file.OpenReadStream());
         await using (upload.Content.ConfigureAwait(false))
         {
-            var id = await drafts.CreateLabelAsync(upload, barcode, ct).ConfigureAwait(false);
+            var id = await drafts.CreateLabelAsync([upload], barcode, ct).ConfigureAwait(false);
             var job = jobs.EnqueueExtractLabel(id);
             return $"{address}&{LabelParam}={id}&{ProductEndpoints.JobParam}={job.Id}";
         }

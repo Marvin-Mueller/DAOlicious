@@ -36,7 +36,8 @@
 
     // The preview hands back what the person wants to add.
     const showWords = text => window.dao.previewWords?.(text, () => sendText(text));
-    const takeWords = text => { if (!showWords(text)) sendText(text); };
+    // Also what a QR code in the picture says (js/pages/scanner.js).
+    const takeWords = window.dao.takeWords = text => { if (!showWords(text)) sendText(text); };
     const takeFiles = files => (isRecipe() && filesForm() && window.dao.previewFiles?.(files, () => sendFiles(files))) || sendFiles(files);
 
     const openField = () => {

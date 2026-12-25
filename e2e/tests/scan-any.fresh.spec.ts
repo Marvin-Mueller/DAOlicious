@@ -1,6 +1,6 @@
 import { test, expect, expectNoHorizontalScroll } from './fixtures';
 import { withClipboard } from './clipboard';
-import { withBarcodes, withCamera } from './camera';
+import { showRecipeQr, withBarcodes, withCamera } from './camera';
 
 // One entry for anything (ADR 0095). Runs in the second household of scripts/e2e.sh, whose ingest
 // answers with e2e/fixtures/generated-draft.json: every photo is "surely a recipe". The camera is
@@ -91,6 +91,23 @@ test('Scan: a barcode in the picture gets a frame and its answer without a tap, 
   await expect(page).toHaveURL(/\/shopping\?scan=2000000000015/);
   await expect(page.getByRole('heading', { name: 'Tomatensauce Demo' })).toBeVisible();
 });
+
+for (const path of ['/scan', '/import']) {
+  test(`Scan: a QR code with a link is shown like a pasted link on ${path}`, async ({ page }) => {
+    await withCamera(page);
+    await page.goto(path);
+    await expect(page.locator('[data-scan-view]')).toBeVisible();
+    await showRecipeQr(page);
+    await expect(page.locator('[data-preview-from]')).toHaveText('example.org', { timeout: 15_000 });
+    await expect(page.locator('[data-scan-view]')).toBeHidden();
+
+    // Put away, the same code is not offered again while it is still in the picture.
+    await page.locator('[data-preview-back]').click();
+    await expect(page.locator('[data-scan-view]')).toBeVisible();
+    await page.waitForTimeout(3000);
+    await expect(page.locator('[data-preview-from]')).toBeHidden();
+  });
+}
 
 test('Scan: a pasted shopping list is checked before it goes on ours', async ({ page }) => {
   await withClipboard(page, 'Einkaufsliste:\n- Zahnstocher\n- Backpapier');

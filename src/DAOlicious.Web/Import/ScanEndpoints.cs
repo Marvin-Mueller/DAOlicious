@@ -229,6 +229,8 @@ public static class ScanEndpoints
         {
             _ when job == ImportJobKind.ReadMenu => jobs.EnqueueReadMenu(draft),
             _ when job == ImportJobKind.ExtractList => jobs.EnqueueExtractList(draft),
+            _ when job == ImportJobKind.ExtractReceipt => jobs.EnqueueExtractReceipt(draft),
+            _ when job == ImportJobKind.ExtractLabel => jobs.EnqueueExtractLabel(draft),
             _ when job == ImportJobKind.MatchPlate => jobs.EnqueueMatchPlate(draft),
             _ => jobs.EnqueueExtractDraft(draft),
         }, ct).ConfigureAwait(false);

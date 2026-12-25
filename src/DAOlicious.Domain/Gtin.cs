@@ -1,3 +1,5 @@
+using System.Globalization;
+
 namespace DAOlicious.Domain;
 
 /// <summary>
@@ -8,6 +10,10 @@ namespace DAOlicious.Domain;
 public static class Gtin
 {
     private const int Gtin13 = 13;
+    private const string OwnPrefix = "0499";
+
+    /// <summary>How many numbers <see cref="Own"/> has.</summary>
+    public const int OwnNumbers = 100_000_000;
 
     /// <summary>
     /// The normalised barcode, or null for anything that is not 8, 12, 13 or 14 digits with a
@@ -19,6 +25,23 @@ public static class Gtin
         var valid = digits.Length is 8 or 12 or 13 or 14 && digits.All(char.IsAsciiDigit) && HasValidCheckDigit(digits);
         return valid ? digits.PadLeft(Math.Max(Gtin13, digits.Length), '0') : null;
     }
+
+    /// <summary>
+    /// Stands in for the barcode of a package photographed without it. 0499 lies in the GS1 range that
+    /// shops and companies use only among themselves, so no producer prints it on a product.
+    /// </summary>
+    /// <param name="number">Tells the packages apart, below <see cref="OwnNumbers"/>.</param>
+    public static string Own(int number)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(number);
+        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(number, OwnNumbers);
+        var digits = OwnPrefix + number.ToString("D8", CultureInfo.InvariantCulture);
+        return digits + CheckDigit(digits + "0");
+    }
+
+    /// <summary>True for a number made by <see cref="Own"/>: nothing to look up or to show.</summary>
+    public static bool IsOwn(string? barcode) =>
+        barcode is { Length: Gtin13 } && barcode.StartsWith(OwnPrefix, StringComparison.Ordinal);
 
     /// <summary>
     /// An 8-digit UPC-E (number system 0 or 1) as its 12-digit UPC-A; anything else stays as it is.
@@ -47,7 +70,13 @@ public static class Gtin
     /// <summary>GS1 check digit: weights 3 and 1 from the right; the last digit makes a multiple of 10.</summary>
     public static bool HasValidCheckDigit(string digits)
     {
-        ArgumentNullException.ThrowIfNull(digits);
+        ArgumentException.ThrowIfNullOrEmpty(digits);
+        return CheckDigit(digits) == digits[^1].ToString();
+    }
+
+    /// <summary>The check digit that belongs in the last place of <paramref name="digits"/>.</summary>
+    private static string CheckDigit(string digits)
+    {
         var total = 0;
         for (var i = 0; i < digits.Length - 1; i++)
         {
@@ -55,6 +84,6 @@ public static class Gtin
             total += (digits[i] - '0') * (fromRight % 2 == 0 ? 3 : 1);
         }
 
-        return (10 - (total % 10)) % 10 == digits[^1] - '0';
+        return ((10 - (total % 10)) % 10).ToString(CultureInfo.InvariantCulture);
     }
 }

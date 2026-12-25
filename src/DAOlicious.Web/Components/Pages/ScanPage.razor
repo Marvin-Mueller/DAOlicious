@@ -63,6 +63,11 @@ else
             <p class="hint">@(_target is null ? T["Recognise.Working"] : T["Recognise.Reading"])</p>
         </div>
     }
+    else if (_needsList && !Choosing)
+    {
+        <p>@T["Recognise.Package.Text"]</p>
+        <a href="@ScanEndpoints.Path" class="btn btn--primary btn--block"><Icon Name="camera" />@T["Recognise.Again"]</a>
+    }
     else if (_failed)
     {
         <Notice Kind="error">@T["Recognise.Failed"]</Notice>
@@ -77,11 +82,6 @@ else
                 <a href="@ScanEndpoints.SearchHref(food.German)" class="add-way">@food.Text</a>
             }
         </div>
-    }
-    else if (_found is { Kind: ScanKind.Package } && !Choosing)
-    {
-        <p>@T["Recognise.Package.Text"]</p>
-        <a href="@ScanEndpoints.Path" class="btn btn--primary btn--block"><Icon Name="barcode" />@T["Recognise.Package.Scan"]</a>
     }
 
     @if (_target is not null || !_waiting)
@@ -131,24 +131,26 @@ else
     private bool _kept;
     private bool _waiting;
     private bool _failed;
+    // The package was photographed, but not its list: nothing can be said about it yet.
+    private bool _needsList;
     private ScanResult? _found;
     private ScanTarget? _target;
 
     /// <summary>What the camera can take; a dish only when somebody's diary can have it.</summary>
     private IEnumerable<string> Kinds =>
     [
-        T["Recognise.Barcode"],
+        NameOf(ScanKind.Package),
         NameOf(ScanKind.Recipe),
         NameOf(ScanKind.Menu),
         .. HttpContext is { } ctx && ScanEndpoints.MealPersonOf(ctx) is not null ? [NameOf(ScanKind.Meal)] : Array.Empty<string>(),
         T["Recognise.Food"],
-        .. Areas.Shows(FeatureArea.Shopping) ? [NameOf(ScanKind.ShoppingList)] : Array.Empty<string>(),
+        .. Areas.Shows(FeatureArea.Shopping) ? [NameOf(ScanKind.ShoppingList), NameOf(ScanKind.Receipt)] : Array.Empty<string>(),
     ];
 
     private bool Choosing => Choose is not null;
 
     /// <summary>Nothing to say about the photo yet: the question stands alone.</summary>
-    private bool Unknown => Choosing || (_target is null && _found is not { Kind: ScanKind.Food, Foods.Count: > 0 } and not { Kind: ScanKind.Package });
+    private bool Unknown => Choosing || (_target is null && _found is not { Kind: ScanKind.Food, Foods.Count: > 0 });
 
     private IEnumerable<ScanKind> Offered =>
         ScanHandover.Readable.Where(k => Drafts.CanRead(ScanId!, k) && (Choosing || _failed || k != _target?.Kind));
@@ -158,7 +160,6 @@ else
         (null, _, _) => T["Recognise.Ask"],
         (_, { } target, _) when !Choosing => NameOf(target.Kind),
         (_, null, { Kind: ScanKind.Food, Foods.Count: > 0 }) when !Choosing => T["Recognise.Food"],
-        (_, null, { Kind: ScanKind.Package }) when !Choosing => T["Recognise.Package"],
         _ => T["Recognise.Title"],
     };
 
@@ -179,6 +180,8 @@ else
         ScanKind.Recipe => T["Recognise.Recipe"],
         ScanKind.Menu => T["EatingOut.Tab.Menu"],
         ScanKind.ShoppingList => T["Shopping.Title"],
+        ScanKind.Package => T["Recognise.Package"],
+        ScanKind.Receipt => T["Recognise.Receipt"],
         _ => T["Menu.Review.Dish"],
     };
 
@@ -187,6 +190,8 @@ else
         ScanKind.Recipe => "recipes",
         ScanKind.Menu => "book",
         ScanKind.ShoppingList => "bag",
+        ScanKind.Package => "barcode",
+        ScanKind.Receipt => "receipt",
         _ => "utensils",
     };
 
@@ -213,7 +218,8 @@ else
             return;
         }
 
+        _needsList = _target is { Kind: ScanKind.Package } && Drafts.LabelOf(_target.DraftId) is not null;
         // Read without a result, not recognised, or lost with a restart: the photo is still there.
-        _failed = _target is not null || _found is null;
+        _failed = !_needsList && (_target is not null || _found is null);
     }
 }

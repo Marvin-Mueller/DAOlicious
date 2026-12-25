@@ -38,3 +38,17 @@ export const withCamera = (page: Page) => page.addInitScript(() => {
   const getUserMedia = async () => { const stream = canvas.captureStream(); cameras.push(stream); return stream; };
   Object.defineProperty(navigator, 'mediaDevices', { value: { getUserMedia } });
 });
+
+/** The camera looks at a QR code with the link https://example.org/rezept (its 25 rows of modules, as hex). */
+export const showRecipeQr = (page: Page) => page.evaluate(() => {
+  const rows = ('1fddb7f,105c541,175605d,175ad5d,1740f5d,1053041,1fd557f,9400,19c362f,90d69a,752eec,1b866a6,14550ef,'
+    + '1ab9b12,252bbc,593236,1a543fc,1ad10,1fca550,105a51f,175c1fc,17460e7,174bbca,105b07e,1fd52c7').split(',');
+  const canvas = Object.assign(document.createElement('canvas'), { width: 330, height: 330 });
+  const context = canvas.getContext('2d')!;
+  context.fillStyle = 'white';
+  context.fillRect(0, 0, 330, 330);
+  context.fillStyle = 'black';
+  rows.forEach((row, y) => [...parseInt(row, 16).toString(2).padStart(25, '0')]
+    .forEach((bit, x) => { if (bit === '1') context.fillRect(40 + x * 10, 40 + y * 10, 10, 10); }));
+  window.cameraShows = canvas;
+});
