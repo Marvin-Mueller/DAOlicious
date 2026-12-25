@@ -58,7 +58,7 @@
     private bool IsSubPage => Path is "help" or "profile" or "scan" || Path.StartsWith("scan/", StringComparison.Ordinal) || Path.StartsWith("profile/", StringComparison.Ordinal);
 
     private bool IsRecipes => Path.Length == 0
-        || Path == "cookbook"
+        || Path.StartsWith("cookbook", StringComparison.Ordinal)
         || Path.StartsWith("recipe/", StringComparison.Ordinal)
         || Path.StartsWith("import", StringComparison.Ordinal);
 
