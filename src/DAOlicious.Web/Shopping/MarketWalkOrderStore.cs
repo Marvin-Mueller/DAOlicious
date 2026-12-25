@@ -94,6 +94,15 @@ public sealed class MarketWalkOrderStore(string filePath, Lock? gate = null, Hou
         }
     }
 
+    /// <summary>When a line was last ticked off at a market; null when never.</summary>
+    public DateTimeOffset? LastTickAt(string marketId)
+    {
+        lock (_gate)
+        {
+            return LoadWalks().Where(t => t.MarketId == marketId).Max(t => (DateTimeOffset?)t.At);
+        }
+    }
+
     /// <summary>How lines are ordered inside a department at a market: learnt positions and aisles.</summary>
     public WalkSort Within(string? marketId) => WalkLearning.Sort(Learned(marketId), Aisles(marketId));
 

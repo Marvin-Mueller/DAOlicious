@@ -31,7 +31,8 @@ other inside each department heading. It needs no setup and works for the whole 
 - "Shopping together" (42b) cuts the departments in the same learnt order.
 
 ## Limits
-- No map and no positions: the order is a sequence, not metres. A sketch map from motion
+- No map and no positions inside the store: the order is a sequence, not metres (which store it
+  is can come from the phone, [in-store.md](in-store.md)). A sketch map from motion
   sensors is wish 18h for the native app.
 - Aisles need a connection to be written down; ticks do not.
 - The native app's outbox (`/api/app/v1`) sends no tick times yet, so its trips teach nothing

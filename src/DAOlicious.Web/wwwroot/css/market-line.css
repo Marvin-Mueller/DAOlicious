@@ -1,0 +1,69 @@
+/* A market in one line (MarketLine): its name; while it is shut a no-entry sign and when it opens. */
+.market-line { display: flex; align-items: center; gap: var(--space-1); min-width: 0; min-height: var(--tap-min); }
+.market-line__name { min-width: 0; overflow: hidden; color: var(--color-text); font-weight: var(--weight-strong); text-overflow: ellipsis; white-space: nowrap; }
+.market-line__pick { color: var(--color-text-2); white-space: nowrap; }
+.market-line__opens, .market-line__more { flex: none; color: var(--color-text-2); font: var(--type-footnote); }
+.market-line__shut {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 1rem;
+    height: 1rem;
+    border-radius: var(--radius-pill);
+    background: var(--color-stop-dot);
+}
+.market-line__shut::before { content: ""; width: 0.5rem; height: 2px; background: var(--color-surface); }
+
+/* Another market or none (js/market-swap.js): the new name glides in from below, the sign stays put. */
+[data-trip-swapped] > :is(.market-line__name, .market-line__pick) { animation: market-in var(--dur-slow) var(--ease-enter) both; }
+@keyframes market-in { from { opacity: 0; transform: translateY(0.7em); } }
+@media (prefers-reduced-motion: reduce) { [data-trip-swapped] > :is(.market-line__name, .market-line__pick) { animation: instant-fade var(--dur-fade) var(--ease) both; } }
+
+/* The top line of the shopping list: what is open, the market, the swap and "Shop together". */
+.shop-head { position: relative; display: flex; flex-wrap: wrap; align-items: center; margin-top: var(--space-2); }
+.shop-head .shop-count { flex: 1; margin: 0; }
+.shop-head .shop-count > [data-count-roll] { white-space: nowrap; } /* in one piece it can roll */
+/* "Shop together" ends the line; a running split takes the full row below. */
+.shop-head__together:has(> .together) { flex-basis: 100%; }
+
+/* The household's markets to go to with one tap (MarketTiles). */
+.market-tiles { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.market-tiles form { display: flex; min-width: 0; max-width: 100%; }
+.market-tile {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-1);
+    min-width: var(--tap-min);
+    max-width: 100%;
+    min-height: var(--tap-min);
+    padding: 0 var(--space-3);
+    border: 0;
+    border-radius: var(--radius-inner);
+    background: var(--color-surface);
+    color: var(--color-text);
+    font: var(--type-subhead);
+    cursor: pointer;
+}
+.market-tile .icon { flex: none; width: 1rem; height: 1rem; }
+.market-tile[aria-current] { outline: 2px solid var(--color-accent); outline-offset: -2px; color: var(--color-accent); cursor: default; }
+.market-tile:not([aria-current]):hover { background: var(--color-overlay); }
+
+/* Opening hours as a small week (MarketWeek). */
+.market-week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); margin: 0; padding: 0; list-style: none; }
+.market-week__day { display: flex; flex-direction: column; align-items: center; padding: var(--space-1) 0; border-radius: var(--radius-inner); font: var(--type-footnote); font-variant-numeric: tabular-nums; text-align: center; }
+.market-week__name, .market-week__off { color: var(--color-text-2); }
+.market-week__day[aria-current] { background: var(--color-surface); font-weight: var(--weight-strong); }
+
+/* Asked once after the first ticks: shall the list open by itself in the shop (InStoreAsk).
+   It opens a gap for itself and closes it again, so what is below glides instead of jumping. */
+.in-store-ask { interpolate-size: allow-keywords; display: flex; align-items: center; gap: var(--space-2); overflow: clip; overflow-clip-margin: var(--space-1); margin-top: var(--space-3); transition: height var(--dur-slow) var(--ease-soft), margin-top var(--dur-slow) var(--ease-soft), opacity var(--dur-slow) var(--ease-soft), display var(--dur-slow) allow-discrete; }
+.in-store-ask[hidden] { display: none; height: 0; margin-top: 0; opacity: 0; }
+@starting-style { .in-store-ask:not([hidden]) { height: 0; margin-top: 0; opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+    .in-store-ask { transition: opacity var(--dur-fade) var(--ease), display var(--dur-fade) allow-discrete; }
+    /* The gap stays until the fade is over, then closes at once. */
+    .in-store-ask[hidden] { transition: opacity var(--dur-fade) var(--ease), display var(--dur-fade) allow-discrete, height var(--dur-fade) step-end, margin-top var(--dur-fade) step-end; }
+}
+.in-store-ask > .icon { flex: none; color: var(--color-accent); }
+.in-store-ask__text { flex: 1; min-width: 0; }
