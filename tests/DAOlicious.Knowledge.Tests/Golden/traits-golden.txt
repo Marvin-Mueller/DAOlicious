@@ -1490,6 +1490,10 @@ Butter für die Krapfen                 => Milk ; -
 1 Christstollen                        => Gluten, Fructans, Wheat ; Egg, Soy, Milk, TreeNuts, Sulphites, Alcohol, Fructose, Salicylates, AllNutKinds, BirchPollenFoods
 200 g Birnbrot                         => Gluten, Fructose, Fructans, Sorbitol, Wheat, LtpFoods ; Egg, Soy, Milk, TreeNuts, Sesame, Lupin, Sulphites, Alcohol, Salicylates, Rye, AllNutKinds, BirchPollenFoods
 200 g Früchtebrot                      => Gluten, Fructose, Fructans, Sorbitol, Wheat ; Egg, Soy, Milk, TreeNuts, Sesame, Lupin, Sulphites, Alcohol, Salicylates, Rye, AllNutKinds, BirchPollenFoods, LtpFoods
+1 Christbrot                           => Gluten, Fructans, Wheat ; Egg, Soy, Milk, TreeNuts, Sesame, Lupin, Sulphites, Alcohol, Fructose, Sorbitol, Salicylates, Rye, LtpFoods, AllNutKinds, BirchPollenFoods
+1 Osterbrot                            => Gluten, Fructans, Wheat ; Egg, Soy, Milk, TreeNuts, Sesame, Lupin, Sulphites, Alcohol, Fructose, Sorbitol, Salicylates, Rye, LtpFoods, AllNutKinds, BirchPollenFoods
+4 Früchtebrötchen                      => Gluten, Fructose, Fructans, Sorbitol, Wheat ; Egg, Soy, Milk, TreeNuts, Sesame, Lupin, Sulphites, Salicylates, Rye, LtpFoods, AllNutKinds, BirchPollenFoods
+200 g Früchte-Nuss-Brot                => Gluten, TreeNuts, Fructose, Fructans, Nickel, Sorbitol, Wheat ; Egg, Soy, Milk, Sesame, Lupin, Sulphites, Alcohol, Salicylates, Gos, Rye, LtpFoods, AllNutKinds, BirchPollenFoods
 1 Kletzenbrot                          => Gluten, Fructose, Fructans, Sorbitol, Wheat, LtpFoods ; Egg, Soy, Milk, TreeNuts, Sesame, Lupin, Sulphites, Alcohol, Salicylates, Rye, AllNutKinds, BirchPollenFoods
 1 Hutzelbrot                           => Gluten, Fructose, Fructans, Sorbitol, Wheat, LtpFoods ; Egg, Soy, Milk, TreeNuts, Sesame, Lupin, Sulphites, Alcohol, Salicylates, Rye, AllNutKinds, BirchPollenFoods
 100 g Marzipanstollen                  => Gluten, TreeNuts, Fructans, Nickel, Almond, Wheat ; Egg, Soy, Milk, Sulphites, Alcohol, Fructose, Salicylates, Hazelnut, Walnut, Cashew, Pecan, BrazilNut, Pistachio, Macadamia, BirchPollenFoods
@@ -2403,3 +2407,7 @@ Reis oder 1 Dose Loup de Mer statt Butter  => Fish, Nickel ; -
 200 g Rotwein/Butter ersatzweise rote/gelbe Paprika => Alcohol, Milk, Nightshades, Salicylates, Sulphites ; - ; H=Avoid
 200 g Rotwein/Butter/Lachs ersatzweise Sellerie => Alcohol, BirchPollenFoods, Celery, Fish, Milk, MugwortPollenFoods, Salicylates, Sulphites ; - ; H=Avoid
 1 Dose wahlweise Tomaten oder Mais     => GrassPollenFoods, LtpFoods, Nickel, Nightshades ; -
+1 Büchse Forelle                       => Fish, Nickel ; -
+Forelle (Büchse)                       => Fish, Nickel ; -
+2 Büchsen Kokosmilch                   => Nickel ; -
+Büchsen-Forelle                        => Fish, Nickel ; -
