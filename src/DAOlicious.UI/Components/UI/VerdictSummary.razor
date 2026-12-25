@@ -2,17 +2,6 @@
 
 @* The verdict card's words: the label, then why in one sentence, for the web's recipe page and
    the native app's. *@
-@if (InSheet)
-{
-    @* Only the reasons some shown list leaves without its chip (every reason once a list gives up
-       matching), always as ways to their sheets: "Warum?" is then their only way there. *@
-    var unmarked = Brief && Recipe is { Verdict: Verdict.Yellow, Uncertain: false } ? Unmarked() : [];
-    if (unmarked.Count > 0)
-    {
-        <VerdictLines Flags="unmarked" Sheets="Flags" Verdict="Recipe.Verdict" Ingredients="Recipe.Ingredients" SheetHref="SheetHref" />
-    }
-    return;
-}
 <p class="verdict-panel__label"><span class="verdict__dot" aria-hidden="true"></span>@T.Label(Recipe.Verdict, Recipe.Uncertain)</p>
 @if (Recipe.Uncertain)
 {
@@ -43,28 +32,8 @@ else if (!Brief || Recipe.Verdict != Verdict.Yellow)
     /// </summary>
     [Parameter] public bool Brief { get; set; }
 
-    /// <summary>
-    /// Every ingredient list the page can show besides the original (our or the written version):
-    /// a reason without its chip in one of them is named in "Warum?" (<see cref="InSheet"/>).
-    /// </summary>
-    [Parameter] public IReadOnlyList<IReadOnlyList<RecipeIngredientDto>> Shown { get; set; } = [];
-
-    /// <summary>Inside the "Warum?" sheet: only the reasons a brief card leaves without a way to their sheet.</summary>
-    [Parameter] public bool InSheet { get; set; }
-
     /// <summary>Address of a reason's sheet route by its position; null = the sheets are on this page.</summary>
     [Parameter] public Func<int, string>? SheetHref { get; set; }
-
-    // A reason counts as unmarked when any list the page can show lacks its chip (by name, so an
-    // ingredient listed twice counts once). One carried from an own recipe is always named here,
-    // even where its line shows the chip: a second way to its sheet, never a missing one.
-    private List<FlaggedIngredientDto> Unmarked()
-    {
-        var unmarked = Shown.Prepend(Recipe.Ingredients)
-            .SelectMany(lines => IngredientMarks.Unmarked(IngredientMarks.Match(lines, Flags), Flags))
-            .ToHashSet();
-        return [.. Flags.Where(unmarked.Contains)];
-    }
 
     /// <summary>
     /// Text of a verdict without remaining reasons: own experience, small amounts (ADR 0028),
