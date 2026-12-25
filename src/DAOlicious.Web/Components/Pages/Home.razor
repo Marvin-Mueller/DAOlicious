@@ -115,7 +115,7 @@ else if (!_recipes.Any())
     }
     else if (_total > 0)
     {
-        <EmptyState Title="@(_web.Count > 0 ? T[ShowRed ? "Home.NotFound.Own" : "Home.NotFound.Own.Tolerated"] : _view.HasQuery ? T["Home.NotFound", _view.Query] : _view.HasHave ? T["Home.NotFound.Have"] : T["Home.NotFound.Filter"])" IconName="search">
+        <EmptyState Title="@(_web.Count > 0 ? (ShowRed ? T["Home.NotFound.Own"] : T["Home.NotFound.Own.Tolerated"]) : _view.HasQuery ? T["Home.NotFound", _view.Query] : _view.HasHave ? T["Home.NotFound.Have"] : T["Home.NotFound.Filter"])" IconName="search">
             <ChildContent>
                 @if (_view.HasHave)
                 {

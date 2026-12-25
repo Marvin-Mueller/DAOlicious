@@ -57,7 +57,7 @@ for number, title in enumerate(("Reispfanne vom Portal", "Kartoffelpfanne vom Po
         "total_time_minutes": 25, "flags": json.loads(flags), "flags_version": version,
     }, date.today().isoformat())
 db.commit()' "$fresh/recipes.db"
-# Names for "From the web": two addresses that do not exist and one whose picture the test blocks.
+# Names for "From the web": two addresses that do not exist and one whose picture the test answers itself.
 "$py" -c 'import sys
 from daolicious_ingest import web_recipes, write_db
 db = write_db.connect(sys.argv[1])
