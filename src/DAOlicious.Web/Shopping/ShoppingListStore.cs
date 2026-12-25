@@ -43,11 +43,15 @@ public sealed partial class ShoppingListStore(string filePath, Lock? gate = null
     /// <summary>Changes with every write that changes something; opaque to callers, only compared for equality.</summary>
     public string Version => $"{Boot}.{Interlocked.Read(ref _changes)}";
 
-    /// <summary>All entries to buy in insertion order; what the recipes leave out is <see cref="LeftOut"/>.</summary>
+    /// <summary>
+    /// All entries to buy in insertion order; what the recipes leave out is <see cref="LeftOut"/>.
+    /// Items that are probably running low join first (<see cref="RunningLow"/>).
+    /// </summary>
     public IReadOnlyList<ShoppingEntry> GetAll()
     {
         lock (_gate)
         {
+            AddRunningLow();
             return [.. ShoppingList.Bought(Load())];
         }
     }
@@ -172,6 +176,7 @@ public sealed partial class ShoppingListStore(string filePath, Lock? gate = null
 
         Change(all =>
         {
+            var before = all.ToList();
             var matching = all.Where(e => ShoppingList.KeyOf(e.Name) == key).ToList();
             var done = !matching.All(e => e.Done);
             for (var i = 0; i < all.Count; i++)
@@ -181,15 +186,18 @@ public sealed partial class ShoppingListStore(string filePath, Lock? gate = null
                     all[i] = all[i] with { Done = done };
                 }
             }
+
+            LearnTicks(before, all);
         });
     }
 
     /// <summary>
     /// Sets lines to an explicit state (ticked off or open again), as sent by a phone that
-    /// ticked them off without a connection (ADR 0017). Unlike <see cref="Toggle"/> this is
+    /// ticked them off without a connection (ADR 0017), with how long <paramref name="ago"/> a line
+    /// was ticked where the phone said so. Unlike <see cref="Toggle"/> this is
     /// safe to replay: the last word per line wins, lines removed meanwhile are skipped.
     /// </summary>
-    public void SetDone(IReadOnlyCollection<(string Key, bool Done)> changes)
+    public void SetDone(IReadOnlyCollection<(string Key, bool Done)> changes, IReadOnlyDictionary<string, TimeSpan>? ago = null)
     {
         ArgumentNullException.ThrowIfNull(changes);
         var wanted = new Dictionary<string, bool>(StringComparer.Ordinal);
@@ -208,6 +216,7 @@ public sealed partial class ShoppingListStore(string filePath, Lock? gate = null
 
         Change(all =>
         {
+            var before = all.ToList();
             for (var i = 0; i < all.Count; i++)
             {
                 if (wanted.TryGetValue(ShoppingList.KeyOf(all[i].Name), out var done) && all[i].Done != done)
@@ -215,6 +224,8 @@ public sealed partial class ShoppingListStore(string filePath, Lock? gate = null
                     all[i] = all[i] with { Done = done };
                 }
             }
+
+            LearnTicks(before, all, ago);
         });
     }
 
@@ -272,13 +283,27 @@ public sealed partial class ShoppingListStore(string filePath, Lock? gate = null
 
     /// <summary>Removes an own line; what recipes need under the same name stays.</summary>
     public void RemoveOwn(string? key) =>
-        Change(all => _removed.Remove(all, key ?? "", e => e.RecipeId is null && ShoppingList.KeyOf(e.Name) == key));
+        Change(all =>
+        {
+            var before = all.ToList();
+            _removed.Remove(all, key ?? "", e => e.RecipeId is null && ShoppingList.KeyOf(e.Name) == key);
+            LearnDeclined(before.Except(all), offeredCounts: true);
+        });
 
     /// <summary>Takes a <see cref="RemoveOwn"/> back. True when the line is on the list afterwards.</summary>
     public bool RestoreOwn(string? key)
     {
         var there = false;
-        Change(all => there = _removed.Restore(all, key ?? "") || all.Exists(e => ShoppingList.KeyOf(e.Name) == key));
+        Change(all =>
+        {
+            var before = all.ToList();
+            if (_removed.Restore(all, key ?? ""))
+            {
+                Habits?.Undecline(key ?? "", all.Except(before).Any(e => e.Batch == Restock.Batch));
+            }
+
+            there = all.Exists(e => ShoppingList.KeyOf(e.Name) == key);
+        });
         return there;
     }
 
@@ -302,7 +327,11 @@ public sealed partial class ShoppingListStore(string filePath, Lock? gate = null
     {
         lock (_gate)
         {
-            Change(all => all.Clear());
+            Change(all =>
+            {
+                LearnDeclined(all, offeredCounts: false);
+                all.Clear();
+            });
             _ = EndTogetherLocked();
             if (TripMarketId() is { } ended)
             {

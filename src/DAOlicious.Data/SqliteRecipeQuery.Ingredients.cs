@@ -7,7 +7,7 @@ public sealed partial class SqliteRecipeQuery : IIngredientCatalog
 
     /// <inheritdoc />
     public IngredientInfo? FindIngredient(string? query, ContentLanguage? language = null, IReadOnlySet<string>? excludeIds = null) =>
-        (query ?? "").Trim().Length < IngredientCatalog.MinQueryLength
+        string.IsNullOrWhiteSpace(query)
             ? null
             : IngredientCatalog.Find(IngredientCatalog.Build(ReadIngredients(excludeIds)), query, language);
 

@@ -23,13 +23,16 @@ public static class OneTimeSecret
     /// <summary>Kind for a new guest link of a meal (docs/features/guests.md).</summary>
     public const string GuestLink = "guest";
 
+    /// <summary>Kind for a new link for whoever cooks for the household (docs/features/host-guide.md).</summary>
+    public const string HostLink = "host";
+
     /// <summary>Kind for a new agent key (ADR 0038).</summary>
     public const string AgentKey = "agent";
 
     /// <summary>Kind for a new share key of the iPhone image Shortcut (ADR 0081).</summary>
     public const string ShareKey = "share";
 
-    /// <summary>On a page that shows a secret: the service worker (<c>wwwroot/sw.js</c>) must not store it.</summary>
+    /// <summary>On a page that shows something only once, like a secret: the service worker (<c>wwwroot/sw.js</c>) must not store it.</summary>
     public const string OnceHeader = "X-DAO-Once";
 
     private const string Purpose = "DAOlicious.Accounts.OneTimeSecret";

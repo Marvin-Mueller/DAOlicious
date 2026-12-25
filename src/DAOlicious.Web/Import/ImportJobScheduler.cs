@@ -6,12 +6,10 @@ namespace DAOlicious.Web.Import;
 /// Thread-safe, in-memory implementation of <see cref="IImportJobScheduler"/>.
 /// Registered as a singleton; <see cref="ImportJobWorker"/> consumes it.
 /// </summary>
-public sealed class ImportJobScheduler : IImportJobScheduler
+public sealed partial class ImportJobScheduler : IImportJobScheduler
 {
     /// <summary>How long finished jobs stay visible on their status page.</summary>
     public static readonly TimeSpan FinishedJobRetention = TimeSpan.FromHours(2);
-
-    private const int MaxForeseen = 10;
 
     private readonly Lock _gate = new();
     private readonly Dictionary<Guid, ImportJob> _jobs = [];
@@ -23,8 +21,6 @@ public sealed class ImportJobScheduler : IImportJobScheduler
     private readonly Channel<bool> _turn = Channel.CreateBounded<bool>(1);
     /// <summary>Stops the running job that gives way (<see cref="RunGivingWayAsync"/>); null = none does.</summary>
     private CancellationTokenSource? _givesWay;
-    /// <summary>What looks at links showed lately, oldest first; each holds a small picture.</summary>
-    private readonly List<(string Url, ImportSketch Sketch)> _foreseen = [];
     private readonly TimeProvider _time;
     private readonly Func<string?> _household;
     private readonly Func<PushTarget?> _device;
@@ -106,25 +102,6 @@ public sealed class ImportJobScheduler : IImportJobScheduler
     }
 
     /// <inheritdoc />
-    public void Foresee(string url, ImportSketch sketch)
-    {
-        ArgumentException.ThrowIfNullOrWhiteSpace(url);
-        ArgumentNullException.ThrowIfNull(sketch);
-        lock (_gate)
-        {
-            _ = _foreseen.RemoveAll(f => f.Url == url.Trim());
-            _foreseen.Add((url.Trim(), sketch));
-            if (_foreseen.Count > MaxForeseen)
-            {
-                _foreseen.RemoveAt(0);
-            }
-        }
-    }
-
-    /// <inheritdoc />
-    public void Sketch(Guid id, ImportSketch sketch) => _ = Update(id, j => j with { Sketch = j.Sketch?.With(sketch) ?? sketch });
-
-    /// <inheritdoc />
     public void MarkSeen(Guid id) => _ = Update(id, j => j.IsFinished ? j with { Seen = true } : j);
 
     /// <inheritdoc />
@@ -167,6 +144,13 @@ public sealed class ImportJobScheduler : IImportJobScheduler
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(draftId);
         return Enqueue(ImportJobKind.DesignMenu, url: null, draftId);
+    }
+
+    /// <inheritdoc />
+    public ImportJob EnqueueHostList(string draftId)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(draftId);
+        return Enqueue(ImportJobKind.HostList, url: null, draftId);
     }
 
     /// <inheritdoc />
@@ -431,8 +415,10 @@ public sealed class ImportJobScheduler : IImportJobScheduler
     private void PruneLocked()
     {
         var cutoff = _time.GetUtcNow() - FinishedJobRetention;
+        // The last nightly search stays: /ops/status shows how it went for the whole day.
+        var lastSearch = _jobs.Values.Where(j => j.Kind == ImportJobKind.Discover).MaxBy(j => j.EnqueuedAt)?.Id;
         var expired = _jobs.Values
-            .Where(j => j.IsFinished && j.FinishedAt < cutoff)
+            .Where(j => j.IsFinished && j.FinishedAt < cutoff && j.Id != lastSearch)
             .Select(j => j.Id)
             .ToList();
         foreach (var id in expired)

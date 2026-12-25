@@ -62,11 +62,11 @@ public sealed partial class KnowledgeBase
 
     /// <summary>
     /// "Milch, laktosefrei, mit oder ohne Sahne": the lactose left on the line is that of the cream, which no swap for the
-    /// milk settles. A swap that was only for the lactose goes.
+    /// milk settles. A swap that was only for the lactose goes, one that settles more ("Rohmilch") stays for the rest.
     /// </summary>
     private static Substitution? LeavingLactose(Substitution swap) => swap.Fixes switch
     {
-        { Lactose: true } when LactoseFreeWord().IsMatch(swap.ToDisplay) => null,
+        { Lactose: true, Histamine: false, Traits: FoodTraits.None } => null,
         { Lactose: true } fixes => swap with { Fixes = fixes with { Lactose = false } },
         _ => swap,
     };
@@ -76,6 +76,43 @@ public sealed partial class KnowledgeBase
         swap.FixesLactose && line.Entries.Any(e => e.Lactose > LactoseLoad.None)
         && InLine(entry, line) is { Count: > 0 } own && own.TrueForAll(o => o.Lactose is LactoseLoad.None)
             ? swap with { FixesLactose = false }
+            : swap;
+
+    /// <summary>
+    /// "Paneer und Ghee": nothing takes the lactose out of the paneer, so oil for the ghee does not settle the lactose of
+    /// the line, and neither does lactose-free vanilla ice next to chocolate ice. "Milch und Raclette" keeps the little
+    /// of the raclette: enough for a person who tolerates small amounts, not for one who avoids them.
+    /// </summary>
+    private Func<Substitution, Substitution?> LeavingLactoseWithoutSwap(List<LineFood> sideBySide, TraitMatch line, CookingContext context)
+    {
+        var dairy = sideBySide.Count < 2 ? [] : sideBySide
+            .Select(food => (Food: food, Lactose: SureLactoseOf(food)))
+            .Where(x => x.Lactose > LactoseLoad.None && !IsLactoseFreeInLine(x.Food.Name, line))
+            .ToList();
+        var left = dairy
+            .Where(x => !SingleSubstitutions(x.Food.Name, x.Food.Text, context, alone: true).Any(s => s.Fixes is { Lactose: true }))
+            .Select(x => x.Lactose)
+            .DefaultIfEmpty(LactoseLoad.None)
+            .Max();
+
+        Func<Substitution, Substitution?> leaving = dairy.Exists(x => x.Lactose > left) ? swap => KeepingLactose(swap, left) : LeavingLactose;
+        return left == LactoseLoad.None ? swap => swap : leaving;
+    }
+
+    /// <summary>
+    /// The lactose of a food next to another. The little of a shortcrust that only may hold butter does not count: the
+    /// label decides there, and lactose-free butter still is the answer to "Mürbeteig mit Butter, bestrichen".
+    /// </summary>
+    private LactoseLoad SureLactoseOf(LineFood food) => LookupProfile(food.Name, food.Text) switch
+    {
+        { Lactose.Load: LactoseLoad.Low } own when !own.Contains.HasFlag(FoodTraits.Milk) => LactoseLoad.None,
+        { } own => own.Lactose.Load,
+        null => LactoseLoad.None,
+    };
+
+    private static Substitution KeepingLactose(Substitution swap, LactoseLoad left) =>
+        swap.Fixes is { Lactose: true } fixes
+            ? swap with { Fixes = fixes with { Brings = (fixes.Brings ?? IngredientLoad.Harmless).Combine(IngredientLoad.Harmless with { Lactose = left }) } }
             : swap;
 
     /// <summary>The entry as each food of the line has it.</summary>

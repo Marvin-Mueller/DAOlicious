@@ -55,7 +55,9 @@ there. So one tap leads to a page with all three, the camera already running.
    (`Found:` line of `import_recipes.py`, before translation and rating). Whoever stays gets the
    recipe opened; whoever goes on sees a ring around the round button on every page, which leads back,
    and a message when it is there. The message is shown once per device that was waiting (cookie
-   `dao-adding`), not once per household: two phones must not take it from each other. A failure and a
+   `dao-adding`), not once per household: two phones must not take it from each other. Only a draft that somebody
+   saved or discarded meanwhile is not announced any more. Only imports a person started count, not
+   what restoring a backup queues, and the ring closes with a tick only after a success. A failure and a
    draft to check stay on the button until they were opened. This replaces the chip on the recipe list
    (addendum of ADR 0011). Pages ask every two seconds, only while something runs and they are in view.
 10. **Lists, packages and receipts use what is there.** A photographed shopping list has its own reader

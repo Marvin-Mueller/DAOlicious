@@ -65,8 +65,11 @@ public enum ImportJobKind
     /// <summary>Say what a scanned photo shows and hand it to its reader (Claude, ADR 0095).</summary>
     Recognise = 16,
 
+    /// <summary>Rate an ingredient list a host typed, without storing a recipe (docs/features/host-guide.md).</summary>
+    HostList = 17,
+
     /// <summary>Read a photographed shopping list into lines to check (Claude, ADR 0095).</summary>
-    ExtractList = 17,
+    ExtractList = 18,
 }
 
 /// <summary>Lifecycle state of an import job.</summary>
@@ -153,7 +156,7 @@ public sealed record ImportJob(
         ImportJobKind.DesignMenu => new TextRef("Booklet.Design.Own.Working"),
         ImportJobKind.Recognise => new TextRef("Recognise.Working"),
         ImportJobKind.ExtractList => new TextRef("Recognise.Reading"),
-        ImportJobKind.Recipe or ImportJobKind.Product or ImportJobKind.Discover => null,
+        ImportJobKind.Recipe or ImportJobKind.Product or ImportJobKind.Discover or ImportJobKind.HostList => null,
         _ => null,
     };
 }

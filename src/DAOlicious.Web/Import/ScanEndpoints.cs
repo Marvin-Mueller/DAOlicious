@@ -138,15 +138,15 @@ public static class ScanEndpoints
     {
         ArgumentNullException.ThrowIfNull(reading);
         var text = words?.Trim() ?? string.Empty;
-        var link = new DraftEndpoints.ShareInput(postUrl, text, NoFiles).Link;
+        var input = HandedOver(text, postUrl);
         return Sort(text) switch
         {
             Words.Empty => new TextRef("Import.Error.Empty"),
-            _ when DraftEndpoints.IsSocial(link) => reading.Enabled ? null : new TextRef("Draft.Error.Off"),
+            _ when DraftEndpoints.IsSocial(input.Link) => reading.Enabled ? null : new TextRef("Draft.Error.Off"),
             // A whole recipe with a link no page answers to is still a recipe.
-            Words.Link => reading.Enabled && (new DraftEndpoints.ShareInput(postUrl, text, NoFiles).TextWithoutLink?.Length ?? 0) > MaxNameChars
+            Words.Link => reading.Enabled && (input.TextWithoutLink?.Length ?? 0) > MaxNameChars
                 ? null
-                : RecipeImportHelper.ValidateRecipeAddress(link),
+                : RecipeImportHelper.ValidateRecipeAddress(input.Link),
             Words.Text or Words.ShoppingList => reading.Enabled ? null : new TextRef("Draft.Error.Off"),
             Words.WrongNumber or Words.Barcode or Words.Name or _ => new TextRef("Import.Error.NotWhole"),
         };
@@ -159,10 +159,22 @@ public static class ScanEndpoints
         ArgumentNullException.ThrowIfNull(words);
         ArgumentNullException.ThrowIfNull(drafts);
         ArgumentNullException.ThrowIfNull(jobs);
-        var input = new DraftEndpoints.ShareInput(postUrl, words.Trim(), NoFiles);
+        var input = HandedOver(words.Trim(), postUrl);
         return NeedsScreenshots(input)
             ? Task.FromResult(DraftEndpoints.InstagramAddress(input.Link!))
             : DraftEndpoints.StartAsync(input, drafts, reading, jobs, ct);
+    }
+
+    /// <summary>
+    /// The words with the post they belong to. A link pasted there instead of a caption is what the
+    /// person wants now; a whole caption stays the post's, also when it names a link.
+    /// </summary>
+    private static DraftEndpoints.ShareInput HandedOver(string words, string? postUrl)
+    {
+        var alone = new DraftEndpoints.ShareInput(null, words, NoFiles);
+        return alone.Link is not null && (alone.TextWithoutLink?.Length ?? 0) <= MaxNameChars
+            ? alone
+            : new DraftEndpoints.ShareInput(postUrl, words, NoFiles);
     }
 
     /// <summary>Instagram gives no caption: straight to the screenshots, no job that can only fail.</summary>
@@ -235,7 +247,7 @@ public static class ScanEndpoints
             _ when job == ImportJobKind.ExtractReceipt => jobs.EnqueueExtractReceipt(draft),
             _ when job == ImportJobKind.ExtractLabel => jobs.EnqueueExtractLabel(draft),
             _ when job == ImportJobKind.MatchPlate => jobs.EnqueueMatchPlate(draft),
-            _ => jobs.EnqueueExtractDraft(draft),
+            _ => jobs.Find(jobs.RunInBackground(jobs.EnqueueExtractDraft(draft)))!,
         }, ct).ConfigureAwait(false);
         // Else the wrong reading would stay behind as an open draft. One still being read is dropped
         // by the worker once it is done (DraftStore.IsSuperseded).
