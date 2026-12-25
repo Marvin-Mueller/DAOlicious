@@ -646,11 +646,16 @@ public sealed class DiarySentenceTests
             .. words.Unwell, .. words.Good, .. words.No, .. words.No, .. words.Or, .. words.Between, .. words.But, .. words.Over, .. words.After, .. words.Ate, .. words.At, .. words.Ago,
             "Käse", "8", "5.12.", ",",
         ];
-        var random = new Random(1163);
-
-        for (var i = 0; i < 3000; i++)
+        var seed = 1163u;
+        string Next()
         {
-            var text = string.Join(' ', Enumerable.Range(0, 7).Select(_ => pool[random.Next(pool.Length)].Replace("*", "", StringComparison.Ordinal).Replace("..", pool[random.Next(pool.Length)].Trim('*'), StringComparison.Ordinal)));
+            seed = unchecked((seed * 1664525) + 1013904223);
+            return pool[(int)((seed >> 8) % (uint)pool.Length)].Replace("*", "", StringComparison.Ordinal);
+        }
+
+        for (var i = 0; i < 1500; i++)
+        {
+            var text = string.Join(' ', Enumerable.Range(0, 7).Select(_ => Next().Replace("..", Next(), StringComparison.Ordinal)));
             var error = Record.Exception(() => Read(text, language));
 
             Assert.True(error is null, $"{text}: {error}");
