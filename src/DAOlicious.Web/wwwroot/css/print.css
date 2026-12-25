@@ -20,7 +20,7 @@
     .main { max-width: none; padding: 0; }
 
     /* Navigation, overlays and everything that only works on a screen. */
-    .skip-link, .topbar, .tabbar, .offline-bar, #blazor-error-ui, .notice, .sheet,
+    .skip-link, .topbar, .tabbar, .scan-btn, .offline-bar, #blazor-error-ui, .notice, .sheet,
     .back-link, .recipe-hero, .recipe__bar, .recipe-tags, .recipe__categories, .recipe__photos,
     .verdict-panel__info, .verdict-panel__why, .audience, .shop-cta, .plan-cta, .actions,
     .portions__set, .portions__stepper .stepper__btn, .recipe-note, .tried, .media,
