@@ -429,7 +429,8 @@ getrocknet") is rated for every food of the line, and a part of the food itself 
 needs no rating.
 Fish in a can, tin or jar takes the list's entry for canned fish, also when only the rest of the line says so ("1 Dose
 Forelle", "Lachs (Glas)", `CannedFish.cs`). The pack belongs to the food named behind it, else to the one in front, so
-"1 Dose Mais, 200 g Lachs" stays fresh; oil or sauce in the can, and with a can also what comes "mit" the fish, counts as canned with it.
+"1 Dose Mais, 200 g Lachs" stays fresh. In "1 Dose Mais oder Lachs" the can may hold either, so the fish counts as canned
+unless it has an amount of its own or is called fresh; oil or sauce in the can, and with a can also what comes "mit" the fish, counts as canned with it.
 The freshness mark of an "uncertain" line with several foods ("mit", "und", "oder", "in") holds only when every
 "uncertain" food has it, because there it forgives. The other classes are never forgiven, so there one food with the
 mark is enough: it is a hint to buy fresh.

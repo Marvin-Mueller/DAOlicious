@@ -17,10 +17,15 @@ public sealed partial class KnowledgeBase
 
     private CannedFish.Named NamedInCan(string word) => word switch
     {
+        _ when FishCut().IsMatch(word) => CannedFish.Named.Cut,
         _ when IsFish(word) && !FishOil().IsMatch(word) => CannedFish.Named.Fish,
         _ when Named(word) == MeatStates.Named.Nothing => CannedFish.Named.Nothing,
         _ => CannedFish.Named.OtherFood,
     };
+
+    /// <summary>"Filets vom Lachs"</summary>
+    [GeneratedRegex("^(?:filets?|filetst(?:ü|ue)cke?n?|st(?:ü|ue)cke?n?|tranchen?)$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex FishCut();
 
     /// <summary>"1 Dose Fischölkapseln": the oil of a fish holds none of its flesh.</summary>
     [GeneratedRegex("(?:fisch|leber)-?(?:ö|oe)l", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]

@@ -441,6 +441,15 @@ public class FishHistamineTests
     [InlineData("forelle und rapsöl", "Forelle, Rapsöl (je 1 Dose)")]
     [InlineData("forelle aus der büchse", "Forelle aus der Büchse")]
     [InlineData("fischfilet", "1 Dose Fischfilet")]
+    [InlineData("loup de mer", "1 Dose Loup de Mer")]
+    [InlineData("loup de mer", "Loup de Mer (Dose)")]
+    [InlineData("rapsöl und forelle", "Rapsöl, 1 Dose (150 g, abgetropft) Forelle")]
+    [InlineData("filet von der forelle", "1 Dose Filet von der Forelle")]
+    [InlineData("rapsöl oder forelle", "1 Dose Rapsöl oder Forelle")]
+    [InlineData("rapsöl oder forelle", "1 Dose Rapsöl (oder Forelle)")]
+    [InlineData("döschen forelle", "1 Döschen Forelle")]
+    [InlineData("gläschen forelle", "1 Gläschen Forelle")]
+    [InlineData("forelle", "Forelle (1 Büchsli)")]
     public void FishInACan_IsReadFromTheRestOfTheLine(string canonical, string raw)
     {
         var histamine = Kb.LookupProfile(canonical, raw)!.Histamine;
@@ -460,6 +469,14 @@ public class FishHistamineTests
     [InlineData("forelle und rapsöl", "200 g Forelle, 1 Dose Rapsöl")]
     [InlineData("forelle und rapsöl", "Forelle und Rapsöl (Dose)")]
     [InlineData("forelle mit rapsöl", "Forelle mit Rapsöl (Glas)")]
+    [InlineData("forelle und rote bete", "200 g Forelle, 1 Glas Rote Bete")]
+    [InlineData("forelle und rote bete", "Forelle, Rote Bete (Glas)")]
+    [InlineData("forelle mit rote bete", "Forelle mit Rote Bete (Glas)")]
+    [InlineData("forelle und pak choi", "200 g Forelle, 1 Dose Pak Choi")]
+    [InlineData("forelle und rapsöl", "200 g Forelle, 1 Dose (150 g, abgetropft) Rapsöl")]
+    [InlineData("rapsöl oder forelle", "1 Dose Rapsöl oder 200 g Forelle")]
+    [InlineData("rapsöl oder frische forelle", "1 Dose Rapsöl oder frische Forelle")]
+    [InlineData("forelle", "Forelle (frisch, keine Dosenforelle)")]
     public void FreshFishNextToACan_StaysFresh(string canonical, string raw) =>
         Assert.Equal(ToleranceClass.WellTolerated, Kb.LookupProfile(canonical, raw)!.Histamine.Class);
 

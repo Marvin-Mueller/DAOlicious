@@ -261,7 +261,7 @@ _DESCRIBING = (
 )
 _NO_NOUN = (
     r"(?:und|oder|sowie|bzw|mit|ohne|vom|von|aus|in|im|am|für|fuer|zum|zur|nach|à|je|pro|ca"
-    r"|k?g|gramm|stk|stück|stueck|paar|er|packung|pack|dose|glas"
+    r"|k?g|gramm|stk|stück|stueck|paar|er|packung|pack|dose|b(?:ü|ue)chse|glas"
     r"|(?:auf|klein|fein|grob|ab|vor|tief)?(?:ge)?(?:schnitten|würfelt|wuerfelt|viertelt|halbiert"
     r"|räuchert|raeuchert|brüht|brueht|kocht|braten|grillt|kühlt|kuehlt|froren|häutet|haeutet"
     r"|macht|wärmt|waermt|tropft|pellt|waschen|hackt))"
@@ -379,7 +379,7 @@ _ROE_WORDS = re.compile(
     r"|sevruga|baeri|baerii|kaluga|amur|malossol|imperial|royal|black|red|golden|noirs?|rouges?"
     r"|schwarze?r?|roter?|deutscher?|echter?|german|danish|russian|iranian|french|italian|aquitaine"
     r"|cans?|tins?|canned|tinned|pickled|salted|smoked"
-    r"|g|kg|ml|el|tl|tsp|tbsp|jar|glas|dose|the|fresh|frisch(?:e[rsn]?)?|frais|small|large)"
+    r"|g|kg|ml|el|tl|tsp|tbsp|jar|glas|dose|b(?:ü|ue)chse|the|fresh|frisch(?:e[rsn]?)?|frais|small|large)"
 )
 _CAVIAR_CARRIERS = re.compile(
     r"butter|sauces?|cream|creme|dip|spread|dressing|mayo|mayonnaise|pasta|spaghetti|linguine"
