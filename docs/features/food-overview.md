@@ -7,7 +7,9 @@ foods of the household's own recipes for one person.
 ## Where it lives
 A row on the person page, above the allergy card, as soon as something is set that could speak
 against a food. Both answer "what is this person's food like", one for the household, one for a
-restaurant. A row of the list opens the recipe search with that food: the ingredient check on top
+restaurant. Each food is a tile with its drawing
+([ingredient-icons.md](ingredient-icons.md)), the one most of its recipe lines carry, or its first
+letter when they carry none; conditions and reasons stay in words. A tile opens the recipe search with that food: the ingredient check on top
 (reason, substitute) for this person, not for "Today for", and the recipes with it below. A new
 choice under "Today for" hands the question back to the party.
 

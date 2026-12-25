@@ -1,4 +1,9 @@
 {
+  "About.Checked": "Qué comprobamos",
+  "About.Example.Green": "todo se tolera",
+  "About.Example.Yellow": "ingrediente cambiado",
+  "About.Example.Red": "ingrediente principal sin sustituto",
+  "About.Example.Unchecked": "ingrediente fuera de la lista",
   "About.Disclaimer": "Sin promesa médica: «Apta» significa tolerable según la lista. Tu propio límite lo compruebas tú.",
   "About.Disclaimer.Plain": "Esto no es una promesa médica. «Apta» significa: tolerable según la lista. Cuánto toleras lo compruebas tú.",
   "About.Text": "Comprobamos cada ingrediente según histamina, lactosa, fructosa, sorbitol y los demás grupos FODMAP, salicilatos, níquel, solanáceas, legumbres, alérgenos, la dieta y todo lo demás que se haya elegido para cada persona. Si un ingrediente principal no va y no tiene sustituto, la receta cuenta como «No apta». Los ingredientes que faltan en alguna de nuestras listas se nombran en «¿Por qué?»: una receta así nunca es «Apta», sino «Sin comprobar».",

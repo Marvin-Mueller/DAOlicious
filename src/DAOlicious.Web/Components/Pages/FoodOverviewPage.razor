@@ -6,7 +6,7 @@
 @inject ILoggerFactory Logs
 
 @* "What can I eat?" (docs/features/food-overview.md): the foods of the household's own recipes for
-   one person, by kind of food. A row leads to the recipe search, which says more about the food
+   one person, by kind of food, each as a tile with its drawing. A tile leads to the recipe search, which says more about the food
    (IngredientCheck) and lists the recipes with it. *@
 <PageTitle>@T["Page.Title", _title]</PageTitle>
 <div class="narrow">
@@ -49,7 +49,7 @@ else
     {
         <SectionFold HeadingId="@($"foods-{key}")" Title="@title" Value="@($"{foods.Count}")" KeepOpen="@($"foods-{_tab}-{key}")"
                      Open="@(_few || key == _shown[0].Key)">
-            <ul class="list">
+            <ul class="food-tiles">
                 @foreach (var food in foods)
                 {
                     <li>@Row(food)</li>
@@ -147,15 +147,20 @@ else
     private RenderFragment Row(FoodEntry food) => __builder =>
     {
         var note = Note(food);
-        <a href="@IngredientCheck.Url(food.CanonicalName, Id)" class="row row--compact">
-            <span class="row__body">
-                <span class="row__title">@food.Name</span>
-                @if (note is not null)
-                {
-                    <span class="row__meta">@note</span>
-                }
-            </span>
-            <Icon Name="chevron-right" Class="row__chevron" />
+        <a href="@IngredientCheck.Url(food.CanonicalName, Id)" class="food-tile">
+            @if (food.Icon is null)
+            {
+                <span class="food-tile__initial" aria-hidden="true">@food.Name[..1].ToUpper(T.Language.Culture)</span>
+            }
+            else
+            {
+                <IngredientIcon Id="@food.Icon" InColour="true" />
+            }
+            <span class="food-tile__name">@food.Name</span>
+            @if (note is not null)
+            {
+                <span class="food-tile__note">@note</span>
+            }
         </a>
     };
 

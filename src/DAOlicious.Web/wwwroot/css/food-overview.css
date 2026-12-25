@@ -3,3 +3,23 @@
 .foods__tabs .segmented__item { flex-direction: column; gap: 0; padding-inline: var(--space-2); white-space: nowrap; }
 .foods__count { color: var(--color-text-2); font-variant-numeric: tabular-nums; }
 .foods__hint { margin-top: var(--space-6); }
+
+/* One food as a tile: its drawing, its name and, when there is one, the condition or the reason in words. */
+.food-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(6.5rem, 100%), 1fr)); gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.food-tiles > li { display: grid; }
+.food-tile {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: var(--space-3) var(--space-2);
+    border-radius: var(--radius-inner);
+    background: var(--color-accent-soft);
+    color: var(--color-text);
+    text-align: center;
+    text-decoration: none;
+}
+.food-tile .amount-line__icon,
+.food-tile__initial { align-self: center; width: 3.25rem; height: 3.25rem; margin: 0 0 var(--space-2); }
+.food-tile__initial { display: grid; place-items: center; color: var(--color-text-2); font: var(--type-title-2); }
+.food-tile__name { max-width: 100%; font: var(--type-subhead); font-weight: var(--weight-strong); hyphens: auto; overflow-wrap: anywhere; }
+.food-tile__note { color: var(--color-text-2); font: var(--type-footnote); }

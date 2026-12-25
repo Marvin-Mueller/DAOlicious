@@ -1,4 +1,9 @@
 {
+  "About.Checked": "Was mir prüefed",
+  "About.Example.Green": "alles verträglich",
+  "About.Example.Yellow": "Zuetat tuuschet",
+  "About.Example.Red": "Hauptzuetat ohni Ersatz",
+  "About.Example.Unchecked": "Zuetat fählt uf de Lischte",
   "About.Disclaimer": "Kei medizinischs Verspräche: «Passt» heisst verträglich laut Lischte. Dini Gränze testisch du sälber.",
   "About.Disclaimer.Plain": "Das isch kei medizinischs Verspräche. «Passt» heisst: laut Lischte verträglich. Wie vill du vertreisch, testisch du sälber.",
   "About.Text": "Mir prüefed jedi Zuetat uf Histamin, Laktose, Fruktose, Sorbit und di andere FODMAP-Gruppe, Salicylate, Nickel, Nachtschattegwächs, Hülsefrücht, Allergene, d Ernährig und alles anderi, wo bi ere Person iigstellt isch. Wänn e tragendi Zuetat nöd passt und kein Ersatz hät, gilt s Rezäpt als «Passt nöd». Zuetate, wo uf einere vo eusne Liste fähled, nänned mir under «Warum?»: So es Rezäpt isch nie «Passt», sondern «Ungprüeft».",
