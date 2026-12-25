@@ -25,6 +25,9 @@ script cover both cases in the browser and in the installed app on iOS and Andro
      never pushes out a page someone read; opening one moves it to the first store.
    - Static files (CSS, JS, fonts, icons, recipe photos) come from the cache and are
      refreshed in the background, fingerprinted files are never refreshed. At most 200.
+   - A page without a stored copy that gets no answer for 4 seconds shows the "Reconnecting"
+     pill until one arrives: when Fly moves the machine to another host (about a minute), its
+     proxy holds every request for half a minute before it answers 502.
    - A page that was never stored falls back to `/offline`: link to the shopping list
      and the recipes stored on this device (a small index the service worker keeps).
    - Favourites and the recipes on the shopping list are stored ahead of time

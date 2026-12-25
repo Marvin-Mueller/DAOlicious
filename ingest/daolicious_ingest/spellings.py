@@ -42,7 +42,7 @@ _COLOUR_AFTER_RE = re.compile(
 # Smoked, dried, pickled, salted or cured food is another entry on the histamine list than the
 # fresh one, so the line keeps its form instead of losing the comma part. The entry's wording
 # depends on the noun's gender and number, so only listed pairs and the meats of _MEAT_RE
-# (``_kept_meat``) are rewritten; other foods keep the plain comma rule.
+# (``kept_meat``) are rewritten; other foods keep the plain comma rule.
 _FORM_AFTER_RE = re.compile(
     r"^([^\W\d_][\w-]*)\s*,\s*(?:"
     # "frisch mariniert" is fresh fish the cook marinates, "frisch gebeizt" is still cured.
@@ -139,7 +139,7 @@ def _own_brackets(food: str, written: str) -> str:
     return steps_in_brackets(own[1]) if own else ""
 
 
-def _kept_meat(text: str, written: str, *, patting: bool) -> str | None:
+def kept_meat(text: str, written: str | None = None, *, patting: bool = True) -> str | None:
     """The meat with every way it is kept in front ("gehacktes mariniertes rindfleisch").
 
     None when the line is no listed meat or says nothing of the kind. Salt behind a meat is
@@ -151,7 +151,7 @@ def _kept_meat(text: str, written: str, *, patting: bool) -> str | None:
         return None
     note = line.group(2).strip()
     if patting:
-        note = without_patting_dry(note, said=_own_brackets(line.group(1), written))
+        note = without_patting_dry(note, said=_own_brackets(line.group(1), written or text))
     methods: list[str] = []
     for step in _STEP_SPLIT_RE.split(note):
         if kept := _KEPT_STEP_RE.match(step):
@@ -190,7 +190,7 @@ def form_in_front(
     ``soaking``, a food "eingelegt in Milch" keeps the pickled form too. Without ``patting``,
     "getrocknet" is always the dried food: the caller knows what else the line says of it.
     """
-    if meat := _kept_meat(text, written or text, patting=patting):
+    if meat := kept_meat(text, written, patting=patting):
         return meat
     if match := _FORM_AFTER_RE.match(text):
         method = _method(match["cured"] or match["kept"])
