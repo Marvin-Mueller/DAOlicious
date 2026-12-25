@@ -101,7 +101,7 @@ public static class HostGuide
         var candidates = recipes.Query(new RecipeFilter(HideRed: true, Audience: party, Language: EveryLanguage))
             .Select(r => (Recipe: r, Extras: extras.GetValueOrDefault(r.Id)))
             .Where(c => c.Extras is not { DeletedAt: not null } and not { Book: not null } && IsOffered(c.Recipe)
-                && !own.AreIn(c.Recipe.CanonicalNames ?? [], c.Recipe.TranslatedNames ?? []))
+                && !own.AreIn([c.Recipe.Title, .. c.Recipe.CanonicalNames ?? [], .. c.Recipe.TranslatedNames ?? []]))
             .Select(c => (c.Recipe, Favourite: c.Extras?.Favorite == true, Tags: RecipeTags.Effective(c.Recipe.Tags, c.Extras)))
             .Where(c => !c.Tags.Any(tag => NoDish.Contains(tag, StringComparer.OrdinalIgnoreCase)) || IsCourse(c.Tags))
             .OrderByDescending(c => c.Favourite)
@@ -130,7 +130,8 @@ public static class HostGuide
         if (stored is null || SourceOf(stored.SourceUrl) is not { } source || !OwnVersions.KeepsOriginal(stored.Origin)
             || stored.Flags.Any(f => f.Via is not null)
             || stored.Ingredients.Any(i => StoredHomemadeLink.Of(homemade, i.CanonicalName) is not null)
-            || own.AreIn(stored.Ingredients.Select(i => i.CanonicalName), stored.Flags.SelectMany(f => f.DisplayNames?.Values ?? []))
+            || own.AreIn([stored.Title, .. stored.Ingredients.SelectMany(i => new[] { i.CanonicalName, i.RawText, i.Item }),
+                .. stored.Flags.SelectMany(f => f.DisplayNames?.Values ?? [])])
             || (people.Any(p => p.LikesMild()) && stored.Ingredients.Any(i => i.Hot)))
         {
             return null;
@@ -152,7 +153,7 @@ public static class HostGuide
     /// product named for it.
     /// </summary>
     private static bool IsOwn(OwnWords own, SubstitutionDto swap) =>
-        own.AreIn([swap.GermanName ?? swap.ToDisplay], [.. swap.ToDisplayNames?.Values ?? [], swap.Product, .. swap.ProductNames?.Values ?? []]);
+        own.AreIn([swap.GermanName ?? swap.ToDisplay, .. swap.ToDisplayNames?.Values ?? [], swap.Product, .. swap.ProductNames?.Values ?? []]);
 
     private static OwnWords OwnOf(IEnumerable<PersonProfile> people) =>
         new(Words(people.SelectMany(p => new[] { p.Settings.NotTolerated, p.Dislikes })));

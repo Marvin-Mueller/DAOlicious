@@ -267,21 +267,46 @@ public sealed partial class HostGuideTests : IDisposable
     [Theory]
     [InlineData("Reis und Nudeln")]
     [InlineData("reis")]
+    [InlineData("Hähnchen")]
+    [InlineData("Soja")]
+    [InlineData("Erdnüsse")]
+    [InlineData("Ei")]
+    [InlineData("Zucchini")]
+    [InlineData("Kokos")]
     public void Dishes_FindOwnWordsInTheGermanName(string word)
     {
-        Add("dish", [Line("Basmatireis", "basmatireis")]);
+        var robin = new PersonProfile("p1", "Robin", new IntoleranceSettings(false, true, true) { NotTolerated = [word] });
+        foreach (var name in new[] { "basmatireis", "hähnchenschenkel", "sojasauce", "erdnussöl", "eigelb", "kokosmilch" })
+        {
+            Add(name, [Line(name, name)]);
+        }
 
-        Assert.Empty(Dishes(new PersonProfile("p1", "Robin", new IntoleranceSettings(false, true, true) { NotTolerated = [word] })));
+        // Stored under a general name: the line as the source prints it still counts.
+        Add("pfanne", [Line("2 Zucchini", "gemüse allgemein")]);
+
+        Assert.Equal(6, Dishes(robin).Sum(c => c.Dishes.Count));
+    }
+
+    [Theory]
+    [InlineData("Ei", "eisbergsalat")]
+    [InlineData("Reis", "preiselbeeren")]
+    [InlineData("Rum", "krume")]
+    public void Dishes_KeepWhatOnlySoundsLikeAnOwnWord(string word, string name)
+    {
+        Add("dish", [Line(name, name)]);
+
+        Assert.NotEmpty(Dishes(new PersonProfile("p1", "Robin", new IntoleranceSettings(false, true, true) { NotTolerated = [word] })));
     }
 
     [Theory]
     [InlineData("rice", false)]
     [InlineData("Reis", false)]
     [InlineData("Hirse, arroz", false)]
+    [InlineData("Kokos", false)]
     [InlineData("noodles", true)]
     public void Dishes_NeverRecommendAnOwnWordAsSubstitute(string word, bool recommended)
     {
-        var rice = new SubstitutionDto("Weisser Reis", "Any", "Equivalent", "",
+        var rice = new SubstitutionDto("Weisser Reis mit Kokosmilch", "Any", "Equivalent", "",
             ToDisplayNames: new Dictionary<string, string> { ["en"] = "White rice", ["es"] = "Arroz blanco" });
         Add("dish", [Line("Rahm", "sahne")], [Flag("Sahne", "sahne", "Supporting", rice)]);
         var robin = new PersonProfile("p1", "Robin", new IntoleranceSettings(false, true, true));
