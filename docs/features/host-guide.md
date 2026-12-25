@@ -38,10 +38,12 @@ host who only uses the field does not miss it.
 A name alone never counts as fine: words that are a food and a dish ("Schnitzel", "Fondue") ask for
 the ingredients too, unless the food itself is a problem. The dish's name on top of a list and headings
 ("Für die Sauce:") are rated as well, because they may be a food: one shows only when a list knows a
-problem in it or an own word is in it. A list uses the same parse, role and score path as a draft but
-stores no recipe and asks no paid service. Limits: 4,000 characters, 60 lines, 100 lists per link;
-too much is refused, never cut. The list is deleted after about two hours, at the next check or start.
-The page keeps the typed list in the field, so it can be corrected.
+problem in it or an own word is in it. A heading that says what its lines are for ("Für die Nudeln")
+is never "leave out" but "not checked" then, and what must be very fresh is named from headings too.
+A list uses the same parse, role and score path as a draft but stores no recipe and asks no paid
+service. Limits: 4,000 characters, 60 lines, 100 lists per link; too much is refused, never cut. The
+list is deleted after about two hours, at the next check or start. The page keeps the typed list in
+the field, so it can be corrected.
 Without a way around it a single food is a "no", because there is no dish left to cook.
 
 **Own words in another language:** "rice" is compared with the names of the household's ingredients in
