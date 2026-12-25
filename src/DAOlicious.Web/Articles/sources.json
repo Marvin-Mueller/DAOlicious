@@ -174,5 +174,21 @@
     "publisher": "Allergy & Asthma Network",
     "year": 2026,
     "url": "https://allergyasthmanetwork.org/allergies/latex-allergy/latex-allergy-foods/"
+  },
+  {
+    "id": "skypala-2021-ltp",
+    "author": "Skypala I. J. et al.",
+    "title": "Non-specific lipid-transfer proteins: Allergen structure and function, cross-reactivity, sensitization, and epidemiology",
+    "publisher": "Clinical and Translational Allergy",
+    "year": 2021,
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8129635"
+  },
+  {
+    "id": "ridolo-2022-ltp",
+    "author": "Ridolo E., Pucciarini F., Kihlgren P. et al.",
+    "title": "Lipid transfer protein syndrome: How to save a life through careful education",
+    "publisher": "World Allergy Organization Journal",
+    "year": 2022,
+    "url": "https://doi.org/10.1016/j.waojou.2022.100683"
   }
 ]
