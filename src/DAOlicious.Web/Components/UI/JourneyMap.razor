@@ -1,0 +1,33 @@
+@using DAOlicious.Web.Journey
+
+@* The world with the countries the household cooked filled in. One picture for a screen reader:
+   the lists below say the same country by country. *@
+<figure class="journey-map" data-tour="journey-map">
+    <svg viewBox="0 0 @Map.Width @Map.Height" role="img" aria-labelledby="journey-count">
+        <path class="journey-map__rest" d="@Map.Rest" />
+        @foreach (var country in Map.Countries)
+        {
+            <path class="@Class(country)" d="@country.Path" />
+        }
+        @foreach (var country in Map.Countries.Where(c => c.Dot is not null))
+        {
+            <circle class="@Class(country)" cx="@country.Dot!.Value.X" cy="@country.Dot.Value.Y" r="7" />
+        }
+    </svg>
+    <figcaption id="journey-count" class="journey-map__count">@T["Journey.Count", Cooked.Count, Map.Countries.Count]</figcaption>
+</figure>
+
+@code {
+    /// <summary>Codes of the countries the household cooked.</summary>
+    [Parameter, EditorRequired] public IReadOnlyCollection<string> Cooked { get; set; } = [];
+
+    /// <summary>Code of this week's country; null = none.</summary>
+    [Parameter] public string? Week { get; set; }
+
+    private static WorldMap Map => WorldMap.Shared;
+
+    private string Class(MapCountry country) =>
+        Cooked.Contains(country.Code) ? "journey-map__stop journey-map__stop--cooked"
+        : country.Code == Week ? "journey-map__stop journey-map__stop--week"
+        : "journey-map__stop";
+}

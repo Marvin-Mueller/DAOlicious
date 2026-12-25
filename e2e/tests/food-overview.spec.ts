@@ -24,4 +24,6 @@ test('The person page leads to the foods, sorted by tab, and a food to its check
   // The check answers for the person whose list it was, not for "Today for".
   await expect(page).toHaveURL(/person=/);
   await expect(page.locator('.ingredient-check__people > li')).toHaveCount(1);
+  // Another choice under "Today for" gives the question back to the party.
+  await expect(page.locator('.home-party input[name="returnUrl"]').first()).not.toHaveValue(/person=/);
 });

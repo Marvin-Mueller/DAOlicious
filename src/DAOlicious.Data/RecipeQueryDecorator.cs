@@ -27,7 +27,7 @@ public abstract class RecipeQueryDecorator(IRecipeQuery inner) : IRecipeQuery, I
     public IReadOnlyDictionary<string, string> IngredientDepartments() => inner.IngredientDepartments();
 
     /// <inheritdoc />
-    public IReadOnlyList<StoredVariant> Variants(string recipeId) => inner.Variants(recipeId);
+    public virtual IReadOnlyList<StoredVariant> Variants(string recipeId) => inner.Variants(recipeId);
 
     /// <inheritdoc />
     public IReadOnlyDictionary<string, string> ImageTones() => inner.ImageTones();

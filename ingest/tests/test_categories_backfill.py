@@ -124,6 +124,7 @@ def test_a_quiet_start_reads_categories_and_the_next_start_re_rates_with_them(
     scorer = _Scorer()
     monkeypatch.setattr(rerate_module, "current_stamp", lambda: "current")
     monkeypatch.setattr(rerate_module, "score_recipes", scorer)
+    monkeypatch.setattr(rerate_module, "sync_journey", lambda db_path, *, now: 0)
     monkeypatch.setattr(rerate_module, "default_role_classifier", lambda db_path: None)
     monkeypatch.setattr(
         rerate_module, "scrape_any", lambda url: {"source_categories": ["Geflügel"]}
