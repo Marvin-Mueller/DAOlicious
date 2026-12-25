@@ -38,7 +38,10 @@
         <ChildContent>
             <p>@T["Pantry.Empty.Text"]</p>
         </ChildContent>
-        <Actions><a href="@ShoppingEndpoints.PagePath" class="btn btn--secondary">@T["Pantry.ToList"]</a></Actions>
+        <Actions>
+            <a href="@DAOlicious.Web.Import.ScanEndpoints.Path" class="btn btn--primary"><Icon Name="scan" />@T["Pantry.Scan"]</a>
+            <a href="@ShoppingEndpoints.PagePath" class="btn btn--secondary">@T["Pantry.ToList"]</a>
+        </Actions>
     </EmptyState>
 }
 else

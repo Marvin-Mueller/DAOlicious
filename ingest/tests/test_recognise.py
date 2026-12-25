@@ -57,6 +57,22 @@ def test_menu_is_written_and_photo_stays(tmp_path: Path) -> None:
     assert schema["properties"]["kind"]["enum"] == list(KINDS)
 
 
+def test_photo_before_only_answers_whether_the_page_goes_on(tmp_path: Path) -> None:
+    folder = _scan(tmp_path)
+    (folder / "before").mkdir()
+    (folder / "before" / "01.jpg").write_bytes((folder / "input" / "01.jpg").read_bytes())
+    client = FakeClient({"kind": "recipe", "sure": True, "foods": [], "continues": True})
+    assert recognise(folder, client=client)["continues"] is True
+    request = client.requests[0]
+    assert [b["type"] for b in request["messages"][0]["content"]] == ["image", "image", "text"]
+    assert "continues" in request["output_config"]["format"]["schema"]["required"]
+
+
+def test_only_recipes_and_menus_go_on() -> None:
+    answer = {"kind": "meal", "sure": True, "foods": [], "continues": True}
+    assert "continues" not in clean(answer)
+
+
 def test_foods_are_named_once_and_capped() -> None:
     names = ["Petersilie", "petersilie", " ", "Koriander", "Kerbel", "Liebstöckel"]
     foods = [{"de": n, "text": ""} for n in names]

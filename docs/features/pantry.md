@@ -37,6 +37,8 @@ tabs, ADR 0025).
      today's behaviour. Lines that came as a substitute go in under the substitute's name.
    - The add field on "Zu Hause" (same `.shop-add` pattern) for things bought elsewhere.
    - A scanned product (13e) that matches no open line can go straight in (20c).
+   - A walk along fridge and cupboards with the scan camera: checked once, adds only what is not
+     there yet ([ADR 0098](../adr/0098-the-camera-stays-open.md)).
 4. **How things go out.** After cooking (the cooking mode's end, "Gekocht" in the diary)
    one sheet "Was ist aufgebraucht?" lists the pantry items the recipe used: amounts in the
    same unit are taken out automatically and shown ("300 g abgezogen, 200 g bleiben"),

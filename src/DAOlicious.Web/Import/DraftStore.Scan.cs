@@ -23,6 +23,9 @@ public enum ScanKind
 
     /// <summary>Plain, unpackaged food.</summary>
     Food = 5,
+
+    /// <summary>The food stores of a home: an open fridge, cupboard or shelf (ADR 0098).</summary>
+    Stock = 7,
 }
 
 /// <summary>A plain food the photo may show.</summary>
@@ -63,7 +66,8 @@ public sealed partial class DraftStore
         [property: JsonPropertyName("v")] int Version,
         [property: JsonPropertyName("kind")] string? Kind,
         [property: JsonPropertyName("sure")] bool Sure,
-        [property: JsonPropertyName("foods")] IReadOnlyList<ScannedFood>? Foods);
+        [property: JsonPropertyName("foods")] IReadOnlyList<ScannedFood>? Foods,
+        [property: JsonPropertyName("continues")] bool Continues = false);
 
     /// <summary>
     /// Creates a scan folder and returns its id, or null when today's cap is reached.
@@ -71,8 +75,10 @@ public sealed partial class DraftStore
     /// <param name="files">The photos of one thing.</param>
     /// <param name="personId">Whose diary a meal would go to; null when nobody's.</param>
     /// <param name="language">Language for the names of foods (de, en, es).</param>
+    /// <param name="after">The scan taken right before with the same open camera; of the same kind they are pages of one thing.</param>
     /// <param name="ct">Cancels the upload.</param>
-    public async Task<string?> CreateScanAsync(IReadOnlyList<DraftFile> files, string? personId, string language, CancellationToken ct)
+    public async Task<string?> CreateScanAsync(
+        IReadOnlyList<DraftFile> files, string? personId, string language, string? after, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(files);
         if (!CountToday(ScanLog, MaxScansPerDay))
@@ -88,6 +94,8 @@ public sealed partial class DraftStore
             await File.WriteAllTextAsync(Path.Combine(dir, "person.txt"), personId, ct).ConfigureAwait(false);
         }
 
+        await RememberBeforeAsync(dir, after, ct).ConfigureAwait(false);
+
         await File.WriteAllTextAsync(Path.Combine(dir, "kind.txt"), ScanMark, ct).ConfigureAwait(false);
         return id;
     }
@@ -97,7 +105,7 @@ public sealed partial class DraftStore
 
     /// <summary>True when the id names a scan folder that is still kept.</summary>
     public bool IsScan(string? id) =>
-        IsValidId(id) && ReadLine(id!, "kind.txt") == ScanMark
+        IsValidId(id) && ReadLine(id!, "kind.txt") is ScanMark or StockMark
         && Directory.GetLastWriteTimeUtc(FolderOf(id!)) >= time.GetUtcNow().UtcDateTime - ScanLifetime;
 
     /// <summary>What the photo shows, or null while it is not recognised (yet).</summary>
@@ -116,6 +124,7 @@ public sealed partial class DraftStore
     {
         ScanKind.Recipe or ScanKind.Menu => IsScan(id),
         ScanKind.Meal => IsScan(id) && ReadLine(id, "person.txt") is not null && ScanPhotos(id).Any(IsPhoto),
+        ScanKind.Stock => IsScan(id) && ScanPhotos(id).Any(IsPhoto),
         ScanKind.Other or ScanKind.Package or ScanKind.Food => false,
         _ => false,
     };
@@ -126,7 +135,7 @@ public sealed partial class DraftStore
     /// </summary>
     public async Task<string?> CopyScanForAsync(string id, ScanKind kind, CancellationToken ct)
     {
-        if (!CanRead(id, kind))
+        if (!CanRead(id, kind) || kind == ScanKind.Stock)
         {
             return null;
         }

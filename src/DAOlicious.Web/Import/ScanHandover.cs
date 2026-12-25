@@ -9,7 +9,7 @@ namespace DAOlicious.Web.Import;
 public static class ScanHandover
 {
     /// <summary>The kinds a photo can be read as, in the order the page offers them.</summary>
-    public static readonly IReadOnlyList<ScanKind> Readable = [ScanKind.Recipe, ScanKind.Menu, ScanKind.Meal];
+    public static readonly IReadOnlyList<ScanKind> Readable = [ScanKind.Recipe, ScanKind.Menu, ScanKind.Meal, ScanKind.Stock];
 
     /// <summary>
     /// Copies the photo for the reader of <paramref name="kind"/>, queues its job and remembers both.
@@ -20,6 +20,17 @@ public static class ScanHandover
     {
         ArgumentNullException.ThrowIfNull(drafts);
         ArgumentNullException.ThrowIfNull(enqueue);
+        if (kind == ScanKind.Stock)
+        {
+            // No copy: the scan itself goes on collecting photos (ADR 0098).
+            if (drafts.StartStock(id))
+            {
+                drafts.SetStockJob(id, enqueue(ImportJobKind.TakeStock, id).Id);
+            }
+
+            return null;
+        }
+
         if (await drafts.CopyScanForAsync(id, kind, ct).ConfigureAwait(false) is not { } draft)
         {
             return null;
@@ -41,7 +52,7 @@ public static class ScanHandover
             ScanKind.Recipe when drafts.Read(id) is not null => $"/import/draft/{id}",
             ScanKind.Menu when drafts.ReadMenu(id) is not null => $"{EatingOut.MenuEndpoints.PagePath}/draft/{id}",
             ScanKind.Meal when drafts.PlateDishOf(id, drafts.PlateOwner(id)) is not null => PlateDishEndpoints.PageHref(id),
-            ScanKind.Other or ScanKind.Package or ScanKind.Food or _ => null,
+            ScanKind.Other or ScanKind.Package or ScanKind.Food or ScanKind.Stock or _ => null,
         };
     }
 
@@ -49,6 +60,6 @@ public static class ScanHandover
     {
         ScanKind.Menu => ImportJobKind.ReadMenu,
         ScanKind.Meal => ImportJobKind.MatchPlate,
-        ScanKind.Recipe or ScanKind.Other or ScanKind.Package or ScanKind.Food or _ => ImportJobKind.ExtractDraft,
+        ScanKind.Recipe or ScanKind.Other or ScanKind.Package or ScanKind.Food or ScanKind.Stock or _ => ImportJobKind.ExtractDraft,
     };
 }

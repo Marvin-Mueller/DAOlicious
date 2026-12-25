@@ -1,0 +1,51 @@
+/* The camera that stays open (ADR 0098): the answer and the earlier catches below the picture,
+   and the one check after a walk along fridge and cupboards. */
+.scan-keep { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
+.scan-keep[hidden],
+.scan-keep > [hidden] { display: none; }
+/* Picture and answer fit on one phone screen together. */
+.scan-any__entry:has([data-keep-now]:not([hidden])) .scan-view--any { max-height: 32dvh; }
+/* The first look says what can be scanned; after a catch it only covers the picture. */
+.scan-any__entry:has(.scan-keep:not([hidden])) .scan-view__hint,
+/* On the walk there is one thing to do. */
+.scan-any__entry:has([data-keep-stock]:not([hidden])) :is(.scan-any__ways, .scan-form) { display: none; }
+.scan-keep__now .scan-answer { margin: 0; }
+.scan-keep__rows { margin: 0; }
+.scan-keep__row {
+    display: grid;
+    grid-template-columns: 2.75rem minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--space-3);
+    width: 100%;
+    min-height: var(--tap-min);
+    padding: var(--space-2) 0;
+    border: 0;
+    background: none;
+    color: var(--color-text);
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+}
+.scan-keep__row:disabled { color: var(--color-text-2); cursor: default; }
+.scan-keep__row:disabled > .icon:last-child { visibility: hidden; }
+.scan-keep__row [hidden] { display: none; }
+.scan-keep__row > .icon:not(:last-child) { justify-self: center; }
+.scan-keep__thumb { width: 2.75rem; height: 2.75rem; border-radius: var(--radius-small); object-fit: cover; }
+.scan-keep__name { overflow-wrap: anywhere; }
+.scan-keep__stock { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
+.scan-keep__count { margin: 0; font-variant-numeric: tabular-nums; }
+.scan-keep__count .hint { display: block; }
+
+.stock-check { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); margin: 0; }
+.stock-check__group { min-width: 0; margin: 0; padding: 0; border: 0; }
+.stock-check__row {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--space-3);
+    min-height: var(--tap-min);
+    cursor: pointer;
+}
+.stock-check__row .hint { margin: 0; }
+.stock-check__row input { width: 1.25rem; height: 1.25rem; accent-color: var(--color-accent); }
+.scan-origin { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); }

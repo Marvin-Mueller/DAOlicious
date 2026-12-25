@@ -307,7 +307,7 @@ public sealed partial class ScanTests : IDisposable
     [Fact]
     public async Task WithoutTheDiary_ThePageSaysWhyADishIsMissing()
     {
-        Assert.Contains("Speisekarte, Gericht oder Zutat", await EntryAsync(), StringComparison.Ordinal);
+        Assert.Contains("Speisekarte, Gericht, Zutat oder Vorräte", await EntryAsync(), StringComparison.Ordinal);
         _app.Services.GetRequiredService<HouseholdRegistry>().Home.Areas.Save(FeatureAreaChoice.AllOn with { Off = [nameof(FeatureArea.Diary)] });
         Recognises("""{"v":1,"kind":"meal","sure":true,"foods":[]}""");
         var page = await PageAsync(await ScannedAsync());
@@ -315,7 +315,7 @@ public sealed partial class ScanTests : IDisposable
         Assert.DoesNotContain("value=\"Meal\"", page, StringComparison.Ordinal);
         Assert.Contains("Gerichte brauchen das Tagebuch.", page, StringComparison.Ordinal);
         Assert.Contains("href=\"/profile/areas\"", page, StringComparison.Ordinal);
-        Assert.Contains("Strichcode, Rezept, Speisekarte oder Zutat", await EntryAsync(), StringComparison.Ordinal);
+        Assert.Contains("Strichcode, Rezept, Speisekarte, Zutat oder Vorräte", await EntryAsync(), StringComparison.Ordinal);
     }
 
     private async Task<string> EntryAsync() =>
@@ -324,7 +324,7 @@ public sealed partial class ScanTests : IDisposable
     private static async Task<string?> ScanAsync(DraftStore drafts)
     {
         await using var photo = new MemoryStream([1, 2, 3]);
-        return await drafts.CreateScanAsync([new DraftFile("a.jpg", "image/jpeg", photo)], personId: null, "de", CancellationToken.None);
+        return await drafts.CreateScanAsync([new DraftFile("a.jpg", "image/jpeg", photo)], personId: null, "de", after: null, CancellationToken.None);
     }
 
     /// <summary>The kinds the ingest may answer with are the names of <see cref="ScanKind"/> (recognise.py).</summary>

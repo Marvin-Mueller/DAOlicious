@@ -100,3 +100,19 @@ test('Scan: a photo of a product is answered from its barcode, without uploading
   await expect(page).toHaveURL(/\/shopping\?scan=2000000000015/);
   expect(uploads).toBe(0);
 });
+
+test('Scan: a barcode in the picture is answered below it and the camera goes on', async ({ page }) => {
+  await withCamera(page);
+  await page.goto('/scan');
+  await expect(page.locator('[data-scan-view]')).toBeVisible();
+  // Stands in for js/pages/scanner.js reading the code from the picture.
+  const read = (code: string) => page.locator('[data-scan-form]').evaluate((form, detail) =>
+    form.dispatchEvent(new CustomEvent('dao:scan-code', { detail, bubbles: true, cancelable: true })), code);
+  await expect.poll(() => read('2000000000015')).toBe(false);
+  const answer = page.locator('[data-keep-now]');
+  await expect(answer.getByRole('heading', { name: 'Tomatensauce Demo' })).toBeVisible();
+  await expect(page).toHaveURL(/\/scan$/);
+  await expect(page.locator('[data-keep-rows]')).toBeHidden();
+  await expect(page.locator('[data-scan-view]')).toBeVisible();
+  await expectNoHorizontalScroll(page);
+});

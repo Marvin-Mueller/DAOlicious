@@ -1,0 +1,91 @@
+@using DAOlicious.Web.Household
+@using DAOlicious.Web.Import
+@inject DraftStore Drafts
+@inject IImportJobScheduler Jobs
+@inject FeatureAreaStore Areas
+@inject StockList Stock
+@* The one check at the end of a walk along fridge and cupboards (ADR 0098): what goes home with one tap.
+   Guesses start unticked, and what is at home already is only counted. *@
+@if (!Areas.Shows(FeatureArea.Shopping))
+{
+    <p class="hint">@T["Stock.NoShopping"] <a href="/profile/areas">@T["Recognise.NoDiary.On"]</a></p>
+}
+else if (_busy)
+{
+    <div aria-live="polite" data-autorefresh="1500">
+        <LoadingShape Shape="rows" />
+        <p class="hint">@T["Stock.Working"]</p>
+    </div>
+}
+else
+{
+    @if (_new.Count == 0)
+    {
+        <p>@(_atHome > 0 ? T["Stock.AllHome"] : T["Stock.Nothing"])</p>
+    }
+    else
+    {
+        <form method="post" action="@ScanKeepEndpoints.TakeHref(ScanId)" data-enhance class="stock-check">
+            <AntiforgeryToken />
+            @foreach (var (title, lines) in Groups)
+            {
+                <fieldset class="stock-check__group">
+                    <legend class="scan-form__label">@title</legend>
+                    @foreach (var line in lines)
+                    {
+                        <label class="stock-check__row">
+                            <input type="checkbox" name="@ScanKeepEndpoints.FoodField" value="@line.Id" checked="@line.Sure" />
+                            <span>@line.Text</span>
+                            @if (!string.IsNullOrWhiteSpace(line.Food.Quantity))
+                            {
+                                <span class="hint">@line.Food.Quantity</span>
+                            }
+                        </label>
+                    }
+                </fieldset>
+            }
+            <button type="submit" class="btn btn--primary btn--block"><Icon Name="home" />@T["Scan.Stock"]</button>
+        </form>
+        @if (_atHome > 0)
+        {
+            <p class="hint">@T.Plural("Stock.AtHome", _atHome)</p>
+        }
+    }
+    <a href="@ScanEndpoints.GoOnHref(ScanId)" class="btn btn--secondary btn--block"><Icon Name="scan" />@T["Stock.GoOn"]</a>
+    <p class="scan-origin"><a href="@ScanEndpoints.ChooseHref(ScanId)">@T["Recognise.Wrong"]</a></p>
+}
+
+@code {
+    /// <summary>The scan folder of the walk.</summary>
+    [Parameter, EditorRequired] public string ScanId { get; set; } = "";
+
+    private bool _busy;
+    private int _atHome;
+    private IReadOnlyList<StockLine> _new = [];
+
+    private IEnumerable<(string Title, IReadOnlyList<StockLine> Lines)> Groups
+    {
+        get
+        {
+            var sure = _new.Where(static l => l.Sure).ToList();
+            var guessed = _new.Where(static l => !l.Sure).ToList();
+            if (sure.Count > 0)
+            {
+                yield return (T["Stock.Found"], sure);
+            }
+
+            if (guessed.Count > 0)
+            {
+                yield return (T["Stock.Unsure"], guessed);
+            }
+        }
+    }
+
+    protected override void OnParametersSet()
+    {
+        _busy = ScanKeepEndpoints.IsBusy(ScanId, Drafts, Jobs);
+        var lines = Stock.Of(ScanId, Drafts);
+        _new = [.. lines.Where(static l => !l.AtHome)];
+        _atHome = lines.Count - _new.Count;
+    }
+}

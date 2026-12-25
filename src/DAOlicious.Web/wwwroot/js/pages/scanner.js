@@ -116,6 +116,11 @@
     // The submit listener below stops the camera, but only for a submit that is really sent.
     const submit = (form, code) => {
         tried.set(code, 0);
+        // js/pages/scan-keep.js answers it below the picture and the camera goes on (ADR 0098).
+        if (!form.dispatchEvent(new CustomEvent('dao:scan-code', { detail: code, bubbles: true, cancelable: true }))) {
+            navigator.vibrate?.(30);
+            return;
+        }
         fieldOf(form).value = filled = code;
         navigator.vibrate?.(30);
         form.requestSubmit();

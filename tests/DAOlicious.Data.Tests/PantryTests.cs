@@ -99,4 +99,20 @@ public sealed class PantryTests
         Assert.Equal("1,5 l + 2", Pantry.Format([new(1.5, "l"), new(2, null)], CultureInfo.GetCultureInfo("de-DE")));
         Assert.Equal("", Pantry.Format([], CultureInfo.InvariantCulture));
     }
+
+    [Fact]
+    public void TakeStock_AddsWhatIsMissing_AndLeavesTheRestAlone()
+    {
+        var today = new DateOnly(2026, 12, 25);
+        var butter = new PantryItem(ShoppingList.KeyOf("Butter"), "Butter", [new PantryAmount(80, "g")], ShoppingDepartments.Other, today.AddDays(-9));
+
+        var result = Pantry.TakeStock([butter],
+            [new("Butter", "250 g", ShoppingDepartments.Other), new("Reis", "1 kg", ShoppingDepartments.Other), new("reis", null, ShoppingDepartments.Other), new("  ", null, "")],
+            today);
+
+        Assert.Equal(2, result.Count);
+        Assert.Same(butter, result[0]);
+        Assert.Equal(("Reis", today, Pantry.FromScan), (result[1].Name, result[1].Added, result[1].Source));
+        _ = Assert.Single(result[1].Amounts);
+    }
 }

@@ -28,8 +28,10 @@ measuring convention the person picked (``draft_units``). A folder with ``kind.t
 ADR 0032) and writes ``label.json``; ``kind.txt`` = ``design`` is the description of a menu design
 (``menu_design``) and writes ``design.json``; ``kind.txt`` = ``plate`` is a photo of a meal
 (``plate_photo``); ``kind.txt`` = ``scan`` is a photo of anything (``recognise``, ADR 0095) and
-writes ``scan.json``. On success ``draft.json`` is written next to the
-inputs and ``Draft: ok`` printed; on failure ``Error-Code: <code>`` and exit code 1.
+writes ``scan.json``; ``kind.txt`` = ``stock`` is such a scan that showed food stores and goes on
+collecting photos (``stocktake``, ADR 0098), it writes ``stock.json``. On success
+``draft.json`` is written next to the inputs and ``Draft: ok`` printed; on failure
+``Error-Code: <code>`` and exit code 1.
 """
 
 from __future__ import annotations
@@ -418,6 +420,10 @@ def main(argv: list[str] | None = None) -> int:
             from daolicious_ingest.recognise import recognise  # noqa: PLC0415 -- as above
 
             recognise(folder, client=default_client())
+        elif kind == "stock":
+            from daolicious_ingest.stocktake import take_stock  # noqa: PLC0415 -- as above
+
+            take_stock(folder, client=default_client())
         else:
             extract(folder, client=default_client(), model=model)
     except DraftError as exc:
