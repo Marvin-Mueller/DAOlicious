@@ -16,22 +16,23 @@ namespace DAOlicious.Web.Operations;
 public sealed record DiscoverStatus(DateTimeOffset? LastRunAt, string? State, string? Result, int Finds, DateOnly? NewestFind)
 {
     /// <summary>Reads the queue and the stored finds; a file that cannot be read counts as no finds.</summary>
-    public static DiscoverStatus Read(IImportJobScheduler jobs, IDiscoveries discoveries)
+    public static DiscoverStatus Read(IImportJobScheduler jobs, string dbPath)
     {
         ArgumentNullException.ThrowIfNull(jobs);
-        ArgumentNullException.ThrowIfNull(discoveries);
+        ArgumentNullException.ThrowIfNull(dbPath);
         var last = jobs.Recent(int.MaxValue).FirstOrDefault(j => j.Kind == ImportJobKind.Discover);
         var result = last?.Outcome is { } outcome ? string.Join(' ', [outcome.Message.Key, .. outcome.Message.Args]) : null;
-        var finds = FindsOf(discoveries);
+        var finds = FindsIn(dbPath);
         return new DiscoverStatus(
             last?.FinishedAt ?? last?.StartedAt, last?.State.ToString(), result, finds.Count, finds.Count == 0 ? null : finds[0].FoundOn);
     }
 
-    private static IReadOnlyList<Discovery> FindsOf(IDiscoveries discoveries)
+    /// <summary>From the shared file, not a household's store: the agent has none until the demo household is ready.</summary>
+    private static IReadOnlyList<Discovery> FindsIn(string dbPath)
     {
         try
         {
-            return discoveries.All();
+            return File.Exists(dbPath) ? new SqliteDiscoveries($"Data Source={dbPath};Mode=ReadOnly").All() : [];
         }
         catch (DbException)
         {

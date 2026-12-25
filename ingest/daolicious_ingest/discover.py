@@ -97,6 +97,11 @@ PORTALS = (
     ),
 )
 
+
+class PortalError(Exception):
+    """The portal gave nothing to read tonight; the day stays open for another try."""
+
+
 Fetch = Callable[[str, int], str]
 Scrape = Callable[[str, Callable[[str], bool]], dict[str, Any]]
 ScoreMany = Callable[[list[dict[str, Any]]], list[dict[str, Any]]]
@@ -201,13 +206,16 @@ def _read_portal(
         return robots.can_fetch(USER_AGENT, url)
 
     if not allowed(portal.sitemap):
-        return 0
+        raise PortalError("robots.txt does not allow the sitemap")
     delay = max(MIN_DELAY_SECONDS, float(robots.crawl_delay(USER_AGENT) or 0))
     net.sleep(delay)
     addresses = recipe_addresses(
         portal, net.fetch_patiently(portal.sitemap, MAX_SITEMAP_BYTES, delay)
     )
+    if not addresses:
+        raise PortalError("the sitemap names no recipe")
     stored = 0
+    failed: Exception | None = None
     left = PAGES_PER_NIGHT - _read_today(conn, day)
     for url in pick(addresses, newest, lambda url: _known(conn, url), day, left):
         net.sleep(delay)
@@ -218,9 +226,12 @@ def _read_portal(
             conn.rollback()
             _log.warning("discover: %s: %s", url, exc)
             if is_transient(exc):
+                failed = exc
                 continue
         _set_meta(conn, _SEEN_PREFIX + recipe_id_for_url(url), day)
         conn.commit()
+    if failed is not None and _read_today(conn, day) == 0:
+        raise PortalError(f"no recipe page answered, last: {failed!r}")
     _set_meta(conn, _NEWEST_PREFIX + portal.name, str(max([newest, *addresses])))
     conn.commit()
     return stored
@@ -270,11 +281,13 @@ def main() -> None:
         day = args.day.isoformat()
         found = discover(conn, day)
         read = _read_today(conn, day)
-    except OSError as exc:  # one line instead of a stack trace: /ops/status shows it
-        sys.exit(f"Portal out of reach: {exc!r}")
+    except (PortalError, OSError, ValueError) as exc:
+        # One line instead of a stack trace: /ops/status shows it. ValueError covers what
+        # fetch_bytes raises for a name that does not resolve or a sitemap that is too large.
+        sys.exit(f"The search ended early: {exc!r}")
     finally:
         conn.close()
-    print(f"Discovered: {found}, pages read today: {read}")
+    print(f"Discovered: {found}, pages read today: {read} of {PAGES_PER_NIGHT}")
 
 
 if __name__ == "__main__":
