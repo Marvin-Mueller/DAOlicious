@@ -46,13 +46,18 @@ missed or misread allergy is dangerous, so what is understood is only ever a pro
 - **What a person switched off stays off** when Claude has read the rest.
 - **A dislike never hides an allergen.** "Like" can mean "such as" ("can't eat nuts like almonds"), so
   next to a word for eating or avoiding the allergen itself is proposed. So it is when a reaction follows
-  ("mag keine Nüsse, ist allergisch", also in the next sentence).
+  ("mag keine Nüsse, ist allergisch", also in the next sentence). The reaction counts for every dislike before it
+  ("mag keine Nüsse und keinen Fisch, ist allergisch"), and one in front that names nothing for those behind it.
 - **A name is only a name when it cannot be a food.** It is taken out of what is listed and sent, so
   "Hafer" in "Hafer verträgt sie nicht" must not pass for one. `PersonReader.Names.cs` wants proof: a
   food, an illness or "auf …" behind a verb only a person goes with, or "mein Sohn" in front. Where
   either reading is possible ("Luca verträgt Blubber nicht", "Lachs verträgt Luca nicht") the word stays
-  in the sentence: a name that is sent does less harm than a food that is lost, and the page shows the
+  in the sentence. In front of a colon it always stays ("Luca: Nüsse" looks like "Hirse: Nüsse"), unless "mein
+  Sohn" introduces it, and so it does where an illness is only the reason ("Hafer verträgt bei Zöliakie nicht
+  jeder"): a name that is sent does less harm than a food that is lost, and the page shows the
   exact words before the tap.
+- **A food that is a verb, too, stays a food.** Spanish "soy" is "I am" only at the start of a clause with "alérgica",
+  "vegetariano" and the like behind it; everywhere else it is proposed as soy (`verbs` in `person-words.json`).
 - **Traces come with their food.** A confirmed "auch Spuren" also saves the food itself. Traces in a
   clause or sentence of their own count for the foods before it, with "Bitte prüfen". Where the app has no
   such setting (kiwi, lactose) the statement is listed as not taken over; it is not sent, Claude could

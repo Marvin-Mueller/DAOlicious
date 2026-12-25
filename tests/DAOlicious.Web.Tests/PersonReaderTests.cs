@@ -129,7 +129,7 @@ public sealed class PersonReaderTests
     [InlineData("Problem: Milch trinken", "lactose! trait:Milk!", "de")]
     [InlineData("Vorsicht: isst N\u00FCsse", "trait:TreeNuts!", "de")]
     [InlineData("Danger: eating nuts", "trait:TreeNuts!", "en")]
-    [InlineData("Robin: vertr\u00E4gt N\u00FCsse", "trait:TreeNuts!", "de")]
+    [InlineData("Robin: vertr\u00E4gt N\u00FCsse", "trait:TreeNuts! ?", "de")]
     [InlineData("Never eats nuts and drinks milk", "lactose! trait:Milk! trait:TreeNuts", "en")]
     [InlineData("Vertr\u00E4gt N\u00FCsse? Nein", "trait:TreeNuts!", "de")]
     public void ATolerableSoundingFood_IsProposedAllTheSame(string text, string expected, string language) =>
@@ -157,6 +157,19 @@ public sealed class PersonReaderTests
     [InlineData("Mag keine Pilze, aber nur roh", "own:Pilze! ?", "de")]
     [InlineData("Doesn't like nuts and is allergic", "trait:TreeNuts!", "en")]
     [InlineData("Mag keine Pilze und isst gern", "taste:Pilze", "de")]
+    [InlineData("Mag keine N\u00FCsse und keinen Fisch, ist allergisch", "trait:Fish trait:TreeNuts!", "de")]
+    [InlineData("Mag N\u00FCsse und Fisch nicht, ist allergisch", "trait:Fish trait:TreeNuts!", "de")]
+    [InlineData("Mag keine N\u00FCsse, keinen Fisch und keine Eier. Reagiert mit Ausschlag", "trait:Egg trait:Fish trait:TreeNuts!", "de")]
+    [InlineData("Mag keine N\u00FCsse und keinen Fisch, reagiert allergisch darauf", "trait:Fish trait:TreeNuts!", "de")]
+    [InlineData("Luca mag keine N\u00FCsse und mag keinen Fisch, ist allergisch", "trait:Fish! trait:TreeNuts!", "de")]
+    [InlineData("Mag keine N\u00FCsse und keinen Fisch wegen einer Allergie", "trait:Fish! trait:TreeNuts! ?", "de")]
+    [InlineData("Mag keine N\u00FCsse. Mag keinen Fisch. Ist allergisch", "trait:Fish! trait:TreeNuts!", "de")]
+    [InlineData("Mag keine N\u00FCsse und keinen Fisch. Reagiert komisch darauf", "trait:Fish trait:TreeNuts! ?", "de")]
+    [InlineData("Ist allergisch, mag keine N\u00FCsse und keinen Fisch", "trait:Fish trait:TreeNuts! ?", "de")]
+    [InlineData("Doesn't like nuts and doesn't like fish, is allergic", "trait:Fish! trait:TreeNuts!", "en")]
+    [InlineData("No le gustan las nueces y no le gusta el pescado, es al\u00E9rgico", "trait:Fish! trait:TreeNuts!", "es")]
+    [InlineData("Mag keine Pilze, hat eine Nussallergie", "taste:Pilze trait:TreeNuts", "de")]
+    [InlineData("Isst Fleisch. Auf Fisch reagiert sie allergisch", "trait:Fish ?", "de")]
     public void DislikeWithAReaction_ProposesTheAllergen(string text, string expected, string language) =>
         Assert.Equal(expected, Read(text, UiLanguage.Find(language)));
 
@@ -195,6 +208,17 @@ public sealed class PersonReaderTests
     [InlineData("Hafer: kein Problem", "de")]
     [InlineData("Hafer: verboten bei Nussallergie", "de")]
     [InlineData("Kind: Hafer verboten, N\u00FCsse auch", "de")]
+    [InlineData("Hafer: Z\u00F6liakie", "de")]
+    [InlineData("Hafer: N\u00FCsse, Milch", "de")]
+    [InlineData("Hafer: Nussallergie", "de")]
+    [InlineData("Hafer: reagiert allergisch", "de")]
+    [InlineData("Hafer isst wegen Z\u00F6liakie niemand", "de")]
+    [InlineData("Hafer vertr\u00E4gt bei Z\u00F6liakie nicht jeder", "de")]
+    [InlineData("Hafer vertr\u00E4gt wegen der Z\u00F6liakie Luca nicht", "de")]
+    [InlineData("Hafer vertr\u00E4gt mit Z\u00F6liakie niemand", "de")]
+    [InlineData("Hafer vertr\u00E4gt wegen Z\u00F6liakie nicht", "de")]
+    [InlineData("Hafer darf bei Z\u00F6liakie nicht sein", "de")]
+    [InlineData("Hafer: coeliac disease", "en")]
     [InlineData("Hafer is forbidden", "en")]
     [InlineData("Hafer may contain nuts", "en")]
     [InlineData("Hafer she can't eat", "en")]
@@ -217,8 +241,9 @@ public sealed class PersonReaderTests
     [InlineData("Luca ist allergisch auf Blubber", "Luca", "de")]
     [InlineData("Luca ist Veganer", "Luca", "de")]
     [InlineData("Luca darf keine N\u00FCsse", "Luca", "de")]
-    [InlineData("Luca: N\u00FCsse, Milch", "Luca", "de")]
+    [InlineData("Mein Sohn Luca: N\u00FCsse, Milch", "Luca", "de")]
     [InlineData("Luca vertr\u00E4gt keinen Blubber", "Luca", "de")]
+    [InlineData("Luca vertr\u00E4gt wegen Z\u00F6liakie keinen Weizen", "Luca", "de")]
     [InlineData("Luca vertr\u00E4gt leider keine N\u00FCsse", "Luca", "de")]
     [InlineData("Unser Sohn Luca vertr\u00E4gt Blubber nicht", "Luca", "de")]
     [InlineData("Luca is severely allergic to nuts", "Luca", "en")]
@@ -285,7 +310,7 @@ public sealed class PersonReaderTests
     [InlineData("Vertr\u00E4gt Fisch, isst aber keine N\u00FCsse", "trait:Fish! trait:TreeNuts", "de")]
     [InlineData("Vertr\u00E4gt Milch, hat aber eine Nussallergie", "lactose! trait:Milk! trait:TreeNuts", "de")]
     [InlineData("Vertr\u00E4gt Fisch, reagiert aber auf N\u00FCsse", "trait:Fish! trait:TreeNuts", "de")]
-    [InlineData("Robin: vertr\u00E4gt Fisch", "trait:Fish!", "de")]
+    [InlineData("Robin: vertr\u00E4gt Fisch", "trait:Fish! ?", "de")]
     [InlineData("Kann Fisch und Eier essen", "trait:Egg! trait:Fish!", "de")]
     [InlineData("Schwere Nussallergie", "trait:TreeNuts", "de")]
     [InlineData("Z\u00F6liakie, keine N\u00FCsse", "trait:Gluten trait:TreeNuts", "de")]
@@ -312,6 +337,39 @@ public sealed class PersonReaderTests
     [InlineData("Robin es intolerante a la lactosa y no come nueces", "lactose trait:TreeNuts")]
     [InlineData("Soy vegetariano", "diet:Vegetarian")]
     public void Spanish(string text, string expected) => Assert.Equal(expected, Read(text, UiLanguage.Spanish));
+
+    /// <summary>"Soy" is a food in American Spanish and on labels, and "I am" in front of what someone is.</summary>
+    [Theory]
+    [InlineData("Alergia a nueces y soy", "trait:Soy trait:TreeNuts")]
+    [InlineData("nueces, soy, leche", "lactose! trait:Milk! trait:Soy trait:TreeNuts")]
+    [InlineData("Allergic to nuts and soy", "trait:Soy trait:TreeNuts")]
+    [InlineData("Soy allergy, nut allergy", "trait:Soy trait:TreeNuts")]
+    [InlineData("No como soy, vegetariano", "diet:Vegetarian! trait:Soy")]
+    [InlineData("A soy al\u00E9rgica", "trait:Soy")]
+    [InlineData("Soy extremadamente al\u00E9rgica a las nueces", "trait:Soy! trait:TreeNuts! ?")]
+    [InlineData("Soy al\u00E9rgica a nueces y soy", "trait:Soy trait:TreeNuts")]
+    [InlineData("Soy muy al\u00E9rgica a las nueces", "trait:TreeNuts")]
+    [InlineData("Yo no soy vegetariano", "diet:Vegetarian!")]
+    [InlineData("No como nueces y soy vegetariano", "diet:Vegetarian trait:TreeNuts")]
+    [InlineData("Nueces, soy intolerante a la lactosa", "lactose trait:TreeNuts")]
+    [InlineData("Soy cel\u00EDaca y no como huevos", "trait:Egg trait:Gluten")]
+    public void SpanishSoy_IsAVerbOnlyWhereItCanBeOne(string text, string expected) => Assert.Equal(expected, Read(text, UiLanguage.Spanish));
+
+    [Theory]
+    [InlineData("Allergene: N\u00FCsse, Milch", "trait:Milk trait:TreeNuts")]
+    [InlineData("Allergens: nuts, milk", "trait:Milk trait:TreeNuts")]
+    [InlineData("Ern\u00E4hrung: vegan", "diet:Vegan")]
+    [InlineData("Di\u00E4t: vegetarisch", "diet:Vegetarian")]
+    [InlineData("Kreuzreaktion: Birke", "trait:BirchPollenFoods")]
+    public void PlainHeadings_AreUnderstood(string text, string expected) => Assert.Equal(expected, Read(text));
+
+    /// <summary>The full stop of an abbreviation ends no sentence, so no scraps are listed or sent.</summary>
+    [Theory]
+    [InlineData("z.B. N\u00FCsse, bzw. Mandeln", "trait:Almond trait:TreeNuts")]
+    [InlineData("z. B. Histamin. N\u00FCsse", "histamine trait:TreeNuts")]
+    [InlineData("e.g. nuts", "trait:TreeNuts")]
+    [InlineData("p. ej. nueces", "trait:TreeNuts")]
+    public void Abbreviations_EndNoSentence(string text, string expected) => Assert.Equal(expected, Read(text));
 
     [Fact]
     public void AllergyThatOnlyGoesTogetherWithFoods_LeadsToThem_ToBeLookedAt()

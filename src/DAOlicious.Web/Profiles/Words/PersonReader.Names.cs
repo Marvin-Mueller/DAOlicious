@@ -29,6 +29,12 @@ internal sealed partial class PersonReader
                 return 0;
             }
 
+            // "Luca: nuts" and "Hirse: nuts" look the same.
+            if (IsBeforeColon(text, last) && !introduced)
+            {
+                return 0;
+            }
+
             if (VerbAt(tokens, i + n) is { } verb)
             {
                 var clause = ClauseFrom(text, tokens, i + n + 1);
@@ -37,7 +43,7 @@ internal sealed partial class PersonReader
 
             if (IsBeforeColon(text, last))
             {
-                return ClauseFrom(text, tokens, i + n) is { OfFood: false } list && (introduced || IsIllness(list, listed: true)) ? n : 0;
+                return ClauseFrom(text, tokens, i + n).OfFood ? 0 : n;
             }
         }
 
@@ -59,26 +65,26 @@ internal sealed partial class PersonReader
     /// <summary>Eats, tolerates or reacts to something, and nobody else is named who could. "Hafer verträgt sich nicht mit Milch" is about the food.</summary>
     private bool IsActing(string verb, Clause clause) =>
         !clause.OtherSubject && !(clause.Reflexive && _words.TalkOf(verb) is Talk.Tolerate)
-        && (clause.Named || clause.Object || _words.TalkOf(verb) is Talk.Reacts);
+        // "Hafer verträgt bei Zöliakie nicht ...": an illness that is only the reason is not what is eaten.
+        && (_words.TalkOf(verb) is Talk.Reacts || (clause.Reason ? clause.Direct : clause.Named || clause.Object));
 
     private static bool IsHaving(NameHint kind, Clause clause)
     {
         var understood = clause is { OtherSubject: false, Stray: false, Named: true };
-        var ill = IsIllness(clause, listed: false) && (kind != NameHint.Is || clause is { Cause: false, LateSeverity: false });
+        var ill = IsIllness(clause) && !clause.Cause && (kind != NameHint.Is || !clause.LateSeverity);
         return ill
             // "Luca may no nuts" and "Luca has trouble with nuts".
-            || (kind == NameHint.May && understood && clause.Refuses && !clause.Talk.Contains(Talk.Verb))
+            || (kind == NameHint.May && understood && clause.Refuses && (clause.Direct || !clause.Reason) && !clause.Talk.Contains(Talk.Verb))
             || (kind == NameHint.Has && understood && clause.Talk.Overlaps([Talk.Severe, Talk.Dislike]));
     }
 
     /// <summary>
     /// Whether a clause says what someone has or is ("coeliac disease", "allergic to nuts", "vegetarian"), every
-    /// word of it understood. Behind a colon any food counts ("Luca: no nuts").
+    /// word of it understood.
     /// </summary>
-    private static bool IsIllness(Clause clause, bool listed) =>
+    private static bool IsIllness(Clause clause) =>
         clause is { OtherSubject: false, Stray: false } && !clause.Talk.Contains(Talk.Avoid) && !clause.Talk.Contains(Talk.Modal)
-        && !(listed && (clause.Cause || clause.LateSeverity))
-        && (clause.Illness || (clause.Allergy && (clause.Named || clause.Object)) || (listed && clause.Named));
+        && (clause.Illness || (clause.Allergy && (clause.Named || clause.Object)));
 
     /// <summary>What the words from <paramref name="from"/> on say, up to the next comma or "and".</summary>
     private Clause ClauseFrom(string text, List<Token> tokens, int from)
@@ -91,9 +97,12 @@ internal sealed partial class PersonReader
             clause.Cause |= Hints(tokens, k, NameHint.Cause);
             clause.Reflexive |= key is "sich";
             clause.Allergy |= _words.TalkOf(key) is Talk.Allergy || _words.AllergyStems(key).Count > 0;
+            clause.Reason |= clause.Cause || key is "mit";
             var length = NamedLength(tokens, k);
             if (length > 0)
             {
+                clause.Direct |= !clause.OpenReason;
+                clause.OpenReason = false;
                 clause.Illness |= tokens.Skip(k).Take(length).Any(t => _words.IsIllness(t.Key)) || IsDiet(tokens, k, length);
                 clause.Named = true;
                 clause.LateSeverity |= clause.Severe && !clause.Allergy;
@@ -101,7 +110,13 @@ internal sealed partial class PersonReader
             }
             else if (_words.TalkOf(key) is { } talk)
             {
-                clause.OtherSubject |= !clause.Named && (Hints(tokens, k, NameHint.Subject) || Hints(tokens, k, NameHint.Person));
+                if (Hints(tokens, k, NameHint.Subject) || Hints(tokens, k, NameHint.Person))
+                {
+                    clause.OtherSubject |= !clause.Named;
+                    clause.LateSubject |= clause.Named;
+                }
+
+                clause.OpenReason |= Hints(tokens, k, NameHint.Cause) || key is "mit";
                 clause.LateSeverity |= talk is Talk.Severe && clause.Named && !_words.Hints(NameHint.Object, key);
                 clause.Severe |= talk is Talk.Severe && !_words.Hints(NameHint.Object, key);
                 clause.Acts |= talk is Talk.Tolerate or Talk.Positive or Talk.Dislike or Talk.Reacts;
@@ -111,10 +126,13 @@ internal sealed partial class PersonReader
             else if (_words.AllergyStems(key).Count > 0 || (k > 0 && Hints(tokens, k - 1, NameHint.Object)))
             {
                 clause.Object = true;
+                clause.Direct |= !clause.OpenReason;
+                clause.LateSubject |= clause.Named;
             }
             else
             {
                 // "Lachs verträgt Luca nicht" may be about either of the two.
+                clause.LateSubject |= clause.Named;
                 clause.OtherSubject |= !clause.Named && !clause.Object && char.IsUpper(text[tokens[k].Start]);
                 clause.Stray = true;
             }
@@ -122,6 +140,8 @@ internal sealed partial class PersonReader
             k += Math.Max(length, 1);
         }
 
+        // "Quinoa isst wegen Zöliakie niemand": behind a reason the one who eats may come last.
+        clause.OtherSubject |= clause.Reason && clause.LateSubject;
         return clause;
     }
 
@@ -187,6 +207,18 @@ internal sealed partial class PersonReader
 
         /// <summary>It gives a reason ("because of coeliac disease").</summary>
         public bool Cause { get; set; }
+
+        /// <summary>It gives a reason or something that goes with it ("mit").</summary>
+        public bool Reason { get; set; }
+
+        /// <summary>The words just read start a reason, so what comes next belongs to it.</summary>
+        public bool OpenReason { get; set; }
+
+        /// <summary>It names something that is no reason: what is eaten.</summary>
+        public bool Direct { get; set; }
+
+        /// <summary>Behind what it names stands a word that may be the one who eats.</summary>
+        public bool LateSubject { get; set; }
 
         /// <summary>"Sich".</summary>
         public bool Reflexive { get; set; }

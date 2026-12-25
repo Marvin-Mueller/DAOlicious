@@ -9,7 +9,8 @@ namespace DAOlicious.Web.Profiles.Words;
 /// </summary>
 internal sealed partial class PersonReader
 {
-    [GeneratedRegex(@"[^.;!?\n\r\u2022]+", RegexOptions.CultureInvariant)]
+    /// <summary>A full stop behind an abbreviation ends no sentence ("z.B.", "bzw.", "e.g.", "p. ej.").</summary>
+    [GeneratedRegex(@"(?:[^.;!?\n\r\u2022]|(?<=\b(?:z|z\.\s?B|bzw|ca|evtl|inkl|e|e\.g|p|p\.\s?ej))\.)+", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase)]
     private static partial Regex SentenceRegex();
 
     /// <summary>
@@ -20,12 +21,28 @@ internal sealed partial class PersonReader
     private List<Part> Parts(string text)
     {
         var sentences = new List<List<Part>>();
+        // "Is allergic, does not like nuts": a reaction in front that names nothing may be about what follows.
+        var unplaced = false;
         foreach (Match sentence in SentenceRegex().Matches(text))
         {
             var parts = new List<Part>();
             foreach (var (start, end) in Cuts(sentence.Value))
             {
                 var part = PartOf(text, sentence.Index + start, sentence.Index + end);
+                part = part with { Objected = unplaced && part.Said.Talk.Contains(Talk.Dislike) };
+                unplaced |= part.Said is { Objects: true, Ill: true } && !sentences.Append(parts).SelectMany(s => s).Any(p => p.Said.NamesSomething);
+                if (part.Said.Objects || part.Said.ObjectsBehindName)
+                {
+                    // "Does not like nuts and fish, is allergic": to any of them, and a dislike would hide it.
+                    foreach (var earlier in sentences.Append(parts))
+                    {
+                        for (var i = 0; i < earlier.Count; i++)
+                        {
+                            earlier[i] = earlier[i] with { Objected = earlier[i].Objected || earlier[i].Said.Talk.Contains(Talk.Dislike) };
+                        }
+                    }
+                }
+
                 if (parts is [{ Said.OnlyVerb: true } verb])
                 {
                     parts[0] = PartOf(text, verb.Start, part.End);
@@ -46,7 +63,6 @@ internal sealed partial class PersonReader
                 {
                     if (part.Said.HasNewCause)
                     {
-                        parts[^1] = before with { Objected = true };
                         parts.Add(part);
                         continue;
                     }
@@ -162,7 +178,7 @@ internal sealed partial class PersonReader
             .Concat(PersonVocabulary.WordRegex().Matches(sentence).Where(m => m.Index > 0 && _words.Joins(PersonVocabulary.Fold(m.Value))).Select(m => m.Index))
             .Order();
 
-    private bool SaysSomething(string part) => PersonVocabulary.Key(part).Split(' ').Any(w =>
+    private bool SaysSomething(string part) => _words.Tokens(part).Select(t => t.Key).Any(w =>
         _words.TalkOf(w) is Talk.Verb or Talk.Negative or Talk.Tolerate or Talk.Positive or Talk.Modal or Talk.Dislike or Talk.Allergy or Talk.Avoid or Talk.Reacts
         || _words.IsIllness(w)
         || _words.AllergyStems(w).Any(s => Named(s) is not null)
@@ -215,11 +231,6 @@ internal sealed partial class PersonReader
         }
     }
 
-    private readonly record struct Token(int Start, int Length, string Key)
-    {
-        public int End => Start + Length;
-    }
-
     /// <summary>What a statement said so far.</summary>
     private sealed class Said
     {
@@ -227,6 +238,7 @@ internal sealed partial class PersonReader
         private int? _voiceAt;
         private int? _namedAt;
         private int? _negativeAt;
+        private bool _illBehindName;
 
         public List<(PersonTerm Term, string Quote)> Named { get; } = [];
 
@@ -272,7 +284,13 @@ internal sealed partial class PersonReader
         public bool OnlyVerb => Count == 0 && !Objects && (OwnVerb || HasVoice) && !Has(Words.Talk.Dislike) && !Has(Words.Talk.Traces);
 
         /// <summary>It names nothing but says no, or that someone is ill: it is about what stands before it.</summary>
-        public bool Objects => !NamesSomething && (Negative || Has(Words.Talk.Allergy) || Has(Words.Talk.Reacts) || Has(Words.Talk.Severe));
+        public bool Objects => !NamesSomething && (Negative || Ill);
+
+        /// <summary>It speaks of an allergy, a reaction or how bad it is.</summary>
+        public bool Ill => Talk.Overlaps([Words.Talk.Allergy, Words.Talk.Reacts, Words.Talk.Severe]);
+
+        /// <summary>It names a food and an illness behind it ("no fish because of an allergy"), which may be about the foods before, too.</summary>
+        public bool ObjectsBehindName => _illBehindName && Negative;
 
         /// <summary>"Traces, too": of what stands before it.</summary>
         public bool OnlyTraces => !NamesSomething && Has(Words.Talk.Traces);
@@ -308,6 +326,7 @@ internal sealed partial class PersonReader
                 _speaksAt = i;
             }
 
+            _illBehindName |= _namedAt is not null && talk is Words.Talk.Allergy or Words.Talk.Reacts or Words.Talk.Severe;
             OwnVerb |= !leans && talk is Words.Talk.Verb or Words.Talk.Tolerate or Words.Talk.Positive or Words.Talk.Modal or Words.Talk.Dislike or Words.Talk.Allergy or Words.Talk.Reacts;
         }
     }

@@ -37,14 +37,14 @@ internal sealed partial class PersonReader
     private readonly Dictionary<string, string> _foods;
     private readonly List<(string[] Words, bool WithAllergy, TraitLead Lead)> _leads;
 
-    /// <summary>A reader for texts in the language of the app.</summary>
-    /// <param name="texts">The app's texts: the language, and the words that lead to a cross-reaction.</param>
+    /// <summary>A reader for texts in any language of the app.</summary>
+    /// <param name="texts">The app's texts: the words that lead to a cross-reaction.</param>
     /// <param name="ingredients">Ingredient names the household's recipes use.</param>
     public PersonReader(Texts texts, IEnumerable<string> ingredients)
     {
         ArgumentNullException.ThrowIfNull(texts);
         ArgumentNullException.ThrowIfNull(ingredients);
-        _words = new PersonVocabulary(texts.Language.BaseLanguage);
+        _words = new PersonVocabulary();
         _foods = ingredients.GroupBy(PersonVocabulary.Key, StringComparer.Ordinal).Where(g => g.Key.Length > 1)
             .ToDictionary(g => g.Key, g => g.First(), StringComparer.Ordinal);
         _leads =
@@ -75,7 +75,7 @@ internal sealed partial class PersonReader
 
     private Said Listen(string text)
     {
-        var tokens = PersonVocabulary.WordRegex().Matches(text).Select(m => new Token(m.Index, m.Length, PersonVocabulary.Fold(m.Value))).ToList();
+        var tokens = _words.Tokens(text);
         var said = new Said();
         for (var i = 0; i < tokens.Count;)
         {

@@ -14,6 +14,16 @@ namespace DAOlicious.Web.Profiles.Words;
 internal sealed record PersonTerm(
     IReadOnlyList<string> Keys, IReadOnlyList<string>? AsAllergy = null, bool Clear = true, bool ClearAsAllergy = true, string? Food = null);
 
+/// <summary>A word of a text.</summary>
+/// <param name="Start">Where it starts.</param>
+/// <param name="Length">How long it is there.</param>
+/// <param name="Key">The word as compared.</param>
+internal readonly record struct Token(int Start, int Length, string Key)
+{
+    /// <summary>Where it ends.</summary>
+    public int End => Start + Length;
+}
+
 /// <summary>What an ordinary word does in a sentence about what someone eats.</summary>
 internal enum Talk
 {
@@ -107,6 +117,7 @@ internal sealed partial class PersonVocabulary
 
     private readonly Dictionary<string, PersonTerm> _terms = [with(StringComparer.Ordinal)];
     private readonly Dictionary<string, Talk> _talk = [with(StringComparer.Ordinal)];
+    private readonly Dictionary<string, (HashSet<string> Behind, HashSet<string> Before)> _verbs;
     private readonly HashSet<string> _joins;
     private readonly HashSet<string> _contrasts;
     private readonly HashSet<string> _leans;
@@ -117,12 +128,11 @@ internal sealed partial class PersonVocabulary
     private readonly string[] _allergyEnds;
     private readonly string[] _freeEnds;
 
-    /// <summary>The vocabulary for a reader of <paramref name="language"/>: a word that is ordinary talk there names no food ("soy" in Spanish).</summary>
-    public PersonVocabulary(string language)
+    /// <summary>The vocabulary of all three languages.</summary>
+    public PersonVocabulary()
     {
         var dto = Source.Value;
-        var ordinary = (dto.TalkIn.GetValueOrDefault(language) ?? []).Select(Key).ToHashSet(StringComparer.Ordinal);
-        foreach (var word in dto.Choices.SelectMany(c => c.Value.Select(w => (Word: Key(w), Setting: c.Key))).Where(w => !ordinary.Contains(w.Word)).GroupBy(w => w.Word, StringComparer.Ordinal))
+        foreach (var word in dto.Choices.SelectMany(c => c.Value.Select(w => (Word: Key(w), Setting: c.Key))).GroupBy(w => w.Word, StringComparer.Ordinal))
         {
             _terms[word.Key] = new PersonTerm([.. word.Select(w => w.Setting).Distinct(StringComparer.Ordinal)]);
         }
@@ -141,7 +151,6 @@ internal sealed partial class PersonVocabulary
             food.Other.ForEach(w => _terms.TryAdd(Key(w), new PersonTerm([], Food: food.De[0])));
         }
 
-        AddTalk(ordinary, Talk.Verb);
         AddTalk(dto.Talk["negative"], Talk.Negative);
         AddTalk(dto.Talk["tolerate"], Talk.Tolerate);
         AddTalk(dto.Talk["dislike"], Talk.Dislike);
@@ -156,6 +165,12 @@ internal sealed partial class PersonVocabulary
         AddTalk(dto.Talk["verb"], Talk.Verb);
         AddTalk(dto.Talk["filler"], Talk.Filler);
         AddTalk(dto.Talk["pronoun"], Talk.Filler);
+        _verbs = dto.Verbs.ToDictionary(v => Key(v.Key), v => (v.Value.Behind.Select(Key).ToHashSet(StringComparer.Ordinal), v.Value.Before.Select(Key).ToHashSet(StringComparer.Ordinal)), StringComparer.Ordinal);
+        foreach (var verb in _verbs.Keys)
+        {
+            _talk[AsVerb(verb)] = Talk.Verb;
+        }
+
         _joins = [.. dto.Talk["joins"].Select(Key)];
         _contrasts = [.. dto.Talk["contrasts"].Select(Key)];
         _leans = [.. dto.Talk["leans"].Select(Key)];
@@ -222,6 +237,61 @@ internal sealed partial class PersonVocabulary
         ];
     }
 
+    /// <summary>The words of a text with their places, each food that is a verb where it stands ("soy vegetariano") told apart.</summary>
+    public List<Token> Tokens(string text)
+    {
+        var tokens = WordRegex().Matches(text).Select(m => new Token(m.Index, m.Length, Fold(m.Value))).ToList();
+        for (var i = 0; i < tokens.Count; i++)
+        {
+            if (_verbs.TryGetValue(tokens[i].Key, out var verb) && StartsClause(text, tokens, i, verb.Behind) && LeadsTo(text, tokens, i, verb.Before))
+            {
+                tokens[i] = tokens[i] with { Key = AsVerb(tokens[i].Key) };
+            }
+        }
+
+        return tokens;
+    }
+
+    /// <summary>A key no typed word can have.</summary>
+    private static string AsVerb(string key) => key + " (verb)";
+
+    private bool StartsClause(string text, List<Token> tokens, int i, HashSet<string> behind)
+    {
+        while (i > 0 && IsSpace(text, tokens, i) && !Joins(tokens[i - 1].Key))
+        {
+            i--;
+            if (!behind.Contains(tokens[i].Key))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /// <summary>Whether one of <paramref name="before"/> follows, with nothing but "very" or "a" in between: any other word leaves it a food.</summary>
+    private bool LeadsTo(string text, List<Token> tokens, int i, HashSet<string> before)
+    {
+        for (var k = i + 1; k < tokens.Count && IsSpace(text, tokens, k); k++)
+        {
+            var key = tokens[k].Key;
+            if (before.Contains(key))
+            {
+                return true;
+            }
+
+            if (Joins(key) || TalkOf(key) is not (Talk.Filler or Talk.Severe))
+            {
+                return false;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>Whether only space stands between a word and the one before it.</summary>
+    private static bool IsSpace(string text, List<Token> tokens, int k) => string.IsNullOrWhiteSpace(text[tokens[k - 1].End..tokens[k].Start]);
+
     private void AddTalk(IEnumerable<string> words, Talk talk)
     {
         foreach (var word in words)
@@ -269,13 +339,16 @@ internal sealed partial class PersonVocabulary
 
     private sealed record Dto(
         Dictionary<string, List<string>> Choices,
-        Dictionary<string, List<string>> TalkIn,
+        Dictionary<string, VerbDto> Verbs,
         Dictionary<string, AmbiguousDto> Ambiguous,
         List<GermanDto> German,
         List<FoodDto> Foods,
         Dictionary<string, List<string>> Talk,
         Dictionary<string, List<string>> Name,
         Dictionary<string, List<string>> Endings);
+
+    /// <summary>A food that is a verb, too: only right after <paramref name="Behind"/> or at the start of a clause, and only with <paramref name="Before"/> following.</summary>
+    private sealed record VerbDto(List<string> Behind, List<string> Before);
 
     private sealed record AmbiguousDto(List<string> Words, List<string> Allergy, List<string> Otherwise, bool ClearAsAllergy);
 
