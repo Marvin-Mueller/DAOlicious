@@ -120,6 +120,7 @@ public sealed partial class KnowledgeBase(
         var histamine = sighi.IsSnackWithFlavourInText(TraitMatcher.WithoutExclusions(canonicalName), rawText)
             ? null : HistamineWithCompany(HistamineOfSausageOrDish(match, canonicalName, rawText), canonicalName, rawText);
         histamine = WithMeatStateInLine(WithAlcoholInLine(histamine, match, canonicalName, rawText), canonicalName, line ?? rawText);
+        histamine = WithCannedFishInLine(histamine, match, line ?? rawText);
         // Exact curated lactose wins; the word-part match only fills gaps ("Magerquark"),
         // unless the line says more than the name: "Kokosmilch, Pulver" is the powder, not the milk.
         var lactose = match.LactoseFree ? LactoseLoad.None

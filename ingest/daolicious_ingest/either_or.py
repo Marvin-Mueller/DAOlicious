@@ -103,6 +103,7 @@ STATE_WORDS = frozenset(
         "aus",
         "der",
         "dose",
+        "büchse",
         "glas",
     }
 )
