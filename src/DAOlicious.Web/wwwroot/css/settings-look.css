@@ -52,6 +52,8 @@
 .text-size-picker__item[data-size="sehr-gross"] > span { scale: 1.5; }
 
 /* Areas: what is off is still there, only quiet. */
+/* The rows carry their own padding, so each hairline sits midway between two of them. */
+.areas { gap: 0; }
 .areas .toggle { justify-content: flex-start; gap: var(--space-3); }
 .areas .toggle-group > .toggle--sub { grid-template-columns: auto minmax(0, 1fr) auto; }
 .areas .toggle__text { flex: 1; font-weight: var(--weight-strong); }
