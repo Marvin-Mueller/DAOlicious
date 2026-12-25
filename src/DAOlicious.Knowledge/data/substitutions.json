@@ -1449,7 +1449,7 @@
     "context": "Any",
     "quality": "Noticeable",
     "note": "Für Dressings, Marinaden und zum Einlegen: ähnlich sauer, aber neutraler, ohne Wein- oder Fruchtaroma; erst wenig nehmen und abschmecken. Laut Histaminliste der histaminärmste Essig, aber nicht histaminfrei.",
-    "fixes": ["Histamine", "Salicylates"],
+    "fixes": ["Histamine", "Salicylates", "LtpFoods"],
     "toCanonical": "branntweinessig",
     "product": "Im Essigregal als Branntwein- oder Weingeistessig; bei «Tafelessig» auf der Zutatenliste prüfen, dass kein Weinessig drin ist.",
     "notWhenDefining": true
@@ -2443,7 +2443,7 @@
     "context": "Any",
     "quality": "Noticeable",
     "note": "Als Topping, im Müsli, im Obstsalat oder auf dem Kuchen: ebenso saftig, aber herber und ohne Erdbeeraroma. Die Histaminliste führt Heidelbeeren als gut verträglich, Erdbeeren als zu meiden.",
-    "fixes": ["Histamine"],
+    "fixes": ["Histamine", "LtpFoods"],
     "toCanonical": "heidelbeere",
     "product": "Frisch im Sommer, sonst tiefgekühlt; zum Backen gefroren unter den Teig heben, dann färben sie ihn weniger.",
     "notWhenDefining": true
@@ -2476,7 +2476,7 @@
     "context": "Any",
     "quality": "Noticeable",
     "note": "Als Topping, im Müsli, im Obstsalat oder auf dem Kuchen: ebenso saftig, aber milder und ohne Himbeeraroma. Die Histaminliste führt Heidelbeeren als gut verträglich, Himbeeren als zu meiden.",
-    "fixes": ["Histamine"],
+    "fixes": ["Histamine", "LtpFoods"],
     "toCanonical": "heidelbeere",
     "product": "Frisch im Sommer, sonst tiefgekühlt; zum Backen gefroren unter den Teig heben, dann färben sie ihn weniger.",
     "notWhenDefining": true
