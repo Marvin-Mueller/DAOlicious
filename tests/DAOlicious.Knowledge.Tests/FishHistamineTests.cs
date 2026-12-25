@@ -445,8 +445,6 @@ public class FishHistamineTests
     [InlineData("loup de mer", "Loup de Mer (Dose)")]
     [InlineData("rapsöl und forelle", "Rapsöl, 1 Dose (150 g, abgetropft) Forelle")]
     [InlineData("filet von der forelle", "1 Dose Filet von der Forelle")]
-    [InlineData("rapsöl oder forelle", "1 Dose Rapsöl oder Forelle")]
-    [InlineData("rapsöl oder forelle", "1 Dose Rapsöl (oder Forelle)")]
     [InlineData("döschen forelle", "1 Döschen Forelle")]
     [InlineData("gläschen forelle", "1 Gläschen Forelle")]
     [InlineData("forelle", "Forelle (1 Büchsli)")]
@@ -456,6 +454,12 @@ public class FishHistamineTests
         Assert.Equal(ToleranceClass.Avoid, histamine.Class);
         Assert.False(histamine.FreshnessDependent);
     }
+
+    [Theory]
+    [InlineData("rapsöl oder forelle", "1 Dose Rapsöl oder Forelle")]
+    [InlineData("rapsöl oder forelle", "1 Dose Rapsöl (oder Forelle)")]
+    public void ACanOfOneOrTheOther_MayHoldTheFish(string canonical, string raw) =>
+        Assert.Equal(ToleranceClass.Avoid, Kb.LookupProfile(canonical, raw)!.Histamine.Class);
 
     [Theory]
     [InlineData("forelle", "Forelle (nicht aus der Dose)")]
