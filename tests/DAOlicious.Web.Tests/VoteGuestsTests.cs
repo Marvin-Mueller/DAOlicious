@@ -111,7 +111,7 @@ public sealed class VoteGuestsTests : IDisposable
         var lena = Guest("Lena", Histamine);
         var vote = Start();
         Assert.Null(Cast(vote, lena.Id, "pasta"));
-        Assert.Null(Cast(vote, _luca.Id, "shak"));
+        Assert.Null(Cast(vote, _luca.Id, "pasta"));
 
         Assert.True(_host.Remove(_invites.For(Day, MealSlot.Dinner)!, lena.Id));
 

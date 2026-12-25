@@ -9,7 +9,7 @@ namespace DAOlicious.Web.Planning;
 /// folder (ADR 0027; also in the backup and the export). At most one vote per day and meal.
 /// A vote lapses with its day, so nothing needs a background job; it stays readable for the learned
 /// taste (<see cref="Past"/>) as long as the plan of that day and goes with the next write after that,
-/// and a ballot goes with its person (<see cref="RemovePeople"/>). Holds ids and names of picks only, nothing about health.
+/// and a ballot goes with its person (<see cref="Sweep"/>). Holds ids and names of picks only, nothing about health.
 /// </summary>
 public sealed class DishVoteStore(HouseholdFolder household)
 {
@@ -136,21 +136,23 @@ public sealed class DishVoteStore(HouseholdFolder household)
     }
 
     /// <summary>
-    /// Takes the ballots of people who are gone out of every vote, past ones included: a pick must
-    /// not outlive the person it belongs to. The caller holds the household's gate when more goes with them.
+    /// Takes the ballots of everybody who is gone out of every vote, past ones included: a pick must
+    /// not outlive its person. Asks who is left instead of who went, because a guest of a past meal
+    /// also goes with any other write to the people (<see cref="ProfileStore"/>).
     /// </summary>
-    public void RemovePeople(IReadOnlyCollection<string> personIds)
+    public void Sweep(ProfileStore people)
     {
-        ArgumentNullException.ThrowIfNull(personIds);
+        ArgumentNullException.ThrowIfNull(people);
         lock (_gate)
         {
             var all = Stored();
-            if (!all.Any(v => v.Ballots.Keys.Any(personIds.Contains)))
+            var left = people.GetAll().Select(p => p.Id).ToHashSet(StringComparer.Ordinal);
+            if (all.All(v => v.Ballots.Keys.All(left.Contains)))
             {
                 return;
             }
 
-            _file.Save([.. all.Select(v => v with { Ballots = v.Ballots.Where(b => !personIds.Contains(b.Key)).ToDictionary(StringComparer.Ordinal) })]);
+            _file.Save([.. all.Select(v => v with { Ballots = v.Ballots.Where(b => left.Contains(b.Key)).ToDictionary(StringComparer.Ordinal) })]);
         }
     }
 

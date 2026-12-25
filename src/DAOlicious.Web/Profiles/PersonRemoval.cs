@@ -8,8 +8,9 @@ namespace DAOlicious.Web.Profiles;
 
 /// <summary>
 /// Deleting a person touches six stores: the person's diary goes (health data, ADR 0025) and so do the
-/// portions taken out for their taste (docs/features/split-portion.md) and their picks in votes, accounts that were this
-/// person have no person any more ("that's me" again), and the person itself goes, then their photo. All of it happens in one step under the household's gate (ADR 0027),
+/// portions taken out for their taste (docs/features/split-portion.md), accounts that were this
+/// person have no person any more ("that's me" again), and the person itself goes, then their photo
+/// and their picks in votes. All of it happens in one step under the household's gate (ADR 0027),
 /// so nobody sees a half-deleted person; the person is written last, so a crash in between
 /// leaves a person without diary rather than a diary without person.
 /// </summary>
@@ -37,7 +38,6 @@ public static class PersonRemoval
 
             diary.RemovePerson(id, now);
             picks.RemovePerson(id);
-            votes.RemovePeople([id!]);
             foreach (var account in accounts.OfHousehold(householdId).Where(a => string.Equals(a.ProfileId, id, StringComparison.Ordinal)))
             {
                 accounts.SetPerson(account.Id, null);
@@ -45,6 +45,7 @@ public static class PersonRemoval
 
             var deleted = people.Delete(id);
             photos.Sweep(people);
+            votes.Sweep(people);
             return deleted;
         }
     }

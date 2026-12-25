@@ -60,7 +60,8 @@ public sealed class GuestHost(GuestInviteStore invites, ProfileStore people, Mea
                 return false;
             }
 
-            _ = Delete(people, votes, p => p.Id == guestId && p.Guest?.InviteId == current.Id);
+            _ = people.RemoveWhere(p => p.Id == guestId && p.Guest?.InviteId == current.Id);
+            votes.Sweep(people);
             Rejoin(current with { Answers = [.. current.Answers.Where(a => a != guestId)] }, audiences.Today());
             return true;
         }
@@ -176,7 +177,7 @@ public sealed class GuestHost(GuestInviteStore invites, ProfileStore people, Mea
     }
 
     /// <summary>
-    /// Deletes guests whose meal is over (not the kept ones the host still decides on) and
+    /// Deletes guests whose meal is over (not the kept ones the host still decides on), their picks in votes and
     /// the invitations of past days. Runs at start-up and when the week plan is shown.
     /// </summary>
     public static void Sweep(GuestInviteStore invites, ProfileStore people, DishVoteStore votes, DateOnly today)
@@ -186,7 +187,8 @@ public sealed class GuestHost(GuestInviteStore invites, ProfileStore people, Mea
         ArgumentNullException.ThrowIfNull(votes);
         lock (invites.Gate)
         {
-            _ = Delete(people, votes, p => p.IsPastGuest(today));
+            _ = people.RemoveWhere(p => p.IsPastGuest(today));
+            votes.Sweep(people);
             _ = invites.RemoveWhere(i => i.Day < today);
         }
     }
@@ -203,18 +205,15 @@ public sealed class GuestHost(GuestInviteStore invites, ProfileStore people, Mea
         ArgumentNullException.ThrowIfNull(votes);
         lock (household.Gate)
         {
-            return keep
-                ? people.KeepGuest(guestId)
-                : Delete(people, votes, p => p.Id == guestId && p.Guest is not null) > 0;
-        }
-    }
+            if (keep)
+            {
+                return people.KeepGuest(guestId);
+            }
 
-    /// <summary>Deletes guests together with what they picked in votes; returns how many went. Under the household's gate.</summary>
-    private static int Delete(ProfileStore people, DishVoteStore votes, Func<PersonProfile, bool> which)
-    {
-        var gone = people.RemoveWhere(which);
-        votes.RemovePeople([.. gone.Select(p => p.Id)]);
-        return gone.Count;
+            var deleted = people.RemoveWhere(p => p.Id == guestId && p.Guest is not null).Count > 0;
+            votes.Sweep(people);
+            return deleted;
+        }
     }
 
     /// <summary>The guests of an invitation who still exist, in answer order.</summary>
