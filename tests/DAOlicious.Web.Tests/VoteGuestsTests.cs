@@ -37,7 +37,7 @@ public sealed class VoteGuestsTests : IDisposable
         _invites = new GuestInviteStore(folder.PathOf(GuestInviteStore.FileName), TimeProvider.System, folder.Gate);
         _votes = new DishVoteStore(folder);
         _audiences = AudienceTestData.Resolver(_people, groups, Evening);
-        _host = new GuestHost(_invites, _people, _plan, _audiences);
+        _host = new GuestHost(_invites, _people, _plan, _votes, _audiences);
         _guests = new VoteGuests(_invites, _host, _audiences);
         _luca = _people.Save(ProfileStore.DefaultId, "Luca", Nothing);
         _robin = _people.Save(null, "Robin", Nothing);
@@ -103,6 +103,19 @@ public sealed class VoteGuestsTests : IDisposable
         Assert.Equal(VoteEndpoints.NotCast, Cast(vote, lena.Id, "shak"));
         Assert.Null(Cast(vote, lena.Id, "pasta"));
         Assert.Equal("pasta", _votes.Find(Day, MealSlot.Dinner, Day)!.Ballots[lena.Id]);
+    }
+
+    [Fact]
+    public void AGuestWhoWithdraws_TakesTheirBallotAlong()
+    {
+        var lena = Guest("Lena", Histamine);
+        var vote = Start();
+        Assert.Null(Cast(vote, lena.Id, "pasta"));
+        Assert.Null(Cast(vote, _luca.Id, "shak"));
+
+        Assert.True(_host.Remove(_invites.For(Day, MealSlot.Dinner)!, lena.Id));
+
+        Assert.Equal([_luca.Id], _votes.Find(Day, MealSlot.Dinner, Day)!.Ballots.Keys);
     }
 
     [Fact]

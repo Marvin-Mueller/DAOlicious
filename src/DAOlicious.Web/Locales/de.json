@@ -2653,7 +2653,7 @@
   "Privacy.Legal.Claude.Title": "Claude in den USA",
   "Privacy.Legal.Claude": "Anthropic liest Importe und Fotos und entwirft Rezepte danach, was nicht hineindarf, im Auftrag der App in den USA, mit einem Auftragsverarbeitungsvertrag samt Standardvertragsklauseln. Was ankommt, löscht Anthropic standardmäßig innerhalb von 30 Tagen und trainiert damit keine Modelle.",
   "Privacy.Legal.Retention.Title": "Wie lange",
-  "Privacy.Legal.Retention": "Tagebucheinträge älter als zwei Jahre und vergangene Tage im Wochenplan älter als zwei Monate fallen bei der nächsten Änderung weg, Import-Entwürfe nach drei Tagen, gescannte Fotos nach einem Tag. Gelöschte Rezepte gehen nach 7 Tagen, Gäste am Tag nach dem Essen oder bis zu 7 Tage später, solange du entscheidest, ob du sie behältst. Alles andere bleibt, bis du es löschst; die Sicherungen folgen etwa 14 Tage später.",
+  "Privacy.Legal.Retention": "Tagebucheinträge älter als zwei Jahre und vergangene Tage im Wochenplan samt Abstimmungen älter als zwei Monate fallen bei der nächsten Änderung weg, Import-Entwürfe nach drei Tagen, gescannte Fotos nach einem Tag. Gelöschte Rezepte gehen nach 7 Tagen, Gäste am Tag nach dem Essen oder bis zu 7 Tage später, solange du entscheidest, ob du sie behältst. Alles andere bleibt, bis du es löschst; die Sicherungen folgen etwa 14 Tage später.",
   "Privacy.Legal.Rights.Title": "Deine Rechte",
   "Privacy.Legal.Rights": "Du kannst deine Daten ansehen, herunterladen, korrigieren und löschen, hier und in den Einstellungen; für alles andere schreib über Feedback. Wenn du findest, dass mit deinen Daten falsch umgegangen wird, kannst du dich bei der Datenschutzbehörde beschweren: in der Schweiz beim EDÖB, in der EU bei der deines Landes.",
   "Privacy.Export": "Mitnehmen",

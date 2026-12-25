@@ -41,7 +41,8 @@ it ends and how a tie is broken, all without a new tab, a second plan or a backg
    categories, not planned in this or last week, no shared main ingredient with the day
    before or after) and fills up with Yellow recipes only when fewer than three Green ones
    ("Mit Anpassung" before "Ungeprüft", ADR 0074)
-   are left. Never Red. Among equally good dishes each person's learned taste gets a
+   are left. Never Red. Main dishes come before soups and salads; only a dish somebody
+   probably dislikes comes after all others. Among equally good dishes each person's learned taste gets a
    candidate in turn and the last one is something new
    ([learned taste](../plans/learned-taste.md)). The person who
    started the vote (anyone, when it was started without accounts) can swap any candidate
@@ -75,7 +76,9 @@ it ends and how a tie is broken, all without a new tab, a second plan or a backg
    `{ id, day, meal, partyKey, candidates: [recipeId], ballots: { personId: recipeId },
    startedBy (account id or null), startedAt, endedAt, winner }`. A vote counts
    on its day only; past ones stay as long as the plan of that day (62 days) and only teach the
-   app what each person likes ([learned taste](../plans/learned-taste.md)); nothing about health. Part of backup and export like the other
+   app what each person likes ([learned taste](../plans/learned-taste.md)); nothing about health.
+   A ballot goes with its person: when a guest withdraws or is deleted after the meal, or a person
+   is deleted, their picks leave every vote in the same step. Part of backup and export like the other
    household files. `meal-plan.json` keeps its shape (several places read it).
 7. **No live updates, no push.** Other phones see the current state when they open or
    refresh the recipe list. Under the ballot, "Link teilen" sends the recipe

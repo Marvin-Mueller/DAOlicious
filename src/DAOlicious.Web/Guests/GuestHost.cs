@@ -1,5 +1,6 @@
 using DAOlicious.Data;
 using DAOlicious.Domain;
+using DAOlicious.Web.Household;
 using DAOlicious.Web.Planning;
 using DAOlicious.Web.Profiles;
 
@@ -11,7 +12,7 @@ namespace DAOlicious.Web.Guests;
 /// when the last guest is gone. Invitations, people and the plan change in one step under the
 /// household's gate (ADR 0027), so nobody sees a guest without the party or the other way round.
 /// </summary>
-public sealed class GuestHost(GuestInviteStore invites, ProfileStore people, MealPlanStore plan, AudienceResolver audiences)
+public sealed class GuestHost(GuestInviteStore invites, ProfileStore people, MealPlanStore plan, DishVoteStore votes, AudienceResolver audiences)
 {
     /// <summary>Saves a new answer or changes one (same device). Null when the link is closed or full, or the meal is over.</summary>
     /// <param name="invite">The invitation behind the link.</param>
@@ -59,7 +60,7 @@ public sealed class GuestHost(GuestInviteStore invites, ProfileStore people, Mea
                 return false;
             }
 
-            _ = people.RemoveWhere(p => p.Id == guestId && p.Guest?.InviteId == current.Id);
+            _ = Delete(people, votes, p => p.Id == guestId && p.Guest?.InviteId == current.Id);
             Rejoin(current with { Answers = [.. current.Answers.Where(a => a != guestId)] }, audiences.Today());
             return true;
         }
@@ -178,13 +179,14 @@ public sealed class GuestHost(GuestInviteStore invites, ProfileStore people, Mea
     /// Deletes guests whose meal is over (not the kept ones the host still decides on) and
     /// the invitations of past days. Runs at start-up and when the week plan is shown.
     /// </summary>
-    public static void Sweep(GuestInviteStore invites, ProfileStore people, DateOnly today)
+    public static void Sweep(GuestInviteStore invites, ProfileStore people, DishVoteStore votes, DateOnly today)
     {
         ArgumentNullException.ThrowIfNull(invites);
         ArgumentNullException.ThrowIfNull(people);
+        ArgumentNullException.ThrowIfNull(votes);
         lock (invites.Gate)
         {
-            _ = people.RemoveWhere(p => p.IsPastGuest(today));
+            _ = Delete(people, votes, p => p.IsPastGuest(today));
             _ = invites.RemoveWhere(i => i.Day < today);
         }
     }
@@ -194,12 +196,25 @@ public sealed class GuestHost(GuestInviteStore invites, ProfileStore people, Mea
     /// <paramref name="keep"/> turns them into a household person, otherwise they are deleted.
     /// Never touches a household person. Returns false when nothing changed.
     /// </summary>
-    public static bool Decide(ProfileStore people, string? guestId, bool keep)
+    public static bool Decide(HouseholdFolder household, ProfileStore people, DishVoteStore votes, string? guestId, bool keep)
     {
+        ArgumentNullException.ThrowIfNull(household);
         ArgumentNullException.ThrowIfNull(people);
-        return keep
-            ? people.KeepGuest(guestId)
-            : people.RemoveWhere(p => p.Id == guestId && p.Guest is not null).Count > 0;
+        ArgumentNullException.ThrowIfNull(votes);
+        lock (household.Gate)
+        {
+            return keep
+                ? people.KeepGuest(guestId)
+                : Delete(people, votes, p => p.Id == guestId && p.Guest is not null) > 0;
+        }
+    }
+
+    /// <summary>Deletes guests together with what they picked in votes; returns how many went. Under the household's gate.</summary>
+    private static int Delete(ProfileStore people, DishVoteStore votes, Func<PersonProfile, bool> which)
+    {
+        var gone = people.RemoveWhere(which);
+        votes.RemovePeople([.. gone.Select(p => p.Id)]);
+        return gone.Count;
     }
 
     /// <summary>The guests of an invitation who still exist, in answer order.</summary>

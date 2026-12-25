@@ -28,7 +28,7 @@ public static class StartupCleanup
         var today = app.Services.GetRequiredService<AudienceResolver>().Today();
         foreach (var household in app.Services.GetRequiredService<HouseholdRegistry>().Kept)
         {
-            GuestHost.Sweep(household.GuestInvites, household.People, today);
+            GuestHost.Sweep(household.GuestInvites, household.People, household.Votes, today);
             household.HostGuides.Sweep(today);
             household.Drafts.SweepHostLists();
         }

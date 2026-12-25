@@ -2653,7 +2653,7 @@
   "Privacy.Legal.Claude.Title": "Claude en EE. UU.",
   "Privacy.Legal.Claude": "Anthropic lee las importaciones y las fotos y crea recetas según lo que no pueden llevar, por encargo de la app en EE. UU., con un contrato de encargo de tratamiento con cláusulas contractuales tipo. Por defecto borra lo que recibe en 30 días y no entrena sus modelos con ello.",
   "Privacy.Legal.Retention.Title": "Cuánto tiempo",
-  "Privacy.Legal.Retention": "Las entradas del diario de más de dos años y los días pasados del plan semanal de más de dos meses se quitan con el siguiente cambio; los borradores de importación, a los tres días, y las fotos escaneadas, al día. Las recetas borradas se van a los 7 días y los invitados el día después de la comida, o hasta 7 días después mientras decides si los guardas. Todo lo demás se queda hasta que lo borres; las copias de seguridad lo siguen unos 14 días después.",
+  "Privacy.Legal.Retention": "Las entradas del diario de más de dos años y los días pasados del plan semanal, con sus votaciones, de más de dos meses se quitan con el siguiente cambio; los borradores de importación, a los tres días, y las fotos escaneadas, al día. Las recetas borradas se van a los 7 días y los invitados el día después de la comida, o hasta 7 días después mientras decides si los guardas. Todo lo demás se queda hasta que lo borres; las copias de seguridad lo siguen unos 14 días después.",
   "Privacy.Legal.Rights.Title": "Tus derechos",
   "Privacy.Legal.Rights": "Puedes ver, descargar, corregir y borrar tus datos, aquí y en los ajustes; para lo demás, escribe por feedback. Si crees que tus datos se tratan mal, puedes reclamar ante la autoridad de protección de datos: en Suiza el FDPIC, en la UE la de tu país.",
   "Privacy.Export": "Llévatelo",

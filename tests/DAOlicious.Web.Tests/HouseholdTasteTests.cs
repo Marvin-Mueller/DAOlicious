@@ -14,6 +14,7 @@ public sealed class HouseholdTasteTests : IDisposable
     private static readonly DateOnly Today = new(2026, 12, 9);
     private static readonly TasteDish Pasta = new("pasta", ["nudel"], ["nudel"], []);
     private readonly TestDataDir _dir = new("dao-taste-");
+    private readonly ProfileStore _people;
     private readonly MealPlanStore _plan;
     private readonly DishVoteStore _votes;
     private readonly AudienceResolver _audiences;
@@ -23,12 +24,12 @@ public sealed class HouseholdTasteTests : IDisposable
     public HouseholdTasteTests()
     {
         var folder = new HouseholdFolder(_dir);
-        var people = new ProfileStore(Path.Combine(_dir, "profiles.json"));
-        _luca = people.Save(ProfileStore.DefaultId, "Luca", IntoleranceSettings.Default);
-        _robin = people.Save(null, "Robin", IntoleranceSettings.Default);
+        _people = new ProfileStore(Path.Combine(_dir, "profiles.json"));
+        _luca = _people.Save(ProfileStore.DefaultId, "Luca", IntoleranceSettings.Default);
+        _robin = _people.Save(null, "Robin", IntoleranceSettings.Default);
         _plan = new MealPlanStore(folder);
         _votes = new DishVoteStore(folder);
-        _audiences = AudienceTestData.Resolver(people, new GroupStore(Path.Combine(_dir, "groups.json")), new(2026, 12, 9, 12, 0, 0, TimeSpan.Zero));
+        _audiences = AudienceTestData.Resolver(_people, new GroupStore(Path.Combine(_dir, "groups.json")), new(2026, 12, 9, 12, 0, 0, TimeSpan.Zero));
     }
 
     public void Dispose() => _dir.Dispose();
@@ -66,6 +67,19 @@ public sealed class HouseholdTasteTests : IDisposable
         Plan(-2, _luca.Id);
         Plan(2, _luca.Id);
         _plan.SetLeftovers(_plan.GetAll().Single(m => m.Day == Today.AddDays(-2)).Id, leftovers: true, Today);
+
+        Assert.Equal(0, Taste().Score(_luca.Id, Pasta));
+    }
+
+    [Fact]
+    public void AMealOfSomebodyWhoIsGone_SaysNothingAboutTheOthers()
+    {
+        foreach (var day in (int[])[-40, -30, -20, -10])
+        {
+            Plan(day, _robin.Id);
+        }
+
+        Assert.True(_people.Delete(_robin.Id));
 
         Assert.Equal(0, Taste().Score(_luca.Id, Pasta));
     }

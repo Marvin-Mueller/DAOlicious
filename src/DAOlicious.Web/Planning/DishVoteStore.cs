@@ -8,7 +8,8 @@ namespace DAOlicious.Web.Planning;
 /// Votes on tonight's dish (docs/features/dish-vote.md, decision 6) in <c>dish-votes.json</c> in the household
 /// folder (ADR 0027; also in the backup and the export). At most one vote per day and meal.
 /// A vote lapses with its day, so nothing needs a background job; it stays readable for the learned
-/// taste (<see cref="Past"/>) as long as the plan of that day and goes with the next write after that. Holds ids and names of picks only, nothing about health.
+/// taste (<see cref="Past"/>) as long as the plan of that day and goes with the next write after that,
+/// and a ballot goes with its person (<see cref="RemovePeople"/>). Holds ids and names of picks only, nothing about health.
 /// </summary>
 public sealed class DishVoteStore(HouseholdFolder household)
 {
@@ -134,6 +135,25 @@ public sealed class DishVoteStore(HouseholdFolder household)
         return result;
     }
 
+    /// <summary>
+    /// Takes the ballots of people who are gone out of every vote, past ones included: a pick must
+    /// not outlive the person it belongs to. The caller holds the household's gate when more goes with them.
+    /// </summary>
+    public void RemovePeople(IReadOnlyCollection<string> personIds)
+    {
+        ArgumentNullException.ThrowIfNull(personIds);
+        lock (_gate)
+        {
+            var all = Stored();
+            if (!all.Any(v => v.Ballots.Keys.Any(personIds.Contains)))
+            {
+                return;
+            }
+
+            _file.Save([.. all.Select(v => v with { Ballots = v.Ballots.Where(b => !personIds.Contains(b.Key)).ToDictionary(StringComparer.Ordinal) })]);
+        }
+    }
+
     private void Change(DateOnly today, Action<List<DishVote>> change)
     {
         lock (_gate)
@@ -145,9 +165,11 @@ public sealed class DishVoteStore(HouseholdFolder household)
     }
 
     private List<DishVote> Load(DateOnly today) =>
+        [.. Stored().Where(v => v.Day >= today.AddDays(-MealPlanStore.KeepDays))];
+
+    private List<DishVote> Stored() =>
         _file.Load(v => !string.IsNullOrWhiteSpace(v.Id) && v.Candidates is { Count: > 0 })
-            ?.Where(v => v.Day >= today.AddDays(-MealPlanStore.KeepDays))
-            .Select(v => v with { Ballots = v.Ballots ?? new Dictionary<string, string>(), PartyKey = v.PartyKey ?? "" })
+            ?.Select(v => v with { Ballots = v.Ballots ?? new Dictionary<string, string>(), PartyKey = v.PartyKey ?? "" })
             .ToList()
         ?? [];
 }

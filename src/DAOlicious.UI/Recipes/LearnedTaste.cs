@@ -85,7 +85,14 @@ public sealed class LearnedTaste
         var tastes = people.Select(p => Of(p, parts, extras, eaten, ballots)).ToList();
 
         var ids = people.Select(p => p.Id).ToHashSet(StringComparer.Ordinal);
-        HashSet<string> known = [with(StringComparer.Ordinal), .. tastes.SelectMany(t => t.Dishes.Keys), .. eaten.Where(e => e.People.Any(ids.Contains)).Select(e => e.RecipeId)];
+        // "Tolerated it" says nothing about taste, but it does say they have had the dish.
+        HashSet<string> known =
+        [
+            with(StringComparer.Ordinal),
+            .. tastes.SelectMany(t => t.Dishes.Keys),
+            .. eaten.Where(e => e.People.Any(ids.Contains)).Select(e => e.RecipeId),
+            .. extras.Values.Where(e => e.Tried?.Any(t => ids.Contains(t.PersonId)) == true).Select(e => e.RecipeId),
+        ];
         HashSet<string> notTolerated = [with(StringComparer.Ordinal), .. extras.Values.Where(e => ids.Any(id => NotTolerated(e, id))).Select(e => e.RecipeId)];
         return new LearnedTaste(tastes, known, notTolerated, dishesWith, parts.Count);
     }
@@ -108,7 +115,7 @@ public sealed class LearnedTaste
             return own.Value;
         }
 
-        if ((taste.Person.Dislikes ?? []).Any(word => dish.Names.Any(name => TasteRule.Matches(word, name))))
+        if (dish.IsDislikedBy(taste.Person))
         {
             return -1;
         }

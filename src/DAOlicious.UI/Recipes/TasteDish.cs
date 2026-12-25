@@ -8,18 +8,23 @@ namespace DAOlicious.Web.Recipes;
 /// <param name="Names">Canonical ingredient names.</param>
 /// <param name="Mains">The names among them that define the dish.</param>
 /// <param name="Tags">Categories of the dish.</param>
-public sealed record TasteDish(string Id, IReadOnlyList<string> Names, IReadOnlyList<string> Mains, IReadOnlyList<string> Tags)
+/// <param name="TranslatedNames">The ingredients in the shown language, for "does not like" words typed in it; null in German.</param>
+public sealed record TasteDish(
+    string Id, IReadOnlyList<string> Names, IReadOnlyList<string> Mains, IReadOnlyList<string> Tags, IReadOnlyList<string>? TranslatedNames = null)
 {
     /// <summary>The dish of a list row, with the household's own categories.</summary>
     public static TasteDish Of(RecipeListItem recipe, RecipeExtras? extras)
     {
         ArgumentNullException.ThrowIfNull(recipe);
-        return new(recipe.Id, recipe.CanonicalNames ?? [], recipe.MainIngredients ?? [], RecipeTags.Effective(recipe.Tags, extras));
+        return new(recipe.Id, recipe.CanonicalNames ?? [], recipe.MainIngredients ?? [], RecipeTags.Effective(recipe.Tags, extras), recipe.TranslatedNames);
     }
 
     /// <summary>A dish the household does not have yet, from its rated lines.</summary>
     public static TasteDish Of(string id, IReadOnlyList<RecipeIngredientDto> lines) =>
         new(id, [.. lines.Select(l => l.CanonicalName)], [.. lines.Where(l => l.Role == nameof(StructuralRole.Defining)).Select(l => l.CanonicalName)], []);
+
+    /// <summary>Whether something in the dish is on the person's "does not like" list, in any language it was typed in.</summary>
+    internal bool IsDislikedBy(PersonProfile person) => TasteRule.Find([person], Names, TranslatedNames).Count > 0;
 
     /// <summary>
     /// What the dish is made of, each with its weight inside the dish: a defining ingredient says

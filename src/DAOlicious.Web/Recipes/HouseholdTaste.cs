@@ -53,7 +53,7 @@ public sealed partial class HouseholdTaste(
         {
             return parties.TryGetValue(key, out var known)
                 ? known
-                : parties[key] = [.. audiences.Resolve(key).People.Select(p => p.Id)];
+                : parties[key] = [.. audiences.Named(key).Select(p => p.Id)];
         }
     }
 }

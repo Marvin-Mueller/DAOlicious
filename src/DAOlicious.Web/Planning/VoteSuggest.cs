@@ -51,11 +51,13 @@ public static class VoteSuggest
             var pool = WeekFill.Ranked(evaluated, order, extras, recent, seed);
             while (picks.Count < Count && pool.Count > 0)
             {
-                // Nothing somebody dislikes while there is something else, then varied ones, then to somebody's taste.
+                // Nothing somebody dislikes while there is something else, even if that is a soup: a vote has only
+                // three places. Then varied ones, then main dishes, and only among those to somebody's taste.
                 var next = pool
                     .Select(c => (Candidate: c, Step: Step(c.Recipe)))
                     .OrderBy(c => c.Step == TasteStep.Disliked)
                     .ThenBy(c => c.Candidate.Mains.Overlaps(taken))
+                    .ThenBy(c => c.Candidate.Rank)
                     .ThenBy(c => c.Step)
                     .First().Candidate;
                 _ = pool.Remove(next);

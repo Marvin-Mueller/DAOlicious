@@ -41,27 +41,10 @@ public sealed record PartySelection(
         // Visitors and guests of one meal (docs/features/guests.md) count only where they are named:
         // "everyone" and the fallbacks mean the household's own people.
         var household = PersonProfile.Everyone(people);
-        var tokens = (key ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        var tokens = Tokens(key);
         var chosenGroup = tokens.Length == 1 ? groups.FirstOrDefault(g => g.Id == tokens[0]) : null;
 
-        var selectedIds = new HashSet<string>(StringComparer.Ordinal);
-        foreach (var token in tokens)
-        {
-            if (token == AllKey)
-            {
-                selectedIds.UnionWith(household.Select(p => p.Id));
-            }
-            else if (groups.FirstOrDefault(g => g.Id == token) is { } group)
-            {
-                selectedIds.UnionWith(group.MemberIds);
-            }
-            else
-            {
-                _ = selectedIds.Add(token);
-            }
-        }
-
-        var selected = people.Where(p => selectedIds.Contains(p.Id)).ToList();
+        var selected = Named(tokens, people, household, groups);
         var me = people.FirstOrDefault(p => p.Id == ownPersonId);
         if (selected.Count == 0
             && CookingGroup.Household(groups, people) is { } fallback
@@ -84,6 +67,47 @@ public sealed record PartySelection(
         }
 
         return Build(selected, people, household, groups, chosenGroup, tokens);
+    }
+
+    /// <summary>
+    /// Only the people a key names, without the fallbacks of <see cref="Resolve"/>: nobody when
+    /// the person or group no longer exists. For looking back, where a fallback would say that
+    /// somebody ate what they did not.
+    /// </summary>
+    /// <param name="key">A stored selection key.</param>
+    /// <param name="people">Everyone in display order.</param>
+    /// <param name="groups">The saved groups.</param>
+    public static IReadOnlyList<PersonProfile> Named(string? key, IReadOnlyList<PersonProfile> people, IReadOnlyList<CookingGroup> groups)
+    {
+        ArgumentNullException.ThrowIfNull(people);
+        ArgumentNullException.ThrowIfNull(groups);
+        return Named(Tokens(key), people, PersonProfile.Everyone(people), groups);
+    }
+
+    private static string[] Tokens(string? key) =>
+        (key ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+
+    private static List<PersonProfile> Named(
+        string[] tokens, IReadOnlyList<PersonProfile> people, IReadOnlyList<PersonProfile> household, IReadOnlyList<CookingGroup> groups)
+    {
+        var ids = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var token in tokens)
+        {
+            if (token == AllKey)
+            {
+                ids.UnionWith(household.Select(p => p.Id));
+            }
+            else if (groups.FirstOrDefault(g => g.Id == token) is { } group)
+            {
+                ids.UnionWith(group.MemberIds);
+            }
+            else
+            {
+                _ = ids.Add(token);
+            }
+        }
+
+        return [.. people.Where(p => ids.Contains(p.Id))];
     }
 
     /// <summary>Key after tapping a person: adds or removes them, never empties the selection.</summary>

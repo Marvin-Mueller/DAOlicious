@@ -1,5 +1,6 @@
 using DAOlicious.Data;
 using DAOlicious.Web.Accounts;
+using DAOlicious.Web.Household;
 using DAOlicious.Web.Localization;
 using DAOlicious.Web.Planning;
 using DAOlicious.Web.Profiles;
@@ -109,9 +110,9 @@ public static class GuestEndpoints
         });
 
         // A guest of a past meal who asked to stay: the host keeps them as a person or deletes them now.
-        _ = app.MapPost("/profile/guest", (IFormCollection form, ProfileStore people) =>
+        _ = app.MapPost("/profile/guest", (IFormCollection form, HouseholdFolder household, ProfileStore people, DishVoteStore votes) =>
         {
-            _ = GuestHost.Decide(people, form["id"].ToString(), keep: form["keep"].ToString() == "1");
+            _ = GuestHost.Decide(household, people, votes, form["id"].ToString(), keep: form["keep"].ToString() == "1");
             return Results.LocalRedirect("/profile#gaeste");
         });
 

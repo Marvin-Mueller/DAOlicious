@@ -115,6 +115,15 @@ public sealed class LearnedTasteTests
     }
 
     [Fact]
+    public void ADoesNotLikeWord_CountsInTheLanguageItWasTypedIn()
+    {
+        var dish = TasteDish.Of(Row("pilz-1") with { TranslatedNames = ["onion", "mushroom"] }, null);
+
+        Assert.Equal(TasteStep.Disliked, Learn([Person(Kim, "mushrooms")]).For(dish));
+        Assert.Equal(TasteStep.Open, Learn([Person(Kim, "salmon")]).For(dish));
+    }
+
+    [Fact]
     public void OnceOnThePlan_IsNoSign_ComingBackToItIs()
     {
         static EatenDish On(int day)
@@ -160,6 +169,32 @@ public sealed class LearnedTasteTests
 
         Assert.Equal(TasteStep.Liked, taste.ForSomethingNew(Of("lachs-1")));
         Assert.Equal((TasteStep.Open, TasteStep.Open), (taste.ForSomethingNew(Of("pilz-1")), taste.ForSomethingNew(Of("huhn-1"))));
+    }
+
+    [Fact]
+    public void ADishTheyToleratedBefore_IsNothingNew()
+    {
+        var taste = Learn([Person(Kim)], [new RecipeExtras("huhn-1", Tried: [new TriedEntry(Kim, Tolerated: true, Day)])]);
+
+        Assert.Equal(TasteStep.Open, taste.ForSomethingNew(Of("huhn-1")));
+        Assert.Equal(TasteStep.Liked, taste.ForSomethingNew(Of("huhn-2")));
+    }
+
+    [Fact]
+    public void ASoup_IsNoMainDish_HoweverNewOrLiked_ButBetterThanWhatSomebodyDislikes()
+    {
+        string[] mains = ["pilz-1", "linse-1", "huhn-1", "lachs-1"];
+        var extras = mains.Select(id => Stars(id, (Kim, 3))).ToDictionary(e => e.RecipeId);
+        var soup = Row("kürbis-1") with { Tags = ["suppe"] };
+        RecipeListItem[] recipes = [.. mains.Select(id => Row(id)), soup];
+
+        var offered = VoteSuggest.For(recipes, extras, [], Day, taste: Learn([Person(Kim)], [.. extras.Values]));
+        Assert.Equal(VoteSuggest.Count, offered.Count);
+        Assert.DoesNotContain(offered, r => r.Id == soup.Id);
+
+        extras = mains.ToDictionary(id => id, id => Stars(id, (Kim, id is "pilz-1" or "linse-1" ? 3 : 1)));
+        offered = VoteSuggest.For(recipes, extras, [], Day, taste: Learn([Person(Kim)], [.. extras.Values]));
+        Assert.Equal(soup.Id, offered[2].Id);
     }
 
     [Fact]
