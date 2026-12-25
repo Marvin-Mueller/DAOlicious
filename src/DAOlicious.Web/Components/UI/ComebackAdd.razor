@@ -1,0 +1,20 @@
+@using DAOlicious.Web.Import
+@using DAOlicious.Web.Recipes
+@inject DraftReading Reading
+@inject AudienceResolver Audiences
+@* Quietly below the ways to add a recipe: name a dish you miss, without searching for it first
+   (docs/features/bring-back.md). Same conditions as ComebackOffer. *@
+@if (Reading.Enabled && LeftoverDraftRequest.AvoidOf(Audiences.Resolve(HttpContext).Settings).Count > 0)
+{
+    <details class="group group--add">
+        <summary class="group__summary"><Icon Name="plus" />@T["Comeback.Add"]</summary>
+        <GeneratedDraftForm Action="@ComebackEndpoints.StartPath" Back="/" Label="@T["Comeback.Offer"]" data-comeback-add data-close-sheet>
+            <input type="text" name="dish" class="input" required minlength="3" pattern=".*\S.*" maxlength="@ComebackDish.MaxDishLength"
+                   autocomplete="off" aria-label="@T["Comeback.Add"]" placeholder="@T["Comeback.Add.Example"]" />
+        </GeneratedDraftForm>
+    </details>
+}
+
+@code {
+    [CascadingParameter] private HttpContext? HttpContext { get; set; }
+}
