@@ -11,7 +11,7 @@ test('A step shows its picture and the amount in the sentence', async ({ page })
   await expect(step.locator('.step-picture')).toBeVisible();
   await expect(step.locator('.step-picture')).toHaveAttribute('data-scene', 'cut');
   await expect(step.locator('.step-amount')).toHaveText(/^\d+ g Kartoffeln$/);
-  await expect(step.locator('.cook-step__uses')).not.toContainText('Kartoffeln');
+  await expect(step.locator('.cook-step__uses').filter({ hasText: 'Kartoffeln' })).toHaveCount(0);
   await expectNoHorizontalScroll(page);
 
   // Picture and words never lie on top of each other.
