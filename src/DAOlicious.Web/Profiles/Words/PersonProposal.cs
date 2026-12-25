@@ -16,8 +16,16 @@ public sealed record PersonProposal(string Key, string Quote, bool Check = false
 /// <summary>What the app made of the words about a person.</summary>
 /// <param name="Proposals">The proposed settings, each once.</param>
 /// <param name="Open">The parts not, or not fully, understood, in the person's own words.</param>
-public sealed record PersonReading(IReadOnlyList<PersonProposal> Proposals, IReadOnlyList<string> Open)
+/// <param name="TracesLeft">Those of the open parts that name traces the app has no setting for.</param>
+public sealed record PersonReading(IReadOnlyList<PersonProposal> Proposals, IReadOnlyList<string> Open, IReadOnlyList<string> TracesLeft)
 {
+    /// <summary>A reading with each setting and each open part once.</summary>
+    internal static PersonReading Of(IEnumerable<PersonProposal> proposals, IEnumerable<string> open, IEnumerable<string> tracesLeft)
+    {
+        string[] traces = [.. tracesLeft.Where(t => t.Length > 0).DistinctBy(PersonVocabulary.Key)];
+        return new(Once(proposals), [.. open.Concat(traces).Where(o => o.Length > 0).DistinctBy(PersonVocabulary.Key)], traces);
+    }
+
     /// <summary>
     /// Each setting once; when it was named twice the clearer mention counts.
     /// </summary>

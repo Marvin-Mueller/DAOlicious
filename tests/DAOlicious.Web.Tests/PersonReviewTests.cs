@@ -26,6 +26,39 @@ public sealed class PersonReviewTests
     public void ADoubleName_IsNotSentEither(string text) =>
         Assert.Equal(["reagiert auf Blubber"], PersonReview.Unread(Reader, text, null));
 
+    /// <summary>However the statements are joined, the name does not come back into the text.</summary>
+    [Theory]
+    [InlineData("Luca vertr\u00E4gt N\u00FCsse nur roh. Reagiert stark darauf", "vertr\u00E4gt N\u00FCsse nur roh. Reagiert stark darauf")]
+    [InlineData("Luca vertr\u00E4gt N\u00FCsse nur roh. Luca reagiert stark darauf", "vertr\u00E4gt N\u00FCsse nur roh. reagiert stark darauf")]
+    [InlineData("Mein Sohn Luca vertr\u00E4gt Blubber nicht", "Mein Sohn vertr\u00E4gt Blubber nicht")]
+    [InlineData("Mein Sohn Luca: N\u00FCsse nur roh", "Mein Sohn: N\u00FCsse nur roh")]
+    public void TheNameOfAJoinedStatement_IsNotSent(string text, string sent) =>
+        Assert.Equal([sent], PersonReview.Unread(Reader, text, null));
+
+    [Fact]
+    public void AnotherSettingForTheSameWords_TakesNoProposalAway()
+    {
+        var milk = PersonReview.Of(Reader, "Reagiert auf Milch und Blubber", Answer(asked: true, [], [Item("lactose", "Milch")]));
+        var typed = PersonReview.Of(Reader, "Reagiert auf Meeresfr\u00FCchte und Blubber", Answer(asked: true, [], [Item("trait:Crustaceans", "Meeresfr\u00FCchte")]));
+        var card = PersonReview.Of(Reader, "", Answer(asked: false, ["Meeresfr\u00FCchte +++"], [Item("trait:Crustaceans", "Meeresfr\u00FCchte")]));
+
+        Assert.Equal(["lactose", "trait:Milk!"], Keys(milk));
+        Assert.Equal(["trait:Crustaceans", "trait:Molluscs!"], Keys(typed));
+        Assert.Equal(["trait:Crustaceans", "trait:Molluscs!"], Keys(card));
+    }
+
+    [Fact]
+    public void TracesWithoutASetting_AreListed()
+    {
+        var card = PersonReview.Of(Reader, "", Answer(asked: false, ["Kiwi ++, kleinste Mengen"], [Item("avoid_food", "Kiwi", "Kiwi", traces: true)]));
+        var unknown = PersonReview.Of(Reader, "", Answer(asked: false, [], [Item("avoid_food", "Kiwi", "Kiwi", traces: true)]));
+        var typed = PersonReview.Of(Reader, "Kiwiallergie, auch Spuren. Reagiert auf Blubber", Answer(asked: true, [], [Item("trait:Egg", "Blubber")]));
+
+        Assert.Equal(["Kiwi ++, kleinste Mengen"], card.TracesLeft);
+        Assert.Equal(["Kiwi"], unknown.Open);
+        Assert.Equal(["Kiwiallergie, auch Spuren"], typed.Open);
+    }
+
     [Fact]
     public void OneFoundFood_DoesNotSettleTheWordsNextToIt()
     {

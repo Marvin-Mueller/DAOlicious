@@ -57,6 +57,40 @@ internal enum Talk
     Limit = 12,
 }
 
+/// <summary>What a word says about whether the one in front of it is a person's name.</summary>
+internal enum NameHint
+{
+    /// <summary>A verb only a person goes with ("eats", "reacts").</summary>
+    Acts = 0,
+
+    /// <summary>A verb that needs another one ("can", "doesn't").</summary>
+    May = 1,
+
+    /// <summary>"Has": an illness, but a food "has" something, too.</summary>
+    Has = 2,
+
+    /// <summary>"Is": a food "is" something, too.</summary>
+    Is = 3,
+
+    /// <summary>Someone a name can follow ("my son Luca").</summary>
+    Person = 4,
+
+    /// <summary>Whoever eats: next to such a word the one in front is the food ("Hafer verträgt sie nicht").</summary>
+    Subject = 5,
+
+    /// <summary>Said of a food only ("forbidden", "tastes").</summary>
+    OfFood = 6,
+
+    /// <summary>What stands behind it is eaten or reacted to ("reacts to", "eats no").</summary>
+    Object = 7,
+
+    /// <summary>What stands behind it does nothing itself ("auf", "with").</summary>
+    NotSubject = 8,
+
+    /// <summary>"Because of", "with": the illness behind it is a reason, not what someone is.</summary>
+    Cause = 9,
+}
+
 /// <summary>
 /// The words the app understands about a person without asking anyone, from <c>person-words.json</c>:
 /// German, English and Spanish together, because an allergy card comes in any language. Words are
@@ -78,6 +112,7 @@ internal sealed partial class PersonVocabulary
     private readonly HashSet<string> _leans;
     private readonly HashSet<string> _denies;
     private readonly HashSet<string> _illnesses;
+    private readonly Dictionary<string, HashSet<string>> _nameHints;
     private readonly Dictionary<string, string> _german;
     private readonly string[] _allergyEnds;
     private readonly string[] _freeEnds;
@@ -126,6 +161,7 @@ internal sealed partial class PersonVocabulary
         _leans = [.. dto.Talk["leans"].Select(Key)];
         _denies = [.. dto.Talk["denies"].Select(Key)];
         _illnesses = [.. dto.Talk["illness"].Select(Key)];
+        _nameHints = dto.Name.ToDictionary(n => n.Key, n => n.Value.Select(Key).ToHashSet(StringComparer.Ordinal), StringComparer.OrdinalIgnoreCase);
         _german = dto.German.SelectMany(g => g.Other.Select(o => (Word: Key(o), g.De))).ToDictionary(g => g.Word, g => g.De, StringComparer.Ordinal);
         _allergyEnds = [.. dto.Endings["allergy"].Select(Key).OrderByDescending(e => e.Length)];
         _freeEnds = [.. dto.Endings["free"].Select(Key).OrderByDescending(e => e.Length)];
@@ -154,6 +190,9 @@ internal sealed partial class PersonVocabulary
 
     /// <summary>Whether a "not" stands in front of its verb ("doesn't eat", "no come"), so a name can stand in front of it.</summary>
     public bool Denies(string key) => _denies.Contains(key);
+
+    /// <summary>Whether the word is a hint of this kind about the one in front of it.</summary>
+    public bool Hints(NameHint hint, string key) => _nameHints[hint.ToString()].Contains(key);
 
     /// <summary>Whether the word names an illness ("coeliac"), so whoever has it says so with any verb.</summary>
     public bool IsIllness(string key) => _illnesses.Contains(key);
@@ -235,6 +274,7 @@ internal sealed partial class PersonVocabulary
         List<GermanDto> German,
         List<FoodDto> Foods,
         Dictionary<string, List<string>> Talk,
+        Dictionary<string, List<string>> Name,
         Dictionary<string, List<string>> Endings);
 
     private sealed record AmbiguousDto(List<string> Words, List<string> Allergy, List<string> Otherwise, bool ClearAsAllergy);

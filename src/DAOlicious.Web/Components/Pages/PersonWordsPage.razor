@@ -11,12 +11,12 @@
 @* What the app understood about a person (docs/features/person-in-own-words.md): one switch per setting
    with the words it comes from. Nothing counts before "save", and what was not understood is listed. *@
 <HeadContent><link rel="stylesheet" href="@Assets["css/pages/person-words.css"]" /></HeadContent>
-<PageTitle>@T["Page.Title", T["People.Words.Title"]]</PageTitle>
+<PageTitle>@T["Page.Title", Title]</PageTitle>
 
 <div class="narrow">
 <a href="@_start" class="back-link"><Icon Name="chevron-left" />@(_words?.PersonId is null ? T["People.Add"] : _words.Name)</a>
 <header class="page-header">
-    <h1 class="page-title">@T["People.Words.Title"]</h1>
+    <h1 class="page-title">@Title</h1>
     @if (!_running && _reading.Proposals.Count > 0)
     {
         <p class="page-subtitle">@T["People.Words.Subtitle"]</p>
@@ -25,15 +25,13 @@
 
 @if (_words is null)
 {
-    <EmptyState Title="@T["People.Words.Gone"]" IconName="info">
-        <Actions><a href="@_start" class="btn btn--primary">@T["People.Add"]</a></Actions>
-    </EmptyState>
+    <a href="@_start" class="btn btn--primary btn--block">@T["People.Add"]</a>
 }
 else if (_running)
 {
     <div aria-live="polite" data-autorefresh="2000">
         <LoadingShape Shape="rows" />
-        <p class="hint">@T["People.Words.Reading"]</p>
+        <p class="visually-hidden">@T["People.Words.Reading"]</p>
     </div>
 }
 else
@@ -48,10 +46,6 @@ else
     }
     @if (_reading is { Proposals.Count: 0, Open.Count: 0 })
     {
-        @if (_failed is null && Problem is null)
-        {
-            <Notice Kind="info">@T["People.Words.Nothing"]</Notice>
-        }
         <a href="@_start" class="btn btn--secondary btn--block">@T["People.Words.Back"]</a>
     }
     else
@@ -100,8 +94,11 @@ else
             }
             @if (_listed.Count > 0)
             {
-                <section class="person-words__open" aria-labelledby="person-words-open">
-                    <h2 id="person-words-open">@(_unread.Count > 0 ? T["People.Words.Open"] : T["People.Words.Left"])</h2>
+                <section class="person-words__open" aria-label="@OpenTitle">
+                    @if (_reading.Proposals.Count > 0)
+                    {
+                        <h2>@OpenTitle</h2>
+                    }
                     <ul class="list">
                         @foreach (var part in _listed)
                         {
@@ -152,13 +149,25 @@ else
     [SupplyParameterFromQuery(Name = PersonWordsEndpoints.ProblemParam)] private string? Problem { get; set; }
 
     private PersonWords? _words;
-    private PersonReading _reading = new([], []);
+    private PersonReading _reading = new([], [], []);
     private IReadOnlyList<string> _unread = [];
     private IReadOnlyList<string> _listed = [];
     private HashSet<string> _new = [];
     private bool _running;
     private string? _failed;
     private string _start = "";
+
+    private string OpenTitle => _unread.Count > 0 ? T["People.Words.Open"] : T["People.Words.Left"];
+
+    /// <summary>What the page shows. It asks "is that right?" only when there is something to confirm.</summary>
+    private string Title => (_words, _running, _reading) switch
+    {
+        (null, _, _) => T["People.Words.Gone"],
+        (_, true, _) => T["People.Words.Reading"],
+        (_, _, { Proposals.Count: > 0 }) => T["People.Words.Title"],
+        (_, _, { Open.Count: > 0 }) => OpenTitle,
+        _ => T["People.Words.Nothing"],
+    };
 
     protected override void OnParametersSet()
     {
@@ -189,7 +198,7 @@ else
         _reading = PersonReview.Of(reader, _words.Text, answer);
         _unread = PersonReview.Unread(reader, _words.Text, answer);
         // The list names what would be sent. Once that is done, a doubtful row says its statement itself.
-        _listed = _unread.Count > 0 ? _reading.Open : [.. _reading.Open.Where(o => !_reading.Proposals.Any(p => p.Check && Source(p) == T["People.Words.Quote", o]))];
+        _listed = _unread.Count > 0 ? _reading.Open : [.. _reading.Open.Where(o => _reading.TracesLeft.Contains(o) || !_reading.Proposals.Any(p => p.Check && Source(p) == T["People.Words.Quote", o]))];
         if (JobId is not null && answer is not null)
         {
             _new = [.. _reading.Proposals.Select(p => p.Key).Except(reader.Read(_words.Text).Proposals.Select(p => p.Key), StringComparer.OrdinalIgnoreCase)];

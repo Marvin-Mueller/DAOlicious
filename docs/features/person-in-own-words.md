@@ -20,7 +20,7 @@ missed or misread allergy is dangerous, so what is understood is only ever a pro
    the words it comes from. Doubtful ones say "Bitte prüfen". What was not understood is listed.
    Nothing is stored before the person confirms, and everything switched off is no answer.
 4. **Claude reads the rest, only when asked.** Under the open sentences a button sends exactly
-   these sentences, without the name they start with. A photo can only be read this way; the
+   these sentences, without the name they start with where it can only be one (below). A photo can only be read this way; the
    line beside the button says so before it is taken. One call in a background job
    (`ImportJobKind.ReadPerson`, `person_words.py`), at most 20 a day per household. Without
    `ANTHROPIC_API_KEY` both buttons are hidden.
@@ -47,7 +47,18 @@ missed or misread allergy is dangerous, so what is understood is only ever a pro
 - **A dislike never hides an allergen.** "Like" can mean "such as" ("can't eat nuts like almonds"), so
   next to a word for eating or avoiding the allergen itself is proposed. So it is when a reaction follows
   ("mag keine Nüsse, ist allergisch", also in the next sentence).
-- **Traces come with their food.** A confirmed "auch Spuren" also saves the food itself.
+- **A name is only a name when it cannot be a food.** It is taken out of what is listed and sent, so
+  "Hafer" in "Hafer verträgt sie nicht" must not pass for one. `PersonReader.Names.cs` wants proof: a
+  food, an illness or "auf …" behind a verb only a person goes with, or "mein Sohn" in front. Where
+  either reading is possible ("Luca verträgt Blubber nicht", "Lachs verträgt Luca nicht") the word stays
+  in the sentence: a name that is sent does less harm than a food that is lost, and the page shows the
+  exact words before the tap.
+- **Traces come with their food.** A confirmed "auch Spuren" also saves the food itself. Traces in a
+  clause or sentence of their own count for the foods before it, with "Bitte prüfen". Where the app has no
+  such setting (kiwi, lactose) the statement is listed as not taken over; it is not sent, Claude could
+  not place it either.
+- **Only the same setting covers a proposal.** When Claude reads "Meeresfrüchte" as crustaceans alone,
+  the molluscs the app read stay, with "Bitte prüfen".
 - **Nothing is dropped silently.** One found food does not settle a sentence: it stays listed until
   the answer covers every word the app did not know. Too many single foods for the list, or too many entries on a
   photo, stop with a message. After saving with open parts the person page asks to add them.

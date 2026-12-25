@@ -180,6 +180,18 @@
     "contrasts": ["aber", "but", "pero"],
     "leans": ["essen", "trinken", "vertragen", "mögen", "schmecken", "gut", "gern", "gerne", "gärn", "es", "am", "si", "eat", "eating", "drink", "tolerate", "like", "good", "well", "comer", "bien"]
   },
+  "name": {
+    "acts": ["verträgt", "vertreit", "isst", "trinkt", "mag", "vermeidet", "meidet", "reagiert", "leidet", "lebt", "ernährt", "tolerates", "eats", "drinks", "likes", "avoids", "reacts", "suffers", "tolera", "come", "bebe", "evita", "reacciona", "sufre", "padece"],
+    "may": ["kann", "darf", "can", "may", "does", "puede", "can't", "cannot", "doesn't", "don't"],
+    "has": ["hat", "het", "hät", "bekommt", "kriegt", "has", "gets", "tiene"],
+    "is": ["ist", "isch", "is", "es"],
+    "person": ["Sohn", "Tochter", "Kind", "Mann", "Frau", "Partner", "Partnerin", "Mutter", "Vater", "Mama", "Papa", "Oma", "Opa", "Bruder", "Schwester", "Freund", "Freundin", "son", "daughter", "child", "husband", "wife", "mother", "father", "mum", "dad", "friend", "hijo", "hija", "marido", "mujer", "madre", "padre", "amigo", "amiga"],
+    "subject": ["ich", "du", "er", "sie", "es", "wir", "ihr", "ihm", "ihn", "ihnen", "man", "mein", "meine", "unser", "unsere", "niemand", "keiner", "I", "he", "she", "they", "we", "him", "her", "my", "our", "nobody", "yo", "él", "ella", "me", "le", "mi", "nadie"],
+    "ofFood": ["verboten", "tabu", "forbidden", "prohibido", "prohibida", "schmeckt", "schmecken", "gusta", "gustan"],
+    "object": ["auf", "gegen", "von", "an", "kein", "keine", "keinen", "kei", "keni", "to", "no", "any", "a", "al"],
+    "notSubject": ["auf", "von", "vom", "mit", "an", "bei", "in", "im", "gegen", "den", "dem", "des", "einen", "einer", "to", "of", "with", "al", "de", "del", "con"],
+    "cause": ["bei", "wegen", "con", "with"]
+  },
   "endings": {
     "allergy": ["Allergie", "Allergien", "Allergiker", "Allergikerin", "allergisch", "Intoleranz", "intolerant", "Unverträglichkeit", "Malabsorption", "Mangel"],
     "free": ["frei", "freie", "freien"]

@@ -87,8 +87,8 @@ public sealed class PersonReaderTests
     [InlineData("Vertr\u00E4gt Gluten schwer", "trait:Gluten!", "de")]
     [InlineData("Vertr\u00E4gt Milch sehr schwer", "lactose! trait:Milk!", "de")]
     [InlineData("Robin hat eine Laktoseintoleranz. Vertr\u00E4gt Gluten schwer", "lactose trait:Gluten!", "de")]
-    [InlineData("Zeitweise vertr\u00E4gt er N\u00FCsse", "trait:TreeNuts!", "de")]
-    [InlineData("Zeitweise vertr\u00E4gt er N\u00FCsse und isst Fisch", "trait:Fish! trait:TreeNuts!", "de")]
+    [InlineData("Zeitweise vertr\u00E4gt er N\u00FCsse", "trait:TreeNuts! ?", "de")]
+    [InlineData("Zeitweise vertr\u00E4gt er N\u00FCsse und isst Fisch", "trait:Fish! trait:TreeNuts! ?", "de")]
     [InlineData("Selten isst sie N\u00FCsse und vertr\u00E4gt Fisch", "trait:Fish! trait:TreeNuts! ?", "de")]
     [InlineData("Vertr\u00E4gt N\u00FCsse, reagiert aber stark", "trait:TreeNuts!", "de")]
     [InlineData("Vertr\u00E4gt N\u00FCsse, ist aber allergisch", "trait:TreeNuts!", "de")]
@@ -168,6 +168,95 @@ public sealed class PersonReaderTests
     [InlineData("Hat Z\u00F6liakie, isst Fisch und Blubber nicht", "isst Fisch und Blubber nicht")]
     public void OpenWords_KeepTheFoodTheyAreAbout(string text, string open) =>
         Assert.Equal([open], new PersonReader(Texts.For(UiLanguage.German), Kitchen).Read(text).Open);
+
+    /// <summary>
+    /// A name is taken out of what is listed and sent, so a food nobody knows must not pass for one: in
+    /// doubt the word stays, and with it the food.
+    /// </summary>
+    [Theory]
+    [InlineData("Hafer vertr\u00E4gt sie nicht, N\u00FCsse und Eier auch nicht", "de")]
+    [InlineData("Hafer ist tabu, N\u00FCsse auch", "de")]
+    [InlineData("Hafer ist wegen Z\u00F6liakie tabu", "de")]
+    [InlineData("Hafer ist bei Nussallergie gef\u00E4hrlich", "de")]
+    [InlineData("Hafer ist mit N\u00FCssen nicht gut", "de")]
+    [InlineData("Hafer hat Gluten", "de")]
+    [InlineData("Hafer bekommt ihm nicht", "de")]
+    [InlineData("Hafer schmeckt ihr nicht, N\u00FCsse auch nicht", "de")]
+    [InlineData("Hafer vertr\u00E4gt sich nicht mit Milch", "de")]
+    [InlineData("Hafer vertr\u00E4gt mein Sohn nicht", "de")]
+    [InlineData("Hafer vertr\u00E4gt das Kind mit Z\u00F6liakie nicht", "de")]
+    [InlineData("Hafer vertr\u00E4gt Luca nicht", "de")]
+    [InlineData("Hafer vertr\u00E4gt Luca mit Nussallergie nicht", "de")]
+    [InlineData("Hafer hat eine Allergie ausgel\u00F6st", "de")]
+    [InlineData("Hafer darf nicht sein", "de")]
+    [InlineData("Auf Hafer reagiert er stark", "de")]
+    [InlineData("Auf Hafer reagiert Luca stark", "de")]
+    [InlineData("Hafer: allergisch", "de")]
+    [InlineData("Hafer: kein Problem", "de")]
+    [InlineData("Hafer: verboten bei Nussallergie", "de")]
+    [InlineData("Kind: Hafer verboten, N\u00FCsse auch", "de")]
+    [InlineData("Hafer is forbidden", "en")]
+    [InlineData("Hafer may contain nuts", "en")]
+    [InlineData("Hafer she can't eat", "en")]
+    [InlineData("Hafer has nuts", "en")]
+    [InlineData("Hafer: allergic", "en")]
+    [InlineData("Hafer is forbidden, nuts too", "en")]
+    [InlineData("Hafer no tolera ella, nueces tampoco", "es")]
+    [InlineData("Hafer es peligroso, nueces tambi\u00E9n", "es")]
+    [InlineData("Hafer: prohibido", "es")]
+    public void AnUnknownFoodInFront_IsNoName(string text, string language)
+    {
+        var reader = new PersonReader(Texts.For(UiLanguage.Find(language)!), Kitchen);
+        Assert.All(reader.Statements(text), s => Assert.Null(s.Name));
+        Assert.Contains(reader.Read(text).Open, o => o.Contains("Hafer", StringComparison.Ordinal));
+    }
+
+    [Theory]
+    [InlineData("Luca vertr\u00E4gt N\u00FCsse nicht", "Luca", "de")]
+    [InlineData("Luca hat eine schwere Nussallergie", "Luca", "de")]
+    [InlineData("Luca ist allergisch auf Blubber", "Luca", "de")]
+    [InlineData("Luca ist Veganer", "Luca", "de")]
+    [InlineData("Luca darf keine N\u00FCsse", "Luca", "de")]
+    [InlineData("Luca: N\u00FCsse, Milch", "Luca", "de")]
+    [InlineData("Luca vertr\u00E4gt keinen Blubber", "Luca", "de")]
+    [InlineData("Luca vertr\u00E4gt leider keine N\u00FCsse", "Luca", "de")]
+    [InlineData("Unser Sohn Luca vertr\u00E4gt Blubber nicht", "Luca", "de")]
+    [InlineData("Luca is severely allergic to nuts", "Luca", "en")]
+    [InlineData("Luca doesn't tolerate eggs", "Luca", "en")]
+    [InlineData("My daughter Anna Lena can't eat nuts", "Anna Lena", "en")]
+    [InlineData("Luca no tolera la leche", "Luca", "es")]
+    [InlineData("Luca es cel\u00EDaco", "Luca", "es")]
+    public void WhoeverIsSaidToHaveOrEatSomething_IsTheName(string text, string name, string language) =>
+        Assert.Equal(name, new PersonReader(Texts.For(UiLanguage.Find(language)!), Kitchen).Statements(text)[0].Name);
+
+    /// <summary>Traces matter most for severe allergies: named apart from the food they are still proposed, to be checked.</summary>
+    [Theory]
+    [InlineData("Nussallergie, reagiert auch auf Spuren", "traces:TreeNuts! trait:TreeNuts", "de")]
+    [InlineData("Nussallergie. Reagiert auch auf Spuren", "traces:TreeNuts! trait:TreeNuts", "de")]
+    [InlineData("Nussallergie. Auch Spuren", "traces:TreeNuts! trait:TreeNuts", "de")]
+    [InlineData("Vertr\u00E4gt keine N\u00FCsse. Auch Spuren sind gef\u00E4hrlich", "traces:TreeNuts! trait:TreeNuts", "de")]
+    [InlineData("Vertr\u00E4gt keine N\u00FCsse, auch keine Spuren", "traces:TreeNuts! trait:TreeNuts!", "de")]
+    [InlineData("Nussallergie, reagiert auf winzige Spuren", "traces:TreeNuts! trait:TreeNuts! ?", "de")]
+    [InlineData("Nussallergie und Eiallergie, reagiert auch auf Spuren", "traces:Egg! traces:TreeNuts! trait:Egg trait:TreeNuts", "de")]
+    [InlineData("Nussallergie. Eiallergie. Auch Spuren", "traces:Egg! traces:TreeNuts! trait:Egg trait:TreeNuts", "de")]
+    [InlineData("Nut allergy. Reacts to traces too", "traces:TreeNuts! trait:TreeNuts! ?", "en")]
+    [InlineData("Can't eat nuts, also reacts to traces", "traces:TreeNuts! trait:TreeNuts", "en")]
+    [InlineData("Alergia a las nueces. Reacciona tambi\u00E9n a trazas", "traces:TreeNuts! trait:TreeNuts", "es")]
+    public void TracesInAClauseOfTheirOwn_AreProposed(string text, string expected, string language) =>
+        Assert.Equal(expected, Read(text, UiLanguage.Find(language)));
+
+    /// <summary>No setting holds them, so the person has to see that they were not taken over. There is nothing to send, either.</summary>
+    [Theory]
+    [InlineData("Kiwiallergie, auch Spuren")]
+    [InlineData("Kiwiallergie, reagiert auch auf Spuren")]
+    [InlineData("Laktoseintoleranz, auch Spuren")]
+    public void TracesWithoutASetting_AreListed(string text)
+    {
+        var reader = new PersonReader(Texts.For(UiLanguage.German), Kitchen);
+        Assert.Equal([text], reader.Read(text).Open);
+        Assert.Equal([text], reader.Read(text).TracesLeft);
+        Assert.Empty(PersonReview.Unread(reader, text, null));
+    }
 
     /// <summary>"Vegetarian" is no allergy: whoever eats meat gets no such proposal, but sees that the words were not used.</summary>
     [Theory]

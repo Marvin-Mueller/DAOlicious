@@ -19,7 +19,7 @@ internal sealed partial class PersonReader
     /// </summary>
     private List<Part> Parts(string text)
     {
-        var all = new List<Part>();
+        var sentences = new List<List<Part>>();
         foreach (Match sentence in SentenceRegex().Matches(text))
         {
             var parts = new List<Part>();
@@ -30,6 +30,18 @@ internal sealed partial class PersonReader
                 {
                     parts[0] = PartOf(text, verb.Start, part.End);
                 }
+                else if (part.Said.OnlyTraces && (parts.Count > 0 ? parts : sentences.LastOrDefault()) is [.., { Said.NamesSomething: true } named] listed)
+                {
+                    // "Nut allergy and egg allergy. Reacts to traces, too": of any of them, so each asks to be checked.
+                    listed[^1] = named.With(part);
+                    foreach (var earlier in sentences.Append(parts).Distinct())
+                    {
+                        for (var i = 0; i < earlier.Count; i++)
+                        {
+                            earlier[i] = earlier[i] with { Traces = true, TracesNear = earlier[i].TracesNear || earlier == listed };
+                        }
+                    }
+                }
                 else if (!part.Said.NamesSomething && parts is [.., { Said.NamesSomething: true } before])
                 {
                     if (part.Said.HasNewCause)
@@ -39,12 +51,12 @@ internal sealed partial class PersonReader
                         continue;
                     }
 
-                    parts[^1] = before.With(part, text);
+                    parts[^1] = before.With(part);
                 }
                 // "Does not like nuts. Gets a rash": the next sentence may say it, too.
-                else if (part.Said is { Objects: true, Unknown.Count: 0 } && parts.Count == 0 && all is [.., { Said.NamesSomething: true } last])
+                else if (part.Said is { Objects: true, Unknown.Count: 0 } && parts.Count == 0 && sentences is [.., [.., { Said.NamesSomething: true } last] previous])
                 {
-                    all[^1] = last.With(part, text);
+                    previous[^1] = last.With(part);
                 }
                 else
                 {
@@ -53,10 +65,14 @@ internal sealed partial class PersonReader
             }
 
             ShareNot(text, parts);
-            all.AddRange(ShareText(text, parts));
+            if (parts.Count > 0)
+            {
+                sentences.Add(parts);
+            }
         }
 
-        return all;
+        // Only now every part has all its words, so no name can come back into a text.
+        return [.. sentences.SelectMany(s => ShareText(text, s))];
     }
 
     private IEnumerable<(int Start, int End)> Cuts(string sentence)
@@ -80,9 +96,18 @@ internal sealed partial class PersonReader
         return cuts.Zip(cuts.Skip(1)).Where(c => PersonVocabulary.WordRegex().IsMatch(sentence[c.First..c.Second]));
     }
 
-    private Part PartOf(string text, int start, int end) => new(start, end, Trimmed(text, start, end), Listen(Trimmed(text, start, end)));
+    [GeneratedRegex(@"\s+(?=:)|(?<=\s)\s+", RegexOptions.CultureInvariant)]
+    private static partial Regex GapRegex();
 
-    private static string Trimmed(string text, int start, int end) => text[start..end].Trim(' ', ',', '-', ':', '\n', '\r');
+    private Part PartOf(string text, int start, int end)
+    {
+        var words = Trimmed(text, start, end);
+        var said = Listen(words);
+        var at = text.IndexOf(words, start, StringComparison.Ordinal);
+        return new(start, end, "", said) { Names = said.Name is var (from, to) ? [(at + from, at + to)] : [] };
+    }
+
+    private static string Trimmed(string text, int start, int? end = null) => text[start..(end ?? text.Length)].Trim(' ', ',', '-', ':', '\n', '\r');
 
     /// <summary>"Tolerates nuts, milk and eggs badly" is one list with its "not" at the end; the last part alone holds the word.</summary>
     private void ShareNot(string text, List<Part> parts)
@@ -109,15 +134,21 @@ internal sealed partial class PersonReader
                 to++;
             }
 
-            var words = Trimmed(text, parts[from].Start, parts[to - 1].End);
-            if (parts[from].Said.Name is { } name)
+            var start = parts[from].Start;
+            var words = text[start..parts[to - 1].End];
+            foreach (var (first, end) in parts[from..to].SelectMany(p => p.Names).OrderDescending())
             {
-                words = words.Remove(words.IndexOf(name, StringComparison.Ordinal), name.Length).Trim(' ', ':');
+                words = words.Remove(first - start, end - first);
             }
 
+            words = Trimmed(GapRegex().Replace(words, ""), 0);
             for (; from < to; from++)
             {
-                yield return parts[from] with { Text = words };
+                yield return parts[from] with
+                {
+                    Text = words,
+                    Name = parts[from].Names is [var (first, end), ..] ? text[first..end] : null,
+                };
             }
         }
     }
@@ -140,10 +171,22 @@ internal sealed partial class PersonReader
     /// <summary>One statement in the text.</summary>
     /// <param name="Start">Where it starts.</param>
     /// <param name="End">Where it ends.</param>
-    /// <param name="Text">Its words.</param>
+    /// <param name="Text">Its words without a name, once all parts are known.</param>
     /// <param name="Said">What they say.</param>
     private sealed record Part(int Start, int End, string Text, Said Said)
     {
+        /// <summary>Where names of the person stand in it.</summary>
+        public IReadOnlyList<(int Start, int End)> Names { get; init; } = [];
+
+        /// <summary>The name it starts with, if any.</summary>
+        public string? Name { get; init; }
+
+        /// <summary>Whether words behind it add its traces.</summary>
+        public bool Traces { get; init; }
+
+        /// <summary>Whether they stand in the same or the next sentence, so they are surely about it.</summary>
+        public bool TracesNear { get; init; }
+
         /// <summary>Whether the "not" at the end of its list counts for it.</summary>
         public bool Denied { get; init; }
 
@@ -157,14 +200,14 @@ internal sealed partial class PersonReader
         public bool Open { get; init; }
 
         /// <summary>This part with one behind it that names nothing: "but not raw", "is allergic", "reacts badly".</summary>
-        public Part With(Part tail, string text)
+        public Part With(Part tail)
         {
             var unknown = tail.Said.Unknown.Count > 0;
             var objects = unknown || tail.Said.Objects;
             return this with
             {
                 End = tail.End,
-                Text = Trimmed(text, Start, tail.End),
+                Names = [.. Names, .. tail.Names],
                 Objected = Objected || objects,
                 Doubt = Doubt || unknown || tail.Said.Negative,
                 Open = Open || unknown,
@@ -193,7 +236,8 @@ internal sealed partial class PersonReader
 
         public bool Free { get; set; }
 
-        public string? Name { get; set; }
+        /// <summary>Where the name of the person stands.</summary>
+        public (int Start, int End)? Name { get; set; }
 
         /// <summary>Whether it names an illness.</summary>
         public bool Illness { get; set; }
@@ -229,6 +273,9 @@ internal sealed partial class PersonReader
 
         /// <summary>It names nothing but says no, or that someone is ill: it is about what stands before it.</summary>
         public bool Objects => !NamesSomething && (Negative || Has(Words.Talk.Allergy) || Has(Words.Talk.Reacts) || Has(Words.Talk.Severe));
+
+        /// <summary>"Traces, too": of what stands before it.</summary>
+        public bool OnlyTraces => !NamesSomething && Has(Words.Talk.Traces);
 
         /// <summary>"Reacts to filberts": a word nobody knows with a reaction of its own is a food of its own.</summary>
         public bool HasNewCause => Unknown.Count > 0 && (Has(Words.Talk.Reacts) || Has(Words.Talk.Allergy));

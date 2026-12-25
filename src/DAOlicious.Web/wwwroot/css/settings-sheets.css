@@ -114,4 +114,4 @@
 /* A new person in own words (docs/features/person-in-own-words.md), above the settings to choose from. */
 .person-words { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
 .person-words .field, .person-words .hint { margin: 0; }
-.person-words__or { margin-block: var(--space-8) var(--space-4); }
+#person-words-or { margin-block: var(--space-8) var(--space-4); }

@@ -10,12 +10,16 @@ namespace DAOlicious.Web.Profiles.Words;
 /// <param name="Proposals">What it names.</param>
 /// <param name="Unknown">The words nobody knows and those that limit what is said, as compared.</param>
 /// <param name="Name">The first name it starts with, if any.</param>
+/// <param name="TracesLeft">Whether it names traces of something the app has no such setting for.</param>
 internal sealed record PersonStatement(
-    string Text, bool Clear, IReadOnlyList<PersonProposal> Proposals, IReadOnlyList<string> Unknown, string? Name = null)
+    string Text, bool Clear, IReadOnlyList<PersonProposal> Proposals, IReadOnlyList<string> Unknown, string? Name = null, bool TracesLeft = false)
 {
     /// <summary>The texts of the unclear ones, each once: parts that share a verb share their text.</summary>
     internal static IReadOnlyList<string> Unclear(IEnumerable<PersonStatement> statements) =>
         [.. statements.Where(s => !s.Clear && s.Text.Length > 0).Select(s => s.Text).DistinctBy(PersonVocabulary.Key)];
+
+    /// <summary>The texts whose traces no setting can hold.</summary>
+    internal static IEnumerable<string> WithoutTraces(IEnumerable<PersonStatement> statements) => statements.Where(s => s.TracesLeft).Select(s => s.Text);
 }
 
 /// <summary>
@@ -28,9 +32,6 @@ internal sealed partial class PersonReader
 {
     /// <summary>A name the app knows for an ingredient of up to this many words.</summary>
     private const int MaxFoodWords = 3;
-
-    /// <summary>A first name of up to this many words ("Anne-Marie", "Anna Lena").</summary>
-    private const int MaxNameWords = 3;
 
     private readonly PersonVocabulary _words;
     private readonly Dictionary<string, string> _foods;
@@ -61,9 +62,8 @@ internal sealed partial class PersonReader
     public PersonReading Read(string text)
     {
         var statements = Statements(text);
-        return new PersonReading(
-            PersonReading.Once(statements.SelectMany(s => s.Proposals)),
-            PersonStatement.Unclear(statements));
+        return PersonReading.Of(
+            statements.SelectMany(s => s.Proposals), PersonStatement.Unclear(statements), PersonStatement.WithoutTraces(statements));
     }
 
     /// <summary>The statements of a text, in order.</summary>
@@ -107,6 +107,9 @@ internal sealed partial class PersonReader
         var unsure = !clear || part.Doubt;
         var doubt = unsure || spoken || (negative && said.Talk.Contains(Talk.Dislike) && !taste);
 
+        var traces = said.Talk.Contains(Talk.Traces) || part.Traces;
+        var surely = said.Talk.Contains(Talk.Traces) || part.TracesNear;
+        var tracesLeft = surely && said.Leads.Count > 0;
         var proposals = new List<PersonProposal>();
         foreach (var (term, quote) in said.Named.Where(n => !(eatsMeat && IsOnlyADietWithout(n.Term))))
         {
@@ -115,14 +118,17 @@ internal sealed partial class PersonReader
             proposals.AddRange(keys.Select(key => new PersonProposal(key, quote, Check: !sureTerm
                 // "Eats vegan" says it, "not vegan" does not.
                 || (key.StartsWith("diet:", StringComparison.Ordinal) ? unsure || said.Negative == term.Clear : doubt))));
-            if (said.Talk.Contains(Talk.Traces) && !taste)
+            if (traces)
             {
-                proposals.AddRange(keys.Where(MayBeInTraces).Select(k => new PersonProposal(PersonChoice.Traces + k[PersonChoice.Trait.Length..], quote, doubt)));
+                var kept = keys.Where(MayBeInTraces).Select(k => new PersonProposal(PersonChoice.Traces + k[PersonChoice.Trait.Length..], quote, doubt || part.Traces)).ToList();
+                proposals.AddRange(kept);
+                // "Vegan, no nuts, not even traces": nobody has traces of a diet.
+                tracesLeft |= kept.Count == 0 && surely && !keys.All(k => k.StartsWith("diet:", StringComparison.Ordinal));
             }
         }
 
         proposals.AddRange(said.Leads.SelectMany(l => l.Lead.Traits.Select(t => new PersonProposal(PersonChoice.Trait + t, l.Quote, Check: true, l.Lead.Why))));
-        return new PersonStatement(part.Text, clear, proposals.ConvertAll(p => p with { Statement = part.Text }), said.Unknown, said.Name);
+        return new PersonStatement(part.Text, clear, proposals.ConvertAll(p => p with { Statement = part.Text }), said.Unknown, part.Name, tracesLeft);
     }
 
     private static bool IsOnlyADietWithout(PersonTerm term) => !term.Clear && term.Keys.Any(k => k.StartsWith("diet:", StringComparison.Ordinal));
@@ -206,7 +212,7 @@ internal sealed partial class PersonReader
             return Unknown(key, said);
         }
 
-        said.Name = Quote(text, tokens, i, length);
+        said.Name = (tokens[i].Start, tokens[i + length - 1].End);
         return length;
     }
 
@@ -235,43 +241,6 @@ internal sealed partial class PersonReader
     }
 
     private PersonTerm? Named(string key) => _words.Term(key) ?? (_foods.TryGetValue(key, out var food) ? new PersonTerm([], Food: food) : null);
-
-    /// <summary>
-    /// How many words a first name takes here, 0 for none: the first words, unknown and written large, with
-    /// what the person does, has or is right behind them.
-    /// </summary>
-    private int NameLength(string text, List<Token> tokens, int i)
-    {
-        if (!tokens.Take(i).All(t => _words.TalkOf(t.Key) is Talk.Filler))
-        {
-            return 0;
-        }
-
-        for (var n = 1; n <= MaxNameWords && i + n < tokens.Count; n++)
-        {
-            var last = tokens[i + n - 1];
-            var joined = n == 1 || text[tokens[i + n - 2].End..last.Start] is " " or "-";
-            if (!joined || !char.IsUpper(text[last.Start]) || _words.TalkOf(last.Key) is not null || Named(last.Key) is not null)
-            {
-                return 0;
-            }
-
-            if (IsBeforeColon(text, last) || IsVerb(i + n) || (_words.Denies(tokens[i + n].Key) && IsVerb(i + n + 1)))
-            {
-                return n;
-            }
-        }
-
-        return 0;
-
-        bool IsVerb(int at)
-        {
-            return at < tokens.Count
-                && _words.TalkOf(tokens[at].Key) is Talk.Verb or Talk.Tolerate or Talk.Positive or Talk.Modal or Talk.Dislike or Talk.Avoid or Talk.Reacts;
-        }
-    }
-
-    private static bool IsBeforeColon(string text, Token token) => token.End < text.Length && text[token.End] == ':';
 
     private static string Join(List<Token> tokens, int from, int count) => string.Join(' ', tokens.Skip(from).Take(count).Select(t => t.Key));
 
