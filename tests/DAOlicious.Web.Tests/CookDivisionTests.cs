@@ -1,0 +1,118 @@
+using DAOlicious.Data;
+using DAOlicious.Web.Recipes;
+
+namespace DAOlicious.Web.Tests;
+
+/// <summary>How a recipe's steps are shared between two people (docs/features/cooking-together.md).</summary>
+public sealed class CookDivisionTests
+{
+    private static RecipeIngredientDto Line(string name) => new(name, name.ToUpperInvariant(), null, null, "Supporting", name);
+
+    private static CookDivision Divide(string[] steps, params string[] ingredients) =>
+        CookDivision.Of(steps, [.. ingredients.Select(Line)]);
+
+    [Theory]
+    [InlineData("Zwiebel sch\u00e4len und fein w\u00fcrfeln.", StepWorkKind.Prep)]
+    [InlineData("Oliven\u00f6l, Zitrone und Salz in einer Sch\u00fcssel verr\u00fchren.", StepWorkKind.Prep)]
+    [InlineData("Backofen auf 180 Grad vorheizen.", StepWorkKind.Preheat)]
+    [InlineData("Reichlich Wasser in einem Topf aufkochen.", StepWorkKind.Preheat)]
+    [InlineData("Salzwasser aufkochen und die Pasta kochen.", StepWorkKind.SidePot)]
+    [InlineData("Die Zwiebeln in \u00d6l and\u00fcnsten.", StepWorkKind.Main)]
+    [InlineData("Tomaten vierteln und in die Pfanne geben.", StepWorkKind.Main)]
+    [InlineData("Peel and chop the onion.", StepWorkKind.Prep)]
+    [InlineData("Preheat the oven to 180 degrees.", StepWorkKind.Preheat)]
+    [InlineData("Cook the rice according to package instructions.", StepWorkKind.SidePot)]
+    [InlineData("Add the chicken and brown on all sides.", StepWorkKind.Main)]
+    [InlineData("Pela las patatas y c\u00f3rtalas en rodajas.", StepWorkKind.Prep)]
+    [InlineData("Vierte la mezcla en la sart\u00e9n.", StepWorkKind.Main)]
+    [InlineData("Mit Wasser abl\u00f6schen und 20 Minuten k\u00f6cheln lassen.", StepWorkKind.Main)]
+    [InlineData("500 ml Wasser angie\u00dfen, aufkochen und 90 Minuten schmoren.", StepWorkKind.Main)]
+    [InlineData("Mit heissem Wasser aufgiessen und kochen.", StepWorkKind.Main)]
+    [InlineData("Mit Wasser auff\u00fcllen und aufkochen.", StepWorkKind.Main)]
+    [InlineData("Deglaze with a little water and simmer.", StepWorkKind.Main)]
+    [InlineData("Pour in the water and simmer for 20 minutes.", StepWorkKind.Main)]
+    [InlineData("A\u00f1ade el agua y cuece 20 minutos.", StepWorkKind.Main)]
+    [InlineData("Desglasa con agua y cuece a fuego lento.", StepWorkKind.Main)]
+    [InlineData("", StepWorkKind.Main)]
+    public void Words_say_what_kind_of_work_a_step_is(string text, StepWorkKind kind) =>
+        Assert.Equal(kind, StepWork.KindOf(text, cold: false));
+
+    [Fact]
+    public void One_chops_while_the_other_fries()
+    {
+        var division = Divide(
+            [
+                "Zwiebel w\u00fcrfeln.",
+                "Das Hackfleisch in \u00d6l anbraten und die Zwiebel dazugeben.",
+                "Mit Wein abl\u00f6schen und 45 Minuten k\u00f6cheln lassen.",
+                "In der Zwischenzeit die Spaghetti in Salzwasser kochen.",
+                "Parmesan reiben.",
+                "Spaghetti abgiessen, mit der Sauce anrichten und mit Parmesan bestreuen.",
+            ],
+            "Zwiebel", "Hackfleisch", "Wein", "Spaghetti", "Parmesan");
+
+        Assert.Equal([1, 0, 0, 1, 1, 0], division.Owners);
+        Assert.Equal([1], division.WaitsFor[1]);
+        Assert.Empty(division.WaitsFor[3]); // the pasta waits for nobody
+        Assert.Equal([3, 4, 5], division.WaitsFor[5]);
+    }
+
+    [Fact]
+    public void Cutting_and_frying_in_one_step_become_two_screens()
+    {
+        var division = Divide(["Zwiebel sch\u00e4len und w\u00fcrfeln. Die Zwiebel in \u00d6l and\u00fcnsten."], "Zwiebel");
+
+        Assert.Equal(2, division.Screens.Count);
+        Assert.All(division.Screens, s => Assert.Equal(1, s.Step));
+        Assert.Equal([1, 0], division.Owners);
+    }
+
+    [Theory]
+    [InlineData("Zwiebel in \u00d6l and\u00fcnsten.", "Mit Wasser abl\u00f6schen und 20 Minuten k\u00f6cheln lassen.")]
+    [InlineData("Zwiebel in \u00d6l and\u00fcnsten.", "Mit 500 ml Wasser 20 Minuten k\u00f6cheln lassen.")]
+    [InlineData("Das Fleisch rundum anbraten.", "500 ml Wasser angie\u00dfen, aufkochen und 90 Minuten schmoren.")]
+    [InlineData("Das Fleisch rundum anbraten.", "Das Fleisch in Wasser 90 Minuten kochen.")]
+    [InlineData("Brown the meat on all sides.", "Simmer in boiling water for 90 minutes.")]
+    [InlineData("Dora la carne.", "Desglasa con agua y cuece 90 minutos.")]
+    public void Water_for_the_pan_waits_for_the_pan(string pan, string water) =>
+        Assert.Equal([1], Divide([pan, water], "Zwiebel", "Fleisch", "Wasser", "meat", "carne").WaitsFor[1]);
+
+    [Fact]
+    public void A_food_of_its_own_in_water_waits_for_nobody()
+    {
+        var division = Divide(["Zwiebel in \u00d6l and\u00fcnsten.", "Die Linsen mit 500 ml Wasser 20 Minuten kochen."], "Zwiebel", "Linsen", "Wasser");
+
+        Assert.Equal([0, 1], division.Owners);
+        Assert.Empty(division.WaitsFor[1]);
+    }
+
+    [Fact]
+    public void The_oven_step_waits_for_the_preheating()
+    {
+        var division = Divide(["Backofen vorheizen.", "Kartoffeln hobeln.", "Die Kartoffeln in die Form geben.", "Im Ofen 45 Minuten backen."], "Kartoffeln");
+
+        Assert.DoesNotContain(1, division.WaitsFor[2]);
+        Assert.Contains(1, division.WaitsFor[3]);
+    }
+
+    [Fact]
+    public void Steps_that_all_build_on_each_other_are_taken_in_turns()
+    {
+        var division = Divide(["Die Milch erhitzen.", "Den Griess dazugeben.", "Unter R\u00fchren k\u00f6cheln.", "Anrichten."], "Milch", "Griess");
+
+        Assert.Equal([0, 1, 0, 1], division.Owners);
+    }
+
+    [Fact]
+    public void Nothing_waits_for_a_later_screen()
+    {
+        var division = Divide(["Gurke schneiden.", "Tomaten vierteln.", "Feta w\u00fcrfeln.", "Alles vermengen und servieren."], "Gurke", "Tomaten", "Feta");
+
+        Assert.All(division.WaitsFor.Index(), w => Assert.All(w.Item, n => Assert.InRange(n, 1, w.Index)));
+        Assert.Equal([1, 2, 3], division.WaitsFor[3]);
+        Assert.Contains(CookDivision.Stove, division.Owners.Take(3));
+    }
+
+    [Fact]
+    public void A_recipe_without_steps_has_nothing_to_share() => Assert.Empty(Divide([]).Screens);
+}

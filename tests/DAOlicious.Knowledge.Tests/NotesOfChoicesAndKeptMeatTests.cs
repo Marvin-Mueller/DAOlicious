@@ -102,6 +102,32 @@ public class NotesOfChoicesAndKeptMeatTests
         Assert.False(PickOf(raw, "zucchini oder mais", "Zucchini").HasFlag(FoodTraits.Nickel));
     }
 
+    /// <summary>The parser writes every one of these joiners as "und".</summary>
+    [Theory]
+    [InlineData("Reis oder eine Dose Mais und Gurken")]
+    [InlineData("Reis oder eine Dose Mais + Gurken")]
+    [InlineData("Reis oder zwei Dosen Mais plus 100 g Gurken")]
+    [InlineData("Reis bzw. 1 Dose Mais sowie Gurken")]
+    [InlineData("Reis / 1 Dose à 400 g Mais + Gurken")]
+    [InlineData("Reis oder eine Dose Mais, Gurken")]
+    public void ChoiceOfFoodsJoinedAnyWay_KeepsItsCan(string raw)
+    {
+        const string canonical = "reis oder mais und gurken";
+
+        Assert.True(FlagFor(raw, canonical).Contains.HasFlag(FoodTraits.Nickel));
+        Assert.True(PickOf(raw, canonical, "Mais und gurken").HasFlag(FoodTraits.Nickel));
+        Assert.False(PickOf(raw, canonical, "Reis").HasFlag(FoodTraits.Nickel));
+    }
+
+    /// <summary>The parser writes these as "mit".</summary>
+    [Theory]
+    [InlineData("mit")]
+    [InlineData("samt")]
+    [InlineData("nebst")]
+    [InlineData("inkl.")]
+    public void ChoiceOfAFoodWithAnother_KeepsItsCan(string joiner) =>
+        Assert.True(FlagFor($"Reis oder eine Dose Mais {joiner} Gurken", "reis oder mais mit gurken").Contains.HasFlag(FoodTraits.Nickel));
+
     [Fact]
     public void ChoiceInsideAnUndLine_WithAnUnfoundFood_CountsEveryNote() =>
         Assert.True(FlagFor("Zucchini (oder Zuckermais, Dose) und Gurken", "zucchini und gurken oder mais").Contains.HasFlag(FoodTraits.Nickel));

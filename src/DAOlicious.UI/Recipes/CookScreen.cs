@@ -15,10 +15,11 @@ public sealed record CookScreen(int Number, int Step, int Part, int PartCount, s
 
     /// <summary>The screens of a recipe's steps in order.</summary>
     /// <param name="instructions">The steps as written.</param>
-    public static IReadOnlyList<CookScreen> Of(IReadOnlyList<string> instructions) =>
+    /// <param name="mayJoin">Whether a sentence may share the screen with the ones before it; null = by length alone.</param>
+    public static IReadOnlyList<CookScreen> Of(IReadOnlyList<string> instructions, Func<string, string, bool>? mayJoin = null) =>
     [
         .. instructions.Index()
-            .SelectMany(step => Of(step.Index + 1, StepSplitter.Split(step.Item)))
+            .SelectMany(step => Of(step.Index + 1, StepSplitter.Split(step.Item, mayJoin)))
             .Select((screen, i) => screen with { Number = i + 1 }),
     ];
 
