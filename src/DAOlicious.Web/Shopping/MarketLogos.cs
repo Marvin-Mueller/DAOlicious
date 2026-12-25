@@ -3,7 +3,6 @@ using System.Globalization;
 using System.Security.Cryptography;
 using System.Xml;
 using System.Xml.Linq;
-using DAOlicious.Web.Household;
 
 namespace DAOlicious.Web.Shopping;
 
@@ -17,8 +16,7 @@ public sealed record MarketLogo(string Url, double Ratio, bool Plate = false);
 /// The logos of the chains (docs/features/market-logos.md): SVG or PNG files named by chain key
 /// ("migros.png", or "migros.plate.png" for one that is too dark for a dark page) in a folder
 /// that is not part of this repository. Read once at the start; without a folder there are none and
-/// the market's name is shown. They are trademarks and for private use alone: a second household
-/// switches them off at once, without anybody having to think of it.
+/// the market's name is shown.
 /// </summary>
 public sealed class MarketLogos
 {
@@ -33,12 +31,10 @@ public sealed class MarketLogos
     private static ReadOnlySpan<byte> PngSignature => [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A];
 
     private readonly Dictionary<string, MarketLogo> _logos = [];
-    private readonly HouseholdRegistry _households;
 
     /// <summary>Reads the logos in <paramref name="folder"/>.</summary>
-    public MarketLogos(string? folder, HouseholdRegistry households)
+    public MarketLogos(string? folder)
     {
-        _households = households;
         if (string.IsNullOrWhiteSpace(folder) || !Directory.Exists(folder))
         {
             return;
@@ -66,14 +62,11 @@ public sealed class MarketLogos
     /// <summary>The folder the files are served from; null without logos.</summary>
     public string? Folder { get; }
 
-    /// <summary>Whether there are logos and they may be shown.</summary>
-    public bool MayShow => _logos.Count > 0 && _households.IsOnlyHousehold;
-
     /// <summary>The logo of the market's chain, if there is one and the market goes by that name.</summary>
     public MarketLogo? Of(Market market)
     {
         ArgumentNullException.ThrowIfNull(market);
-        return GoesByTheChainsName(market) && MayShow ? _logos.GetValueOrDefault(market.Chain) : null;
+        return GoesByTheChainsName(market) ? _logos.GetValueOrDefault(market.Chain) : null;
     }
 
     /// <summary>One chain key can cover shops with logos of their own.</summary>

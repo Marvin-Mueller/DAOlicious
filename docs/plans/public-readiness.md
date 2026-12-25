@@ -24,7 +24,7 @@ privacy page still talked as if everyone were in the same household as the opera
 | Cost check on the one machine | stage 3 (below) |
 | "What can I eat?" lists foods with a histamine conclusion | before strangers can use the app: written permission of the SIGHI list's authors, or the histamine part goes ([ADR 0090](../adr/0090-what-a-food-overview-may-show.md)) |
 | The nightly search reads Migusto, whose terms leave only private use open, and Swissmilk, which has none | must be off before strangers can use the app. Off by itself as soon as a second household exists (`HouseholdOnlyPortals`, [ADR 0094](../adr/0094-discover-recipes-at-night.md)); before going public also take it out of the configuration |
-| The market line and tiles show the chains' logos, which are trademarks | must be off before strangers can use the app. Off by itself as soon as a second household exists (`MarketLogos`, [market logos](../features/market-logos.md)); before going public also take the folder out of the configuration, or have each chain's written permission |
+| The market line and tiles show the chains' logos, which are trademarks, to every household ([market logos](../features/market-logos.md)) | must be off before strangers can use the app. By hand: take `Daolicious__MarketLogosPath` out of `fly.toml`, or have each chain's written permission |
 | Link import: connect to the checked IP instead of resolving the host again (DNS rebinding; review of #50) | before going public, not built |
 
 ## Alternatives considered

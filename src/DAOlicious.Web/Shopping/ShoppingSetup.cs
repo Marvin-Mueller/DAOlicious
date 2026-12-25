@@ -1,4 +1,3 @@
-using DAOlicious.Web.Household;
 using Microsoft.Extensions.FileProviders;
 
 namespace DAOlicious.Web.Shopping;
@@ -10,7 +9,7 @@ public static class ShoppingSetup
     public static IServiceCollection AddShopping(this IServiceCollection services, IConfiguration configuration)
     {
         ArgumentNullException.ThrowIfNull(configuration);
-        _ = services.AddSingleton(sp => new MarketLogos(configuration[MarketLogos.PathKey], sp.GetRequiredService<HouseholdRegistry>()));
+        _ = services.AddSingleton(_ => new MarketLogos(configuration[MarketLogos.PathKey]));
         _ = services.AddScoped<OwnEntryDepartment>();
         _ = services.AddSingleton<PythonMarketLoader>();
         _ = services.AddSingleton<IMarketLoader>(sp => new ThrottledMarketLoader(
@@ -22,21 +21,14 @@ public static class ShoppingSetup
     public static IApplicationBuilder UseMarketLogos(this IApplicationBuilder app)
     {
         ArgumentNullException.ThrowIfNull(app);
-        var logos = app.ApplicationServices.GetRequiredService<MarketLogos>();
-        if (logos.Folder is not { } folder)
-        {
-            return app;
-        }
-
-        var files = new StaticFileOptions
-        {
-            FileProvider = new PhysicalFileProvider(folder),
-            RequestPath = MarketLogos.WebPath,
-            OnPrepareResponse = static file => file.Context.Response.Headers.CacheControl = "private, max-age=31536000, immutable",
-        };
-        return app.UseWhen(
-            context => context.Request.Path.StartsWithSegments(MarketLogos.WebPath, StringComparison.Ordinal) && logos.MayShow,
-            branch => branch.UseStaticFiles(files));
+        return app.ApplicationServices.GetRequiredService<MarketLogos>().Folder is not { } folder
+            ? app
+            : app.UseStaticFiles(new StaticFileOptions
+            {
+                FileProvider = new PhysicalFileProvider(folder),
+                RequestPath = MarketLogos.WebPath,
+                OnPrepareResponse = static file => file.Context.Response.Headers.CacheControl = "private, max-age=31536000, immutable",
+            });
     }
 
     /// <summary>Maps the shopping list, its prices, sharing, the pantry, products and markets.</summary>
