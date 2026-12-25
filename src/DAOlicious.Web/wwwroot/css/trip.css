@@ -9,7 +9,7 @@
     border-radius: var(--radius-card);
     background: var(--color-accent-soft);
 }
-/* Shared with the Today card on the recipe list (today-card.css). */
+/* Shared with the Today card on the start page (today-card.css). */
 .trip-market__title,
 .today-card__title {
     display: flex;

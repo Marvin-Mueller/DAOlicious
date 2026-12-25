@@ -112,7 +112,7 @@ public static class MealPlanEndpoints
                 Secure = ctx.Request.IsHttps,
                 MaxAge = TimeSpan.FromHours(1),
             });
-            return Results.LocalRedirect("/");
+            return Results.LocalRedirect(RecipeListView.Page);
         });
 
         _ = app.MapPost("/week/plan", (

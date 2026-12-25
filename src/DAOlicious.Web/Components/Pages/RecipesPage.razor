@@ -1,4 +1,4 @@
-@page "/"
+@page "/recipes"
 @using DAOlicious.Data
 @using DAOlicious.Domain
 @using DAOlicious.Web.Recipes
@@ -38,7 +38,6 @@
     <PlanFreezerPick />
 }
 <VoteSwapNotice />
-<CookTogetherJoin />
 
 <RecipeFinder View="_view" Categories="_categories" OffersTastes="_offersTastes" OffersTried="_offersTried" OffersSeason="_offersSeason" OffersPantry="_pantry.Count > 0"
               HaveSuggestions="_haveSuggestions" Counts="_counts" />
@@ -48,11 +47,6 @@
 <div class="page-toolbar__row home-party">
     <AudiencePicker DropFromReturnUrl="@([RecipeEndpoints.DeletedParam, IngredientCheck.PersonParam])" />
 </div>
-
-@if (!_view.HasQuery && _view.FilterCount == 0)
-{
-    <TodayCard />
-}
 
 @if (_deleted is { } deleted)
 {
@@ -67,8 +61,6 @@
     </Notice>
 }
 
-<SetupHint DropFromReturnUrl="@([RecipeEndpoints.DeletedParam, IngredientCheck.PersonParam])" />
-<NewsHint />
 @if (!_view.HasQuery && _view.FilterCount == 0)
 {
     <NewFindsCard Audience="_audience" />
@@ -281,7 +273,7 @@ else
             _recipes     = new List<RecipeListItem>();
             _dbMissing   = false;
             _loadError   = true;
-            Logs.CreateLogger<Home>().LogError(ex, "Loading recipes failed");
+            Logs.CreateLogger<RecipesPage>().LogError(ex, "Loading recipes failed");
         }
     }
 

@@ -47,10 +47,10 @@ const RESTART_CODES = [502, 503, 504];
 // "help for this page" would push the recipes out of the store.
 const BARE_PAGES = ['/diary', '/profile', '/profile/groups', '/profile/areas', '/profile/language', '/help', '/news', '/roadmap'];
 const keepUrl = url => keepPage(url.pathname) || (url.search === '' && BARE_PAGES.includes(url.pathname));
-const keepPage = path => path === '/' || path === '/shopping' || path === '/shopping/pantry' || path === '/week' || path === '/eating-out' || path === '/eating-out/menu' || path === OFFLINE_URL || path.startsWith('/recipe/');
+const keepPage = path => path === '/' || path === '/recipes' || path === '/shopping' || path === '/shopping/pantry' || path === '/week' || path === '/eating-out' || path === '/eating-out/menu' || path === OFFLINE_URL || path.startsWith('/recipe/');
 // The kitchen card (/eating-out) is pinned: restaurants often have no signal (ADR 0033). So is
-// the menu page the eating-out tab opens on, so the tab still opens and the card stays one tap away.
-const pinned = path => path === '/' || path === '/shopping' || path === '/eating-out' || path === '/eating-out/menu' || path === OFFLINE_URL;
+// the menu page beside it, so its tab still opens and the card stays one tap away.
+const pinned = path => path === '/' || path === '/recipes' || path === '/shopping' || path === '/eating-out' || path === '/eating-out/menu' || path === OFFLINE_URL;
 const bypass = path => /^\/(_blazor|api|ops|healthz|share)(\/|$)/.test(path);
 const isAsset = path => /^\/(_framework|_content|css|js|fonts|icons|recipe-images|recipes\/photo|profile\/photo)\//.test(path)
     || /\.(css|js|woff2?|png|jpe?g|webp|gif|svg|ico|webmanifest)$/.test(path);
@@ -400,7 +400,7 @@ let lanes = 0;
 
 // Only addresses whose GET changes nothing: a menu draft or a scan in the query stores something.
 const loadsAhead = url => url.origin === self.location.origin && followsChanges(url)
-    && (url.search === '' || url.pathname === '/' || url.pathname === '/week' || url.pathname.startsWith('/recipe/'));
+    && (url.search === '' || url.pathname === '/recipes' || url.pathname === '/week' || url.pathname.startsWith('/recipe/'));
 
 async function loadAhead(paths, press) {
     const urls = paths.slice(0, MAX_AHEAD).map(path => new URL(String(path), self.location.origin)).filter(loadsAhead);
@@ -581,8 +581,8 @@ const worthKeeping = (res, url) => res.ok && !res.headers.has('x-dao-once') && r
 
 async function matchPage(url) {
     const cache = await caches.open(PAGES);
-    // "/?filter=..." or another week offline: the list or week as last seen is better than nothing.
-    const loose = url.pathname === '/' || url.pathname === '/week';
+    // "/recipes?filter=..." or another week offline: the list or week as last seen is better than nothing.
+    const loose = url.pathname === '/' || url.pathname === '/recipes' || url.pathname === '/week';
     const exact = await cache.match(pageKey(url)) ?? await caches.open(AHEAD).then(c => c.match(pageKey(url)));
     if (exact) return exact;
     // The kitchen card never matches loosely like the list: another person's card would

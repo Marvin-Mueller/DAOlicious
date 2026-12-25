@@ -10,7 +10,7 @@ test.skip(({ isMobile }) => !isMobile, 'Phone only: the floating tab bar and the
 
 const bars = '.tabbar, .topbar, [data-section-dock]';
 
-const tabPages = ['/', '/shopping', '/week', '/journey', '/profile', '/diary', '/import', '/help', '/recipe/green-haehnchen-reis', '/knowledge/dao'];
+const tabPages = ['/', '/recipes', '/shopping', '/week', '/journey', '/profile', '/diary', '/import', '/help', '/recipe/green-haehnchen-reis', '/knowledge/dao'];
 
 for (const path of tabPages) {
   test(`Tabbing through ${path} never hides the focus behind a bar`, async ({ page }) => {
@@ -74,7 +74,7 @@ test('Reduced motion: nothing slides, scales or spins, only fades', async ({ pag
     requestAnimationFrame(watch);
   });
 
-  await page.goto('/');
+  await page.goto('/recipes');
   await page.waitForLoadState('networkidle');
   await page.mouse.wheel(0, 1500);
   await page.mouse.wheel(0, -1500);

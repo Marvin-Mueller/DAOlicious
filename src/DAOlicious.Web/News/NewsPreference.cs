@@ -66,7 +66,7 @@ public static class NewsPreference
     }
 
     /// <summary>
-    /// Middleware for the recipe list, where the news card lives: on a first visit everything
+    /// Middleware for the start page, where the news card lives: on a first visit everything
     /// up to now counts as seen, so the card first comes with the next update. Without a
     /// marker it could never tell what is new. Other pages set nothing: some of them are
     /// open to people outside the household.

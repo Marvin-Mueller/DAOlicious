@@ -37,6 +37,16 @@ async function start(page: Page, path: string, seen: string[]): Promise<void> {
   await calm(page, seen);
 }
 
+/**
+ * The recipe list, reached as people do: over the start page. On a very first visit that page sets
+ * a cookie (News/NewsPreference.cs), and copies made before it no longer count as current.
+ */
+async function startOnTheList(page: Page, seen: string[]): Promise<void> {
+  await start(page, '/', seen);
+  await page.goto('/recipes');
+  await calm(page, seen);
+}
+
 async function calm(page: Page, seen: string[]): Promise<void> {
   for (let before = -1; before !== seen.length;) {
     before = seen.length;
@@ -86,8 +96,8 @@ async function pressable(page: Page, target: string): Promise<Locator> {
 
 test('Loaded ahead: tabs and a recipe never opened before open at once on a slow network', async ({ page }) => {
   const seen = watch(page);
-  await start(page, '/', seen);
-  expect(seen).toEqual(expect.arrayContaining(['/week', '/shopping', '/eating-out/menu', '/diary']));
+  await startOnTheList(page, seen);
+  expect(seen).toEqual(expect.arrayContaining(['/recipes', '/week', '/shopping']));
   expect(new Set(seen).size, 'nothing is fetched twice').toBe(seen.length);
   expect(seen.length).toBeLessThanOrEqual(20);
   const href = seen.find(path => path.startsWith('/recipe/'));
@@ -95,7 +105,7 @@ test('Loaded ahead: tabs and a recipe never opened before open at once on a slow
 
   await slowNetwork(page);
   expect(await until(page, () => page.locator('.tabbar a[href="/week"]').click())).toBeLessThan(400);
-  await until(page, () => page.locator('.tabbar a[href="/"]').click());
+  await until(page, () => page.locator('.tabbar a[href="/recipes"]').click());
   const link = page.locator(`main a[href="${href}"]`).filter({ visible: true }).first();
   expect(await until(page, () => link.click())).toBeLessThan(400);
   await expect(page).toHaveURL(new RegExp(`${href}$`));
@@ -104,7 +114,7 @@ test('Loaded ahead: tabs and a recipe never opened before open at once on a slow
 
 test('Loaded ahead: scrolling through a long list stays under the limit per page', async ({ page }) => {
   const seen = watch(page);
-  await start(page, '/', seen);
+  await start(page, '/recipes', seen);
   for (let i = 0; i < 12; i++) {
     await page.mouse.wheel(0, 700);
     await page.waitForTimeout(600);
@@ -189,7 +199,7 @@ test('Loaded ahead: refreshing the page in place does not start the limit again'
 
 test('Loaded ahead: a recipe opened without a connection counts as read offline', async ({ page }) => {
   const seen = watch(page);
-  await start(page, '/', seen);
+  await startOnTheList(page, seen);
   const href = seen.find(path => path.startsWith('/recipe/'))!;
   await page.context().route('**/*', route => (route.request().serviceWorker() ? route.abort() : route.continue()));
 
@@ -207,7 +217,7 @@ test('Loaded ahead: a recipe opened without a connection counts as read offline'
 
 test('Loaded ahead: without a connection an outdated copy still opens and counts as read', async ({ page }) => {
   const seen = watch(page);
-  await start(page, '/', seen);
+  await startOnTheList(page, seen);
   const href = seen.find(path => path.startsWith('/recipe/'))!;
   await page.context().route('**/*', route => (route.request().serviceWorker() ? route.abort() : route.continue()));
   // Any post makes every stored page outdated, also one that never arrives.
@@ -222,7 +232,8 @@ test('Loaded ahead: without a connection an outdated copy still opens and counts
 test('Loaded ahead: another week offline shows the week that was loaded ahead', async ({ page }) => {
   const seen = watch(page);
   await start(page, '/', seen);
-  expect(seen).toContain('/week');
+  // The start page also loads the diary ahead, one of its own rows.
+  expect(seen).toEqual(expect.arrayContaining(['/recipes', '/week', '/shopping', '/diary']));
   await page.context().route('**/*', route => (route.request().serviceWorker() ? route.abort() : route.continue()));
 
   await page.goto('/week?from=2027-02-01');

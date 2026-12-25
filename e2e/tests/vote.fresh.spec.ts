@@ -183,7 +183,7 @@ test('Vote: swap a candidate through the pick mode and share the link', async ({
     await afterPost(page, () => card.getByRole('button', { name: 'Gemeinsam wählen' }).click());
     const ballot = page.getByTestId('vote-ballot');
 
-    // The link to pass on: the recipe list's address, shared or copied.
+    // The link to pass on: the start page's address, shared or copied.
     await expect(page.getByTestId('vote-share').locator('input')).toHaveValue(/^https?:\/\/[^/]+\/$/);
     await expect(page.getByTestId('vote-share').getByRole('button', { name: /Link (teilen|kopieren)/ }).first()).toBeVisible();
 
@@ -199,7 +199,7 @@ test('Vote: swap a candidate through the pick mode and share the link', async ({
     // A candidate's own page says it is already up; another suitable dish can go up for the vote.
     await page.goto(candidates[1]!);
     await expect(page.getByTestId('vote-swap')).toContainText('Dieses Gericht steht schon zur Wahl.');
-    await page.goto('/');
+    await page.goto('/recipes');
     const hrefs = await page.locator('.recipe-list a[href^="/recipe/"], main a[href^="/recipe/"]').evaluateAll(els => [...new Set(els.map(e => e.getAttribute('href')))]);
     let swapped = '';
     for (const href of hrefs.filter(h => h && !candidates.includes(h) && h !== busy).slice(0, 12)) {
@@ -247,7 +247,7 @@ test('Today card: "Gekocht" logs today\'s dish in the diary', async ({ page, con
   await afterPost(page, () => page.locator('form[action="/week/plan"] button[type=submit]').click());
 
   await page.goto('/');
-  const row = page.getByTestId('today-card').locator('.today-card__row', { has: page.locator(`a[href="${gratin}"]`) });
+  const row = page.getByTestId('today-card').locator('.today-card__lead, .today-card__row', { has: page.locator(`a[href="${gratin}"]`) });
   const cooked = row.getByTestId('today-cooked');
   await expect(cooked).toHaveText('Gekocht');
   await expectNoHorizontalScroll(page);

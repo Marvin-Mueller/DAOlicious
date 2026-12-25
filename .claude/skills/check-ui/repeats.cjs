@@ -47,9 +47,9 @@ function repeatedTexts(sheetId) {
 
   let paths = givenPaths;
   if (paths.length === 0) {
-    await page.goto(baseUrl + '/');
+    await page.goto(baseUrl + '/recipes');
     const recipe = await page.locator('a[href^="/recipe/"]').first().getAttribute('href').catch(() => null);
-    paths = ['/', ...(recipe ? [recipe, `${recipe}/cook`] : []), '/week', '/shopping', '/shopping/pantry', '/shopping/markets',
+    paths = ['/', '/recipes', ...(recipe ? [recipe, `${recipe}/cook`] : []), '/week', '/shopping', '/shopping/pantry', '/shopping/markets',
       '/eating-out', '/eating-out/menu', '/eating-out/restaurants', '/diary', '/diary/report', '/week/menu', '/cookbook', '/import',
       '/profile', '/profile/areas', '/profile/person/standard', '/help', '/design'];
   }

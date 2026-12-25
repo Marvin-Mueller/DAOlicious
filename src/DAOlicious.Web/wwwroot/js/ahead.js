@@ -37,7 +37,7 @@
     });
 
     const warm = () => {
-        const tabs = [...document.querySelectorAll('.tabbar a[href]')].map(address);
+        const tabs = [...document.querySelectorAll('.tabbar a[href], .today-places a[href]')].map(address);
         const recipes = [...visible].filter(a => a.isConnected && /^\/recipe\/[^/]+$/.test(a.pathname)).map(address);
         ask([...new Set([...tabs, ...[...new Set(recipes)].slice(0, MAX_VISIBLE)])], false);
     };

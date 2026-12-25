@@ -30,9 +30,9 @@ public static class Tours
     public static readonly Tour Start = new("start", "/", new TextRef("Tour.Start.Name"),
     [
         new("audience", new TextRef("Tour.Audience.Title"), new TextRef("Tour.Audience.Text"), "/"),
-        new("filter-sheet", new TextRef("Tour.Filter.Title"), new TextRef("Tour.Filter.Text"), "/"),
-        new("verdict", new TextRef("Tour.Verdict.Title"), new TextRef("Tour.Verdict.Text"), "/"),
-        new("import", new TextRef("Tour.Import.Title"), new TextRef("Tour.Import.Text"), "/"),
+        new("filter-sheet", new TextRef("Tour.Filter.Title"), new TextRef("Tour.Filter.Text"), "/recipes"),
+        new("verdict", new TextRef("Tour.Verdict.Title"), new TextRef("Tour.Verdict.Text"), "/recipes"),
+        new("import", new TextRef("Tour.Import.Title"), new TextRef("Tour.Import.Text"), "/recipes"),
         new("nav-settings", new TextRef("Tour.Settings.Title"), new TextRef("Tour.Settings.Text"), "/"),
     ]);
 
@@ -60,10 +60,10 @@ public static class Tours
         new("plan-shop", new TextRef("Tour.PlanShop.Title"), new TextRef("Tour.PlanShop.Text"), "/week"),
     ]);
 
-    /// <summary>Diary: its own tab, logging in two taps, the report for the doctor.</summary>
+    /// <summary>Diary: logging in two taps, the report for the doctor.</summary>
     public static readonly Tour Diary = new("tagebuch", "/diary", new TextRef("Tour.Diary.Name"),
     [
-        new("nav-diary", new TextRef("Tour.Diary.Title"), new TextRef("Tour.Diary.Text"), "/diary"),
+        new("diary-title", new TextRef("Tour.Diary.Title"), new TextRef("Tour.Diary.Text"), "/diary"),
         new("diary-add", new TextRef("Tour.DiaryAdd.Title"), new TextRef("Tour.DiaryAdd.Text"), "/diary"),
         new("diary-meal", new TextRef("Tour.DiaryMeal.Title"), new TextRef("Tour.DiaryMeal.Text"), "/diary"),
         new("diary-report", new TextRef("Tour.DiaryReport.Title"), new TextRef("Tour.DiaryReport.Text"), "/diary"),
@@ -72,7 +72,7 @@ public static class Tours
     /// <summary>Eating out: the restaurant's language, then the kitchen card itself.</summary>
     public static readonly Tour EatingOut = new("auswaerts", "/eating-out", new TextRef("Tour.EatingOut.Name"),
     [
-        new("nav-eating-out", new TextRef("Tour.EatingOutTab.Title"), new TextRef("Tour.EatingOutTab.Text"), "/eating-out"),
+        new("eat-title", new TextRef("Tour.EatingOutTab.Title"), new TextRef("Tour.EatingOutTab.Text"), "/eating-out"),
         new("kitchen-card-language", new TextRef("Tour.KitchenCardLanguage.Title"), new TextRef("Tour.KitchenCardLanguage.Text"), "/eating-out"),
         new("kitchen-card", new TextRef("Tour.KitchenCard.Title"), new TextRef("Tour.KitchenCard.Text"), "/eating-out"),
     ]);
@@ -117,7 +117,7 @@ public static class Tours
         }
 
         // "/recipe/*": start on the list, js/tour.js opens the first recipe from there.
-        var start = first.Path.EndsWith("/*", StringComparison.Ordinal) ? "/" : first.Path;
+        var start = first.Path.EndsWith("/*", StringComparison.Ordinal) ? Recipes.RecipeListView.Page : first.Path;
         return $"{start}?tour={string.Join(',', items.Select(x => x.Id))}&new=1";
     }
 

@@ -81,11 +81,11 @@ public sealed partial class MealPlanEndpointsTests
         _ = _pantry.PutInFreezer("gratin", "Kartoffelgratin", 3, _today.AddDays(-5));
         _ = await _client.GetAsync(new Uri($"/week/choose?day={Iso(_today)}&meal=Dinner", UriKind.Relative));
 
-        var list = WebUtility.HtmlDecode(await _client.GetStringAsync(new Uri("/", UriKind.Relative)));
+        var list = WebUtility.HtmlDecode(await _client.GetStringAsync(new Uri("/recipes", UriKind.Relative)));
         Assert.Contains("Im Tiefkühler", list, StringComparison.Ordinal);
         Assert.Contains("Kartoffelgratin aus dem Tiefkühler planen", list, StringComparison.Ordinal);
 
-        var resp = await PostAsync("/", FreezerEndpoints.PlanPath, new() { ["recipeId"] = "gratin" });
+        var resp = await PostAsync("/recipes", FreezerEndpoints.PlanPath, new() { ["recipeId"] = "gratin" });
 
         Assert.Equal(MealPlanEndpoints.WeekUrl(_today), resp.Headers.Location?.OriginalString);
         var meal = Assert.Single(_plan.GetAll());
@@ -109,9 +109,9 @@ public sealed partial class MealPlanEndpointsTests
     {
         _ = _pantry.PutInFreezer("gratin", "Kartoffelgratin", 1, _today);
 
-        _ = await PostAsync("/", FreezerEndpoints.PlanPath, new() { ["recipeId"] = "gratin" });
+        _ = await PostAsync("/recipes", FreezerEndpoints.PlanPath, new() { ["recipeId"] = "gratin" });
         _ = await _client.GetAsync(new Uri($"/week/choose?day={Iso(_today)}&meal=Dinner", UriKind.Relative));
-        _ = await PostAsync("/", FreezerEndpoints.PlanPath, new() { ["recipeId"] = "curry" });
+        _ = await PostAsync("/recipes", FreezerEndpoints.PlanPath, new() { ["recipeId"] = "curry" });
 
         Assert.Empty(_plan.GetAll());
     }

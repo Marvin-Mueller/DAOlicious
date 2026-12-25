@@ -10,7 +10,7 @@
 <PageTitle>@T["Page.Title", T["Import.Title"]]</PageTitle>
 
 <div class="narrow">
-<a href="/" class="back-link"><Icon Name="chevron-left" />@T["Nav.Recipes"]</a>
+<a href="/recipes" class="back-link"><Icon Name="chevron-left" />@T["Nav.Recipes"]</a>
 <header class="page-header">
     <h1 class="page-title">@T["Import.Title"]</h1>
 </header>
@@ -231,7 +231,7 @@
 
             var draftId = await Drafts.CreateAsync([], text: null, url, CancellationToken.None);
             _ = Jobs.RunInBackground(Jobs.EnqueueExtractDraft(draftId));
-            Nav.NavigateTo("/");
+            Nav.NavigateTo("/recipes");
             return;
         }
 
@@ -247,7 +247,7 @@
         // Queue the import and go back to the list: it shows the import until it is done, so the
         // person can go on meanwhile; the slow part runs in the background.
         _ = Jobs.RunInBackground(Jobs.EnqueueRecipe(url));
-        Nav.NavigateTo("/");
+        Nav.NavigateTo("/recipes");
     }
 
     private void HandleOwnRecipe() =>

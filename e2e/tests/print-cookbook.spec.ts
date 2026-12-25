@@ -12,7 +12,7 @@ test('A favourite becomes a cookbook, to keep or to give away', async ({ page },
   await afterInstant(page, () => heart.click());
   await expect(heart).toHaveAttribute('aria-pressed', 'true');
 
-  await page.goto('/?favorites=1');
+  await page.goto('/recipes?favorites=1');
   await page.getByRole('link', { name: 'Kochbuch', exact: true }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Kochbuch' })).toBeVisible();
   const sheets = page.locator('.menu-sheets');

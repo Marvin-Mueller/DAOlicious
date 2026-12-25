@@ -1,7 +1,7 @@
 namespace DAOlicious.Data;
 
 /// <summary>
-/// "Today at a glance" on the recipe list: which planned meals belong to today, and which
+/// "Today at a glance" on the start page: which planned meals belong to today, and which
 /// planned meals of the next days want a "buy it fresh" reminder. Pure runtime rule over the
 /// stored plan (ADR 0001): no lookup, no scoring. The reminder names come from
 /// <see cref="FreshBuying.Items"/> over the stored flags.

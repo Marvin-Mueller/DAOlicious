@@ -1,0 +1,84 @@
+# Simpler structure: a start page "Today" and four tabs
+
+Status: stage 1 built, the maintainer chose this direction on 2026-12-25 out of three.
+
+## Problem
+
+The app grew feature by feature. Five tabs, a "?" in every header and up to five buttons above a
+page make a daily task longer than it has to be. No feature goes away; each one gets one place.
+
+Taps from opening the app, counted on the phone:
+
+| Task | Before | After |
+|---|---|---|
+| Cook tonight's planned dish | 2 | 1 |
+| Log a complaint | 4 | 3 |
+| Plan a dish for a day, from the week | 6 | 3 |
+| Open the full diary | 1 | 2 |
+| Open a restaurant | 2 | 3 |
+
+The last two get longer on purpose: they are rarer than the first three.
+
+## Fit
+
+1. **Flow:** the day decides the order. "Today" (`/`) answers what we eat, how you are, and what
+   else is there. The recipe list is the second tab (`/recipes`).
+2. **Concepts:** no new term. The today card, the diary's mood card and the finds are the
+   existing parts in a new place.
+3. **Design system:** settings rows, buttons and cards that exist; one main action per card.
+4. **Architecture:** only stored fields are read, nothing is rated at runtime (ADR 0001). This
+   replaces the diary tab of [ADR 0025](../adr/0025-food-diary.md) and the eating-out tab
+   of [ADR 0033](../adr/0033-eating-out.md); both pages and their data stay as they are.
+
+## Where things go
+
+| Part | Place |
+|---|---|
+| Today's dishes, vote, a shared cooking session, setup and news hints | Today |
+| "How are you?" (good, with complaints), for the person whose phone it is | Today, and still the diary |
+| Diary, eating out (allergy card first) | rows on Today |
+| One idea a day: new find, journey dish or a fitting recipe | Today |
+| Search, filters, new finds, shelves | Recipes |
+| Adding a recipe | the one round button beside the tabs; the "+" on Recipes goes once that button takes links, photos and own recipes (its own change) |
+| Journey, cookbook | tiles on Recipes (stage 3) |
+| Time, people, nutrition | one strip under the recipe title (stage 2) |
+| "How was it?", photos, voices, notes and versions, category and source | list "More about this recipe" (stage 2) |
+| Print and budget of the week | "⋯" of the week (stage 3) |
+| "Shop together" | "⋯" of the shopping list (stage 3) |
+| Help, tours, news | first row of the settings, no "?" in the headers (stage 4) |
+
+## Stages
+
+| Stage | Content | State |
+|---|---|---|
+| 1 | start page and four tabs, recipe list at `/recipes` | built |
+| 2 | recipe page: fact strip, "More about this recipe" | open |
+| 3 | week and shopping: two buttons, a sheet with fitting dishes per day, tiles on Recipes | open |
+| 4 | help in the settings, tours and README pictures | open |
+
+## Design notes for stage 1
+
+- The four tabs always show, also when areas are off: Today and Recipes are never an area.
+- Diary and eating-out pages keep Today active and lead back to it.
+- "Good" and "With complaints" answer in place: the form says where it was sent from (`from=today`)
+  and the answer goes back there.
+- The idea rotates by the day, so it stays the same all day. Dishes that fit as they are come first,
+  then those that need a swap; red ones never.
+- Old links to the list with a query (`/?q=…`) are not redirected; saved links have to be renewed.
+- The native app keeps its own first tab (the recipe list) until its shell gets the same four tabs.
+
+## Tests
+
+Core jobs in taps (`core-jobs.spec.ts`), the way to diary and eating out and back
+(`diary-tab.spec.ts`), areas switched off (`FeatureAreaTests`, `feature-areas.areas.spec.ts`), and
+the page sweeps (contrast, text size, sideways scroll) run on `/` and `/recipes`.
+
+## Risks
+
+- Habit: people look for the diary in the tab bar. The changelog item points at the new row.
+- Offline: the service worker keeps both `/` and `/recipes`.
+
+## Out of scope
+
+Removing or merging features, the look of the pages (ADR 0085), the scan button (its own change), and a
+"paste a recipe" button on the start page: pasting stays behind the round button.

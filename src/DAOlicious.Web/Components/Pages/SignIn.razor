@@ -28,7 +28,7 @@
     @if (HttpContext?.User.Identity?.IsAuthenticated == true)
     {
         <p>@T["SignIn.Already"]</p>
-        <a class="btn btn--primary btn--block" href="@(Back ?? "/")">@T["Common.ToRecipes"]</a>
+        <a class="btn btn--primary btn--block" href="@(Back ?? "/recipes")">@T["Common.ToRecipes"]</a>
     }
     else
     {

@@ -1,0 +1,109 @@
+@using System.Data.Common
+@using DAOlicious.Data
+@using DAOlicious.Domain
+@using DAOlicious.Web.Journey
+@using DAOlicious.Web.Planning
+@using DAOlicious.Web.Recipes
+@inject IServiceProvider Services
+@inject IRecipeQuery RecipeQuery
+@inject RecipeExtrasStore Extras
+@inject MealPlanStore Plan
+@inject AudienceResolver Audiences
+@inject NewFinds Finds
+@inject ILoggerFactory Logs
+
+@* One idea a day on the start page: a find of the night, this week's dish of the culinary journey
+   or a recipe that suits everyone, in turn. A source without one leaves its day to the next. *@
+@if (_find is not null || _recipe is not null)
+{
+    <section class="section today-idea" aria-labelledby="today-idea-title" data-tour="today-idea">
+        <h2 id="today-idea-title" class="section__title">@(Several ? T["Today.Idea.Several"] : T["Today.Idea.One"])</h2>
+        @if (_find is { } find)
+        {
+            <p class="hint">@T["Finds.Title"]</p>
+            <NewFindRow Find="find.Find" Verdict="find.Verdict" />
+        }
+        else if (_recipe is { } recipe)
+        {
+            @if (_country is { } country)
+            {
+                <p class="hint"><a href="@JourneyView.Path">@T["Journey.Title"] · @T[$"Journey.Country.{country}"]</a></p>
+            }
+            <RecipeRow Recipe="recipe" Season="false" />
+        }
+    </section>
+}
+
+@code {
+    /// <summary>Days a planned dish is no idea: it was just eaten or is already coming.</summary>
+    private const int PlannedDays = 7;
+
+    [CascadingParameter] private HttpContext? HttpContext { get; set; }
+
+    private NewFind? _find;
+    private RecipeListItem? _recipe;
+    private string? _country;
+    private ActiveAudience _audience = null!;
+
+    private bool Several => _audience.People.Count > 1;
+
+    protected override void OnInitialized()
+    {
+        _audience = Audiences.Resolve(HttpContext);
+        var today = Audiences.Today();
+        Func<bool>[] sources = [FromFinds, FromJourney, FromRecipes];
+        for (var i = 0; i < sources.Length; i++)
+        {
+            if (sources[(today.DayNumber + i) % sources.Length]())
+            {
+                return;
+            }
+        }
+
+        bool FromFinds()
+        {
+            var finds = Finds.For(_audience);
+            _find = finds.Count == 0 ? null : finds[0];
+            return _find is not null;
+        }
+
+        bool FromJourney()
+        {
+            // The week's dish suits the usual party; with guests or others tonight it may not.
+            if (JourneyView.For(HttpContext, Services, _audience, T.Language.Content).ThisWeek is not { } stop
+                || stop.Recipe is { Verdict: Verdict.Red } or { Uncertain: true })
+            {
+                return false;
+            }
+
+            (_recipe, _country) = (stop.Recipe, stop.Country.Code);
+            return true;
+        }
+
+        bool FromRecipes()
+        {
+            var planned = Plan.GetAll()
+                .Where(m => Math.Abs(m.Day.DayNumber - today.DayNumber) <= PlannedDays)
+                .Select(m => m.RecipeId)
+                .ToHashSet(StringComparer.Ordinal);
+            try
+            {
+                // Those that suit as they are; only without any, those that need a swap.
+                var fitting = RecipeListSource.Load(RecipeQuery, Extras, _audience, showRed: false, T.Language.Content).Recipes
+                    .Where(r => r is { Uncertain: false, Verdict: not Verdict.Red } && !planned.Contains(r.Id))
+                    .GroupBy(r => r.Verdict)
+                    .MinBy(g => g.Key == Verdict.Green ? 0 : 1)?
+                    .OrderBy(r => r.Id, StringComparer.Ordinal)
+                    .ToList() ?? [];
+                _recipe = fitting.Count == 0 ? null : fitting[today.DayNumber % fitting.Count];
+            }
+            catch (DbException ex)
+            {
+                // The recipe list says what is wrong; the start page only goes without an idea.
+                Logs.CreateLogger<TodayIdea>().LogWarning(ex, "No idea for today: the recipes cannot be read");
+            }
+
+            return _recipe is not null;
+        }
+    }
+}

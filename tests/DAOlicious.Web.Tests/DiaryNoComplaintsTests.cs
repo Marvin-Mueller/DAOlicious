@@ -87,4 +87,14 @@ public sealed partial class DiaryEndpointTests
         Assert.DoesNotContain("ohne-beschwerden", resp.Headers.Location?.OriginalString ?? "", StringComparison.Ordinal);
         Assert.DoesNotContain(Diary.For(ProfileStore.DefaultId), e => e.Kind == DiaryKind.NoComplaints);
     }
+
+    [Fact]
+    public async Task FromTheStartPage_BothAnswersLeadBackToIt()
+    {
+        var good = await PostAsync("/diary/no-symptoms", ("personId", ProfileStore.DefaultId), ("day", Day(0)), (DiaryEndpoints.FromField, DiaryEndpoints.FromStart));
+        var bad = await PostAsync("/diary/symptoms", ("personId", ProfileStore.DefaultId), ("complaint", "Nose"), (DiaryEndpoints.FromField, DiaryEndpoints.FromStart));
+
+        Assert.Equal("/?added=ohne-beschwerden", good.Headers.Location?.OriginalString);
+        Assert.StartsWith("/?added=", bad.Headers.Location?.OriginalString, StringComparison.Ordinal);
+    }
 }

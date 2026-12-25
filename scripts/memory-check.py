@@ -40,7 +40,7 @@ SERVER_HEAP = "0x4D00000"
 
 NAME = "dao-memory-check"
 URL = "http://localhost:8098"
-PAGES = ["/", "/week", "/shopping", "/profile", "/diary", "/eating-out", "/help", "/import"]
+PAGES = ["/", "/recipes", "/week", "/shopping", "/profile", "/diary", "/eating-out", "/help", "/import"]
 INGREDIENTS = """500 g Mehl|250 g Butter|3 Eier|200 ml Milch|2 Tomaten|1 Zwiebel|100 g Parmesan|1 Dose Thunfisch
 150 g Spinat|2 EL Sojasauce|1 TL Zimt|50 g Walnüsse|1 Zitrone|200 g Champignons|1 Becher Joghurt"""
 

@@ -22,8 +22,8 @@ async function openSheet(page, id) {
 // [name, start page, locator of the element to click, optional preparation (fill a field,
 // open a sheet or a <details>)]. Hrefs and names stay put longer than visible texts. Paths run in order and share server state. Add new paths here.
 const paths = [
-  ['Filter all', '/', p => p.locator('#filter-sheet label:has(input[name="showRed"][value="true"])'), p => openSheet(p, 'filter-sheet')],
-  ['Open recipe', '/', p => p.locator('a.row[href^="/recipe/"]:visible').first()],
+  ['Filter all', '/recipes', p => p.locator('#filter-sheet label:has(input[name="showRed"][value="true"])'), p => openSheet(p, 'filter-sheet')],
+  ['Open recipe', '/recipes', p => p.locator('a.row[href^="/recipe/"]:visible').first()],
   ['Household button', '/', p => p.locator('a.topbar__me')],
   ['Theme dark', '/profile', p => p.locator('#darstellung a[href*="mode=dunkel"]'), p => openSheet(p, 'darstellung')],
   ['Open person', '/profile', p => p.locator('a.row[href^="/profile/person/"]').first()],
@@ -33,7 +33,7 @@ const paths = [
   ['Help button', '/', p => p.locator('a.topbar__help')],
   ['Accent plum', '/profile', p => p.locator('#darstellung a[href*="accent=pflaume"]'), p => openSheet(p, 'darstellung')],
   ['Today for', '/', p => p.locator('.audience button.chip').last(), async p => { await p.locator('.audience__pill').click(); }],
-  ['Plus import', '/', p => p.locator('a.icon-btn[href="/import"]')],
+  ['Plus import', '/recipes', p => p.locator('a.icon-btn[href="/import"]')],
   // "What's new": first-visit cards away, hint switch on the help page (no reload, same place).
   // First-visit setup (while only "Standard" exists): "Later" in this browser, then save for everyone.
   ['Setup later', '/', p => p.locator('.setup-hint a[href^="/setup/later"]'), async p => {

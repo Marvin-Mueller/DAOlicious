@@ -110,7 +110,7 @@ public sealed partial class JourneyTests : IDisposable
     public async Task ARecipe_OpensUntaken_JoinsWithTheFirstAnswer_AndFillsTheMap()
     {
         using var client = _factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
-        Assert.DoesNotContain("journey-it", await Get(client, "/"), StringComparison.Ordinal);
+        Assert.DoesNotContain("journey-it", await Get(client, "/recipes"), StringComparison.Ordinal);
         Assert.Contains("nicht probegekocht", await Get(client, "/recipe/journey-it"), StringComparison.Ordinal);
         Assert.False(Taken());
         Assert.DoesNotContain("journey-map__stop--cooked", await Get(client, "/journey"), StringComparison.Ordinal);
@@ -123,7 +123,7 @@ public sealed partial class JourneyTests : IDisposable
         Assert.Equal(HttpStatusCode.Redirect, resp.StatusCode);
         Assert.True(Taken());
         Assert.Contains("journey-map__stop--cooked", await Get(client, "/journey"), StringComparison.Ordinal);
-        Assert.Contains("journey-it", await Get(client, "/"), StringComparison.Ordinal);
+        Assert.Contains("journey-it", await Get(client, "/recipes"), StringComparison.Ordinal);
     }
 
     [Fact]

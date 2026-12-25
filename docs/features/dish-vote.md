@@ -10,7 +10,7 @@ everyone in the party picks from two or three suitable suggestions, each on thei
 and the winner goes into the week plan. What exists today:
 
 - "Today for" (ADR 0006) sets the party; its strictest verdict rates every recipe for it.
-- The recipe list shows the "Today" card (`TodayCard`, `TodayGlance`): today's planned
+- The start page shows the "Today" card (`TodayCard`, `TodayGlance`): today's planned
   dishes with the party's traffic light, hidden when there is nothing to say.
 - "Fill the week" (`WeekFill`) already picks varied green dinners for a party from stored
   flags only: not planned this or last week, main dishes first, no main ingredient twice in
@@ -35,7 +35,7 @@ it ends and how a tie is broken, all without a new tab, a second plan or a backg
    "Gemeinsam wählen". An open vote replaces that line with the ballot: the candidates as
    rows (title, the party's traffic light, time), one "Meine Wahl" button per row, and
    "2 von 3 haben gewählt". No new page, tab or header button; the card already sits under
-   "Today for" on the recipe list, which is where the party is chosen.
+   "Today for" on the start page, which is where the party is chosen.
 3. **Candidates: three, Green before Yellow, for the whole party.** A pure `VoteSuggest`
    next to `WeekFill` in `Planning/` reuses `WeekFill`'s ranking and variety rules (dinner
    categories, not planned in this or last week, no shared main ingredient with the day
@@ -75,7 +75,7 @@ it ends and how a tie is broken, all without a new tab, a second plan or a backg
    of today are kept; nothing about health. Part of backup and export like the other
    household files. `meal-plan.json` keeps its shape (several places read it).
 7. **No live updates, no push.** Other phones see the current state when they open or
-   refresh the recipe list. Under the ballot, "Link teilen" sends the recipe
+   refresh the start page. Under the ballot, "Link teilen" sends the recipe
    list's address with the existing share pattern (Web Share, copy as fallback,
    `[data-share-from]`); it opens the same card for anyone signed in to the household. The
    link carries nothing about the vote. A reminder push waits for wish 30 and its VAPID
@@ -103,7 +103,7 @@ it ends and how a tie is broken, all without a new tab, a second plan or a backg
   mode instead of assuming the week plan.
 
 ## Rejected alternatives
-- **A vote page or tab:** the party is chosen on the recipe list; a second place to choose
+- **A vote page or tab:** the party is chosen on the start page; a second place to choose
   "who eats" would split that.
 - **Votes inside `meal-plan.json` as a tentative entry with several recipes:** every reader
   of the plan (shopping list, cooking mode, "Today", week view) would have to learn about

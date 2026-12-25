@@ -102,7 +102,7 @@ public static class SubstituteWorked
         var id = form["recipeId"].ToString();
         if (recipes.GetById(id) is not { } recipe)
         {
-            return Results.LocalRedirect("/");
+            return Results.LocalRedirect(RecipeListView.Page);
         }
 
         store(id, recipe, form["original"].ToString(), form["substitute"].ToString().Trim());

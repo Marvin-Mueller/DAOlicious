@@ -249,8 +249,8 @@ public sealed class CookbookPageTests : IDisposable
         }
 
         Assert.Contains("Noch keine Favoriten", await PageAsync(), StringComparison.Ordinal);
-        Assert.Contains("href=\"/cookbook\"", await _client.GetStringAsync(new Uri("/?favorites=1", UriKind.Relative)), StringComparison.Ordinal);
-        Assert.DoesNotContain("href=\"/cookbook\"", await _client.GetStringAsync(new Uri("/", UriKind.Relative)), StringComparison.Ordinal);
+        Assert.Contains("href=\"/cookbook\"", await _client.GetStringAsync(new Uri("/recipes?favorites=1", UriKind.Relative)), StringComparison.Ordinal);
+        Assert.DoesNotContain("href=\"/cookbook\"", await _client.GetStringAsync(new Uri("/recipes", UriKind.Relative)), StringComparison.Ordinal);
     }
 
     private sealed class BookFactory(IRecipeQuery query, ProfileStore people) : WebApplicationFactory<Program>

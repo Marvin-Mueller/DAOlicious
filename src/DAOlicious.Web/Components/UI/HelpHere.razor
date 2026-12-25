@@ -34,7 +34,7 @@
         _here = For(From, areas.Shows);
     }
 
-    /// <summary>The tours that start on <paramref name="from"/>: "/" only on the recipe list, other places with every page below them.</summary>
+    /// <summary>The tours that start on <paramref name="from"/>: "/" only on the start page, other places with every page below them.</summary>
     public static IReadOnlyList<Tour> For(string? from, Func<Tour, bool> shows)
     {
         ArgumentNullException.ThrowIfNull(shows);

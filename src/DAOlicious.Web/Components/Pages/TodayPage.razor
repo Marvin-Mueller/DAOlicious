@@ -1,0 +1,115 @@
+@page "/"
+@using System.Globalization
+@using DAOlicious.Data
+@using DAOlicious.Web.Diary
+@using DAOlicious.Web.Household
+@using DAOlicious.Web.Planning
+@inject AudienceResolver Audiences
+@inject DiaryStore Diary
+@inject FeatureAreaStore Areas
+
+@* The start page (docs/plans/simpler-structure.md): what matters today, in the order of the day.
+   Tonight's dish, how you are, the diary and eating out one tap away, one idea. The recipe list
+   is its own tab (RecipesPage). Each part belongs to its area and is left out when the
+   household switched it off (ADR 0078). *@
+<PageTitle>@T["Page.Title", T["Today.Title"]]</PageTitle>
+
+<header class="page-header today-head">
+    <div class="page-header__row">
+        <h1 class="page-title" data-tour="today-title">@T["Today.Title"]</h1>
+    </div>
+</header>
+<p class="today-date">@Date</p>
+
+@switch (Saved)
+{
+    case "beschwerden":
+        <Notice Kind="success" Toast>@T["Diary.Saved.Complaint"]</Notice>
+        break;
+    case "ohne-beschwerden":
+        <Notice Kind="success" Toast>@T["Diary.Saved.NoComplaints"]</Notice>
+        break;
+    case DiaryEndpoints.NothingSaved:
+        <Notice Kind="warn">@T["Diary.Missing"]</Notice>
+        break;
+}
+
+<div class="narrow">
+    <div class="page-toolbar__row home-party">
+        <AudiencePicker DropFromReturnUrl="@([DiaryEndpoints.SavedParam])" />
+    </div>
+
+    <CookTogetherJoin />
+    <SetupHint DropFromReturnUrl="@([DiaryEndpoints.SavedParam])" />
+    <NewsHint />
+    <TodayCard />
+
+    @if (_person is not null)
+    {
+        <DiaryToday Person="_person" Mood="_mood" Marks="_marks" Today="_today" Now="_now" OnStart />
+    }
+
+    @if (_person is not null || _areas.Shows(FeatureArea.EatingOut))
+    {
+        <div class="list today-places">
+            @if (_person is not null)
+            {
+                <SettingsRow Href="@DiaryEndpoints.PagePath" Icon="notebook" Title="@T["Nav.Diary"]" Meta="@Meals" Tour="nav-diary" />
+            }
+            @if (_areas.Shows(FeatureArea.EatingOut))
+            {
+                @* The allergy card first: it is what you need at the table, also without a signal. *@
+                <SettingsRow Href="/eating-out" Icon="utensils" Title="@T["Tour.EatingOut.Name"]"
+                             Meta="@($"{T["EatingOut.Tab.Card"]}, {T["EatingOut.Tab.Restaurants"]}")" Tour="nav-eating-out" />
+            }
+        </div>
+    }
+
+    <TodayIdea />
+</div>
+
+@code {
+    [CascadingParameter] private HttpContext? HttpContext { get; set; }
+
+    [SupplyParameterFromQuery(Name = DiaryEndpoints.SavedParam)] private string? Saved { get; set; }
+
+    private FeatureAreaChoice _areas = FeatureAreaChoice.AllOn;
+    private PersonProfile? _person;
+    private DateOnly _today;
+    private DiaryMood _mood;
+    private DayFactors _marks;
+    private (string Field, long Ms) _now = ("", 0);
+    private int _meals;
+
+    private string Meals => _meals == 0 ? T["Today.Meals.None"] : T.Plural("Today.Meals", _meals);
+
+    // The language's own order of day and month, without the year.
+    private string Date
+    {
+        get
+        {
+            var culture = T.Language.Culture;
+            var date = _today.ToString($"dddd, {culture.DateTimeFormat.MonthDayPattern}", culture);
+            return char.ToUpper(date[0], culture) + date[1..];
+        }
+    }
+
+    protected override void OnParametersSet()
+    {
+        _areas = Areas.Get();
+        _today = Audiences.Today();
+        // Asks about one person only, the one whose phone it is; the diary itself has everyone.
+        _person = _areas.Shows(FeatureArea.Diary) ? DiaryAccess.Visible(HttpContext, Audiences.People).FirstOrDefault() : null;
+        if (_person is null)
+        {
+            return;
+        }
+
+        var now = Audiences.LocalNow();
+        _now = (now.ToString(DiaryEndpoints.TimeFormat, CultureInfo.InvariantCulture), Audiences.FromLocal(now).ToUnixTimeMilliseconds());
+        var entries = Diary.For(_person.Id);
+        _mood = DiaryTimeline.Of(entries, [], _today, false, Audiences.ToLocal).Mood;
+        _marks = DiaryDays.Marked(entries, Audiences.LocalDate).GetValueOrDefault(_today);
+        _meals = entries.Count(e => e.Kind == DiaryKind.Meal && Audiences.LocalDate(e.At) == _today);
+    }
+}

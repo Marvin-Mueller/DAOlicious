@@ -145,7 +145,7 @@ internal sealed class WidgetViews(Context context, Texts texts)
     /// <param name="path">The page a filled widget opens.</param>
     private static string PathOr(HomeGlance? glance, string path) => glance switch
     {
-        null => "/",
+        null => RecipeListView.Page,
         { SignedOut: true } => "/sign-in",
         _ => path,
     };

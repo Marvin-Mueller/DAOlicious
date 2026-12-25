@@ -348,7 +348,7 @@ public sealed class NewsTests : IDisposable
         ];
 
         Assert.Equal("/shopping?tour=einkauf,n-aaa111,n-ddd444,heute-fuer&new=1", Tours.NewsHref(entries));
-        Assert.Equal("/?tour=n-ddd444&new=1", Tours.NewsHref([entries[3]]));
+        Assert.Equal("/recipes?tour=n-ddd444&new=1", Tours.NewsHref([entries[3]]));
         Assert.Null(Tours.NewsHref([entries[2]]));
     }
 

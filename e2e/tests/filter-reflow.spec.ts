@@ -66,7 +66,7 @@ async function onlyVegetarian(page: Page): Promise<void> {
 
 test('Cards glide to their new place when a filter comes and goes, every time', async ({ page }) => {
   await recordReflows(page);
-  await page.goto('/?showRed=true');
+  await page.goto('/recipes?showRed=true');
   await expect(page.locator('.recipe-list')).toBeVisible();
   expect(await reflows(page)).toEqual([]);
 
@@ -89,7 +89,7 @@ test('Cards glide to their new place when a filter comes and goes, every time', 
 
 test('Another order moves the cards, back, a reload and typing do not', async ({ page }) => {
   await recordReflows(page);
-  await page.goto('/?showRed=true');
+  await page.goto('/recipes?showRed=true');
   await page.locator('.list-tools__sort').click();
   await page.locator('#sort-sheet a', { hasText: 'Schnellste zuerst' }).click();
   await expect(page).toHaveURL(/sort=zeit/);
@@ -116,7 +116,7 @@ test('Another order moves the cards, back, a reload and typing do not', async ({
 test('Reduced motion: the filtered list only cross-fades', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await recordReflows(page);
-  await page.goto('/?showRed=true');
+  await page.goto('/recipes?showRed=true');
   await onlyVegetarian(page);
   await expect.poll(() => reflows(page)).toEqual([{ type: 'fade', stay: 0, glided: 0, left: 0, came: 0 }]);
   await settled(page);

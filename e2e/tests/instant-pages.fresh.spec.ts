@@ -194,7 +194,7 @@ test('Stored pages: what changed without a new stamp is corrected as well, once'
 
 test('Stored pages: every stored page looks the same when asked twice, so none refreshes for nothing', async ({ page }) => {
   await start(page, '/week');
-  const paths = ['/', recipe, '/shopping', '/week', '/diary', '/profile', '/help', '/roadmap', '/eating-out/menu'];
+  const paths = ['/', '/recipes', recipe, '/shopping', '/week', '/diary', '/profile', '/help', '/roadmap', '/eating-out/menu'];
   for (const path of paths) await open(page, path); // hints that show only once are gone after this
   for (const path of paths) {
     await open(page, path);

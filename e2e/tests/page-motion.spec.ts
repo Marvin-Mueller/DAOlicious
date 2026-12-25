@@ -32,7 +32,7 @@ const settled = (page: Page) =>
   expect.poll(() => page.evaluate(() => document.documentElement.matches(':active-view-transition'))).toBe(false);
 
 async function openFirstRecipe(page: Page): Promise<void> {
-  await page.goto('/');
+  await page.goto('/recipes');
   await page.evaluate(() => { (window as unknown as MotionWindow).__stay = 1; });
   const row = page.locator('.recipe-list a.row').first();
   const title = (await row.locator('.row__title').innerText()).trim();
@@ -65,17 +65,17 @@ test('List to recipe slides forward, back slides back, tabs cross-fade', async (
 });
 
 test('The move follows the navigation', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/recipes');
   const move = (from: string, to: string, o = {}) =>
     page.evaluate(([f, t, opts]) => (window as unknown as MotionWindow).daoPageMove(f, t, opts), [from, to, o] as const);
-  expect(await move('/', '/recipe/a')).toBe('forward');
-  expect(await move('/recipe/a', '/')).toBe('back');
+  expect(await move('/recipes', '/recipe/a')).toBe('forward');
+  expect(await move('/recipe/a', '/recipes')).toBe('back');
   expect(await move('/recipe/a', '/recipe/b')).toBe('forward');
   expect(await move('/recipe/a', '/recipe/a')).toBe('none');
   expect(await move('/recipe/a', '/week', { inBars: true })).toBe('none');
   expect(await move('/recipe/a', '/week', { inBars: true, inTabs: true })).toBe('tab');
-  expect(await move('/recipe/a', '/', { popped: true })).toBe('back');
-  expect(await move('/', '/recipe/a', { popped: true })).toBe('forward');
+  expect(await move('/recipe/a', '/recipes', { popped: true })).toBe('back');
+  expect(await move('/recipes', '/recipe/a', { popped: true })).toBe('forward');
   expect(await move('/recipe/a', '/recipe/a/cook')).toBe('rise');
   expect(await move('/recipe/a/cook', '/recipe/a', { popped: true })).toBe('sink');
   expect(await move('/eating-out', '/eating-out/menu', { inSeg: true })).toBe('seg');
@@ -86,8 +86,8 @@ test('The move follows the navigation', async ({ page }) => {
   // Help and settings are sub-pages, whatever the depth of the page they open from.
   expect(await move('/week', '/profile', { inBars: true, inSub: true })).toBe('forward');
   expect(await move('/profile', '/week', { inBack: true })).toBe('back');
-  expect(await move('/', '/', { inFilter: true })).toBe('filter');
-  expect(await move('/', '/', { inFilter: true, popped: true })).toBe('none');
+  expect(await move('/recipes', '/recipes', { inFilter: true })).toBe('filter');
+  expect(await move('/recipes', '/recipes', { inFilter: true, popped: true })).toBe('none');
 });
 
 // Each light/dark choice spreads its new look in a circle from the finger, every time; the
@@ -157,7 +157,7 @@ test.describe('slow network', () => {
 });
 
 test('A page that lands before the move has begun is shown at once', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/recipes');
   // A browser that calls `update` only after the page is in, as happens now and then with stored pages.
   await page.evaluate(() => {
     const w = window as unknown as { __waited?: number; __skipped?: boolean; Blazor: { addEventListener: (e: string, f: () => void) => void } };
@@ -182,7 +182,7 @@ test('A page that lands before the move has begun is shown at once', async ({ pa
 
 test('A sheet closes when pulled down by its top edge', async ({ page, isMobile }) => {
   test.skip(!isMobile, 'a pull is a touch gesture');
-  await page.goto('/');
+  await page.goto('/recipes');
   const sheet = page.locator('#audience-label-guest');
   await page.locator('.audience__pill').first().click();
   await expect(sheet).toBeVisible();

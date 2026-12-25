@@ -37,7 +37,7 @@ risotto was fine and the fish soup was not.
    from name and place, opened only on a tap (as the market route, ADR 0014 point 4).
 6. **Runtime only.** Plain file reads and writes plus the pure read model; no ingest step, no
    network, no LLM. Dish names match case-, accent- and space-insensitively and exactly, never
-   fuzzily.7. **Asked the next morning.** The morning after a visit, the "Today" card on the recipe list asks
+   fuzzily.7. **Asked the next morning.** The morning after a visit, the "Today" card on the start page asks
    "Hat Mia Fischsuppe vertragen?" for each unanswered order of the "Today for" party
    (`RestaurantMemory.AskToday`, `TodayRestaurantAsk`), with the same two answers as the detail
    page; the answer posts to the same endpoint and returns to the card (`from=today`). Only

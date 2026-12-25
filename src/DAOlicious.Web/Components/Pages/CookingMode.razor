@@ -21,18 +21,18 @@
 
 @if (_loadError)
 {
-    <a href="/" class="back-link"><Icon Name="chevron-left" />@T["Nav.Recipes"]</a>
+    <a href="/recipes" class="back-link"><Icon Name="chevron-left" />@T["Nav.Recipes"]</a>
     <EmptyState Title="@T["Recipe.LoadError"]" Error="true">
         <ChildContent><p>@T["Common.TryLater"]</p></ChildContent>
-        <Actions><a href="/" class="btn btn--secondary">@T["Common.ToRecipes"]</a></Actions>
+        <Actions><a href="/recipes" class="btn btn--secondary">@T["Common.ToRecipes"]</a></Actions>
     </EmptyState>
 }
 else if (_recipe is null)
 {
-    <a href="/" class="back-link"><Icon Name="chevron-left" />@T["Nav.Recipes"]</a>
+    <a href="/recipes" class="back-link"><Icon Name="chevron-left" />@T["Nav.Recipes"]</a>
     <EmptyState Title="@T["Recipe.NotFound"]">
         <ChildContent><p>@T["Recipe.NotFound.Text"]</p></ChildContent>
-        <Actions><a href="/" class="btn btn--secondary">@T["Common.ToRecipes"]</a></Actions>
+        <Actions><a href="/recipes" class="btn btn--secondary">@T["Common.ToRecipes"]</a></Actions>
     </EmptyState>
 }
 else

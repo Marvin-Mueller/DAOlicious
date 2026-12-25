@@ -11,13 +11,13 @@ namespace DAOlicious.Web.Planning;
 
 /// <summary>
 /// Form posts of the vote on tonight's dish (docs/features/dish-vote.md), shown in the "Today" card on the
-/// recipe list. Antiforgery-validated by <c>UseAntiforgery()</c> (every handler reads the
+/// start page. Antiforgery-validated by <c>UseAntiforgery()</c> (every handler reads the
 /// form). Candidates and verdicts come from stored flags and the party's settings only; the
 /// winner becomes a normal week-plan entry.
 /// </summary>
 public static class VoteEndpoints
 {
-    /// <summary>Where every post returns to: the recipe list with the "Today" card.</summary>
+    /// <summary>Where every post returns to: the start page with the "Today" card.</summary>
     public const string ReturnUrl = "/";
 
     /// <summary>Query parameter on the list when too few recipes suit the party for a vote.</summary>

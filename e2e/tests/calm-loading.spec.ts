@@ -12,7 +12,7 @@ test.use({ serviceWorkers: 'block' });
 const photo = path.join(__dirname, '..', '..', 'src', 'DAOlicious.Web', 'wwwroot', 'favicon.png');
 
 test('A filter change keeps the old recipes until the new ones are there', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/recipes');
   const rows = page.locator('[data-results] a.row');
   const before = await rows.count();
   expect(before).toBeGreaterThan(0);
@@ -20,7 +20,7 @@ test('A filter change keeps the old recipes until the new ones are there', async
   // Hold the answer for "Alle" a moment, like a slow network.
   let release: () => void = () => {};
   const held = new Promise<void>(resolve => { release = resolve; });
-  await page.route(url => url.pathname === '/' && url.searchParams.get('showRed') === 'true', async route => {
+  await page.route(url => url.pathname === '/recipes' && url.searchParams.get('showRed') === 'true', async route => {
     await held;
     await route.continue();
   });
@@ -46,7 +46,7 @@ test('A photo fades in once and is simply there the next time', async ({ page })
     await held;
     await route.fulfill({ path: photo, contentType: 'image/png' });
   });
-  await page.goto('/');
+  await page.goto('/recipes');
 
   const add = (id: string) => page.evaluate(id => {
     const img = document.createElement('img');
@@ -80,7 +80,7 @@ test('A photo fades in once and is simply there the next time', async ({ page })
 });
 
 test('A toast with an action holds while someone is on it', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/recipes');
   await page.evaluate(() => {
     const toast = document.createElement('div');
     toast.className = 'notice notice--success notice--toast';

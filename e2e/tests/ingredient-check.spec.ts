@@ -4,7 +4,7 @@ import { test, expect, expectNoHorizontalScroll } from './fixtures';
 // each person of "Today for", patched in place like the list (no reload, focus kept).
 
 test('Typing an ingredient shows its check per person, without reloading', async ({ page }) => {
-  await page.goto('/?showRed=true');
+  await page.goto('/recipes?showRed=true');
   await page.evaluate(() => ((window as unknown as { marker: number }).marker = 1));
   const search = page.locator('form[data-filter-form] input[name="q"]');
   await search.click();

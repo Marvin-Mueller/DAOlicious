@@ -11,7 +11,7 @@ const screens = [
   { name: '320 × 568', width: 320, height: 568, text: '' },
   { name: '375 × 667, "Sehr gross"', width: 375, height: 667, text: 'sehr-gross' },
 ];
-const pages = ['/', '/recipe/yellow-kartoffelgratin', '/shopping', '/shopping/markets', '/shopping/pantry', '/week',
+const pages = ['/', '/recipes', '/recipe/yellow-kartoffelgratin', '/shopping', '/shopping/markets', '/shopping/pantry', '/week',
   '/diary?person=standard', '/eating-out', '/profile', '/profile/person/standard', '/design'];
 
 test.use({ contextOptions: { reducedMotion: 'reduce' } });
@@ -94,7 +94,7 @@ for (const screen of screens) {
     });
 
     test('A tap inside a scrolled sheet leaves it where it is', async ({ page }) => {
-      await page.goto('/');
+      await page.goto('/recipes');
       await page.locator('.audience__pill').first().click();
       const sheet = page.locator('#audience-label-guest');
       const more = sheet.locator('.stepper__btn').last();

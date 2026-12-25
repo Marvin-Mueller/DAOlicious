@@ -23,7 +23,7 @@ public static class RecipeEndpoints
             var id = form["recipeId"].ToString();
             if (recipes.GetById(id) is null)
             {
-                return InstantResults.Done(request, stored: false, Results.LocalRedirect("/"));
+                return InstantResults.Done(request, stored: false, Results.LocalRedirect(RecipeListView.Page));
             }
 
             extras.SetFavorite(id, form["favorite"] == "true", audiences.Today());
@@ -37,7 +37,7 @@ public static class RecipeEndpoints
             var id = form["recipeId"].ToString();
             if (recipes.GetById(id) is not { } recipe)
             {
-                return Results.LocalRedirect("/");
+                return Results.LocalRedirect(RecipeListView.Page);
             }
 
             // A typo or an out-of-range number changes nothing (the field limits it anyway).
@@ -59,7 +59,7 @@ public static class RecipeEndpoints
             var recipe = recipes.GetById(id);
             if (recipe is null)
             {
-                return Results.LocalRedirect("/");
+                return Results.LocalRedirect(RecipeListView.Page);
             }
 
             var chosen = RecipeTags.Clean(form["tag"].Concat(form["own"].ToString().Split(',')));
@@ -74,7 +74,7 @@ public static class RecipeEndpoints
             var id = form["recipeId"].ToString();
             if (recipes.GetById(id) is null)
             {
-                return Results.LocalRedirect("/");
+                return Results.LocalRedirect(RecipeListView.Page);
             }
 
             extras.SetNote(id, form["delete"] == "true" ? null : form["note"].ToString());
@@ -87,7 +87,7 @@ public static class RecipeEndpoints
             var id = form["recipeId"].ToString();
             if (recipes.GetById(id) is null)
             {
-                return InstantResults.Done(request, stored: false, Results.LocalRedirect("/"));
+                return InstantResults.Done(request, stored: false, Results.LocalRedirect(RecipeListView.Page));
             }
 
             var stored = false;
@@ -117,7 +117,7 @@ public static class RecipeEndpoints
             var parsed = int.TryParse(form["stars"].ToString(), NumberStyles.None, CultureInfo.InvariantCulture, out var stars);
             if (recipes.GetById(recipeId) is null)
             {
-                return InstantResults.Done(request, stored: false, Results.LocalRedirect("/"));
+                return InstantResults.Done(request, stored: false, Results.LocalRedirect(RecipeListView.Page));
             }
 
             var stored = false;
@@ -136,7 +136,7 @@ public static class RecipeEndpoints
             var id = form["recipeId"].ToString();
             if (recipes.GetById(id) is not { } recipe)
             {
-                return Results.LocalRedirect("/");
+                return Results.LocalRedirect(RecipeListView.Page);
             }
 
             if (people.Find(form["personId"].ToString()) is not { } person)
@@ -185,12 +185,12 @@ public static class RecipeEndpoints
             var id = form["recipeId"].ToString();
             if (recipes.GetById(id) is null)
             {
-                return Results.LocalRedirect("/");
+                return Results.LocalRedirect(RecipeListView.Page);
             }
 
             HomemadeEndpoints.UnlinkAll(homemade, jobs, id);
             trash.Delete(id);
-            return Results.LocalRedirect($"/?{DeletedParam}={Uri.EscapeDataString(id)}");
+            return Results.LocalRedirect($"{RecipeListView.Page}?{DeletedParam}={Uri.EscapeDataString(id)}");
         });
 
         _ = app.MapPost("/recipes/restore", (IFormCollection form, RecipeTrash trash) =>

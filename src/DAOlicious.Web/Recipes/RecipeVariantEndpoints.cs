@@ -56,7 +56,7 @@ public static class RecipeVariantEndpoints
         var id = form["recipeId"].ToString();
         if (StateFor(id, services.Recipes, services.Extras, services.Audiences.Resolve(ctx), services.Jobs, services.Reading, ctx.RequestServices.CurrentHousehold().Id) is not { } state)
         {
-            return Results.LocalRedirect("/");
+            return Results.LocalRedirect(RecipeListView.Page);
         }
 
         act(id, state);

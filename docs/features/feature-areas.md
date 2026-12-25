@@ -20,11 +20,12 @@ Rating, substitutes and the recipe collection are the core: no switch, the setti
 says so in one line.
 
 ## Where
-- **First start:** the setup card on the recipe list ("What's your name, what don't you
+- **First start:** the setup card on the start page ("What's your name, what don't you
   tolerate?") ends with "What do you want to use?", one chip per area, all on.
 - **Settings:** row "Areas" in the app section opens `/profile/areas`, one switch per
   area, costs as a dependent switch under shopping. A switch saves on its own.
-- With every tab area off, the tab bar goes away: recipes alone need no bar.
+- Today and Recipes are no areas, so the tab bar always shows; week and shopping leave it when
+  they are off, diary and eating out leave the start page.
 
 ## Rules
 - Store: `feature-areas.json` (`FeatureAreaStore`), one record with the names of the areas

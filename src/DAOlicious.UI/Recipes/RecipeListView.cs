@@ -150,10 +150,13 @@ public sealed partial record RecipeListView(
         return From(query.GetValues);
     }
 
+    /// <summary>Where the recipe list lives; "/" is the start page "Today".</summary>
+    public const string Page = "/recipes";
+
     /// <summary>URL of this view (only non-default values appear).</summary>
     /// <param name="path">The page: the recipe list, or one of the app's sheets about it.</param>
 #pragma warning disable CA1055 // relative URL for href attributes and redirects
-    public string Url(string path = "/")
+    public string Url(string path = Page)
     {
         var parameters = new Dictionary<string, string?>(StringComparer.Ordinal);
         if (HasQuery)

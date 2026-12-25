@@ -282,7 +282,7 @@ Playwright with `forcedColors: 'active'` (`e2e/tests/forced-colors.spec.ts`).
 | Building block | Where | When |
 |---|---|---|
 | Top bar | `Layout/MainLayout.razor` | logo, "?" for help and feedback (`.topbar__help`, `/help`); from 768px also the navigation. Below 48rem a sub-page (a `.back-link` in the page) shows neither "?" nor the profile button: its bar holds the back button and the compact title only (`css/shell.css`); `/design` and the recipe's own bar are exempt. Help and settings (`/help`, `/profile/…`) also have no tab bar on phones (`.tabbar--sub`), the rail stays; their back button leads to the page they were opened from |
-| Bottom tab bar | `Layout/NavMenu.razor`, `css/shell.css`, `js/shell.js` | places only (recipes, week, shopping, eating out, diary), max. 5 tabs (full again). On phones it shrinks to one round button with the active place while scrolling down a long page (only where a tab is active); it opens again near where it shrank, near the top of the page, or on a tap. From 48rem the same nav is a glass rail on the left (`--rail-w`), the page beside it. Household and settings are the round button with the signed-in person's initial at the top right (`.topbar__me`), help the "?" next to it (ADR 0025 addendum 2); both only on tab pages on phones (see "Top bar") |
+| Bottom tab bar | `Layout/NavMenu.razor`, `css/shell.css`, `js/shell.js` | places only (today, recipes, week, shopping); diary and eating out are rows on Today and keep it active ([plans/simpler-structure.md](../plans/simpler-structure.md)). On phones it shrinks to one round button with the active place while scrolling down a long page (only where a tab is active); it opens again near where it shrank, near the top of the page, or on a tap. From 48rem the same nav is a glass rail on the left (`--rail-w`), the page beside it. Household and settings are the round button with the signed-in person's initial at the top right (`.topbar__me`), help the "?" next to it (ADR 0025 addendum 2); both only on tab pages on phones (see "Top bar") |
 | Action dock | `<RecipeSectionDock>` (its items come from the page's chrome, `RecipeChrome`), `.section-dock` (`__item`, `__cook`, `__list`, `__list--done`; `css/section-dock.css`) | the recipe page's three next steps on one floating glass pill (inset `--dock-lift`, height `--dock-h`), on every width: Kochen in ink, Einplanen opens the plan sheet (`<PlanRecipe>`), Liste submits the page's shopping form through the `form` attribute and turns into a green check once the recipe is on the list. On phones the tab bar slides away for it; on wide screens it floats right of the rail. The page gets bottom padding for it, so it never covers the last lines |
 | Page title | `.page-header`, `.page-title`, `.page-subtitle` | every main page, exactly one h1 |
 | Section | `.section`, `.section__title` | structure within a page |
@@ -363,7 +363,7 @@ Playwright with `forcedColors: 'active'` (`e2e/tests/forced-colors.spec.ts`).
 | Icon | `<Icon Name="…">` | Phosphor icons, see Icons; add new icons only there |
 | Progress | `progress.progress` with `value` and `max` | work with a known count (recipe 3 of 8); never as an indeterminate spinner |
 | Loading shape | `<LoadingShape Shape="recipe|rows|lines">` (`css/calm-loading.css`) | something is being made or read (import, reading a receipt or plate photo, looking up a product, writing our version): a placeholder in the shape of the result, breathing slowly (still with reduced motion), next to the waiting text in an `aria-live` region; photos on their way show the same calm fill and fade in once, never again in the same tab (`js/calm-loading.js`); a list being refreshed (`[data-results]`) keeps its old entries and dims until the new ones are there |
-| What's-new hint | `<NewsHint>`, `.news-hint` (`__badge`, `__close`) | only on the recipe list, when something is new since the last visit; a first visit gets no card |
+| What's-new hint | `<NewsHint>`, `.news-hint` (`__badge`, `__close`) | only on the start page, when something is new since the last visit; a first visit gets no card |
 | Tour | `data-tour="name"` on the target, steps in `News/Tours.cs`, `js/tour.js`, `.tour-spot`/`.tour-tip` | short guided walk through a feature, see below |
 | Guide steps | `.guide-steps`, `.guide-step` with `<GuideArt Name="…">` (css/guide.css) | setup guides (`/guide/share`, `/guide/timer`): numbered steps, each with a drawn phone detail; tap spot in the accent with a dashed ring; no screenshots, no third-party logos, no animation |
 | Kitchen card | `/eating-out`, `css/eating-out.css`: `.allergy-card` (`__title`, `__heading`, `__list`, `__traces`, `__thanks`, `__note`, `--full`), `js/allergy-card.js` | text for third parties (restaurant staff): calm surface, large type, high contrast; "Vollbild zeigen" fills the screen and keeps it awake; sentences from reviewed templates, never UI keys (ADR 0033) |
@@ -378,7 +378,7 @@ Playwright with `forcedColors: 'active'` (`e2e/tests/forced-colors.spec.ts`).
 
 ADR 0010. The sources are `Locales/changelog/de.md` (German, source of versions and keys), `CHANGELOG.md` (English) and `Locales/changelog/es.md`, plus one file per new entry in `changelog.d/` (ADR 0023; `tour: <id>` there links a tour).
 
-- **Hint:** subtle, once, only on the recipe list. Lists at most three new
+- **Hint:** subtle, once, only on the start page. Lists at most three new
   features by title, the rest as a number. „Zeigen“ ("Show me") walks through what is
   new (`Tours.NewsHref`, `?tour=a,n-1f2e3d&new=1`, at most six changes, new features
   first, grouped by page): a change with a tour adds its tour, one with a spot a single
@@ -538,7 +538,7 @@ content.
   (scroll-driven CSS, off with reduced motion). In `/design` under "Rezeptfoto".
 - **Built (49e, floating tab bar 2026-12-19):** two kinds of bottom bar tell where you are,
   both floating, fully round glass pills, inset from the sides and lifted off the bottom by
-  `--dock-lift` (room kept for it: `--tabbar-space`). On the five places it is the tab bar;
+  `--dock-lift` (room kept for it: `--tabbar-space`). On the four places it is the tab bar;
   on the recipe page the tab bar slides away and `.section-dock` rises in
   with the page's own places (`css/section-dock.css`).
 - **Prototype alignment (2026-12-19, the maintainer):** no logo row; on a page that opens with its

@@ -33,7 +33,7 @@ test('Another choice under "Today for" gives the question back to the party, als
   const name = `Ei ${Date.now() % 100000}`;
   const { personId } = await ownPerson(page, name, { avoid: 'Egg', householdShown: 'true' });
   try {
-    await page.goto('/?q=ei&person=standard');
+    await page.goto('/recipes?q=ei&person=standard');
     const people = page.locator('.ingredient-check__people > li');
     await expect(people).toHaveCount(1);
 

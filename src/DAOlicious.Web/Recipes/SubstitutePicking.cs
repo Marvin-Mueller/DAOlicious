@@ -46,7 +46,7 @@ public static class SubstitutePicking
         var version = RecipeVersion.Normalize(form["version"].ToString());
         if (recipes.GetById(id) is not { } kept || RecipeVersionText.Load(recipes, id, null, version) is not { } shown)
         {
-            return Results.LocalRedirect("/");
+            return Results.LocalRedirect(RecipeListView.Page);
         }
 
         var split = form["split"].ToString() == "true";

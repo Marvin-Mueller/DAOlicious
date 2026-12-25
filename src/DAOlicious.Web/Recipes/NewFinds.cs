@@ -81,7 +81,7 @@ public static class NewFindEndpoints
         _ = app.MapPost(ImportPath, (IFormCollection form, NewFinds finds, IImportJobScheduler jobs) =>
             Results.LocalRedirect(finds.Find(form["id"].ToString()) is { } find
                 ? $"/import/status/{jobs.EnqueueRecipe(find.SourceUrl).Id}"
-                : "/"));
+                : RecipeListView.Page));
         return app;
     }
 }

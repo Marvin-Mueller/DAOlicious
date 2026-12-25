@@ -29,7 +29,7 @@ test('Week plan: an empty week explains where to start and offers to fill it', a
   // "+ Rezept" on today opens the recipe list in pick mode; cancelling leads back to the week.
   await page.locator('.plan-day--today .plan-day__plus').click();
   await page.locator('.plan-day--today .plan-day__add').click();
-  await expect(page).toHaveURL(/\/(\?.*)?$/);
+  await expect(page).toHaveURL(/\/recipes(\?.*)?$/);
   const pick = page.locator('.plan-pick');
   await expect(pick).toBeVisible();
   await expectNoHorizontalScroll(page);
@@ -59,6 +59,6 @@ test('Shopping list: an empty list says how lines get there and leads to the rec
   await page.goBack();
 
   await empty.getByRole('link', { name: 'Zur Rezeptliste' }).click();
-  await expect(page).toHaveURL(/\/(\?.*)?$/);
+  await expect(page).toHaveURL(/\/recipes(\?.*)?$/);
   await expect(page.locator('[data-shop-empty]')).toHaveCount(0);
 });

@@ -45,7 +45,7 @@ public sealed partial class RecipeTagsTests
     {
         var view = new RecipeListView(Sort: RecipeSort.Newest, Category: "Grill Abend");
 
-        Assert.Equal(view, View(view.Url()[1..]));
+        Assert.Equal(view, View(view.Url()[RecipeListView.Page.Length..]));
         Assert.Equal(1, view.FilterCount);
         Assert.Null(view.WithoutFilters().Category);
     }

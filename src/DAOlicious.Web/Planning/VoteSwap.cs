@@ -78,7 +78,7 @@ public static class VoteSwap
                 Secure = ctx.Request.IsHttps,
                 MaxAge = TimeSpan.FromHours(1),
             });
-            return Results.LocalRedirect(VoteEndpoints.ReturnUrl);
+            return Results.LocalRedirect(RecipeListView.Page);
         });
 
         // "Zur Wahl" on the recipe page: the dish replaces the remembered candidate.

@@ -62,7 +62,7 @@ test('Week plan: fish or meat later in the week says to buy it fresh', async ({ 
   await expect(meal).toHaveCount(0);
 });
 
-test('Recipe list: today\'s dish shows on the Today card, tapping it opens the recipe', async ({ page }) => {
+test('Start page: today\'s dish shows on the Today card, one tap opens the recipe or starts cooking', async ({ page }) => {
 
   const gratin = '/recipe/yellow-kartoffelgratin';
   const today = await plan(page, 0, 'Breakfast', gratin);
@@ -71,15 +71,20 @@ test('Recipe list: today\'s dish shows on the Today card, tapping it opens the r
   const dish = card.locator(`a[href="${gratin}"]`, { hasText: 'Frühstück' });
   await expect(dish).toBeVisible();
   await expect(dish.locator('.verdict')).toBeVisible();
-  await expect(card.locator('a[href="/week"]')).toBeVisible();
   await expectNoHorizontalScroll(page);
 
   await dish.click();
   await expect(page).toHaveURL(new RegExp(`${gratin}$`));
   await expect(page.locator('.verdict-panel')).toBeVisible();
 
-  // Searching hides the card: it belongs to the plain list.
-  await page.goto('/?q=gratin');
+  // One tap from the start page into the steps (docs/plans/simpler-structure.md).
+  await page.goto('/');
+  await page.getByTestId('today-cook').click();
+  await expect(page).toHaveURL(/\/recipe\/[^/]+\/cook/);
+  await expect(page.locator('#schritt-0.is-current')).toBeVisible();
+
+  // The recipe list is only the list.
+  await page.goto('/recipes');
   await expect(page.getByTestId('today-card')).toHaveCount(0);
 
   // Tidy up: remove the breakfast again.
@@ -93,7 +98,7 @@ test('Recipe list: today\'s dish shows on the Today card, tapping it opens the r
   await expect(meal).toHaveCount(0);
 });
 
-test('Recipe list: meat planned in a few days gets a buy-fresh reminder on the Today card', async ({ page }) => {
+test('Start page: meat planned in a few days gets a buy-fresh reminder on the Today card', async ({ page }) => {
 
   const later = await plan(page, 3, 'Breakfast');
   await page.goto('/');

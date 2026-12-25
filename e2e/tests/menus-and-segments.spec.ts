@@ -68,7 +68,7 @@ test('Segments: the knob keeps its height and never shrinks on its way to the ne
 
 test('Tabs: the pill keeps its height and passes under the labels', async ({ page }, testInfo) => {
   test.skip(testInfo.project.name === 'desktop', 'the rail stacks its tabs');
-  await page.goto('/');
+  await page.goto('/recipes');
   expectCleanGlide(await glideOf(page, '.tabbar a[href="/week"]', '.tabbar .nav-item__pill'));
   expect(await page.locator('.tabbar .nav-item.active').evaluate(el => getComputedStyle(el).zIndex)).toBe('-1');
 });
@@ -95,7 +95,7 @@ test('Segments in an open sheet: the sheet stays, only the knob moves', async ({
 });
 
 test('Segments: after a cancelled filter the knob stands under the choice that counts', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/recipes');
   const open = page.locator('button[popovertarget="filter-sheet"]').first();
   const sheet = page.locator('#filter-sheet');
   const seg = '#filter-sheet .segmented:has(input[name="showRed"])';
