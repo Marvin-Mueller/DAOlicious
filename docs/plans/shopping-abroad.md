@@ -28,7 +28,7 @@ same sheet at any time. No new page.
 | Stage | What | State |
 |---|---|---|
 | 1 | Allowances (Switzerland) and the price against the two limits on money on the shopping list, who comes along | this PR |
-| 2 | Euro and francs kept apart | open |
+| 2 | Currencies with a daily rate, and where to buy what by the real final price | open, next |
 | 2b | Several purchases in a day: one total, each receipt above the slip's limit | open |
 | 3 | Export slips with deadline: open, stamped, redeemed | open |
 | 4 | What to stock up on, how much and when | open |
@@ -62,9 +62,28 @@ same sheet at any time. No new page.
   The rate is a fixed value in the rules file: refresh it with every check of the rules.
 - With several markets abroad the value counts together and the slip's mark goes, because each receipt stands alone (stage 2b).
 
-### 2. Currencies
-`PaidPrice` gets a currency, from the receipt or the market's country. Sums, comparisons between
-markets, "cheaper elsewhere" and the budget then never add euros to francs.
+### 2. Currencies and the real final price
+Until this stage prices are stored without a currency. "Cheaper at ..." therefore already compares only markets
+with the same known currency on a trip across the border (`MarketSuggestions`).
+
+**2-1 Currency by itself.** `PaidPrice` gets a currency from the receipt or the market's country. Stored prices get
+theirs from their market where that is certain; the others stay visible but out of sums and comparisons.
+Everything is also shown in the household's own currency, which follows the home country and can be
+changed in the settings. The original amount stays visible, the converted one says "about".
+
+**2-2 Rate.** Fetched once a day by a background job from an official source (ECB) and stored with its day, never
+while a page is built. Without a new rate the last one stays, with its day. It replaces the fixed rate in
+`border-rules.json`.
+
+**2-3 Where to buy what.** The comparison uses the final price per kg, litre or piece:
+- The foreign VAT is deducted only when that shop's receipt comes above the slip's limit; while that is open, compare without it.
+- Swiss VAT is added when the value limit is exceeded, the duty when an allowance is.
+- Only the household's own paid prices, not old ones, and only a difference worth the way: no extra shop for a few
+  cents. A usual market or a product chosen by hand stays.
+- Shown small on the line, as a symbol with the difference, the calculation behind a tap.
+
+**2-4 By kind of food** ("vegetables are mostly cheaper at ..."), once enough comparable own prices exist.
+No shop prices from the internet (`docs/product/rejected.md`).
 
 ### 2b. Several purchases in a day
 - **One total for the day** over all shops: value and quantities. Receipts scanned that day count with their real

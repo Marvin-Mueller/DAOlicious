@@ -26,6 +26,14 @@ public static partial class MarketCountry
         return code.Success ? OfPostcode(code.Value, market.Lat, market.Lon) : null;
     }
 
+    /// <summary>What is paid with there, or null when the country is unsure.</summary>
+    public static string? Currency(Market market) => Of(market) switch
+    {
+        null => null,
+        Switzerland => "CHF",
+        _ => "EUR",
+    };
+
     /// <summary>
     /// The household's country: Switzerland for a Swiss app language, or when at least as many
     /// favourite markets are there as abroad. Null when nothing points to a country with rules.
