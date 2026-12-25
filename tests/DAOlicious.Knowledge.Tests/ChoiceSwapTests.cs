@@ -79,11 +79,11 @@ public class ChoiceSwapTests
 
     [Theory]
     [InlineData("rotwein oder saft von 1 zitrone", "Rotwein oder Saft von 1 Zitrone", "Rotwein", "Saft von 1 zitrone")]
-    [InlineData("rotwein oder saft von 1 bis 2 zitronen", "Rotwein oder Saft von 1 bis 2 Zitronen", "Rotwein", "Saft von 1 bis 2 zitronen")]
+    [InlineData("rotwein oder saft von etwa 1 zitrone", "Rotwein oder Saft von etwa 1 Zitrone", "Rotwein", "Saft von etwa 1 zitrone")]
     [InlineData("lachs oder haxe vom kalb", "Lachs oder Haxe vom Kalb", "Lachs", "Haxe vom kalb")]
     [InlineData("milch oder drink aus hafer", "Milch oder Drink aus Hafer", "Milch", "Drink aus hafer")]
     public void FoodNamedByWhatItIsMadeOf_StaysAPick(string canonical, string raw, params string[] picks) =>
-        Assert.Subset(SwapsOf(canonical, raw), [.. picks]);
+        Assert.Subset(SwapsOf(canonical, raw), picks.ToHashSet());
 
     private static HashSet<string> SwapsOf(string canonical, string raw) =>
         [.. (FlagFor(canonical, raw).Alternatives ?? []).Select(s => s.ToDisplay)];
