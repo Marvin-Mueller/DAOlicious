@@ -480,5 +480,12 @@ def test_a_portal_without_running_numbers_is_a_draw_every_night():
     addresses = recipe_addresses(swissmilk, sitemap)
 
     assert len(addresses) == 30
+    assert recipe_addresses(swissmilk, sitemap * 2) == addresses
     assert max(addresses) < 0
     assert len(pick(addresses, 0, lambda _: False, DAY, 6)) == 6
+
+
+def test_a_misspelt_portal_does_not_stop_the_others(conn, caplog):
+    assert _run(conn, TwoPortals([1], [2]), also=("migusto",)) == 1
+
+    assert "migusto" in caplog.text
