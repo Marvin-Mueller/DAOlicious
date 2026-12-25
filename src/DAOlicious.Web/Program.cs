@@ -94,6 +94,7 @@ _ = app.UseInstantReplays();
 // CSS, scripts and fonts are open: the sign-in page needs them, they hold no data.
 _ = app.MapStaticAssets().AllowAnonymous();
 _ = app.UseRecipeImages();
+SpeechFiles.Use(app);
 
 _ = app.MapAppShell();
 _ = app.MapPeopleArea();

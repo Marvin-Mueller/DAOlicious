@@ -5,8 +5,7 @@
 - Extends: [ADR 0012](0012-own-details-and-search.md) (own photos and videos as household extras),
   [ADR 0036](0036-households-as-tenants.md) (one folder per household)
 
-Behaviour: [features/family-voices.md](../features/family-voices.md). What comes next:
-[plans/family-voices.md](../plans/family-voices.md).
+Behaviour: [features/family-voices.md](../features/family-voices.md).
 
 ## Context
 A relative tells their recipe aloud; the app keeps the voice with the recipe and later writes
@@ -28,6 +27,8 @@ no speech service.
    the browser still asks the person. Embedded pages get none.
 5. **Speech becomes text on the device only.** No recording goes to a speech service. The
    Claude API takes no audio, and a speech model does not fit into the machine's memory.
+   The browser runs Whisper small (WebAssembly, one thread). Library and model are pinned by
+   checksum, fetched when the image is built and served by the app, so no device asks a third party.
 
 ## Alternatives
 - **A cloud speech service**: a new account and running cost, and a relative's voice would
@@ -39,5 +40,6 @@ no speech service.
 - The daily backup grows by up to 100 MB for each household.
 - All households share one volume, so their limits together can exceed it. A recording is refused
   once less than 200 MB would stay free (`RecipeVoiceStore.KeepFreeBytes`).
-- Writing a told recipe down needs a model on the phone; its accuracy for German and Swiss
-  German has to be measured before it is built.
+- A device downloads about 270 MB once, after a tap that names the size, and the image grows by as much.
+  An image build needs huggingface.co and registry.npmjs.org to answer.
+- Swiss German is not written down reliably; typing along is always there.

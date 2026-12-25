@@ -21,6 +21,7 @@ passes its own environment on to the ingest processes it starts.
 | `Daolicious:ProfilesPath` | `profiles.json` next to the DB | Profiles of household one; its folder is the data root with groups, accounts and further households. | `Program.cs` |
 | `Daolicious:DataProtectionKeysPath` | unset (keys in memory) | Folder for the Data Protection keys, so sign-ins and forms survive a restart. The Docker image sets `/data/keys`. | `Program.cs` |
 | `Daolicious:TimeZone` | `Europe/Zurich` | Zone in which "Today for" resets at night and the season month is taken (ADR 0006). | `Profiles/AudienceResolver.cs` |
+| `Daolicious:SpeechPath` | unset (Docker image: `/app/speech`) | Folder with the speech model the devices load for "Erzählen", filled by `scripts/fetch-speech.sh`. Unset: typing only. | `Import/SpeechFiles.cs` |
 | `Daolicious:SeasonMonth` | unset (current month) | Fixes the season month to `1`–`12`; for screenshots and tests. | `Recipes/SeasonMonth.cs` |
 
 ### Sign-in and access

@@ -82,6 +82,7 @@
 }
 
 @* Always here, also without room for another recording: the script drops the device's copy of a stored one. *@
+<div hidden data-page-script="@Assets["js/pages/voice-parts.js"]"></div>
 <div hidden data-page-script="@Assets["js/pages/voice-recorder.js"]" data-voice-of="@($"{Households.For(HttpContext).Id}/{RecipeId}")"
      data-voice-stored="@(Result is RecipeVoiceEndpoints.Saved or RecipeVoiceEndpoints.SavedWithoutPhoto)"></div>
 @if (RecipeVoiceStore.CanAdd(Voices))
@@ -150,6 +151,15 @@
             <Icon Name="camera" />@(hasPhoto ? T["Recipe.Voice.Photo.Change"] : T["Recipe.Voice.Photo"])
             <input type="file" name="photo" accept="image/jpeg,image/png,image/webp,image/*" data-resize="512" class="upload__input" />
         </label>
+    };
+
+    /// <summary>Why a recording is not taken; null when it is.</summary>
+    internal static TextRef? Refusal(RecipePhotoStore.SaveResult result) => result switch
+    {
+        RecipePhotoStore.SaveResult.Saved => null,
+        RecipePhotoStore.SaveResult.TooLarge => new("Recipe.Voice.Problem.Large", RecipeVoiceStore.MaxFileBytes / (1024 * 1024)),
+        RecipePhotoStore.SaveResult.StoreFull => new("Recipe.Voice.Problem.Storage"),
+        _ => new("Recipe.Voice.Problem.Type"),
     };
 
     private string? ProblemText => Result switch

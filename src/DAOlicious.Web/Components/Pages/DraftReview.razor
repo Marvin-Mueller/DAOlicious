@@ -2,6 +2,7 @@
 @using DAOlicious.Web.Import
 @inject DraftStore Drafts
 @inject DAOlicious.Web.Recipes.RecipeExtrasStore Extras
+@inject DAOlicious.Web.Recipes.RecipeVoiceStore Voices
 @inject IImportJobScheduler Jobs
 @inject NavigationManager Nav
 @inject DAOlicious.Data.IRecipeQuery Recipes
@@ -103,12 +104,17 @@ else
         </div>
     }
 
-    <form id="draft-form" data-live-hold method="post" data-enhance @formname="draft-form" @onsubmit="HandleSubmit" class="form">
+    <form id="draft-form" data-live-hold method="post" data-enhance enctype="@(_told is null ? null : "multipart/form-data")" data-busy-timeout="@(_told is null ? null : "600000")" @formname="draft-form" @onsubmit="HandleSubmit" class="form">
         <AntiforgeryToken />
         <RecipeDraftFields Prefix="Form." Title="@(Form?.Title)" Ingredients="@(Form?.IngredientLines ?? [])" Steps="@(Form?.StepLines ?? [])" />
         <RecipeTimesFields Prefix="Form." Prep="@(Form?.Prep)" Cook="@(Form?.Cook)" Total="@(Form?.Total)"
                            ShowServings="true" Servings="@(Form?.Servings)" />
         <RecipeBookFields Prefix="Form." Form="Form" Titles="Extras.BookTitles()" ShowLink="OwnSource" />
+
+        @if (_told is { } told)
+        {
+            <ToldVoice Recording="told" By="@Form?.By" Keep="@(Form is null || Form.KeepVoice)" Names="Extras.VoiceNames()" />
+        }
 
         @if (!OwnSource && _draft.SourceUrl is { } source && source.StartsWith("http", StringComparison.Ordinal))
         {
@@ -139,6 +145,9 @@ else
     private bool OwnSource => _draft?.SourceKind is "photo" or "text";
     private TextRef? _error;
 
+    // The recording's number on the device, for a recipe somebody told (docs/features/family-voices.md).
+    private long? _told;
+
     // Where the saved recipe is, once an old open page with other text was sent again.
     private string? _savedAt;
     private bool _saving;
@@ -147,6 +156,7 @@ else
     {
         Form ??= new();
         _draft = DraftStore.IsValidId(DraftId) ? Drafts.Read(DraftId) : null;
+        _told = _draft is null ? null : Drafts.ToldRecording(DraftId);
         if (_draft is not null && Form.Action is null)
         {
             ImportActivity.SeeDraft(Jobs, DraftId, HttpContext);
@@ -177,6 +187,7 @@ else
             Form.Cook = RecipeFormNumbers.Format(_draft.Numbers?.CookTimeMinutes);
             Form.Total = RecipeFormNumbers.Format(_draft.Numbers?.TotalTimeMinutes);
             Form.Servings = RecipeFormNumbers.Format(_draft.Numbers?.Servings);
+            Form.KeepVoice = true;
             Form.SetBook(Drafts.Book(DraftId));
             Form.SourceLink = _draft.SourceUrl is { } url && url.StartsWith("http", StringComparison.Ordinal) ? url : null;
         }
@@ -228,6 +239,13 @@ else
             return;
         }
 
+        if (_told is not null && KeepVoice(Form) is { } refused)
+        {
+            Drafts.KeepTyped(DraftId, Form);
+            _error = refused;
+            return;
+        }
+
         Drafts.SaveCorrections(DraftId, Form.Title!, Form.IngredientLines, Form.StepLines, numbers);
         Drafts.SaveBook(DraftId, Form.Book);
         SettleComeback(Form.StepLines.Count);
@@ -246,6 +264,30 @@ else
         var job = Jobs.RunInBackground(Jobs.EnqueueSaveDraft(DraftId));
         Jobs.Sketch(job, new ImportSketch(Form.Title, null, Form.IngredientLines, Steps: Form.StepLines));
         Nav.NavigateTo(ImportActivity.StatusHref(job));
+    }
+
+    // Only what the person keeps leaves their device: without the switch the form brings no recording.
+    private TextRef? KeepVoice(DraftForm form)
+    {
+        var audio = form.KeepVoice ? HttpContext?.Request.Form.Files.GetFile("audio") : null;
+        var teller = new ToldBy(DAOlicious.Web.Recipes.VoiceRecording.CleanName(form.By), Audiences.Today());
+        if (audio is not { Length: > 0 })
+        {
+            Drafts.KeepVoice(DraftId, teller, null);
+            return null;
+        }
+
+        using (var start = audio.OpenReadStream())
+        {
+            if (RecipeVoices.Refusal(Voices.Check(start, audio.Length)) is { } refusal)
+            {
+                return refusal;
+            }
+        }
+
+        using var recording = audio.OpenReadStream();
+        Drafts.KeepVoice(DraftId, teller, recording);
+        return null;
     }
 
     // The next version of a missed dish replaces the recipe as it stands now; one deleted meanwhile starts anew.
@@ -309,5 +351,11 @@ else
         public string? Action { get; set; }
 
         public string? Units { get; set; }
+
+        /// <summary>Who told the recipe.</summary>
+        public string? By { get; set; }
+
+        /// <summary>The recording stays with the recipe.</summary>
+        public bool KeepVoice { get; set; }
     }
 }

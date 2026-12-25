@@ -18,18 +18,17 @@ CLI (used by the web app)::
 
     python -m daolicious_ingest.extract_draft --dir <draft folder>
 
-The folder holds ``input/`` (uploaded files), optional ``text.txt`` and
-``url.txt``, or ``generate.json`` for a recipe drafted from leftovers
-(``generate_draft``) or as a tolerable version of a missed dish (``bring_back``).
-A read draft with ``units.txt`` is converted again for the
-measuring convention the person picked (``draft_units``). A folder with ``kind.txt`` =
-``receipt`` is a receipt photo or PDF instead (``receipt_extract``, ADR 0030); it writes
-``receipt.json``; ``kind.txt`` = ``label`` is a product label photo (``label_extract``,
-ADR 0032) and writes ``label.json``; ``kind.txt`` = ``design`` is the description of a menu design
-(``menu_design``) and writes ``design.json``; ``kind.txt`` = ``plate`` is a photo of a meal
-(``plate_photo``); ``kind.txt`` = ``scan`` is a photo of anything (``recognise``, ADR 0095) and
-writes ``scan.json``. On success ``draft.json`` is written next to the
-inputs and ``Draft: ok`` printed; on failure ``Error-Code: <code>`` and exit code 1.
+The folder holds ``input/`` (uploaded files), optional ``text.txt`` (told aloud when
+``told.txt`` is there) and ``url.txt``, or ``generate.json`` for a recipe from leftovers
+(``generate_draft``) or a tolerable version of a missed dish (``bring_back``). A read draft with
+``units.txt`` is converted again for the measuring convention the person picked
+(``draft_units``). A folder with ``kind.txt`` = ``receipt`` is a receipt photo or PDF
+(``receipt_extract``, ADR 0030); it writes ``receipt.json``; ``kind.txt`` = ``label`` is a
+product label photo (``label_extract``, ADR 0032) and writes ``label.json``; ``kind.txt`` =
+``design`` is the description of a menu design (``menu_design``) and writes ``design.json``;
+``kind.txt`` = ``plate`` is a photo of a meal (``plate_photo``); ``kind.txt`` = ``scan`` is a
+photo of anything (``recognise``, ADR 0095) and writes ``scan.json``. On success ``draft.json``
+is written there and ``Draft: ok`` printed; on failure ``Error-Code: <code>`` and exit code 1.
 """
 
 from __future__ import annotations
@@ -176,8 +175,15 @@ def _b64(data: bytes) -> str:
     return base64.b64encode(data).decode("ascii")
 
 
+_TOLD_HINT = """\
+This recipe was told aloud and written down by speech recognition, so words can be \
+misheard and the order can jump. Put a clearly misheard word right when the recipe makes \
+it certain, and list each such line in "uncertain", as well as every ingredient without \
+an amount. Leave out stories and small talk."""
+
+
 def build_content(
-    files: list[dict[str, Any]], text: str, post: SocialPost | None
+    files: list[dict[str, Any]], text: str, post: SocialPost | None, *, is_told: bool = False
 ) -> list[dict[str, Any]]:
     """User message: files first, then the text the person or the platform gave."""
     parts: list[str] = []
@@ -186,6 +192,8 @@ def build_content(
         parts.append(f"Caption of the post{by} ({post.url}):\n{post.caption}")
     if text:
         parts.append(f"Text:\n{text[:MAX_TEXT_CHARS]}")
+    if is_told:
+        parts.append(_TOLD_HINT)
     parts.append("Turn this into the recipe draft.")
     return [*files, {"type": "text", "text": "\n\n".join(parts)}]
 
@@ -317,7 +325,8 @@ def extract(
         raise DraftError("llm_off")
 
     kind = "photo" if inputs else ("social" if post is not None else "text")
-    content = build_content(file_blocks(inputs), text, post)
+    told = (draft_dir / "told.txt").is_file()
+    content = build_content(file_blocks(inputs), text, post, is_told=told)
     draft = to_draft(ask_claude(client, model, content), kind, post)
     _write(draft_dir, draft)
     return draft

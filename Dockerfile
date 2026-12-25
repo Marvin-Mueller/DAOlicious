@@ -29,6 +29,14 @@ RUN --mount=type=cache,id=nuget,target=/root/.nuget/packages \
  && cp Directory.Build.props /out/
 
 # ---------------------------------------------------------------------------
+# Speech model that the devices load (docs/features/family-voices.md). Only its script is copied
+# in, so the 250 MB are fetched anew only when the version changes.
+# ---------------------------------------------------------------------------
+FROM mcr.microsoft.com/dotnet/sdk:11.0-resolute AS speech
+COPY scripts/fetch-speech.sh /
+RUN bash /fetch-speech.sh /speech
+
+# ---------------------------------------------------------------------------
 # Runtime: ASP.NET + Python for the on-demand import
 # ---------------------------------------------------------------------------
 FROM mcr.microsoft.com/dotnet/aspnet:11.0-resolute AS runtime
@@ -37,6 +45,7 @@ RUN apt-get update \
  && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
+COPY --from=speech /speech/ speech/
 # Dependencies first, from pyproject.toml + lockfile only: this layer stays cached until
 # a dependency changes. Versions from ingest/requirements.txt, so the image is reproducible.
 COPY ingest/pyproject.toml ingest/requirements.txt ingest/
@@ -67,6 +76,7 @@ ENV DOTNET_GCgen0size=0x800000 \
     ASPNETCORE_URLS=http://+:8080 \
     ASPNETCORE_ENVIRONMENT=Production \
     Daolicious__DbPath=/data/recipes.db \
+    Daolicious__SpeechPath=/app/speech \
     Daolicious__DataProtectionKeysPath=/data/keys
 
 EXPOSE 8080
