@@ -124,18 +124,20 @@ and that is often lacking in histamine intolerance, where the project started.
 - **In season**: a quiet leaf on recipes whose main ingredients come fresh from Switzerland
   this month, from public seasonal calendars; filter for it, and "Fill the week" prefers it.
   It never changes the traffic light.
-- **Cooking mode** step by step: the screen stays on, two people can share the steps on two phones, timers from the step text, the
-  ingredients each step needs, the source's picture of a step where the recipe page has one, or your own photo of a step,
-  and "How was it?" at the end (tolerated it, and one to five
-  stars per person; sort by "Most stars"). Hands busy? Say "next" or
-  "start timer", or let it read the step aloud; recognition runs only on the device.
+- **Cooking mode** step by step: the screen stays on, two people can share the steps on two
+  phones, timers from the step text, the ingredients each step needs, the source's picture of a
+  step where the recipe page has one, or your own photo of a step, and "How was it?" at the end
+  (tolerated it, and one to five stars per person; sort by "Most stars"). Hands busy? Say "next"
+  or "start timer", or let it read the step aloud; recognition runs only on the device.
 - **Eating out.** An allergy card for the restaurant staff in six languages: what to
   leave out and what to ask, for everyone at the table, full screen and offline, and
   shared as an image, as text or on paper; below it, the words packs in that language
   print for what to avoid, for the shop abroad. A photographed menu, checked once, marks
   each dish "probably not" or "ask about X", including what kitchens often add; never
   "fine", because a menu names too little. Restaurants remember what each person had
-  where and whether they tolerated it, shown before the next visit.
+  where and whether they tolerated it, shown before the next visit. Invited to someone's home,
+  send a link with what to leave out, dishes that suit you and words for the shop; it names
+  nobody and ends with the day of the meal.
 
 **Look back**
 - **Food and symptom diary** per person with hints about what often came before
