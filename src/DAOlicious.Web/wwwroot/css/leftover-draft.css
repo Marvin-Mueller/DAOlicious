@@ -36,6 +36,7 @@
 .hint + .comeback-ask { margin-top: var(--space-4); }
 
 .comeback-versions { margin-top: var(--space-4); }
+.comeback-versions .row__meta { overflow-wrap: anywhere; }
 
 .comeback-changes { margin-block: var(--space-4); }
 .comeback-changes ul { margin: var(--space-2) 0 0; padding-inline-start: var(--space-5); }

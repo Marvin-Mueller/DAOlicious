@@ -40,7 +40,8 @@ still missing and drafts the next version from that, until it tastes like it use
 5. **What a draft means travels beside it** (`comeback.json`). The recipe id is set only when the
    draft is saved, so an unsaved next version stays in the list of open drafts, and the replaced
    text is the one that stands at that moment. If the recipe was deleted meanwhile, the draft
-   becomes a new one.
+   becomes a new one. A draft counts once: when it is saved or being saved, its page leads to
+   the recipe or to the running job, so an old page cannot bring back an old text.
 6. **A recipe another household has too keeps its text.** Its row is stored once (ADR 0036) and the
    ingest refuses to replace it, so the next version becomes a recipe of its own that carries the
    earlier versions on. The section says so before anybody asks for one.

@@ -128,6 +128,31 @@ public sealed class ComebackTests : IDisposable
     }
 
     [Fact]
+    public void ComebackSavedAt_LeadsToTheJob_ThenToTheRecipe()
+    {
+        var store = new DraftStore(_root, _time);
+        var jobs = new ImportJobScheduler(_time);
+        var id = Drafted(store, new ComebackDraft("Lasagne"));
+        Assert.Null(jobs.ComebackSavedAt(store, id));
+
+        var job = jobs.EnqueueSaveDraft(id);
+        Assert.Equal($"/import/status/{job.Id}", jobs.ComebackSavedAt(store, id));
+
+        store.MarkSaved(id, "eigen-1");
+        Assert.Equal("/recipe/eigen-1#versions", new ImportJobScheduler(_time).ComebackSavedAt(store, id));
+    }
+
+    [Fact]
+    public void ComebackSavedAt_LeavesOtherDraftsAlone()
+    {
+        var store = new DraftStore(_root, _time);
+        var id = store.CreateGenerated(new(["Reis"], [], 2))!;
+        store.MarkSaved(id, "eigen-1");
+
+        Assert.Null(new ImportJobScheduler(_time).ComebackSavedAt(store, id));
+    }
+
+    [Fact]
     public void Extras_KeepTheDishAcrossARestart()
     {
         var path = Path.Combine(Directory.CreateDirectory(_root).FullName, RecipeExtrasStore.FileName);
@@ -139,6 +164,18 @@ public sealed class ComebackTests : IDisposable
 
         Assert.Equal(2, dish.Current);
         Assert.Equal(["flavour"], Assert.Single(dish.Earlier!).Missing!);
+    }
+
+    [Fact]
+    public void Extras_KeepTheVersions_WhenTheFirstOneIsSavedAgain()
+    {
+        var store = new RecipeExtrasStore(Path.Combine(Directory.CreateDirectory(_root).FullName, RecipeExtrasStore.FileName));
+        store.SaveComeback("eigen-1", "Lasagne", null);
+        store.SaveComeback("eigen-1", "Lasagne", Text("v1"));
+
+        store.SaveComeback("eigen-1", "Lasagne", null);
+
+        Assert.Equal("v1", Assert.Single(store.Get("eigen-1").Comeback!.Earlier!).Title);
     }
 
     [Fact]

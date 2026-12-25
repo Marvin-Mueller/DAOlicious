@@ -37,7 +37,7 @@
                 <input id="comeback-note" name="note" class="input" maxlength="@ComebackVersion.MaxNoteLength" placeholder="@T["Comeback.Note.Example"]" />
             </div>
             @* First in the form, so Enter in the note asks for the next version. *@
-            <button type="submit" name="answer" value="next" class="btn btn--primary"><Icon Name="pencil" />@T["Comeback.Next"]</button>
+            <button type="submit" name="answer" value="next" class="btn @(OnlyOpen ? "btn--secondary" : "btn--primary")"><Icon Name="pencil" />@T["Comeback.Next"]</button>
         }
     }
     @if (Dish.LikeBefore is null)

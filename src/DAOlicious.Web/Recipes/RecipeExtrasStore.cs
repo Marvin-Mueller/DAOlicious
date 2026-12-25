@@ -238,12 +238,12 @@ public sealed class RecipeExtrasStore(string filePath, Lock? gate = null, Househ
 
     /// <summary>
     /// A version of a missed dish was saved: a new dish starts, or <paramref name="replaced"/> joins
-    /// the earlier versions.
+    /// the earlier versions. Without it, a dish that is stored already keeps its versions.
     /// </summary>
     public void SaveComeback(string recipeId, string dish, ComebackVersion? replaced) =>
         Change(recipeId, e => e with
         {
-            Comeback = replaced is null ? new ComebackDish(dish) : (e.Comeback ?? new ComebackDish(dish)).Next(replaced),
+            Comeback = replaced is null ? e.Comeback ?? new ComebackDish(dish) : (e.Comeback ?? new ComebackDish(dish)).Next(replaced),
         });
 
     /// <summary>The ids of the recipes in the trash: they do not count for lookups, like on the list (ADR 0013).</summary>

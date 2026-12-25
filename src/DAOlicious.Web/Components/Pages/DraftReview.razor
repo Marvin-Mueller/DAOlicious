@@ -131,6 +131,12 @@ else
         _draft = DraftStore.IsValidId(DraftId) ? Drafts.Read(DraftId) : null;
         if (_draft is not null && Form.Action is null)
         {
+            if (Jobs.ComebackSavedAt(Drafts, DraftId) is { } saved)
+            {
+                Nav.NavigateTo(saved);
+                return;
+            }
+
             Form.Title = _draft.Title;
             Form.Ingredients = string.Join('\n', _draft.Ingredients);
             Form.Steps = string.Join('\n', _draft.Instructions);
@@ -148,6 +154,13 @@ else
     {
         if (_draft is null || Form is null)
         {
+            return;
+        }
+
+        // The page stays reachable after saving (browser back, a second tap).
+        if (Jobs.ComebackSavedAt(Drafts, DraftId) is { } saved)
+        {
+            Nav.NavigateTo(saved);
             return;
         }
 

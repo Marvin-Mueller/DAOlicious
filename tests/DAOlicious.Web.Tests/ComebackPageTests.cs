@@ -104,6 +104,72 @@ public sealed class ComebackPageTests : IDisposable
         Assert.Equal(["Lasagne eins", "Lasagne"], own.Earlier!.Select(v => v.Title));
     }
 
+    [Fact]
+    public async Task SavingADraftAgain_LeadsToTheRecipe_AndKeepsItsVersions()
+    {
+        _importer.SetupOutcome(ImportOutcome.Success(new DAOlicious.Web.Localization.TextRef("Import.Done"), "lasagne"));
+        var first = Drafted(new ComebackDraft("Lasagne"));
+        var next = Drafted(new ComebackDraft("Lasagne", "lasagne", new(0, new DateOnly(2026, 12, 20), "Lasagne", [], [], Missing: ["colour"])));
+        _ = await SubmitAsync(first);
+        _ = await SubmitAsync(next);
+        Assert.Equal(2, Extras.Get("lasagne").Comeback!.Current);
+
+        Assert.EndsWith("/recipe/lasagne#versions", await SubmitAsync(first), StringComparison.Ordinal);
+        Assert.EndsWith("/recipe/lasagne#versions", await SubmitAsync(next), StringComparison.Ordinal);
+        using var opened = await _client.GetAsync(new Uri($"/import/draft/{first}", UriKind.Relative));
+
+        Assert.EndsWith("/recipe/lasagne#versions", opened.Headers.Location!.OriginalString, StringComparison.Ordinal);
+        Assert.Equal(2, _importer.DraftCalls.Count);
+        Assert.Equal(2, Extras.Get("lasagne").Comeback!.Current);
+    }
+
+    [Fact]
+    public async Task TwoSaveJobsOfOneDraft_CountItsVersionOnce()
+    {
+        Extras.SetComeback("lasagne", new ComebackDish("Lasagne"));
+        _importer.SetupOutcome(ImportOutcome.Success(new DAOlicious.Web.Localization.TextRef("Import.Done"), "lasagne"));
+        var draft = Drafted(new ComebackDraft("Lasagne", "lasagne", new(0, new DateOnly(2026, 12, 20), "Lasagne", [], [])));
+
+        _ = Jobs.EnqueueSaveDraft(draft);
+        await WaitForSavesAsync();
+        _ = Jobs.EnqueueSaveDraft(draft);
+        await WaitForSavesAsync();
+
+        Assert.Equal(2, Extras.Get("lasagne").Comeback!.Current);
+    }
+
+    private IImportJobScheduler Jobs => _factory.Services.GetRequiredService<IImportJobScheduler>();
+
+    /// <summary>A draft the ingest has written already.</summary>
+    private string Drafted(ComebackDraft comeback)
+    {
+        var drafts = _factory.Services.GetRequiredService<DraftStore>();
+        var id = drafts.CreateComeback(new("Lasagne", [], 2), comeback, "/")!;
+        File.WriteAllText(drafts.DraftFileOf(id), """{"title": "Lasagne", "source_kind": "generated", "ingredients": ["1 Zucchini"], "instructions": ["Backen."]}""");
+        return id;
+    }
+
+    /// <summary>Saves the draft's page as it was open, waits for the job and returns where it led.</summary>
+    private async Task<string> SubmitAsync(string draft)
+    {
+        // The token comes from another page: an old draft page is still open in the browser.
+        using var answer = await _client.PostFormAsync(Page, $"/import/draft/{draft}",
+        [
+            new("_handler", "draft-form"), new("Form.Action", "save"), new("Form.Title", "Lasagne"),
+            new("Form.Ingredients", "1 Zucchini"), new("Form.Steps", "Backen."),
+        ]);
+        await WaitForSavesAsync();
+        return answer.Headers.Location!.OriginalString;
+    }
+
+    private async Task WaitForSavesAsync()
+    {
+        foreach (var job in Jobs.Recent(int.MaxValue).Where(j => j.Kind == ImportJobKind.SaveDraft))
+        {
+            _ = await Jobs.WaitForCompletionAsync(job.Id, CancellationToken.None);
+        }
+    }
+
     private sealed class PageFactory(IRecipeQuery query, IRecipeImporter importer, ProfileStore people) : WebApplicationFactory<Program>
     {
         protected override void ConfigureWebHost(IWebHostBuilder builder)
