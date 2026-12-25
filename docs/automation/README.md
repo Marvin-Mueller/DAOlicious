@@ -158,6 +158,6 @@ only act on work from the trusted circle:
   but no run starts a backlog entry or a feedback issue, fans out or fires the idea agent
   (`run-budget.sh` prints `finish_only=yes new_work=no`). Once no auto PR is open any more,
   replace it with `.automation-paused` in one commit, so deleting the pause later resumes
-  normal work.
+  normal work. If the file itself names an end, do not pause: it is deleted at that end.
 - **Pause one PR:** set the label `auto:needs-human`.
 - The scheduled tasks themselves can be paused or deleted in Claude under *Scheduled tasks*.

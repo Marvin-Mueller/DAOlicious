@@ -55,6 +55,12 @@ body:has(.allergy-card--full) .scan-btn { display: none; }
 .scan-any__start { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
 .scan-any__start > * { margin: 0; }
 .scan-any__start[hidden], .scan-any__start > .hint:empty { display: none; }
+/* Without a camera its hint comes a moment later: its room is there from the start, so nothing below moves. */
+.scan-view[hidden] + [data-scan-nocam][hidden] { display: block; visibility: hidden; }
+/* "Einfügen" needs a script to ask the browser: its place is kept until js/pages/scan-any.js knows. */
+@media (scripting: enabled) {
+    .scan-any__ways > [data-scan-paste][hidden]:not([data-asked]) { display: inline-flex; visibility: hidden; }
+}
 .scan-view.scan-view--any { aspect-ratio: 3 / 4; max-height: 56dvh; width: 100%; }
 .scan-view--any .scan-view__hint {
     inset: var(--space-3) auto auto var(--space-3);
@@ -130,7 +136,10 @@ body:has(.allergy-card--full) .scan-btn { display: none; }
 .paste-preview { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
 .paste-preview[hidden], .paste-preview [hidden] { display: none; }
 .paste-preview > * { margin: 0; }
-.paste-preview__card { overflow: hidden; }
+.paste-preview__card { overflow: hidden; animation: line-in var(--dur-slow) var(--ease-enter) both; }
+.paste-preview__pictures img,
+.scan-any__start--back { animation: page-fade-in var(--dur) var(--ease) both; }
+@media (prefers-reduced-motion: reduce) { .paste-preview__card { animation: page-fade-in var(--dur-fade) var(--ease) both; } }
 .paste-preview__pictures {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(8rem, 100%), 1fr));
