@@ -27,6 +27,9 @@ public static class MealPlanEndpoints
     /// <summary>Query parameter on the recipe page after planning it.</summary>
     public const string PlannedParam = "planned";
 
+    /// <summary>Query parameter on the recipe page when the chosen day was full: that day.</summary>
+    public const string DayFullParam = "day-full";
+
     /// <summary>Query parameter on the week after moving a dish: the new day when moved, "voll" when that day was full.</summary>
     public const string MovedParam = "moved";
 
@@ -132,7 +135,7 @@ public static class MealPlanEndpoints
             var added = host.Plan(day, meal, recipe.Id, recipe.Title, audiences.Resolve(ctx).Key, today);
             if (!added)
             {
-                return Results.LocalRedirect($"{recipeUrl}?{PlannedParam}=voll");
+                return Results.LocalRedirect($"{recipeUrl}?{DayFullParam}={Iso(day)}");
             }
 
             // Picked from the week: back to the week; otherwise stay on the recipe with a notice.
