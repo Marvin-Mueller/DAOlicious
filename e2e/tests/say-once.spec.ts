@@ -8,7 +8,7 @@ test.skip(({ isMobile }) => !isMobile, 'Phone only: the texts are the same on ev
 
 const pages = ['/', '/recipe/yellow-kartoffelgratin', '/recipe/red-shakshuka', '/recipe/yellow-kartoffelgratin/cook', '/week',
   '/shopping', '/shopping/pantry', '/shopping/markets', '/eating-out', '/eating-out/menu', '/diary', '/diary/report', '/profile',
-  '/profile/areas', '/profile/person/standard'];
+  '/profile/areas', '/profile/person/standard', '/design'];
 
 for (const path of pages) {
   test(`Nothing is said twice in a row on ${path}`, async ({ page }) => {

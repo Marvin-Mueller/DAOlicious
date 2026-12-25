@@ -1,0 +1,27 @@
+@* The recorder inside a form (js/pages/voice-recorder.js): one round button records and pauses,
+   "Fertig" ends it, then the recording can be heard before it is sent as the file field "audio".
+   Hidden until the script finds a microphone; the file field alone works without it. The form shows its
+   other fields (.recorder-then) once there is a recording. *@
+<div class="recorder" data-recorder data-state="none" data-max-seconds="@(DAOlicious.Web.Recipes.RecipeVoiceStore.MaxMinutes * 60)"
+     data-max-bytes="@DAOlicious.Web.Recipes.RecipeVoiceStore.MaxFileBytes"
+     data-text-large="@T["Recipe.Voice.Problem.Large", DAOlicious.Web.Recipes.RecipeVoiceStore.MaxFileBytes / (1024 * 1024)]"
+     data-text-record="@T["Recipe.Voice.Record"]" data-text-pause="@T["Recipe.Voice.Pause"]" data-text-resume="@T["Recipe.Voice.Resume"]"
+     data-text-denied="@T["Recipe.Voice.Denied"]" data-text-found="@T["Recipe.Voice.Found"]">
+    <div class="recorder__live" data-recorder-live hidden>
+        <button type="button" class="recorder__button" data-recorder-toggle aria-label="@T["Recipe.Voice.Record"]">
+            <span class="recorder__mic"><Icon Name="mic" /></span>
+            <span class="recorder__pause" aria-hidden="true"></span>
+        </button>
+        <p class="recorder__time" data-recorder-time>0:00</p>
+        <button type="button" class="btn btn--secondary recorder__done" data-recorder-stop>@T["Common.Done"]</button>
+    </div>
+    <div class="recorder__result" data-recorder-result hidden>
+        <audio class="voice__player" controls data-recorder-preview aria-label="@T["Recipe.Voice.Preview"]"></audio>
+        <button type="button" class="btn btn--quiet" data-recorder-again>@T["Recipe.Voice.Again"]</button>
+    </div>
+    <p class="hint recorder__status" role="status" data-recorder-status></p>
+    <label class="btn btn--secondary upload recorder__file">
+        @T["Recipe.Voice.File"]
+        <input type="file" name="audio" accept="audio/*,.m4a,.mp3,.ogg,.opus" class="upload__input" data-recorder-file />
+    </label>
+</div>
