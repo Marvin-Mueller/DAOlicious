@@ -103,38 +103,38 @@ public static partial class StepAmounts
     private const RegexOptions Options = RegexOptions.CultureInvariant;
 
     /// <summary>A word with its hyphens: "Kartoffel-Mix" is not "Kartoffel".</summary>
-    [GeneratedRegex(@"\p{L}[\p{L}\p{M}]*(?:-\p{L}+)*", Options, 200)]
+    [GeneratedRegex(@"\p{L}[\p{L}\p{M}]*(?:-\p{L}+)*", Options, RegexLimits.MatchMs)]
     private static partial Regex Word();
 
     /// <summary>Only a share is meant, here or in another step. "Vierteln" is cutting.</summary>
     [GeneratedRegex(
         @"HAELFTE|\bHALBE[NRMS]?\b|DRITTEL|\bVIERTEL\b|\bREST|UEBRIG|\bETWAS\b|\bWENIG|\bEINIGE|\bTEIL|\bPORTION|\bJE\b|JEWEIL|\bPRO\b|NOCHMAL|\bWEITERE|\bNACH BEDARF|\bBEISEITE|ZURUECKBEHALT|AUFHEBEN|\d\s*%"
         + @"|\bHALF\b|\bTHIRD|\bQUARTER OF|\bREMAINING|\bSOME\b|\bLITTLE\b|\bPART\b|\bEACH\b|\bPER\b|\bMORE\b|\bRESERVE|\bASIDE\b|\bANOTHER\b"
-        + @"|\bMITAD|\bTERCI|\bCUARTO|\bRESTO\b|\bRESTANTE|\bPOCO|\bPARTE\b|\bCADA\b|\bMAS\b|\bRESERV", Options, 200)]
+        + @"|\bMITAD|\bTERCI|\bCUARTO|\bRESTO\b|\bRESTANTE|\bPOCO|\bPARTE\b|\bCADA\b|\bMAS\b|\bRESERV", Options, RegexLimits.MatchMs)]
     private static partial Regex Part();
 
     /// <summary>The step says a number of its own shortly before the word ("eine Zwiebel", "2 EL Öl").</summary>
     [GeneratedRegex(
-        @"(?:\d|[\u00bc-\u00be\u2150-\u215e]|\b(?:EIN|EINE|EINEN|EINER|EINEM|EINES|ZWEI|DREI|VIER|FUENF|SECHS|ACHT|ZEHN|BEIDEN?|ALLE|A|AN|ONE|TWO|THREE|FOUR|FIVE|SIX|BOTH|UN|UNA|DOS|TRES|CUATRO|CINCO|SEIS)\b)[^.,;:!?]{0,24}$", Options, 200)]
+        @"(?:\d|[\u00bc-\u00be\u2150-\u215e]|\b(?:EIN|EINE|EINEN|EINER|EINEM|EINES|ZWEI|DREI|VIER|FUENF|SECHS|ACHT|ZEHN|BEIDEN?|ALLE|A|AN|ONE|TWO|THREE|FOUR|FIVE|SIX|BOTH|UN|UNA|DOS|TRES|CUATRO|CINCO|SEIS)\b)[^.,;:!?]{0,24}$", Options, RegexLimits.MatchMs)]
     private static partial Regex AmountBefore();
 
     /// <summary>The food is not to be used here, or stands for another ("Kein Salz zugeben", "Butter statt Öl").</summary>
     [GeneratedRegex(
-        @"\b(?:KEIN(?:E[NRMS]?)?|OHNE|(?:AN)?STATT|ANSTELLE|NICHT|NIE|NO|NOT|NEVER|DON.?T|WITHOUT|INSTEAD OF|SIN|EN VEZ DEL?|EN LUGAR DEL?|NUNCA)\b[^.,;:!?]*$", Options, 200)]
+        @"\b(?:KEIN(?:E[NRMS]?)?|OHNE|(?:AN)?STATT|ANSTELLE|NICHT|NIE|NO|NOT|NEVER|DON.?T|WITHOUT|INSTEAD OF|SIN|EN VEZ DEL?|EN LUGAR DEL?|NUNCA)\b[^.,;:!?]*$", Options, RegexLimits.MatchMs)]
     private static partial Regex NotBefore();
 
     /// <summary>"Salz noch nicht zugeben".</summary>
-    [GeneratedRegex(@"^[^.,;:!?]*\b(?:NICHT|NOT)\b", Options, 200)]
+    [GeneratedRegex(@"^[^.,;:!?]*\b(?:NICHT|NOT)\b", Options, RegexLimits.MatchMs)]
     private static partial Regex NotBehind();
 
     /// <summary>The word starts the sentence or follows a joining word, so no article or adjective has to agree with it.</summary>
-    [GeneratedRegex(@"(?:^|[.,;:!?]|\b(?:UND|MIT|SOWIE|AND|WITH))\s*$", Options, 200)]
+    [GeneratedRegex(@"(?:^|[.,;:!?]|\b(?:UND|MIT|SOWIE|AND|WITH))\s*$", Options, RegexLimits.MatchMs)]
     private static partial Regex NothingBefore();
 
-    [GeneratedRegex(@"\d|\b(?:UND|ODER|BZW|PLUS|DAVON|ZUM|ZUR|FUER|MIT|AND|OR|FOR|WITH|OF WHICH|PARA|CON|MAS)\b|[+/&]", Options, 200)]
+    [GeneratedRegex(@"\d|\b(?:UND|ODER|BZW|PLUS|DAVON|ZUM|ZUR|FUER|MIT|AND|OR|FOR|WITH|OF WHICH|PARA|CON|MAS)\b|[+/&]", Options, RegexLimits.MatchMs)]
     private static partial Regex SeveralThings();
 
     /// <summary>The amount a line starts with, also as a range or a mixed number.</summary>
-    [GeneratedRegex(@"^\s*(?:ca\.?\s*)?[\d\u00bc-\u00be\u2150-\u215e][\d\u00bc-\u00be\u2150-\u215e.,/\s\u2013-]*", Options | RegexOptions.IgnoreCase, 200)]
+    [GeneratedRegex(@"^\s*(?:ca\.?\s*)?[\d\u00bc-\u00be\u2150-\u215e][\d\u00bc-\u00be\u2150-\u215e.,/\s\u2013-]*", Options | RegexOptions.IgnoreCase, RegexLimits.MatchMs)]
     private static partial Regex LeadingAmount();
 }

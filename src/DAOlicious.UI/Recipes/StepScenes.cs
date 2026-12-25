@@ -116,41 +116,41 @@ public static partial class StepScenes
     private const RegexOptions Options = RegexOptions.CultureInvariant;
 
     /// <summary>Knife, peeler and grater; washing alone needs no board.</summary>
-    [GeneratedRegex(@"SCHAEL(?!CHEN)|SCHNEID|\b(?:KLEIN|FEIN|GROB)?HACKEN\b|WUERFELN|ZERKLEINER|RASPELN|HOBELN|HALBIEREN|\bVIERTELN\b|ENTKERNEN|\bPEEL|\bCUT\b|\bCHOP|\bDICE\b|\bSLICE\b|\bMINCE\b|\bGRATE\b|\bHALVE\b|\bPELA|\bCORTA|\bPICA[RD]?\b|\bTROCEA|\bRALLA", Options, 200)]
+    [GeneratedRegex(@"SCHAEL(?!CHEN)|SCHNEID|\b(?:KLEIN|FEIN|GROB)?HACKEN\b|WUERFELN|ZERKLEINER|RASPELN|HOBELN|HALBIEREN|\bVIERTELN\b|ENTKERNEN|\bPEEL|\bCUT\b|\bCHOP|\bDICE\b|\bSLICE\b|\bMINCE\b|\bGRATE\b|\bHALVE\b|\bPELA|\bCORTA|\bPICA[RD]?\b|\bTROCEA|\bRALLA", Options, RegexLimits.MatchMs)]
     private static partial Regex Cuts();
 
-    [GeneratedRegex(@"SCHUESSEL|\bBOWL|\bBOL\b|\bCUENCO", Options, 200)]
+    [GeneratedRegex(@"SCHUESSEL|\bBOWL|\bBOL\b|\bCUENCO", Options, RegexLimits.MatchMs)]
     private static partial Regex Bowl();
 
     /// <summary>The heat is turned or the food left on it, without a word on where.</summary>
-    [GeneratedRegex(@"\bHITZE\b|AUSBACKEN|AUSGEBACKEN|FRITTIER|\bGAREN\b|EINRUEHREN|\bGAR ZIEHEN|\bSTOCKEN|\bHEAT\b|\bSTIR IN\b|\bFUEGO\b", Options, 200)]
+    [GeneratedRegex(@"\bHITZE\b|AUSBACKEN|AUSGEBACKEN|FRITTIER|\bGAREN\b|EINRUEHREN|\bGAR ZIEHEN|\bSTOCKEN|\bHEAT\b|\bSTIR IN\b|\bFUEGO\b", Options, RegexLimits.MatchMs)]
     private static partial Regex Stays();
 
-    [GeneratedRegex(@"\b(?:UEBER)?BACKEN\b|GRATINIER|\bBAKE\b|\bHORNEA", Options, 200)]
+    [GeneratedRegex(@"\b(?:UEBER)?BACKEN\b|GRATINIER|\bBAKE\b|\bHORNEA", Options, RegexLimits.MatchMs)]
     private static partial Regex Bakes();
 
-    [GeneratedRegex(@"PFANNE|\bWOK\b|\bPAN\b|\bSKILLET|\bSARTEN", Options, 200)]
+    [GeneratedRegex(@"PFANNE|\bWOK\b|\bPAN\b|\bSKILLET|\bSARTEN", Options, RegexLimits.MatchMs)]
     private static partial Regex Pan();
 
-    [GeneratedRegex(@"TOPF\b|TOEPFE|\bPOT\b|SAUCEPAN|\bOLLA|\bCAZUELA|\bCAZO\b", Options, 200)]
+    [GeneratedRegex(@"TOPF\b|TOEPFE|\bPOT\b|SAUCEPAN|\bOLLA|\bCAZUELA|\bCAZO\b", Options, RegexLimits.MatchMs)]
     private static partial Regex Pot();
 
     /// <summary>In a pan, also deep-frying ("ausbacken"), which is no baking.</summary>
-    [GeneratedRegex(@"AUSBACKEN|AUSGEBACKEN|FRITTIER|BRATEN\b|\bBRAET|DUENSTEN|SCHWITZEN|ROESTEN|\bFRY\b|\bSAUT|\bSEAR\b|\bSOFR|\bSALTEA|\bDORA[RD]?\b", Options, 200)]
+    [GeneratedRegex(@"AUSBACKEN|AUSGEBACKEN|FRITTIER|BRATEN\b|\bBRAET|DUENSTEN|SCHWITZEN|ROESTEN|\bFRY\b|\bSAUT|\bSEAR\b|\bSOFR|\bSALTEA|\bDORA[RD]?\b", Options, RegexLimits.MatchMs)]
     private static partial Regex Fries();
 
-    [GeneratedRegex(@"\b(?:AUF|EIN|WEICH|GAR|VOR)?KOCHEN\b|KOECHELN|\bSIEDEN|BLANCHIER|SALZWASSER|\bBOIL|\bSIMMER|\bHERVIR|\bHIERV", Options, 200)]
+    [GeneratedRegex(@"\b(?:AUF|EIN|WEICH|GAR|VOR)?KOCHEN\b|KOECHELN|\bSIEDEN|BLANCHIER|SALZWASSER|\bBOIL|\bSIMMER|\bHERVIR|\bHIERV", Options, RegexLimits.MatchMs)]
     private static partial Regex Boils();
 
-    [GeneratedRegex(@"KUEHLSCHRANK|\b(?:KALT|KUEHL) ?STELLEN|\bREFRIGERAT|\bFRIDGE|\bCHILL\b|\bNEVERA|\bREFRIGER", Options, 200)]
+    [GeneratedRegex(@"KUEHLSCHRANK|\b(?:KALT|KUEHL) ?STELLEN|\bREFRIGERAT|\bFRIDGE|\bCHILL\b|\bNEVERA|\bREFRIGER", Options, RegexLimits.MatchMs)]
     private static partial Regex Cools();
 
-    [GeneratedRegex(@"\b\w*(?:AUFLAUF|GRATIN|BACK|SPRING|KASTEN)FORM\b|\b(?:DIE|EINE|EINER|DER) (?:\w+ )?FORM\b|\b(?:BACK)?BLECH\b|\bBAKING (?:SHEET|TRAY|DISH|TIN)\b|\bBANDEJA|\bMOLDE\b", Options, 200)]
+    [GeneratedRegex(@"\b\w*(?:AUFLAUF|GRATIN|BACK|SPRING|KASTEN)FORM\b|\b(?:DIE|EINE|EINER|DER) (?:\w+ )?FORM\b|\b(?:BACK)?BLECH\b|\bBAKING (?:SHEET|TRAY|DISH|TIN)\b|\bBANDEJA|\bMOLDE\b", Options, RegexLimits.MatchMs)]
     private static partial Regex Fills();
 
-    [GeneratedRegex(@"ANRICHTEN|SERVIEREN|GARNIEREN|\bSERVE\b|\bGARNISH|\bSERVIR|\bSIRV", Options, 200)]
+    [GeneratedRegex(@"ANRICHTEN|SERVIEREN|GARNIEREN|\bSERVE\b|\bGARNISH|\bSERVIR|\bSIRV", Options, RegexLimits.MatchMs)]
     private static partial Regex Serves();
 
-    [GeneratedRegex(@"(\d{2,3})\s*(?:\u00b0|\u00ba|Grad\b|degrees\b|grados\b)", RegexOptions.IgnoreCase | Options, 200)]
+    [GeneratedRegex(@"(\d{2,3})\s*(?:\u00b0|\u00ba|Grad\b|degrees\b|grados\b)", RegexOptions.IgnoreCase | Options, RegexLimits.MatchMs)]
     private static partial Regex Degrees();
 }

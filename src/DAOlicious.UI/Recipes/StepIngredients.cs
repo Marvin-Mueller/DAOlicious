@@ -105,20 +105,20 @@ public static partial class StepIngredients
         return words.Count > 0 && char.IsUpper(words[^1][0]) && line.RawText.Contains(words[^1], StringComparison.Ordinal) ? words[^1] : null;
     }
 
-    [GeneratedRegex(@"\([^)]*\)?", RegexOptions.CultureInvariant, 200)]
+    [GeneratedRegex(@"\([^)]*\)?", RegexOptions.CultureInvariant, RegexLimits.MatchMs)]
     private static partial Regex Bracket();
 
-    [GeneratedRegex(@"\p{L}[\p{L}\p{M}]*", RegexOptions.CultureInvariant, 200)]
+    [GeneratedRegex(@"\p{L}[\p{L}\p{M}]*", RegexOptions.CultureInvariant, RegexLimits.MatchMs)]
     private static partial Regex NameWord();
 
     /// <summary>A state, size or colour behind the food, and participles in lower case ("gehackt", "gewürfelte", "festkochend").</summary>
     [GeneratedRegex(
         @"^(?:(?i:und|sehr|gut|leicht|mehlig|vorwiegend|(?:zimmer|lau|hand)?warm|weich|kalt|heiss|hei\u00df|fl\u00fcssig|fest|frisch|fein|grob|klein|gross|gro\u00df|mittelgross|mittelgro\u00df|dick|d\u00fcnn|roh|reif|ganz|s\u00fcss|s\u00fc\u00df|sauer|scharf|mild|mager|natur|nativ|extra|bio|light|rot|gr\u00fcn|gelb|weiss|wei\u00df|braun|schwarz)(?i:e[nrs]?)?|\p{Ll}*ge\p{Ll}{2,}(?:t|en)(?:e[nrs]?)?|(?:be|ent|ver|zer|ab|auf)\p{Ll}{2,}(?:t|en)(?:e[nrs]?)?|\p{Ll}+iert(?:e[nrs]?)?|\p{Ll}+end(?:e[nrs]?)?)$",
-        RegexOptions.CultureInvariant, 200)]
+        RegexOptions.CultureInvariant, RegexLimits.MatchMs)]
     private static partial Regex Describes();
 
     /// <summary>What a line says behind the food: "Butter für die Form", "Zwiebeln, gehackt", "Bohnen aus der Dose", "Eier Grösse M".</summary>
-    [GeneratedRegex(@"(?:,|\s(?:f\u00fcr|zum|zur|aus|am|im|in|mit|ohne|nach|gr\u00f6sse|gr\u00f6\u00dfe|gr\.|typ|type|for|from|with|to)\s).*$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.Singleline, 200)]
+    [GeneratedRegex(@"(?:,|\s(?:f\u00fcr|zum|zur|aus|am|im|in|mit|ohne|nach|gr\u00f6sse|gr\u00f6\u00dfe|gr\.|typ|type|for|from|with|to)\s).*$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.Singleline, RegexLimits.MatchMs)]
     private static partial Regex Purpose();
 
     /// <summary>Lines with the same names ("Zucker", "Margarine (weiche)") share a key; empty when a line has no name.</summary>
