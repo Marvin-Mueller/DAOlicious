@@ -46,6 +46,7 @@ KINDS = {
     "package": "a packaged product, its label, ingredient list or barcode",
     "food": "one or a few plain, unpackaged foods: fruit, vegetable, herb, meat, cheese",
     "shoppinglist": "a list of things to buy, handwritten or printed; not one recipe's ingredients",
+    "receipt": "a shop's printed receipt with prices, on paper or on a screen",
     "stock": "food stores: an open fridge, cupboard or shelf, or a table of shopping, many foods",
     "other": "none of these, or too blurred to tell",
 }

@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Http.Headers;
 using System.Text.RegularExpressions;
+using DAOlicious.Domain;
 using DAOlicious.Web.Household;
 using DAOlicious.Web.Import;
 using Microsoft.AspNetCore.Mvc.Testing;
@@ -264,14 +265,66 @@ public sealed partial class ScanTests : IDisposable
         Assert.DoesNotContain("class=\"verdict", page, StringComparison.Ordinal);
     }
 
-    [Fact]
-    public async Task Package_AsksForItsBarcode()
+    /// <summary>The ingest recognises <paramref name="kind"/> and its reader leaves <paramref name="read"/> in <paramref name="file"/>.</summary>
+    private void Reads(string kind, string file, string read) => _importer.OnExtract = folder =>
     {
-        Recognises("""{"v":1,"kind":"package","sure":true,"foods":[]}""");
-        var id = await ScannedAsync();
+        var isScan = File.ReadAllText(Path.Combine(folder, "kind.txt")) == "scan";
+        File.WriteAllText(
+            Path.Combine(folder, isScan ? "scan.json" : file),
+            isScan ? $$"""{"v":1,"kind":"{{kind}}","sure":true,"foods":[]}""" : read);
+    };
 
-        Assert.Null(Drafts.ScanTargetOf(id));
-        Assert.Contains("Strichcode scannen", await PageAsync(id), StringComparison.Ordinal);
+    private async Task<string> ForwardAsync(string id)
+    {
+        var answer = await _client.GetAsync(new Uri($"/scan/{id}", UriKind.Relative));
+        Assert.Equal(HttpStatusCode.Redirect, answer.StatusCode);
+        return answer.Headers.Location!.OriginalString.Replace("http://localhost", "", StringComparison.Ordinal);
+    }
+
+    /// <summary>The list is checked by the person before anything is rated, like behind a barcode.</summary>
+    [Fact]
+    public async Task PackageWithoutBarcode_LeadsToTheCheckOfItsList()
+    {
+        Reads("package", "label.json", """{"name":"Linsensuppe","brand":"","quantity":"","serving":"","ingredients":"Wasser, Linsen","traces":[]}""");
+        var id = await ScannedAsync();
+        var label = Drafts.ScanTargetOf(id)!.DraftId;
+        var code = Drafts.LabelBarcodeOf(label);
+        Assert.True(Gtin.IsOwn(code));
+
+        var check = await ForwardAsync(id);
+        Assert.Equal($"/shopping?scan={code}&label={label}", check);
+        var sheet = WebUtility.HtmlDecode(await _client.GetStringAsync(new Uri(check, UriKind.Relative)));
+        Assert.Contains("Wasser, Linsen", sheet, StringComparison.Ordinal);
+        Assert.Contains($"/scan/{id}?choose=1", sheet, StringComparison.Ordinal);
+
+        var saved = await _client.PostFormAsync(check, "/shopping/label/save", [new("id", label), new("name", "Linsensuppe"), new("ingredients", "Wasser, Linsen")]);
+        var waiting = await _client.GetStringAsync(saved.Headers.Location);
+        Assert.DoesNotContain($">{code}<", waiting, StringComparison.Ordinal);
+        Assert.Contains(code, _app.Services.GetRequiredService<HouseholdRegistry>().Home.Checked.Newest());
+    }
+
+    [Fact]
+    public async Task PackageWithoutItsList_AsksForBarcodeOrList()
+    {
+        Reads("package", "label.json", """{"name":"Linsensuppe","ingredients":"","traces":[]}""");
+        var page = await PageAsync(await ScannedAsync());
+
+        Assert.Contains("Strichcode oder die Zutatenliste", page, StringComparison.Ordinal);
+        Assert.DoesNotContain("Das konnte ich nicht lesen", page, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Receipt_GoesToTheReceiptCheck()
+    {
+        _ = _app.Services.GetRequiredService<HouseholdRegistry>().Home.ShoppingList.AddOwn("Milch");
+        Reads("receipt", "receipt.json", """{"text":"Milch 1.40\\nBrot 3.20\\nTotal 4.60","source":"claude"}""");
+        var id = await ScannedAsync();
+        var check = await ForwardAsync(id);
+
+        Assert.Equal($"/shopping/receipt?file={Drafts.ScanTargetOf(id)!.DraftId}", check);
+        var page = await _client.GetStringAsync(new Uri(check, UriKind.Relative));
+        Assert.Contains("receipt-check__row", page, StringComparison.Ordinal);
+        Assert.Contains($"/scan/{id}?choose=1", page, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -397,7 +450,7 @@ public sealed partial class ScanTests : IDisposable
     [Fact]
     public async Task WithoutTheDiary_ThePageSaysWhyADishIsMissing()
     {
-        Assert.Contains("Speisekarte\u00a0· Gericht\u00a0· Zutat\u00a0· Einkaufsliste\u00a0· Vorräte", await EntryAsync(), StringComparison.Ordinal);
+        Assert.Contains("Speisekarte\u00a0· Gericht\u00a0· Zutat\u00a0· Einkaufsliste\u00a0· Kassenzettel\u00a0· Vorräte", await EntryAsync(), StringComparison.Ordinal);
         _app.Services.GetRequiredService<HouseholdRegistry>().Home.Areas.Save(FeatureAreaChoice.AllOn with { Off = [nameof(FeatureArea.Diary)] });
         Recognises("""{"v":1,"kind":"meal","sure":true,"foods":[]}""");
         var page = await PageAsync(await ScannedAsync());
@@ -405,7 +458,7 @@ public sealed partial class ScanTests : IDisposable
         Assert.DoesNotContain("value=\"Meal\"", page, StringComparison.Ordinal);
         Assert.Contains("Gerichte brauchen das Tagebuch.", page, StringComparison.Ordinal);
         Assert.Contains("href=\"/profile/areas\"", page, StringComparison.Ordinal);
-        Assert.Contains("Strichcode\u00a0· Rezept\u00a0· Speisekarte\u00a0· Zutat\u00a0· Einkaufsliste\u00a0· Vorräte", await EntryAsync(), StringComparison.Ordinal);
+        Assert.Contains("Produkt\u00a0· Rezept\u00a0· Speisekarte\u00a0· Zutat\u00a0· Einkaufsliste\u00a0· Kassenzettel\u00a0· Vorräte", await EntryAsync(), StringComparison.Ordinal);
     }
 
     private async Task<string> EntryAsync() =>

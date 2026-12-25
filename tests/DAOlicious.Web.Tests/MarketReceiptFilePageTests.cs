@@ -13,7 +13,7 @@ public sealed partial class MarketEndpointsTests
         _ = _list.AddOwn("Milch");
         var drafts = _factory.Services.GetRequiredService<DraftStore>();
         await using var pdf = new MemoryStream("%PDF-"u8.ToArray());
-        var id = await drafts.CreateReceiptAsync(new DraftFile("beleg.pdf", "application/pdf", pdf), CancellationToken.None);
+        var id = await drafts.CreateReceiptAsync([new DraftFile("beleg.pdf", "application/pdf", pdf)], CancellationToken.None);
         await File.WriteAllTextAsync(Path.Combine(drafts.FolderOf(id), "receipt.json"), """{"text":"COOP City\nVollmilch UHT 1l   1.65\n02.01.2030"}""");
 
         var html = await PageAsync($"{ReceiptCheck.PagePath}?{ReceiptUploadEndpoints.ReceiptParam}={id}");

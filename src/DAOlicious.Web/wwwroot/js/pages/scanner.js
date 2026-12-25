@@ -10,6 +10,9 @@
 (() => {
     const formats = ['ean_13', 'ean_8', 'upc_a', 'upc_e'];
     const zxingFormats = ['EAN13', 'EAN8', 'UPCA', 'UPCE'];
+    // A QR code with a link is a recipe to add, but only where anything can be scanned. Packages
+    // carry QR codes with advertising, so one counts only when no barcode came along for a while.
+    const linkFrames = 8;
     const intervalMs = 150;
     // How long the frame with the tick stands before the answer opens: seen, but not waited for.
     const foundMs = 600;
@@ -152,7 +155,7 @@
         document.head.append(script);
     });
 
-    // One function that returns [{ text, upce, area }] for the current video frame.
+    // One function that returns [{ text, upce, qr, area }] for the current video frame; QR codes only when asked for.
     const makeDetector = async () => {
         if ('BarcodeDetector' in window) {
             try {
@@ -160,9 +163,11 @@
                 const usable = formats.filter(f => supported.includes(f));
                 if (usable.length > 0) {
                     const native = new window.BarcodeDetector({ formats: usable });
-                    return async video => (await native.detect(video)).map(b => ({
+                    const withQr = supported.includes('qr_code') ? new window.BarcodeDetector({ formats: [...usable, 'qr_code'] }) : native;
+                    return async (video, links) => (await (links ? withQr : native).detect(video)).map(b => ({
                         text: b.rawValue,
                         upce: b.format === 'upc_e',
+                        qr: b.format === 'qr_code',
                         area: areaOf(b.cornerPoints, video.videoWidth ?? video.width, video.videoHeight ?? video.height),
                     }));
                 }
@@ -175,7 +180,7 @@
         });
         const canvas = document.createElement('canvas');
         const context = canvas.getContext('2d', { willReadFrequently: true });
-        return async source => {
+        return async (source, links) => {
             const [fullW, fullH] = [source.videoWidth ?? source.width, source.videoHeight ?? source.height];
             if (!fullW || !fullH) return [];
             const scale = Math.min(1, maxReadSide / Math.max(fullW, fullH));
@@ -183,10 +188,14 @@
             canvas.width = w;
             canvas.height = h;
             context.drawImage(source, 0, 0, w, h);
-            const results = await zxing.readBarcodes(context.getImageData(0, 0, w, h), { formats: zxingFormats, maxNumberOfSymbols: 1 });
+            const results = await zxing.readBarcodes(context.getImageData(0, 0, w, h), {
+                formats: links ? [...zxingFormats, 'QRCode'] : zxingFormats,
+                maxNumberOfSymbols: links ? 3 : 1,
+            });
             return results.filter(r => r.isValid).map(r => ({
                 text: r.text,
                 upce: r.format === 'UPCE',
+                qr: r.format === 'QRCode',
                 area: areaOf(r.position && [r.position.topLeft, r.position.topRight, r.position.bottomRight, r.position.bottomLeft], w, h),
             }));
         };
@@ -210,9 +219,9 @@
         form.requestSubmit();
     };
 
-    const countFrame = code => {
+    const countFrame = seen => {
         for (const [old, missed] of tried) {
-            if (old === code) tried.set(old, 0);
+            if (seen.includes(old)) tried.set(old, 0);
             else if (missed + 1 >= goneAfterFrames) tried.delete(old);
             else tried.set(old, missed + 1);
         }
@@ -228,30 +237,48 @@
     };
 
     // The frame first, then the answer. Without a connection nothing is sent and the camera goes on.
-    const take = async (view, form, code, area, mine) => {
+    const take = async (view, form, area, mine, send) => {
         showFound(view, area);
         await new Promise(resolve => setTimeout(resolve, foundMs));
         if (mine !== generation) return;
-        if (!isTyped(form)) submit(form, code);
+        if (!isTyped(form)) send();
         if (mine !== generation) return;
         clearFound(view);
         hintLater(view);
     };
 
-    const scanLoop = (video, form, mine) => {
+    const scanLoop = (video, form, mine, linkSeen = 0) => {
+        const anywhere = form.closest('[data-scan-any]');
         timer = setTimeout(async () => {
             if (!stream || mine !== generation) return;
+            let seenFor = 0;
             try {
-                const [hit] = await detect(video);
+                const hits = await detect(video, Boolean(anywhere));
                 // Stopped while this frame was read (another product was tapped): its code comes too late.
                 if (mine !== generation) return;
-                const code = codeOf(hit);
-                countFrame(code);
-                if (/^\d{8,14}$/.test(code) && !(form.closest('[data-scan-any]') && isPrint(code)) && !tried.has(code) && !isTyped(form)) {
-                    await take(video.closest('[data-scan-view]'), form, code, hit.area, mine);
+                const bars = hits.find(h => !h.qr);
+                const code = codeOf(bars);
+                // While things are collected (js/pages/scan-keep.js), a package's advertising must not lead away.
+                const collecting = anywhere?.querySelector('[data-scan-keep][data-live-hold]');
+                const link = !collecting && hits.find(h => h.qr && /^https?:\/\/\S+$/i.test(h.text));
+                countFrame([code, link && link.text]);
+                const view = video.closest('[data-scan-view]');
+                // A barcode beside a recipe means nothing.
+                const isProduct = /^\d{8,14}$/.test(code) && !(anywhere && isPrint(code)) && anywhere?.dataset.scanAny !== 'recipe';
+                if (isProduct) {
+                    if (!tried.has(code) && !isTyped(form)) await take(view, form, bars.area, mine, () => submit(form, code));
+                } else if (link && !tried.has(link.text) && !isTyped(form)) {
+                    seenFor = linkSeen + 1;
+                    if (seenFor >= linkFrames) {
+                        seenFor = 0;
+                        await take(view, form, link.area, mine, () => {
+                            tried.set(link.text, 0);
+                            window.dao.takeWords?.(link.text);
+                        });
+                    }
                 }
             } catch { /* a frame that cannot be read: try the next one */ }
-            if (stream && mine === generation) scanLoop(video, form, mine);
+            if (stream && mine === generation) scanLoop(video, form, mine, seenFor);
         }, intervalMs);
     };
 
@@ -316,7 +343,6 @@
             if (noCamera) noCamera.hidden = true;
             setUpTorch(view, stream.getVideoTracks()[0]);
             hintLater(view);
-            if (el.dataset.scanAny === 'recipe') return; // a barcode beside a recipe means nothing there
             detect ??= await makeDetector();
             if (lost()) return;
             scanLoop(video, form, mine);

@@ -1,5 +1,7 @@
+using System.Security.Cryptography;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using DAOlicious.Domain;
 
 namespace DAOlicious.Web.Import;
 
@@ -27,8 +29,11 @@ public enum ScanKind
     /// <summary>A shopping list.</summary>
     ShoppingList = 6,
 
+    /// <summary>A shop's receipt.</summary>
+    Receipt = 7,
+
     /// <summary>The food stores of a home: an open fridge, cupboard or shelf (ADR 0098).</summary>
-    Stock = 7,
+    Stock = 8,
 }
 
 /// <summary>Whom a photo is scanned for: what may be done with it later is decided when it is taken.</summary>
@@ -132,15 +137,15 @@ public sealed partial class DraftStore
             : null;
 
     /// <summary>
-    /// What the scan's photo can be read as. A meal needs somebody's diary and a photo, not a PDF; a list needs the shopping list.
+    /// What the scan's photo can be read as. A meal needs somebody's diary and a photo, not a PDF; a list and a receipt need the shopping list.
     /// </summary>
     public bool CanRead(string id, ScanKind kind) => kind switch
     {
-        ScanKind.Recipe or ScanKind.Menu => IsScan(id),
+        ScanKind.Recipe or ScanKind.Menu or ScanKind.Package => IsScan(id),
         ScanKind.Meal => IsScan(id) && ReadLine(id, "person.txt") is not null && ScanPhotos(id).Any(IsPhoto),
         ScanKind.Stock => IsScan(id) && ReadLine(id, ShopsMark) is not null && ScanPhotos(id).Any(IsPhoto),
-        ScanKind.ShoppingList => IsScan(id) && ReadLine(id, ShopsMark) is not null,
-        ScanKind.Other or ScanKind.Package or ScanKind.Food => false,
+        ScanKind.ShoppingList or ScanKind.Receipt => IsScan(id) && ReadLine(id, ShopsMark) is not null,
+        ScanKind.Other or ScanKind.Food => false,
         _ => false,
     };
 
@@ -163,7 +168,9 @@ public sealed partial class DraftStore
             {
                 ScanKind.Meal => await CreatePlateAsync(files[0], ReadLine(id, "person.txt")!, [], ReadLine(id, "language.txt") ?? "de", ct).ConfigureAwait(false),
                 ScanKind.ShoppingList => await CreateListAsync(files, ct).ConfigureAwait(false),
-                ScanKind.Recipe or ScanKind.Menu or ScanKind.Other or ScanKind.Package or ScanKind.Food or ScanKind.Stock or _ => await CreateAsync(files, text: null, url: null, ct).ConfigureAwait(false),
+                ScanKind.Receipt => await CreateReceiptAsync(files, ct).ConfigureAwait(false),
+                ScanKind.Package => await CreateLabelAsync(files, Gtin.Own(RandomNumberGenerator.GetInt32(Gtin.OwnNumbers)), ct).ConfigureAwait(false),
+                ScanKind.Recipe or ScanKind.Menu or ScanKind.Other or ScanKind.Food or ScanKind.Stock or _ => await CreateAsync(files, text: null, url: null, ct).ConfigureAwait(false),
             };
             await File.WriteAllTextAsync(Path.Combine(FolderOf(copy), ScanOriginFile), id, ct).ConfigureAwait(false);
             return copy;
