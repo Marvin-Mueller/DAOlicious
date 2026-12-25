@@ -183,7 +183,7 @@ public sealed partial class KnowledgeBase
     private static IEnumerable<LineFood> AtPlaceWords(LineFood food) =>
         PlaceWords().Split(food.Name) is { Length: > 1 } parts ? parts.Where(p => p.Length > 0).Select(p => new LineFood(p, p)) : [food];
 
-    [GeneratedRegex(@"\s+(?:[-–—]|auf|an|unter|neben)\s+|\s*[;\[\]|]\s*|(?<!(?<!\p{L})(?:ca|evtl|inkl|ggf|mind|min|max|bzw|z|b))\.\s+(?=\d)|\s+\d[\d.,]*\s*(?:k?g|[mcd]?l|el|tl)\s+(?!und\s)(?=\p{L})", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    [GeneratedRegex(@"\s+(?:[-–—]|auf|an|unter|neben)\s+|\s*[;\[\]|]\s*|(?<!(?<!\p{L})(?:ca|evtl|inkl|ggf|mind|min|max|bzw|z|b))\.\s+(?=\d)|(?<![:\s])\s+\d[\d.,]*\s*(?:k?g|[mcd]?l|el|tl)\s+(?!und\s)(?=\p{L})", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex PlaceWords();
 
     /// <summary>The foods between everything that may put a second one next to the first, each with what stands in front of it.</summary>
