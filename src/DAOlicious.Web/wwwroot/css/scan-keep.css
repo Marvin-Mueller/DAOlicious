@@ -10,7 +10,7 @@
 /* Open drafts would name the rows a second time. */
 .scan-any:has(.scan-keep:not([hidden])) .scan-any__entry ~ *,
 /* On the walk there is one thing to do. */
-.scan-any__entry:has([data-keep-stock]:not([hidden])) :is(.scan-any__ways, .scan-form, [data-scan-offline]) { display: none; }
+.scan-any__entry:has([data-keep-stock]:not([hidden])) :is(.scan-any__ways, .scan-any__type, .scan-form, [data-scan-offline]) { display: none; }
 .scan-keep__now .scan-answer { margin: 0; }
 .scan-keep__rows { margin: 0; }
 .scan-keep__row {

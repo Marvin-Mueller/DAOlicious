@@ -82,6 +82,7 @@ test('Walk along the shelves: the camera takes the photos, one check puts the ti
   await expect(check).toBeVisible({ timeout: 15_000 });
   await expect(check).toContainText('Prüfen');
   await expect(page.locator('[data-scan-shutter]')).toHaveAttribute('data-auto', 'on');
+  await expect(page.getByRole('button', { name: 'Eintippen' })).toBeHidden();
   // Nobody taps: a new shelf in a calm picture is enough.
   const frames = page.locator('.scan-film__frame');
   await expect(frames).toHaveCount(1, { timeout: 15_000 });
