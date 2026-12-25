@@ -2962,7 +2962,7 @@
   "Help.PantryKeeps.Q": "Wohär weiss d App, wie lang Offnigs hebt?",
   "Help.PantryKeeps.A": "Bi Milch, Rahm, Joghurt, Frischchäs, Hartchäs, Butter, Speck, Würstli, Ufschnitt und Mayonnaise kennt d App en Richtwert, wie lang s offe und kühl meist guet bliibt, jedes Mal mit Quälle (im Blatt vom Artikel verlinkt).\nTreisch du „Geöffnet am“ ii, zeigt „Zu Hause“ a de letschte Täg und dänn e ruhigi Ziile mit ere Uhr.\nDas isch en Richtwert us Läbesmittel-Tabälle, kei Garantie und kei Uussag zu Histamin: Lueg und schmöck trotzdem sälber.\nD Ample änderet sich dadur nie.",
   "Help.Restock.Q": "Wie chunnt öppis vo sälber wieder uf d Lischte?",
-  "Help.Restock.A": "Tipp under «Dehei» uf en Artikel und schalt «Immer im Huus» ii.\nSobald er ufbrucht isch (au nach em Choche) oder under d Mängi bi «Nachechaufe ab» fallt, staht er eimal mit «Nachechaufe» uf de Iichaufslischte.\nLöschsch d Ziile, blibt si wäg bis zum nächschte Mal.",
+  "Help.Restock.A": "Was ihr regelmässig chaufed, setzt d App sälber mit «Nachechaufe» uf d Iichaufslischte, wänn s ächt bald usgaht. Si lehrt das us em Abghäägglete und us Kassezättel, nach öppe vier Iichäuf.\nBruucht s es nöd? Wüsch d Ziile nach links wäg. Nach em zweite Mal hinterenand chunnt si nüme.\nSöll öppis sofort zrugg uf d Lischte, wänn s ufbrucht isch, tipp s under «Dehei» aa und schalt «Immer im Huus» ii. Mit «Nachechaufe ab» chunnt s scho bi mene chliine Räschte.",
   "Home.Generate.Action": "Es Rezäpt drus entwerfe",
   "Home.Generate.Hint": "D KI schriibt en Entwurf, du prüefsch en vorem Spichere.",
   "Home.Generate.Limit": "I de letschte 24 Stund sind scho {0} Entwürf entstande. Spöter gaht s wieder.",
