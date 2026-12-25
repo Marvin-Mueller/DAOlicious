@@ -71,7 +71,7 @@ public static partial class StepWork
     internal static bool UsesOven(string text) => CooksInOven(Fold(text));
 
     private static bool CooksInOven(string folded) =>
-        Oven().IsMatch(folded) || (OvenDish().IsMatch(folded) && Cooks().IsMatch(folded));
+        Oven().IsMatch(folded) || OvenDishes.CookOn(folded);
 
     /// <summary>A sentence that only gets the oven or the water going, with no ingredient work in it.</summary>
     private static bool IsPreheat(string sentence) =>
@@ -152,14 +152,6 @@ public static partial class StepWork
 
     [GeneratedRegex(@"\bALLES\b|\bALLE \w*ZUTATEN|\b\w*GEMUESE\b|\bZUTATEN\b|\bRESTLICHE|\bUEBRIGE|\bVORBEREITETE|\bEVERYTHING|\bVEGETABLES|\bINGREDIENTS|\bREMAINING|\bTODO|\bVERDURAS|\bINGREDIENTES|\bRESTANTE", Options, 200)]
     private static partial Regex Everything();
-
-    /// <summary>A tray or dish for the oven: only greasing it is no oven step, cooking on it is.</summary>
-    [GeneratedRegex(@"\bBACK(?:BLECH|FORM)|OFENFEST|\bBAKING (?:SHEET|TRAY|DISH|TIN)|\bBANDEJA", Options, 200)]
-    private static partial Regex OvenDish();
-
-    /// <summary>A verb for cooking, a duration or a temperature.</summary>
-    [GeneratedRegex(@"\bGAREN\b|\bGAR\b|\bBRATEN\b|ROEST|\bCOOK|\bCOCIN|\d\s*(?:MIN|STUNDE|STD|HOUR|HORA|GRAD\b|DEGREE|GRADOS|\u00b0)", Options, 200)]
-    private static partial Regex Cooks();
 
     [GeneratedRegex(@"OFEN(?!FEST)|\bBACK(?!PULVER|PAPIER|BLECH|FORM)|\bOVEN|\bBAK(?!ING (?:POWDER|SODA|PAPER|PARCHMENT|SHEET|TRAY|DISH|TIN))|\bROAST|(?<!PAPEL DE )\bHORN", Options, 200)]
     private static partial Regex Oven();
