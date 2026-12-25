@@ -7,7 +7,8 @@ import { deletePerson } from './diary-person';
 // which ingredient it was. Fresh household and its own person per test, so no other spec sees the answers.
 const recipe = 'yellow-kartoffelgratin';
 
-// A fresh person picked for "Today for", on the cooking mode's last screen; deleted afterwards.
+// A fresh person on the cooking mode's last screen, deleted afterwards. The only one under "Today
+// for", so "Alles gut" leaves no answers of people who stay to the specs after this one.
 async function onLastScreen(page: Page, run: (id: string) => Promise<void>) {
   const name = `Koch ${Date.now() % 100000}`;
   await page.goto('/profile/person/new');
@@ -19,7 +20,8 @@ async function onLastScreen(page: Page, run: (id: string) => Promise<void>) {
   await page.locator('a[href^="/profile/person/"]', { hasText: name }).click();
   const id = decodeURIComponent(page.url().split('/').pop()!);
   try {
-    await page.goto(`/for/choose?person=${encodeURIComponent(id)}&returnUrl=%2Frecipe%2F${recipe}%2Fcook`);
+    await page.goto(`/profile/choose?id=${encodeURIComponent(id)}`);
+    await page.goto(`/recipe/${recipe}/cook`);
     const lastId = await page.locator('[data-step]').last().getAttribute('id');
     await page.goto(`/recipe/${recipe}/cook#${lastId}`);
     await run(id);
