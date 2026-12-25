@@ -47,14 +47,6 @@ public static class HostGuide
     private static readonly ContentLanguage EveryLanguage =
         new([.. UiLanguage.All.SelectMany(l => l.Content.Chain).Distinct(StringComparer.Ordinal)]);
 
-    /// <summary>What a person may have typed for fish in general, in the languages of the app.</summary>
-    private static readonly string[] Fish = ["fisch", "fish", "pescado"];
-
-    /// <summary>What separates the foods of a list typed as one word.</summary>
-    private static readonly string[] ListSeparators = [" und ", " and ", " y ", " oder ", " or ", " o ", ",", ";", "/", "&", "+"];
-
-    private static readonly char[] NameSeparators = [' ', '-', '/', ',', '(', ')'];
-
     /// <summary>A guest of a meal answered for this household alone, so no link passes that on.</summary>
     public static bool MayBeShown(PersonProfile person)
     {
@@ -79,7 +71,7 @@ public static class HostGuide
     {
         ArgumentNullException.ThrowIfNull(people);
         var noFish = people.Any(p => p.Settings.EffectiveAvoid.HasFlag(FoodTraits.Fish)
-            || Words([p.Settings.NotTolerated, p.Dislikes]).Any(NamesFish));
+            || OwnOf([p]).MeanFish);
         return [.. AllergyCard.Compose(people.Select(p => p.Settings))
             .Where(i => i.Kind == CardItemKind.Ask && !(noFish && i.Key == AllergyCard.AskFishFresh))
             .Select(i => i.Key)];
@@ -104,13 +96,12 @@ public static class HostGuide
         ArgumentNullException.ThrowIfNull(people);
         ArgumentNullException.ThrowIfNull(t);
         IReadOnlyList<IntoleranceSettings> party = [.. people.Select(p => p.Settings)];
-        // The verdict and the taste notes find a word in another language only as a whole name.
-        var own = Words(people.SelectMany(p => new[] { p.Settings.NotTolerated, p.Dislikes }));
+        var own = OwnOf(people);
         var homemade = recipes.HomemadeLinks();
         var candidates = recipes.Query(new RecipeFilter(HideRed: true, Audience: party, Language: EveryLanguage))
             .Select(r => (Recipe: r, Extras: extras.GetValueOrDefault(r.Id)))
             .Where(c => c.Extras is not { DeletedAt: not null } and not { Book: not null } && IsOffered(c.Recipe)
-                && RecipeListView.Notes(c.Recipe, people).Count == 0 && !NamesAny(c.Recipe, own))
+                && !own.AreIn(c.Recipe.CanonicalNames ?? [], c.Recipe.TranslatedNames ?? []))
             .Select(c => (c.Recipe, Favourite: c.Extras?.Favorite == true, Tags: RecipeTags.Effective(c.Recipe.Tags, c.Extras)))
             .Where(c => !c.Tags.Any(tag => NoDish.Contains(tag, StringComparer.OrdinalIgnoreCase)) || IsCourse(c.Tags))
             .OrderByDescending(c => c.Favourite)
@@ -121,33 +112,9 @@ public static class HostGuide
 
         return [.. Courses
             .Select(c => new HostCourse(c.Course,
-                [.. candidates[c.Course].Select(id => DishOf(recipes.GetOriginal(id, t.Language.Content), people, party, homemade, t)).OfType<HostDish>().Take(c.Count)]))
+                [.. candidates[c.Course].Select(id => DishOf(recipes.GetOriginal(id, t.Language.Content), people, party, own, homemade, t)).OfType<HostDish>().Take(c.Count)]))
             .Where(c => c.Dishes.Count > 0)];
     }
-
-    /// <summary>
-    /// Whether an own word means fish as such: "Fische", or a list with it ("Fisch und Meeresfrüchte").
-    /// "Geräucherter Fisch" or "fish sauce" do not: that person still eats fresh fish.
-    /// </summary>
-    private static bool NamesFish(string words) =>
-        words.Split(ListSeparators, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
-            .Any(part => Fish.Any(fish => TasteRule.MatchesTranslated(part, fish)));
-
-    /// <summary>
-    /// Whether one of the words stands in a translated name, alone or as a part of it ("rice" in
-    /// "basmati rice"). Wider than <see cref="TasteRule.MatchesTranslated"/>, which the household's own
-    /// lists use: here a dish too few does no harm, and a dish with a food from the host's list does.
-    /// </summary>
-    private static bool NamesAny(RecipeListItem recipe, IReadOnlyList<string> words) =>
-        words.Count > 0 && (recipe.TranslatedNames ?? []).Select(Parts).Any(name => words.Any(word => HasRun(name, Parts(word))));
-
-    private static string[] Parts(string name) => name.Split(NameSeparators, StringSplitOptions.RemoveEmptyEntries);
-
-    /// <summary>Whether the parts of a word stand in the name side by side, each in singular or plural.</summary>
-    private static bool HasRun(string[] name, string[] word) =>
-        word.Length > 0 && Enumerable.Range(0, Math.Max(0, name.Length - word.Length + 1))
-            .Any(start => word.Index().All(part =>
-                TasteRule.SameWord(part.Item, name[start + part.Index]) || TasteRule.MatchesTranslated(part.Item, name[start + part.Index])));
 
     private static bool IsOffered(RecipeListItem recipe) =>
         recipe.Verdict != Verdict.Red && !recipe.Uncertain && !recipe.HasLegacyFlags && SourceOf(recipe.SourceUrl) is not null;
@@ -158,19 +125,20 @@ public static class HostGuide
     /// <summary>The dish as its source prints it, or null when that text does not suit everybody.</summary>
     private static HostDish? DishOf(
         RecipeDetail? stored, IReadOnlyList<PersonProfile> people, IReadOnlyList<IntoleranceSettings> party,
-        IReadOnlyList<StoredHomemadeLink> homemade, Texts t)
+        OwnWords own, IReadOnlyList<StoredHomemadeLink> homemade, Texts t)
     {
         if (stored is null || SourceOf(stored.SourceUrl) is not { } source || !OwnVersions.KeepsOriginal(stored.Origin)
             || stored.Flags.Any(f => f.Via is not null)
             || stored.Ingredients.Any(i => StoredHomemadeLink.Of(homemade, i.CanonicalName) is not null)
-            || TasteRule.Find(people, stored.Ingredients.Select(i => i.CanonicalName)).Count > 0
+            || own.AreIn(stored.Ingredients.Select(i => i.CanonicalName), stored.Flags.SelectMany(f => f.DisplayNames?.Values ?? []))
             || (people.Any(p => p.LikesMild()) && stored.Ingredients.Any(i => i.Hot)))
         {
             return null;
         }
 
         var recipe = stored.EvaluatedFor(party);
-        if (recipe.Verdict == Verdict.Red || recipe.HasLegacyFlags || recipe.GapFlags is { Count: > 0 })
+        if (recipe.Verdict == Verdict.Red || recipe.HasLegacyFlags || recipe.GapFlags is { Count: > 0 }
+            || recipe.Flags.Any(f => f.SuggestedSubstitution is { } swap && IsOwn(own, swap)))
         {
             return null;
         }
@@ -178,6 +146,16 @@ public static class HostGuide
         var changes = ChangesOf(recipe, t);
         return changes.Count > MaxChanges ? null : new HostDish(recipe.Title, recipe.TotalTimeMinutes, source, changes);
     }
+
+    /// <summary>
+    /// Whether the page would tell the host to buy what stands in its own list: the substitute, or a
+    /// product named for it.
+    /// </summary>
+    private static bool IsOwn(OwnWords own, SubstitutionDto swap) =>
+        own.AreIn([swap.GermanName ?? swap.ToDisplay], [.. swap.ToDisplayNames?.Values ?? [], swap.Product, .. swap.ProductNames?.Values ?? []]);
+
+    private static OwnWords OwnOf(IEnumerable<PersonProfile> people) =>
+        new(Words(people.SelectMany(p => new[] { p.Settings.NotTolerated, p.Dislikes })));
 
     /// <summary>Every marked line, then every problem no line shows, so nothing goes unseen.</summary>
     private static List<HostChange> ChangesOf(RecipeDetail recipe, Texts t)

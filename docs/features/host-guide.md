@@ -39,10 +39,11 @@ the household's own lists, because the host cooks from the source and does not k
 - Recipes with a line the household makes itself are left out: the host would use the bought one.
 - No line that no list knows, nothing hot when someone likes it mild, no old rating, at most four
   changes.
-- No ingredient that carries an own word (disliked or not tolerated) in one of its stored translations,
-  also as a part of the name ("rice" in "basmati rice"). The verdict only compares "not tolerated"
-  words with the German names, and here a dish too few does no harm. A recipe that has no stored
-  translation is only compared in German.
+- No own word (disliked or not tolerated) in an ingredient, in a substitute or in the product named for
+  it. `OwnWords` compares in every language of the app, splits lists typed as one entry ("rice and
+  pasta") and finds a word inside a longer name ("rice" in "basmati rice"). That is wider than the
+  verdict, which finds a German word only and would say "Leave out": a dish too few does no harm here.
+  A recipe without stored translations is compared by its German names and the names of its flags.
 - A line without a substitute says "Leave out", never "or use sparingly".
 - A problem that cannot be matched to a line is still named.
 

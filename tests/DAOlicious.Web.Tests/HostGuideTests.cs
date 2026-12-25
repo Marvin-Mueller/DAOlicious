@@ -251,7 +251,9 @@ public sealed partial class HostGuideTests : IDisposable
     [InlineData("tomatoes", "dried tomato", true)]
     [InlineData("olive oil", "extra virgin olive oil", true)]
     [InlineData("olive oil", "olives", false)]
-    [InlineData("rice", "licorice", false)]
+    [InlineData("milk", "buttermilk", true)]
+    [InlineData("rice and pasta", "basmati rice", true)]
+    [InlineData("ham", "hamburger bun", false)]
     public void Dishes_FindOwnWordsInsideATranslatedName(string word, string translated, bool found)
     {
         Add("dish", [Line("Zutat", "zutat")]);
@@ -260,6 +262,38 @@ public sealed partial class HostGuideTests : IDisposable
 
         Assert.Equal(found, Dishes(robin with { Dislikes = [word] }).Count == 0);
         Assert.Equal(found, Dishes(robin with { Settings = robin.Settings with { NotTolerated = [word] } }).Count == 0);
+    }
+
+    [Theory]
+    [InlineData("Reis und Nudeln")]
+    [InlineData("reis")]
+    public void Dishes_FindOwnWordsInTheGermanName(string word)
+    {
+        Add("dish", [Line("Basmatireis", "basmatireis")]);
+
+        Assert.Empty(Dishes(new PersonProfile("p1", "Robin", new IntoleranceSettings(false, true, true) { NotTolerated = [word] })));
+    }
+
+    [Theory]
+    [InlineData("rice", false)]
+    [InlineData("Reis", false)]
+    [InlineData("Hirse, arroz", false)]
+    [InlineData("noodles", true)]
+    public void Dishes_NeverRecommendAnOwnWordAsSubstitute(string word, bool recommended)
+    {
+        var rice = new SubstitutionDto("Weisser Reis", "Any", "Equivalent", "",
+            ToDisplayNames: new Dictionary<string, string> { ["en"] = "White rice", ["es"] = "Arroz blanco" });
+        Add("dish", [Line("Rahm", "sahne")], [Flag("Sahne", "sahne", "Supporting", rice)]);
+        var robin = new PersonProfile("p1", "Robin", new IntoleranceSettings(false, true, true));
+
+        Assert.Equal(recommended, NamesRice(robin with { Dislikes = [word] }));
+        Assert.Equal(recommended, NamesRice(robin with { Settings = robin.Settings with { NotTolerated = [word] } }));
+
+        // For a German word the verdict already finds another way: the line is left out.
+        bool NamesRice(PersonProfile person)
+        {
+            return Dishes(person).SelectMany(c => c.Dishes).SelectMany(d => d.Changes).Any(c => c.To?.Contains("Reis", StringComparison.Ordinal) == true);
+        }
     }
 
     [Fact]
@@ -291,6 +325,7 @@ public sealed partial class HostGuideTests : IDisposable
     [InlineData(Diet.Omnivore, FoodTraits.None, "Fisch und Meeresfrüchte", false)]
     [InlineData(Diet.Omnivore, FoodTraits.None, "Shellfish and fish", false)]
     [InlineData(Diet.Omnivore, FoodTraits.None, "Thunfisch", true)]
+    [InlineData(Diet.Omnivore, FoodTraits.None, "alle Fische", false)]
     [InlineData(Diet.Omnivore, FoodTraits.None, "geräucherter Fisch", true)]
     [InlineData(Diet.Omnivore, FoodTraits.None, "fish sauce", true)]
     [InlineData(Diet.Omnivore, FoodTraits.None, "Fisch aus der Dose", true)]
