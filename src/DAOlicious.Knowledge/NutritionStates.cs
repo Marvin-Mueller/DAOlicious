@@ -39,6 +39,13 @@ internal static partial class NutritionStates
         (NutritionState.Lean, ["mager", "magerstufe"]),
     ];
 
+    /// <summary>States whose food is listed under another adjective: soaked chickpeas are weighed as dried ones.</summary>
+    private static readonly Dictionary<NutritionState, string> EntriesOfAnotherState = new()
+    {
+        [NutritionState.Soaked] = "getrocknet",
+        [NutritionState.Lean] = "fettarm",
+    };
+
     /// <summary>
     /// Beginnings of adjectives in front of a food whose meaning depends on it: dry chickpeas are dried
     /// ones, dry wine and dry bread are not.
@@ -98,9 +105,7 @@ internal static partial class NutritionStates
     /// null for a tin, which entries name as the food itself.
     /// </summary>
     public static string? AdjectiveOf(NutritionState state) =>
-        state == NutritionState.Soaked ? "getrocknet"
-        : state == NutritionState.Lean ? "fettarm"
-        : StateWords.FirstOrDefault(s => s.State == state).Words?[0];
+        EntriesOfAnotherState.GetValueOrDefault(state) ?? StateWords.FirstOrDefault(s => s.State == state).Words?[0];
 
     /// <summary>
     /// true when the plain entry would give wrong values for the state. Pasta and grains are weighed
