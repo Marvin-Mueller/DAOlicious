@@ -1042,11 +1042,12 @@ Kartoffeln und Rindfleisch, getrocknet => Meat, MammalMeat, Nightshades ; - ; H=
 Parma Schinken, luftgetrocknet         => Meat, MammalMeat, Pork ; - ; H=Avoid
 4 Forellen, filetiert und getrocknet   => Fish ; - ; H=WellTolerated
 Rindfleisch, gerollt, getrocknet       => Meat, MammalMeat ; - ; H=Avoid
-Pflaumen (geschwefelt, getrocknet)     => Salicylates, Sorbitol, BirchPollenFoods, Sulphites ; -
+Pflaumen (geschwefelt, getrocknet)     => Salicylates, Sorbitol, BirchPollenFoods, LtpFoods, Sulphites ; -
 Rindfleisch, gewaschen und gesalzen, getrocknet => Meat, MammalMeat ; - ; H=Avoid
-Pflaumen (gewaschen, entsteint und getrocknet) => Salicylates, Sorbitol, BirchPollenFoods ; Sulphites
+Pflaumen (gewaschen, entsteint und getrocknet) => Salicylates, Sorbitol, BirchPollenFoods, LtpFoods ; Sulphites
 Rindfleisch (gesalzen), gewaschen, getrocknet => Meat, MammalMeat ; - ; H=Avoid
-Pflaumen (gewaschen, getrocknet, eingeweicht) => Salicylates, Sorbitol, BirchPollenFoods ; Sulphites
+4 Forellen (à 300 g), gewaschen und getrocknet => Fish ; - ; H=WellTolerated
+Pflaumen (gewaschen, getrocknet, eingeweicht) => Salicylates, Sorbitol, BirchPollenFoods, LtpFoods ; Sulphites
 100 g Tomaten, getrocknet, in Öl       => Nightshades, GrassPollenFoods, LtpFoods ; - ; H=Avoid
 2 Gurken, sauer eingelegt              => RagweedPollenFoods ; Mustard ; H=Avoid
 2 rote Zwiebeln, sauer eingelegt       => Fructans ; - ; H=Avoid

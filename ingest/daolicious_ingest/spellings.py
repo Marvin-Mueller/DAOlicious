@@ -133,6 +133,12 @@ def _method(word: str) -> str:
     return _FORM_SPELLINGS.get(word.lower(), word.lower())
 
 
+def _own_brackets(food: str, written: str) -> str:
+    """What the brackets right behind ``food`` say: "Bio, gesalzen" of "Lachs (Bio) (gesalzen)"."""
+    own = re.search(rf"(?<![\w-]){re.escape(food)}((?:\s*{_BRACKET})+)", written, re.IGNORECASE)
+    return steps_in_brackets(own[1]) if own else ""
+
+
 def _kept_meat(text: str, written: str) -> str | None:
     """The meat with every way it is kept in front ("gehacktes mariniertes rindfleisch").
 
@@ -143,10 +149,7 @@ def _kept_meat(text: str, written: str) -> str | None:
     line = _MEAT_LINE_RE.match(text)
     if line is None or not _MEAT_RE.fullmatch(line.group(1).lower()):
         return None
-    own = re.search(
-        rf"(?<![\w-]){re.escape(line.group(1))}((?:\s*{_BRACKET})+)", written, re.IGNORECASE
-    )
-    note = without_patting_dry(line.group(2).strip(), said=steps_in_brackets(own[1]) if own else "")
+    note = without_patting_dry(line.group(2).strip(), said=_own_brackets(line.group(1), written))
     methods: list[str] = []
     for step in _STEP_SPLIT_RE.split(note):
         if kept := _KEPT_STEP_RE.match(step):
@@ -190,7 +193,11 @@ def form_in_front(text: str, written: str | None = None, *, soaking: bool = True
         listed = _FORMS[method].get(food) or kept_fish(food, method)
         only_seasoned = method == "gesalzen" and is_seasoned_or_cooked(text[match.end() :])
         soaked = soaking and method == "eingelegt" and only_soaked(written or text)
-        if listed and not only_seasoned and not soaked:
+        # "Forelle (küchenfertig), getrocknet" is patted dry.
+        note = text[match.end(1) :].lstrip(" ,")
+        said = _own_brackets(match.group(1), written or text)
+        patted_dry = without_patting_dry(note, said=said) != note
+        if listed and not (only_seasoned or soaked or patted_dry):
             return listed
     return pickled_in_front(text, written or text) or text
 

@@ -21,15 +21,27 @@ _KITCHEN_WORD = (
     r"(?<![\w-])(?!un|(?:ab|aus)gek(?:ü|ue)hlt)"
     r"(?:[a-zäöüß]*(?:waschen|sp(?:ü|ue)lt|braust|putzt|s(?:ä|ae)ubert|reinigt|taut"
     r"|froren|k(?:ü|ue)hlt|tupft|tropft|gr(?:ä|ae)tet|h(?:ä|ae)utet|schuppt|k(?:ö|oe)pft|pariert"
-    r"|filetiert)|ausgenommen|k(?:ü|ue)chenfertig"
+    r"|filetiert|zupft|lesen)|ausgenommen|k(?:ü|ue)chenfertig"
     r"|(?:gr(?:ä|ae)ten?|haut|schuppen|innereien|sehnen)\s+befreit){ending}(?!\w)"
 )
 _KITCHEN_STEP_RE = re.compile(_KITCHEN_WORD.format(ending=""), re.IGNORECASE)
 _KITCHEN_ADJECTIVE_RE = re.compile(_KITCHEN_WORD.format(ending="e[rsnm]?"), re.IGNORECASE)
-# The shape of a participle in front of the food: what else was done to it, by any verb.
-_OTHER_ADJECTIVE_RE = re.compile(
-    r"(?<![\w-])(?!verschieden)[a-zäöüß]*(?:ge[a-zäöüß]{2,}(?:t|en)|iert"
-    r"|(?:ent|ver|zer|be|ab|auf|aus|ein|an)[a-zäöüß]{3,}(?:t|en))e[rsnm]?(?!\w)",
+# The shape of a participle: what else was done to the food, by any verb. How it was caught, grown
+# or sold is nothing done to it, and "Gewicht", "gesamt" and "Angebot" only look like one.
+_OTHER_PARTICIPLE = (
+    r"(?<![\w-])(?!un|verschieden|(?:ins)?gesamt|angebot|belieb|\w*(?:gewicht|geeignet|fangen|angelt|fischt"
+    r"|z(?:ü|ue)chtet|erntet|pfl(?:ü|ue)ckt|kauft|stellt|packt|wachsen|zertifiziert|vakuumiert))"
+    r"[a-zäöüß]*(?:ge[a-zäöüß]{2,}(?:t|en)|iert"
+    r"|(?:ent|ver|zer|be|ab|auf|aus|ein|an)[a-zäöüß]{3,}(?:t|en))"
+)
+_OTHER_ADJECTIVE_RE = re.compile(rf"{_OTHER_PARTICIPLE}e[rsnm]?(?!\w)", re.IGNORECASE)
+# What a bracket says was done to the food, or that it is a dried product. Everything else there
+# names its amount, kind or quality ("à 300 g", "Sushi-Qualität", "Rückenfilet").
+_DONE_IN_BRACKET_RE = re.compile(
+    rf"{_OTHER_PARTICIPLE}(?!\w)|ohne\s+(?:stein|kern)|(?<!\w)soft|trocken|d(?:ö|oe)rr|backpflaum|stockfisch|klippfisch|jerky"
+    r"|(?<!\w)in\s+(?:[\w-]+\s+)*[\w-]*(?:streifen|scheiben|w(?:ü|ue)rfeln?|st(?:ü|ue)cke?n?|ringen?"
+    r"|h(?:ä|ae)lften|spalten|flocken)(?!\w)|(?:flocken|pulver|chips)(?!\w)"
+    r"|(?<!\w)mit\s+(?:[\w-]+\s+)*[\w-]*(?:salz|zucker|honig|sirup|pfeffer|gew(?:ü|ue)rz\w*|marinade)(?!\w)",
     re.IGNORECASE,
 )
 # What a note says of the food without doing anything to it.
@@ -38,7 +50,8 @@ _NO_STEP = (
     r"|(?:ohne|mit|von|vom)\s+(?:der\s+|den\s+)?"
     r"(?:haut|gr(?:ä|ae)ten?|kopf|k(?:ö|oe)pfen?|schuppen|innereien|sehnen|fett|knochen|schwanz)"
     r"|aus\s+(?!de[rmn]\b)(?:[a-zäöüß]+e[rsnm]\s+)?[a-zäöüß-]+"
-    r"|(?:ca\.?\s*|je\s+)*\d[\d.\s-]*(?:g|kg|st(?:ü|ue)cke?)?)"
+    r"|(?:ca\.?\s*|je\s+|(?:à|á|a)\s*)*\d[\d.\s-]*(?:g|gr|gramm|kg|kilo|st(?:ü|ue)cke?)?"
+    r"(?:\s+(?:pro|je)\s+(?:st(?:ü|ue)ck|filet|person))?)"
 )
 _NO_STEP_RE = re.compile(rf"(?:{_NO_STEP})?", re.IGNORECASE)
 # How and with what fresh food is cleaned or thawed. Any other word next to the cleaning
@@ -55,10 +68,11 @@ _HOW_IT_IS_CLEANED_RE = re.compile(
 # Only dried food is soaked, rubbed or ground, or kept in oil or alcohol: "gewaschen, getrocknet,
 # in Öl". What the cook does with fresh food too ("halbiert", "in Öl angebraten") says nothing.
 _OF_DRIED_FOOD_RE = re.compile(
-    r"[a-zäöüß]*(?:weicht|quollen|eingelegt|rebelt|mahlen|m(?:ö|oe)rsert|br(?:ö|oe)selt|pulverisiert"
+    r"[a-zäöüß]*(?:w(?:ä|ae)ssert|weicht|weichen|qu(?:o|e)llen|tr(?:ä|ae)nkt|rehydriert|eingelegt|rebelt|mahlen|m(?:ö|oe)rsert|br(?:ö|oe)selt|pulverisiert"
     r"|konserviert)(?!\w)"
-    r"|(?<!\w)in\s+(?:[\w-]+\s+)?(?:[\w-]*(?:(?:ö|oe)l|lake)|rum|alkohol|schnaps|\w*wein|\w*brand"
-    r"|cognac|lik(?:ö|oe)r|essig|sirup|honig|wasser)\s*$",
+    r"|(?<!\w)in\s+(?:[\w-]+\s+)?(?:(?:[\w-]*(?:(?:ö|oe)l|lake)|essig|sirup|honig|wasser)\s*$"
+    r"|(?:rum|alkohol|\w*schnaps|\w*wein|\w*brand|cognac|lik(?:ö|oe)r|grappa|wodka|vodka|amaretto"
+    r"|whiske?y|calvados|kirsch(?:wasser)?|sherry|gin|obstler|marsala)(?:\s+mariniert)?\s*$)",
     re.IGNORECASE,
 )
 # "Geschwefelt" or "ungeschwefelt": only dried fruit is sold as one or the other.
@@ -74,20 +88,31 @@ def _only_cleans(step: str) -> bool:
     return cleanings > 0 and _HOW_IT_IS_CLEANED_RE.fullmatch(around) is not None
 
 
-def _steps(note: str) -> list[str]:
-    return [step.strip() for step in _STEP_RE.split(note)]
+def _is_done_in(bracket: str) -> bool:
+    """Whether a bracket names a step that is no cleaning: "gesalzen", not "à 300 g"."""
+    rest = _KITCHEN_STEP_RE.sub(" ", bracket)
+    return _DONE_IN_BRACKET_RE.search(rest) is not None or _is_of_dried_food(bracket)
+
+
+def _is_of_dried_food(text: str) -> bool:
+    return any(map(_OF_DRIED_FOOD_RE.search, _STEP_RE.split(text)))
 
 
 def steps_in_brackets(text: str) -> str:
-    """The brackets of a food as steps: "(Bio) (gesalzen)" is "Bio, gesalzen"."""
+    """What the brackets of a text say: "(Bio) (gesalzen)" is "Bio, gesalzen"."""
     return ", ".join(bracket[1:-1] for bracket in _BRACKET_RE.findall(text))
+
+
+def _without_brackets(text: str) -> str:
+    """The text with blanks for its brackets, so that every place in it stays the same."""
+    return _BRACKET_RE.sub(lambda bracket: " " * len(bracket[0]), text)
 
 
 def without_patting_dry(note: str, before: str = "", said: str = "", behind: str = "") -> str:
     """ "Gewaschen, getrocknet, geräuchert" as "gewaschen, geräuchert"; other notes stay.
 
     ``before`` is what stands in front of the food ("gewaschene Forelle, getrocknet"), ``said``
-    are the steps read before the note ("Forelle (gesalzen), gewaschen, getrocknet") and
+    is what its own brackets say ("Forelle (gesalzen), gewaschen, getrocknet") and
     ``behind`` is the text behind a note in brackets ("(gewaschen, getrocknet), in Öl").
     """
     in_front = _ADJECTIVES_IN_FRONT_RE.search(before)
@@ -95,17 +120,25 @@ def without_patting_dry(note: str, before: str = "", said: str = "", behind: str
     others = _KITCHEN_ADJECTIVE_RE.sub(" ", adjectives)
     if _SULPHUR_RE.search(f"{said} {note} {behind}") or _OTHER_ADJECTIVE_RE.search(others):
         return note
-    # Every step and the separator behind it; the groups of the split alternate.
-    parts = re.split(f"({_STEP_RE.pattern})", note, flags=re.IGNORECASE)
-    steps = [step.strip() for step in parts[::2]]
+    bare = _without_brackets(note)
+    # Where every step starts and ends, and where the next one starts.
+    ends = [*(separator.span() for separator in _STEP_RE.finditer(bare)), (len(bare), len(bare))]
+    starts = [0, *(following for _, following in ends[:-1])]
+    steps = [bare[start:end].strip() for start, (end, _) in zip(starts, ends, strict=True)]
     dried = next((i for i, step in enumerate(steps) if _DRIED_RE.fullmatch(step)), None)
     if dried is None:
         return note
-    if any(map(_OF_DRIED_FOOD_RE.search, [*steps[dried + 1 :], *_steps(behind)])):
+    start, (end, following) = starts[dried], ends[dried]
+    own = steps_in_brackets(note[start:end])
+    if any(map(_is_of_dried_food, [own, bare[following:], _without_brackets(behind)])):
         return note
-    in_front_of_it = [*_steps(said), *steps[:dried]]
-    cleaning = [step for step in in_front_of_it if _NO_STEP_RE.fullmatch(step) is None]
-    is_prepared = bool(cleaning) or others != adjectives
-    if not is_prepared or not all(map(_only_cleans, cleaning)):
+    in_brackets = f"{said}, {steps_in_brackets(note[:start])}"
+    cleaning = [step for step in steps[:dried] if _NO_STEP_RE.fullmatch(step) is None]
+    is_prepared = (
+        bool(cleaning) or others != adjectives or _KITCHEN_STEP_RE.search(in_brackets) is not None
+    )
+    if not is_prepared or _is_done_in(in_brackets) or not all(map(_only_cleans, cleaning)):
         return note
-    return "".join(parts[: 2 * dried] + parts[2 * dried + 2 :])
+    # What a bracket at "getrocknet" says stays a step of its own: "getrocknet (geräuchert)".
+    kept = f"{own}, " if own and following < len(note) else own
+    return f"{note[:start]}{kept}{note[following:]}"

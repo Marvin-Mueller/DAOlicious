@@ -124,6 +124,26 @@ from daolicious_ingest.parse_ingredients import parse_ingredient
         # A word nobody listed counts within a step as well.
         ("Rindfleisch (gewaschen in Scheiben, getrocknet)", "getrocknetes rindfleisch"),
         ("Tomaten (halbiert gewaschen, getrocknet)", "getrocknete tomaten"),
+        # A cut, salt or oil in the bracket of the food is something done to it.
+        ("Pflaumen (ohne Stein), gewaschen, getrocknet", "dörrpflaumen"),
+        ("Forelle (gesalzen), getrocknet", "gesalzene forelle"),
+        ("Tomaten (gewaschen, halbiert), getrocknet", "getrocknete tomaten"),
+        ("Rindfleisch (mit Salz), gewaschen, getrocknet", "getrocknetes rindfleisch"),
+        ("Tomaten (in Streifen), gewaschen, getrocknet", "getrocknete tomaten"),
+        ("Tomaten (in Öl), gewaschen, getrocknet", "getrocknete tomaten"),
+        ("Lachs (à 300 g, mariniert), gewaschen, getrocknet", "getrockneter lachs"),
+        # A bracket at a cleaning step is one in front, one at "getrocknet" is a step behind it.
+        ("Rindfleisch, gewaschen (gesalzen), getrocknet", "getrocknetes rindfleisch"),
+        ("Pflaumen, gewaschen (entsteint), getrocknet", "dörrpflaumen"),
+        ("Pflaumen, gewaschen, getrocknet (eingeweicht)", "dörrpflaumen"),
+        ("Tomaten, gewaschen, getrocknet (in Öl)", "getrocknete tomaten"),
+        ("Forelle, gewaschen, getrocknet (geräuchert)", "räucherforelle"),
+        ("Pflaumen (gewaschen, getrocknet), in Rum getränkt", "dörrpflaumen"),
+        ("Pflaumen (gewaschen, getrocknet), in Rum mariniert", "dörrpflaumen"),
+        ("Pflaumen (gewaschen, getrocknet), rehydriert", "dörrpflaumen"),
+        ("Pflaumen (gewaschen, getrocknet), in Grappa", "dörrpflaumen"),
+        ("Pflaumen (gewaschen, getrocknet), in heißem Wasser quellen lassen", "dörrpflaumen"),
+        ("Pflaumen (gewaschen, getrocknet), zum Einweichen", "dörrpflaumen"),
     ],
 )
 def test_the_state_goes_to_the_food_it_is_said_of(line: str, name: str) -> None:
@@ -232,6 +252,38 @@ def test_the_state_stays_away_from_other_foods(line: str, name: str) -> None:
         ("Pflaumen (gewaschen, getrocknet, entsteint)", "pflaume"),
         ("Rindfleisch, gewaschen, getrocknet und in Scheiben geschnitten", "rindfleisch"),
         ("Rindfleisch, gewaschen, getrocknet, in Öl angebraten", "rindfleisch"),
+        # An amount, a kind or a quality in the bracket of the food is nothing done to it.
+        ("4 Forellen (à 300 g), gewaschen und getrocknet", "forellen"),
+        ("4 Forellen (à ca. 300 g), gewaschen und getrocknet", "forellen"),
+        ("4 Forellen (300 g pro Stück), gewaschen und getrocknet", "forellen"),
+        ("4 Forellen (à 300 g, gewaschen, getrocknet)", "forellen"),
+        ("4 Lachsfilets (à 150 g, ohne Haut), gewaschen, getrocknet", "lachsfilets"),
+        ("2 Lachsfilets (300 Gramm), gewaschen, getrocknet", "lachsfilets"),
+        ("4 Tomaten (à 100 g), gewaschen, getrocknet", "tomate"),
+        ("6 Pflaumen (à 50 g), gewaschen, getrocknet", "pflaume"),
+        ("Lachsfilet (frisch oder TK), gewaschen, getrocknet", "lachsfilet"),
+        ("Lachsfilet (Sushi-Qualität), gewaschen, getrocknet", "lachsfilet"),
+        ("Lachsfilet (z. B. Wildlachs), gewaschen, getrocknet", "lachsfilet"),
+        ("Kabeljau (Rückenfilet), gewaschen, getrocknet", "kabeljau"),
+        ("Forelle (wild gefangen), gewaschen, getrocknet", "forelle"),
+        ("2 Forellen (Gesamtgewicht 800 g), gewaschen, getrocknet", "forellen"),
+        ("500 g Tomaten (Cherry), gewaschen, getrocknet", "tomate"),
+        ("Basilikum (oder Petersilie), gewaschen, getrocknet", "basilikum oder petersilie"),
+        # Neither is one at a cleaning step or at "getrocknet".
+        ("4 Forellen, gewaschen und getrocknet (à 300 g)", "forellen"),
+        ("4 Lachsfilets, abgespült und getrocknet (ohne Haut)", "lachsfilets"),
+        ("Lachsfilet, aufgetaut (TK), getrocknet", "lachsfilet"),
+        ("Lachsfilet, abgespült (unter kaltem Wasser) und getrocknet", "lachsfilet"),
+        ("Forelle, küchenfertig (ausgenommen), gewaschen, getrocknet", "forelle"),
+        ("500 g Tomaten, gewaschen und getrocknet (halbiert)", "tomate"),
+        ("1 Bund Basilikum, gewaschen, getrocknet (Blätter abgezupft)", "basilikum"),
+        # A cleaning step in the bracket of the food is enough.
+        ("Forelle (küchenfertig), getrocknet", "forelle"),
+        ("Lachsfilet (TK, aufgetaut), getrocknet", "lachsfilet"),
+        ("Tomaten (gewaschen), getrocknet", "tomate"),
+        # Herbs are sorted and plucked.
+        ("Basilikum, verlesen, gewaschen, getrocknet", "basilikum"),
+        ("Basilikum (Blätter abgezupft), gewaschen, getrocknet", "basilikum"),
     ],
 )
 def test_food_that_is_washed_and_patted_dry_stays_fresh(line: str, name: str) -> None:
