@@ -19,8 +19,8 @@ say counts, not only its robots.txt.
 | Betty Bossi | Private use only; copying and linking need prior written consent | no, only with that consent |
 | Chefkoch | Forbids automated reading and building own search services from it (clause 5.1) | no |
 | GuteKueche (.at, .ch) | Collections and links need written consent | no |
-| Migusto (read 2026-12-25) | The legal notice of Migros it links to forbids crawlers and links for public, business and commercial purposes without written consent and does not mention private use. Migusto's own terms (those of Cumulus) say nothing on reading or copying recipes and rule out commercial use of the programme. robots.txt allows recipe pages and the sitemap | only while a single household uses the app (the maintainer's decision, see 8) |
-| Swissmilk (read 2026-12-25) | No terms of use found on the site. robots.txt allows recipe pages and the sitemap, and forbids recipes only to crawlers that train AI, which this search does not | only while a single household uses the app (the maintainer's decision, see 8) |
+| Migusto (read 2026-12-25) | The legal notice of Migros it links to forbids crawlers and links for public, business and commercial purposes without written consent and does not mention private use. Migusto's own terms (those of Cumulus) say nothing on reading or copying recipes and rule out commercial use of the programme. robots.txt allows recipe pages and the sitemap | only while the app stays private (the maintainer's decision, see 8) |
+| Swissmilk (read 2026-12-25) | No terms of use found on the site. robots.txt allows recipe pages and the sitemap, and forbids recipes only to crawlers that train AI, which this search does not | only while the app stays private (the maintainer's decision, see 8) |
 | Histaminhexe (read 2026-12-25) | Copies for private, non-commercial use only | no, the maintainer decided against it |
 | Eat Tolerant (read 2026-12-25) | No terms of use; 13 of 20 pages hold no recipe data that can be read | no |
 | KochTrotz (2026-12-25) | Turns automated visitors away with a check | no |
@@ -52,11 +52,13 @@ A portal joins `PORTALS` in `discover.py` only after its terms were read and thi
 7. **Off by default** (`Daolicious:Ingest:DiscoverRecipes`), on in `fly.toml`: whoever runs their
    own copy decides for themselves whether it visits a portal.
 8. **Portals for private use only** (`private_use_only` in `discover.py`): read when the
-   installation names them (`Daolicious:Ingest:HouseholdOnlyPortals`) and household one is the only
-   household. With a second household, or an unreadable list of households, their finds are hidden
-   at once and deleted by the next search; nobody has to remember a switch. The app shows finds only
-   of portals it knows as open to everyone and of the named ones, so a portal taken out of the
-   configuration is hidden too.
+   installation names them (`Daolicious:Ingest:PrivatePortals`), and shown to every household. Every
+   household is invited by hand, so the circle stays private; first only a single household was
+   allowed, which kept both portals off as soon as a second one existed. The app cannot tell whether
+   strangers use it, so taking the names out is a condition for going public
+   ([public-readiness.md](../plans/public-readiness.md)). The app shows finds only of portals it
+   knows as open to everyone and of the named ones, so a portal taken out of the configuration is
+   hidden at once and its finds are deleted by the next search.
 
 ## Consequences
 

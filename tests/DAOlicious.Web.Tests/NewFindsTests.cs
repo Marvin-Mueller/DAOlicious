@@ -65,11 +65,10 @@ public sealed class NewFindsTests
     [Fact]
     public void ARecipeTheHouseholdHas_IsLeftOut_AndTheListStaysShort()
     {
-        using var dir = new TestDataDir("dao-finds-");
         var recipes = new FakeRecipeQuery();
         recipes.Setup("r0", TestData.MakeDetail("r0", Verdict.Green));
         var finds = new NewFinds(
-            new Stored([.. Enumerable.Range(0, 6).Select(i => Find($"r{i}"))]), recipes, Portals(new HouseholdIndex(dir, TimeProvider.System)), NullLogger<NewFinds>.Instance);
+            new Stored([.. Enumerable.Range(0, 6).Select(i => Find($"r{i}"))]), recipes, Portals(), NullLogger<NewFinds>.Instance);
 
         Assert.Equal(["r1", "r2", "r3"], finds.For(Party(Person("Kim", Histamine))).Select(f => f.Find.Id));
     }
@@ -108,60 +107,28 @@ public sealed class NewFindsTests
     }
 
     [Fact]
-    public void APortalForPrivateUse_IsGoneAsSoonAsThereIsASecondHousehold()
+    public void APortalForPrivateUse_ShowsOnlyWhenTheInstallationNamesIt()
     {
-        using var dir = new TestDataDir("dao-finds-");
-        var index = new HouseholdIndex(dir, TimeProvider.System);
-        var portals = Portals(index);
-        var finds = new NewFinds(
-            new Stored([Find("fooby"), Find("migusto") with { Portal = "Migusto" }]),
-            new FakeRecipeQuery(), portals, NullLogger<NewFinds>.Instance);
+        var stored = new Stored([Find("fooby"), Find("migusto") with { Portal = "Migusto" }]);
         var party = Party(Person("Kim", Histamine));
-        Assert.Equal(["Migusto"], portals.Readable);
-        Assert.Equal(["fooby", "migusto"], finds.For(party).Select(f => f.Find.Id));
+        var named = new NewFinds(stored, new FakeRecipeQuery(), Portals("Migusto"), NullLogger<NewFinds>.Instance);
+        var unnamed = new NewFinds(stored, new FakeRecipeQuery(), Portals(), NullLogger<NewFinds>.Instance);
 
-        _ = index.Create("Zweiter");
-
-        Assert.Empty(portals.Readable);
-        Assert.Equal(["fooby"], finds.For(party).Select(f => f.Find.Id));
-        Assert.Null(finds.Find("migusto"));
-        Assert.Empty(new RecipeImportOptions().HouseholdOnlyPortals);
+        Assert.Equal(["fooby", "migusto"], named.For(party).Select(f => f.Find.Id));
+        Assert.Equal(["fooby"], unnamed.For(party).Select(f => f.Find.Id));
+        Assert.Null(unnamed.Find("migusto"));
+        Assert.Empty(new RecipeImportOptions().PrivatePortals);
     }
 
     [Fact]
-    public void APortalForPrivateUse_StaysHidden_WhenNobodyNamesIt()
+    public async Task TheApp_HandsTheNamedPortalsToTheSearch_AlsoWithASecondHousehold()
     {
         using var dir = new TestDataDir("dao-finds-");
-        var index = new HouseholdIndex(dir, TimeProvider.System);
-        var portals = Portals(index, []);
-        Assert.False(portals.MayShow("Migusto"));
-
-        _ = index.Create("Zweiter");
-
-        Assert.False(portals.MayShow("Migusto"));
-        Assert.True(portals.MayShow("Fooby"));
-    }
-
-    [Theory]
-    [InlineData("{ damaged", false)]
-    [InlineData("[{\"id\":\"../x\"}]", false)]
-    [InlineData("[]", true)]
-    public void AnUnreadableListOfHouseholds_CountsAsMoreThanOne(string content, bool readable)
-    {
-        using var dir = new TestDataDir("dao-finds-");
-        _ = Directory.CreateDirectory(dir);
-        File.WriteAllText(Path.Combine(dir, HouseholdIndex.FileName), content);
-
-        Assert.Equal(readable, Portals(new HouseholdIndex(dir, TimeProvider.System)).MayShow("Migusto"));
-    }
-
-    [Fact]
-    public async Task TheApp_HandsTheNamedPortalsToTheSearch()
-    {
-        using var dir = new TestDataDir("dao-finds-");
+        _ = new HouseholdIndex(dir, TimeProvider.System).Create("Zweiter");
         await using var factory = new Factory(dir, []);
 
-        Assert.Equal(["Migusto"], factory.Services.GetRequiredService<HouseholdOnlyPortals>().Readable);
+        Assert.NotEmpty(factory.Services.GetRequiredService<HouseholdRegistry>().Index!.All());
+        Assert.Equal(["Migusto"], factory.Services.GetRequiredService<PrivatePortals>().Readable);
     }
 
     [Fact]
@@ -176,10 +143,8 @@ public sealed class NewFindsTests
         Assert.DoesNotContain("data-testid=\"new-finds\"", page, StringComparison.Ordinal);
     }
 
-    private static HouseholdOnlyPortals Portals(HouseholdIndex index, string[]? named = null) => new(
-        Options.Create(new RecipeImportOptions { HouseholdOnlyPortals = named ?? ["Migusto"] }),
-        new HouseholdRegistry(
-            new HouseholdStores(HouseholdRegistry.HomeId, new HouseholdFolder(index.DataRoot), TimeProvider.System), index));
+    private static PrivatePortals Portals(params string[] named) =>
+        new(Options.Create(new RecipeImportOptions { PrivatePortals = named }));
 
     private static IEnumerable<string> Shown(Discovery[] finds, params PersonProfile[] people) =>
         NewFinds.Fitting(finds, Party(people)).Select(f => f.Find.Id);
@@ -205,7 +170,7 @@ public sealed class NewFindsTests
         protected override void ConfigureWebHost(IWebHostBuilder builder) =>
             builder
                 .UseSetting("Daolicious:DbPath", Path.Combine(dir, "recipes.db"))
-                .UseSetting("Daolicious:Ingest:HouseholdOnlyPortals:0", "Migusto")
+                .UseSetting("Daolicious:Ingest:PrivatePortals:0", "Migusto")
                 .UseSetting("Daolicious:ProfilesPath", Path.Combine(dir, "profiles.json"))
                 .ConfigureTestServices(services =>
                 {

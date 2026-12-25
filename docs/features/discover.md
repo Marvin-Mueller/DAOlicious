@@ -13,7 +13,7 @@ that suit the people of "Today for". Which portals are read, and why only those:
    One portal out of reach does not keep the others from being read; the next try asks only the
    ones that failed.
 2. **What is read**: per portal robots.txt, the sitemap and at most six recipe pages, with the crawl
-   delay between them. Migusto and Swissmilk only while there is a single household (`HouseholdOnlyPortals`).
+   delay between them. Migusto and Swissmilk only when the installation names them (`PrivatePortals`).
    `ingest_meta` remembers read pages (`discover_seen:`), the portal's highest number
    (`discover_newest:`) and the day it was done (`discover_day:`). Each page is rated and stored
    before the next one is asked for, so a stopped run keeps its finds, and the next try reads only

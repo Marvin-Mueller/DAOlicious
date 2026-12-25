@@ -17,7 +17,7 @@ public sealed record NewFind(Discovery Find, Verdict Verdict);
 /// somebody dislikes, or is a recipe of the household already is left out.
 /// </summary>
 public sealed partial class NewFinds(
-    IDiscoveries discoveries, IRecipeQuery recipes, HouseholdOnlyPortals householdOnly, ILogger<NewFinds> logger)
+    IDiscoveries discoveries, IRecipeQuery recipes, PrivatePortals privatePortals, ILogger<NewFinds> logger)
 {
     /// <summary>Rows on the list: a glance, not a second recipe list.</summary>
     internal const int Shown = 3;
@@ -54,7 +54,7 @@ public sealed partial class NewFinds(
         }
     }
 
-    private IEnumerable<Discovery> Allowed() => discoveries.All().Where(d => householdOnly.MayShow(d.Portal));
+    private IEnumerable<Discovery> Allowed() => discoveries.All().Where(d => privatePortals.MayShow(d.Portal));
 
     internal static IEnumerable<NewFind> Fitting(IReadOnlyList<Discovery> finds, ActiveAudience audience)
     {

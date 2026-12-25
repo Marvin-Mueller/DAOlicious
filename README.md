@@ -83,7 +83,7 @@ and that is often lacking in histamine intolerance, where the project started.
 - **New finds.** At night the app can look for recipes on portals that do not forbid automated
   reading, and shows up to three that suit everyone (off by default, `Daolicious:Ingest:DiscoverRecipes`).
   A portal whose terms leave only private use open or that has none (Migusto, Swissmilk) is read only when the installation names it
-  (`Daolicious:Ingest:HouseholdOnlyPortals`) and a single household uses the app.
+  (`Daolicious:Ingest:PrivatePortals`), meant for an app that only people you know use.
 - **Your collection.** Search while typing, filters, categories, favourites, notes,
   your own photos and videos, your own recipes, editing with re-rating. Photo shelves on
   top (fits today, quick, in season, cooked lately) and categories as photo tiles. "I still have"
