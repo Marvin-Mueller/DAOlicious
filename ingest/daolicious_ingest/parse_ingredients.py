@@ -44,6 +44,7 @@ from daolicious_ingest.lactose_free_notes import (
 )
 from daolicious_ingest.left_out_words import with_left_out, without_bare_numbers
 from daolicious_ingest.line_amount import of_each
+from daolicious_ingest.patted_dry import bracket_steps_behind_commas
 from daolicious_ingest.pickled_lines import name_of_pickled_line, with_foods_left_out
 from daolicious_ingest.pickled_vegetables import (
     joined_with_and,
@@ -54,6 +55,7 @@ from daolicious_ingest.plain_joiners import with_plain_joiners
 from daolicious_ingest.prepared_states import drop_trailing_state
 from daolicious_ingest.purposes import without_purpose_in_front_of_food
 from daolicious_ingest.spellings import colour_in_front, fold_spelling, form_in_front
+from daolicious_ingest.state_behind import state_to_its_food
 from daolicious_ingest.suspended_compounds import write_out, write_out_colours
 
 # Cleanup patterns applied to the ingredient name
@@ -207,7 +209,7 @@ def _parse(line: str) -> ParsedIngredient:
     written = without_cut_behind_meat(remainder)
     joined = joined_with_und(written)
     remainder = forms_out_of_brackets(write_out_colours(write_out(joined)))
-    remainder = without_own_amounts(remainder, _name_of)
+    remainder = state_to_its_food(without_own_amounts(remainder, _name_of))
 
     # 2. Canonicalise the ingredient name; a bracketed alternative "(oder B)" joins it
     # as "A oder B", the same line the knowledge base splits for "A oder B" (#499), and
@@ -249,7 +251,11 @@ def _listed(text: str) -> str | None:
     """The joined name of a line that lists foods with commas, or None."""
     text = forms_out_of_brackets(write_out_colours(write_out(text)))
     marked = mark_alternatives(text, _name_of)
-    return listed_foods(_drop_parens(mark_lactose_free(marked)), _name_in_list)
+    return listed_foods(_without_parens_in_list(marked), _name_in_list)
+
+
+def _without_parens_in_list(text: str) -> str:
+    return _drop_parens(bracket_steps_behind_commas(mark_lactose_free(text)))
 
 
 def _pickled_line(text: str) -> str | None:
@@ -258,7 +264,7 @@ def _pickled_line(text: str) -> str | None:
     Reads the line as written: joined_with_und() would take the states of the vegetable away.
     """
     joined = joined_with_and(forms_out_of_brackets(write_out_colours(write_out(text))))
-    in_list = _drop_parens(mark_lactose_free(joined))
+    in_list = _without_parens_in_list(joined)
     return name_of_pickled_line(in_list, joined, _name_in_list, _canonicalise)
 
 

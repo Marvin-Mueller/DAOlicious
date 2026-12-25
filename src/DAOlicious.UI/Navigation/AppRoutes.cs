@@ -112,6 +112,8 @@ public static class AppRoutes
         new("/import", AppRouteKind.Browser),
         new("/import/status/{JobId}", AppRouteKind.Browser),
         new("/import/draft/{DraftId}", AppRouteKind.Browser),
+        new("/scan", AppRouteKind.Browser),
+        new("/scan/{ScanId}", AppRouteKind.Browser),
         new("/shopping/markets", AppRouteKind.Browser),
         new("/shopping/pantry", AppRouteKind.Browser),
         new("/shopping/receipt", AppRouteKind.Browser),
@@ -144,6 +146,7 @@ public static class AppRoutes
         new("/guide/share", AppRouteKind.Browser),
         new("/invite/{Token}", AppRouteKind.Browser),
         new("/guest/{Token}", AppRouteKind.Browser),
+        new("/host/{Token}", AppRouteKind.Browser),
     ];
 
     /// <summary>The row for a path (query and fragment are ignored), or null when the table has none.</summary>

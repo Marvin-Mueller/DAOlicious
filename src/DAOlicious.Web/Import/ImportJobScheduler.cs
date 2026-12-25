@@ -165,6 +165,30 @@ public sealed class ImportJobScheduler : IImportJobScheduler
     }
 
     /// <inheritdoc />
+    public ImportJob EnqueueHostList(string draftId)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(draftId);
+        return Enqueue(ImportJobKind.HostList, url: null, draftId);
+    }
+
+    /// <inheritdoc />
+    public ImportJob EnqueueRecognise(string draftId)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(draftId);
+        return Enqueue(ImportJobKind.Recognise, url: null, draftId);
+    }
+
+    /// <summary>
+    /// Queues the reader of a recognised photo for <paramref name="householdId"/>. The worker's call: a job
+    /// runs outside any request, so it names the household.
+    /// </summary>
+    public ImportJob EnqueueReader(ImportJobKind kind, string draftId, string? householdId)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(draftId);
+        return EnqueueFor(householdId, kind, url: null, draftId);
+    }
+
+    /// <inheritdoc />
     public ImportJob EnqueueSaveDraft(string draftId)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(draftId);
@@ -400,8 +424,10 @@ public sealed class ImportJobScheduler : IImportJobScheduler
     private void PruneLocked()
     {
         var cutoff = _time.GetUtcNow() - FinishedJobRetention;
+        // The last nightly search stays: /ops/status shows how it went for the whole day.
+        var lastSearch = _jobs.Values.Where(j => j.Kind == ImportJobKind.Discover).MaxBy(j => j.EnqueuedAt)?.Id;
         var expired = _jobs.Values
-            .Where(j => j.IsFinished && j.FinishedAt < cutoff)
+            .Where(j => j.IsFinished && j.FinishedAt < cutoff && j.Id != lastSearch)
             .Select(j => j.Id)
             .ToList();
         foreach (var id in expired)

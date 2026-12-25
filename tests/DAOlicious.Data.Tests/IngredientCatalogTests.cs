@@ -51,14 +51,17 @@ public sealed class IngredientCatalogTests
     [InlineData("Tomaten", "tomate")]
     [InlineData("toma", "tomate")]
     [InlineData("rei", "reis")]
+    [InlineData("Ei", "ei")]
+    [InlineData("Eier", "ei")]
     public void Find_MatchesNameTranslationPrefixAndPlural(string typed, string expected) =>
         Assert.Equal(expected, IngredientCatalog.Find(Index, typed)!.CanonicalName);
 
     [Theory]
     [InlineData(null)]
-    [InlineData("ei")]
+    [InlineData(" ")]
+    [InlineData("re")]
     [InlineData("Schokolade")]
-    public void Find_TooShortOrUnknown_IsNull(string? typed) =>
+    public void Find_StartOfTwoLettersOrUnknown_IsNull(string? typed) =>
         Assert.Null(IngredientCatalog.Find(Index, typed));
 
     [Theory]
@@ -165,6 +168,7 @@ public sealed class IngredientCatalogTests
 
     [Theory]
     [InlineData("eis")]
+    [InlineData("eile")]
     [InlineData("Lasagne")]
     public void Find_DoesNotNameALongerUnrelatedIngredient(string typed) =>
         Assert.Null(IngredientCatalog.Find(Index, typed));
