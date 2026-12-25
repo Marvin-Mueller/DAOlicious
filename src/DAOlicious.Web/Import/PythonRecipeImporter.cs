@@ -28,10 +28,11 @@ public sealed partial class PythonRecipeImporter : IRecipeImporter
     private readonly RecipeImportOptions _options;
 
     /// <summary>Initialises the importer with the bound options.</summary>
-    public PythonRecipeImporter(IOptions<RecipeImportOptions> options)
+    public PythonRecipeImporter(IOptions<RecipeImportOptions> options, HouseholdOnlyPortals? householdOnly = null)
     {
         ArgumentNullException.ThrowIfNull(options);
         _options = options.Value;
+        _householdOnly = householdOnly;
     }
 
     /// <inheritdoc />
