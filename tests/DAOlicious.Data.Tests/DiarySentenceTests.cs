@@ -1,0 +1,199 @@
+using System.Globalization;
+using DAOlicious.Data;
+using DAOlicious.Domain;
+
+namespace DAOlicious.Data.Tests;
+
+/// <summary>One diary sentence, read by fixed words (docs/features/diary-sentence.md).</summary>
+public sealed class DiarySentenceTests
+{
+    /// <summary>A Friday evening.</summary>
+    private static readonly DateTime Evening = new(2026, 12, 11, 21, 30, 0, DateTimeKind.Unspecified);
+
+    private static readonly SentenceFoods Foods = new(["Tomate", "Käse", "Brot", "Joghurt", "Reis"], ["Schnelle Shakshuka mit Feta"]);
+
+    private static SentenceReading Read(string text, string language = "de", DateTime? now = null, DateTime? eaten = null) =>
+        DiarySentence.Read(text, DiaryWords.For(language), now ?? Evening, Foods.Contains, (day, _) => eaten is { } at && DateOnly.FromDateTime(at) == day ? at : null);
+
+    private static string At(DateTime at) => at.ToString("dd HH:mm", CultureInfo.InvariantCulture);
+
+    [Theory]
+    [InlineData("Bauchweh nach dem Abendessen", Complaints.Stomach)]
+    [InlineData("Ich habe starke Kopfschmerzen und mir ist ein bisschen übel", Complaints.Headache | Complaints.Nausea)]
+    [InlineData("Mir ist seit heute Morgen total schlecht", Complaints.Nausea)]
+    [InlineData("Kein Bauchweh, aber müde", Complaints.Tired)]
+    [InlineData("Keine Blähungen und kein Kopfweh, nur Juckreiz", Complaints.Skin)]
+    [InlineData("Nase läuft und Herzrasen", Complaints.Nose | Complaints.Heart)]
+    [InlineData("migraene", Complaints.Headache)]
+    [InlineData("Ohne Milch gegessen und trotzdem Bauchweh", Complaints.Stomach)]
+    [InlineData("Buuchweh nach em Znacht", Complaints.Stomach)]
+    [InlineData("Kopfsalat gegessen", Complaints.None)]
+    [InlineData("Das Bauchweh ist weg", Complaints.None)]
+    public void Complaints_AreFoundByTheirWords(string text, Complaints expected) => Assert.Equal(expected, Read(text).Complaints);
+
+    [Theory]
+    [InlineData("en", "Stomach ache after dinner", Complaints.Stomach)]
+    [InlineData("en", "I don't have a headache but I'm so tired", Complaints.Tired)]
+    [InlineData("en", "Runny nose and itching since lunch", Complaints.Nose | Complaints.Skin)]
+    [InlineData("es", "Dolor de barriga después de la cena", Complaints.Stomach)]
+    [InlineData("es", "No tengo náuseas, pero me duele mucho la cabeza", Complaints.Headache)]
+    public void Complaints_InOtherLanguages(string language, string text, Complaints expected) => Assert.Equal(expected, Read(text, language).Complaints);
+
+    [Theory]
+    [InlineData("leichtes Bauchweh", 1)]
+    [InlineData("Bauchweh, ziemlich", 2)]
+    [InlineData("sehr starkes Kopfweh", 3)]
+    [InlineData("Bauchweh", 0)]
+    [InlineData("Nach leichtem Abendessen Bauchweh", 0)]
+    [InlineData("Leichtes Abendessen, Bauchweh", 0)]
+    public void Strength_IsOnlyWhatTheSentenceSays(string text, int expected) => Assert.Equal(expected, Read(text).Strength);
+
+    [Theory]
+    [InlineData("Alles gut", true)]
+    [InlineData("Gut", true)]
+    [InlineData("Heute keine Beschwerden", true)]
+    [InlineData("Weder Bauchweh noch Kopfweh", true)]
+    [InlineData("Shakshuka gut vertragen", true)]
+    [InlineData("Mir geht es nicht gut", false)]
+    [InlineData("Tomatensuppe nicht vertragen", false)]
+    [InlineData("Alles gut, nur Kopfweh", false)]
+    public void Good_NeedsAClearWord(string text, bool good)
+    {
+        var reading = Read(text);
+
+        Assert.Equal(good, reading.Good);
+        Assert.Equal(!good, reading.HasComplaint);
+    }
+
+    [Theory]
+    [InlineData("Bauchweh nach dem Abendessen", "11 20:00")]
+    [InlineData("Bauchweh um 3", "11 15:00")]
+    [InlineData("Bauchweh um 8:15", "11 08:15")]
+    [InlineData("Seit halb drei Kopfweh", "11 14:30")]
+    [InlineData("Kopfweh um 22 Uhr", "10 22:00")]
+    [InlineData("Vor zwei Stunden Bauchweh", "11 19:30")]
+    [InlineData("Vor einer halben Stunde Bauchweh", "11 21:00")]
+    [InlineData("Seit 20 Minuten Bauchweh", "11 21:10")]
+    [InlineData("Gestern Abend Bauchweh", "10 20:00")]
+    [InlineData("Gestern um 9 Kopfweh", "10 09:00")]
+    [InlineData("Gestern um 9 am Abend Kopfweh", "10 21:00")]
+    [InlineData("Am Mittwoch Kopfweh", "09 12:00")]
+    [InlineData("Heute Nacht Bauchweh", "11 02:00")]
+    [InlineData("Zwei Stunden nach dem Mittagessen Bauchweh", "11 14:30")]
+    [InlineData("Vor dem Mittagessen Bauchweh", "11 11:30")]
+    [InlineData("Bauchweh", "11 21:30")]
+    [InlineData("Zum Mittagessen Käsebrot, jetzt Bauchweh", "11 21:30")]
+    public void ComplaintTime(string text, string expected) => Assert.Equal(expected, At(Read(text).ComplaintAt));
+
+    [Theory]
+    [InlineData("en", "Headache two hours ago", "11 19:30")]
+    [InlineData("en", "Headache last night", "10 23:00")]
+    [InlineData("en", "Bloated at 3 pm", "11 15:00")]
+    [InlineData("es", "Migraña hace una hora", "11 20:30")]
+    [InlineData("es", "Migraña a las 5", "11 17:00")]
+    public void ComplaintTime_InOtherLanguages(string language, string text, string expected) => Assert.Equal(expected, At(Read(text, language).ComplaintAt));
+
+    [Fact]
+    public void AfterAMeal_InTheMorning_MeansLastNight() =>
+        Assert.Equal("10 20:00", At(Read("Bauchweh nach dem Abendessen", now: Evening.Date.AddHours(7)).ComplaintAt));
+
+    [Fact]
+    public void AfterAMeal_CountsFromTheLoggedOne_ButNeverLiesInTheFuture()
+    {
+        Assert.Equal("11 19:15", At(Read("Bauchweh nach dem Abendessen", eaten: Evening.Date.AddHours(18.25)).ComplaintAt));
+        Assert.Equal("11 21:30", At(Read("Bauchweh nach dem Essen", eaten: Evening.AddMinutes(-10)).ComplaintAt));
+    }
+
+    [Theory]
+    [InlineData("Zum Mittagessen gab es Käsebrot mit Tomaten", "Käsebrot mit Tomaten", "11 12:30")]
+    [InlineData("Ich habe heute um 7 Uhr Müsli gegessen", "Müsli", "11 19:00")]
+    [InlineData("Pizza gegessen, danach Bauchweh", "Pizza", "11 20:30")]
+    [InlineData("Gestern Abend Pizza gegessen, heute Morgen Kopfweh", "Pizza", "10 20:00")]
+    [InlineData("Bauchweh nach der Tomatensuppe", "Tomatensuppe", "11 20:30")]
+    [InlineData("Shakshuka gut vertragen", "Shakshuka", "11 20:30")]
+    [InlineData("Käsebrot", "Käsebrot", "11 21:30")]
+    [InlineData("Bauchweh nach dem Raclette bei Freunden", "Raclette bei Freunden", "11 20:30")]
+    [InlineData("Um 12 Raclette und Rotwein, zwei Stunden später leichtes Kopfweh", "Raclette und Rotwein", "11 12:00")]
+    [InlineData("Raclette, danach Bauchweh", "Raclette", "11 20:30")]
+    [InlineData("Zum Mittagessen Raclette und jetzt Bauchweh", "Raclette", "11 12:30")]
+    [InlineData("Raclette zum Mittagessen und jetzt Bauchweh", "Raclette", "11 12:30")]
+    [InlineData("Zum Frühstück Joghurt, dann Kopfweh", "Joghurt", "11 08:00")]
+    public void Food_IsWhatThePersonWrote(string text, string food, string at)
+    {
+        var reading = Read(text);
+
+        Assert.Equal((food, at), (reading.Food, At(reading.MealAt)));
+    }
+
+    [Theory]
+    [InlineData("Nach der Arbeit Kopfweh")]
+    [InlineData("Bauchweh nach dem Abendessen")]
+    [InlineData("Heute nichts gegessen, Kopfweh")]
+    [InlineData("Keine Milch getrunken")]
+    [InlineData("Ich hatte Kopfweh beim Lesen")]
+    [InlineData("Bauchweh wie immer, hielt lange an")]
+    public void Food_IsNotGuessed(string text) => Assert.Null(Read(text).Food);
+
+    [Fact]
+    public void MealAndComplaint_EachKeepTheirTime()
+    {
+        var reading = Read("Um 12 Pizza gegessen, um 15 Uhr Bauchweh");
+
+        Assert.Equal(("11 12:00", "11 15:00"), (At(reading.MealAt), At(reading.ComplaintAt)));
+        reading = Read("Gestern Abend Pizza gegessen, heute Morgen Kopfweh");
+        Assert.Equal(("10 20:00", "11 08:00"), (At(reading.MealAt), At(reading.ComplaintAt)));
+        reading = Read("Gestern Abend Käsebrot gegessen, danach starkes Bauchweh");
+        Assert.Equal(("10 20:00", "10 21:00"), (At(reading.MealAt), At(reading.ComplaintAt)));
+        reading = Read("Gestern Käsebrot gegessen, danach Bauchweh");
+        Assert.Equal(("10 12:00", "10 13:00"), (At(reading.MealAt), At(reading.ComplaintAt)));
+        reading = Read("Gestern Käsebrot gegessen, heute Bauchweh");
+        Assert.Equal(("10 12:00", "11 21:30"), (At(reading.MealAt), At(reading.ComplaintAt)));
+        reading = Read("Um 12 Pizza gegessen, drei Stunden später Bauchweh");
+        Assert.Equal(("11 12:00", "11 15:00"), (At(reading.MealAt), At(reading.ComplaintAt)));
+    }
+
+    [Fact]
+    public void TheMealIsNamed_WithoutAFood()
+    {
+        Assert.Equal((MealSlot.Dinner, false), (Read("Bauchweh nach dem Abendessen").Meal!.Value, Read("Bauchweh nach dem Abendessen").Ate));
+        Assert.False(Read("Ich hatte Kopfweh").Ate);
+        Assert.True(Read("Abendessen gegessen wie geplant").Ate);
+        Assert.Null(Read("Abendessen gegessen wie geplant").Food);
+    }
+
+    [Theory]
+    [InlineData("Zwei Gläser Wein, jetzt Kopfweh", DayFactors.Alcohol)]
+    [InlineData("Viel Stress und Kopfweh, Ibuprofen genommen", DayFactors.Stress | DayFactors.Painkillers)]
+    [InlineData("Kein Alkohol, trotzdem Kopfweh", DayFactors.None)]
+    [InlineData("Weinsauce gegessen", DayFactors.None)]
+    public void Factors_AreMarked(string text, DayFactors expected) => Assert.Equal(expected, Read(text).Factors);
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("??? !!!")]
+    [InlineData("Der Himmel ist blau")]
+    public void NothingUnderstood_IsSaid(string text) => Assert.True(Read(text).IsEmpty);
+
+    [Theory]
+    [InlineData("de")]
+    [InlineData("en")]
+    [InlineData("es")]
+    public void Words_CoverEveryComplaintFactorAndMeal(string language)
+    {
+        var words = DiaryWords.For(language);
+
+        Assert.Equal(DiaryEntry.ComplaintKinds.Where(k => k != Complaints.Other).Order(), words.Complaints.Keys.Order());
+        Assert.Equal(DiaryEntry.FactorKinds.Order(), words.Factors.Keys.Order());
+        Assert.Equal(DiaryEntry.Strengths, words.Strength.Keys.Order());
+        Assert.Equal(Enum.GetValues<MealSlot>(), words.Meals.Keys.Order());
+        Assert.Equal(7, words.Weekdays.Count);
+        Assert.Same(words, DiaryWords.For(language));
+    }
+
+    [Fact]
+    public void SameDish_GoesByItsOwnWords()
+    {
+        Assert.True(SentenceFoods.SameDish("die Shakshuka von gestern", "Schnelle Shakshuka mit Feta"));
+        Assert.False(SentenceFoods.SameDish("Pizza mit Feta", "Shakshuka mit Lauch"));
+    }
+}

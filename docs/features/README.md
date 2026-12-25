@@ -68,6 +68,7 @@ The verdict itself, which every feature below builds on: [How a verdict is made]
 
 **Diary and eating out**
 - [reintroduction.md](reintroduction.md): guided test of one food at a time, day check, result into the settings
+- [diary-sentence.md](diary-sentence.md): the diary in one sentence, read by fixed words, confirmed in a sheet
 - [day-marks.md](day-marks.md): alcohol, stress and other reasons on a day, left out of the counting
 - [monthly-review.md](monthly-review.md): a month card that only counts what is stored
 - [nutrient-gaps.md](nutrient-gaps.md): fibre and calcium during elimination phases

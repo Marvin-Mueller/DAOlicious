@@ -1,0 +1,139 @@
+@using System.Globalization
+@using DAOlicious.Data
+@using DAOlicious.Web.Diary
+@using DAOlicious.Web.Planning
+@inject IServiceProvider Services
+@inject AudienceResolver Audiences
+
+@* The diary in one sentence (docs/features/diary-sentence.md), typed or dictated with the keyboard.
+   The page itself takes the sentence, so it stands in no address, and comes back with a sheet that
+   shows what was understood. Only "Eintragen" stores something. *@
+<form method="post" data-enhance @formname="@FormName" @onsubmit="Read" class="diary-sentence" data-tour="diary-sentence">
+    <AntiforgeryToken />
+    <input name="Sentence" value="@Sentence" class="input" required maxlength="@DiaryEntry.MaxTextLength" autocomplete="off" enterkeyhint="go"
+           aria-label="@T["Diary.Sentence.Label"]" placeholder="@T["Diary.Sentence.Placeholder"]" />
+    <button type="submit" class="icon-btn" aria-label="@T["Diary.Sentence.Read"]" title="@T["Diary.Sentence.Read"]"><Icon Name="chevron-right" /></button>
+</form>
+
+@if (_proposal is { Reading: var reading } proposal)
+{
+    <form id="diary-sentence" popover class="sheet" method="post" action="@DiarySentenceEndpoints.Path" data-enhance data-open aria-labelledby="diary-sentence-title">
+        <AntiforgeryToken />
+        <input type="hidden" name="personId" value="@Person.Id" />
+        @if (OnStart)
+        {
+            <input type="hidden" name="@DiaryEndpoints.FromField" value="@DiaryEndpoints.FromStart" />
+        }
+        <div class="sheet__head">
+            <h2 id="diary-sentence-title" class="sheet__title">@T["Diary.Sentence.Title"]</h2>
+            <button type="button" class="btn btn--quiet" popovertarget="diary-sentence" popovertargetaction="hide">@T["Common.Cancel"]</button>
+        </div>
+        @if (reading.IsEmpty)
+        {
+            <Notice Kind="info">@T["Diary.Sentence.Unsure"]</Notice>
+        }
+        @if (reading.HasComplaint || reading.IsEmpty)
+        {
+            <DiaryComplaintFields Kinds="proposal.Complaints" Strength="@(reading.Strength == 0 ? 2 : reading.Strength)" />
+            @When("at", reading.ComplaintAt, T["Diary.When"])
+            <div class="field">
+                <label for="diary-sentence-note" class="field__label">@T["Diary.Note"]</label>
+                <input id="diary-sentence-note" name="note" class="input" maxlength="@DiaryEntry.MaxTextLength" autocomplete="off" value="@Sentence" />
+            </div>
+        }
+        else
+        {
+            <input type="hidden" name="at" value="@Field(reading.ComplaintAt)" />
+        }
+        @if (reading.Good)
+        {
+            <fieldset class="field">
+                <legend class="field__label">@PlanDates.Relative(DateOnly.FromDateTime(reading.ComplaintAt), Today, T)</legend>
+                <div class="chip-choices">@Chip("good", "true", T["Diary.NoComplaints.State"], true)</div>
+            </fieldset>
+        }
+        @if (proposal.Dishes.Count > 0)
+        {
+            <fieldset class="field">
+                <legend class="field__label">@T["Diary.Sentence.Planned"]</legend>
+                <div class="chip-choices">
+                    @foreach (var dish in proposal.Dishes)
+                    {
+                        @Chip("planned", dish.Id, dish.Title, dish.IsEaten)
+                    }
+                </div>
+            </fieldset>
+        }
+        @if (proposal.AsksForFood)
+        {
+            <div class="field">
+                <label for="diary-sentence-what" class="field__label">@T["Diary.Meal.What"]</label>
+                <input id="diary-sentence-what" name="what" class="input" maxlength="@DiaryEntry.MaxTextLength" autocomplete="off" value="@proposal.Food" />
+            </div>
+        }
+        @if (proposal.Food is not null || proposal.Dishes.Any(d => d.IsEaten))
+        {
+            @When("mealAt", reading.MealAt, T["Diary.Sentence.EatenAt"])
+        }
+        else
+        {
+            <input type="hidden" name="mealAt" value="@Field(reading.MealAt)" />
+        }
+        @if (reading.Factors != DayFactors.None)
+        {
+            <fieldset class="field">
+                <legend class="field__label">@T["Diary.Day.Ask"]</legend>
+                <div class="chip-choices">
+                    @foreach (var factor in DiaryEntry.FactorKinds.Where(f => reading.Factors.HasFlag(f)))
+                    {
+                        @Chip(DiaryDayEndpoints.FactorField, factor.ToString(), DiaryText.Factor(factor, T), true)
+                    }
+                </div>
+            </fieldset>
+        }
+        <div class="sheet__actions">
+            <button data-day-bound type="submit" class="btn btn--primary btn--block">@T["Diary.Save"]</button>
+        </div>
+    </form>
+}
+
+@code {
+    private const string FormName = "diary-sentence";
+
+    /// <summary>Whose diary it goes into.</summary>
+    [Parameter, EditorRequired] public PersonProfile Person { get; set; } = null!;
+
+    /// <summary>The household's local day.</summary>
+    [Parameter, EditorRequired] public DateOnly Today { get; set; }
+
+    /// <summary>On the start page: the confirmation comes back there instead of opening the diary.</summary>
+    [Parameter] public bool OnStart { get; set; }
+
+    [SupplyParameterFromForm(FormName = FormName)] private string? Sentence { get; set; }
+
+    private SentenceProposal? _proposal;
+
+    private void Read()
+    {
+        Sentence = DiaryEntry.Clean(Sentence);
+        _proposal = Sentence is null ? null : SentenceProposal.For(Sentence, Person, Services);
+    }
+
+    private static string Field(DateTime at) => at.ToString(DiaryEndpoints.TimeFormat, CultureInfo.InvariantCulture);
+
+    private RenderFragment When(string name, DateTime at, string label) => __builder =>
+    {
+        <div class="field">
+            <label for="diary-sentence-@name" class="field__label">@label</label>
+            <input id="diary-sentence-@name" name="@name" type="datetime-local" class="input" value="@Field(at)" max="@Field(Audiences.LocalNow())" />
+        </div>
+    };
+
+    private static RenderFragment Chip(string name, string value, string label, bool isOn) => __builder =>
+    {
+        <label class="chip">
+            <input type="checkbox" name="@name" value="@value" checked="@isOn" class="visually-hidden" />
+            <Icon Name="check" Class="chip__check" />@label
+        </label>
+    };
+}

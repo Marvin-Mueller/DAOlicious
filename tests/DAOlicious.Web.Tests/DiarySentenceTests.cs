@@ -1,0 +1,121 @@
+using System.Net;
+using DAOlicious.Data;
+using DAOlicious.Domain;
+using DAOlicious.Web.Diary;
+using DAOlicious.Web.Planning;
+using DAOlicious.Web.Profiles;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace DAOlicious.Web.Tests;
+
+/// <summary>The diary in one sentence (docs/features/diary-sentence.md): read, shown, stored only when confirmed.</summary>
+public sealed partial class DiaryEndpointTests
+{
+    private async Task<string> SayAsync(string sentence, string page = DiaryEndpoints.PagePath)
+    {
+        using var resp = await _client.PostFormAsync(page, page, [new("_handler", "diary-sentence"), new("Sentence", sentence)]);
+        Assert.Equal(HttpStatusCode.OK, resp.StatusCode);
+        var html = WebUtility.HtmlDecode(await resp.Content.ReadAsStringAsync());
+        var start = html.IndexOf("id=\"diary-sentence\"", StringComparison.Ordinal);
+        Assert.True(start > 0, "The sheet with what was understood is missing.");
+        return html[start..html.IndexOf("</form>", start, StringComparison.Ordinal)];
+    }
+
+    private void PlanDinner(string id, string title)
+    {
+        var today = _factory.Services.GetRequiredService<AudienceResolver>().Today();
+        var plan = _factory.Services.GetRequiredService<MealPlanStore>();
+        // In the morning "nach dem Abendessen" means yesterday's.
+        Assert.True(plan.Add(today, MealSlot.Dinner, id, title, "", today));
+        Assert.True(plan.Add(today.AddDays(-1), MealSlot.Dinner, id, title, "", today));
+    }
+
+    private static bool Ticked(string sheet, string value) =>
+        System.Text.RegularExpressions.Regex.IsMatch(sheet, $"<input[^>]*value=\"{value}\"[^>]* checked");
+
+    [Theory]
+    [InlineData(DiaryEndpoints.PagePath)]
+    [InlineData("/")]
+    public async Task Sentence_IsOnlyShown_AndAsksAboutThePlannedDish(string page)
+    {
+        PlanDinner("shak", "Shakshuka");
+
+        var sheet = await SayAsync("Starkes Bauchweh nach dem Abendessen", page);
+
+        Assert.True(Ticked(sheet, "Stomach"));
+        Assert.True(Ticked(sheet, "3"));
+        Assert.Contains("value=\"shak\"", sheet, StringComparison.Ordinal);
+        Assert.False(Ticked(sheet, "shak"), "Planned is not eaten.");
+        Assert.Equal(page == "/", sheet.Contains("name=\"from\"", StringComparison.Ordinal));
+        Assert.Empty(Diary.For(ProfileStore.DefaultId));
+    }
+
+    [Fact]
+    public async Task Sentence_ThatNamesThePlannedDish_TicksIt()
+    {
+        PlanDinner("shak", "Shakshuka");
+
+        var sheet = await SayAsync("Kopfweh nach der Shakshuka zum Abendessen");
+
+        Assert.True(Ticked(sheet, "shak"));
+        Assert.DoesNotContain("name=\"what\"", sheet, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Sentence_AlreadyLoggedDish_IsNotAskedAgain()
+    {
+        PlanDinner("shak", "Shakshuka");
+        var audiences = _factory.Services.GetRequiredService<AudienceResolver>();
+        foreach (var day in new[] { audiences.Today(), audiences.Today().AddDays(-1) })
+        {
+            Assert.True(Diary.Add(new DiaryEntry("", ProfileStore.DefaultId, audiences.FromLocal(day.ToDateTime(new TimeOnly(0, 1))), DiaryKind.Meal, "shak", "Shakshuka"), DateTimeOffset.UtcNow));
+        }
+
+        Assert.DoesNotContain("value=\"shak\"", await SayAsync("Bauchweh nach dem Abendessen"), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Sentence_NotUnderstood_AsksForBoth_AndUnwellTicksOther()
+    {
+        var unsure = await SayAsync("Der Himmel ist blau");
+
+        Assert.Contains("Nicht verstanden", unsure, StringComparison.Ordinal);
+        Assert.Contains("name=\"complaint\"", unsure, StringComparison.Ordinal);
+        Assert.Contains("name=\"what\"", unsure, StringComparison.Ordinal);
+        Assert.True(Ticked(await SayAsync("Mir geht es nicht gut"), "Other"));
+    }
+
+    [Fact]
+    public async Task Confirmed_StoresTheMealWithItsFoods_TheComplaint_AndTheMark()
+    {
+        var resp = await PostAsync(
+            DiarySentenceEndpoints.Path, ("personId", ProfileStore.DefaultId), ("complaint", "Stomach"), ("strength", "2"), ("note", "Bauchweh nach der Shakshuka mit Wein"),
+            ("at", "2026-12-20T20:00"), ("planned", "shak"), ("mealAt", "2026-12-20T19:00"), ("what", ""), ("factor", "Alcohol"), ("from", "today"));
+
+        Assert.Equal("/?added=eintrag", resp.Headers.Location?.OriginalString);
+        var entries = Diary.For(ProfileStore.DefaultId);
+        var meal = Assert.Single(entries, e => e.Kind == DiaryKind.Meal);
+        Assert.Equal(("shak", 2), (meal.RecipeId, meal.Foods!.Count));
+        var complaint = Assert.Single(entries, e => e.Kind == DiaryKind.Complaint);
+        Assert.Equal((Complaints.Stomach, "Bauchweh nach der Shakshuka mit Wein", TimeSpan.FromHours(1)), (complaint.Complaints, complaint.Note, complaint.At - meal.At));
+        Assert.Equal(DayFactors.Alcohol, Assert.Single(entries, e => e.Kind == DiaryKind.DayMark).Factors);
+        Assert.Contains("Eingetragen.", await _client.GetStringAsync(new Uri("/?added=eintrag", UriKind.Relative)), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Confirmed_KeepsTheDaysOtherMarks_AndAGoodDayNeverContradictsAComplaint()
+    {
+        _ = await PostAsync("/diary/day", ("personId", ProfileStore.DefaultId), ("day", "2026-12-20"), ("factor", "Stress"));
+        _ = await PostAsync(DiarySentenceEndpoints.Path, ("personId", ProfileStore.DefaultId), ("at", "2026-12-20T20:00"), ("factor", "Exercise"), ("good", "true"));
+
+        var entries = Diary.For(ProfileStore.DefaultId);
+        Assert.Equal(DayFactors.Stress | DayFactors.Exercise, Assert.Single(entries, e => e.Kind == DiaryKind.DayMark).Factors);
+        _ = Assert.Single(entries, e => e.Kind == DiaryKind.NoComplaints);
+
+        _ = await PostAsync("/diary/symptoms", ("personId", ProfileStore.DefaultId), ("complaint", "Tired"), ("strength", "1"), ("at", "2026-12-19T20:00"));
+        var resp = await PostAsync(DiarySentenceEndpoints.Path, ("personId", ProfileStore.DefaultId), ("at", "2026-12-19T21:00"), ("good", "true"));
+
+        Assert.EndsWith("added=fehlt", resp.Headers.Location!.OriginalString, StringComparison.Ordinal);
+        _ = Assert.Single(Diary.For(ProfileStore.DefaultId), e => e.Kind == DiaryKind.NoComplaints);
+    }
+}

@@ -1,0 +1,212 @@
+{
+  "_about": "Words that DiarySentence recognises in a diary sentence, per language. Compared without case and accents. 'x*' starts with x, '*x' ends with x, '..' stands for up to five words between. Hours of 'parts' are local.",
+  "de": {
+    "complaints": {
+      "Headache": ["*kopfschmerz*", "*kopfweh", "*migraene*", "*migräne*", "schädelbrummen", "brummschädel", "chopfweh", "chopfschmärze", "kopf tut .. weh", "kopf brummt", "kopf dröhnt"],
+      "Stomach": ["*bauchweh", "bauchschmerz*", "bauchkrämpf*", "bauchkrampf", "bauchgrummeln", "magenschmerz*", "magenweh", "magenkrämpf*", "magenkrampf", "magengrummeln", "sodbrennen", "durchfall", "krämpfe", "buuchweh", "buchweh", "buchwee", "ranzeweh", "dünnpfiff", "dünner stuhl", "weicher stuhl", "bauch tut .. weh", "magen tut .. weh"],
+      "Bloating": ["blähung*", "blähbauch", "gebläht", "aufgebläht", "aufbläht", "völlegefühl", "luft im bauch", "blähige", "blähige buuch"],
+      "Nausea": ["übelkeit", "übel", "brechreiz", "erbrochen", "erbrechen", "übergeben", "kotzübel", "gekotzt", "schlecht gsi", "mir ist .. schlecht", "ist mir .. schlecht", "mir war .. schlecht", "war mir .. schlecht", "mir wurde .. schlecht", "wurde mir .. schlecht", "mir wird .. schlecht", "wird mir .. schlecht", "mir isch .. schlächt", "isch mir .. schlächt", "mir isch .. schlecht", "isch mir .. schlecht"],
+      "Skin": ["*ausschlag", "juckreiz", "jucken", "juckt", "juckende", "quaddel*", "nesselsucht", "hautrötung*", "rötung*", "flush", "rotes gesicht", "rote flecken", "roter kopf", "gesicht .. rot", "pickel", "ekzem", "bisst", "bissts"],
+      "Nose": ["schnupfen", "nase läuft", "laufende nase", "läuft .. nase", "nase .. zu", "nase .. verstopft", "verstopfte nase", "niesen", "geniest", "niesanfall", "nase lauft", "nase louft", "nase laufed"],
+      "Heart": ["herzrasen", "herzklopfen", "herzstolpern", "schwindel", "schwindlig", "schwindelig", "kreislauf*", "blutdruck", "herz rast", "trümmlig", "sturm im chopf"],
+      "Tired": ["müde", "müdigkeit", "erschöpft", "erschöpfung", "schlapp", "kaputt", "todmüde", "hundemüde", "mued", "müed", "müedi", "matt"]
+    },
+    "unwell": ["probleme", "beschwerden", "beschwerde", "bschwärde", "symptome", "schmerzen", "unwohl", "nicht .. vertragen", "schlecht vertragen", "nicht gut", "nicht so gut", "geht .. schlecht", "ging .. schlecht", "reagiert", "reaktion", "nöd guet", "nid guet", "nöd vertreit", "nid vertreit"],
+    "good": ["alles gut", "alles bestens", "alles ok", "geht .. gut", "ging .. gut", "gut vertragen", "beschwerdefrei", "vertragen", "alles guet", "gaht .. guet", "geit .. guet", "guet vertreit", "vertreit"],
+    "goodAlone": ["gut", "super", "prima", "bestens", "guet", "ok"],
+    "strength": {
+      "1": ["leicht", "leichte", "leichtes", "leichter", "leichten", "bisschen", "etwas", "wenig", "schwach", "schwaches", "schwache", "chli", "chly", "bitzeli"],
+      "2": ["mittel", "mittelstark", "mittlere", "mässig", "ziemlich"],
+      "3": ["stark", "starke", "starkes", "starker", "starken", "heftig", "heftige", "heftiges", "heftigen", "schlimm", "schlimme", "schlimmes", "sehr", "extrem", "extreme", "extremes", "furchtbar", "furchtbare", "furchtbares", "höllisch", "höllische", "massiv", "massive", "fest", "mega"]
+    },
+    "factors": {
+      "Alcohol": ["alkohol", "wein", "rotwein", "weisswein", "bier", "biere", "sekt", "prosecco", "champagner", "schnaps", "cocktail", "cocktails", "aperol", "gin", "glühwein"],
+      "Painkillers": ["schmerzmittel", "schmerztablette*", "ibuprofen", "aspirin", "paracetamol", "diclofenac", "dafalgan", "voltaren", "novalgin", "medikament*"],
+      "Exercise": ["sport", "training", "trainiert", "joggen", "gejoggt", "joggt", "krafttraining", "schwimmen", "velotour", "wanderung", "fitness"],
+      "Period": ["periode", "regel", "menstruation", "pms", "meine tage", "mis tage"],
+      "Stress": ["stress", "stressig", "stressiger", "gestresst", "gstresst"],
+      "Sick": ["krank", "erkältet", "erkältung", "grippe", "fieber", "magen darm grippe", "magen darm", "chrank", "verchältet"]
+    },
+    "no": ["weder", "kein", "keine", "keinen", "keinerlei", "ohne", "nicht", "kei", "keis", "ohni", "nöd", "nid"],
+    "over": ["weg", "vorbei", "verschwunden"],
+    "between": ["mehr", "ganz", "gar", "so", "wirklich", "irgendwelche", "und", "oder", "noch", "auch", "mir", "ist", "war"],
+    "meals": {
+      "Breakfast": ["frühstück", "zmorge", "zmorgen", "zmorgä", "brunch", "gefrühstückt"],
+      "Lunch": ["mittagessen", "zmittag", "zu mittag", "lunch"],
+      "Dinner": ["abendessen", "abendbrot", "nachtessen", "znacht", "zu abend", "dinner"]
+    },
+    "food": ["essen", "mahlzeit", "ässe"],
+    "after": ["nach", "nachem"],
+    "later": ["später", "danach", "nachher", "darauf", "drauf"],
+    "before": ["vor", "vorem"],
+    "ate": ["gegessen", "ass", "assen", "esse", "getrunken", "trank", "genascht", "gesnackt", "ggässe", "gässe", "gfrüehstücket", "gefrühstückt", "trunke", "verputzt"],
+    "served": ["gab", "gabs", "gibt", "hatte", "hatten", "gha"],
+    "now": ["jetzt", "gerade", "grad", "eben", "jetz", "itz"],
+    "days": {
+      "0": ["heute", "hüt", "hütt"],
+      "-1": ["gestern", "gester"],
+      "-2": ["vorgestern", "vorgester"]
+    },
+    "weekdays": {
+      "1": ["montag", "mäntig"], "2": ["dienstag", "zischtig"], "3": ["mittwoch", "mittwuch"], "4": ["donnerstag", "donnschtig"],
+      "5": ["freitag", "friitig"], "6": ["samstag", "sonnabend", "samschtig"], "0": ["sonntag", "sunntig"]
+    },
+    "parts": [
+      { "hour": 8, "words": ["morgen", "morgens", "früh", "am morge", "morge"] },
+      { "hour": 10, "words": ["vormittag", "vormittags"] },
+      { "hour": 12, "words": ["mittag", "mittags"] },
+      { "hour": 16, "words": ["nachmittag", "nachmittags", "namittag", "nami"] },
+      { "hour": 20, "words": ["abend", "abends", "abe", "abig"] },
+      { "hour": 2, "words": ["nacht", "nachts"] }
+    ],
+    "ago": ["vor", "seit", "sit"],
+    "agoBehind": [],
+    "hours": ["stunde", "stunden", "std", "stund"],
+    "minutes": ["minute", "minuten", "min"],
+    "clock": ["uhr", "h"],
+    "am": [],
+    "pm": [],
+    "at": ["um", "gegen", "am"],
+    "halfTo": ["halb", "halbi", "halber"],
+    "numbers": {
+      "0.5": ["halbe", "halben", "halbi"], "1": ["ein", "eins", "eine", "einer", "einem", "einere"], "1.5": ["anderthalb", "eineinhalb"],
+      "2": ["zwei", "zwöi"], "3": ["drei", "drü"], "4": ["vier"], "5": ["fünf"], "6": ["sechs"], "7": ["sieben"],
+      "8": ["acht"], "9": ["neun"], "10": ["zehn"], "11": ["elf"], "12": ["zwölf"]
+    },
+    "edge": ["ich", "habe", "hab", "han", "hatte", "bin", "bekam", "bekommen", "gekriegt", "kriege", "hat", "wir", "haben", "es", "der", "die", "das", "dem", "den", "des", "dr", "d", "e", "es", "ein", "eine", "einen", "einem", "einer", "vom", "von", "zum", "zur", "beim", "bei", "im", "in", "am", "an", "auf", "und", "oder", "dann", "mit", "nach", "vor", "seit", "um", "gegen", "ca", "etwa", "aber", "jetzt", "gerade", "grad", "wieder", "leider", "noch", "auch", "nur", "so", "mir", "mich", "mein", "meine", "meinem", "meiner", "ist", "war", "wurde", "wird", "geht", "ging", "tut", "weh", "wegen", "durch", "glaube", "wohl", "wahrscheinlich", "vielleicht", "heftig", "ziemlich", "arbeit", "schule", "aufstehen", "aufwachen", "bett", "büro", "letzten", "letzte", "diese", "dieser", "schlafen", "duschen", "spaziergang", "autofahren", "reise", "flug", "party", "streit", "tag", "langen", "langer", "wie", "geplant", "geplante", "alles", "beides", "sehr", "s", "i", "u", "chli", "mer", "häts", "het", "hät", "nichts", "nüt", "uhr"]
+  },
+  "en": {
+    "complaints": {
+      "Headache": ["headache*", "migraine*", "head hurts", "sore head", "head is pounding"],
+      "Stomach": ["stomach ache*", "stomachache*", "stomach pain*", "stomach cramp*", "tummy ache*", "tummyache", "belly ache", "bellyache", "belly pain", "abdominal pain", "cramps", "diarrhea", "diarrhoea", "heartburn", "stomach hurts", "tummy hurts", "belly hurts", "stomach upset", "upset stomach", "loose stool*"],
+      "Bloating": ["bloating", "bloated", "gassy", "flatulence", "wind"],
+      "Nausea": ["nausea", "nauseous", "nauseated", "queasy", "vomit*", "threw up", "throwing up", "feel sick", "felt sick", "feeling sick"],
+      "Skin": ["rash", "itch*", "hives", "flush", "flushed", "flushing", "red face", "red spots", "eczema"],
+      "Nose": ["runny nose", "blocked nose", "stuffy nose", "nose .. running", "nose .. blocked", "sneez*", "congested"],
+      "Heart": ["racing heart", "heart .. racing", "palpitation*", "dizzy", "dizziness", "light headed", "lightheaded"],
+      "Tired": ["tired", "tiredness", "exhausted", "exhaustion", "fatigue", "worn out"]
+    },
+    "unwell": ["complaints", "symptoms", "pain", "problems", "unwell", "not well", "not good", "not so good", "not great", "felt bad", "feel bad", "feeling bad", "did not tolerate", "didn t tolerate", "didn t agree", "reaction", "reacted"],
+    "good": ["all good", "all fine", "feel .. good", "feel .. fine", "feel .. great", "feeling .. good", "feeling .. fine", "feeling .. great", "felt .. good", "felt .. fine", "felt .. great", "doing .. well", "symptom free", "tolerated"],
+    "goodAlone": ["good", "fine", "great", "well", "ok", "okay"],
+    "strength": {
+      "1": ["mild", "slight", "slightly", "light", "little", "bit"],
+      "2": ["medium", "moderate", "quite"],
+      "3": ["strong", "bad", "severe", "terrible", "awful", "heavy", "very", "extreme", "really", "horrible"]
+    },
+    "factors": {
+      "Alcohol": ["alcohol", "wine", "beer", "beers", "prosecco", "champagne", "cocktail", "cocktails", "gin", "whisky"],
+      "Painkillers": ["painkiller*", "ibuprofen", "aspirin", "paracetamol", "tylenol", "advil", "medication"],
+      "Exercise": ["exercise", "exercised", "workout", "worked out", "gym", "running session", "jogging", "training", "went running"],
+      "Period": ["my period", "period", "pms", "menstruation"],
+      "Stress": ["stress", "stressed", "stressful"],
+      "Sick": ["a cold", "flu", "fever", "stomach bug", "i am ill", "ill"]
+    },
+    "no": ["no", "not", "without", "never", "don t", "didn t", "isn t"],
+    "over": ["gone", "over"],
+    "between": ["more", "any", "at", "all", "really", "and", "or", "so", "a", "feeling", "have", "had"],
+    "meals": {
+      "Breakfast": ["breakfast", "brunch"],
+      "Lunch": ["lunch"],
+      "Dinner": ["dinner", "supper", "tea time"]
+    },
+    "food": ["eating", "meal", "food"],
+    "after": ["after"],
+    "later": ["later", "afterwards", "afterward", "then"],
+    "before": ["before"],
+    "ate": ["ate", "eaten", "eat", "drank", "drunk", "snacked"],
+    "served": ["had"],
+    "now": ["now", "right now", "just now", "just"],
+    "days": { "0": ["today"], "-1": ["yesterday"], "-2": ["day before yesterday"] },
+    "weekdays": { "1": ["monday"], "2": ["tuesday"], "3": ["wednesday"], "4": ["thursday"], "5": ["friday"], "6": ["saturday"], "0": ["sunday"] },
+    "parts": [
+      { "hour": 23, "day": -1, "words": ["last night"] },
+      { "hour": 8, "words": ["morning"] },
+      { "hour": 12, "words": ["noon", "midday"] },
+      { "hour": 16, "words": ["afternoon"] },
+      { "hour": 20, "words": ["evening", "tonight"] },
+      { "hour": 2, "words": ["night"] }
+    ],
+    "ago": ["since", "for"],
+    "agoBehind": ["ago"],
+    "hours": ["hour", "hours", "hrs"],
+    "minutes": ["minute", "minutes", "mins", "min"],
+    "clock": ["o clock", "h"],
+    "am": ["am", "a m"],
+    "pm": ["pm", "p m"],
+    "at": ["at", "around", "about"],
+    "halfTo": [],
+    "numbers": {
+      "0.5": ["half"], "1": ["one", "an", "a"], "2": ["two"], "3": ["three"], "4": ["four"], "5": ["five"], "6": ["six"],
+      "7": ["seven"], "8": ["eight"], "9": ["nine"], "10": ["ten"], "11": ["eleven"], "12": ["twelve"]
+    },
+    "edge": ["i", "we", "have", "had", "has", "got", "getting", "get", "am", "m", "ve", "is", "was", "it", "the", "a", "an", "of", "some", "my", "for", "at", "in", "on", "from", "with", "after", "before", "since", "and", "or", "then", "but", "now", "again", "also", "just", "this", "last", "because", "maybe", "think", "feel", "felt", "feeling", "work", "school", "waking", "up", "bed", "sleep", "sleeping", "shower", "walk", "flight", "party", "day", "long", "around", "about", "very", "really", "there", "to", "as", "planned", "nothing"]
+  },
+  "es": {
+    "complaints": {
+      "Headache": ["dolor de cabeza", "dolores de cabeza", "migraña*", "jaqueca*", "duele .. cabeza"],
+      "Stomach": ["dolor de barriga", "dolor de estómago", "dolor de tripa", "dolor de panza", "dolor abdominal", "retortijones", "retortijón", "cólico*", "calambres", "diarrea", "acidez", "ardor de estómago", "duele .. barriga", "duele .. estómago", "duele .. tripa", "duele .. panza"],
+      "Bloating": ["hinchazón", "hinchado", "hinchada", "gases", "flatulencia*", "barriga hinchada"],
+      "Nausea": ["náusea*", "ganas de vomitar", "vómito*", "vomitado", "vomité", "mareo de estómago"],
+      "Skin": ["picor*", "picazón", "me pica", "sarpullido", "urticaria", "ronchas", "erupción", "cara roja", "rojeces", "enrojecimiento"],
+      "Nose": ["nariz tapada", "nariz .. tapada", "mocos", "moqueo", "estornud*", "goteo nasal", "congestión"],
+      "Heart": ["palpitaciones", "taquicardia", "mareo", "mareos", "mareado", "mareada", "vértigo"],
+      "Tired": ["cansancio", "cansado", "cansada", "agotado", "agotada", "agotamiento", "fatiga"]
+    },
+    "unwell": ["molestias", "síntomas", "dolor", "problemas", "me siento mal", "me encuentro mal", "me sentí mal", "me sentó mal", "me ha sentado mal", "me cayó mal", "no .. bien", "reacción"],
+    "good": ["todo bien", "estoy .. bien", "me siento .. bien", "me encuentro .. bien", "me ha sentado bien", "me sentó bien"],
+    "goodAlone": ["bien", "genial", "perfecto"],
+    "strength": {
+      "1": ["leve", "leves", "ligero", "ligera", "ligeras", "poco", "algo"],
+      "2": ["medio", "moderado", "moderada", "bastante"],
+      "3": ["fuerte", "fuertes", "mucho", "mucha", "muchas", "intenso", "intensa", "terrible", "horrible", "muy"]
+    },
+    "factors": {
+      "Alcohol": ["alcohol", "vino", "cerveza", "cervezas", "cava", "champán", "cóctel", "ginebra"],
+      "Painkillers": ["analgésico*", "ibuprofeno", "aspirina", "paracetamol", "medicamento*"],
+      "Exercise": ["deporte", "ejercicio", "gimnasio", "entrenamiento", "entrenado", "correr"],
+      "Period": ["la regla", "la menstruación", "menstruación", "periodo", "período"],
+      "Stress": ["estrés", "estresado", "estresada", "estresante"],
+      "Sick": ["resfriado", "resfriada", "gripe", "fiebre", "enfermo", "enferma", "catarro", "gastroenteritis"]
+    },
+    "no": ["no", "sin", "ningún", "ninguna", "ni"],
+    "over": ["desaparecido"],
+    "between": ["más", "tengo", "tuve", "he", "tenido", "y", "o", "ni", "nada", "de", "me", "tan"],
+    "meals": {
+      "Breakfast": ["desayuno", "desayunado", "desayuné", "desayunar"],
+      "Lunch": ["almuerzo", "almorzado", "almorcé", "almorzar", "mediodía comida"],
+      "Dinner": ["cena", "cenado", "cené", "cenar"]
+    },
+    "food": ["comer", "comida"],
+    "after": ["después", "tras"],
+    "later": ["luego", "más tarde", "después"],
+    "before": ["antes"],
+    "ate": ["comí", "comido", "comimos", "desayuné", "desayunado", "almorcé", "almorzado", "cené", "cenado", "bebí", "bebido", "tomé", "tomado"],
+    "served": ["había", "hubo"],
+    "now": ["ahora", "ahora mismo"],
+    "days": { "0": ["hoy"], "-1": ["ayer"], "-2": ["anteayer"] },
+    "weekdays": { "1": ["lunes"], "2": ["martes"], "3": ["miércoles"], "4": ["jueves"], "5": ["viernes"], "6": ["sábado"], "0": ["domingo"] },
+    "parts": [
+      { "hour": 23, "day": -1, "words": ["anoche"] },
+      { "hour": 8, "words": ["mañana"] },
+      { "hour": 12, "words": ["mediodía"] },
+      { "hour": 17, "words": ["tarde"] },
+      { "hour": 22, "words": ["noche"] },
+      { "hour": 2, "words": ["madrugada"] }
+    ],
+    "ago": ["hace", "desde hace"],
+    "agoBehind": [],
+    "hours": ["hora", "horas"],
+    "minutes": ["minuto", "minutos"],
+    "clock": ["h"],
+    "am": ["am", "a m"],
+    "pm": ["pm", "p m"],
+    "at": ["a las", "a la", "sobre las"],
+    "halfTo": [],
+    "numbers": {
+      "0.5": ["media"], "1": ["un", "una"], "2": ["dos"], "3": ["tres"], "4": ["cuatro"], "5": ["cinco"], "6": ["seis"],
+      "7": ["siete"], "8": ["ocho"], "9": ["nueve"], "10": ["diez"], "11": ["once"], "12": ["doce"]
+    },
+    "edge": ["he", "ha", "hemos", "tengo", "tuve", "tenía", "tenido", "me", "duele", "es", "está", "estoy", "era", "fue", "el", "la", "los", "las", "un", "una", "unos", "unas", "de", "del", "mi", "para", "por", "en", "a", "al", "con", "desde", "hace", "después", "tras", "antes", "y", "o", "luego", "pero", "ahora", "otra", "vez", "también", "esta", "este", "porque", "creo", "que", "trabajo", "colegio", "levantarme", "dormir", "ducha", "viaje", "vuelo", "fiesta", "día", "largo", "sobre", "muy", "lo", "planeado", "nada"]
+  }
+}
