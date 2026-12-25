@@ -37,6 +37,6 @@ about 14 days after it leaves the app.
   a weekly ZAP scan (`zap.yml`) and CodeQL.
 - Runtime makes no LLM calls (CLAUDE.md); LLM calls run in the ingest with recipe content
   and, for a drafted recipe, the restrictions it has to keep to. The prompts never carry a stored
-  profile; what a person does not tolerate goes only from an allergy card or sentences somebody sends (row 14).
+  profile; what a person does not tolerate goes only from an allergy card or sentences somebody sends (row 15).
 - Data portability: "Download everything" (`DataExport`) and restore (`DataRestore`).
 - Exactly one machine and a capped number of households and accounts (`CapacityCheck`).
