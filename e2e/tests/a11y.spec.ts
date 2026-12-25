@@ -12,7 +12,7 @@ const pages = [
   '/', '/shopping', '/week', '/journey', '/profile', '/import', '/help', '/privacy', '/roadmap',
   // More pages (backlog `a11y-ci-more-pages`, idea from #120).
   '/shopping/markets', '/shopping/receipt', '/diary', '/diary/report', '/news', '/profile/language', '/profile/reminders',
-  '/profile/person/standard', '/recipe/green-haehnchen-reis/cook', '/guide/share', '/guide/timer',
+  '/profile/person/standard', '/profile/person/standard/foods', '/recipe/green-haehnchen-reis/cook', '/guide/share', '/guide/timer',
   '/eating-out', '/eating-out?language=fr', '/eating-out/menu', '/eating-out/restaurants', '/knowledge/dao', '/knowledge/course/histamine-basics',
   // The rest (backlog `a11y-ci-remaining-pages`): forms opened without saving, the menu draft
   // only read by menu-photo.spec.ts (014c is changed there), links in their "no longer valid"

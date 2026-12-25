@@ -21,6 +21,7 @@ The verdict itself, which every feature below builds on: [How a verdict is made]
 
 **Rating and knowledge**
 - [substitutes.md](substitutes.md): one sheet from the stored flag, household learning only reorders
+- [food-overview.md](food-overview.md): "What can I eat?", the foods of the own recipes per person
 - [unknown-lines.md](unknown-lines.md): say what we do not know, lines no list knows
 - [personal-thresholds.md](personal-thresholds.md): "small amounts" and "up to X g", suggested from the diary
 - [pollen-food-fit.md](pollen-food-fit.md): pollen allergy and raw fruit
