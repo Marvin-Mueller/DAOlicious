@@ -48,7 +48,7 @@ internal static class PersonReview
 
         var settled = left.Concat(found.Select(f => f.Quote)).Select(PersonVocabulary.Key).Where(q => q.Length > 0).ToList();
         var second = read.SelectMany(s => s.Proposals).Where(p => !IsCovered(p, found, left)).Select(p => p with { Check = true });
-        var untouched = read.Where(s => !s.Clear && PersonVocabulary.Key(s.Text) is var k && !settled.Exists(q => Contains(k, q) || Contains(q, k)));
+        var untouched = read.Where(s => !s.Clear && !IsSettled(s, settled));
         return Result(
             kept.SelectMany(s => s.Proposals).Concat(found).Concat(second),
             kept.Where(s => !s.Clear).Select(s => s.Text).Concat(left).Concat(untouched.Select(s => s.Text)));
@@ -61,11 +61,27 @@ internal static class PersonReview
         return answer is { Asked: true } ? [] : [.. reader.Statements(text).Where(s => !s.Clear && s.Text.Length > 0).Select(s => s.Text)];
     }
 
-    /// <summary>The model named the same setting, read the same words as something else, or says that they name none.</summary>
+    /// <summary>
+    /// Whether the answer placed everything the app did not know in a statement. One found food does not
+    /// settle the words next to it.
+    /// </summary>
+    private static bool IsSettled(PersonStatement statement, List<string> quotes)
+    {
+        var text = PersonVocabulary.Key(statement.Text);
+        var here = quotes.FindAll(q => Contains(text, q) || Contains(q, text));
+        return here.Count > 0 && statement.Unknown.All(word => here.Exists(q => Contains(q, word)));
+    }
+
+    /// <summary>
+    /// The model named the same setting, read the same words as something else, or says that they name none.
+    /// Being only disliked, or named without its traces, is less than the app read: that stays to be checked.
+    /// </summary>
     private static bool IsCovered(PersonProposal own, List<PersonProposal> found, List<string> left)
     {
         var quote = PersonVocabulary.Key(own.Quote);
-        return found.Exists(f => string.Equals(f.Key, own.Key, StringComparison.OrdinalIgnoreCase) || PersonVocabulary.Key(f.Quote) == quote)
+        var traces = own.Key.StartsWith(PersonChoice.Traces, StringComparison.Ordinal);
+        return found.Exists(f => string.Equals(f.Key, own.Key, StringComparison.OrdinalIgnoreCase)
+                || (!traces && !f.Key.StartsWith(PersonChoice.Taste, StringComparison.Ordinal) && PersonVocabulary.Key(f.Quote) == quote))
             || left.Exists(l => Contains(PersonVocabulary.Key(l), quote));
     }
 

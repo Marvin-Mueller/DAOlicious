@@ -2,6 +2,7 @@
 @using DAOlicious.Web.Import
 @using DAOlicious.Web.Profiles.Words
 @inject DraftReading Reading
+@inject DraftStore Drafts
 @* Say it instead of searching for it (docs/features/person-in-own-words.md): above the settings of a
    person who has none yet. The words stay on this server; the photo says beside its button where it goes. *@
 @if (ProblemText is { } problem)
@@ -12,6 +13,10 @@
       class="person-words" data-tour="person-words">
     <AntiforgeryToken />
     <input type="hidden" name="id" value="@PersonId" />
+    @if (_refused is not null)
+    {
+        <input type="hidden" name="@PersonWordsEndpoints.RefusedParam" value="@Refused" />
+    }
     @if (ForToday)
     {
         <input type="hidden" name="@PersonSettings.TodayKey" value="true" />
@@ -19,7 +24,7 @@
     }
     <div class="field">
         <label for="person-words" class="field__label">@T["People.Words.Label"]</label>
-        <textarea id="person-words" name="text" rows="3" maxlength="@PersonWordsEndpoints.MaxChars" class="input input--area" placeholder="@T["People.Words.Placeholder"]"></textarea>
+        <textarea id="person-words" name="text" rows="3" maxlength="@PersonWordsEndpoints.MaxChars" class="input input--area" placeholder="@T["People.Words.Placeholder"]">@_refused</textarea>
     </div>
     <button type="submit" class="btn btn--secondary btn--block">@T["People.Words.Next"]</button>
     @if (Reading.Enabled)
@@ -45,6 +50,13 @@
 
     /// <summary>Problem code of the last try.</summary>
     [Parameter] public string? Problem { get; set; }
+
+    /// <summary>The folder with the text of the last try, when it has to be shortened.</summary>
+    [SupplyParameterFromQuery(Name = PersonWordsEndpoints.RefusedParam)] private string? Refused { get; set; }
+
+    private string? _refused;
+
+    protected override void OnParametersSet() => _refused = Drafts.PersonOf(Refused)?.Text;
 
     private string? ProblemText => Problem is null ? null : PersonWordsPage.ProblemOf(T, Problem);
 }

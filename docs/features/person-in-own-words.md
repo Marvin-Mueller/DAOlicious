@@ -31,21 +31,29 @@ missed or misread allergy is dangerous, so what is understood is only ever a pro
 ## Rules that keep it safe
 - **Never milder.** There is no proposal for small amounts, "cooked is fine" or "tolerated", and on
   a stored person `PersonChoice.Apply` only adds: the stricter diet of the two stays.
-- **Doubt stays switched on.** A switch starts off only when every word is known and speaks for the
-  food ("verträgt Milch"), or when an allergy merely can go together with a food (dust mites and
-  shellfish). A "not" at the end of a list counts for all of it ("verträgt Nüsse, Milch und Eier
+- **Doubt stays switched on.** A switch starts off only on evidence: a word for eating or tolerating
+  that stands with the food, and beside it only words known to be harmless ("verträgt Milch"). "Can" or
+  "may" alone prove nothing ("may have coeliac disease"); a word for a reaction, an illness or a limit
+  ("schwer", "kaum") rules it out. A first name is a guess and could be a "hardly" the app does not
+  know, so "Robin verträgt Milch" stays on with "Bitte prüfen"; "Robin: verträgt Milch" is sure. The
+  other way to start off is an allergy that merely can go together with a food (dust mites and shellfish). A "not" at the end of a list counts for all of it ("verträgt Nüsse, Milch und Eier
   nicht"); where it may count for one food only ("verträgt Nüsse, aber Milch nicht"), all stay on with
   "Bitte prüfen".
 - **Untouched switches follow the next reading.** Only what the person changed by hand is kept when
   Claude has read the rest, so a food first read as tolerated is not left off by accident.
-- **Nothing is dropped silently.** Too many single foods for the list, or too many entries on a
+- **A dislike never hides an allergen.** "Like" can mean "such as" ("can't eat nuts like almonds"), so
+  next to a word for eating or avoiding the allergen itself is proposed.
+- **Traces come with their food.** A confirmed "auch Spuren" also saves the food itself.
+- **Nothing is dropped silently.** One found food does not settle a sentence: it stays listed until
+  the answer covers every word the app did not know. Too many single foods for the list, or too many entries on a
   photo, stop with a message. After saving with open parts the person page asks to add them.
 - "Milch" by itself proposes milk and lactose, "kein Fleisch" vegetarian, both to be checked.
 
 ## Privacy
 The words and the answer sit in a draft folder (`kind.txt` = `person`), never in an address. The
 folder is deleted when the person is saved, else after 24 hours (`DraftCleanup`). The photo is
-deleted right after reading, on success and on failure.
+deleted right after reading, on success and on failure. A text that is too long waits in such a folder
+too, so it can be shortened, and is deleted with the next try.
 The model is told not to write down names, birth dates or doctors from a card.
 
 ## Limits

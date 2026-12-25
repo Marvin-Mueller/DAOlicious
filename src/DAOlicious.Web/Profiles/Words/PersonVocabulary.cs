@@ -29,7 +29,7 @@ internal enum Talk
     /// <summary>"tolerates".</summary>
     Tolerate = 3,
 
-    /// <summary>Speaks for a food unless the sentence says no ("eats", "may").</summary>
+    /// <summary>Speaks for a food unless the sentence says no ("eats").</summary>
     Positive = 4,
 
     /// <summary>About taste ("likes").</summary>
@@ -40,6 +40,21 @@ internal enum Talk
 
     /// <summary>"traces".</summary>
     Traces = 7,
+
+    /// <summary>"May", "can", "well": goes with "eats", but proves nothing alone ("may have an allergy").</summary>
+    Modal = 8,
+
+    /// <summary>A verb that says no by itself ("avoids").</summary>
+    Avoid = 9,
+
+    /// <summary>A verb of being ill ("reacts to"): never speaks for a food.</summary>
+    Reacts = 10,
+
+    /// <summary>How bad it is ("severe", "anaphylaxis"): never speaks for a food.</summary>
+    Severe = 11,
+
+    /// <summary>Takes something away from what is said ("hardly", "only", "nobody"): how much is for the person to say.</summary>
+    Limit = 12,
 }
 
 /// <summary>
@@ -61,6 +76,9 @@ internal sealed partial class PersonVocabulary
     private readonly HashSet<string> _joins;
     private readonly HashSet<string> _contrasts;
     private readonly HashSet<string> _leans;
+    private readonly HashSet<string> _denies;
+    private readonly HashSet<string> _illnesses;
+    private readonly Dictionary<string, string> _german;
     private readonly string[] _allergyEnds;
     private readonly string[] _freeEnds;
 
@@ -95,12 +113,20 @@ internal sealed partial class PersonVocabulary
         AddTalk(dto.Talk["allergy"], Talk.Allergy);
         AddTalk(dto.Talk["traces"], Talk.Traces);
         AddTalk(dto.Talk["positive"], Talk.Positive);
+        AddTalk(dto.Talk["modal"], Talk.Modal);
+        AddTalk(dto.Talk["avoid"], Talk.Avoid);
+        AddTalk(dto.Talk["reacts"], Talk.Reacts);
+        AddTalk(dto.Talk["severe"], Talk.Severe);
+        AddTalk(dto.Talk["limit"], Talk.Limit);
         AddTalk(dto.Talk["verb"], Talk.Verb);
         AddTalk(dto.Talk["filler"], Talk.Filler);
         AddTalk(dto.Talk["pronoun"], Talk.Filler);
         _joins = [.. dto.Talk["joins"].Select(Key)];
         _contrasts = [.. dto.Talk["contrasts"].Select(Key)];
         _leans = [.. dto.Talk["leans"].Select(Key)];
+        _denies = [.. dto.Talk["denies"].Select(Key)];
+        _illnesses = [.. dto.Talk["illness"].Select(Key)];
+        _german = dto.German.SelectMany(g => g.Other.Select(o => (Word: Key(o), g.De))).ToDictionary(g => g.Word, g => g.De, StringComparer.Ordinal);
         _allergyEnds = [.. dto.Endings["allergy"].Select(Key).OrderByDescending(e => e.Length)];
         _freeEnds = [.. dto.Endings["free"].Select(Key).OrderByDescending(e => e.Length)];
     }
@@ -125,6 +151,15 @@ internal sealed partial class PersonVocabulary
     /// language and something else in another ("es"): it never proves that a part has a verb of its own.
     /// </summary>
     public bool Leans(string key) => _leans.Contains(key);
+
+    /// <summary>Whether a "not" stands in front of its verb ("doesn't eat", "no come"), so a name can stand in front of it.</summary>
+    public bool Denies(string key) => _denies.Contains(key);
+
+    /// <summary>Whether the word names an illness ("coeliac"), so whoever has it says so with any verb.</summary>
+    public bool IsIllness(string key) => _illnesses.Contains(key);
+
+    /// <summary>The German name of a food written in another language, which is what recipes are matched with; else null.</summary>
+    public string? German(string key) => _german.GetValueOrDefault(key);
 
     /// <summary>The names a word like "Nussallergie" may be about, or none when it does not end like that.</summary>
     public IReadOnlyList<string> AllergyStems(string key) => Stems(key, _allergyEnds);
@@ -197,11 +232,14 @@ internal sealed partial class PersonVocabulary
         Dictionary<string, List<string>> Choices,
         Dictionary<string, List<string>> TalkIn,
         Dictionary<string, AmbiguousDto> Ambiguous,
+        List<GermanDto> German,
         List<FoodDto> Foods,
         Dictionary<string, List<string>> Talk,
         Dictionary<string, List<string>> Endings);
 
     private sealed record AmbiguousDto(List<string> Words, List<string> Allergy, List<string> Otherwise, bool ClearAsAllergy);
+
+    private sealed record GermanDto(string De, List<string> Other);
 
     private sealed record FoodDto(List<string> De, List<string> Other);
 }

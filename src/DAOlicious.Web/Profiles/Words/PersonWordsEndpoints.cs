@@ -20,6 +20,12 @@ public static class PersonWordsEndpoints
     /// <summary>Longest description.</summary>
     public const int MaxChars = 1000;
 
+    /// <summary>Longest text that is kept to be shortened; a longer one was pasted by mistake.</summary>
+    private const int MaxKeptChars = 20 * MaxChars;
+
+    /// <summary>Query parameter and form field with the folder of a text that was refused, so it can be shortened.</summary>
+    public const string RefusedParam = "refused";
+
     /// <summary>Query parameter with the reading job's id.</summary>
     public const string JobParam = "job";
 
@@ -69,12 +75,20 @@ public static class PersonWordsEndpoints
             var person = people.Find(form["id"].ToString());
             var today = ProfileEndpoints.IsChecked(form, Components.Pages.PersonSettings.TodayKey);
             var back = ProfileEndpoints.SafeReturnUrl(form["returnUrl"].ToString());
-            var text = form["text"].ToString().Trim();
+            // A form sends two characters for a line break, the field counts one.
+            var text = form["text"].ToString().ReplaceLineEndings("\n").Trim();
+            if (form[RefusedParam].ToString() is { Length: > 0 } refused && drafts.PersonOf(refused) is not null)
+            {
+                drafts.Delete(refused);
+            }
+
             var files = reading.Enabled ? form.Files.Where(f => f.Length > 0).ToList() : [];
             var problem = Problem(files, text);
             if (problem is not null && text.Length is 0 or > MaxChars)
             {
-                return Results.LocalRedirect(StartHref(new PersonWords(person?.Id, null, "", today, back), problem));
+                var start = new PersonWords(person?.Id, null, text, today, back);
+                var kept = text.Length is > 0 and <= MaxKeptChars ? await drafts.CreatePersonAsync(start, [], ct).ConfigureAwait(false) : null;
+                return Results.LocalRedirect(StartHref(start, problem, kept));
             }
 
             // What was typed is not lost over a photo that cannot be read.
@@ -209,7 +223,7 @@ public static class PersonWordsEndpoints
     };
 
     /// <summary>The form the words came from.</summary>
-    internal static string StartHref(PersonWords? words, string? problem = null)
+    internal static string StartHref(PersonWords? words, string? problem = null, string? refused = null)
     {
         string?[] query =
         [
@@ -217,6 +231,7 @@ public static class PersonWordsEndpoints
             words is { ForToday: true } ? $"{Components.Pages.PersonSettings.TodayKey}=1" : null,
             words is { ForToday: true, ReturnUrl: { } back } ? $"returnUrl={Uri.EscapeDataString(back)}" : null,
             problem is null ? null : $"{ProblemParam}={problem}",
+            refused is null ? null : $"{RefusedParam}={refused}",
         ];
         var parts = query.OfType<string>().ToList();
         return RecipeEndpoints.PersonPath(words?.PersonId ?? "new") + (parts.Count == 0 ? "" : "?" + string.Join('&', parts));

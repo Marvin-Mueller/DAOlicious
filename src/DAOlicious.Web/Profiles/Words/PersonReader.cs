@@ -8,8 +8,10 @@ namespace DAOlicious.Web.Profiles.Words;
 /// <param name="Text">The statement as written, without the person's name.</param>
 /// <param name="Clear">Whether every word of it is understood and they fit together.</param>
 /// <param name="Proposals">What it names.</param>
+/// <param name="Unknown">The words nobody knows and those that limit what is said, as compared.</param>
 /// <param name="Name">The first name it starts with, if any.</param>
-internal sealed record PersonStatement(string Text, bool Clear, IReadOnlyList<PersonProposal> Proposals, string? Name = null);
+internal sealed record PersonStatement(
+    string Text, bool Clear, IReadOnlyList<PersonProposal> Proposals, IReadOnlyList<string> Unknown, string? Name = null);
 
 /// <summary>
 /// Reads what someone wrote about a person, on this server alone (docs/features/person-in-own-words.md).
@@ -21,6 +23,9 @@ internal sealed partial class PersonReader
 {
     /// <summary>A name the app knows for an ingredient of up to this many words.</summary>
     private const int MaxFoodWords = 3;
+
+    /// <summary>A first name of up to this many words ("Anne-Marie", "Anna Lena").</summary>
+    private const int MaxNameWords = 3;
 
     private readonly PersonVocabulary _words;
     private readonly Dictionary<string, string> _foods;
@@ -82,44 +87,50 @@ internal sealed partial class PersonReader
     {
         var (text, said, shared) = (part.Text, part.Said, part.Not != SharedNot.None);
         var allergy = said.Talk.Contains(Talk.Allergy);
-        var negative = said.Talk.Contains(Talk.Negative) || shared;
-        // A word nobody knows may be the "not": such a statement never switches anything off.
-        var speaksFor = said.SpeaksFor && !shared;
-        var taste = said.Talk.Contains(Talk.Dislike) && negative && !allergy && !said.Talk.Contains(Talk.Tolerate);
+        var negative = said.Negative || shared;
+        var affirms = said.Affirms && !shared;
+        // The guessed name may be the "not" as well ("Niemand"): only a sure one lets a switch start off.
+        var speaksFor = affirms && !said.NameGuessed;
+        var taste = negative && said.OnlyTaste;
         var found = said.Named.Count + said.Leads.Count > 0;
         // "No nut allergy" may mean either; what speaks for a food names no setting to switch on.
-        var clear = found && said.Unknown == 0 && !(negative && allergy);
-        var doubt = !clear || part.Not == SharedNot.Maybe;
+        var clear = found && said.Unknown.Count == 0 && !(negative && (allergy || said.Illness));
+        // "Can eat", "likes" or "tolerates" that neither speak for the food nor say no to it.
+        var mixed = (!negative && said.HasVoice && !said.Free && !speaksFor) || (negative && said.Talk.Contains(Talk.Dislike) && !taste);
+        var unsure = !clear || part.Not == SharedNot.Maybe;
+        var doubt = unsure || mixed;
 
         var proposals = new List<PersonProposal>();
         foreach (var (term, quote) in said.Named)
         {
             var keys = Keys(term, allergy, taste, quote);
-            var sure = !doubt && (taste || (allergy ? term.ClearAsAllergy : term.Clear));
+            var sureTerm = taste || (allergy ? term.ClearAsAllergy : term.Clear);
+            var sure = !doubt && sureTerm;
             proposals.AddRange(keys.Select(key => key.StartsWith("diet:", StringComparison.Ordinal)
-                ? new PersonProposal(key, quote, Check: !sure || said.Talk.Contains(Talk.Negative) == term.Clear)
+                // "Eats meat" is no vegetarian, "eats vegan" is one.
+                ? new PersonProposal(key, quote, Check: unsure || !sureTerm || said.Negative == term.Clear, Ticked: term.Clear || !affirms)
                 : new PersonProposal(key, quote, Check: !sure || speaksFor, Ticked: !speaksFor)));
             if (said.Talk.Contains(Talk.Traces) && !taste)
             {
-                proposals.AddRange(keys.Where(MayBeInTraces).Select(k => new PersonProposal(PersonChoice.Traces + k[PersonChoice.Trait.Length..], quote, Check: doubt)));
+                proposals.AddRange(keys.Where(MayBeInTraces).Select(k => new PersonProposal(PersonChoice.Traces + k[PersonChoice.Trait.Length..], quote, Check: doubt || speaksFor, Ticked: !speaksFor)));
             }
         }
 
         proposals.AddRange(said.Leads.SelectMany(l => l.Lead.Traits.Select(t => new PersonProposal(PersonChoice.Trait + t, l.Quote, Check: true, Ticked: false, l.Lead.Why))));
         proposals = proposals.ConvertAll(p => p with { Statement = part.Around });
         return said.Name is not { } name
-            ? new PersonStatement(text, clear, proposals)
-            : new PersonStatement(text.Remove(text.IndexOf(name, StringComparison.Ordinal), name.Length).Trim(' ', ':'), clear, proposals, name);
+            ? new PersonStatement(text, clear, proposals, said.Unknown)
+            : new PersonStatement(text.Remove(text.IndexOf(name, StringComparison.Ordinal), name.Length).Trim(' ', ':'), clear, proposals, said.Unknown, name);
     }
 
     private static bool MayBeInTraces(string key) =>
         key.StartsWith(PersonChoice.Trait, StringComparison.Ordinal) && PersonChoice.TraitOf(key) is { } trait && TraitText.Traceable.Contains(trait);
 
     /// <summary>The settings a name means here: a dislike is a matter of taste whatever it names, a food by itself is "does not tolerate".</summary>
-    private static IReadOnlyList<string> Keys(PersonTerm term, bool allergy, bool taste, string quote) =>
+    private IReadOnlyList<string> Keys(PersonTerm term, bool allergy, bool taste, string quote) =>
         (taste, term.Food) switch
         {
-            (true, _) => [PersonChoice.Taste + (term.Food ?? quote)],
+            (true, _) => [PersonChoice.Taste + (term.Food ?? _words.German(PersonVocabulary.Key(quote)) ?? quote)],
             (_, { } food) => [PersonChoice.Own + food],
             _ => (allergy ? term.AsAllergy : null) ?? term.Keys,
         };
@@ -131,6 +142,7 @@ internal sealed partial class PersonReader
         {
             if (_words.Term(Join(tokens, i, n)) is { } term)
             {
+                said.Illness |= tokens.Skip(i).Take(n).Any(t => _words.IsIllness(t.Key));
                 said.Named.Add((term, Quote(text, tokens, i, n)));
                 return n;
             }
@@ -140,6 +152,11 @@ internal sealed partial class PersonReader
         var quote = Quote(text, tokens, i, 1);
         if (_words.TalkOf(key) is { } talk)
         {
+            if (talk is Talk.Limit)
+            {
+                said.Unknown.Add(key);
+            }
+
             _ = said.Talk.Add(talk);
             return 1;
         }
@@ -153,7 +170,7 @@ internal sealed partial class PersonReader
                 return 1;
             }
 
-            return TakeLead([.. stems], 1, quote, said) ? 1 : Unknown(said);
+            return TakeLead([.. stems], 1, quote, said) ? 1 : Unknown(key, said);
         }
 
         if (_words.FreeStems(key).Select(Named).FirstOrDefault(t => t is not null) is { } free)
@@ -180,13 +197,14 @@ internal sealed partial class PersonReader
             }
         }
 
-        if (!IsName(text, tokens, i))
+        if (NameLength(text, tokens, i) is not (> 0 and var length))
         {
-            return Unknown(said);
+            return Unknown(key, said);
         }
 
-        said.Name = quote;
-        return 1;
+        said.Name = Quote(text, tokens, i, length);
+        said.NameGuessed = !IsBeforeColon(text, tokens[i + length - 1]);
+        return length;
     }
 
     private bool TakeLead(string[] keys, int length, string quote, Said said)
@@ -199,25 +217,55 @@ internal sealed partial class PersonReader
 
         said.Leads.Add((lead.Lead, quote));
         // An entry that needs the word "allergy" ("dust") says nothing without it.
-        said.Unknown += lead.WithAllergy && !said.Talk.Contains(Talk.Allergy) ? 1 : 0;
+        if (lead.WithAllergy && !said.Talk.Contains(Talk.Allergy))
+        {
+            said.Unknown.Add(PersonVocabulary.Key(quote));
+        }
+
         return true;
     }
 
-    private static int Unknown(Said said)
+    private static int Unknown(string key, Said said)
     {
-        said.Unknown++;
+        said.Unknown.Add(key);
         return 1;
     }
 
     private PersonTerm? Named(string key) => _words.Term(key) ?? (_foods.TryGetValue(key, out var food) ? new PersonTerm([], Food: food) : null);
 
-    /// <summary>A first name: the first word, written large, with what the person does, has or is right behind it.</summary>
-    private bool IsName(string text, List<Token> tokens, int i) =>
-        i + 1 < tokens.Count
-        && char.IsUpper(text[tokens[i].Start])
-        && tokens.Take(i).All(t => _words.TalkOf(t.Key) is Talk.Filler)
-        && (text[tokens[i].Start + tokens[i].Length] == ':'
-            || _words.TalkOf(tokens[i + 1].Key) is Talk.Verb or Talk.Tolerate or Talk.Positive or Talk.Dislike);
+    /// <summary>
+    /// How many words a first name takes here, 0 for none: the first words, unknown and written large, with
+    /// what the person does, has or is right behind them.
+    /// </summary>
+    private int NameLength(string text, List<Token> tokens, int i)
+    {
+        if (!tokens.Take(i).All(t => _words.TalkOf(t.Key) is Talk.Filler))
+        {
+            return 0;
+        }
+
+        for (var n = 1; n <= MaxNameWords && i + n < tokens.Count; n++)
+        {
+            var last = tokens[i + n - 1];
+            var joined = n == 1 || text[tokens[i + n - 2].End..last.Start] is " " or "-";
+            if (!joined || !char.IsUpper(text[last.Start]) || _words.TalkOf(last.Key) is not null || Named(last.Key) is not null)
+            {
+                return 0;
+            }
+
+            if (IsBeforeColon(text, last) || IsVerb(i + n) || (_words.Denies(tokens[i + n].Key) && IsVerb(i + n + 1)))
+            {
+                return n;
+            }
+        }
+
+        return 0;
+
+        bool IsVerb(int at) => at < tokens.Count
+            && _words.TalkOf(tokens[at].Key) is Talk.Verb or Talk.Tolerate or Talk.Positive or Talk.Modal or Talk.Dislike or Talk.Avoid or Talk.Reacts;
+    }
+
+    private static bool IsBeforeColon(string text, Token token) => token.End < text.Length && text[token.End] == ':';
 
     private static string Join(List<Token> tokens, int from, int count) => string.Join(' ', tokens.Skip(from).Take(count).Select(t => t.Key));
 

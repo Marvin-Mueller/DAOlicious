@@ -69,8 +69,7 @@ public sealed partial class DraftStore
     public async Task<string> CreatePersonAsync(PersonWords words, IReadOnlyList<DraftFile> files, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(words);
-        var id = await CreateAsync(files, text: null, url: null, ct).ConfigureAwait(false);
-        await File.WriteAllTextAsync(Path.Combine(FolderOf(id), "kind.txt"), PersonKind, ct).ConfigureAwait(false);
+        var id = await CreateAsync(files, text: null, url: null, ct, PersonKind).ConfigureAwait(false);
         WritePerson(id, words);
         return id;
     }

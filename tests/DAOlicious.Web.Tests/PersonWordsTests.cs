@@ -203,18 +203,105 @@ public sealed class PersonWordsTests : ProfileHostTestBase
         Assert.Equal((FoodTraits.Egg | FoodTraits.Hazelnut, Diet.Vegan), (saved.Avoid, saved.Diet));
     }
 
-    [Theory]
-    [InlineData("", "empty")]
-    [InlineData("long", "long")]
-    public async Task NothingToRead_ComesBackWithAReason(string text, string problem)
+    [Fact]
+    public async Task NothingToRead_ComesBackWithAReason()
     {
         await using var app = App();
         using var client = ClientOf(app);
 
-        var back = await DescribeAsync(client, text == "long" ? new string('x', PersonWordsEndpoints.MaxChars + 1) : text);
+        var back = await DescribeAsync(client, "");
 
-        Assert.Equal($"{NewPage}?words={problem}", back);
+        Assert.Equal($"{NewPage}?words=empty", back);
         Assert.Contains("notice--error", await PageAsync(client, back), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task TooLongText_ComesBackToBeShortened_AndItsCopyGoesWithTheNextTry()
+    {
+        await using var app = App();
+        using var client = ClientOf(app);
+        var text = new string('x', PersonWordsEndpoints.MaxChars + 1);
+
+        var back = await DescribeAsync(client, text);
+
+        Assert.StartsWith($"{NewPage}?words=long&refused=", back, StringComparison.Ordinal);
+        var page = await PageAsync(client, back);
+        Assert.Contains("notice--error", page, StringComparison.Ordinal);
+        Assert.Contains($">{text}</textarea>", page, StringComparison.Ordinal);
+
+        var refused = back.Split("refused=")[1];
+        _ = await DescribeAsync(client, "Haselnussallergie", F("refused", refused));
+        Assert.False(Directory.Exists(app.Services.GetRequiredService<DraftStore>().FolderOf(refused)));
+    }
+
+    /// <summary>A form sends two characters for a line break, the field counts one.</summary>
+    [Fact]
+    public async Task LineBreaks_CountOnce()
+    {
+        await using var app = App();
+        using var client = ClientOf(app);
+        var text = string.Join("\r\n", Enumerable.Repeat(new string('x', 57), 17));
+        Assert.True(text.Length > PersonWordsEndpoints.MaxChars);
+
+        Assert.StartsWith(PersonWordsEndpoints.Path + "/", await DescribeAsync(client, text), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task TracesAlone_AreSavedWithTheirAllergy()
+    {
+        await using var app = App();
+        using var client = ClientOf(app);
+        var review = await DescribeAsync(client, "Nussallergie, auch Spuren");
+
+        _ = await PostAsync(client, review, review, F("name", "Robin"), F("shown", "trait:TreeNuts"), F("shown", "traces:TreeNuts"), F("pick", "traces:TreeNuts"));
+
+        var saved = Assert.Single(People.GetAll(), p => p.Name == "Robin").Settings;
+        Assert.Equal((FoodTraits.TreeNuts, FoodTraits.TreeNuts), (saved.Avoid, saved.TracesToo));
+    }
+
+    [Fact]
+    public async Task WordsThatOnlyRepeatTheFood_AreNotShownTwice()
+    {
+        await using var app = App();
+        using var client = ClientOf(app);
+
+        var page = WebUtility.HtmlDecode(await PageAsync(client, await DescribeAsync(client, "Mag keine Pilze. Vertr\u00E4gt keine Tomaten")));
+
+        Assert.Contains("Mag nicht: Pilze", page, StringComparison.Ordinal);
+        Assert.Contains("Vertr\u00E4gt nicht: Tomaten", page, StringComparison.Ordinal);
+        Assert.DoesNotContain("\u201EPilze\u201C", page, StringComparison.Ordinal);
+        Assert.DoesNotContain("\u201ETomaten\u201C", page, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Reading_IsNotListedAmongTheHouseholdsImports()
+    {
+        await using var app = App();
+        using var client = ClientOf(app);
+        var review = await DescribeAsync(client, "Reagiert auf Blubber");
+        var job = (await PostAsync(client, review, review, F("name", "Robin"), F("step", "read"))).Split("job=")[1];
+
+        Assert.DoesNotContain(job, await PageAsync(client, "/import"), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task UploadThatBreaksOff_IsKeptNoLongerThanAPerson()
+    {
+        var drafts = new DraftStore(Path.Combine(Dir, "drafts"), TimeProvider.System);
+        await using var broken = new BrokenStream();
+
+        _ = await Assert.ThrowsAsync<IOException>(() => drafts.CreatePersonAsync(
+            new PersonWords(null, null, "", ForToday: false, null), [new DraftFile("pass.jpg", "image/jpeg", broken)], CancellationToken.None));
+
+        var folder = Assert.Single(Directory.GetDirectories(Path.Combine(Dir, "drafts")));
+        Directory.SetLastWriteTimeUtc(folder, DateTime.UtcNow - DraftStore.PersonLifetime - TimeSpan.FromMinutes(1));
+        drafts.RemoveExpired();
+        Assert.False(Directory.Exists(folder));
+    }
+
+    private sealed class BrokenStream : MemoryStream
+    {
+        public override Task CopyToAsync(Stream destination, int bufferSize, CancellationToken cancellationToken) => throw new IOException("broken");
     }
 
     [Fact]

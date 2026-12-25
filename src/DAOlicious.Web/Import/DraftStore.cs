@@ -56,13 +56,19 @@ public sealed partial class DraftStore(string root, TimeProvider time)
 
     /// <summary>Creates a draft folder from the inputs and returns its id.</summary>
     public async Task<string> CreateAsync(
-        IReadOnlyList<DraftFile> files, string? text, string? url, CancellationToken ct)
+        IReadOnlyList<DraftFile> files, string? text, string? url, CancellationToken ct, string? kind = null)
     {
         ArgumentNullException.ThrowIfNull(files);
         RemoveExpired();
 
         var id = Guid.NewGuid().ToString("N");
         var dir = Directory.CreateDirectory(FolderOf(id)).FullName;
+        if (kind is not null)
+        {
+            // First: the kind decides how long the folder is kept, also when an upload breaks off.
+            await File.WriteAllTextAsync(Path.Combine(dir, "kind.txt"), kind, ct).ConfigureAwait(false);
+        }
+
         if (files.Count > 0)
         {
             var input = Directory.CreateDirectory(Path.Combine(dir, "input")).FullName;

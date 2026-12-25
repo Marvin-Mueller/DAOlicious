@@ -20,6 +20,35 @@ public sealed class PersonReviewTests
     public void OnlyOpenSentences_AreEverSent_WithoutTheName() =>
         Assert.Equal(["reagiert auf Blubber"], PersonReview.Unread(Reader, "Robin reagiert auf Blubber. Milchallergie.", null));
 
+    [Theory]
+    [InlineData("Anne-Marie reagiert auf Blubber")]
+    [InlineData("Anna Lena reagiert auf Blubber")]
+    public void ADoubleName_IsNotSentEither(string text) =>
+        Assert.Equal(["reagiert auf Blubber"], PersonReview.Unread(Reader, text, null));
+
+    [Fact]
+    public void OneFoundFood_DoesNotSettleTheWordsNextToIt()
+    {
+        var typed = PersonReview.Of(
+            Reader, "Reagiert auf Haseln\u00FCsse und Filberts", Answer(asked: true, [], [Item("trait:Hazelnut", "Haseln\u00FCsse")]));
+        var card = PersonReview.Of(Reader, "", Answer(asked: false, ["Haselnuss +++, Blubber ++"], [Item("trait:Hazelnut", "Haselnuss")]));
+
+        Assert.Equal(["Reagiert auf Haseln\u00FCsse und Filberts"], typed.Open);
+        Assert.Equal(["Haselnuss +++, Blubber ++"], card.Open);
+    }
+
+    [Fact]
+    public void TracesTheModelLeftOut_AreStillProposed() =>
+        Assert.Equal(
+            ["traces:Peanut!", "trait:Peanut"],
+            Keys(PersonReview.Of(Reader, "", Answer(asked: false, ["Erdnuss ++, auch Spuren"], [Item("trait:Peanut", "Erdnuss")]))));
+
+    [Fact]
+    public void AnAllergyTheModelTookForADislike_IsStillProposed() =>
+        Assert.Equal(
+            ["taste:Haselnuss", "trait:Hazelnut!"],
+            Keys(PersonReview.Of(Reader, "", Answer(asked: false, ["Haselnuss +++"], [Item("dislike_food", "Haselnuss", "Haselnuss")]))));
+
     [Fact]
     public void WhatTheAppUnderstood_StaysWhenTheRestIsRead()
     {

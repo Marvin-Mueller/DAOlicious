@@ -65,7 +65,9 @@ public static class PersonChoice
         ArgumentNullException.ThrowIfNull(keys);
         var chosen = keys.ToList();
         var fodmap = chosen.Contains(LowFodmap);
-        var avoid = Traits(chosen, Trait) | (fodmap ? Fodmap.Traits : FoodTraits.None);
+        var traces = Traits(chosen, Traces);
+        // Whoever reacts to traces of a food reacts to the food: the switch that is on counts.
+        var avoid = Traits(chosen, Trait) | traces | (fodmap ? Fodmap.Traits : FoodTraits.None);
         var diet = chosen.Select(DietOf).OfType<Diet>().Append(settings.Diet).MaxBy(d => Array.IndexOf(TraitText.Diets, d));
         var tastes = Added(dislikes, chosen, Taste);
         return Added(settings.NotTolerated, chosen, Own) is not { } notTolerated || tastes is null
@@ -76,9 +78,16 @@ public static class PersonChoice
                 LactoseActive = settings.LactoseActive || fodmap || chosen.Contains(Lactose),
                 Diet = diet,
                 Avoid = settings.Avoid | avoid,
-                TracesToo = settings.TracesToo | (Traits(chosen, Traces) & (settings.Avoid | avoid)),
+                TracesToo = settings.TracesToo | traces,
                 NotTolerated = notTolerated.Count == 0 ? null : notTolerated,
             }, tastes);
+    }
+
+    /// <summary>The single food a setting is about, or null.</summary>
+    public static string? FoodOf(string key)
+    {
+        ArgumentNullException.ThrowIfNull(key);
+        return WordOf(key, Own) ?? WordOf(key, Taste);
     }
 
     /// <summary>The proposals that name a setting.</summary>

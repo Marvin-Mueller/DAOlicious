@@ -193,16 +193,22 @@ else
     }
 
     /// <summary>
-    /// The words a proposal comes from; null when they are the setting's own name and nothing has to be
-    /// checked. A doubtful row shows the whole statement, else nobody could tell what the doubt is.
+    /// The words a proposal comes from; null when they only repeat the name of the setting or its food.
+    /// A doubtful row shows the whole statement, else nobody could tell what the doubt is.
     /// </summary>
-    private string? Source(PersonProposal proposal) => proposal switch
+    private string? Source(PersonProposal proposal)
     {
-        { Quote: "" } => T["People.Words.NoQuote"],
-        { Check: true, Why: null, Statement.Length: > 0 } => T["People.Words.Quote", proposal.Statement],
-        { Check: false } when PersonVocabulary.Key(proposal.Quote) == PersonVocabulary.Key(PersonChoice.Name(T, proposal.Key) ?? "") => null,
-        _ => T["People.Words.Quote", proposal.Quote],
-    };
+        if (proposal.Quote.Length == 0)
+        {
+            return T["People.Words.NoQuote"];
+        }
+
+        var words = proposal is { Check: true, Why: null, Statement.Length: > 0 } ? proposal.Statement : proposal.Quote;
+        var key = PersonVocabulary.Key(words);
+        return key == PersonVocabulary.Key(PersonChoice.Name(T, proposal.Key) ?? "") || key == PersonVocabulary.Key(PersonChoice.FoodOf(proposal.Key) ?? "")
+            ? null
+            : T["People.Words.Quote", words];
+    }
 
     private bool IsOn(PersonProposal proposal) =>
         _words?.Picks?.TryGetValue(proposal.Key, out var on) == true ? on : proposal.Ticked;
