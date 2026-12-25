@@ -17,6 +17,7 @@ public sealed class BorderPageTests : IDisposable
     private static readonly Market German = new("node/1", "edeka", "Edeka Demo", "79761 Waldshut", "", 47.62, 8.21, null);
     private static readonly Market Swiss = new("node/2", "migros", "Migros Demo", "8000 Zürich", "", 47.38, 8.54, null);
 
+    private const string Row = "data-tour=\"shop-abroad\"";
     private static readonly Uri Page = new(ShoppingEndpoints.PagePath, UriKind.Relative);
 
     private readonly string _dir = Directory.CreateTempSubdirectory("dao-border-page-").FullName;
@@ -44,7 +45,7 @@ public sealed class BorderPageTests : IDisposable
     }
 
     [Fact]
-    public async Task TheCard_AppearsOnlyAtAMarketAbroad()
+    public async Task TheRow_AppearsAtAMarketAbroad_WhenALimitIsNear()
     {
         var client = _factory.CreateClient();
         _list.ChooseTrip(Swiss.Id);
@@ -52,26 +53,35 @@ public sealed class BorderPageTests : IDisposable
 
         _list.ChooseTrip(German.Id);
         var page = await client.GetStringAsync(Page);
+        Assert.Contains(Row, page, StringComparison.Ordinal);
+        Assert.Contains("Fleisch +0,5 kg", System.Net.WebUtility.HtmlDecode(page), StringComparison.Ordinal);
         Assert.Contains("1,5 von 1 kg", page, StringComparison.Ordinal);
-        Assert.Contains("abroad__value--over", page, StringComparison.Ordinal);
     }
 
     [Fact]
-    public async Task MorePeople_RaiseTheLimit_AndHidingCanBeUndone()
+    public async Task FarFromEveryLimit_OnlyTheMenuLeadsToTheSheet()
+    {
+        var client = _factory.CreateClient();
+        _list.ChooseTrip(German.Id);
+        using var party = await client.PostFormAsync(ShoppingEndpoints.PagePath, BorderEndpoints.PartyPath, [new("others", "2"), new("step", "plus")]);
+
+        var page = await client.GetStringAsync(Page);
+        Assert.DoesNotContain(Row, page, StringComparison.Ordinal);
+        Assert.Contains("1,5 von 3 kg", page, StringComparison.Ordinal);
+        Assert.Contains("popovertarget=\"shop-abroad\" data-more-then", page, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task HidingTheRow_CanBeUndone()
     {
         var client = _factory.CreateClient();
         _list.ChooseTrip(German.Id);
 
-        using var party = await client.PostFormAsync(ShoppingEndpoints.PagePath, BorderEndpoints.PartyPath, [new("others", "1"), new("step", "plus")]);
-        Assert.Contains("1,5 von 2 kg", await client.GetStringAsync(Page), StringComparison.Ordinal);
-
         using var hide = await client.PostFormAsync(ShoppingEndpoints.PagePath, BorderEndpoints.HidePath, [new("hidden", "1")]);
-        var hidden = await client.GetStringAsync(Page);
-        Assert.DoesNotContain("1,5 von 2 kg", hidden, StringComparison.Ordinal);
-        Assert.Contains(BorderEndpoints.HidePath, hidden, StringComparison.Ordinal);
+        Assert.DoesNotContain(Row, await client.GetStringAsync(Page), StringComparison.Ordinal);
 
         using var show = await client.PostFormAsync(ShoppingEndpoints.PagePath, BorderEndpoints.HidePath, [new("hidden", "0")]);
-        Assert.Contains("1,5 von 2 kg", await client.GetStringAsync(Page), StringComparison.Ordinal);
+        Assert.Contains(Row, await client.GetStringAsync(Page), StringComparison.Ordinal);
     }
 
     private sealed class BorderFactory(string dir, ShoppingListStore list, MarketStore markets, BorderTripStore trips) : WebApplicationFactory<Program>

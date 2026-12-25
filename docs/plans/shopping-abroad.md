@@ -19,8 +19,10 @@ nowhere. The app knows the list, the people, the markets and the prices, so it c
 - Runtime only counts what is stored: no network, no scraping of shops (`docs/product/rejected.md`).
 
 ## Fit in the flow
-On the shopping list, under the trip card: one card with a line per allowance the list touches and
-one for the export slip. A tap opens who comes along and all rules. No new page.
+On the shopping list, under the trip's market: one slim row with a small ring per limit the list comes near
+(three quarters of an allowance, half of the export slip's limit), nothing while all are far away. A tap opens
+who comes along and a bar per limit; all rules, the links and "stop showing" are folded below. The "⋯" menu opens the
+same sheet at any time. No new page.
 
 ## Stages
 | Stage | What | State |
@@ -47,7 +49,7 @@ one for the export slip. A tap opens who comes along and all rules. No new page.
 - Whether *quantities* may be pooled is not stated officially (the value limit may not be
   transferred), so the sum is what everyone carries together, not a promise.
 - **Slip:** only prices paid at that market count, because another market's may be in another
-  currency. With fewer than half of the items priced the card names the limit instead of a distance.
+  currency. With fewer than half of the items priced no distance is shown.
 
 ### 2. Currencies
 `PaidPrice` gets a currency, from the receipt or the market's country. Sums, comparisons between
@@ -107,7 +109,7 @@ trip; chilled food last, then portion and freeze at once (matters most with hist
   The 50 euro limit ends on 2028-12-31 (tax act 2026, passed by both chambers; promulgation was pending).
 
 ## Tests
-`BorderCountTests` (country, words, sums, slip, party, store), `BorderPageTests` (card, sheet, hiding).
+`BorderCountTests` (country, words, sums, slip, party, store), `BorderPageTests` (row, sheet, hiding).
 
 ## Out of scope
 Austria, France and Italy as shop countries only lack their refund rule; other home countries lack all rules. Tobacco.

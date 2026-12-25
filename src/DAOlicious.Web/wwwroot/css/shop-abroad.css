@@ -1,23 +1,43 @@
-/* Shopping abroad (docs/plans/shopping-abroad.md): allowances and export slip on one card, the rules in its sheet. */
-.shop-market-card.abroad { display: grid; gap: var(--space-2); margin-bottom: var(--space-6); }
-.abroad__head { display: flex; align-items: center; gap: var(--space-2); }
-.abroad__title { flex: 1; font-weight: var(--weight-strong); }
-.abroad__party { color: var(--color-text-2); font: var(--type-footnote); }
+/* Shopping abroad (docs/plans/shopping-abroad.md): one slim row of small rings on the list, bars and rules in its sheet. */
+.abroad {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-1) var(--space-4);
+    width: 100%;
+    min-height: var(--tap-min);
+    margin-bottom: var(--space-3);
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: var(--type-subhead);
+    text-align: start;
+    cursor: pointer;
+}
+
+.abroad > .icon { flex: none; width: 1.25rem; height: 1.25rem; color: var(--color-text-2); }
+.abroad > .abroad__go { margin-inline-start: auto; }
+.abroad__item { display: inline-flex; align-items: center; gap: var(--space-2); }
+.abroad__item > .icon { width: 1.25rem; height: 1.25rem; }
+.abroad__over { font-weight: var(--weight-strong); }
+
+.abroad__ring { flex: none; width: 1.25rem; height: 1.25rem; fill: none; stroke: var(--color-line); stroke-width: 3; transform: rotate(-90deg); }
+.abroad__arc { stroke: var(--color-accent); }
 
 .abroad__row {
     display: grid;
     grid-template-columns: 1fr auto;
-    column-gap: var(--space-3);
+    gap: var(--space-1) var(--space-3);
     align-items: baseline;
 }
 
+.abroad__row > .progress { grid-column: 1 / -1; }
 .abroad__value { font-variant-numeric: tabular-nums; white-space: nowrap; }
-.abroad__value--over { font-weight: var(--weight-strong); }
-.abroad__value--over .icon { vertical-align: text-bottom; }
-.abroad__links { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); }
-.abroad__links a { min-height: var(--tap-min); align-content: center; }
 .abroad__note { grid-column: 1 / -1; color: var(--color-text-2); font: var(--type-footnote); }
 .abroad__form { display: grid; gap: var(--space-4); }
 .abroad__others { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
-.abroad__sub { margin: var(--space-6) 0 var(--space-2); font: var(--type-headline); }
-.abroad__rules { display: grid; gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
+.abroad__rules { display: grid; gap: var(--space-3); margin: var(--space-4) 0 0; padding: 0; list-style: none; }
+.abroad__all { margin-top: var(--space-4); }
+.abroad__links { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); }
+.abroad__links a { min-height: var(--tap-min); align-content: center; }

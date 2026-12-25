@@ -51,6 +51,9 @@ public sealed record AllowanceUse(AllowanceGroup Group, decimal Amount, decimal 
 {
     /// <summary>Amount above the limit, 0 when within it.</summary>
     public decimal Over => Math.Max(0, Amount - Limit);
+
+    /// <summary>Worth a place on the list: three quarters of the limit are used.</summary>
+    public bool Close => Amount > 0 && Amount * 4 >= Limit * 3;
 }
 
 /// <summary>How far the receipt of one market is from the export slip.</summary>
@@ -60,6 +63,9 @@ public sealed record SlipDistance(ExportSlipRule Rule, decimal? Sum)
 {
     /// <summary>The estimate is above the limit.</summary>
     public bool Reached => Sum > Rule.Over;
+
+    /// <summary>Worth a place on the list: at least half of the limit is in the basket.</summary>
+    public bool Close => Sum * 2 >= Rule.Over;
 
     /// <summary>What is missing; null when the receipt cannot be estimated or is high enough.</summary>
     public decimal? Missing => Sum is { } sum && !Reached ? Rule.Over - sum : null;
