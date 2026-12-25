@@ -497,6 +497,7 @@ Alcohol kirschbrand
 Alcohol kirschgeist
 Alcohol kirschschnaps
 Alcohol kirschwasser
+Alcohol zuger kirsch
 Alcohol likoer
 Alcohol madeira
 Alcohol marillenbrand
@@ -537,6 +538,12 @@ Alcohol zwetschenwasser
 Alcohol zwetschgenbrand
 Alcohol zwetschgenschnaps
 Alcohol zwetschgenwasser
+Alcohol fruchtbrand
+Alcohol himbeergeist
+Alcohol himbeerbrand
+Alcohol obstgeist
+Alcohol obstschnaps
+Alcohol obstwasser
 
 ## open: No substitute fixes Almond for these entries yet (backlog nut-sesame-soy-swaps).
 Almond amaretti
@@ -632,6 +639,15 @@ BirchPollenFoods weichsel
 BirchPollenFoods zwetsch
 BirchPollenFoods donut pfirsich
 BirchPollenFoods donutpfirsich
+BirchPollenFoods kernobst
+BirchPollenFoods mirabelle
+BirchPollenFoods nashi
+BirchPollenFoods reineclaude
+BirchPollenFoods reneklode
+BirchPollenFoods ringlotte
+BirchPollenFoods steinobst
+BirchPollenFoods reineklode
+BirchPollenFoods reneclaude
 
 ## open: No substitute fixes BrazilNut for these entries yet (backlog nut-sesame-soy-swaps).
 BrazilNut paranussmilch
@@ -993,6 +1009,12 @@ Fructose marshmallow fluff
 Fructose marshmallowcreme
 Fructose marshmallowfluff
 Fructose marshmellow
+Fructose birn
+Fructose hutzel
+Fructose kernobst
+Fructose kletzen
+Fructose nashi
+Fructose doerrobst
 
 ## open: No substitute fixes Gluten for these entries yet.
 Gluten backwaren
@@ -1382,6 +1404,14 @@ GrassPollenFoods tonkatsusauce
 GrassPollenFoods tonkatsusosse
 GrassPollenFoods tonkatsu dip
 GrassPollenFoods tonkatsudip
+GrassPollenFoods pesto rossa
+GrassPollenFoods pesto rosso
+GrassPollenFoods pesto alla rossa
+GrassPollenFoods pesto rot
+GrassPollenFoods rote pesto
+GrassPollenFoods rotem pesto
+GrassPollenFoods roter pesto
+GrassPollenFoods rotes pesto
 
 ## open: No substitute fixes Hazelnut for these entries yet (backlog nut-sesame-soy-swaps).
 Hazelnut gianduja
@@ -2339,6 +2369,19 @@ Nightshades tonkatsusauce
 Nightshades tonkatsusosse
 Nightshades tonkatsu dip
 Nightshades tonkatsudip
+Nightshades apfelpaprika
+Nightshades baumtomate
+Nightshades pfirsichpaprika
+Nightshades tomatenpaprika
+Nightshades goji beeren
+Nightshades pesto rossa
+Nightshades pesto rosso
+Nightshades pesto alla rossa
+Nightshades pesto rot
+Nightshades rote pesto
+Nightshades rotem pesto
+Nightshades roter pesto
+Nightshades rotes pesto
 Nightshades kartoffel auflauf
 Nightshades kartoffel gratin
 Nightshades kartoffel salat
@@ -2514,6 +2557,7 @@ Salicylates zimt schnecke
 Salicylates zimtschnecke
 Salicylates zimtstern
 Salicylates panettone
+Salicylates doerrobst
 
 ## open: No substitute fixes Sesame for these entries yet (backlog nut-sesame-soy-swaps).
 Sesame dukkah
@@ -2584,6 +2628,19 @@ Sorbitol weichsel
 Sorbitol zwetsch
 Sorbitol donut pfirsich
 Sorbitol donutpfirsich
+Sorbitol birn
+Sorbitol hutzel
+Sorbitol kernobst
+Sorbitol kletzen
+Sorbitol mirabelle
+Sorbitol nashi
+Sorbitol reineclaude
+Sorbitol reneklode
+Sorbitol ringlotte
+Sorbitol steinobst
+Sorbitol doerrobst
+Sorbitol reineklode
+Sorbitol reneclaude
 
 ## open: No substitute fixes Soy for these entries yet (backlog nut-sesame-soy-swaps).
 Soy edamame
@@ -2784,3 +2841,107 @@ RagweedPollenFoods zucchininudel
 RagweedPollenFoods zucchino
 RagweedPollenFoods zuccini
 RagweedPollenFoods zuchini
+
+## open: No substitute fixes LtpFoods for these entries yet: the closest swap of a fruit is another one of the rose family.
+LtpFoods aepfel
+LtpFoods apfel
+LtpFoods apfel schnecke
+LtpFoods apfeldicksaft
+LtpFoods apfelschnecke
+LtpFoods aprikose
+LtpFoods aprikosen getrocknet
+LtpFoods backpflaume
+LtpFoods beeren mischung
+LtpFoods beeren mix
+LtpFoods beerenmischung
+LtpFoods beerenmix
+LtpFoods birne
+LtpFoods birnel
+LtpFoods birnendicksaft
+LtpFoods brombeere
+LtpFoods butterbirne
+LtpFoods caviar de tomate
+LtpFoods datteltomate
+LtpFoods doerrpflaume
+LtpFoods donut pfirsich
+LtpFoods donutpfirsich
+LtpFoods eierpflaume
+LtpFoods erdbeer
+LtpFoods fleischtomate
+LtpFoods gemischte beeren
+LtpFoods getrocknete aprikose
+LtpFoods getrocknete pflaume
+LtpFoods getrocknete pflaumen
+LtpFoods golden delicious
+LtpFoods hagebutte
+LtpFoods himbeer
+LtpFoods ketchup
+LtpFoods kirschtomate
+LtpFoods marille
+LtpFoods mehlbirne
+LtpFoods mehlbirnen
+LtpFoods nektarine
+LtpFoods peperonata
+LtpFoods pfirsich
+LtpFoods pflaume
+LtpFoods pflaumen getrocknet
+LtpFoods pflaumentomate
+LtpFoods pico de gallo
+LtpFoods pomodor
+LtpFoods quitte
+LtpFoods schattenmorelle
+LtpFoods softaprikose
+LtpFoods speckbirne
+LtpFoods speckbirnen
+LtpFoods suessmost
+LtpFoods tomatenmark
+LtpFoods tonkatsu dip
+LtpFoods tonkatsu sauce
+LtpFoods tonkatsu sosse
+LtpFoods tonkatsudip
+LtpFoods tonkatsusauce
+LtpFoods tonkatsusosse
+LtpFoods trockenaprikose
+LtpFoods trockenpflaume
+LtpFoods getrocknete aprikosen
+LtpFoods weichsel
+LtpFoods zwetsch
+LtpFoods aronia
+LtpFoods birn
+LtpFoods cidre
+LtpFoods hutzel
+LtpFoods kernobst
+LtpFoods kletzen
+LtpFoods mirabelle
+LtpFoods mispel
+LtpFoods nashi
+LtpFoods reineclaude
+LtpFoods reneklode
+LtpFoods ringlotte
+LtpFoods steinobst
+LtpFoods pesto rossa
+LtpFoods pesto rosso
+LtpFoods pesto alla rossa
+LtpFoods pesto rot
+LtpFoods rote pesto
+LtpFoods reineklode
+LtpFoods reneclaude
+LtpFoods rotem pesto
+LtpFoods roter pesto
+LtpFoods rotes pesto
+LtpFoods birn brot
+LtpFoods birnbrot
+LtpFoods birne brot
+LtpFoods birnen brot
+LtpFoods birnenbrot
+LtpFoods birnenweggen
+LtpFoods birnweggen
+LtpFoods hutzel brot
+LtpFoods hutzelbrot
+LtpFoods hutzenbrot
+LtpFoods huxelbrot
+LtpFoods kletzen brot
+LtpFoods kletzenbrot
+LtpFoods kloetzenbrot
+LtpFoods klotzenbrot
+LtpFoods schnitzbrot

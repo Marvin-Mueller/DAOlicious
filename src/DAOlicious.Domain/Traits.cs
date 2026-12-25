@@ -144,6 +144,13 @@ public enum FoodTraits : long
     /// </summary>
     RagweedPollenFoods = 1L << 38,
 
+    /// <summary>
+    /// Foods with the lipid transfer proteins of the peach type (LTP allergy): fruit of the rose family
+    /// and tomato. Heat stable, so never "cooked is fine" as with <see cref="BirchPollenFoods"/>.
+    /// Hazelnut, walnut, almond and peanut belong to it through <see cref="TraitFamilies"/>.
+    /// </summary>
+    LtpFoods = 1L << 39,
+
     // --- Single tree nuts (subsets of TreeNuts, like Pork under Meat) ---
 
     /// <summary>Almond (subset of <see cref="TreeNuts"/>).</summary>

@@ -35,7 +35,7 @@ public sealed record SplitOffer(SplitPoint Point, IReadOnlyList<int> Affected, S
 /// <summary>
 /// Traits whose cross-contact matters (allergies): the EU allergens, the single tree nuts, the
 /// legumes, wheat, rye, buckwheat and pine nuts, the same set a product label can name under "may contain" (ADR 0032 item 6), and the latex
-/// cross-reactions, which no label names but which can be severe. One pot,
+/// cross-reactions, and lipid transfer proteins, which no label names but which can be severe. One pot,
 /// one spoon and one board are never safe for them, so they never split (ADR 0076 item 3).
 /// </summary>
 public static class AllergyTraits
@@ -48,7 +48,7 @@ public static class AllergyTraits
         | FoodTraits.Almond | FoodTraits.Hazelnut | FoodTraits.Walnut | FoodTraits.Cashew | FoodTraits.Pistachio
         | FoodTraits.Pecan | FoodTraits.BrazilNut | FoodTraits.Macadamia | FoodTraits.Legumes | LegumeKinds.All
         | FoodTraits.Wheat | FoodTraits.Rye | FoodTraits.Buckwheat | FoodTraits.PineNuts
-        | FoodTraits.LatexFruits;
+        | FoodTraits.LatexFruits | FoodTraits.LtpFoods;
 
     /// <summary>
     /// Whether the flag concerns this person through an allergy: a trait of the line's load the
@@ -61,7 +61,7 @@ public static class AllergyTraits
         ArgumentNullException.ThrowIfNull(settings);
         var own = TraitFamilies.Expand(settings.Avoid) & All;
         return own != FoodTraits.None
-            && (TraitFamilies.Expand(VerdictRule.LoadFor(flag, settings).AnyTraits) & own) != FoodTraits.None;
+            && (TraitFamilies.CouldBe(VerdictRule.LoadFor(flag, settings).AnyTraits) & own) != FoodTraits.None;
     }
 }
 

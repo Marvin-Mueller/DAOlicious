@@ -39,7 +39,8 @@
         const bar = $('[data-cook-bar]');
         if (bar) {
             bar.toggleAttribute('data-turned', dir !== ''); // the line only moves with a turn (css/cooking.css)
-            bar.style.width = `${((current + 1) / all.length) * 100}%`; // segments up to the current screen
+            // Segments up to the current screen; two people share one line (js/cook-together.js).
+            bar.style.width = `${(window.daoCookTogether?.share() ?? (current + 1) / all.length) * 100}%`;
         }
         const hash = `#schritt-${current}`;
         // replaceState: "back" leaves the cooking mode instead of walking through every step.
@@ -48,6 +49,9 @@
         // A step the person moved to (not the one the page opened on): js/cook-voice.js may read it aloud.
         if (dir) document.dispatchEvent(new CustomEvent('dao-cook-step'));
     };
+
+    // One screen on or back. While two people cook together, js/cook-together.js knows which is this person's next.
+    const turn = delta => { if (!window.daoCookTogether?.turn(delta)) show(current + delta); };
 
     const fromHash = () => {
         const n = Number.parseInt((location.hash.match(/^#schritt-(\d+)$/) ?? [])[1] ?? '0', 10);
@@ -77,7 +81,7 @@
         const dy = (e.type === 'touchend' && end ? end.clientY : touch.ly) - touch.y;
         touch = null;
         if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy) * 1.2) return;
-        show(current + (dx < 0 ? 1 : -1));
+        turn(dx < 0 ? 1 : -1);
     };
 
     // Trackpad (two fingers sideways on a Mac or laptop): the same as a swipe. The deltas of
@@ -93,13 +97,13 @@
         wheelSum += e.deltaX;
         if (Math.abs(wheelSum) < 80) return;
         wheelLocked = true;
-        show(current + (wheelSum > 0 ? 1 : -1));
+        turn(wheelSum > 0 ? 1 : -1);
     };
 
     const onKey = e => {
         if (!root() || e.altKey || e.ctrlKey || e.metaKey || e.target.closest?.('input, textarea, select, dialog')) return;
-        if (e.key === 'ArrowRight') show(current + 1);
-        else if (e.key === 'ArrowLeft') show(current - 1);
+        if (e.key === 'ArrowRight') turn(1);
+        else if (e.key === 'ArrowLeft') turn(-1);
     };
 
     // Ingredients ticked off ------------------------------------------------------------
@@ -455,7 +459,7 @@
     setInterval(tick, 1000);
 
     // Voice commands (js/cook-voice.js, docs/features/voice-in-cooking-mode.md) do what the buttons do.
-    const go = delta => { window.daoTimerHero?.close(); show(current + delta); };
+    const go = delta => { window.daoTimerHero?.close(); turn(delta); };
     const currentStep = () => steps()[current] ?? null;
     // The step's first timer that is not running yet; false when the step names no time.
     const startStepTimer = () => {
@@ -482,7 +486,7 @@
     };
 
     // For the large view (js/timer-hero.js) and voice: same timers, same storage.
-    window.daoCook = { timers, startTimer, removeTimer, extendTimer, format, share, texts, go, currentStep, startStepTimer, stopTimer, plusMinute };
+    window.daoCook = { show, current: () => current, timers, startTimer, removeTimer, extendTimer, format, share, texts, go, currentStep, startStepTimer, stopTimer, plusMinute };
 
     // Screen stays on -------------------------------------------------------------------
     let lock = null;
@@ -508,7 +512,7 @@
         // Before Blazor's enhanced navigation sees the anchor.
         e.preventDefault();
         e.stopPropagation();
-        if (go) show(Number(go.dataset.cookGo));
+        if (go) turn(Number(go.dataset.cookGo) - current);
         // A named time opens the large timer already set; without it, it starts right away.
         else if (chip) (window.daoTimerHero?.set ?? startTimer)(chipTimer(chip));
         else if (check) toggleCheck(check);
