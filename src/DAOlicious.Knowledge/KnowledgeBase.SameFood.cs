@@ -135,7 +135,9 @@ public sealed partial class KnowledgeBase
             "kaese" or "schafskaese" or "schafkaese" => word.EndsWith("kaese", StringComparison.Ordinal)
                 // "Raclettekäse, dazu Gorgonzola": the first word names its kind already.
                 && traits.Match(word).Entries.All(e => PlainCheeses.Contains(e.Key) || e.AlternativesOf == "kaese")
-                && heads.Any(e => e.Contains.HasFlag(FoodTraits.Milk) && (e.Contains | e.MayContain).HasFlag(FoodTraits.AnimalRennet)),
+                && heads.Any(e => e.Contains.HasFlag(FoodTraits.Milk) && (e.Contains | e.MayContain).HasFlag(FoodTraits.AnimalRennet))
+                && heads.All(e => !CheeseWords.TryGetValue(FamilyOf(e), out var words) || words.Contains(word)
+                    || TraitMatcher.Fold(CutBehind().Replace(general.Name, string.Empty)) == "kaese"),
             "wurst" or "wuerst" or "wuerstchen" => heads.Any(e => (e.Sausage && !e.Cut) || Sausages.Contains(e.Key) || e.Key.EndsWith("wurst", StringComparison.Ordinal)),
             _ => word switch
             {
@@ -184,6 +186,19 @@ public sealed partial class KnowledgeBase
     };
 
     private static readonly FrozenSet<string> PlainCheeses = FrozenSet.Create(StringComparer.Ordinal, "kaese", "schafskaese", "schafkaese");
+
+    /// <summary>
+    /// Cheeses that only some words mean besides the bare "Käse": "Weichkäse, Brie" is one food, "Bergkäse, Camembert" and
+    /// "geriebener Käse, Gorgonzola" are two.
+    /// </summary>
+    private static readonly FrozenDictionary<string, string[]> CheeseWords = new Dictionary<string, string[]>(StringComparer.Ordinal)
+    {
+        ["camembert"] = ["weichkaese", "schimmelkaese", "weissschimmelkaese"],
+        ["gorgonzola"] = ["weichkaese", "schimmelkaese", "blauschimmelkaese", "edelpilzkaese"],
+        ["halloumi"] = ["grillkaese", "bratkaese"],
+        ["burrata"] = ["frischkaese"],
+        ["huettenkaese"] = ["frischkaese"],
+    }.ToFrozenDictionary(StringComparer.Ordinal);
 
     private static readonly FrozenSet<string> BeefCuts = FrozenSet.Create(StringComparer.Ordinal, "roastbeef", "entrecote");
 

@@ -24,9 +24,11 @@ public sealed partial class KnowledgeBase
         // "Hüttenkäse (körniger Frischkäse)", "Joghurt (Skyr)": another name of the food in front of the bracket.
         foreach (Match bracket in OtherNameInBracket().Matches(line))
         {
-            var (front, part) = (traits.Match(bracket.Groups["front"].Value), bracket.Groups["name"].Value.Trim());
-            if (IsNewDairy(part) && IsMilkFat(front) == IsMilkFat(traits.Match(part))
-                && foods.FindIndex(f => traits.Match(f.Name).Entries.Any(e => front.HeadEntries.Contains(e))) is var named and >= 0)
+            // "Butter, gebräunt (Nussbutter)": what was done to the butter stands between it and its other name.
+            var written = bracket.Groups["front"].Value.Trim();
+            var front = foods.Count == 1 && PreparationWords.Split(written).Food.Length == 0 ? foods[0].Name : written;
+            var part = bracket.Groups["name"].Value.Trim();
+            if (IsNewDairy(part) && IsOtherNameOf(part, front) && foods.FindIndex(f => traits.Match(f.Name).Entries.Any(e => traits.Match(front).HeadEntries.Contains(e))) is var named and >= 0)
             {
                 foods[named] = foods[named] with { Name = $"{foods[named].Name} {part}" };
                 Know(part);
@@ -79,7 +81,8 @@ public sealed partial class KnowledgeBase
     }
 
     /// <summary>
-    /// The milk products a name joins without a word: "Raclette; Ghee", "Käse: Raclette", "Gorgonzola-Mascarpone". One food
+    /// The milk products a name joins without a word the parser knows: "Raclette; Ghee", "Raclette – Camembert", "Käse: Raclette",
+    /// "Gorgonzola-Mascarpone". One food
     /// stays one: "Gouda-Käse" names its kind, and "Sahne-Joghurt" says what the yoghurt is made with.
     /// </summary>
     private IEnumerable<LineFood> DairyApart(LineFood food)
@@ -94,7 +97,9 @@ public sealed partial class KnowledgeBase
             return !MadeWithOrKindOf().IsMatch($"{front}-{back}") && !IsKindOf(new LineFood(front, front), new LineFood(back, back));
         }
 
-        var parts = food.Name.Split([';', ':'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+        var parts = NameBreak().Split(food.Name)
+            .Select(p => AmountOfPart().Replace(p, string.Empty).Trim())
+            .Where(p => p.Length > 0)
             .SelectMany(p => p.Split('-') is [var front, var back] && IsDairy(front) && IsDairy(back) && IsTwoFoods(front, back) ? [front, back] : new[] { p })
             .Select(p => JoinInFront().Replace(p, string.Empty))
             .ToList();
@@ -145,14 +150,33 @@ public sealed partial class KnowledgeBase
     /// <summary>"Manchego (Butter)" can only mean a cheese in fat, never two names of one food.</summary>
     private static bool IsMilkFat(TraitMatch food) => food.HeadEntries.Any(e => MilkFats.Contains(e.Key) || (e.AlternativesOf is { } of && MilkFats.Contains(of)));
 
-    private static readonly FrozenSet<string> MilkFats = FrozenSet.Create(StringComparer.Ordinal, "butter", "butterschmalz", "ghee");
+    private static readonly FrozenSet<string> MilkFats = FrozenSet.Create(StringComparer.Ordinal, "butter", "butterschmalz", "ghee", "nussbutter");
+
+    /// <summary>
+    /// "Joghurt (Skyr)", "Ghee (Butter)", "Weichkäse (Brie)": two names one swap answers. "Paneer (Halloumi)" and "Hüttenkäse
+    /// (Schafskäse)" are two cheeses.
+    /// </summary>
+    private bool IsOtherNameOf(string name, string front)
+    {
+        var (one, other) = (traits.Match(front), traits.Match(name));
+        var isFat = IsMilkFat(one);
+        var isCheese = IsRipeCheese(one) || IsRipeCheese(other);
+        return isFat == IsMilkFat(other)
+            && (isFat || !isCheese
+                || IsKindOf(new LineFood(name, name), new LineFood(front, front)) || IsKindOf(new LineFood(front, front), new LineFood(name, name))
+                || one.HeadEntries.Any(a => other.HeadEntries.Any(b => FamilyOf(a) == FamilyOf(b) || a.Alternatives.Any(s => b.Alternatives.Any(t => t.ToDisplay == s.ToDisplay)))));
+    }
+
+    /// <summary>Fresh cheeses have much lactose, and their names mix: "Hüttenkäse (körniger Frischkäse)".</summary>
+    private static bool IsRipeCheese(TraitMatch food) =>
+        food.HeadEntries.Any(e => e.Lactose is not LactoseLoad.High && (e.Contains | e.MayContain).HasFlag(FoodTraits.AnimalRennet));
 
     /// <summary>A bracket with one name in it: no list, no amount and no word that joins a food.</summary>
     [GeneratedRegex(@"(?<front>[^,;()]*\p{L})\s*\((?<name>(?:(?!(?<!\p{L})(?:mit|und|plus|sowie|dazu|samt|in|auf|gefüllt|belegt|für|zum|zur)(?!\p{L}))[^(),;&+\d])+)\)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex OtherNameInBracket();
 
-    /// <summary>"Sahne-Joghurt", "Butter-Käse", "Mozzarella-Käse"; "Gorgonzola-Sahne" and "Butter-Camembert" are two foods.</summary>
-    [GeneratedRegex("^(?:(?:milch|vollmilch|buttermilch|rahm|sahne|butter)-(?:milch|joghurt|jogurt|quark|eis|frischkäse|käse)|.+-käse)$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    /// <summary>"Sahne-Joghurt", "Doppelrahm-Frischkäse", "Mozzarella-Käse"; "Gorgonzola-Sahne" and "Butter-Camembert" are two foods.</summary>
+    [GeneratedRegex(@"^(?:\p{L}*(?:milch|rahm|sahne|butter)-(?:milch|butter|joghurt|jogurt|quark|eis|frischkäse|käse)|.+-käse)$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex MadeWithOrKindOf();
 
     [GeneratedRegex(@"^(?:dazu|und|mit|plus|sowie|samt)\s+", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
@@ -165,7 +189,14 @@ public sealed partial class KnowledgeBase
     [GeneratedRegex(@"(?<!\p{L})(?:z\.?\s?B\.?|zum\s+Beispiel|etwa|beispielsweise)\s+(?:mit|in|auf)(?!\p{L})", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex ExampleOnTop();
 
-    [GeneratedRegex(@"[,;()+&/]|(?<!\p{L})(?:und|oder|mit|plus|sowie|dazu|samt|in|auf|unter|zum|zur|für|aus|vom|von|z\.\s?B\.?)(?!\p{L})", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    /// <summary>
+    /// Every sign that is no part of a word or an amount, so that no way to write two foods is missed: "–", "|", "[", "•", a full
+    /// stop, a hyphen with spaces. "3,5" and "z. B." stay together, and "/" leaves the choice to the cook.
+    /// </summary>
+    [GeneratedRegex(@"[^\p{L}\p{M}\d\s'’%.,/®™-]|[.,](?!\d)(?<!(?<!\p{L})\p{L}\.)|\s-+\s|(?<!\p{L})(?:dazu|auf|unter|an|neben|zu)(?!\p{L})", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex NameBreak();
+
+    [GeneratedRegex(@"[^\p{L}\p{M}\d\s'’%.®™-]|\.(?!\d)(?<!(?<!\p{L})\p{L}\.)|\s-+\s|(?<!\p{L})(?:und|oder|mit|plus|sowie|dazu|samt|in|auf|an|neben|zu|unter|zum|zur|für|aus|vom|von|z\.\s?B\.?)(?!\p{L})", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex PartBreak();
 
     [GeneratedRegex(@"^\s*(?:ca\.?\s*|etwa\s+)?[\d.,/½¼¾-]+\s*(?:(?:g|kg|ml|cl|dl|l|el|tl|pck|stk|stück|tassen?|becher|kugeln?|scheiben?|prisen?)\.?(?!\p{L}))?", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]

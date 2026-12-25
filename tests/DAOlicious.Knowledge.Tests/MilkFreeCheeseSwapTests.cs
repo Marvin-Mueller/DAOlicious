@@ -181,6 +181,28 @@ public class MilkFreeCheeseSwapTests
     [InlineData("gorgonzola-mascarpone", "Gorgonzola-Mascarpone")]
     [InlineData("gorgonzola-sahne", "Gorgonzola-Sahne")]
     [InlineData("butter für 1 käsekuchen und sahne", "Butter für 1 Käsekuchen und Sahne")]
+    [InlineData("hüttenkäse", "Hüttenkäse, geriebener Käse")]
+    [InlineData("hüttenkäse", "Hüttenkäse, zerbröselter Schafskäse")]
+    [InlineData("hüttenkäse", "Hüttenkäse (Schafskäse)")]
+    [InlineData("camembert", "Camembert, Bergkäse")]
+    [InlineData("bergkäse", "Bergkäse, Camembert")]
+    [InlineData("halloumi", "Halloumi, Schafskäse")]
+    [InlineData("schafskäse", "Schafskäse, Halloumi")]
+    [InlineData("burrata", "Burrata, etwas Schafskäse")]
+    [InlineData("gorgonzola", "Gorgonzola, geriebener Käse")]
+    [InlineData("geriebener käse", "geriebener Käse, Gorgonzola")]
+    [InlineData("ziegenkäse", "Ziegenkäse, Halloumi")]
+    [InlineData("paneer", "Paneer (Halloumi)")]
+    [InlineData("paneer – ghee", "Paneer – Ghee zum Braten")]
+    [InlineData("paneer – dazu ghee", "Paneer – dazu Ghee")]
+    [InlineData("raclettekäse", "Raclettekäse – dazu Camembert")]
+    [InlineData("raclette - camembert - gorgonzola", "Raclette - Camembert - Gorgonzola")]
+    [InlineData("halloumi - schafskäse", "Halloumi - Schafskäse")]
+    [InlineData("skyr +50 ml sahne", "Skyr +50 ml Sahne")]
+    [InlineData("raclette [gorgonzola]", "Raclette [Gorgonzola]")]
+    [InlineData("camembert. gorgonzola", "Camembert. Gorgonzola")]
+    [InlineData("schokoladeneis auf vanilleeis", "Schokoladeneis auf Vanilleeis")]
+    [InlineData("raclette • halloumi", "Raclette • Halloumi")]
     public void Swap_LeavesTheMilk_OfTheOtherFoodInTheLine(string name, string line) =>
         Assert.All(Contexts, context => Assert.DoesNotContain(
             Kb.FindAll(name, line, context), s => !s.LabelCheck && s.Fixes?.Traits.HasFlag(FoodTraits.Milk) == true));
@@ -211,6 +233,7 @@ public class MilkFreeCheeseSwapTests
     [InlineData("käse: raclette und camembert", "Käse: Raclette und Camembert")]
     [InlineData("käse: raclette", "Käse: Raclette, Camembert, Gorgonzola")]
     [InlineData("käse", "Käse: Raclette, Camembert, Gorgonzola")]
+    [InlineData("camembert und käse", "Camembert, Käse zum Überbacken")]
     public void SwapForOneKind_LeavesTheMilkOfTheOtherKinds_PlantCheeseSettlesAll(string name, string line)
     {
         var swaps = Contexts.SelectMany(context => Kb.FindAll(name, line, context))
@@ -234,6 +257,12 @@ public class MilkFreeCheeseSwapTests
     [InlineData("halloumi", "Halloumi, 43 % Fett", "halloumi")]
     [InlineData("sahne-joghurt", "Sahne-Joghurt", "joghurt")]
     [InlineData("camembert-käse", "Camembert-Käse", "camembert")]
+    [InlineData("butter", "Butter, gebräunt (Nussbutter)", "butter")]
+    [InlineData("butter - zimmerwarm", "Butter - zimmerwarm", "butter")]
+    [InlineData("milch", "Milch – Zimmertemperatur", "milch")]
+    [InlineData("skyr [cremig]", "Skyr [cremig]", "skyr")]
+    [InlineData("doppelrahm-frischkäse", "Doppelrahm-Frischkäse", "frischkäse")]
+    [InlineData("grillkäse", "Grillkäse (Halloumi)", "halloumi")]
     public void Swap_KeepsSettlingTheMilk_NextToWhatIsNoFurtherFood(string name, string line, string plain)
     {
         var expected = MilkFree(plain, CookingContext.Any).ConvertAll(s => s.ToDisplay);
