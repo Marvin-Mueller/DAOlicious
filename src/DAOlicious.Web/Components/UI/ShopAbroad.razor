@@ -22,7 +22,8 @@
         {
             <span class="abroad__price">
                 <span class="abroad__head">
-                    <span class="abroad__sum" data-count-roll="abroad-sum">@(value.Unpriced > 0 ? T["Shopping.Abroad.Sum.Least", Money(value.Sum)] : T["Shopping.Abroad.Sum", Money(value.Sum)])</span>
+                    <span class="abroad__sum" data-count-roll="abroad-sum" aria-hidden="true">@(value.Unpriced.Count > 0 ? T["Shopping.Abroad.Sum.Least", Money(value.Sum)] : T["Shopping.Abroad.Sum", Money(value.Sum)])</span>
+                    <span class="visually-hidden">@(value.Unpriced.Count > 0 ? T["Shopping.Abroad.Sum.Least.Spoken", Money(value.Sum)] : T["Shopping.Abroad.Sum.Spoken", Money(value.Sum)])</span>
                     @if (value.Zone == ValueZone.Declare)
                     {
                         <span class="abroad__warn"><Icon Name="alert" />@T["Shopping.Abroad.Zone.Declare"]</span>
@@ -53,9 +54,16 @@
         <h2 id="abroad-title" class="sheet__title">@T["Shopping.Abroad.Title"]</h2>
         <button type="button" class="btn btn--quiet" popovertarget="@SheetId" popovertargetaction="hide">@T["Common.Done"]</button>
     </div>
-    @if (count.Value is { } price && ZoneText(price) is { Length: > 0 } meaning)
+    @if (count.Value is { } price)
     {
-        <p class="abroad__meaning">@meaning</p>
+        @if (ZoneText(price) is { } meaning)
+        {
+            <p class="abroad__meaning">@meaning</p>
+        }
+        @if (price.Unpriced.Count > 0)
+        {
+            <p class="abroad__meaning abroad__unpriced"><Icon Name="tag" />@T["Shopping.Abroad.Unpriced.Names", string.Join(", ", price.Unpriced)]</p>
+        }
     }
     <form method="post" data-enhance action="@BorderEndpoints.PartyPath" class="abroad__form">
         <AntiforgeryToken />
@@ -149,17 +157,13 @@
         _ => "martini",
     };
 
-    private string ZoneText(BorderValue value) => string.Join(' ', new[]
+    private string? ZoneText(BorderValue value) => value switch
     {
-        value switch
-        {
-            { Zone: ValueZone.Declare } => T["Shopping.Abroad.Zone.Declare"],
-            { Zone: ValueZone.Slip } => T["Shopping.Abroad.Zone.Slip"],
-            { SlipOver: { } over } => T["Shopping.Abroad.Zone.Missing", Number(Math.Floor(over - value.Sum) + 1)],
-            _ => null,
-        },
-        value.Unpriced > 0 ? T["Shopping.Abroad.Unpriced", value.Unpriced] : null,
-    }.OfType<string>());
+        { Zone: ValueZone.Declare } => T["Shopping.Abroad.Zone.Declare"],
+        { Zone: ValueZone.Slip } => T["Shopping.Abroad.Zone.Slip"],
+        { SlipOver: { } over } => T["Shopping.Abroad.Zone.Missing", Number(Math.Floor(over - value.Sum) + 1)],
+        _ => null,
+    };
 
     private string Money(decimal value) => value.ToString("0.00", T.Language.Culture);
 

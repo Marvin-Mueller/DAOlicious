@@ -59,10 +59,10 @@ same sheet at any time. No new page.
 - Whether *quantities* may be pooled is not stated officially (the value limit may not be
   transferred), so the sum is what everyone carries together, not a promise.
 - **Price:** the sum of all markets abroad, from prices paid at that very market, because another one's may
-  be in another currency. Items without a price are named, the real sum is higher.
+  be in another currency. "≥" instead of "≈" says that items without a price are missing; the sheet names them.
 - **Pictures first:** the row holds only the sum, the scale and symbols (meat, butter, oil, slip, people); a reached slip
-  changes its symbol, so colour is never the only sign. The value limit shows as many people as come along, from four on
-  the number and one figure. Words stand in the sheet and for screen readers, except the warning above
+  changes its symbol, so colour is never the only sign. The value limit shows as many people as come along, up to five
+  figures, then the number and one. Words stand in the sheet and for screen readers, except the warning above
   the value limit ("declare it"), which the row says itself.
 - **Motion:** when someone joins or leaves, bar, marks and rings glide and the numbers roll; the warning never waits.
 - **Three zones**, each with a symbol and a colour that is no verdict colour: below the slip's limit; above it (more than

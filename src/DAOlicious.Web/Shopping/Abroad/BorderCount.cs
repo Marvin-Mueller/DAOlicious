@@ -68,12 +68,12 @@ public enum ValueZone
 
 /// <summary>What the list costs abroad, from the prices paid there, against the two limits on money.</summary>
 /// <param name="Sum">Sum of the known prices, in euros with the shop's VAT.</param>
-/// <param name="Unpriced">Items without a price there; the real sum is higher.</param>
+/// <param name="Unpriced">Names of the items without a price there; the real sum is higher.</param>
 /// <param name="SlipOver">The export slip's limit; null without a rule or with more than one receipt.</param>
 /// <param name="FreeUpTo">The value limit of everyone who comes along, as a price in the shop (converted, VAT added).</param>
 /// <param name="FreeAtHome">The same limit in the home currency.</param>
 /// <param name="People">How many people the limit is for.</param>
-public sealed record BorderValue(decimal Sum, int Unpriced, decimal? SlipOver, decimal FreeUpTo, decimal FreeAtHome, int People)
+public sealed record BorderValue(decimal Sum, IReadOnlyList<string> Unpriced, decimal? SlipOver, decimal FreeUpTo, decimal FreeAtHome, int People)
 {
     /// <summary>Where the sum lies; the higher limit wins.</summary>
     public ValueZone Zone => this switch
@@ -146,7 +146,7 @@ public sealed record BorderCount(HomeRules Rules, IReadOnlyList<AllowanceUse> Us
         var costs = shops.ConvertAll(shop => CostAt(shop, bought.Where(b => b.Market!.Id == shop.Id).Select(b => b.Entry), SharesItsName(shop, known.Values) ? NoPrices : prices));
         var free = rules.ValueLimit * party.Count;
         var value = new BorderValue(
-            costs.Sum(c => c.Sum), costs.Sum(c => c.Unpriced), shops.Count == 1 ? slip?.Over : null,
+            costs.Sum(c => c.Sum), [.. costs.SelectMany(c => c.Unpriced)], shops.Count == 1 ? slip?.Over : null,
             free / rules.Rate.Euro * (1 + ((slip?.Vat ?? 0) / 100)), free, party.Count);
         return new BorderCount(
             rules, Count(rules, [.. bought.Select(b => b.Entry)], party), slip, value.Sum > 0 ? value : null,
@@ -194,7 +194,7 @@ public sealed record BorderCount(HomeRules Rules, IReadOnlyList<AllowanceUse> Us
         (PackSize.OfLine(entry.Amount, entry.Unit) ?? LineSize.Of(entry.Name)) is { Unit: not PackSize.Pieces } size ? size : null;
 
     /// <summary>Only prices paid at this market: another one's may be in another currency.</summary>
-    private static ShoppingCost CostAt(Market shop, IEnumerable<ShoppingEntry> entries, IReadOnlyDictionary<string, IReadOnlyList<PaidPrice>> prices)
+    private static (decimal Sum, IReadOnlyList<string> Unpriced) CostAt(Market shop, IEnumerable<ShoppingEntry> entries, IReadOnlyDictionary<string, IReadOnlyList<PaidPrice>> prices)
     {
         var paidHere = new Dictionary<string, PaidPrice>(StringComparer.Ordinal);
         foreach (var (item, paid) in prices)
@@ -205,6 +205,9 @@ public sealed record BorderCount(HomeRules Rules, IReadOnlyList<AllowanceUse> Us
             }
         }
 
-        return ShoppingCost.Of(entries.Select(e => e with { Basic = false }), paidHere);
+        var bought = entries.Select(e => e with { Basic = false }).ToList();
+        return (
+            ShoppingCost.Of(bought, paidHere).Sum,
+            [.. bought.Select(e => e.Name).Where(n => ShoppingPriceStore.For(paidHere, n) is null).DistinctBy(ShoppingPriceStore.Key)]);
     }
 }

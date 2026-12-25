@@ -9,7 +9,13 @@
             {
                 <span data-count-roll="abroad-people">@Value.People</span>
             }
-            <Icon Name="@People" />
+            <span class="border-scale__people">
+                @* All of them are always there, so one who joins or leaves can glide in or out. *@
+                @for (var i = 0; i < Figures; i++)
+                {
+                    <span data-on="@(i < Drawn ? "" : null)"><Icon Name="user" Class="icon--filled" /></span>
+                }
+            </span>
             <span data-count-roll="abroad-limit">@T["Shopping.Abroad.Amount", Number(Value.FreeAtHome), Currency]</span>
         </span>
     </span>
@@ -28,8 +34,8 @@
     /// <summary>Below this distance of the marks, in percent of the bar, their labels would touch on a phone; the slip, long reached, then goes without.</summary>
     private const int LabelRoom = 30;
 
-    /// <summary>Up to so many people the icon shows each of them; above, the number and one figure.</summary>
-    private const int Figures = 3;
+    /// <summary>Up to so many people each has a figure; above, the number and one figure.</summary>
+    private const int Figures = 5;
 
     /// <summary>Sum and limits.</summary>
     [Parameter, EditorRequired] public BorderValue Value { get; set; } = null!;
@@ -37,12 +43,7 @@
     /// <summary>Currency of the value limit.</summary>
     [Parameter, EditorRequired] public string Currency { get; set; } = "";
 
-    private string People => Value.People switch
-    {
-        2 => "users",
-        3 => "users-three",
-        _ => "user",
-    };
+    private int Drawn => Value.People > Figures ? 1 : Value.People;
 
     private string Zone => Value.Zone switch
     {

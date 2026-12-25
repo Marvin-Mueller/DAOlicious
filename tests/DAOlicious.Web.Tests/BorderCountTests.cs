@@ -162,7 +162,7 @@ public sealed class BorderCountTests : IDisposable
             "fleisch", "hackfleisch", "rindfleisch", "schweinefleisch", "kalbfleisch", "lammfleisch", "rind", "kalb", "lamm", "schwein", "huhn",
             "haehnchen", "pouletbrust", "poulet", "pute", "truthahn", "ente", "brust", "keule", "schenkel", "filet", "steak", "schnitzel",
             "geschnetzeltes", "gulasch", "hack", "wurst", "bratwurst", "speck", "schinken", "salami", "chorizo", "chicken", "beef", "pork",
-            "bacon", "ham", "wuerstchen", "wuerste", "wienerli", "cervelat",
+            "bacon", "ham", "wuerstchen", "wuerste", "wienerli", "cervelat", "aufschnitt",
         ];
         using var file = JsonDocument.Parse(File.ReadAllText(Path.Combine(Root(), "ingest", "daolicious_ingest", "departments.json")));
         var stems = file.RootElement.GetProperty("stems").GetProperty("meat-fish").EnumerateArray().Select(e => e.GetString()!);
@@ -299,8 +299,8 @@ public sealed class BorderCountTests : IDisposable
         ShoppingEntry[] list = [Line("Butter"), Line("Olivenöl")];
 
         var value = Count(list, prices: Paid(35m, German))!.Value!;
-        Assert.Equal((38m, 0, 50m), (value.Sum, value.Unpriced, value.SlipOver));
-        Assert.Equal((3m, 1), (Count(list, prices: Paid(35m, Swiss))!.Value!.Sum, Count(list, prices: Paid(35m, Swiss))!.Value!.Unpriced));
+        Assert.Equal((38m, 0, 50m), (value.Sum, value.Unpriced.Count, value.SlipOver));
+        Assert.Equal((3m, 1), (Count(list, prices: Paid(35m, Swiss))!.Value!.Sum, Count(list, prices: Paid(35m, Swiss))!.Value!.Unpriced.Count));
         Assert.Null(Count(list)!.Value);
 
         var after = Count(list, prices: Paid(35m, German), today: new DateOnly(2029, 1, 1))!;

@@ -20,6 +20,8 @@
 .abroad__head { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-3); align-items: center; justify-content: space-between; }
 .abroad__warn { display: inline-flex; gap: var(--space-1); align-items: center; font-weight: var(--weight-strong); }
 .abroad__warn .icon { width: 1.25rem; height: 1.25rem; color: var(--color-duty); }
+.abroad__unpriced { color: var(--color-text-2); }
+.abroad__meaning.abroad__unpriced { display: flex; gap: var(--space-2); align-items: center; }
 .abroad__sum { font: var(--type-headline); font-variant-numeric: tabular-nums; }
 .abroad__item { display: inline-flex; align-items: center; gap: var(--space-2); }
 .abroad__over { font-weight: var(--weight-strong); }
@@ -54,6 +56,12 @@
 }
 
 .border-scale__label .icon { width: 1.125rem; height: 1.125rem; }
+/* Figures overlap like people standing together: each has an edge in the colour of the page. */
+.border-scale__people { display: inline-flex; padding-inline-end: var(--space-2); }
+.border-scale__people > span { width: 0; opacity: 0; transition: width var(--dur-slow) var(--ease-soft), opacity var(--dur) var(--ease); }
+.border-scale__people > [data-on] { width: 0.6875rem; opacity: 1; }
+.border-scale__people .icon { display: block; }
+.border-scale__people .icon__solid { stroke: var(--color-bg); stroke-width: 28; paint-order: stroke; }
 .border-scale__mark[data-reached] .icon { color: var(--color-gain); }
 
 /* FillRing: how full a limit is, around the symbol of what it holds. */

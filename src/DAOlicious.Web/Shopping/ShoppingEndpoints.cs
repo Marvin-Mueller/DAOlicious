@@ -225,9 +225,21 @@ public static class ShoppingEndpoints
                 markets.ToggleFavourite(id);
             }
 
-            if (markets.FavouriteIds().Contains(id))
+            if (id.Length == 0)
             {
-                list.ChooseTrip(id);
+                list.ChooseTrip(null);
+            }
+            else if (markets.FavouriteIds().Contains(id))
+            {
+                // A tile means "go there": tapped on a page that does not know yet that it is chosen, it stays.
+                if (form["step"] == "now")
+                {
+                    list.ArriveAt(id);
+                }
+                else
+                {
+                    list.ChooseTrip(id);
+                }
             }
 
             return Results.LocalRedirect(PagePath);
@@ -276,6 +288,7 @@ public static class ShoppingEndpoints
         // The walk learnt from ticks, aisles written down (ADR 0079).
         _ = app.MapShoppingWalkEndpoints();
         _ = app.MapBorderEndpoints();
+        _ = app.MapShoppingArrivalEndpoints();
         return app.MapShoppingTogetherEndpoints();
     }
 }

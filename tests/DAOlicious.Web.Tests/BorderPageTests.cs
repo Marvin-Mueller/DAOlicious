@@ -97,7 +97,9 @@ public sealed class BorderPageTests : IDisposable
         _ = _factory.Services.GetRequiredService<ShoppingPriceStore>().Note([("Olivenöl", "60")], German.Name, DateTimeOffset.UtcNow);
 
         var page = System.Net.WebUtility.HtmlDecode(await client.GetStringAsync(Page));
-        Assert.Contains("mind. 60,00 €", page, StringComparison.Ordinal);
+        Assert.Contains("≥ 60,00 €", page, StringComparison.Ordinal);
+        Assert.Contains("mindestens 60,00 €", page, StringComparison.Ordinal);
+        Assert.Contains("Ohne Preis: 1.5 kg Hackfleisch", page, StringComparison.Ordinal);
         Assert.Contains("data-zone=\"slip\"", page, StringComparison.Ordinal);
         Assert.DoesNotContain("ca. 60,00 für", page, StringComparison.Ordinal);
     }
@@ -116,7 +118,9 @@ public sealed class BorderPageTests : IDisposable
         _ = prices.Note([("Brot", "4")], Swiss.Name, DateTimeOffset.UtcNow);
 
         var page = System.Net.WebUtility.HtmlDecode(await client.GetStringAsync(Page));
-        Assert.Contains("mind. 60,00 €", page, StringComparison.Ordinal);
+        Assert.Contains("≥ 60,00 €", page, StringComparison.Ordinal);
+        Assert.Contains("mindestens 60,00 €", page, StringComparison.Ordinal);
+        Assert.Contains("Ohne Preis: 1.5 kg Hackfleisch", page, StringComparison.Ordinal);
         Assert.Matches("data-count-roll=\"shop-cost\">ca\\. 4,00<", page);
     }
 
@@ -129,15 +133,16 @@ public sealed class BorderPageTests : IDisposable
         _ = _factory.Services.GetRequiredService<ShoppingPriceStore>().Note([("Olivenöl", "60")], German.Name, DateTimeOffset.UtcNow);
         var person = _factory.Services.GetRequiredService<ProfileStore>().GetAll()[0].Id;
 
-        _trips.Choose([person], 2, DateTimeOffset.UtcNow);
-        var three = await client.GetStringAsync(Page);
-        Assert.Contains("450 CHF", three, StringComparison.Ordinal);
-        Assert.DoesNotContain("abroad-people", three, StringComparison.Ordinal);
+        _trips.Choose([person], 4, DateTimeOffset.UtcNow);
+        var five = await client.GetStringAsync(Page);
+        Assert.Contains("750 CHF", five, StringComparison.Ordinal);
+        Assert.Equal(5, five.Split("<span data-on").Length - 1);
+        Assert.DoesNotContain("abroad-people", five, StringComparison.Ordinal);
 
-        _trips.Choose([person], 3, DateTimeOffset.UtcNow);
-        var four = await client.GetStringAsync(Page);
-        Assert.Contains("600 CHF", four, StringComparison.Ordinal);
-        Assert.Contains("data-count-roll=\"abroad-people\">4<", four, StringComparison.Ordinal);
+        _trips.Choose([person], 5, DateTimeOffset.UtcNow);
+        var six = await client.GetStringAsync(Page);
+        Assert.Equal(1, six.Split("<span data-on").Length - 1);
+        Assert.Contains("data-count-roll=\"abroad-people\">6<", six, StringComparison.Ordinal);
     }
 
     [Fact]

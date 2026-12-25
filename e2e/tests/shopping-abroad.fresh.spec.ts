@@ -1,4 +1,4 @@
-import { test, expect, expectNoHorizontalScroll, afterPost, addOwnLine, tickLine } from './fixtures';
+import { test, expect, expectNoHorizontalScroll, afterPost, addOwnLine, pickMarket, tickLine, unfoldTrip } from './fixtures';
 
 // A trip across the border on the household without favourite markets (project "handy-alone"): an own
 // shop abroad joins the markets, and the list counts what may come home without duty. The test puts
@@ -23,8 +23,7 @@ test('Shopping abroad: who comes along moves the limits, and the row can be hidd
   await addOwnLine(page, line);
   const row = page.locator('button.abroad');
   await expect(row).toHaveCount(0);
-  await page.locator('button[popovertarget="shop-markets"]').first().click();
-  await afterPost(page, () => page.locator('#shop-markets').getByRole('button', { name: new RegExp(`einkaufen \\(${shop}\\)`) }).click());
+  await pickMarket(page, new RegExp(`einkaufen \\(${shop}\\)`));
 
   // Close to the limit of the household: the row shows, a tap opens the sheet.
   const sheet = page.locator('#shop-abroad');
@@ -58,7 +57,8 @@ test('Shopping abroad: who comes along moves the limits, and the row can be hidd
   // Back to the empty state.
   await page.goto('/shopping');
   await tickLine(page, line);
-  await afterPost(page, () => page.getByRole('button', { name: 'Nicht mehr hier' }).click());
+  await unfoldTrip(page);
+  await afterPost(page, () => page.getByRole('button', { name: 'Ohne Markt' }).click());
   await expect(page.locator('#shop-abroad')).toHaveCount(0);
   await page.goto('/shopping/markets');
   const market = page.locator('section[aria-labelledby="markets-fav-heading"] .market', { hasText: shop });
