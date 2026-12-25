@@ -19,7 +19,7 @@ const pages = [
   // state, the sign-in, offline and not-found pages.
   '/profile/group/new', '/profile/groups', '/profile/households', '/recipe/yellow-kartoffelstock/edit', '/shopping/pantry',
   '/eating-out/menu/draft/0000000000000000000000000000014d',
-  '/guest/kein-gueltiger-link', '/invite/kein-gueltiger-link', '/sign-in', '/offline', '/not-found',
+  '/guest/kein-gueltiger-link', '/host/kein-gueltiger-link', '/invite/kein-gueltiger-link', '/sign-in', '/offline', '/not-found',
 ];
 
 // Every test only looks at its own page, so the CI parts can share this long file.

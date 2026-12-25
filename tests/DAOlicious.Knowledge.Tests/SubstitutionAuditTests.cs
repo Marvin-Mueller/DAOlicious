@@ -187,7 +187,7 @@ public class SubstitutionAuditTests
     {
         var displays = AllOf("kondensmilch").Select(s => s.ToDisplay).ToList();
 
-        Assert.Equal(["Laktosefreie Kondensmilch"], displays);
+        Assert.Equal(["Laktosefreie Kondensmilch", "Kokosmilch (vollfett)"], displays);
         var profile = Kb.LookupProfile("kondensmilch")!;
         Assert.True(profile.Contains.HasFlag(FoodTraits.Milk));
         Assert.Equal(LactoseLoad.High, profile.Lactose.Load);
