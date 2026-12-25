@@ -11,6 +11,7 @@
         loaded.add(name);
         const script = document.createElement('script');
         script.src = src;
+        script.async = false; // in the order of the page: one may use what another provides
         // Offline and not stored: the next page load tries again.
         script.onerror = () => { loaded.delete(name); script.remove(); };
         document.head.append(script);

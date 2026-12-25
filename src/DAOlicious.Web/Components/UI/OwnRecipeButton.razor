@@ -1,0 +1,13 @@
+@using DAOlicious.Web.Import
+@inject DraftStore Drafts
+@inject NavigationManager Nav
+@* An empty draft opens the same check page as a read one; no reading step, so it works without a
+   Claude key too. Always answered by the add page, whichever page shows the button. *@
+<form method="post" action="/import" data-enhance @formname="own-recipe" @onsubmit="Create" class="scan-any__files" data-tour="import-own">
+    <AntiforgeryToken />
+    <button type="submit" class="btn btn--secondary btn--block"><Icon Name="pencil" />@T["Draft.Own"]</button>
+</form>
+
+@code {
+    private void Create() => Nav.NavigateTo($"/import/draft/{Drafts.CreateBlank()}");
+}

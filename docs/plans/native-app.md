@@ -713,6 +713,16 @@ downloads may be blocked in cloud containers; then 18c-3 to 18c-5 rely on `app.y
 **Out of scope of 18c.** Scanner (18d), widgets and Health (18e), Watch (18f), store release (18g),
 pantry and the remaining tabs (later stages of their own wishes).
 
+**Wish: a copied recipe is offered by itself** (the maintainer, 2026-12-25). On the web an iPhone
+never lets a page look at the clipboard without a tap, so there it stays "Einfügen" on `/scan`.
+The app can: `UIPasteboard` says without notifying the person whether a link or text is there
+(`detectPatterns`, `hasURLs`, `hasStrings`), and `changeCount` whether it is a new one. When the app
+opens and a new link is there, the start screen shows one card "Kopiertes Rezept hinzufügen"; a tap
+reads it (`UIPasteControl`, no system question) and leads to the preview. iOS does not say which link
+it is before the tap, so the card cannot name the recipe yet. No card when nothing is there, and
+none again for one that was put away. Android: `ClipDescription` for the type; reading shows a system toast.
+Not verified on a device.
+
 ## Test strategy
 
 Docs only: links and the ADR list are checked by the docs checks in CI. For later stages
