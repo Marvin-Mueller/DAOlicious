@@ -235,10 +235,11 @@
         }
     };
 
-    const init = () => {
+    // patched: the page was written anew, even when it says the same as before.
+    const init = (patched = false) => {
         const page = root();
         const says = page?.dataset.together ?? '';
-        if (page !== element || says !== written || !page) {
+        if (patched || page !== element || says !== written || !page) {
             const before = plan;
             element = page;
             written = says;
@@ -296,8 +297,8 @@
     for (const type of ['online', 'offline']) window.addEventListener(type, () => { if (unsent.size) flush(); listen(); });
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') lastUse = Date.now(); listen(); });
     // After js/cooking.js, which comes later in the bundle and opens the step of the address first.
-    const initLast = () => queueMicrotask(init);
+    const initLast = e => queueMicrotask(() => init(e?.type !== 'pageshow'));
     window.addEventListener('pageshow', initLast);
-    window.Blazor?.addEventListener('enhancedload', initLast);
+    window.Blazor?.addEventListener('enhancedload', () => initLast());
     initLast();
 })();
