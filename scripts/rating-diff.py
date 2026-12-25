@@ -154,6 +154,8 @@ WORDINGS = (
     "{a} zum Braten von Hand und {b} und 20 g Zucker",
     "{a} zum Braten bzw. {b} oder Reis",
     "{a} zum Braten als Vorspeise oder Hauptgang mit {b}",
+    "{a} oder Saft von 1 Zitrone",
+    "{a} oder Haxe vom Kalb",
     "2 EL {b} zum Bestreichen, {a}",
     "{a}, fein gehackt",
     "{a} (20 % Fett)",

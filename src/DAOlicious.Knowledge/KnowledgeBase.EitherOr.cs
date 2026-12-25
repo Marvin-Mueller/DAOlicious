@@ -107,12 +107,13 @@ public sealed partial class KnowledgeBase
 
     /// <summary>
     /// Whether what stands behind an "oder" can be cooked instead of the food in front. "Hauptgang mit Butter" is
-    /// known by its butter alone, and a word no list knows may be no food at all.
+    /// known by its butter alone, and a word no list knows may be no food at all. Behind "aus", "von" and "vom" stands
+    /// what the food itself is made of ("Saft von 1 Zitrone"), so they belong to it.
     /// </summary>
     private bool IsFoodToPick(string alternative) =>
         Known(alternative) && Known(InFrontOfCompany().Match(alternative).Value);
 
-    [GeneratedRegex(@"^.+?(?=\s+(?:(?:mit|in|im|an|am|auf|aus|bei|vom|von)\s|\d)|$)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    [GeneratedRegex(@"^.+?(?=\s+(?:mit|in|im|an|am|auf|bei)\s|(?<!\s(?:von|aus)(?:\s+(?:je|ca\.?|etwa|bis|\d\S*))*)\s+\d|$)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex InFrontOfCompany();
 
     /// <summary>The recipe's own words, or for a state that took over its food "Mais, tiefgekühlt".</summary>
