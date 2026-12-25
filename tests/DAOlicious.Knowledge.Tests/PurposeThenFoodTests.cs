@@ -74,6 +74,13 @@ public sealed class PurposeThenFoodTests
     [InlineData("Schnecken zum Überbacken glutenfrei mit Käse", "schnecken und käse", FoodTraits.Molluscs, FoodTraits.None)]
     [InlineData("Wild zum Schmoren gehackt und Butter", "wild und gehackt und butter", FoodTraits.Meat, FoodTraits.None)]
     [InlineData("Teig zum Backen gefüllt mit Käse", "teig und käse", FoodTraits.Gluten, FoodTraits.None)]
+    [InlineData("Teig zum Backen mit und ohne Hefe", "teig", FoodTraits.Gluten | FoodTraits.Wheat, FoodTraits.None)]
+    [InlineData("Teig zum Braten und ohne Butter", "teig", FoodTraits.Gluten | FoodTraits.Wheat, FoodTraits.None)]
+    [InlineData("Wild zum Servieren mit oder ohne Butter", "wild", FoodTraits.Meat, FoodTraits.None)]
+    [InlineData("Wild zum Braten mit und/oder ohne Haut", "wild", FoodTraits.Meat, FoodTraits.None)]
+    [InlineData("Schnecken zum Servieren mit und ohne Nüsse", "schnecken", FoodTraits.Molluscs, FoodTraits.None)]
+    [InlineData("Lachs zum Servieren mit und/oder ohne Nüsse", "lachs", FoodTraits.Fish, FoodTraits.None)]
+    [InlineData("Lachs zum Servieren mit und ohne Nüsse und 20 g Butter", "lachs und butter", FoodTraits.Fish | FoodTraits.Milk, FoodTraits.None)]
     public void TheFoodInFront_KeepsItsOwnTraits(string line, string name, FoodTraits contained, FoodTraits possible)
     {
         var match = Matcher.Match(name, line);
@@ -131,6 +138,8 @@ public sealed class PurposeThenFoodTests
     [InlineData("Öl zum Braten mit Buttergeschmack", "öl", FoodTraits.Milk)]
     [InlineData("Mehl zum Backen mit hohem Eiweissgehalt", "mehl", FoodTraits.Egg)]
     [InlineData("Mehl zum Backen mit 12 % Eiweiss", "mehl", FoodTraits.Egg)]
+    [InlineData("Teig zum Braten und ohne Butter", "teig", FoodTraits.Milk)]
+    [InlineData("Lachs zum Servieren mit oder auch ohne Sesam", "lachs", FoodTraits.Sesame)]
     public void WhatIsLeftOutReplacedOrServed_IsNotContained(string line, string name, FoodTraits absent)
     {
         Assert.Equal(FoodTraits.None, Matcher.Match(name, line).Contains & absent);
@@ -141,6 +150,8 @@ public sealed class PurposeThenFoodTests
     [InlineData("Öl zum Braten und / oder Butter", "öl oder butter", FoodTraits.Milk)]
     [InlineData("Öl zum Braten und/oder Backen und Speck", "öl und speck", FoodTraits.Pork)]
     [InlineData("Öl zum Braten und Scheiben vom Speck", "öl und scheiben vom speck", FoodTraits.Pork)]
+    [InlineData("Öl zum Braten und Scheiben von 2 cm Dicke und 20 g Speck", "öl und speck", FoodTraits.Pork)]
+    [InlineData("Öl zum Braten und Scheiben von 100 g Speck", "öl und scheiben von 100 g speck", FoodTraits.Pork)]
     [InlineData("Butter zum Einfetten und Backen und Scheiben von Lachs", "butter und scheiben von lachs", FoodTraits.Fish)]
     public void AndOrAndAShape_JoinAFood(string line, string name, FoodTraits added)
     {

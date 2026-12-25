@@ -277,6 +277,71 @@ def test_and_or_and_a_shape_join_a_food(line: str, name: str) -> None:
     assert parse_ingredient(line).name == name
 
 
+@pytest.mark.parametrize("food", ["Teig", "Wild", "Schnecken", "Lachs"])
+@pytest.mark.parametrize(
+    "without",
+    [
+        "zum Backen mit und ohne Hefe",
+        "zum Servieren mit oder ohne Nüsse",
+        "zum Servieren mit und/oder ohne Nüsse",
+        "zum Servieren mit oder auch ohne Hefe",
+        "für die Form mit und ohne Butter",
+        "zum Braten und ohne Butter",
+        "zum Braten mit und/oder ohne Haut",
+        "zum Braten mit Haut und ohne Knochen",
+    ],
+)
+def test_what_may_be_missing_joins_no_food(food: str, without: str) -> None:
+    assert parse_ingredient(f"{food} {without}").name == food.lower()
+    assert parse_ingredient(f"{food} {without} und 20 g Speck").name == f"{food.lower()} und speck"
+    assert parse_ingredient(f"{food} {without} mit Speck").name == f"{food.lower()} und speck"
+
+
+@pytest.mark.parametrize(
+    ("line", "name"),
+    [
+        (
+            "Lachs zum Braten gehackt Butter und 20 g Mehl",
+            "lachs gehackt und butter und mehl",
+        ),
+        (
+            "Lachs zum Braten gemahlen 20 g Butter und Mehl",
+            "lachs gemahlen und butter und mehl",
+        ),
+        (
+            "Lachs zum Braten fein gehackt etwas Butter und 1 EL Mehl",
+            "lachs fein gehackt und etwas butter und mehl",
+        ),
+        (
+            "Speck zum Braten und Grillen frisch gehackt 20 g Butter",
+            "speck frisch gehackt und butter",
+        ),
+        (
+            "Lachs zum Braten gehackt gewaschen Butter und 20 g Mehl",
+            "lachs gehackt gewaschen und butter und mehl",
+        ),
+        ("Lachs zum Braten gehackt und Butter", "lachs gehackt und butter"),
+    ],
+)
+def test_a_food_right_behind_minced_is_not_part_of_the_state(line: str, name: str) -> None:
+    assert parse_ingredient(line).name == name
+
+
+@pytest.mark.parametrize(
+    ("line", "name"),
+    [
+        ("Kartoffeln zum Braten in Streifen und Scheiben von 1 cm", "kartoffel"),
+        ("Karotten zum Dünsten und Scheiben von ca. 2 cm", "karotte"),
+        ("Lachs zum Braten und Scheiben von 2 cm Dicke", "lachs"),
+        ("Lachs zum Braten und Stücke von je 100 g", "lachs"),
+        ("Karotten zum Dünsten in Scheiben von 1-2 cm Dicke und 20 g Mehl", "karotten und mehl"),
+        ("Öl zum Braten und Scheiben von 100 g Speck", "öl und scheiben von 100 g speck"),
+    ],
+)
+def test_a_size_belongs_to_its_shape(line: str, name: str) -> None:
+    assert parse_ingredient(line).name == name
+
+
 @pytest.mark.parametrize("words", ["kräftig ", "abgetropft glutenfrei ", "und/oder halbiert "])
 def test_many_states_are_read_quickly(words: str) -> None:
     line = "Öl zum Braten und Backen " + words * 2_000 + "Speck"

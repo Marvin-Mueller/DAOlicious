@@ -56,6 +56,9 @@
   "dishes_as_place": ["\\w+(?:sauce|soße|creme|marinade|suppe|teig(?:e?s)?|füllung|glasur|guss(?:es)?)"],
   "shapes": ["streifen", "scheiben", "scheibchen", "würfeln", "würfelchen", "stück(?:en?)?", "ganzen", "stückchen", "ringen?",
     "schnitzen?", "spalten", "stiften?"],
+  "sizes": [
+    "vo[nm]\\s+(?:(?:je|jeweils)\\s+)?(?:(?:ca|mind|max)\\.?\\s*|(?:mindestens|höchstens|etwa|rund)\\s+)?[\\d½¼¾⅓⅔⅛][\\d.,/½¼¾⅓⅔⅛-]*(?:\\s*(?:bis|x|×|–)\\s*\\d[\\d.,]*)?\\s*(?:(?:cm|mm|zentimetern?|millimetern?)(?:\\s+(?:höhe|durchmesser|dicke|stärke|länge|breite|kantenlänge))?(?![\\w-])|(?:g|gramm)(?=\\s*$|\\s+(?:und|oder|mit|sowie|plus|samt)\\s|\\s*[,;()+&]))"
+  ],
   "tool_adjectives": [
     "de[mnr]", "eine[mnr]", "etwas", "wenig", "viel", "hohe[mnr]", "mittlere[mnr]", "starke[mnr]", "schwache[mnr]",
     "kleine[mnr]", "neutrale[mnr]", "milde[mnr]"

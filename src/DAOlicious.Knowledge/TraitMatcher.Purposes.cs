@@ -40,10 +40,12 @@ public sealed partial class TraitMatcher
 
         private static readonly string Tool = $@"(?:{Any("tool_adjectives")}\s+)*{Any("tools")}{End}";
 
-        /// <summary>"in der Pfanne", "bei starker Hitze", "in feinen Streifen". Never "in der Sauce": that is a food.</summary>
+        private static readonly string Shape = $@"{Any("shapes")}{End}(?:\s+{Any("sizes")})?";
+
+        /// <summary>"in der Pfanne", "bei starker Hitze", "in Streifen von 2 cm". Never "in der Sauce": that is a food.</summary>
         private static readonly string InAPlace =
             $@"(?:in|im|ins|auf|aus|an|am|bei|über|vor|unter)\s+(?:{Tool}"
-            + $@"|(?:{Article}\s+)?(?:\w+en\s+)?{Any("vessels", "surfaces", "served_in", "shapes")}{End})";
+            + $@"|(?:{Article}\s+)?(?:\w+en\s+)?(?:{Any("vessels", "surfaces", "served_in")}{End}|{Shape}))";
 
         /// <summary>"für 4 Personen", "je 100 g", "als Beilage".</summary>
         private static readonly string Served =
@@ -61,7 +63,7 @@ public sealed partial class TraitMatcher
         private static readonly string List =
             $@"(?:{Any("listed")}{End}|(?:(?:der|des|eine[rs])|(?!{Any("servings")})f(?:ü|ue)r(?!\s+\d)(?:\s+{Article})?)\s+(?!(?:{Article}\s+)?(?:\w+en\s+)?{Place}))";
 
-        private static readonly string Describing = $@"(?:(?:und|oder)\s+ohne\s+)?{Any("describing")}{End}";
+        private static readonly string Describing = $@"(?:{Any("or", "and")}\s+ohne\s+)?{Any("describing")}{End}";
 
         /// <summary>
         /// The words of a purpose in front of a joiner. Anything else may be a food and stays in the line: "zum
@@ -105,10 +107,10 @@ public sealed partial class TraitMatcher
 
         /// <summary>
         /// "und das Blech", "und in die Pfanne". A bare "Teig" and "die Sojasauce" are foods, "den Teig" and "die
-        /// Sauce" are places. "Scheiben vom Speck" is the bacon.
+        /// Sauce" are places. "Scheiben vom Speck" is the bacon, "Scheiben von 2 cm" a shape.
         /// </summary>
         private static readonly Regex NextPlace = AtStart(
-            $@"{Article}\s+{BarePlace}|{Any("vessels")}{End}|{Any("shapes")}{End}(?!\s+vo[nm]\s)|{InAPlace}");
+            $@"{Article}\s+{BarePlace}|{Any("vessels")}{End}|{Shape}(?!\s+vo[nm]\s)|{InAPlace}");
 
         /// <summary>"zum Einfetten der Form und der Brötchen".</summary>
         private static readonly Regex Genitive = Rule(@"(?<!\w)(?:der|des|eine[rs])\s+[\w-]+");
@@ -147,6 +149,13 @@ public sealed partial class TraitMatcher
         private static readonly Regex NextDescribingInAList = AtStart(Any("describing", "describing_in_a_list") + End);
 
         private static readonly Regex Described = Rule($@"\smit\s+{Describing}(?:\s+(?:und|oder)\s+{Describing})*\s*$");
+
+        private static readonly string Without = $@"(?:(?:auch|ganz)\s+)?ohne{End}";
+
+        /// <summary>"mit und ohne Nüsse", "und ohne Butter" name what may be missing, no food that joins.</summary>
+        private static readonly Regex NextOrWithout = AtStart($@"{Any("or", "and")}\s+{Without}");
+
+        private static readonly Regex NextWithout = AtStart(Without);
 
         private static readonly Regex Replaced = Rule($@"(?<!\w){ReplacedWord}");
 
@@ -222,10 +231,12 @@ public sealed partial class TraitMatcher
             // Never goes on with a list: "zum Fleisch + Crevetten".
             var adds = joiner.Groups["plus"].Success;
             var behindMore = replaced ? Everything : RestOfPurpose;
+            var moreOfList = replaced ? Everything : RestOfList;
             return joiner switch
             {
                 _ when joiner.Groups["with"].Success =>
-                    Next(behindMore, ToolOrMeasure, listed ? NextDescribingInAList : NextDescribing),
+                    Next(behindMore, ToolOrMeasure, listed ? NextDescribingInAList : NextDescribing)
+                    ?? Next(moreOfList, NextOrWithout),
                 _ when replaced && joiner.Groups["or"].Success => (rest, Everything),
                 _ when Amount.IsMatch(text, rest) => null,
                 _ => Next(RestOfPurpose, NextServed)
@@ -234,7 +245,8 @@ public sealed partial class TraitMatcher
                     ?? (!adds && Genitive.IsMatch(said) ? Next(behindMore, NextGenitive) : null)
                     ?? (!adds && forADish ? Next(behindMore, NextDish) : null)
                     ?? (Described.IsMatch(said) ? Next(behindMore, NextDescribing) : null)
-                    ?? (listed && !adds ? (rest, replaced ? Everything : RestOfList) : null),
+                    ?? Next(moreOfList, NextWithout)
+                    ?? (listed && !adds ? (rest, moreOfList) : null),
             };
 
             (int End, Regex Known)? Next(Regex known, params ReadOnlySpan<Regex> rules)

@@ -52,11 +52,12 @@ _DISH = rf"(?:{_ADJECTIVE})?{_any('dishes')}{_END}"
 _AMOUNT = r"(?:ca\.?\s*)?[\d½¼¾⅓⅔⅛]"
 _ARTICLE = r"(?:der|des|die|den|dem|das|ein(?:e[mnrs]?)?)"
 _TOOL = rf"(?:{_any('tool_adjectives')}\s+)*{_any('tools')}{_END}"
-# "in der Pfanne", "bei starker Hitze", "in feinen Streifen". Never "in der Sauce": that is a food.
+_SHAPE = rf"{_any('shapes')}{_END}(?:\s+{_any('sizes')})?"
+# "in der Pfanne", "bei starker Hitze", "in Streifen von 2 cm". Never "in der Sauce", a food.
 _IN_A_PLACE = (
     r"(?:in|im|ins|auf|aus|an|am|bei|über|vor|unter)\s+"
     rf"(?:{_TOOL}|(?:{_ARTICLE}\s+)?(?:\w+en\s+)?"
-    rf"{_any('vessels', 'surfaces', 'served_in', 'shapes')}{_END})"
+    rf"(?:{_any('vessels', 'surfaces', 'served_in')}{_END}|{_SHAPE}))"
 )
 # "für 4 Personen", "je 100 g", "als Beilage"
 _SERVED = rf"(?:{_any('servings')}|als\s+(?:{_ARTICLE}\s+)?(?:\w+en?r?\s+)?{_any('roles')}{_END})"
@@ -75,10 +76,11 @@ _NEW_PURPOSE_RE = _regex(rf"{_PURPOSE}|{_any('more')}{_END}")
 # "zum Einfetten und für die Form"
 _PURPOSE_WORD_RE = _regex(rf"{_any('purpose_words')}{_END}")
 # "und das Blech", "und des Blechs", "und in die Pfanne". A bare "Teig" and "die Sojasauce" are
-# foods, "den Teig" and "die Sauce" are places. "Scheiben vom Speck" is the bacon.
+# foods, "den Teig" and "die Sauce" are places. "Scheiben vom Speck" is the bacon, "Scheiben von
+# 2 cm" a shape.
 _NEXT_PLACE_RE = _regex(
     rf"{_ARTICLE}\s+{_BARE_PLACE}"
-    rf"|{_any('vessels')}{_END}|{_any('shapes')}{_END}(?!\s+vo[nm]\s)|{_IN_A_PLACE}"
+    rf"|{_any('vessels')}{_END}|{_SHAPE}(?!\s+vo[nm]\s)|{_IN_A_PLACE}"
 )
 # "zum Einfetten der Form und der Brötchen"
 _GENITIVE_RE = _regex(r"(?<!\w)(?:der|des|eine[rs])\s+[\w-]+")
@@ -101,10 +103,14 @@ _TOOL_OR_MEASURE_RE = _regex(
     rf"{_any('measures')}"
 )
 # "mit Haut", "mit und ohne Haut". Fat or herbs may be a food, so they only describe within a list.
-_DESCRIBING = rf"(?:(?:und|oder)\s+ohne\s+)?{_any('describing')}{_END}"
+_DESCRIBING = rf"(?:{_any('or', 'and')}\s+ohne\s+)?{_any('describing')}{_END}"
 _DESCRIBING_RE = _regex(_DESCRIBING)
 _DESCRIBING_IN_A_LIST_RE = _regex(rf"{_any('describing', 'describing_in_a_list')}{_END}")
 _DESCRIBED_RE = _regex(rf"\smit\s+{_DESCRIBING}(?:\s+(?:und|oder)\s+{_DESCRIBING})*\s*$")
+# "mit und ohne Nüsse", "und ohne Butter" name what may be missing, no food that joins.
+_WITHOUT = rf"(?:(?:auch|ganz)\s+)?ohne{_END}"
+_OR_WITHOUT_RE = _regex(rf"{_any('or', 'and')}\s+{_WITHOUT}")
+_WITHOUT_RE = _regex(_WITHOUT)
 _REPLACED = rf"{_any('replaced')}{_END}"
 _REPLACED_RE = _regex(rf"(?<!\w){_REPLACED}")
 # "von Avocado und Lachs", "der Brötchen und Croissants", "für Fleisch und Fisch": what follows a
@@ -224,6 +230,7 @@ def _goes_on(
     """
     rest = joiner.end()
     replaced = _REPLACED_RE.search(said) is not None
+    more_of_list = _ALL_RE if replaced else _REST_OF_LIST_RE
     listed = replaced or _LISTED_RE.search(said) is not None
     # A plus never goes on with a list: "zum Fleisch + Crevetten".
     adds = joiner["plus"] is not None
@@ -245,9 +252,10 @@ def _goes_on(
     for rule in rules:
         if more := rule.match(text, rest):
             return more.end(), _ALL_RE if replaced else _REST_OF_PURPOSE_RE
-    if joiner["with"] or adds or not listed:
+    without = (_OR_WITHOUT_RE if joiner["with"] else _WITHOUT_RE).match(text, rest)
+    if without is None and (joiner["with"] or adds or not listed):
         return None
-    return rest, _ALL_RE if replaced else _REST_OF_LIST_RE
+    return without.end() if without else rest, more_of_list
 
 
 def _next_purpose(text: str) -> tuple[int, int] | None:
@@ -283,7 +291,11 @@ _CHOICE_IN_BRACKETS_RE = _regex(rf"\A\s*\(({_any('or')}\s[^()]*)\)(?=\s)")
 # the rating knows it, and the next round reads another purpose.
 _FOOD_RIGHT_BEHIND_RE = _regex(rf"\A(?!{_JOINER_RE.pattern})(?!\s+(?:zu[mr]|in|im|ins)\s)\s+(?=\w)")
 # "zum Braten gemahlen und Butter", "zum Räuchern getrocknet mit Dill": the state changes the food.
-_CHANGED_RE = _regex(rf"\A\s+(?:{HOW}{_any('minced_states')}{_END}|\w+t\s+(?:in|mit)\s)")
+_CHANGED_RE = _regex(
+    rf"\A\s+(?:{HOW}{_any('minced_states')}{_END}"
+    rf"(?:\s+(?:und\s+)?{HOW}{_any('states', 'minced_states')}{_END})*"
+    r"|\w+t(?=\s+(?:in|mit)\s))"
+)
 # A food the traits know by nothing but its whole name must not get the state into it.
 _BY_WHOLE_NAME_RE = _regex(rf"(?<![\w-]){_any('known_by_whole_name')}\Z")
 # "zum Backen gefüllt mit Käse" adds the cheese and leaves the food as it is.
@@ -310,8 +322,9 @@ def without_purpose_in_front_of_food(text: str) -> str:
         behind = _CHOICE_IN_BRACKETS_RE.sub(r" \1", behind)
         behind = _FREE_RE.sub("", behind)
         behind = _ADDING_RE.sub("", _BESIDE_RE.sub("", behind))
-        if not _CHANGED_RE.match(behind) or _BY_WHOLE_NAME_RE.search(in_front):
-            behind = _FOOD_RIGHT_BEHIND_RE.sub(" und ", behind)
+        changed = None if _BY_WHOLE_NAME_RE.search(in_front) else _CHANGED_RE.match(behind)
+        state = changed[0] if changed else ""
+        behind = state + _FOOD_RIGHT_BEHIND_RE.sub(" und ", behind[len(state) :])
         behind = _OR_RE.sub(r"\1 oder", behind)
         behind = _WITH_RE.sub(r"\1 und", behind)
         if _LEFT_OUT_IN_FRONT_RE.search(in_front):
