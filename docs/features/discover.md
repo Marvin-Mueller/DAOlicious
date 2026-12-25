@@ -8,8 +8,9 @@ that suit the people of "Today for". Which portals are read, and why only those:
    `ImportJobKind.Discover` runs `daolicious_ingest.discover`. If the machine slept, it runs when
    the machine next wakes, so new finds can appear a few minutes after the first visit of the day.
    A failed try is repeated after an hour, three tries a day. A night in which the portal gave
-   nothing to read (forbidden, empty, no page could be read) counts as failed. The search gives way: an import or any
-   other job somebody waits for stops it at once, which counts as a failed try.
+   nothing to read (forbidden, empty, no page could be read) counts as failed. The search gives way: an import, any
+   other job somebody waits for and the re-rating after a homemade ingredient changed stop it at once, which counts
+   as a failed try.
    One portal out of reach does not keep the others from being read; the next try asks only the
    ones that failed.
 2. **What is read**: per portal robots.txt, the sitemap and at most six recipe pages, with the crawl

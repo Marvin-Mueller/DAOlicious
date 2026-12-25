@@ -362,6 +362,9 @@ def main() -> None:
         help="A portal that may be read for private use only; repeatable.",
     )
     args = parser.parse_args()
+    # A slip in the configuration must not cost the other portals the night, but has to show.
+    unknown = sorted(set(args.also) - {p.name for p in PORTALS})
+    slip = f"; unknown portal: {', '.join(unknown)}" if unknown else ""
     conn = connect(args.db)
     try:
         create_schema(conn)
@@ -374,12 +377,9 @@ def main() -> None:
         read = [f"{p.name} {_read_today(conn, p, day)} of {PAGES_PER_NIGHT}" for p in active]
     except PortalError as exc:
         # One line instead of a stack trace: /ops/status shows it.
-        sys.exit(f"The search ended early: {exc}")
+        sys.exit(f"The search ended early: {exc}{slip}")
     finally:
         conn.close()
-    # A slip in the configuration must not cost the other portals the night, but has to show.
-    unknown = sorted(set(args.also) - {p.name for p in PORTALS})
-    slip = f"; unknown portal: {', '.join(unknown)}" if unknown else ""
     print(f"Discovered: {found}, pages read today: {', '.join(read)}{slip}")
 
 

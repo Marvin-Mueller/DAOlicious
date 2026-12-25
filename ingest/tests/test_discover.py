@@ -494,3 +494,10 @@ def test_a_misspelt_portal_shows_in_the_result_and_stops_nothing(monkeypatch, tm
 
     line = "Discovered: 0, pages read today: Fooby 0 of 6; unknown portal: migusto\n"
     assert capsys.readouterr().out == line
+
+    def down(_conn, _day, **_):
+        raise module.PortalError("Fooby: down")
+
+    monkeypatch.setattr(module, "discover", down)
+    with pytest.raises(SystemExit, match="Fooby: down; unknown portal: migusto"):
+        module.main()
