@@ -7,8 +7,9 @@
 (() => {
     const path = '/cook-now';
     const mineKey = 'dao-cook-now'; // { recipe id: { id, fields } }: what this device cooks
-    const awayKey = 'dao-cook-away'; // [{ cooking, timer, heard }]: timers that ring on another device, or rang here after all
+    const awayKey = 'dao-cook-away'; // [{ cooking, timer, heard, next }]: timers that ring on another device, or rang here after all
     const patienceMs = 15_000;
+    const againMs = 30_000;
     const answerMs = 2_000;
     const $ = (sel, root = document) => root.querySelector(sel);
     const read = (key, empty) => { try { return JSON.parse(localStorage.getItem(key)) ?? empty; } catch { return empty; } };
@@ -186,7 +187,9 @@
             const here = list.find(s => s.here && s.recipeId === recipe);
             if (here) {
                 if (!here.held && adopted !== here.id) adopt(here);
-                setMine(recipe, { id: here.id, fields: place(page) });
+                // What was told last stays known: telling it again later would make this the newest cooking.
+                const own = mine()[recipe];
+                setMine(recipe, { id: here.id, fields: place(page), sent: own?.id === here.id ? own.sent : undefined });
             }
             ready = page;
             if (owed || (here && !here.held)) { owed = false; tellNow(); }
@@ -222,28 +225,52 @@
     // One that is over on the other device, but was not heard there (asleep, closed, no sound allowed).
     let watching = false;
     const lookAfter = async () => {
-        const due = away().filter(a => !a.heard && Date.now() > a.timer.end + patienceMs);
+        // One that rang here is asked about again, less often: the other device may give it a minute more.
+        const due = away().filter(a => Date.now() > (a.heard ? a.next ?? 0 : a.timer.end + patienceMs));
         if (!due.length || watching) return;
         watching = true;
         const list = await send(path);
         const back = [];
+        const longer = [];
         const left = [];
         for (const item of away()) {
             if (!due.some(d => d.timer.id === item.timer.id)) { left.push(item); continue; }
             const state = list?.find(s => s.id === item.cooking);
             const there = state?.place.timers.find(t => t.id === item.timer.id);
-            if (there && there.end > item.timer.end) left.push({ ...item, timer: { ...item.timer, end: there.end } }); // a minute more
-            else if (!list || (there && !there.rung)) { back.push(item.timer); left.push({ ...item, heard: true }); }
+            if (there && there.end > item.timer.end) { // a minute more
+                if (item.heard) longer.push(item.timer);
+                left.push({ cooking: item.cooking, timer: { ...item.timer, end: there.end } });
+            } else if (item.heard) {
+                if (!list || state) left.push({ ...item, next: Date.now() + againMs });
+            } else if (!list || (there && !there.rung)) { back.push(item.timer); left.push({ ...item, heard: true, next: Date.now() + againMs }); }
         }
         write(awayKey, left);
-        if (back.length) window.daoCook.replaceTimers([], back);
+        if (back.length || longer.length) window.daoCook.replaceTimers(longer, back);
         watching = false;
     };
     setInterval(lookAfter, 5000);
 
+    // The card leaves ----------------------------------------------------------------------------
+    // The refreshed page comes without it, so a copy closes the gap in its place.
+    let card = null; // { path, copy, parent, before }: the card the page showed last
+    const seeOff = () => {
+        const last = card;
+        const now = $('.cook-move:not(.cook-move--large, .is-leaving)');
+        card = now && { path: location.pathname, copy: now.cloneNode(true), height: now.offsetHeight, parent: now.parentElement, before: now.previousElementSibling };
+        if (!last || now || last.path !== location.pathname || !last.parent.isConnected) return;
+        const { copy, parent, before } = last;
+        copy.classList.add('is-leaving');
+        copy.inert = true;
+        for (const el of [copy, ...copy.querySelectorAll('*')]) for (const name of el.getAttributeNames()) if (/^(data-|id$|name$)/.test(name)) el.removeAttribute(name);
+        copy.style.setProperty('--card-height', `${last.height}px`);
+        if (before?.parentElement === parent) before.after(copy); else parent.prepend(copy);
+        Promise.allSettled(copy.getAnimations().map(a => a.finished)).then(() => copy.remove());
+    };
+
     // Wiring ------------------------------------------------------------------------------------
     let was = null; // the recipe another device had while this page stood by
     const init = () => {
+        seeOff();
         const standby = $('[data-cook-away]')?.dataset.cookAway ?? null;
         const page = pageNow();
         const before = was;
@@ -274,7 +301,7 @@
     window.addEventListener('online', () => { if (Object.keys(mine()).length) tell(); });
     document.addEventListener('click', e => {
         const offer = e.target.closest?.('[data-cook-take]');
-        if (offer) { $('[data-cook-kind]', offer.form).value = kind(); return; }
+        if (offer) { card = null; $('[data-cook-kind]', offer.form).value = kind(); return; }
         const page = pageNow();
         if (page && e.target.closest?.('.cook-step__nav a:not([data-cook-go]), .cook__bar [data-swipe-close]')) end(page.dataset.cookNow);
     }, true);

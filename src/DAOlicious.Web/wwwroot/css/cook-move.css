@@ -5,6 +5,8 @@
 --------------------------------------------------------------------------- */
 .cook-move { display: flex; align-items: center; gap: var(--space-2); margin-bottom: var(--space-4); animation: cook-move-in var(--dur-slow) var(--ease-out); }
 @keyframes cook-move-in { from { opacity: 0; transform: translateX(-1rem); } }
+.cook-move.is-leaving { --card-height: auto; overflow: hidden; pointer-events: none; animation: cook-move-out var(--dur) var(--ease-exit) both; }
+@keyframes cook-move-out { from { height: var(--card-height); } to { height: 0; margin-bottom: 0; opacity: 0; transform: translateX(1rem); } }
 .cook-move__go {
     display: flex;
     flex: 1;

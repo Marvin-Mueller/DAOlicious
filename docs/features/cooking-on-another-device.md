@@ -37,6 +37,7 @@ The one that shows the timers, and that is the one that has the cooking. "Never 
 - After handing over, the old device still looks after the timers it gave away
   (`localStorage['dao-cook-away']`). One that nobody has rung 15 seconds after its end (tablet
   asleep, closed or empty) rings on the old device after all.
+  It goes on asking: a minute more, given on the new device later, takes the timer back there.
 - A device that already cooks the recipe itself keeps its own timers beside the ones that arrive.
 - A timer that rang there does not ring again when the cooking comes back.
 - A timer in the iPhone's Clock app cannot be moved. It rings there and on the new device.

@@ -137,6 +137,40 @@ test('A timer nobody hears on the new device rings on the old one', async ({ pag
   }
 });
 
+test('A minute more on the new device counts, even after the old one rang', async ({ page, browser }, info) => {
+  const context = await browser.newContext(info.project.use);
+  const tablet = await context.newPage();
+  try {
+    await clearStove(tablet);
+    await page.goto(cook);
+    const begun = told(page);
+    await next(page);
+    await begun;
+    await startTimer(page, 600, 'Sauce');
+    await tablet.goto('/');
+    await afterPost(tablet, () => offer(tablet).click());
+    await expect(timers(tablet)).toHaveCount(1);
+    await expect(page.locator('[data-cook-away]')).toBeVisible();
+
+    await expect.poll(() => page.evaluate(() => (window as any).daoCook.timers().length)).toBe(0);
+
+    // As if it had rung here a moment ago, with the end from before the extra minute.
+    await page.evaluate(() => {
+      const [item] = JSON.parse(localStorage.getItem('dao-cook-away')!);
+      const timer = { ...item.timer, end: Date.now() - 20_000, rung: true };
+      localStorage.setItem('dao-cook-away', JSON.stringify([{ ...item, timer, heard: true }]));
+      (window as any).daoCook.replaceTimers([], [timer]);
+    });
+    await expect.poll(() => page.evaluate(() => (window as any).daoCook.timers().length)).toBe(0);
+    const [watched] = await page.evaluate(() => JSON.parse(localStorage.getItem('dao-cook-away')!));
+    expect(watched.heard).toBeFalsy();
+    expect(watched.timer.end).toBeGreaterThan(Date.now());
+  } finally {
+    await clearStove(tablet);
+    await context.close();
+  }
+});
+
 test('A bad line loses neither the timers nor the step', async ({ page, browser }, info) => {
   const context = await browser.newContext({ ...info.project.use, serviceWorkers: 'block' });
   const tablet = await context.newPage();
@@ -202,6 +236,7 @@ test('The start page leads back to the step, and offers what is cooked, not what
       const begun = told(page);
       await next(page);
       await begun;
+      await page.waitForTimeout(2000); // the page's own stream has answered and compared
     }
     const step = await text(page).innerText();
     await tablet.goto('/');
@@ -209,6 +244,17 @@ test('The start page leads back to the step, and offers what is cooked, not what
     await page.goto('/');
     await page.locator('[data-cook-offer] .cook-move__go').click();
     await expect(text(page)).toHaveText(step);
+
+    // Done: the card closes on the open start page instead of vanishing.
+    await tablet.evaluate(() => {
+      new MutationObserver(() => {
+        const leaving = document.querySelector('.cook-move.is-leaving');
+        if (leaving?.getAnimations().length) (window as any).leaving = true;
+      }).observe(document.body, { childList: true, subtree: true });
+    });
+    await clearStove(page);
+    await expect(tablet.locator('.cook-move')).toHaveCount(0);
+    expect(await tablet.evaluate(() => (window as any).leaving)).toBe(true);
   } finally {
     await clearStove(tablet);
     await context.close();
