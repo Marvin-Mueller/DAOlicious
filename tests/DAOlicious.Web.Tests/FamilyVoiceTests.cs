@@ -205,7 +205,7 @@ public sealed class FamilyVoiceTests : IDisposable
 
         for (var i = 0; i < RecipeVoiceStore.MaxPerRecipe; i++)
         {
-            _host.Extras.AddVoice("gratin", new VoiceRecording($"{i}.m4a", new DateOnly(2026, 12, 1)));
+            _ = _host.Extras.AddVoice("gratin", new VoiceRecording($"{i}.m4a", new DateOnly(2026, 12, 1)));
         }
 
         Assert.Equal($"{Page}?voice=voll#voices", await AddAsync(Mp4, null));
@@ -363,7 +363,7 @@ public sealed class FamilyVoiceTests : IDisposable
     {
         for (var i = 0; i < RecipeVoiceStore.MaxPerRecipe; i++)
         {
-            _host.Extras.AddVoice("gratin", new VoiceRecording($"{i}.m4a", new DateOnly(2026, 12, 1)));
+            _ = _host.Extras.AddVoice("gratin", new VoiceRecording($"{i}.m4a", new DateOnly(2026, 12, 1)));
         }
 
         var page = await _host.Client.GetStringAsync(new Uri($"{Page}?voice={result}", UriKind.Relative));
