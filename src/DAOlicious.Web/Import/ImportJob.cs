@@ -64,6 +64,9 @@ public enum ImportJobKind
 
     /// <summary>Say what a scanned photo shows and hand it to its reader (Claude, ADR 0095).</summary>
     Recognise = 16,
+
+    /// <summary>Read an allergy pass or words about a person (Claude, docs/features/person-in-own-words.md).</summary>
+    ReadPerson = 18,
 }
 
 /// <summary>Lifecycle state of an import job.</summary>
@@ -146,6 +149,7 @@ public sealed record ImportJob(
         ImportJobKind.Homemade => new TextRef("Homemade.Job"),
         ImportJobKind.DesignMenu => new TextRef("Booklet.Design.Own.Working"),
         ImportJobKind.Recognise => new TextRef("Recognise.Working"),
+        ImportJobKind.ReadPerson => new TextRef("People.Words.Reading"),
         ImportJobKind.Recipe or ImportJobKind.Product or ImportJobKind.Discover => null,
         _ => null,
     };

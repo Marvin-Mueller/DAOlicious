@@ -1,0 +1,194 @@
+using System.Globalization;
+using System.Text;
+using System.Text.Json;
+using System.Text.RegularExpressions;
+
+namespace DAOlicious.Web.Profiles.Words;
+
+/// <summary>A word of the vocabulary that names a setting.</summary>
+/// <param name="Keys">The settings it means.</param>
+/// <param name="AsAllergy">The settings it means next to "allergy" or "intolerance"; null = the same.</param>
+/// <param name="Clear">Whether it leaves no doubt without such a word.</param>
+/// <param name="ClearAsAllergy">Whether it leaves no doubt next to one.</param>
+/// <param name="Food">For a plain food: its German name, which is what recipes are matched with; null = no food.</param>
+internal sealed record PersonTerm(
+    IReadOnlyList<string> Keys, IReadOnlyList<string>? AsAllergy = null, bool Clear = true, bool ClearAsAllergy = true, string? Food = null);
+
+/// <summary>What an ordinary word does in a sentence about what someone eats.</summary>
+internal enum Talk
+{
+    /// <summary>Changes nothing ("my son", "and", "severe").</summary>
+    Filler = 0,
+
+    /// <summary>A plain verb ("has", "is").</summary>
+    Verb = 1,
+
+    /// <summary>Says no ("not", "without").</summary>
+    Negative = 2,
+
+    /// <summary>"tolerates".</summary>
+    Tolerate = 3,
+
+    /// <summary>Speaks for a food unless the sentence says no ("eats", "may").</summary>
+    Positive = 4,
+
+    /// <summary>About taste ("likes").</summary>
+    Dislike = 5,
+
+    /// <summary>"allergy", "intolerance".</summary>
+    Allergy = 6,
+
+    /// <summary>"traces".</summary>
+    Traces = 7,
+}
+
+/// <summary>
+/// The words the app understands about a person without asking anyone, from <c>person-words.json</c>:
+/// German, English and Spanish together, because an allergy card comes in any language. Words are
+/// compared without case, accents and umlauts.
+/// </summary>
+internal sealed partial class PersonVocabulary
+{
+    /// <summary>Longest entry in words ("cow's milk protein").</summary>
+    public const int MaxWords = 4;
+
+    private static readonly Lazy<Dto> Source = new(Read);
+    private static readonly string[] LinkingEnds = ["s", "n", "en", "es"];
+    private static readonly string[] CutEnds = ["e", "en", "n"];
+
+    private readonly Dictionary<string, PersonTerm> _terms = [with(StringComparer.Ordinal)];
+    private readonly Dictionary<string, Talk> _talk = [with(StringComparer.Ordinal)];
+    private readonly HashSet<string> _joins;
+    private readonly string[] _allergyEnds;
+    private readonly string[] _freeEnds;
+
+    /// <summary>The vocabulary for a reader of <paramref name="language"/>: a word that is ordinary talk there names no food ("soy" in Spanish).</summary>
+    public PersonVocabulary(string language)
+    {
+        var dto = Source.Value;
+        var ordinary = (dto.TalkIn.GetValueOrDefault(language) ?? []).Select(Key).ToHashSet(StringComparer.Ordinal);
+        foreach (var word in dto.Choices.SelectMany(c => c.Value.Select(w => (Word: Key(w), Setting: c.Key))).Where(w => !ordinary.Contains(w.Word)).GroupBy(w => w.Word, StringComparer.Ordinal))
+        {
+            _terms[word.Key] = new PersonTerm([.. word.Select(w => w.Setting).Distinct(StringComparer.Ordinal)]);
+        }
+
+        foreach (var entry in dto.Ambiguous.Values)
+        {
+            foreach (var word in entry.Words)
+            {
+                _terms[Key(word)] = new PersonTerm(entry.Otherwise, entry.Allergy, Clear: false, entry.ClearAsAllergy);
+            }
+        }
+
+        foreach (var food in dto.Foods)
+        {
+            food.De.ForEach(w => _terms.TryAdd(Key(w), new PersonTerm([], Food: w)));
+            food.Other.ForEach(w => _terms.TryAdd(Key(w), new PersonTerm([], Food: food.De[0])));
+        }
+
+        AddTalk(ordinary, Talk.Verb);
+        AddTalk(dto.Talk["negative"], Talk.Negative);
+        AddTalk(dto.Talk["tolerate"], Talk.Tolerate);
+        AddTalk(dto.Talk["dislike"], Talk.Dislike);
+        AddTalk(dto.Talk["allergy"], Talk.Allergy);
+        AddTalk(dto.Talk["traces"], Talk.Traces);
+        AddTalk(dto.Talk["positive"], Talk.Positive);
+        AddTalk(dto.Talk["verb"], Talk.Verb);
+        AddTalk(dto.Talk["filler"], Talk.Filler);
+        AddTalk(dto.Talk["pronoun"], Talk.Filler);
+        _joins = [.. dto.Talk["joins"].Select(Key)];
+        _allergyEnds = [.. dto.Endings["allergy"].Select(Key).OrderByDescending(e => e.Length)];
+        _freeEnds = [.. dto.Endings["free"].Select(Key).OrderByDescending(e => e.Length)];
+    }
+
+    /// <summary>Every setting the vocabulary has words for.</summary>
+    public static IEnumerable<string> Settings => Source.Value.Choices.Keys;
+
+    /// <summary>What <paramref name="key"/> names, or null.</summary>
+    public PersonTerm? Term(string key) => _terms.GetValueOrDefault(key);
+
+    /// <summary>What <paramref name="key"/> does in a sentence, or null for an unknown word.</summary>
+    public Talk? TalkOf(string key) => _talk.TryGetValue(key, out var talk) ? talk : null;
+
+    /// <summary>Whether the word can start a new statement ("and", "but").</summary>
+    public bool Joins(string key) => _joins.Contains(key);
+
+    /// <summary>The names a word like "Nussallergie" may be about, or none when it does not end like that.</summary>
+    public IReadOnlyList<string> AllergyStems(string key) => Stems(key, _allergyEnds);
+
+    /// <summary>The names a word like "glutenfrei" may be about, or none when it does not end like that.</summary>
+    public IReadOnlyList<string> FreeStems(string key) => Stems(key, _freeEnds);
+
+    private static IReadOnlyList<string> Stems(string key, string[] ends)
+    {
+        if (Array.Find(ends, e => key.Length > e.Length + 1 && key.EndsWith(e, StringComparison.Ordinal)) is not { } end)
+        {
+            return [];
+        }
+
+        var stem = key[..^end.Length];
+        return
+        [
+            stem,
+            .. LinkingEnds.Where(l => stem.Length > l.Length + 1 && stem.EndsWith(l, StringComparison.Ordinal)).Select(l => stem[..^l.Length]),
+            .. CutEnds.Select(c => stem + c),
+        ];
+    }
+
+    private void AddTalk(IEnumerable<string> words, Talk talk)
+    {
+        foreach (var word in words)
+        {
+            _ = _talk.TryAdd(Key(word), talk);
+        }
+    }
+
+    /// <summary>The words of a text as they are compared, joined by one space.</summary>
+    public static string Key(string text) => string.Join(' ', WordRegex().Matches(text).Select(m => Fold(m.Value)));
+
+    /// <summary>One word without case, accents and umlauts, however they were typed ("Nüsse", "Nuesse").</summary>
+    public static string Fold(string word)
+    {
+        var plain = new StringBuilder(word.Length);
+        foreach (var c in word.Normalize(NormalizationForm.FormD))
+        {
+            _ = CharUnicodeInfo.GetUnicodeCategory(c) == UnicodeCategory.NonSpacingMark
+                ? plain
+                : c switch
+                {
+                    '\u00DF' => plain.Append("ss"),
+                    '\u2019' => plain.Append('\''),
+                    _ => plain.Append(char.ToLowerInvariant(c)),
+                };
+        }
+
+        return plain.ToString()
+            .Replace("ae", "a", StringComparison.Ordinal)
+            .Replace("oe", "o", StringComparison.Ordinal)
+            .Replace("ue", "u", StringComparison.Ordinal);
+    }
+
+    /// <summary>A word or number; an apostrophe inside belongs to it.</summary>
+    [GeneratedRegex(@"[\p{L}\p{M}\p{Nd}]+(?:['\u2019][\p{L}\p{M}]+)*", RegexOptions.CultureInvariant)]
+    public static partial Regex WordRegex();
+
+    private static Dto Read()
+    {
+        using var stream = typeof(PersonVocabulary).Assembly.GetManifestResourceStream("DAOlicious.Web.Profiles.person-words.json")
+            ?? throw new InvalidOperationException("person-words.json is not embedded.");
+        return JsonSerializer.Deserialize<Dto>(stream, JsonSerializerOptions.Web)
+            ?? throw new InvalidOperationException("person-words.json could not be read.");
+    }
+
+    private sealed record Dto(
+        Dictionary<string, List<string>> Choices,
+        Dictionary<string, List<string>> TalkIn,
+        Dictionary<string, AmbiguousDto> Ambiguous,
+        List<FoodDto> Foods,
+        Dictionary<string, List<string>> Talk,
+        Dictionary<string, List<string>> Endings);
+
+    private sealed record AmbiguousDto(List<string> Words, List<string> Allergy, List<string> Otherwise, bool ClearAsAllergy);
+
+    private sealed record FoodDto(List<string> De, List<string> Other);
+}

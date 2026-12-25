@@ -280,7 +280,7 @@ public sealed partial class DraftStore(string root, TimeProvider time)
         }
     }
 
-    /// <summary>Deletes drafts past <see cref="Lifetime"/> and scanned photos past <see cref="ScanLifetime"/>.</summary>
+    /// <summary>Deletes drafts past <see cref="Lifetime"/> scanned photos past <see cref="ScanLifetime"/> and words about a person past <see cref="PersonLifetime"/>.</summary>
     public void RemoveExpired()
     {
         if (!Directory.Exists(Root))
@@ -292,7 +292,7 @@ public sealed partial class DraftStore(string root, TimeProvider time)
         foreach (var dir in Directory.EnumerateDirectories(Root))
         {
             var id = Path.GetFileName(dir);
-            if (IsValidId(id) && Directory.GetLastWriteTimeUtc(dir) < now - (ReadLine(id, "kind.txt") == ScanMark ? ScanLifetime : Lifetime))
+            if (IsValidId(id) && Directory.GetLastWriteTimeUtc(dir) < now - LifetimeOf(ReadLine(id, "kind.txt")))
             {
                 try
                 {
@@ -305,6 +305,13 @@ public sealed partial class DraftStore(string root, TimeProvider time)
             }
         }
     }
+
+    private static TimeSpan LifetimeOf(string? kind) => kind switch
+    {
+        ScanMark => ScanLifetime,
+        PersonKind => PersonLifetime,
+        _ => Lifetime,
+    };
 
     /// <summary>True for the file types the ingest can read (photos and PDFs).</summary>
     public static bool IsSupported(DraftFile file) =>

@@ -30,7 +30,7 @@ Locales). It says the same in plain words; these documents add the legal frame.
 | Whoever runs the instance ("Who runs the app" on `/privacy`) | Controller |
 | Fly.io (hosting, volume snapshots; data centre Frankfurt) | Processor |
 | GitHub (daily backup, feedback and error issues in a private repo) | Processor |
-| Anthropic (Claude API: reading imports, translating, drafting recipes, plate and label photos, receipts, menus) | Processor (DPA with SCCs is part of the Commercial Terms) |
+| Anthropic (Claude API: reading imports, translating, drafting recipes, plate and label photos, receipts, menus, allergy cards and sentences about a person on request) | Processor (DPA with SCCs is part of the Commercial Terms) |
 | Apple, Google, Mozilla push services | Transport only, end-to-end encrypted payload |
 | Overpass servers, Open Food Facts, Meta, TikTok, YouTube, Vimeo, Bring! | Independent third parties; no data about people goes to them |
 
@@ -50,7 +50,9 @@ household (`/privacy`, "Deleting"); processing before that stays lawful.
 
 - **Anthropic (USA):** only recipe text, imported files and photos; the app never adds names or
   profiles; a plate photo goes with recipe titles and main ingredients, a drafted recipe
-  with what is avoided at the table (without saying by whom) and what the last version lacked. By default the API
+  with what is avoided at the table (without saying by whom) and what the last version lacked;
+  a photo of an allergy card goes with everything on it, and sentences about what a person does not
+  tolerate only when somebody sends them. By default the API
   deletes inputs and outputs within 30 days and does not train on them
   ([retention](https://privacy.claude.com/en/articles/7996866-how-long-do-you-store-commercial-api-data),
   [training](https://privacy.claude.com/en/articles/7996868-is-my-data-used-for-training));

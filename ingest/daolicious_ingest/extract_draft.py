@@ -410,6 +410,10 @@ def main(argv: list[str] | None = None) -> int:
             from daolicious_ingest.plate_photo import match_plate  # noqa: PLC0415 -- as above
 
             match_plate(folder, client=default_client(), model=model)
+        elif kind == "person":
+            from daolicious_ingest.person_words import read_person  # noqa: PLC0415 -- as above
+
+            read_person(folder, client=default_client(), model=model)
         elif kind == "design":
             from daolicious_ingest.menu_design import design_menu  # noqa: PLC0415 -- as above
 

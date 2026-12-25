@@ -1,0 +1,49 @@
+# A new person in own words
+
+> How the feature works and why (2026-12-25).
+
+## Context
+Adding a person meant going through six sheets and a list of more than fifty choices. Most people
+can say in one sentence what somebody does not tolerate, or hold an allergy card in their hand. A
+missed or misread allergy is dangerous, so what is understood is only ever a proposal.
+
+## How it works
+1. **Where.** On top of `/profile/person/new` and of the page a new account lands on
+   (`PersonWordsForm`): a text field, and a button for photos or a PDF of an allergy card. The
+   lists stay right below and work as before.
+2. **The app reads the words itself** (`PersonReader`, `person-words.json`): German, English and
+   Spanish words for every setting, the household's ingredient names, and the cross-reactions of
+   the allergy picker (`TraitLeads`). No model, no network. A statement counts as understood only
+   when the app knows every word of it, so "only cooked", a typing error or "no nut allergy" never
+   pass unnoticed.
+3. **A review page** (`/profile/words/{id}`, `PersonWordsPage`) shows one switch per setting with
+   the words it comes from. Doubtful ones say "Bitte prüfen". What was not understood is listed.
+   Nothing is stored before the person confirms, and everything switched off is no answer.
+4. **Claude reads the rest, only when asked.** Under the open sentences a button sends exactly
+   these sentences, without the name they start with. A photo can only be read this way; the
+   line beside the button says so before it is taken. One call in a background job
+   (`ImportJobKind.ReadPerson`, `person_words.py`), at most 20 a day per household. Without
+   `ANTHROPIC_API_KEY` both buttons are hidden.
+5. **Both readings check each other** (`PersonReview`). The model answers with settings from a
+   fixed list and quotes the words. A quote that is not in the text, and anything only one of the two
+   found, is proposed with "Bitte prüfen". What neither placed is listed as not taken over.
+
+## Rules that keep it safe
+- **Never milder.** There is no proposal for small amounts, "cooked is fine" or "tolerated", and on
+  a stored person `PersonChoice.Apply` only adds: the stricter diet of the two stays.
+- **Doubt stays switched on.** A switch starts off only when every word is known and speaks for the
+  food ("verträgt Milch"), or when an allergy merely can go together with a food (dust mites and
+  shellfish).
+- **Nothing is dropped silently.** Too many single foods for the list, or too many entries on a
+  photo, stop with a message. After saving with open parts the person page asks to add them.
+- "Milch" by itself proposes milk and lactose, "kein Fleisch" vegetarian, both to be checked.
+
+## Privacy
+The words and the answer sit in a draft folder (`kind.txt` = `person`), never in an address. The
+folder is deleted when the person is saved, else after 24 hours (`DraftCleanup`). The photo is
+deleted right after reading, on success and on failure.
+The model is told not to write down names, birth dates or doctors from a card.
+
+## Limits
+Other languages are only read by Claude. Fine settings (small amounts, uncertain foods) are left to the
+person page. Not in the native app yet.

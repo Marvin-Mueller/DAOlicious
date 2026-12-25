@@ -73,6 +73,9 @@ public sealed class GlossaryTests
         ("People.Nutrition.NutriScore", "Score"),
         ("Score.Nutri.Hidden", "Score"),
         ("Area.Nutrition.Hint", "Score"),
+        // The card a doctor hands out, not the app's own card for restaurants.
+        ("People.Words.Photo", "Allergiepass"),
+        ("Privacy.Legal.Health", "Allergiepass"),
     ];
 
     /// <summary>The German files: the full one and the Swiss overrides.</summary>

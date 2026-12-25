@@ -1,0 +1,6 @@
+/* What the app understood about a person (docs/features/person-in-own-words.md): the review page. */
+.person-words__check { display: flex; align-items: center; gap: var(--space-1); font: var(--type-footnote); font-weight: var(--weight-strong); }
+.person-words__check .icon { width: 1rem; height: 1rem; flex: none; }
+.person-words__open { display: grid; gap: var(--space-3); }
+.person-words__open h2, .person-words__open .hint { margin: 0; }
+.person-words__open .row__body { overflow-wrap: anywhere; }
