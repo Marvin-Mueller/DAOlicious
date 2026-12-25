@@ -122,7 +122,7 @@
         }
         let item = catches.find(c => c.code === code);
         if (item) { open = item; show(); return; }
-        item = { code, title: code, answer: null };
+        item = { code, title: code, answer: null, scout };
         catches.push(item);
         open = item;
         try {
@@ -228,7 +228,10 @@
         const shot = await still();
         if (!shot) return;
         offline(false);
-        if (walk) { enqueue(walk, 'photos', { files: shot.file }, shot.thumb); return; }
+        if (walk) {
+            if (!walk.full) { window.dao.filmFlash?.(video()); enqueue(walk, 'photos', { files: shot.file }, shot.thumb); }
+            return;
+        }
         // Recognising takes a moment. In front of a fridge the person need not wait for it.
         if (!catches.length) {
             scout = newWalk(null);
@@ -259,7 +262,9 @@
         if (!(e.target instanceof Element) || !e.target.closest('[data-scan-shutter]') || !keep()) return;
         e.preventDefault();
         e.stopImmediatePropagation();
-        void takePhoto();
+        // No further still fits: the round button now shows a tick and leads to the check.
+        if (walk?.full) part('check').click();
+        else void takePhoto();
     }, true);
 
     // ---- Walking along the shelves -------------------------------------------------------
@@ -335,17 +340,21 @@
                 if (response.status >= 500 || response.status === 429) throw new Error(String(response.status));
                 // Refused for good: sending it again changes nothing.
                 mine.queue.shift();
-                frame.state = path === 'codes' ? 'read' : 'sent';
+                frame.state = !response.ok ? 'refused' : path === 'codes' ? 'read' : 'sent';
                 failed = 0;
                 mine.offline = false;
-                if (!response.ok) continue;
+                if (!response.ok) { tell(mine); continue; }
                 const state = await response.json();
+                if (state.refused) frame.state = 'refused';
                 if (state.phase === 'gone') {
                     mine.queue = [];
                     if (walk === mine && owner === keep()) leave(`/scan/${mine.id}`);
                     break;
                 }
-                if (state.full) mine.queue = mine.queue.filter(c => c.path !== 'photos');
+                if (state.full) {
+                    mine.queue.filter(c => c.path === 'photos').forEach(c => { c.frame.state = 'refused'; });
+                    mine.queue = mine.queue.filter(c => c.path !== 'photos');
+                }
                 if (walk === mine) count(state);
             } catch {
                 mine.offline = true;
@@ -394,7 +403,10 @@
                     mine.last = now.gray;
                     mine.lastAt = performance.now();
                     const shot = await still();
-                    if (shot && here()) enqueue(mine, 'photos', { files: shot.file }, shot.thumb);
+                    if (shot && here()) {
+                        window.dao.filmFlash?.(video());
+                        enqueue(mine, 'photos', { files: shot.file }, shot.thumb);
+                    }
                 }
             }
             if (round % 6 === 5 && walk === mine && here()) {
@@ -415,6 +427,9 @@
         if (item.thumb) walk.film.unshift({ thumb: item.thumb, state: 'sent' });
         open = null;
         drop(item);
+        // Read while the first photo was still being recognised: they belong to the walk.
+        const early = begun ? catches.filter(c => c.code && c.scout === walk) : [];
+        early.forEach(c => { drop(c); enqueue(walk, 'codes', { code: c.code }); });
         show();
         count(state);
         offline(false);

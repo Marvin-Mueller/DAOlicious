@@ -111,9 +111,24 @@ public sealed class StockList(IProductQuery products, PantryStore pantry, OwnEnt
     public IEnumerable<ProductReadModel> ProductsOf(string id, DraftStore drafts)
     {
         ArgumentNullException.ThrowIfNull(drafts);
-        return drafts.StockCodes(id)
-            .Select(products.Find)
-            .OfType<ProductReadModel>()
-            .Where(static p => p.Name.Length > 0 && p.State != ProductState.NotFound);
+        return drafts.StockCodes(id).Select(Named).OfType<ProductReadModel>();
     }
+
+    /// <summary>The walk's barcodes nobody can name (yet): not found, or not looked up.</summary>
+    public IReadOnlyList<string> UnknownCodes(string id, DraftStore drafts)
+    {
+        ArgumentNullException.ThrowIfNull(drafts);
+        return [.. drafts.StockCodes(id).Where(c => Named(c) is null)];
+    }
+
+    /// <summary>True while one of the walk's barcodes waits for its product.</summary>
+    public bool IsLookingUp(string id, DraftStore drafts, IImportJobScheduler jobs)
+    {
+        ArgumentNullException.ThrowIfNull(jobs);
+        return UnknownCodes(id, drafts) is { Count: > 0 } codes
+            && jobs.Recent(int.MaxValue).Any(j => j is { Kind: ImportJobKind.Product, IsFinished: false, Barcode: { } code } && codes.Contains(code));
+    }
+
+    private ProductReadModel? Named(string barcode) =>
+        products.Find(barcode) is { Name.Length: > 0, State: not ProductState.NotFound } product ? product : null;
 }

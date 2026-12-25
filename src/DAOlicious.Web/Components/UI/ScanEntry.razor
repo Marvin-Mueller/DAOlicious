@@ -11,7 +11,7 @@
             <ScanCamera Label="@T["Recognise.Camera"]" Hint="@CameraHint" Class="scan-view--any">
                 @if (Reading.Enabled)
                 {
-                    <button type="button" class="scan-view__shutter" data-scan-shutter aria-label="@T["Recognise.Shutter"]"></button>
+                    <button type="button" class="scan-view__shutter" data-scan-shutter aria-label="@T["Recognise.Shutter"]"><Icon Name="check" /></button>
                 }
             </ScanCamera>
             @if (!Recipe)

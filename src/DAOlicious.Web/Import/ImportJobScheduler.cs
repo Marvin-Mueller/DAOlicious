@@ -321,13 +321,14 @@ public sealed partial class ImportJobScheduler : IImportJobScheduler
     {
         ImportJob job;
         var household = householdId is Household.HouseholdRegistry.HomeId ? null : householdId;
-        var isRefresh = kind == ImportJobKind.Homemade && ingredient is null;
+        // A running one may have looked already, so it misses what came after: the new links, the new photo.
+        var looksAgain = kind == ImportJobKind.TakeStock || (kind == ImportJobKind.Homemade && ingredient is null);
         lock (_gate)
         {
             PruneLocked();
 
             var existing = _jobs.Values.FirstOrDefault(j =>
-                !j.IsFinished && !(isRefresh && j.State == ImportJobState.Running) && j.Kind == kind && string.Equals(j.Url, url, StringComparison.Ordinal)
+                !j.IsFinished && !(looksAgain && j.State == ImportJobState.Running) && j.Kind == kind && string.Equals(j.Url, url, StringComparison.Ordinal)
                 && string.Equals(j.DraftId, draftId, StringComparison.Ordinal)
                 && string.Equals(j.Barcode, barcode, StringComparison.Ordinal)
                 && string.Equals(j.HouseholdId, household, StringComparison.Ordinal)

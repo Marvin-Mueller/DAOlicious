@@ -14,7 +14,7 @@
                 <li class="scan-film__frame" data-state="@(i < _photos - _unread ? "read" : "sent")"><Icon Name="image" /><span class="scan-film__state"><Icon Name="cloud-off" /><Icon Name="check" /></span></li>
             }
         </ol>
-        <p class="visually-hidden" role="status">@T.Plural("Stock.Left", Math.Max(_unread, 1)) @T["Stock.Close"]</p>
+        <p class="visually-hidden" role="status">@(_unread > 0 ? T.Plural("Stock.Left", _unread) : T["Stock.Working"]) @T["Stock.Close"]</p>
     </div>
     @if (_new.Count > 0)
     {
@@ -37,11 +37,11 @@ else
             <button type="submit" name="again" value="1" class="btn btn--secondary btn--block">@T["Stock.Again"]</button>
         </form>
     }
-    @if (_new.Count == 0)
+    @if (_new.Count == 0 && (_atHome > 0 || _unknown.Count == 0))
     {
         <p>@(_atHome > 0 ? T["Stock.AllHome"] : T["Stock.Nothing"])</p>
     }
-    else
+    else if (_new.Count > 0)
     {
         <form method="post" action="@ScanKeepEndpoints.TakeHref(ScanId)" data-enhance class="stock-check">
             <AntiforgeryToken />
@@ -69,6 +69,20 @@ else
             <p class="hint">@T.Plural("Stock.AtHome", _atHome)</p>
         }
     }
+    @if (_unknown.Count > 0)
+    {
+        @* Looked up again with a tap, and its label can be photographed there; the walk waits meanwhile. *@
+        <form method="post" action="@ProductEndpoints.Path" data-enhance class="stock-check__group">
+            <AntiforgeryToken />
+            <p class="scan-form__label">@T["Scan.NotFound"]</p>
+            @foreach (var barcode in _unknown)
+            {
+                <button type="submit" name="code" value="@barcode" class="scan-keep__row">
+                    <Icon Name="barcode" /><span class="scan-keep__name">@barcode</span><Icon Name="chevron-right" />
+                </button>
+            }
+        </form>
+    }
     <a href="@ScanEndpoints.GoOnHref(ScanId)" class="btn btn--secondary btn--block"><Icon Name="scan" />@T["Stock.GoOn"]</a>
     <p class="scan-origin"><a href="@ScanEndpoints.ChooseHref(ScanId)">@T["Recognise.Wrong"]</a></p>
 }
@@ -82,6 +96,7 @@ else
     private int _photos;
     private int _atHome;
     private IReadOnlyList<StockLine> _new = [];
+    private IReadOnlyList<string> _unknown = [];
 
     private IEnumerable<(string Title, IReadOnlyList<StockLine> Lines)> Groups
     {
@@ -103,7 +118,8 @@ else
 
     protected override void OnParametersSet()
     {
-        _busy = ScanKeepEndpoints.IsBusy(ScanId, Drafts, Jobs);
+        _busy = ScanKeepEndpoints.IsBusy(ScanId, Drafts, Jobs, Stock);
+        _unknown = Stock.UnknownCodes(ScanId, Drafts);
         _unread = Drafts.StockUnread(ScanId);
         _photos = Drafts.StockPhotos(ScanId);
         var lines = Stock.Of(ScanId, Drafts);

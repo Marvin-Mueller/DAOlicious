@@ -76,7 +76,7 @@ public sealed partial class DraftStore
             return StockAdd.Gone;
         }
 
-        if (StockPhotos(id) >= MaxStockPhotos || !CountToday(ScanLog, MaxScansPerDay))
+        if (IsStockFull(id) || !CountToday(ScanLog, MaxScansPerDay))
         {
             return StockAdd.Full;
         }
@@ -146,6 +146,9 @@ public sealed partial class DraftStore
     /// <summary>How many photos the walk has, the read and deleted ones included.</summary>
     public int StockPhotos(string id) =>
         (ReadStock(id)?.Read ?? []).Union(ScanPhotos(id).Select(static p => Path.GetFileName(p)), StringComparer.Ordinal).Count();
+
+    /// <summary>True when no further photo is taken: the walk or the household's day has as many as it may.</summary>
+    public bool IsStockFull(string id) => StockPhotos(id) >= MaxStockPhotos || LoggedToday(ScanLog) >= MaxScansPerDay;
 
     /// <summary>How many photos of the walk are not read yet.</summary>
     public int StockUnread(string id) =>

@@ -55,7 +55,7 @@
         _recent = [.. Jobs.Recent(50).Where(j => j.Kind switch
         {
             ImportJobKind.ExtractReceipt or ImportJobKind.DesignMenu or ImportJobKind.Discover or ImportJobKind.Recognise or ImportJobKind.ExtractList
-                or ImportJobKind.HostList or ImportJobKind.ExtractLabel or ImportJobKind.SaveLabel => false,
+                or ImportJobKind.HostList or ImportJobKind.ExtractLabel or ImportJobKind.SaveLabel or ImportJobKind.TakeStock => false,
             // Without an ingredient it only follows a save: nobody asked for it.
             ImportJobKind.Homemade when j.Ingredient is null => false,
             ImportJobKind.Reevaluate => j.Progress is not null,

@@ -25,7 +25,9 @@ public static class ScanKeepEndpoints
     /// <param name="Foods">Foods found on a walk so far.</param>
     /// <param name="Full">No further photo is taken.</param>
     /// <param name="Unread">Photos of the walk that are still to be read.</param>
-    internal sealed record State(string Phase, string Title, string? Href, IReadOnlyList<string>? Foods = null, bool Full = false, int Unread = 0);
+    /// <param name="Refused">The photo just sent was not taken.</param>
+    internal sealed record State(
+        string Phase, string Title, string? Href, IReadOnlyList<string>? Foods = null, bool Full = false, int Unread = 0, bool Refused = false);
 
     /// <summary>Address that has the walk's unread photos read again.</summary>
     public static string AgainHref(string id) => $"{ScanEndpoints.PageHref(id)}/again";
@@ -56,7 +58,7 @@ public static class ScanKeepEndpoints
                     ReadOn(id, tools);
                 }
 
-                return Results.Json(StateOf(id, null, tools) with { Full = added == StockAdd.Full });
+                return Results.Json(StateOf(id, null, tools) with { Refused = added == StockAdd.Full });
             }
         }).WithMetadata(new RequestSizeLimitAttribute(DraftEndpoints.MaxFileBytes + (1024 * 1024)));
 
@@ -75,7 +77,7 @@ public static class ScanKeepEndpoints
 
         _ = app.MapPost(ScanEndpoints.Path + "/{id}/again", (string id, [FromForm] string? again, [AsParameters] Tools tools) =>
         {
-            if (again is not null && tools.Drafts.IsStock(id) && tools.Drafts.StockUnread(id) > 0 && !IsBusy(id, tools.Drafts, tools.Jobs))
+            if (again is not null && tools.Drafts.IsStock(id) && tools.Drafts.StockUnread(id) > 0 && !IsBusy(id, tools.Drafts, tools.Jobs, tools.Stock))
             {
                 ReadOn(id, tools);
             }
@@ -86,7 +88,8 @@ public static class ScanKeepEndpoints
         _ = app.MapPost(ScanEndpoints.Path + "/{id}/stock", (string id, IFormCollection form, [AsParameters] Tools tools,
             PantryStore pantry, AudienceResolver audiences) =>
         {
-            if (!tools.Drafts.IsStock(id))
+            // What is still being read or looked up would go with the walk.
+            if (!tools.Drafts.IsStock(id) || IsBusy(id, tools.Drafts, tools.Jobs, tools.Stock))
             {
                 return Results.LocalRedirect(ScanEndpoints.PageHref(id));
             }
@@ -136,7 +139,7 @@ public static class ScanKeepEndpoints
         };
         return phase == ScanPhase.Stock
             ? new State(name, title, href, [.. tools.Stock.Of(id, tools.Drafts).Select(static l => l.Text)],
-                tools.Drafts.StockPhotos(id) >= DraftStore.MaxStockPhotos, tools.Drafts.StockUnread(id))
+                tools.Drafts.IsStockFull(id), tools.Drafts.StockUnread(id))
             : new State(name, title, href);
     }
 
@@ -144,12 +147,13 @@ public static class ScanKeepEndpoints
     private static string? RecipeTitle(string id, DraftStore drafts) =>
         drafts.ScanTargetOf(id) is { } target && drafts.Read(target.DraftId)?.Title is { Length: > 0 } title ? title : null;
 
-    /// <summary>True while photos of a walk are read.</summary>
-    public static bool IsBusy(string id, DraftStore drafts, IImportJobScheduler jobs)
+    /// <summary>True while photos of a walk are read or its barcodes are looked up.</summary>
+    public static bool IsBusy(string id, DraftStore drafts, IImportJobScheduler jobs, StockList stock)
     {
         ArgumentNullException.ThrowIfNull(drafts);
         ArgumentNullException.ThrowIfNull(jobs);
-        return drafts.StockJob(id) is { } last && jobs.Find(last) is { IsFinished: false };
+        ArgumentNullException.ThrowIfNull(stock);
+        return (drafts.StockJob(id) is { } last && jobs.Find(last) is { IsFinished: false }) || stock.IsLookingUp(id, drafts, jobs);
     }
 
     /// <summary>A kind's name.</summary>
