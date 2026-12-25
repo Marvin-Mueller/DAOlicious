@@ -22,20 +22,63 @@ Nightshades tortilla de patata
 Nightshades tortilla de patatas
 Nightshades tortilla espanola
 
-## deliberate: Fruit bread is made of dried fruit; without it, it is plain bread.
+## deliberate: Fruit bread and fruit rolls are made of dried fruit, some with nuts in their name; without them, they are plain bread.
 Fructans birn brot
+Fructans birn nuss brot
+Fructans birn nuss brote
+Fructans birn nussbrot
+Fructans birn nussbrote
 Fructans birnbrot
 Fructans birne brot
 Fructans birnen brot
+Fructans birnen nuss brot
+Fructans birnen nuss brote
+Fructans birnen nussbrot
+Fructans birnen nussbrote
 Fructans birnenbrot
+Fructans birnennussbrot
 Fructans birnenweggen
+Fructans birnnussbrot
 Fructans birnweggen
+Fructans christ brot
+Fructans christ brote
+Fructans christbrot
 Fructans doerrfruechtebrot
 Fructans doerrobstbrot
+Fructans frucht broetchen
+Fructans frucht broetli
 Fructans frucht brot
+Fructans frucht nuss broetchen
+Fructans frucht nuss broetli
+Fructans frucht nuss brot
+Fructans frucht nuss brote
+Fructans frucht nussbroetchen
+Fructans frucht nussbroetli
+Fructans frucht nussbrot
+Fructans frucht nussbrote
+Fructans fruchtbroetchen
+Fructans fruchtbroetli
 Fructans fruchtbrot
+Fructans fruchtnussbroetchen
+Fructans fruchtnussbroetli
+Fructans fruchtnussbrot
+Fructans fruechte broetchen
+Fructans fruechte broetli
 Fructans fruechte brot
+Fructans fruechte nuss broetchen
+Fructans fruechte nuss broetli
+Fructans fruechte nuss brot
+Fructans fruechte nuss brote
+Fructans fruechte nussbroetchen
+Fructans fruechte nussbroetli
+Fructans fruechte nussbrot
+Fructans fruechte nussbrote
+Fructans fruechtebroetchen
+Fructans fruechtebroetli
 Fructans fruechtebrot
+Fructans fruechtenussbroetchen
+Fructans fruechtenussbroetli
+Fructans fruechtenussbrot
 Fructans hutzel brot
 Fructans hutzelbrot
 Fructans hutzenbrot
@@ -45,21 +88,82 @@ Fructans kletzenbrot
 Fructans kloetzenbrot
 Fructans klotzenbrot
 Fructans obstbrot
+Fructans oster brot
+Fructans oster brote
+Fructans osterbrot
 Fructans schnitzbrot
+Fructans trockenfruechte broetchen
+Fructans trockenfruechte broetli
+Fructans trockenfruechte nuss broetchen
+Fructans trockenfruechte nuss broetli
+Fructans trockenfruechte nuss brot
+Fructans trockenfruechte nuss brote
+Fructans trockenfruechte nussbroetchen
+Fructans trockenfruechte nussbroetli
+Fructans trockenfruechte nussbrot
+Fructans trockenfruechte nussbrote
+Fructans trockenfruechtebroetchen
+Fructans trockenfruechtebroetli
 Fructans trockenfruechtebrot
+Fructans trockenfruechtenussbroetchen
+Fructans trockenfruechtenussbroetli
+Fructans trockenfruechtenussbrot
+Fructans weihnachts brot
+Fructans weihnachts brote
+Fructans weihnachtsbrot
 Fructose birn brot
+Fructose birn nuss brot
+Fructose birn nuss brote
+Fructose birn nussbrot
+Fructose birn nussbrote
 Fructose birnbrot
 Fructose birne brot
 Fructose birnen brot
+Fructose birnen nuss brot
+Fructose birnen nuss brote
+Fructose birnen nussbrot
+Fructose birnen nussbrote
 Fructose birnenbrot
+Fructose birnennussbrot
 Fructose birnenweggen
+Fructose birnnussbrot
 Fructose birnweggen
 Fructose doerrfruechtebrot
 Fructose doerrobstbrot
+Fructose frucht broetchen
+Fructose frucht broetli
 Fructose frucht brot
+Fructose frucht nuss broetchen
+Fructose frucht nuss broetli
+Fructose frucht nuss brot
+Fructose frucht nuss brote
+Fructose frucht nussbroetchen
+Fructose frucht nussbroetli
+Fructose frucht nussbrot
+Fructose frucht nussbrote
+Fructose fruchtbroetchen
+Fructose fruchtbroetli
 Fructose fruchtbrot
+Fructose fruchtnussbroetchen
+Fructose fruchtnussbroetli
+Fructose fruchtnussbrot
+Fructose fruechte broetchen
+Fructose fruechte broetli
 Fructose fruechte brot
+Fructose fruechte nuss broetchen
+Fructose fruechte nuss broetli
+Fructose fruechte nuss brot
+Fructose fruechte nuss brote
+Fructose fruechte nussbroetchen
+Fructose fruechte nussbroetli
+Fructose fruechte nussbrot
+Fructose fruechte nussbrote
+Fructose fruechtebroetchen
+Fructose fruechtebroetli
 Fructose fruechtebrot
+Fructose fruechtenussbroetchen
+Fructose fruechtenussbroetli
+Fructose fruechtenussbrot
 Fructose hutzel brot
 Fructose hutzelbrot
 Fructose hutzenbrot
@@ -70,20 +174,128 @@ Fructose kloetzenbrot
 Fructose klotzenbrot
 Fructose obstbrot
 Fructose schnitzbrot
+Fructose trockenfruechte broetchen
+Fructose trockenfruechte broetli
+Fructose trockenfruechte nuss broetchen
+Fructose trockenfruechte nuss broetli
+Fructose trockenfruechte nuss brot
+Fructose trockenfruechte nuss brote
+Fructose trockenfruechte nussbroetchen
+Fructose trockenfruechte nussbroetli
+Fructose trockenfruechte nussbrot
+Fructose trockenfruechte nussbrote
+Fructose trockenfruechtebroetchen
+Fructose trockenfruechtebroetli
 Fructose trockenfruechtebrot
+Fructose trockenfruechtenussbroetchen
+Fructose trockenfruechtenussbroetli
+Fructose trockenfruechtenussbrot
+LtpFoods birn nuss brot
+LtpFoods birn nuss brote
+LtpFoods birn nussbrot
+LtpFoods birn nussbrote
+LtpFoods birnen nuss brot
+LtpFoods birnen nuss brote
+LtpFoods birnen nussbrot
+LtpFoods birnen nussbrote
+LtpFoods birnennussbrot
+LtpFoods birnnussbrot
+Nickel birn nuss brot
+Nickel birn nuss brote
+Nickel birn nussbrot
+Nickel birn nussbrote
+Nickel birnen nuss brot
+Nickel birnen nuss brote
+Nickel birnen nussbrot
+Nickel birnen nussbrote
+Nickel birnennussbrot
+Nickel birnnussbrot
+Nickel frucht nuss broetchen
+Nickel frucht nuss broetli
+Nickel frucht nuss brot
+Nickel frucht nuss brote
+Nickel frucht nussbroetchen
+Nickel frucht nussbroetli
+Nickel frucht nussbrot
+Nickel frucht nussbrote
+Nickel fruchtnussbroetchen
+Nickel fruchtnussbroetli
+Nickel fruchtnussbrot
+Nickel fruechte nuss broetchen
+Nickel fruechte nuss broetli
+Nickel fruechte nuss brot
+Nickel fruechte nuss brote
+Nickel fruechte nussbroetchen
+Nickel fruechte nussbroetli
+Nickel fruechte nussbrot
+Nickel fruechte nussbrote
+Nickel fruechtenussbroetchen
+Nickel fruechtenussbroetli
+Nickel fruechtenussbrot
+Nickel trockenfruechte nuss broetchen
+Nickel trockenfruechte nuss broetli
+Nickel trockenfruechte nuss brot
+Nickel trockenfruechte nuss brote
+Nickel trockenfruechte nussbroetchen
+Nickel trockenfruechte nussbroetli
+Nickel trockenfruechte nussbrot
+Nickel trockenfruechte nussbrote
+Nickel trockenfruechtenussbroetchen
+Nickel trockenfruechtenussbroetli
+Nickel trockenfruechtenussbrot
 Sorbitol birn brot
+Sorbitol birn nuss brot
+Sorbitol birn nuss brote
+Sorbitol birn nussbrot
+Sorbitol birn nussbrote
 Sorbitol birnbrot
 Sorbitol birne brot
 Sorbitol birnen brot
+Sorbitol birnen nuss brot
+Sorbitol birnen nuss brote
+Sorbitol birnen nussbrot
+Sorbitol birnen nussbrote
 Sorbitol birnenbrot
+Sorbitol birnennussbrot
 Sorbitol birnenweggen
+Sorbitol birnnussbrot
 Sorbitol birnweggen
 Sorbitol doerrfruechtebrot
 Sorbitol doerrobstbrot
+Sorbitol frucht broetchen
+Sorbitol frucht broetli
 Sorbitol frucht brot
+Sorbitol frucht nuss broetchen
+Sorbitol frucht nuss broetli
+Sorbitol frucht nuss brot
+Sorbitol frucht nuss brote
+Sorbitol frucht nussbroetchen
+Sorbitol frucht nussbroetli
+Sorbitol frucht nussbrot
+Sorbitol frucht nussbrote
+Sorbitol fruchtbroetchen
+Sorbitol fruchtbroetli
 Sorbitol fruchtbrot
+Sorbitol fruchtnussbroetchen
+Sorbitol fruchtnussbroetli
+Sorbitol fruchtnussbrot
+Sorbitol fruechte broetchen
+Sorbitol fruechte broetli
 Sorbitol fruechte brot
+Sorbitol fruechte nuss broetchen
+Sorbitol fruechte nuss broetli
+Sorbitol fruechte nuss brot
+Sorbitol fruechte nuss brote
+Sorbitol fruechte nussbroetchen
+Sorbitol fruechte nussbroetli
+Sorbitol fruechte nussbrot
+Sorbitol fruechte nussbrote
+Sorbitol fruechtebroetchen
+Sorbitol fruechtebroetli
 Sorbitol fruechtebrot
+Sorbitol fruechtenussbroetchen
+Sorbitol fruechtenussbroetli
+Sorbitol fruechtenussbrot
 Sorbitol hutzel brot
 Sorbitol hutzelbrot
 Sorbitol hutzenbrot
@@ -94,7 +306,71 @@ Sorbitol kloetzenbrot
 Sorbitol klotzenbrot
 Sorbitol obstbrot
 Sorbitol schnitzbrot
+Sorbitol trockenfruechte broetchen
+Sorbitol trockenfruechte broetli
+Sorbitol trockenfruechte nuss broetchen
+Sorbitol trockenfruechte nuss broetli
+Sorbitol trockenfruechte nuss brot
+Sorbitol trockenfruechte nuss brote
+Sorbitol trockenfruechte nussbroetchen
+Sorbitol trockenfruechte nussbroetli
+Sorbitol trockenfruechte nussbrot
+Sorbitol trockenfruechte nussbrote
+Sorbitol trockenfruechtebroetchen
+Sorbitol trockenfruechtebroetli
 Sorbitol trockenfruechtebrot
+Sorbitol trockenfruechtenussbroetchen
+Sorbitol trockenfruechtenussbroetli
+Sorbitol trockenfruechtenussbrot
+TreeNuts birn nuss brot
+TreeNuts birn nuss brote
+TreeNuts birn nussbrot
+TreeNuts birn nussbrote
+TreeNuts birnen nuss brot
+TreeNuts birnen nuss brote
+TreeNuts birnen nussbrot
+TreeNuts birnen nussbrote
+TreeNuts birnennussbrot
+TreeNuts birnnussbrot
+TreeNuts frucht nuss broetchen
+TreeNuts frucht nuss broetli
+TreeNuts frucht nuss brot
+TreeNuts frucht nuss brote
+TreeNuts frucht nussbroetchen
+TreeNuts frucht nussbroetli
+TreeNuts frucht nussbrot
+TreeNuts frucht nussbrote
+TreeNuts fruchtnussbroetchen
+TreeNuts fruchtnussbroetli
+TreeNuts fruchtnussbrot
+TreeNuts fruechte nuss broetchen
+TreeNuts fruechte nuss broetli
+TreeNuts fruechte nuss brot
+TreeNuts fruechte nuss brote
+TreeNuts fruechte nussbroetchen
+TreeNuts fruechte nussbroetli
+TreeNuts fruechte nussbrot
+TreeNuts fruechte nussbrote
+TreeNuts fruechtenussbroetchen
+TreeNuts fruechtenussbroetli
+TreeNuts fruechtenussbrot
+TreeNuts trockenfruechte nuss broetchen
+TreeNuts trockenfruechte nuss broetli
+TreeNuts trockenfruechte nuss brot
+TreeNuts trockenfruechte nuss brote
+TreeNuts trockenfruechte nussbroetchen
+TreeNuts trockenfruechte nussbroetli
+TreeNuts trockenfruechte nussbrot
+TreeNuts trockenfruechte nussbrote
+TreeNuts trockenfruechtenussbroetchen
+TreeNuts trockenfruechtenussbroetli
+TreeNuts trockenfruechtenussbrot
+
+## deliberate: A spread of fruit and nuts is made of them; a seed butter has nickel too.
+Nickel birnennussbrotaufstrich
+Nickel fruchtnussbrotaufstrich
+Nickel fruechtenussbrotaufstrich
+Nickel trockenfruechtenussbrotaufstrich
 
 ## deliberate: The fish, shellfish or mollusc is the dish itself; a recipe without it is another recipe.
 Crustaceans butterkrebs

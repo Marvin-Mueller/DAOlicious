@@ -43,7 +43,7 @@
         <div class="list today-places">
             @if (_person is not null)
             {
-                <SettingsRow Href="@DiaryEndpoints.PagePath" Icon="notebook" Title="@T["Nav.Diary"]" Meta="@Meals" Tour="nav-diary" />
+                <SettingsRow Href="@DiaryEndpoints.PagePath" Icon="notebook" Title="@T["Nav.Diary"]" Meta="@Meals" MetaCount="meals" Tour="nav-diary" />
             }
             @if (_areas.Shows(FeatureArea.EatingOut))
             {
