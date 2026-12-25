@@ -84,4 +84,10 @@ public interface IRecipeQuery
     /// ("Unsere Gemüsebouillon" for Gemüsebouillon, <see cref="HomemadeTitles.Names"/>).
     /// </summary>
     IReadOnlyList<string> RecipesNamed(string ingredient) => [];
+
+    /// <summary>
+    /// The names of the household's ingredients in every other language, by canonical name (an empty
+    /// list when none is known): from the flags and from the lines translated at import. Finds a word typed in one of these languages.
+    /// </summary>
+    IReadOnlyDictionary<string, IReadOnlyList<string>> TranslatedIngredients() => new Dictionary<string, IReadOnlyList<string>>();
 }

@@ -99,6 +99,21 @@ public sealed partial class SqliteRecipeQuery
         return icons;
     }
 
+    /// <inheritdoc/>
+    public IReadOnlyDictionary<string, IReadOnlyList<string>> TranslatedIngredients()
+    {
+        using var conn = OpenConnection();
+        var lines = RecipeTranslations.ReadLines(conn);
+        return HouseholdRows()
+            .SelectMany(r => r.Ingredients
+                .SelectMany((line, i) => lines[r.Id].Where(l => l.Count == r.Ingredients.Length).Select(l => (line.CanonicalName, Name: l[i].Item))
+                    .Prepend((line.CanonicalName, Name: "")))
+                .Concat(r.Flags.SelectMany(f => (f.DisplayNames?.Values ?? []).Select(name => (CanonicalName: f.CanonicalName ?? "", Name: name)))))
+            .Where(n => n.CanonicalName.Length > 0)
+            .GroupBy(n => n.CanonicalName, StringComparer.OrdinalIgnoreCase)
+            .ToDictionary(g => g.Key, g => (IReadOnlyList<string>)[.. g.Select(n => n.Name).Where(n => n.Length > 0).Distinct(StringComparer.OrdinalIgnoreCase)], StringComparer.OrdinalIgnoreCase);
+    }
+
     private static Dictionary<string, string> ReadDepartments(Microsoft.Data.Sqlite.SqliteConnection conn)
     {
         using var cmd = conn.CreateCommand();
