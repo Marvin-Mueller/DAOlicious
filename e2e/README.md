@@ -13,12 +13,13 @@ From the repo root, after `dotnet build` and with the ingest set up (`ingest/.ve
 [ingest/README.md](../ingest/README.md)):
 
 ```bash
-scripts/e2e.sh                         # seeds two demo databases, starts the app, runs everything
+scripts/e2e.sh                         # seeds the demo databases, starts the app, runs everything
 scripts/e2e.sh tests/diary.spec.ts     # arguments go to Playwright
 ```
 
 `scripts/e2e.sh` installs `node_modules` on the first run and starts the demo household on port 5241 and a second, untouched one on
-5242. In Claude cloud sessions the preinstalled Chromium is used; in CI the runner's Chrome.
+5242. A brand-new household that is still settling in runs on 5244, for `settling-in.spec.ts` only.
+In Claude cloud sessions the preinstalled Chromium is used; in CI the runner's Chrome.
 
 ## How the specs are split
 

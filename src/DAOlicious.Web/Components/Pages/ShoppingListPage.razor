@@ -11,6 +11,7 @@
 @inject ShoppingProductStore Products
 @inject AudienceResolver Audiences
 @inject TimeProvider Time
+@inject FeatureAreaStore Areas
 
 <PageTitle>@T["Page.Title", T["Shopping.Title"]]</PageTitle>
 
@@ -39,6 +40,10 @@
                         <li>
                             <button type="button" class="more-row" popovertarget="share" data-more-then data-tour="shop-share"><Icon Name="share" /><span>@T["Shopping.Share"]</span></button>
                         </li>
+                    }
+                    @if (!Areas.Get().Shows(SettlingPart.Pantry))
+                    {
+                        <li><a href="@PantryEndpoints.PagePath" class="more-row" data-more-close><Icon Name="home" /><span>@T["Pantry.Title"]</span></a></li>
                     }
                     <li><a href="@MarketEndpoints.PagePath" class="more-row" data-more-close><Icon Name="locate" /><span>@T["Markets.Title"]</span></a></li>
                 </ul>
@@ -284,7 +289,7 @@ else
         </form>
     };
 
-    // The sheet behind the market card and the trip card; without any market a link to choose some.
+    // The sheet behind the market card and the trip card.
     private RenderFragment MarketsSection() => __builder =>
     {
         <TripMarkets Markets="_markets" Chosen="_trip" Last="@_lastMarket" Notes="_marketNotes" ShowHints="_hasSubstitutes" Suggested="_suggested.Count > 0" OnTrip="@([.. _tripMarkets.Select(m => m.Id)])" />

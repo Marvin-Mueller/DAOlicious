@@ -117,6 +117,8 @@ public sealed partial class DiaryEndpointTests : IDisposable
             Nutrition: new StoredNutrition(1m, [new StoredNutritionLine(0, 400m, new Nutrients(800m, 20m, 4m, 120m, 8m, 10m, 30m, 1.2m))], [], [])));
         _factory = new DiaryFactory(_dir, _query);
         _client = _factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
+        // A new household's diary and nutrition would still wait (ADR 0099).
+        _factory.Services.GetRequiredService<HouseholdRegistry>().Home.Areas.ShowEverything();
     }
 
     /// <inheritdoc/>

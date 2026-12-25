@@ -573,6 +573,7 @@
         remember();
         quiet = true;
         catchingUp = true;
+        document.cookie = 'dao-refresh=1; path=/; max-age=5; samesite=lax'; // nothing new joins now (UseSettlingIn)
         keptNotice ??= document.querySelector('.notice--toast.notice--client');
         Blazor.navigateTo(path, { replaceHistoryEntry: true });
     };

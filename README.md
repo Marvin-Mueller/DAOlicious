@@ -163,7 +163,8 @@ and that is often lacking in histamine intolerance, where the project started.
   view, data export and restore.
 - **Only what you use.** Switch off the areas your household does not need (week plan,
   shopping, costs, eating out, diary, nutrition): they leave the tabs, the recipe page and
-  the news, their data stays. Rating and substitutes are always on.
+  the news, their data stays. Rating and substitutes are always on. A new household starts
+  with the essentials and the rest joins by and by, or all at once with one tap.
 
 > **No medical advice.** "Suits" means tolerable according to the underlying food
 > lists. Individual thresholds differ: test what works for you.

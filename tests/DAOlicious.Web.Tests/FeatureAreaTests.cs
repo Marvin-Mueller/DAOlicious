@@ -150,22 +150,36 @@ public sealed class FeatureAreaTests : IDisposable
     }
 
     [Fact]
-    public async Task FirstSetup_SavesTheAreasWithThePerson()
+    public async Task FirstSetup_AsksForNoAreas()
     {
-        Assert.Contains("name=\"area\" value=\"Diary\"", await Get("/"), StringComparison.Ordinal);
+        Assert.DoesNotContain("name=\"area\"", await Get("/"), StringComparison.Ordinal);
 
-        using var resp = await Post("/setup", [new("name", "Kim"), new("areas", "1"), new("area", "WeekPlan"), new("returnUrl", "/")]);
+        using var resp = await Post("/setup", [new("name", "Kim"), new("returnUrl", "/")]);
 
         Assert.Equal("Kim", Assert.Single(_people.GetAll()).Name);
-        Assert.Equal([FeatureArea.WeekPlan], Store.Get().Shown);
+        Assert.False(Store.Get().Chosen);
     }
 
     [Fact]
-    public async Task FirstSetup_WithoutTheAreaSwitches_KeepsEveryArea()
+    public async Task SettlingIn_ShowsTheCore_AndOneTapShowsEverything()
     {
-        using var resp = await Post("/setup", [new("name", "Kim"), new("returnUrl", "/")]);
+        var settling = new FeatureAreaStore(new HouseholdFolder(_dir)) { IsNew = () => true, Today = () => new(2026, 1, 5) };
+        settling.Advance();
 
-        Assert.False(Store.Get().Chosen);
+        var html = await Get("/");
+        Assert.Contains("data-tour=\"nav-shopping\"", html, StringComparison.Ordinal);
+        Assert.Contains("data-tour=\"nav-eating-out\"", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("data-tour=\"nav-plan\"", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("data-tour=\"nav-diary\"", html, StringComparison.Ordinal);
+        Assert.Contains("data-testid=\"show-everything\"", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("data-tour=\"shop-views\"", await Get("/shopping"), StringComparison.Ordinal);
+
+        using var resp = await Post(FeatureAreaEndpoints.AllPath, [new("returnUrl", "/")]);
+
+        Assert.Equal("/", resp.Headers.Location?.OriginalString);
+        html = await Get("/");
+        Assert.Contains("data-tour=\"nav-plan\"", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("data-testid=\"show-everything\"", html, StringComparison.Ordinal);
     }
 
     private async Task<HttpResponseMessage> Post(string path, KeyValuePair<string, string>[] fields)

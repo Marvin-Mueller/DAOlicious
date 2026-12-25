@@ -2,7 +2,8 @@
    "Lieber woanders?" on the trip card: the household's markets, open and near ones first, each
    with "Shop here". The chosen market is not repeated here. The market of the last trip comes
    first and says "again". Without favourites, the nearby markets of the chains chosen on this
-   device are suggested (MarketTrip.Suggested). Without any market, one row to choose some. *@
+   device are suggested (MarketTrip.Suggested). Without any market nothing: the first one is learnt
+   or chosen under "⋯". *@
 @if (Markets.Count > 0)
 {
     <div id="@SheetId" popover class="sheet shop-markets" role="dialog" aria-labelledby="shop-markets-heading" data-more-sheet data-tour="shop-markets">
@@ -43,13 +44,6 @@
         </ul>
         <a href="@MarketEndpoints.PagePath" class="btn btn--quiet btn--sm">@T["Markets.Choose"]<Icon Name="chevron-right" /></a>
     </div>
-}
-else
-{
-    <section class="section" aria-labelledby="shop-markets-heading" data-tour="shop-markets">
-        <h2 id="shop-markets-heading" class="visually-hidden">@T["Shopping.Trip.Title"]</h2>
-        <a href="@MarketEndpoints.PagePath" class="btn btn--quiet btn--sm">@T["Markets.Choose"]<Icon Name="chevron-right" /></a>
-    </section>
 }
 
 @code {

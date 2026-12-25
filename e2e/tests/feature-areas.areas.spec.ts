@@ -4,21 +4,18 @@ import { test, expect, expectNoHorizontalScroll, afterPost } from './fixtures';
 // whole household, so this spec runs in its own project (handy-areas) against the fresh
 // household, after the first-run specs and before the fresh specs (playwright.config.ts).
 // It leaves every area on again at the end.
-test('Areas: chosen on the first-setup card, switched in the settings, gone from tabs and recipe', async ({ page }) => {
+test('Areas: switched in the settings, gone from tabs and recipe', async ({ page }) => {
   const tabs = page.locator('nav.tabbar');
 
-  // First setup: every area is on; one chip tapped off, the diary tab is gone after saving.
+  // First setup asks for the person only; then the diary is switched off in the settings.
   await page.goto('/');
   const setup = page.locator('.setup-hint');
   await expect(setup).toBeVisible();
   await setup.locator('#setup-name').fill('Kim');
-  const diaryChip = setup.locator('label.chip', { hasText: 'Tagebuch' });
-  await expect(diaryChip.locator('input')).toBeChecked();
-  await diaryChip.click();
-  await expect(diaryChip.locator('input')).not.toBeChecked();
+  await expect(setup.locator('label.chip')).toHaveCount(0);
   await expectNoHorizontalScroll(page);
   await afterPost(page, () => setup.getByRole('button', { name: 'Los geht’s' }).click());
-  await expect(tabs.locator('[data-tour="nav-diary"]')).toHaveCount(0);
+  await expect(page.locator('[data-tour="nav-diary"]')).toBeVisible();
   await expect(tabs.locator('[data-tour="nav-plan"]')).toBeVisible();
 
   // Settings → Bereiche: a switch saves on its own; the week tab goes and stays gone.
@@ -26,6 +23,7 @@ test('Areas: chosen on the first-setup card, switched in the settings, gone from
   await page.getByRole('link', { name: /^Bereiche/ }).click();
   await expect(page).toHaveURL(/\/profile\/areas$/);
   const week = page.locator('#area-WeekPlan');
+  await afterPost(page, () => page.locator('label[for="area-Diary"]').click());
   await expect(page.locator('#area-Diary')).not.toBeChecked();
   await afterPost(page, () => page.locator('label[for="area-WeekPlan"]').click());
   await expect(tabs.locator('[data-tour="nav-plan"]')).toHaveCount(0);

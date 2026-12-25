@@ -64,6 +64,11 @@ for f in profiles.json groups.json shopping-list.json shopping-trip.json shoppin
     [ -f "$DATA_DIR/$f" ] && cp "$DATA_DIR/$f" "$BACKUP_DIR/$f.$STAMP"
     mv "$WORK/$f" "$DATA_DIR/$f"
 done
+# A bundle with people but without the areas comes from a household that sees everything. The file an
+# empty app wrote before the restore would hide parts of it (ADR 0099).
+if tar -tzf "$BUNDLE" | grep -Eq '^(\./)?profiles\.json$' && ! tar -tzf "$BUNDLE" | grep -Eq '^(\./)?feature-areas\.json$'; then
+    rm -f "$DATA_DIR/feature-areas.json"
+fi
 ls -1t "$BACKUP_DIR"/*.json.* "$BACKUP_DIR"/*.sqlite.* 2>/dev/null | tail -n +$((KEEP_BACKUPS * 10 + 1)) | xargs -r rm -f
 
 # Further households (ADR 0036, decision 9): the same files under households/<id>/, put back

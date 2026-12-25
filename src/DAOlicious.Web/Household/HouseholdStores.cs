@@ -46,8 +46,12 @@ public sealed class HouseholdStores
         var gate = folder.Gate;
         var stamp = folder.Stamp;
         var local = zone ?? TimeZoneInfo.Utc;
-        People = new ProfileStore(
-            folder.PathOf(profilesFileName), gate, () => DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(clock.GetUtcNow(), local).DateTime), stamp);
+        DateOnly Today()
+        {
+            return DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(clock.GetUtcNow(), local).DateTime);
+        }
+
+        People = new ProfileStore(folder.PathOf(profilesFileName), gate, Today, stamp);
         PersonPhotos = new PersonPhotoStore(folder);
         Voices = new RecipeVoiceStore(folder);
         Groups = new GroupStore(folder.PathOf(GroupsFileName), gate, stamp);
@@ -66,7 +70,12 @@ public sealed class HouseholdStores
         MealPlan = new MealPlanStore(folder);
         Votes = new DishVoteStore(folder);
         PlanSettings = new PlanSettingsStore(folder);
-        Areas = new FeatureAreaStore(folder);
+        Areas = new FeatureAreaStore(folder)
+        {
+            IsNew = () => HouseholdSettling.IsNew(folder),
+            Traces = () => HouseholdSettling.Traces(this),
+            Today = Today,
+        };
         Occasions = new OccasionStore(folder);
         SavedMenus = new SavedMenuStore(folder);
         MenuDesigns = new MenuDesignStore(folder);

@@ -1,0 +1,32 @@
+@using DAOlicious.Web.Household
+
+@* Ends settling in with one tap (ADR 0099): every part of the app shows from now on. The symbols
+   show how far the household is: coloured = joined, pale = still to come. *@
+<form method="post" action="@FeatureAreaEndpoints.AllPath" data-enhance class="show-everything" data-testid="show-everything">
+    <AntiforgeryToken />
+    <input type="hidden" name="returnUrl" value="@ReturnUrl" />
+    <span class="show-everything__parts" role="img" aria-label="@T["Settling.Hint"]">
+        @foreach (var (part, icon) in Parts)
+        {
+            <span class="show-everything__part @(Settling.Waits(part) ? null : "show-everything__part--in")"><Icon Name="@icon" /></span>
+        }
+    </span>
+    <button type="submit" class="btn btn--quiet btn--sm">@T["Settling.All"]</button>
+</form>
+
+@code {
+    private static readonly (SettlingPart Part, string Icon)[] Parts =
+    [
+        (SettlingPart.Diary, "notebook"),
+        (SettlingPart.WeekPlan, "calendar"),
+        (SettlingPart.Nutrition, "leaf"),
+        (SettlingPart.Budget, "receipt"),
+        (SettlingPart.Pantry, "home"),
+    ];
+
+    /// <summary>What has joined and what waits.</summary>
+    [Parameter, EditorRequired] public SettlingIn Settling { get; set; } = null!;
+
+    /// <summary>Where the tap leads back to.</summary>
+    [Parameter] public string ReturnUrl { get; set; } = "/";
+}
