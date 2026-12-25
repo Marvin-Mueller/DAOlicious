@@ -9,9 +9,8 @@ namespace DAOlicious.Knowledge;
 /// Everything else is the plain knowledge base. Ingest only, like <see cref="KnowledgeBase"/>.
 /// </summary>
 /// <param name="knowledge">The knowledge base.</param>
-/// <param name="traits">Its trait matcher, which knows which lines are generic meat.</param>
 /// <param name="species">Kinds of meat of the recipe's species (<see cref="TraitMatcher.SpeciesOfRecipe"/>).</param>
-public sealed class RecipeTitleKnowledge(KnowledgeBase knowledge, TraitMatcher traits, FoodTraits species)
+public sealed class RecipeTitleKnowledge(KnowledgeBase knowledge, FoodTraits species)
     : IIntoleranceProfileLookup, ISubstitutionLookup
 {
     /// <inheritdoc />
@@ -21,7 +20,7 @@ public sealed class RecipeTitleKnowledge(KnowledgeBase knowledge, TraitMatcher t
     public IntoleranceProfile? LookupProfile(string canonicalName, string rawText)
     {
         var profile = knowledge.LookupProfile(canonicalName, rawText);
-        if (profile is null || !traits.SettlesByTitle(canonicalName, rawText))
+        if (profile is null || !knowledge.SettlesByTitle(canonicalName, rawText))
         {
             return profile;
         }
@@ -52,7 +51,7 @@ public sealed class RecipeTitleKnowledge(KnowledgeBase knowledge, TraitMatcher t
     public IReadOnlyList<Substitution> FindAll(string canonicalName, string rawText, CookingContext context)
     {
         var all = knowledge.FindAll(canonicalName, rawText, context);
-        return !traits.SettlesByTitle(canonicalName, rawText ?? string.Empty) ? all : [.. all
+        return !knowledge.SettlesByTitle(canonicalName, rawText ?? string.Empty) ? all : [.. all
             .Select(s => s is { LabelCheck: true, Fixes: { } f } ? s with { Fixes = f with { Traits = f.Traits & ~MeatKinds.All } } : s)
             .Where(s => !s.LabelCheck || s.Fixes?.Traits is not (null or FoodTraits.None))];
     }
