@@ -97,6 +97,7 @@ one), each written by one store class in the web app with an atomic write-then-m
   [features/cooking-together.md](features/cooking-together.md)).
 - Shopping: `shopping-list.json`, `shopping-share.json`, `shopping-prices.json`,
   `receipt-aliases.json`, `shopping-aisles.json`, `shopping-products.json`,
+  `bought-products.json` (what was bought last per item and market),
   `checked-products.json` (barcodes checked last), `pantry.json`,
   `staples.json` (items always kept at home, wish 47b), `purchases.json` (what was bought when), `markets.json`,
   `market-favourites.json`, `market-notes.json`, `market-walk-orders.json`,

@@ -7,6 +7,7 @@
 @inject DAOlicious.Web.Import.IImportJobScheduler Jobs
 @inject ReceiptAliasStore Aliases
 @inject ShoppingProductStore Products
+@inject MarketWalkOrderStore WalkOrders
 @inject DAOlicious.Web.Import.DraftStore Drafts
 @* Prices from a receipt (ADR 0030): paste the receipt's text, check what was read,
    save it through the same "Note prices" form as typing by hand. The text is not kept. *@
@@ -208,7 +209,7 @@ else
         _reading = ReceiptText.Read(Text);
         (_matched, _unmatched) = ReceiptMatch.Match(_items.Select(l => l.Name), _reading.Lines, Aliases.All());
         var trip = MarketTrip.Chosen(_favourites, Store.TripMarketId());
-        _market = ReceiptCheck.Preselect(_favourites, trip, _reading.Chain);
+        _market = ReceiptCheck.Preselect(_favourites, trip, _reading.Chain, WalkOrders.TripDays());
         _date = _reading.Date is { } printed && printed <= _today ? printed : _today;
     }
 }

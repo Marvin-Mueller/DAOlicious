@@ -55,8 +55,8 @@ public static partial class ProductEndpoints
             CheckedProductStore history, TimeProvider time, ILoggerFactory logs) =>
             Results.LocalRedirect(Check(code, products, jobs, history, time, logs)));
         _ = app.MapPost(TickPath, (IFormCollection form, IProductQuery products, ShoppingListStore list, ShoppingProductStore kept,
-            MarketStore markets, TimeProvider time) =>
-            Results.LocalRedirect(Tick(form, products, list, kept, markets, time)));
+            MarketStore markets, TimeProvider time, TripLearning learning) =>
+            Results.LocalRedirect(Tick(form, products, list, kept, markets, time, learning)));
         _ = app.MapProductLabelEndpoints();
         return app;
     }
@@ -65,10 +65,10 @@ public static partial class ProductEndpoints
     /// Ticks the line <c>key</c> off for the scanned <c>code</c> and, with <c>keep=1</c>, keeps the
     /// product as the household's product for that item at the trip's market (the household's product
     /// store, with the barcode). The product name comes from the stored product, never from the
-    /// form. Returns the scan answer again, with the ticked line confirmed.
+    /// form. The trip learns from it (<see cref="TripLearning"/>). Returns the scan answer again, with the ticked line confirmed.
     /// </summary>
     public static string Tick(IFormCollection form, IProductQuery products, ShoppingListStore list, ShoppingProductStore kept,
-        MarketStore markets, TimeProvider time)
+        MarketStore markets, TimeProvider time, TripLearning learning)
     {
         ArgumentNullException.ThrowIfNull(form);
         ArgumentNullException.ThrowIfNull(products);
@@ -76,6 +76,7 @@ public static partial class ProductEndpoints
         ArgumentNullException.ThrowIfNull(kept);
         ArgumentNullException.ThrowIfNull(markets);
         ArgumentNullException.ThrowIfNull(time);
+        ArgumentNullException.ThrowIfNull(learning);
         var key = form["key"].ToString();
         if (Gtin.Normalise(form["code"].ToString()) is not { } barcode
             || products.Find(barcode) is not { } product
@@ -85,11 +86,18 @@ public static partial class ProductEndpoints
         }
 
         list.SetDone([(line.Key, true)]);
-        if (form["keep"] == "1" && product.Name.Length > 0)
+        var now = time.GetUtcNow();
+        learning.SettleMarket(products, now);
+        if (product.Name.Length > 0)
         {
             var name = ShoppingProductStore.Shorten(product.Name);
             var market = MarketTrip.Chosen(markets.Favourites(), list.TripMarketId())?.Name;
-            _ = kept.Set(line.Name, name, market, time.GetUtcNow(), barcode);
+            if (form["keep"] == "1")
+            {
+                _ = kept.Set(line.Name, name, market, now, barcode);
+            }
+
+            learning.Bought(line.Name, name, market, now, barcode);
         }
 
         return $"{ShoppingEndpoints.PagePath}?{ScanParam}={barcode}&{TickedParam}={Uri.EscapeDataString(line.Key)}";
