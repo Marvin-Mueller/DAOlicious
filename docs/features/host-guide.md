@@ -27,7 +27,7 @@ In the host's browser language, top to bottom:
 3. **What you can cook**: up to six mains, three starters and three desserts, favourites first.
    Each links to its source and lists what to change, with amount and product hint.
 4. **While cooking**: the card's questions to a restaurant, turned into advice. The tip on buying fish
-   goes when anyone eats no fish.
+   goes when anyone eats no fish at all, not for "smoked fish".
 5. **On labels in the shop**: the same block as under the card ([travel-packs.md](travel-packs.md)).
 
 ## Which dishes
@@ -39,8 +39,10 @@ the household's own lists, because the host cooks from the source and does not k
 - Recipes with a line the household makes itself are left out: the host would use the bought one.
 - No line that no list knows, nothing hot when someone likes it mild, no old rating, at most four
   changes.
-- No disliked ingredient, typed in any language of the app. A "not tolerated" word in another language
-  than German rules the dish out too: the verdict only compares the German names.
+- No ingredient that carries an own word (disliked or not tolerated) in one of its stored translations,
+  also as a part of the name ("rice" in "basmati rice"). The verdict only compares "not tolerated"
+  words with the German names, and here a dish too few does no harm. A recipe that has no stored
+  translation is only compared in German.
 - A line without a substitute says "Leave out", never "or use sparingly".
 - A problem that cannot be matched to a line is still named.
 

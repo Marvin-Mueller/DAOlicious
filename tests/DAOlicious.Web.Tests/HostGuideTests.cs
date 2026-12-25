@@ -244,6 +244,24 @@ public sealed partial class HostGuideTests : IDisposable
         Assert.NotEmpty(Dishes(robin with { Settings = robin.Settings with { NotTolerated = ["courgettes"] } }));
     }
 
+    [Theory]
+    [InlineData("rice", "basmati rice", true)]
+    [InlineData("chicken", "chicken thighs", true)]
+    [InlineData("arroz", "arroz basmati", true)]
+    [InlineData("tomatoes", "dried tomato", true)]
+    [InlineData("olive oil", "extra virgin olive oil", true)]
+    [InlineData("olive oil", "olives", false)]
+    [InlineData("rice", "licorice", false)]
+    public void Dishes_FindOwnWordsInsideATranslatedName(string word, string translated, bool found)
+    {
+        Add("dish", [Line("Zutat", "zutat")]);
+        _recipes.Items[0] = _recipes.Items[0] with { CanonicalNames = ["zutat"], TranslatedNames = [translated] };
+        var robin = new PersonProfile("p1", "Robin", new IntoleranceSettings(false, true, true));
+
+        Assert.Equal(found, Dishes(robin with { Dislikes = [word] }).Count == 0);
+        Assert.Equal(found, Dishes(robin with { Settings = robin.Settings with { NotTolerated = [word] } }).Count == 0);
+    }
+
     [Fact]
     public void Dishes_LeaveOutHotOnesForWhoLikesItMild()
     {
@@ -271,7 +289,11 @@ public sealed partial class HostGuideTests : IDisposable
     [InlineData(Diet.Omnivore, FoodTraits.None, "Fisch", false)]
     [InlineData(Diet.Omnivore, FoodTraits.None, "Fische", false)]
     [InlineData(Diet.Omnivore, FoodTraits.None, "Fisch und Meeresfrüchte", false)]
+    [InlineData(Diet.Omnivore, FoodTraits.None, "Shellfish and fish", false)]
     [InlineData(Diet.Omnivore, FoodTraits.None, "Thunfisch", true)]
+    [InlineData(Diet.Omnivore, FoodTraits.None, "geräucherter Fisch", true)]
+    [InlineData(Diet.Omnivore, FoodTraits.None, "fish sauce", true)]
+    [InlineData(Diet.Omnivore, FoodTraits.None, "Fisch aus der Dose", true)]
     public void Tips_SayNothingAboutFish_WhenSomeoneEatsNone(Diet diet, FoodTraits avoid, string? word, bool expected)
     {
         var settings = new IntoleranceSettings(false, false, true, Diet: diet, Avoid: avoid) { NotTolerated = word is null ? null : [word] };

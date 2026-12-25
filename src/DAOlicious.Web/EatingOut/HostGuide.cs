@@ -50,6 +50,11 @@ public static class HostGuide
     /// <summary>What a person may have typed for fish in general, in the languages of the app.</summary>
     private static readonly string[] Fish = ["fisch", "fish", "pescado"];
 
+    /// <summary>What separates the foods of a list typed as one word.</summary>
+    private static readonly string[] ListSeparators = [" und ", " and ", " y ", " oder ", " or ", " o ", ",", ";", "/", "&", "+"];
+
+    private static readonly char[] NameSeparators = [' ', '-', '/', ',', '(', ')'];
+
     /// <summary>A guest of a meal answered for this household alone, so no link passes that on.</summary>
     public static bool MayBeShown(PersonProfile person)
     {
@@ -83,8 +88,8 @@ public static class HostGuide
     /// <summary>
     /// Main dishes, starters and desserts everybody can eat: favourites first, then Green before
     /// Yellow. Stricter than the household's own lists, because a stranger to its rules cooks from
-    /// the source: nothing with a line no list knows, nothing disliked or too hot for someone, and nothing that only suits
-    /// because the household makes an ingredient itself or changed the text.
+    /// the source: nothing with a line no list knows, nothing disliked or too hot for someone, and
+    /// nothing that only suits because the household makes an ingredient itself or changed the text.
     /// </summary>
     /// <param name="recipes">The household's recipes.</param>
     /// <param name="extras">Favourites, own categories, deleted and cookbook recipes.</param>
@@ -99,12 +104,13 @@ public static class HostGuide
         ArgumentNullException.ThrowIfNull(people);
         ArgumentNullException.ThrowIfNull(t);
         IReadOnlyList<IntoleranceSettings> party = [.. people.Select(p => p.Settings)];
-        var refused = Words(party.Select(p => p.NotTolerated));
+        // The verdict and the taste notes find a word in another language only as a whole name.
+        var own = Words(people.SelectMany(p => new[] { p.Settings.NotTolerated, p.Dislikes }));
         var homemade = recipes.HomemadeLinks();
         var candidates = recipes.Query(new RecipeFilter(HideRed: true, Audience: party, Language: EveryLanguage))
             .Select(r => (Recipe: r, Extras: extras.GetValueOrDefault(r.Id)))
             .Where(c => c.Extras is not { DeletedAt: not null } and not { Book: not null } && IsOffered(c.Recipe)
-                && RecipeListView.Notes(c.Recipe, people).Count == 0 && !NamesUntolerated(c.Recipe, refused))
+                && RecipeListView.Notes(c.Recipe, people).Count == 0 && !NamesAny(c.Recipe, own))
             .Select(c => (c.Recipe, Favourite: c.Extras?.Favorite == true, Tags: RecipeTags.Effective(c.Recipe.Tags, c.Extras)))
             .Where(c => !c.Tags.Any(tag => NoDish.Contains(tag, StringComparer.OrdinalIgnoreCase)) || IsCourse(c.Tags))
             .OrderByDescending(c => c.Favourite)
@@ -119,16 +125,29 @@ public static class HostGuide
             .Where(c => c.Dishes.Count > 0)];
     }
 
-    /// <summary>"Fisch", "Fische" or "Fisch und Meeresfrüchte", but not one kind of fish.</summary>
+    /// <summary>
+    /// Whether an own word means fish as such: "Fische", or a list with it ("Fisch und Meeresfrüchte").
+    /// "Geräucherter Fisch" or "fish sauce" do not: that person still eats fresh fish.
+    /// </summary>
     private static bool NamesFish(string words) =>
-        words.Split([' ', ',', '/', '-'], StringSplitOptions.RemoveEmptyEntries).Any(word => Fish.Any(fish => TasteRule.Matches(word, fish)));
+        words.Split(ListSeparators, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            .Any(part => Fish.Any(fish => TasteRule.MatchesTranslated(part, fish)));
 
     /// <summary>
-    /// The verdict compares "not tolerated" words with the German names only. A word typed in another
-    /// language stands in the host's list, so no dish with that food may stand below it.
+    /// Whether one of the words stands in a translated name, alone or as a part of it ("rice" in
+    /// "basmati rice"). Wider than <see cref="TasteRule.MatchesTranslated"/>, which the household's own
+    /// lists use: here a dish too few does no harm, and a dish with a food from the host's list does.
     /// </summary>
-    private static bool NamesUntolerated(RecipeListItem recipe, IReadOnlyList<string> refused) =>
-        (recipe.TranslatedNames ?? []).Any(name => refused.Any(word => TasteRule.MatchesTranslated(word, name)));
+    private static bool NamesAny(RecipeListItem recipe, IReadOnlyList<string> words) =>
+        words.Count > 0 && (recipe.TranslatedNames ?? []).Select(Parts).Any(name => words.Any(word => HasRun(name, Parts(word))));
+
+    private static string[] Parts(string name) => name.Split(NameSeparators, StringSplitOptions.RemoveEmptyEntries);
+
+    /// <summary>Whether the parts of a word stand in the name side by side, each in singular or plural.</summary>
+    private static bool HasRun(string[] name, string[] word) =>
+        word.Length > 0 && Enumerable.Range(0, Math.Max(0, name.Length - word.Length + 1))
+            .Any(start => word.Index().All(part =>
+                TasteRule.SameWord(part.Item, name[start + part.Index]) || TasteRule.MatchesTranslated(part.Item, name[start + part.Index])));
 
     private static bool IsOffered(RecipeListItem recipe) =>
         recipe.Verdict != Verdict.Red && !recipe.Uncertain && !recipe.HasLegacyFlags && SourceOf(recipe.SourceUrl) is not null;
