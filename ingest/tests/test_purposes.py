@@ -353,6 +353,71 @@ def test_a_size_belongs_to_its_shape(line: str, name: str) -> None:
     assert parse_ingredient(line).name == name
 
 
+_NO_FOOD_OPENS_A_LIST = [
+    "von Hand",
+    "mit der Hand",
+    "mit der Gabel",
+    "von beiden Seiten",
+    "von oben",
+    "vom Vortag",
+    "von gestern",
+    "vom Metzger",
+    "des Tages",
+    "etwa eine Stunde",
+    "für später",
+    "für die Gäste",
+    "für den nächsten Tag",
+    "von Formen",
+    "für das Backpapier",
+    "der Teigränder",
+    "ohne Haut",
+    "mit oder ohne Haut",
+    "ohne Rühren",
+]
+
+
+@pytest.mark.parametrize("words", _NO_FOOD_OPENS_A_LIST)
+def test_a_food_behind_a_bare_und_stays_when_another_one_follows(words: str) -> None:
+    line = f"Lachs zum Braten {words} und Butter"
+
+    assert parse_ingredient(f"{line} und 20 g Senf").name == "lachs und butter und senf"
+    assert parse_ingredient(f"{line} mit Senf").name == "lachs und butter mit senf"
+
+
+@pytest.mark.parametrize(
+    ("line", "name"),
+    [
+        ("200 g Teig zum Backen bzw. Butter oder Margarine", "teig oder butter oder margarine"),
+        ("Teig zum Backen beziehungsweise Butter oder Reis", "teig oder butter oder reis"),
+        ("200 g Lachs zum Braten bzw. Forelle oder Reis", "lachs oder forelle oder reis"),
+        ("Schnecken zum Überbacken bzw. Käse oder Butter", "schnecken oder käse oder butter"),
+        ("Teig zum Braten der Reihe nach mit Butter", "teig und butter"),
+        ("Teig zum Braten der Reihe nach und Butter", "teig und butter"),
+        ("Lachs zum Braten ohne Fett und mit Butter", "lachs und butter"),
+        ("Lachs zum Braten ohne Fett oder mit Butter", "lachs und butter"),
+        ("Lachs zum Braten mit Haut und mit Knochen", "lachs"),
+        ("Lachs zum Braten und mit oder ohne Nüsse", "lachs"),
+        ("Öl zum Braten und Würfel von 1 cm und Butter", "öl und butter"),
+        ("Öl zum Braten und Würfel vom Speck", "öl und würfel vom speck"),
+        ("Butter fürs Blech und Paniermehl", "butter und paniermehl"),
+        (
+            "Zitrone zum Beträufeln von Avocado und Lachs und 100 g Reis",
+            "zitrone und lachs und reis",
+        ),
+        ("Margarine zum Backen statt Butter und Sahne und 20 g Mehl", "margarine und mehl"),
+        ("Lachs zum Braten vom Metzger und Butter und zum Servieren Senf", "lachs und senf"),
+        (
+            "Lachs und Butter und zum Servieren Senf und 20 g Reis",
+            "lachs und butter und senf und reis",
+        ),
+        ("Lachs und Butter und zum Servieren mit Senf", "lachs und butter und senf"),
+        ("Lachs und Butter und für die Form und 20 g Senf", "lachs und butter und senf"),
+    ],
+)
+def test_words_that_join_a_food_are_read_once(line: str, name: str) -> None:
+    assert parse_ingredient(line).name == name
+
+
 @pytest.mark.parametrize("words", ["kräftig ", "abgetropft glutenfrei ", "und/oder halbiert "])
 def test_many_states_are_read_quickly(words: str) -> None:
     line = "Öl zum Braten und Backen " + words * 2_000 + "Speck"

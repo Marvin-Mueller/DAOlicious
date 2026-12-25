@@ -64,7 +64,7 @@ public sealed partial class TraitMatcher
         /// ("in Streifen von 2 cm und Butter").
         /// </summary>
         private static readonly string List =
-            $@"(?:(?!{Any("sizes")}){Any("listed")}{End}|(?:(?:der|des|eine[rs])|(?!{Any("servings")})f(?:ü|ue)r(?!\s+\d)(?:\s+{Article})?)\s+(?!(?:{Article}\s+)?(?:\w+en\s+)?{Place}))";
+            $@"(?:(?!{Any("sizes")}){Any("listed")}{End}|(?:(?:der(?!\s+reihe\s+nach{End})|des|eine[rs])|(?!{Any("servings")})f(?:ü|ue)r(?!\s+\d)(?:\s+{Article})?)\s+(?!(?:{Article}\s+)?(?:\w+en\s+)?{Place}))";
 
         private static readonly string Describing = $@"(?:{Any("or", "and")}\s+ohne\s+)?{Any("describing")}{End}";
 
@@ -73,10 +73,10 @@ public sealed partial class TraitMatcher
         /// Marinieren in Sojasauce und 2 EL Honig", "zum Braten z.B. Erdnussöl und 20 g Butter".
         /// </summary>
         private static readonly string MoreOfIt =
-            $@"(?:\s+(?:{ReplacedWord}.*|{List}{ListedWords}|{InAPlace}|{State}"
+            $@"(?:\s+(?:{ReplacedWord}.*|der\s+reihe\s+nach{End}|{List}{ListedWords}|{InAPlace}|{State}"
             + $@"|(?:f(?:ü|ue)r\s+{Article}|der|des|eine[rs])\s+(?:\w+en\s+)?{Place}|{Article}\s+(?:\w+en\s+)?{BarePlace}"
             + $"|{Any("times")}|{Served}"
-            + $@"|(?:je\s+)?(?:nach|vor)\s+(?:dem\s+)?{Purpose}|f(?:ü|ue)rs\s+[\w-]+|(?:je\s+)?nach\s+(?:[\w-]+\s+art{End}|[\w-]+)"
+            + $@"|(?:je\s+)?(?:nach|vor)\s+(?:dem\s+)?{Purpose}|f(?:ü|ue)rs\s+[\w-]+|(?:je\s+)?nach\s+(?!{Any("with", "or", "and")}\s)(?:[\w-]+\s+art{End}|[\w-]+)"
             + $@"|wie\s+(?:gewohnt|(?:ü|ue)blich|immer){End})"
             + $@"|\s*/\s*{Purpose})*";
 
@@ -97,8 +97,9 @@ public sealed partial class TraitMatcher
             $@"(?:[^,;:/.()\s]|(?<=\d)[,/](?=\d)|/(?=\s*{Purpose})|(?<=\sund\s?)/(?=\s?oder\s)"
             + @"|(?<!\w\w\w\w)\.|(?<=evtl|inkl|bspw|mind)\.|\.(?!\s)|\s(?!\s*[-\u2013\u2014]\s))*");
 
+        /// <summary>"ohne Fett und mit Butter": the "mit" says what the butter is.</summary>
         private static readonly Regex Joiner =
-            Rule($@"\s(?:(?<with>{Any("with")})|(?<or>{Any("or")})|(?<plus>{Any("plus")})|{Any("and")})\s+(?=\S)");
+            Rule($@"\s(?:(?<with>(?:{Any("or", "and")}\s+)?{Any("with")})|(?<or>{Any("or")})|(?<plus>{Any("plus")})|{Any("and")})\s+(?=\S)");
 
         private static readonly Regex Amount = AtStart(@"(?:ca\.?\s*)?[\d½¼¾⅓⅔⅛]");
 
@@ -171,6 +172,8 @@ public sealed partial class TraitMatcher
         /// <summary>
         /// Where the aside at <paramref name="start"/> ends when another food joins a purpose: at the word that joins
         /// it, or at the first word that is not known to belong to the purpose. Otherwise at <paramref name="end"/>.
+        /// A bare "und" behind "von Hand" or "vom Metzger" may name a food, too, and no word list tells them all. So
+        /// when another food joins later, the purpose already ends there.
         /// </summary>
         public static int EndOf(string text, int start, int end)
         {
@@ -185,13 +188,14 @@ public sealed partial class TraitMatcher
             var forADish = !NotADish.IsMatch(text, position);
             var known = WhatFor;
             int? firstOtherWord = null;
+            int? maybeAFood = null;
             while (Joiner.Match(text, position) is { Success: true } joiner && joiner.Index < segmentEnd)
             {
                 firstOtherWord ??= FirstOtherWord(known, text, position, joiner.Index);
                 var rest = joiner.Index + joiner.Length;
                 if (GoesOn(text, joiner, text[context..joiner.Index], forADish) is not { } goesOn)
                 {
-                    return firstOtherWord ?? joiner.Index;
+                    return Math.Min(firstOtherWord ?? joiner.Index, maybeAFood ?? joiner.Index);
                 }
 
                 if (!joiner.Groups["with"].Success && (NewPurpose.IsMatch(text, rest) || PurposeWord.IsMatch(text, rest)))
@@ -199,14 +203,16 @@ public sealed partial class TraitMatcher
                     (context, forADish) = (rest, false);
                 }
 
-                (position, known) = goesOn;
+                (position, known) = (goesOn.End, goesOn.Known);
+                maybeAFood ??= goesOn.OnlyListed ? joiner.Index : null;
             }
 
             // "und Scheiben Speck" ends the line with a food. Not in a list: "ohne Nüsse und ohne Soja" adds no soy.
             return position > purpose.Index + purpose.Length && (known == RestOfPurpose || known == WhatFor)
                 && FirstOtherWord(known, text, position, segmentEnd) is { } food
                 && !OnlyStates(text[food..segmentEnd])
-                    ? food
+                    // Not in front of a new purpose: what follows it would be cut off as its aside.
+                    ? Math.Min(food, maybeAFood > context ? maybeAFood.Value : food)
                     : end;
         }
 
@@ -224,9 +230,10 @@ public sealed partial class TraitMatcher
 
         /// <summary>
         /// Where the words behind a joiner end that belong to the purpose, and what may follow them; null = they are
-        /// a food of the line.
+        /// a food of the line. "OnlyListed" when nothing but the list in front speaks for the purpose: "von Avocado
+        /// und Lachs".
         /// </summary>
-        private static (int End, Regex Known)? GoesOn(string text, Match joiner, string said, bool forADish)
+        private static (int End, Regex Known, bool OnlyListed)? GoesOn(string text, Match joiner, string said, bool forADish)
         {
             var rest = joiner.Index + joiner.Length;
             var replaced = Replaced.IsMatch(said);
@@ -240,7 +247,7 @@ public sealed partial class TraitMatcher
                 _ when joiner.Groups["with"].Success =>
                     Next(behindMore, ToolOrMeasure, listed ? NextDescribingInAList : NextDescribing)
                     ?? Next(moreOfList, NextOrWithout),
-                _ when replaced && joiner.Groups["or"].Success => (rest, Everything),
+                _ when replaced && joiner.Groups["or"].Success => (rest, Everything, false),
                 _ when Amount.IsMatch(text, rest) => null,
                 _ => Next(RestOfPurpose, NextServed)
                     ?? Next(WhatFor, PurposeWord)
@@ -249,16 +256,16 @@ public sealed partial class TraitMatcher
                     ?? (!adds && forADish ? Next(behindMore, NextDish) : null)
                     ?? (Described.IsMatch(said) ? Next(behindMore, NextDescribing) : null)
                     ?? Next(moreOfList, NextWithout)
-                    ?? (listed && !adds ? (rest, moreOfList) : null),
+                    ?? (listed && !adds ? (rest, moreOfList, !replaced) : null),
             };
 
-            (int End, Regex Known)? Next(Regex known, params ReadOnlySpan<Regex> rules)
+            (int End, Regex Known, bool OnlyListed)? Next(Regex known, params ReadOnlySpan<Regex> rules)
             {
                 foreach (var rule in rules)
                 {
                     if (EndOfMatch(rule, text, rest) is { } end)
                     {
-                        return (end, known);
+                        return (end, known, false);
                     }
                 }
 

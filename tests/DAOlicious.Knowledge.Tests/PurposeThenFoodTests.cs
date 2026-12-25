@@ -163,6 +163,51 @@ public sealed class PurposeThenFoodTests
         Assert.Equal(added, (match.Contains | match.MayContain) & added);
     }
 
+    /// <summary>The same words are in <c>test_purposes.py</c>.</summary>
+    [Theory]
+    [InlineData("von Hand")]
+    [InlineData("mit der Hand")]
+    [InlineData("mit der Gabel")]
+    [InlineData("von beiden Seiten")]
+    [InlineData("von oben")]
+    [InlineData("vom Vortag")]
+    [InlineData("von gestern")]
+    [InlineData("vom Metzger")]
+    [InlineData("des Tages")]
+    [InlineData("etwa eine Stunde")]
+    [InlineData("für später")]
+    [InlineData("für die Gäste")]
+    [InlineData("für den nächsten Tag")]
+    [InlineData("von Formen")]
+    [InlineData("für das Backpapier")]
+    [InlineData("der Teigränder")]
+    [InlineData("ohne Haut")]
+    [InlineData("mit oder ohne Haut")]
+    [InlineData("ohne Rühren")]
+    public void AFoodBehindABareUnd_StaysWhenAnotherOneFollows(string words)
+    {
+        var match = Matcher.Match("lachs und butter und senf", $"Lachs zum Braten {words} und Butter und 20 g Senf");
+
+        const FoodTraits all = FoodTraits.Fish | FoodTraits.Milk | FoodTraits.Mustard;
+        Assert.Equal(all, match.Contains & all);
+    }
+
+    [Theory]
+    [InlineData("200 g Lachs zum Braten bzw. Butter oder Margarine", "lachs oder butter oder margarine", FoodTraits.Fish | FoodTraits.Milk)]
+    [InlineData("Lachs zum Backen beziehungsweise Butter oder Reis", "lachs oder butter oder reis", FoodTraits.Fish | FoodTraits.Milk)]
+    [InlineData("Teig zum Braten der Reihe nach mit Butter", "teig und butter", FoodTraits.Gluten | FoodTraits.Milk)]
+    [InlineData("Teig zum Braten der Reihe nach und Butter", "teig und butter", FoodTraits.Gluten | FoodTraits.Milk)]
+    [InlineData("Lachs zum Braten ohne Fett und mit Butter", "lachs und butter", FoodTraits.Fish | FoodTraits.Milk)]
+    [InlineData("Lachs zum Braten ohne Fett oder mit Butter", "lachs und butter", FoodTraits.Fish | FoodTraits.Milk)]
+    [InlineData("Öl zum Braten und Würfel von 1 cm und Butter", "öl und butter", FoodTraits.Milk)]
+    [InlineData("Zitrone zum Beträufeln von Avocado und Lachs und 100 g Reis", "zitrone und lachs und reis", FoodTraits.Fish)]
+    public void WordsThatJoinAFood_AreReadOnce(string line, string name, FoodTraits named)
+    {
+        var match = Matcher.Match(name, line);
+
+        Assert.Equal(named, (match.Contains | match.MayContain) & named);
+    }
+
     [Theory]
     [InlineData("kräftig ")]
     [InlineData("abgetropft glutenfrei ")]

@@ -66,8 +66,10 @@ _SERVED_RE = _regex(_SERVED)
 _BRACKETS = r"(?:\s*\([^()]*\))*"
 _BRACKETS_RE = re.compile(r"(?:\s*\([^()]*\))+")
 
+# "ohne Fett und mit Butter": the "mit" says what the butter is.
+_JOINING_WITH = rf"(?:{_any('or', 'and')}\s+)?{_any('with')}"
 _JOINER_RE = _regex(
-    rf"\s(?:(?P<with>{_any('with')})|(?P<or>{_any('or')})"
+    rf"\s(?:(?P<with>{_JOINING_WITH})|(?P<or>{_any('or')})"
     rf"|(?P<plus>{_any('plus')})|{_any('and')})\s+(?=\S)"
 )
 _FIRST_JOINER_RE = _regex(rf"{_BRACKETS}\s+{_any('with', 'or', 'and', 'plus')}\s")
@@ -118,7 +120,7 @@ _REPLACED_RE = _regex(rf"(?<!\w){_REPLACED}")
 # follows a size ("in Streifen von 2 cm und Butter").
 _LIST = (
     rf"(?:(?!{_any('sizes')}){_any('listed')}{_END}"
-    rf"|(?:(?:der|des|eine[rs])|(?!{_any('servings')})f(?:ü|ue)r(?!\s+\d)(?:\s+{_ARTICLE})?)\s+(?!(?:{_ARTICLE}\s+)?(?:\w+en\s+)?{_PLACE}))"
+    rf"|(?:(?:der(?!\s+reihe\s+nach{_END})|des|eine[rs])|(?!{_any('servings')})f(?:ü|ue)r(?!\s+\d)(?:\s+{_ARTICLE})?)\s+(?!(?:{_ARTICLE}\s+)?(?:\w+en\s+)?{_PLACE}))"
 )
 _LISTED_RE = _regex(
     rf"(?<!\w){_any('examples')}(?!\w)"
@@ -129,10 +131,11 @@ _LISTED_RE = _regex(
 # "zum Marinieren in Sojasauce und 2 EL Honig", "zum Braten z.B. Erdnussöl und 20 g Butter".
 _LISTED_WORDS = r"\s*(?:(?-i:[a-zäöü])\w*e[nrs]\s+)*[\w-]+"
 _MORE_OF_IT = (
-    rf"(?:\s+(?:{_REPLACED}.*|{_LIST}{_LISTED_WORDS}|{_IN_A_PLACE}|{HOW}{_any('states')}{_END}"
+    rf"(?:\s+(?:{_REPLACED}.*|der\s+reihe\s+nach{_END}|{_LIST}{_LISTED_WORDS}|{_IN_A_PLACE}|{HOW}{_any('states')}{_END}"
     rf"|(?:f(?:ü|ue)r\s+{_ARTICLE}|der|des|eine[rs])\s+(?:\w+en\s+)?{_PLACE}|{_ARTICLE}\s+(?:\w+en\s+)?{_BARE_PLACE}"
     rf"|{_A_TIME}|{_SERVED}"
-    rf"|(?:je\s+)?(?:nach|vor)\s+(?:dem\s+)?{_PURPOSE}|f(?:ü|ue)rs\s+[\w-]+|(?:je\s+)?nach\s+(?:[\w-]+\s+art{_END}|[\w-]+)"
+    rf"|(?:je\s+)?(?:nach|vor)\s+(?:dem\s+)?{_PURPOSE}|f(?:ü|ue)rs\s+[\w-]+"
+    rf"|(?:je\s+)?nach\s+(?!{_any('with', 'or', 'and')}\s)(?:[\w-]+\s+art{_END}|[\w-]+)"
     rf"|wie\s+(?:gewohnt|(?:ü|ue)blich|immer){_END})"
     rf"|\s*/\s*{_PURPOSE})*"
 )
@@ -155,7 +158,7 @@ _SEGMENT_RE = _regex(
 _PURPOSE_START_RE = _regex(r"(?<=\S)\s+zu[mr]\s+(?!(?:beispiel|teil|h(?:ä|ae)lfte)\b)(?=\w)")
 # Words without a verb: a food may stand right behind them ("Salz nach Belieben Pfeffer").
 _SHORT_PURPOSE_START_RE = _regex(
-    rf"(?<=\S)\s+(?:f(?:ü|ue)r\s+(?:die|das|den)\s+{_PLACE}|nach\s+(?:belieben|geschmack|bedarf|wunsch|gusto){_END})"
+    rf"(?<=\S)\s+(?:f(?:ü|ue)r(?:s|\s+(?:die|das|den))\s+{_PLACE}|nach\s+(?:belieben|geschmack|bedarf|wunsch|gusto){_END})"
     rf"(?={_FIRST_JOINER_RE.pattern})"
 )
 
@@ -174,6 +177,9 @@ def _end_of_purpose(text: str, start: int, food: str, *, short: bool) -> int | N
     for_a_dish = not short and _NOT_A_DISH_RE.match(text, start) is None
     known = _REST_OF_PURPOSE_RE if short else _WHAT_FOR_RE
     first_other_word: int | None = None
+    # A bare "und" behind "von Hand" or "vom Metzger" may name a food, too, and no word list tells
+    # them all. So when another food joins later, the line goes on right here.
+    maybe_a_food: int | None = None
     context = position = start
     while True:
         joiner = _JOINER_RE.search(text, position)
@@ -182,7 +188,11 @@ def _end_of_purpose(text: str, start: int, food: str, *, short: bool) -> int | N
             brackets = _BRACKETS_RE.match(text, end)
             joiner = _JOINER_RE.match(text, brackets.end()) if brackets else None
             if joiner is None:
-                return None if position == start else _food_at_the_end(text, position, end, known)
+                last = None if position == start else _food_at_the_end(text, position, end, known)
+                # Not in front of a new purpose: the parser would cut "und zum Servieren Senf" off.
+                if last is None or maybe_a_food is None or maybe_a_food < context:
+                    return last
+                return min(last, maybe_a_food)
             behind_brackets = True
         said_until = min(joiner.start(), end)
         if first_other_word is None:
@@ -192,17 +202,19 @@ def _end_of_purpose(text: str, start: int, food: str, *, short: bool) -> int | N
                 first_other_word = read_until
         rest = joiner.end()
         goes_on = _goes_on(text, joiner, text[context:said_until], food, dish=for_a_dish)
+        joined_at = end if behind_brackets else joiner.start()
         if goes_on is None:
-            if first_other_word is not None:
-                return first_other_word
-            return end if behind_brackets else joiner.start()
+            found = (first_other_word, maybe_a_food, joined_at)
+            return min(at for at in found if at is not None)
+        position, known, only_listed = goes_on
+        if only_listed and maybe_a_food is None:
+            maybe_a_food = joined_at
         if not joiner["with"] and (
             _NEW_PURPOSE_RE.match(text, rest) or _PURPOSE_WORD_RE.match(text, rest)
         ):
             context, for_a_dish = rest, False
         if behind_brackets:
             end = _segment_end(text, rest)
-        position, known = goes_on
 
 
 def _food_at_the_end(text: str, start: int, end: int, known: re.Pattern[str]) -> int | None:
@@ -224,10 +236,11 @@ def _only_states(text: str) -> bool:
 
 def _goes_on(
     text: str, joiner: re.Match[str], said: str, food: str, *, dish: bool
-) -> tuple[int, re.Pattern[str]] | None:
+) -> tuple[int, re.Pattern[str], bool] | None:
     """Where the words behind *joiner* end that belong to the purpose, and what may follow them.
 
-    None for a food of the line. *said* is what the purpose names so far.
+    None for a food of the line. *said* is what the purpose names so far. The last value is true
+    when nothing but the list in front speaks for the purpose: "von Avocado und Lachs".
     """
     rest = joiner.end()
     replaced = _REPLACED_RE.search(said) is not None
@@ -238,13 +251,13 @@ def _goes_on(
     if joiner["with"]:
         rules = [_TOOL_OR_MEASURE_RE, _DESCRIBING_IN_A_LIST_RE if listed else _DESCRIBING_RE]
     elif replaced and joiner["or"]:
-        return rest, _ALL_RE
+        return rest, _ALL_RE, False
     elif _AMOUNT_RE.match(text, rest):
         return None
     else:
         for start, known in _PURPOSE_STARTS:
             if word := start.match(text, rest):
-                return word.end(), known
+                return word.end(), known, False
         rules = [_NEW_PURPOSE_RE, _NEXT_PLACE_RE, _STATE_RE]
         rules += [_GENITIVE_RE] if not adds and _GENITIVE_RE.search(said) else []
         rules += [_NEXT_DISH_RE] if not adds and dish else []
@@ -252,11 +265,12 @@ def _goes_on(
         rules += [_MINCED_STATE_RE] if minced_stays_the_same(food) else []
     for rule in rules:
         if more := rule.match(text, rest):
-            return more.end(), _ALL_RE if replaced else _REST_OF_PURPOSE_RE
+            return more.end(), _ALL_RE if replaced else _REST_OF_PURPOSE_RE, False
     without = (_OR_WITHOUT_RE if joiner["with"] else _WITHOUT_RE).match(text, rest)
     if without is None and (joiner["with"] or adds or not listed):
         return None
-    return without.end() if without else rest, more_of_list
+    end = without.end() if without else rest
+    return end, more_of_list, without is None and not replaced
 
 
 def _next_purpose(text: str) -> tuple[int, int] | None:
@@ -279,15 +293,16 @@ _LEFT_OUT_IN_FRONT_RE = _regex(r"\bohne\s[^,;()]*$")
 _AND_RE = _regex(rf"\A({_BRACKETS})\s+(?:und|sowie|plus|u\.|&|\+)(?=\s)(?!\s+{_AMOUNT})")
 # Foods the traits only know by their whole name ("Teig", "Wild") count next to an "und", not next
 # to a "mit". A share would be read as an amount: "mit 40 % Rum".
-_WITH_RE = _regex(
-    rf"\A({_BRACKETS})\s+(?:mit|inkl\.?|inklusive|samt)(?:\s+[\d.,]+\s*(?:%|prozent))?(?=\s)"
-)
+_WITH_RE = _regex(rf"\A({_BRACKETS})\s+{_JOINING_WITH}(?:\s+[\d.,]+\s*(?:%|prozent))?(?=\s)")
 # Written the way the rating splits a line into its foods.
-_OR_RE = _regex(rf"\A({_BRACKETS})\s+(?:ersatzweise|alternativ|wahlweise|und\s?/\s?oder)(?=\s)")
+_OR_RE = _regex(rf"\A({_BRACKETS})\s+{_any('or')}(?=\s)")
 
 
 # "zum Braten (oder Butter) und Speck": the butter is a choice for the oil, not for the bacon.
 _CHOICE_IN_BRACKETS_RE = _regex(rf"\A\s*\(({_any('or')}\s[^()]*)\)(?=\s)")
+# "Butter und zum Servieren mit Senf": two joiners would meet, the second counts.
+_JOINER_IN_FRONT_RE = _regex(rf"\s+{_any('with', 'or', 'and', 'plus')}\Z")
+_JOINER_BEHIND_RE = _regex(rf"\A{_BRACKETS}{_JOINER_RE.pattern}")
 # "zum Braten Butter und 100 g Speck": nothing joins the butter to the food in front. "in" stays,
 # the rating knows it, and the next round reads another purpose.
 _FOOD_RIGHT_BEHIND_RE = _regex(rf"\A(?!{_JOINER_RE.pattern})(?!\s+(?:zu[mr]|in|im|ins)\s)\s+(?=\w)")
@@ -326,7 +341,12 @@ def without_purpose_in_front_of_food(text: str) -> str:
         behind = _ADDING_RE.sub("", _BESIDE_RE.sub("", behind))
         changed = None if _BY_WHOLE_NAME_RE.search(in_front) else _CHANGED_RE.match(behind)
         state = changed[0] if changed else ""
-        behind = _FOOD_RIGHT_BEHIND_RE.sub(" und ", behind[len(state) :])
+        behind = behind[len(state) :]
+        joined_in_front = None if state else _JOINER_IN_FRONT_RE.search(in_front)
+        if joined_in_front is None:
+            behind = _FOOD_RIGHT_BEHIND_RE.sub(" und ", behind)
+        elif _JOINER_BEHIND_RE.match(behind):
+            in_front = in_front[: joined_in_front.start()]
         # "Tomaten zum Braten gehackt und Butter": chopped tomatoes are still tomatoes.
         if not (_MINCED_STATE_RE.match(state.lstrip()) and minced_stays_the_same(in_front)):
             behind = state + behind
