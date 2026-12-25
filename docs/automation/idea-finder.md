@@ -48,6 +48,8 @@ fix the script when a number cannot be read.
 
 ## 2. Collect ideas (one source per run, in turn)
 
+When the weekly round for big ideas is due (section 2a), do that instead of a source.
+
 **Core first (decided 2026-12-08).** The app's reason to exist is the precise rating per
 person with substitutes; for a while the backlog grew in breadth (budget, courses, votes)
 faster than in the core. Sources therefore alternate: if the last run under "Recent idea runs"
@@ -164,6 +166,60 @@ design screenshots for UI. The build rows depend on it. Check the maintainer wis
 if a group of wishes lacks such a stage and needs one, add it above them (it does not
 change their order, it is the first step of it).
 
+## 2a. Big ideas (once a week)
+
+The sources above find gaps, and the score favours small steps. This round looks for what
+they miss: ideas that give the app a new direction. It stands outside the sources and the
+score, and only the idea agent itself does it, never a developer's quick idea run.
+
+**When:** look at the newest line under "Big ideas offered" in `ideas.md`. The round is due
+when that line is at least 7 days old and does not say "answer open". While an answer is open,
+offer nothing and do not remind. A due round replaces the source of this run (the source's
+turn stays for the next run), so it starts with a fresh context. With an ideas PR already
+open, leave it to the next run.
+
+**Answer first:** while a line says "answer open", look for the maintainer's own answer in every
+run: in the thread the list was posted in, the project chat and the project memory. Only their
+own words count. Enter it as described under "Picked" below.
+
+**What counts as big:** it changes how a household uses the app, or gives it an ability it does
+not have. One more option, page, filter or allergen is not big. Think it through from the
+household's day, not from the list of features:
+- What does the user still have to do, choose or type that the app could work out itself?
+- What happens before the app is opened and after it is closed, and could it help there?
+- Which parts that exist already make something new together?
+- What do a household's diary, shopping and cooking reveal that nobody tells them today?
+- What do good products outside recipe apps do that would change cooking at home?
+
+The maintainer's guiding lines: the app adapts to the user, not the user to the app; very
+simple in spite of its scope; pictures before text; the joy of cooking counts as much as
+tolerance.
+
+**Check every candidate** against `feature-map.md`, `ideas.md` (with "Big ideas offered" and
+"In progress"), `rejected.md`, `docs/plans/`, the open PRs and the project memory, so nothing
+is offered twice. An idea that was offered before comes back only when something essential has
+changed, and the message then says what. Name an honest limit where there is one: running
+cost, a new account, health data that would leave the app, or that it needs the app to be public.
+
+**Offer:** three to five ideas; fewer are better than filler. Without a really good idea, send
+no message and enter the line "nothing good enough", which also counts as this week's round.
+1. Add the round to "Big ideas offered" in this run's PR and open the PR (section 5).
+2. Then send **one** short German message to the maintainer (`post_message`, type `needs_you`):
+   a numbered list, per idea a bold title and one or two plain sentences on what the household
+   gets out of it, with its limit if it has one; at the end which one you would start with and
+   why, and the question which ones they like. No scores, slugs or technical terms.
+3. Leave the thread open until the answer is there.
+
+Offering is all this round does: no row in "Maintainer wishes", "Core track" or "Ready", no
+fit stage and no developer run before the maintainer has picked.
+
+**Picked:** the run that finds the answer (or the thread it was given in) updates the line in
+an ideas PR. A picked idea becomes a maintainer wish that starts with its fit stage ("Fit stage
+first" in section 2), unless a manual thread already builds it; then it belongs under "In progress".
+The parking rule for breadth (section 4) does not apply to it. An idea that was not picked stays
+in the list as "not picked" and is **not** rejected; it goes to `rejected.md` only when the
+maintainer says so.
+
 ## 3. Score (score, visible in the backlog)
 
 Every idea gets four values:
@@ -220,7 +276,8 @@ In `ideas.md`:
   in the ideas PR: they ship with the app, so every idea run would deploy;
 - adjust outdated scores when the situation has changed;
 - under "Recent idea runs" note date, source and number of new entries
-  (keep at most the last 10 rows).
+  (keep at most the last 10 rows);
+- under "Big ideas offered" keep every line, that list is the memory of section 2a.
 New ideas that need the maintainer (cost, accounts, secrets) go under "Needs the maintainer".
 
 ## 5. PR
@@ -234,5 +291,6 @@ review runs are active or the start budget is used up).
 ## Wrap-up
 
 No progress reports. Report to the maintainer only for: an idea rejected entirely (with reason),
-an external skill/tool that would help considerably, or an idea that needs the maintainer. Otherwise
+an external skill/tool that would help considerably, or an idea that needs the maintainer. The
+weekly list of big ideas (section 2a) is one of those: it needs the maintainer's choice. Otherwise
 only the line "Nichts Wichtiges."

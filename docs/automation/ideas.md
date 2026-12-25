@@ -365,6 +365,21 @@ they move to "Ready" once it is. One line each: `slug`: title and source.
 
 - None right now (all moved to "Ready" on 2026-12-10, when the core track became healthy).
 
+## Big ideas offered
+
+What the weekly round for big ideas offered the maintainer (idea-finder.md section 2a), newest
+first, with the answer. "Not picked" is not rejected: it is kept here so that it is not offered again.
+
+- **2026-12-25, answer open:**
+  - the recipe adapts to the kitchen: devices, time and amounts change the steps, each with a picture
+  - an evening from one sentence: the app asks the guests what they do not tolerate, proposes a menu and makes shopping, schedule and menu card
+  - it learns everyone's taste from what is cooked, praised and skipped (recommended first)
+  - kitchen display: an old tablet shows by itself what matters now
+  - learn from each other: dishes and substitutes that worked for others with the same intolerance, anonymous (needs the app to be public)
+- **2026-12-24, answered:**
+  - picked (built in manual threads): bring back a missed dish, recipes found at night, cooking for us, cook together, family recipes told aloud, your cookbook, culinary world trip
+  - not picked: blind test for two (never for allergies or coeliac disease), load over the whole day (no validated limit exists), pollen, sleep and cycle next to the diary (needs the native app), ask your own assistant (health data would go to its provider)
+
 ## Recent idea runs
 
 | Date | Source | New entries |
