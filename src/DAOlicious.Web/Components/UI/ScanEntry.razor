@@ -17,10 +17,15 @@
                     <button type="button" class="scan-view__shutter" data-scan-shutter aria-label="@T["Recognise.Shutter"]"
                             data-page-script="@Assets["js/pages/auto-shutter.js"]"></button>
                 }
+                @if (!Recipe)
+                {
+                    <HistoryLast />
+                }
             </ScanCamera>
             @if (!Recipe)
             {
                 <ScanKeep After="@After" />
+                <AddedNote Entry="@Added" />
             }
             @if (Reading.Enabled && Kinds is not null)
             {
@@ -92,6 +97,9 @@
 
     /// <summary>The scan the camera goes on with (ADR 0098).</summary>
     [Parameter] public string? After { get; set; }
+
+    /// <summary>The history entry of what was just added, for the message.</summary>
+    [Parameter] public string? Added { get; set; }
 
     /// <summary>The post the photos belong to (screenshots of its caption), kept as the recipe's source.</summary>
     [Parameter] public string? SourceUrl { get; set; }

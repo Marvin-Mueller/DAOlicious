@@ -37,6 +37,8 @@ jobs:
     # Comments share one group: at most one run works and one waits, however many agents comment
     # (they held about 130 runners an hour, measured 2026-12-22). GitHub drops the waiting run when
     # a newer one arrives; nothing is missed, because a comment run cleans all recent comments.
+    # It also cleans the recently updated PRs and issues: GitHub does not always start a run for an
+    # edited PR (none while the PR has a merge conflict), so about 20 PR texts kept their footer.
     # Everything else has one group per text: those runs clean only their own, so none may drop.
     # On the job, not the workflow: a run that the condition below skips must not push one out.
     concurrency:
@@ -91,16 +93,24 @@ jobs:
 
             if (ev === 'pull_request') {
               const n = p.pull_request.number;
-              await fix(`PR #${n}`, p.pull_request.body, b => github.rest.pulls.update({ owner, repo, pull_number: n, body: b }));
+              // The text of now, not of the event: the run may have waited while somebody edited it.
+              const { data } = await github.rest.pulls.get({ owner, repo, pull_number: n });
+              await fix(`PR #${n}`, data.body, b => github.rest.pulls.update({ owner, repo, pull_number: n, body: b }));
             } else if (ev === 'issues') {
               const n = p.issue.number;
-              await fix(`issue #${n}`, p.issue.body, b => github.rest.issues.update({ owner, repo, issue_number: n, body: b }));
+              const { data } = await github.rest.issues.get({ owner, repo, issue_number: n });
+              await fix(`issue #${n}`, data.body, b => github.rest.issues.update({ owner, repo, issue_number: n, body: b }));
             } else if (ev === 'issue_comment') {
               // Runs can wait long for a runner, so look back further than any queue.
               const since = new Date(Date.now() - 6 * 3600 * 1000).toISOString();
               const recent = await github.paginate(github.rest.issues.listCommentsForRepo, { owner, repo, since, per_page: 100 });
               for (const c of recent) {
                 await fix(`comment ${c.id}`, c.body, b => github.rest.issues.updateComment({ owner, repo, comment_id: c.id, body: b }));
+              }
+              // Issues and PRs (the issues API lists both).
+              const texts = await github.paginate(github.rest.issues.listForRepo, { owner, repo, state: 'all', since, per_page: 100 });
+              for (const it of texts) {
+                await fix(`#${it.number}`, it.body, b => github.rest.issues.update({ owner, repo, issue_number: it.number, body: b }));
               }
             } else if (ev === 'pull_request_review') {
               await fix(`review ${p.review.id}`, p.review.body, b => github.rest.pulls.updateReview({ owner, repo, pull_number: p.pull_request.number, review_id: p.review.id, body: b }));
@@ -120,8 +130,9 @@ jobs:
               for (const c of rcs) {
                 await fix(`review comment ${c.id}`, c.body, b => github.rest.pulls.updateReviewComment({ owner, repo, comment_id: c.id, body: b }));
               }
-              // Review summaries have no repo-wide list endpoint: walk the PRs.
-              for (const it of items.filter(i => i.pull_request)) {
+              // Review summaries have no repo-wide list endpoint: walk the newest PRs only, one call
+              // each, because the token allows 1,000 calls an hour.
+              for (const it of items.filter(i => i.pull_request).slice(0, 200)) {
                 const reviews = await github.paginate(github.rest.pulls.listReviews, { owner, repo, pull_number: it.number, per_page: 100 });
                 for (const r of reviews) {
                   await fix(`review ${r.id}`, r.body, b => github.rest.pulls.updateReview({ owner, repo, pull_number: it.number, review_id: r.id, body: b }));

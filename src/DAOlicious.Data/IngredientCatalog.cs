@@ -11,7 +11,7 @@ public interface IIngredientCatalog
 {
     /// <summary>
     /// The ingredient that best matches the typed text, or null when no recipe contains one
-    /// (or the text is shorter than <see cref="IngredientCatalog.MinQueryLength"/>).
+    /// (a text shorter than <see cref="IngredientCatalog.MinQueryLength"/> has to be the whole name).
     /// </summary>
     /// <param name="query">Text as typed, e.g. "Sahne".</param>
     /// <param name="language">Language for the shown names; null = German original.</param>
@@ -198,13 +198,13 @@ public static class IngredientCatalog
     /// name at most <see cref="MaxExtraLetters"/> letters longer or shorter that starts with the
     /// text or that the text starts with ("Tomaten" → "tomate", "toma" → "tomate", but not
     /// "eis" → "eisbergsalat"); among several, the closest one, then the one in most recipes.
-    /// Null below <see cref="MinQueryLength"/> characters or without a match.
+    /// Below <see cref="MinQueryLength"/> characters only the same name counts ("ei", not "mi").
     /// </summary>
     public static IngredientInfo? Find(IReadOnlyList<IngredientInfo> index, string? query, ContentLanguage? language = null)
     {
         ArgumentNullException.ThrowIfNull(index);
         var typed = Fold(query);
-        if (typed.Length < MinQueryLength)
+        if (typed.Length == 0)
         {
             return null;
         }
@@ -369,9 +369,12 @@ public static class IngredientCatalog
     /// ("Nüsse (allgemein)"). A group without the mark ("Küchenkräuter") is what recipes
     /// themselves write, so it stays a food like any other.
     /// </summary>
-    internal static bool IsCollective(IngredientInfo info) =>
-        info.CanonicalName.Contains("allgemein", StringComparison.OrdinalIgnoreCase)
-        || info.Flag?.DisplayName.Contains("allgemein", StringComparison.OrdinalIgnoreCase) == true;
+    public static bool IsCollective(IngredientInfo info)
+    {
+        ArgumentNullException.ThrowIfNull(info);
+        return info.CanonicalName.Contains("allgemein", StringComparison.OrdinalIgnoreCase)
+            || info.Flag?.DisplayName.Contains("allgemein", StringComparison.OrdinalIgnoreCase) == true;
+    }
 
     private static IEnumerable<string> Names(IngredientInfo info) =>
         [Fold(info.CanonicalName), Fold(info.Flag?.DisplayName), .. (info.Flag?.DisplayNames?.Values ?? []).Select(Fold)];
@@ -387,9 +390,13 @@ public static class IngredientCatalog
     private static int Detail(FlaggedIngredientDto flag) =>
         (flag.CanonicalName is null ? 0 : 4) + (flag.Alternatives?.Count ?? 0) + (flag.DisplayNames is null ? 0 : 1);
 
-    /// <summary>One name starts with the other and they differ by at most <see cref="MaxExtraLetters"/> letters.</summary>
+    /// <summary>
+    /// One name starts with the other and they differ by at most <see cref="MaxExtraLetters"/> letters.
+    /// A name of two letters starts too many words ("ei" → "eis"), so only its plural is near ("Eier", "Öle").
+    /// </summary>
     private static bool IsNear(string name, string typed) =>
-        name.Length >= MinQueryLength
+        typed.Length >= MinQueryLength
+        && (name.Length >= MinQueryLength || typed == name + "er" || typed == name + "e")
         && Math.Abs(name.Length - typed.Length) <= MaxExtraLetters
         && (name.StartsWith(typed, StringComparison.Ordinal) || typed.StartsWith(name, StringComparison.Ordinal));
 

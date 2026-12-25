@@ -41,6 +41,8 @@ public static class DataFiles
         DAOlicious.Web.EatingOut.MenuStore.FileName,
         // Restaurants and what each person had there: household data, never shared.
         DAOlicious.Web.EatingOut.RestaurantStore.FileName,
+        // Links for whoever cooks for the household (token hashes and person ids only).
+        DAOlicious.Web.EatingOut.HostGuideStore.FileName,
         MarketWalkOrderStore.FileName,
         // Ticks of past trips and aisles written down: how the household walks each store (ADR 0079).
         MarketWalkOrderStore.WalksFileName,
@@ -56,6 +58,8 @@ public static class DataFiles
         SubstituteExperienceStore.FileName,
         SubstitutePickStore.FileName,
         CookTogetherStore.FileName,
+        // What the app added or took out in the last 30 days; meals only as an id (docs/features/history.md).
+        DAOlicious.Web.History.HistoryStore.FileName,
         // Guest invitations of the coming meals (token hashes only, docs/features/guests.md).
         Guests.GuestInviteStore.FileName,
         // Accounts: names and public passkey keys only (nothing that signs anyone in).

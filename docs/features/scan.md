@@ -6,8 +6,9 @@
    still, a frame with a tick snaps around the code and after 0.6 seconds the answer opens. The
    start is calm: only after five seconds without a code do the viewfinder corners beckon closer.
    A page that keeps the camera open takes the code itself by cancelling the event `dao:scan-code`.
-2. **Shopping lists are checked before they go on ours.** Photographed or pasted, both lead to
-   `/shopping/add/{id}`, where lines can be corrected or left out. What is on the list already starts
+2. **A shopping list without doubt goes on ours at once**, with one message and an undo (item 8). Without
+   doubt means: a photo recognised as a list with every line readable, or a pasted text that says so itself, by its
+   title or boxes to tick. Any other leads to `/shopping/add/{id}`, where lines can be corrected or left out. What is on the list already starts
    unticked, so nothing is bought twice. The page says when part of a photo could not be read. A short
    recipe can look like a list, so a pasted one can be read as a recipe from there.
 3. **A package without its barcode is read like a label.** The person compares the list of
@@ -28,3 +29,10 @@
    when the page has something to say, it stays a page. What to do is shown, not written: viewfinder
    corners beckon closer after a few seconds, the ring says "hold still", signs name the kinds. The
    words are there for screen readers.
+8. **What was added needs no page.** One message (`AddedNote.razor`, `js/pages/added-note.js`) sums up everything: a
+   symbol and a count per kind, each leads there and has its undo. More of the same adds to the count and lets it
+   stay longer. It goes after ten seconds, holds while touched, and a swipe or the cross takes it away; the camera
+   stays open meanwhile. On a phone it lies above the shutter, on a wide screen top right. It reads
+   the [history](history.md), so nothing is lost with it. After an undo the photo asks what it is. A question (does
+   this product suit, what is on this menu) still opens its answer. Other features join with
+   `window.dao.added(part)`, `part` being an `AddedPart`.

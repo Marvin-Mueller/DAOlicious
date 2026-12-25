@@ -213,6 +213,13 @@
             }
             if (state.phase === 'gone') { drop(item); show(); return; }
             if (state.phase !== 'working') scout = null;
+            if (state.phase === 'added') {
+                // Certain and done: a message, no page.
+                drop(item);
+                show();
+                window.dao.added?.(state.added, { id: item.id, thumb: item.thumb });
+                return;
+            }
             if (state.phase === 'ready' || state.phase === 'ask') {
                 // Alone it opens by itself: one tap for one thing, as without an open camera.
                 if (catches.length === 1 && !item.kept) leave(state.href); else show();
@@ -253,6 +260,14 @@
             offline(true);
         }
     };
+
+    // Taken back: perhaps it was something else, so the photo asks what it is.
+    document.addEventListener('dao:added-undone', e => {
+        if (!keep() || walk) return;
+        const { id, thumb } = e.detail;
+        catches.push({ id, thumb, title: part('working').dataset.ask, href: `/scan/${id}?choose=1` });
+        show();
+    });
 
     // Ahead of js/pages/scan-any.js, which would send the picture as a form and leave the page.
     window.addEventListener('click', e => {

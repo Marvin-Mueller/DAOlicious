@@ -80,6 +80,8 @@ Keep the groups and comment headers in the files.
   `tests/DAOlicious.Knowledge.Tests/Golden/nutrition-golden.txt` (`GoldenSet_CoversEveryCountedFood`);
   when a "gap" line starts counting, move it to the right section with its grams. After
   adding lines run `DAO_UPDATE_GOLDEN=1 pytest tests/test_golden_canonical.py` in `ingest/`.
+  `food` is a BLS 4.0 code (look it up in the private `nutrition-cache.json`; never copy names or
+  values from it into this repo), `group` the food group for the scores.
 
 ## Procedure
 

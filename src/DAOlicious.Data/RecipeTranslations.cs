@@ -92,6 +92,29 @@ public static class RecipeTranslations
         return terms.ToDictionary(t => t.Key, t => new TranslatedTerms(t.Value.Titles, t.Value.Items), StringComparer.Ordinal);
     }
 
+    /// <summary>The translated ingredient lines by recipe id, one list per stored language.</summary>
+    public static ILookup<string, IReadOnlyList<TranslatedLine>> ReadLines(SqliteConnection connection)
+    {
+        ArgumentNullException.ThrowIfNull(connection);
+
+        List<(string Id, IReadOnlyList<TranslatedLine> Lines)> found = [];
+        if (TableExists(connection))
+        {
+            using var cmd = connection.CreateCommand();
+            cmd.CommandText = $"SELECT recipe_id, ingredients_json FROM {Table}";
+            using var reader = cmd.ExecuteReader();
+            while (reader.Read())
+            {
+                if (Parse("", reader.GetString(1), "[]") is { } parsed)
+                {
+                    found.Add((reader.GetString(0), parsed.Ingredients));
+                }
+            }
+        }
+
+        return found.ToLookup(f => f.Id, f => f.Lines, StringComparer.Ordinal);
+    }
+
     /// <summary>The stored translation of one recipe along the chain, or null.</summary>
     public static RecipeTranslation? Read(SqliteConnection connection, string recipeId, ContentLanguage language)
     {

@@ -24,6 +24,14 @@ public static partial class ListText
             && !raw.Exists(static l => RecipeHeading().IsMatch(l)) && Items(raw).Count >= 2;
     }
 
+    /// <summary>True when a list also says so itself, by its title or boxes to tick: then nobody has to be asked.</summary>
+    public static bool SaysSo(string text)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        var raw = RawLines(text);
+        return IsList(text) && (ListTitle().IsMatch(raw[0]) || raw.Exists(static l => Box().IsMatch(l) || Ticked().IsMatch(l)));
+    }
+
     /// <summary>
     /// The open items of a list: without bullets, a title and what is ticked already, each only once.
     /// </summary>
@@ -48,6 +56,9 @@ public static partial class ListText
 
     [GeneratedRegex(@"^(?:[-*•–·]\s*)?(?:\[[xX✓]\]|[☑☒✓✔✅])")]
     private static partial Regex Ticked();
+
+    [GeneratedRegex(@"^(?:(?:[-*•–·]\s*)?\[\s*\]|[☐◯○])")]
+    private static partial Regex Box();
 
     // "Einkaufstaschen" and "Shopping bags" are things to buy: a word that is no list by itself is a title only alone or with a day.
     [GeneratedRegex(@"^(?:(?:einkaufs?(?:liste|zettel)|shopping list|lista de la compra)\b[^,]*|(?:einkauf|einkaufen|shopping|groceries|compras?)(?:\s+(?:(?:f\u00fcr|am|vom|for|on|para|del?)\s[^,]*|heute|morgen|today|tomorrow|hoy|\w+(?:tag|day|woch)|\d[\d./-]*))?\s*:?)$", RegexOptions.IgnoreCase)]

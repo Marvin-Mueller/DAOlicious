@@ -41,6 +41,7 @@
             <li><SettingsRow Sheet="@SettingsLookSheet.Id" Icon="sun" Title="@T["Theme.Title"]" Meta="@LookSummary()" Tour="text-size" TitleTour="plain-language" TestId="look-row" /></li>
             <li><SettingsRow Sheet="@LanguageSheet" Icon="languages" Title="@T["Language.Title"]" Meta="@LanguageSummary()" Tour="measures" TestId="language-row" /></li>
             <li><SettingsRow Href="@FeatureAreaEndpoints.Path" Icon="grid" Title="@T["Area.Title"]" Meta="@AreasSummary()" /></li>
+            <li><SettingsRow Href="@DAOlicious.Web.History.HistoryEndpoints.PagePath" Icon="clock" Title="@T["History.Title"]" Tour="history" TestId="history-row" /></li>
             <ReminderSettingsRow />
             <li><SettingsRow Sheet="@SettingsPermissionsSheet.Id" Icon="shield" Title="@T["Permissions.Title"]" Meta="@T["Permissions.Summary"]" Tour="permissions" TestId="permissions-row" /></li>
         </ul>

@@ -2,7 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { test, expect, expectNoHorizontalScroll } from './fixtures';
 
 // "Nährwerte" after the steps (ADR 0031): a fact label "Pro Portion" with the eight values,
-// "vom Tag" and the note on what was counted. Recipes with too few counted lines show nothing.
+// "vom Tag" and the note on what was counted. Recipes with too few counted lines name what is missing instead.
 // The demo DB is seeded with the demo food table.
 
 test('The nutrition label shows the values per serving after the steps', async ({ page }) => {
@@ -35,14 +35,18 @@ test('Rough values already say so while folded', async ({ page }) => {
   await expect(page.locator('.nutri .fold__value')).toHaveText(/^ca\. \d+ kcal$/);
 });
 
-test('A recipe with too few counted lines shows no nutrition', async ({ page, isMobile }) => {
+test('A recipe with too few counted lines says what is missing', async ({ page, isMobile }) => {
   // Phone only: on the desktop, core-flows "Edit recipe and re-score" re-parses the shakshuka,
-  // its onion line then counts and the label rightly appears (on the phone that spec edits the gratin).
+  // its lines then count differently (on the phone that spec edits the gratin).
   test.skip(!isMobile, 'The desktop run edits and re-scores this recipe in core-flows.');
-  // The demo shakshuka has a line the demo table does not know (coverage 0.75).
+  // The demo shakshuka has a line the demo table does not know (coverage 0.6).
   await page.goto('/recipe/red-shakshuka');
   await expect(page.getByRole('heading', { name: 'Zutaten' })).toBeVisible();
-  await expect(page.locator('.nutri')).toHaveCount(0);
+  const section = page.getByRole('region', { name: 'Nährwerte' });
+  await expect(section.locator('.fold__value')).toHaveText('zu wenig Angaben');
+  await section.locator('.fold__summary').click();
+  await expect(section.getByText(/^Menge oder Nährwerte fehlen bei: .+\.$/)).toBeVisible();
+  await expect(section.locator('.fact-label')).toHaveCount(0);
 });
 
 for (const scheme of ['light', 'dark'] as const) {

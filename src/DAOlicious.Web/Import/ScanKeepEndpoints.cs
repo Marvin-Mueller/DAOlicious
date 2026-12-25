@@ -1,5 +1,6 @@
 using DAOlicious.Data;
 using DAOlicious.Domain;
+using DAOlicious.Web.History;
 using DAOlicious.Web.Localization;
 using DAOlicious.Web.Profiles;
 using DAOlicious.Web.Shopping;
@@ -25,7 +26,8 @@ public static class ScanKeepEndpoints
     /// <param name="Foods">Foods found on a walk so far.</param>
     /// <param name="Full">No further photo is taken.</param>
     /// <param name="Unread">Photos of the walk that are still to be read.</param>
-    internal sealed record State(string Phase, string Title, string? Href, IReadOnlyList<string>? Foods = null, bool Full = false, int Unread = 0);
+    /// <param name="Added">What was added from it, for the message.</param>
+    internal sealed record State(string Phase, string Title, string? Href, IReadOnlyList<string>? Foods = null, bool Full = false, int Unread = 0, AddedPart? Added = null);
 
     /// <summary>Address that has the walk's unread photos read again.</summary>
     public static string AgainHref(string id) => $"{ScanEndpoints.PageHref(id)}/again";
@@ -104,7 +106,7 @@ public static class ScanKeepEndpoints
 
     /// <summary>What every route here needs.</summary>
     internal sealed record Tools(
-        DraftStore Drafts, DraftReading Reading, IImportJobScheduler Jobs, IProductQuery Products, StockList Stock, Texts Texts);
+        DraftStore Drafts, DraftReading Reading, IImportJobScheduler Jobs, IProductQuery Products, StockList Stock, Texts Texts, HttpContext Http);
 
     /// <summary>
     /// Queues reading the new photo, unless a job that has not begun will read it anyway. One that is
@@ -137,8 +139,13 @@ public static class ScanKeepEndpoints
         return phase == ScanPhase.Stock
             ? new State(name, title, href, [.. tools.Stock.Of(id, tools.Drafts).Select(static l => l.Text)],
                 tools.Drafts.StockPhotos(id) >= DraftStore.MaxStockPhotos, tools.Drafts.StockUnread(id))
-            : new State(name, title, href);
+            : new State(name, title, href, Added: AddedOf(id, phase, tools));
     }
+
+    private static AddedPart? AddedOf(string id, ScanPhase phase, Tools tools) =>
+        phase == ScanPhase.Added && tools.Drafts.AddedFrom(id) is { } entry
+            ? AddedPart.Find(tools.Http, entry, tools.Texts)
+            : null;
 
     /// <summary>What the read recipe is called, so two of them can be told apart in the rows.</summary>
     private static string? RecipeTitle(string id, DraftStore drafts) =>

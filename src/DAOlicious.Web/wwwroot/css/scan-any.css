@@ -214,6 +214,8 @@ body:has(.allergy-card--full) .scan-btn { display: none; }
             border-radius: var(--radius-card);
             background: var(--color-surface);
         }
+        /* In the stack above the shutter, so it never lies on it. */
+        & .added-note { --toast-x: 0; inset: auto; width: auto; }
         /* Two on each side of the shutter, which belongs to the picture below. */
         & .scan-any__ways {
             display: grid;

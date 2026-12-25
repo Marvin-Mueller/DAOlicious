@@ -42,6 +42,12 @@ public interface IRecipeQuery
     IReadOnlyDictionary<string, string> IngredientDepartments() => new Dictionary<string, string>();
 
     /// <summary>
+    /// The drawing the ingest stamped per food, by <see cref="ShoppingList.KeyOf"/> of its name on the
+    /// shopping list, substitutes included (docs/features/ingredient-icons.md). Foods without one are missing.
+    /// </summary>
+    IReadOnlyDictionary<string, string> IngredientIcons() => new Dictionary<string, string>();
+
+    /// <summary>
     /// Whether another household has the recipe too: its row is stored once (ADR 0036), so the
     /// ingest refuses to replace its text.
     /// </summary>
@@ -78,4 +84,10 @@ public interface IRecipeQuery
     /// ("Unsere Gemüsebouillon" for Gemüsebouillon, <see cref="HomemadeTitles.Names"/>).
     /// </summary>
     IReadOnlyList<string> RecipesNamed(string ingredient) => [];
+
+    /// <summary>
+    /// The names of the household's ingredients in every other language, by canonical name (an empty
+    /// list when none is known): from the flags and from the lines translated at import. Finds a word typed in one of these languages.
+    /// </summary>
+    IReadOnlyDictionary<string, IReadOnlyList<string>> TranslatedIngredients() => new Dictionary<string, IReadOnlyList<string>>();
 }

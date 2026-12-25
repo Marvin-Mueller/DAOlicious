@@ -286,6 +286,33 @@
     "fixes": ["Lactose"]
   },
   {
+    "fromCanonical": "skyr",
+    "toDisplay": "Laktosefreier Skyr",
+    "context": "Any",
+    "quality": "Equivalent",
+    "note": "Laktosefrei erhältlich; löst nur die Laktose — das Histamin der Fermentation bleibt.",
+    "fixes": ["Lactose"],
+    "product": "Im Kühlregal neben dem normalen Produkt, oft in der Laktosefrei-Linie der Eigenmarke."
+  },
+  {
+    "fromCanonical": "burrata",
+    "toDisplay": "Laktosefreie Burrata",
+    "context": "Any",
+    "quality": "Equivalent",
+    "note": "Laktosefrei erhältlich, geschmacklich identisch.",
+    "fixes": ["Lactose"],
+    "product": "Im Kühlregal neben dem normalen Produkt, oft in der Laktosefrei-Linie der Eigenmarke."
+  },
+  {
+    "fromCanonical": "vanilleeis",
+    "toDisplay": "Laktosefreies Vanilleeis",
+    "context": "Any",
+    "quality": "Equivalent",
+    "note": "Laktosefrei erhältlich, geschmacklich identisch.",
+    "fixes": ["Lactose"],
+    "product": "Im Tiefkühlregal beim Vanilleeis, mit «laktosefrei» auf der Packung."
+  },
+  {
     "fromCanonical": "mozzarella",
     "toDisplay": "Laktosefreier Mozzarella",
     "context": "Any",

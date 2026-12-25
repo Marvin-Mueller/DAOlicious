@@ -1,0 +1,46 @@
+@using DAOlicious.Web.History
+@using DAOlicious.Web.Import
+
+@* What was just added, in one message however many things it was (docs/features/scan.md): a symbol and
+   a count per kind, each leads there and has its undo. js/pages/added-note.js lets it grow while the
+   camera stays open; without a script it says what the address names. *@
+<div class="notice notice--success notice--toast added-note" role="status" data-added-note data-page-script="@Assets["js/pages/added-note.js"]" hidden="@(_part is null)">
+    <ul class="added-note__parts" data-added-parts>
+        @if (_part is { } part)
+        {
+            @Row(part)
+        }
+    </ul>
+    <span class="notice__action"><button type="button" class="icon-btn" data-added-close aria-label="@T["Common.Close"]"><Icon Name="x" /></button></span>
+    <template data-added-row>@Row(new AddedPart("", "bag", null, null, "", ""))</template>
+    @foreach (var icon in Icons)
+    {
+        <template data-added-icon="@icon"><Icon Name="@icon" /></template>
+    }
+</div>
+
+@code {
+    /// <summary>The symbols a part can have (<see cref="HistoryText.Icon"/>).</summary>
+    private static readonly string[] Icons = ["bag", "home", "recipes", "receipt", "notebook"];
+
+    /// <summary>The history entry the page was opened with, if any.</summary>
+    [Parameter] public string? Entry { get; set; }
+
+    [CascadingParameter] private HttpContext? HttpContext { get; set; }
+
+    private AddedPart? _part;
+
+    protected override void OnParametersSet() =>
+        _part = Entry is { Length: > 0 } && HttpContext is { } ctx ? AddedPart.Find(ctx, Entry, T) : null;
+
+    private RenderFragment Row(AddedPart part) =>
+        @<li class="added-note__part" data-added-part>
+            <a href="@part.Href" class="added-note__open" aria-label="@part.Words"><span data-added-sign><Icon Name="@part.Icon" /></span><strong data-added-count>@(part.Count?.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? part.Name)</strong></a>
+            <form method="post" action="@HistoryEndpoints.UndoPath" data-enhance data-added-undo>
+                <AntiforgeryToken />
+                <input type="hidden" name="@HistoryEndpoints.IdField" value="@part.Entry" />
+                <input type="hidden" name="@HistoryEndpoints.BackField" value="@ScanEndpoints.Path" />
+                <button type="submit" class="icon-btn" aria-label="@T["Menu.Undo"]"><Icon Name="undo" /></button>
+            </form>
+        </li>;
+}

@@ -11,7 +11,7 @@ import { schemes, seriousViolations } from './axe';
 const pages = [
   '/', '/shopping', '/week', '/journey', '/profile', '/import', '/help', '/privacy', '/roadmap',
   // More pages (backlog `a11y-ci-more-pages`, idea from #120).
-  '/shopping/markets', '/shopping/receipt', '/diary', '/diary/report', '/news', '/profile/language', '/profile/reminders',
+  '/shopping/markets', '/shopping/receipt', '/diary', '/diary/report', '/news', '/history', '/profile/language', '/profile/reminders',
   '/profile/person/standard', '/profile/person/standard/foods', '/recipe/green-haehnchen-reis/cook', '/guide/share', '/guide/timer',
   '/eating-out', '/eating-out?language=fr', '/eating-out/menu', '/eating-out/restaurants', '/knowledge/dao', '/knowledge/course/histamine-basics',
   // The rest (backlog `a11y-ci-remaining-pages`): forms opened without saving, the menu draft
@@ -19,7 +19,7 @@ const pages = [
   // state, the sign-in, offline and not-found pages.
   '/profile/group/new', '/profile/groups', '/profile/households', '/recipe/yellow-kartoffelstock/edit', '/shopping/pantry',
   '/eating-out/menu/draft/0000000000000000000000000000014d',
-  '/guest/kein-gueltiger-link', '/invite/kein-gueltiger-link', '/sign-in', '/offline', '/not-found',
+  '/guest/kein-gueltiger-link', '/host/kein-gueltiger-link', '/invite/kein-gueltiger-link', '/sign-in', '/offline', '/not-found',
 ];
 
 // Every test only looks at its own page, so the CI parts can share this long file.

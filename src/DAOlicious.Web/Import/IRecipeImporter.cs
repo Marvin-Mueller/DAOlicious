@@ -79,6 +79,13 @@ public interface IRecipeImporter
     Task<ImportOutcome> RateMenuAsync(string draftFolder, CancellationToken ct);
 
     /// <summary>
+    /// Rates the <c>text.txt</c> of a draft folder into <c>rated.json</c> via
+    /// <c>daolicious_ingest.host_list</c>. Stores no recipe and asks no paid service.
+    /// </summary>
+    Task<ImportOutcome> RateHostListAsync(string draftFolder, CancellationToken ct) =>
+        Task.FromResult(ImportOutcome.Failed(new TextRef("Import.Failed")));
+
+    /// <summary>
     /// Writes, rates and stores the adapted version of one recipe for its substitutes via
     /// <c>daolicious_ingest.write_variant</c> (ADR 0034). <paramref name="swaps"/> is
     /// the stored key format (<c>1=Hafersahne|4=Reismehl</c>). Without an API key or with an

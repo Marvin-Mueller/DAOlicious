@@ -156,7 +156,7 @@ for (const path of ['/scan', '/import']) {
 }
 
 test('Scan: a pasted shopping list is checked before it goes on ours', async ({ page }) => {
-  await withClipboard(page, 'Einkaufsliste:\n- Zahnstocher\n- Backpapier');
+  await withClipboard(page, '- Zahnstocher\n- Backpapier');
   await page.goto('/scan');
   await page.getByRole('button', { name: 'Einfügen', exact: true }).click();
   await page.getByRole('button', { name: 'Hinzufügen', exact: true }).click();
@@ -168,6 +168,24 @@ test('Scan: a pasted shopping list is checked before it goes on ours', async ({ 
   await expect(page).toHaveURL(/\/shopping$/);
   await expect(page.getByText('Backpapier breit').first()).toBeVisible();
   await expect(page.getByText('Zahnstocher')).toHaveCount(0);
+});
+
+test('Scan: a pasted list with a title is added at once, one message says so and undoes it', async ({ page }) => {
+  await withClipboard(page, 'Einkaufsliste:\n- Zahnseide\n- Alufolie');
+  await page.goto('/scan');
+  await page.getByRole('button', { name: 'Einfügen', exact: true }).click();
+  await page.getByRole('button', { name: 'Hinzufügen', exact: true }).click();
+  const note = page.locator('[data-added-note]');
+  await expect(note.getByRole('link', { name: '2 auf der Einkaufsliste' })).toBeVisible();
+  // Something more joins the same message instead of a second one.
+  await page.evaluate(() => (window as unknown as { dao: { added(part: object): void } }).dao.added(
+    { entry: 'x', icon: 'bag', count: 3, name: null, words: '3 auf der Einkaufsliste', href: '/shopping' }));
+  await expect(note.getByRole('link', { name: '5 auf der Einkaufsliste' })).toBeVisible();
+  await expect(note.getByRole('listitem')).toHaveCount(1);
+  await note.getByRole('button', { name: 'Rückgängig' }).click();
+  await expect(note).toBeHidden();
+  await page.goto('/shopping');
+  await expect(page.getByText('Alufolie')).toHaveCount(0);
 });
 
 test('Scan: a pasted list that is a recipe after all is read as one', { tag: '@ingest' }, async ({ page }) => {
@@ -184,7 +202,8 @@ test('Scan: a pasted list that is a recipe after all is read as one', { tag: '@i
 
 // The model's fixed answer is always "recipe", so each of these corrects it first.
 const kinds = [
-  { kind: 'Einkaufsliste', field: 'Eintrag 1', value: '2 l Milch' },
+  // Certain, so it is on the list at once and the message says so.
+  { kind: 'Einkaufsliste', field: '', value: '2 auf der Einkaufsliste' },
   { kind: 'Produkt', field: 'Zutaten', value: 'Wasser, Linsen 30 %, Karotten, Salz' },
   { kind: 'Kassenzettel', field: '', value: '1 Zeile gelesen' },
 ];
@@ -202,6 +221,7 @@ for (const { kind, field, value } of kinds) {
     await page.getByRole('link', { name: /Etwas anderes\?/ }).click();
     await page.getByRole('button', { name: kind, exact: true }).click();
     if (field) await expect(page.getByLabel(field, { exact: true })).toHaveValue(value, { timeout: 60_000 });
+    else if (kind === 'Einkaufsliste') await expect(page.getByRole('link', { name: value })).toBeVisible({ timeout: 60_000 });
     else await expect(page.getByText(value).first()).toBeVisible({ timeout: 60_000 });
   });
 }

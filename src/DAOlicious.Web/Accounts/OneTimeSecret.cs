@@ -23,6 +23,9 @@ public static class OneTimeSecret
     /// <summary>Kind for a new guest link of a meal (docs/features/guests.md).</summary>
     public const string GuestLink = "guest";
 
+    /// <summary>Kind for a new link for whoever cooks for the household (docs/features/host-guide.md).</summary>
+    public const string HostLink = "host";
+
     /// <summary>Kind for a new agent key (ADR 0038).</summary>
     public const string AgentKey = "agent";
 

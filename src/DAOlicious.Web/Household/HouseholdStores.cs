@@ -1,3 +1,4 @@
+using DAOlicious.Web.History;
 using DAOlicious.Web.Diary;
 using DAOlicious.Web.EatingOut;
 using DAOlicious.Web.Guests;
@@ -81,11 +82,20 @@ public sealed class HouseholdStores
         GuestInvites = new GuestInviteStore(folder.PathOf(GuestInviteStore.FileName), clock, gate, stamp);
         Menus = new MenuStore(folder.PathOf(MenuStore.FileName), gate, stamp);
         Restaurants = new RestaurantStore(folder);
+        HostGuides = new HostGuideStore(folder);
         SubstituteExperience = new SubstituteExperienceStore(folder.PathOf(SubstituteExperienceStore.FileName), gate, stamp);
         SubstitutePicks = new SubstitutePickStore(folder.PathOf(SubstitutePickStore.FileName), gate, stamp);
         Reminders = new Reminders.ReminderStore(folder);
         CookTogether = new CookTogetherStore(folder);
+        History = new HistoryStore(folder);
     }
+
+    /// <summary>What the app added or took out lately, to undo it (docs/features/history.md).</summary>
+    public HistoryStore History { get; }
+
+    /// <summary>The stores whose rows <see cref="HouseholdRecording"/> compares; a new one only has to be added here.</summary>
+    internal IReadOnlyList<IHistoryRows> HistoryRows =>
+        [ShoppingList.HistoryRows, Pantry.HistoryRows, Prices.HistoryRows, Products.HistoryRows, ReceiptAliases.HistoryRows];
 
     /// <summary>Folder name of the import drafts inside a household's folder.</summary>
     public const string DraftsFolderName = "import-drafts";
@@ -107,6 +117,9 @@ public sealed class HouseholdStores
 
     /// <summary>Restaurants with what each person had there and how it went.</summary>
     public RestaurantStore Restaurants { get; }
+
+    /// <summary>Links for whoever cooks for the household (docs/features/host-guide.md).</summary>
+    public HostGuideStore HostGuides { get; }
 
     /// <summary>The household's id.</summary>
     public string Id { get; }

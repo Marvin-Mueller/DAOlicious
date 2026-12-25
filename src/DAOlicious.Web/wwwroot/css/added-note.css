@@ -1,0 +1,25 @@
+/* The one message about what was just added (AddedNote.razor). Place, stay and pause are those of every
+   toast with an action (base/14-busy-toast.css, calm-loading.css). */
+.added-note { display: flex; align-items: center; gap: var(--space-2); padding-block: var(--space-1); touch-action: pan-y; }
+.added-note[hidden] { display: none; }
+.added-note__parts { display: flex; flex: 1; flex-wrap: wrap; gap: var(--space-1) var(--space-4); min-width: 0; margin: 0; padding: 0; list-style: none; }
+.added-note__part { display: flex; align-items: center; min-width: 0; animation: food-in var(--dur-slow) var(--ease) both; }
+.added-note__part form { margin: 0; }
+.added-note .icon-btn { background: none; border-color: transparent; box-shadow: none; }
+.added-note__open {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-width: 0;
+    min-height: var(--tap-min);
+    color: inherit;
+    font-variant-numeric: tabular-nums;
+    text-decoration: none;
+}
+.added-note__open > span { display: flex; }
+.added-note__open strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (min-width: 48rem) {
+    /* Nothing to press near the thumb there: top right, out of the way of the picture. */
+    .notice--toast.added-note { top: var(--space-6); bottom: auto; }
+}
+@media (prefers-reduced-motion: reduce) { .added-note__part { animation: none; } }

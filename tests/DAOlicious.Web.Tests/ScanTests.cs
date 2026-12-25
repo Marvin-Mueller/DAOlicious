@@ -194,13 +194,12 @@ public sealed partial class ScanTests : IDisposable
     {
         var list = _app.Services.GetRequiredService<HouseholdRegistry>().Home.ShoppingList;
         _ = list.AddOwn("Eier");
-        const string pasted = "Einkaufsliste:\n- [ ] Milch\n- [x] Brot\n- eier\n- Mehl";
+        const string pasted = "- Milch\n- eier\n- Mehl";
         var page = await SendTextAsync(pasted);
         Assert.StartsWith("/shopping/add/", page, StringComparison.Ordinal);
 
         var html = WebUtility.HtmlDecode(await _client.GetStringAsync(new Uri(page, UriKind.Relative)));
         Assert.Contains("value=\"Milch\"", html, StringComparison.Ordinal);
-        Assert.DoesNotContain("Brot\"", html, StringComparison.Ordinal);
         Assert.Contains("Steht schon drauf", html, StringComparison.Ordinal);
         Assert.Equal(2, html.Split(" checked").Length - 1);
 
@@ -216,6 +215,53 @@ public sealed partial class ScanTests : IDisposable
         Assert.Equal(["Eier", "Hafermilch", "Mehl"], list.GetAll().Select(e => e.Name));
         var asRecipe = await _client.PostFormAsync(ScanEndpoints.Path, ScanEndpoints.Path, [new("text", pasted), new("as", "Recipe")]);
         Assert.StartsWith("/import/status/", asRecipe.Headers.Location?.OriginalString, StringComparison.Ordinal);
+    }
+
+    /// <summary>A list that says so itself is added without a question, with one message that leads there and undoes it.</summary>
+    [Fact]
+    public async Task PastedListWithATitle_IsAddedAtOnce_AndCanBeUndone()
+    {
+        var home = _app.Services.GetRequiredService<HouseholdRegistry>().Home;
+        _ = home.ShoppingList.AddOwn("Eier");
+        var page = await SendTextAsync("Einkaufsliste:\n- [ ] Milch\n- [x] Brot\n- eier\n- Mehl");
+        Assert.StartsWith("/scan?added=", page, StringComparison.Ordinal);
+        Assert.Equal(["Eier", "Milch", "Mehl"], home.ShoppingList.GetAll().Select(e => e.Name));
+
+        var html = WebUtility.HtmlDecode(await _client.GetStringAsync(new Uri(page, UriKind.Relative)));
+        Assert.Contains("aria-label=\"2 auf der Einkaufsliste\"", html, StringComparison.Ordinal);
+        var entry = Assert.Single(home.History.Recent(DateTimeOffset.UtcNow));
+        _ = await _client.PostFormAsync(page, "/history/undo", [new("id", entry.Id)]);
+        Assert.Equal(["Eier"], home.ShoppingList.GetAll().Select(e => e.Name));
+        Assert.DoesNotContain("2 auf der Einkaufsliste", WebUtility.HtmlDecode(await _client.GetStringAsync(new Uri(page, UriKind.Relative))), StringComparison.Ordinal);
+
+        // Everything is there already: nothing to say, so the check page explains it.
+        _ = home.ShoppingList.AddOwn("Milch");
+        Assert.StartsWith("/shopping/add/", await SendTextAsync("Einkaufsliste\nMilch\nEier"), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task PhotographedList_WithoutDoubt_IsAddedAtOnce()
+    {
+        _importer.OnExtract = folder =>
+        {
+            var isScan = File.ReadAllText(Path.Combine(folder, "kind.txt")) == "scan";
+            File.WriteAllText(
+                Path.Combine(folder, isScan ? "scan.json" : "list.json"),
+                isScan ? """{"v":1,"kind":"shoppinglist","sure":true,"foods":[]}""" : """{"v":1,"lines":["2 l Milch","Brot"],"missed":false}""");
+        };
+        var home = _app.Services.GetRequiredService<HouseholdRegistry>().Home;
+        var id = await ScannedAsync();
+        Assert.Equal(["2 l Milch", "Brot"], home.ShoppingList.GetAll().Select(e => e.Name));
+        var entry = Assert.Single(home.History.Recent(DateTimeOffset.UtcNow));
+        var state = await _client.GetStringAsync(new Uri($"/scan/{id}/state", UriKind.Relative));
+        Assert.Contains("\"phase\":\"added\"", state, StringComparison.Ordinal);
+        Assert.Contains($"\"entry\":\"{entry.Id}\"", state, StringComparison.Ordinal);
+        Assert.Contains("\"count\":2", state, StringComparison.Ordinal);
+        var forward = await _client.GetAsync(new Uri($"/scan/{id}", UriKind.Relative));
+        Assert.EndsWith($"/scan?added={entry.Id}", forward.Headers.Location?.OriginalString, StringComparison.Ordinal);
+
+        // It was something else after all: the photo is still there to be read again.
+        Assert.Contains("value=\"Recipe\"", await PageAsync(id, "?choose=1"), StringComparison.Ordinal);
     }
 
     [Theory]

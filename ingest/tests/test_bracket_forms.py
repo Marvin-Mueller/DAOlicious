@@ -35,7 +35,7 @@ from daolicious_ingest.parse_ingredients import parse_ingredient
         ("200 g Fisch (gesalzen)", "gesalzene fische"),
         ("200 g Kabeljau (Bio, gesalzen)", "gesalzener kabeljau"),
         ("200 g Kabeljau (aus Norwegen, gesalzen)", "gesalzener kabeljau"),
-        ("200 g Kabeljau (getrocknet und gesalzen)", "gesalzener kabeljau"),
+        ("200 g Kabeljau (getrocknet und gesalzen)", "getrockneter kabeljau"),
         ("200 g Lachs (gesalzen, ohne Pfeffer)", "gesalzener lachs"),
         ("200 g Lachs (geräuchert, mit Pfeffer)", "räucherlachs"),
         ("200 g Lachs (geräuchert, ersatzweise Tofu)", "räucherlachs"),

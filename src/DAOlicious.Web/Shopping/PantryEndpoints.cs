@@ -1,6 +1,8 @@
 using System.Globalization;
 using DAOlicious.Data;
 using DAOlicious.Domain;
+using DAOlicious.Web.History;
+using DAOlicious.Web.Household;
 using DAOlicious.Web.Profiles;
 
 namespace DAOlicious.Web.Shopping;
@@ -35,13 +37,9 @@ public static class PantryEndpoints
     /// <summary>Maps the pantry routes.</summary>
     public static IEndpointRouteBuilder MapPantryEndpoints(this IEndpointRouteBuilder app)
     {
-        _ = app.MapPost(PutAwayPath, (IFormCollection _, ShoppingListStore list, PantryStore pantry, AudienceResolver audiences) =>
+        _ = app.MapPost(PutAwayPath, (IFormCollection _, HttpContext ctx, ShoppingListStore list, PantryStore pantry, AudienceResolver audiences, TimeProvider time) =>
         {
-            var taken = list.TakeDone();
-            if (taken.Count > 0)
-            {
-                pantry.PutAway(taken, audiences.Today());
-            }
+            Record(ctx, HistorySource.PutAway, time, () => pantry.PutAway(list.TakeDone(), audiences.Today()));
 
             return Results.LocalRedirect(PagePath);
         });
@@ -53,10 +51,15 @@ public static class PantryEndpoints
             return Results.LocalRedirect(PagePath);
         });
 
-        _ = app.MapPost(ScanPath, (IFormCollection form, IProductQuery products, PantryStore pantry, OwnEntryDepartment departments, AudienceResolver audiences) =>
-            Results.LocalRedirect(PutAwayScanned(form["code"].ToString(), products, pantry, name => departments.For(ShoppingDepartments.Automatic, name), audiences.Today())));
+        _ = app.MapPost(ScanPath, (IFormCollection form, HttpContext ctx, IProductQuery products, PantryStore pantry, OwnEntryDepartment departments, AudienceResolver audiences, TimeProvider time) =>
+        {
+            var answer = ProductEndpoints.StartAddress;
+            Record(ctx, HistorySource.Scan, time, () => answer = PutAwayScanned(
+                form["code"].ToString(), products, pantry, name => departments.For(ShoppingDepartments.Automatic, name), audiences.Today()));
+            return Results.LocalRedirect(answer);
+        });
 
-        _ = app.MapPost(UpdatePath, (IFormCollection form, PantryStore pantry, StapleStore staples) =>
+        _ = app.MapPost(UpdatePath, (IFormCollection form, HttpContext ctx, PantryStore pantry, StapleStore staples, TimeProvider time) =>
         {
             SetStaple(form, pantry, staples);
             var amount = ParseAmount(form["amount"].ToString());
@@ -65,20 +68,27 @@ public static class PantryEndpoints
                 : (DateOnly?)null;
             if (amount is not double.NaN)
             {
-                _ = pantry.Update(form["key"].ToString(), amount, form["unit"].ToString(), opened);
+                RecordRestock(ctx, time, () => pantry.Update(form["key"].ToString(), amount, form["unit"].ToString(), opened));
             }
 
             return Results.LocalRedirect(PagePath);
         });
 
-        _ = app.MapPost(UseUpPath, (IFormCollection form, PantryStore pantry) =>
+        _ = app.MapPost(UseUpPath, (IFormCollection form, HttpContext ctx, PantryStore pantry, TimeProvider time) =>
         {
-            _ = pantry.UseUp(form["key"].ToString());
+            RecordRestock(ctx, time, () => pantry.UseUp(form["key"].ToString()));
             return Results.LocalRedirect(PagePath);
         });
 
         return app.MapPantryCooked().MapStapleEndpoints();
     }
+
+    private static void Record(HttpContext ctx, HistorySource source, TimeProvider time, Action write) =>
+        _ = ctx.RequestServices.CurrentHousehold().Record(source, time.GetUtcNow(), write, Accounts.SignedIn.Account(ctx)?.Name);
+
+    /// <summary>A change by hand is no history; the line it puts on the list by itself is.</summary>
+    private static void RecordRestock(HttpContext ctx, TimeProvider time, Func<bool> write) =>
+        _ = ctx.RequestServices.CurrentHousehold().Record(HistorySource.Restock, time.GetUtcNow(), () => _ = write(), only: "list");
 
     /// <summary>
     /// Puts the stored product of <paramref name="code"/> away under its own name and package

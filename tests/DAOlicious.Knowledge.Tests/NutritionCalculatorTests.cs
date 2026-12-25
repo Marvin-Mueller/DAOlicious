@@ -128,4 +128,70 @@ public sealed class NutritionCalculatorTests
             Calculator.Calculate(lines, []).Lines.Select(l => l.Values),
             Calculator.Calculate(lines, []).Lines.Select(l => l.Values));
     }
+
+    [Theory]
+    [InlineData("4 Blätter Sahne", null)]
+    [InlineData("3 kleine Streifen Kartoffel", null)]
+    [InlineData("2 Paar Kartoffeln", null)]
+    public void PartOfAFood_IsNotCountedAsWholePieces(string raw, string? unit)
+    {
+        Assert.Equal([0], Calculator.Calculate([new("kartoffel", 4, unit, raw)], []).Skipped);
+        Assert.Empty(Calculator.Calculate([new("kartoffel", 4, unit, "4 Kartoffeln, in Streifen")], []).Skipped);
+    }
+
+    [Theory]
+    [InlineData(1, "l", "1 l Rapsöl zum Ausbacken", false)]
+    [InlineData(500, "ml", "500 ml Öl zum Braten und Frittieren", false)]
+    [InlineData(2, "EL", "2 EL Rapsöl zum Ausbacken", true)]
+    [InlineData(500, "ml", "500 ml Rapsöl", true)]
+    public void FryingBath_IsNotCounted_ASpoonForThePanIs(int amount, string unit, string raw, bool counted) =>
+        Assert.Equal(counted ? 1 : 0, Calculator.Calculate([new("rapsöl", amount, unit, raw)], []).Lines.Count);
+
+    [Fact]
+    public void PortionOfAFlaggedLine_ConvertsTheSubstituteTheSameWay()
+    {
+        var flags = new[] { Flag("halbe kartoffeln", Sub("Kartoffel")) };
+        var line = Assert.Single(Calculator.Calculate([new("halbe kartoffeln", 4, null, "4 halbe Kartoffeln")], flags).Lines);
+        Assert.Equal(300m, line.Grams);
+        Assert.Equal(line.Values, line.Swaps![0]);
+    }
+
+    private static readonly NutritionCalculator AllFoods = new(TestNutrition.AllFoods);
+
+    /// <summary>Every food of this table has 1 kcal per 100 g, so the energy tells the grams that were counted.</summary>
+    private static decimal SwapGrams(NutritionInputLine line, Substitution substitute) =>
+        Assert.Single(AllFoods.Calculate([line], [Flag(line.CanonicalName, substitute)]).Lines).Swaps![0]!.EnergyKcal * 100m;
+
+    [Fact]
+    public void Substitute_CountsWithItsRatio()
+    {
+        Assert.Equal(200m, SwapGrams(new("hackfleisch", 500, "g"), Sub("Rote Linsen") with { Ratio = 0.4 }));
+        // Half a spoon of starch by its own density, not half the weight of the flour.
+        var starch = TestNutrition.AllFoods.Match("speisestärke")!;
+        Assert.Equal(7.5m * starch.Density, SwapGrams(new("mehl", 1, "EL"), Sub("Speisestärke") with { Ratio = 0.5 }));
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("Stück")]
+    public void Substitute_CountsInItsOwnUnit(string? unit)
+    {
+        var linseed = Sub("Leinsamen") with { Units = [new UnitSwap(["Stück"], 1, 1, "EL")] };
+        Assert.Equal(3 * 15 * 0.65m, SwapGrams(new("ei", 3, unit), linseed));
+    }
+
+    [Fact]
+    public void Substitute_InAUnitNobodyCanConvert_IsNotCounted()
+    {
+        var swap = Sub("Kartoffel") with { Units = [new UnitSwap(["Stück"], 1, 1, "Tasse")] };
+        Assert.Null(Assert.Single(AllFoods.Calculate([new("ei", 3, null)], [Flag("ei", swap)]).Lines).Swaps![0]);
+    }
+
+    [Theory]
+    [InlineData("weißwein", 3, "EL", 45)] // ready broth, not three spoons of powder
+    [InlineData("weißwein", 5, "EL", 75)]
+    [InlineData("hühnerbrühe", 2, "TL", 8)] // powder for powder
+    [InlineData("hühnerbrühe", 2, "Würfel", 20)]
+    public void BrothAsASubstitute_IsPowderOnlyForPowder(string original, int amount, string unit, int grams) =>
+        Assert.Equal(grams, SwapGrams(new(original, amount, unit), Sub("Gemüsebrühe")));
 }

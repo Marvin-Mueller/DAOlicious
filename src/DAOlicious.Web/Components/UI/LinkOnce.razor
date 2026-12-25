@@ -1,0 +1,30 @@
+@* A private link shown once after making it (guests, host): only its hash is stored. Read-only field,
+   what to know about it, share and copy. data-live-hold: a live refresh would render the page without it. *@
+<Notice Kind="success">@T["Guests.Link.Made"]</Notice>
+<label for="@Id" class="field__label">@Label</label>
+<input id="@Id" class="input access-secret" data-live-hold readonly value="@Url" data-testid="@TestId" />
+@ChildContent
+<div class="sheet__actions" data-share-from="@Id" data-share-title="@ShareTitle">
+    <button type="button" class="btn btn--primary" data-share hidden><Icon Name="share" />@T["Shopping.Share.Apps"]</button>
+    <CopyLink />
+</div>
+
+@code {
+    /// <summary>Id of the field (also the share source).</summary>
+    [Parameter, EditorRequired] public string Id { get; set; } = "";
+
+    /// <summary>Label of the field.</summary>
+    [Parameter, EditorRequired] public string Label { get; set; } = "";
+
+    /// <summary>The whole link.</summary>
+    [Parameter, EditorRequired] public string Url { get; set; } = "";
+
+    /// <summary>Title the share sheet sends along; neutral, because others read it.</summary>
+    [Parameter, EditorRequired] public string ShareTitle { get; set; } = "";
+
+    /// <summary>Name of the field for the browser tests, where the id carries a day.</summary>
+    [Parameter] public string? TestId { get; set; }
+
+    /// <summary>What the link shows and how long it works.</summary>
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+}

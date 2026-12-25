@@ -1,4 +1,6 @@
 using DAOlicious.Data;
+using DAOlicious.Web.History;
+using DAOlicious.Web.Household;
 using DAOlicious.Web.Localization;
 using DAOlicious.Web.Profiles;
 using DAOlicious.Web.Pwa;
@@ -66,7 +68,7 @@ public static class ShoppingEndpoints
     {
         _ = app.MapPost("/shopping/recipes", (
             IFormCollection form, HttpContext ctx, IRecipeQuery recipes, AudienceResolver audiences, ShoppingListStore list,
-            RecipeExtrasStore extras) =>
+            RecipeExtrasStore extras, TimeProvider time) =>
         {
             var recipe = PostedRecipe(form, ctx, recipes);
             if (recipe is null)
@@ -80,7 +82,8 @@ public static class ShoppingEndpoints
             var entries = ShoppingList.FromRecipe(
                     recipe, people, StoreText.NewId, audience.PortionsToBuy, extras.Get(recipe.Id).Servings)
                 .Select(e => e with { AddedBy = by }).ToList();
-            list.SetRecipe(recipe.Id, entries);
+            _ = ctx.RequestServices.CurrentHousehold().Record(
+                HistorySource.RecipeOnList, time.GetUtcNow(), () => list.SetRecipe(recipe.Id, entries), by, recipe.Title, recipe.Id);
             return Results.LocalRedirect($"/recipe/{Uri.EscapeDataString(recipe.Id)}?shopping={ShoppingList.Bought(entries).Count()}");
         });
 

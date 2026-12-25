@@ -90,7 +90,7 @@ public static class MenuEndpoints
         });
 
         // The third half of "Auswärts essen" maps with the menu half.
-        return app.MapRestaurantEndpoints();
+        return app.MapRestaurantEndpoints().MapHostGuideEndpoints();
     }
 
     /// <summary>Problem code for the page, or null when the photos can be read.</summary>

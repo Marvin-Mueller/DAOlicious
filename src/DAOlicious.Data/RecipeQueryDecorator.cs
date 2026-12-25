@@ -26,6 +26,9 @@ public abstract class RecipeQueryDecorator(IRecipeQuery inner) : IRecipeQuery, I
     /// <inheritdoc />
     public IReadOnlyDictionary<string, string> IngredientDepartments() => inner.IngredientDepartments();
 
+    /// <inheritdoc/>
+    public IReadOnlyDictionary<string, string> IngredientIcons() => inner.IngredientIcons();
+
     /// <inheritdoc />
     public bool IsShared(string id) => inner.IsShared(id);
 
@@ -43,6 +46,9 @@ public abstract class RecipeQueryDecorator(IRecipeQuery inner) : IRecipeQuery, I
 
     /// <inheritdoc />
     public IReadOnlyList<string> RecipesNamed(string ingredient) => inner.RecipesNamed(ingredient);
+
+    /// <inheritdoc />
+    public IReadOnlyDictionary<string, IReadOnlyList<string>> TranslatedIngredients() => inner.TranslatedIngredients();
 
     /// <inheritdoc />
     public IngredientInfo? FindIngredient(string? query, ContentLanguage? language = null, IReadOnlySet<string>? excludeIds = null) =>

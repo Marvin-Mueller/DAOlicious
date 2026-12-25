@@ -28,7 +28,7 @@
     {
         <Notice Kind="error">@problem</Notice>
     }
-    <ScanEntry Kinds="Kinds" After="@After" Full="@(ProblemText is null)">
+    <ScanEntry Kinds="Kinds" After="@After" Added="@Added" Full="@(ProblemText is null)">
         <Words>
             <form method="post" action="@ScanEndpoints.Path" enctype="multipart/form-data" data-enhance class="scan-form" data-scan-form>
                 <AntiforgeryToken />
@@ -132,6 +132,9 @@ else
     /// <summary>The scan the camera goes on with (ADR 0098).</summary>
     [SupplyParameterFromQuery(Name = ScanEndpoints.AfterParam)] private string? After { get; set; }
 
+    /// <summary>What was just added (docs/features/scan.md).</summary>
+    [SupplyParameterFromQuery(Name = ScanEndpoints.AddedParam)] private string? Added { get; set; }
+
     [CascadingParameter] private HttpContext? HttpContext { get; set; }
 
     private ScanPhase _phase;
@@ -220,7 +223,7 @@ else
         _found = Drafts.ScanOf(ScanId!);
         _target = Drafts.ScanTargetOf(ScanId!);
         _waiting = _phase is ScanPhase.Working or ScanPhase.Reading;
-        if (_phase is ScanPhase.Ready or ScanPhase.Joined)
+        if (_phase is ScanPhase.Ready or ScanPhase.Joined or ScanPhase.Added)
         {
             Nav.NavigateTo(href!);
             return;

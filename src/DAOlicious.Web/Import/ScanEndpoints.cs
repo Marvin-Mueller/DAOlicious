@@ -1,6 +1,7 @@
 using DAOlicious.Data;
 using DAOlicious.Domain;
 using DAOlicious.Web.Diary;
+using DAOlicious.Web.History;
 using DAOlicious.Web.Household;
 using DAOlicious.Web.Localization;
 using DAOlicious.Web.Profiles;
@@ -67,6 +68,12 @@ public static class ScanEndpoints
         /// <summary>A shopping list.</summary>
         ShoppingList = 6,
     }
+
+    /// <summary>Query key with the history entry the message on the page is about.</summary>
+    public const string AddedParam = "added";
+
+    /// <summary>Address of the page with the message about something just added.</summary>
+    public static string AddedHref(string entryId) => $"{Path}?{AddedParam}={entryId}";
 
     /// <summary>Form field and query key naming the scan taken before with the same open camera (ADR 0098).</summary>
     public const string AfterParam = "after";
@@ -145,7 +152,9 @@ public static class ScanEndpoints
                 services.GetRequiredService<ILoggerFactory>()),
             Words.Name => SearchHref(text),
             Words.ShoppingList when !asRecipe && services.GetRequiredService<FeatureAreaStore>().Shows(FeatureArea.Shopping) =>
-                ShoppingScanEndpoints.PageHref(await drafts.CreateListAsync(text, ListText.Items(text), ct).ConfigureAwait(false)),
+                ListText.SaysSo(text) && AddList(text, ctx) is { } entry
+                    ? AddedHref(entry.Id)
+                    : ShoppingScanEndpoints.PageHref(await drafts.CreateListAsync(text, ListText.Items(text), ct).ConfigureAwait(false)),
             Words.Link when NeedsScreenshots(input) => DraftEndpoints.InstagramAddress(input.Link!),
             Words.Link when !DraftEndpoints.IsSocial(input.Link) && (input.TextWithoutLink?.Length ?? 0) <= MaxNameChars
                 && RecipeImportHelper.ValidateRecipeAddress(input.Link) is not null =>
@@ -153,6 +162,14 @@ public static class ScanEndpoints
             Words.Link or Words.Text or Words.ShoppingList or _ => await DraftEndpoints.StartAsync(input, drafts, reading, jobs, ct).ConfigureAwait(false),
         };
     }
+
+    private static HistoryEntry? AddList(string text, HttpContext ctx) =>
+        ScannedList.Add(
+            ctx.RequestServices.CurrentHousehold(),
+            ctx.RequestServices.GetRequiredService<OwnEntryDepartment>(),
+            ListText.Items(text),
+            ctx.RequestServices.GetRequiredService<TimeProvider>().GetUtcNow(),
+            Accounts.SignedIn.Account(ctx)?.Name);
 
     /// <summary>Why pasted or typed words cannot become a recipe (<c>/import</c>); null when they can.</summary>
     /// <param name="words">What was pasted or typed.</param>
@@ -208,7 +225,8 @@ public static class ScanEndpoints
         var whom = new ScanFor(
             MealPersonOf(ctx),
             services.GetRequiredService<Texts>().Language.BaseLanguage,
-            services.GetRequiredService<FeatureAreaStore>().Shows(FeatureArea.Shopping));
+            services.GetRequiredService<FeatureAreaStore>().Shows(FeatureArea.Shopping),
+            Accounts.SignedIn.Account(ctx)?.Name);
         var uploads = files.ConvertAll(static f => new DraftFile(f.FileName, f.ContentType, f.OpenReadStream()));
         try
         {

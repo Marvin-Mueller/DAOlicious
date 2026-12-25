@@ -1,0 +1,8 @@
+@* "Copy link" and its spoken outcome, inside a [data-share-from] element (js/app.js shows the button). *@
+<button type="button" class="btn @Class" data-copy hidden><Icon Name="copy" />@T["Guests.Link.Copy"]</button>
+<p class="hint" role="status" data-copy-status="@T["Guests.Link.Copied"]"></p>
+
+@code {
+    /// <summary>Look of the button.</summary>
+    [Parameter] public string Class { get; set; } = "btn--secondary";
+}

@@ -1,5 +1,7 @@
 using System.Globalization;
 using DAOlicious.Data;
+using DAOlicious.Web.History;
+using DAOlicious.Web.Household;
 using DAOlicious.Web.Localization;
 using DAOlicious.Web.Profiles;
 using DAOlicious.Web.Pwa;
@@ -227,16 +229,23 @@ public static class MealPlanEndpoints
         // The rest of the shown week (from today) onto the shopping list, each meal for its party.
         _ = app.MapPost("/week/shopping", (
             IFormCollection form, HttpContext ctx, IRecipeQuery recipes, AudienceResolver audiences,
-            MealPlanStore plan, ShoppingListStore list, RecipeExtrasStore extras) =>
+            MealPlanStore plan, ShoppingListStore list, RecipeExtrasStore extras, TimeProvider time) =>
         {
             var today = audiences.Today();
             var weekStart = MealPlan.WeekStart(ParseDay(form[WeekParam]) ?? today);
             var meals = Upcoming(plan.GetAll(), weekStart, today, recipes, LanguagePreference.Resolve(ctx).Content, audiences);
             var byRecipe = MealPlan.ShoppingEntries(meals, StoreText.NewId, id => extras.Get(id).Servings);
-            foreach (var (recipeId, entries) in byRecipe)
-            {
-                list.SetRecipe(recipeId, entries, $"week:{Iso(weekStart)}");
-            }
+            _ = ctx.RequestServices.CurrentHousehold().Record(
+                HistorySource.WeekOnList,
+                time.GetUtcNow(),
+                () =>
+                {
+                    foreach (var (recipeId, entries) in byRecipe)
+                    {
+                        list.SetRecipe(recipeId, entries, $"week:{Iso(weekStart)}");
+                    }
+                },
+                Accounts.SignedIn.Account(ctx)?.Name);
 
             return Results.LocalRedirect($"{WeekUrl(weekStart)}&shopping={byRecipe.Count}");
         });

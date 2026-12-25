@@ -28,6 +28,9 @@ public enum ScanPhase
 
     /// <summary>Became a further page of the scan before it.</summary>
     Joined = 6,
+
+    /// <summary>Certain, and added already: the message says so, the history undoes it.</summary>
+    Added = 7,
 }
 
 /// <summary>Where a scan stands, for its page and for the open camera (ADR 0098).</summary>
@@ -60,6 +63,7 @@ public sealed record ScanProgress(ScanPhase Phase, ScanKind? Kind, string? Href)
         {
             (true, null) => new(ScanPhase.Working, kind, null),
             (true, _) => new(ScanPhase.Reading, kind, null),
+            (_, not null) when drafts.AddedFrom(id) is { } entry => new(ScanPhase.Added, kind, ScanEndpoints.AddedHref(entry)),
             (_, { } read) when ScanHandover.CheckPage(drafts, read) is { } page => new(ScanPhase.Ready, kind, page),
             _ => new(ScanPhase.Ask, kind, ScanEndpoints.PageHref(id)),
         };
