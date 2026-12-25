@@ -16,7 +16,8 @@ namespace DAOlicious.Web.Recipes;
 /// The moment of an "all good" right after cooking (docs/features/after-cooking.md): too early to know
 /// whether complaints follow. Null for an answer to "Tolerated it?" itself.
 /// </param>
-public sealed record TriedEntry(string PersonId, bool Tolerated, DateOnly On, string? Note = null, DateOnly? First = null, DateTimeOffset? At = null)
+/// <param name="Withdrawn">Complaints followed an "all good", so the question is open again; the note stays.</param>
+public sealed record TriedEntry(string PersonId, bool Tolerated, DateOnly On, string? Note = null, DateOnly? First = null, DateTimeOffset? At = null, bool Withdrawn = false)
 {
     /// <summary>
     /// "All good" right after cooking, and nothing since: no proof that the person tolerated it, so

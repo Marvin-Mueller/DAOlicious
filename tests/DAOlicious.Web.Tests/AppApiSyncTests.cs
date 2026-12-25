@@ -216,14 +216,14 @@ public sealed class AppApiSyncTests : IDisposable
 
         AllGood();
         _ = await SendAsync(client, HttpMethod.Post, "/diary/sync", new AppDiarySyncRequest([pain], ["a-pain-0001"]), token);
-        _ = Assert.Single(home.Extras.Get("gratin").Tried ?? []);
+        Assert.False(Assert.Single(home.Extras.Get("gratin").Tried ?? []).Withdrawn);
 
         _ = await SendAsync(client, HttpMethod.Post, "/diary/sync", new AppDiarySyncRequest([pain], []), token);
-        Assert.Empty(home.Extras.Get("gratin").Tried ?? []);
+        Assert.True(Assert.Single(home.Extras.Get("gratin").Tried ?? []).Withdrawn);
 
         AllGood();
         _ = await SendAsync(client, HttpMethod.Post, "/diary/sync", new AppDiarySyncRequest([pain], []), token);
-        _ = Assert.Single(home.Extras.Get("gratin").Tried ?? []);
+        Assert.False(Assert.Single(home.Extras.Get("gratin").Tried ?? []).Withdrawn);
     }
 
     private static string SignedInDevice(SyncFactory factory, string? profileId)

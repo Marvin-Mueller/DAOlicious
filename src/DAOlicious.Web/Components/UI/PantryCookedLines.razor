@@ -8,10 +8,13 @@
 {
     <div class="pantry-cooked" data-pantry-cooked>
         <p class="pantry-cooked__text">
-            <span class="pantry-cooked__title">@T["Pantry.Cooked.After", dish.Title]</span>
+            <span class="pantry-cooked__title">@dish.Title</span>
             @if (dish.TakenOut.Count > 0)
             {
-                <span class="pantry-cooked__out">@CookedText.TakenOut(dish, T)</span>
+                <span class="pantry-cooked__out">
+                    <span aria-hidden="true">−&nbsp;@CookedText.TakenOut(dish, T)</span>
+                    <span class="visually-hidden">@T["Pantry.Cooked.Out", CookedText.TakenOut(dish, T)]</span>
+                </span>
             }
             @if (dish.Opened.Count > 0)
             {

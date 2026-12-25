@@ -27,5 +27,5 @@
     margin-bottom: var(--space-4);
 }
 .pantry-cooked__text { display: grid; min-width: 0; margin: 0; overflow-wrap: anywhere; }
-.pantry-cooked__title { font: var(--type-footnote); color: var(--color-text-2); }
-.pantry-cooked__out { font: var(--type-subhead); }
+.pantry-cooked__title { font: var(--type-subhead); }
+.pantry-cooked__out { font: var(--type-footnote); color: var(--color-text-2); }

@@ -72,7 +72,7 @@ public sealed class MonthReviewTests
             new RecipeExtras("c", Tried: [new TriedEntry("lena", true, new DateOnly(2026, 10, 30))]),
             new RecipeExtras("gone", Tried: [new TriedEntry("lena", true, new DateOnly(2026, 11, 7))]),
             new RecipeExtras("d", DeletedAt: DateTimeOffset.UnixEpoch, Tried: [new TriedEntry("lena", true, new DateOnly(2026, 11, 8))]),
-            // "All good" right after cooking: too early to count as tolerated.
+            // "All good" right after cooking: tried, but too early to count as tolerated.
             new RecipeExtras("e", Tried: [new TriedEntry("lena", true, new DateOnly(2026, 11, 9), At: DateTimeOffset.UnixEpoch)]),
         };
         var diary = new[] { Meal("lena", new DateOnly(2026, 10, 2), "a") };
@@ -81,7 +81,7 @@ public sealed class MonthReviewTests
 
         Assert.Equal(["Rezept a"], month.Tolerated);
         Assert.Equal(["Rezept b"], month.NotTolerated);
-        Assert.Equal(1, month.NewTried);
+        Assert.Equal(2, month.NewTried);
     }
 
     [Fact]

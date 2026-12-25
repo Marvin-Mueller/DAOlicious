@@ -229,10 +229,38 @@ public sealed class PantryCookedTests
         Assert.Empty(cupboard.Rows);
 
         Assert.Empty(Pantry.PutBack(cupboard.Rows, first, Thursday));
-        var back = Pantry.PutBack(cupboard.Rows, first, Thursday, new HashSet<string> { "KARTOFFELN" });
+        var back = Pantry.PutBack(cupboard.Rows, first, Thursday, second);
 
         Assert.Equal([new PantryAmount(200, "g")], Assert.Single(back).Amounts);
         Assert.Equal([new PantryAmount(400, "g")], Assert.Single(Pantry.PutBack(back, second, Thursday)).Amounts);
+    }
+
+    [Fact]
+    public void PutBack_APackALaterDishUsedToo_StaysOpen()
+    {
+        Cupboard cupboard = new([Row("Kartoffeln", new PantryAmount(1000, "g"))]);
+        var first = cupboard.Cook(Line("Kartoffeln", 200, "g"));
+        var second = cupboard.Cook(Line("Kartoffeln", 200, "g"));
+
+        Assert.Equal(Thursday, Assert.Single(Pantry.PutBack(cupboard.Rows, first, Thursday, second)).Opened);
+        Assert.Null(Assert.Single(Pantry.PutBack(cupboard.Rows, first, Thursday)).Opened);
+    }
+
+    [Fact]
+    public void Emptied_CoversTheWholeRow_AndOnlyWhatCookingHadLeft()
+    {
+        var pantry = new[] { Row("Butter", new PantryAmount(1, "Pack")), Row("Kartoffeln", new PantryAmount(1000, "g")) };
+        var uses = Pantry.Used(pantry, [Line("Butter", 2, "EL"), Line("Kartoffeln", 200, "g")]);
+        var takes = Pantry.Takes(pantry, uses, []);
+        var after = Pantry.TakeOut(pantry, uses, [], Thursday);
+
+        var emptied = Pantry.Emptied(after, takes, ["BUTTER", "KARTOFFELN"]);
+
+        Assert.Equal((true, false), (emptied[0].Gone, emptied[0].Unclear));
+        Assert.Same(takes[1], emptied[1]);
+        var back = Pantry.PutBack([after[1]], emptied, Thursday).Single(p => p.Name == "Butter");
+        Assert.Equal([new PantryAmount(1, "Pack")], back.Amounts);
+        Assert.Null(back.Opened);
     }
 
     private sealed class Cupboard(IReadOnlyList<PantryItem> rows)

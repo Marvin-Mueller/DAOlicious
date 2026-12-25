@@ -16,7 +16,7 @@
 @code {
     private RenderFragment Body() => __builder =>
     {
-    @if (Rows().Any(r => r.Entry is null))
+    @if (Rows().Any(r => r.Entry is null or { Withdrawn: true }))
     {
         <p class="hint tried__hint">@T["Recipe.Tried.Hint"]</p>
     }
@@ -28,24 +28,25 @@
             <li class="tried__row">
                 <div class="tried__who">
                     <strong class="tried__name">@person.Name</strong>
-                    @if (entry is not null)
+                    @if (entry is { Withdrawn: false })
                     {
                         <span class="tried__state @(entry.Tolerated ? "tried__state--ok" : "tried__state--no")">
                             <Icon Name="@(entry.Tolerated ? "check" : "x")" />@T[RecipeTriedText.State(entry)]
                         </span>
                         <span class="tried__date">@entry.On.ToString(T["News.DateFormat"], T.Language.Culture)</span>
-                        @if (entry.Note is { Length: > 0 } note)
-                        {
-                            <p class="tried__note">@note</p>
-                        }
+                    }
+                    @if (entry?.Note is { Length: > 0 } note)
+                    {
+                        <p class="tried__note">@note</p>
                     }
                 </div>
-                @if (entry is null)
+                @if (entry is null or { Withdrawn: true })
                 {
                     <form class="tried__quick" method="post" action="/recipes/tolerated" data-enhance data-instant="choice" data-instant-refresh aria-label="@T["Recipe.Tried.Question", person.Name]">
                         <AntiforgeryToken />
                         <input type="hidden" name="recipeId" value="@RecipeId" />
                         <input type="hidden" name="personId" value="@person.Id" />
+                        <input type="hidden" name="note" value="@entry?.Note" />
                         <button type="submit" name="tolerated" value="true" class="btn btn--secondary" aria-pressed="false"><Icon Name="check" />@T["Recipe.Tried.Yes"]</button>
                         <button type="submit" name="tolerated" value="false" class="btn btn--secondary" aria-pressed="false"><Icon Name="x" />@T["Recipe.Tried.No"]</button>
                     </form>

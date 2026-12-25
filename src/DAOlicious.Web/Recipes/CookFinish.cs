@@ -136,6 +136,12 @@ public static class CookFinish
                 var (takes, restocked) = household.Pantry.TakeOut(lines, Values(form, "empty"), audiences.LocalDate(at));
                 dish = dish with { Takes = takes, Restocked = restocked };
             }
+            else if (Values(form, "empty") is var empty && dish.Takes.Any(t => t is { Unclear: true, Gone: false } && empty.Contains(t.Before.Key)))
+            {
+                // Another phone finished first and left what it could not know.
+                var (takes, restocked) = household.Pantry.Empty(dish.Takes, empty);
+                dish = dish with { Takes = takes, Restocked = [.. dish.Restocked, .. restocked], Emptied = now };
+            }
 
             // Whoever ticks something has answered: the rest was good, also when the browser sent "all good"
             // along. Without a tick only "all good" says anything.
@@ -202,7 +208,7 @@ public static class CookFinish
     /// <summary>Takes back what a cooking stored.</summary>
     internal static void Revert(HouseholdStores household, CookedDish dish, DateOnly cookedOn)
     {
-        household.Pantry.PutBack(dish.Takes, [.. dish.Restocked.Select(s => s.Key)], cookedOn, household.Cooked.UsedUpSince(dish));
+        household.Pantry.PutBack(dish.Takes, [.. dish.Restocked.Select(s => s.Key)], cookedOn, household.Cooked.Since(dish));
         foreach (var answer in dish.Answers)
         {
             // An answer somebody changed since is theirs and stays.
@@ -211,10 +217,13 @@ public static class CookFinish
                 && now.Tried?.FirstOrDefault(t => t.PersonId == answer.PersonId) is { } tried
                 && tried.Note == answer.Replaced?.Note && tried.Tolerated == tolerated && tried.Early == tolerated)
             {
-                household.Extras.RemoveTried(dish.RecipeId, answer.PersonId);
                 if (answer.Replaced is { } before)
                 {
-                    _ = household.Extras.SetTried(dish.RecipeId, before.PersonId, before.Tolerated, before.Note, before.On, before.At);
+                    household.Extras.PutBackTried(dish.RecipeId, before);
+                }
+                else
+                {
+                    household.Extras.RemoveTried(dish.RecipeId, answer.PersonId);
                 }
             }
 
@@ -232,10 +241,10 @@ public static class CookFinish
 
     /// <summary>
     /// The answers that count for a cooking at this moment. "All good" said after an earlier one is
-    /// open again: complaints after today's would not take that one back.
+    /// open again: complaints after today's would not take that one back. So is one that complaints took back.
     /// </summary>
     private static List<TriedEntry> Answered(RecipeExtras extras, DateTimeOffset at) =>
-        [.. (extras.Tried ?? []).Where(t => !(t.Early && at - t.At >= CookedStore.Lifetime))];
+        [.. (extras.Tried ?? []).Where(t => !t.Withdrawn && !(t.Early && at - t.At >= CookedStore.Lifetime))];
 
     /// <summary>
     /// The substitutes that were really cooked and not judged yet: those of the adapted view and of portions

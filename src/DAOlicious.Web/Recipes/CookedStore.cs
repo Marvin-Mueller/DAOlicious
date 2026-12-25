@@ -25,6 +25,7 @@ public sealed record CookedAnswer(string PersonId, bool? Tolerated, int? Stars, 
 /// <param name="Restocked">Staples that got a line on the shopping list by it.</param>
 /// <param name="Answers">What was stored per person.</param>
 /// <param name="Swaps">The answers stored for substitutes.</param>
+/// <param name="Emptied">When a later tap said that something it had left is empty; null when none did.</param>
 public sealed record CookedDish(
     string Id,
     string RecipeId,
@@ -34,7 +35,8 @@ public sealed record CookedDish(
     IReadOnlyList<PantryTake> Takes,
     IReadOnlyList<Staple> Restocked,
     IReadOnlyList<CookedAnswer> Answers,
-    IReadOnlyList<SubstituteAnswer> Swaps)
+    IReadOnlyList<SubstituteAnswer> Swaps,
+    DateTimeOffset? Emptied = null)
 {
     /// <summary>What left the pantry in an amount to name, or completely.</summary>
     [System.Text.Json.Serialization.JsonIgnore]
@@ -82,13 +84,16 @@ public sealed class CookedStore(HouseholdFolder household)
     /// <summary>The cooking of this recipe that still counts, or null.</summary>
     public CookedDish? Of(string recipeId, DateTimeOffset now) => Recent(now).FirstOrDefault(d => d.RecipeId == recipeId && now - d.At < Lifetime);
 
-    /// <summary>Pantry rows a dish cooked after this one used up.</summary>
-    public IReadOnlySet<string> UsedUpSince(CookedDish dish)
+    /// <summary>
+    /// What other dishes changed in the pantry after this one did: by when they arrived here, not by when
+    /// they were cooked, because a tap that waited offline takes out late.
+    /// </summary>
+    public IReadOnlyList<PantryTake> Since(CookedDish dish)
     {
         ArgumentNullException.ThrowIfNull(dish);
         lock (_gate)
         {
-            return Load(dish.Stored).Where(d => d.At > dish.At).SelectMany(d => d.Takes).Where(t => t.Gone).Select(t => t.Before.Key).ToHashSet(StringComparer.Ordinal);
+            return [.. Load(dish.Stored).Where(d => d.Id != dish.Id && (d.Emptied ?? d.Stored) > dish.Stored).SelectMany(d => d.Takes)];
         }
     }
 
@@ -122,9 +127,16 @@ public sealed class CookedStore(HouseholdFolder household)
             }
 
             revert(dish);
-            _file.Save([.. all.Where(d => d != dish)]);
+            _file.Save([.. all.Where(d => d != dish).Select(d => d.Stored > dish.Stored ? OpenedInstead(d, dish) : d)]);
             return dish;
         }
+    }
+
+    /// <summary>A pack the undone dish had opened was opened by the next one that used it, so undoing that one too closes it.</summary>
+    private static CookedDish OpenedInstead(CookedDish later, CookedDish undone)
+    {
+        var opened = undone.Takes.Where(t => !t.Gone && t.Before.Opened is null).Select(t => t.Before.Key).ToHashSet(StringComparer.Ordinal);
+        return later with { Takes = [.. later.Takes.Select(t => opened.Contains(t.Before.Key) ? t with { Before = t.Before with { Opened = null } } : t)] };
     }
 
     private List<CookedDish> Load(DateTimeOffset now) =>

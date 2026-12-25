@@ -32,6 +32,9 @@ public static class CookTogetherEndpoints
     /// <summary>Cookie with the person cooking at this phone, when it is not the one signed in.</summary>
     public const string MeCookie = "dao-cook-me";
 
+    /// <summary>Query key of the cooking page: the cooking together that has just ended, so its end counts for the same party.</summary>
+    public const string EndedParam = "ended";
+
     /// <summary>What a phone needs to know after a change.</summary>
     /// <param name="Id">The cooking it belongs to.</param>
     /// <param name="RecipeId">The recipe.</param>
@@ -100,8 +103,9 @@ public static class CookTogetherEndpoints
         _ = app.MapPost(EndPath, (IFormCollection form, CookTogetherStore store, TimeProvider time) =>
         {
             var now = time.GetUtcNow();
-            var back = store.Running(now) is { } running ? Address(running) : "/";
-            store.End(form["id"].ToString(), now);
+            var id = form["id"].ToString();
+            var back = store.Running(now) is { } running ? Address(running, ended: running.Id == id) : "/";
+            store.End(id, now);
             return Results.LocalRedirect(back);
         });
 
@@ -109,10 +113,12 @@ public static class CookTogetherEndpoints
     }
 
     /// <summary>The cooking page both open.</summary>
-    public static string Address(CookTogether cooking)
+    /// <param name="cooking">The cooking.</param>
+    /// <param name="ended">It ends now: the page goes on alone with the same party.</param>
+    public static string Address(CookTogether cooking, bool ended = false)
     {
         ArgumentNullException.ThrowIfNull(cooking);
-        return CookingAddress.For(cooking.RecipeId, cooking.Original ? "1" : null, cooking.Version, 0);
+        return CookingAddress.For(cooking.RecipeId, cooking.Original ? "1" : null, cooking.Version, 0, ended ? (EndedParam, cooking.Id) : null);
     }
 
     /// <summary>

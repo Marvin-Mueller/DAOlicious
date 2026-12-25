@@ -16,6 +16,7 @@ async function onLastScreen(page: Page, run: (id: string) => Promise<void>) {
   await form.locator('input[name=name]').fill(name);
   await form.locator('input[name=household]').uncheck({ force: true });
   await savePerson(page);
+  await expect(page).toHaveURL(/\/profile\?saved=1/);
   await page.goto('/profile');
   await page.locator('a[href^="/profile/person/"]', { hasText: name }).click();
   const id = decodeURIComponent(page.url().split('/').pop()!);
@@ -63,7 +64,7 @@ test('Cooking mode: one tap on "Alles gut" answers, and "Rückgängig" takes it 
 
     const notice = page.locator('.notice', { has: page.locator('[data-cooked]') });
     await expect(notice).toContainText(/Gemerkt für .*Koch/);
-    const row = page.locator('#vertragen .tried__row', { hasText: /^Koch/ });
+    const row = page.locator(`#vertragen .tried__row:has(input[name=personId][value="${id}"])`);
     const quick = page.locator(`#vertragen form.tried__quick:has(input[name=personId][value="${id}"])`);
     await expect(quick).toHaveCount(0);
     await expect(row.locator('.tried__state')).toHaveText('Alles gut');

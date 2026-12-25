@@ -166,15 +166,16 @@ public static partial class Pantry
     /// Puts back what cooking took out ("Undo"). It adds to what is there now, so what somebody
     /// bought or changed since stays. A row that went comes back; one that cooking left and somebody
     /// removed since stays away, unless a later dish used up the rest: then it comes back with what this one
-    /// took. The pack counts as closed again when cooking had opened it.
+    /// took. The pack counts as closed again when cooking had opened it and no later dish used it.
     /// </summary>
-    /// <param name="usedUpSince">Rows a dish cooked later used up.</param>
+    /// <param name="since">What dishes finished after this one changed.</param>
     public static IReadOnlyList<PantryItem> PutBack(
-        IReadOnlyList<PantryItem> pantry, IReadOnlyList<PantryTake> takes, DateOnly cookedOn, IReadOnlySet<string>? usedUpSince = null)
+        IReadOnlyList<PantryItem> pantry, IReadOnlyList<PantryTake> takes, DateOnly cookedOn, IReadOnlyList<PantryTake>? since = null)
     {
         ArgumentNullException.ThrowIfNull(pantry);
         ArgumentNullException.ThrowIfNull(takes);
         var byKey = takes.ToDictionary(t => t.Before.Key);
+        var later = (since ?? []).ToLookup(t => t.Before.Key, t => t.Gone);
         var there = pantry.Select(p => p.Key).ToHashSet(StringComparer.Ordinal);
         return [.. pantry.Select(p => byKey.TryGetValue(p.Key, out var take)
                 ? p with
@@ -183,14 +184,33 @@ public static partial class Pantry
                     Opened = take switch
                     {
                         { Gone: true } => p.Opened ?? take.Before.Opened,
-                        { Before.Opened: null } when p.Opened == cookedOn => null,
+                        { Before.Opened: null } when p.Opened == cookedOn && !later.Contains(p.Key) => null,
                         _ => p.Opened,
                     },
                 }
                 : p),
             .. takes.Where(t => t.Gone && !there.Contains(t.Before.Key)).Select(t => t.Before),
-            .. takes.Where(t => !t.Gone && t.Taken.Count > 0 && !there.Contains(t.Before.Key) && usedUpSince?.Contains(t.Before.Key) == true)
+            .. takes.Where(t => !t.Gone && t.Taken.Count > 0 && !there.Contains(t.Before.Key) && later[t.Before.Key].Contains(true))
                 .Select(t => t.Before with { Amounts = t.Taken, Opened = t.Before.Opened ?? cookedOn })];
+    }
+
+    /// <summary>
+    /// Rows cooking left because nobody knew how much was used, and that somebody says are empty
+    /// afterwards. Each take then covers the whole row, so putting it back brings all of it.
+    /// </summary>
+    public static IReadOnlyList<PantryTake> Emptied(IReadOnlyList<PantryItem> pantry, IReadOnlyList<PantryTake> takes, IReadOnlyCollection<string> emptyKeys)
+    {
+        ArgumentNullException.ThrowIfNull(pantry);
+        ArgumentNullException.ThrowIfNull(takes);
+        ArgumentNullException.ThrowIfNull(emptyKeys);
+        return [.. takes.Select(t => t is { Unclear: true, Gone: false } && emptyKeys.Contains(t.Before.Key) && pantry.FirstOrDefault(p => p.Key == t.Before.Key) is { } row
+            ? All(t, Sum(row.Amounts, t.Taken))
+            : t)];
+
+        static PantryTake All(PantryTake take, IReadOnlyList<PantryAmount> amounts)
+        {
+            return new(take.Before with { Amounts = amounts }, amounts, Gone: true, Unclear: false);
+        }
     }
 
     private static PantryUse TakeOut(PantryItem item, IReadOnlyList<ShoppingEntry> used)

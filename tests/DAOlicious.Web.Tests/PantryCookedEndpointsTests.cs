@@ -46,7 +46,7 @@ public sealed partial class ShoppingEndpointsTests
         Assert.Equal([new PantryAmount(200, "g")], left[0].Amounts);
         _ = Assert.NotNull(left[0].Opened);
         Assert.Contains("Zu Hause abgezogen: 800 g Kartoffeln, Laktosefreie Sahne", (await TextAsync(next)).Replace('\u00a0', ' '), StringComparison.Ordinal);
-        Assert.Contains("Abgezogen nach Kartoffelgratin", await TextAsync(PantryEndpoints.PagePath), StringComparison.Ordinal);
+        Assert.Contains("aria-label=\"Kartoffelgratin rückgängig machen\"", await TextAsync(PantryEndpoints.PagePath), StringComparison.Ordinal);
 
         using var undo = await PostAsync(PantryEndpoints.PagePath, CookFinish.UndoPath, new() { ["id"] = next.Split('=')[^1], ["from"] = "pantry" });
 
@@ -123,11 +123,19 @@ public sealed partial class ShoppingEndpointsTests
 
         store.WithdrawEarly(ProfileStore.DefaultId, at.AddHours(1));
         store.WithdrawEarly(_robin.Id, at.AddHours(30));
-        _ = Assert.Single(Extras.Tried ?? []);
+        Assert.False(Assert.Single(Extras.Tried ?? []).Withdrawn);
+        _ = store.SetTriedNote("gratin", _robin.Id, "mehr Salz");
 
         store.WithdrawEarly(_robin.Id, at.AddHours(3));
-        Assert.Null(Extras.Tried);
+
+        var tried = Assert.Single(Extras.Tried ?? []);
+        Assert.Equal((true, "mehr Salz"), (tried.Withdrawn, tried.Note));
         _ = Assert.Single(Extras.Ratings ?? []); // the taste was still good
+        var page = await TextAsync("/recipe/gratin");
+        Assert.Contains("<p class=\"tried__note\">mehr Salz</p>", page, StringComparison.Ordinal);
+        Assert.DoesNotContain("Alles gut", page, StringComparison.Ordinal);
+        // Answering again keeps the note.
+        Assert.Contains("name=\"note\" value=\"mehr Salz\"", page, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -267,18 +275,17 @@ public sealed partial class ShoppingEndpointsTests
     [Fact]
     public async Task Undo_WhenALaterDishUsedUpTheRest_LosesNothing()
     {
-        _query.Setup("stampf", new RecipeDetail(
-            "stampf", "Kartoffelstampf", "manual", Domain.Verdict.Green, false, [new("800 g Kartoffeln", "kartoffel", 800, "g", "Defining")], [], []));
+        SetupMash();
         _ = Pantry.Add("Kartoffeln", "vegetables", new DateOnly(2026, 12, 1));
         _ = Pantry.Update("KARTOFFELN", 1600, "g", null);
         var gratin = await FinishAsync();
-        using var stampf = await _client.PostFormAsync("/recipe/stampf/cook", CookFinish.Path, [new("recipeId", "stampf")]);
+        var mash = await FinishMashAsync();
         Assert.Empty(Pantry.All());
 
         using var first = await PostAsync("/recipe/gratin", CookFinish.UndoPath, new() { ["id"] = gratin.Split('=')[^1] });
         Assert.Equal([new PantryAmount(800, "g")], Assert.Single(Pantry.All()).Amounts);
 
-        using var second = await PostAsync("/recipe/gratin", CookFinish.UndoPath, new() { ["id"] = stampf.Headers.Location!.OriginalString.Split('=')[^1] });
+        using var second = await PostAsync("/recipe/gratin", CookFinish.UndoPath, new() { ["id"] = mash });
         Assert.Equal([new PantryAmount(1600, "g")], Assert.Single(Pantry.All()).Amounts);
     }
 
@@ -337,12 +344,72 @@ public sealed partial class ShoppingEndpointsTests
         store.Start(new CookTogether(DateTimeOffset.UtcNow.AddMinutes(-5), "gratin", false, null, ContentLanguage.Original, party, 2, [ProfileStore.DefaultId, _robin.Id], [0], []));
         store.Mark(store.Running(DateTimeOffset.UtcNow)!.Id, 1, done: true, DateTimeOffset.UtcNow);
         Assert.Null(store.Running(DateTimeOffset.UtcNow));
+        var id = store.Ended("gratin", DateTimeOffset.UtcNow)!.Id;
 
-        var page = await TextAsync(CookPath);
+        var page = await TextAsync($"{CookPath}?{CookTogetherEndpoints.EndedParam}={id}");
 
         Assert.Contains($"name=\"party\" value=\"{party}\"", page, StringComparison.Ordinal);
         Assert.Contains("name=\"guests\" value=\"2\"", page, StringComparison.Ordinal);
         Assert.Contains($"name=\"person\" value=\"{ProfileStore.DefaultId}\"", page, StringComparison.Ordinal);
+
+        // Cooked again later on: whoever is picked then.
+        Assert.Contains($"name=\"party\" value=\"{_robin.Id}\"", await TextAsync(CookPath), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Undo_WhenALaterDishArrivedForAnEarlierMoment_LosesNothing()
+    {
+        SetupMash();
+        _ = Pantry.Add("Kartoffeln", "vegetables", new DateOnly(2026, 12, 1));
+        _ = Pantry.Update("KARTOFFELN", 1600, "g", null);
+        var gratin = await FinishAsync();
+        Waited(TimeSpan.FromHours(2));
+        _ = await FinishMashAsync();
+        Assert.Empty(Pantry.All());
+
+        using var undo = await PostAsync("/recipe/gratin", CookFinish.UndoPath, new() { ["id"] = gratin.Split('=')[^1] });
+
+        Assert.Equal([new PantryAmount(800, "g")], Assert.Single(Pantry.All()).Amounts);
+    }
+
+    [Fact]
+    public async Task Undo_OfBothDishes_ClosesThePackAgain()
+    {
+        SetupMash();
+        _ = Pantry.Add("Kartoffeln", "vegetables", new DateOnly(2026, 12, 1));
+        _ = Pantry.Update("KARTOFFELN", 5000, "g", null);
+        var gratin = await FinishAsync();
+        var mash = await FinishMashAsync();
+
+        using var first = await PostAsync("/recipe/gratin", CookFinish.UndoPath, new() { ["id"] = gratin.Split('=')[^1] });
+        _ = Assert.NotNull(Assert.Single(Pantry.All()).Opened);
+
+        using var second = await PostAsync("/recipe/gratin", CookFinish.UndoPath, new() { ["id"] = mash });
+        Assert.Null(Assert.Single(Pantry.All()).Opened);
+    }
+
+    [Fact]
+    public async Task Finish_ASecondPhoneSaysWhatIsEmpty_AndUndoBringsItBack()
+    {
+        _ = Pantry.Add("Kartoffeln", "vegetables", new DateOnly(2026, 12, 1));
+        _ = Pantry.Add("Tee", "drinks", new DateOnly(2026, 12, 1));
+        _ = await FinishAsync();
+
+        var next = await FinishAsync(("empty", "KARTOFFELN"), ("empty", "TEE"));
+
+        Assert.Equal("Tee", Assert.Single(Pantry.All()).Name);
+        using var undo = await PostAsync("/recipe/gratin", CookFinish.UndoPath, new() { ["id"] = next.Split('=')[^1] });
+        Assert.Null(Pantry.All().Single(p => p.Name == "Kartoffeln").Opened);
+    }
+
+    private void SetupMash() => _query.Setup("stampf", new RecipeDetail(
+        "stampf", "Kartoffelstampf", "manual", Domain.Verdict.Green, false, [new("800 g Kartoffeln", "kartoffel", 800, "g", "Defining")], [], []));
+
+    /// <summary>Finishes the mash and returns the id for its undo.</summary>
+    private async Task<string> FinishMashAsync()
+    {
+        using var resp = await _client.PostFormAsync("/recipe/stampf/cook", CookFinish.Path, [new("recipeId", "stampf")]);
+        return resp.Headers.Location!.OriginalString.Split('=')[^1];
     }
 
     [Fact]

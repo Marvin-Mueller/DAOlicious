@@ -274,19 +274,26 @@ public sealed class RecipeExtrasStore(string filePath, Lock? gate = null, Househ
     /// <summary>
     /// Complaints came: takes back this person's "all good" (<see cref="TriedEntry.At"/>) for what they ate in the
     /// hours before (<see cref="DAOlicious.Domain.DiaryPatterns.Window"/>). It does not become "not tolerated",
-    /// because nobody knows yet which dish it was; the question is just open again.
+    /// because nobody knows yet which dish it was; the question is just open again, and the note stays.
     /// </summary>
     public void WithdrawEarly(string personId, DateTimeOffset complaintsAt)
     {
         bool Doubted(TriedEntry t)
         {
-            return t is { Tolerated: true, At: { } at } && t.PersonId == personId && TriedEntry.Doubts(at, complaintsAt);
+            return t is { Tolerated: true, Withdrawn: false, At: { } at } && t.PersonId == personId && TriedEntry.Doubts(at, complaintsAt);
         }
 
         foreach (var recipeId in GetAll().Where(e => e.Value.Tried?.Any(Doubted) == true).Select(e => e.Key).ToList())
         {
-            Change(recipeId, e => e with { Tried = (e.Tried ?? []).Where(t => !Doubted(t)).ToList() is { Count: > 0 } rest ? rest : null });
+            Change(recipeId, e => e with { Tried = [.. (e.Tried ?? []).Select(t => Doubted(t) ? t with { Withdrawn = true } : t)] });
         }
+    }
+
+    /// <summary>Puts an earlier answer back in place of the one that is there now.</summary>
+    public void PutBackTried(string recipeId, TriedEntry before)
+    {
+        ArgumentNullException.ThrowIfNull(before);
+        Change(recipeId, e => e with { Tried = [.. (e.Tried ?? []).Where(t => t.PersonId != before.PersonId), before] });
     }
 
     /// <summary>Removes a person's answer.</summary>

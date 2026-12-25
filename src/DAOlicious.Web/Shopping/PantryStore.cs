@@ -104,17 +104,33 @@ public sealed class PantryStore(HouseholdFolder household, StapleStore? staples 
         return (takes, restocked);
     }
 
+    /// <summary>Removes rows a finished cooking had left as unclear (<see cref="Pantry.Emptied"/>); returns its takes as they are now.</summary>
+    public (IReadOnlyList<PantryTake> Takes, IReadOnlyList<Staple> Restocked) Empty(IReadOnlyList<PantryTake> takes, IReadOnlyCollection<string> emptyKeys)
+    {
+        var now = takes;
+        IReadOnlyList<Staple> restocked = [];
+        _ = Change(
+            all =>
+            {
+                now = Pantry.Emptied(all, takes, emptyKeys);
+                var gone = now.Except(takes).Select(t => t.Before.Key).ToHashSet(StringComparer.Ordinal);
+                return [.. all.Where(p => !gone.Contains(p.Key))];
+            },
+            added => restocked = added);
+        return (now, restocked);
+    }
+
     /// <summary>
     /// Puts back what cooking took out (<see cref="Pantry.PutBack"/>) and takes the staples it had
     /// put on the list off again, unless they still run low or somebody has ticked them off.
     /// </summary>
-    /// <param name="usedUpSince">Rows a dish cooked later used up.</param>
-    public void PutBack(IReadOnlyList<PantryTake> takes, IReadOnlyCollection<string> restocked, DateOnly cookedOn, IReadOnlySet<string>? usedUpSince = null)
+    /// <param name="since">What dishes finished after this one changed.</param>
+    public void PutBack(IReadOnlyList<PantryTake> takes, IReadOnlyCollection<string> restocked, DateOnly cookedOn, IReadOnlyList<PantryTake>? since = null)
     {
         ArgumentNullException.ThrowIfNull(restocked);
         lock (_gate)
         {
-            _ = Change(all => Pantry.PutBack(all, takes, cookedOn, usedUpSince));
+            _ = Change(all => Pantry.PutBack(all, takes, cookedOn, since));
             if (staples is not null && list is not null && restocked.Count > 0)
             {
                 var rows = Load();
