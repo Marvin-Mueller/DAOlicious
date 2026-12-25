@@ -19,6 +19,9 @@
 5. **A QR code with a link is shown, never opened.** Its page is not read before "Add". Packages carry QR
    codes with advertising, so a barcode in the picture wins, and a QR code counts only after about a
    second without one. On `/import` barcodes are ignored and QR codes read.
+6. **Typing is the way out, not a way in.** The field for a link, text or number shows when pasting is
+   refused or not possible, when there is no camera and after a wrong number. When the camera finds
+   nothing, a button to it comes with the hint. For the keyboard and screen readers that button is always there.
 
 ## The camera stays open
 

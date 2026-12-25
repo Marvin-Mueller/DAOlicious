@@ -52,13 +52,42 @@ test('Scan: a pasted barcode, food name and wrong number each find their place',
   await expect(page.getByRole('heading', { name: 'Tomatensauce Demo' })).toBeVisible();
 
   await page.goto('/scan');
+  // Without a camera the field is there at once.
   const field = page.getByLabel('Link, Text oder Nummer');
+  await expect(field).toBeVisible();
   await field.fill('2000000000016');
   await page.getByRole('button', { name: 'Los', exact: true }).click();
   await expect(page.getByText('Diese Nummer stimmt nicht.')).toBeVisible();
   await field.fill('Tomate');
   await page.getByRole('button', { name: 'Los', exact: true }).click();
   await expect(page).toHaveURL(/\/\?q=Tomate/);
+});
+
+test('Scan: with a running camera the field for words waits until it is needed', async ({ page }) => {
+  await withCamera(page);
+  await page.goto('/scan');
+  const view = page.locator('[data-scan-view]');
+  await expect(view).toBeVisible();
+  const field = page.getByLabel('Link, Text oder Nummer');
+  await expect(field).toBeHidden();
+  const type = page.getByRole('button', { name: 'Eintippen' });
+  const width = async () => (await type.boundingBox())?.width ?? 0;
+  expect(await width()).toBeLessThan(3);
+
+  // The keyboard reaches it at any time.
+  await page.locator('[data-scan-files] input[type=file]').focus();
+  for (let i = 0; i < 4 && !(await type.evaluate(el => el === document.activeElement)); i++) await page.keyboard.press('Tab');
+  await expect(type).toBeFocused();
+  expect(await width()).toBeGreaterThan(40);
+  await page.keyboard.press('Enter');
+  await expect(field).toBeFocused();
+
+  // For everyone else it comes with the hint.
+  await page.goto('/scan');
+  await expect(view.getByText('Strichcode näher halten')).toBeVisible({ timeout: 10_000 });
+  expect(await width()).toBeGreaterThan(40);
+  await type.click();
+  await expect(field).toBeFocused();
 });
 
 test('Scan: a photo of a product is answered from its barcode, without uploading it', async ({ page }) => {

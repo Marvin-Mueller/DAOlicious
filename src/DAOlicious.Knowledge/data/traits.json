@@ -2742,6 +2742,8 @@
         { "toDisplay": "Helle Sorte (Weissmehl, Reis, Nudeln)", "context": "Any", "quality": "Noticeable", "fixes": ["Nickel"], "note": "Weissmehl, weisser Reis oder helle Nudeln: Low-Nickel-Diäten erlauben sie, Vollkorn nur in kleinen Mengen; weniger Ballaststoffe. Nickelwerte schwanken stark, die Liste ist unsicherer als die Histaminliste." } ] },
     { "key": "dose",        "match": "word",   "contains": ["Nickel"], "note": "Canned food: low-nickel diets advise avoiding it, nickel leaches from the can; a label never states it [NI]" },
     { "key": "dosen",       "match": "prefix", "contains": ["Nickel"] },
+    { "key": "buechse",     "match": "word",   "contains": ["Nickel"] },
+    { "key": "buechsen",    "match": "prefix", "contains": ["Nickel"] },
     { "key": "konserve",    "match": "part",   "contains": ["Nickel"] },
     // Sunflower seeds: Sharma and Altmeyers name them, UNT Health and Zirwas all seeds. Sesame stays without: too few name it.
     // "allergensOpen": no allergen of Annex II, so allergen-free.json says whether the food is checked.

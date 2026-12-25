@@ -49,6 +49,8 @@
             <OwnRecipeButton />
         </div>
         <p class="hint" role="status" data-page-script="@Assets["js/pages/clipboard.js"]" data-scan-nothing data-text="@T["Recognise.Nothing"]"></p>
+        @* Out of sight until the keyboard reaches it or the camera has found nothing for a while. *@
+        <button type="button" class="btn btn--quiet scan-any__type" data-scan-type><Icon Name="barcode" />@T["Recognise.Type"]</button>
         @Words
         @if (Reading.Enabled || !Recipe)
         {
