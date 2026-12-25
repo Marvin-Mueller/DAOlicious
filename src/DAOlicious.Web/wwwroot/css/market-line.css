@@ -1,46 +1,20 @@
-/* A market in one line (MarketLine): badge and name. */
-.market-line { display: flex; align-items: center; gap: var(--space-2); min-height: var(--tap-min); }
-.market-line__name { min-width: 0; overflow: hidden; font-weight: var(--weight-strong); text-overflow: ellipsis; white-space: nowrap; }
-.market-line__more { flex: none; color: var(--color-text-2); font: var(--type-footnote); }
-
-.market-badge { position: relative; flex: none; }
-.market-badge__letter {
+/* A market in one line (MarketLine): its name; while it is shut a no-entry sign and when it opens. */
+.market-line { display: flex; align-items: center; gap: var(--space-1); min-width: 0; min-height: var(--tap-min); }
+.market-line__name { min-width: 0; overflow: hidden; color: var(--color-text); font-weight: var(--weight-strong); text-overflow: ellipsis; white-space: nowrap; }
+.market-line__opens, .market-line__more { flex: none; color: var(--color-text-2); font: var(--type-footnote); }
+.market-line__shut {
     display: grid;
     place-items: center;
-    width: 2rem;
-    height: 2rem;
-    border-radius: var(--radius-pill);
-    background: var(--chain, var(--color-accent));
-    color: var(--chain-text, var(--color-on-accent));
-    font: var(--type-subhead);
-    font-weight: var(--weight-strong);
-}
-/* Shut: the badge steps back, a no-entry sign on its corner says why. */
-.market-badge--closed .market-badge__letter { opacity: 0.7; }
-.market-badge__closed {
-    position: absolute;
-    right: calc(-1 * var(--space-1));
-    bottom: calc(-1 * var(--space-1));
-    display: grid;
-    place-items: center;
-    width: 1.125rem;
-    height: 1.125rem;
-    border: 2px solid var(--color-surface);
+    flex: none;
+    width: 1rem;
+    height: 1rem;
     border-radius: var(--radius-pill);
     background: var(--color-stop-dot);
 }
-.market-badge__closed::before { content: ""; width: 0.5rem; height: 2px; background: var(--color-surface); }
+.market-line__shut::before { content: ""; width: 0.5rem; height: 2px; background: var(--color-surface); }
 
-.market-badge[data-chain="aldi"] { --chain: var(--chain-aldi); --chain-text: var(--chain-on-dark); }
-.market-badge[data-chain="coop"] { --chain: var(--chain-coop); --chain-text: var(--chain-on-bright); }
-.market-badge[data-chain="denner"] { --chain: var(--chain-denner); --chain-text: var(--chain-on-dark); }
-.market-badge[data-chain="dm"] { --chain: var(--chain-dm); --chain-text: var(--chain-on-dark); }
-.market-badge[data-chain="edeka"] { --chain: var(--chain-edeka); --chain-text: var(--chain-on-dark); }
-.market-badge[data-chain="kaufland"] { --chain: var(--chain-kaufland); --chain-text: var(--chain-on-dark); }
-.market-badge[data-chain="lidl"] { --chain: var(--chain-lidl); --chain-text: var(--chain-on-dark); }
-.market-badge[data-chain="migros"] { --chain: var(--chain-migros); --chain-text: var(--chain-on-bright); }
-.market-badge[data-chain="netto"] { --chain: var(--chain-netto); --chain-text: var(--chain-on-bright); }
-.market-badge[data-chain="penny"] { --chain: var(--chain-penny); --chain-text: var(--chain-on-dark); }
-.market-badge[data-chain="rewe"] { --chain: var(--chain-rewe); --chain-text: var(--chain-on-dark); }
-.market-badge[data-chain="rossmann"] { --chain: var(--chain-rossmann); --chain-text: var(--chain-on-dark); }
-.market-badge[data-chain="spar"] { --chain: var(--chain-spar); --chain-text: var(--chain-on-dark); }
+/* The top line of the shopping list: what is open, the market, the swap and "Shop together". */
+.shop-head { position: relative; display: flex; flex-wrap: wrap; align-items: center; margin-top: var(--space-2); }
+.shop-head .shop-count { flex: 1; margin: 0; }
+/* "Shop together" ends the line; a running split takes the full row below. */
+.shop-head__together:has(> .together) { flex-basis: 100%; }

@@ -3,17 +3,17 @@
 .market__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
 .market__trip { min-height: var(--tap-min); }
 
-.trip-market {
-    position: relative;
-    margin: var(--space-3) 0;
-    padding-inline: var(--space-3);
-    border-radius: var(--radius-card);
-    background: var(--color-accent-soft);
-}
-/* The swap button lies over the end of the line: a button cannot sit inside a summary. */
+.trip-market { position: relative; flex-basis: 100%; min-width: 0; }
+.trip-market__fold > .fold__summary .shop-count { flex: 1; }
+.trip-market__fold > .fold__summary .fold__chevron { margin-left: 0; }
+/* The tools at the end of the line lie over it: a button cannot sit inside a summary. */
 .trip-market__fold > .fold__summary { margin-right: var(--tap-min); }
-.trip-market__swap { position: absolute; top: 0; right: var(--space-1); background: none; color: var(--color-accent); }
-.trip-market__fold[open] { padding-bottom: var(--space-1); }
+.trip-market__swap { position: absolute; top: 0; right: 0; }
+.shop-head__tool { background: none; color: var(--color-accent); }
+.shop-head:has(.shop-head__together > .shop-head__tool) .trip-market__fold > .fold__summary { margin-right: calc(2 * var(--tap-min)); }
+.shop-head:has(.shop-head__together > .shop-head__tool) .trip-market__swap { right: var(--tap-min); }
+.trip-market + .shop-head__together > .shop-head__tool { position: absolute; top: 0; right: 0; }
+.trip-market__body { margin-bottom: var(--space-3); padding: var(--space-3) var(--space-3) var(--space-1); border-radius: var(--radius-card); background: var(--color-surface-2); }
 .trip-market__facts { display: flex; flex-direction: column; gap: var(--space-1); }
 
 /* What can be done at this market: symbol above a short word, side by side. */

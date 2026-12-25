@@ -7,7 +7,7 @@ Only the common forms are read: rules separated by ``;``, weekday ranges and lis
 (``Mo-Fr``, ``Mo,We,Fr``), several time spans (``08:00-12:00,13:30-18:30``), ``off`` /
 ``closed``, ``24/7`` and spans past midnight (``22:00-02:00``). A later rule replaces the
 days it names, as in OSM. Public and school holidays (``PH``, ``SH``) are not modelled and
-are skipped; everything else that cannot be read (months, dates, comments, open ends,
+are skipped (the web app applies holidays itself, ``PublicHolidays``); everything else that cannot be read (months, dates, comments, open ends,
 fallback rules) makes the result incomplete, and the app then shows the raw text.
 
 Format: ``[{"day": 0-6, "from": "HH:MM", "to": "HH:MM"}]`` with 0 = Monday; ``to`` may be

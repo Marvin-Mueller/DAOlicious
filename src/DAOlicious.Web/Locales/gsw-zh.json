@@ -728,6 +728,8 @@
   "Markets.Open.OpensTomorrow": "Zue, gaht morn am {0} uf",
   "Markets.Open.OpensOn": "Zue, gaht am {0} am {1} uf",
   "Markets.Open.Closed": "Zue",
+  "Markets.Opens.Today": "ab {0}",
+  "Markets.Opens.Tomorrow": "morn {0}",
   "Markets.Notes.Label": "Notize zu {0}",
   "Markets.Notes.Add": "Notiz dezue",
   "Markets.Notes.Edit": "Notize",

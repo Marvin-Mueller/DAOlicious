@@ -51,15 +51,27 @@
     </div>
 </header>
 <ShopViewSwitch />
-@if (_trip is null && _markets.FirstOrDefault() is { } first)
+@if (_lines.Count > 0 || _markets.Count > 0)
 {
-    <ShopMarketCard Market="first" Household="_markets" />
-}
-@if (_lines.Count > 0)
-{
-    <div id="shop-together" class="shop-count-row" data-tour="shop-together">
-        <ShopCountLine Open="_open" Total="_lines.Count" Market="@_trip?.Name" Sections="@(_sections.Count > 1 ? [.. _sections.Select(s => (s, MarketName(s.MarketId)))] : null)" />
-        <TripTogether Groups="_groups" Markets="_tripMarkets" OpenByMarket="@(_sections.Where(s => s.MarketId is not null).ToDictionary(s => s.MarketId!, s => s.Open))" />
+    <div class="shop-head">
+        @if (_trip is not null)
+        {
+            <TripMarketCard Market="_trip" Household="_markets" Count="CountLine()" Next="@([.. _tripMarkets.Skip(1)])" Sections="_sections" Notes="@(_marketNotes.GetValueOrDefault(_trip.Id) ?? [])" ShowHints="_hasSubstitutes" WalkOrder="_walkOrder" />
+        }
+        else
+        {
+            @CountLine()
+            @if (_markets.FirstOrDefault() is { } first)
+            {
+                <ShopMarketCard Market="first" Household="_markets" />
+            }
+        }
+        @if (_lines.Count > 0)
+        {
+            <div id="shop-together" class="shop-head__together" data-tour="shop-together">
+                <TripTogether Groups="_groups" Markets="_tripMarkets" OpenByMarket="@(_sections.Where(s => s.MarketId is not null).ToDictionary(s => s.MarketId!, s => s.Open))" />
+            </div>
+        }
     </div>
 }
 
@@ -95,12 +107,14 @@
         </EmptyState>
     </div>
     @AddLine()
-    @TripCard()
     @MarketsSection()
 }
 else
 {
-    @TripCard()
+    @if (_trip is not null)
+    {
+        <ShopMarketSuggest Open="_open" Trip="_tripMarkets" Expanded="@(SuggestTaken == 1)" />
+    }
     @if (_sections.Count > 1)
     {
         @* Several markets (48b): one section per market in trip order, each in its walking order. *@
@@ -257,14 +271,11 @@ else
         }
     }
 
-    // The chosen market, with the way to end the choice; on an empty list too, or a market
-    // chosen there would vanish from the page without a way back.
-    private RenderFragment TripCard() => __builder =>
+    private RenderFragment CountLine() => __builder =>
     {
-        @if (_trip is not null)
+        @if (_lines.Count > 0)
         {
-            <TripMarketCard Market="_trip" Household="_markets" Next="@([.. _tripMarkets.Skip(1)])" Sections="_sections" Notes="@(_marketNotes.GetValueOrDefault(_trip.Id) ?? [])" ShowHints="_hasSubstitutes" WalkOrder="_walkOrder" />
-            <ShopMarketSuggest Open="_open" Trip="_tripMarkets" Expanded="@(SuggestTaken == 1)" />
+            <ShopCountLine Open="_open" Total="_lines.Count" Market="@_trip?.Name" Sections="@(_sections.Count > 1 ? [.. _sections.Select(s => (s, MarketName(s.MarketId)))] : null)" />
         }
     };
 

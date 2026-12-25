@@ -296,23 +296,6 @@
     --color-stop-bg:   light-dark(#F8E4DF, #33190F);
     --color-stop-dot:  light-dark(#C4553D, #E0705A);
     --map-tiles-filter: none; /* OSM tiles as they are */
-
-    /* Shop chains (css/market-line.css): the colour people know the shop by, the same in light and dark. */
-    --chain-aldi:       #00005F;
-    --chain-coop:       #F07D00;
-    --chain-denner:     #D50019;
-    --chain-dm:         #002878;
-    --chain-edeka:      #1B66B3;
-    --chain-kaufland:   #D20A13;
-    --chain-lidl:       #0050AA;
-    --chain-migros:     #FF6600;
-    --chain-netto:      #FFE500;
-    --chain-penny:      #CD1414;
-    --chain-rewe:       #CC071E;
-    --chain-rossmann:   #C3002D;
-    --chain-spar:       #00713D;
-    --chain-on-dark:    #FFFFFF;
-    --chain-on-bright:  #1A1A1A;
 }
 
 /* The theme the person chose on /appearance pins the color-scheme; Auto leaves both. */

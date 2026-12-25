@@ -46,7 +46,7 @@
     // "offen bis 20:00 · 3 offen": what decides whether to go there next.
     private string Meta(Market market)
     {
-        var status = MarketRow.StatusText(T, OpeningStatus.Of(market.Hours, market.HoursComplete, Audiences.LocalNow()));
+        var status = MarketRow.StatusText(T, OpeningStatus.Of(market, Audiences.LocalNow()));
         var open = T.Plural("Shopping.Open", Open.GetValueOrDefault(market.Id));
         return status is null ? open : $"{status} · {open}";
     }

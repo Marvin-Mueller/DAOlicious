@@ -728,6 +728,8 @@
   "Markets.Open.OpensTomorrow": "Cerrado, abre mañana a las {0}",
   "Markets.Open.OpensOn": "Cerrado, abre el {0} a las {1}",
   "Markets.Open.Closed": "Cerrado",
+  "Markets.Opens.Today": "desde las {0}",
+  "Markets.Opens.Tomorrow": "mañana {0}",
   "Markets.Notes.Label": "Notas sobre {0}",
   "Markets.Notes.Add": "Añadir nota",
   "Markets.Notes.Edit": "Notas",

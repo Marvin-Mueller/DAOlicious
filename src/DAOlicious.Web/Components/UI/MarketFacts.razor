@@ -50,7 +50,7 @@ else if (Market.OpeningHours.Length > 0)
 
     /// <inheritdoc />
     protected override void OnParametersSet() =>
-        _status = OpeningStatus.Of(Market.Hours, Market.HoursComplete, Audiences.LocalNow());
+        _status = OpeningStatus.Of(Market, Audiences.LocalNow());
 
     private static bool IsOpen(OpeningStatus s) => s.State is OpeningState.AlwaysOpen or OpeningState.OpenUntil or OpeningState.ClosingSoon;
 

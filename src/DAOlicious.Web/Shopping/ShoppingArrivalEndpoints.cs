@@ -64,7 +64,7 @@ public static class ShoppingArrivalEndpoints
         ArgumentNullException.ThrowIfNull(markets);
         return [.. markets
             // An own shop added by name alone has no place (0, 0).
-            .Where(m => (m.Lat != 0 || m.Lon != 0) && OpeningStatus.Of(m.Hours, m.HoursComplete, now).State is not (OpeningState.Closed or OpeningState.Opens))
+            .Where(m => (m.Lat != 0 || m.Lon != 0) && OpeningStatus.Of(m, now).State is not (OpeningState.Closed or OpeningState.Opens))
             .Select(m => new MarketPlace(m.Id, m.Lat, m.Lon))];
     }
 

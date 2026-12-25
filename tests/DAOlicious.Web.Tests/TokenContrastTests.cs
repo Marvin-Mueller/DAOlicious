@@ -27,8 +27,6 @@ public sealed class TokenContrastTests
         (["--color-on-ink"], ["--color-ink", "--color-ink-hover"], Text),
         (["--color-on-accent"], ["--color-accent", "--color-accent-hover"], Text),
         (["--color-on-media"], ["--color-media"], Text),
-        (["--chain-on-dark"], ["--chain-aldi", "--chain-denner", "--chain-dm", "--chain-edeka", "--chain-kaufland", "--chain-lidl", "--chain-penny", "--chain-rewe", "--chain-rossmann", "--chain-spar"], Text),
-        (["--chain-on-bright"], ["--chain-coop", "--chain-migros", "--chain-netto"], Text),
         (["--color-control-line", "--color-focus", "--color-ink"], Surfaces, Control),
         (["--color-ok-dot", "--color-warn-dot", "--color-stop-dot"], Surfaces, Control),
         (["--color-switch-off"], ["--color-bg"], Control),

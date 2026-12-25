@@ -74,16 +74,16 @@ public sealed partial class MarketEndpointsTests
     }
 
     [Fact]
-    public async Task AClosedMarket_SaysSoOnItsBadge_AndAnOpenOneSaysNothing()
+    public async Task AClosedMarket_SaysSo_AndAnOpenOneSaysNothing()
     {
         await File.WriteAllTextAsync(_markets.MarketsPath, MarketWith("""[{"day":0,"from":"00:00","to":"24:00"},{"day":1,"from":"00:00","to":"24:00"},{"day":2,"from":"00:00","to":"24:00"},{"day":3,"from":"00:00","to":"24:00"},{"day":4,"from":"00:00","to":"24:00"},{"day":5,"from":"00:00","to":"24:00"},{"day":6,"from":"00:00","to":"24:00"}]"""));
         _markets.ToggleFavourite("node/1");
-        Assert.DoesNotContain("market-badge__closed", await PageAsync("/shopping"), StringComparison.Ordinal);
+        Assert.DoesNotContain("market-line__shut", await PageAsync("/shopping"), StringComparison.Ordinal);
 
         _markets.ToggleFavourite("node/1");
         await File.WriteAllTextAsync(_markets.MarketsPath, MarketWith("[]"));
         _markets.ToggleFavourite("node/1");
-        Assert.Contains("market-badge__closed", await PageAsync("/shopping"), StringComparison.Ordinal);
+        Assert.Contains("market-line__shut", await PageAsync("/shopping"), StringComparison.Ordinal);
     }
 
     private static string MarketWith(string hours)

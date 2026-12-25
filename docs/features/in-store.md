@@ -17,7 +17,9 @@ shopping list appears at once, with that market chosen for the trip, so in its w
   (`/`, `/recipes`, `/week`, `/shopping`) without a query. Never a recipe, the cooking mode, a page
   opened through a link, or a tap inside the app.
 - **The person goes first:** a tap, key or open sheet before the position is there ends it.
-- **Only with something to buy**, and not at a market known to be closed.
+- **Only with something to buy**, and not at a market known to be closed, public holidays
+  included (`PublicHolidays`: Switzerland and Germany by the postcode; a holiday that only some
+  regions keep makes the hours unknown).
 - **At a market** means within 75 m of its map point plus the inaccuracy (at most 75 m more). A
   position less exact than 150 m counts as unknown.
 - **Two markets close together:** the one already chosen, else the clearly nearer one, else the list
