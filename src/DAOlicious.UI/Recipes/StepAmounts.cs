@@ -125,12 +125,9 @@ public static partial class StepAmounts
 
         var before = screen[..hit.Index];
         var behind = screen[(hit.Index + hit.Length)..];
-        if (StepIngredients.IsWiderName(ingredients[line], hit.Value) || (IsOnlyDusted(before, behind) && !Spoons().IsMatch(ingredients[line].Unit ?? "")))
-        {
-            return null;
-        }
-
-        return AmountBefore().IsMatch(StepWork.Fold(before)) || NotBefore().IsMatch(StepWork.Fold(before)) || NotBehind().IsMatch(StepWork.Fold(behind))
+        return StepIngredients.IsWiderName(ingredients[line], hit.Value)
+            || (IsOnlyDusted(before, behind) && !Spoons().IsMatch(ingredients[line].Unit ?? ""))
+            || AmountBefore().IsMatch(StepWork.Fold(before)) || NotBefore().IsMatch(StepWork.Fold(before)) || NotBehind().IsMatch(StepWork.Fold(behind))
             ? null
             : new StepAmount(line, hit.Value, NothingBefore().IsMatch(StepWork.Fold(before)));
     }

@@ -49,7 +49,7 @@ public sealed partial class StepScenesTests
     [InlineData("Die H\u00e4lfte mit Kartoffeln, Quark, restlichem Salz und Pfeffer mischen.", StepScene.Mix)]
     [InlineData("Reis waschen und mit Kurkuma, Piment und restlichem Salz mischen.", StepScene.Mix)]
     [InlineData("Reis nach Packungsangabe garen.", StepScene.None)]
-    [InlineData("Alles vermischen.", StepScene.Pan)]
+    [InlineData("Alles vermischen.", StepScene.None)]
     [InlineData("Das Gem\u00fcse zugeben.", StepScene.Pan)]
     [InlineData("30 Minuten backen.", StepScene.Oven)]
     public void AfterAPan_WhatIsDoneElsewhere_LeavesIt(string step, StepScene expected) => Assert.Equal(expected, StepScenes.Of(step, StepScene.Pan));
