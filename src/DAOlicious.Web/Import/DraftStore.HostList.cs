@@ -25,7 +25,7 @@ public sealed partial class DraftStore
     }
 
     /// <summary>The rated list, or null while it is not rated or when the id names none.</summary>
-    public RecipeDetail? HostListOf(string? id)
+    public RatedList? HostListOf(string? id)
     {
         if (!IsValidId(id) || !IsHostList(FolderOf(id!)))
         {
@@ -35,6 +35,12 @@ public sealed partial class DraftStore
         var file = Path.Combine(FolderOf(id!), "rated.json");
         return File.Exists(file) ? RatedList.Read(File.ReadAllText(file)) : null;
     }
+
+    /// <summary>The list as typed, so the host can correct it; null when the id names none.</summary>
+    public string? HostTextOf(string? id) =>
+        IsValidId(id) && IsHostList(FolderOf(id!)) && Path.Combine(FolderOf(id!), "text.txt") is var file && File.Exists(file)
+            ? File.ReadAllText(file)
+            : null;
 
     /// <summary>Deletes the lists older than <see cref="HostListLifetime"/>.</summary>
     public void SweepHostLists()

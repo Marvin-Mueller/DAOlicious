@@ -16,7 +16,7 @@ public sealed partial class HostGuideTests
     private static readonly PersonProfile Robin = new("p1", "Robin", new IntoleranceSettings(false, true, true));
 
     private static readonly string CreamList = $$"""
-        {"title": "", "flags_version": {{RecipeDbSchema.FlagsVersion.ToString(CultureInfo.InvariantCulture)}},
+        {"title": "", "headings": [], "flags_version": {{RecipeDbSchema.FlagsVersion.ToString(CultureInfo.InvariantCulture)}},
          "ingredients": [{"raw": "2 dl Rahm", "canonical_name": "sahne", "amount": 2, "unit": "dl", "role": "supporting"}],
          "flags": [{"display_name": "Sahne", "canonical_name": "sahne", "role": "supporting", "histamine_class": "WellTolerated", "lactose": "High"}]}
         """;
@@ -61,11 +61,11 @@ public sealed partial class HostGuideTests
     [Fact]
     public void Check_ARatedWordCountsOnlyWhenAListKnowsIt()
     {
-        var t = Texts.For(UiLanguage.German);
         var lasagne = Flag("Lasagne", "lasagne", "Defining") with { Lactose = "None", Gap = "histamine" };
 
-        Assert.Null(HostCheck.ForRatedName(Detail("", [Line("Lasagne", "lasagne")], [lasagne], null, ""), [Robin], t));
-        Assert.Equal(Verdict.Green, HostCheck.ForRatedName(Detail("", [Line("Hirse", "hirse")], [], null, ""), [Robin], t)?.Verdict);
+        Assert.Null(HostCheck.ForRatedName(List([Line("Lasagne", "lasagne")], [lasagne]), Table(Robin)));
+        Assert.Null(HostCheck.ForRatedName(List([Line("Schnitzel", "schnitzel")], []), Table(Robin)));
+        Assert.Equal(Verdict.Green, HostCheck.ForRatedName(List([Line("Hirse", "hirse")], []), Table(Robin))?.Verdict);
     }
 
     [Fact]
@@ -76,11 +76,86 @@ public sealed partial class HostGuideTests
         var unknown = Flag("Quarxyz", "quarxyz", "Supporting") with { Lactose = "None", Gap = "unknown" };
 
         var answer = HostCheck.ForList(
-            Detail("", [Line("Lachs", "lachs"), Line("Quarxyz", "quarxyz")], [fish, unknown], null, ""), [histamine], Texts.For(UiLanguage.German));
+            List([Line("Lachs", "lachs"), Line("Quarxyz", "quarxyz")], [fish, unknown]), Table(histamine));
 
         Assert.Equal(["Quarxyz"], answer.Open);
         Assert.Equal(["Lachs"], answer.Fresh);
         Assert.NotEqual(Verdict.Green, answer.Verdict);
+    }
+
+    [Theory]
+    [InlineData("erdnuss", null, false, true)]
+    [InlineData("erdnuss-curry", null, false, true)]
+    [InlineData("lasagne", "histamine", true, false)]
+    [InlineData("sauce", "unknown", false, false)]
+    public void Check_AHeadingIsShown_WhenAListKnowsAProblemInIt(string name, string? gap, bool open, bool change)
+    {
+        var peanut = Robin with { Settings = new IntoleranceSettings(false, false, true, Avoid: FoodTraits.Peanut) };
+        var flag = Flag(name, name, "Defining") with { Lactose = "None", Gap = gap, Contains = gap == "unknown" ? [] : ["Peanut"] };
+
+        var answer = HostCheck.ForList(new RatedList(
+            Detail(name, [Line("200 g Mehl", "mehl")], [], null, ""), [Detail("", [Line(name, name)], [flag], null, "")]), Table(peanut));
+
+        Assert.Equal(open || change ? Verdict.Yellow : Verdict.Green, answer.Verdict);
+        Assert.Equal(open ? 1 : 0, answer.Open.Count);
+        Assert.Equal(change ? 1 : 0, answer.Changes.Count);
+    }
+
+    [Fact]
+    public void Check_ComparesOwnWordsWithHeadingsAndTitles()
+    {
+        var robin = Robin with { Dislikes = ["Pilz"] };
+        var list = new RatedList(Detail("", [Line("200 g Reis", "reis")], [], null, ""), [Detail("", [Line("Pilzsauce", "pilzsauce")], [], null, "")]);
+        Add("Pilzrisotto", [Line("Reis", "reis")]);
+
+        Assert.Equal("Pilzsauce", Assert.Single(HostCheck.ForList(list, Table(robin)).Changes).From);
+        Assert.Equal(["Pilzrisotto"], Assert.Single(Check("risotto", person: robin)).Open);
+    }
+
+    [Theory]
+    [InlineData("rice", "Reis")]
+    [InlineData("rice", "Basmatireis")]
+    [InlineData("arroz", "Basmatireis")]
+    [InlineData("courgettes", "Zucchini")]
+    public void Check_FindsOwnWordsOfAnotherLanguage_InUnflaggedFoods(string word, string food)
+    {
+        ArgumentNullException.ThrowIfNull(food);
+        _recipes.Translated["Reis"] = ["rice", "arroz"];
+        _recipes.Translated["zucchini"] = ["courgette", "calabacín"];
+        var robin = Robin with { Settings = Robin.Settings with { NotTolerated = [word] } };
+        Add("Pfanne", [Line(food, food)]);
+
+        Assert.Empty(Table(robin).Unplaced);
+        Assert.Equal(Verdict.Red, Assert.Single(Check(food, Food(food), robin)).Verdict);
+        Assert.Equal(Verdict.Yellow, Assert.Single(Check("pfanne", person: robin)).Verdict);
+        Assert.Equal(Verdict.Yellow, HostCheck.ForList(List([Line(food, food), Line("Salz", "salz")], []), Table(robin)).Verdict);
+    }
+
+    [Fact]
+    public void Check_FindsAWordTheRecipesOnlyTranslateAsPartOfAName()
+    {
+        _recipes.Translated["reis"] = ["basmati rice"];
+
+        var table = Table(Robin with { Dislikes = ["rice"] });
+
+        Assert.Equal(Verdict.Yellow, HostCheck.ForList(List([Line("200 g Jasminreis", "jasminreis"), Line("Salz", "salz")], []), table).Verdict);
+        Assert.Equal(["rice"], table.Unplaced);
+    }
+
+    [Theory]
+    [InlineData("rice", true)]
+    [InlineData("corn", true)]
+    [InlineData("courgette", false)]
+    [InlineData("Zucchini", false)]
+    [InlineData("Kokos", false)]
+    public void Check_NamesTheOwnWordsItCannotCompare(string word, bool unplaced)
+    {
+        _recipes.Translated["basmatireis"] = ["basmati rice"];
+        _recipes.Translated["zucchini"] = ["courgette"];
+        _recipes.Translated["cornflakes"] = ["corn flakes"];
+        _recipes.Translated["kokosmilch"] = ["coconut milk"];
+
+        Assert.Equal(unplaced ? [word] : [], Table(Robin with { Dislikes = [word] }).Unplaced);
     }
 
     [Fact]
@@ -94,7 +169,7 @@ public sealed partial class HostGuideTests
         var html = await AnswerAsync(client, answer);
 
         Assert.Contains("verdict-panel", html, StringComparison.Ordinal);
-        Assert.Contains("Rahm", html, StringComparison.Ordinal);
+        Assert.Contains("2 dl Rahm\n100 g Reis</textarea>", html, StringComparison.Ordinal);
         Assert.Equal(1, Assert.Single(home.HostGuides.Open(DateOnly.MinValue)).Checks);
 
         var folder = Assert.Single(Directory.GetDirectories(home.Drafts.Root));
@@ -147,8 +222,8 @@ public sealed partial class HostGuideTests
         var before = WebUtility.HtmlDecode(await client.GetStringAsync(new Uri(url, UriKind.Relative)));
         var after = WebUtility.HtmlDecode(await client.GetStringAsync(new Uri($"{url}?q=curry", UriKind.Relative)));
 
-        Assert.DoesNotContain("host__traces", before, StringComparison.Ordinal);
-        Assert.Matches("host__traces[^§]*Auch keine Spuren: Erdn", after);
+        Assert.DoesNotContain("host__note", before, StringComparison.Ordinal);
+        Assert.Matches("host__note[^§]*Auch keine Spuren: Erdn", after);
     }
 
     private static (HouseholdStores Home, string Url) Open(HostFactory factory, IntoleranceSettings? settings = null)
@@ -185,7 +260,12 @@ public sealed partial class HostGuideTests
     }
 
     private IReadOnlyList<HostAnswer> Check(string name, IngredientInfo? food = null, PersonProfile? person = null) =>
-        HostCheck.ForName(name, new OneFood(food), _recipes, _extras, [person ?? Robin], Texts.For(UiLanguage.German));
+        HostCheck.ForName(name, new OneFood(food), _recipes, _extras, Table(person ?? Robin));
+
+    private HostTable Table(PersonProfile person) => new([person], _recipes.Translated, Texts.For(UiLanguage.German));
+
+    private static RatedList List(IReadOnlyList<RecipeIngredientDto> lines, IReadOnlyList<FlaggedIngredientDto> flags) =>
+        new(Detail("", lines, flags, null, ""), []);
 
     private static IngredientInfo Food(string name, FlaggedIngredientDto? flag = null) => new(name.ToUpperInvariant(), name, flag, 1);
 

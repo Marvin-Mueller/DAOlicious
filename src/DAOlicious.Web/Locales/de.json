@@ -3048,6 +3048,7 @@
   "Host.Check.TooLong": "Das ist zu lang. Füg nur die Zutaten ein.",
   "Host.Check.UsedUp": "Mit diesem Link geht keine weitere Liste mehr. Einzelne Zutaten schon.",
   "Host.Traces": "Auch keine Spuren: {0}",
+  "Host.LookFor": "Darauf musst du selbst achten: {0}",
   "Host.Unchecked": "nicht geprüft",
   "Host.Dishes": "Ideen zum Kochen",
   "Host.Changes": "Was du änderst",

@@ -14,9 +14,22 @@ public sealed class RatedListTests
     {
         var list = RatedList.Read(Json("Curry", Line, Flag))!;
 
-        Assert.Equal("Curry", list.Title);
-        Assert.Equal("rahm", Assert.Single(list.Ingredients).CanonicalName);
-        Assert.Equal("High", Assert.Single(list.Flags).Lactose);
+        Assert.Equal("Curry", list.Lines.Title);
+        Assert.Equal("rahm", Assert.Single(list.Lines.Ingredients).CanonicalName);
+        Assert.Equal("High", Assert.Single(list.Lines.Flags).Lactose);
+        Assert.Empty(list.Headings);
+    }
+
+    [Fact]
+    public void Read_KeepsHeadingsApart_WithTheirFlags()
+    {
+        const string lines = """[{"raw": "Rahm", "canonical_name": "rahm", "role": "defining"}, {"raw": "1 kg Reis", "canonical_name": "reis", "role": "defining"}]""";
+
+        var list = RatedList.Read(Json("", lines, Flag, headings: "[0]"))!;
+
+        Assert.Equal("reis", Assert.Single(list.Lines.Ingredients).CanonicalName);
+        Assert.Empty(list.Lines.Flags);
+        Assert.Equal("High", Assert.Single(Assert.Single(list.Headings).Flags).Lactose);
     }
 
     [Fact]
@@ -29,6 +42,6 @@ public sealed class RatedListTests
         Assert.Null(RatedList.Read("{"));
     }
 
-    private static string Json(string title, string lines, string flags, int version = RecipeDbSchema.FlagsVersion) =>
-        $$"""{"title": "{{title}}", "ingredients": {{lines}}, "flags": {{flags}}, "flags_version": {{version.ToString(CultureInfo.InvariantCulture)}}}""";
+    private static string Json(string title, string lines, string flags, int version = RecipeDbSchema.FlagsVersion, string headings = "[]") =>
+        $$"""{"title": "{{title}}", "ingredients": {{lines}}, "headings": {{headings}}, "flags": {{flags}}, "flags_version": {{version.ToString(CultureInfo.InvariantCulture)}}}""";
 }

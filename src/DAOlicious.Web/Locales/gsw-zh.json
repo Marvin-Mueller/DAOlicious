@@ -3048,6 +3048,7 @@
   "Host.Check.TooLong": "Das isch z lang. Füeg nume d Zuetate ii.",
   "Host.Check.UsedUp": "Mit dem Link gaht kei wiiteri Lischte me. Einzelni Zuetate scho.",
   "Host.Traces": "Au kei Spure: {0}",
+  "Host.LookFor": "Da druf muesch sälber luege: {0}",
   "Host.Unchecked": "nöd prüeft",
   "Host.Dishes": "Idee zum Choche",
   "Host.Changes": "Was du änderisch",

@@ -9,7 +9,11 @@ namespace DAOlicious.Web.EatingOut;
 /// host's page a dish too few does no harm; a dish with a food from the list above it does.
 /// </summary>
 /// <param name="entries">The entries as typed.</param>
-internal sealed class OwnWords(IEnumerable<string> entries)
+/// <param name="translated">
+/// Names of the household's ingredients in other languages (<c>IRecipeQuery.TranslatedIngredients</c>). With them
+/// "rice" is looked for as "reis" too, so it is found in foods nobody translated.
+/// </param>
+internal sealed class OwnWords(IEnumerable<string> entries, IReadOnlyDictionary<string, IReadOnlyList<string>>? translated = null)
 {
     /// <summary>What separates the foods of a list typed as one entry.</summary>
     private static readonly string[] ListSeparators = [" und ", " and ", " y ", " oder ", " or ", " o ", ",", ";", "/", "&", "+"];
@@ -42,7 +46,19 @@ internal sealed class OwnWords(IEnumerable<string> entries)
     /// <summary>What a person may have typed for fish in general.</summary>
     private static readonly string[] Fish = ["fisch", "fish", "pescado"];
 
-    private readonly List<string> _foods = [.. entries.SelectMany(FoodsOf).Distinct(StringComparer.OrdinalIgnoreCase)];
+    private readonly IReadOnlyDictionary<string, IReadOnlyList<string>> _translated = translated ?? new Dictionary<string, IReadOnlyList<string>>();
+
+    private readonly List<string> _foods = [.. entries.SelectMany(FoodsOf)
+        .SelectMany(food => (translated is null ? [] : GermanOf(food, translated)).Prepend(food))
+        .Distinct(StringComparer.OrdinalIgnoreCase)];
+
+    /// <summary>
+    /// The foods as typed that no ingredient of the household has as its whole name in another language:
+    /// "basmati rice" alone does not tell the German word for "rice". Only a person can compare them for sure.
+    /// </summary>
+    public IReadOnlyList<string> Unplaced { get; } = translated is null ? [] : [.. entries.SelectMany(FoodsOf)
+        .Distinct(StringComparer.OrdinalIgnoreCase)
+        .Where(food => !translated.Values.Any(names => names.Any(name => TasteRule.MatchesTranslated(food, name))) && !IsGerman(food, translated))];
 
     /// <summary>
     /// Whether an entry means fish as such, alone or in a list. "Geräucherter Fisch" or "fish sauce" do
@@ -57,6 +73,28 @@ internal sealed class OwnWords(IEnumerable<string> entries)
             var parts = Parts(name);
             return _foods.Any(food => TasteRule.MatchesFood(food, name) || HasRun(parts, Parts(food)));
         });
+
+    /// <summary>"reis" for "rice", also when the recipes only translate it as "basmati rice".</summary>
+    private static IEnumerable<string> GermanOf(string food, IReadOnlyDictionary<string, IReadOnlyList<string>> translated)
+    {
+        var parts = Parts(food);
+        return translated.Where(t => t.Value.Any(name => HasRun(Parts(name), parts))).Select(t => t.Key);
+    }
+
+    /// <summary>
+    /// A German name itself, or part of one but of no translated one: "Kokos" in "kokosmilch", not
+    /// "corn" in "cornflakes".
+    /// </summary>
+    private static bool IsGerman(string food, IReadOnlyDictionary<string, IReadOnlyList<string>> translated)
+    {
+        var parts = Parts(food);
+        return translated.Keys.Any(name => TasteRule.MatchesTranslated(food, name))
+            || (translated.Keys.Any(name => HasRun(Parts(name), parts))
+                && !translated.Values.Any(names => names.Any(name => HasRun(Parts(name), parts))));
+    }
+
+    /// <summary>The names of one ingredient in other languages, as far as the recipes know them.</summary>
+    public IReadOnlyList<string> NamesOf(string canonicalName) => _translated.GetValueOrDefault(canonicalName) ?? [];
 
     private static IEnumerable<string> FoodsOf(string entry) =>
         entry.Split(ListSeparators, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)

@@ -68,6 +68,12 @@ internal sealed class FakeRecipeQuery : IRecipeQuery
     /// <summary>What <see cref="IngredientDepartments"/> returns (empty by default); throws <see cref="Failure"/> when set.</summary>
     public Dictionary<string, string> Departments { get; } = [with(StringComparer.OrdinalIgnoreCase)];
 
+    /// <summary>What <see cref="TranslatedIngredients"/> returns.</summary>
+    public Dictionary<string, IReadOnlyList<string>> Translated { get; } = [with(StringComparer.OrdinalIgnoreCase)];
+
+    /// <inheritdoc/>
+    public IReadOnlyDictionary<string, IReadOnlyList<string>> TranslatedIngredients() => Translated;
+
     /// <inheritdoc/>
     public IReadOnlyDictionary<string, string> IngredientDepartments() => Failure is { } f ? throw f : Departments;
 

@@ -3048,6 +3048,7 @@
   "Host.Check.TooLong": "Es demasiado largo. Pega solo los ingredientes.",
   "Host.Check.UsedUp": "Con este enlace ya no se pueden comprobar más listas. Ingredientes sueltos sí.",
   "Host.Traces": "Tampoco trazas: {0}",
+  "Host.LookFor": "Fíjate tú en esto: {0}",
   "Host.Unchecked": "sin comprobar",
   "Host.Dishes": "Ideas para cocinar",
   "Host.Changes": "Qué cambiar",

@@ -10,7 +10,7 @@ import pytest
 
 from daolicious_ingest import host_list
 from daolicious_ingest.draft_error import DraftError
-from daolicious_ingest.host_list import MAX_LINES, lines_of, main, rate_list, split_title
+from daolicious_ingest.host_list import MAX_LINES, lines_of, main, rate_list, title_of
 from daolicious_ingest.score_bridge import ScoreBridgeError
 
 
@@ -28,7 +28,7 @@ def _folder(tmp_path: Path, text: str) -> Path:
     [
         ("- 200 ml Rahm\n\n• Reis\n", ["200 ml Rahm", "Reis"]),
         ("Reis, 2,5 dl Rahm; Salz", ["Reis", "2,5 dl Rahm", "Salz"]),
-        ("Für die Sauce:\nRahm", ["Rahm"]),
+        ("Für die Sauce:\nRahm", ["Für die Sauce:", "Rahm"]),
         ("Butter, weich\nMehl", ["Butter, weich", "Mehl"]),
         ("  \n", []),
     ],
@@ -41,7 +41,6 @@ def test_lines_of(text: str, lines: list[str]) -> None:
     ("text", "title"),
     [
         ("Lasagne\n\n500 g Hackfleisch\n2 dl Rahm\nSalz", "Lasagne"),
-        # Each of these first lines may be a food, so it must be rated.
         ("Erdnüsse\n500 g Hackfleisch\n2 dl Rahm", ""),
         ("Erdnüsse\n\n500 g Hackfleisch\n\n2 dl Rahm\n\nSalz", ""),
         ("Erdnüsse\n\nReis\nSalz", ""),
@@ -49,11 +48,8 @@ def test_lines_of(text: str, lines: list[str]) -> None:
         ("Erdnüsse", ""),
     ],
 )
-def test_split_title_takes_only_a_name(text: str, title: str) -> None:
-    head, rest = split_title(text)
-
-    assert head == title
-    assert rest == text or title
+def test_title_of_takes_only_a_name(text: str, title: str) -> None:
+    assert title_of(text) == title
 
 
 def test_rate_list_writes_what_the_app_reads(tmp_path: Path) -> None:
@@ -63,9 +59,33 @@ def test_rate_list_writes_what_the_app_reads(tmp_path: Path) -> None:
 
     rated = json.loads((folder / "rated.json").read_text(encoding="utf-8"))
     assert rated["title"] == "Curry"
-    assert [line["raw"] for line in rated["ingredients"]] == ["2 dl Rahm", "100 g Reis"]
+    assert [line["raw"] for line in rated["ingredients"]] == ["Curry", "2 dl Rahm", "100 g Reis"]
+    assert rated["headings"] == [0]
     assert rated["flags"] == [{"display_name": "Sahne"}]
     assert rated["flags_version"] == 7
+
+
+@pytest.mark.parametrize(
+    ("text", "raws", "headings"),
+    [
+        (
+            "Erdnüsse\n\n200 g Mehl\n100 g Zucker\n2 Eier",
+            ["Erdnüsse", "200 g Mehl", "100 g Zucker", "2 Eier"],
+            [0],
+        ),
+        ("Erdnüsse:\n200 g Mehl\nZucker", ["Erdnüsse", "200 g Mehl", "Zucker"], [0]),
+        ("200 g Mehl\nFür die Sauce:\nRahm", ["200 g Mehl", "Für die Sauce", "Rahm"], [1]),
+        ("200 g Erdnüsse:\nRahm", ["200 g Erdnüsse", "Rahm"], []),
+        ("Erdnüsse:", ["Erdnüsse"], []),
+    ],
+)
+def test_rate_list_rates_names_and_headings_too(
+    tmp_path: Path, text: str, raws: list[str], headings: list[int]
+) -> None:
+    rated = rate_list(_folder(tmp_path, text), score=_score)
+
+    assert [line["raw"] for line in rated["ingredients"]] == raws
+    assert rated["headings"] == headings
 
 
 def test_rate_list_refuses_instead_of_cutting(tmp_path: Path) -> None:

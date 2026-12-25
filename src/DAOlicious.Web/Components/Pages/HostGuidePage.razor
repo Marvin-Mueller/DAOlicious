@@ -42,11 +42,11 @@ else
         <h2 id="host-check" class="section__title">@T["Host.Check"]</h2>
         <form method="post" data-enhance action="@($"{HostGuideEndpoints.PageUrl(Token)}/check")" class="host__check">
             <AntiforgeryToken />
-            <textarea name="text" class="input host__field" rows="1" maxlength="@HostCheck.MaxText" required
-                      aria-labelledby="host-check" placeholder="@T["Host.Check.Placeholder"]">@Name</textarea>
+            <textarea name="text" class="input host__field @(_answers.Count > 0 ? "host__field--checked" : null)" rows="1" maxlength="@HostCheck.MaxText" required
+                      aria-labelledby="host-check" placeholder="@T["Host.Check.Placeholder"]">@(_typed ?? Name)</textarea>
             <button type="submit" class="btn btn--primary">@T["Host.Check.Button"]</button>
         </form>
-        <div aria-live="polite" data-autorefresh="@(_waiting ? "2000" : null)">
+        <div class="@(List is null ? null : "host__result")" aria-live="polite" data-autorefresh="@(_waiting ? "2000" : null)">
             @if (_waiting)
             {
                 <p class="hint">@T["Host.Check.Waiting"]</p>
@@ -56,10 +56,13 @@ else
             {
                 <Notice Kind="info">@problem</Notice>
             }
-            else if (_answers.Count > 0 && _traces.Count > 0)
+            else
             {
-                @* An allergy: whoever only uses the field must not miss it. *@
-                <p class="host__traces"><Icon Name="alert" /><strong>@T["Host.Traces", string.Join(", ", _traces)]</strong></p>
+                @* What an answer cannot settle: whoever only uses the field must not miss it. *@
+                @foreach (var note in _notes)
+                {
+                    <p class="host__note"><Icon Name="alert" /><strong>@note</strong></p>
+                }
             }
             @foreach (var answer in _answers)
             {
@@ -90,7 +93,7 @@ else
                         @line.Text
                         @if (line.Traces is { } traces)
                         {
-                            <strong>@traces</strong>
+                            <strong class="host__own-line">@traces</strong>
                         }
                     </li>
                 }
@@ -182,7 +185,8 @@ else
     private IReadOnlyList<string> _tips = [];
     private IReadOnlyList<HostCourse> _courses = [];
     private IReadOnlyList<HostAnswer> _answers = [];
-    private IReadOnlyList<string> _traces = [];
+    private IReadOnlyList<string> _notes = [];
+    private string? _typed;
     private bool _waiting;
     private string? _problem;
 
@@ -212,7 +216,6 @@ else
         _party = [.. people.Select(p => p.Settings)];
         _language = AllergyCardTemplates.Shared.Pick(null, T.Language.BaseLanguage);
         _avoid = [.. KitchenCard.For(_party, _language).Avoid];
-        _traces = [.. AllergyCard.Compose(_party).Where(i => i.TracesToo).Select(i => T[$"Trait.{i.Key["avoid.trait.".Length..]}"])];
         _own = HostGuide.Words(people.Select(p => p.Settings.NotTolerated));
         _dislikes = HostGuide.Words(people.Select(p => p.Dislikes));
         _tips = [.. HostGuide.Tips(people).Select(Tip)];
@@ -224,7 +227,13 @@ else
 
     private void Answer(IServiceProvider services, HouseholdStores household, IReadOnlyList<PersonProfile> people)
     {
-        (_answers, _waiting, _problem) = ([], false, null);
+        (_answers, _notes, _typed, _waiting, _problem) = ([], [], null, false, null);
+        if (Problem is null && List is null && Name is null)
+        {
+            return;
+        }
+
+        var table = HostCheck.TableOf(people, services, T);
         if (Problem is not null)
         {
             _problem = Problem == HostGuideEndpoints.UsedUp ? T["Host.Check.UsedUp"] : T["Host.Check.TooLong"];
@@ -233,11 +242,12 @@ else
         {
             var job = Jobs.Find(id) is { Kind: ImportJobKind.HostList } found && found.IsFor(household.Id) ? found : null;
             _waiting = job is { IsFinished: false };
+            _typed = household.Drafts.HostTextOf(job?.DraftId);
             if (!_waiting && household.Drafts.HostListOf(job?.DraftId) is { } list)
             {
                 _answers = Name is null
-                    ? [HostCheck.ForList(list, people, T)]
-                    : HostCheck.ForRatedName(list, people, T) is { } answer ? [answer] : [];
+                    ? [HostCheck.ForList(list, table)]
+                    : HostCheck.ForRatedName(list, table) is { } answer ? [answer] : [];
                 _problem = _answers.Count == 0 ? T["Host.Check.Unknown"] : null;
             }
             else
@@ -247,8 +257,15 @@ else
         }
         else if (!string.IsNullOrWhiteSpace(Name) && HostCheck.IsName(Name))
         {
-            _answers = HostCheck.ForName(Name, services, people, T);
+            _answers = HostCheck.ForName(Name, services, table);
             _problem = _answers.Count == 0 ? T["Host.Check.Unknown"] : null;
+        }
+
+        if (_answers.Count > 0)
+        {
+            var traces = AllergyCard.Compose(_party).Where(i => i.TracesToo).Select(i => T[$"Trait.{i.Key["avoid.trait.".Length..]}"]).ToList();
+            _notes = [.. traces.Count > 0 ? [T["Host.Traces", string.Join(", ", traces)]] : Array.Empty<string>(),
+                .. table.Unplaced.Count > 0 ? [T["Host.LookFor", string.Join(", ", table.Unplaced)]] : Array.Empty<string>()];
         }
     }
 

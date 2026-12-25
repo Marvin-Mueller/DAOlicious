@@ -55,14 +55,22 @@
     resize: none;
 }
 
-.host__traces {
+/* The answer matters now, the list stays to be corrected. */
+.host__field--checked { max-height: 9rem; }
+
+/* Room for the answer while the list is being checked, so the rows below stay where they are. */
+.host__result { min-height: 12rem; }
+
+.host__own-line { display: block; }
+
+.host__note {
     display: flex;
     gap: var(--space-2);
     margin-top: var(--space-4);
     color: var(--color-stop);
 }
 
-.host__traces .icon { flex: none; width: 1.25rem; height: 1.25rem; }
+.host__note .icon { flex: none; width: 1.25rem; height: 1.25rem; }
 
 .host__answer {
     display: grid;

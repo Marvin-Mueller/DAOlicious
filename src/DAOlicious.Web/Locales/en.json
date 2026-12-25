@@ -3048,6 +3048,7 @@
   "Host.Check.TooLong": "That is too long. Paste the ingredients only.",
   "Host.Check.UsedUp": "This link can't check any more lists. Single ingredients still work.",
   "Host.Traces": "Not even traces: {0}",
+  "Host.LookFor": "Please look out for this yourself: {0}",
   "Host.Unchecked": "not checked",
   "Host.Dishes": "Ideas for cooking",
   "Host.Changes": "What to change",

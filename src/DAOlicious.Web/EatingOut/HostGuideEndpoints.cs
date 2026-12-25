@@ -119,7 +119,7 @@ public static class HostGuideEndpoints
     }
 
     private static bool IsKnown(string name, HttpContext ctx, IReadOnlyList<PersonProfile> people) =>
-        HostCheck.ForName(name, ctx.RequestServices, people, Texts.For(LanguagePreference.Resolve(ctx))).Count > 0;
+        HostCheck.ForName(name, ctx.RequestServices, HostCheck.TableOf(people, ctx.RequestServices, Texts.For(LanguagePreference.Resolve(ctx)))).Count > 0;
 
     /// <summary>The people on the card the form was sent from.</summary>
     private static List<PersonProfile> Chosen(IFormCollection form, ProfileStore people) =>

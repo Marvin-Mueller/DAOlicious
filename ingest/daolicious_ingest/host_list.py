@@ -10,7 +10,9 @@ CLI (web app)::
     python -m daolicious_ingest.host_list --dir <draft folder with text.txt>
 
 Writes ``rated.json`` next to it:
-``{"title": "...", "ingredients": [...], "flags": [...], "flags_version": n}``.
+``{"title": "...", "ingredients": [...], "headings": [0], "flags": [...], "flags_version": n}``.
+``headings`` are the positions of lines that may be a name instead of a food ("Lasagne", "Für die
+Sauce:"): rated like all others, but the app only shows them when a list knows a problem in them.
 """
 
 from __future__ import annotations
@@ -41,20 +43,19 @@ Score = Callable[[dict[str, Any]], dict[str, Any]]
 
 
 def lines_of(text: str) -> list[str]:
-    """The ingredient lines of a pasted list; one typed in a single line is split at its commas."""
+    """The lines of a pasted list; one typed in a single line is split at its commas."""
     lines = [_BULLET.sub("", line).strip() for line in text.splitlines()]
     lines = [line for line in lines if line]
     if len(lines) == 1:
         lines = [part.strip() for part in _SEPARATOR.split(lines[0]) if part.strip()]
-    # "Für die Sauce:" heads a part of the list and is no food.
-    return [line for line in lines if not line.endswith(":")]
+    return lines
 
 
-def split_title(text: str) -> tuple[str, str]:
-    """The dish's name and the rest, or no name when the first line may be a food.
+def title_of(text: str) -> str:
+    """The dish's name, or nothing when the first line reads like one of the foods.
 
-    A food taken for a name would go unrated, so all must fit: it stands apart, has no amount,
-    most lines below have one, and the text is not simply spaced out line by line.
+    It stands apart, has no amount, most lines below have one, and the text is not simply spaced
+    out line by line.
     """
     head, _, rest = text.strip().partition("\n")
     lines = lines_of(rest)
@@ -66,14 +67,30 @@ def split_title(text: str) -> tuple[str, str]:
         and not spaced_out
         and with_amount * 2 > len(lines)
     )
-    return (head.strip(), rest) if is_name else ("", text)
+    return _BULLET.sub("", head).strip().rstrip(": ") if is_name else ""
+
+
+def _is_heading(line: str) -> bool:
+    """ "Für die Sauce:" heads a part of the list, but so may "Erdnüsse:"."""
+    return line.endswith(":") and not re.search(r"\d", line)
+
+
+def _positions(ingredients: list[dict[str, Any]], headings: list[str]) -> list[int]:
+    """Where the headings ended up; none when nothing else is on the list."""
+    raws = [line.get("raw") for line in ingredients]
+    found = sorted({raws.index(heading) for heading in headings if heading in raws})
+    return found if len(found) < len(raws) else []
 
 
 def rate_list(folder: Path, *, score: Score = score_recipe) -> dict[str, Any]:
     """Rate ``text.txt`` in *folder* and write ``rated.json``."""
     path = folder / "text.txt"
-    title, text = split_title(path.read_text(encoding="utf-8")) if path.is_file() else ("", "")
-    lines = lines_of(text)
+    text = path.read_text(encoding="utf-8") if path.is_file() else ""
+    title = title_of(text)
+    typed = [line for line in lines_of(text) if line.strip(": ")]
+    lines = [line.rstrip(": ") for line in typed]
+    headings = [title] if title else []
+    headings += [line.rstrip(": ") for line in typed if _is_heading(line)]
     if not lines:
         raise DraftError("not_recipe", "no lines")
     if len(lines) > MAX_LINES:
@@ -85,6 +102,7 @@ def rate_list(folder: Path, *, score: Score = score_recipe) -> dict[str, Any]:
         raise DraftError("rating_failed", str(exc)) from exc
     result = {
         "title": title,
+        "headings": _positions(rated.get("ingredients") or [], headings),
         **{key: rated.get(key) for key in ("ingredients", "flags", "flags_version")},
     }
     (folder / "rated.json").write_text(json.dumps(result, ensure_ascii=False), encoding="utf-8")

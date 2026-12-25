@@ -148,6 +148,6 @@ read with the recipes' flag parser). Tests on both sides: `test_menu_photo.py`,
 Job file in the draft folder, never in `recipes.db`: `rated.json`, written by
 `daolicious_ingest.host_list` ([features/host-guide.md](features/host-guide.md)): `{ "title":
 <first line when it is the dish's name, else "">, "ingredients": [<same objects as
-ingredients_json>], "flags": [<same objects as flags_json>], "flags_version" }`. The app
+ingredients_json>], "headings": [<positions of lines that may be a name instead of a food>], "flags": [<same objects as flags_json>], "flags_version" }`. The app
 (`RatedList`) gives no answer for another flags version. Tests on both sides: `test_host_list.py`,
 `RatedListTests`.

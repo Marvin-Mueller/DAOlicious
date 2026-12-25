@@ -19,6 +19,25 @@ public sealed record HostAnswer(
     public bool Unchecked => Verdict == Verdict.Yellow && Changes.Count == 0 && Open.Count > 0;
 }
 
+/// <summary>Who a host cooks for, as the check compares them.</summary>
+/// <param name="people">The people of the link.</param>
+/// <param name="translated">Names of the household's ingredients in other languages (<see cref="IRecipeQuery.TranslatedIngredients"/>).</param>
+/// <param name="t">Texts in the host's language.</param>
+public sealed class HostTable(IReadOnlyList<PersonProfile> people, IReadOnlyDictionary<string, IReadOnlyList<string>> translated, Texts t)
+{
+    /// <summary>What each of them tolerates.</summary>
+    public IReadOnlyList<IntoleranceSettings> Party { get; } = [.. people.Select(p => p.Settings)];
+
+    /// <summary>Texts in the host's language.</summary>
+    public Texts T => t;
+
+    /// <summary>Own words no ingredient of the household could be compared with: the host has to look for them.</summary>
+    public IReadOnlyList<string> Unplaced => Own.Unplaced;
+
+    /// <summary>Everybody's own words.</summary>
+    internal OwnWords Own { get; } = HostGuide.OwnOf(people, translated);
+}
+
 /// <summary>
 /// "Does this suit?" on the host's page (docs/features/host-guide.md). A name is answered at once from
 /// what the household's recipes store; a list is rated by the ingest first (<c>host_list</c>).
@@ -39,6 +58,11 @@ public static class HostCheck
 
     /// <summary>Shorter text is in the title of nearly every dish.</summary>
     private const int MinTitleQuery = 4;
+
+    /// <inheritdoc cref="IsDishToo"/>
+    private static readonly string[] DishWords =
+        ["schnitzel", "geschnetzeltes", "gulasch", "goulash", "ragout", "braten", "burger", "nuggets", "cordon bleu", "st\u00e4bchen",
+         "fondue", "raclette", "lasagne", "ravioli", "gnocchi", "stew"];
 
     /// <summary>
     /// Whether the text names one food or dish. Several lines, a comma or an amount make it a list:
@@ -63,42 +87,69 @@ public static class HostCheck
     /// </summary>
     public static IReadOnlyList<HostAnswer> ForName(
         string name, IIngredientCatalog catalog, IRecipeQuery recipes, IReadOnlyDictionary<string, RecipeExtras> extras,
-        IReadOnlyList<PersonProfile> people, Texts t)
+        HostTable table)
     {
         ArgumentNullException.ThrowIfNull(name);
         ArgumentNullException.ThrowIfNull(catalog);
         ArgumentNullException.ThrowIfNull(recipes);
         ArgumentNullException.ThrowIfNull(extras);
-        ArgumentNullException.ThrowIfNull(people);
-        ArgumentNullException.ThrowIfNull(t);
+        ArgumentNullException.ThrowIfNull(table);
         var deleted = extras.Where(e => e.Value.DeletedAt is not null).Select(e => e.Key).ToHashSet(StringComparer.Ordinal);
         var typed = name.Trim();
         // "Ei" is too short to search for, but exact.
         var food = typed.Length < IngredientCatalog.MinQueryLength
-            ? IngredientCatalog.Named(catalog.Ingredients(deleted), typed, t.Language.Content)
-            : catalog.FindIngredient(typed, t.Language.Content, deleted);
+            ? IngredientCatalog.Named(catalog.Ingredients(deleted), typed, table.T.Language.Content)
+            : catalog.FindIngredient(typed, table.T.Language.Content, deleted);
         return food is { } found && !IngredientCatalog.IsCollective(found) && found.Flag?.Gap is null
-            ? [ForFood(found, people, t)]
-            : DishesNamed(typed, recipes, extras, people, t);
+            && ForFood(found, table) is var answer && !(answer.Verdict == Verdict.Green && IsDishToo(typed))
+            ? [answer]
+            : DishesNamed(typed, recipes, extras, table);
     }
 
+    /// <summary>The people with the ingredient names of the request's household.</summary>
+    public static HostTable TableOf(IReadOnlyList<PersonProfile> people, IServiceProvider services, Texts t) =>
+        new(people, services.GetRequiredService<IRecipeQuery>().TranslatedIngredients(), t);
+
     /// <summary>The answer to a name from the stores of the request's household.</summary>
-    public static IReadOnlyList<HostAnswer> ForName(string name, IServiceProvider services, IReadOnlyList<PersonProfile> people, Texts t)
+    public static IReadOnlyList<HostAnswer> ForName(string name, IServiceProvider services, HostTable table)
     {
         ArgumentNullException.ThrowIfNull(services);
         return ForName(
             name, services.GetRequiredService<IIngredientCatalog>(), services.GetRequiredService<IRecipeQuery>(),
-            services.GetRequiredService<RecipeExtrasStore>().GetAll(), people, t);
+            services.GetRequiredService<RecipeExtrasStore>().GetAll(), table);
     }
 
     /// <summary>The answer to a list the ingest has rated.</summary>
-    public static HostAnswer ForList(RecipeDetail list, IReadOnlyList<PersonProfile> people, Texts t)
+    public static HostAnswer ForList(RatedList list, HostTable table)
     {
         ArgumentNullException.ThrowIfNull(list);
-        ArgumentNullException.ThrowIfNull(people);
-        ArgumentNullException.ThrowIfNull(t);
-        return Judge(list.Title.Length > 0 ? list.Title : null, list, people, t);
+        ArgumentNullException.ThrowIfNull(table);
+        var answer = Judge(null, list.Lines, table) with { Title = list.Lines.Title.Length > 0 ? list.Lines.Title : null };
+        foreach (var heading in list.Headings)
+        {
+            // "Erdnüsse" on top is a problem like in any line, "Für die Sauce" is only a name. A dish no
+            // list knows completely ("Lasagne") may be cooked without what is usually in it.
+            var line = heading.Ingredients[0];
+            var found = Judge(null, heading, table);
+            var name = ShoppingList.NameOf(line);
+            var isDish = heading.Flags.Any(f => f.Gap is not null) && !table.Own.AreIn([line.CanonicalName, line.RawText, line.Item]);
+            answer = answer with
+            {
+                Verdict = found.Changes.Count > 0 && answer.Verdict == Verdict.Green ? Verdict.Yellow : answer.Verdict,
+                Changes = isDish ? answer.Changes : [.. answer.Changes, .. found.Changes],
+                Fresh = isDish ? answer.Fresh : [.. answer.Fresh, .. found.Fresh],
+                Open = isDish && found.Changes.Count > 0 ? [.. answer.Open, name] : answer.Open,
+            };
+        }
+
+        return answer.Changes.Any(c => c.From.Equals(answer.Title, StringComparison.OrdinalIgnoreCase)) ? answer with { Title = null } : answer;
     }
+
+    /// <summary>
+    /// Whether the word is a food and a finished dish: a list calls the meat of "Schnitzel" fine, but most
+    /// hosts mean the breaded one. Then only the ingredients tell.
+    /// </summary>
+    private static bool IsDishToo(string word) => DishWords.Any(dish => word.TrimEnd().EndsWith(dish, StringComparison.OrdinalIgnoreCase));
 
     /// <summary>
     /// Whether the ingest may be asked about a name nothing else knows. Of several words it often
@@ -114,35 +165,37 @@ public static class HostCheck
     /// The answer to a single word the ingest has rated, or null when a list does not know it: then it
     /// may be a dish ("Lasagne"), and only its ingredients tell.
     /// </summary>
-    public static HostAnswer? ForRatedName(RecipeDetail rated, IReadOnlyList<PersonProfile> people, Texts t)
+    public static HostAnswer? ForRatedName(RatedList rated, HostTable table)
     {
         ArgumentNullException.ThrowIfNull(rated);
-        ArgumentNullException.ThrowIfNull(people);
-        ArgumentNullException.ThrowIfNull(t);
-        return rated.Ingredients is [var line] && !rated.Flags.Any(f => f.Gap is not null) ? AsFood(ShoppingList.NameOf(line), rated, people, t) : null;
+        ArgumentNullException.ThrowIfNull(table);
+        return rated.Lines.Ingredients is [var line] && !rated.Lines.Flags.Any(f => f.Gap is not null)
+            && AsFood(ShoppingList.NameOf(line), rated.Lines, table) is var answer && !(answer.Verdict == Verdict.Green && IsDishToo(line.RawText))
+                ? answer
+                : null;
     }
 
     /// <summary>One food as a list of one line.</summary>
-    private static HostAnswer ForFood(IngredientInfo food, IReadOnlyList<PersonProfile> people, Texts t)
+    private static HostAnswer ForFood(IngredientInfo food, HostTable table)
     {
         var line = new RecipeIngredientDto(food.DisplayName, food.CanonicalName, null, null, "Supporting");
         FlaggedIngredientDto[] flags = food.Flag is { } flag ? [flag with { CanonicalName = food.CanonicalName }] : [];
-        return AsFood(food.DisplayName, new RecipeDetail("", food.DisplayName, "", Verdict.Green, HasUnfixableCore: false, [line], flags, [], HasLegacyFlags: food.LegacyOnly), people, t);
+        return AsFood(food.DisplayName, new RecipeDetail("", food.DisplayName, "", Verdict.Green, HasUnfixableCore: false, [line], flags, [], HasLegacyFlags: food.LegacyOnly), table);
     }
 
     /// <summary>Without a way around it the answer is no: there is no dish left to cook.</summary>
-    private static HostAnswer AsFood(string name, RecipeDetail rated, IReadOnlyList<PersonProfile> people, Texts t)
+    private static HostAnswer AsFood(string name, RecipeDetail rated, HostTable table)
     {
-        var answer = Judge(null, rated, people, t);
+        var answer = Judge(null, rated, table);
         return answer with
         {
-            Title = answer.Changes.Count + answer.Fresh.Count + answer.Open.Count > 0 ? null : t["Ingredient.Title", name],
+            Title = answer.Changes.Count + answer.Fresh.Count + answer.Open.Count > 0 ? null : table.T["Ingredient.Title", name],
             Verdict = answer.Changes.Any(c => c is { To: null, CheckLabel: false }) ? Verdict.Red : answer.Verdict,
         };
     }
 
     private static IReadOnlyList<HostAnswer> DishesNamed(
-        string name, IRecipeQuery recipes, IReadOnlyDictionary<string, RecipeExtras> extras, IReadOnlyList<PersonProfile> people, Texts t)
+        string name, IRecipeQuery recipes, IReadOnlyDictionary<string, RecipeExtras> extras, HostTable table)
     {
         if (name.Length < MinTitleQuery)
         {
@@ -150,17 +203,17 @@ public static class HostCheck
         }
 
         var homemade = recipes.HomemadeLinks();
-        return [.. recipes.Query(new RecipeFilter(HideRed: false, Audience: [.. people.Select(p => p.Settings)], Language: t.Language.Content))
+        return [.. recipes.Query(new RecipeFilter(HideRed: false, Audience: table.Party, Language: table.T.Language.Content))
             .Where(r => r.Title.Contains(name, StringComparison.CurrentCultureIgnoreCase)
                 && extras.GetValueOrDefault(r.Id) is not { DeletedAt: not null } and not { Book: not null })
             .OrderBy(r => r.Verdict)
             .ThenBy(r => r.Title.Length)
             .ThenBy(r => r.Id, StringComparer.Ordinal)
-            .Select(r => recipes.GetOriginal(r.Id, t.Language.Content))
+            .Select(r => recipes.GetOriginal(r.Id, table.T.Language.Content))
             .OfType<RecipeDetail>()
             .Where(r => HostGuide.SourceOf(r.SourceUrl) is not null && HostGuide.IsAsPrinted(r, homemade))
             .Take(MaxDishes)
-            .Select(r => Judge(r.Title, r, people, t) with { Source = HostGuide.SourceOf(r.SourceUrl) })
+            .Select(r => Judge(r.Title, r, table) with { Source = HostGuide.SourceOf(r.SourceUrl) })
             .OrderBy(a => a.Verdict)];
     }
 
@@ -168,19 +221,18 @@ public static class HostCheck
     /// The verdict as everywhere in the app, then what only this page adds: own words compared wider
     /// (<see cref="OwnWords"/>), and what must be very fresh, because a host does not know that.
     /// </summary>
-    private static HostAnswer Judge(string? title, RecipeDetail stored, IReadOnlyList<PersonProfile> people, Texts t)
+    private static HostAnswer Judge(string? title, RecipeDetail stored, HostTable table)
     {
-        IReadOnlyList<IntoleranceSettings> party = [.. people.Select(p => p.Settings)];
-        var own = HostGuide.OwnOf(people);
+        var (party, own) = (table.Party, table.Own);
         var judged = stored.EvaluatedFor(party);
         // A substitute with an own word in it is none: the line is left out instead.
         var recipe = judged with
         {
             Flags = [.. judged.Flags.Select(f => f.SuggestedSubstitution is { } swap && HostGuide.IsOwn(own, swap) ? f with { SuggestedSubstitution = null } : f)],
         };
-        var changes = HostGuide.ChangesOf(recipe, t);
+        var changes = HostGuide.ChangesOf(recipe, table.T);
         var ownLines = stored.Ingredients
-            .Where(i => own.AreIn([i.CanonicalName, i.RawText, i.Item, .. NamesOf(stored, i)]))
+            .Where(i => own.AreIn([i.CanonicalName, i.RawText, i.Item, .. NamesOf(stored, i), .. own.NamesOf(i.CanonicalName)]))
             .ToList();
         var ownNames = ownLines.Select(ShoppingList.NameOf).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
         changes = [.. changes.Where(c => !ownNames.Contains(c.From, StringComparer.OrdinalIgnoreCase)),
@@ -191,6 +243,12 @@ public static class HostCheck
         if (recipe.HasLegacyFlags && RecipeEvaluation.NeedsFullFlags(party) && open.Count == 0)
         {
             open = [stored.Title];
+        }
+
+        // "Pilzrisotto" with a line that only says "Steinpilze": nobody can tell from the lines.
+        if (title is not null && ownNames.Count == 0 && own.AreIn([title]))
+        {
+            open.Add(title);
         }
 
         var fresh = stored.Flags.Where(f => NeedsFresh(f, party) && !named.Contains(f.DisplayName)).Select(f => f.DisplayName).Distinct(StringComparer.OrdinalIgnoreCase).ToList();

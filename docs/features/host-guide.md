@@ -35,10 +35,20 @@ host who only uses the field does not miss it.
 | other words ("Spaghetti Carbonara") | "we don't know that one, paste its ingredients": rating the name would only see the spaghetti |
 | several lines, commas or amounts | rated line by line by `daolicious_ingest.host_list` in the import queue, about two seconds |
 
-A name alone never counts as fine. A list uses the same parse, role and score path as a draft but
+A name alone never counts as fine: words that are a food and a dish ("Schnitzel", "Fondue") ask for
+the ingredients too, unless the food itself is a problem. The dish's name on top of a list and headings
+("Für die Sauce:") are rated as well, because they may be a food: one shows only when a list knows a
+problem in it or an own word is in it. A list uses the same parse, role and score path as a draft but
 stores no recipe and asks no paid service. Limits: 4,000 characters, 60 lines, 100 lists per link;
 too much is refused, never cut. The list is deleted after about two hours, at the next check or start.
+The page keeps the typed list in the field, so it can be corrected.
 Without a way around it a single food is a "no", because there is no dish left to cook.
+
+**Own words in another language:** "rice" is compared with the names of the household's ingredients in
+every language, which come from the flags and the translations stored at import
+(`IRecipeQuery.TranslatedIngredients`), and the German names found that way are looked for too
+("Jasminreis"). When no recipe has the word as a food's whole name, the comparison may miss a food:
+then the answer names the word and asks the host to look for it.
 
 **Folded, in the host's browser language:**
 

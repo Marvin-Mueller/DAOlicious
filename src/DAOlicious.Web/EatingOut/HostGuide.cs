@@ -176,8 +176,8 @@ public static class HostGuide
         own.AreIn([swap.GermanName ?? swap.ToDisplay, .. swap.ToDisplayNames?.Values ?? [], swap.Product, .. swap.ProductNames?.Values ?? []]);
 
     /// <summary>Everybody's own words, not tolerated and disliked alike.</summary>
-    internal static OwnWords OwnOf(IEnumerable<PersonProfile> people) =>
-        new(Words(people.SelectMany(p => new[] { p.Settings.NotTolerated, p.Dislikes })));
+    internal static OwnWords OwnOf(IEnumerable<PersonProfile> people, IReadOnlyDictionary<string, IReadOnlyList<string>>? translated = null) =>
+        new(Words(people.SelectMany(p => new[] { p.Settings.NotTolerated, p.Dislikes })), translated);
 
     /// <summary>Every marked line, then every problem no line shows, so nothing goes unseen.</summary>
     internal static List<HostChange> ChangesOf(RecipeDetail recipe, Texts t)
