@@ -140,6 +140,41 @@ public sealed class HouseholdRegistry(
     }
 
     /// <summary>
+    /// The household that made the guest link <paramref name="token"/>, also when the link was
+    /// replaced or its meal is over (the page decides what it still shows), or null. The demo
+    /// household counts too, so its links can be tried.
+    /// </summary>
+    public HouseholdStores? OwnerOfGuestLink(string? token) =>
+        Kept.Concat(Demo is { } demo ? [demo] : []).FirstOrDefault(h => h.GuestInvites.Lookup(token) is not null);
+
+    /// <summary>
+    /// Runs the rest of the request in <paramref name="household"/> and then gives the request its
+    /// own household back, so a page rendered afterwards (an error page) shows nothing of the other.
+    /// </summary>
+    public static async Task RunAsAsync(HttpContext context, HouseholdStores household, RequestDelegate next)
+    {
+        ArgumentNullException.ThrowIfNull(context);
+        ArgumentNullException.ThrowIfNull(next);
+        var had = context.Items.TryGetValue(CurrentKey, out var own);
+        Pin(context, household);
+        try
+        {
+            await next(context).ConfigureAwait(false);
+        }
+        finally
+        {
+            if (had)
+            {
+                context.Items[CurrentKey] = own;
+            }
+            else
+            {
+                _ = context.Items.Remove(CurrentKey);
+            }
+        }
+    }
+
+    /// <summary>
     /// Fixes the household of a request that is signed in by other means than the cookie (an
     /// app's device token, ADR 0037): from here on <see cref="For"/> answers the account's
     /// household, even if something earlier in the request asked before the token was checked.
