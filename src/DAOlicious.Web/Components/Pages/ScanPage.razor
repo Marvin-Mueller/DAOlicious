@@ -117,7 +117,7 @@ else
                     <button type="submit" name="kind" value="@kind" class="add-way"><Icon Name="@IconOf(kind)" />@NameOf(kind)</button>
                 }
             </form>
-            @if (!Areas.Shows(FeatureArea.Diary))
+            @if (!Areas.Get().Offers(FeatureArea.Diary))
             {
                 <p class="hint">@T["Recognise.NoDiary"] <a href="/profile/areas">@T["Recognise.NoDiary.On"]</a></p>
             }

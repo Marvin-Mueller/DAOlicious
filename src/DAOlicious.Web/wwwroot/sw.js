@@ -254,7 +254,7 @@ async function currentCopy(url) {
 // is current: a new day, or someone else's change while the app was closed. A copy with the newest
 // stamp the device knows is no exception: it heard of nothing while it was closed. The fetch behind
 // it corrects the page. Still waiting: a copy older than our own last post, from another look, of a
-// polling page, or made for people or guests chosen for a day that is over.
+// polling page, or made for people or guests chosen for a day that is over or while a household settles in.
 const OPENING_MAX_AGE_MS = 7 * 24 * 3600 * 1000;
 async function isOpening(event, req) {
     if (req.mode !== 'navigate') return false;

@@ -89,3 +89,16 @@
 .today-date { margin: 0 0 var(--space-3); color: var(--color-text-2); }
 .today-places { margin-top: var(--space-4); }
 .today-idea { margin-top: var(--space-6); }
+
+/* A new household (ADR 0099): what joined today pops in once; what has joined and what is to come. */
+.settling-new { flex: none; margin: 0; }
+.settling-new, .nav-item__new { animation: settling-pop var(--dur-slow) var(--ease-out) backwards; }
+@keyframes settling-pop { from { opacity: 0; scale: 0.4; } }
+.nav-item__new { position: absolute; top: var(--space-1); inset-inline-start: calc(50% + var(--space-2)); width: var(--space-2); height: var(--space-2); border-radius: var(--radius-pill); background: var(--color-accent); }
+.show-everything { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); margin-top: var(--space-6); }
+.show-everything__parts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); min-height: var(--tap-min); }
+.show-everything__part { display: grid; place-items: center; width: var(--space-8); height: var(--space-8); border-radius: var(--radius-pill); background: var(--color-surface-2); color: var(--color-text-2); transition: background-color var(--dur) var(--ease), color var(--dur) var(--ease); }
+/* On the tap the pale symbols colour in, before the page brings the parts. */
+.show-everything:has(.btn[aria-busy="true"]) .show-everything__part,
+.show-everything__part--in { background: var(--color-accent-soft); color: var(--color-accent); }
+.show-everything__part .icon { width: 1.125rem; height: 1.125rem; }

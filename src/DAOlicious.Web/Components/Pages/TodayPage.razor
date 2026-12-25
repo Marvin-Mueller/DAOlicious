@@ -11,7 +11,7 @@
 @* The start page (docs/plans/simpler-structure.md): what matters today, in the order of the day.
    Tonight's dish, how you are, the diary and eating out one tap away, one idea. The recipe list
    is its own tab (RecipesPage). Each part belongs to its area and is left out when the
-   household switched it off (ADR 0078). *@
+   household switched it off (ADR 0078) or it has not joined a new household yet (ADR 0099). *@
 <PageTitle>@T["Page.Title", T["Today.Title"]]</PageTitle>
 
 <header class="page-header today-head">
@@ -54,7 +54,14 @@
         <div class="list today-places">
             @if (_person is not null)
             {
-                <SettingsRow Href="@DiaryEndpoints.PagePath" Icon="notebook" Title="@T["Nav.Diary"]" Meta="@Meals" MetaCount="meals" Tour="nav-diary" />
+                <SettingsRow Href="@DiaryEndpoints.PagePath" Icon="notebook" Title="@T["Nav.Diary"]" Meta="@Meals" MetaCount="meals" Tour="nav-diary">
+                    <Trailing>
+                        @if (_areas.Settling?.NewOn(_today) == SettlingPart.Diary)
+                        {
+                            <span class="news-hint__badge settling-new">@T["News.Hint.Badge"]</span>
+                        }
+                    </Trailing>
+                </SettingsRow>
             }
             @if (_areas.Shows(FeatureArea.EatingOut))
             {
@@ -65,6 +72,11 @@
     }
 
     <TodayIdea />
+
+    @if (_areas.Settling is { BringsMore: true } settling)
+    {
+        <ShowEverything Settling="settling" />
+    }
 </div>
 
 @code {

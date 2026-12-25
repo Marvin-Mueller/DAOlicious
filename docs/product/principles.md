@@ -18,7 +18,9 @@ Feature wishes go into `docs/automation/ideas.md`, operations and cost into `CLA
    serve them (2026-12-10).
 3. **Large scope, still clear at a glance** (2026-12-06). Frequent things on top, rare
    things collapsed or behind search; dependent things only visible when they matter. Whatever
-   is not the page's main task takes one line until it is tapped (2026-12-25). Say
+   is not the page's main task takes one line until it is tapped (2026-12-25). New households
+   start with the core; the rest joins when it has something to show, already set up, and can be
+   had at once (2026-12-25, `docs/features/feature-areas.md`). What protects never waits. Say
    everything once, only what matters for the decision, no duplicates. Navigation shows
    places; actions (import, re-rate) sit where they are needed (2026-12-07). New features
    are never bolted on: when they do not fit, adapt navigation, design and architecture

@@ -155,7 +155,7 @@ public static class ScanEndpoints
 
     /// <summary>Whose diary a dish goes to, as on the diary's own photo button; null when nobody's or without a diary.</summary>
     internal static string? MealPersonOf(HttpContext ctx) =>
-        ctx.RequestServices.GetRequiredService<FeatureAreaStore>().Shows(FeatureArea.Diary)
+        ctx.RequestServices.GetRequiredService<FeatureAreaStore>().Get().Offers(FeatureArea.Diary)
         && DiaryAccess.Visible(ctx, ctx.RequestServices.GetRequiredService<AudienceResolver>().People) is [var first, ..]
             ? first.Id
             : null;

@@ -44,7 +44,7 @@ public static class FirstSetup
     /// </summary>
     public static IEndpointRouteBuilder MapFirstSetupEndpoints(this IEndpointRouteBuilder app)
     {
-        _ = app.MapPost("/setup", (IFormCollection form, ProfileStore people, Household.FeatureAreaStore areas) =>
+        _ = app.MapPost("/setup", (IFormCollection form, ProfileStore people) =>
         {
             var returnUrl = ProfileEndpoints.SafeReturnUrl(form["returnUrl"].ToString());
             var name = form["name"].ToString();
@@ -54,11 +54,7 @@ public static class FirstSetup
             if (!string.IsNullOrWhiteSpace(name))
             {
                 var (histamine, lactose) = (IsOn(form, "histamine"), IsOn(form, "lactose"));
-                // The areas the card asked for (ADR 0078) only with the first setup itself.
-                if (people.SaveIf(Untouched, ProfileStore.DefaultId, name, stored => Settings(stored, histamine, lactose)) is not null)
-                {
-                    _ = Household.FeatureAreaEndpoints.SaveFrom(form, areas);
-                }
+                _ = people.SaveIf(Untouched, ProfileStore.DefaultId, name, stored => Settings(stored, histamine, lactose));
             }
 
             return Results.LocalRedirect(returnUrl);

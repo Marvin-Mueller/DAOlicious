@@ -6,13 +6,18 @@
    switch per area; a switch sends the form on its own (data-autosubmit), like the other
    settings switches. Costs need the shopping list, so they sit under it as a dependent switch
    (.toggle--sub, hidden by CSS when shopping is off). Rating and substitutes are the core:
-   no switch, one line says so. *@
+   no switch, one line says so. While a household settles in (ADR 0099), what still waits is an
+   open switch: switching it on brings it in at once. *@
 <div class="narrow">
 <SettingsSubpageHeader Title="@T["Area.Title"]" Lead="@T["Area.Lead"]" />
 
     <form method="post" action="@FeatureAreaEndpoints.Path" data-enhance data-autosubmit class="form areas" data-tour="areas">
         <AntiforgeryToken />
         <input type="hidden" name="@FeatureAreaEndpoints.Marker" value="1" />
+        @foreach (var area in FeatureAreaChoice.All.Where(a => _choice.Settling?.Waits(a) == true))
+        {
+            <input type="hidden" name="@FeatureAreaEndpoints.WaitedField" value="@area" />
+        }
         @foreach (var area in FeatureAreaChoice.All.Where(a => FeatureAreaChoice.Parent(a) is null))
         {
             var subs = FeatureAreaChoice.All.Where(a => FeatureAreaChoice.Parent(a) == area).ToList();
@@ -34,6 +39,10 @@
         <noscript><button type="submit" class="btn btn--primary">@T["Common.Save"]</button></noscript>
     </form>
     <p class="hint">@T["Area.Core"]</p>
+    @if (_choice.Settling is { BringsMore: true } settling)
+    {
+        <ShowEverything Settling="settling" OnAreasPage />
+    }
 </div>
 
 @code {
@@ -46,7 +55,7 @@
     private RenderFragment Switch(FeatureArea area, string kind) => __builder =>
     {
         var id = $"area-{area}";
-        var on = !_choice.Off.Contains(area.ToString(), StringComparer.Ordinal);
+        var on = _choice.IsOn(area);
         <label class="toggle@(kind)" for="@id">
             <span class="toggle__text">
                 <span>@T.Text(FeatureAreaText.Name(area))</span>

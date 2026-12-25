@@ -1,0 +1,48 @@
+@using DAOlicious.Web.Household
+
+@* Ends settling in with one tap (ADR 0099): every part of the app shows from now on. The symbols
+   show how far the household is: coloured = joined, pale = still to come. On the start page they
+   lead to the areas, where each has its name and switch. *@
+<form method="post" action="@FeatureAreaEndpoints.AllPath" data-enhance class="show-everything" data-testid="show-everything">
+    <AntiforgeryToken />
+    <input type="hidden" name="returnUrl" value="@(OnAreasPage ? FeatureAreaEndpoints.Path : "/")" />
+    @if (OnAreasPage)
+    {
+        <span class="show-everything__parts" role="img" aria-label="@Said">@Symbols</span>
+    }
+    else
+    {
+        <a class="show-everything__parts" href="@FeatureAreaEndpoints.Path" aria-label="@Said">@Symbols</a>
+    }
+    <button type="submit" class="btn btn--quiet btn--sm">@T["Settling.All"]</button>
+</form>
+
+@code {
+    private static readonly (SettlingPart Part, string Icon, string Name)[] Parts =
+    [
+        (SettlingPart.Diary, "notebook", "Area.Diary"),
+        (SettlingPart.WeekPlan, "calendar", "Area.WeekPlan"),
+        (SettlingPart.Nutrition, "leaf", "Area.Nutrition"),
+        (SettlingPart.Budget, "receipt", "Area.Budget"),
+        (SettlingPart.Pantry, "home", "Pantry.Title"),
+    ];
+
+    /// <summary>What has joined and what waits.</summary>
+    [Parameter, EditorRequired] public SettlingIn Settling { get; set; } = null!;
+
+    /// <summary>True on the areas page itself: the tap leads back there and the symbols lead nowhere.</summary>
+    [Parameter] public bool OnAreasPage { get; set; }
+
+    private string Said => Names(waits: false) is { Length: > 0 } joined
+        ? $"{T["Settling.In", joined]} {T["Settling.Next", Names(waits: true)]}"
+        : T["Settling.Next", Names(waits: true)];
+
+    /// <summary>Never empty for what waits: the block shows only while something is still to join.</summary>
+    private string Names(bool waits) =>
+        string.Join(", ", Parts.Where(p => Settling.Waits(p.Part) == waits).Select(p => T[p.Name].ToString()));
+
+    private RenderFragment Symbols => @<text>@foreach (var (part, icon, _) in Parts)
+        {
+            <span class="show-everything__part @(Settling.Waits(part) ? null : "show-everything__part--in")"><Icon Name="@icon" /></span>
+        }</text>;
+}

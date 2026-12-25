@@ -3,6 +3,7 @@
 @using DAOlicious.Web.Recipes
 @inject NavigationManager Nav
 @inject FeatureAreaStore Areas
+@inject AudienceResolver Audiences
 
 @* Places, not actions (importing is the "+" on the recipe list), four of them. One nav for
    every width (ADR 0085): a floating glass tab bar on phones (thumb reach) that shrinks to one
@@ -21,7 +22,7 @@
     @Item(RecipeListView.Page, "recipes", T["Nav.Recipes"], IsRecipes, "nav-recipes")
     @if (_areas.Shows(FeatureArea.WeekPlan))
     {
-        @Item("/week", "calendar", T["Nav.Plan"], Path.StartsWith("week", StringComparison.Ordinal), "nav-plan")
+        @Item("/week", "calendar", T["Nav.Plan"], Path.StartsWith("week", StringComparison.Ordinal), "nav-plan", _planIsNew)
     }
     @if (_areas.Shows(FeatureArea.Shopping))
     {
@@ -38,7 +39,14 @@
 @code {
     private FeatureAreaChoice _areas = FeatureAreaChoice.AllOn;
 
-    protected override void OnInitialized() => _areas = Areas.Get();
+    // The week plan joined today by itself (ADR 0099): a dot on its tab until tomorrow.
+    private bool _planIsNew;
+
+    protected override void OnInitialized()
+    {
+        _areas = Areas.Get();
+        _planIsNew = _areas.Settling?.NewOn(Audiences.Today()) == SettlingPart.WeekPlan;
+    }
 
     private string Path => Nav.ToBaseRelativePath(Nav.Uri).Split('?', '#')[0];
 
@@ -57,7 +65,7 @@
         Path == href.TrimStart('/') ? "page" : active ? "true" : null;
 
     // "active" marks the section; tour is the data-tour name the guided tours point at.
-    private RenderFragment Item(string href, string icon, string label, bool active, string? tour) => __builder =>
+    private RenderFragment Item(string href, string icon, string label, bool active, string? tour, bool isNew = false) => __builder =>
     {
         <a href="@href" class="@(active ? "nav-item active" : "nav-item")" aria-current="@AriaCurrent(href, active)" data-tour="@tour">
             @if (active)
@@ -65,6 +73,10 @@
                 <i class="nav-item__pill" aria-hidden="true"></i>
             }
             <Icon Name="@icon" Class="nav-item__icon" /><span>@label</span>
+            @if (isNew && !active)
+            {
+                <i class="nav-item__new" role="img" aria-label="@T["News.Hint.Badge"]"></i>
+            }
         </a>
     };
 }

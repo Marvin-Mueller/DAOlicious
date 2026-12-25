@@ -1,3 +1,4 @@
+@using DAOlicious.Web.Household
 @* Catalogue sample of the settings pattern (docs/plans/settings-as-sheets.md): rows with
    an icon or initial tile and the value in grey; a row opens a page or, as here, a sheet with
    the title centred and ×. *@
@@ -18,6 +19,11 @@
         <p class="hint">Jede Einstellung öffnet sich gleich: Griff oben, Titel in der Mitte, × rechts.</p>
     </SettingsSheet>
 </section>
+@* A new household settles in (ADR 0099): what has joined, what is to come, and the way past it. *@
+<section class="section" aria-labelledby="ds-settling">
+    <h2 id="ds-settling" class="section__title">Eingewöhnung</h2>
+    <ShowEverything Settling="Settling" OnAreasPage />
+</section>
 @* Sections that are looked up now and then fold behind their heading (SectionFold). *@
 <SectionFold HeadingId="ds-fold" Title="Einklappbarer Abschnitt" Value="411 kcal" KeepOpen="ds-fold">
     <p class="hint">Zu zeigt er rechts das Wichtigste, offen den ganzen Inhalt.</p>
@@ -27,6 +33,7 @@
 </SectionFold>
 
 @code {
+    private static readonly SettlingIn Settling = new(default, [new(nameof(SettlingPart.Diary), default), new(nameof(SettlingPart.WeekPlan), default)]);
     private static readonly PersonProfile Sam = new("sam", "Sam", IntoleranceSettings.Default);
     private static readonly PersonProfile Alex = new("alex", "Alex", IntoleranceSettings.Default);
 }

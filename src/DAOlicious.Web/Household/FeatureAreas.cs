@@ -31,10 +31,11 @@ public enum FeatureArea
 /// chosen yet. Pure rules; <see cref="FeatureAreaStore"/> keeps it in <c>feature-areas.json</c>.
 /// </summary>
 /// <param name="Off">Names of the switched-off areas (<see cref="FeatureArea"/>); unknown names are ignored.</param>
-/// <param name="Chosen">True once the household saved a choice (first setup or settings).</param>
-public sealed record FeatureAreaChoice(IReadOnlyList<string> Off, bool Chosen = false)
+/// <param name="Chosen">True once the household saved a choice.</param>
+/// <param name="Settling">What still waits for a new household (ADR 0099); null = settled, nothing waits.</param>
+public sealed record FeatureAreaChoice(IReadOnlyList<string> Off, bool Chosen = false, SettlingIn? Settling = null)
 {
-    /// <summary>Every area on, nothing chosen yet: a new household and every household before ADR 0078.</summary>
+    /// <summary>Every area on, nothing chosen yet: every household before ADR 0078.</summary>
     public static FeatureAreaChoice AllOn { get; } = new([]);
 
     /// <summary>Every area in the order the settings list them (a sub-area right after its main area).</summary>
@@ -44,11 +45,25 @@ public sealed record FeatureAreaChoice(IReadOnlyList<string> Off, bool Chosen = 
     public static FeatureArea? Parent(FeatureArea area) => area == FeatureArea.Budget ? FeatureArea.Shopping : null;
 
     /// <summary>
-    /// True when the area shows: it is not switched off and neither is the area it needs
+    /// True when the area shows: it is not switched off, no longer waits, and the same holds for the area it needs
     /// (costs come from the shopping list, so no shopping means no costs).
     /// </summary>
     public bool Shows(FeatureArea area) =>
-        !Off.Contains(area.ToString(), StringComparer.Ordinal) && (Parent(area) is not { } parent || Shows(parent));
+        IsOn(area) && (Parent(area) is not { } parent || Shows(parent));
+
+    /// <summary>The area's own switch, whatever the area it needs says.</summary>
+    public bool IsOn(FeatureArea area) => !SwitchedOff(area) && Settling?.Waits(area) != true;
+
+    private bool SwitchedOff(FeatureArea area) => Off.Contains(area.ToString(), StringComparer.Ordinal);
+
+    /// <summary>
+    /// True when the area shows or only waits. For a way into an area that is used on purpose, e.g.
+    /// a scanned dish or a paid price: without it the first entry that brings the area in could not be made.
+    /// </summary>
+    public bool Offers(FeatureArea area) => !SwitchedOff(area) && (Parent(area) is not { } parent || Offers(parent));
+
+    /// <summary>True when a part that is no area shows, e.g. "At home".</summary>
+    public bool Shows(SettlingPart part) => Settling?.Waits(part) != true;
 
     /// <summary>The areas that show.</summary>
     public IReadOnlyList<FeatureArea> Shown => [.. All.Where(Shows)];
@@ -67,8 +82,14 @@ public sealed record FeatureAreaChoice(IReadOnlyList<string> Off, bool Chosen = 
     /// </summary>
     public static FeatureAreaChoice FromForm(IEnumerable<string?> values)
     {
+        return With(Named(values));
+    }
+
+    /// <summary>The areas a form names; unknown values are ignored.</summary>
+    public static IReadOnlyList<FeatureArea> Named(IEnumerable<string?> values)
+    {
         ArgumentNullException.ThrowIfNull(values);
-        return With(values.Select(v => Enum.TryParse<FeatureArea>(v, ignoreCase: false, out var a) && Enum.IsDefined(a) ? a : (FeatureArea?)null)
-            .OfType<FeatureArea>());
+        return [.. values.Select(v => Enum.TryParse<FeatureArea>(v, ignoreCase: false, out var a) && Enum.IsDefined(a) ? a : (FeatureArea?)null)
+            .OfType<FeatureArea>()];
     }
 }
