@@ -425,6 +425,48 @@ public sealed class DiaryHintsTests
         Assert.Equal([new DiaryFood("Tomate")], meal.Foods);
     }
 
+    [Theory]
+    [InlineData(0, true, 1, false)]
+    [InlineData(1, true, 1, false)]
+    [InlineData(1, false, 1, true)]
+    [InlineData(2, true, 2, false)]
+    public void Meals_AnsweredAfterMidnight_AreOneMeal_AndKeepTheAnswer(int daysLater, bool tolerated, int expected, bool complaints)
+    {
+        var at = new DateTimeOffset(2026, 12, 6, 19, 0, 0, TimeSpan.FromHours(1));
+        var query = new OneRecipe(new RecipeDetail("shak", "Shakshuka", "manual", Verdict.Red, true,
+            [new("4 Tomaten", "Tomate", 4, null, "Defining")], [], []));
+        DiaryEntry[] entries =
+        [
+            new("1", "kim", at, DiaryKind.Meal, "shak", "Shakshuka", [new("Tomate")]),
+            new("2", "kim", at.AddHours(1), DiaryKind.NoComplaints),
+        ];
+        var answer = new TriedEntry("kim", tolerated, new DateOnly(2026, 12, 6).AddDays(daysLater));
+
+        var meals = DiaryHints.Meals(entries, [("shak", answer)], query, a => DateOnly.FromDateTime(a.DateTime));
+
+        Assert.Equal(expected, meals.Count);
+        Assert.Equal(complaints, meals[0].FollowedByComplaints);
+    }
+
+    /// <summary>Leftovers: the "no" is about today's meal, not about the same dish yesterday.</summary>
+    [Fact]
+    public void Meals_AnswerForTodaysMeal_LeavesYesterdaysAlone()
+    {
+        var at = new DateTimeOffset(2026, 12, 6, 19, 0, 0, TimeSpan.FromHours(1));
+        var query = new OneRecipe(new RecipeDetail("shak", "Shakshuka", "manual", Verdict.Red, true,
+            [new("4 Tomaten", "Tomate", 4, null, "Defining")], [], []));
+        DiaryEntry[] entries =
+        [
+            new("1", "kim", at, DiaryKind.Meal, "shak", "Shakshuka", [new("Tomate")]),
+            new("2", "kim", at.AddHours(1), DiaryKind.NoComplaints),
+            new("3", "kim", at.AddDays(1), DiaryKind.Meal, "shak", "Shakshuka", [new("Tomate")]),
+        ];
+
+        var meals = DiaryHints.Meals(entries, [("shak", new TriedEntry("kim", false, new DateOnly(2026, 12, 7)))], query, a => DateOnly.FromDateTime(a.DateTime));
+
+        Assert.Equal([(new DateOnly(2026, 12, 6), false), (new DateOnly(2026, 12, 7), true)], meals.Select(m => (m.On!.Value, m.FollowedByComplaints)));
+    }
+
     private sealed class OneRecipe(RecipeDetail recipe) : IRecipeQuery
     {
         public RecipeDetail? GetById(string id, ContentLanguage? language = null) => id == recipe.Id ? recipe : null;

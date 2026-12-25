@@ -16,6 +16,7 @@
         <button type="button" class="segmented__item" popovertarget="@(OnComplaints.HasDelegate ? null : "diary-complaint")" @onclick="OnComplaints"
                 aria-pressed="@(Mood == DiaryMood.Complaints ? "true" : "false")">@T["Diary.Today.Complaints"]</button>
     </div>
+    @ChildContent
 </section>
 
 @code {
@@ -27,6 +28,9 @@
 
     /// <summary>The form around the button "Gut" (web).</summary>
     [Parameter] public RenderFragment<RenderFragment>? GoodForm { get; set; }
+
+    /// <summary>Below the two answers: the one-sentence entry (web).</summary>
+    [Parameter] public RenderFragment? ChildContent { get; set; }
 
     /// <summary>"Gut" was tapped (app).</summary>
     [Parameter] public EventCallback OnGood { get; set; }

@@ -33,6 +33,9 @@ public interface IRecipeQuery
     /// </summary>
     IReadOnlyList<string> IngredientNames(int max = 800) => [];
 
+    /// <summary>What to buy for the translated ingredient lines, in the languages of the chain; empty for German.</summary>
+    IReadOnlyList<string> TranslatedIngredientNames(ContentLanguage language) => [];
+
     /// <summary>
     /// Store department the ingest stored per canonical ingredient name (the most frequent
     /// known one per name, case ignored), for guessing the department of an own shopping list

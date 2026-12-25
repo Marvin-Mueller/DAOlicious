@@ -35,6 +35,15 @@ public sealed partial class SqliteRecipeQuery
         return names;
     }
 
+    /// <inheritdoc />
+    public IReadOnlyList<string> TranslatedIngredientNames(ContentLanguage language)
+    {
+        ArgumentNullException.ThrowIfNull(language);
+        // Not cached: a translation can arrive without a new import, and only a diary sentence asks.
+        using var conn = OpenConnection();
+        return [.. RecipeTranslations.ReadSearchTerms(conn, language).Values.SelectMany(t => t.Items).Distinct(StringComparer.OrdinalIgnoreCase)];
+    }
+
     /// <inheritdoc/>
     public IReadOnlyDictionary<string, string> IngredientDepartments()
     {

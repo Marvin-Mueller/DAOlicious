@@ -43,7 +43,8 @@ Everything is computed when the page is read (`DiaryDays`, pure); nothing derive
 1. **A meal is left out** of the food hints and the threshold offers when its own day is marked,
    or when a complaint within the 8 hours after it falls on a marked day (the window can cross
    midnight). It counts neither as tolerated nor as not tolerated, so a mark can also make an
-   offer appear that a bad day held back. "Tolerated it?" answers go by the day of the answer.
+   offer appear that a bad day held back. "Tolerated it?" answers go by the day of the answer, or
+   by the logged meal of the same recipe that day or the day before.
    The minimums and the base rate apply to the meals that are left.
 2. **The hints say so:** how many meals on how many marked days were not counted.
 3. **A counting hint per mark** ("Beschwerden an markierten Tagen"): at least 3 marked days with

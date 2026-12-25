@@ -38,19 +38,13 @@
     return;
 }
 
-@switch (SavedParam)
+@switch (DiarySentenceEndpoints.Shown(HttpContext, SavedParam))
 {
     case "mahlzeit":
         <Notice Kind="success" Toast>@T["Diary.Saved.Meal"]</Notice>
         break;
     case "mahlzeit-text":
         <Notice Kind="warn">@T["Diary.Saved.MealText"]</Notice>
-        break;
-    case "beschwerden":
-        <Notice Kind="success" Toast>@T["Diary.Saved.Complaint"]</Notice>
-        break;
-    case "ohne-beschwerden":
-        <Notice Kind="success" Toast>@T["Diary.Saved.NoComplaints"]</Notice>
         break;
     case "tag":
         <Notice Kind="success" Toast>@T["Diary.Saved.Day"]</Notice>
@@ -76,11 +70,11 @@
     case DiaryTestEndpoints.UncheckedFood:
         <Notice Kind="warn">@T["Diary.Test.Unchecked"]</Notice>
         break;
-    case DiaryEndpoints.NothingSaved:
-        <Notice Kind="warn">@T["Diary.Missing"]</Notice>
-        break;
     case "rezepte-fehlen":
         <Notice Kind="error">@T["Diary.Hints.Unavailable"]</Notice>
+        break;
+    case { } state:
+        <DiarySavedNotice State="@state" />
         break;
 }
 

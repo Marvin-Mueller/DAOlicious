@@ -24,6 +24,9 @@ public abstract class RecipeQueryDecorator(IRecipeQuery inner) : IRecipeQuery, I
     public IReadOnlyList<string> IngredientNames(int max = 800) => inner.IngredientNames(max);
 
     /// <inheritdoc />
+    public IReadOnlyList<string> TranslatedIngredientNames(ContentLanguage language) => inner.TranslatedIngredientNames(language);
+
+    /// <inheritdoc />
     public IReadOnlyDictionary<string, string> IngredientDepartments() => inner.IngredientDepartments();
 
     /// <inheritdoc />

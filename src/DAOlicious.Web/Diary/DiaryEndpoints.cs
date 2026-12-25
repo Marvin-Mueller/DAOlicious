@@ -36,47 +36,20 @@ public static class DiaryEndpoints
         {
             var services = ctx.RequestServices;
             var at = ParseTime(form["at"].ToString(), services.GetRequiredService<AudienceResolver>(), now);
-            var language = services.GetRequiredService<Localization.Texts>().Language.Content;
-            var recipes = Recipes(services);
-            var recipeId = form["recipeId"].ToString();
-            var meal = MealFrom(recipeId, form["what"].ToString(), recipes, language)
-                ?? (recipes.Failed ? PlannedFallback(recipeId, services.GetRequiredService<MealPlanStore>()) : null);
-            if (meal is null
-                || !services.GetRequiredService<DiaryStore>().Add(
-                    TestMarked(meal, form) with
-                    {
-                        PersonId = person.Id,
-                        At = at,
-                        Note = form["note"].ToString(),
-                        Nutrition = NutritionOf(meal.RecipeId, person.Settings, recipes, services.GetRequiredService<RecipeExtrasStore>()),
-                    },
-                    now))
+            var saved = LogMeal(services, person, form["recipeId"], form["what"], at, now, meal => TestMarked(meal, form) with { Note = form["note"].ToString() });
+            if (saved != NothingSaved)
             {
-                return NothingSaved;
+                // A meal picked from a plate photo's candidates: the folder is no longer needed (docs/features/plate-photo.md).
+                services.GetRequiredService<Import.DraftStore>().DeletePlate(form[PlateEndpoints.PlateParam].ToString(), person.Id);
             }
 
-            // A meal picked from a plate photo's candidates: the folder is no longer needed (docs/features/plate-photo.md).
-            services.GetRequiredService<Import.DraftStore>().DeletePlate(form[PlateEndpoints.PlateParam].ToString(), person.Id);
-
-            // Logged, but without the recipe's foods: say so instead of the plain confirmation.
-            return recipes.Failed && meal.RecipeId is null ? "mahlzeit-text" : "mahlzeit";
+            return saved;
         });
 
         MapPost(app, "/diary/symptoms", (ctx, form, person, now) =>
         {
-            var kinds = Complaints.None;
-            foreach (var value in form["complaint"])
-            {
-                if (Enum.TryParse<Complaints>(value, out var kind) && DiaryEntry.ComplaintKinds.Contains(kind))
-                {
-                    kinds |= kind;
-                }
-            }
-
-            var strength = int.TryParse(form["strength"].ToString(), NumberStyles.None, CultureInfo.InvariantCulture, out var s) ? s : 0;
             var at = ParseTime(form["at"].ToString(), ctx.RequestServices.GetRequiredService<AudienceResolver>(), now);
-            var entry = new DiaryEntry("", person.Id, at, DiaryKind.Complaint, Complaints: kinds, Strength: strength, Note: form["note"].ToString());
-            var saved = ctx.RequestServices.GetRequiredService<DiaryStore>().Add(entry, now);
+            var saved = ctx.RequestServices.GetRequiredService<DiaryStore>().Add(ComplaintFrom(form, person.Id, at), now);
             if (saved)
             {
                 DiaryDayEndpoints.FromForm(ctx, form, person, at, now);
@@ -249,8 +222,49 @@ public static class DiaryEndpoints
             };
         });
 
+        DiarySentenceEndpoints.Map(app);
         _ = app.MapDiaryTestEndpoints();
         return app.MapDiaryExportEndpoints();
+    }
+
+    /// <summary>The complaint of a form (<c>complaint</c>, <c>strength</c>, <c>note</c>); without a kind it is not valid and is not stored.</summary>
+    internal static DiaryEntry ComplaintFrom(IFormCollection form, string personId, DateTimeOffset at)
+    {
+        var kinds = Complaints.None;
+        foreach (var value in form["complaint"])
+        {
+            if (Enum.TryParse<Complaints>(value, out var kind) && DiaryEntry.ComplaintKinds.Contains(kind))
+            {
+                kinds |= kind;
+            }
+        }
+
+        var strength = int.TryParse(form["strength"].ToString(), NumberStyles.None, CultureInfo.InvariantCulture, out var s) ? s : 0;
+        return new DiaryEntry("", personId, at, DiaryKind.Complaint, Complaints: kinds, Strength: strength, Note: form["note"].ToString());
+    }
+
+    /// <summary>Logs a recipe of the collection with its foods and values, or a typed text; returns the confirmation.</summary>
+    internal static string LogMeal(
+        IServiceProvider services, PersonProfile person, string? recipeId, string? what, DateTimeOffset at, DateTimeOffset now, Func<DiaryEntry, DiaryEntry>? with = null)
+    {
+        var language = services.GetRequiredService<Localization.Texts>().Language.Content;
+        var recipes = Recipes(services);
+        var meal = MealFrom(recipeId, what, recipes, language)
+            ?? (recipes.Failed ? PlannedFallback(recipeId, services.GetRequiredService<MealPlanStore>()) : null);
+        if (meal is null)
+        {
+            return NothingSaved;
+        }
+
+        var entry = (with?.Invoke(meal) ?? meal) with
+        {
+            PersonId = person.Id,
+            At = at,
+            Nutrition = NutritionOf(meal.RecipeId, person.Settings, recipes, services.GetRequiredService<RecipeExtrasStore>()),
+        };
+        // Logged, but without the recipe's foods: say so instead of the plain confirmation.
+        var saved = recipes.Failed && meal.RecipeId is null ? "mahlzeit-text" : "mahlzeit";
+        return services.GetRequiredService<DiaryStore>().Add(entry, now) ? saved : NothingSaved;
     }
 
     /// <summary>
@@ -267,7 +281,7 @@ public static class DiaryEndpoints
     public const string SavedFood = "schwelle-zutat-";
 
     /// <summary>The recipes for a diary post: an unreadable recipe DB never loses the entry (a meal stays free text).</summary>
-    private static FailSafeRecipeQuery Recipes(IServiceProvider services) => new(
+    internal static FailSafeRecipeQuery Recipes(IServiceProvider services) => new(
         services.GetRequiredService<IRecipeQuery>(),
         services.GetRequiredService<ILoggerFactory>().CreateLogger(typeof(DiaryEndpoints)));
 
@@ -354,7 +368,7 @@ public static class DiaryEndpoints
         return DiaryNutrition.Snapshot(recipe.EvaluatedFor([settings]).NutritionPerServing(servings));
     }
 
-    private static bool HasComplaints(DiaryStore diary, string personId, DateOnly day, AudienceResolver audiences) =>
+    internal static bool HasComplaints(DiaryStore diary, string personId, DateOnly day, AudienceResolver audiences) =>
         diary.For(personId).Any(e => e.Kind == DiaryKind.Complaint && audiences.LocalDate(e.At) == day);
 
     /// <summary>Stores the day mark "without complaints" at a moment, once per person and day (the timeline's day row and the test's day check).</summary>
