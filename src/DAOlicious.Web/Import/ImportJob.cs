@@ -61,6 +61,12 @@ public enum ImportJobKind
 
     /// <summary>The nightly search for new recipes on the allowed portals (ADR 0094). Started by the app itself.</summary>
     Discover = 15,
+
+    /// <summary>Say what a scanned photo shows and hand it to its reader (Claude, ADR 0095).</summary>
+    Recognise = 16,
+
+    /// <summary>Rate an ingredient list a host typed, without storing a recipe (docs/features/host-guide.md).</summary>
+    HostList = 17,
 }
 
 /// <summary>Lifecycle state of an import job.</summary>
@@ -142,7 +148,8 @@ public sealed record ImportJob(
         ImportJobKind.SaveLabel => new TextRef("Scan.Label.Saving"),
         ImportJobKind.Homemade => new TextRef("Homemade.Job"),
         ImportJobKind.DesignMenu => new TextRef("Booklet.Design.Own.Working"),
-        ImportJobKind.Recipe or ImportJobKind.Product or ImportJobKind.Discover => null,
+        ImportJobKind.Recognise => new TextRef("Recognise.Working"),
+        ImportJobKind.Recipe or ImportJobKind.Product or ImportJobKind.Discover or ImportJobKind.HostList => null,
         _ => null,
     };
 }

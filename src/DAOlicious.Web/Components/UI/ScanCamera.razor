@@ -1,0 +1,20 @@
+@* The camera viewport js/pages/scanner.js fills: hidden until the picture runs. *@
+<div class="scan-view @Class" data-scan-view hidden>
+    <video class="scan-view__video" muted playsinline aria-label="@Label"></video>
+    @ChildContent
+    <button type="button" class="icon-btn scan-view__torch" data-scan-torch hidden aria-pressed="false"
+            aria-label="@T["Scan.Torch"]" title="@T["Scan.Torch"]">
+        <Icon Name="flashlight" />
+    </button>
+</div>
+
+@code {
+    /// <summary>What the picture is for.</summary>
+    [Parameter, EditorRequired] public string Label { get; set; } = "";
+
+    /// <summary>A variant of the viewport.</summary>
+    [Parameter] public string? Class { get; set; }
+
+    /// <summary>What lies over the picture: a frame, a hint, a shutter button.</summary>
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+}

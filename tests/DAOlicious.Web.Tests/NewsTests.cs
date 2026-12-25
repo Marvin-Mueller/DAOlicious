@@ -437,6 +437,9 @@ public sealed class NewsTests : IDisposable
                 markup = page + string.Concat(files.Where(f => current.Contains($"<{f.Key}", StringComparison.Ordinal)).Select(f => f.Value));
             }
 
+            // The bar with the scan button stands around every page.
+            markup += files["NavMenu"];
+
             // A tour target attribute or parameter, also inside an expression like Tour="@(first ? "x" : null)";
             // not any quoted word (an icon named "filter" is no target).
             if (spot.Target is { } target

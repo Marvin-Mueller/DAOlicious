@@ -1,0 +1,12 @@
+@using DAOlicious.Web.Import
+@inject DraftStore Drafts
+@* On the check page of something the scan recognised (ADR 0095): the way out when it was something else. *@
+@if (Drafts.ScanBehind(DraftId) is { } scan)
+{
+    <p class="scan-origin"><a href="@ScanEndpoints.ChooseHref(scan)">@T["Recognise.Wrong"]</a></p>
+}
+
+@code {
+    /// <summary>The draft folder that is checked.</summary>
+    [Parameter, EditorRequired] public string DraftId { get; set; } = "";
+}

@@ -183,7 +183,11 @@ public static partial class DraftEndpoints
             || uri.Host.Equals("tiktok.com", StringComparison.OrdinalIgnoreCase)
             || uri.Host.EndsWith(".tiktok.com", StringComparison.OrdinalIgnoreCase));
 
-    private static async Task<IResult> StartAsync(
+    /// <summary>
+    /// Starts importing what was handed over and leads to the recipe list, which shows it, or back to
+    /// the import page with the reason why not.
+    /// </summary>
+    internal static async Task<IResult> StartAsync(
         ShareInput input, DraftStore drafts, DraftReading reading, IImportJobScheduler jobs, CancellationToken ct)
     {
         var link = input.Link;

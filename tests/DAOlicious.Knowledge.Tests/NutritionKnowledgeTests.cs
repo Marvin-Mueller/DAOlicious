@@ -19,21 +19,28 @@ public sealed class NutritionKnowledgeTests
     [InlineData("kartoffel", "kartoffel-roh")]
     [InlineData("festkochende kartoffel", "kartoffel-roh")] // adjective before the food: its last word
     [InlineData("rote zwiebeln", "zwiebel")]
-    [InlineData("saure sahne", null)] // counter-entry for the whole name: another food
-    [InlineData("getrocknete tomaten", null)]
+    [InlineData("saure sahne", "M172700")] // an entry for the whole name wins over its last word
+    [InlineData("gekochter reis", null)] // counter-entry for the whole name: another food
+    [InlineData("getrocknete tomaten", "G560400")] // its own entry, not the fresh tomato
+    [InlineData("getrocknete mango", null)] // dried, vegan, cooked: another food without an entry of its own
+    [InlineData("veganes hackfleisch", null)]
+    [InlineData("getrockneter oregano", null)] // negligible either way
+    [InlineData("holl-rapsöl", "rapsoel")]
+    [InlineData("bio-kirschtomate", "tomate")]
+    [InlineData("tk-erbsen", "G760100")]
     [InlineData("salz und pfeffer", null)] // "und" is no adjective: stays whole (negligible entry, no food)
     [InlineData("kartoffel mit schale", null)] // words after the food: never guessed
-    [InlineData("süsskartoffel", null)] // counter-entry: no potato
+    [InlineData("süsskartoffel", "K420100")] // no potato
     [InlineData("mandelmehl", null)]
     [InlineData("kokosmehl", null)]
-    [InlineData("sojajoghurt", null)]
+    [InlineData("sojajoghurt", "H844000")]
     [InlineData("kokosjoghurt", null)]
     [InlineData("zucchininudel", null)]
     [InlineData("kirschtomate", "tomate")]
     [InlineData("frühlingszwiebel", "zwiebel")]
     [InlineData("kokosmilch", "kokosmilch")] // longest key wins over "milch"
-    [InlineData("buttermilch", null)] // "milch" is word-only: no guess
-    [InlineData("erdnussbutter", null)] // "butter" is word-only
+    [InlineData("ziegenmilch", null)] // "milch" is word-only: no guess
+    [InlineData("kräuterbutter", null)] // "butter" is word-only
     [InlineData("laktosefreie milch", "milch-35")]
     [InlineData("", null)]
     public void Match_FindsTheFoodOrNothing(string name, string? food) =>
@@ -85,10 +92,35 @@ public sealed class NutritionKnowledgeTests
     public void IsPinch(string? unit, bool pinch) => Assert.Equal(pinch, NutritionKnowledge.IsPinch(unit));
 
     [Fact]
-    public void EveryMappedFood_IsInTheDemoTable()
+    public void EveryMappedFood_IsABlsCode_OrInTheDemoTable()
     {
-        var missing = Demo.Entries.Where(e => e.Food is not null && Demo.Food(e.Food) is null).Select(e => e.Key).ToList();
+        var missing = Demo.Entries.Where(e => e.Food is not null && !TestNutrition.IsBlsCode(e.Food) && Demo.Food(e.Food) is null).Select(e => e.Key).ToList();
         Assert.Empty(missing);
+    }
+
+    /// <summary>A mistyped code would leave its lines "not counted"; seen only where the BLS table is at hand.</summary>
+    [Fact]
+    public void EveryMappedFood_IsInTheFullTable_WhenPresent()
+    {
+        var table = Path.Combine(TestSighi.RepoRoot, "data", "nutrition-cache.json");
+        if (!File.Exists(table))
+        {
+            return;
+        }
+
+        var full = NutritionKnowledge.Load(table)!;
+        Assert.Empty(full.Entries.Where(e => e.Food is not null && full.Food(e.Food) is null).Select(e => e.Key));
+    }
+
+    /// <summary>The BLS table has no groups, so without one here a vegetable would count for nothing in the scores.</summary>
+    [Fact]
+    public void Group_OfTheMapping_WinsOverTheTable()
+    {
+        var knowledge = NutritionKnowledge.FromJson(
+            """{"foods":[{"id":"G620100","name":"x","n":[1,1,1,1,1,1,1,1]}]}""",
+            """{"entries":[{"key":"karotte","mode":"word","food":"G620100","group":"vegetable"}]}""");
+        Assert.Equal(DAOlicious.Domain.FoodGroup.Vegetable, knowledge.Group("G620100"));
+        Assert.Equal(DAOlicious.Domain.FoodGroup.Vegetable, TestNutrition.AllFoods.Group("tomate"));
     }
 
     [Fact]
