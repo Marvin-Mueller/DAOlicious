@@ -64,7 +64,7 @@ public sealed record IngredientInfo(
 
 /// <summary>What one person should know about an ingredient.</summary>
 /// <param name="Verdict">
-/// Green = fine, Yellow = with the substitute (or label check), Red = no substitute known.
+/// Green = fine, Yellow = with the substitute, under a condition or unchecked, Red = better not and no substitute known.
 /// The structural role belongs to a recipe line, so it plays no part here: in a recipe a
 /// "Red" ingredient may still only make it Yellow when it can be left out.
 /// </param>
@@ -76,11 +76,11 @@ public sealed record IngredientInfo(
 /// </param>
 /// <param name="Flag">The flag the advice is based on (an empty one when ingest never flagged the ingredient).</param>
 /// <param name="OldRating">
-/// Would be fine, but only older recipes carry the ingredient and this person needs flags
+/// Not ruled out, but only older recipes carry the ingredient and this person needs flags
 /// they lack (<see cref="RecipeEvaluation.NeedsFullFlags"/>): shown as "old rating", never Green.
 /// </param>
 /// <param name="Unchecked">
-/// Would be fine, but a list this person needs does not know the ingredient
+/// Not ruled out, but a list this person needs does not know the ingredient
 /// (<see cref="KnowledgeGapRule"/>): shown as unchecked, never Green (ADR 0074).
 /// </param>
 /// <param name="Conditions">What has to hold for the food to be fine for this person, e.g. only a little; null or empty = nothing.</param>
@@ -276,22 +276,20 @@ public static class IngredientCatalog
         var flag = FlagOf(ingredient);
         var domain = RecipeEvaluation.ToDomain(flag);
         var (fit, conditions, upTo) = FoodOverview.Judge(ingredient, settings);
+        var old = fit == FoodFit.Unchecked && !KnowledgeGapRule.Counts(domain, settings);
+        var gap = fit == FoodFit.Unchecked && !old;
         if (!VerdictRule.IsProblematic(domain, settings))
         {
             var ownExperience = VerdictRule.IsLiftedByOwnExperience(domain, audience);
-            var old = fit == FoodFit.Unchecked && !KnowledgeGapRule.Counts(domain, settings);
             var open = fit == FoodFit.Unchecked || conditions.Contains(FoodCondition.UpTo);
-            return new IngredientAdvice(
-                open ? Verdict.Yellow : Verdict.Green, null, null, ownExperience, flag, OldRating: old, Unchecked: fit == FoodFit.Unchecked && !old, conditions, upTo);
+            return new IngredientAdvice(open ? Verdict.Yellow : Verdict.Green, null, null, ownExperience, flag, old, gap, conditions, upTo);
         }
 
         var substitution = RecipeEvaluation.ChosenSubstitution(flag, audience);
         var concerns = VerdictRule.ConcernsFor(domain, audience);
         var ownOnly = concerns.Personal && !VerdictRule.IsProblematic(domain.Load, settings);
-        // What the person set as fine for themselves is an answer; an uncertain list entry is none.
-        var fineByOwnSetting = fit == FoodFit.Depends && !conditions.Contains(FoodCondition.Uncertain);
         return new IngredientAdvice(
-            substitution is null && !fineByOwnSetting ? Verdict.Red : Verdict.Yellow, substitution, concerns, ownOnly, flag, Conditions: conditions, UpToGrams: upTo);
+            substitution is null && fit == FoodFit.Avoid ? Verdict.Red : Verdict.Yellow, substitution, concerns, ownOnly, flag, old, gap, conditions, upTo);
     }
 
     /// <summary>The ingredient's flag under its own name, an empty one when ingest never flagged it.</summary>

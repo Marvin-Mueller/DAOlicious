@@ -32,9 +32,9 @@
                         {
                             <li class="word-tag">
                                 <span lang="@words.Language.Code">@word.Word</span>
-                                @if (word.Gloss is { } gloss)
+                                @if (word.Gloss is { } id && GlossText(id) is var gloss && !string.Equals(gloss, word.Word, StringComparison.CurrentCultureIgnoreCase))
                                 {
-                                    <span class="word-tag__gloss">@GlossText(gloss)</span>
+                                    <span class="word-tag__gloss">@gloss</span>
                                 }
                             </li>
                         }

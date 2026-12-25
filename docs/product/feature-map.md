@@ -65,6 +65,7 @@ other gaps).
 | Import any recipe page by link (schema.org/Recipe) | ✅ M | robots.txt is checked |
 | Import by **photo, camera or PDF** (handwritten/printed), with a review page | ✅ M | Claude reads it, ADR 0011 |
 | Recipes **from a cookbook**: book, author and page instead of a link | ✅ | "Aus einem Buch?" on the draft check and edit page, line on the recipe page, print foot, share text without the method; household knowledge in `recipe-extras.json` (wish 40b, [features/cookbook-pages.md](../features/cookbook-pages.md)) |
+| **New finds**: the app looks for recipes at night and shows up to three that suit everyone | ✅ M | recipe list, title, source and verdict only, a tap imports; Fooby only, the one portal cleared so far ([features/discover.md](../features/discover.md), ADR 0094) |
 | Import from **Instagram/TikTok** (post caption) and pasted text | ✅ M | TikTok via oEmbed; Instagram via screenshots of the caption (its oEmbed has none); shared text; no scraping |
 | **Share → DAOlicious** from other apps | ✅ M | Android: installed app as share target; iPhone via copied link or Shortcut. Illustrated setup guide per phone at `/guide/share` (import page, "Help and tours") |
 | Share screenshots and photos from the iPhone's Photos app to the photo import (Shortcut "Bild an DAOlicious" with a personal share key) | ✅ M | wish 52, ADR 0081: key on the person page and in the guide at `/guide/share`, `POST /share/image` (30 drafts per key and day); [plans/share-image-shortcut.md](../plans/share-image-shortcut.md) keeps the open iPhone check (several images in one request or one per request) |
@@ -74,6 +75,7 @@ other gaps).
 |---|---|---|
 | Recipe image from the source | ✅ | `data/recipe-images` |
 | Upload your own **photos** | ✅ | resized to 1600 px in the browser, max. 12 per recipe, 300 MB in total (ADR 0012); one can be the recipe picture (list, shelves, hero), a strip under the title opens a full-screen viewer, a photo can belong to a step, "Foto vom fertigen Gericht" at the end of cooking ([features/own-photos.md](../features/own-photos.md)) |
+| Record **voices** | ✅ | someone tells the recipe: recording or audio file with name and photo, played on the recipe page, stays in the household and is in every backup ([features/family-voices.md](../features/family-voices.md)); writing it down is planned ([plans/family-voices.md](../plans/family-voices.md)) |
 | Link **videos** | ✅ | link; YouTube (nocookie) and Vimeo (dnt) embedded, only after a tap |
 | **Notes** per recipe | ✅ | one note per household, searchable (ADR 0012) |
 | "Tolerated it?" per person | ✅ | recipe page, per person, stored in `recipe-extras.json` (no effect on the verdict); on the recipe list as markers per person and filter "Tolerated by everyone"; the person page points out ingredients that keep coming back in "No" recipes ("What didn't agree with you?") |

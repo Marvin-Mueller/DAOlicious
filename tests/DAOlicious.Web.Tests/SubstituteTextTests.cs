@@ -22,8 +22,8 @@ public sealed class SubstituteTextTests
             Contains: ["Milk"], Alternatives: candidates, CanonicalName: "sahne");
 
     [Theory]
-    [InlineData(null, "gleiche Menge")]
-    [InlineData(1.0, "gleiche Menge")]
+    [InlineData(null, "gleich viel")]
+    [InlineData(1.0, "gleich viel")]
     [InlineData(0.5, "halb so viel")]
     [InlineData(0.33, "ein Drittel so viel")]
     [InlineData(0.4, "0,4-mal so viel")]

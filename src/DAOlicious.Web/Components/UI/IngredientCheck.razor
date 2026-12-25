@@ -59,7 +59,8 @@
     /// <summary>Asked for this person only, from their list of foods; otherwise for "Today for".</summary>
     [SupplyParameterFromQuery(Name = PersonParam)] private string? PersonId { get; set; }
 
-    private const string PersonParam = "person";
+    /// <summary>The address stops naming the person once another party is picked.</summary>
+    internal const string PersonParam = "person";
 
     /// <summary>The recipe search with the check of one food for one person.</summary>
     internal static string Url(string canonicalName, string personId) =>
@@ -114,18 +115,27 @@
 
     private string Reason(IngredientAdvice advice) => advice switch
     {
-        { OldRating: true } => T["Recipe.Legacy.Text"],
-        { Unchecked: true } or { Verdict: Verdict.Yellow, Concerns: null, Flag.Gap: not null } => advice.Flag.Gap?.ToUpperInvariant() switch
-        {
-            "HISTAMINE" => T["Why.Gap.Histamine"],
-            "ALLERGENS" => T["Why.Gap.Allergens"],
-            _ => T["Why.Gap.Unknown"],
-        },
+        { OldRating: false, Unchecked: false } => KnownReason(advice),
+        { Concerns: null } => OpenReason(advice),
+        _ => $"{KnownReason(advice)} {OpenReason(advice)}",
+    };
+
+    /// <summary>What nobody checked for this food.</summary>
+    private string OpenReason(IngredientAdvice advice) => (advice.OldRating ? null : advice.Flag.Gap?.ToUpperInvariant()) switch
+    {
+        "HISTAMINE" => T["Why.Gap.Histamine"],
+        "ALLERGENS" => T["Why.Gap.Allergens"],
+        null => T["Recipe.Legacy.Text"],
+        _ => T["Why.Gap.Unknown"],
+    };
+
+    private string KnownReason(IngredientAdvice advice) => advice switch
+    {
         { Verdict: Verdict.Green, OwnExperience: true } => T["Why.Tolerated"],
         { Verdict: Verdict.Green } => T["Ingredient.Fine"],
         { Concerns: { } concerns } when advice.Verdict == Verdict.Red =>
             $"{T.Reason(advice.Flag, concerns)} {T["Ingredient.NoSwap"]}",
         { Concerns: { } concerns } => T.Reason(advice.Flag, concerns),
-        _ => T["Recipe.Legacy.Text"],
+        _ => OpenReason(advice),
     };
 }

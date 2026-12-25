@@ -26,6 +26,9 @@ public sealed record RecipeChromeState(string Id, string Title)
     /// <summary>There is room for another own photo.</summary>
     public bool CanAddPhoto { get; init; }
 
+    /// <summary>There is room for another recording of someone telling the recipe.</summary>
+    public bool CanAddVoice { get; init; }
+
     /// <summary>There is room for another video link.</summary>
     public bool CanAddVideo { get; init; }
 
@@ -59,7 +62,7 @@ public static class RecipeChrome
 {
     /// <summary>Ids of the page's sheets the bars open.</summary>
     public const string ShareSheet = "recipe-share", NoteSheet = "note-sheet", PortionsSheet = "portions-sheet",
-        PhotoSheet = "photo-add", VideoSheet = "video-add", HomemadeSheet = "homemade-sheet", PlanSheet = "plan-sheet";
+        PhotoSheet = "photo-add", VoiceSheet = "voice-add", VideoSheet = "video-add", HomemadeSheet = "homemade-sheet", PlanSheet = "plan-sheet";
 
     /// <summary>Where the page's changes are posted.</summary>
     public const string FavoritePath = "/recipes/favorite", DeletePath = "/recipes/delete", DeleteOwnPath = "/recipes/our-version/delete";
@@ -98,6 +101,11 @@ public static class RecipeChrome
         if (recipe.CanAddPhoto)
         {
             yield return new("photo", "camera", t["Recipe.Media.AddPhoto"], new ChromeSheet(PhotoSheet));
+        }
+
+        if (recipe.CanAddVoice)
+        {
+            yield return new("voice", "mic", t["Recipe.Voice.Add"], new ChromeSheet(VoiceSheet));
         }
 
         if (recipe.CanAddVideo)

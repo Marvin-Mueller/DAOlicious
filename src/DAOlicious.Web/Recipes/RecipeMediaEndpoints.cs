@@ -143,7 +143,7 @@ public static class RecipeMediaEndpoints
             return Results.LocalRedirect(MediaPath(id, null));
         });
 
-        return app.MapStepPhotoEndpoints();
+        return app.MapStepPhotoEndpoints().MapRecipeVoiceEndpoints();
     }
 
     /// <summary>Anchor of the photo strip on the recipe page (<c>RecipeGallery</c>).</summary>

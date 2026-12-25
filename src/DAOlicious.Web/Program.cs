@@ -35,7 +35,7 @@ _ = builder.Services
     .AddRoadmap(builder.Configuration)
     .AddPlanning()
     .AddCookbook()
-    .AddImports(builder.Configuration, data.DbConfigPath)
+    .AddImports(builder.Configuration, data.DbConfigPath, audienceZone)
     .AddAgentDemo(builder.Configuration)
     .AddAccessGate(builder.Configuration, builder.Environment.IsDevelopment());
 _ = builder.AddOperations(data);
