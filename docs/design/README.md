@@ -317,6 +317,7 @@ Playwright with `forcedColors: 'active'` (`e2e/tests/forced-colors.spec.ts`).
 | Row with the why in place | `details.menu-dish__why` in a `.row` (`css/menu-photo.css`): name, answer badge (`.verdict` dot + text) and one reason line in the summary, more on tap | estimates that need a short reason and an optional detail (menu dishes); no sheet, works without JS |
 | Question row | `fieldset.plate__question` with a `.segmented--fill` of Ja / Nein / Weiß nicht (`css/pages/plate-dish.css`) | a yes-or-no question whose answer may stay open (likely ingredients of a photographed dish); the tap submits the form |
 | Scheme picker | `.scheme-picker` (css/settings-look.css) | light, dark or automatic as three small drawn screens with their name, as links without JS; the chosen one has a ring and `aria-current` (only under Settings → Darstellung) |
+| Portion plate | `.portion-plate` (css/portion-plate.css, js/pages/portion-plate.js) | a person's portion beside an adult's (dashed ring), with its fraction; grows and shrinks with age and appetite on the person page |
 | Accent picker | `<AccentPicker>`, `.accent-picker` | color swatches with name, as links without JS; the chosen one has a ring, a check and `aria-current` (only under Settings → Darstellung) |
 | Selection chips | `<AudiencePicker>`, `.audience__pill`, `.chip` (`--group`, `--quiet`), `aria-pressed` | „Heute für“ ("Today for"): one pill („Für Haushalt ▾“) in the page toolbar or the traffic-light panel opens a sheet with every choice (groups, household, others, guests); multi-select with one tap per chip, as submit buttons without JS; form with `data-enhance` so nothing reloads and the sheet stays open; someone with an intolerance is added by "+ Person" on the person page, which leads back with them chosen. The allergy card's pill (`<CardPartyPicker>`) shows the same avatar stack, its chosen language is filled with the accent |
 | Day strip | `ol.test-strip` of `li.test-strip__day` (`__label`, `__amount`, `__state`), state in `data-state`, today's cell `aria-current="step"`; `css/diary-test.css` | a few days of one running plan side by side with a state per day (the guided test in the diary: three test days and the pause, [features/reintroduction.md](../features/reintroduction.md)); state colours only `--color-ok` and `--color-warn` on text, never traffic-light fills; later the week plan or the month review can reuse it |
@@ -448,7 +449,8 @@ Motion answers something the person just did or where they are going; it never d
   Mark the list `data-moves="<name>"` and every row or group in it `data-row-key="<key>"`
   (`js/list-motion.js`; only after the person's own post, never on load or on someone else's
   change; with reduced motion the new row only fades in). The check of a success toast draws
-  itself, and a switch that depends on another folds away with it. A loading placeholder
+  itself, a word added to a chip list lands and the others close the gap of a removed one
+  (`js/chip-input.js`), and a switch that depends on another folds away with it. A loading placeholder
   (`<LoadingShape>`, a photo on its way) breathes slowly while it waits: the one loop allowed,
   it ends with the content.
 - **Yes, a recipe taking shape** (`<RecipeForming>`, `css/import-activity.css`): what the import

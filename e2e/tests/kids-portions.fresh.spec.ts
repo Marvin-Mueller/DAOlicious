@@ -15,6 +15,8 @@ test('Person: a toddler counts as half a portion on the recipe page', async ({ p
   await form.locator('input[name=household]').uncheck({ force: true });
   await openPersonSheet(page, 'portion');
   await form.locator('select[name=ageGroup]').selectOption('Toddler');
+  // The plate follows the choice before it is saved.
+  await expect(page.locator('[data-portion-share]')).toHaveText('½');
   await expectNoHorizontalScroll(page);
   await savePerson(page);
   await expect(page).toHaveURL(/\/profile(\?|$)/);

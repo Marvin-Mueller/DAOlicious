@@ -12,8 +12,7 @@
     let postedOn = ''; // the page the form was on
     let listsAtPost = []; // names of the lists that page showed
 
-    const token = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
-    const ms = name => { const value = token(name); return parseFloat(value) * (value.endsWith('ms') ? 1 : 1000) || 0; };
+    const { token, ms } = window.dao;
 
     const spotsOf = list => {
         const spots = new Map();

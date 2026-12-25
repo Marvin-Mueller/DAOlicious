@@ -53,7 +53,10 @@
         typedMeanwhile.clear();
     };
     window.addEventListener('popstate', leavePage);
-    window.dao = { remember }; // js/offline.js refreshes the shopping list in place
+    // A design token (css/tokens.css) for motion drawn in script, a duration in milliseconds.
+    const token = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    const ms = name => { const value = token(name); return parseFloat(value) * (value.endsWith('ms') ? 1 : 1000) || 0; };
+    window.dao = { remember, token, ms }; // remember: js/offline.js refreshes the shopping list in place
 
     // Not a tap that itself waits for the refresh (js/opening.js): it must not hold it back.
     const busy = '[aria-busy="true"]:not([data-tap-kept])';

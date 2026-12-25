@@ -5,13 +5,25 @@
    and the appetite scale this person's portions, nothing else. Part of the person form. *@
 <fieldset class="group__set" data-tour="person-age-group">
     <legend class="group__legend">@T["People.Age"]</legend>
-    <p class="hint">@T["People.Age.Hint"]</p>
+    @* The person's portion on an adult's plate (the dashed ring): js/pages/portion-plate.js lets it
+       grow with the choice below, in the factors the recipes are counted with. *@
+    <div class="portion-plate" style="--share: @Invariant(Factor)" data-portion-plate
+         data-page-script="@Assets["js/pages/portion-plate.js"]">
+        <span class="portion-plate__food" aria-hidden="true"></span>
+        <span class="portion-plate__share" aria-hidden="true" data-portion-share>@Fraction(Quarters(Factor))</span>
+    </div>
+    <p class="visually-hidden" role="status" data-testid="person-age-share">
+        @for (var quarters = 1; quarters <= 5; quarters++)
+        {
+            <span data-portion-says="@quarters" data-fraction="@Fraction(quarters)" hidden="@(quarters != Quarters(Factor))">@T["People.Age.Share", Name, Share(quarters)]</span>
+        }
+    </p>
     <div class="field">
         <label for="person-age" class="field__label">@T["People.Age.Label"]</label>
         <select id="person-age" name="ageGroup" class="input">
             @foreach (var choice in Choices)
             {
-                <option value="@choice" selected="@(choice == Value)">@Label(choice)</option>
+                <option data-factor="@Invariant(PortionFactors.Default.For(choice))" value="@choice" selected="@(choice == Value)">@Label(choice)</option>
             }
         </select>
     </div>
@@ -21,14 +33,10 @@
             @foreach (var choice in Appetites)
             {
                 <label class="segmented__item">
-                    <input type="radio" name="appetite" value="@choice" checked="@(choice == Appetite)" class="visually-hidden" />@AppetiteLabel(choice)
+                    <input type="radio" name="appetite" data-factor="@Invariant(PortionFactors.Default.For(choice))" value="@choice" checked="@(choice == Appetite)" class="visually-hidden" />@AppetiteLabel(choice)
                 </label>
             }
         </div>
-        @if (Factor != 1)
-        {
-            <p class="field__hint" data-testid="person-age-share">@T["People.Age.Share", Name, Share]</p>
-        }
     </fieldset>
 </fieldset>
 
@@ -49,9 +57,15 @@
     private double Factor => PortionFactors.Default.For(Value) * PortionFactors.Default.For(Appetite);
 
     // In quarters of an adult portion, as people say it ("etwa drei Viertel").
-    private string Share => Math.Round(Factor * 4, MidpointRounding.AwayFromZero) switch
+    private static int Quarters(double factor) => Math.Clamp((int)Math.Round(factor * 4, MidpointRounding.AwayFromZero), 1, 5);
+
+    private static string Fraction(int quarters) => quarters switch { 1 => "¼", 2 => "½", 3 => "¾", 4 => "1", _ => "1¼" };
+
+    private static string Invariant(double factor) => factor.ToString(System.Globalization.CultureInfo.InvariantCulture);
+
+    private string Share(int quarters) => quarters switch
     {
-        >= 5 => T["People.Age.Share.More"],
+        5 => T["People.Age.Share.More"],
         4 => T["People.Age.Share.Full"],
         3 => T["People.Age.Share.ThreeQuarters"],
         2 => T["People.Age.Share.Half"],
