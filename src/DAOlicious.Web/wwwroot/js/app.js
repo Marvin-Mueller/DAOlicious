@@ -307,6 +307,29 @@
     });
     document.addEventListener('focusout', e => sendTypedDate(e.target));
 
+    // "Save" right after choosing a photo waits for the small copy, else the full-size file would go out.
+    const shrinking = new Map(); // file field -> its photos still being made smaller
+    const waitingForms = new WeakSet();
+    window.addEventListener('submit', async e => {
+        const form = e.target;
+        const pending = () => [...shrinking].filter(([field]) => field.form === form).map(([, work]) => work);
+        if (!pending().length) return;
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        if (waitingForms.has(form)) return;
+        waitingForms.add(form);
+        while (pending().length) await Promise.all(pending());
+        waitingForms.delete(form);
+        if (form.isConnected) form.requestSubmit(e.submitter);
+    }, true);
+
+    // One after the other: ten camera photos decoded at once can use up a phone's memory.
+    const shrinkAll = async (chosen, side) => {
+        const files = new DataTransfer();
+        for (const file of chosen) files.items.add(await shrink(file, side));
+        return files.files;
+    };
+
     document.addEventListener('change', async e => {
         const form = e.target instanceof Element ? e.target.closest('form[data-autosubmit]') : null;
         if (typedDates.has(e.target)) typedDates.set(e.target, true);
@@ -315,15 +338,18 @@
             ? document.getElementById(e.target.dataset.submitVia) : null;
         if (via instanceof HTMLButtonElement && via.form) via.form.requestSubmit(via);
         const input = e.target instanceof HTMLInputElement && e.target.files?.length ? e.target : null;
-        const upload = input?.closest('form[data-upload]');
-        if (!upload) return;
+        if (!input) return;
         if (input.hasAttribute('data-resize') && window.DataTransfer) {
             input.closest('label')?.setAttribute('aria-busy', 'true'); // the form itself is marked on submit
-            const files = new DataTransfer();
-            for (const file of input.files) files.items.add(await shrink(file, Number(input.dataset.resize) || maxSide));
-            input.files = files.files;
+            const work = shrinkAll([...input.files], Number(input.dataset.resize) || maxSide);
+            shrinking.set(input, work);
+            const small = await work;
+            if (shrinking.get(input) !== work) return; // another choice was made meanwhile, that one counts
+            input.files = small;
+            shrinking.delete(input);
+            input.closest('label')?.removeAttribute('aria-busy');
         }
-        upload.requestSubmit();
+        input.closest('form[data-upload]')?.requestSubmit();
     });
 
     // Sharing a text field's content: the system share sheet (WhatsApp, Messages, Mail, ...)

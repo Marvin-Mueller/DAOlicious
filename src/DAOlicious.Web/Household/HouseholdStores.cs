@@ -49,6 +49,7 @@ public sealed class HouseholdStores
         People = new ProfileStore(
             folder.PathOf(profilesFileName), gate, () => DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(clock.GetUtcNow(), local).DateTime), stamp);
         PersonPhotos = new PersonPhotoStore(folder);
+        Voices = new RecipeVoiceStore(folder);
         Groups = new GroupStore(folder.PathOf(GroupsFileName), gate, stamp);
         Products = new ShoppingProductStore(folder);
         Checked = new CheckedProductStore(folder);
@@ -83,6 +84,7 @@ public sealed class HouseholdStores
         SubstituteExperience = new SubstituteExperienceStore(folder.PathOf(SubstituteExperienceStore.FileName), gate, stamp);
         SubstitutePicks = new SubstitutePickStore(folder.PathOf(SubstitutePickStore.FileName), gate, stamp);
         Reminders = new Reminders.ReminderStore(folder);
+        CookTogether = new CookTogetherStore(folder);
     }
 
     /// <summary>Folder name of the import drafts inside a household's folder.</summary>
@@ -96,6 +98,9 @@ public sealed class HouseholdStores
 
     /// <summary>Profile photos of the people.</summary>
     public PersonPhotoStore PersonPhotos { get; }
+
+    /// <summary>Recordings of people telling a recipe.</summary>
+    public RecipeVoiceStore Voices { get; }
 
     /// <summary>Menus read from photos, rated per dish.</summary>
     public MenuStore Menus { get; }
@@ -199,6 +204,9 @@ public sealed class HouseholdStores
     /// <summary>Devices that get the daily reminder (docs/plans/reminders.md).</summary>
     public Reminders.ReminderStore Reminders { get; }
 
+    /// <summary>The recipe two people are cooking right now (docs/features/cooking-together.md).</summary>
+    public CookTogetherStore CookTogether { get; }
+
     /// <summary>Invitation links for guests of one meal (docs/features/guests.md).</summary>
     public GuestInviteStore GuestInvites { get; }
 }
@@ -216,6 +224,9 @@ public sealed record HouseholdRecipes(
     RecipePhotoStore Photos,
     DAOlicious.Data.IStorageRules StorageRules)
 {
+    /// <summary>What the nightly search found (ADR 0094); empty for a DB the search does not write.</summary>
+    public required DAOlicious.Data.IDiscoveries Discoveries { get; init; }
+
     /// <summary>The DB file, whose write time tells open pages that recipes changed (ADR 0089).</summary>
     public string? DbPath { get; init; }
 
@@ -234,5 +245,6 @@ public sealed record HouseholdRecipes(
         new DAOlicious.Data.SqliteStorageRules($"Data Source={dbPath}"))
     {
         DbPath = dbPath,
+        Discoveries = new DAOlicious.Data.SqliteDiscoveries($"Data Source={dbPath}"),
     };
 }

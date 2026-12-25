@@ -1,0 +1,276 @@
+"""discover.py -- Once a night: read a few recipes from an allowed portal and keep what fits.
+
+The recipe list shows in the morning which of them suit the people of the household
+(docs/features/discover.md, ADR 0094). This module only finds and rates; who can eat what is
+compared at runtime from the stored flags, like for every recipe (ADR 0001).
+
+Rules (ADR 0094):
+  - only portals whose terms do not forbid automated reading (``PORTALS``), robots.txt and
+    its crawl delay obeyed, a handful of pages per night and never a page twice;
+  - no recipe text is kept: title, address, time and the rating of the lines, never the
+    lines as written, the steps or the picture. A tap imports the recipe as usual;
+  - a find is dropped after ``KEEP_DAYS``.
+
+CLI::
+
+    python -m daolicious_ingest.discover --db data/recipes.db --day 2026-12-24
+
+A second run for the same day ends after one query, so the app may start it after every start.
+"""
+
+from __future__ import annotations
+
+import argparse
+import random
+import re
+import sqlite3
+import time
+import urllib.robotparser
+from collections.abc import Callable
+from dataclasses import dataclass
+from datetime import date, timedelta
+from typing import Any
+
+from daolicious_ingest import discover_store
+from daolicious_ingest.logs import get_logger
+from daolicious_ingest.page_backfill import is_transient
+from daolicious_ingest.recipe_build import build_recipe_dict
+from daolicious_ingest.score_bridge import score_recipes
+from daolicious_ingest.scrape_web import (
+    USER_AGENT,
+    fetch_bytes,
+    recipe_id_for_url,
+    scrape_web_recipe,
+)
+from daolicious_ingest.write_db import connect, create_schema
+
+_log = get_logger(__name__)
+
+#: Recipe pages read per night.
+PAGES_PER_NIGHT = 6
+
+#: Days a find stays; a few nights without a fitting one still leave something to show.
+KEEP_DAYS = 7
+
+#: Seconds between two requests when robots.txt names no delay.
+MIN_DELAY_SECONDS = 10.0
+
+#: A sitemap larger than this is not read (memory of the small machine).
+MAX_SITEMAP_BYTES = 8 * 1024 * 1024
+
+MAX_ROBOTS_BYTES = 512 * 1024
+
+#: Fooby builds its sitemap on request and needs over half a minute for it.
+FETCH_TIMEOUT_SECONDS = 90.0
+
+#: Tries for robots.txt and the sitemap: without them the whole night is lost.
+TRIES = 3
+
+_DAY_KEY = "discover_day"
+#: ``ingest_meta`` key prefix: this page was read once and is never read again.
+_SEEN_PREFIX = "discover_seen:"
+#: ``ingest_meta`` key prefix: the highest recipe number of a portal seen so far.
+_NEWEST_PREFIX = "discover_newest:"
+
+
+@dataclass(frozen=True)
+class Portal:
+    """A portal that may be read: its sitemap and how its recipe addresses look."""
+
+    name: str
+    robots: str
+    sitemap: str
+    #: Matches a recipe address (group 1) with the portal's running number (group 2,
+    #: higher = newer).
+    recipe: re.Pattern[str]
+
+
+#: Portals whose terms were read and do not forbid automated reading; the reasons and
+#: the ones left out: ADR 0094.
+PORTALS = (
+    Portal(
+        name="Fooby",
+        robots="https://fooby.ch/robots.txt",
+        sitemap="https://fooby.ch/sitemap.xml",
+        recipe=re.compile(r"<loc>(https://fooby\.ch/de/rezepte/(\d+)/[a-z0-9-]+)</loc>"),
+    ),
+)
+
+Fetch = Callable[[str, int], str]
+Scrape = Callable[[str, Callable[[str], bool]], dict[str, Any]]
+ScoreMany = Callable[[list[dict[str, Any]]], list[dict[str, Any]]]
+
+
+def fetch_text(url: str, max_bytes: int) -> str:
+    """*url* as text over the ingest's one safe way to the network."""
+    data, charset = fetch_bytes(url, max_bytes, compressed=True, timeout=FETCH_TIMEOUT_SECONDS)
+    return data.decode(charset or "utf-8", errors="replace")
+
+
+def _scrape(url: str, allowed: Callable[[str], bool]) -> dict[str, Any]:
+    return scrape_web_recipe(url, robots_allows=allowed)
+
+
+@dataclass(frozen=True)
+class Net:
+    """The way to the portals; tests pass their own."""
+
+    fetch: Fetch = fetch_text
+    scrape: Scrape = _scrape
+    sleep: Callable[[float], None] = time.sleep
+
+    def fetch_patiently(self, url: str, max_bytes: int, delay: float) -> str:
+        """*url* as text; a dropped connection or a busy server is asked again after *delay*."""
+        for _ in range(TRIES - 1):
+            try:
+                return self.fetch(url, max_bytes)
+            except OSError as exc:
+                if not is_transient(exc):
+                    raise
+                self.sleep(delay)
+        return self.fetch(url, max_bytes)
+
+
+def recipe_addresses(portal: Portal, sitemap: str) -> dict[int, str]:
+    """The portal's recipe addresses by their running number."""
+    return {int(m.group(2)): m.group(1) for m in portal.recipe.finditer(sitemap)}
+
+
+def pick(
+    addresses: dict[int, str], newest: int, seen: Callable[[str], bool], day: str, limit: int
+) -> list[str]:
+    """What to read tonight: recipes published since the last night first, then a draw.
+
+    The draw is seeded with the day, so the same night always reads the same pages.
+    """
+    fresh = sorted((n for n in addresses if n > newest), reverse=True) if newest else []
+    rest = sorted(set(addresses) - set(fresh))
+    random.Random(day).shuffle(rest)
+    chosen: list[str] = []
+    for number in [*fresh, *rest]:
+        if len(chosen) >= limit:
+            break
+        if not seen(addresses[number]):
+            chosen.append(addresses[number])
+    return chosen
+
+
+def _meta(conn: sqlite3.Connection, key: str) -> str | None:
+    row = conn.execute("SELECT value FROM ingest_meta WHERE key = ?", (key,)).fetchone()
+    return None if row is None else str(row[0])
+
+
+def _set_meta(conn: sqlite3.Connection, key: str, value: str) -> None:
+    conn.execute("INSERT OR REPLACE INTO ingest_meta (key, value) VALUES (?, ?)", (key, value))
+
+
+def _known(conn: sqlite3.Connection, url: str) -> bool:
+    """Read on an earlier night, or somebody's recipe already."""
+    recipe_id = recipe_id_for_url(url)
+    return (
+        _meta(conn, _SEEN_PREFIX + recipe_id) is not None
+        or conn.execute("SELECT 1 FROM recipes WHERE id = ?", (recipe_id,)).fetchone() is not None
+    )
+
+
+def _read_today(conn: sqlite3.Connection, day: str) -> int:
+    """Pages an earlier, interrupted try of *day* has read already."""
+    row = conn.execute(
+        "SELECT COUNT(*) FROM ingest_meta WHERE key LIKE ? || '%' AND value = ?",
+        (_SEEN_PREFIX, day),
+    ).fetchone()
+    return int(row[0])
+
+
+def _read_portal(
+    conn: sqlite3.Connection, portal: Portal, day: str, net: Net, keep: Callable[..., None]
+) -> int:
+    """Read tonight's pages of *portal*; returns how many of them *keep* took.
+
+    Every page is written before the next request: a run stopped halfway keeps its finds and
+    asks no page twice, and the database is never locked for the app while the network is slow.
+    """
+    newest = int(_meta(conn, _NEWEST_PREFIX + portal.name) or 0)
+    robots = urllib.robotparser.RobotFileParser()
+    # Unreadable rules mean no: nobody asked for this visit, unlike a link a person pasted.
+    rules = net.fetch_patiently(portal.robots, MAX_ROBOTS_BYTES, MIN_DELAY_SECONDS)
+    robots.parse(rules.splitlines())
+
+    def allowed(url: str) -> bool:
+        return robots.can_fetch(USER_AGENT, url)
+
+    if not allowed(portal.sitemap):
+        return 0
+    delay = max(MIN_DELAY_SECONDS, float(robots.crawl_delay(USER_AGENT) or 0))
+    net.sleep(delay)
+    addresses = recipe_addresses(
+        portal, net.fetch_patiently(portal.sitemap, MAX_SITEMAP_BYTES, delay)
+    )
+    stored = 0
+    left = PAGES_PER_NIGHT - _read_today(conn, day)
+    for url in pick(addresses, newest, lambda url: _known(conn, url), day, left):
+        net.sleep(delay)
+        try:
+            keep(portal, url, net.scrape(url, allowed))
+            stored += 1
+        except Exception as exc:  # one page must not end the night
+            conn.rollback()
+            _log.warning("discover: %s: %s", url, exc)
+            if is_transient(exc):
+                continue
+        _set_meta(conn, _SEEN_PREFIX + recipe_id_for_url(url), day)
+        conn.commit()
+    _set_meta(conn, _NEWEST_PREFIX + portal.name, str(max([newest, *addresses])))
+    conn.commit()
+    return stored
+
+
+def discover(
+    conn: sqlite3.Connection,
+    day: str,
+    *,
+    net: Net | None = None,
+    score_many: ScoreMany = score_recipes,
+) -> int:
+    """Read and rate tonight's recipes; returns how many were stored (0 when *day* is done).
+
+    A portal that cannot be reached leaves the day open, so a later start tries again.
+    """
+    oldest = date.fromisoformat(day) - timedelta(days=KEEP_DAYS)
+    discover_store.drop_until(conn, oldest.isoformat())
+    conn.commit()
+    if _meta(conn, _DAY_KEY) == day:
+        return 0
+
+    def rate_and_store(portal: Portal, url: str, page: dict[str, Any]) -> None:
+        # No tie-breaker for the roles: it would send the portal's text to a paid service, for a
+        # recipe nobody asked for.
+        recipe = build_recipe_dict(url, recipe_id_for_url(url), page)
+        rated = score_many([recipe])[0]
+        discover_store.store(conn, portal.name, {**rated, "id": recipe["id"]}, day)
+
+    way = net or Net()
+    stored = sum(_read_portal(conn, portal, day, way, rate_and_store) for portal in PORTALS)
+    _set_meta(conn, _DAY_KEY, day)
+    conn.commit()
+    return stored
+
+
+def main() -> None:
+    """CLI entry point, started by the web app at night (``DiscoverNightly``)."""
+    parser = argparse.ArgumentParser(prog="python -m daolicious_ingest.discover")
+    parser.add_argument("--db", default="data/recipes.db", help="Path to the SQLite database.")
+    parser.add_argument("--day", required=True, type=date.fromisoformat, help="The local day.")
+    args = parser.parse_args()
+    conn = connect(args.db)
+    try:
+        create_schema(conn)
+        conn.commit()
+        found = discover(conn, args.day.isoformat())
+    finally:
+        conn.close()
+    print(f"Discovered: {found}")
+
+
+if __name__ == "__main__":
+    main()

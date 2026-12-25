@@ -104,6 +104,8 @@ public static class DataRestore
             return RestoreResult.Failed(RestoreProblem.Unreadable);
         }
 
+        var extrasPath = household.PathOf(Recipes.RecipeExtrasStore.FileName);
+        var extrasBefore = new Recipes.RecipeExtrasStore(extrasPath).GetAll();
         var backup = Path.Combine(household.Directory, BackupFolder, now.UtcDateTime.ToString("yyyyMMdd-HHmmss-fff", System.Globalization.CultureInfo.InvariantCulture));
         foreach (var name in Restorable)
         {
@@ -132,6 +134,8 @@ public static class DataRestore
             }
         }
 
+        new Recipes.RecipeVoiceStore(new Household.HouseholdFolder(household.Directory))
+            .KeepAfterRestore(extrasBefore, new Recipes.RecipeExtrasStore(extrasPath));
         return new RestoreResult(null, files.Count, [.. recipes.Where(r => !string.IsNullOrWhiteSpace(r.Id))], diary);
     }
 

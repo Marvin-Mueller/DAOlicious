@@ -18,6 +18,24 @@ KEEP_BACKUPS=5
 WORK="$(mktemp -d "$DATA_DIR/restore.XXXXXX")"
 trap 'rm -rf "$WORK"' EXIT
 
+# The bundle, its unpacked copy and the kept old version share the volume with the app: check the
+# room before anything is unpacked or replaced, a full volume would stop halfway.
+KEEP_FREE_KB=20480
+bytes=$(tar -tvzf "$BUNDLE" | awk '{ sum += $3 } END { printf "%.0f", sum }')
+db_kb=$( [ -f "$DB" ] && du -k "$DB" | cut -f1 || echo 0)
+need_kb=$((bytes / 1024 + db_kb + KEEP_FREE_KB))
+free_kb=$(df -Pk "$DATA_DIR" | awk 'NR == 2 { print $4 }')
+[ "$free_kb" -ge "$need_kb" ] || { echo "Not enough space: $need_kb KB needed, $free_kb KB free" >&2; exit 1; }
+
+# Puts the files of a folder into another, replacing the ones of the same name. Moved, not copied:
+# recordings and photos would need their space twice.
+move_into() {
+    (cd "$1" && find . -type d) | while IFS= read -r sub; do
+        mkdir -p "$2/$sub"
+        find "$1/$sub" -maxdepth 1 -type f -exec mv -f -t "$2/$sub" {} +
+    done
+}
+
 tar -xzf "$BUNDLE" -C "$WORK"
 [ -f "$WORK/recipes.db" ] || { echo "Bundle contains no recipes.db" >&2; exit 1; }
 
@@ -41,7 +59,7 @@ ls -1t "$BACKUP_DIR"/recipes-*.db 2>/dev/null | tail -n +$((KEEP_BACKUPS + 1)) |
 # only when in the package; keep the old version next to it. A test checks that this
 # list names every file of DataFiles.NextToProfiles.
 STAMP="$(date -u +%Y%m%d-%H%M%S)"
-for f in profiles.json groups.json shopping-list.json shopping-trip.json shopping-together.json shopping-share.json meal-plan.json dish-votes.json reminders.json plan-settings.json feature-areas.json plan-occasions.json saved-menus.json menu-designs.json cookbook.json food-diary.json markets.json market-favourites.json market-notes.json market-walk-orders.json market-walks.json market-aisles.json shopping-prices.json receipt-aliases.json shopping-aisles.json shopping-products.json checked-products.json pantry.json staples.json recipe-extras.json substitute-experience.json substitute-picks.json menus.json restaurants.json guest-invites.json accounts.json llm-role-cache.sqlite; do
+for f in profiles.json groups.json shopping-list.json shopping-trip.json shopping-together.json shopping-share.json meal-plan.json dish-votes.json reminders.json plan-settings.json feature-areas.json plan-occasions.json saved-menus.json menu-designs.json cookbook.json food-diary.json markets.json market-favourites.json market-notes.json market-walk-orders.json market-walks.json market-aisles.json shopping-prices.json receipt-aliases.json shopping-aisles.json shopping-products.json checked-products.json pantry.json staples.json recipe-extras.json substitute-experience.json substitute-picks.json cook-together.json menus.json restaurants.json guest-invites.json accounts.json llm-role-cache.sqlite; do
     [ -f "$WORK/$f" ] || continue
     [ -f "$DATA_DIR/$f" ] && cp "$DATA_DIR/$f" "$BACKUP_DIR/$f.$STAMP"
     mv "$WORK/$f" "$DATA_DIR/$f"
@@ -61,10 +79,10 @@ if [ -d "$WORK/households" ]; then
             [ -f "$DATA_DIR/households/$id/$name" ] && cp "$DATA_DIR/households/$id/$name" "$BACKUP_DIR/households-$id-$name.$STAMP"
             mv "$f" "$DATA_DIR/households/$id/$name"
         done
-        if [ -d "$dir/person-photos" ]; then
-            mkdir -p "$DATA_DIR/households/$id/person-photos"
-            cp -R "$dir/person-photos/." "$DATA_DIR/households/$id/person-photos/"
-        fi
+        for files in person-photos recipe-voices; do
+            [ -d "$dir/$files" ] || continue
+            move_into "$dir$files" "$DATA_DIR/households/$id/$files"
+        done
     done
 fi
 
@@ -74,17 +92,15 @@ if [ -f "$WORK/ops/feedback.jsonl" ] && [ ! -s "$DATA_DIR/ops/feedback.jsonl" ];
     mv "$WORK/ops/feedback.jsonl" "$DATA_DIR/ops/feedback.jsonl"
 fi
 
-# Own photos cannot be fetched again: always restore them (add missing ones).
-for photos in recipe-photos person-photos; do
+# Own photos and voice recordings cannot be fetched again: always restore them (add missing ones).
+for photos in recipe-photos person-photos recipe-voices; do
     if [ -d "$WORK/$photos" ]; then
-        mkdir -p "$DATA_DIR/$photos"
-        cp -R "$WORK/$photos/." "$DATA_DIR/$photos/"
+        move_into "$WORK/$photos" "$DATA_DIR/$photos"
     fi
 done
 
 if [ -d "$WORK/recipe-images" ]; then
-    mkdir -p "$DATA_DIR/recipe-images"
-    cp -R "$WORK/recipe-images/." "$DATA_DIR/recipe-images/"
+    move_into "$WORK/recipe-images" "$DATA_DIR/recipe-images"
 fi
 
 # Same file system: mv replaces the DB atomically.

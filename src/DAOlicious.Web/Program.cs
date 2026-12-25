@@ -4,8 +4,10 @@ using DAOlicious.Web.Components;
 using DAOlicious.Web.Cookbooks;
 using DAOlicious.Web.Diary;
 using DAOlicious.Web.EatingOut;
+using DAOlicious.Web.Guests;
 using DAOlicious.Web.Household;
 using DAOlicious.Web.Import;
+using DAOlicious.Web.Journey;
 using DAOlicious.Web.Localization;
 using DAOlicious.Web.News;
 using DAOlicious.Web.Operations;
@@ -34,7 +36,7 @@ _ = builder.Services
     .AddRoadmap(builder.Configuration)
     .AddPlanning()
     .AddCookbook()
-    .AddImports(builder.Configuration, data.DbConfigPath)
+    .AddImports(builder.Configuration, data.DbConfigPath, audienceZone)
     .AddAgentDemo(builder.Configuration)
     .AddAccessGate(builder.Configuration, builder.Environment.IsDevelopment());
 _ = builder.AddOperations(data);
@@ -77,10 +79,13 @@ _ = app.MapHealthChecks("/healthz");
 _ = app.UseAccessGate();
 _ = app.UseStatusCodePagesWithReExecute("/not-found", createScopeForStatusCodePages: true);
 _ = app.UseBareStatusCodesForShare();
+// A guest's link says whose household it is, before anything asks for that household's stores.
+_ = app.UseGuestHousehold();
 _ = app.UseHttpsRedirection();
 _ = app.UseUiLanguage();
 _ = app.UseNewsBaseline();
 _ = app.UseAntiforgery();
+_ = app.UseJourneyTaking();
 // The data stamp on every page (ADR 0089): after the access gate, so it is the household's own.
 _ = app.UseDataStamp();
 // Taps sent again from a device's outbox run once (ADR 0089).

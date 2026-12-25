@@ -45,7 +45,7 @@
       "foods": [
         "kohl", "butterkohl", "ochsenherzkohl", "ochsenherz kohl", "kabis", "blaukraut", "rotkraut", "weisskraut", "welschkraut", "sauerkraut", "kohlrabi", "brokkoli",
         "broccoli", "wirsing", "wirz", "pak choi", "pak choy", "pok choi", "bok choy", "spinat", "mangold",
-        "krautstiel", "gurke", "snackgurke", "kürbis", "butternut", "butternuss", "nusskürbis", "eierkürbis", "hokkaido", "zucchini", "zucchino", "zucchetti", "patisson",
+        "krautstiel", "gurke", "snackgurke", "kürbis", "butternut", "butternuss", "nusskürbis", "eierkürbis", "birnenkürbis", "hokkaido", "zucchini", "zucchino", "zucchetti", "patisson",
         "rande", "rote bete", "rote beete", "rübe", "steckrübe", "butterrübe", "räbe", "pastinake", "rettich", "bierrettich",
         "radieschen", "radiesli", "daikon", "meerrettich", "kren", "süsskartoffel", "batate", "yamswurzel", "maniok",
         "okra", "okraschote", "olive", "rucola", "rukola", "rauke", "chicorée", "endivie", "lattich", "milchlattich", "lollo", "lollo rosso",
@@ -77,7 +77,7 @@
         "acerola", "cassis", "jostabeere", "maulbeere", "stachelbeere", "holunderbeere", "holunderblüte",
         "holunderdolde", "holunderblütendolde", "moosbeere", "kokosnuss", "kokos", "kokosraspel", "kokosflocke",
         "kokoswasser", "kokossahne", "kokosobers", "kokoscreme", "erdmandel", "tigernuss", "tigernüsse", "marone", "maroni",
-        "marroni", "kastanie"
+        "marroni", "kastanie", "quittengelee", "holundergelee", "holunderbeergelee", "quittenkonfitüre"
       ],
       // Coconut milk only by its whole name: "Kokosmilchpulver" often holds milk protein (traits.json).
       "names": ["konfitüre", "marmelade", "fruchtgelee", "kokosmilch", "kokosnussmilch",
@@ -110,7 +110,7 @@
         "olivenöl", "rapsöl", "rapskernöl", "sonnenblumenöl", "maiskeimöl", "maisöl", "distelöl", "safloröl", "leinöl",
         "leinsamenöl", "kürbiskernöl", "traubenkernöl", "hanföl", "kokosöl", "kokosnussöl", "kokosfett",
         "kokosnussfett", "palmöl", "palmkernöl", "palmfett", "nachtkerzenöl", "pflanzenöl", "speiseöl", "bratöl",
-        "frittieröl", "kakaobutter"
+        "kakaobutter"
       ],
       "names": ["öl", "pflanzenfett"],
       "describing": ["mild"]
@@ -118,7 +118,7 @@
     {
       "reason": "Kitchen herbs and single spices; mustard, celery and mixtures have their own trait entries [EU]",
       "foods": [
-        "basilikum", "salbei", "schnittlauch", "kerbel", "majoran", "quendel", "liebstöckel", "bohnenkraut",
+        "basilikum", "tomatenbasilikum", "salbei", "schnittlauch", "kerbel", "majoran", "quendel", "liebstöckel", "bohnenkraut",
         "gurkenkraut", "zitronenmelisse", "zitronengras", "kresse", "lorbeer", "lorbeerblatt", "wacholderbeere",
         "kardamom", "kardamomkapsel", "muskatnuss", "muskat", "nelke", "gewürznelke", "gelbwurz", "vanille",
         "vanilleschote", "vanillestange", "vanillestängel", "vanillemark", "vanillin", "nigella", "sumach",

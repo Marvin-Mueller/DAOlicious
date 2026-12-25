@@ -17,7 +17,9 @@ public static partial class StepSplitter
     public const int ShortSentence = 40;
 
     /// <summary>The step's parts in order and the remark cut off its end, if any.</summary>
-    public static SplitStep Split(string step)
+    /// <param name="step">The step as written.</param>
+    /// <param name="mayJoin">Whether a sentence may join the part before it; null = always, by length alone.</param>
+    public static SplitStep Split(string step, Func<string, string, bool>? mayJoin = null)
     {
         ArgumentNullException.ThrowIfNull(step);
         var sentences = Sentences(step.Trim());
@@ -35,7 +37,8 @@ public static partial class StepSplitter
         var parts = new List<string>();
         foreach (var sentence in body)
         {
-            if (parts.Count > 0 && (sentence.Length < ShortSentence || parts[^1].Length + 1 + sentence.Length <= TargetLength))
+            if (parts.Count > 0 && (mayJoin?.Invoke(parts[^1], sentence) ?? true)
+                && (sentence.Length < ShortSentence || parts[^1].Length + 1 + sentence.Length <= TargetLength))
             {
                 parts[^1] = $"{parts[^1]} {sentence}";
             }
@@ -50,7 +53,7 @@ public static partial class StepSplitter
     }
 
     /// <summary>Sentences: a cut after . ! ? when the next word starts with a capital letter, not after abbreviations.</summary>
-    private static List<string> Sentences(string text)
+    internal static List<string> Sentences(string text)
     {
         var sentences = new List<string>();
         var start = 0;

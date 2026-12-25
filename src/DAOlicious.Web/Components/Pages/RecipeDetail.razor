@@ -153,6 +153,8 @@ else
             </SettingsSheet>
         </section>
 
+        <RecipeVoices RecipeId="@_recipe.Id" Voices="@(_extras.Voices ?? [])" Names="Extras.VoiceNames()" Result="@VoiceResult" />
+
         @* Taste is a second axis (ADR 0006): its own quiet box, never part of the traffic light. *@
         @if (_tastes.Count > 0)
         {
@@ -222,9 +224,9 @@ else
 
         <RecipeBookLine Book="@(_extras.Book)" />
         @* Where the recipe stands; opening the source, printing, editing and deleting live behind "⋯" (49i). *@
-        @if (IsEdited || _recipe.Origin == "generated")
+        @if (OriginLine is { } origin)
         {
-            <p class="recipe__edited">@(IsEdited ? T["Recipe.Edited"] : T["Recipe.Generated"])</p>
+            <p class="recipe__edited">@origin</p>
         }
 
         </div>

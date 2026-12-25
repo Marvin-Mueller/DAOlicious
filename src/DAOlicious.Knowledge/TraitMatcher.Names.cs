@@ -162,7 +162,7 @@ public sealed partial class TraitMatcher
 
     /// <summary>The text as the entries expect it: many names of one food folded onto one spelling.</summary>
     private static string Respell(string text) => FondueNames.Respell(SweetNames.Respell(FlavouredIces.Respell(Patties.Respell(Leckerlis.Respell(OtherCaviars.Respell(ForeignFishSpices.Respell(NutritionalYeasts.Respell(PlantGravlax.Respell(CuredFishSauces.Respell(PlantCreams.Respell(
-        NutForms.Respell(NutProducts.Respell(VarietyExamples.Drop(SausageNames.Respell(PickledVegetables.Respell(PulseNames.Respell(WithWholeFreeWords(AddingWords.Respell(BorrowedNames.Respell(WithPlainHyphens(text))))))))))))))), keepListed: true))))));
+        NutForms.Respell(NutProducts.Respell(VarietyExamples.Drop(SausageNames.Respell(PickledVegetables.Respell(PulseNames.Respell(WithWholeFreeWords(AddingWords.Respell(NamesInOneWord.Respell(SplitCherryNames.Respell(BorrowedNames.Respell(WithPlainHyphens(text))))))))))))))))), keepListed: true))))));
 
     /// <summary>Convenience overload for a single text.</summary>
     public TraitMatch Match(string text) => Match(text, string.Empty);

@@ -1,4 +1,5 @@
 {
+ "discoveries": [],
  "freezer_rules": [
   {
    "id": "pizza",
@@ -67,6 +68,7 @@
      "lactose": "None",
      "suggested_substitution": null,
      "contains": [
+      "LtpFoods",
       "Nightshades",
       "GrassPollenFoods"
      ],
@@ -259,6 +261,7 @@
       "Chickpea",
       "Bean",
       "RagweedPollenFoods",
+      "LtpFoods",
       "Legumes",
       "Nightshades",
       "BirchPollenFoods",
@@ -1551,6 +1554,7 @@
      "lactose": "None",
      "suggested_substitution": null,
      "contains": [
+      "LtpFoods",
       "Nightshades",
       "GrassPollenFoods"
      ],

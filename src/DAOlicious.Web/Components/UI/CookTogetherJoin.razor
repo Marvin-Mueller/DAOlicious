@@ -1,0 +1,39 @@
+@using DAOlicious.Data
+@using DAOlicious.Web.Recipes
+@inject CookTogetherStore Store
+@inject IRecipeQuery Recipes
+@inject TimeProvider Time
+@* The way in for the second phone (docs/features/cooking-together.md): while two people cook together,
+   the recipe list says what and leads there. It appears by itself, the list is a live page. *@
+@if (_cooking is { } cooking && _title is { } title)
+{
+    <a href="@CookTogetherEndpoints.Address(cooking)" class="cook-join" data-testid="cook-join">
+        <Icon Name="users" />
+        <span class="cook-join__text"><span class="cook-join__label">@T["Cook.Together.Join"]</span><span class="cook-join__title">@title</span></span>
+        <Icon Name="chevron-right" />
+    </a>
+}
+
+@code {
+    private CookTogether? _cooking;
+    private string? _title;
+
+    protected override void OnParametersSet()
+    {
+        _cooking = Store.Running(Time.GetUtcNow());
+        _title = _cooking is null ? null : Title(_cooking.RecipeId);
+    }
+
+    /// <summary>The recipe's title in the person's language; null when it cannot be read, the list itself then says so.</summary>
+    private string? Title(string id)
+    {
+        try
+        {
+            return Recipes.GetById(id, T.Language.Content)?.Title;
+        }
+        catch (System.Data.Common.DbException)
+        {
+            return null;
+        }
+    }
+}

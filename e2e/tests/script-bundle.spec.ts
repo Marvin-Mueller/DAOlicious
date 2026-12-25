@@ -64,15 +64,18 @@ test.describe('Bundles behind a proxy', () => {
   let proxy: Server;
   let origin: string;
   let hold: (path: string) => boolean;
+  let holdUntil: (path: string) => Promise<void> | undefined;
   let immutable: string | undefined;
 
   test.beforeEach(async ({ baseURL }) => {
     hold = () => false;
+    holdUntil = () => undefined;
     immutable = undefined;
     const app = new URL(baseURL!);
-    proxy = createServer((req, res) => {
+    proxy = createServer(async (req, res) => {
       const path = req.url ?? '/';
       if (hold(path)) return; // connected, but never answered
+      await holdUntil(path);
       if (path === '/favicon.ico') { res.writeHead(204).end(); return; } // asked for on pages without HTML
       const forward = request({ host: app.hostname, port: app.port, path, method: req.method, headers: req.headers }, answer => {
         const headers = { ...answer.headers };
@@ -109,6 +112,37 @@ test.describe('Bundles behind a proxy', () => {
     expect(text).toContain('/* css/tokens.css */');
     expect(Date.now() - started).toBeLessThan(6000);
   });
+
+  for (const [kind, holdMs] of [['link', 0], ['form', 11_000]] as const) {
+    test(`A page that gets no answer says so, and opens once the server is back (${kind})`, async ({ page }) => {
+      await page.goto(`${origin}/shopping`);
+      await controlled(page);
+      const pill = page.locator('[data-reconnect-bar]');
+      await expect(pill).toBeHidden();
+
+      const waiting: (() => void)[] = [];
+      let silent = true;
+      holdUntil = path => (silent && path.startsWith('/shopping/markets') ? new Promise(resolve => waiting.push(resolve)) : undefined);
+      await page.evaluate(asForm => {
+        const button = document.createElement(asForm ? 'button' : 'a');
+        button.textContent = 'markets';
+        if (button instanceof HTMLAnchorElement) button.href = '/shopping/markets';
+        const form = Object.assign(document.createElement('form'), { action: '/shopping/markets' });
+        form.setAttribute('data-enhance', '');
+        form.append(button);
+        document.querySelector('main')!.prepend(form);
+        button.click();
+      }, kind === 'form');
+      await expect(pill).toBeVisible({ timeout: 8000 });
+      await page.waitForTimeout(holdMs); // a busy form reports "failed" after 10 s, but not while the pill shows
+      await expect(pill).toBeVisible();
+      await expect(page.getByRole('alert')).toHaveCount(0);
+      silent = false;
+      waiting.forEach(answer => answer());
+      await expect(page).toHaveURL(/\/shopping\/markets/);
+      await expect(pill).toBeHidden();
+    });
+  }
 
   test('An older bundle in the browser cache does not replace the newest one', async ({ page }) => {
     const old = '/js/bundle.000000000000.js';

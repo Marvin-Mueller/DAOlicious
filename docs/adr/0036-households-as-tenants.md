@@ -200,7 +200,8 @@ Design and stages: [docs/plans/households.md](../plans/households.md).
   (household one's stay next to the DB); the accounts index keeps household one's gate.
 - **Decision 6 changed:** the public shopping share link asks the request's household, then
   every kept household in turn instead of a global `links.json`; with a handful of households
-  this is cheaper than keeping a second index in step. Revisit with 17f (public sign-up).
+  this is cheaper than keeping a second index in step. Guest links are resolved the same way,
+  the agent's demo household included. Revisit with 17f (public sign-up).
 - **Account actions stay in the household:** removing another account works only for an
   account of the same household (`HouseholdInvites.MayRemove`), and "delete my account" counts
   only the own household's accounts, so no household is left without access. The agent key

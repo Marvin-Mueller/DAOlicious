@@ -142,15 +142,15 @@ public class OatSwapTests
             s => s.ToDisplay == "Dinkel" && s.Fixes!.Traits.HasFlag(FoodTraits.Rye));
 
     [Theory]
-    [InlineData("Porridge")]
-    [InlineData("Beeren-Porridge")]
-    [InlineData("Porridge-Mischung")]
-    public void Porridge_IsOats(string name)
+    [InlineData("Porridge", FoodTraits.Milk)]
+    [InlineData("Beeren-Porridge", FoodTraits.Milk | FoodTraits.LtpFoods)]
+    [InlineData("Porridge-Mischung", FoodTraits.Milk)]
+    public void Porridge_IsOats(string name, FoodTraits mayContain)
     {
         var match = Traits.Match(name, $"200 g {name}");
 
         Assert.Equal(FoodTraits.Gluten | FoodTraits.Nickel, match.Contains);
-        Assert.Equal(FoodTraits.Milk, match.MayContain);
+        Assert.Equal(mayContain, match.MayContain);
     }
 
     [Theory]

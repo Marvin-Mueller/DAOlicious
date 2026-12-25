@@ -19,6 +19,7 @@ public sealed class DataFilesTests
         ["FeedbackStore"] = "ops/feedback.jsonl and ops/feedback-filed.jsonl",
         ["RecipePhotoStore"] = "recipe-photos/ with ?images=1, otherwise the volume snapshots",
         ["PersonPhotoStore"] = "person-photos/ with ?images=1, otherwise the volume snapshots",
+        ["RecipeVoiceStore"] = "recipe-voices/, always in the backup",
         ["DraftStore"] = "import drafts are temporary and expire",
     };
 

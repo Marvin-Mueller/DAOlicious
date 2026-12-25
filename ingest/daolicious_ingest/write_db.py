@@ -17,6 +17,7 @@ from typing import Any
 
 from daolicious_ingest import (
     departments,
+    discover_store,
     image_tones,
     kids_steps,
     row_backfill,
@@ -39,7 +40,7 @@ BUSY_TIMEOUT_S = 30.0
 # The contract (tables, columns, version) is data/recipes-db-contract.json; raise this
 # together with it whenever a table or column is added (docs/data-contract.md).
 # 0 = a file from before the version existed.
-SCHEMA_VERSION = 19
+SCHEMA_VERSION = 20
 
 
 # The rated columns of a product, shared by Open Food Facts rows (``products``) and a
@@ -243,6 +244,7 @@ def create_schema(conn: sqlite3.Connection) -> None:
 
     _create_memberships(conn)
     _create_homemade(conn)
+    discover_store.create(conn)
 
     # How long opened foods keep (docs/features/pantry.md point 5): knowledge for the
     # pantry hint, and how long frozen dishes keep (docs/features/meal-prep.md point 4), replaced

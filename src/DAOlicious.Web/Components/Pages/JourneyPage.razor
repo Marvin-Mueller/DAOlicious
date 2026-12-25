@@ -1,0 +1,79 @@
+@page "/journey"
+@using DAOlicious.Domain
+@using DAOlicious.Web.Journey
+@inject IServiceProvider Services
+@inject AudienceResolver Audiences
+
+@* The culinary journey (docs/features/journey.md): one dish per country, a new one each week,
+   and a map that fills with the countries the household cooked. *@
+<PageTitle>@T["Page.Title", T["Journey.Title"]]</PageTitle>
+
+<a href="/week" class="back-link"><Icon Name="chevron-left" />@T["Nav.Plan"]</a>
+<header class="page-header">
+    <h1 class="page-title">@T["Journey.Title"]</h1>
+</header>
+
+@if (_journey.Stops.Count == 0)
+{
+    <EmptyState Title="@T["Journey.Empty.Title"]" IconName="basket">@T["Journey.Empty.Text"]</EmptyState>
+}
+else
+{
+    <div class="journey">
+        <div class="journey__top">
+            <JourneyMap Cooked="_journey.Cooked" Week="@_journey.ThisWeek?.Country.Code" />
+            @if (_journey.ThisWeek is { } week)
+            {
+                <section class="section" aria-labelledby="journey-week" data-tour="journey-week">
+                    <h2 id="journey-week" class="section__title">@T["Journey.ThisWeek"]</h2>
+                    <ul class="list">@Row(week)</ul>
+                </section>
+            }
+        </div>
+        <div>
+            @foreach (var region in WorldMap.Regions)
+            {
+                var stops = InRegion(region);
+                <SectionFold HeadingId="@($"journey-{region}")" Title="@T[$"Journey.Region.{region}"]" KeepOpen="@($"journey-{region}")"
+                             Value="@T["Journey.RegionCount", stops.Count(s => s.Cooked is not null), stops.Count]">
+                    <ul class="list">
+                        @foreach (var stop in stops)
+                        {
+                            @Row(stop)
+                        }
+                    </ul>
+                </SectionFold>
+            }
+            <p class="hint">@T["Journey.HowTo"]</p>
+        </div>
+    </div>
+}
+
+@code {
+    [CascadingParameter] private HttpContext? HttpContext { get; set; }
+
+    private JourneyView _journey = null!;
+
+    protected override void OnInitialized() =>
+        _journey = JourneyView.For(HttpContext, Services, Audiences.Resolve(HttpContext), T.Language.Content);
+
+    private string CountryName(JourneyStop stop) => T[$"Journey.Country.{stop.Country.Code}"];
+
+    /// <summary>By name; dishes that do not suit come last.</summary>
+    private List<JourneyStop> InRegion(string region) =>
+        [.. _journey.Stops.Where(s => s.Country.Region == region)
+            .OrderBy(s => s.Recipe.Verdict == Verdict.Red)
+            .ThenBy(CountryName, StringComparer.Create(T.Language.Culture, ignoreCase: true))];
+
+    /// <summary>Without the time, so the country stays on one line on the phone.</summary>
+    private RenderFragment Row(JourneyStop stop) =>
+        @<li data-country="@stop.Country.Code">
+            <RecipeRow Recipe="stop.Recipe with { TotalTimeMinutes = null }" Season="false">
+                <span class="journey__country">@CountryName(stop)</span>
+                @if (stop.Cooked is { } on)
+                {
+                    <span class="journey__cooked"><Icon Name="check" />@T["Journey.Cooked", on.ToString("d", T.Language.Culture)]</span>
+                }
+            </RecipeRow>
+        </li>;
+}

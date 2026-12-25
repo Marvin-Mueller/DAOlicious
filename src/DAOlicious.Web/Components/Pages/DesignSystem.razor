@@ -168,6 +168,21 @@
     </div>
 </section>
 
+<section class="section" aria-labelledby="ds-recorder">
+    <h2 id="ds-recorder" class="section__title">Sprachaufnahme</h2>
+    @* Static sample: the real one needs the microphone (Components/UI/VoiceRecorder.razor). *@
+    <div class="recorder" data-state="recording">
+        <div class="recorder__live">
+            <button type="button" class="recorder__button" aria-label="Pause">
+                <span class="recorder__mic"><Icon Name="mic" /></span>
+                <span class="recorder__pause" aria-hidden="true"></span>
+            </button>
+            <p class="recorder__time">1:07</p>
+            <button type="button" class="btn btn--secondary recorder__done">Fertig</button>
+        </div>
+    </div>
+</section>
+
 <section class="section" aria-labelledby="ds-attached">
     <h2 id="ds-attached" class="section__title">An der Mahlzeit</h2>
     @* Something attached to one meal of the week plan (guests, docs/features/guests.md; later meal prep and
@@ -266,6 +281,11 @@
         </span>
         <span class="photo-card__title">Beispielrezept mit zwei Zeilen Titel</span>
     </div>
+</section>
+
+<section class="section" aria-labelledby="ds-journey">
+    <h2 id="ds-journey" class="section__title">Weltkarte</h2>
+    <JourneyMap Cooked="@(["it", "br", "jp"])" Week="th" />
 </section>
 
 <section class="section" aria-labelledby="ds-empty">

@@ -91,10 +91,13 @@ Review skeptically and independently of the developer:
   and take screenshots yourself (skill `check-ui`: light **and** dark,
   phone 390 px and desktop 1440 px, screen and full-page shot, changed
   pages plus `/` and `/design`).
+  Then run `.claude/skills/check-ui/repeats.cjs` on the changed pages: it opens and
+  photographs every sheet and fold, which the first script never shows, and lists repeated texts.
   Look at every image with the Read tool and judge it against the rules in the skill
   `ui-design` (section 2 and the checklist in 3). Do not rely on the developer's
   self-criticism, only cross-check it. In the verdict, a section
-  "Visual review" with the pages/themes checked and findings.
+  "Visual review" with the pages/themes and sheets checked, the findings, and every repetition
+  you accepted with its reason.
   Severity: unreadable, cut off, horizontal scrolling, contrast below AA, traffic light
   only through color, reasoning hidden, dark mode broken or missing section
   "Visual check" in the PR: **blocking**. Violation of the hard rules or
@@ -107,6 +110,8 @@ Review skeptically and independently of the developer:
   **Check principles too:** every PR against `docs/product/principles.md`. A
   control that is not recognizable as such (e.g. a switch without a knob
   or without a clear off state), visible flicker or layout jumping on
-  click: blocking. Duplicate information (the same statement twice on one
-  page, details without decision value such as "Laktose: keine"): should. For UI PRs run
+  click: blocking. Duplicate information (the same statement twice in one view: page, opened
+  sheet or fold) without a reason listed in `ui-design` ("At a glance, without duplication"):
+  blocking when the PR adds or changes that view, otherwise a note. Details without decision
+  value such as "Laktose: keine": should. For UI PRs run
   `.claude/skills/check-ui/interaction.cjs` (every line `fullReload=false`, `cls=0`).

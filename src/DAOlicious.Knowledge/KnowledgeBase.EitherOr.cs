@@ -39,7 +39,7 @@ public sealed partial class KnowledgeBase
             return null;
         }
 
-        string[] written = [.. FondueNames.WithWholePair(canonicalName).Split(Or, StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries)
+        string[] written = [.. SplitCherryNames.KeepWhole(FondueNames.WithWholePair(canonicalName).Split(Or, StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries), Or)
             .Select((part, i) => i == 0 ? part : OfferedFreeWords.WithoutOffer(part))];
         // "lachs mit basilikum frisch oder geräuchert": two states of what is on the line, not two foods. "In der dose oder
         // tiefgekühlt" must be split, or what the food lies in and the state would be read as one medium. Not so with a food
@@ -114,9 +114,10 @@ public sealed partial class KnowledgeBase
     private IntoleranceProfile? EitherOrProfile(string canonicalName, string[] alternatives, string rawText)
     {
         // "Gurken (mit Sellerie) oder Tomaten": a note only adds to its alternative. "Laktosefrei" behind the
-        // last one may be meant for that one alone, so it takes nothing away.
+        // last one may be meant for that one alone, so it takes nothing away. How a meat is kept is read from the whole
+        // line: in "Rinderfilet oder Forelle, geräuchert" only the fish is certainly smoked.
         var profiles = alternatives.Select(a => SingleProfile(a, a))
-            .Concat(alternatives.Zip(FoodNotes.OfAlternatives(rawText, alternatives), SingleProfile))
+            .Concat(alternatives.Zip(FoodNotes.OfAlternatives(rawText, alternatives), (a, note) => SingleProfile(a, note, rawText)))
             .OfType<IntoleranceProfile>().ToList();
         if (profiles.Count == 0)
         {
@@ -151,7 +152,7 @@ public sealed partial class KnowledgeBase
             AlternativeName(canonicalName, pick.Shown),
             CookingContext.Any, SubstitutionQuality.Equivalent, EitherOrNote)
         {
-            Fixes = FixesOfPick(pick.Name, pick.Note),
+            Fixes = FixesOfPick(pick.Name, pick.Note, rawText),
         });
         var ownLoads = LoadsOfSingleFoods(canonicalName, alternatives, rawText);
         List<LineFood> inFront = WithWord().IsMatch(alternatives[0]) ? [.. FoodsSideBySide(alternatives[0]).SkipLast(1)] : [];
@@ -238,6 +239,6 @@ public sealed partial class KnowledgeBase
     /// Picking the gherkins of "Essiggurken (mit Sellerie) oder Tomaten" leaves the celery of their note in
     /// the dish: the pick settles the whole line and brings what its own note says.
     /// </summary>
-    private SubstitutionFixes FixesOfPick(string alternative, string note) =>
-        new(true, true, ~FoodTraits.None, alternative) { Brings = SingleProfile(alternative, note)?.ToLoad() };
+    private SubstitutionFixes FixesOfPick(string alternative, string note, string line) =>
+        new(true, true, ~FoodTraits.None, alternative) { Brings = SingleProfile(alternative, note, line)?.ToLoad() };
 }
