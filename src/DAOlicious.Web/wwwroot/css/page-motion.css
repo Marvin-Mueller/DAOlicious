@@ -8,6 +8,7 @@
 
 html:active-view-transition .topbar { view-transition-name: topbar; }
 html:active-view-transition .tabbar { view-transition-name: tabbar; }
+html:active-view-transition .scan-btn { view-transition-name: scan-btn; }
 /* Opaque, so the incoming page covers the outgoing one instead of ghosting through it. */
 html:active-view-transition .main { view-transition-name: page; background: var(--color-bg); }
 
@@ -157,6 +158,7 @@ html:active-view-transition::view-transition-group(recipe-photo) { z-index: 2; }
 /* The bars stay above everything that moves, the growing photo included. */
 html:active-view-transition::view-transition-group(topbar),
 html:active-view-transition::view-transition-group(tabbar),
+html:active-view-transition::view-transition-group(scan-btn),
 html:active-view-transition::view-transition-group(section-dock) { z-index: 3; }
 
 /* Phones: the recipe page swaps the tab bar for the floating pill (css/section-dock.css).
