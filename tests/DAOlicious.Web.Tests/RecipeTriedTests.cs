@@ -121,9 +121,9 @@ public sealed class RecipeTriedEndpointTests : IDisposable
     {
         var cook = await _host.Client.GetStringAsync(new Uri("/recipe/gratin/cook", UriKind.Relative));
 
-        Assert.Contains("id=\"vertragen-jetzt\"", cook, StringComparison.Ordinal);
-        Assert.Contains("action=\"/recipes/tolerated\"", cook, StringComparison.Ordinal);
-        Assert.Contains($"name=\"personId\" value=\"{ProfileStore.DefaultId}\"", cook, StringComparison.Ordinal);
+        Assert.Contains("id=\"cook-finish\"", cook, StringComparison.Ordinal);
+        Assert.Contains("name=\"notTolerated\"", cook, StringComparison.Ordinal);
+        Assert.Contains($"name=\"person\" value=\"{ProfileStore.DefaultId}\"", cook, StringComparison.Ordinal);
 
         var token = await _host.TokenAsync("/recipe/gratin/cook");
         var resp = await _host.PostAsync("/recipes/tolerated", token,
@@ -132,13 +132,14 @@ public sealed class RecipeTriedEndpointTests : IDisposable
 
         // Still asked for the stars (docs/features/rating.md), then nothing is left to ask.
         cook = await _host.Client.GetStringAsync(new Uri("/recipe/gratin/cook", UriKind.Relative));
-        Assert.Contains("id=\"vertragen-jetzt\"", cook, StringComparison.Ordinal);
-        Assert.Contains("action=\"/recipes/stars\"", cook, StringComparison.Ordinal);
+        Assert.Contains("id=\"cook-finish\"", cook, StringComparison.Ordinal);
+        Assert.DoesNotContain("name=\"notTolerated\"", cook, StringComparison.Ordinal);
+        Assert.Contains("name=\"notLiked\"", cook, StringComparison.Ordinal);
         _ = await _host.PostAsync("/recipes/stars", token,
             ("recipeId", "gratin"), ("personId", ProfileStore.DefaultId), ("stars", "3"));
 
         cook = await _host.Client.GetStringAsync(new Uri("/recipe/gratin/cook", UriKind.Relative));
-        Assert.DoesNotContain("vertragen-jetzt", cook, StringComparison.Ordinal);
+        Assert.DoesNotContain("id=\"cook-finish\"", cook, StringComparison.Ordinal);
         Assert.Contains("data-cook=", cook, StringComparison.Ordinal);
     }
 

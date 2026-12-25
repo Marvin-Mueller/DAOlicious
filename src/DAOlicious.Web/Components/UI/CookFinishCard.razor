@@ -1,0 +1,139 @@
+@using DAOlicious.Data
+@using DAOlicious.Domain
+@using DAOlicious.Web.Recipes
+
+@* The end of cooking (docs/features/after-cooking.md): one tap on "Alles gut" answers for everybody
+   named, "Nicht ganz" unfolds what was not good. "Fertig" in the step's navigation submits the same
+   form: with what is ticked, and it takes what was cooked out of the pantry. *@
+@if (!View.Asks && !View.TakesOut)
+{
+    return;
+}
+<form id="@FormId" class="cook-finish" method="post" action="@CookFinish.Path" data-enhance data-cook-finish="@(View.TakesOut ? "pantry" : "ask")">
+    <AntiforgeryToken />
+    <input type="hidden" name="recipeId" value="@RecipeId" />
+    <input type="hidden" name="original" value="@(Original ? "1" : "")" />
+    <input type="hidden" name="version" value="@Version" />
+    @foreach (var person in View.People)
+    {
+        <input type="hidden" name="person" value="@person.Id" />
+    }
+    @if (View.Unclear is { Count: > 0 } unclear)
+    {
+        @* Only what the app cannot know: a row without an amount, or used in another measure. *@
+        <fieldset class="cook-finish__group">
+            <legend class="section__title">@T["Cook.Finish.Empty"]</legend>
+            <div class="chip-choices">
+                @foreach (var use in unclear)
+                {
+                    @Chip("empty", use.Key, use.Name)
+                }
+            </div>
+        </fieldset>
+    }
+    @if (View.Asks)
+    {
+        <section class="cook-finish__ask" aria-labelledby="cook-finish-title">
+            <h2 id="cook-finish-title" class="section__title">@T["Recipe.Tried"]</h2>
+            @if (Several && View.People.Count > 0)
+            {
+                <p class="hint">@T["Cook.Finish.For", Names(View.People)]</p>
+            }
+            <div class="cook-finish__answers">
+                <button type="submit" name="answer" value="@CookFinish.Good" class="btn btn--primary cook-finish__good"><Icon Name="check" />@T["Cook.Finish.Good"]</button>
+                <details class="cook-finish__except">
+                    <summary class="btn btn--secondary">@T["Cook.Finish.Except"]</summary>
+                    <div class="cook-finish__what">
+                        <p class="hint">@T["Cook.Finish.Except.Hint"]</p>
+                        @if (Several)
+                        {
+                            @Group(T["Cook.Finish.NotLiked"], "notLiked", _tasteOpen)
+                            @Group(T["Recipe.Tried.No.State"], "notTolerated", _toleranceOpen)
+                        }
+                        else if (View.People.Count > 0)
+                        {
+                            <div class="chip-choices">
+                                @foreach (var person in _tasteOpen)
+                                {
+                                    @Chip("notLiked", person.Id, T["Cook.Finish.NotLiked"])
+                                }
+                                @foreach (var person in _toleranceOpen)
+                                {
+                                    @Chip("notTolerated", person.Id, T["Recipe.Tried.No.State"])
+                                }
+                            </div>
+                        }
+                        @if (View.Swaps.Count > 0)
+                        {
+                            <fieldset class="cook-finish__group">
+                                <legend class="field__label">@T["Cook.Finish.NotWorked"]</legend>
+                                <div class="chip-choices">
+                                    @foreach (var row in View.Swaps)
+                                    {
+                                        @Chip("notWorked", CookFinish.SwapValue(row), T["Swap.Worked.Row", row.SubstituteShown, row.OriginalShown])
+                                    }
+                                </div>
+                            </fieldset>
+                        }
+                    </div>
+                </details>
+            </div>
+        </section>
+    }
+</form>
+
+@code {
+    /// <summary>Id of the form: "Fertig" in the step's navigation submits it from outside.</summary>
+    public const string FormId = "cook-finish";
+
+    /// <summary>Id of the recipe.</summary>
+    [Parameter, EditorRequired] public string RecipeId { get; set; } = "";
+
+    /// <summary>What is still open (<see cref="CookFinish.View"/>).</summary>
+    [Parameter, EditorRequired] public CookFinishView View { get; set; } = CookFinishView.None;
+
+    /// <summary>The household's extras: whoever has answered one of the two questions is not asked it again.</summary>
+    [Parameter, EditorRequired] public RecipeExtras Extras { get; set; } = null!;
+
+    /// <summary>More than one person lives here, so the card says for whom the answer counts.</summary>
+    [Parameter] public bool Several { get; set; }
+
+    /// <summary>Cooked in the recipe's original language.</summary>
+    [Parameter] public bool Original { get; set; }
+
+    /// <summary>The text that was cooked (<see cref="RecipeVersion"/>); null = the usual one.</summary>
+    [Parameter] public string? Version { get; set; }
+
+    private IReadOnlyList<PersonProfile> _tasteOpen = [];
+    private IReadOnlyList<PersonProfile> _toleranceOpen = [];
+
+    protected override void OnParametersSet()
+    {
+        _tasteOpen = [.. View.People.Where(p => Extras.Ratings?.Any(r => r.PersonId == p.Id) != true)];
+        _toleranceOpen = [.. View.People.Where(p => Extras.Tried?.Any(t => t.PersonId == p.Id) != true)];
+    }
+
+    private string Names(IEnumerable<PersonProfile> people) => T.Text(TextRef.List(people.Select(p => p.Name)));
+
+    private RenderFragment Group(string title, string name, IReadOnlyList<PersonProfile> people) => __builder =>
+    {
+        @if (people.Count > 0)
+        {
+            <fieldset class="cook-finish__group">
+                <legend class="field__label">@title</legend>
+                <div class="chip-choices">
+                    @foreach (var person in people)
+                    {
+                        @Chip(name, person.Id, person.Name)
+                    }
+                </div>
+            </fieldset>
+        }
+    };
+
+    private static RenderFragment Chip(string name, string value, string text) =>
+        @<label class="chip">
+            <input type="checkbox" name="@name" value="@value" class="visually-hidden" />
+            <Icon Name="check" Class="chip__check" />@text
+        </label>;
+}

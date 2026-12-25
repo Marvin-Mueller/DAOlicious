@@ -85,6 +85,7 @@ public sealed class HouseholdStores
         SubstitutePicks = new SubstitutePickStore(folder.PathOf(SubstitutePickStore.FileName), gate, stamp);
         Reminders = new Reminders.ReminderStore(folder);
         CookTogether = new CookTogetherStore(folder);
+        Cooked = new CookedStore(folder);
     }
 
     /// <summary>Folder name of the import drafts inside a household's folder.</summary>
@@ -206,6 +207,9 @@ public sealed class HouseholdStores
 
     /// <summary>The recipe two people are cooking right now (docs/features/cooking-together.md).</summary>
     public CookTogetherStore CookTogether { get; }
+
+    /// <summary>What was cooked in the last hours, to undo it (docs/features/after-cooking.md).</summary>
+    public CookedStore Cooked { get; }
 
     /// <summary>Invitation links for guests of one meal (docs/features/guests.md).</summary>
     public GuestInviteStore GuestInvites { get; }

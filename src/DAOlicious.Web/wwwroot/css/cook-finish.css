@@ -1,0 +1,31 @@
+/* The end of cooking (docs/features/after-cooking.md): "Alles gut" or "Nicht ganz" on the cooking
+   mode's last screen, and what finishing stored on the recipe and the pantry page. */
+.cook-finish { display: grid; gap: var(--space-6); margin-top: var(--space-8); }
+.cook-finish__group { min-width: 0; margin: 0; padding: 0; border: 0; }
+.cook-finish__group > legend { padding: 0; margin-bottom: var(--space-2); }
+.cook-finish__ask > .section__title { margin-top: 0; }
+.cook-finish__answers { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: var(--space-3); }
+.cook-finish__answers > * { flex: 1 1 9rem; }
+.cook-finish__except > summary { width: 100%; list-style: none; }
+.cook-finish__except > summary::-webkit-details-marker { display: none; }
+/* Ticking what was not good replaces "Alles gut"; "Fertig" at the thumb is the main button then. */
+.cook-finish__answers:has(.cook-finish__except[open]) > .cook-finish__good { display: none; }
+.cook-finish__except[open] { flex-basis: 100%; }
+.cook-finish__except[open] > summary { width: auto; }
+.cook-finish__what { display: grid; gap: var(--space-4); margin-top: var(--space-4); }
+.cook-finish__what > .hint { margin: 0; }
+.cook-step:has(.cook-finish__except[open]) .cook-step__done,
+.cook-step:has(.cook-finish__except[open]) .cook-step__done:hover { color: var(--color-on-ink); background: var(--color-ink); }
+
+.cooked-notice { display: grid; gap: var(--space-1); min-width: 0; overflow-wrap: anywhere; }
+
+.pantry-cooked {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    margin-bottom: var(--space-4);
+}
+.pantry-cooked__text { display: grid; min-width: 0; margin: 0; overflow-wrap: anywhere; }
+.pantry-cooked__title { font: var(--type-footnote); color: var(--color-text-2); }
+.pantry-cooked__out { font: var(--type-subhead); }

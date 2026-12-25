@@ -21,8 +21,8 @@ What exists today:
 - **Household memories** that learn from use without touching the knowledge base: the own
   walking order per market, the remembered aisle (`ShoppingAisleMemory`), the usual product
   per item (11c, `ShoppingProductStore`).
-- **"Vertragen?"** per person after cooking (`RecipeTried`), on the recipe page and the
-  cooking mode's last screen; [features/rating.md](rating.md) adds the stars in the same rows ("Wie war's?").
+- **"Vertragen?"** per person after cooking, on the recipe page (`RecipeTried`) and in one tap on the
+  cooking mode's last screen ([after-cooking.md](after-cooking.md)); [features/rating.md](rating.md) adds the stars in the same rows ("Wie war's?").
 
 Open questions: where the details of a substitute live, which facts may show (runtime reads
 stored fields only), what "worked" means next to "tolerated", where it is stored and what it
@@ -68,7 +68,8 @@ may change.
    buttons (yes, no), optional, no prompt or reminder. "Geklappt" means the dish worked
    (taste, texture, cooking), never tolerance: whether a person tolerated it stays the
    per-person "Vertragen?" answer, and the hint under the row says so. One answer per
-   substitute, recipe and day; a second tap the same day replaces it.
+   substitute, recipe and day; a second tap the same day replaces it. After cooking, "Alles gut"
+   says yes for all of them and "Nicht ganz" offers each as "Ersatz klappte nicht".
 4. **Stored as a household memory, counts only.** A new store
    `SubstituteExperienceStore` (`substitute-experience.json` in the household folder, built
    in `HouseholdStores`, listed in `DataFiles` so backup, export and restore carry it, ADR

@@ -41,6 +41,11 @@ internal static class AppApiDiary
             // Restore adds each id once and only for the visible people: a replay changes nothing.
             _ = diary.Restore(entries, visible.Select(p => p.Id).ToHashSet(StringComparer.Ordinal), now);
 
+            foreach (var complaints in entries.Where(e => e.Kind == DiaryKind.Complaint))
+            {
+                ctx.RequestServices.GetRequiredService<RecipeExtrasStore>().WithdrawEarly(complaints.PersonId, complaints.At);
+            }
+
             var wanted = remove.ToHashSet(StringComparer.Ordinal);
             foreach (var person in visible)
             {

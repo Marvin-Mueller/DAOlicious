@@ -25,7 +25,7 @@ under "Why?" and the recipe stays "Mit Anpassung".
   what to take out, also when read aloud. The prepare screen and "Dafür brauchst du" show the
   others' amount and what the portion gets, with the info button for the portion's substitute. A
   split whose step the text does not have is said at the line instead.
-- **"Was ist aufgebraucht?"** takes out the same two amounts (`Pantry.Cooked`).
+- **The pantry** loses the same two amounts after cooking (`Pantry.Cooked`).
 - **Taste notes** (`RecipeTasteSplits`, rule in `TasteSplits`): the same choice for a dislike or
   "likes it mild". It only adds the note at the step: no amount changes and nothing else is bought.
   It is kept per person (`SubstitutePick.Taste`) beside the line's substitute or split, so it replaces

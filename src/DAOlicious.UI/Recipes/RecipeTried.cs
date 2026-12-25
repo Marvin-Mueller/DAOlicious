@@ -12,7 +12,11 @@ namespace DAOlicious.Web.Recipes;
 /// <param name="On">Day of the answer (UTC).</param>
 /// <param name="Note">Short note, e.g. "half a portion was fine"; null when none.</param>
 /// <param name="First">Day of the person's first answer when this one replaced it; null when it is <paramref name="On"/>.</param>
-public sealed record TriedEntry(string PersonId, bool Tolerated, DateOnly On, string? Note = null, DateOnly? First = null)
+/// <param name="At">
+/// The moment of an "all good" right after cooking (docs/features/after-cooking.md): too early to know
+/// whether complaints follow. Null for an answer to "Tolerated it?" itself.
+/// </param>
+public sealed record TriedEntry(string PersonId, bool Tolerated, DateOnly On, string? Note = null, DateOnly? First = null, DateTimeOffset? At = null)
 {
     /// <summary>Longest note that is kept.</summary>
     public const int MaxNoteLength = 300;
@@ -27,6 +31,22 @@ public sealed record TriedEntry(string PersonId, bool Tolerated, DateOnly On, st
         }
 
         return text.Length == 0 ? null : text;
+    }
+}
+
+/// <summary>The words for a stored answer.</summary>
+public static class RecipeTriedText
+{
+    /// <summary>Text key: an "all good" right after cooking is no "tolerated" yet.</summary>
+    public static string State(TriedEntry entry)
+    {
+        ArgumentNullException.ThrowIfNull(entry);
+        return entry switch
+        {
+            { Tolerated: false } => "Recipe.Tried.No.State",
+            { At: null } => "Recipe.Tried.Yes.State",
+            _ => "Cook.Finish.Good",
+        };
     }
 }
 

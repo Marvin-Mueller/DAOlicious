@@ -41,14 +41,23 @@ public static class DiaryHints
 
         var meals = DiaryPatterns.FromEntries(entries, text => DiaryPatterns.FoodsOfText(text, known), localDate).ToList();
         var counted = DiaryPatterns.Known(entries, localDate);
+        var recorded = DiaryPatterns.RecordedDays(entries, localDate);
+        var followed = DiaryPatterns.ComplaintsAfter(entries);
         var marked = DiaryDays.Marked(entries, localDate);
         foreach (var (recipeId, answer) in tried)
         {
+            // "All good" right after cooking knows no more than a logged meal: it counts by what the diary says of the hours after.
+            var early = answer is { Tolerated: true, At: not null };
+            if (early && !followed(answer.At!.Value) && !recorded.Contains(localDate(answer.At.Value)))
+            {
+                continue;
+            }
+
             var logged = entries.Any(e => e.Kind == DiaryKind.Meal && e.RecipeId == recipeId && localDate(e.At) == answer.On && counted(e));
             if (!logged && recipes.GetById(recipeId) is { } recipe)
             {
                 var foods = DiaryFoods.Snapshot(recipe.Ingredients.Select(i => i.CanonicalName), recipe.Flags.Select(RecipeEvaluation.ToDomain));
-                meals.Add(new CountedMeal(foods, !answer.Tolerated, answer.On, marked.ContainsKey(answer.On) ? answer.On : null));
+                meals.Add(new CountedMeal(foods, !answer.Tolerated || (early && followed(answer.At!.Value)), answer.On, marked.ContainsKey(answer.On) ? answer.On : null));
             }
         }
 

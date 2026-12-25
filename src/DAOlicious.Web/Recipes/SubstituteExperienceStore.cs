@@ -84,6 +84,19 @@ public sealed class SubstituteExperienceStore(string filePath, Lock? gate = null
         }
     }
 
+    /// <summary>Takes one answer back, unless it was changed since.</summary>
+    public void Remove(SubstituteAnswer answer)
+    {
+        lock (_gate)
+        {
+            var all = Load();
+            if (all.Remove(answer))
+            {
+                _file.Save(all);
+            }
+        }
+    }
+
     private static string Key(string original, string substitute) => original + "\u001f" + substitute;
 
     private static bool Same(SubstituteAnswer a, string original, string substitute, string recipeId) =>

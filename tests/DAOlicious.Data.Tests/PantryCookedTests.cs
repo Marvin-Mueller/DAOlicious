@@ -210,4 +210,32 @@ public sealed class PantryCookedTests
         Assert.Equal(pantry[0].Amounts, after.Amounts);
         Assert.Equal(Thursday, after.Opened);
     }
+
+    [Fact]
+    public void Used_APieceIsAPlainCount()
+    {
+        var use = Assert.Single(Pantry.Used([Row("Zucchini", new PantryAmount(3, null))], [Line("Zucchini", 2, "Stück")]));
+
+        Assert.False(use.Unclear);
+        Assert.Equal([new PantryAmount(1, null)], use.Left);
+    }
+
+    [Fact]
+    public void PutBack_AddsToWhatIsThereNow()
+    {
+        var pantry = new[] { Row("Kartoffeln", new PantryAmount(1000, "g")), Row("Sahne", new PantryAmount(200, "ml")), Row("Butter") };
+        var uses = Pantry.Used(pantry, [Line("Kartoffeln", 800, "g"), Line("Sahne", 200, "ml"), Line("Butter", 2, "EL")]);
+        var takes = Pantry.Takes(pantry, uses, []);
+        var after = Pantry.TakeOut(pantry, uses, [], Thursday);
+        Assert.Equal(["Kartoffeln", "Butter"], after.Select(p => p.Name));
+
+        Assert.Equal(pantry.Select(p => p.Name).Order(), Pantry.PutBack(after, takes, Thursday).Select(p => p.Name).Order());
+        var bought = after.Select(p => p.Name == "Kartoffeln" ? p with { Amounts = [new PantryAmount(1700, "g")] } : p).Where(p => p.Name != "Butter").ToList();
+        var back = Pantry.PutBack(bought, takes, Thursday);
+
+        // What was bought since stays, and butter somebody removed since does not come back.
+        Assert.Equal([new PantryAmount(2500, "g")], back[0].Amounts);
+        Assert.Null(back[0].Opened);
+        Assert.Equal(["Kartoffeln", "Sahne"], back.Select(p => p.Name));
+    }
 }

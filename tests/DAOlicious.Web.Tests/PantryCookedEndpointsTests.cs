@@ -1,83 +1,185 @@
 using System.Net;
 using DAOlicious.Data;
+using DAOlicious.Web.Profiles;
+using DAOlicious.Web.Recipes;
 using DAOlicious.Web.Shopping;
 
 namespace DAOlicious.Web.Tests;
 
-/// <summary>"Was ist aufgebraucht?" on the cooking mode's last screen.</summary>
+/// <summary>The end of cooking: one post takes what was cooked out of the pantry and stores "How was it?".</summary>
 public sealed partial class ShoppingEndpointsTests
 {
     private const string CookPath = "/recipe/gratin/cook";
 
-    [Fact]
-    public async Task Cooked_SheetShowsWhatTheRecipeUsed_AndSavingTakesItOut()
+    private RecipeExtras Extras => new RecipeExtrasStore(Path.Combine(_dir, RecipeExtrasStore.FileName)).Get("gratin");
+
+    private Task<string> TextAsync(string url) => _client.GetStringAsync(new Uri(url, UriKind.Relative))
+        .ContinueWith(t => WebUtility.HtmlDecode(t.Result), TaskScheduler.Default);
+
+    /// <summary>Finishes the gratin and returns the address it leads to.</summary>
+    private async Task<string> FinishAsync(params (string Name, string Value)[] fields)
     {
-        var pantry = Pantry;
-        _ = pantry.Add("Kartoffeln", "vegetables", new DateOnly(2026, 12, 1));
-        _ = pantry.Update("KARTOFFELN", 1000, "g", null);
-        _ = pantry.Add("Laktosefreie Sahne", "dairy", new DateOnly(2026, 12, 1));
-        _ = pantry.Add("Tee", "drinks", new DateOnly(2026, 12, 1));
-
-        var sheet = WebUtility.HtmlDecode(await _client.GetStringAsync(new Uri(CookPath, UriKind.Relative)));
-        Assert.Contains("Was ist aufgebraucht?", sheet, StringComparison.Ordinal);
-        Assert.Contains("800 g abgezogen, 200 g bleiben", sheet, StringComparison.Ordinal);
-        Assert.Contains("Menge unklar", sheet, StringComparison.Ordinal);
-        Assert.DoesNotContain(">Tee<", sheet, StringComparison.Ordinal);
-
-        var resp = await PostAsync(CookPath, PantryCookedEndpoints.CookedPath,
-            new() { ["recipeId"] = "gratin", ["schritt"] = "3", ["leer"] = "LAKTOSEFREIE SAHNE" });
-
+        using var resp = await _client.PostFormAsync(CookPath, CookFinish.Path,
+            [new("recipeId", "gratin"), .. fields.Select(f => KeyValuePair.Create(f.Name, f.Value))]);
         Assert.Equal(HttpStatusCode.Redirect, resp.StatusCode);
-        Assert.Equal($"{CookPath}?{PantryCookedEndpoints.DoneParam}=2#schritt-3", resp.Headers.Location?.OriginalString);
-        var left = pantry.All();
-        Assert.Equal(["Kartoffeln", "Tee"], left.Select(p => p.Name));
-        Assert.Equal([new PantryAmount(200, "g")], left[0].Amounts);
-        _ = Assert.NotNull(left[0].Opened);
-
-        var done = WebUtility.HtmlDecode(await _client.GetStringAsync(new Uri($"{CookPath}?{PantryCookedEndpoints.DoneParam}=2", UriKind.Relative)));
-        Assert.Contains("Zu Hause angepasst: 2 Sachen", done, StringComparison.Ordinal);
-        Assert.DoesNotContain("Was ist aufgebraucht?", done, StringComparison.Ordinal);
+        return resp.Headers.Location!.OriginalString;
     }
 
     [Fact]
-    public async Task Cooked_NothingAtHome_ShowsNoSheet_AndAnUnknownRecipeChangesNothing()
+    public async Task Finish_TakesOutWhatIsClear_AsksOnlyAboutTheRest_AndUndoPutsItBack()
     {
-        var page = WebUtility.HtmlDecode(await _client.GetStringAsync(new Uri(CookPath, UriKind.Relative)));
-        Assert.DoesNotContain("Was ist aufgebraucht?", page, StringComparison.Ordinal);
+        _ = Pantry.Add("Kartoffeln", "vegetables", new DateOnly(2026, 12, 1));
+        _ = Pantry.Update("KARTOFFELN", 1000, "g", null);
+        _ = Pantry.Add("Laktosefreie Sahne", "dairy", new DateOnly(2026, 12, 1));
+        _ = Pantry.Add("Tee", "drinks", new DateOnly(2026, 12, 1));
+
+        var cook = await TextAsync(CookPath);
+        Assert.Contains("name=\"empty\" value=\"LAKTOSEFREIE SAHNE\"", cook, StringComparison.Ordinal);
+        Assert.DoesNotContain("name=\"empty\" value=\"KARTOFFELN\"", cook, StringComparison.Ordinal);
+        Assert.Contains("form=\"cook-finish\"", cook, StringComparison.Ordinal);
+
+        var next = await FinishAsync(("empty", "LAKTOSEFREIE SAHNE"));
+
+        Assert.StartsWith($"/recipe/gratin?{CookFinish.Param}=", next, StringComparison.Ordinal);
+        var left = Pantry.All();
+        Assert.Equal(["Kartoffeln", "Tee"], left.Select(p => p.Name));
+        Assert.Equal([new PantryAmount(200, "g")], left[0].Amounts);
+        _ = Assert.NotNull(left[0].Opened);
+        Assert.Contains("Zu Hause abgezogen: 800 g Kartoffeln, Laktosefreie Sahne", (await TextAsync(next)).Replace('\u00a0', ' '), StringComparison.Ordinal);
+        Assert.Contains("Abgezogen nach Kartoffelgratin", await TextAsync(PantryEndpoints.PagePath), StringComparison.Ordinal);
+
+        using var undo = await PostAsync(PantryEndpoints.PagePath, CookFinish.UndoPath, new() { ["id"] = next.Split('=')[^1], ["from"] = "pantry" });
+
+        Assert.Equal(PantryEndpoints.PagePath, undo.Headers.Location?.OriginalString);
+        var back = Pantry.All().ToDictionary(p => p.Name);
+        Assert.Equal([new PantryAmount(1000, "g")], back["Kartoffeln"].Amounts);
+        Assert.Null(back["Kartoffeln"].Opened);
+        Assert.Contains("Laktosefreie Sahne", back.Keys);
+        Assert.DoesNotContain("data-pantry-cooked", await TextAsync(PantryEndpoints.PagePath), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Finish_Twice_TakesOutOnce_AndStillStoresTheAnswer()
+    {
+        _ = Pantry.Add("Kartoffeln", "vegetables", new DateOnly(2026, 12, 1));
+        _ = Pantry.Update("KARTOFFELN", 2000, "g", null);
+
+        _ = await FinishAsync();
+        _ = await FinishAsync(("person", _robin.Id), ("answer", CookFinish.Good));
+
+        Assert.Equal([new PantryAmount(1200, "g")], Assert.Single(Pantry.All()).Amounts);
+        Assert.Equal(_robin.Id, Assert.Single(Extras.Tried ?? []).PersonId);
+    }
+
+    [Fact]
+    public async Task Good_AnswersForThePeopleNamed_AndIsNoFinalYes()
+    {
+        var next = await FinishAsync(("person", _robin.Id), ("answer", CookFinish.Good));
+
+        var tried = Assert.Single(Extras.Tried ?? []);
+        Assert.Equal((_robin.Id, true), (tried.PersonId, tried.Tolerated));
+        _ = Assert.NotNull(tried.At);
+        Assert.Equal((_robin.Id, CookFinish.GoodStars), Assert.Single(Extras.Ratings ?? []) is var r ? (r.PersonId, r.Stars) : default);
+        Assert.Contains("Gemerkt für Robin", await TextAsync(next), StringComparison.Ordinal);
+
+        using var undo = await PostAsync("/recipe/gratin", CookFinish.UndoPath, new() { ["id"] = next.Split('=')[^1] });
+
+        Assert.Equal("/recipe/gratin", undo.Headers.Location?.OriginalString);
+        Assert.Null(Extras.Tried);
+        Assert.Null(Extras.Ratings);
+    }
+
+    [Fact]
+    public async Task Good_KeepsAnEarlierAnswer()
+    {
+        var store = new RecipeExtrasStore(Path.Combine(_dir, RecipeExtrasStore.FileName));
+        _ = store.SetTried("gratin", _robin.Id, tolerated: false, "Bauchweh", new DateOnly(2026, 12, 1));
+
+        _ = await FinishAsync(("person", _robin.Id), ("answer", CookFinish.Good));
+
+        Assert.Equal((false, "Bauchweh"), Assert.Single(Extras.Tried ?? []) is var t ? (t.Tolerated, t.Note) : default);
+    }
+
+    [Fact]
+    public async Task Except_StoresOnlyWhatWasNotGood_AndAsksForTheIngredient()
+    {
+        var next = await FinishAsync(
+            ("person", _robin.Id), ("person", ProfileStore.DefaultId),
+            ("notTolerated", _robin.Id), ("notLiked", ProfileStore.DefaultId));
+
+        Assert.EndsWith("#vertragen", next, StringComparison.Ordinal);
+        var tried = (Extras.Tried ?? []).ToDictionary(t => t.PersonId, t => t.Tolerated);
+        Assert.Equal((false, true), (tried[_robin.Id], tried[ProfileStore.DefaultId]));
+        // Robin said nothing about the taste.
+        Assert.Equal((ProfileStore.DefaultId, CookFinish.NotLikedStars), Assert.Single(Extras.Ratings ?? []) is var r ? (r.PersonId, r.Stars) : default);
+    }
+
+    [Fact]
+    public async Task Complaints_WithinTheHoursAfter_TakeTheGoodAnswerBack()
+    {
+        _ = await FinishAsync(("person", _robin.Id), ("answer", CookFinish.Good));
+        var at = Assert.Single(Extras.Tried ?? []).At!.Value;
+        var store = new RecipeExtrasStore(Path.Combine(_dir, RecipeExtrasStore.FileName));
+
+        store.WithdrawEarly(ProfileStore.DefaultId, at.AddHours(1));
+        store.WithdrawEarly(_robin.Id, at.AddHours(30));
+        _ = Assert.Single(Extras.Tried ?? []);
+
+        store.WithdrawEarly(_robin.Id, at.AddHours(3));
+        Assert.Null(Extras.Tried);
+        _ = Assert.Single(Extras.Ratings ?? []); // the taste was still good
+    }
+
+    [Fact]
+    public async Task Finish_NothingAtHomeOrAnUnknownRecipe_ChangesNothing()
+    {
+        Assert.Contains("data-cook-finish=\"ask\"", await TextAsync(CookPath), StringComparison.Ordinal);
+        Assert.Equal("/recipe/gratin", await FinishAsync(("person", _robin.Id)));
+        Assert.Null(Extras.Tried); // "Done" alone says nothing about how it was
 
         _ = Pantry.Add("Kartoffeln", "vegetables", new DateOnly(2026, 12, 1));
-        var resp = await PostAsync(CookPath, PantryCookedEndpoints.CookedPath, new() { ["recipeId"] = "gibts-nicht", ["leer"] = "KARTOFFELN" });
+        using var resp = await PostAsync(CookPath, CookFinish.Path, new() { ["recipeId"] = "gibts-nicht", ["empty"] = "KARTOFFELN" });
 
-        Assert.Equal(PantryEndpoints.PagePath, resp.Headers.Location?.OriginalString);
+        Assert.Equal("/", resp.Headers.Location?.OriginalString);
         _ = Assert.Single(Pantry.All());
     }
 
     [Fact]
-    public async Task Cooked_AsWritten_TakesOutTheOriginal_AndNothingChangedShowsNoStatus()
+    public async Task Finish_AsWritten_TakesOutTheOriginal_AndAsksAboutNoSubstitute()
     {
         _ = Pantry.Add("Sahne", "dairy", new DateOnly(2026, 12, 1));
         _ = Pantry.Add("Laktosefreie Sahne", "dairy", new DateOnly(2026, 12, 1));
-        _ = Pantry.Add("Tee", "drinks", new DateOnly(2026, 12, 1));
 
-        var sheet = WebUtility.HtmlDecode(await _client.GetStringAsync(new Uri($"{CookPath}?version=original", UriKind.Relative)));
-        Assert.Contains("value=\"SAHNE\"", sheet, StringComparison.Ordinal);
-        Assert.DoesNotContain("value=\"LAKTOSEFREIE SAHNE\"", sheet, StringComparison.Ordinal);
+        var cook = await TextAsync($"{CookPath}?version=original");
+        Assert.Contains("value=\"SAHNE\"", cook, StringComparison.Ordinal);
+        Assert.DoesNotContain("value=\"LAKTOSEFREIE SAHNE\"", cook, StringComparison.Ordinal);
+        Assert.DoesNotContain("name=\"notWorked\"", cook, StringComparison.Ordinal);
 
-        var resp = await PostAsync(CookPath, PantryCookedEndpoints.CookedPath,
-            new() { ["recipeId"] = "gratin", ["schritt"] = "2", ["fassung"] = "original", ["leer"] = "SAHNE" });
+        var next = await FinishAsync(("version", "original"), ("empty", "SAHNE"));
 
-        Assert.Equal($"{CookPath}?version=original&{PantryCookedEndpoints.DoneParam}=1#schritt-2", resp.Headers.Location?.OriginalString);
-        Assert.Equal(["Laktosefreie Sahne", "Tee"], Pantry.All().Select(p => p.Name));
-
-        _ = Pantry.UseUp("LAKTOSEFREIE SAHNE");
-        var none = await PostAsync(CookPath, PantryCookedEndpoints.CookedPath, new() { ["recipeId"] = "gratin", ["schritt"] = "2" });
-        Assert.Equal($"{CookPath}#schritt-2", none.Headers.Location?.OriginalString);
+        Assert.StartsWith($"/recipe/gratin?version=original&{CookFinish.Param}=", next, StringComparison.Ordinal);
+        Assert.Equal("Laktosefreie Sahne", Assert.Single(Pantry.All()).Name);
     }
 
-    [Theory]
-    [InlineData(null, null, 4, null, "/recipe/r%201/cook#schritt-4")]
-    [InlineData("1", "original", 2, 3, "/recipe/r%201/cook?original=1&version=original&used-up=3#schritt-2")]
-    [InlineData("x", "y", -1, 0, "/recipe/r%201/cook?used-up=0#schritt-0")]
-    public void CookAddress_KeepsTheVersionCooked(string? original, string? version, int step, int? changed, string expected) =>
-        Assert.Equal(expected, PantryCookedEndpoints.CookAddress("r 1", original, version, step, changed));
+    [Fact]
+    public async Task Substitute_WorkedUnlessTicked_AndUndoForgetsIt()
+    {
+        _ = await _client.GetAsync(new Uri($"/profile/choose?id={_robin.Id}", UriKind.Relative));
+        Assert.Contains("name=\"notWorked\"", await TextAsync(CookPath), StringComparison.Ordinal);
+        var row = new SubstituteWorkedRow("sahne", "Laktosefreie Sahne", "Sahne", "Laktosefreie Sahne", null);
+
+        var next = await FinishAsync(("person", _robin.Id), ("notWorked", CookFinish.SwapValue(row)));
+
+        Assert.False(Assert.Single(Swaps()).Worked);
+        using var undo = await PostAsync("/recipe/gratin", CookFinish.UndoPath, new() { ["id"] = next.Split('=')[^1] });
+        Assert.Empty(Swaps());
+
+        _ = await FinishAsync(("person", _robin.Id), ("answer", CookFinish.Good));
+        Assert.True(Assert.Single(Swaps()).Worked);
+
+        IReadOnlyList<SubstituteAnswer> Swaps()
+        {
+            return [.. new SubstituteExperienceStore(Path.Combine(_dir, SubstituteExperienceStore.FileName)).ForRecipe("gratin")];
+        }
+    }
 }

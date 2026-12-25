@@ -10,22 +10,8 @@
    list, one row per substitute "Did the substitute work?" (RecipeSubstituteWorked), so there is one
    place to answer.
    None of it changes the traffic light. Plain form posts. *@
-@if (OnlyOpen && !Rows().Any() && _swaps.Count == 0)
-{
-    return;
-}
-@if (OnlyOpen)
-{
-    <section id="vertragen-jetzt" class="section tried tried--open" aria-labelledby="@HeadingId">
-        <h2 id="@HeadingId" class="section__title">@T["Recipe.Tried"]</h2>
-        @Body()
-    </section>
-}
-else
-{
-    @* On the recipe page it folds away: cooking mode asks on its last step. *@
-    <SectionFold Id="vertragen" HeadingId="@HeadingId" Title="@T["Recipe.Tried"]" KeepOpen="tried" Class="tried">@Body()</SectionFold>
-}
+@* On the recipe page it folds away: the cooking mode asks on its last screen (CookFinishCard). *@
+<SectionFold Id="vertragen" HeadingId="tried-heading" Title="@T["Recipe.Tried"]" KeepOpen="tried" Class="tried">@Body()</SectionFold>
 
 @code {
     private RenderFragment Body() => __builder =>
@@ -45,7 +31,7 @@ else
                     @if (entry is not null)
                     {
                         <span class="tried__state @(entry.Tolerated ? "tried__state--ok" : "tried__state--no")">
-                            <Icon Name="@(entry.Tolerated ? "check" : "x")" />@T[entry.Tolerated ? "Recipe.Tried.Yes.State" : "Recipe.Tried.No.State"]
+                            <Icon Name="@(entry.Tolerated ? "check" : "x")" />@T[RecipeTriedText.State(entry)]
                         </span>
                         <span class="tried__date">@entry.On.ToString(T["News.DateFormat"], T.Language.Culture)</span>
                         @if (entry.Note is { Length: > 0 } note)
@@ -56,15 +42,15 @@ else
                 </div>
                 @if (entry is null)
                 {
-                    <form class="tried__quick" method="post" action="/recipes/tolerated" data-enhance="@(!OnlyOpen)" data-instant="@(OnlyOpen ? null : "choice")" data-instant-refresh="@(!OnlyOpen)" aria-label="@T["Recipe.Tried.Question", person.Name]">
+                    <form class="tried__quick" method="post" action="/recipes/tolerated" data-enhance data-instant="choice" data-instant-refresh aria-label="@T["Recipe.Tried.Question", person.Name]">
                         <AntiforgeryToken />
                         <input type="hidden" name="recipeId" value="@RecipeId" />
                         <input type="hidden" name="personId" value="@person.Id" />
-                        <button type="submit" name="tolerated" value="true" class="btn btn--secondary" aria-pressed="@Choice"><Icon Name="check" />@T["Recipe.Tried.Yes"]</button>
-                        <button type="submit" name="tolerated" value="false" class="btn btn--secondary" aria-pressed="@Choice"><Icon Name="x" />@T["Recipe.Tried.No"]</button>
+                        <button type="submit" name="tolerated" value="true" class="btn btn--secondary" aria-pressed="false"><Icon Name="check" />@T["Recipe.Tried.Yes"]</button>
+                        <button type="submit" name="tolerated" value="false" class="btn btn--secondary" aria-pressed="false"><Icon Name="x" />@T["Recipe.Tried.No"]</button>
                     </form>
                 }
-                else if (!OnlyOpen)
+                else
                 {
                     <button type="button" class="btn btn--quiet" popovertarget="@sheet" aria-label="@T["Recipe.Tried.EditFor", person.Name]">
                         <Icon Name="pencil" />@T["Recipe.Note.Edit"]
@@ -113,9 +99,9 @@ else
                 }
             </li>
         }
-        <RecipeSubstituteWorked RecipeId="@RecipeId" Rows="_swaps" Refresh="@(!OnlyOpen)" />
+        <RecipeSubstituteWorked RecipeId="@RecipeId" Rows="_swaps" />
     </ul>
-    if (!OnlyOpen && Areas.Shows(DAOlicious.Web.Household.FeatureArea.Diary))
+    if (Areas.Shows(DAOlicious.Web.Household.FeatureArea.Diary))
     {
         <a class="tried__diary" href="@DAOlicious.Web.Diary.DiaryEndpoints.PagePath">@T["Diary.Open"]<Icon Name="chevron-right" /></a>
     }
@@ -135,12 +121,6 @@ else
 
     /// <summary>Stored stars per person (docs/features/rating.md); null when nobody rated.</summary>
     [Parameter] public IReadOnlyList<RatingEntry>? Ratings { get; set; }
-
-    /// <summary>
-    /// Only today's people who still owe the yes/no or the stars (end of the cooking mode);
-    /// nothing is rendered when everyone answered both. Changes and notes stay on the recipe page.
-    /// </summary>
-    [Parameter] public bool OnlyOpen { get; set; }
 
     /// <summary>The party cooking settings: their substitutes are asked about in "Did the substitute work?".</summary>
     [Parameter, EditorRequired] public IReadOnlyList<IntoleranceSettings> Audience { get; set; } = [];
@@ -185,28 +165,17 @@ else
         // Keys are the German names; the shown names come from the same recipe in the shown language.
         var german = Recipes.GetById(RecipeId);
         var shown = Language.IsOriginal ? german : Recipes.GetById(RecipeId, Language);
-        var rows = german is null || shown is null
+        _swaps = german is null || shown is null
             ? []
             : SubstituteWorked.Rows(german, shown, Audience, Experience.ForRecipe(RecipeId));
-        _swaps = OnlyOpen ? [.. rows.Where(r => r.Answer is null)] : rows;
     }
 
-    // The cooking mode keeps a plain full post: the browser follows its redirect to the recipe
-    // page with "#vertragen", which opens the fold where a "Nein" asks which ingredient it was
-    // (an enhanced post would lose the fragment).
-    private string? Choice => OnlyOpen ? null : "false";
-
-    private string HeadingId => OnlyOpen ? "tried-open-heading" : "tried-heading";
-
-    // Today's people plus everyone who already answered, in the order of the profiles;
-    // with OnlyOpen only today's people who still owe the yes/no or the stars.
+    // Today's people plus everyone who already answered, in the order of the profiles.
     private IEnumerable<(PersonProfile Person, TriedEntry? Entry, int Index)> Rows() =>
-        (OnlyOpen
-            ? TriedOpen.For(Tried, Cooking, Ratings).Select(p => (Person: p, Entry: EntryOf(p)))
-            : People
-                .Select(p => (Person: p, Entry: EntryOf(p)))
-                .Where(r => r.Entry is not null || StarsOf(r.Person) > 0 || Cooking.Any(c => c.Id == r.Person.Id)))
-        .Select((r, i) => (r.Person, r.Entry, i));
+        People
+            .Select(p => (Person: p, Entry: EntryOf(p)))
+            .Where(r => r.Entry is not null || StarsOf(r.Person) > 0 || Cooking.Any(c => c.Id == r.Person.Id))
+            .Select((r, i) => (r.Person, r.Entry, i));
 
     private TriedEntry? EntryOf(PersonProfile person) => Tried?.FirstOrDefault(t => t.PersonId == person.Id);
 

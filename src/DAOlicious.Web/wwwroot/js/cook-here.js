@@ -1,5 +1,5 @@
-// Cooking mode: come back to the screen a form was sent from ("Was ist
-// aufgebraucht?"). An enhanced form post follows the redirect with fetch, which drops the
+// Cooking mode: come back to the screen a form was sent from (a step's
+// photo). An enhanced form post follows the redirect with fetch, which drops the
 // "#schritt-N" of the address, so js/cooking.js would open the first screen. The server marks
 // the screen with data-cook-here; without a step in the address it becomes the address again
 // and cooking.js follows it like any hash change.

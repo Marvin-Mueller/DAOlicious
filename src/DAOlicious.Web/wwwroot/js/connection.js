@@ -94,7 +94,8 @@
         flushTaps();
         const { path, lcp, cls } = view;
         const inp = view.inp ?? (view.tapped ? FAST_TAP_MS : null);
-        if ((lcp === null && inp === null && cls === null) || signedOut(path)) return;
+        // A beacon is never sent again, so without a connection it would only be an error in the console.
+        if (!navigator.onLine || (lcp === null && inp === null && cls === null) || signedOut(path)) return;
         const round = v => (v === null ? null : Math.round(v * 1000) / 1000);
         navigator.sendBeacon('/ops/vitals', new Blob(
             [JSON.stringify({ path, lcp: round(lcp), inp: round(inp), cls: round(cls), cold: cold && lcp !== null })],

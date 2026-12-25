@@ -1,0 +1,107 @@
+using DAOlicious.Data;
+using DAOlicious.Web.Household;
+using DAOlicious.Web.Profiles;
+
+namespace DAOlicious.Web.Recipes;
+
+/// <summary>What one person's answer after cooking stored; null = nothing.</summary>
+/// <param name="PersonId">The person.</param>
+/// <param name="Tolerated">The answer to "Tolerated it?".</param>
+/// <param name="Stars">The stars.</param>
+public sealed record CookedAnswer(string PersonId, bool? Tolerated, int? Stars);
+
+/// <summary>
+/// A dish that was just cooked (<c>cooked.json</c>, docs/features/after-cooking.md): what left the
+/// pantry and which answers were stored, so a second tap takes nothing twice and "Undo" puts
+/// back exactly this.
+/// </summary>
+/// <param name="Id">Id for the undo.</param>
+/// <param name="RecipeId">The recipe.</param>
+/// <param name="Title">Its title as cooked.</param>
+/// <param name="At">When it was finished.</param>
+/// <param name="Takes">What cooking changed in the pantry.</param>
+/// <param name="Restocked">Staples that got a line on the shopping list by it.</param>
+/// <param name="Answers">What was stored per person.</param>
+/// <param name="Swaps">The answers stored for substitutes.</param>
+public sealed record CookedDish(
+    string Id,
+    string RecipeId,
+    string Title,
+    DateTimeOffset At,
+    IReadOnlyList<PantryTake> Takes,
+    IReadOnlyList<Staple> Restocked,
+    IReadOnlyList<CookedAnswer> Answers,
+    IReadOnlyList<SubstituteAnswer> Swaps)
+{
+    /// <summary>What left the pantry in an amount to name, or completely.</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public IReadOnlyList<PantryTake> TakenOut => [.. Takes.Where(t => t.Gone || t.Taken.Count > 0)];
+
+    /// <summary>Nothing to say and nothing to undo.</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public bool IsQuiet => TakenOut.Count == 0 && Answers.Count == 0 && Swaps.Count == 0;
+}
+
+/// <summary>The dishes cooked in the last hours (docs/features/after-cooking.md); older ones go with the next change.</summary>
+public sealed class CookedStore(HouseholdFolder household)
+{
+    /// <summary>File name in the household's folder.</summary>
+    public const string FileName = "cooked.json";
+
+    /// <summary>The same recipe finished again within this time is the same cooking (a second phone, a second tap).</summary>
+    public static readonly TimeSpan Lifetime = CookTogetherStore.Lifetime;
+
+    private readonly Lock _gate = household.Gate;
+    private readonly JsonListFile<CookedDish> _file = household.ListFile<CookedDish>(FileName);
+
+    /// <summary>The dishes cooked lately, newest first.</summary>
+    public IReadOnlyList<CookedDish> Recent(DateTimeOffset now)
+    {
+        lock (_gate)
+        {
+            return [.. Load(now).OrderByDescending(d => d.At)];
+        }
+    }
+
+    /// <summary>The cooking of this recipe that still counts, or null.</summary>
+    public CookedDish? Of(string recipeId, DateTimeOffset now) => Recent(now).FirstOrDefault(d => d.RecipeId == recipeId);
+
+    /// <summary>
+    /// Finishes a cooking under the household's lock, so two phones at once take the pantry's
+    /// amounts out only once. <paramref name="run"/> gets the cooking that is already stored.
+    /// </summary>
+    public CookedDish Finish(string recipeId, DateTimeOffset at, DateTimeOffset now, Func<CookedDish?, CookedDish> run)
+    {
+        ArgumentNullException.ThrowIfNull(run);
+        lock (_gate)
+        {
+            var all = Load(now);
+            var before = all.Find(d => d.RecipeId == recipeId && (at - d.At).Duration() < Lifetime);
+            var dish = run(before);
+            _file.Save([.. all.Where(d => d != before), dish]);
+            return dish;
+        }
+    }
+
+    /// <summary>Forgets a cooking and gives it to <paramref name="revert"/>, once.</summary>
+    public CookedDish? Undo(string id, DateTimeOffset now, Action<CookedDish> revert)
+    {
+        ArgumentNullException.ThrowIfNull(revert);
+        lock (_gate)
+        {
+            var all = Load(now);
+            if (all.Find(d => d.Id == id) is not { } dish)
+            {
+                return null;
+            }
+
+            revert(dish);
+            _file.Save([.. all.Where(d => d != dish)]);
+            return dish;
+        }
+    }
+
+    private List<CookedDish> Load(DateTimeOffset now) =>
+        [.. (_file.Load(d => d is { Id: not null, RecipeId: not null, Title: not null, Takes: not null, Restocked: not null, Answers: not null, Swaps: not null }) ?? [])
+            .Where(d => now - d.At < Lifetime)];
+}

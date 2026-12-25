@@ -1,0 +1,23 @@
+@using DAOlicious.Web.Recipes
+@inject CookedStore Cooked
+@inject TimeProvider Time
+
+@* What cooking took out of the pantry lately (docs/features/after-cooking.md), for whoever comes here
+   because something is missing or wrong. *@
+@foreach (var dish in _dishes)
+{
+    <div class="pantry-cooked" data-pantry-cooked>
+        <p class="pantry-cooked__text">
+            <span class="pantry-cooked__title">@T["Pantry.Cooked.After", dish.Title]</span>
+            <span class="pantry-cooked__out">@CookedText.TakenOut(dish, T)</span>
+        </p>
+        <CookedUndo Id="@dish.Id" FromPantry Label="@T["Pantry.Cooked.Undo", dish.Title]" />
+    </div>
+}
+
+@code {
+    private IReadOnlyList<CookedDish> _dishes = [];
+
+    protected override void OnInitialized() =>
+        _dishes = [.. Cooked.Recent(Time.GetUtcNow()).Where(d => d.TakenOut.Count > 0)];
+}
