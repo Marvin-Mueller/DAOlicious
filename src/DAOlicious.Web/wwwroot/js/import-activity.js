@@ -18,7 +18,7 @@
     const get = async address => {
         try {
             const answer = await fetch(address, { cache: 'no-store' });
-            return answer.ok && !answer.redirected ? answer : null;
+            return (answer.ok || answer.status === 404) && !answer.redirected ? answer : null;
         } catch { return null; } // offline: asked again
     };
 
@@ -37,11 +37,13 @@
     const askForming = async page => {
         const answer = await get(`${path}/${page.dataset.formingJob}`);
         if (!answer) return;
-        const { stage, done, verdict } = await answer.json();
+        // Forgotten in a restart: the page says so once it is rendered again.
+        const { stage, done, verdict } = answer.ok ? await answer.json() : { stage: 'lost' };
         if (!page.isConnected || page !== forming() || stage === page.dataset.formingStage) return;
-        if (done) await finish(page, verdict);
+        const added = done && stage.startsWith('Succeeded');
+        if (added) await finish(page, verdict);
         if (!page.isConnected || page !== forming()) return;
-        if (done) window.dao.landing = true; // js/page-motion.js: the finished recipe takes its place
+        if (added) window.dao.landing = true; // js/page-motion.js: the finished recipe takes its place
         Blazor.navigateTo(location.pathname + location.search, { replaceHistoryEntry: true });
     };
 
@@ -57,20 +59,21 @@
     const dismiss = () => document.querySelectorAll('.notice--client[data-import-ended]').forEach(el => window.dao.dismissNotice(el));
 
     // From a ring to what comes after it. Another page may have come meanwhile, with its own button.
-    const settle = async (button, next) => {
+    // Only the message of a success closes the ring: one that failed or got lost added nothing.
+    const settle = async (button, next, ended) => {
         held = null;
-        if (next.dataset.import !== 'failed') await close(button);
+        if (ended?.matches('.notice--success')) await close(button);
         if (button.isConnected) button.replaceWith(next);
     };
 
     const askRing = async button => {
         const answer = await get(path);
-        if (!answer) return;
+        if (!answer?.ok) return;
         const now = new DOMParser().parseFromString(await answer.text(), 'text/html');
         const next = now.querySelector('.scan-btn');
         const ended = now.querySelector('[data-import-ended]');
         if (next && button.isConnected && button === ring()) {
-            if (next.dataset.import !== 'adding') void settle(button, next);
+            if (next.dataset.import !== 'adding') void settle(button, next, ended);
             else if (next.href !== button.href) button.replaceWith(next);
         }
         if (ended) {
@@ -88,10 +91,11 @@
         if (document.querySelector('.status-page')) dismiss();
         const button = document.querySelector('.scan-btn');
         if (held && button && button.dataset.import !== 'adding' && !document.querySelector('.status-page')) {
-            document.querySelector('[data-import-ended]')?.classList.add('import-ended--grown');
+            const ended = document.querySelector('[data-import-ended]');
+            ended?.classList.add('import-ended--grown');
             const shown = held;
             button.replaceWith(shown);
-            void settle(shown, button);
+            void settle(shown, button, ended);
         }
         held = null;
         arm();

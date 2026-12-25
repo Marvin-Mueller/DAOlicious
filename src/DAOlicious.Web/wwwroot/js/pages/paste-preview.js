@@ -67,6 +67,12 @@
         box().querySelector('[data-preview-title]').focus({ preventScroll: true });
     };
 
+    // One long paragraph has no title of its own.
+    const asText = text => {
+        const [first, ...rest] = text.split('\n').map(line => line.trim()).filter(Boolean);
+        return first.length > 100 ? { title: '', text } : { title: first, text: rest.join('\n') };
+    };
+
     // A slow or silent page changes nothing: the link stands there and can be added.
     const look = async link => {
         const mine = shown;
@@ -82,6 +88,13 @@
         if (shown !== mine) return;
         looking = null;
         mine.reading = false;
+        // A whole recipe that names a page which cannot be read: the text is added without the link.
+        if (found.refusal && mine.words) {
+            const { words, add } = mine;
+            Object.assign(mine, asText(words), { from: found.refusal, link: false, add: () => add(words) });
+            render();
+            return;
+        }
         mine.title = found.title ?? mine.title;
         mine.text = found.refusal ?? found.facts ?? '';
         mine.refused = found.refusal;
@@ -89,6 +102,7 @@
         render();
     };
 
+    // `add` sends what was handed over, or the words it is called with.
     // Returns false for words that are no recipe (a number, a name): the server sorts those.
     window.dao.previewWords = (text, add) => {
         if (!box()) return false;
@@ -103,7 +117,7 @@
             try { path = decodeURI(path); } catch { /* shown as it is */ }
             path = path.replace(/^\/|\/$/g, '');
             if (!isPost(url.hostname)) {
-                show({ from: path && from, title: path || from, text: box().dataset.textReading, link: true, reading: true, add });
+                show({ from: path && from, title: path || from, text: box().dataset.textReading, link: true, reading: true, words: canRead && rest.length > maxNameChars ? rest : null, add });
                 look(link);
                 return true;
             }
@@ -113,9 +127,7 @@
             return true;
         }
         if (!canRead || (text.length <= maxNameChars && !text.includes('\n'))) return false;
-        const [first, ...rest] = text.split('\n').map(line => line.trim()).filter(Boolean);
-        // One long paragraph has no title of its own.
-        show(first.length > 100 ? { text, add } : { title: first, text: rest.join('\n'), add });
+        show({ ...asText(text), add });
         return true;
     };
 
@@ -143,11 +155,15 @@
         if (!button || shown.sent) return;
         looking?.abort(); // the import is waiting for its turn
         shown.sent = true;
-        shown.add();
         button.setAttribute('aria-busy', 'true');
+        shown.add(); // offline it fails at once
     });
 
-    window.addEventListener('dao:failed', () => { if (shown) shown.sent = false; });
+    window.addEventListener('dao:failed', () => {
+        if (!shown) return;
+        shown.sent = false;
+        box()?.querySelector('[data-preview-add]').removeAttribute('aria-busy');
+    });
 
     // The address brought a link or text along (shared, "try again"): it is shown right away.
     const open = () => {
@@ -155,7 +171,10 @@
         if (!form) { openedFor = null; return; }
         if (openedFor === location.href) return;
         openedFor = location.href;
-        window.dao.previewWords(form.elements.text.value.trim(), () => form.requestSubmit());
+        window.dao.previewWords(form.elements.text.value.trim(), words => {
+            if (words) form.elements.text.value = words;
+            form.requestSubmit();
+        });
     };
 
     const arrive = () => {
@@ -170,9 +189,9 @@
         if (shown || !entry() || entry().querySelector('[data-scan-prefilled]')) return;
         const text = await window.dao.copiedRecipe?.();
         if (!text || shown || !entry()) return;
-        window.dao.previewWords(text, () => {
+        window.dao.previewWords(text, (words = text) => {
             const form = entry().querySelector('[data-scan-form]');
-            form.elements.text.value = text.slice(0, form.elements.text.maxLength);
+            form.elements.text.value = words.slice(0, form.elements.text.maxLength);
             form.requestSubmit();
         });
     };
