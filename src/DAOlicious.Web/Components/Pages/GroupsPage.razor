@@ -5,27 +5,37 @@
    row "Gruppen" there (household, people, groups and other households as one area).
    Each row opens the group's page; adding one needs two people. *@
 <div class="narrow">
-<SettingsSubpageHeader Title="@T["Groups.Title"]" Lead="@T["Groups.Hint"]" />
+<SettingsSubpageHeader Title="@T["Groups.Title"]" />
 
 @if (Saved)
 {
     <Notice Kind="success" Toast>@T["Common.Saved"]</Notice>
 }
 
-<ul class="list">
+@if (_people.Count < 2)
+{
+    <EmptyState Title="@T["Groups.NeedTwo"]" IconName="users">
+        <Actions><a href="/profile/person/new" class="btn btn--primary"><Icon Name="plus" />@T["People.Add"]</a></Actions>
+    </EmptyState>
+}
+<ul class="list" data-moves="groups">
     @foreach (var g in _groups)
     {
-        <li><SettingsRow Href="@($"/profile/group/{g.Id}")" Icon="users" Title="@g.Name" Meta="@Members(g)" /></li>
+        var members = Members(g);
+        <li data-row-key="@g.Id">
+            <SettingsRow Href="@($"/profile/group/{g.Id}")" Icon="users" Title="@g.Name">
+                <Trailing>
+                    <span class="visually-hidden">@string.Join(", ", members.Select(p => p.Name))</span>
+                    <AvatarStack People="members" />
+                </Trailing>
+            </SettingsRow>
+        </li>
     }
     @if (_people.Count >= 2)
     {
-        <li><a href="/profile/group/new" class="row row--compact settings__add"><span class="settings-row__tile settings-row__tile--add" aria-hidden="true"><Icon Name="plus" /></span>@T["Groups.Add"]</a></li>
+        <li data-row-key="add"><a href="/profile/group/new" class="row row--compact settings__add"><span class="settings-row__tile settings-row__tile--add" aria-hidden="true"><Icon Name="plus" /></span>@T["Groups.Add"]</a></li>
     }
 </ul>
-@if (_people.Count < 2)
-{
-    <p class="hint">@T["Groups.NeedTwo"]</p>
-}
 </div>
 
 @code {
@@ -43,6 +53,6 @@
         _groups = [.. Audiences.Groups.Where(g => g.Id != home?.Id)];
     }
 
-    private string Members(CookingGroup g) =>
-        string.Join(", ", g.MemberIds.Select(id => _people.FirstOrDefault(p => p.Id == id)?.Name).OfType<string>());
+    private List<PersonProfile> Members(CookingGroup g) =>
+        [.. g.MemberIds.Select(id => _people.FirstOrDefault(p => p.Id == id)).OfType<PersonProfile>()];
 }

@@ -6,9 +6,9 @@
    switch per area; a switch sends the form on its own (data-autosubmit), like the other
    settings switches. Costs need the shopping list, so they sit under it as a dependent switch
    (.toggle--sub, hidden by CSS when shopping is off). Rating and substitutes are the core:
-   no switch, one line says so. *@
+   no switch. *@
 <div class="narrow">
-<SettingsSubpageHeader Title="@T["Area.Title"]" Lead="@T["Area.Lead"]" />
+<SettingsSubpageHeader Title="@T["Area.Title"]" />
 
     <form method="post" action="@FeatureAreaEndpoints.Path" data-enhance data-autosubmit class="form areas" data-tour="areas">
         <AntiforgeryToken />
@@ -33,7 +33,6 @@
         }
         <noscript><button type="submit" class="btn btn--primary">@T["Common.Save"]</button></noscript>
     </form>
-    <p class="hint">@T["Area.Core"]</p>
 </div>
 
 @code {
@@ -48,10 +47,8 @@
         var id = $"area-{area}";
         var on = !_choice.Off.Contains(area.ToString(), StringComparer.Ordinal);
         <label class="toggle@(kind)" for="@id">
-            <span class="toggle__text">
-                <span>@T.Text(FeatureAreaText.Name(area))</span>
-                <span class="toggle__hint">@T.Text(FeatureAreaText.Hint(area))</span>
-            </span>
+            <span class="settings-row__tile" aria-hidden="true"><Icon Name="@FeatureAreaText.Icon(area)" /></span>
+            <span class="toggle__text">@T.Text(FeatureAreaText.Name(area))</span>
             <input type="checkbox" role="switch" class="switch" id="@id" name="@FeatureAreaEndpoints.Field" value="@area" checked="@on" />
         </label>
     };

@@ -27,7 +27,7 @@
 
 @code {
     [Parameter, EditorRequired] public string Title { get; set; } = "";
-    /// <summary>What the state is about: book (recipes), search (the logo), basket, map, info; picks the drawing.</summary>
+    /// <summary>What the state is about: book (recipes), search (the logo), basket, map, home, cloud-off, link, users, info; picks the drawing.</summary>
     [Parameter] public string IconName { get; set; } = "book";
     [Parameter] public bool Error { get; set; }
     [Parameter] public RenderFragment? ChildContent { get; set; }

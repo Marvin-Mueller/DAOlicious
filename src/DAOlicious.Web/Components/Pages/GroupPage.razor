@@ -23,7 +23,16 @@ else
 @if (_group is null && !IsNew || IsNew && _people.Count < 2)
 {
     <EmptyState Title="@(IsNew ? T["Groups.NeedTwo"] : T["Groups.NotFound"])" IconName="users">
-        <Actions><a href="/profile" class="btn btn--secondary">@T["Nav.Settings"]</a></Actions>
+        <Actions>
+            @if (IsNew)
+            {
+                <a href="/profile/person/new" class="btn btn--primary"><Icon Name="plus" />@T["People.Add"]</a>
+            }
+            else
+            {
+                <a href="@ProfileEndpoints.GroupsPath" class="btn btn--secondary">@T["Groups.Title"]</a>
+            }
+        </Actions>
     </EmptyState>
 }
 else

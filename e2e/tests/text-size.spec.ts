@@ -16,11 +16,11 @@ test('Settings: tapping a text size grows the page and marks the choice', async 
   const picker = page.locator('.text-size-picker');
   const rootSize = () => page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).fontSize));
   const before = await rootSize();
-  await expect(picker.locator('[aria-current="page"]')).toHaveText('Normal');
+  await expect(picker.locator('[aria-current="page"]')).toContainText('Normal');
 
   await picker.getByRole('link', { name: 'Gross', exact: true }).click();
   await expect(page.locator('html')).toHaveAttribute('data-text', 'large');
-  await expect(picker.locator('[aria-current="page"]')).toHaveText('Gross');
+  await expect(picker.locator('[aria-current="page"]')).toContainText('Gross');
   expect(await rootSize()).toBeCloseTo(before * 1.25, 1);
   await expect(picker).toBeInViewport();
 
@@ -72,7 +72,7 @@ test('Automatic follows the iPhone text size until the person chooses one', asyn
   await page.reload(); // now the server knows it and offers "Automatisch"
   await page.getByTestId('look-row').click();
   const picker = page.locator('.text-size-picker');
-  await expect(picker.locator('[aria-current="page"]')).toHaveText('Automatisch');
+  await expect(picker.locator('[aria-current="page"]')).toContainText('Automatisch');
   for (const width of [320, 390]) {
     await page.setViewportSize({ width, height: 640 });
     for (const item of await picker.getByRole('link').all()) {
@@ -82,11 +82,11 @@ test('Automatic follows the iPhone text size until the person chooses one', asyn
   }
 
   await picker.getByRole('link', { name: 'Normal', exact: true }).click();
-  await expect(picker.locator('[aria-current="page"]')).toHaveText('Normal');
+  await expect(picker.locator('[aria-current="page"]')).toContainText('Normal');
   await expect(html).not.toHaveAttribute('data-text', /.+/);
 
   await picker.getByRole('link', { name: 'Automatisch', exact: true }).click();
-  await expect(picker.locator('[aria-current="page"]')).toHaveText('Automatisch');
+  await expect(picker.locator('[aria-current="page"]')).toContainText('Automatisch');
   await expect(html).toHaveAttribute('data-text', 'larger');
 });
 

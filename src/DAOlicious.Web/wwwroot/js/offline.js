@@ -74,9 +74,7 @@
             li.append(a);
             return li;
         }));
-        list.hidden = recipes.length === 0;
-        const none = $('[data-offline-none]');
-        if (none) none.hidden = recipes.length > 0;
+        $('[data-offline-stored]').hidden = recipes.length === 0;
     };
 
     // Shopping list: tick off now, send when possible ---------------------------------

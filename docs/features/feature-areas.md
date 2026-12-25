@@ -16,14 +16,13 @@ when it is switched on again.
 | Diary | tab, "Cooked" on "Today", the diary link under "Tried it" |
 | Nutrition | nutrition label on a recipe, score badges in the list, the score choice on a person, nutrition in the diary report and the nutrient gaps |
 
-Rating, substitutes and the recipe collection are the core: no switch, the settings page
-says so in one line.
+Rating, substitutes and the recipe collection are the core: no switch.
 
 ## Where
 - **First start:** the setup card on the recipe list ("What's your name, what don't you
   tolerate?") ends with "What do you want to use?", one chip per area, all on.
 - **Settings:** row "Areas" in the app section opens `/profile/areas`, one switch per
-  area, costs as a dependent switch under shopping. A switch saves on its own.
+  area with its symbol instead of a sentence, costs as a dependent switch under shopping. A switch saves on its own.
 - With every tab area off, the tab bar goes away: recipes alone need no bar.
 
 ## Rules

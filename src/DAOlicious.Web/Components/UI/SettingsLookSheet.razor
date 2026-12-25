@@ -5,14 +5,16 @@
 <SettingsSheet Id="@Id" Title="@T["Theme.Title"]" Open="Open">
     <div class="settings__theme">
         <p id="theme-heading" class="settings__label">@T["Theme.Scheme"]</p>
-        <nav class="segmented segmented--fill" aria-labelledby="theme-heading" data-theme-switch>
+        <nav class="scheme-picker" aria-labelledby="theme-heading" data-theme-switch>
             @foreach (var (mode, label) in Options(T))
             {
                 <a href="@($"/appearance?mode={ThemePreference.Key(mode)}&returnUrl={Back}")"
-                   class="segmented__item" aria-current="@(_theme == mode ? "page" : null)">@label</a>
+                   class="scheme-picker__item" aria-current="@(_theme == mode ? "page" : null)">
+                    <span class="scheme-picker__screen" data-scheme="@ThemePreference.Key(mode)" aria-hidden="true"></span>
+                    @label
+                </a>
             }
         </nav>
-        <OnceHint Key="theme-auto">@T["Theme.Hint"]</OnceHint>
     </div>
     <AccentPicker ReturnUrl="@ReturnUrl" />
     <TextSizePicker ReturnUrl="@ReturnUrl" />

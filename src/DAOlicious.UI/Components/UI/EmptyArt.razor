@@ -26,11 +26,34 @@
             <path class="ea-accent" d="M70 14a8 8 0 0 0-8 8c0 6 8 14 8 14s8-8 8-14a8 8 0 0 0-8-8z" />
             <circle class="ea-accent" cx="70" cy="22" r="2.5" />
             break;
+        case "shelf":
+            @* Nothing at home yet: two shelves, one jar and the room for the rest. *@
+            <path class="ea-line" d="M32 14v54M88 14v54M32 38h56M32 64h56" />
+            <path class="ea-accent" d="M41 23h12M42 23v3a3 3 0 0 1-1 2v7a3 3 0 0 0 3 3h6a3 3 0 0 0 3-3v-7a3 3 0 0 1-1-2v-3" />
+            <path class="ea-line" stroke-dasharray="1 5" d="M62 38V25h14v13M42 64V50h12v14M63 64V48h15v16" />
+            break;
+        case "cloud":
+            @* No connection: a cloud with a stroke through it. *@
+            <path class="ea-soft ea-line" d="M45 58a11 11 0 0 1-1-22 17 17 0 0 1 32-4 13 13 0 0 1 1 26z" />
+            <path class="ea-accent" d="m40 22 42 42" />
+            break;
+        case "link":
+            @* A link that leads nowhere any more: two halves of a chain, apart. *@
+            <path class="ea-line" d="M54 50l-6 6a9 9 0 0 1-13-13l8-8a9 9 0 0 1 12-1M66 32l6-6a9 9 0 0 1 13 13l-8 8a9 9 0 0 1-12 1" />
+            <path class="ea-accent" d="M52 26l-3-7M44 29l-7-2M68 56l3 7M76 53l7 2" />
+            break;
+        case "people":
+            @* One person, room for a second. *@
+            <circle class="ea-soft ea-line" cx="48" cy="28" r="9" />
+            <path class="ea-soft ea-line" d="M31 68V58a13 13 0 0 1 13-13h8a13 13 0 0 1 10 5" />
+            <circle class="ea-accent" stroke-dasharray="1 5" cx="76" cy="34" r="8" />
+            <path class="ea-accent" stroke-dasharray="1 5" d="M61 68v-6a12 12 0 0 1 12-12h6a12 12 0 0 1 12 12v6" />
+            break;
     }
 </svg>
 
 @code {
-    /// <summary>The scene: pot, basket or map.</summary>
+    /// <summary>The scene: pot, basket, map, shelf, cloud, link or people.</summary>
     [Parameter] public string Name { get; set; } = "pot";
 
     /// <summary>The scene for an <see cref="EmptyState"/> icon; null where the logo stands instead (a bowl, or an error).</summary>
@@ -39,6 +62,10 @@
         "book" => "pot",
         "bag" => "basket",
         "map" => "map",
+        "home" => "shelf",
+        "cloud-off" => "cloud",
+        "link" => "link",
+        "users" => "people",
         _ => null,
     };
 }

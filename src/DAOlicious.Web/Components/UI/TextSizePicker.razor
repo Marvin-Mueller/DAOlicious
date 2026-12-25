@@ -12,10 +12,9 @@
         }
         @foreach (var size in TextSizePreference.All)
         {
-            <a href="@Link(TextSizePreference.Key(size))" class="segmented__item" aria-current="@(size == Marked ? "page" : null)">@Name(size)</a>
+            <a href="@Link(TextSizePreference.Key(size))" class="segmented__item text-size-picker__item" data-size="@TextSizePreference.Key(size)" aria-current="@(size == Marked ? "page" : null)"><span aria-hidden="true">@T["Theme.TextSize.Sample"]</span><span class="visually-hidden">@Name(size)</span></a>
         }
     </nav>
-    <p class="hint">@T["Theme.TextSize.Hint"]@(_canFollow ? $" {T["Theme.Hint"]}" : "")</p>
 </div>
 
 @code {

@@ -5,7 +5,6 @@
    changes while the page is open. Nothing here asks for a permission: the features ask when
    they are used. *@
 <SettingsSheet Id="@Id" Title="@T["Permissions.Title"]">
-    <p class="hint">@T["Permissions.Lead"]</p>
     <ul class="list permissions">
         @foreach (var (name, icon, title, use) in Items())
         {
@@ -24,11 +23,11 @@
             </li>
         }
     </ul>
-    <div class="permissions__change">
-        <p class="settings__label">@T["Permissions.Change"]</p>
+    <details class="fold permissions__change">
+        <summary class="fold__summary"><span class="settings__label">@T["Permissions.Change"]</span><Icon Name="chevron-down" Class="fold__chevron" /></summary>
         <p class="hint">@T["Permissions.Iphone"]</p>
         <p class="hint">@T["Permissions.Browser"]</p>
-    </div>
+    </details>
 </SettingsSheet>
 
 @code {

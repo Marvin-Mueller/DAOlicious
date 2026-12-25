@@ -212,7 +212,10 @@ fieldset.field > .field__label { padding: 0; }
 /* Fine-tuning options only make sense while the switch above them is on: hidden otherwise
    (values are kept and still submitted, so switching back on restores them).
    Child combinators keep each master scoped to its own group, so nesting works. */
-.toggle-group:has(> .toggle--master .switch:not(:checked)) > :is(.toggle--sub, .toggle-group--nested) { display: none; }
+.toggle-group:has(> .toggle--master .switch:not(:checked)) > .toggle-group--nested { display: none; }
+/* One dependent row glides in and out under its switch; a transition, so never on page load. */
+.toggle-group > .toggle--sub { max-height: 9rem; transition: max-height var(--dur) var(--ease), min-height var(--dur) var(--ease), padding-block var(--dur) var(--ease), opacity var(--dur) var(--ease), visibility var(--dur); }
+.toggle-group:has(> .toggle--master .switch:not(:checked)) > .toggle--sub { overflow: clip; visibility: hidden; min-height: 0; max-height: 0; padding-block: 0; border-top-width: 0; opacity: 0; }
 .toggle__text { display: grid; gap: var(--space-half); min-width: 0; overflow-wrap: anywhere; }
 .toggle__hint { font: var(--type-footnote); color: var(--color-text-2); }
 
