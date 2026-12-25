@@ -93,12 +93,11 @@ body:has(.allergy-card--full) .scan-btn { display: none; }
 .scan-form:has(.scan-any__text:placeholder-shown) .btn { display: none; }
 .scan-any__choice { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
 .scan-any__choice > * { margin: 0; }
-/* Sixths, so a last row of one or two tiles fills the width like the others. */
+/* Sixths, so no tile is left alone in the last row: seven are three, two and two. */
 .scan-any__choice .add-ways__tiles { grid-template-columns: repeat(6, minmax(0, 1fr)); }
 .scan-any__choice .add-way { grid-column: span 2; }
-.scan-any__choice .add-way:last-child:nth-child(3n + 1) { grid-column: span 6; }
-.scan-any__choice .add-way:nth-last-child(-n + 2):nth-child(3n + 1):not(:last-child),
-.scan-any__choice .add-way:last-child:nth-child(3n + 2) { grid-column: span 3; }
+.scan-any__choice :has(> .add-way:last-child:nth-child(3n + 1 of .add-way)) > .add-way:nth-last-child(-n + 4),
+.scan-any__choice :has(> .add-way:last-child:nth-child(3n + 2 of .add-way)) > .add-way:nth-last-child(-n + 2) { grid-column: span 3; }
 .scan-origin { margin: 0 0 var(--space-4); font: var(--type-subhead); }
 .scan-origin .btn { justify-self: start; padding-inline: 0; font: inherit; color: var(--color-accent); }
 .scan-any__kinds { text-align: center; text-wrap: balance; }
