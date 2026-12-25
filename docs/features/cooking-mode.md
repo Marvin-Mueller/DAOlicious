@@ -43,6 +43,19 @@ and a screen that does not turn off. The phone is often offline in the kitchen (
    that names it gets the first line, the next the second, later ones the last; a single
    step that names it keeps both. A step that names no ingredient line shows none rather
    than guessing.
+   **Amounts in the sentence** (`StepAmounts`): the app puts a line's amount, scaled and with its
+   substitute, at the ingredient's word ("**200 g Kartoffeln** schälen", "den **Rahm (50 ml)**"
+   where an article or adjective stands before it). The stored text is not rewritten. Only where the
+   whole line surely goes in there: not with "die Hälfte", "etwas", "Rest", a number of the step's own, a food on two lines
+   or a food named in several steps, unless the first one only cuts it. A wrong amount is worse than none.
+   **The list below** ("Dafür brauchst du") shows what no sentence has said, every line with a warning or a
+   portion taken out, and from four ingredients on all of them, to tick off.
+   **The picture** (`StepScenes`, `StepPicture`): board, bowl, pan, pot, oven with its temperature, dish, fridge or plate,
+   picked from the step's words, with up to three of the step's ingredients in it (the ids stamped at
+   import, drawn in colour in `img/foods.svg`). Own drawings, so no cost per recipe and nothing at
+   runtime. A step that says nothing certain has no picture; one that goes on cooking
+   without naming its pan keeps the one before. Decorative for screen readers, which keep "Schritt 2 von 4".
+   The first screen shows the ingredients as tiles with the same drawings.
 4. **Timers live in the browser** (`localStorage`, end time instead of a countdown), so
    they survive a reload and an enhanced navigation, and ring on any page of the web app:
    a chime of three rising notes (Web Audio, woken on every tap on the cooking page, so a timer that survived

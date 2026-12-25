@@ -1,4 +1,5 @@
 @using DAOlicious.Data
+@using DAOlicious.Web.Recipes
 
 @* Text of the adapted view (ADR 0034): every change is marked; a left-out ingredient leaves the step where it can. In an ingredient line the
    substitute takes the original's place; in a step the original stays and the substitute
@@ -14,7 +15,24 @@
     }
     else if (part.Substitute is not { } sub)
     {
-        @part.Text
+        @Plain(part.Text, 0)
+    }
+    else if (InStep && Amounts.FirstOrDefault(a => a.SplitAt(part.Text) is not null) is { } amount)
+    {
+        @* The amount is the substitute's own, so no note about a ratio follows. *@
+        @* A tap on it says all about the substitute, as the info button does in a list. *@
+        if (amount.SwapSheet is { } sheet)
+        {
+            @(part.Text + " ")<button type="button" class="adapted-open" popovertarget="@sheet" aria-haspopup="dialog">@Swapped(amount.Text, sub)</button>
+        }
+        else if (amount.SwapHref is { } href)
+        {
+            @(part.Text + " ")<a href="@href" class="adapted-open">@Swapped(amount.Text, sub)</a>
+        }
+        else
+        {
+            @(part.Text + " ")@Swapped(amount.Text, sub)
+        }
     }
     else if (InStep)
     {
@@ -33,4 +51,35 @@
 
     /// <summary>true = a step (original stays, substitute follows); false = an ingredient line.</summary>
     [Parameter] public bool InStep { get; set; }
+
+    /// <summary>Amounts to put at their ingredient's word in a step (<see cref="StepAmounts"/>).</summary>
+    [Parameter] public IReadOnlyList<StepAmount> Amounts { get; set; } = [];
+
+    /// <summary>The substitute with its own amount.</summary>
+    private RenderFragment Swapped(string amount, string substitute) => __builder =>
+    {
+        <mark class="adapted adapted--step"><Icon Name="swap" Class="adapted__arrow" /><span class="visually-hidden">@T["Swap.ReplaceWith"] </span><strong class="step-amount">@amount</strong> @substitute</mark>
+    };
+
+    /// <summary>Plain words with the amounts from <paramref name="next"/> on; built in code, so no space slips in before a full stop.</summary>
+    private RenderFragment Plain(string text, int next) => builder =>
+    {
+        for (var i = next; i < Amounts.Count; i++)
+        {
+            if (Amounts[i].SplitAt(text) is not { } around)
+            {
+                continue;
+            }
+
+            builder.AddContent(0, Plain(around.Before, i + 1));
+            builder.OpenElement(1, "strong");
+            builder.AddAttribute(2, "class", "step-amount");
+            builder.AddContent(3, Amounts[i].Before ? $"{Amounts[i].Text} {Amounts[i].Word}" : $"{Amounts[i].Word} ({Amounts[i].Text})");
+            builder.CloseElement();
+            builder.AddContent(4, Plain(around.After, i + 1));
+            return;
+        }
+
+        builder.AddContent(5, text);
+    };
 }
