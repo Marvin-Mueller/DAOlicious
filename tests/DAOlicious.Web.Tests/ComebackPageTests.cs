@@ -138,6 +138,13 @@ public sealed class ComebackPageTests : IDisposable
         Assert.Contains("href=\"/recipe/lasagne#versions\"", page, StringComparison.Ordinal);
         Assert.Contains("2 Zucchini", page, StringComparison.Ordinal);
         _ = Assert.Single(_importer.DraftCalls);
+
+        // Back from the recipe the text is still there; discarding it leads to the recipe again.
+        var address = new Uri($"/import/draft/{draft}", UriKind.Relative);
+        Assert.Contains("2 Zucchini", await _client.GetStringAsync(address), StringComparison.Ordinal);
+        using var discarded = await PostDraftAsync(draft, "2 Zucchini", "discard");
+        using var opened = await _client.GetAsync(address);
+        Assert.EndsWith("/recipe/lasagne#versions", opened.Headers.Location!.OriginalString, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -155,6 +162,35 @@ public sealed class ComebackPageTests : IDisposable
         var earlier = Extras.Get("lasagne").Comeback!.Earlier!;
         Assert.Equal(["creaminess"], earlier[0].Missing!);
         Assert.Null(earlier[1].Missing);
+    }
+
+    [Fact]
+    public async Task ABookAddedOnASavedDraftsOldPage_IsNotDroppedSilently()
+    {
+        _importer.SetupOutcome(ImportOutcome.Success(new DAOlicious.Web.Localization.TextRef("Import.Done"), "lasagne"));
+        var draft = Drafted(new ComebackDraft("Lasagne"));
+        _ = await SubmitAsync(draft);
+
+        using var answer = await PostDraftAsync(draft, "1 Zucchini", "save", KeyValuePair.Create("Form.BookTitle", "Kochbuch"));
+
+        Assert.Contains("Schon gespeichert", await answer.Content.ReadAsStringAsync(), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task AFailedSave_KeepsWhatWasMissing()
+    {
+        Extras.SetComeback("lasagne", new ComebackDish("Lasagne"));
+        var cooked = new ComebackVersion(1, new DateOnly(2026, 12, 20), "Lasagne", [], [], Missing: ["texture"], Note: "mehr Sauce");
+        var draft = Drafted(new ComebackDraft("Lasagne", "lasagne", cooked));
+        _importer.SetupOutcome(ImportOutcome.Failed(new DAOlicious.Web.Localization.TextRef("Import.Error.NoResult")));
+        _ = await SubmitAsync(draft);
+        _importer.SetupOutcome(ImportOutcome.Success(new DAOlicious.Web.Localization.TextRef("Import.Done"), "lasagne"));
+
+        _ = await SubmitAsync(draft);
+
+        var version = Assert.Single(Extras.Get("lasagne").Comeback!.Earlier!);
+        Assert.Equal(["texture"], version.Missing!);
+        Assert.Equal("mehr Sauce", version.Note);
     }
 
     [Fact]
@@ -192,11 +228,11 @@ public sealed class ComebackPageTests : IDisposable
     }
 
     /// <summary>Sends the draft's page; the token comes from another page, as when an old one is still open.</summary>
-    private Task<HttpResponseMessage> PostDraftAsync(string draft, string ingredients) =>
+    private Task<HttpResponseMessage> PostDraftAsync(string draft, string ingredients, string action = "save", params KeyValuePair<string, string>[] more) =>
         _client.PostFormAsync(Page, $"/import/draft/{draft}",
         [
-            new("_handler", "draft-form"), new("Form.Action", "save"), new("Form.Title", "Lasagne"),
-            new("Form.Ingredients", ingredients), new("Form.Steps", "Backen."),
+            new("_handler", "draft-form"), new("Form.Action", action), new("Form.Title", "Lasagne"),
+            new("Form.Ingredients", ingredients), new("Form.Steps", "Backen."), .. more,
         ]);
 
     private async Task WaitForSavesAsync()

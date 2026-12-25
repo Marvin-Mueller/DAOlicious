@@ -207,6 +207,8 @@
   "Draft.SavedAlready": "Scho gspycheret",
   "Draft.SavedAlready.Text": "Was du hie gänderet hesch, steit nid im Rezäpt. Dert chasch es nachetrage.",
   "Draft.SavedAlready.Open": "Zum Rezäpt",
+  "Draft.SavedAlready.Saving": "Wird scho gspycheret",
+  "Draft.SavedAlready.Status": "Fortschritt aaluege",
   "Draft.Job.Generate": "Rezäpt entwärfe",
   "Draft.Job.Read": "Rezäpt uslääse",
   "Draft.Job.Save": "Rezäpt spichere",

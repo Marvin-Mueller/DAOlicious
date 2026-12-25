@@ -93,10 +93,13 @@ else
 
     @if (_savedAt is not null)
     {
-        <Notice Kind="warn" Title="@T["Draft.SavedAlready"]">
-            <p>@T["Draft.SavedAlready.Text"]</p>
-            <div class="notice__action"><a class="btn" href="@_savedAt">@T["Draft.SavedAlready.Open"]</a></div>
-        </Notice>
+        @* "Save" is far below on a phone: the answer comes into view. *@
+        <div data-scroll-here>
+            <Notice Kind="warn" Title="@(_saving ? T["Draft.SavedAlready.Saving"] : T["Draft.SavedAlready"])">
+                <p>@T["Draft.SavedAlready.Text"]</p>
+                <div class="notice__action"><a class="btn" href="@_savedAt">@(_saving ? T["Draft.SavedAlready.Status"] : T["Draft.SavedAlready.Open"])</a></div>
+            </Notice>
+        </div>
     }
 
     <form id="draft-form" data-live-hold method="post" data-enhance @formname="draft-form" @onsubmit="HandleSubmit" class="form">
@@ -135,6 +138,7 @@ else
 
     // Where the saved recipe is, once an old open page with other text was sent again.
     private string? _savedAt;
+    private bool _saving;
 
     protected override void OnInitialized()
     {
@@ -144,6 +148,15 @@ else
         {
             if (Jobs.ComebackSavedAt(Drafts, DraftId) is { } saved)
             {
+                if (Drafts.Unsaved<DraftForm>(DraftId) is { } kept)
+                {
+                    // Back from the recipe: what was typed is still here to carry over.
+                    Form = kept;
+                    Form.Action = null;
+                    SayNotSaved(saved);
+                    return;
+                }
+
                 Nav.NavigateTo(saved);
                 return;
             }
@@ -173,11 +186,12 @@ else
         {
             if (Form.Action == "save" && Differs(_draft, Form))
             {
-                // The typed text stays on the page, so it can be carried over to the recipe.
-                _savedAt = saved;
+                Drafts.KeepUnsaved(DraftId, Form);
+                SayNotSaved(saved);
                 return;
             }
 
+            Drafts.DropUnsaved(DraftId);
             Nav.NavigateTo(saved);
             return;
         }
@@ -233,19 +247,22 @@ else
         var extras = Extras.Get(id);
         var current = extras.DeletedAt is null ? Recipes.GetOriginal(id) : null;
         var shared = current is not null && Recipes.IsShared(id) ? extras.Comeback : null;
-        Drafts.SettleComeback(DraftId, current is null ? null : ComebackEndpoints.VersionOf(current, Audiences.Today()), shared, extras.Comeback?.Current);
+        Drafts.SettleComeback(DraftId, current is null ? null : ComebackEndpoints.VersionOf(current, Audiences.Today()), shared);
         if (current is not null && shared is null)
         {
             Extras.KeepStepPhotos(id, steps);
         }
     }
 
-    private static bool Differs(RecipeDraft saved, DraftForm typed) =>
+    private void SayNotSaved(string savedAt) => (_savedAt, _saving) = (savedAt, Jobs.IsSaving(DraftId));
+
+    private bool Differs(RecipeDraft saved, DraftForm typed) =>
         typed.Check(out var numbers) is not null
         || typed.Title?.Trim() != saved.Title
         || !typed.IngredientLines.SequenceEqual(saved.Ingredients)
         || !typed.StepLines.SequenceEqual(saved.Instructions)
-        || numbers != saved.Numbers;
+        || numbers != saved.Numbers
+        || typed.Book != Drafts.Book(DraftId);
 
     // Keeps what was typed (title, steps, times, book, link), then converts the measures again;
     // the ingredient lines come anew from the source's own lines. Not once the draft is (being) saved.

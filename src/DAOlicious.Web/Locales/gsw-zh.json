@@ -207,6 +207,8 @@
   "Draft.SavedAlready": "Scho gspeicheret",
   "Draft.SavedAlready.Text": "Was du da gänderet häsch, staat nöd im Rezept. Det chasch es naatrage.",
   "Draft.SavedAlready.Open": "Zum Rezept",
+  "Draft.SavedAlready.Saving": "Wird scho gspeicheret",
+  "Draft.SavedAlready.Status": "Fortschritt aaluege",
   "Draft.Job.Generate": "Rezäpt entwerfe",
   "Draft.Job.Read": "Rezäpt uslääse",
   "Draft.Job.Save": "Rezäpt speichere",

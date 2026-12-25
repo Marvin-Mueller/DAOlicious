@@ -207,6 +207,8 @@
   "Draft.SavedAlready": "Ya está guardada",
   "Draft.SavedAlready.Text": "Lo que has cambiado aquí no está en la receta. Puedes añadirlo allí.",
   "Draft.SavedAlready.Open": "Ir a la receta",
+  "Draft.SavedAlready.Saving": "Ya se está guardando",
+  "Draft.SavedAlready.Status": "Ver el progreso",
   "Draft.Job.Generate": "Creando borrador de receta",
   "Draft.Job.Read": "Leyendo receta",
   "Draft.Job.Save": "Guardando receta",

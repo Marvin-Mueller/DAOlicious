@@ -153,6 +153,18 @@ public sealed class ComebackTests : IDisposable
     }
 
     [Fact]
+    public void Next_DropsWhatWasSaidAboutAnotherVersion()
+    {
+        // Two drafts of version 1, both sent before the first was rated.
+        var asked = Text("v1", "colour") with { Number = 1 };
+
+        var dish = new ComebackDish("Lasagne").Next(Text("v1", "creaminess") with { Number = 1 }).Next(asked);
+
+        Assert.Equal(["creaminess"], dish.Earlier![0].Missing!);
+        Assert.Null(dish.Earlier[1].Missing);
+    }
+
+    [Fact]
     public void Extras_KeepTheDishAcrossARestart()
     {
         var path = Path.Combine(Directory.CreateDirectory(_root).FullName, RecipeExtrasStore.FileName);

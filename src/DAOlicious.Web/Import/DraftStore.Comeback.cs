@@ -56,10 +56,9 @@ public sealed partial class DraftStore
     /// Settles on saving which recipe the draft becomes: with <paramref name="replaced"/>, the
     /// recipe's text right now, it replaces that recipe; without (the recipe is gone) it is a new one.
     /// With <paramref name="shared"/>, the dish of a recipe another household has too, it becomes
-    /// a recipe of its own that carries the versions on. What was missing stays with the version it
-    /// was said about: it is left out when another one became the <paramref name="current"/> one meanwhile.
+    /// a recipe of its own that carries the versions on.
     /// </summary>
-    public void SettleComeback(string id, ComebackVersion? replaced, ComebackDish? shared = null, int? current = null)
+    public void SettleComeback(string id, ComebackVersion? replaced, ComebackDish? shared = null)
     {
         if (Comeback(id) is not { RecipeId: { } recipeId } comeback)
         {
@@ -72,11 +71,12 @@ public sealed partial class DraftStore
             return;
         }
 
-        var stillCurrent = current is null || comeback.Replaces?.Number == current;
+        // Keeps the number of the version the answer was about: the dish compares it when it counts.
         var cooked = replaced with
         {
-            Missing = stillCurrent ? comeback.Replaces?.Missing : null,
-            Note = stillCurrent ? comeback.Replaces?.Note : null,
+            Number = comeback.Replaces?.Number ?? 0,
+            Missing = comeback.Replaces?.Missing,
+            Note = comeback.Replaces?.Note,
         };
         if (shared is not null)
         {
@@ -97,6 +97,31 @@ public sealed partial class DraftStore
         var path = IsValidId(id) ? DraftFileOf(id) : null;
         return path is not null && File.Exists(path) ? Lines(JsonNode.Parse(File.ReadAllText(path))?["changes"]) : [];
     }
+
+    /// <summary>
+    /// Keeps the form sent from an old page of a draft that is saved already, so its text is still
+    /// there when the person comes back from the recipe.
+    /// </summary>
+    public void KeepUnsaved<TForm>(string id, TForm form) where TForm : RecipeFormInput =>
+        File.WriteAllText(UnsavedFileOf(id), JsonSerializer.Serialize(form, BookJson));
+
+    /// <summary>The form kept by <see cref="KeepUnsaved"/>; null when there is none (or the file is unreadable).</summary>
+    public TForm? Unsaved<TForm>(string id) where TForm : RecipeFormInput
+    {
+        try
+        {
+            return File.Exists(UnsavedFileOf(id)) ? JsonSerializer.Deserialize<TForm>(File.ReadAllText(UnsavedFileOf(id)), BookJson) : null;
+        }
+        catch (JsonException)
+        {
+            return null;
+        }
+    }
+
+    /// <summary>Drops the form kept by <see cref="KeepUnsaved"/>.</summary>
+    public void DropUnsaved(string id) => File.Delete(UnsavedFileOf(id));
+
+    private string UnsavedFileOf(string id) => Path.Combine(FolderOf(id), "unsaved.json");
 
     private void WriteComeback(string id, ComebackDraft comeback) =>
         File.WriteAllText(Path.Combine(FolderOf(id), ComebackFile), JsonSerializer.Serialize(comeback, BookJson));
