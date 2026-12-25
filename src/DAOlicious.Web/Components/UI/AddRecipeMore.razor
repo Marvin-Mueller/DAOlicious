@@ -53,7 +53,7 @@
         var household = Services.CurrentHousehold().Id;
         _recent = [.. Jobs.Recent(50).Where(j => j.Kind switch
         {
-            ImportJobKind.ExtractReceipt or ImportJobKind.DesignMenu or ImportJobKind.Discover => false,
+            ImportJobKind.ExtractReceipt or ImportJobKind.DesignMenu or ImportJobKind.Discover or ImportJobKind.Recognise => false,
             // Without an ingredient it only follows a save: nobody asked for it.
             ImportJobKind.Homemade when j.Ingredient is null => false,
             ImportJobKind.Reevaluate => j.Progress is not null,
