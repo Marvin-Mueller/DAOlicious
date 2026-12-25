@@ -1,0 +1,24 @@
+@using DAOlicious.Web.Journey
+@inject IServiceProvider Services
+@inject AudienceResolver Audiences
+
+@* This week's dish of the culinary journey, one quiet row in the week plan that leads to the map. *@
+@if (_journey.Stops.Count > 0)
+{
+    <div class="journey-row">
+        <SettingsRow Href="@JourneyView.Path" Icon="globe" Title="@T["Journey.Title"]" Meta="@Meta" Tour="journey" TestId="journey-row" />
+    </div>
+}
+
+@code {
+    [CascadingParameter] private HttpContext? HttpContext { get; set; }
+
+    private JourneyView _journey = null!;
+
+    private string Meta => _journey.ThisWeek is { } week
+        ? $"{T[$"Journey.Country.{week.Country.Code}"]} · {week.Recipe.Title}"
+        : T["Journey.Count", _journey.Cooked.Count, WorldMap.Shared.Countries.Count];
+
+    protected override void OnInitialized() =>
+        _journey = JourneyView.For(HttpContext, Services, Audiences.Resolve(HttpContext), T.Language.Content);
+}
