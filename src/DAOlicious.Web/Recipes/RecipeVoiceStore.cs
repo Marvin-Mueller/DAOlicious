@@ -93,6 +93,10 @@ public sealed partial class RecipeVoiceStore(HouseholdFolder household, Func<str
     /// <summary>Stores the photo of the person who tells (same rules as <see cref="RecipePhotoStore"/>).</summary>
     public (RecipePhotoStore.SaveResult Result, string? Name) SavePhoto(Stream content, long length) => _photos.Save(content, length);
 
+    /// <summary>True while another person fits, or somebody is there whose recording is still missing.</summary>
+    public static bool CanAdd(IReadOnlyList<VoiceRecording>? voices) =>
+        voices is null || voices.Count < MaxPerRecipe || voices.Any(v => v.File is null);
+
     /// <summary>Full path and content type of a recording or photo; null for unknown or invalid names.</summary>
     public (string Path, string ContentType)? Find(string? name)
     {
@@ -123,7 +127,8 @@ public sealed partial class RecipeVoiceStore(HouseholdFolder household, Func<str
     /// <summary>
     /// After a restore (the ZIP holds no recordings): keeps every recording whose file is still here,
     /// also those newer than the ZIP, with the photo that is still here. An entry of the ZIP
-    /// whose file is gone keeps its person, or goes when nobody was named.
+    /// whose file is gone keeps its person, or goes when nobody was named. The ZIP does hold the
+    /// people, so one it does not know goes unless they have a recording.
     /// </summary>
     public void KeepAfterRestore(IReadOnlyDictionary<string, RecipeExtras> before, RecipeExtrasStore extras)
     {
@@ -134,7 +139,7 @@ public sealed partial class RecipeVoiceStore(HouseholdFolder household, Func<str
         {
             var old = before.GetValueOrDefault(id)?.Voices ?? [];
             var now = restored.GetValueOrDefault(id)?.Voices ?? [];
-            var kept = now.UnionBy(old, v => v.Key, StringComparer.Ordinal)
+            var kept = now
                 .Select(v => (Zip: v, Old: old.FirstOrDefault(o => o.Key == v.Key)))
                 .Select(v => v.Zip with
                 {
@@ -144,6 +149,19 @@ public sealed partial class RecipeVoiceStore(HouseholdFolder household, Func<str
                 })
                 .Where(v => v.File is not null || v.By is not null)
                 .ToList();
+            foreach (var newer in old.Where(o => Here(o.File) is not null && !now.Any(v => v.Key == o.Key)))
+            {
+                var voice = newer with { Photo = Here(newer.Photo) };
+                if (VoiceRecording.EntryFor(kept, voice) is { } same)
+                {
+                    kept[kept.IndexOf(same)] = same.TakeIn(voice);
+                }
+                else
+                {
+                    kept.Add(voice);
+                }
+            }
+
             if (!kept.SequenceEqual(now))
             {
                 extras.SetVoices(id, kept);

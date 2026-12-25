@@ -62,6 +62,8 @@
         button.setAttribute('aria-label', { recording: box.dataset.textPause, paused: box.dataset.textResume }[state] ?? box.dataset.textRecord);
         $('[data-recorder-live]', box).hidden = state === 'done' || !canRecord();
         $('[data-recorder-result]', box).hidden = state !== 'done';
+        // Enter in the name field must not send the form without the recording under way either.
+        $('.recorder-save', box.closest('form')).disabled = state === 'recording' || state === 'paused';
     };
     const showTime = (box, seconds) => { $('[data-recorder-time]', box).textContent = clock(seconds); };
     const say = (box, text) => { $('[data-recorder-status]', box).textContent = text ?? ''; };
@@ -205,6 +207,8 @@
         } else if (e.target.closest('[data-recorder-stop]')) {
             stop(take);
         } else if (e.target.closest('[data-recorder-again]') && !isSending(box)) {
+            // Thrown away for good: else it would come back, and be saved under the next name.
+            if (finished) dropOne(finished.of, finished.id);
             clear(box);
         }
     });

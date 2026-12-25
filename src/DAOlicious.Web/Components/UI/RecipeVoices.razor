@@ -59,6 +59,7 @@
                         <AntiforgeryToken />
                         <input type="hidden" name="recipeId" value="@RecipeId" />
                         <input type="hidden" name="key" value="@voice.Key" />
+                        <input type="hidden" name="file" value="@file" />
                         <button type="submit" class="btn btn--secondary btn--danger btn--block">@T["Recipe.Voice.Delete.Confirm"]</button>
                     </form>
                 </details>
@@ -79,7 +80,7 @@
 @* Always here, also without room for another recording: the script drops the device's copy of a stored one. *@
 <div hidden data-page-script="@Assets["js/pages/voice-recorder.js"]" data-voice-of="@($"{Households.For(HttpContext).Id}/{RecipeId}")"
      data-voice-stored="@(Result is RecipeVoiceEndpoints.Saved or RecipeVoiceEndpoints.SavedWithoutPhoto)"></div>
-@if (Voices.Count < RecipeVoiceStore.MaxPerRecipe)
+@if (RecipeVoiceStore.CanAdd(Voices))
 {
     <div id="@RecipeChrome.VoiceSheet" popover class="sheet" role="dialog" aria-labelledby="voice-add-title">
         <div class="sheet__head">

@@ -341,9 +341,36 @@ test('A recipe says who it is from without a recording, and gets one later', asy
   await sheet.getByLabel('Von wem ist das Rezept?').fill('Tante Rosa');
   await startRecording(sheet, '0:02');
   await expect(sheet.getByRole('button', { name: 'Speichern' })).toBeHidden();
+  // Enter in the name field would send the form without the recording.
+  await sheet.getByLabel('Von wem ist das Rezept?').press('Enter');
+  await expect(sheet.locator('[data-recorder]')).toHaveAttribute('data-state', 'recording');
+  await expect(sheet.locator('form')).not.toHaveAttribute('aria-busy', 'true');
   await sheet.getByRole('button', { name: 'Fertig' }).click();
   await sheet.getByRole('button', { name: 'Speichern' }).click();
   await expect(card.getByRole('heading', { name: 'Tante Rosa erzählt' })).toBeVisible();
   await expect(card).toHaveCount(1);
   await removeRecording(page);
+});
+
+test('A recording thrown away never comes back under another name', async ({ page }) => {
+  await page.goto(recipe);
+  let sheet = await openRecorder(page);
+  await startRecording(sheet, '0:03');
+  await sheet.getByRole('button', { name: 'Fertig' }).click();
+  await sheet.getByRole('button', { name: 'Neu aufnehmen' }).click();
+  await sheet.getByLabel('Von wem ist das Rezept?').fill('Onkel Hans');
+  await sheet.getByRole('button', { name: 'Speichern' }).click();
+  await expect(page.locator('.voice').getByRole('heading', { name: 'Von Onkel Hans' })).toBeVisible();
+
+  for (const again of [() => Promise.resolve(null), () => page.reload()]) {
+    await again();
+    sheet = await openRecorder(page);
+    await expect(sheet.locator('[data-recorder]')).toHaveAttribute('data-state', 'idle');
+    await expect(sheet.getByText('Diese Aufnahme war noch nicht gespeichert.')).toBeHidden();
+    await sheet.getByRole('button', { name: 'Abbrechen' }).click();
+  }
+
+  await page.getByRole('button', { name: 'Person bearbeiten' }).click();
+  await page.getByRole('dialog', { name: 'Person bearbeiten' }).getByRole('button', { name: 'Person entfernen' }).click();
+  await expect(page.locator('.voice')).toHaveCount(0);
 });

@@ -133,24 +133,74 @@ public sealed class RecipeExtrasStore(string filePath, Lock? gate = null, Househ
     private static List<StepPhoto>? Without(IReadOnlyList<StepPhoto>? photos, Func<StepPhoto, bool> drop) =>
         (photos ?? []).Where(p => !drop(p)).ToList() is { Count: > 0 } rest ? rest : null;
 
-    /// <summary>Adds the person a recipe comes from, with or without a recording (the caller keeps to <see cref="RecipeVoiceStore.MaxPerRecipe"/>).</summary>
-    public void AddVoice(string recipeId, VoiceRecording voice) =>
-        Change(recipeId, e => e with { Voices = [.. e.Voices ?? [], voice] });
-
-    /// <summary>Changes who tells a recording and their photo; an unknown <see cref="VoiceRecording.Key"/> changes nothing.</summary>
-    public void ChangeVoice(string recipeId, string key, Func<VoiceRecording, VoiceRecording> change) =>
-        Change(recipeId, e => e with { Voices = e.Voices?.Select(v => v.Key == key ? change(v) : v).ToList() });
-
-    /// <summary>Removes a recording; returns it (then its files may go), null when the recipe has no such one.</summary>
-    public VoiceRecording? RemoveVoice(string recipeId, string key)
+    /// <summary>
+    /// Adds the person a recipe comes from, with or without a recording, or completes the entry of the
+    /// same person (<see cref="VoiceRecording.EntryFor"/>). Looks and writes in one step: an upload takes
+    /// long, and the entry may have been filled or removed in the meantime.
+    /// </summary>
+    /// <returns>False when there is no room; and the photo that was replaced (then its file may go).</returns>
+    public (bool Stored, string? OldPhoto) AddVoice(string recipeId, VoiceRecording voice)
     {
-        var old = Get(recipeId).Voices?.FirstOrDefault(v => v.Key == key);
-        if (old is not null)
+        ArgumentNullException.ThrowIfNull(voice);
+        var stored = false;
+        string? oldPhoto = null;
+        Change(recipeId, e =>
         {
-            Change(recipeId, e => e with { Voices = e.Voices?.Where(v => v.Key != key).ToList() is { Count: > 0 } rest ? rest : null });
-        }
+            var voices = e.Voices ?? [];
+            if (VoiceRecording.EntryFor(voices, voice) is { } known)
+            {
+                stored = true;
+                oldPhoto = voice.Photo is null ? null : known.Photo;
+                return e with { Voices = [.. voices.Select(v => v.Key == known.Key ? v.TakeIn(voice) : v)] };
+            }
 
+            stored = voices.Count < RecipeVoiceStore.MaxPerRecipe;
+            return stored ? e with { Voices = [.. voices, voice] } : e;
+        });
+        return (stored, oldPhoto);
+    }
+
+    /// <summary>
+    /// Changes who tells a recording and their photo; returns the entry as it was, null (and nothing
+    /// changed) for an unknown <see cref="VoiceRecording.Key"/>.
+    /// </summary>
+    public VoiceRecording? ChangeVoice(string recipeId, string key, Func<VoiceRecording, VoiceRecording> change)
+    {
+        VoiceRecording? old = null;
+        Change(recipeId, e =>
+        {
+            old = e.Voices?.FirstOrDefault(v => v.Key == key);
+            return old is null ? e : e with { Voices = [.. e.Voices!.Select(v => v.Key == key ? change(v) : v)] };
+        });
         return old;
+    }
+
+    /// <summary>
+    /// Deletes the recording <paramref name="file"/> and keeps its person, or removes the entry when
+    /// nobody is named; without <paramref name="file"/> removes a person who has no recording. An entry
+    /// that looks different by now stays: the page that asked was out of date.
+    /// </summary>
+    /// <returns>What went (its files may go), null when nothing did.</returns>
+    public VoiceRecording? RemoveVoice(string recipeId, string key, string? file)
+    {
+        VoiceRecording? gone = null;
+        Change(recipeId, e =>
+        {
+            if (e.Voices?.FirstOrDefault(v => v.Key == key && v.File == file) is not { } voice)
+            {
+                return e;
+            }
+
+            if (file is not null && voice.By is not null)
+            {
+                gone = voice with { Photo = null };
+                return e with { Voices = [.. e.Voices.Select(v => v.Key == key ? v with { File = null, Id = key } : v)] };
+            }
+
+            gone = voice;
+            return e with { Voices = e.Voices.Where(v => v.Key != key).ToList() is { Count: > 0 } rest ? rest : null };
+        });
+        return gone;
     }
 
     /// <summary>Replaces the recipe's recordings (after a restore).</summary>

@@ -17,7 +17,7 @@ public static class RecipeVoiceEndpoints
     /// <summary>Changes the name and the photo.</summary>
     public const string ChangePath = "/recipes/voice/change";
 
-    /// <summary>Deletes the recording for good; without one, the person.</summary>
+    /// <summary>Deletes the recording named by the field <c>file</c> for good; without it, the person.</summary>
     public const string DeletePath = "/recipes/voice/delete";
 
     /// <summary>Query key on the recipe page after a post.</summary>
@@ -55,17 +55,18 @@ public static class RecipeVoiceEndpoints
         {
             var id = form["recipeId"].ToString();
             var key = form["key"].ToString();
-            if (extras.Get(id).Voices?.FirstOrDefault(v => v.Key == key) is not { } voice)
+            if (extras.Get(id).Voices?.Any(v => v.Key == key) != true)
             {
                 return Back(id, null);
             }
 
             var (refused, photo) = SavePhoto(form, voices);
             // Without a recording the name is all there is: an emptied field keeps it.
-            extras.ChangeVoice(id, key, v => v with { By = VoiceRecording.CleanName(form["by"]) ?? (v.File is null ? v.By : null), Photo = photo ?? v.Photo });
+            var old = extras.ChangeVoice(id, key, v => v with { By = VoiceRecording.CleanName(form["by"]) ?? (v.File is null ? v.By : null), Photo = photo ?? v.Photo });
             if (photo is not null)
             {
-                voices.DeletePhoto(voice.Photo);
+                // Removed while the photo was on its way: the new one belongs to nobody.
+                voices.DeletePhoto(old is null ? photo : old.Photo);
             }
 
             return Back(id, refused ? PhotoNotChanged : null);
@@ -75,15 +76,11 @@ public static class RecipeVoiceEndpoints
         {
             var id = form["recipeId"].ToString();
             var key = form["key"].ToString();
-            if (extras.Get(id).Voices?.FirstOrDefault(v => v.Key == key) is { File: not null, By: not null } voice)
+            // The page names the recording it showed: an older page never removes the person instead.
+            var file = form["file"].ToString();
+            if (extras.RemoveVoice(id, key, file.Length > 0 ? file : null) is { } gone)
             {
-                // The recording goes, the person stays.
-                extras.ChangeVoice(id, key, v => v with { File = null, Id = v.Key });
-                voices.Delete(voice with { Photo = null });
-            }
-            else if (extras.RemoveVoice(id, key) is { } removed)
-            {
-                voices.Delete(removed);
+                voices.Delete(gone);
             }
 
             return Back(id, null);
@@ -114,10 +111,10 @@ public static class RecipeVoiceEndpoints
             return "leer";
         }
 
-        // Somebody named before without a recording: this one is theirs.
+        // Before the audio is written; storing the entry looks again.
         var all = extras.Get(id).Voices ?? [];
-        var known = all.FirstOrDefault(v => v.File is null && string.Equals(v.By, by, StringComparison.OrdinalIgnoreCase));
-        if (known is null && all.Count >= RecipeVoiceStore.MaxPerRecipe)
+        if (all.Count >= RecipeVoiceStore.MaxPerRecipe
+            && VoiceRecording.EntryFor(all, new VoiceRecording(isTold ? "" : null, today, by)) is null)
         {
             return "voll";
         }
@@ -135,19 +132,15 @@ public static class RecipeVoiceEndpoints
 
         // A photo that does not work never costs the recording: it can be added again.
         var (refused, photo) = SavePhoto(form, voices);
-        if (known is null)
+        var added = new VoiceRecording(file, today, by, photo, file is null ? $"{Guid.NewGuid():N}" : null);
+        var (stored, oldPhoto) = extras.AddVoice(id, added);
+        if (!stored)
         {
-            extras.AddVoice(id, new VoiceRecording(file, today, by, photo, file is null ? $"{Guid.NewGuid():N}" : null));
-        }
-        else
-        {
-            extras.ChangeVoice(id, known.Key, v => v with { File = file, On = today, Photo = photo ?? v.Photo });
-            if (photo is not null)
-            {
-                voices.DeletePhoto(known.Photo);
-            }
+            voices.Delete(added);
+            return "voll";
         }
 
+        voices.DeletePhoto(oldPhoto);
         return refused ? SavedWithoutPhoto : Saved;
     }
 

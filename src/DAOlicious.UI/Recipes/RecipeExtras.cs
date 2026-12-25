@@ -94,6 +94,24 @@ public sealed record VoiceRecording(string? File, DateOnly On, string? By = null
     [System.Text.Json.Serialization.JsonIgnore]
     public string Key => Id ?? File ?? "";
 
+    /// <summary>
+    /// The entry of the same person that takes in <paramref name="added"/>; null when it stands on its own.
+    /// A recording only joins an entry that has none, so nobody's second story replaces the first.
+    /// </summary>
+    public static VoiceRecording? EntryFor(IEnumerable<VoiceRecording> voices, VoiceRecording added)
+    {
+        ArgumentNullException.ThrowIfNull(added);
+        return added.By is null ? null : voices.FirstOrDefault(v =>
+            (added.File is null || v.File is null) && string.Equals(v.By, added.By, StringComparison.OrdinalIgnoreCase));
+    }
+
+    /// <summary>This entry with the recording and photo of <paramref name="added"/>, as far as it has them.</summary>
+    public VoiceRecording TakeIn(VoiceRecording added)
+    {
+        ArgumentNullException.ThrowIfNull(added);
+        return this with { File = added.File ?? File, On = added.File is null ? On : added.On, Photo = added.Photo ?? Photo };
+    }
+
     /// <summary>Longest name kept.</summary>
     public const int MaxNameLength = 60;
 
