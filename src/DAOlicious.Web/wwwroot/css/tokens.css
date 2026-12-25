@@ -295,6 +295,7 @@
     --color-stop:      light-dark(#A33A26, #F29A86);
     --color-stop-bg:   light-dark(#F8E4DF, #33190F);
     --color-stop-dot:  light-dark(#C4553D, #E0705A);
+    --color-logo-plate: light-dark(transparent, #FFFFFF); /* logos of the chains keep their own colours */
     --map-tiles-filter: none; /* OSM tiles as they are */
 }
 

@@ -14,10 +14,19 @@
 }
 .market-line__shut::before { content: ""; width: 0.5rem; height: 2px; background: var(--color-surface); }
 
-/* Another market or none (js/market-swap.js): the new name glides in from below, the sign stays put. */
-[data-trip-swapped] > :is(.market-line__name, .market-line__pick) { animation: market-in var(--dur-slow) var(--ease-enter) both; }
+/* Another market or none (js/market-swap.js): the new name or logo glides in from below, the sign stays put. */
+[data-trip-swapped] :is(.market-line__name, .market-line__pick, .market-logo__img) { animation: market-in var(--dur-slow) var(--ease-enter) both; }
 @keyframes market-in { from { opacity: 0; transform: translateY(0.7em); } }
-@media (prefers-reduced-motion: reduce) { [data-trip-swapped] > :is(.market-line__name, .market-line__pick) { animation: instant-fade var(--dur-fade) var(--ease) both; } }
+@media (prefers-reduced-motion: reduce) { [data-trip-swapped] :is(.market-line__name, .market-line__pick, .market-logo__img) { animation: instant-fade var(--dur-fade) var(--ease) both; } }
+
+/* The chain's logo in place of the name, never recoloured: one too dark for the dark page stands on a light plate there.
+   While the shop is shut the sign sits on its corner. */
+.market-logo { position: relative; display: inline-flex; flex: none; }
+.market-logo__img { width: auto; max-width: 5.5rem; height: 1.75rem; object-fit: contain; }
+.market-logo__img--plate { padding: var(--space-half); border-radius: var(--radius-small); background: var(--color-logo-plate); }
+.market-logo--shut { margin-inline-end: var(--space-1); }
+.market-logo--shut .market-logo__img { opacity: 0.7; }
+.market-logo .market-line__shut { position: absolute; inset: auto -0.375rem -0.375rem auto; box-shadow: var(--ring) var(--color-bg); }
 
 /* The top line of the shopping list: what is open, the market, the swap and "Shop together". */
 .shop-head { position: relative; display: flex; flex-wrap: wrap; align-items: center; margin-top: var(--space-2); }

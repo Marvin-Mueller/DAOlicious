@@ -53,6 +53,8 @@ RUN ingest/.venv/bin/pip install --no-cache-dir --no-deps -e ingest/
 # the nutrition food table (ADR 0031): nutrition-cache.json when the deploy copied it; the
 # demo excerpt is never used by itself (score_bridge.nutrition_table_path).
 COPY data/sighi-*.json data/nutrition-*.json data/
+# The chains' logos when the deploy copied them (docs/features/market-logos.md), else only a README.
+COPY data/market-logos/ data/market-logos/
 # The parser asks these which words are foods (known_foods.py).
 COPY src/DAOlicious.Knowledge/data/ src/DAOlicious.Knowledge/data/
 COPY --from=build /out/ /app/
