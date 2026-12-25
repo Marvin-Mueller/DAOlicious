@@ -21,7 +21,7 @@ internal static partial class SausageNames
     /// <summary>Words that may follow a sausage without being the food the city word describes.</summary>
     private const string NoNoun =
         "(?:und|oder|sowie|bzw|mit|ohne|vom|von|aus|in|im|am|für|fuer|zum|zur|nach|à|je|pro|ca"
-        + "|k?g|gramm|stk|stück|stueck|paar|er|packung|pack|dose|glas"
+        + "|k?g|gramm|stk|stück|stueck|paar|er|packung|pack|dose|b(?:ü|ue)chse|glas"
         + "|(?:auf|klein|fein|grob|ab|vor|tief)?(?:ge)?(?:schnitten|würfelt|wuerfelt|viertelt|halbiert|räuchert|raeuchert|brüht|brueht|kocht|braten|grillt|kühlt|kuehlt|froren|häutet|haeutet|macht|wärmt|waermt|tropft|pellt|waschen|hackt))";
 
     /// <summary>
