@@ -106,6 +106,128 @@ public sealed class CookDivisionTests
         Assert.Contains(1, division.WaitsFor[2]);
     }
 
+    [Theory]
+    [InlineData("Preheat the oven.", "Cut the potatoes into wedges.", "Spread the potatoes on a baking tray and cook for 30 minutes.")]
+    [InlineData("Backofen vorheizen.", "Kartoffeln schneiden.", "Die Kartoffeln auf ein Backblech legen und 30 Minuten garen.")]
+    [InlineData("Backofen vorheizen.", "Kartoffeln schneiden.", "Die Kartoffeln in eine ofenfeste Form geben und bei 200 Grad goldbraun werden lassen.")]
+    public void Cooking_on_a_tray_waits_for_the_oven_too(string preheat, string cut, string cook) =>
+        Assert.Equal([1, 2], Divide([preheat, cut, cook], "potatoes", "Kartoffeln").WaitsFor[2]);
+
+    [Theory]
+    [InlineData("Cut the dough into rounds, place on a baking sheet and chill for 30 minutes.")]
+    [InlineData("Teig zu Kugeln formen, auf ein Backblech legen und 30 Minuten ruhen lassen.")]
+    [InlineData("Teig auf ein Blech legen und zugedeckt ruhen lassen, ca. 30 Min.")]
+    [InlineData("Place the dough on a baking tray and leave to rise, covered, for 1 hour and 30 minutes.")]
+    [InlineData("Teig auf dem Blech bei 30 Grad eine Stunde gehen lassen.")]
+    [InlineData("Pon la masa en la bandeja y deja reposar 30 minutos.")]
+    [InlineData("Cut out the cookies and place them on a baking sheet.")]
+    [InlineData("Grease a baking dish with cooking spray.")]
+    [InlineData("Forra la bandeja con papel de cocina.")]
+    [InlineData("Peel the potatoes, mix with 2 minced garlic cloves and place on a baking tray.")]
+    [InlineData("Cook the pasta for 10 minutes, drain, tip into a baking dish.")]
+    [InlineData("Die Zwiebeln braten und in eine ofenfeste Form geben.")]
+    [InlineData("Den Braten in eine ofenfeste Form legen.")]
+    [InlineData("K\u00e4se zum \u00dcberbacken reiben und das Blech einfetten.")]
+    [InlineData("Auberginen auf ein Blech legen, salzen und 15 Minuten warten.")]
+    [InlineData("Teig auf ein Blech legen und zugedeckt ruhen lassen. Nach 30 Minuten wenden.")]
+    [InlineData("Braten auf ein Blech legen.")]
+    [InlineData("Teig auf ein Blech legen. Die Zwiebeln in der Pfanne 10 Minuten braten.")]
+    public void Getting_a_tray_ready_leaves_the_oven_to_the_baking_step(string tray)
+    {
+        var division = Divide(["Backofen vorheizen.", tray, "Im Ofen 20 Minuten backen."]);
+
+        Assert.DoesNotContain(1, division.WaitsFor[1]);
+        Assert.Contains(1, division.WaitsFor[^1]);
+    }
+
+    [Theory]
+    [InlineData("Kartoffeln in eine ofenfeste Form geben und \u00fcberbacken.")]
+    [InlineData("Kartoffeln in eine ofenfeste Form legen und mit K\u00e4se gratinieren.")]
+    [InlineData("Kartoffeln in eine ofenfeste Form geben und eine Stunde goldbraun werden lassen.")]
+    [InlineData("Kartoffeln in eine ofenfeste Form geben und eine Stunde schmoren.")]
+    [InlineData("Kartoffeln in eine ofenfeste Form geben und eine halbe Stunde fertig werden lassen.")]
+    [InlineData("Kartoffeln in eine Auflaufform geben und 30 Minuten garen.")]
+    [InlineData("Put the potatoes in a casserole dish and cook for 30 minutes at 200C.")]
+    [InlineData("Mix the potatoes with oil, spread on a baking tray for 30 minutes.")]
+    [InlineData("Das Fleisch aus der Pfanne auf ein Blech legen, 20 Minuten garen.")]
+    [InlineData("Bei 200 Grad 30 Minuten garen, am besten auf dem Blech.")]
+    [InlineData("Ein Blech einfetten. Die Kartoffeln auf das Blech legen. 30 Minuten garen.")]
+    [InlineData("Ein Blech einfetten, die Kartoffeln darauf verteilen und 30 Minuten garen.")]
+    [InlineData("Kartoffeln auf dem Blech verteilen und 30 Minuten garen.")]
+    [InlineData("Teig auf ein Blech legen, 30 Minuten ruhen lassen und 20 Minuten goldbraun werden lassen.")]
+    [InlineData("Put the potatoes in a baking dish for an hour.")]
+    [InlineData("Put the potatoes in a baking dish and braise.")]
+    [InlineData("Spread the potatoes on a baking tray, gas mark 6, until crisp.")]
+    [InlineData("Spread the potatoes on a baking tray at 200C.")]
+    [InlineData("Pon las patatas en la bandeja a 200\u00baC.")]
+    [InlineData("Pon las patatas en la bandeja una hora.")]
+    [InlineData("Pon las patatas en la bandeja y gratina.")]
+    public void Every_wording_of_cooking_on_a_tray_waits_for_the_oven(string cook) =>
+        Assert.Contains(1, Divide(["Backofen vorheizen.", cook]).WaitsFor[1]);
+
+    [Theory]
+    [InlineData("Preheat the oven.", "Grease a baking dish. Cook the pasta in salted water for 10 minutes.", "Tip the pasta into the dish and bake for 25 minutes.")]
+    [InlineData("Preheat the oven.", "Grease a baking dish. Simmer the sauce for 10 minutes.", "Bake the pasta for 20 minutes.")]
+    [InlineData("Backofen vorheizen.", "Ein Backblech einfetten. Die Kartoffeln 15 Minuten kochen.", "Kartoffeln im Ofen 20 Minuten backen.")]
+    [InlineData("Backofen vorheizen.", "Eine Backform einfetten. Eier und Zucker 5 Minuten schaumig r\u00fchren.", "Mehl unterheben und 40 Minuten backen.")]
+    [InlineData("Precalienta el horno.", "Engrasa una bandeja. Cocina la pasta 10 minutos.", "Hornea la pasta 20 minutos.")]
+    public void Greasing_a_tray_first_does_not_make_the_next_sentence_oven_work(string preheat, string ready, string bake)
+    {
+        var division = Divide([preheat, ready, bake], "pasta", "Kartoffeln", "Eier", "Mehl");
+
+        Assert.All(division.Screens.Index().Where(s => s.Item.Step == 2), s => Assert.DoesNotContain(1, division.WaitsFor[s.Index]));
+        Assert.Contains(1, division.WaitsFor[^1]);
+    }
+
+    [Fact]
+    public void A_wrong_guess_never_takes_the_oven_from_the_step_that_names_it()
+    {
+        var division = Divide(["Backofen vorheizen.", "Kartoffeln auf dem Blech 30 Minuten garen.", "Im Ofen 20 Minuten backen."], "Kartoffeln");
+
+        Assert.Contains(1, division.WaitsFor[1]);
+        Assert.Contains(1, division.WaitsFor[2]);
+    }
+
+    [Theory]
+    [InlineData("Slice the potatoes and spread them on a baking tray. Cook for 30 minutes until golden.")]
+    [InlineData("Kartoffeln in eine ofenfeste Form legen.", "30 Minuten garen.")]
+    [InlineData("Kartoffeln in eine ofenfeste Form legen.", "Zwiebeln in der Pfanne braten.", "Die Kartoffeln 30 Minuten garen.")]
+    public void Food_put_on_a_tray_is_still_there_on_the_next_screen(params string[] steps)
+    {
+        var division = Divide(["Backofen vorheizen.", .. steps], "potatoes", "Kartoffeln", "Zwiebeln");
+
+        Assert.Contains(1, division.WaitsFor[^1]);
+        Assert.All(division.WaitsFor.Take(division.WaitsFor.Count - 1), w => Assert.DoesNotContain(1, w));
+    }
+
+    [Fact]
+    public void Another_food_after_the_tray_is_not_on_it()
+    {
+        var division = Divide(["Backofen vorheizen.", "Kartoffeln in eine ofenfeste Form legen.", "Zwiebeln 10 Minuten garen.", "Alles im Ofen backen."], "Kartoffeln", "Zwiebeln");
+
+        Assert.DoesNotContain(1, division.WaitsFor[2]);
+        Assert.Contains(1, division.WaitsFor[3]);
+    }
+
+    [Theory]
+    [InlineData("Kartoffeln schneiden, in eine ofenfeste Form geben und \u00fcberbacken.", StepWorkKind.Main)]
+    [InlineData("Kartoffeln schneiden, in eine ofenfeste Form geben und eine Stunde goldbraun werden lassen.", StepWorkKind.Main)]
+    [InlineData("Corta las patatas y ponlas en la bandeja a 200\u00baC.", StepWorkKind.Main)]
+    [InlineData("Peel the potatoes, mix with 2 minced garlic cloves and place on a baking tray.", StepWorkKind.Prep)]
+    [InlineData("Kartoffeln schneiden, in eine ofenfeste Form geben und bei 200 Grad goldbraun werden lassen.", StepWorkKind.Main)]
+    [InlineData("Kartoffeln schneiden und auf ein Backblech legen.", StepWorkKind.Prep)]
+    public void A_tray_counts_as_heat_only_when_something_cooks_on_it(string text, StepWorkKind kind) =>
+        Assert.Equal(kind, StepWork.KindOf(text, cold: true));
+
+    [Fact]
+    public void Lining_a_tray_does_not_wait_for_the_oven()
+    {
+        var division = Divide(["Precalienta el horno.", "Forra la bandeja con papel de horno.", "Hornea las patatas 40 minutos."], "patatas");
+
+        Assert.DoesNotContain(1, division.WaitsFor[1]);
+        Assert.Contains(1, division.WaitsFor[2]);
+    }
+
     [Fact]
     public void Baking_powder_in_a_bowl_is_preparation() =>
         Assert.Equal(StepWorkKind.Prep, StepWork.KindOf("Mehl und Backpulver in einer Sch\u00fcssel mischen.", cold: false));
