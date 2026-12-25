@@ -14,7 +14,8 @@ public static class ReturnUrl
             return "/";
         }
 
-        var dropped = drop.ToHashSet(StringComparer.OrdinalIgnoreCase);
+        // Never the undo of a just added recipe: coming back later, one tap there would delete it.
+        var dropped = drop.Append(Import.ImportJob.AddedParam).ToHashSet(StringComparer.OrdinalIgnoreCase);
         var query = ctx.Request.Query
             .Where(q => !dropped.Contains(q.Key))
             .SelectMany(q => q.Value.Select(v => new KeyValuePair<string, string?>(q.Key, v)));

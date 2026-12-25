@@ -74,7 +74,9 @@ there. So one tap leads to a page with all three, the camera already running.
 12. **A reading that is certain is stored without the check page** and can be taken back where the
    recipe opens. A misread or missing line can hide an allergen, so certain is strict
    (`draft_trust.py`): a text is compared with its source word by word, a photo is read twice and both
-   readings must agree, a food only a step names is asked about (water, salt and oil aside), the
+   readings must agree, a food only a step names is asked about (`step_foods.py`: also those of
+   two words and doughs, but not water, salt, oil and words for whatever is there, such as "Gemüse"
+   or "Salat"), the
    servings must stand in the source, handwriting is always checked, and so is a post the household
    may have already. Otherwise the check page shows only the lines in doubt and those the draft may
    have missed, with the rest one tap away; when more than single lines is unclear (`whole_unclear`:

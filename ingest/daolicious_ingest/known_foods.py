@@ -45,14 +45,18 @@ _DESCRIBES_RE = re.compile(
 _CARRIES = ("contains", "may", "lactose")
 
 
-def is_known_food(name: str) -> bool:
-    """Whether a word of *name* is a food the public knowledge data names."""
+def is_known_food(name: str, *, besides: frozenset[str] = frozenset()) -> bool:
+    """Whether a word of *name* is a food the public knowledge data names.
+
+    *besides* are names that do not count where the caller knows they mean something else.
+    """
     words = _DESCRIBES_RE.sub("", _HANDLING_RE.sub("", normalize(name)))
     listed, phrases, carrying, neutral = _names()
     if any(_is_listed(word, listed) for word in words.split()) or phrases.search(words):
         return True
     # "mehligkochend" holds no flour: an entry without traits hides the shorter one inside it.
-    return carrying.search(neutral.sub("_", words)) is not None
+    found = carrying.finditer(neutral.sub("_", words))
+    return any(match[0] not in besides for match in found)
 
 
 def _is_listed(word: str, listed: frozenset[str]) -> bool:

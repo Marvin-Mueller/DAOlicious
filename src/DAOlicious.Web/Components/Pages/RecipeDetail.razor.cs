@@ -296,7 +296,7 @@ public partial class RecipeDetail
             SourceUrl = HasSource ? _recipe.SourceUrl : null,
             // The page's own URL with the anchor: a bare "#vertragen" resolves against <base href="/">
             // and would leave for the recipe list; the query keeps the version shown (?original=1).
-            TriedPath = $"{Nav.Uri.Split('#')[0]}#vertragen",
+            TriedPath = $"{UI.ReturnUrl.Without(HttpContext, DoneParams)}#vertragen",
             CookPath = _recipe.Instructions.Count > 0 ? CookUrlFor(version) : null,
             CanPlan = !Swapping && areas.Shows(FeatureArea.WeekPlan),
             PlanLabel = PlanLabel,

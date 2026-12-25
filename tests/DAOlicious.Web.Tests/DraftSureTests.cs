@@ -120,6 +120,18 @@ public sealed class DraftSureTests : IDisposable
         Assert.DoesNotContain(fields, static field => field.Contains("added=1", StringComparison.Ordinal));
     }
 
+    /// <summary>The info link of the verdict, "Vertragen?" and the articles lead back here too.</summary>
+    [Fact]
+    public async Task NoLinkOfTheRecipePage_OffersToTakeItBackAgain()
+    {
+        var page = await PageAsync("/recipe/suppe?added=1");
+
+        Assert.Contains("#vertragen", page, StringComparison.Ordinal);
+        Assert.Contains("verdict-panel__info", page, StringComparison.Ordinal);
+        Assert.DoesNotContain("added=1", page, StringComparison.Ordinal);
+        Assert.DoesNotContain("added%3D1", page, StringComparison.OrdinalIgnoreCase);
+    }
+
     [Fact]
     public async Task TheCheckPage_ShowsOnlyWhatIsUnclear()
     {

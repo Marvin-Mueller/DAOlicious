@@ -148,7 +148,7 @@ else
                 <RecipeSmallAmounts Flags="cooked" Cooked />
                 <RecipeArticles Flags="flags" Tolerated="tolerated" Small="small" Cooked="cooked" Audience="_audience.Settings" />
                 <p class="verdict-panel__about">
-                    <a href="@ArticleTopics.Href("rating", ReturnUrl.Without(HttpContext, []))" class="verdict-panel__info"><Icon Name="info" />@T["About.Title"]</a>
+                    <a href="@ArticleTopics.Href("rating", ReturnUrl.Without(HttpContext, DoneParams))" class="verdict-panel__info"><Icon Name="info" />@T["About.Title"]</a>
                 </p>
                 </div>
                 </ChildContent>

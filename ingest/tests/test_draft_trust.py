@@ -262,3 +262,38 @@ def test_words_sent_along_with_a_photo_are_compared_too() -> None:
     draft = {**DRAFT, "source_kind": "photo"}
     judged = judge(draft, "Dazu noch 100 g Butter", lambda: READING)
     assert (judged["sure"], judged["left_out"]) == (False, ["Dazu noch 100 g Butter"])
+
+
+@pytest.mark.parametrize(
+    "step",
+    [
+        "Einen Topf erhitzen und die Linsen darin rösten.",
+        "Ein paar Minuten kochen, sobald alles weich ist, vom Herd nehmen.",
+        "Sobald das Öl heiss ist, eine Zwiebel darin anbraten.",
+        "Den Milchtopf mit Deckel nehmen, Butterbrotpapier und Nudelholz bereitlegen.",
+        "In die Muffinform oder Brotbackform füllen, Käsereibe und Fleischwolf abwaschen.",
+        "Die Linsen in Stücke drücken, herum rühren und regelmässig wenden.",
+        "Die Linsensuppe mit Salz würzen, den Salat dazu reichen.",
+    ],
+)
+def test_a_word_that_is_no_food_is_not_asked(step: str) -> None:
+    text = TEXT.replace("#suppe #lecker", step)
+    judged = judge({**DRAFT, "instructions": [*DRAFT["instructions"], step]}, text)
+    assert (judged["sure"], judged["left_out"]) == (True, [])
+
+
+@pytest.mark.parametrize(
+    ("step", "asked"),
+    [
+        ("Einen Klecks Crème fraîche auf jeden Teller geben.", ["Crème fraîche"]),
+        ("Mit creme fraiche verfeinern.", ["creme fraiche"]),
+        ("Den Pak Choi und die Roten Beten dazugeben.", ["Pak Choi"]),
+        ("Mit roter Bete anrichten.", ["roter Bete"]),
+        ("Den Blätterteig auslegen.", ["Blätterteig"]),
+        ("Hefeteig ausrollen.", ["Hefeteig"]),
+        ("Mit Honig, Apfelessig und Hefe verrühren.", ["Honig", "Apfelessig", "Hefe"]),
+    ],
+)
+def test_foods_of_two_words_doughs_and_shelf_foods_are_asked(step: str, asked: list[str]) -> None:
+    judged = _photo(READING, instructions=[step])
+    assert (judged["sure"], judged["left_out"]) == (False, asked)

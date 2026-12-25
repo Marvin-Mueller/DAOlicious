@@ -27,10 +27,10 @@ from contextlib import contextmanager
 from dataclasses import dataclass, field
 from typing import Any
 
-from daolicious_ingest.departments import PLURAL_ENDINGS, normalize
+from daolicious_ingest.departments import normalize
 from daolicious_ingest.draft_error import DraftError
-from daolicious_ingest.known_foods import is_known_food
 from daolicious_ingest.logs import get_logger
+from daolicious_ingest.step_foods import is_unlisted_food, names_food, unlisted_foods
 
 _log = get_logger(__name__)
 
@@ -91,31 +91,6 @@ _SERVINGS_RE = re.compile(
     r"|\bf(?:ü|ue)r\s+(\d+)\s*[:.)]?\s*$",
     re.IGNORECASE | re.MULTILINE,
 )
-#: In a step these stand for what is listed, or are no food there ("braten", "eine Dose").
-_NOT_ASKED = frozenset({"gemuese", "fleisch", "obst", "braten", "dose", "deckel", "kuchen"})
-#: "Kokosmilch" in the list does not explain "Milch" in a step: these have to be listed themselves.
-_LISTED_THEMSELVES = frozenset({"milch", "butter", "sahne", "rahm", "joghurt", "quark", "kaese"})
-#: "Hähnchen" and "Hähnchenfleisch" in a step are the "Hähnchenbrust" of the list.
-_CUTS = (
-    "fleisch",
-    "brust",
-    "brueste",
-    "filet",
-    "filets",
-    "schenkel",
-    "keule",
-    "keulen",
-    "hack",
-    "zehe",
-    "zehen",
-)
-_PASTA = frozenset({"nudel", "nudeln", "pasta"})
-_PASTA_KINDS = frozenset({
-    "spaghetti", "penne", "fusilli", "tagliatelle", "linguine", "rigatoni", "farfalle",
-    "makkaroni", "hoernli", "lasagneblaetter", "conchiglie", "orecchiette", "bucatini",
-})  # fmt: skip
-#: Shorter words also end others by chance: "Ei" in "Brei".
-_HEAD_MIN = 4
 #: A step is a sentence. "Salz" alone is an ingredient, also when a step names salt.
 _STEP_WORDS = 5
 
@@ -234,56 +209,12 @@ def judge(
 def _foods_only_in_steps(draft: dict[str, Any], left_out: list[str]) -> list[str]:
     """Foods the steps name and no ingredient line has, as the step writes them."""
     listed = {word for line in [*draft["ingredients"], *left_out] for word in words_of(line)}
+    dish = words_of(draft["title"])
     found: dict[str, str] = {}
     for step in draft["instructions"]:
-        # "würzen", "braten": foods are nouns, unless somebody writes everything small.
-        small = step[1:] == step[1:].lower()
-        for token in _TOKEN_RE.findall(step):
-            word = _plain(token)
-            if (
-                (small or not token.islower())
-                and word not in found
-                and _is_unlisted_food(word, listed)
-            ):
-                found[word] = token
+        for food in unlisted_foods(step, listed, dish):
+            found.setdefault(" ".join(words_of(food)), food)
     return list(found.values())
-
-
-def _is_unlisted_food(word: str, listed: set[str]) -> bool:
-    if word in _NOT_ASKED or word[0].isdigit() or word.endswith("wasser"):
-        return False
-    if not is_known_food(word) or (word in _PASTA and listed & _PASTA_KINDS):
-        return False
-    if word == "eiweiss" and listed & {"ei", "eier"}:
-        return False
-    return not any(_stands_for(word, other) for other in listed)
-
-
-def _stands_for(word: str, listed: str) -> bool:
-    """Whether *word* in a step means *listed*: "Zwiebelringe", "Nudeln" for "Bandnudeln"."""
-    forms, others = _forms(word), _forms(listed)
-    if forms & others:
-        return True
-    if not forms & _LISTED_THEMSELVES and any(
-        len(form) >= _HEAD_MIN and other.endswith(form) for form in forms for other in others
-    ):
-        return True
-    # "Buttermilch" is no butter: what follows is a food of its own.
-    return any(
-        len(other) >= _HEAD_MIN
-        and word.startswith(other)
-        and not is_known_food(word.removeprefix(other))
-        for other in others
-    )
-
-
-def _forms(word: str) -> set[str]:
-    """The word, what it may be in the singular, and the animal a cut is from."""
-    return {word} | {
-        word.removesuffix(ending)
-        for ending in (*PLURAL_ENDINGS, *_CUTS)
-        if ending and len(word.removesuffix(ending)) > 1
-    }
 
 
 def _own_doubts(draft: dict[str, Any]) -> set[int]:
@@ -394,7 +325,7 @@ def _misses_food(line: _Line, steps: list[list[str]], listed: set[str], *, in_li
     if _is_step(line, steps, listed, in_list=in_list):
         return False
     foreign = [word for word in left if word not in listed]
-    if any(is_known_food(word) for word in foreign):
+    if any(names_food(word) for word in foreign) or unlisted_foods(line.text, listed):
         return True
     amounts = (word for word in words_of(_NO_AMOUNT_RE.sub(" ", line.text)) if word[0].isdigit())
     return not _is_heading(line) and (in_list or any(amounts))
@@ -408,7 +339,9 @@ def _is_step(line: _Line, steps: list[list[str]], listed: set[str], *, in_list: 
     if not in_list and line.words in steps:
         return True
     if in_list and (
-        line.words[0][0].isdigit() or any(_is_unlisted_food(word, listed) for word in line.words)
+        line.words[0][0].isdigit()
+        or any(is_unlisted_food(word, listed) for word in line.words)
+        or unlisted_foods(line.text, listed)
     ):
         return False
     return len(line.words) >= _STEP_WORDS and any(
@@ -424,5 +357,5 @@ def _is_heading_with_food(line: _Line, left: list[str]) -> bool:
         bool(colon)
         and left == [word for word in head if word not in _JOINERS]
         and not any(line.used[: len(head)])
-        and not any(is_known_food(word) for word in head)
+        and not any(names_food(word) for word in head)
     )

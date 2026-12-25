@@ -30,8 +30,16 @@ public sealed class CheckedRecipeTests
 
     [Fact]
     public void TheSameFoodWithAnotherLabel_TakesNoPlace() =>
-        Assert.Null(Assert.Single(Of(Flag("sahne", "supporting", new SubstitutionDto("Sahne", "", "Good", "", LabelCheck: true))).Foods).Swap);
+        Assert.Null(Assert.Single(Of(Flag("sahne", "supporting", new SubstitutionDto("Sahne", "", "Good", "", LabelCheck: true))).Foods!).Swap);
 
     [Fact]
-    public void AFlagWithoutALine_MarksNone() => Assert.Empty(Of(Flag("sahne", "supporting"), Flag("ei", "supporting")).Foods);
+    public void AFlagWithoutALine_MarksNone() => Assert.Null(Of(Flag("sahne", "supporting"), Flag("ei", "supporting")).Foods);
+
+    /// <summary>A problem of a homemade ingredient stands in its own recipe, no line here shows it.</summary>
+    [Fact]
+    public void AFlagOfAHomemadeIngredient_MarksNone() =>
+        Assert.Null(Of(Flag("sahne", "supporting"), Flag("ei", "supporting") with { Via = "eigen-1" }).Foods);
+
+    [Fact]
+    public void NothingFlagged_IsKnownAsThat() => Assert.Equal([], Of().Foods);
 }

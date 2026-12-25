@@ -40,13 +40,15 @@
         food.prepend(icon);
     };
 
-    // The check runs over the foods. Everything is known already; a flagged line that is not on
-    // the page (a translated recipe) would make the others look safe, so then none is marked.
+    // The check runs over the foods. Everything is known already; a flag without a line (no list
+    // at all) or a flagged line that is not on the page (a translated recipe) would make the others
+    // look safe, so then the check passes none of them.
     const check = async (page, flagged) => {
+        if (!flagged) return;
         const list = page.querySelector('.forming__foods');
         const foods = [...list?.querySelectorAll('[data-line]') ?? []];
         const found = new Map(flagged.map(f => [f.line, f]));
-        if (!found.size || [...found.keys()].some(line => !foods.some(food => food.dataset.line === line))) return;
+        if (!foods.length || [...found.keys()].some(line => !foods.some(food => food.dataset.line === line))) return;
         const step = still() ? 0 : Math.min(foodMs, checkMs / foods.length);
         for (const food of foods) {
             const mark = found.get(food.dataset.line);
