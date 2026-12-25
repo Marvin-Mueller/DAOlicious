@@ -9,7 +9,9 @@ namespace DAOlicious.Web.Planning;
 /// the list evaluated for the party, with the ranking and variety rules of
 /// <see cref="WeekFill"/>. Green before Yellow, "Mit Anpassung" before "Ungeprüft", never Red; none planned from a week before to
 /// a week after; varied main ingredients against yesterday, today and tomorrow and among the
-/// candidates themselves, as long as enough varied ones are left. Stable within a day.
+/// candidates themselves, as long as enough varied ones are left. Among equally good ones each person's
+/// taste gets a candidate in turn, and the last one is something new (docs/plans/learned-taste.md).
+/// Stable within a day.
 /// </summary>
 public static class VoteSuggest
 {
@@ -25,12 +27,14 @@ public static class VoteSuggest
     /// <param name="plan">The whole plan.</param>
     /// <param name="day">The day voted on.</param>
     /// <param name="planned">Planned recipes that are not in <paramref name="evaluated"/>, for variety.</param>
+    /// <param name="taste">What the party likes; null = nothing known.</param>
     public static IReadOnlyList<RecipeListItem> For(
         IReadOnlyList<RecipeListItem> evaluated,
         IReadOnlyDictionary<string, RecipeExtras> extras,
         IReadOnlyList<PlannedMeal> plan,
         DateOnly day,
-        IReadOnlyList<RecipeListItem>? planned = null)
+        IReadOnlyList<RecipeListItem>? planned = null,
+        LearnedTaste? taste = null)
     {
         ArgumentNullException.ThrowIfNull(evaluated);
         ArgumentNullException.ThrowIfNull(extras);
@@ -45,27 +49,32 @@ public static class VoteSuggest
         foreach (var order in (int[])[0, 1, 2])
         {
             var pool = WeekFill.Ranked(evaluated, order, extras, recent, seed);
-            // Varied ones first, then whatever of this colour is left.
-            foreach (var varied in (bool[])[true, false])
+            while (picks.Count < Count && pool.Count > 0)
             {
-                foreach (var candidate in pool)
-                {
-                    if (picks.Count == Count)
-                    {
-                        break;
-                    }
-
-                    if (picks.Contains(candidate.Recipe) || (varied && candidate.Mains.Overlaps(taken)))
-                    {
-                        continue;
-                    }
-
-                    picks.Add(candidate.Recipe);
-                    taken.UnionWith(candidate.Mains);
-                }
+                // Nothing somebody dislikes while there is something else, then varied ones, then to somebody's taste.
+                var next = pool
+                    .Select(c => (Candidate: c, Step: Step(c.Recipe)))
+                    .OrderBy(c => c.Step == TasteStep.Disliked)
+                    .ThenBy(c => c.Candidate.Mains.Overlaps(taken))
+                    .ThenBy(c => c.Step)
+                    .First().Candidate;
+                _ = pool.Remove(next);
+                picks.Add(next.Recipe);
+                taken.UnionWith(next.Mains);
             }
         }
 
         return picks.Count < Minimum ? [] : picks;
+
+        TasteStep Step(RecipeListItem recipe)
+        {
+            var dish = TasteDish.Of(recipe, extras.GetValueOrDefault(recipe.Id));
+            return taste switch
+            {
+                null => TasteStep.Open,
+                _ when picks.Count == Count - 1 => taste.ForSomethingNew(dish),
+                _ => taste.ForTurn(dish, day.DayNumber + picks.Count),
+            };
+        }
     }
 }

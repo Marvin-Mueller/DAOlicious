@@ -1,0 +1,186 @@
+using DAOlicious.Data;
+using DAOlicious.Domain;
+using DAOlicious.Web.Planning;
+using DAOlicious.Web.Recipes;
+
+namespace DAOlicious.Web.Tests;
+
+/// <summary>What the app learns about each person's taste, and what it must never read into it (docs/plans/learned-taste.md).</summary>
+public sealed class LearnedTasteTests
+{
+    private const string Kim = "kim";
+    private const string Luca = "luca";
+    private static readonly DateOnly Day = new(2026, 12, 1);
+
+    /// <summary>Four dishes per main ingredient; onion and salt are everywhere.</summary>
+    private static readonly IReadOnlyList<TasteDish> Dishes =
+        [.. new[] { "pilz", "lachs", "linse", "kürbis", "huhn" }.SelectMany(main => Enumerable.Range(1, 4).Select(i => Dish($"{main}-{i}", main)))];
+
+    private static TasteDish Dish(string id, string main) => new(id, ["zwiebel", "salz", main, $"beilage {id}"], [main], ["hauptgericht"]);
+
+    private static TasteDish Of(string id) => Dishes.Single(d => d.Id == id);
+
+    private static PersonProfile Person(string id, params string[] dislikes) => new(id, id, IntoleranceSettings.Default, dislikes);
+
+    private static RecipeExtras Stars(string recipe, params (string Person, int Stars)[] stars) =>
+        new(recipe, Ratings: [.. stars.Select(s => new RatingEntry(s.Person, s.Stars, Day))]);
+
+    private static LearnedTaste Learn(
+        PersonProfile[] people, RecipeExtras[]? extras = null, EatenDish[]? eaten = null, TasteBallot[]? ballots = null) =>
+        LearnedTaste.Learn(people, Dishes, (extras ?? []).ToDictionary(e => e.RecipeId), eaten ?? [], ballots ?? []);
+
+    [Fact]
+    public void WithoutAnything_EveryDishIsOpen()
+    {
+        var taste = Learn([Person(Kim), Person(Luca)]);
+
+        Assert.All(Dishes, d => Assert.Equal((TasteStep.Open, TasteStep.Open), (taste.For(d), taste.ForTurn(d, 1))));
+        Assert.Equal(TasteStep.Open, LearnedTaste.Nothing.For(Dishes[0]));
+    }
+
+    [Fact]
+    public void Praise_ReachesSimilarDishes_AndLeavesOthersOpen()
+    {
+        var taste = Learn([Person(Kim)], [Stars("pilz-1", (Kim, 5)), Stars("pilz-2", (Kim, 5)), Stars("pilz-3", (Kim, 5))]);
+
+        Assert.Equal(TasteStep.Liked, taste.For(Of("pilz-4")));
+        Assert.Equal(TasteStep.Open, taste.For(Of("lachs-1")));
+    }
+
+    [Fact]
+    public void WhatDidNotTaste_PutsSimilarDishesLast()
+    {
+        var taste = Learn([Person(Kim)], [Stars("lachs-1", (Kim, 1)), Stars("lachs-2", (Kim, 1)), Stars("lachs-3", (Kim, 2))]);
+
+        Assert.Equal(TasteStep.Disliked, taste.For(Of("lachs-4")));
+        Assert.Equal(TasteStep.Open, taste.For(Of("pilz-1")));
+    }
+
+    [Fact]
+    public void FewDishes_SayNothingAboutOthers()
+    {
+        var taste = Learn([Person(Kim)], [Stars("pilz-1", (Kim, 5)), Stars("pilz-2", (Kim, 5))]);
+
+        Assert.Equal(TasteStep.Liked, taste.For(Of("pilz-1")));
+        Assert.Equal(0, taste.Score(Kim, Of("pilz-3")));
+    }
+
+    [Fact]
+    public void TheSameFourStarsForEverything_FavourNoIngredientThatIsEverywhere()
+    {
+        var taste = Learn([Person(Kim)], [Stars("pilz-1", (Kim, 4)), Stars("lachs-1", (Kim, 4)), Stars("linse-1", (Kim, 4)), Stars("huhn-1", (Kim, 4))]);
+
+        Assert.Equal(TasteStep.Open, taste.For(Of("kürbis-1")));
+    }
+
+    [Fact]
+    public void ADishNotTolerated_IsNotLearnedAsBadTaste()
+    {
+        static RecipeExtras Reacted(string id)
+        {
+            return Stars(id, (Kim, 1)) with { Tried = [new TriedEntry(Kim, Tolerated: false, Day)] };
+        }
+
+        var taste = Learn([Person(Kim)], [Reacted("lachs-1"), Reacted("lachs-2"), Reacted("lachs-3")]);
+
+        Assert.All(Dishes, d => Assert.Equal(0, taste.Score(Kim, d)));
+    }
+
+    [Fact]
+    public void ADishSomebodyDidNotTolerate_IsNeverPutForward_HoweverMuchItWasLiked()
+    {
+        var liked = Stars("pilz-1", (Kim, 5), (Luca, 5)) with { Tried = [new TriedEntry(Luca, Tolerated: false, Day)] };
+
+        Assert.Equal(TasteStep.Open, Learn([Person(Kim), Person(Luca)], [liked]).For(Of("pilz-1")));
+        Assert.Equal(TasteStep.Liked, Learn([Person(Kim)], [liked]).For(Of("pilz-1")));
+    }
+
+    [Fact]
+    public void Tolerated_IsNoPraise()
+    {
+        var taste = Learn([Person(Kim)], [.. Dishes.Take(4).Select(d => new RecipeExtras(d.Id, Tried: [new TriedEntry(Kim, Tolerated: true, Day)]))]);
+
+        Assert.All(Dishes, d => Assert.Equal(0, taste.Score(Kim, d)));
+    }
+
+    [Fact]
+    public void WhatWasSetByHand_Wins()
+    {
+        RecipeExtras[] extras = [Stars("pilz-1", (Kim, 5)), Stars("pilz-2", (Kim, 5)), Stars("pilz-3", (Kim, 5)), Stars("pilz-4", (Kim, 2))];
+
+        // Their own stars against the similar dishes, a word on the "does not like" list against what was learned.
+        Assert.Equal(TasteStep.Disliked, Learn([Person(Kim)], extras).For(Of("pilz-4")));
+        Assert.Equal(TasteStep.Disliked, Learn([Person(Kim, "Pilze")], extras[..3]).For(new("neu", ["pilz"], ["pilz"], [])));
+        Assert.Equal(TasteStep.Liked, Learn([Person(Kim, "Pilze")], extras[..3]).For(Of("pilz-1")));
+    }
+
+    [Fact]
+    public void OnceOnThePlan_IsNoSign_ComingBackToItIs()
+    {
+        static EatenDish On(int day)
+        {
+            return new EatenDish("huhn-1", Day.AddDays(day), [Kim]);
+        }
+
+        Assert.Equal(TasteStep.Open, Learn([Person(Kim)], eaten: [On(0)]).For(Of("huhn-1")));
+        var often = Learn([Person(Kim), Person(Luca)], eaten: [On(0), On(10), On(20)]);
+        Assert.True(often.Score(Kim, Of("huhn-1")) > LearnedTaste.Clear);
+        Assert.Equal(0, often.Score(Luca, Of("huhn-1")));
+    }
+
+    [Fact]
+    public void AVote_SpeaksForThePick_AndHardlyAgainstTheRest()
+    {
+        var taste = Learn([Person(Kim)], ballots: [.. Enumerable.Repeat(new TasteBallot(Kim, "huhn-1", ["huhn-1", "linse-1", "lachs-1"]), 3)]);
+
+        Assert.Equal(TasteStep.Liked, taste.For(Of("huhn-1")));
+        Assert.Equal(TasteStep.Open, taste.For(Of("linse-1")));
+        Assert.True(taste.Score(Kim, Of("linse-1")) < 0);
+    }
+
+    [Fact]
+    public void DifferentTastes_BothGetTheirTurn_ButNothingTheOtherDislikes()
+    {
+        var taste = Learn([Person(Kim), Person(Luca)],
+        [
+            Stars("pilz-1", (Kim, 5)), Stars("pilz-2", (Kim, 5)), Stars("pilz-3", (Kim, 5), (Luca, 1)),
+            Stars("linse-1", (Luca, 5)), Stars("linse-2", (Luca, 5)), Stars("linse-3", (Luca, 5)),
+        ]);
+
+        Assert.Equal((TasteStep.Liked, TasteStep.Open), (taste.ForTurn(Of("pilz-1"), 0), taste.ForTurn(Of("linse-1"), 0)));
+        Assert.Equal((TasteStep.Open, TasteStep.Liked), (taste.ForTurn(Of("pilz-1"), 1), taste.ForTurn(Of("linse-1"), 1)));
+        Assert.Equal((TasteStep.Liked, TasteStep.Liked), (taste.For(Of("pilz-1")), taste.For(Of("linse-1"))));
+        Assert.Equal(TasteStep.Disliked, taste.ForTurn(Of("pilz-3"), 0));
+    }
+
+    [Fact]
+    public void SomethingNew_IsWhatNobodyHadYet()
+    {
+        var taste = Learn([Person(Kim)], [Stars("pilz-1", (Kim, 5))], [new EatenDish("huhn-1", Day, [Kim])]);
+
+        Assert.Equal(TasteStep.Liked, taste.ForSomethingNew(Of("lachs-1")));
+        Assert.Equal((TasteStep.Open, TasteStep.Open), (taste.ForSomethingNew(Of("pilz-1")), taste.ForSomethingNew(Of("huhn-1"))));
+    }
+
+    [Fact]
+    public void TheVote_OffersEachPersonsTaste_AndSomethingNew_ButNeverYellowBeforeGreen()
+    {
+        PersonProfile[] people = [Person(Kim), Person(Luca)];
+        RecipeExtras[] extras =
+        [
+            Stars("pilz-1", (Kim, 5)), Stars("linse-1", (Luca, 5)), Stars("huhn-1", (Kim, 1)), Stars("huhn-2", (Kim, 3)), Stars("huhn-3", (Kim, 3)),
+        ];
+        var taste = Learn(people, extras);
+        var byId = extras.ToDictionary(e => e.RecipeId);
+
+        string[] ids = ["pilz-1", "linse-1", "huhn-1", "huhn-2", "huhn-3", "kürbis-1"];
+        var offered = VoteSuggest.For([.. ids.Select(id => Row(id))], byId, [], Day, taste: taste).Select(r => r.Id).ToList();
+
+        Assert.Equal(["linse-1", "pilz-1"], offered.Take(2).Order());
+        Assert.Equal("kürbis-1", offered[2]);
+        Assert.Equal("huhn-1", VoteSuggest.For([Row("pilz-1", Verdict.Yellow), Row("huhn-1")], byId, [], Day, taste: taste)[0].Id);
+    }
+
+    private static RecipeListItem Row(string id, Verdict verdict = Verdict.Green) =>
+        new(id, id, "manual", verdict, false, [], Tags: ["hauptgericht"], CanonicalNames: Of(id).Names, MainIngredients: Of(id).Mains);
+}

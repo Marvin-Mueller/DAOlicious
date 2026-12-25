@@ -30,6 +30,7 @@ public static class RecipeSetup
         _ = services.AddTransient(sp => sp.CurrentRecipes().Products);
         _ = services.AddTransient(sp => sp.CurrentRecipes().StorageRules);
         _ = services.AddTransient(sp => sp.CurrentRecipes().Discoveries);
+        _ = services.AddTransient<HouseholdTaste>();
         _ = services.AddTransient<NewFinds>();
         _ = services.AddTransient(sp => sp.CurrentRecipes().Commands);
         _ = services.AddTransient(sp => sp.CurrentRecipes().Photos);

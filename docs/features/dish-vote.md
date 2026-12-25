@@ -41,7 +41,9 @@ it ends and how a tie is broken, all without a new tab, a second plan or a backg
    categories, not planned in this or last week, no shared main ingredient with the day
    before or after) and fills up with Yellow recipes only when fewer than three Green ones
    ("Mit Anpassung" before "Ungeprüft", ADR 0074)
-   are left. Never Red. The person who
+   are left. Never Red. Among equally good dishes each person's learned taste gets a
+   candidate in turn and the last one is something new
+   ([learned taste](../plans/learned-taste.md)). The person who
    started the vote (anyone, when it was started without accounts) can swap any candidate
    while it runs ("Tauschen" on its row, `VoteSwap`): a pick mode like the week plan's
    (cookie `dao-wahl-tausch`, one hour; it ends the week's pick mode and the other way
@@ -66,13 +68,14 @@ it ends and how a tie is broken, all without a new tab, a second plan or a backg
    Ending writes one normal `PlannedMeal` (day, slot, recipe, the vote's party key) through
    `MealPlanStore`, exactly as if it had been planned on `/week`; shopping list, cooking
    mode and the "Today" card follow from there. A vote nobody ended lapses with its day:
-   it is filtered out of every read once the day is over and removed by the next write.
+   it is out of every read of a running vote once the day is over.
    No background job, no scheduled close.
 6. **Stored in its own small household file.** `dish-votes.json` in the household folder
    (ADR 0027, ADR 0036), built through `HouseholdStores` like every household store:
    `{ id, day, meal, partyKey, candidates: [recipeId], ballots: { personId: recipeId },
-   startedBy (account id or null), startedAt, endedAt, winner }`. Only open votes and those
-   of today are kept; nothing about health. Part of backup and export like the other
+   startedBy (account id or null), startedAt, endedAt, winner }`. A vote counts
+   on its day only; past ones stay as long as the plan of that day (62 days) and only teach the
+   app what each person likes ([learned taste](../plans/learned-taste.md)); nothing about health. Part of backup and export like the other
    household files. `meal-plan.json` keeps its shape (several places read it).
 7. **No live updates, no push.** Other phones see the current state when they open or
    refresh the recipe list. Under the ballot, "Link teilen" sends the recipe

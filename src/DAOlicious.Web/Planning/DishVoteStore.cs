@@ -6,9 +6,9 @@ namespace DAOlicious.Web.Planning;
 
 /// <summary>
 /// Votes on tonight's dish (docs/features/dish-vote.md, decision 6) in <c>dish-votes.json</c> in the household
-/// folder (ADR 0027; also in the backup and the export). At most one vote per day and meal;
-/// votes of past days are left out of every read and dropped on the next write, so nothing
-/// needs a background job. Holds ids and names of picks only, nothing about health.
+/// folder (ADR 0027; also in the backup and the export). At most one vote per day and meal.
+/// A vote lapses with its day, so nothing needs a background job; it stays readable for the learned
+/// taste (<see cref="Past"/>) as long as the plan of that day and goes with the next write after that. Holds ids and names of picks only, nothing about health.
 /// </summary>
 public sealed class DishVoteStore(HouseholdFolder household)
 {
@@ -26,7 +26,16 @@ public sealed class DishVoteStore(HouseholdFolder household)
     {
         lock (_gate)
         {
-            return Load(today).FirstOrDefault(v => v.Day == day && v.Meal == meal);
+            return Load(today).FirstOrDefault(v => v.Day == day && v.Meal == meal && v.Day >= today);
+        }
+    }
+
+    /// <summary>The votes of days that are over, ended or lapsed.</summary>
+    public IReadOnlyList<DishVote> Past(DateOnly today)
+    {
+        lock (_gate)
+        {
+            return [.. Load(today).Where(v => v.Day < today)];
         }
     }
 
@@ -64,7 +73,7 @@ public sealed class DishVoteStore(HouseholdFolder household)
         DishVote? result = null;
         Change(today, all =>
         {
-            var index = all.FindIndex(v => v.Id == voteId && v.IsOpen && v.Candidates.Contains(recipeId ?? ""));
+            var index = all.FindIndex(v => v.Id == voteId && v.IsOpen && v.Day >= today && v.Candidates.Contains(recipeId ?? ""));
             if (index < 0)
             {
                 return;
@@ -88,7 +97,7 @@ public sealed class DishVoteStore(HouseholdFolder household)
         DishVote? result = null;
         Change(today, all =>
         {
-            var index = all.FindIndex(v => v.Id == voteId && v.IsOpen);
+            var index = all.FindIndex(v => v.Id == voteId && v.IsOpen && v.Day >= today);
             var at = index < 0 ? -1 : all[index].Candidates.ToList().IndexOf(replaced ?? "");
             if (at < 0 || all[index].Candidates.Contains(recipeId))
             {
@@ -114,7 +123,7 @@ public sealed class DishVoteStore(HouseholdFolder household)
         DishVote? result = null;
         Change(today, all =>
         {
-            var index = all.FindIndex(v => v.Id == voteId && v.IsOpen);
+            var index = all.FindIndex(v => v.Id == voteId && v.IsOpen && v.Day >= today);
             if (index < 0 || settle(all[index]) is not { End: true } settled)
             {
                 return;
@@ -137,7 +146,7 @@ public sealed class DishVoteStore(HouseholdFolder household)
 
     private List<DishVote> Load(DateOnly today) =>
         _file.Load(v => !string.IsNullOrWhiteSpace(v.Id) && v.Candidates is { Count: > 0 })
-            ?.Where(v => v.Day >= today)
+            ?.Where(v => v.Day >= today.AddDays(-MealPlanStore.KeepDays))
             .Select(v => v with { Ballots = v.Ballots ?? new Dictionary<string, string>(), PartyKey = v.PartyKey ?? "" })
             .ToList()
         ?? [];
