@@ -224,22 +224,37 @@ def test_the_program_says_what_it_did_or_what_failed(monkeypatch, tmp_path, caps
     module.main()
     assert capsys.readouterr().out == "Discovered: 0, pages read today: Fooby 0 of 6\n"
 
-    def fails(error: Exception) -> Any:
-        def run(_conn: sqlite3.Connection, _day: str, **_: Any) -> int:
-            raise error
+    def fails(_conn: sqlite3.Connection, _day: str, **_: Any) -> int:
+        raise module.PortalError("Fooby: nothing")
 
-        return run
+    monkeypatch.setattr(module, "discover", fails)
+    with pytest.raises(SystemExit) as stopped:
+        module.main()
+    assert stopped.value.code == "The search ended early: Fooby: nothing"
 
-    for error in (
-        TimeoutError("handshake"),
-        scrape_web.UnsafeUrlError("Host 'fooby.ch' not found."),
-        module.PortalError("nothing"),
+
+@pytest.mark.parametrize(
+    "error",
+    [
+        EOFError("cut off"),
+        LookupError("unknown encoding"),
+        scrape_web.UnsafeUrlError("not found"),
         scrape_web.RecipeNotFoundError("larger"),
-    ):
-        monkeypatch.setattr(module, "discover", fails(error))
-        with pytest.raises(SystemExit) as stopped:
-            module.main()
-        assert stopped.value.code == f"The search ended early: {error}"
+    ],
+)
+def test_whatever_one_portal_answers_the_other_is_read(conn, error):
+    web = TwoPortals([1], [2])
+
+    def fetch(url: str, max_bytes: int) -> str:
+        if url == PORTALS[0].sitemap:
+            raise error
+        return web.fetch(url, max_bytes)
+
+    net = Net(fetch, web.scrape, web.waits.append)
+    with pytest.raises(module.PortalError, match=f"^Fooby: .*{error}"):
+        discover(conn, DAY, also=("Migusto",), net=net, score_many=_score)
+
+    assert web.scraped == [_migusto(2)]
 
 
 def test_a_forbidden_sitemap_is_not_read(conn):
@@ -453,3 +468,17 @@ def test_a_portal_out_of_reach_does_not_stop_the_other(conn, gone):
     web.offline = ""
     assert _run(conn, web, also=("Migusto",)) == 1
     assert len(web.scraped) == 2
+
+
+def test_a_portal_without_running_numbers_is_a_draw_every_night():
+    swissmilk = next(p for p in PORTALS if p.name == "Swissmilk")
+    base = "https://www.swissmilk.ch/de/rezepte-kochideen"
+    sitemap = f"<loc>{base}/saisonkalender/</loc>" + "".join(
+        f"<loc>{base}/rezepte/LM2010{n:02}_64_B/gericht-{n}/</loc>" for n in range(30)
+    )
+
+    addresses = recipe_addresses(swissmilk, sitemap)
+
+    assert len(addresses) == 30
+    assert max(addresses) < 0
+    assert len(pick(addresses, 0, lambda _: False, DAY, 6)) == 6

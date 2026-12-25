@@ -41,7 +41,6 @@ from daolicious_ingest.recipe_build import build_recipe_dict
 from daolicious_ingest.score_bridge import score_recipes
 from daolicious_ingest.scrape_web import (
     USER_AGENT,
-    RecipeNotFoundError,
     fetch_bytes,
     recipe_id_for_url,
     scrape_web_recipe,
@@ -93,10 +92,10 @@ class Portal:
     name: str
     robots: str
     sitemap: str
-    #: Matches a recipe address (group 1) with the portal's running number (group 2,
-    #: higher = newer).
+    #: Matches a recipe address (group 1), with the portal's running number (group 2,
+    #: higher = newer) when the address has one. Without it every night is a draw.
     recipe: re.Pattern[str]
-    #: The terms forbid it for public and commercial purposes: read only when named.
+    #: The terms forbid it for public and commercial purposes or there are none: read when named.
     private_use_only: bool = False
 
 
@@ -116,16 +115,20 @@ PORTALS = (
         recipe=re.compile(r"<loc>(https://migusto\.migros\.ch/de/rezepte/[a-z0-9-]+/(\d+))</loc>"),
         private_use_only=True,
     ),
+    Portal(
+        name="Swissmilk",
+        robots="https://www.swissmilk.ch/robots.txt",
+        sitemap="https://www.swissmilk.ch/de/sitemap.xml",
+        recipe=re.compile(
+            r"<loc>(https://www\.swissmilk\.ch/de/rezepte-kochideen/rezepte/[\w-]+/[a-z0-9-]+/)</loc>"
+        ),
+        private_use_only=True,
+    ),
 )
 
 
 class PortalError(Exception):
     """A portal gave nothing to read tonight; its day stays open for another try."""
-
-
-#: What a portal can fail with. RecipeNotFoundError is a sitemap that is too large, ValueError a
-#: name that does not resolve.
-_PORTAL_ERRORS = (PortalError, RecipeNotFoundError, OSError, ValueError)
 
 
 Fetch = Callable[[str, int], str]
@@ -164,8 +167,15 @@ class Net:
 
 
 def recipe_addresses(portal: Portal, sitemap: str) -> dict[int, str]:
-    """The portal's recipe addresses by their running number."""
-    return {int(m.group(2)): m.group(1) for m in portal.recipe.finditer(sitemap)}
+    """The portal's recipe addresses by their running number.
+
+    Without one they count down from -1: never above the newest number, so never "new".
+    """
+    numbered = portal.recipe.groups > 1
+    return {
+        int(m.group(2)) if numbered else -place: m.group(1)
+        for place, m in enumerate(portal.recipe.finditer(sitemap), start=1)
+    }
 
 
 def pick(
@@ -329,7 +339,8 @@ def discover(
             continue
         try:
             stored += _read_portal(conn, portal, day, way, rate_and_store)
-        except _PORTAL_ERRORS as exc:
+        except Exception as exc:  # whatever one portal answers must not end the others' night
+            conn.rollback()
             _log.warning("discover: %s: %r", portal.name, exc)
             failures.append(f"{portal.name}: {exc!r}")
             continue
@@ -363,7 +374,7 @@ def main() -> None:
             print("Already searched today")
         found = discover(conn, day, also=args.also)
         read = [f"{p.name} {_read_today(conn, p, day)} of {PAGES_PER_NIGHT}" for p in active]
-    except _PORTAL_ERRORS as exc:
+    except PortalError as exc:
         # One line instead of a stack trace: /ops/status shows it.
         sys.exit(f"The search ended early: {exc}")
     finally:

@@ -129,6 +129,33 @@ public sealed class NewFindsTests
     }
 
     [Fact]
+    public void APortalForPrivateUse_StaysHidden_WhenNobodyNamesIt()
+    {
+        using var dir = new TestDataDir("dao-finds-");
+        var index = new HouseholdIndex(dir, TimeProvider.System);
+        var portals = Portals(index, []);
+        Assert.False(portals.MayShow("Migusto"));
+
+        _ = index.Create("Zweiter");
+
+        Assert.False(portals.MayShow("Migusto"));
+        Assert.True(portals.MayShow("Fooby"));
+    }
+
+    [Theory]
+    [InlineData("{ damaged", false)]
+    [InlineData("[{\"id\":\"../x\"}]", false)]
+    [InlineData("[]", true)]
+    public void AnUnreadableListOfHouseholds_CountsAsMoreThanOne(string content, bool readable)
+    {
+        using var dir = new TestDataDir("dao-finds-");
+        _ = Directory.CreateDirectory(dir);
+        File.WriteAllText(Path.Combine(dir, HouseholdIndex.FileName), content);
+
+        Assert.Equal(readable, Portals(new HouseholdIndex(dir, TimeProvider.System)).MayShow("Migusto"));
+    }
+
+    [Fact]
     public async Task TheApp_HandsTheNamedPortalsToTheSearch()
     {
         using var dir = new TestDataDir("dao-finds-");
@@ -149,8 +176,8 @@ public sealed class NewFindsTests
         Assert.DoesNotContain("data-testid=\"new-finds\"", page, StringComparison.Ordinal);
     }
 
-    private static HouseholdOnlyPortals Portals(HouseholdIndex index) => new(
-        Options.Create(new RecipeImportOptions { HouseholdOnlyPortals = ["Migusto"] }),
+    private static HouseholdOnlyPortals Portals(HouseholdIndex index, string[]? named = null) => new(
+        Options.Create(new RecipeImportOptions { HouseholdOnlyPortals = named ?? ["Migusto"] }),
         new HouseholdRegistry(
             new HouseholdStores(HouseholdRegistry.HomeId, new HouseholdFolder(index.DataRoot), TimeProvider.System), index));
 
