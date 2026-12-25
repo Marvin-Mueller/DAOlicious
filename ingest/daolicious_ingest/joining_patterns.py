@@ -136,5 +136,5 @@ EITHER_RE = re.compile(r"\s+oder\s+", re.IGNORECASE)  # "tiefgekühlt oder frisc
 LONE_ADJECTIVE_RE = re.compile(r"[a-zäöüß]+(?:e|en|er|es)")
 NOUN_RE = re.compile(r"(?<!\w)[A-ZÄÖÜ]")
 # Tinned fish has a histamine entry of its own, found by the word "Dose".
-TIN_RE = re.compile(r"[^(]*?\bdosen?\b", re.IGNORECASE)
+TIN_RE = re.compile(r"[^(]*?\b(?:dosen?|b(?:ü|ue)chsen?)\b", re.IGNORECASE)
 MEAT_AND_FISH = "meat-fish"
