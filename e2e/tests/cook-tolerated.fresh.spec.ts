@@ -2,14 +2,13 @@ import type { Page } from '@playwright/test';
 import { test, expect, savePerson } from './fixtures';
 import { deletePerson } from './diary-person';
 
-// "Nein" on the cooking mode's last screen leads to the recipe page, where "Wie war's?" opens
-// and asks which ingredient it was (the learning step). The cooking mode keeps a plain full post
-// for this answer, unlike the instant answers on the recipe page (ADR 0089), so the redirect
-// keeps its "#vertragen". Fresh household and its own person per test, so no other spec sees
-// the answers.
+// The cooking mode's last screen (docs/features/after-cooking.md): "Alles gut" answers with one tap,
+// "Nicht ganz" with "Nicht vertragen" leads to the recipe page, where "Wie war's?" opens and asks
+// which ingredient it was. Fresh household and its own person per test, so no other spec sees the answers.
 const recipe = 'yellow-kartoffelgratin';
 
-// A fresh person picked for "Today for", on the cooking mode's last screen; deleted afterwards.
+// A fresh person on the cooking mode's last screen, deleted afterwards. The only one under "Today
+// for", so "Alles gut" leaves no answers of people who stay to the specs after this one.
 async function onLastScreen(page: Page, run: (id: string) => Promise<void>) {
   const name = `Koch ${Date.now() % 100000}`;
   await page.goto('/profile/person/new');
@@ -17,11 +16,13 @@ async function onLastScreen(page: Page, run: (id: string) => Promise<void>) {
   await form.locator('input[name=name]').fill(name);
   await form.locator('input[name=household]').uncheck({ force: true });
   await savePerson(page);
+  await expect(page).toHaveURL(/\/profile\?saved=1/);
   await page.goto('/profile');
   await page.locator('a[href^="/profile/person/"]', { hasText: name }).click();
   const id = decodeURIComponent(page.url().split('/').pop()!);
   try {
-    await page.goto(`/for/choose?person=${encodeURIComponent(id)}&returnUrl=%2Frecipe%2F${recipe}%2Fcook`);
+    await page.goto(`/profile/choose?id=${encodeURIComponent(id)}`);
+    await page.goto(`/recipe/${recipe}/cook`);
     const lastId = await page.locator('[data-step]').last().getAttribute('id');
     await page.goto(`/recipe/${recipe}/cook#${lastId}`);
     await run(id);
@@ -30,67 +31,61 @@ async function onLastScreen(page: Page, run: (id: string) => Promise<void>) {
   }
 }
 
-test('Cooking mode: "Nein" on the last screen asks which ingredient it was', async ({ page }, info) => {
+test('Cooking mode: "Nicht vertragen" on the last screen asks which ingredient it was', async ({ page }, info) => {
   test.skip(info.project.name !== 'handy-fresh', 'fresh household, phone run only');
 
   await onLastScreen(page, async id => {
-    const quick = page.locator(`#vertragen-jetzt form.tried__quick:has(input[name=personId][value="${id}"])`);
-    await expect(quick).toBeVisible();
-    await expect(quick).not.toHaveAttribute('data-instant');
+    const step = page.locator('.cook-step.is-current');
+    await step.getByText('Nicht ganz').click();
+    await expect(step.getByRole('button', { name: 'Alles gut' })).toBeHidden();
+    const tick = step.locator(`input[name=notTolerated][value="${id}"]`);
+    await tick.press('Space');
+    await expect(tick).toBeChecked();
+    // Folded away, a tick no longer counts.
+    await step.getByText('Nicht ganz').click();
+    await step.getByText('Nicht ganz').click();
+    await expect(tick).not.toBeChecked();
+    // Enter is "Fertig", not the hidden "Alles gut".
+    await tick.press('Space');
+    await tick.press('Enter');
 
-    await quick.getByRole('button', { name: 'Nein' }).click();
-
-    await expect(page).toHaveURL(new RegExp(`/recipe/${recipe}#vertragen$`));
+    await expect(page).toHaveURL(new RegExp(`/recipe/${recipe}\\?cooked=\\w+#vertragen$`));
     const learn = page.locator(`#vertragen form.tried__learn:has(input[name=personId][value="${id}"])`);
     await expect(learn).toBeVisible();
     await expect(learn).toContainText('Lag es an einer dieser Zutaten?');
   });
 });
 
-// The substitute answer saves in the background and must not re-render the cooking mode, which
-// would start it again from its first screen.
-test('Cooking mode: answering "Hat der Ersatz geklappt?" stays on the last screen', async ({ page }, info) => {
-  test.skip(info.project.name !== 'handy-fresh', 'fresh household, phone run only');
-
-  await onLastScreen(page, async () => {
-    const swap = page.locator('#vertragen-jetzt form[action="/recipes/substitute-worked"]').first();
-    await expect(swap).toBeVisible();
-    await expect(swap).not.toHaveAttribute('data-instant-refresh');
-    const yes = swap.getByRole('button', { name: 'Ja' });
-
-    const saved = page.waitForResponse(r => r.url().endsWith('/recipes/substitute-worked') && r.status() === 204);
-    await yes.click();
-    await saved;
-
-    await expect(yes).toHaveAttribute('aria-pressed', 'true');
-    await expect(page).toHaveURL(new RegExp(`/recipe/${recipe}/cook#`));
-    await expect(page.locator('#vertragen-jetzt')).toBeInViewport();
-  });
-});
-
-test('Cooking mode: stars given offline are sent later without starting over', async ({ page, context }, info) => {
+test('Cooking mode: one tap on "Alles gut" answers, and "Rückgängig" takes it back', async ({ page }, info) => {
   test.skip(info.project.name !== 'handy-fresh', 'fresh household, phone run only');
 
   await onLastScreen(page, async id => {
-    const stars = page.locator(`#vertragen-jetzt form[action="/recipes/stars"]:has(input[name=personId][value="${id}"])`);
-    const four = stars.locator('[data-instant-step="4"]');
-    await page.evaluate(() => {
-      const w = window as unknown as { renders: number; Blazor: { addEventListener: (e: string, f: () => void) => void } };
-      w.renders = 0;
-      w.Blazor.addEventListener('enhancedload', () => { w.renders++; });
-    });
+    await page.locator('.cook-step.is-current').getByRole('button', { name: 'Alles gut' }).click();
 
+    const notice = page.locator('.notice', { has: page.locator('[data-cooked]') });
+    await expect(notice).toContainText(/Gemerkt für .*Koch/);
+    const row = page.locator(`#vertragen .tried__row:has(input[name=personId][value="${id}"])`);
+    const quick = page.locator(`#vertragen form.tried__quick:has(input[name=personId][value="${id}"])`);
+    await expect(quick).toHaveCount(0);
+    await expect(row.locator('.tried__state')).toHaveText('Alles gut');
+
+    await notice.getByRole('button', { name: 'Rückgängig' }).click();
+    await expect(quick).toHaveCount(1);
+  });
+});
+
+test('Cooking mode: "Alles gut" without a connection is sent later', async ({ page, context }, info) => {
+  test.skip(info.project.name !== 'handy-fresh', 'fresh household, phone run only');
+
+  await onLastScreen(page, async id => {
     await context.setOffline(true);
-    await four.click();
-    await expect(four).toHaveAttribute('aria-pressed', 'true');
-    const saved = page.waitForResponse(r => r.url().endsWith('/recipes/stars') && r.status() === 204);
+    await page.locator('.cook-step.is-current').getByRole('button', { name: 'Alles gut' }).click();
+    await expect(page).toHaveURL(new RegExp(`/recipe/${recipe}$`));
+    const saved = page.waitForResponse(r => r.url().endsWith('/recipes/cooked') && r.status() === 204);
     await context.setOffline(false);
     await saved;
 
-    await expect.poll(() => page.evaluate(() => localStorage.getItem('dao-outbox'))).toBeNull();
-    await page.waitForTimeout(1000); // a re-render would follow at once
-    expect(await page.evaluate(() => (window as unknown as { renders: number }).renders)).toBe(0);
-    await expect(four).toHaveAttribute('aria-pressed', 'true');
-    await expect(page.locator('#vertragen-jetzt')).toBeInViewport();
+    await page.goto(`/recipe/${recipe}`);
+    await expect(page.locator(`#vertragen form.tried__quick:has(input[name=personId][value="${id}"])`)).toHaveCount(0);
   });
 });

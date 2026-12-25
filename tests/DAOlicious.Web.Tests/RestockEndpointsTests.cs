@@ -94,12 +94,13 @@ public sealed partial class ShoppingEndpointsTests
         _ = Pantry.Add("Laktosefreie Sahne", "dairy", new DateOnly(2026, 12, 1));
         _ = Staples.Set("Laktosefreie Sahne", "dairy", on: true);
 
-        _ = await PostAsync(CookPath, PantryCookedEndpoints.CookedPath,
-            new() { ["recipeId"] = "gratin", ["schritt"] = "3", ["leer"] = "LAKTOSEFREIE SAHNE" });
+        var next = await FinishAsync(("empty", "LAKTOSEFREIE SAHNE"));
 
         Assert.Equal(Restock.Batch, Assert.Single(_list.GetAll(), e => e.Name == "Laktosefreie Sahne").Batch);
-        var done = WebUtility.HtmlDecode(await _client.GetStringAsync(new Uri($"{CookPath}?{PantryCookedEndpoints.DoneParam}=1", UriKind.Relative)));
-        Assert.Contains("Laktosefreie Sahne steht wieder auf der Liste.", done, StringComparison.Ordinal);
+        Assert.Contains("Laktosefreie Sahne steht wieder auf der Liste.", await TextAsync(next), StringComparison.Ordinal);
+
+        using var undo = await PostAsync("/recipe/gratin", DAOlicious.Web.Recipes.CookFinish.UndoPath, new() { ["id"] = next.Split('=')[^1] });
+        Assert.DoesNotContain(_list.GetAll(), e => e.Name == "Laktosefreie Sahne");
     }
 
     [Fact]

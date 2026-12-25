@@ -64,6 +64,16 @@ public sealed partial class ShoppingListStore
         return [.. due.Where(s => added.Any(e => ShoppingList.KeyOf(e.Name) == s.Key))];
     }
 
+    /// <summary>Takes the open restock lines of these items off the list again (cooking was undone).</summary>
+    public void RemoveRestock(IReadOnlyCollection<string> keys)
+    {
+        ArgumentNullException.ThrowIfNull(keys);
+        if (keys.Count > 0)
+        {
+            Change(all => all.RemoveAll(e => !e.Done && e.Batch == Restock.Batch && keys.Contains(ShoppingList.KeyOf(e.Name))));
+        }
+    }
+
     /// <summary>Notes the items of a receipt as bought on its day; only items on the list count.</summary>
     public void NoteBought(IEnumerable<string?> names, DateOnly day)
     {

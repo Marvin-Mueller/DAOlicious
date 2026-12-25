@@ -175,14 +175,20 @@ public sealed class BuyingHabitStoreTests : IDisposable
     }
 
     [Fact]
-    public void UsedUpWhileCooking_TheNoticeNamesALearnedItemToo()
+    public void UsedUpWhileCooking_ALearnedItemIsNamedToo_AndUndoTakesItOffTheListAgain()
     {
         BuyWeekly(4);
         _ = _stores.Pantry.Add("Hafermilch", "dairy", _clock.Today);
-        _ = _stores.Pantry.UseUp(Key);
         ShoppingEntry[] cooked = [new("c1", "Hafermilch", null, null, null, [], false, null, null, false)];
 
-        Assert.Equal(["Hafermilch"], PantryCookedEndpoints.Restocked(cooked, _stores.Habits.WithStaples(_stores.Staples.All()), List.GetAll()));
+        var (takes, restocked) = _stores.Pantry.TakeOut(cooked, new HashSet<string> { Key }, _clock.Today);
+
+        Assert.Equal(["Hafermilch"], restocked.Select(s => s.Name));
+        Assert.Equal("Hafermilch", Assert.Single(List.GetAll()).Name);
+
+        _stores.Pantry.PutBack(takes, [.. restocked.Select(s => s.Key)], _clock.Today);
+
+        Assert.Empty(List.GetAll());
     }
 
     /// <summary>Types the item in, ticks it off and tidies up, once a week from day 0.</summary>

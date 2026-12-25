@@ -6,8 +6,6 @@
 @inject AudienceResolver Audiences
 @inject RecipeExtrasStore Extras
 @inject ILoggerFactory Logs
-@inject DAOlicious.Web.Import.IImportJobScheduler Jobs
-@inject DAOlicious.Web.Import.DraftReading Reading
 @inject IServiceProvider Services
 @inject CookTogetherStore Together
 @inject TimeProvider Time
@@ -39,7 +37,7 @@ else
 {
     var query = RecipeAdaptSwitch.Query(ShowOriginal, RecipeVersion.Normalize(VersionRaw));
     var recipeUrl = $"/recipe/{Uri.EscapeDataString(_recipe.Id)}{query}";
-    var cookUrl = $"/recipe/{Uri.EscapeDataString(_recipe.Id)}/cook{query}";
+    var cookUrl = $"/recipe/{Uri.EscapeDataString(_recipe.Id)}/cook{query}{EndedQuery(query)}";
     @* Kitchen how-tos tagged at ingest (docs/features/techniques.md): a pill on the step, one sheet per technique. *@
     var howTos = StepHowTos.Sheets(_recipe.Techniques);
     var firstHowTo = _screens.FirstOrDefault(screen => HowTosOf(screen).Count > 0)?.Number;
@@ -95,21 +93,31 @@ else
             }
         </StepExtras>
         <End>
-            @* "How was it?" only for today's people who still owe the yes/no or the stars, and open substitutes. *@
-            <RecipeTried RecipeId="@_recipe.Id" People="_cooking" Cooking="_cooking" Tried="_tried" Ratings="_ratings" OnlyOpen="true"
-                         Audience="_settings" Language="@(ShowOriginal ? ContentLanguage.Original : T.Language.Content)" />
-            <ComebackAsk RecipeId="@_recipe.Id" Dish="_extras.Comeback" OnlyOpen />
-            <CookUsedUp RecipeId="@_recipe.Id" Step="_screens.Count" Original="@OriginalRaw" Version="@VersionRaw" />
-            @if (_screens.Count > 0)
-            {
-                @* Our own version has one line for everyone, so a portion taken out cannot be kept in it. *@
-                @if (_splits.Count == 0 && _tasteSplits.Count == 0)
+            <CookFinishCard RecipeId="@_recipe.Id" Party="_party" View="_finish" Several="Audiences.People.Count > 1" Original="@ShowOriginal" Version="@VersionRaw" />
+            @* Other ways on from here: js/cook-finish.js takes the pantry's amounts out for them too. *@
+            <div data-cook-left>
+                <ComebackAsk RecipeId="@_recipe.Id" Dish="_extras.Comeback" OnlyOpen />
+                @if (_screens.Count > 0)
                 {
-                    <CookKeepOurs Recipe="_recipe" Adapted="_adapted" />
+                    @* Our own version has one line for everyone, so a portion taken out cannot be kept in it. *@
+                    @if (_splits.Count == 0 && _tasteSplits.Count == 0)
+                    {
+                        <CookKeepOurs Recipe="_recipe" Adapted="_adapted" />
+                    }
+                    <CookDishPhoto RecipeId="@_recipe.Id" SourceImage="@_recipe.ImagePath" Extras="_extras" />
                 }
-                <CookDishPhoto RecipeId="@_recipe.Id" SourceImage="@_recipe.ImagePath" Extras="_extras" />
-            }
+            </div>
         </End>
+        <Finish>
+            @if (_finish.Asks || _finish.TakesOut)
+            {
+                <button type="submit" form="@CookFinishCard.FormId" class="@FinishClass"><Icon Name="check" />@T["Cook.Finish"]</button>
+            }
+            else
+            {
+                <a href="@recipeUrl" class="@FinishClass"><Icon Name="check" />@T["Cook.Finish"]</a>
+            }
+        </Finish>
         <Sheets>
             <CookHowToSheets Articles="howTos" ReturnUrl="@cookUrl" />
             <CookSwapSheets Flags="SwapFlags" People="_cooking" />
@@ -130,6 +138,14 @@ else
     // "?version=original|unsere": a text as written, as chosen on the recipe page (ADR 0034, 15d).
     [SupplyParameterFromQuery(Name = RecipeAdaptSwitch.Param)]
     private string? VersionRaw { get; set; }
+
+    // The cooking together this phone has just left (js/cook-together.js).
+    [SupplyParameterFromQuery(Name = CookTogetherEndpoints.EndedParam)]
+    private string? EndedId { get; set; }
+
+    // Every way back to this page keeps the party of the cooking that has just ended.
+    private string EndedQuery(string query) =>
+        string.IsNullOrEmpty(EndedId) ? "" : $"{(query.Length == 0 ? "?" : "&")}{CookTogetherEndpoints.EndedParam}={Uri.EscapeDataString(EndedId)}";
 
     private bool AsWritten => RecipeVersion.AsWritten(VersionRaw);
 
@@ -158,15 +174,19 @@ else
     private IReadOnlyList<CookScreen> _screens = [];
     private bool _loadError;
 
-    // Today's party and the stored answers: the last screen asks who has not answered yet.
+    // What the last screen still asks and takes out of the pantry.
+    private CookFinishView _finish = CookFinishView.None;
+
+    // "Alles gut" is the main button while the question is open.
+    private string FinishClass => _finish.Asks ? "btn btn--secondary cook-step__done" : "btn btn--primary";
+
+    // Today's party.
     private IReadOnlyList<DAOlicious.Domain.PersonProfile> _cooking = [];
-    private IReadOnlyList<DAOlicious.Domain.IntoleranceSettings> _settings = [];
-    private IReadOnlyList<TriedEntry>? _tried;
+    private ActiveAudience _party = null!;
 
     // The household's extras of this recipe: own step pictures and the photo limit.
     private RecipeExtras _extras = new("");
     private bool _ownPhotos = true;
-    private IReadOnlyList<RatingEntry>? _ratings;
 
     // Amounts for everyone at the table, guests included, as on the recipe page.
     private double _factor = 1.0;
@@ -209,15 +229,17 @@ else
     /// </summary>
     private void LoadRecipe()
     {
-        if (_together is { } together)
+        // Just ended together: this phone goes on with the same dish. Any later cooking has no such address.
+        var cooked = _together ?? (EndedId is { } id && Together.Ended(Id, Time.GetUtcNow()) is { } ended && ended.Id == id ? ended : null);
+        if (cooked is not null)
         {
-            OriginalRaw = together.Original ? "1" : null;
-            VersionRaw = together.Version;
+            OriginalRaw = cooked.Original ? "1" : null;
+            VersionRaw = cooked.Version;
         }
 
-        var audience = _together is null
+        var audience = _party = cooked is null
             ? Audiences.Resolve(HttpContext)
-            : Audiences.Resolve(_together.Party) with { Guests = _together.Guests };
+            : Audiences.Resolve(cooked.Party) with { Guests = cooked.Guests };
         var stored = RecipeVersionText.Load(RecipeQuery, Id, _together?.Language ?? (ShowOriginal ? ContentLanguage.Original : T.Language.Content), VersionRaw);
         // Verdict and substitutes for the chosen people, as on the recipe page (no scoring).
         _recipe = stored?.EvaluatedFor(audience.Settings);
@@ -233,10 +255,8 @@ else
         _leftOutLines = _recipe is null || AsWritten ? new HashSet<int>() : LeftOutLines.IndexesOf(_recipe, _splits.Keys);
         // An accepted written version is what the recipe page shows under "Angepasst".
         // Written versions adapt the household's base text, our version included. They have their own
-        // steps, so they cannot say when to take a chosen portion out, as on the recipe page.
-        if (_adapted is not null && _tasteSplits.Count == 0
-            && RecipeVariantEndpoints.StateFor(Id, RecipeQuery, Extras, audience, Jobs, Reading, Services.CurrentHousehold().Id) is { } written
-            && RecipeVariantEndpoints.AcceptedVersion(written, Id, RecipeQuery, audience) is { } version)
+        // steps (RecipeVariantEndpoints.Cooked).
+        if (_adapted is not null && RecipeVariantEndpoints.Cooked(Services, _recipe!, audience) is { } version)
         {
             // Own step pictures follow the stored step numbers: only while the counts still match.
             _ownPhotos = version.Instructions.Count == _recipe!.Instructions.Count;
@@ -246,9 +266,9 @@ else
             _leftOutLines = new HashSet<int>();
         }
         _cooking = audience.People;
-        _settings = audience.Settings;
-        _tried = extras.Tried;
-        _ratings = extras.Ratings;
+        _finish = stored is null || _together is not null
+            ? CookFinishView.None
+            : CookFinish.View(Services, stored, audience, extras, ShowOriginal ? ContentLanguage.Original : T.Language.Content, VersionRaw);
     }
 
     /// <summary>The flags with the substitute each line shows: a portion taken out can get another one than the whole table.</summary>

@@ -278,7 +278,7 @@ else
         // "Tolerated it?" answers stay in the recipe extras (one source) and show on their day.
         var answers = new List<(DateOnly Day, DiaryRow Row)>();
         var triedBy = DiaryHints.TriedBy(Extras.GetAll(), _person.Id);
-        foreach (var (recipeId, tried) in triedBy)
+        foreach (var (recipeId, tried) in triedBy.Where(t => !t.Answer.Withdrawn))
         {
             if (recipes.GetById(recipeId, language)?.Title is { } title)
             {

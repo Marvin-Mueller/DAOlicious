@@ -85,18 +85,59 @@ public sealed class PantryStore(HouseholdFolder household, StapleStore? staples 
     /// Takes out what a cooked recipe used (<see cref="Pantry.Used"/>, then
     /// <see cref="Pantry.TakeOut(IReadOnlyList{PantryItem}, IReadOnlyList{PantryUse}, IReadOnlyCollection{string}, DateOnly)"/>).
     /// Both run on the file's current rows inside the lock, so a parallel change is never
-    /// overwritten with stale amounts; only keys of used rows count as "empty". Returns how many rows changed.
+    /// overwritten with stale amounts; only keys of used rows count as "empty". Returns what
+    /// happened to each used row and the staples that got a line on the list.
     /// </summary>
-    public int TakeOut(IReadOnlyList<ShoppingEntry> cooked, IReadOnlyCollection<string> emptyKeys, DateOnly today)
+    public (IReadOnlyList<PantryTake> Takes, IReadOnlyList<Staple> Restocked) TakeOut(
+        IReadOnlyList<ShoppingEntry> cooked, IReadOnlyCollection<string> emptyKeys, DateOnly today)
     {
-        var changed = 0;
-        _ = Change(all =>
+        IReadOnlyList<PantryTake> takes = [];
+        IReadOnlyList<Staple> restocked = [];
+        _ = Change(
+            all =>
+            {
+                var uses = Pantry.Used(all, cooked);
+                takes = Pantry.Takes(all, uses, emptyKeys);
+                return Pantry.TakeOut(all, uses, emptyKeys, today);
+            },
+            added => restocked = added);
+        return (takes, restocked);
+    }
+
+    /// <summary>Removes rows a finished cooking had left as unclear (<see cref="Pantry.Emptied"/>); returns its takes as they are now.</summary>
+    public (IReadOnlyList<PantryTake> Takes, IReadOnlyList<Staple> Restocked) Empty(IReadOnlyList<PantryTake> takes, IReadOnlyCollection<string> emptyKeys)
+    {
+        var now = takes;
+        IReadOnlyList<Staple> restocked = [];
+        _ = Change(
+            all =>
+            {
+                now = Pantry.Emptied(all, takes, emptyKeys);
+                var gone = now.Except(takes).Select(t => t.Before.Key).ToHashSet(StringComparer.Ordinal);
+                return [.. all.Where(p => !gone.Contains(p.Key))];
+            },
+            added => restocked = added);
+        return (now, restocked);
+    }
+
+    /// <summary>
+    /// Puts back what cooking took out (<see cref="Pantry.PutBack"/>) and takes the staples it had
+    /// put on the list off again, unless they still run low or somebody has ticked them off.
+    /// </summary>
+    /// <param name="since">What dishes finished after this one changed.</param>
+    public void PutBack(IReadOnlyList<PantryTake> takes, IReadOnlyCollection<string> restocked, DateOnly cookedOn, IReadOnlyList<PantryTake>? since = null)
+    {
+        ArgumentNullException.ThrowIfNull(restocked);
+        lock (_gate)
         {
-            var after = Pantry.TakeOut(all, Pantry.Used(all, cooked), emptyKeys, today);
-            changed = all.Count - after.Count + after.Count(p => !all.Contains(p));
-            return after;
-        });
-        return changed;
+            _ = Change(all => Pantry.PutBack(all, takes, cookedOn, since));
+            if (staples is not null && list is not null && restocked.Count > 0)
+            {
+                var rows = Load();
+                var low = WithRegular(staples).Where(s => Restock.IsLow(s, rows.Find(r => r.Key == s.Key))).Select(s => s.Key).ToHashSet(StringComparer.Ordinal);
+                list.RemoveRestock([.. restocked.Where(key => !low.Contains(key))]);
+            }
+        }
     }
 
     /// <summary>Puts cooked portions of a dish into the freezer (<see cref="Freezer.PutIn"/>).</summary>
@@ -110,7 +151,10 @@ public sealed class PantryStore(HouseholdFolder household, StapleStore? staples 
     /// <summary>Removes a used-up item. True when it was there.</summary>
     public bool UseUp(string? key) => Change(all => Pantry.UseUp(all, key ?? ""));
 
-    private bool Change(Func<IReadOnlyList<PantryItem>, IReadOnlyList<PantryItem>> change)
+    /// <summary>The staples and what is bought regularly.</summary>
+    private IReadOnlyList<Staple> WithRegular(StapleStore store) => habits?.WithStaples(store.All()) ?? store.All();
+
+    private bool Change(Func<IReadOnlyList<PantryItem>, IReadOnlyList<PantryItem>> change, Action<IReadOnlyList<Staple>>? restocked = null)
     {
         lock (_gate)
         {
@@ -125,7 +169,8 @@ public sealed class PantryStore(HouseholdFolder household, StapleStore? staples 
             if (staples is not null && list is not null)
             {
                 // Same gate as the list (the household's), so the restock line lands with the change.
-                _ = list.AddRestock(Restock.Due(habits?.WithStaples(staples.All()) ?? staples.All(), before, after));
+                var added = list.AddRestock(Restock.Due(WithRegular(staples), before, after));
+                restocked?.Invoke(added);
             }
 
             return true;

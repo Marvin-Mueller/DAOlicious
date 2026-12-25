@@ -152,6 +152,9 @@
     const leave = async last => {
         const steps = $$('[data-step]');
         const recipeStep = last ? null : steps[window.daoCook.current()]?.dataset.recipeStep ?? '0';
+        // The end counts for the party that was cooked for, not for who is picked on this phone.
+        const query = new URLSearchParams(location.search);
+        query.set('ended', plan.id);
         rest(false);
         plan = element = null;
         unsent.clear();
@@ -162,7 +165,7 @@
             window.daoCook.show(Math.max(0, to));
         };
         window.Blazor.addEventListener('enhancedload', landed);
-        window.Blazor.navigateTo(location.pathname + location.search, { replaceHistoryEntry: true });
+        window.Blazor.navigateTo(`${location.pathname}?${query}`, { replaceHistoryEntry: true });
     };
     const finish = async () => { await flush(); if (plan && !unsent.size) leave(true); };
 

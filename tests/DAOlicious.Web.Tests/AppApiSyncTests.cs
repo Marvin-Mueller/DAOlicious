@@ -199,6 +199,33 @@ public sealed class AppApiSyncTests : IDisposable
         Assert.Equal("a-pain-0001", Assert.Single(removed.Entries).Id);
     }
 
+    [Fact]
+    public async Task DiarySync_OnlyNewComplaintsThatStay_DoubtAnAllGood()
+    {
+        await using var factory = new SyncFactory(_dir, _query);
+        using var client = factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
+        var home = factory.Services.GetRequiredService<HouseholdRegistry>().Home;
+        var me = home.People.Save(null, "Alex", IntoleranceSettings.Default);
+        var token = SignedInDevice(factory, me.Id);
+        var at = DateTimeOffset.UtcNow.AddHours(-2);
+        var pain = new AppDiaryAdd("pain-0001", me.Id, at.AddHours(1), DiaryKind.Complaint, Complaints: Complaints.Stomach, Strength: 1);
+        void AllGood()
+        {
+            _ = home.Extras.SetTried("gratin", me.Id, tolerated: true, null, DateOnly.FromDateTime(at.Date), at);
+        }
+
+        AllGood();
+        _ = await SendAsync(client, HttpMethod.Post, "/diary/sync", new AppDiarySyncRequest([pain], ["a-pain-0001"]), token);
+        Assert.False(Assert.Single(home.Extras.Get("gratin").Tried ?? []).Withdrawn);
+
+        _ = await SendAsync(client, HttpMethod.Post, "/diary/sync", new AppDiarySyncRequest([pain], []), token);
+        Assert.True(Assert.Single(home.Extras.Get("gratin").Tried ?? []).Withdrawn);
+
+        AllGood();
+        _ = await SendAsync(client, HttpMethod.Post, "/diary/sync", new AppDiarySyncRequest([pain], []), token);
+        Assert.False(Assert.Single(home.Extras.Get("gratin").Tried ?? []).Withdrawn);
+    }
+
     private static string SignedInDevice(SyncFactory factory, string? profileId)
     {
         var store = factory.Services.GetRequiredService<AccountStore>();

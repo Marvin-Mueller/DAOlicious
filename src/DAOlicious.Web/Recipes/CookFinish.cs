@@ -1,0 +1,281 @@
+using DAOlicious.Data;
+using DAOlicious.Domain;
+using DAOlicious.Web.Household;
+using DAOlicious.Web.Localization;
+using DAOlicious.Web.Profiles;
+using DAOlicious.Web.Pwa;
+using DAOlicious.Web.Shopping;
+
+namespace DAOlicious.Web.Recipes;
+
+/// <summary>What the cooking mode's last screen still has to ask (docs/features/after-cooking.md).</summary>
+/// <param name="People">Today's people who have not said how it was.</param>
+/// <param name="Swaps">Substitutes nobody has judged in this recipe.</param>
+/// <param name="TasteOpen">Those of them who have not given stars.</param>
+/// <param name="ToleranceOpen">Those of them who have not said whether they tolerated it.</param>
+/// <param name="Uses">Pantry rows the recipe used; empty when this cooking was finished already.</param>
+public sealed record CookFinishView(
+    IReadOnlyList<PersonProfile> People,
+    IReadOnlyList<SubstituteWorkedRow> Swaps,
+    IReadOnlyList<PersonProfile> TasteOpen,
+    IReadOnlyList<PersonProfile> ToleranceOpen,
+    IReadOnlyList<PantryUse> Uses)
+{
+    /// <summary>Nothing to ask and nothing to take out.</summary>
+    public static readonly CookFinishView None = new([], [], [], [], []);
+
+    /// <summary>Whether "How was it?" is still open for somebody or something.</summary>
+    public bool Asks => People.Count > 0 || Swaps.Count > 0;
+
+    /// <summary>Rows of which the app cannot know what is left.</summary>
+    public IReadOnlyList<PantryUse> Unclear => [.. Uses.Where(u => u.Unclear)];
+
+    /// <summary>Whether finishing takes something out of the pantry.</summary>
+    public bool TakesOut => Uses.Count > 0;
+}
+
+/// <summary>
+/// The end of cooking (docs/features/after-cooking.md): one post takes what was cooked out of the
+/// pantry and stores "How was it?". It only fills what nobody has answered yet, so an earlier
+/// "not tolerated" stays, and undoing it only has to remove what it stored.
+/// </summary>
+public static class CookFinish
+{
+    /// <summary>The form post of the last screen.</summary>
+    public const string Path = "/recipes/cooked";
+
+    /// <summary>Takes the post back.</summary>
+    public const string UndoPath = "/recipes/cooked/undo";
+
+    /// <summary>Query key on the recipe page: the cooking just finished.</summary>
+    public const string Param = "cooked";
+
+    /// <summary>Value of <c>answer</c>: everything was good.</summary>
+    public const string Good = "good";
+
+    /// <summary>Stars for "all good": "gladly again", one below the best, which nobody has given.</summary>
+    public const int GoodStars = 4;
+
+    /// <summary>Stars for "did not taste good": "rather not again", one above the worst.</summary>
+    public const int NotLikedStars = 2;
+
+    /// <summary>What the last screen shows for the recipe as cooked.</summary>
+    public static CookFinishView View(IServiceProvider services, RecipeDetail recipe, ActiveAudience audience, RecipeExtras extras, ContentLanguage language, string? version)
+    {
+        ArgumentNullException.ThrowIfNull(services);
+        ArgumentNullException.ThrowIfNull(recipe);
+        ArgumentNullException.ThrowIfNull(audience);
+        ArgumentNullException.ThrowIfNull(extras);
+        ArgumentNullException.ThrowIfNull(language);
+        var household = services.CurrentHousehold();
+        var now = services.GetRequiredService<TimeProvider>().GetUtcNow();
+        var done = household.Cooked.Of(recipe.Id, now) is not null;
+        var tried = Answered(extras, now);
+        var people = TriedOpen.For(tried, audience.People, extras.Ratings);
+        return new CookFinishView(
+            people,
+            OpenSwaps(services, recipe.Id, audience, language, version),
+            [.. people.Where(p => extras.Ratings?.Any(r => r.PersonId == p.Id) != true)],
+            [.. people.Where(p => !tried.Any(t => t.PersonId == p.Id))],
+            done || RecipeVersionText.Load(services.GetRequiredService<IRecipeQuery>(), recipe.Id, language, version) is not { } stored
+                ? []
+                : PantryCooked.Uses(PantryCooked.Lines(services, stored, audience, extras.Servings, version), household.Pantry));
+    }
+
+    /// <summary>Form value that names a substitute.</summary>
+    public static string SwapValue(SubstituteWorkedRow row)
+    {
+        ArgumentNullException.ThrowIfNull(row);
+        return row.Original + "\t" + row.Substitute;
+    }
+
+    /// <summary>Maps finishing and its undo.</summary>
+    public static IEndpointRouteBuilder MapCookFinish(this IEndpointRouteBuilder app)
+    {
+        _ = app.MapPost(Path, (HttpContext ctx, IFormCollection form, IRecipeQuery recipes, TimeProvider time) =>
+        {
+            var original = form["original"].ToString() == "1";
+            var version = form["version"].ToString();
+            var language = original ? ContentLanguage.Original : LanguagePreference.Resolve(ctx).Content;
+            if (RecipeVersionText.Load(recipes, form["recipeId"].ToString(), language, version) is not { } recipe)
+            {
+                return InstantResults.Done(ctx.Request, stored: false, Results.LocalRedirect("/"));
+            }
+
+            var now = time.GetUtcNow();
+            var dish = Finish(ctx, form, recipe, language, version, InstantReplayMiddleware.TappedAt(ctx.Request, now), now);
+            var query = Components.UI.RecipeAdaptSwitch.Query(original, version);
+            var cooked = dish.IsQuiet ? "" : $"{(query.Length == 0 ? "?" : "&")}{Param}={dish.Id}";
+            // "Not tolerated" goes on with the question which ingredient it was.
+            var learn = dish.Answers.Any(a => a.Tolerated == false) ? "#vertragen" : "";
+            return InstantResults.Done(ctx.Request, stored: true, Results.LocalRedirect(RecipeEndpoints.RecipePath(recipe.Id) + query + cooked + learn));
+        });
+
+        _ = app.MapPost(UndoPath, (HttpContext ctx, IFormCollection form, TimeProvider time, AudienceResolver audiences) =>
+        {
+            var household = ctx.RequestServices.CurrentHousehold();
+            var dish = household.Cooked.Undo(form["id"].ToString(), time.GetUtcNow(), d => Revert(household, d, audiences.LocalDate(d.At)));
+            return Results.LocalRedirect(form["from"].ToString() == "pantry" || dish is null ? PantryEndpoints.PagePath : RecipeEndpoints.RecipePath(dish.RecipeId));
+        });
+        return app;
+    }
+
+    private static CookedDish Finish(
+        HttpContext ctx, IFormCollection form, RecipeDetail recipe, ContentLanguage language, string version, DateTimeOffset at, DateTimeOffset now)
+    {
+        var services = ctx.RequestServices;
+        var household = services.CurrentHousehold();
+        var audiences = services.GetRequiredService<AudienceResolver>();
+        var audience = Party(ctx, form, audiences);
+        return household.Cooked.Finish(recipe.Id, at, now, before =>
+        {
+            var dish = before ?? new CookedDish(StoreText.NewId(), recipe.Id, recipe.Title, at, now, [], [], [], []);
+            if (before is null)
+            {
+                var lines = PantryCooked.Lines(services, recipe, audience, household.Extras.Get(recipe.Id).Servings, version);
+                var (takes, restocked) = household.Pantry.TakeOut(lines, Values(form, "empty"), audiences.LocalDate(at));
+                dish = dish with { Takes = takes, Restocked = restocked };
+            }
+            else if (Values(form, "empty") is var empty && dish.Takes.Any(t => t is { Unclear: true, Gone: false } && empty.Contains(t.Before.Key)))
+            {
+                // Another phone finished first and left what it could not know.
+                var (takes, restocked) = household.Pantry.Empty(dish.Takes, empty);
+                dish = dish with { Takes = takes, Restocked = [.. dish.Restocked, .. restocked], Emptied = now };
+            }
+
+            // Whoever ticks something has answered: the rest was good, also when the browser sent "all good"
+            // along. Without a tick only "all good" says anything.
+            var (notTolerated, notLiked, notWorked) = (Values(form, "notTolerated"), Values(form, "notLiked"), Values(form, "notWorked"));
+            return notTolerated.Count + notLiked.Count + notWorked.Count == 0 && form["answer"].ToString() != Good ? dish : Answer(dish, notTolerated, notLiked, notWorked);
+        });
+
+        CookedDish Answer(CookedDish dish, HashSet<string> notTolerated, HashSet<string> notLiked, HashSet<string> notWorked)
+        {
+            // Only for the people the screen named: a tap that waited offline must not count for others.
+            var named = Values(form, "person");
+            var people = household.People.GetAll().Where(p => named.Contains(p.Id));
+            var extras = household.Extras.Get(recipe.Id);
+            var day = audiences.LocalDate(at);
+            var answers = TriedOpen.For(Answered(extras, at), [.. people], extras.Ratings)
+                .Select(p => Store(p.Id, extras, notTolerated.Contains(p.Id), notLiked.Contains(p.Id), day))
+                .Where(a => a is not { Tolerated: null, Stars: null })
+                .ToList();
+            // A dish that did not taste good says nothing about a substitute nobody mentioned.
+            var swaps = OpenSwaps(services, recipe.Id, audience, language, version)
+                .Select(r => (Row: r, Worked: !notWorked.Contains(SwapValue(r))))
+                .Where(s => !s.Worked || notLiked.Count == 0)
+                .Select(s => new SubstituteAnswer(s.Row.Original, s.Row.Substitute, recipe.Id, day, s.Worked))
+                .Where(a => household.SubstituteExperience.Set(a.Original, a.Substitute, a.RecipeId, a.On, a.Worked))
+                .ToList();
+            return dish with { Answers = [.. dish.Answers, .. answers], Swaps = [.. dish.Swaps, .. swaps] };
+        }
+
+        CookedAnswer Store(string personId, RecipeExtras extras, bool notTolerated, bool notLiked, DateOnly day)
+        {
+            bool? tolerated = Answered(extras, at).Any(t => t.PersonId == personId) ? null : !notTolerated;
+            // A tap that waited offline can arrive after the complaints it did not know about.
+            if (tolerated == true && household.Diary.For(personId).Any(e => e.Kind == DiaryKind.Complaint && TriedEntry.Doubts(at, e.At)))
+            {
+                tolerated = null;
+            }
+
+            TriedEntry? replaced = null;
+            if (tolerated is { } answer)
+            {
+                replaced = extras.Tried?.FirstOrDefault(t => t.PersonId == personId);
+                // "All good" at the table is not yet "tolerated": the moment is kept, so complaints of the next hours take it back.
+                _ = household.Extras.SetTried(recipe.Id, personId, answer, replaced?.Note, day, answer ? at : null);
+            }
+
+            // Whoever did not tolerate it has said nothing about the taste.
+            var given = notLiked ? NotLikedStars : GoodStars;
+            int? stars = extras.Ratings?.Any(r => r.PersonId == personId) == true || (notTolerated && !notLiked) ? null : given;
+            if (stars is not null)
+            {
+                _ = household.Extras.SetRating(recipe.Id, personId, stars, day);
+            }
+
+            return new CookedAnswer(personId, tolerated, stars, replaced);
+        }
+    }
+
+    /// <summary>Who it was cooked for, as the screen said it; without that who is picked now.</summary>
+    private static ActiveAudience Party(HttpContext ctx, IFormCollection form, AudienceResolver audiences) =>
+        form["party"].ToString() is { Length: > 0 } party
+            ? audiences.Resolve(party) with { Guests = int.TryParse(form["guests"], out var guests) ? Math.Clamp(guests, 0, Portions.MaxGuests) : 0 }
+            : audiences.Resolve(ctx);
+
+    /// <summary>Takes back what a cooking stored.</summary>
+    internal static void Revert(HouseholdStores household, CookedDish dish, DateOnly cookedOn)
+    {
+        household.Pantry.PutBack(dish.Takes, [.. dish.Restocked.Select(s => s.Key)], cookedOn, household.Cooked.Since(dish));
+        foreach (var answer in dish.Answers)
+        {
+            // An answer somebody changed since is theirs and stays.
+            var now = household.Extras.Get(dish.RecipeId);
+            if (answer.Tolerated is { } tolerated
+                && now.Tried?.FirstOrDefault(t => t.PersonId == answer.PersonId) is { } tried
+                && tried.Note == answer.Replaced?.Note && tried.Tolerated == tolerated && tried.Early == tolerated)
+            {
+                if (answer.Replaced is { } before)
+                {
+                    household.Extras.PutBackTried(dish.RecipeId, before);
+                }
+                else
+                {
+                    household.Extras.RemoveTried(dish.RecipeId, answer.PersonId);
+                }
+            }
+
+            if (answer.Stars is { } stars && now.Ratings?.FirstOrDefault(r => r.PersonId == answer.PersonId) is { } rating && rating.Stars == stars)
+            {
+                _ = household.Extras.SetRating(dish.RecipeId, answer.PersonId, null, rating.On);
+            }
+        }
+
+        foreach (var swap in dish.Swaps)
+        {
+            household.SubstituteExperience.Remove(swap);
+        }
+    }
+
+    /// <summary>
+    /// The answers that count for a cooking at this moment. "All good" said after an earlier one is
+    /// open again: complaints after today's would not take that one back. So is one that complaints took back.
+    /// </summary>
+    private static List<TriedEntry> Answered(RecipeExtras extras, DateTimeOffset at) =>
+        [.. (extras.Tried ?? []).Where(t => !t.Withdrawn && !(t.Early && at - t.At >= CookedStore.Lifetime))];
+
+    /// <summary>
+    /// The substitutes that were really cooked and not judged yet: those of the adapted view and of portions
+    /// taken out. None when the text was cooked as written or a written version was, which may do without them.
+    /// </summary>
+    private static IReadOnlyList<SubstituteWorkedRow> OpenSwaps(IServiceProvider services, string recipeId, ActiveAudience audience, ContentLanguage language, string? version)
+    {
+        var recipes = services.GetRequiredService<IRecipeQuery>();
+        if (RecipeVersion.AsWritten(version) || recipes.GetById(recipeId) is not { } german)
+        {
+            return [];
+        }
+
+        var recipe = german.EvaluatedFor(audience.Settings);
+        var swaps = AdaptedView.For(recipe, audience.People, 1, audience.Guests).Swaps;
+        if (swaps is not null && RecipeVariantEndpoints.Cooked(services, recipe, audience) is not null)
+        {
+            return [];
+        }
+
+        var portions = SplitLines.Picked(recipe, audience.People, audience.Guests);
+        var shown = language.IsOriginal ? german : recipes.GetById(recipeId, language) ?? german;
+        return [.. SubstituteWorked.Rows(german, shown, audience.Settings, services.CurrentHousehold().SubstituteExperience.ForRecipe(recipeId)).Where(r => r.Answer is null && Cooked(r))];
+
+        bool Cooked(SubstituteWorkedRow row)
+        {
+            return (swaps is not null && recipe.Flags.Any(f => SubstituteRanking.OriginalKey(f) == row.Original && swaps.SwapOf(f) is not null))
+                || portions.Any(p => p.Value.Portion?.ToDisplay == row.Substitute && SubstituteRanking.OriginalKey(p.Key) == row.Original);
+        }
+    }
+
+    private static HashSet<string> Values(IFormCollection form, string name) =>
+        form[name].OfType<string>().ToHashSet(StringComparer.Ordinal);
+}

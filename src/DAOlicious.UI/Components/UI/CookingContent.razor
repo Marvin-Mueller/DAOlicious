@@ -225,6 +225,9 @@
     /// <summary>The end of the last screen, e.g. "How was it?".</summary>
     [Parameter] public RenderFragment? End { get; set; }
 
+    /// <summary>The last screen's way out when it does more than lead back to the recipe; null = the plain link.</summary>
+    [Parameter] public RenderFragment? Finish { get; set; }
+
     /// <summary>The page's own sheets.</summary>
     [Parameter] public RenderFragment? Sheets { get; set; }
 
@@ -285,6 +288,10 @@
             @if (n < Last)
             {
                 <a href="@CookUrl#schritt-@(n + 1)" class="btn btn--primary" data-cook-go="@(n + 1)">@T["Cook.Next"]<Icon Name="chevron-right" /></a>
+            }
+            else if (Finish is not null)
+            {
+                @Finish
             }
             else
             {

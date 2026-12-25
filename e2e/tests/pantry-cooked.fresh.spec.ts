@@ -1,37 +1,36 @@
 import { test, expect, expectNoHorizontalScroll, afterPost } from './fixtures';
 
-// (docs/features/pantry.md point 4): after cooking, "Was ist aufgebraucht?" on the last
-// screen lists what the recipe used from home; a tick on "Leer" and "Speichern" takes it out.
+// docs/features/after-cooking.md: "Fertig" takes what was cooked out of "Zu Hause" by itself, asks
+// only about a row without an amount, and one tap puts everything back.
+// A recipe no other spec finishes: the same dish within hours counts as one cooking.
 // Fresh household (*.fresh.spec.ts): the shared demo household's pantry changes in other specs.
-test('After cooking: what is used up leaves "At home"', async ({ page }) => {
+test('After cooking: what was used leaves "At home", and "Rückgängig" puts it back', async ({ page }) => {
   await page.goto('/shopping/pantry');
-  await page.locator('#pantry-add-name').fill('Kartoffeln');
+  await page.locator('#pantry-add-name').fill('Basmatireis');
   await afterPost(page, () => page.getByRole('button', { name: 'Zu Hause eintragen' }).click());
-  await expect(page.getByRole('button', { name: /^Kartoffeln: / })).toBeVisible();
+  const row = page.getByRole('button', { name: /^Basmatireis: / });
+  await expect(row).toBeVisible();
 
-  await page.goto('/recipe/yellow-kartoffelgratin/cook');
+  await page.goto('/recipe/green-haehnchen-reis/cook');
   // Page through to the last screen like a person.
-  const next = page.locator('.cook-step.is-current').getByRole('link', { name: 'Weiter' });
+  const step = page.locator('.cook-step.is-current');
+  const next = step.getByRole('link', { name: 'Weiter' });
   while (await next.isVisible()) await next.click();
 
-  const open = page.locator('.cook-step.is-current').getByRole('button', { name: 'Was ist aufgebraucht?' });
-  await expect(open).toBeVisible();
-  await open.click();
-  const sheet = page.locator('#cook-used-up-sheet');
-  await expect(sheet).toBeVisible();
-  const row = sheet.locator('.cook-used-up__row', { hasText: 'Kartoffeln' });
-  await expect(row).toContainText('Menge unklar');
+  await expect(step.getByText('Jetzt leer?')).toBeVisible();
+  await step.locator('.chip', { hasText: 'Basmatireis' }).click();
   await expectNoHorizontalScroll(page);
-  await row.locator('label.cook-used-up__empty').click();
-  await expect(row.getByRole('checkbox')).toBeChecked();
-  await afterPost(page, () => sheet.getByRole('button', { name: 'Speichern' }).click());
-  await expect(page).toHaveURL(/used-up=1/);
+  await step.getByRole('button', { name: 'Fertig' }).click();
 
-  // Back on the last screen, not on the first one.
-  const status = page.locator('.cook-step.is-current').getByRole('status').filter({ hasText: 'Zu Hause angepasst: 1 Sache' });
-  await expect(status).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Was ist aufgebraucht?' })).toHaveCount(0);
+  await expect(page).toHaveURL(/\/recipe\/green-haehnchen-reis\?cooked=/);
+  await expect(page.locator('[data-cooked]')).toContainText('Zu Hause abgezogen: Basmatireis');
+  await expectNoHorizontalScroll(page);
 
   await page.goto('/shopping/pantry');
-  await expect(page.getByRole('button', { name: /^Kartoffeln: / })).toHaveCount(0);
+  await expect(row).toHaveCount(0);
+  const line = page.locator('[data-pantry-cooked]');
+  await expect(line).toContainText('Basmatireis');
+  await afterPost(page, () => line.getByRole('button').click());
+  await expect(row).toBeVisible();
+  await expect(line).toHaveCount(0);
 });

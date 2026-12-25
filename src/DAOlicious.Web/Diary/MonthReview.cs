@@ -108,8 +108,8 @@ public static class MonthReview
 
         var answers = sources.Extras.Values
             .Where(e => e.DeletedAt is null)
-            .SelectMany(e => (e.Tried ?? []).Where(t => t.PersonId == personId && InMonth(t.On)).Select(t => (e.RecipeId, t.Tolerated)))
-            .Select(a => (a.RecipeId, a.Tolerated, Title: sources.Title(a.RecipeId)))
+            .SelectMany(e => (e.Tried ?? []).Where(t => t.PersonId == personId && InMonth(t.On)).Select(t => (e.RecipeId, Answer: t)))
+            .Select(a => (a.RecipeId, a.Answer, Title: sources.Title(a.RecipeId)))
             .Where(a => a.Title is not null)
             .ToList();
 
@@ -121,8 +121,8 @@ public static class MonthReview
             cooked,
             answers.Count(a => !eatenBefore.Contains(a.RecipeId)),
             newFavorites,
-            Titles(answers.Where(a => a.Tolerated).Select(a => a.Title!)),
-            Titles(answers.Where(a => !a.Tolerated).Select(a => a.Title!)),
+            Titles(answers.Where(a => a.Answer is { Tolerated: true, Early: false }).Select(a => a.Title!)),
+            Titles(answers.Where(a => !a.Answer.Tolerated).Select(a => a.Title!)),
             meals.Count,
             meals.Count(m => m.RecipeId is not null),
             complaints,

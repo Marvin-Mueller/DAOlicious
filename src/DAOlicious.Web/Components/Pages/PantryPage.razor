@@ -22,6 +22,7 @@
     }
 </header>
 <ShopViewSwitch AtHome="true" />
+<PantryCookedLines />
 
 <form method="post" data-enhance action="@PantryEndpoints.AddPath" class="shop-add" data-tour="pantry-add">
     <AntiforgeryToken />
@@ -59,7 +60,7 @@ else
                                     <span class="shop-item__name">@item.Name</span>
                                     @if (Amount(item) is { Length: > 0 } amount)
                                     {
-                                        <span class="shop-item__qty">@amount</span>
+                                        <span class="shop-item__qty" data-count-roll="@($"pantry-{item.Key}")">@amount</span>
                                     }
                                     <span class="pantry-item__since">@Since(item)</span>
                                     <PantryOpenedHint Hint="PantryStorage.For(item, _rules, _today)" Frozen="FreezerStorage.For(item, _freezer, _today)" />

@@ -74,7 +74,7 @@
                 <a class="diary-item__title" href="@($"/recipe/{Uri.EscapeDataString(Row.RecipeId!)}#vertragen")">@Row.TriedTitle</a>
                 <span class="diary-item__meta">
                     <span class="tried__state @(tried.Tolerated ? "tried__state--ok" : "tried__state--no")">
-                        <Icon Name="@(tried.Tolerated ? "check" : "x")" />@(tried.Tolerated ? T["Recipe.Tried.Yes.State"] : T["Recipe.Tried.No.State"])
+                        <Icon Name="@(tried.Tolerated ? "check" : "x")" />@T[RecipeTriedText.State(tried)]
                     </span>
                     @if (tried.Note is { Length: > 0 } note)
                     {

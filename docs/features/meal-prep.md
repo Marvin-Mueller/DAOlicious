@@ -63,8 +63,8 @@ would leave two ways to say the same thing.
 5. **The freezer is the pantry.** Once the pantry exists (20b), a cooked batch puts its
    frozen portions in as pantry rows: key `dish:<recipe id>`, name the recipe title, unit
    "Portion", amount, frozen date, department "Tiefkühler", source `cooked`. They are
-   written when the cooking is confirmed (the "Gekocht" end of the cooking mode, the same
-   sheet that asks what was used up), never guessed from the plan. A meal cooked in the
+   written when the cooking is confirmed (the end of the cooking mode, the same
+   screen that takes what was used out of the pantry), never guessed from the plan. A meal cooked in the
    batch takes one portion per person out when it is logged as eaten (diary) or by hand in
    the pantry's item sheet. The recipe picker of a plan day (`/week/choose`) lists frozen
    dishes first ("Im Tiefkühler · 2 Portionen"); picking one plans a meal with
@@ -88,7 +88,7 @@ would leave two ways to say the same thing.
 
 ## Amendment 2026-12-08 (24c, `meal-prep-freezer`)
 
-- The cooking mode has no "Gekocht" end sheet yet (pantry.md point 4 is not built), so the
+- The cooking mode did not take anything out of the pantry then ([after-cooking.md](after-cooking.md) does now), so the
   person's tap that puts the portions in lives on the batch's plan row instead: "N Portionen
   in den Tiefkühler" from the cooking day on, once (`FreezerDone` on the planned meal). When
   the end sheet arrives it calls the same rule (`Freezer.PutIn`) and sets the same mark.

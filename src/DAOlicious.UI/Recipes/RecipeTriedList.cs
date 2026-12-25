@@ -15,12 +15,12 @@ public sealed record TriedMark(PersonProfile Person, bool Tolerated);
 /// </summary>
 public static class RecipeTriedList
 {
-    /// <summary>Answers of the party's people for one recipe, in the party's order; people without an answer are left out.</summary>
+    /// <summary>Answers of the party's people for one recipe, in the party's order; people without an answer, or only with an early "all good", are left out.</summary>
     public static IReadOnlyList<TriedMark> Marks(RecipeExtras? extras, IReadOnlyList<PersonProfile>? people) =>
         extras?.Tried is not { Count: > 0 } tried || people is not { Count: > 0 }
             ? []
             : [.. people
-                .Select(p => tried.FirstOrDefault(t => string.Equals(t.PersonId, p.Id, StringComparison.Ordinal)) is { } entry
+                .Select(p => tried.FirstOrDefault(t => string.Equals(t.PersonId, p.Id, StringComparison.Ordinal)) is { Early: false } entry
                     ? new TriedMark(p, entry.Tolerated)
                     : null)
                 .OfType<TriedMark>()];
