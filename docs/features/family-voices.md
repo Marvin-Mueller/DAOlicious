@@ -1,7 +1,6 @@
 # Family voices: who a recipe comes from, and their voice
 
-Decisions: [ADR 0091](../adr/0091-family-voices.md). Next stage (writing the told recipe down):
-[plans/family-voices.md](../plans/family-voices.md).
+Decisions: [ADR 0091](../adr/0091-family-voices.md).
 
 ## How it works
 1. **Person and voice**: "⋯" → "Person und Stimme" on any recipe, however it was added, opens a
@@ -24,9 +23,40 @@ Decisions: [ADR 0091](../adr/0091-family-voices.md). Next stage (writing the tol
    another household, nor of the ZIP download; each one can be downloaded on its own.
 6. Deleted with the recipe once the trash is emptied (`RecipeTrash`). In every backup.
 
+## Telling a new recipe
+"Erzählen" is one more way on the add page, beside "Selbst schreiben" (`/import/tell`).
+1. The same recorder. The recording is in no form: it stays on the device.
+2. **Words**: the device writes them down itself after a tap that names the download
+   (`js/pages/speech-worker.js`); once the model is here, writing starts by itself. The person can
+   type along instead and correct everything. Sound is cut at quiet moments into pieces of up to 30 s;
+   the words so far are kept, so a closed app goes on where it stopped.
+3. "Weiter" sends only the words, the way of any pasted text. Claude is told that they were spoken
+   (`told.txt`): clearly misheard words are put right and listed as uncertain, amounts nobody said
+   stay empty and are listed too.
+4. The check page asks who told it and whether to **keep the recording** (on by default). Kept, it goes
+   along with "Speichern" and the save job hands it to the recipe; otherwise it is deleted from the
+   device and never reached the server. A discarded draft leaves it on the device for a week.
+5. A browser closes a page that takes too much memory. The next visit notices that and offers
+   typing only, until the app brings another model version.
+
+Measured on 2026-12-24/25, 8-bit weights, median word errors per clip:
+
+| | tiny | base | small |
+|---|---|---|---|
+| Standard German, read aloud (15 clips) | 36 % | 19 % | 7 % |
+| Recipes, read by computer voices (3) | 60 % | 35 % | 20 % |
+| Swiss German, short lines full of place names (15) | 83 % | 67 % | 50 % |
+
+Only small got every amount right. In Chromium on a server core it took about twice the talking time
+and 1.4 GB of memory at its peak. Not measured on a phone.
+
 ## Code
 `Recipes/RecipeVoiceStore.cs`, `Recipes/RecipeVoiceEndpoints.cs`, `Components/UI/RecipeVoices.razor`,
-`Components/UI/VoiceRecorder.razor`, `css/family-voices.css`, `js/pages/voice-recorder.js`.
+`Components/UI/VoiceRecorder.razor`, `css/family-voices.css`, `js/pages/voice-recorder.js`, `js/pages/voice-parts.js`.
+Telling: `Components/Pages/TellPage.razor`, `Components/UI/ToldVoice.razor`, `Import/TellEndpoints.cs`,
+`Import/DraftStore.Told.cs`, `Import/SpeechFiles.cs`, `js/pages/tell.js`, `js/pages/told-voice.js`,
+`scripts/fetch-speech.sh`. To try the model locally: `scripts/fetch-speech.sh /tmp/speech`, then start the
+app with `Daolicious__SpeechPath=/tmp/speech`.
 
 ## Good to know
 - The first part of an MP4 recording holds only its header. Pausing and leaving the app

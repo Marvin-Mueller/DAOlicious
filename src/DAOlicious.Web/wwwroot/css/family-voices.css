@@ -68,6 +68,16 @@ form:has(.recorder:is([data-state="recording"], [data-state="paused"])) .recorde
 /* A photo was chosen: the button says so with a tick (js/pages/voice-recorder.js). */
 .voice__photo[data-chosen]::after { content: "\2713"; margin-inline-start: var(--space-2); }
 
+/* "Erzählen" (TellPage.razor): the words come once there is a recording, or without a script. */
+.tell, .tell__words, .tell__offer, .tell__progress { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
+.tell { gap: var(--space-6); margin-block-start: var(--space-6); }
+.tell__offer, .tell__progress { gap: var(--space-2); }
+.tell__offer[hidden], .tell__progress[hidden], .tell__status:empty { display: none; }
+.tell__words .hint { margin: 0; text-align: center; }
+.tell__words textarea { field-sizing: content; min-height: 9rem; max-height: 60dvh; }
+.tell__progress .btn { justify-self: center; }
+.tell:has(.recorder:is([data-state="idle"], [data-state="recording"], [data-state="paused"])) .tell__words { display: none; }
+
 @media print {
     .voices { display: none; }
 }

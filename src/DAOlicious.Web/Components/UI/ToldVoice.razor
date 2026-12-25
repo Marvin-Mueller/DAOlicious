@@ -1,0 +1,50 @@
+@using DAOlicious.Web.Household
+@using DAOlicious.Web.Recipes
+@inject HouseholdRegistry Households
+
+@* On the check page of a told recipe (docs/features/family-voices.md): who told it, and whether the
+   recording stays with it. The recording still lies on the device only; js/pages/told-voice.js shows
+   the switch where it does and puts the file into the draft's form. *@
+<fieldset class="group told-voice" data-told="@Recording" data-of="@($"{Household}/told")" data-from="@OfTell(Household)">
+    <legend class="visually-hidden">@T["Recipe.Voice.Section"]</legend>
+    <div class="field">
+        <label for="told-by" class="field__label">@T["Recipe.Voice.By"]</label>
+        <input id="told-by" name="Form.By" value="@By" class="input" list="told-names" maxlength="@VoiceRecording.MaxNameLength" autocomplete="off" />
+        <datalist id="told-names">
+            @foreach (var name in Names)
+            {
+                <option value="@name"></option>
+            }
+        </datalist>
+    </div>
+    <div data-told-voice hidden>
+        <label class="toggle" for="told-keep">
+            <span class="toggle__text"><span>@T["Tell.Keep"]</span></span>
+            <input type="checkbox" role="switch" class="switch" id="told-keep" name="Form.KeepVoice" value="true" checked="@Keep" data-told-keep />
+        </label>
+        <input type="file" name="audio" hidden disabled data-told-audio />
+    </div>
+</fieldset>
+<div hidden data-page-script="@Assets["js/pages/voice-parts.js"]"></div>
+<div hidden data-page-script="@Assets["js/pages/told-voice.js"]"></div>
+
+@code {
+    [CascadingParameter] private HttpContext? HttpContext { get; set; }
+
+    /// <summary>The recording's number on the device it was made on.</summary>
+    [Parameter, EditorRequired] public long Recording { get; set; }
+
+    /// <summary>The name typed so far.</summary>
+    [Parameter] public string? By { get; set; }
+
+    /// <summary>The switch, on until the person turns it off.</summary>
+    [Parameter] public bool Keep { get; set; } = true;
+
+    /// <summary>Who told a recipe in this household before (suggestions).</summary>
+    [Parameter] public IReadOnlyList<string> Names { get; set; } = [];
+
+    private string Household => Households.For(HttpContext).Id;
+
+    /// <summary>Name under which the device keeps what is told on <c>TellPage</c>.</summary>
+    internal static string OfTell(string household) => $"{household}/tell";
+}

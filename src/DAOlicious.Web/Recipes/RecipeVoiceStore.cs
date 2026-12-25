@@ -42,6 +42,32 @@ public sealed partial class RecipeVoiceStore(HouseholdFolder household, Func<str
     /// <summary>Folder holding the files.</summary>
     public string Folder => _photos.Folder;
 
+    /// <summary>
+    /// Whether <see cref="Save"/> would take this recording now; reads only its first bytes. For a
+    /// recipe that is still being saved, so the person hears of a full store while they can act.
+    /// </summary>
+    public RecipePhotoStore.SaveResult Check(Stream content, long length)
+    {
+        ArgumentNullException.ThrowIfNull(content);
+        Span<byte> head = stackalloc byte[12];
+        var read = content.ReadAtLeast(head, head.Length, throwOnEndOfStream: false);
+        if (length > MaxFileBytes)
+        {
+            return RecipePhotoStore.SaveResult.TooLarge;
+        }
+
+        if (Extension(head[..read]) is null)
+        {
+            return RecipePhotoStore.SaveResult.WrongType;
+        }
+
+        lock (_gate)
+        {
+            _ = Directory.CreateDirectory(Folder);
+            return HasRoom(length) ? RecipePhotoStore.SaveResult.Saved : RecipePhotoStore.SaveResult.StoreFull;
+        }
+    }
+
     /// <summary>Stores one recording and returns its file name (null unless saved).</summary>
     public (RecipePhotoStore.SaveResult Result, string? Name) Save(Stream content, long length)
     {
@@ -61,8 +87,7 @@ public sealed partial class RecipeVoiceStore(HouseholdFolder household, Func<str
         lock (_gate)
         {
             _ = Directory.CreateDirectory(Folder);
-            if (new DirectoryInfo(Folder).EnumerateFiles().Sum(f => f.Length) + length > MaxTotalBytes
-                || _freeBytes(Folder) - length < KeepFreeBytes)
+            if (!HasRoom(length))
             {
                 return (RecipePhotoStore.SaveResult.StoreFull, null);
             }
@@ -89,6 +114,10 @@ public sealed partial class RecipeVoiceStore(HouseholdFolder household, Func<str
             return (RecipePhotoStore.SaveResult.Saved, name);
         }
     }
+
+    private bool HasRoom(long length) =>
+        new DirectoryInfo(Folder).EnumerateFiles().Sum(f => f.Length) + length <= MaxTotalBytes
+        && _freeBytes(Folder) - length >= KeepFreeBytes;
 
     /// <summary>Stores the photo of the person who tells (same rules as <see cref="RecipePhotoStore"/>).</summary>
     public (RecipePhotoStore.SaveResult Result, string? Name) SavePhoto(Stream content, long length) => _photos.Save(content, length);

@@ -31,6 +31,7 @@ public static class ImportSetup
         _ = services.AddSingleton(new DraftReading(
             !string.IsNullOrWhiteSpace(configuration["ANTHROPIC_API_KEY"])
             || !string.IsNullOrWhiteSpace(configuration["DAOLICIOUS_LLM_FIXTURE"])));
+        _ = services.AddSingleton(SpeechFiles.In(configuration["Daolicious:SpeechPath"]));
         // Daily cap of the iPhone image Shortcut's drafts per share key (ADR 0081).
         _ = services.AddSingleton<ShareImageQuota>();
 

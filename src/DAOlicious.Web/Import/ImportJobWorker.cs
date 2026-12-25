@@ -20,6 +20,9 @@ public sealed partial class ImportJobWorker(
     [LoggerMessage(Level = LogLevel.Warning, Message = "Could not mark draft {DraftId} as saved")]
     private static partial void LogMarkFailed(ILogger logger, Exception ex, string draftId);
 
+    [LoggerMessage(Level = LogLevel.Warning, Message = "The voice of told draft {DraftId} could not be handed to its recipe")]
+    private static partial void LogVoiceFailed(ILogger logger, Exception ex, string draftId);
+
     [LoggerMessage(Level = LogLevel.Warning, Message = "Push for import job {JobId} failed")]
     private static partial void LogPushFailed(ILogger logger, Exception ex, Guid jobId);
 
@@ -123,6 +126,14 @@ public sealed partial class ImportJobWorker(
                 extras?.SetBook(recipeId, book);
             }
 
+            if (job is { Kind: ImportJobKind.SaveDraft, DraftId: { } told } && extras is not null
+                && (job.HouseholdId is null
+                    ? scope.ServiceProvider.GetService<Recipes.RecipeVoiceStore>()
+                    : scope.ServiceProvider.GetService<Household.HouseholdRegistry>()?.Find(job.HouseholdId)?.Voices) is { } voices)
+            {
+                HandOverVoice(DraftsOf(scope, job), told, recipeId, extras, voices);
+            }
+
             // A second save of the same draft (two quick taps) must not count its version twice.
             if (job is { Kind: ImportJobKind.SaveDraft, DraftId: { } version }
                 && DraftsOf(scope, job) is var versions && !versions.IsSaved(version) && versions.Comeback(version) is { } comeback)
@@ -195,6 +206,19 @@ public sealed partial class ImportJobWorker(
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
             LogMarkFailed(logger, ex, draftId);
+        }
+    }
+
+    /// <summary>The recipe is stored already: a voice that cannot be moved stays with the draft and is logged only.</summary>
+    private void HandOverVoice(DraftStore drafts, string draftId, string recipeId, Recipes.RecipeExtrasStore extras, Recipes.RecipeVoiceStore voices)
+    {
+        try
+        {
+            drafts.HandOverVoice(draftId, recipeId, extras, voices);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Text.Json.JsonException)
+        {
+            LogVoiceFailed(logger, ex, draftId);
         }
     }
 

@@ -1,0 +1,69 @@
+@page "/import/tell"
+@using DAOlicious.Web.Household
+@using DAOlicious.Web.Import
+@inject DraftReading Reading
+@inject SpeechFiles Speech
+@inject HouseholdRegistry Households
+
+<PageTitle>@T["Page.Title", T["Tell.Title"]]</PageTitle>
+
+@* "Erzählen" beside "Selbst schreiben" (docs/features/family-voices.md): somebody tells the recipe, the
+   device or the person writes it down, and the words go the way of any pasted text. The recording is in
+   no form here: it stays on the device until the check page asks whether to keep it. *@
+<div class="narrow">
+<a href="/import" class="back-link"><Icon Name="chevron-left" />@T["Import.Title"]</a>
+<header class="page-header">
+    <h1 class="page-title">@T["Tell.Title"]</h1>
+</header>
+@if (ProblemText is { } problem)
+{
+    <Notice Kind="error">@problem</Notice>
+}
+@if (Reading.Enabled)
+{
+    <div class="tell" data-tell data-speech="@Speech.Address" data-worker="@($"/{Assets["js/pages/speech-worker.js"]}")"
+         data-text-nothing="@T["Tell.Nothing"]" data-text-failed="@T["Tell.Failed"]" data-text-weak="@T["Tell.Weak"]">
+        <VoiceRecorder />
+        <div class="tell__words">
+            <div class="tell__offer" data-tell-offer hidden>
+                <button type="button" class="btn btn--secondary btn--block" data-tell-write><Icon Name="pencil" />@T["Tell.Write"]</button>
+                <p class="hint" data-tell-size hidden>@T["Tell.Write.Size", Speech.Megabytes]</p>
+            </div>
+            <div class="tell__progress" data-tell-progress hidden>
+                <progress class="progress" aria-label="@T["Tell.Writing"]"></progress>
+                <button type="button" class="btn btn--quiet" data-tell-stop>@T["Common.Cancel"]</button>
+            </div>
+            <p class="hint tell__status" role="status" data-tell-status></p>
+            <form method="post" action="@TellEndpoints.PostPath" data-enhance class="form">
+                <AntiforgeryToken />
+                <input type="hidden" name="recording" value="0" data-tell-recording />
+                <div class="field">
+                    <label for="tell-text" class="field__label">@T["Tell.Text"]</label>
+                    <textarea id="tell-text" name="text" rows="6" required maxlength="@DraftEndpoints.MaxTextChars" class="input input--area"
+                              placeholder="@T["Tell.Text.Hint"]" data-tell-text></textarea>
+                </div>
+                <button type="submit" class="btn btn--primary btn--block" data-tell-send>@T["Tell.Next"]</button>
+            </form>
+        </div>
+    </div>
+    <div hidden data-page-script="@Assets["js/pages/voice-parts.js"]"></div>
+    <div hidden data-page-script="@Assets["js/pages/tell.js"]"></div>
+    <div hidden data-page-script="@Assets["js/pages/voice-recorder.js"]" data-voice-of="@ToldVoice.OfTell(Households.For(HttpContext).Id)"></div>
+}
+</div>
+
+@code {
+    [CascadingParameter] private HttpContext? HttpContext { get; set; }
+
+    /// <summary>Why the words were not taken (<see cref="DraftEndpoints.Check"/>).</summary>
+    [SupplyParameterFromQuery(Name = "problem")]
+    private string? Problem { get; set; }
+
+    private string? ProblemText => (Reading.Enabled, Problem) switch
+    {
+        (false, _) => T["Draft.Error.Off"],
+        (_, "empty") => T["Tell.Problem.Empty"],
+        (_, "large") => T["Tell.Problem.Large"],
+        _ => null,
+    };
+}

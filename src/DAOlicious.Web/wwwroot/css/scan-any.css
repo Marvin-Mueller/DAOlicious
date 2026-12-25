@@ -81,10 +81,11 @@ body:has(.allergy-card--full) .scan-btn { display: none; }
 .scan-view__shutter:active { scale: 0.92; }
 .scan-view__shutter:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 3px; }
 .scan-any__ways { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(9.5rem, 100%), 1fr)); gap: var(--space-3); }
-.scan-any__ways > :nth-child(3) { grid-column: 1 / -1; }
+/* Without the clipboard three ways are left: the last one spans the row. */
+.scan-any__ways > [hidden]:first-child ~ :last-child { grid-column: 1 / -1; }
 @media (min-width: 48rem) {
     .scan-any__ways { grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; grid-template-columns: none; }
-    .scan-any__ways > :nth-child(3) { grid-column: auto; }
+    .scan-any__ways > [hidden]:first-child ~ :last-child { grid-column: auto; }
 }
 .scan-any__ways .btn { padding-inline: var(--space-3); }
 .scan-any__files { display: grid; margin: 0; }

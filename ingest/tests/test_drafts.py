@@ -541,3 +541,15 @@ def test_edit_keeps_the_portals_categories_for_the_scorer(tmp_path: Path) -> Non
     import_draft(edited, db_path=db, ingested_at=NOW, draft_name="x", score_fn=score,
                  role_classifier=_NoRoles(), translate=False, keep_roles=True)  # fmt: skip
     assert [s["source_categories"] for s in seen] == [["Geflügel"], ["Geflügel"]]
+
+
+def test_told_text_asks_for_care_with_misheard_words(tmp_path: Path) -> None:
+    (tmp_path / "text.txt").write_text("Zwei Ruiblea", encoding="utf-8")
+    written, told = FakeClient(ANSWER), FakeClient(ANSWER)
+
+    extract(tmp_path, client=written, model="m")
+    (tmp_path / "told.txt").write_text("0", encoding="utf-8")
+    extract(tmp_path, client=told, model="m")
+
+    assert "recipe was told aloud" not in str(written.requests)
+    assert "recipe was told aloud" in str(told.requests)
