@@ -485,7 +485,12 @@ def test_a_portal_without_running_numbers_is_a_draw_every_night():
     assert len(pick(addresses, 0, lambda _: False, DAY, 6)) == 6
 
 
-def test_a_misspelt_portal_does_not_stop_the_others(conn, caplog):
-    assert _run(conn, TwoPortals([1], [2]), also=("migusto",)) == 1
+def test_a_misspelt_portal_shows_in_the_result_and_stops_nothing(monkeypatch, tmp_path, capsys):
+    db = str(tmp_path / "recipes.db")
+    monkeypatch.setattr("sys.argv", ["discover", "--db", db, "--day", DAY, "--also", "migusto"])
+    monkeypatch.setattr(module, "discover", lambda _conn, _day, **_: 0)
 
-    assert "migusto" in caplog.text
+    module.main()
+
+    line = "Discovered: 0, pages read today: Fooby 0 of 6; unknown portal: migusto\n"
+    assert capsys.readouterr().out == line

@@ -296,12 +296,7 @@ def _read_portal(
 
 
 def portals(also: Collection[str] = ()) -> list[Portal]:
-    """The portals to read; one for private use only when *also* names it.
-
-    A name nobody knows is a slip in the configuration, no reason to skip the other portals.
-    """
-    for name in set(also) - {p.name for p in PORTALS}:
-        _log.warning("discover: no portal is called %r", name)
+    """The portals to read; one for private use only when *also* names it."""
     return [p for p in PORTALS if not p.private_use_only or p.name in also]
 
 
@@ -382,7 +377,10 @@ def main() -> None:
         sys.exit(f"The search ended early: {exc}")
     finally:
         conn.close()
-    print(f"Discovered: {found}, pages read today: {', '.join(read)}")
+    # A slip in the configuration must not cost the other portals the night, but has to show.
+    unknown = sorted(set(args.also) - {p.name for p in PORTALS})
+    slip = f"; unknown portal: {', '.join(unknown)}" if unknown else ""
+    print(f"Discovered: {found}, pages read today: {', '.join(read)}{slip}")
 
 
 if __name__ == "__main__":

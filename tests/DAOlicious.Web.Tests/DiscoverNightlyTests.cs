@@ -114,23 +114,29 @@ public sealed class DiscoverNightlyTests : IDisposable
     }
 
     [Theory]
-    [InlineData(true)]
-    [InlineData(false)]
-    public async Task ARunningSearch_GivesWayToAnImport_ButNotToUpkeep(bool queuedBefore)
+    [InlineData(true, false)]
+    [InlineData(false, false)]
+    [InlineData(true, true)]
+    [InlineData(false, true)]
+    public async Task ARunningSearch_GivesWayToAnImportAndToHomemadeLinks_ButNotToTheReRating(bool queuedBefore, bool homemade)
     {
+        ImportJob Enqueue()
+        {
+            return homemade ? _jobs.EnqueueHomemadeRefresh(null) : _jobs.EnqueueRecipe("https://example.org/r");
+        }
+
         if (queuedBefore)
         {
-            _ = _jobs.EnqueueRecipe("https://example.org/r");
+            _ = Enqueue();
         }
 
         var search = _jobs.RunGivingWayAsync(UntilStopped, CancellationToken.None);
         if (!queuedBefore)
         {
             _ = _jobs.EnqueueReevaluate();
-            _ = _jobs.EnqueueHomemadeRefresh(null);
             await Task.Delay(100);
             Assert.False(search.IsCompleted);
-            _ = _jobs.EnqueueRecipe("https://example.org/r");
+            _ = Enqueue();
         }
 
         Assert.False((await search.WaitAsync(TimeSpan.FromSeconds(10))).IsSuccess);
