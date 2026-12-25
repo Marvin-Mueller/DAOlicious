@@ -1,14 +1,11 @@
 @page "/import"
 @using DAOlicious.Web.Import
-@using DAOlicious.Web.Household
-@inject IImportJobScheduler Jobs
-@inject NavigationManager Nav
-@inject DraftStore Drafts
 @inject DraftReading Reading
-@inject IServiceProvider Services
 
 <PageTitle>@T["Page.Title", T["Import.Title"]]</PageTitle>
 
+@* The full page behind the add-recipe sheet: where shared links, refused uploads, the app icon's
+   shortcut and open drafts lead. *@
 <div class="narrow">
 <a href="/" class="back-link"><Icon Name="chevron-left" />@T["Nav.Recipes"]</a>
 <header class="page-header">
@@ -20,144 +17,26 @@
         @T["Import.ShortcutOld.Text"] <a href="@ShareGuide.Address(GuideDevice.Iphone)">@T["Guide.Title"]</a>
     </Notice>
 }
-
-<form method="post" data-enhance @formname="import-form" @onsubmit="HandleImport" class="form">
-    <AntiforgeryToken />
-
-    @* A refused link shakes the field once, right after the tap (the post answers with this page).
-       Each try counts up, and the shake alternates between two equal animations: the page patch
-       keeps the element, so only a new animation name plays it again. The "__" keeps the count out
-       of what js/app.js knows the field by, or a live refresh would drop a link typed meanwhile. *@
-    <input type="hidden" name="__tries" value="@((Tries ?? 0) + 1)" />
-    <div class="field" data-tour="import-link" data-refused="@(Refused ? (Tries ?? 0) % 2 : null)">
-        <label for="recipe-url" class="field__label">@T["Import.Link"]</label>
-        <input id="recipe-url"
-               type="url"
-               name="Url"
-               inputmode="url"
-               autocomplete="off"
-               placeholder="https://…"
-               @bind="Url"
-               class="input"
-               aria-describedby="@(Refused ? "url-hint url-refused" : "url-hint")"
-               aria-invalid="@(Refused ? "true" : null)"
-               required />
-        <p id="url-hint" class="field__hint">@T["Import.Link.Hint"]</p>
-    </div>
-
-    @if (_outcome is not null && !_outcome.IsSuccess)
-    {
-        <Notice Kind="error" Id="@(Refused ? "url-refused" : null)" Title="@(_outcome.Kind == ImportOutcome.ResultKind.Invalid ? T["Import.Invalid"] : T["Import.Failed"])">
-            @T.Text(_outcome.Message)
-        </Notice>
-    }
-
-    <button type="submit" class="btn btn--primary btn--block">@T["Import.Submit"]</button>
-</form>
-
-<ImportOpenDrafts />
-
 @if (ProblemText is { } problem)
 {
     <Notice Kind="error" Title="@T["Draft.Problem"]">@problem</Notice>
 }
 
-<section class="section import-more" aria-labelledby="more-heading">
-    <h2 id="more-heading" class="section__title">@T["Draft.More"]</h2>
-    @if (Reading.Enabled)
-    {
-        @* Photo or PDF: the label is the button; js/app.js sends the form as soon as files
-           are chosen. Without JavaScript the "Auslesen" button below does it. *@
-        <form method="post" action="/import/extract" enctype="multipart/form-data" data-enhance data-upload data-busy-timeout="90000" class="import-source" id="foto">
-            <AntiforgeryToken />
-            @if (InstagramUrl is not null)
-            {
-                <input type="hidden" name="url" value="@InstagramUrl" />
-            }
-            <label class="btn btn--secondary btn--block upload">
-                <Icon Name="camera" />@T["Draft.Photo"]
-                <input type="file" name="files" accept="image/*,application/pdf" multiple class="upload__input" />
-            </label>
-            <p class="hint" data-tour="import-photo">@(InstagramUrl is not null ? T["Draft.Photo.ForPost"] : T["Draft.Photo.Hint"])</p>
-            <noscript><button type="submit" class="btn btn--quiet">@T["Draft.Read"]</button></noscript>
-        </form>
+<AddRecipeWays SharedUrl="@Prefill" SharedText="@PrefillText" ShowLink />
 
-        <details class="group group--add import-source" id="text" open="@(PrefillText is not null || (SocialUrl is not null && InstagramUrl is null))">
-            <summary class="group__summary"><Icon Name="text" />@T["Draft.Text"]</summary>
-            <form method="post" action="/import/extract" data-enhance class="form">
-                <AntiforgeryToken />
-                @if (SocialUrl is not null)
-                {
-                    <input type="hidden" name="url" value="@SocialUrl" />
-                    <p class="hint">@T["Draft.Text.ForPost"]</p>
-                }
-                <div class="field">
-                    <label for="recipe-text" class="field__label">@T["Draft.Text.Label"]</label>
-                    <textarea id="recipe-text" name="text" rows="8" maxlength="@DraftEndpoints.MaxTextChars"
-                              class="input input--area" aria-describedby="text-hint" required>@PrefillText</textarea>
-                    <p id="text-hint" class="field__hint">@T["Draft.Text.Hint"]</p>
-                </div>
-                <button type="submit" class="btn btn--secondary">@T["Draft.Read"]</button>
-            </form>
-        </details>
-    }
+<ImportOpenDrafts />
 
-    @* Own recipe: an empty draft opens the same check page as a read one; no reading
-       step, so it works without a Claude key too. *@
-    <form method="post" data-enhance @formname="own-recipe" @onsubmit="HandleOwnRecipe" class="import-source" data-tour="import-own">
-        <AntiforgeryToken />
-        <button type="submit" class="btn btn--secondary btn--block"><Icon Name="pencil" />@T["Draft.Own"]</button>
-    </form>
-
-    @* Sharing from Instagram, TikTok & co. needs a one-time setup per phone: illustrated
-       guide on its own page (ShareSetupPage.razor), opened for the phone at hand. *@
-    <ul class="list import-source">
-        <li>
-            <a href="@ShareGuide.Path" class="row row--compact">
-                <span class="row__body">
-                    <span class="row__title">@T["Share.Title"]</span>
-                    <span class="row__meta">@T["Guide.Meta"]</span>
-                </span>
-                <Icon Name="chevron-right" Class="row__chevron" />
-            </a>
-        </li>
-    </ul>
-</section>
-
-@if (_recent.Count > 0)
-{
-    <section class="section" aria-labelledby="recent-heading">
-        <h2 id="recent-heading" class="section__title">@T["Import.Recent"]</h2>
-        <ul class="list">
-            @foreach (var job in _recent)
-            {
-                <li>
-                    <a href="@($"/import/status/{job.Id}")" class="row row--compact">
-                        <span class="row__body">
-                            <span class="row__title row__title--truncate">@JobTitle(job)</span>
-                        </span>
-                        <span class="status status--@job.State.ToString().ToLowerInvariant()">@StateLabel(job.State)</span>
-                        <Icon Name="chevron-right" Class="row__chevron" />
-                    </a>
-                </li>
-            }
-        </ul>
-    </section>
-}
+<div class="section add-recipe__more">
+    <AddRecipeMore />
+</div>
 </div>
 
 @code {
-    [SupplyParameterFromForm]
-    private string? Url { get; set; }
-
-    [SupplyParameterFromForm(Name = "__tries")]
-    private int? Tries { get; set; }
-
     // Pre-fills the field, e.g. from the "Nochmal versuchen" link.
     [SupplyParameterFromQuery(Name = "url")]
     private string? Prefill { get; set; }
 
-    // Shared or retried text (opens "Paste text").
+    // Shared or retried text (opens "Text").
     [SupplyParameterFromQuery(Name = "text")]
     private string? PrefillText { get; set; }
 
@@ -169,103 +48,17 @@
     [SupplyParameterFromQuery(Name = "shortcut")]
     private string? Shortcut { get; set; }
 
-    /// <summary>An Instagram/TikTok link whose caption has to be pasted.</summary>
-    private string? SocialUrl => DraftEndpoints.IsSocial(Prefill) ? Prefill : null;
-
-    /// <summary>An Instagram link: its caption comes as screenshots (photo reading).</summary>
-    private string? InstagramUrl => DraftEndpoints.IsInstagram(Prefill) ? Prefill : null;
-
     private string? ProblemText => Problem switch
     {
         "off" => T["Draft.Error.Off"],
         "empty" => T["Draft.Error.Empty"],
         "large" => T["Draft.Error.TooLarge"],
         "type" => T["Draft.Error.FileType"],
-        "instagram" => T["Draft.Error.NoCaptionInstagram"],
         "share-empty" => T["Draft.Error.ShareEmpty"],
+        // The recipe is in the caption, and without reading there is no way to take it in.
+        _ when !Reading.Enabled && DraftEndpoints.IsSocial(Prefill) => T["Draft.Error.Off"],
+        // An Instagram link says what it needs, however it got here; with its caption it needs nothing.
+        _ when DraftEndpoints.IsInstagram(Prefill) && string.IsNullOrWhiteSpace(PrefillText) => T["Draft.Error.NoCaptionInstagram"],
         _ => null,
-    };
-
-    private ImportOutcome? _outcome;
-
-    private bool Refused => _outcome is { IsSuccess: false, Kind: ImportOutcome.ResultKind.Invalid };
-    private IReadOnlyList<ImportJob> _recent = [];
-
-    protected override void OnInitialized()
-    {
-        Url ??= SocialUrl is null ? Prefill : null;
-        // The check after each start shows up only when it actually re-rated something.
-        // Only this household's imports (ADR 0036); the app-wide re-rating shows for
-        // everyone. Receipts are household prices and menu designs a look, not imports: they
-        // stay on their own pages.
-        var household = Services.CurrentHousehold().Id;
-        _recent = [.. Jobs.Recent(50).Where(j => j.Kind switch
-        {
-            ImportJobKind.ExtractReceipt or ImportJobKind.DesignMenu or ImportJobKind.Discover => false,
-            // Without an ingredient it only follows a save: nobody asked for it.
-            ImportJobKind.Homemade when j.Ingredient is null => false,
-            ImportJobKind.Reevaluate => j.Progress is not null,
-            _ => j.IsFor(household),
-        }).Take(5)];
-    }
-
-    private async Task HandleImport()
-    {
-        var url = Url?.Trim() ?? string.Empty;
-
-        // Instagram gives no caption: straight to the screenshots, no job that can only fail.
-        if (DraftEndpoints.IsInstagram(url))
-        {
-            Nav.NavigateTo(DraftEndpoints.InstagramAddress(url));
-            return;
-        }
-
-        // TikTok: the recipe is in the caption, read via a draft.
-        if (DraftEndpoints.IsSocial(url))
-        {
-            if (!Reading.Enabled)
-            {
-                _outcome = ImportOutcome.Invalid(new TextRef("Draft.Error.Off"));
-                return;
-            }
-
-            var draftId = await Drafts.CreateAsync([], text: null, url, CancellationToken.None);
-            _ = Jobs.RunInBackground(Jobs.EnqueueExtractDraft(draftId));
-            Nav.NavigateTo("/");
-            return;
-        }
-
-        var error = string.IsNullOrEmpty(url)
-            ? new TextRef("Import.Error.Empty")
-            : RecipeImportHelper.ValidateRecipeAddress(url);
-        if (error is not null)
-        {
-            _outcome = ImportOutcome.Invalid(error);
-            return;
-        }
-
-        // Queue the import and go back to the list: it shows the import until it is done, so the
-        // person can go on meanwhile; the slow part runs in the background.
-        _ = Jobs.RunInBackground(Jobs.EnqueueRecipe(url));
-        Nav.NavigateTo("/");
-    }
-
-    private void HandleOwnRecipe() =>
-        Nav.NavigateTo($"/import/draft/{Drafts.CreateBlank()}");
-
-    // "https://www.chefkoch.de/rezepte/123/name.html" -> "chefkoch.de/rezepte/123/name.html"
-    private static string ShortUrl(string? url) =>
-        url is null ? "" : url.Replace("https://", "", StringComparison.Ordinal).Replace("http://", "", StringComparison.Ordinal).Replace("www.", "", StringComparison.Ordinal);
-
-    private string JobTitle(ImportJob job) => job.Kind == ImportJobKind.Product
-        ? T["Scan.Job", job.Barcode ?? ""]
-        : ImportJob.TitleOf(job.Kind) is { } title ? T.Text(title) : ShortUrl(job.Url);
-
-    private string StateLabel(ImportJobState state) => state switch
-    {
-        ImportJobState.Queued => T["Import.State.Queued"],
-        ImportJobState.Running => T["Import.State.Running"],
-        ImportJobState.Succeeded => T["Import.State.Succeeded"],
-        _ => T["Import.State.Failed"],
     };
 }

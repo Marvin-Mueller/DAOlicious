@@ -60,8 +60,8 @@ they open the app. Android already has this (the installed app is a share target
 5. "Füge „Mitteilung anzeigen“ mit dem Ergebnis hinzu." (The answer is the sentence plus
    the status address; a second optional step "URL öffnen" for people who use DAOlicious in
    Safari.)
-6. "Ab jetzt: Screenshot → Teilen → „Bild an DAOlicious“. Den Entwurf findest du in der App
-   unter Import." Drawing of the share sheet with the Shortcut.
+6. "Ab jetzt: Screenshot → Teilen → „Bild an DAOlicious“. Den Entwurf findest du
+   danach in der App oben in der Rezeptliste." Drawing of the share sheet with the Shortcut.
 
 Default ends with a notification, not with opening a page: the home-screen app cannot be
 opened from a Shortcut with an address (it opens Safari, which has its own sign-in). The
@@ -70,7 +70,7 @@ status line, so nothing is lost.
 
 ### Answers (plain text, phone language)
 
-- 202: "Danke, DAOlicious liest das Rezept. Du findest den Entwurf unter Import." + address.
+- 202: "Danke, DAOlicious liest das Rezept. Du findest den Entwurf oben in der Rezeptliste." + address.
 - 202 for a waiting group part: "Bild 2 von 3 angekommen."
 - 401: "Der Schlüssel stimmt nicht mehr. Erstelle in DAOlicious einen neuen."
 - 413 / 415: "Das Bild ist zu gross." / "Dieses Format kann DAOlicious nicht lesen."

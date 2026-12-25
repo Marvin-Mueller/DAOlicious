@@ -119,12 +119,26 @@ public sealed partial class ImportJobWorker(
             {
                 extras?.SetBook(recipeId, book);
             }
+
+            // A second save of the same draft (two quick taps) must not count its version twice.
+            if (job is { Kind: ImportJobKind.SaveDraft, DraftId: { } version }
+                && DraftsOf(scope, job) is var versions && !versions.IsSaved(version) && versions.Comeback(version) is { } comeback)
+            {
+                if (comeback.Continues is { } dish)
+                {
+                    extras?.SetComeback(recipeId, dish);
+                }
+                else
+                {
+                    extras?.SaveComeback(recipeId, comeback.Dish, comeback.RecipeId is null ? null : comeback.Replaces);
+                }
+            }
         }
 
         // A saved draft is no longer open on the import page.
         if (outcome.IsSuccess && job is { Kind: ImportJobKind.SaveDraft, DraftId: { } savedDraft })
         {
-            MarkSaved(job, savedDraft);
+            MarkSaved(job, savedDraft, outcome.RecipeId);
         }
 
         // Before the save counts as done, so the recipe opened next already says it is being rated.
@@ -168,12 +182,12 @@ public sealed partial class ImportJobWorker(
     /// Writes the draft's "saved" marker. A vanished folder or a full volume is logged only:
     /// the recipe is stored already, and the job must still complete.
     /// </summary>
-    private void MarkSaved(ImportJob job, string draftId)
+    private void MarkSaved(ImportJob job, string draftId, string? recipe)
     {
         try
         {
             using var scope = scopeFactory.CreateScope();
-            DraftsOf(scope, job).MarkSaved(draftId);
+            DraftsOf(scope, job).MarkSaved(draftId, recipe);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
