@@ -100,13 +100,7 @@ body:has(.allergy-card--full) .scan-btn { display: none; }
 .paste-preview { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
 .paste-preview[hidden], .paste-preview [hidden] { display: none; }
 .paste-preview > * { margin: 0; }
-.paste-preview__card {
-    overflow: hidden;
-    border: 1px solid var(--card-line);
-    border-radius: var(--radius-card);
-    background: var(--color-surface);
-    box-shadow: var(--shadow-card);
-}
+.paste-preview__card { overflow: hidden; }
 .paste-preview__pictures {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(8rem, 100%), 1fr));

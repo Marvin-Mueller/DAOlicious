@@ -4,6 +4,12 @@
 
 /* Choices as equal tiles (ScanPage.razor: what a photo shows). */
 .add-ways__tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); }
+.add-way, .paste-preview__card {
+    border: 1px solid var(--card-line);
+    border-radius: var(--radius-card);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-card);
+}
 .add-way {
     display: grid;
     justify-items: center;
@@ -12,10 +18,6 @@
     width: 100%;
     min-height: 6rem;
     padding: var(--space-3);
-    border: 1px solid var(--card-line);
-    border-radius: var(--radius-card);
-    background: var(--color-surface);
-    box-shadow: var(--shadow-card);
     color: var(--color-text);
     font: var(--type-subhead);
     font-weight: var(--weight-strong);
