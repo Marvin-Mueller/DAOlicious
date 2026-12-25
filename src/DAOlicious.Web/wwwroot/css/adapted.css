@@ -11,8 +11,9 @@
 
 /* What changed, in the "Warum?" sheet: substitutes, steps and left-out lines, one per row. */
 .adapt-changes { display: grid; gap: var(--space-1); margin-bottom: var(--space-4); }
-/* A left-out name is a tap target taller than its text: rows meet on the text, not on their tops. */
-.adapt-changes .facts { align-items: baseline; margin: 0; }
+.adapt-changes .facts { row-gap: var(--space-3); align-items: baseline; margin: 0; }
+/* With several people to adapt for, whom a change is for stands at the end of its row. */
+.adapt-changes dd { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
 .adapt__changes-line { margin: 0; }
 
 mark.adapted {
