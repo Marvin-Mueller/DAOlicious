@@ -36,6 +36,12 @@ public static partial class StepLeaveOut
     /// <summary>Words that join the last item of an enumeration.</summary>
     private static readonly string[] Joins = [" und ", " oder ", " sowie ", " and ", " or ", " y ", " e ", " o "];
 
+    /// <summary>
+    /// Salt counts as kept even when no line lists it (de, en, es): steps ask for it anyway, and
+    /// "mit Salz und Pfeffer abschmecken" is where pepper is mostly left out.
+    /// </summary>
+    private static readonly string[] Salt = ["Salz", "salt", "sal"];
+
     /// <summary>Prepositions that go along when the whole enumeration after them goes.</summary>
     private static readonly HashSet<string> Prepositions = new(
     [
@@ -59,7 +65,7 @@ public static partial class StepLeaveOut
             return step;
         }
 
-        var keptOnly = kept.Where(k => !leftOut.Contains(k, StringComparer.OrdinalIgnoreCase)).ToList();
+        var keptOnly = kept.Concat(Salt).Where(k => !leftOut.Contains(k, StringComparer.OrdinalIgnoreCase)).ToList();
         var names = leftOut.Concat(keptOnly).ToList();
         var sentences = SentenceEnd().Split(step);
         var result = new StringBuilder();

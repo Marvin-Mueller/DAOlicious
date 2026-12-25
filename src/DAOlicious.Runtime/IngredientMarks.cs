@@ -81,6 +81,17 @@ public static class IngredientMarks
         return open.Where(f => f.Via is null || once.Contains(f));
     }
 
+    /// <summary>
+    /// Whether two flags are about the same food. One evaluated for other people or read from a written
+    /// version is another object and can carry another substitute, so only the food counts.
+    /// </summary>
+    public static bool SameFood(FlaggedIngredientDto a, FlaggedIngredientDto b)
+    {
+        ArgumentNullException.ThrowIfNull(a);
+        ArgumentNullException.ThrowIfNull(b);
+        return a.Via == b.Via && string.Equals(a.CanonicalName ?? a.DisplayName, b.CanonicalName ?? b.DisplayName, StringComparison.OrdinalIgnoreCase);
+    }
+
     /// <summary>The name <see cref="Match"/> compares a flag by.</summary>
     internal static string NameOf(FlaggedIngredientDto flag) => Normalize(flag.CanonicalName ?? flag.DisplayName);
 

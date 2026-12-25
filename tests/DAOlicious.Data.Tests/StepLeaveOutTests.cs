@@ -46,6 +46,13 @@ public class StepLeaveOutTests
     public void Clean_TakesLeftOutIngredientsOutWhereTheSentenceStaysWhole(string step, string expected) =>
         Assert.Equal(expected, StepLeaveOut.Clean(step, LeftOut, Kept));
 
+    [Theory]
+    [InlineData("Mit Salz und Pfeffer abschmecken.", "Mit Salz abschmecken.")]
+    [InlineData("Salz, Pfeffer und Paprika zugeben.", "Salz und Paprika zugeben.")]
+    [InlineData("Season with salt and Pfeffer.", "Season with salt.")]
+    public void Clean_KnowsSaltAsKept_WithoutALineForIt(string step, string expected) =>
+        Assert.Equal(expected, StepLeaveOut.Clean(step, ["Pfeffer"], ["Paprika"]));
+
     [Fact]
     public void Clean_KeepsASentenceWithANumber_AndNeverEmptiesAStep()
     {

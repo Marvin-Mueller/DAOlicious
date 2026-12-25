@@ -16,7 +16,7 @@ plain. Mock-up: [`docs/design/mockups/ingredient-icons.js`](../design/mockups/in
   meaning of their own.
 - A list where no line has an icon gets no column (`.list:has(.amount-line__icon)`); a
   line without an icon in a list with icons keeps an empty slot, so names stay aligned.
-- On a two-row line (substitute note, "Weglassen oder sparsam") the icon sits on the
+- On a two-row line (substitute note) the icon sits on the
   name's first line. A ticked line dims its icon with the line.
 - A swapped line (adapted view, ADR 0034) shows the substitute's own icon, never the
   original's; none when the substitute has none.

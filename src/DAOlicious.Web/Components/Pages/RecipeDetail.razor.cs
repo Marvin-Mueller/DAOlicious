@@ -215,9 +215,16 @@ public partial class RecipeDetail
     /// </summary>
     private IReadOnlyList<DAOlicious.Data.RecipeIngredientDto> SplittableLines => _own is null ? _recipe!.Ingredients : [];
 
-    /// <summary>The left-out names the shown steps mark; none for the original or a written version.</summary>
+    /// <summary>
+    /// The left-out names the shown steps drop; none for the original. A written version only works the
+    /// substitutes in, so its steps still ask for what is left out.
+    /// </summary>
     private IReadOnlyList<string> ShownLeftOutFor(string? version) =>
-        ShowAdaptedFor(version) && _writtenRecipe is null ? _view.LeftOutNames : [];
+        ShowAdaptedFor(version) ? LeftOutLines.NamesOf(SplitLines.WithoutPicked(ShownRecipeFor(version), _audience.People, _audience.Guests)) : [];
+
+    /// <summary>The lines the shown list goes without, for the share text; none for the original.</summary>
+    private HashSet<int> ShownLeftOutLinesFor(string? version) =>
+        ShowAdaptedFor(version) ? LeftOutLines.IndexesOf(SplitLines.WithoutPicked(ShownRecipeFor(version), _audience.People, _audience.Guests)) : [];
 
     private void LoadWritten()
     {
@@ -329,9 +336,9 @@ public partial class RecipeDetail
             .. _perPerson.Select(p => new UI.RecipePeopleRows.Person(p.Person.Name, p.Recipe.Verdict, p.Recipe.Uncertain,
                 [
                     .. Deciding(p.Recipe)
-                        .Where(f => !changed.Exists(c => SameFood(c, f)))
+                        .Where(f => !changed.Exists(c => IngredientMarks.SameFood(c, f)))
                         .DistinctBy(f => f.DisplayName, StringComparer.OrdinalIgnoreCase)
-                        .Select(f => (f.DisplayName, flags.FindIndex(r => SameFood(r, f)))),
+                        .Select(f => (f.DisplayName, flags.FindIndex(r => IngredientMarks.SameFood(r, f)))),
                 ],
                 p.Person.Photo)),
         ];
@@ -339,11 +346,7 @@ public partial class RecipeDetail
 
     /// <summary>Who a reason of the whole party concerns.</summary>
     private IReadOnlyList<PersonProfile> ConcernedBy(FlaggedIngredientDto flag) =>
-        [.. _perPerson.Where(p => p.Recipe.Flags.Any(f => SameFood(f, flag))).Select(p => p.Person)];
-
-    /// <summary>One person's flag can carry another substitute than the party's, so only the food counts.</summary>
-    private static bool SameFood(FlaggedIngredientDto a, FlaggedIngredientDto b) =>
-        a.Via == b.Via && string.Equals(a.CanonicalName ?? a.DisplayName, b.CanonicalName ?? b.DisplayName, StringComparison.OrdinalIgnoreCase);
+        [.. _perPerson.Where(p => p.Recipe.Flags.Any(f => IngredientMarks.SameFood(f, flag))).Select(p => p.Person)];
 
     /// <summary>
     /// The ingredients behind one person's verdict, as the verdict sentence names them: for red

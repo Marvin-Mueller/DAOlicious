@@ -24,10 +24,12 @@ public static class RecipeShareText
     /// book instead of the steps, which stay in the book.
     /// <paramref name="splits"/> are the portions taken out (docs/features/split-portion.md) when the page shows
     /// them, their amounts scaled by <paramref name="factor"/>.
+    /// <paramref name="leftOut"/> are the lines the adapted view goes without: named under the list, not asked for.
     /// </summary>
     public static string RecipeShare(this Texts t, RecipeDetail recipe, string audience, bool legacy = false,
         Func<RecipeIngredientDto, string>? line = null, AdaptedRecipe? adapted = null, BookReference? book = null,
-        IReadOnlyDictionary<FlaggedIngredientDto, PickedSplit>? splits = null, double factor = 1.0)
+        IReadOnlyDictionary<FlaggedIngredientDto, PickedSplit>? splits = null, double factor = 1.0,
+        IReadOnlySet<int>? leftOut = null)
     {
         ArgumentNullException.ThrowIfNull(t);
         ArgumentNullException.ThrowIfNull(recipe);
@@ -52,7 +54,11 @@ public static class RecipeShareText
         if (recipe.Ingredients.Count > 0)
         {
             lines.AddRange(["", t["Recipe.Ingredients"]]);
-            lines.AddRange(recipe.Ingredients.Select((ing, i) => "- " + IngredientLine(i, ing)));
+            lines.AddRange(recipe.Ingredients.Index().Where(l => leftOut?.Contains(l.Index) != true).Select(l => "- " + IngredientLine(l.Index, l.Item)));
+            if (leftOut is { Count: > 0 })
+            {
+                lines.Add($"{t["Recipe.Adapt.LeftOut"]} {string.Join(", ", LeftOutLines.WordsAt(recipe.Ingredients, leftOut))}");
+            }
         }
 
         string IngredientLine(int i, RecipeIngredientDto ing)
@@ -77,8 +83,10 @@ public static class RecipeShareText
         else if (recipe.Instructions.Count > 0)
         {
             lines.AddRange(["", t["Recipe.Steps"]]);
-            lines.AddRange(recipe.Instructions.Select((step, i) =>
-                $"{i + 1}. {(adapted is not null && i < adapted.Steps.Count ? t.AdaptedStep(adapted.Steps[i]) : step)}"));
+            // The same steps as on the page: substitutes behind their original, left-out foods taken out.
+            IReadOnlyList<string> gone = leftOut is null ? [] : [.. leftOut.Select(i => marks[i]).OfType<FlaggedIngredientDto>().SelectMany(AdaptedRecipe.NamesOf).Distinct(StringComparer.OrdinalIgnoreCase)];
+            var names = AdaptedRecipe.LineNames(recipe);
+            lines.AddRange(recipe.Instructions.Select((step, i) => $"{i + 1}. {t.AdaptedStep(AdaptedRecipe.MarkStep(step, adapted, gone, names))}"));
         }
 
         if (Uri.TryCreate(recipe.SourceUrl, UriKind.Absolute, out var source) && source.Scheme is "http" or "https")

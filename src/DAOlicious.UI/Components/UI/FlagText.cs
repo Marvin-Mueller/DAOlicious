@@ -154,13 +154,13 @@ public static class FlagText
             {
                 "DEFINING" => t["Why.Defining"],
                 "GARNISH" => t["Why.Garnish"],
-                _ => t["Why.Sparingly"],
+                _ => t["Why.Omit"],
             };
     }
 
     /// <summary>
     /// The action in two or three words for the ingredient list, same meaning as the panel:
-    /// the substitute's name, "Check the label", "No substitute", "Leave out" or "Leave out or use sparingly".
+    /// the substitute's name, "Check the label", "No substitute" or "Leave out": an amount within the person's own limit never counts, so there is no "or use sparingly".
     /// </summary>
     public static string ShortAction(this Texts t, FlaggedIngredientDto flag)
     {
@@ -173,8 +173,7 @@ public static class FlagText
             null => flag.Role.ToUpperInvariant() switch
             {
                 "DEFINING" => t["Why.Short.NoSwap"],
-                "GARNISH" => t["Why.Short.Omit"],
-                _ => t["Why.Short.Sparingly"],
+                _ => t["Why.Short.Omit"],
             },
         };
     }

@@ -29,12 +29,12 @@ public sealed partial class PlainLanguageTests : IDisposable
         "Why.Contains", "Why.Content.Amines", "Why.DaoInhibitor", "Why.Defining", "Why.Fallback", "Why.Fodmap",
         "Why.FreshOnly", "Why.Gap.Allergens", "Why.Gap.Histamine", "Why.Gap.Unknown", "Why.Garnish", "Why.Gut", "Why.ListedAvoid", "Why.ListedUncertain",
         "Why.ListedUncertainFresh", "Why.MayContain", "Why.Partial", "Why.Personal", "Why.Releases",
-        "Why.Salicylates", "Why.SmallAmount", "Why.Sparingly", "Why.Tolerated", "Why.ToleratedUpTo",
+        "Why.Salicylates", "Why.SmallAmount", "Why.Omit", "Why.Tolerated", "Why.ToleratedUpTo",
         // Substitutes: the sheet, the short actions next to a line and the step notes (cooking mode too).
         "Adapted.StepRatio", "Swap.ReplaceWith", "Swap.Sheet.Title", "Swap.Sheet.Amount.Same", "Swap.Sheet.Amount.Half", "Swap.Sheet.Amount.Double", "Swap.Sheet.Amount.Third", "Swap.Sheet.Amount.Times",
         "Swap.Sheet.Use", "Swap.Sheet.Use.Any", "Swap.Sheet.Taste.Equivalent", "Swap.Sheet.Taste.Acceptable",
         "Swap.Sheet.Brings", "Swap.Sheet.Brings.Nothing", "Swap.Sheet.LabelCheck",
-        "Why.Short.Label", "Why.Short.Omit", "Why.Short.Sparingly",
+        "Why.Short.Label", "Why.Short.Omit",
     ];
 
     public static TheoryData<string> PlainSet() => [.. PlainKeys];

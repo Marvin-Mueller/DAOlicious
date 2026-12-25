@@ -26,7 +26,7 @@ public static class AdaptedPlainText
         ArgumentNullException.ThrowIfNull(t);
         ArgumentNullException.ThrowIfNull(segments);
         return string.Concat(segments.Select(s => s.Substitute is not { } sub
-            ? s.Text
+            ? s.LeftOut ? $"{s.Text} ({t["Recipe.Adapt.LeaveOutStep"]})" : s.Text
             : $"{s.Text} → {sub}" + (t.StepNote(s) is { } note ? " " + note : "")));
     }
 }

@@ -1,0 +1,41 @@
+@using DAOlicious.Data
+@using DAOlicious.Web.Recipes
+
+@* What the adapted ingredient list goes without, folded under it: the list holds only what goes into the
+   dish, and nobody has to wonder where a line went. Each name opens its reason. *@
+@if (Foods.Count > 0)
+{
+    <details class="left-out" data-testid="left-out-fold">
+        <summary class="fold__summary">
+            @T["Recipe.Adapt.LeftOut"].TrimEnd(':')
+            <span class="left-out__count">@Foods.Count</span>
+            <Icon Name="chevron-down" Class="fold__chevron" />
+        </summary>
+        <ul class="left-out__names">
+            @foreach (var food in Foods)
+            {
+                <li>
+                    @if (Reasons.Find(r => IngredientMarks.SameFood(r, food.Flag)) is { } reason)
+                    {
+                        <ReasonName Flag="reason" Name="@food.Name" Reasons="Reasons" SheetHref="SheetHref" />
+                    }
+                    else
+                    {
+                        @food.Name
+                    }
+                </li>
+            }
+        </ul>
+    </details>
+}
+
+@code {
+    /// <summary>The foods left out, in the recipe's own words.</summary>
+    [Parameter, EditorRequired] public IReadOnlyList<LeftOutReason> Foods { get; set; } = [];
+
+    /// <summary>All reasons, blocking first; a sheet goes by its position.</summary>
+    [Parameter, EditorRequired] public List<FlaggedIngredientDto> Reasons { get; set; } = [];
+
+    /// <summary>Address of a reason's sheet route by its position; null = the sheets are on this page.</summary>
+    [Parameter] public Func<int, string>? SheetHref { get; set; }
+}
