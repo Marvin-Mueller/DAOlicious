@@ -51,6 +51,7 @@ The verdict itself, which every feature below builds on: [How a verdict is made]
 - [host-guide.md](host-guide.md): whoever invites the household gets a link with what to cook
 - [dish-vote.md](dish-vote.md): vote on tonight's dish
 - [surprise-me.md](surprise-me.md): fill the week from dishes everyone liked
+- [journey.md](journey.md): a dish from another country each week, a map that fills up
 - [occasions.md](occasions.md): named meals with courses and a prep timeline
 - [menu-booklet.md](menu-booklet.md): the planned days as a printed menu
 - [printed-cookbook.md](printed-cookbook.md): the favourites as a printed book, for us or to give away
