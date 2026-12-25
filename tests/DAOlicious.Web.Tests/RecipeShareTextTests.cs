@@ -83,7 +83,10 @@ public sealed class RecipeShareTextTests
     {
         var recipe = Recipe(
             [Line("2 Karotten", "karotte"), new("1 EL Senf", "senf", 1, "EL", "Garnish")],
-            [Flag("Senf", "garnish", null, "senf")]) with { Instructions = ["Karotten und Senf verrühren.", "Den Senf vorher 5 Minuten ruhen lassen."] };
+            [Flag("Senf", "garnish", null, "senf")]) with
+        {
+            Instructions = ["Karotten und Senf verrühren.", "Den Senf vorher 5 Minuten ruhen lassen."],
+        };
 
         var text = German.RecipeShare(recipe, "Person A", leftOut: new HashSet<int> { 1 });
 

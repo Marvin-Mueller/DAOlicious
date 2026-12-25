@@ -21,7 +21,7 @@ public sealed class WrittenVersionLeftOutTests : IDisposable
     /// <inheritdoc/>
     public void Dispose() => _dir.Dispose();
 
-    // Lists of its own per call, as when read from the DB: flags of two texts are never equal objects.
+    /// <summary>Lists of its own per call, as when read from the DB: flags of two texts are never equal objects.</summary>
     private static FlaggedIngredientDto Mustard() =>
         new("Senf", "garnish", "Avoid", ["Histamine"], false, "None", null, CanonicalName: "senf");
 
