@@ -305,7 +305,7 @@ internal static partial class MeatStates
     [GeneratedRegex("sauer|kass(?:e)?ler|schinken|speck|selch|r(?:ä|ae)ucher|rauch|p(?:ö|oe)kel|sur(?:braten|fleisch)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex KeptProduct();
 
-    [GeneratedRegex("(?:filets?|steaks?|medaillons?|schnitzel|koteletts?|braten|gulasch|ragout|geschnetzeltes|fleisch|schulter|keule|lende|nacken|hals|r(?:ü|ue)cken|karree|rouladen?|stücke?)$",
+    [GeneratedRegex("(?:filets?|steaks?|medaillons?|schnitzel|koteletts?|braten|gulasch|ragout|geschnetzeltes|fleisch|schulter|keule|lende|nacken|hals|r(?:ü|ue)cken|karree|rouladen?|abschnitte?|stücke?)$",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex EndsInACut();
 

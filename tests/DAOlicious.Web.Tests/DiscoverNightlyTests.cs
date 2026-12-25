@@ -2,6 +2,7 @@ using DAOlicious.Data;
 using DAOlicious.Domain;
 using DAOlicious.Web.Import;
 using DAOlicious.Web.Localization;
+using DAOlicious.Web.Operations;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
@@ -141,6 +142,24 @@ public sealed class DiscoverNightlyTests : IDisposable
     {
         await Task.Delay(Timeout.Infinite, stop).ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);
         return ImportOutcome.Failed(new TextRef("Import.Error.Cancelled"));
+    }
+
+    [Fact]
+    public void TheStatus_SaysHowTheLastSearchWent_AllDayLong()
+    {
+        const string NoFile = "/no/such/recipes.db";
+        var job = _jobs.EnqueueDiscover(new DateOnly(2026, 12, 24));
+        _ = _jobs.MarkRunning(job.Id);
+        Assert.Equal(new DiscoverStatus(_clock.GetUtcNow(), "Running", null, 0, null), DiscoverStatus.Read(_jobs, NoFile));
+
+        _jobs.Complete(job.Id, ImportOutcome.Failed(new TextRef("Import.Error.Process", 1, "Portal out of reach")));
+        var ended = _clock.GetUtcNow();
+        _clock.Advance(ImportJobScheduler.FinishedJobRetention * 2);
+        _ = _jobs.EnqueueRecipe("https://example.org/r"); // forgets the other finished jobs
+
+        Assert.Equal(
+            new DiscoverStatus(ended, "Failed", "Import.Error.Process 1 Portal out of reach", 0, null),
+            DiscoverStatus.Read(_jobs, NoFile));
     }
 
     [Fact]
