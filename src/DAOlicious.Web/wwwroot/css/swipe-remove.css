@@ -43,7 +43,7 @@
 [data-restored] { overflow: clip; animation: row-gone var(--dur) var(--ease) reverse both; }
 @keyframes row-gone {
     from { block-size: var(--row-height); opacity: 1; visibility: visible; }
-    to { block-size: 0; border-width: 0; opacity: 0; visibility: hidden; }
+    to { block-size: 0; min-block-size: 0; padding-block: 0; border-width: 0; opacity: 0; visibility: hidden; }
 }
 
 @media print { .swipe-remove__under { display: none; } }

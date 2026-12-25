@@ -64,7 +64,7 @@ else if (_me is not null)
         }
         else if (_new is null)
         {
-            <form method="post" data-enhance action="/account/invite-household" class="form">
+            <form method="post" data-enhance action="/account/invite-household" class="form" data-after-code>
                 <AntiforgeryToken />
                 <input type="hidden" name="zurueck" value="@Back" />
                 <div class="field">

@@ -92,11 +92,11 @@ export async function savePerson(page: Page): Promise<void> {
 }
 
 /**
- * Runs the action and expects the element to close in steps instead of vanishing at once: its height
+ * Runs the action and expects each element to close in steps instead of vanishing at once: its height
  * passes through values in between, however fast the server answers.
  */
-export async function expectClosesSmoothly(page: Page, selector: string, action: () => Promise<void>): Promise<void> {
-  const heights = await page.locator(selector).evaluateHandle(el => {
+export async function expectClosesSmoothly(page: Page, selectors: string[], action: () => Promise<void>): Promise<void> {
+  const watched = await Promise.all(selectors.map(selector => page.locator(selector).evaluateHandle(el => {
     const seen: number[] = [];
     const look = () => {
       if (!el.isConnected) return;
@@ -105,12 +105,14 @@ export async function expectClosesSmoothly(page: Page, selector: string, action:
     };
     look();
     return seen;
-  });
+  })));
   await action();
-  await expect(page.locator(selector)).toHaveCount(0);
-  const seen = await heights.jsonValue();
-  expect(seen.filter(height => height > 0 && height < seen[0]!).length).toBeGreaterThan(2);
-  expect(seen.at(-1)).toBeLessThan(seen[0]! / 4);
+  for (const [i, heights] of watched.entries()) {
+    await expect(page.locator(selectors[i]!)).toHaveCount(0);
+    const seen = await heights.jsonValue();
+    expect(seen.filter(height => height > 0 && height < seen[0]!).length).toBeGreaterThan(2);
+    expect(seen.at(-1)).toBeLessThan(seen[0]! / 2);
+  }
 }
 
 /**

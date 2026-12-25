@@ -56,7 +56,7 @@
                 @* One open invitation per person is enough; "Beenden" above ends it. *@
                 @if (_invitations.Count == 0 && !_full)
                 {
-                    <form method="post" data-enhance action="/account/invite">
+                    <form method="post" data-enhance action="/account/invite" data-after-code>
                         <AntiforgeryToken />
                         <input type="hidden" name="zurueck" value="@Here" />
                         <input type="hidden" name="person" value="@Person.Id" />

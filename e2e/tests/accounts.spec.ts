@@ -168,7 +168,18 @@ test('Set up, invite, sign out and sign in again with passkeys', async ({ page, 
   await page.locator('#leute a.row', { hasText: 'Robin' }).click();
   await page.locator('#zugang form[action="/account/invite"] button').click();
   // Ended right away: the code closes before the page without it arrives; then a new one.
-  await expectClosesSmoothly(page, '.invite-code', () => page.locator('#zugang form[action="/account/end-invite"] button').click());
+  const endInvite = page.locator('#zugang form[action="/account/end-invite"] button');
+  await expectClosesSmoothly(page, ['.invite-code', '#zugang .row:has(form[data-ends-link])'], () => endInvite.click());
+  // The same without motion: the link really stops working, not only its row on the screen.
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.locator('#zugang form[action="/account/invite"] button').click();
+  const ended = await page.locator('#access-link').inputValue();
+  const invites = async () => (await (await page.request.get(ended)).text()).includes('data-passkey="create"');
+  expect(await invites()).toBe(true);
+  await endInvite.click();
+  await expect(endInvite).toHaveCount(0);
+  await expect.poll(invites).toBe(false);
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.locator('#zugang form[action="/account/invite"] button').click();
   const link = await page.locator('#access-link').inputValue();
   expect(link).toContain('/invite/');

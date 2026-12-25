@@ -64,8 +64,11 @@
     // Ending a link (form[data-ends-link]): its row and its code close first, then the form is sent,
     // because the answer replaces the page and would cut the motion off. The code keeps its link until
     // then: when the server cannot be reached, both come back.
+    // What comes back in the place of the code ([data-after-code]) opens the same way.
     const closing = new Map(); // form -> what it closed; a second tap meanwhile is not sent twice
     const sending = new WeakSet();
+    const afterCode = () => document.querySelector('[data-after-code]');
+    let opens = false;
     window.addEventListener('submit', async e => {
         const form = e.target;
         const id = form.dataset.endsLink;
@@ -77,17 +80,34 @@
         const parts = [form.closest('li'), code].filter(Boolean);
         closing.set(form, parts);
         await Promise.all(parts.map(close));
+        // Without a motion to wait for, this still runs inside the submit event, where the browser
+        // ignores a second submit of the same form.
+        await new Promise(done => setTimeout(done));
         if (!form.isConnected) return;
+        opens = !afterCode();
         sending.add(form);
         form.requestSubmit(e.submitter);
     }, true);
     window.addEventListener('dao:failed', () => {
         [...closing.values()].flat().forEach(el => el.removeAttribute('data-removed'));
         closing.clear();
+        opens = false;
         ask();
     });
+    const open = el => {
+        if (!el?.offsetHeight) return;
+        el.style.setProperty('--row-height', `${el.offsetHeight}px`);
+        el.setAttribute('data-restored', '');
+        el.addEventListener('animationend', () => el.removeAttribute('data-restored'), { once: true });
+    };
 
-    const start = () => { goneSince = 0; closing.clear(); ask(); };
+    const start = () => {
+        goneSince = 0;
+        closing.clear();
+        if (opens) open(afterCode());
+        opens = false;
+        ask();
+    };
     const used = () => { lastUse = Date.now(); ask(); };
     Blazor.addEventListener('enhancedload', start);
     ['visibilitychange', 'pointerdown', 'keydown'].forEach(type => document.addEventListener(type, used, { passive: true }));

@@ -23,34 +23,36 @@
     }
     else if (CanMake)
     {
-        <p class="hint">@T["HostLink.Text"]</p>
-        <p class="hint">@T["HostLink.Hint"]</p>
-        <p class="hint">@T["HostLink.Until"]</p>
-        @if (_shown.Count > 0)
-        {
-            <p class="hint">@T["Restaurants.For", Names(_shown)]</p>
-        }
-        @if (_shown.Count < People.Count)
-        {
-            <Notice Kind="info">@T["HostLink.Guests"]</Notice>
-        }
-        @if (_shown.Count > 0 && _open.Count >= HostGuideStore.MaxLinks)
-        {
-            <Notice Kind="info">@T["HostLink.Full"]</Notice>
-        }
-        else if (_shown.Count > 0)
-        {
-            <form method="post" data-enhance action="@HostGuideEndpoints.CreatePath" class="form">
-                <AntiforgeryToken />
-                @PeopleFields
-                <div class="field">
-                    <label for="host-link-day" class="field__label">@T["HostLink.Day"]</label>
-                    <input id="host-link-day" name="day" type="date" class="input" required value="@MealPlanEndpoints.Iso(Saturday)"
-                           min="@MealPlanEndpoints.Iso(_today)" max="@MealPlanEndpoints.Iso(_today.AddDays(HostGuideStore.MaxDaysAhead))" />
-                </div>
-                <button type="submit" class="btn btn--primary btn--block"><Icon Name="share" />@T["Guests.Create"]</button>
-            </form>
-        }
+        <div data-after-code>
+            <p class="hint">@T["HostLink.Text"]</p>
+            <p class="hint">@T["HostLink.Hint"]</p>
+            <p class="hint">@T["HostLink.Until"]</p>
+            @if (_shown.Count > 0)
+            {
+                <p class="hint">@T["Restaurants.For", Names(_shown)]</p>
+            }
+            @if (_shown.Count < People.Count)
+            {
+                <Notice Kind="info">@T["HostLink.Guests"]</Notice>
+            }
+            @if (_shown.Count > 0 && _open.Count >= HostGuideStore.MaxLinks)
+            {
+                <Notice Kind="info">@T["HostLink.Full"]</Notice>
+            }
+            else if (_shown.Count > 0)
+            {
+                <form method="post" data-enhance action="@HostGuideEndpoints.CreatePath" class="form">
+                    <AntiforgeryToken />
+                    @PeopleFields
+                    <div class="field">
+                        <label for="host-link-day" class="field__label">@T["HostLink.Day"]</label>
+                        <input id="host-link-day" name="day" type="date" class="input" required value="@MealPlanEndpoints.Iso(Saturday)"
+                               min="@MealPlanEndpoints.Iso(_today)" max="@MealPlanEndpoints.Iso(_today.AddDays(HostGuideStore.MaxDaysAhead))" />
+                    </div>
+                    <button type="submit" class="btn btn--primary btn--block"><Icon Name="share" />@T["Guests.Create"]</button>
+                </form>
+            }
+        </div>
     }
     @if (_open.Count > 0)
     {
