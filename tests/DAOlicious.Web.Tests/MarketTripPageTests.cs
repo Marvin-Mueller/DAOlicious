@@ -1,6 +1,8 @@
 using System.Text.RegularExpressions;
+using DAOlicious.Web.Household;
 using DAOlicious.Web.Shopping;
 using Microsoft.AspNetCore.Hosting;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace DAOlicious.Web.Tests;
 
@@ -70,6 +72,12 @@ public sealed partial class MarketEndpointsTests
         using var file = await client.GetAsync(new Uri(logo.Groups[1].Value, UriKind.Relative));
         Assert.Equal("image/svg+xml", file.Content.Headers.ContentType?.MediaType);
         Assert.True(file.Headers.CacheControl?.Private);
+
+        // A second household: the names are back and the file is no longer served.
+        _ = factory.Services.GetRequiredService<HouseholdIndex>().Create("Weitere");
+        Assert.DoesNotContain("market-logo__img", await client.GetStringAsync(new Uri("/shopping", UriKind.Relative)), StringComparison.Ordinal);
+        using var gone = await client.GetAsync(new Uri(logo.Groups[1].Value, UriKind.Relative));
+        Assert.NotEqual("image/svg+xml", gone.Content.Headers.ContentType?.MediaType);
     }
 
     [GeneratedRegex("<img class=\"market-logo__img ?\" src=\"([^\"]+)\"[^>]*>")]

@@ -50,6 +50,12 @@ public sealed class HouseholdRegistry(
     /// <summary>The index of further households, or null when this app keeps only household one.</summary>
     public HouseholdIndex? Index => index;
 
+    /// <summary>
+    /// Whether household one is the only one for certain, for what is allowed for private use alone.
+    /// The agent's demo household does not count.
+    /// </summary>
+    public bool IsOnlyHousehold => index?.IsSurelyEmpty() ?? true;
+
     /// <summary>The household with this id, or null when there is none.</summary>
     /// <param name="id">Household id; null or empty means household one.</param>
     public HouseholdStores? Find(string? id) => id switch

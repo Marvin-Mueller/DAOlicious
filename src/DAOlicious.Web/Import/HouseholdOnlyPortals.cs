@@ -16,10 +16,8 @@ public sealed class HouseholdOnlyPortals(IOptions<RecipeImportOptions> options, 
     /// </summary>
     private static readonly string[] OpenToEveryone = ["Fooby"];
 
-    private bool OneHousehold => households.Index is not { } index || index.IsSurelyEmpty();
-
     /// <summary>What the search may read on top of the portals that are open to everyone.</summary>
-    public IReadOnlyList<string> Readable => OneHousehold ? options.Value.HouseholdOnlyPortals : [];
+    public IReadOnlyList<string> Readable => households.IsOnlyHousehold ? options.Value.HouseholdOnlyPortals : [];
 
     /// <summary>Whether a find of <paramref name="portal"/> may be shown.</summary>
     public bool MayShow(string portal) =>

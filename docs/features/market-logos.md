@@ -14,9 +14,10 @@ and the logo is paler.
 - No request goes to a chain or to the source of the file, so nobody learns where a household shops.
 
 ## Rules
-- **Only while the installation is private.** The logos are trademarks. Before anybody outside the
-  household can sign up, remove `Daolicious__MarketLogosPath` from `fly.toml`, or have the written
-  permission of every chain shown.
+- **Only while a single household uses the app.** The logos are trademarks. A second household switches
+  them off at once, pictures and files (`HouseholdRegistry.IsOnlyHousehold`, the demo household does not
+  count). Before the app goes public also remove `Daolicious__MarketLogosPath` from `fly.toml`, or have
+  the written permission of every chain shown.
 - Only to name the shop the household saved, small and unchanged: no recolouring, no cropping, not in
   screenshots, the README or the store entry, nothing that looks like a partnership. Dark mode shows
   them as they are; one that is too dark for it stands on a light plate there (`<chain>.plate.png`).
