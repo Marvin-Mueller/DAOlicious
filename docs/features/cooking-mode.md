@@ -48,7 +48,8 @@ and a screen that does not turn off. The phone is often offline in the kitchen (
    a chime of three rising notes (Web Audio, woken on every tap on the cooking page, so a timer that survived
    a reload rings too), vibration, and a notification through the service worker when the
    person allowed it (asked on the first timer); tapping it returns to the step. Only the
-   finished timer is announced to screen readers, not the countdown. No server state, no push: a phone that freezes the page in the background rings
+   finished timer is announced to screen readers, not the countdown. The server only keeps a copy to move them to
+   another device ([cooking-on-another-device.md](cooking-on-another-device.md)). No push: a phone that freezes the page in the background rings
    when it comes back, which the kept-on screen makes rare.
 5. **Large timer (2026-12-07).** The maintainer found the small ring in the tray "not that exciting".
    A timer opens full screen when it starts, when it finishes and when its row is tapped

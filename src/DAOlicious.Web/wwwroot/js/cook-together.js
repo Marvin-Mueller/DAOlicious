@@ -10,6 +10,7 @@
     const path = '/cook-together';
     // Nobody touches the phone while the sauce simmers, but the other one's steps should still show.
     // On a page where nobody has started yet the usual ten minutes are enough (js/app.js).
+    // The same for one person whose cooking may move to another device (js/cook-move.js).
     const idleMs = { together: 45 * 60_000, alone: 10 * 60_000 };
     const $ = (sel, root = document) => root.querySelector(sel);
     const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
@@ -155,11 +156,14 @@
         rest(false);
         plan = element = null;
         unsent.clear();
+        if (last) window.daoCookMove?.finished($('[data-cook]')?.dataset.cook);
         const landed = () => {
             window.Blazor.removeEventListener('enhancedload', landed);
             const now = $$('[data-step]');
             const to = recipeStep === null ? now.length - 1 : now.findIndex(li => li.dataset.recipeStep === recipeStep);
-            window.daoCook.show(Math.max(0, to));
+            // Finished: the last screen opens like any page, turning to it would begin a cooking (js/cook-move.js).
+            window.daoCook.show(Math.max(0, to), !last);
+            if (last) history.replaceState(history.state, '', `${location.pathname}${location.search}#schritt-${now.length - 1}`);
         };
         window.Blazor.addEventListener('enhancedload', landed);
         window.Blazor.navigateTo(location.pathname + location.search, { replaceHistoryEntry: true });
@@ -213,14 +217,15 @@
     const listen = () => {
         clearTimeout(idle);
         clearTimeout(reopen);
-        const limit = plan ? idleMs.together : idleMs.alone;
+        const cooking = plan || window.daoCookMove?.cooking();
+        const limit = cooking ? idleMs.together : idleMs.alone;
         const left = limit - (Date.now() - lastUse);
-        const wanted = (plan || $('[data-together-start]')) && document.visibilityState === 'visible' && navigator.onLine && left > 0;
+        const wanted = (plan || $('[data-together-start]') || window.daoCookMove?.open()) && document.visibilityState === 'visible' && navigator.onLine && left > 0;
         if (!wanted) { source?.close(); source = null; return; }
         idle = setTimeout(listen, left);
         if ((source && source.readyState !== EventSource.CLOSED) || typeof EventSource !== 'function') return;
         const live = source = new EventSource('/live');
-        live.onmessage = () => { if (live === source) { lastUse = plan ? Date.now() : lastUse; ask(); } };
+        live.onmessage = () => { if (live === source) { lastUse = plan ? Date.now() : lastUse; document.dispatchEvent(new CustomEvent('dao-household')); ask(); } };
         live.onerror = () => {
             if (live === source && live.readyState === EventSource.CLOSED) reopen = setTimeout(listen, 5000);
         };

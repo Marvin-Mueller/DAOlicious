@@ -1,0 +1,65 @@
+/* ---------------------------------------------------------------------------
+   Going on with a cooking on another device (docs/features/cooking-on-another-device.md): the dish, what
+   it is cooking on and an arrow, small on the start page and the first screen, large in place of
+   the step on the device that had it.
+--------------------------------------------------------------------------- */
+.cook-move { display: flex; align-items: center; gap: var(--space-2); margin-bottom: var(--space-4); animation: cook-move-in var(--dur-slow) var(--ease-out); }
+@keyframes cook-move-in { from { opacity: 0; transform: translateX(-1rem); } }
+.cook-move.is-leaving { --card-height: auto; overflow: hidden; pointer-events: none; animation: cook-move-out var(--dur) var(--ease-exit) both; }
+@keyframes cook-move-out { from { height: var(--card-height); } to { height: 0; margin-bottom: 0; opacity: 0; transform: translateX(1rem); } }
+.cook-move__go {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: var(--space-3);
+    min-width: 0;
+    padding: var(--space-2) var(--space-4) var(--space-2) var(--space-2);
+    border: 0;
+    border-radius: var(--radius-card);
+    background: var(--color-accent-soft);
+    color: var(--color-text);
+    text-align: start;
+    text-decoration: none;
+    cursor: pointer;
+}
+.cook-move__go:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.cook-move__photo {
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 3.5rem;
+    height: 3.5rem;
+    border-radius: var(--radius-inner);
+    background: var(--color-surface-2);
+    color: var(--color-text-2);
+    object-fit: cover;
+}
+.cook-move__title {
+    display: -webkit-box;
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    font: var(--type-headline);
+    overflow-wrap: anywhere;
+}
+.cook-move__way { display: flex; flex-shrink: 0; align-items: center; gap: var(--space-2); color: var(--color-text-2); }
+.cook-move__bell { width: 1rem; height: 1rem; }
+.cook-move__arrow { color: var(--color-accent); }
+.cook-move__go:active .cook-move__arrow { transform: translateX(0.25rem); }
+.cook-move__arrow { transition: transform var(--dur-fast) var(--ease); }
+
+/* The device that had it: the dish across the page, so one tap anywhere brings it back. */
+.cook-away { max-width: var(--content-max); margin: 0 auto; padding-top: env(safe-area-inset-top); }
+.main:has(.cook-away) { padding-top: var(--space-2); }
+.cook-move--large { margin-top: var(--space-4); }
+.cook-move--large .cook-move__go { flex-wrap: wrap; padding: 0 0 var(--space-4); overflow: hidden; }
+.cook-move--large .cook-move__photo { width: 100%; height: min(50vh, 24rem); border-radius: 0; }
+.cook-move--large .cook-move__title { padding-inline-start: var(--space-4); font: var(--type-title-2); }
+.cook-move--large .cook-move__way { padding-inline-end: var(--space-4); }
+.cook-move--large .cook-move__way .icon { width: 1.75rem; height: 1.75rem; }
+/* Back to this device: the arrow points away from the other one. */
+.cook-move--large .cook-move__way { flex-direction: row-reverse; }
+.cook-move--large .cook-move__arrow { rotate: 180deg; }

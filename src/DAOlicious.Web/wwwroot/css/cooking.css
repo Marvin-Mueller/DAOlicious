@@ -3,8 +3,8 @@
    back/next and running timers at the thumb. Without JavaScript the steps are a long list.
    The app's top bar and tab bar step aside: the page has its own close button.
 --------------------------------------------------------------------------- */
-body:has(.cook) .topbar,
-body:has(.cook) .tabbar { display: none; }
+body:has(.cook, .cook-away) .topbar,
+body:has(.cook, .cook-away) .tabbar { display: none; }
 .main:has(.cook) { padding-top: 0; }
 
 .cook { max-width: var(--content-max); margin: 0 auto; }
@@ -219,20 +219,28 @@ body:has(.cook) .tabbar { display: none; }
     .cook__progress { display: none; }
 }
 
-@media (min-width: 64rem) {
-    .cook { max-width: var(--detail-max); }
+/* From a tablet on: the step in type for a glance across the worktop, what it needs beside it. */
+@media (min-width: 48rem) {
+    .cook,
+    .cook__timers { max-width: var(--detail-max); }
     .cook__steps { padding-top: var(--space-10); }
     /* Step on the left, what it needs on the right. */
     .cook-step {
         display: grid;
-        grid-template-columns: minmax(0, 1fr) var(--aside-w);
-        column-gap: var(--space-12);
+        grid-template-columns: minmax(0, 3fr) minmax(14rem, 2fr);
+        column-gap: var(--space-10);
         align-content: start;
     }
     .cook-step > :not(.cook-step__uses) { grid-column: 1; }
     .cook-step__uses { grid-column: 2; grid-row: 1 / span 3; }
     .cook-step__uses .cook-step__sub { margin-top: 0; }
-    .cook-step__text { font-size: var(--size-large-title); }
+    .cook-step__text { font-size: var(--size-far); line-height: 1.2; }
+    .cook-step__list .shop-item { font: var(--type-title-3); font-family: inherit; font-weight: var(--weight-medium); }
+    /* Laying things out: the whole width, the list in two columns. */
+    #schritt-0 > * { grid-column: 1 / -1; }
+    #schritt-0 .cook-step__list { columns: 2; column-gap: var(--space-10); }
+    #schritt-0 .cook-step__list > li { border-top: 0; border-bottom: 1px solid var(--color-line); break-inside: avoid; }
+    #schritt-0 .cook-move { max-width: var(--content-max); }
     .cook-step__nav { justify-content: center; }
     .cook-step__nav .btn { flex: 0 1 16rem; }
 }

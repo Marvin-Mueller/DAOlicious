@@ -52,7 +52,7 @@ public static class CookTogetherEndpoints
             return store.Running(time.GetUtcNow()) is { } running ? Results.Json(State.Of(running)) : Results.NoContent();
         });
 
-        _ = app.MapPost(Path, (IFormCollection form, HttpContext ctx, CookTogetherStore store, AudienceResolver audiences, IRecipeQuery recipes, Texts texts, TimeProvider time) =>
+        _ = app.MapPost(Path, (IFormCollection form, HttpContext ctx, CookTogetherStore store, CookNowStore alone, AudienceResolver audiences, IRecipeQuery recipes, Texts texts, TimeProvider time) =>
         {
             var recipeId = form["recipeId"].ToString();
             var original = form["original"].ToString() == "1";
@@ -62,9 +62,16 @@ public static class CookTogetherEndpoints
                 && Pair(form["stove"], form["beside"], audiences.People) is { } pair
                 && ParseOwners(form["owners"]) is { } owners)
             {
-                var audience = audiences.Resolve(ctx);
-                store.Start(new CookTogether(time.GetUtcNow(), recipeId, original, version,
-                    original ? ContentLanguage.Original : texts.Language.Content, audience.Key, audience.Guests, pair, owners, []));
+                var now = time.GetUtcNow();
+                // Joining somebody who already cooks: it stays their meal, for the people they chose.
+                var with = form["with"].ToString();
+                var cook = alone.Running(now).FirstOrDefault(c => c.Id == with);
+                var audience = cook is not null
+                    ? audiences.Resolve(cook.Party) with { Guests = cook.Guests }
+                    : audiences.Resolve(ctx);
+                alone.EndRecipe(recipeId, now);
+                store.Start(new CookTogether(now, recipeId, original, version,
+                    original ? ContentLanguage.Original : texts.Language.Content, audience.Key, audience.Guests, pair, owners, Before(owners.Count, cook, form["steps"])));
             }
 
             return Results.LocalRedirect(CookingAddress.For(recipeId, original ? "1" : null, version, 0));
@@ -155,6 +162,13 @@ public static class CookTogetherEndpoints
     /// <summary>The division as the page sends it, one digit per screen ("0110"), or null when it is none.</summary>
     internal static IReadOnlyList<int>? ParseOwners(string? digits) =>
         digits is { Length: >= CookDivision.MinScreens and <= MaxScreens } && digits.All(c => c is '0' or '1') ? [.. digits.Select(c => c - '0')] : null;
+
+    /// <summary>
+    /// The screens the cook had done before the other person joined, never all of them. The page sends
+    /// the recipe's step of each screen, because the cook goes on while it is open.
+    /// </summary>
+    private static IReadOnlyList<int> Before(int screens, CookNow? cook, string? steps) =>
+        cook is null ? [] : [.. Enumerable.Range(1, Math.Min(screens - 1, (steps ?? "").Split(',').Count(s => Number(s) is > 0 and var step && step < cook.Place.Step)))];
 
     /// <summary>More screens than any recipe has.</summary>
     private const int MaxScreens = 500;

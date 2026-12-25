@@ -152,13 +152,20 @@ test('Live: a choice holds the page only until it is undone', async ({ page, bro
   await heartElsewhere(browser, info.project.use);
 });
 
-test('Live: the cooking mode never follows', async ({ page }) => {
-  let streams = 0;
-  page.on('request', r => { if (r.url().endsWith('/live')) streams++; });
+// It hears of changes, because the cooking may move to another device, but keeps the step in place.
+test('Live: the cooking mode never follows', async ({ page, browser }, info) => {
   await page.goto(`/recipe/${recipe}/cook`);
-  await expect(page.locator('.cook')).toBeVisible();
-  await page.waitForTimeout(500);
-  expect(streams).toBe(0);
+  await page.getByRole('link', { name: 'Weiter' }).first().click();
+  const step = page.locator('[data-step]:visible');
+  const before = await step.innerText();
+  await countRefreshes(page);
+  const heard = page.waitForResponse(r => r.url().endsWith('/cook-now') && r.request().method() === 'GET');
+  await heartElsewhere(browser, info.project.use);
+  await heard;
+  await page.waitForTimeout(1500);
+  expect(await refreshes(page)).toBe(0);
+  expect(await step.innerText()).toBe(before);
+  await heartElsewhere(browser, info.project.use);
 });
 
 for (const path of ['/', '/week', '/shopping', '/shopping/pantry', '/diary', '/profile', '/eating-out', '/help', '/news', `/recipe/${recipe}`]) {

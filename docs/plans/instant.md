@@ -150,7 +150,9 @@ Status: built.
   (`data-live-busy`: the full-screen kitchen card, a map popup). A sheet opened or text typed
   while the refresh is already on its way stays as it is when it lands. Pages marked `data-live-hold`
   never follow and open no stream: the cooking mode, the long edit forms (person, group,
-  recipe, drafts, receipt) and a page that shows a secret once (invitation links, keys).
+  recipe, drafts, receipt) and a page that shows a secret once (invitation links, keys). The
+  cooking mode still never follows, but it listens for its own news on a stream of its own
+  (`js/cook-together.js`): the other person's steps, and whether the cooking moved to another device.
 - The stream speaks for the cookies it was opened with. When a page arrives with another stamp
   than the stream last sent (other people chosen), `js/app.js` opens a new stream instead of
   comparing with the old one. A stamp the page has already passed, or that a refresh did not

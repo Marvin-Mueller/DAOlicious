@@ -70,6 +70,7 @@
     --size-title-3:     1.25rem;   /* 20 */
     --size-tab:         0.6875rem; /* 11 */
     --size-card-read:   1.375rem;  /* 22, full-screen allergy card: reading text, so it grows fully with the text size */
+    --size-far:         2.75rem;   /* 44, a cooking step read from the worktop (tablet and up) */
     --type-large-title: var(--weight-strong) var(--size-large-title)/1.05 var(--font-display); /* page title */
     --type-title-1:   var(--weight-strong) var(--size-title-1)/1.15 var(--font-display);     /* recipe title, h1 */
     --type-title-2:   var(--weight-strong) var(--size-title-2)/1.2 var(--font-display); /* 22 sub-page and sheet title */
@@ -335,8 +336,8 @@
    Titles grow less: 28 and 34 px stay, 20 and 22 px grow just enough to stay above
    the larger body text and below the next title: they are large already, and
    growing them would squeeze a recipe title into a column of half-words on the phone. */
-:root[data-text="large"]  { font-size: 125%; --size-title-1: 1.4rem;    --size-large-title: 1.7rem; --size-title-2: 1.2rem; --size-title-3: 1.1rem; }
-:root[data-text="larger"] { font-size: 150%; --size-title-1: 1.1667rem; --size-large-title: 1.4167rem; --size-title-2: 1.0833rem; --size-title-3: 1.0417rem; }
+:root[data-text="large"]  { font-size: 125%; --size-title-1: 1.4rem;    --size-large-title: 1.7rem; --size-far: 2.4rem; --size-title-2: 1.2rem; --size-title-3: 1.1rem; }
+:root[data-text="larger"] { font-size: 150%; --size-title-1: 1.1667rem; --size-large-title: 1.4167rem; --size-far: 2.1rem; --size-title-2: 1.0833rem; --size-title-3: 1.0417rem; }
 
 @media (min-width: 48rem) {
     :root { --gutter: var(--space-6); }

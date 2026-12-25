@@ -234,10 +234,12 @@ public static class ProfileEndpoints
             _ => current.Key,
         };
 
-    private static void Remember(HttpContext ctx, AudienceResolver audiences, string key) =>
+    /// <summary>Sets who eats today on this device.</summary>
+    internal static void Remember(HttpContext ctx, AudienceResolver audiences, string key) =>
         ctx.Response.Cookies.Append(AudienceResolver.CookieName, key, CookieFor(ctx, audiences));
 
-    private static void RememberGuests(HttpContext ctx, AudienceResolver audiences, int count) =>
+    /// <summary>Sets today's number of guests on this device.</summary>
+    internal static void RememberGuests(HttpContext ctx, AudienceResolver audiences, int count) =>
         ctx.Response.Cookies.Append(
             AudienceResolver.GuestCookieName, count.ToString(CultureInfo.InvariantCulture), CookieFor(ctx, audiences));
 

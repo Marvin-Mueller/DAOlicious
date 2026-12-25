@@ -40,7 +40,8 @@ split of work between people ([shopping-together.md](shopping-together.md)).
    they wait on the phone and are sent once it is back (`js/cook-together.js`).
 
 ## Limits
-- Timers stay on the phone that started them.
+- Timers stay on the phone that started them; only one person's cooking moves with them
+  ([cooking-on-another-device.md](cooking-on-another-device.md)).
 - A dish from one pan stays mostly with the stove; the other person is offered its next steps instead
   of being given some that would only wait.
 - Two people, not three; one recipe at a time.
