@@ -54,6 +54,7 @@ public static class DataFiles
         CheckedProductStore.FileName,
         PantryStore.FileName,
         StapleStore.FileName,
+        BuyingHabitStore.FileName,
         RecipeExtrasStore.FileName,
         SubstituteExperienceStore.FileName,
         SubstitutePickStore.FileName,

@@ -10,9 +10,10 @@ namespace DAOlicious.Web.Shopping;
 /// whole household; the rules are pure (<see cref="Pantry"/>). Pure display: the pantry never
 /// changes a verdict. Runtime path: file reads and writes only. With <paramref name="staples"/>
 /// and <paramref name="list"/>, every change that makes a staple run low puts it back on the
-/// list in the same write (<see cref="Restock.Due"/>).
+/// list in the same write (<see cref="Restock.Due"/>); with <paramref name="habits"/>, so does an
+/// item the household buys regularly.
 /// </summary>
-public sealed class PantryStore(HouseholdFolder household, StapleStore? staples = null, ShoppingListStore? list = null)
+public sealed class PantryStore(HouseholdFolder household, StapleStore? staples = null, ShoppingListStore? list = null, BuyingHabitStore? habits = null)
 {
     /// <summary>File name in the household folder.</summary>
     public const string FileName = "pantry.json";
@@ -116,7 +117,7 @@ public sealed class PantryStore(HouseholdFolder household, StapleStore? staples 
             if (staples is not null && list is not null && restocked.Count > 0)
             {
                 var rows = Load();
-                var low = staples.All().Where(s => Restock.IsLow(s, rows.Find(r => r.Key == s.Key))).Select(s => s.Key).ToHashSet(StringComparer.Ordinal);
+                var low = WithRegular(staples).Where(s => Restock.IsLow(s, rows.Find(r => r.Key == s.Key))).Select(s => s.Key).ToHashSet(StringComparer.Ordinal);
                 list.RemoveRestock([.. restocked.Where(key => !low.Contains(key))]);
             }
         }
@@ -133,6 +134,9 @@ public sealed class PantryStore(HouseholdFolder household, StapleStore? staples 
     /// <summary>Removes a used-up item. True when it was there.</summary>
     public bool UseUp(string? key) => Change(all => Pantry.UseUp(all, key ?? ""));
 
+    /// <summary>The staples and what is bought regularly.</summary>
+    private IReadOnlyList<Staple> WithRegular(StapleStore store) => habits?.WithStaples(store.All()) ?? store.All();
+
     private bool Change(Func<IReadOnlyList<PantryItem>, IReadOnlyList<PantryItem>> change, Action<IReadOnlyList<Staple>>? restocked = null)
     {
         lock (_gate)
@@ -148,7 +152,7 @@ public sealed class PantryStore(HouseholdFolder household, StapleStore? staples 
             if (staples is not null && list is not null)
             {
                 // Same gate as the list (the household's), so the restock line lands with the change.
-                var added = list.AddRestock(Restock.Due(staples.All(), before, after));
+                var added = list.AddRestock(Restock.Due(WithRegular(staples), before, after));
                 restocked?.Invoke(added);
             }
 
