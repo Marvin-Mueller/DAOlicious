@@ -1,6 +1,7 @@
 using System.Text.RegularExpressions;
 using DAOlicious.Domain;
 using DAOlicious.Web.Components.UI;
+using DAOlicious.Web.Journey;
 using DAOlicious.Web.Localization;
 
 namespace DAOlicious.Web.Tests;
@@ -250,6 +251,10 @@ public sealed partial class LocalizationTests
         }
 
         _ = keys.Add("Common.ListLast"); // used by TextCatalog for TextRef.List
+
+        // Built from the map's data (JourneyPage, JourneyRow).
+        keys.UnionWith(WorldMap.Shared.Countries.Select(c => $"Journey.Country.{c.Code}"));
+        keys.UnionWith(WorldMap.Regions.Select(r => $"Journey.Region.{r}"));
 
         // "Key.Plain" is shown instead of a used "Key" when plain language is on.
         keys.UnionWith(German.Keys.Where(k => k.EndsWith(TextCatalog.PlainSuffix, StringComparison.Ordinal)
