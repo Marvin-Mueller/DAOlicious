@@ -1,6 +1,7 @@
+import type { Page } from '@playwright/test';
 import { test, expect, addOwnLine, expectNoHorizontalScroll } from './fixtures';
 import { withClipboard } from './clipboard';
-import { showRecipeQr, withBarcodes, withCamera } from './camera';
+import { showRecipeQr, withBarcodes, withCamera, withoutBarcodeReader, withQrCode } from './camera';
 
 // One entry for anything (ADR 0095). Runs in the second household of scripts/e2e.sh, whose ingest
 // answers with e2e/fixtures/generated-draft.json: every photo is "surely a recipe". The camera is
@@ -71,21 +72,26 @@ test('Scan: with a running camera the field for words waits until it is needed',
   const field = page.getByLabel('Link, Text oder Nummer');
   await expect(field).toBeHidden();
   const type = page.getByRole('button', { name: 'Eintippen' });
-  const width = async () => (await type.boundingBox())?.width ?? 0;
-  expect(await width()).toBeLessThan(3);
+  await expect(type).toHaveCSS('opacity', '0');
 
   // The keyboard reaches it at any time.
   await page.locator('[data-scan-files] input[type=file]').focus();
   for (let i = 0; i < 4 && !(await type.evaluate(el => el === document.activeElement)); i++) await page.keyboard.press('Tab');
   await expect(type).toBeFocused();
-  expect(await width()).toBeGreaterThan(40);
+  await expect(type).toHaveCSS('opacity', '1');
   await page.keyboard.press('Enter');
   await expect(field).toBeFocused();
 
   // For everyone else it comes with the hint.
   await page.goto('/scan');
+  await expect(view).toBeVisible();
+  await expect(type).toHaveCSS('opacity', '0');
+  const below = page.locator('.add-recipe__more');
+  const before = (await below.boundingBox())!.y;
   await expect(view.getByText('Strichcode näher halten')).toBeVisible({ timeout: 10_000 });
-  expect(await width()).toBeGreaterThan(40);
+  await expect(type).toHaveCSS('opacity', '1');
+  // Nothing moves away under a finger.
+  expect((await below.boundingBox())!.y).toBe(before);
   await type.click();
   await expect(field).toBeFocused();
 });
@@ -139,6 +145,58 @@ for (const path of ['/scan', '/import']) {
     await expect(page.locator('[data-scan-view]')).toBeVisible();
     await page.waitForTimeout(3000);
     await expect(page.locator('[data-preview-from]')).toBeHidden();
+  });
+}
+
+// The link lets somebody into the household: it must never be sent on as words.
+const watchPosts = (page: Page) => {
+  const sent: string[] = [];
+  page.on('request', r => { if (r.method() === 'POST' && /\/(scan|import)/.test(r.url())) sent.push(r.url()); });
+  return sent;
+};
+
+test('Scan: a pasted invitation is opened, not sent', async ({ page, baseURL }) => {
+  await withClipboard(page, `Komm dazu: ${baseURL}/invite/kein-echter-code`);
+  await page.goto('/scan');
+  const sent = watchPosts(page);
+  await page.getByRole('button', { name: 'Einfügen', exact: true }).click();
+  await expect(page).toHaveURL(/\/invite\/kein-echter-code$/);
+  expect(sent).toEqual([]);
+});
+
+test('Scan: an invitation in front of the camera is opened, not sent', async ({ page, baseURL }) => {
+  await withCamera(page);
+  await withQrCode(page, `${baseURL}/invite/kein-echter-code`);
+  const sent = watchPosts(page);
+  await page.goto('/scan');
+  await expect(page).toHaveURL(/\/invite\/kein-echter-code$/, { timeout: 15_000 });
+  expect(sent).toEqual([]);
+});
+
+test('Scan: an Instagram post as a QR code leads to its screenshots, a profile is no find', async ({ page, context }) => {
+  await withCamera(page);
+  await withQrCode(page, 'https://www.instagram.com/p/abc/');
+  await page.goto('/scan');
+  await expect(page).toHaveURL(/\/import\?url=/, { timeout: 15_000 });
+
+  const other = await context.newPage();
+  await withCamera(other);
+  await withQrCode(other, 'https://www.instagram.com/eine_marke/');
+  await other.goto('/scan');
+  await expect(other.locator('[data-scan-hint]')).not.toBeEmpty({ timeout: 10_000 });
+  await expect(other.locator('[data-scan-found]')).toBeHidden();
+  await expect(other).toHaveURL(/\/scan$/);
+});
+
+for (const path of ['/scan', '/import']) {
+  test(`Scan: without the reader of codes the camera still takes photos on ${path}`, async ({ page }) => {
+    await withCamera(page);
+    await withoutBarcodeReader(page);
+    await page.goto(path);
+    await expect(page.getByRole('button', { name: 'Foto machen' })).toBeVisible();
+    await page.waitForTimeout(1000);
+    await expect(page.getByRole('button', { name: 'Foto machen' })).toBeVisible();
+    await expect(page.getByText('Kamera nicht verfügbar')).toBeHidden();
   });
 }
 

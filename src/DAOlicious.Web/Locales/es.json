@@ -2006,7 +2006,7 @@
   "Recognise.List.Missed": "Algo no se pudo leer. Compara con tu lista.",
   "Recognise.List.Add": "A la lista",
   "Recognise.Package": "Producto",
-  "Recognise.Package.Text": "Para eso necesito el código de barras o la lista de ingredientes del envase.",
+  "Recognise.Package.Text": "Para eso necesito el código de barras o la lista de ingredientes en alemán del envase.",
   "Recognise.Receipt": "Tique",
   "Recognise.Gone": "La foto ya no está",
   "Recognise.Gone.Text": "Las fotos escaneadas se guardan un día.",

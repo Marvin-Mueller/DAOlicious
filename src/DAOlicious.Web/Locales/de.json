@@ -2006,7 +2006,7 @@
   "Recognise.List.Missed": "Etwas war nicht lesbar. Vergleich mit dem Zettel.",
   "Recognise.List.Add": "Auf die Liste",
   "Recognise.Package": "Produkt",
-  "Recognise.Package.Text": "Dafür brauche ich den Strichcode oder die Zutatenliste auf der Packung.",
+  "Recognise.Package.Text": "Dafür brauche ich den Strichcode oder die deutsche Zutatenliste der Packung.",
   "Recognise.Receipt": "Kassenzettel",
   "Recognise.Gone": "Foto nicht mehr da",
   "Recognise.Gone.Text": "Gescannte Fotos bleiben einen Tag.",

@@ -258,7 +258,7 @@
                 if (mine !== generation) return;
                 const bars = hits.find(h => !h.qr);
                 const code = codeOf(bars);
-                const link = hits.find(h => h.qr && /^https?:\/\/\S+$/i.test(h.text));
+                const link = hits.find(h => h.qr && /^https?:\/\/\S+$/i.test(h.text) && window.dao.knowsCode?.(h.text));
                 countFrame([code, link?.text]);
                 const view = video.closest('[data-scan-view]');
                 // A barcode beside a recipe means nothing.
@@ -341,7 +341,13 @@
             if (noCamera) noCamera.hidden = true;
             setUpTorch(view, stream.getVideoTracks()[0]);
             hintLater(view);
-            detect ??= await makeDetector();
+            try {
+                detect ??= await makeDetector();
+            } catch (error) {
+                // Without the reader of codes the picture still takes photos.
+                if (view.querySelector('[data-scan-shutter]')) return;
+                throw error;
+            }
             if (lost()) return;
             scanLoop(video, form, mine);
         } catch {
