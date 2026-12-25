@@ -20,7 +20,7 @@ py="$root/ingest/.venv/bin/python"
 # use the demo excerpt; set before seeding, so the demo recipes get nutrition values and scores.
 [ -f data/nutrition-cache.json ] || export DAOLICIOUS_NUTRITION_TABLE="$root/data/nutrition-demo.json"
 
-"$py" ingest/seed_demo.py --db "$data/recipes.db" >/dev/null
+"$py" ingest/seed_demo.py --db "$data/recipes.db" --journey >/dev/null
 # One made-up favourite market, so the trip and its walking order can be tapped through.
 cp e2e/fixtures/market-favourites.json "$data/market-favourites.json"
 # Three made-up nearby markets of two chains, so the chain chips can be tapped through.

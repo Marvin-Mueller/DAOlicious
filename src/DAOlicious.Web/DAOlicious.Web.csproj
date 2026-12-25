@@ -16,6 +16,8 @@
     <Content Remove="EatingOut\allergy-card.json" />
     <EmbeddedResource Include="EatingOut\label-words.json" LogicalName="DAOlicious.Web.EatingOut.label-words.json" WithCulture="false" />
     <Content Remove="EatingOut\label-words.json" />
+    <EmbeddedResource Include="Journey\world-map.json" LogicalName="DAOlicious.Web.Journey.world-map.json" WithCulture="false" />
+    <Content Remove="Journey\world-map.json" />
     <EmbeddedResource Include="Locales\roadmap\*.json" LogicalName="DAOlicious.Web.Roadmap.%(Filename)%(Extension)" WithCulture="false" />
     <Content Remove="Locales\roadmap\*.json" />
     <!-- Knowledge articles (ADR 0041): one file per article plus the shared sources. -->
