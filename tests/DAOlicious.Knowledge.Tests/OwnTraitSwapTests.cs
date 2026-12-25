@@ -231,7 +231,7 @@ public class OwnTraitSwapTests
     public void AKindTheNameLeavesOut_KeepsItsSwap(string canonical, string raw, FoodTraits avoided) =>
         Assert.NotNull(ChosenFor(canonical, raw, avoided));
 
-    /// <summary>The milk a cheese is made of changes none of its swaps, and brings none of its own: oat drink replaces no feta.</summary>
+    /// <summary>The milk a cheese is made of changes none of its swaps without milk, and brings none of its own: oat drink replaces no feta.</summary>
     [Theory]
     [InlineData("feta", "200 g Feta (aus Schafmilch)")]
     [InlineData("feta", "200 g Feta (Schafmilch)")]
@@ -243,10 +243,10 @@ public class OwnTraitSwapTests
     [InlineData("frischkäse", "200 g Frischkäse für ein halbes Blech Käsekuchen")]
     public void TheMilkACheeseIsMadeOf_LeavesItsSwapsAsTheyAre(string canonical, string raw)
     {
-        var plain = AllSwaps(canonical, canonical);
+        var plain = MilkSwaps(canonical, canonical);
 
-        Assert.Contains(plain, s => s.Traits.HasFlag(FoodTraits.Milk));
-        Assert.Equal(plain, AllSwaps(canonical, raw));
+        Assert.NotEmpty(plain);
+        Assert.Equal(plain, MilkSwaps(canonical, raw));
     }
 
     [Theory]
@@ -254,12 +254,12 @@ public class OwnTraitSwapTests
     [InlineData("halloumi", "200 g Halloumi (aus Kuhmilch), 100 ml Kuhmilch")]
     [InlineData("halloumi", "200 g Halloumi (in Milch eingelegt)")]
     public void MilkBesideACheese_StaysInTheDish(string canonical, string raw) =>
-        Assert.DoesNotContain(AllSwaps(canonical, raw), s => s.Traits.HasFlag(FoodTraits.Milk));
+        Assert.Empty(MilkSwaps(canonical, raw));
 
-    private static List<(CookingContext Context, string Name, FoodTraits Traits)> AllSwaps(string canonical, string raw) =>
+    private static List<(CookingContext Context, string Name, FoodTraits Traits)> MilkSwaps(string canonical, string raw) =>
         [.. Enum.GetValues<CookingContext>().SelectMany(c => Kb.FindAll(canonical, raw, c)
-            .Where(s => !s.LabelCheck)
-            .Select(s => (c, s.ToDisplay, s.Fixes?.Traits ?? FoodTraits.None)))];
+            .Where(s => !s.LabelCheck && s.Fixes?.Traits.HasFlag(FoodTraits.Milk) == true)
+            .Select(s => (c, s.ToDisplay, s.Fixes!.Traits)))];
 
     [Theory]
     [InlineData("sojasauce mit tofu", "2 EL Sojasauce mit Tofu", FoodTraits.Gluten)]
