@@ -41,14 +41,14 @@ FROZEN = "frozen"
 #: Says that any food is frozen, unlike a food that is always frozen ("Vanilleeis").
 _STATES = "frozen_states"
 #: Stems this short match whole words only ("ei" must not catch "Brei").
-_WHOLE_WORD_MAX = 2
+WHOLE_WORD_MAX = 2
 #: Marks a longer stem that matches whole words (and their plurals) only.
 _WHOLE_WORD = "="
 #: Whole word as well, but any other food in the name wins: a cake is often only the purpose of a
 #: line ("Butter für Kuchen").
 _WEAKEST = "~"
 _VOCABULARY = Path(__file__).with_name("departments.json")
-_PLURAL_ENDINGS = ("", "n", "en", "e", "s", "es", "er", "nen")
+PLURAL_ENDINGS = ("", "n", "en", "e", "s", "es", "er", "nen")
 #: Separates two foods of a name ("Graved Lachs - Senfsauce"); a hyphen inside a word does not.
 _BETWEEN_FOODS = re.compile(r"[,;:/()+&]|\s[-\u2013\u2014]|[-\u2013\u2014]\s")
 #: What a food is bought for ("Butter für Plätzchen"): only the food in front says where it stands.
@@ -92,16 +92,16 @@ def normalize(text: str) -> str:
 def word_matches(word: str, stem: str) -> bool:
     """A stem matches at the end of a word with the usual plural endings; short stems whole only."""
     if stem.startswith((_WHOLE_WORD, _WEAKEST)):
-        return any(word == stem[1:] + ending for ending in _PLURAL_ENDINGS)
-    if len(stem) <= _WHOLE_WORD_MAX:
+        return any(word == stem[1:] + ending for ending in PLURAL_ENDINGS)
+    if len(stem) <= WHOLE_WORD_MAX:
         return word == stem
-    return any(word.endswith(stem + ending) for ending in _PLURAL_ENDINGS)
+    return any(word.endswith(stem + ending) for ending in PLURAL_ENDINGS)
 
 
 def _is_state(word: str, stem: str) -> bool:
     if stem not in _vocabulary()[2]:
         return False
-    return (len(stem) > _WHOLE_WORD_MAX and word.startswith(stem)) or word_matches(word, stem)
+    return (len(stem) > WHOLE_WORD_MAX and word.startswith(stem)) or word_matches(word, stem)
 
 
 def content_words(name: str | None) -> list[str]:
@@ -127,7 +127,7 @@ def stem_in(words: list[str], stem: str) -> bool:
     """A stem of several words matches as a phrase, one word at the end of any word."""
     if " " in stem:
         padded = f" {' '.join(words)} "
-        return any(f" {stem}{ending} " in padded for ending in _PLURAL_ENDINGS)
+        return any(f" {stem}{ending} " in padded for ending in PLURAL_ENDINGS)
     return any(word_matches(word, stem) for word in words)
 
 

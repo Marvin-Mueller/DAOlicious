@@ -4,10 +4,8 @@ from __future__ import annotations
 
 import re
 
-from daolicious_ingest.comma_lists import (
-    SHARE_NOTE,
-)
 from daolicious_ingest.prepared_states import HOW
+from daolicious_ingest.share_notes import SHARE_NOTE
 
 # "u. a." and "u. U." are abbreviations of their own. Without spaces only a plus between two
 # words joins foods, not the one of a name like "B12+D3". A capital "Plus" is part of a product
