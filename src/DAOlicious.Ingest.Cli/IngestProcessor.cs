@@ -60,7 +60,7 @@ public sealed class IngestProcessor(
         var scorer = ScorerFor(input);
         var collected = scorer.CollectFlags(ingredients, input.Servings);
         var nutritionResult = nutrition?.Calculate(
-            [.. input.Ingredients.Select(l => new NutritionInputLine(l.LookupName, l.Amount is { } a ? (decimal)a : null, l.Unit))],
+            [.. input.Ingredients.Select(l => new NutritionInputLine(l.LookupName, l.Amount is { } a ? (decimal)a : null, l.Unit, l.Raw))],
             collected);
         var candidates = WithNutritionGrams(collected, nutritionResult, input.Servings);
 

@@ -38,8 +38,9 @@ public sealed record CookDivision(IReadOnlyList<CookScreen> Screens, IReadOnlyLi
     /// <param name="Follows">Goes on with the pot that the screen before it put on.</param>
     /// <param name="Everything">Takes up everything prepared so far.</param>
     /// <param name="Oven">Names the oven.</param>
+    /// <param name="OnTray">Does not name the oven, but something seems to cook on a tray.</param>
     /// <param name="Lines">The ingredient lines it names.</param>
-    private sealed record Work(StepWorkKind Kind, bool Meanwhile, bool Follows, bool Everything, bool Oven, IReadOnlySet<int> Lines)
+    private sealed record Work(StepWorkKind Kind, bool Meanwhile, bool Follows, bool Everything, bool Oven, bool OnTray, IReadOnlySet<int> Lines)
     {
         /// <summary>Goes on at the stove, after the screen before it there.</summary>
         public bool Main => Kind == StepWorkKind.Main && !Meanwhile;
@@ -61,6 +62,8 @@ public sealed record CookDivision(IReadOnlyList<CookScreen> Screens, IReadOnlyLi
     {
         var used = StepIngredients.ForAll([.. screens.Select(s => s.Text)], ingredients);
         var work = new List<Work>();
+        IReadOnlySet<int>? tray = null;
+        var filledLast = false;
         foreach (var screen in screens)
         {
             var kind = StepWork.KindOf(screen.Text, cold: work.All(w => w.Kind != StepWorkKind.Main));
@@ -84,7 +87,18 @@ public sealed record CookDivision(IReadOnlyList<CookScreen> Screens, IReadOnlyLi
             var before = screen.Part > 1 ? work[^1] : null;
             var meanwhile = before?.Meanwhile ?? (work.Count > 0 && StepWork.StartsMeanwhile(screen.Text));
             var follows = kind == StepWorkKind.Main && before is not null && (before.Kind == StepWorkKind.SidePot || (before.Kind == StepWorkKind.Preheat && !before.Oven));
-            work.Add(new Work(follows ? StepWorkKind.SidePot : kind, meanwhile, follows, StepWork.TakesEverything(screen.Text), StepWork.UsesOven(screen.Text), lines));
+            // Cutting and cooking are two screens: "Cook for 30 minutes" means the food just put on the tray.
+            var goesOn = tray is not null && (lines.Count == 0 ? filledLast : lines.Overlaps(tray));
+            var (cooks, filled) = OvenDishes.Read(StepWork.Fold(screen.Text), goesOn);
+            filledLast = filled && !cooks;
+            tray = (filledLast, cooks) switch
+            {
+                (true, _) => goesOn && lines.Count == 0 ? tray : lines,
+                (_, true) => null,
+                _ => tray,
+            };
+
+            work.Add(new Work(follows ? StepWorkKind.SidePot : kind, meanwhile, follows, StepWork.TakesEverything(screen.Text), StepWork.NamesOven(screen.Text), cooks, lines));
         }
 
         // Water put on in the same step as what goes into it is one pot.
@@ -158,9 +172,9 @@ public sealed record CookDivision(IReadOnlyList<CookScreen> Screens, IReadOnlyLi
         // What nobody names again still has to be ready for the step that follows it at the stove.
         for (var j = 0; j < work.Count; j++)
         {
-            if (!work[j].Main && User(work, j) is { } user)
+            if (!work[j].Main)
             {
-                _ = waits[user].Add(j + 1);
+                Users(work, j).ForEach(user => waits[user].Add(j + 1));
             }
         }
 
@@ -175,8 +189,12 @@ public sealed record CookDivision(IReadOnlyList<CookScreen> Screens, IReadOnlyLi
         return [.. waits.Select(w => (IReadOnlyList<int>)[.. w])];
     }
 
-    /// <summary>The first later screen that needs a free one, or null when nothing follows at the stove.</summary>
-    private static int? User(List<Work> work, int free)
+    /// <summary>
+    /// The later screens that need a free one: the first, or none when nothing follows at the stove. The
+    /// oven is also waited for by a tray that comes before the first screen that names it; that is a
+    /// guess and never takes the wait away from the screen that surely bakes.
+    /// </summary>
+    private static List<int> Users(List<Work> work, int free)
     {
         var later = Enumerable.Range(free + 1, work.Count - free - 1).ToList();
         int? First(Func<Work, bool> needs)
@@ -184,8 +202,9 @@ public sealed record CookDivision(IReadOnlyList<CookScreen> Screens, IReadOnlyLi
             return later.Where(i => needs(work[i])).Select(i => (int?)i).FirstOrDefault();
         }
 
-        return work[free].Kind == StepWorkKind.Preheat && work[free].Oven
-            ? First(w => w.Oven && w.Kind != StepWorkKind.Preheat)
-            : First(w => w.Lines.Overlaps(work[free].Lines)) ?? First(w => w.Main);
+        int?[] users = work[free].Kind == StepWorkKind.Preheat && work[free].Oven
+            ? [First(w => (w.Oven || w.OnTray) && w.Kind != StepWorkKind.Preheat), First(w => w.Oven && w.Kind != StepWorkKind.Preheat)]
+            : [First(w => w.Lines.Overlaps(work[free].Lines)) ?? First(w => w.Main)];
+        return [.. users.OfType<int>()];
     }
 }

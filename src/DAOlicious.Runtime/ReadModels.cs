@@ -334,17 +334,8 @@ public sealed record UnitSwapDto(IReadOnlyList<string> From, double Per, double 
     /// <summary>Amount of the substitute per one unit of the original.</summary>
     public double Ratio => Amount / Per;
 
-    /// <summary>
-    /// True when the original's unit is one of <see cref="From"/> ("Blatt", "Blatt." and "blatt"
-    /// alike); a line without a unit ("2 Eier") counts pieces and matches "Stück".
-    /// </summary>
-    public bool Matches(string? unit)
-    {
-        var u = unit?.Trim().TrimEnd('.');
-        return From.Any(f => string.IsNullOrEmpty(u)
-            ? string.Equals(f.Trim(), "Stück", StringComparison.OrdinalIgnoreCase)
-            : string.Equals(f.Trim().TrimEnd('.'), u, StringComparison.OrdinalIgnoreCase));
-    }
+    /// <summary>True when the original's unit is one of <see cref="From"/>.</summary>
+    public bool Matches(string? unit) => UnitSwap.Matches(From, unit);
 }
 
 /// <summary>
