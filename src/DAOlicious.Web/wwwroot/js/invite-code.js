@@ -29,11 +29,17 @@
     };
 
     // It closes like a removed row (css/swipe-remove.css), so what stands below glides up.
+    const close = async el => {
+        el.style.setProperty('--row-height', `${el.offsetHeight}px`);
+        el.setAttribute('data-removed', 'now');
+        await Promise.allSettled(el.getAnimations().map(motion => motion.finished));
+    };
     const leave = async code => {
         forget(code);
-        code.style.setProperty('--row-height', `${code.offsetHeight}px`);
-        code.setAttribute('data-removed', 'now');
-        await Promise.allSettled(code.getAnimations().map(motion => motion.finished));
+        await close(code);
+        if (!code.isConnected) return;
+        code.remove();
+        window.dao.refresh();
     };
 
     const ask = async () => {
@@ -51,18 +57,37 @@
         // The invitation is taken a moment before the account is saved: "gone" counts once it lasts.
         goneSince = state === 'gone' ? goneSince || Date.now() : 0;
         if (state === 'in') cameIn(code);
-        else if (goneSince && Date.now() - goneSince >= everyMs) leave(code).then(() => { if (code.isConnected) { code.remove(); window.dao.refresh(); } });
+        else if (goneSince && Date.now() - goneSince >= everyMs) leave(code);
         else timer = setTimeout(ask, everyMs);
     };
 
-    // "Beenden" next to the code: it leaves at the tap, the page that follows no longer has it.
-    document.addEventListener('submit', e => {
-        const code = waiting();
-        const id = e.target.matches('form[action="/account/end-invite"]') && new FormData(e.target).get('id');
-        if (code && id && code.dataset.inviteWatch.endsWith(`/${id}`)) leave(code);
+    // Ending a link (form[data-ends-link]): its row and its code close first, then the form is sent,
+    // because the answer replaces the page and would cut the motion off. The code keeps its link until
+    // then: when the server cannot be reached, both come back.
+    const closing = new Map(); // form -> what it closed; a second tap meanwhile is not sent twice
+    const sending = new WeakSet();
+    window.addEventListener('submit', async e => {
+        const form = e.target;
+        const id = form.dataset.endsLink;
+        if (!id || !navigator.onLine || sending.delete(form)) return;
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        if (closing.has(form)) return;
+        const code = document.querySelector(`[data-link-id="${CSS.escape(id)}"]:not([data-invite-in])`);
+        const parts = [form.closest('li'), code].filter(Boolean);
+        closing.set(form, parts);
+        await Promise.all(parts.map(close));
+        if (!form.isConnected) return;
+        sending.add(form);
+        form.requestSubmit(e.submitter);
+    }, true);
+    window.addEventListener('dao:failed', () => {
+        [...closing.values()].flat().forEach(el => el.removeAttribute('data-removed'));
+        closing.clear();
+        ask();
     });
 
-    const start = () => { goneSince = 0; ask(); };
+    const start = () => { goneSince = 0; closing.clear(); ask(); };
     const used = () => { lastUse = Date.now(); ask(); };
     Blazor.addEventListener('enhancedload', start);
     ['visibilitychange', 'pointerdown', 'keydown'].forEach(type => document.addEventListener(type, used, { passive: true }));

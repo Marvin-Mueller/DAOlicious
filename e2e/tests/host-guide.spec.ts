@@ -1,4 +1,4 @@
-import { test, expect, expectNoHorizontalScroll } from './fixtures';
+import { test, expect, expectClosesSmoothly, expectNoHorizontalScroll } from './fixtures';
 import { expectAccessibleInBothSchemes } from './axe';
 
 // The link for whoever cooks for the household (docs/features/host-guide.md): made below the
@@ -47,6 +47,13 @@ test('A host opens the link without an account until it is ended', async ({ page
     const open = await end.count();
     await end.first().click();
     await expect(end).toHaveCount(open - 1);
+
+    // Ended next to its fresh code, the code closes with it.
+    await page.goto('/eating-out');
+    await page.getByRole('button', { name: 'Für Gastgeber' }).click();
+    await sheet.getByRole('button', { name: 'Link erstellen' }).click();
+    const id = await sheet.locator('.invite-code').getAttribute('data-link-id');
+    await expectClosesSmoothly(page, '#host-link .invite-code', () => sheet.locator(`form[data-ends-link="${id}"] button`).click());
 
     await theirs.goto(link);
     await expect(theirs.getByRole('heading', { level: 1 })).toHaveText('Dieser Link gilt nicht mehr');

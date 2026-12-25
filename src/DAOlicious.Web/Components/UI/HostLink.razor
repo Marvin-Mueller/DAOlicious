@@ -19,7 +19,7 @@
     </div>
     @if (_url is { } url)
     {
-        <InviteCode Id="host-link-url" Link="@url" What="@T["HostLink.Button"]" ShareTitle="@T["Host.Title"]" />
+        <InviteCode Id="host-link-url" LinkId="@_urlId" Link="@url" What="@T["HostLink.Button"]" ShareTitle="@T["Host.Title"]" />
     }
     else if (CanMake)
     {
@@ -65,7 +65,7 @@
                         <span class="row__title">@day</span>
                         <span class="row__meta">@names</span>
                     </span>
-                    <form method="post" data-enhance action="@HostGuideEndpoints.EndPath">
+                    <form method="post" data-enhance data-ends-link="@link.Id" action="@HostGuideEndpoints.EndPath">
                         <AntiforgeryToken />
                         @PeopleFields
                         <input type="hidden" name="link" value="@link.Id" />
@@ -92,6 +92,7 @@
 
     private DateOnly _today;
     private string? _url;
+    private string? _urlId;
     private IReadOnlyList<HostGuideLink> _open = [];
 
     /// <summary>The people a link would be for.</summary>
@@ -113,8 +114,10 @@
         var known = Audiences.People.Select(p => p.Id).ToHashSet(StringComparer.Ordinal);
         _open = [.. Links.Open(_today).Where(l => l.People.All(known.Contains))];
         _shown = [.. People.Where(HostGuide.MayBeShown)];
-        _url = HttpContext is { } ctx && OneTimeSecret.Take(ctx, OneTimeSecret.HostLink, HostGuideEndpoints.CardPath) is { } token
-            ? AccountEndpoints.Origin(ctx.Request) + HostGuideEndpoints.PageUrl(token)
-            : null;
+        if (HttpContext is { } ctx && OneTimeSecret.Take(ctx, OneTimeSecret.HostLink, HostGuideEndpoints.CardPath) is { } token)
+        {
+            _url = AccountEndpoints.Origin(ctx.Request) + HostGuideEndpoints.PageUrl(token);
+            _urlId = Links.Find(token, _today)?.Id;
+        }
     }
 }

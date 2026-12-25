@@ -1,4 +1,4 @@
-import { test, expect, afterPost , savePerson } from './fixtures';
+import { test, expect, afterPost, expectClosesSmoothly, savePerson } from './fixtures';
 import { expectAccessibleInBothSchemes } from './axe';
 import type { Page } from '@playwright/test';
 
@@ -166,6 +166,9 @@ test('Set up, invite, sign out and sign in again with passkeys', async ({ page, 
   await savePerson(page);
   await expect(page).toHaveURL(/\/profile\?saved=1/);
   await page.locator('#leute a.row', { hasText: 'Robin' }).click();
+  await page.locator('#zugang form[action="/account/invite"] button').click();
+  // Ended right away: the code closes before the page without it arrives; then a new one.
+  await expectClosesSmoothly(page, '.invite-code', () => page.locator('#zugang form[action="/account/end-invite"] button').click());
   await page.locator('#zugang form[action="/account/invite"] button').click();
   const link = await page.locator('#access-link').inputValue();
   expect(link).toContain('/invite/');
