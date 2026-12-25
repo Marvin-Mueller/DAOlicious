@@ -162,7 +162,7 @@ test('Walk along the shelves: a barcode nobody knows leads to its product check,
   await expect(page.locator('#scan').getByText(/Produkt nicht gefunden|Nachschlagen hat nicht geklappt/)).toBeVisible({ timeout: 45_000 });
 
   await page.goto('/shopping/pantry');
-  await page.getByRole('link', { name: /Vorräte prüfen/ }).click();
+  await page.getByRole('link', { name: /Vorräte prüfen\s*3 Lebensmittel/ }).click();
   await expect(page).toHaveURL(walk);
   for (const food of ['Polenta', 'Kapern']) await page.getByRole('checkbox', { name: food }).uncheck({ timeout: 60_000 });
   await page.getByRole('button', { name: 'Zu Hause einräumen' }).click();
