@@ -99,6 +99,10 @@ test('Set up, invite, sign out and sign in again with passkeys', async ({ page, 
   // Nothing is preset for them: the welcome asks what they avoid.
   await expect(page.locator('.notice--info')).toContainText('Willkommen');
   await expect(page.getByTestId('person-row-intolerances')).toContainText('Keine');
+  // Saved with nothing chosen it asks, like "Person hinzufügen".
+  await page.locator('.person-form__footer button').click();
+  await expect(page.locator('[data-no-restrictions]')).toBeInViewport();
+  await expect(page).toHaveURL(/\?welcome=1/);
   await expect(page.locator('#zugang form[action="/account/sign-out"]')).toBeVisible();
   await page.locator('form[action="/profile/delete"] button').click();
   await expect(page).toHaveURL(/\/profile\?deleted=1/);

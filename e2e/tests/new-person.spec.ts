@@ -40,3 +40,42 @@ test('Add person: nothing is preset and an empty choice is asked about', async (
   await page.locator('form[action="/profile/delete"] button').click();
   await expect(page.locator('a.row', { hasText: name })).toHaveCount(0);
 });
+
+// The question scrolls into view and its answer can land where the button just was: a double tap
+// at the same place must not answer it.
+test('Add person: a double tap does not answer the question', async ({ page }, info) => {
+  test.skip(info.project.name !== 'handy', 'writes the shared demo household');
+  await page.goto('/profile/person/new');
+  await page.locator('#name').fill(`Doppeltipp ${Date.now() % 100000}`);
+  await page.evaluate(() => scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }));
+  const box = (await page.locator('.person-form__footer button').boundingBox())!;
+  const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
+  await page.touchscreen.tap(x, y);
+  await page.waitForTimeout(150);
+  await page.touchscreen.tap(x, y);
+
+  const answer = page.locator('[data-no-restrictions] button');
+  await expect(answer).toBeInViewport();
+  await expect(answer).toBeEnabled();
+  await expect(page).toHaveURL(/\/profile\/person\/new$/);
+});
+
+// One letter left in "Verträgt nicht" is no choice: the question comes without a page load, so the
+// other entries stay.
+test('Add person: a leftover letter is asked about and nothing is lost', async ({ page }, info) => {
+  test.skip(info.project.name !== 'handy', 'one look is enough');
+  await page.goto('/profile/person/new');
+  await page.locator('#name').fill('Ria');
+  await openPersonSheet(page, 'taste');
+  await page.locator('#dislikes-input').fill('Koriander');
+  await page.locator('#dislikes-input').press('Enter');
+  await closePersonSheet(page);
+  await openPersonSheet(page, 'own');
+  await page.locator('#notTolerated-input').fill('x');
+  await closePersonSheet(page);
+  await page.locator('.person-form__footer button').click();
+
+  await expect(page.locator('[data-no-restrictions]')).toBeVisible();
+  await expect(page).toHaveURL(/\/profile\/person\/new$/);
+  await expect(page.locator('input[name="dislikes"][value="Koriander"]')).toBeChecked();
+});
