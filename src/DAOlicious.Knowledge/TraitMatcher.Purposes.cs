@@ -269,11 +269,13 @@ public sealed partial class TraitMatcher
             };
 
             // The second number of "für 4 oder 6 Personen".
-            (int End, Regex Known, bool OnlyListed)? MoreServings() =>
-                joiner.Groups["or"].Success && EndsWithCount.Match(said) is { Success: true } count
+            (int End, Regex Known, bool OnlyListed)? MoreServings()
+            {
+                return joiner.Groups["or"].Success && EndsWithCount.Match(said) is { Success: true } count
                     && EndOfMatch(NextServed, count.Groups["for"].Value + text[rest..], 0) is { } end
-                    ? (rest + end - count.Groups["for"].Length, RestOfPurpose, false)
-                    : null;
+                        ? (rest + end - count.Groups["for"].Length, RestOfPurpose, false)
+                        : null;
+            }
 
             (int End, Regex Known, bool OnlyListed)? Next(Regex known, params ReadOnlySpan<Regex> rules)
             {

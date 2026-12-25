@@ -194,7 +194,8 @@ them, so the line must not become two lines with two amounts.
 - Every alternative is offered first as a substitute that replaces the whole line and keeps
   only its own load (note "Das Rezept lässt die Wahl"), then the curated swaps of each
   alternative. A person for whom one alternative fits gets "with adjustment", someone for
-  whom both fit stays green.
+  whom both fit stays green. With an unknown alternative nothing is offered, nor when only what comes with it is known
+  ("Crevetten oder Hauptgang mit Butter").
 - When every alternative is one plain food, a curated swap counts as "pick this one, then replace it" (`InsteadOfTheChoice`):
   "Kochschinken" for "Salami oder Schmand" leaves neither the salami nor the sour cream. Next to a further food or
   a note with a load of its own ("Nudeln mit Salami oder Schmand", "Salami (mit Sellerie) oder Schmand") what may
