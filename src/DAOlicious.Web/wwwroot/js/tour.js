@@ -79,7 +79,7 @@
         const link = [...document.querySelectorAll('a[href]')]
             .map(a => a.getAttribute('href').split(/[?#]/)[0])
             .find(h => matches(path, h));
-        return link ?? (location.pathname !== '/' ? '/' : null);
+        return link ?? (location.pathname !== '/recipes' ? '/recipes' : null);
     };
     const isFixed = el => {
         for (let n = el; n && n !== document.body; n = n.parentElement) {

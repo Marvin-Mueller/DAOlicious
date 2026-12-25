@@ -14,7 +14,7 @@ test('A missed dish: first version, what was missing, next version, and back', {
     await page.locator('button[name="Form.Action"][value="save"]').click();
   };
   const title = 'Moussaka mit Karotte';
-  await page.goto('/?showRed=true&q=Moussaka');
+  await page.goto('/recipes?showRed=true&q=Moussaka');
   const offer = page.locator('form[data-comeback-offer]');
   await expect(offer.locator('.leftover-draft__hint')).toContainText('du prüfst ihn');
   await expectNoHorizontalScroll(page);
@@ -25,6 +25,8 @@ test('A missed dish: first version, what was missing, next version, and back', {
   const sheet = page.locator('#add-recipe');
   await sheet.getByText('Ein Gericht, das dir fehlt').click();
   const dish = sheet.getByRole('textbox', { name: 'Ein Gericht, das dir fehlt' });
+  // Only the list says what went wrong with a draft.
+  await expect(sheet.locator('form[data-comeback-add] input[name="back"]')).toHaveValue('/recipes');
   await dish.fill('    ');
   await sheet.getByRole('button', { name: 'Passende Version entwerfen' }).click();
   expect(await dish.evaluate((el: HTMLInputElement) => el.validity.patternMismatch)).toBe(true);

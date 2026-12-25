@@ -22,6 +22,9 @@
 /* The check mark of a chip just switched on draws itself from left to right, only on the change
    itself (js/chip-check.js and js/instant.js mark that chip), never when a page opens with it on. */
 .chip[data-instant-just]:is(:has(input:checked), [aria-pressed="true"]) .chip__check { animation: check-draw var(--dur) var(--ease-out) both; }
+/* A dish logged as cooked on the start page (js/cooked-check.js): the check mark of its new state draws itself. */
+.today-card__logged[data-just-logged] .icon { animation: check-draw var(--dur-slow) var(--ease-out) both; }
+@media (prefers-reduced-motion: reduce) { .today-card__logged[data-just-logged] .icon { animation: instant-fade var(--dur-fade) var(--ease) both; } }
 @keyframes check-draw { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
 
 /* Copied (js/app.js): the button gives a short pulse and its status line fades in, every time. */

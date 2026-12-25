@@ -1,6 +1,6 @@
 ---
 kind: improved
-spot: / recipes-title
+spot: /recipes recipes-title
 ---
 ## en
 The recipe list now shows "Unchecked" recipes after those marked "With changes".

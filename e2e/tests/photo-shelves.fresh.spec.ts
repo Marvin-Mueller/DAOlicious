@@ -6,7 +6,7 @@ import { test, expect, expectNoHorizontalScroll } from './fixtures';
 // category, taps its tile, lands on the filtered list, and takes the category away again.
 test('Category tiles: an own category gets a photo tile that opens the filtered list', async ({ page }) => {
   const word = 'Sonntagsessen';
-  await page.goto('/');
+  await page.goto('/recipes');
   await expect(page.getByTestId('shelf-categories')).toHaveCount(0);
 
   await page.goto('/recipe/yellow-kartoffelgratin');
@@ -15,7 +15,7 @@ test('Category tiles: an own category gets a photo tile that opens the filtered 
   await page.locator('#tags-sheet button[type="submit"]:not([name])').click();
   await expect(page.locator('.recipe-tags__list a', { hasText: word })).toBeVisible();
 
-  await page.goto('/');
+  await page.goto('/recipes');
   const tiles = page.getByTestId('shelf-categories');
   await expect(tiles.getByRole('heading', { name: 'Kategorien' })).toBeVisible();
   const tile = tiles.locator('a.photo-tile', { hasText: word });
@@ -34,6 +34,6 @@ test('Category tiles: an own category gets a photo tile that opens the filtered 
   await page.locator('.recipe-tags__list button[popovertarget="tags-sheet"]').click();
   await page.locator('#tags-sheet button[name="reset"]').click();
   await expect(page.locator('.recipe-tags__list a', { hasText: word })).toHaveCount(0);
-  await page.goto('/');
+  await page.goto('/recipes');
   await expect(page.getByTestId('shelf-categories')).toHaveCount(0);
 });

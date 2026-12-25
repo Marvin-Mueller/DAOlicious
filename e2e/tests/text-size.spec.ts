@@ -94,7 +94,7 @@ test('Automatic follows the iPhone text size until the person chooses one', asyn
 const blankTile = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=', 'base64');
 
 const reflowPages = [
-  '/', '/shopping', '/week', '/diary', '/profile', '/import', '/help', '/roadmap',
+  '/', '/recipes', '/shopping', '/week', '/diary', '/profile', '/import', '/help', '/roadmap',
   '/shopping/markets', '/news', '/profile/person/standard', '/eating-out', '/knowledge/dao',
   '/knowledge/course/histamine-basics', '/recipe/green-haehnchen-reis', '/recipe/yellow-kartoffelgratin',
   '/recipe/green-haehnchen-reis/cook',
@@ -118,9 +118,9 @@ test.describe('with "Sehr gross" at 320 px', () => {
   }
 
   test('The tab bar shows icons only, each link keeps its name', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/recipes');
     const tabs = page.getByRole('navigation', { name: 'Hauptnavigation' });
-    for (const name of ['Rezepte', 'Woche', 'Einkauf', 'Auswärts', 'Tagebuch']) {
+    for (const name of ['Heute', 'Rezepte', 'Woche', 'Einkauf']) {
       await expect(tabs.getByRole('link', { name })).toBeVisible();
     }
     const overflow = await tabs.evaluate(el => el.scrollWidth - el.clientWidth);
@@ -148,7 +148,7 @@ test.describe('with "Sehr gross" at 320 px', () => {
     }
   });
 
-  for (const path of ['/', '/profile', '/recipe/yellow-kartoffelgratin']) {
+  for (const path of ['/', '/recipes', '/profile', '/recipe/yellow-kartoffelgratin']) {
     test(`No serious a11y violation on ${path}`, async ({ page }) => {
       await page.emulateMedia({ reducedMotion: 'reduce' });
       await page.goto(path);

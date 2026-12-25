@@ -37,7 +37,7 @@ public static class StepPhotoEndpoints
             var id = recipeId ?? "";
             if (recipes.GetById(id) is not { } recipe || schritt is not { } step || step < 1 || step > recipe.Instructions.Count)
             {
-                return Results.LocalRedirect("/");
+                return Results.LocalRedirect(RecipeListView.Page);
             }
 
             var problem = Save(extras.Get(id), step, file, photos, out var name);

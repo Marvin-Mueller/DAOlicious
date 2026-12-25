@@ -7,7 +7,7 @@ test.skip(({ isMobile }) => !isMobile, 'Phone only: the card is shown on a phone
 
 test('The kitchen card changes language and goes full screen', async ({ page }) => {
   await page.goto('/eating-out');
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Auswärts');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Auswärts essen');
   const card = page.locator('#kitchen-card');
   await expect(card).toHaveAttribute('lang', 'de');
   await expect(card.locator('.allergy-card__title')).toHaveText('Bitte beachten');

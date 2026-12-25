@@ -6,7 +6,7 @@
    Every choice shows how many recipes it leaves and the button counts what it will show
    (docs/features/filter-counts.md): rendered here, refreshed by js/filter-sheet.js
    while the person taps. The row slides away while scrolling down the list. *@
-<form method="get" action="/" data-enhance data-live-search class="finder" role="search" data-filter-form
+<form method="get" action="/recipes" data-enhance data-live-search class="finder" role="search" data-filter-form
       data-count-url="@RecipeFilterCountEndpoints.Path">
     @if (View.SortValue is { } sort)
     {

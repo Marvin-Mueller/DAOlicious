@@ -70,7 +70,7 @@ test('Scan: a pasted barcode, food name and wrong number each find their place',
   await expect(page.getByText('Diese Nummer stimmt nicht.')).toBeVisible();
   await field.fill('Tomate');
   await page.getByRole('button', { name: 'Los', exact: true }).click();
-  await expect(page).toHaveURL(/\/\?q=Tomate/);
+  await expect(page).toHaveURL(/\/recipes\?q=Tomate/);
 });
 
 test('Scan: a photo of a product is answered from its barcode, without uploading it', async ({ page }) => {

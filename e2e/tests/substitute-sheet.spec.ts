@@ -25,7 +25,7 @@ test('Recipe: tapping the substitute opens its sheet with the facts', async ({ p
 });
 
 test('Check an ingredient: the substitute opens the same sheet', async ({ page }) => {
-  await page.goto('/?q=sahne');
+  await page.goto('/recipes?q=sahne');
   const check = page.locator('section.ingredient-check');
   const opener = check.locator('.swap-link').first();
   await expect(opener).toBeVisible();

@@ -96,8 +96,8 @@ public sealed class WebRecipeSearchTests
         await using var factory = new Factory(dir);
         using var client = factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
 
-        var page = WebUtility.HtmlDecode(await client.GetStringAsync(new Uri("/?q=lasagne", UriKind.Relative)));
-        using var answer = await client.PostFormAsync("/?q=lasagne", NewFindEndpoints.ImportPath, [new("id", "Sommer Lasagne")]);
+        var page = WebUtility.HtmlDecode(await client.GetStringAsync(new Uri("/recipes?q=lasagne", UriKind.Relative)));
+        using var answer = await client.PostFormAsync("/recipes?q=lasagne", NewFindEndpoints.ImportPath, [new("id", "Sommer Lasagne")]);
 
         Assert.Contains("data-testid=\"web-recipes\"", page, StringComparison.Ordinal);
         Assert.Contains("Kürbis Lasagne mit Feta", page, StringComparison.Ordinal);
@@ -120,8 +120,8 @@ public sealed class WebRecipeSearchTests
     }
 
     [Theory]
-    [InlineData("/?q=lasagne", "Nichts Passendes in euren Rezepten")]
-    [InlineData("/?q=lasagne&showRed=true", "Nichts in euren Rezepten")]
+    [InlineData("/recipes?q=lasagne", "Nichts Passendes in euren Rezepten")]
+    [InlineData("/recipes?q=lasagne&showRed=true", "Nichts in euren Rezepten")]
     public async Task WithoutOwnHits_TheTitleOnlySaysWhatWasSearched(string address, string title)
     {
         // Without "All" a red recipe of the household stays hidden: saying there is none would be wrong.
@@ -138,8 +138,8 @@ public sealed class WebRecipeSearchTests
     }
 
     [Theory]
-    [InlineData("/")]
-    [InlineData("/?q=lasagne&time=30")]
+    [InlineData("/recipes")]
+    [InlineData("/recipes?q=lasagne&time=30")]
     public async Task WithoutASearch_OrWithAFilter_NothingShows(string address)
     {
         using var dir = new TestDataDir("dao-web-");

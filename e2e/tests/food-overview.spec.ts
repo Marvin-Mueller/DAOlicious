@@ -33,7 +33,7 @@ test('Another choice under "Today for" gives the question back to the party, als
   const name = `Ei ${Date.now() % 100000}`;
   const { personId } = await ownPerson(page, name, { avoid: 'Egg', householdShown: 'true' });
   try {
-    await page.goto('/?q=ei&person=standard');
+    await page.goto('/recipes?q=ei&person=standard');
     const people = page.locator('.ingredient-check__people > li');
     await expect(people).toHaveCount(1);
 
@@ -44,7 +44,7 @@ test('Another choice under "Today for" gives the question back to the party, als
     await expect(people.filter({ hasText: name })).toBeVisible();
 
     // The plural is what people type.
-    await page.goto('/?q=eier');
+    await page.goto('/recipes?q=eier');
     await expect(people.filter({ hasText: name })).toBeVisible();
   } finally {
     await deletePerson(page, personId);

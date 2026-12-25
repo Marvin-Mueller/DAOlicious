@@ -16,7 +16,7 @@ test('Cook with what I have: from Zu Hause to the filtered list and back', async
   await expectNoHorizontalScroll(page);
   await entry.click();
 
-  await expect(page).toHaveURL(/\/\?pantry=1$/);
+  await expect(page).toHaveURL(/\/recipes\?pantry=1$/);
   const row = page.locator('.recipe-list .row', { hasText: 'Pochiertes Hähnchen' });
   await expect(row.locator('.row__pantry')).toBeVisible();
   // Salt and oil are staples: never listed as missing.
@@ -27,7 +27,7 @@ test('Cook with what I have: from Zu Hause to the filtered list and back', async
   await expectNoHorizontalScroll(page);
 
   await chip.click();
-  await expect(page).toHaveURL(/\/$/);
+  await expect(page).toHaveURL(/\/recipes$/);
   await expect(page.locator('.row__pantry')).toHaveCount(0);
 
   // Clean up so the shared pantry stays as it was.

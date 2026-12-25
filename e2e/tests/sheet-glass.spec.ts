@@ -17,7 +17,7 @@ const luminance = (rgb: Rgb) => {
 const contrast = (a: number, b: number) => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
 
 async function openSheet(page: Page) {
-  await page.goto('/');
+  await page.goto('/recipes');
   await page.locator('.audience__pill').first().click();
   const sheet = page.locator('#audience-label-guest');
   await expect(sheet).toBeVisible();
@@ -110,7 +110,7 @@ test('Asking for more contrast makes sheets solid', async ({ page }) => {
 });
 
 test('A toast with an action is a glass pill with its kind on the icon, one without stays opaque', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/recipes');
   await page.evaluate(() => {
     const icon = document.querySelector<HTMLTemplateElement>('#dao-texts > template[data-icon="check"]')!.innerHTML;
     for (const kind of ['success', 'warn', 'error']) {

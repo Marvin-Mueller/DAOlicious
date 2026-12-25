@@ -1,0 +1,15 @@
+@using DAOlicious.Data
+@using DAOlicious.Domain
+@* Catalogue sample of the idea of the day with a dish of the culinary journey: the start page shows
+   it only on some days, so the browser tests check it here. *@
+<section class="section today-idea" aria-labelledby="ds-idea">
+    <h2 id="ds-idea" class="section__title">@Title</h2>
+    <JourneyIdea Country="th" Recipe="_dish" />
+</section>
+
+@code {
+    /// <summary>The catalogue heading (the catalogue page is German only and exempt from the locales).</summary>
+    [Parameter, EditorRequired] public string Title { get; set; } = "";
+
+    private readonly RecipeListItem _dish = new("green-haehnchen-reis", "Pochiertes Hähnchen mit Basmatireis", "manual", Verdict.Green, false, []);
+}

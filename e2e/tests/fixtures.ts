@@ -96,10 +96,10 @@ export async function savePerson(page: Page): Promise<void> {
  * the recipe list. Waits until the recipe is in (searching for its title), then opens it.
  */
 export async function openSavedRecipe(page: Page, title: string, timeout = 30_000): Promise<void> {
-  await expect(page).toHaveURL(/\/(\?.*)?$/);
+  await expect(page).toHaveURL(/\/recipes(\?.*)?$/);
   const link = page.locator('a[href^="/recipe/"]', { hasText: title }).first();
   await expect(async () => {
-    await page.goto(`/?q=${encodeURIComponent(title)}`);
+    await page.goto(`/recipes?q=${encodeURIComponent(title)}`);
     await expect(link).toBeVisible({ timeout: 1_000 });
   }).toPass({ timeout });
   await link.click();

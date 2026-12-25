@@ -274,11 +274,11 @@ public sealed partial class MealPlanEndpointsTests : IDisposable
     {
         var day = _today.AddDays(1);
         var pick = await _client.GetAsync(new Uri($"/week/choose?day={Iso(day)}&meal=Lunch", UriKind.Relative));
-        Assert.Equal("/", pick.Headers.Location?.OriginalString);
+        Assert.Equal("/recipes", pick.Headers.Location?.OriginalString);
         var cookie = pick.Headers.GetValues("Set-Cookie").Single(c => c.StartsWith(MealPlanEndpoints.PickCookie, StringComparison.Ordinal));
         _client.DefaultRequestHeaders.Add("Cookie", cookie.Split(';')[0]);
 
-        var home = WebUtility.HtmlDecode(await _client.GetStringAsync(new Uri("/", UriKind.Relative)));
+        var home = WebUtility.HtmlDecode(await _client.GetStringAsync(new Uri("/recipes", UriKind.Relative)));
         Assert.Contains("Wähle ein Rezept für morgen (Mittagessen).", home, StringComparison.Ordinal);
 
         var resp = await PlanAsync(day, meal: "Lunch");

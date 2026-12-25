@@ -54,7 +54,7 @@ struct PhoneGlance: Decodable {
     func note(on day: String) -> Note? {
         if let note = unknown { return note }
         // ISO days sort like dates.
-        if let home, home.until < day { return Note(text: words.openApp, path: "/") }
+        if let home, home.until < day { return Note(text: words.openApp, path: "/recipes") }
         return dishes(on: day).isEmpty ? Note(text: words.nothing, path: "/week") : nil
     }
 
@@ -64,7 +64,7 @@ struct PhoneGlance: Decodable {
     }
 
     private var unknown: Note? {
-        guard let home else { return Note(text: words.openApp, path: "/") }
+        guard let home else { return Note(text: words.openApp, path: "/recipes") }
         return home.signedOut ? Note(text: words.signIn, path: "/sign-in") : nil
     }
 }

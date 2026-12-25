@@ -22,7 +22,7 @@ async function swipe(page: Page, toX: number, midway?: (cdp: import('@playwright
 test('A swipe from the left edge goes back; a short one springs back', async ({ page, isMobile }) => {
   test.skip(!isMobile, 'a swipe is a touch gesture');
   await installed(page);
-  await page.goto('/');
+  await page.goto('/recipes');
   await page.locator('.topbar__help').click();
   await expect(page).toHaveURL(/\/help/);
   await expect(page.locator('.main .back-link')).toBeVisible();
@@ -34,13 +34,13 @@ test('A swipe from the left edge goes back; a short one springs back', async ({ 
   await swipe(page, 300, async () => {
     expect(await page.locator('.main').evaluate(el => el.style.left)).toMatch(/^\d+(\.\d+)?px$/);
   });
-  await expect(page).toHaveURL(/\/$/);
+  await expect(page).toHaveURL(/\/recipes$/);
   await expect.poll(() => page.locator('.main').evaluate(el => el.style.left)).toBe('');
 });
 
 test('In the browser the edge belongs to the system gesture: the page does not follow', async ({ page, isMobile }) => {
   test.skip(!isMobile, 'a swipe is a touch gesture');
-  await page.goto('/');
+  await page.goto('/recipes');
   await page.locator('.topbar__help').click();
   await expect(page).toHaveURL(/\/help/);
   const cdp = await page.context().newCDPSession(page);
@@ -55,7 +55,7 @@ test('In the browser the edge belongs to the system gesture: the page does not f
 test('A tap at the edge leaves nothing behind, and a swipe whose page never lands comes back', async ({ page, isMobile }) => {
   test.skip(!isMobile, 'a swipe is a touch gesture');
   await installed(page);
-  await page.goto('/');
+  await page.goto('/recipes');
   await page.locator('.topbar__help').click();
   await expect(page).toHaveURL(/\/help/);
   const main = page.locator('.main');
@@ -86,7 +86,7 @@ test('A tap at the edge leaves nothing behind, and a swipe whose page never land
 test('While the page is pulled, the recipe dock stays on screen', async ({ page, isMobile }) => {
   test.skip(!isMobile, 'a swipe is a touch gesture');
   await installed(page);
-  await page.goto('/');
+  await page.goto('/recipes');
   await page.goto('/recipe/green-haehnchen-reis');
   const dock = page.locator('.section-dock');
   // The dock slides in when the page opens, sometimes only after a moment: measure once it has

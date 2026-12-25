@@ -34,7 +34,7 @@
         _here = For(From, areas.Shows);
     }
 
-    /// <summary>The tours that start on <paramref name="from"/>: "/" only on the recipe list, other places with every page below them.</summary>
+    /// <summary>The tours that start on <paramref name="from"/> ("/" only on the start page, other places with every page below them) or pass by it.</summary>
     public static IReadOnlyList<Tour> For(string? from, Func<Tour, bool> shows)
     {
         ArgumentNullException.ThrowIfNull(shows);
@@ -44,8 +44,10 @@
         }
 
         var path = from.Split('?', '#')[0];
-        return [.. Tours.All.Where(t => shows(t) && (t.StartPath == "/"
-            ? path == "/"
-            : path == t.StartPath || path.StartsWith(t.StartPath + "/", StringComparison.Ordinal)))];
+        return [.. Tours.All.Where(t => shows(t) && (StartsOn(t, path) || t.Steps.Any(s => s.Path == path)))];
     }
+
+    private static bool StartsOn(Tour tour, string path) => tour.StartPath == "/"
+        ? path == "/"
+        : path == tour.StartPath || path.StartsWith(tour.StartPath + "/", StringComparison.Ordinal);
 }

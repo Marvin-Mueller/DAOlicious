@@ -10,14 +10,14 @@ const png = Buffer.from(
   'base64');
 
 async function openSheet(page: Page) {
-  await page.goto('/');
+  await page.goto('/recipes');
   await page.locator('button[popovertarget="add-recipe"]').first().click();
   return page.locator('#add-recipe');
 }
 
 /** The reading goes on over the recipe list and ends in a filled-in draft, which is discarded again. */
 async function expectDraftFrom(page: Page, source: string): Promise<void> {
-  await expect(page).toHaveURL(/\/$/);
+  await expect(page).toHaveURL(/\/recipes$/);
   await expect(page.locator('#add-recipe')).toBeHidden();
   await expect(page.locator('[data-testid="import-activity"], [data-testid="open-drafts-link"]')).toBeVisible();
   const draft = page.locator('.open-draft', { hasText: source });

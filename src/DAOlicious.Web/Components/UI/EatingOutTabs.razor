@@ -1,15 +1,18 @@
 @* Title and the three halves of "Auswärts essen" (ADR 0033): the kitchen card, the menu photo and
    the restaurants with what went well for whom.
    The segmented control only when the page is for "Today for" (not for one person). *@
+@if (ShowTabs)
+{
+    <a href="/" class="back-link"><Icon Name="chevron-left" />@T["Today.Title"]</a>
+}
 <header class="page-header">
-    <h1 class="page-title">@T["Nav.EatingOut"]</h1>
+    <h1 class="page-title" data-tour="eat-title">@T["Tour.EatingOut.Name"]</h1>
 </header>
 @if (ShowTabs)
 {
     <nav class="segmented eat__tabs" aria-label="@T["Nav.EatingOut"]" data-tour="eat-tabs">
-        @* Menu first: at the table you read the menu before you order with the card. *@
-        <a href="/eating-out/menu" class="segmented__item" aria-current="@(Menu ? "page" : null)">@T["EatingOut.Tab.Menu"]</a>
         <a href="/eating-out" class="segmented__item" aria-current="@(Menu || Restaurants ? null : "page")">@T["EatingOut.Tab.Card"]</a>
+        <a href="/eating-out/menu" class="segmented__item" aria-current="@(Menu ? "page" : null)">@T["EatingOut.Tab.Menu"]</a>
         <a href="@DAOlicious.Web.EatingOut.RestaurantEndpoints.PagePath" class="segmented__item" aria-current="@(Restaurants ? "page" : null)" data-tour="eat-restaurants">@T["EatingOut.Tab.Restaurants"]</a>
     </nav>
 }

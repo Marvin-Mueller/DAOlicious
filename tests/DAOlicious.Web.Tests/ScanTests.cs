@@ -3,6 +3,7 @@ using System.Net.Http.Headers;
 using System.Text.RegularExpressions;
 using DAOlicious.Web.Household;
 using DAOlicious.Web.Import;
+using DAOlicious.Web.Recipes;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
@@ -115,12 +116,12 @@ public sealed partial class ScanTests : IDisposable
     public async Task Text_LeadsToTheFeatureThatKnowsIt()
     {
         Assert.StartsWith("/shopping?scan=2000000000015", await SendTextAsync("2000000000015"), StringComparison.Ordinal);
-        Assert.Equal("/?q=Petersilie", await SendTextAsync("Petersilie"));
+        Assert.Equal("/recipes?q=Petersilie", await SendTextAsync("Petersilie"));
         Assert.Equal("/scan?problem=number", await SendTextAsync("2000000000016"));
         Assert.Equal("/scan?problem=empty", await SendTextAsync("  "));
         Assert.Equal("/scan?problem=link", await SendTextAsync("http://localhost/rezept"));
         Assert.StartsWith("/import?url=", await SendTextAsync("https://www.instagram.com/p/abc/"), StringComparison.Ordinal);
-        Assert.Equal("/", await SendTextAsync("Suppe\n1 Karotte\nAlles weich kochen."));
+        Assert.Equal(RecipeListView.Page, await SendTextAsync("Suppe\n1 Karotte\nAlles weich kochen."));
     }
 
     [Fact]
@@ -169,8 +170,8 @@ public sealed partial class ScanTests : IDisposable
         Recognises("""{"v":1,"kind":"food","sure":true,"foods":[{"de":"Petersilie","text":"Petersilie"},{"de":"Koriander","text":"Koriander"}]}""");
         var page = await PageAsync(await ScannedAsync());
 
-        Assert.Contains("/?q=Petersilie", page, StringComparison.Ordinal);
-        Assert.Contains("/?q=Koriander", page, StringComparison.Ordinal);
+        Assert.Contains("/recipes?q=Petersilie", page, StringComparison.Ordinal);
+        Assert.Contains("/recipes?q=Koriander", page, StringComparison.Ordinal);
         Assert.DoesNotContain("class=\"verdict", page, StringComparison.Ordinal);
     }
 

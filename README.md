@@ -61,6 +61,8 @@ and that is often lacking in histamine intolerance, where the project started.
 - **Our version.** Edit a recipe from the web the way you really cook it and keep it as
   *Our version*: rated like any recipe, followed by the list, cooking mode, plan and shopping list,
   with the original one tap away.
+- **Today.** The app opens with today's dish and starts cooking in one tap; the diary, the allergy
+  card and one idea for the day are right below.
 - **Cooking for.** Pick who is eating today, add a guest in one tap, and every list,
   amount and substitute follows the strictest verdict at the table. Children get an age
   group and count as part of a portion, so amounts fit a family. Guests can also fill
@@ -182,10 +184,10 @@ lactose and tree nuts and doesn't like courgette.
 <tr>
 <td width="33%" valign="top">
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/screens/recipes-dark.png">
-  <img src="docs/assets/screens/recipes-light.png" alt="Recipe list with the Cooking for chips, today's dish and traffic lights">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/screens/today-dark.png">
+  <img src="docs/assets/screens/today-light.png" alt="Start page Today: tonight's dish with a Cook button, how you are, diary and eating out">
 </picture>
-<br><b>Cooking for</b>: everyone at the table, today's dish and what suits them.
+<br><b>Today</b>: tonight's dish, one tap from cooking, how you are, and an idea that suits everyone.
 </td>
 <td width="33%" valign="top">
 <picture>

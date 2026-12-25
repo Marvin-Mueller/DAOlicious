@@ -123,7 +123,7 @@ public sealed class DraftSourceAndUnitsTests : IDisposable
     public async Task RecipeList_NamesOpenDrafts()
     {
         var id = await ReadDraftAsync(_ => { });
-        var list = await PageAsync("/");
+        var list = await PageAsync("/recipes");
 
         // Other tests may leave drafts in the shared folder: one opens directly, several the import page.
         Assert.Contains("open-drafts-link", list, StringComparison.Ordinal);

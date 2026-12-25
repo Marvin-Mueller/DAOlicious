@@ -206,7 +206,7 @@ public static partial class DraftEndpoints
             && RecipeImportHelper.ValidateRecipeAddress(link) is null)
         {
             _ = jobs.RunInBackground(jobs.EnqueueRecipe(link));
-            return Results.Redirect("/");
+            return Results.Redirect(Recipes.RecipeListView.Page);
         }
 
         var problem = Check(files, text, link, reading);
@@ -222,7 +222,7 @@ public static partial class DraftEndpoints
                 .ConfigureAwait(false);
             // Back to the list, which shows the reading until it is done (ImportActivityLink).
             _ = jobs.RunInBackground(jobs.EnqueueExtractDraft(id));
-            return Results.Redirect("/");
+            return Results.Redirect(Recipes.RecipeListView.Page);
         }
         finally
         {

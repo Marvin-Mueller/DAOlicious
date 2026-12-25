@@ -21,7 +21,7 @@
             <ChildContent><p>@T["Status.Unknown.Text"]</p></ChildContent>
             <Actions>
                 <a href="/import" class="btn btn--primary">@T["Status.ToImport"]</a>
-                <a href="/" class="btn btn--quiet">@T["Common.ToRecipes"]</a>
+                <a href="/recipes" class="btn btn--quiet">@T["Common.ToRecipes"]</a>
             </Actions>
         </EmptyState>
     }
@@ -54,7 +54,7 @@
     {
         <Notice Kind="success">@(_job.Outcome is { } done ? T.Text(done.Message) : null)</Notice>
         <div class="actions">
-            <a href="/" class="btn btn--primary">@T["Common.ToRecipes"]</a>
+            <a href="/recipes" class="btn btn--primary">@T["Common.ToRecipes"]</a>
             <a href="/import" class="btn btn--quiet">@T["Status.ImportMore"]</a>
         </div>
     }
@@ -84,7 +84,7 @@
             {
                 <a href="@($"/import/draft/{_job.DraftId}")" class="btn btn--primary">@T["Draft.BackToDraft"]</a>
             }
-            <a href="/" class="btn btn--quiet">@T["Common.ToRecipes"]</a>
+            <a href="/recipes" class="btn btn--quiet">@T["Common.ToRecipes"]</a>
         </div>
     }
 </div>

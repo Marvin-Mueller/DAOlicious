@@ -10,7 +10,7 @@ test('"Heute für": "+ Person" brings a new person straight to the table', async
   const name = `Zoe ${Date.now() % 100000}`;
   let id: string | undefined;
   try {
-    await page.goto('/?sort=zeit');
+    await page.goto('/recipes?sort=zeit');
     const pill = page.locator('.audience__pill').first();
     const sheet = page.locator('#audience-label-guest');
     await pill.tap();
@@ -26,7 +26,7 @@ test('"Heute für": "+ Person" brings a new person straight to the table', async
     await expect(form.locator('input[name=household]')).not.toBeChecked();
     await savePerson(page);
 
-    await expect(page).toHaveURL(/\/\?sort=zeit$/);
+    await expect(page).toHaveURL(/\/recipes\?sort=zeit$/);
     await expect(pill.locator('.avatar')).toHaveCount(2);
     await pill.tap();
     const chosen = sheet.locator('button[name=person]', { hasText: name });

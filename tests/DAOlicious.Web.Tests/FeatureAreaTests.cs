@@ -115,13 +115,16 @@ public sealed class FeatureAreaTests : IDisposable
     }
 
     [Fact]
-    public async Task EveryAreaOff_NoTabBarForRecipesAlone()
+    public async Task EveryAreaOff_KeepsTodayAndRecipes()
     {
         Store.Save(FeatureAreaChoice.With([]));
 
         var html = await Get("/");
 
-        Assert.DoesNotContain("class=\"tabbar\"", html, StringComparison.Ordinal);
+        Assert.Contains("data-tour=\"nav-today\"", html, StringComparison.Ordinal);
+        Assert.Contains("data-tour=\"nav-recipes\"", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("data-tour=\"nav-plan\"", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("data-tour=\"nav-shopping\"", html, StringComparison.Ordinal);
     }
 
     [Fact]

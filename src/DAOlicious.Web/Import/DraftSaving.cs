@@ -1,3 +1,5 @@
+using DAOlicious.Web.Recipes;
+
 namespace DAOlicious.Web.Import;
 
 /// <summary>
@@ -30,7 +32,7 @@ public static class DraftSaving
                 ({ } job, _, _) => $"/import/status/{job.Id}",
                 (_, false, _) => null,
                 (_, _, { } recipe) => ComebackEndpoints.PageOf(recipe),
-                _ => "/",
+                _ => RecipeListView.Page,
             };
     }
 

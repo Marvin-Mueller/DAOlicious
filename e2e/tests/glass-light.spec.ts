@@ -10,7 +10,7 @@ const tilt = (page: Page, gamma: number) => page.evaluate(async g => {
 }, gamma);
 
 test('Tilting the phone moves the light across the tab bar; a tremble does not', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/recipes');
   const light = () => page.locator('.tabbar').evaluate(el => parseFloat((el as HTMLElement).style.getPropertyValue('--gx')));
   await tilt(page, 0);
   const middle = await light();
@@ -22,7 +22,7 @@ test('Tilting the phone moves the light across the tab bar; a tremble does not',
 
 test('With reduced motion the light stays put', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/');
+  await page.goto('/recipes');
   await tilt(page, 20);
   expect(await page.locator('.tabbar').evaluate(el => (el as HTMLElement).style.getPropertyValue('--gx'))).toBe('');
 });

@@ -283,6 +283,15 @@ public static class DiaryEndpoints
         return title is null ? null : new DiaryEntry("", "", default, DiaryKind.Meal, Title: title);
     }
 
+    /// <summary>Query parameter with the confirmation, on the diary and on the start page.</summary>
+    internal const string SavedParam = "added";
+
+    /// <summary>Form field naming the page a post came from; left out on the diary itself.</summary>
+    internal const string FromField = "from";
+
+    /// <summary>Value of <see cref="FromField"/> on the start page.</summary>
+    internal const string FromStart = "today";
+
     /// <summary>The confirmation of a post that stored nothing.</summary>
     internal const string NothingSaved = "fehlt";
 
@@ -293,11 +302,12 @@ public static class DiaryEndpoints
     internal static void MapPost(IEndpointRouteBuilder app, string path, Func<HttpContext, IFormCollection, PersonProfile, DateTimeOffset, string> handle) =>
         _ = app.MapPost(path, (HttpContext ctx, IFormCollection form, AudienceResolver audiences, TimeProvider time) =>
             DiaryAccess.Find(ctx, audiences.People, form["personId"].ToString()) is { } person
-                ? Answer(ctx.Request, person.Id, handle(ctx, form, person, time.GetUtcNow()))
+                ? Answer(ctx.Request, form, person.Id, handle(ctx, form, person, time.GetUtcNow()))
                 : InstantResults.Done(ctx.Request, stored: false, Results.LocalRedirect(PagePath)));
 
-    private static IResult Answer(HttpRequest request, string personId, string saved) =>
-        InstantResults.Done(request, saved != NothingSaved, Results.LocalRedirect(PageHref(personId, saved)));
+    private static IResult Answer(HttpRequest request, IFormCollection form, string personId, string saved) =>
+        InstantResults.Done(request, saved != NothingSaved, Results.LocalRedirect(
+            form[FromField] == FromStart ? $"/?{SavedParam}={Uri.EscapeDataString(saved)}" : PageHref(personId, saved)));
 
     /// <summary>
     /// The meal for a recipe id or a typed text: an id, or a text that is exactly a recipe title

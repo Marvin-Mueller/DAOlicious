@@ -35,7 +35,8 @@
     [Parameter] public EventCallback OnComplaints { get; set; }
 
     // A day with complaints is no good day: "Gut" stays visible but cannot contradict them.
+    // Day-bound: a copy of the page stored yesterday turns it off, it would answer for that day (sw.js).
     private RenderFragment GoodButton =>
-        @<button type="@(OnGood.HasDelegate ? "button" : "submit")" class="segmented__item" @onclick="OnGood"
+        @<button data-day-bound type="@(OnGood.HasDelegate ? "button" : "submit")" class="segmented__item" @onclick="OnGood"
                  aria-pressed="@(Mood == DiaryMood.Good ? "true" : "false")" disabled="@(Mood == DiaryMood.Complaints)">@T["Diary.Today.Good"]</button>;
 }

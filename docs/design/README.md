@@ -27,13 +27,18 @@ orientation, not as a template. For DAOlicious this means:
   shop, cook), the interface not to the same degree: one main task per
   page, the rest one level deeper, guidance through the flow instead of menus. Guiding
   principle "breadth with guidance" in `docs/product/feature-map.md`.
+- **Small until tapped.** Side information (the market, a budget, a hint, a setting) is one
+  line in the normal case: symbol, name, at most one value. Everything else about it (address,
+  hours, further actions, how it works) opens on a tap. If a control needs an explaining
+  paragraph, the control is wrong or the text belongs into help.
 - **Show, don't write.** Everything a picture, symbol, bar, ring or motion can say is shown,
   not written. Words that stay: names (dishes, people, foods, places), numbers with their unit,
   the label of a control whose symbol is not known to everyone, errors with their next step,
   help and recipe text. **What protects someone** always keeps clear words, never a symbol or
   colour alone, and none of the limits below apply to it: verdicts and their reasons (also "nothing
   suits"), allergens, warnings, the disclaimer, substitutes and what to do without one, "not fully
-  checked", estimates, and the line that says what a health setting does (`People.UpTo.Hint`).
+  checked", estimates, the line that says what a health setting does (`People.UpTo.Hint`), what
+  happens to someone's data (privacy, consent) and what a deletion does.
   Everywhere else a page has no sentences that tell a state ("This week is still free"), no
   instructions ("Tap on a day to …") and no explanations. An empty page shows its picture, a title
   of a few words that says which kind of empty it is ("No recipes yet", "No hits") and the button
@@ -295,7 +300,7 @@ Playwright with `forcedColors: 'active'` (`e2e/tests/forced-colors.spec.ts`).
 | Building block | Where | When |
 |---|---|---|
 | Top bar | `Layout/MainLayout.razor` | logo, "?" for help and feedback (`.topbar__help`, `/help`); from 768px also the navigation. Below 48rem a sub-page (a `.back-link` in the page) shows neither "?" nor the profile button: its bar holds the back button and the compact title only (`css/shell.css`); `/design` and the recipe's own bar are exempt. Help and settings (`/help`, `/profile/…`) also have no tab bar on phones (`.tabbar--sub`), the rail stays; their back button leads to the page they were opened from |
-| Bottom tab bar | `Layout/NavMenu.razor`, `css/shell.css`, `js/shell.js` | places only (recipes, week, shopping, eating out, diary), max. 5 tabs (full again). On phones it shrinks to one round button with the active place while scrolling down a long page (only where a tab is active); it opens again near where it shrank, near the top of the page, or on a tap. From 48rem the same nav is a glass rail on the left (`--rail-w`), the page beside it. Household and settings are the round button with the signed-in person's initial at the top right (`.topbar__me`), help the "?" next to it (ADR 0025 addendum 2); both only on tab pages on phones (see "Top bar") |
+| Bottom tab bar | `Layout/NavMenu.razor`, `css/shell.css`, `js/shell.js` | places only (today, recipes, week, shopping); diary and eating out are rows on Today and keep it active ([plans/simpler-structure.md](../plans/simpler-structure.md)). On phones it shrinks to one round button with the active place while scrolling down a long page (only where a tab is active); it opens again near where it shrank, near the top of the page, or on a tap. From 48rem the same nav is a glass rail on the left (`--rail-w`), the page beside it. Household and settings are the round button with the signed-in person's initial at the top right (`.topbar__me`), help the "?" next to it (ADR 0025 addendum 2); both only on tab pages on phones (see "Top bar") |
 | Scan button | `.scan-btn` in `Layout/NavMenu.razor`, `css/scan-any.css` | the one way in to everything with a camera, a photo or the clipboard (ADR 0095): round glass, as high as the tab bar and to its right, at the foot of the rail from 48rem, above the bar with larger text or below 360 px; gives way to the recipe page's action dock and the opened search |
 | Action dock | `<RecipeSectionDock>` (its items come from the page's chrome, `RecipeChrome`), `.section-dock` (`__item`, `__cook`, `__list`, `__list--done`; `css/section-dock.css`) | the recipe page's three next steps on one floating glass pill (inset `--dock-lift`, height `--dock-h`), on every width: Kochen in ink, Einplanen opens the plan sheet (`<PlanRecipe>`), Liste submits the page's shopping form through the `form` attribute and turns into a green check once the recipe is on the list. On phones the tab bar slides away for it; on wide screens it floats right of the rail. The page gets bottom padding for it, so it never covers the last lines |
 | Page title | `.page-header`, `.page-title`, `.page-subtitle` | every main page, exactly one h1 |
@@ -384,14 +389,15 @@ Playwright with `forcedColors: 'active'` (`e2e/tests/forced-colors.spec.ts`).
 | Icon | `<Icon Name="…">` | Phosphor icons, see Icons; add new icons only there |
 | Progress | `progress.progress` with `value` and `max` | work with a known count (recipe 3 of 8); never as an indeterminate spinner |
 | Loading shape | `<LoadingShape Shape="recipe|rows|lines">` (`css/calm-loading.css`) | something is being made or read (import, reading a receipt or plate photo, looking up a product, writing our version): a placeholder in the shape of the result, breathing slowly (still with reduced motion), next to the waiting text in an `aria-live` region; photos on their way show the same calm fill and fade in once, never again in the same tab (`js/calm-loading.js`); a list being refreshed (`[data-results]`) keeps its old entries and dims until the new ones are there |
-| What's-new hint | `<NewsHint>`, `.news-hint` (`__badge`, `__close`) | only on the recipe list, when something is new since the last visit; a first visit gets no card |
+| What's-new hint | `<NewsHint>`, `.news-hint` (`__badge`, `__close`) | only on the start page, when something is new since the last visit; a first visit gets no card |
 | Tour | `data-tour="name"` on the target, steps in `News/Tours.cs`, `js/tour.js`, `.tour-spot`/`.tour-tip` | short guided walk through a feature, see below |
 | Guide steps | `.guide-steps`, `.guide-step` with `<GuideArt Name="…">` (css/guide.css) | setup guides (`/guide/share`, `/guide/timer`): numbered steps, each with a drawn phone detail; tap spot in the accent with a dashed ring; no screenshots, no third-party logos, no animation |
 | Kitchen card | `/eating-out`, `css/eating-out.css`: `.allergy-card` (`__title`, `__heading`, `__list`, `__traces`, `__thanks`, `__note`, `--full`), `js/allergy-card.js` | text for third parties (restaurant staff): calm surface, large type, high contrast; "Vollbild zeigen" fills the screen and keeps it awake; sentences from reviewed templates, never UI keys (ADR 0033) |
 | "More on this" line | `<ArticleLinks Topics=…>` (topics from `ArticleTopics`), `.articles-more` (css/articles.css): label plus short article titles as underlined links, each at least `--tap-min` high, wrapping like words, at most three | one quiet line linking background articles (ADR 0041): end of the verdict panel (`<RecipeArticles>`), ingredient check, a person's settings (after the form, never inside it: a tap would drop unsaved changes), kitchen card |
 | Article | `/knowledge/{id}`, `.back-link`, then `.article` with `__body` (paragraphs, lists, bold from `ArticleMarkup`), `__disclaimer`, `__sources` (numbered, small, muted, with the "reviewed" month) | sourced background text; reuse for travel packs, techniques and course paths |
 | Step list | `.steps-list` (css/course-paths.css): `ol` with a numbered accent circle per item, `__body` holding a `__why` line and the step's content (list rows, `<Notice>`), `.path-progress` (`--warn`) for quiet per-person lines | ordered "do this, then this" content in the article family: the cooking course path `/knowledge/course/{id}` ([features/course-paths.md](../features/course-paths.md)) |
-| Today card | `<TodayCard>`, `.today-card` (css/today-card.css), vote inside `<TodayVote>` (css/today-vote.css: `.vote`, `.vote__row`, `.vote__pick` with `aria-pressed`, `.vote__swap` icon link, `.vote__share` share row) | recipe list under "Today for": today's dishes, fresh-buying hints and the vote on tonight's dish ([features/dish-vote.md](../features/dish-vote.md)). Card variant on the soft `--color-accent-soft` surface: `btn--secondary` and chosen chips take `--color-surface` (chips with an accent outline), so they do not vanish into the card; reuse it for any control on a soft card |
+| Today card | `<TodayCard>`, `.today-card` (css/today-card.css), vote inside `<TodayVote>` (css/today-vote.css: `.vote`, `.vote__row`, `.vote__pick` with `aria-pressed`, `.vote__swap` icon link, `.vote__share` share row) | start page "Today" under "Today for": today's dishes, fresh-buying hints and the vote on tonight's dish ([features/dish-vote.md](../features/dish-vote.md)). Card variant on the soft `--color-accent-soft` surface: `btn--secondary` and chosen chips take `--color-surface` (chips with an accent outline), so they do not vanish into the card; reuse it for any control on a soft card |
+| Cookbook card | `<CookbookCard>`, `.cookbook-card` (css/filter-sheet.css): a `.row` on a slim paper card with book icon, the book's name and a chevron | top of the recipe list once there is a favourite, the way to the printed cookbook ([features/printed-cookbook.md](../features/printed-cookbook.md)) |
 | Questions | `.faq`, `details.faq__item` | short answers on „Hilfe und Feedback“ (`/help`) |
 | Roadmap board | `/roadmap`, `css/roadmap.css`: `.roadmap__col`, `.roadmap-item`, `.roadmap-tag` (`--wish`, `--you`, `--rework`) | glanceable status columns: one per segment on phones, side by side from 64rem; a title and one tag per row |
 
@@ -399,7 +405,7 @@ Playwright with `forcedColors: 'active'` (`e2e/tests/forced-colors.spec.ts`).
 
 ADR 0010. The sources are `Locales/changelog/de.md` (German, source of versions and keys), `CHANGELOG.md` (English) and `Locales/changelog/es.md`, plus one file per new entry in `changelog.d/` (ADR 0023; `tour: <id>` there links a tour).
 
-- **Hint:** subtle, once, only on the recipe list. Lists at most three new
+- **Hint:** subtle, once, only on the start page. Lists at most three new
   features by title, the rest as a number. „Zeigen“ ("Show me") walks through what is
   new (`Tours.NewsHref`, `?tour=a,n-1f2e3d&new=1`, at most six changes, new features
   first, grouped by page): a change with a tour adds its tour, one with a spot a single
@@ -565,7 +571,7 @@ content.
   (scroll-driven CSS, off with reduced motion). In `/design` under "Rezeptfoto".
 - **Built (49e, floating tab bar 2026-12-19):** two kinds of bottom bar tell where you are,
   both floating, fully round glass pills, inset from the sides and lifted off the bottom by
-  `--dock-lift` (room kept for it: `--tabbar-space`). On the five places it is the tab bar;
+  `--dock-lift` (room kept for it: `--tabbar-space`). On the four places it is the tab bar;
   on the recipe page the tab bar slides away and `.section-dock` rises in
   with the page's own places (`css/section-dock.css`).
 - **Prototype alignment (2026-12-19, the maintainer):** no logo row; on a page that opens with its

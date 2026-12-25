@@ -84,23 +84,23 @@ public sealed class ImportBackgroundTests
         await WaitForAsync(jobs, job.Id, ImportJobState.Running);
 
         // Loaded ahead, nobody sees it yet: the notice stays for the real view.
-        using var ahead = new HttpRequestMessage(HttpMethod.Get, new Uri("/", UriKind.Relative)) { Headers = { { "Purpose", "prefetch" } } };
+        using var ahead = new HttpRequestMessage(HttpMethod.Get, new Uri("/recipes", UriKind.Relative)) { Headers = { { "Purpose", "prefetch" } } };
         using var guess = await client.SendAsync(ahead);
         Assert.DoesNotContain("Wird im Hintergrund gelesen", await guess.Content.ReadAsStringAsync(), StringComparison.Ordinal);
 
-        var running = await client.GetStringAsync(new Uri("/", UriKind.Relative));
+        var running = await client.GetStringAsync(new Uri("/recipes", UriKind.Relative));
         Assert.Contains("Wird gelesen", running, StringComparison.Ordinal);
         Assert.Contains("data-autorefresh=\"3000\"", running, StringComparison.Ordinal);
         Assert.Contains("Wird im Hintergrund gelesen", running, StringComparison.Ordinal);
-        Assert.DoesNotContain("Wird im Hintergrund gelesen", await client.GetStringAsync(new Uri("/", UriKind.Relative)), StringComparison.Ordinal);
+        Assert.DoesNotContain("Wird im Hintergrund gelesen", await client.GetStringAsync(new Uri("/recipes", UriKind.Relative)), StringComparison.Ordinal);
 
         importer.Release(ImportOutcome.Success("ok"));
         await WaitForAsync(jobs, job.Id, ImportJobState.Succeeded);
-        var done = await client.GetStringAsync(new Uri("/", UriKind.Relative));
+        var done = await client.GetStringAsync(new Uri("/recipes", UriKind.Relative));
         Assert.Contains("Rezept ist da", done, StringComparison.Ordinal);
         Assert.DoesNotContain("data-autorefresh", done, StringComparison.Ordinal);
 
         using var looked = await client.GetAsync(new Uri($"/import/status/{job.Id}", UriKind.Relative));
-        Assert.DoesNotContain("Rezept ist da", await client.GetStringAsync(new Uri("/", UriKind.Relative)), StringComparison.Ordinal);
+        Assert.DoesNotContain("Rezept ist da", await client.GetStringAsync(new Uri("/recipes", UriKind.Relative)), StringComparison.Ordinal);
     }
 }

@@ -7,6 +7,7 @@ public class HelpHereTests
 {
     [Theory]
     [InlineData("/", "start,heute-fuer")]
+    [InlineData("/recipes", "start")]
     [InlineData("/week", "woche")]
     [InlineData("/eating-out/menu", "auswaerts")]
     [InlineData("/shopping?x=1", "einkauf")]
@@ -14,7 +15,7 @@ public class HelpHereTests
     [InlineData("/weekly", "")]
     [InlineData("week", "")]
     [InlineData(null, "")]
-    public void For_OffersTheToursThatStartOnThatPage(string? from, string expected) =>
+    public void For_OffersTheToursThatStartOnOrPassThatPage(string? from, string expected) =>
         Assert.Equal(expected, string.Join(',', HelpHere.For(from, _ => true).Select(t => t.Id)));
 
     [Fact]

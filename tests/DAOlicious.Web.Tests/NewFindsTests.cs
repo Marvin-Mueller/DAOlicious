@@ -81,8 +81,8 @@ public sealed class NewFindsTests
         await using var factory = new Factory(dir, [Find("web-1")]);
         using var client = factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
 
-        var page = await client.GetStringAsync(new Uri("/", UriKind.Relative));
-        using var answer = await client.PostFormAsync("/", NewFindEndpoints.ImportPath, [new("id", "web-1")]);
+        var page = await client.GetStringAsync(new Uri("/recipes", UriKind.Relative));
+        using var answer = await client.PostFormAsync("/recipes", NewFindEndpoints.ImportPath, [new("id", "web-1")]);
 
         Assert.Contains("data-testid=\"new-finds\"", page, StringComparison.Ordinal);
         Assert.Contains("Gericht web-1", page, StringComparison.Ordinal);
@@ -100,9 +100,9 @@ public sealed class NewFindsTests
         await using var factory = new Factory(dir, [Find("web-1")]);
         using var client = factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
 
-        using var answer = await client.PostFormAsync("/", NewFindEndpoints.ImportPath, [new("id", "https://example.org/other")]);
+        using var answer = await client.PostFormAsync("/recipes", NewFindEndpoints.ImportPath, [new("id", "https://example.org/other")]);
 
-        Assert.Equal("/", answer.Headers.Location?.OriginalString);
+        Assert.Equal("/recipes", answer.Headers.Location?.OriginalString);
         Assert.DoesNotContain(
             factory.Services.GetRequiredService<IImportJobScheduler>().Recent(10), j => j.Kind == ImportJobKind.Recipe);
     }
@@ -171,7 +171,7 @@ public sealed class NewFindsTests
         await using var factory = new Factory(dir, [Find("web-1")]);
         using var client = factory.CreateClient();
 
-        var page = await client.GetStringAsync(new Uri("/?q=suppe", UriKind.Relative));
+        var page = await client.GetStringAsync(new Uri("/recipes?q=suppe", UriKind.Relative));
 
         Assert.DoesNotContain("data-testid=\"new-finds\"", page, StringComparison.Ordinal);
     }

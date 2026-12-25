@@ -8,13 +8,13 @@
 ## 2026.12.19
 
 ### Verbessert
-- Die Rezeptsuche zeigt dir bei leerem Feld, was du zuletzt gesucht hast; ein Tipp sucht es wieder. Das bleibt auf diesem Gerät. <!-- spot:/ search -->
+- Die Rezeptsuche zeigt dir bei leerem Feld, was du zuletzt gesucht hast; ein Tipp sucht es wieder. Das bleibt auf diesem Gerät. <!-- spot:/recipes search -->
 - Hat das Gericht von heute ein Foto, beginnt die „Heute“-Karte jetzt damit, mit Mahlzeit, Zeit und Ampel auf einem Glasstreifen. <!-- spot:/ today-card -->
-- Die Rezeptliste beginnt jetzt mit der Suche und einem runden Filterknopf, darunter steht „Für“. „Zeigen: Passende · Alle“ findest du jetzt oben im Filter, und die „Heute“-Karte ist eine schlichte Papierkarte. <!-- spot:/ filter-sheet -->
-- Die Rezeptliste zeigt jetzt auch auf dem Handy Fotokarten, zwei nebeneinander, mit der Ampel auf dem Foto. Der Titel steht jetzt in einer Zeile mit „?“ und deinem Profilknopf, die Markierung in der Tab-Leiste gleitet beim Wechseln mit, und neben der geschrumpften Tab-Leiste sitzt ein runder Suchknopf. In der Personenliste stehst du zuoberst, mit einem Ring statt „Das bist du“. <!-- spot:/ -->
+- Die Rezeptliste beginnt jetzt mit der Suche und einem runden Filterknopf, darunter steht „Für“. „Zeigen: Passende · Alle“ findest du jetzt oben im Filter, und die „Heute“-Karte ist eine schlichte Papierkarte. <!-- spot:/recipes filter-sheet -->
+- Die Rezeptliste zeigt jetzt auch auf dem Handy Fotokarten, zwei nebeneinander, mit der Ampel auf dem Foto. Der Titel steht jetzt in einer Zeile mit „?“ und deinem Profilknopf, die Markierung in der Tab-Leiste gleitet beim Wechseln mit, und neben der geschrumpften Tab-Leiste sitzt ein runder Suchknopf. In der Personenliste stehst du zuoberst, mit einem Ring statt „Das bist du“. <!-- spot:/recipes -->
 - Beim Scrollen wandert der Titel in die obere Leiste, und auf langen Seiten schrumpft die Tab-Leiste zu einem runden Knopf; nach oben scrollen oder antippen öffnet sie wieder. Auf Tablet und Computer stehen die Bereiche jetzt in einer Glasleiste links. Das „?“ öffnet die Hilfe zur Seite, auf der du bist, mit „Zeig’s mir“ für ihren Rundgang, und die Hilfe lässt sich durchsuchen. <!-- spot:/shopping -->
 - In „Angepasst“ verschwinden weggelassene Zutaten jetzt einfach aus den Schritten, statt bei jeder Erwähnung „weglassen“ anzuzeigen; braucht ein Satz das Wort noch, ist es dezent durchgestrichen. Ein Rezept, bei dem drei oder mehr Zutaten ohne Ersatz wegfallen würden oder die Brühe einer Suppe, ist jetzt „Passt nicht“ und sagt, warum. <!-- spot:/recipe/* recipe-dock -->
-- Ruhiger: Knöpfe und gewählte Chips sind jetzt dunkel und hell statt grün, damit nur die Ampel laut ist. Die obere Leiste hat keine Fläche mehr, die Seite verläuft sanft darunter. Blätter schweben als Glas, und Glas-Bedienelemente leuchten unter dem Finger sanft auf. <!-- spot:/ import -->
+- Ruhiger: Knöpfe und gewählte Chips sind jetzt dunkel und hell statt grün, damit nur die Ampel laut ist. Die obere Leiste hat keine Fläche mehr, die Seite verläuft sanft darunter. Blätter schweben als Glas, und Glas-Bedienelemente leuchten unter dem Finger sanft auf. <!-- spot:/recipes import -->
 - Auf dem Handy schweben die Leisten unten jetzt als runde Glasleisten, und Glasknöpfe fangen an ihren Kanten Licht ein und federn beim Tippen leicht. <!-- spot:/recipe/* recipe-dock -->
 
 ## 2026.12.12
@@ -27,8 +27,8 @@
 - **Testergebnis in deine Einstellungen**: Am Ende eines Low-FODMAP-Tests schlägt das Tagebuch ein Ergebnis vor und du wählst: „Vertragen“, „Bis 125 g Milch“, „Wenig davon ist okay“, „Nicht vertragen“ oder „Später nochmal testen“. Deine Wahl landet direkt in den Einstellungen der Person, die Rezepte zählen sofort neu; „Rückgängig“ nimmt sie zurück, solange die Pause läuft. Die Liste der Gruppen zeigt danach das letzte Ergebnis. <!-- spot:/diary diary-phase -->
 
 ### Verbessert
-- Auch das Speichern eines geprüften Entwurfs läuft jetzt im Hintergrund: Du bist sofort zurück in der Rezeptliste, „Wird gespeichert …“ neben dem „+“ zeigt es, und ein kurzer Hinweis sagt, dass du weitermachen kannst. Für Rezepte aus den USA und Indien gibt es jetzt eine gemeinsame Auswahl „USA, Indien (Cup 240 ml)“. <!-- spot:/ import -->
-- Importieren hält dich nicht mehr auf einer Warteseite fest: Nach Link, Foto oder Text bist du zurück in der Rezeptliste, wo „Wird gelesen …“ neben dem „+“ den Import zeigt, bis er fertig ist. Dann steht dort „Rezept ist da“ oder was schiefging, und ein Gerät mit eingeschalteten Erinnerungen bekommt auch eine Mitteilung. <!-- spot:/ import -->
+- Auch das Speichern eines geprüften Entwurfs läuft jetzt im Hintergrund: Du bist sofort zurück in der Rezeptliste, „Wird gespeichert …“ neben dem „+“ zeigt es, und ein kurzer Hinweis sagt, dass du weitermachen kannst. Für Rezepte aus den USA und Indien gibt es jetzt eine gemeinsame Auswahl „USA, Indien (Cup 240 ml)“. <!-- spot:/recipes import -->
+- Importieren hält dich nicht mehr auf einer Warteseite fest: Nach Link, Foto oder Text bist du zurück in der Rezeptliste, wo „Wird gelesen …“ neben dem „+“ den Import zeigt, bis er fertig ist. Dann steht dort „Rezept ist da“ oder was schiefging, und ein Gerät mit eingeschalteten Erinnerungen bekommt auch eine Mitteilung. <!-- spot:/recipes import -->
 - Eigene Rezepte bekommen auch einen Link als Quelle, etwa den Instagram-Post, von dem deine Screenshots stammen: auf der Prüf- oder Bearbeitungsseite unter „Woher stammt es?“, neben dem Kochbuch. <!-- spot:/import -->
 - Hat ein übersetztes Rezept die falschen Maße angenommen (etwa ein indisches Rezept als britisches), wählst du auf der Prüfseite unter „Maße aus“ das richtige Land: Die Mengen werden aus den Originalzeilen neu umgerechnet. Der Knopf dort heißt jetzt einfach „Speichern“, und offene Entwürfe stehen in der Rezeptliste neben „+“. <!-- spot:/import import-drafts -->
 - Bei Histamin gibt es für Zitronen- und Limettensaft, der über Salat, Dip oder Gemüse kommt, jetzt Sumach als Ersatz: Das säuerliche Gewürz ist auf der Histaminliste gut verträglich. Der Hinweis sagt, dass Sumach zur Familie von Cashew und Pistazie gehört. <!-- spot:/recipe/* recipe-why -->
@@ -119,7 +119,7 @@
 
 ### Neu
 - **Wähle, was du nutzt**: Unter Einstellungen → Bereiche schaltest du Woche, Einkauf, Kosten, Auswärts, Tagebuch oder Nährwerte aus. Was du nicht nutzt, verschwindet aus den Tabs, der Rezeptseite und den Neuigkeiten; deine Einträge bleiben. Bewertung und Ersatz sind immer an. Neue Haushalte fragt die App beim ersten Start. <!-- spot:/profile/areas areas -->
-- **Fotoregale**: Oben in der Rezeptliste stehen jetzt große Fotokarten in ein paar Reihen zum Wischen (Passt heute, Schnell gemacht, Jetzt Saison, Zuletzt gekocht), mit Zeit und Ampel auf dem Foto, dazu die Kategorien als Fotokacheln; der Pfeil öffnet die ganze Liste mit diesem Filter. <!-- spot:/ shelves -->
+- **Fotoregale**: Oben in der Rezeptliste stehen jetzt große Fotokarten in ein paar Reihen zum Wischen (Passt heute, Schnell gemacht, Jetzt Saison, Zuletzt gekocht), mit Zeit und Ampel auf dem Foto, dazu die Kategorien als Fotokacheln; der Pfeil öffnet die ganze Liste mit diesem Filter. <!-- spot:/recipes shelves -->
 - **Gute Tage zählen auch**: Im Tagebuch trägt „Ohne Beschwerden“ unter einem Tag ihn als guten Tag ein. Ohne Beschwerden zählen Mahlzeiten jetzt nur an solchen Tagen oder an Tagen mit eingetragenen Beschwerden; Tage ohne beides gelten nicht mehr als gut, und die Hinweise sagen, wie viele Mahlzeiten deshalb nicht mitzählen. <!-- spot:/diary diary-hints -->
 - **Gekocht geht bei Pollen**: Bei einer Pollenallergie kannst du bei der Person unter den Allergien jetzt „Gekocht geht“ einschalten. Dann passt Apfelkuchen, ein Apfel im Müesli weiterhin nicht; gekocht ist eine Zutat nur, wenn jeder Schritt sie erhitzt. Sellerie, Karotte, Soja, Nüsse und Gewürze bleiben immer markiert, und „Warum?“ nennt die gekochten Zutaten. <!-- spot:/profile -->
 
@@ -127,11 +127,11 @@
 - Bei Histamin gibt es für Garam Masala jetzt eine selbst gemischte Würze aus Koriander, Kardamom, Zimt und Nelken als Ersatz, und für Noriblätter Gurkenstreifen zum Einrollen: Die Histaminliste führt alle diese Zutaten als gut verträglich, anders als Pfeffer, Kreuzkümmel und Nori. <!-- spot:/recipe/* recipe-why -->
 - **Ruhigere erste Bildschirme**: „Heute für“ ist jetzt eine Pille neben „Passende · Alle“ und in der Ampel eines Rezepts; ein Tipp öffnet alle Möglichkeiten, Gäste inklusive. Die Karte „Gut zu wissen“ steht nicht mehr über Liste und Rezept; „Kein medizinisches Versprechen“ bleibt unter „So bewerten wir“. <!-- tour:heute-fuer -->
 - Bei Histamin gibt es für Zitronen- und Limettensaft in Dressings und Marinaden jetzt Branntweinessig als Ersatz statt nur „Weglassen“: Er säuert ohne die Zitrusfrucht, die auf der Histaminliste als Liberator steht. <!-- spot:/recipe/* recipe-why -->
-- **Filter, die zeigen, was sie finden**: Im Filterblatt zeigt jede Wahl, wie viele Rezepte übrig bleiben, und der Knopf sagt „12 Rezepte anzeigen“; Reihenfolge und aktive Filter stehen direkt über der Liste, und die Suchzeile weicht beim Runterscrollen aus. <!-- spot:/ filter-sheet -->
+- **Filter, die zeigen, was sie finden**: Im Filterblatt zeigt jede Wahl, wie viele Rezepte übrig bleiben, und der Knopf sagt „12 Rezepte anzeigen“; Reihenfolge und aktive Filter stehen direkt über der Liste, und die Suchzeile weicht beim Runterscrollen aus. <!-- spot:/recipes filter-sheet -->
 - Im Kochmodus klappt das seitliche Wischen zum nächsten oder vorherigen Schritt jetzt zuverlässig auf dem iPhone, überall auf dem Bildschirm, und auf dem Laptop mit zwei Fingern auf dem Trackpad. <!-- spot:/recipe/* recipe-cook -->
 - Ohne Milch gibt es jetzt auch für Schmand und Crème fraîche in Saucen und im Gratin einen pflanzlichen Ersatz: Hafer- oder Soja-Kochcreme, wie schon beim Sauerrahm. <!-- spot:/recipe/* recipe-adapt -->
 - **Vertragen? am nächsten Morgen**: Am Morgen nach dem Auswärtsessen fragt die Heute-Karte nach jedem Gericht aus dem Restaurant, das noch keine Antwort hat. Ein Tipp beantwortet es, die Antwort steht dann auch beim Restaurant. <!-- spot:/ today-card -->
-- **Ruhigeres Laden**: Fotos blenden einmal ein und sind beim Zurückkommen einfach da, ein geänderter Filter lässt die bisherigen Rezepte stehen, bis die neuen da sind, und während ein Rezept importiert oder ein Foto gelesen wird, siehst du schon seine Umrisse statt eines laufenden Balkens. Eine Meldung mit „Rückgängig“ wartet, solange dein Finger darauf liegt. <!-- spot:/ filter-sheet -->
+- **Ruhigeres Laden**: Fotos blenden einmal ein und sind beim Zurückkommen einfach da, ein geänderter Filter lässt die bisherigen Rezepte stehen, bis die neuen da sind, und während ein Rezept importiert oder ein Foto gelesen wird, siehst du schon seine Umrisse statt eines laufenden Balkens. Eine Meldung mit „Rückgängig“ wartet, solange dein Finger darauf liegt. <!-- spot:/recipes filter-sheet -->
 - **Ruhigere Rezeptseite**: Teilen, deine Notiz, „Wie war’s?“, Drucken, das Original, Bearbeiten und Löschen findest du jetzt hinter „⋯“ oben rechts; auf der Seite bleiben Einkaufen, Planen und Kochen. <!-- spot:/recipe/* recipe-more -->
 - **Timer am Ring stellen**: Im Kochmodus öffnet eine Zeit im Schritt jetzt den großen Timer schon eingestellt: am Ring ziehen ändert sie, er zeigt, wann er endet („endet um 12:28“), dann starten. Die Uhr oben stellt einen Timer, den der Schritt nicht nennt. <!-- spot:/recipe/* recipe-cook -->
 - **Sprungleiste auf der Rezeptseite**: Auf dem Handy macht die Tab-Leiste bei einem Rezept Platz für eine schwebende Leiste mit Bewertung, Zutaten, Schritten und Kochen. Ein Tipp bringt dich direkt hin, und die Leiste zeigt, wo du gerade bist. Zurück in der Rezeptliste ist die Tab-Leiste wieder da. <!-- spot:/recipe/* recipe-dock -->
@@ -142,11 +142,11 @@
 - **Gekocht statt roh**: Geht bei deiner Pollenallergie Gekochtes, schlägt ein Rezept mit rohem Apfel, Birne, Kirschen oder Steinobst jetzt als Ersatz vor, sie kurz zu dünsten. <!-- spot:/recipe/* recipe-why -->
 - Weniger Zeilen „nicht in unseren Listen“: Salsiz, geräuchertes Rippli, Miso, Paneer, Weichkäse, Kumquats, Orangeat und Zitronat, Nori, Wasabi, Garam Masala, Kresse, Koriander- und Fenchelsamen, Kardamomkapseln, Nelken sowie Birnen- und Rüeblisaft übernehmen die Einstufung des passenden Eintrags der Histaminliste, Fleur de Sel gilt als geprüft, Zitronengras, Safran, Kapern und Passionsfrucht als auf Allergene geprüft. Salsiz, Rippli, Miso, Nori und Garam Masala sind deshalb jetzt bei Histamin markiert. <!-- spot:/recipe/* recipe-why -->
 - **Als unsere Fassung behalten**: Mit Ersatz gekocht? Auf dem letzten Schritt im Kochmodus öffnet „Mit Ersatz als unsere Fassung behalten“ die Bearbeitung, der Ersatz von heute steht schon drin. <!-- spot:/recipe/* recipe-cook -->
-- **Seiten, die mitgehen**: Ein Rezept gleitet beim Öffnen von rechts herein und beim Zurückgehen wieder hinaus, der Kochmodus steigt von unten auf. Blätter und den Kochmodus schliesst du, indem du sie nach unten ziehst. Mit „Bewegung reduzieren“ auf dem Handy wechseln die Seiten wie bisher sofort. <!-- spot:/ verdict -->
+- **Seiten, die mitgehen**: Ein Rezept gleitet beim Öffnen von rechts herein und beim Zurückgehen wieder hinaus, der Kochmodus steigt von unten auf. Blätter und den Kochmodus schliesst du, indem du sie nach unten ziehst. Mit „Bewegung reduzieren“ auf dem Handy wechseln die Seiten wie bisher sofort. <!-- spot:/recipes verdict -->
 - Unter „Warum?“ zeigen jetzt auch Fischsauce, Sauerkraut, Kimchi, Harzer und anderer Sauermilchkäse, Joghurt, Sekt und Portwein oder Sherry gemessene Histaminwerte, aus den europäischen Daten der EFSA. Die Ampel richtet sich weiterhin nach der SIGHI-Liste. <!-- spot:/recipe/* recipe-why -->
 - **Glas-Leisten**: Die obere Leiste und die Tab-Leiste sind jetzt durchscheinend, die Seite läuft sichtbar darunter weiter; der aktive Tab liegt auf einer weichen Pille. Zurück geht es auf jeder Detailseite mit einem runden Knopf oben links. <!-- spot:/recipe/* -->
 - **Mengen in einer Spalte**: Auf der Rezeptseite und im Kochmodus stehen die Mengen jetzt rechtsbündig in einer eigenen Spalte, so beginnen die Zutaten an einer Kante und lassen sich schnell überfliegen. <!-- spot:/recipe/* ingredients -->
-- **Scharf in der Liste**: Isst bei „Heute für“ jemand mit, der es mild mag, steht bei Rezepten mit einer scharfen Zutat schon in der Rezeptliste „Scharf für …“, nicht erst auf der Rezeptseite. Die Ampel bleibt gleich. <!-- spot:/ verdict -->
+- **Scharf in der Liste**: Isst bei „Heute für“ jemand mit, der es mild mag, steht bei Rezepten mit einer scharfen Zutat schon in der Rezeptliste „Scharf für …“, nicht erst auf der Rezeptseite. Die Ampel bleibt gleich. <!-- spot:/recipes verdict -->
 - Unter „Warum?“ zeigen Käse, Salami, Rohschinken, Fisch, Wein, Bier, Spinat, Auberginen und Tomaten jetzt, was Studien gemessen haben: typischen und höchsten Histamingehalt pro Portion. Die Ampel richtet sich weiterhin nach der SIGHI-Liste; die Zahlen erklären sie nur. <!-- spot:/recipe/* recipe-why -->
 - Milchersatz und FODMAP: Sojadrink und Sojajoghurt gelten jetzt wie Sojamilch als möglicherweise reich an GOS, und für Joghurt gibt es zusätzlich Kokosjoghurt (natur), so bekommt ein Low-FODMAP- oder sojafreies Profil einen passenden Ersatz. <!-- spot:/recipe/* recipe-why -->
 
@@ -194,7 +194,7 @@
 
 ### Verbessert
 - Viel mehr Zutaten haben jetzt eine Histamin-Einstufung: Pfeffer, Muskatnuss, Zimt, Kreuzkümmel, Ingwer, Vanille, Senf, Backpulver, Stärke, viele Fleischsorten, Früchte und Gemüse sowie die gängigen Zusatzstoffe. Die Einstufungen folgen der aktuellen SIGHI-Liste (2024), die einige Lebensmittel anders bewertet als bisher: Knoblauch gilt jetzt als unsicher, Pilze als zu meiden, Hefe als gut verträglich. Zutaten, die die Liste nicht einstuft, etwa rosa Pfeffer oder Zitronengras, zeigen weiterhin, dass keine Einstufung bekannt ist. <!-- spot:/recipe/* recipe-why -->
-- Ein Rezept mit einer Zutat, zu der wir keine Daten haben, heißt nicht mehr „Passt“: Es steht gelb auf „Ungeprüft“ und nennt die Zutat, etwa „Pfeffer: keine Daten“. „Mit Anpassung“ bleibt für Rezepte, bei denen du wirklich etwas ersetzt oder weglässt. <!-- spot:/ verdict -->
+- Ein Rezept mit einer Zutat, zu der wir keine Daten haben, heißt nicht mehr „Passt“: Es steht gelb auf „Ungeprüft“ und nennt die Zutat, etwa „Pfeffer: keine Daten“. „Mit Anpassung“ bleibt für Rezepte, bei denen du wirklich etwas ersetzt oder weglässt. <!-- spot:/recipes verdict -->
 - Nennt der Titel eines Rezepts das Fleisch, etwa „Hähnchen-Curry“ oder „Rindsgulasch“, zählt ein einfaches „Brustfilet“ oder „Hackfleisch“ in den Zutaten jetzt als dieses Fleisch. Schweinefleisch, rotes Fleisch (Alpha-Gal) und Ernährungsformen müssen dort nicht mehr raten. Gemischtes Hackfleisch zählt immer als rotes Fleisch. <!-- spot:/recipe/* recipe-why -->
 - Bei Nickel oder Salicylaten gibt es jetzt für mehr Zutaten einen Ersatz: hell statt Vollkorn, weisse Schokolade, Reisdrink, Reisnudeln, Kokos-Aminos statt Sojasauce, geschälte Birne statt Beeren und Brühe statt Wein. Diese Listen sind unsicherer als die Histaminliste, und jeder Hinweis sagt das. <!-- spot:/recipe/* recipe-why -->
 - Kerne statt Nüsse obendrauf: Werden gehackte Nüsse oder Erdnüsse über Salat, Bowl oder Dessert gestreut, schlägt das Rezept bei Nuss- oder Erdnussallergie jetzt geröstete Kürbiskerne vor. Kürbiskernmus kommt als zweiter Ersatz für Erdnussbutter und Tahin dazu; wer Sonnenblumenkernmus bei sich unter „Verträgt nicht“ einträgt, bekommt das Kürbiskernmus. Wo die Nuss das Gericht selbst ist, passt das Rezept weiterhin nicht. <!-- spot:/recipe/* recipe-why -->
@@ -291,11 +291,11 @@
 - **So geht’s im Kochmodus**: Braucht ein Schritt eine Küchentechnik wie Anschwitzen, Pochieren oder Nudeln al dente kochen, zeigt er jetzt „So geht’s: …“. Ein Tipp öffnet eine kurze Anleitung direkt im Schritt, deine Timer laufen weiter. Alle Anleitungen stehen auch in der Hilfe unter „Küchentechniken“. <!-- spot:/recipe/* recipe-cook -->
 - **Kassenzettel als Foto oder PDF**: Bei „Preise vom Kassenzettel“ kannst du jetzt das PDF aus der App deines Ladens wählen oder den Papierzettel fotografieren, statt den Text einzufügen. Ein PDF wird direkt gelesen, ein Foto mit Claude; du prüfst die Preise im gleichen Formular wie bisher, und die Datei wird nach dem Lesen gelöscht. <!-- spot:/shopping/receipt receipt-file -->
 - **Was im Tiefkühler ist**: Nach dem Vorkochen legt ein Tipp im Wochenplan die Portionen für den Tiefkühler unter „Zu Hause“ ab, mit dem Tag, an dem sie eingefroren wurden. Wenn du einem Tag ein Gericht gibst, stehen Gerichte aus dem Tiefkühler zuoberst; aus dem Tiefkühler geplant wird nichts gekocht oder eingekauft, und „Herausgenommen“ am Vorabend nimmt die Portionen wieder heraus. <!-- spot:/week plan-freezer -->
-- **Rezept aus dem, was noch da ist**: Braucht kein Rezept, was du unter „Ich habe noch“ eingetippt hast, bietet die Liste „Rezept daraus entwerfen“ an. Die KI schreibt einen Entwurf für alle am Tisch; du prüfst und korrigierst ihn, und beim Speichern wird er bewertet wie jedes Rezept. Das Rezept sagt danach, dass es von der KI entworfen und von dir geprüft ist. Nur mit Claude-Schlüssel, höchstens fünf Entwürfe am Tag. <!-- spot:/ filter-sheet -->
+- **Rezept aus dem, was noch da ist**: Braucht kein Rezept, was du unter „Ich habe noch“ eingetippt hast, bietet die Liste „Rezept daraus entwerfen“ an. Die KI schreibt einen Entwurf für alle am Tisch; du prüfst und korrigierst ihn, und beim Speichern wird er bewertet wie jedes Rezept. Das Rezept sagt danach, dass es von der KI entworfen und von dir geprüft ist. Nur mit Claude-Schlüssel, höchstens fünf Entwürfe am Tag. <!-- spot:/recipes filter-sheet -->
 - **Fragen fürs Personal**: Tippst du auf einer fotografierten Speisekarte ein Gericht an, siehst du die passenden Fragen in der Sprache der Karte, zum Zeigen: etwa „Si può preparare senza pomodoro?“ mit den Worten der Karte, oder ob Butter oder Parmesan drin ist. <!-- spot:/eating-out/menu menu-dishes -->
 - **Sterne pro Person**: Auf der Rezeptseite und am Ende des Kochmodus fragt „Wie war’s?“ jetzt neben „Vertragen?“ nach ein bis fünf Sternen, und die Sortierung „Meiste Sterne“ holt nach oben, was allen am Tisch geschmeckt hat. Die Ampel bleibt gleich. <!-- spot:/recipe/* recipe-stars -->
 - **Vorkochen**: Im Wochenplan wählst du unter einem Gericht mit „Vorkochen“ die Tage, an denen es das nochmal gibt, und wie viele Portionen in den Tiefkühler kommen. Der Kochtag sagt, wie viel du kochst, die anderen Tage kaufen nichts ein, und „Woche auf die Einkaufsliste“ kauft alles einmal. Das ersetzt „Als Reste planen“: Morgen ist einer der Tage im Blatt. <!-- spot:/week plan-meal-prep -->
-- **Ich habe noch**: Im Filter der Rezeptliste tippst du ein, was weg muss, zum Beispiel Reis und Knoblauch. Die Liste zeigt die Rezepte, die es brauchen, zuerst die, die am meisten davon verwenden und denen am wenigsten fehlt, und jedes sagt, was du hast und was fehlt. Die Ampel bleibt, wie sie ist. <!-- spot:/ filter-sheet -->
+- **Ich habe noch**: Im Filter der Rezeptliste tippst du ein, was weg muss, zum Beispiel Reis und Knoblauch. Die Liste zeigt die Rezepte, die es brauchen, zuerst die, die am meisten davon verwenden und denen am wenigsten fehlt, und jedes sagt, was du hast und was fehlt. Die Ampel bleibt, wie sie ist. <!-- spot:/recipes filter-sheet -->
 - **Pinienkerne**: Eine Person kann jetzt Pinienkerne für sich meiden, unter „Alle“ in der Gruppe „Sonstiges“. Sie sind Samen, keine Nüsse, darum deckt „Nüsse“ sie nicht ab; Pesto gilt als „Etikett prüfen“, und Sonnenblumenkerne werden als Ersatz vorgeschlagen. <!-- spot:/profile -->
 - **Speisekarte fotografieren**: Unter „Auswärts essen“ → „Speisekarte“ fotografierst du die Karte im Restaurant, prüfst die gelesenen Gerichte und siehst für „Heute für“, welche eher nicht gehen und wonach du fragen solltest, auch was Küchen oft dazugeben (Bouillon, Butter, Käse). Eine Karte verrät wenig, darum gilt kein Gericht einfach als passend. Braucht den Lesedienst wie der Foto-Import. <!-- spot:/eating-out eat-tabs -->
 - **Gericht verschieben**: Im Wochenplan verschieben die Pfeile neben einem Gericht es auf einen anderen Tag oder eine andere Mahlzeit. Die Leute am Tisch bleiben gleich, und was am Kochtag frisch gekauft wird, zieht auf der Einkaufsliste mit. <!-- spot:/week plan-move -->
@@ -310,7 +310,7 @@
 - **Mit der Stimme kochen**: Im Kochmodus aufs Mikrofon tippen und „weiter“, „zurück“, „vorlesen“ oder „Timer starten“ sagen; Schritte lassen sich auch vorlesen. Erkannt wird nur auf dem Gerät (heute Chrome und Edge), nichts, was du sagst, verlässt es. <!-- spot:/recipe/* recipe-cook -->
 - **Nährwerte als Tabelle**: Im Bericht fürs Arztgespräch laden „Pro Mahlzeit“ und „Pro Tag“ die Nährwerte des gewählten Zeitraums als CSV-Datei für Tabellen und andere Tracking-Apps herunter. <!-- spot:/diary/report diary-export -->
 - **Scannen und abhaken**: Prüfst du ein Produkt, das auf deiner Einkaufsliste steht, bietet die Antwort an, die Zeile abzuhaken, und „Als unser Produkt merken“ behält es für diesen Eintrag. <!-- spot:/shopping shop-scan -->
-- **Saison im Filter und in der Woche**: Im Filter gibt es „In Saison“ für Rezepte, deren Hauptzutaten diesen Monat frisch aus der Schweiz kommen, und „Woche füllen“ nimmt solche zuerst, wenn sie sonst gleich gut passen. <!-- spot:/ filter-sheet -->
+- **Saison im Filter und in der Woche**: Im Filter gibt es „In Saison“ für Rezepte, deren Hauptzutaten diesen Monat frisch aus der Schweiz kommen, und „Woche füllen“ nimmt solche zuerst, wenn sie sonst gleich gut passen. <!-- spot:/recipes filter-sheet -->
 - **Low FODMAP Schritt für Schritt**: Im Tagebuch startet „Auslassdiät begleiten“ jetzt auch Low FODMAP: alle sechs Gruppen meiden, dann eine Gruppe nach der anderen mit deinen Mahlzeiten testen, und „Vertragen“ nimmt die Gruppe aus deinen Einstellungen. <!-- spot:/diary diary-phase -->
 - **Saison**: Ein kleines Blatt zeigt Rezepte, deren Hauptzutaten diesen Monat frisch aus der Schweiz kommen, in der Rezeptliste und auf der Rezeptseite neben der Zutat. An der Ampel ändert es nie etwas; woher die Monate kommen, steht in der Hilfe. <!-- spot:/recipe/* ingredients -->
 - **Deine eigene Menge pro Zutat**: Zeigt dein Tagebuch mindestens fünf Mahlzeiten mit zum Beispiel Crème fraîche und bekannter Menge pro Portion, und nie Beschwerden danach, bieten die Hinweise an, sie bis zur mittleren Menge, die du gegessen hast, als okay zu zählen. „Ja“ trägt sie mit dieser Menge unter „Eigene Erfahrung“ ein („crème fraîche · bis 75 g“); Rezepte mit mehr davon oder unbekannter Menge zählen weiter. <!-- spot:/diary diary-hints -->
@@ -401,7 +401,7 @@
 - **Ess- und Symptom-Tagebuch**: Unter Einstellungen → Gesundheit (oder über den Kurzbefehl am App-Symbol) hält das „Tagebuch“ fest, was du gegessen hast und wie es dir ging, nach Tagen: ein Rezept aus der Sammlung oder frei getippt, und Beschwerden mit ihrer Stärke. Auch die Antworten bei „Vertragen?“ erscheinen dort. Dein Tagebuch siehst nur du. Es gibt Hinweise für dich und fürs Arztgespräch, nie eine Diagnose. <!-- spot:/diary diary-add -->
 - **Was hast du nicht vertragen?**: Steckt eine Zutat in mehreren Rezepten, die jemand nicht vertragen hat, zeigt die Seite der Person unter Einstellungen das an („in 2 von 3 Rezepten“), und ein Tipp merkt sie unter „Verträgt nicht“. <!-- spot:/profile people-list -->
 - **Euer eigener Laufweg**: Wenn du gewählt hast, wo du einkaufst, kannst du beim Markt unter „Laufweg“ die Abteilungen nach oben oder unten schieben, bis sie zu eurem Weg durch diesen Laden passen. Die Einkaufsliste folgt ihm, wann immer ihr dort einkauft, für alle im Haushalt. <!-- spot:/shopping -->
-- **Zutat prüfen**: Tipp eine Zutat in die Rezeptsuche, zum Beispiel „Sahne“, und über den Rezepten steht, was sie für jede Person von „Heute für“ bedeutet: passt, welcher Ersatz hilft oder dass es keinen gibt, mit dem Grund. <!-- spot:/ search -->
+- **Zutat prüfen**: Tipp eine Zutat in die Rezeptsuche, zum Beispiel „Sahne“, und über den Rezepten steht, was sie für jede Person von „Heute für“ bedeutet: passt, welcher Ersatz hilft oder dass es keinen gibt, mit dem Grund. <!-- spot:/recipes search -->
 - **Alles herunterladen**: Auf der Seite „Datenschutz“ speichert „Alles herunterladen“ Personen, Gruppen, Einkaufsliste, Wochenplan, Märkte, Notizen und alle Rezepte als eine ZIP-Datei, für deine Unterlagen oder zum Mitnehmen. <!-- spot:/privacy -->
 - **Einkaufsliste nach Abteilung**: Auf der Einkaufsliste steht, was du noch brauchst, jetzt in der Reihenfolge, in der du durch den Laden gehst: Obst und Gemüse, Brot, Fleisch und Fisch, Milchprodukte und so weiter, jeweils mit kurzer Überschrift. Ein Ersatz steht dort, wo du ihn findest (Hafersahne im Kühlregal, nicht bei der Sahne). Eigene Einträge und was schon vor dem Update auf der Liste war, stehen unter „Weiteres“. <!-- spot:/shopping -->
 - **Aus „nicht vertragen“ lernen**: Antwortet jemand bei „Vertragen?“ auf einem grünen oder gelben Rezept mit „Nein“, zeigt die Rezeptseite jetzt dessen Zutaten mit Histamin oder Laktose und fragt, woran es gelegen haben könnte. Antippen und „Im Profil merken“ trägt sie bei der Person unter „Verträgt nicht“ ein, ab dann zählen sie für die Ampel. <!-- spot:/recipe/* -->
@@ -444,14 +444,14 @@
 - **Vertragen? in der Liste**: In der Rezeptliste siehst du bei jedem Rezept, wer von
   „Heute für“ es vertragen hat (Name mit Häkchen) und wer nicht (mit Kreuz). Im Filter
   zeigt „Von allen vertragen“ nur noch Rezepte, die alle am Tisch schon gegessen und
-  vertragen haben. <!-- spot:/ -->
+  vertragen haben. <!-- spot:/recipes -->
 - **Mengen für deinen Tisch**: Rezeptseite und Einkaufsliste rechnen die Mengen jetzt für
   alle unter „Heute für“ um, Gäste inklusive: Die zählst du mit + und − dazu, ganz ohne
   Person. Steht im Rezept keine Portionenzahl, gibst du sie einmal auf der Rezeptseite an.
   Personen außerhalb des Haushalts warten jetzt unter „Weitere“. <!-- tour:heute-fuer -->
 - **Geschmack in der Liste**: In der Rezeptliste steht unter einem Rezept leise, wer am
   Tisch etwas darin nicht mag („Robin mag Oliven nicht“). Der neue Filter „Schmeckt allen“
-  zeigt nur Rezepte ohne solche Zutaten. Die Ampel bleibt gleich. <!-- spot:/ -->
+  zeigt nur Rezepte ohne solche Zutaten. Die Ampel bleibt gleich. <!-- spot:/recipes -->
 - **Märkte auf der Karte**: Unter „Einkaufsliste“ → „Märkte wählen“ zeigt eine Karte die
   Märkte. Verschiebe sie irgendwohin, tippe auf „In diesem Bereich suchen“ und markiere einen
   Markt direkt an seiner Nadel. Auch Kaufland, Penny, Netto, Norma, Globus, Manor, Landi und
@@ -518,16 +518,16 @@
 - **Feedback**: Unter „Einstellungen“ → „Feedback“ meldest du Fehler oder Ideen direkt aus
   der App. Sie landen automatisch in der Aufgabenliste der Entwicklung. <!-- spot:/profile -->
 - **Rezepte suchen**: Über der Liste findest du Rezepte nach Titel oder Zutat, schon beim
-  Tippen und auch mit Tippfehlern („kartofel“ findet das Kartoffelgratin). <!-- spot:/ filter-sheet -->
+  Tippen und auch mit Tippfehlern („kartofel“ findet das Kartoffelgratin). <!-- spot:/recipes filter-sheet -->
 - **Filter und Sortierung**: Unter „Filter“ zeigst du nur Rezepte bis 30 oder 60 Minuten
   oder deine Favoriten und sortierst nach Passendste, A bis Z oder Schnellste. Aktive Filter
-  stehen unter der Suche und verschwinden mit einem Tipp. Jede Zeile zeigt die Gesamtzeit. <!-- spot:/ filter-sheet -->
+  stehen unter der Suche und verschwinden mit einem Tipp. Jede Zeile zeigt die Gesamtzeit. <!-- spot:/recipes filter-sheet -->
 - **Favoriten**: Auf der Rezeptseite markierst du ein Rezept mit dem Herz. In der Liste
   steht es dann mit Herz, und der Filter „Favoriten“ zeigt nur diese. <!-- spot:/recipe/* -->
 - **Kategorien**: Beim Import schlägt die App Kategorien wie Suppe, Hauptgericht oder
   Dessert vor. Auf der Rezeptseite änderst du sie und fügst eigene hinzu. Ein Tipp auf eine
   Kategorie zeigt alle Rezepte darin; unter „Filter“ wählst du sie auch und sortierst nach
-  „Neueste zuerst“. <!-- spot:/ -->
+  „Neueste zuerst“. <!-- spot:/recipes -->
 - **Eigene Notiz**: Unter der Zubereitung hältst du fest, was du geändert hast oder beim
   nächsten Mal anders machst. Die Suche findet auch Wörter aus der Notiz. <!-- spot:/recipe/* -->
 - **Eigene Fotos und Videos**: Auf der Rezeptseite fügst du unter „Fotos und Videos“ eigene
@@ -539,7 +539,7 @@
   Zutaten, Schritte und Zeiten. Danach wird das Rezept neu bewertet; „Neu bewerten“ von der
   Quelle überschreibt deine Änderungen nicht mehr. <!-- spot:/recipe/* -->
 - **Nach Ernährung filtern**: Unter „Filter“ → „Ernährung“ zeigst du nur pescetarische,
-  vegetarische oder vegane Rezepte, so wie sie geschrieben sind. <!-- spot:/ filter-sheet -->
+  vegetarische oder vegane Rezepte, so wie sie geschrieben sind. <!-- spot:/recipes filter-sheet -->
 - **Rezepte aus Foto, PDF oder Text**: Unter „Importieren“ → „Foto oder PDF“
   fotografierst du ein Kochbuch, einen Zettel oder eine Handschrift; die App liest das
   Rezept aus. Du prüfst und korrigierst Titel, Zutaten und Schritte, dann wird es bewertet. <!-- spot:/import -->
@@ -554,7 +554,7 @@
   beim Import übersetzt, bestehende mit dem nächsten Update. <!-- spot:/profile -->
 - **Rezepte von fast jeder Seite**: Unter „Importieren“ nimmt die App jetzt Links von
   Chefkoch und den meisten anderen Rezeptseiten an. Findet sie auf einer Seite kein
-  Rezept, sagt sie es. <!-- spot:/ import -->
+  Rezept, sagt sie es. <!-- spot:/recipes import -->
 - **Als App installieren**: Im Browser „Zum Startbildschirm hinzufügen“ legt DAOlicious mit
   eigenem Symbol aufs Handy und öffnet es ohne Browserleiste. <!-- spot:/ -->
 - **Neuigkeiten**: Nach einem Update zeigt die Rezeptliste kurz, was neu ist; unter
@@ -592,7 +592,7 @@
 - Unter „Einstellungen“ gehören Personen, Haushalt und Zugang jetzt zusammen: Der Haushalt steht oben, alle anderen unter „Weitere Leute“, und auf der Seite jeder Person findest du, was sie isst, den Schalter „Gehört zum Haushalt“ und ihren Zugang. Einladen kannst du direkt auf ihrer Seite, deine Passkeys und „Abmelden“ sind auf deiner eigenen. <!-- spot:/profile people-list -->
 - Vegane Gratins und Aufläufe sind nicht mehr rot: Rahm oder Sahne im Ofen bekommt jetzt Hafer- oder Soja-Kochcreme als Ersatz, wie schon in Saucen. <!-- spot:/recipe/* -->
 - Auf der Einkaufsliste steht der Markt vom letzten Einkauf jetzt zuerst unter den offenen und zeigt „Wieder hier einkaufen“, so beginnt der nächste Einkauf mit einem Tipp. <!-- spot:/shopping -->
-- Die Rezeptliste öffnet schneller, auch mit vielen Rezepten: Sie wird einmal gelesen und bleibt bereit, bis sich etwas ändert. <!-- spot:/ filter-sheet -->
+- Die Rezeptliste öffnet schneller, auch mit vielen Rezepten: Sie wird einmal gelesen und bleibt bereit, bis sich etwas ändert. <!-- spot:/recipes filter-sheet -->
 - **Worauf du beim Einkaufen achtest**: Viele Ersatzzutaten haben jetzt einen kurzen Einkaufstipp, zum Beispiel „in der Dose, mindestens 15 % Fett“ bei Kokosmilch. Du siehst ihn auf der Einkaufsliste unter der getauschten Zutat und auf der Rezeptseite unter dem Ersatz. <!-- spot:/shopping -->
 - „Woche füllen“ sorgt jetzt für Abwechslung: Es plant dieselbe Hauptzutat nicht an zwei Abenden hintereinander (kein Hähnchen nach Hähnchen), solange andere grüne Rezepte frei sind. <!-- spot:/week plan-fill -->
 - Abgehakte Zutaten nimmst du jetzt zwischen Rezeptseite und Kochmodus mit, und im Kochmodus hakst du sie auch in jedem Schritt unter „Dafür brauchst du“ ab. <!-- spot:/recipe/* ingredients -->

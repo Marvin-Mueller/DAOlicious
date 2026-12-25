@@ -7,7 +7,7 @@ const sheet = (page: Page) => page.locator('#add-recipe');
 const linkField = (page: Page) => sheet(page).locator('#recipe-url');
 
 async function openSheet(page: Page): Promise<void> {
-  await page.goto('/');
+  await page.goto('/recipes');
   await page.getByRole('button', { name: 'Rezept hinzufügen' }).first().click();
   await expect(sheet(page)).toBeVisible();
 }

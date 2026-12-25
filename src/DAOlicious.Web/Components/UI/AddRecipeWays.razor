@@ -174,7 +174,7 @@
 
             var draftId = await Drafts.CreateAsync([], text: null, url, CancellationToken.None);
             _ = Jobs.RunInBackground(Jobs.EnqueueExtractDraft(draftId));
-            Nav.NavigateTo("/");
+            Nav.NavigateTo(DAOlicious.Web.Recipes.RecipeListView.Page);
             return;
         }
 
@@ -190,7 +190,7 @@
         // Queue the import and go back to the list: it shows the import until it is done, so the
         // person can go on meanwhile; the slow part runs in the background.
         _ = Jobs.RunInBackground(Jobs.EnqueueRecipe(url));
-        Nav.NavigateTo("/");
+        Nav.NavigateTo(DAOlicious.Web.Recipes.RecipeListView.Page);
     }
 
     private Task RefuseAsync(TextRef reason)

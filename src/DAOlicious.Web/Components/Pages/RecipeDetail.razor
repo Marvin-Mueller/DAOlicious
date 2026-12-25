@@ -16,15 +16,15 @@
 
 @if (_loadError)
 {
-    <a href="/" class="back-link"><Icon Name="chevron-left" />@T["Nav.Recipes"]</a>
+    <a href="/recipes" class="back-link"><Icon Name="chevron-left" />@T["Nav.Recipes"]</a>
     <EmptyState Title="@T["Recipe.LoadError"]" Error="true">
         <ChildContent><p>@T["Common.TryLater"]</p></ChildContent>
-        <Actions><a href="/" class="btn btn--secondary">@T["Common.ToRecipes"]</a></Actions>
+        <Actions><a href="/recipes" class="btn btn--secondary">@T["Common.ToRecipes"]</a></Actions>
     </EmptyState>
 }
 else if (_recipe is null)
 {
-    <a href="/" class="back-link"><Icon Name="chevron-left" />@T["Nav.Recipes"]</a>
+    <a href="/recipes" class="back-link"><Icon Name="chevron-left" />@T["Nav.Recipes"]</a>
     <RecipeNotFound />
 }
 else
@@ -53,7 +53,7 @@ else
         @* Photo first: no app bar on the recipe page; back, save and "⋯"
            float on the photo as round glass buttons (css/recipe-hero.css). *@
         <div class="recipe__bar">
-            <a href="/" class="back-link"><Icon Name="chevron-left" />@T["Nav.Recipes"]</a>
+            <a href="/recipes" class="back-link"><Icon Name="chevron-left" />@T["Nav.Recipes"]</a>
             @* The compact title once the large one has scrolled away (phones, css/recipe-hero.css). *@
             <span class="recipe__bar-title" aria-hidden="true">@chrome.Title</span>
         <div class="recipe__tools">

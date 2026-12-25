@@ -36,7 +36,7 @@ public sealed class RecipeDietFilterTests
     {
         var view = new RecipeListView(Diet: Diet.Vegan);
 
-        Assert.Equal("/?diet=vegan", view.Url());
+        Assert.Equal("/recipes?diet=vegan", view.Url());
         Assert.Equal(1, view.FilterCount);
         Assert.Null(view.WithoutFilters().Diet);
     }
@@ -53,7 +53,7 @@ public sealed class RecipeDietFilterPageTests : IDisposable
     [Fact]
     public async Task DietFilter_ExplainsMissingOlderRecipes()
     {
-        var page = await _host.Client.GetStringAsync(new Uri("/?diet=vegetarisch", UriKind.Relative));
+        var page = await _host.Client.GetStringAsync(new Uri("/recipes?diet=vegetarisch", UriKind.Relative));
 
         Assert.Contains("2 ältere Rezepte ohne Angaben zur Ernährung", page, StringComparison.Ordinal);
         Assert.DoesNotContain("href=\"/recipe/gratin\"", page, StringComparison.Ordinal);

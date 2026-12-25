@@ -1,26 +1,24 @@
 @using DAOlicious.Web.Household
 @using DAOlicious.Web.Import
+@using DAOlicious.Web.Recipes
 @inject NavigationManager Nav
 @inject FeatureAreaStore Areas
 
-@* Places, not actions (importing is the "+" on the recipe list), at most five. One nav for
+@* Places, not actions (importing is the "+" on the recipe list), four of them. One nav for
    every width (ADR 0085): a floating glass tab bar on phones (thumb reach) that shrinks to one
    round button while scrolling down (js/shell.js), a glass rail on the left from 48rem
-   (css/shell.css). The diary is a tab because it is daily use (ADR 0025), eating out because
-   the household eats out often and a menu is not a recipe (ADR 0033); it opens on the menu,
-   the first thing at the table, the kitchen card is one tap away.
+   (css/shell.css). The start page "Today" holds the diary and eating out: both belong to the day
+   and stay two taps away (docs/plans/simpler-structure.md).
    Household and settings are not a tab: they are set up once and changed rarely (who eats
    today is the "Today for" chips), so they sit behind the round button at the top right,
    like the profile button of iOS apps (MainLayout). A tab stays active on the pages below it
-   (recipe, import), like in a native app. An area the household switched off (ADR 0078) has
-   no tab; recipes are the core and always there. *@
-@* With every area off only recipes are left: no bar for one place, the logo leads home.
+   (recipe, import, diary), like in a native app. An area the household switched off (ADR 0078)
+   has no tab; the start page and the recipes are the core and always there.
    Help and settings are sub-pages with their own way back (prototype): no tab bar there on
    phones, the rail of wide screens stays (css/shell.css). *@
-@if (TabAreas.Any(_areas.Shows))
-{
 <nav class="@(IsSubPage ? "tabbar tabbar--sub" : "tabbar")" aria-label="@T["Nav.Main"]">
-    @Item("/", "recipes", T["Nav.Recipes"], IsRecipes, null)
+    @Item("/", "home", T["Today.Title"], IsToday, "nav-today")
+    @Item(RecipeListView.Page, "recipes", T["Nav.Recipes"], IsRecipes, "nav-recipes")
     @if (_areas.Shows(FeatureArea.WeekPlan))
     {
         @Item("/week", "calendar", T["Nav.Plan"], Path.StartsWith("week", StringComparison.Ordinal), "nav-plan")
@@ -29,16 +27,7 @@
     {
         @Item("/shopping", "bag", T["Nav.Shopping"], Path.StartsWith("shopping", StringComparison.Ordinal), "nav-shopping")
     }
-    @if (_areas.Shows(FeatureArea.EatingOut))
-    {
-        @Item("/eating-out/menu", "utensils", T["Nav.EatingOut"], Path.StartsWith("eating-out", StringComparison.Ordinal), "nav-eating-out")
-    }
-    @if (_areas.Shows(FeatureArea.Diary))
-    {
-        @Item(DAOlicious.Web.Diary.DiaryEndpoints.PagePath, "notebook", T["Nav.Diary"], Path.StartsWith("diary", StringComparison.Ordinal), "nav-diary")
-    }
 </nav>
-}
 @* The one action beside the places (ADR 0095): camera, clipboard and photos for anything. Not on
    sub-pages, where the bar is gone too. *@
 @if (!IsSubPage)
@@ -47,8 +36,6 @@
 }
 
 @code {
-    private static readonly FeatureArea[] TabAreas = [FeatureArea.WeekPlan, FeatureArea.Shopping, FeatureArea.EatingOut, FeatureArea.Diary];
-
     private FeatureAreaChoice _areas = FeatureAreaChoice.AllOn;
 
     protected override void OnInitialized() => _areas = Areas.Get();
@@ -57,8 +44,11 @@
 
     private bool IsSubPage => Path is "help" or "profile" or "scan" || Path.StartsWith("scan/", StringComparison.Ordinal) || Path.StartsWith("profile/", StringComparison.Ordinal);
 
-    private bool IsRecipes => Path.Length == 0
-        || Path == "cookbook"
+    private bool IsToday => Path.Length == 0
+        || Path.StartsWith("diary", StringComparison.Ordinal)
+        || Path.StartsWith("eating-out", StringComparison.Ordinal);
+
+    private bool IsRecipes => Path is "recipes" or "cookbook"
         || Path.StartsWith("recipe/", StringComparison.Ordinal)
         || Path.StartsWith("import", StringComparison.Ordinal);
 

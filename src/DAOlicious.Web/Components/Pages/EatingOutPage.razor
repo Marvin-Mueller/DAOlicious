@@ -10,7 +10,7 @@
 <PageTitle>@T["Page.Title", T["Nav.EatingOut"]]</PageTitle>
 
 <div class="narrow">
-@* A tab of its own: back only when opened from a person's page. *@
+@* Opened from a person's page it leads back there, else to the start page (EatingOutTabs). *@
 @if (_origin is not null)
 {
     <a href="/profile/person/@Uri.EscapeDataString(_origin.Id)" class="back-link"><Icon Name="chevron-left" />@_origin.Name</a>

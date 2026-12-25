@@ -6,7 +6,7 @@ import { blankMapTiles } from './map-tiles';
 // sheets and folds count too. Everything else needs a look at the pictures of check-ui/repeats.cjs.
 test.skip(({ isMobile }) => !isMobile, 'Phone only: the texts are the same on every width.');
 
-const pages = ['/', '/recipe/yellow-kartoffelgratin', '/recipe/red-shakshuka', '/recipe/yellow-kartoffelgratin/cook', '/week',
+const pages = ['/', '/recipes', '/recipe/yellow-kartoffelgratin', '/recipe/red-shakshuka', '/recipe/yellow-kartoffelgratin/cook', '/week',
   '/shopping', '/shopping/pantry', '/shopping/markets', '/eating-out', '/eating-out/menu', '/diary', '/diary/report', '/profile',
   '/profile/areas', '/profile/person/standard', '/design'];
 

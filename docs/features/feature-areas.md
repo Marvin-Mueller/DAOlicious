@@ -12,19 +12,20 @@ when it is switched on again.
 | Week (`WeekPlan`) | tab, "Plan" and the dish vote on a recipe, the week parts of the "Today" card |
 | Shopping | tab, "On the shopping list" on a recipe and "Shop the week" on the week plan, opened pantry items on "Today" |
 | Costs (`Budget`, needs shopping) | cost lines on recipe and week, weekly budget, paid prices on the list |
-| Eating out | tab, "Tolerated it?" on "Today" |
-| Diary | tab, "Cooked" on "Today", the diary link under "Tried it" |
+| Eating out | row on "Today", "Tolerated it?" on "Today" |
+| Diary | "How are you?" and row on "Today", "Cooked" on "Today", the diary link under "Tried it" |
 | Nutrition | nutrition label on a recipe, score badges in the list, the score choice on a person, nutrition in the diary report and the nutrient gaps |
 
 Rating, substitutes and the recipe collection are the core: no switch, the settings page
 says so in one line.
 
 ## Where
-- **First start:** the setup card on the recipe list ("What's your name, what don't you
+- **First start:** the setup card on the start page ("What's your name, what don't you
   tolerate?") ends with "What do you want to use?", one chip per area, all on.
 - **Settings:** row "Areas" in the app section opens `/profile/areas`, one switch per
   area, costs as a dependent switch under shopping. A switch saves on its own.
-- With every tab area off, the tab bar goes away: recipes alone need no bar.
+- Today and Recipes are no areas, so the tab bar always shows; week and shopping leave it when
+  they are off, diary and eating out leave the start page.
 
 ## Rules
 - Store: `feature-areas.json` (`FeatureAreaStore`), one record with the names of the areas

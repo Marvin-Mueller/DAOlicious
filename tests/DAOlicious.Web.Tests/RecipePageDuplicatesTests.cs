@@ -50,7 +50,7 @@ public sealed class RecipePageDuplicatesTests : IDisposable
         }
 
         var page = await PageAsync(TestData.ValidId);
-        var list = await _client.GetStringAsync(new Uri("/", UriKind.Relative));
+        var list = await _client.GetStringAsync(new Uri("/recipes", UriKind.Relative));
 
         foreach (var html in new[] { page, list })
         {

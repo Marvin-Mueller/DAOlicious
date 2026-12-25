@@ -6,7 +6,7 @@ import { test, expect, expectNoHorizontalScroll } from './fixtures';
 test('Aus dem Netz: a searched dish is one tap away', { tag: '@ingest' }, async ({ page }) => {
   await page.route('https://recipecontent.fooby.ch/**', route =>
     route.fulfill({ contentType: 'image/jpeg', body: 'no picture' }));
-  await page.goto('/?q=Paella');
+  await page.goto('/recipes?q=Paella');
   const shelf = page.getByTestId('web-recipes');
   await expect(shelf.getByRole('heading', { name: 'Aus dem Netz' })).toBeVisible();
   const cards = shelf.getByRole('button');

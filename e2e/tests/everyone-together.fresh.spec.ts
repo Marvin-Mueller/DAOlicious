@@ -20,7 +20,7 @@ test('"Heute für": everyone together is called the same in the sheet and on the
   const id = decodeURIComponent(page.url().split('/').pop()!);
 
   try {
-    await page.goto('/');
+    await page.goto('/recipes');
     const pill = page.locator('.audience__pill').first();
     await pill.click();
     const everyone = page.locator('#audience-label-guest').getByRole('button', { name: 'Alle zusammen' });

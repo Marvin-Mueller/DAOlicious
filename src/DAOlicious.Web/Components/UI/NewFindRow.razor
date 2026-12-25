@@ -1,0 +1,31 @@
+@using DAOlicious.Data
+@using DAOlicious.Domain
+@using DAOlicious.Web.Recipes
+
+@* One recipe the nightly search found (docs/features/discover.md): a tap imports it and opens it. *@
+<form method="post" action="@NewFindEndpoints.ImportPath" data-enhance>
+    <AntiforgeryToken />
+    <input type="hidden" name="id" value="@Find.Id" />
+    <button type="submit" class="row row--compact" title="@T["Finds.Add"]">
+        <span class="row__body">
+            <span class="row__title">@Find.Title</span>
+            <span class="row__meta">
+                <VerdictBadge Verdict="Verdict" />
+                @if (Find.TotalTimeMinutes is { } minutes)
+                {
+                    <span class="today-card__quiet">@T.Minutes(minutes)</span>
+                }
+                <span class="today-card__quiet">@Find.Portal</span>
+            </span>
+        </span>
+        <Icon Name="plus" Class="row__chevron" />
+    </button>
+</form>
+
+@code {
+    /// <summary>The find.</summary>
+    [Parameter, EditorRequired] public Discovery Find { get; set; } = null!;
+
+    /// <summary>How it suits today's party.</summary>
+    [Parameter, EditorRequired] public Verdict Verdict { get; set; }
+}

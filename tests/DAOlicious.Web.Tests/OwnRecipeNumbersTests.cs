@@ -164,7 +164,7 @@ public sealed class DraftPageNumbersTests : IDisposable
             ("Form.Ingredients", "1 l Wasser"));
 
         var body = await resp.Content.ReadAsStringAsync();
-        Assert.True(resp.Headers.Location?.OriginalString is "/" or "http://localhost/", $"{resp.StatusCode} {resp.Headers.Location}: {body[..Math.Min(body.Length, 400)]}");
+        Assert.True(resp.Headers.Location?.OriginalString is "/recipes" or "http://localhost/recipes", $"{resp.StatusCode} {resp.Headers.Location}: {body[..Math.Min(body.Length, 400)]}");
         var job = Assert.Single(_host.Services.GetRequiredService<IImportJobScheduler>().Recent(10), j => j.Kind == ImportJobKind.SaveDraft);
         Assert.True(job.IsBackgroundImport);
     }

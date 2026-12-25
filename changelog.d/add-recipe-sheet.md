@@ -1,6 +1,6 @@
 ---
 kind: new
-spot: / import
+spot: /recipes import
 ---
 
 ## en

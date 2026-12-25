@@ -18,20 +18,20 @@ test('The person setting picks the score badge in the recipe list', async ({ pag
 
   try {
     await choose('Nutri-Score');
-    await page.goto('/?showRed=true');
+    await page.goto('/recipes?showRed=true');
     const nutri = page.locator('.recipe-list .score-badge[data-score="NutriScore"]');
     await expect(nutri.first()).toBeVisible();
     await expect(nutri.first()).toHaveText(/^Nutri [A-E]/);
     await expectNoHorizontalScroll(page);
 
     await choose('Teller');
-    await page.goto('/?showRed=true');
+    await page.goto('/recipes?showRed=true');
     const plate = page.locator('.recipe-list .score-badge[data-score="Plate"]');
     await expect(plate.first()).toHaveText(/^Teller [0-3]\/3/);
     await expect(page.locator('.recipe-list .score-badge[data-score="NutriScore"]')).toHaveCount(0);
   } finally {
     await choose('Nichts');
   }
-  await page.goto('/');
+  await page.goto('/recipes');
   await expect(page.locator('.recipe-list .score-badge')).toHaveCount(0);
 });

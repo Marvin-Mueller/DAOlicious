@@ -2,6 +2,7 @@ using DAOlicious.App.Accounts;
 using DAOlicious.App.Core;
 using DAOlicious.Web.Localization;
 using DAOlicious.Web.Navigation;
+using DAOlicious.Web.Recipes;
 
 namespace DAOlicious.App.Frame;
 
@@ -68,7 +69,7 @@ public sealed class AppShell : Shell
                     continue;
                 }
 #endif
-                await OpenAsync(AppRoutes.Decide("/", path), path);
+                await OpenAsync(AppRoutes.Decide(RecipeListView.Page, path), path);
             }
         };
 #endif
@@ -83,7 +84,7 @@ public sealed class AppShell : Shell
     /// <summary>Opens a page that was asked for outside the content, e.g. by a tapped notification.</summary>
     /// <param name="path">The page's path.</param>
     public Task OpenLinkAsync(string path) =>
-        OpenAsync(AppRoutes.Decide((CurrentPage as FramePage)?.WebView.Address.Path ?? "/", path), path);
+        OpenAsync(AppRoutes.Decide((CurrentPage as FramePage)?.WebView.Address.Path ?? RecipeListView.Page, path), path);
 
     private async Task OpenAsync(FrameAction action, string path)
     {
@@ -261,7 +262,7 @@ public sealed class AppShell : Shell
 #endif
     }
 
-    private static string RouteName(string path) => path == "/" ? "recipes" : path.Trim('/');
+    private static string RouteName(string path) => path.Trim('/');
 
 #if ANDROID
     private void Paint(BindableProperty property, FrameColor color) =>

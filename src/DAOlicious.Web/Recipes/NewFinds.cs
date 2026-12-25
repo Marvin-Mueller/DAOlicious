@@ -86,7 +86,7 @@ public static class NewFindEndpoints
             var id = form["id"].ToString();
             return Results.LocalRedirect((finds.Find(id)?.SourceUrl ?? web.AddressOf(id)) is { } address
                 ? $"/import/status/{jobs.EnqueueRecipe(address).Id}"
-                : "/");
+                : RecipeListView.Page);
         });
         return app;
     }
