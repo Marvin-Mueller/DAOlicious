@@ -82,13 +82,18 @@ public sealed record RecipeExtras(
 /// <param name="Photo">File name in <c>RecipePhotoStore</c>.</param>
 public sealed record StepPhoto(int Step, string Photo);
 
-/// <summary>Someone telling a recipe aloud (docs/features/family-voices.md).</summary>
-/// <param name="File">Audio file name in <c>RecipeVoiceStore</c>.</param>
+/// <summary>The person a recipe comes from, with or without a recording of them telling it (docs/features/family-voices.md).</summary>
+/// <param name="File">Audio file name in <c>RecipeVoiceStore</c>; null without a recording, then there is a name.</param>
 /// <param name="On">Day it was added.</param>
-/// <param name="By">Who tells it; null when nobody was named.</param>
+/// <param name="By">Who it comes from; null when nobody was named.</param>
 /// <param name="Photo">Photo of that person, a file in <c>RecipeVoiceStore</c>; null when none.</param>
-public sealed record VoiceRecording(string File, DateOnly On, string? By = null, string? Photo = null)
+/// <param name="Id">Set when the entry once had no recording; null means the audio file names it.</param>
+public sealed record VoiceRecording(string? File, DateOnly On, string? By = null, string? Photo = null, string? Id = null)
 {
+    /// <summary>What forms name this entry by; it stays the same when a recording is added or deleted.</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public string Key => Id ?? File ?? "";
+
     /// <summary>Longest name kept.</summary>
     public const int MaxNameLength = 60;
 

@@ -122,8 +122,8 @@ public sealed partial class RecipeVoiceStore(HouseholdFolder household, Func<str
 
     /// <summary>
     /// After a restore (the ZIP holds no recordings): keeps every recording whose file is still here,
-    /// also those newer than the ZIP, with the photo that is still here, and drops entries of the ZIP
-    /// whose file is gone.
+    /// also those newer than the ZIP, with the photo that is still here. An entry of the ZIP
+    /// whose file is gone keeps its person, or goes when nobody was named.
     /// </summary>
     public void KeepAfterRestore(IReadOnlyDictionary<string, RecipeExtras> before, RecipeExtrasStore extras)
     {
@@ -134,9 +134,15 @@ public sealed partial class RecipeVoiceStore(HouseholdFolder household, Func<str
         {
             var old = before.GetValueOrDefault(id)?.Voices ?? [];
             var now = restored.GetValueOrDefault(id)?.Voices ?? [];
-            var kept = now.UnionBy(old, v => v.File, StringComparer.Ordinal)
-                .Where(v => Find(v.File) is not null)
-                .Select(v => v with { Photo = Here(v.Photo) ?? Here(old.FirstOrDefault(o => o.File == v.File)?.Photo) })
+            var kept = now.UnionBy(old, v => v.Key, StringComparer.Ordinal)
+                .Select(v => (Zip: v, Old: old.FirstOrDefault(o => o.Key == v.Key)))
+                .Select(v => v.Zip with
+                {
+                    File = Here(v.Zip.File) ?? Here(v.Old?.File),
+                    Photo = Here(v.Zip.Photo) ?? Here(v.Old?.Photo),
+                    Id = v.Zip.Key == v.Zip.File && Here(v.Zip.File) is null ? v.Zip.Key : v.Zip.Id,
+                })
+                .Where(v => v.File is not null || v.By is not null)
                 .ToList();
             if (!kept.SequenceEqual(now))
             {
@@ -145,7 +151,7 @@ public sealed partial class RecipeVoiceStore(HouseholdFolder household, Func<str
         }
     }
 
-    private string? Here(string? photo) => Find(photo) is not null ? photo : null;
+    private string? Here(string? file) => Find(file) is not null ? file : null;
 
     /// <summary>
     /// Type from the first bytes, never from the file name or the browser's claim: what browsers

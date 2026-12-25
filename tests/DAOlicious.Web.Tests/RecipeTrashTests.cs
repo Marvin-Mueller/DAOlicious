@@ -56,7 +56,7 @@ public sealed class RecipeTrashTests : IDisposable
         var (_, photo) = _photos.Save(new MemoryStream(RecipeMediaTests.Jpeg), RecipeMediaTests.Jpeg.Length);
         _extras.AddPhotos("gratin", [photo!]);
         var (_, voice) = _voices.Save(new MemoryStream(FamilyVoiceTests.Mp4), FamilyVoiceTests.Mp4.Length);
-        _extras.AddVoice("gratin", new VoiceRecording(voice!, new DateOnly(2026, 12, 7)));
+        _extras.AddVoice("gratin", new VoiceRecording(voice, new DateOnly(2026, 12, 7)));
         _trash.Delete("gratin");
 
         _clock.Now = _clock.Now.AddDays(RecipeTrash.KeepDays - 1);

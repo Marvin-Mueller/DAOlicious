@@ -190,7 +190,9 @@
     const isSending = box => box.closest('form').getAttribute('aria-busy') === 'true';
 
     document.addEventListener('submit', e => {
-        if (finished && e.target.contains(finished.box) && isSending(finished.box)) remember(finished.id);
+        const box = $('[data-recorder]', e.target);
+        // Only a person, no recording: 0 stands for none, so nothing on the device is dropped for it.
+        if (box && isSending(box)) remember(finished?.box === box ? finished.id : 0);
     }, true);
 
     document.addEventListener('click', e => {

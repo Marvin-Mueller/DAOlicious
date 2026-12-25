@@ -36,8 +36,8 @@ test.beforeEach(async ({ page }) => {
 
 async function openRecorder(page: Page) {
   await page.locator('[popovertarget="recipe-more"]').first().click();
-  await page.getByRole('button', { name: 'Stimme aufnehmen' }).click();
-  const sheet = page.getByRole('dialog', { name: 'Stimme aufnehmen' });
+  await page.getByRole('button', { name: 'Person und Stimme' }).click();
+  const sheet = page.getByRole('dialog', { name: 'Person und Stimme' });
   await expect(sheet).toBeVisible();
   return sheet;
 }
@@ -64,14 +64,21 @@ async function removeRecording(page: Page, left = 0) {
   const edit = page.getByRole('dialog', { name: 'Aufnahme bearbeiten' });
   await edit.getByText('Aufnahme löschen').click();
   await edit.getByRole('button', { name: 'Endgültig löschen' }).click();
+  await expect(page.locator('.voice audio')).toHaveCount(left);
+  // Who told it stays until they are removed too.
+  const person = page.getByRole('button', { name: 'Person bearbeiten' });
+  if (await person.count()) {
+    await person.click();
+    await page.getByRole('dialog', { name: 'Person bearbeiten' }).getByRole('button', { name: 'Person entfernen' }).click();
+  }
   await expect(page.locator('.voice')).toHaveCount(left);
 }
 
 test('A recording survives a closed page, is saved with a name, plays and can be deleted', async ({ page }) => {
   await page.goto(recipe);
   let sheet = await openRecorder(page);
-  await expect(sheet.getByRole('button', { name: 'Speichern' })).toBeHidden();
   await startRecording(sheet, '0:03');
+  await expect(sheet.getByRole('button', { name: 'Speichern' })).toBeHidden();
 
   // Closing the sheet pauses; the time stands still.
   await sheet.getByRole('button', { name: 'Abbrechen' }).click();
@@ -81,7 +88,7 @@ test('A recording survives a closed page, is saved with a name, plays and can be
   await page.reload();
   sheet = await openRecorder(page);
   await expect(sheet.getByText('Diese Aufnahme war noch nicht gespeichert.')).toBeVisible();
-  await sheet.getByLabel('Wer erzählt?').fill('Grossmutter');
+  await sheet.getByLabel('Von wem ist das Rezept?').fill('Grossmutter');
   await expectNoHorizontalScroll(page);
   await sheet.getByRole('button', { name: 'Speichern' }).click();
 
@@ -110,7 +117,7 @@ test('"Fertig" shows the recording to listen to, and "Neu aufnehmen" starts over
 
   await sheet.getByRole('button', { name: 'Neu aufnehmen' }).click();
   await expect(sheet.getByRole('button', { name: 'Aufnehmen', exact: true })).toBeVisible();
-  await expect(sheet.getByRole('button', { name: 'Speichern' })).toBeHidden();
+  await expect(page.locator('[data-recorder]')).toHaveAttribute('data-state', 'idle');
 });
 
 test('The round button pauses and goes on', async ({ page }) => {
@@ -137,7 +144,7 @@ test('A chosen audio file is saved; one that is too large says so at once', asyn
     input.dispatchEvent(new Event('change', { bubbles: true }));
   });
   await expect(sheet.getByText(/Die Datei ist zu gro(ß|ss)\. Bis 20 MB gehen\./)).toBeVisible();
-  await expect(sheet.getByRole('button', { name: 'Speichern' })).toBeHidden();
+  await expect(sheet.locator('[data-recorder]')).toHaveAttribute('data-state', 'idle');
 
   await file.setInputFiles({ name: 'nachricht.mp3', mimeType: 'audio/mpeg', buffer: mp3 });
   await sheet.getByRole('button', { name: 'Speichern' }).click();
@@ -160,7 +167,7 @@ test('Name and photo change later; a refused photo costs no unsaved recording', 
 
   const edit = page.getByRole('dialog', { name: 'Aufnahme bearbeiten' });
   await page.getByRole('button', { name: 'Aufnahme bearbeiten' }).click();
-  await edit.getByLabel('Wer erzählt?').fill('Grossmutter');
+  await edit.getByLabel('Von wem ist das Rezept?').fill('Grossmutter');
   await edit.locator('input[name=photo]').setInputFiles({ name: 'bild.svg', mimeType: 'image/svg+xml', buffer: Buffer.from('<svg/>') });
   await edit.getByRole('button', { name: 'Speichern' }).click();
   await expect(page.getByText('Das Foto ging nicht. Nimm ein anderes.')).toBeVisible();
@@ -188,7 +195,7 @@ test('A refresh in place keeps a paused recording; another recipe never gets it'
   const box = page.locator('[data-recorder]');
   await expect(box).toHaveAttribute('data-state', 'paused');
   await expect(await openRecorder(page)).toContainText('Fertig');
-  await page.getByRole('dialog', { name: 'Stimme aufnehmen' }).getByRole('button', { name: 'Abbrechen' }).click();
+  await page.getByRole('dialog', { name: 'Person und Stimme' }).getByRole('button', { name: 'Abbrechen' }).click();
 
   await enhancedLoad(page, '/recipe/red-shakshuka');
   await expect.poll(() => liveTracks(page)).toBe(0);
@@ -319,4 +326,24 @@ test('Of two photos chosen in a row the last one counts', async ({ page }) => {
   });
   await page.waitForTimeout(1500);
   expect(await photo.evaluate((input: HTMLInputElement) => input.files![0].name)).toBe('klein.jpg');
+});
+
+test('A recipe says who it is from without a recording, and gets one later', async ({ page }) => {
+  await page.goto(recipe);
+  let sheet = await openRecorder(page);
+  await sheet.getByLabel('Von wem ist das Rezept?').fill('Tante Rosa');
+  await sheet.getByRole('button', { name: 'Speichern' }).click();
+  const card = page.locator('.voice');
+  await expect(card.getByRole('heading', { name: 'Von Tante Rosa' })).toBeVisible();
+  await expect(card.locator('audio')).toHaveCount(0);
+
+  sheet = await openRecorder(page);
+  await sheet.getByLabel('Von wem ist das Rezept?').fill('Tante Rosa');
+  await startRecording(sheet, '0:02');
+  await expect(sheet.getByRole('button', { name: 'Speichern' })).toBeHidden();
+  await sheet.getByRole('button', { name: 'Fertig' }).click();
+  await sheet.getByRole('button', { name: 'Speichern' }).click();
+  await expect(card.getByRole('heading', { name: 'Tante Rosa erzählt' })).toBeVisible();
+  await expect(card).toHaveCount(1);
+  await removeRecording(page);
 });

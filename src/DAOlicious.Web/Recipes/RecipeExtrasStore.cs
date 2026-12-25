@@ -133,21 +133,21 @@ public sealed class RecipeExtrasStore(string filePath, Lock? gate = null, Househ
     private static List<StepPhoto>? Without(IReadOnlyList<StepPhoto>? photos, Func<StepPhoto, bool> drop) =>
         (photos ?? []).Where(p => !drop(p)).ToList() is { Count: > 0 } rest ? rest : null;
 
-    /// <summary>Adds a recording of someone telling the recipe (the caller keeps to <see cref="RecipeVoiceStore.MaxPerRecipe"/>).</summary>
+    /// <summary>Adds the person a recipe comes from, with or without a recording (the caller keeps to <see cref="RecipeVoiceStore.MaxPerRecipe"/>).</summary>
     public void AddVoice(string recipeId, VoiceRecording voice) =>
         Change(recipeId, e => e with { Voices = [.. e.Voices ?? [], voice] });
 
-    /// <summary>Changes who tells a recording and their photo; an unknown file changes nothing.</summary>
-    public void ChangeVoice(string recipeId, string file, Func<VoiceRecording, VoiceRecording> change) =>
-        Change(recipeId, e => e with { Voices = e.Voices?.Select(v => v.File == file ? change(v) : v).ToList() });
+    /// <summary>Changes who tells a recording and their photo; an unknown <see cref="VoiceRecording.Key"/> changes nothing.</summary>
+    public void ChangeVoice(string recipeId, string key, Func<VoiceRecording, VoiceRecording> change) =>
+        Change(recipeId, e => e with { Voices = e.Voices?.Select(v => v.Key == key ? change(v) : v).ToList() });
 
     /// <summary>Removes a recording; returns it (then its files may go), null when the recipe has no such one.</summary>
-    public VoiceRecording? RemoveVoice(string recipeId, string file)
+    public VoiceRecording? RemoveVoice(string recipeId, string key)
     {
-        var old = Get(recipeId).Voices?.FirstOrDefault(v => v.File == file);
+        var old = Get(recipeId).Voices?.FirstOrDefault(v => v.Key == key);
         if (old is not null)
         {
-            Change(recipeId, e => e with { Voices = e.Voices?.Where(v => v.File != file).ToList() is { Count: > 0 } rest ? rest : null });
+            Change(recipeId, e => e with { Voices = e.Voices?.Where(v => v.Key != key).ToList() is { Count: > 0 } rest ? rest : null });
         }
 
         return old;

@@ -4,10 +4,10 @@ spot: /recipe/* recipe-more
 ---
 
 ## en
-**Family voices**: Let someone tell their recipe. "⋯" → "Record a voice" keeps the voice with the recipe, along with a name and a photo. A voice message can be chosen too. Other households never hear the recording.
+**Family recipes**: Every recipe can now say who it is from. "⋯" → "Person and voice" adds a name and a photo and, if you like, a recording of them telling it. A voice message works too. Other households never hear the recording.
 
 ## de
-**Stimmen der Familie**: Lass jemanden sein Rezept erzählen. „⋯“ → „Stimme aufnehmen“ bewahrt die Stimme beim Rezept auf, mit Name und Foto. Auch eine Sprachnachricht geht. Andere Haushalte hören die Aufnahme nie.
+**Familienrezepte**: Jedes Rezept kann jetzt zeigen, von wem es ist. „⋯“ → „Person und Stimme“ ergänzt Name und Foto und, wenn ihr mögt, eine Aufnahme, wie die Person es erzählt. Auch eine Sprachnachricht geht. Andere Haushalte hören die Aufnahme nie.
 
 ## es
-**Voces de la familia**: Deja que alguien cuente su receta. «⋯» → «Grabar una voz» guarda la voz con la receta, junto con un nombre y una foto. También vale un mensaje de voz. Otros hogares nunca oyen la grabación.
+**Recetas de familia**: Cada receta puede decir ahora de quién es. «⋯» → «Persona y voz» añade un nombre y una foto y, si queréis, una grabación en la que la cuenta. También vale un mensaje de voz. Otros hogares nunca oyen la grabación.
