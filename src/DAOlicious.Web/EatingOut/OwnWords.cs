@@ -23,7 +23,7 @@ internal sealed class OwnWords(IEnumerable<string> entries)
     /// <summary>German plural endings, and none.</summary>
     private static readonly string[] PluralEndings = ["", "en", "n", "e", "s"];
 
-    private static readonly string[] EggParts = ["eigelb", "eiweiss", "eiweiß", "eiklar", "eidotter", "eischnee"];
+    private static readonly string[] EggParts = ["eigelb", "eiwei", "eiklar", "eidotter", "eischnee"];
 
     /// <summary>A food this long counts as the start of a longer word.</summary>
     private const int MinStart = 4;
