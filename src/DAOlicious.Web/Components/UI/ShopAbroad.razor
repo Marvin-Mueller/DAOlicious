@@ -1,0 +1,190 @@
+@using DAOlicious.Data
+@using DAOlicious.Domain
+@using DAOlicious.Web.Accounts
+@using DAOlicious.Web.Household
+@using DAOlicious.Web.Localization
+@using DAOlicious.Web.Profiles
+@using DAOlicious.Web.Shopping
+@using DAOlicious.Web.Shopping.Abroad
+@inject ShoppingListStore Store
+@inject ShoppingPriceStore Prices
+@inject BorderTripStore Trips
+@inject ProfileStore People
+@inject FeatureAreaStore Areas
+@inject AudienceResolver Audiences
+@inject TimeProvider Time
+@* What the list means at the border (docs/plans/shopping-abroad.md): the allowances it touches and
+   how far the receipt is from the export slip, on one card; a tap opens who comes along and every
+   rule with its official page. Only there while a market abroad is on the trip. With Back it
+   is the "⋯" row that brings a hidden card back. *@
+@if (_count is not { } count)
+{
+    return;
+}
+@if (Back)
+{
+    if (_trip.Hidden)
+    {
+        <li>
+            <form method="post" data-enhance data-close-sheet action="@BorderEndpoints.HidePath">
+                <AntiforgeryToken />
+                <button type="submit" class="more-row" name="hidden" value="0"><Icon Name="globe" /><span>@T["Shopping.Abroad.Title"]</span></button>
+            </form>
+        </li>
+    }
+    return;
+}
+@if (_trip.Hidden)
+{
+    return;
+}
+<button type="button" class="shop-market-card abroad" popovertarget="@SheetId" aria-haspopup="dialog" data-tour="shop-abroad">
+    <span class="abroad__head">
+        <span class="abroad__title">@T["Shopping.Abroad.Title"]</span>
+        <span class="abroad__party">@T.Plural("Shopping.Abroad.People", _party.Count)</span>
+        <Icon Name="chevron-right" />
+    </span>
+    @foreach (var use in count.Uses.Where(u => u.Lines > 0))
+    {
+        <span class="abroad__row">
+            <span>@Label(use.Group)</span>
+            <span class="abroad__value @(use.Over > 0 ? "abroad__value--over" : null)">
+                @if (use.Over > 0)
+                {
+                    <Icon Name="alert" />
+                }
+                @T["Shopping.Abroad.Of", Number(use.Amount), Number(use.Limit), use.Group.Unit]
+            </span>
+            @if (use.Unweighed > 0)
+            {
+                <span class="abroad__note">@T["Shopping.Abroad.Unweighed", use.Unweighed]</span>
+            }
+        </span>
+    }
+    @if (count.Slip is { } slip)
+    {
+        <span class="abroad__row">
+            <span>@T["Shopping.Abroad.Slip"]</span>
+            <span class="abroad__value">@SlipText(slip)</span>
+        </span>
+    }
+</button>
+<div id="@SheetId" popover class="sheet" aria-labelledby="abroad-title">
+    <div class="sheet__head">
+        <h2 id="abroad-title" class="sheet__title">@T["Shopping.Abroad.Title"]</h2>
+        <button type="button" class="btn btn--quiet" popovertarget="@SheetId" popovertargetaction="hide">@T["Common.Done"]</button>
+    </div>
+    <form method="post" data-enhance data-autosubmit action="@BorderEndpoints.PartyPath" class="abroad__form">
+        <AntiforgeryToken />
+        <fieldset class="together__pick">
+            <legend class="field__label">@T["Shopping.Abroad.Who"]</legend>
+            <div class="chip-choices">
+                @foreach (var person in _people)
+                {
+                    <label class="chip">
+                        <input type="checkbox" name="person" value="@person.Id" checked="@_party.PersonIds.Contains(person.Id)" class="visually-hidden" />
+                        <Icon Name="check" Class="chip__check" />@TogetherNames.Of(person.Id, _me, _people, T["Shopping.Together.You"])
+                    </label>
+                }
+            </div>
+        </fieldset>
+        <div class="abroad__others">
+            <span id="abroad-others">@T["Shopping.Abroad.Others"]</span>
+            <input type="hidden" name="others" value="@_party.Others" />
+            <div class="stepper" role="group" aria-labelledby="abroad-others">
+                <button type="submit" name="step" value="minus" class="stepper__btn" aria-label="@T["Shopping.Abroad.Others.Less"]" disabled="@(_party.Others == 0)"><Icon Name="minus" /></button>
+                <output class="stepper__value" aria-live="polite">@_party.Others</output>
+                <button type="submit" name="step" value="plus" class="stepper__btn" aria-label="@T["Shopping.Abroad.Others.More"]" disabled="@(_party.Others >= BorderTripStore.MaxOthers)"><Icon Name="plus" /></button>
+            </div>
+        </div>
+    </form>
+    <h3 class="abroad__sub">@T["Shopping.Abroad.Free"]</h3>
+    <ul class="abroad__rules">
+        @foreach (var use in count.Uses)
+        {
+            <li class="abroad__row">
+                <span>@(use.Group.MinAge is { } age ? T["Shopping.Abroad.FromAge", Label(use.Group), age] : Label(use.Group))</span>
+                <span class="abroad__value">@T["Shopping.Abroad.Amount", Number(use.Limit), use.Group.Unit]</span>
+                <span class="abroad__note">@T["Shopping.Abroad.Duty", Number(use.Group.Duty), count.Rules.Currency, use.Group.Unit]</span>
+            </li>
+        }
+        <li class="abroad__row">
+            <span>@T["Shopping.Abroad.Value"]</span>
+            <span class="abroad__value">@T["Shopping.Abroad.Amount", Number(count.Rules.ValueLimit), count.Rules.Currency]</span>
+            <span class="abroad__note">@T["Shopping.Abroad.Value.Note"]</span>
+        </li>
+    </ul>
+    @if (count.Slip is { } rule)
+    {
+        <h3 class="abroad__sub">@T["Shopping.Abroad.Slip"]</h3>
+        <p class="hint">@T["Shopping.Abroad.Slip.Hint", Number(rule.Rule.Over), rule.Rule.Symbol]</p>
+    }
+    <p class="hint">@T["Shopping.Abroad.Checked", count.Rules.Checked.ToString("d", T.Language.Culture)]</p>
+    <p class="abroad__links">
+        <a href="@count.Rules.Source" target="_blank" rel="noopener">@T["Shopping.Abroad.Source"]</a>
+        @if (count.Slip is { } linked)
+        {
+            <a href="@linked.Rule.Source" target="_blank" rel="noopener">@T["Shopping.Abroad.Slip.Source"]</a>
+        }
+    </p>
+    <form method="post" data-enhance data-close-sheet action="@BorderEndpoints.HidePath">
+        <AntiforgeryToken />
+        <button type="submit" class="btn btn--quiet" name="hidden" value="1">@T["Shopping.Abroad.Hide"]</button>
+    </form>
+</div>
+
+@code {
+    /// <summary>Id of the sheet.</summary>
+    public const string SheetId = "shop-abroad";
+
+    /// <summary>The trip's markets, the current one first.</summary>
+    [Parameter, EditorRequired] public IReadOnlyList<Market> Trip { get; set; } = [];
+
+    /// <summary>The household's markets.</summary>
+    [Parameter, EditorRequired] public IReadOnlyList<Market> Favourites { get; set; } = [];
+
+    /// <summary>Only the menu row that brings the hidden card back.</summary>
+    [Parameter] public bool Back { get; set; }
+
+    [CascadingParameter] private HttpContext? HttpContext { get; set; }
+
+    private BorderCount? _count;
+    private BorderTrip _trip = BorderTrip.None;
+    private BorderParty _party = new([], 0, 1);
+    private IReadOnlyList<PersonProfile> _people = [];
+    private string? _me;
+
+    protected override void OnParametersSet()
+    {
+        var home = MarketCountry.Home(T.Language, Favourites);
+        if (home is null)
+        {
+            return;
+        }
+
+        _trip = Trips.Get();
+        _people = [.. People.GetAll().Where(p => p.Guest is null)];
+        _me = SignedIn.Account(HttpContext)?.ProfileId;
+        _party = BorderParty.Of(_trip, Store.Together(Time.GetUtcNow()), _people, _me);
+        var prices = Areas.Shows(FeatureArea.Budget) ? Prices.ByItem() : new Dictionary<string, IReadOnlyList<PaidPrice>>();
+        _count = BorderCount.Of(Store.GetAll(), Trip, Favourites, home, _party, prices, Audiences.Today());
+    }
+
+    private string SlipText(SlipDistance slip) => slip switch
+    {
+        { Reached: true } => T["Shopping.Abroad.Slip.Reached"],
+        { Missing: { } missing } => T["Shopping.Abroad.Slip.Missing", Number(Math.Ceiling(missing)), slip.Rule.Symbol],
+        _ => T["Shopping.Abroad.Slip.Over", Number(slip.Rule.Over), slip.Rule.Symbol],
+    };
+
+    private string Label(AllowanceGroup group) => group.Key switch
+    {
+        "meat" => T["Shopping.Abroad.Meat"],
+        "butter" => T["Shopping.Abroad.Butter"],
+        "oil" => T["Shopping.Abroad.Oil"],
+        "wine" => T["Shopping.Abroad.Wine"],
+        _ => T["Shopping.Abroad.Spirits"],
+    };
+
+    private string Number(decimal value) => value.ToString("0.##", T.Language.Culture);
+}

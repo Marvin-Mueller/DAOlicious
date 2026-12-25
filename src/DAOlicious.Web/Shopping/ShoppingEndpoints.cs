@@ -3,6 +3,7 @@ using DAOlicious.Web.Localization;
 using DAOlicious.Web.Profiles;
 using DAOlicious.Web.Pwa;
 using DAOlicious.Web.Recipes;
+using DAOlicious.Web.Shopping.Abroad;
 
 namespace DAOlicious.Web.Shopping;
 
@@ -273,6 +274,7 @@ public static class ShoppingEndpoints
         _ = app.MapShoppingMarketEndpoints();
         // The walk learnt from ticks, aisles written down (ADR 0079).
         _ = app.MapShoppingWalkEndpoints();
+        _ = app.MapBorderEndpoints();
         return app.MapShoppingTogetherEndpoints();
     }
 }

@@ -1,0 +1,52 @@
+{
+  "note": "Rules for shopping abroad and bringing it home, per country the household lives in. Every value is copied from the official page in 'source', on the day in 'checked'. 'words' and 'except' are regular expressions over the (German) item name, without case: a line belongs to the first group with a match that is not excepted.",
+  "chains": {
+    "edeka": "DE", "rewe": "DE", "kaufland": "DE", "netto": "DE", "norma": "DE", "tegut": "DE", "rossmann": "DE", "budni": "DE", "biocompany": "DE",
+    "migros": "CH", "denner": "CH", "volg": "CH", "landi": "CH", "manor": "CH",
+    "billa": "AT", "hofer": "AT", "mpreis": "AT"
+  },
+  "homes": {
+    "CH": {
+      "checked": "2026-12-25",
+      "source": "https://www.bazg.admin.ch/en/duty-free-allowances-foodstuffs-alcohol-and-tobacco",
+      "valueSource": "https://www.bazg.admin.ch/de/wertfreigrenze-mehrwertsteuer-einreise-150-franken",
+      "currency": "CHF",
+      "valueLimit": 150,
+      "groups": [
+        {
+          "key": "meat", "perPerson": 1, "unit": "kg", "duty": 17,
+          "department": "meat-fish",
+          "words": ["fleisch", "hack\\b", "speck", "schinken", "w[uü]rst", "salami", "poulet", "huhn", "h[uü]hn", "hähnchen", "\\bpute", "truthahn", "truten", "\\brinds", "\\brinder", "\\brind\\b", "\\bkalb", "\\blamm", "\\bschwein", "\\benten?\\b", "\\bentenb", "\\bgans\\b", "\\bgänse(b|k|f)", "steak", "cervelat", "wienerli", "chorizo", "mortadella", "prosciutto", "pancetta", "guanciale", "\\bbacon", "landjäger", "aufschnitt", "kotelett", "schnitzel", "cordon bleu", "frikadelle", "leberkäse", "gulasch", "entrec[oô]te"],
+          "except": ["vegan", "vegetar", "pflanz", "\\bsoja", "tofu", "seitan", "ersatz", "gewürz", "brühe", "brühwürfel", "bouillon", "\\w+fond\\b", "suppe", "frucht", "kokos", "krebs", "fischfleisch", "muschel", "fleischtomate", "gemüse", "kohlsteak", "\\beier", "\\bei\\b", "hühnerei", "gänseblüm", "\\bwild", "hirsch", "\\breh", "gämse", "thunfisch", "lachs", "fisch"],
+          "departmentExcept": ["fisch", "lachs", "forelle", "thun", "kabeljau", "dorsch", "zander", "\\begli", "felchen", "barsch", "dorade", "seelachs", "pangasius", "scholle", "seezunge", "heilbutt", "hering", "matjes", "makrele", "sardine", "sardelle", "anchovi", "saibling", "karpfen", "hecht", "\\baal", "garnele", "crevette", "shrimp", "scampi", "krabbe", "krebs", "hummer", "languste", "muschel", "auster", "calamar", "tintenfisch", "oktopus", "pulpo", "kaviar", "surimi", "seeteufel", "tilapia", "wels", "seafood", "meeresfr"]
+        },
+        {
+          "key": "butter", "perPerson": 1, "unit": "kg/l", "duty": 16,
+          "words": ["butter\\b", "butterschmalz\\b", "rahm\\b", "sahne\\b", "\\bobers\\b", "cr[eè]me fra[iî]che\\b"],
+          "except": ["erdnuss", "kakao", "mandel", "cashew", "haselnuss", "\\bnussbutter", "shea", "hafer", "soja", "kokos", "reis", "vegan", "pflanz"]
+        },
+        {
+          "key": "oil", "perPerson": 5, "unit": "kg/l", "duty": 2,
+          "words": ["öl\\b", "margarine\\b", "fett\\b", "schmalz\\b"],
+          "except": ["duftöl", "ätherisch"]
+        },
+        {
+          "key": "wine", "perPerson": 5, "unit": "l", "duty": 2, "minAge": 17,
+          "words": ["wein\\b", "bier\\b", "\\bsekt\\b", "prosecco\\b", "champagner\\b", "\\bcava\\b", "\\bcidre\\b", "marsala\\b", "wermut\\b"],
+          "except": ["schwein", "alkoholfrei", "portwein", "branntwein", "malzbier"]
+        },
+        {
+          "key": "spirits", "perPerson": 1, "unit": "l", "duty": 15, "minAge": 17,
+          "words": ["\\brum\\b", "wodka\\b", "vodka\\b", "\\bgin\\b", "whiske?y\\b", "cognac\\b", "weinbrand\\b", "branntwein\\b", "kirschwasser\\b", "\\bkirsch\\b", "grappa\\b", "likör\\b", "schnaps\\b", "tequila\\b", "\\bamaretto\\b", "brandy\\b", "calvados\\b", "portwein\\b", "sherry\\b"],
+          "except": ["alkoholfrei"]
+        }
+      ],
+      "slips": {
+        "DE": {
+          "over": 50, "symbol": "€", "until": "2028-12-31",
+          "source": "https://www.zoll.de/DE/Privatpersonen/Reisen/Reisen-nach-Deutschland-aus-einem-nicht-eu-Staat/Zoll-und-Steuern/Tax-free-einkaufen/tax-free-einkaufen_node.html"
+        }
+      }
+    }
+  }
+}
