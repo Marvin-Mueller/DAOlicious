@@ -84,7 +84,6 @@ the slug out of this list for the rest.
   PR: cooking for us (#1114), a relative's voice (#1115,
   [plan](../plans/family-voices.md)), culinary journey (#1117),
   recipes found at night (#1118), cook together (#1119), bring back a missed dish (#1120), add a recipe (#1112).
-- `printed-cookbook`: the favourites as a printed book (`/cookbook`, `docs/features/printed-cookbook.md`).
 
 ## Core track (about 70 % of the feature work)
 

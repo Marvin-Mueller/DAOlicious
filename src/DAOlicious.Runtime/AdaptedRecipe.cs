@@ -60,6 +60,13 @@ public sealed record AdaptedRecipe(
     /// <summary>The changed line at an ingredient index, or null.</summary>
     public AdaptedLine? LineAt(int index) => Lines.FirstOrDefault(l => l.Index == index);
 
+    /// <summary>The substitute in use for the food of <paramref name="flag"/>, or null when its line stays or goes without one.</summary>
+    public AdaptedSwap? SwapOf(FlaggedIngredientDto flag)
+    {
+        ArgumentNullException.ThrowIfNull(flag);
+        return flag.Via is null ? Swaps.FirstOrDefault(s => s.Names.SequenceEqual(NamesOf(flag), StringComparer.OrdinalIgnoreCase)) : null;
+    }
+
     /// <summary>A piece of a step (a cooking-mode screen, a text part between timers) marked like <see cref="Steps"/>.</summary>
     public IReadOnlyList<AdaptedSegment> MarkStep(string text) => Mark(text, Swaps);
 
