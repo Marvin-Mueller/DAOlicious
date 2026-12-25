@@ -88,6 +88,7 @@ public sealed class HouseholdStores
         GuestInvites = new GuestInviteStore(folder.PathOf(GuestInviteStore.FileName), clock, gate, stamp);
         Menus = new MenuStore(folder.PathOf(MenuStore.FileName), gate, stamp);
         Restaurants = new RestaurantStore(folder);
+        HostGuides = new HostGuideStore(folder);
         SubstituteExperience = new SubstituteExperienceStore(folder.PathOf(SubstituteExperienceStore.FileName), gate, stamp);
         SubstitutePicks = new SubstitutePickStore(folder.PathOf(SubstitutePickStore.FileName), gate, stamp);
         Reminders = new Reminders.ReminderStore(folder);
@@ -114,6 +115,9 @@ public sealed class HouseholdStores
 
     /// <summary>Restaurants with what each person had there and how it went.</summary>
     public RestaurantStore Restaurants { get; }
+
+    /// <summary>Links for whoever cooks for the household (docs/features/host-guide.md).</summary>
+    public HostGuideStore HostGuides { get; }
 
     /// <summary>The household's id.</summary>
     public string Id { get; }

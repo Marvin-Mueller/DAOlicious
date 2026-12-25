@@ -16,7 +16,8 @@ public sealed class IngredientNamesTests : IDisposable
             CREATE TABLE recipes (
                 id TEXT PRIMARY KEY, title TEXT NOT NULL, source_url TEXT NOT NULL, verdict INTEGER NOT NULL,
                 has_unfixable_core INTEGER NOT NULL, ingredients_json TEXT NOT NULL, flags_json TEXT NOT NULL,
-                instructions_json TEXT NOT NULL DEFAULT '[]', ingested_at TEXT NOT NULL)
+                instructions_json TEXT NOT NULL DEFAULT '[]', ingested_at TEXT NOT NULL,
+                prep_time_minutes INTEGER, cook_time_minutes INTEGER, rest_time_minutes INTEGER, total_time_minutes INTEGER, image_path TEXT)
         """);
         Insert("a", ("2 Zwiebeln", "zwiebel"), ("Olivenöl", "olivenöl"), ("1 Zwiebel, rot", "Zwiebel"), ("Salz", ""));
         Insert("b", ("Oliven", "oliven"), ("1 Zwiebel", "zwiebel"), ("Äpfel", "apfel"));
@@ -30,6 +31,24 @@ public sealed class IngredientNamesTests : IDisposable
         var names = new SqliteRecipeQuery(Db).IngredientNames();
 
         Assert.Equal(["apfel", "oliven", "olivenöl", "zwiebel"], names);
+    }
+
+    [Fact]
+    public void TranslatedIngredients_NamesEveryFood_InEveryStoredLanguage()
+    {
+        _connection.Execute("CREATE TABLE recipe_translations (recipe_id TEXT, lang TEXT, title TEXT, ingredients_json TEXT, instructions_json TEXT)");
+        _connection.Execute("""
+            INSERT INTO recipe_translations VALUES
+                ('b', 'en', 'B', '[{"text":"Olives","item":"olives"},{"text":"1 onion","item":"onion"},{"text":"Apples","item":"apples"}]', '[]'),
+                ('b', 'es', 'B', '[{"text":"Aceitunas","item":"aceitunas"},{"text":"1 cebolla","item":"cebolla"},{"text":"Manzanas","item":"manzanas"}]', '[]'),
+                ('a', 'en', 'A', '[{"text":"old","item":"old"}]', '[]')
+        """);
+
+        var names = new SqliteRecipeQuery(Db).TranslatedIngredients();
+
+        Assert.Equal(["onion", "cebolla"], names["zwiebel"]);
+        Assert.Empty(names["olivenöl"]);
+        Assert.DoesNotContain(names.Values, n => n.Contains("old"));
     }
 
     [Fact]
