@@ -26,7 +26,7 @@ there. So one tap leads to a page with all three, the camera already running.
    (`kind.txt` = `scan`); the ingest asks the smallest Claude model what it shows
    (`recognise.py`): recipe, menu, meal, package, plain food or something else, and whether that is
    certain. It never rates anything. Costs well under a tenth of a cent; the reading that follows
-   costs what it did before. At most 60 photos per household and day.
+   costs what it did before. At most 60 photos per household and day; sorting a photo again counts too.
 4. **The existing readers do the rest.** When it is certain, the worker hands a copy of the photo to
    the reader for recipes, menus or meals and `/scan/{id}` shows what was recognised, waits and moves on
    to that reader's own check page. Nothing is read or rated in a second way.
@@ -39,10 +39,12 @@ there. So one tap leads to a page with all three, the camera already running.
    needs the barcode, read by the device and not guessed by a model.
 
 ## Consequences
-- The photo stays up to a day in the scan folder, for the correction; the readers still delete
+- The photo stays a day in the scan folder, for the correction. `DraftCleanup` then deletes it, at
+  the start of the app and every hour while it is awake, in every household; the readers still delete
   their own copy as soon as they are done.
 - Meals from here are estimated like a dish in a restaurant, without searching the household's
-  own recipes; the diary's own photo button still does that.
+  own recipes; the diary's own photo button still does that. Without the diary area there is
+  nowhere to put them, so the page says that dishes need it.
 - The older buttons ("Check a product", "Photograph the dish", the menu photo) stay for now. Once
   the scan has proven itself in daily use, the ones that only duplicate it go.
 - Receipts are not part of it: they belong to a finished shopping trip and are matched against it.

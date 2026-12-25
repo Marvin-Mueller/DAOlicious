@@ -1,10 +1,12 @@
 @page "/scan"
 @page "/scan/{ScanId}"
+@using DAOlicious.Web.Household
 @using DAOlicious.Web.Import
 @inject DraftStore Drafts
 @inject DraftReading Reading
 @inject IImportJobScheduler Jobs
 @inject NavigationManager Nav
+@inject FeatureAreaStore Areas
 
 @* One entry for anything (ADR 0095). Without an id: camera, clipboard, photos and a text field,
    all posting to ScanEndpoints. With one: what the photo shows, the way on to the reader's own
@@ -27,7 +29,7 @@
     }
     <div class="scan-any__entry" data-scan-sheet data-scan-any data-page-script="@Assets["js/pages/scanner.js"]">
         <ScanCamera Label="@T["Recognise.Camera"]" Class="scan-view--any">
-            <p class="scan-view__hint">@(Reading.Enabled ? T["Recognise.Hint"] : T["Scan.Hint"])</p>
+            <p class="scan-view__hint">@CameraHint</p>
             @if (Reading.Enabled)
             {
                 <button type="button" class="scan-view__shutter" data-scan-shutter aria-label="@T["Recognise.Shutter"]"></button>
@@ -115,6 +117,10 @@ else
                     <button type="submit" name="kind" value="@kind" class="add-way"><Icon Name="@IconOf(kind)" />@NameOf(kind)</button>
                 }
             </form>
+            @if (!Areas.Shows(FeatureArea.Diary))
+            {
+                <p class="hint">@T["Recognise.NoDiary"] <a href="/profile/areas">@T["Recognise.NoDiary.On"]</a></p>
+            }
             @if (!_waiting)
             {
                 @* A food or product by name; the same field as on the first page. *@
@@ -142,11 +148,19 @@ else
 
     [SupplyParameterFromQuery(Name = ScanEndpoints.ChooseParam)] private string? Choose { get; set; }
 
+    [CascadingParameter] private HttpContext? HttpContext { get; set; }
+
     private bool _kept;
     private bool _waiting;
     private bool _failed;
     private ScanResult? _found;
     private ScanTarget? _target;
+
+    /// <summary>What the camera can take; a dish only when somebody's diary can have it.</summary>
+    private string CameraHint =>
+        !Reading.Enabled ? T["Scan.Hint"]
+        : HttpContext is { } ctx && ScanEndpoints.MealPersonOf(ctx) is not null ? T["Recognise.Hint"]
+        : T["Recognise.Hint.NoDish"];
 
     private bool Choosing => Choose is not null;
 

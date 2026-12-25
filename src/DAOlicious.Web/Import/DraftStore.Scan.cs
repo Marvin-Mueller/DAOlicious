@@ -48,7 +48,7 @@ public sealed record ScanTarget(ScanKind Kind, string DraftId, Guid JobId);
 /// </summary>
 public sealed partial class DraftStore
 {
-    /// <summary>At most this many scanned photos per household within a day.</summary>
+    /// <summary>At most this many scanned photos per household within a day; reading one again as something else counts too.</summary>
     public const int MaxScansPerDay = 60;
 
     /// <summary>How long a scanned photo can still be handed to another reader.</summary>
@@ -91,6 +91,9 @@ public sealed partial class DraftStore
         await File.WriteAllTextAsync(Path.Combine(dir, "kind.txt"), ScanMark, ct).ConfigureAwait(false);
         return id;
     }
+
+    /// <summary>Counts one more reading of a kept photo; false when today's cap is reached.</summary>
+    public bool CountRescan() => CountToday(ScanLog, MaxScansPerDay);
 
     /// <summary>True when the id names a scan folder that is still kept.</summary>
     public bool IsScan(string? id) =>

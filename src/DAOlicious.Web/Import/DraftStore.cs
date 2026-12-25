@@ -46,7 +46,7 @@ public sealed record DraftFile(string FileName, string? ContentType, Stream Cont
 /// </summary>
 public sealed partial class DraftStore(string root, TimeProvider time)
 {
-    /// <summary>Drafts older than this are removed when a new one is created.</summary>
+    /// <summary>Drafts older than this are removed: when a new one is created and by <see cref="DraftCleanup"/>.</summary>
     public static readonly TimeSpan Lifetime = TimeSpan.FromDays(3);
 
     private static readonly JsonSerializerOptions Indented = new() { WriteIndented = true };
@@ -59,7 +59,7 @@ public sealed partial class DraftStore(string root, TimeProvider time)
         IReadOnlyList<DraftFile> files, string? text, string? url, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(files);
-        PruneOld();
+        RemoveExpired();
 
         var id = Guid.NewGuid().ToString("N");
         var dir = Directory.CreateDirectory(FolderOf(id)).FullName;
@@ -115,7 +115,7 @@ public sealed partial class DraftStore(string root, TimeProvider time)
     private string CreateReady(RecipeEdit edit, string sourceKind)
     {
         ArgumentNullException.ThrowIfNull(edit);
-        PruneOld();
+        RemoveExpired();
 
         var id = Guid.NewGuid().ToString("N");
         _ = Directory.CreateDirectory(FolderOf(id));
@@ -144,7 +144,7 @@ public sealed partial class DraftStore(string root, TimeProvider time)
     /// </summary>
     public string CreateBlank()
     {
-        PruneOld();
+        RemoveExpired();
 
         var id = Guid.NewGuid().ToString("N");
         _ = Directory.CreateDirectory(FolderOf(id));
@@ -280,7 +280,8 @@ public sealed partial class DraftStore(string root, TimeProvider time)
         }
     }
 
-    private void PruneOld()
+    /// <summary>Deletes drafts past <see cref="Lifetime"/> and scanned photos past <see cref="ScanLifetime"/>.</summary>
+    public void RemoveExpired()
     {
         if (!Directory.Exists(Root))
         {
@@ -293,7 +294,14 @@ public sealed partial class DraftStore(string root, TimeProvider time)
             var id = Path.GetFileName(dir);
             if (IsValidId(id) && Directory.GetLastWriteTimeUtc(dir) < now - (ReadLine(id, "kind.txt") == ScanMark ? ScanLifetime : Lifetime))
             {
-                Directory.Delete(dir, recursive: true);
+                try
+                {
+                    Directory.Delete(dir, recursive: true);
+                }
+                catch (DirectoryNotFoundException)
+                {
+                    // Two rounds met; the other one was faster.
+                }
             }
         }
     }

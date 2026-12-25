@@ -1,10 +1,12 @@
 using System.Net;
 using System.Net.Http.Headers;
 using System.Text.RegularExpressions;
+using DAOlicious.Web.Household;
 using DAOlicious.Web.Import;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Logging.Abstractions;
 
 namespace DAOlicious.Web.Tests;
 
@@ -223,6 +225,98 @@ public sealed partial class ScanTests : IDisposable
         _ = drafts.CreateBlank();
         Assert.False(Directory.Exists(drafts.FolderOf(id)));
     }
+
+    /// <summary>The photo goes on time in every household, also when nobody there starts another draft.</summary>
+    [Fact]
+    public async Task Cleanup_DeletesExpiredScans_InEveryHousehold()
+    {
+        var time = new ManualTimeProvider();
+        HouseholdStores Stores(string id, string folder) =>
+            new(id, new HouseholdFolder(Directory.CreateDirectory(Path.Combine(_dir, folder)).FullName), time);
+        var index = new HouseholdIndex(Directory.CreateDirectory(Path.Combine(_dir, "all")).FullName, time);
+        var further = index.Create("Weitere");
+        var registry = new HouseholdRegistry(Stores(HouseholdRegistry.HomeId, "all"), index, (entry, dir) =>
+            new HouseholdStores(entry.Id, new HouseholdFolder(dir), time));
+        registry.UseDemo(Stores(HouseholdRegistry.DemoId, "demo"));
+        DraftStore[] all = [registry.Home.Drafts, registry.Find(further.Id)!.Drafts, registry.Demo!.Drafts];
+        var scans = new List<string>();
+        var drafts = new List<string>();
+        foreach (var store in all)
+        {
+            scans.Add(store.FolderOf((await ScanAsync(store))!));
+            drafts.Add(store.FolderOf(store.CreateBlank()));
+        }
+
+        foreach (var folder in scans.Concat(drafts))
+        {
+            Directory.SetLastWriteTimeUtc(folder, time.GetUtcNow().UtcDateTime);
+        }
+
+        using var cleanup = new DraftCleanup(registry, time, NullLogger<DraftCleanup>.Instance);
+        cleanup.RunOnce();
+        Assert.All(scans, f => Assert.True(Directory.Exists(f)));
+
+        time.Advance(DraftStore.ScanLifetime + TimeSpan.FromMinutes(1));
+        cleanup.RunOnce();
+        Assert.All(scans, f => Assert.False(Directory.Exists(f)));
+        Assert.All(drafts, f => Assert.True(Directory.Exists(f)));
+
+        time.Advance(DraftStore.Lifetime);
+        cleanup.RunOnce();
+        Assert.All(drafts, f => Assert.False(Directory.Exists(f)));
+    }
+
+    /// <summary>The running app does it by itself: a photo left from before the start is gone soon after.</summary>
+    [Fact]
+    public async Task App_DeletesExpiredScans_AtItsStart()
+    {
+        var data = Directory.CreateDirectory(Path.Combine(_dir, "earlier")).FullName;
+        var root = Path.Combine(data, HouseholdStores.DraftsFolderName);
+        var before = new DraftStore(root, TimeProvider.System);
+        var folder = before.FolderOf((await ScanAsync(before))!);
+        Directory.SetLastWriteTimeUtc(folder, DateTime.UtcNow - DraftStore.ScanLifetime - TimeSpan.FromHours(1));
+
+        using var app = _base.WithWebHostBuilder(b => b.UseSetting("Daolicious:DbPath", Path.Combine(data, "recipes.db")));
+        _ = app.Services;
+        for (var i = 0; i < 100 && Directory.Exists(folder); i++)
+        {
+            await Task.Delay(100);
+        }
+
+        Assert.False(Directory.Exists(folder));
+    }
+
+    [Fact]
+    public async Task SortingAgain_CountsAgainstTheCap()
+    {
+        Recognises("""{"v":1,"kind":"recipe","sure":false,"foods":[]}""");
+        var id = await ScannedAsync();
+        while (Drafts.CountRescan())
+        {
+            // Use up the day.
+        }
+
+        var answer = await _client.PostFormAsync($"/scan/{id}", $"/scan/{id}", [new("kind", "Menu")]);
+        Assert.Equal("/scan?problem=limit", answer.Headers.Location?.OriginalString);
+        Assert.Empty(_importer.MenuCalls);
+    }
+
+    [Fact]
+    public async Task WithoutTheDiary_ThePageSaysWhyADishIsMissing()
+    {
+        Assert.Contains("Speisekarte, Gericht oder Zutat", await EntryAsync(), StringComparison.Ordinal);
+        _app.Services.GetRequiredService<HouseholdRegistry>().Home.Areas.Save(FeatureAreaChoice.AllOn with { Off = [nameof(FeatureArea.Diary)] });
+        Recognises("""{"v":1,"kind":"meal","sure":true,"foods":[]}""");
+        var page = await PageAsync(await ScannedAsync());
+
+        Assert.DoesNotContain("value=\"Meal\"", page, StringComparison.Ordinal);
+        Assert.Contains("Gerichte brauchen das Tagebuch.", page, StringComparison.Ordinal);
+        Assert.Contains("href=\"/profile/areas\"", page, StringComparison.Ordinal);
+        Assert.Contains("Strichcode, Rezept, Speisekarte oder Zutat", await EntryAsync(), StringComparison.Ordinal);
+    }
+
+    private async Task<string> EntryAsync() =>
+        WebUtility.HtmlDecode(await _client.GetStringAsync(new Uri(ScanEndpoints.Path, UriKind.Relative)));
 
     private static async Task<string?> ScanAsync(DraftStore drafts)
     {

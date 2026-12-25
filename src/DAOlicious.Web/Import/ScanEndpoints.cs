@@ -134,11 +134,7 @@ public static class ScanEndpoints
         }
 
         var services = ctx.RequestServices;
-        // Who a dish is for, as on the diary's own photo button; nobody without a diary.
-        var people = services.GetRequiredService<FeatureAreaStore>().Shows(FeatureArea.Diary)
-            ? DiaryAccess.Visible(ctx, services.GetRequiredService<AudienceResolver>().People)
-            : [];
-        var person = people is [var first, ..] ? first.Id : null;
+        var person = MealPersonOf(ctx);
         var language = services.GetRequiredService<Localization.Texts>().Language.BaseLanguage;
         var uploads = files.ConvertAll(static f => new DraftFile(f.FileName, f.ContentType, f.OpenReadStream()));
         try
@@ -156,6 +152,13 @@ public static class ScanEndpoints
         }
     }
 
+    /// <summary>Whose diary a dish goes to, as on the diary's own photo button; null when nobody's or without a diary.</summary>
+    internal static string? MealPersonOf(HttpContext ctx) =>
+        ctx.RequestServices.GetRequiredService<FeatureAreaStore>().Shows(FeatureArea.Diary)
+        && DiaryAccess.Visible(ctx, ctx.RequestServices.GetRequiredService<AudienceResolver>().People) is [var first, ..]
+            ? first.Id
+            : null;
+
     private static async Task<string> ReadAsAsync(string id, string? chosen, DraftStore drafts, IImportJobScheduler jobs, CancellationToken ct)
     {
         if (!drafts.IsScan(id) || !Enum.TryParse<ScanKind>(chosen, ignoreCase: true, out var kind) || !drafts.CanRead(id, kind))
@@ -168,6 +171,12 @@ public static class ScanEndpoints
         if (before?.Kind == kind && jobs.Find(before.JobId) is { IsFinished: false })
         {
             return PageHref(id);
+        }
+
+        // Reading costs more than recognising: sorting one photo again and again must not get around the cap.
+        if (!drafts.CountRescan())
+        {
+            return $"{Path}?{ProblemParam}=limit";
         }
 
         _ = await ScanHandover.StartAsync(drafts, id, kind, (job, draft) => draft switch
