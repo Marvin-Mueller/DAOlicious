@@ -55,6 +55,13 @@ public static partial class StepWork
             : StepWorkKind.Main;
     }
 
+    /// <summary>Only washes, peels or cuts: what it names is the whole food, and later steps mean the same one.</summary>
+    internal static bool OnlyCuts(string text) =>
+        KindOf(text, cold: true) == StepWorkKind.Prep && !Mix().IsMatch(Fold(text));
+
+    /// <summary>Where folded text stirs things together.</summary>
+    internal static Match MixIn(string folded) => Mix().Match(folded);
+
     /// <summary>The author says it runs beside the step before ("In der Zwischenzeit ...", "Meanwhile, ...").</summary>
     internal static bool StartsMeanwhile(string text) => Meanwhile().IsMatch(Fold(text));
 

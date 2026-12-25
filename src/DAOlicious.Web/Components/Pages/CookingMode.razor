@@ -48,7 +48,7 @@ else
 
     <CookingContent Recipe="_recipe" Factor="_factor" Adapted="_adapted" LeftOut="_leftOut" LeftOutLines="_leftOutLines"
                     Splits="_splits" TasteSplits="_tasteSplits"
-                    Screens="_screens" RecipeUrl="@recipeUrl" CookUrl="@cookUrl" SwapSheet="CookSwapSheets.Id" ClockHref="@TimerGuide.Address(cookUrl)">
+                    Screens="_screens" Shared="@(_together is not null)" RecipeUrl="@recipeUrl" CookUrl="@cookUrl" SwapSheet="CookSwapSheets.Id" ClockHref="@TimerGuide.Address(cookUrl)">
         <Close>
             <a href="@recipeUrl" class="icon-btn" data-swipe-close aria-label="@T["Cook.Close"]" title="@T["Cook.Close"]"><Icon Name="x" /></a>
         </Close>

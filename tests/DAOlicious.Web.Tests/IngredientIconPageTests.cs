@@ -40,7 +40,7 @@ public sealed class IngredientIconPageTests : IDisposable
 
         // Between the amount and the name; the text still reads "800 g Kartoffeln" with one space.
         Assert.Matches(
-            "<span class=\"amount-line__qty\">800 g</span> <svg class=\"amount-line__icon\" aria-hidden=\"true\" focusable=\"false\"><use href=\"[^\"#]*ingredients[^\"#]*\\.svg#potato\"",
+            "<span class=\"amount-line__qty\">800 g</span> <svg class=\"amount-line__icon\" aria-hidden=\"true\" focusable=\"false\"><use href=\"[^\"#]*foods[^\"#]*\\.svg#potato\"",
             html);
         // The line without a stamp has none; its name still takes the last column (CSS).
         Assert.Equal(1, html.Split("class=\"amount-line__icon\"").Length - 1);

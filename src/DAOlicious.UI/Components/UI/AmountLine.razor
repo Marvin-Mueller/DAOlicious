@@ -10,7 +10,7 @@
    A line with a drawn ingredient icon puts it in a column between the two (IngredientIcon). *@
 @* Written without line breaks between the parts: the text reads "300 g Rahm" with exactly one
    real space, for screen readers, copying and text matching (the grid ignores the space). *@
-<span class="@LineClass"><span class="amount-line__qty">@DotMark@_amount</span> <IngredientIcon Id="@Icon" /><span class="amount-line__name">@Lead<span class="@NameClass">@_rest@AdaptedPart</span>@ChildContent</span></span>
+<span class="@LineClass"><span class="amount-line__qty">@DotMark@_amount</span> <IngredientIcon Id="@Icon" InColour="InColour" /><span class="amount-line__name">@Lead<span class="@NameClass">@_rest@AdaptedPart</span>@ChildContent</span></span>
 
 @code {
     /// <summary>The line as shown (already scaled); ignored when <see cref="Segments"/> is set.</summary>
@@ -27,6 +27,9 @@
 
     /// <summary>Id of the line's drawn icon (docs/features/ingredient-icons.md); null = none.</summary>
     [Parameter] public string? Icon { get; set; }
+
+    /// <summary>The icon in colour (<see cref="IngredientIcon.InColour"/>).</summary>
+    [Parameter] public bool InColour { get; set; }
 
     /// <summary>"warn" or "stop" for a flagged line; null = no dot.</summary>
     [Parameter] public string? Dot { get; set; }

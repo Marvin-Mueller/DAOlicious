@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text;
+using System.Text.RegularExpressions;
 using DAOlicious.Data;
 using DAOlicious.Web.Components.UI;
 
@@ -12,7 +13,7 @@ namespace DAOlicious.Web.Recipes;
 /// start of compounds allowed ("Zwiebeln" in "Zwiebelwürfel"). Presentation only: plain string
 /// matching on stored data, no knowledge-base lookup. A step that names no line shows none.
 /// </summary>
-public static class StepIngredients
+public static partial class StepIngredients
 {
     /// <summary>Shortest name that may match as the start of a longer word ("Ei" must not match "Eis").</summary>
     private const int MinStemLength = 4;
@@ -78,6 +79,18 @@ public static class StepIngredients
         return [.. perStep.Select(used => (IReadOnlyList<int>)[.. used])];
     }
 
+    /// <summary>Whether <paramref name="word"/> is the line's own name, not just the start of a compound.</summary>
+    internal static bool Names(RecipeIngredientDto line, string word) =>
+        Words(word) is [var only] && Names(line).Select(Head).OfType<string>().Any(head => only == head || only == Stem(head) || Stem(only) == head);
+
+    /// <summary>Whether the line speaks of <paramref name="word"/> anywhere, also beside its name ("1 TL Butter für die Form").</summary>
+    internal static bool Mentions(RecipeIngredientDto line, string word) =>
+        Words(word) is [var only] && Words(string.Join(' ', [line.RawText, .. Names(line)])).Exists(other => Stem(other) == Stem(only));
+
+    /// <summary>What a line says behind the food: "Butter für die Form", "Zwiebeln, gehackt", "Bohnen aus der Dose".</summary>
+    [GeneratedRegex(@"(?:,|\s(?:f\u00fcr|zum|zur|aus|in|mit|ohne|nach|for|from|with|to)\s).*$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.Singleline, 200)]
+    private static partial Regex Purpose();
+
     /// <summary>Lines with the same names ("Zucker", "Margarine (weiche)") share a key; empty when a line has no name.</summary>
     private static string Key(RecipeIngredientDto line) =>
         string.Join('|', Names(line).Select(Head).OfType<string>().Select(Stem).Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal));
@@ -90,6 +103,11 @@ public static class StepIngredients
         if (!string.IsNullOrWhiteSpace(line.Item))
         {
             yield return line.Item;
+        }
+        else
+        {
+            // The recipe's own word ("Basmatireis", "Zucchini") when the rated name is a wider one ("Reis", "Gemüse").
+            yield return Purpose().Replace(ShoppingList.NameOf(line), "");
         }
 
         if (!string.IsNullOrWhiteSpace(line.CanonicalName))
