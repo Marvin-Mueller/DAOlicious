@@ -32,8 +32,10 @@ RUN --mount=type=cache,id=nuget,target=/root/.nuget/packages \
 # Runtime: ASP.NET + Python for the on-demand import
 # ---------------------------------------------------------------------------
 FROM mcr.microsoft.com/dotnet/aspnet:11.0-resolute AS runtime
+# Pango and HarfBuzz set the text of the cookbook's PDF (WeasyPrint, ADR 0099).
 RUN apt-get update \
  && apt-get install -y --no-install-recommends python3 python3-venv ca-certificates \
+        libpango-1.0-0 libpangoft2-1.0-0 libharfbuzz-subset0 \
  && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
@@ -43,7 +45,8 @@ COPY ingest/pyproject.toml ingest/requirements.txt ingest/
 RUN python3 -m venv ingest/.venv \
  && python3 -c "import tomllib; print('\n'.join(tomllib.load(open('ingest/pyproject.toml', 'rb'))['project']['dependencies']))" > /tmp/deps.txt \
  && ingest/.venv/bin/pip install --no-cache-dir -c ingest/requirements.txt -r /tmp/deps.txt \
- && rm /tmp/deps.txt
+ && rm /tmp/deps.txt \
+ && ingest/.venv/bin/python -c "import weasyprint"
 COPY ingest/ ingest/
 # Editable install: score_bridge.py finds the repo root via __file__.
 RUN ingest/.venv/bin/pip install --no-cache-dir --no-deps -e ingest/

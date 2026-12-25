@@ -41,6 +41,13 @@ public interface IRecipeImporter
         Task.FromResult(ImportOutcome.Failed(new TextRef("Import.Failed")));
 
     /// <summary>
+    /// Lays out the cookbook in <paramref name="folder"/> for a book printer via <c>daolicious_ingest.book_pdf</c>
+    /// (ADR 0099): <c>sheets.json</c> becomes <c>book.pdf</c> and <c>pages.json</c>.
+    /// </summary>
+    Task<ImportOutcome> LayOutCookbookAsync(string folder, CancellationToken ct) =>
+        Task.FromResult(ImportOutcome.Failed(new TextRef("Cookbook.Order.Failed")));
+
+    /// <summary>
     /// Reads the inputs in a draft folder (photos, PDFs, text, social link) into
     /// <c>draft.json</c> via <c>daolicious_ingest.extract_draft</c> (Claude, ADR 0011).
     /// </summary>

@@ -35,8 +35,37 @@ favourites filter; a search or another filter hides it.
    to print it. The photos melt one after the other (`js/menu-photos.js`), and the print button waits
    for them (`js/print.js`). The page says when more were chosen.
 
+## Ordering
+"Order as a book" (`/cookbook/order`) makes a PDF a book printer accepts and leads to printers of the
+household's country. The household orders and pays there itself: the app has no account, contract or
+payment with any of them, and the links pay nobody.
+
+1. **The server lays it out** (ADR 0099): `CookbookSheets` renders the sheets of `/cookbook`, the job
+   `CookbookPdf` runs `daolicious_ingest.book_pdf` over them. A4 upright with 3 mm bleed on every side, fonts
+   embedded, one recipe per sheet as on `/cookbook`, page numbers in the contents. The page count is a
+   multiple of 4 and at least 16, which all listed printers bind; the pages that adds are for notes.
+2. **One book per household** (`DraftStore.Cookbook`): the next one replaces it, and it goes with the other
+   drafts after their lifetime. A second tap waits for the book in the making; a changed one, such as the
+   gift instead of "For us", replaces it, so nobody gets notes they meant to leave out.
+3. **The printer reads the book.** For "For us" the page says so before the links, and names "To give away"
+   as the way without notes and what somebody does not tolerate.
+4. **Printers** (`BookPrinters`): the suggested one first. The country comes from the language of the app and
+   the region the device names (`de-CH`); without either, both countries show. Printers that cannot bind
+   that many pages stay out. Prices are "from about": read on the printers' pages on 2026-12-25.
+
+| Printer | Countries | A4 hardcover | Pages | One copy | Shipping | Cover |
+|---|---|---|---|---|---|---|
+| [Bookfactory](https://pdf-to-book.bookfactory.ch/de) | CH (suggested) | glued | 16 to 400 | from CHF 34.10 | CHF 5.90, from CHF 50 on 8.90 | designed online |
+| [epubli](https://www.epubli.com/buch/kochbuch-drucken) | DE (suggested), CH | glued | 36 to 980, adds blank pages itself | 17 to 18 € for 40 to 60 pages, 20 of them in colour | 2.95 € in Germany, 9.95 € abroad | designed online |
+| [viaprinto](https://www.viaprinto.de/hardcover-buch-drucken) | DE | glued or sewn | 28 to 300 | shown when ordering | included | a file of one's own |
+
+Left out: CEWE (takes only its own InDesign template, no plain PDF), BoD (5 mm bleed), WIRmachenDRUCK
+(from 80 pages), drucks.ch (from 48), printu.ch (from 200 copies), print24 (from 40), myBuchdruck and Lulu (a cover file with
+a spine width of one's own). Ordering inside the app would take a partner contract and payment.
+
+A book for the household itself and those close to it is private use, also when a printer makes the copies
+(Swiss Copyright Act, art. 19); selling it is not, and the page says so. The gift keeps its stricter rule
+from point 6 above.
+
 ## Not built
-- **Ordering a bound book** through a print service: needs an account and costs money. The PDF can be
-  taken to any print shop.
-- **Page numbers:** browsers cannot fill them into the contents.
 - **A photo-only page per recipe:** doubles the paper; more own photos stand below the text instead.

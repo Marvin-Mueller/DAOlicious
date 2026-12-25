@@ -35,3 +35,10 @@
 @media print {
     .cookbook-contents__chapters { margin-top: 4mm; }
 }
+
+/* The printers (/cookbook/order): one block each, the suggested one first. */
+.cookbook-printers > li { display: grid; justify-items: start; gap: var(--space-2); padding-block: var(--space-4); }
+.cookbook-printers h4 { margin: 0; font: var(--type-headline); }
+.cookbook-printers__country { margin: var(--space-4) 0 0; font: var(--type-headline); }
+.cookbook-printers__pick { display: flex; align-items: center; gap: var(--space-1); margin: 0; font: var(--type-footnote); color: var(--color-accent); }
+.cookbook-printers__pick .icon { width: 1rem; height: 1rem; }

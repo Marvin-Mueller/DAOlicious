@@ -1,0 +1,96 @@
+using System.Text.Json;
+
+namespace DAOlicious.Web.Import;
+
+/// <summary>The household's cookbook as a PDF for a book printer.</summary>
+/// <param name="Id">Its folder.</param>
+/// <param name="Pages">Number of pages; null while it is not laid out.</param>
+/// <param name="Gift">Laid out to be given away: without notes and what the household does not tolerate.</param>
+/// <param name="Path">The file.</param>
+public sealed record CookbookPdfFile(string Id, int? Pages, bool Gift, string Path);
+
+/// <summary>
+/// The cookbook for a book printer (docs/features/printed-cookbook.md): a folder with <c>book.json</c>, which the
+/// ingest (<c>daolicious_ingest.book_pdf</c>) turns into <c>book.pdf</c> and, last, <c>pages.json</c>.
+/// </summary>
+public sealed partial class DraftStore
+{
+    private const string BookFile = "book.pdf";
+    private const string PagesFile = "pages.json";
+
+    /// <summary>Not <c>book.json</c>: that names the printed book a draft comes from.</summary>
+    private const string SheetsFile = "sheets.json";
+    private const string GiftMark = "gift.txt";
+
+    /// <summary>Creates the folder for a book and drops the household's last one: a book with photos is large, and the volume small.</summary>
+    /// <param name="sheets">What the ingest lays out.</param>
+    /// <param name="gift">Whether it is the book to give away.</param>
+    public string CreateCookbook(string sheets, bool gift)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(sheets);
+        RemoveExpired();
+        while (Cookbook() is { } last)
+        {
+            Drop(last.Id);
+        }
+
+        var id = Guid.NewGuid().ToString("N");
+        var folder = Directory.CreateDirectory(FolderOf(id)).FullName;
+        if (gift)
+        {
+            File.WriteAllText(Path.Combine(folder, GiftMark), "");
+        }
+
+        File.WriteAllText(Path.Combine(folder, SheetsFile), sheets);
+        return id;
+    }
+
+    /// <summary>Whether the book of a folder is made from exactly these sheets.</summary>
+    public bool IsCookbookOf(string id, string sheets)
+    {
+        try
+        {
+            return File.ReadAllText(Path.Combine(FolderOf(id), SheetsFile)) == sheets;
+        }
+        catch (IOException)
+        {
+            return false;
+        }
+    }
+
+    /// <summary>The household's last book; null without one.</summary>
+    public CookbookPdfFile? Cookbook()
+    {
+        var id = Directory.Exists(Root)
+            ? Directory.EnumerateDirectories(Root).Select(d => Path.GetFileName(d)).FirstOrDefault(d => IsValidId(d) && File.Exists(Path.Combine(FolderOf(d), SheetsFile)))
+            : null;
+        return id is null ? null : new CookbookPdfFile(id, PagesOf(id), File.Exists(Path.Combine(FolderOf(id), GiftMark)), Path.Combine(FolderOf(id), BookFile));
+    }
+
+    private void Drop(string id)
+    {
+        // Without its sheets the folder is no book any more, even if the rest stays for a moment.
+        File.Delete(Path.Combine(FolderOf(id), SheetsFile));
+        try
+        {
+            Delete(id);
+        }
+        catch (IOException)
+        {
+            // The ingest is still writing into it: RemoveExpired takes the folder later.
+        }
+    }
+
+    private int? PagesOf(string id)
+    {
+        try
+        {
+            using var pages = JsonDocument.Parse(File.ReadAllText(Path.Combine(FolderOf(id), PagesFile)));
+            return pages.RootElement.GetProperty("pages").GetInt32();
+        }
+        catch (Exception ex) when (ex is IOException or JsonException or KeyNotFoundException)
+        {
+            return null;
+        }
+    }
+}

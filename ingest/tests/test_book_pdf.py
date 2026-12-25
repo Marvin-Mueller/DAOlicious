@@ -1,0 +1,169 @@
+"""Tests for the cookbook as a PDF for a book printer (no network)."""
+
+from __future__ import annotations
+
+import json
+import re
+from pathlib import Path
+
+import pytest
+from PIL import Image
+from pypdf import PdfReader
+
+from daolicious_ingest import book_pdf
+from daolicious_ingest.book_pdf import MIN_PAGES, BookFiles, main
+
+WWWROOT = Path(__file__).parents[2] / "src" / "DAOlicious.Web" / "wwwroot"
+FONTS = {f"fonts/{f.name}": str(f) for f in (WWWROOT / "fonts").glob("*.woff2")}
+COVER = (
+    '<section class="menu-paper cookbook-cover"><h2 class="menu-cover__title">Buch</h2></section>'
+)
+MM = 72 / 25.4
+
+
+def _recipe(number: int, *, steps: int = 3, photo: str | None = None) -> str:
+    picture = f'<div class="menu-paper__photo"><img src="{photo}" alt="" /></div>' if photo else ""
+    lines = "".join(f"<li><div>Schritt {n} {'rühren ' * 12}</div></li>" for n in range(steps))
+    return (
+        f'<article class="menu-paper menu-recipe">{picture}<div class="menu-paper__main">'
+        f'<h2 id="menu-recipe-{number}" class="menu-recipe__title">Gericht {number}</h2>'
+        f'<div class="menu-recipe__body"><section class="menu-recipe__steps"><ol>{lines}</ol>'
+        "</section></div></div></article>"
+    )
+
+
+def _contents(count: int) -> str:
+    lines = "".join(
+        f'<li><span>Nr {n}</span> <a class="menu-item__no" href="#menu-recipe-{n}"></a></li>'
+        for n in range(1, count + 1)
+    )
+    chapters = f'<div class="cookbook-contents__chapters"><section class="cookbook-contents__chapter"><ul>{lines}</ul></section></div>'  # noqa: E501
+    return f'<section class="menu-paper cookbook-contents">{chapters}</section>'
+
+
+def _folder(tmp_path: Path, recipes: list[str], files: dict[str, str] | None = None) -> Path:
+    folder = tmp_path / "d1"
+    folder.mkdir()
+    book = {
+        "v": 1,
+        "lang": "de",
+        "title": 'Omas "Beste" & mehr',
+        "look": "menu-look--gold",
+        "notes": "Notizen",
+        "sheets": [COVER, _contents(len(recipes)), *recipes],
+        "files": {**FONTS, **(files or {})},
+    }
+    (folder / "sheets.json").write_text(json.dumps(book), encoding="utf-8")
+    return folder
+
+
+def _bound(folder: Path) -> PdfReader:
+    assert main(["--dir", str(folder)]) == 0
+    book = PdfReader(folder / "book.pdf")
+    pages = json.loads((folder / "pages.json").read_text(encoding="utf-8"))
+    assert pages == {"v": 1, "pages": len(book.pages)}
+    return book
+
+
+def _photo(path: Path, width: int, height: int, orientation: int | None = None) -> str:
+    exif = Image.Exif()
+    if orientation:
+        exif[0x0112] = orientation
+    Image.new("RGB", (width, height), "teal").save(path, exif=exif)
+    return str(path)
+
+
+def test_pages_are_a4_with_bleed_and_embedded_fonts(tmp_path: Path) -> None:
+    page = _bound(_folder(tmp_path, [_recipe(1)])).pages[2]
+    assert [round(float(v) / MM) for v in (page.trimbox.width, page.trimbox.height)] == [210, 297]
+    assert [round(float(v) / MM) for v in (page.mediabox.width, page.mediabox.height)] == [216, 303]
+    fonts = [f.get_object() for f in page["/Resources"]["/Font"].values()]
+    assert {re.sub(r"^.*\+", "", f["/BaseFont"]).split("-")[0] for f in fonts} == {
+        "Fraunces",
+        "Hanken",
+    }
+
+
+def test_contents_name_the_page_of_each_recipe(tmp_path: Path) -> None:
+    # The second recipe needs more than a page, so number and page part ways after it.
+    book = _bound(_folder(tmp_path, [_recipe(1), _recipe(2, steps=40), _recipe(3)]))
+    named = re.findall(r"Nr (\d)\s+(\d+)", book.pages[1].extract_text())
+    assert len(named) == 3
+    for recipe, page in named:
+        assert f"Gericht {recipe}" in book.pages[int(page) - 1].extract_text()
+    assert int(named[2][1]) > 5
+
+
+@pytest.mark.parametrize(("recipes", "expected"), [(1, MIN_PAGES), (15, 20), (18, 20)])
+def test_note_pages_fill_the_book_to_what_a_binding_needs(
+    tmp_path: Path, recipes: int, expected: int
+) -> None:
+    book = _bound(_folder(tmp_path, [_recipe(n) for n in range(1, recipes + 1)]))
+    assert len(book.pages) == expected
+    notes = sum("Notizen" in p.extract_text() for p in book.pages)
+    assert notes == expected - recipes - 2
+
+
+def test_photo_shrinks_before_the_text_needs_another_page(tmp_path: Path) -> None:
+    files = {"/p/a.jpg": _photo(tmp_path / "a.jpg", 2000, 1400)}
+    recipes = [_recipe(1, steps=2, photo="/p/a.jpg"), _recipe(2, steps=12, photo="/p/a.jpg")]
+    folder = _folder(tmp_path, recipes, files)
+    binder = book_pdf.Binder(
+        json.loads((folder / "sheets.json").read_text(encoding="utf-8")),
+        BookFiles({**FONTS, **files}, tmp_path),
+        tmp_path,
+    )
+    short, long = (binder._fitted(r) for r in recipes)
+    room = [int(re.search(r"--room: (\d+)mm", sheet)[1]) for sheet, _ in (short, long)]
+    assert room[0] > room[1]
+    assert [pages for _, pages in (short, long)] == [1, 1]
+
+
+def test_small_photos_are_not_stretched_over_the_page(tmp_path: Path) -> None:
+    files = {"/p/a.jpg": _photo(tmp_path / "a.jpg", 960, 640)}
+    folder = _folder(tmp_path, [_recipe(1, photo="/p/a.jpg")], files)
+    book = json.loads((folder / "sheets.json").read_text(encoding="utf-8"))
+    binder = book_pdf.Binder(book, BookFiles({**FONTS, **files}, tmp_path), tmp_path)
+    assert "sheet--small" in binder._fitted(book["sheets"][2])[0]
+
+
+def test_photos_are_upright_and_no_larger_than_paper_shows(tmp_path: Path) -> None:
+    files = BookFiles(
+        {
+            "/p/turned.jpg": _photo(tmp_path / "turned.jpg", 800, 600, orientation=6),
+            "/p/huge.png": _photo(tmp_path / "huge.png", 4000, 3000),
+        },
+        tmp_path,
+    )
+    assert files.width("/p/turned.jpg") == 600
+    assert files.width("/p/huge.png") == book_pdf.MAX_PIXELS
+    assert files.width("/p/huge.png?small") == book_pdf.SMALL_PIXELS
+    assert files.width("/p/unknown.jpg") == 0
+
+
+@pytest.mark.parametrize(
+    "src", ["https://example.org/a.jpg", "file:///etc/hostname", "/etc/passwd"]
+)
+def test_only_files_of_the_book_are_read(tmp_path: Path, src: str) -> None:
+    with pytest.raises(ValueError, match="Not a file of the book"):
+        BookFiles(FONTS, tmp_path).fetch(src if "://" in src else f"http://book.invalid{src}")
+    # The recipe prints all the same.
+    assert "Gericht 1" in _bound(_folder(tmp_path, [_recipe(1, photo=src)])).pages[2].extract_text()
+
+
+def test_unreadable_photo_does_not_cost_the_book(tmp_path: Path) -> None:
+    (tmp_path / "broken.jpg").write_bytes(b"\xff\xd8\xff nonsense")
+    files = {"/p/broken.jpg": str(tmp_path / "broken.jpg")}
+    folder = _folder(tmp_path, [_recipe(1, photo="/p/broken.jpg")], files)
+    assert "Gericht 1" in _bound(folder).pages[2].extract_text()
+    assert not (folder / "photos").exists()
+
+
+def test_colours_are_those_of_the_app() -> None:
+    tokens = (WWWROOT / "css" / "tokens.css").read_text(encoding="utf-8")
+    styles = Path(book_pdf.__file__).with_name("book.css").read_text(encoding="utf-8")
+    looks = dict(re.findall(r"\.menu-look--(\w+) \{ --accent: (#\w+); \}", styles))
+    assert looks == dict(re.findall(r"--paper-(\w+):\s*(#\w+);", tokens))
+    accent = re.search(r"--accent-blueberry:\s*light-dark\((#\w+)", tokens)
+    assert accent
+    assert f"body {{\n    --accent: {accent[1]};" in styles
