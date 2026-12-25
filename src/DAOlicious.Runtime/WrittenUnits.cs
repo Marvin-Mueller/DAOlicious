@@ -11,7 +11,7 @@ internal static class WrittenUnits
     private static readonly HashSet<string> Words = new(
     [
         "kg", "g", "Gramm", "ml", "dl", "cl", "l", "Liter", "Litern", "EL", "Esslöffel", "Essloffel", "TL", "Teelöffel", "Teeloffel",
-        "Dose", "Dosen", "Prise", "Prisen", "Packung", "Packungen", "Pack", "Packs", "Pck", "Pkt", "Päckchen", "Päckli", "Paeckli", "Briefchen", "Becher", "Bund", "Kistchen", "Kistli",
+        "Dose", "Dosen", "Büchse", "Büchsen", "Buechse", "Buechsen", "Prise", "Prisen", "Packung", "Packungen", "Pack", "Packs", "Pck", "Pkt", "Päckchen", "Päckli", "Paeckli", "Briefchen", "Becher", "Bund", "Kistchen", "Kistli",
         "Schale", "Schalen", "Schälchen", "Schaelchen",
         "Zweig", "Zweige", "Zweiglein", "Zweig/e",
         "Msp", "Messerspitze", "Messerspitzen", "Kugel", "Kugeln", "Stange", "Stangen", "Stängel", "Stiel", "Stiele",

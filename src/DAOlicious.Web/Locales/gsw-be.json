@@ -2994,7 +2994,7 @@
   "Help.PantryKeeps.Q": "Wohär weiss d App, wie lang Offnigs hebt?",
   "Help.PantryKeeps.A": "Bi Miuch, Rahm, Joghurt, Frischchäs, Hartchäs, Butter, Speck, Würschtli, Ufschnitt u Mayonnaise kennt d App e Richtwärt, wie lang s offe u kühl meischt guet blybt, jedes Mau mit Quelle (im Blatt vom Artikel verlinkt).\nTreisch du „Geöffnet am“ y, zeigt „Zu Hause“ a de letschte Täg u när e ruhigi Zyle mit ere Uhr.\nDas isch e Richtwärt us Läbesmittu-Tabäue, kei Garantie u kei Ussag zu Histamin: Lueg u schmöck glych säuber.\nD Ampu änderet sech drdür nie.",
   "Help.Restock.Q": "Wie chunt öppis vo säuber wider uf d Lischte?",
-  "Help.Restock.A": "Tipp under «Deheime» uf en Artikel u schalt «Geng im Huus» y.\nSobald er ufbrucht isch (o nach em Choche) oder under d Mängi bi «Nachechoufe ab» fallt, steit er eimal mit «Nachechoufe» uf dr Ychoufslischte.\nLöschsch d Zyle, blybt si wäg bis zum nächschte Mal.",
+  "Help.Restock.A": "Was dir regelmässig choufet, setzt d App säuber mit «Nachechoufe» uf d Ychoufslischte, we s äuä gly usgeit. Si lehrt das us em Abghäägglete u us Kassezedle, nach öppe vier Ychöif.\nBruucht s es nid? Wüsch d Zyle nach links wäg. Nach em zwöite Mau hingerenang chunt si nümme.\nSöu öppis sofort zrügg uf d Lischte, we s ufbrucht isch, tipp s under «Deheime» aa u schalt «Geng im Huus» y. Mit «Nachechoufe ab» chunt s scho bi mene chlyne Räschte.",
   "Home.Generate.Action": "Es Rezäpt drus entwärfe",
   "Home.Generate.Hint": "D KI schribt e Entwurf, du prüefsch ne vorem Spichere.",
   "Home.Generate.Limit": "I de letschte 24 Stund si scho {0} Entwürf entstande. Speter geit s wieder.",
