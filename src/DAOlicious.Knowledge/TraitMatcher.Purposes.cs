@@ -118,7 +118,7 @@ public sealed partial class TraitMatcher
 
         /// <summary>"zum Braten und Backen gut geeignet", "und Garnieren grob gehackt": nothing but a state is left.</summary>
         private static readonly Regex OnlyStates = AtStart(
-            $@"(?:{Any("verb_adverbs", "states", "free_words", "minced_states", "left_at_the_end")}{End}"
+            $"(?:{Any("verb_adverbs", "states", "free_words", "minced_states", "left_at_the_end")}{End}"
             + $@"|(?-i:[a-zäöü])\w*(?:ge\w+t|iert|ig|lich){End}|[\s&]|(?:und|oder){End})+\z");
 
         private static readonly Regex NextDish = AtStart(Dish);
