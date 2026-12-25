@@ -10,7 +10,7 @@ namespace DAOlicious.Web.Import;
 public static class ScanHandover
 {
     /// <summary>The kinds a photo can be read as, in the order the page offers them.</summary>
-    public static readonly IReadOnlyList<ScanKind> Readable = [ScanKind.Recipe, ScanKind.Menu, ScanKind.Meal, ScanKind.Package, ScanKind.ShoppingList, ScanKind.Receipt];
+    public static readonly IReadOnlyList<ScanKind> Readable = [ScanKind.Recipe, ScanKind.Menu, ScanKind.Meal, ScanKind.Package, ScanKind.ShoppingList, ScanKind.Receipt, ScanKind.Stock];
 
     /// <summary>
     /// Copies the photo for the reader of <paramref name="kind"/>, queues its job and remembers both.
@@ -21,11 +21,26 @@ public static class ScanHandover
     {
         ArgumentNullException.ThrowIfNull(drafts);
         ArgumentNullException.ThrowIfNull(enqueue);
+        if (kind == ScanKind.Stock)
+        {
+            // No copy: the scan itself goes on collecting photos (ADR 0098).
+            if (drafts.StartStock(id))
+            {
+                drafts.ClearScanTarget(id);
+                drafts.SetStockJob(id, enqueue(ImportJobKind.TakeStock, id).Id);
+            }
+
+            return null;
+        }
+
         if (await drafts.CopyScanForAsync(id, kind, ct).ConfigureAwait(false) is not { } draft)
         {
             return null;
         }
 
+        drafts.EndStock(id);
+        // A quick worker would else see the reader before it and drop this draft as superseded.
+        drafts.ClearScanTarget(id);
         var target = new ScanTarget(kind, draft, enqueue(JobOf(kind), draft).Id);
         drafts.SetScanTarget(id, target);
         return target;
@@ -45,7 +60,7 @@ public static class ScanHandover
             ScanKind.ShoppingList when drafts.ListLinesOf(id) is not null => Shopping.ShoppingScanEndpoints.PageHref(id),
             ScanKind.Receipt when drafts.ReceiptTextOf(id) is not null => $"{ReceiptCheck.PagePath}?{ReceiptUploadEndpoints.ReceiptParam}={id}",
             ScanKind.Package when drafts.LabelOf(id) is { Ingredients.Length: > 0 } label => Shopping.ProductLabelEndpoints.CheckHref(label.Barcode, id),
-            ScanKind.Other or ScanKind.Food or _ => null,
+            ScanKind.Other or ScanKind.Food or ScanKind.Stock or _ => null,
         };
     }
 
@@ -56,6 +71,6 @@ public static class ScanHandover
         ScanKind.ShoppingList => ImportJobKind.ExtractList,
         ScanKind.Receipt => ImportJobKind.ExtractReceipt,
         ScanKind.Package => ImportJobKind.ExtractLabel,
-        ScanKind.Recipe or ScanKind.Other or ScanKind.Food or _ => ImportJobKind.ExtractDraft,
+        ScanKind.Recipe or ScanKind.Other or ScanKind.Food or ScanKind.Stock or _ => ImportJobKind.ExtractDraft,
     };
 }

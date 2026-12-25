@@ -1,0 +1,121 @@
+/* The camera that stays open (ADR 0098): the answer and the earlier catches below the picture,
+   and the one check after a walk along fridge and cupboards. */
+.scan-keep { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
+.scan-keep[hidden],
+.scan-keep > [hidden] { display: none; }
+/* Picture and answer fit on one phone screen together. */
+.scan-any__entry:has([data-keep-now]:not([hidden])) .scan-view--any { max-height: 32dvh; }
+/* The first look says what can be scanned; after a catch it only covers the picture. */
+.scan-any__entry:has(.scan-keep:not([hidden])) :is(.scan-view__hint, .scan-any__kinds),
+/* Open drafts would name the rows a second time. */
+.scan-any:has(.scan-keep:not([hidden])) .scan-any__entry ~ *,
+/* On the walk there is one thing to do. */
+.scan-any__entry:has([data-keep-stock]:not([hidden])) :is(.scan-any__ways, .scan-any__type, .scan-form, [data-scan-offline]) { display: none; }
+.scan-keep__now .scan-answer { margin: 0; }
+.scan-keep__rows { margin: 0; }
+.scan-keep__rows > li { animation: food-in var(--dur-slow) var(--ease) both; }
+.scan-keep__row {
+    display: grid;
+    grid-template-columns: 2.75rem minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--space-3);
+    width: 100%;
+    min-height: var(--tap-min);
+    padding: var(--space-2) 0;
+    border: 0;
+    background: none;
+    color: var(--color-text);
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+}
+.scan-keep__row:disabled { color: var(--color-text-2); cursor: default; }
+.scan-keep__row:disabled > .icon:last-child { visibility: hidden; }
+.scan-keep__row [hidden] { display: none; }
+.scan-keep__row > .icon:not(:last-child) { justify-self: center; }
+.scan-keep__thumb { width: 2.75rem; height: 2.75rem; border-radius: var(--radius-small); object-fit: cover; }
+.scan-keep__name { overflow-wrap: anywhere; }
+.scan-keep__stock { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--space-3); }
+.scan-keep__check { font-variant-numeric: tabular-nums; }
+/* What was found, newest first, falling in one after the other; the whole list comes with the check. */
+.scan-keep__foods {
+    display: flex;
+    grid-column: 1 / -1;
+    gap: var(--space-2);
+    min-height: 2rem;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    list-style: none;
+    mask-image: linear-gradient(to right, var(--color-text) 85%, transparent);
+}
+.scan-keep__foods li {
+    flex: none;
+    padding: var(--space-1) var(--space-3);
+    border-radius: var(--radius-pill);
+    background: var(--color-surface-2);
+    animation: food-in var(--dur-slow) var(--ease) both;
+}
+
+/* The stills of the walk, the newest at the end; the arrow after it says: go on. */
+.scan-film { display: flex; gap: var(--space-2); margin: 0; padding: var(--space-2) 0; overflow-x: auto; scrollbar-width: none; list-style: none; }
+.scan-film > li { position: relative; display: grid; flex: none; place-items: center; width: 2.75rem; height: 2.75rem; }
+.scan-film > [hidden], .scan-film__frame > [hidden] { display: none; }
+.scan-film__frame { border-radius: var(--radius-small); background: var(--color-surface-2); animation: food-in var(--dur-slow) var(--ease) both; }
+.scan-film__frame img { width: 100%; height: 100%; border-radius: inherit; object-fit: cover; transition: opacity var(--dur) var(--ease); }
+.scan-film__frame:not([data-state="read"]) img { opacity: 0.45; }
+.scan-film__state {
+    position: absolute;
+    inset: auto calc(var(--space-1) * -1) calc(var(--space-1) * -1) auto;
+    display: grid;
+    place-items: center;
+    width: 1.25rem;
+    height: 1.25rem;
+    border-radius: 50%;
+    background: var(--color-text);
+    color: var(--color-bg);
+}
+.scan-film__state .icon { display: none; width: 0.75rem; height: 0.75rem; }
+[data-state="offline"] .icon:first-child,
+[data-state="read"] .scan-film__state .icon:nth-child(2),
+[data-state="refused"] .scan-film__state .icon:last-child { display: block; }
+[data-state="read"] .scan-film__state { animation: tick-in var(--dur-liquid) var(--ease-liquid) both; }
+/* Under way or being read: an arc goes round. */
+:is([data-state="waiting"], [data-state="sent"]) .scan-film__state {
+    border: 2px solid var(--color-accent);
+    background: none;
+    mask: conic-gradient(var(--color-text) 100deg, transparent 101deg);
+    animation: ring-turn var(--dur-sweep) linear infinite;
+}
+/* On the walk the shutter goes off by itself: the same arc runs round it, and at the limit it is a tick. */
+.scan-view__shutter > .icon { display: none; width: 2rem; height: 2rem; margin: auto; color: var(--color-media); }
+.scan-view__shutter[data-auto="on"]::after {
+    position: absolute;
+    inset: calc(var(--space-2) * -1);
+    border: 3px solid var(--color-on-media);
+    border-radius: 50%;
+    mask: conic-gradient(var(--color-text) 100deg, transparent 101deg);
+    animation: ring-turn var(--dur-sweep) linear infinite;
+    content: "";
+}
+.scan-view__shutter[data-auto="full"] > .icon { display: block; animation: tick-in var(--dur-liquid) var(--ease-liquid) both; }
+.scan-film--all { flex-wrap: wrap; overflow: visible; }
+.scan-film--all .scan-film__frame { animation: none; }
+.scan-film__next { color: var(--color-text-2); }
+.scan-film__next .icon { animation: go-on var(--dur-pulse) var(--ease) infinite alternate; }
+@keyframes go-on { to { translate: var(--space-2) 0; } }
+
+.stock-open { margin-bottom: var(--space-6); }
+.stock-check { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); margin: 0; }
+.stock-check__group { min-width: 0; margin: 0; padding: 0; border: 0; }
+.stock-check__row {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--space-3);
+    min-height: var(--tap-min);
+    cursor: pointer;
+}
+.stock-check__row .hint { margin: 0; }
+.stock-check__row input { width: 1.25rem; height: 1.25rem; accent-color: var(--color-accent); }
+.scan-origin { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); }

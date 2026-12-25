@@ -23,7 +23,7 @@ const areas = /.*\.areas\.spec\.ts/;
 // The add-recipe specs too: the ring and the message on the round button tell of every import of the household, one at a time.
 // And the one whose person's photo shows on every page and is gone a moment later: a page another spec was
 // loading then missed the picture.
-const alone = /(shopping-last-tick|live-pages|instant-pages|instant-prefetch|instant-budget|count-roll|cook-together|scan-any|add-recipe|person-photo)\.fresh\.spec\.ts/;
+const alone = /(shopping-last-tick|live-pages|instant-pages|instant-prefetch|instant-budget|count-roll|cook-together|scan-any|scan-keep|add-recipe|person-photo)\.fresh\.spec\.ts/;
 // Specs that plan and remove dishes in the shared week plan of the demo household. In parallel
 // workers they removed or counted each other's dishes (flaky in CI), so they run one after
 // the other in their own phone project; the other specs keep running in parallel beside them.

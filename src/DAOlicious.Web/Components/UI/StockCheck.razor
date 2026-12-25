@@ -1,0 +1,137 @@
+@using DAOlicious.Web.Import
+@inject DraftStore Drafts
+@inject IImportJobScheduler Jobs
+@inject StockList Stock
+@* The one check at the end of a walk along fridge and cupboards (ADR 0098): what goes home with one tap.
+   Guesses start unticked, and what is at home already is only counted. *@
+@if (_busy)
+{
+    <div data-autorefresh="1500">
+        @* One tile per photo, ticked as soon as it was read. *@
+        <ol class="scan-film scan-film--all" aria-hidden="true">
+            @for (var i = 0; i < _photos; i++)
+            {
+                <li class="scan-film__frame" data-state="@(i < _photos - _unread ? "read" : "sent")"><Icon Name="image" /><span class="scan-film__state"><Icon Name="cloud-off" /><Icon Name="check" /></span></li>
+            }
+        </ol>
+        <p class="visually-hidden" role="status">@(_unread > 0 ? T.Plural("Stock.Left", _unread) : T["Stock.Working"]) @T["Stock.Close"]</p>
+    </div>
+    @if (_new.Count > 0)
+    {
+        <ul class="list">
+            @foreach (var line in _new)
+            {
+                <li class="row row--compact">@line.Text</li>
+            }
+        </ul>
+    }
+    <LoadingShape Shape="rows" />
+}
+else
+{
+    @if (_unread > 0)
+    {
+        <Notice Kind="error">@T.Plural("Stock.Unread", _unread)</Notice>
+        <form method="post" action="@ScanKeepEndpoints.AgainHref(ScanId)" data-enhance>
+            <AntiforgeryToken />
+            <button type="submit" name="again" value="1" class="btn @(_new.Count == 0 ? "btn--primary" : "btn--secondary") btn--block">@T["Stock.Again"]</button>
+        </form>
+    }
+    @if (_new.Count == 0 && (_atHome > 0 || _unknown.Count == 0))
+    {
+        <p>@(_atHome > 0 ? T["Stock.AllHome"] : T["Stock.Nothing"])</p>
+    }
+    else if (_new.Count > 0)
+    {
+        <form method="post" action="@ScanKeepEndpoints.TakeHref(ScanId)" data-enhance class="stock-check">
+            <AntiforgeryToken />
+            @foreach (var (title, lines) in Groups)
+            {
+                <fieldset class="stock-check__group">
+                    <legend class="scan-form__label">@title</legend>
+                    @foreach (var line in lines)
+                    {
+                        <label class="stock-check__row">
+                            <input type="checkbox" name="@ScanKeepEndpoints.FoodField" value="@line.Id" checked="@line.Sure" />
+                            <span>@line.Text</span>
+                            @if (!string.IsNullOrWhiteSpace(line.Food.Quantity))
+                            {
+                                <span class="hint">@line.Food.Quantity</span>
+                            }
+                        </label>
+                    }
+                </fieldset>
+            }
+            <button type="submit" class="btn btn--primary btn--block"><Icon Name="home" />@T["Scan.Stock"]</button>
+        </form>
+        @if (_atHome > 0)
+        {
+            <p class="hint">@T.Plural("Stock.AtHome", _atHome)</p>
+        }
+    }
+    @if (_unknown.Count > 0)
+    {
+        @* Looked up again with a tap, and its label can be photographed there; the walk waits meanwhile. *@
+        <form method="post" action="@ProductEndpoints.Path" data-enhance class="stock-check__group">
+            <AntiforgeryToken />
+            <p class="scan-form__label">@T["Scan.NotFound"]</p>
+            @foreach (var barcode in _unknown)
+            {
+                <button type="submit" name="code" value="@barcode" class="scan-keep__row">
+                    <Icon Name="barcode" /><span class="scan-keep__name">@barcode</span><Icon Name="chevron-right" />
+                </button>
+            }
+        </form>
+    }
+    @if (_new.Count == 0)
+    {
+        @* Nothing to put away: the walk and its photo still have to go. *@
+        <form method="post" action="@ScanKeepEndpoints.TakeHref(ScanId)" data-enhance>
+            <AntiforgeryToken />
+            <button type="submit" class="btn @(_unread == 0 ? "btn--primary" : "btn--secondary") btn--block"><Icon Name="check" />@T["Common.Done"]</button>
+        </form>
+    }
+    <a href="@ScanEndpoints.GoOnHref(ScanId)" class="btn btn--secondary btn--block"><Icon Name="scan" />@T["Stock.GoOn"]</a>
+    <p class="scan-origin"><a href="@ScanEndpoints.ChooseHref(ScanId)">@T["Recognise.Wrong"]</a></p>
+}
+
+@code {
+    /// <summary>The scan folder of the walk.</summary>
+    [Parameter, EditorRequired] public string ScanId { get; set; } = "";
+
+    private bool _busy;
+    private int _unread;
+    private int _photos;
+    private int _atHome;
+    private IReadOnlyList<StockLine> _new = [];
+    private IReadOnlyList<string> _unknown = [];
+
+    private IEnumerable<(string Title, IReadOnlyList<StockLine> Lines)> Groups
+    {
+        get
+        {
+            var sure = _new.Where(static l => l.Sure).ToList();
+            var guessed = _new.Where(static l => !l.Sure).ToList();
+            if (sure.Count > 0)
+            {
+                yield return (T["Stock.Found"], sure);
+            }
+
+            if (guessed.Count > 0)
+            {
+                yield return (T["Stock.Unsure"], guessed);
+            }
+        }
+    }
+
+    protected override void OnParametersSet()
+    {
+        _busy = ScanKeepEndpoints.IsBusy(ScanId, Drafts, Jobs, Stock);
+        _unknown = Stock.UnknownCodes(ScanId, Drafts);
+        _unread = Drafts.StockUnread(ScanId);
+        _photos = Drafts.StockPhotos(ScanId);
+        var lines = Stock.Of(ScanId, Drafts);
+        _new = [.. lines.Where(static l => !l.AtHome)];
+        _atHome = lines.Count - _new.Count;
+    }
+}

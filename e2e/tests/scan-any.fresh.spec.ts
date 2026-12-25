@@ -123,8 +123,12 @@ test('Scan: a barcode in the picture gets a frame and its answer without a tap, 
   const found = view.locator('[data-scan-found]');
   await expect(found).toBeVisible({ timeout: 10_000 });
   await expect(hint).toHaveCount(0);
-  await expect(page).toHaveURL(/\/shopping\?scan=2000000000015/);
-  await expect(page.getByRole('heading', { name: 'Tomatensauce Demo' })).toBeVisible();
+  // Answered below the picture, and the camera goes on (ADR 0098).
+  await expect(page.locator('[data-keep-now]').getByRole('heading', { name: 'Tomatensauce Demo' })).toBeVisible();
+  await expect(page).toHaveURL(/\/scan$/);
+  await expect(page.locator('[data-keep-rows]')).toBeHidden();
+  await expect(view).toBeVisible();
+  await expectNoHorizontalScroll(page);
 });
 
 for (const path of ['/scan', '/import']) {

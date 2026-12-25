@@ -14,6 +14,9 @@ Design constraints (CLAUDE.md, ADR 0001, ADR 0011):
 Contract v1, the kinds are the names of ``ScanKind`` in ``Import/DraftStore.Scan.cs``::
 
     scan.json  {"v": 1, "kind": "menu", "sure": true, "foods": [{"de": "...", "text": "..."}]}
+
+With an open camera (ADR 0098) the photo taken right before lies in ``before/``. The answer then
+also says ``"continues": true`` when the new one is a further page of the same recipe or menu.
 """
 
 from __future__ import annotations
@@ -44,6 +47,7 @@ KINDS = {
     "food": "one or a few plain, unpackaged foods: fruit, vegetable, herb, meat, cheese",
     "shoppinglist": "a list of things to buy, handwritten or printed; not one recipe's ingredients",
     "receipt": "a shop's printed receipt with prices, on paper or on a screen",
+    "stock": "food stores: an open fridge, cupboard or shelf, or a table of shopping, many foods",
     "other": "none of these, or too blurred to tell",
 }
 
@@ -82,6 +86,18 @@ _SCHEMA: dict[str, Any] = {
     "additionalProperties": False,
 }
 
+_CONTINUES_PROMPT = (
+    "The first photo was taken right before and is there for one question only: set continues to "
+    "true when the photo after it is a further page or part of the very same recipe or menu. "
+    "Another recipe or another restaurant is not a continuation; when in doubt, false. Everything "
+    "else you say is about the photo after it."
+)
+
+
+def _with_continues(schema: dict[str, Any]) -> dict[str, Any]:
+    properties = {**schema["properties"], "continues": {"type": "boolean"}}
+    return {**schema, "properties": properties, "required": [*schema["required"], "continues"]}
+
 
 def _name(value: Any) -> str:  # noqa: ANN401 -- JSON value
     return " ".join(str(value or "").split())[:MAX_NAME].rstrip()
@@ -97,12 +113,15 @@ def clean(answer: dict[str, Any]) -> dict[str, Any]:
             german = _name(food.get("de"))
             if german and german.lower() not in {f["de"].lower() for f in foods}:
                 foods.append({"de": german, "text": _name(food.get("text")) or german})
-    return {
+    found = {
         "v": CONTRACT_VERSION,
         "kind": kind if known else "other",
         "sure": known and answer.get("sure") is True,
         "foods": foods[:MAX_FOODS],
     }
+    if kind in ("recipe", "menu") and answer.get("continues") is True:
+        found["continues"] = True
+    return found
 
 
 def recognise(
@@ -119,12 +138,18 @@ def recognise(
         raise DraftError("llm_off")
     path = draft_dir / "language.txt"
     language = path.read_text(encoding="utf-8").strip() if path.is_file() else ""
+    before = sorted((draft_dir / "before").glob("*"))[:1]
     content = [
-        *file_blocks(inputs[:MAX_LOOKED_AT]),
+        *file_blocks([*before, *inputs[:MAX_LOOKED_AT]]),
         {"type": "text", "text": f"Language for text: {_LANGUAGES.get(language, 'German')}"},
     ]
     answer = ask_claude(
-        client, model, content, system=_SYSTEM_PROMPT, schema=_SCHEMA, max_tokens=2000
+        client,
+        model,
+        content,
+        system=f"{_SYSTEM_PROMPT}\n\n{_CONTINUES_PROMPT}" if before else _SYSTEM_PROMPT,
+        schema=_with_continues(_SCHEMA) if before else _SCHEMA,
+        max_tokens=2000,
     )
     found = clean(answer)
     (draft_dir / "scan.json").write_text(json.dumps(found, ensure_ascii=False), encoding="utf-8")

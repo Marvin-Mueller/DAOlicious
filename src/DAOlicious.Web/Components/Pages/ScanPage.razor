@@ -27,7 +27,7 @@
     {
         <Notice Kind="error">@problem</Notice>
     }
-    <ScanEntry Kinds="@(string.Join("\u00a0· ", Kinds))">
+    <ScanEntry Kinds="@(string.Join("\u00a0· ", Kinds))" After="@After">
         <Words>
             @* Like the field on /import: with JavaScript it shows only when it is needed. *@
             <form method="post" action="@ScanEndpoints.Path" enctype="multipart/form-data" data-enhance data-scan-form
@@ -55,6 +55,10 @@ else if (!_kept)
         <ChildContent><p>@T["Recognise.Gone.Text"]</p></ChildContent>
         <Actions><a href="@ScanEndpoints.Path" class="btn btn--primary">@T["Recognise.Again"]</a></Actions>
     </EmptyState>
+}
+else if (_phase == ScanPhase.Stock && !Choosing)
+{
+    <StockCheck ScanId="@ScanId" />
 }
 else
 {
@@ -129,8 +133,12 @@ else
 
     [SupplyParameterFromQuery(Name = ScanEndpoints.ChooseParam)] private string? Choose { get; set; }
 
+    /// <summary>The scan the camera goes on with (ADR 0098).</summary>
+    [SupplyParameterFromQuery(Name = ScanEndpoints.AfterParam)] private string? After { get; set; }
+
     [CascadingParameter] private HttpContext? HttpContext { get; set; }
 
+    private ScanPhase _phase;
     private bool _kept;
     private bool _waiting;
     private bool _failed;
@@ -147,7 +155,7 @@ else
         NameOf(ScanKind.Menu),
         .. HttpContext is { } ctx && ScanEndpoints.MealPersonOf(ctx) is not null ? [NameOf(ScanKind.Meal)] : Array.Empty<string>(),
         T["Recognise.Food"],
-        .. Areas.Shows(FeatureArea.Shopping) ? [NameOf(ScanKind.ShoppingList), NameOf(ScanKind.Receipt)] : Array.Empty<string>(),
+        .. Areas.Shows(FeatureArea.Shopping) ? [NameOf(ScanKind.ShoppingList), NameOf(ScanKind.Receipt), NameOf(ScanKind.Stock)] : Array.Empty<string>(),
     ];
 
     private bool Choosing => Choose is not null;
@@ -161,6 +169,7 @@ else
     private string Title => (ScanId, _target, _found) switch
     {
         (null, _, _) => T["Recognise.Ask"],
+        _ when _phase == ScanPhase.Stock && !Choosing => NameOf(ScanKind.Stock),
         (_, { } target, _) when !Choosing => NameOf(target.Kind),
         (_, null, { Kind: ScanKind.Food, Foods.Count: > 0 }) when !Choosing => T["Recognise.Food"],
         _ => T["Recognise.Title"],
@@ -178,21 +187,14 @@ else
         _ => T["Recognise.Nothing"],
     };
 
-    private string NameOf(ScanKind kind) => kind switch
-    {
-        ScanKind.Recipe => T["Recognise.Recipe"],
-        ScanKind.Menu => T["EatingOut.Tab.Menu"],
-        ScanKind.ShoppingList => T["Shopping.Title"],
-        ScanKind.Package => T["Recognise.Package"],
-        ScanKind.Receipt => T["Recognise.Receipt"],
-        _ => T["Menu.Review.Dish"],
-    };
+    private string NameOf(ScanKind kind) => T.Text(ScanKeepEndpoints.TitleOf(kind));
 
     private static string IconOf(ScanKind kind) => kind switch
     {
         ScanKind.Recipe => "recipes",
         ScanKind.Menu => "book",
         ScanKind.ShoppingList => "bag",
+        ScanKind.Stock => "home",
         ScanKind.Package => "barcode",
         ScanKind.Receipt => "receipt",
         _ => "utensils",
@@ -200,7 +202,8 @@ else
 
     protected override void OnParametersSet()
     {
-        _kept = Drafts.IsScan(ScanId);
+        (_phase, _, var href) = ScanProgress.Of(ScanId, JobId, Drafts, Jobs);
+        _kept = _phase != ScanPhase.Gone;
         if (!_kept || Choosing)
         {
             return;
@@ -208,21 +211,15 @@ else
 
         _found = Drafts.ScanOf(ScanId!);
         _target = Drafts.ScanTargetOf(ScanId!);
-        var job = (_target?.JobId ?? JobId) is { } id ? Jobs.Find(id) : null;
-        _waiting = job is { IsFinished: false };
-        if (_waiting)
+        _waiting = _phase is ScanPhase.Working or ScanPhase.Reading;
+        if (_phase is ScanPhase.Ready or ScanPhase.Joined)
         {
-            return;
-        }
-
-        if (_target is not null && ScanHandover.CheckPage(Drafts, _target) is { } page)
-        {
-            Nav.NavigateTo(page);
+            Nav.NavigateTo(href!);
             return;
         }
 
         _unread = _target is { Kind: ScanKind.Package } ? Drafts.LabelOf(_target.DraftId) : null;
         // Read without a result, not recognised, or lost with a restart: the photo is still there.
-        _failed = _unread is null && (_target is not null || _found is null);
+        _failed = !_waiting && _unread is null && (_target is not null || _found is null);
     }
 }

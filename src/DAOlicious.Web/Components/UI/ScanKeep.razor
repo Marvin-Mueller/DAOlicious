@@ -1,0 +1,41 @@
+@using DAOlicious.Web.Import
+@using DAOlicious.Web.Shopping
+@inject DraftStore Drafts
+@* What the open camera has caught (ADR 0098), filled by js/pages/scan-keep.js: the answer to the last
+   catch, the earlier ones as rows below it, and on a walk along the shelves the count so far. Empty
+   until something is caught, and without a script the page works as before. *@
+<div class="scan-keep" data-scan-keep data-permanent="scan-keep-@After" data-after="@(Drafts.IsScan(After) ? After : null)"
+     data-page-script="@Assets["js/pages/scan-keep.js"]" hidden>
+    <form data-keep-token action="@ProductEndpoints.Path" method="post" data-enhance hidden><AntiforgeryToken /></form>
+    <div class="scan-keep__stock" data-keep-stock hidden>
+        @* The stills of the walk: a cloud while one waits for a connection, a tick once it was read, a
+           cross when the limit was reached before it. The shutter shows that the camera goes on by itself. *@
+        <ol class="scan-film" data-keep-film data-check="@T["Keep.Check"]" data-page-script="@Assets["js/pages/scan-film.js"]" aria-hidden="true">
+            <li class="scan-film__next" data-film-next><Icon Name="chevron-right" /></li>
+        </ol>
+        <a class="btn btn--primary scan-keep__check" data-keep-check><Icon Name="check" />@T["Keep.Check"] <strong data-keep-count>0</strong></a>
+        <ul class="scan-keep__foods" data-keep-names aria-label="@T["Keep.Foods"]"></ul>
+        <p class="visually-hidden" role="status" data-keep-tip data-walk="@T["Keep.Walk"]" data-full="@T["Keep.Full"]" data-offline="@T["Keep.Offline"]" data-sending="@T["Keep.Sending"]">@T["Keep.Walk"]</p>
+        <template data-film-frame>
+            <li class="scan-film__frame"><img alt="" hidden /><Icon Name="barcode" /><span class="scan-film__state"><Icon Name="cloud-off" /><Icon Name="check" /><Icon Name="x" /></span></li>
+        </template>
+    </div>
+    <div class="scan-keep__now" data-keep-now aria-live="polite" hidden></div>
+    <ul class="list scan-keep__rows" data-keep-rows hidden></ul>
+    <template data-keep-row>
+        <li>
+            <button type="button" class="scan-keep__row">
+                <img class="scan-keep__thumb" alt="" hidden />
+                <Icon Name="barcode" />
+                <span class="scan-keep__name"></span>
+                <Icon Name="chevron-right" />
+            </button>
+        </li>
+    </template>
+    <span data-keep-working hidden>@T["Recognise.Working"]</span>
+</div>
+
+@code {
+    /// <summary>The scan the next photo may be a further page of, or whose walk goes on.</summary>
+    [Parameter] public string? After { get; set; }
+}

@@ -22,16 +22,13 @@ The folder holds ``input/`` (uploaded files), optional ``text.txt`` and
 ``url.txt``, or ``generate.json`` for a recipe drafted from leftovers
 (``generate_draft``) or as a tolerable version of a missed dish (``bring_back``).
 A read draft with ``units.txt`` is converted again for the
-measuring convention the person picked (``draft_units``). A folder with ``kind.txt`` =
-``receipt`` is a receipt photo or PDF instead (``receipt_extract``, ADR 0030); it writes
-``receipt.json``; ``kind.txt`` = ``label`` is a product label photo (``label_extract``,
-ADR 0032) and writes ``label.json``; ``kind.txt`` = ``design`` is the description of a menu design
-(``menu_design``) and writes ``design.json``; ``kind.txt`` = ``plate`` is a photo of a meal
-(``plate_photo``); ``kind.txt`` = ``list`` is a shopping list
-(``shopping_list_extract``) and writes ``list.json``; ``kind.txt`` = ``scan`` is a photo of
-anything (``recognise``, ADR 0095) and writes ``scan.json``. On success ``draft.json`` is
-written next to the inputs and ``Draft: ok`` printed; on failure ``Error-Code: <code>`` and
-exit code 1.
+measuring convention the person picked (``draft_units``). ``kind.txt`` names another reader,
+which writes its own file: ``receipt`` (``receipt_extract``, ADR 0030), ``label``
+(``label_extract``, ADR 0032), ``design`` (``menu_design``), ``plate`` (``plate_photo``),
+``list`` (``shopping_list_extract``), ``scan`` for a photo of anything (``recognise``,
+ADR 0095) and ``stock`` for one that showed food stores (``stocktake``, ADR 0098).
+On success ``draft.json`` is written next to the inputs and ``Draft: ok`` printed;
+on failure ``Error-Code: <code>`` and exit code 1.
 """
 
 from __future__ import annotations
@@ -426,6 +423,10 @@ def main(argv: list[str] | None = None) -> int:
             from daolicious_ingest.recognise import recognise  # noqa: PLC0415 -- as above
 
             recognise(folder, client=default_client())
+        elif kind == "stock":
+            from daolicious_ingest.stocktake import take_stock  # noqa: PLC0415 -- as above
+
+            take_stock(folder, client=default_client())
         else:
             extract(folder, client=default_client(), model=model)
     except DraftError as exc:

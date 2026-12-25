@@ -70,6 +70,9 @@ public enum ImportJobKind
 
     /// <summary>Read a photographed shopping list into lines to check (Claude, ADR 0095).</summary>
     ExtractList = 18,
+
+    /// <summary>Name the foods in the photos of a walk along fridge and cupboards (Claude, ADR 0098).</summary>
+    TakeStock = 19,
 }
 
 /// <summary>Lifecycle state of an import job.</summary>
@@ -156,6 +159,7 @@ public sealed record ImportJob(
         ImportJobKind.DesignMenu => new TextRef("Booklet.Design.Own.Working"),
         ImportJobKind.Recognise => new TextRef("Recognise.Working"),
         ImportJobKind.ExtractList => new TextRef("Recognise.Reading"),
+        ImportJobKind.TakeStock => new TextRef("Stock.Working"),
         ImportJobKind.Recipe or ImportJobKind.Product or ImportJobKind.Discover or ImportJobKind.HostList => null,
         _ => null,
     };

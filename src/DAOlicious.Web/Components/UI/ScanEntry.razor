@@ -11,9 +11,13 @@
             <ScanCamera Label="@T["Recognise.Camera"]" Hint="@CameraHint" Class="scan-view--any">
                 @if (Reading.Enabled)
                 {
-                    <button type="button" class="scan-view__shutter" data-scan-shutter aria-label="@T["Recognise.Shutter"]"></button>
+                    <button type="button" class="scan-view__shutter" data-scan-shutter aria-label="@T["Recognise.Shutter"]"><Icon Name="check" /></button>
                 }
             </ScanCamera>
+            @if (!Recipe)
+            {
+                <ScanKeep After="@After" />
+            }
             @if (Reading.Enabled && Kinds is not null)
             {
                 <p class="hint scan-any__kinds">@Kinds</p>
@@ -74,6 +78,9 @@
 
     /// <summary>What can be scanned, as a quiet line below the picture.</summary>
     [Parameter] public string? Kinds { get; set; }
+
+    /// <summary>The scan the camera goes on with (ADR 0098).</summary>
+    [Parameter] public string? After { get; set; }
 
     /// <summary>The post the photos belong to (screenshots of its caption), kept as the recipe's source.</summary>
     [Parameter] public string? SourceUrl { get; set; }

@@ -78,6 +78,8 @@ public sealed partial class ImportJobWorker(
                 ImportJobKind.Discover when job.Day is { } day => await queue.RunGivingWayAsync(stop => importer.DiscoverAsync(day, stop), ct).ConfigureAwait(false),
                 ImportJobKind.ExtractDraft or ImportJobKind.ExtractReceipt or ImportJobKind.MatchPlate or ImportJobKind.ExtractLabel or ImportJobKind.ExtractList => await ExtractAsync(DraftsOf(scope, job), importer, job.DraftId!, ct).ConfigureAwait(false),
                 ImportJobKind.Recognise => await RecogniseAsync(DraftsOf(scope, job), importer, job, ct).ConfigureAwait(false),
+                ImportJobKind.TakeStock when !DraftsOf(scope, job).IsStock(job.DraftId) => Superseded,
+                ImportJobKind.TakeStock => await importer.ExtractDraftAsync(DraftsOf(scope, job).FolderOf(job.DraftId!), ct).ConfigureAwait(false),
                 ImportJobKind.DesignMenu => await DesignMenuAsync(scope, importer, job, ct).ConfigureAwait(false),
                 ImportJobKind.SaveDraft => await importer.SaveDraftAsync(
                     DraftsOf(scope, job).DraftFileOf(job.DraftId!), job.HouseholdId, ct).ConfigureAwait(false),
@@ -202,6 +204,11 @@ public sealed partial class ImportJobWorker(
     private static async Task<ImportOutcome> ExtractAsync(
         DraftStore drafts, IRecipeImporter importer, string draftId, CancellationToken ct)
     {
+        if (DropSuperseded(drafts, draftId))
+        {
+            return Superseded;
+        }
+
         var outcome = await importer.ExtractDraftAsync(drafts.FolderOf(draftId), ct).ConfigureAwait(false);
         DropRead(drafts, draftId);
         return outcome;
@@ -217,8 +224,16 @@ public sealed partial class ImportJobWorker(
         var outcome = await importer.ExtractDraftAsync(drafts.FolderOf(id), ct).ConfigureAwait(false);
         if (outcome.IsSuccess && drafts.ScanOf(id) is { Sure: true } found)
         {
+            // A further page of what was scanned before it: that is read again, with all its pages.
+            var scan = drafts.JoinPages(id, found.Kind) ?? id;
+            var before = drafts.ScanTargetOf(scan);
             _ = await ScanHandover.StartAsync(
-                drafts, id, found.Kind, (kind, draft) => queue.Find(queue.RunInBackground(queue.EnqueueReader(kind, draft, job.HouseholdId)))!, ct).ConfigureAwait(false);
+                drafts, scan, found.Kind, (kind, draft) => queue.Find(queue.RunInBackground(queue.EnqueueReader(kind, draft, job.HouseholdId)))!, ct).ConfigureAwait(false);
+            // The reading without the new page; one that is still running is dropped when it is done.
+            if (before is not null && queue.Find(before.JobId) is not { IsFinished: false })
+            {
+                _ = queue.TryDiscard(drafts, before.DraftId);
+            }
         }
 
         return outcome;
@@ -298,6 +313,11 @@ public sealed partial class ImportJobWorker(
     private static async Task<ImportOutcome> ReadMenuAsync(
         DraftStore drafts, IRecipeImporter importer, string draftId, CancellationToken ct)
     {
+        if (DropSuperseded(drafts, draftId))
+        {
+            return Superseded;
+        }
+
         var outcome = await importer.ReadMenuAsync(drafts.FolderOf(draftId), ct).ConfigureAwait(false);
         DropRead(drafts, draftId);
         return outcome;
@@ -306,13 +326,25 @@ public sealed partial class ImportJobWorker(
     /// <summary>Drops the uploads of a read draft, or all of it when its photo is read as something else by now (ADR 0095).</summary>
     private static void DropRead(DraftStore drafts, string draftId)
     {
-        if (drafts.IsSuperseded(draftId))
+        if (!DropSuperseded(drafts, draftId))
+        {
+            drafts.DeleteInputs(draftId);
+        }
+    }
+
+    /// <summary>What a draft ends with whose photo went to another reading while it waited: nobody sees it.</summary>
+    private static ImportOutcome Superseded => ImportOutcome.Failed(new TextRef("Recognise.Failed"));
+
+    /// <summary>Deletes a draft whose photo is read again by now; before the reading it also saves the request.</summary>
+    private static bool DropSuperseded(DraftStore drafts, string draftId)
+    {
+        var superseded = drafts.IsSuperseded(draftId);
+        if (superseded)
         {
             drafts.Delete(draftId);
-            return;
         }
 
-        drafts.DeleteInputs(draftId);
+        return superseded;
     }
 
     /// <summary>Synchronous <see cref="IProgress{T}"/> that writes straight into the queue.</summary>

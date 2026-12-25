@@ -65,6 +65,12 @@ public static class ScanEndpoints
         ShoppingList = 6,
     }
 
+    /// <summary>Form field and query key naming the scan taken before with the same open camera (ADR 0098).</summary>
+    public const string AfterParam = "after";
+
+    /// <summary>Address of the camera that goes on with a scan: its next page, or the next shelf.</summary>
+    public static string GoOnHref(string id) => $"{Path}?{AfterParam}={id}";
+
     /// <summary>Address of a scan.</summary>
     public static string PageHref(string id, Guid? job = null) => $"{Path}/{id}" + (job is null ? "" : $"?{JobParam}={job}");
 
@@ -79,13 +85,13 @@ public static class ScanEndpoints
         {
             var files = form.Files.Where(static f => f.Length > 0).ToList();
             return Results.LocalRedirect(files.Count > 0
-                ? await TakePhotosAsync(files, ctx, drafts, reading, jobs, ct).ConfigureAwait(false)
+                ? await TakePhotosAsync(files, form[AfterParam].ToString(), ctx, drafts, reading, jobs, ct).ConfigureAwait(false)
                 : await TakeWordsAsync(form["text"].ToString().Trim(), form[AsField] == nameof(ScanKind.Recipe), ctx, drafts, reading, jobs, ct).ConfigureAwait(false));
         }).WithMetadata(new RequestSizeLimitAttribute(MaxRequestBytes));
 
         _ = app.MapPost(Path + "/{id}", async (string id, [FromForm] string? kind, DraftStore drafts, IImportJobScheduler jobs, CancellationToken ct) =>
             Results.LocalRedirect(await ReadAsAsync(id, kind, drafts, jobs, ct).ConfigureAwait(false)));
-        return app;
+        return app.MapScanKeepEndpoints();
     }
 
     /// <summary>Tells apart what was pasted or typed, without a model.</summary>
@@ -185,7 +191,7 @@ public static class ScanEndpoints
     public static string SearchHref(string name) => $"/?q={Uri.EscapeDataString(name)}";
 
     private static async Task<string> TakePhotosAsync(
-        List<IFormFile> files, HttpContext ctx, DraftStore drafts, DraftReading reading, IImportJobScheduler jobs, CancellationToken ct)
+        List<IFormFile> files, string? after, HttpContext ctx, DraftStore drafts, DraftReading reading, IImportJobScheduler jobs, CancellationToken ct)
     {
         if (EatingOut.MenuEndpoints.Check(files, reading) is { } problem)
         {
@@ -200,7 +206,7 @@ public static class ScanEndpoints
         var uploads = files.ConvertAll(static f => new DraftFile(f.FileName, f.ContentType, f.OpenReadStream()));
         try
         {
-            return await drafts.CreateScanAsync(uploads, whom, ct).ConfigureAwait(false) is { } id
+            return await drafts.CreateScanAsync(uploads, whom, after, ct).ConfigureAwait(false) is { } id
                 ? PageHref(id, jobs.EnqueueRecognise(id).Id)
                 : $"{Path}?{ProblemParam}=limit";
         }
@@ -234,6 +240,11 @@ public static class ScanEndpoints
             return PageHref(id);
         }
 
+        if (kind == ScanKind.Stock && drafts.IsStock(id))
+        {
+            return PageHref(id);
+        }
+
         // Reading costs more than recognising: sorting one photo again and again must not get around the cap.
         if (!drafts.CountRescan())
         {
@@ -244,6 +255,7 @@ public static class ScanEndpoints
         {
             _ when job == ImportJobKind.ReadMenu => jobs.EnqueueReadMenu(draft),
             _ when job == ImportJobKind.ExtractList => jobs.EnqueueExtractList(draft),
+            _ when job == ImportJobKind.TakeStock => jobs.EnqueueTakeStock(draft),
             _ when job == ImportJobKind.ExtractReceipt => jobs.EnqueueExtractReceipt(draft),
             _ when job == ImportJobKind.ExtractLabel => jobs.EnqueueExtractLabel(draft),
             _ when job == ImportJobKind.MatchPlate => jobs.EnqueueMatchPlate(draft),

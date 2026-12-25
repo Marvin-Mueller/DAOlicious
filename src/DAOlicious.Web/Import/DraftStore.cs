@@ -292,7 +292,7 @@ public sealed partial class DraftStore(string root, TimeProvider time)
         foreach (var dir in Directory.EnumerateDirectories(Root))
         {
             var id = Path.GetFileName(dir);
-            if (IsValidId(id) && Directory.GetLastWriteTimeUtc(dir) < now - (ReadLine(id, "kind.txt") == ScanMark ? ScanLifetime : Lifetime))
+            if (IsValidId(id) && Directory.GetLastWriteTimeUtc(dir) < now - (ReadLine(id, "kind.txt") is ScanMark or StockMark ? ScanLifetime : Lifetime))
             {
                 try
                 {

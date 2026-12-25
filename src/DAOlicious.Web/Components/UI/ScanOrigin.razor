@@ -3,7 +3,13 @@
 @* On the check page of something the scan recognised (ADR 0095): the way out when it was something else. *@
 @if (Drafts.ScanBehind(DraftId) is { } scan)
 {
-    <p class="scan-origin"><a href="@ScanEndpoints.ChooseHref(scan)">@T["Recognise.Wrong"]</a></p>
+    <p class="scan-origin">
+        @if (Drafts.ScanTargetOf(scan) is { Kind: ScanKind.Recipe or ScanKind.Menu })
+        {
+            <a href="@ScanEndpoints.GoOnHref(scan)">@T["Keep.NextPage"]</a>
+        }
+        <a href="@ScanEndpoints.ChooseHref(scan)">@T["Recognise.Wrong"]</a>
+    </p>
 }
 
 @code {
