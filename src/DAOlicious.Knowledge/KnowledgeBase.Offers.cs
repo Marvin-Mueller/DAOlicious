@@ -7,7 +7,7 @@ namespace DAOlicious.Knowledge;
 /// Lines that offer to leave something out ("Nudeln, evtl. ohne Knoblauch, in Sahnesauce"). Where the
 /// exclusion ends is a guess, so such a line is read without the offered part, which leaves nothing out, with a
 /// certain "ohne", with one that ends at the next food, and with a "mit oder ohne". "und/oder" is read as "und" too,
-/// and a choice of free-from words ("vegan oder laktosefrei") once per word.
+/// and a choice of free-from words ("vegan oder laktosefrei") once per word. "Butter (vegan: Margarine)" is read without its stand-in.
 /// The strictest reading counts on every axis, so an offer never makes a line milder than the same line without it.
 /// </summary>
 public sealed partial class KnowledgeBase
@@ -19,11 +19,16 @@ public sealed partial class KnowledgeBase
     {
         var line = rawText ?? string.Empty;
         var name = WithAndOr(canonicalName, line);
-        var offers = ReadingsOfOffers(name, line);
+        var written = ReadingsOfOffers(name, line);
+        List<Reading> offers = [.. written, .. written.SelectMany(WithoutStandIn).Distinct()];
         List<Reading> readings = [.. offers, .. offers.SelectMany(KindsOf).Distinct()];
         // "tomaten und/oder reis" is looked up by its last food as long as nothing splits it. Both may be in the dish.
         return name.Contains(AndOr, StringComparison.Ordinal) ? [.. readings, .. readings.Select(r => WithAndOrAs(" und ", r))] : readings;
     }
+
+    private IEnumerable<Reading> WithoutStandIn(Reading line) =>
+        OfferedFreeWords.ReadingsWithoutStandIn(line.Name, line.Line, food => food.Length > 0 && ProfileOf(new Reading(food.ToLowerInvariant(), food)) is not null)
+            .Select(r => new Reading(r.Name, r.Line));
 
     /// <summary>Milk leaves a line of one food only: in "Butter, vegan oder milchfrei, und Sahne" the cream still holds it.</summary>
     private IEnumerable<Reading> KindsOf(Reading offer) =>
