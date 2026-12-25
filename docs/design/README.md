@@ -36,6 +36,7 @@ orientation, not as a template. For DAOlicious this means:
   explanations. An empty page shows its picture and one button. A symbol must be understood
   without its words (cart, clock, camera); if it is not, it gets a label of one or two words.
   Screen readers always get the words (`aria-label`, `.visually-hidden`).
+  What happens is shown as a motion (section "Motion").
 
 ## Building a screen
 
@@ -420,6 +421,11 @@ All in `css/motion.css` (plus the tour, toasts and page transitions in their own
 Motion answers something the person just did or where they are going; it never decorates
 (revised 2026-12-10 with the maintainer, wishes 49a to 49l, [ADR 0077](../adr/0077-page-transitions-and-glass.md)).
 
+- **When something happens, it moves.** Added, removed, ticked, saved, finished, changed: the
+  thing itself shows it (it slides into the list, the ring closes, the number rolls), not a
+  sentence. Short and calm, one movement per event, never in the way of the next tap. No made-up
+  progress: a bar or ring moves only with real steps. A verdict or warning is there at once and
+  never waits for a motion.
 - **Yes, feedback:** press feedback (`.btn`, `.chip`, `.icon-btn`, heart), switches and chips
   changing state, collapsed sections (`<details>`) gliding open and shut, toasts, a
   tour step rising into place, "all done" rising in after the last tick on the shopping list,
@@ -450,8 +456,9 @@ Motion answers something the person just did or where they are going; it never d
   recipe photo that gives way to the title while the bar turns to glass. Never on text the
   person is reading.
 - **No:** fly-ins or staggered lists on page load, loops, decorative parallax, a slide on a
-  tab change (tabs are places: only a short cross-fade), motion when only the same page
-  updates (forms, search while typing, "Heute für"), a cross-fade of the whole page (text ghosts).
+  tab change (tabs are places: only a short cross-fade), motion of the whole page when
+  only something on it updates (forms, search while typing, "Heute für": just the changed thing
+  moves), a cross-fade of the whole page (text ghosts).
 - **Curves:** something that arrives takes `--ease-enter` (fast, then settles), the same thing
   leaving takes `--ease-exit` (gathers speed); a state change in place `--ease`, a glide
   (accordion, reflow, counting number) `--ease-soft`, a landing `--ease-spring`.

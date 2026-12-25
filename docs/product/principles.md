@@ -30,8 +30,8 @@ Feature wishes go into `docs/automation/ideas.md`, operations and cost into `CLA
 6. **Texts precise, short, from the person's point of view** (2026-12-07). Same thing,
    same word (glossary). Notes like the disclaimer are subtle, not on every page.
    **Show, don't write** (2026-12-25): a picture, symbol, bar, ring or motion comes before
-   words, always, also on empty pages; what protects someone keeps its words. The rule:
-   `docs/design/README.md`, "Direction".
+   words, always, also on empty pages; what protects someone keeps its words. When
+   something happens, it moves. The rules: `docs/design/README.md`, "Direction" and "Motion".
 7. **Transparent towards the maintainer** (2026-12-07). Never drop anything silently
    (`rejected.md`), report helpful external tools, otherwise no spam.
 8. **Always the newest .NET** (2026-12-07). Newest major, even without long-term support

@@ -52,7 +52,7 @@ Every rule is a review finding when violated.
 - No marketing phrases ("Discover…", "Welcome to…", "✨"), no hero section
   on working pages. The list is the start page.
 - No letter-spaced ALL CAPS for navigation or buttons (only small group labels).
-- Animation only as feedback (press, state change, progress), never as a
+- Animation only as feedback (press, event, state change, progress), never as a
   fly-in/stagger show. `prefers-reduced-motion` is respected via the tokens.
 
 **Structure and hierarchy**
@@ -123,6 +123,12 @@ Every rule is a review finding when violated.
   | Text | Why words |
   |---|---|
   | "Kochen" (button) | label of the main action |
+- It also names the events of each changed screen (added, removed, ticked, saved, finished,
+  changed) and how each is shown in motion, normally and with reduced motion
+  (`docs/design/README.md`, "Motion"):
+  | Event | Motion | Reduced motion |
+  |---|---|---|
+  | Item ticked | tick draws itself, row glides to "done" | short fade |
 
 **Texts** (details and glossary: `docs/design/README.md`, section "Texts")
 - From the person's point of view: settings describe the person ("Histamine intolerance"),
