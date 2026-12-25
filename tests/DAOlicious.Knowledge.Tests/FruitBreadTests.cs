@@ -68,7 +68,6 @@ public sealed class FruitBreadTests
         Assert.True(profile.Contains.HasFlag(FoodTraits.Gluten | FoodTraits.Wheat));
         Assert.True(profile.MayContain.HasFlag(
             Fruit | FoodTraits.TreeNuts | FoodTraits.Sulphites | FoodTraits.Alcohol | FoodTraits.Milk | FoodTraits.Egg));
-        Assert.Contains("Glutenfreier Zopf", SwapNames(name, FoodTraits.Gluten));
     }
 
     [Theory]
@@ -100,7 +99,6 @@ public sealed class FruitBreadTests
 
         Assert.True(profile.Contains.HasFlag(FoodTraits.Gluten | Fruit));
         Assert.True(profile.MayContain.HasFlag(FoodTraits.TreeNuts | FoodTraits.Sulphites | FoodTraits.Milk | FoodTraits.Egg));
-        Assert.Contains("Glutenfreie Brötchen", SwapNames(name, FoodTraits.Gluten));
     }
 
     [Theory]
@@ -147,6 +145,19 @@ public sealed class FruitBreadTests
     [InlineData("früchtenussbrotgewürz")]
     public void TheSpiceMix_IsNoBread(string name) =>
         Assert.False(Kb.LookupProfile(name, name)?.Contains.HasFlag(FoodTraits.Gluten) ?? false);
+
+    [Theory]
+    [InlineData("christbrot", "Glutenfreies Weihnachtsbrot")]
+    [InlineData("osterbrot", "Glutenfreies Osterbrot")]
+    [InlineData("früchtebrötchen", "Glutenfreie Früchtebrötchen")]
+    [InlineData("früchtenussbrot", "Glutenfreies Früchtebrot")]
+    public void TheGlutenFreeOne_KeepsItsFruit(string name, string swap)
+    {
+        Assert.Contains(swap, SwapNames(name, FoodTraits.Gluten));
+        Assert.Contains($"{swap} ohne Weizenstärke", SwapNames(name, FoodTraits.Wheat));
+        Assert.DoesNotContain(
+            SwapNames(name, FoodTraits.Fructans), n => n.StartsWith("Glutenfrei", StringComparison.Ordinal));
+    }
 
     [Fact]
     public void GlutenFreeFruitBread_SettlesTheGluten_NotTheFructansOfTheFruit()
