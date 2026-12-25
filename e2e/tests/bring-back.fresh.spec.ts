@@ -18,7 +18,7 @@ test('A missed dish: first version, what was missing, next version, and back', {
   const offer = page.locator('form[data-comeback-offer]');
   await expect(offer.locator('.leftover-draft__hint')).toContainText('du prüfst ihn');
   await expectNoHorizontalScroll(page);
-  await offer.getByRole('button', { name: 'Verträgliche Version entwerfen' }).click();
+  await offer.getByRole('button', { name: 'Passende Version entwerfen' }).click();
 
   await expect(page).toHaveURL(/\/import\/draft\//, { timeout: 30_000 });
   await expect(page.getByRole('heading', { name: 'So kommt es ans Original heran' })).toBeVisible();

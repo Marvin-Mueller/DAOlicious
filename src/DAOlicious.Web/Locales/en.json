@@ -2923,6 +2923,8 @@
   "Home.Generate.Hint": "The AI writes a draft, you check it before saving.",
   "Home.Generate.Limit": "{0} drafts have been written in the last 24 hours already. You can draft again later.",
   "Comeback.Offer": "Draft a version that suits",
+  "Comeback.Add": "A dish you miss",
+  "Comeback.Add.Example": "e.g. lasagne",
   "Comeback.Changes.First": "How it gets close to the original",
   "Comeback.Changes.Next": "What is new",
   "Comeback.Version": "Version {0}",
