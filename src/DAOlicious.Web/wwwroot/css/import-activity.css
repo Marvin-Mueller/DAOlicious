@@ -1,0 +1,165 @@
+/* A recipe being added (ImportActivity.cs): it takes shape on its page, and the round button carries
+   a ring while the person does something else. Nothing here pretends to know how long it takes. */
+
+/* The recipe taking shape (RecipeForming.razor). */
+.forming { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
+.forming > * { margin: 0; }
+.forming__stage { position: relative; padding: var(--space-2); }
+.forming__frame {
+    overflow: hidden;
+    aspect-ratio: 4 / 3;
+    border-radius: var(--radius-card);
+    background: var(--color-surface-2);
+}
+.forming__frame--wait { display: grid; place-items: center; animation: calm-pulse var(--dur-pulse) var(--ease) infinite alternate; }
+.forming__frame--wait .icon { width: 3rem; height: 3rem; color: var(--color-text-2); }
+.forming__photo { display: block; width: 100%; height: 100%; object-fit: cover; animation: photo-sharpen var(--dur-bloom) var(--ease-out) both; }
+/* The same arc as on the round button, running around the photo. */
+.forming__ring {
+    position: absolute;
+    inset: 0;
+    border: 3px solid var(--color-accent);
+    border-radius: calc(var(--radius-card) + var(--space-2));
+    mask: conic-gradient(from var(--ring-from), var(--color-text) var(--ring-arc), transparent calc(var(--ring-arc) + 1deg));
+    animation: ring-run var(--dur-sweep) linear infinite;
+    pointer-events: none;
+}
+.forming--done .forming__ring { --ring-arc: 360deg; transition: --ring-arc var(--dur-slow) var(--ease-soft); }
+.forming__title { overflow-wrap: anywhere; hyphens: auto; animation: line-in var(--dur-slow) var(--ease-enter) both; }
+/* Time, portions, verdict: a quiet symbol until known, then it lights up. */
+.forming__facts { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); padding: 0; list-style: none; }
+.forming__fact { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 1.75rem; font: var(--type-subhead); }
+.forming__fact:not(.forming__fact--known) { color: var(--color-text-2); opacity: 0.45; }
+.forming__fact .icon { width: 1.5rem; height: 1.5rem; }
+.forming__fact .verdict__dot { width: 1.125rem; height: 1.125rem; }
+.forming__fact:not(.forming__fact--known) .verdict__dot { border: 2px solid var(--color-text-2); background: none; }
+.forming__fact--known :is(.icon, .verdict__dot) { animation: light-up var(--dur-liquid) var(--ease-liquid) both; }
+.forming__foods {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(4.5rem, 1fr));
+    gap: var(--space-4) var(--space-2);
+    padding: 0;
+    list-style: none;
+}
+/* Its place among the foods comes with the markup (style). */
+.forming__food {
+    --i: 0;
+    display: grid;
+    justify-items: center;
+    align-content: start;
+    gap: var(--space-1);
+    font: var(--type-footnote);
+    text-align: center;
+    overflow-wrap: anywhere;
+    hyphens: auto;
+    animation: food-in var(--dur-liquid) var(--ease-liquid) calc(var(--i) * var(--dur-fast)) both;
+}
+.forming__food .amount-line__icon { width: 2.25rem; height: 2.25rem; margin: 0; align-self: auto; color: var(--color-text); }
+.forming__food > span { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+/* No fitting picture: the name alone, as tall as its neighbours. */
+.forming__food--plain { align-content: center; min-height: 3.5rem; }
+.forming__food--wait { width: 2.25rem; height: 2.25rem; margin-inline: auto; border-radius: 50%; background: var(--color-surface-2); animation: none; }
+@keyframes photo-sharpen { from { filter: blur(1.5rem) saturate(0.7); transform: scale(1.12); } }
+@keyframes line-in { from { opacity: 0; transform: translateY(var(--space-3)); } }
+@keyframes food-in { from { opacity: 0; transform: translateY(var(--space-3)) scale(0.6); } }
+@keyframes light-up { from { opacity: 0.45; transform: scale(0.4); } }
+@media (min-width: 48rem) {
+    .forming__frame { aspect-ratio: 16 / 9; }
+}
+
+/* The round button. The ring is an arc that goes round while the import runs and closes when it is done. */
+@property --ring-from { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+@property --ring-arc { syntax: "<angle>"; inherits: false; initial-value: 100deg; }
+.scan-btn > * { grid-area: 1 / 1; }
+.scan-btn__ring {
+    width: calc(var(--tabbar-h) - 0.375rem);
+    height: calc(var(--tabbar-h) - 0.375rem);
+    border-radius: 50%;
+    border: 3px solid var(--color-accent);
+    mask: conic-gradient(var(--color-text) var(--ring-arc), transparent calc(var(--ring-arc) + 1deg));
+    animation: ring-turn var(--dur-sweep) linear infinite;
+}
+.scan-btn .scan-btn__tick { color: var(--color-accent); opacity: 0; transform: scale(0.5); }
+.scan-btn__mark {
+    place-self: start end;
+    width: 0.875rem;
+    height: 0.875rem;
+    margin: var(--space-1);
+    border: 2px solid var(--color-bg);
+    border-radius: 50%;
+    background: var(--color-accent);
+}
+.scan-btn--failed .scan-btn__mark { background: var(--color-warn); }
+.scan-btn--done .scan-btn__ring { --ring-arc: 360deg; transition: --ring-arc var(--dur-slow) var(--ease-soft); }
+.scan-btn--done .icon:not(.scan-btn__tick) { opacity: 0; transform: scale(0.5); transition: opacity var(--dur) var(--ease), transform var(--dur) var(--ease); }
+.scan-btn--done .scan-btn__tick { animation: tick-in var(--dur-liquid) var(--ease-liquid) var(--dur) both; }
+@keyframes ring-run { to { --ring-from: 360deg; } }
+@keyframes ring-turn { to { rotate: 1turn; } }
+@keyframes tick-in { from { opacity: 0; transform: scale(0.5); } to { opacity: 1; transform: none; } }
+
+/* The message that it is there. */
+.import-ended__photo { position: relative; flex-shrink: 0; }
+.import-ended__photo img { display: block; width: 3.5rem; height: 3.5rem; border-radius: var(--radius-inner); object-fit: cover; }
+.import-ended__photo .icon {
+    position: absolute;
+    inset: auto calc(var(--space-2) * -1) calc(var(--space-2) * -1) auto;
+    width: 1.5rem;
+    height: 1.5rem;
+    padding: var(--space-1);
+    border-radius: 50%;
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+    animation: tick-in var(--dur-liquid) var(--ease-liquid) var(--dur-slow) both;
+}
+/* The whole message opens the recipe. */
+.import-ended__open { display: grid; place-items: center; width: var(--tap-min); height: var(--tap-min); color: inherit; }
+.import-ended__open::after { content: ""; position: absolute; inset: 0; }
+.notice.import-ended { align-items: center; }
+.import-ended__text { min-width: 0; overflow-wrap: anywhere; }
+.import-ended .notice__title { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+/* It grows out of the button, which sits at the right below it on a phone. */
+.notice--toast.import-ended--grown {
+    transform-origin: calc(100% - var(--tabbar-h) / 2) calc(100% + var(--tabbar-h) / 2);
+    animation-name: ended-out-of-button, toast-out;
+    animation-duration: var(--dur-liquid), var(--dur-slow);
+    animation-timing-function: var(--ease-enter), var(--ease);
+}
+@media (min-width: 48rem) {
+    /* The button is at the foot of the rail, across the page: the message rises where it stands. */
+    .notice--toast.import-ended--grown { transform-origin: 50% 100%; }
+}
+@keyframes ended-out-of-button { from { opacity: 0; transform: translateX(var(--toast-x)) scale(0.1); } }
+
+/* Going on shrinks the card into the button, and a tap on the ring opens it again
+   (js/page-motion.js names both "adding"). */
+html:active-view-transition::view-transition-group(adding) {
+    z-index: 4;
+    overflow: clip;
+    border-radius: var(--radius-card);
+    animation-duration: var(--dur-liquid);
+    animation-timing-function: var(--ease-soft);
+}
+html:active-view-transition::view-transition-old(adding),
+html:active-view-transition::view-transition-new(adding) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top;
+}
+/* The card stays itself until it is small, and is itself again as soon as it grows: the button's
+   sign is never seen blown up. */
+html:active-view-transition-type(stow)::view-transition-old(adding) { animation: page-fade-out var(--dur) var(--ease) var(--dur) both; }
+html:active-view-transition-type(stow)::view-transition-new(adding) { animation: page-fade-in var(--dur) var(--ease) var(--dur-slow) both; }
+html:active-view-transition-type(unstow)::view-transition-old(adding) { animation: page-fade-out var(--dur-fast) var(--ease) both; }
+html:active-view-transition-type(unstow)::view-transition-new(adding) { animation: page-fade-in var(--dur) var(--ease) both; }
+/* The finished recipe takes the place of the forming one: the photo glides, the rest cross-fades. */
+html:active-view-transition-type(land)::view-transition-old(page) { animation: page-fade-out var(--dur-page) var(--ease) both; }
+html:active-view-transition-type(land)::view-transition-new(page) { animation: page-fade-in var(--dur-page) var(--ease) both; }
+
+@media (prefers-reduced-motion: reduce) {
+    .forming__frame--wait,
+    .scan-btn__ring, .forming__ring { animation: none; }
+    .scan-btn__ring, .forming__ring { mask: none; }
+    .forming__photo, .forming__title, .forming__food:not(.forming__food--wait), .forming__fact--known :is(.icon, .verdict__dot), .import-ended__photo .icon { animation: page-fade-in var(--dur-fade) var(--ease) both; }
+    .notice--toast.import-ended--grown { animation-name: page-fade-in, toast-out; animation-duration: var(--dur-fade), var(--dur-slow); }
+}

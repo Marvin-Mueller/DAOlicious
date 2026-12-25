@@ -11,6 +11,7 @@
     border-radius: 50%;
     color: var(--color-text);
 }
+.scan-btn:hover { color: var(--color-text); }
 .scan-btn .icon { width: 1.625rem; height: 1.625rem; }
 .scan-btn:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
 body:has(.cook) .scan-btn,
@@ -102,9 +103,13 @@ body:has(.allergy-card--full) .scan-btn { display: none; }
 .list-check { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
 .list-check__rows { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
 .list-check__row { display: grid; grid-template-columns: var(--tap-min) minmax(0, 1fr); align-items: center; }
-.list-check__row > [type="checkbox"] { width: 1.5rem; height: 1.5rem; margin: 0; accent-color: var(--color-accent); }
+.list-check__take { position: relative; display: flex; align-items: center; min-height: var(--tap-min); cursor: pointer; }
+.list-check__take .shop-item__check { margin: 0; }
+.list-check__take :checked + .shop-item__check { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-on-accent); }
+.list-check__take :checked + .shop-item__check .icon { clip-path: none; visibility: visible; }
+.list-check__take :focus-visible + .shop-item__check { outline: 3px solid var(--color-focus); outline-offset: 2px; }
 .list-check__there { grid-column: 2; margin: var(--space-1) 0 0; }
-.list-check__row:has(> [type="checkbox"]:not(:checked)) .input { color: var(--color-text-2); }
+.list-check__row:not(:has(:checked)) .input { color: var(--color-text-2); }
 
 /* What was pasted, before it is added (js/pages/paste-preview.js). */
 .paste-preview { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }

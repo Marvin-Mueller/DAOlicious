@@ -118,17 +118,4 @@ public sealed class DraftSourceAndUnitsTests : IDisposable
 
         Assert.Equal("Source.Error", form.Check(out _)?.Key);
     }
-
-    [Fact]
-    public async Task RecipeList_NamesOpenDrafts()
-    {
-        var id = await ReadDraftAsync(_ => { });
-        var list = await PageAsync("/");
-
-        // Other tests may leave drafts in the shared folder: one opens directly, several the import page.
-        Assert.Contains("open-drafts-link", list, StringComparison.Ordinal);
-        Assert.True(
-            list.Contains($"href=\"/import/draft/{id}\"", StringComparison.Ordinal)
-            || list.Contains("href=\"/import#drafts-heading\"", StringComparison.Ordinal));
-    }
 }

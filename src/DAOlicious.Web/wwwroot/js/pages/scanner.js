@@ -271,7 +271,7 @@
                         seenFor = 0;
                         await take(view, form, link.area, mine, () => {
                             tried.set(link.text, 0);
-                            window.dao.takeWords?.(link.text);
+                            window.dao.takeCode?.(link.text);
                         });
                     }
                 }

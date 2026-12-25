@@ -11,20 +11,38 @@ const png = Buffer.from(
   'iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAEElEQVR4nGM4UaEBRAwQCgAp7gWhjAnOiAAAAABJRU5ErkJggg==',
   'base64');
 
-/** The reading goes on over the recipe list and ends in a filled-in draft, which is discarded again. */
+/** The recipe takes shape and opens by itself as a filled-in draft, which is discarded again. */
 async function expectDraftFrom(page: Page, source: string): Promise<void> {
-  await expect(page).toHaveURL(/\/$/);
-  await expect(page.locator('[data-testid="import-activity"], [data-testid="open-drafts-link"]')).toBeVisible();
-  const draft = page.locator('.open-draft', { hasText: source });
-  await expect(async () => {
-    await page.goto('/import');
-    await expect(draft).toHaveCount(1, { timeout: 1_000 });
-  }).toPass({ timeout: 60_000 });
-  await draft.locator('.open-draft__link').click();
+  await expect(page).toHaveURL(/\/import\/draft\//, { timeout: 60_000 });
+  const draft = new URL(page.url()).pathname;
+  await page.goto('/import');
+  await expect(page.locator('.open-draft', { hasText: source }).locator(`a[href="${draft}"]`)).toBeVisible();
+  await discard(page, draft);
+}
+
+async function discard(page: Page, draft: string): Promise<void> {
+  await page.goto(draft);
   await expect(page.locator('input[name="Form.Title"]')).toHaveValue('Hirse-Pfanne mit Pastinake');
   await page.locator('button[name="Form.Action"][value="discard"]').click();
   await expect(page).not.toHaveURL(/\/import\/draft\//);
 }
+
+test('Add recipe: going on takes it along, and a message leads to it when it is there', { tag: '@ingest' }, async ({ page }) => {
+  test.setTimeout(90_000);
+  // The page of the import does not hear that it is done, so there is time to leave it.
+  await page.route('**/import/activity/*', route => route.abort());
+  await page.goto('/import');
+  await afterPost(page, () => page.locator('#foto input[type=file]').setInputFiles({ name: 'rezept.png', mimeType: 'image/png', buffer: png }));
+  await expect(page.locator('[data-forming]')).toBeVisible();
+  const status = new URL(page.url()).pathname;
+  await page.locator('.tabbar a[href="/shopping"]').click();
+  await expect(page).toHaveURL(/\/shopping$/);
+  const ended = page.locator(`[data-import-ended]:has(a[href="${status}"])`);
+  await expect(ended).toContainText('Hirse-Pfanne mit Pastinake', { timeout: 60_000 });
+  await ended.getByRole('link', { name: 'Ansehen' }).click();
+  await expect(page).toHaveURL(/\/import\/draft\//);
+  await discard(page, new URL(page.url()).pathname);
+});
 
 test('Add recipe: the camera runs at once, its picture is read into a draft', { tag: '@ingest' }, async ({ page }) => {
   test.setTimeout(90_000);

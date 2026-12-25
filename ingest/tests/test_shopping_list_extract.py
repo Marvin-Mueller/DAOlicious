@@ -13,8 +13,8 @@ from daolicious_ingest.extract_draft import DraftError, main
 from daolicious_ingest.shopping_list_extract import MAX_LINE, MAX_LINES, clean, extract_list
 
 
-def _client(*lines: str) -> Any:
-    block = SimpleNamespace(type="text", text=json.dumps({"lines": lines}))
+def _client(*lines: str, missed: bool = False) -> Any:
+    block = SimpleNamespace(type="text", text=json.dumps({"lines": lines, "missed": missed}))
     answer = SimpleNamespace(stop_reason="end_turn", content=[block])
     create = SimpleNamespace(create=lambda **_: answer)
     return SimpleNamespace(beta=SimpleNamespace(messages=create))
@@ -36,7 +36,11 @@ def test_the_command_line_reads_a_list_folder(
     )
     assert main(["--dir", str(folder)]) == 0
     written = json.loads((folder / "list.json").read_text(encoding="utf-8"))
-    assert written == {"v": 1, "lines": ["2 l Milch", "Eier"]}
+    assert written == {"v": 1, "lines": ["2 l Milch", "Eier"], "missed": False}
+
+
+def test_unreadable_entries_are_told(folder: Path) -> None:
+    assert extract_list(folder, client=_client("Milch", missed=True))["missed"] is True
 
 
 def test_items_are_tidied_and_capped() -> None:

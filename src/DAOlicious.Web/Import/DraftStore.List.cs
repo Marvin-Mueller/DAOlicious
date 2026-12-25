@@ -15,7 +15,8 @@ public sealed partial class DraftStore
 
     private sealed record ListLines(
         [property: JsonPropertyName("v")] int Version,
-        [property: JsonPropertyName("lines")] IReadOnlyList<string>? Lines);
+        [property: JsonPropertyName("lines")] IReadOnlyList<string>? Lines,
+        [property: JsonPropertyName("missed")] bool Missed = false);
 
     /// <summary>Creates a folder with the photos of a shopping list and returns its id.</summary>
     public async Task<string> CreateListAsync(IReadOnlyList<DraftFile> files, CancellationToken ct)
@@ -40,6 +41,9 @@ public sealed partial class DraftStore
     /// <summary>The lines of a list, or null while it is not read (yet).</summary>
     public IReadOnlyList<string>? ListLinesOf(string? id) =>
         IsList(id) && ReadPlateFile<ListLines>(id!, ListFile) is { Version: 1, Lines: { Count: > 0 } lines } ? lines : null;
+
+    /// <summary>True when part of the photo could not be read.</summary>
+    public bool ListHasGaps(string id) => IsList(id) && ReadPlateFile<ListLines>(id, ListFile) is { Missed: true };
 
     /// <summary>The words a list was pasted as, or null for a photo.</summary>
     public string? ListTextOf(string id) => IsList(id) ? ReadLine(id, "text.txt") : null;

@@ -216,7 +216,7 @@ public sealed partial class ImportJobWorker(
         if (outcome.IsSuccess && drafts.ScanOf(id) is { Sure: true } found)
         {
             _ = await ScanHandover.StartAsync(
-                drafts, id, found.Kind, (kind, draft) => queue.EnqueueReader(kind, draft, job.HouseholdId), ct).ConfigureAwait(false);
+                drafts, id, found.Kind, (kind, draft) => queue.Find(queue.RunInBackground(queue.EnqueueReader(kind, draft, job.HouseholdId)))!, ct).ConfigureAwait(false);
         }
 
         return outcome;

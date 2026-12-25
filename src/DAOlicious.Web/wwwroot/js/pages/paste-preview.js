@@ -84,7 +84,7 @@
     };
 
     // Returns false for words that are no recipe (a number, a name): the server sorts those.
-    window.dao.previewWords = (text, add) => {
+    window.dao.previewWords = (text, add, mayLook = true) => {
         if (!box()) return false;
         const link = linkIn(text);
         const canRead = Boolean(entry().querySelector('[data-scan-files]'));
@@ -96,8 +96,8 @@
             if (!isPost(url.hostname)) {
                 let path = url.pathname;
                 try { path = decodeURI(path); } catch { /* shown as it is */ }
-                show({ from, title: from + path.replace(/\/$/, ''), text: box().dataset.textReading, add });
-                look(link);
+                show({ from, title: from + path.replace(/\/$/, ''), text: mayLook ? box().dataset.textReading : '', add });
+                if (mayLook) look(link);
                 return true;
             }
             // Instagram without its caption needs screenshots: the server says so.

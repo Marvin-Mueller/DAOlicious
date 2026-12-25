@@ -50,27 +50,24 @@ there. So one tap leads to a page with all three, the camera already running.
 8. **The clipboard is read without a tap only where the browser has granted it** (Chromium's
    `clipboard-read`). Then only a link or text that is plainly a recipe is shown; anything else that
    was copied is ignored and not sent anywhere. Safari and Firefox have no such permission.
-9. **The picture itself says what happens.** A barcode is taken without a tap: the picture stands
-   still, a frame with a tick snaps around the code and after 0.6 seconds the answer opens. The start is
-   calm: only after five seconds without a code does one short hint stand in the picture. What can
-   be scanned is listed quietly below it. A page that keeps the camera open can take the code itself by
-   cancelling the event `dao:scan-code`.
-10. **Shopping lists are checked, too.** A photographed list is read by the ingest
-   (`shopping_list_extract.py`), a pasted one is told apart and split without a model
-   (`ListText`: short lines without sentences). Both lead to `/shopping/add/{id}`, where lines can be
-   corrected or left out; what is on the list already starts unticked. A short recipe can look like a
-   list, so a pasted one can be read as a recipe from there.
-11. **A package without its barcode is read like a label.** The photo goes to the label reader of
-   ADR 0032: the person compares the list with the package before anything is rated. In place of the
-   barcode it gets a number from the GS1 range that is never printed on a product (`Gtin.Own`), so the
-   answer, the products checked last and the shopping list work as with any other; it is
-   never looked up or shown. A photo without a readable list says that the barcode or the list is needed.
-12. **A receipt goes to the receipt reader** (ADR 0030) and its check against the shopping list. That a
-   receipt belongs to a finished trip is no reason to look for it elsewhere: the check page says
-   so when the list is empty.
-13. **A QR code with a link is a pasted link.** It is shown first (item 7), never opened. Packages carry
-   QR codes with advertising, so a barcode in the picture wins, and a QR code counts only after about
-   a second without one. On `/import` barcodes are ignored and QR codes read.
+9. **Waiting is a choice nobody has to make.** After "Add" the page of the import shows the recipe
+   taking shape: first what the look at the link already found, then what the import reads
+   (`Found:` line of `import_recipes.py`, before translation and rating). Whoever stays gets the
+   recipe opened; whoever goes on sees a ring around the round button on every page, which leads back,
+   and a message when it is there. The message is shown once per device that was waiting (cookie
+   `dao-adding`), not once per household: two phones must not take it from each other. A failure and a
+   draft to check stay on the button until they were opened. This replaces the chip on the recipe list
+   (addendum of ADR 0011). Pages ask every two seconds, only while something runs and they are in view.
+10. **Lists, packages and receipts use what is there.** A photographed shopping list has its own reader
+   (`shopping_list_extract.py`), a pasted one is told apart without a model (`ListText`). A receipt
+   goes to the receipt reader (ADR 0030), a package without its barcode to the label reader
+   (ADR 0032). How they behave: [scan.md](../features/scan.md).
+11. **A package without a barcode gets a number of its own**, from the GS1 range that is never printed
+   on a product (`Gtin.Own`). So the answer, the products checked last and the shopping list work as
+   with any other; the number is never looked up or shown.
+12. **A QR code with a link is a pasted link** (item 7), except that its page is only read once the
+   person adds it: a code only has to pass through the picture, and a link that works once must not
+   be used up by that.
 
 ## Consequences
 - The photo stays a day in the scan folder, for the correction. `DraftCleanup` then deletes it, at

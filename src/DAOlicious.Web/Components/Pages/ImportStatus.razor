@@ -10,6 +10,16 @@
 @* Static SSR has no live connection: js/app.js re-renders this page in place every
    two seconds (data-autorefresh below) until the job has finished. No meta refresh:
    Blazor would copy it into the live page on the next update and force a full reload. *@
+@if (_job is { IsFinished: false, AddsRecipe: true })
+{
+    @* js/import-activity.js asks how far it is and renders the page again when there is more to see. *@
+    <div class="status-page narrow" data-forming data-forming-job="@_job.Id" data-forming-stage="@ImportActivity.StageOf(_job).Stage">
+        <RecipeForming Sketch="_job.Sketch" Fallback="@Title" State="@FormingState" />
+        <noscript><p><a href="">@T["Status.Reload"]</a></p></noscript>
+    </div>
+}
+else
+{
 <div class="status-page narrow" aria-live="polite" data-autorefresh="@(_job is { IsFinished: false } ? "2000" : null)">
     <header class="page-header">
         <h1 class="page-title">@Title</h1>
@@ -88,6 +98,7 @@
         </div>
     }
 </div>
+}
 
 @code {
     [Parameter]
@@ -99,6 +110,10 @@
     private string Title => _job is null ? T["Import.Title"]
         : _job.Kind == ImportJobKind.ExtractDraft && IsGenerated ? T["Draft.Job.Generate"]
         : ImportJob.TitleOf(_job.Kind) is { } title ? T.Text(title) : T["Import.Title"];
+
+    private string FormingState => _ahead > 0 ? T.Plural("Status.WaitingAhead", _ahead)
+        : _job is { Kind: ImportJobKind.ExtractDraft } ? T["Recognise.Reading"]
+        : T["Import.Activity.Adding"];
 
     private string FailedTitle => _job?.Kind switch
     {
@@ -131,7 +146,7 @@
         _ahead = _job is null ? 0 : Jobs.JobsAhead(JobId);
         if (_job is { IsFinished: true })
         {
-            Jobs.MarkSeen(JobId); // the recipe list lets go of it now
+            Jobs.MarkSeen(JobId); // the round button lets go of it now
         }
 
         // A finished single-recipe import goes straight to the recipe, a read draft to its review.

@@ -48,11 +48,12 @@
         // The check after each start shows up only when it actually re-rated something.
         // Only this household's imports (ADR 0036); the app-wide re-rating shows for
         // everyone. Receipts are household prices and menu designs a look, not imports: they
-        // stay on their own pages.
+        // stay on their own pages, like a package among the products checked last.
         var household = Services.CurrentHousehold().Id;
         _recent = [.. Jobs.Recent(50).Where(j => j.Kind switch
         {
-            ImportJobKind.ExtractReceipt or ImportJobKind.DesignMenu or ImportJobKind.Discover or ImportJobKind.Recognise or ImportJobKind.ExtractList => false,
+            ImportJobKind.ExtractReceipt or ImportJobKind.DesignMenu or ImportJobKind.Discover or ImportJobKind.Recognise or ImportJobKind.ExtractList
+                or ImportJobKind.ExtractLabel or ImportJobKind.SaveLabel => false,
             // Without an ingredient it only follows a save: nobody asked for it.
             ImportJobKind.Homemade when j.Ingredient is null => false,
             ImportJobKind.Reevaluate => j.Progress is not null,
