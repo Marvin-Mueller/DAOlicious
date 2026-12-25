@@ -231,8 +231,11 @@ public sealed partial class ScanTests : IDisposable
     public async Task Cleanup_DeletesExpiredScans_InEveryHousehold()
     {
         var time = new ManualTimeProvider();
-        HouseholdStores Stores(string id, string folder) =>
-            new(id, new HouseholdFolder(Directory.CreateDirectory(Path.Combine(_dir, folder)).FullName), time);
+        HouseholdStores Stores(string id, string folder)
+        {
+            return new(id, new HouseholdFolder(Directory.CreateDirectory(Path.Combine(_dir, folder)).FullName), time);
+        }
+
         var index = new HouseholdIndex(Directory.CreateDirectory(Path.Combine(_dir, "all")).FullName, time);
         var further = index.Create("Weitere");
         var registry = new HouseholdRegistry(Stores(HouseholdRegistry.HomeId, "all"), index, (entry, dir) =>
@@ -276,7 +279,7 @@ public sealed partial class ScanTests : IDisposable
         var folder = before.FolderOf((await ScanAsync(before))!);
         Directory.SetLastWriteTimeUtc(folder, DateTime.UtcNow - DraftStore.ScanLifetime - TimeSpan.FromHours(1));
 
-        using var app = _base.WithWebHostBuilder(b => b.UseSetting("Daolicious:DbPath", Path.Combine(data, "recipes.db")));
+        await using var app = _base.WithWebHostBuilder(b => b.UseSetting("Daolicious:DbPath", Path.Combine(data, "recipes.db")));
         _ = app.Services;
         for (var i = 0; i < 100 && Directory.Exists(folder); i++)
         {
