@@ -157,6 +157,8 @@ _ONE_FOOD_RE = _regex(
     r"|(?:(?-i:[a-zäöü])\w*e[nrsm]?\s+)*[\w-]+"
     rf"(?=\s*(?:\.?\s*\Z|[,;()/])|\s[-\u2013\u2014]\s|{_JOINER_RE.pattern})"
 )
+# "oder 5 Minuten Garen von Reis", "oder 180 °C": a number, but no amount of a food.
+_TIME_OR_HEAT_RE = _regex(rf"{_A_TIME}|{_AMOUNT}\d*\s*(?:°|grad{_END})")
 _REST_OF_LIST_RE = _regex(rf"{_LISTED_WORDS}{_MORE_OF_IT}")
 _ALL_RE = re.compile(".*", re.DOTALL)
 
@@ -244,11 +246,12 @@ def _end_of_purpose(
 def _choice_within(
     text: str, joiner: re.Match[str], context: int, said_until: int
 ) -> list[tuple[int, int]]:
-    """The "oder" of *joiner*, unless it offers a food: "zum Braten oder Butter", "oder 20 g Butter"."""
+    """The "oder" of *joiner*, unless it offers a food: "oder Butter", "oder 20 g Butter"."""
     rest = joiner.end()
     names_a_food = _AMOUNT_RE.match(text, rest) or _MINCED_STATE_RE.match(text, rest)
     is_bare = _BARE_PURPOSE_RE.fullmatch(text, context, said_until)
-    is_choice = names_a_food or (is_bare and _ONE_FOOD_RE.match(text, rest))
+    offers_a_food = names_a_food or (is_bare and _ONE_FOOD_RE.match(text, rest))
+    is_choice = offers_a_food and not _TIME_OR_HEAT_RE.match(text, rest)
     return [joiner.span("or")] if joiner["or"] and not is_choice else []
 
 

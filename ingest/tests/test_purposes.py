@@ -423,6 +423,8 @@ def test_a_food_behind_a_bare_und_stays_when_another_one_follows(words: str) -> 
         ("Lachs zum Braten oder Zubereiten der Nudeln", "lachs und zubereiten der nudeln"),
         ("Lachs zum Braten oder Smoken Reis", "lachs und smoken reis"),
         ("Lachs nach Belieben oder Snack für Reis", "lachs und snack für reis"),
+        ("Lachs zum Braten oder 5 Minuten Garen von Reis", "lachs und 5 minuten garen von reis"),
+        ("Lachs zum Braten oder 180 °C Backen von Reis", "lachs und 180 °c backen von reis"),
         ("Öl zum Braten oder flüssige Butter", "öl oder flüssige butter"),
         ("Öl zum Braten oder etwa 20 g Butter", "öl oder butter"),
         ("Öl zum Braten oder Butter (weich)", "öl oder butter"),
