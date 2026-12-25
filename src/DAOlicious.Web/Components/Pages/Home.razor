@@ -45,7 +45,7 @@
 @* For whom (prototype): one pill under the search, its choices wait in a sheet. "Zeigen:
    Passende · Alle" moved into the filter sheet (RecipeFinder). *@
 <div class="page-toolbar__row home-party">
-    <AudiencePicker DropFromReturnUrl="@([RecipeEndpoints.DeletedParam])" />
+    <AudiencePicker DropFromReturnUrl="@([RecipeEndpoints.DeletedParam, IngredientCheck.PersonParam])" />
 </div>
 
 @if (!_view.HasQuery && _view.FilterCount == 0)
@@ -66,7 +66,7 @@
     </Notice>
 }
 
-<SetupHint DropFromReturnUrl="@([RecipeEndpoints.DeletedParam])" />
+<SetupHint DropFromReturnUrl="@([RecipeEndpoints.DeletedParam, IngredientCheck.PersonParam])" />
 <NewsHint />
 <IngredientCheck Query="@_view.Query" Audience="_audience" />
 
