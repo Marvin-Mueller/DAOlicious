@@ -141,7 +141,7 @@ limits.md) instead of carrying on with a full context.
 `--ignore-own-heartbeat`, your own run counts). On `fire=yes` with unlocked candidates
 waiting, fire the scheduled task "DAOlicious review agent" once (`fire_trigger` without
 text, id via `list_triggers`, fire rules in limits.md). The script allows it only
-while enough PRs wait for one more run.
+while a PR waits that no run fired moments ago will take.
 
 **Hygiene and alerts once:** with several active heartbeats, only the run whose heartbeat
 comment is the oldest does sections 2a to 2c; the others skip them.
