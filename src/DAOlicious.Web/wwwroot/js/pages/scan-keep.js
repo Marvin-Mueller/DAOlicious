@@ -295,7 +295,7 @@
     // Brightness taken out, so a cloud or the fridge's lamp is no new shelf.
     const grayNow = () => {
         const source = video();
-        if (!source?.videoWidth || source.paused) return null;
+        if (!source?.videoWidth || source.paused || window.dao.scanPaused) return null;
         const context = look.getContext('2d', { willReadFrequently: true });
         context.drawImage(source, 0, 0, grayW, grayH);
         const { data } = context.getImageData(0, 0, grayW, grayH);

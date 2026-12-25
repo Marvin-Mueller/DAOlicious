@@ -1,0 +1,102 @@
+import type { Page } from '@playwright/test';
+import { test, expect, afterPost } from './fixtures';
+import { withClipboard } from './clipboard';
+import { withCamera } from './camera';
+
+// The fresh household can read photos and texts (a fixed answer instead of Claude), so the
+// camera, photos and texts work; the shared demo household takes only links and own recipes.
+
+// A 2 x 2 px PNG: enough for the ingest to read.
+const png = Buffer.from(
+  'iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAEElEQVR4nGM4UaEBRAwQCgAp7gWhjAnOiAAAAABJRU5ErkJggg==',
+  'base64');
+
+/** The reading goes on over the recipe list and ends in a filled-in draft, which is discarded again. */
+async function expectDraftFrom(page: Page, source: string): Promise<void> {
+  await expect(page).toHaveURL(/\/$/);
+  await expect(page.locator('[data-testid="import-activity"], [data-testid="open-drafts-link"]')).toBeVisible();
+  const draft = page.locator('.open-draft', { hasText: source });
+  await expect(async () => {
+    await page.goto('/import');
+    await expect(draft).toHaveCount(1, { timeout: 1_000 });
+  }).toPass({ timeout: 60_000 });
+  await draft.locator('.open-draft__link').click();
+  await expect(page.locator('input[name="Form.Title"]')).toHaveValue('Hirse-Pfanne mit Pastinake');
+  await page.locator('button[name="Form.Action"][value="discard"]').click();
+  await expect(page).not.toHaveURL(/\/import\/draft\//);
+}
+
+test('Add recipe: the camera runs at once, its picture is read into a draft', { tag: '@ingest' }, async ({ page }) => {
+  test.setTimeout(90_000);
+  await withCamera(page);
+  await page.goto('/import');
+  await expect(page.locator('[data-scan-view]')).toBeVisible();
+  await expect(page.locator('#recipe-words')).toBeHidden();
+  await afterPost(page, () => page.getByRole('button', { name: 'Foto machen' }).click());
+  await expectDraftFrom(page, 'Aus einem Foto');
+});
+
+test('Add recipe: a copied text is shown, then read into a draft', { tag: '@ingest' }, async ({ page }) => {
+  test.setTimeout(90_000);
+  await withCamera(page);
+  await withClipboard(page, 'Hirse-Pfanne\n150 g Hirse\n2 Pastinaken\nGaren, anbraten, mischen.');
+  await page.goto('/import');
+  await expect(page.locator('[data-scan-view]')).toBeVisible();
+  await page.getByRole('button', { name: 'Einfügen', exact: true }).click();
+  const preview = page.locator('[data-scan-preview]');
+  await expect(preview.getByRole('heading', { name: 'Hirse-Pfanne' })).toBeVisible();
+  await expect(preview).toContainText('150 g Hirse');
+  await expect(page.locator('[data-scan-view]')).toBeHidden();
+  // The camera rests meanwhile.
+  await expect.poll(() => page.evaluate(() => (window as unknown as { cameras: MediaStream[] }).cameras.at(-1)?.active)).toBe(false);
+  await page.getByRole('button', { name: 'Etwas anderes' }).click();
+  await expect(page.locator('[data-scan-view]')).toBeVisible();
+  await page.getByRole('button', { name: 'Einfügen', exact: true }).click();
+  await afterPost(page, () => preview.getByRole('button', { name: 'Hinzufügen' }).click());
+  await expectDraftFrom(page, 'Aus Text');
+});
+
+test('Add recipe: a chosen photo is read into a draft', { tag: '@ingest' }, async ({ page }) => {
+  test.setTimeout(90_000);
+  await page.goto('/import');
+  await afterPost(page, () => page.locator('#foto input[type=file]').setInputFiles({ name: 'rezept.png', mimeType: 'image/png', buffer: png }));
+  await expectDraftFrom(page, 'Aus einem Foto');
+});
+
+test('Add recipe: a pasted picture is shown before it is read', async ({ page }) => {
+  await page.goto('/import');
+  await page.evaluate(async data => {
+    const files = new DataTransfer();
+    files.items.add(new File([Uint8Array.from(atob(data), c => c.charCodeAt(0))], 'rezept.png', { type: 'image/png' }));
+    document.body.dispatchEvent(new ClipboardEvent('paste', { clipboardData: files, bubbles: true, cancelable: true }));
+  }, png.toString('base64'));
+  const preview = page.locator('[data-scan-preview]');
+  await expect(preview.locator('img')).toBeVisible();
+  await expect(preview.getByRole('button', { name: 'Hinzufügen' })).toBeVisible();
+});
+
+test('Add recipe: a single word is no recipe, and the field says so', async ({ page }) => {
+  await withClipboard(page, 'Petersilie');
+  await page.goto('/import');
+  await afterPost(page, () => page.getByRole('button', { name: 'Einfügen', exact: true }).click());
+  await expect(page.locator('#recipe-words')).toHaveAccessibleDescription(/noch kein Rezept/);
+  await expect(page.locator('#recipe-words')).toHaveValue('Petersilie');
+});
+
+test('Import page: a shared post opens the way it needs', async ({ page }) => {
+  await page.goto(`/import?url=${encodeURIComponent('https://www.instagram.com/reel/X/')}`);
+  await expect(page.locator('.notice--error')).toContainText('Screenshots');
+  await expect(page.locator('#foto .btn--primary')).toBeVisible();
+  await expect(page.locator('#foto input[name="url"]')).toHaveValue('https://www.instagram.com/reel/X/');
+
+  await page.goto(`/import?url=${encodeURIComponent('https://www.tiktok.com/v/1')}#text`);
+  await expect(page.locator('#recipe-words')).toBeVisible();
+  await expect(page.getByText('Diesen Post konnten wir nicht lesen')).toBeVisible();
+
+  const caption = 'Hirse-Pfanne mit Pastinake: 150 g Hirse, 2 Pastinaken, etwas Öl. Garen, anbraten, mischen und warm essen.';
+  await page.goto(`/share?url=${encodeURIComponent('https://www.instagram.com/reel/X/')}&text=${encodeURIComponent(caption)}`);
+  await expect(page.locator('[data-scan-preview]')).toContainText('150 g Hirse');
+  await expect(page.locator('.notice--error')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Etwas anderes' }).click();
+  await expect(page.locator('#recipe-words')).toHaveValue(caption);
+});

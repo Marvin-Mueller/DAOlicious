@@ -1,5 +1,6 @@
-import type { Page } from '@playwright/test';
 import { test, expect, expectNoHorizontalScroll } from './fixtures';
+import { withClipboard } from './clipboard';
+import { withCamera } from './camera';
 
 // One entry for anything (ADR 0095). Runs in the second household of scripts/e2e.sh, whose ingest
 // answers with e2e/fixtures/generated-draft.json: every photo is "surely a recipe". The camera is
@@ -9,24 +10,11 @@ const png = Buffer.from(
   'iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAEElEQVR4nGM4UaEBRAwQCgAp7gWhjAnOiAAAAABJRU5ErkJggg==',
   'base64');
 
-// A canvas stands in for the back camera (the browser of the CI has none).
-const withCamera = (page: Page) => page.addInitScript(() => {
-  const canvas = Object.assign(document.createElement('canvas'), { width: 1280, height: 960 });
-  const context = canvas.getContext('2d')!;
-  setInterval(() => { context.fillStyle = 'gray'; context.fillRect(0, 0, 1280, 960); }, 100);
-  Object.defineProperty(navigator, 'mediaDevices', { value: { getUserMedia: async () => canvas.captureStream() } });
-});
-
-const withClipboard = (page: Page, text: string) => page.addInitScript(copied => {
-  const item = { types: ['text/plain'], getType: async () => new Blob([copied], { type: 'text/plain' }) };
-  Object.defineProperty(navigator, 'clipboard', { value: { read: async () => [item] } });
-}, text);
-
 test('Scan: one tap opens the camera, its picture becomes a recipe to check, and it can be sorted again', { tag: '@ingest' }, async ({ page }) => {
   test.setTimeout(120_000);
   await withCamera(page);
   await page.goto('/week');
-  await page.getByRole('link', { name: 'Scannen' }).click();
+  await page.getByRole('link', { name: 'Hinzufügen oder scannen' }).click();
   await expect(page).toHaveURL(/\/scan$/);
   await expect(page.locator('[data-scan-view]')).toBeVisible();
   await expectNoHorizontalScroll(page);
@@ -59,7 +47,7 @@ test('Scan: a photo from the library is recognised', { tag: '@ingest' }, async (
 test('Scan: a pasted barcode, food name and wrong number each find their place', async ({ page }) => {
   await withClipboard(page, '2000000000015');
   await page.goto('/scan');
-  await page.getByRole('button', { name: 'Einfügen' }).click();
+  await page.getByRole('button', { name: 'Einfügen', exact: true }).click();
   await expect(page).toHaveURL(/\/shopping\?scan=2000000000015/);
   await expect(page.getByRole('heading', { name: 'Tomatensauce Demo' })).toBeVisible();
 

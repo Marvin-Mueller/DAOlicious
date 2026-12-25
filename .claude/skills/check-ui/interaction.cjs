@@ -54,7 +54,7 @@ const paths = [
   ['Help button', '/', p => p.locator('a.topbar__help')],
   ['Accent plum', '/profile', p => p.locator('#darstellung a[href*="accent=pflaume"]'), p => openSheet(p, 'darstellung')],
   ['Today for', '/', p => p.locator('.audience button.chip').last(), async p => { await p.locator('.audience__pill').click(); }],
-  ['Add recipe sheet', '/', p => p.locator('.icon-btn--accent[popovertarget="add-recipe"]')],
+  ['Add or scan', '/', p => p.locator('.scan-btn')],
   // "What's new": first-visit cards away, hint switch on the help page (no reload, same place).
   // First-visit setup (while only "Standard" exists): "Later" in this browser, then save for everyone.
   ['Setup later', '/', p => p.locator('.setup-hint a[href^="/setup/later"]'), async p => {

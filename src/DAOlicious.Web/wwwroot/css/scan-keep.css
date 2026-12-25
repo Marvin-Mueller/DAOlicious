@@ -8,7 +8,8 @@
 /* The first look says what can be scanned; after a catch it only covers the picture. */
 .scan-any__entry:has(.scan-keep:not([hidden])) .scan-view__hint,
 /* On the walk there is one thing to do. */
-.scan-any__entry:has([data-keep-stock]:not([hidden])) :is(.scan-any__ways, .scan-form) { display: none; }
+.scan-any__entry:has([data-keep-stock]:not([hidden])) :is(.scan-any__ways, .scan-form),
+.scan-any:has([data-keep-stock]:not([hidden])) .add-recipe__more { display: none; }
 .scan-keep__now .scan-answer { margin: 0; }
 .scan-keep__rows { margin: 0; }
 .scan-keep__row {

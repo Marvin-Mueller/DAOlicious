@@ -169,7 +169,7 @@ public sealed partial class PythonRecipeImporter : IRecipeImporter
     /// This is the single place where a process is actually started — both
     /// <see cref="ImportAsync"/> and <see cref="ReevaluateAsync"/> delegate here.
     /// </summary>
-    private static async Task<ImportOutcome> RunPipelineAsync(
+    internal static async Task<ImportOutcome> RunPipelineAsync(
         string pythonPath,
         string workingDir,
         IReadOnlyList<string> argList,
