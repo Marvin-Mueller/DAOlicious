@@ -1,0 +1,31 @@
+/* An invitation as a code to scan (InviteCode.razor). The tile is always light, in the dark theme
+   too: many cameras read no light code on a dark ground. The code brings its own quiet edge. */
+.invite-code { display: grid; justify-items: center; gap: var(--space-3); margin-block: var(--space-4); }
+.invite-code__tile {
+    color-scheme: light;
+    forced-color-adjust: none;
+    display: grid;
+    place-items: center;
+    width: min(100%, 18rem);
+    aspect-ratio: 1;
+    overflow: hidden;
+    color: var(--color-accent);
+    background: var(--color-surface);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-card);
+}
+.invite-code__tile > * { grid-area: 1 / 1; }
+.invite-code__qr { width: 100%; height: 100%; fill: var(--color-text); }
+.invite-code__actions { display: grid; justify-items: center; gap: var(--space-2); }
+/* One button: copying stands in only where the browser cannot share. */
+.invite-code [data-share]:not([hidden]) ~ [data-copy] { display: none; }
+.invite-code :is([data-copy-status], .invite-code__joined):empty { display: none; }
+
+/* Somebody came in (js/invite-code.js): the code sinks away and a check mark draws itself in its place. */
+.invite-code__in { width: 40%; height: 40%; visibility: hidden; }
+.invite-code[data-invite-in] .invite-code__qr { animation: invite-code-away var(--dur-slow) var(--ease-exit) both; }
+.invite-code[data-invite-in] .invite-code__in { visibility: visible; animation: check-draw var(--dur-liquid) var(--ease-out) var(--dur-slow) both; }
+.invite-code[data-invite-in] .invite-code__joined { animation: rise-in var(--dur-slow) var(--ease-enter) var(--dur-slow) both; }
+.invite-code[data-invite-in] .invite-code__actions { display: none; }
+.invite-code__joined { font: var(--type-headline); }
+@keyframes invite-code-away { to { opacity: 0; transform: scale(0.8); } }

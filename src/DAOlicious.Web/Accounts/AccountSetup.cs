@@ -19,6 +19,7 @@ public static class AccountSetup
     /// </summary>
     public static IServiceCollection AddAccounts(this IServiceCollection services, string filePath, bool isDevelopment, Lock? gate = null)
     {
+        _ = services.AddSingleton<InvitationWatch>();
         _ = services.AddSingleton(sp => new AccountStore(filePath, sp.GetRequiredService<TimeProvider>(), gate));
 
         _ = services.AddAuthentication(IdentityConstants.ApplicationScheme).AddIdentityCookies();

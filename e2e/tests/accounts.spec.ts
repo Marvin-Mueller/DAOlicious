@@ -172,6 +172,10 @@ test('Set up, invite, sign out and sign in again with passkeys', async ({ page, 
   // One open invitation is enough: the button gives way to the invitation with "Beenden".
   await expect(page.locator('#zugang form[action="/account/invite"]')).toHaveCount(0);
   await expect(page.locator('#zugang form[action="/account/end-invite"]')).toBeVisible();
+  await expect(page.locator('.invite-code__qr')).toBeInViewport({ ratio: 1 }); // nothing to scroll before somebody can scan it
+  // What the app's scan button does with a code: only our own invitations open.
+  expect(await page.evaluate(() => ['https://example.org/invite/abc', `${location.origin}/shopping`, 'no link']
+    .map(text => (window as unknown as { dao: { openInvitation(t: string): boolean } }).dao.openInvitation(text)))).toEqual([false, false, false]);
 
   const guestContext = await browser.newContext();
   // The guest plays an older browser without the WebAuthn JSON helpers (manual path in passkey.js).
@@ -192,6 +196,12 @@ test('Set up, invite, sign out and sign in again with passkeys', async ({ page, 
   // Invited from Robin's page, the new account is Robin and lands on Robin's settings.
   await expect(guest).toHaveURL(/\/profile\/person\/[^/?]+\?welcome=1/);
   await expect(guest.locator('input[name="name"]')).toHaveValue('Robin');
+  // The inviting phone sees it without a tap: the code gives way to who came in, then to the new state.
+  const code = page.getByTestId('invite-code');
+  await expect(code).toContainText('Robin ist dabei');
+  await expect(page.locator('#access-link')).toHaveValue('');
+  await expect(code).toHaveCount(0);
+  await expect(page.locator('#zugang')).toContainText('Robin meldet sich selbst an');
   await guest.locator('form[action="/profile/delete"] button').click(); // keep the shared demo data as it was
   // Robin deletes their own account (two accounts, so it is allowed) after a confirm step.
   await guest.goto('/profile');

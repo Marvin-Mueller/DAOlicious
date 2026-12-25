@@ -113,7 +113,7 @@ instruction to agents.
 ## Nobody can sign in any more
 
 Accounts sign in with passkeys (ADR 0015). Normal recovery: a second passkey, a device link
-("Link für ein anderes Gerät") or a new invitation from someone else in the household.
+("Anderes Gerät verbinden") or a new invitation from someone else in the household.
 If every account is locked out, a one-time invitation link comes from the machine (needs
 the maintainer's Fly access, the volume is only reachable there):
 

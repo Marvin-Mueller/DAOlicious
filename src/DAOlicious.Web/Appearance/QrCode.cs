@@ -2,15 +2,15 @@ using System.Globalization;
 using System.Text;
 using QRCoder;
 
-namespace DAOlicious.Web.Cookbooks;
+namespace DAOlicious.Web.Appearance;
 
-/// <summary>A QR code as one SVG path, so it prints sharp at any size (ADR 0093).</summary>
+/// <summary>A QR code as one SVG path, sharp at any size on paper and on the screen (ADR 0093).</summary>
 /// <param name="Side">Modules per side, quiet zone included.</param>
 /// <param name="Path">The dark modules, one unit each.</param>
-public sealed record PaperQr(int Side, string Path)
+public sealed record QrCode(int Side, string Path)
 {
-    /// <summary>The code for an address; null when it is too long for one that a phone still reads from paper.</summary>
-    public static PaperQr? Of(string? address)
+    /// <summary>The code for an address; null when it is too long for one that a phone still reads.</summary>
+    public static QrCode? Of(string? address)
     {
         if (string.IsNullOrWhiteSpace(address) || address.Length > 500)
         {
@@ -40,6 +40,6 @@ public sealed record PaperQr(int Side, string Path)
             }
         }
 
-        return new PaperQr(rows.Count, path.ToString());
+        return new QrCode(rows.Count, path.ToString());
     }
 }

@@ -33,6 +33,7 @@ with consent, for one meal, and for that data to disappear afterwards.
    this GET and POST, antiforgery on the form, `LoginThrottle` on the POST. One link per
    meal; it expires at the end of that day (household time zone) or when the host ends it.
    At most `Portions.MaxGuests` answers per link.
+   The host shows it as a QR code to scan or shares it (`InviteCode.razor`), once after making it.
    The link says whose household it is, whoever is signed in on the device
    (`GuestHousehold`): the page and its forms use that household's stores, an error page
    after them does not.

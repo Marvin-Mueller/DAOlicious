@@ -1,0 +1,13 @@
+@* An address as a QR code, drawn by the server (ADR 0093); nothing when it is too long to be read. *@
+@if (QrCode.Of(Address) is { } qr)
+{
+    <svg class="@Class" viewBox="@($"0 0 {qr.Side} {qr.Side}")" shape-rendering="crispEdges" aria-hidden="true"><path d="@qr.Path" /></svg>
+}
+
+@code {
+    /// <summary>Where the code leads.</summary>
+    [Parameter, EditorRequired] public string Address { get; set; } = "";
+
+    /// <summary>Size and colours come from the place that shows it.</summary>
+    [Parameter, EditorRequired] public string Class { get; set; } = "";
+}
