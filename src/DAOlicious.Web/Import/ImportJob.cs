@@ -58,6 +58,9 @@ public enum ImportJobKind
 
     /// <summary>Pick a print design for a description (Claude, docs/features/menu-booklet.md).</summary>
     DesignMenu = 14,
+
+    /// <summary>The nightly search for new recipes on the allowed portals (ADR 0094). Started by the app itself.</summary>
+    Discover = 15,
 }
 
 /// <summary>Lifecycle state of an import job.</summary>
@@ -102,7 +105,8 @@ public sealed record ImportJob(
     bool Seen = false,
     bool Announced = false,
     string? Ingredient = null,
-    string? HomemadeRecipe = null)
+    string? HomemadeRecipe = null,
+    DateOnly? Day = null)
 {
     /// <summary>
     /// Kinds started from the import page that run in the background while the person goes on
@@ -138,7 +142,7 @@ public sealed record ImportJob(
         ImportJobKind.SaveLabel => new TextRef("Scan.Label.Saving"),
         ImportJobKind.Homemade => new TextRef("Homemade.Job"),
         ImportJobKind.DesignMenu => new TextRef("Booklet.Design.Own.Working"),
-        ImportJobKind.Recipe or ImportJobKind.Product => null,
+        ImportJobKind.Recipe or ImportJobKind.Product or ImportJobKind.Discover => null,
         _ => null,
     };
 }

@@ -70,6 +70,12 @@ test('Two phones share the steps of one recipe', async ({ page, browser }, info)
     await expect(bar(page)).toContainText('Zwiebel schälen');
     await next(other);
     await expect(other.locator('[data-together-rest]')).toBeVisible();
+    // The own name, already chosen for this phone: nothing changes, also right after a reload.
+    await other.reload();
+    await bar(other).click();
+    await afterPost(other, () => other.locator(`#cook-steps-sheet button[name=person][value="${beside.personId}"]`).click());
+    await other.keyboard.press('Escape');
+    await expect(other.locator('[data-together-rest]')).toBeVisible();
     await other.locator('[data-together-take]').click();
     await expect(other.locator('[data-together-rest]')).toBeHidden();
     await expect(bar(page)).toContainText('Brett');
