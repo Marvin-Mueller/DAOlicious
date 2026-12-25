@@ -145,7 +145,7 @@ public sealed class CookbookPageTests : IDisposable
         Assert.Contains("Lauch", page, StringComparison.Ordinal);
         Assert.Contains("cookbook-link__code", page, StringComparison.Ordinal);
         Assert.Contains("example.org/rezepte/suppe", page, StringComparison.Ordinal);
-        Assert.Contains("Bei 1 fremden Rezept", page, StringComparison.Ordinal);
+        Assert.Contains("Ein Rezept ist nicht von euch", page, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -180,7 +180,7 @@ public sealed class CookbookPageTests : IDisposable
         Assert.DoesNotContain("Gratin backen.", page, StringComparison.Ordinal);
         Assert.DoesNotContain(OwnPhoto, page, StringComparison.Ordinal);
         Assert.Contains("Rahmsuppe", Contents(page), StringComparison.Ordinal);
-        Assert.Contains("1 Rezept aus einem anderen Haushalt bleibt draussen.", page, StringComparison.Ordinal);
+        Assert.Contains("Ein Rezept von einem anderen Haushalt kommt nicht ins Buch.", page, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -205,12 +205,28 @@ public sealed class CookbookPageTests : IDisposable
         Add("salat", "Salat", "manual", ["beilage"], "Mischen.", "/recipe-images/salat.jpg");
         Add("brot", "Brot", "manual", ["beilage"], "Backen.", "/recipe-images/brot.jpg");
         await SaveAsync(("cover", "suppe"), ("purpose", CookbookEndpoints.Gift));
-        Assert.Contains($"name=\"{CookbookEndpoints.KeptCoverField}\" value=\"suppe\"", await PageAsync(), StringComparison.Ordinal);
+        // The usual cover of the gift stands for the choice, so the next save sends it along.
+        Assert.Contains("<option value=\"suppe\" selected>Brot</option>", await PageAsync(), StringComparison.Ordinal);
 
-        await SaveAsync(("cover", ""), (CookbookEndpoints.KeptCoverField, "suppe"));
+        await SaveAsync(("cover", "suppe"));
 
         Assert.Contains("<option value=\"suppe\" selected>Rahmsuppe</option>", await PageAsync(), StringComparison.Ordinal);
         Assert.Contains("\"cover\": \"suppe\"", await File.ReadAllTextAsync(Path.Combine(_dir, CookbookStore.FileName)), StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("own")]
+    [InlineData(CookbookEndpoints.Gift)]
+    public async Task ChosenCover_TakenOutOfTheBook_IsForgotten(string purpose)
+    {
+        Add("salat", "Salat", "manual", ["beilage"], "Mischen.", "/recipe-images/salat.jpg");
+        Add("brot", "Brot", "manual", ["beilage"], "Backen.", "/recipe-images/brot.jpg");
+        await SaveAsync(("cover", "suppe"), ("purpose", purpose));
+
+        await KeepAsync(["suppe", "salat", "brot"], ["salat", "brot"]);
+
+        Assert.DoesNotContain("value=\"suppe\" selected", await PageAsync(), StringComparison.Ordinal);
+        Assert.Contains("<option value=\"\" selected>", await PageAsync(), StringComparison.Ordinal);
     }
 
     [Fact]
@@ -264,6 +280,18 @@ public sealed class CookbookPageTests : IDisposable
 
         Assert.Equal(PrintedCookbook.MaxRecipes, Sheets(page));
         Assert.Contains("Ins Buch passen 60 Rezepte.", page, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task RecipeList_LeadsToTheBook_WithoutShowingTheFavouritesFirst()
+    {
+        await SaveAsync(("title", "Lieblingsessen"));
+
+        var list = await _client.GetStringAsync(new Uri("/", UriKind.Relative));
+
+        Assert.Contains("href=\"/cookbook\"", list, StringComparison.Ordinal);
+        Assert.Contains("Lieblingsessen", list, StringComparison.Ordinal);
+        Assert.DoesNotContain("href=\"/cookbook\"", await _client.GetStringAsync(new Uri("/?q=Suppe", UriKind.Relative)), StringComparison.Ordinal);
     }
 
     [Fact]

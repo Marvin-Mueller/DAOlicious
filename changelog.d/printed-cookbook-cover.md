@@ -3,10 +3,10 @@ kind: fixed
 ---
 
 ## en
-In the cookbook, the cover photo you chose stays when you switch between "For us" and "To give away".
+Your cookbook now sits at the top of your recipes. The cover photo you chose stays when you switch between "For us" and "To give away".
 
 ## de
-Im Kochbuch bleibt das gewählte Titelbild, wenn du zwischen „Für uns“ und „Zum Verschenken“ wechselst.
+Euer Kochbuch steht jetzt oben bei den Rezepten. Das gewählte Titelbild bleibt, wenn du zwischen „Für uns“ und „Zum Verschenken“ wechselst.
 
 ## es
-En el libro de cocina, la foto de portada elegida se mantiene al cambiar entre «Para nosotros» y «Para regalar».
+Vuestro libro de cocina está ahora arriba, en las recetas. La foto de portada elegida se mantiene al cambiar entre «Para nosotros» y «Para regalar».

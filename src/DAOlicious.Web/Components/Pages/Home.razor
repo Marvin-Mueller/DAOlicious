@@ -84,6 +84,11 @@ else if (_dietUnknown > 0)
     </Notice>
 }
 
+@if (!_loadError && (_view.OnlyFavorites || (!_view.HasQuery && _view.FilterCount == 0 && _extras.Values.Any(e => e is { Favorite: true, DeletedAt: null }))))
+{
+    <CookbookCard />
+}
+
 @if (_loadError)
 {
     <EmptyState Title="@T["Home.LoadError"]" Error="true">
