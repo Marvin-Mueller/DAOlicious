@@ -2,6 +2,7 @@ using DAOlicious.Data;
 using DAOlicious.Domain;
 using DAOlicious.Web.Import;
 using DAOlicious.Web.Localization;
+using Microsoft.Data.Sqlite;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
@@ -84,6 +85,15 @@ public sealed class DiscoverNightlyTests : IDisposable
     }
 
     [Fact]
+    public void WithoutADatabase_NothingIsSearched()
+    {
+        using var service = Create(new NoDatabase());
+        _clock.Advance(TimeSpan.FromHours(1));
+
+        Assert.Null(service.TryQueue());
+    }
+
+    [Fact]
     public async Task SwitchedOff_ItEndsAtOnce()
     {
         using var service = Create();
@@ -151,10 +161,12 @@ public sealed class DiscoverNightlyTests : IDisposable
             PythonRecipeImporter.BuildDiscoverArgumentList("x.db", new DateOnly(2026, 12, 4)));
     }
 
-    private DiscoverNightly Create(int recipes = 1)
+    private DiscoverNightly Create(int recipes = 1) => Create(new ListQuery(recipes));
+
+    private DiscoverNightly Create(IRecipeQuery recipes)
     {
         var services = new ServiceCollection();
-        _ = services.AddSingleton<IRecipeQuery>(new ListQuery(recipes));
+        _ = services.AddSingleton(recipes);
         var provider = services.BuildServiceProvider();
         _owned.Add(provider);
         return new DiscoverNightly(
@@ -168,6 +180,14 @@ public sealed class DiscoverNightlyTests : IDisposable
 
         public IReadOnlyList<RecipeListItem> Query(RecipeFilter filter) =>
             [.. Enumerable.Range(0, count).Select(i => new RecipeListItem($"r{i}", "Reis", "https://example.org", Verdict.Green, false, []))];
+    }
+
+    private sealed class NoDatabase : IRecipeQuery
+    {
+        public RecipeDetail? GetById(string id, ContentLanguage? language = null) => null;
+
+        public IReadOnlyList<RecipeListItem> Query(RecipeFilter filter) =>
+            throw new SqliteException("unable to open database file", 14);
     }
 
     private sealed class Clock(DateTimeOffset now) : TimeProvider
