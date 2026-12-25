@@ -201,7 +201,7 @@ public sealed partial class TraitMatcher
         private static bool OnlyStates(string text) =>
             text.Replace('&', ' ')
                 .Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries)
-                .All(word => WordOfAState.IsMatch(word));
+                .All(WordOfAState.IsMatch);
 
         private static int? FirstOtherWord(Regex known, string text, int start, int end)
         {
