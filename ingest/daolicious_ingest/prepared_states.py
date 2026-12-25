@@ -79,3 +79,8 @@ def drop_trailing_state(text: str) -> str:
     ):
         return text
     return food
+
+
+def minced_stays_the_same(food: str) -> bool:
+    """True when every one of the foods is still the same when chopped or ground, unlike meat."""
+    return all(map(_CHOPPED_FOOD_RE.fullmatch, _JOINER_RE.split(food.strip())))

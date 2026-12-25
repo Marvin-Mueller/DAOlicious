@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using DAOlicious.Domain;
 
 namespace DAOlicious.Knowledge;
@@ -104,6 +105,17 @@ public sealed partial class KnowledgeBase
 
     private bool Known(string canonicalName) => SingleGap(canonicalName, canonicalName, canonicalName) != KnowledgeGap.Unknown;
 
+    /// <summary>
+    /// Whether what stands behind an "oder" can be cooked instead of the food in front. "Hauptgang mit Butter" is
+    /// known by its butter alone, and a word no list knows may be no food at all. Behind "aus", "von" and "vom" stands
+    /// what the food itself is made of ("Saft von 1 Zitrone"), so they belong to it.
+    /// </summary>
+    private bool IsFoodToPick(string alternative) =>
+        Known(alternative) && Known(InFrontOfCompany().Match(alternative).Value);
+
+    [GeneratedRegex(@"^.+?(?=\s+(?:mit|in|im|an|am|auf|bei)\s|(?<!\s(?:von|aus)(?:\s+(?:je|ca\.?|etwa|bis|\d\S*))*)\s+\d|$)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex InFrontOfCompany();
+
     /// <summary>The recipe's own words, or for a state that took over its food "Mais, tiefgekühlt".</summary>
     private string AlternativeName(string canonicalName, string alternative) =>
         SingleDisplayName(canonicalName.Contains(alternative.Split(' ')[0], StringComparison.Ordinal)
@@ -147,7 +159,7 @@ public sealed partial class KnowledgeBase
     private IReadOnlyList<Substitution> EitherOrSubstitutions(string canonicalName, string[] alternatives, string rawText, CookingContext context)
     {
         var known = alternatives.Where(Known).ToArray();
-        var picks = known.Length < alternatives.Length ? [] : alternatives.Zip(FoodNotes.OfAlternatives(rawText, alternatives), WithFoodOfTheLine).Select(pick => new Substitution(
+        var picks = known.Length < alternatives.Length || !alternatives.Skip(1).All(IsFoodToPick) ? [] : alternatives.Zip(FoodNotes.OfAlternatives(rawText, alternatives), WithFoodOfTheLine).Select(pick => new Substitution(
             canonicalName,
             AlternativeName(canonicalName, pick.Shown),
             CookingContext.Any, SubstitutionQuality.Equivalent, EitherOrNote)
@@ -195,7 +207,7 @@ public sealed partial class KnowledgeBase
         foreach (var (alternative, note) in alternatives.Zip(FoodNotes.OfAlternatives(rawText, alternatives)))
         {
             var own = SingleProfile(alternative, alternative)?.ToLoad() ?? IngredientLoad.Harmless;
-            var isPlain = Known(alternative)
+            var isPlain = (alternative == alternatives[0] ? Known(alternative) : IsFoodToPick(alternative))
                 && NamesOneFood(alternative)
                 && FoodsSideBySide(alternative).Count < 2
                 && FoodsInMedium(alternative, alternative).Count < 2

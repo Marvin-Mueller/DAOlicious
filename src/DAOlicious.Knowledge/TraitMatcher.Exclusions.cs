@@ -55,7 +55,8 @@ public sealed partial class TraitMatcher
 
     private const string AsideWord = @"(?<![\p{L}])(?:zum|zur|statt|anstatt|anstelle)(?![\p{L}])";
 
-    private const string ExclusionStart = AsideWord + @"[^,()]*|(?<![\p{L}]|mit/)ohne(?![\p{L}])(?<without>[^,()]*?)(?=";
+    /// <summary>"statt 1,5 dl Milch" goes on behind its comma.</summary>
+    private const string ExclusionStart = AsideWord + @"(?:[^,()]|(?<=\d),(?=\d))*|(?<![\p{L}]|mit/)ohne(?![\p{L}])(?<without>[^,()]*?)(?=";
 
     /// <summary>An exclusion runs to the next comma, parenthesis, other aside or "mit" ("und mit", "dafür mit").</summary>
     private const string ExclusionEnd = With + "|" + AsideWord + @"|[,()]|\z)";
@@ -80,8 +81,9 @@ public sealed partial class TraitMatcher
     /// Separates asides from the ingredient: purposes ("Öl <b>zum Anbraten</b>") and replaced
     /// ingredients ("Tofu (<b>statt Hähnchen</b>)") are dropped; exclusions
     /// ("Tamari <b>ohne Weizen</b>") are returned separately because they remove traits.
-    /// An aside runs to the next comma or parenthesis, an exclusion also ends at a "mit"
-    /// ("Brot ohne Zucker <b>mit Haselnüssen</b>": the nuts are in it) and at a <see cref="Prepared"/> word.
+    /// An aside runs to the next comma or parenthesis. A purpose also ends where another food joins
+    /// ("Öl zum Braten <b>und Butter</b>"), an exclusion at a "mit" ("Brot ohne Zucker <b>mit
+    /// Haselnüssen</b>": the nuts are in it) and at a <see cref="Prepared"/> word.
     /// </summary>
     private static AsideSplit SplitAsides(string text) => SplitAt(AsideRegex(), text);
 
@@ -97,13 +99,17 @@ public sealed partial class TraitMatcher
         {
             _ = content.Append(text, position, aside.Index - position);
             position = aside.Index + aside.Length;
-            asides.Add(aside.Value);
             var leftOut = aside.Groups["without"].Value;
             if (aside.Groups["without"].Success)
             {
                 excludedAt ??= content.Length;
             }
+            else
+            {
+                position = Purposes.EndOf(text, aside.Index, position);
+            }
 
+            asides.Add(text[aside.Index..position]);
             _ = content.Append(' ');
             if (aside.Groups["prepared"] is { Success: true } part)
             {
