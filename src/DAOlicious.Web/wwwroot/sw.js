@@ -39,6 +39,7 @@ const MAX_KEEP = 30;
 const NETWORK_WAIT_MS = 6000;
 const BUNDLE_WAIT_MS = 2000; // shorter: a page's styles block it from showing at all
 const RESTART_WAIT_MS = 45000;
+const SILENT_MS = 4000;
 const RESTART_CODES = [502, 503, 504];
 
 // Tabs and settings that only read household data. Without a query only: another day, person or
@@ -520,7 +521,7 @@ async function page(event, req, url) {
     const network = !early ? asking
         : Promise.any([usable, asking]).then(res => (res === pressed ? open(res.clone(), { answer: asking, at, noted }) : res));
     const cached = keepUrl(url) ? await matchPage(url) : undefined;
-    if (!cached) return network.catch(() => fallback(url));
+    if (!cached) return sayWhenSilent(network, state).catch(() => fallback(url));
     // A slow connection shows the stored copy after a few seconds; a restarting server is
     // waited for instead (the copy would hide that a tap did nothing). So is a re-render in place
     // after an instant tap: the page already shows more than the copy.
@@ -534,6 +535,23 @@ async function page(event, req, url) {
     // A server error that outlasts the wait shows the stored copy as well.
     return Promise.race([network.then(res => (res.status >= 500 ? null : res)), slow])
         .catch(() => null).then(res => res ?? showCached());
+}
+
+// While the host moves the machine, the proxy holds a request for half a minute before it answers
+// at all. Without a copy to show, the page says so ('silent', js/connection.js) until then.
+async function sayWhenSilent(network, state) {
+    let said = false;
+    const timer = setTimeout(() => {
+        if (state.restarting) return;
+        said = true;
+        void tell('silent');
+    }, SILENT_MS);
+    try {
+        return await network;
+    } finally {
+        clearTimeout(timer);
+        if (said) await tell('restarted');
+    }
 }
 
 // The copy cannot tell a waking machine from a slow connection, but the time was lost on the way and

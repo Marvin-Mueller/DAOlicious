@@ -172,11 +172,12 @@ jobs:
         # nobody has used a page for 2 minutes (/ops/status timings.lastRequestAt), at most
         # 15 minutes. If a newer deploy run waits meanwhile (pending in the concurrency group),
         # leave it to that run, so a burst of merges restarts the app only once. But once
-        # the oldest change not yet live is 20 minutes old, deploy now: with merges every few
-        # minutes, every run would otherwise hand over to the next and nothing would go live.
+        # the oldest change not yet live is 20 minutes old, this run keeps it: with merges every
+        # few minutes, every run would otherwise hand over to the next and nothing would go live.
+        # It still waits for the quiet moment, so nobody is cut off in the middle of using the app.
         run: |
           url="https://${FLY_APP}.fly.dev"
-          quiet=120; max=900; started=$(date +%s); overdue=1200
+          quiet=120; max=900; started=$(date +%s); overdue=1200; handover=true
           live=$(curl --fail --silent --max-time 30 --user "dao:$SITE_PASSWORD" "$url/ops/status" | jq -r '.version // empty' || true)
           oldest=""
           if [ -n "$live" ] && [ "$live" != "$GITHUB_SHA" ]; then
@@ -184,11 +185,11 @@ jobs:
               --jq '[.commits[].commit.committer.date] | min // empty' 2>/dev/null || true)
           fi
           if [ -n "$oldest" ] && [ $(( $(date +%s) - $(date -d "$oldest" +%s) )) -ge "$overdue" ]; then
-            echo "::notice::Changes waiting since $oldest (over $((overdue / 60)) minutes): deploying now."
-            exit 0
+            echo "::notice::Changes waiting since $oldest (over $((overdue / 60)) minutes): not handing over to a newer run."
+            handover=false
           fi
           while :; do
-            if [ "$GITHUB_EVENT_NAME" = push ]; then
+            if [ "$GITHUB_EVENT_NAME" = push ] && [ "$handover" = true ]; then
               newer=$(bash scripts/newer-deploy.sh || true)
               if [ -n "$newer" ]; then
                 echo "::notice::A newer deploy run (${newer:0:7}) takes everything live."

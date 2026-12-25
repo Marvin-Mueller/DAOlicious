@@ -64,15 +64,18 @@ test.describe('Bundles behind a proxy', () => {
   let proxy: Server;
   let origin: string;
   let hold: (path: string) => boolean;
+  let holdUntil: (path: string) => Promise<void> | undefined;
   let immutable: string | undefined;
 
   test.beforeEach(async ({ baseURL }) => {
     hold = () => false;
+    holdUntil = () => undefined;
     immutable = undefined;
     const app = new URL(baseURL!);
-    proxy = createServer((req, res) => {
+    proxy = createServer(async (req, res) => {
       const path = req.url ?? '/';
       if (hold(path)) return; // connected, but never answered
+      await holdUntil(path);
       if (path === '/favicon.ico') { res.writeHead(204).end(); return; } // asked for on pages without HTML
       const forward = request({ host: app.hostname, port: app.port, path, method: req.method, headers: req.headers }, answer => {
         const headers = { ...answer.headers };
@@ -108,6 +111,27 @@ test.describe('Bundles behind a proxy', () => {
     const text = await page.evaluate(async () => (await (await fetch('/css/bundle.000000000000.css')).text()).slice(0, 40));
     expect(text).toContain('/* css/tokens.css */');
     expect(Date.now() - started).toBeLessThan(6000);
+  });
+
+  test('A page that gets no answer says so, and opens once the server is back', async ({ page }) => {
+    await page.goto(`${origin}/shopping`);
+    await controlled(page);
+    const pill = page.locator('[data-reconnect-bar]');
+    await expect(pill).toBeHidden();
+
+    const waiting: (() => void)[] = [];
+    let silent = true;
+    holdUntil = path => (silent && path.startsWith('/shopping/markets') ? new Promise(resolve => waiting.push(resolve)) : undefined);
+    await page.evaluate(() => {
+      const link = Object.assign(document.createElement('a'), { href: '/shopping/markets', textContent: 'markets' });
+      document.querySelector('main')!.prepend(link);
+      link.click();
+    });
+    await expect(pill).toBeVisible({ timeout: 8000 });
+    silent = false;
+    waiting.forEach(answer => answer());
+    await expect(page).toHaveURL(/\/shopping\/markets/);
+    await expect(pill).toBeHidden();
   });
 
   test('An older bundle in the browser cache does not replace the newest one', async ({ page }) => {
