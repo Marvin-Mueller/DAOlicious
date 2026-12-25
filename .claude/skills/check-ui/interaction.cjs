@@ -54,7 +54,7 @@ const paths = [
   ['Help button', '/', p => p.locator('a.topbar__help')],
   ['Accent plum', '/profile', p => p.locator('#darstellung a[href*="accent=pflaume"]'), p => openSheet(p, 'darstellung')],
   ['Today for', '/', p => p.locator('.audience button.chip').last(), async p => { await p.locator('.audience__pill').click(); }],
-  ['Plus import', '/', p => p.locator('a.icon-btn[href="/import"]')],
+  ['Add recipe sheet', '/', p => p.locator('.icon-btn--accent[popovertarget="add-recipe"]')],
   // "What's new": first-visit cards away, hint switch on the help page (no reload, same place).
   // First-visit setup (while only "Standard" exists): "Later" in this browser, then save for everyone.
   ['Setup later', '/', p => p.locator('.setup-hint a[href^="/setup/later"]'), async p => {
@@ -130,7 +130,7 @@ const paths = [
   ['Menu verdicts', '/week/menu', p => p.locator('input[name="tolerance"][role="switch"]')],
   // Groups need two people, and the first-visit setup above needs exactly one, so these come
   // last: add a second person, add a group with both, then open and save it from the overview.
-  ['Add person', '/profile/person/new', p => p.locator('form[action="/profile/save"] .person-form__footer button'), p => p.fill('#name', 'Robin')],
+  ['Add person', '/profile/person/new', p => p.locator('[data-no-restrictions] button'), async p => { await p.fill('#name', 'Robin'); await p.click('.person-form__footer button'); }],
   ['Add group', '/profile/group/new', p => p.locator('form[action="/groups/save"] .person-form__footer button'), async p => {
     await p.fill('#group-name', 'Abendessen');
     for (const member of await p.locator('input[name="member"]').all()) await member.check();
