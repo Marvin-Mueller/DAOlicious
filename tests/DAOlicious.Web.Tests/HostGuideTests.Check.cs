@@ -103,6 +103,23 @@ public sealed partial class HostGuideTests
         Assert.Equal(open || change, answer.Title is null);
     }
 
+    [Theory]
+    [InlineData("F\u00fcr den Fisch", null)]
+    [InlineData("Fischlasagne", "histamine")]
+    [InlineData("Lachs", null)]
+    public void Check_AHeadingKeepsWhatMustBeFresh(string name, string? gap)
+    {
+        var histamine = Robin with { Settings = new IntoleranceSettings(true, false, true) };
+        var fish = Flag(name, name, "Supporting") with { Lactose = "None", HistamineClass = "Uncertain", FreshnessDependent = true, Gap = gap };
+
+        var answer = HostCheck.ForList(new RatedList(
+            Detail(name, [Line("4 Filets", "filets")], [], null, ""), [Detail("", [Line(name, name)], [fish], null, "")]), Table(histamine));
+
+        Assert.Equal([name], answer.Fresh);
+        Assert.Empty(answer.Changes);
+        Assert.Null(answer.Title);
+    }
+
     [Fact]
     public void Check_ComparesOwnWordsWithHeadingsAndTitles()
     {
