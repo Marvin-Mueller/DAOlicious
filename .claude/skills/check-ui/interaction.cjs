@@ -29,11 +29,8 @@ async function openMissedDish(page) {
     await page.waitForURL(/\/import\/draft\//, { timeout: 30000 });
     await page.fill('input[name="Form.Title"]', title);
     await page.locator('button[name="Form.Action"][value="save"]').click();
-    await page.waitForURL(url => url.pathname === '/');
-    for (let i = 0; i < 20 && !await recipe.count(); i++) {
-      await page.waitForTimeout(1000);
-      await page.goto(`${base}/?showRed=true&q=Moussaka`);
-    }
+    await page.waitForURL(/\/recipe\//, { timeout: 30000 }); // the page of the import opens it by itself
+    await page.goto(`${base}/?showRed=true&q=Moussaka`);
   }
   const address = await recipe.getAttribute('href');
   await page.goto(`${base}${new URL(address, base).pathname}#versions`);

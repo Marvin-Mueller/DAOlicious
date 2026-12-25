@@ -146,6 +146,7 @@
     const arm = () => {
         const button = document.querySelector('[data-scan-paste]');
         if (!button) return;
+        button.dataset.asked = '';
         button.hidden = !(navigator.clipboard?.read || navigator.clipboard?.readText);
         if (button.hidden) openField();
     };

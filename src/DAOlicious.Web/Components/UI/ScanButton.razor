@@ -1,6 +1,7 @@
 @using DAOlicious.Web.Household
 @using DAOlicious.Web.Import
 @inject IImportJobScheduler Jobs
+@inject DraftStore Drafts
 @inject IServiceProvider Services
 @* The one action beside the places (ADR 0095): camera, clipboard and photos for anything. While a
    recipe is being added it carries a ring and leads back to it, on every page; a read recipe to
@@ -49,7 +50,7 @@ else
     {
         if (!Plain)
         {
-            _now = ImportActivity.Of(Jobs, Services.CurrentHousehold().Id);
+            _now = ImportActivity.Of(Jobs, Drafts, Services.CurrentHousehold().Id);
         }
     }
 }
