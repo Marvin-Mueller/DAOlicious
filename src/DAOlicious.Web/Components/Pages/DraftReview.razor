@@ -29,6 +29,7 @@ else
             <p class="page-subtitle">@(_draft.Blank ? T["Draft.Own.Subtitle"] : T["Draft.Subtitle"])</p>
         }
     </header>
+    <ScanOrigin DraftId="@DraftId" />
 
     @if (_draft.SourceKind == "generated")
     {

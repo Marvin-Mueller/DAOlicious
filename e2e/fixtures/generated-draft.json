@@ -44,5 +44,8 @@
   ],
   "palette": "lavender",
   "ornament": "lavender",
-  "lettering": "italic"
+  "lettering": "italic",
+  "kind": "recipe",
+  "sure": true,
+  "foods": []
 }

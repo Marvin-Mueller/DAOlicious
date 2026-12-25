@@ -287,10 +287,11 @@ public sealed partial class DraftStore(string root, TimeProvider time)
             return;
         }
 
-        var cutoff = time.GetUtcNow().UtcDateTime - Lifetime;
+        var now = time.GetUtcNow().UtcDateTime;
         foreach (var dir in Directory.EnumerateDirectories(Root))
         {
-            if (IsValidId(Path.GetFileName(dir)) && Directory.GetLastWriteTimeUtc(dir) < cutoff)
+            var id = Path.GetFileName(dir);
+            if (IsValidId(id) && Directory.GetLastWriteTimeUtc(dir) < now - (ReadLine(id, "kind.txt") == ScanMark ? ScanLifetime : Lifetime))
             {
                 Directory.Delete(dir, recursive: true);
             }

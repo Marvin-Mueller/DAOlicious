@@ -108,6 +108,7 @@ Briefly, with a reason.
 - [0089 Instant by default: answer on the device, confirm with the server](0089-instant-by-default.md)
 - [0090 What a food overview may show of the histamine list](0090-what-a-food-overview-may-show.md)
 - [0093 QR codes on paper come from a library (QRCoder)](0093-qr-codes-from-a-library.md)
+- [0095 One scan that works out what it sees](0095-one-scan-for-everything.md)
 
 ## Numbers moved out (2026-12-08)
 

@@ -58,6 +58,9 @@ public enum ImportJobKind
 
     /// <summary>Pick a print design for a description (Claude, docs/features/menu-booklet.md).</summary>
     DesignMenu = 14,
+
+    /// <summary>Say what a scanned photo shows and hand it to its reader (Claude, ADR 0095).</summary>
+    Recognise = 16,
 }
 
 /// <summary>Lifecycle state of an import job.</summary>
@@ -138,6 +141,7 @@ public sealed record ImportJob(
         ImportJobKind.SaveLabel => new TextRef("Scan.Label.Saving"),
         ImportJobKind.Homemade => new TextRef("Homemade.Job"),
         ImportJobKind.DesignMenu => new TextRef("Booklet.Design.Own.Working"),
+        ImportJobKind.Recognise => new TextRef("Recognise.Working"),
         ImportJobKind.Recipe or ImportJobKind.Product => null,
         _ => null,
     };

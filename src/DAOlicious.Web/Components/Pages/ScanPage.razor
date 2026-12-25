@@ -1,0 +1,220 @@
+@page "/scan"
+@page "/scan/{ScanId}"
+@using DAOlicious.Web.Import
+@inject DraftStore Drafts
+@inject DraftReading Reading
+@inject IImportJobScheduler Jobs
+@inject NavigationManager Nav
+
+@* One entry for anything (ADR 0095). Without an id: camera, clipboard, photos and a text field,
+   all posting to ScanEndpoints. With one: what the photo shows, the way on to the reader's own
+   check page, and the other kinds one tap away. Nothing here says whether something is tolerated. *@
+<PageTitle>@T["Page.Title", T["Recognise.Title"]]</PageTitle>
+
+<div class="narrow scan-any">
+<a href="@(ScanId is null ? "/" : ScanEndpoints.Path)" class="back-link" data-scan-back="@(ScanId is null ? "" : null)">
+    <Icon Name="chevron-left" />@(ScanId is null ? T["Common.ToRecipes"] : T["Recognise.Title"])
+</a>
+<header class="page-header">
+    <h1 class="page-title">@Title</h1>
+</header>
+
+@if (ScanId is null)
+{
+    @if (ProblemText is { } problem)
+    {
+        <Notice Kind="error">@problem</Notice>
+    }
+    <div class="scan-any__entry" data-scan-sheet data-scan-any data-page-script="@Assets["js/pages/scanner.js"]">
+        <ScanCamera Label="@T["Recognise.Camera"]" Class="scan-view--any">
+            <p class="scan-view__hint">@(Reading.Enabled ? T["Recognise.Hint"] : T["Scan.Hint"])</p>
+            @if (Reading.Enabled)
+            {
+                <button type="button" class="scan-view__shutter" data-scan-shutter aria-label="@T["Recognise.Shutter"]"></button>
+            }
+        </ScanCamera>
+        <p class="hint" data-scan-nocam hidden>@T["Recognise.NoCamera"]</p>
+        <p class="hint" data-scan-offline hidden>@T["Recognise.Offline"]</p>
+
+        <div class="scan-any__ways">
+            @if (Reading.Enabled)
+            {
+                @* js/app.js shrinks the photos and sends the form as soon as they are chosen. *@
+                <form method="post" action="@ScanEndpoints.Path" enctype="multipart/form-data" data-enhance data-upload
+                      data-busy-timeout="90000" class="scan-any__files" data-scan-files>
+                    <AntiforgeryToken />
+                    <label class="btn btn--secondary btn--block upload">
+                        <Icon Name="image" />@T["Recognise.Photo"]
+                        <input type="file" name="files" accept="image/*,application/pdf" multiple class="upload__input" data-resize />
+                    </label>
+                    <noscript><button type="submit" class="btn btn--quiet">@T["Draft.Read"]</button></noscript>
+                </form>
+            }
+            @* Shown by js/pages/scan-any.js where the browser lets a page read the clipboard. *@
+            <button type="button" class="btn btn--secondary btn--block" data-scan-paste hidden
+                    data-page-script="@Assets["js/pages/scan-any.js"]"><Icon Name="copy" />@T["Import.Link.Paste"]</button>
+        </div>
+        <p class="hint" role="status" data-scan-nothing data-text="@T["Recognise.Nothing"]"></p>
+
+        <form method="post" action="@ScanEndpoints.Path" enctype="multipart/form-data" data-enhance class="scan-form" data-scan-form>
+            <AntiforgeryToken />
+            <label for="scan-text" class="scan-form__label">@T["Recognise.Text"]</label>
+            <div class="scan-form__row">
+                <textarea id="scan-text" name="text" rows="1" maxlength="@DraftEndpoints.MaxTextChars" required
+                          class="input scan-any__text" autocomplete="off"></textarea>
+                <button type="submit" class="btn btn--primary">@T["Recognise.Go"]</button>
+            </div>
+        </form>
+    </div>
+}
+else if (!_kept)
+{
+    <EmptyState Title="@T["Recognise.Gone"]" IconName="info">
+        <ChildContent><p>@T["Recognise.Gone.Text"]</p></ChildContent>
+        <Actions><a href="@ScanEndpoints.Path" class="btn btn--primary">@T["Recognise.Again"]</a></Actions>
+    </EmptyState>
+}
+else
+{
+    @if (_waiting)
+    {
+        <div aria-live="polite" data-autorefresh="1500">
+            <LoadingShape Shape="rows" />
+            <p class="hint">@(_target is null ? T["Recognise.Working"] : T["Recognise.Reading"])</p>
+        </div>
+    }
+    else if (_failed)
+    {
+        <Notice Kind="error">@T["Recognise.Failed"]</Notice>
+    }
+    else if (_found is { Kind: ScanKind.Food, Foods.Count: > 0 } && !Choosing)
+    {
+        @* A proposal, never opened by itself: look-alikes differ in what they do. *@
+        <p>@T["Recognise.Food.Text"]</p>
+        <div class="add-ways__tiles">
+            @foreach (var food in _found.Foods)
+            {
+                <a href="@ScanEndpoints.SearchHref(food.German)" class="add-way">@food.Text</a>
+            }
+        </div>
+    }
+    else if (_found is { Kind: ScanKind.Package } && !Choosing)
+    {
+        <p>@T["Recognise.Package.Text"]</p>
+        <a href="@ScanEndpoints.Path" class="btn btn--primary btn--block"><Icon Name="barcode" />@T["Recognise.Package.Scan"]</a>
+    }
+
+    @if (_target is not null || !_waiting)
+    {
+        <section class="scan-any__choice" aria-labelledby="scan-choice">
+            <h2 id="scan-choice" class="scan-form__label">@(Unknown ? T["Recognise.What"] : T["Recognise.Else"])</h2>
+            <form method="post" action="@ScanEndpoints.PageHref(ScanId)" data-enhance class="add-ways__tiles">
+                <AntiforgeryToken />
+                @foreach (var kind in Offered)
+                {
+                    <button type="submit" name="kind" value="@kind" class="add-way"><Icon Name="@IconOf(kind)" />@NameOf(kind)</button>
+                }
+            </form>
+            @if (!_waiting)
+            {
+                @* A food or product by name; the same field as on the first page. *@
+                <form method="post" action="@ScanEndpoints.Path" data-enhance class="scan-form">
+                    <AntiforgeryToken />
+                    <label for="scan-name" class="scan-form__label">@T["Recognise.Name"]</label>
+                    <div class="scan-form__row">
+                        <input id="scan-name" name="text" class="input" maxlength="@ScanEndpoints.MaxNameChars" required autocomplete="off" />
+                        <button type="submit" class="btn btn--secondary">@T["Recognise.Go"]</button>
+                    </div>
+                </form>
+            }
+        </section>
+    }
+}
+</div>
+
+@code {
+    /// <summary>The scan folder; null = the entry itself.</summary>
+    [Parameter] public string? ScanId { get; set; }
+
+    [SupplyParameterFromQuery(Name = ScanEndpoints.JobParam)] private Guid? JobId { get; set; }
+
+    [SupplyParameterFromQuery(Name = ScanEndpoints.ProblemParam)] private string? Problem { get; set; }
+
+    [SupplyParameterFromQuery(Name = ScanEndpoints.ChooseParam)] private string? Choose { get; set; }
+
+    private bool _kept;
+    private bool _waiting;
+    private bool _failed;
+    private ScanResult? _found;
+    private ScanTarget? _target;
+
+    private bool Choosing => Choose is not null;
+
+    /// <summary>Nothing to say about the photo yet: the question stands alone.</summary>
+    private bool Unknown => Choosing || (_target is null && _found is not { Kind: ScanKind.Food, Foods.Count: > 0 } and not { Kind: ScanKind.Package });
+
+    private IEnumerable<ScanKind> Offered =>
+        ScanHandover.Readable.Where(k => Drafts.CanRead(ScanId!, k) && (Choosing || _failed || k != _target?.Kind));
+
+    private string Title => (ScanId, _target, _found) switch
+    {
+        (null, _, _) => T["Recognise.Title"],
+        (_, { } target, _) when !Choosing => NameOf(target.Kind),
+        (_, null, { Kind: ScanKind.Food, Foods.Count: > 0 }) when !Choosing => T["Recognise.Food"],
+        (_, null, { Kind: ScanKind.Package }) when !Choosing => T["Recognise.Package"],
+        _ => T["Recognise.Title"],
+    };
+
+    private string? ProblemText => Problem switch
+    {
+        null or "" => null,
+        "number" => T["Scan.Invalid"],
+        "link" => T["Recognise.Problem.Link"],
+        "limit" => T["Recognise.Problem.Limit"],
+        "large" => T["Recognise.Problem.Large", ScanEndpoints.MaxFiles],
+        "type" => T["Recognise.Problem.Type"],
+        "off" => T["Recognise.Problem.Off"],
+        _ => T["Recognise.Nothing"],
+    };
+
+    private string NameOf(ScanKind kind) => kind switch
+    {
+        ScanKind.Recipe => T["Recognise.Recipe"],
+        ScanKind.Menu => T["EatingOut.Tab.Menu"],
+        _ => T["Menu.Review.Dish"],
+    };
+
+    private static string IconOf(ScanKind kind) => kind switch
+    {
+        ScanKind.Recipe => "recipes",
+        ScanKind.Menu => "book",
+        _ => "utensils",
+    };
+
+    protected override void OnParametersSet()
+    {
+        _kept = Drafts.IsScan(ScanId);
+        if (!_kept || Choosing)
+        {
+            return;
+        }
+
+        _found = Drafts.ScanOf(ScanId!);
+        _target = Drafts.ScanTargetOf(ScanId!);
+        var job = (_target?.JobId ?? JobId) is { } id ? Jobs.Find(id) : null;
+        _waiting = job is { IsFinished: false };
+        if (_waiting)
+        {
+            return;
+        }
+
+        if (_target is not null && ScanHandover.CheckPage(Drafts, _target) is { } page)
+        {
+            Nav.NavigateTo(page);
+            return;
+        }
+
+        // Read without a result, not recognised, or lost with a restart: the photo is still there.
+        _failed = _target is not null || _found is null;
+    }
+}
