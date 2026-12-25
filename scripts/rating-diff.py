@@ -151,7 +151,6 @@ WORDINGS = (
     "{a} zum Braten/{b} und Mehl",
     "{a} zum Braten und Backen oder 100 g {b}",
     "{a} zum Servieren mit und ohne {b}",
-    "{a} zum Braten gehackt {b} und 20 g Mehl",
     "2 EL {b} zum Bestreichen, {a}",
     "{a}, fein gehackt",
     "{a}, laktosefrei, {b}",

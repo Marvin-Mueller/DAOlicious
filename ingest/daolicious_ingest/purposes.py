@@ -52,7 +52,8 @@ _DISH = rf"(?:{_ADJECTIVE})?{_any('dishes')}{_END}"
 _AMOUNT = r"(?:ca\.?\s*)?[\d½¼¾⅓⅔⅛]"
 _ARTICLE = r"(?:der|des|die|den|dem|das|ein(?:e[mnrs]?)?)"
 _TOOL = rf"(?:{_any('tool_adjectives')}\s+)*{_any('tools')}{_END}"
-_SHAPE = rf"{_any('shapes')}{_END}(?:\s+{_any('sizes')})?"
+# "Streifen", "Scheiben von 2 cm". Behind "Scheiben vom Speck" the bacon is a food.
+_SHAPE = rf"{_any('shapes')}{_END}(?:\s+{_any('sizes')})?(?!\s+vo[nm]\s+(?!hand\b))"
 # "in der Pfanne", "bei starker Hitze", "in Streifen von 2 cm". Never "in der Sauce", a food.
 _IN_A_PLACE = (
     r"(?:in|im|ins|auf|aus|an|am|bei|über|vor|unter)\s+"
@@ -76,11 +77,10 @@ _NEW_PURPOSE_RE = _regex(rf"{_PURPOSE}|{_any('more')}{_END}")
 # "zum Einfetten und für die Form"
 _PURPOSE_WORD_RE = _regex(rf"{_any('purpose_words')}{_END}")
 # "und das Blech", "und des Blechs", "und in die Pfanne". A bare "Teig" and "die Sojasauce" are
-# foods, "den Teig" and "die Sauce" are places. "Scheiben vom Speck" is the bacon, "Scheiben von
-# 2 cm" a shape.
+# foods, "den Teig" and "die Sauce" are places.
 _NEXT_PLACE_RE = _regex(
     rf"{_ARTICLE}\s+{_BARE_PLACE}"
-    rf"|{_any('vessels')}{_END}|{_SHAPE}(?!\s+vo[nm]\s)|{_IN_A_PLACE}"
+    rf"|{_any('vessels')}{_END}|{_SHAPE}|{_IN_A_PLACE}"
 )
 # "zum Einfetten der Form und der Brötchen"
 _GENITIVE_RE = _regex(r"(?<!\w)(?:der|des|eine[rs])\s+[\w-]+")
@@ -324,7 +324,10 @@ def without_purpose_in_front_of_food(text: str) -> str:
         behind = _ADDING_RE.sub("", _BESIDE_RE.sub("", behind))
         changed = None if _BY_WHOLE_NAME_RE.search(in_front) else _CHANGED_RE.match(behind)
         state = changed[0] if changed else ""
-        behind = state + _FOOD_RIGHT_BEHIND_RE.sub(" und ", behind[len(state) :])
+        behind = _FOOD_RIGHT_BEHIND_RE.sub(" und ", behind[len(state) :])
+        # "Tomaten zum Braten gehackt und Butter": chopped tomatoes are still tomatoes.
+        if not (_MINCED_STATE_RE.match(state.lstrip()) and minced_stays_the_same(in_front)):
+            behind = state + behind
         behind = _OR_RE.sub(r"\1 oder", behind)
         behind = _WITH_RE.sub(r"\1 und", behind)
         if _LEFT_OUT_IN_FRONT_RE.search(in_front):

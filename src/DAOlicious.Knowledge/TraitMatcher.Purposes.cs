@@ -40,7 +40,9 @@ public sealed partial class TraitMatcher
 
         private static readonly string Tool = $@"(?:{Any("tool_adjectives")}\s+)*{Any("tools")}{End}";
 
-        private static readonly string Shape = $@"{Any("shapes")}{End}(?:\s+{Any("sizes")})?";
+        /// <summary>"Streifen", "Scheiben von 2 cm". Behind "Scheiben vom Speck" the bacon is a food.</summary>
+        private static readonly string Shape =
+            $@"{Any("shapes")}{End}(?:\s+{Any("sizes")})?(?!\s+vo[nm]\s+(?!hand\b))";
 
         /// <summary>"in der Pfanne", "bei starker Hitze", "in Streifen von 2 cm". Never "in der Sauce": that is a food.</summary>
         private static readonly string InAPlace =
@@ -107,10 +109,10 @@ public sealed partial class TraitMatcher
 
         /// <summary>
         /// "und das Blech", "und in die Pfanne". A bare "Teig" and "die Sojasauce" are foods, "den Teig" and "die
-        /// Sauce" are places. "Scheiben vom Speck" is the bacon, "Scheiben von 2 cm" a shape.
+        /// Sauce" are places.
         /// </summary>
         private static readonly Regex NextPlace = AtStart(
-            $@"{Article}\s+{BarePlace}|{Any("vessels")}{End}|{Shape}(?!\s+vo[nm]\s)|{InAPlace}");
+            $@"{Article}\s+{BarePlace}|{Any("vessels")}{End}|{Shape}|{InAPlace}");
 
         /// <summary>"zum Einfetten der Form und der Brötchen".</summary>
         private static readonly Regex Genitive = Rule(@"(?<!\w)(?:der|des|eine[rs])\s+[\w-]+");
@@ -150,7 +152,7 @@ public sealed partial class TraitMatcher
 
         private static readonly Regex Described = Rule($@"\smit\s+{Describing}(?:\s+(?:und|oder)\s+{Describing})*\s*$");
 
-        private static readonly string Without = $@"(?:(?:auch|ganz)\s+)?ohne{End}";
+        private const string Without = $@"(?:(?:auch|ganz)\s+)?ohne{End}";
 
         /// <summary>"mit und ohne Nüsse", "und ohne Butter" name what may be missing, no food that joins.</summary>
         private static readonly Regex NextOrWithout = AtStart($@"{Any("or", "and")}\s+{Without}");

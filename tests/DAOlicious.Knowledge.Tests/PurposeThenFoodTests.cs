@@ -151,6 +151,8 @@ public sealed class PurposeThenFoodTests
     [InlineData("Öl zum Braten und/oder Backen und Speck", "öl und speck", FoodTraits.Pork)]
     [InlineData("Öl zum Braten und Scheiben vom Speck", "öl und scheiben vom speck", FoodTraits.Pork)]
     [InlineData("Öl zum Braten und Scheiben von 2 cm Dicke und 20 g Speck", "öl und speck", FoodTraits.Pork)]
+    [InlineData("Lachs zum Braten in Streifen vom Speck und 1 EL Senf", "lachs in streifen vom speck und senf", FoodTraits.Pork)]
+    [InlineData("Öl zum Braten und in Scheiben vom Speck", "öl und in scheiben vom speck", FoodTraits.Pork)]
     [InlineData("Öl zum Braten und Scheiben von 100 g Speck", "öl und scheiben von 100 g speck", FoodTraits.Pork)]
     [InlineData("Butter zum Einfetten und Backen und Scheiben von Lachs", "butter und scheiben von lachs", FoodTraits.Fish)]
     public void AndOrAndAShape_JoinAFood(string line, string name, FoodTraits added)

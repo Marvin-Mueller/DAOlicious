@@ -321,6 +321,8 @@ def test_what_may_be_missing_joins_no_food(food: str, without: str) -> None:
             "lachs gehackt gewaschen und butter und mehl",
         ),
         ("Lachs zum Braten gehackt und Butter", "lachs gehackt und butter"),
+        ("Tomaten zum Braten fein gehackt Butter und 20 g Mehl", "tomaten und butter und mehl"),
+        ("Spinat zum Kochen gehackt und Butter", "spinat und butter"),
     ],
 )
 def test_a_food_right_behind_minced_is_not_part_of_the_state(line: str, name: str) -> None:
@@ -336,6 +338,12 @@ def test_a_food_right_behind_minced_is_not_part_of_the_state(line: str, name: st
         ("Lachs zum Braten und Stücke von je 100 g", "lachs"),
         ("Karotten zum Dünsten in Scheiben von 1-2 cm Dicke und 20 g Mehl", "karotten und mehl"),
         ("Öl zum Braten und Scheiben von 100 g Speck", "öl und scheiben von 100 g speck"),
+        (
+            "Lachs zum Braten in Streifen vom Speck und 1 EL Senf",
+            "lachs in streifen vom speck und senf",
+        ),
+        ("Öl zum Braten und in Scheiben vom Speck", "öl und in scheiben vom speck"),
+        ("Zwiebeln zum Braten in Scheiben von Hand und 20 g Butter", "zwiebeln und butter"),
     ],
 )
 def test_a_size_belongs_to_its_shape(line: str, name: str) -> None:
