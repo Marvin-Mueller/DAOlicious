@@ -49,6 +49,19 @@ public class ChoiceSwapTests
     }
 
     [Fact]
+    public void ChoiceWithinAPurpose_IsNotOfferedForTheFood()
+    {
+        const string line = "Crevetten zum Servieren für Kinder oder Gäste mit Butter";
+        var usual = SwapsOf("crevetten mit butter", "Crevetten mit Butter");
+
+        Assert.Subset(usual, SwapsOf("crevetten und gäste mit butter", line));
+        Assert.Contains("Gäste mit butter", SwapsOf("crevetten oder gäste mit butter", line));
+    }
+
+    private static HashSet<string> SwapsOf(string canonical, string raw) =>
+        [.. (FlagFor(canonical, raw).Alternatives ?? []).Select(s => s.ToDisplay)];
+
+    [Fact]
     public void PlainChoice_SwapKeepsWhatItDoesNotTakeFromItsOwnFood()
     {
         var left = LeftBy("Laktosefreier Schmand", "salami oder schmand");

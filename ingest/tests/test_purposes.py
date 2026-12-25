@@ -387,6 +387,51 @@ def test_a_food_behind_a_bare_und_stays_when_another_one_follows(words: str) -> 
 @pytest.mark.parametrize(
     ("line", "name"),
     [
+        (
+            "Crevetten zum Servieren für Kinder oder Gäste mit Butter",
+            "crevetten und gäste mit butter",
+        ),
+        ("Lachs zum Braten von oben oder unten mit Butter", "lachs und unten mit butter"),
+        (
+            "Crevetten zum Braten vom Metzger oder Fischhändler und 20 g Butter",
+            "crevetten und fischhändler und butter",
+        ),
+        ("Lachs zum Belegen von Brot oder Reis mit Butter", "lachs und reis mit butter"),
+        ("Lachs zum Belegen von Brot oder Reis und 20 g Butter", "lachs und reis und butter"),
+        (
+            "Lachs zum Belegen von Brot oder Reis oder Nudeln und 20 g Butter",
+            "lachs und reis und nudeln und butter",
+        ),
+        (
+            "Lachs zum Bestreuen von Nudeln oder Kartoffeln mit Butter",
+            "lachs und kartoffeln mit butter",
+        ),
+        ("Lachs zum Servieren der Brötchen oder Brote mit Butter", "lachs und brote mit butter"),
+        (
+            "Lachs zum Braten ohne Salz oder Pfeffer und 20 g Butter",
+            "lachs und pfeffer und butter",
+        ),
+        (
+            "Lachs zum Braten für Kinder und/oder Gäste und 20 g Butter",
+            "lachs und gäste und butter",
+        ),
+        (
+            "Lachs zum Braten in Butter für Kinder oder Gäste mit Senf",
+            "lachs in butter für kinder und gäste mit senf",
+        ),
+        (
+            "Lachs zum Belegen von Brot oder Reis und 20 g Butter oder Margarine",
+            "lachs und reis und butter oder margarine",
+        ),
+    ],
+)
+def test_a_choice_within_the_purpose_is_none_for_the_food(line: str, name: str) -> None:
+    assert parse_ingredient(line).name == name
+
+
+@pytest.mark.parametrize(
+    ("line", "name"),
+    [
         ("200 g Teig zum Backen bzw. Butter oder Margarine", "teig oder butter oder margarine"),
         ("Teig zum Backen beziehungsweise Butter oder Reis", "teig oder butter oder reis"),
         ("200 g Lachs zum Braten bzw. Forelle oder Reis", "lachs oder forelle oder reis"),

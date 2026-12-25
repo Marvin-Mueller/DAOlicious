@@ -168,10 +168,13 @@ def _segment_end(text: str, start: int) -> int:
     return segment.end() if segment else start
 
 
-def _end_of_purpose(text: str, start: int, food: str, *, short: bool) -> int | None:
+def _end_of_purpose(
+    text: str, start: int, food: str, *, short: bool
+) -> tuple[int, list[tuple[int, int]]] | None:
     """Where the purpose that goes on at *start* ends, None when no other food follows.
 
-    *food* is what it stands behind. A *short* one is complete at *start*.
+    *food* is what it stands behind. A *short* one is complete at *start*. The spans are the words
+    for "oder" that belong to the purpose: "für Kinder oder Gäste" is no choice for the food.
     """
     end = _segment_end(text, start)
     for_a_dish = not short and _NOT_A_DISH_RE.match(text, start) is None
@@ -180,6 +183,7 @@ def _end_of_purpose(text: str, start: int, food: str, *, short: bool) -> int | N
     # A bare "und" behind "von Hand" or "vom Metzger" may name a food, too, and no word list tells
     # them all. So when another food joins later, the line goes on right here.
     maybe_a_food: int | None = None
+    own_choices: list[tuple[int, int]] = []
     context = position = start
     while True:
         joiner = _JOINER_RE.search(text, position)
@@ -190,9 +194,11 @@ def _end_of_purpose(text: str, start: int, food: str, *, short: bool) -> int | N
             if joiner is None:
                 last = None if position == start else _food_at_the_end(text, position, end, known)
                 # Not in front of a new purpose: the parser would cut "und zum Servieren Senf" off.
-                if last is None or maybe_a_food is None or maybe_a_food < context:
-                    return last
-                return min(last, maybe_a_food)
+                if last is None:
+                    return None
+                if maybe_a_food is None or maybe_a_food < context:
+                    return last, own_choices
+                return min(last, maybe_a_food), own_choices
             behind_brackets = True
         said_until = min(joiner.start(), end)
         if first_other_word is None:
@@ -205,8 +211,10 @@ def _end_of_purpose(text: str, start: int, food: str, *, short: bool) -> int | N
         joined_at = end if behind_brackets else joiner.start()
         if goes_on is None:
             found = (first_other_word, maybe_a_food, joined_at)
-            return min(at for at in found if at is not None)
+            return min(at for at in found if at is not None), own_choices
         position, known, only_listed = goes_on
+        if joiner["or"]:
+            own_choices.append(joiner.span("or"))
         if only_listed and maybe_a_food is None:
             maybe_a_food = joined_at
         if not joiner["with"] and (
@@ -273,18 +281,29 @@ def _goes_on(
     return end, more_of_list, without is None and not replaced
 
 
-def _next_purpose(text: str) -> tuple[int, int] | None:
-    """Start and end of the first purpose that another food follows."""
+def _next_purpose(text: str) -> tuple[int, str] | None:
+    """Start of the first purpose that another food follows, and the text behind it."""
     found = []
     for starts, short in ((_PURPOSE_START_RE, False), (_SHORT_PURPOSE_START_RE, True)):
         for start in starts.finditer(text):
             if text.count("(", 0, start.start()) > text.count(")", 0, start.start()):
                 continue
-            end = _end_of_purpose(text, start.end(), text[: start.start()], short=short)
-            if end is not None:
-                found.append((start.start(), end))
+            purpose = _end_of_purpose(text, start.end(), text[: start.start()], short=short)
+            if purpose is not None:
+                found.append((start.start(), _behind(text, *purpose)))
                 break
-    return min(found, default=None)
+    return min(found, default=None, key=lambda purpose: purpose[0])
+
+
+def _behind(text: str, end: int, own_choices: list[tuple[int, int]]) -> str:
+    """*text* from *end* on, with an "und" for each "oder" of the purpose that stays in it.
+
+    Right behind the food in front, "oder Gäste mit Butter" would be offered in its place.
+    """
+    for start, stop in reversed(own_choices):
+        if start >= end:
+            text = f"{text[:start]}und{text[stop:]}"
+    return text[end:]
 
 
 # "Sojasauce ohne Weizen zum Würzen und Butter": behind an "ohne" the knowledge base takes "und"
@@ -335,7 +354,7 @@ def without_purpose_in_front_of_food(text: str) -> str:
     amount ("zum Braten mit 100 g Speck"), and the food in front keeps what its name alone says.
     """
     while purpose := _next_purpose(text):
-        in_front, behind = text[: purpose[0]], text[purpose[1] :]
+        in_front, behind = text[: purpose[0]], purpose[1]
         behind = _CHOICE_IN_BRACKETS_RE.sub(r" \1", behind)
         behind = _FREE_RE.sub("", behind)
         behind = _ADDING_RE.sub("", _BESIDE_RE.sub("", behind))
