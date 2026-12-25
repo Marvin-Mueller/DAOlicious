@@ -1,4 +1,4 @@
-import { test, expect, expectNoHorizontalScroll } from './fixtures';
+import { test, expect, addOwnLine, expectNoHorizontalScroll } from './fixtures';
 import { withClipboard } from './clipboard';
 import { showRecipeQr, withBarcodes, withCamera } from './camera';
 
@@ -101,9 +101,13 @@ for (const path of ['/scan', '/import']) {
     await withCamera(page);
     await page.goto(path);
     await expect(page.locator('[data-scan-view]')).toBeVisible();
+    let looks = 0;
+    page.on('request', r => { if (r.postData()?.includes('https://example.org/rezept')) looks++; });
     await showRecipeQr(page);
     await expect(page.locator('[data-preview-from]')).toHaveText('example.org', { timeout: 15_000 });
     await expect(page.locator('[data-scan-view]')).toBeHidden();
+    // Its page is read only once the person adds it.
+    expect(looks).toBe(0);
 
     // Put away, the same code is not offered again while it is still in the picture.
     await page.locator('[data-preview-back]').click();
@@ -119,10 +123,47 @@ test('Scan: a pasted shopping list is checked before it goes on ours', async ({ 
   await page.getByRole('button', { name: 'Einfügen', exact: true }).click();
   await page.getByRole('button', { name: 'Hinzufügen', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Auf die Einkaufsliste?' })).toBeVisible();
-  await page.getByLabel('Zahnstocher übernehmen').uncheck();
+  await page.locator('.list-check__take', { has: page.getByLabel('Zahnstocher übernehmen') }).click();
+  await expect(page.getByLabel('Zahnstocher übernehmen')).not.toBeChecked();
   await page.getByLabel('Eintrag 2').fill('Backpapier breit');
   await page.getByRole('button', { name: 'Auf die Liste' }).click();
   await expect(page).toHaveURL(/\/shopping$/);
   await expect(page.getByText('Backpapier breit').first()).toBeVisible();
   await expect(page.getByText('Zahnstocher')).toHaveCount(0);
 });
+
+test('Scan: a pasted list that is a recipe after all is read as one', { tag: '@ingest' }, async ({ page }) => {
+  test.setTimeout(90_000);
+  await withClipboard(page, '150 g Hirse\n2 Pastinaken\n1 Prise Salz');
+  await page.goto('/scan');
+  await page.getByRole('button', { name: 'Einfügen', exact: true }).click();
+  await page.getByRole('button', { name: 'Hinzufügen', exact: true }).click();
+  await page.getByRole('button', { name: /Als Rezept lesen/ }).click();
+  await expect(page).toHaveURL(/\/import\/draft\//, { timeout: 60_000 });
+  await page.locator('button[name="Form.Action"][value="discard"]').click();
+  await expect(page).not.toHaveURL(/\/import\/draft\//);
+});
+
+// The model's fixed answer is always "recipe", so each of these corrects it first.
+const kinds = [
+  { kind: 'Einkaufsliste', field: 'Eintrag 1', value: '2 l Milch' },
+  { kind: 'Produkt', field: 'Zutaten', value: 'Wasser, Linsen 30 %, Karotten, Salz' },
+  { kind: 'Kassenzettel', field: '', value: '1 Zeile gelesen' },
+];
+for (const { kind, field, value } of kinds) {
+  test(`Scan: a photo taken for a recipe is read again as "${kind}"`, { tag: '@ingest' }, async ({ page }) => {
+    test.setTimeout(120_000);
+    // A receipt is compared with the shopping list, so something has to stand on it.
+    if (kind === 'Kassenzettel') {
+      await page.goto('/shopping');
+      await addOwnLine(page, 'Backpapier');
+    }
+    await page.goto('/scan');
+    await page.locator('[data-scan-files] input[type=file]').setInputFiles({ name: 'zettel.png', mimeType: 'image/png', buffer: png });
+    await expect(page).toHaveURL(/\/import\/draft\//, { timeout: 60_000 });
+    await page.getByRole('link', { name: /Etwas anderes\?/ }).click();
+    await page.getByRole('button', { name: kind, exact: true }).click();
+    if (field) await expect(page.getByLabel(field, { exact: true })).toHaveValue(value, { timeout: 60_000 });
+    else await expect(page.getByText(value).first()).toBeVisible({ timeout: 60_000 });
+  });
+}

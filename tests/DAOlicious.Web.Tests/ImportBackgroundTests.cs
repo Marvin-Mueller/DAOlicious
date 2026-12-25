@@ -72,35 +72,90 @@ public sealed class ImportBackgroundTests
     }
 
     [Fact]
-    public async Task RecipeList_ShowsTheRunningImport_ThenTheNewRecipeUntilLookedAt()
+    public async Task EveryPage_ShowsTheRunningImport_AndSaysOnceThatItHasEnded()
     {
         var importer = new BlockingImporter();
         await using var factory = new ImportTestFactory(importer);
         using var client = factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
         var jobs = factory.Services.GetRequiredService<IImportJobScheduler>();
+        async Task<string> PageAsync(string path, bool ahead = false)
+        {
+            using var request = new HttpRequestMessage(HttpMethod.Get, new Uri(path, UriKind.Relative));
+            if (ahead)
+            {
+                request.Headers.Add("Purpose", "prefetch");
+            }
+
+            using var answer = await client.SendAsync(request);
+            return System.Net.WebUtility.HtmlDecode(await answer.Content.ReadAsStringAsync());
+        }
 
         var job = jobs.EnqueueRecipe(TestData.ValidUrl);
         _ = jobs.RunInBackground(job);
         await WaitForAsync(jobs, job.Id, ImportJobState.Running);
+        jobs.Sketch(job.Id, new ImportSketch("Zitronenreis"));
 
-        // Loaded ahead, nobody sees it yet: the notice stays for the real view.
-        using var ahead = new HttpRequestMessage(HttpMethod.Get, new Uri("/", UriKind.Relative)) { Headers = { { "Purpose", "prefetch" } } };
-        using var guess = await client.SendAsync(ahead);
-        Assert.DoesNotContain("Wird im Hintergrund gelesen", await guess.Content.ReadAsStringAsync(), StringComparison.Ordinal);
+        foreach (var path in (string[])["/", "/shopping", ImportActivity.Path])
+        {
+            var running = await PageAsync(path);
+            Assert.Contains("data-import=\"adding\"", running, StringComparison.Ordinal);
+            Assert.Contains($"href=\"{ImportActivity.StatusHref(job.Id)}\"", running, StringComparison.Ordinal);
+            Assert.DoesNotContain("data-import-ended", running, StringComparison.Ordinal);
+        }
 
-        var running = await client.GetStringAsync(new Uri("/", UriKind.Relative));
-        Assert.Contains("Wird gelesen", running, StringComparison.Ordinal);
-        Assert.Contains("data-autorefresh=\"3000\"", running, StringComparison.Ordinal);
-        Assert.Contains("Wird im Hintergrund gelesen", running, StringComparison.Ordinal);
-        Assert.DoesNotContain("Wird im Hintergrund gelesen", await client.GetStringAsync(new Uri("/", UriKind.Relative)), StringComparison.Ordinal);
+        // On its own page the button is there for the next recipe.
+        Assert.DoesNotContain("data-import=", await PageAsync(ImportActivity.StatusHref(job.Id)), StringComparison.Ordinal);
+        Assert.Contains("\"done\":false", await PageAsync($"{ImportActivity.Path}/{job.Id}"), StringComparison.Ordinal);
 
         importer.Release(ImportOutcome.Success("ok"));
         await WaitForAsync(jobs, job.Id, ImportJobState.Succeeded);
-        var done = await client.GetStringAsync(new Uri("/", UriKind.Relative));
-        Assert.Contains("Rezept ist da", done, StringComparison.Ordinal);
-        Assert.DoesNotContain("data-autorefresh", done, StringComparison.Ordinal);
 
-        using var looked = await client.GetAsync(new Uri($"/import/status/{job.Id}", UriKind.Relative));
-        Assert.DoesNotContain("Rezept ist da", await client.GetStringAsync(new Uri("/", UriKind.Relative)), StringComparison.Ordinal);
+        // A device that never showed it running is not told, and takes nothing from the one that did.
+        using var other = factory.CreateClient();
+        Assert.DoesNotContain("data-import-ended", await other.GetStringAsync(new Uri("/", UriKind.Relative)), StringComparison.Ordinal);
+
+        // Loaded ahead, nobody sees it yet: the message stays for the real view.
+        Assert.DoesNotContain("data-import-ended", await PageAsync("/", ahead: true), StringComparison.Ordinal);
+        var done = await PageAsync(ImportActivity.Path);
+        Assert.Contains("data-import-ended", done, StringComparison.Ordinal);
+        Assert.Contains("Zitronenreis", done, StringComparison.Ordinal);
+        Assert.DoesNotContain("data-import=", done, StringComparison.Ordinal);
+        Assert.DoesNotContain("data-import-ended", await PageAsync("/"), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task FailedImport_StaysOnTheButtonUntilLookedAt()
+    {
+        var importer = new BlockingImporter();
+        await using var factory = new ImportTestFactory(importer);
+        using var client = factory.CreateClient();
+        var jobs = factory.Services.GetRequiredService<IImportJobScheduler>();
+        var job = jobs.EnqueueRecipe(TestData.ValidUrl);
+        _ = jobs.RunInBackground(job);
+        await WaitForAsync(jobs, job.Id, ImportJobState.Running);
+        _ = await client.GetStringAsync(new Uri("/", UriKind.Relative));
+        importer.Release(ImportOutcome.Failed("nein"));
+        await WaitForAsync(jobs, job.Id, ImportJobState.Failed);
+
+        Assert.Contains("data-import-ended", await client.GetStringAsync(new Uri("/", UriKind.Relative)), StringComparison.Ordinal);
+        Assert.Contains("data-import=\"failed\"", await client.GetStringAsync(new Uri("/", UriKind.Relative)), StringComparison.Ordinal);
+        _ = await client.GetStringAsync(new Uri(ImportActivity.StatusHref(job.Id), UriKind.Relative));
+        Assert.DoesNotContain("data-import=", await client.GetStringAsync(new Uri("/", UriKind.Relative)), StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("Found: {\"title\":\"Suppe\",\"ingredients\":[\"1 Karotte\"]}", "Suppe")]
+    [InlineData("Found: {kaputt", null)]
+    [InlineData("Progress: 1/1 https://example.com", null)]
+    public void Sketch_IsReadFromTheImportsOutput(string line, string? title) =>
+        Assert.Equal(title, ImportSketch.ParseLine(line)?.Title);
+
+    [Fact]
+    public void Sketch_KeepsThePictureOfTheLookAtTheLink()
+    {
+        var both = new ImportSketch("Suppe", "data:image/jpeg;base64,AA").With(new ImportSketch("Rüeblisuppe", null, ["1 Rüebli"]));
+        Assert.Equal("Rüeblisuppe", both.Title);
+        Assert.Equal("data:image/jpeg;base64,AA", both.Image);
+        Assert.Equal(["1 Rüebli"], both.Ingredients);
     }
 }

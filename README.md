@@ -102,6 +102,8 @@ and that is often lacking in histamine intolerance, where the project started.
   ("thaw the salmon in the fridge tonight", "buy the fish for Thursday on the day") on
   the installed app. Can't decide? Vote on tonight's dish from
   three suggestions that suit everyone; invited guests vote through their link.
+- **World journey.** The week plan suggests a dish from another country each week, and a
+  world map fills in with what you have cooked.
 - **Shopping list** that lists the substitute instead of the original, sorted by store
   department and in the order you walk each store (learnt from how you tick things off,
   offline too), shared live with the household, sent to Bring! if you like, with your

@@ -24,3 +24,15 @@
         <button type="button" class="btn btn--primary btn--block">Hinzufügen</button>
     </div>
 </section>
+
+@* A recipe while it is being added (RecipeForming.razor). *@
+<section class="section" aria-labelledby="ds-forming">
+    <h2 id="ds-forming" class="section__title">Rezept entsteht</h2>
+    <RecipeForming Sketch="_forming" Fallback="Rezept entsteht" State="@T["Import.Activity.Adding"]" />
+</section>
+
+@code {
+    private static readonly DAOlicious.Web.Import.ImportSketch _forming = new("Kürbissuppe mit Apfel",
+        Foods: [new("Kürbis", "pumpkin"), new("Apfel", "apple"), new("Zwiebel", "onion"), new("Kürbiskernöl")], Minutes: 40, Servings: 4,
+        Steps: ["Kürbis und Apfel würfeln, mit der Zwiebel andünsten.", "Alles 25 Minuten weich kochen und pürieren."]);
+}

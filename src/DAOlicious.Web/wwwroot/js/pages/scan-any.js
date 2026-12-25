@@ -35,9 +35,13 @@
     };
 
     // The preview hands back what the person wants to add.
-    const showWords = text => window.dao.previewWords?.(text, () => sendText(text));
-    // Also what a QR code in the picture says (js/pages/scanner.js).
-    const takeWords = window.dao.takeWords = text => { if (!showWords(text)) sendText(text); };
+    const showWords = (text, look) => window.dao.previewWords?.(text, () => sendText(text), look);
+    // The link of an invitation is a secret: it is opened, never sent as words.
+    const isInvitation = text => window.dao.openInvitation?.(text) ?? false;
+    const takeWords = text => { if (!isInvitation(text) && !showWords(text)) sendText(text); };
+    // A QR code only passed through the picture (js/pages/scanner.js): its page, perhaps a link that
+    // works once, is not read before the person adds it.
+    window.dao.takeCode = link => { if (!isInvitation(link)) showWords(link, false); };
     const takeFiles = files => (isRecipe() && filesForm() && window.dao.previewFiles?.(files, () => sendFiles(files))) || sendFiles(files);
 
     const openField = () => {
@@ -144,6 +148,20 @@
         button.hidden = !(navigator.clipboard?.read || navigator.clipboard?.readText);
         if (button.hidden) openField();
     };
-    window.Blazor?.addEventListener('enhancedload', arm);
-    arm();
+    // A refused try answers below the camera, out of sight on a phone: the field comes into view.
+    let refusal = null;
+    const showRefusal = () => {
+        const form = textForm();
+        const field = form?.elements.text;
+        const now = field?.getAttribute('aria-invalid') === 'true' ? form.elements.__tries?.value : null;
+        if (now && now !== refusal) {
+            field.focus({ preventScroll: true });
+            form.scrollIntoView({ block: 'center' });
+        }
+        refusal = now;
+    };
+
+    const arrive = () => { arm(); showRefusal(); };
+    window.Blazor?.addEventListener('enhancedload', arrive);
+    arrive();
 })();

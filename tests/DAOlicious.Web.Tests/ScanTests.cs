@@ -4,6 +4,7 @@ using System.Text.RegularExpressions;
 using DAOlicious.Domain;
 using DAOlicious.Web.Household;
 using DAOlicious.Web.Import;
+using DAOlicious.Web.Shopping;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
@@ -125,7 +126,7 @@ public sealed partial class ScanTests : IDisposable
         Assert.Equal("/scan?problem=empty", await SendTextAsync("  "));
         Assert.Equal("/scan?problem=link", await SendTextAsync("http://localhost/rezept"));
         Assert.StartsWith("/import?url=", await SendTextAsync("https://www.instagram.com/p/abc/"), StringComparison.Ordinal);
-        Assert.Equal("/", await SendTextAsync("Suppe\n1 Karotte\nAlles weich kochen."));
+        Assert.StartsWith("/import/status/", await SendTextAsync("Suppe\n1 Karotte\nAlles weich kochen."), StringComparison.Ordinal);
     }
 
     private async Task<HttpResponseMessage> AddWordsAsync(string words) =>
@@ -134,12 +135,13 @@ public sealed partial class ScanTests : IDisposable
     [Theory]
     [InlineData("https://example.com/rezept")]
     [InlineData("Suppe\n1 Karotte\nAlles weich kochen.")]
+    [InlineData("Suppe von http://localhost/suppe\n1 Karotte, fein gewürfelt\n1 Liter Wasser\nAlles 20 Minuten weich kochen.")]
     public async Task AddPage_TakesALinkOrAWholeText(string words)
     {
         var answer = await AddWordsAsync(words);
         Assert.Equal(HttpStatusCode.Redirect, answer.StatusCode);
-        Assert.Equal("/", new Uri(answer.Headers.Location!.OriginalString, UriKind.RelativeOrAbsolute) is { IsAbsoluteUri: true } u ? u.AbsolutePath : answer.Headers.Location.OriginalString);
-        _ = Assert.Single(Jobs.Recent(5));
+        var job = Assert.Single(Jobs.Recent(5));
+        Assert.EndsWith(ImportActivity.StatusHref(job.Id), answer.Headers.Location!.OriginalString, StringComparison.Ordinal);
     }
 
     [Theory]
@@ -213,8 +215,22 @@ public sealed partial class ScanTests : IDisposable
 
         Assert.Equal(["Eier", "Hafermilch", "Mehl"], list.GetAll().Select(e => e.Name));
         var asRecipe = await _client.PostFormAsync(ScanEndpoints.Path, ScanEndpoints.Path, [new("text", pasted), new("as", "Recipe")]);
-        Assert.Equal("/", asRecipe.Headers.Location?.OriginalString);
+        Assert.StartsWith("/import/status/", asRecipe.Headers.Location?.OriginalString, StringComparison.Ordinal);
     }
+
+    [Theory]
+    [InlineData("Einkaufstaschen", true)]
+    [InlineData("Einkaufswagenchip", true)]
+    [InlineData("Shopping bags", true)]
+    [InlineData("Einkauf", false)]
+    [InlineData("Einkaufsliste Migros:", false)]
+    [InlineData("Einkaufszettel", false)]
+    [InlineData("Einkauf Samstag", false)]
+    [InlineData("Einkaufen für Ostern", false)]
+    [InlineData("Shopping list", false)]
+    [InlineData("Lista de la compra", false)]
+    public void FirstLine_IsLeftOut_OnlyWhenItIsATitle(string first, bool isItem) =>
+        Assert.Equal(isItem ? 3 : 2, ListText.Items(first + "\nMilch\nEier").Count);
 
     [Fact]
     public async Task PhotographedList_LeadsToItsCheck_OnlyWithTheShoppingList()
@@ -224,18 +240,20 @@ public sealed partial class ScanTests : IDisposable
             var isScan = File.ReadAllText(Path.Combine(folder, "kind.txt")) == "scan";
             File.WriteAllText(
                 Path.Combine(folder, isScan ? "scan.json" : "list.json"),
-                isScan ? """{"v":1,"kind":"shoppinglist","sure":true,"foods":[]}""" : """{"v":1,"lines":["2 l Milch"]}""");
+                isScan ? """{"v":1,"kind":"shoppinglist","sure":true,"foods":[]}""" : """{"v":1,"lines":["2 l Milch"],"missed":true}""");
         };
         var id = await ScannedAsync();
         var target = Drafts.ScanTargetOf(id)!;
         var forward = await _client.GetAsync(new Uri($"/scan/{id}", UriKind.Relative));
         Assert.EndsWith($"/shopping/add/{target.DraftId}", forward.Headers.Location?.OriginalString, StringComparison.Ordinal);
-        Assert.Contains("2 l Milch", await _client.GetStringAsync(new Uri($"/shopping/add/{target.DraftId}", UriKind.Relative)), StringComparison.Ordinal);
+        var check = await _client.GetStringAsync(new Uri($"/shopping/add/{target.DraftId}", UriKind.Relative));
+        Assert.Contains("2 l Milch", check, StringComparison.Ordinal);
+        Assert.Contains("nicht lesbar", check, StringComparison.Ordinal);
 
         _app.Services.GetRequiredService<HouseholdRegistry>().Home.Areas.Save(FeatureAreaChoice.AllOn with { Off = [nameof(FeatureArea.Shopping)] });
         Assert.DoesNotContain("value=\"ShoppingList\"", await PageAsync(await ScannedAsync()), StringComparison.Ordinal);
         Assert.DoesNotContain("· Einkaufsliste", await EntryAsync(), StringComparison.Ordinal);
-        Assert.Equal("/", await SendTextAsync("Milch\nEier"));
+        Assert.StartsWith("/import/status/", await SendTextAsync("Milch\nEier"), StringComparison.Ordinal);
     }
 
     [Fact]

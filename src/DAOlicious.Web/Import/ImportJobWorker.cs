@@ -225,7 +225,7 @@ public sealed partial class ImportJobWorker(
             var scan = drafts.JoinPages(id, found.Kind) ?? id;
             var before = drafts.ScanTargetOf(scan);
             _ = await ScanHandover.StartAsync(
-                drafts, scan, found.Kind, (kind, draft) => queue.EnqueueReader(kind, draft, job.HouseholdId), ct).ConfigureAwait(false);
+                drafts, scan, found.Kind, (kind, draft) => queue.Find(queue.RunInBackground(queue.EnqueueReader(kind, draft, job.HouseholdId)))!, ct).ConfigureAwait(false);
             // The reading without the new page; one that is still running is dropped when it is done.
             if (before is not null && queue.Find(before.JobId) is not { IsFinished: false })
             {

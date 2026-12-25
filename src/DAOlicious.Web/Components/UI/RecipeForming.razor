@@ -1,0 +1,92 @@
+@using DAOlicious.Web.Import
+@* A recipe taking shape while it is being added, in pictures: the photo in a ring that runs like the
+   one on the round button, each food as its symbol, time, portions and verdict lighting up once
+   they are known. What is happening is said in words to screen readers only. Nothing here counts
+   or estimates. css/import-activity.css lets each part arrive once, js/import-activity.js closes
+   the ring at the end, js/page-motion.js shrinks the card into the round button on going on. *@
+<div class="forming">
+    <div class="forming__stage">
+        @if (Sketch?.Image is { } image)
+        {
+            <div class="forming__frame" data-forming-photo><img src="@image" alt="" class="forming__photo" /></div>
+        }
+        else
+        {
+            <div class="forming__frame forming__frame--wait" aria-hidden="true"><Icon Name="utensils" /></div>
+        }
+        <span class="forming__ring" aria-hidden="true"></span>
+    </div>
+    <p class="visually-hidden" role="status">@State</p>
+    @if (Sketch?.Title is { Length: > 0 } title)
+    {
+        <h1 class="page-title forming__title">@title</h1>
+    }
+    else
+    {
+        <h1 class="visually-hidden">@Fallback</h1>
+        <LoadingShape Shape="lines" Count="1" />
+    }
+    <ul class="forming__facts">
+        <li class="@Known(Sketch?.Minutes)"><Icon Name="clock" />@(Sketch?.Minutes is { } minutes ? T.Minutes(minutes) : null)</li>
+        <li class="@Known(Sketch?.Servings)"><Icon Name="users" />
+            @if (Sketch?.Servings is { } servings)
+            {
+                <span aria-hidden="true">@servings</span>
+                <span class="visually-hidden">@T.Plural("Portions.Count", servings)</span>
+            }
+        </li>
+        <li class="verdict forming__fact" data-forming-verdict><span class="verdict__dot" aria-hidden="true"></span><span data-forming-verdict-label></span></li>
+    </ul>
+    @if (Foods is { Count: > 0 } foods)
+    {
+        <ul class="forming__foods">
+            @foreach (var (index, food) in foods.Index())
+            {
+                <li class="@(food.Icon is null ? "forming__food forming__food--plain" : "forming__food")" style="--i: @Math.Min(index, 14)">
+                    <IngredientIcon Id="@food.Icon" /><span>@food.Name</span>
+                </li>
+            }
+        </ul>
+    }
+    else
+    {
+        <div class="forming__foods" aria-hidden="true">
+            @for (var i = 0; i < 4; i++)
+            {
+                <span class="forming__food forming__food--wait"></span>
+            }
+        </div>
+    }
+    @* Grey lines first; once the steps are known, each line of text takes the place of its own grey one. *@
+    @if (Sketch?.Steps is { } steps)
+    {
+        <ol class="forming__steps">
+            @foreach (var (index, step) in steps.Index())
+            {
+                <li class="forming__step" style="--i: @Math.Min(index, 8)"><span class="forming__step-text">@step</span></li>
+            }
+        </ol>
+    }
+    else
+    {
+        <LoadingShape Shape="lines" />
+    }
+</div>
+
+@code {
+    /// <summary>What is known so far.</summary>
+    [Parameter] public ImportSketch? Sketch { get; set; }
+
+    /// <summary>What the page is about while no title is known, for screen readers.</summary>
+    [Parameter, EditorRequired] public string Fallback { get; set; } = "";
+
+    /// <summary>What is happening, for screen readers.</summary>
+    [Parameter, EditorRequired] public string State { get; set; } = "";
+
+    // Those with a picture first, so the pictures make one block. A draft typed or corrected by hand has only lines.
+    private IReadOnlyList<SketchFood>? Foods => Sketch?.Foods is { } foods
+        ? [.. foods.OrderBy(f => f.Icon is null)]
+        : Sketch?.Ingredients?.Select(line => new SketchFood(line)).ToList();
+
+    private static string Known(int? value) => value is null ? "forming__fact" : "forming__fact forming__fact--known";
+}

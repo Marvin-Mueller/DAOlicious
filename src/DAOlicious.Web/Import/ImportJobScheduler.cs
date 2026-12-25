@@ -2,17 +2,16 @@ using System.Threading.Channels;
 
 namespace DAOlicious.Web.Import;
 
-/// <summary>The device a background import reports back to: its reminder subscription and the app's origin.</summary>
-public sealed record PushTarget(string SubscriptionId, string Origin);
-
 /// <summary>
 /// Thread-safe, in-memory implementation of <see cref="IImportJobScheduler"/>.
 /// Registered as a singleton; <see cref="ImportJobWorker"/> consumes it.
 /// </summary>
-public sealed class ImportJobScheduler : IImportJobScheduler
+public sealed partial class ImportJobScheduler : IImportJobScheduler
 {
     /// <summary>How long finished jobs stay visible on their status page.</summary>
     public static readonly TimeSpan FinishedJobRetention = TimeSpan.FromHours(2);
+
+    private const int MaxForeseen = 10;
 
     private readonly Lock _gate = new();
     private readonly Dictionary<Guid, ImportJob> _jobs = [];
@@ -24,6 +23,8 @@ public sealed class ImportJobScheduler : IImportJobScheduler
     private readonly Channel<bool> _turn = Channel.CreateBounded<bool>(1);
     /// <summary>Stops the running job that gives way (<see cref="RunGivingWayAsync"/>); null = none does.</summary>
     private CancellationTokenSource? _givesWay;
+    /// <summary>What looks at links showed lately, oldest first; each holds a small picture.</summary>
+    private readonly List<(string Url, ImportSketch Sketch)> _foreseen = [];
     private readonly TimeProvider _time;
     private readonly Func<string?> _household;
     private readonly Func<PushTarget?> _device;
@@ -47,48 +48,6 @@ public sealed class ImportJobScheduler : IImportJobScheduler
         _ = _turn.Writer.TryWrite(true);
     }
 
-    /// <summary>
-    /// Waits until nobody else holds the turn, and holds it until the result is disposed. Two
-    /// ingest processes next to the web app nearly fill the small machine (ADR 0003), so what
-    /// starts one outside this queue takes a turn as well. The market search does not: a person
-    /// waits for it on the page, and <see cref="MemoryGuard"/> stops it when memory runs low.
-    /// </summary>
-    public async Task<IDisposable> TakeTurnAsync(CancellationToken ct)
-    {
-        _ = await _turn.Reader.ReadAsync(ct).ConfigureAwait(false);
-        return new Turn(() => _turn.Writer.TryWrite(true));
-    }
-
-    /// <summary>
-    /// Runs <paramref name="work"/>, which nobody waits for, and stops it as soon as a job is queued
-    /// that somebody does wait for. Only for work that can be stopped anywhere and goes on later.
-    /// </summary>
-    public async Task<ImportOutcome> RunGivingWayAsync(Func<CancellationToken, Task<ImportOutcome>> work, CancellationToken ct)
-    {
-        ArgumentNullException.ThrowIfNull(work);
-        using var stop = CancellationTokenSource.CreateLinkedTokenSource(ct);
-        lock (_gate)
-        {
-            _givesWay = stop;
-            if (_pending.Exists(id => SomebodyWaitsFor(_jobs[id])))
-            {
-                _ = stop.CancelAsync();
-            }
-        }
-
-        try
-        {
-            return await work(stop.Token).ConfigureAwait(false);
-        }
-        finally
-        {
-            lock (_gate)
-            {
-                _givesWay = null;
-            }
-        }
-    }
-
     /// <summary>Not the app's own upkeep: the re-rating after a start, what homemade links change, the search.</summary>
     private static bool SomebodyWaitsFor(ImportJob job) =>
         job.Kind is not (ImportJobKind.Reevaluate or ImportJobKind.Discover)
@@ -105,19 +64,23 @@ public sealed class ImportJobScheduler : IImportJobScheduler
     }
 
     /// <inheritdoc />
-    public bool Announce(Guid id)
+    public void Foresee(string url, ImportSketch sketch)
     {
+        ArgumentException.ThrowIfNullOrWhiteSpace(url);
+        ArgumentNullException.ThrowIfNull(sketch);
         lock (_gate)
         {
-            if (!_jobs.TryGetValue(id, out var job) || job.Announced)
+            _ = _foreseen.RemoveAll(f => f.Url == url.Trim());
+            _foreseen.Add((url.Trim(), sketch));
+            if (_foreseen.Count > MaxForeseen)
             {
-                return false;
+                _foreseen.RemoveAt(0);
             }
-
-            _jobs[id] = job with { Announced = true };
-            return true;
         }
     }
+
+    /// <inheritdoc />
+    public void Sketch(Guid id, ImportSketch sketch) => _ = Update(id, j => j with { Sketch = j.Sketch?.With(sketch) ?? sketch });
 
     /// <inheritdoc />
     public void MarkSeen(Guid id) => _ = Update(id, j => j.IsFinished ? j with { Seen = true } : j);
@@ -334,7 +297,9 @@ public sealed class ImportJobScheduler : IImportJobScheduler
 
     /// <summary>Stores the latest progress reported by the pipeline.</summary>
     public void ReportProgress(Guid id, ImportProgress progress) =>
-        _ = Update(id, job => job with { Progress = progress });
+        _ = Update(id, job => progress?.Sketch is { } sketch
+            ? job with { Sketch = job.Sketch?.With(sketch) ?? sketch }
+            : job with { Progress = progress });
 
     /// <summary>Stores the outcome, finishes the job and wakes up waiters.</summary>
     public void Complete(Guid id, ImportOutcome outcome)
@@ -392,7 +357,7 @@ public sealed class ImportJobScheduler : IImportJobScheduler
                 return existing;
             }
 
-            job = new ImportJob(Guid.NewGuid(), kind, url, ImportJobState.Queued, _time.GetUtcNow(), DraftId: draftId, Barcode: barcode, HouseholdId: household, VariantOf: variantOf, Swaps: swaps, VariantBase: variantBase, Ingredient: ingredient, HomemadeRecipe: homemadeRecipe, Day: day);
+            job = new ImportJob(Guid.NewGuid(), kind, url, ImportJobState.Queued, _time.GetUtcNow(), DraftId: draftId, Barcode: barcode, HouseholdId: household, VariantOf: variantOf, Swaps: swaps, VariantBase: variantBase, Ingredient: ingredient, HomemadeRecipe: homemadeRecipe, Day: day, Sketch: kind == ImportJobKind.Recipe ? _foreseen.Find(f => f.Url == url).Sketch : null);
             _jobs[job.Id] = job;
             _completions[job.Id] = new TaskCompletionSource<ImportJob>(
                 TaskCreationOptions.RunContinuationsAsynchronously);
@@ -439,12 +404,5 @@ public sealed class ImportJobScheduler : IImportJobScheduler
         {
             _ = _jobs.Remove(id);
         }
-    }
-
-    private sealed class Turn(Action giveBack) : IDisposable
-    {
-        private Action? _giveBack = giveBack;
-
-        public void Dispose() => Interlocked.Exchange(ref _giveBack, null)?.Invoke();
     }
 }

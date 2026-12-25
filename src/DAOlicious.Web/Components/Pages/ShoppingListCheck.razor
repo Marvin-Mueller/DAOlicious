@@ -24,6 +24,11 @@
     </form>
 }
 
+@if (_missed)
+{
+    <p class="hint">@T["Recognise.List.Missed"]</p>
+}
+
 <form method="post" action="@ShoppingScanEndpoints.PageHref(DraftId)" data-enhance class="list-check">
     <AntiforgeryToken />
     <ul class="list-check__rows">
@@ -31,7 +36,10 @@
         {
             var there = _known.Contains(ShoppingList.KeyOf(name));
             <li class="list-check__row">
-                <input type="checkbox" name="@ShoppingScanEndpoints.TakeField" value="@i" checked="@(!there)" aria-label="@T["Recognise.List.Take", name]" />
+                <label class="list-check__take">
+                    <input type="checkbox" name="@ShoppingScanEndpoints.TakeField" value="@i" checked="@(!there)" class="visually-hidden" aria-label="@T["Recognise.List.Take", name]" />
+                    <span class="shop-item__check"><Icon Name="check" /></span>
+                </label>
                 <input name="@ShoppingScanEndpoints.NameField(i)" value="@name" class="input" maxlength="@ShoppingList.MaxNameLength" autocomplete="off"
                        aria-label="@T["Recognise.List.Item", i + 1]" aria-describedby="@(there ? $"list-there-{i}" : null)" />
                 @if (there)
@@ -52,6 +60,7 @@
     private IReadOnlyList<string> _names = [];
     private HashSet<string> _known = [];
     private string? _text;
+    private bool _missed;
 
     protected override void OnParametersSet()
     {
@@ -63,6 +72,7 @@
         }
 
         _names = ListText.Names(lines);
+        _missed = Drafts.ListHasGaps(DraftId);
         _text = Drafts.ListTextOf(DraftId);
         _known = Store.GetAll().Where(e => !e.Done).Select(e => ShoppingList.KeyOf(e.Name)).ToHashSet(StringComparer.Ordinal);
     }

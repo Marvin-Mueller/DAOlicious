@@ -1,0 +1,119 @@
+// While a recipe is being added (ImportActivity.cs): the round button's ring on every page, and the
+// recipe taking shape on its own page. Asks only while something runs and the page is in view.
+(() => {
+    if (!window.Blazor) return;
+    const everyMs = 2000;
+    const tickMs = 500; // long enough to be read as done
+    const finishMs = 1100; // the verdict is seen before the recipe takes the page
+    const path = '/import/activity';
+    const closingMs = 350; // the message grows out once the ring has closed
+    let timer;
+    let asking = false;
+    let held = null; // the ring as last shown
+
+    const ring = () => document.querySelector('.scan-btn[data-import="adding"]');
+    const forming = () => document.querySelector('[data-forming-job]');
+    const still = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    const get = async address => {
+        try {
+            const answer = await fetch(address, { cache: 'no-store' });
+            return answer.ok && !answer.redirected ? answer : null;
+        } catch { return null; } // offline: asked again
+    };
+
+    // The ring around the photo closes and the verdict lights up: the moment it is there.
+    const finish = async (page, verdict) => {
+        const light = page.querySelector('[data-forming-verdict]');
+        if (verdict && light) {
+            light.classList.add(`verdict--${verdict.tone}`, 'forming__fact--known');
+            light.querySelector('[data-forming-verdict-label]').textContent = verdict.label;
+        }
+        page.querySelector('.forming')?.classList.add('forming--done');
+        await new Promise(resolve => setTimeout(resolve, verdict ? finishMs : tickMs));
+    };
+
+    // The page of the import: rendered again only when there is something new to show.
+    const askForming = async page => {
+        const answer = await get(`${path}/${page.dataset.formingJob}`);
+        if (!answer) return;
+        const { stage, done, verdict } = await answer.json();
+        if (!page.isConnected || page !== forming() || stage === page.dataset.formingStage) return;
+        if (done) await finish(page, verdict);
+        if (!page.isConnected || page !== forming()) return;
+        if (done) window.dao.landing = true; // js/page-motion.js: the finished recipe takes its place
+        Blazor.navigateTo(location.pathname + location.search, { replaceHistoryEntry: true });
+    };
+
+    // The ring closes and becomes a tick, then the button is itself again.
+    const close = async button => {
+        if (still()) return;
+        button.classList.add('scan-btn--done');
+        await Promise.allSettled(button.getAnimations({ subtree: true })
+            .filter(a => a.effect?.getTiming().iterations !== Infinity).map(a => a.finished));
+        await new Promise(resolve => setTimeout(resolve, tickMs));
+    };
+
+    const dismiss = () => document.querySelectorAll('.notice--client[data-import-ended]').forEach(el => window.dao.dismissNotice(el));
+
+    // From a ring to what comes after it. Another page may have come meanwhile, with its own button.
+    const settle = async (button, next) => {
+        held = null;
+        if (next.dataset.import !== 'failed') await close(button);
+        if (button.isConnected) button.replaceWith(next);
+    };
+
+    const askRing = async button => {
+        const answer = await get(path);
+        if (!answer) return;
+        const now = new DOMParser().parseFromString(await answer.text(), 'text/html');
+        const next = now.querySelector('.scan-btn');
+        const ended = now.querySelector('[data-import-ended]');
+        if (next && button.isConnected && button === ring()) {
+            if (next.dataset.import !== 'adding') void settle(button, next);
+            else if (next.href !== button.href) button.replaceWith(next);
+        }
+        if (ended) {
+            if (!still()) await new Promise(resolve => setTimeout(resolve, closingMs));
+            ended.classList.add('notice--client', 'import-ended--grown');
+            ended.querySelector('a')?.addEventListener('click', dismiss);
+            window.dao.showNotice(ended, null, true);
+        }
+    };
+
+    // A page rendered in between (js/app.js refreshes it when the household's data changes) can
+    // bring the end before this script asked: it is shown the same way.
+    const loaded = () => {
+        // Where the message leads: it has done its work.
+        if (document.querySelector('.status-page')) dismiss();
+        const button = document.querySelector('.scan-btn');
+        if (held && button && button.dataset.import !== 'adding' && !document.querySelector('.status-page')) {
+            document.querySelector('[data-import-ended]')?.classList.add('import-ended--grown');
+            const shown = held;
+            button.replaceWith(shown);
+            void settle(shown, button);
+        }
+        held = null;
+        arm();
+    };
+
+    const arm = () => {
+        clearTimeout(timer);
+        if (!forming() && !ring()) return;
+        held = ring()?.cloneNode(true) ?? null;
+        timer = setTimeout(async () => {
+            if (!asking && document.visibilityState === 'visible') {
+                asking = true;
+                try {
+                    const page = forming();
+                    const button = ring();
+                    if (page) await askForming(page); else if (button) await askRing(button);
+                } finally { asking = false; }
+            }
+            arm();
+        }, everyMs);
+    };
+
+    Blazor.addEventListener('enhancedload', loaded);
+    arm();
+})();
