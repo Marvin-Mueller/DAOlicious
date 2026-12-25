@@ -24,7 +24,7 @@ public static class IngredientAmount
     private static readonly HashSet<string> Units = new(
     [
         "g", "kg", "mg", "ml", "cl", "dl", "l",
-        "el", "tl", "msp", "prise", "prisen", "bund", "stück", "stk", "zehe", "zehen", "schnitz", "schnitze", "dose", "dosen",
+        "el", "tl", "msp", "prise", "prisen", "bund", "stück", "stk", "zehe", "zehen", "schnitz", "schnitze", "dose", "dosen", "büchse", "büchsen",
         "becher", "pck", "packung", "packungen", "päckchen", "flasche", "flaschen", "beutel", "tasse", "tassen",
         "glas", "gläser", "scheibe", "scheiben", "stange", "stangen", "blatt", "handvoll", "tropfen", "kugel",
         "kugeln", "würfel", "knolle", "knollen", "kopf", "köpfe", "zweig", "zweige",
