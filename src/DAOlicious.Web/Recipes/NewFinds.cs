@@ -17,7 +17,9 @@ public sealed record NewFind(Discovery Find, Verdict Verdict);
 /// somebody dislikes, or is a recipe of the household already is left out. What is probably to the
 /// party's taste comes before the rest (docs/plans/learned-taste.md).
 /// </summary>
-public sealed partial class NewFinds(IDiscoveries discoveries, IRecipeQuery recipes, ILogger<NewFinds> logger, HouseholdTaste? taste = null)
+public sealed partial class NewFinds(
+    IDiscoveries discoveries, IRecipeQuery recipes, HouseholdOnlyPortals householdOnly, ILogger<NewFinds> logger,
+    HouseholdTaste? taste = null)
 {
     /// <summary>Rows on the list: a glance, not a second recipe list.</summary>
     internal const int Shown = 3;
@@ -31,7 +33,7 @@ public sealed partial class NewFinds(IDiscoveries discoveries, IRecipeQuery reci
         ArgumentNullException.ThrowIfNull(audience);
         try
         {
-            var finds = discoveries.All();
+            IReadOnlyList<Discovery> finds = [.. Allowed()];
             var liking = finds.Count == 0 ? null : taste?.For(audience);
             return [.. Fitting(finds, audience, liking).Where(f => recipes.GetById(f.Find.Id) is null).Take(Shown)];
         }
@@ -47,7 +49,7 @@ public sealed partial class NewFinds(IDiscoveries discoveries, IRecipeQuery reci
     {
         try
         {
-            return discoveries.All().FirstOrDefault(d => string.Equals(d.Id, id, StringComparison.Ordinal));
+            return Allowed().FirstOrDefault(d => string.Equals(d.Id, id, StringComparison.Ordinal));
         }
         catch (DbException ex)
         {
@@ -55,6 +57,8 @@ public sealed partial class NewFinds(IDiscoveries discoveries, IRecipeQuery reci
             return null;
         }
     }
+
+    private IEnumerable<Discovery> Allowed() => discoveries.All().Where(d => householdOnly.MayShow(d.Portal));
 
     internal static IEnumerable<NewFind> Fitting(IReadOnlyList<Discovery> finds, ActiveAudience audience, LearnedTaste? taste = null)
     {

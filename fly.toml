@@ -11,6 +11,9 @@ primary_region = "fra"
   ASPNETCORE_ENVIRONMENT = "Production"
   # The nightly search for new recipes (ADR 0094): off by default, on for this installation.
   Daolicious__Ingest__DiscoverRecipes = "true"
+  # Read only while a single household uses the app; a second one switches them off by itself.
+  Daolicious__Ingest__HouseholdOnlyPortals__0 = "Migusto"
+  Daolicious__Ingest__HouseholdOnlyPortals__1 = "Swissmilk"
 
 [http_service]
   internal_port = 8080
