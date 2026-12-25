@@ -1039,6 +1039,8 @@
   "Cookbook.Order.Again": "Maquetar de nuevo",
   "Cookbook.Order.File": "Guardar el libro",
   "Cookbook.Order.File.Button": "Descargar PDF",
+  "Cookbook.Order.Skipped.one": "Falta una foto en el libro: no se puede imprimir.",
+  "Cookbook.Order.Skipped.other": "Faltan {0} fotos en el libro: no se pueden imprimir.",
   "Cookbook.Order.Format": "Formato",
   "Cookbook.Order.Format.Value": "A4 vertical",
   "Cookbook.Order.Binding": "Encuadernación",

@@ -82,7 +82,7 @@ h3 { font: 500 13.5pt/1.3 "Fraunces"; margin-bottom: 2.5mm; break-after: avoid; 
 .cookbook-contents__chapters--two { columns: 2; column-gap: 14mm; }
 .cookbook-contents__chapter { margin-bottom: 7mm; }
 .cookbook-contents__chapters:not(.cookbook-contents__chapters--two) li { font-size: 12.5pt; }
-.menu-item__no { font: 500 13.5pt/1.3 "Fraunces"; color: var(--accent); }
+.menu-item__no { flex: none; font: 500 13.5pt/1.3 "Fraunces"; color: var(--accent); }
 .menu-item__no::after { content: target-counter(attr(href), page); }
 .cookbook-contents__disclaimer { margin-top: 8mm; font-size: 9.5pt; color: #5E574C; }
 

@@ -1039,6 +1039,8 @@
   "Cookbook.Order.Again": "Neu gestalten",
   "Cookbook.Order.File": "Buch sichern",
   "Cookbook.Order.File.Button": "PDF laden",
+  "Cookbook.Order.Skipped.one": "Ein Foto fehlt im Buch, es lässt sich nicht drucken.",
+  "Cookbook.Order.Skipped.other": "{0} Fotos fehlen im Buch, sie lassen sich nicht drucken.",
   "Cookbook.Order.Format": "Format",
   "Cookbook.Order.Format.Value": "A4 hoch",
   "Cookbook.Order.Binding": "Einband",

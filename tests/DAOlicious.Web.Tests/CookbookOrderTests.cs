@@ -66,7 +66,7 @@ public sealed class CookbookOrderTests : IDisposable
         _dir.Dispose();
     }
 
-    private void LayOut(string folder, int pages)
+    private void LayOut(string folder, int pages, int skipped = 0)
     {
         lock (_sheets)
         {
@@ -74,7 +74,7 @@ public sealed class CookbookOrderTests : IDisposable
         }
 
         File.WriteAllText(Path.Combine(folder, "book.pdf"), "%PDF-1.7");
-        File.WriteAllText(Path.Combine(folder, "pages.json"), $$"""{"v":1,"pages":{{pages}}}""");
+        File.WriteAllText(Path.Combine(folder, "pages.json"), $$"""{"v":1,"pages":{{pages}},"skipped":{{skipped}}}""");
     }
 
     private async Task MakeAsync()
@@ -122,6 +122,23 @@ public sealed class CookbookOrderTests : IDisposable
         Assert.Contains("Bauchweh", html, StringComparison.Ordinal);
         Assert.Contains("Laktosefreie Sahne", html, StringComparison.Ordinal);
         Assert.All(sheets.RootElement.GetProperty("files").EnumerateObject(), f => Assert.True(File.Exists(f.Value.GetString())));
+    }
+
+    [Theory]
+    [InlineData(0, null)]
+    [InlineData(1, "Ein Foto fehlt im Buch")]
+    [InlineData(3, "3 Fotos fehlen im Buch")]
+    public async Task PhotosThatCouldNotBePrinted_AreNamedBeforeTheDownload(int skipped, string? said)
+    {
+        _importer.OnExtract = folder => LayOut(folder, 32, skipped);
+        await MakeAsync();
+        var page = await FinishedAsync();
+
+        Assert.Equal(said is not null, page.Contains("sich nicht drucken", StringComparison.Ordinal));
+        if (said is not null)
+        {
+            Assert.InRange(page.IndexOf(said, StringComparison.Ordinal), 0, page.IndexOf("PDF laden", StringComparison.Ordinal));
+        }
     }
 
     [Fact]

@@ -5,10 +5,11 @@ namespace DAOlicious.Web.Import;
 /// <summary>The household's cookbook as a PDF for a book printer.</summary>
 /// <param name="Id">Its folder.</param>
 /// <param name="Pages">Number of pages; null while it is not laid out.</param>
+/// <param name="SkippedPhotos">Photos that could not be printed: their place in the book is empty.</param>
 /// <param name="Gift">Laid out to be given away: without notes and what the household does not tolerate.</param>
 /// <param name="Title">The name printed on it; the book may be called something else by now.</param>
 /// <param name="Path">The file.</param>
-public sealed record CookbookPdfFile(string Id, int? Pages, bool Gift, string Title, string Path);
+public sealed record CookbookPdfFile(string Id, int? Pages, int SkippedPhotos, bool Gift, string Title, string Path);
 
 /// <summary>
 /// The cookbook for a book printer (docs/features/printed-cookbook.md): a folder with <c>sheets.json</c>, which the
@@ -72,7 +73,13 @@ public sealed partial class DraftStore
         var id = Directory.Exists(Root)
             ? Directory.EnumerateDirectories(Root).Select(d => Path.GetFileName(d)).FirstOrDefault(d => IsValidId(d) && File.Exists(Path.Combine(FolderOf(d), SheetsFile)))
             : null;
-        return id is null ? null : new CookbookPdfFile(id, PagesOf(id), File.Exists(Path.Combine(FolderOf(id), GiftMark)), TitleOf(id), Path.Combine(FolderOf(id), BookFile));
+        if (id is null)
+        {
+            return null;
+        }
+
+        var (pages, skipped) = ResultOf(id);
+        return new CookbookPdfFile(id, pages, skipped, File.Exists(Path.Combine(FolderOf(id), GiftMark)), TitleOf(id), Path.Combine(FolderOf(id), BookFile));
     }
 
     private void Drop(string id)
@@ -102,16 +109,16 @@ public sealed partial class DraftStore
         }
     }
 
-    private int? PagesOf(string id)
+    private (int? Pages, int SkippedPhotos) ResultOf(string id)
     {
         try
         {
-            using var pages = JsonDocument.Parse(File.ReadAllText(Path.Combine(FolderOf(id), PagesFile)));
-            return pages.RootElement.GetProperty("pages").GetInt32();
+            using var result = JsonDocument.Parse(File.ReadAllText(Path.Combine(FolderOf(id), PagesFile)));
+            return (result.RootElement.GetProperty("pages").GetInt32(), result.RootElement.GetProperty("skipped").GetInt32());
         }
         catch (Exception ex) when (ex is IOException or JsonException or KeyNotFoundException)
         {
-            return null;
+            return (null, 0);
         }
     }
 }

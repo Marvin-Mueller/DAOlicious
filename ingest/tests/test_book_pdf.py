@@ -8,7 +8,8 @@ from pathlib import Path
 
 import pytest
 from PIL import Image
-from pypdf import PdfReader
+from pypdf import PageObject, PdfReader
+from pypdf.generic import IndirectObject
 
 from daolicious_ingest import book_pdf
 from daolicious_ingest.book_pdf import MIN_PAGES, BookFiles, main
@@ -32,12 +33,13 @@ def _recipe(number: int, *, steps: int = 3, photo: str | None = None) -> str:
     )
 
 
-def _contents(count: int) -> str:
+def _contents(count: int, title: str = "Nr", *, two: bool = False) -> str:
     lines = "".join(
-        f'<li><span>Nr {n}</span> <a class="menu-item__no" href="#menu-recipe-{n}"></a></li>'
+        f'<li><span>{title} {n}</span> <a class="menu-item__no" href="#menu-recipe-{n}"></a></li>'
         for n in range(1, count + 1)
     )
-    chapters = f'<div class="cookbook-contents__chapters"><section class="cookbook-contents__chapter"><ul>{lines}</ul></section></div>'  # noqa: E501
+    columns = " cookbook-contents__chapters--two" if two else ""
+    chapters = f'<div class="cookbook-contents__chapters{columns}"><section class="cookbook-contents__chapter"><ul>{lines}</ul></section></div>'  # noqa: E501
     return f'<section class="menu-paper cookbook-contents">{chapters}</section>'
 
 
@@ -57,12 +59,18 @@ def _folder(tmp_path: Path, recipes: list[str], files: dict[str, str] | None = N
     return folder
 
 
-def _bound(folder: Path) -> PdfReader:
+def _bound(folder: Path, skipped: int = 0) -> PdfReader:
     assert main(["--dir", str(folder)]) == 0
     book = PdfReader(folder / "book.pdf")
     pages = json.loads((folder / "pages.json").read_text(encoding="utf-8"))
-    assert pages == {"v": 1, "pages": len(book.pages)}
+    assert pages == {"v": 1, "pages": len(book.pages), "skipped": skipped}
     return book
+
+
+def _pictures(page: PageObject) -> list[IndirectObject]:
+    # All pages of a book share one table of pictures.
+    found = page["/Resources"].get("/XObject", {})
+    return [p for p in map(found.raw_get, found) if p.get_object()["/Subtype"] == "/Image"]
 
 
 def _photo(path: Path, width: int, height: int, orientation: int | None = None) -> str:
@@ -212,8 +220,25 @@ def test_note_pages_follow_the_finished_book_not_the_estimate(
     monkeypatch.setattr(
         book_pdf.Binder, "_counted", lambda b, s: (s, counted(b, s)[1] - ("contents" in s))
     )
-    book = _bound(_folder(tmp_path, [_recipe(n) for n in range(1, 16)]))
+    # Photos of their own: the second layout must not lose them to the clean-up of the first.
+    files = {f"/p/{n}.jpg": _photo(tmp_path / f"{n}.jpg", 1500 + n, 1000) for n in range(1, 16)}
+    recipes = [_recipe(n, photo=f"/p/{n}.jpg") for n in range(1, 16)]
+    book = _bound(_folder(tmp_path, recipes, files))
     assert len(book.pages) == 20
+    recipe_pages = book.pages[2:17]
+    assert [page.get_contents().get_data().count(b" Do") for page in recipe_pages] == [1] * 15
+    printed = {p.idnum for page in recipe_pages for p in _pictures(page)}
+    assert len(printed) == 15
+
+
+def test_page_numbers_in_narrow_contents_stay_in_one_piece(tmp_path: Path) -> None:
+    folder = _folder(tmp_path, [_recipe(n) for n in range(1, 21)])
+    book = json.loads((folder / "sheets.json").read_text(encoding="utf-8"))
+    title = "Ofenkartoffeln mit Kräuterquark und Gurkensalat nach Grossmutters Art"
+    book["sheets"][1] = _contents(20, title, two=True)
+    (folder / "sheets.json").write_text(json.dumps(book), encoding="utf-8")
+    text = _bound(folder).pages[1].extract_text().split()
+    assert {str(page) for page in range(3, 23)} <= set(text)
 
 
 def test_gigantic_photo_does_not_cost_the_book(
@@ -222,15 +247,25 @@ def test_gigantic_photo_does_not_cost_the_book(
     files = {"/p/huge.png": _photo(tmp_path / "huge.png", 200, 200)}
     monkeypatch.setattr(Image, "MAX_IMAGE_PIXELS", 10_000)
     folder = _folder(tmp_path, [_recipe(1, photo="/p/huge.png")], files)
-    assert "Gericht 1" in _bound(folder).pages[2].extract_text()
+    assert "Gericht 1" in _bound(folder, skipped=1).pages[2].extract_text()
 
 
 def test_unreadable_photo_does_not_cost_the_book(tmp_path: Path) -> None:
     (tmp_path / "broken.jpg").write_bytes(b"\xff\xd8\xff nonsense")
     files = {"/p/broken.jpg": str(tmp_path / "broken.jpg")}
-    folder = _folder(tmp_path, [_recipe(1, photo="/p/broken.jpg")], files)
-    assert "Gericht 1" in _bound(folder).pages[2].extract_text()
+    # Twice in the book, once missing.
+    recipes = [_recipe(n, photo="/p/broken.jpg") for n in (1, 2)]
+    folder = _folder(tmp_path, recipes, files)
+    assert "Gericht 1" in _bound(folder, skipped=1).pages[2].extract_text()
     assert not (folder / "photos").exists()
+
+
+@pytest.mark.parametrize("name", ["a.png", "a.webp"])
+def test_photo_with_a_broken_exif_block_does_not_cost_the_book(tmp_path: Path, name: str) -> None:
+    Image.new("RGB", (60, 40), "teal").save(tmp_path / name, exif=b"Exif\0\0no tiff header")
+    files = {f"/p/{name}": str(tmp_path / name)}
+    folder = _folder(tmp_path, [_recipe(1, photo=f"/p/{name}")], files)
+    assert "Gericht 1" in _bound(folder, skipped=1).pages[2].extract_text()
 
 
 def test_colours_are_those_of_the_app() -> None:

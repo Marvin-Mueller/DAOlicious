@@ -37,6 +37,10 @@
         <li>
             <div class="steps-list__body">
                 <h2 class="section__title">@T["Cookbook.Order.File"]</h2>
+                @if (file.SkippedPhotos > 0)
+                {
+                    <Notice Kind="warn">@T.Plural("Cookbook.Order.Skipped", file.SkippedPhotos)</Notice>
+                }
                 <a class="btn btn--primary" href="@CookbookEndpoints.PdfPath" download>@T["Cookbook.Order.File.Button"]</a>
             </div>
         </li>

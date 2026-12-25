@@ -44,6 +44,8 @@
     // The next patch only refreshes the page, nothing the person did: it must not open the
     // sheet again that the address once opened, scroll to a marked place or replay a toast.
     let quiet = false;
+    // An order that waits until the options are saved: { form, submitter, path, until }
+    let heldBack = null;
     // Such a refresh starts only while the person is not busy, but they may open a sheet or type
     // before it lands: what they did meanwhile stays.
     let catchingUp = false;
@@ -51,6 +53,7 @@
     // Another page may use the same sheets and fields: nothing of this one goes along.
     const leavePage = () => {
         catchingUp = false;
+        heldBack = null;
         typedMeanwhile.clear();
     };
     window.addEventListener('popstate', leavePage);
@@ -149,6 +152,7 @@
         if (!document.querySelector(busy)) return;
         clearBusy();
         origin = null;
+        heldBack = null; // a later save must not send an order that seemed to have failed
         showError(text('failed'), text('failedHint'), lastButton);
         window.dispatchEvent(new Event('dao:failed')); // js/pages/scanner.js starts its camera again
     };
@@ -332,7 +336,6 @@
     // Tapping "order" right out of a typed option: that option is still being saved, and a second
     // post would make the browser drop the first. It goes out with the page that brings the saved
     // options, unless that takes too long or the person has left.
-    let heldBack = null; // { form, submitter, path, until }
     window.addEventListener('submit', e => {
         if (!e.target.matches?.('form[data-after-options]') || !optionsOnTheWay()) return;
         e.preventDefault();

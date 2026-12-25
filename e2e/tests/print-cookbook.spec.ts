@@ -47,6 +47,30 @@ test('A favourite becomes a cookbook, to keep or to give away', async ({ page },
   await afterPost(page, () => page.getByText('Zum Verschenken', { exact: true }).click());
   await expect(sheets).not.toContainText('Kein medizinisches Versprechen');
 
+  // An order whose save failed is off: the next save that works must not send it.
+  let failing = true;
+  let orders = 0;
+  await page.context().route(/\/cookbook\/(save|pdf)$/, async route => {
+    if (route.request().url().endsWith('/pdf')) orders++;
+    else if (failing) {
+      await new Promise(done => setTimeout(done, 700));
+      return route.abort();
+    }
+    return route.continue();
+  });
+  await page.getByLabel('Widmung').fill('Zum Einzugg');
+  await page.getByRole('button', { name: 'Als Buch bestellen' }).click();
+  await expect(page.getByText('Hat nicht geklappt')).toBeVisible();
+  failing = false;
+  await afterPost(page, async () => {
+    await page.getByLabel('Widmung').fill('Zum Umzug');
+    await page.getByLabel('Widmung').blur();
+  });
+  await expect(page.getByTestId('cookbook-cover')).toContainText('Zum Umzug');
+  await expect(page).toHaveURL(/\/cookbook$/);
+  expect(orders).toBe(0);
+  await page.context().unroute(/\/cookbook\/(save|pdf)$/);
+
   // The gift replaces the finished book and names nobody's intolerances, so nothing to warn about.
   // Ordered right out of the dedication: the order waits until a slow save of it is through.
   const posts: string[] = [];

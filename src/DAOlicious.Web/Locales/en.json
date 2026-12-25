@@ -1039,6 +1039,8 @@
   "Cookbook.Order.Again": "Lay out again",
   "Cookbook.Order.File": "Save the book",
   "Cookbook.Order.File.Button": "Download PDF",
+  "Cookbook.Order.Skipped.one": "One photo is missing from the book, it cannot be printed.",
+  "Cookbook.Order.Skipped.other": "{0} photos are missing from the book, they cannot be printed.",
   "Cookbook.Order.Format": "Format",
   "Cookbook.Order.Format.Value": "A4 portrait",
   "Cookbook.Order.Binding": "Binding",
