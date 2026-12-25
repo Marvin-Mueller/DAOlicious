@@ -1,0 +1,50 @@
+@using DAOlicious.Web.Import
+@using DAOlicious.Web.Recipes
+@* The versions of a missed dish before the current one, newest first: what each lacked, and the
+   way back to it (docs/features/bring-back.md). *@
+@if (Dish.Earlier is { Count: > 0 } earlier)
+{
+    <ul class="list comeback-versions" aria-label="@T["Comeback.Earlier"]">
+        @foreach (var version in earlier.Reverse())
+        {
+            <li class="row row--compact">
+                <div class="row__body">
+                    <span class="row__title">@T["Comeback.Version", version.Number]</span>
+                    @if (Lacked(version) is { Length: > 0 } lacked)
+                    {
+                        <span class="row__meta">@T["Comeback.Lacked", lacked]</span>
+                    }
+                </div>
+                <form method="post" action="@ComebackEndpoints.AgainPath" data-enhance>
+                    <AntiforgeryToken />
+                    <input type="hidden" name="recipeId" value="@RecipeId" />
+                    <input type="hidden" name="number" value="@version.Number" />
+                    <button type="submit" class="btn btn--quiet">@T["Comeback.Again"]<span class="visually-hidden"> (@T["Comeback.Version", version.Number])</span></button>
+                </form>
+            </li>
+        }
+    </ul>
+}
+
+@code {
+    /// <summary>Id of the recipe.</summary>
+    [Parameter, EditorRequired] public string RecipeId { get; set; } = "";
+
+    /// <summary>The missed dish with its earlier versions.</summary>
+    [Parameter, EditorRequired] public ComebackDish Dish { get; set; } = null!;
+
+    private string Lacked(ComebackVersion version) =>
+        string.Join(", ", [.. (version.Missing ?? []).Select(key => Label(T, key)), .. version.Note is { } note ? [note] : Array.Empty<string>()]);
+
+    /// <summary>What was missing, in the reader's language.</summary>
+    internal static string Label(DAOlicious.Web.Localization.Texts texts, string key) => key switch
+    {
+        "flavour" => texts["Comeback.Missing.flavour"],
+        "seasoning" => texts["Comeback.Missing.seasoning"],
+        "acidity" => texts["Comeback.Missing.acidity"],
+        "creaminess" => texts["Comeback.Missing.creaminess"],
+        "texture" => texts["Comeback.Missing.texture"],
+        "colour" => texts["Comeback.Missing.colour"],
+        _ => string.Empty,
+    };
+}
