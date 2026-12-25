@@ -1,4 +1,5 @@
 using DAOlicious.Data;
+using Microsoft.Data.Sqlite;
 using Microsoft.Extensions.Options;
 
 namespace DAOlicious.Web.Import;
@@ -86,6 +87,13 @@ public sealed partial class DiscoverNightly(
     private bool HasRecipes()
     {
         using var scope = scopeFactory.CreateScope();
-        return ReevaluateOnStartup.HasRecipes(scope.ServiceProvider.GetRequiredService<IRecipeQuery>());
+        try
+        {
+            return scope.ServiceProvider.GetRequiredService<IRecipeQuery>().Query(new RecipeFilter(HideRed: false)).Count > 0;
+        }
+        catch (SqliteException)
+        {
+            return false; // no database yet
+        }
     }
 }

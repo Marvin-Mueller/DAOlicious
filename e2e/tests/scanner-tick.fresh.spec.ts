@@ -45,7 +45,7 @@ test('Scan to tick off: the matching line is offered, ticked off and the product
   await openItem(page, 'Kartoffel-Pfanne');
   const itemSheet = page.locator('#shop-move');
   await itemSheet.getByLabel('Produkt', { exact: true }).fill('');
-  await afterPost(page, () => itemSheet.getByRole('button', { name: 'Speichern' }).click());
+  await afterPost(page, () => itemSheet.getByRole('button', { name: 'Produkt speichern' }).click());
   await tickLine(page, 'Kartoffel-Pfanne');
 });
 
@@ -97,6 +97,6 @@ test('A product that does not suit names our own one', { tag: '@ingest' }, async
   await openItem(page, 'Demo');
   const itemSheet = page.locator('#shop-move');
   await itemSheet.getByLabel('Produkt', { exact: true }).fill('');
-  await afterPost(page, () => itemSheet.getByRole('button', { name: 'Speichern' }).click());
+  await afterPost(page, () => itemSheet.getByRole('button', { name: 'Produkt speichern' }).click());
   await afterPost(page, () => page.locator('.shop-item', { hasText: 'Demo' }).first().click());
 });
