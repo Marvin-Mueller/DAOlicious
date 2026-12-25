@@ -80,6 +80,5 @@
 }
 .empty__title { font: var(--type-headline); }
 .empty__text { color: var(--color-text-2); max-width: 22rem; display: grid; gap: var(--space-2); }
-.empty__text:not(:has(*)) { display: none; }
 .empty__detail { font: var(--type-footnote); }
 .empty__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-2); margin-top: var(--space-4); }

@@ -40,6 +40,8 @@ from daolicious_ingest.web_recipes import name_of, words_of
         ("oeufs-cocotte", "Oeufs Cocotte"),
         ("crostini-mit-pur-e", "Crostini mit Purée"),
         ("kartoffelpur-e", "Kartoffelpurée"),
+        ("spargelpur-es", "Spargelpurées"),
+        ("kleine-entr-es", "Kleine Entrées"),
         ("kaese-souffl", "Käse Soufflé"),
         ("kuechlein-mit-pralin-kern", "Küchlein mit Praliné Kern"),
         ("caf-mocha", "Café Mocha"),

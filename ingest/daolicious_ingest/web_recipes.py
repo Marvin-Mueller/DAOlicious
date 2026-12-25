@@ -60,6 +60,8 @@ _ACCENTED = (
     ("crudit-s", "crudités"),
     ("pur-e", "purée"),
     ("entr-e", "entrée"),
+    ("pur-es", "purées"),
+    ("entr-es", "entrées"),
     ("souffl", "soufflé"),
     ("pralin", "praliné"),
     ("canap", "canapé"),
