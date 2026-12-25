@@ -41,7 +41,8 @@ eating out with the allergy card. The rest joins later, one part a day at most:
 - "Cooked" means answered after cooking (tolerated, stars) or logged as a meal.
 - Parts join by themselves overnight, never in the middle of a day.
 - Places where a waiting part gets its first entry stay (`AreaGate WayIn`, `FeatureAreaChoice.Offers`):
-  scanning or photographing a dish, noting paid prices, the week's budget.
+  scanning or photographing a dish, noting paid prices, the week's budget,
+  the score on a person.
 - What joined today by itself is marked where it lives, that day only and without a sentence: the
   diary row carries the "New" badge, the week tab a dot.
 - Beside "Show everything" five symbols show how far the household is: coloured = joined,

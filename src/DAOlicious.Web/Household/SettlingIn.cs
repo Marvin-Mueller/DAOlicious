@@ -64,7 +64,8 @@ public sealed record SettlingTraces(int Dishes, IReadOnlyCollection<SettlingPart
 /// <param name="Part">Name of the <see cref="SettlingPart"/>; unknown names are ignored.</param>
 /// <param name="On">The first day it shows.</param>
 /// <param name="ByItself">True when the app brought it, false when the household used it or asked for it.</param>
-public sealed record JoinedPart(string Part, DateOnly On, bool ByItself = false);
+/// <param name="Asked">True when the household moved its switch.</param>
+public sealed record JoinedPart(string Part, DateOnly On, bool ByItself = false, bool Asked = false);
 
 /// <summary>
 /// A household that is still settling in: since when, and what joins when. Pure rules; kept with
@@ -92,10 +93,10 @@ public sealed record SettlingIn(DateOnly Since, IReadOnlyList<JoinedPart> Joined
         Joined.LastOrDefault(j => j.ByItself && j.On == day) is { } joined && Enum.TryParse<SettlingPart>(joined.Part, out var part) ? part : null;
 
     /// <summary>With these parts there from today on, because the household uses or wants them; those already there keep their day.</summary>
-    public SettlingIn With(IEnumerable<SettlingPart> parts, DateOnly today)
+    public SettlingIn With(IEnumerable<SettlingPart> parts, DateOnly today, bool asked = false)
     {
         var shown = AsOf(today);
-        var added = parts.Distinct().Where(shown.Waits).Select(p => new JoinedPart(p.ToString(), today)).ToList();
+        var added = parts.Distinct().Where(shown.Waits).Select(p => new JoinedPart(p.ToString(), today, Asked: asked)).ToList();
         return added.Count == 0
             ? this
             : this with { Joined = [.. Joined.Where(j => added.TrueForAll(a => a.Part != j.Part)), .. added] };

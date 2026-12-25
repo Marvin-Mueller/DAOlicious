@@ -39,9 +39,9 @@
         <noscript><button type="submit" class="btn btn--primary">@T["Common.Save"]</button></noscript>
     </form>
     <p class="hint">@T["Area.Core"]</p>
-    @if (_choice.Settling is { BringsMore: true } settling)
+    @if (_choice.Settling is { BringsMore: true })
     {
-        <ShowEverything Settling="settling" OnAreasPage />
+        <ShowEverything Choice="_choice" OnAreasPage />
     }
 </div>
 

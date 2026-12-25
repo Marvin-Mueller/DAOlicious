@@ -73,9 +73,9 @@
 
     <TodayIdea />
 
-    @if (_areas.Settling is { BringsMore: true } settling)
+    @if (_areas.Settling is { BringsMore: true })
     {
-        <ShowEverything Settling="settling" />
+        <ShowEverything Choice="_areas" />
     }
 </div>
 

@@ -1,7 +1,7 @@
 @using DAOlicious.Web.Household
 
 @* Ends settling in with one tap (ADR 0099): every part of the app shows from now on. The symbols
-   show how far the household is: coloured = joined, pale = still to come. On the start page they
+   show how far the household is: coloured = joined, pale = still to come; what it switched off is left out. On the start page they
    lead to the areas, where each has its name and switch. *@
 <form method="post" action="@FeatureAreaEndpoints.AllPath" data-enhance class="show-everything" data-testid="show-everything">
     <AntiforgeryToken />
@@ -27,22 +27,27 @@
         (SettlingPart.Pantry, "home", "Pantry.Title"),
     ];
 
-    /// <summary>What has joined and what waits.</summary>
-    [Parameter, EditorRequired] public SettlingIn Settling { get; set; } = null!;
+    /// <summary>The household's areas while it settles in: what has joined, what waits, what is switched off.</summary>
+    [Parameter, EditorRequired] public FeatureAreaChoice Choice { get; set; } = null!;
 
     /// <summary>True on the areas page itself: the tap leads back there and the symbols lead nowhere.</summary>
     [Parameter] public bool OnAreasPage { get; set; }
 
-    private string Said => Names(waits: false) is { Length: > 0 } joined
-        ? $"{T["Settling.In", joined]} {T["Settling.Next", Names(waits: true)]}"
-        : T["Settling.Next", Names(waits: true)];
+    private IEnumerable<(SettlingPart Part, string Icon, string Name)> Kept => Parts.Where(p =>
+        SettlingRule.All.First(r => r.Part == p.Part).Area is not { } area || !Choice.SwitchedOff(area));
 
-    /// <summary>Never empty for what waits: the block shows only while something is still to join.</summary>
+    /// <summary>"At home" has no switch, so at least one of the two is never empty.</summary>
+    private string Said => string.Join(" ", new[]
+    {
+        Names(waits: false) is { Length: > 0 } joined ? T["Settling.In", joined].ToString() : null,
+        Names(waits: true) is { Length: > 0 } next ? T["Settling.Next", next].ToString() : null,
+    }.OfType<string>());
+
     private string Names(bool waits) =>
-        string.Join(", ", Parts.Where(p => Settling.Waits(p.Part) == waits).Select(p => T[p.Name].ToString()));
+        string.Join(", ", Kept.Where(p => Choice.Shows(p.Part) != waits).Select(p => T[p.Name].ToString()));
 
-    private RenderFragment Symbols => @<text>@foreach (var (part, icon, _) in Parts)
+    private RenderFragment Symbols => @<text>@foreach (var (part, icon, _) in Kept)
         {
-            <span class="show-everything__part @(Settling.Waits(part) ? null : "show-everything__part--in")"><Icon Name="@icon" /></span>
+            <span class="show-everything__part @(Choice.Shows(part) ? "show-everything__part--in" : null)"><Icon Name="@icon" /></span>
         }</text>;
 }

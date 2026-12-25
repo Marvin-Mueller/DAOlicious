@@ -54,7 +54,7 @@ public sealed partial class FeatureAreaStore(HouseholdFolder household)
             var before = Current();
             var today = Today();
             var settling = before.Settling?.With(
-                SettlingRule.All.Where(r => r.Area is { } area && choice.IsOn(area)).Select(r => r.Part), today);
+                SettlingRule.All.Where(r => r.Area is { } area && choice.IsOn(area)).Select(r => r.Part), today, asked: true);
             var off = choice.Off.Where(name =>
                 !(Enum.TryParse<FeatureArea>(name, out var area) && OnlyNotYet(area, waited, settling?.AsOf(today)))
                 || before.Off.Contains(name));
@@ -64,12 +64,12 @@ public sealed partial class FeatureAreaStore(HouseholdFolder household)
 
     /// <summary>
     /// Whether an open switch says "not yet" instead of "off": the area still waits, or it waited when
-    /// the form was made and the app brought it since. One the household switched on itself can be switched off.
+    /// the form was made and joined since. One whose switch the household moved can be switched off.
     /// </summary>
     private static bool OnlyNotYet(FeatureArea area, IReadOnlyCollection<FeatureArea>? waited, SettlingIn? settling) =>
         settling?.Waits(area) == true
         || (waited?.Contains(area) == true
-            && settling?.Joined.Any(j => !j.ByItself && j.Part == SettlingRule.Of(area)?.Part.ToString()) != true);
+            && settling?.Joined.Any(j => j.Asked && j.Part == SettlingRule.Of(area)?.Part.ToString()) != true);
 
     /// <summary>
     /// Starts settling in for a household that has just been created (<see cref="HouseholdSettling.Begin"/>).

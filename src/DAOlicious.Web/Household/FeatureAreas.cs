@@ -54,7 +54,8 @@ public sealed record FeatureAreaChoice(IReadOnlyList<string> Off, bool Chosen = 
     /// <summary>The area's own switch, whatever the area it needs says.</summary>
     public bool IsOn(FeatureArea area) => !SwitchedOff(area) && Settling?.Waits(area) != true;
 
-    private bool SwitchedOff(FeatureArea area) => Off.Contains(area.ToString(), StringComparer.Ordinal);
+    /// <summary>The household switched it off, which is not the same as still waiting.</summary>
+    public bool SwitchedOff(FeatureArea area) => Off.Contains(area.ToString(), StringComparer.Ordinal);
 
     /// <summary>
     /// True when the area shows or only waits. For a way into an area that is used on purpose, e.g.

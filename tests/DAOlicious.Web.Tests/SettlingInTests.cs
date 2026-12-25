@@ -1,5 +1,6 @@
 using DAOlicious.Data;
 using DAOlicious.Domain;
+using DAOlicious.Web.Diary;
 using DAOlicious.Web.Household;
 using DAOlicious.Web.News;
 using DAOlicious.Web.Operations;
@@ -203,6 +204,19 @@ public sealed class SettlingInTests : IDisposable
 
         Assert.False(Home().Areas.Shows(FeatureArea.Diary));
         Assert.Equal(["Diary"], Home().Areas.Get().Off);
+    }
+
+    [Fact]
+    public void AStaleForm_DoesNotSwitchOff_WhatJoinedThroughItsFirstEntry()
+    {
+        var home = Home();
+        Assert.True(home.Diary.Add(new DiaryEntry("", home.People.GetAll()[0].Id, _clock.Now, DiaryKind.NoComplaints), _clock.Now));
+
+        // Another phone wrote the first entry while this form was open; here somebody ends eating out.
+        Home().Areas.Save(FeatureAreaChoice.With([FeatureArea.Shopping]), [FeatureArea.Diary, FeatureArea.WeekPlan]);
+
+        Assert.True(Home().Areas.Shows(FeatureArea.Diary));
+        Assert.Equal(["EatingOut"], Home().Areas.Get().Off);
     }
 
     [Fact]
