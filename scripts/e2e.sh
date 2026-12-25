@@ -55,7 +55,7 @@ db = write_db.connect(sys.argv[1])
 flags, version = db.execute(
     "SELECT flags_json, flags_version FROM recipes WHERE id = \x27green-haehnchen-reis\x27").fetchone()
 for number, title in enumerate(("Reispfanne vom Portal", "Kartoffelpfanne vom Portal"), 1):
-    discover_store.store(db, "Demoportal", {
+    discover_store.store(db, "Fooby", {
         "id": f"find-{number}", "source_url": f"https://portal.invalid/rezept/{number}", "title": title,
         "total_time_minutes": 25, "flags": json.loads(flags), "flags_version": version,
     }, date.today().isoformat())
