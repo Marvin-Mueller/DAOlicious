@@ -127,6 +127,7 @@ public static class AppRoutes
         new("/profile", AppRouteKind.Browser),
         new("/profile/person/{Id}", AppRouteKind.Browser),
         new("/profile/person/{Id}/foods", AppRouteKind.Browser),
+        new("/profile/words/{WordsId}", AppRouteKind.Browser),
         new("/profile/group/{Id}", AppRouteKind.Browser),
         new("/profile/groups", AppRouteKind.Browser),
         new("/profile/households", AppRouteKind.Browser),

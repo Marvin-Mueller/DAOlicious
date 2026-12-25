@@ -27,6 +27,7 @@ about 14 days after it leaves the app.
 | 12 | **Usage counters** | how often a page or action is used per month, no person, household or recipe | none | 13 months (`UsageCounters.MonthsKept`) |
 | 13 | **Markets map** | the visible map area | Overpass servers (OpenStreetMap data); the browser loads tiles from OpenStreetMap | not stored by the app |
 | 14 | **List opens in the shop** (per device: after a yes to the app's question, or where the location was already allowed for the app; off again in the settings) | the location, compared with the saved markets on the phone only; the server gets the market, like one chosen by hand | none | the location is not stored |
+| 15 | **A person in own words**, allergy card | what somebody wrote about a person's intolerances, a photo or PDF of an allergy card (health data; the card usually shows the name) | Anthropic (USA): the photo, and only those sentences the app could not read and somebody chose to send | photo deleted once read; words deleted when the person is saved, else after 24 hours (`DraftStore.PersonLifetime`) |
 
 ## Technical and organisational measures
 
@@ -35,6 +36,7 @@ about 14 days after it leaves the app.
 - TLS everywhere, HSTS one year, strict CSP and the security headers of `SecurityHeaders`;
   a weekly ZAP scan (`zap.yml`) and CodeQL.
 - Runtime makes no LLM calls (CLAUDE.md); LLM calls run in the ingest with recipe content
-  and, for a drafted recipe, the restrictions it has to keep to. The prompts never carry a profile.
+  and, for a drafted recipe, the restrictions it has to keep to. The prompts never carry a stored
+  profile; what a person does not tolerate goes only from an allergy card or sentences somebody sends (row 15).
 - Data portability: "Download everything" (`DataExport`) and restore (`DataRestore`).
 - Exactly one machine and a capped number of households and accounts (`CapacityCheck`).

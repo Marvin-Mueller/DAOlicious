@@ -29,6 +29,10 @@
 {
     <Notice Kind="info">@T["People.Welcome"]</Notice>
 }
+@if (WordsProblem == DAOlicious.Web.Profiles.Words.PersonWordsEndpoints.OpenProblem && _person is not null)
+{
+    <Notice Kind="warn">@T["People.Words.Saved.Open"]</Notice>
+}
 @if (Linked)
 {
     <Notice Kind="success" Toast>@T["Common.Saved"]</Notice>
@@ -49,6 +53,10 @@ else
     @if (_person is not null)
     {
         <PersonCommonCauses Person="_person" Causes="_causes" />
+    }
+    @if (Asks)
+    {
+        <PersonWordsForm PersonId="@_person?.Id" ForToday="@ForToday" ReturnUrl="@BackLink" Problem="@WordsProblem" />
     }
     @* A new photo re-renders the page: the form keeps what was typed until its saved values change. *@
     <form method="post" data-enhance action="/profile/save" class="person-form" data-live-hold data-permanent="@_formKey">
@@ -166,6 +174,9 @@ else
 
     /// <summary>What went wrong with the photo just chosen.</summary>
     [SupplyParameterFromQuery(Name = PersonPhotoEndpoints.ProblemKey)] private string? PhotoProblem { get; set; }
+
+    /// <summary>What went wrong with the words about the person, or that some were not understood.</summary>
+    [SupplyParameterFromQuery(Name = DAOlicious.Web.Profiles.Words.PersonWordsEndpoints.ProblemParam)] private string? WordsProblem { get; set; }
 
     private IReadOnlyList<CommonCause> _causes = [];
 

@@ -1,0 +1,241 @@
+@page "/profile/words/{WordsId}"
+@using DAOlicious.Data
+@using DAOlicious.Web.Import
+@using DAOlicious.Web.Profiles.Words
+@using DAOlicious.Web.Recipes
+@inject DraftStore Drafts
+@inject IImportJobScheduler Jobs
+@inject DraftReading Reading
+@inject IRecipeQuery Recipes
+
+@* What the app understood about a person (docs/features/person-in-own-words.md): one switch per setting
+   with the words it comes from. Nothing counts before "save", and what was not understood is listed. *@
+<HeadContent><link rel="stylesheet" href="@Assets["css/pages/person-words.css"]" /></HeadContent>
+<PageTitle>@T["Page.Title", Title]</PageTitle>
+
+<div class="narrow">
+<a href="@_start" class="back-link"><Icon Name="chevron-left" />@(_words?.PersonId is null ? T["People.Add"] : _words.Name)</a>
+<header class="page-header">
+    <h1 class="page-title">@Title</h1>
+    @if (!_running && _reading.Proposals.Count > 0)
+    {
+        <p class="page-subtitle">@T["People.Words.Subtitle"]</p>
+    }
+</header>
+
+@if (_words is null)
+{
+    <a href="@_start" class="btn btn--primary btn--block">@T["People.Add"]</a>
+}
+else if (_running)
+{
+    <div aria-live="polite" data-autorefresh="2000">
+        <LoadingShape Shape="rows" />
+        <p class="visually-hidden">@T["People.Words.Reading"]</p>
+    </div>
+}
+else
+{
+    @if (_failed is not null)
+    {
+        <Notice Kind="error">@_failed</Notice>
+    }
+    @if (Problem is not null)
+    {
+        <Notice Kind="error">@ProblemOf(T, Problem)</Notice>
+    }
+    @if (_reading is { Proposals.Count: 0, Open.Count: 0 })
+    {
+        <a href="@_start" class="btn btn--secondary btn--block">@T["People.Words.Back"]</a>
+    }
+    else
+    {
+        <form method="post" action="@PersonWordsEndpoints.PageHref(WordsId)" data-enhance data-busy-timeout="90000" class="form">
+            <AntiforgeryToken />
+            @if (_reading.Proposals.Count > 0)
+            {
+                @* First, so Enter in the name neither saves nor sends anything. *@
+                <button type="submit" name="@PersonWordsEndpoints.StepField" value="@PersonWordsEndpoints.KeepStep" class="visually-hidden" tabindex="-1" aria-hidden="true">@T["People.Words.Next"]</button>
+                <div class="field">
+                    <label for="name" class="field__label">@T["Common.Name"]</label>
+                    <input id="name" name="name" value="@_words.Name" maxlength="40" required class="input" placeholder="@T["People.Placeholder"]" autocomplete="off" />
+                </div>
+                <div class="group__set" data-testid="person-words-proposals">
+                    @foreach (var p in _reading.Proposals)
+                    {
+                        <label class="toggle toggle--master" data-just-read="@(_new.Contains(p.Key) ? "" : null)">
+                            <span class="toggle__text">
+                                <span>@PersonChoice.Name(T, p.Key)</span>
+                                @if (Source(p) is { } source)
+                                {
+                                    <span class="toggle__hint">@source</span>
+                                }
+                                @if (p.Why is { } why && _reading.Proposals.First(f => f.Why == why) == p)
+                                {
+                                    <span class="toggle__hint">@T.Text(why)</span>
+                                }
+                                @if (p.Check)
+                                {
+                                    <span class="person-words__check"><Icon Name="info" />@T["People.Words.Check"]</span>
+                                }
+                            </span>
+                            <input type="checkbox" role="switch" class="switch" name="@PersonWordsEndpoints.PickField" value="@p.Key" checked="@IsOn(p)" />
+                        </label>
+                    }
+                </div>
+                @foreach (var p in _reading.Proposals)
+                {
+                    <input type="hidden" name="@PersonWordsEndpoints.ShownField" value="@p.Key" />
+                }
+            }
+            else
+            {
+                <input type="hidden" name="name" value="@_words.Name" />
+            }
+            @if (_unread.Count > 0)
+            {
+                <section class="person-words__open" aria-label="@T["People.Words.Open"]">
+                    @if (Title != T["People.Words.Open"])
+                    {
+                        <h2>@T["People.Words.Open"]</h2>
+                    }
+                    @Listed(_unread)
+                    @if (Reading.Enabled)
+                    {
+                        <button type="submit" name="@PersonWordsEndpoints.StepField" value="@PersonWordsEndpoints.ReadStep" formnovalidate class="btn btn--secondary btn--block" aria-describedby="person-words-ask">@T["People.Words.Ask"]</button>
+                        <p class="hint" id="person-words-ask">@T["People.Words.Ask.Hint"]</p>
+                    }
+                    else if (_left.Count == 0)
+                    {
+                        <p class="hint">@T["People.Words.Left.Hint"]</p>
+                    }
+                </section>
+            }
+            @if (_left.Count > 0)
+            {
+                <section class="person-words__open" aria-label="@T["People.Words.Left"]">
+                    @if (Title != T["People.Words.Left"])
+                    {
+                        <h2>@T["People.Words.Left"]</h2>
+                    }
+                    @Listed(_left)
+                    <p class="hint">@T["People.Words.Left.Hint"]</p>
+                </section>
+            }
+            <div class="actions">
+                @if (_reading.Proposals.Count > 0)
+                {
+                    <button type="submit" class="btn btn--primary btn--block">@(_words.PersonId is null ? T["People.Add"] : T["Common.Save"])</button>
+                }
+                else
+                {
+                    <a href="@_start" class="btn btn--quiet btn--block">@T["People.Words.Back"]</a>
+                }
+            </div>
+        </form>
+    }
+}
+</div>
+
+@code {
+    private static RenderFragment Listed(IReadOnlyList<string> parts) =>
+        @<ul class="list">
+            @foreach (var part in parts)
+            {
+                <li class="row row--compact"><span class="row__body">@part</span></li>
+            }
+        </ul>;
+
+    [Parameter] public string WordsId { get; set; } = "";
+
+    [SupplyParameterFromQuery(Name = PersonWordsEndpoints.JobParam)] private Guid? JobId { get; set; }
+
+    [SupplyParameterFromQuery(Name = PersonWordsEndpoints.ProblemParam)] private string? Problem { get; set; }
+
+    private PersonWords? _words;
+    private PersonReading _reading = new([], [], []);
+    private IReadOnlyList<string> _unread = [];
+    private IReadOnlyList<string> _left = [];
+    private HashSet<string> _new = [];
+    private bool _running;
+    private string? _failed;
+    private string _start = "";
+
+    /// <summary>What the page shows. It asks "is that right?" only when there is something to confirm.</summary>
+    private string Title => (_words, _running, _reading) switch
+    {
+        (null, _, _) => T["People.Words.Gone"],
+        (_, true, _) => T["People.Words.Reading"],
+        (_, _, { Proposals.Count: > 0 }) => T["People.Words.Title"],
+        (_, _, { Open.Count: > 0 }) => _unread.Count > 0 ? T["People.Words.Open"] : T["People.Words.Left"],
+        _ => T["People.Words.Nothing"],
+    };
+
+    protected override void OnParametersSet()
+    {
+        _words = Drafts.PersonOf(WordsId);
+        _start = PersonWordsEndpoints.StartHref(_words);
+        if (_words is null)
+        {
+            return;
+        }
+
+        var job = JobId is { } jobId ? Jobs.Find(jobId) : null;
+        _running = job is { IsFinished: false };
+        if (_running)
+        {
+            return;
+        }
+
+        var answer = Drafts.PersonAnswerOf(WordsId);
+        _failed = job switch
+        {
+            { Outcome: { IsSuccess: false, Message.Key: "Draft.Error.Off" } } => T["People.Words.Off"],
+            { Outcome.IsSuccess: false } => T["People.Words.Failed"],
+            // Also when the app started anew in between and forgot the job.
+            _ when JobId is not null && answer is null => T["People.Words.Failed"],
+            _ => null,
+        };
+        var reader = new PersonReader(T, Recipes.IngredientNames());
+        _reading = PersonReview.Of(reader, _words.Text, answer);
+        _unread = PersonReview.Unread(reader, _words.Text, answer);
+        // What nobody can place any more. A doubtful row says its statement itself, but not that its traces are missing.
+        _left = [.. _reading.Open.Except(_unread).Where(o => _reading.TracesLeft.Contains(o) || !_reading.Proposals.Any(p => p.Check && Source(p) == T["People.Words.Quote", o]))];
+        if (JobId is not null && answer is not null)
+        {
+            _new = [.. _reading.Proposals.Select(p => p.Key).Except(reader.Read(_words.Text).Proposals.Select(p => p.Key), StringComparer.OrdinalIgnoreCase)];
+        }
+    }
+
+    /// <summary>
+    /// The words a proposal comes from; null when they only repeat the name of the setting or its food.
+    /// A doubtful row shows the whole statement, else nobody could tell what the doubt is.
+    /// </summary>
+    private string? Source(PersonProposal proposal)
+    {
+        if (proposal.Quote.Length == 0)
+        {
+            return T["People.Words.NoQuote"];
+        }
+
+        var words = proposal is { Check: true, Why: null, Statement.Length: > 0 } ? proposal.Statement : proposal.Quote;
+        var key = PersonVocabulary.Key(words);
+        return key == PersonVocabulary.Key(PersonChoice.Name(T, proposal.Key) ?? "") || key == PersonVocabulary.Key(PersonChoice.FoodOf(proposal.Key) ?? "")
+            ? null
+            : T["People.Words.Quote", words];
+    }
+
+    private bool IsOn(PersonProposal proposal) => _words?.Off?.Contains(proposal.Key) != true;
+
+    /// <summary>What to do about a problem code.</summary>
+    internal static string ProblemOf(DAOlicious.Web.Localization.Texts texts, string code) => code switch
+    {
+        "none" => texts["People.Words.Problem.None"],
+        "many" => texts["People.Words.Problem.Many"],
+        "limit" => texts["People.Words.Problem.Limit"],
+        "large" => texts["People.Words.Problem.Large"],
+        "type" => texts["People.Words.Problem.Type"],
+        "long" => texts["People.Words.Problem.Long"],
+        _ => texts["People.Words.Problem.Empty"],
+    };
+}

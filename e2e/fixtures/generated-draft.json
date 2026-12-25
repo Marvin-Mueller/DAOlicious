@@ -50,5 +50,12 @@
   "lettering": "italic",
   "kind": "recipe",
   "sure": true,
-  "foods": []
+  "foods": [],
+  "lines": [],
+  "items": [
+    { "choice": "trait:Hazelnut", "food": "", "traces": false, "sure": true, "quote": "Haselnüsschen" }
+  ],
+  "left": [
+    "aber nur im Frühling"
+  ]
 }

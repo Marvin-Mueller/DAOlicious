@@ -56,13 +56,19 @@ public sealed partial class DraftStore(string root, TimeProvider time)
 
     /// <summary>Creates a draft folder from the inputs and returns its id.</summary>
     public async Task<string> CreateAsync(
-        IReadOnlyList<DraftFile> files, string? text, string? url, CancellationToken ct)
+        IReadOnlyList<DraftFile> files, string? text, string? url, CancellationToken ct, string? kind = null)
     {
         ArgumentNullException.ThrowIfNull(files);
         RemoveExpired();
 
         var id = Guid.NewGuid().ToString("N");
         var dir = Directory.CreateDirectory(FolderOf(id)).FullName;
+        if (kind is not null)
+        {
+            // First: the kind decides how long the folder is kept, also when an upload breaks off.
+            await File.WriteAllTextAsync(Path.Combine(dir, "kind.txt"), kind, ct).ConfigureAwait(false);
+        }
+
         if (files.Count > 0)
         {
             var input = Directory.CreateDirectory(Path.Combine(dir, "input")).FullName;
@@ -280,7 +286,7 @@ public sealed partial class DraftStore(string root, TimeProvider time)
         }
     }
 
-    /// <summary>Deletes drafts past <see cref="Lifetime"/> and scanned photos past <see cref="ScanLifetime"/>.</summary>
+    /// <summary>Deletes drafts past <see cref="Lifetime"/>, scanned photos past <see cref="ScanLifetime"/> and words about a person past <see cref="PersonLifetime"/>.</summary>
     public void RemoveExpired()
     {
         if (!Directory.Exists(Root))
@@ -292,7 +298,7 @@ public sealed partial class DraftStore(string root, TimeProvider time)
         foreach (var dir in Directory.EnumerateDirectories(Root))
         {
             var id = Path.GetFileName(dir);
-            if (IsValidId(id) && Directory.GetLastWriteTimeUtc(dir) < now - (ReadLine(id, "kind.txt") == ScanMark ? ScanLifetime : Lifetime))
+            if (IsValidId(id) && Directory.GetLastWriteTimeUtc(dir) < now - LifetimeOf(ReadLine(id, "kind.txt")))
             {
                 try
                 {
@@ -305,6 +311,13 @@ public sealed partial class DraftStore(string root, TimeProvider time)
             }
         }
     }
+
+    private static TimeSpan LifetimeOf(string? kind) => kind switch
+    {
+        ScanMark => ScanLifetime,
+        PersonKind => PersonLifetime,
+        _ => Lifetime,
+    };
 
     /// <summary>True for the file types the ingest can read (photos and PDFs).</summary>
     public static bool IsSupported(DraftFile file) =>
