@@ -1,26 +1,52 @@
-@* The market chosen for this trip, on top of the shopping list: status, own-brand lines,
-   the household's notes, the route and the walking order, so the list reads as "what to get here". *@
+@using DAOlicious.Web.Shopping
+@* The market chosen for this trip, one slim line on top of the shopping list: badge, name, "+1" for
+   further stops, and the swap button for another market. A tap on the name unfolds the rest:
+   address, hours, notes, the ways to act on it, the next stops and the route. *@
 <section class="trip-market" aria-labelledby="trip-market-heading">
-    <h2 id="trip-market-heading" class="trip-market__title"><Icon Name="bag" />@T["Shopping.Trip.Here"]</h2>
-    <MarketRow Market="Market" IsFavourite="true" ShowHints="@ShowHints" Notes="@Notes" Back="@ShoppingEndpoints.PagePath">
-        <Actions>
+    <h2 id="trip-market-heading" class="visually-hidden">@T["Shopping.Trip.Here"]</h2>
+    <details class="fold trip-market__fold" data-keep-open="trip-market">
+        <summary class="fold__summary market-line" data-tour="shop-stops">
+            <MarketLine Market="Market" Household="Household" />
+            @if (Next.Count > 0)
+            {
+                <span class="market-line__more">+@Next.Count.ToString(T.Language.Culture)</span>
+            }
+            <Icon Name="chevron-down" Class="fold__chevron" />
+        </summary>
+        <div class="trip-market__facts">
+            @if (MarketChains.ShortName(Market, Household) != Market.Name)
+            {
+                <span class="market__name">@Market.Name</span>
+            }
+            <MarketFacts Market="Market" ShowHints="ShowHints" Notes="Notes" />
+        </div>
+        <div class="trip-actions">
+            <a class="trip-action" href="@MarketRow.RouteUrl(Market)" target="_blank" rel="noopener noreferrer"
+               aria-label="@T["Markets.RouteLabel", Market.Name]"><Icon Name="signpost" />@T["Markets.Route"]</a>
+            <button type="button" class="trip-action" popovertarget="@WalkOrderSheet.SheetId" aria-haspopup="dialog"
+                    aria-label="@T["Shopping.Walk.OpenLabel", Market.Name]"><Icon Name="sort" />@T["Shopping.Walk.Open"]</button>
             <form method="post" data-enhance action="@ShoppingEndpoints.TripPath">
                 <AntiforgeryToken />
                 <input type="hidden" name="id" value="@Market.Id" />
-                <button type="submit" class="btn btn--quiet btn--sm market__trip">@T["Shopping.Trip.End"]</button>
+                <button type="submit" class="trip-action"><Icon Name="x" />@T["Shopping.Trip.End"]</button>
             </form>
-            <button type="button" class="btn btn--quiet btn--sm" popovertarget="@TripMarkets.SheetId" aria-haspopup="dialog">@T["Shopping.Trip.Other"]</button>
-            <WalkOrderSheet Market="Market" Order="WalkOrder" />
-        </Actions>
-    </MarketRow>
-    <TripNextStops Stops="Next" Open="Open" />
-    <TripRouteBar Stops="@([Market, .. Next])" Sections="Sections" />
-    <InStoreOffer />
+        </div>
+        <InStoreSwitch />
+        <TripNextStops Stops="Next" Open="Open" />
+        <TripRouteBar Stops="@([Market, .. Next])" Sections="Sections" />
+    </details>
+    <button type="button" class="icon-btn trip-market__swap" popovertarget="@TripMarkets.SheetId" aria-haspopup="dialog"
+            aria-label="@T["Shopping.Trip.Other"]" title="@T["Shopping.Trip.Other"]"><Icon Name="swap" /></button>
+    @* Outside the fold: a closed fold would take its open sheet with it. *@
+    <WalkOrderSheet Market="Market" Order="WalkOrder" />
 </section>
 
 @code {
     /// <summary>The market chosen for this trip.</summary>
     [Parameter, EditorRequired] public Market Market { get; set; } = default!;
+
+    /// <summary>The household's markets, for the name on the line.</summary>
+    [Parameter] public IReadOnlyList<Market> Household { get; set; } = [];
 
     /// <summary>The household's notes on it, oldest first.</summary>
     [Parameter] public IReadOnlyList<MarketNote> Notes { get; set; } = [];

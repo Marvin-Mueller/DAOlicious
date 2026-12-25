@@ -8,8 +8,8 @@ shopping list appears at once, with that market chosen for the trip, so in its w
 ## Where it lives
 - `js/in-store.js` decides on the phone. `/shopping/places` gives it the open lines and the places of
   the saved markets, `/shopping/arrived` takes the market it is at (`ShoppingArrivalEndpoints`).
-- Switched on per device: a button on the trip card (`InStoreOffer`), shown once a market has been
-  chosen by hand; on and off in Settings → App → Permissions. The tap is where the system asks for the
+- Switched on per device: a switch on the unfolded trip card (`InStoreSwitch`) and the same one in
+  Settings → App → Permissions. The tap is where the system asks for the
   location, never the first start.
 
 ## Rules
@@ -35,7 +35,8 @@ shopping list appears at once, with that market chosen for the trip, so in its w
 From WebKit's bug tracker (275479, 293089, 275950) and user reports, not measured by us:
 - Safari does not keep "Allow" for good: after two answers it stays quiet for about a day, then asks
   again. The lasting answer is Settings → Apps → Safari → Location → Allow, for all websites.
-  The app says so after switching on.
+  The trip card says so in one line, on an iPhone and only after a refusal at the start: a
+  question answered with yes looks to the app like no question.
 - The Permissions API reports "prompt" at every start, allowed or not, so the app cannot know
   beforehand whether the question will show. That is why nobody is asked who has not switched it on, and
   why a refusal switches it off.

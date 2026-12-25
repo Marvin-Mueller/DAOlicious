@@ -36,12 +36,9 @@
 
 /* The first market as a card above the list while no trip is chosen (prototype): a tap opens "Wo kaufst du ein?". */
 .shop-market-card {
-    display: flex;
-    align-items: center;
-    gap: var(--space-3);
     width: 100%;
     margin-top: var(--space-3);
-    padding: var(--space-3) var(--space-4);
+    padding: 0 var(--space-3);
     border: 0;
     border-radius: var(--radius-card);
     background: var(--color-surface-2);
@@ -51,20 +48,7 @@
     cursor: pointer;
 }
 
-.shop-market-card__pin {
-    display: grid;
-    place-items: center;
-    flex: none;
-    width: 2.5rem;
-    height: 2.5rem;
-    border-radius: var(--radius-pill);
-    background: var(--color-accent-soft);
-    color: var(--color-accent);
-}
-
-.shop-market-card__body { display: grid; flex: 1; min-width: 0; }
-.shop-market-card__name { font-weight: var(--weight-strong); }
-.shop-market-card__meta { color: var(--color-text-2); font: var(--type-footnote); }
+.shop-market-card .icon { flex: none; margin-left: auto; color: var(--color-text-2); }
 
 /* The count line with "Gemeinsam einkaufen" at its end (prototype); a running split takes the full row below. */
 .shop-count-row {

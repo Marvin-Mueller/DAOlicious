@@ -16,7 +16,7 @@ public sealed partial class MarketEndpointsTests
         var html = await PageAsync("/shopping");
         Assert.Contains("Du kaufst hier ein", html, StringComparison.Ordinal);
         Assert.Contains("Migros Limmatplatz", html, StringComparison.Ordinal);
-        Assert.Contains("Nicht mehr hier", html, StringComparison.Ordinal);
+        Assert.Contains("Nicht hier", html, StringComparison.Ordinal);
         Assert.Contains("Coop City", html, StringComparison.Ordinal);
 
         _ = await PostAsync(Shopping.ShoppingEndpoints.TripPath, new() { ["id"] = "node/1" });
@@ -58,5 +58,39 @@ public sealed partial class MarketEndpointsTests
 
         Assert.Null(_list.TripMarketId());
         Assert.Empty(_markets.FavouriteIds());
+    }
+
+    [Theory]
+    [InlineData("migros", "Migros Limmatplatz", "coop", "Migros")]
+    [InlineData("migros", "Migros Limmatplatz", "migros", "Migros Limmatplatz")] // two of a chain: only the full name tells them apart
+    [InlineData("demo", "Quartiermarkt", "coop", "Quartiermarkt")]
+    [InlineData("", "Hofladen", "", "Hofladen")]
+    public void TheMarketLine_SaysWhatPeopleCallTheMarket(string chain, string name, string otherChain, string expected)
+    {
+        var market = new Shopping.Market("node/1", chain, name, "", "", 0, 0, null);
+        var other = market with { Id = "node/2", Chain = otherChain, Name = "Other" };
+
+        Assert.Equal(expected, Shopping.MarketChains.ShortName(market, [market, other]));
+    }
+
+    [Fact]
+    public async Task AClosedMarket_SaysSoOnItsBadge_AndAnOpenOneSaysNothing()
+    {
+        await File.WriteAllTextAsync(_markets.MarketsPath, MarketWith("""[{"day":0,"from":"00:00","to":"24:00"},{"day":1,"from":"00:00","to":"24:00"},{"day":2,"from":"00:00","to":"24:00"},{"day":3,"from":"00:00","to":"24:00"},{"day":4,"from":"00:00","to":"24:00"},{"day":5,"from":"00:00","to":"24:00"},{"day":6,"from":"00:00","to":"24:00"}]"""));
+        _markets.ToggleFavourite("node/1");
+        Assert.DoesNotContain("market-badge__closed", await PageAsync("/shopping"), StringComparison.Ordinal);
+
+        _markets.ToggleFavourite("node/1");
+        await File.WriteAllTextAsync(_markets.MarketsPath, MarketWith("[]"));
+        _markets.ToggleFavourite("node/1");
+        Assert.Contains("market-badge__closed", await PageAsync("/shopping"), StringComparison.Ordinal);
+    }
+
+    private static string MarketWith(string hours)
+    {
+        return $$"""
+            {"loadedAt":"2026-12-07T08:00:00+00:00","radiusM":1500,"origin":"location","markets":[
+              {"id":"node/1","chain":"migros","name":"Migros Limmatplatz","address":"","openingHours":"","hours":{{hours}},"hoursComplete":true,"lat":47.38,"lon":8.53,"distanceM":100}]}
+            """;
     }
 }

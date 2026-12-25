@@ -4,13 +4,40 @@
 .market__trip { min-height: var(--tap-min); }
 
 .trip-market {
+    position: relative;
     margin: var(--space-3) 0;
-    padding: var(--space-2) var(--space-3);
+    padding-inline: var(--space-3);
     border-radius: var(--radius-card);
     background: var(--color-accent-soft);
 }
-/* Shared with the Today card on the recipe list (today-card.css). */
-.trip-market__title,
+/* The swap button lies over the end of the line: a button cannot sit inside a summary. */
+.trip-market__fold > .fold__summary { margin-right: var(--tap-min); }
+.trip-market__swap { position: absolute; top: 0; right: var(--space-1); background: none; color: var(--color-accent); }
+.trip-market__fold[open] { padding-bottom: var(--space-1); }
+.trip-market__facts { display: flex; flex-direction: column; gap: var(--space-1); }
+
+/* What can be done at this market: symbol above a short word, side by side. */
+.trip-actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-2); margin-top: var(--space-3); }
+.trip-actions form { display: grid; }
+.trip-action {
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    gap: var(--space-1);
+    min-height: var(--tap-min);
+    padding: var(--space-2) var(--space-1);
+    border: 0;
+    border-radius: var(--radius-inner);
+    background: var(--color-surface);
+    color: var(--color-text);
+    font: var(--type-footnote);
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+}
+.trip-action:hover { background: var(--color-surface-2); }
+
+/* Title of the Today card on the recipe list (today-card.css). */
 .today-card__title {
     display: flex;
     align-items: center;
@@ -20,9 +47,7 @@
     font-weight: var(--weight-strong);
     color: var(--color-accent);
 }
-.trip-market__title svg,
 .today-card__title svg { width: 1rem; height: 1rem; flex: none; }
-.trip-market .market { padding-bottom: 0; }
 
 /* "Danach" on the trip card (TripNextStops, 48b): the next markets, numbered from 2. */
 .trip-stops { margin-top: var(--space-2); padding-top: var(--space-2); border-top: 1px solid var(--color-line); }
@@ -51,7 +76,3 @@
 .trip-route__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
 .trip-route__actions .btn { min-height: var(--tap-min); }
 .market-section__cost { white-space: nowrap; }
-
-/* "Open the list by itself in the shop" (InStoreOffer): the last thing on the trip card. */
-.in-store[hidden] { display: none; }
-.in-store__done > * { margin: var(--space-2) 0 0; }

@@ -1,5 +1,5 @@
 import { test as base, type Locator, type Page } from '@playwright/test';
-import { test, expect, expectNoHorizontalScroll, afterPost, savePerson, openItem, pickMarket, addOwnLine, addRecipeToList, tickLine } from './fixtures';
+import { test, expect, expectNoHorizontalScroll, afterPost, savePerson, openItem, pickMarket, addOwnLine, addRecipeToList, tickLine, unfoldTrip } from './fixtures';
 import { dragRow } from './drag-row';
 
 // "Our walking order" at the chosen market (scripts/e2e.sh seeds one made-up favourite):
@@ -37,6 +37,7 @@ base.afterEach(async ({ page }, info) => {
   await page.context().unrouteAll({ behavior: 'ignoreErrors' });
   await page.context().setOffline(false);
   await page.goto('/shopping');
+  if (await page.locator('.trip-market__fold').count() > 0) await unfoldTrip(page);
   const tap = async (target: Locator) => {
     if (await target.isVisible()) await afterPost(page, () => target.click({ timeout: 3000 })).catch(() => {});
   };
@@ -46,7 +47,7 @@ base.afterEach(async ({ page }, info) => {
     await tap(page.locator('#walk-order').getByRole('button', { name: 'Übliche Reihenfolge' }));
     await page.goto('/shopping');
   }
-  for (let i = 0; i < 3; i++) await tap(page.getByRole('button', { name: 'Nicht mehr hier' }).first());
+  for (let i = 0; i < 3; i++) await tap(page.getByRole('button', { name: 'Nicht hier' }).first());
 });
 
 test('Market sheet: a long list scrolls inside the sheet, its head stays reachable', async ({ page }, info) => {
@@ -151,7 +152,7 @@ test('Walking order: a department moves up and the list follows', async ({ page 
   await expect(rows.first()).toHaveAttribute('data-department', 'produce');
   await sheet.locator('button[popovertargetaction="hide"]').click();
   await expect(headings.last()).toHaveText('Weiteres');
-  await afterPost(page, () => page.getByRole('button', { name: 'Nicht mehr hier' }).click());
+  await afterPost(page, () => page.getByRole('button', { name: 'Nicht hier' }).click());
   await expect(open).toBeHidden();
   // Same market again: the market of the last trip leads the list and says so.
   await page.locator('.shop-market-card').click();
@@ -241,7 +242,7 @@ test('Walking order: the carried row stays under the finger, and waits for an an
 
   await afterPost(page, () => sheet.getByRole('button', { name: 'Übliche Reihenfolge' }).click());
   await sheet.locator('button[popovertargetaction="hide"]').click();
-  await afterPost(page, () => page.getByRole('button', { name: 'Nicht mehr hier' }).click());
+  await afterPost(page, () => page.getByRole('button', { name: 'Nicht hier' }).click());
 });
 
 // Without the fixtures' console check: the browser itself logs the request that fails here.
@@ -283,7 +284,7 @@ base('Walking order: a drop that cannot be saved goes back', async ({ page }, in
   await expect(page.locator('.notice--client')).toHaveCount(0, { timeout: 10_000 });
 
   await page.goto('/shopping');
-  await afterPost(page, () => page.getByRole('button', { name: 'Nicht mehr hier' }).click());
+  await afterPost(page, () => page.getByRole('button', { name: 'Nicht hier' }).click());
 });
 
 // Shopping together (docs/features/shopping-together.md): in the same file as the walking order, so the two
@@ -333,7 +334,7 @@ test('Shopping together: split by department, give one away, stop', async ({ pag
   // Stop, end the trip and remove Kim, so other tests see the plain list and household.
   await afterPost(page, () => together.getByRole('button', { name: 'Beenden' }).click());
   await expect(page.getByRole('button', { name: 'Gemeinsam einkaufen' })).toBeVisible();
-  await afterPost(page, () => page.getByRole('button', { name: 'Nicht mehr hier' }).click());
+  await afterPost(page, () => page.getByRole('button', { name: 'Nicht hier' }).click());
   await page.goto('/profile');
   await page.locator('#leute a.row', { hasText: 'Kim' }).click();
   await page.locator('form[action="/profile/delete"] button').click();
@@ -409,8 +410,8 @@ test('Several markets: a second stop, a line moved there (also offline), "Jetzt 
   await expect(page.locator('.shop-item__name', { hasText: own })).toBeVisible();
 
   // Clean up: end the trip stop by stop, tick the line off and remove the second favourite.
-  await afterPost(page, () => page.getByRole('button', { name: 'Nicht mehr hier' }).click());
-  await afterPost(page, () => page.getByRole('button', { name: 'Nicht mehr hier' }).click());
+  await afterPost(page, () => page.getByRole('button', { name: 'Nicht hier' }).click());
+  await afterPost(page, () => page.getByRole('button', { name: 'Nicht hier' }).click());
   await expect(stops).toBeHidden();
   await tickLine(page, own);
   await page.goto('/shopping/markets');
@@ -494,7 +495,8 @@ async function cleanUpMarketSplit(page: Page, second: string, person: string, li
   };
   await page.goto('/shopping');
   await tap(page.locator('.together').getByRole('button', { name: 'Beenden' }));
-  for (let i = 0; i < 3; i++) await tap(page.getByRole('button', { name: 'Nicht mehr hier' }).first());
+  if (await page.locator('.trip-market__fold').count() > 0) await unfoldTrip(page);
+  for (let i = 0; i < 3; i++) await tap(page.getByRole('button', { name: 'Nicht hier' }).first());
   for (const name of lines) await tap(page.locator('.shop-item', { hasText: name }).first());
   await page.goto('/shopping/markets');
   await tap(page.getByRole('button', { name: `${second} nicht mehr als Lieblingsmarkt` }).first());
@@ -552,8 +554,8 @@ test('Suggested market: free-from items go to the drugstore on the round', async
   await expect(page.locator('.shop-suggest')).toHaveCount(0);
 
   // Clean up: end the trip, tick the lines off and remove the second favourite.
-  await afterPost(page, () => page.getByRole('button', { name: 'Nicht mehr hier' }).click());
-  await afterPost(page, () => page.getByRole('button', { name: 'Nicht mehr hier' }).click());
+  await afterPost(page, () => page.getByRole('button', { name: 'Nicht hier' }).click());
+  await afterPost(page, () => page.getByRole('button', { name: 'Nicht hier' }).click());
   for (const name of lines) {
     await tickLine(page, name);
   }
@@ -611,7 +613,7 @@ test('Aisle: written down in the item sheet, kept on reopening, lines of one ais
     for (const name of lines) {
       await afterPost(page, () => page.locator('.shop-item', { hasText: name }).first().click()).catch(() => {});
     }
-    await afterPost(page, () => page.getByRole('button', { name: 'Nicht mehr hier' }).click()).catch(() => {});
+    await afterPost(page, () => page.getByRole('button', { name: 'Nicht hier' }).click()).catch(() => {});
   }
 });
 
@@ -668,6 +670,6 @@ test('Learnt walk: the sheet says it learnt from a trip, "Gelerntes vergessen" d
       const row = page.locator('.shop-item:not(.shop-item--done)', { hasText: name });
       if (await row.count()) await afterPost(page, () => row.first().click()).catch(() => {});
     }
-    await afterPost(page, () => page.getByRole('button', { name: 'Nicht mehr hier' }).click()).catch(() => {});
+    await afterPost(page, () => page.getByRole('button', { name: 'Nicht hier' }).click()).catch(() => {});
   }
 });

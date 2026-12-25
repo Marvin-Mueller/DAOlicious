@@ -53,7 +53,7 @@
 <ShopViewSwitch />
 @if (_trip is null && _markets.FirstOrDefault() is { } first)
 {
-    <ShopMarketCard Market="first" />
+    <ShopMarketCard Market="first" Household="_markets" />
 }
 @if (_lines.Count > 0)
 {
@@ -263,7 +263,7 @@ else
     {
         @if (_trip is not null)
         {
-            <TripMarketCard Market="_trip" Next="@([.. _tripMarkets.Skip(1)])" Sections="_sections" Notes="@(_marketNotes.GetValueOrDefault(_trip.Id) ?? [])" ShowHints="_hasSubstitutes" WalkOrder="_walkOrder" />
+            <TripMarketCard Market="_trip" Household="_markets" Next="@([.. _tripMarkets.Skip(1)])" Sections="_sections" Notes="@(_marketNotes.GetValueOrDefault(_trip.Id) ?? [])" ShowHints="_hasSubstitutes" WalkOrder="_walkOrder" />
             <ShopMarketSuggest Open="_open" Trip="_tripMarkets" Expanded="@(SuggestTaken == 1)" />
         }
     };

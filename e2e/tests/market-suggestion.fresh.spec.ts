@@ -1,4 +1,4 @@
-import { test, expect, expectNoHorizontalScroll, afterPost } from './fixtures';
+import { test, expect, expectNoHorizontalScroll, afterPost, unfoldTrip } from './fixtures';
 
 // Runs against the second household of scripts/e2e.sh, which starts without favourite
 // markets (project "handy-fresh"). With the Migros chips chosen on this device, the shopping
@@ -22,7 +22,8 @@ test('Market suggestion: without favourites the chosen chain is suggested and be
 
   // Shop at the first suggestion: the trip starts there and the hint is gone.
   await afterPost(page, () => section.getByRole('button', { name: new RegExp(`einkaufen \\(${market}\\)`) }).click());
-  await expect(page.getByRole('button', { name: 'Nicht mehr hier' })).toBeVisible();
+  await unfoldTrip(page);
+  await expect(page.getByRole('button', { name: 'Nicht hier' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Lieber woanders?' })).toBeVisible();
   await expect(page.getByText('Aus deinen Ketten in der Nähe.')).toHaveCount(0);
 
@@ -33,7 +34,7 @@ test('Market suggestion: without favourites the chosen chain is suggested and be
 
   // Back to the empty state: end the trip, then the market is no favourite any more.
   await page.goto('/shopping');
-  const end = page.getByRole('button', { name: 'Nicht mehr hier' });
+  const end = page.getByRole('button', { name: 'Nicht hier' });
   if (await end.count() > 0) {
     await afterPost(page, () => end.click());
   }

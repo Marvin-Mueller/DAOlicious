@@ -6,7 +6,7 @@
    to take it off the trip. *@
 @if (Stops.Count > 0)
 {
-    <div class="trip-stops" data-tour="shop-stops">
+    <div class="trip-stops">
         <h3 class="trip-stops__title">@T["Shopping.Trip.Next"]</h3>
         <ol class="trip-stops__list" aria-label="@T["Shopping.Trip.StopsLabel"]">
             @for (var i = 0; i < Stops.Count; i++)

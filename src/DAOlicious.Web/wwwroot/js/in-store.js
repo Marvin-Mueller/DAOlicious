@@ -6,11 +6,11 @@
 //    while. Never on a tap inside the app, a recipe, the cooking mode or a page opened by a link.
 //  - Whoever touches the screen before the position is there wants something else: it does nothing.
 //  - The position is compared here and goes nowhere; the server only hears the market.
-// Texts and switches come from Components/UI/InStoreOffer.razor and SettingsPermissionsSheet.razor.
+// The switches come from Components/UI/InStoreSwitch.razor and SettingsPermissionsSheet.razor.
 (() => {
     if (!window.Blazor || !navigator.geolocation) return;
 
-    const key = 'dao-in-store'; // { on, places, at: { id, time }, left: { market id: times } }
+    const key = 'dao-in-store'; // { on, refused, places, at: { id, time }, left: { market id: times } }
     const list = '/shopping';
     const tabs = ['/', '/recipes', '/week', list];
     const awayMs = 5 * 60 * 1000;
@@ -93,7 +93,7 @@
         let coords;
         try { coords = await position(); } catch (error) {
             // Refused: asking again at every start would be a nuisance.
-            if (error?.code === 1) { keep({ on: false }); show(); }
+            if (error?.code === 1) { keep({ on: false, refused: true }); show(); }
             return;
         }
         const market = marketAt(coords, known.markets, known.trip);
@@ -128,32 +128,25 @@
     const iphone = /iPhone|iPad/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
     const show = () => {
         const on = read().on === true;
-        document.querySelectorAll('[data-in-store-offer]').forEach(el => { el.hidden = on; });
+        document.querySelectorAll('[data-in-store]').forEach(el => { el.hidden = false; });
+        document.querySelectorAll('[data-in-store-iphone]').forEach(el => { el.hidden = !iphone || on || !read().refused; });
         document.querySelectorAll('[data-in-store-switch]').forEach(el => { el.checked = on; });
     };
     const switchOn = async el => {
         el.disabled = true;
         try {
             await position();
-            keep({ on: true, left: {} });
+            keep({ on: true, refused: false, left: {} });
             void places(); // kept for the first visit without a signal
         } catch (error) {
             // Allowed, but no position right now (a cellar): it counts as switched on.
-            if (error?.code === 1) window.dao.showError(el.dataset.error, el.dataset.errorHint, el.matches('input') ? null : el);
-            else keep({ on: true, left: {} });
+            if (error?.code === 1) window.dao.showError(el.dataset.error, el.dataset.errorHint);
+            else keep({ on: true, refused: false, left: {} });
         }
         el.disabled = false;
         show();
-        return read().on === true;
     };
 
-    document.addEventListener('click', async e => {
-        const offer = e.target instanceof Element ? e.target.closest('[data-in-store-offer]') : null;
-        if (!offer || !await switchOn(offer)) return;
-        const card = offer.parentElement;
-        card.querySelector('[data-in-store-text]').hidden = false;
-        card.querySelector('[data-in-store-iphone]').hidden = !iphone;
-    });
     document.addEventListener('change', e => {
         if (!(e.target instanceof Element) || !e.target.matches('[data-in-store-switch]')) return;
         if (e.target.checked) void switchOn(e.target);

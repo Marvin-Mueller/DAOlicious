@@ -1,0 +1,19 @@
+@using DAOlicious.Web.Shopping
+@inject AudienceResolver Audiences
+@* What a market says in one line: badge (marked while it is shut) and name. *@
+<MarketBadge Market="Market" Closed="_closed" />
+<span class="market-line__name">@MarketChains.ShortName(Market, Household)</span>
+
+@code {
+    /// <summary>The market.</summary>
+    [Parameter, EditorRequired] public Market Market { get; set; } = default!;
+
+    /// <summary>The household's markets: with two of a chain the line shows the full name.</summary>
+    [Parameter] public IReadOnlyList<Market> Household { get; set; } = [];
+
+    private bool _closed;
+
+    /// <inheritdoc />
+    protected override void OnParametersSet() =>
+        _closed = OpeningStatus.Of(Market.Hours, Market.HoursComplete, Audiences.LocalNow()).State is OpeningState.Opens or OpeningState.Closed;
+}

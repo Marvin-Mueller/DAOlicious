@@ -162,12 +162,20 @@ export async function openItem(page: Page, name: string): Promise<void> {
   await page.getByRole('button', { name: `${name}: Abteilung und Produkt` }).click();
 }
 
-/** Picks a market in the sheet behind the market card or, on a trip, behind "Lieber woanders?". */
+/** Unfolds the line of the trip's market (it stays unfolded for the browser session). */
+export async function unfoldTrip(page: Page): Promise<void> {
+  const fold = page.locator('.trip-market__fold');
+  if (await fold.getAttribute('open') === null) await fold.locator('summary').click();
+  await expect(fold).toHaveAttribute('open', '');
+}
+
+/** Picks a market in the sheet behind the market card or, on a trip, behind its swap button, and unfolds its line. */
 export async function pickMarket(page: Page, button: string | RegExp): Promise<void> {
   await page.locator('button[popovertarget="shop-markets"]').first().click();
   const sheet = page.locator('#shop-markets');
   await afterPost(page, () => sheet.getByRole('button', { name: button }).click());
   await expect(sheet).toBeHidden();
+  await unfoldTrip(page);
 }
 
 /**

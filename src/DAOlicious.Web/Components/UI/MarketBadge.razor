@@ -1,0 +1,21 @@
+@* A market at a glance: the first letter of its chain on the chain's colour (css/market-line.css). Our
+   own drawing on purpose, the chains' logos are not free to ship (docs/product/rejected.md).
+   While it is shut a small no-entry sign sits on its corner; open says nothing. *@
+<span class="market-badge @(Closed ? "market-badge--closed" : "")" data-chain="@Market.Chain">
+    <span class="market-badge__letter" aria-hidden="true">@Letter</span>
+    @if (Closed)
+    {
+        <span class="market-badge__closed" aria-hidden="true"></span>
+        <span class="visually-hidden">@T["Markets.Open.Closed"]</span>
+    }
+</span>
+
+@code {
+    /// <summary>The market.</summary>
+    [Parameter, EditorRequired] public Market Market { get; set; } = default!;
+
+    /// <summary>Whether it is known to be shut right now.</summary>
+    [Parameter] public bool Closed { get; set; }
+
+    private char Letter => Market.Name.Length > 0 ? char.ToUpperInvariant(Market.Name[0]) : '?';
+}

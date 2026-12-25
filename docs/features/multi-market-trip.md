@@ -21,8 +21,8 @@ one list, the trip card and the item sheet instead of adding a second shopping f
 3. **The trip is an ordered list of markets.** `shopping-trip.json` keeps its record and adds
    `next: ["id2", …]` after the current `marketId`; the old single-id format is read as a
    one-element list (no migration step). "Hier einkaufen" replaces the current market (later
-   stops stay, so the single-market trip behaves as before), "Auch hier" appends it. The first market is the **current** one: the trip card shows it exactly as
-   today (status, notes, own-brand lines, walking order, route); the next stops follow under
+   stops stay, so the single-market trip behaves as before), "Auch hier" appends it. The first market is the **current** one: the trip card shows it as one
+   line ("+1" for further stops) and, unfolded, with status, notes, own-brand lines, walking order and route; the next stops follow under
    "Danach", numbered, each with its status, open count, "Jetzt hier" (moves it first) and a
    way to take it off the trip.
 4. **One section per market, in trip order.** With two or more markets on the trip (or lines
