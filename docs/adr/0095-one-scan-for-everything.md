@@ -79,6 +79,15 @@ there. So one tap leads to a page with all three, the camera already running.
    drawn tables, cloths and tiles, and on drawn pages, blurred, tilted and dim: no such scene fired, printed and
    handwritten pages at reading distance did. Food, plates and the front of a package do not start it: without writing the phone cannot
    tell them from a table, so they keep the tap. A page that keeps the camera open cancels `dao:still` and takes the photo its own way.
+15. **The reader is up before the photo is, and says what it reads while it reads.** Measured live on a receipt
+   photo: 0.2 s upload, 2.5 s to start Python, 3 s for the model, and a scan started Python twice. Opening the
+   camera now starts one process (`WarmReader`, `warm_reader.py`) that sorts and reads one folder after the
+   other. It holds about 95 MB, so it ends after 45 s without a photo (15 s after one), when memory runs
+   low, and before any other ingest process starts; it is not started with less than 192 MB free, and
+   without it a job starts Python as before. The answer is streamed: the names in it go to `found.json`
+   (`found_so_far.py`), and the page shows them on the photo. They are words from the photo; only the finished answer is a result,
+   checked as before. A specially trained model or one on the phone would not have helped with the
+   start, the larger half of the wait that can be avoided.
 
 ## Consequences
 - The photo stays a day in the scan folder, for the correction. `DraftCleanup` then deletes it, at

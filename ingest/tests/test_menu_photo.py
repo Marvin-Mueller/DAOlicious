@@ -15,6 +15,7 @@ from PIL import Image
 
 from daolicious_ingest import menu_photo
 from daolicious_ingest.extract_draft import DraftError
+from daolicious_ingest.llm_fixture import streamed
 from daolicious_ingest.menu_photo import (
     DISH_TYPES,
     main,
@@ -56,7 +57,9 @@ class FakeClient:
     def __init__(self, answer: dict[str, Any]) -> None:
         self.requests: list[dict[str, Any]] = []
         self._answer = answer
-        self.beta = SimpleNamespace(messages=SimpleNamespace(create=self._create))
+        self.beta = SimpleNamespace(
+            messages=SimpleNamespace(create=self._create, stream=streamed(self._create))
+        )
 
     def _create(self, **kwargs: Any) -> Any:
         self.requests.append(kwargs)

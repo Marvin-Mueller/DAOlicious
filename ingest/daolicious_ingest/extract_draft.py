@@ -48,6 +48,8 @@ from typing import Any
 
 from daolicious_ingest import bring_back, dish_draft, draft_units, generate_draft
 from daolicious_ingest.draft_error import DraftError
+from daolicious_ingest.found_so_far import FoundSoFar
+from daolicious_ingest.llm_answer import ask_claude
 from daolicious_ingest.llm_fixture import FixtureClient
 from daolicious_ingest.llm_role import DEFAULT_MODEL
 from daolicious_ingest.llm_translate import GERMAN_METRIC_RULES, SOURCE_LANGUAGE, language_code
@@ -195,46 +197,10 @@ def build_content(
 # --- Claude -------------------------------------------------------------------
 
 
-def ask_claude(  # noqa: PLR0913 -- keyword-only request options
-    client: Any,  # noqa: ANN401 -- anthropic client, duck-typed for tests
-    model: str,
-    content: list[dict[str, Any]],
-    *,
-    system: str = _SYSTEM_PROMPT,
-    schema: dict[str, Any] | None = None,
-    max_tokens: int = 8000,
-) -> dict[str, Any]:
-    """One request; returns the parsed fields or raises ``DraftError``.
-
-    *system*, *schema* and *max_tokens* default to the recipe draft (one recipe); the menu
-    photo passes its own, sized for a menu of many dishes.
-    """
-    import anthropic  # noqa: PLC0415 -- only needed with a key
-
-    try:
-        response = client.beta.messages.create(
-            model=model,
-            max_tokens=max_tokens,
-            system=system,
-            messages=[{"role": "user", "content": content}],
-            output_config={
-                "effort": "low",
-                "format": {"type": "json_schema", "schema": schema or _OUTPUT_SCHEMA},
-            },
-            betas=["server-side-fallback-2026-07-01"],
-            fallbacks="default",
-        )
-    except anthropic.APIError as exc:
-        raise DraftError("llm_failed", f"{type(exc).__name__}: {exc}") from exc
-
-    if response.stop_reason != "end_turn":
-        raise DraftError("llm_failed", f"stop_reason={response.stop_reason}")
-    text = next((b.text for b in response.content if b.type == "text"), "")
-    try:
-        data: dict[str, Any] = json.loads(text)
-    except json.JSONDecodeError as exc:
-        raise DraftError("llm_failed", "answer is not JSON") from exc
-    return data
+def _named(answer: dict[str, Any]) -> tuple[str, list[Any]]:
+    """Title and lines of a recipe that is still being read."""
+    lines = answer.get("ingredients") or []
+    return (str(answer.get("title") or ""), lines) if answer.get("is_recipe") else ("", [])
 
 
 def _clean_lines(values: Any) -> list[str]:  # noqa: ANN401 -- JSON value
@@ -320,7 +286,15 @@ def extract(
 
     kind = "photo" if inputs else ("social" if post is not None else "text")
     content = build_content(file_blocks(inputs), text, post)
-    draft = to_draft(ask_claude(client, model, content), kind, post)
+    answer = ask_claude(
+        client,
+        model,
+        content,
+        system=_SYSTEM_PROMPT,
+        schema=_OUTPUT_SCHEMA,
+        so_far=FoundSoFar(draft_dir, _named),
+    )
+    draft = to_draft(answer, kind, post)
     _write(draft_dir, draft)
     return draft
 
@@ -336,7 +310,9 @@ def _generate(draft_dir: Path, client: Any, model: str) -> dict[str, Any]:  # no
     if client is None:
         raise DraftError("llm_off")
     content = [{"type": "text", "text": generate_draft.build_prompt(request)}]
-    answer = ask_claude(client, model, content, system=generate_draft.SYSTEM_PROMPT)
+    answer = ask_claude(
+        client, model, content, system=generate_draft.SYSTEM_PROMPT, schema=_OUTPUT_SCHEMA
+    )
     servings = answer.get("servings") or request["servings"]
     try:
         draft = to_draft({**answer, "servings": servings}, "generated", None)

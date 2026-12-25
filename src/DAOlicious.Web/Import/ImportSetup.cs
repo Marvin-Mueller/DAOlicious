@@ -23,6 +23,7 @@ public static class ImportSetup
                 opts.DbPath = dbConfigPath;
                 configuration.GetSection("Daolicious:Ingest").Bind(opts);
             })
+            .AddSingleton<WarmReader>()
             .AddScoped<IRecipeImporter, PythonRecipeImporter>()
             .AddScoped<ILinkPreview, PythonLinkPreview>();
 

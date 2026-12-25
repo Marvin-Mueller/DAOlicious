@@ -17,7 +17,8 @@
 <a href="@(ScanId is null ? "/" : ScanEndpoints.Path)" class="back-link" data-scan-back="@(ScanId is null ? "" : null)">
     <Icon Name="chevron-left" />@(ScanId is null ? T["Common.ToRecipes"] : T["Recognise.Title"])
 </a>
-<header class="page-header">
+@* The camera and the photo being read say it all; the name is there for screen readers. *@
+<header class="page-header@(ScanId is null || _waiting ? " visually-hidden" : "")">
     <h1 class="page-title">@Title</h1>
 </header>
 
@@ -58,10 +59,8 @@ else
 {
     @if (_waiting)
     {
-        <div aria-live="polite" data-autorefresh="1500">
-            <LoadingShape Shape="rows" />
-            <p class="hint">@(_target is null ? T["Recognise.Working"] : T["Recognise.Reading"])</p>
-        </div>
+        <ScanReading ScanId="@ScanId" Kind="@(_target is null ? null : NameOf(_target.Kind))" IconName="@(_target is null ? null : IconOf(_target.Kind))"
+                     Found="@Drafts.FoundSoFar(_target?.DraftId)" />
     }
     else if (_needsList && !Choosing)
     {
@@ -157,7 +156,6 @@ else
 
     private string Title => (ScanId, _target, _found) switch
     {
-        (null, _, _) => T["Recognise.Ask"],
         (_, { } target, _) when !Choosing => NameOf(target.Kind),
         (_, null, { Kind: ScanKind.Food, Foods.Count: > 0 }) when !Choosing => T["Recognise.Food"],
         _ => T["Recognise.Title"],

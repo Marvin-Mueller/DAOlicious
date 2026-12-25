@@ -239,6 +239,60 @@ public sealed partial class ScanTests : IDisposable
     }
 
     [Fact]
+    public async Task WhileReading_ThePageShowsThePhoto_AndWhatWasReadSoFar()
+    {
+        using var reading = new ManualResetEventSlim();
+        using var goOn = new ManualResetEventSlim();
+        _importer.OnExtract = folder =>
+        {
+            if (File.Exists(Path.Combine(folder, "kind.txt")))
+            {
+                File.WriteAllText(Path.Combine(folder, "scan.json"), """{"v":1,"kind":"recipe","sure":true,"foods":[]}""");
+                return;
+            }
+
+            File.WriteAllText(Path.Combine(folder, "found.json"), """{"v":1,"title":"Linsen <b>","items":["200 g Linsen"]}""");
+            reading.Set();
+            _ = goOn.Wait(TimeSpan.FromSeconds(20));
+            File.WriteAllText(Path.Combine(folder, "draft.json"), Draft);
+        };
+        var id = ScanAddress().Match(await SendPhotoAsync()).Groups[1].Value;
+        try
+        {
+            Assert.True(reading.Wait(TimeSpan.FromSeconds(20)));
+            using var answer = await _client.GetAsync(new Uri(ScanEndpoints.PageHref(id), UriKind.Relative));
+            var html = await answer.Content.ReadAsStringAsync();
+            Assert.Contains("Linsen &lt;b&gt;", html, StringComparison.Ordinal);
+            Assert.Contains("<li>200 g Linsen</li>", html, StringComparison.Ordinal);
+            Assert.Contains($"src=\"{ScanEndpoints.PhotoHref(id)}\"", html, StringComparison.Ordinal);
+        }
+        finally
+        {
+            goOn.Set();
+        }
+
+        _ = await Jobs.WaitForCompletionAsync(Drafts.ScanTargetOf(id)!.JobId, CancellationToken.None);
+        Assert.StartsWith("/import/draft/", await ForwardAsync(id), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Photo_IsServedOnlyForAScan()
+    {
+        Recognises("""{"v":1,"kind":"other","sure":false,"foods":[]}""");
+        var id = await ScannedAsync();
+        using var photo = await _client.GetAsync(new Uri(ScanEndpoints.PhotoHref(id), UriKind.Relative));
+        Assert.Equal("image/jpeg", photo.Content.Headers.ContentType?.MediaType);
+        Assert.True(photo.Headers.CacheControl?.Private);
+
+        var draft = await Drafts.CreateAsync([new DraftFile("a.jpg", "image/jpeg", new MemoryStream([1]))], null, null, CancellationToken.None);
+        foreach (var other in new[] { draft, "nope" })
+        {
+            using var none = await _client.GetAsync(new Uri(ScanEndpoints.PhotoHref(other), UriKind.Relative));
+            Assert.Equal(HttpStatusCode.NotFound, none.StatusCode);
+        }
+    }
+
+    [Fact]
     public async Task UncertainPhoto_IsAsked_AndNotRead()
     {
         Recognises("""{"v":1,"kind":"menu","sure":false,"foods":[]}""");

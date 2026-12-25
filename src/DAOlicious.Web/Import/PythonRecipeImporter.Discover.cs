@@ -9,7 +9,7 @@ public sealed partial class PythonRecipeImporter
     public Task<ImportOutcome> DiscoverAsync(DateOnly day, CancellationToken ct)
     {
         var (pythonPath, workingDir, dbPath) = ResolvePaths(_options);
-        return RunPipelineAsync(
+        return RunAloneAsync(
             pythonPath, workingDir, BuildDiscoverArgumentList(dbPath, day),
             _options.RefreshTimeoutSeconds, new TextRef("Import.RefreshDone"), progress: null, ct, background: true);
     }

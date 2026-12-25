@@ -1,0 +1,46 @@
+@using DAOlicious.Web.Import
+@inject DraftStore Drafts
+
+@* The wait while a scanned photo is sorted and read (ADR 0095): the photo stays in the camera's place,
+   and what was read appears on it as it arrives. Words from the photo only, nothing rated yet. *@
+<div class="scan-reading" data-autorefresh="600">
+    @if (Drafts.ScanPhotoOf(ScanId) is not null)
+    {
+        <img class="scan-reading__photo" src="@ScanEndpoints.PhotoHref(ScanId)" alt="@T["Recognise.YourPhoto"]" />
+    }
+    <span class="scan-reading__light" aria-hidden="true"></span>
+    @if (Kind is not null && IconName is not null)
+    {
+        <p class="scan-reading__kind"><Icon Name="@IconName" />@Kind</p>
+    }
+    <div class="scan-reading__text">
+        @if (Found is { Title.Length: > 0 })
+        {
+            <p class="scan-reading__title">@Found.Title</p>
+        }
+        @if (Found is { Items.Count: > 0 })
+        {
+            <ul class="scan-reading__items">
+                @foreach (var item in Found.Items)
+                {
+                    <li>@item</li>
+                }
+            </ul>
+        }
+        <p class="scan-reading__status" role="status">@(Kind is null ? T["Recognise.Working"] : T["Recognise.Reading"])</p>
+    </div>
+</div>
+
+@code {
+    /// <summary>The scan whose photo is read.</summary>
+    [Parameter, EditorRequired] public string ScanId { get; set; } = "";
+
+    /// <summary>What the photo shows, once that is known.</summary>
+    [Parameter] public string? Kind { get; set; }
+
+    /// <summary>The icon of that kind.</summary>
+    [Parameter] public string? IconName { get; set; }
+
+    /// <summary>What was read until now.</summary>
+    [Parameter] public FoundSoFar? Found { get; set; }
+}

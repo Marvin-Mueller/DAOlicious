@@ -22,7 +22,9 @@ from typing import Any
 
 from daolicious_ingest.draft_error import DraftError
 from daolicious_ingest.draft_uploads import uploads_of
-from daolicious_ingest.extract_draft import ask_claude, file_blocks
+from daolicious_ingest.extract_draft import file_blocks
+from daolicious_ingest.found_so_far import FoundSoFar
+from daolicious_ingest.llm_answer import ask_claude
 from daolicious_ingest.llm_role import DEFAULT_MODEL
 
 CONTRACT_VERSION = 1
@@ -69,7 +71,14 @@ def extract_list(
     if client is None:
         raise DraftError("llm_off")
     content = [*file_blocks(inputs), {"type": "text", "text": "Copy this shopping list."}]
-    answer = ask_claude(client, model, content, system=_SYSTEM_PROMPT, schema=_OUTPUT_SCHEMA)
+    answer = ask_claude(
+        client,
+        model,
+        content,
+        system=_SYSTEM_PROMPT,
+        schema=_OUTPUT_SCHEMA,
+        so_far=FoundSoFar(draft_dir, lambda answer: ("", answer.get("lines") or [])),
+    )
     lines = clean(answer.get("lines") or [])
     if not lines:
         raise DraftError("not_recipe", "no shopping list")

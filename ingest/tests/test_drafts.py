@@ -23,6 +23,7 @@ from daolicious_ingest.extract_draft import (
 )
 from daolicious_ingest.import_draft import draft_recipe_id, import_draft, stored_drafts
 from daolicious_ingest.import_recipes import refresh_all
+from daolicious_ingest.llm_fixture import streamed
 from daolicious_ingest.social_caption import SocialPost, fetch_social_post, html_to_text
 
 NOW = "2026-12-07T10:00:00+00:00"
@@ -46,7 +47,9 @@ class FakeClient:
         self.requests: list[dict[str, Any]] = []
         self._answer = answer
         self._stop = stop_reason
-        self.beta = SimpleNamespace(messages=SimpleNamespace(create=self._create))
+        self.beta = SimpleNamespace(
+            messages=SimpleNamespace(create=self._create, stream=streamed(self._create))
+        )
 
     def _create(self, **kwargs: Any) -> Any:
         self.requests.append(kwargs)

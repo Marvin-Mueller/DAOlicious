@@ -28,7 +28,9 @@ from typing import Any
 
 from daolicious_ingest.draft_error import DraftError
 from daolicious_ingest.draft_uploads import uploads_of
-from daolicious_ingest.extract_draft import MAX_FILES, ask_claude, file_blocks
+from daolicious_ingest.extract_draft import MAX_FILES, file_blocks
+from daolicious_ingest.found_so_far import FoundSoFar, finished_parts
+from daolicious_ingest.llm_answer import ask_claude
 from daolicious_ingest.llm_role import DEFAULT_MODEL
 from daolicious_ingest.logs import get_logger
 
@@ -60,6 +62,11 @@ _OUTPUT_SCHEMA: dict[str, Any] = {
     "required": ["receipt", "text"],
     "additionalProperties": False,
 }
+
+
+def _named(answer: dict[str, Any]) -> tuple[str, list[Any]]:
+    """The lines of a receipt that is still being read."""
+    return "", finished_parts(answer.get("text"), "\n") if answer.get("receipt") else []
 
 
 def pdf_text(path: Path) -> str:
@@ -104,7 +111,12 @@ def extract_receipt(
         blocks = file_blocks(inputs)
         prompt = {"type": "text", "text": "Transcribe this receipt."}
         answer = ask_claude(
-            client, model, [*blocks, prompt], system=_SYSTEM_PROMPT, schema=_OUTPUT_SCHEMA
+            client,
+            model,
+            [*blocks, prompt],
+            system=_SYSTEM_PROMPT,
+            schema=_OUTPUT_SCHEMA,
+            so_far=FoundSoFar(draft_dir, _named, cut_texts=True),
         )
         text = str(answer.get("text") or "").strip()
         if not answer.get("receipt") or not text:

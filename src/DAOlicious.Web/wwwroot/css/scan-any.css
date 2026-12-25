@@ -54,7 +54,7 @@ body:has(.allergy-card--full) .scan-btn { display: none; }
 .scan-any__start { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
 .scan-any__start > * { margin: 0; }
 .scan-any__start[hidden], .scan-any__start > .hint:empty { display: none; }
-.scan-view.scan-view--any { aspect-ratio: 3 / 4; max-height: 56dvh; width: 100%; }
+.scan-view.scan-view--any { aspect-ratio: 3 / 4; max-height: 62dvh; width: 100%; }
 .scan-view--any .scan-view__hint {
     inset: var(--space-3) auto auto var(--space-3);
     max-width: calc(100% - var(--tap-min) - 3 * var(--space-3));
@@ -114,6 +114,68 @@ body:has(.allergy-card--full) .scan-btn { display: none; }
 .scan-origin { margin: 0 0 var(--space-4); font: var(--type-subhead); }
 .scan-origin .btn { justify-self: start; padding-inline: 0; font: inherit; color: var(--color-accent); }
 .scan-any__kinds { text-align: center; text-wrap: balance; }
+
+/* While a photo is read: it stays where the camera was, light passes over it, and what was read
+   appears on it line by line (ScanReading.razor). */
+.scan-reading {
+    position: relative;
+    overflow: hidden;
+    aspect-ratio: 3 / 4;
+    max-height: 62dvh;
+    width: 100%;
+    border-radius: var(--radius-card);
+    background: var(--color-media);
+    color: var(--color-on-media);
+}
+.scan-reading__photo { display: block; width: 100%; height: 100%; object-fit: cover; }
+.scan-reading__light {
+    position: absolute;
+    inset: -40% 0 auto;
+    height: 40%;
+    background: linear-gradient(transparent, color-mix(in srgb, var(--color-on-media) 38%, transparent), transparent);
+    animation: scan-light calc(2 * var(--dur-sweep)) var(--ease-soft) infinite;
+}
+@keyframes scan-light { to { translate: 0 350%; } }
+.scan-reading__kind {
+    position: absolute;
+    inset: var(--space-3) auto auto var(--space-3);
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin: 0;
+    padding: var(--space-1) var(--space-3);
+    border-radius: var(--radius-pill);
+    background: color-mix(in srgb, var(--color-media) 70%, transparent);
+    font: var(--type-subhead);
+}
+.scan-reading__text {
+    position: absolute;
+    inset: auto 0 0;
+    display: grid;
+    gap: var(--space-1);
+    padding: var(--space-6) var(--space-4) var(--space-4);
+    background: linear-gradient(transparent, color-mix(in srgb, var(--color-media) 82%, transparent) var(--space-6));
+}
+.scan-reading__text > * { margin: 0; }
+.scan-reading__title { font: var(--type-title-3); }
+/* The newest line is always in sight, older ones move up and out. */
+.scan-reading__items {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    max-height: 9lh;
+    overflow: hidden;
+    padding: 0;
+    list-style: none;
+    font: var(--type-subhead);
+}
+.scan-reading__items > li { flex: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.scan-reading :is(.scan-reading__kind, .scan-reading__title, .scan-reading__items > li) {
+    transition: opacity var(--dur-slow) var(--ease-enter), translate var(--dur-slow) var(--ease-enter);
+    @starting-style { opacity: 0; translate: 0 0.5rem; }
+}
+.scan-reading__status { font: var(--type-footnote); }
+@media (prefers-reduced-motion: reduce) { .scan-reading__light { display: none; } }
 
 /* A scanned or pasted shopping list before it goes on ours. */
 .list-check { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }

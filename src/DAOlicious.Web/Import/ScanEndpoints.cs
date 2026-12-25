@@ -18,6 +18,9 @@ public static class ScanEndpoints
     /// <summary>The page, and where its forms post.</summary>
     public const string Path = "/scan";
 
+    /// <summary>Where the camera page says that a photo may come soon.</summary>
+    public const string ReadyPath = Path + "/ready";
+
     /// <summary>Query key of the job that recognises the photo.</summary>
     public const string JobParam = "job";
 
@@ -68,6 +71,9 @@ public static class ScanEndpoints
     /// <summary>Address of a scan.</summary>
     public static string PageHref(string id, Guid? job = null) => $"{Path}/{id}" + (job is null ? "" : $"?{JobParam}={job}");
 
+    /// <summary>Address of the scanned photo itself.</summary>
+    public static string PhotoHref(string id) => $"{Path}/{id}/photo";
+
     /// <summary>Address that offers the other kinds for a scan.</summary>
     public static string ChooseHref(string id) => $"{Path}/{id}?{ChooseParam}=1";
 
@@ -82,6 +88,18 @@ public static class ScanEndpoints
                 ? await TakePhotosAsync(files, ctx, drafts, reading, jobs, ct).ConfigureAwait(false)
                 : await TakeWordsAsync(form["text"].ToString().Trim(), form[AsField] == nameof(ScanKind.Recipe), ctx, drafts, reading, jobs, ct).ConfigureAwait(false));
         }).WithMetadata(new RequestSizeLimitAttribute(MaxRequestBytes));
+
+        // The camera is open: the reader starts now, so it is up when the photo comes.
+        _ = app.MapPost(ReadyPath, static async (WarmReader reader) =>
+        {
+            await reader.PrepareAsync().ConfigureAwait(false);
+            return Results.NoContent();
+        });
+        _ = app.MapGet(Path + "/{id}/photo", static (string id, HttpContext ctx, DraftStore drafts) =>
+        {
+            ctx.Response.Headers.CacheControl = "private, max-age=600";
+            return drafts.ScanPhotoOf(id) is { } photo ? Results.File(photo.Path, photo.ContentType) : Results.NotFound();
+        });
 
         _ = app.MapPost(Path + "/{id}", async (string id, [FromForm] string? kind, DraftStore drafts, IImportJobScheduler jobs, CancellationToken ct) =>
             Results.LocalRedirect(await ReadAsAsync(id, kind, drafts, jobs, ct).ConfigureAwait(false)));

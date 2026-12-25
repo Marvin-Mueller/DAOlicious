@@ -19,6 +19,17 @@
     let hintBefore = '';
     const times = [];
 
+    // The reader on the server takes seconds to start, so it starts before there is a photo. It ends
+    // by itself soon after, and a photo is read without it as well.
+    const wakeEveryMs = 20_000;
+    let woken = -Infinity;
+    const wakeReader = () => {
+        if (performance.now() - woken < wakeEveryMs) return;
+        woken = performance.now();
+        fetch('/scan/ready', { method: 'POST', credentials: 'same-origin' }).catch(() => { /* offline */ });
+    };
+    let seenView = null;
+
     const viewNow = () => {
         const view = document.querySelector('[data-scan-any] [data-scan-view]:not([hidden], [data-found])');
         const video = view?.querySelector('video');
@@ -38,6 +49,7 @@
     const showRing = (view, on) => {
         if (view.hasAttribute('data-steady') === on) return;
         view.toggleAttribute('data-steady', on);
+        if (on) wakeReader();
         const hint = view.querySelector('[data-scan-hint]');
         if (!hint) return;
         if (on) hintBefore = hint.textContent;
@@ -61,6 +73,7 @@
             letGo();
             return;
         }
+        if (at.view !== seenView) { seenView = at.view; wakeReader(); }
         const now = performance.now();
         const seen = window.dao.lookAt(at.video, at.view.clientWidth / at.view.clientHeight);
         if (!seen) return;
@@ -96,6 +109,7 @@
 
     // A photo taken by hand counts as well: coming back to the same page must not take it again.
     document.addEventListener('click', e => {
+        if (e.target instanceof Element && e.target.closest('[data-scan-files]')) wakeReader();
         if (e.target instanceof Element && e.target.closest('[data-scan-shutter]') && before) taken = before;
     }, true);
     window.Blazor?.addEventListener('enhancedload', watch);
