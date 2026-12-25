@@ -352,6 +352,15 @@ public sealed partial class ShoppingEndpointsTests
         Assert.Contains("name=\"guests\" value=\"2\"", page, StringComparison.Ordinal);
         Assert.Contains($"name=\"person\" value=\"{ProfileStore.DefaultId}\"", page, StringComparison.Ordinal);
 
+        // Turning a step and a step picture come back to the same cooking.
+        _query.Setup("gratin", _query.GetById("gratin")! with { Instructions = ["Kartoffeln schneiden.", "Alles backen."] });
+        var steps = await TextAsync($"{CookPath}?{CookTogetherEndpoints.EndedParam}={id}");
+        Assert.Contains($"/cook?{CookTogetherEndpoints.EndedParam}={id}#schritt-", steps, StringComparison.Ordinal);
+        Assert.Contains($"name=\"{CookTogetherEndpoints.EndedParam}\" value=\"{id}\"", steps, StringComparison.Ordinal);
+        using var picture = await PostAsync(CookPath, StepPhotoEndpoints.RemovePath,
+            new() { ["recipeId"] = "gratin", ["schritt"] = "1", ["bildschirm"] = "1", [CookTogetherEndpoints.EndedParam] = id });
+        Assert.Equal($"{CookPath}?{StepPhotoEndpoints.Param}=1&{CookTogetherEndpoints.EndedParam}={id}#schritt-1", picture.Headers.Location?.OriginalString);
+
         // Cooked again later on: whoever is picked then.
         Assert.Contains($"name=\"party\" value=\"{_robin.Id}\"", await TextAsync(CookPath), StringComparison.Ordinal);
     }

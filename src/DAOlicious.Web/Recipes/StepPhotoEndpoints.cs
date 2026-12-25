@@ -29,6 +29,7 @@ public static class StepPhotoEndpoints
             [FromForm] int? bildschirm,
             [FromForm] string? original,
             [FromForm] string? fassung,
+            [FromForm(Name = CookTogetherEndpoints.EndedParam)] string? ended,
             [FromForm] IFormFile? file,
             IRecipeQuery recipes,
             RecipeExtrasStore extras,
@@ -46,7 +47,7 @@ public static class StepPhotoEndpoints
                 photos.Delete(replaced);
             }
 
-            return Results.LocalRedirect(Back(id, original, fassung, bildschirm, problem));
+            return Results.LocalRedirect(Back(id, original, fassung, bildschirm, problem, ended));
         }).WithMetadata(new RequestSizeLimitAttribute(RecipePhotoStore.MaxFileBytes + (1024 * 1024)));
 
         _ = app.MapPost(RemovePath, (IFormCollection form, RecipeExtrasStore extras, RecipePhotoStore photos) =>
@@ -58,7 +59,7 @@ public static class StepPhotoEndpoints
             }
 
             _ = int.TryParse(form["bildschirm"].ToString(), out var screen);
-            return Results.LocalRedirect(Back(id, form["original"].ToString(), form["fassung"].ToString(), screen, null));
+            return Results.LocalRedirect(Back(id, form["original"].ToString(), form["fassung"].ToString(), screen, null, form[CookTogetherEndpoints.EndedParam].ToString()));
         });
 
         return app;
@@ -96,11 +97,11 @@ public static class StepPhotoEndpoints
         RecipePhotoStore.SaveResult.WrongType or _ => "typ",
     };
 
-    private static string Back(string id, string? original, string? version, int? screen, string? problem)
+    private static string Back(string id, string? original, string? version, int? screen, string? problem, string? ended)
     {
         var at = Math.Max(screen ?? 1, 1);
         var value = problem is null ? $"{at}" : $"{at}:{problem}";
-        return CookingAddress.For(id, original, version, at, (Param, value));
+        return CookingAddress.For(id, original, version, at, (Param, value), (CookTogetherEndpoints.EndedParam, ended));
     }
 
     /// <summary>Reads <see cref="Param"/>: the screen it came back to and the problem code, if any.</summary>

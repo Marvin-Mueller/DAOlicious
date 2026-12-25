@@ -118,7 +118,7 @@ public static class CookTogetherEndpoints
     public static string Address(CookTogether cooking, bool ended = false)
     {
         ArgumentNullException.ThrowIfNull(cooking);
-        return CookingAddress.For(cooking.RecipeId, cooking.Original ? "1" : null, cooking.Version, 0, ended ? (EndedParam, cooking.Id) : null);
+        return CookingAddress.For(cooking.RecipeId, cooking.Original ? "1" : null, cooking.Version, 0, (EndedParam, ended ? cooking.Id : null));
     }
 
     /// <summary>

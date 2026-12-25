@@ -37,7 +37,7 @@ else
 {
     var query = RecipeAdaptSwitch.Query(ShowOriginal, RecipeVersion.Normalize(VersionRaw));
     var recipeUrl = $"/recipe/{Uri.EscapeDataString(_recipe.Id)}{query}";
-    var cookUrl = $"/recipe/{Uri.EscapeDataString(_recipe.Id)}/cook{query}";
+    var cookUrl = $"/recipe/{Uri.EscapeDataString(_recipe.Id)}/cook{query}{EndedQuery(query)}";
     @* Kitchen how-tos tagged at ingest (docs/features/techniques.md): a pill on the step, one sheet per technique. *@
     var howTos = StepHowTos.Sheets(_recipe.Techniques);
     var firstHowTo = _screens.FirstOrDefault(screen => HowTosOf(screen).Count > 0)?.Number;
@@ -142,6 +142,10 @@ else
     // The cooking together this phone has just left (js/cook-together.js).
     [SupplyParameterFromQuery(Name = CookTogetherEndpoints.EndedParam)]
     private string? EndedId { get; set; }
+
+    // Every way back to this page keeps the party of the cooking that has just ended.
+    private string EndedQuery(string query) =>
+        string.IsNullOrEmpty(EndedId) ? "" : $"{(query.Length == 0 ? "?" : "&")}{CookTogetherEndpoints.EndedParam}={Uri.EscapeDataString(EndedId)}";
 
     private bool AsWritten => RecipeVersion.AsWritten(VersionRaw);
 
