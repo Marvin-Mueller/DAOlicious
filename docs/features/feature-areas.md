@@ -22,7 +22,8 @@ Rating, substitutes and the recipe collection are the core: no switch.
 - **First start:** the setup card on the recipe list ("What's your name, what don't you
   tolerate?") ends with "What do you want to use?", one chip per area, all on.
 - **Settings:** row "Areas" in the app section opens `/profile/areas`, one switch per
-  area with its symbol instead of a sentence, costs as a dependent switch under shopping. A switch saves on its own.
+  area with its symbol instead of a sentence, costs as a dependent switch under shopping. A switch
+  saves on its own; while one is off, a line says that its entries stay.
 - With every tab area off, the tab bar goes away: recipes alone need no bar.
 
 ## Rules
