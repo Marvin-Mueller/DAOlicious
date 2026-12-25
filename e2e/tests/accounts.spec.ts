@@ -176,6 +176,11 @@ test('Set up, invite, sign out and sign in again with passkeys', async ({ page, 
   // What the app's scan button does with a code: only our own invitations open.
   expect(await page.evaluate(() => ['https://example.org/invite/abc', `${location.origin}/shopping`, 'no link']
     .map(text => (window as unknown as { dao: { openInvitation(t: string): boolean } }).dao.openInvitation(text)))).toEqual([false, false, false]);
+  const scanning = await page.context().newPage();
+  await scanning.goto('/profile');
+  await scanning.evaluate(text => (window as unknown as { dao: { openInvitation(t: string): boolean } }).dao.openInvitation(text), link);
+  await expect(scanning).toHaveURL(link);
+  await scanning.close();
 
   const guestContext = await browser.newContext();
   // The guest plays an older browser without the WebAuthn JSON helpers (manual path in passkey.js).

@@ -10,7 +10,7 @@
     let timer;
     let asking = false;
     let lastUse = Date.now();
-    let missing = 0;
+    let goneSince = 0;
 
     const waiting = () => document.querySelector('[data-invite-watch]:not([data-invite-in])');
 
@@ -37,14 +37,14 @@
         } catch { /* offline: ask again */ }
         asking = false;
         if (code !== waiting()) { ask(); return; }
-        // The invitation is taken a moment before the account is saved: only the second "gone" counts.
-        missing = state === 'gone' ? missing + 1 : 0;
+        // The invitation is taken a moment before the account is saved: "gone" counts once it lasts.
+        goneSince = state === 'gone' ? goneSince || Date.now() : 0;
         if (state === 'in') cameIn(code);
-        else if (missing > 1) { forget(code); code.remove(); window.dao.refresh(); }
+        else if (goneSince && Date.now() - goneSince >= everyMs) { forget(code); code.remove(); window.dao.refresh(); }
         else timer = setTimeout(ask, everyMs);
     };
 
-    const start = () => { missing = 0; ask(); };
+    const start = () => { goneSince = 0; ask(); };
     const used = () => { lastUse = Date.now(); ask(); };
     Blazor.addEventListener('enhancedload', start);
     ['visibilitychange', 'pointerdown', 'keydown'].forEach(type => document.addEventListener(type, used, { passive: true }));

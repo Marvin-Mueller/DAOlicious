@@ -1,6 +1,6 @@
 /* An invitation as a code to scan (InviteCode.razor). The tile is always light, in the dark theme
    too: many cameras read no light code on a dark ground. The code brings its own quiet edge. */
-.invite-code { display: grid; justify-items: center; gap: var(--space-3); margin-block: var(--space-4); }
+.invite-code { display: grid; justify-items: center; margin-block: var(--space-4); }
 .invite-code__tile {
     color-scheme: light;
     forced-color-adjust: none;
@@ -16,10 +16,13 @@
 }
 .invite-code__tile > * { grid-area: 1 / 1; }
 .invite-code__qr { width: 100%; height: 100%; fill: var(--color-text); }
-.invite-code__actions { display: grid; justify-items: center; gap: var(--space-2); }
+.invite-code__actions { display: grid; justify-items: center; margin-top: var(--space-3); }
 /* One button: copying stands in only where the browser cannot share. */
 .invite-code [data-share]:not([hidden]) ~ [data-copy] { display: none; }
-.invite-code :is([data-copy-status], .invite-code__joined):empty { display: none; }
+/* The spoken lines stay in the page while they are empty, or a screen reader misses their first text:
+   so they bring their distance themselves, once they say something. */
+.invite-code :is([data-copy-status], .invite-code__joined) { margin: 0; }
+.invite-code [data-copy-status]:not(:empty) { margin-top: var(--space-2); }
 
 /* Somebody came in (js/invite-code.js): the code sinks away and a check mark draws itself in its place. */
 .invite-code__in { width: 40%; height: 40%; visibility: hidden; }
@@ -28,4 +31,6 @@
 .invite-code[data-invite-in] .invite-code__joined { animation: rise-in var(--dur-slow) var(--ease-enter) var(--dur-slow) both; }
 .invite-code[data-invite-in] .invite-code__actions { display: none; }
 .invite-code__joined { font: var(--type-headline); }
+/* As high as the button it follows, so nothing below moves. */
+.invite-code__joined:not(:empty) { display: grid; place-items: center; min-height: var(--tap-min); margin-top: var(--space-3); }
 @keyframes invite-code-away { to { opacity: 0; transform: scale(0.8); } }
