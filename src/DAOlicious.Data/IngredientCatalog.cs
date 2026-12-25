@@ -57,7 +57,10 @@ public sealed class NoIngredientCatalog : IIngredientCatalog
 /// Only recipes with an older flags format contain it: their flags may lack traits and
 /// residual loads, so the check must not call it fine for people who need them.
 /// </param>
-public sealed record IngredientInfo(string CanonicalName, string DisplayName, FlaggedIngredientDto? Flag, int RecipeCount, bool LegacyOnly = false);
+/// <param name="Department">Store department most of its recipe lines carry, or null when none does.</param>
+/// <param name="Spelling">The canonical name as a recipe line writes it ("Junger Gouda"), or null when no line does.</param>
+public sealed record IngredientInfo(
+    string CanonicalName, string DisplayName, FlaggedIngredientDto? Flag, int RecipeCount, bool LegacyOnly = false, string? Department = null, string? Spelling = null);
 
 /// <summary>What one person should know about an ingredient.</summary>
 /// <param name="Verdict">
@@ -76,7 +79,22 @@ public sealed record IngredientInfo(string CanonicalName, string DisplayName, Fl
 /// Would be fine, but only older recipes carry the ingredient and this person needs flags
 /// they lack (<see cref="RecipeEvaluation.NeedsFullFlags"/>): shown as "old rating", never Green.
 /// </param>
-public sealed record IngredientAdvice(Verdict Verdict, SubstitutionDto? Substitution, Concerns? Concerns, bool OwnExperience, FlaggedIngredientDto Flag, bool OldRating = false);
+/// <param name="Unchecked">
+/// Would be fine, but a list this person needs does not know the ingredient
+/// (<see cref="KnowledgeGapRule"/>): shown as unchecked, never Green (ADR 0074).
+/// </param>
+/// <param name="Conditions">What has to hold for the food to be fine for this person, e.g. only a little; null or empty = nothing.</param>
+/// <param name="UpToGrams">The person's own amount for <see cref="FoodCondition.UpTo"/>.</param>
+public sealed record IngredientAdvice(
+    Verdict Verdict,
+    SubstitutionDto? Substitution,
+    Concerns? Concerns,
+    bool OwnExperience,
+    FlaggedIngredientDto Flag,
+    bool OldRating = false,
+    bool Unchecked = false,
+    IReadOnlyList<FoodCondition>? Conditions = null,
+    int? UpToGrams = null);
 
 /// <summary>Pure building blocks of the ingredient check (index, matching, advice per person).</summary>
 public static class IngredientCatalog
@@ -92,8 +110,9 @@ public static class IngredientCatalog
 
     /// <summary>
     /// Collects the ingredients of all recipes: canonical name → stored flag and number of
-    /// recipes. A flag from a current-format row beats one from an older row, then the richest
-    /// one wins. Flags without a canonical name (older rows) count under their display name.
+    /// recipes. Flags of current-format rows count before older ones, and together they give the
+    /// strictest answer (<see cref="StrictestFlag"/>), so a milder line ("laktosefrei") never speaks
+    /// for the food. Flags without a canonical name (older rows) count under their display name.
     /// </summary>
     public static IReadOnlyList<IngredientInfo> Build(
         IEnumerable<(IReadOnlyList<FlaggedIngredientDto> Flags, IReadOnlyList<RecipeIngredientDto> Ingredients, bool Legacy)> recipes)
@@ -101,7 +120,9 @@ public static class IngredientCatalog
         ArgumentNullException.ThrowIfNull(recipes);
         var counts = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
         var current = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        var flags = new Dictionary<string, (FlaggedIngredientDto Flag, bool Legacy)>(StringComparer.OrdinalIgnoreCase);
+        var flags = new Dictionary<string, List<(FlaggedIngredientDto Flag, bool Legacy)>>(StringComparer.OrdinalIgnoreCase);
+        var departments = new List<(string Name, string Department)>();
+        var spellings = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         foreach (var (recipeFlags, ingredients, legacy) in recipes)
         {
             var names = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -121,10 +142,12 @@ public static class IngredientCatalog
                 }
 
                 _ = names.Add(key);
-                if (!flags.TryGetValue(key, out var known) || Rank(flag, legacy) > Rank(known.Flag, known.Legacy))
+                if (!flags.TryGetValue(key, out var known))
                 {
-                    flags[key] = (flag, legacy);
+                    flags[key] = known = [];
                 }
+
+                known.Add((flag, legacy));
             }
 
             foreach (var line in ingredients)
@@ -132,6 +155,15 @@ public static class IngredientCatalog
                 if (Key(line.CanonicalName) is { Length: > 0 } key)
                 {
                     _ = names.Add(key);
+                    if (SpellingIn(line, key) is { } spelling)
+                    {
+                        _ = spellings.TryAdd(key, spelling);
+                    }
+
+                    if (ShoppingDepartments.Normalize(line.Department) is not ShoppingDepartments.Other and var department)
+                    {
+                        departments.Add((key, department));
+                    }
                 }
             }
 
@@ -145,11 +177,18 @@ public static class IngredientCatalog
             }
         }
 
+        var usual = departments
+            .GroupBy(d => d.Name, StringComparer.OrdinalIgnoreCase)
+            .ToDictionary(
+                g => g.Key,
+                g => g.CountBy(d => d.Department).OrderByDescending(d => d.Value).ThenBy(d => ShoppingDepartments.Rank(d.Key)).First().Key,
+                StringComparer.OrdinalIgnoreCase);
         return [.. counts
             .Select(c =>
             {
-                var flag = flags.TryGetValue(c.Key, out var f) ? f.Flag : null;
-                return new IngredientInfo(c.Key, DisplayOf(c.Key, flag), flag, c.Value, !current.Contains(c.Key));
+                var flag = flags.TryGetValue(c.Key, out var f) ? OneFlag(f) : null;
+                return new IngredientInfo(
+                    c.Key, DisplayOf(c.Key, flag), flag, c.Value, !current.Contains(c.Key), usual.GetValueOrDefault(c.Key), spellings.GetValueOrDefault(c.Key));
             })
             .OrderBy(i => i.CanonicalName, StringComparer.Ordinal)];
     }
@@ -182,6 +221,14 @@ public static class IngredientCatalog
                 .ThenBy(i => i.CanonicalName, StringComparer.Ordinal)
                 .FirstOrDefault();
         return match is null ? null : Localize(match, language ?? ContentLanguage.Original);
+    }
+
+    /// <summary>The ingredient with exactly this canonical name, however short ("ei"), or null.</summary>
+    public static IngredientInfo? Named(IReadOnlyList<IngredientInfo> index, string? canonicalName, ContentLanguage? language = null)
+    {
+        ArgumentNullException.ThrowIfNull(index);
+        var key = Key(canonicalName);
+        return index.FirstOrDefault(i => Key(i.CanonicalName) == key) is { } info ? Localize(info, language ?? ContentLanguage.Original) : null;
     }
 
     /// <summary>
@@ -218,28 +265,91 @@ public static class IngredientCatalog
     /// <summary>
     /// What the ingredient means for one person, with the same rules as a recipe line
     /// (<see cref="VerdictRule"/>): own experience first, then the list; the substitute is the
-    /// one the recipe page would choose for this person.
+    /// one the recipe page would choose for this person. The answer is about the food, not a
+    /// line of a recipe, so what has to hold for it is named (<see cref="FoodOverview.Judge"/>).
     /// </summary>
     public static IngredientAdvice AdviceFor(IngredientInfo ingredient, IntoleranceSettings settings)
     {
         ArgumentNullException.ThrowIfNull(ingredient);
         ArgumentNullException.ThrowIfNull(settings);
         IReadOnlyList<IntoleranceSettings> audience = [settings];
-        var flag = (ingredient.Flag ?? Unflagged(ingredient)) with { CanonicalName = ingredient.CanonicalName };
+        var flag = FlagOf(ingredient);
         var domain = RecipeEvaluation.ToDomain(flag);
+        var (fit, conditions, upTo) = FoodOverview.Judge(ingredient, settings);
         if (!VerdictRule.IsProblematic(domain, settings))
         {
             var ownExperience = VerdictRule.IsLiftedByOwnExperience(domain, audience);
-            return ingredient.LegacyOnly && !ownExperience && RecipeEvaluation.NeedsFullFlags(audience)
-                ? new IngredientAdvice(Verdict.Yellow, null, null, false, flag, OldRating: true)
-                : new IngredientAdvice(Verdict.Green, null, null, ownExperience, flag);
+            var old = fit == FoodFit.Unchecked && !KnowledgeGapRule.Counts(domain, settings);
+            var open = fit == FoodFit.Unchecked || conditions.Contains(FoodCondition.UpTo);
+            return new IngredientAdvice(
+                open ? Verdict.Yellow : Verdict.Green, null, null, ownExperience, flag, OldRating: old, Unchecked: fit == FoodFit.Unchecked && !old, conditions, upTo);
         }
 
         var substitution = RecipeEvaluation.ChosenSubstitution(flag, audience);
         var concerns = VerdictRule.ConcernsFor(domain, audience);
         var ownOnly = concerns.Personal && !VerdictRule.IsProblematic(domain.Load, settings);
-        return new IngredientAdvice(substitution is null ? Verdict.Red : Verdict.Yellow, substitution, concerns, ownOnly, flag);
+        // What the person set as fine for themselves is an answer; an uncertain list entry is none.
+        var fineByOwnSetting = fit == FoodFit.Depends && !conditions.Contains(FoodCondition.Uncertain);
+        return new IngredientAdvice(
+            substitution is null && !fineByOwnSetting ? Verdict.Red : Verdict.Yellow, substitution, concerns, ownOnly, flag, Conditions: conditions, UpToGrams: upTo);
     }
+
+    /// <summary>The ingredient's flag under its own name, an empty one when ingest never flagged it.</summary>
+    internal static FlaggedIngredientDto FlagOf(IngredientInfo info) =>
+        (info.Flag ?? Unflagged(info)) with { CanonicalName = info.CanonicalName };
+
+    /// <summary>
+    /// Whether only older recipes hold the food and this person needs what their flags lack. Their
+    /// own experience settles it (at this amount), but never for an allergy or a diet: a missing
+    /// trait of that kind would count whatever they tolerate.
+    /// </summary>
+    internal static bool IsOldRating(IngredientInfo info, IntoleranceSettings settings, decimal? grams = null) =>
+        info.LegacyOnly
+        && RecipeEvaluation.NeedsFullFlags([settings])
+        && (!settings.Tolerates(info.CanonicalName, grams) || (settings.EffectiveAvoid & ~TraitDoseRule.Dosable) != FoodTraits.None);
+
+    /// <summary>Whether the name is a food to show in a list, not a collective entry or a whole recipe line.</summary>
+    internal static bool IsFoodName(IngredientInfo info) =>
+        info.CanonicalName.Length is >= 2 and <= MaxNameLength && !IsCollective(info);
+
+    /// <summary>
+    /// The name to list a food under in this language: in German as the recipes write it, never the
+    /// wording of a rating list's entry (ADR 0090). Flags carry the translated name of the entry, so
+    /// it only stands for the food when the entry is that food ("Tomaten" for "tomate").
+    /// </summary>
+    internal static string FoodName(IngredientInfo info, ContentLanguage language)
+    {
+        var own = info.Spelling ?? (char.ToUpperInvariant(info.CanonicalName[0]) + info.CanonicalName[1..]);
+        if (language.IsOriginal || info.Flag is null || !IsSameWord(Fold(WithoutNote(info.Flag.DisplayName)), Fold(info.CanonicalName)))
+        {
+            return own;
+        }
+
+        var shown = RecipeTranslations.Localize(info.Flag, language).DisplayName;
+        return string.Equals(shown, info.Flag.DisplayName, StringComparison.Ordinal) || WithoutNote(shown) is not { Length: > 0 } name
+            ? own
+            : name;
+    }
+
+    private static string WithoutNote(string name) => name.Split(" (")[0].Trim();
+
+    /// <summary>The same word, its plural ("walnüsse" for "walnuss") or the word with a state ("knoblauch frisch").</summary>
+    private static bool IsSameWord(string entry, string food)
+    {
+        var (name, own) = (Plain(entry), Plain(food));
+        return name.StartsWith(own, StringComparison.Ordinal) && (name.Length - own.Length <= MaxExtraLetters || name[own.Length] == ' ');
+
+        static string Plain(string text)
+        {
+            return text.Replace('ä', 'a').Replace('ö', 'o').Replace('ü', 'u');
+        }
+    }
+
+    /// <summary>The name in the line's own upper and lower case, with a capital first letter.</summary>
+    private static string? SpellingIn(RecipeIngredientDto line, string key) =>
+        line.RawText.IndexOf(key, StringComparison.OrdinalIgnoreCase) is var at and >= 0
+            ? char.ToUpperInvariant(line.RawText[at]) + line.RawText.Substring(at + 1, key.Length - 1)
+            : null;
 
     private static IngredientInfo Localize(IngredientInfo info, ContentLanguage language)
     {
@@ -261,19 +371,23 @@ public static class IngredientCatalog
     /// ("Nüsse (allgemein)"). A group without the mark ("Küchenkräuter") is what recipes
     /// themselves write, so it stays a food like any other.
     /// </summary>
-    private static bool IsCollective(IngredientInfo info) =>
+    internal static bool IsCollective(IngredientInfo info) =>
         info.CanonicalName.Contains("allgemein", StringComparison.OrdinalIgnoreCase)
         || info.Flag?.DisplayName.Contains("allgemein", StringComparison.OrdinalIgnoreCase) == true;
 
     private static IEnumerable<string> Names(IngredientInfo info) =>
         [Fold(info.CanonicalName), Fold(info.Flag?.DisplayName), .. (info.Flag?.DisplayNames?.Values ?? []).Select(Fold)];
 
-    /// <summary>
-    /// A flag from a current-format row first; among those, newer flags carry more (traits, all
-    /// candidates, translations): keep the most complete one.
-    /// </summary>
-    private static int Rank(FlaggedIngredientDto flag, bool legacy) =>
-        (legacy ? 0 : 1000) + (flag.CanonicalName is null ? 0 : 4) + (flag.Alternatives?.Count ?? 0) + (flag.DisplayNames is null ? 0 : 1);
+    /// <summary>The strictest reading of a food's flags (<see cref="StrictestFlag"/>), older rows only where no current one has it.</summary>
+    private static FlaggedIngredientDto OneFlag(List<(FlaggedIngredientDto Flag, bool Legacy)> flags)
+    {
+        var legacy = flags.TrueForAll(f => f.Legacy);
+        return StrictestFlag.Of([.. flags.Where(f => f.Legacy == legacy).Select(f => f.Flag).OrderByDescending(Detail)]);
+    }
+
+    /// <summary>Newer flags carry more (all candidates, translations): the most complete one gives the names.</summary>
+    private static int Detail(FlaggedIngredientDto flag) =>
+        (flag.CanonicalName is null ? 0 : 4) + (flag.Alternatives?.Count ?? 0) + (flag.DisplayNames is null ? 0 : 1);
 
     /// <summary>One name starts with the other and they differ by at most <see cref="MaxExtraLetters"/> letters.</summary>
     private static bool IsNear(string name, string typed) =>

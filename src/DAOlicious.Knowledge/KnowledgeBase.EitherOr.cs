@@ -39,7 +39,7 @@ public sealed partial class KnowledgeBase
             return null;
         }
 
-        string[] written = [.. FondueNames.WithWholePair(canonicalName).Split(Or, StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries)
+        string[] written = [.. SplitCherryNames.KeepWhole(FondueNames.WithWholePair(canonicalName).Split(Or, StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries), Or)
             .Select((part, i) => i == 0 ? part : OfferedFreeWords.WithoutOffer(part))];
         // "lachs mit basilikum frisch oder geräuchert": two states of what is on the line, not two foods. "In der dose oder
         // tiefgekühlt" must be split, or what the food lies in and the state would be read as one medium. Not so with a food

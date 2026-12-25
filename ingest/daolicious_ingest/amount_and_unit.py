@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import re
 
+from daolicious_ingest.kept_fish import names_fish
 from daolicious_ingest.line_amount import read_amount
 
 # --- Known units (normalised to lowercase) -----------------------------------
@@ -13,7 +14,7 @@ from daolicious_ingest.line_amount import read_amount
 UNIT_PATTERNS: list[tuple[str, str]] = [
     # metric weight
     (r"kg", "kg"),
-    (r"g", "g"),
+    (r"g|Gramm", "g"),
     # metric volume
     (r"ml", "ml"),
     (r"dl", "dl"),
@@ -27,7 +28,7 @@ UNIT_PATTERNS: list[tuple[str, str]] = [
     (r"Dose[n]?", "dose"),
     (r"Prise[n]?", "prise"),
     # "Pack" too ("1 Pack Blätterteig"), but not the cabbage "Pack Choi" (_not_a_unit).
-    (r"Packung(?:en)?|Packs?|Pck\.?", "packung"),
+    (r"Packung(?:en)?|Packs?|Pck\.?|Pkt\.?", "packung"),
     (r"Becher", "becher"),
     (r"Bund", "bund"),
     (r"Zweig(?:lein|/e|e)?", "zweig"),
@@ -67,6 +68,15 @@ UNIT_RE = re.compile(
     re.UNICODE,
 )
 
+#: The same words anywhere in a pattern, without the groups.
+UNIT_WORD = "(?:" + "|".join(pattern for pattern, _ in UNIT_PATTERNS) + ")"
+
+#: Written numbers that are read as an amount; "ein" is an article and read on its own.
+NUMBER_WORDS = ("zwei", "drei", "vier", "fünf", "sechs")
+
+# The first word behind the amount, with more behind it: a unit in lower case ("1 dose thunfisch").
+_FIRST_WORD_RE = re.compile(r"(?P<front>[^a-zA-ZäöüßÄÖÜ]*)(?P<word>[a-zäöüß]{3,})(?=\s+\S)")
+
 # What follows "Schale" when it means peel, not a punnet: a preposition or article
 # ("Schale von 1 Zitrone", "Schale einer Orange"), a citrus fruit ("1 Schale (Bio-)Zitrone"),
 # a cut ("Schale, abgerieben") or nothing at all.
@@ -84,11 +94,38 @@ _CHOI_RE = re.compile(r"^-?\s*cho[iy]\b", re.IGNORECASE)
 # measuring qualifiers right after a unit ("TL, gestr.") and sizes ("große", "m.-große", "kl.").
 # Without this, "2 TL, gestr. Hühnerbrühepulver" lost its whole name to the comma rule
 # and "n. B. Butterschmalz" was not found.
+# Not "mind. 3,5 % Milch" or "mindestens 12 Monate gereifter Parmesan": share and age belong to the
+# food.
+_NUMBER = r"[\d½¼¾⅓⅔][\d½¼¾⅓⅔.,/]*"
+_SHARE_OR_AGE = (
+    r"(?:%|prozent|(?:tage?n?|wochen?|monate?n?|jahre?n?|stunden?|std|minuten?|min)\b"
+    r"|(?:tägig|wöchig|monatig|jährig|stündig|minütig))"
+)
+_ROUGH = (
+    r"(?:etwa|ungef(?:ä|ae)hr|rund|maximal|max\.?|mindestens|mind\.?|jeweils)"
+    rf"\s+(?=[\d½¼¾⅓⅔])(?!{_NUMBER}(?:\s*(?:-|\u2013|bis)\s*{_NUMBER})?[\s-]*{_SHARE_OR_AGE})"
+)
+# "Etwa 200 g (Lachs oder Butter)": without its amount the line has no name left.
+_ROUGH_ONLY_RE = re.compile(
+    rf"{_ROUGH}{_NUMBER}\s*(?:{UNIT_WORD}\.?\s*)?(?:\(.*\)\s*)?", re.IGNORECASE | re.DOTALL
+)
+# All that follows the can may name the fish: "Etwa 1 Dose (150 g, abgetropft) Lachs".
+_ROUGH_CAN_RE = re.compile(
+    rf"{_ROUGH}.*?(?:dosen?|konserven?|b(?:ü|ue)chsen?)\b(?P<food>.*)",
+    re.IGNORECASE | re.DOTALL,
+)
+# "Rund 1 Dose (150 g), Tomaten": behind the comma stands the food, no note on it.
+_ROUGH_SIZE_RE = re.compile(
+    rf"(?P<amount>{_ROUGH}[^\s(,]+(?:,\d+)?(?:\s+[^\s(,]+)?)\s*\([^()]*\d[^()]*\)\s*,\s*(?=\S)",
+    re.IGNORECASE,
+)
+_WORD_RE = re.compile(r"[^\W\d_][\w-]*")
 _LEADING_NOISE_RE = re.compile(
     # "gut", "knapp", "leicht", "voll" only as amount words ("gut 200 g", "1 TL, voll"),
     # never as the start of a product name ("Leicht & Cremig").
     r"^(?:,\s*(?:gut|knapp|leicht|voll)(?=[\s,.]|$)"
     r"|(?:gut|knapp)\s+(?=\d)"
+    rf"|{_ROUGH}"
     r"|[,.;:/\s]+"
     r"|(?:etwas|einige|wenig|reichlich|ein\s+paar|ca\.?|circa|evtl\.?|eventuell|n\.\s*b\.?|nach\s+belieben)(?=[\s,.]|$)"
     r"|(?:gestr\.?|gestrichen(?:e|er|es)?|geh(?:ä|ae)uft(?:e|er|es)?)(?=[\s,.]|$)"
@@ -117,6 +154,15 @@ def take_amount(text: str) -> tuple[float | None, str | None, str]:
     return amount, unit, rest
 
 
+def with_capital_unit(text: str) -> str:
+    """In a line typed without capitals "1 dose thunfisch" gets the capital its unit is known by."""
+    if first := _FIRST_WORD_RE.match(text):
+        unit = first["word"].capitalize()
+        if UNIT_RE.fullmatch(unit):
+            return first["front"] + unit + text[first.end() :]
+    return text
+
+
 def _not_a_unit(word: str, rest: str) -> bool:
     """True when the unit word before ``rest`` is part of the food's name.
 
@@ -130,5 +176,18 @@ def _not_a_unit(word: str, rest: str) -> bool:
 
 
 def strip_leading_noise(text: str) -> str:
-    """Remove vague amounts, measuring qualifiers and size adjectives at the start."""
+    """Remove vague amounts, measuring qualifiers and size adjectives at the start.
+
+    "Etwa 1 Dose Lachs" stays whole: its name keeps the can, which is rated stricter than the fish.
+    """
+    if _ROUGH_ONLY_RE.fullmatch(text.strip()):
+        return text.strip()
+    can = _ROUGH_CAN_RE.match(text.lstrip())
+    if can and any(names_fish(word.lower()) for word in _WORD_RE.findall(can["food"])):
+        return text.strip()
+    return without_rough_amount(_ROUGH_SIZE_RE.sub(r"\g<amount> ", text.lstrip(), count=1))
+
+
+def without_rough_amount(text: str) -> str:
+    """The same, also in front of a can of fish, for a name that gets its can another way."""
     return _LEADING_NOISE_RE.sub("", text).strip()

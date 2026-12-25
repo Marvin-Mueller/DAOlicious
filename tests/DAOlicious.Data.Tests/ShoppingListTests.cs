@@ -126,6 +126,12 @@ public sealed class ShoppingListTests
     [InlineData("1 ⅕ kg Kalbsbrust", 1.2, "kg", "Kalbsbrust")]
     [InlineData("je 1 gelbe und rote Peperoni", 2.0, null, "Gelbe und rote Peperoni")]
     [InlineData("ca. je 1 EL Petersilie und Dill", 2.0, "el", "Petersilie und Dill")]
+    [InlineData("etwa 200 g Mehl", 200.0, "g", "Mehl")]
+    [InlineData("ca. 200 g Mehl", 200.0, "g", "Mehl")]
+    [InlineData("Maximal 2 Eier", 2.0, null, "Eier")]
+    // Without a stored amount the words are all the list shows, and a food in front stays.
+    [InlineData("etwa 200 g Mehl", null, null, "Etwa 200 g Mehl")]
+    [InlineData("Mehl 200 g", 200.0, "g", "Mehl 200 g")]
     // Swiss unit words the ingest maps to another unit ("Tranchen" is stored as "scheibe").
     [InlineData("3 Tranchen Speck", 3.0, "scheibe", "Speck")]
     [InlineData("1 Päckli Hefe", 1.0, "packung", "Hefe")]

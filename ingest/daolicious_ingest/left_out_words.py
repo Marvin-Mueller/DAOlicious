@@ -11,7 +11,7 @@ from __future__ import annotations
 import re
 from collections.abc import Callable
 
-from daolicious_ingest.amount_and_unit import take_amount
+from daolicious_ingest.amount_and_unit import NUMBER_WORDS, take_amount
 from daolicious_ingest.comma_lists import SHARE_NOTE, is_note_in_a_list
 from daolicious_ingest.describing_words import describes_what_follows, only_describes
 from daolicious_ingest.either_or import NOT_A_FOOD, STATE_WORDS, VAGUE_HEADS
@@ -55,8 +55,9 @@ _WORDS = """
     andünsten ausbacken ausfetten einfetten bepinseln einpinseln ausrollen bestäuben bestreichen
     bestreuen beträufeln ablöschen aufgiessen aufgießen angiessen angießen auffüllen verdünnen
     abrunden verfeinern
+    gleiche selbe entsprechende menge
 """
-_FILLERS = frozenset(_WORDS.split())
+_FILLERS = frozenset((*_WORDS.split(), *NUMBER_WORDS))
 # Unlike a state, none of these says for sure how the food is.
 _DOUBTFUL = NOT_A_FOOD | VAGUE_HEADS | _FILLERS
 _NO_FOOD = _DOUBTFUL | STATE_WORDS
