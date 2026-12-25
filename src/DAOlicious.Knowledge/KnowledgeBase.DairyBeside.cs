@@ -152,7 +152,7 @@ public sealed partial class KnowledgeBase
     private static partial Regex OtherNameInBracket();
 
     /// <summary>"Sahne-Joghurt", "Butter-Käse", "Mozzarella-Käse"; "Gorgonzola-Sahne" and "Butter-Camembert" are two foods.</summary>
-    [GeneratedRegex(@"^(?:(?:milch|vollmilch|buttermilch|rahm|sahne|butter)-(?:milch|joghurt|jogurt|quark|eis|frischkäse|käse)|.+-käse)$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    [GeneratedRegex("^(?:(?:milch|vollmilch|buttermilch|rahm|sahne|butter)-(?:milch|joghurt|jogurt|quark|eis|frischkäse|käse)|.+-käse)$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex MadeWithOrKindOf();
 
     [GeneratedRegex(@"^(?:dazu|und|mit|plus|sowie|samt)\s+", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]

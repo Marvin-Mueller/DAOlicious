@@ -236,7 +236,7 @@ public class MilkFreeCheeseSwapTests
     [InlineData("camembert-käse", "Camembert-Käse", "camembert")]
     public void Swap_KeepsSettlingTheMilk_NextToWhatIsNoFurtherFood(string name, string line, string plain)
     {
-        var expected = MilkFree(plain, CookingContext.Any).Select(s => s.ToDisplay).ToList();
+        var expected = MilkFree(plain, CookingContext.Any).ConvertAll(s => s.ToDisplay);
         var actual = Kb.FindAll(name, line, CookingContext.Any)
             .Where(s => s.Fixes is { Lactose: true, Brings: null } fixes && fixes.Traits.HasFlag(FoodTraits.Milk))
             .Select(s => s.ToDisplay).ToList();
