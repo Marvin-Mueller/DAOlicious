@@ -32,6 +32,9 @@ else
     /// <summary>Current value, in grey under the title.</summary>
     [Parameter] public string? Meta { get; set; }
 
+    /// <summary>What the number in <see cref="Meta"/> counts, so it rolls to its new value after a tap (js/count-roll.js).</summary>
+    [Parameter] public string? MetaCount { get; set; }
+
     /// <summary>Extra mark before the chevron (a key for people who sign in).</summary>
     [Parameter] public RenderFragment? Trailing { get; set; }
 
@@ -71,7 +74,7 @@ else
                 {<span class="visually-hidden">, @Me</span>}</span>
             @if (!string.IsNullOrEmpty(Meta))
             {
-                <span class="row__meta settings__meta">@Meta</span>
+                <span class="row__meta settings__meta" data-count-roll="@MetaCount">@Meta</span>
             }
             @if (Changed is not null)
             {
