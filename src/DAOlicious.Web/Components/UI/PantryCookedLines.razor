@@ -12,7 +12,7 @@
             @if (dish.TakenOut.Count > 0)
             {
                 <span class="pantry-cooked__out">
-                    <span aria-hidden="true">−&nbsp;@CookedText.TakenOut(dish, T)</span>
+                    <span aria-hidden="true">@($"\u2212\u00a0{CookedText.TakenOut(dish, T)}")</span>
                     <span class="visually-hidden">@T["Pantry.Cooked.Out", CookedText.TakenOut(dish, T)]</span>
                 </span>
             }
