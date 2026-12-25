@@ -171,11 +171,10 @@ def recipe_addresses(portal: Portal, sitemap: str) -> dict[int, str]:
 
     Without one they count down from -1: never above the newest number, so never "new".
     """
-    numbered = portal.recipe.groups > 1
-    return {
-        int(m.group(2)) if numbered else -place: m.group(1)
-        for place, m in enumerate(portal.recipe.finditer(sitemap), start=1)
-    }
+    if portal.recipe.groups > 1:
+        return {int(m.group(2)): m.group(1) for m in portal.recipe.finditer(sitemap)}
+    addresses = dict.fromkeys(m.group(1) for m in portal.recipe.finditer(sitemap))
+    return {-place: address for place, address in enumerate(addresses, start=1)}
 
 
 def pick(
@@ -297,7 +296,12 @@ def _read_portal(
 
 
 def portals(also: Collection[str] = ()) -> list[Portal]:
-    """The portals to read; one for private use only when *also* names it."""
+    """The portals to read; one for private use only when *also* names it.
+
+    A name nobody knows is a slip in the configuration, no reason to skip the other portals.
+    """
+    for name in set(also) - {p.name for p in PORTALS}:
+        _log.warning("discover: no portal is called %r", name)
     return [p for p in PORTALS if not p.private_use_only or p.name in also]
 
 
@@ -360,7 +364,6 @@ def main() -> None:
         "--also",
         action="append",
         default=[],
-        choices=[portal.name for portal in PORTALS if portal.private_use_only],
         help="A portal that may be read for private use only; repeatable.",
     )
     args = parser.parse_args()
