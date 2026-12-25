@@ -23,17 +23,15 @@ public static class DraftSaving
     {
         ArgumentNullException.ThrowIfNull(jobs);
         ArgumentNullException.ThrowIfNull(drafts);
-        if (drafts.Comeback(draftId) is null)
-        {
-            return null;
-        }
-
-        if (jobs.SaveJobOf(draftId) is { } job)
-        {
-            return $"/import/status/{job.Id}";
-        }
-
-        return drafts.IsSaved(draftId) ? drafts.SavedAs(draftId) is { } recipe ? ComebackEndpoints.PageOf(recipe) : "/" : null;
+        return drafts.Comeback(draftId) is null
+            ? null
+            : (jobs.SaveJobOf(draftId), drafts.IsSaved(draftId), drafts.SavedAs(draftId)) switch
+            {
+                ({ } job, _, _) => $"/import/status/{job.Id}",
+                (_, false, _) => null,
+                (_, _, { } recipe) => ComebackEndpoints.PageOf(recipe),
+                _ => "/",
+            };
     }
 
     /// <summary>Open drafts without the ones being saved right now.</summary>
