@@ -22,6 +22,7 @@ privacy page still talked as if everyone were in the same household as the opera
 | Delete a household | **stage 2** (below) |
 | Abuse handling | stage 3 (below) |
 | Cost check on the one machine | stage 3 (below) |
+| "What can I eat?" lists foods with a histamine conclusion | before strangers can use the app: written permission of the SIGHI list's authors, or the histamine part goes ([ADR 0090](../adr/0090-what-a-food-overview-may-show.md)) |
 | Link import: connect to the checked IP instead of resolving the host again (DNS rebinding; review of #50) | before going public, not built |
 
 ## Alternatives considered

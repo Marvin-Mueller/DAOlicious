@@ -45,7 +45,7 @@
       "foods": [
         "kohl", "butterkohl", "ochsenherzkohl", "ochsenherz kohl", "kabis", "blaukraut", "rotkraut", "weisskraut", "welschkraut", "sauerkraut", "kohlrabi", "brokkoli",
         "broccoli", "wirsing", "wirz", "pak choi", "pak choy", "pok choi", "bok choy", "spinat", "mangold",
-        "krautstiel", "gurke", "snackgurke", "kürbis", "butternut", "butternuss", "nusskürbis", "eierkürbis", "hokkaido", "zucchini", "zucchino", "zucchetti", "patisson",
+        "krautstiel", "gurke", "snackgurke", "kürbis", "butternut", "butternuss", "nusskürbis", "eierkürbis", "birnenkürbis", "hokkaido", "zucchini", "zucchino", "zucchetti", "patisson",
         "rande", "rote bete", "rote beete", "rübe", "steckrübe", "butterrübe", "räbe", "pastinake", "rettich", "bierrettich",
         "radieschen", "radiesli", "daikon", "meerrettich", "kren", "süsskartoffel", "batate", "yamswurzel", "maniok",
         "okra", "okraschote", "olive", "rucola", "rukola", "rauke", "chicorée", "endivie", "lattich", "milchlattich", "lollo", "lollo rosso",
@@ -118,7 +118,7 @@
     {
       "reason": "Kitchen herbs and single spices; mustard, celery and mixtures have their own trait entries [EU]",
       "foods": [
-        "basilikum", "salbei", "schnittlauch", "kerbel", "majoran", "quendel", "liebstöckel", "bohnenkraut",
+        "basilikum", "tomatenbasilikum", "salbei", "schnittlauch", "kerbel", "majoran", "quendel", "liebstöckel", "bohnenkraut",
         "gurkenkraut", "zitronenmelisse", "zitronengras", "kresse", "lorbeer", "lorbeerblatt", "wacholderbeere",
         "kardamom", "kardamomkapsel", "muskatnuss", "muskat", "nelke", "gewürznelke", "gelbwurz", "vanille",
         "vanilleschote", "vanillestange", "vanillestängel", "vanillemark", "vanillin", "nigella", "sumach",

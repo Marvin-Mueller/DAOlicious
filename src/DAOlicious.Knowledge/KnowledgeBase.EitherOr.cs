@@ -39,7 +39,7 @@ public sealed partial class KnowledgeBase
             return null;
         }
 
-        string[] written = [.. FondueNames.WithWholePair(canonicalName).Split(Or, StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries)
+        string[] written = [.. SplitCherryNames.KeepWhole(FondueNames.WithWholePair(canonicalName).Split(Or, StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries), Or)
             .Select((part, i) => i == 0 ? part : OfferedFreeWords.WithoutOffer(part))];
         // "lachs mit basilikum frisch oder geräuchert": two states of what is on the line, not two foods. "In der dose oder
         // tiefgekühlt" must be split, or what the food lies in and the state would be read as one medium. Not so with a food
@@ -146,12 +146,12 @@ public sealed partial class KnowledgeBase
     private IReadOnlyList<Substitution> EitherOrSubstitutions(string canonicalName, string[] alternatives, string rawText, CookingContext context)
     {
         var known = alternatives.Where(Known).ToArray();
-        var picks = known.Length < alternatives.Length ? [] : alternatives.Zip(FoodNotes.OfAlternatives(rawText, alternatives), (a, note) => new Substitution(
+        var picks = known.Length < alternatives.Length ? [] : alternatives.Zip(FoodNotes.OfAlternatives(rawText, alternatives), WithFoodOfTheLine).Select(pick => new Substitution(
             canonicalName,
-            AlternativeName(canonicalName, a),
+            AlternativeName(canonicalName, pick.Shown),
             CookingContext.Any, SubstitutionQuality.Equivalent, EitherOrNote)
         {
-            Fixes = FixesOfPick(a, note),
+            Fixes = FixesOfPick(pick.Name, pick.Note),
         });
         var ownLoads = LoadsOfSingleFoods(canonicalName, alternatives, rawText);
         List<LineFood> inFront = WithWord().IsMatch(alternatives[0]) ? [.. FoodsSideBySide(alternatives[0]).SkipLast(1)] : [];
@@ -162,6 +162,14 @@ public sealed partial class KnowledgeBase
             .Where(s => !s.LabelCheck)
             .Select(s => s with { FromCanonical = canonicalName });
         return [.. picks.Concat(swaps).DistinctBy(s => s.ToDisplay, StringComparer.OrdinalIgnoreCase)];
+
+        // "Alkoholfreier" of "alkoholfreier oder normaler Rotwein" is a wine too, and holds what its word does not free it of.
+        (string Shown, string Name, string Note) WithFoodOfTheLine(string alternative, string note)
+        {
+            return OfferedFreeWords.WithFoodOfTheLine(alternative, alternatives) is { } whole
+                ? (whole.Text, whole.Name, whole.Text)
+                : (alternative, alternative, note);
+        }
 
         Substitution? LeavingWhatStays(string alternative, Substitution swap)
         {

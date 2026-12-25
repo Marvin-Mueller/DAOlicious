@@ -71,7 +71,7 @@ test('A person\'s kitchen card opens from their settings page', async ({ page })
   const { personId } = await ownPerson(page, name, { avoid: 'Peanut', householdShown: 'true' });
   try {
     await page.goto('/profile/person/standard');
-    await page.locator('a.person-form__card').click();
+    await page.locator('a.person-form__card[href^="/eating-out"]').click();
     await expect(page).toHaveURL(/\/eating-out\?person=standard$/);
     await expect(page.locator('#kitchen-card')).toBeVisible();
 
