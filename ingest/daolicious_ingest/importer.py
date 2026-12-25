@@ -104,12 +104,12 @@ def import_url(  # noqa: PLR0913 -- all parameters are distinct injection points
     ingested_at: str,
     image_dir: str | None = None,
     household: str | None = HOME_HOUSEHOLD,
+    found_fn: Callable[[dict[str, Any]], None] | None = None,
     scrape_fn: Callable[[str], dict[str, Any]] | None = None,
     score_fn: Callable[[dict[str, Any]], dict[str, Any]] | None = None,
     image_fetch_fn: Callable[[str], bytes] | None = None,
     role_classifier: RoleClassifier | None = None,
     translator: translation.RecipeTranslator | None = None,
-    found_fn: Callable[[dict[str, Any]], None] | None = None,
 ) -> dict[str, Any]:
     """Validate, scrape, score, and persist a single recipe URL (any website).
 

@@ -24,3 +24,17 @@
         <button type="button" class="btn btn--primary btn--block">Hinzufügen</button>
     </div>
 </section>
+
+@* A recipe while it is being added (RecipeForming.razor). *@
+<section class="section" aria-labelledby="ds-forming">
+    <h2 id="ds-forming" class="section__title">Rezept entsteht</h2>
+    <div class="forming">
+        <div class="forming__frame forming__frame--wait" aria-hidden="true"></div>
+        <h3 class="page-title">Kürbissuppe mit Apfel</h3>
+        <p class="forming__state">@T["Import.Activity.Adding"]</p>
+        <ul class="forming__lines">
+            <li>800 g Kürbis</li>
+            <li>1 Apfel</li>
+        </ul>
+    </div>
+</section>
