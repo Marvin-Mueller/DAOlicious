@@ -163,7 +163,7 @@ public sealed partial class DraftStore
             {
                 ScanKind.Meal => await CreatePlateAsync(files[0], ReadLine(id, "person.txt")!, [], ReadLine(id, "language.txt") ?? "de", ct).ConfigureAwait(false),
                 ScanKind.ShoppingList => await CreateListAsync(files, ct).ConfigureAwait(false),
-                ScanKind.Recipe or ScanKind.Menu or ScanKind.Other or ScanKind.Package or ScanKind.Food or _ => await CreateAsync(files, text: null, url: null, ct).ConfigureAwait(false),
+                ScanKind.Recipe or ScanKind.Menu or ScanKind.Other or ScanKind.Package or ScanKind.Food or ScanKind.Stock or _ => await CreateAsync(files, text: null, url: null, ct).ConfigureAwait(false),
             };
             await File.WriteAllTextAsync(Path.Combine(FolderOf(copy), ScanOriginFile), id, ct).ConfigureAwait(false);
             return copy;

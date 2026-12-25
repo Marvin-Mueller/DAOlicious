@@ -6,7 +6,7 @@
 /* Picture and answer fit on one phone screen together. */
 .scan-any__entry:has([data-keep-now]:not([hidden])) .scan-view--any { max-height: 32dvh; }
 /* The first look says what can be scanned; after a catch it only covers the picture. */
-.scan-any__entry:has(.scan-keep:not([hidden])) .scan-view__hint,
+.scan-any__entry:has(.scan-keep:not([hidden])) :is(.scan-view__hint, .scan-any__kinds),
 /* Open drafts would name the rows a second time. */
 .scan-any:has(.scan-keep:not([hidden])) .scan-any__entry ~ *,
 /* On the walk there is one thing to do. */
