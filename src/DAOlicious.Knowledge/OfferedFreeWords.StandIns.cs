@@ -45,7 +45,10 @@ internal static partial class OfferedFreeWords
             _ => [(name, line), (nameWithIt, lineWithIt)],
         };
 
-        string Without(string text, bool asFood) => WithoutStandIns(text, isFood, isChoice, asFood);
+        string Without(string text, bool asFood)
+        {
+            return WithoutStandIns(text, isFood, isChoice, asFood);
+        }
     }
 
     private static string WithoutStandIns(string text, Func<string, bool> isFood, bool isChoice, bool asFood)
@@ -54,7 +57,7 @@ internal static partial class OfferedFreeWords
         for (var i = 0; i < MostStandIns && StandInOf(rest, isFood, isChoice) is { } standIn; i++)
         {
             var front = rest[..standIn.Start].TrimEnd(' ', ',', ';', ':', '-', '–', '—', '*', '|', '/', '.', '=');
-            var isWholeNote = front.EndsWith('(') || front.EndsWith('[');
+            var isWholeNote = front is [.., '(' or '['];
             rest = (standIn.InBrackets, asFood) switch
             {
                 (true, _) when isWholeNote => $"{front[..^1].TrimEnd()} {rest[(standIn.End + (standIn.End < rest.Length ? 1 : 0))..].TrimStart()}",
@@ -127,7 +130,7 @@ internal static partial class OfferedFreeWords
         var start = wordStart;
         foreach (var token in TokenRegex().Matches(text[from..wordStart]).Reverse())
         {
-            if (!LeadingHintRegex().IsMatch(token.Value) && !(token.Value.EndsWith('-') || FreeWordRegex().IsMatch(token.Value)))
+            if (!LeadingHintRegex().IsMatch(token.Value) && !(token.Value is [.., '-'] || FreeWordRegex().IsMatch(token.Value)))
             {
                 break;
             }

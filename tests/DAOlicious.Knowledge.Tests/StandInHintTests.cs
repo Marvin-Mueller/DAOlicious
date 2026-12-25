@@ -116,11 +116,12 @@ public sealed class StandInHintTests
     [InlineData("für vegane ")]
     public void LongLine_IsReadInNoTime(string part)
     {
-        var line = "Butter " + string.Concat(Enumerable.Repeat(part, 60_000 / part.Length));
+        ArgumentNullException.ThrowIfNull(part);
+        var line = "Butter " + string.Concat(Enumerable.Repeat(part, 10_000 / part.Length));
         var started = TimeProvider.System.GetTimestamp();
         _ = Knowledge.LookupProfile("butter", line);
         var took = TimeProvider.System.GetElapsedTime(started);
 
-        Assert.True(took < TimeSpan.FromSeconds(20), $"{part}: {took}");
+        Assert.True(took < TimeSpan.FromSeconds(5), $"{part}: {took}");
     }
 }

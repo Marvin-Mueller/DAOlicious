@@ -27,7 +27,7 @@ public sealed partial class KnowledgeBase
     }
 
     private IEnumerable<Reading> WithoutStandIn(Reading line) =>
-        OfferedFreeWords.ReadingsWithoutStandIn(line.Name, line.Line, food => food.Length > 0 && ProfileOf(new Reading(food.ToLowerInvariant(), food)) is not null)
+        OfferedFreeWords.ReadingsWithoutStandIn(line.Name, line.Line, food => food.Length > 0 && ProfileOf(new Reading(food, food)) is not null)
             .Select(r => new Reading(r.Name, r.Line));
 
     /// <summary>Milk leaves a line of one food only: in "Butter, vegan oder milchfrei, und Sahne" the cream still holds it.</summary>
