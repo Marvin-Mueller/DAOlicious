@@ -79,10 +79,12 @@ Every rule is a review finding when violated.
 - Long words (German recipe titles!) must not overflow: `overflow-wrap`.
 
 **States**
-- Every list has an empty state (`<EmptyState>`): a picture and the next step
-  as a button, no explaining sentence. Every error says what the user can do now; no stack traces,
+- Every list has an empty state (`<EmptyState>`): a picture, a title of a few words that says
+  which kind of empty it is, and the next step as a button; an explaining sentence only for an
+  error or a statement about the rating. Every error says what the user can do now; no stack traces,
   enum names or IDs as the main text.
-- Feedback after actions with `<Notice>`; ongoing work with a counted `progress.progress`
+- Feedback after an action: the changed thing moves; a `<Notice>` only where it cannot show it
+  (not on the screen, or with an undo). Ongoing work with a counted `progress.progress`
   ("3 of 8") or, when the end is unknown, a `<LoadingShape>` in the shape of the result.
   No spinners, no empty boxes; a refreshed list keeps its old entries (`data-results`).
 
@@ -94,7 +96,7 @@ Every rule is a review finding when violated.
 - No flicker: no visible full reloads, no layout jumps (fixed
   image sizes, reserved space), no flash when switching themes.
   Every `<form>` with `data-enhance` (the CI checks this). No `data-enhance-nav="false"`,
-  no meta refresh (pattern: `data-autorefresh`). Feedback after an action that stays on
+  no meta refresh (pattern: `data-autorefresh`). Feedback that needs words (section "States") stays on
   the page as a `<Notice Toast>`. Details: `docs/design/README.md`, decision 11.
 
 **At a glance, without duplication**
@@ -113,6 +115,9 @@ Every rule is a review finding when violated.
 - Status and reasoning in one line instead of a label plus an explanatory sentence.
 
 **Show, don't write** (the rule and what keeps its words: `docs/design/README.md`, "Direction")
+- A changed screen is one where the PR adds or changes a text, a control or the layout. A fix that
+  does none of that needs no lists; it says so in one line. For a change in one sheet or section,
+  the lists cover that sheet or section.
 - Go through every visible text of each changed screen, also empty, loading and success states,
   sheets and folds. For each one: can a picture, symbol, bar, ring or motion say it? Then replace it.
 - A state ("3 of 8 are done") becomes a bar; an instruction ("Tap on a day to …") goes, and the

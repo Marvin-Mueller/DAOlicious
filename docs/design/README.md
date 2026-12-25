@@ -30,13 +30,16 @@ orientation, not as a template. For DAOlicious this means:
 - **Show, don't write.** Everything a picture, symbol, bar, ring or motion can say is shown,
   not written. Words that stay: names (dishes, people, foods, places), numbers with their unit,
   the label of a control whose symbol is not known to everyone, errors with their next step,
-  help and recipe text. What protects someone always keeps clear words, never a symbol or
-  colour alone: verdicts and their reasons, allergens, warnings, the disclaimer. Not on a page:
-  sentences that tell a state ("This week is still free"), instructions ("Tap on a day to …") and
-  explanations. An empty page shows its picture and one button. A symbol must be understood
-  without its words (cart, clock, camera); if it is not, it gets a label of one or two words.
-  Screen readers always get the words (`aria-label`, `.visually-hidden`).
-  What happens is shown as a motion (section "Motion").
+  help and recipe text. **What protects someone** always keeps clear words, never a symbol or
+  colour alone, and none of the limits below apply to it: verdicts and their reasons (also "nothing
+  suits"), allergens, warnings, the disclaimer, substitutes and what to do without one, "not fully
+  checked", estimates, and the line that says what a health setting does (`People.UpTo.Hint`).
+  Everywhere else a page has no sentences that tell a state ("This week is still free"), no
+  instructions ("Tap on a day to …") and no explanations. An empty page shows its picture, a title
+  of a few words that says which kind of empty it is ("No recipes yet", "No hits") and the button
+  for the next step. A symbol must be understood without its words (cart, clock, camera); if it is
+  not, it gets a label of one or two words. Screen readers always get the words (`aria-label`,
+  `.visually-hidden`). What happens is shown as a motion (section "Motion").
 
 ## Building a screen
 
@@ -304,7 +307,7 @@ Playwright with `forcedColors: 'active'` (`e2e/tests/forced-colors.spec.ts`).
 | Score badge | `<ScoreBadges>`, `.score-badge` (css/score-badge.css) | nutrition score in a list row's meta line ("Nutri B", "Teller 2/3"), only for scores a person of "Today for" chose on their person page; outlined pill in `--color-line-strong`, never a traffic light colour or a fill; "*" with hidden text when computed without the party's substitute (wish 12e, ADR 0031) |
 | Button | `.btn` + `--primary` / `--secondary` / `--quiet` / `--danger` / `--accent` | neutral (ADR 0085): primary is ink (`--color-ink`), secondary paper (`--color-surface-2`), quiet plain text; max. one primary per screen; `--accent` only for the one action a screen is about |
 | Icon button | `.icon-btn` (paper), `.icon-btn--accent` (accent fill) | action of a page next to the title (share icon on the shopping list); accent only for the one main action, "+" on the recipe list, always with `aria-label` |
-| Once hint | `<OnceHint Key="…">` (js/once-hints.js, cookie `dao-seen`) | a how-to line ("Tap ingredients to tick them off") shown on the first visit only; never for a rating, a warning or a number the person needs |
+| Once hint | `<OnceHint Key="…">` (js/once-hints.js, cookie `dao-seen`) | a how-to line ("Tap ingredients to tick them off") shown on the first visit only. Not for new screens: a control that needs it is the thing to improve ("Show, don't write"); the ones that exist go when their page is reworked. Never for a rating, a warning or a number the person needs |
 | Glass button | `.glass-btn` (round, `--glass-bg`, `--color-line-strong` border, `--shadow-control`; `css/glass.css`) | a control that floats over content or a photo (save, more, the back button). Back is `.back-link`: the same round glass button with the chevron only, the label stays in the markup as its accessible name; top left on every detail page |
 | Nutrition table | `<NutritionTable>`, `.nutri__table` | the eight values with "vom Tag" (share of the reference intake), hairlines, "davon …" sub-rows in `--color-text-2`, no colour on the share; recipe page (inside `details.nutri`) and the diary report |
 | Number row | `dl.number-row` (css/number-row.css), each `<div>` holds `<dt>` label and `<dd>` count | up to three large plain counts with a label under each (monthly review card in the diary, [features/monthly-review.md](../features/monthly-review.md)); zero counts are left out, never traffic-light colours; later totals (budget, nutrition) reuse it |
@@ -370,9 +373,9 @@ Playwright with `forcedColors: 'active'` (`e2e/tests/forced-colors.spec.ts`).
 | Paper sheet | `.menu-paper` (`__photo`, `__art` or `__numeral`, `__main`, `__kicker`, `__folio`) in `css/pages/menu-booklet.css` | the preview of a printed page, first used by the menu ([features/menu-booklet.md](../features/menu-booklet.md)): always light (`color-scheme: light`), one A4 layout in mm and pt (`--type-paper-*`), scaled down on screen; photos and drawings run to the edge; no gradients, masks or transparency, they break in some PDF viewers |
 | Look picker | `<MenuDesignPicker>` in `css/pages/menu-designs.css` | a few looks of a printed page as small sheets of paper, radio buttons underneath; the one that suits is already chosen; the last tile, a dashed empty sheet, makes one of one's own. The looks are data (`MenuDesign`): palette, ornament (`wwwroot/img/menu/*.svg`) and lettering from fixed sets, `--paper-*` colours only |
 | Timeline list | `ol.timeline`, `.timeline__line` (`__time`, `__text`, `__title`, `__meta`) in `css/plan-occasion.css` | steps against the clock: a fixed time column with tabular figures and the text beside it, grouped by short headings ("Am Vortag", "Am Tag"); a line without a clock time keeps the column empty; first used by an occasion's "Ablauf" ([features/occasions.md](../features/occasions.md)), reuse for meal prep or the cooking mode |
-| Notice | `<Notice Kind="info|success|warn|error">` | feedback after actions, warnings |
+| Notice | `<Notice Kind="info|success|warn|error">` | warnings, errors; success only where the changed thing cannot show it: it is not on the screen, or there is an action such as „Rückgängig“ |
 | Status pill | `.status-pill` (`role="status"`, css/connection.css) | a short floating "what just happened" that needs no action: the server is restarting, a voice command was heard in the cooking mode (`.cook-voice__pill` sits below the cooking bar); never for errors that need a next step (Notice) |
-| Empty state | `<EmptyState>` with `<EmptyArt>` (css/character.css) | no data, error, not found: a small line drawing (pot, basket, map; picked from `IconName`), otherwise the logo itself (`<BrandMark>`), cracked for an error, + next step as a button; only an error or a missing page also says what is going on |
+| Empty state | `<EmptyState>` with `<EmptyArt>` (css/character.css) | no data, error, not found: a small line drawing (pot, basket, map; picked from `IconName`), otherwise the logo itself (`<BrandMark>`), cracked for an error, a title of a few words + next step as a button; the explaining line only for an error, a missing page or a statement about the rating ("nothing suits") |
 | Icon | `<Icon Name="…">` | Phosphor icons, see Icons; add new icons only there |
 | Progress | `progress.progress` with `value` and `max` | work with a known count (recipe 3 of 8); never as an indeterminate spinner |
 | Loading shape | `<LoadingShape Shape="recipe|rows|lines">` (`css/calm-loading.css`) | something is being made or read (import, reading a receipt or plate photo, looking up a product, writing our version): a placeholder in the shape of the result, breathing slowly (still with reduced motion), next to the waiting text in an `aria-live` region; photos on their way show the same calm fill and fade in once, never again in the same tab (`js/calm-loading.js`); a list being refreshed (`[data-results]`) keeps its old entries and dims until the new ones are there |
@@ -716,9 +719,10 @@ The UI is German; the examples below are the German UI strings, with English glo
 - **Informal "du", sentence case, otherwise normal spelling.** No ALL CAPS, no
   exclamation marks, no emojis. `de.json` is Standard German with ß; the Swiss
   spelling („heisst“) is produced automatically in `de-CH`.
-- **Feedback:** success short („Gespeichert.“, "Saved."). Errors say what's going on and what
-  helps now („Import hat nicht geklappt“, "Import didn't work", + reason + „Nochmal
-  versuchen“, "Try again"). No blame, no technical details as the main text.
+- **Feedback:** the changed thing shows a success itself ("Motion"); only where it cannot (not on
+  the screen, or an undo is offered) a short toast („Gespeichert.“, "Saved."). Errors say what's
+  going on and what helps now („Import hat nicht geklappt“, "Import didn't work", + reason +
+  „Nochmal versuchen“, "Try again"). No blame, no technical details as the main text.
 - **Dependent options** sit directly below what they depend on, and are only
   visible while it is switched on (example: „Auch „Unsicher“ meiden“, "Also avoid
   'uncertain'", only when histamine intolerance is on; „Fisch und Fleisch ganz frisch“,
@@ -854,8 +858,8 @@ so **the assessment is the heart of the UI**:
    - `wwwroot/js/app.js` keeps the scroll position when you stay on the same page.
      It shows a subtle waiting state and prevents double submission.
    - The status page refreshes without reloading (`data-autorefresh`, no meta refresh).
-   - Feedback after an action appears as a notice at the bottom (`<Notice Toast>`), because
-     the top of the page is often out of view then.
+   - Feedback the changed thing cannot show itself (section "Copy", "Feedback") appears as a notice
+     at the bottom (`<Notice Toast>`), because the top of the page is often out of view then.
    - Fonts are preloaded. Page moves inside the app follow "Motion" (ADR 0077): they
      never wait for the server longer than `--nav-wait` and never fade the whole page.
 12. **Navigation shows places, not actions (2026-12-07).** Tabs/top navigation only for
