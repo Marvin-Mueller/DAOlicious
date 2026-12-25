@@ -1,0 +1,79 @@
+@using DAOlicious.Web.Import
+@using DAOlicious.Web.Household
+@inject IImportJobScheduler Jobs
+@inject IServiceProvider Services
+@* Quietly below the ways to add a recipe: the guide for sharing from other apps and what the
+   household imported last. *@
+<ul class="list">
+    @* Sharing from Instagram, TikTok & co. needs a one-time setup per phone: illustrated
+       guide on its own page (ShareSetupPage.razor), opened for the phone at hand. *@
+    <li>
+        <a href="@ShareGuide.Path" class="row row--compact">
+            <span class="row__body">
+                <span class="row__title">@T["Share.Title"]</span>
+                <span class="row__meta">@T["Guide.Meta"]</span>
+            </span>
+            <Icon Name="chevron-right" Class="row__chevron" />
+        </a>
+    </li>
+</ul>
+@if (_recent.Count > 0)
+{
+    <section aria-labelledby="recent-heading">
+        <h3 id="recent-heading" class="add-recipe__recent">@T["Import.Recent"]</h3>
+        <ul class="list">
+            @foreach (var job in _recent)
+            {
+                <li>
+                    <a href="@($"/import/status/{job.Id}")" class="row row--compact">
+                        <span class="row__body">
+                            <span class="row__title row__title--truncate">@JobTitle(job)</span>
+                        </span>
+                        <span class="status status--@job.State.ToString().ToLowerInvariant()">@StateLabel(job.State)</span>
+                        <Icon Name="chevron-right" Class="row__chevron" />
+                    </a>
+                </li>
+            }
+        </ul>
+    </section>
+}
+
+@code {
+    /// <summary>How many of the last imports show.</summary>
+    [Parameter] public int Recent { get; set; } = 5;
+
+    private IReadOnlyList<ImportJob> _recent = [];
+
+    protected override void OnInitialized()
+    {
+        // The check after each start shows up only when it actually re-rated something.
+        // Only this household's imports (ADR 0036); the app-wide re-rating shows for
+        // everyone. Receipts are household prices and menu designs a look, not imports: they
+        // stay on their own pages.
+        var household = Services.CurrentHousehold().Id;
+        _recent = [.. Jobs.Recent(50).Where(j => j.Kind switch
+        {
+            ImportJobKind.ExtractReceipt or ImportJobKind.DesignMenu or ImportJobKind.Discover => false,
+            // Without an ingredient it only follows a save: nobody asked for it.
+            ImportJobKind.Homemade when j.Ingredient is null => false,
+            ImportJobKind.Reevaluate => j.Progress is not null,
+            _ => j.IsFor(household),
+        }).Take(Recent)];
+    }
+
+    // "https://www.chefkoch.de/rezepte/123/name.html" -> "chefkoch.de/rezepte/123/name.html"
+    private static string ShortUrl(string? url) =>
+        url is null ? "" : url.Replace("https://", "", StringComparison.Ordinal).Replace("http://", "", StringComparison.Ordinal).Replace("www.", "", StringComparison.Ordinal);
+
+    private string JobTitle(ImportJob job) => job.Kind == ImportJobKind.Product
+        ? T["Scan.Job", job.Barcode ?? ""]
+        : ImportJob.TitleOf(job.Kind) is { } title ? T.Text(title) : ShortUrl(job.Url);
+
+    private string StateLabel(ImportJobState state) => state switch
+    {
+        ImportJobState.Queued => T["Import.State.Queued"],
+        ImportJobState.Running => T["Import.State.Running"],
+        ImportJobState.Succeeded => T["Import.State.Succeeded"],
+        _ => T["Import.State.Failed"],
+    };
+}

@@ -42,6 +42,12 @@ public interface IRecipeQuery
     IReadOnlyDictionary<string, string> IngredientDepartments() => new Dictionary<string, string>();
 
     /// <summary>
+    /// Whether another household has the recipe too: its row is stored once (ADR 0036), so the
+    /// ingest refuses to replace its text.
+    /// </summary>
+    bool IsShared(string id) => false;
+
+    /// <summary>
     /// Written variants of a recipe (ADR 0034), as the ingest stored them; empty when
     /// none was written or the DB predates them. Which one shows for a party is decided by the
     /// caller from their flags and the household's review.
