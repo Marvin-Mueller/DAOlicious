@@ -1,0 +1,70 @@
+import { test, expect, expectNoHorizontalScroll, openSavedRecipe } from './fixtures';
+
+// docs/features/bring-back.md: a dish nobody finds becomes a draft, the cooking mode asks what was
+// missing, the next version replaces the first, and the first can be brought back. The fresh
+// household answers with a fixed model reply (e2e/fixtures/generated-draft.json).
+test('A missed dish: first version, what was missing, next version, and back', { tag: '@ingest' }, async ({ page }) => {
+  test.setTimeout(150_000);
+  // Own texts instead of the fixed reply's: leftover-draft.fresh.spec.ts needs a household without its words.
+  const save = async (title: string) => {
+    await page.locator('input[name="Form.Title"]').fill(title);
+    const lines = page.locator('[data-rows="Ingredient"] [data-row-field]');
+    await lines.nth(0).fill('200 g Reis');
+    await lines.nth(1).fill('2 Karotten');
+    await page.locator('button[name="Form.Action"][value="save"]').click();
+  };
+  const title = 'Moussaka mit Karotte';
+  await page.goto('/?showRed=true&q=Moussaka');
+  const offer = page.locator('form[data-comeback-offer]');
+  await expect(offer.locator('.leftover-draft__hint')).toContainText('du prüfst ihn');
+  await expectNoHorizontalScroll(page);
+  await offer.getByRole('button', { name: 'Verträgliche Version entwerfen' }).click();
+
+  await expect(page).toHaveURL(/\/import\/draft\//, { timeout: 30_000 });
+  await expect(page.getByRole('heading', { name: 'So kommt es ans Original heran' })).toBeVisible();
+  await expect(page.locator('.comeback-changes li')).toHaveText('Pastinake bringt die Süße, die sonst die Tomate gibt.');
+  await save(title);
+  await openSavedRecipe(page, title, 30_000);
+  const address = new URL(page.url()).pathname;
+  await expect(page.locator('#versions .section__title')).toHaveText('Version 1');
+
+  // The cooking mode's last screen asks; the chips are real checkboxes.
+  await page.goto(`${address}/cook`);
+  const ask = page.locator('form[data-comeback-ask]');
+  await expect(ask).toContainText('Was fehlt noch zu „Moussaka“?');
+  await page.goto(`${address}#versions`);
+  await expect(ask.getByText('Cremigkeit')).toBeVisible();
+  await ask.locator('label.chip', { hasText: 'Cremigkeit' }).click();
+  await expect(ask.locator('input[value="creaminess"]')).toBeChecked();
+  await ask.getByLabel('Etwas anderes').fill('mehr Sauce');
+  await expectNoHorizontalScroll(page);
+  await ask.getByRole('button', { name: 'Nächste Version' }).click();
+
+  await expect(page).toHaveURL(/\/import\/draft\//, { timeout: 30_000 });
+  await expect(page.getByRole('heading', { name: 'Das ist neu' })).toBeVisible();
+  await save('Moussaka');
+
+  // Same recipe, new text; the first version stays with what it lacked.
+  await expect(page.locator('h1')).toHaveText('Moussaka', { timeout: 30_000 });
+  await expect(page.locator('#versions .section__title')).toHaveText('Version 2');
+  const first = page.locator('.comeback-versions li');
+  await expect(first).toContainText('Version 1');
+  await expect(first).toContainText('Es fehlte: Cremigkeit, mehr Sauce');
+
+  await first.getByRole('button', { name: 'Zurückholen' }).click();
+  await expect(page.locator('h1')).toHaveText(title, { timeout: 30_000 });
+  await expect(page.locator('#versions .section__title')).toHaveText('Version 3');
+
+  await page.goto(`${address}#versions`);
+  await ask.getByRole('button', { name: 'Schmeckt wie früher' }).click();
+  await expect(page.locator('#versions .fold__value')).toHaveText('Schmeckt wie früher');
+  await page.goto(`${address}/cook`);
+  await expect(page.locator('.cook, main').first()).toBeVisible();
+  await expect(ask).toHaveCount(0);
+
+  // Clean up: the fresh household is shared, so a retry must find the empty state again.
+  await page.goto(address);
+  await page.locator('button[data-tour="recipe-more"]').click();
+  await page.getByRole('button', { name: 'Rezept löschen' }).click();
+  await expect(page).toHaveURL(/[?&]deleted=/);
+});

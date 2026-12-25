@@ -14,3 +14,29 @@
   font: var(--type-footnote);
   text-align: center;
 }
+
+.leftover-draft + .btn { margin-top: var(--space-3); }
+
+/* A missed dish (docs/features/bring-back.md): what is missing, and the versions before. */
+.comeback-ask {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+.comeback-ask__missing,
+.comeback-ask .field {
+  width: 100%;
+  margin: 0;
+}
+
+.comeback-ask__missing legend { margin-bottom: var(--space-2); }
+
+.hint + .comeback-ask { margin-top: var(--space-4); }
+
+.comeback-versions { margin-top: var(--space-4); }
+.comeback-versions .row__meta { overflow-wrap: anywhere; }
+
+.comeback-changes { margin-block: var(--space-4); }
+.comeback-changes ul { margin: var(--space-2) 0 0; padding-inline-start: var(--space-5); }

@@ -122,6 +122,13 @@ public static class ProfileEndpoints
                 TracesToo = Switches(form, avoid, Components.UI.TraitText.Traceable, Components.UI.TraceFields.Field),
                 CookedFine = Switches(form, avoid, Components.UI.TraitText.HeatLabile, Components.UI.CookedFineFields.Field),
             };
+            if (IsChecked(form, Components.Pages.PersonSettings.AskedKey)
+                && !IsChecked(form, Components.Pages.PersonSettings.UnrestrictedKey)
+                && !settings.HasRestrictions())
+            {
+                return Results.LocalRedirect(PersonDraft.AskAgainUrl(form));
+            }
+
             // Person and household membership change in one step under the household's gate
             // (ADR 0027), so nobody sees a new person whose household switch is not applied yet.
             PersonProfile saved;
@@ -213,7 +220,7 @@ public static class ProfileEndpoints
 
     /// <summary>A choice of the person form (list score; age group, docs/plans/kids.md) by its
     /// name; absent, unknown or numeric = keep the stored one.</summary>
-    private static T? ParseEnum<T>(string? value)
+    internal static T? ParseEnum<T>(string? value)
         where T : struct, Enum =>
         Enum.TryParse<T>(value, out var parsed) && Enum.IsDefined(parsed) && !int.TryParse(value, out _) ? parsed : null;
 
@@ -298,10 +305,12 @@ public static class ProfileEndpoints
     /// The ticked chips plus whatever is still in the field (one value each; a typed or pasted
     /// "Oliven, Koriander" is split as well), cleaned like before.
     /// </summary>
-    internal static IReadOnlyList<string> Words(IFormCollection form, string field) =>
-        TasteRule.Clean(string.Join('\n', form[field].Select(v => v ?? "")));
+    internal static IReadOnlyList<string> Words(IFormCollection form, string field) => Words(form[field]);
 
-    private static bool IsChecked(IFormCollection form, string name) =>
+    internal static IReadOnlyList<string> Words(StringValues values) =>
+        TasteRule.Clean(string.Join('\n', values.Select(v => v ?? "")));
+
+    internal static bool IsChecked(IFormCollection form, string name) =>
         string.Equals(form[name].ToString(), "true", StringComparison.OrdinalIgnoreCase);
 
     /// <summary>

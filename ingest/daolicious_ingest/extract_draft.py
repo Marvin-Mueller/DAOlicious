@@ -20,7 +20,8 @@ CLI (used by the web app)::
 
 The folder holds ``input/`` (uploaded files), optional ``text.txt`` and
 ``url.txt``, or ``generate.json`` for a recipe drafted from leftovers
-(``generate_draft``). A read draft with ``units.txt`` is converted again for the
+(``generate_draft``) or as a tolerable version of a missed dish (``bring_back``).
+A read draft with ``units.txt`` is converted again for the
 measuring convention the person picked (``draft_units``). A folder with ``kind.txt`` =
 ``receipt`` is a receipt photo or PDF instead (``receipt_extract``, ADR 0030); it writes
 ``receipt.json``; ``kind.txt`` = ``label`` is a product label photo (``label_extract``,
@@ -40,10 +41,11 @@ import os
 import sys
 from collections.abc import Callable
 from pathlib import Path
-from types import SimpleNamespace
 from typing import Any
 
-from daolicious_ingest import draft_units, generate_draft
+from daolicious_ingest import bring_back, dish_draft, draft_units, generate_draft
+from daolicious_ingest.draft_error import DraftError
+from daolicious_ingest.llm_fixture import FixtureClient
 from daolicious_ingest.llm_role import DEFAULT_MODEL
 from daolicious_ingest.llm_translate import GERMAN_METRIC_RULES, SOURCE_LANGUAGE, language_code
 from daolicious_ingest.logs import get_logger
@@ -124,17 +126,6 @@ _OUTPUT_SCHEMA: dict[str, Any] = {
     ],
     "additionalProperties": False,
 }
-
-
-class DraftError(Exception):
-    """A failure the web app explains with a sentence (``code``)."""
-
-    def __init__(self, code: str, detail: str = "") -> None:
-        super().__init__(detail or code)
-        self.code = code
-
-
-# --- Inputs -------------------------------------------------------------------
 
 
 def shrink_image(data: bytes) -> tuple[bytes, str]:
@@ -332,7 +323,9 @@ def extract(
 
 
 def _generate(draft_dir: Path, client: Any, model: str) -> dict[str, Any]:  # noqa: ANN401 -- client
-    """Leftovers: one request from ``generate.json``, draft marked ``generated``."""
+    """Leftovers or a missed dish: ``generate.json``, draft marked ``generated``."""
+    if bring_back.is_bring_back(draft_dir / "generate.json"):
+        return _bring_back(draft_dir, client, model)
     try:
         request = generate_draft.read_request(draft_dir / "generate.json")
     except generate_draft.GenerateError as exc:
@@ -346,6 +339,24 @@ def _generate(draft_dir: Path, client: Any, model: str) -> dict[str, Any]:  # no
         draft = to_draft({**answer, "servings": servings}, "generated", None)
     except DraftError as exc:  # no sensible dish from these ingredients
         raise DraftError("no_dish") from exc
+    _write(draft_dir, draft)
+    return draft
+
+
+def _bring_back(draft_dir: Path, client: Any, model: str) -> dict[str, Any]:  # noqa: ANN401 -- client
+    """A missed dish: drafted and, where the rating finds clashing lines, corrected once."""
+    request = dish_draft.read_request(draft_dir / "generate.json")
+    if client is None:
+        raise DraftError("llm_off")
+    schema = dish_draft.with_changes(_OUTPUT_SCHEMA)
+
+    def ask(prompt: str, timeout_s: float | None) -> dict[str, Any]:
+        # A request with a time limit of its own is not repeated: the retry would double it.
+        once = client.with_options(timeout=timeout_s, max_retries=0) if timeout_s else client
+        content = [{"type": "text", "text": prompt}]
+        return ask_claude(once, model, content, system=bring_back.SYSTEM_PROMPT, schema=schema)
+
+    draft = dish_draft.draft_dish(request, ask, lambda answer: to_draft(answer, "generated", None))
     _write(draft_dir, draft)
     return draft
 
@@ -374,18 +385,6 @@ def default_client(timeout_s: float = _REQUEST_TIMEOUT_S) -> Any:  # noqa: ANN40
     import anthropic  # noqa: PLC0415
 
     return anthropic.Anthropic(api_key=key, timeout=timeout_s, max_retries=1)
-
-
-class FixtureClient:
-    """Answers every request with one fixed draft, shaped like the Messages API (E2E)."""
-
-    def __init__(self, answer: dict[str, Any]) -> None:
-        self._answer = answer
-        self.beta = SimpleNamespace(messages=SimpleNamespace(create=self._create))
-
-    def _create(self, **_: Any) -> Any:  # noqa: ANN401 -- duck-typed response
-        block = SimpleNamespace(type="text", text=json.dumps(self._answer, ensure_ascii=False))
-        return SimpleNamespace(stop_reason="end_turn", content=[block])
 
 
 def main(argv: list[str] | None = None) -> int:
