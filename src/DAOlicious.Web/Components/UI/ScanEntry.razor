@@ -1,0 +1,81 @@
+@using DAOlicious.Web.Import
+@inject DraftReading Reading
+
+@* The ways in that /scan (anything) and /import (a recipe) share (ADR 0095): the camera, the
+   clipboard, photos and files, and a field for words. js/pages/paste-preview.js shows what was
+   pasted before it is added; without JavaScript the file button and the field do the work. *@
+<div class="scan-any__entry" data-scan-sheet data-scan-any="@(Recipe ? "recipe" : "")" data-page-script="@Assets["js/pages/scanner.js"]">
+    <div class="scan-any__start" data-scan-start>
+        @if (Reading.Enabled || !Recipe)
+        {
+            <ScanCamera Label="@T["Recognise.Camera"]" Class="scan-view--any">
+                <p class="scan-view__hint">@CameraHint</p>
+                @if (Reading.Enabled)
+                {
+                    <button type="button" class="scan-view__shutter" data-scan-shutter aria-label="@T["Recognise.Shutter"]"></button>
+                }
+            </ScanCamera>
+        }
+        <p class="hint" data-scan-offline hidden>@T["Recognise.Offline"]</p>
+
+        <div class="scan-any__ways">
+            @* Shown by js/pages/scan-any.js where the browser lets a page read the clipboard. *@
+            <button type="button" class="btn btn--secondary btn--block" data-scan-paste hidden data-tour="import-link"
+                    data-page-script="@Assets["js/pages/scan-any.js"]"><Icon Name="copy" />@T["Import.Link.Paste"]</button>
+            @if (Reading.Enabled)
+            {
+                @* js/app.js shrinks the photos and sends the form as soon as they are chosen. *@
+                <form method="post" action="@(Recipe ? "/import/extract" : ScanEndpoints.Path)" enctype="multipart/form-data" data-enhance data-upload
+                      data-busy-timeout="90000" class="scan-any__files" data-scan-files id="foto">
+                    <AntiforgeryToken />
+                    @if (SourceUrl is not null)
+                    {
+                        <input type="hidden" name="url" value="@SourceUrl" />
+                    }
+                    <label class="btn @(PhotoIsNext ? "btn--primary" : "btn--secondary") btn--block upload" data-tour="import-photo">
+                        <Icon Name="image" />@T["Recognise.Photo"]
+                        <input type="file" name="files" accept="image/*,application/pdf" multiple class="upload__input" data-resize />
+                    </label>
+                    <noscript><button type="submit" class="btn btn--quiet">@T["Draft.Read"]</button></noscript>
+                </form>
+            }
+            <OwnRecipeButton />
+        </div>
+        <p class="hint" role="status" data-page-script="@Assets["js/pages/clipboard.js"]" data-scan-nothing data-text="@T["Recognise.Nothing"]"></p>
+        @Words
+    </div>
+
+    @* What was pasted; filled and shown by js/pages/paste-preview.js. *@
+    <section class="paste-preview" data-scan-preview data-page-script="@Assets["js/pages/paste-preview.js"]" data-href="@LinkPreviewEndpoints.Path" data-text-picture="@T["Import.Preview.Picture"]"
+             data-text-reading="@T["Recognise.Reading"]" hidden>
+        <div class="paste-preview__card">
+            <div class="paste-preview__pictures" data-preview-pictures hidden></div>
+            @* Holds the picture's place while the link is read, so nothing below jumps when it arrives. *@
+            <div class="paste-preview__place" data-preview-place hidden><Icon Name="image" /></div>
+            <div class="paste-preview__body">
+                <p class="hint" data-preview-from></p>
+                <h2 class="paste-preview__title" data-preview-title tabindex="-1"></h2>
+                <p class="paste-preview__text" data-preview-text aria-live="polite"></p>
+            </div>
+        </div>
+        <button type="button" class="btn btn--primary btn--block" data-preview-add>@T["Import.Submit"]</button>
+        <button type="button" class="btn btn--quiet btn--block" data-preview-back>@T["Import.Preview.Other"]</button>
+    </section>
+</div>
+
+@code {
+    /// <summary>Everything taken here is a recipe; otherwise it is sorted first.</summary>
+    [Parameter] public bool Recipe { get; set; }
+
+    /// <summary>What the camera can take.</summary>
+    [Parameter, EditorRequired] public string CameraHint { get; set; } = "";
+
+    /// <summary>The post the photos belong to (screenshots of its caption), kept as the recipe's source.</summary>
+    [Parameter] public string? SourceUrl { get; set; }
+
+    /// <summary>Only photos can help now: that way stands out.</summary>
+    [Parameter] public bool PhotoIsNext { get; set; }
+
+    /// <summary>The form for words, marked <c>data-scan-form</c>, its field named <c>text</c>.</summary>
+    [Parameter, EditorRequired] public RenderFragment Words { get; set; } = default!;
+}

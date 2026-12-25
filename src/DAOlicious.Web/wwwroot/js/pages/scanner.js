@@ -216,6 +216,7 @@
     // takes photos without the reader, and the next start tries to load it again.
     let readingFor = null;
     const read = async (el, video, form, mine) => {
+        if (el.dataset.scanAny === 'recipe') return; // a barcode beside a recipe means nothing there
         if (timer !== null || readingFor === mine) return;
         readingFor = mine;
         try {
@@ -326,8 +327,14 @@
     // The open sheet on its camera step, if there is one.
     const openCameraSheet = () => {
         const el = sheet();
-        return el && isShown(el) && el.querySelector('[data-scan-view]') ? el : null;
+        return el && !window.dao.scanPaused && isShown(el) && el.querySelector('[data-scan-view]') ? el : null;
     };
+
+    // What was pasted is shown instead of the picture, or put away again (js/pages/scan-any.js).
+    document.addEventListener('dao:scan-paused', () => {
+        const el = openCameraSheet();
+        if (el) start(el); else stop();
+    });
 
     // Opening starts the camera; closing stops it and takes the step out of the address,
     // so a later re-render of the list does not open the sheet again.

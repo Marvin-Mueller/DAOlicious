@@ -12,8 +12,8 @@ still missing and drafts the next version from that, until it tastes like it use
 
 - **Start:** in the recipe list, when a searched dish finds nothing that suits (no other filter
   set), and on a recipe that does not suit, above the alternatives (`ComebackOffer`), unless it is
-  a version of a missed dish itself: that one has "Next version". Also by name in the sheet
-  behind "+", folded below the four ways to add a recipe (`ComebackAdd`). Only with a
+  a version of a missed dish itself: that one has "Next version". Also by name on the
+  pages of the round button (`/scan`, `/import`), folded below the ways in (`ComebackAdd`). Only with a
   Claude key and for a party that avoids something.
 - **Check:** the ordinary draft page, with a short list of what stands in for what or what is
   new. Saving rates the draft like any recipe.

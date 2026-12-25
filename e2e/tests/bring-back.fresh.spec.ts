@@ -20,18 +20,17 @@ test('A missed dish: first version, what was missing, next version, and back', {
   await expectNoHorizontalScroll(page);
   await expect(offer.getByRole('button', { name: 'Passende Version entwerfen' })).toBeVisible();
 
-  // The same by name, behind "+"; a name of spaces only is not sent.
-  await page.locator('button[popovertarget="add-recipe"]').first().click();
-  const sheet = page.locator('#add-recipe');
+  // The same by name, on the page of the round button; a name of spaces only is not sent.
+  await page.goto('/scan');
+  const sheet = page.locator('.add-recipe__more');
   await sheet.getByText('Ein Gericht, das dir fehlt').click();
   const dish = sheet.getByRole('textbox', { name: 'Ein Gericht, das dir fehlt' });
   await dish.fill('    ');
   await sheet.getByRole('button', { name: 'Passende Version entwerfen' }).click();
   expect(await dish.evaluate((el: HTMLInputElement) => el.validity.patternMismatch)).toBe(true);
-  await expect(sheet).toBeVisible();
+  await expect(page).toHaveURL(/\/scan$/);
   await dish.fill('Moussaka');
   await sheet.getByRole('button', { name: 'Passende Version entwerfen' }).click();
-  await expect(sheet).toBeHidden();
 
   await expect(page).toHaveURL(/\/import\/draft\//, { timeout: 30_000 });
   await expect(page.getByRole('heading', { name: 'So kommt es ans Original heran' })).toBeVisible();

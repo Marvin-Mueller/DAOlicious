@@ -120,7 +120,60 @@ public sealed partial class ScanTests : IDisposable
         Assert.Equal("/scan?problem=empty", await SendTextAsync("  "));
         Assert.Equal("/scan?problem=link", await SendTextAsync("http://localhost/rezept"));
         Assert.StartsWith("/import?url=", await SendTextAsync("https://www.instagram.com/p/abc/"), StringComparison.Ordinal);
-        Assert.Equal("/", await SendTextAsync("Suppe\n1 Karotte\nAlles weich kochen."));
+        Assert.StartsWith("/import/status/", await SendTextAsync("Suppe\n1 Karotte\nAlles weich kochen."), StringComparison.Ordinal);
+    }
+
+    private async Task<HttpResponseMessage> AddWordsAsync(string words, string? post = null) =>
+        await _client.PostFormAsync("/import", "/import", [new("_handler", "import-form"), new("text", words), new("url", post ?? "")]);
+
+    [Fact]
+    public async Task AddPage_ALinkPastedInsteadOfACaption_IsAdded()
+    {
+        _ = await AddWordsAsync("Lieber das: https://example.com/rezept", "https://www.tiktok.com/v/1");
+        var job = Assert.Single(Jobs.Recent(5));
+        Assert.Equal(ImportJobKind.Recipe, job.Kind);
+        Assert.Equal("https://example.com/rezept", job.Url);
+    }
+
+    [Fact]
+    public async Task AddPage_ACaptionThatNamesALink_StaysThePosts()
+    {
+        _ = await AddWordsAsync("Hirse-Pfanne: 150 g Hirse, 2 Pastinaken, etwas Öl. Garen und mischen. Mehr auf https://example.com/ich", "https://www.tiktok.com/v/1");
+        var job = Assert.Single(Jobs.Recent(5));
+        Assert.Equal(ImportJobKind.ExtractDraft, job.Kind);
+        Assert.Equal("https://www.tiktok.com/v/1", Drafts.LinkOf(job.DraftId!));
+    }
+
+    [Theory]
+    [InlineData("https://example.com/rezept")]
+    [InlineData("Suppe\n1 Karotte\nAlles weich kochen.")]
+    [InlineData("Suppe von http://localhost/suppe\n1 Karotte, fein gewürfelt\n1 Liter Wasser\nAlles 20 Minuten weich kochen.")]
+    public async Task AddPage_TakesALinkOrAWholeText(string words)
+    {
+        var answer = await AddWordsAsync(words);
+        Assert.Equal(HttpStatusCode.Redirect, answer.StatusCode);
+        var job = Assert.Single(Jobs.Recent(5));
+        Assert.EndsWith(ImportActivity.StatusHref(job.Id), answer.Headers.Location!.OriginalString, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("Petersilie", "noch kein Rezept")]
+    [InlineData("2000000000015", "noch kein Rezept")]
+    [InlineData("https://kuchen/rezept", "vollständigen Link")]
+    [InlineData(" ", "Füge einen Link")]
+    public async Task AddPage_SaysWhatIsMissing_AndStartsNothing(string words, string reason)
+    {
+        var answer = await AddWordsAsync(words);
+        Assert.Contains(reason, WebUtility.HtmlDecode(await answer.Content.ReadAsStringAsync()), StringComparison.Ordinal);
+        Assert.Empty(Jobs.Recent(5));
+    }
+
+    [Fact]
+    public async Task AddPage_InstagramLinkAlone_AsksForScreenshots()
+    {
+        var answer = await AddWordsAsync("https://www.instagram.com/p/abc/");
+        Assert.Contains("problem=instagram", answer.Headers.Location!.OriginalString, StringComparison.Ordinal);
+        Assert.Empty(Jobs.Recent(5));
     }
 
     [Fact]
