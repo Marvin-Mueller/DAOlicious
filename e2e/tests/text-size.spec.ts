@@ -148,6 +148,42 @@ test.describe('with "Sehr gross" at 320 px', () => {
     }
   });
 
+  test('The three colour schemes are equally wide and never overlap', async ({ page }) => {
+    for (const width of [320, 390]) {
+      await page.setViewportSize({ width, height: 640 });
+      await page.goto('/profile?sheet=darstellung');
+      const items = page.locator('.scheme-picker__item');
+      await expect(items.first()).toBeVisible();
+      const boxes = await items.evaluateAll(all => all.map(el => {
+        const { left, right, top, bottom } = el.getBoundingClientRect();
+        return { left, right, top, bottom, cut: el.scrollWidth - el.clientWidth };
+      }));
+      expect(boxes).toHaveLength(3);
+      for (const [i, box] of boxes.entries()) {
+        expect(box.right - box.left, `width at ${width} px`).toBeCloseTo(boxes[0].right - boxes[0].left, 0);
+        expect(box.cut, `label cut at ${width} px`).toBeLessThanOrEqual(1);
+        for (const other of boxes.slice(i + 1)) {
+          expect(box.right <= other.left + 0.5 || box.bottom <= other.top + 0.5, `overlap at ${width} px`).toBe(true);
+        }
+      }
+    }
+  });
+
+  test('A dependent switch is as high as its text', async ({ page }) => {
+    await page.goto('/profile/person/standard?sheet=person-intolerances');
+    // Its switch may be off; nothing is saved here.
+    const master = page.locator('#avoidUncertain');
+    await expect(page.locator('label[for="avoidUncertain"]')).toBeVisible();
+    if (!await master.isChecked()) await page.locator('label[for="avoidUncertain"]').click();
+    const row = page.locator('label[for="assumeFresh"]');
+    await expect(row).toBeVisible();
+    // Once it has folded out, the text stays inside the row.
+    await expect.poll(() => row.evaluate(el => {
+      const [box, text] = [el, el.querySelector('.toggle__text')!].map(e => e.getBoundingClientRect());
+      return text.top >= box.top && text.bottom <= box.bottom && el.scrollHeight <= el.clientHeight + 1;
+    })).toBe(true);
+  });
+
   for (const path of ['/', '/profile', '/recipe/yellow-kartoffelgratin']) {
     test(`No serious a11y violation on ${path}`, async ({ page }) => {
       await page.emulateMedia({ reducedMotion: 'reduce' });

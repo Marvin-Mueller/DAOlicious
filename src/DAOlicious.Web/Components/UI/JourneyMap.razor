@@ -15,6 +15,10 @@
         }
     </svg>
     <figcaption id="journey-count" class="journey-map__count">@T["Journey.Count", Cooked.Count, Map.Countries.Count]</figcaption>
+    @if (Cooked.Count == 0)
+    {
+        <p class="journey-map__count">@T["Journey.HowTo"]</p>
+    }
 </figure>
 
 @code {

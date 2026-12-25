@@ -33,6 +33,10 @@
         }
         <noscript><button type="submit" class="btn btn--primary">@T["Common.Save"]</button></noscript>
     </form>
+    @if (_choice.Off.Count > 0)
+    {
+        <p class="hint">@T["Area.Kept"]</p>
+    }
 </div>
 
 @code {
