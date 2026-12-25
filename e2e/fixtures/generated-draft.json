@@ -50,7 +50,11 @@
   "lettering": "italic",
   "kind": "recipe",
   "sure": true,
-  "foods": [],
+  "foods": [
+    { "de": "Polenta", "text": "Polenta", "amount": "500 g", "sure": true },
+    { "de": "Kapern", "text": "Kapern", "amount": "", "sure": true },
+    { "de": "Tapioka", "text": "Tapioka", "amount": "", "sure": false }
+  ],
   "receipt": true,
   "text": "Dorfladen\nBackpapier 3.10\nTotal 3.10",
   "lines": [

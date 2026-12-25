@@ -1,0 +1,139 @@
+import type { Page } from '@playwright/test';
+import { test, expect, afterPost, expectNoHorizontalScroll } from './fixtures';
+import { withBarcodes, withCamera } from './camera';
+
+// The camera that stays open (ADR 0098). The model's fixed answer (e2e/fixtures/generated-draft.json)
+// is always "recipe", so a walk along the shelves starts here by correcting it to "Vorräte"; the
+// foods it then names are Polenta, Kapern and, not sure, Tapioka.
+
+/** The camera looks at a shelf: wide bars, elsewhere for every number, so each counts as a new one. */
+const shelf = (page: Page, number: number) => page.evaluate(n => {
+  const canvas = Object.assign(document.createElement('canvas'), { width: 1280, height: 960 });
+  const context = canvas.getContext('2d')!;
+  for (let i = 0; i < 6; i++) {
+    context.fillStyle = (i >> (n % 3)) & 1 ? 'white' : 'black';
+    if (n % 2) context.fillRect(0, i * 160, 1280, 160);
+    else context.fillRect(i * 214, 0, 214, 960);
+  }
+  window.cameraShows = canvas;
+}, number);
+
+/** A photo read as "Vorräte"; ends on the walk's check page. */
+const startWalk = async (page: Page) => {
+  await page.goto('/scan');
+  await page.getByRole('button', { name: 'Foto machen' }).click();
+  await expect(page).toHaveURL(/\/import\/draft\//, { timeout: 60_000 });
+  await page.getByRole('link', { name: /Etwas anderes\?/ }).click();
+  await page.getByRole('button', { name: 'Vorräte', exact: true }).click();
+  await expect(page.getByRole('checkbox', { name: 'Polenta' })).toBeVisible({ timeout: 60_000 });
+};
+
+test('Open camera: a second product makes rows, a tap brings the first answer back', async ({ page }) => {
+  await withBarcodes(page);
+  await withCamera(page);
+  await page.goto('/scan');
+  await expect(page.locator('[data-scan-view]')).toBeVisible();
+  const answer = page.locator('[data-keep-now]');
+  const rows = page.locator('[data-keep-rows]');
+
+  await page.evaluate(() => { window.cameraShows = window.drawBarcode('2000000000015'); });
+  await expect(answer.getByRole('heading', { name: 'Tomatensauce Demo' })).toBeVisible({ timeout: 15_000 });
+  await expect(rows).toBeHidden();
+  await page.evaluate(() => { window.cameraShows = window.drawBarcode('2000000000022'); });
+  await expect(answer.getByRole('heading', { name: 'Reis-Kartoffel-Pfanne Demo' })).toBeVisible({ timeout: 15_000 });
+  await expect(rows.getByRole('button')).toHaveText(['Tomatensauce Demo']);
+
+  await rows.getByRole('button', { name: 'Tomatensauce Demo' }).click();
+  await expect(answer.getByRole('heading', { name: 'Tomatensauce Demo' })).toBeVisible();
+  await expect(rows.getByRole('button')).toHaveText(['Reis-Kartoffel-Pfanne Demo']);
+  await expect(page).toHaveURL(/\/scan$/);
+  await expectNoHorizontalScroll(page);
+});
+
+test('Open camera: "Weitere Seite" on the check page goes on with the same recipe', { tag: '@ingest' }, async ({ page }) => {
+  test.setTimeout(120_000);
+  await withCamera(page);
+  await page.goto('/scan');
+  await page.getByRole('button', { name: 'Foto machen' }).click();
+  await expect(page).toHaveURL(/\/import\/draft\//, { timeout: 60_000 });
+  await page.getByRole('link', { name: 'Weitere Seite' }).click();
+  await expect(page).toHaveURL(/\/scan\?after=/);
+  await expect(page.locator('[data-scan-view]')).toBeVisible();
+  // Sent along with the photo, so the model can compare the two (ScanKeepTests).
+  await expect(page.locator('[data-scan-keep]')).toHaveAttribute('data-after', page.url().slice(-32));
+  await page.getByRole('button', { name: 'Foto machen' }).click();
+  await expect(page).toHaveURL(/\/import\/draft\//, { timeout: 60_000 });
+  await page.locator('button[name="Form.Action"][value="discard"]').click();
+  await expect(page).not.toHaveURL(/\/import\/draft\//);
+});
+
+test('Walk along the shelves: the camera takes the photos, one check puts the ticked foods away', { tag: '@ingest' }, async ({ page }) => {
+  test.setTimeout(180_000);
+  await withCamera(page);
+  await startWalk(page);
+  // A guess starts without a tick.
+  await expect(page.getByRole('checkbox', { name: 'Kapern' })).toBeChecked();
+  await expect(page.getByRole('checkbox', { name: 'Tapioka' })).not.toBeChecked();
+  await expectNoHorizontalScroll(page);
+
+  await shelf(page, 1);
+  await page.getByRole('link', { name: 'Weiter aufnehmen' }).click();
+  const check = page.locator('[data-keep-check]');
+  await expect(check).toBeVisible({ timeout: 15_000 });
+  await expect(check).toContainText('Prüfen');
+  await expect(page.locator('[data-scan-shutter]')).toHaveAttribute('data-auto', 'on');
+  // Nobody taps: a new shelf in a calm picture is enough.
+  const frames = page.locator('.scan-film__frame');
+  await expect(frames).toHaveCount(1, { timeout: 15_000 });
+  await shelf(page, 2);
+  await expect(frames).toHaveCount(2, { timeout: 15_000 });
+  await expect(page.locator('.scan-film__frame[data-state="read"]')).toHaveCount(2, { timeout: 60_000 });
+  await expect(check.locator('[data-keep-count]')).toHaveText('3');
+  await expectNoHorizontalScroll(page);
+
+  await check.click();
+  await expect(page).toHaveURL(/\/scan\/[0-9a-f]{32}$/);
+  await page.getByRole('checkbox', { name: 'Kapern' }).uncheck({ timeout: 60_000 });
+  await page.getByRole('button', { name: 'Zu Hause einräumen' }).click();
+  await expect(page).toHaveURL(/\/shopping\/pantry$/);
+  await expect(page.getByRole('button', { name: /^Polenta: / })).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Kapern: / })).toHaveCount(0);
+  await expect(page.getByRole('link', { name: /Vorräte prüfen/ })).toHaveCount(0);
+  // The household is shared by the specs.
+  await page.getByRole('button', { name: /^Polenta: / }).click();
+  await afterPost(page, () => page.locator('.pantry-sheet:popover-open').getByRole('button', { name: 'Aufgebraucht' }).click());
+});
+
+test('Walk along the shelves: a photo over the limit is never ticked, and the camera stops', { tag: '@ingest' }, async ({ page }) => {
+  test.setTimeout(120_000);
+  await withCamera(page);
+  await startWalk(page);
+  const walk = page.url();
+  // What the server answers once the photos of the day are used up.
+  let asked = 0;
+  await page.route('**/scan/*/photos', route => {
+    asked++;
+    return route.fulfill({ json: { phase: 'stock', title: '', href: new URL(walk).pathname, foods: ['Polenta'], full: true, unread: 0, refused: true } });
+  });
+  await page.route('**/scan/*/state', async route => {
+    const response = await route.fetch();
+    await route.fulfill({ response, json: { ...await response.json(), full: asked > 0 } });
+  });
+
+  await shelf(page, 1);
+  await page.getByRole('link', { name: 'Weiter aufnehmen' }).click();
+  await expect(page.locator('[data-keep-check]')).toBeVisible({ timeout: 15_000 });
+  await expect(page.locator('.scan-film__frame[data-state="refused"]')).toHaveCount(1, { timeout: 15_000 });
+  await shelf(page, 2);
+  await page.waitForTimeout(4000);
+  expect(asked).toBe(1);
+  await expect(page.locator('.scan-film__frame')).toHaveCount(1);
+  await expect(page.locator('.scan-film__frame[data-state="read"]')).toHaveCount(0);
+
+  // The round button is a tick now and leads to the check.
+  await page.locator('[data-scan-view]').getByRole('button', { name: 'Prüfen' }).click();
+  await expect(page).toHaveURL(walk);
+  for (const food of ['Polenta', 'Kapern']) await page.getByRole('checkbox', { name: food }).uncheck();
+  await page.getByRole('button', { name: 'Zu Hause einräumen' }).click();
+  await expect(page.getByRole('link', { name: /Vorräte prüfen/ })).toHaveCount(0);
+});

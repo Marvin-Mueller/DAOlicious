@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Http.Headers;
 using System.Text.Json;
 using DAOlicious.Data;
+using DAOlicious.Domain;
 using DAOlicious.Web.Household;
 using DAOlicious.Web.Import;
 using DAOlicious.Web.Shopping;
@@ -16,6 +17,7 @@ public sealed class ScanKeepTests : IDisposable
 {
     private readonly TestDataDir _dir = new("dao-scan-keep-");
     private readonly FakeRecipeImporter _importer = new();
+    private readonly FakeProductQuery _products = new();
     private readonly ImportTestFactory _base;
     private readonly WebApplicationFactory<Program> _app;
     private readonly HttpClient _client;
@@ -26,6 +28,7 @@ public sealed class ScanKeepTests : IDisposable
         _base = new ImportTestFactory(_importer);
         _app = _base.WithWebHostBuilder(b => b.UseSetting("Daolicious:DbPath", Path.Combine(_dir, "recipes.db")).ConfigureServices(s =>
         {
+            _ = s.RemoveAll<IProductQuery>().AddSingleton<IProductQuery>(_products);
             _ = s.RemoveAll<DraftReading>().AddSingleton(new DraftReading(true));
             _ = s.RemoveAll<DraftStore>().AddSingleton(new DraftStore(Path.Combine(_dir, "drafts"), TimeProvider.System));
         }));
@@ -193,7 +196,100 @@ public sealed class ScanKeepTests : IDisposable
 
         var answer = JsonElement.Parse(await (await PostPhotoAsync($"/scan/{id}/photos")).Content.ReadAsStringAsync());
         Assert.True(answer.GetProperty("full").GetBoolean());
+        Assert.True(answer.GetProperty("refused").GetBoolean());
         Assert.Equal(DraftStore.MaxStockPhotos, Drafts.StockPhotos(id));
+    }
+
+    [Fact]
+    public async Task Walk_SaysThatTheDayIsFull_AlsoWhenAskedLater()
+    {
+        Ingest("""{"v":1,"kind":"stock","sure":true,"foods":[]}""");
+        var id = await ScannedAsync();
+        Assert.False((await StateAsync(id)).GetProperty("full").GetBoolean());
+        while (Drafts.CountRescan())
+        {
+            // Uses up what is left of the day.
+        }
+
+        var answer = JsonElement.Parse(await (await PostPhotoAsync($"/scan/{id}/photos")).Content.ReadAsStringAsync());
+        Assert.True(answer.GetProperty("refused").GetBoolean());
+        Assert.True((await StateAsync(id)).GetProperty("full").GetBoolean());
+        Assert.Equal(1, Drafts.StockPhotos(id));
+    }
+
+    [Fact]
+    public async Task Walk_WaitsForItsBarcodes_AndNamesTheOneNobodyKnows()
+    {
+        const string known = "2000000000015";
+        const string unknown = "2000000000022";
+        Ingest("""{"v":1,"kind":"stock","sure":true,"foods":[]}""",
+            """{"v":1,"read":["01.jpg"],"foods":[{"de":"Reis","text":"Reis","amount":"","sure":true}]}""");
+        var id = await ScannedAsync();
+        var page = new Uri($"/scan/{id}", UriKind.Relative);
+        // The lookups wait behind another ingest.
+        using (await _app.Services.GetRequiredService<ImportJobScheduler>().TakeTurnAsync(CancellationToken.None))
+        {
+            foreach (var code in new[] { known, unknown })
+            {
+                Assert.Equal(HttpStatusCode.OK, (await _client.PostFormAsync(ScanEndpoints.Path, $"/scan/{id}/codes", [new("code", code)])).StatusCode);
+            }
+
+            Assert.DoesNotContain("stock-check", await _client.GetStringAsync(page), StringComparison.Ordinal);
+            var early = await _client.PostFormAsync(ScanEndpoints.Path, $"/scan/{id}/stock", [new("food", "Reis")]);
+            Assert.Equal($"/scan/{id}", early.Headers.Location?.OriginalString);
+            Assert.True(Drafts.IsStock(id), "a page left open must not drop what is still looked up");
+            _products.Add(new ProductReadModel(known, "Linsensuppe", "Hof", "400 g", ProductState.Ok, [], [], [], [], false, null, TimeProvider.System.GetUtcNow()));
+        }
+
+        foreach (var job in Jobs.Recent(int.MaxValue).Where(static j => j.Kind == ImportJobKind.Product))
+        {
+            _ = await Jobs.WaitForCompletionAsync(job.Id, CancellationToken.None);
+        }
+
+        var html = WebUtility.HtmlDecode(await _client.GetStringAsync(page));
+        Assert.Matches($"value=\"{known}\"[^>]*checked", html);
+        Assert.Contains("Produkt nicht gefunden", html, StringComparison.Ordinal);
+        Assert.Matches($"name=\"code\" value=\"{unknown}\"", html);
+        Assert.DoesNotContain($"name=\"code\" value=\"{known}\"", html, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Walk_ReadsAPhotoThatArrivesWhileTheReadingEnds()
+    {
+        Ingest("""{"v":1,"kind":"stock","sure":true,"foods":[]}""", """{"v":1,"read":["01.jpg"],"foods":[]}""");
+        var id = await ScannedAsync();
+        using var looked = new SemaphoreSlim(0);
+        using var goOn = new SemaphoreSlim(0);
+        var runs = 0;
+        _importer.OnExtract = folder =>
+        {
+            var seen = Directory.GetFiles(Path.Combine(folder, "input")).Select(static p => $"\"{Path.GetFileName(p)}\"").ToList();
+            if (Interlocked.Increment(ref runs) == 1)
+            {
+                _ = looked.Release();
+                Assert.True(goOn.Wait(TimeSpan.FromSeconds(30)));
+            }
+
+            File.WriteAllText(Path.Combine(folder, "stock.json"), $$"""{"v":1,"read":[{{string.Join(',', seen)}}],"foods":[]}""");
+        };
+
+        _ = await PostPhotoAsync($"/scan/{id}/photos");
+        Assert.True(await looked.WaitAsync(TimeSpan.FromSeconds(30)));
+        _ = await PostPhotoAsync($"/scan/{id}/photos");
+        _ = goOn.Release();
+        _ = await Jobs.WaitForCompletionAsync(Drafts.StockJob(id)!.Value, CancellationToken.None);
+
+        Assert.Equal(2, runs);
+        Assert.Equal(0, Drafts.StockUnread(id));
+    }
+
+    [Fact]
+    public async Task Walk_IsNoRecentImport()
+    {
+        Ingest("""{"v":1,"kind":"stock","sure":true,"foods":[]}""");
+        _ = await ScannedAsync();
+        Assert.Contains(Jobs.Recent(10), static j => j.Kind == ImportJobKind.TakeStock);
+        Assert.DoesNotContain("Vorräte werden erkannt", WebUtility.HtmlDecode(await _client.GetStringAsync(new Uri(ScanEndpoints.Path, UriKind.Relative))), StringComparison.Ordinal);
     }
 
     [Fact]

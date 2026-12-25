@@ -397,9 +397,9 @@
             if (now) {
                 mine.still = mine.prev && difference(mine.prev, now.gray) < quiet ? mine.still + 1 : 0;
                 mine.prev = now.gray;
-                mine.last ??= now.gray;
+                if (!mine.goesOn) mine.last ??= now.gray; // the photo that began the walk
                 if (mine.still >= 2 && now.mean > tooDark && !mine.full && !mine.leaving
-                    && performance.now() - mine.lastAt > minGapMs && difference(mine.last, now.gray) > isNew) {
+                    && performance.now() - mine.lastAt > minGapMs && (!mine.last || difference(mine.last, now.gray) > isNew)) {
                     mine.last = now.gray;
                     mine.lastAt = performance.now();
                     const shot = await still();
@@ -424,6 +424,7 @@
         const begun = walk === scout;
         scout = null;
         walk.id = item.id;
+        walk.goesOn = Boolean(item.kept); // nothing was photographed yet: the first shelf counts as new
         if (item.thumb) walk.film.unshift({ thumb: item.thumb, state: 'sent' });
         open = null;
         drop(item);

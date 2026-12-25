@@ -3,7 +3,8 @@
 > How `/scan` behaves. Why it is one entry and what decides what a photo shows: [ADR 0095](../adr/0095-one-scan-for-everything.md).
 
 1. **The picture itself says what happens.** A barcode is taken without a tap: the picture stands
-   still, a frame with a tick snaps around the code and after 0.6 seconds the answer opens. The
+   still, a frame with a tick snaps around the code and after 0.6 seconds the answer stands below the
+   picture, while the camera goes on (without the script it opens as its own page). The
    start is calm: only after five seconds without a code does one short hint stand in the picture.
    A page that keeps the camera open takes the code itself by cancelling the event `dao:scan-code`.
 2. **Shopping lists are checked before they go on ours.** Photographed or pasted, both lead to
@@ -18,3 +19,29 @@
 5. **A QR code with a link is shown, never opened.** Its page is not read before "Add". Packages carry QR
    codes with advertising, so a barcode in the picture wins, and a QR code counts only after about a
    second without one. On `/import` barcodes are ignored and QR codes read.
+
+## The camera stays open
+
+Why there is no mode to choose: [ADR 0098](../adr/0098-the-camera-stays-open.md).
+
+1. **One thing takes no tap more than before.** A single photo opens its check page by itself. Only from
+   the second catch on do rows collect below the picture, the newest answer on top.
+2. **Further pages** of the same recipe or menu join the first one, which is read again as a whole (at
+   most six pages); in doubt they stay two things. "Next page" on the check page leads back to the camera.
+3. **A photo of a fridge or cupboard starts a walk.** From then on the camera takes stills by itself when
+   the picture is calm, bright enough and shows something else than the last still. An arc round the
+   shutter shows that, and the picture blinks with every still. After "Keep recording" the first shelf
+   counts as new. The thresholds were set with a drawn picture, not in a real kitchen.
+4. **The walk never waits.** Stills queue on the phone, also without a connection and while the first
+   photo is still being recognised; barcodes read in that moment join the walk too. Each still is a small
+   picture with a sign: cloud (no connection), arc (under way), tick (read), cross (not taken any more).
+   The words for it are for screen readers.
+5. **Limits.** At most 30 stills per walk, each counting towards the 60 photos per household and day. Once
+   one of the two is reached, no still is taken any more, and the shutter becomes a tick that leads to
+   the check.
+6. **One check at the end.** It waits until all photos are read and all barcodes are looked up. Clear
+   foods are ticked, guesses are not, what is at home already is only counted. A barcode nobody knows is
+   listed on its own and leads to the product check, where its label can be photographed. An entry
+   already at home stays as it is, because the size on a package says nothing about what is left in it.
+7. **What stays stored.** Stills are deleted as soon as they are read, except the first, which stays a
+   day so the scan can be sorted again. Everything goes when the list is taken over.
