@@ -1,0 +1,117 @@
+import { test, expect, afterPost } from './fixtures';
+import type { Page } from '@playwright/test';
+
+// Going on with a cooking on another device (docs/features/cooking-on-another-device.md): the step, the timers
+// and the ticks move with one tap, and exactly one device rings. Runs alone: what is being cooked
+// shows on the start page of the whole household.
+test.use({ live: true });
+
+const recipe = 'red-shakshuka';
+const cook = `/recipe/${recipe}/cook`;
+const text = (page: Page) => page.locator('.cook-step.is-current .cook-step__text');
+const next = (page: Page) => page.locator('.cook-step.is-current .cook-step__nav .btn--primary').click();
+const offer = (page: Page) => page.locator('[data-cook-take]');
+const timers = (page: Page) => page.locator('[data-cook-timers] .cook-timer');
+const told = (page: Page) => page.waitForResponse(r => new URL(r.url()).pathname === '/cook-now' && r.request().method() === 'POST');
+const startTimer = async (page: Page, seconds: number, label: string) => {
+  const post = told(page);
+  await page.evaluate(([s, l]) => (window as any).daoCook.startTimer({ seconds: s, label: l }), [seconds, label] as const);
+  await post;
+  await page.evaluate(() => (window as any).daoTimerHero.close());
+};
+// Counts what the page rings: the chime is the only sound it makes.
+const countRings = (page: Page) => page.addInitScript(() => {
+  (window as any).rings = 0;
+  navigator.vibrate = () => { (window as any).rings++; return true; };
+});
+const rings = (page: Page) => page.evaluate(() => (window as any).rings as number);
+
+test('The cooking moves to another device and back, with its timers', async ({ page, browser }, info) => {
+  const context = await browser.newContext(info.project.use);
+  const tablet = await context.newPage();
+  await countRings(page);
+  await countRings(tablet);
+  try {
+    await tablet.goto('/');
+    await expect(offer(tablet)).toHaveCount(0);
+
+    // Opening the page is not yet cooking; the first step is.
+    await page.goto(cook);
+    await page.locator('.cook-step.is-current [data-cook-check]').first().click();
+    const begun = told(page);
+    await next(page);
+    await begun;
+    const turned = told(page);
+    await next(page);
+    await turned;
+    const step = await text(page).innerText();
+    await startTimer(page, 600, 'Sauce');
+
+    // The open start page shows it by itself; one tap goes on at the same step.
+    await afterPost(tablet, () => offer(tablet).click());
+    await expect(text(tablet)).toHaveText(step);
+    await expect(timers(tablet)).toHaveCount(1);
+    await tablet.goto(`${cook}#schritt-0`);
+    await expect(tablet.locator('.cook-step.is-current [data-cook-check][aria-pressed="true"]')).toHaveCount(1);
+    await next(tablet);
+
+    // The first device stands by: the way back in place of the step, and no timer that could ring.
+    await expect(page.locator('[data-cook-away]')).toBeVisible();
+    await expect.poll(() => page.evaluate(() => (window as any).daoCook.timers().length)).toBe(0);
+
+    // One that ends rings there and only there.
+    await startTimer(tablet, 2, 'Reis');
+    const rung = told(tablet);
+    await expect.poll(() => rings(tablet)).toBe(1);
+    await rung;
+    expect(await rings(page)).toBe(0);
+    await tablet.evaluate(() => (window as any).daoTimerHero.close());
+
+    // And back.
+    const there = await text(tablet).innerText();
+    await afterPost(page, () => offer(page).click());
+    await expect(text(page)).toHaveText(there);
+    await expect(timers(page)).toHaveCount(2);
+    await expect(tablet.locator('[data-cook-away]')).toBeVisible();
+    expect(await rings(page)).toBe(0);
+
+    // Done: nobody is offered anything any more, and the other device leaves the cooking page.
+    for (const off of [1, 0]) await timers(page).nth(off).locator('[data-cook-timer-off]').click();
+    await page.locator('.cook__bar [data-swipe-close]').click();
+    await expect(tablet).toHaveURL(new RegExp(`/recipe/${recipe}$`));
+    await tablet.goto('/');
+    await expect(offer(tablet)).toHaveCount(0);
+  } finally {
+    await context.close();
+  }
+});
+
+test('A timer nobody hears on the new device rings on the old one', async ({ page, browser }, info) => {
+  test.slow();
+  const context = await browser.newContext(info.project.use);
+  const tablet = await context.newPage();
+  await countRings(page);
+  try {
+    await page.goto(cook);
+    const begun = told(page);
+    await next(page);
+    await begun;
+    await startTimer(page, 12, 'Sauce');
+    await tablet.goto('/');
+    await afterPost(tablet, () => offer(tablet).click());
+    await expect(timers(tablet)).toHaveCount(1);
+    await expect(page.locator('[data-cook-away]')).toBeVisible();
+    await expect.poll(() => page.evaluate(() => (window as any).daoCook.timers().length)).toBe(0);
+    await tablet.close(); // its battery is empty
+
+    await expect.poll(() => rings(page), { timeout: 45_000 }).toBe(1);
+
+    await afterPost(page, () => offer(page).click());
+    await expect(text(page)).toBeVisible();
+    await page.locator('[data-cook-timer-off]').first().click();
+    await page.locator('.cook__bar [data-swipe-close]').click();
+    await expect(page).toHaveURL(new RegExp(`/recipe/${recipe}$`));
+  } finally {
+    await context.close();
+  }
+});

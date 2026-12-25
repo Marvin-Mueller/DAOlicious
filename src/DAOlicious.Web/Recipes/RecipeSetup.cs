@@ -72,6 +72,7 @@ public static class RecipeSetup
         _ = app.MapSubstitutePick();
         _ = app.MapNewFinds();
         _ = app.MapCookTogether();
+        _ = app.MapCookNow();
         return app;
     }
 }

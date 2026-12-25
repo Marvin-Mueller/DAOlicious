@@ -10,6 +10,7 @@
 @inject DAOlicious.Web.Import.DraftReading Reading
 @inject IServiceProvider Services
 @inject CookTogetherStore Together
+@inject CookNowStore CookNow
 @inject TimeProvider Time
 
 @* Cooking mode (docs/features/cooking-mode.md): the steps come from <CookingContent>, shared with the native
@@ -35,6 +36,15 @@ else if (_recipe is null)
         <Actions><a href="/" class="btn btn--secondary">@T["Common.ToRecipes"]</a></Actions>
     </EmptyState>
 }
+else if (_moved is not null)
+{
+    @* This device had the cooking and another one took it: the way back, and nothing that keeps the screen on. *@
+    <div class="cook-away" data-cook-away="@_recipe.Id">
+        <a href="@($"/recipe/{Uri.EscapeDataString(_recipe.Id)}")" class="icon-btn" data-swipe-close aria-label="@T["Cook.Close"]" title="@T["Cook.Close"]"><Icon Name="x" /></a>
+        <h1 class="visually-hidden">@_recipe.Title</h1>
+        <CookMoveCard Cooking="_moved" Title="@_recipe.Title" Image="@RecipeImage.For(_recipe.ImagePath, _extras)" Large />
+    </div>
+}
 else
 {
     var query = RecipeAdaptSwitch.Query(ShowOriginal, RecipeVersion.Normalize(VersionRaw));
@@ -59,9 +69,13 @@ else
             }
         </Top>
         <Start>
+            @if (_offer is not null)
+            {
+                <CookMoveCard Cooking="_offer" Title="@_recipe.Title" Image="@RecipeImage.For(_recipe.ImagePath, _extras)" />
+            }
             @if (_together is null && _cooks.Count > 1 && _division.Screens.Count >= CookDivision.MinScreens)
             {
-                <CookTogetherStart RecipeId="@_recipe.Id" Division="_division" Cooks="_cooks" Original="@ShowOriginal" Version="@VersionRaw" Skip="@_ended" />
+                <CookTogetherStart RecipeId="@_recipe.Id" Division="_division" Cooks="_cooks" Original="@ShowOriginal" Version="@VersionRaw" Skip="@_ended" With="_offer" />
             }
         </Start>
         <Rest>
@@ -111,6 +125,16 @@ else
             }
         </End>
         <Sheets>
+            @if (_together is null)
+            {
+                @* Where the cook is, so that another device can go on (js/cook-move.js). *@
+                <div hidden data-cook-now="@_recipe.Id" data-cook-here="@_taken?.Place.Screen">
+                    <AntiforgeryToken />
+                    <input type="hidden" name="recipeId" value="@_recipe.Id" />
+                    <input type="hidden" name="original" value="@(ShowOriginal ? "1" : null)" />
+                    <input type="hidden" name="version" value="@RecipeVersion.Normalize(VersionRaw)" />
+                </div>
+            }
             <CookHowToSheets Articles="howTos" ReturnUrl="@cookUrl" />
             <CookSwapSheets Flags="SwapFlags" People="_cooking" />
         </Sheets>
@@ -143,6 +167,13 @@ else
 
     // One that runs for this recipe but no longer fits its steps or people (changed meanwhile): js/cook-together.js leaves it alone.
     private string? _ended;
+
+    // The recipe on another device (docs/features/cooking-on-another-device.md): taken from this one, or to go on with here.
+    private CookNow? _moved;
+    private CookNow? _offer;
+
+    // Just taken over: js/cook-here.js opens its step.
+    private CookNow? _taken;
 
     // Names of the lines the adapted view leaves out, marked in the steps as on the recipe page.
     private IReadOnlyList<string> _leftOut = [];
@@ -189,6 +220,7 @@ else
                 _division = CookDivision.Of(_recipe?.Instructions ?? [], _recipe?.Ingredients ?? []);
             }
 
+            FindElsewhere();
             _screens = _together is null ? CookScreen.Of(_recipe?.Instructions ?? []) : _division.Screens;
             _loadError = false;
         }
@@ -196,10 +228,28 @@ else
         {
             _recipe = null;
             _together = null;
+            (_moved, _offer, _taken) = (null, null, null);
             _adapted = null;
             _leftOutLines = new HashSet<int>();
             _loadError = true;
             Logs.CreateLogger<CookingMode>().LogError(ex, "Loading recipe {RecipeId} for cooking failed", Id);
+        }
+    }
+
+    /// <summary>Another device that cooks this recipe, unless this one does so too or two cook it together.</summary>
+    private void FindElsewhere()
+    {
+        (_moved, _offer, _taken) = (null, null, null);
+        var device = CookNowEndpoints.DeviceOf(HttpContext);
+        var running = _together is null ? CookNow.Running(Time.GetUtcNow()).Where(c => c.RecipeId == Id).ToList() : [];
+        if (running.Find(c => c.Device == device) is { } own)
+        {
+            _taken = own.Held ? null : own;
+        }
+        else if (running.Count > 0)
+        {
+            _moved = running.Find(c => device is not null && c.Before.Contains(device, StringComparer.Ordinal));
+            _offer = _moved is null ? running[0] : null;
         }
     }
 

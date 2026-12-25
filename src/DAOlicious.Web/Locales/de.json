@@ -105,6 +105,7 @@
   "Cook.Timers": "Timer",
   "Cook.Timers.Running": "Laufende Timer",
   "Cook.Title": "{0} kochen",
+  "Cook.Move": "Hier weiterkochen: {0}",
   "Cook.Together": "Zu zweit kochen",
   "Cook.Together.Stove": "Am Herd",
   "Cook.Together.Beside": "Bereitet vor",

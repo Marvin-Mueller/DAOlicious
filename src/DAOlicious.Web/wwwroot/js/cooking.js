@@ -231,6 +231,15 @@
         render();
     };
 
+    // The recipe's timers moved to or from another device (js/cook-move.js).
+    const replaceTimers = (out, into) => {
+        const ids = new Set([...out, ...into].map(t => t.id));
+        into.forEach(t => fresh.add(t.id));
+        writeTimers([...timers().filter(t => !ids.has(t.id)), ...into]);
+        render();
+        window.daoTimerHero?.render();
+    };
+
     const removeTimer = id => { writeTimers(timers().filter(t => t.id !== id)); render(); };
 
     const format = ms => {
@@ -431,6 +440,7 @@
             if (!quiet && !mayRing()) continue;
             t.rung = true;
             changed = true;
+            showFinish(t);
             if (!quiet) ringOut(t);
         }
         if (changed) writeTimers(list);
@@ -451,9 +461,11 @@
         const list = timers();
         if (!list.length) return;
         const due = list.filter(t => !t.rung && Date.now() >= t.end);
-        due.forEach(showFinish);
+        // The web app first asks whether the timer went along to another device (js/cook-move.js).
+        const alarms = window.daoTimerAlarms ?? window.daoCookMove;
+        if (alarms !== window.daoCookMove) due.forEach(showFinish);
         if (!due.length) render();
-        else if (window.daoTimerAlarms) { render(); askDevice(window.daoTimerAlarms); }
+        else if (alarms) { render(); askDevice(alarms); }
         else ringDue(new Set());
     };
     setInterval(tick, 1000);
@@ -486,7 +498,7 @@
     };
 
     // For the large view (js/timer-hero.js) and voice: same timers, same storage.
-    window.daoCook = { show, current: () => current, timers, startTimer, removeTimer, extendTimer, format, share, texts, go, currentStep, startStepTimer, stopTimer, plusMinute };
+    window.daoCook = { show, current: () => current, timers, startTimer, removeTimer, replaceTimers, extendTimer, format, share, texts, go, currentStep, startStepTimer, stopTimer, plusMinute };
 
     // Screen stays on -------------------------------------------------------------------
     let lock = null;
@@ -535,7 +547,7 @@
     // A finger's pointerdown does not count as a user activation by the HTML standard, its pointerup
     // and click do; keys page through the steps too. Capture: the click handler above stops the event.
     for (const type of ['pointerdown', 'pointerup', 'click', 'keydown']) {
-        document.addEventListener(type, () => { if (root() || $('[data-cook-timers]')) wakeAudio(); }, { capture: true, passive: true });
+        document.addEventListener(type, () => { if (root() || $('[data-cook-timers], [data-cook-take]')) wakeAudio(); }, { capture: true, passive: true });
     }
     // Anywhere on the cooking page, not only on the step's text: a short step leaves most of the
     // screen empty, and a swipe there must turn the step too. Not on the top bar (pulled down to

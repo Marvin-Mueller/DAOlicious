@@ -69,5 +69,9 @@
   "nut": { "icon": "acorn" },
   "fish": { "icon": "fish" },
   "sprout": { "icon": "plant" },
-  "grip": { "icon": "dots-six-vertical" }
+  "grip": { "icon": "dots-six-vertical" },
+  "phone": { "icon": "device-mobile" },
+  "tablet": { "icon": "device-tablet" },
+  "computer": { "icon": "laptop" },
+  "arrow-right": { "icon": "arrow-right" }
 }

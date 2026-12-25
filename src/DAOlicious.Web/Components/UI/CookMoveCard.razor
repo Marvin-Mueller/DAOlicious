@@ -1,0 +1,62 @@
+@using DAOlicious.Web.Accounts
+@using DAOlicious.Web.Recipes
+@* Go on here with what another device is cooking (docs/features/cooking-on-another-device.md): the
+   dish, what it is cooking on, and an arrow. One tap takes it over (js/cook-move.js says what this device is). *@
+<form method="post" action="@CookNowEndpoints.TakePath" data-enhance class="@(Large ? "cook-move cook-move--large" : "cook-move")" data-cook-offer="@Cooking.RecipeId" data-testid="cook-move">
+    <AntiforgeryToken />
+    <input type="hidden" name="id" value="@Cooking.Id" />
+    <input type="hidden" name="kind" data-cook-kind />
+    <button type="submit" class="cook-move__go" data-cook-take aria-label="@T["Cook.Move", Title]">
+        @if (Image is not null)
+        {
+            <img class="cook-move__photo" src="@Image" alt="" decoding="async" />
+        }
+        else
+        {
+            <span class="cook-move__photo"><Icon Name="bowl" /></span>
+        }
+        <span class="cook-move__title">@Title</span>
+        <span class="cook-move__way">
+            @if (!Here)
+            {
+                if (Cooking.Ringing)
+                {
+                    <Icon Name="bell" Class="cook-move__bell" />
+                }
+                <Icon Name="@Cooking.Kind.ToString().ToLowerInvariant()" />
+            }
+            <Icon Name="arrow-right" Class="cook-move__arrow" />
+        </span>
+    </button>
+    @if (_someoneElse)
+    {
+        <a href="@CookingAddress.For(Cooking.RecipeId, Cooking.Original ? "1" : null, Cooking.Version, 0)" class="icon-btn cook-move__join"
+           aria-label="@T["Cook.Together"]" title="@T["Cook.Together"]"><Icon Name="users" /></a>
+    }
+</form>
+
+@code {
+    /// <summary>What is being cooked.</summary>
+    [Parameter, EditorRequired] public CookNow Cooking { get; set; } = null!;
+
+    /// <summary>The recipe's title.</summary>
+    [Parameter, EditorRequired] public string Title { get; set; } = "";
+
+    /// <summary>The recipe's picture, or null.</summary>
+    [Parameter] public string? Image { get; set; }
+
+    /// <summary>In place of the step, on the device that had the cooking.</summary>
+    [Parameter] public bool Large { get; set; }
+
+    /// <summary>Offer cooking together when somebody else is at it; not where the page itself has that button.</summary>
+    [Parameter] public bool Join { get; set; }
+
+    [CascadingParameter] private HttpContext? HttpContext { get; set; }
+
+    private bool Here => CookNowEndpoints.DeviceOf(HttpContext) == Cooking.Device;
+
+    private bool _someoneElse;
+
+    protected override void OnParametersSet() =>
+        _someoneElse = Join && !Here && Cooking.Person is { } cook && SignedIn.PersonId(HttpContext) is { } me && me != cook;
+}

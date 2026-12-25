@@ -58,6 +58,7 @@ public static class DataFiles
         SubstituteExperienceStore.FileName,
         SubstitutePickStore.FileName,
         CookTogetherStore.FileName,
+        CookNowStore.FileName,
         // Guest invitations of the coming meals (token hashes only, docs/features/guests.md).
         Guests.GuestInviteStore.FileName,
         // Accounts: names and public passkey keys only (nothing that signs anyone in).

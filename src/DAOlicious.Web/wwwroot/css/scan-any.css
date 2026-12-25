@@ -13,7 +13,7 @@
 }
 .scan-btn .icon { width: 1.625rem; height: 1.625rem; }
 .scan-btn:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
-body:has(.cook) .scan-btn,
+body:has(.cook, .cook-away) .scan-btn,
 body:has(.allergy-card--full) .scan-btn { display: none; }
 
 @media (max-width: 47.99rem) {
