@@ -108,6 +108,7 @@
 
         /* Glass and scroll edges: solid, so nothing shines through under the labels. */
         .tabbar,
+        .scan-btn,
         .section-dock,
         .sheet,
         .more-menu,

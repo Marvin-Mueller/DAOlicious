@@ -172,6 +172,23 @@ public sealed class ImportJobScheduler : IImportJobScheduler
     }
 
     /// <inheritdoc />
+    public ImportJob EnqueueRecognise(string draftId)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(draftId);
+        return Enqueue(ImportJobKind.Recognise, url: null, draftId);
+    }
+
+    /// <summary>
+    /// Queues the reader of a recognised photo for <paramref name="householdId"/>. The worker's call: a job
+    /// runs outside any request, so it names the household.
+    /// </summary>
+    public ImportJob EnqueueReader(ImportJobKind kind, string draftId, string? householdId)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(draftId);
+        return EnqueueFor(householdId, kind, url: null, draftId);
+    }
+
+    /// <inheritdoc />
     public ImportJob EnqueueSaveDraft(string draftId)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(draftId);

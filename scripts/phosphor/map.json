@@ -55,6 +55,7 @@
   "utensils": { "icon": "fork-knife", "fill": true },
   "notebook": { "icon": "notebook", "fill": true, "tab": true, "bar": true },
   "barcode": { "icon": "barcode", "bar": true },
+  "scan": { "icon": "scan" },
   "flashlight": { "icon": "flashlight" },
   "star": { "icon": "star", "fill": true, "bar": true },
   "sparkle": { "icon": "sparkle" },

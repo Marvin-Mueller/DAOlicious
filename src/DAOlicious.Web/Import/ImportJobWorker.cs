@@ -77,6 +77,7 @@ public sealed partial class ImportJobWorker(
                 ImportJobKind.Reevaluate => await importer.ReevaluateAsync(progress, ct).ConfigureAwait(false),
                 ImportJobKind.Discover when job.Day is { } day => await queue.RunGivingWayAsync(stop => importer.DiscoverAsync(day, stop), ct).ConfigureAwait(false),
                 ImportJobKind.ExtractDraft or ImportJobKind.ExtractReceipt or ImportJobKind.MatchPlate or ImportJobKind.ExtractLabel => await ExtractAsync(DraftsOf(scope, job), importer, job.DraftId!, ct).ConfigureAwait(false),
+                ImportJobKind.Recognise => await RecogniseAsync(DraftsOf(scope, job), importer, job, ct).ConfigureAwait(false),
                 ImportJobKind.DesignMenu => await DesignMenuAsync(scope, importer, job, ct).ConfigureAwait(false),
                 ImportJobKind.SaveDraft => await importer.SaveDraftAsync(
                     DraftsOf(scope, job).DraftFileOf(job.DraftId!), job.HouseholdId, ct).ConfigureAwait(false),
@@ -202,7 +203,24 @@ public sealed partial class ImportJobWorker(
         DraftStore drafts, IRecipeImporter importer, string draftId, CancellationToken ct)
     {
         var outcome = await importer.ExtractDraftAsync(drafts.FolderOf(draftId), ct).ConfigureAwait(false);
-        drafts.DeleteInputs(draftId);
+        DropRead(drafts, draftId);
+        return outcome;
+    }
+
+    /// <summary>
+    /// Recognises a scanned photo and, when that is certain, hands it on to its reader. The photo stays,
+    /// so the person can have it read as something else (ADR 0095).
+    /// </summary>
+    private async Task<ImportOutcome> RecogniseAsync(DraftStore drafts, IRecipeImporter importer, ImportJob job, CancellationToken ct)
+    {
+        var id = job.DraftId!;
+        var outcome = await importer.ExtractDraftAsync(drafts.FolderOf(id), ct).ConfigureAwait(false);
+        if (outcome.IsSuccess && drafts.ScanOf(id) is { Sure: true } found)
+        {
+            _ = await ScanHandover.StartAsync(
+                drafts, id, found.Kind, (kind, draft) => queue.EnqueueReader(kind, draft, job.HouseholdId), ct).ConfigureAwait(false);
+        }
+
         return outcome;
     }
 
@@ -281,8 +299,20 @@ public sealed partial class ImportJobWorker(
         DraftStore drafts, IRecipeImporter importer, string draftId, CancellationToken ct)
     {
         var outcome = await importer.ReadMenuAsync(drafts.FolderOf(draftId), ct).ConfigureAwait(false);
-        drafts.DeleteInputs(draftId);
+        DropRead(drafts, draftId);
         return outcome;
+    }
+
+    /// <summary>Drops the uploads of a read draft, or all of it when its photo is read as something else by now (ADR 0095).</summary>
+    private static void DropRead(DraftStore drafts, string draftId)
+    {
+        if (drafts.IsSuperseded(draftId))
+        {
+            drafts.Delete(draftId);
+            return;
+        }
+
+        drafts.DeleteInputs(draftId);
     }
 
     /// <summary>Synchronous <see cref="IProgress{T}"/> that writes straight into the queue.</summary>

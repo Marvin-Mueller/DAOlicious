@@ -25,6 +25,7 @@
 }
 /* Glass surfaces with only --color-text and icons: the thinner control tint. */
 .tabbar,
+.scan-btn,
 .notice--toast:has(.notice__action),
 .recipe__timers .cook-timer {
     background: var(--glass-bg-control);
@@ -60,13 +61,15 @@
 /* Floating controls (tab bar, action dock, round buttons) are the liquid layer: a sheen from
    the top, a lit rim and one soft shadow, and on press they swell a little and spring back. */
 .tabbar,
+.section-dock { padding: var(--space-1); border-radius: var(--radius-pill); }
+.tabbar,
+.scan-btn,
 .section-dock {
-    padding: var(--space-1);
     border: 1px solid var(--glass-line);
-    border-radius: var(--radius-pill);
     box-shadow: var(--glass-rim), var(--shadow-float);
 }
-.tabbar { background: var(--glass-spot-layer), var(--glass-sheen), var(--glass-bg-control); }
+.tabbar,
+.scan-btn { background: var(--glass-spot-layer), var(--glass-sheen), var(--glass-bg-control); }
 .section-dock { background: var(--glass-spot-layer), var(--glass-sheen), color-mix(in srgb, var(--glass-bg), var(--glass-tint) var(--glass-tint-share)); }
 
 /* A recipe's floating glass takes a hint of its photo's colour (prototype). The colour's
@@ -81,12 +84,13 @@
 
 /* Soft light under the finger, or where the phone's tilt puts it: js/glass-sheen.js sets --gx/--gy on the touched surface;
    without the script (or before the first touch) the spot sits outside and shows nothing. */
-.tabbar, .section-dock, .glass-btn, .back-link, .sheet {
+.tabbar, .scan-btn, .section-dock, .glass-btn, .back-link, .sheet {
     --gx: -20rem;
     --gy: -20rem;
     --glass-spot-layer: radial-gradient(circle 7.5rem at var(--gx) var(--gy), var(--glass-spot), transparent 70%);
 }
 .tabbar .nav-item,
+.scan-btn,
 .section-dock__item,
 .glass-btn,
 .back-link {
@@ -94,6 +98,7 @@
         transform var(--dur-liquid) var(--ease-liquid);
 }
 .tabbar .nav-item:active,
+.scan-btn:active,
 .section-dock__item:active,
 .glass-btn:active,
 .back-link:active { transform: scale(1.08); transition-duration: var(--dur-fast); }

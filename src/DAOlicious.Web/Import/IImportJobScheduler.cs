@@ -41,6 +41,9 @@ public interface IImportJobScheduler
     /// <summary>Queues rating the list a host typed (<see cref="DraftStore.CreateHostListAsync"/>).</summary>
     ImportJob EnqueueHostList(string draftId);
 
+    /// <summary>Queues recognising what the photo of a scan folder shows (ADR 0095).</summary>
+    ImportJob EnqueueRecognise(string draftId);
+
     /// <summary>Queues rating and storing a checked draft.</summary>
     ImportJob EnqueueSaveDraft(string draftId);
 
