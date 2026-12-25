@@ -299,7 +299,7 @@ If it fails, the developer agent takes care of it in the next run;
 mention it in your final message.
 
 Then check the live app once, for your last merge of the run only:
-`scripts/live-check.sh <merge sha>` (waits until that version is live, up to 20 minutes,
+`scripts/live-check.sh <merge sha>` (waits until that version is live, up to 35 minutes,
 then checks health, the demo household's pages and that closed areas stay 403;
 [prod-access.md](prod-access.md)). A newer master version counts as live too: the deploy
 skips a sha when master moved on, so pass the sha only when nothing was merged after it.

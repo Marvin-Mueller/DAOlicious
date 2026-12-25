@@ -25,7 +25,10 @@ enforces this.
   then `DOTNET_GCgen0size` (8 MB, Dockerfile) keeps .NET from sizing its youngest heap
   generation after the host's large CPU cache: the web app holds about 70 instead of 150 MB,
   the scorer 35 instead of 68 MB (measured with the demo data). Microsoft does not document
-  the setting, so measure again after a .NET major bump. `MemoryGuard` stops an import
+  the setting, so measure again after a .NET major bump. The scorer grew with its rules, to 67 MB
+  on 2026-12-25, when the deploy's memory check stopped a release (ADR 0009). Since then the image
+  holds it precompiled (`PublishReadyToRun`), and it does without `RegexOptions.NonBacktracking`,
+  whose engine alone took 10 MB: 27 MB, and each start is a little faster. `MemoryGuard` stops an import
   job or the market search when available memory stays under 32 MB, or at once under 20 MB:
   the job fails, the app stays up. The demo household's setup after a start is guarded the
   same way (it tries again up to twice) and takes turns with the import queue: on 2026-12-24 available memory fell to 53 MB
