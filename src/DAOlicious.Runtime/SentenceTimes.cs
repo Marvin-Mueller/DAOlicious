@@ -7,13 +7,18 @@ internal sealed class SentenceTimes
 {
     private static readonly TimeSpan UsualDelay = TimeSpan.FromHours(1);
 
+    /// <summary>Longer ago is no diary entry of today or yesterday any more.</summary>
+    private const double MostHours = 72;
+
     private readonly List<Mention> _mentions = [];
+    private readonly SentenceTokens _tokens;
 
     /// <summary>Hours between eating and the complaint ("zwei Stunden später").</summary>
     private TimeSpan? _delay;
 
-    private SentenceTimes()
+    private SentenceTimes(SentenceTokens tokens)
     {
+        _tokens = tokens;
     }
 
     private enum Relation
@@ -35,7 +40,7 @@ internal sealed class SentenceTimes
     /// <summary>Finds every time in the sentence and takes its words.</summary>
     public static SentenceTimes Read(SentenceTokens tokens, DiaryWords words)
     {
-        var times = new SentenceTimes();
+        var times = new SentenceTimes(tokens);
         times.Amounts(tokens, words);
         times.Clocks(tokens, words);
         times.Add(tokens.Find(words.Now), i => new Mention(i) { Ago = TimeSpan.Zero });
@@ -74,8 +79,7 @@ internal sealed class SentenceTimes
     /// <param name="eatenAt">When a meal was logged.</param>
     public (DateTime Complaint, DateTime Meal) Resolve(DateTime now, int? complaint, int? food, Func<DateOnly, MealSlot?, DateTime?> eatenAt)
     {
-        var ofFood = _mentions.Where(m => food is { } f && (complaint is not { } c || BelongsTo(m, f, c))).ToList();
-        var ofComplaint = _mentions.Except(ofFood).ToList();
+        var (ofFood, ofComplaint) = Split(complaint, food);
         var complaintDay = Day(ofComplaint, now);
         var mealDay = Day(ofFood, now);
 
@@ -85,21 +89,86 @@ internal sealed class SentenceTimes
         meal ??= sameDay && felt is { } f1 ? f1 - (_delay ?? UsualDelay) : Noon(mealDay, now);
         felt ??= sameDay && meal is { } m1 ? m1 + (_delay ?? UsualDelay) : Noon(complaintDay, now);
         // "Zum Zmittag Pizza, Bauchweh": both times unknown means now, eaten a little earlier.
-        var mealAt = meal ?? (complaint is null ? now : now - (_delay ?? UsualDelay));
-        return (Past(felt ?? now, now), Past(mealAt, now));
+        var complaintAt = Past(felt ?? now, now);
+        var mealAt = meal ?? NamedMeal(complaintDay, complaintAt, now, eatenAt) ?? (complaint is null ? now : complaintAt - (_delay ?? UsualDelay));
+        return (complaintAt, Past(mealAt, now));
     }
+
+    /// <summary>"Bauchweh nach dem Abendessen": the meal has a time although no food is named.</summary>
+    private DateTime? NamedMeal(int? day, DateTime complaintAt, DateTime now, Func<DateOnly, MealSlot?, DateTime?> eatenAt)
+    {
+        if (_mentions.Find(m => m is { IsMeal: true, Slot: not null }) is not { } meal)
+        {
+            return null;
+        }
+
+        var at = AroundMeal(meal with { Relation = Relation.During }, now.Date.AddDays(day ?? 0), day, now, eatenAt);
+        // Felt this morning, after the dinner of last night.
+        return meal.Relation == Relation.After && at > complaintAt ? at.Value.AddDays(at.Value.Date == complaintAt.Date && complaintAt.TimeOfDay < UsualTime(meal.Slot!.Value) ? -1 : 0) : at;
+    }
+
+    /// <summary>Which times go with the food and which with the complaint.</summary>
+    private (List<Mention> Food, List<Mention> Complaint) Split(int? complaint, int? food)
+    {
+        if (food is not { } f || complaint is not { } c)
+        {
+            return food is null ? ([], [.. _mentions.Where(m => !IsPoint(m) || m == Nearest(complaint ?? 0))]) : ([.. _mentions], []);
+        }
+
+        var ofFood = _mentions.Where(m => BelongsTo(m, f, c)).OrderBy(m => m.Index).ToList();
+        var ofComplaint = _mentions.Except(ofFood).OrderBy(m => m.Index).ToList();
+        // "Pizza um 12 um 15 Uhr Bauchweh": two times in a row are one for each.
+        if (f < c)
+        {
+            GiveFirst(ofComplaint, ofFood);
+        }
+        else
+        {
+            GiveFirst(ofFood, ofComplaint);
+        }
+
+        return (ofFood, ofComplaint);
+    }
+
+    /// <summary>"Sitzung um 12, um 15 Uhr Bauchweh": the time beside the complaint is its own.</summary>
+    private Mention? Nearest(int complaint) =>
+        _mentions.Where(IsPoint).OrderBy(m => InOneClause(m.Index, complaint) ? 0 : 1).ThenBy(m => Math.Abs(m.Index - complaint)).FirstOrDefault();
+
+    private static void GiveFirst(List<Mention> from, List<Mention> to)
+    {
+        if (to.Count == 0 && from.Count(IsPoint) > 1)
+        {
+            var second = from.FindIndex(from.FindIndex(IsPoint) + 1, IsPoint);
+            to.AddRange(from.Take(second));
+            from.RemoveRange(0, second);
+        }
+    }
+
+    private static bool IsPoint(Mention mention) => mention.Clock is not null || mention.Ago is not null;
 
     private static DateTime Past(DateTime at, DateTime now) => at > now ? now : at;
 
-    private static bool BelongsTo(Mention mention, int own, int other) =>
-        (mention.IsMeal && mention.Relation == Relation.During)
-        || (mention.Relation != Relation.After && (mention.Index < own, mention.Index < other) switch
+    private bool BelongsTo(Mention mention, int food, int complaint)
+    {
+        if (mention.IsMeal && mention.Relation != Relation.Before)
         {
-            (true, true) => own < other,
-            (true, false) => true,
-            (false, true) => false,
-            _ => own > other,
-        });
+            return mention.Relation == Relation.During;
+        }
+
+        var (besideFood, besideComplaint) = (InOneClause(mention.Index, food), InOneClause(mention.Index, complaint));
+        return besideFood != besideComplaint
+            ? besideFood
+            : (mention.Index < food, mention.Index < complaint) switch
+            {
+                (true, true) => food < complaint,
+                (true, false) => true,
+                (false, true) => false,
+                _ => food > complaint,
+            };
+    }
+
+    private bool InOneClause(int one, int other) =>
+        !Enumerable.Range(Math.Min(one, other) + 1, Math.Abs(one - other)).Any(_tokens.BreaksBefore);
 
     private static int? Day(List<Mention> mentions, DateTime now) => mentions.Find(m => m.Day is not null)?.Day!(now);
 
@@ -112,14 +181,17 @@ internal sealed class SentenceTimes
 
         var date = now.Date.AddDays(day ?? 0);
         var part = mentions.Find(m => m.Hour is not null)?.Hour;
+        var meal = mentions.Find(m => m.IsMeal);
         if (mentions.Find(m => m.Clock is not null) is { } clock)
         {
-            return OnClock(clock, date, day, part, now);
+            return OnClock(clock, date, day, part ?? (meal?.Slot is { } slot ? (int)UsualTime(slot).TotalHours : null), now);
         }
 
-        var meal = mentions.Find(m => m.IsMeal);
         DateTime? inPart = part is { } hour ? LastTime(date.AddHours(hour), day, now) : null;
-        return meal is null ? inPart : AroundMeal(meal, date, day, now, eatenAt);
+        // "Heute Morgen Kopfweh nach dem Abendessen": felt in the morning.
+        return meal is null || (inPart is not null && meal is { Relation: Relation.After, Slot: not null })
+            ? inPart
+            : AroundMeal(meal, date, day, now, eatenAt) ?? inPart;
     }
 
     /// <summary>An earlier day without a time of day.</summary>
@@ -128,15 +200,23 @@ internal sealed class SentenceTimes
     private static DateTime OnClock(Mention clock, DateTime date, int? day, int? part, DateTime now)
     {
         var early = date + clock.Clock!.Value;
-        if (clock.IsExact || clock.Clock.Value.Hours is 0 or >= 12)
+        var hour = clock.Clock.Value.Hours;
+        if (!clock.IsExact && hour == 12 && part is < 6)
+        {
+            // "Um 12 in der Nacht".
+            return LastTime(early.AddHours(-12), day, now, TimeSpan.Zero);
+        }
+
+        if (clock.IsExact || hour is 0 or >= 12)
         {
             return LastTime(early, day, now, TimeSpan.Zero);
         }
 
         var late = early.AddHours(12);
-        var probablyLate = date == now.Date ? late <= now : clock.Clock.Value.Hours < 7;
-        var isLate = part is { } hour ? hour >= 12 : probablyLate;
-        return isLate ? late : LastTime(early, day, now, TimeSpan.Zero);
+        var probablyLate = date == now.Date ? late <= now : hour < 7;
+        // The nearer one to the time of day or meal: "zum Frühstück um 7", "zum Abendessen um 7", "um 1 am Mittag".
+        var isLate = part is { } named ? Math.Abs(hour + 12 - named) < Math.Abs(hour - named) : probablyLate;
+        return LastTime(isLate ? late : early, day, now, TimeSpan.Zero);
     }
 
     private DateTime? AroundMeal(Mention meal, DateTime date, int? day, DateTime now, Func<DateOnly, MealSlot?, DateTime?> eatenAt)
@@ -172,7 +252,7 @@ internal sealed class SentenceTimes
         for (var i = 1; i < tokens.Count; i++)
         {
             var hours = tokens.Is(i, words.Hours);
-            if ((!hours && !tokens.Is(i, words.Minutes)) || Number(tokens[i - 1], words) is not { } number)
+            if ((!hours && !tokens.Is(i, words.Minutes)) || Number(tokens[i - 1], words) is not { } number || number > (hours ? MostHours : MostHours * 60))
             {
                 continue;
             }
@@ -199,7 +279,8 @@ internal sealed class SentenceTimes
 
         for (var i = 0; i < tokens.Count; i++)
         {
-            if (tokens.LengthAt(i, words.Later) is > 0 and var length)
+            // "Después de la cena" is no "después".
+            if (tokens.LengthAt(i, words.Later) is > 0 and var length && tokens.LengthAt(i, words.After) <= length)
             {
                 Later ??= i;
                 tokens.Take(i, length);
@@ -225,14 +306,15 @@ internal sealed class SentenceTimes
             var clock = tokens.LengthAt(i + 1, words.Clock);
             var am = tokens.LengthAt(i + 1, words.Am);
             var pm = tokens.LengthAt(i + 1, words.Pm);
-            if (Time(tokens[i], words) is not { } time || (at + clock + am + pm == 0 && !half && !tokens[i].Contains(':', StringComparison.Ordinal)))
+            if (Time(tokens[i], words) is not { } time || (clock == 0 && at != 2 && tokens.Is(i, words.Edge)) || (at + clock + am + pm == 0 && !half && !tokens[i].Contains(':', StringComparison.Ordinal)))
             {
                 continue;
             }
 
             time = (half, pm > 0 && time.Hours < 12, am > 0 && time.Hours == 12) switch
             {
-                (true, _, _) => time - TimeSpan.FromMinutes(30),
+                // "Halb eins" is after noon.
+                (true, _, _) => time - TimeSpan.FromMinutes(30) + TimeSpan.FromHours(time.Hours == 1 ? 12 : 0),
                 (_, true, _) => time + TimeSpan.FromHours(12),
                 (_, _, true) => time - TimeSpan.FromHours(12),
                 _ => time,
@@ -288,12 +370,18 @@ internal sealed class SentenceTimes
     {
         var digits = word.Length == 0 ? null
             : words.Numbers.FirstOrDefault(n => n.Value.Any(w => DiaryWords.Fold(w) == word)).Key ?? word;
-        return double.TryParse(digits, NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var number) ? number : null;
+        return double.TryParse(digits?.Replace(',', '.'), NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var number) ? number : null;
     }
 
     private static TimeSpan? Time(string word, DiaryWords words)
     {
         var parts = word.Split(':', '.');
+        if (word.Contains(',', StringComparison.Ordinal) || (parts.Length == 2 && parts[1].Length != 2))
+        {
+            // "2,5" is an amount.
+            return null;
+        }
+
         var minutes = parts.Length == 2 ? int.Parse(parts[1], CultureInfo.InvariantCulture) : 0;
         return Number(parts[0], words) is { } hours and < 24 && hours % 1 == 0 && minutes < 60 ? new TimeSpan((int)hours, minutes, 0) : null;
     }

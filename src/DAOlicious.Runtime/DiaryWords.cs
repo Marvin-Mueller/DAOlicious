@@ -51,6 +51,15 @@ public sealed record DiaryWords
     /// <summary>"Weg", "vorbei": a complaint that is over.</summary>
     public required IReadOnlyList<string> Over { get; init; }
 
+    /// <summary>Words that may stand between a complaint and "weg" ("ist", "wieder").</summary>
+    public required IReadOnlyList<string> OverLinks { get; init; }
+
+    /// <summary>"Aber": what follows is told apart from what came before.</summary>
+    public required IReadOnlyList<string> But { get; init; }
+
+    /// <summary>"Oder", "noch": a negation goes on to the next complaint of a list.</summary>
+    public required IReadOnlyList<string> Or { get; init; }
+
     /// <summary>Words that may stand between a negation and what it negates.</summary>
     public required IReadOnlyList<string> Between { get; init; }
 

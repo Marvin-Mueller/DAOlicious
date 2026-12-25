@@ -15,14 +15,18 @@ internal sealed partial class SentenceTokens
     private readonly List<Match> _words;
     private readonly string[] _folded;
     private readonly bool[] _taken;
+    private readonly bool[] _closed;
 
     /// <summary>Splits a sentence.</summary>
-    public SentenceTokens(string text)
+    /// <param name="text">The sentence.</param>
+    /// <param name="closed">Words a ".." never covers: a negation or "aber" changes what follows.</param>
+    public SentenceTokens(string text, IReadOnlyList<string>? closed = null)
     {
         _text = text;
         _words = [.. Words().Matches(text).Cast<Match>()];
         _folded = [.. _words.Select(w => DiaryWords.Fold(w.Value))];
         _taken = new bool[_words.Count];
+        _closed = [.. Enumerable.Range(0, _words.Count).Select(i => closed is not null && Is(i, closed))];
     }
 
     /// <summary>Number of words.</summary>
@@ -37,60 +41,77 @@ internal sealed partial class SentenceTokens
     /// <summary>Marks words as understood.</summary>
     public void Take(int start, int length) => Array.Fill(_taken, true, start, length);
 
+    /// <summary>Whether a comma or a full stop stands before a word.</summary>
+    public bool BreaksBefore(int index) => index > 0 && index < Count
+        && Break().IsMatch(_text[(_words[index - 1].Index + _words[index - 1].Length).._words[index].Index]);
+
     /// <summary>The sentence between two words, both included, as it was written.</summary>
     public string Written(int first, int last) => _text[_words[first].Index..(_words[last].Index + _words[last].Length)];
 
     /// <summary>Whether one of the patterns starts at a word; returns how many words it covers, 0 for none.</summary>
     public int LengthAt(int index, IEnumerable<string> patterns) =>
-        index < 0 ? 0 : patterns.Select(p => Covered(index, DiaryWords.Fold(p).Split(' '))).DefaultIfEmpty(0).Max();
+        Longest(index, patterns) is { } words ? words[^1] - index + 1 : 0;
 
     /// <summary>Whether one of the patterns starts at a word.</summary>
     public bool Is(int index, IEnumerable<string> patterns) => LengthAt(index, patterns) > 0;
 
-    /// <summary>Every place a pattern is found, the longest first at each place, and takes the words.</summary>
+    /// <summary>
+    /// Every place a pattern is found, the longest first at each place, and takes its words. What a
+    /// ".." covers stays free: in "mir war nach der Pizza schlecht" the pizza is still to be read.
+    /// </summary>
     public IReadOnlyList<(int Start, int Length)> Find(IReadOnlyList<string> patterns)
     {
         var found = new List<(int Start, int Length)>();
         for (var i = 0; i < Count; i++)
         {
-            if (LengthAt(i, patterns) is > 0 and var length && !Enumerable.Range(i, length).Any(IsTaken))
+            if (Longest(i, patterns) is { } words && !words.Exists(IsTaken))
             {
-                Take(i, length);
-                found.Add((i, length));
+                words.ForEach(w => _taken[w] = true);
+                found.Add((i, words[^1] - i + 1));
             }
         }
 
         return found;
     }
 
-    private int Covered(int index, string[] pattern)
+    private List<int>? Longest(int index, IEnumerable<string> patterns) =>
+        index < 0 ? null : patterns.Select(p => Covered(index, DiaryWords.Fold(p).Split(' '))).OfType<List<int>>().MaxBy(w => (w[^1], w.Count));
+
+    /// <summary>The words a pattern covers from a word on, without those of a ".."; null when it does not fit.</summary>
+    private List<int>? Covered(int index, string[] pattern)
     {
+        var covered = new List<int>();
         var at = index;
         for (var p = 0; p < pattern.Length; p++)
         {
             if (pattern[p] == "..")
             {
                 var rest = pattern[(p + 1)..];
-                for (var skipped = 0; skipped <= Gap; skipped++)
+                for (var skipped = 0; skipped <= Gap && at + skipped < Count && !BreaksBefore(at + skipped); skipped++)
                 {
-                    if (Covered(at + skipped, rest) is > 0 and var length)
+                    if (Covered(at + skipped, rest) is { } words)
                     {
-                        return at + skipped + length - index;
+                        return [.. covered, .. words];
+                    }
+
+                    if (_closed[at + skipped])
+                    {
+                        return null;
                     }
                 }
 
-                return 0;
+                return null;
             }
 
-            if (!Fits(this[at], pattern[p]))
+            if (!Fits(this[at], pattern[p]) || (p > 0 && BreaksBefore(at)))
             {
-                return 0;
+                return null;
             }
 
-            at++;
+            covered.Add(at++);
         }
 
-        return at - index;
+        return covered;
     }
 
     private static bool Fits(string word, string pattern) => word.Length > 0 && (pattern[0], pattern[^1]) switch
@@ -101,6 +122,10 @@ internal sealed partial class SentenceTokens
         _ => string.Equals(word, pattern, StringComparison.Ordinal),
     };
 
-    [GeneratedRegex(@"\d{1,2}[:.]\d{2}(?!\d)|\d+|\p{L}[\p{L}\p{M}]*")]
+    [GeneratedRegex(@"\d{1,2}[:.]\d{2}(?!\d)|\d+[.,]\d(?!\d)|\d+|\p{L}[\p{L}\p{M}]*")]
     private static partial Regex Words();
+
+    // A full stop only with a space: "p.m." is one time.
+    [GeneratedRegex(@"[,;!?:\n]|\.\s")]
+    private static partial Regex Break();
 }

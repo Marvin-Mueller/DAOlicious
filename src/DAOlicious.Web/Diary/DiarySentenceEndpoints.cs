@@ -30,15 +30,15 @@ public static class DiarySentenceEndpoints
             var diary = services.GetRequiredService<DiaryStore>();
             var at = DiaryEndpoints.ParseTime(form["at"].ToString(), audiences, now);
             var ateAt = DiaryEndpoints.ParseTime(form["mealAt"].ToString(), audiences, now);
-            var saved = false;
+            var ate = false;
 
             foreach (var (recipeId, what) in form["planned"].Select(id => (id, (string?)null)).Append((null, form["what"].ToString())))
             {
-                saved |= DiaryEndpoints.LogMeal(services, person, recipeId, what, ateAt, now) != DiaryEndpoints.NothingSaved;
+                ate |= DiaryEndpoints.LogMeal(services, person, recipeId, what, ateAt, now) != DiaryEndpoints.NothingSaved;
             }
 
             var complaint = DiaryEndpoints.ComplaintFrom(form, person.Id, at);
-            saved |= diary.Add(complaint, now);
+            var saved = diary.Add(complaint, now) || ate;
 
             if (form["good"] == "true" && complaint.Complaints == Complaints.None
                 && !DiaryEndpoints.HasComplaints(diary, person.Id, audiences.LocalDate(at), audiences))
@@ -47,11 +47,22 @@ public static class DiarySentenceEndpoints
             }
 
             // Only adds: the sheet shows what the sentence named, not the day's other marks.
-            var day = audiences.LocalDate(at).ToString(DiaryEndpoints.DayFormat, CultureInfo.InvariantCulture);
-            if (DiaryDayEndpoints.Factors(form) is not DayFactors.None and var factors && DiaryDayEndpoints.MarkAt(day, audiences, now) is { } noon)
+            var factors = DiaryDayEndpoints.Factors(form);
+            // Wine with last night's dinner marks that day, not the morning of the headache.
+            var withMeal = ate ? factors & DayFactors.Alcohol : DayFactors.None;
+            saved |= Mark(withMeal, ateAt);
+            saved |= Mark(factors & ~withMeal, at);
+
+            bool Mark(DayFactors marked, DateTimeOffset when)
             {
-                diary.ChangeDayMark(person.Id, noon, marks => marks | factors, audiences.LocalDate, now);
-                saved = true;
+                var day = audiences.LocalDate(when).ToString(DiaryEndpoints.DayFormat, CultureInfo.InvariantCulture);
+                if (marked == DayFactors.None || DiaryDayEndpoints.MarkAt(day, audiences, now) is not { } noon)
+                {
+                    return false;
+                }
+
+                diary.ChangeDayMark(person.Id, noon, marks => marks | marked, audiences.LocalDate, now);
+                return true;
             }
 
             return saved ? Saved : DiaryEndpoints.NothingSaved;

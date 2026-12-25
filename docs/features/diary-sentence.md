@@ -12,15 +12,21 @@ marks filled in. "Eintragen" stores them as ordinary diary entries; before that 
   result, no network ([ADR 0001](../adr/0001-ingest-and-runtime.md)). It is health data, so it goes to nobody.
 - **It is no judge** ([ADR 0025](../adr/0025-food-diary.md)): the sheet says what was felt and eaten and
   when, never that one caused the other.
-- **Negation** counts: "kein Bauchweh, aber müde" is tiredness only.
+- **A complaint never becomes a good day.** That entry makes the day's meals count as tolerated, so
+  "Ohne Beschwerden" is only ticked for a clear sentence: words nothing explains, or anything behind
+  "aber", leave it open. A negation ends at a comma ("kein Bauchweh, müde") unless a list goes on
+  with "oder" or "noch"; "nicht weg" is still there, and "Bauchweh ist weg" is neither felt nor good.
+  The sheet of a good day keeps the complaints one tap away.
 - **Times** go to what follows them in the sentence. "After dinner" is one hour after the logged
   dinner, else after the usual time. Nothing lies in the future, and in the morning "after dinner"
-  means last night. Guessed times stand in the sheet to be corrected.
+  means last night. With two times, each side keeps its own. The time of the meal shows as soon as
+  there is a dish to tick, because the hints count complaints *after* a meal.
 - **Food** is the person's own words, found beside "gegessen", after "nach", or because they hold
   an ingredient of the collection. An exact recipe title logs the recipe with its foods.
 - **Planned is not eaten.** A dish from the week plan that fits the meal is asked about, unticked,
   and only if the diary does not have it yet. It is ticked only when the sentence names it or says
-  the meal was eaten.
+  the meal was eaten; named in part ("Pizza mit Tomatensauce" for spaghetti), the words stay as well.
+- **Wine with the meal** marks the day of the meal, every other mark the day of the complaint.
 - **"Something was wrong"** without a kind ticks "Other". Nothing understood: the sheet says so and
   shows both the complaints and the food field.
 
@@ -31,9 +37,6 @@ only as the complaint's note, which the sheet shows.
 The microphone of the phone's keyboard fills the field; the app itself records nothing. What the
 keyboard transmits is up to the phone, and the help says so.
 
-## Rejected
-- **A model reads the sentence:** cost, a wait, and complaints would leave the household for
-  something words can do.
-- **Storing at once with an undo:** a misread complaint would count in the hints unnoticed.
+Rejected: a model reading the sentence, and storing at once ([rejected.md](../product/rejected.md)).
 
 New words go into `diary-words.json` with a line in `DiarySentenceTests`.

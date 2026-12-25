@@ -196,4 +196,135 @@ public sealed class DiarySentenceTests
         Assert.True(SentenceFoods.SameDish("die Shakshuka von gestern", "Schnelle Shakshuka mit Feta"));
         Assert.False(SentenceFoods.SameDish("Pizza mit Feta", "Shakshuka mit Lauch"));
     }
+
+    /// <summary>A complaint read as a good day would make its meals count as tolerated.</summary>
+    [Theory]
+    [InlineData("de", "Das Bauchweh geht nicht weg", Complaints.Stomach)]
+    [InlineData("de", "Bauchweh ist nicht weg", Complaints.Stomach)]
+    [InlineData("de", "Bauchweh auf dem Weg zur Arbeit", Complaints.Stomach)]
+    [InlineData("de", "Müde, Bauchweh ist weg", Complaints.Tired)]
+    [InlineData("de", "Kein Bauchweh, müde", Complaints.Tired)]
+    [InlineData("de", "Kein Bauchweh, Kopfweh", Complaints.Headache)]
+    [InlineData("de", "Kein Bauchweh Kopfweh", Complaints.Headache)]
+    [InlineData("de", "Kein Bauchweh und müde", Complaints.Tired)]
+    [InlineData("de", "Kein Kopfweh, aber mein Bauch drückt", Complaints.Stomach)]
+    [InlineData("de", "Kein Bauchweh, aber Halsweh", Complaints.None)]
+    [InlineData("de", "Mir geht es heute nicht wirklich gut", Complaints.None)]
+    [InlineData("de", "Mir geht es seit gestern nicht mehr gut", Complaints.None)]
+    [InlineData("de", "Nichts vertragen", Complaints.None)]
+    [InlineData("de", "Mir war nach der Pizza richtig schlecht", Complaints.Nausea)]
+    [InlineData("en", "Headache is not gone", Complaints.Headache)]
+    [InlineData("en", "Headache for over an hour", Complaints.Headache)]
+    [InlineData("en", "No headache, stomach ache", Complaints.Stomach)]
+    [InlineData("en", "No headache but my stomach feels weird", Complaints.None)]
+    [InlineData("en", "I don't feel good", Complaints.None)]
+    [InlineData("en", "I'm not feeling well", Complaints.None)]
+    [InlineData("en", "I wasn't well", Complaints.None)]
+    [InlineData("es", "Sin dolor de cabeza pero con mucho malestar", Complaints.None)]
+    [InlineData("es", "No me siento nada bien", Complaints.None)]
+    public void Complaint_IsNeverAGoodDay(string language, string text, Complaints expected)
+    {
+        var reading = Read(text, language);
+
+        Assert.Equal((expected, true, false), (reading.Complaints, reading.HasComplaint, reading.Good));
+    }
+
+    /// <summary>Neither ticked as a complaint nor as a good day: the sheet asks.</summary>
+    [Theory]
+    [InlineData("Mir ist nicht schlecht")]
+    [InlineData("Das Bauchweh ist weg")]
+    [InlineData("Alles andere als gut")]
+    [InlineData("Es geht mir nicht schlecht, aber der Bauch rumort")]
+    [InlineData("Kein Kopfweh, aber irgendwie komisch")]
+    [InlineData("Kein Kopfweh, nach der Pizza komisch gefühlt")]
+    [InlineData("Kein Bauchweh, aber nach der Pizza unruhig")]
+    public void Doubt_TicksNothing(string text)
+    {
+        var reading = Read(text);
+
+        Assert.Equal((false, false), (reading.HasComplaint, reading.Good));
+    }
+
+    [Theory]
+    [InlineData("de", "Weder Bauchweh noch Kopfweh")]
+    [InlineData("de", "Kein Bauchweh, Kopfweh oder Schwindel")]
+    [InlineData("de", "Kein Bauchweh nach dem Raclette")]
+    [InlineData("de", "Mir geht es heute sehr gut")]
+    [InlineData("de", "Alles gut nach der Tomatensuppe")]
+    [InlineData("de", "Hatte kein Kopfweh mehr")]
+    [InlineData("de", "Heute kein Alkohol und alles gut")]
+    [InlineData("en", "I feel really good today")]
+    [InlineData("en", "No headache or nausea")]
+    [InlineData("en", "I don't have a headache")]
+    [InlineData("es", "No tengo náuseas ni dolor de cabeza")]
+    [InlineData("es", "Hoy estoy muy bien")]
+    public void ClearSentences_AreAGoodDay(string language, string text) => Assert.True(Read(text, language).Good);
+
+    [Theory]
+    [InlineData("Kopfweh, aber nicht stark", 1)]
+    [InlineData("Kopfweh, nicht so schlimm", 1)]
+    [InlineData("Kein starkes Kopfweh, aber müde", 0)]
+    [InlineData("Mir war nach der Pizza richtig schlecht", 3)]
+    public void Strength_CanBeDenied(string text, int expected) => Assert.Equal(expected, Read(text).Strength);
+
+    /// <summary>The meal has a time of its own although only "nach dem Abendessen" names it.</summary>
+    [Theory]
+    [InlineData("Bauchweh nach dem Abendessen", 21.5, "11 19:00", "11 20:00")]
+    [InlineData("Bauchweh nach dem Abendessen", 7, "10 19:00", "10 20:00")]
+    [InlineData("Heute Morgen Kopfweh nach dem Abendessen", 9, "10 19:00", "11 08:00")]
+    [InlineData("Bauchweh nach dem Mittagessen", 21.5, "11 12:30", "11 13:30")]
+    [InlineData("Gestern Bauchweh nach dem Abendessen", 21.5, "10 19:00", "10 20:00")]
+    public void NamedMeal_ComesBeforeItsComplaint(string text, double hour, string meal, string complaint)
+    {
+        var reading = Read(text, now: Evening.Date.AddHours(hour));
+
+        Assert.Equal((meal, complaint), (At(reading.MealAt), At(reading.ComplaintAt)));
+    }
+
+    [Theory]
+    [InlineData("de", "Käsebrot um 12, um 15 Uhr Bauchweh", "11 12:00", "11 15:00")]
+    [InlineData("de", "Käsebrot um 12 um 15 Uhr Bauchweh", "11 12:00", "11 15:00")]
+    [InlineData("de", "Bauchweh um 15 Uhr, Käsebrot um 12", "11 12:00", "11 15:00")]
+    [InlineData("de", "Um 15 Uhr Bauchweh, um 12 Pizza gegessen", "11 12:00", "11 15:00")]
+    [InlineData("en", "Ate pizza two hours ago, now headache", "11 19:30", "11 21:30")]
+    [InlineData("en", "Ate pizza two hours ago now headache", "11 19:30", "11 21:30")]
+    [InlineData("de", "Zum Frühstück um 7 Uhr Müsli, jetzt Bauchweh", "11 07:00", "11 21:30")]
+    [InlineData("de", "Gestern zum Abendessen um 7 Pizza, heute Morgen Kopfweh", "10 19:00", "11 08:00")]
+    public void TwoTimes_EachGoToTheirSide(string language, string text, string meal, string complaint)
+    {
+        var reading = Read(text, language);
+
+        Assert.Equal((meal, complaint), (At(reading.MealAt), At(reading.ComplaintAt)));
+    }
+
+    [Theory]
+    [InlineData("de", "Um halb eins Bauchweh", 21.5, "11 12:30")]
+    [InlineData("de", "Bauchweh nach dem Essen von gestern Abend", 21.5, "10 20:00")]
+    [InlineData("de", "Um 9 Uhr abends Bauchweh", 7, "10 21:00")]
+    [InlineData("de", "Gestern Nacht Bauchweh", 9, "10 23:00")]
+    [InlineData("de", "Seit 2,5 Stunden Bauchweh", 21.5, "11 19:00")]
+    [InlineData("de", "Um ein Uhr Bauchweh", 21.5, "11 13:00")]
+    [InlineData("de", "Vor 99999999 Stunden Bauchweh", 21.5, "11 21:30")]
+    [InlineData("de", "Vor 99999999999999999999999999 Minuten Bauchweh", 21.5, "11 21:30")]
+    [InlineData("de", "Sitzung um 12, um 15 Uhr Bauchweh", 21.5, "11 15:00")]
+    [InlineData("en", "Headache at a party", 21.5, "11 21:30")]
+    [InlineData("es", "Migraña a la una", 21.5, "11 13:00")]
+    [InlineData("en", "Headache at 3 p.m.", 21.5, "11 15:00")]
+    public void ComplaintTime_OddOnes(string language, string text, double hour, string expected) =>
+        Assert.Equal(expected, At(Read(text, language, Evening.Date.AddHours(hour)).ComplaintAt));
+
+    [Theory]
+    [InlineData("de", "Mir war nach der Pizza richtig schlecht", "Pizza")]
+    [InlineData("es", "Dolor de barriga después de la paella", "paella")]
+    [InlineData("de", "Buuchweh nach em Raclette", "Raclette")]
+    public void Food_SurvivesTheWordsAroundIt(string language, string text, string food) => Assert.Equal(food, Read(text, language).Food);
+
+    [Fact]
+    public void MealWords_AreEatingToo()
+    {
+        Assert.True(Read("Gefrühstückt wie geplant").Ate);
+        Assert.True(Read("He cenado", "es").Ate);
+        Assert.Equal(DayFactors.None, Read("In der Regel Kopfweh nach Käse").Factors);
+        Assert.Equal(DayFactors.Period, Read("Kopfweh, meine Regel ist da").Factors);
+    }
 }

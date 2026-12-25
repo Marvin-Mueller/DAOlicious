@@ -71,7 +71,8 @@
                 <input id="diary-sentence-what" name="what" class="input" maxlength="@DiaryEntry.MaxTextLength" autocomplete="off" value="@proposal.Food" />
             </div>
         }
-        @if (proposal.Food is not null || proposal.Dishes.Any(d => d.IsEaten))
+        @* With a planned dish the time shows as well: it decides whether the complaint came after it. *@
+        @if (proposal.Food is not null || proposal.Dishes.Count > 0)
         {
             @When("mealAt", reading.MealAt, T["Diary.Sentence.EatenAt"])
         }
@@ -90,6 +91,15 @@
                     }
                 </div>
             </fieldset>
+        }
+        @if (!reading.HasComplaint && !reading.IsEmpty)
+        {
+            @* Misread as a good day: the complaints are one tap away and win over "Ohne Beschwerden". *@
+            <details class="fold diary__fold">
+                <summary class="fold__summary"><span>@T["Diary.Today.Complaints"]</span><Icon Name="chevron-down" Class="fold__chevron" /></summary>
+                <DiaryComplaintFields Kinds="Complaints.None" Strength="2" />
+                <input type="hidden" name="note" value="@Sentence" />
+            </details>
         }
         <div class="sheet__actions">
             <button data-day-bound type="submit" class="btn btn--primary btn--block">@T["Diary.Save"]</button>

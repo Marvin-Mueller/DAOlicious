@@ -62,7 +62,7 @@ public sealed record SentenceProposal(SentenceReading Reading, IReadOnlyList<Sen
 
     /// <summary>
     /// The planned dishes worth asking about: the one the sentence names, else those of the meal it
-    /// names, else the last meal before the complaint. A meal the person already described needs no question.
+    /// names, else the last meal before the complaint. One it names only in part is not ticked. A meal the person already described needs no question.
     /// </summary>
     internal static IEnumerable<SentenceDish> Asked(SentenceReading reading, IReadOnlyList<PlannedMeal> ofDay)
     {
@@ -70,7 +70,7 @@ public sealed record SentenceProposal(SentenceReading Reading, IReadOnlyList<Sen
         ArgumentNullException.ThrowIfNull(ofDay);
         if (reading.Food is { } food)
         {
-            return ofDay.Where(m => SentenceFoods.SameDish(food, m.RecipeTitle)).Select(m => new SentenceDish(m.RecipeId, m.RecipeTitle, true));
+            return ofDay.Where(m => SentenceFoods.SameDish(food, m.RecipeTitle)).Select(m => new SentenceDish(m.RecipeId, m.RecipeTitle, SentenceFoods.IsAllOf(food, m.RecipeTitle)));
         }
 
         if (!reading.HasComplaint && !reading.Ate)

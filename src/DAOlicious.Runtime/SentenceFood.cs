@@ -2,6 +2,9 @@ using DAOlicious.Domain;
 
 namespace DAOlicious.Data;
 
+/// <summary>What was eaten, as written, and which words of the sentence that is.</summary>
+internal sealed record EatenFood(string Text, IReadOnlyList<int> Words);
+
 /// <summary>What a diary sentence says was eaten: the words left over next to "gegessen" or a known food.</summary>
 internal static class SentenceFood
 {
@@ -11,7 +14,7 @@ internal static class SentenceFood
     /// <param name="isFood">Whether a word is a food or a dish of the household.</param>
     /// <param name="hasComplaint">Whether the sentence names a complaint: "hatte" goes with that.</param>
     /// <param name="times">The times of the sentence, with the meals it names.</param>
-    public static (string? Food, int? At, bool Ate) Read(SentenceTokens tokens, DiaryWords words, Func<string, bool> isFood, bool hasComplaint, SentenceTimes times)
+    public static (EatenFood? Food, int? At, bool Ate) Read(SentenceTokens tokens, DiaryWords words, Func<string, bool> isFood, bool hasComplaint, SentenceTimes times)
     {
         var eatenMeal = times.EatenMeal;
         var verbs = tokens.Find(words.Ate).Select(v => v.Start).ToList();
@@ -26,13 +29,13 @@ internal static class SentenceFood
         var known = runs.Where(r => Enumerable.Range(r.First, r.Last - r.First + 1).Any(i => isFood(tokens[i]) || tokens.Is(i, words.Factors[DayFactors.Alcohol]))).ToList();
         if (known.Count > 0)
         {
-            return (string.Join(", ", known.Select(r => tokens.Written(r.First, r.Last))), known[0].First, true);
+            return (new(string.Join(", ", known.Select(r => tokens.Written(r.First, r.Last))), [.. known.SelectMany(r => Enumerable.Range(r.First, r.Last - r.First + 1))]), known[0].First, true);
         }
 
         if (!denied && runs.FindIndex(r => r.FollowsAfter || (hasComplaint && r.Last < times.Later)) is >= 0 and var index)
         {
             // "Bauchweh nach dem Raclette", "Raclette, danach Bauchweh": no list knows every dish.
-            return (tokens.Written(runs[index].First, runs[index].Last), runs[index].First, true);
+            return Of(runs[index]);
         }
 
         if (denied || (verbs.Count == 0 && eatenMeal is null))
@@ -46,10 +49,16 @@ internal static class SentenceFood
         var after = runs.Where(r => r.First > at).ToList();
         return (before, after) switch
         {
-            (_, [var next, ..]) => (tokens.Written(next.First, next.Last), next.First, true),
-            ([.., var last], _) => (tokens.Written(last.First, last.Last), last.First, true),
-            _ => (null, at, verbs.Count > 0),
+            (_, [var next, ..]) => Of(next),
+            ([.., var last], _) => Of(last),
+            // "Gefrühstückt": the meal's own name is the verb.
+            _ => (null, at, verbs.Count > 0 || tokens.Is(at, words.Ate)),
         };
+
+        (EatenFood, int, bool) Of((int First, int Last, bool FollowsAfter) run)
+        {
+            return (new(tokens.Written(run.First, run.Last), [.. Enumerable.Range(run.First, run.Last - run.First + 1)]), run.First, true);
+        }
     }
 
     /// <summary>The words nothing else explains, in a row, without small words at both ends.</summary>
@@ -63,7 +72,7 @@ internal static class SentenceFood
             }
 
             var end = i;
-            while (end + 1 < tokens.Count && !tokens.IsTaken(end + 1))
+            while (end + 1 < tokens.Count && !tokens.IsTaken(end + 1) && !tokens.Is(end + 1, words.But))
             {
                 end++;
             }
@@ -71,13 +80,13 @@ internal static class SentenceFood
             var (first, last) = (i, end);
             i = end;
             var followsAfter = false;
-            while (first <= last && tokens.Is(first, words.Edge))
+            while (first <= last && (tokens.Is(first, words.Edge) || tokens.Is(first, words.GoodAlone)))
             {
                 followsAfter |= tokens.Is(first, words.After);
                 first++;
             }
 
-            while (last > first && (tokens.Is(last, words.Edge) || tokens.Is(last, words.No)))
+            while (last > first && (tokens.Is(last, words.Edge) || tokens.Is(last, words.No) || words.Strength.Values.Any(w => tokens.Is(last, w))))
             {
                 last--;
             }

@@ -2,6 +2,7 @@ using System.Net;
 using DAOlicious.Data;
 using DAOlicious.Domain;
 using DAOlicious.Web.Diary;
+using DAOlicious.Web.Localization;
 using DAOlicious.Web.Planning;
 using DAOlicious.Web.Profiles;
 using Microsoft.Extensions.DependencyInjection;
@@ -118,4 +119,59 @@ public sealed partial class DiaryEndpointTests
         Assert.EndsWith("added=fehlt", resp.Headers.Location!.OriginalString, StringComparison.Ordinal);
         _ = Assert.Single(Diary.For(ProfileStore.DefaultId), e => e.Kind == DiaryKind.NoComplaints);
     }
+
+    [Fact]
+    public async Task Sentence_NamingADishInPart_KeepsTheWords_AndTicksNothing()
+    {
+        PlanDinner("pasta", "Pasta mit Zucchini");
+        var sheet = await SayAsync("Suppe mit Zucchini zum Abendessen gegessen");
+
+        Assert.Contains("value=\"pasta\"", sheet, StringComparison.Ordinal);
+        Assert.False(Ticked(sheet, "pasta"));
+        Assert.Contains("value=\"Suppe mit Zucchini\"", sheet, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Sentence_ReadAsGood_OffersTheComplaintsToo_AndAPlannedDishShowsItsTime()
+    {
+        var good = await SayAsync("Alles gut");
+        Assert.True(Ticked(good, "true"));
+        Assert.Contains("name=\"complaint\"", good, StringComparison.Ordinal);
+
+        PlanDinner("shak", "Shakshuka");
+        Assert.Matches("<input id=\"diary-sentence-mealAt\"[^>]*T19:00\"", await SayAsync("Bauchweh nach dem Abendessen"));
+    }
+
+    [Fact]
+    public async Task Confirmed_WineOfLastNight_MarksThatDay()
+    {
+        _ = await PostAsync(
+            DiarySentenceEndpoints.Path, ("personId", ProfileStore.DefaultId), ("complaint", "Headache"), ("strength", "2"), ("at", "2026-12-20T08:00"),
+            ("what", "Pizza und Wein"), ("mealAt", "2026-12-19T20:00"), ("factor", "Alcohol"), ("factor", "Stress"));
+
+        var marks = Diary.For(ProfileStore.DefaultId).Where(e => e.Kind == DiaryKind.DayMark).ToDictionary(e => e.At.Day, e => e.Factors);
+        Assert.Equal((DayFactors.Alcohol, DayFactors.Stress), (marks[19], marks[20]));
+    }
+
+    /// <summary>What the app itself gives as an example, it understands: a complaint, and no made-up food.</summary>
+    [Fact]
+    public void TheAppsOwnExamples_AreUnderstood() => Assert.All(UiLanguage.All, language =>
+    {
+        var texts = Texts.For(language);
+        var placeholder = texts["Diary.Sentence.Placeholder"];
+        var help = texts["Help.Sentence.A"];
+        string[] examples =
+        [
+            placeholder[(placeholder.LastIndexOf(". ", StringComparison.Ordinal) + 2)..],
+            // The first quote is the question, the second the example.
+            help.Split(['„', '“', '”', '«', '»'])[3],
+        ];
+
+        foreach (var example in examples)
+        {
+            var reading = DiarySentence.Read(example, DiaryWords.For(language.BaseLanguage), new DateTime(2026, 12, 11, 21, 30, 0, DateTimeKind.Unspecified), _ => false, (_, _) => null);
+            Assert.True(reading.HasComplaint, example);
+            Assert.True(reading.Food is null, $"{example}: {reading.Food}");
+        }
+    });
 }
