@@ -38,7 +38,7 @@ public sealed partial class TraitMatcher
 
     /// <summary>Whole words in front of a fruit that name no food: amounts, packs, and how it is made or looks.</summary>
     private const string NoFood =
-        "[0-9]+[a-z]*|(?:k|m)?g|[mcd]?l|el|tl|ca|etwa|circa|gramm|(?:ess|tee)loeffel|glas|glaeser|becher|dosen?|portion(?:en)?|stueck|kugeln?|etwas|wenig|eine?[mnrs]?"
+        "[0-9]+[a-z]*|(?:k|m)?g|[mcd]?l|el|tl|ca|etwa|circa|gramm|(?:ess|tee)loeffel|glas|glaeser|becher|dosen?|buechsen?|portion(?:en)?|stueck|kugeln?|etwas|wenig|eine?[mnrs]?"
         + "|(?:bio|hausgemacht|selbstgemacht|selbst|gemacht|gekauft|fertig|gut|fein|warm|kalt|frisch|klein|gross|schwarz|rot)(?:e[mnrs]?)?";
 
     /// <summary>
