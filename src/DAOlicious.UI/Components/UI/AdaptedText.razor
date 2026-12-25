@@ -25,11 +25,11 @@
            along, so no line starts with one. *@
         if (amount.SwapSheet is { } sheet)
         {
-            @(part.Text + " ")<button type="button" class="adapted-open" popovertarget="@sheet" aria-haspopup="dialog">@Swapped(amount.Text, sub, opens: true)@PunctuationOf(n)</button>
+            @(part.Text + " ")<button type="button" class="adapted-open" popovertarget="@sheet" aria-haspopup="dialog"><span class="adapted-open__words">@Swapped(amount.Text, sub, opens: true)@PunctuationOf(n)</span></button>
         }
         else if (amount.SwapHref is { } href)
         {
-            @(part.Text + " ")<a href="@href" class="adapted-open">@Swapped(amount.Text, sub, opens: true)@PunctuationOf(n)</a>
+            @(part.Text + " ")<a href="@href" class="adapted-open"><span class="adapted-open__words">@Swapped(amount.Text, sub, opens: true)@PunctuationOf(n)</span></a>
         }
         else
         {

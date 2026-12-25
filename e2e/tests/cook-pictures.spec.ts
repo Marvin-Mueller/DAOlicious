@@ -34,3 +34,11 @@ test('A phone on its side keeps the words, not the picture', async ({ page }) =>
   await expect(page.locator('#schritt-3 .cook-step__text')).toBeInViewport();
   await expect(page.locator('#schritt-3 .step-picture')).toBeHidden();
 });
+
+test('The comma behind a long substitute never starts a line', async ({ page }) => {
+  await page.goto('/recipe/journey-at/cook#schritt-1');
+  const open = page.locator('#schritt-1 .adapted-open').first();
+  await expect(open).toBeVisible();
+  await expect(open).toHaveText(/,$/);
+  await expectNoHorizontalScroll(page);
+});
