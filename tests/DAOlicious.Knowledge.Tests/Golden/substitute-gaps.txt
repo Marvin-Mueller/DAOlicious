@@ -538,6 +538,14 @@ Alcohol zwetschenwasser
 Alcohol zwetschgenbrand
 Alcohol zwetschgenschnaps
 Alcohol zwetschgenwasser
+Alcohol portweinsauce
+Alcohol portweinsosse
+Alcohol rotweinsauce
+Alcohol rotweinsosse
+Alcohol weissweinsauce
+Alcohol weissweinsosse
+Alcohol weinsauce
+Alcohol weinsosse
 Alcohol fruchtbrand
 Alcohol himbeergeist
 Alcohol himbeerbrand
@@ -1397,6 +1405,9 @@ GrassPollenFoods kirschtomate
 GrassPollenFoods pflaumentomate
 GrassPollenFoods pico de gallo
 GrassPollenFoods pomodor
+GrassPollenFoods tomaten doppelkonzentrat
+GrassPollenFoods tomatendoppelkonzentrat
+GrassPollenFoods tomatenextrakt
 GrassPollenFoods tomatenmark
 GrassPollenFoods tonkatsu sauce
 GrassPollenFoods tonkatsu sosse
@@ -1661,7 +1672,9 @@ MammalMeat griebenschmalz
 MammalMeat hackepeter
 MammalMeat hammel
 MammalMeat hase
+MammalMeat feldhase
 MammalMeat hasen
+MammalMeat wildhase
 MammalMeat hirsch
 MammalMeat hirschschinken
 MammalMeat kalb
@@ -1778,7 +1791,9 @@ Meat hackbaell
 Meat hackepeter
 Meat hammel
 Meat hase
+Meat feldhase
 Meat hasen
+Meat wildhase
 Meat hirsch
 Meat hirschschinken
 Meat kalb
@@ -1823,6 +1838,8 @@ Meat schmalz
 Meat schwein
 Meat strauss
 Meat talg
+Meat ringeltaube
+Meat ringeltaubeneintopf
 Meat taube
 Meat tierische fette
 Meat wachtel
@@ -1830,6 +1847,11 @@ Meat wild
 Meat wildbraten
 Meat wildbret
 Meat wildente
+Meat wildgaense
+Meat wildgans
+Meat wildganseintopf
+Meat wildtaube
+Meat wildtaubeneintopf
 Meat wildfleisch
 Meat wildfond
 Meat wildplaetzli
@@ -2359,6 +2381,9 @@ Nightshades sambal
 Nightshades sriracha
 Nightshades tabasco
 Nightshades tamarillo
+Nightshades tomaten doppelkonzentrat
+Nightshades tomatendoppelkonzentrat
+Nightshades tomatenextrakt
 Nightshades tomatenmark
 Nightshades tomatillo
 Nightshades reibe kuchen
@@ -2538,6 +2563,9 @@ Salicylates spekulatiusgewuerz
 Salicylates softaprikose
 Salicylates sternanis
 Salicylates sultanine
+Salicylates tomaten doppelkonzentrat
+Salicylates tomatendoppelkonzentrat
+Salicylates tomatenextrakt
 Salicylates tomatenmark
 Salicylates traubensaft
 Salicylates trockenaprikose
@@ -2557,6 +2585,14 @@ Salicylates zimt schnecke
 Salicylates zimtschnecke
 Salicylates zimtstern
 Salicylates panettone
+Salicylates portweinsauce
+Salicylates portweinsosse
+Salicylates rotweinsauce
+Salicylates rotweinsosse
+Salicylates weissweinsauce
+Salicylates weissweinsosse
+Salicylates weinsauce
+Salicylates weinsosse
 Salicylates doerrobst
 
 ## open: No substitute fixes Sesame for these entries yet (backlog nut-sesame-soy-swaps).
@@ -2700,6 +2736,14 @@ Sulphites prosecco
 Sulphites sekt
 Sulphites sherry
 Sulphites vin santo
+Sulphites portweinsauce
+Sulphites portweinsosse
+Sulphites rotweinsauce
+Sulphites rotweinsosse
+Sulphites weissweinsauce
+Sulphites weissweinsosse
+Sulphites weinsauce
+Sulphites weinsosse
 
 ## open: No substitute fixes TreeNuts for these entries yet (backlog nut-sesame-soy-swaps).
 TreeNuts amaretti
@@ -2945,3 +2989,6 @@ LtpFoods kletzenbrot
 LtpFoods kloetzenbrot
 LtpFoods klotzenbrot
 LtpFoods schnitzbrot
+LtpFoods tomatendoppelkonzentrat
+LtpFoods tomaten doppelkonzentrat
+LtpFoods tomatenextrakt

@@ -110,6 +110,22 @@ public sealed class HouseholdBackupTests : IDisposable
     }
 
     [Fact]
+    public void Recordings_AreInEveryBackup_PerHousehold()
+    {
+        foreach (var dir in new[] { _dir, OtherDir })
+        {
+            var voices = Directory.CreateDirectory(Path.Combine(dir, RecipeVoiceStore.FolderName)).FullName;
+            File.WriteAllText(Path.Combine(voices, dir == _dir ? "home.m4a" : "zweit.m4a"), "m4a");
+        }
+
+        var paths = Paths();
+        var entries = Backup(paths, HouseholdFiles.Of(paths), new HouseholdFiles("zweit", OtherDir, Path.Combine(OtherDir, "profiles.json")));
+
+        Assert.Contains("recipe-voices/home.m4a", entries);
+        Assert.Contains("households/zweit/recipe-voices/zweit.m4a", entries);
+    }
+
+    [Fact]
     public void ExportAndRestore_StayInTheirHousehold()
     {
         var home = new HouseholdStores(HouseholdRegistry.HomeId, new HouseholdFolder(_dir), TimeProvider.System);

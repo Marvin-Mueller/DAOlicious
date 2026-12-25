@@ -7,13 +7,14 @@ namespace DAOlicious.Web.Recipes;
 /// <summary>
 /// Deleting with undo (ADR 0013): a delete only marks the recipe in <c>recipe-extras.json</c>
 /// and hides it; after <see cref="KeepDays"/> days the purge removes the DB row, its
-/// downloaded image, own photos and extras for good. The purge runs at start-up and after
+/// downloaded image, own photos, voice recordings and extras for good. The purge runs at start-up and after
 /// every delete, so no timer is needed.
 /// </summary>
 public sealed partial class RecipeTrash(
     IRecipeCommands commands,
     RecipeExtrasStore extras,
     RecipePhotoStore photos,
+    RecipeVoiceStore voices,
     ShoppingListStore shopping,
     OpsPaths paths,
     TimeProvider time,
@@ -57,6 +58,11 @@ public sealed partial class RecipeTrash(
             foreach (var photo in entry.AllPhotoFiles)
             {
                 photos.Delete(photo);
+            }
+
+            foreach (var voice in entry.Voices ?? [])
+            {
+                voices.Delete(voice);
             }
 
             extras.Remove(entry.RecipeId);

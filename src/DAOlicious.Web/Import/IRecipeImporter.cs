@@ -34,6 +34,13 @@ public interface IRecipeImporter
     Task<ImportOutcome> ReevaluateAsync(IProgress<ImportProgress>? progress, CancellationToken ct);
 
     /// <summary>
+    /// Reads and rates a few new recipes of the allowed portals via <c>daolicious_ingest.discover</c>
+    /// (ADR 0094). A day that is done already ends after one query.
+    /// </summary>
+    Task<ImportOutcome> DiscoverAsync(DateOnly day, CancellationToken ct) =>
+        Task.FromResult(ImportOutcome.Failed(new TextRef("Import.Failed")));
+
+    /// <summary>
     /// Reads the inputs in a draft folder (photos, PDFs, text, social link) into
     /// <c>draft.json</c> via <c>daolicious_ingest.extract_draft</c> (Claude, ADR 0011).
     /// </summary>

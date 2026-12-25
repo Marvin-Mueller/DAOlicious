@@ -77,6 +77,8 @@ and that is often lacking in histamine intolerance, where the project started.
 - **Import from anywhere.** Any recipe page with schema.org markup, a photo or PDF of a
   printed or handwritten recipe, pasted text, TikTok captions, screenshots of Instagram captions, the share
   sheet on the phone (on the iPhone also for screenshots, through a Shortcut), and a browser extension for Chefkoch and Swiss portals.
+- **New finds.** At night the app can look for recipes on portals that do not forbid automated
+  reading, and shows up to three that suit everyone (off by default, `Daolicious:Ingest:DiscoverRecipes`).
 - **Your collection.** Search while typing, filters, categories, favourites, notes,
   your own photos and videos, your own recipes, editing with re-rating. Photo shelves on
   top (fits today, quick, in season, cooked lately) and categories as photo tiles. "I still have"
@@ -118,7 +120,7 @@ and that is often lacking in histamine intolerance, where the project started.
 - **In season**: a quiet leaf on recipes whose main ingredients come fresh from Switzerland
   this month, from public seasonal calendars; filter for it, and "Fill the week" prefers it.
   It never changes the traffic light.
-- **Cooking mode** step by step: the screen stays on, timers from the step text, the
+- **Cooking mode** step by step: the screen stays on, two people can share the steps on two phones, timers from the step text, the
   ingredients each step needs, the source's picture of a step where the recipe page has one, or your own photo of a step,
   and "How was it?" at the end (tolerated it, and one to five
   stars per person; sort by "Most stars"). Hands busy? Say "next" or

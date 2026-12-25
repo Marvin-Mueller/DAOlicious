@@ -132,6 +132,16 @@ internal sealed class FakeRecipeImporter : IRecipeImporter
         return Task.FromResult(ImportOutcome.Success("reevaluated"));
     }
 
+    /// <summary>Days passed to <see cref="DiscoverAsync"/>, in call order.</summary>
+    public List<DateOnly> DiscoverCalls { get; } = [];
+
+    /// <inheritdoc/>
+    public Task<ImportOutcome> DiscoverAsync(DateOnly day, CancellationToken ct)
+    {
+        DiscoverCalls.Add(day);
+        return Task.FromResult(_outcome);
+    }
+
     /// <summary>What the ingest would leave in a draft folder.</summary>
     public Action<string>? OnExtract { get; set; }
 

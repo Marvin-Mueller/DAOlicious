@@ -50,6 +50,7 @@ data/groups.json
 data/accounts.json*
 data/food-diary.json
 data/recipe-photos/
+data/recipe-voices/
 data/import-drafts/
 
 # Written by the deploy from git (merge time per changelog fragment, ADR 0023)
