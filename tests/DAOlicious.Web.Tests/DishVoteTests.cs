@@ -220,13 +220,23 @@ public sealed class DishVoteTests : IDisposable
     }
 
     [Fact]
-    public void Store_PastDaysAreLeftOut()
+    public void Store_APastVoteIsOver_ButStaysForTheTaste_AsLongAsThePlan()
     {
         var store = new DishVoteStore(new HouseholdFolder(_dir));
         _ = store.Start(Today, MealSlot.Dinner, "alle", ["a", "b"], null, Now, Today);
 
-        Assert.Null(store.Find(Today, MealSlot.Dinner, Today.AddDays(1)));
-        _ = store.Start(Today.AddDays(1), MealSlot.Dinner, "alle", ["c", "d"], null, Now, Today.AddDays(1));
+        var id = store.Find(Today, MealSlot.Dinner, Today)!.Id;
+        _ = store.Cast(id, "p1", "a", Today);
+        var tomorrow = Today.AddDays(1);
+
+        Assert.Empty(store.Past(Today));
+        Assert.Null(store.Find(Today, MealSlot.Dinner, tomorrow));
+        Assert.Null(store.Cast(id, "p1", "b", tomorrow));
+        Assert.Equal("a", Assert.Single(store.Past(tomorrow)).Ballots["p1"]);
+
+        var later = Today.AddDays(MealPlanStore.KeepDays + 1);
+        _ = store.Start(later, MealSlot.Dinner, "alle", ["c", "d"], null, Now, later);
+        Assert.Empty(store.Past(later));
         Assert.DoesNotContain("\"2026-12-09\"", File.ReadAllText(store.FilePath), StringComparison.Ordinal);
     }
 }

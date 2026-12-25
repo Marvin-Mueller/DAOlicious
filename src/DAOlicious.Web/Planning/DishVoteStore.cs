@@ -6,9 +6,10 @@ namespace DAOlicious.Web.Planning;
 
 /// <summary>
 /// Votes on tonight's dish (docs/features/dish-vote.md, decision 6) in <c>dish-votes.json</c> in the household
-/// folder (ADR 0027; also in the backup and the export). At most one vote per day and meal;
-/// votes of past days are left out of every read and dropped on the next write, so nothing
-/// needs a background job. Holds ids and names of picks only, nothing about health.
+/// folder (ADR 0027; also in the backup and the export). At most one vote per day and meal.
+/// A vote lapses with its day, so nothing needs a background job; it stays readable for the learned
+/// taste (<see cref="Past"/>) as long as the plan of that day and goes after that even when nobody votes any more
+/// (<see cref="Expire"/>), and a ballot goes with its person (<see cref="Sweep"/>). Holds ids and names of picks only, nothing about health.
 /// </summary>
 public sealed class DishVoteStore(HouseholdFolder household)
 {
@@ -26,7 +27,16 @@ public sealed class DishVoteStore(HouseholdFolder household)
     {
         lock (_gate)
         {
-            return Load(today).FirstOrDefault(v => v.Day == day && v.Meal == meal);
+            return Load(today).FirstOrDefault(v => v.Day == day && v.Meal == meal && v.Day >= today);
+        }
+    }
+
+    /// <summary>The votes of days that are over, ended or lapsed.</summary>
+    public IReadOnlyList<DishVote> Past(DateOnly today)
+    {
+        lock (_gate)
+        {
+            return [.. Load(today).Where(v => v.Day < today)];
         }
     }
 
@@ -64,7 +74,7 @@ public sealed class DishVoteStore(HouseholdFolder household)
         DishVote? result = null;
         Change(today, all =>
         {
-            var index = all.FindIndex(v => v.Id == voteId && v.IsOpen && v.Candidates.Contains(recipeId ?? ""));
+            var index = all.FindIndex(v => v.Id == voteId && v.IsOpen && v.Day >= today && v.Candidates.Contains(recipeId ?? ""));
             if (index < 0)
             {
                 return;
@@ -88,7 +98,7 @@ public sealed class DishVoteStore(HouseholdFolder household)
         DishVote? result = null;
         Change(today, all =>
         {
-            var index = all.FindIndex(v => v.Id == voteId && v.IsOpen);
+            var index = all.FindIndex(v => v.Id == voteId && v.IsOpen && v.Day >= today);
             var at = index < 0 ? -1 : all[index].Candidates.ToList().IndexOf(replaced ?? "");
             if (at < 0 || all[index].Candidates.Contains(recipeId))
             {
@@ -114,7 +124,7 @@ public sealed class DishVoteStore(HouseholdFolder household)
         DishVote? result = null;
         Change(today, all =>
         {
-            var index = all.FindIndex(v => v.Id == voteId && v.IsOpen);
+            var index = all.FindIndex(v => v.Id == voteId && v.IsOpen && v.Day >= today);
             if (index < 0 || settle(all[index]) is not { End: true } settled)
             {
                 return;
@@ -123,6 +133,43 @@ public sealed class DishVoteStore(HouseholdFolder household)
             all[index] = result = all[index] with { EndedAt = now, Winner = settled.Outcome?.RecipeId, Outcome = settled.Outcome };
         });
         return result;
+    }
+
+    /// <summary>
+    /// Takes the ballots of everybody who is gone out of every vote, past ones included: a pick must
+    /// not outlive its person. Asks who is left instead of who went, because a guest of a past meal
+    /// also goes with any other write to the people (<see cref="ProfileStore"/>). Does nothing while the
+    /// people cannot be read: that says nothing about who is left, and picks do not come back.
+    /// </summary>
+    public void Sweep(ProfileStore people)
+    {
+        ArgumentNullException.ThrowIfNull(people);
+        lock (_gate)
+        {
+            var all = Stored();
+            if (people.StoredIds() is not { } left || all.All(v => v.Ballots.Keys.All(left.Contains)))
+            {
+                return;
+            }
+
+            _file.Save([.. all.Select(v => v with { Ballots = v.Ballots.Where(b => left.Contains(b.Key)).ToDictionary(StringComparer.Ordinal) })]);
+        }
+    }
+
+    /// <summary>
+    /// Drops the votes of days the plan no longer keeps (<see cref="MealPlanStore.KeepDays"/>). Every write does
+    /// so too; this is for a household that stopped voting.
+    /// </summary>
+    public void Expire(DateOnly today)
+    {
+        lock (_gate)
+        {
+            var kept = Load(today);
+            if (kept.Count < Stored().Count)
+            {
+                _file.Save(kept);
+            }
+        }
     }
 
     private void Change(DateOnly today, Action<List<DishVote>> change)
@@ -136,9 +183,11 @@ public sealed class DishVoteStore(HouseholdFolder household)
     }
 
     private List<DishVote> Load(DateOnly today) =>
+        [.. Stored().Where(v => v.Day >= today.AddDays(-MealPlanStore.KeepDays))];
+
+    private List<DishVote> Stored() =>
         _file.Load(v => !string.IsNullOrWhiteSpace(v.Id) && v.Candidates is { Count: > 0 })
-            ?.Where(v => v.Day >= today)
-            .Select(v => v with { Ballots = v.Ballots ?? new Dictionary<string, string>(), PartyKey = v.PartyKey ?? "" })
+            ?.Select(v => v with { Ballots = v.Ballots ?? new Dictionary<string, string>(), PartyKey = v.PartyKey ?? "" })
             .ToList()
         ?? [];
 }

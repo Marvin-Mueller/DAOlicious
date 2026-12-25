@@ -143,7 +143,7 @@ public partial class WeekPlanPage
 
     private void LoadGuests()
     {
-        GuestHost.Sweep(GuestInvites, People, _today);
+        GuestHost.Sweep(GuestInvites, People, Votes, _today);
         _invites = [.. GuestInvites.GetAll().Where(i => i.Day >= _weekStart && i.Day < _weekStart.AddDays(7)).OrderBy(i => i.Day).ThenBy(i => i.Meal)];
         _guests = _invites.ToDictionary(i => i.Id, GuestHost.GuestsOf);
         if (HttpContext is { } ctx

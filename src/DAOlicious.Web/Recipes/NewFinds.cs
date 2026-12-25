@@ -14,10 +14,12 @@ public sealed record NewFind(Discovery Find, Verdict Verdict);
 /// <summary>
 /// "New finds" on the recipe list (ADR 0094): which finds suit the party. Compares stored flags
 /// with the people's settings only, like every recipe. A find that is unchecked, holds something
-/// somebody dislikes, or is a recipe of the household already is left out.
+/// somebody dislikes, or is a recipe of the household already is left out. What is probably to the
+/// party's taste comes before the rest (docs/plans/learned-taste.md).
 /// </summary>
 public sealed partial class NewFinds(
-    IDiscoveries discoveries, IRecipeQuery recipes, HouseholdOnlyPortals householdOnly, ILogger<NewFinds> logger)
+    IDiscoveries discoveries, IRecipeQuery recipes, HouseholdOnlyPortals householdOnly, ILogger<NewFinds> logger,
+    HouseholdTaste? taste = null)
 {
     /// <summary>Rows on the list: a glance, not a second recipe list.</summary>
     internal const int Shown = 3;
@@ -25,13 +27,15 @@ public sealed partial class NewFinds(
     [LoggerMessage(Level = LogLevel.Warning, Message = "Reading the found recipes failed")]
     private static partial void LogUnreadable(ILogger logger, Exception exception);
 
-    /// <summary>The finds to show, what fits as it is first, then the newest; empty when they cannot be read.</summary>
+    /// <summary>The finds to show, what fits as it is first, then what they probably like, then the newest; empty when they cannot be read.</summary>
     public IReadOnlyList<NewFind> For(ActiveAudience audience)
     {
         ArgumentNullException.ThrowIfNull(audience);
         try
         {
-            return [.. Fitting([.. Allowed()], audience).Where(f => recipes.GetById(f.Find.Id) is null).Take(Shown)];
+            IReadOnlyList<Discovery> finds = [.. Allowed()];
+            var liking = finds.Count == 0 ? null : taste?.For(audience);
+            return [.. Fitting(finds, audience, liking).Where(f => recipes.GetById(f.Find.Id) is null).Take(Shown)];
         }
         catch (DbException ex)
         {
@@ -56,7 +60,7 @@ public sealed partial class NewFinds(
 
     private IEnumerable<Discovery> Allowed() => discoveries.All().Where(d => householdOnly.MayShow(d.Portal));
 
-    internal static IEnumerable<NewFind> Fitting(IReadOnlyList<Discovery> finds, ActiveAudience audience)
+    internal static IEnumerable<NewFind> Fitting(IReadOnlyList<Discovery> finds, ActiveAudience audience, LearnedTaste? taste = null)
     {
         var dislikes = audience.People.SelectMany(p => p.Dislikes ?? []).ToList();
         return finds
@@ -64,6 +68,7 @@ public sealed partial class NewFinds(
             .Select(find => (Find: find, Rating: RecipeEvaluation.Evaluate(find.Flags, find.Lines, audience.Settings)))
             .Where(x => x.Rating is { Verdict: not Verdict.Red, Uncertain: false })
             .OrderBy(x => x.Rating.Verdict == Verdict.Green ? 0 : 1)
+            .ThenBy(x => taste?.For(TasteDish.Of(x.Find.Id, x.Find.Lines)) ?? TasteStep.Open)
             .ThenByDescending(x => x.Find.FoundOn)
             .Select(x => new NewFind(x.Find, x.Rating.Verdict));
     }

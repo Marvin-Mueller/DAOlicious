@@ -20,6 +20,7 @@ public sealed class GuestInviteTests : IDisposable
     private readonly GroupStore _groups;
     private readonly MealPlanStore _plan;
     private readonly GuestInviteStore _invites;
+    private readonly DishVoteStore _votes;
     private readonly PersonProfile _luca;
     private readonly PersonProfile _robin;
 
@@ -30,6 +31,7 @@ public sealed class GuestInviteTests : IDisposable
         _groups = new GroupStore(_folder.PathOf("groups.json"), _folder.Gate);
         _plan = new MealPlanStore(_folder);
         _invites = new GuestInviteStore(_folder.PathOf(GuestInviteStore.FileName), TimeProvider.System, _folder.Gate);
+        _votes = new DishVoteStore(_folder);
         _luca = _people.Save(ProfileStore.DefaultId, "Luca", IntoleranceSettings.Default);
         _robin = _people.Save(null, "Robin", IntoleranceSettings.Default);
     }
@@ -38,7 +40,7 @@ public sealed class GuestInviteTests : IDisposable
     public void Dispose() => _dir.Dispose();
 
     private GuestHost Host(DateTimeOffset? now = null) =>
-        new(_invites, _people, _plan, AudienceTestData.Resolver(_people, _groups, now ?? Noon));
+        new(_invites, _people, _plan, _votes, AudienceTestData.Resolver(_people, _groups, now ?? Noon));
 
     private static readonly string[] GuestIds = ["g1", "g2"];
 
@@ -172,12 +174,68 @@ public sealed class GuestInviteTests : IDisposable
         Assert.Contains(_people.GetAll(), p => p.Id == kept.Id);
         Assert.True(kept.Guest!.AwaitsKeepDecision(Day));
 
-        GuestHost.Sweep(_invites, _people, Day);
+        GuestHost.Sweep(_invites, _people, _votes, Day);
 
         Assert.DoesNotContain(gone.Id, File.ReadAllText(_people.FilePath), StringComparison.Ordinal);
         Assert.Empty(_invites.GetAll());
         Assert.True(_people.KeepGuest(kept.Id));
         Assert.Null(_people.Find(kept.Id)?.Guest);
+    }
+
+    [Fact]
+    public void AGuestsPicksInVotes_GoWithTheGuest()
+    {
+        var yesterday = Day.AddDays(-1);
+        var (old, _) = _invites.Open(yesterday, MealSlot.Dinner, "", null);
+        var gone = _people.SaveGuest(null, "Lena", Histamine, [], new GuestVisit(old.Id, yesterday))!;
+        var kept = _people.SaveGuest(null, "Tom", Histamine, [], new GuestVisit(old.Id, yesterday, Keep: true))!;
+        var vote = _votes.Start(yesterday, MealSlot.Dinner, "alle", ["pasta", "suppe"], null, Noon, yesterday);
+        foreach (var id in (string[])[gone.Id, kept.Id, _luca.Id])
+        {
+            Assert.NotNull(_votes.Cast(vote.Id, id, "pasta", yesterday));
+        }
+
+        GuestHost.Sweep(_invites, _people, _votes, Day);
+        Assert.Equal([kept.Id, _luca.Id], _votes.Past(Day).Single().Ballots.Keys);
+
+        Assert.True(GuestHost.Decide(_folder, _people, _votes, kept.Id, keep: false));
+        Assert.Equal([_luca.Id], _votes.Past(Day).Single().Ballots.Keys);
+    }
+
+    [Fact]
+    public void OldVotes_GoWithoutAnotherVote()
+    {
+        var old = Day.AddDays(-MealPlanStore.KeepDays - 1);
+        var last = old.AddDays(1);
+        foreach (var day in (DateOnly[])[old, last])
+        {
+            var vote = _votes.Start(day, MealSlot.Dinner, "alle", ["pasta", "suppe"], null, Noon, day);
+            Assert.NotNull(_votes.Cast(vote.Id, _luca.Id, "pasta", day));
+        }
+
+        GuestHost.Sweep(_invites, _people, _votes, Day);
+
+        var stored = File.ReadAllText(_votes.FilePath);
+        Assert.DoesNotContain(MealPlanEndpoints.Iso(old), stored, StringComparison.Ordinal);
+        Assert.Contains(MealPlanEndpoints.Iso(last), stored, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("{ not a list")]
+    [InlineData(null)]
+    public void WhileThePeopleCannotBeRead_NobodysPicksGo(string? people)
+    {
+        var vote = _votes.Start(Day, MealSlot.Dinner, "alle", ["pasta", "suppe"], null, Noon, Day);
+        Assert.NotNull(_votes.Cast(vote.Id, _luca.Id, "pasta", Day));
+        File.Delete(_people.FilePath);
+        if (people is not null)
+        {
+            File.WriteAllText(_people.FilePath, people);
+        }
+
+        GuestHost.Sweep(_invites, _people, _votes, Day);
+
+        Assert.Equal([_luca.Id], _votes.Find(Day, MealSlot.Dinner, Day)!.Ballots.Keys);
     }
 
     [Fact]
@@ -188,11 +246,11 @@ public sealed class GuestInviteTests : IDisposable
         var resolver = AudienceTestData.Resolver(_people, _groups, Noon);
         Assert.DoesNotContain(resolver.Resolve(AudienceResolver.AllKey).People, p => p.Id == tom.Id);
 
-        Assert.True(GuestHost.Decide(_people, tom.Id, keep: true));
+        Assert.True(GuestHost.Decide(_folder, _people, _votes, tom.Id, keep: true));
 
         Assert.Null(_people.Find(tom.Id)?.Guest);
         Assert.Contains(resolver.Resolve(AudienceResolver.AllKey).People, p => p.Id == tom.Id);
-        Assert.False(GuestHost.Decide(_people, _robin.Id, keep: true));
+        Assert.False(GuestHost.Decide(_folder, _people, _votes, _robin.Id, keep: true));
     }
 
     [Fact]
@@ -201,9 +259,9 @@ public sealed class GuestInviteTests : IDisposable
         var (old, _) = _invites.Open(Day.AddDays(-1), MealSlot.Dinner, "", null);
         var tom = _people.SaveGuest(null, "Tom", Histamine, [], new GuestVisit(old.Id, Day.AddDays(-1), Keep: true))!;
 
-        Assert.False(GuestHost.Decide(_people, _robin.Id, keep: false));
-        Assert.False(GuestHost.Decide(_people, _luca.Id, keep: false));
-        Assert.True(GuestHost.Decide(_people, tom.Id, keep: false));
+        Assert.False(GuestHost.Decide(_folder, _people, _votes, _robin.Id, keep: false));
+        Assert.False(GuestHost.Decide(_folder, _people, _votes, _luca.Id, keep: false));
+        Assert.True(GuestHost.Decide(_folder, _people, _votes, tom.Id, keep: false));
 
         Assert.Null(_people.Find(tom.Id));
         Assert.NotNull(_people.Find(_robin.Id));

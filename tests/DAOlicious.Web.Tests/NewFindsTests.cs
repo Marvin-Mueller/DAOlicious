@@ -44,6 +44,27 @@ public sealed class NewFindsTests
     }
 
     [Fact]
+    public void WhatTheyProbablyLike_ComesFirst_ButNeverBeforeWhatFitsBetter()
+    {
+        var kim = Person("Kim", Histamine);
+        string[] liked = ["linse-1", "linse-2", "linse-3"];
+        var taste = LearnedTaste.Learn(
+            [kim],
+            [.. liked.Select(id => new TasteDish(id, ["linse"], ["linse"], [])), new TasteDish("other", ["reis"], ["reis"], [])],
+            liked.ToDictionary(id => id, id => new RecipeExtras(id, Ratings: [new RatingEntry(kim.Id, 5, new DateOnly(2026, 12, 1))])),
+            [],
+            []);
+        Discovery[] finds =
+        [
+            Find("newest", day: 24),
+            Find("lentils", day: 20, line: "linse"),
+            Find("lentils-changed", day: 24, line: "linse", flags: [Tomato("Garnish")]),
+        ];
+
+        Assert.Equal(["lentils", "newest", "lentils-changed"], NewFinds.Fitting(finds, Party(kim), taste).Select(f => f.Find.Id));
+    }
+
+    [Fact]
     public void AnUncheckedFind_IsLeftOut()
     {
         var unknown = new FlaggedIngredientDto(
