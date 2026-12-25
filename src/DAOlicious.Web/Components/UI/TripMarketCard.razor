@@ -1,25 +1,79 @@
-@* The market chosen for this trip, on top of the shopping list: status, own-brand lines,
-   the household's notes, the route and the walking order, so the list reads as "what to get here". *@
-<section class="trip-market" aria-labelledby="trip-market-heading">
-    <h2 id="trip-market-heading" class="trip-market__title"><Icon Name="bag" />@T["Shopping.Trip.Here"]</h2>
-    <MarketRow Market="Market" IsFavourite="true" ShowHints="@ShowHints" Notes="@Notes" Back="@ShoppingEndpoints.PagePath">
-        <Actions>
-            <form method="post" data-enhance action="@ShoppingEndpoints.TripPath">
-                <AntiforgeryToken />
-                <input type="hidden" name="id" value="@Market.Id" />
-                <button type="submit" class="btn btn--quiet btn--sm market__trip">@T["Shopping.Trip.End"]</button>
-            </form>
-            <button type="button" class="btn btn--quiet btn--sm" popovertarget="@TripMarkets.SheetId" aria-haspopup="dialog">@T["Shopping.Trip.Other"]</button>
-            <WalkOrderSheet Market="Market" Order="WalkOrder" />
-        </Actions>
-    </MarketRow>
-    <TripNextStops Stops="Next" Open="Open" />
-    <TripRouteBar Stops="@([Market, .. Next])" Sections="Sections" />
+@using DAOlicious.Web.Shopping
+@inject AudienceResolver Audiences
+@* The market in the top line of the shopping list, behind the open count: the one chosen for this
+   trip ("+1" for further stops), or "choose a shop" while none is. A tap unfolds the rest:
+   the household's other markets to go to instead and, on a trip, the way there, the hours,
+   notes, the next stops and the route. *@
+<section class="trip-market" aria-labelledby="trip-market-heading" data-tour="shop-market-card">
+    <h2 id="trip-market-heading" class="visually-hidden">@(Chosen ? T["Shopping.Trip.Here"] : T["Shopping.Trip.Title"])</h2>
+    <details class="fold trip-market__fold" data-keep-open="trip-market">
+        <summary class="fold__summary" data-tour="shop-stops">
+            @Count
+            <span class="market-line" data-trip-line="@(Chosen ? Market.Id : "")">
+                @if (Chosen)
+                {
+                    <MarketLine Market="Market" Household="Household" />
+                }
+                else
+                {
+                    <span class="market-line__pick">@T["Shopping.Trip.Pick"]</span>
+                }
+                @if (Next.Count > 0)
+                {
+                    <span class="market-line__more">+@Next.Count.ToString(T.Language.Culture)</span>
+                }
+            </span>
+            <Icon Name="swap" />
+        </summary>
+        <div class="trip-market__body">
+            <MarketTiles Markets="Household" Chosen="@(Chosen ? Market : null)" />
+            @if (Chosen)
+            {
+                <div class="trip-place">
+                    <a class="trip-place__way" href="@MarketRow.RouteUrl(Market)" target="_blank" rel="noopener noreferrer"
+                       aria-label="@T["Markets.RouteLabel", Market.Name]"><Icon Name="signpost" /><span>@(Market.Address.Length > 0 ? MarketRow.MetaText(T, Market) : T["Markets.Route"])</span></a>
+                    <button type="button" class="btn btn--quiet btn--sm" popovertarget="@WalkOrderSheet.SheetId" aria-haspopup="dialog"
+                            aria-label="@T["Shopping.Walk.OpenLabel", Market.Name]"><Icon Name="sort" />@T["Shopping.Walk.Open"]</button>
+                </div>
+                <div class="trip-market__facts">
+                    @if (Market is { HoursComplete: true, Hours.Count: > 0 })
+                    {
+                        @if (OpeningStatus.Of(Market, Audiences.LocalNow()) is { State: OpeningState.ClosingSoon } soon)
+                        {
+                            <span class="market__hours"><Icon Name="clock" />@MarketRow.StatusText(T, soon)</span>
+                        }
+                        <MarketWeek Market="Market" />
+                    }
+                    else if (Market.OpeningHours.Length > 0)
+                    {
+                        <span class="market__hours"><Icon Name="clock" />@Market.OpeningHours</span>
+                    }
+                    <MarketNotes Market="Market" ShowHints="ShowHints" Notes="Notes" />
+                </div>
+                <TripNextStops Stops="Next" Open="Open" />
+                <TripRouteBar Stops="@([Market, .. Next])" Sections="Sections" />
+            }
+        </div>
+    </details>
+    @if (Chosen)
+    {
+        @* Outside the fold: a closed fold would take its open sheet with it. *@
+        <WalkOrderSheet Market="Market" Order="WalkOrder" />
+    }
 </section>
 
 @code {
-    /// <summary>The market chosen for this trip.</summary>
+    /// <summary>The market on the line.</summary>
     [Parameter, EditorRequired] public Market Market { get; set; } = default!;
+
+    /// <summary>Whether it is chosen for this trip, and not just the household's first.</summary>
+    [Parameter] public bool Chosen { get; set; }
+
+    /// <summary>What stands before the market in the same line: how much is still open.</summary>
+    [Parameter] public RenderFragment? Count { get; set; }
+
+    /// <summary>The household's markets, in the order to offer them.</summary>
+    [Parameter] public IReadOnlyList<Market> Household { get; set; } = [];
 
     /// <summary>The household's notes on it, oldest first.</summary>
     [Parameter] public IReadOnlyList<MarketNote> Notes { get; set; } = [];
