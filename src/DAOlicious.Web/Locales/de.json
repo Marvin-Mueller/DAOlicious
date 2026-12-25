@@ -2961,7 +2961,7 @@
   "Help.PantryKeeps.Q": "Woher weiss die App, wie lange Geöffnetes hält?",
   "Help.PantryKeeps.A": "Bei Milch, Rahm, Joghurt, Frischkäse, Hartkäse, Butter, Speck, Würstchen, Aufschnitt und Mayonnaise kennt die App einen Richtwert, wie lange es offen und gekühlt meist gut bleibt, jeweils mit Quelle (im Blatt des Artikels verlinkt).\nTrägst du „Geöffnet am“ ein, zeigt „Zu Hause“ an den letzten Tagen und danach eine ruhige Zeile mit Uhr.\nDas ist ein Richtwert aus Lebensmittel-Tabellen, keine Garantie und keine Aussage zu Histamin: Schau und riech trotzdem selbst.\nDie Ampel ändert sich dadurch nie.",
   "Help.Restock.Q": "Wie kommt etwas von selbst wieder auf die Liste?",
-  "Help.Restock.A": "Tippe unter „Zu Hause“ auf einen Artikel und schalte „Immer im Haus“ ein.\nSobald er aufgebraucht ist (auch nach dem Kochen) oder unter die Menge bei „Nachkaufen ab“ fällt, steht er einmal mit „Nachkaufen“ auf der Einkaufsliste.\nLöschst du die Zeile, bleibt sie weg bis zum nächsten Mal.",
+  "Help.Restock.A": "Was ihr regelmässig kauft, setzt die App selbst mit „Nachkaufen“ auf die Einkaufsliste, wenn es wohl zur Neige geht. Sie lernt das aus Abgehaktem und Kassenzetteln, nach etwa vier Einkäufen.\nNicht nötig? Wisch die Zeile nach links weg. Nach dem zweiten Mal hintereinander kommt sie nicht mehr.\nSoll etwas sofort zurück auf die Liste, wenn es aufgebraucht ist, tippe es unter „Zu Hause“ an und schalte „Immer im Haus“ ein. Mit „Nachkaufen ab“ kommt es schon bei einem kleinen Rest.",
   "Home.Generate.Action": "Rezept daraus entwerfen",
   "Home.Generate.Hint": "Die KI schreibt einen Entwurf, du prüfst ihn vor dem Speichern.",
   "Home.Generate.Limit": "In den letzten 24 Stunden sind schon {0} Entwürfe entstanden. Später geht es wieder.",
