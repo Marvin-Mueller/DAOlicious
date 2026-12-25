@@ -164,7 +164,8 @@ jobs:
 
       - name: Wait for a quiet moment
         id: quiet
-        if: steps.check.outputs.ready == 'true' && steps.build.outcome == 'success'
+        # Not when started by hand: that is the way out when the live version is broken.
+        if: github.event_name == 'push' && steps.check.outputs.ready == 'true' && steps.build.outcome == 'success'
         timeout-minutes: 17
         env:
           GH_TOKEN: ${{ github.token }}
@@ -177,19 +178,17 @@ jobs:
         # It still waits for the quiet moment, so nobody is cut off in the middle of using the app.
         run: |
           url="https://${FLY_APP}.fly.dev"
-          quiet=120; max=900; started=$(date +%s); overdue=1200; handover=true
+          quiet=120; max=900; started=$(date +%s); overdue=1200
           live=$(curl --fail --silent --max-time 30 --user "dao:$SITE_PASSWORD" "$url/ops/status" | jq -r '.version // empty' || true)
           oldest=""
           if [ -n "$live" ] && [ "$live" != "$GITHUB_SHA" ]; then
             oldest=$(gh api "repos/$GITHUB_REPOSITORY/compare/$live...$GITHUB_SHA" \
               --jq '[.commits[].commit.committer.date] | min // empty' 2>/dev/null || true)
           fi
-          if [ -n "$oldest" ] && [ $(( $(date +%s) - $(date -d "$oldest" +%s) )) -ge "$overdue" ]; then
-            echo "::notice::Changes waiting since $oldest (over $((overdue / 60)) minutes): not handing over to a newer run."
-            handover=false
-          fi
           while :; do
-            if [ "$GITHUB_EVENT_NAME" = push ] && [ "$handover" = true ]; then
+            if [ -n "$oldest" ] && [ $(( $(date +%s) - $(date -d "$oldest" +%s) )) -ge "$overdue" ]; then
+              echo "Changes waiting since $oldest (over $((overdue / 60)) minutes): not handing over to a newer run."
+            else
               newer=$(bash scripts/newer-deploy.sh || true)
               if [ -n "$newer" ]; then
                 echo "::notice::A newer deploy run (${newer:0:7}) takes everything live."

@@ -113,26 +113,36 @@ test.describe('Bundles behind a proxy', () => {
     expect(Date.now() - started).toBeLessThan(6000);
   });
 
-  test('A page that gets no answer says so, and opens once the server is back', async ({ page }) => {
-    await page.goto(`${origin}/shopping`);
-    await controlled(page);
-    const pill = page.locator('[data-reconnect-bar]');
-    await expect(pill).toBeHidden();
+  for (const [kind, holdMs] of [['link', 0], ['form', 11_000]] as const) {
+    test(`A page that gets no answer says so, and opens once the server is back (${kind})`, async ({ page }) => {
+      await page.goto(`${origin}/shopping`);
+      await controlled(page);
+      const pill = page.locator('[data-reconnect-bar]');
+      await expect(pill).toBeHidden();
 
-    const waiting: (() => void)[] = [];
-    let silent = true;
-    holdUntil = path => (silent && path.startsWith('/shopping/markets') ? new Promise(resolve => waiting.push(resolve)) : undefined);
-    await page.evaluate(() => {
-      const link = Object.assign(document.createElement('a'), { href: '/shopping/markets', textContent: 'markets' });
-      document.querySelector('main')!.prepend(link);
-      link.click();
+      const waiting: (() => void)[] = [];
+      let silent = true;
+      holdUntil = path => (silent && path.startsWith('/shopping/markets') ? new Promise(resolve => waiting.push(resolve)) : undefined);
+      await page.evaluate(asForm => {
+        const button = document.createElement(asForm ? 'button' : 'a');
+        button.textContent = 'markets';
+        if (button instanceof HTMLAnchorElement) button.href = '/shopping/markets';
+        const form = Object.assign(document.createElement('form'), { action: '/shopping/markets' });
+        form.setAttribute('data-enhance', '');
+        form.append(button);
+        document.querySelector('main')!.prepend(form);
+        button.click();
+      }, kind === 'form');
+      await expect(pill).toBeVisible({ timeout: 8000 });
+      await page.waitForTimeout(holdMs); // a busy form reports "failed" after 10 s, but not while the pill shows
+      await expect(pill).toBeVisible();
+      await expect(page.getByRole('alert')).toHaveCount(0);
+      silent = false;
+      waiting.forEach(answer => answer());
+      await expect(page).toHaveURL(/\/shopping\/markets/);
+      await expect(pill).toBeHidden();
     });
-    await expect(pill).toBeVisible({ timeout: 8000 });
-    silent = false;
-    waiting.forEach(answer => answer());
-    await expect(page).toHaveURL(/\/shopping\/markets/);
-    await expect(pill).toBeHidden();
-  });
+  }
 
   test('An older bundle in the browser cache does not replace the newest one', async ({ page }) => {
     const old = '/js/bundle.000000000000.js';

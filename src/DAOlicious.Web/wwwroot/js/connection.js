@@ -3,7 +3,7 @@
 //  - while the server restarts (a deploy swaps the single machine), the service worker
 //    (sw.js) retries the request and says 'restarting': a "Reconnecting…" pill appears and
 //    the form stays busy instead of reporting "failed" after 10 s; 'restarted' hides it;
-//  - a page that gets no answer at all for a few seconds ('silent') shows the same pill.
+//  - a page that gets no answer at all for a few seconds ('silent') does the same.
 // Without JavaScript or the service worker everything works as before, just without hints.
 (() => {
     const PENDING_MS = 300;
@@ -40,13 +40,10 @@
 
     navigator.serviceWorker?.addEventListener('message', e => {
         const type = e.data?.type;
-        if (type === 'restarting') {
+        if (type === 'restarting' || type === 'silent') {
             const el = bar();
             if (el) el.hidden = false;
             window.dao?.holdBusy?.(RESTART_BUSY_MS);
-        } else if (type === 'silent') {
-            const el = bar();
-            if (el) el.hidden = false;
         } else if (type === 'restarted') {
             const el = bar();
             if (el) el.hidden = true;

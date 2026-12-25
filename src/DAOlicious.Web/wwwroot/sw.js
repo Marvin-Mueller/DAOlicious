@@ -13,7 +13,8 @@
 // - While the server restarts (a deploy swaps the single machine, about half a minute), the
 //   proxy answers 502/503/504: pages and form posts are retried for up to RESTART_WAIT_MS
 //   instead of failing, and open pages get a 'restarting' message (js/app.js shows
-//   "Reconnecting…"). A post is only repeated after such an answer, which means it never
+//   "Reconnecting…"). A page without a stored copy that gets no answer at all for SILENT_MS says
+//   'silent', which shows the same. A post is only repeated after such an answer, which means it never
 //   reached the app.
 // - Nothing else is touched: /api, /ops, the Blazor circuit and other origins go
 //   straight to the network. Ticking off the shopping list offline lives in js/offline.js.
