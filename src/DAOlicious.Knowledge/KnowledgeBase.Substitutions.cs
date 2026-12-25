@@ -82,13 +82,13 @@ public sealed partial class KnowledgeBase
 
         var food = FoodToSwap(canonicalName);
         var curated = Curated(food, context, rawText);
+        bool IsItsFood(Substitution swap, string name)
+        {
+            return Curated(name, context).Any(c => c.ToDisplay == swap.ToDisplay);
+        }
+
         if (sideBySide.Count > 1)
         {
-            bool IsItsFood(Substitution swap, string name)
-            {
-                return Curated(name, context).Any(c => c.ToDisplay == swap.ToDisplay);
-            }
-
             curated = [.. curated
                 .Select(s => foods.Count < 2 ? s : SettlingOnlyItsFood(s, foods, f => IsItsFood(s, f)))
                 .OfType<Substitution>()
@@ -97,6 +97,7 @@ public sealed partial class KnowledgeBase
                 .Select(s => KeepingOtherPollen(s, sideBySide, f => IsItsFood(s, f)))];
         }
 
+        curated = withDairy.Count > 1 ? [.. curated.Select(s => LeavingMilkBeside(s, withDairy, f => IsItsFood(s, f))).OfType<Substitution>()] : curated;
         curated = IsLactoseFreeInLine(canonicalName, match) ? [.. curated.Select(LeavingLactose).OfType<Substitution>()] : curated;
 
         var own = curated

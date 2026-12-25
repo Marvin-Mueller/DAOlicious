@@ -124,6 +124,19 @@ public sealed partial class KnowledgeBase
         return left.Histamine || left.Lactose || left.Traits != FoodTraits.None ? swap with { Fixes = left } : null;
     }
 
+    /// <summary>The same for a curated swap: margarine for the butter of "Butter; Paneer" leaves the milk of the paneer.</summary>
+    private Substitution? LeavingMilkBeside(Substitution swap, List<LineFood> foods, Func<string, bool> isItsFood)
+    {
+        if (swap.Fixes is not { } fixes || !fixes.Traits.HasFlag(FoodTraits.Milk)
+            || foods.TrueForAll(f => isItsFood(f.Name) || !traits.Match(f.Name).Contains.HasFlag(FoodTraits.Milk)))
+        {
+            return swap;
+        }
+
+        var left = fixes with { Traits = fixes.Traits & ~FoodTraits.Milk };
+        return left.Histamine || left.Lactose || left.Traits != FoodTraits.None ? swap with { Fixes = left } : null;
+    }
+
     private static IEnumerable<string> PartsOf(IEnumerable<string> texts) =>
         texts.SelectMany(t => PartBreak().Split(t))
             .Select(p => PreparationWords.Split(AmountOfPart().Replace(p, string.Empty).Trim()).Food.Trim(' ', '.', ':'))

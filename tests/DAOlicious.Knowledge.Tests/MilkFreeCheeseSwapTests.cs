@@ -176,6 +176,8 @@ public class MilkFreeCheeseSwapTests
     [InlineData("raclettekäse; dazu halloumi", "Raclettekäse; dazu Halloumi")]
     [InlineData("raclette; ghee", "Raclette; Ghee")]
     [InlineData("butter-camembert", "Butter-Camembert")]
+    [InlineData("butter; paneer", "Butter; Paneer")]
+    [InlineData("butter", "Butter, dazu Paneer")]
     [InlineData("gorgonzola-mascarpone", "Gorgonzola-Mascarpone")]
     [InlineData("gorgonzola-sahne", "Gorgonzola-Sahne")]
     [InlineData("butter für 1 käsekuchen und sahne", "Butter für 1 Käsekuchen und Sahne")]
