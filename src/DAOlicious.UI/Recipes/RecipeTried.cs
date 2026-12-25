@@ -18,6 +18,17 @@ namespace DAOlicious.Web.Recipes;
 /// </param>
 public sealed record TriedEntry(string PersonId, bool Tolerated, DateOnly On, string? Note = null, DateOnly? First = null, DateTimeOffset? At = null)
 {
+    /// <summary>
+    /// "All good" right after cooking, and nothing since: no proof that the person tolerated it, so
+    /// only the recipe page shows it, in its own words.
+    /// </summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public bool Early => Tolerated && At is not null;
+
+    /// <summary>Whether complaints at <paramref name="complaintsAt"/> put an "all good" of <paramref name="at"/> in doubt.</summary>
+    public static bool Doubts(DateTimeOffset at, DateTimeOffset complaintsAt) =>
+        complaintsAt >= at && complaintsAt <= at + DAOlicious.Domain.DiaryPatterns.Window;
+
     /// <summary>Longest note that is kept.</summary>
     public const int MaxNoteLength = 300;
 

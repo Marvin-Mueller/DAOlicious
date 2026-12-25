@@ -19,6 +19,7 @@ public sealed record CookedAnswer(string PersonId, bool? Tolerated, int? Stars);
 /// <param name="RecipeId">The recipe.</param>
 /// <param name="Title">Its title as cooked.</param>
 /// <param name="At">When it was finished.</param>
+/// <param name="Stored">When that arrived here: later than <paramref name="At"/> for a tap that waited offline.</param>
 /// <param name="Takes">What cooking changed in the pantry.</param>
 /// <param name="Restocked">Staples that got a line on the shopping list by it.</param>
 /// <param name="Answers">What was stored per person.</param>
@@ -28,6 +29,7 @@ public sealed record CookedDish(
     string RecipeId,
     string Title,
     DateTimeOffset At,
+    DateTimeOffset Stored,
     IReadOnlyList<PantryTake> Takes,
     IReadOnlyList<Staple> Restocked,
     IReadOnlyList<CookedAnswer> Answers,
@@ -42,7 +44,10 @@ public sealed record CookedDish(
     public bool IsQuiet => TakenOut.Count == 0 && Answers.Count == 0 && Swaps.Count == 0;
 }
 
-/// <summary>The dishes cooked in the last hours (docs/features/after-cooking.md); older ones go with the next change.</summary>
+/// <summary>
+/// The dishes cooked in the last hours (docs/features/after-cooking.md). Older ones stay in the file for as
+/// long as a tap may wait on an offline phone, so a late second one still finds its cooking.
+/// </summary>
 public sealed class CookedStore(HouseholdFolder household)
 {
     /// <summary>File name in the household's folder.</summary>
@@ -51,20 +56,22 @@ public sealed class CookedStore(HouseholdFolder household)
     /// <summary>The same recipe finished again within this time is the same cooking (a second phone, a second tap).</summary>
     public static readonly TimeSpan Lifetime = CookTogetherStore.Lifetime;
 
+    private static readonly TimeSpan Kept = Pwa.InstantReplayMiddleware.MaxAge + Lifetime;
+
     private readonly Lock _gate = household.Gate;
     private readonly JsonListFile<CookedDish> _file = household.ListFile<CookedDish>(FileName);
 
-    /// <summary>The dishes cooked lately, newest first.</summary>
+    /// <summary>The dishes that arrived lately and can still be undone, newest first.</summary>
     public IReadOnlyList<CookedDish> Recent(DateTimeOffset now)
     {
         lock (_gate)
         {
-            return [.. Load(now).OrderByDescending(d => d.At)];
+            return [.. Load(now).Where(d => now - d.Stored < Lifetime).OrderByDescending(d => d.At)];
         }
     }
 
     /// <summary>The cooking of this recipe that still counts, or null.</summary>
-    public CookedDish? Of(string recipeId, DateTimeOffset now) => Recent(now).FirstOrDefault(d => d.RecipeId == recipeId);
+    public CookedDish? Of(string recipeId, DateTimeOffset now) => Recent(now).FirstOrDefault(d => d.RecipeId == recipeId && now - d.At < Lifetime);
 
     /// <summary>
     /// Finishes a cooking under the household's lock, so two phones at once take the pantry's
@@ -103,5 +110,5 @@ public sealed class CookedStore(HouseholdFolder household)
 
     private List<CookedDish> Load(DateTimeOffset now) =>
         [.. (_file.Load(d => d is { Id: not null, RecipeId: not null, Title: not null, Takes: not null, Restocked: not null, Answers: not null, Swaps: not null }) ?? [])
-            .Where(d => now - d.At < Lifetime)];
+            .Where(d => now - d.Stored < Kept)];
 }

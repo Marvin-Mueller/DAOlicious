@@ -5,7 +5,8 @@
 --------------------------------------------------------------------------- */
 body:has(.cook) .topbar,
 body:has(.cook) .tabbar,
-body:has(.cook) .fsearch { display: none; }
+/* "html" so it wins over css/shell.css whatever the order of the files. */
+html body:has(.cook) .fsearch { display: none; }
 .main:has(.cook) { padding-top: 0; }
 
 .cook { max-width: var(--content-max); margin: 0 auto; }

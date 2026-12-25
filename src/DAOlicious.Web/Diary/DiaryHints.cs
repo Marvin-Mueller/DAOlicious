@@ -47,7 +47,7 @@ public static class DiaryHints
         foreach (var (recipeId, answer) in tried)
         {
             // "All good" right after cooking knows no more than a logged meal: it counts by what the diary says of the hours after.
-            var early = answer is { Tolerated: true, At: not null };
+            var early = answer.Early;
             if (early && !followed(answer.At!.Value) && !recorded.Contains(localDate(answer.At.Value)))
             {
                 continue;

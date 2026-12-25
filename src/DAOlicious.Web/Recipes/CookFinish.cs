@@ -67,7 +67,7 @@ public static class CookFinish
             OpenSwaps(services, recipe.Id, audience, language, version),
             done || RecipeVersionText.Load(services.GetRequiredService<IRecipeQuery>(), recipe.Id, language, version) is not { } stored
                 ? []
-                : PantryCooked.Uses(PantryCooked.Lines(stored, audience, extras.Servings, version), household.Pantry));
+                : PantryCooked.Uses(PantryCooked.Lines(services, stored, audience, extras.Servings, version), household.Pantry));
     }
 
     /// <summary>Form value that names a substitute.</summary>
@@ -114,13 +114,13 @@ public static class CookFinish
         var services = ctx.RequestServices;
         var household = services.CurrentHousehold();
         var audiences = services.GetRequiredService<AudienceResolver>();
-        var audience = audiences.Resolve(ctx);
+        var audience = Party(ctx, form, audiences);
         return household.Cooked.Finish(recipe.Id, at, now, before =>
         {
-            var dish = before ?? new CookedDish(StoreText.NewId(), recipe.Id, recipe.Title, at, [], [], [], []);
+            var dish = before ?? new CookedDish(StoreText.NewId(), recipe.Id, recipe.Title, at, now, [], [], [], []);
             if (before is null)
             {
-                var lines = PantryCooked.Lines(recipe, audience, household.Extras.Get(recipe.Id).Servings, version);
+                var lines = PantryCooked.Lines(services, recipe, audience, household.Extras.Get(recipe.Id).Servings, version);
                 var (takes, restocked) = household.Pantry.TakeOut(lines, Values(form, "empty"), audiences.LocalDate(at));
                 dish = dish with { Takes = takes, Restocked = restocked };
             }
@@ -159,6 +159,12 @@ public static class CookFinish
         CookedAnswer Store(string personId, RecipeExtras extras, bool notTolerated, bool notLiked, DateOnly day)
         {
             bool? tolerated = extras.Tried?.Any(t => t.PersonId == personId) == true ? null : !notTolerated;
+            // A tap that waited offline can arrive after the complaints it did not know about.
+            if (tolerated == true && household.Diary.For(personId).Any(e => e.Kind == DiaryKind.Complaint && TriedEntry.Doubts(at, e.At)))
+            {
+                tolerated = null;
+            }
+
             if (tolerated is { } answer)
             {
                 // "All good" at the table is not yet "tolerated": the moment is kept, so complaints of the next hours take it back.
@@ -177,7 +183,14 @@ public static class CookFinish
         }
     }
 
-    private static void Revert(HouseholdStores household, CookedDish dish, DateOnly cookedOn)
+    /// <summary>Who it was cooked for, as the screen said it; without that who is picked now.</summary>
+    private static ActiveAudience Party(HttpContext ctx, IFormCollection form, AudienceResolver audiences) =>
+        form["party"].ToString() is { Length: > 0 } party
+            ? audiences.Resolve(party) with { Guests = int.TryParse(form["guests"], out var guests) ? Math.Clamp(guests, 0, Portions.MaxGuests) : 0 }
+            : audiences.Resolve(ctx);
+
+    /// <summary>Takes back what a cooking stored.</summary>
+    internal static void Revert(HouseholdStores household, CookedDish dish, DateOnly cookedOn)
     {
         household.Pantry.PutBack(dish.Takes, [.. dish.Restocked.Select(s => s.Key)], cookedOn);
         foreach (var answer in dish.Answers)
@@ -185,7 +198,8 @@ public static class CookFinish
             // An answer somebody changed since is theirs and stays.
             var now = household.Extras.Get(dish.RecipeId);
             if (answer.Tolerated is { } tolerated
-                && now.Tried?.FirstOrDefault(t => t.PersonId == answer.PersonId) is { Note: null } tried && tried.Tolerated == tolerated)
+                && now.Tried?.FirstOrDefault(t => t.PersonId == answer.PersonId) is { Note: null } tried
+                && tried.Tolerated == tolerated && tried.Early == tolerated)
             {
                 household.Extras.RemoveTried(dish.RecipeId, answer.PersonId);
             }

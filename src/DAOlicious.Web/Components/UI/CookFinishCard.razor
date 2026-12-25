@@ -14,6 +14,9 @@
     <input type="hidden" name="recipeId" value="@RecipeId" />
     <input type="hidden" name="original" value="@(Original ? "1" : "")" />
     <input type="hidden" name="version" value="@Version" />
+    @* A tap that waited offline arrives later, when somebody else may be picked under "Today for". *@
+    <input type="hidden" name="party" value="@Party.Key" />
+    <input type="hidden" name="guests" value="@Party.Guests" />
     @foreach (var person in View.People)
     {
         <input type="hidden" name="person" value="@person.Id" />
@@ -88,6 +91,9 @@
 
     /// <summary>Id of the recipe.</summary>
     [Parameter, EditorRequired] public string RecipeId { get; set; } = "";
+
+    /// <summary>Who it was cooked for.</summary>
+    [Parameter, EditorRequired] public ActiveAudience Party { get; set; } = null!;
 
     /// <summary>What is still open (<see cref="CookFinish.View"/>).</summary>
     [Parameter, EditorRequired] public CookFinishView View { get; set; } = CookFinishView.None;

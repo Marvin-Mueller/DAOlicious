@@ -87,12 +87,17 @@ public static partial class Pantry
     /// No shopping hints: no extra substitute of a partial swap, no entry for a flag without a line.
     /// </summary>
     public static IReadOnlyList<ShoppingEntry> Cooked(RecipeDetail recipe, double factor, AdaptedRecipe? adapted,
-        IReadOnlyDictionary<int, PortionTakenOut>? takenOut = null)
+        IReadOnlyDictionary<int, PortionTakenOut>? takenOut = null, IReadOnlySet<int>? leftOut = null)
     {
         ArgumentNullException.ThrowIfNull(recipe);
         var entries = new List<ShoppingEntry>(recipe.Ingredients.Count);
         for (var i = 0; i < recipe.Ingredients.Count; i++)
         {
+            if (leftOut?.Contains(i) == true)
+            {
+                continue;
+            }
+
             var line = recipe.Ingredients[i];
             var unit = string.IsNullOrWhiteSpace(line.Unit) ? null : line.Unit.Trim();
             // The cooked form of the same food is the food itself, so the whole line was used.

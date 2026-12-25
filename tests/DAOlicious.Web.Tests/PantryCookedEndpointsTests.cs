@@ -182,4 +182,80 @@ public sealed partial class ShoppingEndpointsTests
             return [.. new SubstituteExperienceStore(Path.Combine(_dir, SubstituteExperienceStore.FileName)).ForRecipe("gratin")];
         }
     }
+
+    [Fact]
+    public async Task Finish_KeepsWhatThePartyLeftOut()
+    {
+        _query.Setup("nudeln", new RecipeDetail(
+            "nudeln", "Nudeln", "manual", Domain.Verdict.Yellow, false,
+            [new("200 g Nudeln", "nudeln", 200, "g", "Defining"), new("50 ml Sahne", "sahne", 50, "ml", "Supporting")],
+            [new("Sahne", "supporting", "WellTolerated", [], false, "High", null, CanonicalName: "sahne")],
+            []));
+        _ = await _client.GetAsync(new Uri($"/profile/choose?id={_robin.Id}", UriKind.Relative));
+        _ = Pantry.Add("Nudeln", "pantry", new DateOnly(2026, 12, 1));
+        _ = Pantry.Add("Sahne", "dairy", new DateOnly(2026, 12, 1));
+
+        Assert.DoesNotContain("value=\"SAHNE\"", await TextAsync("/recipe/nudeln/cook"), StringComparison.Ordinal);
+        using var resp = await _client.PostFormAsync("/recipe/nudeln/cook", CookFinish.Path,
+            [new("recipeId", "nudeln"), new("empty", "NUDELN"), new("empty", "SAHNE")]);
+
+        Assert.Equal("Sahne", Assert.Single(Pantry.All()).Name);
+    }
+
+    [Fact]
+    public async Task Finish_TwoTapsThatWaitedLong_TakeOutOnce_AndCanStillBeUndone()
+    {
+        _ = Pantry.Add("Kartoffeln", "vegetables", new DateOnly(2026, 12, 1));
+        _ = Pantry.Update("KARTOFFELN", 2000, "g", null);
+        Waited(TimeSpan.FromHours(10));
+
+        _ = await FinishAsync();
+        _ = await FinishAsync(("person", _robin.Id), ("answer", CookFinish.Good));
+
+        Assert.Equal([new PantryAmount(1200, "g")], Assert.Single(Pantry.All()).Amounts);
+        Assert.Contains("data-pantry-cooked", await TextAsync(PantryEndpoints.PagePath), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Finish_CountsForWhoeverItWasCookedFor()
+    {
+        new RecipeExtrasStore(Path.Combine(_dir, RecipeExtrasStore.FileName)).SetServings("gratin", 1);
+        _ = Pantry.Add("Kartoffeln", "vegetables", new DateOnly(2026, 12, 1));
+        _ = Pantry.Update("KARTOFFELN", 5000, "g", null);
+        _ = await _client.GetAsync(new Uri($"/profile/choose?id={_robin.Id}", UriKind.Relative));
+
+        _ = await FinishAsync(("party", $"{ProfileStore.DefaultId},{_robin.Id}"), ("guests", "1"));
+
+        Assert.Equal([new PantryAmount(5000 - (3 * 800), "g")], Assert.Single(Pantry.All()).Amounts);
+    }
+
+    [Fact]
+    public async Task Undo_KeepsAnAnswerGivenSince()
+    {
+        var next = await FinishAsync(("person", _robin.Id), ("answer", CookFinish.Good));
+        _ = new RecipeExtrasStore(Path.Combine(_dir, RecipeExtrasStore.FileName))
+            .SetTried("gratin", _robin.Id, tolerated: true, null, DateOnly.FromDateTime(DateTime.UtcNow));
+
+        using var undo = await PostAsync("/recipe/gratin", CookFinish.UndoPath, new() { ["id"] = next.Split('=')[^1] });
+
+        Assert.Null(Assert.Single(Extras.Tried ?? []).At);
+    }
+
+    [Fact]
+    public async Task Good_ArrivingAfterTheComplaints_SaysNothingAboutTolerance()
+    {
+        var now = DateTimeOffset.UtcNow;
+        _ = new Diary.DiaryStore(Path.Combine(_dir, Diary.DiaryStore.FileName)).Add(
+            new Domain.DiaryEntry("", _robin.Id, now.AddHours(-2), Domain.DiaryKind.Complaint, Complaints: Domain.Complaints.Stomach, Strength: 1), now);
+        Waited(TimeSpan.FromHours(3));
+
+        _ = await FinishAsync(("person", _robin.Id), ("answer", CookFinish.Good));
+
+        Assert.Null(Extras.Tried);
+        _ = Assert.Single(Extras.Ratings ?? []);
+    }
+
+    /// <summary>The next posts come from a phone that had no connection for so long.</summary>
+    private void Waited(TimeSpan age) => _client.DefaultRequestHeaders.Add(
+        Pwa.InstantReplayMiddleware.AgeHeader, age.TotalMilliseconds.ToString("0", System.Globalization.CultureInfo.InvariantCulture));
 }

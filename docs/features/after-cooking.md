@@ -26,7 +26,8 @@ whatever the app can work out it does by itself, names it afterwards and takes i
    something bought since stays, takes the restock lines off again and removes the answers, unless
    somebody changed them since.
 7. **Once per cooking.** `cooked.json` (`CookedStore`) remembers a finished dish for six hours: a second
-   tap or a second phone takes nothing out twice, but can still add the answer.
+   tap or a second phone takes nothing out twice, but can still add the answer. A tap that waited
+   offline counts for the moment and the people it was tapped for, also when it arrives much later.
 8. **Every way forward counts.** A photo of the dish, keeping it as our version or asking for the next
    version of a missed dish takes the pantry's amounts out too (`js/cook-finish.js`). The close button
    does not. Without a connection the tap waits in the outbox. While two people cook together, the

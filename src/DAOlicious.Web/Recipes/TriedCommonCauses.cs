@@ -34,7 +34,7 @@ public static class TriedCommonCauses
         return CommonCauses.For(
             Rated(answered.Where(e => e.Answers.Any(t => !t.Tolerated))),
             person.Settings,
-            Rated(answered.Where(e => e.Answers.All(t => t.Tolerated))));
+            Rated(answered.Where(e => e.Answers.All(t => t.Tolerated && !t.Early))));
 
         IEnumerable<(IReadOnlyList<FlaggedIngredient>, Verdict)> Rated(IEnumerable<(string RecipeId, List<TriedEntry> Answers)> recipes)
         {

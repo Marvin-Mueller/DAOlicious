@@ -108,7 +108,7 @@ public static class MonthReview
 
         var answers = sources.Extras.Values
             .Where(e => e.DeletedAt is null)
-            .SelectMany(e => (e.Tried ?? []).Where(t => t.PersonId == personId && InMonth(t.On)).Select(t => (e.RecipeId, t.Tolerated)))
+            .SelectMany(e => (e.Tried ?? []).Where(t => t.PersonId == personId && !t.Early && InMonth(t.On)).Select(t => (e.RecipeId, t.Tolerated)))
             .Select(a => (a.RecipeId, a.Tolerated, Title: sources.Title(a.RecipeId)))
             .Where(a => a.Title is not null)
             .ToList();

@@ -6,8 +6,6 @@
 @inject AudienceResolver Audiences
 @inject RecipeExtrasStore Extras
 @inject ILoggerFactory Logs
-@inject DAOlicious.Web.Import.IImportJobScheduler Jobs
-@inject DAOlicious.Web.Import.DraftReading Reading
 @inject IServiceProvider Services
 @inject CookTogetherStore Together
 @inject TimeProvider Time
@@ -95,7 +93,7 @@ else
             }
         </StepExtras>
         <End>
-            <CookFinishCard RecipeId="@_recipe.Id" View="_finish" Extras="_extras" Several="Audiences.People.Count > 1" Original="@ShowOriginal" Version="@VersionRaw" />
+            <CookFinishCard RecipeId="@_recipe.Id" Party="_party" View="_finish" Extras="_extras" Several="Audiences.People.Count > 1" Original="@ShowOriginal" Version="@VersionRaw" />
             @* Other ways on from here: js/cook-finish.js takes the pantry's amounts out for them too. *@
             <div data-cook-left>
                 <ComebackAsk RecipeId="@_recipe.Id" Dish="_extras.Comeback" OnlyOpen />
@@ -176,6 +174,7 @@ else
 
     // Today's party.
     private IReadOnlyList<DAOlicious.Domain.PersonProfile> _cooking = [];
+    private ActiveAudience _party = null!;
 
     // The household's extras of this recipe: own step pictures and the photo limit.
     private RecipeExtras _extras = new("");
@@ -246,10 +245,8 @@ else
         _leftOutLines = _recipe is null || AsWritten ? new HashSet<int>() : LeftOutLines.IndexesOf(_recipe, _splits.Keys);
         // An accepted written version is what the recipe page shows under "Angepasst".
         // Written versions adapt the household's base text, our version included. They have their own
-        // steps, so they cannot say when to take a chosen portion out, as on the recipe page.
-        if (_adapted is not null && _tasteSplits.Count == 0
-            && RecipeVariantEndpoints.StateFor(Id, RecipeQuery, Extras, audience, Jobs, Reading, Services.CurrentHousehold().Id) is { } written
-            && RecipeVariantEndpoints.AcceptedVersion(written, Id, RecipeQuery, audience) is { } version)
+        // steps (RecipeVariantEndpoints.Cooked).
+        if (_adapted is not null && RecipeVariantEndpoints.Cooked(Services, _recipe!, audience) is { } version)
         {
             // Own step pictures follow the stored step numbers: only while the counts still match.
             _ownPhotos = version.Instructions.Count == _recipe!.Instructions.Count;
@@ -259,6 +256,7 @@ else
             _leftOutLines = new HashSet<int>();
         }
         _cooking = audience.People;
+        _party = audience;
         _finish = stored is null || _together is not null
             ? CookFinishView.None
             : CookFinish.View(Services, stored, audience, extras, ShowOriginal ? ContentLanguage.Original : T.Language.Content, VersionRaw);

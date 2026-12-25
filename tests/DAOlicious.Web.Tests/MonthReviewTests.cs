@@ -72,6 +72,8 @@ public sealed class MonthReviewTests
             new RecipeExtras("c", Tried: [new TriedEntry("lena", true, new DateOnly(2026, 10, 30))]),
             new RecipeExtras("gone", Tried: [new TriedEntry("lena", true, new DateOnly(2026, 11, 7))]),
             new RecipeExtras("d", DeletedAt: DateTimeOffset.UnixEpoch, Tried: [new TriedEntry("lena", true, new DateOnly(2026, 11, 8))]),
+            // "All good" right after cooking: too early to count as tolerated.
+            new RecipeExtras("e", Tried: [new TriedEntry("lena", true, new DateOnly(2026, 11, 9), At: DateTimeOffset.UnixEpoch)]),
         };
         var diary = new[] { Meal("lena", new DateOnly(2026, 10, 2), "a") };
 

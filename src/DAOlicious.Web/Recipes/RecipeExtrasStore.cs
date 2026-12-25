@@ -218,7 +218,7 @@ public sealed class RecipeExtrasStore(string filePath, Lock? gate = null, Househ
     {
         bool Doubted(TriedEntry t)
         {
-            return t is { Tolerated: true, At: { } at } && t.PersonId == personId && complaintsAt >= at && complaintsAt <= at + DAOlicious.Domain.DiaryPatterns.Window;
+            return t is { Tolerated: true, At: { } at } && t.PersonId == personId && TriedEntry.Doubts(at, complaintsAt);
         }
 
         foreach (var recipeId in GetAll().Where(e => e.Value.Tried?.Any(Doubted) == true).Select(e => e.Key).ToList())

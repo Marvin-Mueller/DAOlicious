@@ -38,13 +38,9 @@ internal static class AppApiDiary
                 .Select(a => Entry(a, visible, now, services))
                 .OfType<DiaryEntry>()
                 .ToList();
+            var known = entries.Select(e => e.PersonId).Distinct().SelectMany(diary.For).Select(e => e.Id).ToHashSet(StringComparer.Ordinal);
             // Restore adds each id once and only for the visible people: a replay changes nothing.
             _ = diary.Restore(entries, visible.Select(p => p.Id).ToHashSet(StringComparer.Ordinal), now);
-
-            foreach (var complaints in entries.Where(e => e.Kind == DiaryKind.Complaint))
-            {
-                ctx.RequestServices.GetRequiredService<RecipeExtrasStore>().WithdrawEarly(complaints.PersonId, complaints.At);
-            }
 
             var wanted = remove.ToHashSet(StringComparer.Ordinal);
             foreach (var person in visible)
@@ -53,6 +49,13 @@ internal static class AppApiDiary
                 {
                     diary.Remove(entry.Id, person.Id, now);
                 }
+            }
+
+            // Only complaints that are new and still there: a replay, or one taken back in the same sync, doubts nothing.
+            foreach (var complaints in entries.Where(e => e.Kind == DiaryKind.Complaint && !known.Contains(e.Id)
+                && diary.For(e.PersonId).Any(stored => stored.Id == e.Id)))
+            {
+                services.GetRequiredService<RecipeExtrasStore>().WithdrawEarly(complaints.PersonId, complaints.At);
             }
 
             return Results.Ok(State(ctx));
