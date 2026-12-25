@@ -88,7 +88,7 @@ internal static partial class WildGameProducts
     private static partial Regex WithAnimal();
 
     /// <summary>What joined in front of the animal adds no other food: "Dosenwildhase", "Jungwildgans".</summary>
-    [GeneratedRegex("^(?:dosen|konserven|räucher|raeucher|tiefkühl|tiefkuehl|tk|gefrier|frisch|bio|jung|zucht|edel|brat|haus)$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    [GeneratedRegex("^(?:dosen|b(?:ü|ue)chsen|konserven|räucher|raeucher|tiefkühl|tiefkuehl|tk|gefrier|frisch|bio|jung|zucht|edel|brat|haus)$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex KeptOrSold();
 
     /// <summary>Cuts, what the butcher or the cook does without another food, and words that name nothing.</summary>

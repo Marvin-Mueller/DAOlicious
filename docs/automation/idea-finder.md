@@ -48,7 +48,8 @@ fix the script when a number cannot be read.
 
 ## 2. Collect ideas (one source per run, in turn)
 
-When the weekly round for big ideas is due (section 2a), do that instead of a source.
+When the weekly round for big ideas is due (section 2a, idea agent only), do that
+instead of a source.
 
 **Core first (decided 2026-12-08).** The app's reason to exist is the precise rating per
 person with substitutes; for a while the backlog grew in breadth (budget, courses, votes)
@@ -180,7 +181,8 @@ open, leave it to the next run.
 
 **Answer first:** while a line says "answer open", look for the maintainer's own answer in every
 run: in the thread the list was posted in, the project chat and the project memory. Only their
-own words count. Enter it as described under "Picked" below.
+own words count. Enter it as described under "Picked" below. If the list was never posted (the
+run ended in between), send it once now; that is no reminder.
 
 **What counts as big:** it changes how a household uses the app, or gives it an ability it does
 not have. One more option, page, filter or allergen is not big. Think it through from the
@@ -203,7 +205,10 @@ cost, a new account, health data that would leave the app, or that it needs the 
 
 **Offer:** three to five ideas; fewer are better than filler. Without a really good idea, send
 no message and enter the line "nothing good enough", which also counts as this week's round.
-1. Add the round to "Big ideas offered" in this run's PR and open the PR (section 5).
+1. Add the round at the top of "Big ideas offered" in this run's PR as
+   `- **YYYY-MM-DD, answer open:**` with one bullet per idea; the words "answer open" are what
+   later runs look for. Under "Recent idea runs" note the source as "big ideas", a row the turn
+   of the sources looks past. Open the PR (section 5).
 2. Then send **one** short German message to the maintainer (`post_message`, type `needs_you`):
    a numbered list, per idea a bold title and one or two plain sentences on what the household
    gets out of it, with its limit if it has one; at the end which one you would start with and
@@ -214,10 +219,11 @@ Offering is all this round does: no row in "Maintainer wishes", "Core track" or 
 fit stage and no developer run before the maintainer has picked.
 
 **Picked:** the run that finds the answer (or the thread it was given in) updates the line in
-an ideas PR. A picked idea becomes a maintainer wish that starts with its fit stage ("Fit stage
-first" in section 2), unless a manual thread already builds it; then it belongs under "In progress".
-The parking rule for breadth (section 4) does not apply to it. An idea that was not picked stays
-in the list as "not picked" (or "later", when the maintainer says so) and is **not** rejected; it goes to `rejected.md` only when the
+an ideas PR and changes "answer open" to "answered". A picked idea becomes a maintainer wish
+that starts with its fit stage ("Fit stage first" in section 2), unless a manual thread already
+builds it; then it belongs under "In progress". The parking rule for breadth (section 4) does
+not apply to it. An idea that was not picked stays in the list as "not picked" (or "later",
+when the maintainer says so) and is **not** rejected; it goes to `rejected.md` only when the
 maintainer says so.
 
 ## 3. Score (score, visible in the backlog)
