@@ -140,6 +140,35 @@
 .photo-card:focus-visible { outline: none; }
 .photo-card:focus-visible .photo-card__photo { outline: 2px solid var(--color-focus); outline-offset: 2px; }
 
+/* A recipe from the web ("From the web", WebRecipeHits.razor): the card is a button that adds it. The
+   first letter lies under the photo, so a missing photo leaves a calm card and never a broken one. */
+.shelf--web { margin-block: var(--space-4) var(--space-6); }
+/* Appears while somebody types: it fades in where the list was, in place, so nothing jumps. */
+.shelf--web { transition: opacity var(--dur-fade) var(--ease); }
+@starting-style { .shelf--web { opacity: 0; } }
+.shelf__source { color: var(--color-text-2); font: var(--type-footnote); }
+.photo-card--add {
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+}
+.photo-card__initial {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    color: var(--color-text-2);
+    font: var(--type-large-title);
+}
+/* Hidden, not taken out: a photo that waits for its turn (loading="lazy") has to keep its place. */
+.photo-card__photo[data-missing] .photo-card__img { visibility: hidden; }
+.photo-card--add .photo-card__photo[data-loaded] { background: var(--card-tone); }
+.photo-card__plus { right: var(--space-2); left: auto; padding: var(--space-2); }
+.photo-card__plus .icon { width: 1.25rem; height: 1.25rem; }
+
 /* Categories as photo tiles: square, the name on a glass label at the foot. */
 .photo-tile {
     position: relative;
