@@ -15,12 +15,12 @@
     <h1 class="page-title">@T["Cookbook.Order"]</h1>
 </header>
 
-@if (_working || _file?.Pages is not null)
+@if (_file is { } shown && (_working || shown.Pages is not null))
 {
     @* One element for both states, so that the refresh closes the book in place instead of drawing a new one. *@
     <div class="cookbook-bound" data-state="@(_working ? "working" : "done")" data-autorefresh="@(_working ? "3000" : null)" data-testid="cookbook-bound">
         <div class="cookbook-bound__book" aria-hidden="true">
-            <span class="cookbook-bound__title">@_file?.Title</span>
+            <span class="cookbook-bound__title">@shown.Title</span>
             <span class="cookbook-bound__tick"><Icon Name="check" /></span>
         </div>
         <p class="visually-hidden" role="status">@(_working ? T["Cookbook.Order.Working"] : T["Cookbook.Order.Ready"])</p>
