@@ -98,8 +98,16 @@ Every rule is a review finding when violated.
   the page as a `<Notice Toast>`. Details: `docs/design/README.md`, decision 11.
 
 **At a glance, without duplication**
-- Every statement appears once, where it is needed. A summary at the top
-  and the same list below it is a duplication.
+- Every statement appears once per view, where it is needed. A view is everything readable at
+  the same time: the page, an opened sheet, an unfolded section. Typical duplications: a summary
+  and the same list below it; the same ingredients once per person and again per substitute; a
+  value or hint that repeats its label ("Amount: same amount"); a button that repeats the title
+  of its sheet ("Save occasion"); a word beside its identical translation.
+- A repetition stays only for one of these reasons: it leads to details that open with a tap; it is
+  the value of a closed section; it warns right where overlooking it could make someone ill; it
+  is only for screen readers; the same thing sits in two lists with a different purpose (today's
+  dish and all recipes). Test: cover one of the two places. If nothing is missing, remove it.
+- Sheets and folds are invisible on ordinary screenshots: check them with `repeats.cjs` (section 3).
 - Only what is relevant to the decision: no details such as "Lactose: none", no role or
   category that does not explain the verdict. Anything that is only detail is collapsed.
 - Status and reasoning in one line instead of a label plus an explanatory sentence.
@@ -167,12 +175,16 @@ Every rule is a review finding when violated.
    - Recognizability: is every control recognizable as such without explanation, in
      both states (switch on and off, with knob)? Also check that all
      tokens used are defined (a missing `var(--…)` makes parts invisible).
+   - Said twice? Run `.claude/skills/check-ui/repeats.cjs` on the changed pages: it opens every
+     sheet and fold, photographs them and lists repeated texts. Look at these pictures too. For
+     every repetition: remove it, or name its reason from section 2 in the PR.
    - Interaction: operate changed switches/forms once via Playwright and
      photograph the state afterwards; nothing flickers or jumps. Add new click paths to
      `.claude/skills/check-ui/interaction.cjs` and run it: every line
      must show `fullReload=false` and `cls=0`.
 3. Fix the problems found and photograph again until the list is clean.
 4. In the PR text, a section **"Visual check"**: which pages/themes were photographed,
-   what the self-critique found and what you changed, contrast values of new colors.
+   which sheets were opened, what the self-critique found and what you changed, which
+   repetitions stay and why, contrast values of new colors.
    Do not commit screenshots (guardrail: no images in the repo); attach images the maintainer
    should see to the project thread.

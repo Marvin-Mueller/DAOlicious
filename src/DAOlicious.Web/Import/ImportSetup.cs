@@ -13,7 +13,8 @@ public static class ImportSetup
     /// <param name="services">The app's services.</param>
     /// <param name="configuration">The app's configuration (<c>Daolicious:Ingest</c>, the Claude key).</param>
     /// <param name="dbConfigPath">The recipe DB as configured, so the importer writes the DB the app reads.</param>
-    public static IServiceCollection AddImports(this IServiceCollection services, IConfiguration configuration, string dbConfigPath)
+    /// <param name="zone">The household's time zone: the nightly search follows its clock.</param>
+    public static IServiceCollection AddImports(this IServiceCollection services, IConfiguration configuration, string dbConfigPath, TimeZoneInfo zone)
     {
         ArgumentNullException.ThrowIfNull(configuration);
         _ = services
@@ -48,6 +49,7 @@ public static class ImportSetup
         _ = services.AddHostedService<ImportJobWorker>();
         // After an update: re-rate recipes rated with older rules (from stored lines, no fetching).
         _ = services.AddHostedService<ReevaluateOnStartup>();
+        _ = services.AddHostedService(sp => ActivatorUtilities.CreateInstance<DiscoverNightly>(sp, zone));
         return services;
     }
 }

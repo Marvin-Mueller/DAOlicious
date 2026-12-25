@@ -1,4 +1,4 @@
-# 0094. The parser reads the food names of the knowledge base
+# 0096. The parser reads the food names of the knowledge base
 
 - Status: accepted
 - Date: 2026-12-24

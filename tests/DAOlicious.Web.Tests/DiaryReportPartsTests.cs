@@ -48,7 +48,7 @@ public sealed partial class DiaryEndpointTests
         Assert.DoesNotContain("Nachbarin krank", standard, StringComparison.Ordinal);
         Assert.Contains("Enthält: Einstellungen, Übersicht und Hinweise, Alle Einträge. Weggelassen: Nährwerte, Notizen.", standard, StringComparison.Ordinal);
         Assert.Contains("report-footer", standard, StringComparison.Ordinal);
-        Assert.Matches(@"Erstellt am \S+ um \S+ für [^,]+, 4 Wochen\. Enthält:", standard);
+        Assert.Matches(@"Erstellt am \S+ um \S+ für [^,]+, 4 Wochen\. <span class=""print-only"">Enthält:", standard);
 
         var withNotes = await Report("&parts=eintraege,notizen");
         Assert.Contains("Nachbarin krank", withNotes, StringComparison.Ordinal);
