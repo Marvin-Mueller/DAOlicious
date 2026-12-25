@@ -22,7 +22,6 @@
             {
                 <p class="hint scan-any__kinds">@Kinds</p>
             }
-            <p class="hint" data-scan-nocam hidden>@T["Recognise.NoCamera"]</p>
         }
         <p class="hint" data-scan-offline hidden>@T["Recognise.Offline"]</p>
 
@@ -51,6 +50,11 @@
         </div>
         <p class="hint" role="status" data-page-script="@Assets["js/pages/clipboard.js"]" data-scan-nothing data-text="@T["Recognise.Nothing"]"></p>
         @Words
+        @if (Reading.Enabled || !Recipe)
+        {
+            @* Last, because it only shows once the browser has refused: nothing above it moves. *@
+            <p class="hint" data-scan-nocam hidden>@T["Recognise.NoCamera"]</p>
+        }
     </div>
 
     @* What was pasted; filled and shown by js/pages/paste-preview.js. *@

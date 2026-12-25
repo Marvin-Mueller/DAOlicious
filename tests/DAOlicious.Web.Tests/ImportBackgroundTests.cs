@@ -1,3 +1,4 @@
+using DAOlicious.Web.Household;
 using DAOlicious.Web.Import;
 using DAOlicious.Web.Localization;
 using Microsoft.AspNetCore.Mvc.Testing;
@@ -141,6 +142,47 @@ public sealed class ImportBackgroundTests
         Assert.Contains("data-import=\"failed\"", await client.GetStringAsync(new Uri("/", UriKind.Relative)), StringComparison.Ordinal);
         _ = await client.GetStringAsync(new Uri(ImportActivity.StatusHref(job.Id), UriKind.Relative));
         Assert.DoesNotContain("data-import=", await client.GetStringAsync(new Uri("/", UriKind.Relative)), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task EachWaitingDevice_IsToldOnce_AlsoAfterAnotherOneLooked()
+    {
+        var importer = new BlockingImporter();
+        await using var factory = new ImportTestFactory(importer);
+        using var first = factory.CreateClient();
+        using var second = factory.CreateClient();
+        var home = new Uri("/", UriKind.Relative);
+        var jobs = factory.Services.GetRequiredService<IImportJobScheduler>();
+        var job = jobs.EnqueueRecipe(TestData.ValidUrl);
+        _ = jobs.RunInBackground(job);
+        await WaitForAsync(jobs, job.Id, ImportJobState.Running);
+        _ = await first.GetStringAsync(home);
+        _ = await second.GetStringAsync(home);
+        importer.Release(ImportOutcome.Failed("nein"));
+        await WaitForAsync(jobs, job.Id, ImportJobState.Failed);
+
+        // The first one opens the page of the import: it knows, the other does not yet.
+        _ = await first.GetStringAsync(new Uri(ImportActivity.StatusHref(job.Id), UriKind.Relative));
+        Assert.True(jobs.Find(job.Id)!.Seen);
+        Assert.DoesNotContain("data-import-ended", await first.GetStringAsync(home), StringComparison.Ordinal);
+
+        using var told = await second.GetAsync(home);
+        Assert.Contains("data-import-ended", await told.Content.ReadAsStringAsync(), StringComparison.Ordinal);
+        Assert.True(told.Headers.Contains(Accounts.OneTimeSecret.OnceHeader)); // not stored, or it would come back
+        using var later = await second.GetAsync(home);
+        Assert.DoesNotContain("data-import-ended", await later.Content.ReadAsStringAsync(), StringComparison.Ordinal);
+        Assert.False(later.Headers.Contains(Accounts.OneTimeSecret.OnceHeader));
+    }
+
+    [Fact]
+    public void WhatNobodyStarted_LeavesTheButtonAlone()
+    {
+        var jobs = new ImportJobScheduler(TimeProvider.System);
+        var restored = jobs.EnqueueRecipe(TestData.ValidUrl); // as restoring a backup does
+        Assert.Equal(ImportActivityState.None, ImportActivity.Of(jobs, HouseholdRegistry.HomeId).State);
+
+        _ = jobs.RunInBackground(restored);
+        Assert.Equal(ImportActivityState.Adding, ImportActivity.Of(jobs, HouseholdRegistry.HomeId).State);
     }
 
     [Theory]

@@ -59,6 +59,7 @@
     const busy = '[aria-busy="true"]:not([data-tap-kept])';
     const clearBusy = () => {
         clearTimeout(busyTimer);
+        busyUntil = 0;
         document.querySelectorAll('[aria-busy="true"]').forEach(el => el.removeAttribute('aria-busy'));
     };
 
@@ -215,6 +216,7 @@
         if (!navigator.onLine) {
             e.preventDefault();
             showError(text('offline'), text('offlineHint'), e.submitter);
+            window.dispatchEvent(new Event('dao:failed'));
             return;
         }
         remember();

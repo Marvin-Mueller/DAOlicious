@@ -35,7 +35,7 @@
     };
 
     // The preview hands back what the person wants to add.
-    const showWords = (text, look) => window.dao.previewWords?.(text, () => sendText(text), look);
+    const showWords = (text, look) => window.dao.previewWords?.(text, (words = text) => sendText(words), look);
     // The link of an invitation is a secret: it is opened, never sent as words.
     const isInvitation = text => window.dao.openInvitation?.(text) ?? false;
     const takeWords = text => { if (!isInvitation(text) && !showWords(text)) sendText(text); };
