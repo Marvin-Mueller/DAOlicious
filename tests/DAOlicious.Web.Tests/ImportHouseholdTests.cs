@@ -53,6 +53,6 @@ public sealed class ImportHouseholdTests
     {
         var args = PythonRecipeImporter.BuildArgumentList("daolicious_ingest.import_recipes", "https://example.org/r", "db.sqlite", household);
 
-        Assert.Equal(["-m", "daolicious_ingest.import_recipes", "https://example.org/r", "--db", "db.sqlite", .. expected], args);
+        Assert.Equal(["-m", "daolicious_ingest.import_recipes", "https://example.org/r", "--db", "db.sqlite", "--translate-later", .. expected], args);
     }
 }

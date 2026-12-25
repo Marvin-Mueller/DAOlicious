@@ -140,6 +140,11 @@ def recipe_id_for_url(url: str) -> str:
     return f"web-{digest[:16]}"
 
 
+def social_recipe_id(url: str) -> str:
+    """Stable recipe ID of a post on Instagram or TikTok."""
+    return f"social-{hashlib.sha256(canonical_url(url).encode()).hexdigest()[:16]}"
+
+
 # --- Fetching ----------------------------------------------------------------
 
 

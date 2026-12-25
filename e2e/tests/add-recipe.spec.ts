@@ -1,3 +1,4 @@
+import type { Page } from '@playwright/test';
 import { test, expect, afterPost, expectNoHorizontalScroll } from './fixtures';
 import { withClipboard, withLinkPreview } from './clipboard';
 
@@ -134,6 +135,57 @@ test('Add recipe: nothing moves under the finger when the recipe behind a link a
   await expect(card.locator('img')).toBeVisible();
   const after = await add.boundingBox();
   expect(Math.abs((after?.y ?? 0) - (before?.y ?? 0))).toBeLessThan(4);
+});
+
+// The sample on /design with its check about to end; what *verdict* says arrives with end().
+const formingRecipe = async (page: Page, verdict: { tone: string; label: string }, foods: object[] | null) => {
+  // A running import whose recipe page never comes.
+  let shown = false;
+  await page.route('**/design', async route => {
+    if (shown) return;
+    shown = true;
+    const answer = await route.fetch();
+    await route.fulfill({ response: answer, body: (await answer.text()).replace('<div class="forming">', '<div data-forming-job="sample"><div class="forming">') });
+  });
+  let end = () => {};
+  const checked = new Promise<void>(resolve => { end = resolve; });
+  await page.route('**/import/activity/sample', async route => {
+    await checked;
+    await route.fulfill({ json: { stage: 'Succeeded-7', done: true, verdict: { ...verdict, foods } } });
+  });
+  await page.goto('/design');
+  const forming = page.locator('[data-forming-job]');
+  const light = forming.locator('[data-forming-verdict]');
+  await expect(forming.locator('.forming__food')).toHaveText(['Kürbis', 'Apfel', 'Zwiebel', 'Kürbiskernöl']);
+  await expect(light).toHaveClass(/forming__fact--checking/);
+  await expect(light).not.toHaveClass(/verdict--/);
+  return { forming, light, end };
+};
+
+test('Add recipe: the check runs over the foods, and the verdict lights up last', async ({ page }) => {
+  const foods = [{ line: '1 Zwiebel', tone: 'warn', swap: 'Fenchel', icon: 'fennel' }, { line: '1 Apfel', tone: 'stop' }];
+  const { forming, light: verdict, end } = await formingRecipe(page, { tone: 'warn', label: 'Mit Anpassung' }, foods);
+  end();
+  await expect(verdict).toHaveText('Mit Anpassung');
+  await expect(verdict).toHaveClass(/verdict--warn/);
+  await expect(forming.locator('.forming__food')).toHaveText(['Kürbis', 'Apfel Passt nicht', 'Fenchel Mit Anpassung', 'Kürbiskernöl']);
+  await expect(forming.locator('.forming__food--stop')).toHaveText('Apfel Passt nicht');
+  await expect(forming.locator('.forming__food--warn use')).toHaveAttribute('href', /#fennel$/);
+});
+
+test('Add recipe: on a recipe that fits the check passes every food', async ({ page }) => {
+  const fits = await formingRecipe(page, { tone: 'ok', label: 'Passt' }, []);
+  fits.end();
+  await expect(fits.light).toHaveText('Passt');
+  await expect(fits.forming.locator('.forming__food--checked')).toHaveCount(4);
+  await expect(fits.forming.locator('.forming__food--warn, .forming__food--stop')).toHaveCount(0);
+});
+
+test('Add recipe: a flag without a line lets the check pass no food', async ({ page }) => {
+  const lost = await formingRecipe(page, { tone: 'warn', label: 'Mit Anpassung' }, null);
+  lost.end();
+  await expect(lost.light).toHaveText('Mit Anpassung');
+  await expect(lost.forming.locator('.forming__food--checked')).toHaveCount(0);
 });
 
 test('Add recipe: writing it yourself opens an empty draft', async ({ page }) => {

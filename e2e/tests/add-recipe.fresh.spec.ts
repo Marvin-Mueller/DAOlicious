@@ -74,6 +74,26 @@ test('Add recipe: a copied text is shown, then read into a draft', { tag: '@inge
   await expectDraftFrom(page, 'Aus Text');
 });
 
+test('Add recipe: only the unclear lines are shown, the rest one tap away', { tag: '@ingest' }, async ({ page }) => {
+  test.setTimeout(90_000);
+  await withClipboard(page, 'Hirse-Pfanne mit Pastinake\n\n150 g Hirse\n2 Pastinaken\n1 EL Olivenöl\n1 Prise Salz\n\n'
+    + 'Hirse in Wasser garen.\nPastinaken würfeln und im Öl anbraten.\nAlles mischen und salzen.');
+  await page.goto('/import');
+  await page.getByRole('button', { name: 'Einfügen', exact: true }).click();
+  await afterPost(page, () => page.locator('[data-scan-preview]').getByRole('button', { name: 'Hinzufügen' }).click());
+  await expect(page).toHaveURL(/\/import\/draft\//, { timeout: 60_000 });
+  const lines = page.locator('[data-rows="Ingredient"] [data-row-field]:visible');
+  await expect(lines).toHaveCount(1);
+  await expect(lines).toHaveValue('1 EL Rapsöl');
+  await expect(page.locator('.draft-missed')).toContainText('1 EL Olivenöl');
+  await expect(page.locator('input[name="Form.Title"]')).toBeHidden();
+  await page.getByText('Alles zeigen').click();
+  await expect(lines).toHaveCount(4);
+  await expect(page.locator('input[name="Form.Title"]')).toBeVisible();
+  await expect(page.locator('.form > .field').first()).toBeFocused();
+  await discard(page, new URL(page.url()).pathname);
+});
+
 test('Add recipe: a whole recipe can be added although the page it names cannot be read', { tag: '@ingest' }, async ({ page }) => {
   test.setTimeout(90_000);
   const words = 'Hirse-Pfanne\n150 g Hirse, gewaschen\n2 Pastinaken, geschält\nGaren, anbraten, mischen.';

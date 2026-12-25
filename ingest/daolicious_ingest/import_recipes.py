@@ -8,16 +8,14 @@ web app (``python -m daolicious_ingest.import_recipes``) keep working unchanged.
 from __future__ import annotations
 
 import argparse
-import json
 import sys
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any
 
-from daolicious_ingest import coverage, homemade
+from daolicious_ingest import coverage, homemade, translate_recipes
 from daolicious_ingest.importer import ImportResult, error_code, import_many, import_url
 from daolicious_ingest.recipe_images import download_recipe_image
-from daolicious_ingest.recipe_sketch import sketch
+from daolicious_ingest.recipe_sketch import print_found
 from daolicious_ingest.refresh import is_refreshable_url, read_source_urls, refresh_all
 from daolicious_ingest.write_db import HOME_HOUSEHOLD
 
@@ -79,14 +77,6 @@ def _print_progress(index: int, total: int, url: str) -> None:
     progress indicator.  Flushing matters: stdout is a pipe, not a TTY.
     """
     print(f"Progress: {index}/{total} {url}", flush=True)
-
-
-def _print_found(recipe: dict[str, Any]) -> None:
-    """Print the recipe a page holds, so whoever waits in the web app sees it already.
-
-    Format: ``Found: {json of recipe_sketch.sketch}`` (``ImportSketch.cs``).
-    """
-    print("Found: " + json.dumps(sketch(recipe)), flush=True)
 
 
 def _print_results(results: list[ImportResult]) -> None:
@@ -186,6 +176,7 @@ def main() -> None:
             "Cannot be combined with positional URLs or --file."
         ),
     )
+    translate_recipes.add_later_option(parser)
     args = parser.parse_args()
 
     if args.refresh_all:
@@ -231,7 +222,8 @@ def main() -> None:
         delay_s=args.delay,
         progress_fn=_print_progress,
         household=args.household,
-        found_fn=_print_found if len(all_urls) == 1 else None,
+        found_fn=print_found if len(all_urls) == 1 else None,
+        translate=not args.translate_later,
     )
 
     _print_results(results)
@@ -247,6 +239,8 @@ def main() -> None:
     err_count = sum(1 for r in results if r["status"] == "error")
     if err_count > 0:
         sys.exit(1)
+    if args.translate_later:
+        translate_recipes.say_later(args.db)
 
 
 if __name__ == "__main__":

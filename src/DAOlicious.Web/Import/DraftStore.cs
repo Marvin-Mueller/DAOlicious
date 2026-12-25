@@ -17,7 +17,23 @@ public sealed record RecipeDraft(
     bool Blank = false,
     RecipeNumbers? Numbers = null,
     string? TranslatedFrom = null,
-    string? UnitOrigin = null);
+    string? UnitOrigin = null)
+{
+    /// <summary>The reading is certain, so nobody has to check it (<c>draft_trust.py</c>, ADR 0095).</summary>
+    public bool Sure { get; init; }
+
+    /// <summary>Indexes of the ingredient lines that could not be confirmed.</summary>
+    public IReadOnlyList<int> Doubts { get; init; } = [];
+
+    /// <summary>Lines of the source that may be ingredients the draft does not have.</summary>
+    public IReadOnlyList<string> LeftOut { get; init; } = [];
+
+    /// <summary>More than single lines needs a look (cut off, handwritten, servings unknown): the check page shows everything.</summary>
+    public bool WholeUnclear { get; init; }
+
+    /// <summary>The recipe id a post is stored under; null for everything that is always a new recipe.</summary>
+    public string? StoredAs { get; init; }
+}
 
 /// <summary>
 /// A stored recipe as changed on the edit page. Saved as a draft with the recipe id, so the
@@ -195,7 +211,14 @@ public sealed partial class DraftStore(string root, TimeProvider time)
                     (int?)json["total_time_minutes"], (int?)json["servings"]),
                 (string?)json["translated_from"],
                 // Only with the source's own lines can the measures be converted again (draft_units).
-                Lines(json["source_ingredients"]).Count > 0 ? (string?)json["unit_origin"] : null);
+                Lines(json["source_ingredients"]).Count > 0 ? (string?)json["unit_origin"] : null)
+            {
+                Sure = (bool?)json["sure"] ?? false,
+                Doubts = [.. (json["doubts"] as JsonArray ?? []).Select(static i => (int?)i ?? -1)],
+                LeftOut = Lines(json["left_out"]),
+                WholeUnclear = (bool?)json["whole_unclear"] ?? false,
+                StoredAs = (string?)json["stored_as"],
+            };
     }
 
     /// <summary>

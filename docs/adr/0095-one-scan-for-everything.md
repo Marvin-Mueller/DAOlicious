@@ -62,6 +62,26 @@ there. So one tap leads to a page with all three, the camera already running.
    draft to check stay on the button until they were opened. This replaces the chip on the recipe list
    (addendum of ADR 0011). Pages ask every two seconds, only while something runs and they are in view.
 
+10. **Rating is shown on the foods, and nothing passes for safe before it is done.** Reading and
+   rating are two waits. After the first the foods and steps are there, but the verdict's place stays
+   grey until the second has ended, and the recipe page (cook, plan, shopping list) opens only then.
+   The result arrives as a whole; the page lets it run over the foods: each flagged one gets its mark,
+   a substitute takes the place of its original, the verdict lights up last. If a flag finds no line
+   on the page, no food is marked, because the others would look safe.
+11. **The other languages follow afterwards.** The recipe is complete once it is rated, so the import
+   ends there (`--translate-later`) and a job of its own translates (`ImportJobKind.Translate`). It
+   gives way to everything a person waits for and goes on behind it.
+12. **A reading that is certain is stored without the check page** and can be taken back where the
+   recipe opens. A misread or missing line can hide an allergen, so certain is strict
+   (`draft_trust.py`): a text is compared with its source word by word, a photo is read twice and both
+   readings must agree, a food only a step names is asked about (`step_foods.py`: also those of
+   two words and doughs, but not water, salt, oil and words for whatever is there, such as "Gemüse"
+   or "Salat"), the
+   servings must stand in the source, handwriting is always checked, and so is a post the household
+   may have already. Otherwise the check page shows only the lines in doubt and those the draft may
+   have missed, with the rest one tap away; when more than single lines is unclear (`whole_unclear`:
+   cut off, handwritten, servings that differ), it shows everything.
+
 ## Consequences
 - The photo stays a day in the scan folder, for the correction. `DraftCleanup` then deletes it, at
   the start of the app and every hour while it is awake, in every household; the readers still delete

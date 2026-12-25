@@ -50,7 +50,7 @@ public partial class RecipeDetail
     /// in-place post must not show them again or reopen their sheet.
     /// </summary>
     internal static readonly string[] DoneParams =
-        ["shopping", DAOlicious.Web.Planning.MealPlanEndpoints.PlannedParam, DAOlicious.Web.Planning.MealPlanEndpoints.DayFullParam, DAOlicious.Web.Household.RecipeSharing.SentParam, RecipeVoiceEndpoints.Param];
+        ["shopping", DAOlicious.Web.Planning.MealPlanEndpoints.PlannedParam, DAOlicious.Web.Planning.MealPlanEndpoints.DayFullParam, DAOlicious.Web.Household.RecipeSharing.SentParam, RecipeVoiceEndpoints.Param, DAOlicious.Web.Import.ImportJob.AddedParam];
 
     /// <summary>"?original=1": show the German original instead of a stored translation.</summary>
     [SupplyParameterFromQuery(Name = "original")]
@@ -296,7 +296,7 @@ public partial class RecipeDetail
             SourceUrl = HasSource ? _recipe.SourceUrl : null,
             // The page's own URL with the anchor: a bare "#vertragen" resolves against <base href="/">
             // and would leave for the recipe list; the query keeps the version shown (?original=1).
-            TriedPath = $"{Nav.Uri.Split('#')[0]}#vertragen",
+            TriedPath = $"{UI.ReturnUrl.Without(HttpContext, DoneParams)}#vertragen",
             CookPath = _recipe.Instructions.Count > 0 ? CookUrlFor(version) : null,
             CanPlan = !Swapping && areas.Shows(FeatureArea.WeekPlan),
             PlanLabel = PlanLabel,

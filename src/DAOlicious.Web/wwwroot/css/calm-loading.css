@@ -68,6 +68,8 @@ main:has(form[data-live-search][aria-busy="true"], form[data-live-search] [aria-
         toast-out var(--dur-slow) var(--ease) var(--toast-stay-action) forwards;
 }
 .notice--toast:has(.notice__action) .notice__body { flex: 1; display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
+/* Without words of its own (a recipe stored unchecked): no wider than its symbol and button. */
+.notice--toast.notice--short { width: max-content; }
 
 /* A toast holds still while someone is on it: touching, pointing or focused (its action
    button). Lifting the finger lets it run out as before. After the

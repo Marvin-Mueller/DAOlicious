@@ -5,6 +5,8 @@
     const everyMs = 2000;
     const tickMs = 500; // long enough to be read as done
     const finishMs = 1100; // the verdict is seen before the recipe takes the page
+    const foodMs = 70; // from one food to the next while the check runs over them
+    const checkMs = 900; // all foods together, however many
     const path = '/import/activity';
     const closingMs = 350; // the message grows out once the ring has closed
     let timer;
@@ -22,15 +24,61 @@
         } catch { return null; } // offline: asked again
     };
 
+    const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+
+    // The substitute in the place of its original: its picture and name, or its name alone.
+    const swapFood = (food, found, sprite) => {
+        food.classList.toggle('forming__food--plain', !found.icon);
+        food.querySelector('.amount-line__icon')?.remove();
+        food.querySelector('span').textContent = found.swap;
+        if (!found.icon) return;
+        const icon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        icon.setAttribute('class', 'amount-line__icon');
+        icon.setAttribute('aria-hidden', 'true');
+        icon.append(document.createElementNS('http://www.w3.org/2000/svg', 'use'));
+        icon.firstChild.setAttribute('href', `${sprite}#${found.icon}`);
+        food.prepend(icon);
+    };
+
+    // The check runs over the foods. Everything is known already; a flag without a line (no list
+    // at all) or a flagged line that is not on the page (a translated recipe) would make the others
+    // look safe, so then the check passes none of them.
+    const check = async (page, flagged) => {
+        if (!flagged) return;
+        const list = page.querySelector('.forming__foods');
+        const foods = [...list?.querySelectorAll('[data-line]') ?? []];
+        const found = new Map(flagged.map(f => [f.line, f]));
+        if (!foods.length || [...found.keys()].some(line => !foods.some(food => food.dataset.line === line))) return;
+        const step = still() ? 0 : Math.min(foodMs, checkMs / foods.length);
+        for (const food of foods) {
+            const mark = found.get(food.dataset.line);
+            food.classList.add('forming__food--checked');
+            if (mark) food.classList.add(`forming__food--${mark.tone}`);
+            if (mark?.swap) {
+                swapFood(food, mark, list.dataset.sprite);
+                food.classList.add('forming__food--swapped');
+            }
+            if (mark) {
+                const word = document.createElement('span'); // the mark in words, for screen readers
+                word.className = 'visually-hidden';
+                word.textContent = ` ${list.dataset[mark.tone]}`;
+                food.append(word);
+            }
+            if (step) await sleep(step);
+        }
+    };
+
     // The ring around the photo closes and the verdict lights up: the moment it is there.
     const finish = async (page, verdict) => {
+        if (verdict) await check(page, verdict.foods);
         const light = page.querySelector('[data-forming-verdict]');
         if (verdict && light) {
+            light.classList.remove('forming__fact--checking');
             light.classList.add(`verdict--${verdict.tone}`, 'forming__fact--known');
             light.querySelector('[data-forming-verdict-label]').textContent = verdict.label;
         }
         page.querySelector('.forming')?.classList.add('forming--done');
-        await new Promise(resolve => setTimeout(resolve, verdict ? finishMs : tickMs));
+        await sleep(verdict ? finishMs : tickMs);
     };
 
     // The page of the import: rendered again only when there is something new to show.
@@ -53,7 +101,7 @@
         button.classList.add('scan-btn--done');
         await Promise.allSettled(button.getAnimations({ subtree: true })
             .filter(a => a.effect?.getTiming().iterations !== Infinity).map(a => a.finished));
-        await new Promise(resolve => setTimeout(resolve, tickMs));
+        await sleep(tickMs);
     };
 
     const dismiss = () => document.querySelectorAll('.notice--client[data-import-ended]').forEach(el => window.dao.dismissNotice(el));
@@ -77,7 +125,7 @@
             else if (next.href !== button.href) button.replaceWith(next);
         }
         if (ended) {
-            if (!still()) await new Promise(resolve => setTimeout(resolve, closingMs));
+            if (!still()) await sleep(closingMs);
             ended.classList.add('notice--client', 'import-ended--grown');
             ended.querySelector('a')?.addEventListener('click', dismiss);
             window.dao.showNotice(ended, null, true);

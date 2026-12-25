@@ -78,6 +78,14 @@
         }
     });
 
+    // "Show all" on the check page hides itself: the focus goes to what it brought, without a keyboard opening.
+    document.addEventListener('change', e => {
+        const first = e.target.closest?.('.draft-all') && e.target.form?.querySelector(':scope > .field');
+        if (!first) return;
+        first.tabIndex = -1;
+        first.focus();
+    });
+
     document.addEventListener('dao:reordered', e => {
         const list = e.target.closest('[data-rows-list]');
         if (!list) return;

@@ -114,8 +114,10 @@ def test_photo_draft_end_to_end(tmp_path: Path) -> None:
     assert draft["uncertain"] == ["1 Zwiebel"]
     assert draft["source_kind"] == "photo"
     assert json.loads((tmp_path / "draft.json").read_text())["title"] == "Omas Linsensuppe"
-    request = client.requests[0]
-    assert len(client.requests) == 1
+    # Read twice, side by side; this answer says nothing about handwriting, so nobody is sure.
+    assert len(client.requests) == 2
+    assert draft["sure"] is False
+    request = next(r for r in client.requests if "transcribe recipes" in r["system"])
     assert request["output_config"]["format"]["type"] == "json_schema"
     assert [b["type"] for b in request["messages"][0]["content"]] == ["image", "text"]
 

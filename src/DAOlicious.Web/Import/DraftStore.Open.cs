@@ -87,6 +87,7 @@ public sealed partial class DraftStore
         if (form.IngredientLines.Count > 0)
         {
             json["ingredients"] = ToArray(form.IngredientLines);
+            _ = json.Remove("doubts"); // by index: they no longer fit the typed lines
         }
 
         if (form.StepLines.Count > 0)

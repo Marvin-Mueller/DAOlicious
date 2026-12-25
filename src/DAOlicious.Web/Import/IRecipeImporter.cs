@@ -52,6 +52,10 @@ public interface IRecipeImporter
     /// </summary>
     Task<ImportOutcome> SaveDraftAsync(string draftFile, string? householdId, CancellationToken ct);
 
+    /// <summary>The same, telling <paramref name="progress"/> what the recipe holds before it is rated.</summary>
+    Task<ImportOutcome> SaveDraftAsync(string draftFile, string? householdId, IProgress<ImportProgress>? progress, CancellationToken ct) =>
+        SaveDraftAsync(draftFile, householdId, ct);
+
     /// <summary>
     /// Fetches, rates and stores one product via <c>daolicious_ingest.product_import</c>
     /// (Open Food Facts, ADR 0032). <paramref name="barcode"/> is digits only.
@@ -95,6 +99,13 @@ public interface IRecipeImporter
     /// </summary>
     Task<ImportOutcome> WriteVariantAsync(string recipeId, string swaps, string? onBase, CancellationToken ct) =>
         Task.FromResult(ImportOutcome.Failed(new TextRef("Recipe.Variant.Failed")));
+
+    /// <summary>
+    /// Makes the translations stored recipes still miss (<c>daolicious_ingest.translate_recipes</c>).
+    /// Can be stopped anywhere; the next run goes on.
+    /// </summary>
+    Task<ImportOutcome> TranslateAsync(CancellationToken ct) =>
+        Task.FromResult(ImportOutcome.Failed(new TextRef("Import.Failed")));
 
     /// <summary>
     /// Sets the household's homemade link for <paramref name="ingredient"/> to
