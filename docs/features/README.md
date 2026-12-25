@@ -21,6 +21,7 @@ The verdict itself, which every feature below builds on: [How a verdict is made]
 
 **Rating and knowledge**
 - [substitutes.md](substitutes.md): one sheet from the stored flag, household learning only reorders
+- [food-overview.md](food-overview.md): "What can I eat?", the foods of the own recipes per person
 - [unknown-lines.md](unknown-lines.md): say what we do not know, lines no list knows
 - [personal-thresholds.md](personal-thresholds.md): "small amounts" and "up to X g", suggested from the diary
 - [pollen-food-fit.md](pollen-food-fit.md): pollen allergy and raw fruit
@@ -39,6 +40,7 @@ The verdict itself, which every feature below builds on: [How a verdict is made]
 - [techniques.md](techniques.md): technique how-tos for tagged steps
 - [split-portion.md](split-portion.md): one pot, one portion taken out before a late line
 - [cooking-mode.md](cooking-mode.md): cooking mode and timers
+- [cooking-together.md](cooking-together.md): two phones, one recipe, the steps divided
 - [ingredient-icons.md](ingredient-icons.md): small drawn icons beside the ingredient lines
 - [voice-in-cooking-mode.md](voice-in-cooking-mode.md): on-device voice commands
 - [leftovers.md](leftovers.md): recipes from leftovers
@@ -48,6 +50,7 @@ The verdict itself, which every feature below builds on: [How a verdict is made]
 - [guests.md](guests.md): guests fill in what they can't eat through a link
 - [dish-vote.md](dish-vote.md): vote on tonight's dish
 - [surprise-me.md](surprise-me.md): fill the week from dishes everyone liked
+- [journey.md](journey.md): a dish from another country each week, a map that fills up
 - [occasions.md](occasions.md): named meals with courses and a prep timeline
 - [menu-booklet.md](menu-booklet.md): the planned days as a printed menu
 - [printed-cookbook.md](printed-cookbook.md): the favourites as a printed book, for us or to give away

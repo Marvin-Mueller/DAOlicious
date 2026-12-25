@@ -210,7 +210,7 @@ else
         </AreaGate>
         <AreaGate Area="DAOlicious.Web.Household.FeatureArea.WeekPlan">
         <VoteSwapRecipe RecipeId="@_recipe.Id">
-            <PlanRecipe RecipeId="@_recipe.Id" Audience="_audience" Planned="PlannedDay" DayFull="@(PlannedRaw == "voll")" />
+            <PlanRecipe RecipeId="@_recipe.Id" Audience="_audience" Planned="PlannedDay" FullDay="FullDay" />
         </VoteSwapRecipe>
         </AreaGate>
 
@@ -223,9 +223,9 @@ else
 
         <RecipeBookLine Book="@(_extras.Book)" />
         @* Where the recipe stands; opening the source, printing, editing and deleting live behind "⋯" (49i). *@
-        @if (IsEdited || _recipe.Origin == "generated")
+        @if (OriginLine is { } origin)
         {
-            <p class="recipe__edited">@(IsEdited ? T["Recipe.Edited"] : T["Recipe.Generated"])</p>
+            <p class="recipe__edited">@origin</p>
         }
 
         </div>

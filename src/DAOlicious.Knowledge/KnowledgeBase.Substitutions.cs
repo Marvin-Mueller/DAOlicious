@@ -18,8 +18,7 @@ public sealed partial class KnowledgeBase
     public IReadOnlyList<Substitution> FindAll(string canonicalName, string rawText, CookingContext context)
     {
         ArgumentNullException.ThrowIfNull(canonicalName);
-        return From(canonicalName, SettlingEveryReading([.. ReadingsOf(canonicalName, rawText)
-            .Select(reading => (ProfileOf(reading), SwapsOf(reading, context)))]));
+        return From(canonicalName, SettlingEveryReading(canonicalName, ReadingsOf(canonicalName, rawText), context));
     }
 
     private static IReadOnlyList<Substitution> From(string canonicalName, IReadOnlyList<Substitution> swaps) =>
@@ -135,7 +134,8 @@ public sealed partial class KnowledgeBase
     /// "Naturjoghurt" (head "quark", "joghurt"), "Jogurt" (alternativesOf "joghurt"). Only from
     /// the ingredient's own name, never from the rest of the line ("Sahne oder Joghurt" gets no
     /// yoghurt swap), and only when the rest of the name is no food of its own: "Haferjoghurt"
-    /// and "Sojaquark" are no dairy yoghurt or quark. The caller asks only when the ingredient
+    /// and "Sojaquark" are no dairy yoghurt or quark, while "Fruchtjoghurt" is one with fruit nobody
+    /// named. The caller asks only when the ingredient
     /// has no curated swaps of its own ("Rohmilch" keeps its pasteurised milk). A flavour keeps the
     /// lactose-free version ("Bananenmilch", <see cref="HasOnlyFlavoursBesideHead"/>). A fruit passes its
     /// swaps on only to a line that means pieces of it (<see cref="MeansTheFruit"/>).
@@ -144,7 +144,7 @@ public sealed partial class KnowledgeBase
     {
         var name = traits.MatchName(canonicalName, rawText);
         var line = traits.Match(canonicalName, rawText ?? string.Empty);
-        var onlyHeads = name.Entries.All(name.HeadEntries.Contains);
+        var onlyHeads = name.Entries.All(e => e.IsUnnamedFruit || name.HeadEntries.Contains(e));
         return onlyHeads || HasOnlyFlavoursBesideHead(name)
             ? name.HeadEntries
                 .Where(e => (!e.Fruit || MeansTheFruit(e, canonicalName)) && !IsOnlyItsFlavour(e, canonicalName))

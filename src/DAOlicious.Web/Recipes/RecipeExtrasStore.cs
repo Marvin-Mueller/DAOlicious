@@ -154,7 +154,7 @@ public sealed class RecipeExtrasStore(string filePath, Lock? gate = null, Househ
     /// <summary>
     /// Stores whether a person tolerated the recipe; replaces that person's earlier answer. An
     /// answer of a later day stays: a tap that waited on a phone without a connection arrives after it.
-    /// The note is cleaned with <see cref="TriedEntry.CleanNote"/>.
+    /// The day of the first answer is kept. The note is cleaned with <see cref="TriedEntry.CleanNote"/>.
     /// </summary>
     /// <returns>False when nothing was stored, so the page can show the answer that counts.</returns>
     public bool SetTried(string recipeId, string personId, bool tolerated, string? note, DateOnly on)
@@ -168,11 +168,17 @@ public sealed class RecipeExtrasStore(string filePath, Lock? gate = null, Househ
         var stored = false;
         Change(recipeId, e =>
         {
-            stored = e.Tried?.Any(t => t.PersonId == personId && t.On > on) != true;
-            return stored ? e with { Tried = [.. (e.Tried ?? []).Where(t => t.PersonId != personId), entry] } : e;
+            var earlier = e.Tried?.FirstOrDefault(t => t.PersonId == personId);
+            stored = !(earlier?.On > on);
+            return stored
+                ? e with { Tried = [.. (e.Tried ?? []).Where(t => t.PersonId != personId), entry with { First = FirstDay(earlier?.First ?? earlier?.On, on) }] }
+                : e;
         });
         return stored;
     }
+
+    /// <summary>The first day to keep with an answer of <paramref name="on"/>; null when that is the first.</summary>
+    private static DateOnly? FirstDay(DateOnly? earlier, DateOnly on) => earlier < on ? earlier : null;
 
     /// <summary>Removes a person's answer.</summary>
     public void RemoveTried(string recipeId, string personId) =>
@@ -180,7 +186,7 @@ public sealed class RecipeExtrasStore(string filePath, Lock? gate = null, Househ
 
     /// <summary>
     /// Stores how many stars a person gave the recipe; replaces that person's earlier stars
-    /// (the date moves). Null or a value outside 1 to 5 clears them. Stars of a later day stay: a tap
+    /// (the date moves, the day of the first ones is kept). Null or a value outside 1 to 5 clears them. Stars of a later day stay: a tap
     /// that waited on a phone without a connection arrives after them.
     /// </summary>
     /// <returns>False when nothing was stored, so the page can show the stars that count.</returns>
@@ -194,7 +200,8 @@ public sealed class RecipeExtrasStore(string filePath, Lock? gate = null, Househ
         var stored = false;
         Change(recipeId, e =>
         {
-            stored = e.Ratings?.Any(r => r.PersonId == personId && r.On > on) != true;
+            var earlier = e.Ratings?.FirstOrDefault(r => r.PersonId == personId);
+            stored = !(earlier?.On > on);
             if (!stored)
             {
                 return e;
@@ -203,7 +210,7 @@ public sealed class RecipeExtrasStore(string filePath, Lock? gate = null, Househ
             var others = (e.Ratings ?? []).Where(r => r.PersonId != personId).ToList();
             if (stars is { } value && RatingEntry.IsValid(value))
             {
-                others.Add(new RatingEntry(personId, value, on));
+                others.Add(new RatingEntry(personId, value, on, FirstDay(earlier?.First ?? earlier?.On, on)));
             }
 
             return e with { Ratings = others.Count > 0 ? others : null };
