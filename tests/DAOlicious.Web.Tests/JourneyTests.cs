@@ -143,9 +143,7 @@ public sealed partial class JourneyTests : IDisposable
     [Fact]
     public async Task AnAnswerInTheNightToMonday_CountsForTheNewWeek()
     {
-        await using var night = _factory.WithWebHostBuilder(b => b
-            .UseSetting("Daolicious:TimeZone", "Europe/Zurich")
-            .ConfigureServices(s => s.AddSingleton<TimeProvider>(new Night())));
+        await using var night = AtNight();
         using var client = night.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
         var person = night.Services.GetRequiredService<ProfileStore>().GetAll()[0].Id;
 
@@ -162,6 +160,20 @@ public sealed partial class JourneyTests : IDisposable
     }
 
     [Fact]
+    public async Task DidTheSubstituteWork_InTheNight_CarriesTheSameDayAsTheOtherAnswers()
+    {
+        GiveTheGratinASubstitute();
+        await using var night = AtNight();
+        using var client = night.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
+
+        using var resp = await client.PostFormAsync("/recipe/gratin", "/recipes/substitute-worked",
+            [new("recipeId", "gratin"), new("original", "sahne"), new("substitute", "Haferrahm"), new("worked", "true")]);
+
+        Assert.Equal(HttpStatusCode.Redirect, resp.StatusCode);
+        Assert.Equal(Monday, Assert.Single(night.Services.GetRequiredService<SubstituteExperienceStore>().ForRecipe("gratin")).On);
+    }
+
+    [Fact]
     public async Task PlanningASavedMenu_TakesItsDishes()
     {
         var today = DateOnly.FromDateTime(DateTime.UtcNow);
@@ -175,6 +187,22 @@ public sealed partial class JourneyTests : IDisposable
         Assert.EndsWith("planned=1", resp.Headers.Location!.ToString(), StringComparison.Ordinal);
         Assert.True(Taken());
     }
+
+    private void GiveTheGratinASubstitute()
+    {
+        using var conn = new SqliteConnection($"Data Source={Path.Combine(_dir, "recipes.db")};Pooling=False");
+        conn.Open();
+        using var cmd = conn.CreateCommand();
+        cmd.CommandText = """
+            UPDATE recipes SET flags_json = '[{"display_name":"Sahne","canonical_name":"sahne","role":"supporting","histamine_class":"WellTolerated","lactose":"High",
+                "suggested_substitution":{"to_display":"Haferrahm","context":"Any","quality":"Acceptable","note":""}}]' WHERE id = 'gratin'
+            """;
+        _ = cmd.ExecuteNonQuery();
+    }
+
+    private WebApplicationFactory<Program> AtNight() => _factory.WithWebHostBuilder(b => b
+        .UseSetting("Daolicious:TimeZone", "Europe/Zurich")
+        .ConfigureServices(s => s.AddSingleton<TimeProvider>(new Night())));
 
     private bool Taken() =>
         _factory.Services.GetRequiredService<SharedRecipes>().For(HouseholdRegistry.HomeId).Query.GetById("journey-it") is not null;
