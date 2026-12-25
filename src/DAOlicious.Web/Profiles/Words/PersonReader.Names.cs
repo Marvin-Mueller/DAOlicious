@@ -49,24 +49,27 @@ internal sealed partial class PersonReader
         var next = at + 1 < tokens.Count ? tokens[at + 1].Key : "";
         // "No come nueces".
         var denied = _words.Denies(tokens[at].Key) && _words.Hints(NameHint.Acts, next);
-        return denied || Hints(tokens, at, NameHint.Acts) ? NameHint.Acts
-            : Hints(tokens, at, NameHint.May) ? NameHint.May
-            : Hints(tokens, at, NameHint.Has) ? NameHint.Has
-            : Hints(tokens, at, NameHint.Is) ? NameHint.Is
-            : null;
+        NameHint[] found = [.. new[] { NameHint.Acts, NameHint.May, NameHint.Has, NameHint.Is }.Where(h => (h == NameHint.Acts && denied) || Hints(tokens, at, h))];
+        return found is [var first, ..] ? first : null;
     }
 
-    private bool IsSaidOfAPerson(string verb, NameHint kind, Clause clause) => kind switch
+    private bool IsSaidOfAPerson(string verb, NameHint kind, Clause clause) =>
+        kind == NameHint.Acts || (kind == NameHint.May && clause.Acts) ? IsActing(verb, clause) : IsHaving(kind, clause);
+
+    /// <summary>Eats, tolerates or reacts to something, and nobody else is named who could. "Hafer verträgt sich nicht mit Milch" is about the food.</summary>
+    private bool IsActing(string verb, Clause clause) =>
+        !clause.OtherSubject && !(clause.Reflexive && _words.TalkOf(verb) is Talk.Tolerate)
+        && (clause.Named || clause.Object || _words.TalkOf(verb) is Talk.Reacts);
+
+    private static bool IsHaving(NameHint kind, Clause clause)
     {
-        // "Hafer verträgt sich nicht mit Milch".
-        NameHint.Acts => !clause.OtherSubject && !(clause.Reflexive && _words.TalkOf(verb) is Talk.Tolerate)
-            && (clause.Named || clause.Object || _words.TalkOf(verb) is Talk.Reacts),
-        NameHint.May when clause.Acts => !clause.OtherSubject && (clause.Named || clause.Object),
-        NameHint.May => IsIllness(clause, listed: false) || (clause is { OtherSubject: false, Stray: false, Named: true, Refuses: true } && !clause.Talk.Contains(Talk.Verb)),
-        NameHint.Has => IsIllness(clause, listed: false)
-            || (clause is { OtherSubject: false, Stray: false, Named: true } && (clause.Talk.Contains(Talk.Severe) || clause.Talk.Contains(Talk.Dislike))),
-        _ => clause is { Cause: false, LateSeverity: false } && IsIllness(clause, listed: false),
-    };
+        var understood = clause is { OtherSubject: false, Stray: false, Named: true };
+        var ill = IsIllness(clause, listed: false) && (kind != NameHint.Is || clause is { Cause: false, LateSeverity: false });
+        return ill
+            // "Luca may no nuts" and "Luca has trouble with nuts".
+            || (kind == NameHint.May && understood && clause.Refuses && !clause.Talk.Contains(Talk.Verb))
+            || (kind == NameHint.Has && understood && clause.Talk.Overlaps([Talk.Severe, Talk.Dislike]));
+    }
 
     /// <summary>
     /// Whether a clause says what someone has or is ("coeliac disease", "allergic to nuts", "vegetarian"), every
