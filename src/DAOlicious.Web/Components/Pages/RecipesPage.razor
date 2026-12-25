@@ -6,6 +6,7 @@
 @inject IRecipeQuery RecipeQuery
 @inject AudienceResolver Audiences
 @inject RecipeExtrasStore Extras
+@inject WebRecipeSearch Web
 @inject ILoggerFactory Logs
 @inject SeasonMonth Month
 @inject DAOlicious.Web.Shopping.PantryStore Pantry
@@ -94,6 +95,8 @@ else if (_dietUnknown > 0)
 }
 else if (!_recipes.Any())
 {
+    @* Nothing of their own: what the web has answers the search, so it comes first. *@
+    <WebRecipeHits Hits="_web" />
     @if (!_dbMissing && _view.FilterCount > 0)
     {
         <RecipeListTools View="_view" OffersSeason="_offersSeason" />
@@ -104,25 +107,7 @@ else if (!_recipes.Any())
     }
     else if (_total > 0)
     {
-        <EmptyState Title="@(_view.HasQuery ? T["Home.NotFound", _view.Query] : _view.HasHave ? T["Home.NotFound.Have"] : T["Home.NotFound.Filter"])" IconName="search">
-            <ChildContent>
-                @if (_view.HasHave)
-                {
-                    <p>@T["Home.NotFound.Have.Text", string.Join(", ", _view.HaveWords)]</p>
-                }
-                else if (_view.FilterCount > 0)
-                {
-                    <p>@T["Home.NotFound.Text"]</p>
-                }
-                else if (!ShowRed)
-                {
-                    <p>@T["Home.NotFound.TextTolerated"]</p>
-                }
-                else
-                {
-                    <p>@T["Home.NotFound.Word"]</p>
-                }
-            </ChildContent>
+        <EmptyState Title="@(_web.Count > 0 ? (ShowRed ? T["Home.NotFound.Own"] : T["Home.NotFound.Own.Tolerated"]) : _view.HasQuery ? T["Home.NotFound", _view.Query] : _view.HasHave ? T["Home.NotFound.Have"] : T["Home.NotFound.Filter"])" IconName="search" ChildContent="NotFoundText">
             <Actions>
                 @if (_view.OnlyHaveFilters)
                 {
@@ -194,6 +179,11 @@ else
     }
 }
 
+@if (_recipes.Count > 0)
+{
+    <WebRecipeHits Hits="_web" />
+}
+
 <AddRecipeSheet />
 
 @code {
@@ -228,6 +218,9 @@ else
     private List<RecipeListItem> _recipes = new();
     private bool _offersTried;
 
+    /// <summary>Recipes from the web with the searched name; a filter says nothing about a mere name.</summary>
+    private IReadOnlyList<WebRecipe> _web = [];
+
     /// <summary>Scores the people of "Today for" chose for the list; empty = no badge.</summary>
     private IReadOnlyList<ListScore> _scoreKinds = [];
     private bool _offersTastes;
@@ -251,10 +244,19 @@ else
         _audience = Audiences.Resolve(HttpContext);
         _view = RecipeListView.From(HttpContext?.Request.Query);
         LoadRecipes();
+        _web = _view.HasQuery && _view.FilterCount == 0 ? Web.For(_view.Query) : [];
         _deleted = DeletedId is { Length: > 0 } id && Extras.Get(id).DeletedAt is not null && !_dbMissing && !_loadError
             ? RecipeQuery.GetById(id, T.Language.Content)
             : null;
     }
+
+    /// <summary>What to do when nothing was found; null when the hits from the web already are the answer.</summary>
+    private RenderFragment? NotFoundText =>
+        _view.HasHave ? @<p>@T["Home.NotFound.Have.Text", string.Join(", ", _view.HaveWords)]</p>
+        : _view.FilterCount > 0 ? @<p>@T["Home.NotFound.Text"]</p>
+        : !ShowRed ? @<p>@T["Home.NotFound.TextTolerated"]</p>
+        : _web.Count == 0 ? @<p>@T["Home.NotFound.Word"]</p>
+        : null;
 
     private void LoadRecipes()
     {
