@@ -74,9 +74,9 @@ public static partial class StepLeaveOut
             return step;
         }
 
-        bool Stays(string name) => !leftOut.Contains(name, StringComparer.OrdinalIgnoreCase);
-        var keptOnly = kept.Where(Stays).ToList();
-        var salt = Salt.Where(Stays).ToList();
+        var gone = leftOut.ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var keptOnly = kept.Where(k => !gone.Contains(k)).ToList();
+        var salt = Salt.Where(k => !gone.Contains(k)).ToList();
         var names = leftOut.Concat(keptOnly).Concat(salt).ToList();
         var listed = guessed is null ? leftOut : [.. leftOut.Except(guessed, StringComparer.OrdinalIgnoreCase)];
         var sentences = SentenceEnd().Split(step);
