@@ -216,7 +216,7 @@ _FREE_FROM = re.compile(r"^(?:(?:la[kc]tosefrei|glutenfrei|vegan|pflanzlich)(?:e
 # Never a sauce it comes in: "in Tomatensauce" is part of the dish.
 _PACKED_IN = re.compile(
     r"(?:\s+(?:naturell\s+)?(?:in\s+\w*öl|in\s+(?:salz)?(?:wasser|lake)|"
-    r"(?:im|in)\s+eigene[mn]\s+saft|aus\s+der\s+dose))+$"
+    r"(?:im|in)\s+eigene[mn]\s+saft|aus\s+der\s+(?:dose|b(?:ü|ue)chse)))+$"
 )
 # Kept fish whose sauce swap is frozen fish that has to cook through. Dressings, marinades and
 # cold cream sauces count as 'sauce' too, so for these names only a sauce that gets hot does.

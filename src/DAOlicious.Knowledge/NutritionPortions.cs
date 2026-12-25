@@ -22,7 +22,7 @@ internal static partial class NutritionPortions
         ("schnitz", "schnitze"), ("ring", "ringe"), ("tropfen", ""), ("paar", ""), ("portion", "portionen"),
         ("zehe", "zehen"), ("stange", "stangen"), ("zweig", "zweige"), ("stiel", "stiele"), ("staengel", ""),
         ("knolle", "knollen"), ("kopf", "koepfe"), ("kugel", "kugeln"), ("staude", "stauden"), ("rippe", "rippen"),
-        ("filet", "filets"), ("dose", "dosen"), ("glas", "glaeser"), ("becher", ""), ("packung", "packungen"),
+        ("filet", "filets"), ("dose", "dosen buechse buechsen"), ("glas", "glaeser"), ("becher", ""), ("packung", "packungen"),
         ("paeckchen", ""), ("flasche", "flaschen"), ("bund", "buende"), ("handvoll", ""), ("topf", "toepfe"),
         ("block", "bloecke"), ("tafel", "tafeln"), ("rolle", "rollen"), ("schuss", ""), ("tasse", "tassen"),
         ("liter", ""), ("kg", "kilo"), ("el", "essloeffel"), ("tl", "teeloeffel"));
