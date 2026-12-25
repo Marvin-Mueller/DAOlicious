@@ -135,8 +135,8 @@
         const rang = t => t.rung || Boolean(kept.get(t.id)?.heard && kept.get(t.id).timer.end >= t.end);
         write(awayKey, away().filter(a => a.cooking !== state.id));
         taking = true;
-        // One that rings in this phone's Clock app still does.
-        window.daoCook.replaceTimers(timersOf(state.recipeId), state.place.timers.map(t => ({ ...t, rung: rang(t), clock: kept.get(t.id)?.timer.clock ?? false })));
+        // This device's own timers of the recipe stay beside them. One that rings in this phone's Clock app still does.
+        window.daoCook.replaceTimers([], state.place.timers.map(t => ({ ...t, rung: rang(t), clock: kept.get(t.id)?.timer.clock ?? false })));
         // Turned on already while the answer was on its way: that step stays, and the ticks add up.
         const ticks = owed ? [...new Set([...state.place.checks, ...JSON.parse(sessionStorage.getItem(checksKey(state.recipeId)) ?? '[]')])] : state.place.checks;
         try { sessionStorage.setItem(checksKey(state.recipeId), JSON.stringify(ticks)); } catch { /* the ticks stay behind */ }

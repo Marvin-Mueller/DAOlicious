@@ -169,3 +169,87 @@ test('A bad line loses neither the timers nor the step', async ({ page, browser 
     await context.close();
   }
 });
+
+test('Both cook it already: the card moves the step, and every timer stays', async ({ page, browser }, info) => {
+  const context = await browser.newContext(info.project.use);
+  const tablet = await context.newPage();
+  try {
+    await clearStove(tablet);
+    for (const [device, label] of [[tablet, 'Reis'], [page, 'Sauce']] as const) {
+      await device.goto(cook);
+      const begun = told(device);
+      await next(device);
+      await begun;
+      await startTimer(device, 600, label);
+    }
+    await tablet.goto('/');
+    await afterPost(tablet, () => offer(tablet).click());
+    await expect(timers(tablet)).toHaveCount(2);
+    await expect(page.locator('[data-cook-away]')).toBeVisible();
+  } finally {
+    await clearStove(tablet);
+    await context.close();
+  }
+});
+
+test('The start page leads back to the step, and offers what is cooked, not what was looked at', async ({ page, browser }, info) => {
+  const context = await browser.newContext(info.project.use);
+  const tablet = await context.newPage();
+  try {
+    await clearStove(tablet);
+    for (const url of [cook, '/recipe/yellow-kartoffelstock/cook', `${cook}#schritt-1`]) {
+      await page.goto(url);
+      const begun = told(page);
+      await next(page);
+      await begun;
+    }
+    const step = await text(page).innerText();
+    await tablet.goto('/');
+    await expect(tablet.locator('[data-cook-offer]')).toHaveAttribute('data-cook-offer', recipe);
+    await page.goto('/');
+    await page.locator('[data-cook-offer] .cook-move__go').click();
+    await expect(text(page)).toHaveText(step);
+  } finally {
+    await clearStove(tablet);
+    await context.close();
+  }
+});
+
+test('A late answer does not turn the step back', async ({ page, browser }, info) => {
+  const context = await browser.newContext({ ...info.project.use, serviceWorkers: 'block' });
+  const tablet = await context.newPage();
+  try {
+    await clearStove(tablet);
+    await page.goto(cook);
+    const begun = told(page);
+    await next(page);
+    await begun;
+    await tablet.goto('/');
+    // The second question after the move is answered from before the first one was worked in.
+    let asked = 0;
+    let late: Promise<void> | undefined;
+    await tablet.route('**/cook-now', async route => {
+      if (route.request().method() !== 'GET') return route.continue();
+      const answer = await route.fetch();
+      if (++asked === 1) {
+        late = tablet.evaluate(() => { document.dispatchEvent(new CustomEvent('dao-household')); });
+        await late;
+      } else if (asked === 2) {
+        await new Promise(done => setTimeout(done, 1500));
+      }
+      await route.fulfill({ response: answer });
+    });
+    const held = told(tablet);
+    await afterPost(tablet, () => offer(tablet).click());
+    await held;
+    await tablet.locator('.cook-step.is-current [data-cook-go]').first().click();
+    const turned = await tablet.evaluate(() => (window as any).daoCook.current());
+    await tablet.waitForTimeout(2500);
+    expect(asked).toBeGreaterThan(1);
+    expect(await tablet.evaluate(() => (window as any).daoCook.current())).toBe(turned);
+  } finally {
+    await tablet.unrouteAll({ behavior: 'ignoreErrors' });
+    await clearStove(tablet);
+    await context.close();
+  }
+});

@@ -13,7 +13,7 @@
     }
     else
     {
-        <button type="submit" class="cook-move__go" data-cook-take aria-label="@T["Cook.Move", Title]">@Dish</button>
+        <button type="submit" class="cook-move__go" data-cook-take aria-label="@Label">@Dish</button>
     }
     @if (_someoneElse)
     {
@@ -41,6 +41,19 @@
     [CascadingParameter] private HttpContext? HttpContext { get; set; }
 
     private bool Here => CookNowEndpoints.DeviceOf(HttpContext) == Cooking.Device;
+
+    // The pictures of the device and the running timer in words.
+    private string Label => string.Join(", ", new[]
+    {
+        T["Cook.Move", Title],
+        Cooking.Kind switch
+        {
+            CookDevice.Tablet => T["Cook.Move.Tablet"],
+            CookDevice.Computer => T["Cook.Move.Computer"],
+            _ => T["Cook.Move.Phone"],
+        },
+        Cooking.Ringing ? T["Cook.Timers.Running"] : "",
+    }.Where(part => part.Length > 0));
 
     private bool _someoneElse;
 

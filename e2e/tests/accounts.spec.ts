@@ -81,6 +81,33 @@ async function remindersOnThisDevice(page: Page) {
   await expect(row).toContainText('Aus');
 }
 
+// Somebody else is signed in on the other device: beside moving the cooking there, the card offers cooking
+// together, with the cook at the stove (docs/features/cooking-on-another-device.md).
+async function joinTheCook(cook: Page, other: Page) {
+  const recipe = 'yellow-kartoffelstock';
+  const join = other.locator(`[data-cook-offer="${recipe}"] a`);
+  await cook.goto(`/recipe/${recipe}/cook`);
+  // The start page offers what was cooked last; specs beside this one cook as well.
+  await expect(async () => {
+    const at = await cook.evaluate(() => (window as any).daoCook.current() as number);
+    const told = cook.waitForResponse(r => new URL(r.url()).pathname === '/cook-now' && r.request().method() === 'POST');
+    await cook.locator('.cook-step.is-current').getByRole('link', { name: at > 0 ? 'Zurück' : 'Weiter' }).click();
+    await told;
+    await other.goto('/');
+    await expect(join).toBeVisible({ timeout: 1000 });
+  }).toPass();
+  await expect(join).toHaveAccessibleName('Zu zweit kochen');
+  await join.click();
+  await expect(other).toHaveURL(new RegExp(`/recipe/${recipe}/cook`));
+  await other.locator('[popovertarget="cook-pair-sheet"]').first().click();
+  await expect(other.locator('#cook-pair-sheet input[name="stove"][value="standard"]')).toBeChecked();
+  await expect(other.locator('#cook-pair-sheet input[name="beside"]:checked')).not.toHaveValue('standard');
+  await cook.locator('.cook__bar [data-swipe-close]').click();
+  await expect(cook).toHaveURL(new RegExp(`/recipe/${recipe}$`));
+  await other.goto('/profile');
+  await other.locator('#leute a.row', { hasText: 'Robin' }).click();
+}
+
 test('Set up, invite, sign out and sign in again with passkeys', async ({ page, browser }, testInfo) => {
   test.skip(testInfo.project.name !== 'handy', 'one account file per server run');
   const first = await virtualAuthenticator(page);
@@ -192,6 +219,7 @@ test('Set up, invite, sign out and sign in again with passkeys', async ({ page, 
   // Invited from Robin's page, the new account is Robin and lands on Robin's settings.
   await expect(guest).toHaveURL(/\/profile\/person\/[^/?]+\?welcome=1/);
   await expect(guest.locator('input[name="name"]')).toHaveValue('Robin');
+  await joinTheCook(page, guest);
   await guest.locator('form[action="/profile/delete"] button').click(); // keep the shared demo data as it was
   // Robin deletes their own account (two accounts, so it is allowed) after a confirm step.
   await guest.goto('/profile');
