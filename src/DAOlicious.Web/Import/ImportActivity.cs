@@ -102,7 +102,7 @@ public sealed record ImportActivity(ImportActivityState State, ImportJob? Job)
         job is { State: ImportJobState.Succeeded, Kind: ImportJobKind.ExtractDraft, DraftId: { } draft }
         && (drafts.IsSaved(draft) || jobs.IsSaving(draft) || drafts.Read(draft) is null);
 
-    // What this answer has already changed comes before what the device sent.
+    /// <summary>What the device shows as running; what this answer has already changed comes before what it sent.</summary>
     private static string[] Shown(HttpContext ctx) =>
         (ctx.Items[Cookie] as string ?? ctx.Request.Cookies[Cookie] ?? string.Empty).Split('.', StringSplitOptions.RemoveEmptyEntries);
 
@@ -120,7 +120,7 @@ public sealed record ImportActivity(ImportActivityState State, ImportJob? Job)
 
     private static string Key(ImportJob job) => job.Id.ToString("N");
 
-    // Only what a person started: restoring a backup queues one job per missing recipe.
+    /// <summary>Only what a person started: restoring a backup queues one job per missing recipe.</summary>
     private static List<ImportJob> Mine(IImportJobScheduler jobs, string household) =>
         [.. jobs.Recent(Looked).Where(j => j.IsBackgroundImport && j.IsFor(household))];
 

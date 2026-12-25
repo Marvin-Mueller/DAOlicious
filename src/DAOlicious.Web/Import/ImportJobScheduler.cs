@@ -14,8 +14,6 @@ public sealed partial class ImportJobScheduler : IImportJobScheduler
     /// <summary>How long finished jobs stay visible on their status page.</summary>
     public static readonly TimeSpan FinishedJobRetention = TimeSpan.FromHours(2);
 
-    private const int MaxForeseen = 10;
-
     private readonly Lock _gate = new();
     private readonly Dictionary<Guid, ImportJob> _jobs = [];
     private readonly Dictionary<Guid, TaskCompletionSource<ImportJob>> _completions = [];
@@ -26,8 +24,6 @@ public sealed partial class ImportJobScheduler : IImportJobScheduler
     private readonly Channel<bool> _turn = Channel.CreateBounded<bool>(1);
     /// <summary>Stops the running job that gives way (<see cref="RunGivingWayAsync"/>); null = none does.</summary>
     private CancellationTokenSource? _givesWay;
-    /// <summary>What looks at links showed lately, oldest first; each holds a small picture.</summary>
-    private readonly List<(string Url, ImportSketch Sketch)> _foreseen = [];
     private readonly TimeProvider _time;
     private readonly Func<string?> _household;
     private readonly Func<PushTarget?> _device;
@@ -60,25 +56,6 @@ public sealed partial class ImportJobScheduler : IImportJobScheduler
         _ = Update(job.Id, j => j.InBackground ? j : j with { InBackground = true, PushTo = target?.SubscriptionId, PushOrigin = target?.Origin });
         return job.Id;
     }
-
-    /// <inheritdoc />
-    public void Foresee(string url, ImportSketch sketch)
-    {
-        ArgumentException.ThrowIfNullOrWhiteSpace(url);
-        ArgumentNullException.ThrowIfNull(sketch);
-        lock (_gate)
-        {
-            _ = _foreseen.RemoveAll(f => f.Url == url.Trim());
-            _foreseen.Add((url.Trim(), sketch));
-            if (_foreseen.Count > MaxForeseen)
-            {
-                _foreseen.RemoveAt(0);
-            }
-        }
-    }
-
-    /// <inheritdoc />
-    public void Sketch(Guid id, ImportSketch sketch) => _ = Update(id, j => j with { Sketch = j.Sketch?.With(sketch) ?? sketch });
 
     /// <inheritdoc />
     public void MarkSeen(Guid id) => _ = Update(id, j => j.IsFinished ? j with { Seen = true } : j);

@@ -39,6 +39,7 @@ from daolicious_ingest.recipe_build import build_recipe_dict
 from daolicious_ingest.score_bridge import score_recipes
 from daolicious_ingest.scrape_web import (
     USER_AGENT,
+    RecipeNotFoundError,
     fetch_bytes,
     recipe_id_for_url,
     scrape_web_recipe,
@@ -67,9 +68,17 @@ FETCH_TIMEOUT_SECONDS = 90.0
 #: Tries for robots.txt and the sitemap: without them the whole night is lost.
 TRIES = 3
 
+#: The portal turns the server away.
+_REFUSED = (401, 403)
+
+#: Refusals in a row that end a try: one can be a page for members, two mean the server.
+REFUSALS_IN_A_ROW = 2
+
 _DAY_KEY = "discover_day"
-#: ``ingest_meta`` key prefix: this page was read once and is never read again.
+#: ``ingest_meta`` key prefix: this page was asked for once and is never asked for again.
+#: The value is the day, with ``_REFUSED_MARK`` behind it when the portal refused the page.
 _SEEN_PREFIX = "discover_seen:"
+_REFUSED_MARK = " refused"
 #: ``ingest_meta`` key prefix: the highest recipe number of a portal seen so far.
 _NEWEST_PREFIX = "discover_newest:"
 
@@ -179,13 +188,17 @@ def _known(conn: sqlite3.Connection, url: str) -> bool:
     )
 
 
-def _read_today(conn: sqlite3.Connection, day: str) -> int:
-    """Pages an earlier, interrupted try of *day* has read already."""
+def _pages(conn: sqlite3.Connection, mark: str) -> int:
     row = conn.execute(
         "SELECT COUNT(*) FROM ingest_meta WHERE key LIKE ? || '%' AND value = ?",
-        (_SEEN_PREFIX, day),
+        (_SEEN_PREFIX, mark),
     ).fetchone()
     return int(row[0])
+
+
+def _read_today(conn: sqlite3.Connection, day: str) -> int:
+    """Pages read by all tries of *day* so far."""
+    return _pages(conn, day)
 
 
 def _read_portal(
@@ -196,6 +209,9 @@ def _read_portal(
     Every page is written before the next request: a run stopped halfway keeps its finds and
     asks no page twice, and the database is never locked for the app while the network is slow.
     """
+    left = PAGES_PER_NIGHT - _read_today(conn, day) - _pages(conn, day + _REFUSED_MARK)
+    if left <= 0 and _read_today(conn, day) == 0:
+        raise PortalError("the portal refused every page today")
     newest = int(_meta(conn, _NEWEST_PREFIX + portal.name) or 0)
     robots = urllib.robotparser.RobotFileParser()
     # Unreadable rules mean no: nobody asked for this visit, unlike a link a person pasted.
@@ -216,7 +232,7 @@ def _read_portal(
         raise PortalError("the sitemap names no recipe")
     stored = 0
     failed: Exception | None = None
-    left = PAGES_PER_NIGHT - _read_today(conn, day)
+    refusals = 0
     for url in pick(addresses, newest, lambda url: _known(conn, url), day, left):
         net.sleep(delay)
         try:
@@ -225,13 +241,22 @@ def _read_portal(
         except Exception as exc:  # one page must not end the night
             conn.rollback()
             _log.warning("discover: %s: %s", url, exc)
+            if getattr(exc, "code", None) in _REFUSED:
+                failed = exc
+                refusals += 1
+                _set_meta(conn, _SEEN_PREFIX + recipe_id_for_url(url), day + _REFUSED_MARK)
+                conn.commit()
+                if refusals == REFUSALS_IN_A_ROW:
+                    break
+                continue
             if is_transient(exc):
                 failed = exc
                 continue
+        refusals = 0
         _set_meta(conn, _SEEN_PREFIX + recipe_id_for_url(url), day)
         conn.commit()
     if failed is not None and _read_today(conn, day) == 0:
-        raise PortalError(f"no recipe page answered, last: {failed!r}")
+        raise PortalError(f"no recipe page could be read, last: {failed!r}")
     _set_meta(conn, _NEWEST_PREFIX + portal.name, str(max([newest, *addresses])))
     conn.commit()
     return stored
@@ -279,11 +304,13 @@ def main() -> None:
         create_schema(conn)
         conn.commit()
         day = args.day.isoformat()
+        if _meta(conn, _DAY_KEY) == day:  # the app asks again after every start
+            print("Already searched today")
         found = discover(conn, day)
         read = _read_today(conn, day)
-    except (PortalError, OSError, ValueError) as exc:
-        # One line instead of a stack trace: /ops/status shows it. ValueError covers what
-        # fetch_bytes raises for a name that does not resolve or a sitemap that is too large.
+    except (PortalError, RecipeNotFoundError, OSError, ValueError) as exc:
+        # One line instead of a stack trace: /ops/status shows it. RecipeNotFoundError is a
+        # sitemap that is too large, ValueError a name that does not resolve.
         sys.exit(f"The search ended early: {exc!r}")
     finally:
         conn.close()
