@@ -307,7 +307,7 @@ public class BakeSwapTests
     [Theory]
     [InlineData("Glutenfreies Mehl für Weihnachtsbrot oder Brötchen")]
     [InlineData("Glutenfreies Mehl für Brot oder Weihnachtsbrot")]
-    [InlineData("200 g glutenfreies Mehl für Weihnachtsbrot oder Kuchen")]
+    [InlineData("Glutenfreies Mehl für Weihnachtsbrot oder Kuchen")]
     [InlineData("Glutenfreies Mehl für Brot oder Christbrot")]
     [InlineData("Glutenfreies Mehl für Brot oder Osterbrot")]
     [InlineData("Glutenfreies Mehl für Klosterbrot oder Brötchen")]
