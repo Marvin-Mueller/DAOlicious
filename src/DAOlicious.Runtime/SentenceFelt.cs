@@ -159,7 +159,7 @@ internal sealed class SentenceFelt
             var at = tokens.LengthAt(i - 1, words.No) == 2 ? i - 1 : i;
             if (at < i || tokens.Is(i, words.No))
             {
-                return (IsTwice(tokens, words, at) ? Negation.Twice : isDegree ? Negation.Degree : Negation.Complaint, at);
+                return (IsTwice(tokens, words, at) ? Negation.Twice : Reach(isDegree), at);
             }
 
             if (tokens.IsTaken(i) || !IsSmall(tokens, words, i))
@@ -172,6 +172,8 @@ internal sealed class SentenceFelt
 
         return (Negation.None, null);
     }
+
+    private static Negation Reach(bool isDegree) => isDegree ? Negation.Degree : Negation.Complaint;
 
     /// <summary>"Nie ohne Bauchweh", "kein Käse ohne Bauchweh", but not "nichts gegessen und ohne Bauchweh".</summary>
     private static bool IsTwice(SentenceTokens tokens, DiaryWords words, int without)
@@ -210,7 +212,7 @@ internal sealed class SentenceFelt
             if (tokens.Is(i, words.Or))
             {
                 var isDenied = Enumerable.Range(0, i).Any(n => tokens.Is(n, words.Neither) && tokens.InOneClause(n, i));
-                return !isDenied ? Negation.None : isDegree ? Negation.Degree : Negation.Complaint;
+                return isDenied ? Reach(isDegree) : Negation.None;
             }
 
             if (!IsSmall(tokens, words, i))
