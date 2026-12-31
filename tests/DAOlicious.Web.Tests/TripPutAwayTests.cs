@@ -65,11 +65,11 @@ public sealed partial class ShoppingEndpointsTests
         var read = await PostAsync(ReceiptCheck.PagePath, ReceiptCheck.PagePath, new() { ["_handler"] = "receipt-read", ["Text"] = "MIGROS\nMilch   1.40\nBrot   3.20\n" });
         Assert.Contains("2 Zeilen gelesen, 2 passen", WebUtility.HtmlDecode(await read.Content.ReadAsStringAsync()), StringComparison.Ordinal);
         var yesterday = DateOnly.FromDateTime(DateTime.UtcNow).AddDays(-1);
-        await SaveAsync("Milch", yesterday.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture));
-        await SaveAsync("Brot", "");
+        _ = await SaveAsync("Milch", yesterday.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture));
+        _ = await SaveAsync("Brot", "");
         Assert.DoesNotContain(_list.GetAll(), e => e.Done);
 
-        await SaveAsync("Brot", yesterday.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture));
+        _ = await SaveAsync("Brot", yesterday.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture));
 
         Assert.Equal(["Brot"], _list.GetAll().Where(e => e.Done).Select(e => e.Name));
         var habit = Assert.Single(Home.Habits.All(), h => h.Name == "Brot");
@@ -81,6 +81,6 @@ public sealed partial class ShoppingEndpointsTests
         Assert.DoesNotContain(Home.Habits.All(), h => h.Name == "Brot" && h.Bought.Count > 0);
     }
 
-    private Task SaveAsync(string name, string date) => PostAsync(ShoppingEndpoints.PagePath, ShoppingPriceEndpoints.Path,
+    private Task<HttpResponseMessage> SaveAsync(string name, string date) => PostAsync(ShoppingEndpoints.PagePath, ShoppingPriceEndpoints.Path,
         new() { ["name"] = name, ["price"] = "3.20", ["date"] = date, [ReceiptCheck.Marker] = "1" });
 }
