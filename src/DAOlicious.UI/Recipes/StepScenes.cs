@@ -179,12 +179,15 @@ public static partial class StepScenes
             return StepScene.Oven;
         }
 
-        if (turns || (onHeat != StepScene.None && PointsBack().IsMatch(folded)))
+        var goesOn = turns || (onHeat != StepScene.None && PointsBack().IsMatch(folded));
+        return (goesOn, onHeat, takesLong) switch
         {
-            return onHeat == StepScene.None || takesLong || (onHeat == StepScene.Pot && boilsInIt) ? StepScene.None : onHeat;
-        }
-
-        return onHeat == StepScene.Pan && !takesLong ? StepScene.None : StepScene.Oven;
+            (true, StepScene.None, _) or (true, _, true) => StepScene.None,
+            (true, StepScene.Pot, _) when boilsInIt => StepScene.None,
+            (true, _, _) => onHeat,
+            (false, StepScene.Pan, false) => StepScene.None,
+            _ => StepScene.Oven,
+        };
     }
 
     /// <summary>Whether the step does something away from the stove, whatever it carries along ("die restlichen Auberginen").</summary>
