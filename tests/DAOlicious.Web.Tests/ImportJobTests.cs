@@ -280,6 +280,54 @@ public sealed class ImportJobWorkerTests
         Assert.Equal(stopped ? [$"Import job {job.Id} (Recipe) stopped: the machine was short of memory"] : [], log.Warnings);
     }
 
+    [Theory]
+    [InlineData(null, false)]
+    [InlineData("abcdefghij", false)]
+    [InlineData(DAOlicious.Web.Household.HouseholdRegistry.DemoId, true)]
+    public async Task RunJob_OfTheDemoHousehold_StartsTheIngestWithoutTheModel(string? household, bool off)
+    {
+        var importer = new EnvironmentImporter();
+        var services = new ServiceCollection();
+        _ = services.AddScoped<IRecipeImporter>(_ => importer);
+        await using var provider = services.BuildServiceProvider();
+        var jobs = new ImportJobScheduler(TimeProvider.System, () => household);
+        using var worker = new ImportJobWorker(
+            jobs, provider.GetRequiredService<IServiceScopeFactory>(), NullLogger<ImportJobWorker>.Instance);
+
+        await worker.RunJobAsync(jobs.EnqueueVariant("r1", "a=b").Id, CancellationToken.None);
+
+        Assert.Equal(off, importer.WithoutModel);
+        Assert.False(ModelAccess.IsOff);
+    }
+
+    /// <summary>Looks at the process a job would start; starts none.</summary>
+    private sealed class EnvironmentImporter : IRecipeImporter
+    {
+        public bool? WithoutModel { get; private set; }
+
+        public Task<ImportOutcome> WriteVariantAsync(string recipeId, string swaps, string? onBase, CancellationToken ct)
+        {
+            var key = new Dictionary<string, string> { [ModelAccess.KeyName] = "test" };
+            WithoutModel = !PythonRecipeImporter.StartInfoFor("python", ".", [], key).Environment.ContainsKey(ModelAccess.KeyName);
+            return Task.FromResult(ImportOutcome.Failed("test"));
+        }
+
+        public Task<ImportOutcome> ImportAsync(string url, string? householdId, IProgress<ImportProgress>? progress, CancellationToken ct) =>
+            throw new NotSupportedException();
+
+        public Task<ImportOutcome> ReevaluateAsync(IProgress<ImportProgress>? progress, CancellationToken ct) => throw new NotSupportedException();
+
+        public Task<ImportOutcome> ExtractDraftAsync(string draftFolder, CancellationToken ct) => throw new NotSupportedException();
+
+        public Task<ImportOutcome> SaveDraftAsync(string draftFile, string? householdId, CancellationToken ct) => throw new NotSupportedException();
+
+        public Task<ImportOutcome> ImportProductAsync(string barcode, CancellationToken ct) => throw new NotSupportedException();
+
+        public Task<ImportOutcome> ReadMenuAsync(string draftFolder, CancellationToken ct) => throw new NotSupportedException();
+
+        public Task<ImportOutcome> RateMenuAsync(string draftFolder, CancellationToken ct) => throw new NotSupportedException();
+    }
+
     private sealed class WarningLog : ILogger<ImportJobWorker>
     {
         public List<string> Warnings { get; } = [];
