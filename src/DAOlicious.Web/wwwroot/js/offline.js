@@ -74,9 +74,10 @@
             li.append(a);
             return li;
         }));
+        // A copy of the page from before an update may lack the section and hide the list itself.
         list.hidden = recipes.length === 0;
-        const none = $('[data-offline-none]');
-        if (none) none.hidden = recipes.length > 0;
+        const section = $('[data-offline-stored]');
+        if (section) section.hidden = list.hidden;
     };
 
     // Shopping list: tick off now, send when possible ---------------------------------
