@@ -37,9 +37,6 @@ public sealed partial class ShoppingListStore(string filePath, Lock? gate = null
 
     private long _changes;
 
-    /// <summary>Clock for the end of a trip (<see cref="EndedTrip"/>).</summary>
-    public TimeProvider Clock { get; init; } = TimeProvider.System;
-
     /// <summary>Path of the JSON file.</summary>
     public string FilePath => _file.FilePath;
 

@@ -47,6 +47,9 @@ public sealed partial class ShoppingListStore
         }
     }
 
+    /// <summary>Clock for the end of a trip (<see cref="EndedTrip"/>).</summary>
+    public TimeProvider Clock { get; init; } = TimeProvider.System;
+
     /// <summary>The market of the trip that ended last, and when; null while a trip runs or when no time is known.</summary>
     public (string MarketId, DateTimeOffset At)? EndedTrip()
     {
