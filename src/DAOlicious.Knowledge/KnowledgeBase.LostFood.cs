@@ -14,7 +14,7 @@ public sealed partial class KnowledgeBase
     /// </summary>
     private IntoleranceProfile? WithLostFish(IntoleranceProfile? profile, string name, string line)
     {
-        if (profile is null || !profile.Contains.HasFlag(FoodTraits.Fish))
+        if (profile?.Contains.HasFlag(FoodTraits.Fish) != true)
         {
             return profile;
         }
