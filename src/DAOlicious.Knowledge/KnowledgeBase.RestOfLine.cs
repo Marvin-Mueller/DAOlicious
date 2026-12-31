@@ -74,6 +74,7 @@ public sealed partial class KnowledgeBase
                 || MeatStates.LeavesOpen(line, meat, [.. states.Select(s => s.At), .. inName], Named)
                 || IsOfAnotherAnimal(meat, histamine, line)
                 || IsBoughtKept(meat, histamine, line)
+                || IsWrappedInAKeptProduct(meat, line)
                 || IsLeftUnclear(meat, line);
         });
     }

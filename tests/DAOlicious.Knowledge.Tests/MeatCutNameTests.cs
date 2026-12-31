@@ -575,6 +575,110 @@ public sealed class MeatCutNameTests
     public void WordThatOnlyLooksLikeAnAnimal_IsNone(string raw) =>
         Assert.Equal(KnowledgeGap.None, Kb.GapOf("rumpsteak", raw));
 
+    /// <summary>"und" and "oder" join two descriptions of the cut here, so the animal behind them is not a second food.</summary>
+    [Theory]
+    [InlineData("ohne Knochen und Schwarte")]
+    [InlineData("ohne Haut und Knochen")]
+    [InlineData("ohne Schwarte und Fett")]
+    [InlineData("mit Knochen und Fettrand")]
+    [InlineData("mit oder ohne Knochen")]
+    [InlineData("frisch und mager")]
+    [InlineData("gewürfelt und entsehnt")]
+    [InlineData("in Scheiben oder Würfeln")]
+    [InlineData("am Stück oder in Scheiben")]
+    [InlineData("für Grill und Pfanne")]
+    [InlineData("vom Metzger oder Markt")]
+    [InlineData("aus Bio- und Weidehaltung")]
+    [InlineData("200 g und mehr")]
+    public void AnimalOrProductBehindTwoJoinedDescriptions_LeavesTheCutOpen(string words)
+    {
+        foreach (var animal in new[] { "vom Schwein", "vom Lamm", "Schwein" })
+        {
+            AssertOpen("hüftsteak", $"Hüftsteak, {words} {animal}");
+            AssertOpen("hüftsteak", $"Hüftsteak {words} {animal}");
+        }
+
+        foreach (var product in new[] { "vom Kasseler", "Kasseler" })
+        {
+            AssertOpen("schweinelende", $"Schweinelende, {words} {product}");
+            AssertOpen("schweinelende", $"Schweinelende {words} {product}");
+        }
+    }
+
+    private static void AssertOpen(string canonical, string raw)
+    {
+        Assert.True(Kb.GapOf(canonical, raw) == KnowledgeGap.Histamine, raw);
+        // In small letters "pfanne" passes for an adjective.
+        var small = raw.ToLower(System.Globalization.CultureInfo.InvariantCulture);
+        Assert.True(Kb.GapOf(canonical, small) == KnowledgeGap.Histamine, small);
+    }
+
+    /// <summary>The parser drops "in Speck gewickelt" behind a comma and in a bracket, so nothing else rates the bacon.</summary>
+    [Theory]
+    [InlineData("im Speckmantel")]
+    [InlineData("in Speck gewickelt")]
+    [InlineData("im Baconmantel")]
+    [InlineData("in Bacon")]
+    [InlineData("in Speckhülle")]
+    [InlineData("im Schinkenmantel")]
+    [InlineData("in Schinken")]
+    [InlineData("in dünne Scheiben Speck gewickelt")]
+    [InlineData("auf Speck")]
+    public void CutWrappedInBacon_StaysOpen(string words)
+    {
+        foreach (var (name, cut) in new[] { ("hüftsteak", "Hüftsteak"), ("schweinelende", "Schweinelende"), ("lammrücken", "Lammrücken") })
+        {
+            AssertOpen(name, $"{cut}, {words}");
+            AssertOpen(name, $"{cut} ({words})");
+        }
+    }
+
+    [Theory]
+    [InlineData("schweinelende", "schweinelende, ohne knochen wollwurzler")]
+    [InlineData("schweinelende", "schweinelende ohne schwarte wollwurzler")]
+    [InlineData("schweinelende", "Schweinelende, in Essig")]
+    [InlineData("hüftsteak", "Hüftsteak (in Buttermilch)")]
+    public void UnknownWordBehindANounInSmallLetters_AndASteepedCut_StayOpen(string canonical, string raw) => AssertOpen(canonical, raw);
+
+    [Theory]
+    [InlineData("rumpsteak", "Rumpsteak, 4 Scheiben Parma Schinken")]
+    [InlineData("schweinefilet", "Schweinefilet, 200 g Parma Schinken")]
+    [InlineData("rumpsteak", "Rumpsteak (angebraten in Fett vom Schwein)")]
+    [InlineData("rumpsteak", "Rumpsteak und 200 g mageres Lamm")]
+    [InlineData("rumpsteak", "Rumpsteak oder ein Stück Lamm")]
+    [InlineData("rumpsteak", "Rumpsteak, oder auch Lamm")]
+    [InlineData("schweinefilet", "Schweinefilet und dünne Scheiben Speck")]
+    [InlineData("hüftsteak", "Hüftsteak, in der Mitte halbiert")]
+    [InlineData("hüftsteak", "Hüftsteak, in Mehl gewendet")]
+    [InlineData("hüftsteak", "Hüftsteak, in Salz gewendet")]
+    [InlineData("schweinelende", "Schweinelende, ohne Haut und Knochen")]
+    [InlineData("schweinelende", "Schweinelende, kalt abgespült und trocken getupft")]
+    [InlineData("schweinelende", "Schweinelende (vorgeputzt)")]
+    public void FoodOfItsOwnOrHarmlessWords_LeaveNothingOpen(string canonical, string raw) =>
+        Assert.Equal(KnowledgeGap.None, Kb.GapOf(canonical, raw));
+
+    /// <summary>The offline ingest has no time limit of its own, so an odd line must not hang it.</summary>
+    [Theory]
+    [InlineData("feiner ")]
+    [InlineData("1 cm ")]
+    [InlineData("je ")]
+    [InlineData("etwa ")]
+    [InlineData("und feiner ")]
+    [InlineData("in feiner ")]
+    public async Task LongRunOfSmallWords_IsReadInTime(string word)
+    {
+        var words = string.Concat(Enumerable.Repeat(word, 60));
+        var read = Task.Run(
+            () =>
+            {
+                foreach (var cut in new[] { "Schweinefilet", "Rindersteak", "Hüftsteak" })
+                {
+                    Kb.GapOf(cut.ToLower(System.Globalization.CultureInfo.InvariantCulture), $"{cut}, mit {words}und am Kasseler");
+                }
+            });
+        await read.WaitAsync(TimeSpan.FromSeconds(30));
+    }
+
     [Theory]
     [InlineData("beef bacon", "Beef Bacon")]
     [InlineData("ribeye bacon", "Ribeye Bacon")]
