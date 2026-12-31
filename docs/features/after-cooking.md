@@ -24,11 +24,11 @@ whatever the app can work out it does by itself, names it afterwards and takes i
    amount, or used in another measure) are offered as chips under "Jetzt leer?"; not
    ticked, they stay and count as open from now on.
 6. **Everything is named and can be undone.** The recipe page shows for whom it was stored, what left
-   the pantry, which packs are open now and what went back on the shopping list, with "Rückgängig". The pantry page keeps a line
-   per dish with the same undo for six hours. Undo adds the amounts to what is there now, so
+   the pantry, which packs are open now and what went back on the shopping list, with "Rückgängig". Later the
+   household's [history](history.md) offers the same undo for 30 days, for a cooking that changed the pantry. Undo adds the amounts to what is there now, so
    something bought since stays (also when a later dish has used up the rest), takes the restock lines off again and removes the answers, unless
    somebody changed them since.
-7. **Once per cooking.** `cooked.json` (`CookedStore`) remembers a finished dish for six hours: a second
+7. **Once per cooking.** `cooked.json` (`CookedStore`) keeps a finished dish for its undo; for six hours a second
    tap or a second phone takes nothing out twice, but can still add the answer and what is "Jetzt leer". A tap that waited
    offline counts for the moment and the people it was tapped for, also when it arrives much later.
 8. **Every way forward counts.** A photo of the dish, keeping it as our version or asking for the next
@@ -57,7 +57,8 @@ whatever the app can work out it does by itself, names it afterwards and takes i
 10. **The rest is a normal batch.** It is planned as cooked in today's meal ([meal-prep.md](meal-prep.md)).
    A dish cooked without a plan is written into today first. Both it and a dish that was planned are marked
    `PlannedMeal.Cooked`, so nothing is bought or suggested to cook for the rest. Undo takes the mark off a
-   planned dish, and one that was only written in leaves the plan.
+   planned dish, and one that was only written in leaves the plan. Undoing the whole cooking, also from the
+   [history](history.md), takes the rest along; putting the cooking back asks again what is left.
 
 ## Rejected
 - **Asking where the rest should go:** the app knows the plan and who is at the table; changing it

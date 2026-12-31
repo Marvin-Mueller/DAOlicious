@@ -128,6 +128,9 @@ internal sealed class FakeRecipeImporter : IRecipeImporter
     /// <summary>Gets the total number of ImportAsync calls received.</summary>
     public int ImportCallCount { get; private set; }
 
+    /// <summary>What the ingest would store in the recipe DB.</summary>
+    public Action? OnImport { get; set; }
+
     /// <summary>Configures the outcome returned by the next ImportAsync call.</summary>
     public void SetupOutcome(ImportOutcome outcome) => _outcome = outcome;
 
@@ -136,6 +139,7 @@ internal sealed class FakeRecipeImporter : IRecipeImporter
         string url, string? householdId, IProgress<ImportProgress>? progress, CancellationToken ct)
     {
         ImportCallCount++;
+        OnImport?.Invoke();
         return Task.FromResult(_outcome);
     }
 

@@ -41,6 +41,7 @@ public sealed class DataExportTests : IDisposable
         File.WriteAllText(Path.Combine(_dir, RecipeExtrasStore.FileName), "{}");
         File.WriteAllText(Path.Combine(_dir, AccountStore.FileName), """{"secret":true}""");
         File.WriteAllText(Path.Combine(_dir, ShoppingShareStore.FileName), """{"token":"abc"}""");
+        File.WriteAllText(Path.Combine(_dir, History.HistoryStore.FileName), """[{"personId":"robin"}]""");
 
         var names = Entries(Export([]));
 
@@ -52,6 +53,7 @@ public sealed class DataExportTests : IDisposable
         Assert.Contains("export.json", names);
         Assert.DoesNotContain(AccountStore.FileName, names);
         Assert.DoesNotContain(ShoppingShareStore.FileName, names);
+        Assert.DoesNotContain(History.HistoryStore.FileName, names); // whose meals were added when
         Assert.DoesNotContain(names, n => n.EndsWith(".db", StringComparison.Ordinal));
     }
 

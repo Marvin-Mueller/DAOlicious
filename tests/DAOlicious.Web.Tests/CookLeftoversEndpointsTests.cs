@@ -82,6 +82,50 @@ public sealed partial class ShoppingEndpointsTests
     [Theory]
     [InlineData(true)]
     [InlineData(false)]
+    public async Task Left_CookingUndoneInTheHistory_TakesTheRestAlong_AndPuttingItBackAsksAgain(bool frozen)
+    {
+        if (!frozen)
+        {
+            _ = await ChooseRobinAsync();
+        }
+
+        AtHome("Kartoffeln", 1000);
+        _ = await FinishAsync((CookLeftovers.Field, "2"));
+        Assert.Equal((frozen ? 2 : 0, frozen ? 0 : 2), (FrozenPortions, MealPlans.GetAll().Count));
+        Assert.All(Assert.Single(Home.History.Recent(DateTimeOffset.UtcNow)).Changes, c => Assert.Contains("Kartoffeln", c.Key, StringComparison.OrdinalIgnoreCase));
+
+        _ = await UndoAsync(Newest.Id);
+        Assert.Equal((0, 0), (FrozenPortions, MealPlans.GetAll().Count));
+        Assert.Equal([new PantryAmount(1000, "g")], Assert.Single(Pantry.All()).Amounts);
+        Assert.DoesNotContain("today-left", await TextAsync("/"), StringComparison.Ordinal);
+
+        _ = await UndoAsync(Newest.Id, History.HistoryEndpoints.RedoPath);
+        Assert.Equal((0, 0), (FrozenPortions, MealPlans.GetAll().Count));
+        Assert.Contains("Kartoffelgratin: etwas übrig?", await TextAsync("/"), StringComparison.Ordinal);
+
+        await LeftLaterAsync(CookedId(), (CookLeftovers.Field, "2"));
+        Assert.Equal((frozen ? 2 : 0, frozen ? 0 : 2), (FrozenPortions, MealPlans.GetAll().Count));
+    }
+
+    [Fact]
+    public async Task Left_SaidForOneDish_KeepsAnotherUndoneOneToPutBack()
+    {
+        SetupMash();
+        AtHome("Kartoffeln", 2000);
+        _ = await PostAsync("/recipe/stampf", CookFinish.Path, new() { ["recipeId"] = "stampf" });
+        var mash = Newest.Id;
+        _ = await UndoAsync(mash);
+        _ = await FinishAsync();
+
+        await LeftLaterAsync(CookedId(), (CookLeftovers.Field, "2"));
+        _ = await UndoAsync(mash, History.HistoryEndpoints.RedoPath);
+
+        Assert.Equal(2, new CookedStore(new HouseholdFolder(_dir)).Recent(DateTimeOffset.UtcNow).Count);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
     public async Task Left_OfAPlannedDish_IsAskedOnceUnderIt_WhetherItLeadsTheCardOrNot(bool leads)
     {
         _ = await ChooseRobinAsync();

@@ -34,7 +34,7 @@ public static class CookLeftovers
         {
             var services = ctx.RequestServices;
             var household = services.CurrentHousehold();
-            household.Cooked.Update(form["id"].ToString(), time.GetUtcNow(), dish =>
+            _ = household.Cooked.Update(form["id"].ToString(), time.GetUtcNow(), dish =>
             {
                 TakeBack(household, dish, audiences.Today());
                 return dish with
