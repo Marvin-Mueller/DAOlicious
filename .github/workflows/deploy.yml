@@ -100,7 +100,7 @@ jobs:
           fi
 
       - if: steps.check.outputs.ready == 'true'
-        uses: superfly/flyctl-actions/setup-flyctl@master
+        uses: superfly/flyctl-actions/setup-flyctl@bbcd1a56a152a17ba6a0f72011ea586b7364cbaa # master, 2026-12-31
 
       - name: Create app (first time only)
         if: steps.check.outputs.ready == 'true'

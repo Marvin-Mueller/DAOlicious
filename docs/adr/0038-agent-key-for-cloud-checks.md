@@ -67,6 +67,11 @@ even read-only, until they have a demo household of their own.
 - Every new path for the agent is a decision in this ADR, not a quiet widening: the allowlist
   lives in one method (`AgentAccessMiddleware.IsOpenToAgent`) and a test pins it.
 
+## Amendment 2026-12-31: checks cost nothing
+- Jobs of the demo household start the ingest without the Claude key (`Import/ModelAccess`), so
+  no form there makes a paid call. Reading a photo, a written variant or a described print
+  design ends with the app's own "not possible" message; rating stays as it is.
+
 ## Rejected alternatives
 - **A passkey account for the agent**: a software authenticator in the container is a full
   member of the real household (all accounts are equal, ADR 0015), the opposite of what
