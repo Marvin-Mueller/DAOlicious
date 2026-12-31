@@ -175,11 +175,12 @@ public static partial class Pantry
     /// opened it and no later dish used it; otherwise the next dish that used it opened it, on its own day.
     /// A day somebody set stays, unless it is the day of this dish: the two look the same.
     /// A dish that was put back and found the pack opened by another one moved the day to its own: undone
-    /// once more, it hands back the day it found.
+    /// once more, it hands back the day it found, or the day of an earlier dish that was put back after it.
     /// Not covered: a row the dishes used up between them. When the earlier dish was undone and put back, the
     /// undo of the later one brings the rest back as a closed pack although the earlier dish counts.
     /// </summary>
-    /// <param name="since">What dishes finished after this one changed, in that order.</param>
+    /// <param name="since">What dishes finished after this one changed, in that order, and what the others
+    /// took from a pack they found opened on this dish's day.</param>
     public static IReadOnlyList<PantryItem> PutBack(
         IReadOnlyList<PantryItem> pantry, IReadOnlyList<PantryTake> takes, DateOnly cookedOn, IReadOnlyList<LaterTake>? since = null)
     {
@@ -197,7 +198,7 @@ public static partial class Pantry
                         { Before.Opened: null } when p.Opened == cookedOn && !later.Contains(p.Key) => null,
                         { Gone: true } => p.Opened ?? take.Before.Opened,
                         { Before.Opened: null } when p.Opened == cookedOn => NextOpened(p.Key) ?? p.Opened,
-                        { Before.Opened: { } found } when p.Opened == cookedOn => found,
+                        { Before.Opened: { } found } when p.Opened == cookedOn => NextOpened(p.Key) is { } next && next < found ? next : found,
                         _ => p.Opened,
                     },
                 }
@@ -208,7 +209,8 @@ public static partial class Pantry
 
         DateOnly? NextOpened(string key)
         {
-            return later[key].FirstOrDefault(l => l.Take.Before.Opened == cookedOn)?.CookedOn;
+            // The earliest of them, not the first that took: a dish that was put back took late.
+            return later[key].Where(l => l.Take.Before.Opened == cookedOn).Min(l => (DateOnly?)l.CookedOn);
         }
 
         DateOnly? OpenedBeforeItWent(PantryTake take)

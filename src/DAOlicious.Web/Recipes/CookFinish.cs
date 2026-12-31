@@ -189,7 +189,7 @@ public static class CookFinish
         // again meanwhile, shows its own day now, and the amounts the history moves leave that day alone: the pack
         // would look fresher than it is.
         var fresher = mine
-            .Where(r => OpenedOn(undone.Rows.FirstOrDefault(u => u.Store == r.Store && u.Key == r.Key)?.Before) == day
+            .Where(r => OpenedOn(undone.Rows.FirstOrDefault(u => u.Store == r.Store && u.Key == r.Key)?.Before) is not null
                 && OpenedOn(r.After) is { } shown && shown > day && household.Cooked.DaysOfOthers(dish, r.Key, dayOf).Contains(shown))
             .Select(r => r.Key)
             .ToHashSet(StringComparer.Ordinal);
