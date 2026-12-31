@@ -1,4 +1,4 @@
-import { test, expect, afterPost, expectClosesSmoothly, savePerson } from './fixtures';
+import { test, expect, afterPost, expectClosesSmoothly, savePerson, openExtra } from './fixtures';
 import { expectAccessibleInBothSchemes } from './axe';
 import type { Page } from '@playwright/test';
 
@@ -292,6 +292,7 @@ test('Set up, invite, sign out and sign in again with passkeys', async ({ page, 
   await expect(page.locator('#recipe-share')).toBeHidden();
   await expect(page).not.toHaveURL(/sent=/);
   await neighbour.goto(recipe);
+  await openExtra(neighbour, '.recipe__categories');
   await expect(neighbour.locator('.recipe-shared-from')).toBeVisible();
   await neighbour.goto('/profile');
   // Kim is the only account of the new household, so it cannot delete itself.

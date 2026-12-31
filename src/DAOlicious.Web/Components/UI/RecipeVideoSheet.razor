@@ -1,0 +1,35 @@
+@using DAOlicious.Web.Recipes
+
+@* "Video verlinken", opened from the more sheet; outside the folded list, a sheet inside a closed
+   fold does not show. *@
+@if (Count < RecipeVideo.MaxPerRecipe)
+{
+    <div id="@SheetId" popover class="sheet" role="dialog" aria-labelledby="@($"{SheetId}-title")">
+        <div class="sheet__head">
+            <h2 id="@($"{SheetId}-title")" class="sheet__title">@T["Recipe.Media.AddVideo"]</h2>
+            <button type="button" class="btn btn--quiet" popovertarget="@SheetId" popovertargetaction="hide">@T["Common.Cancel"]</button>
+        </div>
+        <form method="post" action="/recipes/video" data-enhance class="form">
+            <AntiforgeryToken />
+            <input type="hidden" name="recipeId" value="@RecipeId" />
+            <div class="field">
+                <label for="video-url" class="field__label">@T["Recipe.Media.VideoLink"]</label>
+                <input id="video-url" name="url" type="url" inputmode="url" class="input" required
+                       maxlength="@RecipeVideo.MaxUrlLength" placeholder="https://youtu.be/…" autocomplete="off" />
+                <p class="field__hint">@T["Recipe.Media.VideoLink.Hint"]</p>
+            </div>
+            <button type="submit" class="btn btn--primary btn--block">@T["Recipe.Media.AddVideo.Submit"]</button>
+        </form>
+    </div>
+}
+
+@code {
+    /// <summary>Id of the sheet, for the more sheet's row.</summary>
+    public const string SheetId = RecipeChrome.VideoSheet;
+
+    /// <summary>Id of the recipe.</summary>
+    [Parameter, EditorRequired] public string RecipeId { get; set; } = "";
+
+    /// <summary>Videos the recipe has.</summary>
+    [Parameter, EditorRequired] public int Count { get; set; }
+}

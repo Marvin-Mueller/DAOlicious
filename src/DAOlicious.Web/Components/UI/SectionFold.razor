@@ -6,7 +6,14 @@
 <section id="@Id" class="@($"section {Class}".TrimEnd())" aria-labelledby="@HeadingId" data-tour="@Tour">
     <details class="fold" data-keep-open="@KeepOpen" open="@Open">
         <summary class="fold__summary">
-            <h2 id="@HeadingId" class="section__title">@Title</h2>
+            @if (Sub)
+            {
+                <h3 id="@HeadingId" class="section__title">@Title</h3>
+            }
+            else
+            {
+                <h2 id="@HeadingId" class="section__title">@Title</h2>
+            }
             @if (Value is not null)
             {
                 <span class="fold__value">@Value</span>
@@ -32,6 +39,9 @@
 
     /// <summary>Name under which the open state is kept, unique on the page.</summary>
     [Parameter, EditorRequired] public string KeepOpen { get; set; } = "";
+
+    /// <summary>A row of a list that has its own heading ("Mehr zum Rezept").</summary>
+    [Parameter] public bool Sub { get; set; }
 
     /// <summary>Open from the start.</summary>
     [Parameter] public bool Open { get; set; }

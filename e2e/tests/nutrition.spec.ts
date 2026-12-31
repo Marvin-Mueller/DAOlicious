@@ -1,18 +1,18 @@
 import AxeBuilder from '@axe-core/playwright';
+import type { Page } from '@playwright/test';
 import { test, expect, expectNoHorizontalScroll } from './fixtures';
 
-// "Nährwerte" after the steps (ADR 0031): a fact label "Pro Portion" with the eight values,
+// "Nährwerte" (ADR 0031): the energy in the strip under the title opens a fact label "Pro Portion" with the eight values,
 // "vom Tag" and the note on what was counted. Recipes with too few counted lines name what is missing instead.
 // The demo DB is seeded with the demo food table.
 
-test('The nutrition label shows the values per serving after the steps', async ({ page }) => {
+const energy = (page: Page) => page.locator('.fact-strip [popovertarget="nutrition-sheet"]');
+
+test('The nutrition label opens from the energy under the title', async ({ page }) => {
   await page.goto('/recipe/yellow-kartoffelgratin');
-  const section = page.getByRole('region', { name: 'Nährwerte' });
-  // Folded: the heading with the energy per serving; a tap opens the label.
-  const summary = section.locator('.fold__summary');
-  await expect(summary).toContainText(/\d+ kcal/);
-  await expect(section.locator('.fact-label')).toBeHidden();
-  await summary.click();
+  const section = page.locator('#nutrition-sheet');
+  await expect(section).toBeHidden();
+  await energy(page).click();
   await expect(section.locator('.fact-label__title')).toHaveText('Pro Portion');
   const table = section.getByRole('table', { name: 'Nährwerte pro Person und Anteil am Tagesbedarf' });
   await expect(table).toBeVisible();
@@ -23,16 +23,20 @@ test('The nutrition label shows the values per serving after the steps', async (
   await expect(table.getByRole('row').nth(1)).toContainText(/\d+ kcal\s*\d+ %/);
   await expect(section.locator('.fact-label__foot')).toContainText('öffentlichen Tabellen');
 
-  // After the steps, as on paper: steps first, then the label.
-  const steps = await page.getByRole('heading', { name: 'Zubereitung' }).boundingBox();
-  const label = await section.boundingBox();
-  expect(label!.y).toBeGreaterThan(steps!.y);
   await expectNoHorizontalScroll(page);
+
+  // On paper the label stands after the steps, without a tap.
+  await page.keyboard.press('Escape');
+  await page.emulateMedia({ media: 'print' });
+  const paper = page.locator('.nutri .fact-label');
+  await expect(paper).toBeVisible();
+  const steps = await page.getByRole('heading', { name: 'Zubereitung' }).boundingBox();
+  expect((await paper.boundingBox())!.y).toBeGreaterThan(steps!.y);
 });
 
-test('Rough values already say so while folded', async ({ page }) => {
+test('Rough values already say so under the title', async ({ page }) => {
   await page.goto('/recipe/yellow-pasta-cremefraiche');
-  await expect(page.locator('.nutri .fold__value')).toHaveText(/^ca\. \d+ kcal$/);
+  await expect(energy(page)).toContainText(/ca\. \d+ kcal/);
 });
 
 test('A recipe with too few counted lines says what is missing', async ({ page, isMobile }) => {
@@ -42,11 +46,11 @@ test('A recipe with too few counted lines says what is missing', async ({ page, 
   // The demo shakshuka has a line the demo table does not know (coverage 0.6).
   await page.goto('/recipe/red-shakshuka');
   await expect(page.getByRole('heading', { name: 'Zutaten' })).toBeVisible();
-  const section = page.getByRole('region', { name: 'Nährwerte' });
-  await expect(section.locator('.fold__value')).toHaveText('zu wenig Angaben');
-  await section.locator('.fold__summary').click();
-  await expect(section.getByText(/^Menge oder Nährwerte fehlen bei: .+\.$/)).toBeVisible();
-  await expect(section.locator('.fact-label')).toHaveCount(0);
+  await expect(energy(page)).toHaveAccessibleName(/zu wenig Angaben/);
+  await energy(page).click();
+  const sheet = page.locator('#nutrition-sheet');
+  await expect(sheet.getByText(/^Menge oder Nährwerte fehlen bei: .+\.$/)).toBeVisible();
+  await expect(sheet.locator('.fact-label')).toHaveCount(0);
 });
 
 for (const scheme of ['light', 'dark'] as const) {
@@ -54,9 +58,9 @@ for (const scheme of ['light', 'dark'] as const) {
     test.skip(!isMobile, 'Phone only, like the a11y gate.');
     await page.emulateMedia({ colorScheme: scheme, reducedMotion: 'reduce' });
     await page.goto('/recipe/yellow-kartoffelgratin');
-    await page.locator('.nutri .fold__summary').click();
-    await expect(page.locator('.nutri__table')).toBeVisible();
-    const result = await new AxeBuilder({ page }).include('.nutri')
+    await energy(page).click();
+    await expect(page.locator('#nutrition-sheet .nutri__table')).toBeVisible();
+    const result = await new AxeBuilder({ page }).include('#nutrition-sheet')
       .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
     expect(result.violations.filter(v => v.impact === 'serious' || v.impact === 'critical').map(v => v.id)).toEqual([]);
   });

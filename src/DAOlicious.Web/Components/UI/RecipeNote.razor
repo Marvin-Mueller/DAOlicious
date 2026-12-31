@@ -1,19 +1,16 @@
 @using DAOlicious.Web.Recipes
 
-@* The household's own note on a recipe: shown as written, changed in a sheet. Without a note
+@* The household's own note on a recipe: a folded row that starts to say it, open as written, changed in a sheet. Without a note
    the section stays away; "Add a note" lives behind "⋯" (RecipeMoreSheet).
    Plain form post (works without JS); an empty note removes it. *@
 @if (!string.IsNullOrEmpty(Note))
 {
-    <section id="notiz" class="section recipe-note" aria-labelledby="note-heading">
-        <div class="recipe-note__head">
-            <h2 id="note-heading" class="section__title">@T["Recipe.Note"]</h2>
-            <button type="button" class="btn btn--quiet" popovertarget="note-sheet">
-                <Icon Name="pencil" />@T["Recipe.Note.Edit"]
-            </button>
-        </div>
+    <SectionFold Id="notiz" HeadingId="note-heading" Title="@T["Recipe.Note"]" Value="@Note" KeepOpen="note" Class="recipe-note" Sub>
         <p class="recipe-note__text">@Note</p>
-    </section>
+        <button type="button" class="btn btn--quiet" popovertarget="note-sheet">
+            <Icon Name="pencil" />@T["Recipe.Note.Edit"]
+        </button>
+    </SectionFold>
 }
 
 <form id="note-sheet" popover class="sheet" method="post" action="/recipes/note" data-enhance aria-labelledby="note-sheet-title">

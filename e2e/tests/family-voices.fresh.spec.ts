@@ -1,5 +1,5 @@
 import type { Locator, Page } from '@playwright/test';
-import { test, expect, expectNoHorizontalScroll } from './fixtures';
+import { test, expect, expectNoHorizontalScroll, openExtra } from './fixtures';
 
 type Mic = { askFor: number; streams: MediaStream[] };
 
@@ -69,6 +69,7 @@ async function removePerson(page: Page) {
 }
 
 async function removeRecording(page: Page, left = 0) {
+  await openExtra(page, '#voices');
   await page.getByRole('button', { name: 'Aufnahme bearbeiten' }).first().click();
   const edit = page.getByRole('dialog', { name: 'Aufnahme bearbeiten' });
   await edit.getByText('Aufnahme löschen').click();
@@ -173,6 +174,7 @@ test('Name and photo change later; a refused photo costs no unsaved recording', 
   await sheet.getByRole('button', { name: 'Abbrechen' }).click();
 
   const edit = page.getByRole('dialog', { name: 'Aufnahme bearbeiten' });
+  await openExtra(page, '#voices');
   await page.getByRole('button', { name: 'Aufnahme bearbeiten' }).click();
   await edit.getByLabel('Von wem ist das Rezept?').fill('Grossmutter');
   await edit.locator('input[name=photo]').setInputFiles({ name: 'bild.svg', mimeType: 'image/svg+xml', buffer: Buffer.from('<svg/>') });
@@ -186,6 +188,7 @@ test('Name and photo change later; a refused photo costs no unsaved recording', 
   await sheet.getByRole('button', { name: 'Abbrechen' }).click();
 
   // "Speichern" right after choosing waits for the small copy (js/app.js).
+  await openExtra(page, '#voices');
   await page.getByRole('button', { name: 'Aufnahme bearbeiten' }).click();
   await edit.locator('input[name=photo]').setInputFiles({ name: 'foto.png', mimeType: 'image/png', buffer: png });
   await edit.getByRole('button', { name: 'Speichern' }).click();
