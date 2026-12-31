@@ -7,6 +7,7 @@
     const finishMs = 1100; // the verdict is seen before the recipe takes the page
     const foodMs = 70; // from one food to the next while the check runs over them
     const checkMs = 900; // all foods together, however many
+    const arriveMs = 900; // foods that came with the end are seen before the check runs over them
     const path = '/import/activity';
     const closingMs = 350; // the message grows out once the ring has closed
     let timer;
@@ -68,9 +69,22 @@
         }
     };
 
+    // Read and rated between two questions: the foods come first, so that there is something to check.
+    const catchUp = async page => {
+        if (page.querySelector('[data-line]')) return;
+        const answer = await get(`${path}/${page.dataset.formingJob}/forming`);
+        const known = answer?.ok && new DOMParser().parseFromString(await answer.text(), 'text/html').querySelector('.forming');
+        if (!known?.querySelector('[data-line]')) return;
+        page.querySelector('.forming')?.replaceWith(known);
+        if (!still()) await sleep(arriveMs);
+    };
+
     // The ring around the photo closes and the verdict lights up: the moment it is there.
     const finish = async (page, verdict) => {
-        if (verdict) await check(page, verdict.foods);
+        if (verdict) {
+            await catchUp(page);
+            await check(page, verdict.foods);
+        }
         const light = page.querySelector('[data-forming-verdict]');
         if (verdict && light) {
             light.classList.remove('forming__fact--checking');

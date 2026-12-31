@@ -143,7 +143,7 @@ public sealed record ImportActivity(ImportActivityState State, ImportJob? Job)
     }
 }
 
-/// <summary>The two questions the pages ask while an import runs.</summary>
+/// <summary>The questions the pages ask while an import runs.</summary>
 public static class ImportActivityEndpoints
 {
     /// <summary>Maps the routes.</summary>
@@ -160,6 +160,14 @@ public static class ImportActivityEndpoints
             ctx.Response.Headers.CacheControl = "no-store";
             return jobs.Find(id) is { } job && job.IsFor(ctx.RequestServices.CurrentHousehold().Id)
                 ? TypedResults.Json(ImportActivity.StageOf(job) with { Verdict = VerdictOf(job, recipes, audiences.Resolve(ctx), t) })
+                : TypedResults.NotFound();
+        });
+        // What was read, for a page that missed it because the job ended first; its own page leads on to the recipe by then.
+        _ = app.MapGet(ImportActivity.Path + "/{id:guid}/forming", static Results<RazorComponentResult<RecipeForming>, NotFound> (Guid id, HttpContext ctx, IImportJobScheduler jobs, Texts t) =>
+        {
+            ctx.Response.Headers.CacheControl = "no-store";
+            return jobs.Find(id) is { Sketch: { } sketch } job && job.IsFor(ctx.RequestServices.CurrentHousehold().Id)
+                ? new RazorComponentResult<RecipeForming>(new { Sketch = sketch, Fallback = t["Import.Title"], State = t["Import.Activity.Adding"] })
                 : TypedResults.NotFound();
         });
         return app;

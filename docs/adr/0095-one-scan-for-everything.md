@@ -70,17 +70,16 @@ there. So one tap leads to a page with all three, the camera already running.
 12. **A QR code with a link is a pasted link** (item 7), except that its page is only read once the
    person adds it: a code only has to pass through the picture, and a link that works once must not
    be used up by that.
-
-10. **Rating is shown on the foods, and nothing passes for safe before it is done.** Reading and
+13. **Rating is shown on the foods, and nothing passes for safe before it is done.** Reading and
    rating are two waits. After the first the foods and steps are there, but the verdict's place stays
    grey until the second has ended, and the recipe page (cook, plan, shopping list) opens only then.
    The result arrives as a whole; the page lets it run over the foods: each flagged one gets its mark,
    a substitute takes the place of its original, the verdict lights up last. If a flag finds no line
    on the page, no food is marked, because the others would look safe.
-11. **The other languages follow afterwards.** The recipe is complete once it is rated, so the import
+14. **The other languages follow afterwards.** The recipe is complete once it is rated, so the import
    ends there (`--translate-later`) and a job of its own translates (`ImportJobKind.Translate`). It
    gives way to everything a person waits for and goes on behind it.
-12. **A reading that is certain is stored without the check page** and can be taken back where the
+15. **A reading that is certain is stored without the check page** and can be taken back where the
    recipe opens. A misread or missing line can hide an allergen, so certain is strict
    (`draft_trust.py`): a text is compared with its source word by word, a photo is read twice and both
    readings must agree, a food only a step names is asked about (`step_foods.py`: also those of
@@ -90,9 +89,14 @@ there. So one tap leads to a page with all three, the camera already running.
    may have already. Otherwise the check page shows only the lines in doubt and those the draft may
    have missed, with the rest one tap away; when more than single lines is unclear (`whole_unclear`:
    cut off, handwritten, servings that differ), it shows everything and names the lines in doubt.
-   Known gaps: a general word is explained by any food of its kind ("Käse" by Parmesan or
-   Frischkäse, "Fisch" by Fischsauce, "Mandeln" by Mandelmus), though a second one may be meant,
-   and a plain "Teig", "Dressing" or "Vinaigrette" is not asked about.
+   A food of the list explains a word of a step only if it warns of everything that word holds
+   (`carried_traits.py`, read from the knowledge data): "Heilbutt" sounds like "Butter" but says nothing
+   of its milk. An oil, juice, paste, sauce or the like never explains the food it is made of.
+   Known gaps, left on purpose: a general word is explained by any food of its kind ("Käse" by Parmesan
+   or Frischkäse, "Nudeln" by rice noodles, "Nüsse" by peanuts or walnuts), though a second one may be
+   meant; a dough is explained by any flour; a food that holds an allergen in some products only counts as warning of it;
+   what the knowledge data does not know holds nothing here; and a plain "Teig", "Dressing" or
+   "Vinaigrette" is not asked about.
 
 ## Consequences
 - The photo stays a day in the scan folder, for the correction. `DraftCleanup` then deletes it, at

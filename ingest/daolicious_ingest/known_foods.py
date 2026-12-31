@@ -72,13 +72,13 @@ def _is_listed(word: str, listed: frozenset[str]) -> bool:
 @cache
 def _names() -> tuple[frozenset[str], re.Pattern[str], re.Pattern[str], re.Pattern[str]]:
     """Listed foods of one word and of several, words that carry a trait, words that hide them."""
-    listed = {normalize(row["canonicalName"]) for row in _read("lactose.json")}
-    listed |= {normalize(row["fromCanonical"]) for row in _read("substitutions.json")}
-    groups = _read("allergen-free.json")["groups"]
+    listed = {normalize(row["canonicalName"]) for row in read_data("lactose.json")}
+    listed |= {normalize(row["fromCanonical"]) for row in read_data("substitutions.json")}
+    groups = read_data("allergen-free.json")["groups"]
     listed |= {normalize(food) for group in groups for food in group["foods"]}
     carrying: set[str] = set()
     neutral: set[str] = set()
-    for entry in _read("traits.json")["entries"]:
+    for entry in read_data("traits.json")["entries"]:
         match = entry["match"]
         if match == _ONLY_BEFORE_A_CUT or entry.get("coating"):
             continue
@@ -96,7 +96,7 @@ def _any_of(patterns: Iterable[str]) -> re.Pattern[str]:
     return re.compile("|".join(sorted(patterns, key=lambda p: (-len(p), p))))
 
 
-def _read(name: str) -> Any:  # noqa: ANN401 -- a list or an object, by file
+def read_data(name: str) -> Any:  # noqa: ANN401 -- a list or an object, by file
     text = (DATA_DIR / name).read_text(encoding="utf-8")
     for left_out in (_COMMENT_RE, _LAST_COMMA_RE):
         text = left_out.sub(lambda m: m[1] or "", text)
