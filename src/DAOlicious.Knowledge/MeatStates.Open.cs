@@ -41,7 +41,7 @@ internal static partial class MeatStates
             .Select(p => new Part(p.At, p.Text, [.. Word().Matches(p.Text).Select(w => new Token(p.At + w.Index, w.Value, NamedIn(p.At, p.Text, w.Value)))]))
             .ToList();
         return parts.Index().Any(part => part.Item.Words.Index().Any(word =>
-            (KeptStem().IsMatch(word.Item.Text) || (word.Index > 0 && DayBefore().IsMatch($"{part.Item.Words[word.Index - 1].Text} {word.Item.Text}")))
+            (KeptStem().IsMatch(word.Item.Text) || (word.Index > 0 && KeptInTwoWords().IsMatch($"{part.Item.Words[word.Index - 1].Text} {word.Item.Text}")))
             && !read.Any(r => r.Start.Value <= word.Item.At && word.Item.At < r.End.Value)
             && !Negated().IsMatch(line[part.Item.At..word.Item.At])
             && !LeftoversOfThisDish().IsMatch(line[word.Item.At..])
@@ -218,9 +218,9 @@ internal static partial class MeatStates
     /// <summary>"abgetrocknet" and "ungeräuchert" say the opposite.</summary>
     [GeneratedRegex("""
         ^(?!un|abgetrocknet)(?:.*(?:gereift|reifung|reife(?:zeit|dauer|grad|schrank|kammer|keller)|abgeh(?:a|ä)ng|matured|gelagert|lagerung
-        |ger(?:ä|ae)uchert|(?<!b)rauch|r(?:ä|ae)ucher|smoked|geselcht|gesurt|cured|corned|mariniert|marinade|gebeizt|fermentiert|getrocknet|gedörrt
-        |p(?:ö|oe)kel|(?:ü|ue)brig(?:ge|(?!\p{L}))|(?:ü|ue)berbleib|dryag|aufgewärmt|vorgekocht|vorgegart|vortag|vorabend|gestern|gestrig|fertig-?(?:gericht|produkt)
-        |eingelegt|einmach|eingemacht|eingekocht|einweck|eingeweckt|weckgl|haltbar|büchse|konserv|(?<!\p{L})(?:(?:trocken|dörr|selch|sur)(?:fleisch|-\p{L})|dose|ag(?:e|ed|er|ing)(?!\p{L}))|dosen?$).*
+        |ger(?:ä|ae)uchert|ger(?:ä|ae)ucht(?!\p{L})|(?<!b)rauch|r(?:ä|ae)ucher|smoked|selcht|gesurt|cured|corned|mariniert|marinade|gebeizt|fermentiert|(?:ver|ge)goren|ges(?:ä|ae)uert|ges(?:ü|ue)lzt|ein(?:ge|zu)?salzen|(?:trocken|stark)-?gesalzen|gealtert|geh(?:a|ä)ng(?:en|t)|abgelegen|[ck]onfiert|sterilisiert|nitriert|umger(?:ö|oe)tet|getrocknet|gedörrt
+        |p(?:ö|oe)c?kel|(?:ü|ue)brig(?:ge|(?!\p{L}))|(?:ü|ue)berbleib|dryag|aufgewärmt|vorgekocht|vorgegart|vortag|vorabend|gestern|gestrig|fertig-?(?:gericht|produkt)
+        |eingelegt|einmach|eingemacht|eingekocht|einweck|eingeweckt|eingedost|weckgl|haltbar|büchse|konserv|(?<!\p{L})(?:(?:trocken|dörr|selch|sur)(?:fleisch|-\p{L})|dose|ag(?:e|ed|er|ing)(?!\p{L}))|dosen?$).*
         |reife?[mnrs]?|.*(?<!st|g)reife|.*beizen?|(?!wein|wasser|trink|schnaps|bier|sekt|saft|likör).*gl(?:as|äsern?)|gl(?:as|äser)-.+|(?:salz-?|pökel-?)?lake|(?:.*(?:-|fleisch|braten|über))?reste?n?)$
         """, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.IgnorePatternWhitespace)]
     private static partial Regex KeptStem();
@@ -243,9 +243,9 @@ internal static partial class MeatStates
     [GeneratedRegex("speck|schinken|w(?:u|ü)rst|salami|bacon", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex OwnFood();
 
-    /// <summary>"am Tag davor gekocht", "tags zuvor gekocht".</summary>
-    [GeneratedRegex(@"^tage?s? (?:davor|zuvor|vorher)$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
-    private static partial Regex DayBefore();
+    /// <summary>"am Tag davor gekocht", "tags zuvor gekocht", "trocken gesalzen".</summary>
+    [GeneratedRegex(@"^(?:tage?s? (?:davor|zuvor|vorher)|(?:trocken|stark) gesalzen(?:e[mnrs]?)?)$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex KeptInTwoWords();
 
     /// <summary>Not "luftgetrocknet".</summary>
     [GeneratedRegex("^getrocknet", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
@@ -254,7 +254,7 @@ internal static partial class MeatStates
     [GeneratedRegex("gewaschen|gespült|gebraust|tupf|papier|krepp|küchenrolle|tuch", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex WipedDry();
 
-    [GeneratedRegex(@"abgeh(?:a|ä)ng|(?<!\p{L})(?:dry)?ag(?:e|ed|er|ing)(?!\p{L})|matured", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    [GeneratedRegex(@"geh(?:a|ä)ng|gealtert|abgelegen|(?<!\p{L})(?:dry)?ag(?:e|ed|er|ing)(?!\p{L})|matured", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex OnlyMeatStem();
 
     [GeneratedRegex("dose|büchse|konserv|gl(?:as|äser)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
@@ -286,7 +286,7 @@ internal static partial class MeatStates
     [GeneratedRegex("^(?:mit|und|oder|sowie|plus|bzw|[+/&])$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex FoodJoiner();
 
-    [GeneratedRegex("(?:t|hangen|reif)e[mnrs]?$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    [GeneratedRegex("(?:t|hangen|legen|goren|salzen|reif)e[mnrs]?$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex Inflected();
 
     [GeneratedRegex("""

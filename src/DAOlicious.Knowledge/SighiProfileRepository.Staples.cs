@@ -177,7 +177,8 @@ public sealed partial class SighiProfileRepository
         }
 
         var word = Normalize(name).Split(' ')[^1].Replace("-", string.Empty, StringComparison.Ordinal);
-        return !HistamineAliases.ContainsKey(word)
+        // These names have an entry of their own ("Schweinenacken", "Schweinskotelett"), also in the plural.
+        return !HistamineAliases.ContainsKey(word) && !HistamineAliases.ContainsKey(word.TrimEnd('s'))
             && MeatStems.Any(s => !GameKeys.Contains(s.Value, StringComparer.Ordinal) && word.StartsWith(s.Key, StringComparison.Ordinal) && CutsAlsoSoldKept.Contains(word[s.Key.Length..], StringComparer.Ordinal));
     }
 

@@ -84,14 +84,14 @@ public sealed partial class KnowledgeBase
     [GeneratedRegex(@"(?<=[\p{L}\d])[\u2010\u2011\u2013\u2014\u2212](?=\p{L})", RegexOptions.CultureInvariant)]
     private static partial Regex TypographicHyphen();
 
-    /// <summary>The meats of a name that also says what they come with ("rindersteak mit knochen", "rinderragout und reis"). "Dosen-Rinderragout" arrives as "-rinderragout".</summary>
+    /// <summary>The meats of a name that also says what they come with ("rindersteak mit knochen", "rinderragout und reis", "schweinelende – aus der dose"). "Dosen-Rinderragout" arrives as "-rinderragout".</summary>
     private IEnumerable<string> RatedMeatsIn(string canonicalName) =>
         WhatTheMeatComesWith().Split(LeftOut().Replace(canonicalName.TrimStart('-'), string.Empty)).Where(IsRatedMeat).DefaultIfEmpty(canonicalName).Where(IsRatedMeat);
 
     [GeneratedRegex(@"\s+ohne\s.*$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex LeftOut();
 
-    [GeneratedRegex(@"\s+(?:mit|und|oder|sowie|samt|nebst|plus|in|im)\s+|\s*[+&/]\s*", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    [GeneratedRegex(@"\s+(?:mit|und|oder|sowie|samt|nebst|plus|in|im)\s+|\s*[+&/]\s*|\s+[–—-](?:\s+|$)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex WhatTheMeatComesWith();
 
     private bool IsRatedMeat(string canonicalName) =>

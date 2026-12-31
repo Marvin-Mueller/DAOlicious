@@ -323,10 +323,77 @@ public sealed class MeatCutNameTests
     public void CutThatIsAlsoSoldAsSomethingElse_StaysOpenForAnUnknownWord(string canonical, string raw) =>
         Assert.Equal(KnowledgeGap.Histamine, Kb.GapOf(canonical, raw));
 
+    /// <summary>A word for keeping meat has the same form as "gewürfelt", so none of them may pass as harmless.</summary>
+    [Theory]
+    [InlineData("gealtert")]
+    [InlineData("trocken gealtert")]
+    [InlineData("gehangen")]
+    [InlineData("gut gehangen")]
+    [InlineData("gehängt")]
+    [InlineData("abgelegen")]
+    [InlineData("gut abgelegen")]
+    [InlineData("gepöckelt")]
+    [InlineData("leicht gepöckelt")]
+    [InlineData("eingesalzen")]
+    [InlineData("trocken gesalzen")]
+    [InlineData("trockengesalzen")]
+    [InlineData("stark gesalzen")]
+    [InlineData("vergoren")]
+    [InlineData("gegoren")]
+    [InlineData("gesäuert")]
+    [InlineData("eingesäuert")]
+    [InlineData("gesülzt")]
+    [InlineData("eingedost")]
+    [InlineData("geräucht")]
+    [InlineData("konfiert")]
+    [InlineData("sterilisiert")]
+    [InlineData("nitriert")]
+    [InlineData("umgerötet")]
+    public void WordForKeeping_LeavesEveryCutOpen(string state)
+    {
+        Assert.Equal(KnowledgeGap.Histamine, Kb.GapOf("schweinelende", $"Schweinelende ({state})"));
+        Assert.Equal(KnowledgeGap.Histamine, Kb.GapOf("hüftsteak", $"Hüftsteak, {state}"));
+        Assert.Equal(KnowledgeGap.Histamine, Kb.GapOf("rindersteak", $"Rindersteak, {state}"));
+    }
+
+    /// <summary>"zum" excuses the purpose, not what the cut is said to be behind it.</summary>
+    [Theory]
+    [InlineData("schweinerücken", "Schweinerücken (zum Kochen Kasseler)")]
+    [InlineData("schweinelende", "Schweinelende, zum Braten Kasseler")]
+    [InlineData("schweinelende", "schweinelende (zum kurzbraten kasseler)")]
+    [InlineData("schweinelende", "Schweinelende (zum Räuchern Kasseler)")]
+    [InlineData("hüftsteak", "Hüftsteak (zum Grillen Schwein)")]
+    [InlineData("hüftsteak", "Hüftsteak, zum Grillen Schwein")]
+    [InlineData("hüftsteak", "Hüftsteak, zum Braten oder Grillen Schwein")]
+    [InlineData("schweinelende", "Schweinelende (Salz, Kasseler)")]
+    [InlineData("schweinelende", "Schweinelende, mehrwöchig")]
+    [InlineData("schweinekotelett", "Schweinekotelett (Wollwurzler)")]
+    [InlineData("schweinefilet", "Schweinefilet (Schweinssurbraten)")]
+    public void ProductBehindHarmlessWords_LeavesTheCutOpen(string canonical, string raw) =>
+        Assert.Equal(KnowledgeGap.Histamine, Kb.GapOf(canonical, raw));
+
+    [Theory]
+    [InlineData("schweinelende")]
+    [InlineData("rinderschulter")]
+    [InlineData("lammrücken")]
+    [InlineData("kalbskotelett")]
+    [InlineData("rindersteak")]
+    [InlineData("hüftsteak")]
+    public void CanOrJarBehindADash_CountsAsKeptMeat(string cut)
+    {
+        foreach (var pack in new[] { "– aus der dose", "— aus dem glas", "- im glas" })
+        {
+            Assert.Equal(ToleranceClass.Avoid, Kb.LookupProfile($"{cut} {pack}", $"{cut} {pack}")?.Histamine.Class);
+        }
+    }
+
     [Theory]
     [InlineData("rindersteak", "Rindersteak (Wollwurzler)")]
     [InlineData("rumpsteak", "Rumpsteak, Wollwurzler")]
     [InlineData("rehrücken", "Rehrücken (Wollwurzler)")]
+    [InlineData("schweinskotelett", "Schweinskotelett (Wollwurzler)")]
+    [InlineData("schweinskoteletts", "Schweinskoteletts (Wollwurzler)")]
+    [InlineData("schweinenacken", "Schweinenacken (Wollwurzler)")]
     [InlineData("schweinelende", "Schweinelende (vom Metzger, küchenfertig)")]
     [InlineData("schweinelende", "Schweinelende, in 2 cm große Würfel geschnitten")]
     [InlineData("schweinelende", "schweinelende (ohne knochen, ohne schwarte)")]
@@ -334,6 +401,15 @@ public sealed class MeatCutNameTests
     [InlineData("hüftsteak", "Hüftsteak (Black Angus)")]
     [InlineData("hüftsteak", "Hüftsteak, bei Zimmertemperatur")]
     [InlineData("hüftsteak", "Hüftsteak, trocken getupft")]
+    [InlineData("hüftsteak", "Hüftsteak, scharf angebraten")]
+    [InlineData("hüftsteak", "Hüftsteak, medium")]
+    [InlineData("hüftsteak", "Hüftsteak, ersatzweise Filet")]
+    [InlineData("hüftsteak", "Hüftsteak, 30 Minuten vorher aus dem Kühlschrank nehmen")]
+    [InlineData("hüftsteak", "Hüftsteak, zum Braten oder Grillen")]
+    [InlineData("schweinelende", "Schweinelende (zum langsamen Schmoren)")]
+    [InlineData("schweinelende", "Schweinelende (Salz, Pfeffer)")]
+    [InlineData("schweinelende", "Schweinelende (Mittelstück)")]
+    [InlineData("schweinelende", "Schweinelende, pariert und gesalzen")]
     [InlineData("hüftsteak", "Hüftsteak (quer zur Faser geschnitten)")]
     [InlineData("rinderschulter", "Rinderschulter (zum Sauerbraten)")]
     [InlineData("rinderschulter", "Rinderschulter (Pastrami-Gewürz)")]

@@ -111,7 +111,7 @@ internal static partial class MeatStates
             _ => state,
         };
 
-    [GeneratedRegex(@"[,;()\[\]]|\s[–-]\s", RegexOptions.CultureInvariant)]
+    [GeneratedRegex(@"[,;()\[\]]|\s[–—-]\s", RegexOptions.CultureInvariant)]
     private static partial Regex Separator();
 
     /// <summary>Only without an ending: "gereifter" opens the name of another food.</summary>
