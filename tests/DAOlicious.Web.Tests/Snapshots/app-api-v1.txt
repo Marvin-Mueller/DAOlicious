@@ -354,6 +354,7 @@ PersonProfile
 
 PlannedMeal
   audienceKey: string
+  cooked: bool
   cookedIn: string?
   day: date
   freezerDone: bool

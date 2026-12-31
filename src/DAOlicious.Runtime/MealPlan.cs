@@ -43,6 +43,10 @@ public enum MealSlot
 /// The freezer step of this meal happened: its <paramref name="FreezerPortions"/> went into the
 /// freezer, or the portions of a <paramref name="FromFreezer"/> meal were taken out.
 /// </param>
+/// <param name="Cooked">
+/// Written into the plan after it was cooked, so a later meal can eat what was left of it
+/// (docs/features/after-cooking.md): nothing is bought for it any more.
+/// </param>
 public sealed record PlannedMeal(
     string Id,
     DateOnly Day,
@@ -54,7 +58,8 @@ public sealed record PlannedMeal(
     string? CookedIn = null,
     int FreezerPortions = 0,
     bool FromFreezer = false,
-    bool FreezerDone = false);
+    bool FreezerDone = false,
+    bool Cooked = false);
 
 /// <summary>A recipe of the plan together with the people it is cooked for.</summary>
 /// <param name="Recipe">The stored recipe.</param>
@@ -178,7 +183,7 @@ public static class MealPlan
         {
             (not null, _) => new PlanMove(PlanMoveResult.Moved, merged, moving),
             (null, true) => new PlanMove(PlanMoveResult.Full, entries, moving),
-            _ => new PlanMove(PlanMoveResult.Moved, [.. entries.Select(e => e.Id == moving.Id ? e with { Day = day, Meal = meal } : e)], moving),
+            _ => new PlanMove(PlanMoveResult.Moved, [.. entries.Select(e => e.Id == moving.Id ? e with { Day = day, Meal = meal, Cooked = e.Cooked && day == e.Day } : e)], moving),
         };
     }
 

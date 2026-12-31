@@ -1,0 +1,106 @@
+using System.Net;
+using DAOlicious.Data;
+using DAOlicious.Web.Planning;
+using DAOlicious.Web.Recipes;
+
+namespace DAOlicious.Web.Tests;
+
+/// <summary>What was left of a dish: said when finishing or later on the today card, the app finds the place.</summary>
+public sealed partial class ShoppingEndpointsTests
+{
+    private MealPlanStore MealPlans => new(new Household.HouseholdFolder(_dir));
+
+    private int FrozenPortions => Freezer.PortionsOf(Pantry.All(), "gratin");
+
+    private Task<HttpResponseMessage> ChooseRobinAsync() => _client.GetAsync(new Uri($"/profile/choose?id={_robin.Id}", UriKind.Relative));
+
+    private async Task LeftLaterAsync(string id, params (string Name, string Value)[] fields)
+    {
+        using var resp = await _client.PostFormAsync("/recipe/gratin", CookLeftovers.Path,
+            [new("id", id), .. fields.Select(f => KeyValuePair.Create(f.Name, f.Value))]);
+        Assert.Equal((HttpStatusCode.Redirect, "/"), (resp.StatusCode, resp.Headers.Location!.OriginalString));
+    }
+
+    [Fact]
+    public async Task Left_IsPlannedForTheNextDay_BoughtOnlyOnce_AndUndone()
+    {
+        _ = await ChooseRobinAsync();
+        Assert.Contains("Portionen übrig?", await TextAsync(CookPath), StringComparison.Ordinal);
+
+        var next = await FinishAsync((CookLeftovers.Field, "2"));
+
+        var plan = MealPlans.GetAll();
+        Assert.Equal(2, plan.Count);
+        var (cooked, eaten) = (plan.Single(m => m.Cooked), plan.Single(m => m.CookedIn is not null));
+        Assert.Equal((cooked.Id, cooked.Day.AddDays(1), MealSlot.Lunch), (eaten.CookedIn, eaten.Day, eaten.Meal));
+        Assert.Contains("2 Portionen für", await TextAsync(next), StringComparison.Ordinal);
+        Assert.DoesNotContain("Portionen übrig?", await TextAsync(CookPath), StringComparison.Ordinal);
+
+        using var undo = await PostAsync("/recipe/gratin", CookFinish.UndoPath, new() { ["id"] = next.Split('=')[^1] });
+        Assert.Empty(MealPlans.GetAll());
+    }
+
+    [Fact]
+    public async Task Left_WithHistamineAtTheTable_GoesIntoTheFreezer_AndSaysWhy()
+    {
+        var next = await FinishAsync((CookLeftovers.Field, "2"));
+
+        Assert.Equal(2, FrozenPortions);
+        Assert.Empty(MealPlans.GetAll());
+        Assert.Contains("2 Portionen einfrieren", await TextAsync(next), StringComparison.Ordinal);
+        Assert.Contains("Im Kühlschrank bildet sich Histamin.", await TextAsync("/"), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Left_SaidLater_CanBeFrozenInstead_AndTakenBack()
+    {
+        _ = await ChooseRobinAsync();
+        Assert.Equal("/recipe/gratin", await FinishAsync());
+        Assert.Contains("Etwas übrig von Kartoffelgratin?", await TextAsync("/"), StringComparison.Ordinal);
+        var id = Assert.Single(new CookedStore(new Household.HouseholdFolder(_dir)).Recent(DateTimeOffset.UtcNow)).Id;
+
+        await LeftLaterAsync(id, (CookLeftovers.Field, "3"));
+        Assert.Equal(2, MealPlans.GetAll().Count);
+
+        await LeftLaterAsync(id, (CookLeftovers.Field, "3"), ("freeze", "1"));
+        Assert.Empty(MealPlans.GetAll());
+        Assert.Equal(3, FrozenPortions);
+
+        await LeftLaterAsync(id, (CookLeftovers.Field, "0"));
+        Assert.Equal(0, FrozenPortions);
+        Assert.Contains("Etwas übrig von Kartoffelgratin?", await TextAsync("/"), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Left_PortionsCookedForTheFreezer_AreChosenAlready_AndGoInOnce()
+    {
+        _ = await ChooseRobinAsync();
+        // The day of the evening: after midnight it is still the day before.
+        var now = TimeZoneInfo.ConvertTime(DateTimeOffset.UtcNow, Profiles.AudienceZone.Find(Profiles.AudienceZone.DefaultId));
+        var day = DateOnly.FromDateTime(now.DateTime.AddHours(-Profiles.AudienceResolver.ResetHour));
+        _ = MealPlans.Add(day, MealSlot.Dinner, "gratin", "Kartoffelgratin", _robin.Id, day);
+        MealPlans.SaveBatch(MealPlans.GetAll()[0].Id, [], 2, day);
+
+        Assert.Matches("name=\"left\" value=\"2\" checked", await TextAsync(CookPath));
+        var next = await FinishAsync((CookLeftovers.Field, "2"));
+
+        Assert.Equal(2, FrozenPortions);
+        Assert.True(Assert.Single(MealPlans.GetAll()).FreezerDone);
+
+        using var undo = await PostAsync("/recipe/gratin", CookFinish.UndoPath, new() { ["id"] = next.Split('=')[^1] });
+        Assert.Equal(0, FrozenPortions);
+        Assert.False(Assert.Single(MealPlans.GetAll()).FreezerDone);
+    }
+
+    [Fact]
+    public async Task Left_ArrivingDaysLater_PlansAndFreezesNothing()
+    {
+        Waited(TimeSpan.FromDays(3));
+
+        _ = await FinishAsync((CookLeftovers.Field, "2"));
+
+        Assert.Equal(0, FrozenPortions);
+        Assert.Empty(MealPlans.GetAll());
+        Assert.DoesNotContain("Etwas übrig", await TextAsync("/"), StringComparison.Ordinal);
+    }
+}

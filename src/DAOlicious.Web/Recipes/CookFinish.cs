@@ -14,12 +14,14 @@ namespace DAOlicious.Web.Recipes;
 /// <param name="TasteOpen">Those of them who have not given stars.</param>
 /// <param name="ToleranceOpen">Those of them who have not said whether they tolerated it.</param>
 /// <param name="Uses">Pantry rows the recipe used; empty when this cooking was finished already.</param>
+/// <param name="Left">Portions cooked on top of what is eaten today; null = the screen does not ask what is left.</param>
 public sealed record CookFinishView(
     IReadOnlyList<PersonProfile> People,
     IReadOnlyList<SubstituteWorkedRow> Swaps,
     IReadOnlyList<PersonProfile> TasteOpen,
     IReadOnlyList<PersonProfile> ToleranceOpen,
-    IReadOnlyList<PantryUse> Uses)
+    IReadOnlyList<PantryUse> Uses,
+    int? Left = null)
 {
     /// <summary>Nothing to ask and nothing to take out.</summary>
     public static readonly CookFinishView None = new([], [], [], [], []);
@@ -32,6 +34,9 @@ public sealed record CookFinishView(
 
     /// <summary>Whether finishing takes something out of the pantry.</summary>
     public bool TakesOut => Uses.Count > 0;
+
+    /// <summary>Whether there is anything to send when the cooking ends.</summary>
+    public bool HasForm => Asks || TakesOut || Left is not null;
 }
 
 /// <summary>
@@ -69,7 +74,8 @@ public static class CookFinish
         ArgumentNullException.ThrowIfNull(language);
         var household = services.CurrentHousehold();
         var now = services.GetRequiredService<TimeProvider>().GetUtcNow();
-        var done = household.Cooked.Of(recipe.Id, now) is not null;
+        var dish = household.Cooked.Of(recipe.Id, now);
+        var done = dish is not null;
         var tried = Answered(extras, now);
         var people = TriedOpen.For(tried, audience.People, extras.Ratings);
         return new CookFinishView(
@@ -79,7 +85,8 @@ public static class CookFinish
             [.. people.Where(p => !tried.Any(t => t.PersonId == p.Id))],
             done || RecipeVersionText.Load(services.GetRequiredService<IRecipeQuery>(), recipe.Id, language, version) is not { } stored
                 ? []
-                : PantryCooked.Uses(PantryCooked.Lines(services, stored, audience, extras.Servings, version), household.Pantry));
+                : PantryCooked.Uses(PantryCooked.Lines(services, stored, audience, extras.Servings, version), household.Pantry),
+            dish?.Left is null && CookLeftovers.Possible(household) ? CookLeftovers.Expected(services, recipe.Id, now) : null);
     }
 
     /// <summary>Form value that names a substitute.</summary>
@@ -117,6 +124,7 @@ public static class CookFinish
             var dish = household.Cooked.Undo(form["id"].ToString(), time.GetUtcNow(), d => Revert(household, d, audiences.LocalDate(d.At)));
             return Results.LocalRedirect(form["from"].ToString() == "pantry" || dish is null ? PantryEndpoints.PagePath : RecipeEndpoints.RecipePath(dish.RecipeId));
         });
+        _ = app.MapCookLeftovers();
         return app;
     }
 
@@ -141,6 +149,11 @@ public static class CookFinish
                 // Another phone finished first and left what it could not know.
                 var (takes, restocked) = household.Pantry.Empty(dish.Takes, empty);
                 dish = dish with { Takes = takes, Restocked = [.. dish.Restocked, .. restocked], Emptied = now };
+            }
+
+            if (dish.Left is null && CookLeftovers.Read(form) is > 0 and var portions)
+            {
+                dish = dish with { Left = CookLeftovers.Store(services, dish, audience, portions, freeze: false) };
             }
 
             // Whoever ticks something has answered: the rest was good, also when the browser sent "all good"
@@ -208,6 +221,7 @@ public static class CookFinish
     /// <summary>Takes back what a cooking stored.</summary>
     internal static void Revert(HouseholdStores household, CookedDish dish, DateOnly cookedOn)
     {
+        CookLeftovers.TakeBack(household, dish, cookedOn);
         household.Pantry.PutBack(dish.Takes, [.. dish.Restocked.Select(s => s.Key)], cookedOn, household.Cooked.Since(dish));
         foreach (var answer in dish.Answers)
         {

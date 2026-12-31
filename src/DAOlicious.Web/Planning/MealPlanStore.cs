@@ -141,6 +141,29 @@ public sealed class MealPlanStore(HouseholdFolder household)
         return done;
     }
 
+    /// <summary>
+    /// Plans what was left of a cooking for the next day (<see cref="CookedLeftovers.Plan"/>).
+    /// Null when that day has no free meal: then the plan stays as it is.
+    /// </summary>
+    public PlannedLeftovers? PlanLeftovers(PlannedMeal cooked, DateOnly today)
+    {
+        PlannedLeftovers? planned = null;
+        Change(today, all =>
+        {
+            planned = CookedLeftovers.Plan(all, cooked, StoreText.NewId);
+            all.AddRange(planned?.Added ?? []);
+        });
+        return planned;
+    }
+
+    /// <summary>Takes <see cref="PlanLeftovers"/> and a freezer mark back; what somebody changed since stays.</summary>
+    public void TakeBackLeftovers(IReadOnlyCollection<string> added, string? frozenId, DateOnly today) => Change(today, all =>
+    {
+        var kept = CookedLeftovers.TakeBack(all, added, frozenId);
+        all.Clear();
+        all.AddRange(kept);
+    });
+
     /// <summary>Moves one entry to another day and meal (<see cref="MealPlan.Move"/>).</summary>
     public PlanMove Move(string? id, DateOnly day, MealSlot meal, DateOnly today)
     {

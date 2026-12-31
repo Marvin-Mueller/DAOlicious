@@ -109,7 +109,7 @@ else
             </div>
         </End>
         <Finish>
-            @if (_finish.Asks || _finish.TakesOut)
+            @if (_finish.HasForm)
             {
                 <button type="submit" form="@CookFinishCard.FormId" class="@FinishClass"><Icon Name="check" />@T["Cook.Finish"]</button>
             }

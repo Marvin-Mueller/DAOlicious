@@ -38,7 +38,22 @@ whatever the app can work out it does by itself, names it afterwards and takes i
    both phones for the party that was cooked for (`?ended=` in the address; a later cooking of the same
    dish asks for whoever is picked then).
 
+9. **What is left finds its own place.** "Portionen übrig?" on the same screen is one tap; portions
+   cooked for the freezer in the week plan ("Vorkochen") are chosen already. Often it only shows after
+   the meal, so the today card asks "Etwas übrig von ...?" for the same six hours (`TodayLeftovers`).
+   Nobody picks a place (`CookLeftovers.Store`): the rest is planned for the next day's first free lunch
+   or dinner. It goes into the freezer instead ("Zu Hause", `Freezer.PutIn`) when somebody
+   histamine-sensitive eats along, when it was cooked for the freezer, or when the next day is full.
+   The today card keeps the advice to freeze it in sight, with how long the stored freezer rule gives
+   it, and offers "Lieber einfrieren" and "Rückgängig". Only the next day is planned: how long a cooked
+   dish keeps in the fridge has no stored rule with a source yet.
+10. **The rest is a normal batch.** It is planned as cooked in today's meal ([meal-prep.md](meal-prep.md)).
+   A dish cooked without a plan is written into today first, marked `PlannedMeal.Cooked`, so nothing is
+   bought for it again.
+
 ## Rejected
+- **Asking where the rest should go:** the app knows the plan and who is at the table; changing it
+  afterwards is one tap.
 - **A sheet "What is used up?"** with a save button: it asked for something the app already knew.
 - **Asking everybody for stars and tolerance one by one:** up to five taps after every dish.
 - **Taking out from the plan** when the day passes: plans change, only finishing the cooking counts.

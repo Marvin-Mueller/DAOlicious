@@ -1,0 +1,74 @@
+@using DAOlicious.Data
+@using DAOlicious.Web.Household
+@using DAOlicious.Web.Recipes
+@inject IStorageRules StorageRules
+@inject AudienceResolver Audiences
+
+@* What is left of a dish cooked in the last hours (docs/features/after-cooking.md): often only clear
+   after the meal, so the today card takes the answer all evening, and keeps the advice to freeze it
+   in sight until then. *@
+@foreach (var dish in Dishes)
+{
+    <div class="today-left" data-testid="today-left">
+        @if (dish.Left is { } left)
+        {
+            <p class="today-left__text">
+                <span class="today-left__dish">@dish.Title</span>
+                <span>@CookedLeftText.Place(left, _today, T)</span>
+                @if (Hint(dish, left) is { Length: > 0 } hint)
+                {
+                    <span class="today-left__hint">@hint</span>
+                }
+            </p>
+            <form method="post" action="@CookLeftovers.Path" data-enhance class="today-left__change">
+                <AntiforgeryToken />
+                <input type="hidden" name="id" value="@dish.Id" />
+                @if (!left.Frozen && _canFreeze)
+                {
+                    <input type="hidden" name="freeze" value="1" />
+                    <button type="submit" name="@CookLeftovers.Field" value="@left.Portions" class="btn btn--secondary"><Icon Name="snowflake" />@T["Cook.Left.FreezeInstead"]</button>
+                }
+                <button type="submit" name="@CookLeftovers.Field" value="0" class="btn btn--quiet" aria-label="@T["Cook.Left.Undo", dish.Title]">@T["Menu.Undo"]</button>
+            </form>
+        }
+        else
+        {
+            <details class="today-left__ask">
+                <summary class="today-left__summary">@T["Cook.Left.Later", dish.Title]<Icon Name="chevron-down" /></summary>
+                <form method="post" action="@CookLeftovers.Path" data-enhance class="today-left__portions" aria-label="@T["Cook.Left"]">
+                    <AntiforgeryToken />
+                    <input type="hidden" name="id" value="@dish.Id" />
+                    @for (var n = 1; n <= CookLeftovers.Offered; n++)
+                    {
+                        <button type="submit" name="@CookLeftovers.Field" value="@n" class="btn btn--secondary" aria-label="@T.Plural("Freezer.Portions", n)">@n.ToString(T.Language.Culture)</button>
+                    }
+                </form>
+            </details>
+        }
+    </div>
+}
+
+@code {
+    /// <summary>The dishes cooked lately.</summary>
+    [Parameter, EditorRequired] public IReadOnlyList<CookedDish> Dishes { get; set; } = [];
+
+    [Inject] private FeatureAreaStore Areas { get; set; } = null!;
+
+    private DateOnly _today;
+    private bool _canFreeze;
+    private IReadOnlyList<FreezerRule> _rules = [];
+
+    protected override void OnParametersSet()
+    {
+        _today = Audiences.Today();
+        _canFreeze = Areas.Get().Shows(FeatureArea.Shopping);
+        _rules = Dishes.Any(d => d.Left is { Frozen: true }) ? StorageRules.Freezer() : [];
+    }
+
+    /// <summary>Why it is frozen, and how long the stored rule gives it there.</summary>
+    private string Hint(CookedDish dish, CookedLeft left)
+    {
+        var keeps = left.Frozen && FreezerStorage.RuleFor(dish.Title, _rules) is { } rule ? T.Plural("Cook.Left.Keeps", rule.FrozenMonths) : "";
+        return string.Join(" ", new[] { left.Histamine ? T["Cook.Left.Histamine"] : "", keeps }.Where(t => t.Length > 0));
+    }
+}

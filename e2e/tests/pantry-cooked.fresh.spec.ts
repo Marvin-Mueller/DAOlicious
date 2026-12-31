@@ -34,3 +34,26 @@ test('After cooking: what was used leaves "At home", and "Rückgängig" puts it 
   await expect(row).toBeVisible();
   await expect(line).toHaveCount(0);
 });
+
+// The demo household is histamine-sensitive: the rest goes into the freezer, not into tomorrow's plan.
+test('After cooking: what is left can be said later on "Today", and taken back', async ({ page }) => {
+  await page.goto('/recipe/green-haehnchen-reis/cook');
+  const step = page.locator('.cook-step.is-current');
+  const next = step.getByRole('link', { name: 'Weiter' });
+  while (await next.isVisible()) await next.click();
+  await expect(step.getByRole('radio', { name: '0' })).toBeChecked();
+  await step.getByRole('button', { name: 'Fertig' }).click();
+  await expect(page).toHaveURL(/\/recipe\/green-haehnchen-reis/);
+  await expect(page).not.toHaveURL(/\/cook/);
+
+  await page.goto('/');
+  const left = page.getByTestId('today-left').filter({ hasText: 'Basmatireis' });
+  await left.locator('summary').click();
+  await afterPost(page, () => left.getByRole('button', { name: '2 Portionen' }).click());
+  await expect(left).toContainText('2 Portionen einfrieren');
+  await expect(left).toContainText('Im Kühlschrank bildet sich Histamin.');
+  await expectNoHorizontalScroll(page);
+
+  await afterPost(page, () => left.getByRole('button', { name: /rückgängig/i }).click());
+  await expect(left).toContainText('Etwas übrig von');
+});

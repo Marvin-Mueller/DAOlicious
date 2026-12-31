@@ -13,6 +13,8 @@
 @inject ILoggerFactory Logs
 @inject DAOlicious.Web.Household.FeatureAreaStore Areas
 @inject RecipeExtrasStore Extras
+@inject CookedStore CookedDishes
+@inject TimeProvider Time
 
 @* "Today at a glance" on the recipe list (TodayGlance): today's planned dishes with their
    party's traffic light, frozen fish, meat or dishes for tomorrow that want thawing in the fridge
@@ -24,8 +26,9 @@
    so the card also appears on an otherwise empty evening.
    "Cooked" logs a dish in the diary of its party (DiaryCooked, feature map, diary row).
    The morning after eating out it asks "Tolerated it?" for the party's open orders (TodayRestaurantAsk).
+   For some hours it asks what is left of a cooked dish and says where that went (TodayLeftovers).
    Each part belongs to its area and is left out when the household switched it off (ADR 0078). *@
-@if (_today.Count > 0 || _owed.Count > 0 || _thaw.Count > 0 || _fresh.Count > 0 || _openTooLong.Count > 0 || _offerVote || _cookFromPantry || _vote is { IsOpen: true })
+@if (_today.Count > 0 || _owed.Count > 0 || _thaw.Count > 0 || _fresh.Count > 0 || _openTooLong.Count > 0 || _offerVote || _cookFromPantry || _vote is { IsOpen: true } || _cooked.Count > 0)
 {
     <section id="today-card" class="today-card" aria-labelledby="today-card-heading" data-testid="today-card" data-tour="today-card">
         <div class="today-card__head">
@@ -88,7 +91,7 @@
                 }
             </ul>
         }
-        else if (!_offerVote && _vote is not { IsOpen: true } && _owed.Count == 0)
+        else if (!_offerVote && _vote is not { IsOpen: true } && _owed.Count == 0 && _cooked.Count == 0)
         {
             <p class="today-card__none">@T["Today.Nothing"]</p>
         }
@@ -98,6 +101,7 @@
         }
         <TodayVote Vote="_vote" Offer="_offerVote" Beside="@(_cookFromPantry ? CookFromPantry : null)" />
         <TodayRestaurantAsk Owed="_owed" />
+        <TodayLeftovers Dishes="_cooked" />
         @foreach (var thaw in _thaw)
         {
             <p class="plan-hint today-card__fresh" data-testid="today-thaw">
@@ -154,6 +158,7 @@
 
     private List<TodayMeal> _today = [];
     private IReadOnlyList<DAOlicious.Web.EatingOut.OwedAnswer> _owed = [];
+    private IReadOnlyList<CookedDish> _cooked = [];
     private List<string> _fresh = [];
     private List<string> _thaw = [];
     private List<string> _openTooLong = [];
@@ -182,6 +187,9 @@
         var recipes = new FailSafeRecipeQuery(RecipeQuery, Logs.CreateLogger<TodayCard>());
         _owed = _areas.Shows(DAOlicious.Web.Household.FeatureArea.EatingOut)
             ? DAOlicious.Web.EatingOut.RestaurantMemory.AskToday(Restaurants.All(), Audiences.Resolve(HttpContext).People, today)
+            : [];
+        _cooked = _areas.Shows(DAOlicious.Web.Household.FeatureArea.WeekPlan) || _areas.Shows(DAOlicious.Web.Household.FeatureArea.Shopping)
+            ? [.. CookedDishes.Recent(Time.GetUtcNow()).Where(d => Time.GetUtcNow() - d.At < CookedStore.Lifetime)]
             : [];
         IReadOnlyList<DAOlicious.Data.PantryItem> pantry = _areas.Shows(DAOlicious.Web.Household.FeatureArea.Shopping) ? Pantry.All() : [];
         // Opened too long by the stored rules; the rules are read only when something is open.
