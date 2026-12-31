@@ -3,8 +3,10 @@ import { test, expect } from './fixtures';
 // The finished dish on its plate (docs/features/after-cooking.md): it lands when the last screen
 // opens. The recipes of the fresh household have photos.
 
-const motions = (page: import('@playwright/test').Page) => page.locator('.cook-step.is-current .dish-served')
-  .evaluate(plate => plate.getAnimations({ subtree: true }).map(a => (a as CSSAnimation).animationName));
+// Plate and dish each on their own: the step's slide animates the step's children, and a look into
+// the whole subtree is satisfied by the dish alone.
+const motions = (page: import('@playwright/test').Page, part: string) => page.locator(`.cook-step.is-current ${part}`)
+  .evaluate(el => el.getAnimations().map(a => (a as CSSAnimation).animationName));
 
 for (const reducedMotion of ['no-preference', 'reduce'] as const) {
   test(`The dish lands on its plate on the last screen (${reducedMotion})`, async ({ page }) => {
@@ -16,7 +18,9 @@ for (const reducedMotion of ['no-preference', 'reduce'] as const) {
     const next = page.locator('.cook-step.is-current a.btn--primary[data-cook-go]');
     while (await next.count()) await next.click();
     await expect(page.locator('.dish-served')).toBeVisible();
-    expect(await motions(page)).toContain(reducedMotion === 'reduce' ? 'dish-fades' : 'dish-lands');
+    const motion = reducedMotion === 'reduce' ? 'dish-fades' : 'dish-lands';
+    expect(await motions(page, '.dish-served__plate')).toEqual([motion]);
+    expect(await motions(page, '.dish-served__dish')).toEqual([motion]);
   });
 }
 
