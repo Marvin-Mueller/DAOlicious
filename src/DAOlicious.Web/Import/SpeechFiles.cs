@@ -25,9 +25,9 @@ public sealed record SpeechFiles(string? Folder)
         ? 0
         : (int)Math.Ceiling(new DirectoryInfo(Folder).EnumerateFiles("*", SearchOption.AllDirectories).Sum(static f => f.Length) / 1_000_000d);
 
-    /// <summary>The newest version in <paramref name="root"/> (<c>Daolicious:SpeechPath</c>).</summary>
+    /// <summary>The newest version (a counted number) in <paramref name="root"/> (<c>Daolicious:SpeechPath</c>).</summary>
     public static SpeechFiles In(string? root) => new(
-        Directory.Exists(root) ? Directory.EnumerateDirectories(Path.GetFullPath(root)).Max(StringComparer.Ordinal) : null);
+        Directory.Exists(root) ? Directory.EnumerateDirectories(Path.GetFullPath(root)).OrderBy(static d => d.Length).ThenBy(static d => d, StringComparer.Ordinal).LastOrDefault() : null);
 
     /// <summary>Hands out the files, to be kept by the device for good.</summary>
     internal static void Use(IApplicationBuilder app)

@@ -103,7 +103,7 @@ else
 
 @if (_told is { } told)
 {
-    @* Taken over from the check page (ToldVoice): the device's copy of the recording can go. *@
+    @* Not wanted on the check page (ToldVoice): the device's copy of the recording can go. *@
     <div hidden data-page-script="@Assets["js/pages/told-voice.js"]" data-told-taken="@told" data-of="@ToldVoice.OfCheck(Households.For(HttpContext).Id)"></div>
 }
 
@@ -116,7 +116,7 @@ else
     private ImportJob? _job;
     private int _ahead;
 
-    // The recording's number on the device, once this app has it or the person does not want it kept.
+    // The recording's number on the device, when the person does not want it kept.
     private long? _told;
 
     private string Title => _job is null ? T["Import.Title"]
@@ -156,7 +156,7 @@ else
     {
         _job = Jobs.Find(JobId);
         _ahead = _job is null ? 0 : Jobs.JobsAhead(JobId);
-        _told = _job is { Kind: ImportJobKind.SaveDraft, DraftId: { } saving } && Drafts.TookVoice(saving) ? Drafts.ToldRecording(saving) : null;
+        _told = _job is { Kind: ImportJobKind.SaveDraft, DraftId: { } saving } && Drafts.Teller(saving) is { Keep: false } ? Drafts.ToldRecording(saving) : null;
         if (_job is { IsFinished: true })
         {
             ImportActivity.See(Jobs, JobId, HttpContext); // the round button lets go of it now
@@ -165,7 +165,7 @@ else
         // A finished single-recipe import goes straight to the recipe, a read draft to its review.
         if (_job is { State: ImportJobState.Succeeded, Kind: ImportJobKind.Recipe or ImportJobKind.SaveDraft, RecipeId: { } recipeId })
         {
-            Nav.NavigateTo($"/recipe/{recipeId}");
+            Nav.NavigateTo($"/recipe/{recipeId}{(_job.DraftId is { } saved ? TellEndpoints.AfterSave(Drafts, saved) : null)}");
         }
         else if (_job is { State: ImportJobState.Succeeded, Kind: ImportJobKind.ExtractDraft, DraftId: { } draftId })
         {

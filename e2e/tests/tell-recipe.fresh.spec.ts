@@ -115,6 +115,97 @@ test('A device whose browser closed the page while writing is offered typing ins
   await expect(page.getByText('Dieses Gerät schafft das Aufschreiben nicht.')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Aufschreiben', exact: true })).toBeHidden();
   await expect(words(page)).toBeEditable();
+
+  // Not for good: another try writes it down after all.
+  await page.getByRole('button', { name: 'Nochmal versuchen' }).click();
+  await expect(words(page)).toHaveValue('Zwei Pastinaken in Öl anbraten.');
+  await expect(page.getByText('Dieses Gerät schafft das Aufschreiben nicht.')).toBeHidden();
+});
+
+test('A window that is still writing is not taken for one that was closed', async ({ page, context }) => {
+  await page.goto('/import/tell');
+  // As js/pages/tell.js does while it writes.
+  await page.evaluate(() => {
+    localStorage.setItem('dao-tell-busy', JSON.stringify('/speech/1'));
+    return new Promise<void>(held => { void navigator.locks.request('dao-tell', { mode: 'shared' }, () => { held(); return new Promise(() => {}); }); });
+  });
+  const other = await context.newPage();
+  await other.goto('/import/tell');
+  await expect(other.locator('[data-tell-retry]')).toBeHidden();
+  await expect(other.getByRole('button', { name: 'Aufnehmen', exact: true })).toBeVisible();
+
+  expect(await other.evaluate(() => localStorage.getItem('dao-tell-weak'))).toBeNull();
+  expect(await other.evaluate(() => localStorage.getItem('dao-tell-busy'))).not.toBeNull();
+});
+
+test('A kept recording joins its words when the recorder was here before the page', async ({ page }) => {
+  await page.goto('/import/tell');
+  await record(page);
+  await words(page).fill('Zwei Pastinaken anbraten.');
+
+  // Closed, then opened on a recipe: from there the recorder comes along and is ready first.
+  await page.goto('/recipe/yellow-kartoffelstock');
+  await expect(page.locator('script[src*="voice-recorder"]')).toHaveCount(1);
+  await page.route('**/tell*.js', async route => { await new Promise(done => setTimeout(done, 500)); await route.continue(); });
+  await page.evaluate(() => (window as unknown as { Blazor: { navigateTo(to: string): void } }).Blazor.navigateTo('/import/tell'));
+
+  await expect(page.getByLabel('Aufnahme anhören')).toBeVisible();
+  await expect(words(page)).toHaveValue('Zwei Pastinaken anbraten.');
+  await expect(page.getByRole('button', { name: 'Aufschreiben', exact: true })).toBeVisible();
+  await toCheckPage(page);
+  await page.getByRole('button', { name: 'Verwerfen' }).click();
+  await page.waitForURL('**/import');
+});
+
+test('"Speichern" waits for a recording that is still on its way into the form', async ({ page }) => {
+  // Reading the parts back takes its time, as with a long recording on a slow phone.
+  await page.addInitScript(() => {
+    if (!location.pathname.startsWith('/import/draft/')) return;
+    const read = IDBObjectStore.prototype.getAll;
+    IDBObjectStore.prototype.getAll = function (this: IDBObjectStore, ...args) {
+      const until = performance.now() + 700;
+      while (performance.now() < until) { /* busy */ }
+      return read.apply(this, args);
+    };
+  });
+  await page.goto('/import/tell');
+  await record(page);
+  await words(page).fill('Zwei Pastinaken anbraten.');
+  await toCheckPage(page);
+  await page.getByLabel('Von wem ist das Rezept?').fill('Gotte');
+
+  // Sent by a script as soon as the page is there: no tap is that quick on a fast machine.
+  await page.addInitScript(() => document.addEventListener('DOMContentLoaded', () => {
+    const told = 'script[src*="told-voice"]';
+    new MutationObserver((_, watch) => {
+      const script = document.querySelector(told);
+      if (!script) return;
+      watch.disconnect();
+      script.addEventListener('load', () => {
+        (document.querySelector('[name="Form.By"]') as HTMLInputElement).value = 'Gotte';
+        (document.querySelector('#draft-form button[value="save"]') as HTMLButtonElement).click();
+      });
+    }).observe(document.head, { childList: true });
+  }));
+  await page.reload();
+  await page.waitForURL('**/recipe/**', { timeout: 60_000 });
+
+  await expect(page.locator('.voice audio')).toHaveCount(1);
+  await expect.poll(() => partsLeft(page)).toBe(0);
+});
+
+test('A recording the recipe did not get is offered in its sheet', async ({ page }) => {
+  await page.goto('/import/tell');
+  await record(page);
+  await words(page).fill('Zwei Pastinaken anbraten.');
+  await toCheckPage(page);
+  // The page's script never put it into the form.
+  await page.locator('[data-told-audio]').evaluate((input: HTMLInputElement) => { input.value = ''; });
+  await save(page);
+
+  await expect(page.locator('[data-recorder]')).toHaveAttribute('data-state', 'done');
+  expect(await partsLeft(page)).toBeGreaterThan(0);
+  expect(new URL(page.url()).search).toBe('');
 });
 
 /** Makes the only recording on the device look as if it was made (and, on the check page, moved) days ago. */

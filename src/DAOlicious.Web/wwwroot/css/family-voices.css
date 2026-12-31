@@ -75,7 +75,7 @@ form:has(.recorder:is([data-state="recording"], [data-state="paused"])) .recorde
 .tell__offer[hidden], .tell__progress[hidden], .tell__status:empty { display: none; }
 .tell__words .hint { margin: 0; text-align: center; }
 .tell__words textarea { field-sizing: content; min-height: 9rem; max-height: 60dvh; }
-.tell__progress .btn { justify-self: center; }
+.tell__progress .btn, .tell__words > .btn { justify-self: center; }
 .tell:has(.recorder:is([data-state="idle"], [data-state="recording"], [data-state="paused"])) .tell__words { display: none; }
 /* "Fertig": the recording and what follows from it rise in where the microphone was. */
 .tell .recorder__result, .tell__words { transition: transform var(--dur-slow) var(--ease-enter), opacity var(--dur-slow) var(--ease-enter); }

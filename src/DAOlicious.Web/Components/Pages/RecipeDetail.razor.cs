@@ -3,6 +3,7 @@ using DAOlicious.Domain;
 using DAOlicious.Web.Articles;
 using DAOlicious.Web.Components.UI;
 using DAOlicious.Web.Household;
+using DAOlicious.Web.Import;
 using DAOlicious.Web.Journey;
 using DAOlicious.Web.Navigation;
 using DAOlicious.Web.Profiles;
@@ -65,6 +66,13 @@ public partial class RecipeDetail
     /// <summary>"?voice=&lt;code&gt;": how adding a recording went (RecipeVoiceEndpoints).</summary>
     [SupplyParameterFromQuery(Name = RecipeVoiceEndpoints.Param)]
     private string? VoiceResult { get; set; }
+
+    /// <summary>"?told=&lt;number&gt;", "?told-left=&lt;number&gt;": what became of a told recipe's recording (TellEndpoints.AfterSave).</summary>
+    [SupplyParameterFromQuery(Name = TellEndpoints.TakenParam)]
+    private long? ToldTaken { get; set; }
+
+    [SupplyParameterFromQuery(Name = TellEndpoints.LeftParam)]
+    private long? ToldLeft { get; set; }
 
     private ActiveAudience _audience = null!;
     /// <summary>The recipe evaluated for each person alone.</summary>

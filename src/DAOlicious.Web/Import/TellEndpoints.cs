@@ -1,3 +1,4 @@
+using DAOlicious.Web.Recipes;
 using Microsoft.AspNetCore.Mvc;
 
 namespace DAOlicious.Web.Import;
@@ -12,6 +13,28 @@ public static class TellEndpoints
     public const string Page = "/import/tell";
 
     private const string Path = "/import/told";
+
+    /// <summary>Query key on the saved recipe: the device may drop its copy of this recording.</summary>
+    public const string TakenParam = "told";
+
+    /// <summary>Query key on the saved recipe: it did not get this recording, the device still has it.</summary>
+    public const string LeftParam = "told-left";
+
+    /// <summary>
+    /// What the saved recipe's address says about the recording the device still keeps: the recipe has it,
+    /// or it has not, and then why when the household had no room. Null for a recipe nobody told aloud.
+    /// </summary>
+    public static string? AfterSave(DraftStore drafts, string draft)
+    {
+        ArgumentNullException.ThrowIfNull(drafts);
+        return drafts.ToldRecording(draft) switch
+        {
+            not > 0 => null,
+            { } recording when drafts.IsVoiceSettled(draft) => $"?{TakenParam}={recording}",
+            { } recording when drafts.HasVoice(draft) => $"?{LeftParam}={recording}&{RecipeVoiceEndpoints.Param}={RecipeVoiceEndpoints.NoRoom}",
+            { } recording => $"?{LeftParam}={recording}",
+        };
+    }
 
     /// <summary>Address the words are posted to.</summary>
     public static string PostPath => Path;

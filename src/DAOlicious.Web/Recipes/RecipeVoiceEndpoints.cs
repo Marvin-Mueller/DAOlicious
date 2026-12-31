@@ -32,6 +32,9 @@ public static class RecipeVoiceEndpoints
     /// <summary>The new photo of a recording that was there already was not stored.</summary>
     public const string PhotoNotChanged = "foto-wechsel";
 
+    /// <summary>The household has no room for the recording.</summary>
+    public const string NoRoom = "speicher";
+
     /// <summary>Anchor of the recordings on the recipe page.</summary>
     public const string Anchor = "voices";
 

@@ -19,6 +19,7 @@ public sealed record ToldBy(string? By, DateOnly On, bool Keep = true);
 public sealed partial class DraftStore
 {
     private const string ToldFile = "told.txt";
+    private const string SettledFile = "told-settled.txt";
 
     /// <summary>Notes that the draft's text was told, with the recording's number on the device (0 = none).</summary>
     public void MarkTold(string id, long recording) =>
@@ -44,8 +45,8 @@ public sealed partial class DraftStore
     /// <summary>A recording waits here for the save job.</summary>
     public bool HasVoice(string id) => File.Exists(AudioOf(id));
 
-    /// <summary>The device may drop its copy: the recording lies here, or the person does not want it kept.</summary>
-    public bool TookVoice(string id) => HasVoice(id) || Teller(id) is { Keep: false };
+    /// <summary>The device may drop its copy: the saved recipe has the recording, or nobody wants it. Stays with the draft.</summary>
+    public bool IsVoiceSettled(string id) => File.Exists(SettledOf(id));
 
     /// <summary>Remembers the choice only, for a draft that is checked further.</summary>
     public void KeepTeller(string id, ToldBy teller) =>
@@ -68,6 +69,7 @@ public sealed partial class DraftStore
             recording.CopyTo(file);
         }
 
+        File.Delete(SettledOf(id));
         KeepTeller(id, teller);
     }
 
@@ -86,7 +88,7 @@ public sealed partial class DraftStore
 
         if (teller.By is null && !HasVoice(id))
         {
-            DropVoice(id);
+            DropVoice(id, teller);
             return;
         }
 
@@ -104,7 +106,7 @@ public sealed partial class DraftStore
         var voice = new VoiceRecording(file, teller.On, teller.By, Id: file is null ? $"{Guid.NewGuid():N}" : null);
         if (extras.AddVoice(recipeId, voice).Stored)
         {
-            DropVoice(id);
+            DropVoice(id, teller);
         }
         else
         {
@@ -112,11 +114,19 @@ public sealed partial class DraftStore
         }
     }
 
-    private void DropVoice(string id)
+    private void DropVoice(string id, ToldBy teller)
     {
+        // Wanted, but it never came along: then the device has the only copy.
+        if (HasVoice(id) || !teller.Keep)
+        {
+            File.WriteAllText(SettledOf(id), string.Empty);
+        }
+
         File.Delete(TellerOf(id));
         File.Delete(AudioOf(id));
     }
+
+    private string SettledOf(string id) => Path.Combine(FolderOf(id), SettledFile);
 
     private string TellerOf(string id) => Path.Combine(FolderOf(id), "voice.json");
 

@@ -1,4 +1,5 @@
 @using DAOlicious.Web.Household
+@using DAOlicious.Web.Import
 @using DAOlicious.Web.Recipes
 @inject HouseholdRegistry Households
 
@@ -83,6 +84,7 @@
 
 @* Always here, also without room for another recording: the script drops the device's copy of a stored one. *@
 <div hidden data-page-script="@Assets["js/pages/voice-recorder.js"]" data-voice-of="@($"{Households.For(HttpContext).Id}/{RecipeId}")"
+     data-told-of="@ToldVoice.OfCheck(Households.For(HttpContext).Id)" data-told-taken="@Taken" data-told-left="@Left"
      data-voice-stored="@(Result is RecipeVoiceEndpoints.Saved or RecipeVoiceEndpoints.SavedWithoutPhoto)"></div>
 @if (RecipeVoiceStore.CanAdd(Voices))
 {
@@ -126,6 +128,12 @@
     /// <summary>How adding went (<see cref="RecipeVoiceEndpoints.Param"/>).</summary>
     [Parameter] public string? Result { get; set; }
 
+    /// <summary>A told recording this recipe has now, or nobody wants: its number on the device (<see cref="TellEndpoints.AfterSave"/>).</summary>
+    [Parameter] public long? Taken { get; set; }
+
+    /// <summary>A told recording this recipe did not get: its number on the device.</summary>
+    [Parameter] public long? Left { get; set; }
+
     private static string EditId(int index) => $"voice-edit-{index}";
 
     private string NameOf(VoiceRecording voice) => voice switch
@@ -167,7 +175,7 @@
         "voll" => T["Recipe.Voice.Problem.Full", RecipeVoiceStore.MaxPerRecipe],
         "gross" => T["Recipe.Voice.Problem.Large", RecipeVoiceStore.MaxFileBytes / (1024 * 1024)],
         "typ" => T["Recipe.Voice.Problem.Type"],
-        "speicher" => T["Recipe.Voice.Problem.Storage"],
+        RecipeVoiceEndpoints.NoRoom => T["Recipe.Voice.Problem.Storage"],
         RecipeVoiceEndpoints.SavedWithoutPhoto => T["Recipe.Voice.Problem.Photo"],
         RecipeVoiceEndpoints.PhotoNotChanged => T["Recipe.Voice.Problem.PhotoChange"],
         _ => null,

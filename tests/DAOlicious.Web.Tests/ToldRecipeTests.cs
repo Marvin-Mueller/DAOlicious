@@ -81,7 +81,7 @@ public sealed class ToldRecipeTests : IDisposable
         var draft = _drafts.CreateBlank();
         _drafts.KeepVoice(draft, new ToldBy("Oma", Day), Audio());
 
-        // The device has dropped its copy by now, so the second save brings none.
+        // Saved again on another device, which has no copy.
         _drafts.KeepVoice(draft, new ToldBy("Oma Rosa", Day), null);
         HandOver(draft);
 
@@ -91,21 +91,33 @@ public sealed class ToldRecipeTests : IDisposable
     }
 
     [Fact]
-    public void TheDevicesCopy_GoesOnlyOnceTheAppHasIt_OrNobodyWantsIt()
+    public void TheDevicesCopy_GoesOnlyOnceTheRecipeHasIt_OrNobodyWantsIt()
     {
         var draft = _drafts.CreateBlank();
-        Assert.False(_drafts.TookVoice(draft));
+        _drafts.MarkTold(draft, 7);
+        Assert.Equal("?told-left=7", TellEndpoints.AfterSave(_drafts, draft));
 
-        // The switch is on, but no recording came along (the page was not ready yet).
+        // The switch is on, but no recording came along: the device has the only one.
         _drafts.KeepVoice(draft, new ToldBy("Oma", Day), null);
-        Assert.False(_drafts.TookVoice(draft));
+        HandOver(draft);
+        Assert.Equal("?told-left=7", TellEndpoints.AfterSave(_drafts, draft));
 
         _drafts.KeepVoice(draft, new ToldBy("Oma", Day), Audio());
-        Assert.True(_drafts.TookVoice(draft));
+        Assert.False(_drafts.IsVoiceSettled(draft));
+        HandOver(draft);
+        // Also when the person sees it only later: the answer stays with the draft.
+        Assert.Equal("?told=7", TellEndpoints.AfterSave(_drafts, draft));
 
-        _drafts.KeepVoice(draft, new ToldBy("Oma", Day, Keep: false), null);
-        Assert.True(_drafts.TookVoice(draft));
-        Assert.False(_drafts.HasVoice(draft));
+        var declined = _drafts.CreateBlank();
+        _drafts.MarkTold(declined, 8);
+        _drafts.KeepVoice(declined, new ToldBy(null, Day, Keep: false), null);
+        HandOver(declined);
+        Assert.Equal("?told=8", TellEndpoints.AfterSave(_drafts, declined));
+
+        var typed = _drafts.CreateBlank();
+        _drafts.MarkTold(typed, 0);
+        Assert.Null(TellEndpoints.AfterSave(_drafts, typed));
+        Assert.Null(TellEndpoints.AfterSave(_drafts, _drafts.CreateBlank()));
     }
 
     [Fact]
@@ -126,7 +138,8 @@ public sealed class ToldRecipeTests : IDisposable
 
         var status = await SaveAsync(client, page, "Oma", withAudio: true);
         _ = await jobs.WaitForCompletionAsync(Guid.Parse(status.Split('/')[^1]), CancellationToken.None);
-        Assert.Contains("data-told-taken=\"7\"", await client.GetStringAsync(new Uri(status, UriKind.RelativeOrAbsolute)), StringComparison.Ordinal);
+        // The device keeps its copy: the draft's goes with the draft after a few days.
+        Assert.DoesNotContain("data-told-taken", await client.GetStringAsync(new Uri(status, UriKind.RelativeOrAbsolute)), StringComparison.Ordinal);
 
         var again = await client.GetStringAsync(page);
         Assert.DoesNotContain("data-told-voice hidden", again, StringComparison.Ordinal);
@@ -186,6 +199,8 @@ public sealed class ToldRecipeTests : IDisposable
 
         Assert.Empty(Voices);
         Assert.Equal(2, Directory.GetFiles(_drafts.FolderOf(draft), "voice.*").Length);
+        _drafts.MarkTold(draft, 7);
+        Assert.Equal("?told-left=7&voice=speicher", TellEndpoints.AfterSave(_drafts, draft));
     }
 
     [Fact]
@@ -201,13 +216,13 @@ public sealed class ToldRecipeTests : IDisposable
     [Fact]
     public void SpeechFiles_AreServedUnderTheNewestVersion_AndMissingOnesTurnTheOfferOff()
     {
-        _ = Directory.CreateDirectory(Path.Combine(_dir, "speech", "1"));
-        var newest = Directory.CreateDirectory(Path.Combine(_dir, "speech", "2")).FullName;
+        _ = Directory.CreateDirectory(Path.Combine(_dir, "speech", "9"));
+        var newest = Directory.CreateDirectory(Path.Combine(_dir, "speech", "10")).FullName;
         File.WriteAllBytes(Path.Combine(newest, "model.onnx"), new byte[1_200_000]);
 
         var files = SpeechFiles.In(Path.Combine(_dir, "speech"));
 
-        Assert.Equal(("/speech/2", 2), (files.Address, files.Megabytes));
+        Assert.Equal(("/speech/10", 2), (files.Address, files.Megabytes));
         Assert.Null(SpeechFiles.In(null).Address);
         Assert.Null(SpeechFiles.In(Path.Combine(_dir, "none")).Address);
     }

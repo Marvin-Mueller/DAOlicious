@@ -8,7 +8,10 @@
 //  - [data-voice-of] names household and recipe. Parts are kept under that name, so neither another
 //    recipe nor another household on this device is ever offered them.
 //  - On "Erzählen" (TellPage.razor) no form sends the recording: it stays on the device under the
-//    name of the page, and js/pages/tell.js hears of it through the event dao:voice.
+//    name of the page. js/pages/tell.js hears of it through the event dao:voice, and asks
+//    dao.recorded when it starts later than this script.
+//  - A told recipe opened after saving says what became of its recording (data-told-taken,
+//    data-told-left): only when the recipe has it, or nobody wants it, does the device drop its copy.
 //  - Each recording has its own id, and only the one that was sent is dropped once stored: a slow
 //    upload may be answered while the next recording is already under way.
 (() => {
@@ -26,7 +29,7 @@
     // The recording under way: one at a time, for the recipe it was started on.
     let take = null;
     let starting = false;
-    let finished = null; // { box, of, id } whose form holds a recording that is not saved yet
+    let finished = null; // { box, of, id, blob } whose form holds a recording that is not saved yet
     const clock = seconds => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`;
     const elapsed = () => take.before + (take.since ? (performance.now() - take.since) / 1000 : 0);
     const shownOf = () => $('[data-voice-of]', document)?.dataset.voiceOf;
@@ -35,6 +38,7 @@
     const canRecord = () => typeof MediaRecorder === 'function' && !!navigator.mediaDevices?.getUserMedia;
     // In a sheet it has to be open; on a page of its own it always is.
     const isOpen = box => box.isConnected && box.closest('[popover]')?.matches(':popover-open') !== false;
+    window.dao.recorded = box => finished?.box === box && finished.of === shownOf() ? finished : null;
     const tell = (box, take) => box.dispatchEvent(new CustomEvent('dao:voice', { bubbles: true, detail: take }));
 
     const show = (box, state) => {
@@ -65,7 +69,7 @@
         blob.arrayBuffer().then(bytes => {
             preview.src = URL.createObjectURL(new Blob([bytes], { type: blob.type.startsWith('audio/') ? blob.type : '' }));
         });
-        finished = { box, of, id };
+        finished = { box, of, id, blob };
         show(box, 'done');
         tell(box, { id, blob });
     };
@@ -231,6 +235,26 @@
         else keepAwake(take);
     });
 
+    const dropFromAddress = (...names) => {
+        const url = new URL(location.href);
+        names.forEach(name => url.searchParams.delete(name));
+        history.replaceState(history.state, '', url);
+    };
+
+    // What became of a told recording (TellEndpoints.AfterSave). One the recipe did not get is offered in its sheet.
+    const week = 7 * 24 * 60 * 60 * 1000;
+    const settleTold = async (mark, of) => {
+        const { toldOf, toldTaken, toldLeft } = mark.dataset;
+        if (toldTaken || toldLeft) {
+            delete mark.dataset.toldTaken;
+            delete mark.dataset.toldLeft;
+            dropFromAddress('told', 'told-left');
+        }
+        if (toldTaken) await parts.dropOne(toldOf, Number(toldTaken));
+        if (toldLeft) await parts.move(toldOf, of, Number(toldLeft));
+        await parts.dropOlder(toldOf, Date.now() - week);
+    };
+
     // After every page change and refresh: the server's markup knows nothing of the state here.
     const init = async () => {
         const mark = $('[data-voice-of]', document);
@@ -238,6 +262,7 @@
         const box = $('[data-recorder]', document);
         if (take && (take.of !== of || take.box !== box)) stop(take);
         if (!mark) return;
+        const settled = settleTold(mark, of);
         const stored = mark.hasAttribute('data-voice-stored');
         if (stored) {
             mark.removeAttribute('data-voice-stored');
@@ -250,9 +275,7 @@
                 form?.querySelector('[data-chosen]')?.removeAttribute('data-chosen');
             }
             // Out of the address first: opening it again must not drop a newer recording.
-            const url = new URL(location.href);
-            url.searchParams.delete('voice');
-            history.replaceState(history.state, '', url);
+            dropFromAddress('voice');
             await parts.dropOne(of, id);
         }
         if (!box?.isConnected || shownOf() !== of) return;
@@ -266,6 +289,7 @@
             return;
         }
         clear(box);
+        await settled;
         const found = await parts.newest(of);
         if (!found || !box.isConnected || shownOf() !== of || box.dataset.state !== 'idle' || take || starting) return;
         finish(box, of, found.id, found.blob);

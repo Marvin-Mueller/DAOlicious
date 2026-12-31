@@ -3,7 +3,7 @@
 //  - The model is loaded only after a tap that names its size; once it is here, writing starts by itself.
 //  - The words so far are kept with the recording's id: a closed app goes on where it stopped.
 //  - A browser closes a page that takes too much memory. The next visit notices it and offers
-//    typing instead, until the app brings another model.
+//    typing instead, or another try. A window that is still writing holds a lock: that one is not closed.
 (() => {
     const wordsKey = 'dao-tell-words';
     const busyKey = 'dao-tell-busy';
@@ -19,8 +19,9 @@
     const languages = { en: 'english', es: 'spanish' };
 
     let take = null;    // { id, blob } the finished recording
-    let writing = null; // { worker, wake } while the device writes
+    let writing = null; // { worker, wake, free } while the device writes
     let known = null;   // the page's element, to notice a new one
+    let noticed = Promise.resolve(); // whether an earlier page was closed while writing is known
 
     const say = (el, text) => { $('[data-tell-status]', el).textContent = text ?? ''; };
     const field = el => $('[data-tell-text]', el);
@@ -40,7 +41,9 @@
         $('[data-tell-offer]', el).hidden = !isOpen;
         $('[data-tell-progress]', el).hidden = !writing;
         $('[data-tell-send]', el).hidden = !!writing;
-        if (take && speech && isWeak) say(el, el.dataset.textWeak);
+        const isRefused = !!take && !!speech && !writing && isWeak;
+        $('[data-tell-retry]', el).hidden = !isRefused;
+        if (isRefused) say(el, el.dataset.textWeak);
         if (isOpen) $('[data-tell-size]', el).hidden = await isHere(speech);
     };
 
@@ -71,6 +74,7 @@
         if (!writing) return;
         writing.worker.terminate();
         writing.wake?.release();
+        writing.free?.();
         writing = null;
         stored.drop(busyKey);
     };
@@ -105,13 +109,28 @@
         mine.wake = lock;
     };
 
+    // Held by the page that writes, and gone with it however it ends.
+    const lockName = 'dao-tell';
+    const hold = mine => navigator.locks?.request(lockName, { mode: 'shared' },
+        () => writing === mine ? new Promise(resolve => { mine.free = resolve; }) : null).catch(() => { /* only for other windows */ });
+    const isWritingElsewhere = async () => {
+        try { return (await navigator.locks.query()).held.some(l => l.name === lockName); } catch { return false; }
+    };
+    const noticeClosed = async () => {
+        const closed = stored.get(busyKey);
+        if (!closed || await isWritingElsewhere()) return;
+        stored.set(weakKey, closed);
+        stored.drop(busyKey);
+    };
+
     const write = async el => {
         if (writing || !take) return;
         const { speech, worker: address } = el.dataset;
-        const mine = writing = { worker: new Worker(address, { type: 'module' }), wake: null };
+        const mine = writing = { worker: new Worker(address, { type: 'module' }), wake: null, free: null };
         const bar = $('progress', el);
         bar.removeAttribute('value');
         say(el, '');
+        hold(mine);
         stored.set(busyKey, speech);
         show(el);
         try {
@@ -153,11 +172,11 @@
         show(el);
     };
 
-    document.addEventListener('dao:voice', async e => {
-        const el = e.target.closest('[data-tell]');
-        if (!el) return;
+    const hear = async (el, heard) => {
         stop();
-        take = e.detail;
+        take = heard;
+        await noticed;
+        if (take !== heard) return;
         $('[data-tell-recording]', el).value = take?.id ?? 0;
         const before = stored.get(wordsKey);
         if (!take) {
@@ -172,11 +191,16 @@
             if (speech && stored.get(weakKey) !== speech && await isHere(speech)) { write(el); return; }
         }
         show(el);
+    };
+    document.addEventListener('dao:voice', e => {
+        const el = e.target.closest('[data-tell]');
+        if (el) hear(el, e.detail);
     });
 
     document.addEventListener('click', e => {
         const el = e.target instanceof Element ? e.target.closest('[data-tell]') : null;
         if (!el) return;
+        if (e.target.closest('[data-tell-retry]')) { stored.drop(weakKey); write(el); }
         if (e.target.closest('[data-tell-write]')) write(el);
         if (e.target.closest('[data-tell-stop]')) { stop(); say(el, ''); show(el); }
     });
@@ -191,7 +215,7 @@
         stored.set(busyKey, box()?.dataset.speech);
         keepAwake(writing);
     });
-    addEventListener('pagehide', () => stored.drop(busyKey));
+    addEventListener('pagehide', () => { if (writing) stored.drop(busyKey); });
 
     const init = () => {
         const el = box();
@@ -203,11 +227,11 @@
         known = el;
         stop();
         take = null;
-        const closed = stored.get(busyKey);
-        if (el && closed) {
-            stored.set(weakKey, closed);
-            stored.drop(busyKey);
-        }
+        if (!el) return;
+        noticed = noticeClosed();
+        // The recorder may have found the kept recording before this script was here to hear of it.
+        const recorded = window.dao.recorded?.($('[data-recorder]', el));
+        if (recorded) hear(el, recorded);
     };
     window.Blazor?.addEventListener('enhancedload', init);
     init();

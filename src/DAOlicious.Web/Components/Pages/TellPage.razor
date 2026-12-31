@@ -34,6 +34,7 @@
                 <button type="button" class="btn btn--quiet" data-tell-stop>@T["Common.Cancel"]</button>
             </div>
             <p class="hint tell__status" role="status" data-tell-status></p>
+            <button type="button" class="btn btn--quiet" data-tell-retry hidden>@T["Status.Retry"]</button>
             <form method="post" action="@TellEndpoints.PostPath" data-enhance class="form">
                 <AntiforgeryToken />
                 <input type="hidden" name="recording" value="0" data-tell-recording />
@@ -47,7 +48,8 @@
         </div>
     </div>
     <div hidden data-page-script="@Assets["js/pages/tell.js"]"></div>
-    <div hidden data-page-script="@Assets["js/pages/voice-recorder.js"]" data-voice-of="@ToldVoice.OfTell(Households.For(HttpContext).Id)"></div>
+    <div hidden data-page-script="@Assets["js/pages/voice-recorder.js"]" data-voice-of="@ToldVoice.OfTell(Households.For(HttpContext).Id)"
+         data-told-of="@ToldVoice.OfCheck(Households.For(HttpContext).Id)"></div>
 }
 </div>
 
