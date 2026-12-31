@@ -96,7 +96,7 @@ public sealed class TextSizeTests : IDisposable
         var html = await (await _client.SendAsync(req)).Content.ReadAsStringAsync();
 
         Assert.Contains(expectedAttribute, html, StringComparison.Ordinal);
-        Assert.Contains($"text={cookie}&amp;returnUrl=%2Fprofile%3Fsheet%3Ddarstellung\" class=\"segmented__item\" aria-current=\"page\"", html, StringComparison.Ordinal);
+        Assert.Contains(ChosenLink(cookie), html, StringComparison.Ordinal);
     }
 
     [Theory]
@@ -116,7 +116,7 @@ public sealed class TextSizeTests : IDisposable
         Assert.Equal(marked == "auto", root.Contains("data-text-auto", StringComparison.Ordinal));
         Assert.Equal(expected?.Contains("data-text=", StringComparison.Ordinal) == true, root.Contains("data-text=", StringComparison.Ordinal));
         Assert.Contains("text=auto&amp;", html, StringComparison.Ordinal);
-        Assert.Contains($"text={marked}&amp;returnUrl=%2Fprofile%3Fsheet%3Ddarstellung\" class=\"segmented__item\" aria-current=\"page\"", html, StringComparison.Ordinal);
+        Assert.Contains(ChosenLink(marked), html, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -126,6 +126,10 @@ public sealed class TextSizeTests : IDisposable
 
         Assert.DoesNotContain("data-text=", html, StringComparison.Ordinal);
         Assert.DoesNotContain("text=auto&amp;", html, StringComparison.Ordinal);
-        Assert.Contains("text=normal&amp;returnUrl=%2Fprofile%3Fsheet%3Ddarstellung\" class=\"segmented__item\" aria-current=\"page\"", html, StringComparison.Ordinal);
+        Assert.Contains(ChosenLink("normal"), html, StringComparison.Ordinal);
     }
+
+    /// <summary>Every size carries its key for the letters drawn in that size; "Automatisch" has none.</summary>
+    private static string ChosenLink(string key) =>
+        $"text={key}&amp;returnUrl=%2Fprofile%3Fsheet%3Ddarstellung\" class=\"segmented__item{(key == "auto" ? "\"" : $" text-size-picker__item\" data-size=\"{key}\"")} aria-current=\"page\"";
 }
