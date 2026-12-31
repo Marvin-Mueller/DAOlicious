@@ -64,6 +64,28 @@ public sealed partial class ShoppingEndpointsTests
         Assert.Contains(CookButton, await app.TodayAsync(), StringComparison.Ordinal);
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Left_OfAPlannedDish_IsAskedOnceUnderIt_WhetherItLeadsTheCardOrNot(bool leads)
+    {
+        if (!leads)
+        {
+            _ = MealPlans.Add(ClockDay, MealSlot.Dinner, "salad", "Gurkensalat", _robin.Id, ClockDay);
+        }
+        PlanGratin(MealSlot.Dinner);
+        using var app = new ClockedApp(this);
+        Assert.Equal(leads, (await app.TodayAsync()).Contains(CookButton, StringComparison.Ordinal));
+        await app.PostAsync(CookFinish.Path, new KeyValuePair<string, string>("recipeId", "gratin"));
+
+        var today = await app.TodayAsync();
+        Assert.DoesNotContain(CookButton, today, StringComparison.Ordinal);
+        var list = today.Split("today-card__list");
+        Assert.Equal(leads ? 1 : 2, list.Length);
+        Assert.Contains("Portionen übrig?", list[^1], StringComparison.Ordinal);
+        Assert.Equal(2, today.Split("data-testid=\"today-left\"").Length);
+    }
+
     [Fact]
     public async Task Today_ARestOfYesterday_IsNotOfferedToCook()
     {

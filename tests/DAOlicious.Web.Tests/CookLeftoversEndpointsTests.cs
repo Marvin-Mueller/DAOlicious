@@ -123,31 +123,6 @@ public sealed partial class ShoppingEndpointsTests
         Assert.Equal(2, new CookedStore(new HouseholdFolder(_dir)).Recent(DateTimeOffset.UtcNow).Count);
     }
 
-    [Theory]
-    [InlineData(true)]
-    [InlineData(false)]
-    public async Task Left_OfAPlannedDish_IsAskedOnceUnderIt_WhetherItLeadsTheCardOrNot(bool leads)
-    {
-        _ = await ChooseRobinAsync();
-        var day = Evening();
-        _query.Setup("gratin", _query.GetById("gratin")! with { Instructions = ["Alles backen."] });
-        if (!leads)
-        {
-            _ = MealPlans.Add(day, MealSlot.Dinner, "salad", "Gurkensalat", _robin.Id, day);
-        }
-        _ = MealPlans.Add(day, MealSlot.Dinner, "gratin", "Kartoffelgratin", _robin.Id, day);
-        const string cook = "data-testid=\"today-cook\"";
-        Assert.Equal(leads, (await TextAsync("/")).Contains(cook, StringComparison.Ordinal));
-        _ = await FinishAsync();
-
-        var today = await TextAsync("/");
-        Assert.DoesNotContain(cook, today, StringComparison.Ordinal);
-        var list = today.Split("today-card__list");
-        Assert.Equal(leads ? 1 : 2, list.Length);
-        Assert.Contains("Portionen übrig?", list[^1], StringComparison.Ordinal);
-        Assert.Equal(2, today.Split("data-testid=\"today-left\"").Length);
-    }
-
     [Fact]
     public async Task Left_OfADishThatWasNotPlanned_ShowsWithoutNothingPlanned()
     {
