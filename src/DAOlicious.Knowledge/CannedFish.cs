@@ -55,7 +55,9 @@ internal static partial class CannedFish
         {
             // "Mais und Forelle, je 1 Dose" is said of the list in front, whatever follows: "ohne Zucker und Salz", "Öl abgegossen,
             // abgetropft". Behind a single fish or one with an amount of its own, only a list behind the pack is what it holds.
-            return !isBehindItsFood && !HasFishInAList(tokens[..each], named) && FoodBehind(tokens, pack + 1, named) is { } first && IsList(tokens[first..], named)
+            // With a second pack on the line an amount proves nothing: "200 g Lachs, 1 Dose à 150 g, je 1 Dose Mais und Karotten".
+            return !isBehindItsFood && tokens.Count(t => Pack().IsMatch(t)) == 1
+                && !HasFishInAList(tokens[..each], named) && FoodBehind(tokens, pack + 1, named) is { } first && IsList(tokens[first..], named)
                 ? FishOfTheList(tokens, first, named)
                 : tokens.Find(t => IsWord(t) && named(t) == Named.Fish);
         }
