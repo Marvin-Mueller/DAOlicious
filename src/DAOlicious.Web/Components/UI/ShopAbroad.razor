@@ -117,14 +117,14 @@
                     <span class="abroad__note">@T["Shopping.Abroad.Slip.Hint"]</span>
                 </li>
             }
-            @if (Refunds || Declares)
+            @if (Border.Final.Refunding is not null || Declares)
             {
                 @* What the symbols beside an arrow on the list stand for. *@
                 <li class="abroad__row">
                     <span>@T["Shopping.Abroad.Compared"]</span>
-                    @if (Refunds)
+                    @if (Border.Final.Refunding is { } refund)
                     {
-                        <span class="abroad__note"><Icon Name="receipt" /> @T["Shopping.Abroad.Compared.Refund", Number(count.Slip!.Vat)]</span>
+                        <span class="abroad__note"><Icon Name="receipt" /> @T["Shopping.Abroad.Compared.Refund", Number(refund.Vat)]</span>
                     }
                     @if (Declares)
                     {
@@ -181,8 +181,6 @@
     };
 
     private string Money(decimal value) => value.ToString("0.00", T.Language.Culture);
-
-    private bool Refunds => Border.Count is { Slip: { } slip } count && count.Sums.Values.Any(sum => sum > slip.Over);
 
     private bool Declares => Border.Count?.Value?.Zone == ValueZone.Declare;
 

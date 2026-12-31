@@ -78,7 +78,7 @@
     font: var(--type-subhead);
     transition: background-color var(--dur) var(--ease), color var(--dur) var(--ease);
 }
-button.segmented__item { border: 0; cursor: pointer; transition: background-color var(--dur) var(--ease), color var(--dur) var(--ease); }
+button.segmented__item { border: 0; cursor: pointer; }
 button.segmented__item:not([aria-pressed="true"]) { background: none; }
 .segmented__item:hover { color: var(--color-text); }
 .segmented__item[aria-current="page"],

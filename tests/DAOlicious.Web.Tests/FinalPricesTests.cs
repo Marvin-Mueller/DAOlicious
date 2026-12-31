@@ -106,6 +106,44 @@ public sealed class FinalPricesTests
     }
 
     [Fact]
+    public void NothingTakesTheTripOverTheValueLimit()
+    {
+        // One person: 150 francs are about 173 euros with the German VAT.
+        ShoppingLine rice = Line("Reis", ""), pasta = Line("Nudeln", "");
+        Assert.Empty(Suggest(On(170), [Swiss, German], (8m, 10m), rice, pasta));
+        Assert.Equal(["Reis"], Suggest(On(160), [Swiss, German], (8m, 10m), rice, pasta));
+        Assert.Equal(["Reis", "Nudeln"], Suggest(On(150), [Swiss, German], (8m, 10m), rice, pasta));
+        // Two packs of a kilogram.
+        Assert.Null(On(160).Compare(Line("Reis", "2 kg"), Paid(8m, German, new PackSize(1000, PackSize.Grams)), Paid(10m, Swiss)));
+        Assert.NotNull(On(160).Compare(rice, Paid(8m, German), Paid(10m, Swiss)));
+        // The first line abroad alone can be too much.
+        Assert.Empty(Suggest(On(0), [Swiss, German], (180m, 250m), rice));
+        // Above it the VAT is due anyway and part of the comparison.
+        Assert.Equal(["Reis", "Nudeln"], Suggest(On(300), [Swiss, German], (8m, 10m), rice, pasta));
+    }
+
+    [Fact]
+    public void TheValueLimit_CountsWhatAUsualProductCosts()
+    {
+        var rice = Line("Reis", "");
+        var products = new Dictionary<string, ItemProduct> { [rice.Key] = new("REIS", "Demo", German.Name, At) };
+        var prices = new Dictionary<string, IReadOnlyList<PaidPrice>> { [ShoppingPriceStore.Key(rice.Name)] = [Paid(8m, German)] };
+
+        Assert.Empty(MarketSuggestions.For([rice], [Swiss, German], products, prices, On(170)));
+        _ = Assert.Single(MarketSuggestions.For([rice], [Swiss, German], products, prices, On(160)));
+    }
+
+    [Fact]
+    public void TheSlipThatCounts_IsTheOneOfAnyShopOnTheList()
+    {
+        var french = new Market("fr", "", "Demo Alsace", "68300 Saint-Louis", "", 47.59, 7.56, null);
+
+        Assert.Null(On(40).Refunding);
+        Assert.Null(On(300, french).Refunding);
+        Assert.Equal(7, On(60).Refunding?.Vat);
+    }
+
+    [Fact]
     public void AShopAbroadWithoutASlipRule_StillGetsTheHomeVat()
     {
         var french = new Market("fr", "", "Demo Alsace", "68300 Saint-Louis", "", 47.59, 7.56, null);

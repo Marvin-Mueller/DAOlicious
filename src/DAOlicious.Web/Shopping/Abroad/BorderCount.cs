@@ -162,13 +162,17 @@ public sealed record BorderCount(HomeRules Rules, IReadOnlyList<AllowanceUse> Us
         var free = rules.ValueLimit * party.Count;
         var value = new BorderValue(
             costs.Sum(c => c.Sum), [.. costs.SelectMany(c => c.Unpriced)], shops.Count == 1 ? slip?.Over : null,
-            free / rules.Rate.Euro * (1 + ((slip?.Vat ?? 0) / 100)), free, party.Count);
+            FreeUpTo(rules, party, slip), free, party.Count);
         return new BorderCount(
             rules, Count(rules, [.. bought.Select(b => b.Entry)], party), slip,
             shops.Zip(costs).ToDictionary(x => x.First.Id, x => x.Second.Sum, StringComparer.Ordinal),
             shops.Zip(costs).SelectMany(x => x.Second.Parts.Select(p => (Shop: x.First.Id, Line: p.Key, p.Value))).ToDictionary(p => (p.Shop, p.Line), p => p.Value), value.Sum > 0 ? value : null,
             bought.Where(b => !b.Entry.Done).Select(b => ShoppingList.KeyOf(b.Entry.Name)).ToHashSet(StringComparer.Ordinal));
     }
+
+    /// <summary>The value limit of everyone who comes along as a price in the shop: converted, with the VAT the receipt shows.</summary>
+    internal static decimal FreeUpTo(HomeRules rules, BorderParty party, ExportSlipRule? slip) =>
+        rules.ValueLimit * party.Count / rules.Rate.Euro * (1 + ((slip?.Vat ?? 0) / 100));
 
     private static bool Abroad(Market? market, string home) =>
         market is not null && MarketCountry.Of(market) is { } country && country != home;

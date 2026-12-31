@@ -14,7 +14,7 @@ public partial class ShoppingListPage
     private string? HereMarket(ShoppingLine line) => (line.Done, Sectioned, _tripMarkets.Count == 1) switch
     {
         (true, _, _) => null,
-        (false, true, _) => MarketName(line.MarketId),
+        (false, true, _) => MarketName(line.MarketId) ?? _trip?.Name,
         (false, false, true) => _tripMarkets[0].Name,
         _ => null,
     };

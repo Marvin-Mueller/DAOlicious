@@ -30,7 +30,7 @@
             }
             @foreach (var (other, i) in Others.Select((o, i) => (o, i)))
             {
-                @(i > 0 || Elsewhere(paid) || Converted(paid) is not null ? " · " : "")<span class="shop-item__price-other">@T["Shopping.Prices.Other", Prices.Both(other), other.Market!] <ShopPriceGap Gap="Lower(other, paid)" Named /></span>
+                @(i > 0 || Elsewhere(paid) || Converted(paid) is not null ? " · " : "")<span class="shop-item__price-other">@T["Shopping.Prices.Other", Prices.Both(other), other.Market!]</span> <ShopPriceGap Gap="Lower(other, paid)" Named />
             }
         </span></span>
     }

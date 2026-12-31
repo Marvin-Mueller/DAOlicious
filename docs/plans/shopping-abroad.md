@@ -93,7 +93,8 @@ same sheet at any time. No new page.
   (7 %, the least that comes back); above the value limit the Swiss 2.6 % on the net value are added, also where no
   refund is known for the country.
 - No duty is calculated: where an allowance has no room left for a line, it gets neither arrow nor suggestion. No suggestion
-  takes so much out of a shop that its receipt drops below the slip's limit. Suggestions of every kind (usual market,
+  takes so much out of a shop that its receipt drops below the slip's limit, and neither arrow nor suggestion takes the
+  trip over the value limit, which would make the home VAT due on everything (known prices only). Suggestions of every kind (usual market,
   product, price) count together (`BorderRoom`).
 - Said only from 5 % and 0.20 on and with prices of the last half year. A usual market or product stays.
 - Shown as an arrow with the percentage at the other market's price on the line, and in the suggestions of a round with

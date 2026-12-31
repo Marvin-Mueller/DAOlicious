@@ -30,7 +30,7 @@ public sealed class BorderView(
 
     /// <summary>What an item costs in the end, on either side of the border.</summary>
     public FinalPrices Final => field ??= new FinalPrices(
-        MarketCountry.Home(texts.Language, markets.Favourites()), markets.Favourites(), Count, Party, audiences.Today());
+        MarketCountry.Home(texts.Language, markets.Favourites()), markets.Favourites(), Count, Party, audiences.Today(), rates.Franc);
 
     /// <summary>The household asked not to see it on the list.</summary>
     public bool Hidden => trips.Get().Hidden;

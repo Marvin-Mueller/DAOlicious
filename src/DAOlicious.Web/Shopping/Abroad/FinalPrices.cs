@@ -28,7 +28,9 @@ public sealed record PriceGap(decimal There, decimal Here, string? Unit, bool Re
 /// <param name="count">The trip across the border so far; null when nothing is bought abroad.</param>
 /// <param name="party">Who comes along.</param>
 /// <param name="today">Today: old prices say nothing any more.</param>
-public sealed class FinalPrices(string? home, IReadOnlyList<Market> favourites, BorderCount? count, BorderParty party, DateOnly today)
+/// <param name="rate">The newest exchange rate; null = the one of the rules.</param>
+public sealed class FinalPrices(
+    string? home, IReadOnlyList<Market> favourites, BorderCount? count, BorderParty party, DateOnly today, EuroRate? rate = null)
 {
     /// <summary>After half a year a price is no basis for sending anyone to another shop.</summary>
     private const int MaxAgeDays = 183;
@@ -36,7 +38,12 @@ public sealed class FinalPrices(string? home, IReadOnlyList<Market> favourites, 
     /// <summary>Smaller differences are noise: another branch, a week later.</summary>
     private const decimal MinShare = 0.05m, MinSaving = 0.20m;
 
-    private readonly HomeRules? _rules = home is null ? null : BorderRules.Default.Homes.GetValueOrDefault(home);
+    private readonly HomeRules? _rules = home is not null && BorderRules.Default.Homes.TryGetValue(home, out var stored)
+        ? stored with { Rate = rate ?? stored.Rate }
+        : null;
+
+    /// <summary>The slip rule that prices of a shop on the list are counted with now, or null: its receipt is high enough.</summary>
+    public ExportSlipRule? Refunding => favourites.Where(IsAbroad).Select(m => SlipAt(m) is { } slip && SumAt(m) > slip.Over ? slip : null).FirstOrDefault(s => s is not null);
 
     /// <summary>How far <paramref name="there"/> undercuts <paramref name="here"/>, or null when it does not, not enough, or nobody can tell.</summary>
     public PriceGap? Compare(PaidPrice there, PaidPrice here)
@@ -57,15 +64,16 @@ public sealed class FinalPrices(string? home, IReadOnlyList<Market> favourites, 
 
     /// <summary>
     /// <see cref="Compare(PaidPrice, PaidPrice)"/> for a line of the list: null as well when the cheaper
-    /// price is across the border and the line's allowance has no room for it, because duty comes on top.
+    /// price is across the border and has no room there: duty would come on top, or the line would take
+    /// the trip over the value limit and make the home VAT due on everything.
     /// </summary>
     public PriceGap? Compare(ShoppingLine line, PaidPrice there, PaidPrice here)
     {
         ArgumentNullException.ThrowIfNull(line);
         ArgumentNullException.ThrowIfNull(there);
-        var hasRoom = !IsAbroad(there) || GroupOf(line) is not { } group
-            || (count?.OpenAbroad.Contains(line.Key) == true ? FreeOf(group) >= 0 : Fits(group, line, 0));
-        return hasRoom ? Compare(there, here) : null;
+        var counted = count?.OpenAbroad.Contains(line.Key) == true;
+        var hasRoom = !IsAbroad(there) || GroupOf(line) is not { } group || (counted ? FreeOf(group) >= 0 : Fits(group, line, 0));
+        return hasRoom && (counted || !IsAbroad(there) || StaysFree(MarketOf(there), CostOf(line, there))) ? Compare(there, here) : null;
     }
 
     /// <summary>Starts a round of suggestions, which together must respect the limits.</summary>
@@ -115,6 +123,25 @@ public sealed class FinalPrices(string? home, IReadOnlyList<Market> favourites, 
     /// <summary>What the line adds to that market's sum now, all its packs together.</summary>
     internal decimal PartOf(Market market, ShoppingLine line) => count?.Parts.GetValueOrDefault((market.Id, line.Key)) ?? 0;
 
+    /// <summary>What the line costs at that price, in the money paid there, as many packs as it needs.</summary>
+    internal static decimal CostOf(ShoppingLine line, PaidPrice price)
+    {
+        var sizes = line.Quantity.Split(" + ").Select(LineSize.Of).ToList();
+        var needed = sizes[0] is { } first && sizes.TrueForAll(s => s?.Unit == first.Unit) ? new PackSize(sizes.Sum(s => s!.Amount), first.Unit) : null;
+        return (price.Paid?.Amount ?? price.Amount) * ShoppingCost.Packs(price, needed);
+    }
+
+    /// <summary>
+    /// Whether <paramref name="more"/> bought at a shop abroad keeps the trip within the value limit. Once it is
+    /// exceeded the home VAT is already part of every price abroad, so it speaks against nothing any more.
+    /// </summary>
+    internal bool StaysFree(Market? market, decimal more)
+    {
+        var sum = count?.Value?.Sum ?? 0;
+        var limit = count?.Value?.FreeUpTo ?? (_rules is null ? decimal.MaxValue : BorderCount.FreeUpTo(_rules, party, market is null ? null : SlipAt(market)));
+        return sum > limit || sum + more <= limit;
+    }
+
     internal AllowanceGroup? GroupOf(ShoppingLine line) => _rules?.Groups.FirstOrDefault(g => g.Holds(line.Name, line.Department));
 
     /// <summary>Whether the line still fits beside <paramref name="taken"/>; without a weight as long as anything is free.</summary>
@@ -138,20 +165,22 @@ public sealed class FinalPrices(string? home, IReadOnlyList<Market> favourites, 
 }
 
 /// <summary>
-/// Keeps several suggestions within the limits together: none may push an allowance over its limit
-/// or take so much out of a shop that its receipt no longer brings the export slip.
+/// Keeps several suggestions within the limits together: none may push an allowance or the value of the
+/// trip over its limit, or take so much out of a shop that its receipt no longer brings the export slip.
 /// </summary>
 /// <param name="prices">The prices and limits it starts from.</param>
 public sealed class BorderRoom(FinalPrices prices)
 {
     private readonly Dictionary<string, decimal> _used = [with(StringComparer.Ordinal)];
     private readonly Dictionary<string, decimal> _left = [with(StringComparer.Ordinal)];
+    private decimal _spent;
 
     /// <summary>Notes that a line is bought at <paramref name="to"/>; false (and nothing noted) when a limit speaks against it.</summary>
     /// <param name="line">The line.</param>
     /// <param name="to">The suggested market.</param>
     /// <param name="from">Where it would be bought now.</param>
-    public bool Take(ShoppingLine line, Market to, Market? from)
+    /// <param name="price">Last price paid at <paramref name="to"/>; without one its value is unknown and not counted.</param>
+    public bool Take(ShoppingLine line, Market to, Market? from, PaidPrice? price)
     {
         ArgumentNullException.ThrowIfNull(line);
         ArgumentNullException.ThrowIfNull(to);
@@ -160,6 +189,18 @@ public sealed class BorderRoom(FinalPrices prices)
         if (group is not null && !prices.Fits(group, line, used))
         {
             return false;
+        }
+
+        // What moves from one shop abroad to another is in the sum already.
+        var spent = _spent;
+        if (price is not null && prices.IsAbroad(to))
+        {
+            var more = FinalPrices.CostOf(line, price) - (from is not null && prices.IsAbroad(from) ? prices.PartOf(from, line) : 0);
+            spent += Math.Max(0, more);
+            if (more > 0 && !prices.StaysFree(to, spent))
+            {
+                return false;
+            }
         }
 
         if (from is not null && prices.IsAbroad(from) && prices.SlipAt(from) is { } slip && prices.SumAt(from) > slip.Over)
@@ -173,6 +214,7 @@ public sealed class BorderRoom(FinalPrices prices)
             _left[from.Id] = left;
         }
 
+        _spent = spent;
         if (group is not null)
         {
             _used[group.Key] = used + (FinalPrices.KilosOf(line) ?? 0);
