@@ -527,6 +527,8 @@ public class FishHistamineTests
     [InlineData("forelle und honig", "Forelle plus Honig, je 1 Dose Rapsöl abgegossen, abgetropft")]
     [InlineData("forelle und honig", "Forelle bzw. Honig, je 1 Dose Rapsöl abgegossen, abgetropft")]
     [InlineData("forelle und honig", "Forelle - Honig, je 1 Dose Rapsöl abgegossen, abgetropft")]
+    [InlineData("honig und forelle", "Honig, 285 g. Forelle, je 1 Dose Rapsöl abgegossen, abgetropft")]
+    [InlineData("forelle und quarxel", "Forelle und Quarxel, je 1 Dose Rapsöl abgegossen, abgetropft")]
     [InlineData("forelle und honig", "Forelle; Honig; je 1 Dose Rapsöl abgegossen, abgetropft")]
     [InlineData("forelle und honig", "Forelle und Honig, beides aus der Dose ohne Rapsöl")]
     [InlineData("forelle und honig", "Forelle und Honig, jeweils aus der Dose, ohne Rapsöl und Zucker")]

@@ -225,14 +225,15 @@ internal static partial class CannedFish
     /// <summary>
     /// "Forelle und Mais", "Forelle in Öl und Mais", "Forelle mit Mais": a fish next to another food, without an amount of
     /// its own as in "Mais und 200 g Forelle" and "Mais, frische Forelle". The size of the pack in front is no such amount:
-    /// "Mais, 285 g, und Forelle".
+    /// "Mais, 285 g, und Forelle". Any noun counts as the other food, because not every food is known: "Forelle und Yacon".
     /// </summary>
     private static bool HasFishInAList(List<string> tokens, Func<string, Named> named)
     {
         var foods = Enumerable.Range(0, tokens.Count).Where(i => NamesFood(tokens[i], named)).ToList();
-        return foods.Count > 1 && foods.Index().Any(f => named(tokens[f.Item]) == Named.Fish
+        var isList = tokens.Count(t => IsWord(t) && (char.IsUpper(t[0]) || NamesFood(t, named))) > 1;
+        return isList && foods.Index().Any(f => named(tokens[f.Item]) == Named.Fish
             && !tokens[(f.Index == 0 ? 0 : foods[f.Index - 1] + 1)..f.Item].AsEnumerable().Reverse()
-                .TakeWhile(t => !Stop().IsMatch(t))
+                .TakeWhile(t => t != "." && !Stop().IsMatch(t))
                 .Any(t => char.IsDigit(t[0]) || OnItsOwn().IsMatch(t)));
     }
 
