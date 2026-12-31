@@ -50,7 +50,7 @@ public partial class RecipeDetail
     /// in-place post must not show them again or reopen their sheet.
     /// </summary>
     internal static readonly string[] DoneParams =
-        ["shopping", DAOlicious.Web.Planning.MealPlanEndpoints.PlannedParam, DAOlicious.Web.Planning.MealPlanEndpoints.DayFullParam, DAOlicious.Web.Household.RecipeSharing.SentParam, RecipeVoiceEndpoints.Param];
+        ["shopping", DAOlicious.Web.Planning.MealPlanEndpoints.PlannedParam, DAOlicious.Web.Planning.MealPlanEndpoints.DayFullParam, DAOlicious.Web.Household.RecipeSharing.SentParam, RecipeVoiceEndpoints.Param, CookFinish.Param];
 
     /// <summary>"?original=1": show the German original instead of a stored translation.</summary>
     [SupplyParameterFromQuery(Name = "original")]
