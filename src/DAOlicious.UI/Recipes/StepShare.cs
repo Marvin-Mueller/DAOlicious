@@ -116,18 +116,15 @@ internal static partial class StepShare
     private static bool IsOtherName(string word, int line, IReadOnlyList<RecipeIngredientDto> ingredients)
     {
         var folded = StepWork.Fold(word);
-        if (NoFood().IsMatch(folded) || StepIngredients.Names(ingredients[line], word)
-            || ingredients.Any(other => StepIngredients.Names(other, word) && !StepIngredients.IsWiderName(other, word)))
-        {
-            return false;
-        }
-
-        return IsKindOf(folded, ingredients[line])
-            || ((folded.Length > 3 || ShortFood().IsMatch(folded))
-                && (EndsWith(ingredients[line], folded)
-                    // "Reis" is no "Reisessig" when a "Basmatireis" is there too.
-                    || (folded.Length > 3 && char.IsUpper(word[0]) && OwnWords(ingredients[line]).Any(name => name != folded && name.StartsWith(folded, StringComparison.Ordinal))
-                        && !ingredients.Any(other => EndsWith(other, folded)))));
+        return !NoFood().IsMatch(folded)
+            && !StepIngredients.Names(ingredients[line], word)
+            && !ingredients.Any(other => StepIngredients.Names(other, word) && !StepIngredients.IsWiderName(other, word))
+            && (IsKindOf(folded, ingredients[line])
+                || ((folded.Length > 3 || ShortFood().IsMatch(folded))
+                    && (EndsWith(ingredients[line], folded)
+                        // "Reis" is no "Reisessig" when a "Basmatireis" is there too.
+                        || (folded.Length > 3 && char.IsUpper(word[0]) && OwnWords(ingredients[line]).Any(name => name != folded && name.StartsWith(folded, StringComparison.Ordinal))
+                            && !ingredients.Any(other => EndsWith(other, folded))))));
     }
 
     /// <summary>Whether a longer word of the line ends with that one, in whatever number ("Tomate" of the "Kirschtomaten").</summary>
@@ -136,12 +133,13 @@ internal static partial class StepShare
             && (name.EndsWith(folded, StringComparison.Ordinal) || StepIngredients.Stem(name).EndsWith(StepIngredients.Stem(folded), StringComparison.Ordinal)));
 
     /// <summary>"Käse", "Kräuter": what a recipe may call a line by its kind; its department says which kinds it can be.</summary>
-    private static bool IsKindOf(string folded, RecipeIngredientDto line) =>
-        Cheese().IsMatch(folded)
-            ? line.Department is null or "dairy" && !OtherDairy().IsMatch(StepWork.Fold($"{line.Item} {line.CanonicalName} {line.RawText}"))
-            : Herbs().IsMatch(folded)
-                ? line.Department is null or "produce" or "spices" && HerbName().IsMatch(StepWork.Fold($"{line.Item} {line.CanonicalName} {line.RawText}"))
-                : NutsOrSeeds().IsMatch(folded) && NutName().IsMatch(StepWork.Fold($"{line.Item} {line.CanonicalName} {line.RawText}"));
+    private static bool IsKindOf(string folded, RecipeIngredientDto line)
+    {
+        var name = StepWork.Fold($"{line.Item} {line.CanonicalName} {line.RawText}");
+        return (Cheese().IsMatch(folded) && line.Department is null or "dairy" && !OtherDairy().IsMatch(name))
+            || (Herbs().IsMatch(folded) && line.Department is null or "produce" or "spices" && HerbName().IsMatch(name))
+            || (NutsOrSeeds().IsMatch(folded) && NutName().IsMatch(name));
+    }
 
     private static IEnumerable<string> OwnWords(RecipeIngredientDto line) =>
         AnyWord().Matches($"{line.RawText} {line.Item} {line.CanonicalName}").Select(m => StepWork.Fold(m.Value));
