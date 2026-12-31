@@ -60,7 +60,7 @@ internal static partial class MeatStates
             else if (!NamesAnotherFood(part) && IsSaidOfTheMeat(part))
             {
                 states.AddRange(State().Matches(part)
-                    .Where(m => !IsNegated(part[..m.Index], named) && !IsWipedDry(line, at + m.Index, m.Value, part))
+                    .Where(m => !IsNegated(part[..m.Index], m.Value) && !IsWipedDry(line, at + m.Index, m.Value, part))
                     .Select(m => (Spelled(m.Value), (at + m.Index)..(at + m.Index + m.Length))));
             }
             else if (NamesAnotherFood(part) || (!Aside().IsMatch(part) && !onlyDescribes(part)))
@@ -79,14 +79,17 @@ internal static partial class MeatStates
     }
 
     /// <summary>
-    /// "nicht geräuchert", "ohne lange Reifung". A noun behind "ohne" ends what is negated: "ohne Knochen aus der Dose" and
-    /// "ohne Salz mariniert" leave out only the bone and the salt.
+    /// "nicht geräuchert", "ohne lange Reifung". A word behind "ohne" is what is left out and ends what is negated:
+    /// "ohne Knochen aus der Dose" and "ohne gewürze mariniert" leave out only the bone and the spices. It belongs to
+    /// the negation only right in front of the state, as a word for how long or how much or in front of the name of
+    /// a process ("ohne künstliche Reifung"); no capital letter is asked for, because lines in small letters have none.
     /// </summary>
-    private static bool IsNegated(string inFront, Func<string, Named> named) =>
+    private static bool IsNegated(string inFront, string state) =>
         Negated().Match(inFront) is { Success: true } negated
         && !(negated.Groups["thing"] is { Success: true } thing
             && (WholePartOfTheAnimal().IsMatch(thing.Value)
-                || (negated.Value.StartsWith("ohne", StringComparison.OrdinalIgnoreCase) && (char.IsUpper(thing.Value[0]) || named(thing.Value) != Named.Nothing))));
+                || (negated.Value.StartsWith("ohne", StringComparison.OrdinalIgnoreCase)
+                    && !(string.IsNullOrWhiteSpace(inFront[(thing.Index + thing.Length)..]) && (HowLongOrMuch().IsMatch(thing.Value) || Process().IsMatch(state))))));
 
     /// <summary>"gewaschen, getrocknet", "mit Küchenpapier getrocknet": dry on the outside only.</summary>
     private static bool IsWipedDry(string line, int at, string state, string part) =>
@@ -135,6 +138,13 @@ internal static partial class MeatStates
     [GeneratedRegex(@"(?<!\p{L})(?:nicht|nie|kein\p{L}*|ohne|weder|statt)\s+(?:(?<thing>\p{L}+)\s+)?(?:(?:\p{L}*ge\p{L}+t|mariniert|abgehangen|eingelegt|aus|der|dem|einer|oder|und|noch|/)\s+)*$",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex Negated();
+
+    /// <summary>"ohne lange Reifung", "ohne weitere Marinade", "ohne zu räuchern".</summary>
+    [GeneratedRegex(@"^(?:(?:lang|länger|kurz|gro(?:ss|ß)|viel|jed|jeglich|weiter|zusätzlich|vorherig|extra|besonder)\p{L}{0,2}|zu)$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex HowLongOrMuch();
+
+    [GeneratedRegex("(?:ung|räuchern|pökeln|aging|marinade|fermentation)$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex Process();
 
     [GeneratedRegex(@"^(?:[\d.,–-]+|gut|lange?|lang|kurz|sehr|leicht|mild|stark|schon|bereits|fertig|selbst|am|knochen|trocken|nass|frisch|roh|nach|tage?n?|wochen?|monaten?|stunden|mindestens|mind\.?|ca\.?|und|nicht|noch)$",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]

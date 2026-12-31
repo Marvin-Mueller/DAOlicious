@@ -44,7 +44,7 @@ internal static partial class MeatStates
             (KeptStem().IsMatch(word.Item.Text) || (word.Index > 0 && KeptInTwoWords().IsMatch($"{part.Item.Words[word.Index - 1].Text} {word.Item.Text}"))
                 || LiesInJellyOrBrine(line, part.Item, word.Item))
             && !read.Any(r => r.Start.Value <= word.Item.At && word.Item.At < r.End.Value)
-            && !IsNegated(line[part.Item.At..word.Item.At], named)
+            && !IsNegated(line[part.Item.At..word.Item.At], word.Item.Text)
             && !LeftoversOfThisDish().IsMatch(line[word.Item.At..])
             && !IsWipedDry(line, word.Item.At, word.Item.Text, part.Item.Text)
             && !IsSaidOfAnother(line, parts, part.Index, word.Index)));
@@ -172,8 +172,9 @@ internal static partial class MeatStates
         }
 
         // Else the food in front. What is only added ("mit Kräutern mariniert", "ohne Fett, dry aged") is none, but
-        // may be what lies in the can, unless it is left out ("ohne Tomaten aus der Dose"). No vegetable hangs or is dry aged.
-        var inFront = words.Take(position).Where((_, i) => !(isPack && IsLeftOut(words, i))).ToList();
+        // may be what lies in the can. What is left out is neither in the can nor kept ("ohne Tomaten aus der Dose",
+        // "ohne Butter mariniert"). No vegetable hangs or is dry aged.
+        var inFront = words.Take(position).Where((_, i) => !IsLeftOut(words, i)).ToList();
         var owner = isPack || !IsAside(inFront) ? NearestFood(inFront) : null;
         if (owner is null)
         {

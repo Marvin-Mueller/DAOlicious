@@ -1,3 +1,4 @@
+using System.Globalization;
 using DAOlicious.Domain;
 using DAOlicious.Knowledge;
 
@@ -673,17 +674,27 @@ public sealed class MeatCutNameTests
     [InlineData("ohne Gewürze")]
     [InlineData("ohne Haut und Butter")]
     [InlineData("kein Fett")]
+    [InlineData("ohne Zusatzstoffe")]
+    [InlineData("ohne Konservierungsstoffe")]
+    [InlineData("ohne Panade")]
+    [InlineData("ohne Flüssigkeit")]
+    [InlineData("ohne alles")]
     public void StateBehindWhatIsLeftOut_IsSaidOfTheCut(string leftOut)
     {
         foreach (var (canonical, cut) in new[] { ("hüftsteak", "Hüftsteak"), ("schweinelende", "Schweinelende"), ("rindersteak", "Rindersteak") })
         {
-            foreach (var state in new[] { "aus der Dose", "aus der Konserve", "Konserve", "Dosenware", "und Konserve", "mariniert" })
+            foreach (var state in new[] { "aus der Dose", "aus der Konserve", "Konserve", "Dosenware", "und Konserve", "mariniert", "geräuchert", "gepökelt", "gereift", "luftgetrocknet", "fermentiert" })
             {
-                var line = $"{cut}, {leftOut} {state}";
-                Assert.True(Kb.GapOf(canonical, line) == KnowledgeGap.Histamine || Kb.LookupProfile(canonical, line)?.Histamine.Class == ToleranceClass.Avoid, line);
+                // Lines in small letters carry no capital that would mark the noun.
+                foreach (var line in new[] { $"{cut}, {leftOut} {state}", Small($"{cut}, {leftOut} {state}"), $"{cut} ({leftOut} {state})", Small($"{cut} {leftOut} {state}") })
+                {
+                    Assert.True(Kb.GapOf(canonical, line) == KnowledgeGap.Histamine || Kb.LookupProfile(canonical, line)?.Histamine.Class == ToleranceClass.Avoid, line);
+                }
             }
         }
     }
+
+    private static string Small(string text) => CultureInfo.InvariantCulture.TextInfo.ToLower(text);
 
     [Theory]
     [InlineData("rindersteak", "Rindersteak, nicht aus der Dose")]
@@ -691,6 +702,11 @@ public sealed class MeatCutNameTests
     [InlineData("rindersteak", "Rindersteak, ohne lange Reifung")]
     [InlineData("rindersteak", "Rindersteak, ohne Marinade")]
     [InlineData("hüftsteak", "Hüftsteak, nicht mariniert")]
+    [InlineData("hüftsteak", "hüftsteak, ohne lange reifung")]
+    [InlineData("hüftsteak", "Hüftsteak, ohne Reifung")]
+    [InlineData("hüftsteak", "hüftsteak, ohne räuchern")]
+    [InlineData("hüftsteak", "hüftsteak, ohne künstliche reifung")]
+    [InlineData("rindersteak", "rindersteak, ohne dry aging")]
     [InlineData("hüftsteak", "Hüftsteak (mit Butter, Salz)")]
     [InlineData("hüftsteak", "Hüftsteak, ohne Knochen")]
     public void NegatedState_LeavesNothingOpen(string canonical, string raw) =>
