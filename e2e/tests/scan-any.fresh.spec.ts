@@ -101,10 +101,11 @@ test('Scan: with a running camera the field for words waits until it is needed',
 });
 
 test('Scan: the way to type comes back after a refresh in place and a photo that was not sent', async ({ page, context }) => {
+  await page.setViewportSize(besideTheRail);
   await withCamera(page);
   await page.goto('/scan');
   const view = page.locator('[data-scan-view][data-state="live"]');
-  const hint = view.getByText('Strichcode näher halten');
+  const hint = view.getByText('Näher ran und ruhig halten');
   const type = page.getByRole('button', { name: 'Eintippen' });
   await expect(hint).toBeVisible({ timeout: 10_000 });
 
