@@ -85,7 +85,7 @@ public sealed class AdaptedRecipeTests
     [InlineData("Strudelblätter", "strudelblätter", "Mehl", "Den Strudel backen.")]
     public void Step_KeepsAWordThatMayNotBeTheSwappedFood(string swapped, string canonical, string kept, string step)
     {
-        var lines = new[] { Line($"200 g {swapped}", canonical, 200, "g"), Line($"50 g {kept}", kept.ToUpperInvariant(), 50, "g") };
+        var lines = new[] { Line($"200 g {swapped}", canonical, 200, "g"), Line($"50 g {kept}", kept, 50, "g") };
 
         Assert.Equal(0, AdaptedRecipe.For(Recipe(lines, [Flag(swapped, canonical, Sub("Ersatz"))], [step]))!.ChangedSteps);
     }
