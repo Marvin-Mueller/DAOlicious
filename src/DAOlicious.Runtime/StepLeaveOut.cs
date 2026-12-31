@@ -121,7 +121,8 @@ public static partial class StepLeaveOut
     private static bool OnlyLeftOut(string sentence, IReadOnlyList<string> leftOut, IReadOnlyList<string> keptOnly)
     {
         var mentions = Mentions(sentence, leftOut);
-        if (mentions.Count == 0 || Foods(sentence, keptOnly).Count > 0 || sentence.Any(char.IsDigit))
+        if (mentions.Count == 0 || Foods(sentence, keptOnly).Count > 0 || sentence.Any(char.IsDigit)
+            || mentions.Any(m => GoesOnAsWord(sentence[(m.Start + m.Length)..])))
         {
             return false;
         }
@@ -146,7 +147,7 @@ public static partial class StepLeaveOut
 
         var words = rest.ToString()
             .Split([' ', ',', '.', '!', '?', ';', ':'], StringSplitOptions.RemoveEmptyEntries)
-            .Where(w => !Determiners.Contains(w) && !Prepositions.Contains(w) && !Joins.Any(j => j.Trim().Equals(w, StringComparison.OrdinalIgnoreCase)));
+            .Where(w => !IsDeterminer(w) && !Prepositions.Contains(w) && !Joins.Any(j => j.Trim().Equals(w, StringComparison.OrdinalIgnoreCase)));
         return words.Count() <= 3;
     }
 
@@ -252,9 +253,8 @@ public static partial class StepLeaveOut
     {
         var before = text[..start];
         var after = text[end..];
-        if (IsShareOf(text, start, end, names) || after.TrimStart() is ['(' or '[', ..])
+        if (IsShareOf(text, start, end, names) || TellsMore(after))
         {
-            // A bracket tells more about the mention: "Butter und Gouda (200 g)", "Mit Pfeffer (und Salz)".
             return null;
         }
 
@@ -340,7 +340,7 @@ public static partial class StepLeaveOut
     private static bool NameStartsAt(string text, int pos, IReadOnlyList<string> names)
     {
         var space = text.AsSpan(pos).IndexOf(' ') is var i and >= 0 ? pos + i : -1;
-        if (space > pos && Determiners.Contains(text[pos..space]))
+        if (space > pos && IsDeterminer(text[pos..space]))
         {
             pos = space + 1;
         }
@@ -354,7 +354,9 @@ public static partial class StepLeaveOut
         Foods(text[..pos], names) is { Count: > 0 } found && found[^1].Start + found[^1].Length == pos;
 
     private static int WithDeterminer(string text, int start) =>
-        LastWord(text[..start]) is { } word && Determiners.Contains(word.Trim()) ? start - word.Length : start;
+        LastWord(text[..start]) is { } word && IsDeterminer(word.Trim()) && !(IsSpoon(word.Trim()) && EndsWithNumber(text[..(start - word.Length)]))
+            ? start - word.Length
+            : start;
 
     /// <summary>Spaces and commas left behind by a cut; a sentence that began with a capital keeps one.</summary>
     private static string Tidy(string text, string original)
@@ -396,7 +398,8 @@ public static partial class StepLeaveOut
         return found;
     }
 
-    [GeneratedRegex(@"(?<=\p{L}{3}[.!?;])\s+(?=\p{Lu})")]
+    /// <summary>Not behind an abbreviated amount: "2 Msp. Pfeffer", "1 gestr. EL Salz".</summary>
+    [GeneratedRegex(@"(?<=\p{L}{3}[.!?;])(?<!\b(?:Msp|Pck|Pkg|Pckg|Stk|gestr|geh|gehäuft)\.)\s+(?=\p{Lu})", RegexOptions.CultureInvariant)]
     private static partial Regex SentenceEnd();
 
     /// <summary>"(geschält)", not "(Wasser)" or "(auch das Wasser)".</summary>

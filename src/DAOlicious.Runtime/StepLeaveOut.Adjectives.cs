@@ -34,7 +34,7 @@ public static partial class StepLeaveOut
             && NameStartsAt(text, end + separator.Length, names)
                 ? text[(end + separator.Length)..]
                 : null;
-        if (next is not null && !Determiners.Contains(next.Split(' ', 2)[0]))
+        if (next is not null && !IsDeterminer(next.Split(' ', 2)[0]))
         {
             return false;
         }
@@ -76,7 +76,7 @@ public static partial class StepLeaveOut
     /// <summary>By its ending; a capital makes it a noun, except at the start of the sentence.</summary>
     private static bool LooksLikeAdjective(string word, bool first) =>
         word.Length > 3 && (first || char.IsLower(word[0])) && word.All(char.IsLetter) && AdjectiveEnding().IsMatch(word)
-        && !Determiners.Contains(word) && !Prepositions.Contains(word) && !NoAdjectives.Contains(word)
+        && !IsDeterminer(word) && !Prepositions.Contains(word) && !NoAdjectives.Contains(word)
         && !IsJoin(word);
 
     [GeneratedRegex("e[nmrs]?$")]

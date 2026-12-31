@@ -262,6 +262,40 @@ public class StepLeaveOutTests
     [InlineData("Butter und jungen Gouda (200 g) zugeben.")]
     [InlineData("Butter, Eier und Gouda (gerieben) mischen.")]
     [InlineData("Gouda und Butter (200 g) mischen.", "Butter (200 g) mischen.")]
+    [InlineData("2 EL Gouda und die Butter zugeben.")]
+    [InlineData("2 el Gouda und die Butter zugeben.")]
+    [InlineData("Mit 2 EL Gouda und Butter bestreuen.")]
+    [InlineData("2 EL geriebenen Gouda und die Butter zugeben.")]
+    [InlineData("Einen EL Gouda und Butter zugeben.")]
+    [InlineData("El Gouda y Butter.", "Butter.")]
+    [InlineData("Butter und Gouda à 200 g zugeben.")]
+    [InlineData("Butter und Gouda je 200 g zugeben.")]
+    [InlineData("Butter und Gouda zu ca. 200 g zugeben.")]
+    [InlineData("Butter und Gouda 200 g zugeben.")]
+    [InlineData("Butter und Gouda, 200 g, zugeben.")]
+    [InlineData("Butter und Gouda, 1/2 Stück.")]
+    [InlineData("Butter und Gouda, 200 g Mehl und Zucker mischen.", "Butter, 200 g Mehl und Zucker mischen.")]
+    [InlineData("Butter und Gouda 10 Minuten rühren.", "Butter 10 Minuten rühren.")]
+    [InlineData("Butter und Gouda 10 bis 15 Min. rühren.", "Butter 10 bis 15 Min. rühren.")]
+    [InlineData("Butter und Gouda ca. 1/2 Stunde ziehen lassen.", "Butter ca. 1/2 Stunde ziehen lassen.")]
+    [InlineData("Butter und Gouda in 2 Schritten zugeben.", "Butter in 2 Schritten zugeben.")]
+    [InlineData("Butter und Gouda – 200 g – zugeben.")]
+    [InlineData("Butter und Gouda: 200 g, zugeben.")]
+    [InlineData("Butter und Gouda, davon 200 g, zugeben.")]
+    [InlineData("Butter und Gouda zu je 200 g zugeben.")]
+    [InlineData("Butter und Gouda pro Person 2 Scheiben zugeben.")]
+    [InlineData("Butter und Gouda/Brie zugeben.")]
+    [InlineData("Butter und Gouda* zugeben.")]
+    [InlineData("Butter und Gouda & Basilikum zugeben.", "Butter & Basilikum zugeben.")]
+    [InlineData("2 Msp. Gouda und Butter zugeben.")]
+    [InlineData("1 gestr. EL Gouda und Butter zugeben.")]
+    [InlineData("Reichlich Gouda und Butter zugeben.")]
+    [InlineData("Butter und Gouda-Sauce mischen.")]
+    [InlineData("Die Gouda-Sauce rühren.")]
+    [InlineData("2 × Gouda und die Butter zugeben.")]
+    [InlineData("2 (kleine) Gouda und die Butter zugeben.")]
+    [InlineData("Ein Stück (200 g) Gouda und die Butter zugeben.")]
+    [InlineData("In der Pfanne (26 cm) Gouda und Butter schmelzen.", "In der Pfanne (26 cm) Butter schmelzen.")]
     public void MarkStep_NeverLeavesAnAmountToTheNextFood(string step, string? expected = null)
     {
         var parts = AdaptedRecipe.MarkStep(step, null, ["Junger Gouda"], ["Junger Gouda", "Butter", "Basilikum", "Eier"]);
@@ -347,6 +381,18 @@ public class StepLeaveOutTests
 
         Assert.Equal(step, string.Concat(parts.Select(p => p.Text)));
         Assert.DoesNotContain(parts, p => p.LeftOut);
+    }
+
+    [Theory]
+    [InlineData("2 EL Petersilie und Dill zugeben.")]
+    [InlineData("Mit 2 EL Petersilie und Dill bestreuen.")]
+    [InlineData("2 EL Petersilie, Dill und Butter zugeben.")]
+    [InlineData("2 EL gehackte Petersilie und den Dill zugeben.")]
+    [InlineData("Einen EL Petersilie und Dill zugeben.")]
+    public void MarkStep_ASpoonIsNoArticle(string step)
+    {
+        Assert.Equal(step, Text(step, ["Frische Petersilie"], ["Frische Petersilie", "Dill", "Butter"]));
+        Assert.Equal(step, Text(step, ["Petersilie"], ["Petersilie", "Dill", "Butter"]));
     }
 
     private static string Text(string step, string[] leftOut, string[] kept) =>
