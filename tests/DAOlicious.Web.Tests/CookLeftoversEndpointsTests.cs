@@ -86,20 +86,18 @@ public sealed partial class ShoppingEndpointsTests
     {
         _ = await ChooseRobinAsync();
         var day = Evening();
-        _ = MealPlans.Add(day, MealSlot.Dinner, "gratin", "Kartoffelgratin", _robin.Id, day);
+        _query.Setup("gratin", _query.GetById("gratin")! with { Instructions = ["Alles backen."] });
         if (!leads)
         {
             _ = MealPlans.Add(day, MealSlot.Dinner, "salad", "Gurkensalat", _robin.Id, day);
         }
+        _ = MealPlans.Add(day, MealSlot.Dinner, "gratin", "Kartoffelgratin", _robin.Id, day);
         const string cook = "data-testid=\"today-cook\"";
-        Assert.Contains(cook, await TextAsync("/"), StringComparison.Ordinal);
+        Assert.Equal(leads, (await TextAsync("/")).Contains(cook, StringComparison.Ordinal));
         _ = await FinishAsync();
 
         var today = await TextAsync("/");
-        if (leads)
-        {
-            Assert.DoesNotContain(cook, today, StringComparison.Ordinal);
-        }
+        Assert.DoesNotContain(cook, today, StringComparison.Ordinal);
         var list = today.Split("today-card__list");
         Assert.Equal(leads ? 1 : 2, list.Length);
         Assert.Contains("Portionen übrig?", list[^1], StringComparison.Ordinal);
