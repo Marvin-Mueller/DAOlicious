@@ -60,18 +60,6 @@ public sealed partial class ShoppingListStore(string filePath, Lock? gate = null
     }
 
     /// <summary>
-    /// The entries to buy as they are stored, for work in the background: unlike <see cref="GetAll"/>
-    /// it adds nothing that is running low, which only happens when somebody reads the list.
-    /// </summary>
-    public IReadOnlyList<ShoppingEntry> Stored()
-    {
-        lock (_gate)
-        {
-            return [.. ShoppingList.Bought(Load())];
-        }
-    }
-
-    /// <summary>
     /// Puts a recipe on the list; entries it already had there are replaced (no doubles).
     /// Lines that were already ticked off stay ticked off when the same name comes back.
     /// </summary>
