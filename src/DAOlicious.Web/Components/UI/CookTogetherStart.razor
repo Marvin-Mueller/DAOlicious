@@ -14,9 +14,14 @@
         <form method="post" action="@CookTogetherEndpoints.Path" data-enhance class="form">
             <AntiforgeryToken />
             <input type="hidden" name="recipeId" value="@RecipeId" />
-            <input type="hidden" name="original" value="@(Original ? "1" : null)" />
-            <input type="hidden" name="version" value="@Version" />
+            <input type="hidden" name="original" value="@((With?.Original ?? Original) ? "1" : null)" />
+            <input type="hidden" name="version" value="@(With is null ? Version : With.Version)" />
             <input type="hidden" name="owners" value="@string.Concat(Division.Owners)" />
+            @if (With is not null)
+            {
+                <input type="hidden" name="with" value="@With.Id" />
+                <input type="hidden" name="steps" value="@string.Join(',', Division.Screens.Select(s => s.Step))" />
+            }
             @Role("stove", T["Cook.Together.Stove"], _first)
             @Role("beside", T["Cook.Together.Beside"], _second)
             <p class="hint">@T["Cook.Together.Hint"]</p>
@@ -31,7 +36,7 @@
     /// <summary>The recipe on the page.</summary>
     [Parameter, EditorRequired] public string RecipeId { get; set; } = "";
 
-    /// <summary>The suggested division of the steps on the page.</summary>
+    /// <summary>The suggested division of the steps on the page, or of those <see cref="With"/> has on theirs.</summary>
     [Parameter, EditorRequired] public CookDivision Division { get; set; } = null!;
 
     /// <summary>The people to choose from, at least two.</summary>
@@ -46,6 +51,9 @@
     /// <summary>Id of a cooking for this recipe that no longer fits its steps, so the page does not wait for it.</summary>
     [Parameter] public string? Skip { get; set; }
 
+    /// <summary>Somebody already cooks it on another device: they stay at the stove, and their steps so far are done.</summary>
+    [Parameter] public CookNow? With { get; set; }
+
     [CascadingParameter] private HttpContext? HttpContext { get; set; }
 
     private string _first = "";
@@ -53,8 +61,9 @@
 
     protected override void OnParametersSet()
     {
-        _first = Cooks.FirstOrDefault(p => p.Id == SignedIn.PersonId(HttpContext))?.Id ?? Cooks[0].Id;
-        _second = Cooks.First(p => p.Id != _first).Id;
+        var me = Cooks.FirstOrDefault(p => p.Id == SignedIn.PersonId(HttpContext))?.Id;
+        _first = Cooks.FirstOrDefault(p => p.Id == With?.Person)?.Id ?? me ?? Cooks[0].Id;
+        _second = Cooks.FirstOrDefault(p => p.Id == me && p.Id != _first)?.Id ?? Cooks.First(p => p.Id != _first).Id;
     }
 
     private RenderFragment Role(string name, string label, string chosen) => __builder =>

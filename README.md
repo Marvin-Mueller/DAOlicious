@@ -122,7 +122,7 @@ and that is often lacking in histamine intolerance, where the project started.
   offline too) and there at once when you open the app in the shop, once the phone may use its
   location (it stays on the phone), shared live with the household, sent to Bring! if you like, with your
   favourite markets (also your own shops that no chain search finds; several on one trip, each with its own section in its walking order, a suggested market per item from your own prices and products, the stops ordered by opening hours with one maps link through all of them, and what each market will cost), opening hours, the prices you paid (also read from a receipt's text, PDF or photo) and your usual product per item.
-- **At home**: after shopping, put the ticked-off items away with one tap; the Shopping
+- **At home**: after shopping, the ticked-off items move there by themselves, with undo; the Shopping
   tab then knows what is in the cupboard, how much is left and since when a pack is open.
   What you cook leaves the cupboard by itself at the end of the cooking mode, with one tap to undo. A product scanned in the shop goes in straight from its answer, with its package size, and
   "Cook with what's at home" lists the recipes the pantry covers, with what is still missing.
@@ -139,8 +139,9 @@ and that is often lacking in histamine intolerance, where the project started.
 - **In season**: a quiet leaf on recipes whose main ingredients come fresh from Switzerland
   this month, from public seasonal calendars; filter for it, and "Fill the week" prefers it.
   It never changes the traffic light.
-- **Cooking mode** step by step: the screen stays on, two people can share the steps on two
-  phones, timers from the step text, the ingredients each step needs, the source's picture of a
+- **Cooking mode** step by step: the screen stays on, one tap moves the cooking to another
+  device with step and timers, a tablet shows the step large with its ingredients beside it,
+  two people can share the steps on two phones, timers from the step text, the ingredients each step needs, the source's picture of a
   step where the recipe page has one, or your own photo of a step, and "How was it?" at the end
   (tolerated it, and one to five stars per person; sort by "Most stars"). Hands busy? Say "next"
   or "start timer", or let it read the step aloud; recognition runs only on the device.
