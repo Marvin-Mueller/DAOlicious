@@ -13,11 +13,11 @@ public sealed partial class DraftStore
 {
     private const string ReceiptKind = "receipt";
 
-    /// <summary>Creates a receipt folder with one uploaded photo or PDF and returns its id.</summary>
-    public async Task<string> CreateReceiptAsync(DraftFile file, CancellationToken ct)
+    /// <summary>Creates a receipt folder with the photos or the PDF of one receipt and returns its id.</summary>
+    public async Task<string> CreateReceiptAsync(IReadOnlyList<DraftFile> files, CancellationToken ct)
     {
-        ArgumentNullException.ThrowIfNull(file);
-        var id = await CreateAsync([file], text: null, url: null, ct).ConfigureAwait(false);
+        ArgumentNullException.ThrowIfNull(files);
+        var id = await CreateAsync(files, text: null, url: null, ct).ConfigureAwait(false);
         await File.WriteAllTextAsync(Path.Combine(FolderOf(id), "kind.txt"), ReceiptKind, ct).ConfigureAwait(false);
         return id;
     }
