@@ -8,9 +8,10 @@
     <StepPicture Scene="StepScene.Pan" Foods="@(["potato", "onion"])" />
     <p class="cook-step__text"><AdaptedText Segments="_step" InStep="true" Amounts="_amounts" /></p>
     <ul class="list cook-step__list cook-step__tiles">
-        @foreach (var line in _lines)
+        @* Without a recipe on the page js/cooking.js ticks nothing off. *@
+        @foreach (var (n, line) in _lines.Index())
         {
-            <li><CookLine Text="@line.RawText" Line="line" Tile="true" /></li>
+            <li><CookLine Index="n" Text="@line.RawText" Line="line" Tile="true" /></li>
         }
     </ul>
     <div class="cook__timers">

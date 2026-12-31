@@ -10,7 +10,7 @@ test('A step shows its picture and the amount in the sentence', async ({ page })
   await expect(step).toHaveClass(/is-current/);
   await expect(step.locator('.step-picture')).toBeVisible();
   await expect(step.locator('.step-picture')).toHaveAttribute('data-scene', 'cut');
-  await expect(step.locator('.step-amount')).toHaveText(/^\d+ g Kartoffeln$/);
+  await expect(step.locator('.step-amount')).toHaveText(/^\d+\sg Kartoffeln$/);
   await expect(step.locator('.cook-step__uses').filter({ hasText: 'Kartoffeln' })).toHaveCount(0);
   await expectNoHorizontalScroll(page);
 
@@ -33,6 +33,23 @@ test('A phone on its side keeps the words, not the picture', async ({ page }) =>
   await page.goto(`${cook}#schritt-3`);
   await expect(page.locator('#schritt-3 .cook-step__text')).toBeInViewport();
   await expect(page.locator('#schritt-3 .step-picture')).toBeHidden();
+});
+
+test('An amount never breaks between its number and its unit', async ({ page }) => {
+  await page.goto('/recipe/journey-at/cook#schritt-2');
+  const amounts = page.locator('#schritt-2 .step-amount');
+  await expect(amounts.first()).toBeVisible();
+  for (const text of await amounts.allTextContents()) {
+    expect(text.replace(/ \(.*$/, '')).not.toMatch(/\d (?:g|ml|dl|EL|TL)\b/);
+    expect(text).not.toMatch(/\([^)]* /);
+  }
+});
+
+test('The catalogue shows the real tiles', async ({ page }) => {
+  await page.goto('/design');
+  const tiles = page.locator('#ds-cook ~ .cook-step__tiles');
+  await expect(tiles.locator('[data-cook-check]')).toHaveCount(3);
+  await expect(tiles.locator('svg.ing-icon, .amount-line__qty').first()).toBeVisible();
 });
 
 test('The comma behind a long substitute never starts a line', async ({ page }) => {

@@ -18,6 +18,14 @@ public sealed record StepAmount(int Line, string Word, bool Before)
     /// <summary>Address of that sheet (native app); used when there is no <see cref="SwapSheet"/>.</summary>
     public string? SwapHref { get; init; }
 
+    /// <summary>The amount without a place to break the line inside it.</summary>
+    public string Unbroken => Text.Replace(' ', NoBreak);
+
+    /// <summary>What stands between the amount and the food behind it: a bare count stays with its word.</summary>
+    public char Gap => StepAmounts.IsCount(Text) ? NoBreak : ' ';
+
+    private const char NoBreak = '\u00a0';
+
     /// <summary>The text around the word; null when it does not stand in <paramref name="text"/> as a word of its own.</summary>
     public (string Before, string After)? SplitAt(string text)
     {
@@ -34,11 +42,6 @@ public sealed record StepAmount(int Line, string Word, bool Before)
         return null;
     }
 }
-
-/// <summary>A piece of a screen's text: a time to tap, or words with their substitutes marked.</summary>
-/// <param name="Part">The piece as <see cref="StepTimers"/> cut it.</param>
-/// <param name="Segments">The words as shown; empty for a time.</param>
-public sealed record StepWords(StepPart Part, IReadOnlyList<AdaptedSegment> Segments);
 
 /// <summary>
 /// Which ingredient amounts the cooking mode may put into the sentence of a step
@@ -73,6 +76,7 @@ public static partial class StepAmounts
             var first = naming[0];
             if ((naming.Count == 1 || StepWork.OnlyCuts(screens[first]))
                 && !TakenUnnamed(screens, named, first)
+                && !RestFollows(screens, first)
                 && Place(screens[first], line, ingredients) is { } place)
             {
                 found[first].Add(place);
@@ -110,6 +114,36 @@ public static partial class StepAmounts
         return false;
     }
 
+    /// <summary>
+    /// Whether a later screen uses "the rest" without saying of what ("mit dem Rest bestreuen"): then this one may have
+    /// taken only a part. What was only cut is still all there.
+    /// </summary>
+    private static bool RestFollows(IReadOnlyList<string> screens, int first) =>
+        !StepWork.OnlyCuts(screens[first]) && screens.Skip(first + 1).Any(screen => BareRest().IsMatch(StepWork.Fold(screen)));
+
+    /// <summary>
+    /// Whether <paramref name="shown"/> can stand in front of <paramref name="word"/>: a bare count needs the word in its
+    /// own number ("2 Zwiebeln", not "2 Zwiebel"). The line itself shows which form goes with which count.
+    /// </summary>
+    internal static bool CountFits(RecipeIngredientDto line, string word, string shown)
+    {
+        if (!IsCount(shown))
+        {
+            return true;
+        }
+
+        if (IngredientAmount.Split(line.RawText, line.Unit).Amount is not { } written || !IsCount(written))
+        {
+            return false;
+        }
+
+        var sameForm = Word().Matches(line.RawText).Any(m => string.Equals(m.Value, word, StringComparison.OrdinalIgnoreCase));
+        return sameForm == (OneAtMost().IsMatch(written) == OneAtMost().IsMatch(shown));
+    }
+
+    /// <summary>Whether an amount is only a number, without a unit.</summary>
+    internal static bool IsCount(string amount) => amount.Length > 0 && !amount.Any(char.IsLetter);
+
     /// <summary>One food with one amount: no choice, no second amount, nothing said about where a share of it goes.</summary>
     private static bool IsWhole(RecipeIngredientDto line) =>
         line.Amount is > 0 && !SeveralThings().IsMatch(StepWork.Fold(LeadingAmount().Replace(line.RawText, "", 1)));
@@ -127,6 +161,8 @@ public static partial class StepAmounts
         var behind = screen[(hit.Index + hit.Length)..];
         return StepIngredients.IsWiderName(ingredients[line], hit.Value)
             || (IsOnlyDusted(before, behind) && !Spoons().IsMatch(ingredients[line].Unit ?? ""))
+            || OnlyIfNeeded().IsMatch(StepWork.Fold(before[(before.LastIndexOfAny(SentenceEnds) + 1)..] + hit.Value + behind.Split(SentenceEnds, 2)[0]))
+            || AmountBehind().IsMatch(StepWork.Fold(behind))
             || AmountBefore().IsMatch(StepWork.Fold(before)) || NotBefore().IsMatch(StepWork.Fold(before)) || NotBehind().IsMatch(StepWork.Fold(behind))
             ? null
             : new StepAmount(line, hit.Value, NothingBefore().IsMatch(StepWork.Fold(before)));
@@ -140,6 +176,8 @@ public static partial class StepAmounts
         DustsBefore().IsMatch(StepWork.Fold(before))
         || (VerbBehind().Match(behind) is { Success: true } verb && DustsBehind().IsMatch(StepWork.Fold(verb.Value)))
         || (SurfaceBefore().IsMatch(StepWork.Fold(before)) && RollsOut().IsMatch(StepWork.Fold(behind)));
+
+    private static readonly char[] SentenceEnds = ['.', ';', '!', '?'];
 
     private const RegexOptions Options = RegexOptions.CultureInvariant;
 
@@ -160,7 +198,7 @@ public static partial class StepAmounts
     [GeneratedRegex(@"^[^.;:!?]*?\b\p{Ll}+n\b(?=\s*(?:$|[^\p{L}\s]|(?:und|oder|dann|danach|sowie)\b))", Options, RegexLimits.MatchMs)]
     private static partial Regex VerbBehind();
 
-    [GeneratedRegex(@"(?:STREUEN|STAEUBEN|PUDERN|FETTEN|AUSSTREICHEN|BUTTERN|OELEN|AUSREIBEN|AUSKLEIDEN|BEPINSELN)$", Options, RegexLimits.MatchMs)]
+    [GeneratedRegex(@"(?:STREUEN|STAEUBEN|PUDERN|FETTEN|AUSSTREICHEN|BUTTERN|OELEN|AUSREIBEN|AUSKLEIDEN|PINSELN|EINREIBEN|EINSTREICHEN)$", Options, RegexLimits.MatchMs)]
     private static partial Regex DustsBehind();
 
     [GeneratedRegex(
@@ -185,9 +223,36 @@ public static partial class StepAmounts
     /// <summary>Only a share is meant, here or in another step. "Vierteln" is cutting.</summary>
     [GeneratedRegex(
         @"HAELFTE|\bHALBE[NRMS]?\b|DRITTEL|\bVIERTEL\b|\bREST|UEBRIG|\bETWAS\b|\bWENIG|\bEINIGE|\bTEIL|\bPORTION|\bJE\b|JEWEIL|\bPRO\b|NOCHMAL|\bWEITERE|\bNACH BEDARF|\bBEISEITE|ZURUECKBEHALT|AUFHEBEN|\d\s*%"
+        + @"|GROSSTEIL|GROESSTENTEIL|\bMEISTE|DREIVIERTEL|\bFAST (?:ALLE|DEN|DIE|DAS|DER)|\bBIS AUF\b|\bAUSSER\b|\bAUSNAHME|\bBISSCHEN|\bEVTL\b|\bGGF\b"
+        + @"|\bMOST\b|\bQUARTERS OF|\bALL BUT\b|\bALMOST ALL|\bEXCEPT|\bMAYORIA|\bCASI TOD|\bEXCEPTO|\bSALVO\b|\bMENOS\b"
         + @"|\bHALF\b|\bTHIRD|\bQUARTER OF|\bREMAINING|\bSOME\b|\bLITTLE\b|\bPART\b|\bEACH\b|\bPER\b|\bMORE\b|\bRESERVE|\bASIDE\b|\bANOTHER\b"
         + @"|\bMITAD|\bTERCI|\bCUARTO|\bRESTO\b|\bRESTANTE|\bPOCO|\bPARTE\b|\bCADA\b|\bMAS\b|\bRESERV", Options, RegexLimits.MatchMs)]
     private static partial Regex Part();
+
+    /// <summary>"Mit dem Rest bestreuen", without the food's name; "der Rest der Sauce" says what it is.</summary>
+    [GeneratedRegex(@"\b(?:DE[MNR]|THE) REST\b(?! (?:DER|DES|VOM|VON|OF)\b)|\bEL RESTO\b(?! DEL?\b)", Options, RegexLimits.MatchMs)]
+    private static partial Regex BareRest();
+
+    /// <summary>The sentence leaves open whether, or how much of it, is used at all ("bei Bedarf Milch zugeben", "wenn der Teig klebt, ...").</summary>
+    [GeneratedRegex(
+        @"BEDARF\b|\bNOETIG|\bFALLS\b|\bWENN\b|\bSOFERN\b|\bEVENTUELL|\bGEGEBENENFALLS|\bOPTIONAL|BELIEBEN\b|\bNACH GESCHMACK|\bWER (?:MAG|WILL|MOECHTE)|\bSO ?VIEL|\bGENUEGEND|\bAUSREICHEND"
+        + @"|\bIF\b|\bAS (?:NEEDED|DESIRED|MUCH|REQUIRED)|\bTO TASTE|\bENOUGH\b"
+        + @"|\bSI\b|\bAL GUSTO|\bOPCIONAL|\bNECESARI|\bSUFICIENTE", Options, RegexLimits.MatchMs)]
+    private static partial Regex OnlyIfNeeded();
+
+    /// <summary>
+    /// The step says a number of its own right behind the word: "Butter (10 g)", "Butter, ca. 50 g,". Times and sizes
+    /// are none ("Kartoffeln (2 cm gross)", "Nudeln, 8 Minuten").
+    /// </summary>
+    [GeneratedRegex(
+        @"^\s*\([^)]*?(?>[\d\u00bc-\u00be\u2150-\u215e][\d\u00bc-\u00be\u2150-\u215e.,/\s\u2013-]*)(?!(?:CM|MM|MIN|MINUTEN?|MINUTES?|MINUTOS?|STD|STUNDEN?|HOURS?|HORAS?|SEK|SEKUNDEN|SECONDS?|SEGUNDOS|GRAD|INCH(?:ES)?)\b|[%\u00b0])"
+        + @"|^\s*,?\s*(?:(?:CA|CIRCA|ETWA|UNGEFAEHR|RUND|ABOUT|APPROX|APPROXIMATELY|UNOS|UNAS)\b\.?\s*)?[\d\u00bc-\u00be\u2150-\u215e][\d\u00bc-\u00be\u2150-\u215e.,/\s\u2013-]*"
+        + @"(?:G|KG|MG|ML|CL|DL|L|GRAMM|GRAMS?|GRAMOS|LITER|LITROS?|EL|TL|KL|ESSLOEFFEL|TEELOEFFEL|TASSEN?|PRISEN?|STUECK|TBSPS?|TSPS?|TABLESPOONS?|TEASPOONS?|CUPS?|OZ|LBS?|CDAS?|CDTAS?|CUCHARAD(?:IT)?AS?|TAZAS?)\b", Options, RegexLimits.MatchMs)]
+    private static partial Regex AmountBehind();
+
+    /// <summary>A count that takes the singular: "1", "\u00bd", "0,5".</summary>
+    [GeneratedRegex(@"^(?:1|[\u00bc-\u00be\u2150-\u215e]|0[.,]\d+|1/\d+)$", Options, RegexLimits.MatchMs)]
+    private static partial Regex OneAtMost();
 
     /// <summary>The step says a number of its own shortly before the word ("eine Zwiebel", "2 EL Öl").</summary>
     [GeneratedRegex(

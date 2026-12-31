@@ -1,0 +1,86 @@
+@using DAOlicious.Data
+@using DAOlicious.Web.Recipes
+
+@* A step's text on the recipe page and in the cooking mode. Substitutes follow their original; a left-out
+   line goes from the step where it reads cleanly and is struck through where it must stay, until a written
+   version replaces the text. Marked on the whole text first, so leaving out still sees every sentence;
+   then times become chips. *@
+@foreach (var (time, words) in _pieces)
+{
+    @if (time is not null)
+    {
+        <button type="button" class="timer-chip" data-timer="@time.Seconds" data-label="@T["Cook.Timer.Label", Number, time.Text]"
+                data-step-no="@Number" aria-label="@TimerLabel(time.Text)"><Icon Name="clock" />@time.Text</button>
+    }
+    else
+    {
+        <AdaptedText Segments="words" InStep="true" Amounts="Amounts" />
+    }
+}
+
+@code {
+    /// <summary>The text as shown, already in the device's measures (ADR 0080).</summary>
+    [Parameter, EditorRequired] public string Text { get; set; } = "";
+
+    /// <summary>The step's number, from 1.</summary>
+    [Parameter, EditorRequired] public int Number { get; set; }
+
+    /// <summary>The adapted view when it is shown (ADR 0034); null = the original text.</summary>
+    [Parameter] public AdaptedRecipe? Adapted { get; set; }
+
+    /// <summary>Names of the lines the adapted view leaves out; empty = none or the original.</summary>
+    [Parameter] public IReadOnlyList<string> LeftOut { get; set; } = [];
+
+    /// <summary>Names of every line of the recipe (<see cref="AdaptedRecipe.LineNames"/>).</summary>
+    [Parameter, EditorRequired] public IReadOnlyList<string> LineNames { get; set; } = [];
+
+    /// <summary>What a tap on a time does, as the button says it.</summary>
+    [Parameter, EditorRequired] public Func<string, string> TimerLabel { get; set; } = time => time;
+
+    /// <summary>Amounts to put at their ingredient's word (<see cref="StepAmounts"/>); empty on the recipe page.</summary>
+    [Parameter] public IReadOnlyList<StepAmount> Amounts { get; set; } = [];
+
+    /// <summary>A time to tap, or the words up to the next one: together, so a comma can stay with the substitute before it.</summary>
+    private List<(StepPart? Time, List<AdaptedSegment> Words)> _pieces = [];
+
+    protected override void OnParametersSet()
+    {
+        _pieces = [];
+        foreach (var segment in Mark(Text, Adapted, LeftOut, LineNames))
+        {
+            if (segment.Substitute is not null || segment.LeftOut)
+            {
+                Words().Add(segment);
+                continue;
+            }
+
+            foreach (var part in StepTimers.Split(segment.Text))
+            {
+                if (part.Seconds is not null)
+                {
+                    _pieces.Add((part, []));
+                }
+                else
+                {
+                    Words().Add(new AdaptedSegment(part.Text));
+                }
+            }
+        }
+    }
+
+    private List<AdaptedSegment> Words()
+    {
+        if (_pieces is not [.., { Time: null }])
+        {
+            _pieces.Add((null, []));
+        }
+
+        return _pieces[^1].Words;
+    }
+
+    /// <summary>The text with its substitutes and left-out lines marked.</summary>
+    internal static IReadOnlyList<AdaptedSegment> Mark(string text, AdaptedRecipe? adapted, IReadOnlyList<string> leftOut, IReadOnlyList<string> lineNames) =>
+        adapted is not null || leftOut.Count > 0
+            ? AdaptedRecipe.MarkStep(text, adapted, leftOut, lineNames)
+            : [new AdaptedSegment(text)];
+}

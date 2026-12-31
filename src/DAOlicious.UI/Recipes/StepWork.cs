@@ -164,6 +164,6 @@ public static partial class StepWork
     [GeneratedRegex(@"\bALLES\b|\bALLE \w*ZUTATEN|\b\w*GEMUESE\b|\bZUTATEN\b|\bRESTLICHE|\bUEBRIGE|\bVORBEREITETE|\bEVERYTHING|\bVEGETABLES|\bINGREDIENTS|\bREMAINING|\bTODO|\bVERDURAS|\bINGREDIENTES|\bRESTANTE", Options, RegexLimits.MatchMs)]
     private static partial Regex Everything();
 
-    [GeneratedRegex(@"OFEN(?!FEST)|\bBACK(?!PULVER|PAPIER|BLECH|FORM)|\bOVEN|\bBAK(?!ING (?:POWDER|SODA|PAPER|PARCHMENT|SHEET|TRAY|DISH|TIN))|\bROAST|(?<!PAPEL DE )\bHORN", Options, RegexLimits.MatchMs)]
+    [GeneratedRegex(@"OFEN(?!FEST|KARTOFFEL|GEMUESE|FRISCH)|\bBACK(?!PULVER|PAPIER|BLECH|FORM)|\bOVEN|\bBAK(?!ING (?:POWDER|SODA|PAPER|PARCHMENT|SHEET|TRAY|DISH|TIN))|\bROAST|(?<!PAPEL DE )\bHORN", Options, RegexLimits.MatchMs)]
     private static partial Regex Oven();
 }

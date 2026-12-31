@@ -22,7 +22,7 @@ and a screen that does not turn off. The phone is often offline in the kitchen (
    recipe page leaves out (no substitute, not load-bearing:
    `LeftOutLines.IndexesOf`) are not laid out or ticked off here either and are
    named under the list in the recipe's own words ("Weggelassen: Knoblauchzehe",
-   `LeftOutLines.WordsAt`, without the preparation behind the food); as written (`?version=original`) they stay.
+   `LeftOutLines.WordsAt`, without the preparation behind the food), also when a written version is shown; as written (`?version=original`) they stay.
    A portion taken out for somebody ([split-portion.md](split-portion.md)) is said at the top of
    the step that adds the line; the line shows the others' amount and what the portion gets.
 2. **Static first**: without JavaScript the page is a list of all steps in large type,
@@ -45,8 +45,9 @@ and a screen that does not turn off. The phone is often offline in the kitchen (
    than guessing.
    **Amounts in the sentence** (`StepAmounts`): the app puts a line's amount, scaled and with its
    substitute, at the ingredient's word ("**200 g Kartoffeln** schälen", "den **Rahm (50 ml)**"
-   where an article or adjective stands before it). The stored text is not rewritten. Only where the
-   whole line surely goes in there: not with "die Hälfte", "etwas", "Rest", a number of the step's own, a food on two lines,
+   where an article or adjective stands before it, or a bare count and the word differ in number: "Zwiebel (2)"). The stored text is not rewritten. Only where the
+   whole line surely goes in there: not with "die Hälfte", "etwas", "der Grossteil", "bis auf 2 EL", "Rest" (also an unnamed one in a later step),
+   "bei Bedarf" or "wenn ..." in the same sentence, a number of the step's own before or behind the word, a food on two lines,
    a wider name than the recipe's own ("Käse" for Gouda), a food another step may take unnamed ("alle Zutaten"), what only
    greases, dusts or is sprinkled (a spoonful or a handful stays),
    or a food named in several steps, unless the first one only cuts it. A wrong amount is worse than none.

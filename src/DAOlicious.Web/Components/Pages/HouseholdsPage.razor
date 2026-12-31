@@ -41,9 +41,9 @@ else if (_me is not null)
                 }
             </ul>
         }
-        @if (_newLink is not null)
+        @if (_new is not null)
         {
-            <InvitationLink Id="household-link" Link="@_newLink" />
+            <InvitationLink Id="household-link" Made="_new" />
         }
         @if (_open.Count > 0)
         {
@@ -62,9 +62,9 @@ else if (_me is not null)
         {
             <p class="hint" data-testid="household-full">@T["SignUp.Full.Households"]</p>
         }
-        else
+        else if (_new is null)
         {
-            <form method="post" data-enhance action="/account/invite-household" class="form">
+            <form method="post" data-enhance action="/account/invite-household" class="form" data-after-code>
                 <AntiforgeryToken />
                 <input type="hidden" name="zurueck" value="@Back" />
                 <div class="field">
@@ -101,7 +101,7 @@ else
     private HouseholdEntry? _own;
     private IReadOnlyList<HouseholdEntry> _households = [];
     private IReadOnlyList<Invitation> _open = [];
-    private string? _newLink;
+    private NewInvitation? _new;
 
     // Sign-up limit reached: no form, a quiet hint that names the true reason.
     private SignUpLimit _limit;
@@ -126,9 +126,6 @@ else
         _limits = ctx.RequestServices.GetRequiredService<SignUpLimits>();
         _limit = HouseholdInvites.StartLinkLimit(me, Accounts, ctx.RequestServices.GetRequiredService<HouseholdRegistry>(), _limits);
         _open = [.. Accounts.OpenInvitations().Where(i => i.StartsHousehold && HouseholdInvites.BelongsTo(i, me))];
-        _newLink = OneTimeSecret.Take(ctx, OneTimeSecret.HouseholdLink, AccountEndpoints.SettingsPath) is { } token
-            && Accounts.FindInvitation(token) is not null
-                ? $"{AccountEndpoints.Origin(ctx.Request)}{AccountEndpoints.InvitationPath}/{token}"
-                : null;
+        _new = NewInvitation.Take(ctx, Accounts, OneTimeSecret.HouseholdLink);
     }
 }

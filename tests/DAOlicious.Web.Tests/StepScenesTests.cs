@@ -31,6 +31,14 @@ public sealed partial class StepScenesTests
     [InlineData("Servir con el pan.", StepScene.Serve)]
     [InlineData("Heat the oil in a pan.", StepScene.Pan)]
     [InlineData("Pour into the cake pan and bake.", StepScene.Oven)]
+    [InlineData("Ofenkartoffeln schneiden.", StepScene.Cut)]
+    [InlineData("Ofenkartoffeln im Ofen backen.", StepScene.Oven)]
+    [InlineData("Auf dem Grill braten.", StepScene.None)]
+    [InlineData("In der Grillpfanne braten.", StepScene.Pan)]
+    [InlineData("Fleisch aus dem K\u00fchlschrank nehmen.", StepScene.None)]
+    [InlineData("Take the meat out of the fridge.", StepScene.None)]
+    [InlineData("Refrigerate for an hour.", StepScene.Cool)]
+    [InlineData("Refrigerar una hora.", StepScene.Cool)]
     [InlineData("Vor dem Servieren 5 Minuten ruhen lassen.", StepScene.None)]
     public void Scene_FollowsTheWords(string step, StepScene expected) => Assert.Equal(expected, StepScenes.Of(step));
 

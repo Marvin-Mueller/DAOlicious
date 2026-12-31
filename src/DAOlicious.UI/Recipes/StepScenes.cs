@@ -90,6 +90,12 @@ public static partial class StepScenes
             return StepScene.Pot;
         }
 
+        // There is no picture of a grill, and "braten" on it needs no pan.
+        if (Grills().IsMatch(folded))
+        {
+            return StepScene.None;
+        }
+
         var elsewhere = Bowl().IsMatch(folded) || Fills().IsMatch(folded);
         if (StepWork.NamesOven(text))
         {
@@ -177,7 +183,7 @@ public static partial class StepScenes
     private static partial Regex Stays();
 
     /// <summary>The oven by name, or what only an oven does. German "backen" alone may be a pan.</summary>
-    [GeneratedRegex(@"OFEN(?!FEST)|\bOVEN|UEBERBACKEN|GRATINIER|\bBAKE\b|(?<!PAPEL DE )\bHORN(?:O|EA)", Options, RegexLimits.MatchMs)]
+    [GeneratedRegex(@"OFEN(?!FEST|KARTOFFEL|GEMUESE|FRISCH)|\bOVEN|UEBERBACKEN|GRATINIER|\bBAKE\b|(?<!PAPEL DE )\bHORN(?:O|EA)", Options, RegexLimits.MatchMs)]
     private static partial Regex OvenItself();
 
     [GeneratedRegex(@"\b(?:GE)?BACKEN\b", Options, RegexLimits.MatchMs)]
@@ -185,6 +191,9 @@ public static partial class StepScenes
 
     [GeneratedRegex(@"\bDAMPF\b|DAEMPFEN\b|DAMPFGAR|\bSTEAM (?:FOR|THE|OVER|UNTIL)\b|\bSTEAMER\b|\bAL VAPOR\b", Options, RegexLimits.MatchMs)]
     private static partial Regex Steams();
+
+    [GeneratedRegex(@"\bGRILL(?:EN|S)?\b|\bBARBECUE|\bPARRILLA|\bBARBACOA", Options, RegexLimits.MatchMs)]
+    private static partial Regex Grills();
 
     [GeneratedRegex(@"PFANNE|\bWOK\b|\bSKILLET|\bSARTEN", Options, RegexLimits.MatchMs)]
     private static partial Regex Pan();
@@ -224,7 +233,7 @@ public static partial class StepScenes
     [GeneratedRegex(@"\b(?:AUF|EIN|WEICH|GAR|VOR)?KOCHEN\b|KOECHELN|\bSIEDEN|BLANCHIER|SALZWASSER|\bBOIL|\bSIMMER|\bHERVIR|\bHIERV", Options, RegexLimits.MatchMs)]
     private static partial Regex Boils();
 
-    [GeneratedRegex(@"KUEHLSCHRANK|\b(?:KALT|KUEHL) ?STELLEN|\bREFRIGERAT|\bFRIDGE|\bCHILL\b|\bNEVERA|\bREFRIGER", Options, RegexLimits.MatchMs)]
+    [GeneratedRegex(@"(?<!\bAUS DEM )KUEHLSCHRANK|\b(?:KALT|KUEHL) ?STELLEN|(?<!\b(?:FROM|OUT OF) THE )\b(?:REFRIGERAT|FRIDGE)|\bCHILL\b|(?<!\bDE LA )\bNEVERA|(?<!\bDEL )\bREFRIGERA(?!T)", Options, RegexLimits.MatchMs)]
     private static partial Regex Cools();
 
     [GeneratedRegex(@"\b\w*(?:AUFLAUF|GRATIN|BACK|SPRING|KASTEN)FORM\b|\b(?:DIE|EINE|EINER|DER) (?:\w+ )?FORM\b|\b(?:BACK)?BLECH\b|\b(?:BAKING|ROASTING|CAKE|LOAF|SPRINGFORM|TART|PIE|MUFFIN) (?:SHEET|TRAY|DISH|TIN|PAN)\b|\bBANDEJA|\bMOLDE\b", Options, RegexLimits.MatchMs)]

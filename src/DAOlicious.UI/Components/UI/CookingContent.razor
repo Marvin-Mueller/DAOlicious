@@ -95,19 +95,7 @@
                     }
                 }
                 <p class="cook-step__text">
-                    @foreach (var (part, segments) in _words[screen.Number - 1])
-                    {
-                        @if (part.Seconds is { } seconds)
-                        {
-                            <button type="button" class="timer-chip" data-timer="@seconds"
-                                    data-label="@T["Cook.Timer.Label", screen.Step, part.Text]"
-                                    data-step-no="@screen.Step" aria-label="@T["Cook.Timer.SetTo", part.Text]"><Icon Name="clock" />@part.Text</button>
-                        }
-                        else
-                        {
-                            <AdaptedText Segments="segments" InStep="true" Amounts="_amounts[screen.Number - 1]" />
-                        }
-                    }
+                    <StepText Text="@Device.Step(screen.Text)" Number="screen.Step" Adapted="Adapted" LeftOut="LeftOut" LineNames="_lineNames" Amounts="_amounts[screen.Number - 1]" TimerLabel="@(time => T["Cook.Timer.SetTo", time])" />
                 </p>
                 @(StepExtras is null ? null : StepExtras(screen))
                 @if (screen.Note is { } note)
@@ -226,6 +214,9 @@
     /// <summary>The end of the last screen, e.g. "How was it?".</summary>
     [Parameter] public RenderFragment? End { get; set; }
 
+    /// <summary>The last screen's way out when it does more than lead back to the recipe; null = the plain link.</summary>
+    [Parameter] public RenderFragment? Finish { get; set; }
+
     /// <summary>The page's own sheets.</summary>
     [Parameter] public RenderFragment? Sheets { get; set; }
 
@@ -237,7 +228,7 @@
     private ILookup<int, PortionNote> _portions = Enumerable.Empty<PortionNote>().ToLookup(_ => 0);
 
     private IReadOnlyList<StepScene> _scenes = [];
-    private List<List<StepWords>> _words = [];
+    private List<IReadOnlyList<AdaptedSegment>> _words = [];
     private List<List<StepAmount>> _amounts = [];
 
     private int Last => _screens.Count;
@@ -252,22 +243,16 @@
         _unmarked = [.. IngredientMarks.Unmarked(_marks, Recipe.Flags).OrderByDescending(FlagText.Blocks)];
         _lineNames = AdaptedRecipe.LineNames(Recipe);
         _scenes = StepScenes.ForAll([.. _screens.Select(screen => screen.Text)]);
-        _words = [.. _screens.Select(screen => StepTimers.Split(screen.Text)
-            .Select(part => new StepWords(part, part.Seconds is null ? Segments(part.Text) : [])).ToList())];
+        _words = [.. _screens.Select(screen => StepText.Mark(Device.Step(screen.Text), Adapted, LeftOut, _lineNames))];
         _amounts = [.. StepAmounts.ForAll([.. _screens.Select(screen => screen.Text)], Recipe.Ingredients)
             .Select((amounts, n) => amounts.Select(a => a with
             {
                 Text = AmountOf(a.Line) ?? "",
                 SwapSheet = _marks[a.Line] is { SuggestedSubstitution: not null } flag ? SwapSheet?.Invoke(flag) : null,
                 SwapHref = _marks[a.Line] is { SuggestedSubstitution: not null } swapped ? SwapHref?.Invoke(swapped) : null,
-            }).Where(a => a.Text.Length > 0 && Shows(a, n)).ToList())];
+            }).Where(a => a.Text.Length > 0 && Shows(a, n))
+              .Select(a => a with { Before = a.Before && StepAmounts.CountFits(Recipe.Ingredients[a.Line], a.Word, a.Text) }).ToList())];
     }
-
-    /// <summary>The words as shown: substitutes marked, oven temperatures and amounts in the device's measures (ADR 0080).</summary>
-    private IReadOnlyList<AdaptedSegment> Segments(string text) =>
-        Adapted is not null || LeftOut.Count > 0
-            ? AdaptedRecipe.MarkStep(Device.Step(text), Adapted, LeftOut, _lineNames)
-            : [new AdaptedSegment(Device.Step(text))];
 
     /// <summary>
     /// The amount of a line for the sentence. Null when its row says more than an amount: a portion taken out, or a
@@ -291,7 +276,7 @@
 
     /// <summary>Whether the word still stands in the shown text, for a replaced line at its substitute.</summary>
     private bool Shows(StepAmount amount, int screen) =>
-        _words[screen].SelectMany(w => w.Segments).Any(s =>
+        _words[screen].Any(s =>
             !s.LeftOut && s.Substitute is null == (Adapted?.LineAt(amount.Line) is null) && amount.SplitAt(s.Text) is not null);
 
     /// <summary>The drawn foods in a step's picture; a replaced one as its substitute.</summary>
@@ -349,6 +334,10 @@
             @if (n < Last)
             {
                 <a href="@CookUrl#schritt-@(n + 1)" class="btn btn--primary" data-cook-go="@(n + 1)">@T["Cook.Next"]<Icon Name="chevron-right" /></a>
+            }
+            else if (Finish is not null)
+            {
+                @Finish
             }
             else
             {

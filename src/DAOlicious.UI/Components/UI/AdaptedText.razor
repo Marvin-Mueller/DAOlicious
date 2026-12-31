@@ -25,15 +25,15 @@
            along, so no line starts with one. *@
         if (amount.SwapSheet is { } sheet)
         {
-            @(part.Text + " ")<button type="button" class="adapted-open" popovertarget="@sheet" aria-haspopup="dialog"><span class="adapted-open__words">@Swapped(amount.Text, sub, opens: true)@PunctuationOf(n)</span></button>
+            @(part.Text + " ")<button type="button" class="adapted-open" popovertarget="@sheet" aria-haspopup="dialog"><span class="adapted-open__words">@Swapped(amount, sub, opens: true)@PunctuationOf(n)</span></button>
         }
         else if (amount.SwapHref is { } href)
         {
-            @(part.Text + " ")<a href="@href" class="adapted-open"><span class="adapted-open__words">@Swapped(amount.Text, sub, opens: true)@PunctuationOf(n)</span></a>
+            @(part.Text + " ")<a href="@href" class="adapted-open"><span class="adapted-open__words">@Swapped(amount, sub, opens: true)@PunctuationOf(n)</span></a>
         }
         else
         {
-            @(part.Text + " ")@Swapped(amount.Text, sub)
+            @(part.Text + " ")@Swapped(amount, sub)
         }
     }
     else if (InStep)
@@ -73,9 +73,9 @@
     private static readonly RenderFragment Info = @<Icon Name="info" Class="adapted-open__info" />;
 
     /// <summary>The substitute with its own amount.</summary>
-    private RenderFragment Swapped(string amount, string substitute, bool opens = false) => __builder =>
+    private RenderFragment Swapped(StepAmount amount, string substitute, bool opens = false) => __builder =>
     {
-        <mark class="adapted adapted--step"><Icon Name="swap" Class="adapted__arrow" /><span class="visually-hidden">@T["Swap.ReplaceWith"] </span><strong class="step-amount">@amount</strong> @substitute@(opens ? Info : null)</mark>
+        <mark class="adapted adapted--step"><Icon Name="swap" Class="adapted__arrow" /><span class="visually-hidden">@T["Swap.ReplaceWith"] </span><strong class="step-amount">@amount.Unbroken</strong>@(amount.Gap + substitute)@(opens ? Info : null)</mark>
     };
 
     /// <summary>Plain words with the amounts from <paramref name="next"/> on; built in code, so no space slips in before a full stop.</summary>
@@ -91,7 +91,7 @@
             builder.AddContent(0, Plain(around.Before, i + 1));
             builder.OpenElement(1, "strong");
             builder.AddAttribute(2, "class", "step-amount");
-            builder.AddContent(3, Amounts[i].Before ? $"{Amounts[i].Text} {Amounts[i].Word}" : $"{Amounts[i].Word} ({Amounts[i].Text})");
+            builder.AddContent(3, Amounts[i].Before ? $"{Amounts[i].Unbroken}{Amounts[i].Gap}{Amounts[i].Word}" : $"{Amounts[i].Word} ({Amounts[i].Unbroken})");
             builder.CloseElement();
             builder.AddContent(4, Plain(around.After, i + 1));
             return;
