@@ -89,7 +89,7 @@ internal static partial class MeatStates
         && !(negated.Groups["thing"] is { Success: true } thing
             && (WholePartOfTheAnimal().IsMatch(thing.Value)
                 || (negated.Value.StartsWith("ohne", StringComparison.OrdinalIgnoreCase)
-                    && !(string.IsNullOrWhiteSpace(inFront[(thing.Index + thing.Length)..]) && (HowLongOrMuch().IsMatch(thing.Value) || Process().IsMatch(state))))));
+                    && !(string.IsNullOrWhiteSpace(inFront[(thing.Index + thing.Length)..]) && (HowLongOrMuch().IsMatch(thing.Value) || (Process().IsMatch(state) && DescribesAProcess().IsMatch(thing.Value)))))));
 
     /// <summary>"gewaschen, getrocknet", "mit Küchenpapier getrocknet": dry on the outside only.</summary>
     private static bool IsWipedDry(string line, int at, string state, string part) =>
@@ -145,6 +145,10 @@ internal static partial class MeatStates
 
     [GeneratedRegex("(?:ung|räuchern|pökeln|aging|marinade|fermentation)$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex Process();
+
+    /// <summary>An adjective has an ending and no capital: "ohne Gewürze Reifung" leaves out the spices.</summary>
+    [GeneratedRegex(@"^(?:\p{Ll}+e[mnrs]?|[Dd]ry|[Ww]et)$", RegexOptions.CultureInvariant)]
+    private static partial Regex DescribesAProcess();
 
     [GeneratedRegex(@"^(?:[\d.,–-]+|gut|lange?|lang|kurz|sehr|leicht|mild|stark|schon|bereits|fertig|selbst|am|knochen|trocken|nass|frisch|roh|nach|tage?n?|wochen?|monaten?|stunden|mindestens|mind\.?|ca\.?|und|nicht|noch)$",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
