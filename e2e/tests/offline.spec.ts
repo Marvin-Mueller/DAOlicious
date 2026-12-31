@@ -44,6 +44,32 @@ test('Recipe and shopping list work offline, ticks sync when back online', async
   await expect(page.locator('[data-offline-bar]')).toBeHidden();
 });
 
+test.describe('With the live stream', () => {
+  // Only then does a page report itself to the service worker (js/app.js).
+  test.use({ live: true });
+
+  test('After an update the stored offline page is fetched again, the stored recipes stay', async ({ page }) => {
+    await page.goto('/shopping');
+    await page.evaluate(async () => { await navigator.serviceWorker.ready; });
+    await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
+    await page.goto('/recipe/yellow-kartoffelgratin');
+    const stored = (path: string) => page.evaluate(async p => (await caches.match(p))?.text() ?? '', path);
+    await expect.poll(() => stored('/recipe/yellow-kartoffelgratin')).toContain('</html>');
+    await expect.poll(() => stored('/offline')).toContain('data-offline-stored');
+
+    // The copy of an earlier version: it names script files that are gone.
+    await page.evaluate(async () => {
+      const name = (await caches.keys()).find(key => key.startsWith('dao-pages-'))!;
+      await (await caches.open(name)).put('/offline', new Response('<p>old page</p>', {
+        headers: { 'content-type': 'text/html', 'x-dao-asked': '1', 'x-dao-files': '["/js/bundle.0000000000.js"]' },
+      }));
+    });
+    await page.goto('/shopping');
+    await expect.poll(() => stored('/offline')).toContain('data-offline-stored');
+    expect(await stored('/recipe/yellow-kartoffelgratin')).toContain('</html>');
+  });
+});
+
 test.describe('Without the service worker', () => {
   // It would send the sync itself, past the route below.
   test.use({ serviceWorkers: 'block' });

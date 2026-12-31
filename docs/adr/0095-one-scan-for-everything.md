@@ -84,7 +84,7 @@ there. So one tap leads to a page with all three, the camera already running.
    photo; only the finished answer is a result, checked as before. A specially trained model or one on
    the phone would not have helped with the start, the larger half of the wait that can be avoided.
 15. **On a phone the picture is a fixed layer of the page** (`css/scan-any.css`), not the Fullscreen API,
-   so closing is the ordinary way back. It exists only while the picture runs.
+   so closing is the ordinary way back. It exists only while the picture starts or runs.
 
 ## Consequences
 - The photo stays a day in the scan folder, for the correction. `DraftCleanup` then deletes it, at

@@ -14,7 +14,14 @@
     {
         <BrandMark Class="empty__logo" />
     }
-    <p class="empty__title">@Title</p>
+    @if (Heading)
+    {
+        <h1 class="empty__title">@Title</h1>
+    }
+    else
+    {
+        <p class="empty__title">@Title</p>
+    }
     @if (ChildContent is not null)
     {
         <div class="empty__text">@ChildContent</div>
@@ -27,9 +34,11 @@
 
 @code {
     [Parameter, EditorRequired] public string Title { get; set; } = "";
-    /// <summary>What the state is about: book (recipes), search (the logo), basket, map, info; picks the drawing.</summary>
+    /// <summary>What the state is about: book (recipes), search (the logo), basket, map, home, cloud-off, link, users, info; picks the drawing.</summary>
     [Parameter] public string IconName { get; set; } = "book";
     [Parameter] public bool Error { get; set; }
+    /// <summary>The title is the page's heading: for a page that shows nothing but this state.</summary>
+    [Parameter] public bool Heading { get; set; }
     [Parameter] public RenderFragment? ChildContent { get; set; }
     [Parameter] public RenderFragment? Actions { get; set; }
 }
