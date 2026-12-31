@@ -71,6 +71,7 @@ public sealed class HouseholdStores
         // A new line starts at the market its item is usually bought at (48b, 11c's memory).
         ShoppingList = new ShoppingListStore(folder.PathOf(ShoppingListStore.FileName), gate, stamp)
         {
+            Clock = clock,
             UsualMarket = key => Products.UsualMarketId(key, Markets.Favourites()),
             Habits = Habits,
             RunningLow = () => Habits.Due(Pantry!.All(), Staples!.All()),
@@ -109,6 +110,7 @@ public sealed class HouseholdStores
         HostGuides = new HostGuideStore(folder);
         SubstituteExperience = new SubstituteExperienceStore(folder.PathOf(SubstituteExperienceStore.FileName), gate, stamp);
         SubstitutePicks = new SubstitutePickStore(folder.PathOf(SubstitutePickStore.FileName), gate, stamp);
+        CookNow = new CookNowStore(folder);
         Reminders = new Reminders.ReminderStore(folder);
         CookTogether = new CookTogetherStore(folder);
         History = new HistoryStore(folder);
@@ -250,6 +252,9 @@ public sealed class HouseholdStores
 
     /// <summary>The recipe two people are cooking right now (docs/features/cooking-together.md).</summary>
     public CookTogetherStore CookTogether { get; }
+
+    /// <summary>What the devices are cooking, to go on with on another one (docs/features/cooking-on-another-device.md).</summary>
+    public CookNowStore CookNow { get; }
 
     /// <summary>What was cooked in the last hours, to undo it (docs/features/after-cooking.md).</summary>
     public CookedStore Cooked { get; }

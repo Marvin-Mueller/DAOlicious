@@ -2,7 +2,7 @@ import { test, expect, expectNoHorizontalScroll, afterPost } from './fixtures';
 
 // A new household settles in (ADR 0099). It has an app of its own (scripts/e2e.sh) that no other
 // spec opens, because "Show everything" cannot be taken back.
-test.use({ baseURL: process.env.E2E_NEW_URL ?? 'http://localhost:5244' });
+test.use({ baseURL: process.env.E2E_NEW_URL ?? 'http://localhost:5245' });
 
 test('A new household starts with the core, and one tap shows everything', async ({ page, context, baseURL }, info) => {
   test.skip(info.project.name !== 'handy', 'one household, so on the phone only');

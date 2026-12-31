@@ -50,8 +50,8 @@ internal sealed class JsonListFile<T>(string filePath, HouseholdStamp? stamp = n
     }
 
     /// <summary>Writes the list atomically (write-then-move) and updates the cache.</summary>
-    /// <param name="items">The new content.</param>
-    /// <param name="quiet">True for a note that changes nothing on any open page: no change signal.</param>
+    /// <param name="items">The whole list.</param>
+    /// <param name="quiet">No open page shows what changed, so none has to refresh.</param>
     public void Save(List<T> items, bool quiet = false)
     {
         var dir = Path.GetDirectoryName(FilePath);

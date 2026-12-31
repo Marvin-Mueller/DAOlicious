@@ -12,6 +12,9 @@ namespace DAOlicious.Data;
 /// <param name="Headings">The lines that may be a name instead of a food ("Lasagne", "Für die Sauce"), each as a list of its own.</param>
 public sealed record RatedList(RecipeDetail Lines, IReadOnlyList<RecipeDetail> Headings)
 {
+    /// <summary>Lines of a photo or page that were hard to read: nobody can rely on their rating.</summary>
+    public IReadOnlyList<string> Uncertain { get; init; } = [];
+
     /// <summary>The rated list, or null when the JSON cannot be read completely.</summary>
     /// <param name="json">Content of <c>rated.json</c>.</param>
     public static RatedList? Read(string json)
@@ -35,7 +38,10 @@ public sealed record RatedList(RecipeDetail Lines, IReadOnlyList<RecipeDetail> H
                 .Where(h => !lines.Exists(line => IsSame(line.CanonicalName, h.CanonicalName))).ToList();
             return new RatedList(
                 Detail(root.GetProperty("title").GetString() ?? "", lines, [.. flags.Where(f => !onlyHeadings.Exists(h => IsSame(h.CanonicalName, f.CanonicalName)))]),
-                [.. onlyHeadings.Select(h => Detail("", [h], [.. flags.Where(f => IsSame(h.CanonicalName, f.CanonicalName))]))]);
+                [.. onlyHeadings.Select(h => Detail("", [h], [.. flags.Where(f => IsSame(h.CanonicalName, f.CanonicalName))]))])
+            {
+                Uncertain = root.TryGetProperty("uncertain", out var uncertain) ? [.. uncertain.EnumerateArray().Select(u => u.GetString()).OfType<string>()] : [],
+            };
         }
         catch (Exception ex) when (ex is JsonException or InvalidOperationException or KeyNotFoundException or FormatException)
         {
