@@ -118,7 +118,8 @@ Rules for **every** `fire_trigger` (developer, reviewer, idea agent):
    reserved `auto-fanout` entry, an open PR that needs a developer and has no active
    lock (one run per PR, `handback_fires` of `auto-triage.py review --end`), or a red deploy or
    `prod-error` without a fix PR in work or review; a review run only for an unlocked PR with
-   `auto:review-requested` whose CI is not red. "Probably more work later" is no reason.
+   `auto:review-requested` whose CI is not red and that has no verdict for its current head SHA yet
+   (such a PR only waits for its merge). "Probably more work later" is no reason.
 5. **Finishing beats starting:** fan-out and successors leave three tenths of the hourly fires to
    reviews and hand-backs (`auto-triage.py` counts this into `fanout_now` and `successor`). Once `fired_24h` has reached three quarters of the daily
    maximum (`finish_only=yes`), only hand-backs (open PRs that need a developer, red deploy) and reviews are fired;

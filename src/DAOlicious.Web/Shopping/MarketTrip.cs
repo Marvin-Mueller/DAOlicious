@@ -18,7 +18,7 @@ public static class MarketTrip
     /// <param name="lastMarketId">Market of the last trip, if any.</param>
     public static IReadOnlyList<Market> Order(IEnumerable<Market> markets, DateTime now, string? lastMarketId = null) =>
         [.. markets
-            .Select(m => (Market: m, Rank: Rank(OpeningStatus.Of(m.Hours, m.HoursComplete, now).State)))
+            .Select(m => (Market: m, Rank: Rank(OpeningStatus.Of(m, now).State)))
             .OrderBy(x => x.Rank)
             .ThenBy(x => x.Market.Id == lastMarketId ? 0 : 1)
             .ThenBy(x => x.Market.DistanceM ?? int.MaxValue)

@@ -5,14 +5,10 @@
    down, or dragged by the grip (js/pages/reorder.js), stored per market for the household. Each move patches the page in place and the sheet
    stays open (js/app.js), so a few taps put the whole walk in order; the list behind it follows
    right away. *@
-<button type="button" class="btn btn--quiet btn--sm walk-order__open" popovertarget="walk-order"
-        aria-label="@T["Shopping.Walk.OpenLabel", Market.Name]">
-    <Icon Name="swap" />@T["Shopping.Walk.Open"]
-</button>
-<div id="walk-order" popover class="sheet walk-order" aria-labelledby="walk-order-title">
+<div id="@SheetId" popover class="sheet walk-order" aria-labelledby="walk-order-title">
     <div class="sheet__head">
         <h2 id="walk-order-title" class="sheet__title">@T["Shopping.Walk.Title", Market.Name]</h2>
-        <button type="button" class="btn btn--quiet" popovertarget="walk-order" popovertargetaction="hide">@T["Common.Done"]</button>
+        <button type="button" class="btn btn--quiet" popovertarget="@SheetId" popovertargetaction="hide">@T["Common.Done"]</button>
     </div>
     <p class="hint">@T["Shopping.Walk.Hint"]</p>
     @if (_learned.Trips > 0)
@@ -64,6 +60,9 @@
 </div>
 
 @code {
+    /// <summary>Id of the sheet, the target of the button on the trip card.</summary>
+    public const string SheetId = "walk-order";
+
     /// <summary>The market chosen for this trip.</summary>
     [Parameter, EditorRequired] public Market Market { get; set; } = default!;
 
