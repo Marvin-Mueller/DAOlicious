@@ -128,7 +128,9 @@ def locked(pr: dict) -> bool:
 
 def ci_red(sha: str) -> bool:
     runs = api(f"repos/{REPO}/commits/{sha}/check-runs?per_page=100")["check_runs"]  # type: ignore[index]
-    return any(r["conclusion"] in ("failure", "timed_out", "action_required") for r in runs)
+    # Full tests started again for the same head leave the checks of the first run behind.
+    newest = {r["name"]: r for r in sorted(runs, key=lambda r: r["id"])}
+    return any(r["conclusion"] in ("failure", "timed_out", "action_required") for r in newest.values())
 
 
 def mergeable(number: int, tries: int = 1) -> bool | None:

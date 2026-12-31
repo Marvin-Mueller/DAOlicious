@@ -23,8 +23,8 @@ names into public PRs, commits or comments, only describe them in your own words
 | Feedback from the app as issues (label `feedback`) | `watch.yml` | hourly, with the check |
 | Short of memory, restarts, backup missing | `watch.yml` | hourly, with the check |
 | Restart of a hanging app | `deploy/watchdog.sh` on the machine | after about a minute without an answer |
-| Enough memory left for an import | `scripts/memory-check.py` in `deploy.yml`, and in `ci.yml` when the image changes | every deploy of a merge, before it goes live |
-| E2E tests phone + desktop | `ci.yml`, jobs *E2E …* (`scripts/e2e.sh`), summed up in the required check *.NET* | phone: every PR; desktop: every master push |
+| Enough memory left for an import | `scripts/memory-check.py` in `deploy.yml`, and in `tests.yml` when the image changes | every deploy of a merge, before it goes live |
+| E2E tests phone + desktop | `tests.yml`, jobs *E2E …* (`scripts/e2e.sh`), summed up in the required check *.NET* (`full-tests.yml`) | phone: every approved PR; desktop: every master push |
 
 ## Reading the status (agents)
 
@@ -178,7 +178,7 @@ volume, one machine.
 ## Actions minutes
 
 The code repo is public, so its CI and deploy run free on standard runners: CI runs in
-full on every PR push and master push, but not on drafts: the account runs at most 20
+full once per approved PR head and on every master push, the short checks on every PR push, nothing on drafts: the account runs at most 20
 jobs at a time, and with many parallel agent PRs jobs waited 2-12 min for a runner
 (measured 2026-12-08), so CI starts as few jobs as possible. The private repo
 `DAOlicious-data` stays on GitHub Free's included compute (12 USD per month, after that

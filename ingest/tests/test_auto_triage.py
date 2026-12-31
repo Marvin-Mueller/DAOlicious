@@ -40,6 +40,7 @@ class GitHub:
         self.issues: list[dict] = []
         self.budget = dict(BUDGET)
         self.paused = False
+        self.checks: list[dict] = []
         monkeypatch.setattr(triage, "api", self.api)
         monkeypatch.setattr(triage, "budget", lambda *_: self.budget)
         monkeypatch.setattr(triage, "paused", lambda: self.paused)
@@ -93,7 +94,7 @@ class GitHub:
                 {"conclusion": end, "html_url": "x", "created_at": self.at(minutes)}
                 for end, minutes in self.deploys
             ]
-            answer = {"workflow_runs": deploys, "check_runs": []}
+            answer = {"workflow_runs": deploys, "check_runs": self.checks}
         elif "labels=auto:needs-human" in path:
             answer = self.issues
         elif tail[-1] == "files":
@@ -321,3 +322,15 @@ def test_manual_pr_is_left_alone_while_its_head_is_fresh(
     assert result(github, capsys) == "handback_fires=0"
     github.heads["s1"] = 40
     assert result(github, capsys) == "handback_fires=1"
+
+
+@pytest.mark.parametrize(("newest", "waiting"), [("success", 0), (None, 0), ("failure", 1)])
+def test_only_the_newest_run_of_a_check_makes_a_pr_red(
+    github: GitHub, capsys: pytest.CaptureFixture[str], newest: str | None, waiting: int
+) -> None:
+    github.pr(1)
+    github.checks = [
+        {"id": 2, "name": ".NET", "conclusion": newest},
+        {"id": 1, "name": ".NET", "conclusion": "failure"},
+    ]
+    assert result(github, capsys) == f"handback_fires={waiting}"

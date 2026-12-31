@@ -74,6 +74,7 @@ playbook it needs:
 | `auto:stacked` | stacked PR, its base is another open PR |
 | `auto:core` | built from the core track (developer.md 4a counts it for the 70/30 split) |
 | `auto:urgent` | fixes a security hole, or food shown as tolerable that is not (missed allergen or intolerance, false green or yellow); reviewed and reworked before everything else. Nothing else gets it, Dependabot updates neither (reviewer-deps.md) |
+| `auto:full-ci` | starts all tests for the current head, once a review has approved it (set only by `scripts/full-tests.sh`); it is no approval, and after a push it means nothing |
 | `auto:needs-human` | only the maintainer can go on (see "Guardrails", and the cases the playbooks name); never because of the number of review rounds |
 
 
@@ -82,15 +83,21 @@ playbook it needs:
 - `scripts/guardrails.sh` runs in every CI as job **Guardrails**: Fly cost cap (one
   machine `shared-cpu-1x`/512 MB, `min_machines_running = 0`, `--ha=false`), no recipe
   DB, images or PDFs in the repo. Auto PRs must also not change `fly.toml`, `deploy.yml`,
-  `ci.yml`, `scripts/ci-scope.sh`, `scripts/guardrails.sh`, the setup hook (`.claude/settings.json`,
+  the other workflows, `scripts/ci-scope.sh`, `scripts/guardrails.sh`, the setup hook (`.claude/settings.json`,
   `scripts/setup-cloud.sh`), the architecture tests (`tests/DAOlicious.Architecture.Tests/`)
   and the playbooks in `docs/automation/` (all `.md` files except `ideas.md` and
-  `prod-access.md`) plus `scripts/run-budget.sh`, `scripts/auto-triage.py`, the
+  `prod-access.md`) plus `scripts/run-budget.sh`, `scripts/full-tests.sh`, `scripts/auto-triage.py`, the
   scripts of the deploy (`scripts/newer-deploy.sh`, `scripts/memory-check.py`) and those of
   the backup and the watch (`scripts/backup.sh` with `deploy/restore-data.sh`, `scripts/watch-live.py`).
   Moving such a file away counts as changing it. For auto PRs, CI runs `scripts/guardrails.sh`
-  as it is on `master`, but `ci.yml` itself comes from the pull request: the reviewer has to
-  catch a change to it.
+  as it is on `master`, but the workflows themselves come from the pull request: the reviewer has to
+  catch a change to them.
+- **CI in two parts** ([ADR 0101](../adr/0101-full-tests-after-the-approval.md)): every push runs the
+  short checks (guardrails, build, unit tests, web tests that only read source files, ingest, extension); all web tests, browser tests and the
+  Docker image run once, for the head a review has approved. Until then the required checks ".NET"
+  and "Build Docker image" are missing and GitHub refuses the merge. "Green CI" for a merge always
+  means both parts. Merging by hand needs them too: run `scripts/full-tests.sh <pr> <head sha>` or
+  put the label `auto:full-ci` on the PR (take it off first if it is there).
 - Questions to the maintainer only for new accounts, cost, secrets/keys, irreversible data
   changes or a product choice only the maintainer can make (label `auto:needs-human`).
 - **No round limit:** a PR gets correction rounds, without asking, until the review passes.

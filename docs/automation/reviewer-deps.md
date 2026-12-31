@@ -19,7 +19,9 @@ review run handles only this file and skips every other step.
    backlog). Scope: TargetFramework in `Directory.Build.props`,
    packages, Dockerfile images `<major>.0-resolute`, CI `dotnet-version`, `net<major>.0` paths;
    the setup hook reads the major itself). Reason: principles point 8.
-2. **Wait for CI** as above. Not all checks done: next run.
+2. **Wait for CI** as above. Short checks green, but ".NET" and "Build Docker image" missing: start the
+   full tests (`scripts/full-tests.sh <n> <head sha>`). They are the proof for a dependency update, so
+   start them before you decide. Not all checks done: next run.
 3. **Minor/patch, CI green:** skim the release notes (in the PR body), merge if CI is
    green (squash, SHA-pinned as in step 4). No review comment needed.
 4. **Major or CI red:** read the packages' release notes/changelog (breaking changes).

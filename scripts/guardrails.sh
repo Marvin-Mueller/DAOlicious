@@ -65,7 +65,7 @@ noenh=$(grep -rnE --include='*.razor' 'http-equiv="refresh"|data-enhance-nav="fa
 branch="${GITHUB_HEAD_REF:-$(git rev-parse --abbrev-ref HEAD)}"
 if [[ "$branch" == auto/* ]]; then
   git fetch -q origin master
-  protected='^(fly\.toml|\.github/|scripts/guardrails\.sh|scripts/ci-scope\.sh|scripts/setup-cloud\.sh|scripts/run-budget\.sh|scripts/newer-deploy\.sh|scripts/memory-check\.py|scripts/backup\.sh|deploy/restore-data\.sh|scripts/watch-live\.py|\.claude/settings\.json|tests/DAOlicious\.Architecture\.Tests/|docs/automation/(README|developer|developer-build|reviewer|reviewer-checklist|reviewer-deps|limits|background|idea-finder|operations)\.md|scripts/auto-triage\.py|\.automation-paused|\.automation-finish-only)'
+  protected='^(fly\.toml|\.github/|scripts/guardrails\.sh|scripts/ci-scope\.sh|scripts/setup-cloud\.sh|scripts/run-budget\.sh|scripts/full-tests\.sh|scripts/newer-deploy\.sh|scripts/memory-check\.py|scripts/backup\.sh|deploy/restore-data\.sh|scripts/watch-live\.py|\.claude/settings\.json|tests/DAOlicious\.Architecture\.Tests/|docs/automation/(README|developer|developer-build|reviewer|reviewer-checklist|reviewer-deps|limits|background|idea-finder|operations)\.md|scripts/auto-triage\.py|\.automation-paused|\.automation-finish-only)'
   # --no-renames also lists the old path of a moved file, -z leaves unusual names unquoted.
   touched=$(git diff -z --no-renames --name-only origin/master...HEAD | tr '\0' '\n' | grep -E "$protected" || true)
   [ -z "$touched" ] || err "Auto PR changes protected files: $touched"
