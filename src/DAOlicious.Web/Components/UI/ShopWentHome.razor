@@ -4,17 +4,17 @@
 @inject IServiceProvider Services
 @inject TimeProvider Time
 
-@* The bought lines went home by themselves (docs/features/pantry.md point 3): a small house
-   with the number for a few hours, with the way there and the undo. The history keeps it for longer. *@
+@* The bought lines went home by themselves (docs/features/pantry.md point 3): what it was, a small house
+   and the number for a few hours, with the way there and the undo. The history keeps it for longer. *@
 @if (_entry is { } entry)
 {
     <div class="went-home" data-went-home>
-        <a href="@PantryEndpoints.PagePath" class="went-home__what" aria-label="@T.Plural("Shopping.WentHome", _count)"><Icon Name="home" /><span aria-hidden="true">+@_count</span></a>
+        <a href="@PantryEndpoints.PagePath" class="went-home__what" aria-label="@T.Plural("Shopping.WentHome", _count)"><HistoryPicture Entry="entry" /><span class="went-home__count" aria-hidden="true"><Icon Name="home" />+@_count</span></a>
         <form method="post" action="@HistoryEndpoints.UndoPath" data-enhance>
             <AntiforgeryToken />
             <input type="hidden" name="@HistoryEndpoints.IdField" value="@entry.Id" />
             <input type="hidden" name="@HistoryEndpoints.BackField" value="@ShoppingEndpoints.PagePath" />
-            <button type="submit" class="btn btn--quiet btn--sm">@T["Menu.Undo"]</button>
+            <button type="submit" class="icon-btn" aria-label="@T["Menu.Undo"]"><Icon Name="undo" /></button>
         </form>
     </div>
 }

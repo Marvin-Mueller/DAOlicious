@@ -38,8 +38,8 @@ tabs, ADR 0025).
    - **By itself after the trip.** Nobody has to tap for that: once nothing is left to buy and
      15 minutes passed since the last tick (90 minutes while lines are still open), the ticked
      lines go home (`TripDone`, pure; `TripWatch` looks every minute and at the start). Only for
-     households that already have something in the pantry. The shopping page shows a small house
-     with the number and the undo for three hours, the history keeps it for 30 days as one entry
+     households that already have something in the pantry. The shopping page shows the foods, a small
+     house with the number and the undo for three hours, the history keeps it for 30 days as one entry
      per day. Once undone, the same lines are not moved again by themselves. The two times are a
      choice, not measured. Lines ticked before the update carry no time and wait for the button.
    - **A receipt read later** still finds the lines that went home in the last three days, and

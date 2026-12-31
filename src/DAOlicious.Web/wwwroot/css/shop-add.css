@@ -34,7 +34,7 @@
     font-variant-numeric: tabular-nums;
 }
 
-/* A small house with "+12" and the undo (ShopWentHome). */
+/* What went home, a small house with "+12" and the undo (ShopWentHome). */
 .went-home { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
 .went-home__what {
     display: inline-flex;
@@ -44,5 +44,5 @@
     color: var(--color-text-2);
     text-decoration: none;
 }
+.went-home__count { display: inline-flex; align-items: center; gap: var(--space-1); }
 .went-home form { margin: 0; }
-.went-home .btn { min-height: var(--tap-min); }
