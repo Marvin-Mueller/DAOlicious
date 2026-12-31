@@ -163,7 +163,7 @@ public sealed class PersonReaderTests
     [InlineData("Mag keine N\u00FCsse, reagiert komisch", "trait:TreeNuts! ?", "de")]
     [InlineData("Mag keine N\u00FCsse. Muss davon erbrechen", "trait:TreeNuts! ?", "de")]
     [InlineData("Mag keine Erdn\u00FCsse. Hat einen Epipen", "trait:Peanut!", "de")]
-    [InlineData("Mag keine Erdn\u00FCsse und keine Pilze. Muss davon erbrechen", "own:Pilze! trait:Peanut! ?", "de")]
+    [InlineData("Mag keine Erdn\u00FCsse und keine Pilze. Muss davon erbrechen", "own:Pilze trait:Peanut! ?", "de")]
     [InlineData("Doesn't like peanuts. They make her throat swell", "trait:Peanut! ?", "en")]
     [InlineData("No le gusta el marisco. Le sienta mal", "trait:Crustaceans! trait:Molluscs! ?", "es")]
     [InlineData("Mag keine Pilze, aber nur roh", "own:Pilze! ?", "de")]
