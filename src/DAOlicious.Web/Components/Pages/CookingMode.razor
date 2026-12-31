@@ -52,13 +52,16 @@ else
     @* Kitchen how-tos tagged at ingest (docs/features/techniques.md): a pill on the step, one sheet per technique. *@
     var howTos = StepHowTos.Sheets(_recipe.Techniques);
     var firstHowTo = _screens.FirstOrDefault(screen => HowTosOf(screen).Count > 0)?.Number;
+    @* A last step with a photo already shows the dish. *@
+    var endPictured = _screens is [.., var end] && PicturedStep(end);
+    var dish = RecipeImage.For(_recipe.ImagePath, _extras);
     @* Steps kids can help with (docs/plans/kids.md point 5): only when a child is in today's party. *@
     var firstKids = _screens.FirstOrDefault(KidsCanHelp)?.Number;
 
     <CookingContent Recipe="_recipe" Factor="_factor" Adapted="_adapted" LeftOut="_leftOut" LeftOutLines="_leftOutLines"
                     Splits="_splits" TasteSplits="_tasteSplits"
                     Screens="_screens" Shared="@(_together is not null)" RecipeUrl="@recipeUrl" CookUrl="@cookUrl" SwapSheet="CookSwapSheets.Id" ClockHref="@TimerGuide.Address(cookUrl)"
-                    EndServes="@(!string.IsNullOrWhiteSpace(RecipeImage.For(_recipe.ImagePath, _extras)))">
+                    EndServes="@(endPictured || dish is not null)">
         <Close>
             <a href="@recipeUrl" class="icon-btn" data-swipe-close aria-label="@T["Cook.Close"]" title="@T["Cook.Close"]"><Icon Name="x" /></a>
         </Close>
@@ -109,7 +112,7 @@ else
             }
         </StepExtras>
         <End>
-            <CookDishServed ImagePath="@RecipeImage.For(_recipe.ImagePath, _extras)" />
+            <CookDishServed ImagePath="@(endPictured ? null : dish)" />
             <CookFinishCard RecipeId="@_recipe.Id" Party="_party" View="_finish" Several="Audiences.People.Count > 1" Original="@ShowOriginal" Version="@VersionRaw" />
             @* Other ways on from here: js/cook-finish.js takes the pantry's amounts out for them too. *@
             <div data-cook-left>
@@ -214,6 +217,10 @@ else
 
     private DAOlicious.Data.RecipeDetail? _recipe;
     private IReadOnlyList<CookScreen> _screens = [];
+
+    private bool PicturedStep(CookScreen screen) => screen.IsLastPart
+        && ((_ownPhotos && _extras.StepPhotoOf(screen.Step) is not null)
+            || StepMedia.At(_recipe!.StepMedia, screen.Step - 1, _recipe.Instructions.Count)?.Image is not null);
     private bool _loadError;
 
     // What the last screen still asks and takes out of the pantry.
