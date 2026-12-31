@@ -8,7 +8,7 @@
 @inject AudienceResolver Audiences
 @inject DAOlicious.Web.Planning.DishVoteStore Votes
 @inject RecipeExtrasStore Extras
-@inject DAOlicious.Web.Shopping.ShoppingPriceStore Prices
+@inject DAOlicious.Web.Shopping.Currencies.PriceBook Prices
 @inject ILoggerFactory Logs
 @inject NavigationManager Nav
 
@@ -411,7 +411,7 @@ else
             // What "Add to shopping list" would buy, priced from the household's own notes (docs/features/budget.md).
             // The list adds lines in the UI content language, so price those names, also under "show original".
             var priced = ShowOriginal && !T.Language.Content.IsOriginal ? Recipes.RecipeVersionText.Load(RecipeQuery, Id, T.Language.Content, Version) : stored;
-            _cost      = priced is null ? null : DAOlicious.Web.Shopping.ShoppingCost.ForRecipe(priced, _audience, _extras.Servings, Prices.All());
+            _cost      = priced is null ? null : DAOlicious.Web.Shopping.ShoppingCost.ForRecipe(priced, _audience, _extras.Servings, Prices.Counted());
             _loadError = false;
         }
         catch (Exception ex)

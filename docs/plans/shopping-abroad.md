@@ -1,6 +1,6 @@
 # Shopping abroad: allowances, export slips, stocking up
 
-> Stage 1 is live with the PR that adds this file. The other stages are open.
+> Stages 1, 2 and 2a are built. The other stages are open.
 
 ## Problem
 Households near a border often shop on the other side. What they may bring home free of duty, from which
@@ -30,13 +30,16 @@ same sheet at any time. No new page.
 - **Design system:** the people picker and guest stepper of "Today for", `ShareRow` for the allowances. New and in the
   catalogue: `BorderScale` (a bar with two limits) and `FillRing` (a limit in one symbol).
 - **Architecture:** `Shopping/Abroad` in the web project, rules as data, the count is a pure function; one new
-  household file through the usual stores. No new kind of store, no network at runtime, so no ADR.
+  household file through the usual stores. Pages never use the network; the daily exchange rate comes in the
+  background, which is why stage 2 has its own decision ([ADR 0102](../adr/0102-prices-in-two-currencies.md)).
 
 ## Stages
 | Stage | What | State |
 |---|---|---|
-| 1 | Allowances (Switzerland) and the price against the two limits on money on the shopping list, who comes along | this PR |
-| 2 | Currencies with a daily rate, and where to buy what by the real final price | open, next |
+| 1 | Allowances (Switzerland) and the price against the two limits on money on the shopping list, who comes along | built |
+| 2 | Currencies with a daily rate | built |
+| 2a | Where to buy what by the real final price (2-3) | built |
+| 2c | The same by kind of food (2-4) | open |
 | 2b | Several purchases in a day: one total, each receipt above the slip's limit | open |
 | 3 | Export slips with deadline: open, stamped, redeemed | open |
 | 4 | What to stock up on, how much and when | open |
@@ -47,8 +50,9 @@ same sheet at any time. No new page.
   the fallback, else unknown (nothing is shown). **Home**: Switzerland for a Swiss app language or when at least half
   of the favourite markets with a known country are there.
 - **What counts:** open lines at a market abroad, a line without a market belongs to the current one, and ticked
-  lines at the market where they were ticked. Ticked lines that went home by themselves
-  ([pantry.md](../features/pantry.md), point 3) still count while the trip runs, for 24 hours, so a way home past midnight keeps its warning. A line ticked before the trip began never counts, also when an undo brings it back. Meat is meat words or the meat counter without fish and game (the Swiss rule leaves game out). Soup stock is
+  lines at the market where they were ticked, as long as that was today: the allowances are per day, so an
+  earlier trip of the same day still counts and one of another day is left out. Ticked lines that went home by themselves
+  ([pantry.md](../features/pantry.md), point 3) count the same way while a trip runs. Meat is meat words or the meat counter without fish and game (the Swiss rule leaves game out). Soup stock is
   not counted; whether ready meals count as "meat preparations" is not stated clearly by customs.
   Lines without a weight, or with a number the reading cannot place, are named, never guessed. "Above 10 kg" (a higher duty) is not shown.
 - **Who comes along:** the people of a running [shopping together](../features/shopping-together.md)
@@ -59,8 +63,7 @@ same sheet at any time. No new page.
   without a profile add no alcohol. Age 13 to 16 cannot be told from adults, the label says "from age 17".
 - Whether *quantities* may be pooled is not stated officially (the value limit may not be
   transferred), so the sum is what everyone carries together, not a promise.
-- **Price:** the sum of all markets abroad, from prices paid at that very market, because another one's may
-  be in another currency. "≥" instead of "≈" says that items without a price are missing; the sheet names them.
+- **Price:** the sum of all markets abroad, from prices paid at that very market, in its currency. "≥" instead of "≈" says that items without a price are missing; the sheet names them.
 - **Pictures first:** the row holds only the sum, the scale and symbols (meat, butter, oil, slip, people); a reached slip
   changes its symbol, so colour is never the only sign. The value limit shows as many people as come along, up to five
   figures, then the number and one. Words stand in the sheet and for screen readers, except the warning above
@@ -71,28 +74,34 @@ same sheet at any time. No new page.
   person along, children too, after deducting the foreign VAT the receipt shows; above it Swiss VAT is due on
   the whole value. The app compares with a dated ECB rate and the reduced German rate of 7 %: goods at 19 %
   are worth less net, so it warns early rather than late. A single item above CHF 150 is always taxed, that is not shown.
-  The rate is a fixed value in the rules file: refresh it with every check of the rules.
+  The rate is the daily one (stage 2); the one in the rules file stands in until the first was read.
 - With several markets abroad the value counts together and the slip's mark goes, because each receipt stands alone (stage 2b).
 
 ### 2. Currencies and the real final price
-Until this stage prices are stored without a currency. The suggestion of a cheaper market therefore already compares only markets
-with the same known currency on a trip across the border (`MarketSuggestions`).
+**2-1 and 2-2 are built** (decision and reasons: [ADR 0102](../adr/0102-prices-in-two-currencies.md)).
+- `PaidPrice.Currency` comes from what was typed ("2,40 €"), else the market's country, else a receipt that names one
+  currency only. Older prices get theirs from their market while reading; the stored file is not rewritten.
+- `PriceBook` gives every page the prices in the household's currency; `ShoppingPriceStore` keeps what was paid.
+- Shown: what was paid, and "≈" with the own currency on the line; a market's part in the money paid there; sums, week and recipe in
+  the own currency. A household with one currency sees no currency and no setting.
+- The own currency follows the home country; "Currency" in the settings changes it. A weekly budget keeps the currency it was
+  set in and is converted for the comparison.
+- The suggestion of a cheaper market compares across the border (2-3).
 
-**2-1 Currency by itself.** `PaidPrice` gets a currency from the receipt or the market's country. Stored prices get
-theirs from their market where that is certain; the others stay visible but out of sums and comparisons.
-Everything is also shown in the household's own currency, which follows the home country and can be
-changed in the settings. The original amount stays visible, the converted one says "about".
-
-**2-2 Rate.** Fetched once a day by a background job from an official source (ECB) and stored with its day, never
-while a page is built. Without a new rate the last one stays, with its day. It replaces the fixed rate in
-`border-rules.json`.
-
-**2-3 Where to buy what.** The comparison uses the final price per kg, litre or piece:
-- The foreign VAT is deducted only when that shop's receipt comes above the slip's limit; while that is open, compare without it.
-- Swiss VAT is added when the value limit is exceeded, the duty when an allowance is.
-- Only the household's own paid prices, not old ones, and only a difference worth the way: no extra shop for a few
-  cents. A usual market or a product chosen by hand stays.
-- Shown small on the line, as a symbol with the difference, the calculation behind a tap.
+**2-3 Where to buy what is built** (`FinalPrices`, pure; tests: `FinalPricesTests`).
+- Prices compare as paid, for different packs per kilogram, litre or piece.
+- A shop abroad: without its VAT only while the known prices on the list already bring its receipt above the slip's limit
+  (7 %, the least that comes back); above the value limit the Swiss 2.6 % on the net value are added, also where no
+  refund is known for the country.
+- No duty is calculated: where an allowance has no room left for a line, it gets neither arrow nor suggestion. No suggestion
+  takes so much out of a shop that its receipt drops below the slip's limit, and neither arrow nor suggestion takes the
+  trip over the value limit, which would make the home VAT due on everything (known prices only). Suggestions of every kind (usual market,
+  product, price) count together (`BorderRoom`).
+- Said only from 5 % and 0.20 on and with prices of the last half year. A usual market or product stays.
+- Shown as an arrow with the percentage at the other market's price on the line, and in the suggestions of a round with
+  several markets; a receipt beside it means the slip is counted in, a globe the VAT at home. Where the final price is not
+  the number beside the arrow, it is named. The sheet explains the arrow and both symbols under "All allowances".
+- A line planned for another stop shows that market's price first, and stands under that market's heading.
 
 **2-4 By kind of food** ("vegetables are mostly cheaper at ..."), once enough comparable own prices exist.
 No shop prices from the internet (`docs/product/rejected.md`).
@@ -159,7 +168,7 @@ trip; chilled food last, then portion and freeze at once (matters most with hist
   The 50 euro limit ends on 2028-12-31 (tax act 2026, passed by both chambers; promulgation was pending).
 
 ## Tests
-`BorderCountTests` (country, words, sums, slip, party, store), `BorderPageTests` (row, sheet, hiding).
+`CurrencyTests` (currencies, rate, job, sums). `BorderCountTests` (country, words, sums, slip, party, store), `BorderPageTests` (row, sheet, hiding).
 
 ## Out of scope
 Austria, France and Italy as shop countries only lack their refund rule; other home countries lack all rules. Tobacco.

@@ -16,7 +16,8 @@ public sealed record ReceiptLine(string Name, decimal Amount, PackSize? Pack = n
 /// <param name="Lines">Bought items in receipt order; totals, payment, VAT, deposits and bags are left out.</param>
 /// <param name="Chain">Chain key as in <see cref="MarketChains"/> ("migros", "coop"), when the header names one.</param>
 /// <param name="Date">Date of the purchase, when the receipt prints one.</param>
-public sealed record ReceiptReading(IReadOnlyList<ReceiptLine> Lines, string? Chain, DateOnly? Date);
+/// <param name="Currency">ISO code, when the receipt names exactly one.</param>
+public sealed record ReceiptReading(IReadOnlyList<ReceiptLine> Lines, string? Chain, DateOnly? Date, string? Currency = null);
 
 /// <summary>
 /// Reads the text of a receipt (pasted from a chain's app or a text PDF, ADR 0030) into item
@@ -147,7 +148,7 @@ public static partial class ReceiptText
             discountTarget = lines.Count - 1;
         }
 
-        return new ReceiptReading(lines, chain, stampDate ?? firstDate);
+        return new ReceiptReading(lines, chain, stampDate ?? firstDate, Currencies.Currency.In(raw));
     }
 
     /// <summary>
