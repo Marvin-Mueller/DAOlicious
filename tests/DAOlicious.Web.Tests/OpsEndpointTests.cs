@@ -235,7 +235,7 @@ public sealed class OpsEndpointTests : IDisposable
 
         using var doc = JsonDocument.Parse(await client.GetStringAsync(new Uri("/ops/status", UriKind.Relative)));
         var vitals = doc.RootElement.GetProperty("vitals");
-        // The names the ops check (ops.yml in DAOlicious-data) and scripts/scorecard.py read.
+        // The names the watch (scripts/watch-live.py) and scripts/scorecard.py read.
         var slow = Assert.Single(vitals.GetProperty("slow").EnumerateArray());
         Assert.Equal("/week", slow.GetProperty("area").GetString());
         Assert.Equal("inp", slow.GetProperty("measure").GetString());
@@ -411,6 +411,23 @@ public sealed class OpsEndpointTests : IDisposable
         Assert.Equal(JsonValueKind.String, checks.GetProperty("lastCheckAt").ValueKind);
         Assert.Equal(1, doc.RootElement.GetProperty("restarts").GetProperty("last24Hours").GetInt32());
         Assert.False(doc.RootElement.GetProperty("memory").GetProperty("low").GetBoolean());
+    }
+
+    [Fact]
+    public async Task AFeedbackFetchThatFails_DoesNotCountAsFetched()
+    {
+        await using var factory = new OpsFactory(DbPath);
+        using var client = Authorized(factory);
+        var pending = Path.Combine(_dir, "ops", "feedback.jsonl");
+        await File.WriteAllTextAsync(pending, "\n");
+        await using (new FileStream(pending, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
+        {
+            using var failed = await client.GetAsync(new Uri("/ops/feedback", UriKind.Relative));
+            Assert.Equal(HttpStatusCode.InternalServerError, failed.StatusCode);
+        }
+
+        using var doc = JsonDocument.Parse(await client.GetStringAsync(new Uri("/ops/status", UriKind.Relative)));
+        Assert.Equal(JsonValueKind.Null, doc.RootElement.GetProperty("outsideChecks").GetProperty("lastCheckAt").ValueKind);
     }
 
     [Fact]

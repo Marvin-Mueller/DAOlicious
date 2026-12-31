@@ -1,4 +1,5 @@
 using System.Text.RegularExpressions;
+using DAOlicious.Web.Recipes;
 
 namespace DAOlicious.Web.Shopping;
 
@@ -120,9 +121,9 @@ public static partial class PublicHolidays
         return new DateTime(year, month, day + 1, 0, 0, 0, DateTimeKind.Unspecified);
     }
 
-    [GeneratedRegex(@"\bPH\b[^;]*", RegexOptions.CultureInvariant, 1000)]
+    [GeneratedRegex(@"\bPH\b[^;]*", RegexOptions.CultureInvariant, RegexLimits.MatchMs)]
     private static partial Regex HolidayRule();
 
-    [GeneratedRegex(@"(?:^|, )(\d{4,5}) \p{L}", RegexOptions.CultureInvariant, 1000)]
+    [GeneratedRegex(@"(?:^|, )(\d{4,5}) \p{L}", RegexOptions.CultureInvariant, RegexLimits.MatchMs)]
     private static partial Regex Postcode();
 }
