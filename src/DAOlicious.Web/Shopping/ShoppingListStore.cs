@@ -37,9 +37,6 @@ public sealed partial class ShoppingListStore(string filePath, Lock? gate = null
 
     private long _changes;
 
-    /// <summary>Clock for the time of a tick (<see cref="ShoppingEntry.DoneAt"/>) and of a trip's start.</summary>
-    public TimeProvider Clock { get; init; } = TimeProvider.System;
-
     /// <summary>Path of the JSON file.</summary>
     public string FilePath => _file.FilePath;
 
@@ -334,7 +331,7 @@ public sealed partial class ShoppingListStore(string filePath, Lock? gate = null
             _ = EndTogetherLocked();
             if (TripMarketId() is { } ended)
             {
-                _trip.Save([new ShoppingTrip("", LastMarketId: ended)]);
+                _trip.Save([new ShoppingTrip("", LastMarketId: ended, EndedAt: Clock.GetUtcNow())]);
                 Bump();
             }
         }
@@ -423,4 +420,6 @@ public sealed partial class ShoppingListStore(string filePath, Lock? gate = null
 /// <param name="LastMarketId">The market of the last trip, remembered when it ended.</param>
 /// <param name="Next">The stops after the current one, in order (48b); null in files written before.</param>
 /// <param name="StartedAt">When the trip got its first market; null in files written before this was kept.</param>
-public sealed record ShoppingTrip(string MarketId, string? LastMarketId = null, IReadOnlyList<string>? Next = null, DateTimeOffset? StartedAt = null);
+/// <param name="EndedAt">When the trip ended; null while it runs and in files written before.</param>
+public sealed record ShoppingTrip(
+    string MarketId, string? LastMarketId = null, IReadOnlyList<string>? Next = null, DateTimeOffset? StartedAt = null, DateTimeOffset? EndedAt = null);

@@ -28,12 +28,17 @@ public static class ReceiptCheck
 
     /// <summary>
     /// The market to preselect: the trip's market when the receipt names no other chain, otherwise
-    /// the first favourite of the receipt's chain (the trip's one first); null when none fits.
+    /// the favourite of the receipt's chain with the most trips. A receipt without a chain and a
+    /// trip without a market mean the usual market; null when none fits.
     /// </summary>
-    public static Market? Preselect(IReadOnlyList<Market> favourites, Market? trip, string? chain)
+    public static Market? Preselect(
+        IReadOnlyList<Market> favourites, Market? trip, string? chain, IReadOnlyDictionary<string, int>? tripDays = null)
     {
         ArgumentNullException.ThrowIfNull(favourites);
-        return string.IsNullOrEmpty(chain) || trip?.Chain == chain ? trip : favourites.FirstOrDefault(m => m.Chain == chain);
+        var likely = string.IsNullOrEmpty(chain)
+            ? MarketTrip.Usual(favourites, tripDays)
+            : favourites.Where(m => m.Chain == chain).MaxBy(m => tripDays?.GetValueOrDefault(m.Id) ?? 0);
+        return trip is not null && (string.IsNullOrEmpty(chain) || trip.Chain == chain) ? trip : likely;
     }
 
     /// <summary>

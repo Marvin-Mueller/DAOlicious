@@ -205,6 +205,12 @@ public sealed class ReceiptTests
         Assert.Equal(migros, ReceiptCheck.Preselect([migros, coop], migros, "migros"));
         Assert.Equal(coop, ReceiptCheck.Preselect([migros, coop], migros, "coop"));
         Assert.Null(ReceiptCheck.Preselect([migros], null, "lidl"));
+        Assert.Null(ReceiptCheck.Preselect([migros, coop], null, null));
+
+        var trips = new Dictionary<string, int> { [coop.Id] = MarketTrip.UsualTrips };
+        Assert.Equal(coop, ReceiptCheck.Preselect([migros, coop], null, null, trips));
+        Assert.Equal(migros, ReceiptCheck.Preselect([migros, coop], migros, null, trips));
+        Assert.Equal(migros, ReceiptCheck.Preselect([migros, coop], null, "migros", trips));
     }
 
     [Theory]

@@ -141,7 +141,8 @@
     window.addEventListener('submit', e => {
         // Ended by hand, also a trip that was chosen by hand: not chosen again on this visit.
         if (e.target.matches?.('form[data-trip-end]')) keep({ at: { id: e.target.dataset.tripEnd, time: Date.now() } });
-        if (!e.target.matches?.('form[action="/shopping/tick"]')) return;
+        // By tap or by scan: the server sees both and would take a tick kept nowhere for another person's.
+        if (!e.target.matches?.('form[action="/shopping/tick"], form[action="/shopping/tick-product"]')) return;
         if (!e.target.querySelector('[aria-pressed="true"]')) { ticks++; keep({ ticked: Date.now() }); showAsk(); }
         if (!glance?.id) return;
         keep({ left: { ...read().left, [glance.id]: 0 } });
