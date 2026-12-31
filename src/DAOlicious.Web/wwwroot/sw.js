@@ -52,7 +52,7 @@ const keepPage = path => path === '/' || path === '/recipes' || path === '/shopp
 // the menu page beside it, so its tab still opens and the card stays one tap away.
 const pinned = path => path === '/' || path === '/recipes' || path === '/shopping' || path === '/eating-out' || path === '/eating-out/menu' || path === OFFLINE_URL;
 const bypass = path => /^\/(_blazor|api|ops|healthz|share)(\/|$)/.test(path);
-const isAsset = path => /^\/(_framework|_content|css|js|fonts|icons|recipe-images|recipes\/photo|profile\/photo)\//.test(path)
+const isAsset = path => /^\/(_framework|_content|css|js|fonts|icons|recipe-images|market-logos|recipes\/photo|profile\/photo)\//.test(path)
     || /\.(css|js|woff2?|png|jpe?g|webp|gif|svg|ico|webmanifest)$/.test(path);
 const fingerprinted = path => path.startsWith('/_framework/') || /\.[a-z0-9]{8,}\.(css|js|woff2|png|svg)$/.test(path);
 
