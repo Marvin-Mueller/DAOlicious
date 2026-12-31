@@ -33,6 +33,18 @@ public sealed class TasteSplitsTests
         Assert.True(Assert.Single(TasteSplits.For(recipe with { TastePicks = ["id-Lena"] }, [Person("Alex"), Person("Lena", "Oliven")])).Picked);
     }
 
+    /// <summary>A problem without its line could be the olive; one the steps name is known to be no line (ADR 0097).</summary>
+    [Fact]
+    public void AFlagThatFindsNoLine_TakesTheOfferAway_AFoodOfTheStepsDoesNot()
+    {
+        var recipe = Recipe(Line("pasta"), Line("olive", At(3)));
+        var peanuts = new FlaggedIngredientDto("Erdnüsse", "Garnish", "Avoid", [], FreshnessDependent: false, "None", null, CanonicalName: "erdnüsse");
+        PersonProfile[] table = [Person("Alex"), Person("Lena", "Oliven")];
+
+        Assert.Empty(TasteSplits.For(recipe with { Flags = [peanuts] }, table));
+        Assert.Single(TasteSplits.For(recipe with { Flags = [peanuts with { NamedIn = "step" }] }, table));
+    }
+
     [Fact]
     public void NobodyOrEveryoneOrOnePerson_NoOffer()
     {

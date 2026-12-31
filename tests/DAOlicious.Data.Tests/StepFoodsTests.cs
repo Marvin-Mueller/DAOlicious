@@ -49,6 +49,17 @@ public sealed class StepFoodsTests
         Assert.Null(AdaptedRecipe.For(Rice(Butter with { NamedIn = "title" })));
     }
 
+    /// <summary>A step writes the food as its sentence needs it, the flag as a list would.</summary>
+    [Fact]
+    public void ASubstitute_IsFoundBehindTheEndingOfTheStep()
+    {
+        var almonds = Margarine with { ToDisplay = "Sonnenblumenkerne" };
+        var adapted = AdaptedRecipe.For(Rice(Peanuts with { SuggestedSubstitution = almonds, Alternatives = [almonds] }))!;
+
+        var swapped = adapted.Steps[1].Single(s => s.Substitute is not null);
+        Assert.Equal(("Erdnüssen", "Sonnenblumenkerne"), (swapped.Text, swapped.Substitute));
+    }
+
     [Fact]
     public void WithoutASubstitute_TheStepsLoseIt_AndItIsNamed()
     {
@@ -68,6 +79,15 @@ public sealed class StepFoodsTests
             Rice(Butter, Peanuts, Butter with { DisplayName = "Käse", CanonicalName = "käse", NamedIn = "title" }), [Alex], NewId));
 
         Assert.Equal(["Reis", "Rahm", "Margarine"], bought.Select(e => e.Name));
+    }
+
+    /// <summary>From the steps of the household's own bouillon: bought like its other foods.</summary>
+    [Fact]
+    public void AStepFoodOfAHomemadeRecipe_IsBoughtAsItsSubstitute()
+    {
+        var bought = ShoppingList.Bought(ShoppingList.FromRecipe(Rice(Butter with { Via = "eigen-1" }), [Alex], NewId));
+
+        Assert.Contains("Margarine", bought.Select(e => e.Name));
     }
 
     [Fact]

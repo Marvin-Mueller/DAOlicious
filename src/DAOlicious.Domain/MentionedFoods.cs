@@ -2,27 +2,45 @@ namespace DAOlicious.Domain;
 
 /// <summary>
 /// Foods a recipe names in its steps or title but not among its ingredients (ADR 0097): which of them
-/// the ingredient lines already explain. Compared by load, not by name: "nuts" are the walnuts of the
-/// list but not its nutmeg. Whoever an explained mention would concern is concerned by a line anyway.
+/// the ingredient lines already explain. A line may be replaced or left out, and then says nothing about
+/// another food with the same trait: gluten-free flour leaves the spaghetti of the step a problem. So a
+/// food is only explained by itself, and a load alone decides where a word means the lines themselves.
 /// </summary>
 public static class MentionedFoods
 {
     /// <summary>Whether <paramref name="lines"/> account for everything <paramref name="mention"/> brings.</summary>
     /// <param name="mention">The flag of the mentioned food.</param>
-    /// <param name="lines">The flags of the recipe's lines.</param>
+    /// <param name="lines">
+    /// The flags of the recipe's lines. With a household's homemade recipes in place, but as bought for a
+    /// <see cref="MentionKind.Kind"/>: that is the line itself, so what stands in for the line does for it too.
+    /// </param>
     /// <param name="kind">How much of the lines may explain it.</param>
-    public static bool IsExplained(FlaggedIngredient mention, IReadOnlyList<FlaggedIngredient> lines, MentionKind kind)
+    /// <param name="among">Canonical names of the only lines a <see cref="MentionKind.Kind"/> can mean; null = all.</param>
+    public static bool IsExplained(
+        FlaggedIngredient mention, IReadOnlyList<FlaggedIngredient> lines, MentionKind kind, IReadOnlyCollection<string>? among = null)
     {
         ArgumentNullException.ThrowIfNull(mention);
         ArgumentNullException.ThrowIfNull(lines);
-        var load = mention.Load;
-        if (kind == MentionKind.Food)
+        return kind switch
         {
-            return !load.AnyTraits.HasFlag(FoodTraits.Milk) && lines.Any(l => Covers(l.Load, load));
-        }
+            MentionKind.Food => lines.Any(l => l.Via is null && IsSameFood(l, mention) && Covers([l], mention)),
+            MentionKind.Kind => Covers(
+                among is null ? lines : [.. lines.Where(l => among.Contains(l.CanonicalName ?? ""))],
+                // It names the lines themselves, so their amount and their cooking hold for it too.
+                mention with { MayContain = FoodTraits.None }, asUsed: false),
+            MentionKind.Part or _ => Covers(lines, mention),
+        };
+    }
 
-        var all = lines.Aggregate(IngredientLoad.Harmless, (sum, line) => sum.Combine(line.Load));
-        return Covers(all, kind == MentionKind.Kind ? load with { MayContain = FoodTraits.None } : load);
+    /// <summary>Whether <paramref name="first"/> warns everybody whom <paramref name="second"/>, another wording for the same food, would.</summary>
+    public static bool SaysAsMuch(FlaggedIngredient first, FlaggedIngredient second) => Covers([first], second);
+
+    /// <summary>Spellings of one food share the name the knowledge base shows.</summary>
+    public static bool IsSameFood(FlaggedIngredient first, FlaggedIngredient second)
+    {
+        ArgumentNullException.ThrowIfNull(first);
+        ArgumentNullException.ThrowIfNull(second);
+        return string.Equals(first.DisplayName, second.DisplayName, StringComparison.OrdinalIgnoreCase);
     }
 
     /// <summary>
@@ -32,7 +50,7 @@ public static class MentionedFoods
     public static bool HasLoad(FlaggedIngredient mention)
     {
         ArgumentNullException.ThrowIfNull(mention);
-        return !Covers(IngredientLoad.Harmless, mention.Load);
+        return !Covers([], mention);
     }
 
     /// <summary>The same flag with everything it contains only possible: a title is no ingredient list.</summary>
@@ -42,22 +60,38 @@ public static class MentionedFoods
         return mention with { Contains = FoodTraits.None, MayContain = mention.Load.AnyTraits };
     }
 
-    /// <summary>Whether <paramref name="load"/> adds nothing to <paramref name="carried"/> (a lower tolerance class is the worse one).</summary>
-    private static bool Covers(IngredientLoad carried, IngredientLoad load) =>
-        carried.Histamine <= load.Histamine
-        && carried.Lactose >= load.Lactose
-        && (load.AnyTraits & ~carried.AnyTraits) == FoodTraits.None;
+    /// <summary>
+    /// Whether everybody the mention concerns is concerned by one of the lines. With <paramref name="asUsed"/> a line
+    /// that brings a trait in a small amount only, or cooked, does not stand for more of it or for the raw food.
+    /// </summary>
+    private static bool Covers(IReadOnlyList<FlaggedIngredient> lines, FlaggedIngredient mention, bool asUsed = true)
+    {
+        var load = mention.Load;
+        var traits = lines.Aggregate(FoodTraits.None, (all, line) => all | (line.Load.AnyTraits & ~(asUsed ? Weaker(line, mention) : FoodTraits.None)));
+        return (load.Histamine == ToleranceClass.WellTolerated || lines.Any(l => IsAsBad(l, mention)))
+            && (load.Lactose == LactoseLoad.None || lines.Any(l => l.Lactose >= load.Lactose))
+            && (load.AnyTraits & ~traits) == FoodTraits.None;
+    }
+
+    private static FoodTraits Weaker(FlaggedIngredient line, FlaggedIngredient mention) =>
+        (line.SmallDose & ~mention.SmallDose) | (line.CookedAway & ~mention.CookedAway);
+
+    /// <summary>A lower class is the worse one; freshness forgives only "uncertain".</summary>
+    private static bool IsAsBad(FlaggedIngredient line, FlaggedIngredient mention) =>
+        line.HistamineClass < mention.HistamineClass
+        || (line.HistamineClass == mention.HistamineClass
+            && (line.HistamineClass != ToleranceClass.Uncertain || mention.FreshnessDependent || !line.FreshnessDependent));
 }
 
 /// <summary>How much of the ingredient list may explain a mentioned food.</summary>
 public enum MentionKind
 {
-    /// <summary>A single food: one line alone has to carry its load, and no milk product stands for another (milk leaves the cream a problem).</summary>
+    /// <summary>A single food: only a line with the same food, however alike the loads of others are.</summary>
     Food = 0,
 
     /// <summary>A part of the dish ("the ice cream" of cream and eggs): all lines together, with what it may hold.</summary>
     Part = 1,
 
-    /// <summary>A general word or one that reads like a line ("the nuts"): all lines together, only what it surely holds.</summary>
+    /// <summary>The dish itself, a general word or one that reads like a line ("the nuts"): the lines it means, only what it surely holds.</summary>
     Kind = 2,
 }

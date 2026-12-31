@@ -58,6 +58,12 @@ def carried_by(word: str) -> Carried:
     return Carried(contains, frozenset[str]().union(*(name.may for name in names)) - contains)
 
 
+@cache
+def names_with_traits() -> dict[str, str]:
+    """The names of traits.json that carry a guarded trait, and where each may sit in a word."""
+    return {entry.key: entry.place for entry in _entries() if entry.carried.any}
+
+
 def _place(entry: _Entry, word: str) -> int:
     """Where the name of *entry* starts in *word*, or -1."""
     key = entry.key

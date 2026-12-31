@@ -14,7 +14,6 @@ public sealed class MentionedFoodsTests
     private static readonly FlaggedIngredient Nuts = Food("nüsse", FoodTraits.TreeNuts);
 
     [Theory]
-    [InlineData(MentionKind.Food)]
     [InlineData(MentionKind.Part)]
     [InlineData(MentionKind.Kind)]
     public void ALineWithTheSameLoad_ExplainsIt_OneThatOnlySoundsAlikeDoesNot(MentionKind kind)
@@ -23,23 +22,62 @@ public sealed class MentionedFoodsTests
         Assert.False(MentionedFoods.IsExplained(Nuts, [Nutmeg], kind));
     }
 
+    /// <summary>The flour gets a substitute, the spaghetti of the step would stay.</summary>
     [Fact]
-    public void AFood_NeedsOneLineOfItsOwn_APartMayBeMadeOfSeveral()
+    public void AFood_IsOnlyExplainedByItself_NotByAnotherWithTheSameTrait()
+    {
+        var spaghetti = Food("spaghetti", FoodTraits.Gluten);
+
+        Assert.False(MentionedFoods.IsExplained(spaghetti, [Food("mehl", FoodTraits.Gluten)], MentionKind.Food));
+        Assert.True(MentionedFoods.IsExplained(spaghetti, [Food("Spaghetti", FoodTraits.Gluten)], MentionKind.Food));
+        Assert.False(MentionedFoods.IsExplained(spaghetti, [Food("spaghetti", FoodTraits.Gluten) with { Via = "eigen-1" }], MentionKind.Food));
+    }
+
+    [Fact]
+    public void APart_MayBeMadeOfSeveralLines()
     {
         var pesto = Food("pesto", FoodTraits.TreeNuts | FoodTraits.Gluten);
         FlaggedIngredient[] lines = [Walnuts, Food("mehl", FoodTraits.Gluten)];
 
-        Assert.False(MentionedFoods.IsExplained(pesto, lines, MentionKind.Food));
         Assert.True(MentionedFoods.IsExplained(pesto, lines, MentionKind.Part));
+        Assert.False(MentionedFoods.IsExplained(pesto, [Walnuts], MentionKind.Part));
     }
 
     [Fact]
-    public void AMilkProduct_StandsForNoOther()
+    public void AKind_OnlyMeansTheLinesItCanMean()
     {
-        var butter = Food("butter", FoodTraits.Milk, lactose: LactoseLoad.Low);
-        var cream = Food("rahm", FoodTraits.Milk, lactose: LactoseLoad.High);
+        var fish = Food("fisch", FoodTraits.Fish);
+        FlaggedIngredient[] lines = [Food("fischsauce", FoodTraits.Fish), Food("seeteufel", FoodTraits.Fish)];
 
-        Assert.False(MentionedFoods.IsExplained(butter, [cream], MentionKind.Food));
+        Assert.True(MentionedFoods.IsExplained(fish, lines, MentionKind.Kind, ["seeteufel"]));
+        Assert.False(MentionedFoods.IsExplained(fish, lines, MentionKind.Kind, []));
+    }
+
+    [Fact]
+    public void ASmallAmountOrACookedLine_DoesNotStandForMoreOrForTheRawFood()
+    {
+        var some = Food("sirup", FoodTraits.ExcessFructose);
+        var little = some with { Doses = new Dictionary<FoodTraits, DoseClass> { [FoodTraits.ExcessFructose] = DoseClass.Small } };
+        var raw = Food("kompott", FoodTraits.BirchPollenFoods) with { HeatLabile = FoodTraits.BirchPollenFoods, Heat = HeatState.Raw };
+        var cooked = raw with { Heat = HeatState.Heated };
+
+        Assert.False(MentionedFoods.IsExplained(some, [little], MentionKind.Part));
+        Assert.True(MentionedFoods.IsExplained(little, [some], MentionKind.Part));
+        Assert.False(MentionedFoods.IsExplained(raw, [cooked], MentionKind.Part));
+        Assert.True(MentionedFoods.IsExplained(cooked, [raw], MentionKind.Part));
+        // "The onions" are the few of the list, not more of them.
+        Assert.True(MentionedFoods.IsExplained(some, [little], MentionKind.Kind));
+    }
+
+    [Fact]
+    public void WhatIsFineWhenFresh_DoesNotStandForWhatIsNever()
+    {
+        var uncertain = Food("spinat", histamine: ToleranceClass.Uncertain);
+        var fresh = uncertain with { FreshnessDependent = true };
+
+        Assert.False(MentionedFoods.IsExplained(uncertain, [fresh], MentionKind.Part));
+        Assert.True(MentionedFoods.IsExplained(fresh, [uncertain], MentionKind.Part));
+        Assert.True(MentionedFoods.IsExplained(uncertain, [fresh with { HistamineClass = ToleranceClass.Avoid }], MentionKind.Part));
     }
 
     [Fact]

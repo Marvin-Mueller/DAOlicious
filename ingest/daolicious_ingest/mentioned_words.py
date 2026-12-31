@@ -15,10 +15,17 @@ _ARTICLE = r"(?:(?:de[rnms]|die|das|eine?[nmrs]?|etwas|wenig|zusätzliche[nrs]?|
 _ADJECTIVES = r"(?:[a-zäöüß]+(?:e[nmrs]?)\s+){0,2}"
 #: "Ohne Butter", "statt der Butter". "Nicht ohne Butter" and "ohne Butter und Sahne" keep theirs.
 RULED_OUT_RE = re.compile(
-    rf"(?<!nicht )\b(?:ohne|keine?[nmrs]?|(?:an)?statt|anstelle(?:\s+von)?|frei\s+von)"
+    rf"(?<!nicht )\b(?:ohne|weder|keine?[nmrs]?|(?:an)?statt|anstelle(?:\s+von)?|frei\s+von)"
     rf"\s+{_ARTICLE}{_ADJECTIVES}$",
     re.IGNORECASE,
 )
+#: "Butter weglassen", "auf Butter verzichten". Where somebody only can, the food is in the recipe.
+GONE_RE = re.compile(
+    r"^\s+(?:(?:ganz|einfach|komplett|dabei|hier)\s+)*weg(?:ge)?lassen\b", re.IGNORECASE
+)
+GIVEN_UP_RE = re.compile(rf"\bauf\s+{_ARTICLE}{_ADJECTIVES}$", re.IGNORECASE)
+GIVING_UP_RE = re.compile(r"^\s+(?:\w+\s+)?verzichte[nt]?\b", re.IGNORECASE)
+MAY_RE = re.compile(r"\b(?:kann|können|könnt|darf|dürfen|wer|wenn|falls|für)\b", re.IGNORECASE)
 #: The later foods of "ohne Erdnüsse, Mandeln oder Haselnüsse".
 RULED_OUT_ROW_RE = re.compile(
     r"\b(?i:ohne|keine?[nmrs]?|weder)\s+(?P<foods>[^\W\d_]+(?:,\s+[^\W\d_]+)*)"
@@ -103,6 +110,8 @@ SIDE_RE = re.compile(
 )
 #: Pulses that only weigh a pastry case down.
 BLIND_BAKING_RE = re.compile(r"beschwer|blindback|blind back|blind vorback", re.IGNORECASE)
+#: The sentence beside it still means them: "Hülsenfrüchte und Papier entfernen".
+WEIGHTS_HANDLED_RE = re.compile(r"papier|folie|entfernen|herausnehmen|getrocknete", re.IGNORECASE)
 BAKING_WEIGHT_RE = re.compile(r"huelsenfr|linse|bohne|erbse|reis$")
 
 #: Rated like an optional line: a garnish or a tip.
@@ -116,7 +125,7 @@ ASIDE_RE = re.compile(
 PHRASE_RE = re.compile(rf"\b{_ADJECTIVES}$")
 #: Ends like a describing word, says nothing about the food.
 NO_ADJECTIVE_RE = re.compile(
-    r"^(?:ohne|keine?[nmrs]?|statt|anstelle|de[rnms]|die|eine?[nmrs]?|unter|über|ober|oder|aber|hinter|neben|zwischen|alle[rnms]?|beide[n]?|diese[rnms]?"
+    r"^(?:ohne|keine?[nmrs]?|statt|anstelle|de[rnms]|die|eine?[nmrs]?|unter|über|ober|oder|aber|hinter|neben|zwischen|passen|alle[rnms]?|beide[n]?|diese[rnms]?"
     r"|restliche[rnms]?|übrige[rnms]?|\w+(?:eln|ern|ieren))$",
     re.IGNORECASE,
 )
@@ -133,7 +142,7 @@ CHOICE_RE = re.compile(
 #: Words for a part of the dish or for a kind of food. The list names what is in it, so any of its
 #: lines together may explain one; a single food needs its own line.
 _PARTS = (
-    r"masse|mischung|teig|boden|boeden|fuellung|sauce|saucen|sosse|sossen|pesto|sirup|glace|glacen|eis|creme|kompott"
+    r"masse|mischung|teig|boden|boeden|fuellung|sauce|saucen|sosse|sossen|pesto|sirup|glace|glacen|creme|kompott"
     r"|konfituere|marmelade|guetzli|kekse?|plaetzchen|biskuit|biskuits|meringues?|baiser|brownies?|muffins?|cookies?"
     r"|scones|tartes?|tarteletten?|kuchen|torten?|pizza|quiche|lasagne|gnocchi|spaetzle|spaetzli|knoedel"
     r"|pfannkuchen|omeletten?|crepes?|waffeln?|galettes?|rouladen?|burger|frikadellen|baellchen|saltimbocca|gulasch"
@@ -148,7 +157,10 @@ _KINDS = (
     r"fleisch|fisch|fische|pilze?|nuesse|gemuese|obst|fruechte|beeren|kraeuter|gewuerze?|nudeln|pasta"
     r"|huelsenfruechte"
 )
-PART_RE = re.compile(rf"(?:{_PARTS})(?:n|s)?$")
+#: "Butterreis" is rice, "Erdbeereis" ice cream.
+PART_RE = re.compile(
+    rf"(?:(?<!bee)(?<!zucke)(?<!wasse)reis|(?:(?<!r)|(?<=beer)|(?<=zucker)|(?<=wasser))eis|{_PARTS})(?:n|s)?$"
+)
 KIND_RE = re.compile(rf"^(?:{_KINDS})$")
 #: Baked or shaped of flour, eggs or ground nuts: made here only when the list has some,
 #: or "Gnocchi" in the title would hide that they are bought. "Löffelbiskuit" always is.
@@ -158,6 +170,25 @@ BAKED_RE = re.compile(
     r"|gebaeck|zopf|streusel|eischnee|brote?|broetli|broetchen|tortillas?|fladen)(?:masse|teig|boeden|boden|stuecken?|rondellen)?$"
 )
 BAKED_OF_RE = re.compile(r"mehl|griess|staerke|flocken|teig|^gemahlene?n?$|^(?:eie?r?|eiweisse?)$")
+#: Shaped of a dough, so somebody has to work one: in the oven bought ones only get hot.
+OF_A_DOUGH_RE = re.compile(r"^(?:gnocchi|spaetzl[ei]|knoedel)$")
+#: Bought ready as often as made: served with the dish, only a sentence that makes them says so.
+OFTEN_BOUGHT_RE = re.compile(
+    r"(?:pesto|glace|glacen|eis|sorbet|gnocchi|spaetzl[ei]|knoedel|ravioli|hummus|mayonnaise|aioli|guacamole"
+    r"|kekse?|guetzli|cookies?|biskuits?|brownies?|waffeln?|pfannkuchen|crepes?|meringues?|toast|wraps?|roesti|chutney"
+    r"|salsa|brote?n?s?|broetli|broetchen|tortillas?|fladen|zopf|pizza|granola|muesli|streusel|krokant|marshmallows"
+    r"|pralinen?|puffer|frikadellen)$"
+)
+#: "Mit Pesto", "dazu passen Spätzli": no "the" says that it is there already.
+SERVED_BARE_RE = re.compile(
+    rf"\b(?:mit|zu|auf|als|dazu(?:\s+(?:passt|passen|gibt\s+es|schmeckt|schmecken))?)\s+(?:etwas\s+|wenig\s+|gutem\s+)?"
+    rf"(?!de[rnms]\s|die\s|das\s|eine)(?:{_ADJECTIVES})$",
+    re.IGNORECASE,
+)
+#: Noodles are a food of their own, whatever else of the list holds wheat.
+NOODLE_RE = re.compile(
+    r"(?:nudeln?|spaghetti|tagliatelle|linguine|fettuccine|penne|rigatoni|fusilli|farfalle|makkaroni|hoernli|pasta|teigwaren?)$"
+)
 #: What a dough is made of. "Mehligkochend" is no flour, and breadcrumbs only coat.
 FLOUR_RE = re.compile(r"(?<!panier)(?:mehl(?:mischung|mix|e?s)?|griess(?:es)?|teig(?:e?s)?)$")
 #: Fewer grams bind a sauce or dust a board.
@@ -166,6 +197,11 @@ DOUGH_GRAMS = 80
 BREAD_RE = re.compile(r"(?:brote?n?s?|broetli|broetchen|tortillas?|fladen|zopf|pizza)$")
 #: "Gewürzbutter" as a heading is made of the butter in the list.
 SPICED_RE = re.compile(r"^(?:gewuerz|kraeuter|knoblauch|zitronen|chili)butter$")
+#: Nothing but the eggs of the list.
+EGG_DISHES_AND_PARTS = frozenset({
+    "eiweiss", "eiweisse", "eigelb", "eigelbe", "eidotter", "eischnee", "eiklar", "spiegelei",
+    "spiegeleier", "spiegeleiern", "ruehrei", "ruehreier",
+})  # fmt: skip
 #: The Spanish omelette, not the flatbread.
 SPANISH_OMELETTE_RE = re.compile(r"\btortilla\s+(?:de|espa)", re.IGNORECASE)
 #: "Milchreis" is a kind of rice, whatever milk it is cooked in.
@@ -173,7 +209,7 @@ NOT_OF_ITS_FIRST_WORD_RE = re.compile(r"^(?:milchreis|butternut|fleischtomate|ei
 
 #: Shapes and cuts: "Brotscheiben" is bread, and "Chilischote" of the list a chili.
 CUT_RE = re.compile(
-    r"(?<=\w{3})(?:scheiben?|tranchen?|stuecke?n?|stueckchen|wuerfel[in]?|wuerfeli|wuerfelchen|streifen|ringe?n?|roeschen"
+    r"(?<=\w{3})(?<!^eis)(?:scheiben?|tranchen?|stuecke?n?|stueckchen|wuerfel[in]?|wuerfeli|wuerfelchen|streifen|ringe?n?|roeschen"
     r"|stangen?|haelften?|rondellen|raspeln?|spalten?|schnitze?n?|blaetter[n]?|kugeln?|mulden?|inneres|deckel|boeden"
     r"|boden|seiten?|schoten?|zehen?|filets?|kolben|koerner[n]?)$"
 )

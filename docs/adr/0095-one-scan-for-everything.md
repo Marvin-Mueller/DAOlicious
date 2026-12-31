@@ -92,11 +92,14 @@ there. So one tap leads to a page with all three, the camera already running.
    A food of the list explains a word of a step only if it warns of everything that word holds
    (`carried_traits.py`, read from the knowledge data): "Heilbutt" sounds like "Butter" but says nothing
    of its milk. An oil, juice, paste, sauce or the like never explains the food it is made of.
+   A name the knowledge data lists with an allergen is asked even if it looks like a tool, water or a
+   colour ("Topfen", "Kirschwasser", "Suppengrün"), and "Fleisch", "Braten" or "Knochen" when the list
+   holds no meat. A test runs every such name through a step.
    Known gaps, left on purpose: a general word is explained by any food of its kind ("Käse" by Parmesan
    or Frischkäse, "Nudeln" by rice noodles, "Nüsse" by peanuts or walnuts), though a second one may be
    meant; a dough is explained by any flour; a food that holds an allergen in some products only counts as warning of it;
-   what the knowledge data does not know holds nothing here; and a plain "Teig", "Dressing" or
-   "Vinaigrette" is not asked about.
+   what the knowledge data does not know holds nothing here; and a plain "Teig", "Kuchen", "Boden",
+   "Fett", "Dressing" or "Vinaigrette" is not asked about; and any meat of the list explains "Fleisch".
 
 ## Consequences
 - The photo stays a day in the scan folder, for the correction. `DraftCleanup` then deletes it, at

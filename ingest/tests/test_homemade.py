@@ -379,6 +379,21 @@ def test_own_version_is_rated_with_the_links_and_back(db):
     assert _own_flags(db, "soup") == (bought, 1)
 
 
+def test_the_title_of_an_own_version_names_no_food(db):
+    conn = connect(db)
+    conn.execute("UPDATE recipes SET title = 'Erdnuss-Suppe' WHERE id = 'soup'")
+    conn.commit()
+    conn.close()
+    _keep_own(db, "soup", "Gemüsebouillon", "Lauch")
+    scorer = FakeScorer()
+
+    homemade.link(db, "home", "Gemüsebouillon", "stock", linked_at=NOW, score_many=scorer)
+
+    recipe, own = ([m["called"] for m in given["mentions"]] for given in scorer.inputs)
+    assert "Erdnuss" in recipe
+    assert own == []
+
+
 def test_own_version_saved_again_is_rated_with_the_links(db):
     homemade.link(db, "home", "Gemüsebouillon", "stock", linked_at=NOW, score_many=FakeScorer())
     _keep_own(db, "soup", "Gemüsebouillon", flags=[{"canonical_name": "Gemüsebouillon"}])

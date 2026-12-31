@@ -21,9 +21,10 @@ public sealed record AdaptedSegment(string Text, string? Substitute = null, doub
 /// <param name="Units">The substitute in its own unit for originals in given units; empty = none.</param>
 /// <param name="InUnit">The unit change the recipe's own line used, so steps and cooking mode name it.</param>
 /// <param name="Icon">The substitute's own drawn icon; null = none.</param>
+/// <param name="Inflected">True for a food only the steps name: they write it as the sentence needs it ("mit Erdnüssen").</param>
 public sealed record AdaptedSwap(
     string Original, string Substitute, IReadOnlyList<string> Names, double Ratio,
-    IReadOnlyList<UnitSwapDto>? Units = null, UnitSwapDto? InUnit = null, string? Icon = null)
+    IReadOnlyList<UnitSwapDto>? Units = null, UnitSwapDto? InUnit = null, string? Icon = null, bool Inflected = false)
 {
     /// <summary>How much of the substitute, in which unit, for a line of <paramref name="amount"/> <paramref name="unit"/>.</summary>
     public SubstituteMeasure MeasureFor(string? unit, double? amount) => SubstituteMeasure.For(Units, Ratio, unit, amount);
@@ -128,14 +129,14 @@ public sealed record AdaptedRecipe(
     {
         ArgumentNullException.ThrowIfNull(text);
         ArgumentNullException.ThrowIfNull(swaps);
-        return Split(text, [.. swaps.SelectMany(s => s.Names.Select(n => (n, new AdaptedSegment("", s.Substitute, s.Ratio, s.InUnit))))]);
+        return Split(text, [.. swaps.SelectMany(s => s.Names.Select(n => (n, s.Inflected, new AdaptedSegment("", s.Substitute, s.Ratio, s.InUnit))))]);
     }
 
     /// <summary>
     /// Splits <paramref name="text"/> at every whole-word occurrence of a name; the piece takes
     /// the name's segment with the text as written. Longer names win where names overlap.
     /// </summary>
-    private static List<AdaptedSegment> Split(string text, IReadOnlyList<(string Name, AdaptedSegment Mark)> marks, bool inflected = false)
+    private static List<AdaptedSegment> Split(string text, IReadOnlyList<(string Name, bool Inflected, AdaptedSegment Mark)> marks)
     {
         var names = marks.OrderByDescending(n => n.Name.Length).ToList();
         var segments = new List<AdaptedSegment>();
@@ -144,7 +145,7 @@ public sealed record AdaptedRecipe(
         while (pos < text.Length)
         {
             var (length, mark) = names
-                .Select(n => (Length: WordLengthAt(text, pos, n.Name, inflected), n.Mark))
+                .Select(n => (Length: WordLengthAt(text, pos, n.Name, n.Inflected), n.Mark))
                 .FirstOrDefault(n => n.Length > 0);
             if (mark is null)
             {
@@ -198,9 +199,9 @@ public sealed record AdaptedRecipe(
         }
 
         // Left-out names are looked for only in the plain text, never inside a substitute's original.
-        var marks = leftOut.Select(n => (n, new AdaptedSegment("", LeftOut: true))).ToList();
+        var marks = leftOut.Select(n => (n, true, new AdaptedSegment("", LeftOut: true))).ToList();
         // A step says "Tomaten" where the list said "Tomate": plural and case endings count too.
-        return [.. segments.SelectMany(part => part.Substitute is null ? Split(part.Text, marks, inflected: true) : [part])];
+        return [.. segments.SelectMany(part => part.Substitute is null ? Split(part.Text, marks) : [part])];
     }
 
     /// <summary>The names an ingredient goes by in a recipe's text: canonical and shown name, without a bracket.</summary>
@@ -242,7 +243,8 @@ public sealed record AdaptedRecipe(
                 NamesOf(f),
                 f.SuggestedSubstitution.Ratio is > 0 and var r ? r : 1.0,
                 f.SuggestedSubstitution.Units,
-                Icon: f.SuggestedSubstitution.Icon))
+                Icon: f.SuggestedSubstitution.Icon,
+                Inflected: f.InStepsOnly))
             .Where(s => s.Names.Count > 0)];
 
     private static AdaptedLine? AdaptLine(int index, RecipeIngredientDto line, List<AdaptedSwap> swaps, double factor)

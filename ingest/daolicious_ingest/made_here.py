@@ -28,6 +28,7 @@ from daolicious_ingest.mentioned_words import (
     LEFTOVER_RE,
     MAKING_RE,
     MEAT_BOILED_RE,
+    OF_A_DOUGH_RE,
     PACKET_RE,
     PART_RE,
     SENTENCE_RE,
@@ -74,7 +75,7 @@ def made_here(
                     makes_into(before, word, after, listed)
                     or (
                         dough
-                        and _bakes(sentence, word, after, dish)
+                        and _bakes(sentence, word, after, dish, worked=worked)
                         and (not WARMED_RE.search(sentence) or (floury and worked))
                         and (not SERVED_WITH_RE.search(before) or is_dish(word, dish))
                     )
@@ -116,9 +117,10 @@ def makes_into(before: str, word: str, after: str, listed: Set[str]) -> bool:
     )
 
 
-def _bakes(sentence: str, word: str, after: str, dish: set[str]) -> bool:
+def _bakes(sentence: str, word: str, after: str, dish: set[str], *, worked: bool) -> bool:
     return (
         bool(BAKED_RE.match(word))
+        and (worked or not OF_A_DOUGH_RE.match(word))
         and not PACKET_RE.search(sentence)
         and (is_dish(word, dish) or bool(BAKING_RE.match(after)))
     )
@@ -168,6 +170,8 @@ def has_food(word: str, listed: Set[str]) -> bool:
 
 def forms_of(word: str) -> frozenset[str]:
     """The word and what it may be in the singular: "aepfel" and "apfel"."""
+    if word == "eis":
+        return frozenset({word})  # not several of an "Ei"
     stems = {word} | {
         word.removesuffix(ending)
         for ending in PLURAL_ENDINGS

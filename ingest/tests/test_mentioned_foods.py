@@ -108,17 +108,17 @@ def test_dried_beans_that_weigh_a_pastry_case_down_are_not_eaten() -> None:
 @pytest.mark.parametrize(
     ("lines", "step", "kind"),
     [
-        (("400 g Rindfleisch", "1 EL Maisstärke"), "Mit Brot servieren.", "part"),
-        (("400 g Rindfleisch", "1 EL Kartoffelstärke"), "Dazu passen Spätzli.", "part"),
-        (("400 g Rindfleisch", "2 EL Reismehl"), "Mit Brot servieren.", "part"),
-        (("300 g glutenfreies Mehl",), "Mit Brot servieren.", "part"),
+        (("400 g Rindfleisch", "1 EL Maisstärke"), "Mit Brot servieren.", "food"),
+        (("400 g Rindfleisch", "1 EL Kartoffelstärke"), "Dazu passen Spätzli.", "food"),
+        (("400 g Rindfleisch", "2 EL Reismehl"), "Mit Brot servieren.", "food"),
+        (("300 g glutenfreies Mehl",), "Mit Brot servieren.", "food"),
         (("300 g glutenfreies Mehl",), "Brot im Ofen aufbacken.", "part"),
-        (("50 g gemahlene Mandeln",), "Mit Brot servieren.", "part"),
+        (("50 g gemahlene Mandeln",), "Mit Brot servieren.", "food"),
         (("200 g Reis",), "Den Reis in Wasser kochen. Mit Brühe ablöschen.", "part"),
-        (("200 g Beeren",), "Mit Glace servieren. Reste einfrieren.", "part"),
+        (("200 g Beeren",), "Mit Glace servieren. Reste einfrieren.", "food"),
     ],
 )
-def test_what_the_recipe_could_make_is_compared_by_its_load(
+def test_what_the_recipe_could_make_but_does_not_say_so_goes_to_the_scorer(
     lines: tuple[str, ...], step: str, kind: str
 ) -> None:
     assert [m["kind"] for m in mentioned_foods("Pfanne", lines, [step])] == [kind]
@@ -228,7 +228,8 @@ def test_what_something_is_mixed_into_is_a_food(into: str, food: str, verb: str)
 def test_a_spoon_of_flour_bakes_no_bread(title: str, line: str, step: str, food: str) -> None:
     mentions = mentioned_foods(title, ["300 g Poulet", line], [step])
 
-    assert (food, "part") in [(m["called"], m["kind"]) for m in mentions]
+    kind = "part" if line.startswith("300 g") else "food"
+    assert (food, kind) in [(m["called"], m["kind"]) for m in mentions]
 
 
 @pytest.mark.parametrize("line", ["500 g Raclettekartoffeln", "1 TL Fetagewürz"])
@@ -317,6 +318,102 @@ def test_title(title: str, expected: list[str]) -> None:
 
 def test_grain_of_a_listed_flour_explains_the_bread_of_the_title() -> None:
     assert _named("Teig backen.", ("300 g Roggenmehl",), title="Roggenbrot") == []
+
+
+@pytest.mark.parametrize(
+    ("line", "step", "kind", "among"),
+    [
+        ("2 EL Mehl", "Mit Spaghetti servieren.", "food", None),
+        ("2 EL Mehl", "Mit Nudeln servieren.", "kind", []),
+        ("300 g Mie", "Mit Fisch servieren.", "kind", []),
+        ("2 EL Fischsauce", "Mit Fisch servieren.", "kind", []),
+        ("300 g Seeteufel", "Den Fisch braten.", "kind", ["seeteufel"]),
+        ("1 EL Erdnussbutter", "Mit Erdnüssen bestreuen.", "food", None),
+        ("50 g Cashewkerne", "Mit Pesto servieren.", "food", None),
+        ("50 g Cashewkerne", "Das Pesto darübergeben.", "part", None),
+        ("100 g Maismehl", "Die Gnocchi in der Form im Ofen backen.", "part", None),
+        ("400 g Rindshackfleisch", "Das Hackfleisch anbraten.", "kind", None),
+    ],
+)
+def test_a_line_that_only_shares_a_trait_is_not_meant(
+    line: str, step: str, kind: str, among: list[str] | None
+) -> None:
+    mentions = mentioned_foods("Pfanne", [line], [step])
+
+    assert [(m["kind"], m["among"]) for m in mentions] == [(kind, among)]
+
+
+@pytest.mark.parametrize(
+    ("title", "line", "kinds"),
+    [
+        ("Poulet mit Spaghetti", "2 EL Mehl", ["food"]),
+        ("Poulet mit Pasta", "400 g Teigwaren", ["kind"]),
+        ("Poulet mit Spätzli", "2 EL Mehl", ["food"]),
+        ("Erdnuss-Poulet", "2 EL Erdnussmus", ["kind"]),
+    ],
+)
+def test_flour_does_not_stand_for_the_noodles_of_the_title(
+    title: str, line: str, kinds: list[str]
+) -> None:
+    mentions = mentioned_foods(title, ["400 g Poulet", line], ["Alles kochen."])
+
+    assert [m["kind"] for m in mentions] == kinds
+
+
+@pytest.mark.parametrize(
+    ("line", "step", "foods"),
+    [
+        ("2 Eier", "Mit einer Kugel Eis servieren.", ["Eis"]),
+        ("6 Eiswürfel", "Ein Ei verquirlen.", ["Ei"]),
+        ("6 Eiswürfel", "Mit Eis servieren.", ["Eis"]),
+        ("3 Eier", "Das Eiweiss steif schlagen und Spiegeleier braten.", []),
+        ("200 g Mandeln", "Mandeln darüber streuen.", []),
+        ("200 g Zucchini", "Braten, bis sie braun sind.", []),
+    ],
+)
+def test_a_word_that_only_looks_like_a_food_is_none(line: str, step: str, foods: list[str]) -> None:
+    assert _named(step, (line,)) == foods
+
+
+def test_pulses_on_the_baked_case_are_eaten_only_the_weights_are_not() -> None:
+    case = ["Backpapier und Linsen darauflegen.", "Blindbacken.", "Linsen und Papier entfernen."]
+
+    def named(steps: list[str]) -> list[str]:
+        return [m["called"] for m in mentioned_foods("Tarte", ["1 Kuchenteig"], steps)]
+
+    assert "Linsen" not in named(case)
+    assert {"Linsen", "Bohnen"} <= set(named([*case, "Linsen und weisse Bohnen verteilen."]))
+
+
+@pytest.mark.parametrize(
+    ("step", "foods"),
+    [
+        ("Weder Butter noch Rahm verwenden.", []),
+        ("Butter weglassen.", []),
+        ("Auf Butter verzichten.", []),
+        ("Wer mag, kann die Butter weglassen.", ["Butter"]),
+    ],
+)
+def test_what_is_given_up_is_no_food(step: str, foods: list[str]) -> None:
+    assert _named(step) == foods
+
+
+@pytest.mark.parametrize(
+    ("title", "food"),
+    [("Erdnussreis", "Erdnuss"), ("Butterreis", "Butter"), ("Käsereis", "Käse")],
+)
+def test_rice_named_after_a_food_names_it_whole(title: str, food: str) -> None:
+    assert [m["called"] for m in mentioned_foods(title, ["400 g Reis"], ["Kochen."])] == [food]
+    assert mentioned_foods("Erdbeereis", ["400 g Erdbeeren"], ["Kochen."]) == []
+
+
+def test_every_wording_of_a_food_has_one_key_and_one_role() -> None:
+    steps = ["Käse reiben.", "Den geriebenen Käse unterrühren.", "Mit geriebenem Käse bestreuen."]
+    mentions = mentioned_foods("Pfanne", ["400 g Reis"], steps)
+
+    assert [(m["listed"], m["food"], m["role"]) for m in mentions] == [
+        ("käse", mentions[0]["food"], "supporting")
+    ] * 3
 
 
 def test_builder_leaves_the_lines_alone_and_can_ignore_the_title() -> None:

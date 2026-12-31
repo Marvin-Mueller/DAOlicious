@@ -20,6 +20,14 @@ public sealed class MentionedFoodsOutputTests
         JsonNode.Parse(JsonSerializer.Serialize(new IngestProcessor(Kb, Kb).Process(
             new RecipeInputDto("r1", "Test", "manual", lines, Servings: 4) { Mentions = mentions })))!.AsObject();
 
+    private static JsonObject ProcessWithOwn(IngredientInputDto line, MentionInputDto mention) =>
+        JsonNode.Parse(JsonSerializer.Serialize(new IngestProcessor(Kb, Kb).Process(
+            new RecipeInputDto("r1", "Test", "manual", [line], Servings: 4)
+            {
+                Mentions = [mention],
+                Homemade = [new HomemadeInputDto(line.CanonicalName, "r-own", [], 4)],
+            })))!.AsObject();
+
     private static List<JsonNode> Named(JsonObject output) =>
         [.. output["flags"]!.AsArray().OfType<JsonNode>().Where(f => f["named_in"] is not null)];
 
@@ -36,12 +44,59 @@ public sealed class MentionedFoodsOutputTests
     }
 
     [Fact]
-    public void TheStepsWord_IsShownAsAListWritesIt_AndStaysFindableInTheStep()
+    public void TheStepsWord_IsStoredAsAListWritesIt_AndTranslated()
     {
-        var flag = Assert.Single(Named(Process([Rice], Mention("Erdnüssen", "erdnüssen") with { Called = "Erdnüsse" })));
+        var mention = Mention("gehackten Erdnüssen", "gehackten erdnüssen") with { Called = "Erdnüsse", Listed = "erdnüsse" };
+        var output = new IngestProcessor(Kb, Kb, name => name == "Erdnüsse" ? new Dictionary<string, string> { ["en"] = "Peanuts" } : null)
+            .Process(new RecipeInputDto("r1", "Test", "manual", [Rice], Servings: 4) { Mentions = [mention] });
 
-        Assert.Equal("Erdnüsse", flag["display_name"]!.GetValue<string>());
-        Assert.Equal("erdnüssen", flag["canonical_name"]!.GetValue<string>());
+        var flag = Assert.Single(output.Flags, f => f.NamedIn is not null);
+        Assert.Equal(("Erdnüsse", "erdnüsse", "Peanuts"), (flag.DisplayName, flag.CanonicalName, flag.DisplayNames?["en"]));
+    }
+
+    [Fact]
+    public void ADescribingWordThatChangesTheLoad_StaysInTheName()
+    {
+        var flag = Assert.Single(Named(Process([Rice], Mention("laktosefreiem Rahm", "laktosefreiem rahm") with { Called = "Rahm", Listed = "rahm" })));
+
+        Assert.Equal("laktosefreiem rahm", flag["canonical_name"]!.GetValue<string>());
+        Assert.Equal("None", flag["lactose"]!.GetValue<string>());
+    }
+
+    [Theory]
+    [InlineData("2 EL Mehl", "mehl", "Spaghetti", "spaghetti")]
+    [InlineData("2 EL Mehl", "mehl", "Couscous", "couscous")]
+    [InlineData("1 EL Erdnussbutter", "erdnussbutter", "Erdnüsse", "erdnüsse")]
+    public void AnotherFoodWithTheSameTrait_IsNamed_AlsoWhenTheLineIsHomemade(string raw, string line, string food, string name)
+    {
+        var listed = new IngredientInputDto(raw, line, 2, "EL", "supporting");
+
+        Assert.Single(Named(Process([Chicken, listed], Mention(food, name))));
+        Assert.Single(Named(ProcessWithOwn(listed, Mention(food, name))));
+    }
+
+    [Fact]
+    public void AWordForAHomemadeLine_IsThatLine() =>
+        Assert.Empty(Named(ProcessWithOwn(new("200 g Dinkelbrot", "dinkelbrot", 200, "g", "supporting"), Mention("Brot", "brot", kind: "kind"))));
+
+    [Fact]
+    public void AFoodInSeveralWordings_IsOneFlag_WithTheWorstOfThem()
+    {
+        MentionInputDto Cheese(string raw, string name) => Mention(raw, name) with { Food = "kaese" };
+
+        Assert.Single(Named(Process([Rice], Cheese("Käse", "käse"), Cheese("geriebenen Käse", "geriebenen käse"), Cheese("geriebenem Käse", "geriebenem käse"))));
+
+        var bread = Assert.Single(Named(Process([Rice],
+            Mention("glutenfreies Brot", "glutenfreies brot") with { Food = "brot" }, Mention("Brot", "brot") with { Food = "brot" })));
+        Assert.Contains("Gluten", bread["contains"]!.AsArray().Select(t => t!.GetValue<string>()));
+    }
+
+    [Fact]
+    public void WhatAStepSays_IsNotReplacedByTheTitle()
+    {
+        var flag = Assert.Single(Named(Process([Rice], Mention("Erdnüsse", "erdnüsse"), Mention("Erdnüsse", "erdnüsse", "title", "kind"))));
+
+        Assert.Equal("step", flag["named_in"]!.GetValue<string>());
     }
 
     [Fact]

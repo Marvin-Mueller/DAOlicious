@@ -100,7 +100,9 @@ def _hosts(home: Household) -> list[str]:
     ]
 
 
-def _scorer_input(row: dict[str, Any], carried: list[dict[str, Any]]) -> dict[str, Any]:
+def _scorer_input(
+    row: dict[str, Any], carried: list[dict[str, Any]], *, with_title: bool
+) -> dict[str, Any]:
     """The stored lines with their roles, as the scorer wrote them, plus the links."""
     lines = json.loads(row["ingredients_json"] or "[]")
     steps = json.loads(row["instructions_json"] or "[]")
@@ -111,7 +113,10 @@ def _scorer_input(row: dict[str, Any], carried: list[dict[str, Any]]) -> dict[st
         "ingredients": lines,
         "instructions": steps,
         "mentions": mentioned_foods(
-            str(row["title"] or ""), [str(line.get("raw") or "") for line in lines], steps
+            str(row["title"] or ""),
+            [str(line.get("raw") or "") for line in lines],
+            steps,
+            with_title=with_title,
         ),
         "servings": row["servings"],
         "source_categories": json.loads(row["source_categories_json"] or "[]"),
@@ -186,10 +191,11 @@ def _rebuild(
         overlays, own = _overlays_due(home, hosts), homemade_own.due(home)
         if not overlays and not own:
             break
-        for row, stamp, enriched in _score(score, overlays, failed):
+        for row, stamp, enriched in _score(score, overlays, failed, with_title=True):
             _store_overlay(home, row, stamp, enriched)
             rated += 1
-        for row, stamp, enriched in _score(score, own, failed):
+        # A version keeps the title of the dish it changed, so its title names no food (ADR 0097).
+        for row, stamp, enriched in _score(score, own, failed, with_title=False):
             homemade_own.store(home, row, stamp, enriched)
             rated += 1
     return rated, failed
@@ -235,7 +241,7 @@ def refresh_strictly(db_path: str, household: str, score_many: ScoreMany | None 
 
 
 def _score(
-    score: ScoreMany, due: list[Due], failed: set[str]
+    score: ScoreMany, due: list[Due], failed: set[str], *, with_title: bool
 ) -> list[tuple[dict[str, Any], str, dict[str, Any]]]:
     """Rated hosts with their stamps; a host the scorer fails on goes to *failed* and is logged.
 
@@ -246,7 +252,7 @@ def _score(
     for start in range(0, len(due), BATCH):
         batch = due[start : start + BATCH]
         try:
-            results = score([_scorer_input(r, c) for r, c, _ in batch])
+            results = score([_scorer_input(r, c, with_title=with_title) for r, c, _ in batch])
             rated.extend(
                 (row, stamp, enriched)
                 for (row, _, stamp), enriched in zip(batch, results, strict=True)
@@ -259,7 +265,7 @@ def _score(
                 _log.warning("homemade overlay not rated: %s", batch[0][0]["id"], exc_info=True)
                 continue
         for one in batch:
-            rated.extend(_score(score, [one], failed))
+            rated.extend(_score(score, [one], failed, with_title=with_title))
     return rated
 
 

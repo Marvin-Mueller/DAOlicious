@@ -87,7 +87,10 @@ public sealed record IngredientInputDto(
 /// </summary>
 /// <param name="NamedIn">"step" or "title".</param>
 /// <param name="Kind">"food", "part" or "kind" (<see cref="DAOlicious.Domain.MentionKind"/>).</param>
-/// <param name="Called">The name as a list writes it ("Erdnüsse" for "mit Erdnüssen"); the canonical name stays as the step has it, so the step's word is found.</param>
+/// <param name="Called">The name as a list writes it, for people ("Erdnüsse" for "mit gehackten Erdnüssen").</param>
+/// <param name="Listed">The same as a canonical name, without the describing words; null for a choice of two foods.</param>
+/// <param name="Food">One key for every wording of the same food.</param>
+/// <param name="Among">Canonical names of the only lines a "kind" can mean; null = all of them.</param>
 public sealed record MentionInputDto(
     [property: JsonPropertyName("raw")] string Raw,
     [property: JsonPropertyName("canonical_name")] string CanonicalName,
@@ -96,7 +99,10 @@ public sealed record MentionInputDto(
     [property: JsonPropertyName("kind")] string Kind,
     [property: JsonPropertyName("context")] string? Context = null,
     [property: JsonPropertyName("heat")] string? Heat = null,
-    [property: JsonPropertyName("called")] string? Called = null)
+    [property: JsonPropertyName("called")] string? Called = null,
+    [property: JsonPropertyName("listed")] string? Listed = null,
+    [property: JsonPropertyName("food")] string? Food = null,
+    [property: JsonPropertyName("among")] IReadOnlyList<string>? Among = null)
 {
     /// <summary>The mention as the line it stands for; a step seldom gives the whole amount, so it has none.</summary>
     [JsonIgnore]

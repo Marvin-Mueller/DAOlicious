@@ -72,9 +72,9 @@ public sealed class IngestProcessor(
             (candidates, flags) = HomemadeOverlay.Apply(candidates, flags, input, homemade);
         }
 
-        var mentioned = Mentioned(scorer, collected, input.Mentions ?? []);
+        var mentioned = Mentioned(scorer, collected, candidates, input.Mentions ?? []);
         candidates = [.. candidates, .. mentioned.Select(m => m.Flag)];
-        flags.AddRange(mentioned.Select(m => MapMention(m.Mention, MapFlag(m.Flag, [m.Mention.AsLine]))));
+        flags.AddRange(mentioned.Select(m => MapFlag(m.Flag, [m.Line]) with { NamedIn = m.NamedIn }));
 
         // 4. Default verdict (stored in the verdict column for index/legacy use), gaps included (ADR 0074)
         var assessment = KnowledgeGapRule.EvaluateRecipe(candidates, [IntoleranceSettings.Default]);
@@ -105,39 +105,65 @@ public sealed class IngestProcessor(
 
     /// <summary>
     /// The foods only the steps or the title name that no line explains (ADR 0097), rated like lines. They
-    /// come behind the lines' flags, whose positions the stored nutrition refers to.
+    /// come behind the lines' flags, whose positions the stored nutrition refers to. <paramref name="cooked"/> has the
+    /// household's homemade recipes in place of the lines of <paramref name="bought"/>.
     /// </summary>
-    private static List<(MentionInputDto Mention, FlaggedIngredient Flag)> Mentioned(
-        RecipeScorer scorer, IReadOnlyList<FlaggedIngredient> lines, IReadOnlyList<MentionInputDto> mentions)
+    private static List<(IngredientInputDto Line, string NamedIn, string? Food, FlaggedIngredient Flag)> Mentioned(
+        RecipeScorer scorer, IReadOnlyList<FlaggedIngredient> bought, IReadOnlyList<FlaggedIngredient> cooked, IReadOnlyList<MentionInputDto> mentions)
     {
-        var known = lines.ToList();
-        var found = new List<(MentionInputDto Mention, FlaggedIngredient Flag)>();
+        var found = new List<(IngredientInputDto Line, string NamedIn, string? Food, FlaggedIngredient Flag)>();
         foreach (var mention in mentions)
         {
             var kind = Enum.Parse<MentionKind>(mention.Kind, ignoreCase: true);
-            foreach (var flag in scorer.CollectFlags([IngredientMapping.Map(mention.AsLine)]))
+            var lines = kind == MentionKind.Kind ? bought : cooked;
+            var (line, flags) = Rate(scorer, mention);
+            foreach (var flag in flags.Where(f => MentionedFoods.HasLoad(f) && !MentionedFoods.IsExplained(f, lines, kind, mention.Among)))
             {
-                if (MentionedFoods.HasLoad(flag) && !MentionedFoods.IsExplained(flag, known, kind))
+                var stored = mention.NamedIn == "title" ? MentionedFoods.OnlyPossible(flag) : flag;
+                // One food in two wordings is one flag: it is bought, replaced or left out once.
+                var same = found.FindIndex(other => (mention.Food is { } food && other.Food == food) || MentionedFoods.IsSameFood(other.Flag, stored));
+                // The step says for sure what the title only suggests.
+                if (same >= 0 && (MentionedFoods.SaysAsMuch(found[same].Flag, stored) || found[same].NamedIn != mention.NamedIn))
                 {
-                    var stored = mention.NamedIn == "title" ? MentionedFoods.OnlyPossible(flag) : flag;
-                    // A food with two names in the steps is one.
-                    known.Add(stored);
-                    found.Add((mention, stored));
+                    continue;
                 }
+
+                if (same >= 0 && MentionedFoods.SaysAsMuch(stored, found[same].Flag))
+                {
+                    found[same] = (line, mention.NamedIn, mention.Food, stored);
+                    continue;
+                }
+
+                found.Add((line, mention.NamedIn, mention.Food, stored));
             }
         }
 
         return found;
     }
 
-    private static FlagOutputDto MapMention(MentionInputDto mention, FlagOutputDto flag) => flag with
+    /// <summary>
+    /// The mention as the line it stands for, under the name a list would give it ("erdnüsse" for "gehackten Erdnüssen"),
+    /// which people's own words are compared with. A describing word stays where it changes the load ("glutenfreies Brot").
+    /// </summary>
+    private static (IngredientInputDto Line, IReadOnlyList<FlaggedIngredient> Flags) Rate(RecipeScorer scorer, MentionInputDto mention)
     {
-        NamedIn = mention.NamedIn,
+        var line = mention.AsLine;
+        var flags = scorer.CollectFlags([IngredientMapping.Map(line)]);
+        if (mention.Listed is { Length: > 0 } listed)
+        {
+            var plain = line with { CanonicalName = listed };
+            var plainFlags = scorer.CollectFlags([IngredientMapping.Map(plain with { Raw = listed })]);
+            if (plainFlags.Select(f => f.Load).SequenceEqual(flags.Select(f => f.Load)))
+            {
+                (line, flags) = (plain, plainFlags);
+            }
+        }
+
         // A list's own name for the food ("Sahne (Rahm)") says more than the step's word.
-        DisplayName = mention.Called is { Length: > 0 } called && string.Equals(flag.DisplayName, mention.CanonicalName, StringComparison.OrdinalIgnoreCase)
-            ? called
-            : flag.DisplayName,
-    };
+        return (line, mention.Called is { Length: > 0 } called
+            ? [.. flags.Select(f => string.Equals(f.DisplayName, line.CanonicalName, StringComparison.OrdinalIgnoreCase) ? f with { DisplayName = called } : f)]
+            : flags);
+    }
 
     private RecipeScorer ScorerFor(RecipeInputDto input)
     {

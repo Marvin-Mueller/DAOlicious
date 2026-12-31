@@ -30,7 +30,7 @@ public sealed class SitePasswordOptions
 /// <summary>
 /// Gate for the hosted instance, so the private app is not open to the internet: a passkey
 /// sign-in (ADR 0015). <c>/ops</c> spans all households, so it takes the site password for
-/// machines or an account of the operator household (ADR 0036). The Verdict
+/// machines; an account of the operator household reads only the status (ADR 0036). The Verdict
 /// API (<c>/api</c>) is excluded because it checks its token itself (<c>X-DAO-Token</c>) and
 /// answers with JSON. <c>/healthz</c> is excluded so Fly.io can probe it; it reveals only
 /// "Healthy" or "Unhealthy".
@@ -39,6 +39,9 @@ public sealed class SitePasswordMiddleware
 {
     /// <summary>The one operations path every browser calls (js/connection.js): write-only, page timings without ids.</summary>
     private const string VitalsPath = "/ops/vitals";
+
+    /// <summary>The one operations path people of the operator household read; every other one is for machines.</summary>
+    private const string StatusPath = "/ops/status";
 
     private readonly RequestDelegate _next;
     private readonly SitePasswordOptions _options;
@@ -116,14 +119,16 @@ public sealed class SitePasswordMiddleware
 
     /// <summary>
     /// Whether a signed-in request may use this <c>/ops</c> path: an account of the operator
-    /// household, the agent key (<see cref="AgentAccessMiddleware"/> already limits it to
-    /// reading the status), or any browser reporting its page timings.
+    /// household or the agent key (<see cref="AgentAccessMiddleware"/>) reading the status, or
+    /// any browser reporting its page timings. Everything else, new paths too, needs the site password.
     /// </summary>
     private bool MayUseOps(HttpContext context) =>
         AgentAccessMiddleware.IsAgent(context)
         || (HttpMethods.IsPost(context.Request.Method)
             && context.Request.Path.Equals(VitalsPath, StringComparison.OrdinalIgnoreCase))
-        || (_accounts.Find(context.User.FindFirstValue(ClaimTypes.NameIdentifier)) is { } account
+        || (HttpMethods.IsGet(context.Request.Method)
+            && context.Request.Path.Equals(StatusPath, StringComparison.OrdinalIgnoreCase)
+            && _accounts.Find(context.User.FindFirstValue(ClaimTypes.NameIdentifier)) is { } account
             && Household.HouseholdInvites.IsOperator(account));
 
     private Task CheckMachineAsync(HttpContext context)

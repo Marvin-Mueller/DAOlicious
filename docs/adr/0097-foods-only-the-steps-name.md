@@ -16,6 +16,11 @@ often name a food nowhere else: "mit Erdnüssen bestreuen", "in Butter anbraten"
    Pesto mixen", "die Guetzli backen"), and hands the rest to the scorer as `mentions`.
 2. The scorer rates a mention like a line and drops it when the lines explain its load
    (`MentionedFoods`): "nuts" are the walnuts of the list, not its nutmeg. Names cannot tell that, loads can.
+   A load only decides where the word means the lines: a general word, a part of the dish, the dish itself.
+   A food of its own is explained by nothing but itself: a line with the same trait may be replaced or left
+   out, and gluten-free flour leaves the spaghetti of "mit Spaghetti servieren" what they are. Bread, pesto
+   or ice cream that is served without a word about making it counts as such a food. A line used in a small
+   amount or cooked does not stand for more of it or for the raw food.
    That a recipe *could* make a food is no reason to drop it: starch in the list does not make "mit Brot
    servieren" a loaf of its own. Only what is visibly made skips the comparison (`made_here.py`), because
    "Brot" holds gluten in general and a loaf of gluten-free flour does not. That needs a sentence that says
@@ -26,7 +31,9 @@ often name a food nowhere else: "mit Erdnüssen bestreuen", "in Butter anbraten"
    their positions.
 4. A title is no ingredient list: what its foods contain only counts as "may contain".
 5. A mention without a known load is dropped, not stored as a gap: it is mostly another word for a line.
-6. When in doubt a mention stays. Too much is a wrong "with changes", too little a wrong "suits".
+6. Several wordings of one food are one flag, or "cheese" and "grated cheese" would count twice among the
+   foods to leave out. It is stored under the name a list would give it, so people's own words match.
+7. When in doubt a mention stays. Too much is a wrong "with changes", too little a wrong "suits".
 
 At runtime nothing is looked up. Such a flag is listed above the ingredients; its substitute shows in the
 steps and is bought, and without a substitute the adapted steps lose it. A title food is only named.
@@ -35,7 +42,7 @@ steps and is bought, and without a substitute the adapted steps lose it. A title
 - Flags version 12; stored recipes are rated anew at the first start (ADR 0019).
 - The ticks, amounts, nutrition and seasons of the lines do not know these foods.
 - A written version does not read its title: the version of "Erdnuss-Poulet" without peanuts keeps the name.
-- Known limits: "alle Zutaten" and "Teig" name no food; a state only the steps give ("geräuchert") does not
+- Known limits: verbs name no food ("die Form buttern und bemehlen", "gebutterte Form"); "alle Zutaten" and "Teig" name no food; a state only the steps give ("geräuchert") does not
   change its line; "mit Pizza servieren" names none either, because "Pizza" is read as the dish; "Milch"
   counts as the plant drink of the list; a food without any known load stays unnamed, also when somebody put
   it on their own list of foods they do not tolerate.
