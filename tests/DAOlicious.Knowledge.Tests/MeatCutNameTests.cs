@@ -651,6 +651,7 @@ public sealed class MeatCutNameTests
     [InlineData("rumpsteak", "Rumpsteak oder ein Stück Lamm")]
     [InlineData("rumpsteak", "Rumpsteak, oder auch Lamm")]
     [InlineData("rumpsteak", "Rumpsteak oder Haxe vom Kalb")]
+    [InlineData("rumpsteak", "rumpsteak oder haxe vom kalb")]
     [InlineData("rumpsteak", "Rumpsteak, oder Filet vom Lamm")]
     [InlineData("schweinefilet", "Schweinefilet und dünne Scheiben Speck")]
     [InlineData("hüftsteak", "Hüftsteak, in der Mitte halbiert")]
