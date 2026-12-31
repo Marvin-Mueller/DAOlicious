@@ -300,9 +300,7 @@ def read_inputs(  # noqa: PLR0913 -- keyword-only options of one reading
     with draft_trust.second_look(ask, blocks) as again:
         draft = to_draft(ask(build_content(blocks, text, post, is_told=told)), kind, post)
         source = "\n".join(filter(None, (post.caption if post is not None else "", text)))
-        draft = draft_trust.judge(draft, source, again)
-    if told:  # the text is what a device heard: agreeing with it word for word proves nothing
-        draft["sure"] = False
+        draft = draft_trust.judge(draft, source, again, heard=told)
     if post is not None:  # stored without asking only when it is new (ImportJobWorker)
         draft["stored_as"] = social_recipe_id(post.url)
     return draft

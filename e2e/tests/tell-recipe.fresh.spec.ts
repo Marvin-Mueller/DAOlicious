@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { test, expect, expectNoHorizontalScroll } from './fixtures';
+import { test, expect, expectNoHorizontalScroll, openExtra } from './fixtures';
 
 // "Erzählen" (docs/features/family-voices.md): a tone stands in for the microphone, fixed words for
 // the speech model (fixtures/speech) and for Claude (fixtures/generated-draft.json).
@@ -79,6 +79,7 @@ test('A told recipe is written down by the device, checked and saved with the vo
   await page.getByLabel('Von wem ist das Rezept?').fill('Grossmutter');
   await save(page);
 
+  await openExtra(page, '#voices');
   const card = page.locator('.voice');
   await expect(card.getByRole('heading', { name: 'Grossmutter erzählt' })).toBeVisible();
   await expect.poll(() => card.locator('audio').evaluate(a => (a as HTMLAudioElement).readyState)).toBeGreaterThan(0);
@@ -371,6 +372,7 @@ test('A second recipe told before the first is checked leaves the first one its 
   await toCheckPage(page);
   await page.getByLabel('Von wem ist das Rezept?').fill('Grossvater');
   await save(page);
+  await openExtra(page, '#voices');
   await expect(page.locator('.voice').getByRole('heading', { name: 'Grossvater erzählt' })).toBeVisible();
   expect(await partsUnder(page, 'told')).toBeGreaterThan(0);
 
@@ -379,6 +381,7 @@ test('A second recipe told before the first is checked leaves the first one its 
   await expect(page.getByRole('switch', { name: 'Aufnahme behalten' })).toBeVisible();
   await page.getByLabel('Von wem ist das Rezept?').fill('Grossmutter');
   await save(page);
+  await openExtra(page, '#voices');
   const card = page.locator('.voice');
   await expect(card.getByRole('heading', { name: 'Grossmutter erzählt' })).toBeVisible();
   await expect.poll(() => card.locator('audio').evaluate(a => (a as HTMLAudioElement).readyState)).toBeGreaterThan(0);
@@ -466,4 +469,16 @@ test('The ways in keep their places while the page learns about the clipboard', 
   const before = await ways.evaluate(el => el.clientHeight);
   await page.locator('[data-scan-paste]').evaluate((el: HTMLElement) => { el.dataset.asked = ''; el.hidden = false; });
   expect(await ways.evaluate(el => el.clientHeight)).toBe(before);
+});
+
+test('Spoken words that name the ingredients are no ingredient the draft misses', async ({ page }) => {
+  await page.goto('/import/tell');
+  await record(page);
+  await words(page).fill('Also das ist die Hirsepfanne von der Oma. Du brauchst 150 g Hirse, 2 Pastinaken, 1 EL Rapsöl und 1 Prise Salz. Zuerst die Hirse in Wasser garen.');
+  await toCheckPage(page);
+
+  await expect(page.getByLabel('Von wem ist das Rezept?')).toBeVisible();
+  await expect(page.locator('.draft-missed')).toHaveCount(0);
+  await expect(page.getByText('Also das ist die Hirsepfanne')).toHaveCount(0);
+  await save(page);
 });
