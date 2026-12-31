@@ -46,6 +46,7 @@ from pathlib import Path
 from typing import Any
 
 from daolicious_ingest import bring_back, dish_draft, draft_trust, draft_units, generate_draft
+from daolicious_ingest.claude_api import ClaudeClient, ClaudeError
 from daolicious_ingest.draft_error import DraftError
 from daolicious_ingest.llm_fixture import FixtureClient
 from daolicious_ingest.llm_role import DEFAULT_MODEL
@@ -196,7 +197,7 @@ def build_content(
 
 
 def ask_claude(  # noqa: PLR0913 -- keyword-only request options
-    client: Any,  # noqa: ANN401 -- anthropic client, duck-typed for tests
+    client: Any,  # noqa: ANN401 -- Claude client, duck-typed for tests
     model: str,
     content: list[dict[str, Any]],
     *,
@@ -209,8 +210,6 @@ def ask_claude(  # noqa: PLR0913 -- keyword-only request options
     *system*, *schema* and *max_tokens* default to the recipe draft (one recipe); the menu
     photo passes its own, sized for a menu of many dishes.
     """
-    import anthropic  # noqa: PLC0415 -- only needed with a key
-
     try:
         response = client.beta.messages.create(
             model=model,
@@ -224,8 +223,8 @@ def ask_claude(  # noqa: PLR0913 -- keyword-only request options
             betas=["server-side-fallback-2026-07-01"],
             fallbacks="default",
         )
-    except anthropic.APIError as exc:
-        raise DraftError("llm_failed", f"{type(exc).__name__}: {exc}") from exc
+    except ClaudeError as exc:
+        raise DraftError("llm_failed", str(exc)) from exc
 
     if response.stop_reason != "end_turn":
         raise DraftError("llm_failed", f"stop_reason={response.stop_reason}")
@@ -288,7 +287,7 @@ def _foreign_language(value: Any) -> str | None:  # noqa: ANN401 -- JSON value
 def extract(
     draft_dir: Path,
     *,
-    client: Any = None,  # noqa: ANN401 -- anthropic client or test double
+    client: Any = None,  # noqa: ANN401 -- Claude client or test double
     model: str = DEFAULT_MODEL,
     fetch_post: Callable[[str], SocialPost] | None = None,
 ) -> dict[str, Any]:
@@ -379,7 +378,7 @@ def _read(path: Path) -> str:
     return path.read_text(encoding="utf-8").strip() if path.is_file() else ""
 
 
-def default_client(timeout_s: float = _REQUEST_TIMEOUT_S) -> Any:  # noqa: ANN401 -- anthropic.Anthropic or None
+def default_client(timeout_s: float = _REQUEST_TIMEOUT_S) -> Any:  # noqa: ANN401 -- Claude client or None
     """Claude client when ``ANTHROPIC_API_KEY`` is set, else None (*timeout_s* per request).
 
     ``DAOLICIOUS_LLM_FIXTURE`` (end-to-end tests only) names a JSON file with a fixed
@@ -391,9 +390,7 @@ def default_client(timeout_s: float = _REQUEST_TIMEOUT_S) -> Any:  # noqa: ANN40
     key = os.environ.get("ANTHROPIC_API_KEY", "").strip()
     if not key:
         return None
-    import anthropic  # noqa: PLC0415
-
-    return anthropic.Anthropic(api_key=key, timeout=timeout_s, max_retries=1)
+    return ClaudeClient(api_key=key, timeout=timeout_s, max_retries=1)
 
 
 def main(argv: list[str] | None = None) -> int:

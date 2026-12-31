@@ -1,26 +1,22 @@
 """Shared plumbing for the optional Claude calls of the ingest (roles, translations).
 
 Ingest only: the runtime never calls an LLM (CLAUDE.md). Everything here degrades
-quietly: a missing key, a missing ``anthropic`` package, an API error or a broken
-cache file only log a warning, and the caller falls back to its heuristic.
+quietly: a missing key, an API error or a broken cache file only log a warning, and
+the caller falls back to its heuristic.
 """
 
 from __future__ import annotations
 
-import importlib.util
 import os
 import sqlite3
 import time
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
-from functools import cached_property
 from pathlib import Path
-from typing import TYPE_CHECKING, Any
+from typing import Any
 
+from daolicious_ingest.claude_api import ClaudeClient, ClaudeError
 from daolicious_ingest.logs import get_logger
-
-if TYPE_CHECKING:
-    import anthropic
 
 _log = get_logger(__name__)
 
@@ -96,7 +92,7 @@ class BudgetedClaude[C]:
 
     def __init__(
         self,
-        client: anthropic.Anthropic,
+        client: ClaudeClient,
         cache: C,
         model: str,
         time_budget_s: float,
@@ -117,8 +113,6 @@ class BudgetedClaude[C]:
         self, *, what: str, system: str, prompt: str, schema: dict[str, Any], max_tokens: int
     ) -> str | None:
         """One structured request; the answer text, or None (logged) on any failure."""
-        import anthropic  # noqa: PLC0415 -- heavy, see LazyClaude
-
         try:
             response = self._client.beta.messages.create(
                 model=self._model,
@@ -132,8 +126,8 @@ class BudgetedClaude[C]:
                 betas=["server-side-fallback-2026-07-01"],
                 fallbacks="default",
             )
-        except anthropic.APIError as exc:
-            warn(f"{what} failed ({type(exc).__name__}): {exc}")
+        except ClaudeError as exc:
+            warn(f"{what} failed: {exc}")
             return None
 
         if response.stop_reason != "end_turn":
@@ -145,32 +139,11 @@ class BudgetedClaude[C]:
 # ─── Configuration ────────────────────────────────────────────────────────────
 
 
-class LazyClaude:
-    """The part of ``anthropic.Anthropic`` the helpers use, created at the first request.
-
-    The package takes about 60 MB. Most jobs find every answer in the cache, and they run
-    next to the web app on a small machine (ADR 0003).
-    """
-
-    def __init__(self, *, api_key: str, timeout: float, max_retries: int) -> None:
-        self._api_key = api_key
-        self._timeout = timeout
-        self._max_retries = max_retries
-
-    @cached_property
-    def beta(self) -> Any:  # noqa: ANN401 -- anthropic's own type, only known once loaded
-        import anthropic  # noqa: PLC0415 -- see the class
-
-        return anthropic.Anthropic(
-            api_key=self._api_key, timeout=self._timeout, max_retries=self._max_retries
-        ).beta
-
-
 @dataclass(frozen=True)
 class ClaudeSetup:
     """What a Claude helper needs, read from the environment."""
 
-    client: Any
+    client: ClaudeClient
     cache_path: str
     model: str
     time_budget_s: float
@@ -191,7 +164,6 @@ class ClaudeOptions:
     default_budget_s: float
     timeout_s: float
     max_retries: int
-    without_package: str
 
 
 def setup_from_env(
@@ -199,8 +171,7 @@ def setup_from_env(
 ) -> ClaudeSetup | None:
     """Read the Claude settings, or None when the helper is off or not configured.
 
-    Never raises: a missing key, the switch set to off or a missing ``anthropic``
-    package all mean "no LLM".
+    Never raises: a missing key or the switch set to off means "no LLM".
     """
     env = os.environ if environ is None else environ
     if env.get(options.switch, "").strip().lower() in _OFF_VALUES:
@@ -208,16 +179,13 @@ def setup_from_env(
     api_key = env.get("ANTHROPIC_API_KEY", "").strip()
     if not api_key:
         return None
-    if importlib.util.find_spec("anthropic") is None:
-        warn(
-            f"ANTHROPIC_API_KEY set, but package 'anthropic' is missing; {options.without_package}."
-        )
-        return None
 
     cache_path = env.get(f"{options.prefix}_CACHE") or str(
         Path(db_path or "data/recipes.db").parent / options.cache_file_name
     )
-    client = LazyClaude(api_key=api_key, timeout=options.timeout_s, max_retries=options.max_retries)
+    client = ClaudeClient(
+        api_key=api_key, timeout=options.timeout_s, max_retries=options.max_retries
+    )
     model = env.get(f"{options.prefix}_MODEL", "").strip() or options.default_model
     try:
         budget = float(env.get(f"{options.prefix}_BUDGET_S", "") or options.default_budget_s)
