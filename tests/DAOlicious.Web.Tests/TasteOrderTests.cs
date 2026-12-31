@@ -161,6 +161,34 @@ public sealed class TasteOrderTests
     }
 
     [Fact]
+    public void Fill_PlansADislikedDishThatFitsTheBudget_BeforeItLeavesTheEveningOpen()
+    {
+        RecipeListItem[] recipes = [Recipe("teuer", "huhn"), Recipe("günstig", "lachs"), Recipe("günstig-gelb", "linse", Verdict.Yellow)];
+        var people = new[] { Person(Kim, "lachs") };
+        var budget = new WeekFillBudget(10, 0, r => r.Id == "teuer" ? 30 : 5);
+
+        var result = WeekFill.Fill(
+            recipes, NoExtras, [], Monday, Monday, budget: budget, taste: new WeekFillTaste(Learn(people, NoExtras, recipes), NoExtras, Monday, favourites: false));
+
+        Assert.Equal(["günstig"], result.Picks.Select(p => p.Recipe.Id));
+        Assert.True(result.StoppedAtBudget);
+    }
+
+    [Fact]
+    public void Fill_StopsAtTheBudget_WhenTheDislikedDishIsTooDearToo()
+    {
+        RecipeListItem[] recipes = [Recipe("teuer", "huhn"), Recipe("auch-teuer", "lachs")];
+        var people = new[] { Person(Kim, "lachs") };
+        var budget = new WeekFillBudget(10, 0, _ => 30);
+
+        var result = WeekFill.Fill(
+            recipes, NoExtras, [], Monday, Monday, budget: budget, taste: new WeekFillTaste(Learn(people, NoExtras, recipes), NoExtras, Monday, favourites: false));
+
+        Assert.Empty(result.Picks);
+        Assert.True(result.StoppedAtBudget);
+    }
+
+    [Fact]
     public void Fill_IsTheSameForTheSameData()
     {
         var extras = Praise(Kim, "pilz").Concat(Praise(Luca, "lachs")).ToDictionary();
