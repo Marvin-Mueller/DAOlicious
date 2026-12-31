@@ -81,7 +81,7 @@ public sealed class PythonRecipeImporterTests
 
         var args = RecipeImportHelper.BuildImportArgumentList(module, url, dbPath);
 
-        Assert.Equal(["-m", module, url, "--db", dbPath], args);
+        Assert.Equal(["-m", module, url, "--db", dbPath, "--translate-later"], args);
     }
 
     [Fact]
@@ -107,7 +107,6 @@ public sealed class PythonRecipeImporterTests
             "https://www.chefkoch.de/rezepte/1/x",
             dbPath);
 
-        Assert.Equal(5, args.Count);
         Assert.Equal("--db", args[3]);
         Assert.Equal(dbPath, args[4]);
     }

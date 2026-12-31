@@ -15,16 +15,23 @@
         @for (var i = 0; i <= Ingredients.Count; i++)
         {
             var text = i < Ingredients.Count ? Ingredients[i] : null;
-            <li class="rows__row">
+            <li class="@(Doubts.Contains(i) ? "rows__row rows__row--doubt" : "rows__row")">
                 @Grip(T["Draft.Row.Ingredient", i + 1])
                 <input name="@($"{Prefix}IngredientRows[{i}]")" value="@text" class="input" data-row-field enterkeyhint="next"
-                       aria-label="@T["Draft.Row.Ingredient", i + 1]" placeholder="@(i == Ingredients.Count ? T["Draft.Row.Ingredient.Example"] : null)" />
+                       aria-label="@T["Draft.Row.Ingredient", i + 1]" aria-describedby="@(Doubts.Contains(i) ? "draft-doubt" : null)" placeholder="@(i == Ingredients.Count ? T["Draft.Row.Ingredient.Example"] : null)" />
                 @RemoveButton(T["Draft.Row.Ingredient", i + 1])
             </li>
         }
     </ol>
+    @if (Doubts.Count > 0)
+    {
+        @* Said with each marked line; what is seen says it once for the page. *@
+        <span id="draft-doubt" hidden>@T["Draft.Unclear"]</span>
+    }
     @AddButton(T["Draft.Row.AddIngredient"], T["Draft.Row.AddIngredient.Label"])
 </fieldset>
+
+@AfterIngredients
 
 <fieldset class="field rows" data-rows="Step">
     <legend class="field__label">@T["Draft.Field.Steps"]</legend>
@@ -53,6 +60,12 @@
 
     /// <summary>The ingredient lines.</summary>
     [Parameter] public IReadOnlyList<string> Ingredients { get; set; } = [];
+
+    /// <summary>Indexes of ingredient lines to look at (the check page shows only these at first).</summary>
+    [Parameter] public IReadOnlyList<int> Doubts { get; set; } = [];
+
+    /// <summary>What belongs to the ingredients and stands right below them.</summary>
+    [Parameter] public RenderFragment? AfterIngredients { get; set; }
 
     /// <summary>The steps.</summary>
     [Parameter] public IReadOnlyList<string> Steps { get; set; } = [];

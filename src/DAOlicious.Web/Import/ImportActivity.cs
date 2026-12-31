@@ -27,10 +27,7 @@ public enum ImportActivityState
 /// <param name="Stage">Changes whenever the page has something new to show.</param>
 /// <param name="Done">The job has ended.</param>
 /// <param name="Verdict">How the added recipe fits today's party; null while unknown.</param>
-public sealed record ImportStage(string Stage, bool Done, StageVerdict? Verdict = null);
-
-/// <summary>A verdict as the page lights it up: its colour (<c>VerdictText.Tone</c>) and its words.</summary>
-public sealed record StageVerdict(string Tone, string Label);
+public sealed record ImportStage(string Stage, bool Done, CheckedRecipe? Verdict = null);
 
 /// <summary>
 /// The household's background imports, most urgent first: one still running, then one that failed or
@@ -146,7 +143,7 @@ public sealed record ImportActivity(ImportActivityState State, ImportJob? Job)
     }
 }
 
-/// <summary>The two questions the pages ask while an import runs.</summary>
+/// <summary>The questions the pages ask while an import runs.</summary>
 public static class ImportActivityEndpoints
 {
     /// <summary>Maps the routes.</summary>
@@ -165,11 +162,19 @@ public static class ImportActivityEndpoints
                 ? TypedResults.Json(ImportActivity.StageOf(job) with { Verdict = VerdictOf(job, recipes, audiences.Resolve(ctx), t) })
                 : TypedResults.NotFound();
         });
+        // What was read, for a page that missed it because the job ended first; its own page leads on to the recipe by then.
+        _ = app.MapGet(ImportActivity.Path + "/{id:guid}/forming", static Results<RazorComponentResult<RecipeForming>, NoContent> (Guid id, HttpContext ctx, IImportJobScheduler jobs, Texts t) =>
+        {
+            ctx.Response.Headers.CacheControl = "no-store";
+            return jobs.Find(id) is { Sketch: { } sketch } job && job.IsFor(ctx.RequestServices.CurrentHousehold().Id)
+                ? new RazorComponentResult<RecipeForming>(new { Sketch = sketch, Fallback = t["Import.Title"], State = t["Import.Activity.Adding"] })
+                : TypedResults.NoContent();
+        });
         return app;
     }
 
-    private static StageVerdict? VerdictOf(ImportJob job, IRecipeQuery recipes, ActiveAudience audience, Texts t) =>
+    private static CheckedRecipe? VerdictOf(ImportJob job, IRecipeQuery recipes, ActiveAudience audience, Texts t) =>
         job is { State: ImportJobState.Succeeded, RecipeId: { } id } && recipes.GetById(id)?.EvaluatedFor(audience.Settings) is { } recipe
-            ? new StageVerdict(VerdictText.Tone(recipe.Verdict), t.Label(recipe.Verdict, recipe.Uncertain))
+            ? CheckedRecipe.Of(recipe, t)
             : null;
 }

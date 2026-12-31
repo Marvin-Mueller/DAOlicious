@@ -7,6 +7,7 @@ picture fits. Nothing here is stored or rated.
 
 from __future__ import annotations
 
+import json
 import re
 from typing import Any
 
@@ -20,16 +21,24 @@ _MAX_STEP_CHARS = 400  # the page shows the first lines of a step
 
 def sketch(recipe: dict[str, Any]) -> dict[str, Any]:
     """Title, ingredient lines, foods, minutes, servings and steps of a read page or draft."""
-    lines = [str(line)[:_MAX_CHARS] for line in recipe["ingredients"][:_MAX_LINES]]
+    lines = [str(line)[:_MAX_CHARS] for line in (recipe.get("ingredients") or [])[:_MAX_LINES]]
     steps = recipe.get("instructions") or []
     return {
-        "title": str(recipe["title"])[:_MAX_CHARS],
+        "title": str(recipe.get("title") or "")[:_MAX_CHARS],
         "ingredients": lines,
         "foods": [_food(line) for line in lines],
         "minutes": recipe.get("total_time_minutes"),
         "servings": recipe.get("servings"),
         "steps": [str(step)[:_MAX_STEP_CHARS] for step in steps[:_MAX_LINES]],
     }
+
+
+def print_found(recipe: dict[str, Any]) -> None:
+    """Print the recipe before it is rated, so whoever waits in the web app sees it already.
+
+    Format: ``Found: {json of sketch}`` (``ImportSketch.cs``).
+    """
+    print("Found: " + json.dumps(sketch(recipe)), flush=True)
 
 
 def _food(line: str) -> dict[str, str | None]:
