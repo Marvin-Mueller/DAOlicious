@@ -11,6 +11,7 @@
 @if (Designing is not null)
 {
     <input type="hidden" name="@MenuDesignEndpoints.JobParam" value="@Designing" />
+    <input type="hidden" name="@MenuDesignEndpoints.BeforeParam" value="@Before" />
 }
 @foreach (var value in Tolerance ?? [])
 {
@@ -33,6 +34,9 @@
 
     /// <summary>The job of a design still being made; null when none is.</summary>
     [Parameter] public string? Designing { get; set; }
+
+    /// <summary>The look before that sentence; null when it followed the name.</summary>
+    [Parameter] public string? Before { get; set; }
 
     /// <summary>What the verdict switch sent.</summary>
     [Parameter] public IReadOnlyList<string>? Tolerance { get; set; }

@@ -5,12 +5,13 @@ namespace DAOlicious.Web.Shopping;
 /// <summary>Registers the shopping list's helpers and maps its endpoints (list, prices, pantry, markets).</summary>
 public static class ShoppingSetup
 {
-    /// <summary>Adds the department guess for own entries, the prices with their currencies and the throttled market loader.</summary>
-    public static IServiceCollection AddShopping(this IServiceCollection services, IConfiguration configuration, string dataDir)
+    /// <summary>Adds the department guess for own entries, the prices with their currencies, the throttled market loader and the look for trips that are over.</summary>
+    public static IServiceCollection AddShopping(this IServiceCollection services, IConfiguration configuration, string dataDir, TimeZoneInfo zone)
     {
         ArgumentNullException.ThrowIfNull(configuration);
         _ = services.AddSingleton(_ => new MarketLogos(configuration[MarketLogos.PathKey]));
         _ = services.AddScoped<OwnEntryDepartment>();
+        _ = services.AddScoped<Import.StockList>();
         _ = services.AddScoped<Abroad.BorderView>();
         _ = services.AddScoped<Currencies.PriceBook>();
         _ = services.AddSingleton(new Currencies.ExchangeRates(Path.Combine(dataDir, Currencies.ExchangeRates.FileName)));
@@ -23,6 +24,7 @@ public static class ShoppingSetup
         _ = services.AddSingleton<PythonMarketLoader>();
         _ = services.AddSingleton<IMarketLoader>(sp => new ThrottledMarketLoader(
             sp.GetRequiredService<PythonMarketLoader>(), sp.GetRequiredService<TimeProvider>()));
+        _ = services.AddHostedService(sp => ActivatorUtilities.CreateInstance<TripWatch>(sp, zone));
         return services;
     }
 

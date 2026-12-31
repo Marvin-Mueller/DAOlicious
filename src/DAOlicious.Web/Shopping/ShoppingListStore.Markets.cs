@@ -9,9 +9,6 @@ namespace DAOlicious.Web.Shopping;
 /// </summary>
 public sealed partial class ShoppingListStore
 {
-    /// <summary>The clock ticks and trips are noted with.</summary>
-    public TimeProvider Clock { get; init; } = TimeProvider.System;
-
     /// <summary>The trip's markets in order, the current one first; empty when no trip runs.</summary>
     public IReadOnlyList<string> TripMarketIds()
     {
@@ -28,6 +25,15 @@ public sealed partial class ShoppingListStore
         }
     }
 
+    /// <summary>When the running trip got its first market; null without a trip, or when that is not known.</summary>
+    public DateTimeOffset? TripStartedAt()
+    {
+        lock (_gate)
+        {
+            return _trip.Load(t => t is not null)?.FirstOrDefault() is { MarketId.Length: > 0 } trip ? trip.StartedAt : null;
+        }
+    }
+
     /// <summary>
     /// The market of the current trip, else the one of the last trip (remembered when the
     /// trip ended), so the next shop can suggest it first; null when there was none.
@@ -38,15 +44,6 @@ public sealed partial class ShoppingListStore
         {
             var trip = _trip.Load(t => t is not null)?.FirstOrDefault();
             return trip?.MarketId is { Length: > 0 } current ? current : trip?.LastMarketId;
-        }
-    }
-
-    /// <summary>When the running trip began; null when none runs or it began before this was kept.</summary>
-    public DateTimeOffset? TripSince()
-    {
-        lock (_gate)
-        {
-            return _trip.Load(t => t is not null)?.FirstOrDefault() is { MarketId.Length: > 0 } trip ? trip.Since : null;
         }
     }
 
@@ -239,11 +236,12 @@ public sealed partial class ShoppingListStore
     }
 
     /// <summary>
-    /// The entry ticked off, with the market it was bought at (its own, else the trip's current one),
-    /// or open again. The trip may move on, what lies in the cart stays from there.
+    /// The entry ticked off now, with the market it was bought at (its own, else the trip's current one),
+    /// or open again. The trip may move on, what lies in the cart stays from there. A tick made offline keeps
+    /// its own time; one whose age says no day (<see cref="ShoppingWalks.MaxAge"/>) counts from now.
     /// </summary>
     private ShoppingEntry Ticked(ShoppingEntry entry, bool done, TimeSpan ago = default) =>
-        entry with { Done = done, BoughtAt = done ? entry.MarketId ?? FirstOf(TripMarketIds()) : null, TickedAt = done ? Clock.GetUtcNow() - (ago > TimeSpan.Zero ? ago : TimeSpan.Zero) : null };
+        entry with { Done = done, DoneAt = done ? Clock.GetUtcNow() - (ago > TimeSpan.Zero && ago <= ShoppingWalks.MaxAge ? ago : TimeSpan.Zero) : null, BoughtAt = done ? entry.MarketId ?? FirstOf(TripMarketIds()) : null };
 
     private static string? FirstOf(IReadOnlyList<string> stops) => stops.Count > 0 ? stops[0] : null;
 
@@ -267,7 +265,7 @@ public sealed partial class ShoppingListStore
 
         _trip.Save([stops.Count == 0
             ? new ShoppingTrip("", LastMarketId: current)
-            : new ShoppingTrip(stops[0], Next: stops.Count > 1 ? [.. stops.Skip(1)] : null, Since: TripSince() ?? Clock.GetUtcNow())]);
+            : new ShoppingTrip(stops[0], Next: stops.Count > 1 ? [.. stops.Skip(1)] : null, StartedAt: current is null ? Clock.GetUtcNow() : TripStartedAt())]);
         Bump();
     }
 }

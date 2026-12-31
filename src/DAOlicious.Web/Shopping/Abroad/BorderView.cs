@@ -1,4 +1,6 @@
+using DAOlicious.Data;
 using DAOlicious.Domain;
+using DAOlicious.Web.History;
 using DAOlicious.Web.Household;
 using DAOlicious.Web.Localization;
 using DAOlicious.Web.Profiles;
@@ -12,16 +14,17 @@ namespace DAOlicious.Web.Shopping.Abroad;
 /// </summary>
 public sealed class BorderView(
     ShoppingListStore list, MarketStore markets, ShoppingPriceStore prices, BorderTripStore trips,
-    ProfileStore profiles, GroupStore groups, FeatureAreaStore areas, AudienceResolver audiences, ExchangeRates rates, Texts texts, TimeProvider time)
+    ProfileStore profiles, GroupStore groups, FeatureAreaStore areas, AudienceResolver audiences, ExchangeRates rates, Texts texts, TimeProvider time,
+    HistoryStore history)
 {
     private readonly Lazy<BorderCount?> _count = new(() =>
     {
         var favourites = markets.Favourites();
         return MarketCountry.Home(texts.Language, favourites) is { } home
             ? BorderCount.Of(
-                list.GetAll(), ShoppingMarketEndpoints.TripMarkets(list, favourites), favourites, home, PartyOf(trips, list, profiles, groups, time),
+                [.. list.GetAll(), .. TripPutAway.OfRunningTrip(list, history, time.GetUtcNow())], ShoppingMarketEndpoints.TripMarkets(list, favourites), favourites, home, PartyOf(trips, list, profiles, groups, time),
                 areas.Shows(FeatureArea.Budget) ? prices.ByItem() : new Dictionary<string, IReadOnlyList<PaidPrice>>(), audiences.Today(), rates.Franc,
-                list.TripSince(), audiences.LocalDate)
+                list.TripStartedAt(), audiences.LocalDate)
             : null;
     });
 

@@ -1,4 +1,5 @@
 using DAOlicious.Data;
+using DAOlicious.Web.History;
 using DAOlicious.Web.Household;
 using DAOlicious.Web.Planning;
 using DAOlicious.Web.Profiles;
@@ -269,6 +270,78 @@ public sealed class BorderPageTests : IDisposable
         Assert.Equal((100m, "EUR"), (settings.Get().WeeklyBudget, settings.Get().BudgetCurrency));
     }
 
+    [Fact]
+    public async Task WhatWentHomeByItself_StillCountsWhileTheTripRuns()
+    {
+        var client = _factory.CreateClient();
+        var home = _factory.Services.GetRequiredService<HouseholdRegistry>().Home;
+        var today = DateOnly.FromDateTime(DateTime.UtcNow);
+        Assert.True(home.Pantry.Add("Salz", ShoppingDepartments.Other, today));
+        _list.ChooseTrip(German.Id);
+        _ = _list.AddOwn("Olivenöl");
+        _ = _factory.Services.GetRequiredService<ShoppingPriceStore>().Note([("Olivenöl", "900")], German.Name, DateTimeOffset.UtcNow);
+        _list.Toggle(ShoppingList.KeyOf("1.5 kg Hackfleisch"));
+        _list.Toggle(ShoppingList.KeyOf("Olivenöl"));
+
+        Assert.NotNull(TripPutAway.Run(home, DateTimeOffset.UtcNow + TripDone.AllBought, today));
+
+        Assert.Empty(_list.GetAll());
+        var page = System.Net.WebUtility.HtmlDecode(await client.GetStringAsync(Page));
+        Assert.Contains(Row, page, StringComparison.Ordinal);
+        Assert.Contains("1,5 von 1 kg", page, StringComparison.Ordinal);
+        Assert.Matches("(?s)abroad__warn\">.*?</svg>Beim Zoll anmelden", page);
+
+        // Moving on to another shop is the same trip; the day after, the allowance starts anew.
+        _list.ChooseTrip(Swiss.Id);
+        Assert.Equal(2, TripPutAway.OfRunningTrip(_list, home.History, DateTimeOffset.UtcNow).Count);
+        Assert.Empty(TripPutAway.OfRunningTrip(_list, home.History, DateTimeOffset.UtcNow.AddDays(1)));
+
+        _list.ChooseTrip(null);
+        Assert.Empty(TripPutAway.OfRunningTrip(_list, home.History, DateTimeOffset.UtcNow));
+        // A second trip on the same day: the allowances are per day, so the first one still counts.
+        _list.ChooseTrip(German.Id);
+        Assert.Equal(2, TripPutAway.OfRunningTrip(_list, home.History, DateTimeOffset.UtcNow).Count);
+        Assert.Contains("1,5 von 1 kg", System.Net.WebUtility.HtmlDecode(await client.GetStringAsync(Page)), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task WhatWentHomeByItself_CountsOnce_AfterTheUndo()
+    {
+        var home = _factory.Services.GetRequiredService<HouseholdRegistry>().Home;
+        var today = DateOnly.FromDateTime(DateTime.UtcNow);
+        Assert.True(home.Pantry.Add("Salz", ShoppingDepartments.Other, today));
+        _list.ChooseTrip(German.Id);
+        _list.Toggle(ShoppingList.KeyOf("1.5 kg Hackfleisch"));
+        var entry = Assert.IsType<HistoryEntry>(TripPutAway.Run(home, DateTimeOffset.UtcNow + TripDone.AllBought, today));
+        _ = Assert.Single(TripPutAway.OfRunningTrip(_list, home.History, DateTimeOffset.UtcNow));
+
+        using var undo = await _factory.CreateClient().PostFormAsync(ShoppingEndpoints.PagePath, HistoryEndpoints.UndoPath, [new("id", entry.Id)]);
+
+        Assert.Empty(TripPutAway.OfRunningTrip(_list, home.History, DateTimeOffset.UtcNow));
+        Assert.Equal(German.Id, Assert.Single(_list.GetAll()).BoughtAt);
+    }
+
+    [Fact]
+    public async Task ALineAnUndoBringsBack_CountsOnce_OnTheNextTripOfTheDay()
+    {
+        var client = _factory.CreateClient();
+        var home = _factory.Services.GetRequiredService<HouseholdRegistry>().Home;
+        var today = DateOnly.FromDateTime(DateTime.UtcNow);
+        Assert.True(home.Pantry.Add("Salz", ShoppingDepartments.Other, today));
+        _list.ChooseTrip(German.Id);
+        _list.Toggle(ShoppingList.KeyOf("1.5 kg Hackfleisch"));
+        Assert.Contains("1,5 von 1 kg", System.Net.WebUtility.HtmlDecode(await client.GetStringAsync(Page)), StringComparison.Ordinal);
+        var entry = Assert.IsType<HistoryEntry>(TripPutAway.Run(home, DateTimeOffset.UtcNow + TripDone.AllBought, today));
+
+        _list.ChooseTrip(null);
+        _list.ChooseTrip(German.Id);
+        using var undo = await client.PostFormAsync(ShoppingEndpoints.PagePath, HistoryEndpoints.UndoPath, [new("id", entry.Id)]);
+
+        Assert.Equal(German.Id, Assert.Single(_list.GetAll()).BoughtAt);
+        Assert.Empty(TripPutAway.OfRunningTrip(_list, home.History, DateTimeOffset.UtcNow));
+        Assert.Contains("1,5 von 1 kg", System.Net.WebUtility.HtmlDecode(await client.GetStringAsync(Page)), StringComparison.Ordinal);
+    }
+
     private static async Task<string> TextOf(HttpClient client, Uri page) =>
         System.Net.WebUtility.HtmlDecode(await client.GetStringAsync(page));
 
@@ -278,6 +351,7 @@ public sealed class BorderPageTests : IDisposable
         {
             _ = builder.ConfigureAppConfiguration((_, config) =>
                 config.AddInMemoryCollection(new Dictionary<string, string?> { ["Daolicious:DbPath"] = Path.Combine(dir, "recipes.db") }));
+            _ = builder.UseSetting("Daolicious:ProfilesPath", Path.Combine(dir, "profiles.json"));
             _ = builder.ConfigureServices(services =>
             {
                 _ = services.RemoveAll<IRecipeQuery>().AddSingleton<IRecipeQuery>(new FakeRecipeQuery());

@@ -48,6 +48,10 @@
                     }
                 </ul>
             }
+            @if (_kept && _invitations.Count == 0)
+            {
+                <p class="hint">@T["Diary.Kept", Person.Name]</p>
+            }
             @if (_invitations.Count == 0 && _full)
             {
                 <p class="hint" data-testid="invite-full">@T["SignUp.Full.Accounts"]</p>
@@ -63,7 +67,7 @@
                         <button type="submit" class="btn btn--secondary">@T["Access.Invite.Person", Person.Name]</button>
                     </form>
                 }
-                @if (!_meLinked)
+                @if (!_meLinked && !_kept)
                 {
                     @* An account without a person yet can say "that's me" right here. *@
                     <form method="post" data-enhance action="/account/person">
@@ -90,6 +94,9 @@
 
     // Whether your own account belongs to an existing person (a deleted one does not count).
     private bool _meLinked;
+
+    // Their account was removed: the diary waits for them, so only an invitation links the person again.
+    private bool _kept;
     private IReadOnlyList<Invitation> _invitations = [];
 
     // The household's sign-up limit is reached: no button, a quiet hint instead.
@@ -112,6 +119,7 @@
         }
 
         _account = ctx.RequestServices.CurrentAccounts().FirstOrDefault(a => a.ProfileId == Person.Id);
+        _kept = ctx.RequestServices.CurrentKeptPeople().Contains(Person.Id);
         _meLinked = _me.ProfileId is { } mine && ctx.RequestServices.GetRequiredService<ProfileStore>().GetAll().Any(p => p.Id == mine);
         // Everything open for this person: invitations made for them and device links of their account.
         _invitations = [.. Accounts.OpenInvitations().Where(i => HouseholdInvites.BelongsTo(i, _me)

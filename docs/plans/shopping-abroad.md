@@ -51,7 +51,8 @@ same sheet at any time. No new page.
   of the favourite markets with a known country are there.
 - **What counts:** open lines at a market abroad, a line without a market belongs to the current one, and ticked
   lines at the market where they were ticked, as long as that was today: the allowances are per day, so an
-  earlier trip of the same day still counts and one of another day is left out. Meat is meat words or the meat counter without fish and game (the Swiss rule leaves game out). Soup stock is
+  earlier trip of the same day still counts and one of another day is left out. Ticked lines that went home by themselves
+  ([pantry.md](../features/pantry.md), point 3) count the same way while a trip runs. Meat is meat words or the meat counter without fish and game (the Swiss rule leaves game out). Soup stock is
   not counted; whether ready meals count as "meat preparations" is not stated clearly by customs.
   Lines without a weight, or with a number the reading cannot place, are named, never guessed. "Above 10 kg" (a higher duty) is not shown.
 - **Who comes along:** the people of a running [shopping together](../features/shopping-together.md)

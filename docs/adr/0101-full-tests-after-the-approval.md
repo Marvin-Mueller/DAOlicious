@@ -17,7 +17,7 @@ half a minute; the rest of that work rarely told the reviewer anything.
   CodeQL and the app build stay on every push as well: the cloud sessions cannot compile the app,
   so its authors need that answer early.
 - **Once per approved head**, `full-tests.yml` runs all .NET tests, the browser tests and the Docker
-  image on the merge with the current `master`. Turning on auto-merge starts it
+  image on GitHub's test merge with `master` (which can lag behind `master`). Turning on auto-merge starts it
   (`auto_merge_enabled`), which the reviewer does for an approved head anyway.
 - The required checks ".NET" and "Build Docker image" come only from that run. Before it they are
   missing, and GitHub refuses a merge with a missing check. A push makes a new head without them,

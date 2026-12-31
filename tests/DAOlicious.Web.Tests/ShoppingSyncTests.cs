@@ -27,7 +27,7 @@ public sealed class ShoppingSyncStoreTests : IDisposable
 
         _store.SetDone([(key, true), (ShoppingList.KeyOf("Milch"), true)], new Dictionary<string, TimeSpan> { [key] = TimeSpan.FromDays(1) });
 
-        var ticked = _store.GetAll().ToDictionary(e => e.Name, e => e.TickedAt);
+        var ticked = _store.GetAll().ToDictionary(e => e.Name, e => e.DoneAt);
         Assert.Equal(ticked["Milch"]!.Value.AddDays(-1), ticked["Brot"]!.Value, TimeSpan.FromMinutes(1));
     }
 

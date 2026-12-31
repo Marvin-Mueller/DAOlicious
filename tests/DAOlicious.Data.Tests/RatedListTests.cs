@@ -33,6 +33,15 @@ public sealed class RatedListTests
     }
 
     [Fact]
+    public void Read_NamesTheLinesThatWereHardToRead()
+    {
+        var json = Json("", Line, Flag);
+
+        Assert.Empty(RatedList.Read(json)!.Uncertain);
+        Assert.Equal(["2 dl Rahm"], RatedList.Read(json.Replace("\"flags_version\"", "\"uncertain\": [\"2 dl Rahm\"], \"flags_version\"", StringComparison.Ordinal))!.Uncertain);
+    }
+
+    [Fact]
     public void Read_GivesNoAnswer_RatherThanAFalseOne()
     {
         Assert.Null(RatedList.Read(Json("", Line, Flag, RecipeDbSchema.FlagsVersion - 1)));

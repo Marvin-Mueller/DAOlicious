@@ -37,6 +37,9 @@ public sealed partial class ShoppingListStore(string filePath, Lock? gate = null
 
     private long _changes;
 
+    /// <summary>Clock for the time of a tick (<see cref="ShoppingEntry.DoneAt"/>) and of a trip's start.</summary>
+    public TimeProvider Clock { get; init; } = TimeProvider.System;
+
     /// <summary>Path of the JSON file.</summary>
     public string FilePath => _file.FilePath;
 
@@ -79,7 +82,7 @@ public sealed partial class ShoppingListStore(string filePath, Lock? gate = null
             var done = all
                 .Where(e => Replaced(e) && e.Done)
                 .GroupBy(e => ShoppingList.KeyOf(e.Name), StringComparer.Ordinal)
-                .ToDictionary(g => g.Key, g => g.First(), StringComparer.Ordinal);
+                .ToDictionary(line => line.Key, line => (At: line.Max(e => e.DoneAt), Market: line.First().BoughtAt), StringComparer.Ordinal);
             var before = ShoppingList.Bought(all).ToList();
             var putBack = PutBack(all.Where(e => e.RecipeId == recipeId), entries);
             _ = all.RemoveAll(Replaced);
@@ -87,8 +90,8 @@ public sealed partial class ShoppingListStore(string filePath, Lock? gate = null
             {
                 Batch = batch,
                 Done = e.LeftOut is not true && (e.Done || done.ContainsKey(ShoppingList.KeyOf(e.Name))),
-                BoughtAt = e.BoughtAt ?? done.GetValueOrDefault(ShoppingList.KeyOf(e.Name))?.BoughtAt,
-                TickedAt = e.TickedAt ?? done.GetValueOrDefault(ShoppingList.KeyOf(e.Name))?.TickedAt,
+                DoneAt = e.LeftOut is not true ? done.GetValueOrDefault(ShoppingList.KeyOf(e.Name)).At : null,
+                BoughtAt = e.BoughtAt ?? done.GetValueOrDefault(ShoppingList.KeyOf(e.Name)).Market,
             })));
         });
 
@@ -318,21 +321,6 @@ public sealed partial class ShoppingListStore(string filePath, Lock? gate = null
         return there;
     }
 
-    /// <summary>Removes all ticked-off entries.</summary>
-    public void RemoveDone() => _ = TakeDone();
-
-    /// <summary>Removes all ticked-off entries and returns them (to put them away, docs/features/pantry.md).</summary>
-    public IReadOnlyList<ShoppingEntry> TakeDone()
-    {
-        List<ShoppingEntry> taken = [];
-        Change(all =>
-        {
-            taken = [.. all.Where(e => e.Done)];
-            _ = all.RemoveAll(e => e.Done);
-        });
-        return taken;
-    }
-
     /// <summary>Empties the list and ends the trip: the next shop starts without a chosen market.</summary>
     public void Clear()
     {
@@ -434,5 +422,5 @@ public sealed partial class ShoppingListStore(string filePath, Lock? gate = null
 /// <param name="MarketId">OSM id of the current market ("node/123"); empty once the trip ended.</param>
 /// <param name="LastMarketId">The market of the last trip, remembered when it ended.</param>
 /// <param name="Next">The stops after the current one, in order (48b); null in files written before.</param>
-/// <param name="Since">When the trip began.</param>
-public sealed record ShoppingTrip(string MarketId, string? LastMarketId = null, IReadOnlyList<string>? Next = null, DateTimeOffset? Since = null);
+/// <param name="StartedAt">When the trip got its first market; null in files written before this was kept.</param>
+public sealed record ShoppingTrip(string MarketId, string? LastMarketId = null, IReadOnlyList<string>? Next = null, DateTimeOffset? StartedAt = null);

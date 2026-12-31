@@ -112,7 +112,7 @@ public sealed record BorderCount(HomeRules Rules, IReadOnlyList<AllowanceUse> Us
     /// Counts the list, or null when nothing is bought abroad: the trip's current market is at home
     /// (or unknown) and no line waits for a market abroad.
     /// </summary>
-    /// <param name="entries">Everything on the list, ticked or not: what lies in the cart crosses the border too.</param>
+    /// <param name="entries">Everything on the list, ticked or not, and what the running trip already took off it: what lies in the cart crosses the border too.</param>
     /// <param name="trip">The trip's markets, the current one first.</param>
     /// <param name="favourites">The household's markets, for lines with a market of their own.</param>
     /// <param name="home">The household's country.</param>
@@ -145,12 +145,12 @@ public sealed record BorderCount(HomeRules Rules, IReadOnlyList<AllowanceUse> Us
         // are per day, so an earlier trip of the same day still counts, one of another day does not.
         var day = dayOf ?? (at => DateOnly.FromDateTime(at.UtcDateTime));
         var bought = ShoppingList.Bought(entries)
-            .Where(e => !e.Done || (trip.Count > 0 && e.TickedAt is { } at && day(at) == today))
+            .Where(e => !e.Done || (trip.Count > 0 && e.DoneAt is { } at && day(at) == today))
             .Select(e => (Entry: e, Market: known.GetValueOrDefault((e.Done ? e.BoughtAt : e.MarketId) ?? "") ?? (e.Done ? null : current)))
             .Where(e => Abroad(e.Market, home))
             .ToList();
         // At a shop at home the goods of a trip that is over are no news.
-        if (!Abroad(current, home) && bought.TrueForAll(b => b.Entry.Done && b.Entry.TickedAt < since))
+        if (!Abroad(current, home) && bought.TrueForAll(b => b.Entry.Done && b.Entry.DoneAt < since))
         {
             return null;
         }

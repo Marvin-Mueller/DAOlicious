@@ -1,3 +1,4 @@
+using DAOlicious.Data;
 using DAOlicious.Web.History;
 using DAOlicious.Web.Household;
 using DAOlicious.Web.Profiles;
@@ -61,6 +62,7 @@ public static class ShoppingPriceEndpoints
             var currency = (shop is null ? null : Abroad.MarketCountry.Currency(shop)) ?? Currencies.Currency.Known(form["currency"]);
             var at = fromReceipt ? Receipts.ReceiptCheck.At(form["date"], now) : now;
             var noted = 0;
+            var household = ctx.RequestServices.CurrentHousehold();
             IReadOnlyList<BoughtItem> bought = [];
             void Save()
             {
@@ -68,7 +70,12 @@ public static class ShoppingPriceEndpoints
                 // Without a date that can be right, the receipt says nothing about when it was bought.
                 if (fromReceipt && Receipts.ReceiptCheck.Day(form["date"], audiences.Today()) is { } day)
                 {
-                    bought = list.NoteBought(typed.Where(t => PaidPrice.TryParse(t.Item2, out _)).Select(t => t.Item1), day);
+                    var paid = typed.Where(t => PaidPrice.TryParse(t.Item2, out _)).Select(t => t.Item1).ToList();
+                    bought = list.NoteBought(paid, day);
+                    if (now - at < TripPutAway.ReceiptDays)
+                    {
+                        TripPutAway.TickForgotten(household, paid, now);
+                    }
                 }
 
                 _ = aliases.Remember(learned, now);
@@ -80,8 +87,7 @@ public static class ShoppingPriceEndpoints
 
             if (fromReceipt)
             {
-                _ = ctx.RequestServices.CurrentHousehold().Record(
-                    HistorySource.Receipt, now, Save, Accounts.SignedIn.Account(ctx)?.Name, market, bought: () => bought);
+                _ = household.Record(HistorySource.Receipt, now, Save, Accounts.SignedIn.Account(ctx)?.Name, market, bought: () => bought);
             }
             else
             {

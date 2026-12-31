@@ -34,10 +34,13 @@ links and shopping words.
 6. **No trace.** `no-store`, `noindex`, `no-referrer`, no view log.
 7. **Household members only.** A guest of a meal answered for this household alone and is never on a
    link.
-8. **The host can type, nothing is kept.** The page checks a food, a dish or an ingredient list. A
-   list is rated by our own rules in a local process, never by a paid service, at most 100 per
-   link and 60 lines each. It never becomes a recipe and is deleted after about two hours (at the
-   next check or start).
+8. **The host can have a plan checked, nothing is kept unasked.** The page checks a food, a dish, an
+   ingredient list, a recipe, a link or a photo. A list is rated by our own rules in a local process, at
+   most 100 per link and 60 lines each. Reading a photo, a whole recipe or a link may use a paid
+   service, so it has a limit of its own: 20 per link, 40 a day per household. All of it is deleted after
+   about two hours (at the next check or start), photos right after reading.
+9. **A recipe reaches the household only by the host's tap** on "Share the recipe with them", after the
+   answer. What was read from a photo or text arrives as a draft to check.
 
 The person who makes the link reads in the sheet what it shows and to whom.
 

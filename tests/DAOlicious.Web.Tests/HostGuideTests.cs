@@ -507,7 +507,7 @@ public sealed partial class HostGuideTests : IDisposable
     [GeneratedRegex("<h1.*?</h1>", RegexOptions.Singleline)]
     private static partial Regex Heading();
 
-    private sealed class HostFactory(string dir, FakeRecipeQuery recipes, string password = Secret, FakeRecipeImporter? importer = null) : WebApplicationFactory<Program>
+    private sealed class HostFactory(string dir, FakeRecipeQuery recipes, string password = Secret, FakeRecipeImporter? importer = null, bool reading = false) : WebApplicationFactory<Program>
     {
         protected override void ConfigureWebHost(IWebHostBuilder builder) =>
             builder
@@ -517,6 +517,8 @@ public sealed partial class HostGuideTests : IDisposable
                 {
                     _ = services.RemoveAll<IRecipeQuery>();
                     _ = services.AddSingleton<IRecipeQuery>(recipes);
+                    _ = services.RemoveAll<DraftReading>();
+                    _ = services.AddSingleton(new DraftReading(reading));
                     if (importer is not null)
                     {
                         _ = services.RemoveAll<IRecipeImporter>();

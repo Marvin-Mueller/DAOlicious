@@ -263,7 +263,7 @@ public sealed class BorderCountTests : IDisposable
     [Fact]
     public void ATickedLine_CrossesTheBorder_FromWhereItWasTicked()
     {
-        var meat = Line("Hackfleisch", 1500, "g") with { Done = true, BoughtAt = "de", TickedAt = Now };
+        var meat = Line("Hackfleisch", 1500, "g") with { Done = true, BoughtAt = "de", DoneAt = Now };
 
         Assert.Equal(1.5m, Use(BorderCount.Of([meat], [Swiss, German], [German, Swiss], "CH", Party(), NoPrices, Today), "meat").Amount);
         Assert.Equal(0m, Use(Count([meat with { BoughtAt = "ch" }]), "meat").Amount);
@@ -309,7 +309,7 @@ public sealed class BorderCountTests : IDisposable
     }
 
     private static BorderCount? CountOf(ShoppingListStore list, Market at, DateOnly? day = null) =>
-        BorderCount.Of(list.GetAll(), [at], [German, Swiss], "CH", Party(), NoPrices, day ?? Today, since: list.TripSince());
+        BorderCount.Of(list.GetAll(), [at], [German, Swiss], "CH", Party(), NoPrices, day ?? Today, since: list.TripStartedAt());
 
     private sealed class TestClock : TimeProvider
     {
@@ -356,7 +356,7 @@ public sealed class BorderCountTests : IDisposable
         ShoppingEntry[] list =
         [
             Line("Rinderhackfleisch", 800, "g"), Line("1 kg Pouletbrust"), Line("Bratwurst", 4, null),
-            Line("Schinken", 300, "g", market: "ch"), Line("Olivenöl", 1, "l") with { Done = true, BoughtAt = "de", TickedAt = Now },
+            Line("Schinken", 300, "g", market: "ch"), Line("Olivenöl", 1, "l") with { Done = true, BoughtAt = "de", DoneAt = Now },
         ];
 
         var meat = Use(Count(list), "meat");

@@ -13,7 +13,7 @@ namespace DAOlicious.Web.Tests;
 public sealed class TasteSplitPageTests : IDisposable
 {
     private const string Said = "Die Portion für Lena abnehmen, bevor Oliven dazukommt.";
-    private const string Written = "Kokosmilch nur leicht erwärmen.";
+    private const string Written = "nur leicht erwärmen.";
 
     private readonly TestDataDir _dir = new("dao-taste-");
     private readonly FakeRecipeQuery _query = new();
@@ -33,7 +33,7 @@ public sealed class TasteSplitPageTests : IDisposable
         [
             new(StoredVariant.OriginalBase, "0=Kokosmilch", Verdict.Green,
                 [new(new("150 g Kokosmilch", "kokosmilch", 150, "g", "Supporting"), 0)],
-                [], [Written, "Oliven einrühren."], [], null, null, null, null, false, "hash", "2026-12-08T10:00:00Z"),
+                [], ["Kokosmilch " + Written, "Oliven einrühren."], [], null, null, null, null, false, "hash", "2026-12-08T10:00:00Z"),
         ];
         _factory = new ProfileTestFactory(_query, store);
     }
