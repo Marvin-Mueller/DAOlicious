@@ -43,7 +43,7 @@ public static class TripPutAway
     }
 
     /// <summary>What an entry took off the list to have it at home; what a recipe leaves out was never bought.</summary>
-    public static IEnumerable<ShoppingEntry> Lines(HistoryEntry entry) => ShoppingList.Bought(ShoppingListStore.TakenBy(entry));
+    internal static IEnumerable<ShoppingEntry> Lines(HistoryEntry entry) => ShoppingList.Bought(ShoppingListStore.TakenBy(entry));
 
     /// <summary>What went home by itself a short while ago, to say so on the shopping page.</summary>
     public static HistoryEntry? Latest(HouseholdStores household, DateTimeOffset now)
