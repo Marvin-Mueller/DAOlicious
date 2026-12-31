@@ -71,7 +71,7 @@ public sealed partial class DraftStore
         ArgumentNullException.ThrowIfNull(menu);
         var path = MenuFileOf(id) ?? throw new ArgumentException("Invalid draft id.", nameof(id));
         File.WriteAllText(path, JsonSerializer.Serialize(menu with { Version = MenuDraft.CurrentVersion }, MenuJson));
-        Touch(id);
+        _ = Touch(id);
     }
 
     /// <summary>The rated dishes (<c>dishes.json</c>) as written by the ingest, or null before rating.</summary>

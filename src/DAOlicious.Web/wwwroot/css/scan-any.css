@@ -68,7 +68,7 @@ body:has(.allergy-card--full) .scan-btn { display: none; }
     inset: var(--space-3) auto auto var(--space-3);
     max-width: calc(100% - var(--tap-min) - 3 * var(--space-3));
     padding: var(--space-1) var(--space-3);
-    border-radius: var(--radius-pill);
+    border-radius: var(--radius-card);
     background: color-mix(in srgb, var(--color-media) 60%, transparent);
 }
 .scan-view__shutter {
@@ -97,12 +97,48 @@ body:has(.allergy-card--full) .scan-btn { display: none; }
 .scan-any__ways .btn { padding-inline: var(--space-3); }
 .scan-any__files { display: grid; margin: 0; }
 .scan-any__text { min-height: 3rem; padding-block: calc((3rem - 1lh) / 2 - 1px); field-sizing: content; max-height: 10rem; resize: none; }
+/* Typing is for when the other ways fail: without a camera the field is there at once, and a code the
+   camera cannot read brings the button to it along with the hint in the picture. */
+.scan-any__entry:has(.scan-view:not([data-state="live"])) .import-words.scan-any__words { display: grid; }
+/* Its place is kept until the camera has answered, so nothing below moves. */
+@media (scripting: enabled) {
+    .scan-any__entry:has(.scan-view:is([data-state="waiting"], [data-state="idle"])) .scan-any__words:not(.is-open, :focus-within, :has(textarea:not(:placeholder-shown))) { visibility: hidden; }
+}
+.scan-any__type { justify-self: center; transition: opacity var(--dur) var(--ease); }
+/* Beside a running camera its place is kept until the hint comes, so nothing below moves under a finger. */
+.scan-any__entry[data-scan-any=""]:not(:has([data-scan-hint]:not(:empty))) .scan-any__type:not(:focus-visible) { opacity: 0; pointer-events: none; }
+.scan-any__entry:not([data-scan-any=""]:has(.scan-view[data-state="live"])) .scan-any__type:not(:focus-visible) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    min-height: 0;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+}
+/* Nothing left to open. */
+.scan-any__entry:has(.import-words.is-open, .import-words:focus-within) .scan-any__type,
+.scan-any__entry[data-scan-any=""]:has(.scan-view:not([data-state="live"], [data-state="waiting"], [data-state="idle"])) .scan-any__type { display: none; }
 /* The button comes once there is something to send. */
 .scan-form:has(.scan-any__text:placeholder-shown) .btn { display: none; }
 .scan-any__choice { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
 .scan-any__choice > * { margin: 0; }
 .scan-any__choice .add-ways__tiles { grid-template-columns: repeat(auto-fit, minmax(min(6.5rem, 100%), 1fr)); }
 .scan-origin { margin: 0 0 var(--space-4); font: var(--type-subhead); }
+.scan-origin .btn { justify-self: start; padding-inline: 0; font: inherit; color: var(--color-accent); }
+.scan-any__kinds { text-align: center; text-wrap: balance; }
+
+/* A scanned or pasted shopping list before it goes on ours. */
+.list-check { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
+.list-check__rows { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.list-check__row { display: grid; grid-template-columns: var(--tap-min) minmax(0, 1fr); align-items: center; }
+.list-check__take { position: relative; display: flex; align-items: center; min-height: var(--tap-min); cursor: pointer; }
+.list-check__take .shop-item__check { margin: 0; }
+.list-check__take :checked + .shop-item__check { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-on-accent); }
+.list-check__take :checked + .shop-item__check .icon { clip-path: none; visibility: visible; }
+.list-check__take :focus-visible + .shop-item__check { outline: 3px solid var(--color-focus); outline-offset: 2px; }
+.list-check__there { grid-column: 2; margin: var(--space-1) 0 0; }
+.list-check__row:not(:has(:checked)) .input { color: var(--color-text-2); }
 
 /* What was pasted, before it is added (js/pages/paste-preview.js). */
 .paste-preview { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
