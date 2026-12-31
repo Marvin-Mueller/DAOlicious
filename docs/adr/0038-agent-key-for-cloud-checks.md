@@ -41,7 +41,9 @@ even read-only, until they have a demo household of their own.
    part 1). After every start the app rebuilds `households/agent-demo/` in the data folder:
    the demo recipes in a recipe DB of its own (`ingest/seed_demo.py`, the same seed as E2E and
    the README screenshots) and two made-up people, Alex and Sam, in the household group
-   (`AgentDemoHousehold`, production only, about 20 s after the start). While it is ready, the
+   (`AgentDemoHousehold`, production only, about 20 s after the start). The recipes are rated once while
+   the image is built and only copied after a start (`Daolicious:AgentDemo:ReadyMade`): rating them each time
+   took a core for seconds and 50 MB more memory just as the first people came. While it is ready, the
    agent's requests resolve to that household (`HouseholdRegistry.For`) and the key opens the
    app's pages and forms in the areas listed in `AgentAccessMiddleware.IsOpenToAgent`
    (recipes, plan, shopping list, people and groups, diary, eating out, help, news), reading

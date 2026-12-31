@@ -65,6 +65,9 @@ COPY data/sighi-*.json data/nutrition-*.json data/
 # The parser asks these which words are foods (known_foods.py).
 COPY src/DAOlicious.Knowledge/data/ src/DAOlicious.Knowledge/data/
 COPY --from=build /out/ /app/
+# The demo household's recipes, rated once here instead of after every start, when the first
+# people already use the app and memory is short (ADR 0038).
+RUN ingest/.venv/bin/python ingest/seed_demo.py --db /app/demo-household/recipes.db
 COPY deploy/entrypoint.sh /entrypoint.sh
 COPY deploy/restore-data.sh deploy/watchdog.sh /app/
 RUN chmod +x /entrypoint.sh /app/restore-data.sh /app/watchdog.sh
@@ -76,6 +79,7 @@ ENV DOTNET_GCgen0size=0x800000 \
     ASPNETCORE_URLS=http://+:8080 \
     ASPNETCORE_ENVIRONMENT=Production \
     Daolicious__DbPath=/data/recipes.db \
+    Daolicious__AgentDemo__ReadyMade=/app/demo-household \
     Daolicious__DataProtectionKeysPath=/data/keys
 
 EXPOSE 8080
