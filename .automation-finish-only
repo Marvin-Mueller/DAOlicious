@@ -1,0 +1,2 @@
+Ends once PR 1246 is merged and fewer than about 60 CI jobs wait for a runner.
+Then delete this file. Do not replace it with .automation-paused, even when no auto PR is open.
