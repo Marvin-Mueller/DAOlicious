@@ -13,6 +13,10 @@
                 {
                     <button type="button" class="scan-view__shutter" data-scan-shutter aria-label="@T["Recognise.Shutter"]"><Icon Name="check" /></button>
                 }
+                @if (!Recipe)
+                {
+                    <HistoryLast />
+                }
             </ScanCamera>
             @if (!Recipe)
             {

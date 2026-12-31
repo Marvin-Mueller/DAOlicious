@@ -140,7 +140,9 @@ ready, local checks green and `master` merged in, take it out of draft (reviewer
 `docs/automation/developer.md`, section 6, step 1 (budget check, ledger entry, then the scheduled
 task "DAOlicious review agent"). The review stays independent: fire without text, never review
 your own PR. On `fire=no` or if firing is refused, leave it at the labels; the next review run
-takes it. Do not wait for CI before handing over, and push nothing while `auto:in-progress` is
+takes it. Every push runs only the short checks; the web tests, browser tests and
+Docker image run once, after the approval (ADR 0101), so run the ones your change touches locally.
+Do not wait for CI before handing over, and push nothing while `auto:in-progress` is
 set. A verdict comment may not wake the thread: schedule a check after about 45 minutes.
 
 ## Current state

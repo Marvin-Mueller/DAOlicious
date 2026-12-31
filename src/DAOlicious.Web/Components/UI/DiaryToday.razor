@@ -1,0 +1,76 @@
+@using System.Globalization
+@using DAOlicious.Data
+@using DAOlicious.Web.Diary
+
+@* "How are you today?" with its two answers and the sheet for complaints, on the start page and on
+   top of the diary. Plain form posts; both lead back to the page they were sent from. *@
+<DiaryTodayCard Name="@Person.Name" Mood="Mood">
+    <GoodForm Context="button">
+        <form method="post" action="/diary/no-symptoms" data-enhance class="segmented__item-form">
+            <AntiforgeryToken />
+            <input type="hidden" name="personId" value="@Person.Id" />
+            @From
+            <input type="hidden" name="day" value="@Today.ToString(DiaryEndpoints.DayFormat, CultureInfo.InvariantCulture)" />
+            @button
+        </form>
+    </GoodForm>
+</DiaryTodayCard>
+
+<form id="diary-complaint" popover class="sheet" method="post" action="/diary/symptoms" data-enhance aria-labelledby="diary-complaint-title">
+    <AntiforgeryToken />
+    <input type="hidden" name="personId" value="@Person.Id" />
+    @From
+    <div class="sheet__head">
+        <h2 id="diary-complaint-title" class="sheet__title">@T["Diary.Complaint.Title"]</h2>
+        <button type="button" class="btn btn--quiet" popovertarget="diary-complaint" popovertargetaction="hide">@T["Common.Cancel"]</button>
+    </div>
+    <DiaryComplaintFields />
+    @* Time of the entry; "now" by default, never in the future. *@
+    <div class="field">
+        <label for="diary-complaint-at" class="field__label">@T["Diary.When"]</label>
+        <input id="diary-complaint-at" name="at" type="datetime-local" class="input" value="@Now.Field" max="@Now.Field" data-now="@Now.Ms" />
+    </div>
+    @* Off unless a chip changed; then only the changed chips go (js/day-chips.js), so a complaint for another day keeps that day's other marks. *@
+    <input type="hidden" name="@DiaryDayEndpoints.ShownField" value="1" disabled data-sent-on-change />
+    @* Rarely needed, so folded; open when today already carries a mark, so it never hides. *@
+    <details class="fold diary__fold" open="@(Marks != DayFactors.None)">
+        <summary class="fold__summary"><span>@T["Diary.Day.Ask"]</span><Icon Name="chevron-down" Class="fold__chevron" /></summary>
+        <DiaryDayChips Marks="Marks" Legend="@T["Diary.Day.Ask"]" LegendClass="visually-hidden" />
+    </details>
+    <details class="fold diary__fold">
+        <summary class="fold__summary"><span>@T["Diary.Note"]</span><Icon Name="chevron-down" Class="fold__chevron" /></summary>
+        <input id="diary-complaint-note" name="note" class="input" maxlength="@DiaryEntry.MaxTextLength" autocomplete="off"
+               aria-label="@T["Diary.Note"]" placeholder="@T["Diary.Note.Placeholder"]" />
+    </details>
+    <div class="sheet__actions">
+        <button data-day-bound type="submit" class="btn btn--primary btn--block">@T["Diary.Save"]</button>
+    </div>
+</form>
+
+@code {
+    /// <summary>Whose day it is.</summary>
+    [Parameter, EditorRequired] public PersonProfile Person { get; set; } = null!;
+
+    /// <summary>What today's entries already say.</summary>
+    [Parameter] public DiaryMood Mood { get; set; }
+
+    /// <summary>Today's marks ("What else was there").</summary>
+    [Parameter] public DayFactors Marks { get; set; }
+
+    /// <summary>The household's local day.</summary>
+    [Parameter, EditorRequired] public DateOnly Today { get; set; }
+
+    /// <summary>The household's local time as a form field and as a timestamp.</summary>
+    [Parameter, EditorRequired] public (string Field, long Ms) Now { get; set; }
+
+    /// <summary>On the start page: the answer comes back there instead of opening the diary.</summary>
+    [Parameter] public bool OnStart { get; set; }
+
+    private RenderFragment From => __builder =>
+    {
+        if (OnStart)
+        {
+            <input type="hidden" name="@DiaryEndpoints.FromField" value="@DiaryEndpoints.FromStart" />
+        }
+    };
+}

@@ -3,8 +3,10 @@ using System.Net.Http.Headers;
 using System.Text.RegularExpressions;
 using DAOlicious.Data;
 using DAOlicious.Domain;
+using DAOlicious.Web.History;
 using DAOlicious.Web.Household;
 using DAOlicious.Web.Import;
+using DAOlicious.Web.Recipes;
 using DAOlicious.Web.Shopping;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
@@ -127,7 +129,7 @@ public sealed partial class ScanTests : IDisposable
     public async Task Text_LeadsToTheFeatureThatKnowsIt()
     {
         Assert.StartsWith("/shopping?scan=2000000000015", await SendTextAsync("2000000000015"), StringComparison.Ordinal);
-        Assert.Equal("/?q=Petersilie", await SendTextAsync("Petersilie"));
+        Assert.Equal("/recipes?q=Petersilie", await SendTextAsync("Petersilie"));
         Assert.Equal("/scan?problem=number", await SendTextAsync("2000000000016"));
         Assert.Equal("/scan?problem=empty", await SendTextAsync("  "));
         Assert.Equal("/scan?problem=link", await SendTextAsync("http://localhost/rezept"));
@@ -238,6 +240,9 @@ public sealed partial class ScanTests : IDisposable
         }
 
         Assert.Equal(["Eier", "Hafermilch", "Mehl"], list.GetAll().Select(e => e.Name));
+        var entry = Assert.Single(_app.Services.GetRequiredService<HouseholdRegistry>().Home.History.Recent(DateTimeOffset.UtcNow));
+        _ = await _client.PostFormAsync(HistoryEndpoints.PagePath, HistoryEndpoints.UndoPath, [new(HistoryEndpoints.IdField, entry.Id)]);
+        Assert.Equal(["Eier"], list.GetAll().Select(e => e.Name));
         var asRecipe = await _client.PostFormAsync(ScanEndpoints.Path, ScanEndpoints.Path, [new("text", pasted), new("as", "Recipe")]);
         Assert.StartsWith("/import/status/", asRecipe.Headers.Location?.OriginalString, StringComparison.Ordinal);
     }
@@ -332,8 +337,8 @@ public sealed partial class ScanTests : IDisposable
         Recognises("""{"v":1,"kind":"food","sure":true,"foods":[{"de":"Petersilie","text":"Petersilie"},{"de":"Koriander","text":"Koriander"}]}""");
         var page = await PageAsync(await ScannedAsync());
 
-        Assert.Contains("/?q=Petersilie", page, StringComparison.Ordinal);
-        Assert.Contains("/?q=Koriander", page, StringComparison.Ordinal);
+        Assert.Contains("/recipes?q=Petersilie", page, StringComparison.Ordinal);
+        Assert.Contains("/recipes?q=Koriander", page, StringComparison.Ordinal);
         Assert.DoesNotContain("class=\"verdict", page, StringComparison.Ordinal);
     }
 
