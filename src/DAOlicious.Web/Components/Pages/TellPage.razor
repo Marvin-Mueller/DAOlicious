@@ -38,7 +38,7 @@
                 <AntiforgeryToken />
                 <input type="hidden" name="recording" value="0" data-tell-recording />
                 <div class="field">
-                    <label for="tell-text" class="field__label">@T["Tell.Text"]</label>
+                    <label for="tell-text" class="visually-hidden">@T["Tell.Text"]</label>
                     <textarea id="tell-text" name="text" rows="6" required maxlength="@DraftEndpoints.MaxTextChars" class="input input--area"
                               placeholder="@T["Tell.Text.Hint"]" data-tell-text></textarea>
                 </div>

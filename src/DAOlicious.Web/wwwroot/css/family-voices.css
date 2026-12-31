@@ -77,6 +77,11 @@ form:has(.recorder:is([data-state="recording"], [data-state="paused"])) .recorde
 .tell__words textarea { field-sizing: content; min-height: 9rem; max-height: 60dvh; }
 .tell__progress .btn { justify-self: center; }
 .tell:has(.recorder:is([data-state="idle"], [data-state="recording"], [data-state="paused"])) .tell__words { display: none; }
+/* "Fertig": the recording and what follows from it rise in where the microphone was. */
+.tell .recorder__result, .tell__words { transition: transform var(--dur-slow) var(--ease-enter), opacity var(--dur-slow) var(--ease-enter); }
+@starting-style {
+    .tell .recorder__result, .tell:has(.recorder[data-state="done"]) .tell__words { opacity: 0; transform: translateY(var(--space-4)); }
+}
 
 @media print {
     .voices { display: none; }
