@@ -35,7 +35,7 @@ class FakeScorer:
             ]
             for h in recipe["homemade"]:
                 flags += [{**f, "via": h["recipe_id"]} for f in h["flags"]]
-            out.append({"flags": flags, "flags_version": 11, "verdict": 1 if flags else 0})
+            out.append({"flags": flags, "flags_version": 12, "verdict": 1 if flags else 0})
         return out
 
 
@@ -377,6 +377,21 @@ def test_own_version_is_rated_with_the_links_and_back(db):
 
     homemade.unlink(db, "home", "Gemüsebouillon", score_many=FakeScorer())
     assert _own_flags(db, "soup") == (bought, 1)
+
+
+def test_the_title_of_an_own_version_names_no_food(db):
+    conn = connect(db)
+    conn.execute("UPDATE recipes SET title = 'Erdnuss-Suppe' WHERE id = 'soup'")
+    conn.commit()
+    conn.close()
+    _keep_own(db, "soup", "Gemüsebouillon", "Lauch")
+    scorer = FakeScorer()
+
+    homemade.link(db, "home", "Gemüsebouillon", "stock", linked_at=NOW, score_many=scorer)
+
+    recipe, own = ([m["called"] for m in given["mentions"]] for given in scorer.inputs)
+    assert "Erdnuss" in recipe
+    assert own == []
 
 
 def test_own_version_saved_again_is_rated_with_the_links(db):

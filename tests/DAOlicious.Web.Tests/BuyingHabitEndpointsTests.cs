@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Net;
 using DAOlicious.Data;
 using DAOlicious.Web.History;
 using DAOlicious.Web.Shopping;
@@ -33,6 +34,78 @@ public sealed partial class ShoppingEndpointsTests
         _ = await UndoAsync(Newest.Id, HistoryEndpoints.RedoPath);
         Assert.Equal(new Purchase(day, Own: true), Assert.Single(Assert.Single(_habits.All()).Bought));
     }
+
+    [Fact]
+    public async Task ReceiptUndone_IsNoPurchaseToLearnTheProductFrom()
+    {
+        await SaveMilkReceiptAsync(9);
+        await SaveMilkReceiptAsync(6);
+        Assert.True(ShoppingProductStore.For(Home.Products.All(), "Milch")?.Learned);
+
+        _ = await UndoAsync(Newest.Id);
+        Assert.Empty(Home.Products.All());
+
+        // The first receipt still counts, the one taken back does not.
+        await SaveMilkReceiptAsync(3);
+        Assert.True(ShoppingProductStore.For(Home.Products.All(), "Milch")?.Learned);
+        _ = await UndoAsync(Newest.Id);
+        _ = await UndoAsync(Home.History.Recent(DateTimeOffset.UtcNow).Single(e => !e.IsUndone).Id);
+        await SaveMilkReceiptAsync(2);
+        Assert.Empty(Home.Products.All());
+    }
+
+    [Fact]
+    public async Task ReceiptUndone_CanBePutBack_AlthoughTheAppLearnedMoreSince()
+    {
+        await SaveMilkReceiptAsync(5);
+        var receipt = Newest.Id;
+        _ = await UndoAsync(receipt);
+        LearnMilkAgain();
+
+        Assert.DoesNotContain("Bleibt:", await HistoryAsync(), StringComparison.Ordinal);
+        _ = await UndoAsync(receipt, HistoryEndpoints.RedoPath);
+        _ = Assert.Single(Home.Prices.All());
+    }
+
+    [Fact]
+    public async Task ReceiptUndone_NamesNothingAsKept_ThatNobodySees()
+    {
+        await SaveMilkReceiptAsync(5);
+        LearnMilkAgain();
+        _ = await UndoAsync(Newest.Id);
+
+        Assert.Empty(Home.Prices.All());
+        Assert.DoesNotContain("Bleibt:", await HistoryAsync(), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task ReceiptWhosePriceChangedSince_OffersNoUndo_ForWhatNobodySees()
+    {
+        await SaveMilkReceiptAsync(5);
+        var receipt = Newest.Id;
+        _ = await PostAsync(ShoppingEndpoints.PagePath, ShoppingPriceEndpoints.Path, new() { ["name"] = "Milch", ["price"] = "1.95" });
+
+        Assert.Contains("Seither ge\u00e4ndert", await HistoryAsync(), StringComparison.Ordinal);
+        _ = await UndoAsync(receipt);
+        Assert.False(Home.History.Recent(DateTimeOffset.UtcNow).Single(e => e.Id == receipt).IsUndone);
+    }
+
+    private async Task<string> HistoryAsync() =>
+        WebUtility.HtmlDecode(await _client.GetStringAsync(new Uri("/history", UriKind.Relative)));
+
+    /// <summary>What a scanned tick teaches: the learned row is another one than the receipt left.</summary>
+    private void LearnMilkAgain() =>
+        _ = Home.Bought.Note("Milch", "Bergmilch", market: null, DateOnly.FromDateTime(DateTime.UtcNow), DateTimeOffset.UtcNow);
+
+    private async Task SaveMilkReceiptAsync(int daysAgo) =>
+        _ = await PostAsync(ShoppingEndpoints.PagePath, ShoppingPriceEndpoints.Path, new()
+        {
+            [ReceiptCheck.Marker] = "1",
+            ["date"] = DateOnly.FromDateTime(DateTime.UtcNow).AddDays(-daysAgo).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
+            ["name"] = "Milch",
+            ["price"] = "1.65",
+            ["line"] = "Vollmilch UHT 1l",
+        });
 
     [Fact]
     public async Task ReceiptUndone_AfterTheItemWasBoughtAgain_TakesOnlyItsOwnDay()

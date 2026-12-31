@@ -233,8 +233,8 @@ public partial class RecipeDetail
         ShowAdaptedFor(version) ? LeftOutLines.NamesOf(SplitLines.WithoutPicked(ShownRecipeFor(version), _audience.People, _audience.Guests)) : [];
 
     /// <summary>The lines the shown list goes without, for the share text; none for the original.</summary>
-    private HashSet<int> ShownLeftOutLinesFor(string? version) =>
-        ShowAdaptedFor(version) ? LeftOutLines.IndexesOf(SplitLines.WithoutPicked(ShownRecipeFor(version), _audience.People, _audience.Guests)) : [];
+    private HashSet<int>? ShownLeftOutLinesFor(string? version) =>
+        ShowAdaptedFor(version) ? LeftOutLines.IndexesOf(SplitLines.WithoutPicked(ShownRecipeFor(version), _audience.People, _audience.Guests)) : null;
 
     private void LoadWritten()
     {

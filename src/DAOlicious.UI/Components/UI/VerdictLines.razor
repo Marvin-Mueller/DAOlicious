@@ -3,7 +3,8 @@
 @* The verdict card's text: one sentence for a party of one, one line per person it is not
    "Passt" for when several eat along (redesign: "Sam: Passt mit kleinen Anpassungen bei Rahm.").
    When the flags can't be matched to the lines, no line carries its chip: the names in the
-   sentence then open the sheets instead, so every reason stays reachable. *@
+   sentence then open the sheets instead, so every reason stays reachable. Foods only the steps or
+   the title name have their openers above the ingredient list. *@
 @if (People.Count > 1 && People.Any(p => p.Verdict != DAOlicious.Domain.Verdict.Green))
 {
     @foreach (var person in People.Where(p => p.Verdict != DAOlicious.Domain.Verdict.Green))
@@ -54,5 +55,5 @@ else
     private IReadOnlyList<FlaggedIngredientDto>? _sheets;
 
     protected override void OnParametersSet() =>
-        _sheets = IngredientMarks.Match(Ingredients, Flags).Any(m => m is not null) ? null : Flags;
+        _sheets = IngredientMarks.Match(Ingredients, Flags).Any(m => m is not null) || Flags.All(f => f.NamedIn is not null) ? null : Flags;
 }

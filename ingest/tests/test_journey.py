@@ -19,7 +19,7 @@ MAP = Path(__file__).resolve().parents[2] / "src" / "DAOlicious.Web" / "Journey"
 
 def _score(recipes: list[dict[str, Any]]) -> list[dict[str, Any]]:
     return [
-        {**r, "verdict": 0, "has_unfixable_core": False, "flags": [], "flags_version": 11}
+        {**r, "verdict": 0, "has_unfixable_core": False, "flags": [], "flags_version": 12}
         for r in recipes
     ]
 

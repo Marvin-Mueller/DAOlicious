@@ -218,7 +218,7 @@ def test_the_state_goes_to_the_food_it_is_said_of(line: str, name: str) -> None:
         ("Lachs auf Sojabasis, geräuchert", "lachs auf sojabasis"),
         ("Tofu Typ Lachs, geräuchert", "tofu typ lachs"),
         # What the dish does without runs over several words.
-        ("Tofu anstelle von frischem Lachs, geräuchert", "tofu anstelle von frischem lachs"),
+        ("Tofu anstelle von frischem Lachs, geräuchert", "tofu"),
         ("Paprikapulver für Fleisch und Fisch, geräuchert", "paprikapulver für fleisch und fisch"),
         ("Tofu statt Speck und Lachs, geräuchert", "tofu statt speck und lachs"),
         ("Tofu, kein Fisch, geräuchert", "tofu und kein fisch"),

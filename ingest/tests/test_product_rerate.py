@@ -39,7 +39,7 @@ class _Rules:
             {
                 "flags": [{"display_name": self.name, "suggested_substitution": "x"}],
                 "unknown_ingredients": [],
-                "flags_version": 11,
+                "flags_version": 12,
             }
             for _ in recipes
         ]
@@ -263,7 +263,7 @@ def test_traces_from_before_rye_stay_open(
     _rerate(db, _Rules("new"))
 
     assert _row(db)["traces_json"] == expected
-    assert _row(db)["flags_version"] == 11
+    assert _row(db)["flags_version"] == 12
 
 
 def test_label_photos_are_rated_again_per_household(db: str, tmp_path: Path) -> None:
