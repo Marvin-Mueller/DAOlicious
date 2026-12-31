@@ -242,8 +242,10 @@ else
             _ownPhotos = version.Instructions.Count == _recipe!.Instructions.Count;
             _recipe = version;
             _adapted = null;
-            _leftOut = [];
-            _leftOutLines = new HashSet<int>();
+            // Only its substitutes are worked in: what is left out still stands in its lines and steps.
+            var shown = SplitLines.WithoutPicked(version, audience.People, audience.Guests);
+            _leftOut = LeftOutLines.NamesOf(shown);
+            _leftOutLines = LeftOutLines.IndexesOf(shown);
         }
         _cooking = audience.People;
         _settings = audience.Settings;

@@ -1,4 +1,5 @@
 @* Design catalogue: the ingredient list and the fact labels next to it. *@
+@using DAOlicious.Data
 <section class="section" aria-labelledby="ds-tags">
     <h2 id="ds-tags" class="section__title">Zutatenliste</h2>
     <ul class="list ingredients">
@@ -13,6 +14,9 @@
         <li class="ingredients__item"><CheckLine><AmountLine Text="1 Packung Blätterteig" /></CheckLine></li>
         <li class="ingredients__item"><CheckLine><AmountLine Text="Salz und Pfeffer" /></CheckLine></li>
     </ul>
+    @* What the adapted list goes without (LeftOutFold), closed and open. *@
+    <LeftOutFold Foods="SampleLeftOut" Reasons="[]" />
+    <LeftOutFold Foods="SampleLeftOut" Reasons="[]" Open="true" />
     @* "In season" (ADR 0039) as meta item: a muted leaf, never green. *@
     <p class="recipe__facts"><span class="row__season"><Icon Name="leaf" />Saison</span></p>
     @* Fact labels (direction D, fact boxes only): nutrition per serving (ADR 0031), the "Warum?" rows per person and what the recipe contains. *@
@@ -21,6 +25,8 @@
 </section>
 
 @code {
+    private static readonly LeftOutReason[] SampleLeftOut = [.. new[] { "Senf", "Pfeffer" }.Select(n => new LeftOutReason(new(n, "garnish", "Avoid", [], false, "None", null), n))];
+
     private static readonly RecipePeopleRows.Person[] SamplePeople = [new("Robin", Verdict.Yellow, false, [("Rahm", -1), ("Joghurt", -1)]), new("Luca", Verdict.Green, false, [])];
 
     private static readonly NutritionPerServing SampleNutrition =

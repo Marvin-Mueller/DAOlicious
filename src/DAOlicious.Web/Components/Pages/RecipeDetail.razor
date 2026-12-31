@@ -118,6 +118,7 @@ else
             {
                 <RecipeWhySheet Flag="flags[i]" Audience="_audience" RecipeId="@Id" Lines="SplittableLines" SplitPicks="_recipe.SplitPicks" Id="@WhyOpener.SheetId(i)" />
             }
+            @WhyWritten(flags, Version)
             <VerdictSummary Recipe="_recipe" Flags="flags" People="_verdictPeople" Brief />
             <button type="button" class="verdict-panel__why" popovertarget="@WhySheetId" aria-haspopup="dialog">@T["Recipe.Why.Short"]<Icon Name="chevron-right" Class="verdict-panel__chevron" /></button>
             @* The background as one sheet (redesign direction D): a fact label per person first,
@@ -282,6 +283,7 @@ else
                 @Ingredients(flags, other)
                 @Steps(other)
                 @Dock(other)
+                @WhyWritten(flags, other)
                 @WhyPeople(flags, other)
                 @WhyContents(other)
                 @WhyChanges(flags, other, answered: true)
@@ -298,7 +300,7 @@ else
     private RenderFragment Share(string? version) => __builder =>
     {
         <RecipeShare data-version-part="share" Title="@_recipe!.Title" RecipeId="@_recipe.Id"
-                     Text="@T.RecipeShare(ShownRecipeFor(version), T.Text(_audience.Label), ShowsLegacyWarning, Line, ShownAdaptedFor(version), _extras.Book, SplitShareFor(version), _factor)" />
+                     Text="@T.RecipeShare(ShownRecipeFor(version), T.Text(_audience.Label), ShowsLegacyWarning, Line, ShownAdaptedFor(version), _extras.Book, SplitShareFor(version), _factor, ShownLeftOutLinesFor(version))" />
     };
 
     private RenderFragment ShopVersion(string? version) => __builder =>
@@ -315,7 +317,7 @@ else
     {
         @if (_recipe!.Ingredients.Any())
         {
-            <RecipeIngredients data-version-part="ingredients" Recipe="ShownRecipeFor(version)" Flags="flags" Servings="_servings" Audience="_audience"
+            <RecipeIngredients data-version-part="ingredients" Recipe="ShownRecipeFor(version)" Flags="ReasonsFor(flags, version)" Servings="_servings" Audience="_audience"
                                Adapted="ShownAdaptedFor(version)" AdaptedView="ShowAdaptedFor(version)">
                 @* Original or adapted text: it changes the lines right below, so it sits with them. *@
                 @if (_view.Changes || _own is not null)
@@ -327,6 +329,21 @@ else
                     }
                 }
             </RecipeIngredients>
+        }
+    };
+
+    // The sheets of what only the written version leaves out, behind the page's own so their numbers stay. No lines
+    // to split: the added one is not in the recipe a portion is kept for.
+    private RenderFragment WhyWritten(List<FlaggedIngredientDto> flags, string? version) => __builder =>
+    {
+        @if (WrittenLeftOut(flags, null) is { Count: > 0 })
+        {
+            <div data-version-part="why-written">
+                @foreach (var (i, flag) in WrittenLeftOut(flags, version).Index())
+                {
+                    <RecipeWhySheet Flag="flag" Audience="_audience" RecipeId="@Id" Id="@WhyOpener.SheetId(flags.Count + i)" />
+                }
+            </div>
         }
     };
 
@@ -348,7 +365,7 @@ else
         <div class="@(print ? "print-only" : null)" data-version-part="@(print ? "print-changes" : "why-changes")">
             @if (ShowAdaptedFor(version))
             {
-                <RecipeAdaptSwitch Changes View="_view" LeftOut="_leftOut" Reasons="flags" Party="@T.Text(_audience.Label)" Concerns="@(!print && _perPerson.Count(p => p.Recipe is { Verdict: not Verdict.Green, Uncertain: false }) > 1 ? ConcernedBy : null)" />
+                <RecipeAdaptSwitch Changes View="_view" LeftOut="LeftOutFor(version)" Reasons="ReasonsFor(flags, version)" Party="@T.Text(_audience.Label)" Concerns="@(!print && _perPerson.Count(p => p.Recipe is { Verdict: not Verdict.Green, Uncertain: false }) > 1 ? ConcernedBy : null)" />
                 @if (answered)
                 {
                     <RecipeWrittenVariant RecipeId="@Id" State="_written" Answered />
@@ -387,7 +404,6 @@ else
             _servings  = _extras.Servings ?? _recipe?.Servings;
             _factor    = Portions.Factor(_servings, _audience.Portions);
             _view      = _recipe is null ? AdaptedView.None : AdaptedView.For(_recipe, _audience.People, _factor, _audience.Guests);
-            _leftOut   = _recipe is null ? [] : LeftOutLines.ReasonsOf(SplitLines.WithoutPicked(_recipe, _audience.People, _audience.Guests));
             LoadWritten();
             // What "Add to shopping list" would buy, priced from the household's own notes (docs/features/budget.md).
             // The list adds lines in the UI content language, so price those names, also under "show original".
