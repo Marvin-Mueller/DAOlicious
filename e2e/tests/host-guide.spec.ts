@@ -46,7 +46,10 @@ test('A host opens the link without an account until it is ended', async ({ page
     const end = sheet.getByRole('button', { name: /^Link beenden/ });
     const open = await end.count();
     await page.emulateMedia({ reducedMotion: 'reduce' }); // nothing moves, the link still ends (checked below)
+    // The row closes before the form is sent: leaving the page earlier would call the request off.
+    const ended = page.waitForResponse(r => r.request().method() === 'POST' && r.url().endsWith('/end'));
     await end.first().click();
+    await ended;
     await expect(end).toHaveCount(open - 1);
     await page.emulateMedia({ reducedMotion: 'no-preference' });
 
