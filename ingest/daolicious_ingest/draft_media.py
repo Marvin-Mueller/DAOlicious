@@ -3,37 +3,17 @@
 from __future__ import annotations
 
 import base64
-import io
 from pathlib import Path
 from typing import Any
 
 from daolicious_ingest.draft_error import DraftError
+from daolicious_ingest.shrink_photo import shrink_image
 
 MAX_FILES = 6
 MAX_FILE_BYTES = 15 * 1024 * 1024
-MAX_IMAGE_EDGE = 1568  # Claude's sweet spot: larger images only cost more tokens
 _API_IMAGE_LIMIT = 5 * 1024 * 1024
 _IMAGE_TYPES = {".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png",
                 ".webp": "image/webp", ".gif": "image/gif", ".heic": "image/heic"}  # fmt: skip
-
-
-def shrink_image(data: bytes) -> tuple[bytes, str]:
-    """Return a JPEG at most ``MAX_IMAGE_EDGE`` px on the long edge.
-
-    Images Pillow cannot open (e.g. HEIC without plugin) are passed through
-    when the API accepts their type and size, else ``unsupported_file``.
-    """
-    from PIL import Image, ImageOps  # noqa: PLC0415 -- heavy import only when needed
-
-    try:
-        with Image.open(io.BytesIO(data)) as opened:
-            image = ImageOps.exif_transpose(opened).convert("RGB")
-    except OSError as exc:
-        raise DraftError("unsupported_file", str(exc)) from exc
-    image.thumbnail((MAX_IMAGE_EDGE, MAX_IMAGE_EDGE))
-    out = io.BytesIO()
-    image.save(out, format="JPEG", quality=85, optimize=True)
-    return out.getvalue(), "image/jpeg"
 
 
 def file_blocks(paths: list[Path]) -> list[dict[str, Any]]:

@@ -248,6 +248,23 @@ def extract(
         return _generate(draft_dir, client, model)
     if (origin := draft_units.requested(draft_dir)) and (draft_dir / "draft.json").is_file():
         return draft_units.reconvert(draft_dir, origin, client=client, model=model)
+    draft = read_inputs(draft_dir, client=client, model=model, fetch_post=fetch_post)
+    _write(draft_dir, draft)
+    return draft
+
+
+def read_inputs(
+    draft_dir: Path,
+    *,
+    client: Any,  # noqa: ANN401 -- anthropic client or test double
+    model: str = DEFAULT_MODEL,
+    fetch_post: Callable[[str], SocialPost] | None = None,
+    also: str = "",
+) -> dict[str, Any]:
+    """The recipe in *draft_dir*'s inputs, read with one request; writes nothing.
+
+    *also* adds rules to the prompt for a caller that accepts more than a recipe.
+    """
     inputs = sorted((draft_dir / "input").glob("*")) if (draft_dir / "input").is_dir() else []
     text = _read(draft_dir / "text.txt")
     url = _read(draft_dir / "url.txt")
@@ -272,9 +289,7 @@ def extract(
     kind = "photo" if inputs else ("social" if post is not None else "text")
     told = (draft_dir / "told.txt").is_file()
     content = build_content(file_blocks(inputs), text, post, is_told=told)
-    draft = to_draft(ask_claude(client, model, content), kind, post)
-    _write(draft_dir, draft)
-    return draft
+    return to_draft(ask_claude(client, model, content, system=_SYSTEM_PROMPT + also), kind, post)
 
 
 def _generate(draft_dir: Path, client: Any, model: str) -> dict[str, Any]:  # noqa: ANN401 -- client

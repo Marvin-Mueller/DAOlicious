@@ -15,7 +15,8 @@ namespace DAOlicious.Web.EatingOut;
 /// <param name="Day">Day of the meal, the last day the link works (household's local date).</param>
 /// <param name="People">Ids of the people the host cooks for.</param>
 /// <param name="Checks">How many ingredient lists were checked over this link.</param>
-public sealed record HostGuideLink(string Id, string TokenHash, DateOnly Day, IReadOnlyList<string> People, int Checks = 0)
+/// <param name="Readings">How many photos, links and whole recipes were read over this link.</param>
+public sealed record HostGuideLink(string Id, string TokenHash, DateOnly Day, IReadOnlyList<string> People, int Checks = 0, int Readings = 0)
 {
     /// <summary>True until the day of the meal is over.</summary>
     public bool IsOpen(DateOnly today) => Day >= today;
@@ -38,6 +39,9 @@ public sealed class HostGuideStore(HouseholdFolder household)
 
     /// <summary>Lists one link can have checked: each starts a process on the one small machine.</summary>
     public const int MaxChecks = 100;
+
+    /// <summary>Photos, links and whole recipes one link can have read: a paid service may read them.</summary>
+    public const int MaxReadings = 20;
 
     private readonly Lock _gate = household.Gate;
     private readonly JsonListFile<HostGuideLink> _file = household.ListFile<HostGuideLink>(FileName);
@@ -94,18 +98,23 @@ public sealed class HostGuideStore(HouseholdFolder household)
     }
 
     /// <summary>Counts one checked list; false when the link has used up <see cref="MaxChecks"/>.</summary>
-    public bool TakeCheck(string id)
+    public bool TakeCheck(string id) => Take(id, static l => l.Checks < MaxChecks ? l with { Checks = l.Checks + 1 } : null);
+
+    /// <summary>Counts one reading; false when the link has used up <see cref="MaxReadings"/>.</summary>
+    public bool TakeReading(string id) => Take(id, static l => l.Readings < MaxReadings ? l with { Readings = l.Readings + 1 } : null);
+
+    private bool Take(string id, Func<HostGuideLink, HostGuideLink?> count)
     {
         lock (_gate)
         {
             var all = Load();
             var at = all.FindIndex(l => l.Id == id);
-            if (at < 0 || all[at].Checks >= MaxChecks)
+            if (at < 0 || count(all[at]) is not { } counted)
             {
                 return false;
             }
 
-            all[at] = all[at] with { Checks = all[at].Checks + 1 };
+            all[at] = counted;
             _file.Save(all);
             return true;
         }

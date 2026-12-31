@@ -56,7 +56,14 @@
     // A QR code only passed through the picture (js/pages/scanner.js): its page, perhaps a link that
     // works once, is not read before the person adds it. What cannot be shown (an Instagram post
     // without its caption) is answered by the server, which says that it needs screenshots.
-    window.dao.takeCode = link => { if (!openInvitation(link) && !showWords(link, false)) sendText(link); };
+    // The host's page has no such look (ScanEntry.CheckAt): there the link waits in the field.
+    window.dao.takeCode = link => {
+        if (openInvitation(link)) return;
+        if (!page()?.querySelector('[data-scan-preview]')) {
+            openField().value = link;
+            openField().scrollIntoView({ block: 'nearest' });
+        } else if (!showWords(link, false)) sendText(link);
+    };
     const takeFiles = files => (isRecipe() && filesForm() && window.dao.previewFiles?.(files, () => sendFiles(files))) || sendFiles(files);
 
     const openField = () => {
