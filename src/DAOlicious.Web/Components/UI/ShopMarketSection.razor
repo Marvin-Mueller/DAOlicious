@@ -58,7 +58,7 @@
 
     private (decimal Sum, int Known, int Items)? _cost;
 
-    protected override void OnParametersSet() => _cost = SectionCost.Of(Prices.Counted(Name), Section, Name);
+    protected override void OnParametersSet() => _cost = Prices.Cost(Section, Market);
 
     // In the money paid at this market.
     private string Money(decimal amount) => Prices.Text(amount, Market);

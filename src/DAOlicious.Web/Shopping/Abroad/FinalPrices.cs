@@ -8,8 +8,12 @@ namespace DAOlicious.Web.Shopping.Abroad;
 /// <param name="Unit">What both are for when the packs differ (<see cref="PackSize.Grams"/> = a kilogram,
 /// <see cref="PackSize.Millilitres"/> = a litre, <see cref="PackSize.Pieces"/> = one); null = the pack.</param>
 /// <param name="Refund">The cheaper one is without the VAT the export slip brings back.</param>
-public sealed record PriceGap(decimal There, decimal Here, string? Unit, bool Refund)
+/// <param name="HomeVat">The cheaper one is with the home VAT due above the value limit.</param>
+public sealed record PriceGap(decimal There, decimal Here, string? Unit, bool Refund, bool HomeVat = false)
 {
+    /// <summary>The final price is not the one that was paid, so it has to be named beside the percentage.</summary>
+    public bool Differs => Unit is not null || Refund || HomeVat;
+
     /// <summary>How much lower, in whole percent.</summary>
     public int Percent => (int)Math.Round((1 - (There / Here)) * 100);
 }
@@ -44,11 +48,24 @@ public sealed class FinalPrices(string? home, IReadOnlyList<Market> favourites, 
             return null;
         }
 
-        var (factor, refund) = Factor(there);
+        var (factor, refund, vat) = Factor(there);
         var low = there.Amount * factor / per.There;
         var high = here.Amount * Factor(here).Factor / per.Here;
         var share = 1 - (low / high);
-        return share >= MinShare && share * here.Amount >= MinSaving ? new PriceGap(low, high, per.Unit, refund) : null;
+        return share >= MinShare && share * here.Amount >= MinSaving ? new PriceGap(low, high, per.Unit, refund, vat) : null;
+    }
+
+    /// <summary>
+    /// <see cref="Compare(PaidPrice, PaidPrice)"/> for a line of the list: null as well when the cheaper
+    /// price is across the border and the line's allowance has no room for it, because duty comes on top.
+    /// </summary>
+    public PriceGap? Compare(ShoppingLine line, PaidPrice there, PaidPrice here)
+    {
+        ArgumentNullException.ThrowIfNull(line);
+        ArgumentNullException.ThrowIfNull(there);
+        var hasRoom = !IsAbroad(there) || GroupOf(line) is not { } group
+            || (count?.OpenAbroad.Contains(line.Key) == true ? FreeOf(group) >= 0 : Fits(group, line, 0));
+        return hasRoom ? Compare(there, here) : null;
     }
 
     /// <summary>Starts a round of suggestions, which together must respect the limits.</summary>
@@ -67,20 +84,26 @@ public sealed class FinalPrices(string? home, IReadOnlyList<Market> favourites, 
 
     private static decimal InBase(PackSize pack) => pack.Unit == PackSize.Pieces ? pack.Amount : pack.Amount / 1000;
 
-    private (decimal Factor, bool Refund) Factor(PaidPrice price)
+    private (decimal Factor, bool Refund, bool HomeVat) Factor(PaidPrice price)
     {
-        var market = favourites.FirstOrDefault(m =>
-            ShoppingPriceStore.SameMarket(m.Name, price.Market) && (price.Paid is null || MarketCountry.Currency(m) == price.Paid.Currency));
-        if (market is null || !IsAbroad(market) || SlipAt(market) is not { } slip)
+        if (MarketOf(price) is not { } market || !IsAbroad(market))
         {
-            return (1, false);
+            return (1, false, false);
         }
 
-        var net = 1 / (1 + (slip.Vat / 100));
-        var refund = SumAt(market) > slip.Over;
-        var due = count?.Value?.Zone == ValueZone.Declare ? net * _rules!.Vat / 100 : 0;
-        return ((refund ? net : 1) + due, refund);
+        // Without a rule for that country nothing is known to come back, but the home VAT is due all the same.
+        var slip = SlipAt(market);
+        var net = 1 / (1 + ((slip?.Vat ?? 0) / 100));
+        var refund = SumAt(market) > slip?.Over;
+        var declares = count?.Value?.Zone == ValueZone.Declare;
+        return ((refund ? net : 1) + (declares ? net * _rules!.Vat / 100 : 0), refund, declares);
     }
+
+    private Market? MarketOf(PaidPrice price) => favourites.FirstOrDefault(m => ShoppingPriceStore.IsFrom(price, m.Name, MarketCountry.Currency(m)));
+
+    /// <summary>A shop that is no favourite any more still tells by its money which side it is on.</summary>
+    private bool IsAbroad(PaidPrice price) =>
+        MarketOf(price) is { } market ? IsAbroad(market) : _rules is not null && price.Paid is { } paid && paid.Currency != _rules.Currency;
 
     internal bool IsAbroad(Market market) => _rules is not null && MarketCountry.Of(market) is { } country && country != home;
 
@@ -89,9 +112,28 @@ public sealed class FinalPrices(string? home, IReadOnlyList<Market> favourites, 
 
     internal decimal SumAt(Market market) => count?.Sums.GetValueOrDefault(market.Id) ?? 0;
 
+    /// <summary>What the line adds to that market's sum now, all its packs together.</summary>
+    internal decimal PartOf(Market market, ShoppingLine line) => count?.Parts.GetValueOrDefault((market.Id, line.Key)) ?? 0;
+
     internal AllowanceGroup? GroupOf(ShoppingLine line) => _rules?.Groups.FirstOrDefault(g => g.Holds(line.Name, line.Department));
 
-    internal decimal FreeOf(AllowanceGroup group) =>
+    /// <summary>Whether the line still fits beside <paramref name="taken"/>; without a weight as long as anything is free.</summary>
+    internal bool Fits(AllowanceGroup group, ShoppingLine line, decimal taken) =>
+        KilosOf(line) is { } kilos ? taken + kilos <= FreeOf(group) : taken < FreeOf(group);
+
+    /// <summary>Kilograms or litres of the line; amounts in several units ("1 kg + 200 g") add up, without any null.</summary>
+    internal static decimal? KilosOf(ShoppingLine line)
+    {
+        var sizes = line.Quantity.Split(" + ").Select(LineSize.Of).OfType<PackSize>().Where(s => s.Unit != PackSize.Pieces).ToList();
+        if (sizes.Count == 0 && LineSize.Of(line.Name) is { Unit: not PackSize.Pieces } named)
+        {
+            sizes.Add(named);
+        }
+
+        return sizes.Count == 0 ? null : sizes.Sum(s => s.Amount) / 1000;
+    }
+
+    private decimal FreeOf(AllowanceGroup group) =>
         (group.PerPerson * (group.MinAge is null ? party.Count : party.Grown)) - (count?.Uses.FirstOrDefault(u => u.Group.Key == group.Key)?.Amount ?? 0);
 }
 
@@ -109,21 +151,20 @@ public sealed class BorderRoom(FinalPrices prices)
     /// <param name="line">The line.</param>
     /// <param name="to">The suggested market.</param>
     /// <param name="from">Where it would be bought now.</param>
-    /// <param name="paid">What it costs there.</param>
-    public bool Take(ShoppingLine line, Market to, Market? from, PaidPrice? paid)
+    public bool Take(ShoppingLine line, Market to, Market? from)
     {
         ArgumentNullException.ThrowIfNull(line);
         ArgumentNullException.ThrowIfNull(to);
         var group = prices.IsAbroad(to) && !(from is not null && prices.IsAbroad(from)) ? prices.GroupOf(line) : null;
-        var used = group is null ? 0 : _used.GetValueOrDefault(group.Key) + (Kilos(line) ?? 0);
-        if (group is not null && (used > prices.FreeOf(group) || (Kilos(line) is null && prices.FreeOf(group) <= 0)))
+        var used = group is null ? 0 : _used.GetValueOrDefault(group.Key);
+        if (group is not null && !prices.Fits(group, line, used))
         {
             return false;
         }
 
         if (from is not null && prices.IsAbroad(from) && prices.SlipAt(from) is { } slip && prices.SumAt(from) > slip.Over)
         {
-            var left = _left.GetValueOrDefault(from.Id) + (paid?.Paid?.Amount ?? paid?.Amount ?? 0);
+            var left = _left.GetValueOrDefault(from.Id) + prices.PartOf(from, line);
             if (prices.SumAt(from) - left <= slip.Over)
             {
                 return false;
@@ -134,12 +175,9 @@ public sealed class BorderRoom(FinalPrices prices)
 
         if (group is not null)
         {
-            _used[group.Key] = used;
+            _used[group.Key] = used + (FinalPrices.KilosOf(line) ?? 0);
         }
 
         return true;
     }
-
-    private static decimal? Kilos(ShoppingLine line) =>
-        (PackSize.InName(line.Quantity) ?? LineSize.Of(line.Name)) is { Unit: not PackSize.Pieces } size ? size.Amount / 1000 : null;
 }

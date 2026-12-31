@@ -12,11 +12,12 @@ public static class SectionCost
     /// <param name="prices">The household's prices in its own currency, this market's first (<c>PriceBook.Counted</c>).</param>
     /// <param name="section">One market's section of the list.</param>
     /// <param name="market">The market's name (prices are noted by name), null for lines bought anywhere.</param>
-    public static (decimal Sum, int Known, int Items) Of(IReadOnlyDictionary<string, PaidPrice> prices, ShoppingSection section, string? market)
+    /// <param name="money">What is paid with there, when known.</param>
+    public static (decimal Sum, int Known, int Items) Of(IReadOnlyDictionary<string, PaidPrice> prices, ShoppingSection section, string? market, string? money = null)
     {
         ArgumentNullException.ThrowIfNull(prices);
         ArgumentNullException.ThrowIfNull(section);
-        var (sum, known, items, _) = ShoppingPriceStore.Total(prices, section.Lines.Where(l => !l.Done).Select(l => l.Name), market);
+        var (sum, known, items, _) = ShoppingPriceStore.Total(prices, section.Lines.Where(l => !l.Done).Select(l => l.Name), market, money);
         return (sum, known, items);
     }
 

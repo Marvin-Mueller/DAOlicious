@@ -241,8 +241,8 @@ else
         _lines = ShoppingList.InWalkingOrder(_lines, _walkOrder, WalkOrders.Within(_trip?.Id));
         _open = [.. _lines.Where(l => !l.Done)];
         _done = [.. _lines.Where(l => l.Done)];
-        _prices = Prices.All(_trip?.Name); // at a chosen market its own last prices first
-        _otherPrices = Prices.Elsewhere(_trip?.Name); // for comparison: other markets' last prices
+        _prices = Prices.All(_trip); // at a chosen market its own last prices first
+        _otherPrices = Prices.Elsewhere(_trip); // for comparison: other markets' last prices
         _products = Products.All(_trip?.Name); // the household's product per item, the trip market's first
         _favourites = favourites;
         // Headings only help when the list spans more than one department.
@@ -277,7 +277,7 @@ else
     {
         @if (_lines.Count > 0)
         {
-            <ShopCountLine Open="_open" Total="_lines.Count" Market="@_trip?.Name" Sections="@(_sections.Count > 1 ? [.. _sections.Select(s => (s, MarketName(s.MarketId)))] : null)" />
+            <ShopCountLine Open="_open" Total="_lines.Count" Market="_trip" Sections="@(_sections.Count > 1 ? [.. _sections.Select(s => (s, _favourites.FirstOrDefault(m => m.Id == s.MarketId)))] : null)" />
         }
     };
 
@@ -377,13 +377,13 @@ else
                     }
                     @if (!line.Done)
                     {
-                        <ShopLinePrice Price="ShoppingPriceStore.For(_prices, line.Name)" Others="OtherPrices(line.Name)" Here="@HereMarket(line)" />
+                        <ShopLinePrice Line="line" Price="ShoppingPriceStore.For(_prices, line.Name)" Others="OtherPrices(line.Name)" Here="@HereMarket(line)" />
                     }
                 </Household>
                 <End>
                     @if (!line.Done)
                     {
-                        <ShopLinePrice Price="ShoppingPriceStore.For(_prices, line.Name)" Here="@HereMarket(line)" Amount />
+                        <ShopLinePrice Line="line" Price="ShoppingPriceStore.For(_prices, line.Name)" Here="@HereMarket(line)" Amount />
                     }
                 </End>
             </ShopItem>

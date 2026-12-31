@@ -52,8 +52,7 @@
         // Only the markets on the round; lines for a market off it show their own cost there.
         _cost = SectionCost.Add(Sections
             .Where(s => s.OnTrip && s.MarketId is not null)
-            .Select(s => (Section: s, Stops.FirstOrDefault(m => m.Id == s.MarketId)?.Name))
-            .Select(s => SectionCost.Of(Prices.Counted(s.Name), s.Section, s.Name)));
+            .Select(s => Prices.Cost(s, Stops.FirstOrDefault(m => m.Id == s.MarketId))));
     }
 
     private string Money(decimal amount) => Prices.Text(amount);

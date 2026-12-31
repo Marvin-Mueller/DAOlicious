@@ -223,7 +223,7 @@ public sealed partial class ShoppingListStore(string filePath, Lock? gate = null
             {
                 if (wanted.TryGetValue(ShoppingList.KeyOf(all[i].Name), out var done) && all[i].Done != done)
                 {
-                    all[i] = Ticked(all[i], done);
+                    all[i] = Ticked(all[i], done, ago?.GetValueOrDefault(ShoppingList.KeyOf(all[i].Name)) ?? default);
                 }
             }
 

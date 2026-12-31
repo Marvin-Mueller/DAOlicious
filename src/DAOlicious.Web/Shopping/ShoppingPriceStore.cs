@@ -101,8 +101,8 @@ public sealed class ShoppingPriceStore(string filePath, Lock? gate = null, House
     }
 
     /// <summary><see cref="All"/> over given prices.</summary>
-    public static IReadOnlyDictionary<string, PaidPrice> Last(IEnumerable<PaidPrice> prices, string? market) =>
-        PerItem.Pick(prices, p => p.Item, g => Preferred(g, market));
+    public static IReadOnlyDictionary<string, PaidPrice> Last(IEnumerable<PaidPrice> prices, string? market, string? money = null) =>
+        PerItem.Pick(prices, p => p.Item, g => Preferred(g, market, money));
 
     /// <summary>
     /// For comparison next to the shown price: per normalised item name the last prices paid at
@@ -118,17 +118,17 @@ public sealed class ShoppingPriceStore(string filePath, Lock? gate = null, House
     }
 
     /// <summary><see cref="Elsewhere"/> over given prices.</summary>
-    public static IReadOnlyDictionary<string, IReadOnlyList<PaidPrice>> Others(IEnumerable<PaidPrice> prices, string? market, int max = 2)
+    public static IReadOnlyDictionary<string, IReadOnlyList<PaidPrice>> Others(IEnumerable<PaidPrice> prices, string? market, int max = 2, string? money = null)
     {
         ArgumentNullException.ThrowIfNull(prices);
         var result = new Dictionary<string, IReadOnlyList<PaidPrice>>(StringComparer.Ordinal);
         foreach (var group in prices.GroupBy(p => p.Item, StringComparer.Ordinal))
         {
-            var shown = Preferred(group, market);
+            var shown = Preferred(group, market, money);
             List<PaidPrice> others = [.. group
-                .Where(p => !string.IsNullOrWhiteSpace(p.Market) && !SameMarket(p.Market, shown.Market))
+                .Where(p => !string.IsNullOrWhiteSpace(p.Market) && !IsFrom(p, shown.Market, MoneyOf(shown)))
                 .OrderByDescending(p => p.At)
-                .DistinctBy(p => p.Market!.Trim().ToUpperInvariant())
+                .DistinctBy(p => (p.Market!.Trim().ToUpperInvariant(), MoneyOf(p)))
                 .Take(max)];
             if (others.Count > 0)
             {
@@ -157,10 +157,22 @@ public sealed class ShoppingPriceStore(string filePath, Lock? gate = null, House
     public static bool SameMarket(string? a, string? b) =>
         string.Equals(a?.Trim() ?? "", b?.Trim() ?? "", StringComparison.OrdinalIgnoreCase);
 
-    private static PaidPrice Preferred(IEnumerable<PaidPrice> prices, string? market)
+    /// <summary>
+    /// Whether a price was paid at this market: its name and, where both are known, the money paid
+    /// there, because a "Lidl" on each side of the border is two shops.
+    /// </summary>
+    public static bool IsFrom(PaidPrice price, string? market, string? money)
+    {
+        ArgumentNullException.ThrowIfNull(price);
+        return SameMarket(price.Market, market) && (money is null || MoneyOf(price) is not { } paid || paid == money);
+    }
+
+    private static string? MoneyOf(PaidPrice price) => price.Paid?.Currency ?? price.Currency;
+
+    private static PaidPrice Preferred(IEnumerable<PaidPrice> prices, string? market, string? money)
     {
         var newestFirst = prices.OrderByDescending(p => p.At).ToList();
-        return (string.IsNullOrWhiteSpace(market) ? null : newestFirst.FirstOrDefault(p => SameMarket(p.Market, market)))
+        return (string.IsNullOrWhiteSpace(market) ? null : newestFirst.FirstOrDefault(p => IsFrom(p, market, money)))
             ?? newestFirst[0];
     }
 
@@ -184,12 +196,12 @@ public sealed class ShoppingPriceStore(string filePath, Lock? gate = null, House
     /// prices says so, rather than passing a mixed sum off as this market's.
     /// </summary>
     public static (decimal Sum, int Known, int Items, int Elsewhere) Total(
-        IReadOnlyDictionary<string, PaidPrice> prices, IEnumerable<string> names, string? market = null)
+        IReadOnlyDictionary<string, PaidPrice> prices, IEnumerable<string> names, string? market = null, string? money = null)
     {
         ArgumentNullException.ThrowIfNull(names);
         var items = names.Select(Key).Where(k => k.Length > 0).Distinct(StringComparer.Ordinal).ToList();
         var known = items.Select(k => For(prices, k)).OfType<PaidPrice>().ToList();
-        var elsewhere = string.IsNullOrWhiteSpace(market) ? 0 : known.Count(p => !SameMarket(p.Market, market));
+        var elsewhere = string.IsNullOrWhiteSpace(market) ? 0 : known.Count(p => !IsFrom(p, market, money));
         return (known.Sum(p => p.Amount), known.Count, items.Count, elsewhere);
     }
 

@@ -207,6 +207,68 @@ public sealed class BorderPageTests : IDisposable
         Assert.Null(_factory.Services.GetRequiredService<PlanSettingsStore>().Get().Currency);
     }
 
+    [Fact]
+    public async Task NotedPrices_KeepTheCurrencyOfTheirField_AndNoConvertedAmountIsPaid()
+    {
+        var client = _factory.CreateClient();
+        var prices = _factory.Services.GetRequiredService<ShoppingPriceStore>();
+        _ = prices.Note([("Butter", "2.00")], German.Name, DateTimeOffset.UtcNow);
+        _ = prices.Note([("Milch", "1.50")], Swiss.Name, DateTimeOffset.UtcNow);
+        foreach (var name in (string[])["Butter", "Milch", "Brot"])
+        {
+            _ = _list.AddOwn(name);
+            _list.SetDone([(ShoppingList.KeyOf(name), true)]);
+        }
+
+        // No market chosen: the fields are in francs, so two euros are only a hint there.
+        var page = await TextOf(client, Page);
+        Assert.Contains("name=\"currency\" value=\"CHF\"", page, StringComparison.Ordinal);
+        Assert.DoesNotMatch("value=\"1,8\\d\"", page);
+        Assert.Matches("placeholder=\"1,8\\d\"", page);
+        Assert.Contains("value=\"1,50\"", page, StringComparison.Ordinal);
+
+        using var saved = await client.PostFormAsync(
+            ShoppingEndpoints.PagePath, ShoppingPriceEndpoints.Path, [new("currency", "CHF"), new("name", "Butter"), new("price", ""), new("name", "Brot"), new("price", "4.00")]);
+        Assert.Equal((4.00m, "CHF"), prices.Stored().Where(p => p.Name == "Brot").Select(p => (p.Amount, p.Currency)).Single());
+        Assert.Equal((2.00m, German.Name), prices.Stored().Where(p => p.Name == "Butter").Select(p => (p.Amount, p.Market)).Single());
+
+        _list.ChooseTrip(German.Id);
+        Assert.Contains("value=\"2,00\"", await TextOf(client, Page), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task ACheaperPriceForAnotherPack_NamesWhatWasCompared()
+    {
+        var client = _factory.CreateClient();
+        var prices = _factory.Services.GetRequiredService<ShoppingPriceStore>();
+        _ = prices.Note([("Nudeln", "1.50", new PackSize(1000, PackSize.Grams))], German.Name, DateTimeOffset.UtcNow);
+        _ = prices.Note([("Nudeln", "1.80", new PackSize(500, PackSize.Grams))], Swiss.Name, DateTimeOffset.UtcNow);
+        _ = _list.AddOwn("Nudeln");
+        _list.ChooseTrip(Swiss.Id);
+
+        Assert.Matches("(?s)data-testid=\"price-gap\".*?6\\d\\s?%.*?1,[34]\\d\u00a0CHF/kg", await TextOf(client, Page));
+    }
+
+    [Fact]
+    public async Task ABudget_KeepsItsWorth_WhenTheCurrencyChanges()
+    {
+        var client = _factory.CreateClient();
+        var prices = _factory.Services.GetRequiredService<ShoppingPriceStore>();
+        _ = prices.Note([("Butter", "2.00")], German.Name, DateTimeOffset.UtcNow);
+        var settings = _factory.Services.GetRequiredService<PlanSettingsStore>();
+        settings.SetBudget(120m); // from before a budget had a currency
+        var week = new Uri("/week", UriKind.Relative);
+
+        using var chosen = await client.PostFormAsync("/profile", CurrencyEndpoints.Path, [new("currency", Currency.Euro)]);
+        Assert.Equal((120m, "CHF"), (settings.Get().WeeklyBudget, settings.Get().BudgetCurrency));
+        var page = await TextOf(client, week);
+        Assert.DoesNotContain("120,00", page, StringComparison.Ordinal);
+        Assert.Matches("1[23]\\d,\\d\\d\u00a0€", page);
+
+        using var saved = await client.PostFormAsync("/week", PlanBudgetEndpoints.Path, [new("amount", "100")]);
+        Assert.Equal((100m, "EUR"), (settings.Get().WeeklyBudget, settings.Get().BudgetCurrency));
+    }
+
     private static async Task<string> TextOf(HttpClient client, Uri page) =>
         System.Net.WebUtility.HtmlDecode(await client.GetStringAsync(page));
 

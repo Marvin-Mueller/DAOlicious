@@ -187,6 +187,26 @@ public sealed class CurrencyTests : IDisposable
         Assert.Equal((2, 0.9251m), (bank.Asked, rates.Franc.Euro));
     }
 
+    [Fact]
+    public async Task AnAnswerNobodyExpects_NeverStopsTheApp()
+    {
+        var rates = new ExchangeRates(Path.Combine(_dir, ExchangeRates.FileName));
+        using var bank = new Bank { Answer = List, Charset = "no-such-charset" };
+        using var job = new ExchangeRateJob(
+            new Clients(bank), rates, new ConfigurationBuilder().Build(), new HostingEnvironment { EnvironmentName = Environments.Production },
+            new Clock { Now = At }, NullLogger<ExchangeRateJob>.Instance);
+        var before = rates.Franc;
+
+        Assert.False(await job.TryReadAsync(CancellationToken.None));
+        Assert.Equal((1, before), (bank.Asked, rates.Franc));
+        using var stopped = new CancellationTokenSource();
+        await stopped.CancelAsync();
+        using var next = new ExchangeRateJob(
+            new Clients(bank), rates, new ConfigurationBuilder().Build(), new HostingEnvironment { EnvironmentName = Environments.Production },
+            new Clock { Now = At }, NullLogger<ExchangeRateJob>.Instance);
+        _ = await Assert.ThrowsAnyAsync<OperationCanceledException>(() => next.TryReadAsync(stopped.Token));
+    }
+
     private sealed class Clock : TimeProvider
     {
         public DateTimeOffset Now { get; set; }
@@ -203,12 +223,18 @@ public sealed class CurrencyTests : IDisposable
     {
         public string? Answer { get; set; }
 
+        /// <summary>What the answer says it is written in.</summary>
+        public string Charset { get; init; } = "utf-8";
+
         public int Asked { get; private set; }
 
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
         {
             Asked++;
-            return Task.FromResult(new HttpResponseMessage(Answer is null ? HttpStatusCode.ServiceUnavailable : HttpStatusCode.OK) { Content = new StringContent(Answer ?? "") });
+            cancellationToken.ThrowIfCancellationRequested();
+            var answer = new HttpResponseMessage(Answer is null ? HttpStatusCode.ServiceUnavailable : HttpStatusCode.OK) { Content = new StringContent(Answer ?? "") };
+            answer.Content.Headers.ContentType!.CharSet = Charset;
+            return Task.FromResult(answer);
         }
     }
 }

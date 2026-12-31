@@ -19,7 +19,7 @@ public static class CurrencyEndpoints
             {
                 // The one the app works out itself is not a choice: it keeps following the household's markets.
                 var usual = Purse.Of(null, texts.Language, markets.Favourites(), prices.Stored().Select(p => p.Currency), rates.Franc).Own;
-                settings.SetCurrency(currency == usual ? null : currency);
+                settings.SetCurrency(currency == usual ? null : currency, before: Currency.Known(settings.Get().Currency) ?? usual);
             }
 
             return Results.LocalRedirect($"/profile?sheet={CurrencySetting.Id}");

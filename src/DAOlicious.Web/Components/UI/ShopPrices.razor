@@ -15,7 +15,7 @@
         <p class="hint">@T["Shopping.Prices.Hint"]</p>
         @* The same prices from a receipt's text instead of typing them (ADR 0030). *@
         <p class="shop-prices__receipt"><a href="@Shopping.Receipts.ReceiptCheck.PagePath" class="btn btn--quiet"><Icon Name="receipt" />@T["Receipt.FromList"]</a></p>
-        @if (ShoppingPriceStore.Total(Book.Counted(Market?.Name), Lines.Select(l => l.Name), Market?.Name) is { Known: > 0 } total)
+        @if (ShoppingPriceStore.Total(Book.Counted(Market), Lines.Select(l => l.Name), Market?.Name, Market is null ? null : Money) is { Known: > 0 } total)
         {
             @* What the ticked-off lines came to, from the noted prices (no shop data). *@
             <p class="shop-prices__total">
@@ -31,10 +31,15 @@
         }
         <form method="post" data-enhance action="@ShoppingPriceEndpoints.Path" class="form shop-prices__form">
             <AntiforgeryToken />
+            @if (Money is not null)
+            {
+                <input type="hidden" name="currency" value="@Money" />
+            }
             @foreach (var (line, i) in Lines.Select((l, i) => (l, i)))
             {
                 var last = ShoppingPriceStore.For(Prices, line.Name);
-                var own = ShoppingPriceStore.Prefill(last, Market?.Name);
+                @* A converted amount was never paid: saving another row must not note it. *@
+                var own = Money is null || last?.Paid?.Currency == Money ? ShoppingPriceStore.Prefill(last, Market?.Name) : null;
                 <div class="shop-prices__row">
                     <label for="price-@i" class="shop-prices__name">@line.Name</label>
                     <input type="hidden" name="name" value="@line.Name" />

@@ -55,9 +55,98 @@ public sealed class FinalPricesTests
     [Fact]
     public void Suggestions_LeaveTheReceiptHighEnoughForTheSlip()
     {
-        // 60 euros: one line of 8 may go, the second would bring the receipt below the limit.
-        Assert.Equal(["Reis"], Suggest(On(60), [German, Swiss], (8m, 4m), Line("Reis", ""), Line("Nudeln", "")));
-        Assert.Equal(["Reis", "Nudeln"], Suggest(On(40), [German, Swiss], (8m, 4m), Line("Reis", ""), Line("Nudeln", "")));
+        // Of 60 euros one line of 8 may go, the second would bring the receipt below the limit.
+        Assert.Equal(["Reis"], Suggest(On(44, ("Reis", 8, null), ("Nudeln", 8, null)), [German, Swiss], (8m, 4m), Line("Reis", ""), Line("Nudeln", "")));
+        Assert.Equal(["Reis", "Nudeln"], Suggest(On(24, ("Reis", 8, null), ("Nudeln", 8, null)), [German, Swiss], (8m, 4m), Line("Reis", ""), Line("Nudeln", "")));
+    }
+
+    [Fact]
+    public void ALine_LeavesTheReceipt_WithAllItsPacks()
+    {
+        // 36 euros and three packs of 8: without them the slip would be gone.
+        var final = On(36, ("Reis", 8, 3));
+
+        Assert.Empty(Suggest(final, [German, Swiss], (8m, 4m), Line("Reis", "3 kg")));
+        Assert.Equal(["Reis"], Suggest(On(52, ("Reis", 8, 1)), [German, Swiss], (8m, 4m), Line("Reis", "1 kg")));
+    }
+
+    [Theory]
+    [InlineData("1 kg + 200 g", false)]
+    [InlineData("800 g + 200 g", true)]
+    [InlineData("1 kg + 2 Stk", true)]
+    public void AmountsInSeveralUnits_AddUpForTheAllowance(string quantity, bool fits) =>
+        Assert.Equal(fits, Suggest(On(0), [Swiss, German], (5m, 10m), Line("Hackfleisch", quantity)).Any());
+
+    [Fact]
+    public void AUsualProduct_UsesTheAllowanceToo()
+    {
+        var mince = Line("Hackfleisch", "900 g");
+        var products = new Dictionary<string, ItemProduct> { [mince.Key] = new("HACKFLEISCH", "Hack", German.Name, At) };
+        var beef = Line("Rindfleisch", "600 g");
+        var prices = new Dictionary<string, IReadOnlyList<PaidPrice>> { [ShoppingPriceStore.Key(beef.Name)] = [Paid(5m, German), Paid(10m, Swiss)] };
+
+        Assert.Equal("Hackfleisch", Assert.Single(MarketSuggestions.For([mince, beef], [Swiss, German], products, prices, On(0))).Name);
+        Assert.Equal(2, MarketSuggestions.For([mince, beef with { Quantity = "100 g" }], [Swiss, German], products, prices, On(0)).Count);
+    }
+
+    [Fact]
+    public void WithoutRoomInTheAllowance_NoPriceAbroadIsCheaper()
+    {
+        var full = On(0, ("Hackfleisch 1 kg", 0, null));
+        var beef = Line("Rindfleisch", "500 g");
+
+        Assert.Null(full.Compare(beef, Paid(18m, German), Paid(25m, Swiss)));
+        Assert.NotNull(full.Compare(beef, Paid(18m, Swiss), Paid(25m, German)));
+        Assert.NotNull(full.Compare(Line("Reis", "500 g"), Paid(18m, German), Paid(25m, Swiss)));
+        Assert.NotNull(On(0).Compare(beef, Paid(18m, German), Paid(25m, Swiss)));
+        // Already on the list for the German shop: its kilogram is in the count and fits.
+        Assert.NotNull(full.Compare(Line("Hackfleisch 1 kg", ""), Paid(18m, German), Paid(25m, Swiss)));
+        // The shop is no favourite any more: euros are still from across the border.
+        Assert.Null(full.Compare(beef, Paid(18m, German) with { Market = "gone" }, Paid(25m, Swiss)));
+    }
+
+    [Fact]
+    public void AShopAbroadWithoutASlipRule_StillGetsTheHomeVat()
+    {
+        var french = new Market("fr", "", "Demo Alsace", "68300 Saint-Louis", "", 47.59, 7.56, null);
+        var final = On(300, french);
+
+        var gap = final.Compare(Paid(10m, french), Paid(20m, Swiss));
+
+        Assert.Equal((10.26m, false, true), (gap?.There, gap?.Refund, gap?.HomeVat));
+    }
+
+    [Fact]
+    public void WhereALimitRefusesTheCheapest_TheNextOneIsSuggested()
+    {
+        var coop = new Market("co", "coop", "Coop Demo", "8000 Zürich", "", 47.38, 8.54, null);
+        var line = Line("Hackfleisch", "1.2 kg");
+        var prices = new Dictionary<string, IReadOnlyList<PaidPrice>> { [ShoppingPriceStore.Key(line.Name)] = [Paid(10m, Swiss), Paid(8m, coop), Paid(6m, German)] };
+
+        var suggestion = Assert.Single(MarketSuggestions.For([line], [Swiss, coop, German], new Dictionary<string, ItemProduct>(), prices, On(0)));
+
+        Assert.Equal((coop, 20), (suggestion.Market, suggestion.Gap?.Percent));
+    }
+
+    [Fact]
+    public void TwoShopsOfOneName_KeepTheirOwnPrices()
+    {
+        var swissLidl = new Market("lc", "lidl", "Lidl", "8000 Zürich", "", 47.38, 8.54, null);
+        var germanLidl = new Market("ld", "lidl", "Lidl", "79761 Waldshut", "", 47.62, 8.21, null);
+        var line = Line("Reis", "");
+        PaidPrice inGermany = Paid(1.50m, germanLidl) with { Paid = new Money(1.50m, Currency.Euro) }, inSwitzerland = Paid(2.90m, swissLidl) with { At = At.AddDays(-1) };
+        var prices = new Dictionary<string, IReadOnlyList<PaidPrice>> { [ShoppingPriceStore.Key(line.Name)] = [inGermany, Paid(3m, Swiss), inSwitzerland] };
+
+        Assert.Empty(MarketSuggestions.For([line], [Swiss, swissLidl], new Dictionary<string, ItemProduct>(), prices));
+        Assert.Equal(2.90m, ShoppingPriceStore.Last([inGermany, inSwitzerland], "Lidl", Currency.Franc)["X"].Amount);
+        Assert.Equal([1.50m], ShoppingPriceStore.Others([inGermany, inSwitzerland], "Lidl", money: Currency.Franc)["X"].Select(p => p.Amount));
+        Assert.Equal((1.50m, 1), Elsewhere([inGermany]));
+
+        static (decimal, int) Elsewhere(IEnumerable<PaidPrice> paid)
+        {
+            var (sum, _, _, elsewhere) = ShoppingPriceStore.Total(ShoppingPriceStore.Last(paid, "Lidl", Currency.Franc), ["X"], "Lidl", Currency.Franc);
+            return (sum, elsewhere);
+        }
     }
 
     private static IEnumerable<string> Suggest(FinalPrices final, IReadOnlyList<Market> trip, (decimal German, decimal Swiss) paid, params ShoppingLine[] lines) =>
@@ -66,21 +155,24 @@ public sealed class FinalPricesTests
             lines.ToDictionary(l => ShoppingPriceStore.Key(l.Name), _ => (IReadOnlyList<PaidPrice>)[Paid(paid.German, German), Paid(paid.Swiss, Swiss)]),
             final).Select(s => s.Name);
 
-    /// <summary>A trip on which <paramref name="euros"/> are already spent in the German shop.</summary>
-    private static FinalPrices On(int euros)
+    /// <summary>A trip on which <paramref name="euros"/> are already spent in the German shop, beside <paramref name="lines"/> with their price and kilograms.</summary>
+    private static FinalPrices On(int euros, params (string Name, int Price, int? Kilos)[] lines) => On(euros, German, lines);
+
+    private static FinalPrices On(int euros, Market shop, params (string Name, int Price, int? Kilos)[] lines)
     {
-        List<ShoppingEntry> entries = euros == 0 ? [] : [Entry("Korb")];
-        var prices = new Dictionary<string, IReadOnlyList<PaidPrice>>
-        {
-            [ShoppingPriceStore.Key("Korb")] = [new("KORB", "Korb", euros, German.Name, At, null, Currency.Euro)],
-        };
-        var count = BorderCount.Of(entries, [German], [German, Swiss], MarketCountry.Switzerland, Alone, prices, Today);
-        return new FinalPrices(MarketCountry.Switzerland, [German, Swiss], count, Alone, Today);
+        (string Name, int Price, int? Kilos)[] all = euros == 0 ? lines : [("Korb", euros, null), .. lines];
+        var prices = all.Where(l => l.Price > 0).ToDictionary(
+            l => ShoppingPriceStore.Key(l.Name),
+            l => (IReadOnlyList<PaidPrice>)[new("X", l.Name, l.Price, shop.Name, At, l.Kilos is null ? null : new PackSize(1000, PackSize.Grams), Currency.Euro)]);
+        var count = BorderCount.Of(
+            [.. all.Select(l => Entry(l.Name) with { Amount = l.Kilos, Unit = l.Kilos is null ? null : "kg" })],
+            [shop], [shop, Swiss], MarketCountry.Switzerland, Alone, prices, Today);
+        return new FinalPrices(MarketCountry.Switzerland, [German, shop, Swiss], count, Alone, Today);
     }
 
     /// <summary>One euro is one franc here, so the numbers stay readable.</summary>
     private static PaidPrice Paid(decimal amount, Market market, PackSize? pack = null) =>
-        new("X", "X", amount, market.Name, At, pack, Currency.Franc) { Paid = new Money(amount, market == German ? Currency.Euro : Currency.Franc) };
+        new("X", "X", amount, market.Name, At, pack, Currency.Franc) { Paid = new Money(amount, MarketCountry.Currency(market)!) };
 
     private static ShoppingEntry Entry(string name) => new("1", name, null, null, null, [], false, null, null, false);
 

@@ -1,3 +1,4 @@
+@using DAOlicious.Data
 @using DAOlicious.Web.Shopping
 @inject DAOlicious.Web.Household.FeatureAreaStore Areas
 @inject DAOlicious.Web.Shopping.Currencies.PriceBook Prices
@@ -8,7 +9,7 @@
    the market the price is from when it is not the line's own, and what the item last cost at
    up to two other markets ("Migros 2.40"). A price in another currency adds what it is in the
    household's own ("≈ 1.84 CHF"), so the numbers can be compared, and an arrow says where it is
-   cheaper in the end. *@
+   cheaper in the end, with the final price when that is not the number beside it. *@
 @if (Price is { } paid && Areas.Shows(DAOlicious.Web.Household.FeatureArea.Budget))
 {
     @if (Amount)
@@ -29,13 +30,16 @@
             }
             @foreach (var (other, i) in Others.Select((o, i) => (o, i)))
             {
-                @(i > 0 || Elsewhere(paid) || Converted(paid) is not null ? " · " : "")<span class="shop-item__price-other">@T["Shopping.Prices.Other", Prices.Both(other), other.Market!] <ShopPriceGap Gap="Lower(other, paid)" /></span>
+                @(i > 0 || Elsewhere(paid) || Converted(paid) is not null ? " · " : "")<span class="shop-item__price-other">@T["Shopping.Prices.Other", Prices.Both(other), other.Market!] <ShopPriceGap Gap="Lower(other, paid)" Named /></span>
             }
         </span></span>
     }
 }
 
 @code {
+    /// <summary>The line.</summary>
+    [Parameter, EditorRequired] public ShoppingLine Line { get; set; } = default!;
+
     /// <summary>The price shown for the line (the trip market's, else the newest), or null.</summary>
     [Parameter] public PaidPrice? Price { get; set; }
 
@@ -57,7 +61,7 @@
     private string Money(PaidPrice price) => Prices.Text(price);
 
     private DAOlicious.Web.Shopping.Abroad.PriceGap? Lower(PaidPrice other, PaidPrice paid) =>
-        Prices.Purse.Counts(other) && Prices.Purse.Counts(paid) ? Border.Final.Compare(other, paid) : null;
+        Prices.Purse.Counts(other) && Prices.Purse.Counts(paid) ? Border.Final.Compare(Line, other, paid) : null;
 
     private string? Converted(PaidPrice price) => Prices.Purse.OwnText(price, T.Language.Culture);
 }

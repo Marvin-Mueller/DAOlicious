@@ -94,7 +94,7 @@ public partial class WeekPlanPage
         _cost = _upcoming == 0 || _loadError
             ? null
             : PlanCost.Week(plan, _weekStart, _today, recipes, language, Audiences, Extras, Prices.Counted());
-        _budget = PlanSettings.Get().WeeklyBudget;
+        _budget = Prices.Budget;
         var audience = Audiences.Resolve(HttpContext);
         _canSurprise = _openEvenings > 0 && !_loadError && CanSurprise(recipes, plan, audience, language);
         _firstMovable = _meals.FirstOrDefault(m => m.Entry.Day >= _today)?.Entry.Id;

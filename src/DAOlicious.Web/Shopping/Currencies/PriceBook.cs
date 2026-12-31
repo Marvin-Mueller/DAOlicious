@@ -1,3 +1,4 @@
+using DAOlicious.Data;
 using DAOlicious.Web.Localization;
 using DAOlicious.Web.Planning;
 
@@ -16,22 +17,41 @@ public sealed class PriceBook(ShoppingPriceStore prices, MarketStore markets, Pl
         return (purse, [.. paid.Select(purse.Convert)]);
     });
 
+    /// <summary>The weekly budget in the household's currency, or null.</summary>
+    public decimal? Budget
+    {
+        get
+        {
+            var stored = settings.Get();
+            return stored is { WeeklyBudget: { } budget, BudgetCurrency: { } from } && Purse.Own is { } own && own != from
+                ? decimal.Round(Purse.Convert(budget, from, own), 2)
+                : stored.WeeklyBudget;
+        }
+    }
+
     /// <summary>The household's currencies.</summary>
     public Purse Purse => _read.Value.Purse;
 
     /// <summary>The price to show per item (<see cref="ShoppingPriceStore.All"/>).</summary>
-    public IReadOnlyDictionary<string, PaidPrice> All(string? market = null) => ShoppingPriceStore.Last(_read.Value.Paid, market);
+    public IReadOnlyDictionary<string, PaidPrice> All(Market? market = null) =>
+        ShoppingPriceStore.Last(_read.Value.Paid, market?.Name, MoneyAt(market));
 
     /// <summary>The same for sums and comparisons: without prices whose currency nobody knows.</summary>
-    public IReadOnlyDictionary<string, PaidPrice> Counted(string? market = null) =>
-        ShoppingPriceStore.Last(_read.Value.Paid.Where(Purse.Counts), market);
+    public IReadOnlyDictionary<string, PaidPrice> Counted(Market? market = null) =>
+        ShoppingPriceStore.Last(_read.Value.Paid.Where(Purse.Counts), market?.Name, MoneyAt(market));
 
     /// <summary>Last prices at other markets (<see cref="ShoppingPriceStore.Elsewhere"/>).</summary>
-    public IReadOnlyDictionary<string, IReadOnlyList<PaidPrice>> Elsewhere(string? market = null) =>
-        ShoppingPriceStore.Others(_read.Value.Paid, market);
+    public IReadOnlyDictionary<string, IReadOnlyList<PaidPrice>> Elsewhere(Market? market = null) =>
+        ShoppingPriceStore.Others(_read.Value.Paid, market?.Name, money: MoneyAt(market));
 
     /// <summary>Every comparable price per item, newest first.</summary>
     public IReadOnlyDictionary<string, IReadOnlyList<PaidPrice>> ByItem() => ShoppingPriceStore.PerName(_read.Value.Paid.Where(Purse.Counts));
+
+    /// <summary>What a section or list costs at a market, from <see cref="Counted"/>; how many of its lines have a price.</summary>
+    public (decimal Sum, int Known, int Items) Cost(ShoppingSection section, Market? market) =>
+        SectionCost.Of(Counted(market), section, market?.Name, MoneyAt(market));
+
+    private static string? MoneyAt(Market? market) => market is null ? null : Abroad.MarketCountry.Currency(market);
 
     /// <summary>A sum in the household's currency as text, for <paramref name="market"/> in the money paid there.</summary>
     public string Text(decimal sum, Market? market = null) => Purse.Text(sum, texts.Language.Culture, market);

@@ -23,10 +23,10 @@
     [Parameter] public int Total { get; set; }
 
     /// <summary>The trip's market (prices are noted per market), null when none is chosen.</summary>
-    [Parameter] public string? Market { get; set; }
+    [Parameter] public Market? Market { get; set; }
 
-    /// <summary>With several markets, each section with its market's name: lines are priced where they are bought, as in the sections.</summary>
-    [Parameter] public IReadOnlyList<(ShoppingSection Section, string? Market)>? Sections { get; set; }
+    /// <summary>With several markets, each section with its market: lines are priced where they are bought, as in the sections.</summary>
+    [Parameter] public IReadOnlyList<(ShoppingSection Section, Market? Market)>? Sections { get; set; }
 
     // Only when the budget area shows and some open line has a price. What is bought abroad stands in ShopAbroad, with its currency.
     private (decimal Sum, int Known, int Items)? Cost()
@@ -38,7 +38,7 @@
 
         var abroad = Border.Count is { Value: not null } count && !Border.Hidden ? count.OpenAbroad : null;
         var (sum, known, items) = Sections is { } sections
-            ? SectionCost.Add(sections.Select(s => SectionCost.Of(Prices.Counted(s.Market), s.Section with { Lines = AtHome(s.Section.Lines, abroad) }, s.Market)))
+            ? SectionCost.Add(sections.Select(s => Prices.Cost(s.Section with { Lines = AtHome(s.Section.Lines, abroad) }, s.Market)))
             : Single(AtHome(Open, abroad));
         return known > 0 ? (sum, known, items) : null;
     }
@@ -48,7 +48,7 @@
 
     private (decimal Sum, int Known, int Items) Single(IReadOnlyList<ShoppingLine> lines)
     {
-        var (sum, known, items, _) = ShoppingPriceStore.Total(Prices.Counted(Market), lines.Select(l => l.Name), Market);
+        var (sum, known, items, _) = ShoppingPriceStore.Total(Prices.Counted(Market), lines.Select(l => l.Name));
         return (sum, known, items);
     }
 

@@ -19,6 +19,19 @@ public sealed class ShoppingSyncStoreTests : IDisposable
     public void Dispose() => _dir.Dispose();
 
     [Fact]
+    public void ATickMadeOffline_KeepsItsOwnTime()
+    {
+        _ = _store.AddOwn("Brot");
+        _ = _store.AddOwn("Milch");
+        var key = ShoppingList.KeyOf("Brot");
+
+        _store.SetDone([(key, true), (ShoppingList.KeyOf("Milch"), true)], new Dictionary<string, TimeSpan> { [key] = TimeSpan.FromDays(1) });
+
+        var ticked = _store.GetAll().ToDictionary(e => e.Name, e => e.TickedAt);
+        Assert.Equal(ticked["Milch"]!.Value.AddDays(-1), ticked["Brot"]!.Value, TimeSpan.FromMinutes(1));
+    }
+
+    [Fact]
     public void SetDone_IsSafeToReplay()
     {
         _ = _store.AddOwn("Brot");

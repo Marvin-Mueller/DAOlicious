@@ -52,7 +52,8 @@ public sealed partial class ExchangeRateJob(
     internal async Task<bool> TryReadAsync(CancellationToken ct)
     {
         var now = time.GetUtcNow();
-        if (now < _next)
+        // The bank publishes once a day: with today's rate there is nothing newer, also after a restart.
+        if (now < _next || rates.Franc.On >= DateOnly.FromDateTime(now.UtcDateTime))
         {
             return false;
         }
@@ -71,8 +72,8 @@ public sealed partial class ExchangeRateJob(
             _next = now + Every;
             return true;
         }
-        catch (Exception e) when (e is HttpRequestException or IOException or UnauthorizedAccessException
-            || (e is OperationCanceledException && !ct.IsCancellationRequested))
+        // Whatever is wrong with the answer: an exception leaving this service would stop the whole app.
+        catch (Exception e) when (e is not OperationCanceledException || !ct.IsCancellationRequested)
         {
             LogFailed(logger, e);
             return false;
