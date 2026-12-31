@@ -32,7 +32,7 @@ jobs:
 
   # Reports the result under the names in the ruleset. A skipped check counts as passed there,
   # so a run for another label must not leave one behind: GitHub fills in a name from the
-  # matrix only when the job really runs, a skipped one is called "${{ matrix.check }}".
+  # matrix only when the job really runs, a skipped one is called "matrix.check".
   # Keep the names in the matrix.
   report:
     needs: full
