@@ -133,13 +133,18 @@ public static class CookFinish
         lock (household.Folder.Gate)
         {
             CookedDish? dish = null;
-            var rows = household.Changed(now, () => dish = household.Cooked.Undo(id ?? "", now, d => Revert(household, d, audiences.LocalDate(d.At))));
+            var rows = household.Changed(now, () => dish = household.Cooked.Undo(id ?? "", now, DayOf, d => Revert(household, d, DayOf(d))));
             if (dish is not null && household.History.Recent(now).FirstOrDefault(e => e.Source == HistorySource.Cooked && e.Group == dish.Id && !e.IsUndone) is { } entry)
             {
                 household.History.SetMove(entry.Id, new HistoryMove(now, Undone: true, rows), now);
             }
 
             return dish;
+        }
+
+        DateOnly DayOf(CookedDish dish)
+        {
+            return audiences.LocalDate(dish.At);
         }
     }
 

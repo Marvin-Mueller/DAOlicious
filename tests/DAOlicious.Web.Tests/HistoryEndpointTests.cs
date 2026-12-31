@@ -207,6 +207,35 @@ public sealed partial class ShoppingEndpointsTests
         Assert.Equal(opened, Assert.Single(Pantry.All()).Opened);
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task History_ASecondDishUsedUpTheRow_TheDayItWasOpenedIsRightAfterwards(bool setByHand)
+    {
+        SetupMash();
+        AtHome("Kartoffeln", 1600);
+        _ = await FinishAsync();
+        var gratin = Newest.Id;
+        DateOnly? day = setByHand ? new DateOnly(2026, 12, 20) : null;
+        if (setByHand)
+        {
+            _ = Pantry.Update("KARTOFFELN", 800, "g", day);
+        }
+
+        _ = await FinishMashAsync();
+        var mash = Newest.Id;
+        Assert.Empty(Pantry.All());
+
+        _ = await UndoAsync(gratin);
+        // The mash has used it, so it counts as open until that is undone too.
+        Assert.Equal(day ?? _factory.Services.GetRequiredService<AudienceResolver>().Today(), Pantry.All()[0].Opened);
+        _ = await UndoAsync(mash);
+
+        var row = Assert.Single(Pantry.All());
+        Assert.Equal([new PantryAmount(1600, "g")], row.Amounts);
+        Assert.Equal(day, row.Opened);
+    }
+
     [Fact]
     public async Task History_CookedPutBack_LeavesARowSomebodyChangedAlone_AlsoAtTheNextUndo()
     {
@@ -265,8 +294,8 @@ public sealed partial class ShoppingEndpointsTests
 
             var played = $"seed {seed}: {string.Join(", ", steps)}";
             Assert.True(Home.History.Recent(DateTimeOffset.UtcNow).All(e => e.IsUndone), played);
-            Assert.True(Pantry.All() is [{ Amounts: [{ Unit: "g" } amount] }] && Math.Abs(amount.Amount - grams) < 0.01,
-                $"{played} -> {string.Join(", ", Pantry.All().SelectMany(p => p.Amounts))}");
+            Assert.True(Pantry.All() is [{ Opened: null, Amounts: [{ Unit: "g" } amount] }] && Math.Abs(amount.Amount - grams) < 0.01,
+                $"{played} -> {string.Join("; ", Pantry.All().Select(p => $"{string.Join(", ", p.Amounts)}, opened {p.Opened}"))}");
             File.Delete(Path.Combine(_dir, HistoryStore.FileName));
             File.Delete(Path.Combine(_dir, CookedStore.FileName));
         }

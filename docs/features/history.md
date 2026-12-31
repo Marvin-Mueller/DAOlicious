@@ -47,9 +47,9 @@ nobody has to watch for one.
 10. **A cooking** knows more than its rows: `CookFinish.Undo` also takes back the answers and
     counts in what later dishes used ([after-cooking.md](after-cooking.md)). The history calls it, and
     the message on the recipe page strikes the history's row through. Putting a cooking back uses the
-    food again and lets the same cooking count again, so a second "Done" takes nothing out twice. Of two dishes
-    it is then the later one: the other may have used the same food meanwhile. The
-    answers do not return, "How was it?" is open again. It cannot be put back once the same recipe was
+    food again and lets the same cooking count again, so a second "Done" takes nothing out twice. Of
+    two dishes it is then the later one: the other may have used the same food meanwhile. The answers
+    do not return, "How was it?" is open again. It cannot be put back once the same recipe was
     finished anew within those six hours.
 11. **Kept** in `history.json` for 30 days, at most 150 entries and 2,000 changed rows. The limits
     are a choice, not measured.
