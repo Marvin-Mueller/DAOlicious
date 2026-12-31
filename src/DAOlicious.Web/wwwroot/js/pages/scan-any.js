@@ -1,12 +1,14 @@
-// The ways into /scan besides the live barcode (ADR 0095, ScanPage.razor): the shutter takes the
-// camera picture as a photo, "Einfügen" takes a link, text or picture from the clipboard, and
-// files can be chosen, pasted by keyboard or dropped. All of them end in the page's two forms.
-// A photo with a product barcode is answered from the barcode, read here on the device
+// The ways into /scan and /import besides the live barcode (ADR 0095, ScanEntry.razor): the shutter
+// takes the camera picture as a photo, "Einfügen" takes a link, text or picture from the clipboard
+// (js/pages/clipboard.js), and files can be chosen, pasted by keyboard or dropped. All of them end in the page's two forms.
+// What was pasted and would become a recipe is shown first (js/pages/paste-preview.js).
+// On /scan a photo with a product barcode is answered from the barcode, read here on the device
 // (js/pages/scanner.js); only other photos are uploaded.
 (() => {
     const page = () => document.querySelector('[data-scan-any]');
     const filesForm = () => page()?.querySelector('[data-scan-files]');
     const textForm = () => page()?.querySelector('[data-scan-form]');
+    const isRecipe = () => page()?.dataset.scanAny === 'recipe';
     const checked = new WeakSet(); // choices already searched for a barcode
 
     const say = nothing => {
@@ -32,6 +34,17 @@
         return true;
     };
 
+    // The preview hands back what the person wants to add.
+    const showWords = text => window.dao.previewWords?.(text, (words = text) => sendText(words));
+    const takeWords = text => { if (!showWords(text)) sendText(text); };
+    const takeFiles = files => (isRecipe() && filesForm() && window.dao.previewFiles?.(files, () => sendFiles(files))) || sendFiles(files);
+
+    const openField = () => {
+        const form = textForm();
+        form?.classList.add('is-open');
+        return form?.elements.text;
+    };
+
     const barcodeIn = async file => {
         if (!file.type.startsWith('image/')) return null;
         try {
@@ -45,7 +58,7 @@
     // Ahead of js/app.js (capture on window): one photo is searched for a barcode first.
     window.addEventListener('change', async e => {
         const input = e.target;
-        if (!(input instanceof HTMLInputElement) || !input.closest('[data-scan-files]') || input.files?.length !== 1) return;
+        if (!(input instanceof HTMLInputElement) || isRecipe() || !input.closest('[data-scan-files]') || input.files?.length !== 1) return;
         const [file] = input.files;
         if (checked.has(file)) return;
         e.stopImmediatePropagation();
@@ -75,35 +88,19 @@
         if (blob) sendFiles([new File([blob], 'scan.jpg', { type: 'image/jpeg' })]);
     };
 
-    // A picture wins over the text beside it: a copied photo often brings its address along.
-    const paste = async () => {
+    // null: refused (the "Paste" bubble was tapped away), so the field takes it by hand.
+    const take = content => {
         say(false);
-        try {
-            if (!navigator.clipboard.read) {
-                const text = (await navigator.clipboard.readText()).trim();
-                if (text) sendText(text); else say(true);
-                return;
-            }
-            const items = await navigator.clipboard.read();
-            const pictures = items.flatMap(item => {
-                const type = item.types.find(t => t.startsWith('image/'));
-                return type ? [{ item, type }] : [];
-            });
-            if (pictures.length && filesForm()) {
-                const files = await Promise.all(pictures.map(async ({ item, type }) => new File([await item.getType(type)], 'clipboard', { type })));
-                sendFiles(files);
-                return;
-            }
-            for (const type of ['text/plain', 'text/uri-list']) {
-                const item = items.find(i => i.types.includes(type));
-                const text = item ? (await (await item.getType(type)).text()).trim() : '';
-                if (text) { sendText(text); return; }
-            }
-            say(true);
-        } catch {
-            // Refused (the "Paste" bubble was tapped away): the field takes it by hand.
-            textForm()?.elements.text.focus();
-        }
+        if (!content) openField()?.focus();
+        else if (content.files.length && filesForm()) takeFiles(content.files);
+        else if (content.text) takeWords(content.text);
+        else say(true);
+    };
+
+    const paste = async () => {
+        let content = null;
+        try { content = await window.dao.readClipboard(); } catch { /* refused */ }
+        if (page()) take(content);
     };
 
     document.addEventListener('click', e => {
@@ -121,26 +118,46 @@
         history.back();
     }, true);
 
-    // Keyboard paste anywhere on the page; inside the field text pastes as usual.
+    // Keyboard paste anywhere on the page. Into the empty field of words it is shown like any other
+    // paste; in a field with words, or any other field, text pastes as usual.
     document.addEventListener('paste', e => {
         if (!page() || !e.clipboardData) return;
-        if (e.clipboardData.files.length && sendFiles([...e.clipboardData.files])) { e.preventDefault(); return; }
-        if (e.target instanceof Element && e.target.closest('input, textarea')) return;
+        if (e.clipboardData.files.length && takeFiles([...e.clipboardData.files])) { e.preventDefault(); return; }
         const text = e.clipboardData.getData('text/plain').trim();
-        if (text) { e.preventDefault(); sendText(text); }
+        if (!text) return;
+        const field = e.target instanceof Element ? e.target.closest('input, textarea') : null;
+        if (!field) { e.preventDefault(); takeWords(text); }
+        else if (field === textForm()?.elements.text && !field.value.trim() && showWords(text)) e.preventDefault();
     });
 
     document.addEventListener('dragover', e => { if (filesForm()) e.preventDefault(); });
     document.addEventListener('drop', e => {
         if (!filesForm() || !e.dataTransfer?.files.length) return;
         e.preventDefault();
-        sendFiles([...e.dataTransfer.files]);
+        takeFiles([...e.dataTransfer.files]);
     });
 
     const arm = () => {
         const button = document.querySelector('[data-scan-paste]');
-        if (button) button.hidden = !(navigator.clipboard?.read || navigator.clipboard?.readText);
+        if (!button) return;
+        button.dataset.asked = '';
+        button.hidden = !(navigator.clipboard?.read || navigator.clipboard?.readText);
+        if (button.hidden) openField();
     };
-    window.Blazor?.addEventListener('enhancedload', arm);
-    arm();
+    // A refused try answers below the camera, out of sight on a phone: the field comes into view.
+    let refusal = null;
+    const showRefusal = () => {
+        const form = textForm();
+        const field = form?.elements.text;
+        const now = field?.getAttribute('aria-invalid') === 'true' ? form.elements.__tries?.value : null;
+        if (now && now !== refusal) {
+            field.focus({ preventScroll: true });
+            form.scrollIntoView({ block: 'center' });
+        }
+        refusal = now;
+    };
+
+    const arrive = () => { arm(); showRefusal(); };
+    window.Blazor?.addEventListener('enhancedload', arrive);
+    arrive();
 })();

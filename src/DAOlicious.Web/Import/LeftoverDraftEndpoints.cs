@@ -41,7 +41,7 @@ public static class LeftoverDraftEndpoints
             var id = drafts.CreateGenerated(LeftoverDraftRequest.For(clean, party.Settings, party.Headcount), list);
             return id is null
                 ? Results.LocalRedirect(list)
-                : Results.Redirect($"/import/status/{jobs.EnqueueExtractDraft(id).Id}");
+                : Results.Redirect(ImportActivity.StatusHref(jobs.RunInBackground(jobs.EnqueueExtractDraft(id))));
         });
         return app;
     }

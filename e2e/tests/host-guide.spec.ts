@@ -50,11 +50,25 @@ test('A host opens the link without an account until it is ended', async ({ page
     await expect(end).toHaveCount(open - 1);
     await page.emulateMedia({ reducedMotion: 'no-preference' });
 
+    const makeLink = async () => {
+      await page.goto('/eating-out');
+      await page.getByRole('button', { name: 'Für Gastgeber' }).click();
+      await sheet.getByRole('button', { name: 'Link erstellen' }).click();
+      return { id: await sheet.locator('.invite-code').getAttribute('data-link-id'), url: await field.inputValue() };
+    };
+    const older = await makeLink();
+    const { id, url } = await makeLink();
+
+    // An older link ended next to a fresh code: only its row goes, the code cannot be shown again and stays.
+    await expectClosesSmoothly(page, [`#host-link li:has(form[data-ends-link="${older.id}"])`], () => sheet.locator(`form[data-ends-link="${older.id}"] button`).click());
+    await expect(field).toHaveValue(url);
+    await expect(sheet.getByRole('img', { name: 'QR-Code: Für Gastgeber' })).toBeVisible();
+    await theirs.goto(older.url);
+    await expect(theirs.getByRole('heading', { level: 1 })).toHaveText('Dieser Link gilt nicht mehr');
+    await theirs.goto(url);
+    await expect(theirs.getByRole('heading', { level: 1 })).toHaveText('Kochen für uns');
+
     // Ended next to its fresh code, the code closes with it.
-    await page.goto('/eating-out');
-    await page.getByRole('button', { name: 'Für Gastgeber' }).click();
-    await sheet.getByRole('button', { name: 'Link erstellen' }).click();
-    const id = await sheet.locator('.invite-code').getAttribute('data-link-id');
     await expectClosesSmoothly(page, ['#host-link .invite-code', `#host-link li:has(form[data-ends-link="${id}"])`], () => sheet.locator(`form[data-ends-link="${id}"] button`).click());
 
     await theirs.goto(link);

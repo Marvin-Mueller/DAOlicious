@@ -218,10 +218,11 @@ test('Set up, invite, sign out and sign in again with passkeys', async ({ page, 
   await expect(guest.locator('input[name="name"]')).toHaveValue('Robin');
   // The inviting phone sees it without a tap: the code gives way to who came in, then to the new state.
   const code = page.getByTestId('invite-code');
-  await expect(code).toContainText('Robin ist dabei');
-  await expect(code.getByRole('img')).toHaveCount(0);
-  await expect(page.locator('#access-link')).toHaveValue('');
-  await expect(code).toHaveCount(0);
+  await expectClosesSmoothly(page, ['.invite-code'], async () => {
+    await expect(code).toContainText('Robin ist dabei');
+    await expect(code.getByRole('img')).toHaveCount(0);
+    await expect(page.locator('#access-link')).toHaveValue('');
+  });
   await expect(page.locator('#zugang')).toContainText('Robin meldet sich selbst an');
   await guest.locator('form[action="/profile/delete"] button').click(); // keep the shared demo data as it was
   // Robin deletes their own account (two accounts, so it is allowed) after a confirm step.

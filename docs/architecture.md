@@ -143,6 +143,9 @@ Change them only together: skill
 `.claude/skills/change-schema`. The only exception: the runtime deletes rows permanently
 (`SqliteRecipeCommands`, after 7 days in the trash, ADR 0013).
 
+The words around a purpose ("zum Braten mit Speck") are one list for both sides:
+`ingest/daolicious_ingest/purposes.json`, read by the parser and embedded in `DAOlicious.Knowledge`.
+
 ## Languages
 
 All visible texts are in `src/DAOlicious.Web/Locales/<language>.json` (de, en,
