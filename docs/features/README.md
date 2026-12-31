@@ -75,10 +75,12 @@ The verdict itself, which every feature below builds on: [How a verdict is made]
 
 **Diary and eating out**
 - [reintroduction.md](reintroduction.md): guided test of one food at a time, day check, result into the settings
+- [diary-sentence.md](diary-sentence.md): the diary in one sentence, read by fixed words, confirmed in a sheet
 - [day-marks.md](day-marks.md): alcohol, stress and other reasons on a day, left out of the counting
 - [monthly-review.md](monthly-review.md): a month card that only counts what is stored
 - [nutrient-gaps.md](nutrient-gaps.md): fibre and calcium during elimination phases
 - [doctor-report.md](doctor-report.md): the report a person hands to their doctor
+- [person-in-own-words.md](person-in-own-words.md): a new person from a sentence or an allergy card, every setting confirmed
 - [scan.md](scan.md): scan anything: frame around the code, lists, packages, receipts, QR codes
 - [plate-photo.md](plate-photo.md): log a meal from a plate photo
 - [restaurant-memory.md](restaurant-memory.md): restaurants and who tolerated what
