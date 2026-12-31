@@ -63,6 +63,22 @@ public sealed class AdaptedRecipeTests
         Assert.Equal("Kartoffeln und Sahne mischen.", string.Concat(adapted.Steps[0].Select(s => s.Text)));
     }
 
+    [Fact]
+    public void Step_MarksTheSwappedFood_WhereTheListDescribesIt_UnlessAKeptLineCouldBeMeant()
+    {
+        var flag = Flag("Junger Gouda", "junger gouda", Sub("Veganer Reibekäse"));
+        var gouda = Line("100 g Junger Gouda", "junger gouda", 100, "g");
+        AdaptedRecipe Adapted(params RecipeIngredientDto[] lines)
+        {
+            return AdaptedRecipe.For(Recipe(lines, [flag], ["Den Gouda darüber verteilen."]))!;
+        }
+
+        var step = Assert.Single(Adapted(gouda, Cream).Steps);
+        Assert.Equal("Veganer Reibekäse", step.Single(s => s.Text == "Gouda").Substitute);
+        Assert.NotNull(Adapted(gouda).SwapOf(flag));
+        Assert.Equal(0, Adapted(gouda, Line("50 g Alter Gouda", "alter gouda", 50, "g")).ChangedSteps);
+    }
+
     /// <summary>The ingest rates these crescents as another food, but the flag keeps the word the steps use.</summary>
     [Fact]
     public void Step_MarksCrescents_SwappedOrLeftOut()

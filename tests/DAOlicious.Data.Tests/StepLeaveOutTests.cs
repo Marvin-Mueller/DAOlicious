@@ -117,7 +117,11 @@ public class StepLeaveOutTests
     [InlineData("knoblauchzehe", "Die Nudeln mit Knoblauch und Kümmel mischen.", "Die Nudeln mit Kümmel mischen.")]
     [InlineData("Zwiebelringe", "Kümmel und Zwiebel anbraten.", "Kümmel anbraten.")]
     [InlineData("Schwarze Oliven", "Kümmel und Oliven zugeben.", "Kümmel zugeben.")]
-    public void MarkStep_KnowsTheFoodAlone_WhereTheListNamesAPieceOrColour(string leftOut, string step, string expected) =>
+    [InlineData("junger gouda", "Kümmel und Gouda mischen.", "Kümmel mischen.")]
+    [InlineData("Junger geriebener Gouda", "Kümmel und Gouda mischen.", "Kümmel mischen.")]
+    [InlineData("Frische Knoblauchzehen", "Kümmel und Knoblauch anbraten.", "Kümmel anbraten.")]
+    [InlineData("Frische Knoblauchzehen", "Kümmel und Knoblauchzehen anbraten.", "Kümmel anbraten.")]
+    public void MarkStep_KnowsTheFoodAlone_WhereTheListNamesAPieceOrDescribesIt(string leftOut, string step, string expected) =>
         Assert.Equal(expected, Text(step, [leftOut], [$"frische {leftOut}", "Kümmel", "Wasser", "Nudeln"]));
 
     [Theory]
@@ -125,6 +129,16 @@ public class StepLeaveOutTests
     [InlineData("Schwarze Oliven", "natives Olivenöl, mild", "Kümmel und Oliven zugeben.", "Kümmel zugeben.")]
     public void MarkStep_AKeptOilIsNotTheFoodAlone(string leftOut, string oil, string step, string expected) =>
         Assert.Equal(expected, Text(step, [leftOut], [leftOut, oil, "Kümmel"]));
+
+    [Fact]
+    public void MarkStep_MarksTheCheeseTheListDescribes()
+    {
+        const string Step = "Die Masse in die Form füllen und den geriebenen Gouda gleichmäßig darüber verteilen.";
+        var parts = AdaptedRecipe.MarkStep(Step, null, ["Junger Gouda"], ["junger gouda", "Kartoffel", "Butter"]);
+
+        Assert.Equal(Step, string.Concat(parts.Select(p => p.Text)));
+        Assert.Equal(["Gouda"], parts.Where(p => p.LeftOut).Select(p => p.Text));
+    }
 
     [Fact]
     public void MarkStep_ASentenceWithOnlyTheFoodAlone_StaysMarked()
@@ -153,6 +167,9 @@ public class StepLeaveOutTests
     [InlineData("Rote Zwiebeln", "Zwiebel", "Kümmel und Zwiebeln anbraten.")] // the kept one in singular
     [InlineData("Schwarze Oliven", "Grüne Olive", "Kümmel und Oliven zugeben.")]
     [InlineData("Knoblauchzehen", "Knoblauchpulver", "Knoblauch und Kümmel zugeben.")] // the powder may be meant
+    [InlineData("Junger Gouda", "Alter Gouda", "Kümmel und Gouda mischen.")]
+    [InlineData("Frische Sahne", "Rahm", "Kümmel und Sahne mischen.")]
+    [InlineData("Saure Gurken", "Tomate", "Kümmel und Gurken mischen.")] // another food, not a described one
     [InlineData("Teigblätter", "Mehl", "Den Teig kneten.")]
     [InlineData("Rote Sauce", "Mehl", "Die Sauce abschmecken und Kümmel zugeben.")]
     [InlineData("Weiße Schokolade", "Kuvertüre", "Den Teig rühren. Die Schokolade schmelzen.")]
