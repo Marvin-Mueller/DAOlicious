@@ -183,7 +183,7 @@ public static class HostCheck
     /// The ingredients a hard-to-read line stands for: the ones worded like it, and only without any
     /// those that hold it as whole words. "Milch" must not pass for "Buttermilch".
     /// </summary>
-    private static IReadOnlyList<(RecipeDetail Part, RecipeIngredientDto Line)> LinesFor(string line, RatedList list)
+    private static List<(RecipeDetail Part, RecipeIngredientDto Line)> LinesFor(string line, RatedList list)
     {
         var words = WordsOf(line);
         if (words.Length == 0)
