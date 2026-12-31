@@ -33,8 +33,9 @@ import json
 import time
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, Any, Protocol
+from typing import Any, Protocol
 
+from daolicious_ingest.claude_api import ClaudeClient
 from daolicious_ingest.llm_client import (
     BudgetedClaude,
     ClaudeOptions,
@@ -42,9 +43,6 @@ from daolicious_ingest.llm_client import (
     setup_from_env,
     warn,
 )
-
-if TYPE_CHECKING:
-    import anthropic
 
 DEFAULT_MODEL = "claude-opus-5-5"
 
@@ -73,7 +71,6 @@ _OPTIONS = ClaudeOptions(
     default_budget_s=DEFAULT_TIME_BUDGET_S,
     timeout_s=_REQUEST_TIMEOUT_S,
     max_retries=_MAX_RETRIES,
-    without_package="heuristic only",
 )
 
 _SYSTEM_PROMPT = """\
@@ -213,7 +210,7 @@ class ClaudeRoleClassifier(BudgetedClaude[RoleCache]):
 
     def __init__(
         self,
-        client: anthropic.Anthropic,
+        client: ClaudeClient,
         cache: RoleCache,
         model: str = DEFAULT_MODEL,
         time_budget_s: float = DEFAULT_TIME_BUDGET_S,
@@ -271,8 +268,8 @@ def default_role_classifier(
 ) -> RoleClassifier | None:
     """Create the Claude classifier if configured, else return None.
 
-    Never raises: a missing key, ``DAOLICIOUS_LLM_ROLES=off`` or a missing
-    ``anthropic`` package all mean "heuristic only".
+    Never raises: a missing key and ``DAOLICIOUS_LLM_ROLES=off`` both mean
+    "heuristic only".
     """
     setup = setup_from_env(env, db_path, _OPTIONS)
     if setup is None:

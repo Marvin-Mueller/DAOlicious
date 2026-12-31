@@ -32,9 +32,9 @@ enforces this.
   only: with a batch of ten or more, .NET recompiled the busy methods and the scorer grew to 85 MB. The
   re-rating after a start, with Python next to it, left 22 MB on 2026-12-25. Now the image's
   scorer never recompiles (`TieredCompilation=false`): 29 MB for a batch of 25, in the same time. The ingest loads
-  `recipe_scrapers` (30 MB) only when it reads a page. The `anthropic` package (60 MB) loads
-  only for a request to Claude, no longer for every job that has a key: on 2026-12-31 Python held 102 MB in a
-  re-rating. The web app grew as well, to 240 and 278 MB resident at the two lows of that day: compiled code and type data, and
+  `recipe_scrapers` (30 MB) only when it reads a page. A request to Claude
+  goes out with the standard library (`claude_api.py`, 6 MB) instead of the `anthropic` package (83 MB in a bare
+  Python): on 2026-12-31 Python held 102 MB in a re-rating. The web app grew as well, to 240 and 278 MB resident at the two lows of that day: compiled code and type data, and
   more of both once .NET recompiled the busy methods. The image now holds it precompiled and without tiered
   compilation, like the scorer: 235 instead of 268 MB once every page was opened eight times (measured with the
   demo data), with first page loads as fast as before. The files

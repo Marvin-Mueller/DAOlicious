@@ -283,7 +283,7 @@ def _delete_photos(draft_dir: Path) -> None:
 def match_plate(
     draft_dir: Path,
     *,
-    client: Any = None,  # noqa: ANN401 -- anthropic client or test double
+    client: Any = None,  # noqa: ANN401 -- Claude client or test double
     model: str = DEFAULT_MODEL,
     cli_cmd: list[str] | None = None,
 ) -> list[str]:
