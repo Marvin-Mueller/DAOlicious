@@ -17,7 +17,8 @@ public sealed partial class TraitMatcher
         var gaps = NameGaps.Of(written ?? text, shape);
 
         var candidates = new List<(int Start, int End, int Rank, TraitEntry Entry)>();
-        foreach (var entry in Entries.Where(e => e.After is null))
+        var writtenKeys = _keys.In(text);
+        foreach (var entry in writtenKeys.Where(e => e.After is null))
         {
             foreach (var start in Occurrences(text, entry.Key, entry.Mode)
                 .Where(s => !IsRuledOut(entry, text, joined, s, gaps) && StandsTogether(entry, s, gaps.Loose)))
@@ -28,12 +29,12 @@ public sealed partial class TraitMatcher
 
         foreach (var (name, start) in heads ?? [])
         {
-            candidates.AddRange(Entries.Where(e => e.Mode == TraitMatchMode.Name && e.Key == name)
+            candidates.AddRange(_nameEntries.Where(e => e.Key == name)
                 .Select(e => (start, start + e.Key.Length, e.Key.Length * 2, e)));
         }
 
         candidates.AddRange(BridgedCandidates(text, joined));
-        candidates.AddRange(SplitBakeCandidates(text, joined ?? text, shape ?? new LineShape(0, 0, [text]), candidates));
+        candidates.AddRange(SplitBakeCandidates(writtenKeys, text, joined ?? text, shape ?? new LineShape(0, 0, [text]), candidates));
         candidates.AddRange([.. FillingCandidates(text, joined ?? text, candidates)]);
         var accepted = new List<(int Start, int End)>();
         var result = new List<(TraitEntry Entry, int End)>();
