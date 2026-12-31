@@ -117,7 +117,7 @@ public sealed class TasteRuleTests
     [Fact]
     public void Clean_NothingTyped_IsEmpty_AndTwoLettersAreEnough()
     {
-        Assert.Empty(TasteRule.Clean((string?)null));
+        Assert.Empty(TasteRule.Clean(null));
         Assert.Empty(TasteRule.Clean((IEnumerable<string>?)null));
         Assert.Equal(["Ei"], TasteRule.Clean([null!, "Ei"]));
     }
