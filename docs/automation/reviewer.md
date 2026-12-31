@@ -213,6 +213,12 @@ comment is the oldest does sections 2a to 2c; the others skip them.
      unreviewed. GitHub merges once the required checks of the `master` ruleset pass;
      red checks keep it open (the developer agent picks it up). Add a line
      `Auto-merge on for <head-sha>.` to your verdict comment.
+   - **Check that the run really started:** about a minute later
+     `gh api "repos/Marvin-Mueller/DAOlicious/actions/workflows/full-tests.yml/runs?head_sha=<head-sha>" --jq .total_count`
+     must be higher than before. If it is not, and the head has no ".NET" check either, turn
+     auto-merge off and on once. Still no run: say so in your final message, the next run tries again.
+     A head whose CI ran before this workflow existed starts none (GitHub tests its old merge
+     commit), but that CI run holds all tests: start its failed jobs again instead.
    - **Never merge directly before that run:** ".NET" and "Build Docker image" are missing until it
      is done, and GitHub refuses the merge. If a PR has them green for the approved head and
      auto-merge is off (or cannot be turned on because everything is green), merge directly, SHA-pinned:
