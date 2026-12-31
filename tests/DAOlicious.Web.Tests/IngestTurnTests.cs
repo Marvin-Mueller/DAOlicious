@@ -113,14 +113,33 @@ public sealed class IngestTurnTests : IDisposable
         using var next = await _jobs.TakeTurnAsync(CancellationToken.None).WaitAsync(TimeSpan.FromSeconds(30));
     }
 
+    [Fact]
+    public async Task DemoHousehold_CopiesTheReadyMadeRecipes_WithoutPythonOrATurn()
+    {
+        var ready = Path.Combine(_dir, "ready-made");
+        _ = Directory.CreateDirectory(Path.Combine(ready, "recipe-images"));
+        await File.WriteAllTextAsync(Path.Combine(ready, "recipe-images", "a.jpg"), "photo");
+        await File.WriteAllBytesAsync(Path.Combine(ready, "recipes.db"), []);
+        var home = Home();
+        using var demo = Demo(home, Path.Combine(_dir, "no-python"), new Messages(), () => MemoryGuard.MinAvailableBytes, ready);
+        using var turn = await _jobs.TakeTurnAsync(CancellationToken.None);
+
+        await demo.StartAsync(CancellationToken.None);
+        await demo.ExecuteTask!.WaitAsync(TimeSpan.FromSeconds(30));
+
+        var dir = AgentDemoHousehold.DirectoryOf(home.Folder);
+        Assert.True(File.Exists(Path.Combine(dir, "recipes.db")));
+        Assert.Equal("photo", await File.ReadAllTextAsync(Path.Combine(dir, "recipe-images", "a.jpg")));
+    }
+
     private HouseholdStores Home() => new(HouseholdRegistry.HomeId, new HouseholdFolder(_dir), TimeProvider.System);
 
-    private AgentDemoHousehold Demo(HouseholdStores home, string python, Messages log, Func<long?> availableBytes) =>
+    private AgentDemoHousehold Demo(HouseholdStores home, string python, Messages log, Func<long?> availableBytes, string? readyMade = null) =>
         new(
             new HouseholdRegistry(home),
             _jobs,
             Options.Create(new RecipeImportOptions { PythonPath = python, WorkingDirectory = _dir }),
-            Options.Create(new AgentDemoOptions { Enabled = true, DelaySeconds = 0 }),
+            Options.Create(new AgentDemoOptions { Enabled = true, DelaySeconds = 0, ReadyMade = readyMade }),
             new Env(),
             TimeProvider.System,
             log)

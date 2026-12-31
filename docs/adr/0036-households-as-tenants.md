@@ -248,3 +248,9 @@ thread) and the E2E with two signed-in households, which needs the invitation of
 - **Cookies of deleted accounts**: `UnknownHouseholdMiddleware` signs out a sign-in cookie
   whose account no longer exists, so it never falls back to household one before the
   stamp check.
+
+## Amendment 2026-12-31: `/ops` is for machines
+- With a passkey, `/ops` answers only `GET /ops/status`, for accounts of household one (and
+  `POST /ops/vitals` for every signed-in browser). All other `/ops` paths, new ones included,
+  take the site password. The nightly backup and the watch use it already; people download
+  their own household's data under Settings.
