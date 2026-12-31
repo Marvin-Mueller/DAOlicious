@@ -10,19 +10,14 @@ namespace DAOlicious.Knowledge.Tests;
 /// </summary>
 public class SubstitutionInvariantTests
 {
-    private static readonly KnowledgeBase Kb = KnowledgeBase.Create(TestSighi.Load());
+    private static readonly KnowledgeBase Kb = EverySwap.Kb;
 
     public static TheoryData<string, string> AllSubstitutes()
     {
-        var sources = TraitMatcher.LoadEmbedded().Entries.Where(e => e.Alternatives.Count > 0).Select(e => e.Key)
-            .Concat(new SubstitutionRepository().Entries.Select(e => e.FromCanonical))
-            .Distinct(StringComparer.Ordinal);
-
         var data = new TheoryData<string, string>();
-        foreach (var from in sources)
+        foreach (var from in EverySwap.Foods)
         {
-            foreach (var to in Enum.GetValues<CookingContext>()
-                .SelectMany(c => Kb.FindAll(from, from, c))
+            foreach (var to in EverySwap.Of(from)
                 .Where(s => !s.LabelCheck)
                 .Select(s => s.ToDisplay)
                 .Distinct(StringComparer.Ordinal))
@@ -38,9 +33,7 @@ public class SubstitutionInvariantTests
     [MemberData(nameof(AllSubstitutes))]
     public void Substitute_DoesNotBringBackWhatItFixes(string from, string toDisplay)
     {
-        var substitution = Enum.GetValues<CookingContext>()
-            .SelectMany(c => Kb.FindAll(from, from, c))
-            .First(s => s.ToDisplay == toDisplay);
+        var substitution = EverySwap.Of(from).First(s => s.ToDisplay == toDisplay);
         var fixes = substitution.Fixes!;
         if (string.IsNullOrWhiteSpace(fixes.SubstituteKey))
         {

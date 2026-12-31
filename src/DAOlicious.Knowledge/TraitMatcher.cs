@@ -45,6 +45,9 @@ public sealed partial class TraitMatcher
         IReadOnlyList<TraitEntry> entries, IReadOnlyList<TraitQualifier> qualifiers, IReadOnlyList<PlantSubstitute> plantSubstitutes)
     {
         Entries = entries;
+        _keys = new KeyIndex(entries);
+        _nameEntries = [.. entries.Where(e => e.Mode == TraitMatchMode.Name)];
+        _bridges = [.. entries.Where(e => e.Bridges)];
         _qualifiers = qualifiers;
         _plantSubstitutes = plantSubstitutes;
         _crumbs = [.. entries.Where(e => e.Key.EndsWith(FreeBehind, StringComparison.Ordinal)).Select(e => e.Key[..^FreeBehind.Length])];
