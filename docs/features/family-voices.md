@@ -9,7 +9,7 @@ Decisions: [ADR 0091](../adr/0091-family-voices.md).
    heard. An audio file (a voice message, a voice memo) can be chosen instead. A recording for
    somebody who is already there without one joins their entry (same name), and so do a name and
    photo alone; a second recording of the same person gets its own card.
-2. **Card** under the verdict: photo, "Von Oma" or "Oma erzählt", the date, and the browser's own
+2. **Card** in the folded row "Personen und Stimmen" of "Mehr zum Rezept": photo, "Von Oma" or "Oma erzählt", the date, and the browser's own
    player when there is a recording. Its pencil changes name and photo, downloads the recording or
    deletes it after a second tap. The person stays then, and can be removed the same way, also
    with a second tap. "Speichern" on the empty sheet asks for the name there, so a chosen photo stays.

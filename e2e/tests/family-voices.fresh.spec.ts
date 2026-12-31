@@ -1,5 +1,5 @@
 import type { Locator, Page } from '@playwright/test';
-import { test, expect, expectNoHorizontalScroll } from './fixtures';
+import { test, expect, expectNoHorizontalScroll, openExtra } from './fixtures';
 
 type Mic = { askFor: number; streams: MediaStream[] };
 
@@ -69,6 +69,7 @@ async function removePerson(page: Page) {
 }
 
 async function removeRecording(page: Page, left = 0) {
+  await openExtra(page, '#voices');
   await page.getByRole('button', { name: 'Aufnahme bearbeiten' }).first().click();
   const edit = page.getByRole('dialog', { name: 'Aufnahme bearbeiten' });
   await edit.getByText('Aufnahme löschen').click();
@@ -159,6 +160,14 @@ test('A chosen audio file is saved; one that is too large says so at once', asyn
   await removeRecording(page);
 });
 
+test('A refused file says so where the person looks', async ({ page }) => {
+  await page.goto(recipe);
+  const sheet = await openRecorder(page);
+  await sheet.getByLabel('Audiodatei wählen').setInputFiles({ name: 'a.mp3', mimeType: 'audio/mpeg', buffer: Buffer.from('no audio') });
+  await sheet.getByRole('button', { name: 'Speichern' }).click();
+  await expect(page.locator('#voices').getByText(/Diese Datei geht nicht/)).toBeInViewport();
+});
+
 test('Name and photo change later; a refused photo costs no unsaved recording', async ({ page }) => {
   await page.goto(recipe);
   let sheet = await openRecorder(page);
@@ -173,11 +182,13 @@ test('Name and photo change later; a refused photo costs no unsaved recording', 
   await sheet.getByRole('button', { name: 'Abbrechen' }).click();
 
   const edit = page.getByRole('dialog', { name: 'Aufnahme bearbeiten' });
+  await openExtra(page, '#voices');
   await page.getByRole('button', { name: 'Aufnahme bearbeiten' }).click();
   await edit.getByLabel('Von wem ist das Rezept?').fill('Grossmutter');
   await edit.locator('input[name=photo]').setInputFiles({ name: 'bild.svg', mimeType: 'image/svg+xml', buffer: Buffer.from('<svg/>') });
   await edit.getByRole('button', { name: 'Speichern' }).click();
-  await expect(page.getByText('Das Foto ging nicht. Nimm ein anderes.')).toBeVisible();
+  // Far below the header: the page goes there.
+  await expect(page.getByText('Das Foto ging nicht. Nimm ein anderes.')).toBeInViewport();
   await expect(page.getByRole('heading', { name: 'Grossmutter erzählt' })).toBeVisible();
 
   await page.reload();
@@ -186,6 +197,7 @@ test('Name and photo change later; a refused photo costs no unsaved recording', 
   await sheet.getByRole('button', { name: 'Abbrechen' }).click();
 
   // "Speichern" right after choosing waits for the small copy (js/app.js).
+  await openExtra(page, '#voices');
   await page.getByRole('button', { name: 'Aufnahme bearbeiten' }).click();
   await edit.locator('input[name=photo]').setInputFiles({ name: 'foto.png', mimeType: 'image/png', buffer: png });
   await edit.getByRole('button', { name: 'Speichern' }).click();

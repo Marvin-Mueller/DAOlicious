@@ -37,15 +37,18 @@ test('The Nutri-Score chip keeps the text that was switched to, without a reques
 
   const pages: string[] = [];
   page.on('request', r => { if (new URL(r.url()).pathname === recipe) pages.push(r.url()); });
-  await page.locator('.recipe__facts a.nutri-chip').click();
-  await expect(page).toHaveURL(/\?version=original#nutrition-heading$/);
-  await expect(page.locator('#nutrition-heading')).toBeInViewport();
+  const label = page.locator('#nutrition-sheet');
+  await page.locator('.recipe__facts button.nutri-chip').click();
+  await expect(label.locator('.fact-label')).toBeInViewport();
+  await page.keyboard.press('Escape');
+  await expect(label).toBeHidden();
+  await expect(page).toHaveURL(/\?version=original$/);
   await expect(lines).toHaveCount(0);
 
   await page.locator('.adapt__switch').getByText('Angepasst', { exact: true }).click();
   await expect(lines).not.toHaveCount(0);
-  await page.locator('.recipe__facts a.nutri-chip').click();
-  await expect(page).toHaveURL(new RegExp(`${recipe}#nutrition-heading$`));
+  await page.locator('.recipe__facts button.nutri-chip').click();
+  await expect(label.locator('.fact-label')).toBeInViewport();
   await expect(lines).not.toHaveCount(0);
   expect(pages).toEqual([]);
 });
@@ -81,14 +84,12 @@ test('A long name keeps the "?" at the row\'s end and the homemade link off the 
   await expectNoHorizontalScroll(page);
 });
 
-test('The Nutri-Score chip leads to the nutrition label; a recipe without a score has none', async ({ page }) => {
+test('The Nutri-Score chip opens the nutrition label; a recipe without a score has none', async ({ page }) => {
   await page.goto(recipe);
-  const chip = page.locator('.recipe__facts a.nutri-chip');
+  const chip = page.locator('.recipe__facts button.nutri-chip');
   await expect(chip).toHaveAccessibleName(/^Nutri-Score [A-E] \(/);
   await chip.click();
-  await expect(page).toHaveURL(new RegExp(`${recipe}#nutrition-heading$`));
-  await expect(page.locator('.nutri details')).toHaveAttribute('open', '');
-  await expect(page.locator('#nutrition-heading')).toBeInViewport();
+  await expect(page.locator('#nutrition-sheet .fact-label')).toBeInViewport();
 
   await page.goto('/recipe/red-shakshuka');
   await expect(page.locator('.recipe__title')).toBeVisible();

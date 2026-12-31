@@ -1,7 +1,7 @@
 /* Someone telling the recipe (docs/features/family-voices.md): who tells it above the browser's
    own player on the recipe page, and the recorder in its sheet (js/pages/voice-recorder.js). */
 
-.voices { display: grid; gap: var(--space-3); margin-block: var(--space-4); }
+.voices { display: grid; gap: var(--space-3); margin-block: var(--space-2); }
 .voice {
     display: grid;
     gap: var(--space-3);

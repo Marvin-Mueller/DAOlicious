@@ -8,7 +8,8 @@
    (js/pages/voice-recorder.js); without a microphone or script the same form takes an audio file. *@
 @if (Voices.Count > 0 || ProblemText is not null)
 {
-    <section id="@RecipeVoiceEndpoints.Anchor" class="voices" aria-label="@T["Recipe.Voice.Section"]" data-tour="recipe-voice">
+    <SectionFold Id="@RecipeVoiceEndpoints.Anchor" HeadingId="voices-heading" Title="@T["Recipe.Voice.Section"]" Value="@Tellers" KeepOpen="voices" Arrive="@(Result is not null)" Tour="recipe-voice" Sub>
+        <div class="voices">
         @if (ProblemText is { } problem)
         {
             <Notice Kind="warn">@problem</Notice>
@@ -19,7 +20,7 @@
                 <div class="voice__head">
                     <Avatar Name="@(voice.By ?? "")" PhotoPath="@PhotoOf(voice)" />
                     <div class="voice__who">
-                        <h2 class="voice__name">@NameOf(voice)</h2>
+                        <h4 class="voice__name">@NameOf(voice)</h4>
                         <p class="voice__meta">@voice.On.ToString("d", T.Language.Culture)</p>
                     </div>
                     <button type="button" class="icon-btn" popovertarget="@EditId(index)" aria-haspopup="dialog"
@@ -33,7 +34,8 @@
                 }
             </article>
         }
-    </section>
+        </div>
+    </SectionFold>
 
     @foreach (var (index, voice) in Voices.Index())
     {
@@ -134,6 +136,8 @@
 
     /// <summary>A told recording this recipe did not get: its number on the device.</summary>
     [Parameter] public long? Left { get; set; }
+
+    private string? Tellers => Voices.Select(v => v.By).OfType<string>().Distinct().ToList() is { Count: > 0 } names ? T.Text(TextRef.List(names)) : null;
 
     private static string EditId(int index) => $"voice-edit-{index}";
 

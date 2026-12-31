@@ -53,6 +53,22 @@ for (const screen of screens) {
       expect(wrong).toEqual([]);
     });
 
+    test('"Warum?" for several people keeps every verdict in its box', async ({ page }) => {
+      const { personId, post } = await ownPerson(page, `Warum ${screen.width} ${screen.text}`);
+      try {
+        await page.goto('/recipe/yellow-kartoffelgratin');
+        await openSheet(page, 'why-sheet');
+        const sheet = page.locator('#why-sheet');
+        await expect(sheet.locator('.fact-label__value--verdict').first()).toBeVisible();
+        expect(await sheet.evaluate(el => {
+          const box = el.querySelector('.fact-label')!.getBoundingClientRect();
+          return [...el.querySelectorAll('.fact-label__value')].filter(v => v.getBoundingClientRect().right > box.right).map(v => v.textContent!.trim());
+        })).toEqual([]);
+      } finally {
+        await post('/profile/delete', { id: personId });
+      }
+    });
+
     test('"Beschwerden eintragen": title and "Abbrechen" are on the screen, "Speichern" one scroll away', async ({ page }) => {
       await page.goto('/diary?person=standard');
       await page.locator('[popovertarget="diary-complaint"]').first().click();
