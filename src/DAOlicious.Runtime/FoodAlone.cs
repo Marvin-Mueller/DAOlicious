@@ -64,25 +64,43 @@ internal static partial class FoodAlone
     /// </summary>
     private static IEnumerable<string> Shorter(string name)
     {
-        var plain = Describing().Replace(name, "");
+        var described = Describing().Match(name);
+        var plain = name[described.Length..];
         var piece = AdaptedRecipe.PieceWords.Where(p => plain.EndsWith(p, StringComparison.OrdinalIgnoreCase)).MaxBy(p => p.Length);
-        return new[] { plain, plain[..^(piece?.Length ?? 0)].Trim() }.Where(food => food.Length > 3
-            && food.Length < name.Length
-            && !IsGeneral(food[(food.LastIndexOf(' ', StringComparison.Ordinal) + 1)..])
-            && !Stocks.Any(s => food.EndsWith(s, StringComparison.OrdinalIgnoreCase)));
+        if (plain.Length < name.Length && IsFood(plain) && !(described.Groups["more"].Success && Is(GroupWords, plain)))
+        {
+            yield return plain;
+        }
+
+        if (piece is not null && plain[..^piece.Length].Trim() is var whole && IsFood(whole))
+        {
+            yield return whole;
+        }
     }
 
-    /// <summary>One of <see cref="GeneralWords"/>, also with an ending ("Schokoladen|stücke").</summary>
-    private static bool IsGeneral(string word) =>
-        GeneralWords.Any(g => word.StartsWith(g, StringComparison.OrdinalIgnoreCase) && AdaptedRecipe.Endings.Contains(word[g.Length..], StringComparer.OrdinalIgnoreCase));
+    private static bool IsFood(string food) =>
+        food.Length > 3 && !Is(GeneralWords, food) && !Stocks.Any(s => food.EndsWith(s, StringComparison.OrdinalIgnoreCase));
+
+    /// <summary>True when the last word of <paramref name="food"/> is one of <paramref name="words"/>, also with an ending ("Schokoladen|stücke").</summary>
+    private static bool Is(string[] words, string food)
+    {
+        var word = food[(food.LastIndexOf(' ', StringComparison.Ordinal) + 1)..];
+        return words.Any(w => word.StartsWith(w, StringComparison.OrdinalIgnoreCase) && AdaptedRecipe.Endings.Contains(word[w.Length..], StringComparer.OrdinalIgnoreCase));
+    }
+
+    /// <summary>Colours, without their ending.</summary>
+    internal const string Colours = "grün|schwarz|rot|gelb|weiß|weiss|braun";
+
+    /// <summary>Age, state, size and origin, without their ending.</summary>
+    internal const string Descriptions = "jung|mittelalt|alt|gereift|reif|frisch|getrocknet|luftgetrocknet|gedörrt"
+        + "|geräuchert|gehackt|gerieben|gemahlen|geröstet|gebeizt|eingelegt|mariniert|gekocht|geschält|passiert|klein|groß|gross|ganz|mild|scharf"
+        + "|griechisch|italienisch|spanisch|fettarm|festkochend|mehligkochend";
 
     /// <summary>
     /// Describing words in front of a food that a step mostly drops: colour, age, state, size, origin.
     /// Only words that leave the food what it is: "Saure Sahne" and "Vegane Butter" are other foods.
     /// </summary>
-    [GeneratedRegex("^(?:(?:grün|schwarz|rot|gelb|weiß|weiss|braun|jung|mittelalt|alt|gereift|reif|frisch|getrocknet|luftgetrocknet|gedörrt"
-        + "|geräuchert|gehackt|gerieben|gemahlen|geröstet|gebeizt|eingelegt|mariniert|gekocht|geschält|passiert|klein|groß|gross|ganz|mild|scharf"
-        + "|griechisch|italienisch|spanisch|fettarm|festkochend|mehligkochend)(?:e|er|es) )+", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    [GeneratedRegex("^(?:(?:" + Colours + "|(?<more>" + Descriptions + "))(?:e|er|es) )+", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex Describing();
 
     /// <summary>
@@ -93,10 +111,19 @@ internal static partial class FoodAlone
     [
         "Teig", "Sauce", "Soße", "Salat", "Lasagne", "Pizza", "Curry", "Kuchen", "Torte", "Gebäck", "Grütze", "Pesto",
         "Burger", "Sandwich", "Toast", "Raclette", "Fondue", "Guss", "Tortenguss",
-        "Strudel", "Auflauf", "Gratin", "Quiche", "Tarte", "Eintopf", "Risotto", "Omelett", "Omelette", "Pfannkuchen", "Crêpe", "Waffel",
-        "Muffin", "Keks", "Knödel", "Fladen", "Brötchen", "Wrap", "Taco", "Füllung", "Masse", "Mischung",
-        "Käse", "Sahne", "Rahm", "Creme", "Crème", "Schokolade", "Schoggi", "Kuvertüre", "Couverture", "Wein", "Essig", "Salz", "Brot", "Reis", "Nudel", "Pasta",
+        "Strudel", "Auflauf", "Gratin", "Quiche", "Tarte", "Eintopf", "Risotto", "Omelett", "Omelette", "Pfannkuchen", "Crêpe",
+        "Muffin", "Taco", "Füllung", "Masse", "Mischung",
+        "Käse", "Schokolade", "Schoggi", "Kuvertüre", "Couverture", "Wein", "Essig", "Salz", "Brot", "Reis", "Nudel", "Pasta",
         "Fleisch", "Geflügel", "Filet", "Fisch", "Wurst", "Gemüse", "Kohl", "Obst", "Frucht", "Früchte", "Beere", "Kräuter", "Saft", "Limette",
+    ];
+
+    /// <summary>
+    /// Groups that count as general only behind a describing word: "Getrocknete Pilze" says which of them, a step's
+    /// "Pilze" may be the kept champignons. "Speckwürfel" is the only bacon of its recipe, so "Speck" means it.
+    /// </summary>
+    private static readonly string[] GroupWords =
+    [
+        "Waffel", "Keks", "Knödel", "Fladen", "Brötchen", "Wrap", "Sahne", "Rahm", "Creme", "Crème",
         "Pilz", "Nuss", "Nüsse", "Kern", "Korn", "Körner", "Samen", "Flocke", "Getreide", "Müsli", "Hülsenfrucht", "Hülsenfrüchte",
         "Trockenfrucht", "Trockenfrüchte", "Trockenobst", "Dörrobst", "Meeresfrucht", "Meeresfrüchte", "Muschel", "Alge", "Sprosse",
         "Schinken", "Speck", "Rübe", "Kürbis", "Gewürz", "Schote", "Blatt", "Blätter", "Fett",

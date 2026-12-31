@@ -73,6 +73,7 @@ public class StepLeaveOutTests
     [InlineData("Das Fleisch braten. Die Auberginen (geschält) salzen.", "Das Fleisch braten.")]
     [InlineData("Das Fleisch braten. Die Auberginen mit grobem Meersalz bestreuen.", "Das Fleisch braten.")]
     [InlineData("Das Fleisch braten. Auberginen würfeln, Nudelwasser salzen.", "Das Fleisch braten. Auberginen würfeln, Nudelwasser salzen.")]
+    [InlineData("Das Fleisch braten. Die Auberginen (und das Wasser) salzen.", "Das Fleisch braten. Die Auberginen (und das Wasser) salzen.")]
     [InlineData("Das Fleisch braten. Auberginen zugeben, salzen.", "Das Fleisch braten. Auberginen zugeben, salzen.")]
     [InlineData("Das Fleisch braten. Mit Salz, Auberginen anrichten.", "Das Fleisch braten. Mit Salz, Auberginen anrichten.")]
     public void Clean_SaltOnTheLeftOutFoodGoesAlong(string step, string expected) =>
@@ -163,7 +164,12 @@ public class StepLeaveOutTests
     [InlineData("Junger Gouda", "Den jungen Gouda und die Butter in die Pfanne geben.", "Die Butter in die Pfanne geben.")]
     [InlineData("Getrocknete Tomaten", "Die getrockneten Tomaten und das Basilikum zugeben.", "Das Basilikum zugeben.")]
     [InlineData("Frischer Ingwer", "Den frischen Ingwer und den Knoblauch zugeben.", "Den Knoblauch zugeben.")]
-    [InlineData("Gouda", "Butter, geriebenen Gouda und Basilikum mischen.", "Butter und Basilikum mischen.")]
+    [InlineData("Gouda", "Butter, geriebenen Gouda und Basilikum mischen.")] // the basil may be grated too
+    [InlineData("Gouda", "Butter, geriebenen Gouda und das Basilikum mischen.", "Butter und das Basilikum mischen.")]
+    [InlineData("Knoblauchzehen", "Butter und gehackten Knoblauch, Basilikum zugeben.")]
+    [InlineData("Knoblauchzehen", "Butter und gehackten Knoblauch & Basilikum zugeben.")]
+    [InlineData("Gouda", "Den würzigen Gouda und die Butter zugeben.", "Die Butter zugeben.")] // the article tells it is an adjective
+    [InlineData("Gouda", "Mit würzigem Gouda und Butter mischen.")]
     [InlineData("Gouda", "Butter und den geriebenen Gouda mischen.", "Butter mischen.")]
     [InlineData("Junger Gouda", "Den geriebenen Gouda und Butter zugeben.")] // the butter is not grated
     [InlineData("Junger Gouda", "Den fein geriebenen Gouda und die Butter zugeben.")]
@@ -173,6 +179,37 @@ public class StepLeaveOutTests
     public void MarkStep_NeverLeavesAnAdjectiveBehind(string leftOut, string step, string? expected = null) =>
         Assert.Equal(expected ?? step, Text(step, [leftOut],
             [leftOut, "Butter", "Basilikum", leftOut == "Tomate" ? "Gehackte Tomaten" : "Wasser", leftOut == "Knoblauchzehen" ? "Wasser" : "Knoblauch"]));
+
+    [Theory]
+    [InlineData("Knoblauch", "Schäle Knoblauch und die Zwiebeln.", "Schäle die Zwiebeln.")]
+    [InlineData("Gouda", "Wasche die Tomaten und schneide Gouda in Würfel.")]
+    [InlineData("Gouda", "Wasche die Tomaten und verknete Gouda und die Butter.", "Wasche die Tomaten und verknete die Butter.")]
+    [InlineData("Junger Gouda", "Reibe Gouda und die Butter in die Schüssel.", "Reibe die Butter in die Schüssel.")]
+    [InlineData("Junger Gouda", "Reibe jungen Gouda und die Butter in die Schüssel.")]
+    [InlineData("Gouda", "Combine Gouda and the Butter in a bowl.", "Combine the Butter in a bowl.")]
+    [InlineData("Gouda", "Then Gouda and the Butter.", "Then the Butter.")]
+    [InlineData("Gouda", "Heute Gouda und die Butter zugeben.", "Heute die Butter zugeben.")]
+    [InlineData("Gouda", "Außerdem Gouda und die Butter zugeben.", "Außerdem die Butter zugeben.")]
+    [InlineData("Gouda", "Butter sowie Gouda mischen.", "Butter mischen.")]
+    [InlineData("Pfeffer", "Mit Salz sowie Pfeffer würzen.", "Mit Salz würzen.")]
+    public void MarkStep_NeverTakesAVerbOrAdverbForAnAdjective(string leftOut, string step, string? expected = null) =>
+        Assert.Equal(expected ?? step, Text(step, [leftOut], [leftOut, "Butter", "Zwiebel", "Tomate"]));
+
+    [Theory]
+    [InlineData("Speckwürfel", "Den Speck in der Pfanne knusprig anbraten.", "Den Speck in der Pfanne knusprig anbraten.", "Speck")]
+    [InlineData("Schinkenwürfel", "Butter und Schinken zugeben.", "Butter zugeben.")]
+    [InlineData("Geräucherte Schinkenwürfel", "Butter und Schinken zugeben.", "Butter zugeben.")]
+    [InlineData("Kürbiswürfel", "Den Kürbis und die Butter zugeben.", "Die Butter zugeben.")]
+    [InlineData("Pilzscheiben", "Butter und Pilze zugeben.", "Butter zugeben.")]
+    [InlineData("Brötchenwürfel", "Butter und Brötchen zugeben.", "Butter zugeben.")]
+    [InlineData("Weiße Rüben", "Butter und Rüben zugeben.", "Butter zugeben.")]
+    public void MarkStep_AGroupWordStillMeansThePiecesOfTheList(string leftOut, string step, string expected, params string[] marked)
+    {
+        var parts = AdaptedRecipe.MarkStep(step, null, [leftOut], [leftOut, "Butter"]);
+
+        Assert.Equal(expected, string.Concat(parts.Select(p => p.Text)));
+        Assert.Equal(marked, parts.Where(p => p.LeftOut).Select(p => p.Text));
+    }
 
     [Theory]
     [InlineData("Gemüsebrühwürfel", "Reis und Gemüsebrühe zugeben.")]

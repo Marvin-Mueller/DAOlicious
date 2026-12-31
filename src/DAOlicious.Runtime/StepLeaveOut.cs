@@ -36,6 +36,9 @@ public static partial class StepLeaveOut
     /// <summary>Words that join the last item of an enumeration.</summary>
     private static readonly string[] Joins = [" und ", " oder ", " sowie ", " and ", " or ", " y ", " e ", " o "];
 
+    /// <summary>What can stand between two items that share an adjective.</summary>
+    private static readonly string[] Separators = [", ", " & ", "/", .. Joins];
+
     /// <summary>
     /// Salt counts as kept even when no line lists it (de, en, es): steps ask for it anyway, and
     /// "mit Salz und Pfeffer abschmecken" is where pepper is mostly left out.
@@ -176,7 +179,8 @@ public static partial class StepLeaveOut
     /// </summary>
     private static bool SaltsLeftOut(string sentence, int verb, IReadOnlyList<string> leftOut)
     {
-        // An aside is no clause of its own: "Die Auberginen (geschält) salzen."
+        // An aside is no clause of its own: "Die Auberginen (geschält) salzen." It is one when it adds
+        // something that is salted too: "Die Auberginen (und das Wasser) salzen."
         var text = Aside().Replace(sentence, m => m.Index < verb && verb < m.Index + m.Length ? m.Value : new string(' ', m.Length));
         var start = text.LastIndexOfAny(ClauseEnds, verb) + 1;
         var end = text.IndexOfAny(ClauseEnds, verb);
@@ -224,7 +228,12 @@ public static partial class StepLeaveOut
         {
             var (at, length) = found[^1];
             var end = at + length;
-            var described = WithAdjectives(text, at);
+            limit = at;
+            if (WithAdjectives(text, at) is not { } described)
+            {
+                continue;
+            }
+
             var start = WithDeterminer(text, described);
             limit = start;
             if ((described == at || AdjectivesCanGo(text, start, described, at, end, keptOnly, names))
@@ -384,7 +393,8 @@ public static partial class StepLeaveOut
     [GeneratedRegex(@"(?<=\p{L}{3}[.!?;])\s+(?=\p{Lu})")]
     private static partial Regex SentenceEnd();
 
-    [GeneratedRegex(@"\([^)]*\)")]
+    /// <summary>"(geschält)", not "(und das Wasser)".</summary>
+    [GeneratedRegex(@"\((?!\s*(?:und|oder|sowie|and|or|y|e|o|&|\+)\s)[^)]*\)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex Aside();
 
     /// <summary>"Meersalz", "Kräutersalz".</summary>
