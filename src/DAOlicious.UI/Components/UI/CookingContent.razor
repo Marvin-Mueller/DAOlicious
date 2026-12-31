@@ -65,7 +65,8 @@
         @foreach (var screen in _screens)
         {
             var used = Listed(screen.Number - 1);
-            var scene = _scenes[screen.Number - 1];
+            // The end brings its own plate, with the dish on it: no empty one above it.
+            var scene = EndServes && screen.Number == _screens.Count && _scenes[screen.Number - 1] == StepScene.Serve ? StepScene.None : _scenes[screen.Number - 1];
             <li class="cook-step @(scene == StepScene.None ? null : "cook-step--pictured")" id="schritt-@screen.Number" data-recipe-step="@screen.Step" data-step>
                 <StepPicture Scene="scene" Empty="StepWork.KindOf(_shown[screen.Number - 1], cold: true) == StepWorkKind.Preheat" Temperature="@StepScenes.Temperature(_shown[screen.Number - 1])" Foods="FoodsOf(screen.Number - 1)" />
                 @* The bar above shows where one is; the words are for screen readers and reading aloud. *@
@@ -213,6 +214,9 @@
 
     /// <summary>The end of the last screen, e.g. "How was it?".</summary>
     [Parameter] public RenderFragment? End { get; set; }
+
+    /// <summary><see cref="End"/> shows the finished dish on its plate.</summary>
+    [Parameter] public bool EndServes { get; set; }
 
     /// <summary>The last screen's way out when it does more than lead back to the recipe; null = the plain link.</summary>
     [Parameter] public RenderFragment? Finish { get; set; }

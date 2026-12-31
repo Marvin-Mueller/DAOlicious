@@ -19,3 +19,11 @@ for (const reducedMotion of ['no-preference', 'reduce'] as const) {
     expect(await motions(page)).toContain(reducedMotion === 'reduce' ? 'dish-fades' : 'dish-lands');
   });
 }
+
+test('A last step that serves shows one plate, the one with the dish', async ({ page }) => {
+  await page.goto('/recipe/green-haehnchen-reis/cook');
+  const last = page.locator('.cook-step').last();
+  await expect(last).toContainText(/servieren/i);
+  await expect(last.locator('.dish-served')).toHaveCount(1);
+  await expect(last.locator('[data-scene="serve"]')).toHaveCount(0);
+});
