@@ -1,4 +1,4 @@
-// The camera takes the photo by itself (ADR 0095, item 13): when a page of writing is held still, a ring
+// The camera takes the photo by itself (ADR 0095, item 16): when a page of writing is held still, a ring
 // fills around the shutter and then the shutter is pressed. The running picture is only looked at here
 // on the device (js/pages/scan-calm.js); what leaves it is the one photo, as with a tap.
 // Moving away stops the ring. A code in the picture goes first (js/pages/scanner.js).

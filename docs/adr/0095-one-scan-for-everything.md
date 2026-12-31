@@ -71,11 +71,45 @@ there. So one tap leads to a page with all three, the camera already running.
 12. **A QR code with a link is a pasted link** (item 7), except that its page is only read once the
    person adds it: a code only has to pass through the picture, and a link that works once must not
    be used up by that.
-13. **The phone decides when a page is photographed.** It looks at the running picture for rows of
+13. **Rating is shown on the foods, and nothing passes for safe before it is done.** Reading and
+   rating are two waits. After the first the foods and steps are there, but the verdict's place stays
+   grey until the second has ended, and the recipe page (cook, plan, shopping list) opens only then.
+   The result arrives as a whole; the page lets it run over the foods: each flagged one gets its mark,
+   a substitute takes the place of its original, the verdict lights up last. If a flag finds no line
+   on the page, no food is marked, because the others would look safe.
+14. **The other languages follow afterwards.** The recipe is complete once it is rated, so the import
+   ends there (`--translate-later`) and a job of its own translates (`ImportJobKind.Translate`). It
+   gives way to everything a person waits for and goes on behind it.
+15. **A reading that is certain is stored without the check page** and can be taken back where the
+   recipe opens. A misread or missing line can hide an allergen, so certain is strict
+   (`draft_trust.py`): a text is compared with its source word by word, a photo is read twice and both
+   readings must agree, a food only a step names is asked about (`step_foods.py`: also those of
+   two words and doughs, but not water, salt, oil and words for whatever is there, such as "Gemüse"
+   or "Salat"), the
+   servings must stand in the source, handwriting is always checked, and so is a post the household
+   may have already. A recipe from the camera always goes to the check page: a further page can
+   still join it ([ADR 0098](0098-the-camera-stays-open.md)), and one stored from its first page
+   alone would stay in the list, rated without the foods of the pages after it. Every recipe
+   stored this way is in the history ([history.md](../features/history.md)), where it can be taken
+   back later. Otherwise the check page shows only the lines in doubt and those the draft may
+   have missed, with the rest one tap away; when more than single lines is unclear (`whole_unclear`:
+   cut off, handwritten, servings that differ), it shows everything and names the lines in doubt.
+   A food of the list explains a word of a step only if it warns of everything that word holds
+   (`carried_traits.py`, read from the knowledge data): "Heilbutt" sounds like "Butter" but says nothing
+   of its milk. An oil, juice, paste, sauce or the like never explains the food it is made of.
+   A name the knowledge data lists with an allergen is asked even if it looks like a tool, water or a
+   colour ("Topfen", "Kirschwasser", "Suppengrün"), and "Fleisch", "Braten" or "Knochen" when the list
+   holds no meat. A test runs every such name through a step.
+   Known gaps, left on purpose: a general word is explained by any food of its kind ("Käse" by Parmesan
+   or Frischkäse, "Nudeln" by rice noodles, "Nüsse" by peanuts or walnuts), though a second one may be
+   meant; a dough is explained by any flour; a food that holds an allergen in some products only counts as warning of it;
+   what the knowledge data does not know holds nothing here; and a plain "Teig", "Kuchen", "Boden",
+   "Fett", "Dressing" or "Vinaigrette" is not asked about; and any meat of the list explains "Fleisch".
+16. **The phone decides when a page is photographed.** It looks at the running picture for rows of
    letters (`js/pages/scan-calm.js`); nothing is sent before a page is held still. Food, plates and the
    front of a package keep the tap, the phone cannot tell them from a table. A page that keeps the
    camera open cancels `dao:still` and takes the photo its own way.
-14. **The reader is up before the photo is, and says what it reads while it reads.** Measured live on a
+17. **The reader is up before the photo is, and says what it reads while it reads.** Measured live on a
    receipt photo while the Claude package was still loaded: 0.2 s upload, 2.5 s to start Python, 3 s
    for the model, and a scan started Python twice. Opening the camera now starts one process
    (`WarmReader`, `warm_reader.py`) that sorts and reads one folder after the other. It holds about
@@ -86,7 +120,7 @@ there. So one tap leads to a page with all three, the camera already running.
    it go to `found.json` (`found_so_far.py`), and the page shows them on the photo. They are words from the
    photo; only the finished answer is a result, checked as before. A specially trained model or one on
    the phone would not have helped with the start, the larger half of the wait that can be avoided.
-15. **On a phone the picture is a fixed layer of the page** (`css/scan-any.css`), not the Fullscreen API,
+18. **On a phone the picture is a fixed layer of the page** (`css/scan-any.css`), not the Fullscreen API,
    so closing is the ordinary way back. It exists only while the picture starts or runs.
 
 ## Consequences

@@ -55,6 +55,8 @@ Why there is no mode to choose: [ADR 0098](../adr/0098-the-camera-stays-open.md)
 2. **Further pages** of the same recipe or menu join the first one, which is read again as a whole (at
    most six pages); in doubt they stay two things. Photos go out one after the other, so each can name the
    one before it, however quickly they were taken. "Next page" on the check page leads back to the camera.
+   So a scanned recipe is never stored without the check page, however certain its reading
+   ([ADR 0095](../adr/0095-one-scan-for-everything.md), decision 15): the page after it may name one more food.
 3. **A photo of a fridge or cupboard starts a walk.** From then on the camera takes stills by itself when
    the picture is calm, bright enough and shows something else than the last still. An arc round the
    shutter shows that, and the picture blinks with every still. After "Keep scanning" the first shelf

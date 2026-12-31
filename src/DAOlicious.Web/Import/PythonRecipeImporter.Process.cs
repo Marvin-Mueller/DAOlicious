@@ -152,7 +152,7 @@ public sealed partial class PythonRecipeImporter
             var parsedSummary = RecipeImportHelper.ParseRefreshSummary(stdout);
             var summary = parsedSummary
                 ?? (string.IsNullOrWhiteSpace(stdout) ? successFallback : TextRef.Raw(stdout.Trim()));
-            return ImportOutcome.Success(summary, RecipeImportHelper.ParseImportedRecipeId(stdout));
+            return ImportOutcome.Success(summary, RecipeImportHelper.ParseImportedRecipeId(stdout), RecipeImportHelper.LeftTranslation(stdout));
         }
 
         // A single import that failed for a known reason gets a message that says what to do.
