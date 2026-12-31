@@ -12,7 +12,7 @@ from typing import Any
 import pytest
 from PIL import Image
 
-from daolicious_ingest.draft_files import MAX_IMAGE_EDGE, file_blocks, shrink_image
+from daolicious_ingest.draft_uploads import MAX_IMAGE_EDGE, file_blocks, shrink_image
 from daolicious_ingest.extract_draft import (
     DraftError,
     extract,
