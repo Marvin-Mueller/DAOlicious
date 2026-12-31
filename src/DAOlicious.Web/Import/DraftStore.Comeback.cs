@@ -44,7 +44,7 @@ public sealed partial class DraftStore
         var path = IsValidId(id) ? Path.Combine(FolderOf(id), ComebackFile) : null;
         try
         {
-            return path is not null && File.Exists(path) ? JsonSerializer.Deserialize<ComebackDraft>(File.ReadAllText(path), BookJson) : null;
+            return path is not null && ReadText(path) is { } text ? JsonSerializer.Deserialize<ComebackDraft>(text, BookJson) : null;
         }
         catch (JsonException)
         {
@@ -85,17 +85,17 @@ public sealed partial class DraftStore
         }
 
         WriteComeback(id, comeback with { Replaces = cooked });
-        var path = DraftFileOf(id);
-        var json = JsonNode.Parse(File.ReadAllText(path))?.AsObject() ?? [];
-        json["id"] = recipeId;
-        File.WriteAllText(path, json.ToJsonString(Indented));
+        if (ReadDraftJson(id) is { } json)
+        {
+            json["id"] = recipeId;
+            WriteDraftJson(id, json);
+        }
     }
 
     /// <summary>What stands in for what, or what is new, in the drafting model's words (shown on the check page).</summary>
     public IReadOnlyList<string> ChangesOf(string id)
     {
-        var path = IsValidId(id) ? DraftFileOf(id) : null;
-        return path is not null && File.Exists(path) ? Lines(JsonNode.Parse(File.ReadAllText(path))?["changes"]) : [];
+        return ReadDraftJson(id) is { } json ? Lines(json["changes"]) : [];
     }
 
     /// <summary>
@@ -103,14 +103,14 @@ public sealed partial class DraftStore
     /// there when the person comes back from the recipe.
     /// </summary>
     public void KeepUnsaved<TForm>(string id, TForm form) where TForm : RecipeFormInput =>
-        File.WriteAllText(UnsavedFileOf(id), JsonSerializer.Serialize(form, BookJson));
+        WriteWhole(UnsavedFileOf(id), JsonSerializer.Serialize(form, BookJson));
 
     /// <summary>The form kept by <see cref="KeepUnsaved"/>; null when there is none (or the file is unreadable).</summary>
     public TForm? Unsaved<TForm>(string id) where TForm : RecipeFormInput
     {
         try
         {
-            return File.Exists(UnsavedFileOf(id)) ? JsonSerializer.Deserialize<TForm>(File.ReadAllText(UnsavedFileOf(id)), BookJson) : null;
+            return ReadText(UnsavedFileOf(id)) is { } text ? JsonSerializer.Deserialize<TForm>(text, BookJson) : null;
         }
         catch (JsonException)
         {
@@ -119,10 +119,10 @@ public sealed partial class DraftStore
     }
 
     /// <summary>Drops the form kept by <see cref="KeepUnsaved"/>.</summary>
-    public void DropUnsaved(string id) => File.Delete(UnsavedFileOf(id));
+    public void DropUnsaved(string id) => DeleteFile(UnsavedFileOf(id));
 
     private string UnsavedFileOf(string id) => Path.Combine(FolderOf(id), "unsaved.json");
 
     private void WriteComeback(string id, ComebackDraft comeback) =>
-        File.WriteAllText(Path.Combine(FolderOf(id), ComebackFile), JsonSerializer.Serialize(comeback, BookJson));
+        WriteWhole(Path.Combine(FolderOf(id), ComebackFile), JsonSerializer.Serialize(comeback, BookJson));
 }

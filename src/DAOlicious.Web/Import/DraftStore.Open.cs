@@ -67,7 +67,7 @@ public sealed partial class DraftStore
 
     /// <summary>The recipe a saved draft became; null when it is not saved or its marker names none.</summary>
     public string? SavedAs(string id) =>
-        IsSaved(id) && File.ReadAllText(SavedMarkerOf(id)).Trim() is { Length: > 0 } recipeId ? recipeId : null;
+        IsSaved(id) && ReadText(SavedMarkerOf(id))?.Trim() is { Length: > 0 } recipeId ? recipeId : null;
 
     /// <summary>
     /// Keeps what was typed on the check page when saving failed (missing title, bad
@@ -77,8 +77,11 @@ public sealed partial class DraftStore
     public void KeepTyped(string id, RecipeFormInput form)
     {
         ArgumentNullException.ThrowIfNull(form);
-        var path = DraftFileOf(id);
-        var json = JsonNode.Parse(File.ReadAllText(path))?.AsObject() ?? [];
+        if (ReadDraftJson(id) is not { } json)
+        {
+            return;
+        }
+
         if (!string.IsNullOrWhiteSpace(form.Title))
         {
             json["title"] = form.Title.Trim();
@@ -103,7 +106,7 @@ public sealed partial class DraftStore
         KeepNumber(json, "cook_time_minutes", form.Cook, RecipeFormNumbers.TryMinutes(form.Cook, out var cook), cook);
         KeepNumber(json, "total_time_minutes", form.Total, RecipeFormNumbers.TryMinutes(form.Total, out var total), total);
         KeepNumber(json, "servings", form.Servings, RecipeFormNumbers.TryServings(form.Servings, out var servings), servings);
-        File.WriteAllText(path, json.ToJsonString(Indented));
+        WriteDraftJson(id, json);
         Touch(id);
     }
 
@@ -120,7 +123,17 @@ public sealed partial class DraftStore
     /// Moves the folder's time to now: rewriting <c>draft.json</c> in place does not change
     /// it on Linux, and both the expiry and the order of the open drafts go by it.
     /// </summary>
-    private void Touch(string id) => Directory.SetLastWriteTimeUtc(FolderOf(id), time.GetUtcNow().UtcDateTime);
+    private void Touch(string id)
+    {
+        try
+        {
+            Directory.SetLastWriteTimeUtc(FolderOf(id), time.GetUtcNow().UtcDateTime);
+        }
+        catch (Exception ex) when (ex is FileNotFoundException or DirectoryNotFoundException)
+        {
+            // Deleted meanwhile by another request.
+        }
+    }
 
     private string SavedMarkerOf(string id) => Path.Combine(FolderOf(id), "saved");
 

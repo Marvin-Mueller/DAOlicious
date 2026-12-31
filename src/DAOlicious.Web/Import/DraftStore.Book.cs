@@ -18,11 +18,11 @@ public sealed partial class DraftStore
         var path = Path.Combine(FolderOf(id), "book.json");
         if (book is null)
         {
-            File.Delete(path);
+            DeleteFile(path);
             return;
         }
 
-        File.WriteAllText(path, JsonSerializer.Serialize(book, BookJson));
+        WriteWhole(path, JsonSerializer.Serialize(book, BookJson));
     }
 
     /// <summary>The book of a draft, or null when none was given (or the file is unreadable).</summary>
@@ -31,7 +31,7 @@ public sealed partial class DraftStore
         var path = Path.Combine(FolderOf(id), "book.json");
         try
         {
-            return File.Exists(path) ? JsonSerializer.Deserialize<BookReference>(File.ReadAllText(path), BookJson) : null;
+            return ReadText(path) is { } text ? JsonSerializer.Deserialize<BookReference>(text, BookJson) : null;
         }
         catch (JsonException)
         {

@@ -133,7 +133,7 @@ public sealed partial class DraftStore(string root, TimeProvider time)
             ["source_kind"] = sourceKind,
             ["source_url"] = edit.SourceUrl is { } url && url.StartsWith("http", StringComparison.Ordinal) ? url : null,
         };
-        File.WriteAllText(DraftFileOf(id), json.ToJsonString(Indented));
+        WriteDraftJson(id, json);
         return id;
     }
 
@@ -156,7 +156,7 @@ public sealed partial class DraftStore(string root, TimeProvider time)
             ["source_kind"] = "text",
             ["blank"] = true,
         };
-        File.WriteAllText(DraftFileOf(id), json.ToJsonString(Indented));
+        WriteDraftJson(id, json);
         return id;
     }
 
@@ -174,12 +174,7 @@ public sealed partial class DraftStore(string root, TimeProvider time)
     /// <summary>Reads the draft, or null when there is none (yet).</summary>
     public RecipeDraft? Read(string id)
     {
-        if (!IsValidId(id) || !File.Exists(DraftFileOf(id)))
-        {
-            return null;
-        }
-
-        var json = JsonNode.Parse(File.ReadAllText(DraftFileOf(id)))?.AsObject();
+        var json = ReadDraftJson(id);
         return json is null
             ? null
             : new RecipeDraft(
@@ -207,8 +202,11 @@ public sealed partial class DraftStore(string root, TimeProvider time)
         RecipeNumbers? numbers = null)
     {
         ArgumentNullException.ThrowIfNull(title);
-        var path = DraftFileOf(id);
-        var json = JsonNode.Parse(File.ReadAllText(path))?.AsObject() ?? [];
+        if (ReadDraftJson(id) is not { } json)
+        {
+            return;
+        }
+
         json["title"] = title.Trim();
         json["ingredients"] = ToArray(ingredients);
         json["instructions"] = ToArray(instructions);
@@ -220,7 +218,7 @@ public sealed partial class DraftStore(string root, TimeProvider time)
             json["servings"] = numbers.Servings;
         }
 
-        File.WriteAllText(path, json.ToJsonString(Indented));
+        WriteDraftJson(id, json);
         Touch(id);
     }
 
@@ -241,24 +239,25 @@ public sealed partial class DraftStore(string root, TimeProvider time)
             return false;
         }
 
-        File.WriteAllText(Path.Combine(FolderOf(id), "units.txt"), origin);
+        WriteWhole(Path.Combine(FolderOf(id), "units.txt"), origin);
         return true;
     }
 
     /// <summary>Stores the link the person gave as the source (null = none); only for photo and text drafts.</summary>
     public void SaveSourceUrl(string id, string? url)
     {
-        var path = DraftFileOf(id);
-        var json = JsonNode.Parse(File.ReadAllText(path))?.AsObject() ?? [];
-        json["source_url"] = url;
-        File.WriteAllText(path, json.ToJsonString(Indented));
+        if (ReadDraftJson(id) is { } json)
+        {
+            json["source_url"] = url;
+            WriteDraftJson(id, json);
+        }
     }
 
     /// <summary>The Instagram/TikTok link the draft was started with, if any.</summary>
     public string? LinkOf(string id)
     {
         var path = IsValidId(id) ? Path.Combine(FolderOf(id), "url.txt") : null;
-        return path is not null && File.Exists(path) ? File.ReadAllText(path).Trim() : null;
+        return path is null ? null : ReadText(path)?.Trim();
     }
 
     /// <summary>Deletes the uploaded files once the draft exists (saves volume space).</summary>
@@ -274,9 +273,16 @@ public sealed partial class DraftStore(string root, TimeProvider time)
     /// <summary>Deletes a draft completely.</summary>
     public void Delete(string id)
     {
-        if (IsValidId(id) && Directory.Exists(FolderOf(id)))
+        try
         {
-            Directory.Delete(FolderOf(id), recursive: true);
+            if (IsValidId(id) && Directory.Exists(FolderOf(id)))
+            {
+                Directory.Delete(FolderOf(id), recursive: true);
+            }
+        }
+        catch (Exception ex) when (ex is FileNotFoundException or DirectoryNotFoundException)
+        {
+            // A second "Discard" was faster.
         }
     }
 
