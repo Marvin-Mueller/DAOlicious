@@ -116,6 +116,7 @@ plain('An order whose save failed is off, the next save that works does not send
     }
     return route.continue();
   });
+  await page.locator('.menu-sheets--first').click();
   const dedication = page.getByLabel('Widmung');
   await dedication.fill('Zum Einzugg');
   await page.getByRole('button', { name: 'Als Buch bestellen' }).click();
