@@ -73,7 +73,7 @@ one list, the trip card and the item sheet instead of adding a second shopping f
   `form.action` and breaks enhanced posts). "Wo kaufen?" appears with two or more markets.
 - 48b2: offline market move (`marketKey[i]` / `market[i]`, an entry of the outbox, `js/outbox.js`);
   "Immer dort kaufen" hidden offline; the native outbox does not carry it yet (18c).
-- 48c: `MarketSuggestions` (household product, lower last price at the same pack size,
+- 48c: `MarketSuggestions` (household product, lower final price (`FinalPrices`: packs per kilogram, export slip and VAT at the border),
   drugstore or organic shop for free-from items), `ShopMarketSuggest`.
 - 48e: kind of shop from the ingest's chain list (`kind_of`, fallback `MarketKinds`).
 - 48f: own shops (`OwnMarket`, id `own/<hex>`, at most 20 per household, no geocoding).

@@ -1,4 +1,5 @@
-import { test, expect, expectNoHorizontalScroll, afterPost, addOwnLine, pickMarket, tickLine, unfoldTrip } from './fixtures';
+import type { Page } from '@playwright/test';
+import { test, expect, expectNoHorizontalScroll, afterPost, addOwnLine, openItem, pickMarket, tickLine, unfoldTrip, openDone } from './fixtures';
 
 // A trip across the border on the household without favourite markets (project "handy-alone"): an own
 // shop abroad joins the markets, and the list counts what may come home without duty. The test puts
@@ -7,17 +8,40 @@ import { test, expect, expectNoHorizontalScroll, afterPost, addOwnLine, pickMark
 const shop = 'Testladen Konstanz';
 const line = 'Hackfleisch 900 g';
 
-test('Shopping abroad: who comes along moves the limits, and the row can be hidden and shown again', async ({ page }) => {
+async function addShop(page: Page, name: string, address: string, lat: number, lon: number): Promise<void> {
   await page.route('https://tile.openstreetmap.org/**', route => route.fulfill({ status: 204 }));
   await page.goto('/shopping/markets');
   await page.getByRole('button', { name: 'Eigenen Laden hinzufügen' }).click();
   const own = page.locator('#market-own-sheet');
-  await own.getByLabel('Name').fill(shop);
-  await own.getByLabel('Adresse (freiwillig)').fill('Beispielplatz 1, 78462 Konstanz');
+  await own.getByLabel('Name').fill(name);
+  await own.getByLabel('Adresse (freiwillig)').fill(address);
   // The place comes from a tap on the map, which has no tiles here.
-  await own.locator('input[name="lat"]').evaluate((el: HTMLInputElement) => { el.value = '47.66'; });
-  await own.locator('input[name="lon"]').evaluate((el: HTMLInputElement) => { el.value = '9.17'; });
+  await own.locator('input[name="lat"]').evaluate((el: HTMLInputElement, v) => { el.value = String(v); }, lat);
+  await own.locator('input[name="lon"]').evaluate((el: HTMLInputElement, v) => { el.value = String(v); }, lon);
   await afterPost(page, () => own.getByRole('button', { name: 'Laden hinzufügen' }).click());
+}
+
+async function removeShop(page: Page, name: string): Promise<void> {
+  await page.goto('/shopping/markets');
+  const market = page.locator('section[aria-labelledby="markets-fav-heading"] .market', { hasText: name });
+  await market.locator(`summary[aria-label="${name} entfernen"]`).click();
+  await afterPost(page, () => market.getByRole('button', { name: 'Laden entfernen' }).click());
+}
+
+/** Ticks the line off at the trip's market, notes what it cost there and puts it back on the list. */
+async function notePrice(page: Page, name: string, price: string): Promise<void> {
+  await tickLine(page, name);
+  await openDone(page);
+  const form = page.locator('#shop-prices');
+  if (await form.getAttribute('open') === null) await form.locator('summary').click();
+  await form.getByLabel(name).fill(price);
+  await afterPost(page, () => form.getByRole('button', { name: 'Preise speichern' }).click());
+  await openDone(page);
+  await tickLine(page, name);
+}
+
+test('Shopping abroad: who comes along moves the limits, and the row can be hidden and shown again', async ({ page }) => {
+  await addShop(page, shop, 'Beispielplatz 1, 78462 Konstanz', 47.66, 9.17);
 
   await page.goto('/shopping');
   await addOwnLine(page, line);
@@ -60,8 +84,134 @@ test('Shopping abroad: who comes along moves the limits, and the row can be hidd
   await unfoldTrip(page);
   await afterPost(page, () => page.getByRole('button', { name: 'Ohne Markt' }).click());
   await expect(page.locator('#shop-abroad')).toHaveCount(0);
-  await page.goto('/shopping/markets');
-  const market = page.locator('section[aria-labelledby="markets-fav-heading"] .market', { hasText: shop });
-  await market.locator(`summary[aria-label="${shop} entfernen"]`).click();
-  await afterPost(page, () => market.getByRole('button', { name: 'Laden entfernen' }).click());
+  await removeShop(page, shop);
+});
+
+test('Two currencies: the arrow across the border, a suggestion taken, and the currency changed', async ({ page }) => {
+  const swiss = 'Testladen Kreuzlingen';
+  const item = 'Testnudeln';
+  await addShop(page, shop, 'Beispielplatz 1, 78462 Konstanz', 47.66, 9.17);
+  await addShop(page, swiss, 'Beispielweg 2, 8280 Kreuzlingen', 47.65, 9.17);
+  await page.goto('/shopping');
+  await addOwnLine(page, item);
+  await pickMarket(page, new RegExp(`einkaufen \\(${shop}\\)`));
+  await notePrice(page, item, '2,00');
+  await pickMarket(page, new RegExp(`einkaufen \\(${swiss}\\)`));
+  await notePrice(page, item, '4,00');
+
+  // At home the line says what it cost, and that it was about half of that abroad.
+  const row = page.locator('.shop-item', { hasText: item });
+  await expect(row.locator('.shop-item__price [aria-hidden=true]')).toHaveText('4.00\u00a0CHF');
+  await expect(row.locator('.shop-item__note--price')).toContainText(/2\.00\s€ ≈\s1\.\d\d\sCHF/);
+  await expect(row.getByTestId('price-gap')).toContainText(/5\d\s?%/);
+  await expect(page.getByTestId('shop-count')).toContainText(/4\.00\sCHF/);
+  await expectNoHorizontalScroll(page);
+
+  // Another currency for everything added up: the sheet stays open, the list follows.
+  await page.goto('/profile');
+  await page.getByTestId('currency-row').click();
+  const sheet = page.locator('#waehrung');
+  const euro = sheet.getByRole('button', { name: '€' });
+  const franc = sheet.getByRole('button', { name: 'CHF' });
+  await expect(franc).toHaveAttribute('aria-pressed', 'true');
+  await afterPost(page, () => euro.click());
+  await expect(sheet).toBeVisible();
+  await expect(euro).toHaveAttribute('aria-pressed', 'true');
+  await expect(franc).toHaveAttribute('aria-pressed', 'false');
+  await page.goto('/shopping');
+  await expect(row.locator('.shop-item__price [aria-hidden=true]')).toHaveText('4.00\u00a0CHF'); // what was paid stays
+  await expect(page.getByTestId('shop-count')).toContainText(/4\.\d\d\s€/);
+  await page.goto('/profile?sheet=waehrung');
+  await afterPost(page, () => franc.click());
+  await expect(franc).toHaveAttribute('aria-pressed', 'true');
+
+  // With both shops on the round the suggestion moves the line across the border.
+  await page.goto('/shopping');
+  await unfoldTrip(page);
+  await page.locator('button[popovertarget="shop-markets"]').first().click();
+  await afterPost(page, () => page.locator('#shop-markets').getByRole('button', { name: new RegExp(`Auch hier.*${shop}`) }).click());
+  const suggest = page.locator('#shop-suggest');
+  await suggest.locator('summary').click();
+  await expect(suggest.getByTestId('price-gap')).toContainText(/5\d\s?%/);
+  await afterPost(page, () => suggest.getByRole('button', { name: `Übernehmen (${item})` }).click());
+  const moved = page.locator('.market-section', { hasText: shop }).locator('.shop-item', { hasText: item });
+  await expect(moved.locator('.shop-item__price [aria-hidden=true]')).toHaveText('2.00\u00a0€');
+  await expect(moved.getByTestId('price-gap')).toHaveCount(0);
+  await expect(suggest).toHaveCount(0);
+
+  // Back to the empty state.
+  await tickLine(page, item);
+  await openDone(page);
+  await afterPost(page, () => page.locator('form[action="/shopping/remove-done"] button').click());
+  await unfoldTrip(page);
+  await afterPost(page, () => page.getByRole('button', { name: 'Ohne Markt' }).click());
+  await removeShop(page, swiss);
+  await removeShop(page, shop);
+});
+
+test('The final price stays inside its line on a narrow phone', async ({ page }) => {
+  const swiss = 'Testladen Kreuzlingen';
+  const item = 'Testreis';
+  const basket = 'Testkorb';
+  const row = page.locator('.shop-item', { hasText: item });
+  const note = row.locator('.shop-item__note--price');
+  const gap = row.getByTestId('price-gap');
+
+  /** What a receipt says about the pack goes with the price. */
+  const readReceipt = async (line: string, currency: string) => {
+    await tickLine(page, item);
+    await page.goto('/shopping/receipt');
+    await page.getByText('Text einfügen').click();
+    await page.getByLabel('Text vom Kassenzettel').fill(`LADEN\n${line} A\nTotal ${currency} ${line.split(' ').at(-1)}\n`);
+    await afterPost(page, () => page.getByRole('button', { name: 'Kassenzettel lesen' }).click());
+    await afterPost(page, () => page.getByRole('button', { name: 'Preise speichern' }).click());
+    await page.goto('/shopping');
+    await openDone(page);
+    await tickLine(page, item);
+  };
+  const expectInside = async () => {
+    for (const width of [390, 360]) {
+      await page.setViewportSize({ width, height: 844 });
+      const [line, price] = [await row.boundingBox(), await gap.boundingBox()];
+      expect(price!.x + price!.width, `right edge at ${width} px`).toBeLessThanOrEqual(line!.x + line!.width);
+      expect(await note.evaluate(el => el.scrollWidth - el.clientWidth), `overflow at ${width} px`).toBeLessThanOrEqual(0);
+    }
+  };
+
+  await addShop(page, shop, 'Beispielplatz 1, 78462 Konstanz', 47.66, 9.17);
+  await addShop(page, swiss, 'Beispielweg 2, 8280 Kreuzlingen', 47.65, 9.17);
+  await page.goto('/shopping');
+  await addOwnLine(page, item);
+  await pickMarket(page, new RegExp(`einkaufen \\(${shop}\\)`));
+  await readReceipt(`${item} 1kg 1.50`, 'EUR');
+  await pickMarket(page, new RegExp(`einkaufen \\(${swiss}\\)`));
+  await readReceipt(`${item} 500g 1.80`, 'CHF');
+
+  // Different packs: the price per kilogram is named.
+  await expect(gap).toContainText(/6\d\s?%.*CHF\/kg/s);
+  await expectInside();
+
+  // A receipt above 50 euros brings the export slip, whose symbol comes on top.
+  await page.setViewportSize({ width: 412, height: 839 });
+  await addOwnLine(page, basket);
+  await pickMarket(page, new RegExp(`einkaufen \\(${shop}\\)`));
+  await notePrice(page, basket, '60,00');
+  await page.locator('button[popovertarget="shop-markets"]').first().click();
+  await afterPost(page, () => page.locator('#shop-markets').getByRole('button', { name: new RegExp(`Auch hier.*${swiss}`) }).click());
+  await openItem(page, item);
+  await afterPost(page, () => page.locator('#shop-move').getByRole('button', { name: swiss }).click());
+  await expect(gap.locator('.icon')).toHaveCount(2);
+  await expectInside();
+
+  // Back to the empty state.
+  await page.setViewportSize({ width: 412, height: 839 });
+  await page.goto('/shopping');
+  await tickLine(page, item);
+  await tickLine(page, basket);
+  await openDone(page);
+  await afterPost(page, () => page.locator('form[action="/shopping/remove-done"] button').click());
+  await unfoldTrip(page);
+  await afterPost(page, () => page.getByRole('button', { name: 'Ohne Markt' }).click());
+  await removeShop(page, swiss);
+  await removeShop(page, shop);
 });

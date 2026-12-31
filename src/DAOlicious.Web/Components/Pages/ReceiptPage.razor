@@ -47,6 +47,7 @@ else if (_reading is { Lines.Count: > 0 } reading)
     <form method="post" data-enhance action="@ShoppingPriceEndpoints.Path" class="form receipt-check" data-live-hold>
         <AntiforgeryToken />
         <input type="hidden" name="@ReceiptCheck.Marker" value="@(FileId ?? "1")" />
+        <input type="hidden" name="currency" value="@reading.Currency" />
         <div class="receipt-check__meta">
             <div class="field">
                 <label for="receipt-date" class="field__label">@T["Receipt.Date"]</label>

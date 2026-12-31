@@ -223,7 +223,7 @@ public sealed partial class ShoppingListStore(string filePath, Lock? gate = null
             {
                 if (wanted.TryGetValue(ShoppingList.KeyOf(all[i].Name), out var done) && all[i].Done != done)
                 {
-                    all[i] = Ticked(all[i], done);
+                    all[i] = Ticked(all[i], done, ago?.GetValueOrDefault(ShoppingList.KeyOf(all[i].Name)) ?? default);
                 }
             }
 
@@ -344,19 +344,6 @@ public sealed partial class ShoppingListStore(string filePath, Lock? gate = null
         {
             // An ended trip keeps only the last market (LastTripMarketId) and an empty id.
             return _trip.Load(t => t is not null)?.FirstOrDefault()?.MarketId is { Length: > 0 } id ? id : null;
-        }
-    }
-
-    /// <summary>
-    /// The market of the current trip, else the one of the last trip (remembered when the
-    /// trip ended), so the next shop can suggest it first; null when there was none.
-    /// </summary>
-    public string? LastTripMarketId()
-    {
-        lock (_gate)
-        {
-            var trip = _trip.Load(t => t is not null)?.FirstOrDefault();
-            return trip?.MarketId is { Length: > 0 } current ? current : trip?.LastMarketId;
         }
     }
 
