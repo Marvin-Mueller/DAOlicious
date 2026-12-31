@@ -3,10 +3,10 @@ kind: fixed
 ---
 
 ## en
-A second food in a line now always counts with its allergens: "oil, for example peanut oil", "oil, if need be butter" and "rice, to serve butter". Before, German lines with "zum Beispiel", "zur Not", "zum Teil" or a purpose such as "zum Servieren" could leave it out.
+In German lines a second food behind "zum Beispiel", "zur Not", "zum Teil" or right behind a purpose now counts with its allergens: "oil, for example peanut oil", "oil, if need be butter", "rice, to serve butter".
 
 ## de
-Ein zweites Lebensmittel in einer Zeile zählt jetzt immer mit seinen Allergenen: „Öl, zum Beispiel Erdnussöl“, „Öl, zur Not Butter“ und „Reis, zum Servieren Butter“. Bisher konnte es hinter „zum Beispiel“, „zur Not“, „zum Teil“ oder einem Zweck wie „zum Servieren“ wegfallen.
+Ein zweites Lebensmittel hinter „zum Beispiel“, „zur Not“, „zum Teil“ oder direkt hinter einem Zweck zählt jetzt mit seinen Allergenen: „Öl, zum Beispiel Erdnussöl“, „Öl, zur Not Butter“, „Reis, zum Servieren Butter“.
 
 ## es
-Un segundo alimento en una línea cuenta ahora siempre con sus alérgenos: «aceite, por ejemplo de cacahuete», «aceite o, si hace falta, mantequilla» y «arroz, para servir mantequilla». Antes, en las líneas en alemán con «zum Beispiel», «zur Not», «zum Teil» o una finalidad como «zum Servieren» podía quedarse fuera.
+En las líneas en alemán, un segundo alimento detrás de «zum Beispiel», «zur Not», «zum Teil» o justo detrás de una finalidad cuenta ahora con sus alérgenos: «aceite, por ejemplo de cacahuete», «aceite o, si hace falta, mantequilla», «arroz, para servir mantequilla».

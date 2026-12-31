@@ -177,17 +177,26 @@ public sealed partial class TraitMatcher
         /// <summary>"zum Beispiel", "zum Teil" and "zur Hälfte" say nothing of what the food is for.</summary>
         private static readonly Regex Start = AtStart(@"zu[mr]\s+(?!(?:beispiel|teil|h(?:ä|ae)lfte)\b)(?=\w)");
 
+        /// <summary>"zum Braten: keine Butter", "zum Grillen wie Fisch": the food named there is not in the line.</summary>
+        private static readonly Regex NoFood = AtStart(
+            @"\s*(?:(?:kein(?:e[mnrs]?)?|nicht|ohne|wie|typ|statt|anstatt)(?!\w)|" + FreeWord + @"(?:\s+" + FreeWord + @")*\s*(?:$|[,;:()]))");
+
+        /// <summary>Alone it says something of the food in front, or of nothing: "Butter zum Braten: vegan".</summary>
+        private const string FreeWord = @"(?:\w*frei|vegan|vegetarisch|pflanzlich)(?:e[mnrs]?)?";
+
         /// <summary>
         /// Where the aside at <paramref name="start"/> ends when another food joins a purpose: at the word that joins
         /// it, or at the first word that is not known to belong to the purpose. Otherwise at <paramref name="end"/>.
+        /// "NewFood" when no word joins that food, so that the text needs one: a "vegan" of the food behind the purpose
+        /// must not free the food in front ("Butter zum Braten vegane Margarine").
         /// A bare "und" behind "von Hand" or "vom Metzger" may name a food, too, and no word list tells them all. So
         /// when another food joins later, the purpose already ends there.
         /// </summary>
-        public static int EndOf(string text, int start, int end)
+        public static (int At, bool NewFood) EndOf(string text, int start, int end)
         {
             if (Start.Match(text, start) is not { Success: true } purpose)
             {
-                return end;
+                return (end, false);
             }
 
             var position = purpose.Index + purpose.Length;
@@ -203,7 +212,8 @@ public sealed partial class TraitMatcher
                 var rest = joiner.Index + joiner.Length;
                 if (GoesOn(text, joiner, text[context..joiner.Index], forADish) is not { } goesOn)
                 {
-                    return Math.Min(firstOtherWord ?? joiner.Index, maybeAFood ?? joiner.Index);
+                    var at = Math.Min(firstOtherWord ?? joiner.Index, maybeAFood ?? joiner.Index);
+                    return (at, at == firstOtherWord);
                 }
 
                 if (!joiner.Groups["with"].Success && (NewPurpose.IsMatch(text, rest) || PurposeWord.IsMatch(text, rest)))
@@ -222,11 +232,15 @@ public sealed partial class TraitMatcher
                 && !OnlyStates(text[food..segmentEnd]))
             {
                 // Not in front of a new purpose: what follows it would be cut off as its aside.
-                return Math.Min(food, maybeAFood > context ? maybeAFood.Value : food);
+                return NoFood.IsMatch(text, food) ? (end, false)
+                    : maybeAFood > context && maybeAFood < food ? (maybeAFood.Value, false)
+                    : (food, true);
             }
 
             // "zum Servieren: Butter"
-            return segmentEnd < end && text[segmentEnd] is ':' or ';' ? segmentEnd : end;
+            return segmentEnd < end && text[segmentEnd] is ':' or ';' && !NoFood.IsMatch(text, segmentEnd + 1)
+                ? (segmentEnd + 1, true)
+                : (end, false);
         }
 
         private static bool OnlyStates(string text) =>

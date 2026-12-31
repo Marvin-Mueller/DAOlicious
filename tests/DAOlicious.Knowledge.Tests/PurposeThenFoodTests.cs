@@ -250,8 +250,53 @@ public sealed class PurposeThenFoodTests
     [InlineData("Butter, zur Not vegane", FoodTraits.Milk)]
     [InlineData("Mehl, zum Teil glutenfrei", FoodTraits.Gluten)]
     [InlineData("Mehl, zur Hälfte glutenfreies", FoodTraits.Gluten)]
+    [InlineData("Butter zum Braten vegane Margarine", FoodTraits.Milk)]
+    [InlineData("Butter zum Braten: vegane Margarine", FoodTraits.Milk)]
+    [InlineData("Käse zum Überbacken vegane Alternative", FoodTraits.Milk)]
+    [InlineData("Butter zum Braten: vegan", FoodTraits.Milk)]
+    [InlineData("Mehl zum Bestäuben glutenfreies Mehl", FoodTraits.Gluten | FoodTraits.Wheat)]
+    [InlineData("Mehl zum Backen: glutenfrei", FoodTraits.Gluten | FoodTraits.Wheat)]
+    [InlineData("Brot zum Servieren glutenfreies", FoodTraits.Gluten | FoodTraits.Wheat)]
+    [InlineData("Wein zum Ablöschen alkoholfreier Wein", FoodTraits.Alcohol)]
+    [InlineData("Wein zum Ablöschen: alkoholfreier Wein", FoodTraits.Alcohol)]
     public void AFreeWordOfTheOtherPick_DoesNotFreeTheFood(string line, FoodTraits kept)
     {
         Assert.Equal(kept, Matcher.Match(line, line).Contains & kept);
+    }
+
+    /// <summary>The lactose list reads the same text: a "laktosefrei" of the second food leaves the first its lactose.</summary>
+    [Theory]
+    [InlineData("Milch zum Servieren laktosefreie Milch")]
+    [InlineData("Butter zum Braten: laktosefreie Butter")]
+    public void ALactoseFreeSecondFood_KeepsTheLactoseOfTheFirst(string line) =>
+        Assert.NotEqual(LactoseLoad.None, Matcher.Match(line, line).Lactose);
+
+    [Theory]
+    [InlineData("Öl zum Braten: keine Butter", FoodTraits.Milk)]
+    [InlineData("Tofu zum Braten wie Fisch", FoodTraits.Fish)]
+    [InlineData("Tofu zum Grillen nicht Fleisch", FoodTraits.Meat)]
+    [InlineData("Tofu zum Braten Typ Speck", FoodTraits.Pork)]
+    public void ANegationOrComparisonBehindAPurpose_IsNoFood(string line, FoodTraits absent)
+    {
+        var match = Matcher.Match(line, line);
+
+        Assert.Equal(FoodTraits.None, (match.Contains | match.MayContain) & absent);
+    }
+
+    [Theory]
+    [InlineData("Brot ohne Hefe zum Beispiel Roggenbrot", FoodTraits.Rye)]
+    [InlineData("Brot ohne Weizen zum Teil Roggen", FoodTraits.Rye)]
+    [InlineData("Müsli ohne Zucker z. B. Nussmüsli", FoodTraits.TreeNuts)]
+    [InlineData("Müsli ohne Zucker zum Beispiel Nussmüsli", FoodTraits.TreeNuts)]
+    [InlineData("Nudeln, zur Not ohne Ei", FoodTraits.Egg)]
+    [InlineData("Nudeln, zum Teil ohne Ei", FoodTraits.Egg)]
+    [InlineData("Nudeln, z. B. ohne Ei", FoodTraits.Egg)]
+    [InlineData("Brot (zum Teil ohne Milch)", FoodTraits.Milk)]
+    [InlineData("Nudeln, zur Not ohne Ei mit Butter", FoodTraits.Egg | FoodTraits.Milk)]
+    public void AnOhneNextToAnExampleOrOtherPick_StaysWithItsOwnFood(string line, FoodTraits kept)
+    {
+        var match = Matcher.Match(line, line);
+
+        Assert.Equal(kept, (match.Contains | match.MayContain) & kept);
     }
 }

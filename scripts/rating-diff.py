@@ -55,6 +55,14 @@ FOODS = (
 ).split()
 # {a} is the food under test, {b} another food with a load. Each also runs in small letters.
 WORDINGS = (
+    "{a} zum Braten vegane {b}",
+    "{a} zum Braten: glutenfrei",
+    "{a} zum Servieren laktosefreie {a}",
+    "{a}, zur Not ohne {b}",
+    "{b} ohne Salz zum Beispiel {a}",
+    "frische statt getrocknete {a}",
+    "200 g statt 100 g {a}",
+    "Reis statt sahne ersatzweise {a}",
     "200 g {a}",
     "{a}, {b}",
     "{a}, {b}, Salz",
