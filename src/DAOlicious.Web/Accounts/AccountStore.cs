@@ -158,32 +158,30 @@ public sealed partial class AccountStore
 
     /// <summary>
     /// Links an account to a person ("that's me"); null unlinks. A person belongs to at most
-    /// one account: another account linked to the same person loses the link.
+    /// one account of a household. False, with nothing changed, when another account of the
+    /// household is that person already or the account is gone.
     /// </summary>
-    public void SetPerson(string accountId, string? profileId)
+    public bool SetPerson(string accountId, string? profileId)
     {
         lock (_lock)
         {
             using var guard = LockFile();
             var data = Fresh();
-            if (data.Accounts.All(a => a.Id != accountId))
+            if (data.Accounts.FirstOrDefault(a => a.Id == accountId) is not { } account
+                || (profileId is not null && data.Accounts.Any(a => a.Id != accountId && a.ProfileId == profileId
+                    && Household.HouseholdInvites.HouseholdOf(a) == Household.HouseholdInvites.HouseholdOf(account))))
             {
-                return;
+                return false;
             }
 
-            var accounts = data.Accounts.ConvertAll(a =>
+            if (account.ProfileId != profileId)
             {
-                var link = a.Id == accountId ? profileId : KeepUnlessTaken(a.ProfileId, profileId);
-                if (link == a.ProfileId)
-                {
-                    return a;
-                }
+                var changed = account.Copy();
+                changed.ProfileId = profileId;
+                Write(data with { Accounts = data.Accounts.ConvertAll(a => a.Id == accountId ? changed : a) });
+            }
 
-                var changed = a.Copy();
-                changed.ProfileId = link;
-                return changed;
-            });
-            Write(data with { Accounts = accounts });
+            return true;
         }
     }
 
@@ -238,9 +236,6 @@ public sealed partial class AccountStore
 
     /// <summary>Decodes Base64url (with or without padding).</summary>
     public static byte[] DecodeId(string value) => System.Buffers.Text.Base64Url.DecodeFromChars(value);
-
-    private static string? KeepUnlessTaken(string? current, string? taken) =>
-        current is not null && current == taken ? null : current;
 
     private static string Hash(string token) => Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(token)));
 
