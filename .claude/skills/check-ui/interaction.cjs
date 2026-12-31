@@ -75,7 +75,7 @@ const paths = [
   // Folded sections open in place, without a jump.
   ['Open help group', '/help', p => p.locator('#fragen > .fold > .fold__summary')],
   ['Open older news', '/news', p => p.locator('.fold__summary').first()],
-  ['Open nutrition', '/recipe/yellow-kartoffelgratin', p => p.locator('.nutri .fold__summary')],
+  ['Open nutrition', '/recipe/yellow-kartoffelgratin', p => p.locator('.fact-strip [popovertarget=nutrition-sheet]')],
   ['Why sheet', '/recipe/yellow-kartoffelgratin', p => p.locator('button[popovertarget="why-sheet"]:visible').first()],
   ['Share guide', '/import', p => p.locator('a[href="/guide/share"]')],
   ['Own recipe', '/import', p => p.locator('form:has(input[name="_handler"][value="own-recipe"]) button[type=submit]')],

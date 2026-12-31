@@ -1,6 +1,10 @@
-@* Only on paper (css/print.css): where the recipe comes from and the rating caveat. *@
+@* Only on paper (css/print.css): where the recipe comes from, whether anybody has cooked it and the rating caveat. *@
 
 <footer class="print-only recipe__print-foot">
+    @if (Origin is not null)
+    {
+        <p>@Origin</p>
+    }
     @if (SourceUrl is not null)
     {
         <p>@T["Recipe.Print.Source", SourceUrl]</p>
@@ -13,6 +17,9 @@
 </footer>
 
 @code {
+    /// <summary>How far to trust the text ("not cooked yet"); null when it came from a source as it is.</summary>
+    [Parameter] public string? Origin { get; set; }
+
     /// <summary>Address of the imported original; null for recipes typed in by hand.</summary>
     [Parameter] public string? SourceUrl { get; set; }
 

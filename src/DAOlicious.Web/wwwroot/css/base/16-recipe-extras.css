@@ -1,8 +1,47 @@
+/* Time, people and energy in one line under the recipe's title (RecipeFactStrip.razor). */
+.fact-strip {
+    display: flex;
+    flex-wrap: wrap;
+    margin-top: var(--space-3);
+    border-block: 1px solid var(--color-line);
+    list-style: none;
+}
+/* As wide as its value needs, the rest shared: a long time must not break beside a short number. */
+.fact-strip > li { position: relative; flex: 1 1 auto; min-width: 0; }
+.fact-strip > li + li { border-inline-start: 1px solid var(--color-line); }
+.fact-strip__cell {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    min-height: var(--tap-min);
+    padding: var(--space-1) var(--space-2);
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: center;
+}
+.fact-strip__cell .icon { flex: none; width: 1.125rem; height: 1.125rem; color: var(--color-text-2); }
+button.fact-strip__cell { width: 100%; height: 100%; cursor: pointer; }
+button.fact-strip__cell:active { background: var(--color-overlay); }
+.fact-strip__value { font: var(--type-headline); font-variant-numeric: tabular-nums; }
+
+/* "Mehr zum Rezept": folded rows of one list, a hairline between them. */
+.recipe-extras > .section { margin-top: 0; }
+.recipe-extras > .section ~ .section { border-top: 1px solid var(--color-line); }
+.recipe-extras .fold__summary { min-height: 3.5rem; }
+.recipe-extras .fold__summary .section__title { font: var(--type-headline); }
+.recipe-extras .fold[open] { padding-bottom: var(--space-4); }
+
 /* Categories on the recipe page: chips that lead to the filtered list. */
 .recipe-tags__list { display: flex; flex-wrap: wrap; gap: var(--space-2); list-style: none; margin: var(--space-3) 0 0; padding: 0; }
 .recipe-tags__list .chip { text-decoration: none; }
 
 /* The household's own note on the recipe page. */
+.recipe-note .fold__value { flex: 1; min-width: 0; overflow: hidden; text-align: end; text-overflow: ellipsis; white-space: nowrap; }
+.recipe-note .fold[open] .fold__value { visibility: hidden; }
+/* The native app's page shows it unfolded (RecipeContent.razor). */
 .recipe-note__head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); margin-bottom: var(--space-3); }
 .recipe-note__head .section__title { margin-bottom: 0; }
 .recipe-note__text { white-space: pre-line; overflow-wrap: anywhere; line-height: var(--leading-body); }

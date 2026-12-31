@@ -34,8 +34,10 @@
 }
 .fact-label__who { display: grid; grid-template-columns: auto minmax(0, max-content); align-items: center; gap: var(--space-2); flex: none; max-width: 50%; overflow-wrap: break-word; }
 .fact-label__value { text-align: end; font-weight: var(--weight-strong); }
-/* A verdict stays on one line; a long name beside it wraps instead. */
-.fact-label__value--verdict { flex: none; white-space: nowrap; }
+/* A verdict stays on one line; a long name beside it wraps instead, and in very large text the
+   verdict takes the line below. */
+.fact-label__value--verdict { flex: none; margin-inline-start: auto; white-space: nowrap; }
+.fact-label__row:has(> .fact-label__value--verdict) { flex-wrap: wrap; }
 .fact-label__value--ok   { color: var(--color-ok); }
 .fact-label__value--warn { color: var(--color-warn); }
 .fact-label__value--stop { color: var(--color-stop); }
@@ -47,8 +49,6 @@
 /* Nutrition (NutritionTable.razor, ADR 0031): information, not a rating, so no traffic-light
    colours anywhere, and the "vom Tag" column stays quiet. */
 .nutri { margin-top: var(--space-6); }
-/* The Nutri-Score chip leads here: the heading stops clear of the recipe bar's fading edge. */
-#nutrition-heading { scroll-margin-top: var(--space-6); }
 .nutri__table { width: 100%; border-collapse: collapse; }
 .nutri__table th,
 .nutri__table td {
