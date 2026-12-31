@@ -36,7 +36,7 @@ public sealed partial class KnowledgeBase
     /// <summary>Words that pass for an adjective in small letters, or have the ending of one ("mager") without being inflected.</summary>
     private const string NounOfTheCut =
         "(?i:scheiben?|streifen|tranchen?|w(?:ü|ue)rfeln?|st(?:ü|ue)cken?|h(?:ä|ae)lften?|ganzen|mitte|knochen|rippen|schwarten?|kruste|sehnen?|h(?:ä|ae)ute?n?|fettr(?:a|ä)nder|fette?|oder|ohne|pfannen?|ofen|suppen?|seiten?|mager|sauber|locker|trocken|mehr"
-        + "|braten|grillen|kochen|schmoren|backen|garen|haxen?|keulen?|wade|zunge|nieren?|stelzen?)";
+        + "|metzger|fleischer|braten|grillen|kochen|schmoren|backen|garen|haxen?|keulen?|wade|zunge|nieren?|stelzen?)";
 
     private const string Portion = @"(?:(?:ca\.\s*)?[\d½¼¾][\d½¼¾./-]*\s*)?(?:(?i:k?g|dag|EL|TL|scheiben?|tranchen?|streifen|st(?:ü|ue)ck|w(?:ü|ue)rfeln?)\s+)?";
 
@@ -98,6 +98,10 @@ public sealed partial class KnowledgeBase
     [GeneratedRegex("^(?:\\p{L}*essig|salz|buttermilch|soja(?:sauce|so(?:ß|ss)e))$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex Steeping();
 
+    /// <summary>"in Salz und Zucker".</summary>
+    [GeneratedRegex(@"^\s*(?:(?:und|[+&])\s+\p{L}+\s*)?$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex AtMostASecondFood();
+
     /// <summary>"kein", "ohne sichtbare", but not "ohne knochen", where a recipe in small letters goes on with a new word.</summary>
     [GeneratedRegex($@"(?<!\p{{L}})(?i:kein(?:e[nmrs]?)?|nicht|ohne)\s+(?:(?!{NounOfTheCut}\s)\p{{Ll}}+e[mnrs]?\s+)*$", RegexOptions.CultureInvariant)]
     private static partial Regex RuledOut();
@@ -108,7 +112,7 @@ public sealed partial class KnowledgeBase
     /// </summary>
     [GeneratedRegex($$"""
         (?:(?:^|(?<!\p{L})(?i:mit|dazu|samt|nebst|inkl\.?|inklusive|auf|unter|kein(?:e[nmrs]?)?)(?!\p{L}))\s*
-            (?>(?:(?!(?i:am|an|aus|bei|beim|bis|f(?:ü|ue)r|im|in|nach|ohne|von|vom|zu|zum|zur|als|wie|und|oder|knochen|fett|haut)(?!\p{L}))
+            (?>(?:(?!(?i:am|an|aus|bei|beim|bis|f(?:ü|ue)r|im|in|nach|ohne|von|vom|zu|zum|zur|als|wie|und|oder|knochen|fett|haut|metzger|fleischer)(?!\p{L}))
                (?:Ca\.?|ca\.|[\d½¼¾][\d½¼¾.,/–-]*(?:\s*\p{L}+\.?)?|\p{Ll}[\p{L}-]*|\p{Lu}[\p{L}-]*er|(?:Scheibe|Tranche|Streife|Würfel|Stück|Päckchen|Packung|Handvoll)n?)\s+)*)
         |(?:{{FoodJoinerWords}})(?!(?<=(?<!\p{L})(?i:in|im|am)\s.*)\D*(?i:scheiben?|tranchen?|streifen|w(?:ü|ue)rfeln?|st(?:ü|ue)cken?)\s)\s*
             {{AmountOrArticle}}(?:(?i:d(?:ü|ue)nn|dick|fein|grob|frisch|leicht|gut|roh)\s+)?{{OnlyAdjectives}}(?:(?i:scheiben?|tranchen?|streifen|w(?:ü|ue)rfel)\s+)?{{OnlyAdjectives}})

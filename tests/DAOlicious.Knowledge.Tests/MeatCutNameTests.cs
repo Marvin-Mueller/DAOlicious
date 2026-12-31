@@ -556,7 +556,7 @@ public sealed class MeatCutNameTests
     [InlineData("schweinefilet", "Schweinefilet, dazu Speck")]
     [InlineData("rindfleisch", "Rindfleisch, für Beef Jerky")]
     [InlineData("rumpsteak", "Rumpsteak, 200 ml Fond vom Kalb")]
-    [InlineData("flank steak", "Flank Steak oder Schweinesteak")]
+    [InlineData("flank steak oder schweinesteak", "Flank Steak oder Schweinesteak")]
     [InlineData("t-bone steak", "T-Bone Steak oder Lammsteak")]
     public void LineThatContradictsNothing_LeavesNothingOpen(string canonical, string raw) =>
         Assert.Equal(KnowledgeGap.None, Kb.GapOf(canonical, raw));

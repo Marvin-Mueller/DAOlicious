@@ -101,7 +101,7 @@ public sealed partial class KnowledgeBase
 
     /// <summary>"in Essig", "in Buttermilch": what the cut was steeped in, unless the line goes on ("in Salz gewendet").</summary>
     private static bool IsSteeped(WordAround word) =>
-        Steeping().IsMatch(word.Text) && InOrOn().IsMatch(word.InFront) && string.IsNullOrWhiteSpace(word.Behind);
+        Steeping().IsMatch(word.Text) && InOrOn().IsMatch(word.InFront) && AtMostASecondFood().IsMatch(word.Behind);
 
     /// <summary>Behind a comma a food the lists know is rated by itself. One they do not know ("Jerky") is lost there, so it counts.</summary>
     private bool IsSaidOfTheCut(WordAround word) =>
@@ -188,8 +188,11 @@ public sealed partial class KnowledgeBase
             ? InsteadOrAsWell().Match(word.InFront) is { Success: true } first && string.IsNullOrWhiteSpace(word.InFront[..first.Index]) && !JoinedOrigin().IsMatch(word.InFront)
             : JoinedDirectly().Match(word.InFront) is { Success: true } joiner
                 && !JoinedPurpose().IsMatch(word.InFront)
-                && (joiner.Groups["cut"] is not { Success: true } cut || MeatStates.Cut().IsMatch(cut.Value) || PartOfAnAnimal().IsMatch(cut.Value))
+                && (joiner.Groups["cut"] is not { Success: true } cut || ((MeatStates.Cut().IsMatch(cut.Value) || PartOfAnAnimal().IsMatch(cut.Value)) && !NamesAPart(word.InFront[..joiner.Index])))
                 && !LineWord().Matches(word.InFront[..joiner.Index]).Any(w => IsAnimal(w.Value, out _)));
+
+    /// <summary>"vom Rücken oder Hals vom Schwein": two parts of the cut's own animal.</summary>
+    private static bool NamesAPart(string inFront) => LineWord().Matches(inFront).Any(w => MeatStates.Cut().IsMatch(w.Value));
 
     private static bool IsAddedOrRuledOut(WordAround word) =>
         NotInTheLine().IsMatch(word.InFront)
@@ -248,8 +251,12 @@ public sealed partial class KnowledgeBase
     }
 
     private bool IsAnimalOf(string meat, string word) =>
-        IsAnimal(word, out var animal)
+        IsAnimal(RaisedOutdoors().Replace(word, string.Empty), out var animal)
         && animal == (AnimalInWord().Match(meat) is { Success: true } own ? StemOf(own.Value) : "rind");
+
+    /// <summary>"Weiderind", "Bio-Schwein".</summary>
+    [GeneratedRegex("^(?:weide|bio-?|freiland-?)(?=rind|schwein|lamm|kalb)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex RaisedOutdoors();
 
     /// <summary>
     /// The whole name first, in "Flank Steak oder Schweinesteak" its last word also stands inside the second meat.
