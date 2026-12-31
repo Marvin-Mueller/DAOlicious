@@ -33,12 +33,12 @@ test('A substitute line opens its sheet while cooking, the line stays tickable',
   await expect(line).toHaveAttribute('aria-pressed', 'true');
 });
 
-test('A later step opens the same sheet from the line it uses', async ({ page }) => {
+test('A later step opens the same sheet from the substitute in its sentence', async ({ page }) => {
   await page.goto(cook);
-  const step = await page.locator('[data-step]:not(#schritt-0)').filter({ has: page.locator('.cook-swap__open') }).first().getAttribute('id');
+  const step = await page.locator('[data-step]:not(#schritt-0)').filter({ has: page.locator('.adapted-open') }).first().getAttribute('id');
   expect(step).not.toBeNull();
   await page.goto(`${cook}#${step}`);
-  const open = page.locator(`#${step} .cook-swap__open`).first();
+  const open = page.locator(`#${step} .adapted-open`).first();
   await expect(open).toBeVisible();
   await open.click();
   await expect(page.locator(`#${await open.getAttribute('popovertarget')}`)).toBeVisible();

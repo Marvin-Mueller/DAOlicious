@@ -128,7 +128,7 @@ def clean(answer: dict[str, Any]) -> dict[str, Any]:
 def recognise(
     draft_dir: Path,
     *,
-    client: Any = None,  # noqa: ANN401 -- anthropic client or test double
+    client: Any = None,  # noqa: ANN401 -- Claude client or test double
     model: str = DEFAULT_MODEL,
 ) -> dict[str, Any]:
     """Sort the photo in ``input/`` and write ``scan.json``. The photo stays for its reader."""
