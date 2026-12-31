@@ -36,6 +36,8 @@ public sealed partial class MarketEndpointsTests
         });
         Assert.Equal($"{Shopping.Receipts.ReceiptCheck.PagePath}?prices=1", saved.Headers.Location?.OriginalString);
         Assert.Contains("1 Preis gespeichert.", await PageAsync($"{Shopping.Receipts.ReceiptCheck.PagePath}?prices=1"), StringComparison.Ordinal);
+        // A receipt from long ago notes its prices, but ticks nothing on today's list.
+        Assert.False(Assert.Single(_list.GetAll()).Done);
         Assert.Matches("Zuletzt 1[.,]65 bei Coop City", await PageAsync("/shopping"));
     }
 
@@ -54,6 +56,8 @@ public sealed partial class MarketEndpointsTests
             _ = await PostRowsAsync(day);
         }
 
+        // The fresh receipt ticked the milk, and a ticked line names no product: next time it is needed again.
+        _list.SetDone([(DAOlicious.Data.ShoppingList.KeyOf("Milch"), false)]);
         var page = await PageAsync("/shopping");
         Assert.Contains("Vollmilch UHT 1l</span>", page, StringComparison.Ordinal);
         Assert.DoesNotContain("Ruchbrot", page, StringComparison.Ordinal);
