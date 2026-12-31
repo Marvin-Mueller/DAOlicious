@@ -42,8 +42,8 @@ key, see [prod-access.md](prod-access.md)) returns JSON:
 - `restarts.last24Hours`: how often the watchdog restarted a hanging app
 - `discover`: the last nightly search for new recipes (`lastRunAt`, `state`, `result`; in memory, after
   a deploy the search of a finished day only says "Already searched today") and the stored `finds`, with the day of the newest
-- `outsideChecks`: when the feedback was last fetched, which only the hourly check does. Nothing
-  reads it any more since the check and the watch are one run
+- `outsideChecks`: when the watch last fetched the feedback, and whether that is overdue (24 hours).
+  The watch files "feedback is not fetched" from it when its own fetch fails too
 - `timings.areas[]` (area = first path segment, `count`, `medianMs`, `p95Ms`, `maxMs` of
   the last 100 requests since the start, slowest first) and `timings.slow[]` (last
   requests over 1 s). In memory, reset by a deploy. The watch opens a `prod-error`
@@ -59,9 +59,20 @@ like the repo, shows the JSON. Each such run costs a minute of the account's inc
 Comes from the watch (outage, not healthy, 3 or more errors in 6 h, volume below 15 % free,
 slow pages, short of memory, restarts) or from the deploy (rollback). The watch opens one per
 kind, titled "Watch: …" and labelled `watch`, with the errors and timings of that moment, and
-adds nothing to an open one: read the current state from `/ops/status`. Once closed, a kind is
-filed again only when it happened after the closing (errors: a newer error; slow pages: a newer
-start of the app). "Does not answer" closes by itself when nothing was added to it. A missing
+adds nothing to an open one: read the current state from `/ops/status`. What a closed kind
+needs to be filed again:
+
+- errors: 3 errors after the closing, those before it no longer count;
+- memory, restarts: one after the closing;
+- slow pages: a start of the app after the closing, because the timings begin again with it.
+  One issue covers all areas, so an area that turns slow later shows only after the next start;
+- slow in the browser: 7 days after the closing. The readings are kept that long, also across
+  a deploy, and the status cannot tell those from before a fix;
+- not healthy, volume almost full: nothing, they carry no time and come back as long as the
+  state lasts.
+
+"Does not answer" and "feedback is not fetched" close by themselves when nothing was added
+to them. A missing
 backup is no `prod-error`: it carries `watch` and `auto:needs-human` (only the
 maintainer can fix GitHub billing) and closes by itself; the run turns red once, so GitHub
 mails the maintainer.

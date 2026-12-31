@@ -20,7 +20,7 @@ public static class FeedbackEndpoints
 
         _ = app.MapGet("/ops/feedback", (FeedbackStore store, OutsideChecks outside) =>
         {
-            // Only the scheduled check reads this, so its call tells that the check still runs.
+            // Only the hourly watch reads this, so its call tells that the feedback is still fetched.
             outside.CheckRan();
             return Results.Ok(store.Pending());
         });

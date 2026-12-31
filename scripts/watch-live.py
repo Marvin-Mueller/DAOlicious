@@ -41,6 +41,8 @@ SLOW_MS = 3000
 # deploy, so it counts only from this many; below that most requests have to be slow.
 P95_FROM = 30
 MEDIAN_FROM = 5
+# The app keeps the browser readings this long (WebVitals.DaysKept), also across a deploy.
+VITALS_KEPT = timedelta(days=7)
 
 
 @dataclass(frozen=True)
@@ -49,10 +51,12 @@ class Problem:
 
     title: str
     text: str
-    # Only the maintainer can fix it. Such an issue is never a prod-error: the hourly check adds
-    # its findings to an open one, and agents skip auto:needs-human, so an outage noted there
-    # would go unseen.
+    # Only the maintainer can fix it. Such an issue is never a prod-error: agents skip
+    # auto:needs-human, so what they note on it about another failure would go unseen.
     needs_maintainer: bool = False
+    # The status cannot tell old readings from new ones: after a closing the finding rests until
+    # the readings from before it are gone.
+    rests_after_closing: timedelta | None = None
     # The issue also gets the errors and timings the status showed when it was found.
     shows_status: bool = False
 
@@ -103,8 +107,15 @@ SLOW = Problem(
 VITALS = Problem(
     "Watch: slow in the browser",
     "LCP or INP of an area is above the limit the app sets for it (`vitals.slow` in "
-    "`/ops/status`).",
+    "`/ops/status`). The readings stay for 7 days, so after closing this issue the watch files "
+    "it again only after 7 days.",
     shows_status=True,
+    rests_after_closing=VITALS_KEPT,
+)
+FEEDBACK = Problem(
+    "Watch: feedback is not fetched",
+    "The watch has not read `/ops/feedback` for over 24 hours (`outsideChecks` in `/ops/status`), "
+    "although the app answers. Messages from the feedback form wait in the app until then.",
 )
 BACKUP = Problem(
     "Watch: no backup for over 36 hours",
@@ -114,7 +125,7 @@ BACKUP = Problem(
     needs_maintainer=True,
 )
 # These end by themselves; the others stay open until someone found the cause.
-PASSING = (DOWN, BACKUP)
+PASSING = (DOWN, BACKUP, FEEDBACK)
 
 
 def ask_app(path: str, password: str, send: dict | None = None) -> list | dict | None:
@@ -164,9 +175,7 @@ def age(backup: dict, now: datetime) -> timedelta:
 
 def backup_overdue(backups: list[dict], now: datetime) -> bool:
     """Looks at the stored files themselves: a backup that was fetched but not stored is none."""
-    return not any(
-        b["state"] == "uploaded" and age(b, now) <= BACKUP_OVERDUE for b in backups
-    )
+    return not any(b["state"] == "uploaded" and age(b, now) <= BACKUP_OVERDUE for b in backups)
 
 
 def delete_expired(backups: list[dict], now: datetime) -> None:
@@ -177,7 +186,7 @@ def delete_expired(backups: list[dict], now: datetime) -> None:
 
 
 def problems(
-    status: dict | None, *, no_backup: bool = False
+    status: dict | None, *, no_backup: bool = False, feedback_fetched: bool = True
 ) -> dict[Problem, str | None]:
     """What the status says is wrong, and when it last happened if that is known. A field an older
     version does not send is no problem."""
@@ -188,21 +197,31 @@ def problems(
     restarts = status.get("restarts") or {}
     disk = status.get("disk") or {}
     errors = (status.get("errors") or {}).get("last6Hours") or 0
-    last_error = max(
-        (e.get("time") or "" for e in status.get("recentErrors") or []), default=""
-    )
-    # Timings start again with the app, and a fix arrives as a new start.
-    started = status.get("startedAt")
+    outside = status.get("outsideChecks") or {}
     found = [
         (UNHEALTHY, status.get("health", "Healthy") != "Healthy", None),
-        (ERRORS, errors >= ERRORS_IN_6_HOURS, last_error or None),
+        (ERRORS, errors >= ERRORS_IN_6_HOURS, piled_up_at(status)),
         (DISK, volume_almost_full(disk), None),
-        (SLOW, slow_areas(status), started),
-        (VITALS, (status.get("vitals") or {}).get("slow"), started),
+        # The server's timings start again with the app, and a fix arrives as a new start.
+        (SLOW, slow_areas(status), status.get("startedAt")),
+        (VITALS, (status.get("vitals") or {}).get("slow"), None),
+        # The app notes every fetch; one that just failed is overdue only with the earlier ones.
+        (FEEDBACK, outside.get("checkOverdue") and not feedback_fetched, None),
         (MEMORY, memory.get("low"), memory.get("lastLowAt")),
         (RESTARTS, restarts.get("last24Hours"), restarts.get("lastAt")),
     ]
     return {problem: at for problem, wrong, at in found if wrong} | backup
+
+
+def piled_up_at(status: dict) -> str | None:
+    """When the newest errors became enough to count: errors from before a closing must not
+    file the issue again together with a single new one."""
+    times = sorted(
+        (e["time"] for e in status.get("recentErrors") or [] if e.get("time")),
+        key=datetime.fromisoformat,
+        reverse=True,
+    )
+    return times[ERRORS_IN_6_HOURS - 1] if len(times) >= ERRORS_IN_6_HOURS else None
 
 
 def volume_almost_full(disk: dict) -> bool:
@@ -266,34 +285,34 @@ def github(path: str, *fields: str) -> list | dict:
         check=False,
     )
     if done.returncode:
-        sys.exit(
-            f"::error::GitHub refused {path.partition('?')[0]}: {done.stderr.strip()}"
-        )
+        sys.exit(f"::error::GitHub refused {path.partition('?')[0]}: {done.stderr.strip()}")
     return json.loads(done.stdout or "{}")  # a delete answers with nothing
 
 
 def ensure_labels(names: set[str]) -> None:
     """Not left to GitHub: without its label an issue is not found again and filed every hour."""
-    known = (
-        {label["name"] for label in github("labels?per_page=100")} if names else set()
-    )
+    known = {label["name"] for label in github("labels?per_page=100")} if names else set()
     for name in names - known:
         github("labels", "-f", f"name={name}")
 
 
-def file_feedback(password: str) -> None:
-    """Messages from the app's feedback form become issues; the app then stops offering them."""
+def file_feedback(password: str) -> tuple[bool, list[str]]:
+    """Messages from the app's feedback form become issues; the app then stops offering them.
+    Returns whether the app handed them out, and what GitHub refused: one refusal must stop
+    neither the other messages nor the rest of the run."""
     pending = ask_app("/ops/feedback", password)
     if not isinstance(pending, list):
         print("::warning::Feedback not readable")
-        return
+        return False, []
     print(f"{len(pending)} feedback message(s) open.")
-    if not pending:
-        return
-    ensure_labels({FEEDBACK_LABEL})
     filed: list[str] = []
+    refused: list[str] = []
     try:
-        for item in pending:
+        ensure_labels({FEEDBACK_LABEL} if pending else set())
+    except SystemExit as refusal:
+        return True, [str(refusal)]
+    for item in pending:
+        try:
             text = str(item.get("text") or "")
             quoted = "\n".join(f"> {line}" for line in text.splitlines())
             body = (
@@ -301,59 +320,54 @@ def file_feedback(password: str) -> None:
                 f"language `{item.get('language')}`. Id `{item.get('id')}`._"
             )
             title = f"title=Feedback: {' '.join(text.split())[:70]}"
-            github(
-                "issues",
-                "-f",
-                title,
-                "-f",
-                f"body={body}",
-                "-f",
-                f"labels[]={FEEDBACK_LABEL}",
-            )
+            label = f"labels[]={FEEDBACK_LABEL}"
+            github("issues", "-f", title, "-f", f"body={body}", "-f", label)
             filed.append(item["id"])
-    finally:
-        # Also when GitHub refused one: what is an issue already must not be filed again.
-        if filed and ask_app("/ops/feedback/done", password, {"ids": filed}) is None:
-            print(
-                "::warning::Filed feedback could not be marked, it will be filed again"
-            )
+        except SystemExit as refusal:
+            refused.append(str(refusal))
+    # What is an issue already must not be filed again.
+    if filed and ask_app("/ops/feedback/done", password, {"ids": filed}) is None:
+        print("::warning::Filed feedback could not be marked, it will be filed again")
+    return True, refused
 
 
 def report(
-    found: dict[Problem, str | None], *, answered: bool, status_shown: str = ""
+    found: dict[Problem, str | None],
+    *,
+    answered: bool,
+    status_shown: str = "",
+    now: datetime | None = None,
 ) -> list[Problem]:
     """Opens an issue for each new problem, closes those that passed; returns the new ones."""
     filed = github(f"issues?state=all&labels={LABEL}&per_page=100")
     issues = {i["title"]: i for i in filed if i["state"] == "open"}
+    now = now or datetime.now(UTC)
 
     def settled(problem: Problem, at: str | None) -> bool:
-        """The status looks back 24 hours, so what an issue closed since still shows for a while."""
-        return at is not None and any(
-            i["title"] == problem.title
-            and i["state"] == "closed"
-            and datetime.fromisoformat(i["closed_at"]) > datetime.fromisoformat(at)
+        """The status looks back for hours or days, so what an issue closed since still shows for
+        a while."""
+        closed = [
+            datetime.fromisoformat(i["closed_at"])
             for i in filed
-        )
+            if i["title"] == problem.title and i["state"] == "closed"
+        ]
+        if problem.rests_after_closing is not None:
+            return any(now - at_closing < problem.rests_after_closing for at_closing in closed)
+        return at is not None and any(c > datetime.fromisoformat(at) for c in closed)
 
     ensure_labels({label for problem in found for label in problem.labels})
 
     new = [p for p, at in found.items() if p.title not in issues and not settled(p, at)]
     for problem in new:
-        labels = (
-            part for label in problem.labels for part in ("-f", f"labels[]={label}")
-        )
+        labels = (part for label in problem.labels for part in ("-f", f"labels[]={label}"))
         detail = f"\n\n{status_shown}" if problem.shows_status and status_shown else ""
         body = f"body={problem.text}{detail}\n\n{RUNBOOK}"
         github("issues", "-f", f"title={problem.title}", "-f", body, *labels)
     # Without an answer nothing is known about the checks.
     for problem in PASSING if answered else ():
         issue = issues.get(problem.title)
-        # A comment on a prod-error may be another finding of the hourly check: leave it to agents.
-        if (
-            issue
-            and problem not in found
-            and (problem.needs_maintainer or not issue["comments"])
-        ):
+        # A comment on a prod-error means someone works on it or noted more: leave it to them.
+        if issue and problem not in found and (problem.needs_maintainer or not issue["comments"]):
             github(f"issues/{issue['number']}", "-X", "PATCH", "-f", "state=closed")
             print(f"Over: {problem.title}")
     return new
@@ -367,18 +381,16 @@ def main() -> None:
     status = read_status(password)
     now = datetime.now(UTC)
     backups = stored_backups()
-    found = problems(status, no_backup=backup_overdue(backups, now))
-    new = report(
-        found, answered=status is not None, status_shown=shown(status) if status else ""
-    )
+    fetched, refused = file_feedback(password) if status is not None else (False, [])
+    found = problems(status, no_backup=backup_overdue(backups, now), feedback_fetched=fetched)
+    shows = shown(status) if status else ""
+    new = report(found, answered=status is not None, status_shown=shows, now=now)
     print("\n".join(f"Open: {p.title}" for p in found) or "All good.")
-    if status is not None:
-        file_feedback(password)
     # After the report: a refused deletion ends the run, and must not hide an outage.
     delete_expired(backups, now)
     # Red only for something new: GitHub mails the maintainer once per problem, not every hour.
-    if new:
-        sys.exit("\n".join(f"::error::{p.title}" for p in new))
+    if new or refused:
+        sys.exit("\n".join([*(f"::error::{p.title}" for p in new), *refused]))
 
 
 if __name__ == "__main__":
