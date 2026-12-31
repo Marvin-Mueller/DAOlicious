@@ -33,7 +33,8 @@ from typing import Any
 
 from daolicious_ingest import draft_error
 from daolicious_ingest.draft_files import delete_files, one_line, read_contract
-from daolicious_ingest.extract_draft import ask_claude, file_blocks
+from daolicious_ingest.extract_draft import file_blocks
+from daolicious_ingest.llm_answer import ask_claude
 from daolicious_ingest.llm_role import DEFAULT_MODEL
 
 CONTRACT_VERSION = 1

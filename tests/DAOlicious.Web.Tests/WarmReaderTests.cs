@@ -62,6 +62,17 @@ public sealed class WarmReaderTests : IDisposable
         Assert.True(reader.IsUp);
     }
 
+    /// <summary>The process that is up holds the Claude key, so a job without it never gets there (ADR 0038).</summary>
+    [Fact]
+    public async Task JobWithoutTheModel_NeedsAProcessOfItsOwn()
+    {
+        using var reader = Reader("echo 'Draft: ok'; echo 'Exit: 0'");
+        await reader.PrepareAsync();
+        ModelAccess.SetFor(Household.HouseholdRegistry.DemoId);
+
+        Assert.Null(await ReadAsync(reader));
+    }
+
     [Fact]
     public async Task ReaderThatEnds_LeavesTheWorkToTheCaller()
     {
