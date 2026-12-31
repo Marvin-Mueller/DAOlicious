@@ -1,0 +1,38 @@
+@using DAOlicious.Domain
+@* Guests without details, one up or down per tap (submit buttons of the form around it). Shared by
+   "Today for" (AudienceChoices) and who comes along across the border. *@
+<span id="@Id" class="audience__guests-label">
+    @T["Audience.Guests"]
+    @if (Hint is not null)
+    {
+        <span class="audience__guests-hint">@Hint</span>
+    }
+</span>
+<div class="stepper" role="group" aria-labelledby="@Id">
+    <button type="submit" name="guests" value="minus" class="stepper__btn" @onclick="@(() => Picked.InvokeAsync("minus"))"
+            aria-label="@T["Audience.Guests.Less"]" disabled="@(Guests == 0)">
+        <Icon Name="minus" />
+    </button>
+    <output class="stepper__value" aria-live="polite">@Guests</output>
+    <button type="submit" name="guests" value="plus" class="stepper__btn" @onclick="@(() => Picked.InvokeAsync("plus"))"
+            aria-label="@T["Audience.Guests.More"]" disabled="@(Guests >= Max)">
+        <Icon Name="plus" />
+    </button>
+</div>
+
+@code {
+    /// <summary>Id of the label, unique on the page.</summary>
+    [Parameter, EditorRequired] public string Id { get; set; } = "";
+
+    /// <summary>One line under the label.</summary>
+    [Parameter] public string? Hint { get; set; }
+
+    /// <summary>How many there are.</summary>
+    [Parameter, EditorRequired] public int Guests { get; set; }
+
+    /// <summary>How many there may be.</summary>
+    [Parameter] public int Max { get; set; } = DAOlicious.Data.Portions.MaxGuests;
+
+    /// <summary>A tap ("plus" or "minus"); only where the page is interactive.</summary>
+    [Parameter] public EventCallback<string> Picked { get; set; }
+}

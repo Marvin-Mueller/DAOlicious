@@ -16,7 +16,7 @@ public sealed partial class TraitMatcher
 {
     private IEnumerable<(int Start, int End, int Rank, TraitEntry Entry)> BridgedCandidates(string text, string? joined)
     {
-        foreach (var entry in Entries.Where(e => e.Bridges))
+        foreach (var entry in _bridges)
         {
             var head = entry.AlternativesOf!;
             var grain = entry.Key[..^head.Length];

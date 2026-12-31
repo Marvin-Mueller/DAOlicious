@@ -24,8 +24,8 @@ const areas = /.*\.areas\.spec\.ts/;
 // So does the list motion, which needs a pantry nobody else fills.
 // The add-recipe specs too: the ring and the message on the round button tell of every import of the household, one at a time.
 // And the one whose person's photo shows on every page and is gone a moment later: a page another spec was
-// loading then missed the picture.
-const alone = /(in-store|shopping-last-tick|live-pages|instant-pages|instant-prefetch|instant-budget|count-roll|list-motion|cook-together|scan-any|scan-keep|add-recipe|person-photo)\.fresh\.spec\.ts/;
+// loading then missed the picture. And the trip abroad: it needs a favourite market, which this household must not have.
+const alone = /(in-store|shopping-last-tick|live-pages|instant-pages|instant-prefetch|instant-budget|count-roll|list-motion|cook-together|scan-any|scan-keep|add-recipe|person-photo|shopping-abroad)\.fresh\.spec\.ts/;
 // Specs that plan and remove dishes in the shared week plan of the demo household. In parallel
 // workers they removed or counted each other's dishes (flaky in CI), so they run one after
 // the other in their own phone project; the other specs keep running in parallel beside them.
