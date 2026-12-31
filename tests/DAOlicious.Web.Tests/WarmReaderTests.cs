@@ -26,10 +26,12 @@ public sealed class WarmReaderTests : IDisposable
         File.WriteAllText(Path.Combine(_dir, "daolicious_ingest.warm_reader"), $"echo x >> '{Started}'\nwhile read -r line; do\n{perFolder}\ndone\n");
 
         return new WarmReader(
-            Options.Create(new RecipeImportOptions { PythonPath = "/bin/sh", WorkingDirectory = _dir }),
+            Configured,
             new DraftReading(enabled),
             NullLogger<WarmReader>.Instance);
     }
+
+    private IOptions<RecipeImportOptions> Configured => Options.Create(new RecipeImportOptions { PythonPath = "/bin/sh", WorkingDirectory = _dir });
 
     private int Starts => File.Exists(Started) ? File.ReadAllLines(Started).Length : 0;
 
@@ -104,6 +106,19 @@ public sealed class WarmReaderTests : IDisposable
         await reader.PrepareAsync();
 
         await reader.MakeRoomAsync();
+
+        Assert.False(reader.IsUp);
+    }
+
+    /// <summary>A translation goes on by itself later, so it can come right after a scan.</summary>
+    [Fact]
+    public async Task Translation_EndsTheIdleReader()
+    {
+        using var reader = Reader("echo 'Exit: 0'");
+        await File.WriteAllTextAsync(Path.Combine(_dir, "daolicious_ingest.translate_recipes"), "exit 0\n");
+        await reader.PrepareAsync();
+
+        Assert.True((await new PythonRecipeImporter(Configured, reader).TranslateAsync(CancellationToken.None)).IsSuccess);
 
         Assert.False(reader.IsUp);
     }
