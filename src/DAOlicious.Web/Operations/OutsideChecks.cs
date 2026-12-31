@@ -4,9 +4,9 @@ using System.Text.Json;
 namespace DAOlicious.Web.Operations;
 
 /// <summary>
-/// When the scheduled check of the private data repo last called. It stops silently when
-/// GitHub no longer starts that repo's jobs, and nothing there can report it;
-/// the watch in the code repo (<c>scripts/watch-live.py</c>) reads it here (ADR 0009).
+/// When the hourly watch (<c>scripts/watch-live.py</c>) last fetched the feedback. A fetch that
+/// fails for good would leave messages waiting unseen, so the watch reads here whether it is
+/// overdue (ADR 0009).
 /// </summary>
 /// <param name="filePath">The JSON file on the data volume; a missing or broken file starts counting now.</param>
 /// <param name="time">Clock for the calls.</param>

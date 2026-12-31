@@ -1,7 +1,7 @@
 @* Icons: Phosphor (regular weight, 256 grid, currentColor), generated into IconPaths.cs from
    scripts/phosphor/map.json; add one there and run scripts/phosphor.sh. An icon with a chosen
    state also carries its filled variant, which CSS shows for the active tab, a pressed button
-   or .icon--filled (docs/design/README.md, "Icons"). The few food marks Phosphor lacks are drawn
+   or .icon--filled (docs/design/README.md, "Icons"). The few marks Phosphor lacks are drawn
    here on a 24 grid with Phosphor's stroke (1.5). *@
 @if (IconPaths.Phosphor.TryGetValue(Name, out var icon))
 {
@@ -24,6 +24,10 @@ else
                 @* Speaker that moves along: "read each new step aloud" (cooking mode). *@
                 <path d="M3 9v6h3.5l4.5 4V5L6.5 9z" /><path d="m14.5 8.5 3.5 3.5-3.5 3.5" /><path d="m18.5 8.5 3.5 3.5-3.5 3.5" />
                 break;
+            case "scan-plus":
+                @* The one round button (ADR 0095): the corners of "scan" around a plus, for "scan or add". *@
+                <path d="M16.5 3.75h3.75v3.75" /><path d="M7.5 20.25H3.75V16.5" /><path d="M16.5 20.25h3.75V16.5" /><path d="M7.5 3.75H3.75V7.5" /><path d="M12 8v8" /><path d="M8 12h8" />
+                break;
             case "milk":
                 @* Food marks on the trait and diet chips of the person page. *@
                 <path d="M8.5 3h7v3l2 3.5V20a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1V9.5L8.5 6z" /><path d="M8.5 6h7" /><path d="M6.5 10h11" />
@@ -43,7 +47,7 @@ else
 
 @code {
     /// <summary>The icons drawn here, not from Phosphor (the catalogue on /design lists them).</summary>
-    public static readonly string[] Drawn = ["speaker-steps", "milk", "milk-off", "peanut", "bean"];
+    public static readonly string[] Drawn = ["speaker-steps", "scan-plus", "milk", "milk-off", "peanut", "bean"];
 
     [Parameter, EditorRequired] public string Name { get; set; } = "";
     [Parameter] public string? Class { get; set; }
