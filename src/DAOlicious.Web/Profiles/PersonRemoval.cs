@@ -42,7 +42,7 @@ public static class PersonRemoval
             history.RemovePerson(id, now);
             foreach (var account in accounts.OfHousehold(householdId).Where(a => string.Equals(a.ProfileId, id, StringComparison.Ordinal)))
             {
-                accounts.SetPerson(account.Id, null);
+                _ = accounts.SetPerson(account.Id, null);
             }
 
             var deleted = people.Delete(id);

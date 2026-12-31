@@ -37,7 +37,7 @@ public sealed class PersonRemovalTests : IDisposable
         _ = _people.Save(ProfileStore.DefaultId, "Kim", IntoleranceSettings.Default);
         _robin = _people.Save(null, "Robin", new IntoleranceSettings(false, true, true));
         Assert.True(_accounts.TryCreate(new Account { Id = "a1", Name = "Robin", SecurityStamp = "s", CreatedAt = Now }));
-        _accounts.SetPerson("a1", _robin.Id);
+        _ = _accounts.SetPerson("a1", _robin.Id);
         Assert.True(_diary.Add(new DiaryEntry("", _robin.Id, Now, DiaryKind.Meal, Title: "Gratin"), Now));
         Assert.True(_diary.Add(new DiaryEntry("", ProfileStore.DefaultId, Now, DiaryKind.Meal, Title: "Salat"), Now));
     }
