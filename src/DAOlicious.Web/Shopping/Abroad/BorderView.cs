@@ -1,3 +1,4 @@
+using DAOlicious.Data;
 using DAOlicious.Domain;
 using DAOlicious.Web.History;
 using DAOlicious.Web.Household;
@@ -20,7 +21,7 @@ public sealed class BorderView(
         var favourites = markets.Favourites();
         return MarketCountry.Home(texts.Language, favourites) is { } home
             ? BorderCount.Of(
-                [.. list.GetAll(), .. TripPutAway.OfRunningTrip(list, history, time.GetUtcNow())], ShoppingMarketEndpoints.TripMarkets(list, favourites), favourites, home, PartyOf(trips, list, profiles, groups, time),
+                [.. OfThisTrip(list), .. TripPutAway.OfRunningTrip(list, history, time.GetUtcNow())], ShoppingMarketEndpoints.TripMarkets(list, favourites), favourites, home, PartyOf(trips, list, profiles, groups, time),
                 areas.Shows(FeatureArea.Budget) ? prices.ByItem() : new Dictionary<string, IReadOnlyList<PaidPrice>>(), audiences.Today())
             : null;
     });
@@ -39,6 +40,13 @@ public sealed class BorderView(
 
     /// <summary>Who comes along.</summary>
     public BorderParty Party => PartyOf(trips, list, profiles, groups, time);
+
+    /// <summary>The list without what an earlier trip ticked off: an undo can bring such lines back with their old market.</summary>
+    private static IEnumerable<ShoppingEntry> OfThisTrip(ShoppingListStore list)
+    {
+        var started = list.TripStartedAt();
+        return list.GetAll().Where(e => !(e.Done && e.DoneAt < started));
+    }
 
     private static BorderParty PartyOf(BorderTripStore trips, ShoppingListStore list, ProfileStore profiles, GroupStore groups, TimeProvider time) =>
         BorderParty.Of(trips.Get(), list.Together(time.GetUtcNow()), profiles.GetAll(), groups.GetAll());

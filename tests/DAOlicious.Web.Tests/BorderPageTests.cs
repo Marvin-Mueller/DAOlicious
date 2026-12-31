@@ -232,6 +232,26 @@ public sealed class BorderPageTests : IDisposable
         Assert.Equal(German.Id, Assert.Single(_list.GetAll()).BoughtAt);
     }
 
+    [Fact]
+    public async Task ALineAnUndoBringsBack_DoesNotCountForTheNextTrip()
+    {
+        var client = _factory.CreateClient();
+        var home = _factory.Services.GetRequiredService<HouseholdRegistry>().Home;
+        var today = DateOnly.FromDateTime(DateTime.UtcNow);
+        Assert.True(home.Pantry.Add("Salz", ShoppingDepartments.Other, today));
+        _list.ChooseTrip(German.Id);
+        _list.Toggle(ShoppingList.KeyOf("1.5 kg Hackfleisch"));
+        Assert.Contains("1,5 von 1 kg", System.Net.WebUtility.HtmlDecode(await client.GetStringAsync(Page)), StringComparison.Ordinal);
+        var entry = Assert.IsType<HistoryEntry>(TripPutAway.Run(home, DateTimeOffset.UtcNow + TripDone.AllBought, today));
+
+        _list.ChooseTrip(null);
+        _list.ChooseTrip(German.Id);
+        using var undo = await client.PostFormAsync(ShoppingEndpoints.PagePath, HistoryEndpoints.UndoPath, [new("id", entry.Id)]);
+
+        Assert.Equal(German.Id, Assert.Single(_list.GetAll()).BoughtAt);
+        Assert.DoesNotContain("1,5 von 1 kg", System.Net.WebUtility.HtmlDecode(await client.GetStringAsync(Page)), StringComparison.Ordinal);
+    }
+
     private sealed class BorderFactory(string dir, ShoppingListStore list, MarketStore markets, BorderTripStore trips) : WebApplicationFactory<Program>
     {
         protected override void ConfigureWebHost(IWebHostBuilder builder)
