@@ -109,7 +109,7 @@ public sealed record BorderCount(HomeRules Rules, IReadOnlyList<AllowanceUse> Us
     /// Counts the list, or null when nothing is bought abroad: the trip's current market is at home
     /// (or unknown) and no line waits for a market abroad.
     /// </summary>
-    /// <param name="entries">Everything on the list, ticked or not: what lies in the cart crosses the border too.</param>
+    /// <param name="entries">Everything on the list, ticked or not, and what the running trip already took off it: what lies in the cart crosses the border too.</param>
     /// <param name="trip">The trip's markets, the current one first.</param>
     /// <param name="favourites">The household's markets, for lines with a market of their own.</param>
     /// <param name="home">The household's country.</param>

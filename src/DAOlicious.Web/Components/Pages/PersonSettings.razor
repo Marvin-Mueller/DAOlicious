@@ -5,6 +5,8 @@
 @inject IRecipeQuery Recipes
 @inject GroupStore Groups
 @inject DAOlicious.Web.Recipes.RecipeExtrasStore Extras
+@inject DAOlicious.Web.Recipes.HouseholdTaste Taste
+@inject IIngredientCatalog Catalog
 
 @* One person on a page of their own (opened from the settings overview); "new" adds one.
    Everything about the person in one place: what they eat, whether they belong to the
@@ -180,6 +182,9 @@ else
 
     private IReadOnlyList<CommonCause> _causes = [];
 
+    /// <summary>What the app worked out about their taste; not part of the form's key, it is no saved value.</summary>
+    private IReadOnlyList<DAOlicious.Web.Recipes.TasteBubble> _learned = [];
+
     private bool Welcome => WelcomeParam == "1";
     private bool Linked => LinkedParam == "1";
     private bool IsMe => _person is not null && _person.Id == DAOlicious.Web.Accounts.SignedIn.PersonId(HttpContext);
@@ -219,6 +224,9 @@ else
         _inHousehold = _draft?.InHousehold ?? _inHousehold;
         _formKey = FormKey();
         _causes = _person is null ? [] : DAOlicious.Web.Recipes.TriedCommonCauses.For(_person, Extras.GetAll(), id => Recipes.GetById(id));
+        _learned = _person is not null && Taste.Foods(_shown) is { Count: > 0 } foods
+            ? DAOlicious.Web.Recipes.TasteBubble.Of(foods, _shown.Dislikes ?? [], Catalog.Ingredients(Extras.DeletedIds()), T.Language.Content)
+            : [];
     }
 
     /// <summary>
@@ -237,15 +245,14 @@ else
             <input id="name" name="name" value="@name" maxlength="40" required class="input" placeholder="@T["People.Placeholder"]" autocomplete="off" />
         </div>
         @* Household = default group: always offered under "Today for"; the others under "More". *@
-        @* The last one in the household cannot leave it (it never ends up empty): shown, not changeable. *@
+        @* The last one in the household cannot leave it (it never ends up empty), so there is nothing to choose. *@
         @if (!_lastInHousehold)
         {
             <input type="hidden" name="householdShown" value="true" />
+            <div class="group__set">
+                @Toggle("household", _inHousehold, T["People.Household"], null, master: true)
+            </div>
         }
-        <div class="group__set">
-            @Toggle("household", _inHousehold, T["People.Household"],
-                _lastInHousehold ? T["People.Household.Last"] : null, master: true, disabled: _lastInHousehold)
-        </div>
         @* Everything they eat as one list of rows (docs/plans/settings-as-sheets.md):
            each group opens as a sheet, the row shows the saved value. The sheets stay inside this form,
            so one "Speichern" keeps every change; a closed sheet still sends its fields. Who the person
@@ -313,11 +320,14 @@ else
             </TraitFields>
         </SettingsSheet>
         <SettingsSheet Id="person-taste" Open="@(OpenSheet == "person-taste")" Title="@T["People.Taste"]">
+            <LearnedTasteField Foods="_learned" />
+            @* Above both: neither setting touches the verdict. *@
+            <p class="hint">@T["People.Taste.Hint"]</p>
             <ChipInput Field="dislikes" Label="@T["People.Dislikes"]" Placeholder="@T["People.Dislikes.Placeholder"]"
-                       Hint="@T["People.Dislikes.Hint"]" Values="dislikes" SuggestionsId="@SuggestionsId" />
+                       Values="dislikes" SuggestionsId="@SuggestionsId" Small="true" />
             @* Taste, like the dislikes (docs/plans/kids.md point 4): hot lines get a quiet note, never a colour. *@
             <input type="hidden" name="mildShown" value="true" />
-            @Toggle("mild", _shown.LikesMild(), T["People.Mild"], T["People.Mild.Hint"])
+            @Toggle("mild", _shown.LikesMild(), T["People.Mild"], null)
         </SettingsSheet>
         <IngredientSuggestions Id="@SuggestionsId" Names="_suggestions" />
     };
@@ -360,7 +370,7 @@ else
         _ => T["People.Meta.More", string.Join(", ", parts.Take(2)), parts.Count - 2],
     };
 
-    private static RenderFragment Toggle(string field, bool on, string label, string? hint, bool master = false, bool disabled = false) => __builder =>
+    private static RenderFragment Toggle(string field, bool on, string label, string? hint, bool master = false) => __builder =>
     {
         <label class="toggle @(master ? "toggle--master" : "toggle--sub")" for="@field">
             <span class="toggle__text">
@@ -370,7 +380,7 @@ else
                     <span class="toggle__hint">@hint</span>
                 }
             </span>
-            <input type="checkbox" role="switch" class="switch" id="@field" name="@field" value="true" checked="@on" disabled="@disabled" />
+            <input type="checkbox" role="switch" class="switch" id="@field" name="@field" value="true" checked="@on" />
         </label>
     };
 }

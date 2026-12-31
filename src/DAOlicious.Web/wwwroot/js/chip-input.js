@@ -18,10 +18,34 @@
         for (const word of words) {
             const existing = [...chips.querySelectorAll('input')].map(i => i.value.toLowerCase());
             if (existing.includes(word.toLowerCase()) || existing.length >= max) continue;
-            chips.append(chip(chips, word));
+            const added = chip(chips, word);
+            chips.append(added);
+            land(added);
         }
         input.value = '';
         input.focus();
+    }
+
+    const { token, ms } = window.dao;
+    const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    // The new word lands among the others.
+    function land(label) {
+        label.animate(still() ? { opacity: [0, 1] } : { opacity: [0, 1], scale: [0.6, 1] },
+            { duration: ms(still() ? '--dur-fade' : '--dur-slow'), easing: token('--ease-spring') });
+    }
+
+    // Removes a chip; the ones behind it glide into the gap.
+    function remove(label) {
+        const rest = [...label.parentElement.children].filter(other => other !== label);
+        const before = rest.map(other => other.getBoundingClientRect());
+        label.remove();
+        if (still()) return;
+        rest.forEach((other, i) => {
+            const now = other.getBoundingClientRect();
+            const [x, y] = [before[i].left - now.left, before[i].top - now.top];
+            if (x || y) other.animate({ translate: [`${x}px ${y}px`, '0 0'] }, { duration: ms('--dur'), easing: token('--ease-soft') });
+        });
     }
 
     // Same markup as the server renders: label.chip > checkbox + text + x icon.
@@ -59,7 +83,7 @@
         const input = e.target;
         if (!input.matches?.('.chip-input__chip input') || input.checked) return;
         const root = box(input);
-        input.closest('.chip-input__chip').remove();
+        remove(input.closest('.chip-input__chip'));
         root?.querySelector('[data-chip-input-field]')?.focus();
     });
 })();

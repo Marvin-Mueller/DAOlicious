@@ -5,26 +5,16 @@
    line goes from the step where it reads cleanly and is struck through where it must stay, until a written
    version replaces the text. Marked on the whole text first, so leaving out still sees every sentence;
    then times become chips. *@
-@foreach (var segment in _segments)
+@foreach (var (time, words) in _pieces)
 {
-    @if (segment.Substitute is not null || segment.LeftOut)
+    @if (time is not null)
     {
-        <AdaptedText Segments="[segment]" InStep="true" />
+        <button type="button" class="timer-chip" data-timer="@time.Seconds" data-label="@T["Cook.Timer.Label", Number, time.Text]"
+                data-step-no="@Number" aria-label="@TimerLabel(time.Text)"><Icon Name="clock" />@time.Text</button>
     }
     else
     {
-        @foreach (var part in StepTimers.Split(segment.Text))
-        {
-            @if (part.Seconds is not null)
-            {
-                <button type="button" class="timer-chip" data-timer="@part.Seconds" data-label="@T["Cook.Timer.Label", Number, part.Text]"
-                        data-step-no="@Number" aria-label="@TimerLabel(part.Text)"><Icon Name="clock" />@part.Text</button>
-            }
-            else
-            {
-                @part.Text
-            }
-        }
+        <AdaptedText Segments="words" InStep="true" Amounts="Amounts" />
     }
 }
 
@@ -47,10 +37,50 @@
     /// <summary>What a tap on a time does, as the button says it.</summary>
     [Parameter, EditorRequired] public Func<string, string> TimerLabel { get; set; } = time => time;
 
-    private IReadOnlyList<AdaptedSegment> _segments = [];
+    /// <summary>Amounts to put at their ingredient's word (<see cref="StepAmounts"/>); empty on the recipe page.</summary>
+    [Parameter] public IReadOnlyList<StepAmount> Amounts { get; set; } = [];
 
-    protected override void OnParametersSet() =>
-        _segments = Adapted is not null || LeftOut.Count > 0
-            ? AdaptedRecipe.MarkStep(Text, Adapted, LeftOut, LineNames)
-            : [new AdaptedSegment(Text)];
+    /// <summary>A time to tap, or the words up to the next one: together, so a comma can stay with the substitute before it.</summary>
+    private List<(StepPart? Time, List<AdaptedSegment> Words)> _pieces = [];
+
+    protected override void OnParametersSet()
+    {
+        _pieces = [];
+        foreach (var segment in Mark(Text, Adapted, LeftOut, LineNames))
+        {
+            if (segment.Substitute is not null || segment.LeftOut)
+            {
+                Words().Add(segment);
+                continue;
+            }
+
+            foreach (var part in StepTimers.Split(segment.Text))
+            {
+                if (part.Seconds is not null)
+                {
+                    _pieces.Add((part, []));
+                }
+                else
+                {
+                    Words().Add(new AdaptedSegment(part.Text));
+                }
+            }
+        }
+    }
+
+    private List<AdaptedSegment> Words()
+    {
+        if (_pieces is not [.., { Time: null }])
+        {
+            _pieces.Add((null, []));
+        }
+
+        return _pieces[^1].Words;
+    }
+
+    /// <summary>The text with its substitutes and left-out lines marked.</summary>
+    internal static IReadOnlyList<AdaptedSegment> Mark(string text, AdaptedRecipe? adapted, IReadOnlyList<string> leftOut, IReadOnlyList<string> lineNames) =>
+        adapted is not null || leftOut.Count > 0
+            ? AdaptedRecipe.MarkStep(text, adapted, leftOut, lineNames)
+            : [new AdaptedSegment(text)];
 }

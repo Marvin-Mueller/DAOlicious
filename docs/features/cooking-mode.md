@@ -43,12 +43,37 @@ and a screen that does not turn off. The phone is often offline in the kitchen (
    that names it gets the first line, the next the second, later ones the last; a single
    step that names it keeps both. A step that names no ingredient line shows none rather
    than guessing.
+   **Amounts in the sentence** (`StepAmounts`): the app puts a line's amount, scaled and with its
+   substitute, at the ingredient's word ("**200 g Kartoffeln** schälen", "den **Rahm (50 ml)**"
+   where an article or adjective stands before it, or a bare count and the word differ in number: "Zwiebel (2)"). The stored text is not rewritten. Only where the
+   whole line surely goes in there. The words that lead up to the food must be known, plain ones (article, adjective, preposition, "dann",
+   a vessel; `StepShare`), so an unknown word before it means no amount. Not either with "die Hälfte", "etwas", "der Grossteil", "bis auf 2 EL",
+   a rest in a later step unless that one surely is of something else ("restliche Zutaten", "restlicher Zucker"),
+   "bei Bedarf", "wenn ..." or "ist der Teig zu fest, ..." in the same sentence, a number of the step's own before or behind the word, a food on two lines,
+   a wider name than the recipe's own ("Käse" for Gouda), a food another step may take unnamed ("alle Zutaten"), what only
+   greases, dusts, coats or is sprinkled (a spoonful or a handful stays),
+   or a food named in several steps, unless the first one only cuts it. Named again is also a shorter name ("Öl" for the
+   Olivenöl), its kind ("Käse" for the Gouda, "Kräuter" for the parsley, "Fett" for the butter), "Schichten wiederholen" or "noch zwei
+   Schichten", and fat in which one piece is fried after another. A wrong amount is worse than none.
+   **The list below** ("Dafür brauchst du") shows what no sentence has said, every line with a warning or a
+   portion taken out, and from four ingredients on all of them, to tick off.
+   **The picture** (`StepScenes`, `StepPicture`): board, bowl, pan, pot, oven with its temperature, dish, fridge or plate,
+   picked from the step's words as shown (without what is left out), with up to three of the step's ingredients in it (the ids stamped at
+   import, drawn in colour in `img/foods.svg`). Own drawings, so no cost per recipe and nothing at
+   runtime. A step that says nothing certain has no picture; one that goes on cooking
+   without naming its pan or pot keeps the one before (`StepHeat`): once a step named it, frying stays in that pot unless a liquid is in
+   it, and simmering stays in that pan unless the food has water of its own ("Nudeln in Salzwasser kochen"). A vessel only guessed from a verb gives way to the next verb. A named pan or dish wins over the verb and over what is carried along. German
+   "backen" without a vessel is a pan for pancakes, in hot fat or when it goes on in the heated pan ("darin", "auf beiden Seiten"), the oven
+   with a tin, a temperature or a long time, and has no picture when it may be either, nor has a waffle iron. The oven
+   shows a temperature only when exactly one can be meant. Decorative for screen readers, which keep "Schritt 2 von 4".
+   The first screen shows the ingredients as tiles with the same drawings.
 4. **Timers live in the browser** (`localStorage`, end time instead of a countdown), so
    they survive a reload and an enhanced navigation, and ring on any page of the web app:
    a chime of three rising notes (Web Audio, woken on every tap on the cooking page, so a timer that survived
    a reload rings too), vibration, and a notification through the service worker when the
    person allowed it (asked on the first timer); tapping it returns to the step. Only the
-   finished timer is announced to screen readers, not the countdown. No server state, no push: a phone that freezes the page in the background rings
+   finished timer is announced to screen readers, not the countdown. The server only keeps a copy to move them to
+   another device ([cooking-on-another-device.md](cooking-on-another-device.md)). No push: a phone that freezes the page in the background rings
    when it comes back, which the kept-on screen makes rare.
 5. **Large timer (2026-12-07).** The maintainer found the small ring in the tray "not that exciting".
    A timer opens full screen when it starts, when it finishes and when its row is tapped

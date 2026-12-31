@@ -1,0 +1,22 @@
+@using DAOlicious.Web.Diary
+
+@* What Today and the diary both say after "How are you?" was answered. *@
+@switch (State)
+{
+    case "beschwerden":
+        <Notice Kind="success" Toast>@T["Diary.Saved.Complaint"]</Notice>
+        break;
+    case "ohne-beschwerden":
+        <Notice Kind="success" Toast>@T["Diary.Saved.NoComplaints"]</Notice>
+        break;
+    case DiarySentenceEndpoints.Saved:
+        <Notice Kind="success" Toast>@T["Diary.Sentence.Saved"]</Notice>
+        break;
+    case DiaryEndpoints.NothingSaved:
+        <Notice Kind="warn">@T["Diary.Missing"]</Notice>
+        break;
+}
+
+@code {
+    [Parameter] public string? State { get; set; }
+}

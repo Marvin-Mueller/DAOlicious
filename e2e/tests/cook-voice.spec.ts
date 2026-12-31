@@ -61,7 +61,7 @@ test('Voice moves through the steps, starts and stops a timer, and turns off', a
   await mic.click();
   const intro = page.locator('#voice-intro');
   await expect(intro).toBeVisible();
-  await expect(intro).toContainText('bleibt auf dem Gerät');
+  await expect(intro).toContainText('Bleibt auf dem Gerät');
   await intro.locator('[data-voice-go]').click();
   await expect(intro).toBeHidden();
   await expect(mic).toHaveAttribute('aria-pressed', 'true');
@@ -114,8 +114,8 @@ test('Read-aloud speaks the current step with a voice on the device', async ({ p
   expect(spoken).toHaveLength(1);
   expect(spoken[0]).toContain('Schritt 1 von 5, Teil 2 von 2.');
   expect(spoken[0]).toContain('25–30 Minuten gar ziehen lassen');
-  // The amount follows "Today for", so only the name is checked.
-  expect(spoken[0]).toMatch(/Dafür brauchst du: .*Hähnchenschenkel/);
+  // The amount stands in the sentence and follows "Today for", so only its place is checked.
+  expect(spoken[0]).toMatch(/\d.* Hähnchenschenkel einlegen/);
 });
 
 test('Without speech on the device there is no microphone and no read-aloud', async ({ page }) => {
