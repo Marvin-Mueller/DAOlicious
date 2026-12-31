@@ -107,8 +107,24 @@ public static class TasteRule
     /// </summary>
     private static readonly string[] PluralEndings = ["en", "n", "e", "s", ""];
 
-    /// <summary>Words that only look like the plural of a food: peel is not beef, wild rocket no game.</summary>
-    private static readonly (string Food, string Other)[] NoPlurals = [("rind", "rinde"), ("wild", "wilde")];
+    /// <summary>
+    /// Words that only look like another number of a food: peel is not beef, wild rocket no game, charcoal no
+    /// cabbage, seafood no fruit, and nutmeg, squash, coconut and a cut of veal are no nuts.
+    /// </summary>
+    private static readonly (string Food, string[] Others)[] NoPlurals =
+    [
+        ("rind", ["rinde"]),
+        ("wild", ["wilde"]),
+        ("wein", ["schweine", "schweins"]),
+        ("kohl", ["kohle"]),
+        ("essig", ["fluessige"]),
+        ("ghee", ["karraghee"]),
+        ("frucht", ["meeresfrüchte", "hülsenfrüchte"]),
+        ("frücht", ["eierfrucht"]),
+        ("apfel", ["erdäpfel", "granatäpfel"]),
+        ("äpfel", ["erdapfel", "granatapfel"]),
+        ("nüss", ["muskatnuss", "butternuss", "kokosnuss", "tigernuss", "pfeffernuss", "kalbsnuss", "rindsnuss", "schweinsnuss"]),
+    ];
 
     /// <summary>
     /// Whether a word of the name is a plural of one of the forms, or the other way round with an
@@ -122,7 +138,9 @@ public static class TasteRule
             var word = part.AsSpan((part.LastIndexOf('-', StringComparison.Ordinal) + 1)..);
             foreach (var ending in PluralEndings)
             {
-                if (word.Length - ending.Length < 3 || !word.EndsWith(ending, StringComparison.Ordinal))
+                // Behind an "e" German adds "n" alone: "kamillentee" is no "kamillente" with an ending.
+                if (word.Length - ending.Length < 3 || !word.EndsWith(ending, StringComparison.Ordinal)
+                    || (ending is "e" && word.EndsWith("ee", StringComparison.Ordinal)))
                 {
                     continue;
                 }
@@ -144,11 +162,19 @@ public static class TasteRule
 
     private static bool IsNoPlural(ReadOnlySpan<char> word, string form)
     {
-        foreach (var (food, other) in NoPlurals)
+        foreach (var (food, others) in NoPlurals)
         {
-            if (form == food && word.TrimEnd('n').EndsWith(other, StringComparison.Ordinal))
+            if (form != food)
             {
-                return true;
+                continue;
+            }
+
+            foreach (var other in others)
+            {
+                if (word.TrimEnd('n').EndsWith(other, StringComparison.Ordinal))
+                {
+                    return true;
+                }
             }
         }
 

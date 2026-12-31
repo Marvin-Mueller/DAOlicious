@@ -86,7 +86,7 @@ internal static class PersonReview
 
     /// <summary>The model named the same setting, or says that these words name none.</summary>
     private static bool IsCovered(PersonProposal own, List<PersonProposal> found, List<string> left) =>
-        found.Exists(f => string.Equals(f.Key, own.Key, StringComparison.OrdinalIgnoreCase))
+        found.Exists(f => PersonChoice.IsSame(f.Key, own.Key))
         || left.Exists(l => Contains(PersonVocabulary.Key(l), PersonVocabulary.Key(own.Quote)));
 
     /// <summary>The setting an item stands for; null when the app has none, or the food is not one plain name.</summary>

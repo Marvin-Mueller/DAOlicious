@@ -90,6 +90,15 @@ public static class PersonChoice
         return WordOf(key, Own) ?? WordOf(key, Taste);
     }
 
+    /// <summary>
+    /// Whether two keys stand for one setting. A single food is saved with all its names, so "Möhren" and
+    /// "Karotte" are one, as are "Nuss" and "Nüsse"; what is not tolerated and what is not liked stay two.
+    /// </summary>
+    internal static bool IsSame(string key, string other) =>
+        string.Equals(key, other, StringComparison.OrdinalIgnoreCase)
+        || (WordOf(key, Own) is { } own && WordOf(other, Own) is { } otherOwn && PersonVocabulary.IsSameFood(own, otherOwn))
+        || (WordOf(key, Taste) is { } taste && WordOf(other, Taste) is { } otherTaste && PersonVocabulary.IsSameFood(taste, otherTaste));
+
     /// <summary>The proposals that name a setting.</summary>
     public static bool IsKnown(string? key) =>
         key is Histamine or Lactose or LowFodmap

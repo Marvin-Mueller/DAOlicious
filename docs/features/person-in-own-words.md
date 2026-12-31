@@ -52,7 +52,8 @@ missed or misread allergy is dangerous, so what is understood is only ever a pro
   proposed with "Bitte prüfen", and the sentence stays listed.
 - **A single food is saved with all its names.** Recipes say "Karotte", "Möhre" or "Rüebli", and next to
   "carrots" the app chose the word itself. The row names them all before anything is saved
-  (`PersonVocabulary.Names`); singular and plural reach each other in `TasteRule.Matches`.
+  (`PersonVocabulary.Names`); singular and plural reach each other in `TasteRule.Matches`. Two names of one food are
+  therefore one switch, whether they were typed or the model answers with another name, and off stays off.
 - **A name is only a name when it cannot be a food.** It is taken out of what is listed and sent, so
   "Hafer" in "Hafer verträgt sie nicht" must not pass for one. `PersonReader.Names.cs` wants proof: a
   food, an illness or "auf …" behind a verb only a person goes with, or "mein Sohn" in front. Where

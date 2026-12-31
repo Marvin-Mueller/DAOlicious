@@ -26,6 +26,7 @@ public sealed class TasteRuleTests
     [InlineData("Apfel", "s\u00E4uerliche \u00E4pfel")]
     [InlineData("\u00C4pfel", "apfel")]
     [InlineData("Nuss", "gehackte haseln\u00FCsse")]
+    [InlineData("N\u00FCsse", "haselnuss")]
     public void Matches_WordSingularOrCompoundHead(string dislike, string canonical) =>
         Assert.True(TasteRule.Matches(dislike, canonical));
 
@@ -45,6 +46,17 @@ public sealed class TasteRuleTests
     [InlineData("Tomate", "tomaten-saft")]
     [InlineData("Ei", "eis")]
     [InlineData("Reis", "reibek\u00E4se")]
+    [InlineData("N\u00FCsse", "geriebene muskatnuss")] // no nuts, whatever they are called
+    [InlineData("N\u00FCsse", "butternuss")]
+    [InlineData("N\u00FCsse", "kokosnuss")]
+    [InlineData("N\u00FCsse", "kalbsnuss")]
+    [InlineData("Ente", "kamillentee")]
+    [InlineData("Ente", "fr\u00FCchtentee")]
+    [InlineData("Kohl", "holzkohle")]
+    [InlineData("Wein", "schweins filet")]
+    [InlineData("Frucht", "meeresfr\u00FCchte")]
+    [InlineData("Apfel", "erd\u00E4pfel")]
+    [InlineData("\u00C4pfel", "granatapfel")]
     public void Matches_NotOtherIngredients(string? dislike, string? canonical) =>
         Assert.False(TasteRule.Matches(dislike, canonical));
 

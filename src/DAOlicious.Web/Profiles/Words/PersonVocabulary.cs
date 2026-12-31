@@ -205,6 +205,16 @@ internal sealed partial class PersonVocabulary
         return names;
     }
 
+    /// <summary>
+    /// Whether two words name one food: they share a name in singular or plural. Both ways, because
+    /// "Nuss" also reaches "Haselnuss", which is not the same.
+    /// </summary>
+    public static bool IsSameFood(string food, string other)
+    {
+        var names = Names(other);
+        return Names(food).Any(n => names.Any(o => TasteRule.Matches(n, o) && TasteRule.Matches(o, n)));
+    }
+
     /// <summary>What <paramref name="key"/> names, or null.</summary>
     public PersonTerm? Term(string key) => _terms.GetValueOrDefault(key);
 

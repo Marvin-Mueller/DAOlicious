@@ -34,8 +34,19 @@ public sealed class PersonReaderTests
     [Theory]
     [InlineData("Z\u00F6liakie und Laktoseintoleranz seit 2019", "Laktoseintoleranz seit 2019")]
     [InlineData("E 120 vertr\u00E4gt er nicht", "E 120 vertr\u00E4gt er nicht")]
+    [InlineData("E-Nummern vertr\u00E4gt er nicht", "E-Nummern vertr\u00E4gt er nicht")]
+    [InlineData("E Nummern vertr\u00E4gt er nicht", "E Nummern vertr\u00E4gt er nicht")]
+    [InlineData("Tiene celiaqu\u00EDa e intolerancia desde 2019", "intolerancia desde 2019")]
     public void OpenStatements_StartWithoutAnd(string text, string open) =>
         Assert.Equal([open], new PersonReader(Texts.For(UiLanguage.German), Kitchen).Read(text).Open);
+
+    /// <summary>Every name of a food is saved with it, so two of them are one switch.</summary>
+    [Theory]
+    [InlineData("Vertr\u00E4gt keine M\u00F6hren und keine Karotten", "own:M\u00F6hren")]
+    [InlineData("Vertr\u00E4gt keine Tomaten. Tomatenallergie", "own:Tomaten")]
+    [InlineData("Mag keine Karotten. Mag kein R\u00FCebli", "taste:Karotten")]
+    [InlineData("Mag keine Karotten. Vertr\u00E4gt keine Pilze", "own:Pilze taste:Karotten")]
+    public void NamesOfOneFood_AreOneSetting(string text, string expected) => Assert.Equal(expected, Read(text));
 
     [Theory]
     [InlineData("vertr\u00E4gt Milch, aber keine N\u00FCsse", "lactose! trait:Milk! trait:TreeNuts")]

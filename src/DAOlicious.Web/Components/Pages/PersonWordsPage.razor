@@ -203,7 +203,8 @@ else
         _left = [.. _reading.Open.Except(_unread).Where(o => _reading.TracesLeft.Contains(o) || !_reading.Proposals.Any(p => p.Check && Source(p) == T["People.Words.Quote", o]))];
         if (JobId is not null && answer is not null)
         {
-            _new = [.. _reading.Proposals.Select(p => p.Key).Except(reader.Read(_words.Text).Proposals.Select(p => p.Key), StringComparer.OrdinalIgnoreCase)];
+            var before = reader.Read(_words.Text).Proposals;
+            _new = [.. _reading.Proposals.Select(p => p.Key).Where(key => !before.Any(p => PersonChoice.IsSame(p.Key, key)))];
         }
     }
 
@@ -225,7 +226,8 @@ else
             : T["People.Words.Quote", words];
     }
 
-    private bool IsOn(PersonProposal proposal) => _words?.Off?.Contains(proposal.Key) != true;
+    /// <summary>A row switched off stays off when the reading names its food by another word.</summary>
+    private bool IsOn(PersonProposal proposal) => _words?.Off?.Any(off => PersonChoice.IsSame(off, proposal.Key)) != true;
 
     /// <summary>What to do about a problem code.</summary>
     internal static string ProblemOf(DAOlicious.Web.Localization.Texts texts, string code) => code switch

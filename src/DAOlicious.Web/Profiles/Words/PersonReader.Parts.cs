@@ -182,10 +182,15 @@ internal sealed partial class PersonReader
         }
     }
 
-    /// <summary>"And lactose intolerance since 2019" without its "and". The "E" of "E 120" is no "and".</summary>
+    /// <summary>
+    /// "And lactose intolerance since 2019" without its "and". The "E" of "E 120", "E-Nummern" and "E numbers"
+    /// is none: Spanish says "e" for "y" only in front of an i sound.
+    /// </summary>
     private string WithoutJoin(string text) =>
         PersonVocabulary.WordRegex().Match(text) is { Success: true, Index: 0 } first && IsPlainAnd(text)
-        && text[first.Length..].TrimStart() is [var next, ..] rest && !char.IsDigit(next)
+        && text[first.Length..] is [var gap, ..] behind && char.IsWhiteSpace(gap)
+        && behind.TrimStart() is { Length: > 0 } rest
+        && (PersonVocabulary.Fold(first.Value) != "e" || PersonVocabulary.Fold(rest) is ['i', ..] or ['h', 'i', ..])
             ? rest
             : text;
 

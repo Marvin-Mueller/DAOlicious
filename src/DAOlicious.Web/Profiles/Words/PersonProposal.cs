@@ -29,6 +29,22 @@ public sealed record PersonReading(IReadOnlyList<PersonProposal> Proposals, IRea
     /// <summary>
     /// Each setting once; when it was named twice the clearer mention counts.
     /// </summary>
-    internal static IReadOnlyList<PersonProposal> Once(IEnumerable<PersonProposal> proposals) =>
-        [.. proposals.GroupBy(p => p.Key, StringComparer.OrdinalIgnoreCase).Select(same => same.OrderBy(p => p.Check).First())];
+    internal static IReadOnlyList<PersonProposal> Once(IEnumerable<PersonProposal> proposals)
+    {
+        List<PersonProposal> once = [];
+        foreach (var proposal in proposals)
+        {
+            var at = once.FindIndex(p => PersonChoice.IsSame(p.Key, proposal.Key));
+            if (at < 0)
+            {
+                once.Add(proposal);
+            }
+            else if (once[at].Check && !proposal.Check)
+            {
+                once[at] = proposal;
+            }
+        }
+
+        return once;
+    }
 }

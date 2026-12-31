@@ -154,6 +154,27 @@ public sealed class PersonWordsTests : ProfileHostTestBase
         Assert.Equal(2, after.Split("data-just-read").Length);
     }
 
+    /// <summary>The model may name a food by another of its names: still one row, not new, and off stays off.</summary>
+    [Fact]
+    public async Task FoodSwitchedOff_StaysOff_WhenTheReadingNamesItOtherwise()
+    {
+        await using var app = App();
+        using var client = ClientOf(app);
+        var review = await DescribeAsync(client, "Reagiert auf Karotten und Blubber");
+        var job = await PostAsync(client, review, review, F("name", "Robin"), F("step", "read"), F("shown", "own:Karotten"));
+        _ = await app.Services.GetRequiredService<IImportJobScheduler>().WaitForCompletionAsync(Guid.Parse(job.Split("job=")[1]), CancellationToken.None);
+        await File.WriteAllTextAsync(Path.Combine(app.Services.GetRequiredService<DraftStore>().FolderOf(IdOf(review)), "person.json"), """
+            {"v":1,"asked":true,"lines":[],"items":[{"choice":"avoid_food","food":"M\u00F6hren","traces":false,"sure":true,"quote":"Karotten"},{"choice":"trait:Egg","food":"","traces":false,"sure":true,"quote":"Blubber"}],"left":[]}
+            """);
+
+        var after = WebUtility.HtmlDecode(await PageAsync(client, job));
+        Assert.Equal(3, after.Split("name=\"pick\"").Length);
+        Assert.Matches("name=\"pick\" value=\"trait:Egg\"[^>]*\\schecked", after);
+        Assert.DoesNotMatch("name=\"pick\" value=\"own:M\u00F6hren\"[^>]*\\schecked", after);
+        Assert.Contains("value=\"own:M\u00F6hren\"", after, StringComparison.Ordinal);
+        Assert.Equal(2, after.Split("data-just-read").Length);
+    }
+
     /// <summary>Before the reading the list names what is sent; afterwards a statement stands in its row or in the list.</summary>
     [Fact]
     public async Task StatementShownInItsRow_IsNotListedAgainAfterTheReading()

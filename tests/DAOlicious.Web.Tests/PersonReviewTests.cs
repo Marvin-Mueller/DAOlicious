@@ -47,6 +47,37 @@ public sealed class PersonReviewTests
         Assert.Equal(["trait:Crustaceans", "trait:Molluscs!"], Keys(card));
     }
 
+    /// <summary>Whichever name of the food the model answers with, the row stays one, and off means off.</summary>
+    [Theory]
+    [InlineData("Karotte")]
+    [InlineData("Karotten")]
+    [InlineData("R\u00FCebli")]
+    [InlineData("M\u00F6hre")]
+    [InlineData("M\u00F6hren")]
+    public void AnotherNameOfTheFood_IsTheSameSetting(string answered)
+    {
+        var typed = PersonReview.Of(Reader, "Allergic to carrots since 2019", Answer(asked: true, [], [Item("avoid_food", "carrots", answered)]));
+        var card = PersonReview.Of(Reader, "", Answer(asked: false, ["Karotten +++"], [Item("avoid_food", "Karotten", answered)]));
+
+        var row = Assert.Single(typed.Proposals);
+        Assert.Equal("own:" + answered, row.Key);
+        Assert.True(PersonChoice.IsSame("own:Karotte", row.Key));
+        _ = Assert.Single(card.Proposals);
+    }
+
+    [Theory]
+    [InlineData("own:Nuss", "own:N\u00FCsse", true)]
+    [InlineData("own:Tomate", "own:tomaten", true)]
+    [InlineData("own:Karotte", "taste:Karotte", false)] // not tolerated and not liked are two settings
+    [InlineData("own:Nuss", "own:Haselnuss", false)]
+    [InlineData("own:Karotte", "own:Pilze", false)]
+    [InlineData("trait:Milk", "traces:Milk", false)]
+    public void OneFood_IsOneSettingPerKind(string key, string other, bool same)
+    {
+        Assert.Equal(same, PersonChoice.IsSame(key, other));
+        Assert.Equal(same, PersonChoice.IsSame(other, key));
+    }
+
     [Fact]
     public void TracesWithoutASetting_AreListed()
     {
