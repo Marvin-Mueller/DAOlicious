@@ -17,6 +17,13 @@ public static class WeekSwapEndpoints
     /// <summary>Form field with the recipe to put back; without it the next fitting dish comes.</summary>
     public const string BackField = "back";
 
+    /// <summary>
+    /// The dish the swap brought: a form field beside <see cref="BackField"/> and a query parameter on
+    /// the week. The address outlives the swap (reload, back, a second tab), so taking it back counts
+    /// only while the meal still has this dish.
+    /// </summary>
+    public const string CameParam = "came";
+
     /// <summary>Query parameter on the week: the meal whose dish was exchanged.</summary>
     public const string SwappedParam = "swapped";
 
@@ -27,7 +34,7 @@ public static class WeekSwapEndpoints
     public static IEndpointRouteBuilder MapWeekSwapEndpoints(this IEndpointRouteBuilder app)
     {
         _ = app.MapPost(Path, (
-            IFormCollection form, HttpContext ctx, IRecipeQuery recipes, AudienceResolver audiences, MealPlanStore plan, RecipeExtrasStore extras) =>
+            IFormCollection form, HttpContext ctx, IRecipeQuery recipes, AudienceResolver audiences, MealPlanStore plan, RecipeExtrasStore extras, OccasionStore occasions) =>
         {
             var today = audiences.Today();
             var meals = plan.GetAll();
@@ -38,9 +45,12 @@ public static class WeekSwapEndpoints
             }
 
             var week = MealPlanEndpoints.WeekUrl(meal.Day);
+            var all = extras.GetAll();
+            var tags = RecipeTags.Effective(recipes.GetById(meal.RecipeId, language)?.Tags, all.GetValueOrDefault(meal.RecipeId));
+            var canSwap = WeekSwap.CanSwap(meal, CookOnce.CookedIn(meals), occasions.GetAll(), tags, today);
             if (form[BackField].ToString() is { Length: > 0 } back)
             {
-                if (recipes.GetById(back, language) is { } before)
+                if (canSwap && form[CameParam] == meal.RecipeId && recipes.GetById(back, language) is { } before)
                 {
                     _ = plan.Replace(meal.Id, before.Id, before.Title, today);
                 }
@@ -48,13 +58,10 @@ public static class WeekSwapEndpoints
                 return Results.LocalRedirect(week);
             }
 
-            var planned = recipes.GetById(meal.RecipeId, language);
-            var all = extras.GetAll();
-            var tags = RecipeTags.Effective(planned?.Tags, all.GetValueOrDefault(meal.RecipeId));
-            var next = WeekSwap.CanSwap(meal, CookOnce.CookedIn(meals), tags, today) ? Next(meal) : null;
+            var next = canSwap ? Next(meal) : null;
             var swapped = $"{week}&{SwappedParam}={Uri.EscapeDataString(meal.Id)}";
             return Results.LocalRedirect(next is not null && plan.Replace(meal.Id, next.Id, next.Title, today)
-                ? $"{swapped}&{InsteadParam}={Uri.EscapeDataString(meal.RecipeId)}"
+                ? $"{swapped}&{InsteadParam}={Uri.EscapeDataString(meal.RecipeId)}&{CameParam}={Uri.EscapeDataString(next.Id)}"
                 : swapped);
 
             // For the meal's own party, which may be another one than "Today for".

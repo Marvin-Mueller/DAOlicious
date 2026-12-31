@@ -8,6 +8,7 @@
         <AntiforgeryToken />
         <input type="hidden" name="id" value="@Meal.Id" />
         <input type="hidden" name="@WeekSwapEndpoints.BackField" value="@before.Id" />
+        <input type="hidden" name="@WeekSwapEndpoints.CameParam" value="@Meal.RecipeId" />
         <span class="plan-swapped__text">@T["Plan.Swapped", before.Title]</span>
         <button data-day-bound type="submit" class="btn btn--quiet">@T["Plan.Swapped.Back"]</button>
     </form>

@@ -22,7 +22,8 @@
 6. **Another dish** (`WeekSwap`, `POST /week/swap`): swiping a planned dish to the right, or "Anderes
    Gericht" in its "⋯" sheet, puts the next fitting dish of the same order in its place, for the
    meal's own party. Swapping on shows every dish once and then comes round. Under the dish the week
-   says what was there before, with one tap to take it back.
+   says what was there before, with one tap to take it back, as long as the meal still has the dish the swap brought and could
+   itself be exchanged.
 7. **What cannot be exchanged:** breakfast, past days, sides and desserts, courses of an occasion, a
    dish other days or the freezer live on, and portions from the freezer. Moving, removing and
    planning by hand work as before.

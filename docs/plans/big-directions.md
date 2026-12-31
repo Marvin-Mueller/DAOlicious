@@ -439,7 +439,7 @@ Stars, "cook again?", a taste axis separate from tolerance.
 - Belongs to the person like tastes (ADR 0006, "Tastes" section): taste never changes the
   traffic light. Stored per person and recipe in the household folder (recipe extras),
   shown next to "Tolerated it?" after cooking, not a second prompt.
-- Feeds "Surprise me" (37), the monthly review (32) and the sort order "liked by everyone".
+- Feeds "Fill the week" (37), the monthly review (32) and the sort order "liked by everyone".
 - **Decided (35a, [features/rating.md](../features/rating.md)):** one to five stars per
   person (words under them carry "cook again"), `RecipeExtras.Ratings` next to but separate
   from `Tried`, asked in the same row ("Wie war's?"), read by the list sort "Meiste Sterne",
@@ -468,15 +468,8 @@ Stars, "cook again?", a taste axis separate from tolerance.
 
 A week plan from favourites everyone likes and tolerates.
 
-- A mode of "Fill the week" (#48, #107): picks from recipes rated well by every person of
-  the party (35) and Green (Yellow only if the party allows substitutes), still with the
-  stable order per week (determinism). Variety rules from #107 apply.
-- **Decided (37a, [features/week-fill.md](../features/week-fill.md)):**
-  a quiet "Überrasch mich" button in the "Woche füllen" form, shown only when something
-  fits; pool = every person of the party gave 4 or 5 stars, nobody's latest "Vertragen?" is
-  no, Green before Yellow, never Red, the heart is no criterion; all "Woche füllen" rules
-  (category, recent, variety, season, budget) apply on top; a stable order per week with its
-  own seed; fewer such dishes than evenings leaves the rest open with a notice.
+- **Replaced:** there is one "Fill the week" button now; it follows what everyone likes by itself
+  ([features/week-fill.md](../features/week-fill.md)), so no second button.
 
 ## 38 Plate photo into the diary
 

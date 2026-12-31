@@ -23,7 +23,7 @@
     <div class="page-header__row">
         <h1 class="page-title">@T["Nav.Plan"]</h1>
         <div class="plan-nav">
-            <PlanWeekMore WeekStart="_weekStart" HasMeals="_meals.Count > 0" Budget="@Areas.Get().Offers(DAOlicious.Web.Household.FeatureArea.Budget)" />
+            <PlanWeekMore WeekStart="_weekStart" HasMeals="_meals.Count > 0" Budget="@(!_loadError && Areas.Get().Offers(DAOlicious.Web.Household.FeatureArea.Budget))" />
         </div>
     </div>
     <PlanWeekNav WeekStart="_weekStart" Today="_today" Address="@($"{MealPlanEndpoints.PagePath}{HttpContext?.Request.QueryString}")" />
@@ -188,7 +188,8 @@ else if (MealPlanEndpoints.ParseDay(MovedRaw) is { } moved)
                                 </div>
                             </SwipeRemove>
                             </PlanSwapRow>
-                            @if (SwappedId == meal.Entry.Id)
+                            @* The address outlives the swap: a meal changed since then offers no way back. *@
+                            @if (SwappedId == meal.Entry.Id && (InsteadId is null || (swap && CameId == meal.Entry.RecipeId)))
                             {
                                 <PlanSwapped Meal="meal.Entry" Instead="_instead" />
                             }

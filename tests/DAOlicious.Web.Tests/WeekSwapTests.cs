@@ -64,16 +64,18 @@ public sealed class WeekSwapTests
         var meal = Dinner("m", "r");
         string[] main = ["hauptgericht"];
 
-        Assert.True(WeekSwap.CanSwap(meal, NoBatch, main, Monday));
-        Assert.True(WeekSwap.CanSwap(meal with { Meal = MealSlot.Lunch }, NoBatch, [], Monday));
-        Assert.False(WeekSwap.CanSwap(meal with { Meal = MealSlot.Breakfast }, NoBatch, main, Monday));
-        Assert.False(WeekSwap.CanSwap(meal, NoBatch, ["dessert"], Monday));
-        Assert.False(WeekSwap.CanSwap(meal, NoBatch, main, Monday.AddDays(1)));
-        Assert.False(WeekSwap.CanSwap(meal with { FreezerPortions = 2 }, NoBatch, main, Monday));
-        Assert.False(WeekSwap.CanSwap(meal with { FromFreezer = true }, NoBatch, main, Monday));
+        Assert.True(WeekSwap.CanSwap(meal, NoBatch, [], main, Monday));
+        Assert.True(WeekSwap.CanSwap(meal with { Meal = MealSlot.Lunch }, NoBatch, [], [], Monday));
+        Assert.False(WeekSwap.CanSwap(meal with { Meal = MealSlot.Breakfast }, NoBatch, [], main, Monday));
+        Assert.False(WeekSwap.CanSwap(meal, NoBatch, [], ["dessert"], Monday));
+        Assert.False(WeekSwap.CanSwap(meal, NoBatch, [], main, Monday.AddDays(1)));
+        Assert.False(WeekSwap.CanSwap(meal with { FreezerPortions = 2 }, NoBatch, [], main, Monday));
+        Assert.False(WeekSwap.CanSwap(meal with { FromFreezer = true }, NoBatch, [], main, Monday));
+        Assert.False(WeekSwap.CanSwap(meal, NoBatch, [new Occasion("o", Monday, MealSlot.Dinner, "Fest", new TimeOnly(18, 0))], main, Monday));
+        Assert.True(WeekSwap.CanSwap(meal, NoBatch, [new Occasion("o", Monday, MealSlot.Lunch, "Fest", new TimeOnly(12, 0))], main, Monday));
         var later = Dinner("later", "r", 1);
         var batch = new Dictionary<string, PlannedMeal>(StringComparer.Ordinal) { [later.Id] = meal };
-        Assert.False(WeekSwap.CanSwap(meal, batch, main, Monday));
-        Assert.False(WeekSwap.CanSwap(later, batch, main, Monday));
+        Assert.False(WeekSwap.CanSwap(meal, batch, [], main, Monday));
+        Assert.False(WeekSwap.CanSwap(later, batch, [], main, Monday));
     }
 }

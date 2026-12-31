@@ -30,10 +30,35 @@ public sealed partial class MealPlanEndpointsTests
         var page = WebUtility.HtmlDecode(await _client.GetStringAsync(resp.Headers.Location));
         Assert.Contains("Statt Linsencurry", page, StringComparison.Ordinal);
 
-        resp = await PostAsync(week, WeekSwapEndpoints.Path, new() { ["id"] = id, [WeekSwapEndpoints.BackField] = "Linsencurry" });
+        resp = await PostAsync(week, WeekSwapEndpoints.Path, new() { ["id"] = id, [WeekSwapEndpoints.BackField] = "Linsencurry", [WeekSwapEndpoints.CameParam] = "Kartoffelgratin" });
 
         Assert.Equal(week, resp.Headers.Location?.OriginalString);
         Assert.Equal("Linsencurry", Assert.Single(_plan.GetAll()).RecipeId);
+    }
+
+    [Fact]
+    public async Task ASwap_CannotBeTakenBack_OnceTheMealHasChanged()
+    {
+        SeedDinner("Linsencurry");
+        SeedDinner("Kartoffelgratin");
+        Assert.True(_plan.Add(_today, MealSlot.Dinner, "Linsencurry", "Linsencurry", _robin.Id, _today));
+        var id = _plan.GetAll()[0].Id;
+        var week = MealPlanEndpoints.WeekUrl(_today);
+        var swapped = (await PostAsync(week, WeekSwapEndpoints.Path, new() { ["id"] = id })).Headers.Location;
+        Dictionary<string, string> back = new() { ["id"] = id, [WeekSwapEndpoints.BackField] = "Linsencurry", [WeekSwapEndpoints.CameParam] = "Kartoffelgratin" };
+
+        // Cooked ahead for tomorrow meanwhile: the next day lives on this dish.
+        Assert.True(_plan.Add(_today.AddDays(1), MealSlot.Dinner, "Kartoffelgratin", "Kartoffelgratin", _robin.Id, _today));
+        _plan.SetLeftovers(_plan.GetAll().Single(m => m.Id != id).Id, true, _today);
+        Assert.DoesNotContain("Statt Linsencurry", WebUtility.HtmlDecode(await _client.GetStringAsync(swapped)), StringComparison.Ordinal);
+        _ = await PostAsync(week, WeekSwapEndpoints.Path, back);
+        Assert.Equal("Kartoffelgratin", _plan.GetAll().Single(m => m.Id == id).RecipeId);
+
+        _plan.Remove(_plan.GetAll().Single(m => m.Id != id).Id, _today);
+        Assert.True(_plan.Replace(id, "Kichererbsen", "Kichererbsen", _today));
+        Assert.DoesNotContain("Statt Linsencurry", WebUtility.HtmlDecode(await _client.GetStringAsync(swapped)), StringComparison.Ordinal);
+        _ = await PostAsync(week, WeekSwapEndpoints.Path, back);
+        Assert.Equal("Kichererbsen", Assert.Single(_plan.GetAll()).RecipeId);
     }
 
     [Fact]

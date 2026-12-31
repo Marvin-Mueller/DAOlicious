@@ -13,21 +13,24 @@ public static class WeekSwap
     /// <summary>
     /// Whether the meal can be exchanged: a lunch or dinner from today on that is cooked for itself.
     /// A dish other days or the freezer live on stays, and so does a side or a dessert, which no
-    /// dinner can stand in for.
+    /// dinner can stand in for. An occasion's courses belong together (docs/features/occasions.md).
     /// </summary>
     /// <param name="meal">The planned meal.</param>
     /// <param name="cookedIn">Which meals eat from which cooking (<see cref="CookOnce.CookedIn"/>).</param>
+    /// <param name="occasions">The household's occasions.</param>
     /// <param name="tags">Categories of the planned recipe.</param>
     /// <param name="today">Household's today.</param>
-    public static bool CanSwap(PlannedMeal meal, IReadOnlyDictionary<string, PlannedMeal> cookedIn, IReadOnlyList<string> tags, DateOnly today)
+    public static bool CanSwap(PlannedMeal meal, IReadOnlyDictionary<string, PlannedMeal> cookedIn, IReadOnlyList<Occasion> occasions, IReadOnlyList<string> tags, DateOnly today)
     {
         ArgumentNullException.ThrowIfNull(meal);
         ArgumentNullException.ThrowIfNull(cookedIn);
+        ArgumentNullException.ThrowIfNull(occasions);
         return meal.Day >= today
             && meal.Meal != MealSlot.Breakfast
             && meal is { FromFreezer: false, FreezerPortions: 0 }
             && !cookedIn.ContainsKey(meal.Id)
             && cookedIn.Values.All(m => m.Id != meal.Id)
+            && occasions.All(o => o.Day != meal.Day || o.Meal != meal.Meal)
             && WeekFill.Rank(tags) is not null;
     }
 

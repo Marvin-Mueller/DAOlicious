@@ -47,6 +47,8 @@ public partial class WeekPlanPage
 
     [SupplyParameterFromQuery(Name = WeekSwapEndpoints.InsteadParam)] private string? InsteadId { get; set; }
 
+    [SupplyParameterFromQuery(Name = WeekSwapEndpoints.CameParam)] private string? CameId { get; set; }
+
     /// <summary>The dish that was exchanged for another one, to say so and to take it back; null when nothing else fitted.</summary>
     private DAOlicious.Data.RecipeDetail? _instead;
 
@@ -106,9 +108,10 @@ public partial class WeekPlanPage
         LoadGuests();
         LoadOccasions();
         LoadPicks(recipes, plan, language);
+        var occasions = OccasionStore.GetAll();
         _swappable = _loadError ? [] : [.. _meals
-            .Where(m => m.Detail is { } dish && CourseLabel(m.Entry) is null
-                && WeekSwap.CanSwap(m.Entry, cookedIn, RecipeTags.Effective(dish.Tags, Extras.Get(dish.Id)), _today))
+            .Where(m => m.Detail is { } dish
+                && WeekSwap.CanSwap(m.Entry, cookedIn, occasions, RecipeTags.Effective(dish.Tags, Extras.Get(dish.Id)), _today))
             .Select(m => m.Entry.Id)];
     }
 
