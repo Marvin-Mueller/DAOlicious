@@ -346,6 +346,32 @@ public sealed class PantryCookedTests
         Assert.Equal(Thursday, Assert.Single(Pantry.PutBack(moved, takes, Monday)).Opened);
     }
 
+    /// <summary>The day passes to the earliest dish that found the pack on it, whoever took first.</summary>
+    [Fact]
+    public void PutBack_TwoDishesFoundThePackOnItsDay_TheEarlierDayCounts()
+    {
+        Cupboard cupboard = new([Row("Kartoffeln", new PantryAmount(1000, "g"))]);
+        var first = cupboard.Cook(Line("Kartoffeln", 200, "g"), Monday);
+        var later = cupboard.Cook(Line("Kartoffeln", 200, "g"));
+        var between = cupboard.Cook(Line("Kartoffeln", 200, "g"));
+
+        var back = Pantry.PutBack(cupboard.Rows, first, Monday, [.. On(Thursday, later), .. On(Monday.AddDays(1), between)]);
+
+        Assert.Equal(Monday.AddDays(1), Assert.Single(back).Opened);
+    }
+
+    /// <summary>A dish put back before an earlier one hands the day to that one, not back to a fresher day it found.</summary>
+    [Fact]
+    public void PutBack_AnEarlierDishFoundThePackOnItsDay_GetsTheDayInsteadOfAFresherOne()
+    {
+        Cupboard cupboard = new([Row("Kartoffeln", new PantryAmount(1000, "g")) with { Opened = Thursday }]);
+        var takes = cupboard.Cook(Line("Kartoffeln", 200, "g"), Monday);
+        cupboard = new([.. cupboard.Rows.Select(p => p with { Opened = Monday })]);
+        var between = cupboard.Cook(Line("Kartoffeln", 200, "g"));
+
+        Assert.Equal(Monday.AddDays(1), Assert.Single(Pantry.PutBack(cupboard.Rows, takes, Monday, On(Monday.AddDays(1), between))).Opened);
+    }
+
     private static LaterTake[] On(DateOnly day, IReadOnlyList<PantryTake> takes) => [.. takes.Select(t => new LaterTake(t, day))];
 
     private sealed class Cupboard(IReadOnlyList<PantryItem> rows)

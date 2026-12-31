@@ -155,7 +155,8 @@ public static class CookFinish
     /// have closed them meanwhile, and the rows the history sets back do not know that: the pack would stay
     /// closed while a dish uses it. Only such a pack: one that is closed for another reason (a new pack bought
     /// since, a day somebody cleared) was not opened by this cooking and stays closed.
-    /// A pack that showed this cooking's day and shows the day of a later dish now gets the earlier day back.
+    /// A pack that was open before this cooking's undo and shows the day of a later dish now gets the earlier day:
+    /// also when it showed the day of a third dish then, which was undone since.
     /// Returns <paramref name="rows"/> as the pantry holds them now.
     /// </summary>
     /// <param name="entry">The cooking's entry, still undone.</param>
@@ -185,7 +186,7 @@ public static class CookFinish
         var mine = rows.Where(r => r.Store == pantry.Name && r.After is not null && used.Contains(r.Key)).ToList();
         var keys = mine.Where(r => closed.Contains(r.Key)).Select(r => r.Key).ToHashSet(StringComparer.Ordinal);
         var day = dayOf(dish);
-        // The pack showed this cooking's day until its undo. A dish of a later day that kept it open, or opened it
+        // The pack was open until this cooking's undo. A dish of a later day that kept it open, or opened it
         // again meanwhile, shows its own day now, and the amounts the history moves leave that day alone: the pack
         // would look fresher than it is.
         var fresher = mine

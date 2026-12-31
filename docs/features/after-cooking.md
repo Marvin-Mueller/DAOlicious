@@ -27,10 +27,11 @@ whatever the app can work out it does by itself, names it afterwards and takes i
    the pantry, which packs are open now and what went back on the shopping list, with "Rückgängig". Later the
    household's [history](history.md) offers the same undo for 30 days, for a cooking that changed the pantry. Undo adds the amounts to what is there now, so
    something bought since stays (also when a later dish has used up the rest), takes the restock lines off again and removes the answers, unless
-   somebody changed them since. A pack the dish had opened counts as opened by the next dish that used it, on that dish's
-   day, and as closed once none is left. A cooking that is put back opens a pack again, on its own day, when the undo
+   somebody changed them since. A pack the dish had opened counts as opened by the earliest cooked of the
+   other dishes that used it, on that dish's day, and as closed once none is left. A cooking that is put back opens a pack again, on its own day, when the undo
    of another dish had closed it; undone once more, it hands the day back to the dish that still counts. Put back
-   after a dish of a later day, it moves the day back to its own, so the pack does not look fresher than it is.
+   after a dish of a later day, it moves the day back to its own, so the pack does not look fresher than it is: with
+   any number of dishes the pack is open since the earliest one that counts.
 7. **Once per cooking.** `cooked.json` (`CookedStore`) keeps a finished dish for its undo; for six hours a second
    tap or a second phone takes nothing out twice, but can still add the answer and what is "Jetzt leer". A tap that waited
    offline counts for the moment and the people it was tapped for, also when it arrives much later.
