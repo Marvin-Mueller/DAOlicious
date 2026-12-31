@@ -45,7 +45,7 @@ preferably via "Share" in the respective app.
 - Local text recognition (Tesseract): weak with handwriting and needs a lot of
   memory on the small machine.
 
-(Since ADR 0095, decision 12, a reading that is certain is stored without the review page and can be
+(Since ADR 0095, decision 15, a reading that is certain is stored without the review page and can be
 taken back; every other reading is still reviewed.)
 
 ## Addendum 2026-12-12: imports run in the background

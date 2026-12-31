@@ -163,12 +163,12 @@ public static class ImportActivityEndpoints
                 : TypedResults.NotFound();
         });
         // What was read, for a page that missed it because the job ended first; its own page leads on to the recipe by then.
-        _ = app.MapGet(ImportActivity.Path + "/{id:guid}/forming", static Results<RazorComponentResult<RecipeForming>, NotFound> (Guid id, HttpContext ctx, IImportJobScheduler jobs, Texts t) =>
+        _ = app.MapGet(ImportActivity.Path + "/{id:guid}/forming", static Results<RazorComponentResult<RecipeForming>, NoContent> (Guid id, HttpContext ctx, IImportJobScheduler jobs, Texts t) =>
         {
             ctx.Response.Headers.CacheControl = "no-store";
             return jobs.Find(id) is { Sketch: { } sketch } job && job.IsFor(ctx.RequestServices.CurrentHousehold().Id)
                 ? new RazorComponentResult<RecipeForming>(new { Sketch = sketch, Fallback = t["Import.Title"], State = t["Import.Activity.Adding"] })
-                : TypedResults.NotFound();
+                : TypedResults.NoContent();
         });
         return app;
     }

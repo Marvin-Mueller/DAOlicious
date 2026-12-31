@@ -205,7 +205,7 @@
   "Draft.Row.AddStep.Label": "Schritt dezuetue",
   "Draft.Field.Title": "Titel",
   "Draft.Gone": "Entwurf nöd gfunde",
-  "Draft.Gone.Text": "Entwürf blibed drei Täg. Lis s Rezäpt eifach nomal ii.",
+  "Draft.Gone.Text": "Er isch verworfe worde oder isch älter als drei Täg. Lis s Rezäpt eifach nomal ii.",
   "Draft.SavedAlready": "Scho gspeicheret",
   "Draft.SavedAlready.Text": "Was du da gänderet häsch, staat nöd im Rezept. Det chasch es naatrage.",
   "Draft.SavedAlready.Open": "Zum Rezept",

@@ -205,7 +205,7 @@
   "Draft.Row.AddStep.Label": "Add step",
   "Draft.Field.Title": "Title",
   "Draft.Gone": "Draft not found",
-  "Draft.Gone.Text": "Drafts are kept for three days. Just read the recipe in again.",
+  "Draft.Gone.Text": "It was discarded or is more than three days old. Just read the recipe in again.",
   "Draft.SavedAlready": "Already saved",
   "Draft.SavedAlready.Text": "What you changed here is not in the recipe. You can add it there.",
   "Draft.SavedAlready.Open": "To the recipe",
