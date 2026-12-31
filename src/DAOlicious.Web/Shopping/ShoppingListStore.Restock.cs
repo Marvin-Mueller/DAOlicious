@@ -64,6 +64,18 @@ public sealed partial class ShoppingListStore
     private static partial void LogRestockFailed(ILogger logger, Exception exception);
 
     /// <summary>
+    /// The entries to buy as they are stored, for work in the background: unlike <see cref="GetAll"/>
+    /// it adds nothing that is running low, which only happens when somebody reads the list.
+    /// </summary>
+    public IReadOnlyList<ShoppingEntry> Stored()
+    {
+        lock (_gate)
+        {
+            return [.. ShoppingList.Bought(Load())];
+        }
+    }
+
+    /// <summary>
     /// Adds one restock line per due staple that has no open line yet (<see cref="Restock.Lines"/>).
     /// Returns the staples that got a line.
     /// </summary>

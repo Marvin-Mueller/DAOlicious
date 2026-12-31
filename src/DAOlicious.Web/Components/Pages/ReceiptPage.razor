@@ -8,6 +8,8 @@
 @inject ReceiptAliasStore Aliases
 @inject ShoppingProductStore Products
 @inject DAOlicious.Web.Import.DraftStore Drafts
+@inject IServiceProvider Services
+@inject TimeProvider Time
 @* Prices from a receipt (ADR 0030): paste the receipt's text, check what was read,
    save it through the same "Note prices" form as typing by hand. The text is not kept. *@
 
@@ -34,7 +36,9 @@
 }
 else if (_items.Count == 0)
 {
-    <Notice Kind="info">@T["Receipt.EmptyList"]</Notice>
+    <EmptyState Title="@T["Receipt.EmptyList"]" IconName="bag">
+        <Actions><a href="@ShoppingEndpoints.PagePath" class="btn btn--secondary">@T["Receipt.ToList"]</a></Actions>
+    </EmptyState>
 }
 else if (_reading is { Lines.Count: > 0 } reading)
 {
@@ -183,6 +187,7 @@ else
     [SupplyParameterFromQuery(Name = ReceiptUploadEndpoints.ProblemParam)] private string? Problem { get; set; }
 
     private IReadOnlyList<ShoppingLine> _items = [];
+    private IReadOnlyList<ShoppingLine> _forgotten = [];
     private IReadOnlyList<Market> _favourites = [];
     private IReadOnlyDictionary<string, ItemProduct> _products = new Dictionary<string, ItemProduct>();
     private ReceiptReading? _reading;
@@ -194,7 +199,13 @@ else
 
     protected override void OnInitialized()
     {
-        _items = ReceiptCheck.Items(ShoppingList.Merge(Store.GetAll()));
+        // What went home by itself has left the list, but it is what this receipt is about.
+        var household = DAOlicious.Web.Household.HouseholdSetup.CurrentHousehold(Services);
+        var home = ShoppingList.Merge(TripPutAway.Bought(household, Time.GetUtcNow()));
+        var list = ShoppingList.Merge(Store.GetAll());
+        // Whether the open lines are asked about depends on the list alone, not on what already left it.
+        _items = [.. home, .. ReceiptCheck.Items(list).Where(l => home.All(h => h.Key != l.Key))];
+        _forgotten = [.. list.Where(l => !l.Done && _items.All(i => i.Key != l.Key))];
         _favourites = Markets.Favourites();
         _products = Products.All();
         _today = DateOnly.FromDateTime(Audiences.LocalNow());
@@ -211,6 +222,15 @@ else
     {
         _reading = ReceiptText.Read(Text);
         (_matched, _unmatched) = ReceiptMatch.Match(_items.Select(l => l.Name), _reading.Lines, Aliases.All());
+        // Lines nobody ticked, but the receipt names: only from what the ticked ones left over.
+        var (forgotten, rest) = ReceiptMatch.Match(_forgotten.Select(l => l.Name), _unmatched, Aliases.All());
+        if (forgotten.Count > 0)
+        {
+            _items = [.. _items, .. _forgotten.Where(l => forgotten.ContainsKey(l.Name))];
+            _matched = _matched.Concat(forgotten).ToDictionary(StringComparer.OrdinalIgnoreCase);
+            _unmatched = rest;
+        }
+
         var trip = MarketTrip.Chosen(_favourites, Store.TripMarketId());
         _market = ReceiptCheck.Preselect(_favourites, trip, _reading.Chain);
         _date = _reading.Date is { } printed && printed <= _today ? printed : _today;

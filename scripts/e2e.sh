@@ -13,6 +13,10 @@ port=${E2E_PORT:-5241}
 fresh_port=$((port + 1))
 data=$(mktemp -d)
 fresh=$(mktemp -d)
+# A third household that came home from shopping 20 minutes ago (trip-goes-home.fresh.spec.ts): its
+# pantry must not be empty, the fresh one's has to be.
+trip_port=$((port + 3))
+trip=$(mktemp -d)
 py="$root/ingest/.venv/bin/python"
 [ -x "$py" ] || py=python3
 
@@ -34,6 +38,18 @@ cp e2e/fixtures/menu-draft/menu.json "$data/import-drafts/0000000000000000000000
 mkdir -p "$data/import-drafts/0000000000000000000000000000014d"
 cp e2e/fixtures/menu-draft/menu.json "$data/import-drafts/0000000000000000000000000000014d/"
 "$py" ingest/seed_demo.py --db "$fresh/recipes.db" >/dev/null
+cp "$fresh/recipes.db" "$trip/recipes.db"
+"$py" -c 'import json, sys
+from datetime import UTC, date, datetime, timedelta
+from pathlib import Path
+folder = Path(sys.argv[1])
+ticked = (datetime.now(UTC) - timedelta(minutes=20)).isoformat()
+line = {"amount": None, "unit": None, "replaces": None, "forPeople": [], "noSubstituteKnown": False,
+        "recipeId": None, "recipeTitle": None, "done": True, "doneAt": ticked}
+(folder / "shopping-list.json").write_text(json.dumps(
+    [{"id": f"trip-{name.lower()}", "name": name, **line} for name in ("Kartoffeln", "Reis", "Butter")]))
+(folder / "pantry.json").write_text(json.dumps(
+    [{"key": "salz", "name": "Salz", "amounts": [], "department": "other", "added": date.today().isoformat()}]))' "$trip"
 cp e2e/fixtures/markets.json "$fresh/markets.json"
 # The fresh household shows its demo recipes with the CC0 demo photos (as scripts/screenshots.sh),
 # so the photo shelves of the recipe list (wish 49h) can be tapped through.
@@ -101,6 +117,11 @@ ASPNETCORE_ENVIRONMENT=Development Daolicious__DbPath="$fresh/recipes.db" Daolic
   dotnet run --project src/DAOlicious.Web --no-build --no-launch-profile --urls "http://localhost:$fresh_port" \
   > "$fresh/web.log" 2>&1 &
 fresh_app=$!
+ASPNETCORE_ENVIRONMENT=Development Daolicious__DbPath="$trip/recipes.db" \
+  Daolicious__Ingest__PythonPath="$(command -v "$py")" \
+  dotnet run --project src/DAOlicious.Web --no-build --no-launch-profile --urls "http://localhost:$trip_port" \
+  > "$trip/web.log" 2>&1 &
+trip_app=$!
 # The native app's content (tests/DAOlicious.AppPages.Host), for app-pages.spec.ts.
 app_pages_port=$((port + 2))
 dotnet build tests/DAOlicious.AppPages.Host --nologo -v quiet -p:RunAnalyzers=false -p:EnforceCodeStyleInBuild=false
@@ -109,13 +130,14 @@ ASPNETCORE_ENVIRONMENT=Development dotnet run --project tests/DAOlicious.AppPage
 app_pages=$!
 # Wait for both apps to exit before removing their folders: a dying app can still write a store
 # file, and a failing rm in the trap turns a green run red.
-trap 'kill $app $fresh_app $app_pages 2>/dev/null || true; wait $app $fresh_app $app_pages 2>/dev/null || true; rm -rf "$data" "$fresh" || true' EXIT
+trap 'kill $app $fresh_app $trip_app $app_pages 2>/dev/null || true; wait $app $fresh_app $trip_app $app_pages 2>/dev/null || true; rm -rf "$data" "$fresh" "$trip" || true' EXIT
 
-for p in "$port" "$fresh_port" "$app_pages_port"; do
+for p in "$port" "$fresh_port" "$trip_port" "$app_pages_port"; do
   for _ in $(seq 60); do curl -sf "localhost:$p/healthz" >/dev/null && break; sleep 1; done
 done
 curl -sf "localhost:$port/healthz" >/dev/null || { cat "$data/web.log"; echo "App does not start"; exit 1; }
 curl -sf "localhost:$fresh_port/healthz" >/dev/null || { cat "$fresh/web.log"; echo "Fresh app does not start"; exit 1; }
+curl -sf "localhost:$trip_port/healthz" >/dev/null || { cat "$trip/web.log"; echo "Trip app does not start"; exit 1; }
 
 curl -sf "localhost:$app_pages_port/healthz" >/dev/null || { cat "$data/app-pages.log"; echo "App pages do not start"; exit 1; }
 
@@ -130,5 +152,5 @@ fi
 cd e2e
 [ -d node_modules ] || npm ci --no-audit --no-fund
 E2E_BASE_URL="http://localhost:$port" E2E_FRESH_URL="http://localhost:$fresh_port" \
-  E2E_APP_PAGES_URL="http://localhost:$app_pages_port" npx playwright test "$@" \
+  E2E_TRIP_URL="http://localhost:$trip_port" E2E_APP_PAGES_URL="http://localhost:$app_pages_port" npx playwright test "$@" \
   || { tail -50 "$data/web.log"; tail -20 "$fresh/web.log"; exit 1; }

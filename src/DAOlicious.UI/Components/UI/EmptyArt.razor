@@ -50,11 +50,24 @@
             <circle class="ea-accent" stroke-dasharray="1 5" cx="76" cy="34" r="8" />
             <path class="ea-accent" stroke-dasharray="1 5" d="M61 68v-6a12 12 0 0 1 12-12h6a12 12 0 0 1 12 12v6" />
             break;
+        case "favourites":
+            @* No favourites yet: an open book with a heart in it. *@
+            <path class="ea-soft ea-line" d="M60 30c-6-5-15-6-28-6v38c13 0 22 1 28 6 6-5 15-6 28-6V24c-13 0-22 1-28 6z" />
+            <path class="ea-line" d="M60 30v38M39 33h12M39 41h12M39 49h8" />
+            <path class="ea-accent" d="M75 51s-8-5-8-10a4 4 0 0 1 8-1.500 4 4 0 0 1 8 1.500c0 5-8 10-8 10z" />
+            break;
+        case "days":
+            @* No dishes on these days: a calendar with one place to fill. *@
+            <path class="ea-soft ea-line" d="M34 24h52v44H34z" />
+            <path class="ea-line" d="M34 35h52M46 18v10M74 18v10" />
+            <path class="ea-line" d="M41 42h9v8h-9zM71 42h9v8h-9zM41 55h9v8h-9z" />
+            <path class="ea-accent" d="M56 42h9v8h-9z" />
+            break;
     }
 </svg>
 
 @code {
-    /// <summary>The scene: pot, basket, map, shelf, cloud, link or people.</summary>
+    /// <summary>The scene: pot, basket, map, shelf, cloud, link, people, favourites or days.</summary>
     [Parameter] public string Name { get; set; } = "pot";
 
     /// <summary>The scene for an <see cref="EmptyState"/> icon; null where the logo stands instead (a bowl, or an error).</summary>
@@ -67,6 +80,8 @@
         "cloud-off" => "cloud",
         "link" => "link",
         "users" => "people",
+        "heart" => "favourites",
+        "calendar" => "days",
         _ => null,
     };
 }

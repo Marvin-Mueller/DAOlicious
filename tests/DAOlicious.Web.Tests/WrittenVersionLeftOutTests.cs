@@ -114,7 +114,7 @@ public sealed class WrittenVersionLeftOutTests : IDisposable
 
         Assert.Contains("data-testid=\"cook-left-out\">Weggelassen: Senf</p>", html, StringComparison.Ordinal);
         Assert.DoesNotContain("data-cook-check=\"1\"", html, StringComparison.Ordinal);
-        Assert.Contains("Laktosefreie Sahne nur lauwarm verrühren.", html, StringComparison.Ordinal);
+        Assert.Matches("Laktosefreie <strong class=\"step-amount\">Sahne \\(200(?:\u00a0|&#xA0;|&nbsp;)ml\\)</strong> nur lauwarm verrühren\\.", html);
     }
 
     [Fact]
@@ -123,6 +123,6 @@ public sealed class WrittenVersionLeftOutTests : IDisposable
         var html = await PageAsync("/cook");
 
         // Cut at the time first, "Den Senf" would be a sentence of its own and go.
-        Assert.Matches("(?s)Knollensellerie anbraten\\. Den\\s+<s class=\"adapted--out\">Senf</s>.*?data-timer=\"120\".*?mitdünsten\\.", html);
+        Assert.Matches("(?s)Knollensellerie</strong> anbraten\\. Den\\s+<s class=\"adapted--out\">Senf</s>.*?data-timer=\"120\".*?mitdünsten\\.", html);
     }
 }
