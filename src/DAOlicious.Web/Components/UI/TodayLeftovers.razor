@@ -9,7 +9,7 @@
 
 @* What is left of a dish cooked in the last hours (docs/features/after-cooking.md): often only clear
    after the meal, so the today card takes the answer all evening, and keeps the advice to freeze it
-   in sight until then. Under the dish's own row it does not name the dish again. *@
+   in sight until then. Under the planned dish itself it does not name it again. *@
 @foreach (var (dish, title, choices) in _dishes)
 {
     <div class="today-left" data-testid="today-left">
@@ -61,7 +61,7 @@
     /// <summary>The dishes cooked lately.</summary>
     [Parameter, EditorRequired] public IReadOnlyList<CookedDish> Dishes { get; set; } = [];
 
-    /// <summary>Shown in the row of the planned dish, which names it already.</summary>
+    /// <summary>Shown under the planned dish, which is named there already.</summary>
     [Parameter] public bool UnderDish { get; set; }
 
     [Inject] private FeatureAreaStore Areas { get; set; } = null!;

@@ -78,9 +78,10 @@ test('After cooking: portions picked on the last screen are planned, then frozen
     await expect(toast).toContainText('2 Portionen für morgen eingeplant');
     await expectNoHorizontalScroll(page);
 
-    // The dish stands in today's rows: what is left of it is said there, without its name again.
+    // The dish is today's only one and leads the card: what is left of it is said there, once and without its name again.
     await page.goto('/');
-    const left = page.locator('.today-card__row').getByTestId('today-left');
+    await expect(page.getByTestId('today-left').filter({ hasText: '2 Portionen' })).toHaveCount(1);
+    const left = page.locator('.today-card__lead').getByTestId('today-left');
     await expect(left).toContainText('2 Portionen für morgen eingeplant');
     await expect(left).not.toContainText('Shakshuka');
     await expectNoHorizontalScroll(page);

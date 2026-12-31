@@ -52,8 +52,8 @@ whatever the app can work out it does by itself, names it afterwards and takes i
    Who eats along is the party it was cooked for (`CookedDish.Party`), whichever phone answers. Histamine
    always wins: portions that wait for a histamine-sensitive meal come with the advice to freeze them until
    then, and without "Zu Hause" the advice to freeze is given all the same, only no freezer entry is
-   kept. Without "Zu Hause", a meal in the plan or a reason to freeze nothing is asked. In today's plan the line stands in
-   the dish's own row and does not name it again.
+   kept. Without "Zu Hause", a meal in the plan or a reason to freeze nothing is asked. A dish planned for today has the line
+   right below it, whether it leads the card or stands in a row, and is not named again.
 10. **The rest is a normal batch.** It is planned as cooked in today's meal ([meal-prep.md](meal-prep.md)).
    A dish cooked without a plan is written into today first. Both it and a dish that was planned are marked
    `PlannedMeal.Cooked`, so nothing is bought or suggested to cook for the rest. Undo takes the mark off a

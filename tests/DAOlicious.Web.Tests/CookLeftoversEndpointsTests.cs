@@ -79,6 +79,40 @@ public sealed partial class ShoppingEndpointsTests
         Assert.Contains("Kartoffelgratin: etwas übrig?", await TextAsync("/"), StringComparison.Ordinal);
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Left_OfAPlannedDish_IsAskedOnceUnderIt_WhetherItLeadsTheCardOrNot(bool leads)
+    {
+        _ = await ChooseRobinAsync();
+        var day = Evening();
+        _ = MealPlans.Add(day, MealSlot.Dinner, "gratin", "Kartoffelgratin", _robin.Id, day);
+        if (!leads)
+        {
+            _ = MealPlans.Add(day, MealSlot.Dinner, "salad", "Gurkensalat", _robin.Id, day);
+        }
+        _ = await FinishAsync();
+
+        var today = await TextAsync("/");
+        var list = today.Split("today-card__list");
+        Assert.Equal(leads ? 1 : 2, list.Length);
+        Assert.Contains("Portionen übrig?", list[^1], StringComparison.Ordinal);
+        Assert.Single(System.Text.RegularExpressions.Regex.Matches(today, "data-testid=\"today-left\""));
+    }
+
+    [Fact]
+    public async Task Left_OfADishThatWasNotPlanned_ShowsWithoutNothingPlanned()
+    {
+        _ = await ChooseRobinAsync();
+        Assert.Contains("Heute ist nichts geplant.", await TextAsync("/"), StringComparison.Ordinal);
+
+        _ = await FinishAsync();
+
+        var today = await TextAsync("/");
+        Assert.Contains("Kartoffelgratin: etwas übrig?", today, StringComparison.Ordinal);
+        Assert.DoesNotContain("Heute ist nichts geplant.", today, StringComparison.Ordinal);
+    }
+
     [Fact]
     public async Task Left_CookedInAnotherLanguage_IsStoredByItsOwnTitle_AndShownInTheReaders()
     {
