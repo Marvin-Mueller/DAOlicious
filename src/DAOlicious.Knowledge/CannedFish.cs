@@ -50,11 +50,12 @@ internal static partial class CannedFish
         // "aus der Dose" is said of the food in front, "1 Dose" of the one behind.
         var isBehindItsFood = pack > 0 && tokens.Take(pack).Reverse().SkipWhile(t => Article().IsMatch(t)).FirstOrDefault() is { } before
             && Origin().IsMatch(before);
-        var isAllOfThem = tokens.Take(pack).Reverse().TakeWhile(t => !Stop().IsMatch(t)).Any(t => Each().IsMatch(t));
-        if (isAllOfThem)
+        var each = Enumerable.Range(0, pack).Reverse().TakeWhile(i => !Stop().IsMatch(tokens[i])).FirstOrDefault(i => Each().IsMatch(tokens[i]), -1);
+        if (each >= 0)
         {
-            // "Mais und Forelle, je 1 Dose": the list stands in front, so one word behind the pack is no list of its own.
-            return !isBehindItsFood && FoodBehind(tokens, pack + 1, named) is { } first && IsList(tokens[first..], named)
+            // "Mais und Forelle, je 1 Dose" is said of the list in front, whatever follows: "ohne Zucker und Salz", "Öl abgegossen,
+            // abgetropft". Behind a single fish or one with an amount of its own, only a list behind the pack is what it holds.
+            return !isBehindItsFood && !HasFishInAList(tokens[..each], named) && FoodBehind(tokens, pack + 1, named) is { } first && IsList(tokens[first..], named)
                 ? FishOfTheList(tokens, first, named)
                 : tokens.Find(t => IsWord(t) && named(t) == Named.Fish);
         }
@@ -219,6 +220,25 @@ internal static partial class CannedFish
         }
 
         return end;
+    }
+
+    /// <summary>
+    /// "Forelle und Mais": a fish that is joined to another food and has no amount of its own, unlike the ones in "Mais und
+    /// 200 g Forelle" and "Mais, frische Forelle".
+    /// </summary>
+    private static bool HasFishInAList(List<string> tokens, Func<string, Named> named)
+    {
+        var foods = Enumerable.Range(0, tokens.Count).Where(i => NamesFood(tokens[i], named)).ToList();
+        return foods.Index().Any(f => named(tokens[f.Item]) == Named.Fish
+            && !Between(f.Index - 1).Any(t => char.IsDigit(t[0]) || OnItsOwn().IsMatch(t))
+            && ((f.Index > 0 && Between(f.Index - 1).Any(t => Joiner().IsMatch(t)))
+                || (f.Index + 1 < foods.Count && Between(f.Index).Any(t => Joiner().IsMatch(t)))));
+
+        // The tokens behind the food at "index" of the list, up to the next food.
+        IEnumerable<string> Between(int index)
+        {
+            return tokens[(index < 0 ? 0 : foods[index] + 1)..foods[index + 1]];
+        }
     }
 
     /// <summary>"Mais und Karotten", also "rote und weiße Bohnen".</summary>
