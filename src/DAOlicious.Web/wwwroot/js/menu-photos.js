@@ -15,7 +15,7 @@
 
     const originals = new WeakMap();
     const running = new Map();
-    const shown = new Set();
+    const shown = new Map();
     const photos = () => document.querySelectorAll('.menu-paper__photo img');
 
     // Eases in and out with no visible start or end.
@@ -89,16 +89,19 @@
     };
 
     const release = img => {
-        if (img.src.startsWith('blob:')) URL.revokeObjectURL(img.src);
+        if (shown.has(img)) URL.revokeObjectURL(shown.get(img));
         shown.delete(img);
     };
 
     const update = async img => {
         let photo = originals.get(img);
-        if (!photo) {
+        // Anything but our own picture is an address from the server: another photo may have been chosen.
+        const sent = () => (img.src === shown.get(img) ? null : img.src);
+        if (!photo || (sent() && sent() !== photo.src)) {
             photo = new Image();
-            photo.src = img.currentSrc || img.src;
+            photo.src = img.src;
             originals.set(img, photo);
+            delete img.dataset.melted;
             resized.observe(img.parentElement);
         }
         await photo.decode();
@@ -117,12 +120,14 @@
         const box = { width: img.offsetWidth, height: img.offsetHeight };
         if (!box.width || !box.height) return;
         const shape = [small, dark, box.width, box.height, name].join(' ');
-        if (img.dataset.melted === shape) return;
+        if (img.dataset.melted === shape && !sent()) return;
         const blob = await melt(photo, box, small, dark, name);
-        if (!blob) return;
+        // Changed while it was melting: the next run, already waiting, takes the new one.
+        if (!blob || (sent() && sent() !== photo.src)) return;
         release(img);
-        img.src = URL.createObjectURL(blob);
-        shown.add(img);
+        const own = URL.createObjectURL(blob);
+        img.src = own;
+        shown.set(img, own);
         img.dataset.melted = shape;
         await img.decode();
     };
@@ -139,7 +144,7 @@
     const resized = new ResizeObserver(entries => entries.forEach(e => e.target.querySelectorAll('img').forEach(run)));
     const all = () => {
         // Sheets switched off or left behind still hold their pictures.
-        [...shown].filter(img => !img.isConnected).forEach(release);
+        [...shown.keys()].filter(img => !img.isConnected).forEach(release);
         photos().forEach(run);
     };
 

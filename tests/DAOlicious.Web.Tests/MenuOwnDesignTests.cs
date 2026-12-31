@@ -243,6 +243,62 @@ public sealed partial class MealPlanEndpointsTests
         Assert.Contains("menu-look--petrol", Sheets(page), StringComparison.Ordinal);
     }
 
+    [Fact]
+    public async Task ALookPickedByHand_StaysWhileWaiting_AndWhenTheSentenceFails()
+    {
+        _ = _plan.Add(_today, MealSlot.Dinner, "gratin", "Kartoffelgratin", _robin.Id, _today);
+        using var answer = new ManualResetEventSlim();
+        using var client = WithClaude(new FakeRecipeImporter { OnExtract = _ => answer.Wait(TimeSpan.FromSeconds(30)) });
+        var summer = Sheets(WebUtility.HtmlDecode(await client.GetStringAsync(new Uri($"/week/menu{Days(0, 0)}&design=summer", UriKind.Relative))));
+
+        using var sent = await DescribeAsync(client, MenuDesignEndpoints.CreatePath, new() { [MenuDesignEndpoints.TextField] = "Weniger verspielt", ["design"] = "summer" });
+        var waiting = WebUtility.HtmlDecode(await client.GetStringAsync(sent.Headers.Location));
+        Assert.Equal(LookPattern().Match(summer).Value, LookPattern().Match(Sheets(waiting)).Value);
+        Assert.Contains("name=\"design\" value=\"summer\"", waiting, StringComparison.Ordinal);
+        Assert.Contains("name=\"before\" value=\"summer\"", waiting, StringComparison.Ordinal);
+
+        // The save sheet leads back to the same wait, with the look to go back to.
+        var job = DesigningPattern().Match(waiting).Groups[1].Value;
+        using var saved = await DescribeAsync(client, SavedMenuEndpoints.SavePath, new() { ["name"] = "Fest", ["design"] = "summer", [MenuDesignEndpoints.JobParam] = job, [MenuDesignEndpoints.BeforeParam] = "summer" });
+        Assert.Contains("&before=summer", saved.Headers.Location!.ToString(), StringComparison.Ordinal);
+
+        answer.Set();
+        foreach (var address in new[] { sent.Headers.Location!, saved.Headers.Location! })
+        {
+            var page = await FinishedAsync(client, address);
+            Assert.Contains("Das hat nicht geklappt", page, StringComparison.Ordinal);
+            Assert.Contains("menu-look--", Sheets(page), StringComparison.Ordinal);
+            Assert.DoesNotContain(">R\u00fcckg\u00e4ngig</a>", page, StringComparison.Ordinal);
+            Assert.Equal(LookPattern().Match(summer).Value, LookPattern().Match(Sheets(page)).Value);
+        }
+    }
+
+    [Fact]
+    public async Task AChange_StartsFromTheNameAndLookShown_AlsoWhenTheyFollowTheOccasion()
+    {
+        var now = "";
+        _ = _plan.Add(_today, MealSlot.Dinner, "gratin", "Kartoffelgratin", _robin.Id, _today);
+        using var client = WithClaude(new FakeRecipeImporter { OnExtract = folder => now = File.ReadAllText(Path.Combine(folder, "now.json")) });
+
+        using var sent = await DescribeAsync(client, MenuDesignEndpoints.CreatePath, new()
+        {
+            [MenuDesignEndpoints.TextField] = "Festlicher",
+            [MenuDesignEndpoints.ShownTitleField] = "Weihnachten",
+            [MenuDesignEndpoints.ShownDesignField] = "christmas",
+        });
+        _ = await FinishedAsync(client, sent.Headers.Location!);
+
+        using var read = JsonDocument.Parse(now);
+        Assert.Equal("Weihnachten", read.RootElement.GetProperty("title").GetString());
+        Assert.Equal("fir", read.RootElement.GetProperty("ornament").GetString());
+        var page = WebUtility.HtmlDecode(await client.GetStringAsync(new Uri($"/week/menu{Days(0, 0)}&title=Weihnachten", UriKind.Relative)));
+        Assert.Contains("name=\"shown-title\" value=\"Weihnachten\"", page, StringComparison.Ordinal);
+        Assert.Contains("name=\"shown-design\" value=\"christmas\"", page, StringComparison.Ordinal);
+    }
+
+    [GeneratedRegex("menu-look--[a-z]+")]
+    private static partial Regex LookPattern();
+
     [Theory]
     [InlineData(true)]
     [InlineData(false)]

@@ -171,3 +171,21 @@ def test_a_change_knows_how_it_looks_and_what_is_in_the_book(tmp_path: Path) -> 
         client.requests[0]
     )
     assert "1. Gazpacho *\n2. Beerenkuchen" in _sent(client.requests[1])
+
+
+@pytest.mark.parametrize(
+    ("inside", "cover", "expected"),
+    [([1, 2], 3, ["r1", "r2", "r3"]), ([1, 3], 3, []), ([1, 2], 0, []), ([], 3, [])],
+)
+def test_a_dish_named_only_for_the_cover_joins_the_book(
+    tmp_path: Path, inside: list[int], cover: int, expected: list[str]
+) -> None:
+    folder = _book(tmp_path, "Gazpacho", "Beerenkuchen", "Lasagne")
+    recipes = json.loads((folder / "recipes.json").read_text(encoding="utf-8"))
+    for number in inside:
+        recipes["recipes"][number - 1]["in"] = True
+    (folder / "recipes.json").write_text(json.dumps(recipes), encoding="utf-8")
+    client = FakeClient(BOOK, {"recipes": [], "cover": cover})
+    design = design_menu(folder, client=client)
+    assert design["recipes"] == expected
+    assert design["cover"] == (f"r{cover}" if cover else None)

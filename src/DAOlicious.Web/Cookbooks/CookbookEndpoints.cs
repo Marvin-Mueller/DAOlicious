@@ -3,6 +3,7 @@ using DAOlicious.Web.Components.Pages;
 using DAOlicious.Web.Import;
 using DAOlicious.Web.Localization;
 using DAOlicious.Web.Planning;
+using DAOlicious.Web.Recipes;
 
 namespace DAOlicious.Web.Cookbooks;
 
@@ -30,6 +31,12 @@ public static class CookbookEndpoints
     /// <summary>Form field: a favourite that stays in the book.</summary>
     public const string RecipeField = "recipe";
 
+    /// <summary>In front of a field's name: what the page showed in it, so only what a person changed is saved over a sentence's answer.</summary>
+    public const string ShownPrefix = "was-";
+
+    /// <summary>Form field: the design of the last sentence the page knew of.</summary>
+    public const string MadeField = "made";
+
     /// <summary>Value of the purpose field for a book to give away.</summary>
     public const string Gift = "gift";
 
@@ -43,13 +50,13 @@ public static class CookbookEndpoints
         {
             books.Change(b => b with
             {
-                Title = Cookbook.Clean(form["title"], Cookbook.MaxTitle),
-                Dedication = Cookbook.Clean(form["dedication"], Cookbook.MaxDedication),
-                Design = MenuDesign.IsKey(form["design"]) ? form["design"].ToString() : null,
-                Gift = form["purpose"] == Gift,
+                Title = Changed(form, "title") ? Cookbook.Clean(form["title"], Cookbook.MaxTitle) : b.Title,
+                Dedication = Changed(form, "dedication") ? Cookbook.Clean(form["dedication"], Cookbook.MaxDedication) : b.Dedication,
+                Design = !Changed(form, "design") ? b.Design : MenuDesign.IsKey(form["design"]) ? form["design"].ToString() : null,
+                Gift = Changed(form, "purpose") ? form["purpose"] == Gift : b.Gift,
                 // The choice of a cover photo only shows where the look has room for one.
-                Cover = form.ContainsKey("cover") ? Cookbook.Clean(form["cover"], int.MaxValue) : b.Cover,
-                Before = null,
+                Cover = form.ContainsKey("cover") && Changed(form, "cover") ? Cookbook.Clean(form["cover"], int.MaxValue) : b.Cover,
+                Before = StillBefore(form, b),
             });
             return Results.LocalRedirect(CookbookPage.Href(form[MenuDesignEndpoints.JobParam]));
         });
@@ -57,13 +64,24 @@ public static class CookbookEndpoints
         _ = app.MapPost(RecipesPath, (IFormCollection form, CookbookStore books) =>
         {
             // Only what the list showed: a favourite added meanwhile on another phone stays in.
+            var listed = form[ListedField].OfType<string>().Distinct(StringComparer.Ordinal).ToList();
             var kept = form[RecipeField].OfType<string>().ToHashSet(StringComparer.Ordinal);
-            books.Change(b => b with { LeftOut = [.. form[ListedField].OfType<string>().Where(id => !kept.Contains(id)).Distinct(StringComparer.Ordinal)], Before = null });
-            return Results.LocalRedirect(CookbookPage.PagePath);
+            var shown = form[ShownPrefix + RecipeField].OfType<string>().ToHashSet(StringComparer.Ordinal);
+            books.Change(b =>
+            {
+                // After a sentence that chose meanwhile, only the ticks that were changed count.
+                var answered = Answered(form, b);
+                return b with
+                {
+                    LeftOut = [.. listed.Where(id => answered && kept.Contains(id) == shown.Contains(id) ? b.LeftOut?.Contains(id) == true : !kept.Contains(id))],
+                    Before = StillBefore(form, b),
+                };
+            });
+            return Results.LocalRedirect(CookbookPage.Href(form[MenuDesignEndpoints.JobParam]));
         });
 
         _ = app.MapPost(DescribePath, (
-            IFormCollection form, DraftReading reading, CookbookBuilder builder, CookbookStore books, MenuDesignStore designs, IRecipeQuery recipes, DraftStore drafts, IImportJobScheduler jobs, Texts t) =>
+            IFormCollection form, DraftReading reading, CookbookBuilder builder, CookbookStore books, MenuDesignStore designs, IRecipeQuery recipes, DraftStore drafts, IImportJobScheduler jobs, ILoggerFactory logs, Texts t) =>
         {
             var text = MenuDesignEndpoints.Sentence(form);
             if (!reading.Enabled || string.IsNullOrWhiteSpace(text))
@@ -71,7 +89,14 @@ public static class CookbookEndpoints
                 return Results.LocalRedirect(CookbookPage.PagePath);
             }
 
-            var print = builder.Build(recipes, t.Language.Content);
+            var safe = new FailSafeRecipeQuery(recipes, logs.CreateLogger<CookbookPage>());
+            var print = builder.Build(safe, t.Language.Content);
+            if (safe.Failed)
+            {
+                // The page says that the recipes cannot be read; the sentence is not used up.
+                return Results.LocalRedirect(CookbookPage.PagePath);
+            }
+
             var offered = print.Choices.Select(c => new OfferedRecipe(c.Id, c.Title, c.HasPhoto, c.Included));
             var book = books.Get();
             return Results.LocalRedirect(drafts.CreateDesign(text, book.DesignFrom(designs.GetAll(), print.Cover?.Sheet.Image is not null) with { Title = book.Title }, book.Dedication, [.. offered]) is { } id
@@ -98,6 +123,17 @@ public static class CookbookEndpoints
 
         return app;
     }
+
+    /// <summary>Whether a person changed the field; a form that does not say what it showed counts as changed.</summary>
+    private static bool Changed(IFormCollection form, string field) =>
+        !form.TryGetValue(ShownPrefix + field, out var shown) || shown.ToString() != form[field].ToString();
+
+    /// <summary>Whether a sentence was answered after the page with this form was built.</summary>
+    private static bool Answered(IFormCollection form, Cookbook book) =>
+        form.TryGetValue(MadeField, out var made) && made.ToString() != (book.Made?.Key ?? "");
+
+    /// <summary>A change by hand ends the way back, but not the one of a sentence the person has not seen the answer of.</summary>
+    private static Cookbook? StillBefore(IFormCollection form, Cookbook book) => Answered(form, book) ? book.Before : null;
 
     private static async Task<IResult> OrderAsync(CookbookSheets sheets, CookbookStore books, DraftStore drafts, IImportJobScheduler jobs, Texts t)
     {

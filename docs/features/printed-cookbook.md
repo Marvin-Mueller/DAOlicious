@@ -46,7 +46,9 @@ gift, which favourites go in and whose photo is on the cover ([menu-booklet.md](
 3. **A gift stays a gift.** A sentence can turn "For us" into a gift, never back: only a person decides to print
    notes and verdicts again.
 4. **One tap goes back** to the book before the sentence (`Cookbook.Before`), until something is changed by hand,
-   also after the day's last sentence.
+   also after the day's last sentence. A field that was being changed while the sentence was answered saves only
+   itself: the forms carry what they showed (`CookbookEndpoints.ShownPrefix`), so the rest of the answer and the
+   way back stay.
 5. **Type only needs a photo.** When the look a sentence made has no drawing and the cover has no photo it may
    print, as in a gift of recipes from the web, the drawing that suits the title stands in
    (`Cookbook.MadeDesign`). It is not stored: "For us", or a photo of one's own, brings the photo back.

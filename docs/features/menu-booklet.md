@@ -73,7 +73,8 @@ by day, one sheet per recipe and the shopping list.
     lettering and a short name; the look comes from the fixed sets only, so it prints as safely as the app's.
     Sent are the sentence, the title and the look in use, and the job's folder is deleted afterwards. The
     address names the design before it exists: the page waits with light passing over the sheet, then shows
-    it, or says that it failed and keeps the look there was. "Undo" goes back to the look and title before.
+    it, or says that it failed and keeps the look there was. "Undo" goes back to the look and title before. The address
+    carries the look before (`before`) as long as the job (`designing`).
     The job's id stays in the address while the options are changed or the menu is saved. A household keeps
     the latest five (the page names the one the next replaces) and sends at most ten sentences a day, menu and
     cookbook together. Without a Claude key, or once the ten are used up, there is no field;

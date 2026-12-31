@@ -51,11 +51,12 @@ public sealed record Cookbook(
         ArgumentNullException.ThrowIfNull(design);
         var named = Clean(wish.Title, MaxTitle);
         var line = Clean(wish.Dedication, MaxDedication);
+        var renamed = named is not null && named != Title;
         return this with
         {
             Title = named ?? Title,
             // An old dedication does not belong under a new name.
-            Dedication = named is null ? line ?? Dedication : line,
+            Dedication = renamed ? line : line ?? Dedication,
             Design = design.Key,
             Made = design,
             Gift = Gift || wish.Gift,

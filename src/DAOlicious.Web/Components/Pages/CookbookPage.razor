@@ -12,6 +12,7 @@
 @inject DAOlicious.Web.Import.IImportJobScheduler Jobs
 @inject IRecipeQuery RecipeQuery
 @inject ILoggerFactory Logs
+@inject NavigationManager Nav
 
 <PageTitle>@T["Page.Title", T["Cookbook.Heading"]]</PageTitle>
 <HeadContent><link rel="stylesheet" href="@Assets["css/pages/menu-booklet.css"]" /><link rel="stylesheet" href="@Assets["css/pages/menu-designs.css"]" /><link rel="stylesheet" href="@Assets["css/pages/cookbook.css"]" /></HeadContent>
@@ -40,7 +41,7 @@ else
     @if (_print.Recipes.Count > 0)
     {
         <div class="menu-sheets menu-sheets--first @_design.Css">
-            <a class="menu-sheets__adjust" href="@($"{PagePath}#{AdjustId}")" aria-label="@T["Booklet.Adjust"]"></a>
+            <a class="menu-sheets__adjust" href="@($"{Nav.Uri.Split('#')[0]}#{AdjustId}")" aria-label="@T["Booklet.Adjust"]"></a>
             <CookbookCover Title="@_title" Dedication="@_book.Dedication" Photo="@_print.Cover?.Sheet.Image" Art="@_design.Art" />
         </div>
     }
@@ -69,6 +70,12 @@ else
         {
             <input type="hidden" name="@MenuDesignEndpoints.JobParam" value="@JobRaw" />
         }
+        @* What the fields show: a sentence may be answered while one of them is being changed. *@
+        <input type="hidden" name="@CookbookEndpoints.MadeField" value="@_book.Made?.Key" />
+        <input type="hidden" name="@(CookbookEndpoints.ShownPrefix)title" value="@_book.Title" />
+        <input type="hidden" name="@(CookbookEndpoints.ShownPrefix)dedication" value="@_book.Dedication" />
+        <input type="hidden" name="@(CookbookEndpoints.ShownPrefix)design" value="@(_design == _suggested ? "" : _design.Key)" />
+        <input type="hidden" name="@(CookbookEndpoints.ShownPrefix)purpose" value="@(_book.Gift ? CookbookEndpoints.Gift : "own")" />
         <MenuDesignPicker Name="design" Chosen="_design" Suggested="_suggested" Own="_own">
             <Preview Context="design">
                 <CookbookCover Preview="true" Title="@_title" Dedication="@_book.Dedication" Photo="@_print.Cover?.Sheet.Image" Art="@design.Art" />
@@ -104,6 +111,7 @@ else
                 {
                     <div class="field menu-options__name">
                         <label for="cookbook-cover" class="field__label">@T["Cookbook.Cover"]</label>
+                        <input type="hidden" name="@(CookbookEndpoints.ShownPrefix)cover" value="@CoverValue(covers.Find(r => r == _print.Cover) ?? covers[0])" />
                         <select id="cookbook-cover" name="cover" class="input">
                             @foreach (var recipe in covers)
                             {
@@ -128,7 +136,7 @@ else
             </form>
         </div>
     }
-    <CookbookPicker Choices="_print.Choices" />
+    <CookbookPicker Choices="_print.Choices" Made="@_book.Made?.Key" Designing="@(_designing ? JobRaw : null)" />
 
     @if (_print.Overfull)
     {

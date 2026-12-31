@@ -1,5 +1,6 @@
 using System.Net;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using DAOlicious.Data;
 using DAOlicious.Domain;
 using DAOlicious.Web.Cookbooks;
@@ -16,7 +17,7 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 namespace DAOlicious.Web.Tests;
 
 /// <summary>One sentence fills in the whole cookbook (docs/features/printed-cookbook.md, "One sentence").</summary>
-public sealed class CookbookSentenceTests : IDisposable
+public sealed partial class CookbookSentenceTests : IDisposable
 {
     private const string Working = "Dein Design entsteht";
     private const string Answer = """
@@ -118,6 +119,88 @@ public sealed class CookbookSentenceTests : IDisposable
         Assert.Equal(new Cookbook("Alt", "Für alle"), _books.Get());
     }
 
+    /// <summary>What the forms of a page would send, untouched.</summary>
+    private static List<KeyValuePair<string, string>> Fields(string page, string action)
+    {
+        var form = page[page.IndexOf($"action=\"{action}\"", StringComparison.Ordinal)..];
+        form = form[..form.IndexOf("</form>", StringComparison.Ordinal)];
+        return
+        [
+            .. InputTag().Matches(form).Select(m => m.Value)
+                .Where(tag => !tag.Contains("__RequestVerificationToken", StringComparison.Ordinal))
+                .Where(tag => !CheckTag().IsMatch(tag) || CheckedTag().IsMatch(tag))
+                .Select(tag => KeyValuePair.Create(NameOf().Match(tag).Groups[1].Value, ValueOf().Match(tag).Groups[1].Value)),
+        ];
+    }
+
+    [GeneratedRegex("<input [^>]*>")]
+    private static partial Regex InputTag();
+
+    [GeneratedRegex("type=\"(?:radio|checkbox)\"")]
+    private static partial Regex CheckTag();
+
+    [GeneratedRegex(" checked\\b")]
+    private static partial Regex CheckedTag();
+
+    [GeneratedRegex(" name=\"([^\"]*)\"")]
+    private static partial Regex NameOf();
+
+    [GeneratedRegex(" value=\"([^\"]*)\"")]
+    private static partial Regex ValueOf();
+
+    [Fact]
+    public async Task AFieldChangedWhileTheSentenceIsAnswered_SavesOnlyItself()
+    {
+        _books.Change(b => b with { Title = "Alt" });
+        var old = WebUtility.HtmlDecode(await _client.GetStringAsync(new Uri("/cookbook", UriKind.Relative)));
+        _ = await SayAsync("F\u00fcr Oma, nur Suppen");
+        var answered = _books.Get();
+
+        // The page still showed the old values when the field was left.
+        var fields = Fields(old, CookbookEndpoints.SavePath);
+        fields[fields.FindIndex(f => f.Key == "dedication")] = KeyValuePair.Create("dedication", "In Liebe");
+        using var saved = await _client.PostFormAsync("/cookbook", CookbookEndpoints.SavePath, fields);
+        Assert.Equivalent(answered with { Dedication = "In Liebe" }, _books.Get(), strict: true);
+        Assert.True(_books.Get().Gift);
+
+        // The same with the list of recipes: a tick that was not touched does not undo the choice.
+        using var picked = await _client.PostFormAsync("/cookbook", CookbookEndpoints.RecipesPath, Fields(old, CookbookEndpoints.RecipesPath));
+        Assert.Equal(["kuchen"], _books.Get().LeftOut);
+        Assert.NotNull(_books.Get().Before);
+
+        // Once the answer was seen, a change by hand ends the way back.
+        var seen = Fields(WebUtility.HtmlDecode(await _client.GetStringAsync(new Uri("/cookbook", UriKind.Relative))), CookbookEndpoints.SavePath);
+        seen[seen.FindIndex(f => f.Key == "title")] = KeyValuePair.Create("title", "Omas Buch");
+        using var again = await _client.PostFormAsync("/cookbook", CookbookEndpoints.SavePath, seen);
+        Assert.Equal(("Omas Buch", true, null), (_books.Get().Title, _books.Get().Gift, _books.Get().Before));
+        Assert.Equal(answered.Design, _books.Get().Design);
+    }
+
+    [Fact]
+    public async Task WhileItIsAnswered_EveryWayOnThePage_KeepsTheJob()
+    {
+        using var answer = new ManualResetEventSlim();
+        _importer.OnExtract = _ => answer.Wait(TimeSpan.FromSeconds(30));
+        using var sent = await _client.PostFormAsync("/cookbook", CookbookEndpoints.DescribePath, [KeyValuePair.Create(MenuDesignEndpoints.TextField, "Herbst")]);
+        var address = sent.Headers.Location!.OriginalString;
+        var page = WebUtility.HtmlDecode(await _client.GetStringAsync(sent.Headers.Location));
+
+        Assert.Contains($"{address}#cookbook-adjust\"", page, StringComparison.Ordinal);
+        using var picked = await _client.PostFormAsync("/cookbook", CookbookEndpoints.RecipesPath, Fields(page, CookbookEndpoints.RecipesPath));
+        Assert.Equal(address, picked.Headers.Location?.OriginalString);
+        answer.Set();
+    }
+
+    [Fact]
+    public async Task WhenTheRecipesCannotBeRead_NoSentenceIsUsedUp()
+    {
+        _query.Failure = new InvalidOperationException("no database");
+        using var sent = await _client.PostFormAsync("/cookbook", CookbookEndpoints.DescribePath, [KeyValuePair.Create(MenuDesignEndpoints.TextField, "Herbst")]);
+
+        Assert.Equal("/cookbook", sent.Headers.Location?.OriginalString);
+        Assert.Empty(_offered);
+    }
+
     [Fact]
     public async Task AChange_IsTold_HowTheBookLooks_AndWhatIsInIt()
     {
@@ -212,6 +295,7 @@ public sealed class CookbookSentenceTests : IDisposable
         var changed = book.Follow(new BookWish(null, null, false, [], null, ["a", "b"]), made);
 
         Assert.Equal(book with { Design = made.Key, Made = made, Before = book }, changed);
+        Assert.Equal("Für alle", book.Follow(new BookWish("Alt", null, false, [], null, []), made).Dedication);
         Assert.Null(book.Follow(new BookWish("Neu", null, false, [], null, []), made).Dedication);
     }
 }

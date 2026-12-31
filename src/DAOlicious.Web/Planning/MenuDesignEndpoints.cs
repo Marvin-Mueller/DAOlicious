@@ -26,6 +26,12 @@ public static class MenuDesignEndpoints
     /// <summary>Query parameter with the look before the sentence, so it can be taken back.</summary>
     public const string BeforeParam = "before";
 
+    /// <summary>Form field with the name the page showed, typed or not.</summary>
+    public const string ShownTitleField = "shown-title";
+
+    /// <summary>Form field with the design the page showed, picked or not.</summary>
+    public const string ShownDesignField = "shown-design";
+
     /// <summary>Problem code: the household made the most designs for today.</summary>
     public const string ProblemLimit = "designs";
 
@@ -48,8 +54,9 @@ public static class MenuDesignEndpoints
                 return Results.LocalRedirect(Back(form, form[MenuBookletPage.DesignParam], plan, occasions, audiences));
             }
 
-            var title = form["title"].ToString();
-            var now = MenuDesign.Find(form[MenuBookletPage.DesignParam], designs.GetAll()) ?? MenuDesign.Suggest(title, null);
+            var title = form[ShownTitleField].ToString();
+            title = title.Length > Occasion.MaxName ? title[..Occasion.MaxName] : title;
+            var now = MenuDesign.Find(form[ShownDesignField], designs.GetAll()) ?? MenuDesign.Suggest(title, null);
             if (drafts.CreateDesign(text, now with { Title = title }) is not { } id)
             {
                 return Results.LocalRedirect($"{Back(form, form[MenuBookletPage.DesignParam], plan, occasions, audiences)}&{SavedMenuEndpoints.ProblemParam}={ProblemLimit}");
@@ -57,9 +64,7 @@ public static class MenuDesignEndpoints
 
             // The address names the design before it exists: once it does, the page simply shows it.
             var job = jobs.EnqueueDesignMenu(id);
-            var before = form[MenuBookletPage.DesignParam].ToString();
-            return Results.LocalRedirect(Back(form, MenuDesignStore.IdOf(id), plan, occasions, audiences, job.Id.ToString())
-                + (MenuDesign.IsKey(before) ? $"&{BeforeParam}={before}" : ""));
+            return Results.LocalRedirect(Back(form, MenuDesignStore.IdOf(id), plan, occasions, audiences, job.Id.ToString(), form[MenuBookletPage.DesignParam]));
         });
 
         _ = app.MapPost(DeletePath, (IFormCollection form, MenuDesignStore designs, MealPlanStore plan, OccasionStore occasions, AudienceResolver audiences) =>
@@ -71,9 +76,9 @@ public static class MenuDesignEndpoints
         return app;
     }
 
-    private static string Back(IFormCollection form, string? design, MealPlanStore plan, OccasionStore occasions, AudienceResolver audiences, string? job = null)
+    private static string Back(IFormCollection form, string? design, MealPlanStore plan, OccasionStore occasions, AudienceResolver audiences, string? job = null, string? before = null)
     {
         var range = MenuRange.Of(form["occasion"], form["from"], form["to"], null, plan.GetAll(), occasions.GetAll(), audiences.Today());
-        return MenuBookletPage.Href(range, form["title"], form[MenuBookletPage.ShowParam], design, form[MenuBookletPage.ToleranceParam], job ?? form[JobParam]);
+        return MenuBookletPage.Href(range, form["title"], form[MenuBookletPage.ShowParam], design, form[MenuBookletPage.ToleranceParam], job ?? form[JobParam], job is null ? form[BeforeParam] : before);
     }
 }

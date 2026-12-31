@@ -39,7 +39,7 @@
 }
 @if (_booklet.Days.Count > 0 && (_canDescribe || _designing || _designFailed || _made is not null))
 {
-    <MenuOwnDesign Action="@MenuDesignEndpoints.CreatePath" State="State" Examples="Examples" CanSend="_canDescribe" Working="_designing" Failed="_designFailed" Replaces="@(_own.Count >= MenuDesignStore.MaxDesigns ? _own[^1].Name : null)">
+    <MenuOwnDesign Action="@MenuDesignEndpoints.CreatePath" State="SentenceState" Examples="Examples" CanSend="_canDescribe" Working="_designing" Failed="_designFailed" Replaces="@(_own.Count >= MenuDesignStore.MaxDesigns ? _own[^1].Name : null)">
         @if (_made is not null)
         {
             <a class="btn btn--quiet" href="@Href(_range, TitleRaw, ShowRaw, BeforeRaw, ToleranceRaw)">@T["Home.Deleted.Undo"]</a>
@@ -86,6 +86,7 @@
     @if (_designing)
     {
         <input type="hidden" name="@MenuDesignEndpoints.JobParam" value="@JobRaw" />
+        <input type="hidden" name="@MenuDesignEndpoints.BeforeParam" value="@BeforeRaw" />
     }
     @* Always sent, so "both off" is not read as "no choice yet". *@
     <input type="hidden" name="show" value="menu" />
@@ -257,7 +258,7 @@ else
     public static string WeekHref(DateOnly weekStart) => $"{PagePath}?from={MealPlanEndpoints.Iso(weekStart)}";
 
     /// <summary>The menu of a range under a typed name, with the parts the look and the verdict switch chosen for it, if any.</summary>
-    public static string Href(MenuRange range, string? title, IEnumerable<string?>? show = null, string? design = null, IEnumerable<string?>? tolerance = null, string? designing = null)
+    public static string Href(MenuRange range, string? title, IEnumerable<string?>? show = null, string? design = null, IEnumerable<string?>? tolerance = null, string? designing = null, string? before = null)
     {
         ArgumentNullException.ThrowIfNull(range);
         var what = range.Occasion is { } o
@@ -267,12 +268,20 @@ else
             .Concat((tolerance ?? []).OfType<string>().Select(s => $"&{ToleranceParam}={Uri.EscapeDataString(s)}")));
         return (string.IsNullOrWhiteSpace(title) ? what : $"{what}&title={Uri.EscapeDataString(title)}") + parts
             + (MenuDesign.IsKey(design) ? $"&{DesignParam}={design}" : "")
-            + (Guid.TryParse(designing, out var job) ? $"&{MenuDesignEndpoints.JobParam}={job}" : "");
+            + (Guid.TryParse(designing, out var job) ? $"&{MenuDesignEndpoints.JobParam}={job}" + (MenuDesign.IsKey(before) ? $"&{MenuDesignEndpoints.BeforeParam}={before}" : "") : "");
     }
 
     private RenderFragment State => __builder =>
     {
-        <MenuState Range="_range" Typed="@_typed" Design="@_designKey" Designing="@(_designing ? JobRaw : null)" Tolerance="ToleranceRaw" Parts="_parts" />
+        <MenuState Range="_range" Typed="@_typed" Design="@_designKey" Designing="@(_designing ? JobRaw : null)" Before="@BeforeRaw" Tolerance="ToleranceRaw" Parts="_parts" />
+    };
+
+    // A change starts from what is shown, also where the name and the look follow the days or the occasion.
+    private RenderFragment SentenceState => __builder =>
+    {
+        @State
+        <input type="hidden" name="@MenuDesignEndpoints.ShownTitleField" value="@_title" />
+        <input type="hidden" name="@MenuDesignEndpoints.ShownDesignField" value="@_design.Key" />
     };
 
     private List<string> Unfit => [.. _booklet.Days.SelectMany(d => d.Dishes).Where(d => d.Unfit).Select(d => d.Title).Distinct()];
@@ -318,10 +327,11 @@ else
         _own = Designs.GetAll();
         var made = job?.DraftId is { } draft ? MenuDesign.Find(MenuDesignStore.IdOf(draft), _own) : null;
         var chosen = made ?? MenuDesign.Find(DesignRaw, _own);
-        _made = JobRaw is null ? null : chosen;
-        _designKey = chosen?.Key;
+        // After a restart the job is forgotten, but the address still names the design it made.
+        _made = made ?? (JobRaw is not null && job is null && chosen?.Name is not null && chosen.Key != BeforeRaw ? chosen : null);
         _designing = made is null && job is { IsFinished: false };
-        // Finished without a design, or forgotten by a restart.
-        _designFailed = JobRaw is not null && !_designing && (job is null ? chosen is null : made is null);
+        _designFailed = JobRaw is not null && !_designing && _made is null;
+        // Until the design is there, and when it never comes, the look stays the one there was.
+        _designKey = (chosen ?? (JobRaw is null ? null : MenuDesign.Find(BeforeRaw, _own)))?.Key;
     }
 }
