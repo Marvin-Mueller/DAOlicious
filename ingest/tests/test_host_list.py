@@ -169,7 +169,7 @@ def test_a_translated_page_leaves_nothing_outside_its_folder(
     monkeypatch.setenv("ANTHROPIC_API_KEY", "test")
     monkeypatch.setenv("DAOLICIOUS_TRANSLATE", "on")
     monkeypatch.setenv("DAOLICIOUS_TRANSLATE_CACHE", str(tmp_path / "shared.sqlite"))
-    monkeypatch.setattr(llm_client, "LazyClaude", lambda **_: FixtureClient(german))
+    monkeypatch.setattr(llm_client, "ClaudeClient", lambda **_: FixtureClient(german))
 
     rated = rate_list(folder, score=_score, scrape=lambda _: _page("en"))
 
