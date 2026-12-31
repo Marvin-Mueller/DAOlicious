@@ -250,7 +250,7 @@ def extract(
 def read_inputs(
     draft_dir: Path,
     *,
-    client: Any,  # noqa: ANN401 -- anthropic client or test double
+    client: Any,  # noqa: ANN401 -- Claude client or test double
     model: str = DEFAULT_MODEL,
     fetch_post: Callable[[str], SocialPost] | None = None,
     also: str = "",

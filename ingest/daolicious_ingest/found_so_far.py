@@ -17,6 +17,8 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
+from daolicious_ingest.partial_json import read_so_far
+
 CONTRACT_VERSION = 1
 FILE = "found.json"
 MAX_ITEMS = 80
@@ -52,16 +54,12 @@ class FoundSoFar:
 
     def __call__(self, text: str) -> None:
         """Write what *text*, the answer until now, names."""
-        import jiter  # noqa: PLC0415 -- comes with the Claude client, needed only with it
-
         now = time.monotonic()
         if now < self._next:
             return
         self._next = now + _PAUSE_S
         try:
-            answer = jiter.from_json(
-                text.encode(), partial_mode="trailing-strings" if self._cut_texts else True
-            )
+            answer = read_so_far(text, cut_texts=self._cut_texts)
         except ValueError:
             return  # nothing readable yet
         if not isinstance(answer, dict):
