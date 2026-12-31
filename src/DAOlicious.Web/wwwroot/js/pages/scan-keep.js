@@ -342,9 +342,22 @@
         walk.full = state.full;
         walk.foods = state.foods;
         window.dao.filmRead?.(walk.film, state.unread);
-        part('check').href = state.href;
+        const check = part('check');
+        const word = part('word');
+        check.href = state.href;
+        check.toggleAttribute('data-asks', state.asks > 0);
+        word.textContent = state.asks > 0 ? word.dataset.ask : word.dataset.done;
+        part('film').dataset.check = word.textContent;
+        say(walk, state.added);
         tell(walk);
         void drip(walk);
+    };
+
+    // What is certain is at home already: one message, which grows with the walk.
+    const say = (mine, added) => {
+        const said = added && `${added.entry} ${added.count}`;
+        if (added && said !== mine.said) window.dao.added?.(added);
+        mine.said = said;
     };
 
     const tell = mine => {
@@ -487,6 +500,8 @@
         const begun = walk === scout;
         scout = null;
         walk.id = item.id;
+        // What went home before the walk was left has had its message.
+        if (item.kept && state.added) walk.said = `${state.added.entry} ${state.added.count}`;
         walk.goesOn = Boolean(item.kept); // nothing was photographed yet: the first shelf counts as new
         if (item.thumb) walk.film.unshift({ thumb: item.thumb, state: 'sent' });
         open = null;

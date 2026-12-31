@@ -115,8 +115,18 @@ public static class ScanEndpoints
             return drafts.ScanPhotoOf(id) is { } photo ? Results.File(photo.Path, photo.ContentType) : Results.NotFound();
         });
 
-        _ = app.MapPost(Path + "/{id}", async (string id, [FromForm] string? kind, DraftStore drafts, IImportJobScheduler jobs, CancellationToken ct) =>
-            Results.LocalRedirect(await ReadAsAsync(id, kind, drafts, jobs, ct).ConfigureAwait(false)));
+        _ = app.MapPost(Path + "/{id}", async (string id, [FromForm] string? kind, DraftStore drafts, IImportJobScheduler jobs, HistoryUndo history, CancellationToken ct) =>
+        {
+            var wasWalk = drafts.IsStock(id);
+            var next = await ReadAsAsync(id, kind, drafts, jobs, ct).ConfigureAwait(false);
+            if (wasWalk && !drafts.IsStock(id))
+            {
+                // It showed no food stores, so nothing of it came home.
+                _ = history.UndoGroup(StockPutAway.GroupOf(id));
+            }
+
+            return Results.LocalRedirect(next);
+        });
         return app.MapScanKeepEndpoints();
     }
 

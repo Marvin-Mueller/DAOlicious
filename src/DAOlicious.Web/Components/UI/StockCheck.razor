@@ -3,7 +3,7 @@
 @inject IImportJobScheduler Jobs
 @inject StockList Stock
 @* The one check at the end of a walk along fridge and cupboards (ADR 0098): what goes home with one tap.
-   Guesses start unticked, and what is at home already is only counted. *@
+   Only guesses are asked, unticked: what is certain went home while walking (StockPutAway) and is counted. *@
 @if (_busy)
 {
     <div data-autorefresh="1500">
@@ -16,10 +16,10 @@
         </ol>
         <p class="visually-hidden" role="status">@(_unread > 0 ? T.Plural("Stock.Left", _unread) : T["Stock.Working"]) @T["Stock.Close"]</p>
     </div>
-    @if (_new.Count > 0)
+    @if (_found.Count > 0)
     {
         <ul class="list">
-            @foreach (var line in _new)
+            @foreach (var line in _found)
             {
                 <li class="row row--compact">@line.Text</li>
             }
@@ -103,6 +103,7 @@ else
     private int _unread;
     private int _photos;
     private int _atHome;
+    private IReadOnlyList<StockLine> _found = [];
     private IReadOnlyList<StockLine> _new = [];
     private IReadOnlyList<string> _unknown = [];
 
@@ -131,7 +132,8 @@ else
         _unread = Drafts.StockUnread(ScanId);
         _photos = Drafts.StockPhotos(ScanId);
         var lines = Stock.Of(ScanId, Drafts);
-        _new = [.. lines.Where(static l => !l.AtHome)];
-        _atHome = lines.Count - _new.Count;
+        _found = [.. lines.Where(static l => l.IsOpen || l.Taken)];
+        _new = [.. lines.Where(static l => l.IsOpen)];
+        _atHome = lines.Count(static l => l.AtHome);
     }
 }

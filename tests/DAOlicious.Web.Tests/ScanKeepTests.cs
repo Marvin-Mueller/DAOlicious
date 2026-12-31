@@ -3,6 +3,7 @@ using System.Net.Http.Headers;
 using System.Text.Json;
 using DAOlicious.Data;
 using DAOlicious.Domain;
+using DAOlicious.Web.History;
 using DAOlicious.Web.Household;
 using DAOlicious.Web.Import;
 using DAOlicious.Web.Shopping;
@@ -87,6 +88,22 @@ public sealed class ScanKeepTests : IDisposable
         return id;
     }
 
+    private IEnumerable<string> AtHome() => Pantry.All().Select(static p => p.Name).Order(StringComparer.Ordinal);
+
+    private IReadOnlyList<HistoryEntry> Entries() =>
+        _app.Services.GetRequiredService<HouseholdRegistry>().Home.History.Recent(TimeProvider.System.GetUtcNow());
+
+    private const string OneShelf = """{"v":1,"kind":"stock","sure":true,"foods":[]}""";
+
+    private const string Rice = """{"v":1,"read":["01.jpg"],"foods":[{"de":"Reis","text":"Reis","amount":"","sure":true}]}""";
+
+    private async Task<string?> ReadAgainAsync(string id)
+    {
+        _ = await PostPhotoAsync($"/scan/{id}/photos");
+        _ = await Jobs.WaitForCompletionAsync(Drafts.StockJob(id)!.Value, CancellationToken.None);
+        return (await _client.GetAsync(new Uri($"/scan/{id}", UriKind.Relative))).Headers.Location?.OriginalString;
+    }
+
     private async Task<JsonElement> StateAsync(string id) =>
         JsonElement.Parse(await _client.GetStringAsync(new Uri($"/scan/{id}/state", UriKind.Relative)));
 
@@ -123,7 +140,7 @@ public sealed class ScanKeepTests : IDisposable
     }
 
     [Fact]
-    public async Task Walk_CollectsAndIsCheckedOnce()
+    public async Task Walk_PutsAwayWhatIsCertain_AndAsksOnlyForTheRest()
     {
         _ = Pantry.Add("Butter", ShoppingDepartments.Other, new DateOnly(2026, 1, 1));
         Ingest("""{"v":1,"kind":"stock","sure":true,"foods":[]}""",
@@ -132,21 +149,25 @@ public sealed class ScanKeepTests : IDisposable
         var state = await StateAsync(id);
         Assert.Equal("stock", state.GetProperty("phase").GetString());
         Assert.Equal(["Butter", "Karotte", "Quark"], state.GetProperty("foods").EnumerateArray().Select(static f => f.GetString()));
+        Assert.Equal(["Butter", "Karotte"], AtHome());
+        Assert.Equal(1, state.GetProperty("added").GetProperty("count").GetInt32());
+        Assert.Equal(1, state.GetProperty("asks").GetInt32());
 
         var more = await PostPhotoAsync($"/scan/{id}/photos");
         Assert.Equal(HttpStatusCode.OK, more.StatusCode);
         _ = await Jobs.WaitForCompletionAsync(Drafts.StockJob(id)!.Value, CancellationToken.None);
 
         var page = WebUtility.HtmlDecode(await _client.GetStringAsync(new Uri($"/scan/{id}", UriKind.Relative)));
-        Assert.Matches("value=\"Karotte\"[^>]*checked", page);
+        Assert.DoesNotContain("value=\"Karotte\"", page, StringComparison.Ordinal);
+        Assert.Contains("value=\"Quark\"", page, StringComparison.Ordinal);
         Assert.DoesNotMatch("value=\"Quark\"[^>]*checked", page);
-        Assert.DoesNotContain("value=\"Butter\"", page, StringComparison.Ordinal);
-        Assert.Contains("1 ist schon eingetragen.", page, StringComparison.Ordinal);
+        Assert.Contains("2 sind schon eingetragen.", page, StringComparison.Ordinal);
 
-        var answer = await _client.PostFormAsync($"/scan/{id}", $"/scan/{id}/stock", [new("food", "Karotte"), new("food", "Erfunden")]);
+        var answer = await _client.PostFormAsync($"/scan/{id}", $"/scan/{id}/stock", [new("food", "Quark"), new("food", "Erfunden")]);
         Assert.Equal("/shopping/pantry", answer.Headers.Location?.OriginalString);
         var home = Pantry.All();
-        Assert.Equal(["Butter", "Karotte"], home.Select(p => p.Name).Order(StringComparer.Ordinal));
+        Assert.Equal(["Butter", "Karotte", "Quark"], AtHome());
+        Assert.Equal(2, Assert.Single(Entries()).Changes.Count);
         Assert.Empty(home.Single(p => p.Name == "Butter").Amounts);
         Assert.False(Drafts.IsScan(id), "the photos go once the list is taken over");
     }
@@ -164,10 +185,43 @@ public sealed class ScanKeepTests : IDisposable
         _ = await _client.PostFormAsync($"/scan/{id}", $"/scan/{id}/again", [new("again", "1")]);
         _ = await Jobs.WaitForCompletionAsync(Drafts.StockJob(id)!.Value, CancellationToken.None);
 
-        var page = await _client.GetStringAsync(new Uri($"/scan/{id}", UriKind.Relative));
-        Assert.Contains("value=\"Reis\"", page, StringComparison.Ordinal);
-        Assert.DoesNotContain("konnte ich nicht lesen", page, StringComparison.Ordinal);
         Assert.Equal(0, (await StateAsync(id)).GetProperty("unread").GetInt32());
+        // All of it is certain: no check, and nothing waits.
+        var page = await _client.GetAsync(new Uri($"/scan/{id}", UriKind.Relative));
+        Assert.EndsWith("/shopping/pantry", page.Headers.Location?.OriginalString, StringComparison.Ordinal);
+        Assert.Equal(["Reis"], AtHome());
+        Assert.DoesNotContain($"href=\"/scan/{id}\"", await _client.GetStringAsync(new Uri("/shopping/pantry", UriKind.Relative)), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Walk_FoodTakenBack_StaysOut_HoweverOftenItIsReadAgain()
+    {
+        Ingest(OneShelf, Rice);
+        var id = await ScannedAsync();
+        var entry = Assert.Single(Entries());
+        _ = await _client.PostFormAsync("/history", HistoryEndpoints.UndoPath, [new(HistoryEndpoints.IdField, entry.Id)]);
+        Assert.Empty(AtHome());
+
+        Ingest(OneShelf, """{"v":1,"read":["01.jpg"],"foods":[{"de":"Reis","text":"Reis","amount":"","sure":true},{"de":"Linsen","text":"Linsen","amount":"","sure":true}]}""");
+        _ = await ReadAgainAsync(id);
+        Assert.Equal(["Linsen"], AtHome());
+        var state = await StateAsync(id);
+        Assert.Equal(1, state.GetProperty("added").GetProperty("count").GetInt32());
+        Assert.Equal(0, state.GetProperty("asks").GetInt32());
+    }
+
+    [Fact]
+    public async Task Walk_SortedAsARecipe_TakesBackWhatWentHome()
+    {
+        Ingest(OneShelf, Rice);
+        var id = await ScannedAsync();
+        Assert.Equal(["Reis"], AtHome());
+        _ = await _client.PostFormAsync($"/scan/{id}?choose=1", $"/scan/{id}", [new("kind", nameof(ScanKind.Recipe))]);
+        Assert.Empty(AtHome());
+
+        _ = await _client.PostFormAsync($"/scan/{id}?choose=1", $"/scan/{id}", [new("kind", nameof(ScanKind.Stock))]);
+        _ = await Jobs.WaitForCompletionAsync(Drafts.StockJob(id)!.Value, CancellationToken.None);
+        Assert.Equal(["Reis"], AtHome());
     }
 
     [Fact]
@@ -357,6 +411,7 @@ public sealed class ScanKeepTests : IDisposable
             }
 
             Assert.DoesNotContain("stock-check", await _client.GetStringAsync(page), StringComparison.Ordinal);
+            Assert.Equal(0, (await StateAsync(id)).GetProperty("asks").GetInt32());
             var early = await _client.PostFormAsync(ScanEndpoints.Path, $"/scan/{id}/stock", [new("food", "Reis")]);
             Assert.Equal($"/scan/{id}", early.Headers.Location?.OriginalString);
             Assert.True(Drafts.IsStock(id), "a page left open must not drop what is still looked up");
@@ -369,7 +424,8 @@ public sealed class ScanKeepTests : IDisposable
         }
 
         var html = WebUtility.HtmlDecode(await _client.GetStringAsync(page));
-        Assert.Matches($"value=\"{known}\"[^>]*checked", html);
+        Assert.Equal(["Linsensuppe", "Reis"], AtHome());
+        Assert.Equal(1, (await StateAsync(id)).GetProperty("asks").GetInt32());
         Assert.Contains("Produkt nicht gefunden", html, StringComparison.Ordinal);
         Assert.Matches($"name=\"code\" value=\"{unknown}\"", html);
         Assert.DoesNotContain($"name=\"code\" value=\"{known}\"", html, StringComparison.Ordinal);

@@ -42,6 +42,7 @@ public sealed partial class DraftStore
     private const string StockJobFile = "stock-job.txt";
     private const string StockCodesFile = "codes.txt";
     private const string StockProductsFile = "products.txt";
+    private const string StockTakenFile = "taken.txt";
     private const string ScanAfterFile = "after.txt";
     private const string ScanJoinedFile = "joined.txt";
 
@@ -76,6 +77,7 @@ public sealed partial class DraftStore
         if (IsStock(id))
         {
             File.WriteAllText(Path.Combine(FolderOf(id), "kind.txt"), ScanMark);
+            File.Delete(Path.Combine(FolderOf(id), StockTakenFile));
         }
     }
 
@@ -140,6 +142,22 @@ public sealed partial class DraftStore
     {
         var path = Path.Combine(FolderOf(id), StockCodesFile);
         return File.Exists(path) ? File.ReadAllLines(path) : [];
+    }
+
+    /// <summary>Keys of the foods the app put into the pantry by itself: once each, so an undone one stays out.</summary>
+    public IReadOnlySet<string> StockTaken(string id)
+    {
+        var path = Path.Combine(FolderOf(id), StockTakenFile);
+        return File.Exists(path) ? File.ReadAllLines(path).ToHashSet(StringComparer.Ordinal) : [];
+    }
+
+    /// <summary>Notes foods the app put into the pantry by itself.</summary>
+    public void AddStockTaken(string id, IEnumerable<string> keys)
+    {
+        lock (StockLock)
+        {
+            File.AppendAllLines(Path.Combine(FolderOf(id), StockTakenFile), keys);
+        }
     }
 
     /// <summary>Tells the ingest which products are on the list already, so a photo does not name them again.</summary>

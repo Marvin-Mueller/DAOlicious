@@ -7,6 +7,7 @@
 @inject IImportJobScheduler Jobs
 @inject NavigationManager Nav
 @inject FeatureAreaStore Areas
+@inject StockList Stock
 
 @* One entry for anything (ADR 0095). Without an id: camera, clipboard, photos and a text field,
    all posting to ScanEndpoints. With one: what the photo shows, the way on to the reader's own
@@ -220,6 +221,12 @@ else
         _kept = _phase != ScanPhase.Gone;
         if (!_kept || Choosing)
         {
+            return;
+        }
+
+        if (_phase == ScanPhase.Stock && ScanKeepEndpoints.IsSettled(ScanId!, Drafts, Jobs, Stock))
+        {
+            Nav.NavigateTo(PantryEndpoints.PagePath);
             return;
         }
 

@@ -65,12 +65,17 @@ Why there is no mode to choose: [ADR 0098](../adr/0098-the-camera-stays-open.md)
 5. **Limits.** At most 30 stills per walk, each counting towards the 60 photos per household and day. Once
    one of the two is reached, no still is taken any more, and the shutter becomes a tick that leads to
    the check.
-6. **One check at the end.** It waits until all photos are read and all barcodes are looked up. Clear
-   foods are ticked, guesses are not, what is at home already is only counted. A barcode nobody knows is
-   listed on its own and leads to the product check, where its label can be photographed. An entry
-   already at home stays as it is, because the size on a package says nothing about what is left in it.
-   When there is nothing new, "Done" ends the walk.
-7. **The walk was none.** Sorted as something else, only the photo that began it is read as that. Stills,
+6. **What is certain goes home at once** (`StockPutAway`), after every photo read and every barcode looked
+   up. The message of item 8 above counts along, and the whole walk is one entry of the history. Each food
+   goes in once: taken back, it stays out however often the walk is read again. An entry already at home
+   stays as it is, because the size on a package says nothing about what is left in it.
+7. **Only what is unsure is asked**, once, at the end. The button to it shows a tick, or a question mark
+   when there is something to answer. The check waits until everything is read; guesses start unticked,
+   what is at home is only counted. A barcode nobody knows leads to the product check, where its label can
+   be photographed. With nothing to ask, the way leads straight to "At home". When nothing was put away
+   at all, the check says why and "Done" ends the walk.
+8. **The walk was none.** Sorted as something else, only the photo that began it is read as that, and what
+   went home from it is taken back. Stills,
    foods and barcodes wait in the scan for its day: sorted as food stores again, the walk goes on.
-8. **What stays stored.** Stills are deleted as soon as they are read, except the first, which stays a
-   day so the scan can be sorted again. Everything goes when the list is taken over.
+9. **What stays stored.** Stills are deleted as soon as they are read, except the first, which stays a
+   day so the scan can be sorted again. Everything goes with the answer at the end, or after a day.
