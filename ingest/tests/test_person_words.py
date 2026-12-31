@@ -83,6 +83,11 @@ def test_only_the_open_sentences_are_sent(tmp_path: Path) -> None:
     assert message["content"][0]["text"].endswith("Sentences:\n- reagiert auf Blubber")
 
 
+def test_card_entries_need_a_photo(tmp_path: Path) -> None:
+    client = FakeClient({"lines": ["Eier"], "items": [], "left": []})
+    assert read_person(_folder(tmp_path, "reagiert auf Blubber"), client=client)["lines"] == []
+
+
 def test_a_second_request_adds_to_the_first(tmp_path: Path) -> None:
     folder = _folder(tmp_path, photo=True)
     first = {"lines": ["Milch"], "items": [_item("trait:Milk", "Milch")], "left": ["Biene"]}

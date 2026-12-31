@@ -177,6 +177,9 @@ def read_person(
             schema=_schema(list(named)),
             max_tokens=ANSWER_MAX_TOKENS,
         )
+        if not photos:
+            # Typed sentences have no card: the app reads them itself, so these would only be invented.
+            answer = {**answer, "lines": []}
         target = draft_dir / "person.json"
         result = _merged(
             read_contract(target), to_answer(answer, list(named), asked=bool(sentences))
