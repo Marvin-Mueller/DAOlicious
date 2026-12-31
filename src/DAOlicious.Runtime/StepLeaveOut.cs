@@ -53,7 +53,7 @@ public static partial class StepLeaveOut
         ["salzen", "salze", "pfeffern", "zuckern", "buttern", "fetten", "mehlen", "würzen"], StringComparer.OrdinalIgnoreCase);
 
     /// <summary>What ties the next word to a mention without a join.</summary>
-    private static readonly string[] BoundTo = [" (", " & ", "/"];
+    private static readonly string[] BoundTo = [" & ", "/"];
 
     /// <summary>What is done to a food before it is salted.</summary>
     private static readonly string[] Preparing = ["waschen", "putzen", "rüsten", "schälen", "schneiden", "würfeln", "halbieren", "vierteln"];
@@ -252,8 +252,9 @@ public static partial class StepLeaveOut
     {
         var before = text[..start];
         var after = text[end..];
-        if (IsShareOf(text, start, end, names))
+        if (IsShareOf(text, start, end, names) || after.TrimStart() is ['(' or '[', ..])
         {
+            // A bracket tells more about the mention: "Butter und Gouda (200 g)", "Mit Pfeffer (und Salz)".
             return null;
         }
 
@@ -296,7 +297,7 @@ public static partial class StepLeaveOut
 
         if (BoundTo.Any(b => after.StartsWith(b, StringComparison.Ordinal)) || Joins.Any(j => after.StartsWith(j, StringComparison.Ordinal)))
         {
-            // "Mit X (und Salz)", "Mit X & Salz", "con X y con sal": what follows hangs on the mention.
+            // "Mit X & Salz", "con X y con sal": what follows hangs on the mention.
             return null;
         }
 

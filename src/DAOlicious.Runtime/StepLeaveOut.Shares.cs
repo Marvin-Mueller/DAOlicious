@@ -32,9 +32,10 @@ public static partial class StepLeaveOut
         "während", "gegen", "bis", "ohne", "durch", "dem",
     ], StringComparer.OrdinalIgnoreCase);
 
-    /// <summary>First words with a capital that are no noun: "Wenn |der Knoblauch".</summary>
-    private static readonly HashSet<string> Openers = new(
-        ["wenn", "sobald", "sowie", "bis", "während", "falls", "sollte", "sollten", "ist", "sind", "wird", "werden", "weil", "da", "dann", "nun", "jetzt", "danach", "zuletzt", "auch", "damit", "dass"],
+    /// <summary>Words that are no noun in spite of a capital: "Wenn |der Knoblauch", "Geben Sie |Knoblauch".</summary>
+    private static readonly HashSet<string> NoNouns = new(
+        ["Sie", "Ihnen", "Ihr", "Ihre", "Ihren", "Ihrem", "Ihrer", "Du", "Dir", "Dich", "Dein", "Deine", "Deinen", "Euch", "Wir",
+        "wenn", "sobald", "sowie", "bis", "während", "falls", "sollte", "sollten", "ist", "sind", "wird", "werden", "weil", "da", "dann", "nun", "jetzt", "danach", "zuletzt", "auch", "damit", "dass"],
         StringComparer.OrdinalIgnoreCase);
 
     /// <summary>
@@ -44,24 +45,31 @@ public static partial class StepLeaveOut
     /// </summary>
     private static bool IsShareOf(string text, int start, int end, IReadOnlyList<string> names)
     {
-        // Nearest word first; nothing behind a comma or a bracket.
-        var words = text[..start].Split(' ', StringSplitOptions.RemoveEmptyEntries).Reverse()
-            .TakeWhile(w => !",;:)!".Contains(w[^1], StringComparison.Ordinal)).Select(w => w.TrimEnd('.')).ToList();
+        // Nearest word first, back to where the phrase begins.
+        var before = text[..start].Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        var words = before.Reverse().TakeWhile(w => !EndsPhrase(w)).Select(w => w.TrimEnd('.')).ToList();
         if (words is not [var last, ..])
         {
             return false;
         }
 
         var article = text[start..end].Split(' ', 2)[0];
-        var opens = last.Length == text[..start].Trim().Length;
+        // A sentence's first word has a capital whatever it is: "Schäle |Knoblauch", also behind "1." and "...".
+        var opens = words.Count == 1 && (before.Length == 1 || !",;)".Contains(before[^2][^1], StringComparison.Ordinal));
         return ShareOf.Contains(last) || Measures.Contains(last) || article switch
         {
-            "des" or "der" => IsNoun(last) && !(opens && Openers.Contains(last)),
+            "des" or "der" => IsNoun(last),
             _ when Determiners.Contains(article) => false,
             _ => IsCounted(words)
                 || (!opens && IsNoun(last) && !NameEndsAt(text, text[..start].TrimEnd().Length, names) && !LeadsToAPlace(words)),
         };
     }
+
+    /// <summary>True for a word the next one does not hang on: "Butter,", a free-standing "..." or "&amp;", the "1." of a list.</summary>
+    private static bool EndsPhrase(string word) =>
+        ",;:)!".Contains(word[^1], StringComparison.Ordinal)
+        || !word.Any(c => char.IsLetter(c) || char.IsNumber(c))
+        || (word[^1] == '.' && word[..^1].All(char.IsDigit));
 
     /// <summary>A number at most two words away that counts neither another food nor minutes or degrees.</summary>
     private static bool IsCounted(List<string> words)
@@ -75,7 +83,7 @@ public static partial class StepLeaveOut
                     && words.ElementAtOrDefault(at + 1) is not "Stufe";
             }
 
-            if (NoFoodUnits.Contains(word) || Prepositions.Contains(word) || LeadsElsewhere.Contains(word) || IsJoin(word))
+            if (word[0] == '°' || NoFoodUnits.Contains(word) || Prepositions.Contains(word) || LeadsElsewhere.Contains(word) || IsJoin(word))
             {
                 return false;
             }
@@ -92,7 +100,7 @@ public static partial class StepLeaveOut
             && (LeadsElsewhere.Contains(first) || (Prepositions.Contains(first) && !lead.Any(w => char.IsNumber(w[0]) || w.StartsWith("ein", StringComparison.OrdinalIgnoreCase))));
     }
 
-    private static bool IsNoun(string word) => char.IsUpper(word[0]) && !NoFoodUnits.Contains(word);
+    private static bool IsNoun(string word) => char.IsUpper(word[0]) && !NoFoodUnits.Contains(word) && !NoNouns.Contains(word);
 
     private static bool IsJoin(string word) => Joins.Any(j => j.AsSpan().Trim().Equals(word, StringComparison.OrdinalIgnoreCase));
 }

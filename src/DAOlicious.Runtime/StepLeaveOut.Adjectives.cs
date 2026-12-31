@@ -5,12 +5,15 @@ namespace DAOlicious.Data;
 /// <content>The adjectives in front of a left-out food: they go with it or keep it in the step, never stay alone.</content>
 public static partial class StepLeaveOut
 {
-    /// <summary>Words that end like an adjective but describe no food.</summary>
+    /// <summary>Words that end like an adjective but describe no food, verbs among them: "Dann werden |Knoblauch und Zwiebel gemischt."</summary>
     private static readonly HashSet<string> NoAdjectives = new(
     [
         "unter", "hinter", "neben", "gegen", "ohne", "zwischen", "inzwischen", "aber", "wieder", "weiter", "immer", "gerne",
         "außerdem", "zudem", "zusammen", "darüber", "darunter", "daneben", "lieber", "besser",
         "then", "when", "after", "under", "together", "antes",
+        "werden", "wurden", "können", "könnten", "sollen", "sollten", "müssen", "dürfen", "wollen", "möchten", "haben", "kommen", "lassen",
+        "geben", "nehmen", "fügen", "legen", "streuen", "machen", "brauchen", "verwenden", "schneiden", "hacken", "reiben", "schälen", "waschen",
+        "mischen", "rühren", "kochen", "braten", "dünsten", "rösten", "schmelzen",
     ], StringComparer.OrdinalIgnoreCase);
 
     /// <summary>

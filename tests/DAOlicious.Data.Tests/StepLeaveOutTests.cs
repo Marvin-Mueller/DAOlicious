@@ -203,6 +203,9 @@ public class StepLeaveOutTests
     [InlineData("Gouda", "Außerdem Gouda und die Butter zugeben.", "Außerdem die Butter zugeben.")]
     [InlineData("Gouda", "Butter sowie Gouda mischen.", "Butter mischen.")]
     [InlineData("Pfeffer", "Mit Salz sowie Pfeffer würzen.", "Mit Salz würzen.")]
+    [InlineData("Knoblauch", "Dann werden Knoblauch, Zwiebel und Butter gemischt.", "Dann werden Zwiebel und Butter gemischt.")]
+    [InlineData("Knoblauch", "Wir geben Knoblauch und Zwiebel dazu.", "Wir geben Zwiebel dazu.")]
+    [InlineData("Knoblauch", "Jetzt können Knoblauch und Zwiebel dazu.", "Jetzt können Zwiebel dazu.")]
     public void MarkStep_NeverTakesAVerbOrAdverbForAnAdjective(string leftOut, string step, string? expected = null) =>
         Assert.Equal(expected ?? step, Text(step, [leftOut], [leftOut, "Butter", "Zwiebel", "Tomate"]));
 
@@ -243,6 +246,22 @@ public class StepLeaveOutTests
     [InlineData("Nach 10 bis 15 Min Gouda und die Butter zugeben.", "Nach 10 bis 15 Min die Butter zugeben.")]
     [InlineData("Bei 180 Grad Gouda und Butter backen.", "Bei 180 Grad Butter backen.")]
     [InlineData("Bei 180°C Gouda und Butter backen.", "Bei 180°C Butter backen.")]
+    [InlineData("Bei 180 °C Gouda und Butter backen.", "Bei 180 °C Butter backen.")]
+    [InlineData("Bei 180 ° Gouda und Butter backen.", "Bei 180 ° Butter backen.")]
+    [InlineData("1. Gouda und Butter mischen.", "1. Butter mischen.")]
+    [InlineData("1. Reibe Gouda und die Butter in die Schüssel.", "1. Reibe die Butter in die Schüssel.")]
+    [InlineData("Geben Sie Gouda und Butter in die Pfanne.", "Geben Sie Butter in die Pfanne.")]
+    [InlineData("1. Dann der Gouda und die Butter.", "1. Dann die Butter.")]
+    [InlineData("Eier schälen . Gouda und Butter mischen.", "Eier schälen. Butter mischen.")]
+    [InlineData(".. Gouda und Butter mischen.", ".. Butter mischen.")]
+    [InlineData("... Gouda und Butter mischen.", "... Butter mischen.")]
+    [InlineData("... Reibe Gouda und die Butter in die Schüssel.", "... Reibe die Butter in die Schüssel.")]
+    [InlineData("Eier schälen ... dann Gouda und Butter mischen.", "Eier schälen... dann Butter mischen.")]
+    [InlineData("Butter und Gouda (200 g) zugeben.")]
+    [InlineData("Butter und Gouda [200 g] zugeben.")]
+    [InlineData("Butter und jungen Gouda (200 g) zugeben.")]
+    [InlineData("Butter, Eier und Gouda (gerieben) mischen.")]
+    [InlineData("Gouda und Butter (200 g) mischen.", "Butter (200 g) mischen.")]
     public void MarkStep_NeverLeavesAnAmountToTheNextFood(string step, string? expected = null)
     {
         var parts = AdaptedRecipe.MarkStep(step, null, ["Junger Gouda"], ["Junger Gouda", "Butter", "Basilikum", "Eier"]);
