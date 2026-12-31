@@ -60,9 +60,9 @@
                     @MealLink(lead)
                 }
                 <div class="today-card__actions">
-                    @if (lead.Cookable && lead.Cooked != CookedState.Logged)
+                    @if (lead.Cookable && lead.Cooked != CookedState.Logged && LeftOf(lead).Count == 0)
                     {
-                        @* Straight into the steps: the start page is where cooking begins. *@
+                        @* Straight into the steps: the start page is where cooking begins. Not for a dish just cooked. *@
                         <a href="@($"{RecipeHref(lead)}/cook")" class="btn btn--primary" data-testid="today-cook" aria-label="@T["Today.Cook.Label", lead.Title]"><Icon Name="play" />@T["Recipe.Dock.Cook"]</a>
                     }
                     @CookedPart(lead)
