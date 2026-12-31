@@ -70,5 +70,5 @@ public sealed class PriceBook(ShoppingPriceStore prices, MarketStore markets, Pl
 
     /// <summary>What was paid and, from another currency, what that is in the household's own: "1.99 € ≈ 1.84 CHF".</summary>
     public string Both(PaidPrice price) =>
-        Purse.OwnText(price, texts.Language.Culture) is { } own ? $"{Text(price)} \u2248 {own}" : Text(price);
+        Purse.OwnText(price, texts.Language.Culture) is { } own ? $"{Text(price)} \u2248\u00a0{own}" : Text(price);
 }

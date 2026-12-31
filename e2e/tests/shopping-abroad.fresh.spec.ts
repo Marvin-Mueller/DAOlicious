@@ -102,7 +102,7 @@ test('Two currencies: the arrow across the border, a suggestion taken, and the c
   // At home the line says what it cost, and that it was about half of that abroad.
   const row = page.locator('.shop-item', { hasText: item });
   await expect(row.locator('.shop-item__price [aria-hidden=true]')).toHaveText('4.00\u00a0CHF');
-  await expect(row.locator('.shop-item__note--price')).toContainText(/2\.00\s€ ≈ 1\.\d\d\sCHF/);
+  await expect(row.locator('.shop-item__note--price')).toContainText(/2\.00\s€ ≈\s1\.\d\d\sCHF/);
   await expect(row.getByTestId('price-gap')).toContainText(/5\d\s?%/);
   await expect(page.getByTestId('shop-count')).toContainText(/4\.00\sCHF/);
   await expectNoHorizontalScroll(page);

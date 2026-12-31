@@ -195,7 +195,7 @@ public sealed class BorderPageTests : IDisposable
 
         var page = await TextOf(client, Page);
         Assert.Contains("9,00\u00a0CHF", page, StringComparison.Ordinal);
-        Assert.Contains("Edeka Demo 2,00\u00a0\u20ac \u2248 1,", page, StringComparison.Ordinal);
+        Assert.Contains("Edeka Demo 2,00\u00a0\u20ac \u2248\u00a01,", page, StringComparison.Ordinal);
 
         var settings = new Uri("/profile", UriKind.Relative);
         Assert.Contains("currency-row", await client.GetStringAsync(settings), StringComparison.Ordinal);
