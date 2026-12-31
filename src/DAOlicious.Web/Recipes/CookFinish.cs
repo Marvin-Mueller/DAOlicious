@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text.Json;
 using DAOlicious.Data;
 using DAOlicious.Domain;
@@ -154,6 +155,7 @@ public static class CookFinish
     /// have closed them meanwhile, and the rows the history sets back do not know that: the pack would stay
     /// closed while a dish uses it. Only such a pack: one that is closed for another reason (a new pack bought
     /// since, a day somebody cleared) was not opened by this cooking and stays closed.
+    /// A pack that showed this cooking's day and shows the day of a later dish now gets the earlier day back.
     /// Returns <paramref name="rows"/> as the pantry holds them now.
     /// </summary>
     /// <param name="entry">The cooking's entry, still undone.</param>
@@ -180,8 +182,18 @@ public static class CookFinish
             .Where(r => r.Store == pantry.Name && IsOpen(r.Before) == true && IsOpen(r.After) == false)
             .Select(r => r.Key)
             .ToHashSet(StringComparer.Ordinal);
-        var keys = rows.Where(r => r.Store == pantry.Name && r.After is not null && used.Contains(r.Key) && closed.Contains(r.Key)).Select(r => r.Key).ToHashSet(StringComparer.Ordinal);
-        if (keys.Count == 0 || !household.Pantry.Open(keys, dayOf(dish)))
+        var mine = rows.Where(r => r.Store == pantry.Name && r.After is not null && used.Contains(r.Key)).ToList();
+        var keys = mine.Where(r => closed.Contains(r.Key)).Select(r => r.Key).ToHashSet(StringComparer.Ordinal);
+        var day = dayOf(dish);
+        // The pack showed this cooking's day until its undo. A dish of a later day that kept it open, or opened it
+        // again meanwhile, shows its own day now, and the amounts the history moves leave that day alone: the pack
+        // would look fresher than it is.
+        var fresher = mine
+            .Where(r => OpenedOn(undone.Rows.FirstOrDefault(u => u.Store == r.Store && u.Key == r.Key)?.Before) == day
+                && OpenedOn(r.After) is { } shown && shown > day && household.Cooked.DaysOfOthers(dish, r.Key, dayOf).Contains(shown))
+            .Select(r => r.Key)
+            .ToHashSet(StringComparer.Ordinal);
+        if ((keys.Count == 0 && fresher.Count == 0) || !household.Pantry.Open(keys, day, fresher))
         {
             return rows;
         }
@@ -194,6 +206,14 @@ public static class CookFinish
         {
             return row is { ValueKind: JsonValueKind.Object } json
                 ? json.TryGetProperty("opened", out var opened) && opened.ValueKind == JsonValueKind.String
+                : null;
+        }
+
+        static DateOnly? OpenedOn(JsonElement? row)
+        {
+            return row is { ValueKind: JsonValueKind.Object } json && json.TryGetProperty("opened", out var opened) && opened.ValueKind == JsonValueKind.String
+                && DateOnly.TryParseExact(opened.GetString(), "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var day)
+                ? day
                 : null;
         }
     }

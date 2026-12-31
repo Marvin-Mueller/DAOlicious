@@ -136,6 +136,17 @@ public sealed class CookedStore(HouseholdFolder household)
         }
     }
 
+    /// <summary>The days of the other cookings that count and used this pantry row without using it up.</summary>
+    public IReadOnlySet<DateOnly> DaysOfOthers(CookedDish dish, string key, Func<CookedDish, DateOnly> dayOf)
+    {
+        ArgumentNullException.ThrowIfNull(dish);
+        ArgumentNullException.ThrowIfNull(dayOf);
+        lock (_gate)
+        {
+            return Load(dish.Stored).Where(d => d.Id != dish.Id && d.Takes.Any(t => !t.Gone && t.Before.Key == key)).Select(dayOf).ToHashSet();
+        }
+    }
+
     /// <summary>
     /// Finishes a cooking under the household's lock, so two phones at once take the pantry's
     /// amounts out only once. <paramref name="run"/> gets the cooking that is already stored.

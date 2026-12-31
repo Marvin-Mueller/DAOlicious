@@ -176,6 +176,8 @@ public static partial class Pantry
     /// A day somebody set stays, unless it is the day of this dish: the two look the same.
     /// A dish that was put back and found the pack opened by another one moved the day to its own: undone
     /// once more, it hands back the day it found.
+    /// Not covered: a row the dishes used up between them. When the earlier dish was undone and put back, the
+    /// undo of the later one brings the rest back as a closed pack although the earlier dish counts.
     /// </summary>
     /// <param name="since">What dishes finished after this one changed, in that order.</param>
     public static IReadOnlyList<PantryItem> PutBack(

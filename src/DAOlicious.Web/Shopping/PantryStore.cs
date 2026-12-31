@@ -151,11 +151,16 @@ public sealed class PantryStore(HouseholdFolder household, StapleStore? staples 
     public bool TakeOutOfFreezer(string recipeId, int portions) =>
         Change(all => Freezer.TakeOut(all, recipeId, portions));
 
-    /// <summary>Lets closed packs count as opened on <paramref name="day"/>. True when one was closed.</summary>
-    public bool Open(IReadOnlyCollection<string> keys, DateOnly day)
+    /// <summary>
+    /// Lets closed packs count as opened on <paramref name="day"/>, and the packs in <paramref name="fresher"/>
+    /// that show a later day. True when one changed.
+    /// </summary>
+    public bool Open(IReadOnlyCollection<string> keys, DateOnly day, IReadOnlyCollection<string>? fresher = null)
     {
         ArgumentNullException.ThrowIfNull(keys);
-        return Change(all => [.. all.Select(p => p.Opened is null && keys.Contains(p.Key) ? p with { Opened = day } : p)]);
+        return Change(all => [.. all.Select(p => (p.Opened is null && keys.Contains(p.Key)) || (p.Opened > day && fresher?.Contains(p.Key) == true)
+            ? p with { Opened = day }
+            : p)]);
     }
 
     /// <summary>Removes a used-up item. True when it was there.</summary>
