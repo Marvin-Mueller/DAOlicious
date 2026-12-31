@@ -2609,7 +2609,7 @@
   "Access.Removed": "Eliminado. Los dispositivos de esa persona se cerrarán en unos minutos.",
   "Access.Remove.Confirm": "Eliminar a {0}",
   "Access.Delete": "Eliminar mi cuenta",
-  "Access.Delete.Hint": "Elimina tus claves, enlaces de dispositivo y token. Los datos del hogar se quedan.",
+  "Access.Delete.Hint": "Elimina tus claves, enlaces de dispositivo y token. Tu diario sigue siendo privado y los datos del hogar se quedan.",
   "Access.Delete.Confirm": "Sí, eliminar mi cuenta definitivamente",
   "Access.Delete.Last": "Eres la última persona con acceso. Invita primero a alguien y luego podrás eliminar tu cuenta.",
   "SignIn.Deleted": "Tu cuenta se ha eliminado. Los datos del hogar se quedan.",

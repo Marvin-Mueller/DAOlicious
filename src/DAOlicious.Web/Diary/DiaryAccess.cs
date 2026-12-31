@@ -20,6 +20,16 @@ public static class DiaryAccess
     public static IReadOnlyList<PersonProfile> Visible(
         IReadOnlyList<PersonProfile> people, IReadOnlyList<Account> accounts, Account? me, IReadOnlySet<string>? kept = null)
     {
+        var mayActFor = MayActFor(people, accounts, me);
+        return me is null || kept is null ? mayActFor : [.. mayActFor.Where(p => p.Id == me.ProfileId || !kept.Contains(p.Id))];
+    }
+
+    /// <summary>
+    /// People a request may do everyday things for that are not diary data, such as picking a dish:
+    /// the account's own person first, and everyone no account is linked to, their diary kept or not.
+    /// </summary>
+    public static IReadOnlyList<PersonProfile> MayActFor(IReadOnlyList<PersonProfile> people, IReadOnlyList<Account> accounts, Account? me)
+    {
         ArgumentNullException.ThrowIfNull(people);
         ArgumentNullException.ThrowIfNull(accounts);
         if (me is null)
@@ -34,13 +44,17 @@ public static class DiaryAccess
         return
         [
             .. people.Where(p => p.Id == me.ProfileId),
-            .. people.Where(p => p.Id != me.ProfileId && !linked.Contains(p.Id) && kept?.Contains(p.Id) != true),
+            .. people.Where(p => p.Id != me.ProfileId && !linked.Contains(p.Id)),
         ];
     }
 
     /// <summary>The people this request may see.</summary>
     public static IReadOnlyList<PersonProfile> Visible(HttpContext? context, IReadOnlyList<PersonProfile> people) =>
         Visible(people, context?.RequestServices.CurrentAccounts() ?? [], SignedIn.Account(context), context?.RequestServices.CurrentKeptPeople());
+
+    /// <summary>The people this request may act for outside the diary.</summary>
+    public static IReadOnlyList<PersonProfile> MayActFor(HttpContext? context, IReadOnlyList<PersonProfile> people) =>
+        MayActFor(people, context?.RequestServices.CurrentAccounts() ?? [], SignedIn.Account(context));
 
     /// <summary>The visible person with this id, or null.</summary>
     public static PersonProfile? Find(HttpContext? context, IReadOnlyList<PersonProfile> people, string? personId) =>

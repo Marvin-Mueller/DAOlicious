@@ -48,7 +48,7 @@
                     }
                 </ul>
             }
-            @if (_kept)
+            @if (_kept && _invitations.Count == 0)
             {
                 <p class="hint">@T["Diary.Kept", Person.Name]</p>
             }

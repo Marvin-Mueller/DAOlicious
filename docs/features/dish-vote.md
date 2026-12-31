@@ -19,8 +19,9 @@ and the winner goes into the week plan. What exists today:
   party key; the week plan has a pick mode (a day's "+ Abendessen" or its "⋯", `/week/choose`, notice on the list,
   "Für heute planen" on the recipe page, `Plan.PickFor`).
 - Accounts (ADR 0015) may be linked to a person (`Account.ProfileId`). The diary already
-  decides who may act for whom (`DiaryAccess.Visible`: one's own person and the people
-  without an account of their own).
+  decides who may act for whom (`DiaryAccess`: one's own person and the people
+  without an account of their own; a diary kept private stays hidden, but its person can
+  still be picked for here).
 - There is no live connection to the browser (Blazor SSR) and no push yet (wish 30).
 
 Open questions: where a vote starts and shows, what it stores, who may vote for whom, when
@@ -55,9 +56,9 @@ it ends and how a tie is broken, all without a new tab, a second plan or a backg
    in place and clears its ballots. The verdict of each candidate is computed when shown, from stored flags and
    the party's settings (ADR 0001); a candidate that turns Red because a setting changed
    is shown struck through as "passt nicht mehr" and cannot win.
-4. **Ballots per person, with the diary's rule for who may cast them.** A ballot is one
+4. **Ballots per person, cast by them or for people without an account.** A ballot is one
    person's pick. A device may cast ballots for the people of the party that
-   `DiaryAccess.Visible` returns for it: a signed-in account votes as its own person and
+   `DiaryAccess.MayActFor` returns for it: a signed-in account votes as its own person and
    for party members who have no account of their own (a child, a partner without a
    phone); without accounts (shared site password) every party member can be picked on
    any device ("Wer wählt?" chips). A person can change their pick until the vote ends.

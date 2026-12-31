@@ -119,3 +119,9 @@ person, made on their page, gives it back; "That's me" and a matching name do no
 The diary page and the person's page say that the diary is kept. Deleting the person deletes
 their diary, as before. An older image ignores the list, so a rollback shows these diaries to
 the household again.
+
+All accounts of a household are equal (ADR 0015), so whoever makes the invitation could open it
+themselves; the rule keeps a diary from being read by accident or in passing, not from a
+determined member of the same household. An account that has a person keeps it: "That's me" is
+answered only for an account without one. The dish vote is no diary data, so people whose
+diary is kept can still be picked for there.

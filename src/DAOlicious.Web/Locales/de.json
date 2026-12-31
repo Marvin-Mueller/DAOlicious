@@ -2609,7 +2609,7 @@
   "Access.Removed": "Entfernt. Die Geräte dieser Person werden in wenigen Minuten abgemeldet.",
   "Access.Remove.Confirm": "{0} entfernen",
   "Access.Delete": "Mein Konto löschen",
-  "Access.Delete.Hint": "Löscht deine Passkeys, Geräte-Links und dein Token. Die Daten des Haushalts bleiben.",
+  "Access.Delete.Hint": "Löscht deine Passkeys, Geräte-Links und dein Token. Dein Tagebuch bleibt privat, die Daten des Haushalts bleiben.",
   "Access.Delete.Confirm": "Ja, mein Konto endgültig löschen",
   "Access.Delete.Last": "Du bist die letzte Person mit Zugang. Lade zuerst jemanden ein, dann kannst du dein Konto löschen.",
   "SignIn.Deleted": "Dein Konto ist gelöscht. Die Daten des Haushalts bleiben.",

@@ -2609,7 +2609,7 @@
   "Access.Removed": "Removed. That person's devices are signed out within a few minutes.",
   "Access.Remove.Confirm": "Remove {0}",
   "Access.Delete": "Delete my account",
-  "Access.Delete.Hint": "Deletes your passkeys, device links and token. The household's data stays.",
+  "Access.Delete.Hint": "Deletes your passkeys, device links and token. Your diary stays private, the household's data stays.",
   "Access.Delete.Confirm": "Yes, delete my account for good",
   "Access.Delete.Last": "You're the last person with access. Invite someone first, then you can delete your account.",
   "SignIn.Deleted": "Your account is deleted. The household's data stays.",

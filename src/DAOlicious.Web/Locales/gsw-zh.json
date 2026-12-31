@@ -2609,7 +2609,7 @@
   "Access.Removed": "Entfernt. D Grät vo dere Person wärded i es paar Minute abgmäldet.",
   "Access.Remove.Confirm": "{0} entferne",
   "Access.Delete": "Mis Konto lösche",
-  "Access.Delete.Hint": "Löscht dini Passkeys, Grät-Links und dis Token. D Date vom Huushalt bliibed.",
+  "Access.Delete.Hint": "Löscht dini Passkeys, Grät-Links und dis Token. Dis Tagebuech bliibt privat, d Date vom Huushalt bliibed.",
   "Access.Delete.Confirm": "Ja, mis Konto endgültig lösche",
   "Access.Delete.Last": "Du bisch di letscht Person mit Zuegang. Lad zersch öpper ii, dänn chasch dis Konto lösche.",
   "SignIn.Deleted": "Dis Konto isch glöscht. D Date vom Hushalt blibed.",
