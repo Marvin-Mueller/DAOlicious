@@ -164,6 +164,18 @@ public sealed class ImportJobSchedulerTests
     }
 
     [Fact]
+    public void EnqueueTakeStock_WhileOneRuns_QueuesAnother_ButOnlyOne()
+    {
+        var running = _jobs.EnqueueTakeStock("walk");
+        _ = _jobs.MarkRunning(running.Id);
+
+        var next = _jobs.EnqueueTakeStock("walk");
+
+        Assert.NotEqual(running.Id, next.Id);
+        Assert.Equal(next.Id, _jobs.EnqueueTakeStock("walk").Id);
+    }
+
+    [Fact]
     public void JobsAhead_CountsRunningAndEarlierQueuedJobs()
     {
         var a = _jobs.EnqueueRecipe("https://www.chefkoch.de/rezepte/1/a.html");

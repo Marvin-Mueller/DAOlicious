@@ -20,6 +20,7 @@ public class MammalMeatMatcherTests
         "truthahn", "trute", "strauss", "straussenfilet", "strauss filet", "gefluegel", "huehnchen", "haehnchenfilet", "huehnerfilet", "putenfilet", "ente", "wildente", "gans", "gaense",
         "wildtaube", "ringeltaube", "wildgans", "wildgaense", "wildtaubeneintopf", "ringeltaubeneintopf", "wildganseintopf",
         "putenspeck", "putenschinken", "gefluegelschinken", "poularde",
+        "entenfilet", "enten filet", "entenbruest", "gaensebruest", "pouletplaetzli", "trutenplaetzli", "poulet plaetzli", "truten plaetzli", "entenfett", "gaensefett",
     ];
 
     [Fact]

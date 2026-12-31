@@ -11,7 +11,7 @@ namespace DAOlicious.Web.Operations;
 /// <param name="LastRunAt">When the last search ended (or started, while it runs); null when none ran since the app started.</param>
 /// <param name="State">Its state, or null.</param>
 /// <param name="Result">What the ingest said, a text key first when it failed; null while it runs.</param>
-/// <param name="Finds">Stored finds, whoever they suit.</param>
+/// <param name="Finds">Stored finds rated in the current flags format, whoever they suit.</param>
 /// <param name="NewestFind">The day of the newest one, or null.</param>
 public sealed record DiscoverStatus(DateTimeOffset? LastRunAt, string? State, string? Result, int Finds, DateOnly? NewestFind)
 {

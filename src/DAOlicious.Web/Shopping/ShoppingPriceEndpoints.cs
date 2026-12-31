@@ -1,5 +1,6 @@
 using DAOlicious.Web.History;
 using DAOlicious.Web.Household;
+using DAOlicious.Web.Profiles;
 
 namespace DAOlicious.Web.Shopping;
 
@@ -23,7 +24,7 @@ public static class ShoppingPriceEndpoints
         _ = Receipts.ReceiptUploadEndpoints.MapReceiptUploadEndpoints(app);
 
         _ = app.MapPost(Path, (IFormCollection form, HttpContext ctx, ShoppingListStore list, MarketStore markets, ShoppingPriceStore prices,
-            Receipts.ReceiptAliasStore aliases, ShoppingProductStore products, Import.DraftStore drafts, TimeProvider time) =>
+            Receipts.ReceiptAliasStore aliases, ShoppingProductStore products, Import.DraftStore drafts, AudienceResolver audiences, TimeProvider time) =>
         {
             var names = form["name"];
             var amounts = form["price"];

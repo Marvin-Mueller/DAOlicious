@@ -5,28 +5,28 @@ using Microsoft.AspNetCore.Mvc;
 namespace DAOlicious.Web.Recipes;
 
 /// <summary>
-/// Recordings of someone telling a recipe (docs/features/family-voices.md) as plain form posts.
+/// The person a recipe comes from and the recording of them telling it (docs/features/family-voices.md) as plain form posts.
 /// The recipe page comes back with <see cref="Param"/>: <see cref="Saved"/>, or a problem code
 /// it explains next to the recordings.
 /// </summary>
 public static class RecipeVoiceEndpoints
 {
-    /// <summary>Adds a recording.</summary>
+    /// <summary>Adds a person, a recording or both.</summary>
     public const string AddPath = "/recipes/voice";
 
-    /// <summary>Changes who tells it and their photo.</summary>
+    /// <summary>Changes the name and the photo.</summary>
     public const string ChangePath = "/recipes/voice/change";
 
-    /// <summary>Deletes a recording for good.</summary>
+    /// <summary>Deletes the recording named by the field <c>file</c> for good; without it, the person.</summary>
     public const string DeletePath = "/recipes/voice/delete";
 
     /// <summary>Query key on the recipe page after a post.</summary>
     public const string Param = "voice";
 
-    /// <summary>Value of <see cref="Param"/> once a recording is stored: the device drops its own copy.</summary>
+    /// <summary>Value of <see cref="Param"/> once the entry is stored: the device drops its own copy.</summary>
     public const string Saved = "saved";
 
-    /// <summary>The recording is stored, but its photo was not.</summary>
+    /// <summary>The entry is stored, but its photo was not.</summary>
     public const string SavedWithoutPhoto = "foto";
 
     /// <summary>The new photo of a recording that was there already was not stored.</summary>
@@ -54,17 +54,19 @@ public static class RecipeVoiceEndpoints
         _ = app.MapPost(ChangePath, (IFormCollection form, RecipeExtrasStore extras, RecipeVoiceStore voices) =>
         {
             var id = form["recipeId"].ToString();
-            var file = form["file"].ToString();
-            if (extras.Get(id).Voices?.FirstOrDefault(v => v.File == file) is not { } voice)
+            var key = form["key"].ToString();
+            if (extras.Get(id).Voices?.Any(v => v.Key == key) != true)
             {
                 return Back(id, null);
             }
 
             var (refused, photo) = SavePhoto(form, voices);
-            extras.ChangeVoice(id, file, v => v with { By = VoiceRecording.CleanName(form["by"]), Photo = photo ?? v.Photo });
+            // Without a recording the name is all there is: an emptied field keeps it.
+            var old = extras.ChangeVoice(id, key, v => v with { By = VoiceRecording.CleanName(form["by"]) ?? (v.File is null ? v.By : null), Photo = photo ?? v.Photo });
             if (photo is not null)
             {
-                voices.DeletePhoto(voice.Photo);
+                // Removed while the photo was on its way: the new one belongs to nobody.
+                voices.DeletePhoto(old is null ? photo : old.Photo);
             }
 
             return Back(id, refused ? PhotoNotChanged : null);
@@ -73,9 +75,12 @@ public static class RecipeVoiceEndpoints
         _ = app.MapPost(DeletePath, (IFormCollection form, RecipeExtrasStore extras, RecipeVoiceStore voices) =>
         {
             var id = form["recipeId"].ToString();
-            if (extras.RemoveVoice(id, form["file"].ToString()) is { } removed)
+            var key = form["key"].ToString();
+            // The page names the recording it showed: an older page never removes the person instead.
+            var file = form["file"].ToString();
+            if (extras.RemoveVoice(id, key, file.Length > 0 ? file : null) is { } gone)
             {
-                voices.Delete(removed);
+                voices.Delete(gone);
             }
 
             return Back(id, null);
@@ -98,26 +103,44 @@ public static class RecipeVoiceEndpoints
 
     private static string Add(string id, IFormCollection form, RecipeExtrasStore extras, RecipeVoiceStore voices, DateOnly today)
     {
-        if (form.Files.GetFile("audio") is not { Length: > 0 } audio)
+        var audio = form.Files.GetFile("audio");
+        var isTold = audio is { Length: > 0 };
+        var by = VoiceRecording.CleanName(form["by"]);
+        if (!isTold && by is null)
         {
             return "leer";
         }
 
-        if ((extras.Get(id).Voices?.Count ?? 0) >= RecipeVoiceStore.MaxPerRecipe)
+        // Before the audio is written; storing the entry looks again.
+        var all = extras.Get(id).Voices ?? [];
+        if (all.Count >= RecipeVoiceStore.MaxPerRecipe
+            && VoiceRecording.EntryFor(all, new VoiceRecording(isTold ? "" : null, today, by)) is null)
         {
             return "voll";
         }
 
-        using var content = audio.OpenReadStream();
-        var (result, name) = voices.Save(content, audio.Length);
-        if (name is null)
+        string? file = null;
+        if (isTold)
         {
-            return StepPhotoEndpoints.Problem(result) ?? "typ";
+            using var content = audio!.OpenReadStream();
+            (var result, file) = voices.Save(content, audio.Length);
+            if (file is null)
+            {
+                return StepPhotoEndpoints.Problem(result) ?? "typ";
+            }
         }
 
         // A photo that does not work never costs the recording: it can be added again.
         var (refused, photo) = SavePhoto(form, voices);
-        extras.AddVoice(id, new VoiceRecording(name, today, VoiceRecording.CleanName(form["by"]), photo));
+        var added = new VoiceRecording(file, today, by, photo, file is null ? $"{Guid.NewGuid():N}" : null);
+        var (stored, oldPhoto) = extras.AddVoice(id, added);
+        if (!stored)
+        {
+            voices.Delete(added);
+            return "voll";
+        }
+
+        voices.DeletePhoto(oldPhoto);
         return refused ? SavedWithoutPhoto : Saved;
     }
 

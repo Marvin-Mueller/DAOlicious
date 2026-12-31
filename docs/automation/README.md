@@ -1,13 +1,14 @@
 # Automatic development
 
-DAOlicious is developed further by Claude agents in the cloud, without the maintainer having to
-step in (approved on 2026-12-06). All agents run as scheduled Claude Code cloud sessions;
-CI and deploy run on GitHub Actions and Fly.io. Three roles, each its own session:
-the **idea agent** ([idea-finder.md](idea-finder.md), every 3 h) scores ideas into the
-backlog [ideas.md](ideas.md); **developer runs** ([developer.md](developer.md), hourly
-and fired by each other) build the top free entry as a PR on `auto/<slug>`; **review
-runs** ([reviewer.md](reviewer.md), fired right away, hourly as safety net) review and
-merge, which deploys. The long version: [background.md](background.md).
+DAOlicious is developed further by Claude agents in the cloud, without the maintainer having
+to step in (approved on 2026-12-06). All agents run as scheduled Claude Code cloud sessions;
+CI and deploy run on GitHub Actions and Fly.io. Three roles, each its own session: the
+**idea agent** ([idea-finder.md](idea-finder.md), every 3 h) scores ideas into the backlog
+[ideas.md](ideas.md) and offers the maintainer big ideas once a week; **developer runs**
+([developer.md](developer.md), hourly and fired by each other) build the top free entry as a
+PR on `auto/<slug>`; **review runs** ([reviewer.md](reviewer.md), fired right away, hourly
+as safety net) review and merge, which deploys. The long version:
+[background.md](background.md).
 
 ## Start of every run (keeps empty runs cheap)
 
@@ -157,6 +158,6 @@ only act on work from the trusted circle:
   but no run starts a backlog entry or a feedback issue, fans out or fires the idea agent
   (`run-budget.sh` prints `finish_only=yes new_work=no`). Once no auto PR is open any more,
   replace it with `.automation-paused` in one commit, so deleting the pause later resumes
-  normal work.
+  normal work. If the file itself names an end, do not pause: it is deleted at that end.
 - **Pause one PR:** set the label `auto:needs-human`.
 - The scheduled tasks themselves can be paused or deleted in Claude under *Scheduled tasks*.

@@ -166,8 +166,15 @@ public sealed class DiscoverNightlyTests : IDisposable
     public void TheProcess_GetsTheDayAsIsoDate()
     {
         Assert.Equal(
-            ["-m", "daolicious_ingest.discover", "--db", "x.db", "--day", "2026-12-04"],
-            PythonRecipeImporter.BuildDiscoverArgumentList("x.db", new DateOnly(2026, 12, 4)));
+            ["-m", "daolicious_ingest.discover", "--db", "x.db", "--day", "2026-12-04", "--also", "Migusto"],
+            PythonRecipeImporter.BuildDiscoverArgumentList("x.db", new DateOnly(2026, 12, 4), ["Migusto"]));
+    }
+
+    [Fact]
+    public void ALongFailure_KeepsItsEnd_WhereTheReasonStands()
+    {
+        Assert.Equal("…reason", PythonRecipeImporter.End("a warning\nthe reason", 6));
+        Assert.Equal("short", PythonRecipeImporter.End("short", 6));
     }
 
     private DiscoverNightly Create(int recipes = 1)

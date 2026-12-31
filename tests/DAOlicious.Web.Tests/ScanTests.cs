@@ -114,7 +114,12 @@ public sealed partial class ScanTests : IDisposable
     [InlineData("Zutaten\n1 Karotte\nSalz", ScanEndpoints.Words.Text)]
     [InlineData("Milch\nEier\n500 g Mehl", ScanEndpoints.Words.ShoppingList)]
     [InlineData("Einkaufsliste:\n- [ ] Milch\n- [ ] Eier", ScanEndpoints.Words.ShoppingList)]
-    [InlineData("Einkaufsliste:\nMilch", ScanEndpoints.Words.Text)]
+    [InlineData("Einkaufsliste:\nMilch", ScanEndpoints.Words.ShoppingList)]
+    [InlineData("- [x] Brot\n- [ ] Milch", ScanEndpoints.Words.ShoppingList)]
+    [InlineData("- [x] Brot\n- [x] Milch", ScanEndpoints.Words.Text)]
+    [InlineData("Milch\nEier 6 Stk.", ScanEndpoints.Words.ShoppingList)]
+    [InlineData("Suppe\nMilch", ScanEndpoints.Words.ShoppingList)]
+    [InlineData("Suppe\nKochen.", ScanEndpoints.Words.Text)]
     public void Words_AreToldApartWithoutAModel(string text, object kind) => Assert.Equal(kind, ScanEndpoints.Sort(text));
 
     [Fact]
@@ -129,8 +134,26 @@ public sealed partial class ScanTests : IDisposable
         Assert.StartsWith("/import/status/", await SendTextAsync("Suppe\n1 Karotte\nAlles weich kochen."), StringComparison.Ordinal);
     }
 
-    private async Task<HttpResponseMessage> AddWordsAsync(string words) =>
-        await _client.PostFormAsync("/import", "/import", [new("_handler", "import-form"), new("text", words)]);
+    private async Task<HttpResponseMessage> AddWordsAsync(string words, string? post = null) =>
+        await _client.PostFormAsync("/import", "/import", [new("_handler", "import-form"), new("text", words), new("url", post ?? "")]);
+
+    [Fact]
+    public async Task AddPage_ALinkPastedInsteadOfACaption_IsAdded()
+    {
+        _ = await AddWordsAsync("Lieber das: https://example.com/rezept", "https://www.tiktok.com/v/1");
+        var job = Assert.Single(Jobs.Recent(5));
+        Assert.Equal(ImportJobKind.Recipe, job.Kind);
+        Assert.Equal("https://example.com/rezept", job.Url);
+    }
+
+    [Fact]
+    public async Task AddPage_ACaptionThatNamesALink_StaysThePosts()
+    {
+        _ = await AddWordsAsync("Hirse-Pfanne: 150 g Hirse, 2 Pastinaken, etwas Öl. Garen und mischen. Mehr auf https://example.com/ich", "https://www.tiktok.com/v/1");
+        var job = Assert.Single(Jobs.Recent(5));
+        Assert.Equal(ImportJobKind.ExtractDraft, job.Kind);
+        Assert.Equal("https://www.tiktok.com/v/1", Drafts.LinkOf(job.DraftId!));
+    }
 
     [Theory]
     [InlineData("https://example.com/rezept")]
@@ -425,9 +448,15 @@ public sealed partial class ScanTests : IDisposable
     public async Task PackageWithoutItsList_AsksForBarcodeOrList()
     {
         Reads("package", "label.json", """{"name":"Linsensuppe","ingredients":"","traces":[]}""");
-        var page = await PageAsync(await ScannedAsync());
+        var id = await ScannedAsync();
+        var page = await PageAsync(id);
+        var label = Drafts.ScanTargetOf(id)!.DraftId;
+        var typing = $"/shopping?scan={Drafts.LabelBarcodeOf(label)}&label={label}";
 
-        Assert.Contains("Strichcode oder die Zutatenliste", page, StringComparison.Ordinal);
+        Assert.Contains("Strichcode oder die deutsche Zutatenliste", page, StringComparison.Ordinal);
+        Assert.Contains($"href=\"{typing}\"", page, StringComparison.Ordinal);
+        var sheet = WebUtility.HtmlDecode(await _client.GetStringAsync(new Uri(typing, UriKind.Relative)));
+        Assert.Contains("id=\"label-list\"", sheet, StringComparison.Ordinal);
         Assert.DoesNotContain("Das konnte ich nicht lesen", page, StringComparison.Ordinal);
     }
 

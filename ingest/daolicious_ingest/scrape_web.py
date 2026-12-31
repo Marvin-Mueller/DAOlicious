@@ -204,7 +204,7 @@ def fetch_bytes(
     URL rules, public-address check before the request and on every redirect,
     and a size cap. *compressed* asks for a gzip answer (a sitemap is a sixth of its size
     then); the cap counts the unpacked bytes. Returns the body and its charset. Raises
-    ``ValueError`` (``UnsafeUrlError``/``RecipeNotFoundError``) or ``OSError``.
+    ``UnsafeUrlError`` (a ``ValueError``), ``RecipeNotFoundError`` (over the cap) or ``OSError``.
     """
     validate_recipe_url(url)
     ensure_public_host(url)

@@ -39,8 +39,10 @@ public sealed class ShoppingSync(
     /// Line key and the market it was moved to (null or empty: anywhere, 48b2). The caller keeps
     /// only the household's favourite markets; devices that never moved a line send none.
     /// </param>
+    /// <param name="ago">How long ago a line was ticked off, where the device says so.</param>
     public void Apply(IReadOnlyCollection<(string Key, bool Done)> done, IReadOnlyCollection<OfflineOwnLine> own, string? addedBy,
-        IReadOnlyCollection<OfflineStaple>? staple = null, IReadOnlyCollection<(string Key, string? MarketId)>? markets = null)
+        IReadOnlyCollection<OfflineStaple>? staple = null, IReadOnlyCollection<(string Key, string? MarketId)>? markets = null,
+        IReadOnlyDictionary<string, TimeSpan>? ago = null)
     {
         ArgumentNullException.ThrowIfNull(done);
         ArgumentNullException.ThrowIfNull(own);
@@ -63,7 +65,7 @@ public sealed class ShoppingSync(
             }
         }
 
-        list.SetDone(done);
+        list.SetDone(done, ago);
         if (markets is { Count: > 0 })
         {
             _ = list.SetLineMarkets(markets);

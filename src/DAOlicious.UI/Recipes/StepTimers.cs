@@ -165,7 +165,7 @@ public static partial class StepTimers
     [GeneratedRegex(
         @"(?<![\p{L}\d/])(?<n>" + AmountPattern + @")(?:\s*(?:-|–|bis|to|a|o|oder|or)\s*(?:" + AmountPattern + @"))?\s*(?<u>" + UnitPattern + @")(?![\p{L}])"
         + @"(?:\s*(?:und|and|y)?\s*(?<n2>\d+)\s*(?<u2>minuten?|minutes?|minutos?|mins?\.?)(?![\p{L}]))?",
-        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, 200)]
+        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, RegexLimits.MatchMs)]
     private static partial Regex Duration();
 }
 

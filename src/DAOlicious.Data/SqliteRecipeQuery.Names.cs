@@ -8,6 +8,7 @@ public sealed partial class SqliteRecipeQuery
     private (string Key, int Max, IReadOnlyList<string> Names)? _names;
     private (string Key, Dictionary<string, string> Map)? _departments;
     private (string Key, Dictionary<string, string> Map)? _icons;
+    private Snapshot<IReadOnlyDictionary<string, IReadOnlyList<string>>>? _translated;
 
     /// <inheritdoc />
     public IReadOnlyList<string> IngredientNames(int max = 800)
@@ -100,7 +101,11 @@ public sealed partial class SqliteRecipeQuery
     }
 
     /// <inheritdoc/>
-    public IReadOnlyDictionary<string, IReadOnlyList<string>> TranslatedIngredients()
+    public IReadOnlyDictionary<string, IReadOnlyList<string>> TranslatedIngredients() =>
+        // By the file, not by Stamp: a translation is stored later than its recipe.
+        WhileUnchanged(ref _translated, ReadTranslatedIngredients);
+
+    private Dictionary<string, IReadOnlyList<string>> ReadTranslatedIngredients()
     {
         using var conn = OpenConnection();
         var lines = RecipeTranslations.ReadLines(conn);

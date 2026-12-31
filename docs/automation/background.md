@@ -39,6 +39,8 @@ review slots any more. Three roles, each as its own cloud session:
   [ideas.md](ideas.md) with a visible score, in two tracks: about 70 % core (detection,
   intolerances, substitutes, accuracy, quality) and 30 % breadth (Maintainer wishes in their
   order, then the rest), swapped while "Wishes first" applies; developer.md 4a picks the due track.
+  Once a week it also offers the maintainer three to five big, direction-setting ideas outside the
+  score; only what they pick enters the backlog.
 - **Developer** ([developer.md](developer.md)): almost without pause. A run starts hourly as a
   safety net; in between runs fire their successors themselves (developer.md section 8:
   one more run in parallel right after reserving a feature, one successor when a run stops
@@ -72,7 +74,8 @@ review slots any more. Three roles, each as its own cloud session:
   thread handed over on a `claude/…` branch are adopted onto `auto/adopt-…` after 30
   minutes without movement (developer.md section 2), because agents may only push to
   `auto/…`. Those on guardrail-protected paths cannot be adopted: they stay with their
-  thread, and the watchdog posts the stuck alert for them. Threads that hand over a PR stay
+  thread, and the watchdog posts the stuck alert for them. Threads that hand over a PR start
+  its review themselves, like a developer run (`CLAUDE.md`, "Handing a pull request over"), and stay
   on it until it is merged. A hand-over needs both labels `auto` and `auto:review-requested`; the reviewer adds a missing `auto` itself.
 - **Nothing gets stuck:** in every run the reviewer goes through all open PRs (PR hygiene,
   [reviewer.md](reviewer.md), section 2a), but only PRs from the trusted circle (see "Whom

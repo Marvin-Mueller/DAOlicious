@@ -15,7 +15,7 @@
                 @if (Reading.Enabled)
                 {
                     <button type="button" class="scan-view__shutter" data-scan-shutter aria-label="@T["Recognise.Shutter"]"
-                            data-page-script="@Assets["js/pages/auto-shutter.js"]"></button>
+                            data-page-script="@Assets["js/pages/auto-shutter.js"]"><Icon Name="check" /></button>
                 }
                 @if (!Recipe)
                 {
@@ -36,7 +36,6 @@
                     }
                 </ul>
             }
-            <p class="hint" data-scan-nocam hidden>@T["Recognise.NoCamera"]</p>
         }
         <p class="hint" data-scan-offline hidden>@T["Recognise.Offline"]</p>
 
@@ -61,10 +60,12 @@
                     <noscript><button type="submit" class="btn btn--quiet">@T["Draft.Read"]</button></noscript>
                 </form>
             }
-            <button type="button" class="btn scan-any__type" data-scan-type aria-label="@T["Recognise.Type"]"><Icon Name="pencil" /></button>
+            <button type="button" class="btn scan-any__more" data-scan-type aria-label="@T["Recognise.More"]"><Icon Name="pencil" /></button>
             <OwnRecipeButton />
         </div>
         <p class="hint" role="status" data-page-script="@Assets["js/pages/clipboard.js"]" data-scan-nothing data-text="@T["Recognise.Nothing"]"></p>
+        @* Out of sight until the keyboard reaches it or the camera has found nothing for a while. *@
+        <button type="button" class="btn btn--quiet scan-any__type" data-scan-type><Icon Name="barcode" />@T["Recognise.Type"]</button>
         @Words
     </div>
 

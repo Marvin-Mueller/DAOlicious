@@ -30,7 +30,9 @@
     }
     <ScanEntry Kinds="Kinds" After="@After" Added="@Added" Full="@(ProblemText is null)">
         <Words>
-            <form method="post" action="@ScanEndpoints.Path" enctype="multipart/form-data" data-enhance class="scan-form" data-scan-form>
+            @* Like the field on /import: with JavaScript it shows only when it is needed. *@
+            <form method="post" action="@ScanEndpoints.Path" enctype="multipart/form-data" data-enhance data-scan-form
+                  class="scan-form import-words scan-any__words @(ProblemText is null ? null : "is-open")">
                 <AntiforgeryToken />
                 <label for="scan-text" class="scan-form__label">@T["Recognise.Text"]</label>
                 <div class="scan-form__row">
@@ -66,10 +68,11 @@ else
         <ScanReading ScanId="@ScanId" Kind="@(_target is null ? null : NameOf(_target.Kind))" IconName="@(_target is null ? null : IconOf(_target.Kind))"
                      Found="@Drafts.FoundSoFar(_target?.DraftId)" />
     }
-    else if (_needsList && !Choosing)
+    else if (_unread is not null && !Choosing)
     {
         <p>@T["Recognise.Package.Text"]</p>
         <a href="@ScanEndpoints.Path" class="btn btn--primary btn--block"><Icon Name="camera" />@T["Recognise.Again"]</a>
+        <a href="@ProductLabelEndpoints.CheckHref(_unread.Barcode, _target!.DraftId)" class="btn btn--quiet btn--block">@T["Recognise.Type"]</a>
     }
     else if (_failed)
     {
@@ -141,8 +144,8 @@ else
     private bool _kept;
     private bool _waiting;
     private bool _failed;
-    // The package was photographed, but not its list: nothing can be said about it yet.
-    private bool _needsList;
+    // The package was photographed, but without a list the reader can use: missing, or not in German.
+    private ProductLabel? _unread;
     private ScanResult? _found;
     private ScanTarget? _target;
 
@@ -229,8 +232,8 @@ else
             return;
         }
 
-        _needsList = _target is { Kind: ScanKind.Package } && Drafts.LabelOf(_target.DraftId) is not null;
+        _unread = _target is { Kind: ScanKind.Package } ? Drafts.LabelOf(_target.DraftId) : null;
         // Read without a result, not recognised, or lost with a restart: the photo is still there.
-        _failed = !_waiting && !_needsList && (_target is not null || _found is null);
+        _failed = !_waiting && _unread is null && (_target is not null || _found is null);
     }
 }

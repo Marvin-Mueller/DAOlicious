@@ -71,7 +71,13 @@ public sealed partial class DraftStore
             return;
         }
 
-        var cooked = replaced with { Missing = comeback.Replaces?.Missing, Note = comeback.Replaces?.Note };
+        // Keeps the number of the version the answer was about: the dish compares it when it counts.
+        var cooked = replaced with
+        {
+            Number = comeback.Replaces?.Number ?? 0,
+            Missing = comeback.Replaces?.Missing,
+            Note = comeback.Replaces?.Note,
+        };
         if (shared is not null)
         {
             WriteComeback(id, new ComebackDraft(comeback.Dish, Continues: shared.Next(cooked)));
@@ -91,6 +97,31 @@ public sealed partial class DraftStore
         var path = IsValidId(id) ? DraftFileOf(id) : null;
         return path is not null && File.Exists(path) ? Lines(JsonNode.Parse(File.ReadAllText(path))?["changes"]) : [];
     }
+
+    /// <summary>
+    /// Keeps the form sent from an old page of a draft that is saved already, so its text is still
+    /// there when the person comes back from the recipe.
+    /// </summary>
+    public void KeepUnsaved<TForm>(string id, TForm form) where TForm : RecipeFormInput =>
+        File.WriteAllText(UnsavedFileOf(id), JsonSerializer.Serialize(form, BookJson));
+
+    /// <summary>The form kept by <see cref="KeepUnsaved"/>; null when there is none (or the file is unreadable).</summary>
+    public TForm? Unsaved<TForm>(string id) where TForm : RecipeFormInput
+    {
+        try
+        {
+            return File.Exists(UnsavedFileOf(id)) ? JsonSerializer.Deserialize<TForm>(File.ReadAllText(UnsavedFileOf(id)), BookJson) : null;
+        }
+        catch (JsonException)
+        {
+            return null;
+        }
+    }
+
+    /// <summary>Drops the form kept by <see cref="KeepUnsaved"/>.</summary>
+    public void DropUnsaved(string id) => File.Delete(UnsavedFileOf(id));
+
+    private string UnsavedFileOf(string id) => Path.Combine(FolderOf(id), "unsaved.json");
 
     private void WriteComeback(string id, ComebackDraft comeback) =>
         File.WriteAllText(Path.Combine(FolderOf(id), ComebackFile), JsonSerializer.Serialize(comeback, BookJson));

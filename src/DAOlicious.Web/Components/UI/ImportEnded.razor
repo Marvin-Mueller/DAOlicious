@@ -53,6 +53,10 @@
         if (HttpContext is { Response.HasStarted: false } context && !Operations.UsageCounting.IsPrefetch(context.Request))
         {
             _ended = ImportActivity.TakeEnded(Jobs, context);
+            if (_ended is not null)
+            {
+                context.Response.Headers[Accounts.OneTimeSecret.OnceHeader] = "1"; // a stored page would say it again
+            }
         }
     }
 }

@@ -12,7 +12,8 @@ still missing and drafts the next version from that, until it tastes like it use
 
 - **Start:** in the recipe list, when a searched dish finds nothing that suits (no other filter
   set), and on a recipe that does not suit, above the alternatives (`ComebackOffer`), unless it is
-  a version of a missed dish itself: that one has "Next version". Only with a
+  a version of a missed dish itself: that one has "Next version". Also by name on the
+  pages of the round button (`/scan`, `/import`), folded below the ways in (`ComebackAdd`). Only with a
   Claude key and for a party that avoids something.
 - **Check:** the ordinary draft page, with a short list of what stands in for what or what is
   new. Saving rates the draft like any recipe.
@@ -41,7 +42,11 @@ still missing and drafts the next version from that, until it tastes like it use
    draft is saved, so an unsaved next version stays in the list of open drafts, and the replaced
    text is the one that stands at that moment. If the recipe was deleted meanwhile, the draft
    becomes a new one. A draft counts once: when it is saved or being saved, its page leads to
-   the recipe or to the running job, so an old page cannot bring back an old text.
+   the recipe or to the running job, so an old page cannot bring back an old text. Other text
+   sent from such a page stays there (`unsaved.json`), with a line that it is not in the recipe;
+   when the running save fails, the draft opens with it.
+   What was missing carries the number of the version it was said about: when another draft
+   made a newer version meanwhile, that one does not inherit it.
 6. **A recipe another household has too keeps its text.** Its row is stored once (ADR 0036) and the
    ingest refuses to replace it, so the next version becomes a recipe of its own that carries the
    earlier versions on. The section says so before anybody asks for one.

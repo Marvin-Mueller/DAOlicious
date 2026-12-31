@@ -40,6 +40,42 @@ test('Add recipe: a page without a recipe says so and cannot be added', async ({
   await expect(page.locator(preview).getByRole('button', { name: 'Hinzufügen' })).toBeHidden();
 });
 
+test('Add recipe: without a connection the button can be tapped again', async ({ page, context }) => {
+  await withClipboard(page, link);
+  await withLinkPreview(page, { title: 'Kürbissuppe' });
+  await page.goto('/import');
+  await page.getByRole('button', { name: 'Einfügen', exact: true }).click();
+  const add = page.locator(preview).getByRole('button', { name: 'Hinzufügen' });
+  await context.setOffline(true);
+  await add.click();
+  await expect(page.locator('.notice--client')).toBeVisible();
+  await expect(add).not.toHaveAttribute('aria-busy', 'true');
+  // Tapped again, it is sent again.
+  await page.evaluate(() => {
+    document.addEventListener('submit', () => { document.body.dataset.sent = 'again'; }, { capture: true, once: true });
+  });
+  await add.click();
+  await expect(page.locator('body')).toHaveAttribute('data-sent', 'again');
+  await context.setOffline(false);
+});
+
+test('Add recipe: an import lost in a restart closes no ring as if it was added', async ({ page }) => {
+  await page.route('**/shopping', async route => {
+    const answer = await route.fetch();
+    await route.fulfill({ response: answer, body: (await answer.text()).replace('class="scan-btn"', 'class="scan-btn" data-import="adding"') });
+  });
+  await page.goto('/shopping');
+  await page.evaluate(() => {
+    const button = document.querySelector('.scan-btn[data-import="adding"]') as HTMLElement;
+    new MutationObserver(() => {
+      if (button.classList.contains('scan-btn--done')) document.body.dataset.closed = 'yes';
+    }).observe(button, { attributes: true });
+  });
+  // The next question answers with the plain button and no message.
+  await expect(page.locator('.scan-btn')).not.toHaveAttribute('data-import', 'adding', { timeout: 10_000 });
+  await expect(page.locator('body')).not.toHaveAttribute('data-closed', 'yes');
+});
+
 test('Add recipe: where the browser allows it, a copied recipe shows without a tap', async ({ page }) => {
   await withClipboard(page, link, true);
   await withLinkPreview(page, { title: 'Kürbissuppe' });

@@ -8,15 +8,16 @@
      data-page-script="@Assets["js/pages/scan-keep.js"]" hidden>
     <form data-keep-token action="@ProductEndpoints.Path" method="post" data-enhance hidden><AntiforgeryToken /></form>
     <div class="scan-keep__stock" data-keep-stock hidden>
-        @* The stills of the walk: a cloud while one waits for a connection, a tick once it was read. *@
-        <ol class="scan-film" data-keep-film data-page-script="@Assets["js/pages/scan-film.js"]" aria-hidden="true">
+        @* The stills of the walk: a cloud while one waits for a connection, a tick once it was read, a
+           cross when the limit was reached before it. The shutter shows that the camera goes on by itself. *@
+        <ol class="scan-film" data-keep-film data-check="@T["Keep.Check"]" data-page-script="@Assets["js/pages/scan-film.js"]" aria-hidden="true">
             <li class="scan-film__next" data-film-next><Icon Name="chevron-right" /></li>
         </ol>
-        <a class="btn btn--primary scan-keep__check" data-keep-check aria-label="@T["Keep.Check"]"><Icon Name="check" /><strong data-keep-count>0</strong></a>
+        <a class="btn btn--primary scan-keep__check" data-keep-check><Icon Name="check" />@T["Keep.Check"] <strong data-keep-count>0</strong></a>
         <ul class="scan-keep__foods" data-keep-names aria-label="@T["Keep.Foods"]"></ul>
         <p class="visually-hidden" role="status" data-keep-tip data-walk="@T["Keep.Walk"]" data-full="@T["Keep.Full"]" data-offline="@T["Keep.Offline"]" data-sending="@T["Keep.Sending"]">@T["Keep.Walk"]</p>
         <template data-film-frame>
-            <li class="scan-film__frame"><img alt="" hidden /><Icon Name="barcode" /><span class="scan-film__state"><Icon Name="cloud-off" /><Icon Name="check" /></span></li>
+            <li class="scan-film__frame"><img alt="" hidden /><Icon Name="barcode" /><span class="scan-film__state"><Icon Name="cloud-off" /><Icon Name="check" /><Icon Name="x" /></span></li>
         </template>
     </div>
     <div class="scan-keep__now" data-keep-now aria-live="polite" hidden></div>

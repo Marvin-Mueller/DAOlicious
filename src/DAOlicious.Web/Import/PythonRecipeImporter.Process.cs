@@ -147,7 +147,7 @@ public sealed partial class PythonRecipeImporter
         }
 
         var detail = string.IsNullOrWhiteSpace(stderr) ? stdout : stderr;
-        return ImportOutcome.Failed(new TextRef("Import.Error.Process", exitCode, Truncate(detail, 500)));
+        return ImportOutcome.Failed(new TextRef("Import.Error.Process", exitCode, End(detail.Trim(), 500)));
     }
 
     /// <summary>
@@ -170,8 +170,9 @@ public sealed partial class PythonRecipeImporter
         return all.ToString();
     }
 
-    private static string Truncate(string s, int maxLength) =>
-        s.Length <= maxLength ? s : $"{s[..maxLength]}…";
+    /// <summary>The end of a long text: Python names the reason last, below the stack trace and the warnings.</summary>
+    internal static string End(string s, int maxLength) =>
+        s.Length <= maxLength ? s : $"…{s[^maxLength..]}";
 
     /// <summary>
     /// Runs a background job (the re-rating after start) below the web app's priority, so a

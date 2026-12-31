@@ -53,7 +53,7 @@ public static class PantryCookedEndpoints
     }
 
     /// <summary>
-    /// Names of the staples the cooked recipe used that have an open restock line now, for the notice after saving: "Hafercreme steht wieder auf der Liste."
+    /// Names of the staples and regularly bought items the cooked recipe used that have an open restock line now, for the notice after saving: "Hafercreme steht wieder auf der Liste."
     /// </summary>
     public static IReadOnlyList<string> Restocked(IReadOnlyList<ShoppingEntry> cooked, IReadOnlyList<Staple> staples, IReadOnlyList<ShoppingEntry> list)
     {

@@ -127,6 +127,7 @@ public sealed partial class ShoppingEndpointsTests : IDisposable
     private readonly FakeRecipeQuery _query = new();
     private readonly ProfileStore _people;
     private readonly ShoppingListStore _list;
+    private readonly BuyingHabitStore _habits;
     private readonly ShopFactory _factory;
     private readonly HttpClient _client;
     private readonly PersonProfile _robin;
@@ -136,7 +137,8 @@ public sealed partial class ShoppingEndpointsTests : IDisposable
         _people = new ProfileStore(Path.Combine(_dir, "profiles.json"));
         _ = _people.Save(ProfileStore.DefaultId, "Luca", IntoleranceSettings.Default);
         _robin = _people.Save(null, "Robin", new IntoleranceSettings(false, true, true));
-        _list = new ShoppingListStore(Path.Combine(_dir, "shopping-list.json"));
+        _habits = new BuyingHabitStore(new HouseholdFolder(_dir), ago => DateOnly.FromDateTime(DateTime.UtcNow - ago));
+        _list = new ShoppingListStore(Path.Combine(_dir, "shopping-list.json")) { Habits = _habits };
         _query.Setup("gratin", new RecipeDetail(
             "gratin", "Kartoffelgratin", "manual", Verdict.Yellow, false,
             [new("200 ml Sahne", "sahne", 200, "ml", "Supporting"), new("800 g Kartoffeln", "kartoffel", 800, "g", "Defining")],

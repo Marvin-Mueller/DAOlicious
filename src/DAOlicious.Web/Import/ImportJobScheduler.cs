@@ -11,8 +11,6 @@ public sealed partial class ImportJobScheduler : IImportJobScheduler
     /// <summary>How long finished jobs stay visible on their status page.</summary>
     public static readonly TimeSpan FinishedJobRetention = TimeSpan.FromHours(2);
 
-    private const int MaxForeseen = 10;
-
     private readonly Lock _gate = new();
     private readonly Dictionary<Guid, ImportJob> _jobs = [];
     private readonly Dictionary<Guid, TaskCompletionSource<ImportJob>> _completions = [];
@@ -23,8 +21,6 @@ public sealed partial class ImportJobScheduler : IImportJobScheduler
     private readonly Channel<bool> _turn = Channel.CreateBounded<bool>(1);
     /// <summary>Stops the running job that gives way (<see cref="RunGivingWayAsync"/>); null = none does.</summary>
     private CancellationTokenSource? _givesWay;
-    /// <summary>What looks at links showed lately, oldest first; each holds a small picture.</summary>
-    private readonly List<(string Url, ImportSketch Sketch)> _foreseen = [];
     private readonly TimeProvider _time;
     private readonly Func<string?> _household;
     private readonly Func<PushTarget?> _device;
@@ -62,25 +58,6 @@ public sealed partial class ImportJobScheduler : IImportJobScheduler
         _ = Update(job.Id, j => j.InBackground ? j : j with { InBackground = true, PushTo = target?.SubscriptionId, PushOrigin = target?.Origin });
         return job.Id;
     }
-
-    /// <inheritdoc />
-    public void Foresee(string url, ImportSketch sketch)
-    {
-        ArgumentException.ThrowIfNullOrWhiteSpace(url);
-        ArgumentNullException.ThrowIfNull(sketch);
-        lock (_gate)
-        {
-            _ = _foreseen.RemoveAll(f => f.Url == url.Trim());
-            _foreseen.Add((url.Trim(), sketch));
-            if (_foreseen.Count > MaxForeseen)
-            {
-                _foreseen.RemoveAt(0);
-            }
-        }
-    }
-
-    /// <inheritdoc />
-    public void Sketch(Guid id, ImportSketch sketch) => _ = Update(id, j => j with { Sketch = j.Sketch?.With(sketch) ?? sketch });
 
     /// <inheritdoc />
     public void MarkSeen(Guid id) => _ = Update(id, j => j.IsFinished ? j with { Seen = true } : j);
@@ -344,13 +321,14 @@ public sealed partial class ImportJobScheduler : IImportJobScheduler
     {
         ImportJob job;
         var household = householdId is Household.HouseholdRegistry.HomeId ? null : householdId;
-        var isRefresh = kind == ImportJobKind.Homemade && ingredient is null;
+        // A running one may have looked already, so it misses what came after: the new links, the new photo.
+        var looksAgain = kind == ImportJobKind.TakeStock || (kind == ImportJobKind.Homemade && ingredient is null);
         lock (_gate)
         {
             PruneLocked();
 
             var existing = _jobs.Values.FirstOrDefault(j =>
-                !j.IsFinished && !(isRefresh && j.State == ImportJobState.Running) && j.Kind == kind && string.Equals(j.Url, url, StringComparison.Ordinal)
+                !j.IsFinished && !(looksAgain && j.State == ImportJobState.Running) && j.Kind == kind && string.Equals(j.Url, url, StringComparison.Ordinal)
                 && string.Equals(j.DraftId, draftId, StringComparison.Ordinal)
                 && string.Equals(j.Barcode, barcode, StringComparison.Ordinal)
                 && string.Equals(j.HouseholdId, household, StringComparison.Ordinal)

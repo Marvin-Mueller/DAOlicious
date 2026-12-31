@@ -61,6 +61,59 @@ public sealed class MemoryLowsTests : IDisposable
     }
 
     [Fact]
+    public void Warnings_SayWhatHeldTheMemoryAtTheLowestMoment_AlsoAfterARestart()
+    {
+        var available = 200 * Mb;
+        var asked = 0;
+        var use = new MemoryUse(180 * Mb, [new ProcessUse("dotnet", 90 * Mb)], "Discover");
+        using (var watch = Watch(() => available, () => { asked++; return use; }))
+        {
+            watch.Read();
+            Assert.Empty(watch.Warnings());
+            Assert.Equal(0, asked);
+
+            available = 30 * Mb;
+            _clock.Now += TimeSpan.FromMinutes(5);
+            watch.Read();
+        }
+
+        var lowest = _clock.Now;
+        using var restarted = Watch(() => available, () => new MemoryUse(0, [], null));
+        available = 60 * Mb;
+        _clock.Now += TimeSpan.FromMinutes(5);
+        restarted.Read();
+
+        var low = Assert.Single(restarted.Warnings());
+        Assert.Equal((lowest, 30 * Mb), (low.At, low.AvailableBytes));
+        Assert.Equal((use.BalloonBytes, use.Job), (low.Use?.BalloonBytes, low.Use?.Job));
+        Assert.Equal(use.Processes, low.Use?.Processes);
+    }
+
+    [Fact]
+    public void Warnings_KeepALowStoredByAnOlderVersion()
+    {
+        File.WriteAllText(
+            Path.Combine(_dir, "memory.json"),
+            """[{"hour":"2026-12-23T18:00:00+00:00","bytes":22081536,"warningAt":"2026-12-23T18:10:00+00:00"}]""");
+        using var watch = Watch(() => 200 * Mb);
+        Assert.Equal(new MemoryLow(null, 22081536, null), Assert.Single(watch.Warnings()));
+    }
+
+    [Fact]
+    public void Balloon_IsWhatTheHostTookAndDidNotGiveBack()
+    {
+        Assert.Equal(200 * 4096, MemoryUse.ParseBalloon(["nr_free_pages 5", "balloon_inflate 500", "balloon_deflate 300", "balloon_migrate 0"], 4096));
+        Assert.Null(MemoryUse.ParseBalloon(["nr_free_pages 5"], 4096));
+    }
+
+    [Fact]
+    public void Process_IsReadByName_AndAKernelThreadIsLeftOut()
+    {
+        Assert.Equal(new ProcessUse("python3", 2048 * 1024), MemoryUse.ParseProcess(["Name:\tpython3", "Pid:\t7", "VmRSS:\t    2048 kB"]));
+        Assert.Null(MemoryUse.ParseProcess(["Name:\tkthreadd", "Pid:\t2"]));
+    }
+
+    [Fact]
     public void UnknownMemory_IsNoReading()
     {
         using var watch = Watch(() => null);
@@ -107,7 +160,8 @@ public sealed class MemoryLowsTests : IDisposable
         Assert.Equal([_clock.Now.AddHours(-1)], OutsideChecks.RestartsSince(path, _clock.Now.AddDays(-1)));
     }
 
-    private MemoryLows Watch(Func<long?> available) => new(Path.Combine(_dir, "memory.json"), available, _clock);
+    private MemoryLows Watch(Func<long?> available, Func<MemoryUse>? use = null) =>
+        new(Path.Combine(_dir, "memory.json"), available, use ?? (() => new MemoryUse(null, [], null)), _clock);
 
     private sealed class Clock : TimeProvider
     {

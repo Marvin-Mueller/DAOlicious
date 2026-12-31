@@ -2,8 +2,9 @@
 @using DAOlicious.Web.Household
 @inject IImportJobScheduler Jobs
 @inject IServiceProvider Services
-@* Quietly below the ways to add a recipe: the guide for sharing from other apps and what the
+@* Quietly below the ways to add a recipe: a dish you miss, the guide for sharing from other apps and what the
    household imported last. *@
+<ComebackAdd />
 @* Sharing from Instagram, TikTok & co. needs a one-time setup per phone: illustrated guide on its
    own page (ShareSetupPage.razor), opened for the phone at hand. *@
 <a href="@ShareGuide.Path" class="btn btn--quiet" aria-label="@T["Share.Title"]" title="@T["Share.Title"]"><Icon Name="share" />@T["Share.Short"]</a>
@@ -44,7 +45,7 @@
         _recent = [.. Jobs.Recent(50).Where(j => j.Kind switch
         {
             ImportJobKind.ExtractReceipt or ImportJobKind.DesignMenu or ImportJobKind.Discover or ImportJobKind.Recognise or ImportJobKind.ExtractList
-                or ImportJobKind.HostList or ImportJobKind.ExtractLabel or ImportJobKind.SaveLabel => false,
+                or ImportJobKind.HostList or ImportJobKind.ExtractLabel or ImportJobKind.SaveLabel or ImportJobKind.TakeStock => false,
             // Without an ingredient it only follows a save: nobody asked for it.
             ImportJobKind.Homemade when j.Ingredient is null => false,
             ImportJobKind.Reevaluate => j.Progress is not null,

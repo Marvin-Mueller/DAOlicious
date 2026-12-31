@@ -78,6 +78,10 @@ public static class OpsEndpoints
                     warnBelowBytes = MemoryLows.WarnBelowBytes,
                     low = lowest < MemoryLows.WarnBelowBytes,
                     lastLowAt = memory.LastWarningAt(),
+                    // Taken back by the host right now; it counts as used although no process holds it.
+                    balloonBytes = MemoryUse.ReadBalloon(),
+                    // What held the memory at the lowest moment of each hour under the mark.
+                    lows = memory.Warnings(),
                 },
                 // How often the watchdog had to restart a hanging app (deploy/watchdog.sh).
                 restarts = new { last24Hours = restarts.Count, lastAt = restarts.Count == 0 ? (DateTimeOffset?)null : restarts[^1] },

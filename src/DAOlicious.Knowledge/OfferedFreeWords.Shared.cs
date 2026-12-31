@@ -107,7 +107,7 @@ internal static partial class OfferedFreeWords
 
     private const string Joining = @"(?:und|oder|sowie|bzw|mit|plus|samt|nebst|inkl|inklusive|in|im|auf|zu|zum|zur|für|aus|von|ohne|statt|alternativ|ersatzweise|wahlweise)(?!\p{L})";
 
-    private const string Unit = @"(?:kg|g|ml|cl|dl|l|cm|mm|el|tl|stück|stk|stücke|scheiben?|pck|pkg|packung(?:en)?|päckchen|pakete?|becher|dosen?|gläser|glas|flaschen?|portion(?:en)?)(?!\p{L})\.?";
+    private const string Unit = @"(?:kg|g|ml|cl|dl|l|cm|mm|el|tl|stück|stk|stücke|scheiben?|pck|pkg|packung(?:en)?|päckchen|pakete?|becher|dosen?|b(?:ü|ue)chsen?|gläser|glas|flaschen?|portion(?:en)?)(?!\p{L})\.?";
 
     /// <summary>Amounts, packs, states and what is done with the food: nothing that could be a food of its own.</summary>
     private const string Describing = @"(?>(?:[^\p{L}\d]|\d[\d.,/–-]*|(?<!\p{L})(?:" + Unit
@@ -115,7 +115,7 @@ internal static partial class OfferedFreeWords
         + "|(?:fein|grob|klein|dünn|dick)?(?:gehackt|gewürfelt|geschnitten|gerieben|geraspelt|gemahlen|zerkleinert)"
         + @"|(?:an|vor|ab|auf)?(?:gebraten|gegart|gekocht|getropft|getaut|gewärmt|geschlagen)|zerbröselt|zerkrümelt|tiefgekühlt|tk|gekühlt|frisch|fein|grob|klein|kalt|warm|lauwarm)(?:e[mnrs]?)?(?!\p{L})"
         + @"|(?:zum|zur|fürs?|für\s+(?:die|den|das))\s+(?:an|be|ver)?(?:braten|servieren|garnieren|bestreuen|bestreichen|binden|verfeinern|kochen|backen|füllen|füllung|sauce|soße|teig)(?!\p{L})"
-        + @"|nach\s+(?:geschmack|belieben|bedarf|wahl)(?!\p{L})|(?:aus|von|vom)\s+(?:(?:dem|der)\s+)?(?:kühlregal|dose|glas|packung)(?!\p{L})))*)";
+        + @"|nach\s+(?:geschmack|belieben|bedarf|wahl)(?!\p{L})|(?:aus|von|vom)\s+(?:(?:dem|der)\s+)?(?:kühlregal|dose|b(?:ü|ue)chse|glas|packung)(?!\p{L})))*)";
 
     /// <summary>A list, not the ending: in small letters "butter milch" and "käse hack" look the same and are two foods.</summary>
     private const string SmallWord = "(?:frisch|roh|fein|grob|mager|fett|gemischt|gehackt|gewürfelt|gerieben|gekocht|gebraten|geräuchert|getrocknet|tiefgekühlt|gekühlt|weich|fest|hart|kalt|warm|klein|groß|dünn|dick|gut|hell|dunkel|weiß|schwarz|rot|grün|gelb|braun|jung|reif|mild|würzig|scharf|süß|ungesüßt|gesalzen|ungesalzen|natur|einfach|normal|fertig|selbstgemacht|hausgemacht|regional)e";

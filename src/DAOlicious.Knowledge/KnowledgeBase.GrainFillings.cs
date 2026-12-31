@@ -160,7 +160,7 @@ public sealed partial class KnowledgeBase
         """, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.IgnorePatternWhitespace)]
     private static partial Regex DeniedGrain();
 
-    [GeneratedRegex(@"\s+aus\s+(?:(?:de[rmn]|eine[rm]?)\s+)?(?:dose|glas|glase|packung|beutel|tüte|kühlregal|kühltheke|tiefkühler|kühlschrank|mühle|metzgerei|bäckerei)(?!\p{L})", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    [GeneratedRegex(@"\s+aus\s+(?:(?:de[rmn]|eine[rm]?)\s+)?(?:dose|b(?:ü|ue)chse|glas|glase|packung|beutel|tüte|kühlregal|kühltheke|tiefkühler|kühlschrank|mühle|metzgerei|bäckerei)(?!\p{L})", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex OutOfAPack();
 
     /// <summary>"passen <b>zu Dinkelsuppe</b>", "schmecken auch <b>in Dinkelbrötchen</b>"</summary>

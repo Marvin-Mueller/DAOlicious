@@ -8,7 +8,7 @@ namespace DAOlicious.Web.Import;
 /// Queues one <see cref="ImportJobKind.Discover"/> job per night (ADR 0094), through the same
 /// one-at-a-time queue as imports. The small machine sleeps without requests, so a night it slept
 /// through is made up for when it next wakes. Whether a day is done is kept in the recipe DB by
-/// the ingest: after a restart the job runs once more and ends after one query.
+/// the ingest: after a restart the job runs once more and ends after a few queries.
 /// </summary>
 public sealed partial class DiscoverNightly(
     IImportJobScheduler jobs,

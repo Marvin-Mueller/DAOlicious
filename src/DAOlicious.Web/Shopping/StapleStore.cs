@@ -17,6 +17,9 @@ public sealed class StapleStore(HouseholdFolder household)
     private readonly Lock _gate = household.Gate;
     private readonly JsonListFile<Staple> _file = household.ListFile<Staple>(FileName);
 
+    /// <summary>Told the key of an item whose mark was taken off.</summary>
+    public Action<string>? Unmarked { get; init; }
+
     /// <summary>Path of the JSON file.</summary>
     public string FilePath => _file.FilePath;
 
@@ -55,6 +58,11 @@ public sealed class StapleStore(HouseholdFolder household)
             }
 
             _file.Save([.. after]);
+            if (!on)
+            {
+                Unmarked?.Invoke(staple.Key);
+            }
+
             return true;
         }
     }

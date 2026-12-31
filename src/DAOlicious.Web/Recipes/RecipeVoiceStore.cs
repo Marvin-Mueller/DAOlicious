@@ -21,7 +21,7 @@ public sealed partial class RecipeVoiceStore(HouseholdFolder household, Func<str
     /// <summary>Largest accepted file: <see cref="MaxMinutes"/> at the recorder's 64 kbit/s, with room.</summary>
     public const long MaxFileBytes = 20 * 1024 * 1024;
 
-    /// <summary>Most recordings per recipe.</summary>
+    /// <summary>Most people per recipe, with or without a recording.</summary>
     public const int MaxPerRecipe = 5;
 
     /// <summary>Most bytes the household's recordings may use on the 1 GB volume (about 3.5 hours).</summary>
@@ -93,6 +93,10 @@ public sealed partial class RecipeVoiceStore(HouseholdFolder household, Func<str
     /// <summary>Stores the photo of the person who tells (same rules as <see cref="RecipePhotoStore"/>).</summary>
     public (RecipePhotoStore.SaveResult Result, string? Name) SavePhoto(Stream content, long length) => _photos.Save(content, length);
 
+    /// <summary>True while another person fits, or somebody is there whose recording is still missing.</summary>
+    public static bool CanAdd(IReadOnlyList<VoiceRecording>? voices) =>
+        voices is null || voices.Count < MaxPerRecipe || voices.Any(v => v.File is null);
+
     /// <summary>Full path and content type of a recording or photo; null for unknown or invalid names.</summary>
     public (string Path, string ContentType)? Find(string? name)
     {
@@ -122,8 +126,10 @@ public sealed partial class RecipeVoiceStore(HouseholdFolder household, Func<str
 
     /// <summary>
     /// After a restore (the ZIP holds no recordings): keeps every recording whose file is still here,
-    /// also those newer than the ZIP, with the photo that is still here, and drops entries of the ZIP
-    /// whose file is gone.
+    /// also those newer than the ZIP, with the photo that is still here. An entry of the ZIP
+    /// whose file is gone keeps its person, or goes when nobody was named. The ZIP does hold the
+    /// people, so one it does not know goes unless they have a recording. A photo nobody is left
+    /// with is deleted: no page and no emptied trash would reach it any more.
     /// </summary>
     public void KeepAfterRestore(IReadOnlyDictionary<string, RecipeExtras> before, RecipeExtrasStore extras)
     {
@@ -134,18 +140,42 @@ public sealed partial class RecipeVoiceStore(HouseholdFolder household, Func<str
         {
             var old = before.GetValueOrDefault(id)?.Voices ?? [];
             var now = restored.GetValueOrDefault(id)?.Voices ?? [];
-            var kept = now.UnionBy(old, v => v.File, StringComparer.Ordinal)
-                .Where(v => Find(v.File) is not null)
-                .Select(v => v with { Photo = Here(v.Photo) ?? Here(old.FirstOrDefault(o => o.File == v.File)?.Photo) })
+            var kept = now
+                .Select(v => (Zip: v, Old: old.FirstOrDefault(o => o.Key == v.Key)))
+                .Select(v => v.Zip with
+                {
+                    File = Here(v.Zip.File) ?? Here(v.Old?.File),
+                    Photo = Here(v.Zip.Photo) ?? Here(v.Old?.Photo),
+                    Id = v.Zip.Key == v.Zip.File && Here(v.Zip.File) is null ? v.Zip.Key : v.Zip.Id,
+                })
+                .Where(v => v.File is not null || v.By is not null)
                 .ToList();
+            foreach (var newer in old.Where(o => Here(o.File) is not null && !now.Any(v => v.Key == o.Key)))
+            {
+                var voice = newer with { Photo = Here(newer.Photo) };
+                if (VoiceRecording.EntryFor(kept, voice) is { } same)
+                {
+                    kept[kept.IndexOf(same)] = same.TakeIn(voice);
+                }
+                else
+                {
+                    kept.Add(voice);
+                }
+            }
+
             if (!kept.SequenceEqual(now))
             {
                 extras.SetVoices(id, kept);
             }
+
+            foreach (var photo in old.Concat(now).Select(v => v.Photo).Except(kept.Select(v => v.Photo), StringComparer.Ordinal))
+            {
+                DeletePhoto(photo);
+            }
         }
     }
 
-    private string? Here(string? photo) => Find(photo) is not null ? photo : null;
+    private string? Here(string? file) => Find(file) is not null ? file : null;
 
     /// <summary>
     /// Type from the first bytes, never from the file name or the browser's claim: what browsers

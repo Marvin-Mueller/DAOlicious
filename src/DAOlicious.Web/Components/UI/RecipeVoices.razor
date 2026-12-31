@@ -2,8 +2,8 @@
 @using DAOlicious.Web.Recipes
 @inject HouseholdRegistry Households
 
-@* Someone telling the recipe aloud (docs/features/family-voices.md): who tells it, with their
-   photo, and the browser's own player. "Stimme aufnehmen" in the "⋯" sheet opens the recorder
+@* The person a recipe comes from (docs/features/family-voices.md): name, photo and, when they told
+   it aloud, the browser's own player. "Person und Stimme" in the "⋯" sheet adds them, with the recorder
    (js/pages/voice-recorder.js); without a microphone or script the same form takes an audio file. *@
 @if (Voices.Count > 0 || ProblemText is not null)
 {
@@ -22,11 +22,14 @@
                         <p class="voice__meta">@voice.On.ToString("d", T.Language.Culture)</p>
                     </div>
                     <button type="button" class="icon-btn" popovertarget="@EditId(index)" aria-haspopup="dialog"
-                            aria-label="@T["Recipe.Voice.Edit"]" title="@T["Recipe.Voice.Edit"]">
+                            aria-label="@EditTitle(voice)" title="@EditTitle(voice)">
                         <Icon Name="pencil" />
                     </button>
                 </div>
-                <audio class="voice__player" controls preload="metadata" src="@RecipeVoiceEndpoints.FilePath(voice.File)" aria-label="@NameOf(voice)"></audio>
+                @if (voice.File is { } file)
+                {
+                    <audio class="voice__player" controls preload="metadata" src="@RecipeVoiceEndpoints.FilePath(file)" aria-label="@NameOf(voice)"></audio>
+                }
             </article>
         }
     </section>
@@ -35,28 +38,45 @@
     {
         <div id="@EditId(index)" popover class="sheet" role="dialog" aria-labelledby="@($"{EditId(index)}-title")">
             <div class="sheet__head">
-                <h2 id="@($"{EditId(index)}-title")" class="sheet__title">@T["Recipe.Voice.Edit"]</h2>
+                <h2 id="@($"{EditId(index)}-title")" class="sheet__title">@EditTitle(voice)</h2>
                 <button type="button" class="btn btn--quiet" popovertarget="@EditId(index)" popovertargetaction="hide">@T["Common.Cancel"]</button>
             </div>
             <form method="post" action="@RecipeVoiceEndpoints.ChangePath" enctype="multipart/form-data" data-enhance data-close-sheet data-busy-timeout="60000" class="form">
                 <AntiforgeryToken />
                 <input type="hidden" name="recipeId" value="@RecipeId" />
-                <input type="hidden" name="file" value="@voice.File" />
+                <input type="hidden" name="key" value="@voice.Key" />
                 @Who($"voice-by-{index}", voice.By, voice.Photo is not null)
                 <button type="submit" class="btn btn--primary btn--block">@T["Common.Save"]</button>
             </form>
-            <a class="btn btn--quiet btn--block" href="@RecipeVoiceEndpoints.FilePath(voice.File)" download>@T["Recipe.Voice.Download"]</a>
-            @* A voice cannot be recorded again once the person is gone, so this one asks first. *@
-            <details class="confirm">
-                <summary class="btn btn--quiet btn--danger btn--block"><Icon Name="trash" />@T["Recipe.Voice.Delete"]</summary>
-                <p class="hint">@T["Recipe.Voice.Delete.Text"]</p>
-                <form method="post" action="@RecipeVoiceEndpoints.DeletePath" data-enhance data-close-sheet>
-                    <AntiforgeryToken />
-                    <input type="hidden" name="recipeId" value="@RecipeId" />
-                    <input type="hidden" name="file" value="@voice.File" />
-                    <button type="submit" class="btn btn--secondary btn--danger btn--block">@T["Recipe.Voice.Delete.Confirm"]</button>
-                </form>
-            </details>
+            @if (voice.File is { } file)
+            {
+                <a class="btn btn--quiet btn--block" href="@RecipeVoiceEndpoints.FilePath(file)" download>@T["Recipe.Voice.Download"]</a>
+                @* A voice cannot be recorded again once the person is gone, so this one asks first. *@
+                <details class="confirm">
+                    <summary class="btn btn--quiet btn--danger btn--block"><Icon Name="trash" />@T["Recipe.Voice.Delete"]</summary>
+                    <p class="hint">@T["Recipe.Voice.Delete.Text"]</p>
+                    <form method="post" action="@RecipeVoiceEndpoints.DeletePath" data-enhance data-close-sheet>
+                        <AntiforgeryToken />
+                        <input type="hidden" name="recipeId" value="@RecipeId" />
+                        <input type="hidden" name="key" value="@voice.Key" />
+                        <input type="hidden" name="file" value="@file" />
+                        <button type="submit" class="btn btn--secondary btn--danger btn--block">@T["Recipe.Voice.Delete.Confirm"]</button>
+                    </form>
+                </details>
+            }
+            else
+            {
+                @* Name and photo cannot be brought back either. *@
+                <details class="confirm">
+                    <summary class="btn btn--quiet btn--danger btn--block"><Icon Name="trash" />@T["Recipe.Voice.Remove"]</summary>
+                    <form method="post" action="@RecipeVoiceEndpoints.DeletePath" data-enhance data-close-sheet>
+                        <AntiforgeryToken />
+                        <input type="hidden" name="recipeId" value="@RecipeId" />
+                        <input type="hidden" name="key" value="@voice.Key" />
+                        <button type="submit" class="btn btn--secondary btn--danger btn--block">@T["Recipe.Voice.Delete.Confirm"]</button>
+                    </form>
+                </details>
+            }
         </div>
     }
 }
@@ -64,7 +84,7 @@
 @* Always here, also without room for another recording: the script drops the device's copy of a stored one. *@
 <div hidden data-page-script="@Assets["js/pages/voice-recorder.js"]" data-voice-of="@($"{Households.For(HttpContext).Id}/{RecipeId}")"
      data-voice-stored="@(Result is RecipeVoiceEndpoints.Saved or RecipeVoiceEndpoints.SavedWithoutPhoto)"></div>
-@if (Voices.Count < RecipeVoiceStore.MaxPerRecipe)
+@if (RecipeVoiceStore.CanAdd(Voices))
 {
     <div id="@RecipeChrome.VoiceSheet" popover class="sheet" role="dialog" aria-labelledby="voice-add-title">
         <div class="sheet__head">
@@ -74,12 +94,13 @@
         <form method="post" action="@RecipeVoiceEndpoints.AddPath" enctype="multipart/form-data" data-enhance data-close-sheet data-busy-timeout="600000" class="form">
             <AntiforgeryToken />
             <input type="hidden" name="recipeId" value="@RecipeId" />
-            <VoiceRecorder />
-            <p class="hint voice__private">@T["Recipe.Voice.Private"]</p>
-            <div class="form recorder-then">
-                @Who("voice-by", null, false)
-                <button type="submit" class="btn btn--primary btn--block" data-voice-save>@T["Common.Save"]</button>
+            @Who("voice-by", null, false)
+            <div class="field" role="group" aria-labelledby="voice-add-audio">
+                <span id="voice-add-audio" class="field__label">@T["Recipe.Voice.Optional"]</span>
+                <VoiceRecorder />
+                <p class="hint voice__private">@T["Recipe.Voice.Private"]</p>
             </div>
+            <button type="submit" class="btn btn--primary btn--block recorder-save">@T["Common.Save"]</button>
         </form>
     </div>
     <datalist id="voice-names">
@@ -96,7 +117,7 @@
     /// <summary>Id of the recipe.</summary>
     [Parameter, EditorRequired] public string RecipeId { get; set; } = "";
 
-    /// <summary>The recipe's recordings, oldest first.</summary>
+    /// <summary>The people the recipe comes from, oldest first.</summary>
     [Parameter] public IReadOnlyList<VoiceRecording> Voices { get; set; } = [];
 
     /// <summary>Who told a recipe in this household before (suggestions).</summary>
@@ -107,11 +128,18 @@
 
     private static string EditId(int index) => $"voice-edit-{index}";
 
-    private string NameOf(VoiceRecording voice) => voice.By is { } by ? T["Recipe.Voice.Name", by] : T["Recipe.Voice.NoName"];
+    private string NameOf(VoiceRecording voice) => voice switch
+    {
+        { By: { } by, File: null } => T["Recipe.Voice.From", by],
+        { By: { } by } => T["Recipe.Voice.Name", by],
+        _ => T["Recipe.Voice.NoName"],
+    };
+
+    private string EditTitle(VoiceRecording voice) => voice.File is null ? T["Recipe.Voice.EditPerson"] : T["Recipe.Voice.Edit"];
 
     private static string? PhotoOf(VoiceRecording voice) => voice.Photo is { } photo ? RecipeVoiceEndpoints.FilePath(photo) : null;
 
-    // Who tells it: the same two fields when adding and when changing.
+    // Who it comes from: the same two fields when adding and when changing.
     private RenderFragment Who(string id, string? name, bool hasPhoto) => __builder =>
     {
         <div class="field">

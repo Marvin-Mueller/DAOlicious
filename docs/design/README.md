@@ -27,6 +27,19 @@ orientation, not as a template. For DAOlicious this means:
   shop, cook), the interface not to the same degree: one main task per
   page, the rest one level deeper, guidance through the flow instead of menus. Guiding
   principle "breadth with guidance" in `docs/product/feature-map.md`.
+- **Show, don't write.** Everything a picture, symbol, bar, ring or motion can say is shown,
+  not written. Words that stay: names (dishes, people, foods, places), numbers with their unit,
+  the label of a control whose symbol is not known to everyone, errors with their next step,
+  help and recipe text. **What protects someone** always keeps clear words, never a symbol or
+  colour alone, and none of the limits below apply to it: verdicts and their reasons (also "nothing
+  suits"), allergens, warnings, the disclaimer, substitutes and what to do without one, "not fully
+  checked", estimates, and the line that says what a health setting does (`People.UpTo.Hint`).
+  Everywhere else a page has no sentences that tell a state ("This week is still free"), no
+  instructions ("Tap on a day to …") and no explanations. An empty page shows its picture, a title
+  of a few words that says which kind of empty it is ("No recipes yet", "No hits") and the button
+  for the next step. A symbol must be understood without its words (cart, clock, camera); if it is
+  not, it gets a label of one or two words. Screen readers always get the words (`aria-label`,
+  `.visually-hidden`). What happens is shown as a motion (section "Motion").
 
 ## Building a screen
 
@@ -284,7 +297,7 @@ Playwright with `forcedColors: 'active'` (`e2e/tests/forced-colors.spec.ts`).
 | Top bar | `Layout/MainLayout.razor` | logo, "?" for help and feedback (`.topbar__help`, `/help`); from 768px also the navigation. Below 48rem a sub-page (a `.back-link` in the page) shows neither "?" nor the profile button: its bar holds the back button and the compact title only (`css/shell.css`); `/design` and the recipe's own bar are exempt. Help and settings (`/help`, `/profile/…`) also have no tab bar on phones (`.tabbar--sub`), the rail stays; their back button leads to the page they were opened from |
 | Bottom tab bar | `Layout/NavMenu.razor`, `css/shell.css`, `js/shell.js` | places only (recipes, week, shopping, eating out, diary), max. 5 tabs (full again). On phones it shrinks to one round button with the active place while scrolling down a long page (only where a tab is active); it opens again near where it shrank, near the top of the page, or on a tap. From 48rem the same nav is a glass rail on the left (`--rail-w`), the page beside it. Household and settings are the round button with the signed-in person's initial at the top right (`.topbar__me`), help the "?" next to it (ADR 0025 addendum 2); both only on tab pages on phones (see "Top bar") |
 | Scan button | `<ScanButton>`, `css/scan-any.css`, `css/import-activity.css` | the one way in to everything with a camera, a photo or the clipboard, and to a new recipe (ADR 0095): a plus inside viewfinder corners (`scan-plus`, drawn in `Icon.razor`), round glass, as high as the tab bar and to its right, at the foot of the rail from 48rem, above the bar with larger text or below 360 px; gives way to the recipe page's action dock and the opened search. While a recipe is added it carries a ring and leads back to it; a read recipe to check or a failure leaves a dot until it was opened |
-| Open camera | `<ScanKeep>`, `css/scan-keep.css`, `js/pages/scan-keep.js` | below the picture of `/scan` (ADR 0098): the answer to the last catch, earlier ones as `.scan-keep__row`, on a walk along the shelves the stills as `.scan-film` (`js/pages/scan-film.js`: a cloud without a connection, an arc while under way or read, a tick once read), the foods as they are found and one button with their number; hidden until something is caught |
+| Open camera | `<ScanKeep>`, `css/scan-keep.css`, `js/pages/scan-keep.js` | below the picture of `/scan` (ADR 0098): the answer to the last catch, earlier ones as `.scan-keep__row`, on a walk along the shelves the stills as `.scan-film` (`js/pages/scan-film.js`: a cloud without a connection, an arc while under way or read, a tick once read, a cross past the limit), the foods as they are found and one button with their number; hidden until something is caught |
 | Recipe taking shape | `<RecipeForming>`, `css/import-activity.css`, `js/import-activity.js` | the page of an import (`/import/status/…`): in pictures as they become known: the photo in a running ring, the title, time, portions and verdict as symbols that light up, each food as its ingredient icon with a short name (the name alone where no icon fits), the steps as grey lines that turn into text. What is happening is said in words to screen readers only; opens the recipe by itself |
 | Import has ended | `<ImportEnded>` in `MainLayout` | toast with the photo, a tick on it and the title, once on every device that showed the import running; nobody is taken away from their page |
 | Action dock | `<RecipeSectionDock>` (its items come from the page's chrome, `RecipeChrome`), `.section-dock` (`__item`, `__cook`, `__list`, `__list--done`; `css/section-dock.css`) | the recipe page's three next steps on one floating glass pill (inset `--dock-lift`, height `--dock-h`), on every width: Kochen in ink, Einplanen opens the plan sheet (`<PlanRecipe>`), Liste submits the page's shopping form through the `form` attribute and turns into a green check once the recipe is on the list. On phones the tab bar slides away for it; on wide screens it floats right of the rail. The page gets bottom padding for it, so it never covers the last lines |
@@ -297,7 +310,7 @@ Playwright with `forcedColors: 'active'` (`e2e/tests/forced-colors.spec.ts`).
 | Score badge | `<ScoreBadges>`, `.score-badge` (css/score-badge.css) | nutrition score in a list row's meta line ("Nutri B", "Teller 2/3"), only for scores a person of "Today for" chose on their person page; outlined pill in `--color-line-strong`, never a traffic light colour or a fill; "*" with hidden text when computed without the party's substitute (wish 12e, ADR 0031) |
 | Button | `.btn` + `--primary` / `--secondary` / `--quiet` / `--danger` / `--accent` | neutral (ADR 0085): primary is ink (`--color-ink`), secondary paper (`--color-surface-2`), quiet plain text; max. one primary per screen; `--accent` only for the one action a screen is about |
 | Icon button | `.icon-btn` (paper), `.icon-btn--accent` (accent fill) | action of a page next to the title (share icon on the shopping list); accent only for the one main action, always with `aria-label` |
-| Once hint | `<OnceHint Key="…">` (js/once-hints.js, cookie `dao-seen`) | a how-to line ("Tap ingredients to tick them off") shown on the first visit only; never for a rating, a warning or a number the person needs |
+| Once hint | `<OnceHint Key="…">` (js/once-hints.js, cookie `dao-seen`) | a how-to line ("Tap ingredients to tick them off") shown on the first visit only. Not for new screens: a control that needs it is the thing to improve ("Show, don't write"); the ones that exist go when their page is reworked. Never for a rating, a warning or a number the person needs |
 | Glass button | `.glass-btn` (round, `--glass-bg`, `--color-line-strong` border, `--shadow-control`; `css/glass.css`) | a control that floats over content or a photo (save, more, the back button). Back is `.back-link`: the same round glass button with the chevron only, the label stays in the markup as its accessible name; top left on every detail page |
 | Nutrition table | `<NutritionTable>`, `.nutri__table` | the eight values with "vom Tag" (share of the reference intake), hairlines, "davon …" sub-rows in `--color-text-2`, no colour on the share; recipe page (inside `details.nutri`) and the diary report |
 | Number row | `dl.number-row` (css/number-row.css), each `<div>` holds `<dt>` label and `<dd>` count | up to three large plain counts with a label under each (monthly review card in the diary, [features/monthly-review.md](../features/monthly-review.md)); zero counts are left out, never traffic-light colours; later totals (budget, nutrition) reuse it |
@@ -315,7 +328,7 @@ Playwright with `forcedColors: 'active'` (`e2e/tests/forced-colors.spec.ts`).
 | Settings row and sheet | `<SettingsRow>` (`.settings-row`, `__tile` with a line icon, or with `Person=` their round `<Avatar>`, `--add` dashed for "add one"), `<SettingsSheet>` (`[popover].sheet.settings-sheet`: grabber, `__head` with the title centred and × right, or with `Mark` the title at the left and a chip beside it, as in "Warum?"; `__body`) in `css/settings-sheets.css` | every row of the settings (wish 49l, [plans/settings-as-sheets.md](../plans/settings-as-sheets.md)): icon tile, title, the current value in grey, chevron; a short setting opens as a sheet (`Sheet=`), a longer one as a page (`Href=`). A choice inside is a plain link back to `?sheet=<id>`, which reopens the sheet (`data-open`), so the check mark moves in front of the person. On the person page the sheets sit inside its one form and "Speichern" stays under the rows (stage 3) |
 | Filter group with counts | `<details class="filter-group">`, `.filter-group__mark`, `.filter-chip__count`, `.filter-toggle__count`, `.is-none` (`css/filter-sheet.css`, `js/filter-sheet.js`) | a group of choices in a sheet that folds, marks with a dot when something in it is chosen and shows per choice how many results it leaves; the primary button counts too ("12 Rezepte anzeigen"); recipe filter sheet ([features/filter-counts.md](../features/filter-counts.md)) |
 | More sheet | `<RecipeMoreSheet>` (rows `<RecipeMoreRow>` from the page's chrome, `RecipeChrome`: add an action there, not in the markup): round `.more-btn` (icon `more`, 44 px) opens `[popover].sheet.more-sheet` with a recipe header (`__photo`, `__title`, time, verdict), `.more-sheet__list` of `.more-row` (icon + label, 44 px, one per action) and `.more-sheet__danger` for destructive rows; `css/recipe-more.css`, `js/recipe-more.js` | the rarer actions of a detail page (wish 49i: share, note, rate, print, original, edit, delete); only the page's main actions stay on the page. A row that opens another sheet carries `data-more-then` and hands over (this sheet closes, the other rises alone); a row that leaves carries `data-more-close` |
-| Voice recording | `<VoiceRecorder>`: `.recorder` with `data-state` (`none` without script, `idle`, `recording`, `paused`, `done`), one round `.recorder__button`, `.recorder__time`; fields in `.recorder-then` show once there is a recording; `<RecipeVoices>`: `.voice` card with avatar, name and the browser's own player; `css/family-voices.css`, `js/pages/voice-recorder.js` | someone telling a recipe ([features/family-voices.md](../features/family-voices.md)) |
+| Voice recording | `<VoiceRecorder>`: `.recorder` with `data-state` (`none` without script, `idle`, `recording`, `paused`, `done`), one round `.recorder__button`, `.recorder__time`; the form's `.recorder-save` button waits until a recording has ended; `<RecipeVoices>`: `.voice` card with avatar, name and, with a recording, the browser's own player; `css/family-voices.css`, `js/pages/voice-recorder.js` | who a recipe comes from, and their voice ([features/family-voices.md](../features/family-voices.md)) |
 | Photo strip and viewer | `<RecipeGallery>`: `.gallery__strip` of square `.gallery__thumb` buttons (step number in `.gallery__step`, `.gallery__add` tile) and `[popover].viewer` (full screen on `--color-media`, `.viewer__track` swiping `.viewer__slide`s, `.viewer__bar` with label and actions); `css/recipe-gallery.css`, `js/recipe-gallery.js` | the household's own photos of a recipe ([features/own-photos.md](../features/own-photos.md)): thumbnails carry no buttons, actions live in the viewer's bar; any element with `popovertarget="photo-viewer" data-viewer-index` opens it at that photo (hero, a step's camera mark) |
 | Glass menu | `<MoreSheet>` (`[popover].more-menu`, rows `.more-row` in `.more-sheet__list` / `.more-sheet__danger`); `css/more-menu.css`, `js/more-menu.js` | the "⋯" of one line or section (planned dish, week day, diary entry, shopping list): up to a handful of short actions, right at the button, closed by a tap outside or Escape. The "⋯" of a whole page with a header, many rows or a verdict (recipe page) opens the More sheet instead |
 | Facts list | `dl.facts` (`css/substitute-sheet.css`): term in `--color-text-2` left, value right, one row per fact | a few named facts in a sheet (substitute sheet, [features/substitutes.md](../features/substitutes.md)); rows without data are left out, never filled with a placeholder; later sheets (techniques, restaurants) reuse it. `<Facts Rows>` is the small variant (`.facts--small`) in the size of the text around it, for a note or a card |
@@ -357,7 +370,7 @@ Playwright with `forcedColors: 'active'` (`e2e/tests/forced-colors.spec.ts`).
 | Row that can go | `<SwipeRemove Form=… Value=…>` around the row's one element, in an `<li>`; the form carries `data-removable` | swipe left over a red underlay removes it at once with a „Entfernt · Rückgängig“ toast, no question (`js/remove-undo.js`, works offline); the row's sheet always has a named remove row too, and with a mouse only that. What cannot be taken back (a person, an account) keeps its confirmation |
 | Toast with an action (glass pill) | `<Notice Toast>` holding one `.notice__action`: a form that does something (`<UndoNotice>` for undo, class `notice--undo`) or a `div` with a link that goes there („Zum Wochenplan“) | one follow-up such as „Rückgängig“ after deleting: tappable, stays 10 s and holds while a finger, the pointer or the focus is on it (`css/calm-loading.css`); with larger text the action goes below the words; replaces confirmation dialogs |
 | Favorite | `.icon-btn.fav-btn` with `aria-pressed`, heart filled when on; in the list `.row__fav` | one tap on the recipe page; the list only displays it |
-| Camera viewport | `.scan-view` (`__video`, `__frame`, `__found`, `__still`, `__hint`, `__torch` with `aria-pressed`) in `css/scanner.css`, tokens `--color-media`, `--color-on-media` | `<ScanCamera>`: live camera image (product scanner `<ProductScanSheet>`, and `/scan` with `.scan-view--any`, taller and with `.scan-view__shutter`; both `js/pages/scanner.js`): 4:3, rounded, a wide frame where the code goes; when one is read the picture stands still and the frame with a tick (`data-found`) snaps around it before the answer opens; the hint (`Hint`) appears on the image only after 5 seconds without a code, the torch only when the camera offers one; hidden until the camera runs, so without a camera only the number field below shows |
+| Camera viewport | `.scan-view` (`__video`, `__frame`, `__found`, `__still`, `__hint`, `__torch` with `aria-pressed`) in `css/scanner.css`, tokens `--color-media`, `--color-on-media` | `<ScanCamera>`: live camera image (product scanner `<ProductScanSheet>`, and `/scan` with `.scan-view--any`, taller and with `.scan-view__shutter`; both `js/pages/scanner.js`): 4:3, rounded, a wide frame where the code goes; when one is read the picture stands still and the frame with a tick (`data-found`) snaps around it before the answer opens; the hint (`Hint`) appears on the image only after 5 seconds without a code, the torch only when the camera offers one; the area is always there: `data-state` says whether the picture runs, and `.scan-gate` shows why it does not (waiting, refused, blocked by the phone, no camera) as a camera sign, struck out where there is no picture, with a button that asks again; the area keeps its size and grows only where a message in larger text needs it |
 | Added message | `.added-note` (`__part`, `__open`) in `css/added-note.css` | `<AddedNote>` on the camera page: what was just added as symbol and count per kind, each with its undo; a toast with an action that grows instead of a second one |
 | History | `.history__row` (`--undone` struck through and muted) on `/history`, `<HistoryPicture>` (photo, up to four drawn foods, or a symbol), `<HistoryLast>` (`.history-last`) in `css/history.css` | one thing the app added per row, its undo beside it as a symbol, a count with a symbol instead of a sentence, the whole row leads there; the last one as a small picture bottom right, level with the shutter, hidden while the camera shows a find |
 | Market map | `<MarketMap>`: `.market-map` (`__canvas`, `__search` floating at the bottom), popups `.market-pop`, `js/pages/market-map.js` loads Leaflet only on this page | markets page: markers from the server, "Search this area" after moving the map; dark tiles via `--map-tiles-filter` |
@@ -366,9 +379,9 @@ Playwright with `forcedColors: 'active'` (`e2e/tests/forced-colors.spec.ts`).
 | Paper sheet | `.menu-paper` (`__photo`, `__art` or `__numeral`, `__main`, `__kicker`, `__folio`) in `css/pages/menu-booklet.css` | the preview of a printed page, first used by the menu ([features/menu-booklet.md](../features/menu-booklet.md)): always light (`color-scheme: light`), one A4 layout in mm and pt (`--type-paper-*`), scaled down on screen; photos and drawings run to the edge; no gradients, masks or transparency, they break in some PDF viewers |
 | Look picker | `<MenuDesignPicker>` in `css/pages/menu-designs.css` | a few looks of a printed page as small sheets of paper, radio buttons underneath; the one that suits is already chosen; the last tile, a dashed empty sheet, makes one of one's own. The looks are data (`MenuDesign`): palette, ornament (`wwwroot/img/menu/*.svg`) and lettering from fixed sets, `--paper-*` colours only |
 | Timeline list | `ol.timeline`, `.timeline__line` (`__time`, `__text`, `__title`, `__meta`) in `css/plan-occasion.css` | steps against the clock: a fixed time column with tabular figures and the text beside it, grouped by short headings ("Am Vortag", "Am Tag"); a line without a clock time keeps the column empty; first used by an occasion's "Ablauf" ([features/occasions.md](../features/occasions.md)), reuse for meal prep or the cooking mode |
-| Notice | `<Notice Kind="info|success|warn|error">` | feedback after actions, warnings |
+| Notice | `<Notice Kind="info|success|warn|error">` | warnings, errors; success only where the changed thing cannot show it: it is not on the screen, or there is an action such as „Rückgängig“ |
 | Status pill | `.status-pill` (`role="status"`, css/connection.css) | a short floating "what just happened" that needs no action: the server is restarting, a voice command was heard in the cooking mode (`.cook-voice__pill` sits below the cooking bar); never for errors that need a next step (Notice) |
-| Empty state | `<EmptyState>` with `<EmptyArt>` (css/character.css) | no data, error, not found: a small line drawing (pot, basket, map; picked from `IconName`), otherwise the logo itself (`<BrandMark>`), cracked for an error, what's going on + next step |
+| Empty state | `<EmptyState>` with `<EmptyArt>` (css/character.css) | no data, error, not found: a small line drawing (pot, basket, map; picked from `IconName`), otherwise the logo itself (`<BrandMark>`), cracked for an error, a title of a few words + next step as a button; the explaining line only for an error, a missing page or a statement about the rating ("nothing suits") |
 | Icon | `<Icon Name="…">` | Phosphor icons, see Icons; add new icons only there |
 | Progress | `progress.progress` with `value` and `max` | work with a known count (recipe 3 of 8); never as an indeterminate spinner |
 | Loading shape | `<LoadingShape Shape="recipe|rows|lines">` (`css/calm-loading.css`) | something is being made or read (import, reading a receipt or plate photo, looking up a product, writing our version): a placeholder in the shape of the result, breathing slowly (still with reduced motion), next to the waiting text in an `aria-live` region; photos on their way show the same calm fill and fade in once, never again in the same tab (`js/calm-loading.js`); a list being refreshed (`[data-results]`) keeps its old entries and dims until the new ones are there |
@@ -417,6 +430,11 @@ All in `css/motion.css` (plus the tour, toasts and page transitions in their own
 Motion answers something the person just did or where they are going; it never decorates
 (revised 2026-12-10 with the maintainer, wishes 49a to 49l, [ADR 0077](../adr/0077-page-transitions-and-glass.md)).
 
+- **When something happens, it moves.** Added, removed, ticked, saved, finished, changed: the
+  thing itself shows it (it slides into the list, the ring closes, the number rolls), not a
+  sentence. Short and calm, one movement per event, never in the way of the next tap. No made-up
+  progress: a bar or ring moves only with real steps. A verdict or warning is there at once and
+  never waits for a motion.
 - **Yes, feedback:** press feedback (`.btn`, `.chip`, `.icon-btn`, heart), switches and chips
   changing state, collapsed sections (`<details>`) gliding open and shut, toasts, a
   tour step rising into place, "all done" rising in after the last tick on the shopping list,
@@ -454,9 +472,11 @@ Motion answers something the person just did or where they are going; it never d
 - **Yes, scrolling:** a scroll-linked effect is allowed where it says where you are, e.g. a
   recipe photo that gives way to the title while the bar turns to glass. Never on text the
   person is reading.
-- **No:** fly-ins or staggered lists on page load (the forming recipe above is the one exception), loops, decorative parallax, a slide on a
-  tab change (tabs are places: only a short cross-fade), motion when only the same page
-  updates (forms, search while typing, "Heute für"), a cross-fade of the whole page (text ghosts).
+- **No:** fly-ins or staggered lists on page load (the forming recipe above is the one
+  exception), loops, decorative parallax, a slide on a tab change (tabs are places: only a
+  short cross-fade), motion of the whole page when only something on it updates (forms, search
+  while typing, "Heute für": just the changed thing moves), a cross-fade of the whole page
+  (text ghosts).
 - **Curves:** something that arrives takes `--ease-enter` (fast, then settles), the same thing
   leaving takes `--ease-exit` (gathers speed); a state change in place `--ease`, a glide
   (accordion, reflow, counting number) `--ease-soft`, a landing `--ease-spring`.
@@ -705,18 +725,19 @@ The UI is German; the examples below are the German UI strings, with English glo
   person or ingredient per row; tappable where there is more to see. Running text is for one
   thought only; longer explanations (help answers) are one short paragraph per thought.
   Separate elements need space, not more boxes: no extra borders or cards around them.
-- **Show it when that is faster than reading it.** A share or progress is a thin neutral bar
-  (`ShareRow`, `ShareBar`) next to its numbers and replaces the sentence. Never colour or shape alone;
-  verdicts and allergens keep their words.
+- **Show, don't write** (section "Direction") comes before every rule here: first ask whether the
+  text is needed at all. A share or progress is a thin neutral bar (`ShareRow`, `ShareBar`) next to
+  its numbers and replaces the sentence.
 - **Buttons say what happens:** a verb, with an object if needed („Hinzufügen“, „Neu bewerten“,
   „Gruppe anlegen“, „Alex löschen“: import, re-assess, create group, delete Alex).
   Never „OK“, „Absenden“ ("Submit"), „Klicken Sie hier“ ("Click here").
 - **Informal "du", sentence case, otherwise normal spelling.** No ALL CAPS, no
   exclamation marks, no emojis. `de.json` is Standard German with ß; the Swiss
   spelling („heisst“) is produced automatically in `de-CH`.
-- **Feedback:** success short („Gespeichert.“, "Saved."). Errors say what's going on and what
-  helps now („Import hat nicht geklappt“, "Import didn't work", + reason + „Nochmal
-  versuchen“, "Try again"). No blame, no technical details as the main text.
+- **Feedback:** the changed thing shows a success itself ("Motion"); only where it cannot (not on
+  the screen, or an undo is offered) a short toast („Gespeichert.“, "Saved."). Errors say what's
+  going on and what helps now („Import hat nicht geklappt“, "Import didn't work", + reason +
+  „Nochmal versuchen“, "Try again"). No blame, no technical details as the main text.
 - **Dependent options** sit directly below what they depend on, and are only
   visible while it is switched on (example: „Auch „Unsicher“ meiden“, "Also avoid
   'uncertain'", only when histamine intolerance is on; „Fisch und Fleisch ganz frisch“,
@@ -747,14 +768,13 @@ The "Say" and "Don't say" columns are the German UI words. `GlossaryTests` fails
 | Gruppe | Haushalt-Profil, Audience | saved selection of people (group) |
 | Heute für | Bewertet für (as a control) | "Today for": who is eating today |
 | Gäste | Besuch, Gast-Profil | guests: extra people at the table without their own settings, count for the amounts only |
-| Stimme aufnehmen, Aufnahme · „Oma erzählt“ | Audio, Voice, Memo, Tonspur | someone tells a recipe aloud; the recording is an „Aufnahme“, its card says who „erzählt“ |
+| Person und Stimme, Aufnahme · „Von Oma“, „Oma erzählt“ | Audio, Voice, Memo, Tonspur, Autor | who a recipe comes from; the recording of them telling it is an „Aufnahme“ and optional |
 | Portionen, „Für 3 Personen“ | Servings, Ausbeute, Yield | portions: what the recipe's amounts are for; amounts are shown "for" the people under „Heute für“ |
 | Unverträglichkeit, Histaminintoleranz, Laktoseintoleranz | Allergie, HIT | intolerance, histamine intolerance, lactose intolerance: a property of a person |
 | die Liste, Verträglichkeitsliste | SIGHI, Wissensbasis, DB | "the list", tolerability list: basis of the assessment |
 | Allergiekarte | Küchenkarte, Allergiepass, Chef-Card | card for restaurant staff: what to leave out and what to ask, in the restaurant's language (ADR 0033). The one place "Allergie" is used for intolerances too: the term guests and staff know (decided 2026-12-09) |
 | Eher nicht / Nachfragen | Grün, passt (for menu dishes) | the only two answers for a dish on a photographed menu or on a photo of the plate; a menu dish never „passt“ (ADR 0033) |
-| Importieren | Scrapen, Einlesen | import: fetch a recipe from Chefkoch |
-| Rezept hinzufügen | Rezept importieren (for all ways together) | add recipe: link, photo, text or written by hand |
+| Hinzufügen, Rezept hinzufügen | Importieren, Scrapen, Einlesen | add recipe: link, photo, text or written by hand |
 | Neu bewerten | Aktualisieren, Refresh | re-assess: reload a recipe with an old rating from its page and assess it |
 | Einstellungen | Profile, Settings | settings: page `/profile` |
 | Suchen | Durchsuchen, Finden | search: recipe list by title and ingredient |
@@ -854,8 +874,8 @@ so **the assessment is the heart of the UI**:
    - The status page refreshes without reloading (`data-autorefresh`, no meta refresh); while a
      recipe is added it asks first and renders again only when there is more to see
      (`js/import-activity.js`).
-   - Feedback after an action appears as a notice at the bottom (`<Notice Toast>`), because
-     the top of the page is often out of view then.
+   - Feedback the changed thing cannot show itself (section "Copy", "Feedback") appears as a notice
+     at the bottom (`<Notice Toast>`), because the top of the page is often out of view then.
    - Fonts are preloaded. Page moves inside the app follow "Motion" (ADR 0077): they
      never wait for the server longer than `--nav-wait` and never fade the whole page.
 12. **Navigation shows places, not actions (2026-12-07).** Tabs/top navigation only for

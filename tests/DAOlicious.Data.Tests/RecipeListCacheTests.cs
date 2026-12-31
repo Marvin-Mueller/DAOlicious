@@ -99,6 +99,20 @@ public sealed class RecipeListCacheTests : IDisposable
     }
 
     [Fact]
+    public void Translated_names_are_kept_until_a_translation_is_stored()
+    {
+        Execute(Db, "CREATE TABLE recipe_translations (recipe_id TEXT, lang TEXT, title TEXT, ingredients_json TEXT, instructions_json TEXT)");
+        Age();
+        var query = new SqliteRecipeQuery(ConnectionString);
+        var (name, names) = Assert.Single(query.TranslatedIngredients());
+        Assert.Same(names, Assert.Single(query.TranslatedIngredients()).Value);
+
+        Execute(Db, """INSERT INTO recipe_translations VALUES ('a', 'en', 'A', '[{"text":"1 apple","item":"apple"}]', '[]')""");
+
+        Assert.Equal(["apple"], query.TranslatedIngredients()[name]);
+    }
+
+    [Fact]
     public void Writes_in_wal_mode_show_up_too()
     {
         Execute(Db, "PRAGMA journal_mode=WAL");

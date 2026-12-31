@@ -303,6 +303,37 @@ public class BakeSwapTests
         Assert.DoesNotContain(Kb.FindAll(ingredient, ingredient, CookingContext.Any), s => s.Note == KnowledgeBase.EitherOrNote);
     }
 
+    /// <summary>A bread with an entry of its own is baked from the flour like any other, so the line stays one flour.</summary>
+    [Theory]
+    [InlineData("Glutenfreies Mehl für Weihnachtsbrot oder Brötchen")]
+    [InlineData("Glutenfreies Mehl für Brot oder Weihnachtsbrot")]
+    [InlineData("Glutenfreies Mehl für Weihnachtsbrot oder Kuchen")]
+    [InlineData("Glutenfreies Mehl für Brot oder Christbrot")]
+    [InlineData("Glutenfreies Mehl für Brot oder Osterbrot")]
+    [InlineData("Glutenfreies Mehl für Klosterbrot oder Brötchen")]
+    [InlineData("Glutenfreies Mehl für Weihnachts-Brot oder Brötchen")]
+    [InlineData("Glutenfreies Mehl für Brot oder Weihnachts-Brot")]
+    [InlineData("Glutenfreies Mehl für Weihnachts-Brote oder Brötchen")]
+    [InlineData("Glutenfreies Mehl für Brot oder Weihnachts-Brote")]
+    [InlineData("Glutenfreies Mehl für Christ-Brot oder Brötchen")]
+    [InlineData("Glutenfreies Mehl für Brot oder Christ-Brote")]
+    [InlineData("Glutenfreies Mehl für Oster-Brot oder Brötchen")]
+    [InlineData("Glutenfreies Mehl für Brot oder Oster-Brote")]
+    [InlineData("Glutenfreies Mehl für Brot oder Christbrote")]
+    public void GlutenFreeFlourForAFestiveBread_StaysGlutenFree(string ingredient) =>
+        Assert.False(Kb.LookupProfile(ingredient, ingredient)?.Contains.HasFlag(FoodTraits.Gluten) ?? true);
+
+    [Theory]
+    [InlineData("Mehl für Weihnachtsbrot oder Brötchen")]
+    [InlineData("Mehl für Brot oder Weihnachtsbrot")]
+    [InlineData("Mehl für Brot oder Osterbrot")]
+    [InlineData("Mehl für Weihnachts-Brot oder Brötchen")]
+    [InlineData("Mehl für Brot oder Weihnachts-Brote")]
+    [InlineData("Mehl für Christ-Brot oder Brötchen")]
+    [InlineData("Mehl für Brot oder Oster-Brot")]
+    public void FlourForAFestiveBread_IsNoChoice(string ingredient) =>
+        Assert.DoesNotContain(Kb.FindAll(ingredient, ingredient, CookingContext.Any), s => s.Note == KnowledgeBase.EitherOrNote);
+
     private static bool IsDough(Substitution swap) => swap.ToDisplay.Contains("teig", StringComparison.Ordinal);
 
     /// <summary>Behind the "oder" stands a food to take instead of the dough, so the line keeps both to pick from.</summary>

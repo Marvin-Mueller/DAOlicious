@@ -87,6 +87,7 @@ public sealed partial class HostGuideTests
     [InlineData("erdnuss", null, false, true)]
     [InlineData("erdnuss-curry", null, false, true)]
     [InlineData("lasagne", "histamine", true, false)]
+    [InlineData("F\u00fcr die Erdnusssauce", null, true, false)]
     [InlineData("sauce", "unknown", false, false)]
     public void Check_AHeadingIsShown_WhenAListKnowsAProblemInIt(string name, string? gap, bool open, bool change)
     {
@@ -99,6 +100,24 @@ public sealed partial class HostGuideTests
         Assert.Equal(open || change ? Verdict.Yellow : Verdict.Green, answer.Verdict);
         Assert.Equal(open ? 1 : 0, answer.Open.Count);
         Assert.Equal(change ? 1 : 0, answer.Changes.Count);
+        Assert.Equal(open || change, answer.Title is null);
+    }
+
+    [Theory]
+    [InlineData("F\u00fcr den Fisch", null)]
+    [InlineData("Fischlasagne", "histamine")]
+    [InlineData("Lachs", null)]
+    public void Check_AHeadingKeepsWhatMustBeFresh(string name, string? gap)
+    {
+        var histamine = Robin with { Settings = new IntoleranceSettings(true, false, true) };
+        var fish = Flag(name, name, "Supporting") with { Lactose = "None", HistamineClass = "Uncertain", FreshnessDependent = true, Gap = gap };
+
+        var answer = HostCheck.ForList(new RatedList(
+            Detail(name, [Line("4 Filets", "filets")], [], null, ""), [Detail("", [Line(name, name)], [fish], null, "")]), Table(histamine));
+
+        Assert.Equal([name], answer.Fresh);
+        Assert.Empty(answer.Changes);
+        Assert.Null(answer.Title);
     }
 
     [Fact]

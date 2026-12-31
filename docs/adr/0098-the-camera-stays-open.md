@@ -11,33 +11,22 @@ row. A "continuous mode" would be one more thing to choose beforehand, and scann
 must not take one tap more than before.
 
 ## Decision
-1. **No mode.** The camera of `/scan` simply goes on (`js/pages/scan-keep.js`). A product's answer
-   appears below the picture, the next one turns it into a row. A single photo still opens its check
-   page by itself; only from the second catch on do rows collect. Without the script the page's
-   forms work one at a time as before.
-2. **The model says what belongs together.** The photo taken right before is sent along with the next one,
-   and the sorting question also asks whether it is a further page of the same recipe or menu.
-   Then the pages are read again as one (at most six); in doubt they stay two things. "Next page" on
-   the check page leads back to the camera.
-3. **A photo of food stores starts the walk.** `recognise.py` knows the kind `stock`. From then on the
-   camera takes stills by itself: when the picture is calm, bright enough and shows something else
-   than the last still. No video leaves the phone. `stocktake.py` names the foods, three photos
-   at a time. The walk never waits: stills queue on the phone, also without a connection, and what was
-   found appears one by one.
-   Each still is seen as a small picture whose sign says whether it waits, is read or is done; the
-   words for it are for screen readers only.
-   Barcodes read on the way come from the product data, not from the model.
-4. **One check at the end.** Clear foods are ticked, guesses are not, what is at home already is only
-   counted. One button puts the rest away. While photos are
-   still read the app may be closed; the list waits under "At home". `Pantry.TakeStock` only adds: an item already there stays
-   as it is, because the size on a package says nothing about what is left in it.
-5. **Costs stay inside the limit of ADR 0095.** At most 30 stills per walk, each counting towards
-   the 60 photos per household and day, read by the smallest model: about a cent per walk.
+1. **No mode.** The camera of `/scan` goes on by itself; what is caught decides what happens. Without
+   the script the page's forms work one at a time as before.
+2. **The ingest says what belongs together.** The photo taken right before is sent along with the next
+   one, and the one sorting call of ADR 0095 also answers whether it is a further page.
+3. **A scan of food stores becomes a walk and keeps its folder.** Stills and barcodes are added to the
+   same scan folder while an ingest job of its own (`TakeStock`, `stocktake.py`, contract `stock.json`)
+   reads them, several requests inside the one ingest process the machine allows (ADR 0003). The app
+   takes stills on the phone; no video leaves it.
+4. **The pantry only gains.** One check by the person at the end, then `Pantry.TakeStock` adds what is
+   not there yet. The model names foods, it never rates them.
+5. **Costs stay inside the daily limit of ADR 0095**: every still counts towards it.
+
+How it behaves, step by step: [features/scan.md](../features/scan.md#the-camera-stays-open).
 
 ## Consequences
-- Stills are deleted as soon as they are read, except the first, which stays a day so the scan can be
-  sorted again. All of them go when the list is taken over.
-- Nothing here rates food. Names from the walk are proposals until the person confirms them.
-- Thresholds for "calm" and "something else" were set with a drawn picture, not in a real kitchen.
+- A walk outlives the page: it waits under "At home" until it is checked, at most a day.
+- A photo can arrive while the job that reads the walk is ending, so that job may be queued again
+  while it runs, unlike other jobs.
 - What is no longer at home is not noticed: the walk never removes anything.
-- Taking over several different things with one button is left for a next step.
