@@ -220,14 +220,16 @@ public sealed partial class HostGuideTests
 
         Assert.Contains("problem=long", await PostAsync(client, url, new string('x', HostCheck.MaxText + 1)), StringComparison.Ordinal);
         Assert.Contains("problem=long", await PostAsync(client, url, string.Concat(Enumerable.Repeat("1 Ei\n", 61))), StringComparison.Ordinal);
-        for (var i = 0; i < HostGuideStore.MaxChecks; i++)
+        var kept = Directory.GetDirectories(home.Drafts.Root).Length;
+        Assert.Equal(2, kept); // refused texts stay to be shortened, and count
+        for (var i = kept; i < HostGuideStore.MaxChecks; i++)
         {
             Assert.True(home.HostGuides.TakeCheck(link.Id));
         }
 
         Assert.Contains("problem=limit", await PostAsync(client, url, "Reis, Rahm"), StringComparison.Ordinal);
         Assert.Equal("/host/nope", await PostAsync(client, url, "Reis, Rahm", "/host/nope"));
-        Assert.False(Directory.Exists(home.Drafts.Root) && Directory.GetDirectories(home.Drafts.Root).Length > 0);
+        Assert.Equal(kept, Directory.GetDirectories(home.Drafts.Root).Length);
     }
 
     [Fact]

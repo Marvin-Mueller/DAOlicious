@@ -33,6 +33,18 @@ public sealed partial class HostGuideTests
     [InlineData("200 g rice\n2 dl cream\nInstructions\nCook.", HostPlanKind.Whole)]
     [InlineData("200 g Reis\nDen Reis im Rahm bei kleiner Hitze unter gelegentlichem Rühren weich kochen. Danach salzen und sofort servieren.", HostPlanKind.Whole)]
     [InlineData("Reis, Rahm, Butter, Salz, Pfeffer, Zwiebeln, Knoblauch, Petersilie, Schnittlauch, Olivenöl, Zitrone, Parmesan", HostPlanKind.List)]
+    [InlineData("200 g Reis\n2 dl Rahm\nZubereitung: Den Reis im Rahm weich kochen, dann salzen.", HostPlanKind.Whole)]
+    [InlineData("200 g Reis\n2 dl Rahm\nSchritt 1: Kochen", HostPlanKind.Whole)]
+    [InlineData("200 g Reis\n2 dl Rahm\n1. Reis kochen.\n2. Salzen.", HostPlanKind.Whole)]
+    [InlineData("200 g Reis\n2 dl Rahm\n1. Reis kochen\n2. Rahm zugeben", HostPlanKind.Whole)]
+    [InlineData("200 g Reis\n2 dl Rahm\nReis kochen. Salzen.", HostPlanKind.Whole)]
+    [InlineData("200 g rice\n2 dl cream\nCook the rice.\nAdd the cream.", HostPlanKind.Whole)]
+    [InlineData("1. 200 g Reis\n2. 2 dl Rahm\n3. Salz", HostPlanKind.List)]
+    [InlineData("200 g Reis, 10 min. gekocht\n1 EL geh. Petersilie\nButter, geschmolzen\nSalz und Pfeffer.", HostPlanKind.List)]
+    [InlineData("Dieses Rezept wollte ich am Samstag für euch kochen, wenn ihr zu uns kommt, sagt mir doch bitte kurz, ob das für alle geht\nhttps://example.org/rahmreis", HostPlanKind.Link)]
+    [InlineData("Hallo zusammen\nDieses Rezept wollte ich am Samstag für euch kochen\nLiebe Grüsse\nhttps://example.org/rahmreis", HostPlanKind.Link)]
+    [InlineData("Reis\nRahm\nSalz\nhttps://example.org/rahmreis", HostPlanKind.List)]
+    [InlineData("Reis, Rahm, Butter, Salz, Pfeffer https://example.org/rahmreis", HostPlanKind.List)]
     public void Plan_TellsApartWhatAHostHandsOver(string text, object kind) =>
         Assert.Equal((HostPlanKind)kind, HostPlan.Of(text, new FormFileCollection()).Kind);
 
@@ -157,6 +169,55 @@ public sealed partial class HostGuideTests
     }
 
     [Fact]
+    public async Task Plan_ARefusedTextStaysInTheField_ButNotInTheAddress()
+    {
+        await using var factory = new HostFactory(_dir, _recipes, importer: new FakeRecipeImporter { RatedList = CreamList });
+        using var client = factory.CreateClient(NoRedirect);
+        var (home, url) = Open(factory);
+
+        var address = await PostAsync(client, url, "200 g Reis\n\nZubereitung:\nAlles kochen.");
+
+        Assert.DoesNotContain("Reis", address, StringComparison.Ordinal);
+        Assert.Contains("200 g Reis", await client.GetStringAsync(new Uri(address, UriKind.Relative)), StringComparison.Ordinal);
+        Assert.Equal(1, Assert.Single(home.HostGuides.Open(DateOnly.MinValue)).Checks);
+        Assert.Empty(home.Drafts.Open());
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Plan_AReadyDraftIsStillConvertedWhenTheHouseholdAsks(bool asksForUnits)
+    {
+        var drafts = new DraftStore(Path.Combine(_dir, "drafts"), TimeProvider.System);
+        var id = await drafts.CreateHostPlanAsync([], text: null, "https://www.instagram.com/p/x", isWhole: false, CancellationToken.None);
+        await File.WriteAllTextAsync(Path.Combine(drafts.FolderOf(id), "recipe.json"), ReadFromPhoto);
+        Assert.True(drafts.ShareHostRecipe(id, out var draft));
+        if (asksForUnits)
+        {
+            Assert.True(drafts.RequestUnits(draft!, "us"));
+        }
+
+        Assert.Equal(!asksForUnits, drafts.TakeReady(draft!));
+        Assert.False(drafts.TakeReady(draft!));
+    }
+
+    [Fact]
+    public async Task Plan_AnUploadBrokenOffOnTheWayIsSweptLikeAnyList()
+    {
+        var drafts = new DraftStore(Path.Combine(_dir, "drafts"), TimeProvider.System);
+        await using var photo = new MemoryStream([1]);
+        await using var breaking = new BreakingStream();
+
+        _ = await Assert.ThrowsAsync<IOException>(() => drafts.CreateHostPlanAsync(
+            [new DraftFile("a.jpg", "image/jpeg", photo), new DraftFile("b.jpg", "image/jpeg", breaking)], text: null, url: null, isWhole: false, CancellationToken.None));
+        var folder = Assert.Single(Directory.GetDirectories(drafts.Root));
+        Directory.SetLastWriteTimeUtc(folder, DateTime.UtcNow - DraftStore.HostListLifetime - TimeSpan.FromMinutes(5));
+        drafts.SweepHostLists();
+
+        Assert.Empty(Directory.GetDirectories(drafts.Root));
+    }
+
+    [Fact]
     public async Task Plan_ScanPageHasTheAppsWaysIn_ButAddsNothing()
     {
         await using var factory = new HostFactory(_dir, _recipes, reading: true);
@@ -266,6 +327,12 @@ public sealed partial class HostGuideTests
         Assert.Equal(0, Assert.Single(home.HostGuides.Open(DateOnly.MinValue)).Readings);
         var page = await client.GetStringAsync(new Uri($"{url}?problem=reads", UriKind.Relative));
         Assert.Contains("keine weiteren Fotos", page, StringComparison.Ordinal);
+    }
+
+    /// <summary>An upload whose connection breaks.</summary>
+    private sealed class BreakingStream : MemoryStream
+    {
+        public override Task CopyToAsync(Stream destination, int bufferSize, CancellationToken cancellationToken) => throw new IOException("gone");
     }
 
     private static string JobOf(string address) => JobParam().Match(address).Groups[1].Value;

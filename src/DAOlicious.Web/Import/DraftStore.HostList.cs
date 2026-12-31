@@ -44,13 +44,17 @@ public sealed partial class DraftStore
     /// <summary>Creates a folder for what a host wants checked: photos, a link, or a text, which can be a list or a whole recipe.</summary>
     public async Task<string> CreateHostPlanAsync(IReadOnlyList<DraftFile> files, string? text, string? url, bool isWhole, CancellationToken ct)
     {
+        ArgumentNullException.ThrowIfNull(files);
         SweepHostLists();
-        var id = await CreateAsync(files, text, url, ct).ConfigureAwait(false);
+        var id = await CreateAsync([], text, url, ct).ConfigureAwait(false);
         await File.WriteAllTextAsync(Path.Combine(FolderOf(id), "kind.txt"), HostListKind, ct).ConfigureAwait(false);
         if (isWhole)
         {
             await File.WriteAllTextAsync(Path.Combine(FolderOf(id), "whole"), string.Empty, ct).ConfigureAwait(false);
         }
+
+        // Last: a request broken off on the way leaves only a folder that the sweep knows.
+        await SaveInputsAsync(FolderOf(id), files, ct).ConfigureAwait(false);
 
         return id;
     }
@@ -109,7 +113,10 @@ public sealed partial class DraftStore
         return true;
     }
 
-    /// <summary>True once for a draft that came ready from a host: there is nothing to read any more.</summary>
+    /// <summary>
+    /// True once for a draft that came ready from a host: there is nothing to read any more. The mark can
+    /// outlive a restart; then the next job is the household's wish to convert the measures.
+    /// </summary>
     public bool TakeReady(string id)
     {
         var mark = Path.Combine(FolderOf(id), ReadyMark);
@@ -119,7 +126,7 @@ public sealed partial class DraftStore
         }
 
         File.Delete(mark);
-        return true;
+        return !File.Exists(Path.Combine(FolderOf(id), UnitsFile));
     }
 
     /// <summary>The rated list, or null while it is not rated or when the id names none.</summary>

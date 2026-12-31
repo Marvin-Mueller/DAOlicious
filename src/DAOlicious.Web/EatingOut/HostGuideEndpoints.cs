@@ -37,6 +37,9 @@ public static class HostGuideEndpoints
     /// <summary>Query parameter on the host's page: why a list was not taken.</summary>
     public const string ProblemParam = "problem";
 
+    /// <summary>Query parameter on the host's page: the folder with the refused text, so it can be shortened.</summary>
+    public const string KeptParam = "kept";
+
     /// <summary>Value of <see cref="ProblemParam"/>: the text is too long.</summary>
     public const string TooLong = "long";
 

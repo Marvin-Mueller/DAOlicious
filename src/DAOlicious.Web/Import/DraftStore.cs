@@ -63,21 +63,7 @@ public sealed partial class DraftStore(string root, TimeProvider time)
 
         var id = Guid.NewGuid().ToString("N");
         var dir = Directory.CreateDirectory(FolderOf(id)).FullName;
-        if (files.Count > 0)
-        {
-            var input = Directory.CreateDirectory(Path.Combine(dir, "input")).FullName;
-            for (var i = 0; i < files.Count; i++)
-            {
-                // Own file names (index + known extension): nothing from the upload reaches the path.
-                var target = Path.Combine(input, $"{i + 1:D2}{SafeExtension(files[i])}");
-                var stream = File.Create(target);
-                await using (stream.ConfigureAwait(false))
-                {
-                    await files[i].Content.CopyToAsync(stream, ct).ConfigureAwait(false);
-                }
-            }
-        }
-
+        await SaveInputsAsync(dir, files, ct).ConfigureAwait(false);
         if (!string.IsNullOrWhiteSpace(text))
         {
             await File.WriteAllTextAsync(Path.Combine(dir, "text.txt"), text.Trim(), ct).ConfigureAwait(false);
@@ -89,6 +75,28 @@ public sealed partial class DraftStore(string root, TimeProvider time)
         }
 
         return id;
+    }
+
+    private static async Task SaveInputsAsync(string dir, IReadOnlyList<DraftFile> files, CancellationToken ct)
+    {
+        if (files.Count == 0)
+        {
+            return;
+        }
+
+        var input = Directory.CreateDirectory(Path.Combine(dir, "input")).FullName;
+        for (var i = 0; i < files.Count; i++)
+        {
+            // Own file names (index + known extension): nothing from the upload reaches the path.
+            var target = Path.Combine(input, $"{i + 1:D2}{SafeExtension(files[i])}");
+#pragma warning disable CA3003 // SafeExtension returns only its own fixed endings; the analyzer does not follow it here
+            var stream = File.Create(target);
+#pragma warning restore CA3003
+            await using (stream.ConfigureAwait(false))
+            {
+                await files[i].Content.CopyToAsync(stream, ct).ConfigureAwait(false);
+            }
+        }
     }
 
     /// <summary>
@@ -228,6 +236,8 @@ public sealed partial class DraftStore(string root, TimeProvider time)
     /// </summary>
     public static readonly IReadOnlyList<string> UnitOrigins = ["us", "uk", "au", "jp"];
 
+    private const string UnitsFile = "units.txt";
+
     /// <summary>
     /// Asks the reading job to convert the draft's measures again with <paramref name="origin"/>
     /// (<c>units.txt</c>); false for an unknown convention or when the draft is gone.
@@ -235,7 +245,7 @@ public sealed partial class DraftStore(string root, TimeProvider time)
     public bool RequestUnits(string id, string? origin)
     {
         return origin is not null && UnitOrigins.Contains(origin)
-            && WriteWhole(Path.Combine(FolderOf(id), "units.txt"), origin);
+            && WriteWhole(Path.Combine(FolderOf(id), UnitsFile), origin);
     }
 
     /// <summary>Stores the link the person gave as the source (null = none); only for photo and text drafts.</summary>

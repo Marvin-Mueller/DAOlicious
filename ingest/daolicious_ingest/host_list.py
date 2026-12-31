@@ -33,6 +33,7 @@ import os
 import re
 import sys
 from collections.abc import Callable
+from functools import partial
 from pathlib import Path
 from typing import Any
 
@@ -129,8 +130,10 @@ def _plain(sentence: str) -> str:
     return " ".join(sentence.casefold().split()).strip(" .:!?")
 
 
-def _translate(page: dict[str, Any]) -> dict[str, Any]:
-    return to_german(page, default_translator(None))
+def _translate(page: dict[str, Any], folder: Path) -> dict[str, Any]:
+    """Keeps the answer only in *folder*: what a host checks is deleted with it."""
+    env = {**os.environ, "DAOLICIOUS_TRANSLATE_CACHE": str(folder / "translation.sqlite")}
+    return to_german(page, default_translator(None, env))
 
 
 def _read_page(url: str, scrape: Scrape, translate: Translate) -> dict[str, Any]:
@@ -147,13 +150,13 @@ def read_recipe(
     *,
     client: Any = None,  # noqa: ANN401 -- anthropic client or test double
     scrape: Scrape = scrape_any,
-    translate: Translate = _translate,
+    translate: Translate | None = None,
 ) -> dict[str, Any] | None:
     """What *folder* holds as a recipe (like a draft), or None for a plain list."""
     link = folder / "url.txt"
     url = link.read_text(encoding="utf-8").strip() if link.is_file() else ""
     if url and not is_social_url(url):
-        return _read_page(url, scrape, translate)
+        return _read_page(url, scrape, translate or partial(_translate, folder=folder))
     if not url and not (folder / "input").is_dir() and not (folder / "whole").is_file():
         return None
     model = os.environ.get("DAOLICIOUS_LLM_MODEL", "").strip() or DEFAULT_MODEL
@@ -166,7 +169,7 @@ def rate_list(
     score: Score = score_recipe,
     client: Any = None,  # noqa: ANN401 -- anthropic client or test double
     scrape: Scrape = scrape_any,
-    translate: Translate = _translate,
+    translate: Translate | None = None,
 ) -> dict[str, Any]:
     """Rate what is in *folder* and write ``rated.json``."""
     recipe = read_recipe(folder, client=client, scrape=scrape, translate=translate)

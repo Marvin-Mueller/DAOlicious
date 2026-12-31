@@ -63,9 +63,14 @@ internal static class HostCheckEndpoints
     private static async Task<string> CheckAsync(
         string token, HostPlan plan, IFormFileCollection files, HouseholdStores household, HostGuideLink link, HttpContext ctx, IImportJobScheduler jobs)
     {
-        string Problem(string why)
+        // The refused text stays in the field to be shortened. It counts like a list, so nobody can fill the disk with it.
+        async Task<string> ProblemAsync(string why)
         {
-            return HostGuideEndpoints.CheckUrl(token, (HostGuideEndpoints.ProblemParam, why));
+            var problem = (HostGuideEndpoints.ProblemParam, why);
+            return plan.Kind != HostPlanKind.Photos && plan.Text.Length <= DraftEndpoints.MaxTextChars + 1 && household.HostGuides.TakeCheck(link.Id)
+                ? HostGuideEndpoints.CheckUrl(token, problem,
+                    (HostGuideEndpoints.KeptParam, await household.Drafts.CreateHostListAsync(plan.Text, ctx.RequestAborted).ConfigureAwait(false)))
+                : HostGuideEndpoints.CheckUrl(token, problem);
         }
 
         var isName = plan.Kind == HostPlanKind.Name;
@@ -94,20 +99,20 @@ internal static class HostCheckEndpoints
         };
         if (refused is not null)
         {
-            return Problem(refused);
+            return await ProblemAsync(refused).ConfigureAwait(false);
         }
 
         if (plan.Kind is HostPlanKind.Name or HostPlanKind.List)
         {
             if (!household.HostGuides.TakeCheck(link.Id))
             {
-                return Problem(HostGuideEndpoints.UsedUp);
+                return await ProblemAsync(HostGuideEndpoints.UsedUp).ConfigureAwait(false);
             }
         }
         // A used-up link must not use up the household's day, nor the day the link.
         else if (link.Readings >= HostGuideStore.MaxReadings || !household.Drafts.CountHostReading() || !household.HostGuides.TakeReading(link.Id))
         {
-            return Problem(HostGuideEndpoints.ReadingUsedUp);
+            return await ProblemAsync(HostGuideEndpoints.ReadingUsedUp).ConfigureAwait(false);
         }
 
         var draft = await CreateAsync(plan, uploads, household.Drafts, ctx.RequestAborted).ConfigureAwait(false);

@@ -8,7 +8,7 @@ from typing import Any
 
 import pytest
 
-from daolicious_ingest import host_list
+from daolicious_ingest import host_list, llm_client
 from daolicious_ingest.draft_error import DraftError
 from daolicious_ingest.host_list import MAX_LINES, lines_of, main, rate_list, title_of
 from daolicious_ingest.llm_fixture import FixtureClient
@@ -152,6 +152,30 @@ def test_a_foreign_page_nobody_translated_is_not_checked(
     rated = rate_list(tmp_path, score=_score, scrape=lambda _: _page("en-US"), translate=translate)
 
     assert len(rated["uncertain"]) == uncertain
+
+
+def test_a_translated_page_leaves_nothing_outside_its_folder(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    folder = tmp_path / "draft"
+    folder.mkdir()
+    (folder / "url.txt").write_text("https://example.org/rice", encoding="utf-8")
+    german = {
+        "title": "Rahmreis",
+        "ingredients": [{"text": line, "item": ""} for line in _page()["ingredients"]],
+        "instructions": ["Alles kochen."],
+    }
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "test")
+    monkeypatch.setenv("DAOLICIOUS_TRANSLATE", "on")
+    monkeypatch.setenv("DAOLICIOUS_TRANSLATE_CACHE", str(tmp_path / "shared.sqlite"))
+    monkeypatch.setattr(llm_client, "LazyClaude", lambda **_: FixtureClient(german))
+
+    rated = rate_list(folder, score=_score, scrape=lambda _: _page("en"))
+
+    assert (rated["title"], rated["uncertain"]) == ("Rahmreis", [])
+    assert (folder / "translation.sqlite").exists()
+    assert [path.name for path in tmp_path.iterdir()] == ["draft"]
 
 
 @pytest.mark.parametrize("whole", [True, False])
