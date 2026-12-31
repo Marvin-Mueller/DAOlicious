@@ -182,6 +182,26 @@ public sealed class LearnedTasteTests
     }
 
     [Fact]
+    public void TheIdeaOfTheDay_GivesEverybodyATurn_AndEveryThirdIsNew()
+    {
+        const int Cycle = 3;
+        var taste = Learn([Person(Kim), Person(Luca)],
+        [
+            Stars("pilz-1", (Kim, 5)), Stars("pilz-2", (Kim, 5)), Stars("pilz-3", (Kim, 5)),
+            Stars("linse-1", (Luca, 5)), Stars("linse-2", (Luca, 5)), Stars("linse-3", (Luca, 5)),
+        ]);
+        // Six recipe ideas, one per cycle; the first round of a day number divisible by 18 is a turn of the first person.
+        var start = DateOnly.FromDayNumber(18 * 41_000);
+
+        string[] ideas = ["pilz-1", "linse-1", "huhn-1", "pilz-1", "linse-1", "huhn-1"];
+        foreach (var (round, liked) in ideas.Index())
+        {
+            Assert.Equal(TasteStep.Liked, IdeaTaste.Wish(taste, Of(liked), start.AddDays(round * Cycle), Cycle));
+            Assert.Equal(TasteStep.Open, IdeaTaste.Wish(taste, Of(liked), start.AddDays((round + 1) * Cycle), Cycle));
+        }
+    }
+
+    [Fact]
     public void ADishTheyToleratedBefore_IsNothingNew()
     {
         var taste = Learn([Person(Kim)], [new RecipeExtras("huhn-1", Tried: [new TriedEntry(Kim, Tolerated: true, Day)])]);

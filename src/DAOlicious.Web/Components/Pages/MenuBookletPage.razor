@@ -130,7 +130,6 @@
 else if (_booklet.Days.Count == 0)
 {
     <EmptyState Title="@T["Booklet.Empty.Title"]" IconName="calendar">
-        <ChildContent><p>@T["Booklet.Empty.Text"]</p></ChildContent>
         <Actions><a href="@MealPlanEndpoints.WeekUrl(_range.From)" class="btn btn--secondary">@T["Plan.Title"]</a></Actions>
     </EmptyState>
 }
