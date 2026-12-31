@@ -1,7 +1,7 @@
 # New finds: recipes the app found at night
 
 The recipe list shows up to three recipes under "New finds" that nobody has brought in yet and
-that suit the people of "Today for". Which portals are read, and why only those:
+that suit the people of "Today for"; the idea of the day on the start page can be one too. Which portals are read, and why only those:
 [ADR 0094](../adr/0094-discover-recipes-at-night.md).
 
 1. **At night** (`DiscoverNightly`): from 03:00 local time, once a day, the job

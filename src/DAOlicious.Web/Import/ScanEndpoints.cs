@@ -4,6 +4,7 @@ using DAOlicious.Web.Diary;
 using DAOlicious.Web.Household;
 using DAOlicious.Web.Localization;
 using DAOlicious.Web.Profiles;
+using DAOlicious.Web.Recipes;
 using DAOlicious.Web.Shopping;
 using Microsoft.AspNetCore.Mvc;
 
@@ -182,7 +183,7 @@ public static class ScanEndpoints
         DraftEndpoints.IsInstagram(input.Link) && (input.TextWithoutLink?.Length ?? 0) <= MaxNameChars;
 
     /// <summary>The recipe list searching for a food: its answer per person stands above the recipes.</summary>
-    public static string SearchHref(string name) => $"/?q={Uri.EscapeDataString(name)}";
+    public static string SearchHref(string name) => $"{RecipeListView.Page}?q={Uri.EscapeDataString(name)}";
 
     private static async Task<string> TakePhotosAsync(
         List<IFormFile> files, HttpContext ctx, DraftStore drafts, DraftReading reading, IImportJobScheduler jobs, CancellationToken ct)

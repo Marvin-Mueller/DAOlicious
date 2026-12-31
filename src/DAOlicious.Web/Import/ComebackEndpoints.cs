@@ -61,7 +61,7 @@ public static class ComebackEndpoints
     {
         if (Current(recipeId, recipes, extras) is not var (recipe, dish))
         {
-            return Results.LocalRedirect("/");
+            return Results.LocalRedirect(RecipeListView.Page);
         }
 
         var page = PageOf(recipe.Id);
@@ -95,7 +95,7 @@ public static class ComebackEndpoints
     {
         if (Current(recipeId, recipes, extras) is not var (recipe, dish))
         {
-            return Results.LocalRedirect("/");
+            return Results.LocalRedirect(RecipeListView.Page);
         }
 
         if (dish.Earlier?.FirstOrDefault(v => v.Number == number) is not { } version)

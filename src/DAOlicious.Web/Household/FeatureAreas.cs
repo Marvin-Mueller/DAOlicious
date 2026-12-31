@@ -16,10 +16,10 @@ public enum FeatureArea
     /// <summary>Costs and prices: cost lines, weekly budget, paid prices. Needs <see cref="Shopping"/>.</summary>
     Budget = 2,
 
-    /// <summary>The eating-out tab (menus, allergy card, restaurants).</summary>
+    /// <summary>Eating out, a row on the start page (menus, allergy card, restaurants).</summary>
     EatingOut = 3,
 
-    /// <summary>The food and symptom diary tab.</summary>
+    /// <summary>The food and symptom diary, on the start page and its own page.</summary>
     Diary = 4,
 
     /// <summary>Nutrition values, Nutri-Score and plate badges.</summary>

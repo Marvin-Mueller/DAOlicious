@@ -355,12 +355,12 @@ public sealed partial class DiaryEndpointTests : IDisposable
     }
 
     [Fact]
-    public async Task SettingsAndManifest_LinkTheDiary()
+    public async Task StartPageAndManifest_LinkTheDiary()
     {
-        var settings = await _client.GetStringAsync(new Uri("/profile", UriKind.Relative));
+        var start = await _client.GetStringAsync(new Uri("/", UriKind.Relative));
         var manifest = await _client.GetStringAsync(new Uri("/manifest.webmanifest", UriKind.Relative));
 
-        Assert.Contains("href=\"/diary\"", settings, StringComparison.Ordinal);
+        Assert.Contains("href=\"/diary\"", start, StringComparison.Ordinal);
         Assert.Contains("\"/diary\"", manifest, StringComparison.Ordinal);
     }
 
