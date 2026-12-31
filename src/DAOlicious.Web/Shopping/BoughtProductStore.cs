@@ -48,8 +48,10 @@ public sealed class BoughtProductStore(HouseholdFolder household, ShoppingProduc
         {
             var all = Load();
             var last = all.Find(b => Is(b, item, market));
-            // Taken away without a market, it stays away at every one.
-            if (all.Exists(b => b.Stopped && b.Item == item && (b.Market is null || Is(b, item, market))) || last?.Day > day || (last?.Day == day && last.Barcode is not null && barcode is null))
+            // Taken away without a market, it stays away at every one; bought without one, it would come back everywhere.
+            var stopped = all.Exists(b => b.Stopped && b.Item == item
+                && (ShoppingPriceStore.SameMarket(b.Market, null) || ShoppingPriceStore.SameMarket(market, null) || Is(b, item, market)));
+            if (stopped || last?.Day > day || (last?.Day == day && last.Barcode is not null && barcode is null))
             {
                 return false;
             }

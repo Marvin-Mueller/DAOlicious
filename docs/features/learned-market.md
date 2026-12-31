@@ -10,7 +10,8 @@ Nobody has to say where they shop or which product they buy:
 - **A choice by hand always wins.** A market chosen for the trip is never replaced, and a product set
   by hand, or confirmed on the receipt check, is never overwritten. A product somebody
   removes does not come back by itself at that market, whoever had set it; removed without a
-  market, it stays away at every one. "Always buy our product
+  market, it stays away at every one, and removed at one market, it is not learned from purchases
+  without a market either. "Always buy our product
   there" moves it, which is no removal: the old market may teach one again, but the moved one wins.
 - **Order of what counts for the market:** receipt, chosen or located market
   ([in-store.md](in-store.md)), own brands, habit.
