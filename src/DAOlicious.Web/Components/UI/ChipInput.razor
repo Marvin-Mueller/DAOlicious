@@ -24,7 +24,7 @@
         <input id="@Field-input" name="@Field" class="input" list="@SuggestionsId"
                maxlength="@TasteRule.MaxLength" placeholder="@Placeholder"
                autocomplete="off" autocapitalize="sentences" enterkeyhint="done"
-               aria-labelledby="@Field-label" aria-describedby="@(Hint is null ? null : $"{Field}-hint")" data-chip-input-field />
+               aria-labelledby="@Field-label" aria-describedby="@(Hint is null ? HintId : $"{Field}-hint")" data-chip-input-field />
         <button type="@(AddSubmits ? "submit" : "button")" class="icon-btn" aria-label="@T["People.Chips.Add"]" data-chip-input-add><Icon Name="plus" /></button>
     </div>
     <template data-chip-input-template>
@@ -49,6 +49,9 @@
     [Parameter] public string? Placeholder { get; set; }
 
     [Parameter] public string? Hint { get; set; }
+
+    /// <summary>Id of a hint outside this list that also covers other settings; used without <see cref="Hint"/>.</summary>
+    [Parameter] public string? HintId { get; set; }
 
     /// <summary>A sub-list inside a fieldset: field label instead of a group heading.</summary>
     [Parameter] public bool Small { get; set; }

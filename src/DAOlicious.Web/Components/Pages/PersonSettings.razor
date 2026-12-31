@@ -322,9 +322,9 @@ else
         <SettingsSheet Id="person-taste" Open="@(OpenSheet == "person-taste")" Title="@T["People.Taste"]">
             <LearnedTasteField Foods="_learned" />
             @* Above both: neither setting touches the verdict. *@
-            <p class="hint">@T["People.Taste.Hint"]</p>
+            <p id="taste-hint" class="hint">@T["People.Taste.Hint"]</p>
             <ChipInput Field="dislikes" Label="@T["People.Dislikes"]" Placeholder="@T["People.Dislikes.Placeholder"]"
-                       Values="dislikes" SuggestionsId="@SuggestionsId" Small="true" />
+                       Values="dislikes" SuggestionsId="@SuggestionsId" Small="true" HintId="taste-hint" />
             @* Taste, like the dislikes (docs/plans/kids.md point 4): hot lines get a quiet note, never a colour. *@
             <input type="hidden" name="mildShown" value="true" />
             @Toggle("mild", _shown.LikesMild(), T["People.Mild"], null)
