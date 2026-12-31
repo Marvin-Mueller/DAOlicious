@@ -1,5 +1,6 @@
 using System.Data.Common;
 using DAOlicious.Data;
+using DAOlicious.Domain;
 using DAOlicious.Web.Planning;
 using DAOlicious.Web.Profiles;
 
@@ -19,13 +20,25 @@ public sealed partial class HouseholdTaste(
     public LearnedTaste For(ActiveAudience audience)
     {
         ArgumentNullException.ThrowIfNull(audience);
+        return For(audience.People);
+    }
+
+    /// <summary>What the app learned about one person, to show on their page.</summary>
+    public IReadOnlyList<LearnedFood> Foods(PersonProfile person)
+    {
+        ArgumentNullException.ThrowIfNull(person);
+        return For([person]).Foods(person.Id);
+    }
+
+    private LearnedTaste For(IReadOnlyList<PersonProfile> people)
+    {
         var today = audiences.Today();
         var all = extras.GetAll();
         var past = plan.GetAll().Where(m => m.Day < today).ToList();
         var ballots = votes.Past(today)
             .SelectMany(v => v.Ballots.Select(b => new TasteBallot(b.Key, b.Value, v.Candidates)))
             .ToList();
-        if (all.Count + past.Count + ballots.Count == 0 && audience.People.All(p => p.Dislikes is not { Count: > 0 }))
+        if (all.Count + past.Count + ballots.Count == 0 && people.All(p => p.Dislikes is not { Count: > 0 } && p.NotLearned is not { Count: > 0 }))
         {
             return LearnedTaste.Nothing;
         }
@@ -34,7 +47,7 @@ public sealed partial class HouseholdTaste(
         {
             // Red ones too: a dish the party must not eat any more still says what they like.
             var dishes = recipes.Query(new RecipeFilter(HideRed: false)).Select(r => TasteDish.Of(r, all.GetValueOrDefault(r.Id))).ToList();
-            return LearnedTaste.Learn(audience.People, dishes, all, Eaten(past), ballots);
+            return LearnedTaste.Learn(people, dishes, all, Eaten(past), ballots);
         }
         catch (DbException ex)
         {

@@ -149,7 +149,8 @@ public static class ProfileEndpoints
                     Words(form, "dislikes"), ParseEnum<ListScore>(form["listScore"]), ParseEnum<AgeGroup>(form["ageGroup"]),
                     // "Mag es mild" (absent in older forms: the stored value stays).
                     IsChecked(form, "mildShown") ? IsChecked(form, "mild") : null,
-                    ParseEnum<Appetite>(form["appetite"]));
+                    ParseEnum<Appetite>(form["appetite"]),
+                    Recipes.TasteBubble.TakenBackIn(form[Recipes.TasteBubble.ShownField], form[Recipes.TasteBubble.Field]));
                 // The household switch on the person page (absent in older forms: membership stays).
                 if (IsChecked(form, "householdShown"))
                 {
