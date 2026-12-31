@@ -10,7 +10,9 @@ from __future__ import annotations
 
 import re
 from collections.abc import Iterator, Sequence
+from functools import lru_cache
 
+from daolicious_ingest.carried_traits import carried_by
 from daolicious_ingest.departments import OTHER, PLURAL_ENDINGS, department_of, normalize
 from daolicious_ingest.known_foods import is_known_food
 
@@ -51,7 +53,7 @@ _CALLED = [
             r"parmesan|gouda|emmentaler|gruyere|feta|mozzarella|ricotta|cheddar|camembert|halloumi"
             r"|sbrinz|pecorino|raclette|edamer|appenzeller|manchego",
         ),
-        (r"^(?:bruehe|bouillon|fond)$", r"bruehe|bouillon|fond$"),
+        (r"^(?:bruehe|bouillon|fond)$", r"brueh(?:e|pulver|wuerfel)|bouillon|fond$"),
         (r"^(?:huhn|huhns|huehnchen|haehnchen|poulet)$", r"huhn|huehn|haehnchen|poulet"),
         (r"^(?:spiegel|ruehr)eier[n]?$", r"^eie?r?$"),
         (r"^muskatnuss$", r"^muskat$"),
@@ -77,21 +79,45 @@ _BAKED = frozenset({
 #: A dough of its own name is made of the flour in the list. These mostly come from the shop.
 _DOUGH_RE = re.compile(r"^(\w+teig)(?:e[ns]?|s|platten|blaetter[n]?|rollen?)?$")
 _BOUGHT_DOUGHS = ("blaetterteig", "filoteig", "yufkateig")
-_FLOUR_RE = re.compile(r"mehl|griess")
+#: "Mehligkochend" and "Mehlwürmer" are no flour.
+_FLOUR_RE = re.compile(r"(?:mehle?s?|griess(?:es)?)$")
 #: "Mehl" in a step ("die Arbeitsfläche mit Mehl bestäuben") is mostly wheat: only plain flour and
-#: flours of wheat and its kin in the list explain it.
+#: flours of wheat and its kinds in the list explain it. Rye and barley hold gluten, but no wheat.
 _WHEAT_FLOUR_RE = re.compile(
-    r"^(?:weizen|ur|dinkel|roggen|gersten|emmer|einkorn|kamut|vollkorn|halb|weiss|ruch|hart|weich"
+    r"^(?:weizen|ur|dinkel|emmer|einkorn|kamut|vollkorn|halb|weiss|ruch|hart|weich"
     r"|zopf|brot|back|kuchen|pizza|spaetzle|spaetzli|bauern|universal|instant)*mehle?s?$"
 )
 #: Named after a food they are not: nutmeg and coconut are no nuts, a pomegranate is no apple.
 _BORROWED_RE = re.compile(
-    r"^(?:(?:muskat|kokos|tiger|betel)n(?:uss|uessen?)|(?:granat|erd)(?:apfel|aepfeln?))$"
+    r"^(?:(?:muskat|kokos|tiger|betel|pfeffer)n(?:uss|uess(?:en?)?)|(?:granat|erd)(?:apfel|aepfeln?))$"
 )
 #: "Walnusskerne" and "Walnusshälften" are the "Walnüsse".
 _PIECES_RE = re.compile(r"(?:kerne?n?|haelften?)$")
 #: What is pressed or mixed from a food does not say that the food itself is in the recipe.
-_MADE_OF_IT_RE = re.compile(r"^(?:kern)?(?:oel|essig|gewuerz|aroma|saft|mus|extrakt)(?:e?[ns])?$")
+_MADE_OF_IT_RE = re.compile(
+    r"(?:kern)?(?:oel|essig|gewuerz|aroma|saft|mus|extrakt|pueree|paste|pulver|mark|creme"
+    r"|sauce|sosse|sirup|likoer|drink|essenz)(?:e?[ns])?$"
+)
+#: Letters that may stand between the two: "Olivenöl", "Sojabohnenöl" with "Sojaboh" as the shortest
+#: form of the bean.
+_LINK_MAX = 3
+#: Spices and broth, mostly sold ground: "Zimt" in a step is the "Zimtpulver" of the list.
+_GROUND_RE = re.compile(
+    r"^(?:zimt|kakao|curry|kurkuma|chili|kreuzkuemmel|kuemmel|kardamom|koriander|nelken|pfeffer"
+    r"|paprika|ingwer|knoblauch|zwiebel|vanille|matcha|laktose|anis|fenchel|muskat|senf"
+    r"|\w*brueh)pulvers?$|^vanillemarks?$"
+)
+#: Made in the recipe from what stands in the list, not bought: "Kartoffelpüree", "Orangensaft".
+_MASHED_RE = re.compile(r"^(?:e?[ns])?(?:pueree|mus|saft)s?$")
+#: What a step says in general, and a food of the list it means although that one holds less:
+#: noodles of another flour, and peanuts for "die Nüsse".
+_SAID_IN_GENERAL = [
+    (re.compile(called), re.compile(listed))
+    for called, listed in (
+        (r"^(?:nudeln?|pasta)$", r"nudeln?$"),
+        (r"^n(?:uss|uessen?)$", r"^erdn(?:uss|uesse)(?:n|kerne?n?|haelften)?$"),
+    )
+]
 #: "Äpfel" of the list is the "Apfel" of "Apfelspalten", "Kräuter" is no "Kraut" and "Brötchen" are
 #: no "Brot".
 _UMLAUT_RE = re.compile(r"(?<=[aou])e")
@@ -131,6 +157,7 @@ _SHELF_ONLY_RE = re.compile(
 _ADJECTIVE_ENDING_RE = re.compile(r"(?<=e)[mnrs]$")
 
 
+@lru_cache(maxsize=4096)
 def names_food(word: str) -> bool:
     """Whether one word of a sentence is a food."""
     plain = normalize(word)
@@ -192,7 +219,11 @@ def is_unlisted_food(word: str, listed: set[str], dish: Sequence[str] = ()) -> b
     plain = normalize(word)
     if not names_food(plain):
         return False
-    if any(called.search(plain) and any(map(kind.search, listed)) for called, kind in _CALLED):
+    if any(
+        called.search(plain) and kind.search(other) and _carries_as_much(plain, other)
+        for called, kind in _CALLED
+        for other in listed
+    ):
         return False
     if plain in _OF_AN_EGG and listed & {"ei", "eier"}:
         return False
@@ -200,7 +231,7 @@ def is_unlisted_food(word: str, listed: set[str], dish: Sequence[str] = ()) -> b
         return False
     if dough := _DOUGH_RE.match(plain):
         return not _has_dough(dough[1], {*listed, *dish})
-    return not _is_listed(plain, listed)
+    return not _is_listed(plain, listed, dish)
 
 
 def _has_dough(dough: str, listed: set[str]) -> bool:
@@ -210,11 +241,23 @@ def _has_dough(dough: str, listed: set[str]) -> bool:
     return dough not in _BOUGHT_DOUGHS and any(_FLOUR_RE.search(other) for other in listed)
 
 
-def _is_listed(word: str, listed: set[str]) -> bool:
-    return any(_stands_for(word, other, listed) for other in listed)
+def _is_listed(word: str, listed: set[str], dish: Sequence[str] = ()) -> bool:
+    return any(
+        _carries_as_much(word, other) for other in listed if _sounds_like(word, other)
+    ) or _is_made_of(word, listed, dish)
 
 
-def _stands_for(word: str, other: str, listed: set[str]) -> bool:
+def _carries_as_much(word: str, other: str) -> bool:
+    """Whether *other* of the list warns of everything *word* of a step holds: "Heilbutt" says
+    nothing of the milk in "Butter", however much the two look alike."""
+    return (
+        word == other
+        or carried_by(word).contains <= carried_by(other).any
+        or any(called.search(word) and kind.search(other) for called, kind in _SAID_IN_GENERAL)
+    )
+
+
+def _sounds_like(word: str, other: str) -> bool:
     """Whether *word* in a step means *other* of the list: "Zwiebelringe", "Nudeln", "Zimt" for
     "Bandnudeln" and "Zimtstange"."""
     forms, others = _forms(word), _forms(other)
@@ -234,24 +277,45 @@ def _stands_for(word: str, other: str, listed: set[str]) -> bool:
         for name in others
     ):
         return True
-    if not themselves and any(
+    return not themselves and any(
         len(form) >= _HEAD_MIN
         and other.startswith(form)
-        and not _MADE_OF_IT_RE.search(other[len(form) :])
+        and (_GROUND_RE.search(other) or not _is_made_from(other, form))
         and not names_food(other[len(form) :])
         for form in forms
-    ):
-        return True
-    # "Buttermilch" is no butter: what follows is a food of its own. "Safranreis" is made of both.
-    rests = {
-        word[len(name) :]
-        for name in others | singular
-        if len(name) >= _HEAD_MIN and word.startswith(name)
-    }
-    return any(
-        not names_food(rest) or (rest not in _LISTED_THEMSELVES and rest in listed)
-        for rest in rests
     )
+
+
+def _is_made_from(other: str, food: str) -> bool:
+    """Whether *other* is an oil, a juice or the like of *food*, which it starts with."""
+    made = _MADE_OF_IT_RE.search(other)
+    return made is not None and made.start() - len(food) <= _LINK_MAX
+
+
+def _is_made_of(word: str, listed: set[str], dish: Sequence[str]) -> bool:
+    """Whether *word* starts with a food of the list and holds nothing besides: "Zwiebelringe".
+
+    "Buttermilch" is no butter: what follows is a food of its own. "Safranreis" is made of both, and
+    the "Apfelstrudel" of the title of everything in the list. "Vanilleeis" next to vanilla holds
+    milk, so it is asked.
+    """
+    for other in listed:
+        others = _forms(other)
+        for name in others | _without_umlaut(others):
+            if len(name) < _HEAD_MIN or not word.startswith(name):
+                continue
+            rest = word[len(name) :]
+            parts = listed if word in dish else {other}
+            if word not in dish and names_food(rest):
+                if rest in _LISTED_THEMSELVES or rest not in listed:
+                    continue
+                parts = {other, rest}
+            there = frozenset[str]().union(*(carried_by(part).any for part in parts))
+            carried = carried_by(word)
+            homemade = word in dish or _MASHED_RE.search(rest)
+            if (carried.contains if homemade else carried.any) <= there:
+                return True
+    return False
 
 
 def _forms(word: str) -> set[str]:

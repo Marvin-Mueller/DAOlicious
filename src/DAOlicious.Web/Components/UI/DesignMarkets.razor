@@ -6,12 +6,17 @@
     <div class="ds-markets" inert>
         <span class="market-line"><MarketLine Market="_open" Household="_all" /></span>
         <span class="market-line"><MarketLine Market="_shut" Household="_all" /></span>
+        <span class="market-line"><MarketLine Market="_open" Household="_all" Sample="_logo" /></span>
+        <span class="market-line"><MarketLine Market="_shut" Household="_all" Sample="_logo" /></span>
+        <span class="market-line"><MarketLine Market="_open" Household="_all" Sample="_logo with { Plate = true }" /></span>
         <MarketTiles Markets="_all" Chosen="_open" />
         <MarketWeek Market="_open" />
     </div>
 </section>
 
 @code {
+    // Neutral: a chain's logo is a trademark and not in this repository.
+    private readonly MarketLogo _logo = new("/img/sample-logo.svg", 3);
     private Market _open = default!;
     private Market _shut = default!;
     private IReadOnlyList<Market> _all = [];

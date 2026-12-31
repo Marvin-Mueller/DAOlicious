@@ -27,7 +27,7 @@ there. So one tap leads to a page with all three, the camera already running.
    apart by the server without a model.
 3. **One small question to a model for photos.** A photo becomes a scan folder of the draft store
    (`kind.txt` = `scan`); the ingest asks the smallest Claude model what it shows
-   (`recognise.py`): recipe, menu, meal, package, plain food or something else, and whether that is
+   (`recognise.py`): recipe, menu, meal, package, plain food, shopping list, receipt or something else, and whether that is
    certain. It never rates anything. Costs well under a tenth of a cent; the reading that follows
    costs what it did before. At most 60 photos per household and day; sorting a photo again counts too.
 4. **The existing readers do the rest.** When it is certain, the worker hands a copy of the photo to
@@ -38,9 +38,8 @@ there. So one tap leads to a page with all three, the camera already running.
    app asks instead of guessing.
 6. **Never reassuring by mistake.** Recognition leads only to pages where the person checks what
    was read. A plain food is never opened by itself: "This looks like tomato" is a proposal to
-   tap, because look-alikes differ in what they do. A package is not judged from its picture: it
-   needs the barcode, read by the device and not guessed by a model.
-
+   tap, because look-alikes differ in what they do. A package is not judged from its picture:
+   it needs the barcode, read by the device and not guessed by a model, or its ingredient list (item 11).
 7. **What was pasted is shown before it is added.** A link or text would start an import at once;
    instead the page shows the recipe behind the link, or the first lines of the text, and only then
    the button to add it exists. Pictures pasted on `/import` are shown too; on `/scan` the next page
@@ -61,17 +60,26 @@ there. So one tap leads to a page with all three, the camera already running.
    what restoring a backup queues, and the ring closes with a tick only after a success. A failure and a
    draft to check stay on the button until they were opened. This replaces the chip on the recipe list
    (addendum of ADR 0011). Pages ask every two seconds, only while something runs and they are in view.
-
-10. **Rating is shown on the foods, and nothing passes for safe before it is done.** Reading and
+10. **Lists, packages and receipts use what is there.** A photographed shopping list has its own reader
+   (`shopping_list_extract.py`), a pasted one is told apart without a model (`ListText`). A receipt
+   goes to the receipt reader (ADR 0030), a package without its barcode to the label reader
+   (ADR 0032). How they behave: [scan.md](../features/scan.md).
+11. **A package without a barcode gets a number of its own**, from the GS1 range that is never printed
+   on a product (`Gtin.Own`). So the answer, the products checked last and the shopping list work as
+   with any other; the number is never looked up or shown.
+12. **A QR code with a link is a pasted link** (item 7), except that its page is only read once the
+   person adds it: a code only has to pass through the picture, and a link that works once must not
+   be used up by that.
+13. **Rating is shown on the foods, and nothing passes for safe before it is done.** Reading and
    rating are two waits. After the first the foods and steps are there, but the verdict's place stays
    grey until the second has ended, and the recipe page (cook, plan, shopping list) opens only then.
    The result arrives as a whole; the page lets it run over the foods: each flagged one gets its mark,
    a substitute takes the place of its original, the verdict lights up last. If a flag finds no line
    on the page, no food is marked, because the others would look safe.
-11. **The other languages follow afterwards.** The recipe is complete once it is rated, so the import
+14. **The other languages follow afterwards.** The recipe is complete once it is rated, so the import
    ends there (`--translate-later`) and a job of its own translates (`ImportJobKind.Translate`). It
    gives way to everything a person waits for and goes on behind it.
-12. **A reading that is certain is stored without the check page** and can be taken back where the
+15. **A reading that is certain is stored without the check page** and can be taken back where the
    recipe opens. A misread or missing line can hide an allergen, so certain is strict
    (`draft_trust.py`): a text is compared with its source word by word, a photo is read twice and both
    readings must agree, a food only a step names is asked about (`step_foods.py`: also those of
@@ -81,9 +89,14 @@ there. So one tap leads to a page with all three, the camera already running.
    may have already. Otherwise the check page shows only the lines in doubt and those the draft may
    have missed, with the rest one tap away; when more than single lines is unclear (`whole_unclear`:
    cut off, handwritten, servings that differ), it shows everything and names the lines in doubt.
-   Known gaps: a general word is explained by any food of its kind ("Käse" by Parmesan or
-   Frischkäse, "Fisch" by Fischsauce, "Mandeln" by Mandelmus), though a second one may be meant,
-   and a plain "Teig", "Dressing" or "Vinaigrette" is not asked about.
+   A food of the list explains a word of a step only if it warns of everything that word holds
+   (`carried_traits.py`, read from the knowledge data): "Heilbutt" sounds like "Butter" but says nothing
+   of its milk. An oil, juice, paste, sauce or the like never explains the food it is made of.
+   Known gaps, left on purpose: a general word is explained by any food of its kind ("Käse" by Parmesan
+   or Frischkäse, "Nudeln" by rice noodles, "Nüsse" by peanuts or walnuts), though a second one may be
+   meant; a dough is explained by any flour; a food that holds an allergen in some products only counts as warning of it;
+   what the knowledge data does not know holds nothing here; and a plain "Teig", "Dressing" or
+   "Vinaigrette" is not asked about.
 
 ## Consequences
 - The photo stays a day in the scan folder, for the correction. `DraftCleanup` then deletes it, at
@@ -94,4 +107,5 @@ there. So one tap leads to a page with all three, the camera already running.
   nowhere to put them, so the page says that dishes need it.
 - The older buttons ("Check a product", "Photograph the dish", the menu photo) stay for now. Once
   the scan has proven itself in daily use, the ones that only duplicate it go.
-- Receipts are not part of it: they belong to a finished shopping trip and are matched against it.
+- A receipt photo stays the same day in the scan folder as every other scan, longer than one sent from the
+  receipt page, which is deleted right after reading.

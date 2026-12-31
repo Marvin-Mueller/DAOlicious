@@ -181,6 +181,18 @@ test('Add recipe: on a recipe that fits the check passes every food', async ({ p
   await expect(fits.forming.locator('.forming__food--warn, .forming__food--stop')).toHaveCount(0);
 });
 
+test('Add recipe: an import that ends before its foods were shown still shows them and their check', async ({ page }) => {
+  const { forming, light, end } = await formingRecipe(page, { tone: 'warn', label: 'Mit Anpassung' }, [{ line: '1 Apfel', tone: 'stop' }]);
+  const read = await forming.locator('.forming').evaluate(el => el.outerHTML);
+  await page.route('**/import/activity/sample/forming', route => route.fulfill({ contentType: 'text/html', body: read }));
+  await forming.locator('.forming__foods').evaluate(el => el.replaceChildren());
+  await expect(forming.locator('.forming__food')).toHaveCount(0);
+  end();
+  await expect(light).toHaveText('Mit Anpassung');
+  await expect(forming.locator('.forming__food--checked')).toHaveCount(4);
+  await expect(forming.locator('.forming__food--stop')).toHaveText('Apfel Passt nicht');
+});
+
 test('Add recipe: a flag without a line lets the check pass no food', async ({ page }) => {
   const lost = await formingRecipe(page, { tone: 'warn', label: 'Mit Anpassung' }, null);
   lost.end();

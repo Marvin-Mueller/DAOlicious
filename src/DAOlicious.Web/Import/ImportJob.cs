@@ -71,11 +71,14 @@ public enum ImportJobKind
     /// <summary>Lay out the household's cookbook for a book printer (ADR 0100): <c>daolicious_ingest.book_pdf</c>.</summary>
     CookbookPdf = 18,
 
+    /// <summary>Read a photographed shopping list into lines to check (Claude, ADR 0095).</summary>
+    ExtractList = 19,
+
     /// <summary>
     /// Translate what was stored without its translations, after whoever added it has the recipe.
     /// Gives way to anything somebody waits for. Started by the app itself.
     /// </summary>
-    Translate = 19,
+    Translate = 20,
 }
 
 /// <summary>Lifecycle state of an import job.</summary>
@@ -171,6 +174,7 @@ public sealed record ImportJob(
         ImportJobKind.Homemade => new TextRef("Homemade.Job"),
         ImportJobKind.DesignMenu => new TextRef("Booklet.Design.Own.Working"),
         ImportJobKind.Recognise => new TextRef("Recognise.Working"),
+        ImportJobKind.ExtractList => new TextRef("Recognise.Reading"),
         ImportJobKind.CookbookPdf => new TextRef("Cookbook.Order.Working"),
         ImportJobKind.Recipe or ImportJobKind.Product or ImportJobKind.Discover or ImportJobKind.HostList or ImportJobKind.Translate => null,
         _ => null,
