@@ -94,6 +94,11 @@ public sealed class HistoryUndo(
 
                     household.History.SetMove(entry.Id, new HistoryMove(now, undo, plan!.Rows), now);
                     Teach(household, entry, plan.Rows, undo, now);
+                    if (!undo && entry.Source == HistorySource.Cooked)
+                    {
+                        household.Cooked.Redo(entry.Group, now, plan.Rows.Where(r => r.Store == "pantry").Select(r => r.Key).ToHashSet(StringComparer.Ordinal));
+                    }
+
                     return true;
             }
         }
@@ -160,13 +165,22 @@ public sealed class HistoryUndo(
                 return (new HistoryItem(entry, there is null, there is not null || household.Diary.CanRestore(meal, entry.PersonId), [], there?.Title), null);
             default:
                 var plan = WithoutGoneRecipes(household, planner.Plan(entry, now));
-                var cooked = entry is { Source: HistorySource.Cooked, IsUndone: false } && household.Cooked.Find(entry.Group, now) is not null;
+                var canMove = plan.Rows.Count > 0;
+                if (entry is { Source: HistorySource.Cooked, IsUndone: true })
+                {
+                    canMove = canMove && household.Cooked.CanRedo(entry.Group, now);
+                }
+                else if (entry.Source == HistorySource.Cooked && household.Cooked.Find(entry.Group, now) is { } dish)
+                {
+                    canMove = CookFinish.GivesBack(household, dish, audiences.LocalDate(dish.At));
+                }
+
                 // Once undone, the row says what had stayed, as long as it is there.
                 var kept = entry.Move is { Undone: true } move
                     ? [.. entry.Changes.Where(c => !move.Rows.Any(r => (r.Store, r.Key) == (c.Store, c.Key)) && planner.IsThere(c)).Select(HistoryPlanner.NameOf)
                         .Where(n => n.Length > 0).Distinct(StringComparer.OrdinalIgnoreCase)]
                     : plan.Kept;
-                return (new HistoryItem(entry, entry.IsUndone, cooked || plan.Rows.Count > 0, kept), plan);
+                return (new HistoryItem(entry, entry.IsUndone, canMove, kept), plan);
         }
     }
 

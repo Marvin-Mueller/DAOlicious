@@ -2,7 +2,7 @@ using DAOlicious.Web.Profiles;
 
 namespace DAOlicious.Web.History;
 
-/// <summary>Undo and "put back" of a history entry; every other message with an undo posts here too.</summary>
+/// <summary>Undo and "put back" of a history entry. The message after cooking has an address of its own, <see cref="Recipes.CookFinish.UndoPath"/>.</summary>
 public static class HistoryEndpoints
 {
     /// <summary>The page.</summary>
@@ -16,6 +16,12 @@ public static class HistoryEndpoints
 
     /// <summary>The page, opened from the camera.</summary>
     public const string FromScanPath = $"{PagePath}?{FromParam}={FromScan}";
+
+    /// <summary><see cref="FromParam"/> for "At home".</summary>
+    public const string FromPantry = "pantry";
+
+    /// <summary>The page, opened from "At home".</summary>
+    public const string FromPantryPath = $"{PagePath}?{FromParam}={FromPantry}";
 
     /// <summary>Form target of "undo"; fields <see cref="IdField"/> and, to return elsewhere, <see cref="BackField"/>.</summary>
     public const string UndoPath = "/history/undo";

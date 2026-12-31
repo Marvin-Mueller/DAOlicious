@@ -194,6 +194,15 @@ public static partial class Pantry
                 .Select(t => t.Before with { Amounts = t.Taken, Opened = t.Before.Opened ?? cookedOn })];
     }
 
+    /// <summary>Whether two states of the pantry differ in a row, an amount or an opened pack.</summary>
+    public static bool Differs(IReadOnlyList<PantryItem> before, IReadOnlyList<PantryItem> after)
+    {
+        ArgumentNullException.ThrowIfNull(before);
+        ArgumentNullException.ThrowIfNull(after);
+        return before.Count != after.Count
+            || before.Zip(after).Any(p => p.First.Key != p.Second.Key || p.First.Opened != p.Second.Opened || !p.First.Amounts.SequenceEqual(p.Second.Amounts));
+    }
+
     /// <summary>
     /// Rows cooking left because nobody knew how much was used, and that somebody says are empty
     /// afterwards. Each take then covers the whole row, so putting it back brings all of it.

@@ -26,6 +26,7 @@ public sealed record CookedAnswer(string PersonId, bool? Tolerated, int? Stars, 
 /// <param name="Answers">What was stored per person.</param>
 /// <param name="Swaps">The answers stored for substitutes.</param>
 /// <param name="Emptied">When a later tap said that something it had left is empty; null when none did.</param>
+/// <param name="Undone">When it was undone; it then only waits for being put back. Null while it counts.</param>
 public sealed record CookedDish(
     string Id,
     string RecipeId,
@@ -36,7 +37,8 @@ public sealed record CookedDish(
     IReadOnlyList<Staple> Restocked,
     IReadOnlyList<CookedAnswer> Answers,
     IReadOnlyList<SubstituteAnswer> Swaps,
-    DateTimeOffset? Emptied = null)
+    DateTimeOffset? Emptied = null,
+    DateTimeOffset? Undone = null)
 {
     /// <summary>What left the pantry in an amount to name, or completely.</summary>
     [System.Text.Json.Serialization.JsonIgnore]
@@ -90,6 +92,18 @@ public sealed class CookedStore(HouseholdFolder household)
         }
     }
 
+    /// <summary>
+    /// Whether an undone cooking may count again: not when the same recipe was finished anew meanwhile,
+    /// because one cooking would then take its food out twice.
+    /// </summary>
+    public bool CanRedo(string? id, DateTimeOffset now)
+    {
+        lock (_gate)
+        {
+            return Stored(now).Find(d => d.Id == id) is not { Undone: not null } dish || !Load(now).Exists(d => IsSame(d, dish.RecipeId, dish.At));
+        }
+    }
+
     /// <summary>The cooking of this recipe that still counts, or null.</summary>
     public CookedDish? Of(string recipeId, DateTimeOffset now) => Recent(now).FirstOrDefault(d => d.RecipeId == recipeId && now - d.At < Lifetime);
 
@@ -115,15 +129,18 @@ public sealed class CookedStore(HouseholdFolder household)
         ArgumentNullException.ThrowIfNull(run);
         lock (_gate)
         {
-            var all = Load(now);
-            var before = all.Find(d => d.RecipeId == recipeId && (at - d.At).Duration() < Lifetime);
+            var all = Stored(now);
+            var before = all.Find(d => d.Undone is null && IsSame(d, recipeId, at));
             var dish = run(before);
-            _file.Save([.. all.Where(d => d != before), dish]);
+            _file.Save([.. all.Where(d => d.Id != before?.Id), dish]);
             return dish;
         }
     }
 
-    /// <summary>Forgets a cooking and gives it to <paramref name="revert"/>, once.</summary>
+    /// <summary>
+    /// Gives a cooking to <paramref name="revert"/>, once. It stays in the file without its answers, so that
+    /// <see cref="Redo"/> can let it count again.
+    /// </summary>
     public CookedDish? Undo(string id, DateTimeOffset now, Action<CookedDish> revert)
     {
         ArgumentNullException.ThrowIfNull(revert);
@@ -136,10 +153,44 @@ public sealed class CookedStore(HouseholdFolder household)
             }
 
             revert(dish);
-            _file.Save([.. all.Where(d => d != dish).Select(d => d.Stored > dish.Stored ? OpenedInstead(d, dish) : d)]);
+            _file.Save([.. Stored(now).Select(d => d.Id == id ? d with { Answers = [], Swaps = [], Undone = now } : d)]);
             return dish;
         }
     }
+
+    /// <summary>
+    /// Lets an undone cooking count again, as if it had never been undone: same moment, same amounts.
+    /// Without this a second tap would take the food out again, and the undo of an earlier dish would not
+    /// know who had used up the rest.
+    /// </summary>
+    /// <param name="id">The cooking.</param>
+    /// <param name="now">Now.</param>
+    /// <param name="taken">Keys of the pantry rows it took from again; what it did not take, a later undo must not give back.</param>
+    public void Redo(string? id, DateTimeOffset now, IReadOnlySet<string> taken)
+    {
+        ArgumentNullException.ThrowIfNull(taken);
+        lock (_gate)
+        {
+            _file.Save([.. Stored(now).Select(d => d.Id == id
+                ? d with { Undone = null, Takes = [.. d.Takes.Where(t => t is { Gone: false, Taken.Count: 0 } || taken.Contains(t.Before.Key))] }
+                : d)]);
+        }
+    }
+
+    /// <summary>Forgets what a deleted person answered; what left the pantry stays.</summary>
+    public void RemovePerson(string? id, DateTimeOffset now)
+    {
+        lock (_gate)
+        {
+            var all = Stored(now);
+            if (all.Exists(d => d.Answers.Any(a => a.PersonId == id)))
+            {
+                _file.Save([.. all.Select(d => d with { Answers = [.. d.Answers.Where(a => a.PersonId != id)] })]);
+            }
+        }
+    }
+
+    private static bool IsSame(CookedDish dish, string recipeId, DateTimeOffset at) => dish.RecipeId == recipeId && (at - dish.At).Duration() < Lifetime;
 
     /// <summary>A pack the undone dish had opened was opened by the next one that used it, so undoing that one too closes it.</summary>
     private static CookedDish OpenedInstead(CookedDish later, CookedDish undone)
@@ -148,7 +199,15 @@ public sealed class CookedStore(HouseholdFolder household)
         return later with { Takes = [.. later.Takes.Select(t => opened.Contains(t.Before.Key) ? t with { Before = t.Before with { Opened = null } } : t)] };
     }
 
-    private List<CookedDish> Load(DateTimeOffset now) =>
+    /// <summary>The cookings that count.</summary>
+    private List<CookedDish> Load(DateTimeOffset now)
+    {
+        var all = Stored(now);
+        var undone = all.Where(d => d.Undone is not null).ToList();
+        return [.. all.Where(d => d.Undone is null).Select(d => undone.Where(u => u.Stored < d.Stored).Aggregate(d, OpenedInstead))];
+    }
+
+    private List<CookedDish> Stored(DateTimeOffset now) =>
         [.. (_file.Load(d => d is { Id: not null, RecipeId: not null, Title: not null, Takes: not null, Restocked: not null, Answers: not null, Swaps: not null }) ?? [])
             .Where(d => now - d.Stored < Kept)];
 }

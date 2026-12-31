@@ -103,6 +103,83 @@ public sealed partial class ShoppingEndpointsTests
     }
 
     [Fact]
+    public async Task History_CookedPutBack_IsTheSameCooking_SoASecondTapTakesNothingTwice()
+    {
+        AtHome("Kartoffeln", 2000);
+        _ = await FinishAsync();
+        _ = await UndoAsync(Newest.Id);
+        _ = await UndoAsync(Newest.Id, HistoryEndpoints.RedoPath);
+
+        _ = await FinishAsync(("person", _robin.Id), ("answer", CookFinish.Good));
+
+        Assert.Equal([new PantryAmount(1200, "g")], Pantry.All()[0].Amounts);
+        _ = Assert.Single(Home.History.Recent(DateTimeOffset.UtcNow));
+        _ = await UndoAsync(Newest.Id);
+        Assert.Equal([new PantryAmount(2000, "g")], Pantry.All()[0].Amounts);
+        Assert.True(Extras.Ratings is null or { Count: 0 });
+    }
+
+    [Fact]
+    public async Task History_CookedPutBack_IsStillKnownToTheUndoOfAnEarlierDish()
+    {
+        SetupMash();
+        AtHome("Kartoffeln", 1600);
+        _ = await FinishAsync();
+        var gratin = Newest.Id;
+        _ = await FinishMashAsync();
+        var mash = Newest.Id;
+        Assert.Empty(Pantry.All());
+        _ = await UndoAsync(mash);
+        _ = await UndoAsync(mash, HistoryEndpoints.RedoPath);
+        Assert.Empty(Pantry.All());
+
+        _ = await UndoAsync(gratin);
+        Assert.Equal([new PantryAmount(800, "g")], Assert.Single(Pantry.All()).Amounts);
+        _ = await UndoAsync(mash);
+        Assert.Equal([new PantryAmount(1600, "g")], Assert.Single(Pantry.All()).Amounts);
+    }
+
+    [Fact]
+    public async Task History_CookedAnew_KeepsTheUndoneOneAway()
+    {
+        AtHome("Kartoffeln", 2000);
+        _ = await FinishAsync();
+        var first = Newest.Id;
+        _ = await UndoAsync(first);
+        _ = await FinishAsync();
+
+        _ = await UndoAsync(first, HistoryEndpoints.RedoPath);
+
+        Assert.Equal([new PantryAmount(1200, "g")], Pantry.All()[0].Amounts);
+        Assert.DoesNotContain(HistoryEndpoints.RedoPath, await HistoryPageAsync(), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task History_CookedAndUsedUpByHandSince_OffersNoUndo()
+    {
+        AtHome("Kartoffeln", 1000);
+        _ = await FinishAsync();
+        _ = Pantry.UseUp("KARTOFFELN");
+
+        var page = await HistoryPageAsync();
+        Assert.Contains("Seither geändert", page, StringComparison.Ordinal);
+        Assert.DoesNotContain(HistoryEndpoints.UndoPath, page, StringComparison.Ordinal);
+        _ = await UndoAsync(Newest.Id);
+        Assert.False(Newest.IsUndone);
+    }
+
+    [Fact]
+    public async Task Pantry_LeadsToTheHistory_AndBack()
+    {
+        AtHome("Kartoffeln", 1000);
+        Assert.DoesNotContain("data-history-link", await TextAsync(PantryEndpoints.PagePath), StringComparison.Ordinal);
+        _ = await FinishAsync();
+
+        Assert.Contains(HistoryEndpoints.FromPantryPath, await TextAsync(PantryEndpoints.PagePath), StringComparison.Ordinal);
+        Assert.Contains($"href=\"{PantryEndpoints.PagePath}\" class=\"back-link\"", await TextAsync(HistoryEndpoints.FromPantryPath), StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task History_MovedHome_ComesBackToTheList_AlsoWhenItsRecipeIsGone()
     {
         _ = await PostAsync("/recipe/gratin", "/shopping/recipes", new() { ["recipeId"] = "gratin" });

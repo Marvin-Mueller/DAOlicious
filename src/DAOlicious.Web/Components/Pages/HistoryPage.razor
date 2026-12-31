@@ -9,10 +9,10 @@
 
 @* What the app added or took out, newest first, each row with its undo (docs/features/history.md). *@
 <div class="narrow">
-@if (FromScan)
+@if (_origin is { } origin)
 {
     <PageTitle>@T["Page.Title", T["History.Title"]]</PageTitle>
-    <a href="@ScanEndpoints.Path" class="back-link"><Icon Name="chevron-left" />@T["Recognise.Title"]</a>
+    <a href="@origin.Href" class="back-link"><Icon Name="chevron-left" />@T[origin.Label]</a>
     <header class="page-header"><h1 class="page-title">@T["History.Title"]</h1></header>
 }
 else
@@ -70,9 +70,9 @@ else
                         <form method="post" action="@(item.Undone ? HistoryEndpoints.RedoPath : HistoryEndpoints.UndoPath)" data-enhance class="history__undo">
                             <AntiforgeryToken />
                             <input type="hidden" name="@HistoryEndpoints.IdField" value="@entry.Id" />
-                            @if (FromScan)
+                            @if (_origin is { Back: var back })
                             {
-                                <input type="hidden" name="@HistoryEndpoints.BackField" value="@HistoryEndpoints.FromScanPath" />
+                                <input type="hidden" name="@HistoryEndpoints.BackField" value="@back" />
                             }
                             <button type="submit" class="icon-btn" aria-describedby="@entry.Id"
                                     aria-label="@(item.Undone ? T["Recipe.Deleted.Restore"] : T["Menu.Undo"])"
@@ -91,16 +91,22 @@ else
 @code {
     [CascadingParameter] private HttpContext? HttpContext { get; set; }
 
-    /// <summary>Opened from the camera page: the way back leads there.</summary>
+    /// <summary>The page it was opened from: the way back leads there. Without one, to the settings.</summary>
     [SupplyParameterFromQuery(Name = HistoryEndpoints.FromParam)] private string? From { get; set; }
 
-    private bool FromScan => From == HistoryEndpoints.FromScan;
+    private (string Href, string Label, string Back)? _origin;
 
     private IReadOnlyList<IGrouping<DateOnly, HistoryItem>> _days = [];
     private bool _several;
 
     protected override void OnInitialized()
     {
+        _origin = From switch
+        {
+            HistoryEndpoints.FromScan => (ScanEndpoints.Path, "Recognise.Title", HistoryEndpoints.FromScanPath),
+            HistoryEndpoints.FromPantry => (PantryEndpoints.PagePath, "Pantry.Title", HistoryEndpoints.FromPantryPath),
+            _ => null,
+        };
         _days = [.. History.Items().GroupBy(i => Audiences.LocalDate(i.Entry.At))];
         _several = HttpContext?.RequestServices.CurrentAccounts().Count > 1;
     }
