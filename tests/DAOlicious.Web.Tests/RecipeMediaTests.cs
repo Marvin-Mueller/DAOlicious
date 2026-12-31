@@ -93,7 +93,7 @@ public sealed class RecipeMediaEndpointTests : IDisposable
 
         var resp = await _host.Client.PostAsync(new Uri("/recipes/photos", UriKind.Relative), form);
 
-        Assert.Equal("/recipe/gratin?media=ok#fotos", resp.Headers.Location?.OriginalString);
+        Assert.Equal("/recipe/gratin?media=photo#fotos", resp.Headers.Location?.OriginalString);
         var name = Assert.Single(_host.Extras.Get("gratin").Photos ?? []);
         var served = await _host.Client.GetAsync(new Uri($"/recipes/photo/{name}", UriKind.Relative));
         Assert.Equal(HttpStatusCode.OK, served.StatusCode);
@@ -135,5 +135,16 @@ public sealed class RecipeMediaEndpointTests : IDisposable
         Assert.Contains("youtube-nocookie.com/embed/dQw4w9WgXcQ", page, StringComparison.Ordinal);
         Assert.Contains("https://", page, StringComparison.Ordinal);
         Assert.Contains("role=\"alert\"", page, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task FirstPhoto_IsThePictureAtTheTop_SoThePageStaysThere()
+    {
+        var token = await _host.TokenAsync("/recipe/gratin");
+        _ = await _host.PostAsync("/recipes/video", token, ("recipeId", "gratin"), ("url", "https://youtu.be/dQw4w9WgXcQ"));
+        _host.Extras.AddPhotos("gratin", ["0123456789abcdef0123456789abcdef.jpg"]);
+
+        Assert.DoesNotContain("data-scroll-here", await _host.Client.GetStringAsync(new Uri("/recipe/gratin?media=photo", UriKind.Relative)), StringComparison.Ordinal);
+        Assert.Contains("data-scroll-here", await _host.Client.GetStringAsync(new Uri("/recipe/gratin?media=video", UriKind.Relative)), StringComparison.Ordinal);
     }
 }

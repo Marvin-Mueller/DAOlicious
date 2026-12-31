@@ -9,7 +9,7 @@
             <h2 id="@($"{SheetId}-title")" class="sheet__title">@T["Recipe.Media.AddVideo"]</h2>
             <button type="button" class="btn btn--quiet" popovertarget="@SheetId" popovertargetaction="hide">@T["Common.Cancel"]</button>
         </div>
-        <form method="post" action="/recipes/video" data-enhance class="form">
+        <form method="post" action="/recipes/video" data-enhance data-close-sheet class="form">
             <AntiforgeryToken />
             <input type="hidden" name="recipeId" value="@RecipeId" />
             <div class="field">

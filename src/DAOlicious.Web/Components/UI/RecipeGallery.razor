@@ -8,7 +8,7 @@
    the first. The hero and the steps' camera marks open it too (data-viewer-index). *@
 @if (Strip.Count > 0 || Videos.Count > 0 || Trouble)
 {
-    <SectionFold HeadingId="recipe-photos-heading" Title="@Heading" KeepOpen="photos" Class="recipe__photos" Arrive="@(Problem is not null)" Sub>
+    <SectionFold HeadingId="recipe-photos-heading" Title="@Heading" KeepOpen="photos" Class="recipe__photos" Arrive="Arrive" Sub>
         <div id="@RecipeMediaEndpoints.PhotosAnchor" class="gallery">
             @if (ProblemText is { } problem)
             {
@@ -110,7 +110,7 @@
             <h2 id="@($"{AddSheetId}-title")" class="sheet__title">@T["Recipe.Media.AddPhoto"]</h2>
             <button type="button" class="btn btn--quiet" popovertarget="@AddSheetId" popovertargetaction="hide">@T["Common.Cancel"]</button>
         </div>
-        <form method="post" action="/recipes/photos" enctype="multipart/form-data" data-enhance data-upload data-busy-timeout="60000" class="form">
+        <form method="post" action="/recipes/photos" enctype="multipart/form-data" data-enhance data-close-sheet data-upload data-busy-timeout="60000" class="form">
             <AntiforgeryToken />
             <input type="hidden" name="recipeId" value="@RecipeId" />
             @if (Steps.Count > 0)
@@ -158,8 +158,11 @@
     /// <summary>Own photo files of the recipe, step pictures included (the limit counts both).</summary>
     [Parameter] public int PhotoCount { get; set; }
 
-    /// <summary>How adding a photo or video went (<c>?media=</c>): a problem code or <see cref="RecipeMediaEndpoints.Saved"/>.</summary>
+    /// <summary>How adding a photo or video went (<c>?media=</c>): a problem code, <see cref="RecipeMediaEndpoints.SavedVideo"/> or <see cref="RecipeMediaEndpoints.SavedPhoto"/>.</summary>
     [Parameter] public string? Problem { get; set; }
+
+    // The first photo becomes the recipe's picture at the top: then the page stays there.
+    private bool Arrive => Problem is not null && (Problem != RecipeMediaEndpoints.SavedPhoto || Strip.Count > 0);
 
     private bool HasRoom => PhotoCount < RecipePhotoStore.MaxPerRecipe;
 

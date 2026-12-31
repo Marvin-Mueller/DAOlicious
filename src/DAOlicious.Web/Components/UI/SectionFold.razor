@@ -1,6 +1,6 @@
 @* A section of a page that folds away: its heading is the toggle, with an optional value on
    the right that says the gist while it is closed. For parts that are looked up now and then
-   (nutrition, "Wie war's?", the groups of the help page). Native <details>, no JS; a link to
+   ("Wie war's?", the note, the groups of the help page). Native <details>, no JS; a link to
    the section or to anything in it opens it, and it stays as the person left it for the
    browser session (js/hash-fold.js). *@
 <section id="@Id" class="@($"section {Class}".TrimEnd())" aria-labelledby="@HeadingId" data-tour="@Tour" data-scroll-here="@(Arrive ? "" : null)">
