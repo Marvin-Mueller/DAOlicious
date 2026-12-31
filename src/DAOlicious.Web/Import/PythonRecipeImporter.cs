@@ -28,11 +28,11 @@ public sealed partial class PythonRecipeImporter : IRecipeImporter
     private readonly RecipeImportOptions _options;
 
     /// <summary>Initialises the importer with the bound options.</summary>
-    public PythonRecipeImporter(IOptions<RecipeImportOptions> options, HouseholdOnlyPortals? householdOnly = null)
+    public PythonRecipeImporter(IOptions<RecipeImportOptions> options, PrivatePortals? privatePortals = null)
     {
         ArgumentNullException.ThrowIfNull(options);
         _options = options.Value;
-        _householdOnly = householdOnly;
+        _privatePortals = privatePortals;
     }
 
     /// <inheritdoc />
@@ -180,21 +180,7 @@ public sealed partial class PythonRecipeImporter : IRecipeImporter
         CancellationToken ct,
         bool background = false)
     {
-        // --- Build ProcessStartInfo ---
-        var psi = new ProcessStartInfo(pythonPath)
-        {
-            UseShellExecute = false,
-            RedirectStandardOutput = true,
-            RedirectStandardError = true,
-            WorkingDirectory = workingDir,
-        };
-
-        foreach (var arg in argList)
-        {
-            psi.ArgumentList.Add(arg);
-        }
-
-        using var process = new Process { StartInfo = psi };
+        using var process = new Process { StartInfo = StartInfoFor(pythonPath, workingDir, argList) };
 
         try
         {

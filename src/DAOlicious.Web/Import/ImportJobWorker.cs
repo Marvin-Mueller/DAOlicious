@@ -65,6 +65,7 @@ public sealed partial class ImportJobWorker(
             return;
         }
 
+        ModelAccess.SetFor(job.HouseholdId);
         ImportOutcome outcome;
         try
         {
