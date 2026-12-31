@@ -43,6 +43,19 @@ internal sealed partial class PersonReader
                     }
                 }
 
+                if (part.Said is { NamesSomething: false, Unknown.Count: > 0 })
+                {
+                    // "Does not like nuts. Has to throw up": nobody knows what it says, so it may be a reaction.
+                    foreach (var earlier in sentences)
+                    {
+                        for (var i = 0; i < earlier.Count; i++)
+                        {
+                            var dislike = earlier[i].Said.Talk.Contains(Talk.Dislike);
+                            earlier[i] = earlier[i] with { Objected = earlier[i].Objected || dislike, Doubt = earlier[i].Doubt || dislike };
+                        }
+                    }
+                }
+
                 if (parts is [{ Said.OnlyVerb: true } verb])
                 {
                     parts[0] = PartOf(text, verb.Start, part.End);
@@ -88,7 +101,7 @@ internal sealed partial class PersonReader
         }
 
         // Only now every part has all its words, so no name can come back into a text.
-        return [.. sentences.SelectMany(s => ShareText(text, s))];
+        return [.. sentences.SelectMany(s => ShareText(text, s)).Select(p => p with { Text = WithoutJoin(p.Text) })];
     }
 
     private IEnumerable<(int Start, int End)> Cuts(string sentence)
@@ -168,6 +181,13 @@ internal sealed partial class PersonReader
             }
         }
     }
+
+    /// <summary>"And lactose intolerance since 2019" without its "and". The "E" of "E 120" is no "and".</summary>
+    private string WithoutJoin(string text) =>
+        PersonVocabulary.WordRegex().Match(text) is { Success: true, Index: 0 } first && IsPlainAnd(text)
+        && text[first.Length..].TrimStart() is [var next, ..] rest && !char.IsDigit(next)
+            ? rest
+            : text;
 
     private bool IsPlainAnd(string part) =>
         PersonVocabulary.WordRegex().Match(part) is var first && PersonVocabulary.Fold(first.Value) is var key && _words.Joins(key) && !_words.Contrasts(key);

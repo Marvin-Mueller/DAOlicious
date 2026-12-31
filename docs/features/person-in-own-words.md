@@ -48,6 +48,11 @@ missed or misread allergy is dangerous, so what is understood is only ever a pro
   next to a word for eating or avoiding the allergen itself is proposed. So it is when a reaction follows
   ("mag keine Nüsse, ist allergisch", also in the next sentence). The reaction counts for every dislike before it
   ("mag keine Nüsse und keinen Fisch, ist allergisch"), and one in front that names nothing for those behind it.
+  A later sentence nobody understands ("muss davon erbrechen") may be such a reaction, so the allergen is
+  proposed with "Bitte prüfen", and the sentence stays listed.
+- **A single food is saved with all its names.** Recipes say "Karotte", "Möhre" or "Rüebli", and next to
+  "carrots" the app chose the word itself. The row names them all before anything is saved
+  (`PersonVocabulary.Names`); singular and plural reach each other in `TasteRule.Matches`.
 - **A name is only a name when it cannot be a food.** It is taken out of what is listed and sent, so
   "Hafer" in "Hafer verträgt sie nicht" must not pass for one. `PersonReader.Names.cs` wants proof: a
   food, an illness or "auf …" behind a verb only a person goes with, or "mein Sohn" in front. Where

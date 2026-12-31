@@ -30,6 +30,13 @@ public sealed class PersonReaderTests
     [InlineData("Sellerieallergie, auch Spuren", "traces:Celery trait:Celery")]
     public void PlainWords_BecomeSettings(string text, string expected) => Assert.Equal(expected, Read(text));
 
+    /// <summary>A joining word in front says nothing once the statement stands alone; the "E" of an additive is none.</summary>
+    [Theory]
+    [InlineData("Z\u00F6liakie und Laktoseintoleranz seit 2019", "Laktoseintoleranz seit 2019")]
+    [InlineData("E 120 vertr\u00E4gt er nicht", "E 120 vertr\u00E4gt er nicht")]
+    public void OpenStatements_StartWithoutAnd(string text, string open) =>
+        Assert.Equal([open], new PersonReader(Texts.For(UiLanguage.German), Kitchen).Read(text).Open);
+
     [Theory]
     [InlineData("vertr\u00E4gt Milch, aber keine N\u00FCsse", "lactose! trait:Milk! trait:TreeNuts")]
     [InlineData("keine N\u00FCsse, nur Erdn\u00FCsse gehen", "trait:Peanut! trait:TreeNuts! ?")]
@@ -154,6 +161,11 @@ public sealed class PersonReaderTests
     [InlineData("Mag keine N\u00FCsse. Reagiert darauf", "trait:TreeNuts!", "de")]
     [InlineData("Mag keine N\u00FCsse. Davon bekommt er Ausschlag", "trait:TreeNuts!", "de")]
     [InlineData("Mag keine N\u00FCsse, reagiert komisch", "trait:TreeNuts! ?", "de")]
+    [InlineData("Mag keine N\u00FCsse. Muss davon erbrechen", "trait:TreeNuts! ?", "de")]
+    [InlineData("Mag keine Erdn\u00FCsse. Hat einen Epipen", "trait:Peanut!", "de")]
+    [InlineData("Mag keine Erdn\u00FCsse und keine Pilze. Muss davon erbrechen", "own:Pilze! trait:Peanut! ?", "de")]
+    [InlineData("Doesn't like peanuts. They make her throat swell", "trait:Peanut! ?", "en")]
+    [InlineData("No le gusta el marisco. Le sienta mal", "trait:Crustaceans! trait:Molluscs! ?", "es")]
     [InlineData("Mag keine Pilze, aber nur roh", "own:Pilze! ?", "de")]
     [InlineData("Doesn't like nuts and is allergic", "trait:TreeNuts!", "en")]
     [InlineData("Mag keine Pilze und isst gern", "taste:Pilze", "de")]

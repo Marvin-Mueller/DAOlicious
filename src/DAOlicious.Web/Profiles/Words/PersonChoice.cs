@@ -48,8 +48,8 @@ public static class PersonChoice
             (_, { } trait, _) when key.StartsWith(Traces, StringComparison.Ordinal) => texts["People.Words.Traces", texts.TraitName(trait)],
             (_, { } trait, _) => texts.TraitName(trait),
             (_, _, { } diet) => texts.DietName(diet),
-            _ when WordOf(key, Own) is { } food => texts["People.Words.Own", food],
-            _ when WordOf(key, Taste) is { } food => texts["People.Words.Taste", food],
+            _ when WordOf(key, Own) is { } food => texts["People.Words.Own", string.Join(", ", PersonVocabulary.Names(food))],
+            _ when WordOf(key, Taste) is { } food => texts["People.Words.Taste", string.Join(", ", PersonVocabulary.Names(food))],
             _ => null,
         };
     }
@@ -110,7 +110,7 @@ public static class PersonChoice
 
     private static IReadOnlyList<string>? Added(IReadOnlyList<string>? stored, IEnumerable<string> keys, string prefix)
     {
-        var all = (stored ?? []).Concat(keys.Select(k => WordOf(k, prefix)).OfType<string>()).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+        var all = (stored ?? []).Concat(keys.Select(k => WordOf(k, prefix)).OfType<string>().SelectMany(PersonVocabulary.Names)).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
         var kept = TasteRule.Clean(all);
         return kept.Count == all.Count ? kept : null;
     }

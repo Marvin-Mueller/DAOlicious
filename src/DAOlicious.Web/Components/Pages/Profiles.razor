@@ -190,6 +190,7 @@
             parts.Add(T.DietName(s.Diet));
         }
 
+        parts.AddRange(s.NotTolerated ?? []);
         return parts.Count == 0 ? T["People.Summary.None"] : string.Join(", ", parts);
     }
 

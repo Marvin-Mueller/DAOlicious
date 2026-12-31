@@ -92,6 +92,20 @@ public sealed class PersonWordsTests : ProfileHostTestBase
     }
 
     [Fact]
+    public async Task SingleFoods_AreSavedWithAllTheirNames_AndStandInTheListOfPeople()
+    {
+        await using var app = App();
+        using var client = ClientOf(app);
+        var review = await DescribeAsync(client, "Allergic to carrots");
+        Assert.Contains("Karotte, R\u00FCebli, M\u00F6hre", await PageAsync(client, review), StringComparison.Ordinal);
+
+        _ = await PostAsync(client, review, review, F("name", "Robin"), F("shown", "own:Karotte"), F("pick", "own:Karotte"));
+
+        Assert.Equal(["Karotte", "R\u00FCebli", "M\u00F6hre"], Assert.Single(People.GetAll(), p => p.Name == "Robin").Settings.NotTolerated);
+        Assert.Contains("Karotte, R\u00FCebli, M\u00F6hre", await PageAsync(client, "/profile"), StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task OpenSentences_AreOnlySentOnRequest_AndTheDoubtIsSaidAfterSaving()
     {
         await using var app = App();

@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
+using DAOlicious.Domain;
 
 namespace DAOlicious.Web.Profiles.Words;
 
@@ -184,6 +185,25 @@ internal sealed partial class PersonVocabulary
 
     /// <summary>Every setting the vocabulary has words for.</summary>
     public static IEnumerable<string> Settings => Source.Value.Choices.Keys;
+
+    /// <summary>
+    /// A single food with its other names ("Karotte", "Möhre", "Rüebli"): recipes use any of them, and next to
+    /// a word in another language the app chose the first one itself. Names the ones before already reach are left out.
+    /// </summary>
+    public static IReadOnlyList<string> Names(string food)
+    {
+        List<string> names = [food];
+        var entry = Source.Value.Foods.Find(f => f.De.Exists(n => Key(n) == Key(food)));
+        foreach (var name in entry?.De ?? [])
+        {
+            if (!names.Exists(n => TasteRule.Matches(n, name)))
+            {
+                names.Add(name);
+            }
+        }
+
+        return names;
+    }
 
     /// <summary>What <paramref name="key"/> names, or null.</summary>
     public PersonTerm? Term(string key) => _terms.GetValueOrDefault(key);
