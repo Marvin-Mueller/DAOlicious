@@ -24,7 +24,7 @@ public static class HomemadeEndpoints
             var id = form["recipeId"].ToString();
             if (string.IsNullOrWhiteSpace(id) || recipes.GetById(id) is null || extras.DeletedIds().Contains(id))
             {
-                return Results.LocalRedirect("/");
+                return Results.LocalRedirect(RecipeListView.Page);
             }
 
             if (Ingredient(form) is { } ingredient)
@@ -46,7 +46,7 @@ public static class HomemadeEndpoints
                 _ = jobs.EnqueueHomemade(link.CanonicalName, null);
             }
 
-            return string.IsNullOrWhiteSpace(id) ? Results.LocalRedirect("/") : Results.LocalRedirect(RecipeEndpoints.RecipePath(id));
+            return string.IsNullOrWhiteSpace(id) ? Results.LocalRedirect(RecipeListView.Page) : Results.LocalRedirect(RecipeEndpoints.RecipePath(id));
         });
 
         return app;

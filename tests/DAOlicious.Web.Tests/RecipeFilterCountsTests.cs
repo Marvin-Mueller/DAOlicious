@@ -78,9 +78,9 @@ public sealed class RecipeFilterCountsTests
         var view = new RecipeListView(Sort: RecipeSort.Season);
 
         Assert.Equal(["dal", "salat"], view.Apply(Recipes, NoExtras, month: 7).Take(2).Select(r => r.Id).Order(StringComparer.Ordinal));
-        Assert.Equal("/?sort=saison", view.Url());
+        Assert.Equal("/recipes?sort=saison", view.Url());
         Assert.Equal(RecipeSort.Season, RecipeListView.From(new Microsoft.AspNetCore.Http.QueryCollection(
-            Microsoft.AspNetCore.WebUtilities.QueryHelpers.ParseQuery(view.Url()[1..]))).Sort);
+            Microsoft.AspNetCore.WebUtilities.QueryHelpers.ParseQuery(view.Url()[RecipeListView.Page.Length..]))).Sort);
     }
 }
 
@@ -108,7 +108,7 @@ public sealed class RecipeFilterCountPageTests : IDisposable
     [Fact]
     public async Task Page_RendersCounts_AndTheButtonSaysHowMany()
     {
-        var page = await _host.Client.GetStringAsync(new Uri("/?time=30", UriKind.Relative));
+        var page = await _host.Client.GetStringAsync(new Uri("/recipes?time=30", UriKind.Relative));
 
         Assert.Contains("data-count=\"time=\">2<", page, StringComparison.Ordinal);
         Assert.Contains("1 Rezept anzeigen", page, StringComparison.Ordinal);

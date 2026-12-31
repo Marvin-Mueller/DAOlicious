@@ -41,7 +41,7 @@ public static class RecipeGapEndpoints
         var page = RecipeEndpoints.RecipePath(id);
         if (recipe is null)
         {
-            return "/";
+            return RecipeListView.Page;
         }
 
         // Read and write under the store lock (no lost update); a rename in between wins.
