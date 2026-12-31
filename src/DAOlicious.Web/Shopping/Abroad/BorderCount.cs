@@ -101,9 +101,10 @@ public sealed record BorderValue(decimal Sum, IReadOnlyList<string> Unpriced, de
 /// <param name="Rules">Rules of the household's country.</param>
 /// <param name="Uses">Every allowance in the order of the rules.</param>
 /// <param name="Slip">The export slip rule of the shop's country; null when there is none (any more).</param>
+/// <param name="Sums">What the list costs so far per market abroad (by id), in the money paid there.</param>
 /// <param name="Value">What it costs; null when no price paid there is known.</param>
 /// <param name="OpenAbroad">Merge keys of the open lines bought abroad; the others are paid at home.</param>
-public sealed record BorderCount(HomeRules Rules, IReadOnlyList<AllowanceUse> Uses, ExportSlipRule? Slip, BorderValue? Value, IReadOnlySet<string> OpenAbroad)
+public sealed record BorderCount(HomeRules Rules, IReadOnlyList<AllowanceUse> Uses, ExportSlipRule? Slip, IReadOnlyDictionary<string, decimal> Sums, BorderValue? Value, IReadOnlySet<string> OpenAbroad)
 {
     /// <summary>
     /// Counts the list, or null when nothing is bought abroad: the trip's current market is at home
@@ -116,30 +117,38 @@ public sealed record BorderCount(HomeRules Rules, IReadOnlyList<AllowanceUse> Us
     /// <param name="party">Who comes along.</param>
     /// <param name="prices">Every known price per item (<see cref="ShoppingPriceStore.ByItem"/>).</param>
     /// <param name="today">Today, for rules that end.</param>
+    /// <param name="since">When the trip began.</param>
+    /// <param name="dayOf">The household's day of a moment (UTC when not given); what was ticked off on another day is at home.</param>
+    /// <param name="rate">The newest exchange rate; null = the one of the rules.</param>
     public static BorderCount? Of(
         IReadOnlyList<ShoppingEntry> entries, IReadOnlyList<Market> trip, IReadOnlyList<Market> favourites, string? home,
-        BorderParty party, IReadOnlyDictionary<string, IReadOnlyList<PaidPrice>> prices, DateOnly today)
+        BorderParty party, IReadOnlyDictionary<string, IReadOnlyList<PaidPrice>> prices, DateOnly today, EuroRate? rate = null,
+        DateTimeOffset? since = null, Func<DateTimeOffset, DateOnly>? dayOf = null)
     {
         ArgumentNullException.ThrowIfNull(entries);
         ArgumentNullException.ThrowIfNull(trip);
         ArgumentNullException.ThrowIfNull(favourites);
         ArgumentNullException.ThrowIfNull(party);
         ArgumentNullException.ThrowIfNull(prices);
-        if (home is null || !BorderRules.Default.Homes.TryGetValue(home, out var rules))
+        if (home is null || !BorderRules.Default.Homes.TryGetValue(home, out var stored))
         {
             return null;
         }
 
+        var rules = stored with { Rate = rate ?? stored.Rate };
+
         var known = favourites.Concat(trip).DistinctBy(m => m.Id).ToDictionary(m => m.Id, StringComparer.Ordinal);
         var current = trip.Count > 0 ? trip[0] : null;
-        // A ticked line crosses the border from where it was ticked, wherever the trip went on to; once the
-        // trip is over it is at home.
+        // A ticked line crosses the border from where it was ticked, wherever the trip went on to. The allowances
+        // are per day, so an earlier trip of the same day still counts, one of another day does not.
+        var day = dayOf ?? (at => DateOnly.FromDateTime(at.UtcDateTime));
         var bought = ShoppingList.Bought(entries)
-            .Where(e => !e.Done || trip.Count > 0)
+            .Where(e => !e.Done || (trip.Count > 0 && e.TickedAt is { } at && day(at) == today))
             .Select(e => (Entry: e, Market: known.GetValueOrDefault((e.Done ? e.BoughtAt : e.MarketId) ?? "") ?? (e.Done ? null : current)))
             .Where(e => Abroad(e.Market, home))
             .ToList();
-        if (bought.Count == 0 && !Abroad(current, home))
+        // At a shop at home the goods of a trip that is over are no news.
+        if (!Abroad(current, home) && bought.TrueForAll(b => b.Entry.Done && b.Entry.TickedAt < since))
         {
             return null;
         }
@@ -147,22 +156,21 @@ public sealed record BorderCount(HomeRules Rules, IReadOnlyList<AllowanceUse> Us
         // One receipt means one market: with lines for several there is no single distance to the slip.
         var shops = bought.Select(b => b.Market!).DefaultIfEmpty(current!).DistinctBy(m => m.Id).ToList();
         var slip = MarketCountry.Of(shops[0]) is { } country && rules.Slips.TryGetValue(country, out var rule) && rule.Holds(today) ? rule : null;
-        var costs = shops.ConvertAll(shop => CostAt(shop, bought.Where(b => b.Market!.Id == shop.Id).Select(b => b.Entry), SharesItsName(shop, known.Values) ? NoPrices : prices));
+        var costs = shops.ConvertAll(shop => CostAt(shop, bought.Where(b => b.Market!.Id == shop.Id).Select(b => b.Entry), prices, SharesItsName(shop, known.Values)));
         var free = rules.ValueLimit * party.Count;
         var value = new BorderValue(
             costs.Sum(c => c.Sum), [.. costs.SelectMany(c => c.Unpriced)], shops.Count == 1 ? slip?.Over : null,
             free / rules.Rate.Euro * (1 + ((slip?.Vat ?? 0) / 100)), free, party.Count);
         return new BorderCount(
-            rules, Count(rules, [.. bought.Select(b => b.Entry)], party), slip, value.Sum > 0 ? value : null,
+            rules, Count(rules, [.. bought.Select(b => b.Entry)], party), slip,
+            shops.Zip(costs).ToDictionary(x => x.First.Id, x => x.Second.Sum, StringComparer.Ordinal), value.Sum > 0 ? value : null,
             bought.Where(b => !b.Entry.Done).Select(b => ShoppingList.KeyOf(b.Entry.Name)).ToHashSet(StringComparer.Ordinal));
     }
 
     private static bool Abroad(Market? market, string home) =>
         market is not null && MarketCountry.Of(market) is { } country && country != home;
 
-    private static readonly Dictionary<string, IReadOnlyList<PaidPrice>> NoPrices = [];
-
-    /// <summary>Prices are noted by the market's name: with a "Lidl" on each side nobody knows which currency they are in.</summary>
+    /// <summary>Prices are noted by the market's name: with a "Lidl" on each side one without a currency may be from either.</summary>
     private static bool SharesItsName(Market shop, IEnumerable<Market> known) =>
         known.Any(m => ShoppingPriceStore.SameMarket(m.Name, shop.Name) && MarketCountry.Of(m) != MarketCountry.Of(shop));
 
@@ -197,13 +205,14 @@ public sealed record BorderCount(HomeRules Rules, IReadOnlyList<AllowanceUse> Us
     private static PackSize? SizeOf(ShoppingEntry entry) =>
         (PackSize.OfLine(entry.Amount, entry.Unit) ?? LineSize.Of(entry.Name)) is { Unit: not PackSize.Pieces } size ? size : null;
 
-    /// <summary>Only prices paid at this market: another one's may be in another currency.</summary>
-    private static (decimal Sum, IReadOnlyList<string> Unpriced) CostAt(Market shop, IEnumerable<ShoppingEntry> entries, IReadOnlyDictionary<string, IReadOnlyList<PaidPrice>> prices)
+    /// <summary>Only prices paid at this market, in its currency.</summary>
+    private static (decimal Sum, IReadOnlyList<string> Unpriced) CostAt(Market shop, IEnumerable<ShoppingEntry> entries, IReadOnlyDictionary<string, IReadOnlyList<PaidPrice>> prices, bool ambiguous)
     {
+        var money = MarketCountry.Currency(shop);
         var paidHere = new Dictionary<string, PaidPrice>(StringComparer.Ordinal);
         foreach (var (item, paid) in prices)
         {
-            if (paid.FirstOrDefault(p => ShoppingPriceStore.SameMarket(p.Market, shop.Name)) is { } price)
+            if (paid.FirstOrDefault(p => ShoppingPriceStore.SameMarket(p.Market, shop.Name) && (p.Currency is null ? !ambiguous : p.Currency == money)) is { } price)
             {
                 paidHere[item] = price;
             }

@@ -21,6 +21,7 @@ passes its own environment on to the ingest processes it starts.
 | `Daolicious:ProfilesPath` | `profiles.json` next to the DB | Profiles of household one; its folder is the data root with groups, accounts and further households. | `Program.cs` |
 | `Daolicious:DataProtectionKeysPath` | unset (keys in memory) | Folder for the Data Protection keys, so sign-ins and forms survive a restart. The Docker image sets `/data/keys`. | `Program.cs` |
 | `Daolicious:MarketLogosPath` | unset (names instead of logos) | Folder with the chains' logos, `<chain>.svg` or `.png`. Only for a private installation ([market logos](features/market-logos.md)). | `Shopping/MarketLogos.cs` |
+| `Daolicious:ExchangeRates` | on in production, off elsewhere | Read the euro rate of the European Central Bank in the background (ADR 0102). | `Shopping/Currencies/ExchangeRateJob.cs` |
 | `Daolicious:TimeZone` | `Europe/Zurich` | Zone in which "Today for" resets at night and the season month is taken (ADR 0006). | `Profiles/AudienceResolver.cs` |
 | `Daolicious:SeasonMonth` | unset (current month) | Fixes the season month to `1`–`12`; for screenshots and tests. | `Recipes/SeasonMonth.cs` |
 

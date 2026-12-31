@@ -54,7 +54,6 @@
 .cook-share__who:disabled { border-color: transparent; background: transparent; color: var(--color-text-2); cursor: default; }
 .cook-share__phone { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); }
 .cook-share__phone .segmented { margin-bottom: 0; }
-.cook-share__phone .segmented__item { border: 0; cursor: pointer; }
 .cook-share__phone .segmented__item[aria-pressed="false"] { background: none; }
 
 .cook.is-resting .cook-step.is-current { display: none; }

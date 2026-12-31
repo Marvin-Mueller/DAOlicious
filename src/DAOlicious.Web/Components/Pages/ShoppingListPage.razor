@@ -5,7 +5,7 @@
 @inject ShoppingShareStore Share
 @inject MarketStore Markets
 @inject MarketNoteStore MarketNotes
-@inject ShoppingPriceStore Prices
+@inject DAOlicious.Web.Shopping.Currencies.PriceBook Prices
 @inject MarketWalkOrderStore WalkOrders
 @inject ShoppingAisleMemory Aisles
 @inject ShoppingProductStore Products
@@ -120,7 +120,7 @@ else
         <div class="shop-groups" role="group" aria-label="@T["Shopping.ToBuy"]">
             @for (var i = 0; i < _sections.Count; i++)
             {
-                <ShopMarketSection Section="_sections[i]" Index="i" Name="@MarketName(_sections[i].MarketId)" Owner="@owners.GetValueOrDefault(_sections[i].MarketId ?? "")" Line="LineRow" />
+                <ShopMarketSection Section="_sections[i]" Index="i" Market="_favourites.FirstOrDefault(m => m.Id == _sections[i].MarketId)" Owner="@owners.GetValueOrDefault(_sections[i].MarketId ?? "")" Line="LineRow" />
             }
         </div>
     }
@@ -144,7 +144,7 @@ else
         <details class="section shop-done" open="@(NotedPrices is not null)">
             <summary class="shop-done__summary">@T["Shopping.Done", _done.Count]<Icon Name="chevron-down" Class="shop-done__chevron" /></summary>
             <ShopLines Lines="_done" Line="LineRow" Label="@T["Shopping.DoneList"]" />
-            <AreaGate Area="DAOlicious.Web.Household.FeatureArea.Budget"><ShopPrices Lines="_done" Prices="_prices" TripMarket="@_trip?.Name" /></AreaGate>
+            <AreaGate Area="DAOlicious.Web.Household.FeatureArea.Budget"><ShopPrices Lines="_done" Prices="_prices" Market="_trip" /></AreaGate>
             <ShopDoneActions />
         </details>
     }

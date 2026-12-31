@@ -9,14 +9,14 @@ namespace DAOlicious.Web.Shopping;
 public static class SectionCost
 {
     /// <summary>Sum of the known prices of the section's open lines, how many have one, how many lines count.</summary>
-    /// <param name="prices">The household's paid prices.</param>
+    /// <param name="prices">The household's prices in its own currency, this market's first (<c>PriceBook.Counted</c>).</param>
     /// <param name="section">One market's section of the list.</param>
     /// <param name="market">The market's name (prices are noted by name), null for lines bought anywhere.</param>
-    public static (decimal Sum, int Known, int Items) Of(ShoppingPriceStore prices, ShoppingSection section, string? market)
+    public static (decimal Sum, int Known, int Items) Of(IReadOnlyDictionary<string, PaidPrice> prices, ShoppingSection section, string? market)
     {
         ArgumentNullException.ThrowIfNull(prices);
         ArgumentNullException.ThrowIfNull(section);
-        var (sum, known, items, _) = ShoppingPriceStore.Total(prices.All(market), section.Lines.Where(l => !l.Done).Select(l => l.Name), market);
+        var (sum, known, items, _) = ShoppingPriceStore.Total(prices, section.Lines.Where(l => !l.Done).Select(l => l.Name), market);
         return (sum, known, items);
     }
 

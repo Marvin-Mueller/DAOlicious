@@ -1,10 +1,12 @@
 @using DAOlicious.Data
 @using DAOlicious.Web.Shopping
+@using DAOlicious.Web.Shopping.Currencies
+@inject PriceBook Book
 @* "Note prices" under the ticked-off lines: after a trip, type what you paid per item; the
    list shows it as "last paid" next time (ShoppingPriceStore). Collapsed, because it is the
    rare step after shopping, not the shopping itself. *@
 <details class="group group--add shop-prices" id="shop-prices" data-tour="shop-prices" open="@(Noted is not null)">
-    <summary class="group__summary"><Icon Name="tag" />@T["Shopping.Prices"]</summary>
+    <summary class="group__summary"><Icon Name="tag" />@T["Shopping.Prices"]<span class="hint">@(Money is null ? null : Currency.Symbol(Money))</span></summary>
     <div>
         @if (Noted is { } count)
         {
@@ -13,13 +15,13 @@
         <p class="hint">@T["Shopping.Prices.Hint"]</p>
         @* The same prices from a receipt's text instead of typing them (ADR 0030). *@
         <p class="shop-prices__receipt"><a href="@Shopping.Receipts.ReceiptCheck.PagePath" class="btn btn--quiet"><Icon Name="receipt" />@T["Receipt.FromList"]</a></p>
-        @if (ShoppingPriceStore.Total(Prices, Lines.Select(l => l.Name), TripMarket) is { Known: > 0 } total)
+        @if (ShoppingPriceStore.Total(Book.Counted(Market?.Name), Lines.Select(l => l.Name), Market?.Name) is { Known: > 0 } total)
         {
             @* What the ticked-off lines came to, from the noted prices (no shop data). *@
             <p class="shop-prices__total">
                 @(total.Known == total.Items
-                    ? T["Shopping.Prices.Total", total.Sum.ToString("0.00", T.Language.Culture)]
-                    : T["Shopping.Prices.TotalPartial", total.Sum.ToString("0.00", T.Language.Culture), total.Known, total.Items])
+                    ? T["Shopping.Prices.Total", Book.Text(total.Sum, Market)]
+                    : T["Shopping.Prices.TotalPartial", Book.Text(total.Sum, Market), total.Known, total.Items])
             </p>
             @if (total.Elsewhere > 0)
             {
@@ -32,13 +34,13 @@
             @foreach (var (line, i) in Lines.Select((l, i) => (l, i)))
             {
                 var last = ShoppingPriceStore.For(Prices, line.Name);
-                var own = ShoppingPriceStore.Prefill(last, TripMarket);
+                var own = ShoppingPriceStore.Prefill(last, Market?.Name);
                 <div class="shop-prices__row">
                     <label for="price-@i" class="shop-prices__name">@line.Name</label>
                     <input type="hidden" name="name" value="@line.Name" />
                     <input id="price-@i" name="price" type="text" inputmode="decimal" autocomplete="off" maxlength="12"
-                           class="input shop-prices__input" value="@(own is null ? "" : own.Amount.ToString("0.00", T.Language.Culture))"
-                           placeholder="@(own is null && last is not null ? last.Amount.ToString("0.00", T.Language.Culture) : null)" />
+                           class="input shop-prices__input" value="@(own is null ? "" : Typed(own))"
+                           placeholder="@(own is null && last is not null ? Typed(last) : null)" />
                 </div>
             }
             <button type="submit" class="btn btn--secondary">@T["Shopping.Prices.Save"]</button>
@@ -53,8 +55,15 @@
     /// <summary>Last paid prices by item.</summary>
     [Parameter, EditorRequired] public IReadOnlyDictionary<string, PaidPrice> Prices { get; set; } = new Dictionary<string, PaidPrice>();
 
-    /// <summary>Name of the trip's market, if one is chosen; prices are noted for it.</summary>
-    [Parameter] public string? TripMarket { get; set; }
+    /// <summary>The trip's market, if one is chosen; prices are noted for it, in the money paid there.</summary>
+    [Parameter] public Market? Market { get; set; }
+
+    /// <summary>What the amounts are in, only when the household pays in two currencies.</summary>
+    private string? Money => Book.Purse is { Mixed: true, Own: { } own } ? (Market is null ? null : DAOlicious.Web.Shopping.Abroad.MarketCountry.Currency(Market)) ?? own : null;
+
+    // As it would be typed here: what was really paid, or another market's price in this one's money.
+    private string Typed(PaidPrice price) =>
+        (Money is { } money && price.Paid is { } paid ? Book.Purse.Convert(paid.Amount, paid.Currency, money) : price.Amount).ToString("0.00", T.Language.Culture);
 
     [SupplyParameterFromQuery(Name = ShoppingPriceEndpoints.NotedParam)] private int? Noted { get; set; }
 }

@@ -1,0 +1,38 @@
+@using DAOlicious.Web.Shopping.Currencies
+@inject PriceBook Prices
+@inject DAOlicious.Web.Household.FeatureAreaStore Areas
+@* Settings → household: which currency prices are added up in. Only for a household that pays in
+   two; the app picks the one of the home country by itself. Once as the row, once as its sheet. *@
+@if (Prices.Purse is { Mixed: true, Own: { } own } purse && Areas.Shows(DAOlicious.Web.Household.FeatureArea.Budget))
+{
+    @if (!AsSheet)
+    {
+        <li data-row-key="currency"><SettingsRow Sheet="@Id" Icon="tag" Title="@T["Currency.Title"]" Meta="@Currency.Symbol(own)" TestId="currency-row" /></li>
+    }
+    else
+    {
+        <SettingsSheet Id="@Id" Title="@T["Currency.Title"]" Open="Open">
+            <form method="post" action="@CurrencyEndpoints.Path" data-enhance>
+                <AntiforgeryToken />
+                <div class="segmented segmented--fill" role="group" aria-label="@T["Currency.Title"]">
+                    @foreach (var currency in Currency.All)
+                    {
+                        <button type="submit" name="currency" value="@currency" class="segmented__item" aria-pressed="@(currency == own ? "true" : "false")">@Currency.Symbol(currency)</button>
+                    }
+                </div>
+            </form>
+            <p class="hint"><a href="@purse.Rate.Source" target="_blank" rel="noopener">@T["Currency.Rate", purse.Rate.Euro.ToString("0.0000", T.Language.Culture), purse.Rate.On.ToString("d", T.Language.Culture)]</a></p>
+        </SettingsSheet>
+    }
+}
+
+@code {
+    /// <summary>Sheet id and the value of <c>?sheet=</c>.</summary>
+    public const string Id = "waehrung";
+
+    /// <summary>The sheet instead of the row that opens it.</summary>
+    [Parameter] public bool AsSheet { get; set; }
+
+    /// <summary>Open on load (the way back from a choice).</summary>
+    [Parameter] public bool Open { get; set; }
+}

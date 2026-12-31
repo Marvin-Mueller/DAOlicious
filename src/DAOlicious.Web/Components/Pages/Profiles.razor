@@ -78,6 +78,7 @@
             @* Groups mostly bring these people together with the household (the Sunday round
                with grandma), so they sit here. *@
             <li data-row-key="groups"><SettingsRow Href="@ProfileEndpoints.GroupsPath" Icon="users" Title="@T["Groups.Title"]" Meta="@GroupsSummary()" TestId="groups-row" /></li>
+            <CurrencySetting />
         </ul>
 
         @if (!IsAgent)
@@ -112,6 +113,7 @@
 </SettingsSheet>
 <SettingsLookSheet Open="@(Sheet == SettingsLookSheet.Id)" />
 <SettingsPermissionsSheet />
+<CurrencySetting AsSheet Open="@(Sheet == CurrencySetting.Id)" />
 <SettingsSheet Id="@AboutSheet" Title="@T["About.Title"]">
     <p>@T["About.Text"]</p>
     <p class="hint">@T["About.Disclaimer"]</p>

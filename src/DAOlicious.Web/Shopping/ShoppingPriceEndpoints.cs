@@ -50,11 +50,14 @@ public static class ShoppingPriceEndpoints
                 _ = aliases.Remember(taught, now);
             }
 
-            var market = fromReceipt
-                ? markets.Favourites().FirstOrDefault(m => m.Id == form["market"].ToString())?.Name
-                : MarketTrip.Chosen(markets.Favourites(), list.TripMarketId())?.Name;
+            var shop = fromReceipt
+                ? markets.Favourites().FirstOrDefault(m => m.Id == form["market"].ToString())
+                : MarketTrip.Chosen(markets.Favourites(), list.TripMarketId());
+            var market = shop?.Name;
+            // The market says what is paid there; a receipt near the border may print both currencies.
+            var currency = (shop is null ? null : Abroad.MarketCountry.Currency(shop)) ?? Currencies.Currency.Known(form["currency"]);
             var at = fromReceipt ? Receipts.ReceiptCheck.At(form["date"], now) : now;
-            var noted = prices.Note(typed, market, at);
+            var noted = prices.Note(typed, market, at, currency);
             // Without a date that can be right, the receipt says nothing about when it was bought.
             if (fromReceipt && Receipts.ReceiptCheck.Day(form["date"], audiences.Today()) is { } day)
             {

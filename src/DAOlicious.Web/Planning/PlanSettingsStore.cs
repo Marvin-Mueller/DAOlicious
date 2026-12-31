@@ -4,9 +4,10 @@ using DAOlicious.Web.Shopping;
 
 namespace DAOlicious.Web.Planning;
 
-/// <summary>Household settings of the week plan (docs/features/budget.md point 7).</summary>
+/// <summary>Household settings of the week plan and its money (docs/features/budget.md point 7).</summary>
 /// <param name="WeeklyBudget">What the household wants to spend on a week's shopping; null = no budget.</param>
-public sealed record PlanSettings(decimal? WeeklyBudget = null)
+/// <param name="Currency">The household's currency when set by hand; null = worked out (<c>Purse</c>).</param>
+public sealed record PlanSettings(decimal? WeeklyBudget = null, string? Currency = null)
 {
     /// <summary>
     /// How far the week's shopping goes over the budget: only when there is a budget and the
@@ -39,12 +40,16 @@ public sealed class PlanSettingsStore(HouseholdFolder household)
     }
 
     /// <summary>Sets the weekly budget, or removes it with null.</summary>
-    public void SetBudget(decimal? budget)
+    public void SetBudget(decimal? budget) => Change(s => s with { WeeklyBudget = budget });
+
+    /// <summary>Sets the household's currency, or lets the app work it out with null.</summary>
+    public void SetCurrency(string? currency) => Change(s => s with { Currency = currency });
+
+    private void Change(Func<PlanSettings, PlanSettings> change)
     {
         lock (_gate)
         {
-            var current = _file.Load(s => s is not null)?.FirstOrDefault() ?? new PlanSettings();
-            _file.Save([current with { WeeklyBudget = budget }]);
+            _file.Save([change(Get())]);
         }
     }
 

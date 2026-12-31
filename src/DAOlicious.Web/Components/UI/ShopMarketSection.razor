@@ -1,6 +1,6 @@
 @using DAOlicious.Data
 @using DAOlicious.Web.Shopping
-@inject ShoppingPriceStore Prices
+@inject DAOlicious.Web.Shopping.Currencies.PriceBook Prices
 @* One market's part of the shopping list when the trip spans several markets (48b,
    docs/features/multi-market-trip.md point 4): the market's name with its open count, then its
    lines by department in that market's walking order. A market that carries lines but is not
@@ -37,8 +37,8 @@
     /// <summary>The section to show (open lines only).</summary>
     [Parameter, EditorRequired] public ShoppingSection Section { get; set; } = default!;
 
-    /// <summary>The market's name; null for lines bought anywhere.</summary>
-    [Parameter] public string? Name { get; set; }
+    /// <summary>The market; null for lines bought anywhere.</summary>
+    [Parameter] public Market? Market { get; set; }
 
     /// <summary>Position on the page, for unique ids.</summary>
     [Parameter] public int Index { get; set; }
@@ -52,13 +52,16 @@
     /// </summary>
     [Parameter] public string? Owner { get; set; }
 
+    private string? Name => Market?.Name;
+
     private string HeadId => $"shop-market-{Index}";
 
     private (decimal Sum, int Known, int Items)? _cost;
 
-    protected override void OnParametersSet() => _cost = SectionCost.Of(Prices, Section, Name);
+    protected override void OnParametersSet() => _cost = SectionCost.Of(Prices.Counted(Name), Section, Name);
 
-    private string Money(decimal amount) => amount.ToString("0.00", T.Language.Culture);
+    // In the money paid at this market.
+    private string Money(decimal amount) => Prices.Text(amount, Market);
 
     // " · ca. 5.30" after the open count, only when some open line has a price.
     private RenderFragment CostText() => __builder =>

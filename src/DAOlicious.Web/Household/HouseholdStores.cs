@@ -71,6 +71,7 @@ public sealed class HouseholdStores
         ShoppingList = new ShoppingListStore(folder.PathOf(ShoppingListStore.FileName), gate, stamp)
         {
             UsualMarket = key => Products.UsualMarketId(key, Markets.Favourites()),
+            Clock = clock,
             Habits = Habits,
             RunningLow = () => Habits.Due(Pantry!.All(), Staples!.All()),
             Offered = keys => Habits.Offered(keys, Pantry!.All()),

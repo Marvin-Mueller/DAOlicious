@@ -13,3 +13,16 @@
   font: var(--type-subhead);
   font-variant-numeric: tabular-nums;
 }
+
+/* Where it is cheaper in the end: arrow and percentage, in the colour of a gain. */
+.price-gap {
+  display: inline-flex;
+  vertical-align: bottom;
+  align-items: center;
+  gap: var(--space-half);
+  color: var(--color-gain);
+  font-weight: var(--weight-strong);
+  white-space: nowrap;
+}
+
+.price-gap .icon { width: 1em; height: 1em; }

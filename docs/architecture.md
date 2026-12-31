@@ -76,6 +76,7 @@ page in the same PR.
 | `llm-role-cache.sqlite` | ingest | cache of borderline role decisions |
 | Household JSON files (list below) | the web app, one store class each, atomic write-then-move | household state, one folder per household ([ADR 0027](adr/0027-household-data-folder.md), [ADR 0036](adr/0036-households-as-tenants.md)) |
 | `recipe-images/`, own photos | ingest / web app | photos only in the backup with `?images=1`; Fly volume snapshots cover them |
+| `exchange-rates.json` | web app, in the background | newest euro rate of the ECB, public and not in the backup ([ADR 0102](adr/0102-prices-in-two-currencies.md)) |
 | `ops/` (`errors.jsonl`, feedback) | web app | operations, ADR 0009 |
 
 ### Household files

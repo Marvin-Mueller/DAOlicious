@@ -9,6 +9,9 @@ namespace DAOlicious.Web.Shopping;
 /// </summary>
 public sealed partial class ShoppingListStore
 {
+    /// <summary>The clock ticks and trips are noted with.</summary>
+    public TimeProvider Clock { get; init; } = TimeProvider.System;
+
     /// <summary>The trip's markets in order, the current one first; empty when no trip runs.</summary>
     public IReadOnlyList<string> TripMarketIds()
     {
@@ -22,6 +25,15 @@ public sealed partial class ShoppingListStore
 
             // Files written before 48b hold one market and no further stops.
             return [current, .. (trip.Next ?? []).Where(id => !string.IsNullOrWhiteSpace(id) && id != current).Distinct(StringComparer.Ordinal)];
+        }
+    }
+
+    /// <summary>When the running trip began; null when none runs or it began before this was kept.</summary>
+    public DateTimeOffset? TripSince()
+    {
+        lock (_gate)
+        {
+            return _trip.Load(t => t is not null)?.FirstOrDefault() is { MarketId.Length: > 0 } trip ? trip.Since : null;
         }
     }
 
@@ -218,7 +230,7 @@ public sealed partial class ShoppingListStore
     /// or open again. The trip may move on, what lies in the cart stays from there.
     /// </summary>
     private ShoppingEntry Ticked(ShoppingEntry entry, bool done) =>
-        entry with { Done = done, BoughtAt = done ? entry.MarketId ?? FirstOf(TripMarketIds()) : null };
+        entry with { Done = done, BoughtAt = done ? entry.MarketId ?? FirstOf(TripMarketIds()) : null, TickedAt = done ? Clock.GetUtcNow() : null };
 
     private static string? FirstOf(IReadOnlyList<string> stops) => stops.Count > 0 ? stops[0] : null;
 
@@ -240,21 +252,9 @@ public sealed partial class ShoppingListStore
             _ = EndTogetherLocked();
         }
 
-        if (current is null && stops.Count > 0)
-        {
-            // A new trip: what was ticked off on the last one is at home by now.
-            ChangeStored(all =>
-            {
-                for (var i = 0; i < all.Count; i++)
-                {
-                    all[i] = all[i].BoughtAt is null ? all[i] : all[i] with { BoughtAt = null };
-                }
-            });
-        }
-
         _trip.Save([stops.Count == 0
             ? new ShoppingTrip("", LastMarketId: current)
-            : new ShoppingTrip(stops[0], Next: stops.Count > 1 ? [.. stops.Skip(1)] : null)]);
+            : new ShoppingTrip(stops[0], Next: stops.Count > 1 ? [.. stops.Skip(1)] : null, Since: TripSince() ?? Clock.GetUtcNow())]);
         Bump();
     }
 }

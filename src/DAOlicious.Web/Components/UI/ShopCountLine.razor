@@ -1,6 +1,6 @@
 @using DAOlicious.Data
 @using DAOlicious.Web.Shopping
-@inject ShoppingPriceStore Prices
+@inject DAOlicious.Web.Shopping.Currencies.PriceBook Prices
 @inject DAOlicious.Web.Household.FeatureAreaStore Areas
 @inject DAOlicious.Web.Shopping.Abroad.BorderView Border
 @* The list at a glance in its top line: how many lines are still open of all, and
@@ -38,7 +38,7 @@
 
         var abroad = Border.Count is { Value: not null } count && !Border.Hidden ? count.OpenAbroad : null;
         var (sum, known, items) = Sections is { } sections
-            ? SectionCost.Add(sections.Select(s => SectionCost.Of(Prices, s.Section with { Lines = AtHome(s.Section.Lines, abroad) }, s.Market)))
+            ? SectionCost.Add(sections.Select(s => SectionCost.Of(Prices.Counted(s.Market), s.Section with { Lines = AtHome(s.Section.Lines, abroad) }, s.Market)))
             : Single(AtHome(Open, abroad));
         return known > 0 ? (sum, known, items) : null;
     }
@@ -48,9 +48,9 @@
 
     private (decimal Sum, int Known, int Items) Single(IReadOnlyList<ShoppingLine> lines)
     {
-        var (sum, known, items, _) = ShoppingPriceStore.Total(Prices.All(Market), lines.Select(l => l.Name), Market);
+        var (sum, known, items, _) = ShoppingPriceStore.Total(Prices.Counted(Market), lines.Select(l => l.Name), Market);
         return (sum, known, items);
     }
 
-    private string Money(decimal amount) => amount.ToString("0.00", T.Language.Culture);
+    private string Money(decimal amount) => Prices.Text(amount);
 }

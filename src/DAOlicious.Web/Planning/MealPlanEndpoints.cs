@@ -196,7 +196,7 @@ public static class MealPlanEndpoints
         // "Fill the week": a green dinner for every open evening, for the party under "Today for".
         _ = app.MapPost("/week/fill", (
             IFormCollection form, HttpContext ctx, IRecipeQuery recipes, AudienceResolver audiences,
-            MealPlanStore plan, Guests.GuestHost host, RecipeExtrasStore extras, PlanSettingsStore settings, Shopping.ShoppingPriceStore prices) =>
+            MealPlanStore plan, Guests.GuestHost host, RecipeExtrasStore extras, PlanSettingsStore settings, Shopping.Currencies.PriceBook prices) =>
         {
             var today = audiences.Today();
             var weekStart = MealPlan.WeekStart(ParseDay(form[WeekParam]) ?? today);
@@ -212,7 +212,7 @@ public static class MealPlanEndpoints
             var mode = WeekFillMode.Of(form, all, audience.People);
             // With a weekly budget, cheaper first within the same fit, up to the budget (docs/features/budget.md point 8).
             var language = LanguagePreference.Resolve(ctx).Content;
-            var paid = prices.All();
+            var paid = prices.Counted();
             var budget = settings.Get().WeeklyBudget is { } amount
                 ? PlanCost.FillBudget(amount, PlanCost.Week(meals, weekStart, today, recipes, language, audiences, extras, paid),
                     recipes, language, audience, extras, paid)

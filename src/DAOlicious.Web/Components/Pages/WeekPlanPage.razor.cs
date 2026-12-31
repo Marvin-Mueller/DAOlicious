@@ -93,7 +93,7 @@ public partial class WeekPlanPage
         // What "Add the week" would buy, priced from the household's own notes (docs/features/budget.md).
         _cost = _upcoming == 0 || _loadError
             ? null
-            : PlanCost.Week(plan, _weekStart, _today, recipes, language, Audiences, Extras, Prices.All());
+            : PlanCost.Week(plan, _weekStart, _today, recipes, language, Audiences, Extras, Prices.Counted());
         _budget = PlanSettings.Get().WeeklyBudget;
         var audience = Audiences.Resolve(HttpContext);
         _canSurprise = _openEvenings > 0 && !_loadError && CanSurprise(recipes, plan, audience, language);

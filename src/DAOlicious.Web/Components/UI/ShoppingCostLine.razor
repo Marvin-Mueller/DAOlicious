@@ -1,5 +1,6 @@
 @using DAOlicious.Web.Shopping
 @inject DAOlicious.Web.Household.FeatureAreaStore Areas
+@inject DAOlicious.Web.Shopping.Currencies.PriceBook Prices
 @* What shopping for a recipe or the rest of the week would cost, from the household's own
    paid prices (ShoppingCost, docs/features/budget.md). One quiet hint under the shopping button; nothing
    when no counted item has a price. Muted text, never the traffic-light colours. On the recipe
@@ -26,7 +27,7 @@
         }
         @if (Cost.PerServing is { } perServing)
         {
-            <span class="shop-cost__serving" data-testid="shop-cost-serving">@T["Shopping.Cost.PerServing", perServing.ToString("0.00", T.Language.Culture)]</span>
+            <span class="shop-cost__serving" data-testid="shop-cost-serving">@T["Shopping.Cost.PerServing", Prices.Text(perServing)]</span>
         }
     </p>
 }
@@ -35,5 +36,5 @@
     /// <summary>The cost of the recipe or week.</summary>
     [Parameter, EditorRequired] public ShoppingCost Cost { get; set; } = null!;
 
-    private string Amount => Cost.Sum.ToString("0.00", T.Language.Culture);
+    private string Amount => Prices.Text(Cost.Sum);
 }

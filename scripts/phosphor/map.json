@@ -27,6 +27,7 @@
   "users": { "icon": "users", "bar": true },
   "pencil": { "icon": "pencil-simple", "bar": true },
   "receipt": { "icon": "receipt" },
+  "arrow-down": { "icon": "arrow-down" },
   "tag": { "icon": "tag" },
   "play": { "icon": "play", "bar": true },
   "trash": { "icon": "trash" },
