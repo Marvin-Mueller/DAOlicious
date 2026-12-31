@@ -11,11 +11,11 @@
 <div class="narrow auth">
     @if (_invitation is null)
     {
-        <header class="page-header">
-            <h1 class="page-title">@T["Invite.Title"]</h1>
-        </header>
-        <Notice Kind="warn">@T["Invite.Invalid"]</Notice>
-        <p class="auth__alt"><a href="@AccountEndpoints.SignInPath">@T["Invite.ToSignIn"]</a></p>
+        <h1 class="visually-hidden">@T["Invite.Title"]</h1>
+        <EmptyState Title="@T["Invite.Invalid"]" IconName="link">
+            <ChildContent><p>@T["Invite.Invalid.Next"]</p></ChildContent>
+            <Actions><a href="@AccountEndpoints.SignInPath" class="btn btn--secondary">@T["Invite.ToSignIn"]</a></Actions>
+        </EmptyState>
     }
     else if (_owner is not null)
     {
