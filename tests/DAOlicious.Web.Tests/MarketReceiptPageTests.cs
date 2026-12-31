@@ -64,7 +64,7 @@ public sealed partial class MarketEndpointsTests
             ["_handler"] = "receipt-read",
             ["Text"] = "COOP City\nVollmilch UHT 1l   1.65\n06.01.2030",
         });
-        Assert.Contains("id=\"receipt-keep-0\"", await read.Content.ReadAsStringAsync(), StringComparison.Ordinal);
+        Assert.Matches("id=\"receipt-keep-\\d+\"[^>]*Milch", await read.Content.ReadAsStringAsync());
     }
 
     private Task<HttpResponseMessage> PostRowsAsync(string day) => PostFieldsAsync(Shopping.ShoppingPriceEndpoints.Path,
