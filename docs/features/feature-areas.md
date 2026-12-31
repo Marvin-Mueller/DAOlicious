@@ -45,8 +45,8 @@ eating out with the allergy card. The rest joins later, one part a day at most:
   the score on a person.
 - What joined today by itself is marked where it lives, that day only and without a sentence: the
   diary row carries the "New" badge, the week tab a dot.
-- Beside "Show everything" five symbols show how far the household is: coloured = joined,
-  pale = to come; on the start page they lead to the switches.
+- On the start page one symbol per area that joins later stands beside "Show everything": coloured =
+  joined, pale = to come, left out once switched off. They lead to the switches.
 - The market line on the shopping page follows the same idea for everybody: it is there once a
   market is known; choosing one by hand is under "⋯".
 - "Show everything" (end of the start page, and settings) ends it. A switch in the settings brings

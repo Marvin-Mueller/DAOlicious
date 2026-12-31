@@ -2,16 +2,16 @@
 
 @* Ends settling in with one tap (ADR 0099): every part of the app shows from now on. The symbols
    show how far the household is: coloured = joined, pale = still to come; what it switched off is
-   left out. They lead to the areas; there the switches say the same, so only the button is left. *@
+   left out, and so is "At home", which has no switch there. They lead to the areas; there the switches say the same, so only the button is left. *@
 <form method="post" action="@FeatureAreaEndpoints.AllPath" data-enhance class="show-everything" data-testid="show-everything">
     <AntiforgeryToken />
     <input type="hidden" name="returnUrl" value="@(OnAreasPage ? FeatureAreaEndpoints.Path : "/")" />
-    @if (!OnAreasPage)
+    @if (!OnAreasPage && Kept.Any())
     {
         <a class="show-everything__parts" href="@FeatureAreaEndpoints.Path" aria-label="@Said">
-            @foreach (var (part, icon, _) in Kept)
+            @foreach (var area in Kept)
             {
-                <span class="show-everything__part @(Choice.Shows(part) ? "show-everything__part--in" : null)"><Icon Name="@icon" /></span>
+                <span class="show-everything__part @(Choice.IsOn(area) ? "show-everything__part--in" : null)"><Icon Name="@FeatureAreaText.Icon(area)" /></span>
             }
         </a>
     }
@@ -19,25 +19,14 @@
 </form>
 
 @code {
-    private static readonly (SettlingPart Part, string Icon, string Name)[] Parts =
-    [
-        (SettlingPart.Diary, "notebook", "Area.Diary"),
-        (SettlingPart.WeekPlan, "calendar", "Area.WeekPlan"),
-        (SettlingPart.Nutrition, "leaf", "Area.Nutrition"),
-        (SettlingPart.Budget, "receipt", "Area.Budget"),
-        (SettlingPart.Pantry, "home", "Pantry.Title"),
-    ];
-
     /// <summary>The household's areas while it settles in: what has joined, what waits, what is switched off.</summary>
     [Parameter, EditorRequired] public FeatureAreaChoice Choice { get; set; } = null!;
 
     /// <summary>True on the areas page itself: the tap leads back there, and its switches already show what is on.</summary>
     [Parameter] public bool OnAreasPage { get; set; }
 
-    private IEnumerable<(SettlingPart Part, string Icon, string Name)> Kept => Parts.Where(p =>
-        SettlingRule.All.First(r => r.Part == p.Part).Area is not { } area || !Choice.SwitchedOff(area));
+    private IEnumerable<FeatureArea> Kept => SettlingRule.All.Select(r => r.Area).OfType<FeatureArea>().Where(a => !Choice.SwitchedOff(a));
 
-    /// <summary>"At home" has no switch, so at least one of the two is never empty.</summary>
     private string Said => string.Join(" ", new[]
     {
         Names(waits: false) is { Length: > 0 } joined ? T["Settling.In", joined].ToString() : null,
@@ -45,5 +34,5 @@
     }.OfType<string>());
 
     private string Names(bool waits) =>
-        string.Join(", ", Kept.Where(p => Choice.Shows(p.Part) != waits).Select(p => T[p.Name].ToString()));
+        string.Join(", ", Kept.Where(a => Choice.IsOn(a) != waits).Select(a => T.Text(FeatureAreaText.Name(a))));
 }
