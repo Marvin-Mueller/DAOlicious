@@ -52,8 +52,10 @@ internal static partial class CannedFish
         var isAllOfThem = tokens.Take(pack).Reverse().TakeWhile(t => !Stop().IsMatch(t)).Any(t => Each().IsMatch(t));
         if (isAllOfThem)
         {
-            var each = FoodBehind(tokens, pack + 1, named) is { } first ? tokens[first..OwnAmount(tokens, first, named)] : tokens;
-            return each.Find(t => IsWord(t) && named(t) == Named.Fish);
+            // "Mais und Forelle, je 1 Dose": the list stands in front, so one word behind the pack is no list of its own.
+            return FoodBehind(tokens, pack + 1, named) is { } first && IsList(tokens[first..], named)
+                ? FishOfTheList(tokens, first, named)
+                : tokens.Find(t => IsWord(t) && named(t) == Named.Fish);
         }
 
         // "aus der Dose" is said of the food in front, "1 Dose" of the one behind.
@@ -97,7 +99,7 @@ internal static partial class CannedFish
     /// <summary>
     /// Where the food in the pack is named behind it, or null. A bracket without a food tells of the pack ("1 Dose (150 g,
     /// abgetropft) Lachs"), one with a fish of what is in it ("1 Dose Filets (Lachs)"). What the food lies in is not the
-    /// food ("1 Dose in Öl eingelegte Forelle").
+    /// food ("1 Dose in Öl eingelegte Forelle"), and neither is what the pack comes without ("1 Dose ohne Öl").
     /// </summary>
     private static int? FoodBehind(List<string> tokens, int from, Func<string, Named> named)
     {
@@ -113,9 +115,9 @@ internal static partial class CannedFish
 
                 i = end;
             }
-            else if (EndOfMedium(tokens, i, named) is { } medium)
+            else if ((EndOfMedium(tokens, i, named) ?? EndOfWithout(tokens, from, i, named)) is { } described)
             {
-                i = medium;
+                i = described;
             }
             else if (Stop().IsMatch(tokens[i]))
             {
@@ -189,11 +191,43 @@ internal static partial class CannedFish
         return isIn && NamesFood(tokens[noun], named) ? noun : null;
     }
 
-    /// <summary>Where the foods of a "je 1 Dose" end: at the next food with an amount of its own or a fresh one.</summary>
-    private static int OwnAmount(List<string> tokens, int from, Func<string, Named> named)
+    /// <summary>
+    /// The last food of "ohne Zucker und Salz" or "aus Öl" at <paramref name="at"/>, or null. A noun between the pack and
+    /// that word is the content, known or not: "1 Dose Püree aus Tomaten".
+    /// </summary>
+    private static int? EndOfWithout(List<string> tokens, int pack, int at, Func<string, Named> named)
+    {
+        if (!Without().IsMatch(tokens[at]) || tokens[pack..at].Exists(t => char.IsUpper(t[0])))
+        {
+            return null;
+        }
+
+        int? end = null;
+        for (var i = at + 1; i < tokens.Count && NamesFood(tokens[i], named) && named(tokens[i]) != Named.Fish; i += 2)
+        {
+            end = i;
+            if (i + 1 >= tokens.Count || tokens[i + 1] == "," || !Joiner().IsMatch(tokens[i + 1]))
+            {
+                break;
+            }
+        }
+
+        return end;
+    }
+
+    /// <summary>"Mais und Karotten", also "rote und weiße Bohnen".</summary>
+    private static bool IsList(List<string> tokens, Func<string, Named> named) =>
+        tokens.Exists(t => Joiner().IsMatch(t)) || tokens.Count(t => NamesFood(t, named)) > 1;
+
+    /// <summary>
+    /// The first fish among the foods of a "je 1 Dose" that has no amount of its own and is not said to be fresh. The amount
+    /// of another food says nothing about the fish behind it: "Mais, 2 EL Öl und Forelle".
+    /// </summary>
+    private static string? FishOfTheList(List<string> tokens, int from, Func<string, Named> named)
     {
         var depth = 0;
-        for (var i = from + 1; i < tokens.Count; i++)
+        var isOnItsOwn = false;
+        for (var i = from; i < tokens.Count; i++)
         {
             depth += tokens[i] switch
             {
@@ -201,16 +235,28 @@ internal static partial class CannedFish
                 ")" or "]" => -1,
                 _ => 0,
             };
-            // The "5" of "1,5 kg" is no new amount.
-            var isAmount = char.IsDigit(tokens[i][0]) && Stop().IsMatch(tokens[i - 1]) && !char.IsDigit(tokens[i - 2][0])
-                && IsAmountOfAFood(tokens, i, named);
-            if (depth == 0 && (isAmount || OnItsOwn().IsMatch(tokens[i])))
+            if (NamesFood(tokens[i], named))
             {
-                return i;
+                if (named(tokens[i]) == Named.Fish && !isOnItsOwn)
+                {
+                    return tokens[i];
+                }
+
+                isOnItsOwn = false;
+            }
+            else if (depth == 0 && i > from && (OnItsOwn().IsMatch(tokens[i]) || IsNewNumber(i)))
+            {
+                isOnItsOwn = IsAmountOfAFood(tokens, i, named);
             }
         }
 
-        return tokens.Count;
+        return null;
+
+        // The "5" of "1,5 kg" is no new amount.
+        bool IsNewNumber(int i)
+        {
+            return char.IsDigit(tokens[i][0]) && Stop().IsMatch(tokens[i - 1]) && !char.IsDigit(tokens[i - 2][0]);
+        }
     }
 
     /// <summary>"200 g Forelle", but not the size of the pack in front: "Mais, <b>285 g</b>, und Forelle".</summary>
@@ -227,7 +273,7 @@ internal static partial class CannedFish
             {
                 i = end;
             }
-            else if (Stop().IsMatch(tokens[i]))
+            else if (tokens[i] == "." || Stop().IsMatch(tokens[i]))
             {
                 // "1,5 kg", "1/2"
                 if (!char.IsDigit(tokens[i - 1][0]) || i + 1 >= tokens.Count || !char.IsDigit(tokens[i + 1][0]))
@@ -404,6 +450,10 @@ internal static partial class CannedFish
     /// <summary>"eingelegte", "eingekochter", "marinierten", "haltbar gemachte" in front of a food.</summary>
     [GeneratedRegex(@"^\p{L}*(?:ge\p{L}+(?:t|en)|iert)e[nmrs]?$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex Kept();
+
+    /// <summary>What says that the food behind it is not in the pack: "ohne Öl", "aus Öl abgetropft".</summary>
+    [GeneratedRegex("^(?:ohne|aus)$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex Without();
 
     [GeneratedRegex("^mit$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex Company();
