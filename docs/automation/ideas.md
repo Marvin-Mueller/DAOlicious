@@ -84,6 +84,8 @@ the slug out of this list for the rest.
   recipes found at night (#1118), cook together (#1119), bring back a missed dish (#1120), add a recipe (#1112).
 - Three big features the maintainer chose on 2026-12-25, each in its own thread: the recipe adapts to the
   kitchen, an evening from one sentence, the app learns everyone's taste.
+- **Left-out food under a shorter name in the steps** (`left-out-short-name-in-step`): built in the thread of #1203
+  and #1233, its PR follows once #1233 is merged.
 
 ## Core track (about 70 % of the feature work)
 
