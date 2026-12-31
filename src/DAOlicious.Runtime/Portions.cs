@@ -221,8 +221,24 @@ public static partial class Portions
             return i + length < tokens.Length ? tokens[i + length] : null;
         }
 
+        // "1.000 g": in front of grams and millilitres the dot groups thousands, as the ingest reads it.
+        bool Written(string text, string? writtenUnit, out double value)
+        {
+            if (!TryParseToken(text, out value))
+            {
+                return false;
+            }
+
+            if (writtenUnit?.TrimEnd('.', ',', ';', ')') is "g" or "Gramm" or "ml" && Thousands().IsMatch(text))
+            {
+                value *= 1000;
+            }
+
+            return true;
+        }
+
         var token = tokens[i];
-        if (TryParseToken(token, out var one))
+        if (Written(token, RangeAt(tokens, i) ? After(3) : After(1), out var one))
         {
             // "1 ½" / "1 1/2": the fraction belongs to the amount, also where older rows
             // stored only the whole number.
@@ -234,7 +250,7 @@ public static partial class Portions
             // "2 - 3" or "2 bis 3": both ends scale, the unit follows the upper end.
             var upper = double.NaN;
             var range = i + 2 < tokens.Length && tokens[i + 1] is "-" or "–" or "bis" or "to" or "a"
-                && TryParseToken(tokens[i + 2], out upper);
+                && Written(tokens[i + 2], After(3), out upper);
             if (!Is(one, After(range ? 3 : 1)))
             {
                 return null;
@@ -246,7 +262,7 @@ public static partial class Portions
 
         // A range "2-3" scales both ends; "200g" keeps its unit glued on.
         var dash = token.IndexOfAny(['-', '–']);
-        if (dash > 0 && TryParseToken(token[..dash], out var low) && TryParseToken(token[(dash + 1)..], out var high)
+        if (dash > 0 && Written(token[..dash], After(1), out var low) && Written(token[(dash + 1)..], After(1), out var high)
             && (Is(low, After(1)) || Is(high, After(1))))
         {
             return Join($"{Scaled(low)}–{Scaled(high)}", 1);
@@ -254,7 +270,7 @@ public static partial class Portions
 
         var digits = IngredientAmount.NumberLength(token);
         return digits > 0 && digits < token.Length && char.IsLetter(token[digits])
-            && TryParseToken(token[..digits], out var glued) && Is(glued, token[digits..])
+            && Written(token[..digits], token[digits..], out var glued) && Is(glued, token[digits..])
             ? Join(Scaled(glued) + token[digits..], 1)
             : null;
     }
@@ -275,6 +291,13 @@ public static partial class Portions
             _ => 1,
         };
     }
+
+    /// <summary>Whether "2 - 3" or "2 bis 3" starts at token <paramref name="i"/>: a joiner, then a number.</summary>
+    private static bool RangeAt(string[] tokens, int i) =>
+        i + 2 < tokens.Length && tokens[i + 1] is "-" or "–" or "bis" or "to" or "a" && TryParseToken(tokens[i + 2], out _);
+
+    [GeneratedRegex(@"^[1-9]\d{0,2}\.\d{3}$")]
+    private static partial Regex Thousands();
 
     private static bool IsFraction(string token, out double value) =>
         TryParseToken(token, out value) && value is > 0 and < 1;

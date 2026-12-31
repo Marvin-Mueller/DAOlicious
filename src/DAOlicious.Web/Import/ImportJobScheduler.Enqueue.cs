@@ -97,6 +97,16 @@ public sealed partial class ImportJobScheduler
         return Enqueue(ImportJobKind.CookbookPdf, url: null, draftId);
     }
 
+    /// <summary>
+    /// The running job read a draft nobody has to check: the same job goes on and stores it, so
+    /// whoever waits for it, on its page or by its ring, waits for the recipe.
+    /// </summary>
+    public void GoOnSaving(Guid id, ImportSketch sketch)
+    {
+        ArgumentNullException.ThrowIfNull(sketch);
+        _ = Update(id, j => j with { Kind = ImportJobKind.SaveDraft, Unchecked = true, Sketch = j.Sketch?.With(sketch) ?? sketch });
+    }
+
     /// <inheritdoc />
     public ImportJob EnqueueSaveDraft(string draftId)
     {
@@ -165,4 +175,7 @@ public sealed partial class ImportJobScheduler
     /// </summary>
     public ImportJob EnqueueHomemadeRefresh(string? householdId) =>
         EnqueueFor(householdId, ImportJobKind.Homemade, url: null);
+
+    /// <summary>Queues translating what was stored without translations. A running one may have missed the newest recipe.</summary>
+    public ImportJob EnqueueTranslate() => EnqueueFor(householdId: null, ImportJobKind.Translate, url: null);
 }

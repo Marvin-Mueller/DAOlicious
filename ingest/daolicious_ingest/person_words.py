@@ -151,7 +151,7 @@ def _merged(before: dict[str, Any], now: dict[str, Any]) -> dict[str, Any]:
 def read_person(
     draft_dir: Path,
     *,
-    client: Any = None,  # noqa: ANN401 -- anthropic client or test double
+    client: Any = None,  # noqa: ANN401 -- Claude client or test double
     model: str = DEFAULT_MODEL,
 ) -> dict[str, Any]:
     """Read the photos in ``draft_dir/input`` or the sent sentences and write ``person.json``."""

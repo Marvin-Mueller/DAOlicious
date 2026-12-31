@@ -104,6 +104,7 @@
 
 /* Chip lists ("Mag nicht", own tolerance): saved words as chips with an x, the field with "+" below them. */
 .chip-input + .chip-input { margin-top: var(--space-4); }
+.chip-input > .field__label { margin-bottom: var(--space-1); }
 .hint + .chip-input { margin-top: var(--space-3); }
 .chip-input__chips:empty { display: none; }
 .chip-input__chips { margin-bottom: var(--space-3); }

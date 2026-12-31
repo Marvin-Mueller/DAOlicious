@@ -58,14 +58,14 @@ public static class HistoryEndpoints
         }
 
         var id = form[IdField].ToString();
-        _ = history.Move(id, undo: true);
+        var moved = history.Move(id, undo: true);
         var item = history.Items().FirstOrDefault(i => i.Entry.Id == id);
-        return Results.Json(new UndoAnswer(item?.Undone ?? true, item switch
+        return Results.Json((moved || item is { Undone: true }) switch
         {
-            { Undone: true, Kept.Count: > 0 } => t["History.Kept", string.Join(", ", item.Kept)],
-            { Undone: false } => t["History.Changed"],
-            _ => null,
-        }));
+            false => new UndoAnswer(false, t["History.Changed"]),
+            true when item is { Kept: { Count: > 0 } kept } => new UndoAnswer(true, t["History.Kept", string.Join(", ", kept)]),
+            true => new UndoAnswer(true, null),
+        });
     }
 
     private static IResult Move(IFormCollection form, HistoryUndo history, bool undo)

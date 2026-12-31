@@ -119,10 +119,7 @@ def test_a_streamed_answer_comes_in_pieces_and_is_whole_in_the_end(api: Api) -> 
     ("body", "reason"),
     [
         (events(START, TEXT, delta("{")), "broke off"),
-        (
-            events(START, {"type": "error", "error": {"type": "overloaded_error", "message": "x"}}),
-            "overloaded_error",
-        ),
+        (events(START, OVERLOADED), "overloaded_error"),
         (b"data: no json\n\n", "no message"),
     ],
 )

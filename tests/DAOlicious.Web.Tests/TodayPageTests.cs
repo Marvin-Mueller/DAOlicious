@@ -1,6 +1,9 @@
 using System.Net;
 using DAOlicious.Domain;
 using DAOlicious.Data;
+using DAOlicious.Web.Profiles;
+using DAOlicious.Web.Recipes;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace DAOlicious.Web.Tests;
 
@@ -41,6 +44,23 @@ public sealed partial class MealPlanEndpointsTests
         _ = _people.Save(_robin.Id, _robin.Name, _robin.Settings, dislikes: ["Koriander"]);
 
         Assert.DoesNotContain("today-idea-title", await StartPage(), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Today_Idea_PutsLastWhatSomebodyRatedBadly()
+    {
+        InList("a", Verdict.Green);
+        InList("b", Verdict.Green);
+        InList("c", Verdict.Green);
+        var extras = _factory.Services.GetRequiredService<RecipeExtrasStore>();
+        _ = extras.SetRating("a", ProfileStore.DefaultId, 1, _today);
+        _ = extras.SetRating("c", ProfileStore.DefaultId, 1, _today);
+
+        Assert.Contains("href=\"/recipe/b\"", await StartPage(), StringComparison.Ordinal);
+
+        _ = extras.SetRating("b", ProfileStore.DefaultId, 1, _today);
+        _ = extras.SetRating("a", ProfileStore.DefaultId, null, _today);
+        Assert.Contains("href=\"/recipe/a\"", await StartPage(), StringComparison.Ordinal);
     }
 
     [Fact]

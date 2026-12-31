@@ -139,7 +139,7 @@ def _save(path: Path, stock: dict[str, Any]) -> None:
 def take_stock(
     draft_dir: Path,
     *,
-    client: Any = None,  # noqa: ANN401 -- anthropic client or test double
+    client: Any = None,  # noqa: ANN401 -- Claude client or test double
     model: str = DEFAULT_MODEL,
 ) -> dict[str, Any]:
     """Read every photo in ``input/`` that was not read before; returns ``stock.json``."""

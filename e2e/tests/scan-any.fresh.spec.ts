@@ -203,6 +203,17 @@ test('Scan: the picture fills the screen, typing brings the page back', async ({
   await expectNoHorizontalScroll(page);
 });
 
+test('Scan: what is read appears on the photo while it is read', { tag: '@ingest' }, async ({ page }) => {
+  test.setTimeout(90_000);
+  await page.goto('/scan');
+  await page.locator('[data-scan-files] input[type=file]').setInputFiles({ name: 'zettel.png', mimeType: 'image/png', buffer: png });
+  await expect(page.locator('.scan-reading__items li').first()).toBeVisible({ timeout: 30_000 });
+  await expect(page).toHaveURL(/\/scan\//);
+  await expect(page).toHaveURL(/\/import\/draft\//, { timeout: 60_000 });
+  await page.locator('button[name="Form.Action"][value="discard"]').click();
+  await expect(page).not.toHaveURL(/\/import\/draft\//);
+});
+
 test('Scan: a page held still is photographed by itself, a cloth is not', { tag: '@ingest' }, async ({ page }) => {
   test.setTimeout(120_000);
   await withCamera(page);
@@ -324,7 +335,9 @@ test('Scan: a pasted list with a title is added at once, one message says so and
   await expect(note.getByRole('link', { name: '5 auf der Einkaufsliste' })).toBeVisible();
   await expect(note.getByRole('listitem')).toHaveCount(1);
   await note.getByRole('button', { name: 'Rückgängig' }).click();
-  await expect(note).toBeHidden();
+  // The entry nobody knows stays, the real one is taken back.
+  await expect(note.getByRole('link', { name: '3 auf der Einkaufsliste' })).toBeVisible();
+  await expect(note.getByText('Seither geändert')).toBeVisible();
   await page.goto('/shopping');
   await expect(page.getByText('Alufolie')).toHaveCount(0);
 });

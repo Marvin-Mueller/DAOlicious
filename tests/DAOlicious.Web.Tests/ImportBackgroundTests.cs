@@ -111,6 +111,10 @@ public sealed class ImportBackgroundTests
         importer.Release(ImportOutcome.Success("ok"));
         await WaitForAsync(jobs, job.Id, ImportJobState.Succeeded);
 
+        // A page that missed what was read can still show it.
+        Assert.Contains("Zitronenreis", await PageAsync($"{ImportActivity.Path}/{job.Id}/forming"), StringComparison.Ordinal);
+        Assert.DoesNotContain("class=\"forming\"", await PageAsync($"{ImportActivity.Path}/{Guid.NewGuid()}/forming"), StringComparison.Ordinal);
+
         // A device that never showed it running is not told, and takes nothing from the one that did.
         using var other = factory.CreateClient();
         Assert.DoesNotContain("data-import-ended", await other.GetStringAsync(new Uri("/", UriKind.Relative)), StringComparison.Ordinal);

@@ -127,6 +127,40 @@ public sealed class ScanKeepTests : IDisposable
         Assert.False(Directory.Exists(Drafts.FolderOf(firstDraft)), "the reading of one page must not stay as an open draft");
     }
 
+    /// <summary>Page two may name the cream: a recipe stored from page one alone would be rated without it.</summary>
+    [Fact]
+    public async Task ACertainPage_IsNotStoredWhileAnotherCanJoin()
+    {
+        void Reads(string scan, string ingredients)
+        {
+            Ingest(scan);
+            var recognise = _importer.OnExtract!;
+            _importer.OnExtract = folder =>
+            {
+                recognise(folder);
+                if (File.Exists(Path.Combine(folder, "draft.json")))
+                {
+                    File.WriteAllText(Path.Combine(folder, "draft.json"), $$"""{"title":"Suppe","ingredients":[{{ingredients}}],"instructions":[],"sure":true}""");
+                }
+            };
+        }
+
+        Reads("""{"v":1,"kind":"recipe","sure":true,"foods":[]}""", "\"1 Karotte\"");
+        var first = await ScannedAsync();
+        var firstDraft = Drafts.ScanTargetOf(first)!.DraftId;
+        Assert.True(Drafts.Read(firstDraft)!.Sure);
+        Assert.False(Drafts.IsSaved(firstDraft), "page one must wait for the pages after it");
+
+        Reads("""{"v":1,"kind":"recipe","sure":true,"foods":[],"continues":true}""", "\"1 Karotte\",\"1 dl Sahne\"");
+        _ = await ScannedAsync(first);
+
+        var joined = Drafts.ScanTargetOf(first)!.DraftId;
+        Assert.NotEqual(firstDraft, joined);
+        Assert.False(Directory.Exists(Drafts.FolderOf(firstDraft)), "the reading of one page must not stay");
+        Assert.False(Drafts.IsSaved(joined), "the person checks a scanned recipe, where \"Next page\" is");
+        Assert.DoesNotContain(_importer.DraftCalls, static call => call.EndsWith("draft.json", StringComparison.Ordinal));
+    }
+
     [Fact]
     public async Task AnotherRecipe_StaysItsOwn()
     {
@@ -222,6 +256,18 @@ public sealed class ScanKeepTests : IDisposable
         _ = await _client.PostFormAsync($"/scan/{id}?choose=1", $"/scan/{id}", [new("kind", nameof(ScanKind.Stock))]);
         _ = await Jobs.WaitForCompletionAsync(Drafts.StockJob(id)!.Value, CancellationToken.None);
         Assert.Equal(["Reis"], AtHome());
+    }
+
+    [Fact]
+    public async Task Walk_InANewHousehold_BringsTheWayToAtHome()
+    {
+        var list = new Uri(ShoppingEndpoints.PagePath, UriKind.Relative);
+        Assert.DoesNotContain("data-tour=\"shop-views\"", await _client.GetStringAsync(list), StringComparison.Ordinal);
+        Ingest("""{"v":1,"kind":"stock","sure":true,"foods":[]}""");
+
+        _ = await ScannedAsync();
+
+        Assert.Contains("data-tour=\"shop-views\"", await _client.GetStringAsync(list), StringComparison.Ordinal);
     }
 
     [Fact]

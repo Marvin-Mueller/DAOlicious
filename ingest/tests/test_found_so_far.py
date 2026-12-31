@@ -80,3 +80,18 @@ def test_an_answer_another_model_finishes_is_read_whole() -> None:
 def test_an_answer_cut_off_is_no_result_although_it_was_shown() -> None:
     with pytest.raises(DraftError, match="stop_reason=max_tokens"):
         _ask(_client("max_tokens", '{"a": 1}'), [])
+
+
+def test_a_preview_that_fails_does_not_cost_the_reading(tmp_path: Path) -> None:
+    calls = []
+
+    def names(answer: dict[str, Any]) -> tuple[str, list[Any]]:
+        calls.append(answer)
+        raise RuntimeError("broken")
+
+    show = FoundSoFar(tmp_path, names)
+    show('{"title": "a", ')
+    show('{"title": "a", "b": 1, ')
+    assert len(calls) == 1
+    FoundSoFar(tmp_path / "gone", extract_draft._named)('{"is_recipe": true, "title": "a", ')
+    assert _found(tmp_path) is None
