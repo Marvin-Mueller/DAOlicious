@@ -56,7 +56,6 @@
         /* Chosen: chips, segments, the active tab, pressed answers, a running timer. */
         .chip:is([aria-pressed="true"], [aria-current="true"]),
         .chip-choices .chip:has(input:checked),
-        .add-way:has(input:checked),
         .chip-choices .chip[aria-pressed="true"],
         .segmented__item[aria-current="page"],
         .segmented--radio .segmented__item:has(input:checked),
@@ -74,8 +73,7 @@
             color: HighlightText;
         }
         /* forced-color-adjust is inherited, so a child with its own colour keeps it on the fill. */
-        .segmented__item[aria-current="page"] .roadmap__count,
-        .add-way:has(input:checked) .icon { color: inherit; }
+        .segmented__item[aria-current="page"] .roadmap__count { color: inherit; }
         .nav-item__pill { background: Highlight; }
         .person-pick[aria-pressed="true"] .avatar { outline: 3px solid Highlight; }
         .person-head__avatar--me,
@@ -90,6 +88,10 @@
         /* The accent swatches show the colour one picks; only the chosen one has the ring. */
         .accent-picker__swatch { forced-color-adjust: none; }
         .accent-picker__item[aria-current="page"] .accent-picker__swatch { outline-color: Highlight; }
+
+        /* The small screens of light and dark show their scheme; only the chosen one has the ring. */
+        .scheme-picker__screen { forced-color-adjust: none; }
+        .scheme-picker__item[aria-current] .scheme-picker__screen { outline: 3px solid Highlight; outline-offset: 2px; }
 
         /* Focus: fields that show it as a glow, and rings on top of a chosen fill. Not the
            page title Blazor focuses after a navigation (base/01-elements.css). The offset stays with the

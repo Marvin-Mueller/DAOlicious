@@ -30,6 +30,7 @@ public static class RecipeSetup
         _ = services.AddTransient(sp => sp.CurrentRecipes().Products);
         _ = services.AddTransient(sp => sp.CurrentRecipes().StorageRules);
         _ = services.AddTransient(sp => sp.CurrentRecipes().Discoveries);
+        _ = services.AddTransient<HouseholdTaste>();
         _ = services.AddTransient<NewFinds>();
         _ = services.AddTransient(sp => sp.CurrentRecipes().WebRecipes);
         _ = services.AddTransient<WebRecipeSearch>();
@@ -74,6 +75,7 @@ public static class RecipeSetup
         _ = app.MapSubstitutePick();
         _ = app.MapNewFinds();
         _ = app.MapCookTogether();
+        _ = app.MapCookFinish();
         return app;
     }
 }

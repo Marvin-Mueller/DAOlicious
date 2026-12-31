@@ -63,7 +63,7 @@ public static class VoteEndpoints
 
         _ = app.MapPost("/today/vote/start", (
             IFormCollection form, HttpContext ctx, IRecipeQuery recipes, AudienceResolver audiences,
-            MealPlanStore plan, RecipeExtrasStore extras, DishVoteStore votes, VoteGuests guests, TimeProvider clock) =>
+            MealPlanStore plan, RecipeExtrasStore extras, DishVoteStore votes, VoteGuests guests, HouseholdTaste taste, TimeProvider clock) =>
         {
             _ = form; // a form parameter makes UseAntiforgery() validate the token
             var today = audiences.Today();
@@ -79,7 +79,7 @@ public static class VoteEndpoints
             var all = extras.GetAll();
             var (evaluated, planned) = PlanCandidates.For(
                 recipes, all, party.Settings, LanguagePreference.Resolve(ctx).Content, meals, today.AddDays(-1), today.AddDays(1));
-            var candidates = VoteSuggest.For(evaluated, all, meals, today, planned);
+            var candidates = VoteSuggest.For(evaluated, all, meals, today, planned, taste.For(party));
             if (candidates.Count == 0)
             {
                 return Results.LocalRedirect($"{ReturnUrl}?{TooFewParam}={TooFew}");

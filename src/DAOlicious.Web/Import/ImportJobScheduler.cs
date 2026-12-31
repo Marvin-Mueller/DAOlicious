@@ -105,21 +105,6 @@ public sealed partial class ImportJobScheduler : IImportJobScheduler
     }
 
     /// <inheritdoc />
-    public bool Announce(Guid id)
-    {
-        lock (_gate)
-        {
-            if (!_jobs.TryGetValue(id, out var job) || job.Announced)
-            {
-                return false;
-            }
-
-            _jobs[id] = job with { Announced = true };
-            return true;
-        }
-    }
-
-    /// <inheritdoc />
     public void MarkSeen(Guid id) => _ = Update(id, j => j.IsFinished ? j with { Seen = true } : j);
 
     /// <inheritdoc />
@@ -192,7 +177,9 @@ public sealed partial class ImportJobScheduler : IImportJobScheduler
 
     /// <summary>Stores the latest progress reported by the pipeline.</summary>
     public void ReportProgress(Guid id, ImportProgress progress) =>
-        _ = Update(id, job => job with { Progress = progress });
+        _ = Update(id, job => progress?.Sketch is { } sketch
+            ? job with { Sketch = job.Sketch?.With(sketch) ?? sketch }
+            : job with { Progress = progress });
 
     /// <summary>Stores the outcome, finishes the job and wakes up waiters.</summary>
     public void Complete(Guid id, ImportOutcome outcome)
@@ -250,7 +237,7 @@ public sealed partial class ImportJobScheduler : IImportJobScheduler
                 return existing;
             }
 
-            job = new ImportJob(Guid.NewGuid(), kind, url, ImportJobState.Queued, _time.GetUtcNow(), DraftId: draftId, Barcode: barcode, HouseholdId: household, VariantOf: variantOf, Swaps: swaps, VariantBase: variantBase, Ingredient: ingredient, HomemadeRecipe: homemadeRecipe, Day: day);
+            job = new ImportJob(Guid.NewGuid(), kind, url, ImportJobState.Queued, _time.GetUtcNow(), DraftId: draftId, Barcode: barcode, HouseholdId: household, VariantOf: variantOf, Swaps: swaps, VariantBase: variantBase, Ingredient: ingredient, HomemadeRecipe: homemadeRecipe, Day: day, Sketch: kind == ImportJobKind.Recipe ? _foreseen.Find(f => f.Url == url).Sketch : null);
             _jobs[job.Id] = job;
             _completions[job.Id] = new TaskCompletionSource<ImportJob>(
                 TaskCreationOptions.RunContinuationsAsynchronously);
