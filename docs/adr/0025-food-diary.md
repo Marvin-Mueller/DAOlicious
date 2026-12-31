@@ -112,3 +112,22 @@ Stage 2 (2026-12-12) adds three optional fields to the test entry: the result th
 (`Outcome`, stored as a name), the amount of an "up to" result (`ResultGrams`) and when it was
 chosen (`ResultAt`). The effect itself lives only in the person's settings (ADR 0029 rule 2);
 the fields are the history for the list of finished tests. An older image ignores them.
+
+## Addendum 6 2026-12-31: a diary outlives the account
+
+Rule 2 shows people without a linked account to the whole household. That fits a child, but not
+someone who had an account that was removed or deleted: their diary now stays private
+(`AccountStore.KeptPeople`, in `accounts.json`) and nothing is deleted. An invitation for that
+person, made on their page, gives it back; "That's me" and a matching name do not link them.
+The diary page and the person's page say that the diary is kept. Deleting the person deletes
+their diary, as before. An older image ignores the list, so a rollback shows these diaries to
+the household again.
+
+All accounts of a household are equal (ADR 0015), so whoever makes the invitation could open it
+themselves; the rule keeps a diary from being read by accident or in passing, not from a
+determined member of the same household. An account that has a person keeps it: "That's me" is
+answered only for an account without one. The dish vote is no diary data, so people whose
+diary is kept can still be picked for there.
+
+The list starts with the version that brought it: accounts removed earlier are not in it, and
+their people count as people without an account.

@@ -1,5 +1,6 @@
 using DAOlicious.Domain;
 using DAOlicious.Web.Components.Pages;
+using DAOlicious.Web.Recipes;
 using Microsoft.AspNetCore.Http.Extensions;
 
 namespace DAOlicious.Web.Profiles;
@@ -20,6 +21,7 @@ internal sealed record PersonDraft(PersonProfile Person, bool? InHousehold)
 
     private const string HouseholdKey = "household";
     private const string MildKey = "mild";
+    private const string NotLearnedKey = "notLearned";
 
     private static readonly string[] Choices = ["ageGroup", "appetite", "listScore"];
     private static readonly string[] WordLists = ["dislikes", "tolerated"];
@@ -47,6 +49,11 @@ internal sealed record PersonDraft(PersonProfile Person, bool? InHousehold)
         foreach (var key in WordLists)
         {
             query.Add(key, ProfileEndpoints.Words(form, key));
+        }
+
+        if (TasteBubble.TakenBackIn(form[TasteBubble.ShownField], form[TasteBubble.Field]) is { } takenBack)
+        {
+            query.Add(NotLearnedKey, [.. takenBack, ""]); // the empty one says that the page showed some
         }
 
         if (id.Length > 0)
@@ -86,6 +93,9 @@ internal sealed record PersonDraft(PersonProfile Person, bool? InHousehold)
                     Tolerated = ProfileEndpoints.Words(query["tolerated"]),
                 },
                 Dislikes = ProfileEndpoints.Words(query["dislikes"]),
+                NotLearned = query.ContainsKey(NotLearnedKey)
+                    ? TasteRule.Clean(query[NotLearnedKey].OfType<string>(), TasteRule.MaxNotLearned)
+                    : person.NotLearned,
                 AgeGroup = ProfileEndpoints.ParseEnum<AgeGroup>(query["ageGroup"]) ?? person.AgeGroup,
                 Appetite = ProfileEndpoints.ParseEnum<Appetite>(query["appetite"]) ?? person.Appetite,
                 ListScore = ProfileEndpoints.ParseEnum<ListScore>(query["listScore"]) ?? person.ListScore,

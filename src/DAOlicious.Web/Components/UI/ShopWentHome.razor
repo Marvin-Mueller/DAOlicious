@@ -1,0 +1,27 @@
+@using DAOlicious.Data
+@using DAOlicious.Web.History
+@inject HistoryUndo History
+
+@* The bought lines went home by themselves (docs/features/pantry.md point 3): what it was, a small house
+   and the number for a few hours, with the way there and the undo while it can still do something.
+   The history keeps it for longer. *@
+<div class="went-home" data-went-home>
+    <a href="@PantryEndpoints.PagePath" class="went-home__what" aria-label="@T.Plural("Shopping.WentHome", Count)"><HistoryPicture Entry="Entry" /><span class="went-home__count" aria-hidden="true"><Icon Name="home" />+@Count</span></a>
+    @if (History.CanUndo(Entry))
+    {
+        <form method="post" action="@HistoryEndpoints.UndoPath" data-enhance>
+            <AntiforgeryToken />
+            <input type="hidden" name="@HistoryEndpoints.IdField" value="@Entry.Id" />
+            <input type="hidden" name="@HistoryEndpoints.BackField" value="@($"{ShoppingEndpoints.PagePath}?{TripPutAway.BackParam}=1")" />
+            <button type="submit" class="icon-btn" aria-label="@T["Menu.Undo"]"><Icon Name="undo" /></button>
+        </form>
+    }
+</div>
+
+@code {
+    /// <summary>The history entry of the trip (<see cref="TripPutAway.Latest"/>).</summary>
+    [Parameter, EditorRequired] public HistoryEntry Entry { get; set; } = null!;
+
+    /// <summary>How many foods it was.</summary>
+    [Parameter, EditorRequired] public int Count { get; set; }
+}
