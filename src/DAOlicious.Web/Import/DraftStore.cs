@@ -133,7 +133,7 @@ public sealed partial class DraftStore(string root, TimeProvider time)
             ["source_kind"] = sourceKind,
             ["source_url"] = edit.SourceUrl is { } url && url.StartsWith("http", StringComparison.Ordinal) ? url : null,
         };
-        WriteDraftJson(id, json);
+        _ = WriteDraftJson(id, json);
         return id;
     }
 
@@ -156,7 +156,7 @@ public sealed partial class DraftStore(string root, TimeProvider time)
             ["source_kind"] = "text",
             ["blank"] = true,
         };
-        WriteDraftJson(id, json);
+        _ = WriteDraftJson(id, json);
         return id;
     }
 
@@ -196,15 +196,16 @@ public sealed partial class DraftStore(string root, TimeProvider time)
     /// <summary>
     /// Stores the corrected title, ingredients and steps and, when given, the corrected times
     /// and servings; keeps all other fields the ingest wrote (rest time, source, image).
+    /// False when the draft is gone.
     /// </summary>
-    public void SaveCorrections(
+    public bool SaveCorrections(
         string id, string title, IEnumerable<string> ingredients, IEnumerable<string> instructions,
         RecipeNumbers? numbers = null)
     {
         ArgumentNullException.ThrowIfNull(title);
         if (ReadDraftJson(id) is not { } json)
         {
-            return;
+            return false;
         }
 
         json["title"] = title.Trim();
@@ -218,8 +219,7 @@ public sealed partial class DraftStore(string root, TimeProvider time)
             json["servings"] = numbers.Servings;
         }
 
-        WriteDraftJson(id, json);
-        Touch(id);
+        return WriteDraftJson(id, json) && Touch(id);
     }
 
     /// <summary>
@@ -230,17 +230,12 @@ public sealed partial class DraftStore(string root, TimeProvider time)
 
     /// <summary>
     /// Asks the reading job to convert the draft's measures again with <paramref name="origin"/>
-    /// (<c>units.txt</c>); false for an unknown convention.
+    /// (<c>units.txt</c>); false for an unknown convention or when the draft is gone.
     /// </summary>
     public bool RequestUnits(string id, string? origin)
     {
-        if (origin is null || !UnitOrigins.Contains(origin))
-        {
-            return false;
-        }
-
-        WriteWhole(Path.Combine(FolderOf(id), "units.txt"), origin);
-        return true;
+        return origin is not null && UnitOrigins.Contains(origin)
+            && WriteWhole(Path.Combine(FolderOf(id), "units.txt"), origin);
     }
 
     /// <summary>Stores the link the person gave as the source (null = none); only for photo and text drafts.</summary>
@@ -249,7 +244,7 @@ public sealed partial class DraftStore(string root, TimeProvider time)
         if (ReadDraftJson(id) is { } json)
         {
             json["source_url"] = url;
-            WriteDraftJson(id, json);
+            _ = WriteDraftJson(id, json);
         }
     }
 
@@ -273,16 +268,9 @@ public sealed partial class DraftStore(string root, TimeProvider time)
     /// <summary>Deletes a draft completely.</summary>
     public void Delete(string id)
     {
-        try
+        if (IsValidId(id) && Directory.Exists(FolderOf(id)))
         {
-            if (IsValidId(id) && Directory.Exists(FolderOf(id)))
-            {
-                Directory.Delete(FolderOf(id), recursive: true);
-            }
-        }
-        catch (Exception ex) when (ex is FileNotFoundException or DirectoryNotFoundException)
-        {
-            // A second "Discard" was faster.
+            DeleteFolder(FolderOf(id));
         }
     }
 
@@ -298,16 +286,10 @@ public sealed partial class DraftStore(string root, TimeProvider time)
         foreach (var dir in Directory.EnumerateDirectories(Root))
         {
             var id = Path.GetFileName(dir);
-            if (IsValidId(id) && Directory.GetLastWriteTimeUtc(dir) < now - (ReadLine(id, "kind.txt") == ScanMark ? ScanLifetime : Lifetime))
+            if (id.EndsWith(GoneSuffix, StringComparison.Ordinal)
+                || (IsValidId(id) && Directory.GetLastWriteTimeUtc(dir) < now - (ReadLine(id, "kind.txt") == ScanMark ? ScanLifetime : Lifetime)))
             {
-                try
-                {
-                    Directory.Delete(dir, recursive: true);
-                }
-                catch (DirectoryNotFoundException)
-                {
-                    // Two rounds met; the other one was faster.
-                }
+                DeleteFolder(dir);
             }
         }
     }

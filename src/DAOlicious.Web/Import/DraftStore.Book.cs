@@ -22,7 +22,7 @@ public sealed partial class DraftStore
             return;
         }
 
-        WriteWhole(path, JsonSerializer.Serialize(book, BookJson));
+        _ = WriteWhole(path, JsonSerializer.Serialize(book, BookJson));
     }
 
     /// <summary>The book of a draft, or null when none was given (or the file is unreadable).</summary>

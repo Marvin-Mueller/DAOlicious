@@ -88,7 +88,7 @@ public sealed partial class DraftStore
         if (ReadDraftJson(id) is { } json)
         {
             json["id"] = recipeId;
-            WriteDraftJson(id, json);
+            _ = WriteDraftJson(id, json);
         }
     }
 
@@ -103,7 +103,7 @@ public sealed partial class DraftStore
     /// there when the person comes back from the recipe.
     /// </summary>
     public void KeepUnsaved<TForm>(string id, TForm form) where TForm : RecipeFormInput =>
-        WriteWhole(UnsavedFileOf(id), JsonSerializer.Serialize(form, BookJson));
+        _ = WriteWhole(UnsavedFileOf(id), JsonSerializer.Serialize(form, BookJson));
 
     /// <summary>The form kept by <see cref="KeepUnsaved"/>; null when there is none (or the file is unreadable).</summary>
     public TForm? Unsaved<TForm>(string id) where TForm : RecipeFormInput
@@ -124,5 +124,5 @@ public sealed partial class DraftStore
     private string UnsavedFileOf(string id) => Path.Combine(FolderOf(id), "unsaved.json");
 
     private void WriteComeback(string id, ComebackDraft comeback) =>
-        WriteWhole(Path.Combine(FolderOf(id), ComebackFile), JsonSerializer.Serialize(comeback, BookJson));
+        _ = WriteWhole(Path.Combine(FolderOf(id), ComebackFile), JsonSerializer.Serialize(comeback, BookJson));
 }

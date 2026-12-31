@@ -20,6 +20,8 @@
             <a href="/import" class="btn btn--primary">@T["Import.Title"]</a>
         </Actions>
     </EmptyState>
+    @* A page still open on a second device posts this form: without it the answer is a bare 400. *@
+    <form method="post" data-enhance @formname="draft-form" @onsubmit="HandleSubmit" hidden></form>
 }
 else
 {
@@ -230,7 +232,12 @@ else
             return;
         }
 
-        Drafts.SaveCorrections(DraftId, Form.Title!, Form.IngredientLines, Form.StepLines, numbers);
+        if (!Drafts.SaveCorrections(DraftId, Form.Title!, Form.IngredientLines, Form.StepLines, numbers))
+        {
+            _draft = null;
+            return;
+        }
+
         Drafts.SaveBook(DraftId, Form.Book);
         SettleComeback(Form.StepLines.Count);
         if (OwnSource)
@@ -292,7 +299,11 @@ else
         if (Drafts.RequestUnits(DraftId, Form.Units))
         {
             Nav.NavigateTo($"/import/status/{Jobs.EnqueueExtractDraft(DraftId).Id}");
+            return;
         }
+
+        // Unknown measures leave the draft as it is; discarded meanwhile it is gone.
+        _draft = Drafts.Read(DraftId);
     }
 
     private string UnitsLabel(string origin) => origin switch

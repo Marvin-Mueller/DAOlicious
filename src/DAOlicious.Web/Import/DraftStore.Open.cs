@@ -61,7 +61,7 @@ public sealed partial class DraftStore
     {
         if (IsValidId(id) && Directory.Exists(FolderOf(id)))
         {
-            File.WriteAllText(SavedMarkerOf(id), recipeId ?? string.Empty);
+            _ = WriteWhole(SavedMarkerOf(id), recipeId ?? string.Empty);
         }
     }
 
@@ -106,8 +106,10 @@ public sealed partial class DraftStore
         KeepNumber(json, "cook_time_minutes", form.Cook, RecipeFormNumbers.TryMinutes(form.Cook, out var cook), cook);
         KeepNumber(json, "total_time_minutes", form.Total, RecipeFormNumbers.TryMinutes(form.Total, out var total), total);
         KeepNumber(json, "servings", form.Servings, RecipeFormNumbers.TryServings(form.Servings, out var servings), servings);
-        WriteDraftJson(id, json);
-        Touch(id);
+        if (WriteDraftJson(id, json))
+        {
+            _ = Touch(id);
+        }
     }
 
     /// <summary>A field that was not posted at all (null) keeps the stored value; an emptied one clears it.</summary>
@@ -120,18 +122,19 @@ public sealed partial class DraftStore
     }
 
     /// <summary>
-    /// Moves the folder's time to now: rewriting <c>draft.json</c> in place does not change
-    /// it on Linux, and both the expiry and the order of the open drafts go by it.
+    /// Sets the folder's time from the store's own clock: the expiry and the order of the open
+    /// drafts go by it, and writing a file moves it to the machine's clock. False when the draft is gone.
     /// </summary>
-    private void Touch(string id)
+    private bool Touch(string id)
     {
         try
         {
             Directory.SetLastWriteTimeUtc(FolderOf(id), time.GetUtcNow().UtcDateTime);
+            return true;
         }
         catch (Exception ex) when (ex is FileNotFoundException or DirectoryNotFoundException)
         {
-            // Deleted meanwhile by another request.
+            return false;
         }
     }
 

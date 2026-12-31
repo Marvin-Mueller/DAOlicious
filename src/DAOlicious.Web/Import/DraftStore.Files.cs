@@ -10,6 +10,8 @@ namespace DAOlicious.Web.Import;
 /// </summary>
 public sealed partial class DraftStore
 {
+    private const string GoneSuffix = ".gone";
+
     private JsonObject? ReadDraftJson(string id)
     {
         try
@@ -24,21 +26,54 @@ public sealed partial class DraftStore
         }
     }
 
-    private void WriteDraftJson(string id, JsonObject json) =>
+    private bool WriteDraftJson(string id, JsonObject json) =>
         WriteWhole(DraftFileOf(id), json.ToJsonString(Indented));
 
-    /// <summary>Writes beside the file and moves the result over it: readers see the old or the new text, never a part.</summary>
-    private static void WriteWhole(string path, string text)
+    /// <summary>
+    /// Writes beside the file and moves the result over it: readers see the old or the new text,
+    /// never a part. False when the draft was deleted meanwhile and there is nothing to write to.
+    /// </summary>
+    private static bool WriteWhole(string path, string text)
     {
         var part = $"{path}.{Guid.NewGuid():N}.part";
         try
         {
             File.WriteAllText(part, text);
             File.Move(part, path, overwrite: true);
+            return true;
         }
         catch (Exception ex) when (ex is FileNotFoundException or DirectoryNotFoundException)
         {
-            // The draft was deleted meanwhile: nothing is left to write to.
+            return false;
+        }
+        finally
+        {
+            // Still there only when the write failed, for example on a full volume.
+            DeleteFile(part);
+        }
+    }
+
+    /// <summary>
+    /// Moves the folder away before deleting it: a file another request writes at this moment
+    /// would keep the folder from being removed, and the draft has to be gone at once.
+    /// <see cref="RemoveExpired"/> takes what a crash leaves behind.
+    /// </summary>
+    private static void DeleteFolder(string folder)
+    {
+        try
+        {
+            if (!folder.EndsWith(GoneSuffix, StringComparison.Ordinal))
+            {
+                var gone = $"{folder}.{Guid.NewGuid():N}{GoneSuffix}";
+                Directory.Move(folder, gone);
+                folder = gone;
+            }
+
+            Directory.Delete(folder, recursive: true);
+        }
+        catch (Exception ex) when (ex is FileNotFoundException or DirectoryNotFoundException)
+        {
+            // Another request was faster.
         }
     }
 

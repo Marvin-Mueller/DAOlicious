@@ -81,7 +81,7 @@ public sealed class DraftNumbersTests : IDisposable
             {"title": "Kuchen", "ingredients": ["200 g Mehl"], "rest_time_minutes": 30, "servings": 2}
             """);
 
-        store.SaveCorrections(id, "Kuchen", ["200 g Mehl"], [], new RecipeNumbers(15, 40, null, 6));
+        _ = store.SaveCorrections(id, "Kuchen", ["200 g Mehl"], [], new RecipeNumbers(15, 40, null, 6));
 
         Assert.Equal(new RecipeNumbers(15, 40, null, 6), store.Read(id)!.Numbers);
         Assert.Contains("\"rest_time_minutes\": 30", File.ReadAllText(Path.Combine(dir, "draft.json")), StringComparison.Ordinal);
@@ -92,9 +92,9 @@ public sealed class DraftNumbersTests : IDisposable
     {
         var store = new DraftStore(_root, TimeProvider.System);
         var id = store.CreateBlank();
-        store.SaveCorrections(id, "Suppe", ["1 l Wasser"], [], new RecipeNumbers(null, 30, null, 3));
+        _ = store.SaveCorrections(id, "Suppe", ["1 l Wasser"], [], new RecipeNumbers(null, 30, null, 3));
 
-        store.SaveCorrections(id, "Suppe", ["1 l Wasser"], []);
+        _ = store.SaveCorrections(id, "Suppe", ["1 l Wasser"], []);
 
         Assert.Equal(new RecipeNumbers(null, 30, null, 3), store.Read(id)!.Numbers);
     }
@@ -111,7 +111,7 @@ public sealed class DraftPageNumbersTests : IDisposable
     {
         var drafts = _host.Services.GetRequiredService<DraftStore>();
         var id = drafts.CreateBlank();
-        drafts.SaveCorrections(id, "Omas Suppe", ["1 l Wasser"], [], numbers);
+        _ = drafts.SaveCorrections(id, "Omas Suppe", ["1 l Wasser"], [], numbers);
         return id;
     }
 
