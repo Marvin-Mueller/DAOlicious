@@ -66,6 +66,13 @@ public sealed partial class ImportJobScheduler
         return Enqueue(ImportJobKind.Recognise, url: null, draftId);
     }
 
+    /// <inheritdoc />
+    public ImportJob EnqueueExtractList(string draftId)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(draftId);
+        return Enqueue(ImportJobKind.ExtractList, url: null, draftId);
+    }
+
     /// <summary>
     /// Queues the reader of a recognised photo for <paramref name="householdId"/>. The worker's call: a job
     /// runs outside any request, so it names the household.
