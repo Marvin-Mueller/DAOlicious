@@ -246,6 +246,66 @@ public sealed class PantryCookedTests
         Assert.Null(Assert.Single(Pantry.PutBack(cupboard.Rows, first, Thursday)).Opened);
     }
 
+    [Theory]
+    [InlineData(null)]
+    [InlineData(4)]
+    public void PutBack_InTurn_RestoresTheDayTheRowWasOpened(int? setOn)
+    {
+        DateOnly? day = setOn is { } date ? new DateOnly(2026, 12, date) : null;
+        Cupboard cupboard = new([Row("Kartoffeln", new PantryAmount(400, "g")) with { Opened = day }]);
+        var first = cupboard.Cook(Line("Kartoffeln", 200, "g"));
+        var second = cupboard.Cook(Line("Kartoffeln", 200, "g"));
+
+        var back = Pantry.PutBack(cupboard.Rows, first, Thursday, second);
+        Assert.Equal(day ?? Thursday, Assert.Single(back).Opened);
+        // The undo of the first hands the opening over to the second.
+        var handedOver = second.Select(t => t with { Before = t.Before with { Opened = day } }).ToList();
+        Assert.Equal(day, Assert.Single(Pantry.PutBack(back, handedOver, Thursday)).Opened);
+    }
+
+    [Fact]
+    public void Differs_SeesRowsAmountsAndOpenedPacks()
+    {
+        var row = Row("Mehl", new PantryAmount(500, "g"));
+
+        Assert.False(Pantry.Differs([row], [row with { Amounts = [new PantryAmount(500, "g")] }]));
+        Assert.True(Pantry.Differs([row], []));
+        Assert.True(Pantry.Differs([row], [Row("Reis", new PantryAmount(500, "g"))]));
+        Assert.True(Pantry.Differs([row], [row with { Opened = Thursday }]));
+        Assert.True(Pantry.Differs([row], [row with { Amounts = [new PantryAmount(400, "g")] }]));
+    }
+
+    [Fact]
+    public void TakesAgain_ReadsWhatReallyMoved_AndLeavesTheRestAlone()
+    {
+        var potatoes = Row("Kartoffeln", new PantryAmount(800, "g"));
+        var flour = Row("Mehl", new PantryAmount(500, "g"), new PantryAmount(1, "Pack"));
+        var butter = Row("Butter") with { Opened = Monday };
+        var cream = Row("Sahne", new PantryAmount(200, "ml"));
+        var gone = Row("Lauch", new PantryAmount(1, null));
+        PantryTake[] first =
+        [
+            new(potatoes with { Amounts = [new PantryAmount(1600, "g")] }, [new PantryAmount(800, "g")], Gone: false, Unclear: false),
+            new(flour, [new PantryAmount(200, "g")], Gone: false, Unclear: true),
+            new(butter, [], Gone: false, Unclear: true),
+            new(cream, [], Gone: false, Unclear: true),
+            new(gone, gone.Amounts, Gone: true, Unclear: false),
+        ];
+
+        var again = Pantry.TakesAgain(
+            [potatoes, flour, butter, cream],
+            [flour with { Amounts = [new PantryAmount(300, "g"), new PantryAmount(1, "Pack")], Opened = Thursday }, butter, cream],
+            first);
+
+        // The last of the potatoes went this time, though the first time some were left.
+        Assert.Equal(["Kartoffeln", "Mehl", "Butter"], again.Select(t => t.Before.Name));
+        Assert.Equal((true, false), (again[0].Gone, again[0].Unclear));
+        Assert.Equal([new PantryAmount(800, "g")], again[0].Taken);
+        Assert.Equal([new PantryAmount(200, "g")], again[1].Taken);
+        Assert.Equal((false, true), (again[1].Gone, again[1].Unclear));
+        Assert.Same(first[2], again[2]);
+    }
+
     [Fact]
     public void Emptied_CoversTheWholeRow_AndOnlyWhatCookingHadLeft()
     {

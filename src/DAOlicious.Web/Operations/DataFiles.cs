@@ -59,9 +59,11 @@ public static class DataFiles
         BuyingHabitStore.FileName,
         RecipeExtrasStore.FileName,
         SubstituteExperienceStore.FileName,
+        CookNowStore.FileName,
         SubstitutePickStore.FileName,
         CookTogetherStore.FileName,
-        CookNowStore.FileName,
+        // What the app added or took out in the last 30 days; meals only as an id (docs/features/history.md).
+        DAOlicious.Web.History.HistoryStore.FileName,
         CookedStore.FileName,
         // Guest invitations of the coming meals (token hashes only, docs/features/guests.md).
         Guests.GuestInviteStore.FileName,

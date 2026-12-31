@@ -1,4 +1,6 @@
 using System.Globalization;
+using DAOlicious.Web.History;
+using DAOlicious.Web.Household;
 using DAOlicious.Web.Import;
 
 namespace DAOlicious.Web.Shopping;
@@ -24,10 +26,12 @@ public static class ShoppingScanEndpoints
     /// <summary>Maps the route (antiforgery checked by the form binding).</summary>
     public static IEndpointRouteBuilder MapShoppingScan(this IEndpointRouteBuilder app)
     {
-        _ = app.MapPost(PagePath + "/{id}", (string id, IFormCollection form, HttpContext ctx, DraftStore drafts, ShoppingListStore list, OwnEntryDepartment departments) =>
+        _ = app.MapPost(PagePath + "/{id}", (string id, IFormCollection form, HttpContext ctx, DraftStore drafts, ShoppingListStore list, OwnEntryDepartment departments, TimeProvider time) =>
         {
             var names = ListText.Names(form[TakeField].Select(static row => int.TryParse(row, CultureInfo.InvariantCulture, out var number) ? number : -1).Select(row => form[NameField(row)].ToString()));
-            drafts.TakeList(id, () => list.AddOwn([.. names.Select(n => (n, departments.For(chosen: null, n)))], Accounts.SignedIn.Account(ctx)?.Name));
+            var by = Accounts.SignedIn.Account(ctx)?.Name;
+            drafts.TakeList(id, () => ctx.RequestServices.CurrentHousehold().Record(
+                HistorySource.Scan, time.GetUtcNow(), () => list.AddOwn([.. names.Select(n => (n, departments.For(chosen: null, n)))], by), by));
             return Results.LocalRedirect(ShoppingEndpoints.PagePath);
         });
         return app;

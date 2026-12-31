@@ -49,6 +49,9 @@ The verdict itself, which every feature below builds on: [How a verdict is made]
 - [bring-back.md](bring-back.md): a missed dish as a version that suits, better after every cooking
 - [filter-counts.md](filter-counts.md): filters that show what they find
 
+**The whole app**
+- [history.md](history.md): what the app added in the last 30 days, each with its undo
+
 **Planning and people**
 - [guests.md](guests.md): guests fill in what they can't eat through a link
 - [host-guide.md](host-guide.md): whoever invites the household gets a link with what to cook
@@ -77,6 +80,7 @@ The verdict itself, which every feature below builds on: [How a verdict is made]
 - [monthly-review.md](monthly-review.md): a month card that only counts what is stored
 - [nutrient-gaps.md](nutrient-gaps.md): fibre and calcium during elimination phases
 - [doctor-report.md](doctor-report.md): the report a person hands to their doctor
+- [person-in-own-words.md](person-in-own-words.md): a new person from a sentence or an allergy card, every setting confirmed
 - [scan.md](scan.md): scan anything: frame around the code, lists, packages, receipts, QR codes
 - [plate-photo.md](plate-photo.md): log a meal from a plate photo
 - [restaurant-memory.md](restaurant-memory.md): restaurants and who tolerated what

@@ -1,4 +1,5 @@
 using DAOlicious.Web.Household;
+using DAOlicious.Web.Profiles.Words;
 
 namespace DAOlicious.Web.Profiles;
 
@@ -36,6 +37,7 @@ public static class ProfileSetup
     {
         _ = app.MapProfileEndpoints();
         _ = app.MapPersonPhotoEndpoints();
+        _ = app.MapPersonWordsEndpoints();
         _ = app.MapFirstSetupEndpoints();
         return app;
     }
