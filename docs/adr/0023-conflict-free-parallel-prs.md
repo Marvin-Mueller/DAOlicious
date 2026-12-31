@@ -42,7 +42,9 @@ waiting. More agents would only have produced more conflicts. The UI text files
    own file and touches no shared list. Styles and scripts reach the browser as one file
    each: `StyleBundle` and `ScriptBundle` join them in that order at startup and serve them
    compressed under a content-hashed path (`css/bundle.<hash>.css`, `js/bundle.<hash>.js`),
-   so the file count no longer costs a request each. A heavy script only one page needs goes
+   so the file count no longer costs a request each. The joined files are not static assets of
+   their own (`BundledSource` in the project file): they would only add routes that hold memory
+   (ADR 0003) and lines to every page's import map. A heavy script only one page needs goes
    to `js/pages/`; an element of that page names it in `data-page-script`, and
    `js/page-scripts.js` loads it on demand.
 3. **The recipe page is split by section.** Ingredients and steps are their own
