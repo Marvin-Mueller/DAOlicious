@@ -68,8 +68,9 @@ public sealed partial class KnowledgeBase
         var isBeefCut = SighiProfileRepository.IsBeefCut(OrganicApart(meat));
         return WordsAround(line, meat).Any(w =>
             IsKeptProduct(w.Text)
-            && IsSaidOfTheCut(w)
-            && (isPork ? !IsFreshHam(w) && !(w.InListOfAdditions && PlainBacon().IsMatch(w.Text)) : !IsPorkOfItsOwn(w.Text))
+            && (IsLeftOutOfTheName(w)
+                ? !isPork || !IsFreshHam(w)
+                : IsSaidOfTheCut(w) && (isPork ? !IsFreshHam(w) && !(w.InListOfAdditions && PlainBacon().IsMatch(w.Text)) : !IsPorkOfItsOwn(w.Text)))
             && (Lookup(w.Text, w.Text).Histamine is not { } own || own.Class < histamine.Class));
 
         bool IsPorkOfItsOwn(string word)
@@ -82,11 +83,13 @@ public sealed partial class KnowledgeBase
 
     /// <summary>
     /// "Schweinelende (Teilsames)", "Hüftsteak (Heidschnucke)": there are more products and breeds than any list holds, so a
-    /// cut whose name does not settle what it is stays open for every word that is not known to be harmless.
+    /// cut whose name does not settle what it is stays open for every word that is not known to be harmless. "mit", "in" and
+    /// "für" excuse a food the lists know ("mit Kräutern"), but no unknown word ("mit Teilsames", "in Asche").
     /// </summary>
     private bool IsLeftUnclear(string meat, string line) =>
         SighiProfileRepository.NeedsAClearLine(OrganicApart(meat))
-        && WordsAround(line, meat).Any(w => w.PartAt > 0 && !w.InListOfAdditions && IsSaidOfTheCut(w) && !IsHarmless(w.Text, meat));
+        && WordsAround(line, meat).Any(w => w.PartAt > 0 && !w.InListOfAdditions && !IsHarmless(w, meat)
+            && (Named(w.Text) == MeatStates.Named.Nothing ? !(w.InBracket && w.BehindAnotherFood) && !RuledOut().IsMatch(w.InFront) : IsSaidOfTheCut(w)));
 
     /// <summary>Behind a comma a food the lists know is rated by itself. One they do not know ("Jerky") is lost there, so it counts.</summary>
     private bool IsSaidOfTheCut(WordAround word) =>
@@ -95,8 +98,19 @@ public sealed partial class KnowledgeBase
             : (word.InBracket || ForExample().IsMatch(word.InFront) || InShape().IsMatch(word.InFront) || BehindPurpose().IsMatch(word.InFront) || ArtBehind().IsMatch(word.Behind))
                 && !word.BehindAnotherFood && !IsNextToTheMeat(word);
 
+    /// <summary>
+    /// "Schweinelende, ohne Knochen Kasseler": the parser drops a phrase with all that follows it, so nothing else rates the
+    /// product. A product that opens its part ("Schweinefilet, 2 Scheiben Speck") or is joined ("und etwas Speck") is a food of its own.
+    /// </summary>
+    private static bool IsLeftOutOfTheName(WordAround word) =>
+        !word.InBracket && !word.BehindAnotherFood && !IsAddedOrRuledOut(word) && !OpensAFood().IsMatch(word.InFront);
+
+    private bool IsHarmless(WordAround around, string meat) =>
+        (ForPurpose().IsMatch(around.InFront) && Infinitive().IsMatch(around.Text)) || IsHarmless(around.Text, meat);
+
     private bool IsHarmless(string word, string meat) =>
         SaysHowItIsSold().IsMatch(word)
+        || MeatStates.IsNotKept(word)
         || SeasoningOrSauce().IsMatch(word)
         || MeatStates.Cut().IsMatch(word)
         || meat.Split(' ', '-').Contains(word, StringComparer.OrdinalIgnoreCase)
@@ -121,26 +135,27 @@ public sealed partial class KnowledgeBase
         |metzger(?:ei)?|fleischer(?:ei)?|(?:fleisch)?theke|markt|hof|bauer(?:n(?:hof)?)?|region|bio(?:qualit(?:ä|ae)t|fleisch)?|qualit(?:ä|ae)t|weide(?:haltung)?|freiland(?:haltung)?|tk|tiefgek(?:ü|ue)hlt
         |black|angus|aberdeen|hereford|wagyu|galloway|simmental(?:er)?|charolais|limousin|prime|choice|irish|irland|schweiz|deutschland|(?:ö|oe)sterreich|argentinien|uruguay|usa
         |frisch|roh|mager|zart|saftig|scharf|flach|rand|dick|d(?:ü|ue)nn|fein|grob|ganz|halb|klein|gro(?:ß|ss)|lang|kurz|trocken|mehr|belieben|bedarf|geschmack|wunsch
+        |leicht|etwas|dicker|d(?:ü|ue)nner|mundgerecht|grill|pfanne|(?:back)?ofen|topf|messer|vakuum|suppen?|g(?:ä|ae)ste|verbrauch|verzehr|marmorierung
         |grillen|kochen|schmoren|kurzbraten|schmorbraten|(?:koch|grill)fleisch|grillsteaks?
         |oder|sowie|plus|beziehungsweise|statt|alternativ|ersatzweise|wahlweise|salz|pfeffer|(?:oliven|raps|sonnenblumen)?(?:ö|oe)l|butter|medium|rare|(?:mittel|end)st(?:ü|ue)ck|schweizer|minuten?|vorher|nehmen)$
         """, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.IgnorePatternWhitespace)]
     private static partial Regex SaysHowItIsSold();
 
     /// <summary>"argentinisch", "küchenfertig", in small letters only: a noun may be a product. "mehrwöchig" and "säuerlich" are said of kept meat.</summary>
-    [GeneratedRegex(@"^(?!\p{Ll}*(?:t(?:ä|ae)g|w(?:ö|oe)ch|monat|j(?:ä|ae)hr|lagr|s(?:ä|ae)uer|schimm))(?:\p{Ll}+(?:ig|lich|(?<!f)isch|end)(?:e[mnrs]?)?|(?:frisch|mager|zart|saftig|dick|d(?:ü|ue)nn|fein|grob|klein|gro(?:ß|ss)|lang|kurz)e[mnrs]?)$",
+    [GeneratedRegex(@"^(?!\p{Ll}*(?:t(?:ä|ae)g|w(?:ö|oe)ch|monat|j(?:ä|ae)hr|lagr|s(?:ä|ae)uer|schimm))(?:\p{Ll}+(?:ig|lich|(?<!f)isch|end)(?:e[mnrs]?)?|(?:frisch|mager|zart|saftig|dick|d(?:ü|ue)nn|fein|grob|klein|gro(?:ß|ss)|lang|kurz|scharf)e[mnrs]?)$",
         RegexOptions.CultureInvariant)]
     private static partial Regex PlainAdjective();
 
     /// <summary>
     /// "gewürfelt", "zugeschnitten": what is done to fresh meat. Spelled out, because words for keeping it have the same form
-    /// ("gealtert", "gehangen", "vergoren").
+    /// ("gealtert", "gehangen", "vergoren"), and so do "durchgezogen" (steeped) and "vorgesalzen".
     /// </summary>
     [GeneratedRegex("""
-        ^(?:(?:ab|auf|aus|vor|zu|fein|grob|d(?:ü|ue)nn|dick|klein|flach|mit|durch|frisch|gut|leicht|kurz|scharf|vakuum|tief|kr(?:ä|ae)ftig|rosa|an|quer|l(?:ä|ae)ngs)?-?
+        ^(?!durch-?ge(?:zogen|salzen))(?:(?:ab|auf|aus|vor(?=-?ge(?:schnitten|w(?:ä|ae)rmt|k(?:ü|ue)hlt))|zu|fein|grob|d(?:ü|ue)nn|dick|klein|flach|mit|durch|frisch|gut|leicht|kurz|scharf|vakuum|tief|kr(?:ä|ae)ftig|rosa|an|quer|l(?:ä|ae)ngs)?-?
         (?:ge(?:schnitten|w(?:ü|ue)rfelt|hackt|putzt|waschen|sp(?:ü|ue)lt|teilt|viertelt|achtelt|trennt|l(?:ö|oe)st|klopft|rollt|bunden|wickelt|tupft|nommen|wolft|dreht|mahlen
             |braten|grillt|kocht|schmort|gart|backen|d(?:ü|ue)nstet|w(?:ü|ue)rzt|pfeffert|salzen|(?:ö|oe)lt|zupft|k(?:ü|ue)hlt|froren|taut|schabt|schnetzelt|ritzt|f(?:ü|ue)llt|spickt|legt|wogen|messen
             |br(?:ü|ue)ht|kauft|z(?:ü|ue)chtet|zogen|f(?:ü|ue)ttert|m(?:ä|ae)stet|packt|schwei(?:ß|ss)t|wachsen|w(?:ä|ae)rmt|schlagen|dr(?:ü|ue)ckt|w(?:ü|ue)nscht|eignet|mischt|st(?:ü|ue)ckelt|h(?:ä|ae)utet)
-        |abgetrocknet|eingeschnitten|zer(?:teilt|kleinert|legt|hackt|schnitten)|ent(?:beint|sehnt|fettet|fernt|h(?:ä|ae)utet|nommen)|(?:vor|zu)?bereitet|(?:be|vor)stellt|bevorzugt|besorgt|befreit|bedeckt
+        |abgetrocknet|ein(?:geschnitten|gefroren)|zer(?:teilt|kleinert|legt|hackt|schnitten)|ent(?:beint|sehnt|fettet|fernt|h(?:ä|ae)utet|nommen)|(?:vor|zu)?bereitet|(?:be|vor)stellt|bevorzugt|besorgt|befreit|bedeckt
         |ver(?:packt|teilt|wendet|schn(?:ü|ue)rt)|(?:pa|pan|bard|gratin|blanch|poch|hal|filet|portion|platt|tranch|temper|zertifiz|import|fritt|saut|flamb|vakuum|mass|marmor|glas|zisel|dress|reduz|kontroll)(?:r?iert|biert))
         (?:e[mnrs]?)?)$
         """, RegexOptions.CultureInvariant | RegexOptions.IgnorePatternWhitespace)]
@@ -169,7 +184,8 @@ public sealed partial class KnowledgeBase
         || ForPurpose().IsMatch(word.InFront)
         || ComesWith().IsMatch(word.InFront)
         || (WrappedInSlices().IsMatch(word.InFront) && Wrapped().IsMatch(word.Behind))
-        || BrothOf().IsMatch(word.InFront);
+        || BrothOf().IsMatch(word.InFront)
+        || (!word.InBracket && BonesOf().IsMatch(word.InFront));
 
     /// <summary>A word of the line and what its part (between commas and brackets) says around it.</summary>
     /// <param name="BehindAnotherFood">Behind a comma any food, in a bracket only a meat: "Rücken, Salz (Kasseler)" is said of the cut.</param>
@@ -269,7 +285,7 @@ public sealed partial class KnowledgeBase
 
     /// <summary>Between "mit" and its food: "etwas geräuchertem", "2 Scheiben", "Tiroler", but no noun of its own and no "vom".</summary>
     private const string OnlyAdjectives =
-        @"(?:(?!(?i:scheiben|streifen|tranchen|w(?:ü|ue)rfeln?|st(?:ü|ue)cken?|h(?:ä|ae)lften|ganzen|knochen|schwarten?|fettr(?:a|ä)nder|oder)\s)(?:\p{Ll}[\p{L}-]*e[mnrs]?|\p{L}[\p{L}-]*er|etwas|viel|wenig|je|extra)\s+)*";
+        @"(?:(?!(?i:scheiben|streifen|tranchen|w(?:ü|ue)rfeln?|st(?:ü|ue)cken?|h(?:ä|ae)lften|ganzen|knochen|schwarten?|fettr(?:a|ä)nder|oder|ohne|pfanne|suppe)\s)(?:\p{Ll}[\p{L}-]*e[mnrs]?|\p{L}[\p{L}-]*er|etwas|viel|wenig|je|extra)\s+)*";
 
     private const string Portion = @"(?:(?:ca\.\s*)?[\d½¼¾][\d½¼¾./-]*\s*)?(?:(?i:k?g|dag|EL|TL|scheiben?|tranchen?|streifen|st(?:ü|ue)ck|w(?:ü|ue)rfeln?)\s+)?";
 
@@ -283,11 +299,15 @@ public sealed partial class KnowledgeBase
     private static partial Regex ComesWith();
 
     /// <summary>"zum Sauerbraten", "zum sofortigen Verbrauch", but not "zum Beispiel Kasseler" and "zum Kochen Kasseler".</summary>
-    [GeneratedRegex(@"(?<!\p{L})zu[mr]\s+(?!beispiel)(?:(?!\p{L}*[mw]ischen)\p{L}+(?:ig|lich|isch|sam|bar|los|(?<!i)er|kurz|lang|scharf|schnell|direkt)en\s+)?$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    [GeneratedRegex(@"(?<!\p{L})zu[mr]\s+(?!beispiel)(?:(?!\p{L}*[mw]ischen)(?:\p{L}+(?:ig|lich|isch|sam|bar|los|(?<!i)er)|\p{L}*(?:kurz|lang|scharf|schnell|direkt))en\s+)?$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex ForPurpose();
 
-    /// <summary>"zum Braten oder Grillen Kasseler": "oder" joins the two purposes.</summary>
-    [GeneratedRegex(@"(?<!\p{L})zu[mr]\s+\p{L}+\s*(?:oder|und|bzw\.?|[/&+])\s*(?:zu[mr]\s+)?\p{L}+\s+(?:\p{L}+\s+)*$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    /// <summary>"Anbraten", "Grillen".</summary>
+    [GeneratedRegex("[elr]n$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex Infinitive();
+
+    /// <summary>"zum Braten oder Grillen Kasseler": "oder" joins the two purposes, but not in "zum Braten und etwas Speck".</summary>
+    [GeneratedRegex(@"(?<!\p{L})zu[mr]\s+\p{L}+\s*(?:oder|und|bzw\.?|[/&+])\s*(?:zu[mr]\s+\p{L}+|(?-i:\p{Lu})\p{L}*[elr]n|(?:an|kurz)?braten|grillen|kochen|schmoren|backen|garen)\s+(?:\p{L}+\s+)*$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex JoinedPurpose();
 
     /// <summary>"zum Kochen Kasseler": the purpose has its word, what follows is said of the cut.</summary>
@@ -302,14 +322,33 @@ public sealed partial class KnowledgeBase
     private static partial Regex Wrapped();
 
     /// <summary>"200 ml Fond vom Kalb".</summary>
-    [GeneratedRegex(@"(?:br(?:ü|ue)he|fond|sauce|so(?:ß|ss)e|schmalz|fett|knochen)\s+vo[mn]\s+(?:\p{L}+\s+)?$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    [GeneratedRegex(@"(?:br(?:ü|ue)he|fond|sauce|so(?:ß|ss)e|schmalz)\s+vo[mn]\s+(?:\p{L}+\s+)?$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex BrothOf();
+
+    /// <summary>"200 g Knochen vom Kalb", "und Fett vom Schwein", but not "ohne Knochen vom Schwein": there they are those of the cut.</summary>
+    [GeneratedRegex($@"(?:^|{FoodJoinerWords}|(?<!\p{{L}})in\s)\s*{Portion}{OnlyAdjectives}(?i:\p{{L}}*(?:fett|knochen)\s+vo[mn])\s+(?:\p{{L}}+\s+)?$", RegexOptions.CultureInvariant)]
+    private static partial Regex BonesOf();
+
+    /// <summary>"kein", "ohne sichtbare".</summary>
+    [GeneratedRegex(@"(?<!\p{L})(?i:kein(?:e[nmrs]?)?|nicht|ohne)\s+(?:\p{Ll}+e[mnrs]?\s+)*$", RegexOptions.CultureInvariant)]
+    private static partial Regex RuledOut();
+
+    /// <summary>
+    /// Only an amount and words that describe, from the start or behind a word that joins or adds: "2 Scheiben", "dünn
+    /// geschnittener", "und etwas", "auf Tiroler". A preposition or a noun starts a phrase of the cut ("am Stück", "bis 1 kg").
+    /// </summary>
+    [GeneratedRegex($$"""
+        (?:^|{{FoodJoinerWords}}|(?<!\p{L})(?i:mit|dazu|samt|nebst|inkl\.?|inklusive|auf|unter|kein(?:e[nmrs]?)?)(?!\p{L}))\s*
+        (?:(?!(?i:am|an|aus|bei|beim|bis|f(?:ü|ue)r|im|in|nach|ohne|von|vom|zu|zum|zur|als|wie|knochen|fett|haut)(?!\p{L}))
+           (?:(?i:ca|etwa)\.?|[\d½¼¾][\d½¼¾.,/–-]*(?:\s*\p{L}+\.?)?|\p{Ll}[\p{L}-]*|\p{L}[\p{L}-]*er|(?:Scheibe|Tranche|Streife|Würfel|Stück|Päckchen|Packung|Handvoll)n?)\s+)*$
+        """, RegexOptions.CultureInvariant | RegexOptions.IgnorePatternWhitespace)]
+    private static partial Regex OpensAFood();
 
     /// <summary>"in Streifen oder vom Schwein".</summary>
     [GeneratedRegex($@"(?:{FoodJoinerWords})\s+vo[mn]\s+(?:\p{{L}}+\s+)?$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex JoinedOrigin();
 
-    private const string FoodJoinerWords = @"(?<!\p{L})(?:oder|od\.|und|u\.|sowie|plus|bzw\.?|beziehungsweise|statt|alternativ|ersatzweise|wahlweise)(?!\p{L})|[+/&]";
+    private const string FoodJoinerWords = @"(?<!\p{L})(?i:oder|od\.|und|u\.|sowie|plus|bzw\.?|beziehungsweise|statt|alternativ|ersatzweise|wahlweise)(?!\p{L})|[+/&]";
 
     [GeneratedRegex(FoodJoinerWords, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex InsteadOrAsWell();
