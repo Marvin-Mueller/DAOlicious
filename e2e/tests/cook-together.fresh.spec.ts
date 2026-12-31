@@ -109,6 +109,7 @@ test('Two phones share the steps of one recipe', async ({ page, browser }, info)
     await expect(bar(page)).toHaveCount(0);
     await expect(bar(other)).toHaveCount(0);
     await expect(text(other)).toBeVisible(); // still at its step, not back at the start
+    for (const phone of [page, other]) await expect(phone).toHaveURL(/[?&]ended=\d+/); // the end counts for the same party
   } finally {
     await context.close();
     await deletePerson(page, stove.personId);

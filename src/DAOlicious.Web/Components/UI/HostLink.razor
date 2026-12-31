@@ -19,41 +19,40 @@
     </div>
     @if (_url is { } url)
     {
-        <LinkOnce Id="host-link-url" Label="@T["HostLink.Link"]" Url="@url" ShareTitle="@T["Host.Title"]">
-            <p class="hint">@T["HostLink.Hint"]</p>
-            <p class="hint">@T["HostLink.Until"]</p>
-        </LinkOnce>
+        <InviteCode Id="host-link-url" LinkId="@_urlId" Link="@url" What="@T["HostLink.Button"]" ShareTitle="@T["Host.Title"]" />
     }
     else if (CanMake)
     {
-        <p class="hint">@T["HostLink.Text"]</p>
-        <p class="hint">@T["HostLink.Hint"]</p>
-        <p class="hint">@T["HostLink.Until"]</p>
-        @if (_shown.Count > 0)
-        {
-            <p class="hint">@T["Restaurants.For", Names(_shown)]</p>
-        }
-        @if (_shown.Count < People.Count)
-        {
-            <Notice Kind="info">@T["HostLink.Guests"]</Notice>
-        }
-        @if (_shown.Count > 0 && _open.Count >= HostGuideStore.MaxLinks)
-        {
-            <Notice Kind="info">@T["HostLink.Full"]</Notice>
-        }
-        else if (_shown.Count > 0)
-        {
-            <form method="post" data-enhance action="@HostGuideEndpoints.CreatePath" class="form">
-                <AntiforgeryToken />
-                @PeopleFields
-                <div class="field">
-                    <label for="host-link-day" class="field__label">@T["HostLink.Day"]</label>
-                    <input id="host-link-day" name="day" type="date" class="input" required value="@MealPlanEndpoints.Iso(Saturday)"
-                           min="@MealPlanEndpoints.Iso(_today)" max="@MealPlanEndpoints.Iso(_today.AddDays(HostGuideStore.MaxDaysAhead))" />
-                </div>
-                <button type="submit" class="btn btn--primary btn--block"><Icon Name="share" />@T["Guests.Create"]</button>
-            </form>
-        }
+        <div data-after-code>
+            <p class="hint">@T["HostLink.Text"]</p>
+            <p class="hint">@T["HostLink.Hint"]</p>
+            <p class="hint">@T["HostLink.Until"]</p>
+            @if (_shown.Count > 0)
+            {
+                <p class="hint">@T["Restaurants.For", Names(_shown)]</p>
+            }
+            @if (_shown.Count < People.Count)
+            {
+                <Notice Kind="info">@T["HostLink.Guests"]</Notice>
+            }
+            @if (_shown.Count > 0 && _open.Count >= HostGuideStore.MaxLinks)
+            {
+                <Notice Kind="info">@T["HostLink.Full"]</Notice>
+            }
+            else if (_shown.Count > 0)
+            {
+                <form method="post" data-enhance action="@HostGuideEndpoints.CreatePath" class="form">
+                    <AntiforgeryToken />
+                    @PeopleFields
+                    <div class="field">
+                        <label for="host-link-day" class="field__label">@T["HostLink.Day"]</label>
+                        <input id="host-link-day" name="day" type="date" class="input" required value="@MealPlanEndpoints.Iso(Saturday)"
+                               min="@MealPlanEndpoints.Iso(_today)" max="@MealPlanEndpoints.Iso(_today.AddDays(HostGuideStore.MaxDaysAhead))" />
+                    </div>
+                    <button type="submit" class="btn btn--primary btn--block"><Icon Name="share" />@T["Guests.Create"]</button>
+                </form>
+            }
+        </div>
     }
     @if (_open.Count > 0)
     {
@@ -68,7 +67,7 @@
                         <span class="row__title">@day</span>
                         <span class="row__meta">@names</span>
                     </span>
-                    <form method="post" data-enhance action="@HostGuideEndpoints.EndPath">
+                    <form method="post" data-enhance data-ends-link="@link.Id" action="@HostGuideEndpoints.EndPath">
                         <AntiforgeryToken />
                         @PeopleFields
                         <input type="hidden" name="link" value="@link.Id" />
@@ -95,6 +94,7 @@
 
     private DateOnly _today;
     private string? _url;
+    private string? _urlId;
     private IReadOnlyList<HostGuideLink> _open = [];
 
     /// <summary>The people a link would be for.</summary>
@@ -116,8 +116,10 @@
         var known = Audiences.People.Select(p => p.Id).ToHashSet(StringComparer.Ordinal);
         _open = [.. Links.Open(_today).Where(l => l.People.All(known.Contains))];
         _shown = [.. People.Where(HostGuide.MayBeShown)];
-        _url = HttpContext is { } ctx && OneTimeSecret.Take(ctx, OneTimeSecret.HostLink, HostGuideEndpoints.CardPath) is { } token
-            ? AccountEndpoints.Origin(ctx.Request) + HostGuideEndpoints.PageUrl(token)
-            : null;
+        if (HttpContext is { } ctx && OneTimeSecret.Take(ctx, OneTimeSecret.HostLink, HostGuideEndpoints.CardPath) is { } token)
+        {
+            _url = AccountEndpoints.Origin(ctx.Request) + HostGuideEndpoints.PageUrl(token);
+            _urlId = Links.Find(token, _today)?.Id;
+        }
     }
 }
