@@ -1,0 +1,52 @@
+@using DAOlicious.Web.Shopping
+@inject AudienceResolver Audiences
+@* What a market says in one line: its short name; while it is shut a small
+   no-entry sign before it and when it opens again, unless that is not certain. Open says nothing. *@
+@if (_closed)
+{
+    <span class="market-line__shut" aria-hidden="true"></span>
+}
+<span class="market-line__name">@MarketChains.ShortName(Market, Household)</span>
+@if (_closed)
+{
+    @if (!Short && OpensText(T, _status) is { } opens)
+    {
+        <span class="market-line__opens" aria-hidden="true">@opens</span>
+    }
+    <span class="visually-hidden">@MarketRow.StatusText(T, _status)</span>
+}
+
+@code {
+    /// <summary>The market.</summary>
+    [Parameter, EditorRequired] public Market Market { get; set; } = default!;
+
+    /// <summary>The household's markets: with two of a chain the line shows the full name.</summary>
+    [Parameter] public IReadOnlyList<Market> Household { get; set; } = [];
+
+    /// <summary>On a tile: the sign alone, without the time it opens.</summary>
+    [Parameter] public bool Short { get; set; }
+
+    private OpeningStatus _status = new(OpeningState.Unknown);
+    private bool _closed;
+
+    /// <inheritdoc />
+    protected override void OnParametersSet()
+    {
+        _status = OpeningStatus.Of(Market, Audiences.LocalNow());
+        _closed = _status.State is OpeningState.Opens or OpeningState.Closed;
+    }
+
+    // "ab 08:00", "morgen 08:00", "Mo 08:00"; a week ahead the weekday alone would mislead.
+    private static string? OpensText(Texts t, OpeningStatus s)
+    {
+        var culture = t.Language.Culture;
+        var time = s.At.ToString("t", culture);
+        return s switch
+        {
+            { State: not OpeningState.Opens } or { DaysAhead: >= 7 } => null,
+            { DaysAhead: 0 } => t["Markets.Opens.Today", time],
+            { DaysAhead: 1 } => t["Markets.Opens.Tomorrow", time],
+            _ => $"{culture.DateTimeFormat.GetAbbreviatedDayName(s.At.DayOfWeek)} {time}",
+        };
+    }
+}

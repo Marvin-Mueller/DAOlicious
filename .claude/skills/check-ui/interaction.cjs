@@ -29,11 +29,8 @@ async function openMissedDish(page) {
     await page.waitForURL(/\/import\/draft\//, { timeout: 30000 });
     await page.fill('input[name="Form.Title"]', title);
     await page.locator('button[name="Form.Action"][value="save"]').click();
-    await page.waitForURL(url => url.pathname === '/recipes');
-    for (let i = 0; i < 20 && !await recipe.count(); i++) {
-      await page.waitForTimeout(1000);
-      await page.goto(`${base}/recipes?showRed=true&q=Moussaka`);
-    }
+    await page.waitForURL(/\/recipe\//, { timeout: 30000 }); // the page of the import opens it by itself
+    await page.goto(`${base}/recipes?showRed=true&q=Moussaka`);
   }
   const address = await recipe.getAttribute('href');
   await page.goto(`${base}${new URL(address, base).pathname}#versions`);
@@ -54,7 +51,7 @@ const paths = [
   ['Help button', '/', p => p.locator('a.topbar__help')],
   ['Accent plum', '/profile', p => p.locator('#darstellung a[href*="accent=pflaume"]'), p => openSheet(p, 'darstellung')],
   ['Today for', '/', p => p.locator('.audience button.chip').last(), async p => { await p.locator('.audience__pill').click(); }],
-  ['Add recipe sheet', '/recipes', p => p.locator('.icon-btn--accent[popovertarget="add-recipe"]')],
+  ['Add or scan', '/', p => p.locator('.scan-btn')],
   // "What's new": first-visit cards away, hint switch on the help page (no reload, same place).
   // First-visit setup (while only "Standard" exists): "Later" in this browser, then save for everyone.
   ['Setup later', '/', p => p.locator('.setup-hint a[href^="/setup/later"]'), async p => {
@@ -102,6 +99,10 @@ const paths = [
   ['Add to list again', '/recipe/red-shakshuka', p => p.locator('button[form="shop-cta"]').first()],
   // Markets: favourite from the list (the map stays, no reload).
   ['Market favourite', '/shopping/markets', p => p.locator('.market__fav').first()],
+  // The market in the list's top line: unfold it, go there by tile, end the trip.
+  ['Unfold market', '/shopping', p => p.locator('.trip-market__fold > summary')],
+  ['Go to market', '/shopping', p => p.locator('.market-tiles button[name=step]').first(), p => p.locator('.trip-market__fold > summary').click()],
+  ['End trip', '/shopping', p => p.locator('form[data-trip-end] button'), p => p.locator('.trip-market__fold > summary').click()],
   // Cooking mode: open it, page forward, tick off, start a timer (all without a reload).
   ['Cooking mode', '/recipe/yellow-kartoffelgratin', p => p.getByRole('group', { name: 'Aktionen' }).getByRole('link', { name: 'Kochen' })],
   ['Cook tick off', '/recipe/yellow-kartoffelgratin/cook', p => p.locator('.cook-step.is-current [data-cook-check]').first()],

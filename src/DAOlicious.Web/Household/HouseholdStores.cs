@@ -250,6 +250,9 @@ public sealed record HouseholdRecipes(
     /// <summary>What the nightly search found (ADR 0094); empty for a DB the search does not write.</summary>
     public required DAOlicious.Data.IDiscoveries Discoveries { get; init; }
 
+    /// <summary>Names of the recipes the portals have (ADR 0094); empty for a DB the search does not write.</summary>
+    public required DAOlicious.Data.IWebRecipes WebRecipes { get; init; }
+
     /// <summary>The DB file, whose write time tells open pages that recipes changed (ADR 0089).</summary>
     public string? DbPath { get; init; }
 
@@ -269,5 +272,6 @@ public sealed record HouseholdRecipes(
     {
         DbPath = dbPath,
         Discoveries = new DAOlicious.Data.SqliteDiscoveries($"Data Source={dbPath}"),
+        WebRecipes = new DAOlicious.Data.SqliteWebRecipes($"Data Source={dbPath}"),
     };
 }

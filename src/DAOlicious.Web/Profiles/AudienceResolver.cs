@@ -97,6 +97,9 @@ public sealed class AudienceResolver(ProfileStore people, GroupStore groups, Tim
         return new ActiveAudience(party.Key, PartyText.Label(party), party.People, party.Group?.Id, party.IsEveryone);
     }
 
+    /// <summary>The people a stored key still names, for looking back at a past meal; empty when all of them are gone.</summary>
+    public IReadOnlyList<PersonProfile> Named(string? key) => PartySelection.Named(key, people.GetAll(), groups.GetAll());
+
     /// <summary>Selection key after tapping a person: adds or removes them, never empties the selection.</summary>
     public string Toggle(ActiveAudience current, string? personId)
     {

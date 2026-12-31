@@ -58,8 +58,15 @@ public sealed partial class KnowledgeBase
 
         // An example or a choice ("z. B. Schmand") is no further food of the dish, one that comes on top ("z. B. mit Camembert") is.
         var added = ForWhat().Replace(ExampleOnTop().Replace(MadeIntoIt().Replace(line, string.Empty), " mit "), string.Empty);
+        var madeOf = MilkItIsMadeOf(line);
         foreach (var part in PartsOf([NoFurtherFood().Replace(added, string.Empty)]).Where(IsNewDairy))
         {
+            if (madeOf.FindIndex(KeysOf(traits.Match(part)).SetEquals) is >= 0 and var note)
+            {
+                madeOf.RemoveAt(note);
+                continue;
+            }
+
             foods.Add(new(part, part));
             Know(part);
         }

@@ -78,17 +78,17 @@ public static partial class StepSplitter
     }
 
     /// <summary>End of a sentence: punctuation (and a closing bracket or quote), space, then a capital letter.</summary>
-    [GeneratedRegex(@"[.!?][)""“”»]?\s+(?=[\p{Lu}¡¿])", RegexOptions.CultureInvariant, 200)]
+    [GeneratedRegex(@"[.!?][)""“”»]?\s+(?=[\p{Lu}¡¿])", RegexOptions.CultureInvariant, RegexLimits.MatchMs)]
     private static partial Regex SentenceEnd();
 
     /// <summary>Abbreviations and single letters whose dot does not end a sentence ("ca. Hälfte", "z. B. Butter").</summary>
     [GeneratedRegex(@"(?<![\p{L}])(?:\p{L}|ca|bzw|evtl|ggf|inkl|z\. ?B|u\. ?a|d\. ?h|etc|approx|aprox|e\.g|i\.e|vs|Nr|No|St|Dr)\.$",
-        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, 200)]
+        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, RegexLimits.MatchMs)]
     private static partial Regex Abbreviation();
 
     /// <summary>A remark rather than an action: "Anmerkung:", "Hinweis:", "Tipp:", "Note:", "Tip:", "Nota:", "Consejo:".</summary>
     [GeneratedRegex(@"^(?:Anmerkung|Hinweis|Tipp?|Info|Note|Notes|Nota|Consejo|Truco)\s*:",
-        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, 200)]
+        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, RegexLimits.MatchMs)]
     private static partial Regex NoteStart();
 }
 
