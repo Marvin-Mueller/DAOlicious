@@ -305,6 +305,28 @@ public sealed partial class MealPlanEndpointsTests : IDisposable
         Assert.Equal((_today, MealSlot.Dinner), (Assert.Single(_plan.GetAll()).Day, _plan.GetAll()[0].Meal));
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task FillWeek_LeavesOutWhatSomebodyDislikes_WhileThereIsMore(bool byDice)
+    {
+        _ = _people.Save(_robin.Id, "Robin", _robin.Settings, ["Kürbis"]);
+        _query.Items.AddRange(Enumerable.Range(0, 14).Select(i => new RecipeListItem(
+            $"r{i}", $"Rezept {i}", "manual", Verdict.Green, false, [], Tags: ["hauptgericht"], CanonicalNames: [i % 2 == 0 ? "kürbis" : "reis"])));
+        var week = MealPlanEndpoints.WeekUrl(_today);
+        Dictionary<string, string> fields = new() { [MealPlanEndpoints.WeekParam] = Iso(MealPlan.WeekStart(_today)) };
+        if (byDice)
+        {
+            fields[MealPlanEndpoints.ModeParam] = WeekFillMode.DiceValue;
+            fields[WeekFillMode.RollField] = "4711";
+        }
+
+        _ = await PostAsync(week, "/week/fill", fields);
+
+        Assert.NotEmpty(_plan.GetAll());
+        Assert.All(_plan.GetAll(), m => Assert.Equal(1, int.Parse(m.RecipeId[1..], CultureInfo.InvariantCulture) % 2));
+    }
+
     [Fact]
     public async Task FillWeek_PlansGreenDinners_ForTodaysParty()
     {

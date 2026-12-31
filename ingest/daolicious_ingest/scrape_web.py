@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import gzip
 import hashlib
+import http.client
 import ipaddress
 import re
 import socket
@@ -173,6 +174,56 @@ def _resolve(host: str) -> list[str]:
     return [str(info[4][0]) for info in infos]
 
 
+def _connect_public(
+    address: tuple[str, int],
+    timeout: float | None = None,
+    source_address: tuple[str, int] | None = None,
+) -> socket.socket:
+    """``socket.create_connection`` that looks the host up once and connects to just that answer."""
+    host, port = address
+    found = _resolve(host)
+    if not found or not all(_is_public_ip(a) for a in found):
+        raise UnsafeUrlError(f"Host {host!r} does not resolve to a public address.")
+    failed: OSError | None = None
+    for ip in dict.fromkeys(found):
+        try:
+            return socket.create_connection((ip, port), timeout, source_address)
+        except OSError as exc:
+            failed = exc
+    raise failed or OSError(f"No connection to {host!r}")
+
+
+class _PublicHTTPConnection(http.client.HTTPConnection):
+    """Connects only to addresses that were checked for this very connection."""
+
+    def __init__(self, *args: Any, **kwargs: Any) -> None:  # noqa: ANN401 -- http.client's signature
+        super().__init__(*args, **kwargs)
+        self._create_connection = _connect_public
+
+
+class _PublicHTTPSConnection(http.client.HTTPSConnection):
+    """The same over TLS; the certificate is still checked against the host name."""
+
+    def __init__(self, *args: Any, **kwargs: Any) -> None:  # noqa: ANN401 -- http.client's signature
+        super().__init__(*args, **kwargs)
+        self._create_connection = _connect_public
+
+
+class _PublicHTTPHandler(urllib.request.HTTPHandler):
+    @override
+    def http_open(self, req: urllib.request.Request) -> http.client.HTTPResponse:
+        # A configured proxy looks the host up itself; the connection goes to the proxy.
+        proxied = req.has_proxy()
+        return self.do_open(http.client.HTTPConnection if proxied else _PublicHTTPConnection, req)
+
+
+class _PublicHTTPSHandler(urllib.request.HTTPSHandler):
+    @override
+    def https_open(self, req: urllib.request.Request) -> http.client.HTTPResponse:
+        proxied = getattr(req, "_tunnel_host", None) is not None
+        return self.do_open(http.client.HTTPSConnection if proxied else _PublicHTTPSConnection, req)
+
+
 class _SafeRedirectHandler(urllib.request.HTTPRedirectHandler):
     """Follow redirects only to public http(s) URLs."""
 
@@ -197,14 +248,17 @@ def fetch_bytes(
     """Download *url* from a public host, following only safe redirects.
 
     The single way this module (and the image download) reaches the network:
-    URL rules, public-address check before the request and on every redirect,
-    and a size cap. *compressed* asks for a gzip answer (a sitemap is a sixth of its size
-    then); the cap counts the unpacked bytes. Returns the body and its charset. Raises
+    URL rules, public-address check before the request, on every redirect and for the
+    connection itself, and a size cap. *compressed* asks for a gzip answer (a sitemap is
+    a sixth of its size then); the cap counts the unpacked bytes. Returns the
+    body and its charset. Raises
     ``UnsafeUrlError`` (a ``ValueError``), ``RecipeNotFoundError`` (over the cap) or ``OSError``.
     """
     validate_recipe_url(url)
     ensure_public_host(url)
-    opener = urllib.request.build_opener(_SafeRedirectHandler)
+    opener = urllib.request.build_opener(
+        _SafeRedirectHandler, _PublicHTTPHandler, _PublicHTTPSHandler
+    )
     headers = {"User-Agent": USER_AGENT, "Accept": accept}
     if compressed:
         headers["Accept-Encoding"] = "gzip"

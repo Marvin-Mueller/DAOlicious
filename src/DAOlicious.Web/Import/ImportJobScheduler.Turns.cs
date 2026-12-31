@@ -45,10 +45,12 @@ public sealed partial class ImportJobScheduler
         }
     }
 
-    /// <summary>Not the app's own upkeep: the re-rating after a start, what homemade links change, the search.</summary>
+    /// <summary>
+    /// Not the re-rating after a start, not the search and not the translations that follow a recipe.
+    /// What homemade links change counts: until it is done a recipe may lack an allergen.
+    /// </summary>
     private static bool SomebodyWaitsFor(ImportJob job) =>
-        job.Kind is not (ImportJobKind.Reevaluate or ImportJobKind.Discover or ImportJobKind.Translate)
-        && job is not { Kind: ImportJobKind.Homemade, Ingredient: null };
+        job.Kind is not (ImportJobKind.Reevaluate or ImportJobKind.Discover or ImportJobKind.Translate);
 
     private sealed class Turn(Action giveBack) : IDisposable
     {
