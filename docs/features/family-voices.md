@@ -32,7 +32,9 @@ Decisions: [ADR 0091](../adr/0091-family-voices.md).
    the words so far are kept, so a closed app goes on where it stopped.
 3. "Weiter" sends only the words, the way of any pasted text. Claude is told that they were spoken
    (`told.txt`): clearly misheard words are put right and listed as uncertain, amounts nobody said
-   stay empty and are listed too. Once the words are taken, the status page of the reading job moves
+   stay empty and are listed too. Spoken words are never compared with the draft line by line and a
+   told recipe is never stored unseen (`draft_trust.judge`, `heard`): only the lines Claude listed
+   and foods that just a step names are asked about. Once the words are taken, the status page of the reading job moves
    the recording on the device from the name of "Erzählen" to that of the check page (`…/told`): the
    next recipe can be told right away, and its recorder never finds the first one's recording. When
    no draft came of the words (the reading failed and they were not sent again), the recording goes
