@@ -299,4 +299,13 @@ public sealed class PurposeThenFoodTests
 
         Assert.Equal(kept, (match.Contains | match.MayContain) & kept);
     }
+
+    /// <summary>The dot of "Pers." ends the words of the purpose, but not the line: this must neither throw nor lose the butter.</summary>
+    [Theory]
+    [InlineData("Öl zum Braten und für 4 Pers. geeignet", FoodTraits.None)]
+    [InlineData("Öl zum Braten und für 4 Pers.", FoodTraits.None)]
+    [InlineData("Öl zum Braten und für 4 Pers. und Butter", FoodTraits.Milk)]
+    [InlineData("Öl zum Braten und für 4 Pers. (Butter)", FoodTraits.Milk)]
+    public void AnAbbreviationInAPurpose_IsRead(string line, FoodTraits expected) =>
+        Assert.Equal(expected, Matcher.Match(line, line).Contains);
 }

@@ -222,6 +222,12 @@ public sealed partial class TraitMatcher
                 }
 
                 (position, known) = (goesOn.End, goesOn.Known);
+                if (position > segmentEnd)
+                {
+                    // The dot of "für 4 Pers." ended the segment, but not the line.
+                    segmentEnd = Math.Min(end, EndOfMatch(Segment, text, position) ?? position);
+                }
+
                 maybeAFood ??= goesOn.OnlyListed ? joiner.Index : null;
             }
 
@@ -253,6 +259,11 @@ public sealed partial class TraitMatcher
 
         private static int? FirstOtherWord(Regex known, string text, int start, int end)
         {
+            if (start >= end)
+            {
+                return null;
+            }
+
             var words = text[start..end];
             var read = known.Match(words).Length;
             return string.IsNullOrWhiteSpace(words[read..]) ? null : start + read;
