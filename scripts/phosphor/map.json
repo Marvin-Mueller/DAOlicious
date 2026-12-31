@@ -24,6 +24,7 @@
   "speaker": { "icon": "speaker-high" },
   "leaf": { "icon": "leaf" },
   "clock": { "icon": "clock", "bar": true },
+  "user": { "icon": "user", "fill": true },
   "users": { "icon": "users", "bar": true },
   "pencil": { "icon": "pencil-simple", "bar": true },
   "receipt": { "icon": "receipt" },
@@ -70,5 +71,9 @@
   "nut": { "icon": "acorn" },
   "fish": { "icon": "fish" },
   "sprout": { "icon": "plant" },
+  "cow": { "icon": "cow" },
+  "drop": { "icon": "drop" },
+  "wine": { "icon": "wine" },
+  "martini": { "icon": "martini" },
   "grip": { "icon": "dots-six-vertical" }
 }
