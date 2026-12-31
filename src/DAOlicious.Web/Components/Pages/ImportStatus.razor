@@ -175,9 +175,9 @@ else
         }
 
         // A finished single-recipe import goes straight to the recipe, a read draft to its review.
-        if (_job is { State: ImportJobState.Succeeded, Kind: ImportJobKind.Recipe or ImportJobKind.SaveDraft, RecipeId: { } recipeId })
+        if (_job is { State: ImportJobState.Succeeded, Kind: ImportJobKind.Recipe or ImportJobKind.SaveDraft, RecipeHref: { } recipe })
         {
-            Nav.NavigateTo($"/recipe/{recipeId}{(_job.DraftId is { } saved ? TellEndpoints.AfterSave(Drafts, saved) : null)}");
+            Nav.NavigateTo(_job.DraftId is { } saved && TellEndpoints.AfterSave(Drafts, saved) is { } told ? $"/recipe/{_job.RecipeId}{told}" : recipe);
         }
         else if (_job is { State: ImportJobState.Succeeded, Kind: ImportJobKind.ExtractDraft, DraftId: { } draftId })
         {

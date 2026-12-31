@@ -1,12 +1,12 @@
 """extract_draft.py -- Turn photos, PDFs, pasted text or a social post into a recipe draft.
 
-The draft (title, ingredient lines, steps) is shown to the person on a review
-page before anything is rated or stored (ADR 0011). Saving the reviewed draft
-goes through ``import_draft`` and the normal pipeline.
+The draft (title, ingredient lines, steps) is shown to the person on a review page before
+anything is rated or stored (ADR 0011), unless ``draft_trust`` finds it certain (ADR 0095).
+Saving it goes through ``import_draft`` and the normal pipeline.
 
 Design constraints (CLAUDE.md, ADR 0001/0011):
   - Ingest only: runs as a background job, never in the runtime read path.
-  - One Claude request per draft; photos are shrunk first (fewer tokens),
+  - One Claude request per draft, two for photos (``draft_trust``); photos are shrunk first,
     sizes and counts are capped. Without ``ANTHROPIC_API_KEY`` it reports
     ``llm_off`` and does nothing.
   - Instagram/TikTok captions come from oEmbed (``social_caption``), never from
@@ -39,10 +39,11 @@ import json
 import os
 import sys
 from collections.abc import Callable
+from functools import partial
 from pathlib import Path
 from typing import Any
 
-from daolicious_ingest import bring_back, dish_draft, draft_units, generate_draft
+from daolicious_ingest import bring_back, dish_draft, draft_trust, draft_units, generate_draft
 from daolicious_ingest.claude_api import ClaudeClient, ClaudeError
 from daolicious_ingest.draft_error import DraftError
 from daolicious_ingest.draft_media import file_blocks
@@ -50,6 +51,7 @@ from daolicious_ingest.llm_fixture import FixtureClient
 from daolicious_ingest.llm_role import DEFAULT_MODEL
 from daolicious_ingest.llm_translate import GERMAN_METRIC_RULES, SOURCE_LANGUAGE, language_code
 from daolicious_ingest.logs import get_logger
+from daolicious_ingest.scrape_web import social_recipe_id
 from daolicious_ingest.servings import parse_servings
 from daolicious_ingest.social_caption import (
     SocialPost,
@@ -65,9 +67,9 @@ _REQUEST_TIMEOUT_S = 90.0
 
 _SYSTEM_PROMPT = f"""\
 You transcribe recipes from photos, scans, PDFs and social media captions into \
-a structured draft. A person checks the draft before it is saved, and an \
-allergy/intolerance filter reads every ingredient line in German, so accuracy \
-matters more than completeness.
+a structured draft. A draft can be saved without anybody checking it, and an \
+allergy/intolerance filter reads every ingredient line in German: a wrong or \
+missing line can harm someone. List whatever you are not sure of in "uncertain".
 
 Rules:
 {GERMAN_METRIC_RULES}
@@ -243,27 +245,30 @@ def extract(
     model: str = DEFAULT_MODEL,
     fetch_post: Callable[[str], SocialPost] | None = None,
 ) -> dict[str, Any]:
-    """Read the inputs in *draft_dir*, ask Claude once and write ``draft.json``."""
+    """Read the inputs in *draft_dir*, ask Claude and write ``draft.json``."""
     if (draft_dir / "generate.json").is_file():
         return _generate(draft_dir, client, model)
     if (origin := draft_units.requested(draft_dir)) and (draft_dir / "draft.json").is_file():
         return draft_units.reconvert(draft_dir, origin, client=client, model=model)
-    draft = read_inputs(draft_dir, client=client, model=model, fetch_post=fetch_post)
+    draft = read_inputs(draft_dir, client=client, model=model, fetch_post=fetch_post, judged=True)
     _write(draft_dir, draft)
     return draft
 
 
-def read_inputs(
+def read_inputs(  # noqa: PLR0913 -- keyword-only options of one reading
     draft_dir: Path,
     *,
     client: Any,  # noqa: ANN401 -- anthropic client or test double
     model: str = DEFAULT_MODEL,
     fetch_post: Callable[[str], SocialPost] | None = None,
     also: str = "",
+    judged: bool = False,
 ) -> dict[str, Any]:
     """The recipe in *draft_dir*'s inputs, read with one request; writes nothing.
 
-    *also* adds rules to the prompt for a caller that accepts more than a recipe.
+    *also* adds rules to the prompt for a caller that accepts more than a recipe. *judged* says
+    whether the reading is certain enough to be stored unseen (``draft_trust``), which reads
+    photos a second time.
     """
     inputs = sorted((draft_dir / "input").glob("*")) if (draft_dir / "input").is_dir() else []
     text = _read(draft_dir / "text.txt")
@@ -287,9 +292,20 @@ def read_inputs(
         raise DraftError("llm_off")
 
     kind = "photo" if inputs else ("social" if post is not None else "text")
+    blocks = file_blocks(inputs)
+    ask = partial(ask_claude, client, model, system=_SYSTEM_PROMPT + also)
     told = (draft_dir / "told.txt").is_file()
-    content = build_content(file_blocks(inputs), text, post, is_told=told)
-    return to_draft(ask_claude(client, model, content, system=_SYSTEM_PROMPT + also), kind, post)
+    if not judged:
+        return to_draft(ask(build_content(blocks, text, post, is_told=told)), kind, post)
+    with draft_trust.second_look(ask, blocks) as again:
+        draft = to_draft(ask(build_content(blocks, text, post, is_told=told)), kind, post)
+        source = "\n".join(filter(None, (post.caption if post is not None else "", text)))
+        draft = draft_trust.judge(draft, source, again)
+    if told:  # the text is what a device heard: agreeing with it word for word proves nothing
+        draft["sure"] = False
+    if post is not None:  # stored without asking only when it is new (ImportJobWorker)
+        draft["stored_as"] = social_recipe_id(post.url)
+    return draft
 
 
 def _generate(draft_dir: Path, client: Any, model: str) -> dict[str, Any]:  # noqa: ANN401 -- client

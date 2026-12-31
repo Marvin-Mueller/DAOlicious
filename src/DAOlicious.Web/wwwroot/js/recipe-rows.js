@@ -19,6 +19,7 @@
         const field = copy.querySelector('[data-row-field]');
         field.value = text;
         field.removeAttribute('placeholder');
+        field.removeAttribute('aria-describedby');
         copy.querySelector('[data-reorder-grip]')?.setAttribute('aria-pressed', 'false');
         row.after(copy);
         return copy;
@@ -76,6 +77,14 @@
             renumber(list);
             stay.querySelector('[data-row-remove]').focus({ preventScroll: true });
         }
+    });
+
+    // "Show all" on the check page hides itself: the focus goes to what it brought, without a keyboard opening.
+    document.addEventListener('change', e => {
+        const first = e.target.closest?.('.draft-all') && e.target.form?.querySelector(':scope > .field');
+        if (!first) return;
+        first.tabIndex = -1;
+        first.focus();
     });
 
     document.addEventListener('dao:reordered', e => {

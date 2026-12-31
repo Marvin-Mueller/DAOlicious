@@ -113,8 +113,10 @@ def test_photo_draft_end_to_end(tmp_path: Path) -> None:
     assert draft["uncertain"] == ["1 Zwiebel"]
     assert draft["source_kind"] == "photo"
     assert json.loads((tmp_path / "draft.json").read_text())["title"] == "Omas Linsensuppe"
-    request = client.requests[0]
-    assert len(client.requests) == 1
+    # Read twice, side by side; this answer says nothing about handwriting, so nobody is sure.
+    assert len(client.requests) == 2
+    assert draft["sure"] is False
+    request = next(r for r in client.requests if "transcribe recipes" in r["system"])
     assert request["output_config"]["format"]["type"] == "json_schema"
     assert [b["type"] for b in request["messages"][0]["content"]] == ["image", "text"]
 
@@ -552,3 +554,13 @@ def test_told_text_asks_for_care_with_misheard_words(tmp_path: Path) -> None:
 
     assert "recipe was told aloud" not in str(written.requests)
     assert "recipe was told aloud" in str(told.requests)
+
+
+def test_told_text_is_never_stored_unseen(tmp_path: Path) -> None:
+    said = "Omas Linsensuppe\nFür 4 Personen\n\nZutaten:\n200 g Linsen\n1 Zwiebel\n\nZubereitung:\n1. Zwiebel andünsten.\n2. Linsen kochen."  # noqa: E501
+    (tmp_path / "text.txt").write_text(said, encoding="utf-8")
+    answer = {**ANSWER, "servings": 4, "uncertain": []}
+
+    assert extract(tmp_path, client=FakeClient(answer), model="m")["sure"] is True
+    (tmp_path / "told.txt").write_text("0", encoding="utf-8")
+    assert extract(tmp_path, client=FakeClient(answer), model="m")["sure"] is False

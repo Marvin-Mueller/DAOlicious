@@ -69,7 +69,8 @@ public sealed partial class ImportJobWorker(
             return;
         }
 
-        var known = job.Kind is ImportJobKind.Recipe or ImportJobKind.SaveDraft ? RecipesOf(job) : null;
+        // A reading can end as a save of the same job, so it needs what was there before it too.
+        var known = job.Kind is ImportJobKind.Recipe or ImportJobKind.SaveDraft or ImportJobKind.ExtractDraft ? RecipesOf(job) : null;
         ModelAccess.SetFor(job.HouseholdId);
         ImportOutcome outcome;
         try
@@ -81,15 +82,17 @@ public sealed partial class ImportJobWorker(
             outcome = job.Kind switch
             {
                 ImportJobKind.Reevaluate => await importer.ReevaluateAsync(progress, ct).ConfigureAwait(false),
+                ImportJobKind.Translate => await TranslateAsync(importer, ct).ConfigureAwait(false),
                 ImportJobKind.Discover when job.Day is { } day => await queue.RunGivingWayAsync(stop => importer.DiscoverAsync(day, stop), ct).ConfigureAwait(false),
-                ImportJobKind.ExtractDraft or ImportJobKind.ExtractReceipt or ImportJobKind.MatchPlate or ImportJobKind.ExtractLabel or ImportJobKind.ExtractList or ImportJobKind.ReadPerson => await ExtractAsync(DraftsOf(scope, job), importer, job.DraftId!, ct).ConfigureAwait(false),
+                ImportJobKind.ExtractDraft => await ReadRecipeAsync(scope, importer, job, progress, ct).ConfigureAwait(false),
+                ImportJobKind.ExtractReceipt or ImportJobKind.MatchPlate or ImportJobKind.ExtractLabel or ImportJobKind.ExtractList or ImportJobKind.ReadPerson => await ExtractAsync(DraftsOf(scope, job), importer, job.DraftId!, ct).ConfigureAwait(false),
                 ImportJobKind.Recognise => await RecogniseAsync(DraftsOf(scope, job), importer, job, ct).ConfigureAwait(false),
                 ImportJobKind.TakeStock when !DraftsOf(scope, job).IsStock(job.DraftId) => Superseded,
                 ImportJobKind.TakeStock => await importer.ExtractDraftAsync(DraftsOf(scope, job).FolderOf(job.DraftId!), ct).ConfigureAwait(false),
                 ImportJobKind.DesignMenu => await DesignMenuAsync(scope, importer, job, ct).ConfigureAwait(false),
                 ImportJobKind.CookbookPdf => await importer.LayOutCookbookAsync(DraftsOf(scope, job).FolderOf(job.DraftId!), ct).ConfigureAwait(false),
                 ImportJobKind.SaveDraft => await importer.SaveDraftAsync(
-                    DraftsOf(scope, job).DraftFileOf(job.DraftId!), job.HouseholdId, ct).ConfigureAwait(false),
+                    DraftsOf(scope, job).DraftFileOf(job.DraftId!), job.HouseholdId, progress, ct).ConfigureAwait(false),
                 ImportJobKind.ReadMenu => await ReadMenuAsync(DraftsOf(scope, job), importer, job.DraftId!, ct).ConfigureAwait(false),
                 ImportJobKind.RateMenu => await importer.RateMenuAsync(
                     DraftsOf(scope, job).FolderOf(job.DraftId!), ct).ConfigureAwait(false),
@@ -110,6 +113,8 @@ public sealed partial class ImportJobWorker(
             outcome = ImportOutcome.Failed(new TextRef("Import.Error.Unexpected", ex.Message));
         }
 
+        // A recipe read with certainty was stored by the same job, as if its draft had been saved.
+        job = queue.Find(id) ?? job;
         if (outcome.StoppedForMemory)
         {
             LogStoppedForMemory(logger, id, job.Kind);
@@ -170,6 +175,11 @@ public sealed partial class ImportJobWorker(
         }
 
         queue.Complete(id, outcome);
+        if (outcome.Untranslated)
+        {
+            _ = queue.EnqueueTranslate();
+        }
+
         LogJobFinished(logger, id, job.Kind, outcome.IsSuccess ? ImportJobState.Succeeded : ImportJobState.Failed);
         // Not awaited: a slow push service must not hold up the next import in the queue.
         var finished = queue.Find(id) ?? job;
@@ -354,43 +364,6 @@ public sealed partial class ImportJobWorker(
         var shared = scope.ServiceProvider.GetService<Household.SharedRecipes>();
         return shared is not null && new Recipes.FailSafeRecipeQuery(
             shared.For(job.HouseholdId ?? Household.HouseholdRegistry.HomeId).Query, logger).HomemadeLinks().Count > 0;
-    }
-
-    /// <summary>
-    /// Titles by id of what the job's household has, to tell a new recipe from one read again: only the
-    /// new one may be undone. Null when unknown (tests without households, an unreadable DB); then nothing is noted.
-    /// </summary>
-    private Dictionary<string, string>? RecipesOf(ImportJob job)
-    {
-        using var scope = scopeFactory.CreateScope();
-        var shared = scope.ServiceProvider.GetService<Household.SharedRecipes>();
-        if (shared is null)
-        {
-            return null;
-        }
-
-        var recipes = new Recipes.FailSafeRecipeQuery(shared.For(job.HouseholdId ?? Household.HouseholdRegistry.HomeId).Query, logger);
-        var known = recipes.Query(new DAOlicious.Data.RecipeFilter(HideRed: false)).ToDictionary(r => r.Id, r => r.Title, StringComparer.Ordinal);
-        return recipes.Failed ? null : known;
-    }
-
-    /// <summary>The household can undo the new recipe later (docs/features/history.md).</summary>
-    private void NoteInHistory(ImportJob job, string recipeId)
-    {
-        try
-        {
-            using var scope = scopeFactory.CreateScope();
-            var household = scope.ServiceProvider.GetService<Household.HouseholdRegistry>()?.Find(job.HouseholdId ?? Household.HouseholdRegistry.HomeId);
-            if (household is not null && RecipesOf(job)?.GetValueOrDefault(recipeId) is { } title)
-            {
-                _ = household.RecordRecipe(recipeId, title, scope.ServiceProvider.GetRequiredService<TimeProvider>().GetUtcNow());
-            }
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-        {
-            // The recipe is stored; a full volume only costs its row in the history.
-            LogNoteFailed(logger, ex, recipeId);
-        }
     }
 
     /// <summary>The job's household was deleted; without households (tests) nothing is.</summary>
