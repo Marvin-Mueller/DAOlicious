@@ -113,7 +113,7 @@ else
     {
         <ShopMarketSuggest Open="_open" Trip="_tripMarkets" Expanded="@(SuggestTaken == 1)" />
     }
-    @if (_sections.Count > 1)
+    @if (Sectioned)
     {
         @* Several markets (48b): one section per market in trip order, each in its walking order. *@
         var owners = TogetherNames.MarketOwners(Store.Together(Time.GetUtcNow()), _tripMarkets.Select(m => m.Id), DAOlicious.Web.Accounts.SignedIn.Account(HttpContext)?.ProfileId, Audiences.People, T["Shopping.Together.You"]);
@@ -214,13 +214,9 @@ else
     [SupplyParameterFromQuery(Name = ProductEndpoints.BusyParam)] private string? ScanBusy { get; set; }
 
     private IReadOnlyDictionary<string, PaidPrice> _prices = new Dictionary<string, PaidPrice>();
-    private IReadOnlyDictionary<string, IReadOnlyList<PaidPrice>> _otherPrices = new Dictionary<string, IReadOnlyList<PaidPrice>>();
     private IReadOnlyDictionary<string, ItemProduct> _products = new Dictionary<string, ItemProduct>();
     private HashSet<string> _restock = [];
     private IReadOnlyList<Market> _favourites = [];
-
-    private IReadOnlyList<PaidPrice> OtherPrices(string name) =>
-        _otherPrices.TryGetValue(ShoppingPriceStore.Key(name), out var others) ? others : [];
 
     protected override void OnInitialized()
     {
@@ -242,7 +238,6 @@ else
         _open = [.. _lines.Where(l => !l.Done)];
         _done = [.. _lines.Where(l => l.Done)];
         _prices = Prices.All(_trip); // at a chosen market its own last prices first
-        _otherPrices = Prices.Elsewhere(_trip); // for comparison: other markets' last prices
         _products = Products.All(_trip?.Name); // the household's product per item, the trip market's first
         _favourites = favourites;
         // Headings only help when the list spans more than one department.
@@ -277,7 +272,7 @@ else
     {
         @if (_lines.Count > 0)
         {
-            <ShopCountLine Open="_open" Total="_lines.Count" Market="_trip" Sections="@(_sections.Count > 1 ? [.. _sections.Select(s => (s, _favourites.FirstOrDefault(m => m.Id == s.MarketId)))] : null)" />
+            <ShopCountLine Open="_open" Total="_lines.Count" Market="_trip" Sections="@(Sectioned ? [.. _sections.Select(s => (s, _favourites.FirstOrDefault(m => m.Id == s.MarketId)))] : null)" />
         }
     };
 
@@ -377,13 +372,13 @@ else
                     }
                     @if (!line.Done)
                     {
-                        <ShopLinePrice Line="line" Price="ShoppingPriceStore.For(_prices, line.Name)" Others="OtherPrices(line.Name)" Here="@HereMarket(line)" />
+                        <ShopLinePrice Line="line" Price="PriceOf(line)" Others="OtherPrices(line)" Here="@HereMarket(line)" />
                     }
                 </Household>
                 <End>
                     @if (!line.Done)
                     {
-                        <ShopLinePrice Line="line" Price="ShoppingPriceStore.For(_prices, line.Name)" Here="@HereMarket(line)" Amount />
+                        <ShopLinePrice Line="line" Price="PriceOf(line)" Here="@HereMarket(line)" Amount />
                     }
                 </End>
             </ShopItem>

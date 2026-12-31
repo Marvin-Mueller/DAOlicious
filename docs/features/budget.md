@@ -42,7 +42,7 @@ Four things have to be settled before any code:
    counted items shows no amount at all ("Noch zu wenig Preise"), so a nearly empty price
    memory never pretends a cheap recipe. A household with one
    currency sees bare numbers. With two, everything is added up in its own and prices whose
-   currency nobody knows stay out ([ADR 0102](../adr/0102-prices-in-two-currencies.md)). Numbers use the UI culture.
+   currency nobody knows stay out; the budget keeps the currency it was set in ([ADR 0102](../adr/0102-prices-in-two-currencies.md)). Numbers use the UI culture.
 4. **Per serving later, only with known pack sizes.** Stage 27c may add an optional pack
    size to `PaidPrice` (`Pack`: amount and unit, from the receipt line the matcher already
    reads, or typed); then a line costs `needed / pack × price` where the units convert

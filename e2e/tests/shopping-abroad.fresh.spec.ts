@@ -134,7 +134,9 @@ test('Two currencies: the arrow across the border, a suggestion taken, and the c
   await suggest.locator('summary').click();
   await expect(suggest.getByTestId('price-gap')).toContainText(/5\d\s?%/);
   await afterPost(page, () => suggest.getByRole('button', { name: `Übernehmen (${item})` }).click());
-  await expect(page.locator('.market-section', { hasText: shop }).locator('.shop-item', { hasText: item })).toBeVisible();
+  const moved = page.locator('.market-section', { hasText: shop }).locator('.shop-item', { hasText: item });
+  await expect(moved.locator('.shop-item__price [aria-hidden=true]')).toHaveText('2.00\u00a0€');
+  await expect(moved.getByTestId('price-gap')).toHaveCount(0);
   await expect(suggest).toHaveCount(0);
 
   // Back to the empty state.

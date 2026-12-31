@@ -1,6 +1,6 @@
 # Shopping abroad: allowances, export slips, stocking up
 
-> Stage 1 is live with the PR that adds this file. The other stages are open.
+> Stages 1, 2 and 2a are built. The other stages are open.
 
 ## Problem
 Households near a border often shop on the other side. What they may bring home free of duty, from which
@@ -30,12 +30,13 @@ same sheet at any time. No new page.
 - **Design system:** the people picker and guest stepper of "Today for", `ShareRow` for the allowances. New and in the
   catalogue: `BorderScale` (a bar with two limits) and `FillRing` (a limit in one symbol).
 - **Architecture:** `Shopping/Abroad` in the web project, rules as data, the count is a pure function; one new
-  household file through the usual stores. No new kind of store, no network at runtime, so no ADR.
+  household file through the usual stores. Pages never use the network; the daily exchange rate comes in the
+  background, which is why stage 2 has its own decision ([ADR 0102](../adr/0102-prices-in-two-currencies.md)).
 
 ## Stages
 | Stage | What | State |
 |---|---|---|
-| 1 | Allowances (Switzerland) and the price against the two limits on money on the shopping list, who comes along | this PR |
+| 1 | Allowances (Switzerland) and the price against the two limits on money on the shopping list, who comes along | built |
 | 2 | Currencies with a daily rate | built |
 | 2a | Where to buy what by the real final price (2-3) | built |
 | 2c | The same by kind of food (2-4) | open |
@@ -82,18 +83,23 @@ same sheet at any time. No new page.
 - `PriceBook` gives every page the prices in the household's currency; `ShoppingPriceStore` keeps what was paid.
 - Shown: what was paid, and "≈" with the own currency on the line; a market's part in the money paid there; sums, week and recipe in
   the own currency. A household with one currency sees no currency and no setting.
-- The own currency follows the home country; "Currency" in the settings changes it.
+- The own currency follows the home country; "Currency" in the settings changes it. A weekly budget keeps the currency it was
+  set in and is converted for the comparison.
 - The suggestion of a cheaper market compares across the border (2-3).
 
 **2-3 Where to buy what is built** (`FinalPrices`, pure; tests: `FinalPricesTests`).
 - Prices compare as paid, for different packs per kilogram, litre or piece.
 - A shop abroad: without its VAT only while the known prices on the list already bring its receipt above the slip's limit
-  (7 %, the least that comes back); above the value limit the Swiss 2.6 % on the net value are added.
-- No duty is calculated: a suggestion that would exceed an allowance is not made, and none takes so much out of a shop that its
-  receipt drops below the slip's limit. Several suggestions count together (`BorderRoom`).
+  (7 %, the least that comes back); above the value limit the Swiss 2.6 % on the net value are added, also where no
+  refund is known for the country.
+- No duty is calculated: where an allowance has no room left for a line, it gets neither arrow nor suggestion. No suggestion
+  takes so much out of a shop that its receipt drops below the slip's limit. Suggestions of every kind (usual market,
+  product, price) count together (`BorderRoom`).
 - Said only from 5 % and 0.20 on and with prices of the last half year. A usual market or product stays.
 - Shown as an arrow with the percentage at the other market's price on the line, and in the suggestions of a round with
-  several markets; a receipt beside it means the slip is counted in.
+  several markets; a receipt beside it means the slip is counted in, a globe the VAT at home. Where the final price is not
+  the number beside the arrow, it is named. The sheet explains the arrow and both symbols under "All allowances".
+- A line planned for another stop shows that market's price first, and stands under that market's heading.
 
 **2-4 By kind of food** ("vegetables are mostly cheaper at ..."), once enough comparable own prices exist.
 No shop prices from the internet (`docs/product/rejected.md`).

@@ -19,8 +19,8 @@ and the runtime makes no network calls ([ADR 0001](0001-ingest-and-runtime.md)).
 3. **Unknown does not count.** With two currencies, a price whose own nobody knows stays on the line but out of
    sums and comparisons. With one currency nothing changes and none is named.
 4. **The rate comes in the background.** `ExchangeRateJob` reads the European Central Bank's daily list
-   (free to use with the source named) about twice a day while the machine is awake, and
-   stores the franc with its day. A page never waits for it. A list without a plausible rate is ignored, the last
+   (free to use with the source named) while the machine is awake: it looks about twice a day and asks
+   only while the rate of the day is missing. It stores the franc with its day. A page never waits for it. A list without a plausible rate is ignored, the last
    one stays, and the rate shipped with the customs rules stands in before the first. The request
    carries nothing about any household. It runs in production; `Daolicious:ExchangeRates` turns it on or off.
 5. **The own currency is worked out** from the home country and can be changed in the settings,
