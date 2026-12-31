@@ -76,6 +76,6 @@ public sealed class DeviceRecipeListTests
         Assert.Equal(["Reis", "Zimt", "gemahlen"], back.HaveWords);
         Assert.Equal(view with { Have = null }, back with { Have = null });
         Assert.Equal(new RecipeListView(), RecipeListView.FromAddress(AppRoutes.Sort));
-        Assert.Equal("/", new RecipeListView().Url());
+        Assert.Equal("/recipes", new RecipeListView().Url());
     }
 }

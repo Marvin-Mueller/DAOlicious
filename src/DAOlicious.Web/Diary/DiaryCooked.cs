@@ -17,7 +17,7 @@ public static class DiaryCooked
     /// <summary>The form post of the "Cooked" button.</summary>
     public const string Path = "/diary/cooked";
 
-    /// <summary>Where the post returns: the recipe list with the Today card.</summary>
+    /// <summary>Where the post returns: the start page with the Today card.</summary>
     public const string Back = "/#today-card";
 
     /// <summary>The planned meal's people whose diary this request may see.</summary>

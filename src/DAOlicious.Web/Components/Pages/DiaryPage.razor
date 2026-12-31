@@ -17,9 +17,10 @@
    Two sheets to log a meal or complaints in a few taps, a timeline by day below. Hints,
    never a diagnosis. Plain form posts with data-enhance. *@
 <div class="diary">
+<a href="/" class="back-link"><Icon Name="chevron-left" />@T["Today.Title"]</a>
 <header class="page-header">
     <div class="page-header__row">
-        <h1 class="page-title">@T["Diary.Title"]</h1>
+        <h1 class="page-title" data-tour="diary-title">@T["Diary.Title"]</h1>
         @* The report on the title line (prototype). *@
         @if (_person is not null)
         {
@@ -92,47 +93,12 @@
 <DiaryPeople People="[.. _visible.Select(p => (p.Id, p.Name, p.Photo))]" Current="@_person.Id" />
 
 <DiaryDayStrip Days="StripDays()" Today="_today" />
-<DiaryTodayCard Name="@_person.Name" Mood="_mood">
-    <GoodForm Context="button">
-        <form method="post" action="/diary/no-symptoms" data-enhance class="segmented__item-form">
-            <AntiforgeryToken />
-            <input type="hidden" name="personId" value="@_person.Id" />
-            <input type="hidden" name="day" value="@_today.ToString(DiaryEndpoints.DayFormat, System.Globalization.CultureInfo.InvariantCulture)" />
-            @button
-        </form>
-    </GoodForm>
-</DiaryTodayCard>
+<DiaryToday Person="_person" Mood="_mood" Marks="_todayMarks" Today="_today" Now="_now" />
 <button type="button" class="btn btn--secondary btn--block diary__add-meal" popovertarget="diary-meal" data-tour="diary-meal"><Icon Name="plus" />@T["Diary.Meal"]</button>
 <DiaryElseChips PersonId="@_person.Id" Today="_today" Marks="_todayMarks" />
 
 <DiaryMealSheet Person="_person" Planned="_planned" Titles="_titles" RecipesFailed="_recipesFailed" PhotoEnabled="Reading.Enabled"
                 Phase="_phase" Now="@_now.Field" NowMs="_now.Ms" PlateId="@PlateParam" JobId="PlateJob" Problem="@PlateProblem" TitleOf="_titleOf" />
-
-<form id="diary-complaint" popover class="sheet" method="post" action="/diary/symptoms" data-enhance aria-labelledby="diary-complaint-title">
-    <AntiforgeryToken />
-    <input type="hidden" name="personId" value="@_person.Id" />
-    <div class="sheet__head">
-        <h2 id="diary-complaint-title" class="sheet__title">@T["Diary.Complaint.Title"]</h2>
-        <button type="button" class="btn btn--quiet" popovertarget="diary-complaint" popovertargetaction="hide">@T["Common.Cancel"]</button>
-    </div>
-    <DiaryComplaintFields />
-    @When("diary-complaint-at")
-    @* Off unless a chip changed; then only the changed chips go (js/day-chips.js), so a complaint for another day keeps that day's other marks. *@
-    <input type="hidden" name="@DiaryDayEndpoints.ShownField" value="1" disabled data-sent-on-change />
-    @* Rarely needed, so folded; open when today already carries a mark, so it never hides. *@
-    <details class="fold diary__fold" open="@(_todayMarks != DayFactors.None)">
-        <summary class="fold__summary"><span>@T["Diary.Day.Ask"]</span><Icon Name="chevron-down" Class="fold__chevron" /></summary>
-        <DiaryDayChips Marks="_todayMarks" Legend="@T["Diary.Day.Ask"]" LegendClass="visually-hidden" />
-    </details>
-    <details class="fold diary__fold">
-        <summary class="fold__summary"><span>@T["Diary.Note"]</span><Icon Name="chevron-down" Class="fold__chevron" /></summary>
-        <input id="diary-complaint-note" name="note" class="input" maxlength="@DiaryEntry.MaxTextLength" autocomplete="off"
-               aria-label="@T["Diary.Note"]" placeholder="@T["Diary.Note.Placeholder"]" />
-    </details>
-    <div class="sheet__actions">
-        <button data-day-bound type="submit" class="btn btn--primary btn--block">@T["Diary.Save"]</button>
-    </div>
-</form>
 
 <DiaryMonthCard Person="_person" Private="_private" />
 
@@ -208,7 +174,7 @@ else
 
     [SupplyParameterFromQuery(Name = "person")] private string? PersonParam { get; set; }
 
-    [SupplyParameterFromQuery(Name = "added")] private string? SavedParam { get; set; }
+    [SupplyParameterFromQuery(Name = DiaryEndpoints.SavedParam)] private string? SavedParam { get; set; }
 
     [SupplyParameterFromQuery(Name = "all")] private string? AllParam { get; set; }
 
@@ -324,13 +290,4 @@ else
             .Order(StringComparer.CurrentCulture)];
         _recipesFailed = recipes.Failed;
     }
-
-    // Time of the entry; "now" by default, never in the future.
-    private RenderFragment When(string id) => __builder =>
-    {
-        <div class="field">
-            <label for="@id" class="field__label">@T["Diary.When"]</label>
-            <input id="@id" name="at" type="datetime-local" class="input" value="@_now.Field" max="@_now.Field" data-now="@_now.Ms" />
-        </div>
-    };
 }

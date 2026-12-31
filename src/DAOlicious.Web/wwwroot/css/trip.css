@@ -19,7 +19,7 @@
 .trip-place__way .icon { flex: none; }
 .trip-place .btn { min-height: var(--tap-min); }
 
-/* Title of the Today card on the recipe list (today-card.css). */
+/* Title of the Today card on the start page (today-card.css). */
 .today-card__title {
     display: flex;
     align-items: center;
