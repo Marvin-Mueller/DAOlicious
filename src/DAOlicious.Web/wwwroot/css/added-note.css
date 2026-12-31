@@ -9,6 +9,9 @@
 /* What an undo had to leave, on a line of its own. */
 .added-note__stays { order: 1; flex-basis: 100%; margin: 0; padding-bottom: var(--space-2); overflow-wrap: anywhere; font: var(--type-subhead); }
 .added-note__stays:empty { display: none; }
+/* All that is left to say: beside the cross instead of below an empty line. */
+.added-note:not(:has(.added-note__part)) > .added-note__parts { display: none; }
+.added-note:not(:has(.added-note__part)) > .added-note__stays { order: 0; flex: 1; padding: 0; }
 .added-note .icon-btn { background: none; border-color: transparent; box-shadow: none; }
 .added-note__open {
     display: flex;

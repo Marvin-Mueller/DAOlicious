@@ -12,12 +12,16 @@ Contract v1 (``Import/DraftStore.Found.cs``)::
 from __future__ import annotations
 
 import json
+import math
 import time
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
+from daolicious_ingest.logs import get_logger
 from daolicious_ingest.partial_json import read_so_far
+
+_log = get_logger(__name__)
 
 CONTRACT_VERSION = 1
 FILE = "found.json"
@@ -59,6 +63,14 @@ class FoundSoFar:
             return
         self._next = now + _PAUSE_S
         try:
+            self._show(text)
+        except Exception as exc:
+            # Only a preview: whatever goes wrong with it, the reading itself goes on.
+            _log.warning("Preview left out: %s: %s", type(exc).__name__, exc)
+            self._next = math.inf
+
+    def _show(self, text: str) -> None:
+        try:
             answer = read_so_far(text, cut_texts=self._cut_texts)
         except ValueError:
             return  # nothing readable yet
@@ -70,11 +82,7 @@ class FoundSoFar:
         if found == self._written or not (found["title"] or named):
             return
         self._written = found
-        # Written beside and moved over, so the page never reads half a file. A full disk only
-        # costs the preview: the reading itself goes on.
+        # Written beside and moved over, so the page never reads half a file.
         beside = self._folder / f"{FILE}.new"
-        try:
-            beside.write_text(json.dumps(found, ensure_ascii=False), encoding="utf-8")
-            beside.replace(self._folder / FILE)
-        except OSError:
-            return
+        beside.write_text(json.dumps(found, ensure_ascii=False), encoding="utf-8")
+        beside.replace(self._folder / FILE)

@@ -62,13 +62,13 @@ public sealed partial class ShoppingEndpointsTests
     [Fact]
     public async Task History_UndoAskedForJson_SaysWhatStayed()
     {
-        async Task<UndoAnswer?> AskAsync()
+        async Task<UndoAnswer?> AskAsync(string? id = null)
         {
             using var request = new HttpRequestMessage(HttpMethod.Post, HistoryEndpoints.UndoPath);
             request.Content = new FormUrlEncodedContent(new Dictionary<string, string>
             {
                 [PageForm.TokenField] = await _client.TokenAsync(PantryEndpoints.PagePath),
-                [HistoryEndpoints.IdField] = Newest.Id,
+                [HistoryEndpoints.IdField] = id ?? Newest.Id,
             });
             request.Headers.Accept.ParseAdd("application/json");
             using var response = await _client.SendAsync(request);
@@ -77,6 +77,7 @@ public sealed partial class ShoppingEndpointsTests
 
         _ = await PostAsync("/recipe/gratin", "/shopping/recipes", new() { ["recipeId"] = "gratin" });
         Assert.Equal(new UndoAnswer(true, null), await AskAsync());
+        Assert.False((await AskAsync("unknown"))!.Undone);
 
         _ = await PostAsync("/recipe/shakshuka", "/shopping/recipes", new() { ["recipeId"] = "shakshuka" });
         _list.Toggle(ShoppingList.KeyOf(Assert.Single(_list.GetAll()).Name));
