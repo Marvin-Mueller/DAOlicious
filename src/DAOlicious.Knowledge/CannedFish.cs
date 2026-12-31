@@ -223,22 +223,17 @@ internal static partial class CannedFish
     }
 
     /// <summary>
-    /// "Forelle und Mais": a fish that is joined to another food and has no amount of its own, unlike the ones in "Mais und
-    /// 200 g Forelle" and "Mais, frische Forelle".
+    /// "Forelle und Mais", "Forelle in Öl und Mais", "Forelle mit Mais": a fish next to another food, without an amount of
+    /// its own as in "Mais und 200 g Forelle" and "Mais, frische Forelle". The size of the pack in front is no such amount:
+    /// "Mais, 285 g, und Forelle".
     /// </summary>
     private static bool HasFishInAList(List<string> tokens, Func<string, Named> named)
     {
         var foods = Enumerable.Range(0, tokens.Count).Where(i => NamesFood(tokens[i], named)).ToList();
-        return foods.Index().Any(f => named(tokens[f.Item]) == Named.Fish
-            && !Between(f.Index - 1).Any(t => char.IsDigit(t[0]) || OnItsOwn().IsMatch(t))
-            && ((f.Index > 0 && Between(f.Index - 1).Any(t => Joiner().IsMatch(t)))
-                || (f.Index + 1 < foods.Count && Between(f.Index).Any(t => Joiner().IsMatch(t)))));
-
-        // The tokens behind the food at "index" of the list, up to the next food.
-        IEnumerable<string> Between(int index)
-        {
-            return tokens[(index < 0 ? 0 : foods[index] + 1)..foods[index + 1]];
-        }
+        return foods.Count > 1 && foods.Index().Any(f => named(tokens[f.Item]) == Named.Fish
+            && !tokens[(f.Index == 0 ? 0 : foods[f.Index - 1] + 1)..f.Item].AsEnumerable().Reverse()
+                .TakeWhile(t => !Stop().IsMatch(t))
+                .Any(t => char.IsDigit(t[0]) || OnItsOwn().IsMatch(t)));
     }
 
     /// <summary>"Mais und Karotten", also "rote und weiße Bohnen".</summary>
