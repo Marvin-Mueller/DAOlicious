@@ -232,6 +232,21 @@ public sealed partial class RecipeListEndpointTests : IDisposable
     }
 
     [Fact]
+    public async Task ALikedDish_ComesFirst_ButNotInAChosenOrder()
+    {
+        Setup(new RecipeDetail("aubergine", "Auberginenpfanne", "manual", Verdict.Green, false,
+            [new("1 Aubergine", "aubergine", 1, null, "Defining")], [], [], TotalTimeMinutes: 30, Tags: ["hauptgericht"]));
+        Assert.Equal(["Auberginenpfanne", "Pasta mit Zucchini", "Kartoffelgratin"], await TitlesAsync("/"));
+
+        Extras.SetFavorite("pasta", true);
+        Extras.SetFavorite("gratin", true);
+
+        // The heart moves the pasta up; the gratin stays behind every dish that suits as it is.
+        Assert.Equal(["Pasta mit Zucchini", "Auberginenpfanne", "Kartoffelgratin"], await TitlesAsync("/"));
+        Assert.Equal(["Auberginenpfanne", "Kartoffelgratin", "Pasta mit Zucchini"], await TitlesAsync("/?sort=az"));
+    }
+
+    [Fact]
     public async Task Favorite_WithoutToken_IsRejected()
     {
         using var form = new FormUrlEncodedContent(new Dictionary<string, string> { ["recipeId"] = "pasta", ["favorite"] = "true" });
