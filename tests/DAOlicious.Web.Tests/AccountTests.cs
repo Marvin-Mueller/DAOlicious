@@ -1,10 +1,12 @@
 using System.Net;
 using DAOlicious.Web.Accounts;
+using DAOlicious.Web.Appearance;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Data.Sqlite;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace DAOlicious.Web.Tests;
 
@@ -301,7 +303,10 @@ public sealed partial class AccountTests : IDisposable
         // Open on purpose: sign-in, invitations, the app's static files.
         Assert.Equal(HttpStatusCode.OK, (await client.GetAsync(new Uri("/sign-in", UriKind.Relative))).StatusCode);
         Assert.Equal(HttpStatusCode.OK, (await client.GetAsync(new Uri("/invite/unbekannt", UriKind.Relative))).StatusCode);
-        Assert.Equal(HttpStatusCode.OK, (await client.GetAsync(new Uri("/js/passkey.js", UriKind.Relative))).StatusCode);
+        var script = factory.Services.GetRequiredService<ScriptBundle>().Href;
+        Assert.Equal(HttpStatusCode.OK, (await client.GetAsync(new Uri("/" + script, UriKind.Relative))).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await client.GetAsync(new Uri("/favicon.svg", UriKind.Relative))).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await client.GetAsync(new Uri("/js/pages/scanner.js", UriKind.Relative))).StatusCode);
 
         // The site password no longer opens pages; only machines use it, on /ops.
         using var withPassword = new HttpRequestMessage(HttpMethod.Get, "/shopping");

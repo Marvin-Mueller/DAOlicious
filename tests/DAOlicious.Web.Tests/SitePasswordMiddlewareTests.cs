@@ -208,20 +208,29 @@ public sealed class SitePasswordMiddlewareTests
         Assert.Equal("/sign-in?back=%2Fshopping%3Fx%3D1", context.Response.Headers.Location.ToString());
     }
 
+    [Fact]
+    public async Task OnlyTheOperatorHouseholdReadsTheStatusWithAPasskey()
+    {
+        Assert.Equal((StatusCodes.Status200OK, true), await RunSignedInAsync("GET", "/ops/status", "operator"));
+        Assert.Equal((StatusCodes.Status403Forbidden, false), await RunSignedInAsync("GET", "/ops/status", "member"));
+        // A cookie whose account was removed meanwhile.
+        Assert.Equal((StatusCodes.Status403Forbidden, false), await RunSignedInAsync("GET", "/ops/status", "removed"));
+    }
+
     [Theory]
-    [InlineData("GET", "/ops/status")]
+    [InlineData("GET", "/ops/backup")]
     [InlineData("GET", "/OPS/backup")]
     [InlineData("GET", "/ops/backup/")]
     [InlineData("GET", "/ops/feedback")]
     [InlineData("POST", "/ops/feedback/done")]
     [InlineData("POST", "/ops/reminders")]
     [InlineData("GET", "/ops/vitals")]
-    public async Task OnlyTheOperatorHouseholdOpensOpsWithAPasskey(string method, string path)
+    public async Task TheOtherOpsPathsTakeOnlyTheSitePassword(string method, string path)
     {
-        Assert.Equal((StatusCodes.Status200OK, true), await RunSignedInAsync(method, path, "operator"));
+        Assert.Equal((StatusCodes.Status403Forbidden, false), await RunSignedInAsync(method, path, "operator"));
         Assert.Equal((StatusCodes.Status403Forbidden, false), await RunSignedInAsync(method, path, "member"));
-        // A cookie whose account was removed meanwhile.
-        Assert.Equal((StatusCodes.Status403Forbidden, false), await RunSignedInAsync(method, path, "removed"));
+        Assert.Equal((StatusCodes.Status200OK, true), await RunSignedInAsync(method, path, "operator", Basic("dao:secret")));
+        Assert.Equal((StatusCodes.Status200OK, true), await RunSignedInAsync(method, path, "nobody", Basic("dao:secret")));
     }
 
     [Fact]
