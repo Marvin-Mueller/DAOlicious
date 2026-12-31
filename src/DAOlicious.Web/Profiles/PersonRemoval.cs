@@ -43,6 +43,7 @@ public static class PersonRemoval
                 _ = accounts.SetPerson(account.Id, null);
             }
 
+            accounts.ForgetKept(householdId, id);
             var deleted = people.Delete(id);
             photos.Sweep(people);
             votes.Sweep(people);

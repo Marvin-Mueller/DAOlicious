@@ -55,6 +55,18 @@ public sealed class PersonRemovalTests : IDisposable
     }
 
     [Fact]
+    public void Delete_AfterTheirAccountWent_ForgetsThem()
+    {
+        Assert.True(_accounts.Delete("a1"));
+        Assert.Equal([_robin.Id], _accounts.KeptPeople(HouseholdRegistry.HomeId));
+
+        Assert.True(PersonRemoval.Delete(_robin.Id, HouseholdRegistry.HomeId, _household, _people, _accounts, _diary, _photos, _picks, _votes, Now));
+
+        Assert.Empty(_diary.For(_robin.Id));
+        Assert.Empty(_accounts.KeptPeople(HouseholdRegistry.HomeId));
+    }
+
+    [Fact]
     public void Delete_TakesTheirTasteChoicesAlong()
     {
         _picks.SetTaste("pasta", [_robin.Id, ProfileStore.DefaultId], taken: true);

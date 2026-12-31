@@ -193,7 +193,7 @@ internal static class AccessEndpoints
             // Only a free person, as offered on the page; one taken meanwhile leads back without the notice.
             return Results.LocalRedirect(store.SetPerson(me.Id, person)
                 ? AccountEndpoints.WithQuery(AccountEndpoints.MinePath(person), "person=1")
-                : AccountEndpoints.MinePath(me.ProfileId));
+                : AccountEndpoints.MinePath(AccountEndpoints.KnownPerson(me, people)));
         });
 
         // Personal token for the browser extension, shown once on the settings page.

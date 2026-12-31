@@ -17,7 +17,29 @@ public sealed class AccountPersonEndpointTests : ProfileHostTestBase
 
         Assert.Equal(kim.Id, accounts.Find("kim")!.ProfileId);
         Assert.Equal(LactoseOnly.Id, accounts.Find("acc")!.ProfileId);
-        Assert.DoesNotContain("person=1", target, StringComparison.Ordinal);
+        Assert.Equal(AccountEndpoints.MinePath(LactoseOnly.Id), target);
+    }
+
+    [Fact]
+    public async Task ARemovedAccountsDiary_StaysHidden_AndThePagesSayHowItComesBack()
+    {
+        var kim = People.Save(null, "Kim", LactoseOnly.Settings);
+        await using var signedIn = SignedInAs(LactoseOnly.Id);
+        var accounts = AddAccount("kim", kim.Id);
+        using var client = signedIn.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
+        using var removed = await client.PostFormAsync($"/profile/person/{kim.Id}", "/account/remove", [new("id", "kim")]);
+        Assert.Null(accounts.Find("kim"));
+
+        var target = await ChooseAsync(signedIn, kim.Id);
+
+        Assert.Equal(AccountEndpoints.MinePath(LactoseOnly.Id), target);
+        Assert.Equal(LactoseOnly.Id, accounts.Find("acc")!.ProfileId);
+        var diary = await client.GetStringAsync(new Uri($"/diary?person={kim.Id}", UriKind.Relative));
+        Assert.Contains($"href=\"/profile/person/{kim.Id}#zugang\"", diary, StringComparison.Ordinal);
+        Assert.DoesNotContain($"name=\"personId\" value=\"{kim.Id}\"", diary, StringComparison.Ordinal);
+        var page = await client.GetStringAsync(new Uri($"/profile/person/{kim.Id}", UriKind.Relative));
+        Assert.Contains("action=\"/account/invite\"", page, StringComparison.Ordinal);
+        Assert.DoesNotContain("action=\"/account/person\"", page, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -31,6 +53,20 @@ public sealed class AccountPersonEndpointTests : ProfileHostTestBase
 
         Assert.Equal(kim.Id, accounts.Find("acc")!.ProfileId);
         Assert.Contains("person=1", target, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task ATakenPerson_LeavesAnAccountWithoutAPersonUnlinked()
+    {
+        var kim = People.Save(null, "Kim", LactoseOnly.Settings);
+        await using var signedIn = SignedInAs(personId: null);
+        var accounts = AddAccount("kim", kim.Id);
+
+        var target = await ChooseAsync(signedIn, kim.Id);
+
+        Assert.Null(accounts.Find("acc")!.ProfileId);
+        Assert.Equal(kim.Id, accounts.Find("kim")!.ProfileId);
+        Assert.DoesNotContain("person=1", target, StringComparison.Ordinal);
     }
 
     private AccountStore AddAccount(string id, string? personId)

@@ -1,5 +1,6 @@
 @page "/diary"
 @using DAOlicious.Data
+@using DAOlicious.Web.Components.Access
 @using DAOlicious.Web.Diary
 @using DAOlicious.Web.Planning
 @using DAOlicious.Web.Recipes
@@ -34,6 +35,7 @@
 @if (_person is null)
 {
     <EmptyState Title="@T["Diary.NoPerson"]" IconName="info" />
+    <KeptDiaries />
     return;
 }
 
@@ -184,6 +186,7 @@ else
 }
 <a class="btn btn--quiet btn--sm diary__month" href="@($"{DiaryEndpoints.PageHref(_person.Id)}&month={MonthReview.Format(MonthReview.MonthOf(_today))}#diary-month")" data-tour="diary-month"><Icon Name="calendar" />@T["Diary.Month.Open"]</a>
 <p class="hint diary__visibility"><Icon Name="info" />@(_private ? T["Diary.Visible.Private"] : T["Diary.Visible.Household", _person.Name])</p>
+<KeptDiaries />
 </div>
 
 @code {
