@@ -80,7 +80,7 @@ public static class PantryEndpoints
             return Results.LocalRedirect(PagePath);
         });
 
-        return app.MapPantryCooked().MapStapleEndpoints();
+        return app.MapStapleEndpoints();
     }
 
     private static void Record(HttpContext ctx, HistorySource source, TimeProvider time, Action write) =>

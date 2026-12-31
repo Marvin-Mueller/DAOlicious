@@ -61,6 +61,7 @@ public static class DataFiles
         CookTogetherStore.FileName,
         // What the app added or took out in the last 30 days; meals only as an id (docs/features/history.md).
         DAOlicious.Web.History.HistoryStore.FileName,
+        CookedStore.FileName,
         // Guest invitations of the coming meals (token hashes only, docs/features/guests.md).
         Guests.GuestInviteStore.FileName,
         // Accounts: names and public passkey keys only (nothing that signs anyone in).
