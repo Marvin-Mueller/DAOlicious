@@ -61,7 +61,8 @@ and a screen that does not turn off. The phone is often offline in the kitchen (
    picked from the step's words as shown (without what is left out), with up to three of the step's ingredients in it (the ids stamped at
    import, drawn in colour in `img/foods.svg`). Own drawings, so no cost per recipe and nothing at
    runtime. A step that says nothing certain has no picture; one that goes on cooking
-   without naming its pan keeps the one before. A named pan or dish wins over the verb and over what is carried along. German
+   without naming its pan or pot keeps the one before (`StepHeat`): once a step named it, frying stays in that pot unless a liquid is in
+   it, and simmering stays in that pan unless the food has water of its own ("Nudeln in Salzwasser kochen"). A vessel only guessed from a verb gives way to the next verb. A named pan or dish wins over the verb and over what is carried along. German
    "backen" without a vessel is a pan for pancakes, in hot fat or when it goes on in the heated pan ("darin", "auf beiden Seiten"), the oven
    with a tin, a temperature or a long time, and has no picture when it may be either, nor has a waffle iron. The oven
    shows a temperature only when exactly one can be meant. Decorative for screen readers, which keep "Schritt 2 von 4".

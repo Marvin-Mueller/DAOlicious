@@ -40,27 +40,18 @@ public enum StepScene
 /// </summary>
 public static partial class StepScenes
 {
-    /// <summary>The scenes of a recipe's screens. What goes on cooking without naming its pan stays in the one before.</summary>
+    /// <summary>The scenes of a recipe's screens. What goes on cooking without naming its pan or pot stays in the one before.</summary>
     public static IReadOnlyList<StepScene> ForAll(IReadOnlyList<string> screens)
     {
         ArgumentNullException.ThrowIfNull(screens);
         var scenes = new List<StepScene>(screens.Count);
-        var onHeat = StepScene.None;
-        var bakesInIt = false;
-        var boilsInIt = false;
+        var heat = default(StepHeat);
         foreach (var screen in screens)
         {
-            var scene = Of(screen, onHeat, bakesInIt, boilsInIt);
+            var scene = Of(screen, heat);
             scenes.Add(scene);
-            bakesInIt = scene == StepScene.Pan && (bakesInIt || GermanBakes().IsMatch(StepWork.Fold(screen)));
-            boilsInIt = scene == StepScene.Pot ? boilsInIt || Boils().IsMatch(StepWork.Fold(screen)) : boilsInIt && scene is StepScene.None or StepScene.Cut or StepScene.Mix;
-            onHeat = scene switch
-            {
-                StepScene.Pan or StepScene.Pot => scene,
-                StepScene.Oven or StepScene.Cool or StepScene.Serve or StepScene.Dish => StepScene.None,
-                StepScene.None or StepScene.Cut or StepScene.Mix => onHeat,
-                _ => onHeat,
-            };
+            var folded = StepWork.Fold(screen);
+            heat = heat.After(folded, scene, NamedVessel(folded) == scene, GermanBakes().IsMatch(folded), Boils().IsMatch(folded));
         }
 
         return scenes;
@@ -68,12 +59,11 @@ public static partial class StepScenes
 
     /// <summary>The scene of a screen's text.</summary>
     /// <param name="text">The step's words.</param>
-    /// <param name="onHeat">The pan or pot of the screens before; none = nothing is cooking.</param>
-    /// <param name="bakesInIt">Whether that pan is what the recipe bakes in ("in der Pfanne backen", pancakes).</param>
-    /// <param name="boilsInIt">Whether something boils in that pot: nothing is fried in it then.</param>
-    public static StepScene Of(string text, StepScene onHeat = StepScene.None, bool bakesInIt = false, bool boilsInIt = false)
+    /// <param name="heat">The pan or pot of the screens before.</param>
+    public static StepScene Of(string text, StepHeat heat = default)
     {
         ArgumentNullException.ThrowIfNull(text);
+        var onHeat = heat.Vessel;
         var folded = StepWork.Fold(text);
         // There is no picture of a waffle iron either, which gets hot and bakes as an oven does.
         if (WaffleIron().IsMatch(folded))
@@ -88,8 +78,7 @@ public static partial class StepScenes
         }
 
         // Where the food is matters more than the verb: "in einem Topf anbraten" is a pot, "in der Pfanne backen" a pan.
-        var pan = English().IsMatch(folded) ? EnglishPan().Match(folded) : Match.Empty;
-        if (First((Pan().Match(folded), StepScene.Pan), (pan, StepScene.Pan), (Pot().Match(folded), StepScene.Pot)) is { } vessel)
+        if (NamedVessel(folded) is { } vessel)
         {
             return vessel;
         }
@@ -108,16 +97,17 @@ public static partial class StepScenes
         var elsewhere = Bowl().IsMatch(folded) || Fills().IsMatch(folded);
         if (StepWork.NamesOven(text))
         {
-            return Bakes(text, folded, onHeat, bakesInIt && !elsewhere, boilsInIt);
+            return Bakes(text, folded, heat with { Bakes = heat.Bakes && !elsewhere });
         }
 
         // Rice or pasta on the side cooks in a pot of its own, never in the pan of the step before.
         var beside = SideDish().IsMatch(folded) && !Joins().IsMatch(folded);
         var boils = Boils().IsMatch(folded);
         // Its own verb may need another vessel: nothing fries among boiling potatoes, and "Wasser mit restlichem Salz aufkochen" is no pan.
-        var changesVessel = !Joins().IsMatch(folded)
-            && ((onHeat == StepScene.Pot && boilsInIt && Fries().IsMatch(folded))
-                || (onHeat == StepScene.Pan && boils && CarriesRest().IsMatch(folded) && !Everything().IsMatch(folded)));
+        // What is put to it only after frying ("Zwiebeln dünsten, Hackfleisch zugeben") was not fried in it.
+        var (fries, joins) = (Fries().Match(folded), Joins().Match(folded));
+        var changesVessel = (onHeat == StepScene.Pot && heat.Boils && fries.Success && !(joins.Success && joins.Index < fries.Index))
+            || (onHeat == StepScene.Pan && boils && !joins.Success && CarriesRest().IsMatch(folded) && !Everything().IsMatch(folded));
         if (onHeat != StepScene.None && !elsewhere && !changesVessel && !(beside && onHeat != StepScene.Pot))
         {
             if (Stays().IsMatch(folded) && !boils && !PackageTime().IsMatch(folded))
@@ -133,19 +123,31 @@ public static partial class StepScenes
 
         // Stirring everything together after cooking may happen in the pan or in a bowl.
         var mix = onHeat != StepScene.None && !elsewhere && Everything().IsMatch(folded) ? Match.Empty : StepWork.MixIn(folded);
-        return First((Fries().Match(folded), StepScene.Pan), (Boils().Match(folded), StepScene.Pot))
+        var simmers = Boils().Match(folded);
+        var usual = First((fries, StepScene.Pan), (simmers, StepScene.Pot));
+        return usual is { } verb && verb != onHeat && heat.Keeps(folded, verb, (verb == StepScene.Pan ? fries : simmers).Index)
+            ? onHeat
+            : usual
             ?? First(
                 (Cools().Match(folded), StepScene.Cool), (Cuts().Match(folded), StepScene.Cut),
                 (mix, StepScene.Mix), (Fills().Match(folded), StepScene.Dish), (Serves().Match(folded), StepScene.Serve))
             ?? StepScene.None;
     }
 
+    /// <summary>The pan or pot a step names; null = none.</summary>
+    private static StepScene? NamedVessel(string folded)
+    {
+        var pan = English().IsMatch(folded) ? EnglishPan().Match(folded) : Match.Empty;
+        return First((Pan().Match(folded), StepScene.Pan), (pan, StepScene.Pan), (Pot().Match(folded), StepScene.Pot));
+    }
+
     /// <summary>
     /// Where something bakes when no vessel is named: German calls both "backen", the cake in the oven and the pancake in
     /// the pan. <see cref="StepScene.None"/> when it may be either.
     /// </summary>
-    private static StepScene Bakes(string text, string folded, StepScene onHeat, bool bakesInIt, bool boilsInIt)
+    private static StepScene Bakes(string text, string folded, StepHeat heat)
     {
+        var onHeat = heat.Vessel;
         var clauses = Clause().Split(text).Select(StepWork.Fold).ToList();
         if (!GermanBakes().IsMatch(folded) || Fills().IsMatch(folded) || OnATray().IsMatch(folded)
             || clauses.Exists(clause => OvenHeat().IsMatch(clause) && !OtherHeat(clause)))
@@ -156,7 +158,7 @@ public static partial class StepScenes
         var takesLong = TakesLong().IsMatch(folded);
         var turns = Turns().IsMatch(folded);
         // Fat for frying is in the pan, or in the pot that got it hot; not in one where something boils.
-        var fries = onHeat == StepScene.Pot && !boilsInIt ? StepScene.Pot : StepScene.Pan;
+        var fries = onHeat == StepScene.Pot && !heat.Boils ? StepScene.Pot : StepScene.Pan;
         if ((!takesLong && (HotFat().IsMatch(folded) || clauses.Exists(clause => InFat().IsMatch(clause) && GermanBakes().IsMatch(clause))))
             || (PanFood().IsMatch(folded) && (turns || !takesLong)))
         {
@@ -168,7 +170,7 @@ public static partial class StepScenes
             return StepScene.None;
         }
 
-        if (bakesInIt && onHeat == StepScene.Pan && !takesLong)
+        if (heat.Bakes && onHeat == StepScene.Pan && !takesLong)
         {
             return StepScene.Pan;
         }
@@ -183,7 +185,7 @@ public static partial class StepScenes
         return (goesOn, onHeat, takesLong) switch
         {
             (true, StepScene.None, _) or (true, _, true) => StepScene.None,
-            (true, StepScene.Pot, _) when boilsInIt => StepScene.None,
+            (true, StepScene.Pot, _) when heat.Boils => StepScene.None,
             (true, _, _) => onHeat,
             (false, StepScene.Pan, false) => StepScene.None,
             _ => StepScene.Oven,

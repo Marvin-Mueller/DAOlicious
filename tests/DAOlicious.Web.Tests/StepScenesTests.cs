@@ -65,6 +65,53 @@ public sealed partial class StepScenesTests
         Assert.Equal(expected, StepScenes.ForAll([first, second])[1]);
 
     [Theory]
+    [InlineData("Öl in einem schweren Topf erhitzen, Fleisch anbraten.", "Rüebli zugeben und 8 Minuten mitbraten.")]
+    [InlineData("In einem trockenen Topf rösten.", "Gewürze kurz mitrösten.")]
+    [InlineData("Öl in einem Topf erhitzen.", "Zwiebeln und Knoblauch darin andünsten.")]
+    [InlineData("Öl in einem Topf erhitzen.", "Hackfleisch zugeben und krümelig braten.")]
+    [InlineData("Öl in einem Topf erhitzen.", "Fleisch anbraten, herausnehmen und auf einen Teller legen.")]
+    [InlineData("Butter im Topf schmelzen.", "Reis zugeben und glasig dünsten.")]
+    [InlineData("Butter im Topf schmelzen.", "Reis glasig dünsten.")]
+    [InlineData("Heat the oil in a pot.", "Add the onions and fry until soft.")]
+    [InlineData("Calentar el aceite en una olla.", "Añadir la cebolla y sofreír.")]
+    [InlineData("Zwiebeln im Topf andünsten und mit Brühe ablöschen.", "Rüebli zugeben und mitdünsten.")]
+    public void FryingAfterANamedPot_StaysInIt(string first, string second) =>
+        Assert.Equal([StepScene.Pot, StepScene.Pot], StepScenes.ForAll([first, second]));
+
+    [Theory]
+    [InlineData("Kartoffeln in einem Topf mit Salzwasser kochen.", "Zwiebeln in Butter braten.")]
+    [InlineData("Die Brühe in einem Topf erhitzen.", "Zwiebeln in Butter andünsten.")]
+    [InlineData("Die Suppe im Topf köcheln lassen.", "Speck braten und zugeben.")]
+    [InlineData("Butter in einem Topf schmelzen.", "Inzwischen die Pilze braten.")]
+    [InlineData("Kartoffeln in Salzwasser kochen.", "Zwiebeln in Butter braten.")]
+    [InlineData("Die Eier 10 Minuten kochen.", "Zwiebeln im Öl dünsten. Hackfleisch zugeben, mit restlichem Salz würzen.")]
+    public void FryingBesideAPotWithSomethingElseInIt_IsAPan(string first, string second) =>
+        Assert.Equal([StepScene.Pot, StepScene.Pan], StepScenes.ForAll([first, second]));
+
+    [Fact]
+    public void AnotherPot_IsFreeForFrying() =>
+        Assert.Equal(StepScene.Pot, StepScenes.ForAll(["Kartoffeln in Salzwasser kochen.", "Öl in einem zweiten Topf erhitzen.", "Zwiebeln andünsten."])[2]);
+
+    [Theory]
+    [InlineData("Öl in einer Pfanne erhitzen.", "Rahm zugeben und aufkochen.", StepScene.Pan)]
+    [InlineData("Zwiebeln in der Pfanne andünsten.", "Tomaten zugeben und 15 Minuten köcheln lassen.", StepScene.Pan)]
+    [InlineData("Zwiebeln in der Pfanne andünsten.", "Mit 1 dl Wasser ablöschen und aufkochen.", StepScene.Pan)]
+    [InlineData("Zwiebeln in der Pfanne andünsten.", "20 Minuten köcheln lassen.", StepScene.Pan)]
+    [InlineData("Zwiebeln in der Pfanne andünsten.", "Zugedeckt 10 Minuten kochen.", StepScene.Pan)]
+    [InlineData("Zwiebeln in der Pfanne andünsten.", "Die Sauce aufkochen.", StepScene.Pan)]
+    [InlineData("Heat the oil in a pan.", "Add the tomatoes and simmer for 10 minutes.", StepScene.Pan)]
+    [InlineData("Zwiebeln in der Pfanne andünsten.", "Wasser mit restlichem Salz aufkochen.", StepScene.Pot)]
+    [InlineData("Zwiebeln in der Pfanne andünsten.", "Wasser aufkochen, Salz zugeben.", StepScene.Pot)]
+    [InlineData("Zwiebeln in der Pfanne andünsten.", "Nudeln in Salzwasser kochen.", StepScene.Pot)]
+    [InlineData("Zwiebeln in der Pfanne andünsten.", "Reis 15 Minuten köcheln lassen.", StepScene.Pot)]
+    [InlineData("Zwiebeln in der Pfanne andünsten.", "Die Eier 10 Minuten kochen.", StepScene.Pot)]
+    [InlineData("Zwiebeln in der Pfanne andünsten.", "Inzwischen die Brühe aufkochen.", StepScene.Pot)]
+    [InlineData("Heat the oil in a pan.", "Bring a pot of water to a boil.", StepScene.Pot)]
+    [InlineData("Heat the oil in a pan.", "Bring the salted water to a boil.", StepScene.Pot)]
+    public void SimmeringAfterANamedPan_StaysInIt_UnlessItHasWaterOfItsOwn(string first, string second, StepScene expected) =>
+        Assert.Equal([StepScene.Pan, expected], StepScenes.ForAll([first, second]));
+
+    [Theory]
     [InlineData("Kartoffeln in eine Form schichten, dann die restlichen Auberginen.", StepScene.Dish)]
     [InlineData("Die H\u00e4lfte mit Kartoffeln, Quark, restlichem Salz und Pfeffer mischen.", StepScene.Mix)]
     [InlineData("Reis waschen und mit Kurkuma, Piment und restlichem Salz mischen.", StepScene.Mix)]
@@ -72,7 +119,7 @@ public sealed partial class StepScenesTests
     [InlineData("Alles vermischen.", StepScene.None)]
     [InlineData("Das Gem\u00fcse zugeben.", StepScene.Pan)]
     [InlineData("30 Minuten backen.", StepScene.Oven)]
-    public void AfterAPan_WhatIsDoneElsewhere_LeavesIt(string step, StepScene expected) => Assert.Equal(expected, StepScenes.Of(step, StepScene.Pan));
+    public void AfterAPan_WhatIsDoneElsewhere_LeavesIt(string step, StepScene expected) => Assert.Equal(expected, StepScenes.Of(step, new StepHeat(StepScene.Pan)));
 
     [Fact]
     public void BakingInAPan_StaysInIt() =>
