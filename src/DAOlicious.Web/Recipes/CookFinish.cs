@@ -1,5 +1,7 @@
 using DAOlicious.Data;
 using DAOlicious.Domain;
+using DAOlicious.Web.Accounts;
+using DAOlicious.Web.History;
 using DAOlicious.Web.Household;
 using DAOlicious.Web.Localization;
 using DAOlicious.Web.Profiles;
@@ -114,10 +116,49 @@ public static class CookFinish
         _ = app.MapPost(UndoPath, (HttpContext ctx, IFormCollection form, TimeProvider time, AudienceResolver audiences) =>
         {
             var household = ctx.RequestServices.CurrentHousehold();
-            var dish = household.Cooked.Undo(form["id"].ToString(), time.GetUtcNow(), d => Revert(household, d, audiences.LocalDate(d.At)));
-            return Results.LocalRedirect(form["from"].ToString() == "pantry" || dish is null ? PantryEndpoints.PagePath : RecipeEndpoints.RecipePath(dish.RecipeId));
+            var dish = Undo(household, form["id"].ToString(), time.GetUtcNow(), audiences);
+            return Results.LocalRedirect(dish is null ? PantryEndpoints.PagePath : RecipeEndpoints.RecipePath(dish.RecipeId));
         });
         return app;
+    }
+
+    /// <summary>
+    /// Takes a cooking back, from its own message or from the history (docs/features/history.md), which
+    /// notes the rows it moved.
+    /// </summary>
+    internal static CookedDish? Undo(HouseholdStores household, string? id, DateTimeOffset now, AudienceResolver audiences)
+    {
+        ArgumentNullException.ThrowIfNull(household);
+        ArgumentNullException.ThrowIfNull(audiences);
+        lock (household.Folder.Gate)
+        {
+            CookedDish? dish = null;
+            var rows = household.Changed(now, () => dish = household.Cooked.Undo(id ?? "", now, DayOf, d => Revert(household, d, DayOf(d))));
+            if (dish is not null && household.History.Recent(now).FirstOrDefault(e => e.Source == HistorySource.Cooked && e.Group == dish.Id && !e.IsUndone) is { } entry)
+            {
+                household.History.SetMove(entry.Id, new HistoryMove(now, Undone: true, rows), now);
+            }
+
+            return dish;
+        }
+
+        DateOnly DayOf(CookedDish dish)
+        {
+            return audiences.LocalDate(dish.At);
+        }
+    }
+
+    /// <summary>Whether undoing a cooking would give back food or answers; not when somebody changed all of it since.</summary>
+    internal static bool GivesBack(HouseholdStores household, CookedDish dish, DateOnly cookedOn)
+    {
+        var pantry = household.Pantry.All();
+        var extras = household.Extras.Get(dish.RecipeId);
+        var since = household.Cooked.Since(dish);
+        return Pantry.Differs(pantry, Pantry.PutBack(pantry, dish.Takes, cookedOn, since))
+            // A pack that only a later dish keeps open: undoing hands it over to that one, nobody changed anything.
+            || dish.Takes.Any(t => t is { Gone: false, Before.Opened: null } && since.Any(s => s.Before.Key == t.Before.Key && (s.Gone || pantry.Any(p => p.Key == s.Before.Key))))
+            || dish.Answers.Any(a => StillTried(a, extras) || StillRated(a, extras) is not null)
+            || household.SubstituteExperience.ForRecipe(dish.RecipeId).Any(dish.Swaps.Contains);
     }
 
     private static CookedDish Finish(
@@ -127,27 +168,35 @@ public static class CookFinish
         var household = services.CurrentHousehold();
         var audiences = services.GetRequiredService<AudienceResolver>();
         var audience = Party(ctx, form, audiences);
-        return household.Cooked.Finish(recipe.Id, at, now, before =>
-        {
-            var dish = before ?? new CookedDish(StoreText.NewId(), recipe.Id, recipe.Title, at, now, [], [], [], []);
-            if (before is null)
-            {
-                var lines = PantryCooked.Lines(services, recipe, audience, household.Extras.Get(recipe.Id).Servings, version);
-                var (takes, restocked) = household.Pantry.TakeOut(lines, Values(form, "empty"), audiences.LocalDate(at));
-                dish = dish with { Takes = takes, Restocked = restocked };
-            }
-            else if (Values(form, "empty") is var empty && dish.Takes.Any(t => t is { Unclear: true, Gone: false } && empty.Contains(t.Before.Key)))
-            {
-                // Another phone finished first and left what it could not know.
-                var (takes, restocked) = household.Pantry.Empty(dish.Takes, empty);
-                dish = dish with { Takes = takes, Restocked = [.. dish.Restocked, .. restocked], Emptied = now };
-            }
+        CookedDish done = null!;
+        // A later tap for the same cooking ("Jetzt leer") joins its entry.
+        _ = household.Record(HistorySource.Cooked, now, () => done = Store(), SignedIn.Account(ctx)?.Name, recipe.Title, recipe.Id, group: () => done.Id);
+        return done;
 
-            // Whoever ticks something has answered: the rest was good, also when the browser sent "all good"
-            // along. Without a tick only "all good" says anything.
-            var (notTolerated, notLiked, notWorked) = (Values(form, "notTolerated"), Values(form, "notLiked"), Values(form, "notWorked"));
-            return notTolerated.Count + notLiked.Count + notWorked.Count == 0 && form["answer"].ToString() != Good ? dish : Answer(dish, notTolerated, notLiked, notWorked);
-        });
+        CookedDish Store()
+        {
+            return household.Cooked.Finish(recipe.Id, at, now, before =>
+            {
+                var dish = before ?? new CookedDish(StoreText.NewId(), recipe.Id, recipe.Title, at, now, [], [], [], []);
+                if (before is null)
+                {
+                    var lines = PantryCooked.Lines(services, recipe, audience, household.Extras.Get(recipe.Id).Servings, version);
+                    var (takes, restocked) = household.Pantry.TakeOut(lines, Values(form, "empty"), audiences.LocalDate(at));
+                    dish = dish with { Takes = takes, Restocked = restocked };
+                }
+                else if (Values(form, "empty") is var empty && dish.Takes.Any(t => t is { Unclear: true, Gone: false } && empty.Contains(t.Before.Key)))
+                {
+                    // Another phone finished first and left what it could not know.
+                    var (takes, restocked) = household.Pantry.Empty(dish.Takes, empty);
+                    dish = dish with { Takes = takes, Restocked = [.. dish.Restocked, .. restocked], Emptied = now };
+                }
+
+                // Whoever ticks something has answered: the rest was good, also when the browser sent "all good"
+                // along. Without a tick only "all good" says anything.
+                var (notTolerated, notLiked, notWorked) = (Values(form, "notTolerated"), Values(form, "notLiked"), Values(form, "notWorked"));
+                return notTolerated.Count + notLiked.Count + notWorked.Count == 0 && form["answer"].ToString() != Good ? dish : Answer(dish, notTolerated, notLiked, notWorked);
+            });
+        }
 
         CookedDish Answer(CookedDish dish, HashSet<string> notTolerated, HashSet<string> notLiked, HashSet<string> notWorked)
         {
@@ -157,7 +206,7 @@ public static class CookFinish
             var extras = household.Extras.Get(recipe.Id);
             var day = audiences.LocalDate(at);
             var answers = TriedOpen.For(Answered(extras, at), [.. people], extras.Ratings)
-                .Select(p => Store(p.Id, extras, notTolerated.Contains(p.Id), notLiked.Contains(p.Id), day))
+                .Select(p => StoreAnswer(p.Id, extras, notTolerated.Contains(p.Id), notLiked.Contains(p.Id), day))
                 .Where(a => a is not { Tolerated: null, Stars: null })
                 .ToList();
             // A dish that did not taste good says nothing about a substitute nobody mentioned.
@@ -170,7 +219,7 @@ public static class CookFinish
             return dish with { Answers = [.. dish.Answers, .. answers], Swaps = [.. dish.Swaps, .. swaps] };
         }
 
-        CookedAnswer Store(string personId, RecipeExtras extras, bool notTolerated, bool notLiked, DateOnly day)
+        CookedAnswer StoreAnswer(string personId, RecipeExtras extras, bool notTolerated, bool notLiked, DateOnly day)
         {
             bool? tolerated = Answered(extras, at).Any(t => t.PersonId == personId) ? null : !notTolerated;
             // A tap that waited offline can arrive after the complaints it did not know about.
@@ -213,9 +262,7 @@ public static class CookFinish
         {
             // An answer somebody changed since is theirs and stays.
             var now = household.Extras.Get(dish.RecipeId);
-            if (answer.Tolerated is { } tolerated
-                && now.Tried?.FirstOrDefault(t => t.PersonId == answer.PersonId) is { } tried
-                && tried.Note == answer.Replaced?.Note && tried.Tolerated == tolerated && tried.Early == tolerated)
+            if (StillTried(answer, now))
             {
                 if (answer.Replaced is { } before)
                 {
@@ -227,7 +274,7 @@ public static class CookFinish
                 }
             }
 
-            if (answer.Stars is { } stars && now.Ratings?.FirstOrDefault(r => r.PersonId == answer.PersonId) is { } rating && rating.Stars == stars)
+            if (StillRated(answer, now) is { } rating)
             {
                 _ = household.Extras.SetRating(dish.RecipeId, answer.PersonId, null, rating.On);
             }
@@ -238,6 +285,14 @@ public static class CookFinish
             household.SubstituteExperience.Remove(swap);
         }
     }
+
+    private static bool StillTried(CookedAnswer answer, RecipeExtras extras) =>
+        answer.Tolerated is { } tolerated
+        && extras.Tried?.FirstOrDefault(t => t.PersonId == answer.PersonId) is { } tried
+        && tried.Note == answer.Replaced?.Note && tried.Tolerated == tolerated && tried.Early == tolerated;
+
+    private static RatingEntry? StillRated(CookedAnswer answer, RecipeExtras extras) =>
+        answer.Stars is { } stars && extras.Ratings?.FirstOrDefault(r => r.PersonId == answer.PersonId) is { } rating && rating.Stars == stars ? rating : null;
 
     /// <summary>
     /// The answers that count for a cooking at this moment. "All good" said after an earlier one is

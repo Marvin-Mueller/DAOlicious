@@ -47,7 +47,7 @@ test('Recipe: the action dock replaces the tab bar and plans, shops and cooks', 
 
   // Back to the list: the full tab bar is back, the pill is gone.
   await page.locator('a.back-link').click();
-  await expect(page).toHaveURL(/\/$/);
+  await expect(page).toHaveURL(/\/recipes$/);
   await expect(page.locator('nav.tabbar')).toBeVisible();
   await expect(page.locator('.section-dock')).toHaveCount(0);
 });

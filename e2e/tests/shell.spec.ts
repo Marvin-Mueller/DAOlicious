@@ -123,7 +123,7 @@ test('Help is a sub-page: back to the page of the "?", no tab bar, logo and vers
 });
 
 test('Settings are a sub-page: back to where they were opened, also after a person page', async ({ page, isMobile }) => {
-  await page.goto('/?sort=zeit');
+  await page.goto('/recipes?sort=zeit');
   await page.locator('.topbar__me').click();
   await expect(page).toHaveURL(/\/profile$/);
   await expectSubPageBar(page, isMobile);
@@ -141,11 +141,11 @@ test('Settings are a sub-page: back to where they were opened, also after a pers
   await page.locator('.back-link').click();
   await expect(page).toHaveURL(/\/profile$/);
   await page.locator('.back-link').click();
-  await expect(page).toHaveURL(/\/\?sort=zeit$/);
+  await expect(page).toHaveURL(/\/recipes\?sort=zeit$/);
   await expect(page.locator('nav.tabbar')).toBeVisible();
 });
 
-test('Settings opened by their address lead back to the recipes', async ({ page }) => {
+test('Settings opened by their address lead back to the start page', async ({ page }) => {
   await page.goto('/profile');
   await page.locator('.back-link').click();
   await expect(page.locator('.nav-item[href="/"]')).toHaveAttribute('aria-current', 'page');
@@ -159,8 +159,8 @@ test('Settings lead back to the page of the latest way in, whichever link it was
 
   // Another way in, from another page straight to a person, as a recipe's link to what they do not
   // tolerate. "+ Person" under "Heute für" has its own way back, so here it is a plain link.
-  await page.locator('.nav-item[href="/"]').click();
-  await expect(page.locator('.nav-item[href="/"]')).toHaveAttribute('aria-current', 'page');
+  await page.locator('.nav-item[href="/recipes"]').click();
+  await expect(page.locator('.nav-item[href="/recipes"]')).toHaveAttribute('aria-current', 'page');
   await page.locator('a.person-pick--add').first().evaluate((link: HTMLAnchorElement) => {
     link.href = '/profile/person/new';
     link.click();
@@ -169,7 +169,7 @@ test('Settings lead back to the page of the latest way in, whichever link it was
   await page.reload();
   await page.locator('.back-link').click();
   await expect(page).toHaveURL(/\/profile$/);
-  await expect(page.locator('[data-settings-back]')).toHaveAttribute('href', '/');
+  await expect(page.locator('[data-settings-back]')).toHaveAttribute('href', '/recipes');
 
   // By address: what an earlier visit stored no longer counts.
   await page.goto('/week');
@@ -217,7 +217,9 @@ test('Sub-pages on the phone: the nav bar holds back and the title, no "?" or pr
 
 test('Tabs keep their place: back on a tab, its page is where it was left', async ({ page, isMobile }) => {
   test.skip(!isMobile, 'the tab bar is the phone nav');
-  await page.goto('/');
+  // The demo household has few recipes: a low window, so the list is long enough to scroll.
+  await page.setViewportSize({ width: 412, height: 480 });
+  await page.goto('/recipes');
   await page.mouse.wheel(0, 600);
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(300);
   const bar = page.locator('nav.tabbar');
@@ -232,14 +234,16 @@ test('Tabs keep their place: back on a tab, its page is where it was left', asyn
   await expect(page).toHaveURL(/\/week$/);
   await expect(bar.getByRole('link', { name: 'Woche' })).toHaveAttribute('aria-current', 'page');
   await bar.getByRole('link', { name: 'Rezepte' }).dispatchEvent('click');
-  await expect(page).toHaveURL(/\/$/);
+  await expect(page).toHaveURL(/\/recipes$/);
   // Other specs add people meanwhile, which can make the list shorter than when it was left.
   await expect.poll(() => page.evaluate(spot => window.scrollY - Math.min(spot, document.documentElement.scrollHeight - window.innerHeight), left)).toBeGreaterThan(-40);
 });
 
 test('On a filtered list the tab goes back to its plain start', async ({ page, isMobile }) => {
   test.skip(!isMobile, 'the tab bar is the phone nav');
-  await page.goto('/?show=all');
+  // The demo household has few recipes: a low window, so the list is long enough to scroll.
+  await page.setViewportSize({ width: 412, height: 480 });
+  await page.goto('/recipes?show=all');
   await page.mouse.wheel(0, 600);
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(300);
   const bar = page.locator('nav.tabbar');
@@ -248,6 +252,6 @@ test('On a filtered list the tab goes back to its plain start', async ({ page, i
     await expect(page.locator('html')).not.toHaveAttribute('data-tabbar');
   }
   await bar.getByRole('link', { name: 'Rezepte' }).dispatchEvent('click');
-  await expect(page).toHaveURL(/\/$/);
+  await expect(page).toHaveURL(/\/recipes$/);
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
 });

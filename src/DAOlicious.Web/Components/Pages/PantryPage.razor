@@ -1,12 +1,14 @@
 @page "/shopping/pantry"
 @using System.Globalization
 @using DAOlicious.Data
+@using DAOlicious.Web.History
 @using DAOlicious.Web.Planning
 @inject PantryStore Store
 @inject StapleStore Staples
 @inject ShoppingListStore List
 @inject AudienceResolver Audiences
 @inject IStorageRules StorageRules
+@inject HistoryUndo History
 
 <PageTitle>@T["Page.Title", T["Pantry.Title"]]</PageTitle>
 
@@ -22,7 +24,6 @@
     }
 </header>
 <ShopViewSwitch AtHome="true" />
-<PantryCookedLines />
 
 <form method="post" data-enhance action="@PantryEndpoints.AddPath" class="shop-add" data-tour="pantry-add">
     <AntiforgeryToken />
@@ -31,6 +32,11 @@
            placeholder="@T["Pantry.AddPlaceholder"]" autocomplete="off" required />
     <ShopAddDepartment />
     <button type="submit" class="btn btn--secondary shop-add__btn" aria-label="@T["Pantry.Add"]"><Icon Name="plus" /></button>
+    @* A wrong amount is noticed here, so the undo of what changed it is one tap away. *@
+    @if (History.Last() is not null)
+    {
+        <a class="icon-btn shop-add__history" href="@HistoryEndpoints.FromPantryPath" aria-label="@T["History.Title"]" title="@T["History.Title"]" data-history-link><Icon Name="history" /></a>
+    }
 </form>
 
 @if (_items.Count == 0 && _absent.Count == 0)

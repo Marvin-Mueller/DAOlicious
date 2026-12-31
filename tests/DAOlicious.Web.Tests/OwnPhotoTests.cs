@@ -80,7 +80,7 @@ public sealed class OwnPhotoEndpointTests : IDisposable
         var extras = _host.Extras.Get("gratin");
         var name = Assert.Single(extras.Photos ?? []);
         Assert.Equal(name, extras.Cover);
-        Assert.Contains($"/recipes/photo/{name}", await _host.Client.GetStringAsync(new Uri("/", UriKind.Relative)), StringComparison.Ordinal);
+        Assert.Contains($"/recipes/photo/{name}", await _host.Client.GetStringAsync(new Uri("/recipes", UriKind.Relative)), StringComparison.Ordinal);
     }
 
     [Fact]

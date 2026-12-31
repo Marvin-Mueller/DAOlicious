@@ -1,3 +1,4 @@
+using DAOlicious.Web.History;
 using DAOlicious.Web.Diary;
 using DAOlicious.Web.EatingOut;
 using DAOlicious.Web.Guests;
@@ -76,6 +77,7 @@ public sealed class HouseholdStores
             Habits = Habits,
             RunningLow = () => Habits.Due(Pantry!.All(), Staples!.All()),
             Offered = keys => Habits.Offered(keys, Pantry!.All()),
+            Noting = write => this.Record(HistorySource.Restock, clock.GetUtcNow(), write, only: "list"),
             Logger = logger,
         };
         Aisles = new ShoppingAisleMemory(folder);
@@ -107,8 +109,16 @@ public sealed class HouseholdStores
         SubstitutePicks = new SubstitutePickStore(folder.PathOf(SubstitutePickStore.FileName), gate, stamp);
         Reminders = new Reminders.ReminderStore(folder);
         CookTogether = new CookTogetherStore(folder);
+        History = new HistoryStore(folder);
         Cooked = new CookedStore(folder);
     }
+
+    /// <summary>What the app added or took out lately, to undo it (docs/features/history.md).</summary>
+    public HistoryStore History { get; }
+
+    /// <summary>The stores whose rows <see cref="HouseholdRecording"/> compares; a new one only has to be added here.</summary>
+    internal IReadOnlyList<IHistoryRows> HistoryRows =>
+        [ShoppingList.HistoryRows, Pantry.HistoryRows, Prices.HistoryRows, Products.HistoryRows, Bought.HistoryRows, ReceiptAliases.HistoryRows];
 
     /// <summary>Folder name of the import drafts inside a household's folder.</summary>
     public const string DraftsFolderName = "import-drafts";

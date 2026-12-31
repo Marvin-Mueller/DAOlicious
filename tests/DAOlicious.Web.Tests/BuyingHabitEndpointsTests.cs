@@ -1,5 +1,6 @@
 using System.Globalization;
 using DAOlicious.Data;
+using DAOlicious.Web.History;
 using DAOlicious.Web.Shopping;
 using DAOlicious.Web.Shopping.Receipts;
 
@@ -26,6 +27,80 @@ public sealed partial class ShoppingEndpointsTests
         var habit = Assert.Single(_habits.All());
         Assert.Equal(ShoppingList.KeyOf("Hafermilch"), habit.Key);
         Assert.Equal(new Purchase(day, Own: true), Assert.Single(habit.Bought));
+
+        _ = await UndoAsync(Newest.Id);
+        Assert.Empty(Assert.Single(_habits.All()).Bought);
+        _ = await UndoAsync(Newest.Id, HistoryEndpoints.RedoPath);
+        Assert.Equal(new Purchase(day, Own: true), Assert.Single(Assert.Single(_habits.All()).Bought));
+    }
+
+    [Fact]
+    public async Task ReceiptUndone_IsNoPurchaseToLearnTheProductFrom()
+    {
+        await SaveAsync(9);
+        await SaveAsync(6);
+        Assert.True(ShoppingProductStore.For(Home.Products.All(), "Milch")?.Learned);
+
+        _ = await UndoAsync(Newest.Id);
+        Assert.Empty(Home.Products.All());
+
+        // The first receipt still counts, the one taken back does not.
+        await SaveAsync(3);
+        Assert.True(ShoppingProductStore.For(Home.Products.All(), "Milch")?.Learned);
+        _ = await UndoAsync(Newest.Id);
+        _ = await UndoAsync(Home.History.Recent(DateTimeOffset.UtcNow).Single(e => !e.IsUndone).Id);
+        await SaveAsync(2);
+        Assert.Empty(Home.Products.All());
+
+        async Task SaveAsync(int daysAgo)
+        {
+            _ = await PostAsync(ShoppingEndpoints.PagePath, ShoppingPriceEndpoints.Path, new()
+            {
+                [ReceiptCheck.Marker] = "1",
+                ["date"] = DateOnly.FromDateTime(DateTime.UtcNow).AddDays(-daysAgo).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
+                ["name"] = "Milch",
+                ["price"] = "1.65",
+                ["line"] = "Vollmilch UHT 1l",
+            });
+        }
+    }
+
+    [Fact]
+    public async Task ReceiptUndone_AfterTheItemWasBoughtAgain_TakesOnlyItsOwnDay()
+    {
+        _ = _list.AddOwn("Hafermilch");
+        var today = DateOnly.FromDateTime(DateTime.UtcNow);
+        _ = await PostAsync(ShoppingEndpoints.PagePath, ShoppingPriceEndpoints.Path, new()
+        {
+            [ReceiptCheck.Marker] = "",
+            ["name"] = "Hafermilch",
+            ["price"] = "2.40",
+            ["date"] = today.AddDays(-5).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
+        });
+        var receipt = Newest.Id;
+        _ = await PostAsync(ShoppingEndpoints.PagePath, "/shopping/tick", new() { ["key"] = ShoppingList.KeyOf("Hafermilch") });
+        Assert.Equal(2, Assert.Single(_habits.All()).Bought.Count);
+
+        _ = await UndoAsync(receipt);
+
+        Assert.Equal(today, Assert.Single(Assert.Single(_habits.All()).Bought).Day);
+    }
+
+    [Fact]
+    public async Task LineThatCameByItself_UndoneInTheHistory_StaysAway_UntilPutBack()
+    {
+        var today = DateOnly.FromDateTime(DateTime.UtcNow);
+        var key = ShoppingList.KeyOf("Hafermilch");
+        _ = Home.Habits.Buy(Enumerable.Range(1, 4).Select(week => new BoughtItem(key, "Hafermilch", "dairy", Own: true, today.AddDays(-7 * (5 - week)))));
+        _ = Assert.Single(Home.ShoppingList.GetAll());
+
+        _ = await UndoAsync(Newest.Id);
+        Assert.Empty(Home.ShoppingList.GetAll());
+        Assert.Equal(1, Assert.Single(Home.Habits.All()).Declined);
+
+        _ = await UndoAsync(Newest.Id, HistoryEndpoints.RedoPath);
+        _ = Assert.Single(Home.ShoppingList.GetAll());
+        Assert.Equal(0, Assert.Single(Home.Habits.All()).Declined);
     }
 
     [Theory]
