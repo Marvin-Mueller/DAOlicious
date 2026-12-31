@@ -52,7 +52,7 @@ public static class CookbookEndpoints
             {
                 Title = Changed(form, "title") ? Cookbook.Clean(form["title"], Cookbook.MaxTitle) : b.Title,
                 Dedication = Changed(form, "dedication") ? Cookbook.Clean(form["dedication"], Cookbook.MaxDedication) : b.Dedication,
-                Design = !Changed(form, "design") ? b.Design : MenuDesign.IsKey(form["design"]) ? form["design"].ToString() : null,
+                Design = Changed(form, "design") ? Look(form) : b.Design,
                 Gift = Changed(form, "purpose") ? form["purpose"] == Gift : b.Gift,
                 // The choice of a cover photo only shows where the look has room for one.
                 Cover = form.ContainsKey("cover") && Changed(form, "cover") ? Cookbook.Clean(form["cover"], int.MaxValue) : b.Cover,
@@ -123,6 +123,8 @@ public static class CookbookEndpoints
 
         return app;
     }
+
+    private static string? Look(IFormCollection form) => MenuDesign.IsKey(form["design"]) ? form["design"].ToString() : null;
 
     /// <summary>Whether a person changed the field; a form that does not say what it showed counts as changed.</summary>
     private static bool Changed(IFormCollection form, string field) =>

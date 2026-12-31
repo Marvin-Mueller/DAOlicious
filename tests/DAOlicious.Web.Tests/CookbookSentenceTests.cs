@@ -127,8 +127,7 @@ public sealed partial class CookbookSentenceTests : IDisposable
         return
         [
             .. InputTag().Matches(form).Select(m => m.Value)
-                .Where(tag => !tag.Contains("__RequestVerificationToken", StringComparison.Ordinal))
-                .Where(tag => !CheckTag().IsMatch(tag) || CheckedTag().IsMatch(tag))
+                .Where(tag => !tag.Contains("__RequestVerificationToken", StringComparison.Ordinal) && (!CheckTag().IsMatch(tag) || CheckedTag().IsMatch(tag)))
                 .Select(tag => KeyValuePair.Create(NameOf().Match(tag).Groups[1].Value, ValueOf().Match(tag).Groups[1].Value)),
         ];
     }

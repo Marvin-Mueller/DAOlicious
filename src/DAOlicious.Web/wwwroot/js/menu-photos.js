@@ -96,7 +96,7 @@
     const update = async img => {
         let photo = originals.get(img);
         // Anything but our own picture is an address from the server: another photo may have been chosen.
-        const sent = () => (img.src === shown.get(img) ? null : img.src);
+        const sent = () => (img.src.startsWith('blob:') ? null : img.src);
         if (!photo || (sent() && sent() !== photo.src)) {
             photo = new Image();
             photo.src = img.src;

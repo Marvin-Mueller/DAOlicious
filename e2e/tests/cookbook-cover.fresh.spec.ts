@@ -1,3 +1,4 @@
+import type { Page } from '@playwright/test';
 import { test, expect, expectNoHorizontalScroll, afterInstant, afterPost } from './fixtures';
 
 // The cover of the printed cookbook (docs/features/printed-cookbook.md): a gift leaves out the photo of
@@ -5,6 +6,18 @@ import { test, expect, expectNoHorizontalScroll, afterInstant, afterPost } from 
 // Fresh household, because its demo recipes have photos.
 const heart = 'form[action="/recipes/favorite"] button';
 const favourites = ['yellow-pasta-cremefraiche', 'yellow-kartoffelstock', 'green-haehnchen-reis'];
+
+/** What the photos of the cover show right now, as tiny pictures; empty while one is still being drawn. */
+const covers = (page: Page): Promise<string[]> => page.locator('.menu-cover .menu-paper__photo img').evaluateAll(async all => {
+  await Promise.all((window as unknown as { dao: { menuPhotos: () => Promise<void>[] } }).dao.menuPhotos());
+  return (all as HTMLImageElement[]).map(img => {
+    if (!img.complete || !img.src.startsWith('blob:')) return '';
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = 6;
+    canvas.getContext('2d')!.drawImage(img, 0, 0, 6, 6);
+    return canvas.toDataURL();
+  });
+});
 
 test('A chosen cover comes back after a look at the gift', { tag: '@ingest' }, async ({ page }) => {
   test.setTimeout(90_000);
@@ -26,6 +39,15 @@ test('A chosen cover comes back after a look at the gift', { tag: '@ingest' }, a
   const chosen = cover.locator('option:checked');
   await afterPost(page, async () => { await cover.selectOption({ label: 'Pasta mit Zucchini und Crème fraîche' }); });
   await expect(chosen).toHaveText('Pasta mit Zucchini und Crème fraîche');
+
+  // Every sheet follows each further choice, the large one and the small ones among the looks.
+  const pasta = await covers(page);
+  expect(pasta.length).toBeGreaterThan(1);
+  const other = await cover.locator('option:not(:checked)[value]:not([value=""])').first().getAttribute('value');
+  await afterPost(page, async () => { await cover.selectOption(other); });
+  await expect.poll(async () => (await covers(page)).filter(p => p === '' || pasta.includes(p))).toEqual([]);
+  await afterPost(page, async () => { await cover.selectOption({ label: 'Pasta mit Zucchini und Crème fraîche' }); });
+  await expect.poll(() => covers(page)).toEqual(pasta);
 
   await afterPost(page, () => page.getByText('Zum Verschenken', { exact: true }).click());
   await expect(cover.locator('option')).toHaveCount(2);
