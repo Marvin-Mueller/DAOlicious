@@ -212,6 +212,11 @@ public sealed class ShoppingPriceStore(string filePath, Lock? gate = null, House
         return count;
     }
 
+    /// <summary>The rows for the history.</summary>
+    internal History.IHistoryRows HistoryRows => new History.HistoryRows<PaidPrice>(
+        "prices", _gate, Load, p => p.Item + "\t" + (p.Market ?? "").Trim().ToUpperInvariant(),
+        rows => _file.Save([.. rows.OrderByDescending(p => p.At).ThenBy(p => p.Item, StringComparer.Ordinal)]));
+
     private static DateOnly Day(DateTimeOffset at) => DateOnly.FromDateTime(at.UtcDateTime);
 
     private List<PaidPrice> Load() =>
