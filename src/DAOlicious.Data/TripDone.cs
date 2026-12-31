@@ -24,7 +24,7 @@ public static class TripDone
         IReadOnlyList<ShoppingEntry> entries, DateTimeOffset now, DateOnly today, DateTimeOffset? settled = null)
     {
         ArgumentNullException.ThrowIfNull(entries);
-        List<ShoppingEntry> ticked = [.. entries.Where(e => e.Done && e.DoneAt is { } at && (settled is null || at > settled))];
+        var ticked = Waiting(entries, settled);
         if (ticked.Count == 0)
         {
             return [];
@@ -33,4 +33,10 @@ public static class TripDone
         var open = entries.Any(e => !e.Done && !(e.FreshOn > today));
         return now - ticked.Max(e => e.DoneAt!.Value) >= (open ? SomeOpen : AllBought) ? ticked : [];
     }
+
+    /// <summary>The ticked entries that go home by themselves once the trip is over.</summary>
+    /// <param name="entries">The list's entries to buy.</param>
+    /// <param name="settled">When putting away was last undone; null = never.</param>
+    public static IReadOnlyList<ShoppingEntry> Waiting(IReadOnlyList<ShoppingEntry> entries, DateTimeOffset? settled) =>
+        [.. entries.Where(e => e.Done && e.DoneAt is { } at && (settled is null || at > settled))];
 }

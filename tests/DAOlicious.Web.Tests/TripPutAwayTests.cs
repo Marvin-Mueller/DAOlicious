@@ -30,6 +30,7 @@ public sealed partial class ShoppingEndpointsTests
         Assert.True(Home.Pantry.Add("Salz", ShoppingDepartments.Other, TripDay));
         Buy("Milch", "Brot");
         Assert.Null(TripPutAway.Run(Home, DateTimeOffset.UtcNow, TripDay));
+        Assert.True(TripPutAway.GoesByItself(Home, DateTimeOffset.UtcNow));
 
         var entry = Assert.IsType<HistoryEntry>(AfterTheTrip());
 
@@ -43,6 +44,7 @@ public sealed partial class ShoppingEndpointsTests
         Assert.Equal(2, _list.GetAll().Count(e => e.Done));
         _ = Assert.Single(Home.Pantry.All());
         Assert.Null(AfterTheTrip());
+        Assert.False(TripPutAway.GoesByItself(Home, DateTimeOffset.UtcNow));
     }
 
     [Fact]

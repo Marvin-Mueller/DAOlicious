@@ -42,6 +42,14 @@ public static class TripPutAway
         }
     }
 
+    /// <summary>True while every ticked line still goes home by itself; after an undo they wait for a tap.</summary>
+    public static bool GoesByItself(HouseholdStores household, DateTimeOffset now)
+    {
+        ArgumentNullException.ThrowIfNull(household);
+        var entries = household.ShoppingList.Stored();
+        return household.Pantry.All().Count > 0 && TripDone.Waiting(entries, Undone(household, now)).Count == entries.Count(e => e.Done);
+    }
+
     /// <summary>What an entry took off the list to have it at home; what a recipe leaves out was never bought.</summary>
     internal static IEnumerable<ShoppingEntry> Lines(HistoryEntry entry) => ShoppingList.Bought(ShoppingListStore.TakenBy(entry));
 
