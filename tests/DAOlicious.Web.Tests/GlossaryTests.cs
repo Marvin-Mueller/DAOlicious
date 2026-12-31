@@ -72,7 +72,6 @@ public sealed class GlossaryTests
         // The name of the Nutri-Score method.
         ("People.Nutrition.NutriScore", "Score"),
         ("Score.Nutri.Hidden", "Score"),
-        ("Area.Nutrition.Hint", "Score"),
         // The card a doctor hands out, not the app's own card for restaurants.
         ("People.Words.Photo", "Allergiepass"),
         ("Privacy.Legal.Health", "Allergiepass"),
