@@ -33,6 +33,14 @@
     <EmbeddedResource Include="..\..\changelog.d\released.txt" Condition="Exists('..\..\changelog.d\released.txt')" LogicalName="DAOlicious.Web.News.released.txt" WithCulture="false" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- Sources of the two bundles (ADR 0023): the app reads them from wwwroot, no browser asks for
+         one by name. As static assets each would get its own routes and hold memory for them (ADR 0003). -->
+    <BundledSource Include="wwwroot\css\*.css;wwwroot\css\base\*.css;wwwroot\js\*.js" />
+    <Content Remove="@(BundledSource)" />
+    <None Include="@(BundledSource)" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+
   <PropertyGroup>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
