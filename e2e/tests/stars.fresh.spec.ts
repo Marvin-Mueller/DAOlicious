@@ -49,7 +49,7 @@ test('Recipe: stars per person on the recipe page, in the cooking mode and as a 
     await last.getByText('Nicht ganz').click();
     await last.getByRole('group', { name: 'Hat nicht geschmeckt' }).locator('.chip', { hasText: name }).click();
     await expectNoHorizontalScroll(page);
-    await last.getByRole('button', { name: 'Fertig' }).click();
+    await last.getByRole('button', { name: 'Fertig', exact: true }).click();
     await expect(page).toHaveURL(/\?cooked=/);
     const cooked = page.url();
     await page.locator('#vertragen .fold__summary').click();

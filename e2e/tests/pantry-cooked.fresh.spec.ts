@@ -20,7 +20,7 @@ test('After cooking: what was used leaves "At home", and "Rückgängig" puts it 
   await expect(step.getByText('Jetzt leer?')).toBeVisible();
   await step.locator('.chip', { hasText: 'Basmatireis' }).click();
   await expectNoHorizontalScroll(page);
-  await step.getByRole('button', { name: 'Fertig' }).click();
+  await step.getByRole('button', { name: 'Fertig', exact: true }).click();
 
   await expect(page).toHaveURL(/\/recipe\/green-haehnchen-reis\?cooked=/);
   await expect(page.locator('[data-cooked]')).toContainText('Zu Hause abgezogen: Basmatireis');
@@ -28,9 +28,12 @@ test('After cooking: what was used leaves "At home", and "Rückgängig" puts it 
 
   await page.goto('/shopping/pantry');
   await expect(row).toHaveCount(0);
-  const line = page.locator('[data-pantry-cooked]');
-  await expect(line).toContainText('Basmatireis');
-  await afterPost(page, () => line.getByRole('button').click());
+  await page.locator('[data-history-link]').click();
+  await expect(page).toHaveURL(/\/history\?from=pantry$/);
+  const entry = page.locator('[data-history="Cooked"]').first();
+  await afterPost(page, () => entry.getByRole('button', { name: 'Rückgängig' }).click());
+  await expect(entry).toHaveClass(/history__row--undone/);
+  await page.locator('.back-link').click();
+  await expect(page).toHaveURL(/\/shopping\/pantry$/);
   await expect(row).toBeVisible();
-  await expect(line).toHaveCount(0);
 });
