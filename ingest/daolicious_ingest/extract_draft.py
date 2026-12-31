@@ -49,6 +49,7 @@ from typing import Any
 
 from daolicious_ingest import bring_back, dish_draft, draft_trust, draft_units, generate_draft
 from daolicious_ingest.draft_error import DraftError
+from daolicious_ingest.kind_readers import reader_of
 from daolicious_ingest.llm_fixture import FixtureClient
 from daolicious_ingest.llm_role import DEFAULT_MODEL
 from daolicious_ingest.llm_translate import GERMAN_METRIC_RULES, SOURCE_LANGUAGE, language_code
@@ -406,36 +407,8 @@ def main(argv: list[str] | None = None) -> int:
     model = os.environ.get("DAOLICIOUS_LLM_MODEL", "").strip() or DEFAULT_MODEL
     folder = Path(args.dir)
     try:
-        kind = _read(folder / "kind.txt")
-        if kind == "receipt":
-            # Imported here: receipt_extract imports this module (no cycle at load time).
-            from daolicious_ingest.receipt_extract import extract_receipt  # noqa: PLC0415
-
-            extract_receipt(folder, client=default_client(), model=model)
-        elif kind == "label":
-            from daolicious_ingest.label_extract import extract_label  # noqa: PLC0415 -- as above
-
-            extract_label(folder, client=default_client(), model=model)
-        elif kind == "plate":
-            from daolicious_ingest.plate_photo import match_plate  # noqa: PLC0415 -- as above
-
-            match_plate(folder, client=default_client(), model=model)
-        elif kind == "design":
-            from daolicious_ingest.menu_design import design_menu  # noqa: PLC0415 -- as above
-
-            design_menu(folder, client=default_client())
-        elif kind == "list":
-            from daolicious_ingest.shopping_list_extract import (  # noqa: PLC0415 -- as above
-                extract_list,
-            )
-
-            extract_list(folder, client=default_client(), model=model)
-        elif kind == "scan":
-            from daolicious_ingest.recognise import recognise  # noqa: PLC0415 -- as above
-
-            recognise(folder, client=default_client())
-        else:
-            extract(folder, client=default_client(), model=model)
+        read = reader_of(_read(folder / "kind.txt")) or extract
+        read(folder, client=default_client(), model=model)
     except DraftError as exc:
         _log.error("%s", exc)
         print(f"Error-Code: {exc.code}", flush=True)
