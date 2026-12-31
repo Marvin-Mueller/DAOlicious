@@ -82,15 +82,23 @@ playbook it needs:
 - `scripts/guardrails.sh` runs in every CI as job **Guardrails**: Fly cost cap (one
   machine `shared-cpu-1x`/512 MB, `min_machines_running = 0`, `--ha=false`), no recipe
   DB, images or PDFs in the repo. Auto PRs must also not change `fly.toml`, `deploy.yml`,
-  `ci.yml`, `scripts/ci-scope.sh`, `scripts/guardrails.sh`, the setup hook (`.claude/settings.json`,
+  the other workflows, `scripts/ci-scope.sh`, `scripts/guardrails.sh`, the setup hook (`.claude/settings.json`,
   `scripts/setup-cloud.sh`), the architecture tests (`tests/DAOlicious.Architecture.Tests/`)
   and the playbooks in `docs/automation/` (all `.md` files except `ideas.md` and
   `prod-access.md`) plus `scripts/run-budget.sh`, `scripts/auto-triage.py`, the
   scripts of the deploy (`scripts/newer-deploy.sh`, `scripts/memory-check.py`) and those of
   the backup and the watch (`scripts/backup.sh` with `deploy/restore-data.sh`, `scripts/watch-live.py`).
   Moving such a file away counts as changing it. For auto PRs, CI runs `scripts/guardrails.sh`
-  as it is on `master`, but `ci.yml` itself comes from the pull request: the reviewer has to
-  catch a change to it.
+  as it is on `master`, but the workflows themselves come from the pull request: the reviewer has to
+  catch a change to them.
+- **CI in two parts** ([ADR 0101](../adr/0101-full-tests-after-the-approval.md)): every push runs
+  the short checks (guardrails, build, unit tests, web tests that only read source files, ingest,
+  extension); all web tests, browser tests and the Docker image run once, for the head a review has
+  approved. Until then the required checks ".NET" and "Build Docker image" are missing and GitHub
+  refuses the merge. Turning on auto-merge starts that run, so an approved PR is always merged
+  through auto-merge, by hand as well ("Enable auto-merge" on the PR page). To start it again for
+  the same head or after a push, turn auto-merge off and on. "Green CI" for a merge always means
+  both parts.
 - Questions to the maintainer only for new accounts, cost, secrets/keys, irreversible data
   changes or a product choice only the maintainer can make (label `auto:needs-human`).
 - **No round limit:** a PR gets correction rounds, without asking, until the review passes.

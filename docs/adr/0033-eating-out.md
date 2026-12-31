@@ -103,6 +103,8 @@ card (it hung off the "Today for" sheet and the person page). `/eating-out` is n
 tab (`nav-eating-out`, between Shopping and Diary); the "Today for" sheet and the person
 page keep their links. This replaces the rejected "sixth tab" alternative above: there is
 no sixth tab, the slot came from settings.
+(2026-12-25: a row on the start page replaces the tab, and it opens on the allergy card; see
+[the plan](../plans/simpler-structure.md).)
 The tab opens on the menu (`/eating-out/menu`), which also comes first in the segmented
 control: at the table the menu is read before the card is shown to order (the maintainer,
 2026-12-08). The service worker keeps and pins that page too, so the tab opens without

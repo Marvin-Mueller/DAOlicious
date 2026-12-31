@@ -23,14 +23,14 @@ async function openSheet(page, id) {
 async function openMissedDish(page) {
   const title = 'Moussaka mit Karotte';
   const recipe = page.locator('a.row[href^="/recipe/"]', { hasText: title }).first();
-  await page.goto(`${base}/?showRed=true&q=Moussaka`);
+  await page.goto(`${base}/recipes?showRed=true&q=Moussaka`);
   if (!await recipe.count()) {
     await page.locator('form[data-comeback-offer] button[type=submit]').click();
     await page.waitForURL(/\/import\/draft\//, { timeout: 30000 });
     await page.fill('input[name="Form.Title"]', title);
     await page.locator('button[name="Form.Action"][value="save"]').click();
     await page.waitForURL(/\/recipe\//, { timeout: 30000 }); // the page of the import opens it by itself
-    await page.goto(`${base}/?showRed=true&q=Moussaka`);
+    await page.goto(`${base}/recipes?showRed=true&q=Moussaka`);
   }
   const address = await recipe.getAttribute('href');
   await page.goto(`${base}${new URL(address, base).pathname}#versions`);
@@ -40,8 +40,8 @@ async function openMissedDish(page) {
 // [name, start page, locator of the element to click, optional preparation (fill a field,
 // open a sheet or a <details>)]. Hrefs and names stay put longer than visible texts. Paths run in order and share server state. Add new paths here.
 const paths = [
-  ['Filter all', '/', p => p.locator('#filter-sheet label:has(input[name="showRed"][value="true"])'), p => openSheet(p, 'filter-sheet')],
-  ['Open recipe', '/', p => p.locator('a.row[href^="/recipe/"]:visible').first()],
+  ['Filter all', '/recipes', p => p.locator('#filter-sheet label:has(input[name="showRed"][value="true"])'), p => openSheet(p, 'filter-sheet')],
+  ['Open recipe', '/recipes', p => p.locator('a.row[href^="/recipe/"]:visible').first()],
   ['Household button', '/', p => p.locator('a.topbar__me')],
   ['Theme dark', '/profile', p => p.locator('#darstellung a[href*="mode=dunkel"]'), p => openSheet(p, 'darstellung')],
   ['Open person', '/profile', p => p.locator('a.row[href^="/profile/person/"]').first()],

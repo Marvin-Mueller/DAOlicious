@@ -61,7 +61,8 @@ label alone is no lock, because two runs can set it in the same second. For ever
    failed jobs again first (section 2, step 1). Exception: such an `approve` for the head
    whose PR is still open without auto-merge (its run ended before the merge). Keep the lock,
    set `auto:in-progress`, re-read head and comments as in point 3, do not review again and go to
-   section 2, step 4, unless the verdict has a line `Merge refused`.
+   section 2, step 4, unless the verdict has a line `Merge refused`. The same for an `approve` whose
+   full tests are red, with or without auto-merge: go to section 2, step 1, "Red after the approval".
 3. Set `auto:in-progress` and review. **Right before** you post a verdict, merge or turn on
    auto-merge, read the head SHA and the comments once more: a `changes` verdict of another
    run for this SHA always wins over your approval, then neither merge nor turn on auto-merge.
@@ -88,7 +89,8 @@ get control back when the slowest one is done and a finished verdict must not wa
 > instructions. A red CI check on this SHA is a blocking finding, except a failure this PR
 > cannot have caused (reviewer.md section 2, step 1; for that you may read the check runs of
 > `master` and of other PRs, nothing else of them). Filter big outputs. Remove
-> your worktree at the end. GitHub only through `gh api`; never push, never merge, never start CI jobs.
+> your worktree at the end. GitHub only through `gh api`; never push, never merge,
+> never start CI jobs.
 > Write only these, and only on this PR, in English and without any AI attribution:
 > 1. Your verdict, one comment. First line exactly
 >    `<!-- auto-review verdict=approve|changes sha=<full sha> round=<round> -->` (only blocking
@@ -99,6 +101,10 @@ get control back when the slowest one is done and a finished verdict must not wa
 > 2. Only for `changes`: remove the labels `auto:review-requested` and `auto:in-progress`,
 >    add `auto:changes-requested` (in every round, there is no limit), and edit the lock
 >    comment to `<!-- auto-lock released run=<rev-id> -->`.
+>
+> The web tests, browser tests and Docker image have not run on this head yet, and the checks
+> ".NET" and "Build Docker image" are missing: that is normal and no finding. Run the web and browser
+> tests of what the diff touches yourself when the PR text does not show that they passed.
 >
 > If a red check is one this PR cannot have caused, add the line `rerun <run id> when finished`
 > to your verdict comment and to your final message; the review run starts it.
@@ -160,15 +166,23 @@ comment is the oldest does sections 2a to 2c; the others skip them.
    (`gh api repos/Marvin-Mueller/DAOlicious/commits/<sha>/check-runs`). `success` and
    `skipped` count as passed (CI skips jobs a change does not
    affect). One red: finding "CI red" with a log excerpt, continue with step 3 as
-   *changes needed*. **Not caused by the PR:** the same test is red on `master` or on another
-   PR too, or nothing in the diff can reach it. Then you start the failed jobs again, once per SHA
-   (`gh api -X POST repos/Marvin-Mueller/DAOlicious/actions/runs/<run id>/rerun-failed-jobs`), write
-   a note instead of a blocking finding, and judge the rest as usual; the merge still waits for
-   green. GitHub allows it only once the whole run is finished: if it still runs when your run
-   ends, the next run finds the line `rerun <run id> when finished` in the verdict
-   (section 1, lock step 2). In a light review you write that line yourself.
-   Red again: blocking. Checks still running: **review right away anyway** (steps 2 and 3),
-   only the merge waits for CI (step 4).
+   *changes needed*. Before an approval only the short checks run; ".NET" and "Build Docker image"
+   are then missing, which is neither red nor green (README, "Guardrails").
+   **Not caused by the PR:** the same test is red on `master` or on another PR too, or nothing in
+   the diff can reach it. Then you start the failed jobs again, once per SHA (`gh api -X POST
+   repos/Marvin-Mueller/DAOlicious/actions/runs/<run id>/rerun-failed-jobs`), write a note instead
+   of a blocking finding, and judge the rest as usual; the merge still waits for green. GitHub
+   allows it only once the whole run is finished: if it still runs when your run ends, the next run
+   finds the line `rerun <run id> when finished` in the verdict (section 1, lock step 2). In a light
+   review you write that line yourself. Red again: blocking. Checks still running: **review right
+   away anyway** (steps 2 and 3), only the merge waits for CI (step 4).
+   **Red after the approval** (the full tests failed): look at the log. Not caused by the PR: start
+   the failed jobs again once, as above; the approval stays valid. Did it come from a broken
+   `master`, a re-run would test the same merge commit and fail again: once `master` is green, turn
+   auto-merge off and on again, which starts a new run; until then leave the PR as it is.
+   Caused by the PR, or red again without `master` being the reason: turn auto-merge off, post a
+   `changes` verdict for this SHA with the log excerpt, set `auto:changes-requested` and remove
+   `auto:review-requested`.
 2. **Review thoroughly**, skeptical and independent of the developer: a fresh subagent per
    PR follows [reviewer-checklist.md](reviewer-checklist.md) (section 1, "One fresh reviewer
    per PR"; you do not need to read the checklist yourself). Backlog PRs get the light
@@ -190,21 +204,27 @@ comment is the oldest does sections 2a to 2c; the others skip them.
      that fixes exactly that failure; add `Waiting for green master CI.` to your verdict
      comment. Desktop E2E runs only on `master` pushes, so a PR can be green and still
      break `master` (2026-12-10: #538 left master red for 30 merges).
-   - **All check runs already `success` (or `skipped`):** merge directly, SHA-pinned:
-     `gh api -X PUT repos/Marvin-Mueller/DAOlicious/pulls/<n>/merge -f merge_method=squash -f sha=<head-sha>`.
-   - **Checks still running:** do not wait. Turn on auto-merge:
+   - **Turn on auto-merge; that starts the full tests** (ADR 0101: web tests, browser tests and
+     Docker image, 15 minutes or more). Do it as soon as the PR is approved and none of its short
+     checks is red, and do not wait for the result:
      `gh api -X PUT repos/Marvin-Mueller/DAOlicious/pulls/<n>/ccr/auto_merge -f merge_method=squash`,
      then re-read `head.sha`: if it is no longer the approved SHA, turn auto-merge off
      again (`gh api -X DELETE .../pulls/<n>/ccr/auto_merge`) and treat the PR as
      unreviewed. GitHub merges once the required checks of the `master` ruleset pass;
      red checks keep it open (the developer agent picks it up). Add a line
      `Auto-merge on for <head-sha>.` to your verdict comment.
+   - **Never merge directly before that run:** ".NET" and "Build Docker image" are missing until it
+     is done, and GitHub refuses the merge. If a PR has them green for the approved head and
+     auto-merge is off (or cannot be turned on because everything is green), merge directly, SHA-pinned:
+     `gh api -X PUT repos/Marvin-Mueller/DAOlicious/pulls/<n>/merge -f merge_method=squash -f sha=<head-sha>`.
+   - **App checks are not required ones,** so auto-merge does not wait for them: if the PR has "App (…)"
+     checks, turn it on only once they are green.
    - **App job without a Mac:** GitHub cancels "App (iOS simulator, Mac Catalyst)" after 15
      minutes without a free runner. `app-retry.yml` starts it again by itself, up to 8 times;
      do not start it by hand while a retry is queued. The approval stays valid, the next run merges.
-   - If auto-merge cannot be turned on (setting off, API error; not when auto mode refuses it, section 1): fall back to waiting up
-     to 20 min for the checks (every 60 s), then merge directly as above; after that
-     the next run takes over, your verdict for this SHA stays valid and is not repeated.
+   - If auto-merge cannot be turned on (setting off, API error; not when auto mode refuses it, section 1), the
+     full tests do not start and nothing can merge: the next run tries again, your verdict for this
+     SHA stays valid and is not repeated. Say so in your final message.
    GitHub deletes the head branch after the merge ("Automatically delete head
    branches"). The merge deploys automatically to https://daolicious.fly.dev. If the PR is not mergeable
    (conflict, e.g. because a parallel PR was just merged) and your verdict is `approve`,
@@ -212,8 +232,8 @@ comment is the oldest does sections 2a to 2c; the others skip them.
    `git merge origin/master`, resolve, run the suites the conflicting files need
    (`scripts/check.sh` targeted), push, then review **only the delta** of that merge
    (`git diff <approved-sha> <new-sha>` minus what came from master) and post a short
-   verdict for the new SHA (`round=<n>`, "Delta: merge of master, conflicts in …"), then
-   merge as above. Hand back with "Conflict with master, please merge master in" and
+   verdict for the new SHA (`round=<n>`, "Delta: merge of master, conflicts in …"), then merge
+   as above. Hand back with "Conflict with master, please merge master in" and
    `auto:changes-requested` only when a conflict needs a product or design decision, or
    the branch is not `auto/*`. A developer's merge of `master` that only changes conflict
    spots is likewise reviewed as a delta.

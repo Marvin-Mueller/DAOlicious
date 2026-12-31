@@ -194,7 +194,7 @@ test('Stored pages: what changed without a new stamp is corrected as well, once'
 
 test('Stored pages: every stored page looks the same when asked twice, so none refreshes for nothing', async ({ page }) => {
   await start(page, '/week');
-  const paths = ['/', recipe, '/shopping', '/week', '/diary', '/profile', '/help', '/roadmap', '/eating-out/menu'];
+  const paths = ['/', '/recipes', recipe, '/shopping', '/week', '/diary', '/profile', '/help', '/roadmap', '/eating-out/menu'];
   for (const path of paths) await open(page, path); // hints that show only once are gone after this
   for (const path of paths) {
     await open(page, path);
@@ -310,6 +310,17 @@ test('Opening the app: a stored page from yesterday shows at once, then the fres
   await age(same.app, recipe, yesterday(), marked);
   const second = await same.app.context().newPage();
   expect(await (await second.goto(recipe))!.text()).not.toContain('from the store');
+});
+
+test('Opening the app: "Gut" on a start page from yesterday waits for today', async ({ page }) => {
+  await start(page, '/');
+  await page.goto('/shopping');
+  await age(page, '/', yesterday(), marked);
+  const { app, html } = await reopen(page, '/');
+  expect(html).toContain('from the store');
+  expect(html).toMatch(/<button disabled data-day-bound[^>]*>Gut</);
+  await expect(app.locator('h1')).not.toContainText('from the store', { timeout: 10_000 });
+  await expect(app.locator('.diary-today').getByRole('button', { name: 'Gut', exact: true })).toBeEnabled();
 });
 
 for (const [what, headers] of Object.entries({

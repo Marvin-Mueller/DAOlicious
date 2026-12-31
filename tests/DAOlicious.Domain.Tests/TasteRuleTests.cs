@@ -17,6 +17,16 @@ public sealed class TasteRuleTests
     [InlineData("Tees", "tee")]
     [InlineData("Ei", "ei")]
     [InlineData("  KORIANDER ", "koriander")]
+    [InlineData("Tomate", "getrocknete tomaten")] // the ingest keeps the plural next to an adjective
+    [InlineData("Tomate", "kirschtomaten")]
+    [InlineData("Tomate", "tomaten/butter")]    // two foods, one of them is it
+    [InlineData("Tomate", "bio-tomaten")]
+    [InlineData("Zwiebel", "rote zwiebeln")]
+    [InlineData("Kiwi", "reife kiwis")]
+    [InlineData("Apfel", "s\u00E4uerliche \u00E4pfel")]
+    [InlineData("\u00C4pfel", "apfel")]
+    [InlineData("Nuss", "gehackte haseln\u00FCsse")]
+    [InlineData("N\u00FCsse", "haselnuss")]
     public void Matches_WordSingularOrCompoundHead(string dislike, string canonical) =>
         Assert.True(TasteRule.Matches(dislike, canonical));
 
@@ -26,10 +36,27 @@ public sealed class TasteRuleTests
     [InlineData("Eis", "ei")]          // ice cream is no plural of egg
     [InlineData("x", "x")]             // too short to be a word
     [InlineData(null, null)]
-    [InlineData("Reis", "reibekäse")]
     [InlineData("Ei", "eigelb")]
     [InlineData("Tomate", "")]
     [InlineData("", "tomate")]
+    [InlineData("Rind", "zitronenrinde")]      // peel is no plural of beef
+    [InlineData("Rind", "k\u00E4serinden")]
+    [InlineData("Wild", "wilde rauke")]
+    [InlineData("Tomate", "tomatensaft")]
+    [InlineData("Tomate", "tomaten-saft")]
+    [InlineData("Ei", "eis")]
+    [InlineData("Reis", "reibek\u00E4se")]
+    [InlineData("N\u00FCsse", "geriebene muskatnuss")] // no nuts, whatever they are called
+    [InlineData("N\u00FCsse", "butternuss")]
+    [InlineData("N\u00FCsse", "kokosnuss")]
+    [InlineData("N\u00FCsse", "kalbsnuss")]
+    [InlineData("Ente", "kamillentee")]
+    [InlineData("Ente", "fr\u00FCchtentee")]
+    [InlineData("Kohl", "holzkohle")]
+    [InlineData("Wein", "schweins filet")]
+    [InlineData("Frucht", "meeresfr\u00FCchte")]
+    [InlineData("Apfel", "erd\u00E4pfel")]
+    [InlineData("\u00C4pfel", "granatapfel")]
     public void Matches_NotOtherIngredients(string? dislike, string? canonical) =>
         Assert.False(TasteRule.Matches(dislike, canonical));
 
@@ -82,7 +109,6 @@ public sealed class TasteRuleTests
     [InlineData("Tomate", "tomaten-saft")]
     [InlineData("Milch", "milchproteinkonzentrat")]     // only a part of the food
     [InlineData("Nüsse", "nuss-butter")]                // brown butter, written apart
-    [InlineData("Tomate", "tomaten/butter")]            // two foods
     [InlineData("Tomate", "konzentrat")]
     [InlineData("Tomate", "mark")]
     [InlineData("Mandeln", "")]

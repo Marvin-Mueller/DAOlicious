@@ -64,7 +64,7 @@
 
     /// <summary>The recipe search with the check of one food for one person.</summary>
     internal static string Url(string canonicalName, string personId) =>
-        $"/?q={Uri.EscapeDataString(canonicalName)}&{PersonParam}={Uri.EscapeDataString(personId)}";
+        $"/recipes?q={Uri.EscapeDataString(canonicalName)}&{PersonParam}={Uri.EscapeDataString(personId)}";
 
     private IReadOnlyList<PersonProfile> _people = [];
     private IngredientInfo? _ingredient;

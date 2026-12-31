@@ -12,8 +12,9 @@ plain. Mock-up: [`docs/design/mockups/ingredient-icons.js`](../design/mockups/in
   (print hides the column). One exception: the overview of a printed menu
   ([menu-booklet.md](menu-booklet.md)) shows up to seven of its ingredients' icons under the
   title, as an ornament. There they replace a photo, which costs ink and not every recipe has; they
-  mark no line, so none of the reasons against them in lists applies. A second one: the learned taste on
-  the person page ([rating.md](rating.md)), where the picture is the content and grows with the liking. No setting to turn it off: the icons are quiet and carry no
+  mark no line, so none of the reasons against them in lists applies. Two more: the learned taste on
+  the person page ([rating.md](rating.md)), where the picture is the content and grows with the liking, and the history
+  ([history.md](history.md)), which shows up to four as the picture of a row that has no photo. No setting to turn it off: the icons are quiet and carry no
   meaning of their own.
 - A list where no line has an icon gets no column (`.list:has(.amount-line__icon)`); a
   line without an icon in a list with icons keeps an empty slot, so names stay aligned.
