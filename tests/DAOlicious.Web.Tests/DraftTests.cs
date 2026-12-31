@@ -62,7 +62,7 @@ public sealed class DraftStoreTests : IDisposable
         Assert.Equal(["2 EL Zucker?"], draft.Uncertain);
         Assert.Equal("photo", draft.SourceKind);
 
-        Store().SaveCorrections(id, " Apfelkuchen ", ["200 g Mehl", "2 Äpfel"], ["Backen"]);
+        _ = Store().SaveCorrections(id, " Apfelkuchen ", ["200 g Mehl", "2 Äpfel"], ["Backen"]);
         var saved = Store().Read(id)!;
         Assert.Equal("Apfelkuchen", saved.Title);
         Assert.Equal(["200 g Mehl", "2 Äpfel"], saved.Ingredients);
@@ -106,7 +106,7 @@ public sealed class DraftStoreTests : IDisposable
     {
         var id = Store().CreateBlank();
 
-        Store().SaveCorrections(id, "Omas Hafersuppe", ["50 g Haferflocken", "1 l Wasser"], ["Kochen"]);
+        _ = Store().SaveCorrections(id, "Omas Hafersuppe", ["50 g Haferflocken", "1 l Wasser"], ["Kochen"]);
 
         var draft = Store().Read(id)!;
         Assert.True(draft.Blank);
