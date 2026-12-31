@@ -10,7 +10,10 @@ namespace DAOlicious.Web.Recipes;
 /// <summary>Order of the recipe list.</summary>
 public enum RecipeSort
 {
-    /// <summary>Best fit first: search relevance, then <see cref="RecipeListItem.PickOrder"/>, then title.</summary>
+    /// <summary>
+    /// Best fit first: search relevance, then <see cref="RecipeListItem.PickOrder"/>, then what the party
+    /// probably likes (docs/plans/learned-taste.md), then title.
+    /// </summary>
     Fit = 0,
 
     /// <summary>Alphabetical by title.</summary>
@@ -279,12 +282,17 @@ public sealed partial record RecipeListView(
     /// <param name="people">The party, for <see cref="OnlyLiked"/> and <see cref="OnlyTriedByAll"/>; null ignores tastes and keeps nothing under "tolerated by everyone".</param>
     /// <param name="month">Month (1 to 12) for <see cref="OnlyInSeason"/>; null keeps nothing under "in season".</param>
     /// <param name="pantry">The household's pantry for <see cref="FromPantry"/>; null or empty keeps nothing under it.</param>
+    /// <param name="taste">
+    /// What the party likes, for the orders that follow it (<see cref="FollowsTaste"/>): among recipes that
+    /// match the search and suit equally well, liked ones first and disliked ones last. Never across verdicts.
+    /// </param>
     public IReadOnlyList<RecipeListItem> Apply(
         IEnumerable<RecipeListItem> recipes,
         IReadOnlyDictionary<string, RecipeExtras> extras,
         IReadOnlyList<PersonProfile>? people = null,
         int? month = null,
-        IReadOnlyList<PantryItem>? pantry = null)
+        IReadOnlyList<PantryItem>? pantry = null,
+        LearnedTaste? taste = null)
     {
         var hits = Hits(recipes, extras, people, month, pantry);
         var titles = StringComparer.Create(CultureInfo.InvariantCulture, CompareOptions.IgnoreCase);
@@ -296,20 +304,20 @@ public sealed partial record RecipeListView(
                 .ThenBy(x => x.Recipe.TotalTimeMinutes)
                 .ThenBy(x => x.Recipe.PickOrder),
             RecipeSort.Newest => hits.OrderByDescending(x => x.Recipe.AddedAt, StringComparer.Ordinal),
-            // Taste is an explicit choice, never the default order (docs/features/rating.md); then as by fit.
+            // The stars as given, not what was learned from them; then as by fit.
             RecipeSort.Stars => hits.OrderBy(x => Stars(x.Recipe).Group).ThenByDescending(x => Stars(x.Recipe).Lowest)
                 .ThenByDescending(x => Stars(x.Recipe).Mean).ThenByDescending(x => x.Score).ThenBy(x => x.Recipe.PickOrder),
             // In season first, then as by fit; without a month nothing counts as in season.
             RecipeSort.Season => hits.OrderByDescending(x => month is { } m && x.Recipe.Season?.InSeason(m) == true)
-                .ThenByDescending(x => x.Score).ThenBy(x => x.Recipe.PickOrder),
+                .ThenByDescending(x => x.Score).ThenBy(x => x.Recipe.PickOrder).ThenBy(x => Liking(x.Recipe)),
             // Typed words: the recipes that use most of them first, then fewest missing, then the
             // traffic light (docs/features/leftovers.md point 2); Red is already filtered out for the party.
             RecipeSort.Fit or _ when HasHave => hits.OrderByDescending(x => x.Score).ThenByDescending(x => x.Home.Covered.Count)
-                .ThenBy(x => x.Home.Missing.Count).ThenBy(x => x.Recipe.PickOrder),
+                .ThenBy(x => x.Home.Missing.Count).ThenBy(x => x.Recipe.PickOrder).ThenBy(x => Liking(x.Recipe)),
             // The traffic light first as everywhere, then what is missing least (docs/features/pantry.md point 6).
             RecipeSort.Fit or _ when FromPantry => hits.OrderByDescending(x => x.Score).ThenBy(x => x.Recipe.PickOrder)
-                .ThenBy(x => x.Home.Missing.Count).ThenByDescending(x => x.Home.Covered.Count),
-            RecipeSort.Fit or _ => hits.OrderByDescending(x => x.Score).ThenBy(x => x.Recipe.PickOrder),
+                .ThenBy(x => x.Home.Missing.Count).ThenByDescending(x => x.Home.Covered.Count).ThenBy(x => Liking(x.Recipe)),
+            RecipeSort.Fit or _ => hits.OrderByDescending(x => x.Score).ThenBy(x => x.Recipe.PickOrder).ThenBy(x => Liking(x.Recipe)),
         };
 
         return [.. ordered.ThenBy(x => x.Recipe.Title, titles).Select(x => x.Recipe)];
@@ -318,7 +326,15 @@ public sealed partial record RecipeListView(
         {
             return RatingSummary.For(extras.GetValueOrDefault(recipe.Id)?.Ratings, people);
         }
+
+        TasteStep Liking(RecipeListItem recipe)
+        {
+            return taste?.For(TasteDish.Of(recipe, extras.GetValueOrDefault(recipe.Id))) ?? TasteStep.Open;
+        }
     }
+
+    /// <summary>Whether this view's order follows the learned taste, so the caller only learns it then.</summary>
+    public bool FollowsTaste => Sort is RecipeSort.Fit or RecipeSort.Season;
 
     /// <summary>
     /// How many recipes <see cref="Apply"/> would show, without ordering them (the filter sheet's

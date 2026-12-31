@@ -65,11 +65,13 @@ public sealed class ShoppingSync(
             }
         }
 
-        list.SetDone(done, ago);
+        // Moves first: a tick notes the market the line is bought at.
         if (markets is { Count: > 0 })
         {
             _ = list.SetLineMarkets(markets);
         }
+
+        list.SetDone(done, ago);
 
         // Same rule as the online switch: switching on keeps a threshold set at home, so a
         // replayed "on" changes nothing; a later "off" wins.

@@ -18,7 +18,7 @@ public sealed record NewFind(Discovery Find, Verdict Verdict);
 /// party's taste comes before the rest (docs/plans/learned-taste.md).
 /// </summary>
 public sealed partial class NewFinds(
-    IDiscoveries discoveries, IRecipeQuery recipes, HouseholdOnlyPortals householdOnly, ILogger<NewFinds> logger,
+    IDiscoveries discoveries, IRecipeQuery recipes, PrivatePortals privatePortals, ILogger<NewFinds> logger,
     HouseholdTaste? taste = null)
 {
     /// <summary>Rows on the list: a glance, not a second recipe list.</summary>
@@ -58,7 +58,7 @@ public sealed partial class NewFinds(
         }
     }
 
-    private IEnumerable<Discovery> Allowed() => discoveries.All().Where(d => householdOnly.MayShow(d.Portal));
+    private IEnumerable<Discovery> Allowed() => discoveries.All().Where(d => privatePortals.MayShow(d.Portal));
 
     internal static IEnumerable<NewFind> Fitting(IReadOnlyList<Discovery> finds, ActiveAudience audience, LearnedTaste? taste = null)
     {

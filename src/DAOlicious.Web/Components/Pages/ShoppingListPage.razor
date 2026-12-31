@@ -40,6 +40,7 @@
                             <button type="button" class="more-row" popovertarget="share" data-more-then data-tour="shop-share"><Icon Name="share" /><span>@T["Shopping.Share"]</span></button>
                         </li>
                     }
+                    <ShopAbroad Menu />
                     <li><a href="@MarketEndpoints.PagePath" class="more-row" data-more-close><Icon Name="locate" /><span>@T["Markets.Title"]</span></a></li>
                 </ul>
             </MoreSheet>
@@ -62,6 +63,7 @@
         {
             @CountLine()
         }
+        <ShopAbroad />
         @if (_lines.Count > 0)
         {
             <div id="shop-together" class="shop-head__together" data-tour="shop-together">

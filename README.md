@@ -85,7 +85,7 @@ and that is often lacking in histamine intolerance, where the project started.
 - **New finds.** At night the app can look for recipes on portals that do not forbid automated
   reading, and shows up to three that suit everyone (off by default, `Daolicious:Ingest:DiscoverRecipes`).
   A portal whose terms leave only private use open or that has none (Migusto, Swissmilk) is read only when the installation names it
-  (`Daolicious:Ingest:HouseholdOnlyPortals`) and a single household uses the app.
+  (`Daolicious:Ingest:PrivatePortals`), meant for an app that only people you know use.
 - **From the web.** With the same option on, searching a dish by its name also shows up to five recipes
   from Fooby; a tap imports and rates one. The names are stored at night, so typing asks nobody.
 - **Bring back a missed dish.** Name a dish nobody can have as it is, and the app drafts a version that suits

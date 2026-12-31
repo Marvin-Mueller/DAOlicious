@@ -366,7 +366,7 @@ def _bring_back(draft_dir: Path, client: Any, model: str) -> dict[str, Any]:  # 
 
 def _write(draft_dir: Path, draft: dict[str, Any]) -> None:
     text = json.dumps(draft, ensure_ascii=False, indent=2)
-    (draft_dir / "draft.json").write_text(text, encoding="utf-8")
+    draft_units.write_whole(draft_dir / "draft.json", text)
 
 
 def _read(path: Path) -> str:
