@@ -97,8 +97,8 @@ playbook it needs:
   approved. Until then the required checks ".NET" and "Build Docker image" are missing and GitHub
   refuses the merge. Turning on auto-merge starts that run, so an approved PR is always merged
   through auto-merge, by hand as well ("Enable auto-merge" on the PR page). To start it again for
-  the same head or after a push, turn auto-merge off and on. "Green CI" for a merge always means
-  both parts.
+  the same head, turn auto-merge off and on. After a push, the new head needs its own approval
+  first, then auto-merge is turned on for it. "Green CI" for a merge always means both parts.
 - Questions to the maintainer only for new accounts, cost, secrets/keys, irreversible data
   changes or a product choice only the maintainer can make (label `auto:needs-human`).
 - **No round limit:** a PR gets correction rounds, without asking, until the review passes.
