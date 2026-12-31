@@ -95,6 +95,10 @@
     [SupplyParameterFromQuery(Name = StepPhotoEndpoints.Param)]
     private string? Back { get; set; }
 
+    // The cooking together that has just ended: its party still counts after the picture.
+    [SupplyParameterFromQuery(Name = CookTogetherEndpoints.EndedParam)]
+    private string? Ended { get; set; }
+
     private (int Screen, string? Problem)? Came => StepPhotoEndpoints.Read(Back) is { } back && back.Screen == Screen ? back : null;
 
     private int? Here => Came is not null ? Screen : null;
@@ -115,6 +119,7 @@
         <input type="hidden" name="bildschirm" value="@Screen" />
         <input type="hidden" name="original" value="@Original" />
         <input type="hidden" name="fassung" value="@Version" />
+        <input type="hidden" name="@CookTogetherEndpoints.EndedParam" value="@Ended" />
     };
 
     private RenderFragment VideoLink() => __builder =>
