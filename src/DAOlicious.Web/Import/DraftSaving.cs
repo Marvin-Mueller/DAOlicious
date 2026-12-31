@@ -54,6 +54,8 @@ public static class DraftSaving
         }
 
         drafts.Delete(id!);
+        // Also a reading that failed: with its draft gone, the round button has nothing to lead to.
+        ImportActivity.SeeDraft(jobs, id!, null);
         return true;
     }
 
