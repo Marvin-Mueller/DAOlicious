@@ -72,8 +72,12 @@ internal static partial class CannedFish
     [GeneratedRegex(@"^\p{L}*(?:ge\p{L}+(?:t|en)|iert)e[nmrs]?$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex Kept();
 
-    /// <summary>What says that the food behind it is not in the pack: "ohne Öl", "aus Öl abgetropft".</summary>
-    [GeneratedRegex("^(?:ohne|aus)$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    /// <summary>A word in front of what the food lies in: "in <b>nativem</b> olivenöl", "in <b>würziger</b> sauce".</summary>
+    [GeneratedRegex(@"^\p{L}+e[mr]$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex Adjective();
+
+    /// <summary>What says that the food behind it is not in the pack: "ohne Öl", "statt Öl", "aus Öl abgetropft".</summary>
+    [GeneratedRegex("^(?:ohne|statt|anstatt|aus)$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex Without();
 
     [GeneratedRegex("^mit$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]

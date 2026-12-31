@@ -47,18 +47,18 @@ internal static partial class CannedFish
 
     private static string? FishOf(List<string> tokens, int pack, Func<string, Named> named)
     {
+        // "aus der Dose" is said of the food in front, "1 Dose" of the one behind.
+        var isBehindItsFood = pack > 0 && tokens.Take(pack).Reverse().SkipWhile(t => Article().IsMatch(t)).FirstOrDefault() is { } before
+            && Origin().IsMatch(before);
         var isAllOfThem = tokens.Take(pack).Reverse().TakeWhile(t => !Stop().IsMatch(t)).Any(t => Each().IsMatch(t));
         if (isAllOfThem)
         {
             // "Mais und Forelle, je 1 Dose": the list stands in front, so one word behind the pack is no list of its own.
-            return FoodBehind(tokens, pack + 1, named) is { } first && IsList(tokens[first..], named)
+            return !isBehindItsFood && FoodBehind(tokens, pack + 1, named) is { } first && IsList(tokens[first..], named)
                 ? FishOfTheList(tokens, first, named)
                 : tokens.Find(t => IsWord(t) && named(t) == Named.Fish);
         }
 
-        // "aus der Dose" is said of the food in front, "1 Dose" of the one behind.
-        var isBehindItsFood = pack > 0 && tokens.Take(pack).Reverse().SkipWhile(t => Article().IsMatch(t)).FirstOrDefault() is { } before
-            && Origin().IsMatch(before);
         if (!isBehindItsFood && FoodBehind(tokens, pack + 1, named) is { } food)
         {
             return named(tokens[food]) == Named.Fish ? tokens[food] : ChosenFish(tokens, food + 1, named);
@@ -67,10 +67,14 @@ internal static partial class CannedFish
         var inFront = tokens.Take(pack).Index().Where(t => NamesFood(t.Item, named)).ToList();
         if (inFront.Count == 0)
         {
-            // "1 Dose: Lachs", "1 Dose, ca. 150 g, Lachs"
-            return tokens.Skip(pack + 1).FirstOrDefault(t => NamesFood(t, named)) is { } next && named(next) == Named.Fish
-                ? next
-                : null;
+            // "1 Dose: Lachs", "1 Dose, ca. 150 g, Lachs", "1 Dose, in Öl eingelegte Forelle"
+            var next = pack + 1;
+            while (next < tokens.Count && !NamesFood(tokens[next], named))
+            {
+                next = (EndOfMedium(tokens, next, named) ?? EndOfWithout(tokens, pack + 1, next, named) ?? next) + 1;
+            }
+
+            return next < tokens.Count && named(tokens[next]) == Named.Fish ? tokens[next] : null;
         }
 
         for (var i = inFront.Count - 1; i >= 0; i--)
@@ -186,7 +190,11 @@ internal static partial class CannedFish
             }
         }
 
-        return isIn && NamesFood(tokens[noun], named) ? noun : null;
+        // In small letters a noun looks like an adjective: "in stücken tomaten", but "in nativem olivenöl".
+        return isIn && NamesFood(tokens[noun], named)
+            && (char.IsUpper(tokens[noun][0]) || tokens[(at + 1)..noun].TrueForAll(t => Adjective().IsMatch(t)))
+                ? noun
+                : null;
     }
 
     /// <summary>
