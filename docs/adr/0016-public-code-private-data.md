@@ -20,8 +20,10 @@ recipe texts and images from portals and to personal data of the users.
 - **Demo, CI and tests** use only `data/sighi-demo.json`: the 13 ingredients of the
   sample recipes, at most 30 entries (guardrail). Real imports need the full
   list and abort without it instead of silently rating wrongly.
-- **Operations** (`ops.yml`: monitoring, feedback) runs in the data repo, because
-  logs and issues stay private there. The backup runs in the code repo since 2026-12-23 and is
+- **Operations**: the hourly check and the filing of feedback run in the code repo since
+  2026-12-31 (`watch.yml`, ADR 0009). Its public log names only the kind of a finding; error
+  texts and feedback go into issues of the data repo, which stay private. The data repo's
+  `ops.yml` is left for runs by hand. The backup runs in the code repo since 2026-12-23 and is
   stored in the data repo (`DATA_REPO_TOKEN` with contents write permission, ADR 0009). The deploy also opens
   `prod-error` issues there (`DATA_REPO_TOKEN` with issues write permission).
 - The guardrail forbids `data/sighi-cache.json` in the repo as soon as it is public.
