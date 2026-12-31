@@ -5,13 +5,14 @@ when, by whom, with an undo on each row. It is there for corrections after the m
 nobody has to watch for one.
 
 1. **What is noted.** A new recipe, a recipe or a week put on the shopping list, bought lines moved
-   home, a scanned product put into the pantry, a receipt (prices and what the app learned from it), what cooking took out of the
-   pantry, a line the app put on the list by itself, a meal from a photo. A line typed by hand is
+   home, a scanned product put into the pantry, a scanned or pasted shopping list, a receipt (prices
+   and what the app learned from it), what cooking took out of the pantry, a line the app put on the
+   list by itself, a meal from a photo. A line typed by hand is
    not: it is visible where it was typed, and has its own delete.
 2. **Ways in.** The last thing as a small picture beside the shutter on the camera page
    (`<HistoryLast>`), like the last photo in a phone's camera: a recipe's picture or an icon, never
-   the scanned photo. The row "History" in the settings. And a
-   small clock on "At home", where a wrong amount is noticed. Nothing else, so daily use stays calm.
+   the scanned photo. The row "History" in the settings. And its symbol, a clock running backwards,
+   on "At home", where a wrong amount is noticed. Nothing else, so daily use stays calm.
 3. **Row by row.** `household.Record(source, now, write, …)` compares the rows of the list, the
    pantry, the prices, the learned products and the receipt texts before and after a write and keeps
    the difference. A feature wraps its write and needs no undo of its own. A new store joins by
@@ -46,7 +47,8 @@ nobody has to watch for one.
 10. **A cooking** knows more than its rows: `CookFinish.Undo` also takes back the answers and
     counts in what later dishes used ([after-cooking.md](after-cooking.md)). The history calls it, and
     the message on the recipe page strikes the history's row through. Putting a cooking back uses the
-    food again and lets the same cooking count again, so a second "Done" takes nothing out twice. The
+    food again and lets the same cooking count again, so a second "Done" takes nothing out twice. Of two dishes
+    it is then the later one: the other may have used the same food meanwhile. The
     answers do not return, "How was it?" is open again. It cannot be put back once the same recipe was
     finished anew within those six hours.
 11. **Kept** in `history.json` for 30 days, at most 150 entries and 2,000 changed rows. The limits
@@ -61,5 +63,6 @@ words: no symbol says that by itself. The drawings are the ones the ingest
 stamped (`IRecipeQuery.IngredientIcons`); a food no recipe has goes without.
 
 `POST /history/undo` and `/history/redo` take `id` and optionally `back`. Only the page posts
-there; the message after cooking posts to `/recipes/cooked/undo` and strikes the same entry through. The undo of a single removal (`UndoBin`, seconds long, in memory) stays separate:
-it brings back what a person removed, the history what the app added.
+there; the message after cooking posts to `/recipes/cooked/undo` and strikes the same entry
+through. The undo of a single removal (`UndoBin`, seconds long, in memory) stays separate: it brings
+back what a person removed, the history what the app added.

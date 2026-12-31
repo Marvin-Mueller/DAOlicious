@@ -19,7 +19,7 @@ public sealed class DraftStoreReceiptTests : IDisposable
     private async Task<string> CreateAsync()
     {
         await using var photo = new MemoryStream([1, 2, 3]);
-        return await _store.CreateReceiptAsync(new DraftFile("../../beleg.jpg", "image/jpeg", photo), CancellationToken.None);
+        return await _store.CreateReceiptAsync([new DraftFile("../../beleg.jpg", "image/jpeg", photo)], CancellationToken.None);
     }
 
     [Fact]
