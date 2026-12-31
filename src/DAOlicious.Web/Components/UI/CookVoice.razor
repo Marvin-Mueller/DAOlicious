@@ -38,9 +38,15 @@
     </div>
     @* What to say beside the sign of what it does; the words are the ones the script listens for. *@
     <ul class="voice-intro__list" aria-label="@T["Cook.Voice.Intro.Say"]">
-        @foreach (var (icon, say) in Commands)
+        @foreach (var (icon, say, does) in Commands)
         {
-            <li><Icon Name="@icon" /><span class="voice-intro__say">„@T[say].Split('|')[0]“</span></li>
+            <li>
+                <Icon Name="@icon" /><span class="voice-intro__say">@T["Cook.Voice.Intro.Quote", T[say].Split('|')[0]]</span>
+                @if (does is not null)
+                {
+                    <span class="visually-hidden">@does</span>
+                }
+            </li>
         }
     </ul>
     <p class="hint">@T["Cook.Voice.Intro.Private"]</p>
@@ -51,14 +57,15 @@
 <p class="status-pill cook-voice__pill" role="status" data-voice-pill hidden></p>
 
 @code {
-    private static readonly (string Icon, string Say)[] Commands =
+    // "Stop" next to "stop timer" does not say what it stops; the other phrases name what they do.
+    private (string Icon, string Say, string? Does)[] Commands =>
     [
-        ("chevron-right", "Cook.Voice.Say.Next"),
-        ("chevron-left", "Cook.Voice.Say.Back"),
-        ("speaker-steps", "Cook.Voice.Say.Read"),
-        ("clock", "Cook.Voice.Say.Timer"),
-        ("plus", "Cook.Voice.Say.Plus"),
-        ("x", "Cook.Voice.Say.StopTimer"),
-        ("mic-off", "Cook.Voice.Say.Off"),
+        ("chevron-right", "Cook.Voice.Say.Next", null),
+        ("chevron-left", "Cook.Voice.Say.Back", null),
+        ("speaker-steps", "Cook.Voice.Say.Read", null),
+        ("clock", "Cook.Voice.Say.Timer", null),
+        ("plus", "Cook.Voice.Say.Plus", null),
+        ("x", "Cook.Voice.Say.StopTimer", null),
+        ("mic-off", "Cook.Voice.Say.Off", T["Cook.Voice.Intro.Off"]),
     ];
 }

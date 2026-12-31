@@ -1,8 +1,7 @@
 // The person's portion on the plate follows the age and appetite chosen (PersonAgeGroup.razor),
 // before saving. The factors come with the options, so nothing is counted twice.
 (() => {
-    document.addEventListener('change', e => {
-        const group = e.target instanceof Element ? e.target.closest('fieldset[data-tour="person-age-group"]') : null;
+    function show(group) {
         const plate = group?.querySelector('[data-portion-plate]');
         if (!plate) return;
         const share = [group.querySelector('[name="ageGroup"]').selectedOptions[0], group.querySelector('[name="appetite"]:checked')]
@@ -13,5 +12,10 @@
             line.hidden = line.dataset.portionSays !== quarters;
             if (!line.hidden) plate.querySelector('[data-portion-share]').textContent = line.dataset.fraction;
         }
-    });
+    }
+
+    const groups = 'fieldset[data-tour="person-age-group"]';
+    document.addEventListener('change', e => show(e.target instanceof Element ? e.target.closest(groups) : null));
+    // The script comes late: a choice may have been made before it was there.
+    document.querySelectorAll(groups).forEach(show);
 })();

@@ -15,7 +15,7 @@
     <p class="visually-hidden" role="status" data-testid="person-age-share">
         @for (var quarters = 1; quarters <= 5; quarters++)
         {
-            <span data-portion-says="@quarters" data-fraction="@Fraction(quarters)" hidden="@(quarters != Quarters(Factor))">@T["People.Age.Share", Name, Share(quarters)]</span>
+            <span data-portion-says="@quarters" data-fraction="@Fraction(quarters)" hidden="@(quarters != Quarters(Factor))">@Says(quarters)</span>
         }
     </p>
     <div class="field">
@@ -71,6 +71,11 @@
         2 => T["People.Age.Share.Half"],
         _ => T["People.Age.Share.Quarter"],
     };
+
+    // A new person has no name yet, also while it is being typed.
+    private string Says(int quarters) => string.IsNullOrWhiteSpace(Name)
+        ? T["People.Age.Share.NoName", Share(quarters)]
+        : T["People.Age.Share", Name, Share(quarters)];
 
     private string Label(AgeGroup choice) => choice switch
     {
