@@ -114,6 +114,7 @@ Briefly, with a reason.
 - [0095 One scan that works out what it sees](0095-one-scan-for-everything.md)
 - [0096 The parser reads the food names of the knowledge base](0096-parser-reads-knowledge-names.md)
 - [0097 Foods only the steps or the title name are flags without a line](0097-foods-only-the-steps-name.md)
+- [0099 A new household settles in: areas join one by one, by one list of rules](0099-new-households-settle-in.md)
 - [0098 The camera stays open and works out what belongs together](0098-the-camera-stays-open.md)
 - [0100 The server lays out the book for a printer (WeasyPrint)](0100-the-server-lays-out-the-book.md)
 - [0101 All tests run once, after the approval](0101-full-tests-after-the-approval.md)

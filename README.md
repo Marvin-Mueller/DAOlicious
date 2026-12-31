@@ -138,8 +138,9 @@ and that is often lacking in histamine intolerance, where the project started.
 - **In season**: a quiet leaf on recipes whose main ingredients come fresh from Switzerland
   this month, from public seasonal calendars; filter for it, and "Fill the week" prefers it.
   It never changes the traffic light.
-- **Cooking mode** step by step: the screen stays on, two people can share the steps on two
-  phones, timers from the step text, the ingredients each step needs, the source's picture of a
+- **Cooking mode** step by step: the screen stays on, one tap moves the cooking to another
+  device with step and timers, a tablet shows the step large with its ingredients beside it,
+  two people can share the steps on two phones, timers from the step text, the ingredients each step needs, the source's picture of a
   step where the recipe page has one, or your own photo of a step, and "How was it?" at the end
   (tolerated it, and one to five stars per person; sort by "Most stars"). Hands busy? Say "next"
   or "start timer", or let it read the step aloud; recognition runs only on the device.
@@ -178,7 +179,8 @@ and that is often lacking in histamine intolerance, where the project started.
   view, data export and restore.
 - **Only what you use.** Switch off the areas your household does not need (week plan,
   shopping, costs, eating out, diary, nutrition): they leave the tabs, the recipe page and
-  the news, their data stays. Rating and substitutes are always on.
+  the news, their data stays. Rating and substitutes are always on. A new household starts
+  with the essentials and the rest joins by and by, or all at once with one tap.
 
 > **No medical advice.** "Suits" means tolerable according to the underlying food
 > lists. Individual thresholds differ: test what works for you.

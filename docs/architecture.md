@@ -94,7 +94,9 @@ one), each written by one store class in the web app with an atomic write-then-m
   [features/occasions.md](features/occasions.md)), `saved-menus.json` and `menu-designs.json` (menus and print designs of one's own,
   [features/menu-booklet.md](features/menu-booklet.md)).
 - Cooking: `cook-together.json` (a recipe two people are cooking right now,
-  [features/cooking-together.md](features/cooking-together.md)), `cooked.json` (dishes finished in the
+  [features/cooking-together.md](features/cooking-together.md)), `cook-now.json` (what each device is cooking, to go on with on
+  another one, [features/cooking-on-another-device.md](features/cooking-on-another-device.md)),
+  `cooked.json` (dishes finished in the
   last hours and what that changed, for the undo, [features/after-cooking.md](features/after-cooking.md)).
 - Everything: `history.json` (what the app added lately, to undo it, [features/history.md](features/history.md)).
 - Shopping: `shopping-list.json`, `shopping-share.json`, `shopping-prices.json`,
@@ -109,7 +111,8 @@ one), each written by one store class in the web app with an atomic write-then-m
 - Eating out: `host-guides.json` (links for hosts, hashes only, ADR 0092), `menus.json` (rated menu dishes, wish 14c), `restaurants.json` (restaurants,
   visits and who tolerated what, [features/restaurant-memory.md](features/restaurant-memory.md)).
 - App: `reminders.json` (devices that get the daily reminder, ADR 0049), `feature-areas.json`
-  (areas the household switched off, [ADR 0078](adr/0078-switchable-feature-areas.md)).
+  (areas the household switched off, [ADR 0078](adr/0078-switchable-feature-areas.md), and what still
+  waits for a new household, [ADR 0099](adr/0099-new-households-settle-in.md)).
 
 Rules that hold for all of them:
 
