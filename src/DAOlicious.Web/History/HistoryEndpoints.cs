@@ -49,7 +49,7 @@ public static class HistoryEndpoints
         return app;
     }
 
-    // The message about what was just added stays on its page and has to know how the undo went.
+    /// <summary>The message about what was just added stays on its page and has to know how the undo went.</summary>
     private static IResult Undo(IFormCollection form, HttpRequest request, HistoryUndo history, Texts t)
     {
         if (!request.Headers.Accept.ToString().StartsWith("application/json", StringComparison.Ordinal))

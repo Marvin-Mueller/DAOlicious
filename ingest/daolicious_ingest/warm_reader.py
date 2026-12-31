@@ -1,8 +1,9 @@
 """warm_reader.py -- A reader process that is ready before the photo is (ADR 0095).
 
-Starting Python and loading what a reader needs keeps a photo waiting on the small server, and a scan
-needs it twice: to sort the photo and to read it. The web app therefore starts this process when the
-camera opens, gives it one folder after the other and ends it soon after (``Import/WarmReader.cs``).
+Starting Python and loading what a reader needs keeps a photo waiting on the small server, and a
+scan needs it twice: to sort the photo and to read it. The web app therefore starts this process
+when the camera opens, gives it one folder after the other and ends it soon after
+(``Import/WarmReader.cs``).
 
 Protocol, one line each::
 
