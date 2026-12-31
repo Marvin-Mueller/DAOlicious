@@ -42,8 +42,8 @@ public sealed class ImportOutcome
         new(ResultKind.Success, message);
 
     /// <summary>Creates a success outcome that names the recipe that was written.</summary>
-    public static ImportOutcome Success(TextRef message, string? recipeId) =>
-        new(ResultKind.Success, message) { RecipeId = recipeId };
+    public static ImportOutcome Success(TextRef message, string? recipeId, bool untranslated = false) =>
+        new(ResultKind.Success, message) { RecipeId = recipeId, Untranslated = untranslated };
 
     /// <summary>Same with a text shown as-is (e.g. output of the Python pipeline).</summary>
     public static ImportOutcome Success(string message) =>
@@ -81,6 +81,9 @@ public sealed class ImportOutcome
 
     /// <summary>True when <see cref="MemoryGuard"/> stopped the process.</summary>
     public bool StoppedForMemory { get; private init; }
+
+    /// <summary>The recipe is stored, its translations are still to be made (<see cref="ImportJobKind.Translate"/>).</summary>
+    public bool Untranslated { get; private init; }
 
     /// <summary>ID of the imported recipe as reported by the pipeline, if known.</summary>
     public string? RecipeId { get; private init; }

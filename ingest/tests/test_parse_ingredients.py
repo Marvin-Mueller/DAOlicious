@@ -6,6 +6,7 @@ Written FIRST (TDD). All tests here were red before the implementation module ex
 import pytest
 
 from daolicious_ingest.parse_ingredients import parse_ingredient
+from daolicious_ingest.recipe_build import build_recipe_dict
 
 
 class TestParseIngredientAmountAndUnit:
@@ -787,3 +788,56 @@ def test_chefkoch_brackets_and_size_words(line: str, name: str, unit: str | None
 )
 def test_flavour_bracket_names_ice_cream(line: str, name: str) -> None:
     assert parse_ingredient(line).name == name
+
+
+class TestThousandsDot:
+    """ "1.000 g" is a kilo: the dot before three digits groups thousands in front of g and ml."""
+
+    @pytest.mark.parametrize(
+        ("line", "amount", "unit", "name"),
+        [
+            ("1.000 g Mehl", 1000.0, "g", "mehl"),
+            ("1.500 g Sauerkraut", 1500.0, "g", "sauerkraut"),
+            ("2.500 ml Milch", 2500.0, "ml", "milch"),
+            ("12.500 g Reis", 12500.0, "g", "reis"),
+            ("1.000g Mehl", 1000.0, "g", "mehl"),
+            ("1.000 Gramm Mehl", 1000.0, "g", "mehl"),
+            ("ca. 1.200 g Poulet", 1200.0, "g", "poulet"),
+            ("1.000-1.500 g Kartoffeln", 1000.0, "g", "kartoffel"),
+        ],
+    )
+    def test_dot_before_three_digits_is_thousands(
+        self, line: str, amount: float, unit: str, name: str
+    ) -> None:
+        result = parse_ingredient(line)
+        assert (result.amount, result.unit, result.name) == (amount, unit, name)
+
+    @pytest.mark.parametrize(
+        ("line", "amount", "unit"),
+        [
+            ("1.250 kg Mehl", 1.25, "kg"),
+            ("1.000 l Wasser", 1.0, "l"),
+            ("1.5 kg Mehl", 1.5, "kg"),
+            ("1.25 g Agar", 1.25, "g"),
+            ("0.500 g Safran", 0.5, "g"),
+            ("1,5 g Mehl", 1.5, "g"),
+            ("1.000 Glas Honig", 1.0, "glas"),
+            ("800-1.000 g Mehl", 800.0, "g"),
+        ],
+    )
+    def test_other_dots_stay_decimals(self, line: str, amount: float, unit: str) -> None:
+        result = parse_ingredient(line)
+        assert (result.amount, result.unit) == (pytest.approx(amount), unit)
+
+    def test_a_kilo_and_a_half_carries_the_dish(self) -> None:
+        built = build_recipe_dict(
+            "https://example.org/eintopf",
+            "eintopf",
+            {
+                "title": "Eintopf",
+                "ingredients": ["1.500 g Sauerkraut", "300 g Kartoffeln", "1 Zwiebel"],
+                "instructions": "Alles schmoren.",
+            },
+        )
+        roles = {i["canonical_name"]: i["role"] for i in built["ingredients"]}
+        assert roles["sauerkraut"] == "defining", roles

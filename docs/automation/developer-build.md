@@ -107,6 +107,10 @@ The app shows the changelog as "News", so the **definition of done** includes:
   changed image and commit them (details: `docs/assets/README.md`). A changed
   `social-preview.png` goes in "Needs the maintainer" of the PR body: it is uploaded by hand.
 
+- **A new household does not see it all at once** (ADR 0099): a new feature shows once it has
+  something to show, never as an empty part to set up. What waits has one line in
+  `SettlingRule.All`; what protects never waits (`docs/features/feature-areas.md`).
+
 **Avoid shared hotspots** (ADR 0023; on 2026-12-07, 64 of 74 merge conflicts were in the
 changelog): a new page section is its own component (`Components/UI/Recipe*.razor` on
 the recipe page) and the page gets one line; new styles and scripts go into the existing

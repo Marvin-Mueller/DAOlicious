@@ -72,7 +72,7 @@ needs to be filed again:
   state lasts.
 
 "Does not answer" and "feedback is not fetched" close by themselves when nothing was added
-to them. A missing
+to them, so never put a wait marker (developer.md section 1) on those two. A missing
 backup is no `prod-error`: it carries `watch` and `auto:needs-human` (only the
 maintainer can fix GitHub billing) and closes by itself; the run turns red once, so GitHub
 mails the maintainer.

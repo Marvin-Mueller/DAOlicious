@@ -45,11 +45,11 @@ public sealed partial class ImportJobScheduler : IImportJobScheduler
     }
 
     /// <summary>
-    /// Not the re-rating after a start and not the search itself. What homemade links change counts:
-    /// until it is done a recipe may lack an allergen.
+    /// Not the re-rating after a start, not the search and not the translations that follow a recipe.
+    /// What homemade links change counts: until it is done a recipe may lack an allergen.
     /// </summary>
     private static bool SomebodyWaitsFor(ImportJob job) =>
-        job.Kind is not (ImportJobKind.Reevaluate or ImportJobKind.Discover);
+        job.Kind is not (ImportJobKind.Reevaluate or ImportJobKind.Discover or ImportJobKind.Translate);
 
     /// <inheritdoc />
     public Guid RunInBackground(ImportJob job)
@@ -174,8 +174,8 @@ public sealed partial class ImportJobScheduler : IImportJobScheduler
     {
         ImportJob job;
         var household = householdId is Household.HouseholdRegistry.HomeId ? null : householdId;
-        // A running one may have looked already, so it misses what came after: the new links, the new photo.
-        var looksAgain = kind == ImportJobKind.TakeStock || (kind == ImportJobKind.Homemade && ingredient is null);
+        // A running one may have looked already, so it misses what came after: the new links, the new photo, the new recipe.
+        var looksAgain = kind is ImportJobKind.TakeStock or ImportJobKind.Translate || (kind == ImportJobKind.Homemade && ingredient is null);
         lock (_gate)
         {
             PruneLocked();

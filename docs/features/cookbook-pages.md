@@ -26,6 +26,9 @@ plus copied extras. Plan: [`docs/features/cookbook-pages.md`](cookbook-pages.md)
    photo read-out (ingest, one call that already runs) may suggest the page number when
    one is printed on the page; it is only a pre-filled field the person checks, never
    saved unseen. Existing recipes get the same group on the edit page (`EditRecipe`).
+   A certain reading is stored without the check page
+   ([ADR 0095](../adr/0095-one-scan-for-everything.md), decision 15); its book is then entered on
+   the edit page.
    Addendum 2026-12-12: for the household's own texts (photo and text drafts, and on the
    edit page recipes that are edited in place) the group is "Woher stammt es?" and starts
    with a "Link" field (any address; the platform shows in it), stored as `source_url`.
@@ -90,7 +93,9 @@ gap, and it marks the recipe as book text that stays in the household.
 
 ### Fit (developer.md 4b)
 1. **Flow and navigation:** the book is entered where a photographed recipe is checked
-   anyway (draft check page, after the times and servings) and changed on the edit page;
+   anyway (draft check page, after the times and servings) and changed on the edit page,
+   where it is also entered when a certain reading skipped the check
+   ([ADR 0095](../adr/0095-one-scan-for-everything.md), decision 15);
    it is shown where the "Original" link sits on the recipe page and in the print foot. No
    new page, tab, header button or settings section.
 2. **Concepts:** no new store or list: `RecipeExtras` (ADR 0012) gains `Book`; "earlier

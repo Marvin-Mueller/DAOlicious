@@ -68,7 +68,7 @@ public sealed partial class KnowledgeBase
     {
         var ((name, line), choice, alternatives) = WithoutOffers(reading);
         var profile = alternatives is null ? SingleProfile(name, line) : EitherOrProfile(choice, alternatives, line);
-        var whole = WithHistamineOfWholeLine(profile, choice, line);
+        var whole = WithLostFish(WithHistamineOfWholeLine(profile, choice, line), choice, line);
         return whole is not null && reading.IsMilkFree
             ? whole with { Contains = whole.Contains & ~FoodTraits.Milk, MayContain = whole.MayContain & ~FoodTraits.Milk }
             : whole;
@@ -95,7 +95,7 @@ public sealed partial class KnowledgeBase
         var gap = alternatives is null
             ? SingleGap(name, line, line)
             : KnowledgeGapRule.Combine(alternatives.Select(a => SingleGap(a, a, line)));
-        return HistamineOfWholeLine(choice, line).IsOpen
+        return HistamineOfWholeLine(choice, line).IsOpen || LosesAFood(reading, choice, line)
             ? KnowledgeGapRule.Combine([gap, KnowledgeGap.Histamine])
             : gap;
     }

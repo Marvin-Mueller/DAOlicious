@@ -252,6 +252,8 @@ public sealed partial class MarketEndpointsTests : IDisposable
         _list = new ShoppingListStore(Path.Combine(_dir, "shopping-list.json"));
         _factory = new MarketFactory(_dir, _markets, _loader, _list);
         _client = _factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
+        // A new household's costs would still wait (ADR 0099).
+        _factory.Services.GetRequiredService<DAOlicious.Web.Household.HouseholdRegistry>().Home.Areas.ShowEverything();
     }
 
     /// <inheritdoc/>

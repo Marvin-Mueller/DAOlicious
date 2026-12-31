@@ -109,6 +109,8 @@ public sealed partial class KnowledgeBase(
             .Append(foods.Count > 0 ? whole.Histamine : null)
             .OfType<HistamineProfile>().ToList();
         var histamine = WithAlcoholInLine(histamines.Count == 0 ? null : Worst(histamines), whole.Match, canonicalName, line);
+        // "Schweinelende – aus der Dose": the food of the medium was looked up by its name alone.
+        histamine = WithMeatStateInLine(histamine, canonicalName, line);
         var lactoses = loads.Select(l => l.Lactose).Append(whole.Lactose).OfType<LactoseLoad>().ToList();
         return (WithFoodsInMedium(whole.Match, foods), histamine, lactoses.Count == 0 ? null : lactoses.Max());
     }

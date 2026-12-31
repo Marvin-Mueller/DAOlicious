@@ -45,14 +45,18 @@ _DESCRIBES_RE = re.compile(
 _CARRIES = ("contains", "may", "lactose")
 
 
-def is_known_food(name: str) -> bool:
-    """Whether a word of *name* is a food the public knowledge data names."""
+def is_known_food(name: str, *, besides: frozenset[str] = frozenset()) -> bool:
+    """Whether a word of *name* is a food the public knowledge data names.
+
+    *besides* are names that do not count where the caller knows they mean something else.
+    """
     words = _DESCRIBES_RE.sub("", _HANDLING_RE.sub("", normalize(name)))
     listed, phrases, carrying, neutral = _names()
     if any(_is_listed(word, listed) for word in words.split()) or phrases.search(words):
         return True
     # "mehligkochend" holds no flour: an entry without traits hides the shorter one inside it.
-    return carrying.search(neutral.sub("_", words)) is not None
+    found = carrying.finditer(neutral.sub("_", words))
+    return any(match[0] not in besides for match in found)
 
 
 def _is_listed(word: str, listed: frozenset[str]) -> bool:
@@ -68,13 +72,13 @@ def _is_listed(word: str, listed: frozenset[str]) -> bool:
 @cache
 def _names() -> tuple[frozenset[str], re.Pattern[str], re.Pattern[str], re.Pattern[str]]:
     """Listed foods of one word and of several, words that carry a trait, words that hide them."""
-    listed = {normalize(row["canonicalName"]) for row in _read("lactose.json")}
-    listed |= {normalize(row["fromCanonical"]) for row in _read("substitutions.json")}
-    groups = _read("allergen-free.json")["groups"]
+    listed = {normalize(row["canonicalName"]) for row in read_data("lactose.json")}
+    listed |= {normalize(row["fromCanonical"]) for row in read_data("substitutions.json")}
+    groups = read_data("allergen-free.json")["groups"]
     listed |= {normalize(food) for group in groups for food in group["foods"]}
     carrying: set[str] = set()
     neutral: set[str] = set()
-    for entry in _read("traits.json")["entries"]:
+    for entry in read_data("traits.json")["entries"]:
         match = entry["match"]
         if match == _ONLY_BEFORE_A_CUT or entry.get("coating"):
             continue
@@ -92,7 +96,7 @@ def _any_of(patterns: Iterable[str]) -> re.Pattern[str]:
     return re.compile("|".join(sorted(patterns, key=lambda p: (-len(p), p))))
 
 
-def _read(name: str) -> Any:  # noqa: ANN401 -- a list or an object, by file
+def read_data(name: str) -> Any:  # noqa: ANN401 -- a list or an object, by file
     text = (DATA_DIR / name).read_text(encoding="utf-8")
     for left_out in (_COMMENT_RE, _LAST_COMMA_RE):
         text = left_out.sub(lambda m: m[1] or "", text)

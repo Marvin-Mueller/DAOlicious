@@ -1,16 +1,25 @@
+using DAOlicious.Web.Profiles;
+
 namespace DAOlicious.Web.Household;
 
 /// <summary>
 /// <c>POST /profile/areas</c>: saves which areas of the app the household uses (ADR 0078),
-/// from the settings page or the first-setup card. Antiforgery-validated by <c>UseAntiforgery()</c>.
+/// from the settings page, and <c>POST /profile/areas/all</c>: ends settling in (ADR 0099).
+/// Antiforgery-validated by <c>UseAntiforgery()</c>.
 /// </summary>
 public static class FeatureAreaEndpoints
 {
     /// <summary>The settings page and the form's target.</summary>
     public const string Path = "/profile/areas";
 
+    /// <summary>Target of "Show everything".</summary>
+    public const string AllPath = "/profile/areas/all";
+
     /// <summary>Form field of one switched-on area (repeated).</summary>
     public const string Field = "area";
+
+    /// <summary>Hidden form field of one area that waits (repeated): its switch is open, but not switched off.</summary>
+    public const string WaitedField = "waited";
 
     /// <summary>
     /// Hidden form field that says the area switches were part of the form, so a form with
@@ -24,23 +33,18 @@ public static class FeatureAreaEndpoints
         // Back to the page itself: a switch saves on its own, the moved switch is the feedback.
         _ = app.MapPost(Path, (IFormCollection form, FeatureAreaStore areas) =>
         {
-            _ = SaveFrom(form, areas);
+            if (form.ContainsKey(Marker))
+            {
+                areas.Save(FeatureAreaChoice.FromForm(form[Field]), FeatureAreaChoice.Named(form[WaitedField]));
+            }
+
             return Results.LocalRedirect(Path);
         });
-        return app;
-    }
-
-    /// <summary>Saves the switches of a form when it carried them; true when it did.</summary>
-    public static bool SaveFrom(IFormCollection form, FeatureAreaStore areas)
-    {
-        ArgumentNullException.ThrowIfNull(form);
-        ArgumentNullException.ThrowIfNull(areas);
-        if (!form.ContainsKey(Marker))
+        _ = app.MapPost(AllPath, (IFormCollection form, FeatureAreaStore areas) =>
         {
-            return false;
-        }
-
-        areas.Save(FeatureAreaChoice.FromForm(form[Field]));
-        return true;
+            areas.ShowEverything();
+            return Results.LocalRedirect(ProfileEndpoints.SafeReturnUrl(form["returnUrl"].ToString()));
+        });
+        return app;
     }
 }

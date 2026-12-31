@@ -56,7 +56,7 @@ other gaps).
 ### Recipe management
 | Feature | Status | Note |
 |---|---|---|
-| Add a recipe: the round button opens the camera; paste a link, text or picture (shown before it is added), choose a photo or PDF, or write it by hand. The recipe takes shape while it is added; going on takes it along on the round button | ✅ | `/scan`, `ScanEntry`, link preview `peek.py`, ADR 0095; shared links and refused uploads land on `/import` with the same entry |
+| Add a recipe: the round button opens the camera; paste a link, text or picture (shown before it is added), choose a photo or PDF, or write it by hand. The recipe takes shape while it is added; going on takes it along on the round button. The check runs over the foods visibly; a certain reading is stored at once with undo, otherwise only the unclear lines are asked | ✅ | `/scan`, `ScanEntry`, link preview `peek.py`, ADR 0095; shared links and refused uploads land on `/import` with the same entry |
 | Import by Chefkoch URL, in the background with progress | ✅ | `/import` |
 | Re-rate automatically after updates | ✅ | at startup, only outdated rows, without reloading (ADR 0019) |
 | **Edit** a recipe (title, ingredients, steps, times) | ✅ | `/recipe/<id>/edit`, draft with recipe id → ingest re-rates, origin `edited` |
@@ -240,7 +240,8 @@ other gaps).
 | Large text as a device setting (125 % / 150 %, pages hold at 320 px) | ✅ M | Settings → Appearance → Text size (wish 45b) |
 | Permissions of this device (notifications, camera) at a glance, with the way to change them on the iPhone or in the browser | ✅ | Settings → App → Permissions (wish 49l stage 2, [plans/settings-as-sheets.md](../plans/settings-as-sheets.md)) |
 | Plain language as a setting, read each new step aloud | ✅ M | wish 45a (#367); plain language: Settings → Darstellung → "Texte: Einfach" shows short sentences for the verdict meanings, "why" lines, substitutes (sheet with its notes, short actions, step notes), disclaimer and empty state; new steps read aloud via the cooking-mode switch (45c) |
-| Choose the areas you use (week, shopping, costs, eating out, diary, nutrition); off = gone from tabs, recipe page, news and tours, data kept | ✅ M | ADR 0078, [features/feature-areas.md](../features/feature-areas.md); asked at first start, Settings → App → Areas |
+| Choose the areas you use (week, shopping, costs, eating out, diary, nutrition); off = gone from tabs, recipe page, news and tours, data kept | ✅ M | ADR 0078, [features/feature-areas.md](../features/feature-areas.md); Settings → App → Areas |
+| A new household starts with the core; diary, week, nutrition, costs and "At home" join by and by, already filled; "Show everything" skips it | ✅ | ADR 0099, [features/feature-areas.md](../features/feature-areas.md) |
 | In-app feedback ("Send a wish" → GitHub issue) | ✅ | "?" top right → Feedback, the ops check files the issues |
 
 ### Releases and quality
