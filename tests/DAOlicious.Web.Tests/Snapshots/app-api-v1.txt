@@ -250,6 +250,7 @@ FlaggedIngredientDto
   lactose: string
   mayContain: string[]?
   mechanisms: string[]
+  namedIn: string?
   role: string
   suggestedSubstitution: SubstitutionDto?
   via: string?

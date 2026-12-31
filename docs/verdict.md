@@ -52,6 +52,9 @@ its canonical name and looks it up in the knowledge base. A line becomes a
 | Dose class | per trait with a published threshold (fructose, sorbitol): `small`, `large` or `unknown` per serving | `trait-doses.json` ([ADR 0028](adr/0028-dose-class-per-flag.md)) |
 | Heat state | for pollen traits: whether a step really heats the line | `cooking_context.py` ([ADR 0071](adr/0071-heat-state-per-flag.md)) |
 
+A food that only the steps or the title name ("mit Erdnüssen bestreuen") becomes a flag too, unless a
+line explains it; it says so with `named_in` ([ADR 0097](adr/0097-foods-only-the-steps-name.md)).
+
 Lines that nobody could have a problem with get no flag. Nothing person-specific is stored,
 except one precomputed `verdict` column for the default settings, used for sorting.
 

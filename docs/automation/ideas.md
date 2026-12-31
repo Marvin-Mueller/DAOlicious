@@ -78,6 +78,7 @@ thread's last PR is merged; the idea agent then drops what the thread already di
 the slug out of this list for the rest.
 
 - **What can I eat?** (`food-overview-fit`): #1113, waits for its review.
+- **Foods only the steps name** (`foods-only-in-steps`): rated and shown like ingredients, builds on #1210.
 - Five more big features the maintainer chose on 2026-12-24, and the new add-recipe sheet, each with one open
   PR: cooking for us (#1114), a relative's voice (#1115,
   [plan](../plans/family-voices.md)),

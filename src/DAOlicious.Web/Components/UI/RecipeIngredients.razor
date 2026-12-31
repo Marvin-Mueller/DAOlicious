@@ -12,6 +12,11 @@
         <h2 id="ingredients-heading" class="section__title">@T["Recipe.Ingredients"]</h2>
         <PortionsEditor RecipeId="@Recipe.Id" Servings="Servings" Audience="Audience" />
     </div>
+    @if (_unlisted.Count > 0)
+    {
+        @* No line shows them (ADR 0097), and whoever reads the list only would miss them. *@
+        <ReasonNames Label="@(T["Cook.WatchOut"] + ":")" TestId="unmarked" Flags="_unlisted" Reasons="Flags" />
+    }
     <ChecksProgress RecipeId="@Recipe.Id" />
     @* Ticks are kept per recipe for the session and shared with the cooking mode (data-checks). *@
     <ul class="list ingredients" data-checks="@Recipe.Id" data-tour="ingredients">
@@ -97,11 +102,15 @@
     // Split lines also when Marks gave up; kept apart, so the other lines still count as unmarked.
     private IReadOnlyList<FlaggedIngredientDto?> _splitMarks = [];
 
+    // Foods only the steps or the title name; what the adapted view leaves out is named under "Why?".
+    private IReadOnlyList<FlaggedIngredientDto> _unlisted = [];
+
     protected override void OnParametersSet()
     {
         _splits = SplitLines.Picked(Recipe, Audience.People, Audience.Guests);
         _splitMarks = SplitLines.Marks(Recipe, _splits);
         Marks = IngredientMarks.Match(Recipe.Ingredients, Recipe.Flags);
+        _unlisted = [.. Flags.Where(f => f.NamedIn is not null).Except(AdaptedView ? LeftOutLines.InSteps(Flags) : [])];
     }
 
     private bool LeftOut(FlaggedIngredientDto? flag) => AdaptedView && LeftOutLines.Applies(flag, Flags) && !_splits.ContainsKey(flag!);

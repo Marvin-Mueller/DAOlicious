@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using DAOlicious.Domain;
 
 namespace DAOlicious.Data;
@@ -278,7 +279,21 @@ public sealed record FlaggedIngredientDto(
     /// Id of the household's homemade recipe the flag was carried from (flags_version 9,
     /// ADR 0073); null for the recipe's own line. Never part of the verdict.
     /// </summary>
-    string? Via = null);
+    string? Via = null,
+    /// <summary>
+    /// "step" or "title" when only that names the food and no ingredient line has it (flags_version 12,
+    /// ADR 0097); null for a line. Never part of the verdict.
+    /// </summary>
+    string? NamedIn = null)
+{
+    /// <summary>Whether the flag stands for an ingredient line of this recipe.</summary>
+    [JsonIgnore]
+    public bool HasLine => Via is null && NamedIn is null;
+
+    /// <summary>Whether only the steps name the food, so its substitute or its absence shows there.</summary>
+    [JsonIgnore]
+    public bool InStepsOnly => Via is null && NamedIn == "step";
+}
 
 /// <summary>
 /// Substitution suggestion from flags_json.

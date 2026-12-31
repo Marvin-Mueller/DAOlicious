@@ -91,7 +91,8 @@ _SHAPES = frozenset({"ecke", "eckchen", "stange", "staengel"})
 #: Articles, verbs and other words that only look like a food: "Ei", "Reis", "Soba", "Würze".
 _NO_FOOD_RE = re.compile(
     r"^(?:k?eine?[mnrs]?|eins|sobald|wuerzen|\w*mehlieren|einmehlen|(?:ein)?buttern|(?:ein)?fetten"
-    r"|(?:ueber|ein)?zuckern|pfeffern|salzen|(?:ein)?oelen|panieren|(?:an)?braten|braeter[ns]?|stocken"
+    r"|(?:ueber|ein)?zuckern|pfeffern|salzen|(?:ein)?oelen|panieren|(?:an|mit|fertig|scharf|kurz)?braten"
+    r"|halbieren|vierteln|\w*hacker[ns]?|(?:holz|grill)kohlen?|braeter[ns]?|stocken"
     r"|(?:\w*[kp]|durch|ab|an)?reisen?|\w*[kp]reis(?:es)?"
     # By chance: "herum" (Rum), "Moment" (Ente), "gleichmässig" (Essig), "Flamme" (Lamm).
     r"|\w*herum|[dw]arum|worum|drum|wiederum|andersrum|\w*zentrum|\w*(?:m|pon)enten?|\w*[au]essig\w*"
@@ -102,8 +103,8 @@ _NO_FOOD_RE = re.compile(
     # Equipment, named after what it is for. "Reispapier" and "Esspapier" are eaten.
     r"|(?<!^reis)(?<!^ess)papiere?s?$"
     r"|(?:form|holz|topf|reibe|wolf|presse|stampfer|klopfer|thermometer|kocher|loeffel|messer|kasten"
-    r"|heber|muehle|tasse|teller|schuessel|hobel|schaeler|schneider|stein|maschine|automat|streuer"
-    r"|schaber|pinsel|buerste|korb|brett|gabel|zange|sieb|kelle|tuch|rost|blech|gitter|folie"
+    r"|heber|behaelter|muehle|tasse|teller|schuessel|hobel|schaeler|schneider|stein|maschine|automat"
+    r"|streuer|schaber|pinsel|buerste|korb|brett|gabel|zange|sieb|kelle|tuch|rost|blech|gitter|folie"
     r"|waage|schere|pfanne|toepfe|toepfen|koerbe|bretter|tuecher|staebchen|ausstecher|zeit)"
     r"(?:e[ns]?|[ns])?$"
 )
@@ -127,8 +128,8 @@ def names_food(word: str) -> bool:
     return not _SHELF_ONLY_RE.search(plain) and department_of(plain) != OTHER
 
 
-def _foods_in(sentence: str) -> Iterator[str]:
-    """The foods of *sentence* as it writes them, those of two words ("Pak Choi") as one."""
+def foods_in(sentence: str) -> Iterator[tuple[int, int]]:
+    """Where *sentence* names a food, one of two words ("Pak Choi") as one."""
     # "würzen", "braten": foods are nouns, unless somebody writes everything small.
     small = sentence[1:] == sentence[1:].lower()
     words = list(_WORD_RE.finditer(sentence))
@@ -141,10 +142,10 @@ def _foods_in(sentence: str) -> Iterator[str]:
             noun = small or not (word[0].islower() and after[0].islower())
             if noun and _is_pair(word[0], after[0]):
                 taken = i + 1
-                yield sentence[word.start() : after.end()]
+                yield word.start(), after.end()
                 continue
         if (small or not word[0].islower()) and names_food(word[0]):
-            yield word[0]
+            yield word.span()
 
 
 def _is_pair(first: str, second: str) -> bool:
@@ -161,16 +162,16 @@ def unlisted_foods(sentence: str, listed: set[str], dish: Sequence[str] = ()) ->
 
     *dish* are the words of the title: what is baked may be named after it.
     """
-    found = ((food, normalize(food).split()) for food in _foods_in(sentence))
-    return [
-        food
-        for food, words in found
-        if (
-            is_unlisted_food(words[0], listed, dish)
-            if len(words) == 1
-            else not all(_is_listed(word, listed) for word in words)
-        )
-    ]
+    foods = (sentence[start:end] for start, end in foods_in(sentence))
+    return [food for food in foods if is_unlisted(food, listed, dish)]
+
+
+def is_unlisted(food: str, listed: set[str], dish: Sequence[str] = ()) -> bool:
+    """Whether none of the *listed* words stands for *food*, of one word or two."""
+    words = normalize(food).split()
+    if len(words) == 1:
+        return is_unlisted_food(words[0], listed, dish)
+    return not all(_is_listed(word, listed) for word in words)
 
 
 def is_unlisted_food(word: str, listed: set[str], dish: Sequence[str] = ()) -> bool:

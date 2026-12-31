@@ -3071,6 +3071,8 @@
   "Homemade.Busy": "Your recipes are being rated again …",
   "Homemade.Line": "Homemade: {0}",
   "Homemade.In": "in {0}",
+  "Named.In.step": "only in the steps",
+  "Named.In.title": "only in the title",
   "Homemade.Job": "Setting homemade",
   "Homemade.Done": "Rated again",
   "Homemade.Failed": "That did not work just now. Try again in a moment.",

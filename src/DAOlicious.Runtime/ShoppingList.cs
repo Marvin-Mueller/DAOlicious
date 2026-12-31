@@ -77,6 +77,11 @@ public static partial class ShoppingList
             entries.AddRange(leftOut.Contains(index) ? AsLeftOut(entry, bought) : bought);
         }
 
+        // A food only the steps name is bought as its substitute; as itself it is on no list, and a title
+        // says nothing about buying.
+        var unlisted = unusedFlags.Where(f => f.Dto.NamedIn is not null).ToList();
+        _ = unusedFlags.RemoveAll(unlisted.Contains);
+
         // Safety net: a flag without a matching line still reaches the list when it matters, but not one whose
         // line was just left out (the page matches names more loosely than BelongsTo).
         var leftOutNames = leftOut.Select(i => IngredientMarks.Normalize(recipe.Ingredients[i].CanonicalName)).ToHashSet(StringComparer.Ordinal);
@@ -91,6 +96,14 @@ public static partial class ShoppingList
             {
                 entries.AddRange(applied);
             }
+        }
+
+        foreach (var (dto, domain) in unlisted.Where(f => f.Dto.InStepsOnly))
+        {
+            var entry = new ShoppingEntry(
+                newId(), dto.DisplayName.Trim(), null, null, null, [], false,
+                recipe.Id, recipe.Title, Done: false, Portions: scaledTo, FreshOn: FreshOn(dto));
+            entries.AddRange(Apply(entry, dto, domain, audience, newId).Where(e => e.Replaces is not null));
         }
 
         return entries;

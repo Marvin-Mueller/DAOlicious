@@ -72,6 +72,10 @@ public sealed class IngestProcessor(
             (candidates, flags) = HomemadeOverlay.Apply(candidates, flags, input, homemade);
         }
 
+        var mentioned = Mentioned(scorer, collected, input.Mentions ?? []);
+        candidates = [.. candidates, .. mentioned.Select(m => m.Flag)];
+        flags.AddRange(mentioned.Select(m => MapMention(m.Mention, MapFlag(m.Flag, [m.Mention.AsLine]))));
+
         // 4. Default verdict (stored in the verdict column for index/legacy use), gaps included (ADR 0074)
         var assessment = KnowledgeGapRule.EvaluateRecipe(candidates, [IntoleranceSettings.Default]);
 
@@ -98,6 +102,42 @@ public sealed class IngestProcessor(
             Finds = Finds(input.Ingredients),
         };
     }
+
+    /// <summary>
+    /// The foods only the steps or the title name that no line explains (ADR 0097), rated like lines. They
+    /// come behind the lines' flags, whose positions the stored nutrition refers to.
+    /// </summary>
+    private static List<(MentionInputDto Mention, FlaggedIngredient Flag)> Mentioned(
+        RecipeScorer scorer, IReadOnlyList<FlaggedIngredient> lines, IReadOnlyList<MentionInputDto> mentions)
+    {
+        var known = lines.ToList();
+        var found = new List<(MentionInputDto Mention, FlaggedIngredient Flag)>();
+        foreach (var mention in mentions)
+        {
+            var kind = Enum.Parse<MentionKind>(mention.Kind, ignoreCase: true);
+            foreach (var flag in scorer.CollectFlags([IngredientMapping.Map(mention.AsLine)]))
+            {
+                if (MentionedFoods.HasLoad(flag) && !MentionedFoods.IsExplained(flag, known, kind))
+                {
+                    var stored = mention.NamedIn == "title" ? MentionedFoods.OnlyPossible(flag) : flag;
+                    // A food with two names in the steps is one.
+                    known.Add(stored);
+                    found.Add((mention, stored));
+                }
+            }
+        }
+
+        return found;
+    }
+
+    private static FlagOutputDto MapMention(MentionInputDto mention, FlagOutputDto flag) => flag with
+    {
+        NamedIn = mention.NamedIn,
+        // A list's own name for the food ("Sahne (Rahm)") says more than the step's word.
+        DisplayName = mention.Called is { Length: > 0 } called && string.Equals(flag.DisplayName, mention.CanonicalName, StringComparison.OrdinalIgnoreCase)
+            ? called
+            : flag.DisplayName,
+    };
 
     private RecipeScorer ScorerFor(RecipeInputDto input)
     {

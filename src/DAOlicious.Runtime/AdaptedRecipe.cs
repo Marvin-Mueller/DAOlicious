@@ -99,14 +99,19 @@ public sealed record AdaptedRecipe(
             }
         }
 
-        if (lines.Count == 0)
+        // A swap that found neither its line nor, for a food only the steps name, its step stays out:
+        // the rest of its recipe would read as adapted without it.
+        var inSteps = SwapsOf(recipe.Flags.Where(f => f.InStepsOnly))
+            .Where(s => recipe.Instructions.Any(step => Mark(step, [s]).Any(p => p.Substitute is not null)))
+            .Select(s => s.Original)
+            .ToHashSet(StringComparer.Ordinal);
+        if (lines.Count == 0 && inSteps.Count == 0)
         {
-            // No line could be linked to its substitute: the steps alone would be a half view.
             return null;
         }
 
         var used = swaps
-            .Where(s => lines.Any(l => l.Original == s.Original))
+            .Where(s => inSteps.Contains(s.Original) || lines.Any(l => l.Original == s.Original))
             .Select(s => s with { InUnit = UnitOfLines(recipe, lines, s) })
             .ToList();
         var steps = recipe.Instructions.Select(step => Mark(step, used)).ToList();
@@ -226,9 +231,9 @@ public sealed record AdaptedRecipe(
     /// of that recipe, where its swap belongs (ADR 0073); here it would replace the homemade line or
     /// one that only shares the name.
     /// </summary>
-    private static List<AdaptedSwap> SwapsOf(IReadOnlyList<FlaggedIngredientDto> flags) =>
+    private static List<AdaptedSwap> SwapsOf(IEnumerable<FlaggedIngredientDto> flags) =>
         [.. flags
-            .Where(f => f.Via is null && f.SuggestedSubstitution is { LabelCheck: false, ToDisplay.Length: > 0 })
+            .Where(f => f.Via is null && f.NamedIn != "title" && f.SuggestedSubstitution is { LabelCheck: false, ToDisplay.Length: > 0 })
             .Select(f => new AdaptedSwap(
                 Core(f.DisplayName),
                 Core(f.SuggestedSubstitution!.ToDisplay),

@@ -22,6 +22,7 @@ from daolicious_ingest.crescents import settle as settle_crescent
 from daolicious_ingest.dish_carrier import DishLine, carriers
 from daolicious_ingest.heat_state import detect_heat
 from daolicious_ingest.llm_role import RecipeContext, RoleClassifier
+from daolicious_ingest.mentioned_foods import mentioned_foods
 from daolicious_ingest.parse_ingredients import ParsedIngredient, parse_ingredient
 from daolicious_ingest.structural_role import (
     IngredientSignals,
@@ -84,12 +85,14 @@ def _lift_carriers(
         lines[idx]["role"] = "defining"
 
 
-def build_recipe_dict(
+def build_recipe_dict(  # noqa: PLR0913 -- what an own recipe or a version keeps
     url: str,
     recipe_id: str,
     raw_recipe: dict[str, Any],
     role_classifier: RoleClassifier | None = None,
     kept_roles: KeptRoles | None = None,
+    *,
+    title_names_foods: bool = True,
 ) -> dict[str, Any]:
     """Parse ingredients, assign roles + cooking contexts, build the scorer-ready dict.
 
@@ -110,6 +113,9 @@ def build_recipe_dict(
         Roles of the stored version (``stored_roles``). A line whose text is unchanged
         takes its stored role, in order for repeated lines, and is never sent to the
         tie-breaker. ``None`` (import, re-rating) detects every role afresh.
+    title_names_foods:
+        False for a text whose title is another's: the version of "Erdnuss-Poulet"
+        without peanuts keeps the name (``mentioned_foods``).
 
     Returns
     -------
@@ -204,6 +210,9 @@ def build_recipe_dict(
         "source_url": raw_recipe.get("source_url", url),
         "ingredients": ingredient_dicts,
         "instructions": instructions,
+        "mentions": mentioned_foods(
+            recipe_title, raw_ingredient_lines, instructions, with_title=title_names_foods
+        ),
         # Preparation times (minutes) carried through from the scraper; absent
         # values stay None.  See scrape_chefkoch.extract_preparation_times.
         "prep_time_minutes": raw_recipe.get("prep_time_minutes"),

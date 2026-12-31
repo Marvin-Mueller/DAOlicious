@@ -8,7 +8,8 @@ namespace DAOlicious.Data;
 /// All or nothing: if any flag finds no line (e.g. "Eier (Huhn)" vs "ei"), no line is marked,
 /// because unmarked problem lines would look safe. The verdict panel always lists every flag.
 /// A flag carried from the household's own recipe (<c>via</c>, ADR 0073) names a line of that
-/// recipe, not of this one, so it marks no line here; <see cref="Carried"/> finds its line.
+/// recipe, not of this one, so it marks no line here; <see cref="Carried"/> finds its line. A food
+/// only the steps or the title name (ADR 0097) has no line at all: <see cref="Unmarked"/> lists it.
 /// </summary>
 public static class IngredientMarks
 {
@@ -21,7 +22,7 @@ public static class IngredientMarks
         ArgumentNullException.ThrowIfNull(flags);
 
         var byName = new Dictionary<string, FlaggedIngredientDto>(StringComparer.OrdinalIgnoreCase);
-        foreach (var flag in flags.Where(f => f.Via is null))
+        foreach (var flag in flags.Where(f => f.HasLine))
         {
             _ = byName.TryAdd(NameOf(flag), flag);
         }
@@ -43,7 +44,7 @@ public static class IngredientMarks
     {
         ArgumentNullException.ThrowIfNull(marks);
         ArgumentNullException.ThrowIfNull(flags);
-        var gaveUp = flags.Any(f => f.Via is null) && marks.All(m => m is null);
+        var gaveUp = flags.Any(f => f.HasLine) && marks.All(m => m is null);
         return recipeId is null || gaveUp ? [] : [.. OncePerFood(flags
             .Where(f => string.Equals(f.Via, recipeId, StringComparison.Ordinal)))
             .OrderByDescending(RecipeEvaluation.Blocks)];

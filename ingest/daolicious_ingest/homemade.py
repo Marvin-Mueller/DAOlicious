@@ -49,6 +49,7 @@ from daolicious_ingest.homemade_links import (
     stamp_of,
     stored_row,
 )
+from daolicious_ingest.mentioned_foods import mentioned_foods
 from daolicious_ingest.score_bridge import ScoreBridgeError, score_recipes
 from daolicious_ingest.write_db import HOME_HOUSEHOLD, connect, create_schema
 
@@ -101,12 +102,17 @@ def _hosts(home: Household) -> list[str]:
 
 def _scorer_input(row: dict[str, Any], carried: list[dict[str, Any]]) -> dict[str, Any]:
     """The stored lines with their roles, as the scorer wrote them, plus the links."""
+    lines = json.loads(row["ingredients_json"] or "[]")
+    steps = json.loads(row["instructions_json"] or "[]")
     return {
         "id": row["id"],
         "title": row["title"],
         "source_url": row["source_url"] or "",
-        "ingredients": json.loads(row["ingredients_json"] or "[]"),
-        "instructions": json.loads(row["instructions_json"] or "[]"),
+        "ingredients": lines,
+        "instructions": steps,
+        "mentions": mentioned_foods(
+            str(row["title"] or ""), [str(line.get("raw") or "") for line in lines], steps
+        ),
         "servings": row["servings"],
         "source_categories": json.loads(row["source_categories_json"] or "[]"),
         "homemade": carried,

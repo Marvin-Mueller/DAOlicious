@@ -65,7 +65,7 @@ class Web:
 
 def _score(recipes: list[dict[str, Any]]) -> list[dict[str, Any]]:
     return [
-        {**r, "flags": [{"display_name": "Zwiebel"}], "flags_version": 11, "total_time_minutes": 30}
+        {**r, "flags": [{"display_name": "Zwiebel"}], "flags_version": 12, "total_time_minutes": 30}
         for r in recipes
     ]
 

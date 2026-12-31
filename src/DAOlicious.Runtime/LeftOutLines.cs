@@ -14,7 +14,7 @@ public static class LeftOutLines
         && !string.Equals(flag.Role, "Defining", StringComparison.OrdinalIgnoreCase);
 
     /// <summary>
-    /// How many lines the adapted view leaves out. A Yellow recipe whose only advice is to leave
+    /// How many lines, and foods only the steps name, the adapted view leaves out. A Yellow recipe whose only advice is to leave
     /// lines out has an adapted view too, without any substitute; a Red one has none.
     /// </summary>
     public static int CountOf(RecipeDetail recipe) => Marks(recipe).Count();
@@ -74,8 +74,9 @@ public static class LeftOutLines
         ArgumentNullException.ThrowIfNull(lines);
         ArgumentNullException.ThrowIfNull(marks);
         ArgumentNullException.ThrowIfNull(leftOut);
-        return [.. leftOut.Select(flag => new LeftOutReason(flag,
-            string.Join(", ", WordsAt(lines, marks.Index().Where(m => m.Item == flag).Select(m => m.Index)))))];
+        return [.. leftOut.Select(flag => new LeftOutReason(flag, flag.HasLine
+            ? string.Join(", ", WordsAt(lines, marks.Index().Where(m => m.Item == flag).Select(m => m.Index)))
+            : flag.DisplayName))];
     }
 
     /// <summary>
@@ -89,12 +90,20 @@ public static class LeftOutLines
         return [.. indexes.Order().Select(i => LineFood.Of(lines[i])).Distinct(StringComparer.OrdinalIgnoreCase)];
     }
 
+    /// <summary>The foods only the steps name (ADR 0097) that go like a line: the steps lose them.</summary>
+    public static IEnumerable<FlaggedIngredientDto> InSteps(IReadOnlyList<FlaggedIngredientDto> flags)
+    {
+        ArgumentNullException.ThrowIfNull(flags);
+        return flags.Where(f => f.InStepsOnly && Applies(f, flags));
+    }
+
     private static IEnumerable<FlaggedIngredientDto> Marks(RecipeDetail recipe)
     {
         ArgumentNullException.ThrowIfNull(recipe);
         return recipe.Verdict == Verdict.Red
             ? []
-            : IngredientMarks.Match(recipe.Ingredients, recipe.Flags).Where(m => Applies(m, recipe.Flags)).OfType<FlaggedIngredientDto>();
+            : IngredientMarks.Match(recipe.Ingredients, recipe.Flags).Where(m => Applies(m, recipe.Flags)).OfType<FlaggedIngredientDto>()
+                .Concat(InSteps(recipe.Flags));
     }
 }
 

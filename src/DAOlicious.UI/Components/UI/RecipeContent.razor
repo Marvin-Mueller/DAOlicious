@@ -173,8 +173,9 @@
             : [])];
         _unmarked = [.. IngredientMarks.Unmarked(Adapted ? _splitMarks : _marks, _flags, _carried.SelectMany(c => c))];
         _leftOut = Adapted
-            ? [.. _marks.OfType<FlaggedIngredientDto>().Where(f => LeftOutLines.Applies(f, _flags) && !_splits.ContainsKey(f)).Distinct()]
+            ? [.. _marks.OfType<FlaggedIngredientDto>().Where(f => LeftOutLines.Applies(f, _flags) && !_splits.ContainsKey(f)).Distinct(), .. LeftOutLines.InSteps(_flags)]
             : [];
+        _ = _unmarked.RemoveAll(_leftOut.Contains);
     }
 
     private LineWhy.Target? Why(FlaggedIngredientDto? flag) =>
