@@ -108,6 +108,7 @@ public sealed class ProductTickTests : IDisposable
 
         _ = Tick(("code", Barcode), ("key", "MILCH"));
         Assert.Equal("a", _list.TripMarketId());
+        Assert.Equal("a", _list.GetAll().Single(e => e.Name == "Milch").BoughtAt);
         Assert.Equal(1, _walks.TripDays().GetValueOrDefault("a"));
 
         _time.Advance(TimeSpan.FromMinutes(5));

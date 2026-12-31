@@ -23,6 +23,8 @@ Nobody has to say where they shop or which product they buy:
   chain, when a line is ticked by a scan. One product is only a hint, and two chains side by side
   settle nothing. With several markets of the chain, the usual one is taken, or none. A market
   ended by hand does not return within three hours of the ending (only the market that was the current one at the end), and a list split between people is left alone.
+  The line that settles the market counts as bought there; lines ticked before it stay without a market,
+  so the customs count ([shopping-abroad.md](../plans/shopping-abroad.md)) leaves them out.
 - **Bought twice in a row** (`BoughtProductStore`): the same barcode, or the same printed name, on two different
   days at the same market. Counted are lines ticked by a scan and receipt lines saved with a price.
   A scan goes before the shortened name on a receipt.

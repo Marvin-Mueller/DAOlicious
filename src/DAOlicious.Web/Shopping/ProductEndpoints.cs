@@ -85,9 +85,10 @@ public static partial class ProductEndpoints
             return ShoppingEndpoints.PagePath;
         }
 
-        list.SetDone([(line.Key, true)]);
+        // The market first: the tick stores on the line where it was bought.
         var now = time.GetUtcNow();
         learning.SettleMarket(products, now);
+        list.SetDone([(line.Key, true)]);
         if (!line.Done)
         {
             learning.Ticked(line.Key, now);
