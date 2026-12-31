@@ -69,6 +69,18 @@ public sealed partial class ShoppingListStore
         }
     }
 
+    /// <summary>Clock for the time of a tick (<see cref="ShoppingEntry.DoneAt"/>) and the start and end of a trip.</summary>
+    public TimeProvider Clock { get; init; } = TimeProvider.System;
+
+    /// <summary>The market of the trip that ended last, and when; null while a trip runs or when no time is known.</summary>
+    public (string MarketId, DateTimeOffset At)? EndedTrip()
+    {
+        lock (_gate)
+        {
+            return _trip.Load(t => t is not null)?.FirstOrDefault() is { MarketId: null or "", LastMarketId: { } last, EndedAt: { } at } ? (last, at) : null;
+        }
+    }
+
     /// <summary>
     /// Takes the market off the trip. The current market is followed by the next stop, the
     /// last one ends the trip (remembered for the next shop, as <see cref="ChooseTrip"/>).
@@ -264,7 +276,7 @@ public sealed partial class ShoppingListStore
         }
 
         _trip.Save([stops.Count == 0
-            ? new ShoppingTrip("", LastMarketId: current)
+            ? new ShoppingTrip("", LastMarketId: current, EndedAt: Clock.GetUtcNow())
             : new ShoppingTrip(stops[0], Next: stops.Count > 1 ? [.. stops.Skip(1)] : null, StartedAt: current is null ? Clock.GetUtcNow() : TripStartedAt())]);
         Bump();
     }

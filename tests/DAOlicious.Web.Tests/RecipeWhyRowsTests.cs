@@ -60,6 +60,28 @@ public sealed partial class RecipeWhyRowsTests : IDisposable
     }
 
     [Fact]
+    public async Task AFoodOnlyTheStepsName_StandsAboveTheLines_UntilTheAdaptedViewLeavesItOut()
+    {
+        var recipe = Gratin();
+        recipe = recipe with
+        {
+            // Without the tomato's: too much left out would be another dish, which has no adapted view.
+            Flags = [recipe.Flags[1], Flag("Sojasauce", "sojasauce") with { NamedIn = "step" }, Flag("Hartkäse", "hartkäse") with { NamedIn = "title", Role = "Garnish" }],
+            Instructions = ["Alles schichten.", "Mit Sojasauce würzen."],
+        };
+
+        var html = await PageAsync(recipe);
+        var adapted = ShownPage.Of(html);
+        Assert.Matches("data-testid=\"unmarked\">\\s*Darauf achten:\\s*<button[^>]+>Hartkäse</button>\\s*</p>", adapted);
+        Assert.Matches("data-testid=\"left-out\"><button[^>]+>Sojasauce</button>", Part(adapted, "why-changes"));
+        Assert.Contains("nur in den Schritten", adapted, StringComparison.Ordinal);
+        Assert.Contains("nur im Titel", adapted, StringComparison.Ordinal);
+
+        var written = ShownPage.Of(await PageAsync(recipe, "?version=original"));
+        Assert.Matches("data-testid=\"unmarked\">\\s*Darauf achten:[\\s\\S]*?>Sojasauce</button>,\\s*<button[^>]+>Hartkäse</button>", written);
+    }
+
+    [Fact]
     public async Task SeveralPeopleToAdaptFor_EachChangeSaysForWhom()
     {
         _ = _people.Save(null, "Robin", IntoleranceSettings.Default with { HistamineActive = false });

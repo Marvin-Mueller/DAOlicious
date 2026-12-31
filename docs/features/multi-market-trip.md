@@ -15,7 +15,8 @@ one list, the trip card and the item sheet instead of adding a second shopping f
    names change and two branches of a chain share one; the name-keyed stores of 11c and #159
    are matched by the market's current name when read (as today).
 2. **Where a new line's market comes from:** the item's usual market from 11c (the newest
-   product entry with a market, if that market is a favourite), else empty. Never a guess:
+   product entry with a market, if that market is a favourite), else empty. That product may also be
+   learned from repeated purchases ([learned-market.md](learned-market.md)). Never a guess about the shop:
    no stock, shelf or price claim (48c adds suggestions from the household's own data, shown
    with their reason, accepted by tap).
 3. **The trip is an ordered list of markets.** `shopping-trip.json` keeps its record and adds

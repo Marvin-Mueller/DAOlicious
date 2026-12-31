@@ -3258,6 +3258,8 @@
   "Homemade.Busy": "Se están valorando de nuevo vuestras recetas …",
   "Homemade.Line": "Casero: {0}",
   "Homemade.In": "en {0}",
+  "Named.In.step": "solo en los pasos",
+  "Named.In.title": "solo en el título",
   "Homemade.Job": "Marcando como casero",
   "Homemade.Done": "Valorado de nuevo",
   "Homemade.Failed": "Ahora no ha funcionado. Volved a intentarlo en un momento.",

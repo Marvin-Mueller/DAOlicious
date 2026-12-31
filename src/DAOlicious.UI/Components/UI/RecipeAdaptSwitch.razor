@@ -184,11 +184,12 @@ else
     // The keys carry a colon for running text; as the label of a row they go without.
     private string Label(string key) => T[key].TrimEnd(':');
 
-    // "Laktosefreie Sahne statt Sahne", one per line of the list, in its order, with the reason it was replaced for.
+    // "Laktosefreie Sahne statt Sahne", one per line of the list, in its order, then what only the steps name, with the reason it was replaced for.
     private List<(string Substitute, string Original, FlaggedIngredientDto? Flag)> Replaced() => Adapted is null ? [] : [.. Adapted.Lines
         .Select(l => (Substitute: l.Segments.FirstOrDefault(s => s.Substitute is not null)?.Substitute, l.Original))
         .Where(l => l.Substitute is not null)
         .Distinct()
+        .Concat(Adapted.Swaps.Where(s => Adapted.Lines.All(l => l.Original != s.Original)).Select(s => (Substitute: (string?)s.Substitute, s.Original)))
         .Select(l => (l.Substitute!, l.Original, Reasons.Find(f => Adapted.SwapOf(f)?.Original == l.Original)))];
 
     // "2, 4": the steps that name a substitute, counted from 1 like the list.
