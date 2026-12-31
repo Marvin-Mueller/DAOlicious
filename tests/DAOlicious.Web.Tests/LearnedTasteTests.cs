@@ -282,11 +282,35 @@ public sealed class LearnedTasteTests
         ];
         LearnedFood[] foods = [new("pilz", 0.6), new("wasser", 0.5), new("lachs", -0.2), new("gone", 0.9), new("alt", 0, TakenBack: true)];
 
-        var bubbles = TasteBubble.Of(foods, index, ContentLanguage.Original);
+        var bubbles = TasteBubble.Of(foods, [], index, ContentLanguage.Original);
 
         Assert.Equal(
-            [new("pilz", "Pilz", "mushroom", 3, true, false), new("lachs", "Lachs", null, 1, false, false), new("alt", "Alt", null, 1, true, true)],
+            [new("pilz", "Pilz", "mushroom", 3, true, false), new("lachs", "Lachs", null, 1, false, false), new("alt", "Alt", null, 1, null, true)],
             bubbles);
+    }
+
+    [Fact]
+    public void Bubbles_LeaveOutWhatThePersonSaid_InTheShownLanguageToo()
+    {
+        FlaggedIngredientDto flag = new("Koriander", "Supporting", nameof(ToleranceClass.WellTolerated), [], false, nameof(LactoseLoad.None), null)
+        {
+            DisplayNames = new Dictionary<string, string> { ["en"] = "Coriander" },
+        };
+        IReadOnlyList<IngredientInfo> index = [new("koriander", "Koriander", flag, 4), new("lachs", "Lachs", null, 4)];
+        LearnedFood[] foods = [new("koriander", 0.6), new("lachs", 0.6)];
+        var english = new ContentLanguage(["en"]);
+
+        Assert.Equal(["Coriander", "Lachs"], TasteBubble.Of(foods, [], index, english).Select(b => b.Name));
+        Assert.Equal(["Lachs"], TasteBubble.Of(foods, ["coriander"], index, english).Select(b => b.Name));
+    }
+
+    [Fact]
+    public void TakenBack_KeepsItsSideWhileThereAreSigns_AndClaimsNothingAfterwards()
+    {
+        IReadOnlyList<IngredientInfo> index = [new("lachs", "Lachs", null, 4)];
+
+        Assert.False(Assert.Single(TasteBubble.Of([new("lachs", -0.5, TakenBack: true)], [], index, ContentLanguage.Original)).Liked);
+        Assert.Null(Assert.Single(TasteBubble.Of([new("lachs", 0, TakenBack: true)], [], index, ContentLanguage.Original)).Liked);
     }
 
     [Fact]

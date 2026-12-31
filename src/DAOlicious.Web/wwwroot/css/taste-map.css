@@ -4,6 +4,7 @@
    outline and its cross turns into a plus. Tokens only (tokens.css).
 --------------------------------------------------------------------------- */
 .taste-map { display: grid; gap: var(--space-4); margin-bottom: var(--space-5); }
+.hint + .taste-map { margin-top: var(--space-3); }
 .taste-map__group > legend { padding: 0; }
 .taste-map + .chip-input > .field__label { margin-bottom: var(--space-2); }
 .taste-map__group { min-width: 0; margin: 0; padding: 0; border: 0; }

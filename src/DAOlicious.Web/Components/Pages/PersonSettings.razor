@@ -213,8 +213,8 @@ else
         _inHousehold = _draft?.InHousehold ?? _inHousehold;
         _formKey = FormKey();
         _causes = _person is null ? [] : DAOlicious.Web.Recipes.TriedCommonCauses.For(_person, Extras.GetAll(), id => Recipes.GetById(id));
-        _learned = _person is not null && Taste.Foods(_person) is { Count: > 0 } foods
-            ? DAOlicious.Web.Recipes.TasteBubble.Of(foods, Catalog.Ingredients(Extras.DeletedIds()), T.Language.Content)
+        _learned = _person is not null && Taste.Foods(_shown) is { Count: > 0 } foods
+            ? DAOlicious.Web.Recipes.TasteBubble.Of(foods, _shown.Dislikes ?? [], Catalog.Ingredients(Extras.DeletedIds()), T.Language.Content)
             : [];
     }
 
@@ -348,11 +348,8 @@ else
 
     private string OwnMeta(IntoleranceSettings s) => Few([.. s.Tolerated ?? [], .. s.NotTolerated ?? []]);
 
-    // What they said themselves first; without a word of theirs, what the app learned they like.
     private string TasteMeta(IReadOnlyList<string> dislikes) =>
-        _shown.LikesMild() || dislikes.Count > 0
-            ? Few([.. _shown.LikesMild() ? [T["People.Mild"]] : Array.Empty<string>(), .. dislikes])
-            : Few([.. _learned.Where(f => f.Liked && !f.TakenBack).Select(f => f.Name)]);
+        Few([.. _shown.LikesMild() ? [T["People.Mild"]] : Array.Empty<string>(), .. dislikes]);
 
     private string Few(IReadOnlyList<string> parts) => parts switch
     {

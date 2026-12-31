@@ -79,7 +79,7 @@ public sealed class ProfileStore(string filePath, Lock? gate = null, Func<DateOn
                     AgeGroup = ageGroup ?? all[index].AgeGroup,
                     Mild = Mild(all[index].AgeGroup, ageGroup, mild, all[index].Mild),
                     Appetite = appetite ?? all[index].Appetite,
-                    NotLearned = notLearned is null ? all[index].NotLearned : NoneAsNull(TasteRule.Clean(notLearned)),
+                    NotLearned = notLearned is null ? all[index].NotLearned : NoneAsNull(TasteRule.Clean(notLearned, TasteRule.MaxNotLearned)),
                 };
                 all[index] = stored;
             }

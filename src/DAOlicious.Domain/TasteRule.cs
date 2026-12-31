@@ -19,6 +19,9 @@ public static class TasteRule
     /// <summary>At most this many dislikes per person.</summary>
     public const int MaxDislikes = 20;
 
+    /// <summary>Learned tastes a person can take back: far more than anybody taps, it only bounds the file.</summary>
+    public const int MaxNotLearned = 500;
+
     /// <summary>At most this many characters per dislike.</summary>
     public const int MaxLength = 40;
 
@@ -40,7 +43,9 @@ public static class TasteRule
         Clean((typed ?? "").Split([',', ';', '\n', '\r'], StringSplitOptions.RemoveEmptyEntries));
 
     /// <inheritdoc cref="Clean(string?)"/>
-    public static IReadOnlyList<string> Clean(IEnumerable<string>? dislikes)
+    /// <param name="dislikes">The words.</param>
+    /// <param name="most">At most this many entries.</param>
+    public static IReadOnlyList<string> Clean(IEnumerable<string>? dislikes, int most = MaxDislikes)
     {
         var seen = new HashSet<string>(StringComparer.Ordinal);
         List<string> result = [];
@@ -56,7 +61,7 @@ public static class TasteRule
             }
 
             result.Add(word);
-            if (result.Count == MaxDislikes)
+            if (result.Count == most)
             {
                 break;
             }

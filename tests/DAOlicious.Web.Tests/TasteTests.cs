@@ -111,6 +111,15 @@ public sealed class TasteTests : IDisposable
     }
 
     [Fact]
+    public void Store_KeepsEveryTasteTakenBack()
+    {
+        var robin = Robin();
+        string[] many = [.. Enumerable.Range(1, 60).Select(i => $"zutat {i}")];
+
+        Assert.Equal(many, _store.Save(robin.Id, robin.Name, robin.Settings, notLearned: many).NotLearned);
+    }
+
+    [Fact]
     public void Store_KeepsDislikes_WhenACallerDoesNotEditThem_AndReadsOlderFiles()
     {
         var robin = Robin();

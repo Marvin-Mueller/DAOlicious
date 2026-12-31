@@ -38,7 +38,7 @@ public sealed partial class HouseholdTaste(
         var ballots = votes.Past(today)
             .SelectMany(v => v.Ballots.Select(b => new TasteBallot(b.Key, b.Value, v.Candidates)))
             .ToList();
-        if (all.Count + past.Count + ballots.Count == 0 && people.All(p => p.Dislikes is not { Count: > 0 }))
+        if (all.Count + past.Count + ballots.Count == 0 && people.All(p => p.Dislikes is not { Count: > 0 } && p.NotLearned is not { Count: > 0 }))
         {
             return LearnedTaste.Nothing;
         }

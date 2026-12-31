@@ -28,7 +28,7 @@ public sealed class LearnedTaste
     public const int MinDishes = 3;
 
     /// <summary>From this score on a dish counts as liked, below its negative as disliked.</summary>
-    internal const double Clear = 0.15;
+    public const double Clear = 0.15;
 
     /// <summary>Neutral evidence every ingredient starts with, so one dish does not decide about it.</summary>
     private const double Prior = 1.5;

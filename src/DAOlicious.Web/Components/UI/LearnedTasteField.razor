@@ -9,18 +9,19 @@
         <span id="learned-hint" class="visually-hidden">@T["People.Learned.Aria"]</span>
         @Group(liked: true, T["People.Learned.Likes"])
         @Group(liked: false, T["People.Learned.RatherNot"])
+        @Group(liked: null, T["People.Learned.TakenBack"])
     </div>
 }
 
 @code {
     [Parameter, EditorRequired] public IReadOnlyList<TasteBubble> Foods { get; set; } = [];
 
-    private RenderFragment Group(bool liked, string label) => __builder =>
+    private RenderFragment Group(bool? liked, string label) => __builder =>
     {
         var foods = Foods.Where(f => f.Liked == liked).ToList();
         if (foods.Count > 0)
         {
-            <fieldset class="taste-map__group @(liked ? "" : "taste-map__group--not")" aria-describedby="learned-hint">
+            <fieldset class="taste-map__group @(liked == true ? "" : "taste-map__group--not")" aria-describedby="learned-hint">
                 <legend class="field__label">@label</legend>
                 <div class="taste-map__foods">
                     @foreach (var food in foods)
