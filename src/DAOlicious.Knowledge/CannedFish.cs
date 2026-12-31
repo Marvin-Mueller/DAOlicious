@@ -52,7 +52,7 @@ internal static partial class CannedFish
         var isAllOfThem = tokens.Take(pack).Reverse().TakeWhile(t => !Stop().IsMatch(t)).Any(t => Each().IsMatch(t));
         if (isAllOfThem)
         {
-            var each = FoodBehind(tokens, pack + 1, named) is { } first ? tokens[first..OwnAmount(tokens, first)] : tokens;
+            var each = FoodBehind(tokens, pack + 1, named) is { } first ? tokens[first..OwnAmount(tokens, first, named)] : tokens;
             return each.Find(t => IsWord(t) && named(t) == Named.Fish);
         }
 
@@ -106,7 +106,7 @@ internal static partial class CannedFish
             if (EndOfBracket(tokens, i) is { } end)
             {
                 var inside = tokens.FindIndex(i, end - i, t => NamesFood(t, named));
-                if (inside >= 0)
+                if (inside >= 0 && !TellsOnlyTheMedium(i + 1, end))
                 {
                     return named(tokens[inside]) == Named.Fish ? inside : null;
                 }
@@ -128,12 +128,19 @@ internal static partial class CannedFish
         }
 
         return null;
+
+        // "1 Dose (in Öl eingelegt) Forelle"
+        bool TellsOnlyTheMedium(int start, int end)
+        {
+            return EndOfMedium(tokens, start, named) is not null && !tokens[start..end].Exists(t => named(t) == Named.Fish);
+        }
     }
 
     /// <summary>
     /// The last word of "in Öl eingelegte", "mit Kräutern marinierter" or "in Olivenöl" at <paramref name="at"/>, or null.
     /// Without a word like "eingelegte" only a food directly behind the "in" is what the fish lies in: in "in Stücken
-    /// Tomaten" it is the content.
+    /// Tomaten" it is the content. Fish is never what something lies in, and a word like "gehackte" right behind a comma
+    /// or "und" belongs to the next food ("in Öl, gehackte Petersilie").
     /// </summary>
     private static int? EndOfMedium(List<string> tokens, int at, Func<string, Named> named)
     {
@@ -144,16 +151,38 @@ internal static partial class CannedFish
         }
 
         var noun = tokens.FindIndex(at + 1, t => IsWord(t) && (char.IsUpper(t[0]) || NamesFood(t, named)));
-        if (noun < 0 || tokens[at..noun].Exists(t => t != tokens[at] && Stop().IsMatch(t)))
+        if (noun < 0 || named(tokens[noun]) == Named.Fish || tokens[at..noun].Exists(t => t != tokens[at] && Stop().IsMatch(t)))
         {
             return null;
         }
 
-        for (var i = noun + 1; i < tokens.Count && (IsWord(tokens[i]) || tokens[i] == ","); i++)
+        var expectsNoun = false;
+        for (var i = noun + 1; i < tokens.Count; i++)
         {
-            if (Kept().IsMatch(tokens[i]))
+            var token = tokens[i];
+            if (Joiner().IsMatch(token))
             {
-                return i;
+                expectsNoun = true;
+            }
+            else if (!IsWord(token) || Stop().IsMatch(token))
+            {
+                break;
+            }
+            else if (Kept().IsMatch(token))
+            {
+                if (!expectsNoun)
+                {
+                    return i;
+                }
+            }
+            else if (char.IsUpper(token[0]) || NamesFood(token, named))
+            {
+                if (!expectsNoun || named(token) == Named.Fish)
+                {
+                    break;
+                }
+
+                expectsNoun = false;
             }
         }
 
@@ -161,7 +190,7 @@ internal static partial class CannedFish
     }
 
     /// <summary>Where the foods of a "je 1 Dose" end: at the next food with an amount of its own or a fresh one.</summary>
-    private static int OwnAmount(List<string> tokens, int from)
+    private static int OwnAmount(List<string> tokens, int from, Func<string, Named> named)
     {
         var depth = 0;
         for (var i = from + 1; i < tokens.Count; i++)
@@ -173,7 +202,8 @@ internal static partial class CannedFish
                 _ => 0,
             };
             // The "5" of "1,5 kg" is no new amount.
-            var isAmount = char.IsDigit(tokens[i][0]) && Stop().IsMatch(tokens[i - 1]) && !char.IsDigit(tokens[i - 2][0]);
+            var isAmount = char.IsDigit(tokens[i][0]) && Stop().IsMatch(tokens[i - 1]) && !char.IsDigit(tokens[i - 2][0])
+                && IsAmountOfAFood(tokens, i, named);
             if (depth == 0 && (isAmount || OnItsOwn().IsMatch(tokens[i])))
             {
                 return i;
@@ -181,6 +211,33 @@ internal static partial class CannedFish
         }
 
         return tokens.Count;
+    }
+
+    /// <summary>"200 g Forelle", but not the size of the pack in front: "Mais, <b>285 g</b>, und Forelle".</summary>
+    private static bool IsAmountOfAFood(List<string> tokens, int number, Func<string, Named> named)
+    {
+        for (var i = number + 1; i < tokens.Count; i++)
+        {
+            if (NamesFood(tokens[i], named))
+            {
+                return true;
+            }
+
+            if (EndOfBracket(tokens, i) is { } end && !tokens[i..end].Exists(t => NamesFood(t, named)))
+            {
+                i = end;
+            }
+            else if (Stop().IsMatch(tokens[i]))
+            {
+                // "1,5 kg", "1/2"
+                if (!char.IsDigit(tokens[i - 1][0]) || i + 1 >= tokens.Count || !char.IsDigit(tokens[i + 1][0]))
+                {
+                    return false;
+                }
+            }
+        }
+
+        return false;
     }
 
     /// <summary>
@@ -317,6 +374,10 @@ internal static partial class CannedFish
     /// <summary>Where the food of a pack in front ends.</summary>
     [GeneratedRegex(@"^(?:[,;:()\[\]/+&–—-]|und|oder|sowie|plus|bzw|mit|samt|nebst|zu[mr]?|für)$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex Stop();
+
+    /// <summary>What joins the things a food lies in: "in Öl <b>und</b> Kräutern eingelegte".</summary>
+    [GeneratedRegex("^(?:[,/&+]|und|oder|sowie)$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex Joiner();
 
     [GeneratedRegex("^(?:oder|bzw|beziehungsweise|/)$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex Or();
