@@ -32,5 +32,30 @@ that suit the people of "Today for". Which portals are read, and why only those:
 Whether the search reached the portal: `discover` in [`/ops/status`](../automation/operations.md#reading-the-status-agents).
 The demo household never shows finds: it has a database of its own, which the search does not write.
 
-Not done on purpose: no picture (it belongs to the portal), no "not interested" button (a find
+## From the web: a recipe by its name
+
+Searching a dish on the recipe list, or typing its name on the add page (which leads there), shows up
+to five recipes "From the web" (`WebRecipeSearch`, `WebRecipeHits`): below the household's own hits, or
+first when there are none.
+
+- **Source**: the names in Fooby's sitemap, stored each night (`web_recipes.py`, about 8,500).
+  Migusto and Swissmilk give none: they are for private use only, and Migusto's addresses end in a
+  number instead of the name (`Portal.names` in `discover.py`).
+  Searching asks nobody anything. The first names arrive with the first nightly search.
+  With `Daolicious:Ingest:DiscoverRecipes` off nothing is shown, also not names stored earlier; the names of
+  a portal that no longer gives any are deleted by the next search.
+- **Match**: like the household's own recipes (`RecipeSearch`: spellings, typos), plus words written
+  apart ("Kürbislasagne"). The plain dish comes before its variations.
+  Left out is what the household has; a recipe in its trash is offered, and the import brings it back.
+- **Name**: read back from the address, so umlauts and lost accents are restored by rule and list; an
+  address with letters nobody can guess is left out. The import takes the real title.
+- **No traffic light**: nobody has read these recipes. A tap imports and rates one, like a find.
+- **Picture**: a shelf of photo cards. The browser loads the small picture from the portal's own server
+  (`WebRecipePicture`: the address follows from the recipe's number, so no page is read) and sends no
+  referrer; the portal is named above the cards. Nothing is copied. Without a picture the card keeps
+  the dish's first letter.
+- Hidden with a filter (time, diet, ...), because a name says nothing about it.
+
+Not done on purpose: no time and no traffic light before the import (each would need the recipe page,
+and Fooby asks for 10 seconds between two), no "not interested" button (a find
 leaves by itself after a week), no push.
