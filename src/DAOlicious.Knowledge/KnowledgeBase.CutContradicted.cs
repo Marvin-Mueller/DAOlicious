@@ -135,7 +135,7 @@ public sealed partial class KnowledgeBase
         |metzger(?:ei)?|fleischer(?:ei)?|(?:fleisch)?theke|markt|hof|bauer(?:n(?:hof)?)?|region|bio(?:qualit(?:ä|ae)t|fleisch)?|qualit(?:ä|ae)t|weide(?:haltung)?|freiland(?:haltung)?|tk|tiefgek(?:ü|ue)hlt
         |black|angus|aberdeen|hereford|wagyu|galloway|simmental(?:er)?|charolais|limousin|prime|choice|irish|irland|schweiz|deutschland|(?:ö|oe)sterreich|argentinien|uruguay|usa
         |frisch|roh|mager|zart|saftig|scharf|flach|rand|dick|d(?:ü|ue)nn|fein|grob|ganz|halb|klein|gro(?:ß|ss)|lang|kurz|trocken|mehr|belieben|bedarf|geschmack|wunsch
-        |leicht|etwas|dicker|d(?:ü|ue)nner|mundgerecht|grill|pfanne|(?:back)?ofen|topf|messer|vakuum|suppen?|g(?:ä|ae)ste|verbrauch|verzehr|marmorierung
+        |leicht|etwas|dicker|d(?:ü|ue)nner|mundgerecht(?:e[mnrs]?)?|grill|pfanne|(?:back)?ofen|topf|messer|vakuum|suppen?|g(?:ä|ae)ste|verbrauch|verzehr|marmorierung
         |grillen|kochen|schmoren|kurzbraten|schmorbraten|(?:koch|grill)fleisch|grillsteaks?
         |oder|sowie|plus|beziehungsweise|statt|alternativ|ersatzweise|wahlweise|salz|pfeffer|(?:oliven|raps|sonnenblumen)?(?:ö|oe)l|butter|medium|rare|(?:mittel|end)st(?:ü|ue)ck|schweizer|minuten?|vorher|nehmen)$
         """, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.IgnorePatternWhitespace)]
