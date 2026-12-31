@@ -45,6 +45,7 @@ from pathlib import Path
 from typing import Any
 
 from daolicious_ingest import bring_back, dish_draft, draft_units, generate_draft
+from daolicious_ingest.claude_api import ClaudeClient
 from daolicious_ingest.draft_error import DraftError
 from daolicious_ingest.found_so_far import FoundSoFar
 from daolicious_ingest.llm_answer import ask_claude
@@ -252,7 +253,7 @@ def _foreign_language(value: Any) -> str | None:  # noqa: ANN401 -- JSON value
 def extract(
     draft_dir: Path,
     *,
-    client: Any = None,  # noqa: ANN401 -- anthropic client or test double
+    client: Any = None,  # noqa: ANN401 -- Claude client or test double
     model: str = DEFAULT_MODEL,
     fetch_post: Callable[[str], SocialPost] | None = None,
 ) -> dict[str, Any]:
@@ -347,7 +348,7 @@ def _read(path: Path) -> str:
     return path.read_text(encoding="utf-8").strip() if path.is_file() else ""
 
 
-def default_client(timeout_s: float = _REQUEST_TIMEOUT_S) -> Any:  # noqa: ANN401 -- anthropic.Anthropic or None
+def default_client(timeout_s: float = _REQUEST_TIMEOUT_S) -> Any:  # noqa: ANN401 -- Claude client or None
     """Claude client when ``ANTHROPIC_API_KEY`` is set, else None (*timeout_s* per request).
 
     ``DAOLICIOUS_LLM_FIXTURE`` (end-to-end tests only) names a JSON file with a fixed
@@ -359,9 +360,7 @@ def default_client(timeout_s: float = _REQUEST_TIMEOUT_S) -> Any:  # noqa: ANN40
     key = os.environ.get("ANTHROPIC_API_KEY", "").strip()
     if not key:
         return None
-    import anthropic  # noqa: PLC0415
-
-    return anthropic.Anthropic(api_key=key, timeout=timeout_s, max_retries=1)
+    return ClaudeClient(api_key=key, timeout=timeout_s, max_retries=1)
 
 
 def main(argv: list[str] | None = None) -> int:

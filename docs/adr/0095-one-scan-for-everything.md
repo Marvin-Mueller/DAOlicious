@@ -78,7 +78,7 @@ there. So one tap leads to a page with all three, the camera already running.
 14. **The reader is up before the photo is, and says what it reads while it reads.** Measured live on a
    receipt photo: 0.2 s upload, 2.5 s to start Python, 3 s for the model, and a scan started Python
    twice. Opening the camera now starts one process (`WarmReader`, `warm_reader.py`) that sorts and reads
-   one folder after the other. It holds about 95 MB, so it ends after 45 s without a photo (15 s after
+   one folder after the other. It holds about 35 MB, more with a photo, so it ends after 45 s without a photo (15 s after
    one), when memory runs low, and before any other ingest process starts (only the demo
    household's seed at app start does not ask, no camera is open then); it is not started with less
    than 192 MB free, and without it a job starts Python as before. The answer is streamed: the names in

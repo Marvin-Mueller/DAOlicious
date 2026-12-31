@@ -11,11 +11,12 @@ import json
 from collections.abc import Callable
 from typing import Any
 
+from daolicious_ingest.claude_api import ClaudeError
 from daolicious_ingest.draft_error import DraftError
 
 
 def ask_claude(  # noqa: PLR0913 -- keyword-only request options
-    client: Any,  # noqa: ANN401 -- anthropic client, duck-typed for tests
+    client: Any,  # noqa: ANN401 -- Claude client, duck-typed for tests
     model: str,
     content: list[dict[str, Any]],
     *,
@@ -25,8 +26,6 @@ def ask_claude(  # noqa: PLR0913 -- keyword-only request options
     so_far: Callable[[str], None] | None = None,
 ) -> dict[str, Any]:
     """One request; returns the parsed fields or raises ``DraftError``."""
-    import anthropic  # noqa: PLC0415 -- only needed with a key
-
     request: dict[str, Any] = {
         "model": model,
         "max_tokens": max_tokens,
@@ -49,8 +48,8 @@ def ask_claude(  # noqa: PLR0913 -- keyword-only request options
                     text += piece
                     so_far(text)
                 response = stream.get_final_message()
-    except anthropic.APIError as exc:
-        raise DraftError("llm_failed", f"{type(exc).__name__}: {exc}") from exc
+    except ClaudeError as exc:
+        raise DraftError("llm_failed", str(exc)) from exc
 
     if response.stop_reason != "end_turn":
         raise DraftError("llm_failed", f"stop_reason={response.stop_reason}")

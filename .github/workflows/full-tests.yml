@@ -5,7 +5,7 @@ name: Full tests
 #
 # Two required checks of the master ruleset come only from here: ".NET" and "Build Docker
 # image". Until this has run for a head, they are missing and GitHub refuses the merge, so a
-# push after the approval needs a new run: auto-merge off and on again. Why: ADR 0101.
+# push after the approval needs a new approval and with it a new run. Why: ADR 0101.
 
 on:
   pull_request:

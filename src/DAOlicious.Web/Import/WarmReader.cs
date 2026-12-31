@@ -10,7 +10,7 @@ namespace DAOlicious.Web.Import;
 /// small machine as long as reading does, and a scan needs it twice: to sort the photo and to read it.
 /// The camera page asks for it (<see cref="PrepareAsync"/>), the jobs use it (<see cref="RunAsync"/>), and it
 /// ends after a short idle time, when memory runs low or before another ingest process starts:
-/// it needs about a fifth of the machine's memory. Without it a job starts Python as before.
+/// with a photo in it, it takes a good part of the small machine's memory. Without it a job starts Python as before.
 /// </summary>
 public sealed partial class WarmReader(IOptions<RecipeImportOptions> options, DraftReading reading, ILogger<WarmReader> logger) : IDisposable
 {

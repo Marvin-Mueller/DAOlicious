@@ -124,7 +124,7 @@ def clean(answer: dict[str, Any]) -> dict[str, Any]:
 def design_menu(
     draft_dir: Path,
     *,
-    client: Any = None,  # noqa: ANN401 -- anthropic client or test double
+    client: Any = None,  # noqa: ANN401 -- Claude client or test double
     model: str = DEFAULT_MODEL,
 ) -> dict[str, Any]:
     """Pick a design for ``text.txt`` and write ``design.json``."""

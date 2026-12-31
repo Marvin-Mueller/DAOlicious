@@ -102,7 +102,7 @@ def reconvert(
     draft_dir: Path,
     origin: str,
     *,
-    client: Any,  # noqa: ANN401 -- anthropic client or test double
+    client: Any,  # noqa: ANN401 -- Claude client or test double
     model: str,
 ) -> dict[str, Any]:
     """Convert ``draft.json`` again for *origin* and write it back; removes ``units.txt``.

@@ -14,8 +14,9 @@ import time
 from collections.abc import Callable, Mapping, Sequence
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, Any, Protocol
+from typing import Any, Protocol
 
+from daolicious_ingest.claude_api import ClaudeClient
 from daolicious_ingest.llm_client import (
     BudgetedClaude,
     ClaudeOptions,
@@ -23,9 +24,6 @@ from daolicious_ingest.llm_client import (
     setup_from_env,
     warn,
 )
-
-if TYPE_CHECKING:
-    import anthropic
 
 DEFAULT_MODEL = "claude-opus-5-5"
 
@@ -50,7 +48,6 @@ _OPTIONS = ClaudeOptions(
     default_budget_s=DEFAULT_TIME_BUDGET_S,
     timeout_s=_REQUEST_TIMEOUT_S,
     max_retries=_MAX_RETRIES,
-    without_package="no translation",
 )
 
 # German is the language every stored recipe is kept in, because the knowledge base matches
@@ -302,7 +299,7 @@ class ClaudeRecipeTranslator(BudgetedClaude[TranslationCache]):
 
     def __init__(
         self,
-        client: anthropic.Anthropic,
+        client: ClaudeClient,
         cache: TranslationCache,
         model: str = DEFAULT_MODEL,
         time_budget_s: float = DEFAULT_TIME_BUDGET_S,

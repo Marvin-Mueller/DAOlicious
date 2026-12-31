@@ -1,0 +1,23 @@
+@using DAOlicious.Web.Accounts
+@using DAOlicious.Web.Household
+@inject ProfileStore People
+@* Under the diary: whose diary is hidden because their account was removed, with the way to the
+   invitation on their page, so nobody takes it for lost. Only for signed-in accounts. *@
+@foreach (var p in _kept)
+{
+    <p class="hint diary__visibility"><Icon Name="key" /><a href="@($"{AccountEndpoints.MinePath(p.Id)}#zugang")">@T["Diary.Kept", p.Name]</a></p>
+}
+
+@code {
+    [CascadingParameter] private HttpContext? HttpContext { get; set; }
+
+    private IReadOnlyList<PersonProfile> _kept = [];
+
+    protected override void OnParametersSet()
+    {
+        if (SignedIn.Account(HttpContext) is not null && HttpContext!.RequestServices.CurrentKeptPeople() is { Count: > 0 } ids)
+        {
+            _kept = [.. People.GetAll().Where(p => ids.Contains(p.Id))];
+        }
+    }
+}
