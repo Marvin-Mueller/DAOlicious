@@ -8,7 +8,7 @@
    the first. The hero and the steps' camera marks open it too (data-viewer-index). *@
 @if (Strip.Count > 0 || Videos.Count > 0 || Trouble)
 {
-    <SectionFold HeadingId="recipe-photos-heading" Title="@Heading" KeepOpen="photos" Class="recipe__photos" Open="Trouble" Sub>
+    <SectionFold HeadingId="recipe-photos-heading" Title="@Heading" KeepOpen="photos" Class="recipe__photos" Arrive="@(Problem is not null)" Sub>
         <div id="@RecipeMediaEndpoints.PhotosAnchor" class="gallery">
             @if (ProblemText is { } problem)
             {
@@ -158,7 +158,7 @@
     /// <summary>Own photo files of the recipe, step pictures included (the limit counts both).</summary>
     [Parameter] public int PhotoCount { get; set; }
 
-    /// <summary>Problem code from the last upload (<c>?media=</c>), a photo's or a video's.</summary>
+    /// <summary>How adding a photo or video went (<c>?media=</c>): a problem code or <see cref="RecipeMediaEndpoints.Saved"/>.</summary>
     [Parameter] public string? Problem { get; set; }
 
     private bool HasRoom => PhotoCount < RecipePhotoStore.MaxPerRecipe;

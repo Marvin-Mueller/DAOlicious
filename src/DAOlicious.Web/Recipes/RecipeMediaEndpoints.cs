@@ -42,7 +42,7 @@ public static class RecipeMediaEndpoints
                     photos.Delete(replaced);
                 }
 
-                return Results.LocalRedirect(MediaPath(id, stepProblem));
+                return Results.LocalRedirect(MediaPath(id, stepProblem ?? Saved));
             }
 
             var free = RecipePhotoStore.MaxPerRecipe - extras.Get(id).PhotoCount;
@@ -85,7 +85,7 @@ public static class RecipeMediaEndpoints
                 return Results.LocalRedirect(RecipeEndpoints.RecipePath(id));
             }
 
-            return Results.LocalRedirect(MediaPath(id, problem));
+            return Results.LocalRedirect(MediaPath(id, problem ?? Saved));
         }).WithMetadata(new RequestSizeLimitAttribute(MaxRequestBytes));
 
         _ = app.MapPost("/recipes/photo/cover", (IFormCollection form, RecipeExtrasStore extras) =>
@@ -130,7 +130,7 @@ public static class RecipeMediaEndpoints
             string? problem = "link";
             if (RecipeVideo.From(form["url"]) is { } video)
             {
-                problem = extras.AddVideo(id, video) ? null : "videos";
+                problem = extras.AddVideo(id, video) ? Saved : "videos";
             }
 
             return Results.LocalRedirect(MediaPath(id, problem));
@@ -145,6 +145,9 @@ public static class RecipeMediaEndpoints
 
         return app.MapStepPhotoEndpoints().MapRecipeVoiceEndpoints();
     }
+
+    /// <summary>Code for "it is stored": the page opens its photos and videos and goes there.</summary>
+    public const string Saved = "ok";
 
     /// <summary>Anchor of the photo strip on the recipe page (<c>RecipeGallery</c>).</summary>
     public const string PhotosAnchor = "fotos";

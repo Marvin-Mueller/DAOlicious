@@ -25,13 +25,16 @@ test('The nutrition label opens from the energy under the title', async ({ page 
 
   await expectNoHorizontalScroll(page);
 
-  // On paper the label stands after the steps, without a tap.
+  // On paper the label stands after the steps, without a tap, and the people stand with the ingredients.
   await page.keyboard.press('Escape');
+  await expect(page.locator('.fact-strip .fact-strip__tap')).toHaveCount(1);
   await page.emulateMedia({ media: 'print' });
   const paper = page.locator('.nutri .fact-label');
   await expect(paper).toBeVisible();
   const steps = await page.getByRole('heading', { name: 'Zubereitung' }).boundingBox();
   expect((await paper.boundingBox())!.y).toBeGreaterThan(steps!.y);
+  await expect(energy(page)).toBeVisible();
+  await expect(page.locator('.fact-strip .fact-strip__tap')).toBeHidden();
 });
 
 test('Rough values already say so under the title', async ({ page }) => {

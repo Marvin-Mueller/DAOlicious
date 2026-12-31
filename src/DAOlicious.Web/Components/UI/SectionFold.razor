@@ -3,8 +3,8 @@
    (nutrition, "Wie war's?", the groups of the help page). Native <details>, no JS; a link to
    the section or to anything in it opens it, and it stays as the person left it for the
    browser session (js/hash-fold.js). *@
-<section id="@Id" class="@($"section {Class}".TrimEnd())" aria-labelledby="@HeadingId" data-tour="@Tour">
-    <details class="fold" data-keep-open="@KeepOpen" open="@Open">
+<section id="@Id" class="@($"section {Class}".TrimEnd())" aria-labelledby="@HeadingId" data-tour="@Tour" data-scroll-here="@(Arrive ? "" : null)">
+    <details class="fold" data-keep-open="@KeepOpen" open="@(Open || Arrive)">
         <summary class="fold__summary">
             @if (Sub)
             {
@@ -45,6 +45,9 @@
 
     /// <summary>Open from the start.</summary>
     [Parameter] public bool Open { get; set; }
+
+    /// <summary>Something in it was just saved or refused: open, and the page goes there (js/app.js).</summary>
+    [Parameter] public bool Arrive { get; set; }
 
     /// <summary>Extra classes on the section.</summary>
     [Parameter] public string? Class { get; set; }

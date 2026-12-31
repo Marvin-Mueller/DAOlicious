@@ -7,7 +7,7 @@
    (js/pages/voice-recorder.js); without a microphone or script the same form takes an audio file. *@
 @if (Voices.Count > 0 || ProblemText is not null)
 {
-    <SectionFold Id="@RecipeVoiceEndpoints.Anchor" HeadingId="voices-heading" Title="@T["Recipe.Voice.Section"]" Value="@Tellers" KeepOpen="voices" Open="@(Result is not null)" Tour="recipe-voice" Sub>
+    <SectionFold Id="@RecipeVoiceEndpoints.Anchor" HeadingId="voices-heading" Title="@T["Recipe.Voice.Section"]" Value="@Tellers" KeepOpen="voices" Arrive="@(Result is not null)" Tour="recipe-voice" Sub>
         <div class="voices">
         @if (ProblemText is { } problem)
         {

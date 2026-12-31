@@ -1,6 +1,7 @@
 /* Time, people and energy in one line under the recipe's title (RecipeFactStrip.razor). */
 .fact-strip {
     display: flex;
+    flex-wrap: wrap;
     margin-top: var(--space-3);
     border-block: 1px solid var(--color-line);
     list-style: none;
@@ -40,6 +41,9 @@ button.fact-strip__cell:active { background: var(--color-overlay); }
 /* The household's own note on the recipe page. */
 .recipe-note .fold__value { flex: 1; min-width: 0; overflow: hidden; text-align: end; text-overflow: ellipsis; white-space: nowrap; }
 .recipe-note .fold[open] .fold__value { visibility: hidden; }
+/* The native app's page shows it unfolded (RecipeContent.razor). */
+.recipe-note__head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); margin-bottom: var(--space-3); }
+.recipe-note__head .section__title { margin-bottom: 0; }
 .recipe-note__text { white-space: pre-line; overflow-wrap: anywhere; line-height: var(--leading-body); }
 
 /* "Tolerated it?" per person: name with answer on the left, yes/no or "Change" on the right. */

@@ -286,7 +286,7 @@ else
                 @WhyChanges(flags, other, answered: false, print: true)
             </template>
         }
-        <RecipePrintFoot SourceUrl="@(HasSource ? _recipe.SourceUrl : null)" Book="@(_extras.Book)" />
+        <RecipePrintFoot Origin="@OriginLine" SourceUrl="@(HasSource ? _recipe.SourceUrl : null)" Book="@(_extras.Book)" />
     </article>
 }
 

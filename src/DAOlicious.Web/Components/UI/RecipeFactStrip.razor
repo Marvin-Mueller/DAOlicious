@@ -17,7 +17,7 @@
             }
             @if (Servings is not null)
             {
-                <li>
+                <li class="fact-strip__tap">
                     <button type="button" class="fact-strip__cell" popovertarget="@AudiencePicker.SheetIdFor()" aria-haspopup="dialog">
                         <Icon Name="users" /><strong class="fact-strip__value">@Headcount</strong><span class="visually-hidden">@T.Plural("Recipe.Facts.People", Headcount)</span>
                     </button>
@@ -25,7 +25,7 @@
             }
             @if (_energy is not null || _gap)
             {
-                <li>
+                <li class="@(_gap ? "fact-strip__tap" : null)">
                     <button type="button" class="fact-strip__cell" popovertarget="@RecipeNutrition.SheetId" aria-haspopup="dialog" data-tour="nutrition">
                         <strong class="fact-strip__value">
                             @if (_energy is not null)
