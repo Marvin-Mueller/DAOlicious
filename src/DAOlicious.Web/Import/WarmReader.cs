@@ -45,7 +45,8 @@ public sealed partial class WarmReader(IOptions<RecipeImportOptions> options, Dr
     /// <summary>Starts the reader unless one is up, busy or the machine is short of memory.</summary>
     public async Task PrepareAsync()
     {
-        if (!reading.Enabled || !await _turn.WaitAsync(0).ConfigureAwait(false))
+        // A household without the model never gets to use it.
+        if (!reading.Enabled || ModelAccess.IsOff || !await _turn.WaitAsync(0).ConfigureAwait(false))
         {
             return;
         }

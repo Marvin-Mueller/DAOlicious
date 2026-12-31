@@ -67,7 +67,7 @@ public static class MarketRadius
 /// on demand like an import. The only network access is there; the app reads the file.
 /// </summary>
 public sealed partial class PythonMarketLoader(
-    IOptions<RecipeImportOptions> options, ILogger<PythonMarketLoader> log) : IMarketLoader
+    IOptions<RecipeImportOptions> options, WarmReader reader, ILogger<PythonMarketLoader> log) : IMarketLoader
 {
     /// <summary>Above the module's own deadline (75 s over several Overpass instances).</summary>
     private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(85);
@@ -94,6 +94,7 @@ public sealed partial class PythonMarketLoader(
             psi.ArgumentList.Add(arg);
         }
 
+        await reader.MakeRoomAsync().ConfigureAwait(false);
         using var cts = CancellationTokenSource.CreateLinkedTokenSource(ct);
         cts.CancelAfter(Timeout);
         var memory = MemoryGuard.ForMachine.Watch(cts);

@@ -1,6 +1,12 @@
+using DAOlicious.Web.Localization;
 using DAOlicious.Web.Profiles;
 
 namespace DAOlicious.Web.History;
+
+/// <summary>How an undo went, for <c>js/pages/added-note.js</c>.</summary>
+/// <param name="Undone">Whether the entry is undone now, by whatever way.</param>
+/// <param name="Stays">What stayed and why, in the reader's language; null when all of it is gone.</param>
+public sealed record UndoAnswer(bool Undone, string? Stays);
 
 /// <summary>Undo and "put back" of a history entry. The message after cooking has an address of its own, <see cref="Recipes.CookFinish.UndoPath"/>.</summary>
 public static class HistoryEndpoints
@@ -38,9 +44,28 @@ public static class HistoryEndpoints
     /// <summary>Maps both routes.</summary>
     public static IEndpointRouteBuilder MapHistoryEndpoints(this IEndpointRouteBuilder app)
     {
-        _ = app.MapPost(UndoPath, (IFormCollection form, HistoryUndo history) => Move(form, history, undo: true));
+        _ = app.MapPost(UndoPath, (IFormCollection form, HttpRequest request, HistoryUndo history, Texts t) => Undo(form, request, history, t));
         _ = app.MapPost(RedoPath, (IFormCollection form, HistoryUndo history) => Move(form, history, undo: false));
         return app;
+    }
+
+    // The message about what was just added stays on its page and has to know how the undo went.
+    private static IResult Undo(IFormCollection form, HttpRequest request, HistoryUndo history, Texts t)
+    {
+        if (!request.Headers.Accept.ToString().StartsWith("application/json", StringComparison.Ordinal))
+        {
+            return Move(form, history, undo: true);
+        }
+
+        var id = form[IdField].ToString();
+        _ = history.Move(id, undo: true);
+        var item = history.Items().FirstOrDefault(i => i.Entry.Id == id);
+        return Results.Json(new UndoAnswer(item?.Undone ?? true, item switch
+        {
+            { Undone: true, Kept.Count: > 0 } => t["History.Kept", string.Join(", ", item.Kept)],
+            { Undone: false } => t["History.Changed"],
+            _ => null,
+        }));
     }
 
     private static IResult Move(IFormCollection form, HistoryUndo history, bool undo)

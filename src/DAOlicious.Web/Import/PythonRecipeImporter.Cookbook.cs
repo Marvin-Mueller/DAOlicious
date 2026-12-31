@@ -9,7 +9,7 @@ public sealed partial class PythonRecipeImporter
     public Task<ImportOutcome> LayOutCookbookAsync(string folder, CancellationToken ct)
     {
         var (pythonPath, workingDir, _) = ResolvePaths(_options);
-        return RunPipelineAsync(
+        return RunAloneAsync(
             pythonPath, workingDir, ["-m", "daolicious_ingest.book_pdf", "--dir", folder],
             _options.RefreshTimeoutSeconds, new TextRef("Cookbook.Order"), progress: null, ct, background: true);
     }

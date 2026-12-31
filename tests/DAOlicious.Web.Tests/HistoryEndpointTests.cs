@@ -58,6 +58,39 @@ public sealed partial class ShoppingEndpointsTests
         _ = Assert.Single(_list.GetAll());
     }
 
+    /// <summary>The message about what was just added stays on its page: it has to know how the undo went.</summary>
+    [Fact]
+    public async Task History_UndoAskedForJson_SaysWhatStayed()
+    {
+        async Task<UndoAnswer?> AskAsync()
+        {
+            using var request = new HttpRequestMessage(HttpMethod.Post, HistoryEndpoints.UndoPath);
+            request.Content = new FormUrlEncodedContent(new Dictionary<string, string>
+            {
+                [PageForm.TokenField] = await _client.TokenAsync(PantryEndpoints.PagePath),
+                [HistoryEndpoints.IdField] = Newest.Id,
+            });
+            request.Headers.Accept.ParseAdd("application/json");
+            using var response = await _client.SendAsync(request);
+            return await response.Content.ReadFromJsonAsync<UndoAnswer>();
+        }
+
+        _ = await PostAsync("/recipe/gratin", "/shopping/recipes", new() { ["recipeId"] = "gratin" });
+        Assert.Equal(new UndoAnswer(true, null), await AskAsync());
+
+        _ = await PostAsync("/recipe/shakshuka", "/shopping/recipes", new() { ["recipeId"] = "shakshuka" });
+        _list.Toggle(ShoppingList.KeyOf(Assert.Single(_list.GetAll()).Name));
+        Assert.Equal(new UndoAnswer(false, "Seither ge\u00e4ndert"), await AskAsync());
+        _ = Assert.Single(_list.GetAll());
+
+        _list.Clear();
+        _ = await PostAsync("/recipe/gratin", "/shopping/recipes", new() { ["recipeId"] = "gratin" });
+        _list.Toggle(ShoppingList.KeyOf(_list.GetAll()[0].Name));
+        var kept = await AskAsync();
+        Assert.True(kept!.Undone);
+        Assert.StartsWith("Bleibt: ", kept.Stays, StringComparison.Ordinal);
+    }
+
     private void AtHome(string name, double amount)
     {
         _ = Pantry.Add(name, "vegetables", new DateOnly(2026, 12, 1));

@@ -104,8 +104,9 @@ public static class ScanEndpoints
         }).WithMetadata(new RequestSizeLimitAttribute(MaxRequestBytes));
 
         // The camera is open: the reader starts now, so it is up when the photo comes.
-        _ = app.MapPost(ReadyPath, static async (WarmReader reader) =>
+        _ = app.MapPost(ReadyPath, static async (HttpContext ctx, WarmReader reader) =>
         {
+            ModelAccess.SetFor(ctx.RequestServices.CurrentHousehold().Id);
             await reader.PrepareAsync().ConfigureAwait(false);
             return Results.NoContent();
         });

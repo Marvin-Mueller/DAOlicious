@@ -37,7 +37,8 @@ there. So one tap leads to a page with all three, the camera already running.
    other kinds are offered; the photo is still there, nothing is taken again. When uncertain the
    app asks instead of guessing.
 6. **Never reassuring by mistake.** Recognition leads only to pages where the person checks what
-   was read. A plain food is never opened by itself: "This looks like tomato" is a proposal to
+   was read. The one exception is a shopping list read without a doubt: it says nothing about what anybody
+   tolerates, so it goes on the list at once, and the message about it has the undo. A plain food is never opened by itself: "This looks like tomato" is a proposal to
    tap, because look-alikes differ in what they do. A package is not judged from its picture:
    it needs the barcode, read by the device and not guessed by a model, or its ingredient list (item 11).
 7. **What was pasted is shown before it is added.** A link or text would start an import at once;
@@ -78,7 +79,8 @@ there. So one tap leads to a page with all three, the camera already running.
    receipt photo: 0.2 s upload, 2.5 s to start Python, 3 s for the model, and a scan started Python
    twice. Opening the camera now starts one process (`WarmReader`, `warm_reader.py`) that sorts and reads
    one folder after the other. It holds about 95 MB, so it ends after 45 s without a photo (15 s after
-   one), when memory runs low, and before any other ingest process starts; it is not started with less
+   one), when memory runs low, and before any other ingest process starts (only the demo
+   household's seed at app start does not ask, no camera is open then); it is not started with less
    than 192 MB free, and without it a job starts Python as before. The answer is streamed: the names in
    it go to `found.json` (`found_so_far.py`), and the page shows them on the photo. They are words from the
    photo; only the finished answer is a result, checked as before. A specially trained model or one on

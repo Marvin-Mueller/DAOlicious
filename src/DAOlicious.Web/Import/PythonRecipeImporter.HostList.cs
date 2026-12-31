@@ -9,7 +9,7 @@ public sealed partial class PythonRecipeImporter
     public async Task<ImportOutcome> RateHostListAsync(string draftFolder, CancellationToken ct)
     {
         var (pythonPath, workingDir, _) = ResolvePaths(_options);
-        return await RunPipelineAsync(
+        return await RunAloneAsync(
             pythonPath,
             workingDir,
             ["-m", "daolicious_ingest.host_list", "--dir", draftFolder],
