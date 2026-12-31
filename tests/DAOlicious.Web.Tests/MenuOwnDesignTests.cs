@@ -243,6 +243,32 @@ public sealed partial class MealPlanEndpointsTests
         Assert.Contains("menu-look--petrol", Sheets(page), StringComparison.Ordinal);
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task OwnDesign_AfterTodaysLastSentence_OnlyTheFieldIsGone(bool answered)
+    {
+        _ = _plan.Add(_today, MealSlot.Dinner, "gratin", "Kartoffelgratin", _robin.Id, _today);
+        using var client = WithClaude(new FakeRecipeImporter
+        {
+            OnExtract = !answered ? null : folder => File.WriteAllText(
+                Path.Combine(folder, "design.json"),
+                """{"v":1,"name":"Lavendel","palette":"lavender","ornament":"lavender","lettering":"italic"}"""),
+        });
+        var used = new DraftStore(Path.Combine(_dir, "import-drafts"), TimeProvider.System);
+        for (var i = 1; i < DraftStore.MaxDesignsPerDay; i++)
+        {
+            Assert.NotNull(used.CreateDesign("Herbst"));
+        }
+
+        using var sent = await DescribeAsync(client, MenuDesignEndpoints.CreatePath, new() { [MenuDesignEndpoints.TextField] = "Lavendel" });
+        var page = await FinishedAsync(client, sent.Headers.Location!);
+
+        Assert.DoesNotContain("menu-own__form", page, StringComparison.Ordinal);
+        Assert.Equal(answered, page.Contains("Rückgängig", StringComparison.Ordinal));
+        Assert.Equal(!answered, page.Contains("Das hat nicht geklappt. Morgen geht es weiter.", StringComparison.Ordinal));
+    }
+
     [Fact]
     public async Task OwnDesign_WithoutClaude_IsNotOffered()
     {

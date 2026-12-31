@@ -35,8 +35,6 @@
 /* One row for the field and its button, one for the examples and what else is offered. */
 .menu-own__form, .menu-own__examples { display: contents; }
 .menu-own__form .input { flex: 1 1 calc(100% - 10rem); min-width: 0; }
-.menu-own__state { flex-basis: 100%; display: flex; align-items: center; gap: var(--space-2); margin: 0; }
-.menu-own__state .icon { width: 1rem; height: 1rem; flex-shrink: 0; }
 
 @media (forced-colors: active) {
     .menu-designs__sheet { forced-color-adjust: none; }

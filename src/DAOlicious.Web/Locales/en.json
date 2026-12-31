@@ -992,6 +992,7 @@
   "Booklet.Design.Own.Submit": "Create",
   "Booklet.Design.Own.Working": "Creating your design …",
   "Booklet.Design.Own.Failed": "That didn't work. Please try again.",
+  "Booklet.Design.Own.Failed.Last": "That didn't work. More tomorrow.",
   "Booklet.Design.Own.Limit": "Today's {0} tries are used up. More tomorrow.",
   "Booklet.Design.Own.Delete": "Delete “{0}”",
   "Booklet.Design.Own.Delete.Confirm": "Delete design",

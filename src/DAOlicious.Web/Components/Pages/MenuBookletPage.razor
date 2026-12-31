@@ -32,13 +32,14 @@
 
 @if (_booklet.Days.Count > 0)
 {
-    <a class="menu-sheets menu-sheets--first @_design.Css" href="@($"{Nav.Uri.Split('#')[0]}#{AdjustId}")" aria-label="@T["Booklet.Adjust"]">
+    <div class="menu-sheets menu-sheets--first @_design.Css">
+        <a class="menu-sheets__adjust" href="@($"{Nav.Uri.Split('#')[0]}#{AdjustId}")" aria-label="@T["Booklet.Adjust"]"></a>
         <MenuCover Booklet="_booklet" Title="@_title" Dates="@MenuText.Dates(_range, T)" Occasion="_range.Occasion" Numbers="_recipes" Tolerance="_tolerance" Art="@_design.Art" />
-    </a>
+    </div>
 }
-@if (_booklet.Days.Count > 0 && (_designing || (Reading.Enabled && Drafts.CanDesign())))
+@if (_booklet.Days.Count > 0 && (_canDescribe || _designing || _designFailed || _made is not null))
 {
-    <MenuOwnDesign Action="@MenuDesignEndpoints.CreatePath" State="State" Examples="Examples" Working="_designing" Failed="_designFailed" Replaces="@(_own.Count >= MenuDesignStore.MaxDesigns ? _own[^1].Name : null)">
+    <MenuOwnDesign Action="@MenuDesignEndpoints.CreatePath" State="State" Examples="Examples" CanSend="_canDescribe" Working="_designing" Failed="_designFailed" Replaces="@(_own.Count >= MenuDesignStore.MaxDesigns ? _own[^1].Name : null)">
         @if (_made is not null)
         {
             <a class="btn btn--quiet" href="@Href(_range, TitleRaw, ShowRaw, BeforeRaw, ToleranceRaw)">@T["Home.Deleted.Undo"]</a>
@@ -231,6 +232,7 @@ else
     private string? _designKey;
     // The design of the sentence just sent, once it is there.
     private MenuDesign? _made;
+    private bool _canDescribe;
     private bool _designing;
     private bool _designFailed;
     private IReadOnlyList<SavedMenu> _menus = [];
@@ -295,6 +297,7 @@ else
         _booklet = Builder.Build(_range, recipes, T.Language.Content);
         _failed = recipes.Failed;
 
+        _canDescribe = Reading.Enabled && Drafts.CanDesign();
         ReadDesign();
         // The name out of the sentence stands in the field like a typed one, so it can be changed there.
         _typed = (_made?.Title ?? TitleRaw ?? "").Trim();

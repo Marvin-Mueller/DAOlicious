@@ -39,17 +39,18 @@ else
 {
     @if (_print.Recipes.Count > 0)
     {
-        <a class="menu-sheets menu-sheets--first @_design.Css" href="@($"{PagePath}#{AdjustId}")" aria-label="@T["Booklet.Adjust"]">
+        <div class="menu-sheets menu-sheets--first @_design.Css">
+            <a class="menu-sheets__adjust" href="@($"{PagePath}#{AdjustId}")" aria-label="@T["Booklet.Adjust"]"></a>
             <CookbookCover Title="@_title" Dedication="@_book.Dedication" Photo="@_print.Cover?.Sheet.Image" Art="@_design.Art" />
-        </a>
+        </div>
     }
     @if (ProblemRaw == MenuDesignEndpoints.ProblemLimit)
     {
         <Notice Kind="error">@T["Booklet.Design.Own.Limit", DAOlicious.Web.Import.DraftStore.MaxDesignsPerDay]</Notice>
     }
-    @if (_designing || (Reading.Enabled && Drafts.CanDesign()))
+    @if (_canDescribe || _designing || _designFailed || _book.Before is not null)
     {
-        <MenuOwnDesign Action="@CookbookEndpoints.DescribePath" Examples="Examples" Working="_designing" Failed="_designFailed">
+        <MenuOwnDesign Action="@CookbookEndpoints.DescribePath" Examples="Examples" CanSend="_canDescribe" Working="_designing" Failed="_designFailed">
             <State><AntiforgeryToken /></State>
             <ChildContent>
                 @if (_book.Before is not null && !_designing)
@@ -193,6 +194,7 @@ else
     private MenuDesign _design = MenuDesign.Plain;
     private int _elsewhere;
     private bool _failed;
+    private bool _canDescribe;
     private bool _designing;
     private bool _designFailed;
 
@@ -213,21 +215,18 @@ else
         var recipes = new FailSafeRecipeQuery(RecipeQuery, Logs.CreateLogger<CookbookPage>());
         // The job before the book: one that finishes in between then counts as still running.
         var job = Guid.TryParse(JobRaw, out var id) ? Jobs.Find(id) : null;
+        _canDescribe = Reading.Enabled && Drafts.CanDesign();
         _designing = job is { IsFinished: false };
         _designFailed = job is { IsFinished: true, Outcome.IsSuccess: false };
         _book = Books.Get();
         _print = Builder.Build(recipes, T.Language.Content);
         _failed = recipes.Failed;
         _title = _book.Title ?? T["Cookbook.Name.Default"];
-        _own = Designs.GetAll();
-        if (_book.Made is { } made)
-        {
-            _own = [made, .. _own];
-        }
-
         var photo = _print.Cover?.Sheet.Image is not null;
+        var menus = Designs.GetAll();
+        _own = _book.MadeDesign(photo) is { } made ? [made, .. menus] : menus;
         _suggested = _book.SuggestedDesign(photo);
-        _design = _book.DesignFrom(_own, photo);
+        _design = _book.DesignFrom(menus, photo);
         _elsewhere = _print.Recipes.Count(r => r.StepsElsewhere);
     }
 }

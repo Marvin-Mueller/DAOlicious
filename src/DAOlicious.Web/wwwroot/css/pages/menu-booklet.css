@@ -22,14 +22,17 @@
 
 .menu-sheets { container-type: inline-size; margin-top: var(--space-6); }
 /* The first sheet stands above everything that changes it. */
-.menu-sheets--first { display: block; max-width: 13.5rem; margin: 0 auto var(--space-4); color: inherit; text-decoration: none; }
+.menu-sheets--first { position: relative; max-width: 13.5rem; margin: 0 auto var(--space-4); }
+/* A layer over the sheet, not around it: what is printed must not carry a link into the app. */
+.menu-sheets__adjust { position: absolute; inset: 0; z-index: 1; }
 .menu-sheets--first .menu-paper { margin-bottom: 0; }
 /* While a sentence is being turned into a design, light passes over the sheet. */
-.menu-sheets--first:has(~ .menu-own .menu-own__state) { position: relative; overflow: hidden; }
+.menu-sheets--first:has(~ .menu-own .menu-own__state) { overflow: hidden; }
 .menu-sheets--first:has(~ .menu-own .menu-own__state)::after {
     content: "";
     position: absolute;
     inset: 0;
+    pointer-events: none;
     background: linear-gradient(100deg, transparent 30%, color-mix(in srgb, var(--color-accent) 35%, transparent) 50%, transparent 70%);
     animation: menu-sheet-working var(--dur-sweep) var(--ease) infinite;
 }
@@ -203,7 +206,7 @@
     @page menu-flow { margin: 0 0 12mm; }
 
     .menu-booklet { max-width: none; }
-    .menu-booklet > .page-header, .menu-options, .menu-booklet__actions, .menu-kept, .menu-own { display: none !important; }
+    .menu-booklet > .page-header, .menu-options, .menu-booklet__actions, .menu-kept, .menu-own, .menu-sheets__adjust { display: none !important; }
     /* Empty, but it follows the last sheet and would start a blank page of its own kind. */
     blazor-focus-on-navigate { display: none; }
     .menu-sheets { container-type: normal; max-width: none; margin: 0; animation: none; }

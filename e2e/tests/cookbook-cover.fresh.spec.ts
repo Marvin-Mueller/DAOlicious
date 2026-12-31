@@ -1,4 +1,4 @@
-import { test, expect, afterInstant, afterPost } from './fixtures';
+import { test, expect, expectNoHorizontalScroll, afterInstant, afterPost } from './fixtures';
 
 // The cover of the printed cookbook (docs/features/printed-cookbook.md): a gift leaves out the photo of
 // a recipe from a printed book, but the cover chosen "For us" has to come back with it.
@@ -40,4 +40,41 @@ test('A chosen cover comes back after a look at the gift', { tag: '@ingest' }, a
     await afterInstant(page, () => page.locator(heart).click());
     await expect(page.locator(heart)).toHaveAttribute('aria-pressed', 'false');
   }
+});
+
+// The answer comes from a fixture instead of Claude (scripts/e2e.sh), the job behind it is real.
+test('A sentence and an example design the book, and one tap takes each back', { tag: '@ingest' }, async ({ page }) => {
+  test.setTimeout(90_000);
+  await page.goto('/recipe/yellow-kartoffelstock');
+  await afterInstant(page, () => page.locator(heart).click());
+  await expect(page.locator(heart)).toHaveAttribute('aria-pressed', 'true');
+
+  await page.goto('/cookbook');
+  const sheet = page.locator('.menu-sheets--first');
+  const title = page.getByTestId('cookbook-cover').getByRole('heading');
+  const before = await title.innerText();
+  const undo = page.getByRole('button', { name: 'Rückgängig' });
+  const describe = page.getByRole('textbox', { name: 'Kurz beschreiben' });
+
+  for (const send of [
+    async () => {
+      await describe.fill('Für Oma zum 80., Lavendel');
+      await page.getByRole('button', { name: 'Gestalten' }).click();
+    },
+    () => page.getByRole('button', { name: 'Unsere Sommerrezepte' }).click(),
+  ]) {
+    await send();
+    await expect(title).toHaveText('Hirse-Pfanne mit Pastinake', { timeout: 30_000 });
+    await expect(sheet).toHaveClass(/menu-look--lavender/);
+    await expectNoHorizontalScroll(page);
+    await afterPost(page, () => undo.click());
+    await expect(title).toHaveText(before);
+    await expect(sheet).not.toHaveClass(/menu-look--lavender/);
+    await expect(undo).toHaveCount(0);
+  }
+
+  // Tidy up.
+  await page.goto('/recipe/yellow-kartoffelstock');
+  await afterInstant(page, () => page.locator(heart).click());
+  await expect(page.locator(heart)).toHaveAttribute('aria-pressed', 'false');
 });

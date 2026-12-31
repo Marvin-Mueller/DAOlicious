@@ -2,24 +2,27 @@
 @using DAOlicious.Web.Planning
 
 @* One sentence designs the menu or the cookbook (docs/features/menu-booklet.md point 11): the field, what
-   became of the last sentence, and the way to delete the design in use. *@
-<div class="menu-own" data-tour="menu-own">
-    <form method="post" data-enhance action="@Action" class="menu-own__form">
-        @State
-        <label for="menu-own-text" class="visually-hidden">@T["Booklet.Design.Own.Label"]</label>
-        <input id="menu-own-text" name="@MenuDesignEndpoints.TextField" class="input" required maxlength="@DraftStore.MaxDesignText" autocomplete="off" placeholder="@Examples[0]" />
-        <button type="submit" class="btn btn--secondary"><Icon Name="sparkle" />@T["Booklet.Design.Own.Submit"]</button>
-        @if (!Working)
-        {
-            @* A chip sends itself, beside the field, which may be empty then. *@
-            <div class="menu-own__examples">
-                @foreach (var example in Examples.Skip(1))
-                {
-                    <button type="submit" class="chip" formnovalidate name="@MenuDesignEndpoints.TextField" value="@example">@example</button>
-                }
-            </div>
-        }
-    </form>
+   became of the last sentence, and the way back from it, which stay when the day's sentences are used up. *@
+<div class="menu-own" data-tour="@(CanSend ? "menu-own" : null)">
+    @if (CanSend)
+    {
+        <form method="post" data-enhance action="@Action" class="menu-own__form">
+            @State
+            <label for="menu-own-text" class="visually-hidden">@T["Booklet.Design.Own.Label"]</label>
+            <input id="menu-own-text" name="@MenuDesignEndpoints.TextField" class="input" required maxlength="@DraftStore.MaxDesignText" autocomplete="off" placeholder="@Examples[0]" />
+            <button type="submit" class="btn btn--secondary"><Icon Name="sparkle" />@T["Booklet.Design.Own.Submit"]</button>
+            @if (!Working)
+            {
+                @* A chip sends itself, beside the field, which may be empty then. *@
+                <div class="menu-own__examples">
+                    @foreach (var example in Examples.Skip(1))
+                    {
+                        <button type="submit" class="chip" formnovalidate name="@MenuDesignEndpoints.TextField" value="@example">@example</button>
+                    }
+                </div>
+            }
+        </form>
+    }
     @if (Working)
     {
         @* Seen as a sheen over the first sheet (menu-booklet.css), so the words are for screen readers only. *@
@@ -27,9 +30,9 @@
     }
     else if (Failed)
     {
-        <Notice Kind="error">@T["Booklet.Design.Own.Failed"]</Notice>
+        <Notice Kind="error">@(CanSend ? T["Booklet.Design.Own.Failed"] : T["Booklet.Design.Own.Failed.Last"])</Notice>
     }
-    @if (Replaces is not null)
+    @if (CanSend && Replaces is not null)
     {
         <p class="hint">@T["Booklet.Design.Own.Replaces", Replaces]</p>
     }
@@ -46,6 +49,9 @@
     /// <summary>Sentences that show what is possible: the first one in the empty field, the others to tap.</summary>
     [Parameter, EditorRequired] public IReadOnlyList<string> Examples { get; set; } = [];
 
+    /// <summary>Whether another sentence is possible: with Claude, and within the day's cap. Otherwise there is no field.</summary>
+    [Parameter, EditorRequired] public bool CanSend { get; set; }
+
     /// <summary>Whether a sentence is being turned into a design right now.</summary>
     [Parameter] public bool Working { get; set; }
 
@@ -55,6 +61,6 @@
     /// <summary>Name of the design the next one pushes out; null while there is room.</summary>
     [Parameter] public string? Replaces { get; set; }
 
-    /// <summary>What else can be done with the design in use.</summary>
+    /// <summary>The way back from the last sentence.</summary>
     [Parameter] public RenderFragment? ChildContent { get; set; }
 }

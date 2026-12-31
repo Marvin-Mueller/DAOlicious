@@ -5,7 +5,7 @@ using DAOlicious.Web.Profiles;
 namespace DAOlicious.Web.Planning;
 
 /// <summary>
-/// "Eigenes Design" on <c>/week/menu</c> (docs/features/menu-booklet.md point 11): a short description
+/// One sentence designs the menu on <c>/week/menu</c> (docs/features/menu-booklet.md point 11): it
 /// becomes a background job of the ingest, the page waits for it and shows the design. Plain form
 /// posts, antiforgery checked by the form binding.
 /// </summary>

@@ -76,7 +76,8 @@ by day, one sheet per recipe and the shopping list.
     it, or says that it failed and keeps the look there was. "Undo" goes back to the look and title before.
     The job's id stays in the address while the options are changed or the menu is saved. A household keeps
     the latest five (the page names the one the next replaces) and sends at most ten sentences a day, menu and
-    cookbook together. Without a Claude key, or once the ten are used up, there is no field.
+    cookbook together. Without a Claude key, or once the ten are used up, there is no field;
+    what became of the last sentence and "Undo" stay.
     In the cookbook it fills in more: [printed-cookbook.md](printed-cookbook.md), "One sentence".
 
 ## Rejected alternatives

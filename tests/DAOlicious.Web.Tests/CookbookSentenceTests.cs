@@ -25,6 +25,7 @@ public sealed class CookbookSentenceTests : IDisposable
 
     private readonly TestDataDir _dir = new("dao-cookbook-sentence-");
     private readonly FakeRecipeImporter _importer = new();
+    private readonly FakeRecipeQuery _query = new();
     private readonly WebApplicationFactory<Program> _app = new();
     private readonly WebApplicationFactory<Program> _factory;
     private readonly HttpClient _client;
@@ -36,12 +37,10 @@ public sealed class CookbookSentenceTests : IDisposable
     {
         var people = new ProfileStore(Path.Combine(_dir, "profiles.json"));
         _ = people.Save(ProfileStore.DefaultId, "Luca", IntoleranceSettings.Default);
-        var query = new FakeRecipeQuery();
         var extras = new RecipeExtrasStore(Path.Combine(_dir, "recipe-extras.json"));
         foreach (var (id, title, tag) in new[] { ("suppe", "Rahmsuppe", "vorspeise"), ("kuchen", "Kuchen", "dessert") })
         {
-            query.Items.Add(new RecipeListItem(id, title, "manual", Verdict.Green, false, [], ImagePath: $"/recipe-images/{id}.jpg", Tags: [tag]));
-            query.Setup(id, new RecipeDetail(id, title, "manual", Verdict.Green, false, [], [], ["Kochen."], ImagePath: $"/recipe-images/{id}.jpg", Tags: [tag]));
+            AddRecipe(id, title, tag, "manual");
             extras.SetFavorite(id, true);
         }
 
@@ -57,7 +56,7 @@ public sealed class CookbookSentenceTests : IDisposable
             _ = b.UseSetting("Daolicious:DbPath", Path.Combine(_dir, "recipes.db")).UseSetting("Daolicious:ProfilesPath", people.FilePath);
             _ = b.ConfigureServices(s =>
             {
-                _ = s.RemoveAll<IRecipeQuery>().AddSingleton<IRecipeQuery>(query);
+                _ = s.RemoveAll<IRecipeQuery>().AddSingleton<IRecipeQuery>(_query);
                 _ = s.RemoveAll<IRecipeImporter>().AddSingleton<IRecipeImporter>(_importer);
                 _ = s.RemoveAll<DraftReading>().AddSingleton(new DraftReading(true));
             });
@@ -72,6 +71,18 @@ public sealed class CookbookSentenceTests : IDisposable
         _factory.Dispose();
         _app.Dispose();
         _dir.Dispose();
+    }
+
+    private void AddRecipe(string id, string title, string tag, string source)
+    {
+        _query.Items.Add(new RecipeListItem(id, title, source, Verdict.Green, false, [], ImagePath: $"/recipe-images/{id}.jpg", Tags: [tag]));
+        _query.Setup(id, new RecipeDetail(id, title, source, Verdict.Green, false, [], [], ["Kochen."], ImagePath: $"/recipe-images/{id}.jpg", Tags: [tag]));
+    }
+
+    private static string Cover(string page)
+    {
+        var cover = page[page.IndexOf("data-testid=\"cookbook-cover\"", StringComparison.Ordinal)..];
+        return cover[..cover.IndexOf("</section>", StringComparison.Ordinal)];
     }
 
     private async Task<string> SayAsync(params string[] sentence)
@@ -132,17 +143,46 @@ public sealed class CookbookSentenceTests : IDisposable
         Assert.Equal(new Cookbook("Alt"), _books.Get());
     }
 
-    [Fact]
-    public async Task WhenTodaysSentencesAreUsedUp_TheFieldIsGone()
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task AfterTodaysLastSentence_OnlyTheFieldIsGone(bool answered)
     {
-        for (var i = 0; i < DraftStore.MaxDesignsPerDay; i++)
+        _books.Change(b => b with { Title = "Alt" });
+        for (var i = 1; i < DraftStore.MaxDesignsPerDay; i++)
         {
             _ = await SayAsync("Herbst");
         }
 
-        var page = await _client.GetStringAsync(new Uri("/cookbook", UriKind.Relative));
+        var before = _books.Get();
+        _importer.OnExtract = answered ? _importer.OnExtract : null;
+        var page = await SayAsync("Herbst");
+
         Assert.DoesNotContain(CookbookEndpoints.DescribePath, page, StringComparison.Ordinal);
         Assert.Contains("menu-designs", page, StringComparison.Ordinal);
+        Assert.Equal(!answered, page.Contains("Das hat nicht geklappt. Morgen geht es weiter.", StringComparison.Ordinal));
+        Assert.Contains(CookbookEndpoints.UndoPath, page, StringComparison.Ordinal);
+
+        using var undone = await _client.PostFormAsync("/cookbook", CookbookEndpoints.UndoPath, []);
+        Assert.Equal((answered ? before with { Before = null } : before.Before)?.Title, _books.Get().Title);
+        Assert.Null(_books.Get().Before);
+    }
+
+    [Fact]
+    public async Task AGiftThatMayNotPrintThePhoto_GetsADrawing_AndForUsThePhotoIsBack()
+    {
+        _query.Items.Clear();
+        AddRecipe("suppe", "Rahmsuppe", "vorspeise", "https://example.org/suppe");
+        AddRecipe("kuchen", "Kuchen", "dessert", "https://example.org/kuchen");
+
+        var gift = await SayAsync("Für Oma, die Suppe vorne");
+        Assert.Contains("img/menu/festive", Cover(gift), StringComparison.Ordinal);
+        Assert.Contains("menu-look--lavender menu-lettering--italic", gift, StringComparison.Ordinal);
+
+        _books.Change(b => b with { Gift = false });
+        var ours = Cover(await _client.GetStringAsync(new Uri("/cookbook", UriKind.Relative)));
+        Assert.Contains("/recipe-images/suppe.jpg", ours, StringComparison.Ordinal);
+        Assert.DoesNotContain("img/menu/", ours, StringComparison.Ordinal);
     }
 
     [Theory]
@@ -151,6 +191,17 @@ public sealed class CookbookSentenceTests : IDisposable
     [InlineData("Weihnachten", false, "christmas")]
     public void WithoutAPhoto_TheCoverHasADrawing(string? title, bool photo, string expected) =>
         Assert.Equal(expected, new Cookbook(title).DesignFrom([], photo).Key);
+
+    [Theory]
+    [InlineData("Weihnachten", MenuOrnament.None, false, MenuOrnament.Fir)]
+    [InlineData("Weihnachten", MenuOrnament.None, true, MenuOrnament.None)]
+    [InlineData("Weihnachten", MenuOrnament.Stars, false, MenuOrnament.Stars)]
+    public void AMadeDesign_WithoutADrawing_NeedsAPhoto(string title, MenuOrnament answer, bool photo, MenuOrnament expected)
+    {
+        var made = new MenuDesign(MenuDesignStore.IdOf(new string('a', 32)), MenuPalette.Rose, answer, Name: "Rosa");
+
+        Assert.Equal(made with { Ornament = expected }, new Cookbook(title, Design: made.Key, Made: made).DesignFrom([], photo));
+    }
 
     [Fact]
     public void WhatASentenceDoesNotMention_Stays()

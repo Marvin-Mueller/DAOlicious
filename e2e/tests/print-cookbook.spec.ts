@@ -74,6 +74,7 @@ test('A favourite becomes a cookbook, to keep or to give away', async ({ page },
 
   // On paper: cover, contents and at least one recipe, no controls, text clear of the edge.
   const pdf = await page.pdf({ preferCSSPageSize: true });
+  expect(pdf.toString('latin1')).not.toContain('cookbook-adjust'); // the tap on the cover is no link on paper
   const lines = firstLines(pdf);
   expect(lines.length).toBeGreaterThanOrEqual(3);
   expect(Math.min(...lines)).toBeGreaterThan(8);

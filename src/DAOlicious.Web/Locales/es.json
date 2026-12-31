@@ -992,6 +992,7 @@
   "Booklet.Design.Own.Submit": "Crear",
   "Booklet.Design.Own.Working": "Creando tu diseño …",
   "Booklet.Design.Own.Failed": "No ha funcionado. Inténtalo otra vez.",
+  "Booklet.Design.Own.Failed.Last": "No ha funcionado. Mañana, más.",
   "Booklet.Design.Own.Limit": "Ya has usado los {0} intentos de hoy. Mañana, más.",
   "Booklet.Design.Own.Delete": "Eliminar «{0}»",
   "Booklet.Design.Own.Delete.Confirm": "Eliminar diseño",

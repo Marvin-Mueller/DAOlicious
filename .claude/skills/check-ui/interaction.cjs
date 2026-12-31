@@ -128,7 +128,8 @@ const paths = [
   // text inside the preview (photo or drawing): a small cls there is that layout, not a flicker.
   ['Plan dish', '/recipe/yellow-kartoffelgratin', p => p.locator('form[action="/week/plan"] button[type=submit]'), p => p.locator('.section-dock [data-tour="plan"]').click()],
   ['Menu design', '/week/menu', p => p.locator('.menu-designs__item', { hasText: 'Sommer' })],
-  ['Menu verdicts', '/week/menu', p => p.locator('input[name="tolerance"][role="switch"]')],
+  ['Menu verdicts', '/week/menu', p => p.locator('input[name="tolerance"][role="switch"]'), p => p.locator('#menu-adjust .fold__summary').click()],
+  ['Menu sentence', '/week/menu', p => p.locator('.menu-own__form > button[type=submit]'), p => p.fill('#menu-own-text', 'Herbst')],
   // Groups need two people, and the first-visit setup above needs exactly one, so these come
   // last: add a second person, add a group with both, then open and save it from the overview.
   ['Add person', '/profile/person/new', p => p.locator('[data-no-restrictions] button'), async p => { await p.fill('#name', 'Robin'); await p.click('.person-form__footer button'); }],

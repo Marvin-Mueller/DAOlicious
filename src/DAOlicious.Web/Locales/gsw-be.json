@@ -992,6 +992,7 @@
   "Booklet.Design.Own.Submit": "Gstaute",
   "Booklet.Design.Own.Working": "Dis Design entsteit …",
   "Booklet.Design.Own.Failed": "Das het nid klappet. Probier's no einisch.",
+  "Booklet.Design.Own.Failed.Last": "Das het nid klappet. Morn geit's wyter.",
   "Booklet.Design.Own.Limit": "Für hüt sy di {0} Versüech ufbrucht. Morn geit's wyter.",
   "Booklet.Design.Own.Delete": "„{0}“ lösche",
   "Booklet.Design.Own.Delete.Confirm": "Design lösche",

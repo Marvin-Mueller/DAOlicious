@@ -32,10 +32,17 @@ public sealed record Cookbook(
     public MenuDesign SuggestedDesign(bool photo) =>
         MenuDesign.Suggest($"{Title} {Dedication}", null) is var design && design == MenuDesign.Plain && !photo ? MenuDesign.Festive : design;
 
+    /// <summary>
+    /// The design a sentence made, as it prints. Type only takes the drawing that suits the words where no photo can be printed, which
+    /// shows only here: a gift leaves out the photos of others, and a photo can come later.
+    /// </summary>
+    /// <param name="photo">Whether there is a photo for the cover.</param>
+    public MenuDesign? MadeDesign(bool photo) => Made is { Art: null } made && !photo ? made with { Ornament = SuggestedDesign(photo).Ornament } : Made;
+
     /// <summary>The design it is printed in.</summary>
     /// <param name="own">The household's own designs.</param>
     /// <param name="photo">Whether there is a photo for the cover.</param>
-    public MenuDesign DesignFrom(IReadOnlyList<MenuDesign> own, bool photo) => MenuDesign.Find(Design, Made is null ? own : [.. own, Made]) ?? SuggestedDesign(photo);
+    public MenuDesign DesignFrom(IReadOnlyList<MenuDesign> own, bool photo) => MenuDesign.Find(Design, MadeDesign(photo) is { } made ? [.. own, made] : own) ?? SuggestedDesign(photo);
 
     /// <summary>The book a sentence asks for. What it does not mention stays, and it never turns a gift back into the household's own book.</summary>
     public Cookbook Follow(BookWish wish, MenuDesign design)
