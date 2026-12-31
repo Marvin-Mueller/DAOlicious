@@ -1,6 +1,6 @@
 // Phone screenshots of the running DAOlicious app (see SKILL.md).
 // Usage: node .claude/skills/check-ui/screenshots.cjs [baseUrl] [outputDir] [path ...]
-// Default: http://localhost:5241, /tmp/dao-ui, paths "/", "/?showRed=true", first recipe page, /profile, /help, /import, /design.
+// Default: http://localhost:5241, /tmp/dao-ui, paths "/", "/recipes", "/recipes?showRed=true", first recipe page, /profile, /help, /import, /design.
 // Per path, device (phone 390x844 @2x, desktop 1440x900 with prefix "desktop-") and theme: <name>-<theme>-screen.png (first screen, as on the phone) and
 // <name>-<theme>-full.png (whole page, fixed tab bar hidden).
 const { chromium } = require('playwright');
@@ -27,9 +27,9 @@ for (const scheme of ['light', 'dark']) {
 
   let paths = extraPaths;
   if (paths.length === 0) {
-    await page.goto(baseUrl + '/');
+    await page.goto(baseUrl + '/recipes');
     const first = await page.locator('a[href^="/recipe/"]').first().getAttribute('href').catch(() => null);
-    paths = ['/', '/?showRed=true', ...(first ? [first] : []), '/profile', '/help', '/import', '/design'];
+    paths = ['/', '/recipes', '/recipes?showRed=true', ...(first ? [first] : []), '/profile', '/help', '/import', '/design'];
   }
 
   for (const path of paths) {

@@ -21,6 +21,8 @@ public sealed class PersonRemovalTests : IDisposable
     private readonly PersonPhotoStore _photos;
     private readonly SubstitutePickStore _picks;
     private readonly DishVoteStore _votes;
+    private readonly History.HistoryStore _history;
+    private readonly CookedStore _cooked;
     private readonly PersonProfile _robin;
 
     public PersonRemovalTests()
@@ -32,6 +34,8 @@ public sealed class PersonRemovalTests : IDisposable
         _photos = new PersonPhotoStore(_household);
         _picks = new SubstitutePickStore(_household.PathOf(SubstitutePickStore.FileName), _household.Gate);
         _votes = new DishVoteStore(_household);
+        _history = new History.HistoryStore(_household);
+        _cooked = new CookedStore(_household);
         _ = _people.Save(ProfileStore.DefaultId, "Kim", IntoleranceSettings.Default);
         _robin = _people.Save(null, "Robin", new IntoleranceSettings(false, true, true));
         Assert.True(_accounts.TryCreate(new Account { Id = "a1", Name = "Robin", SecurityStamp = "s", CreatedAt = Now }));
@@ -46,7 +50,7 @@ public sealed class PersonRemovalTests : IDisposable
     [Fact]
     public void Delete_TakesDiaryAndAccountLinkAlong()
     {
-        Assert.True(PersonRemoval.Delete(_robin.Id, HouseholdRegistry.HomeId, _household, _people, _accounts, _diary, _photos, _picks, _votes, Now));
+        Assert.True(PersonRemoval.Delete(_robin.Id, HouseholdRegistry.HomeId, _household, _people, _accounts, _diary, _photos, _picks, _votes, _history, _cooked, Now));
 
         Assert.Null(_people.Find(_robin.Id));
         Assert.Empty(_diary.For(_robin.Id));
@@ -60,7 +64,7 @@ public sealed class PersonRemovalTests : IDisposable
         Assert.True(_accounts.Delete("a1"));
         Assert.Equal([_robin.Id], _accounts.KeptPeople(HouseholdRegistry.HomeId));
 
-        Assert.True(PersonRemoval.Delete(_robin.Id, HouseholdRegistry.HomeId, _household, _people, _accounts, _diary, _photos, _picks, _votes, Now));
+        Assert.True(PersonRemoval.Delete(_robin.Id, HouseholdRegistry.HomeId, _household, _people, _accounts, _diary, _photos, _picks, _votes, _history, _cooked, Now));
 
         Assert.Empty(_diary.For(_robin.Id));
         Assert.Empty(_accounts.KeptPeople(HouseholdRegistry.HomeId));
@@ -72,10 +76,21 @@ public sealed class PersonRemovalTests : IDisposable
         _picks.SetTaste("pasta", [_robin.Id, ProfileStore.DefaultId], taken: true);
         _picks.SetSplit("pasta", "sahne", split: true);
 
-        Assert.True(PersonRemoval.Delete(_robin.Id, HouseholdRegistry.HomeId, _household, _people, _accounts, _diary, _photos, _picks, _votes, Now));
+        Assert.True(PersonRemoval.Delete(_robin.Id, HouseholdRegistry.HomeId, _household, _people, _accounts, _diary, _photos, _picks, _votes, _history, _cooked, Now));
 
         Assert.Equal([ProfileStore.DefaultId], SubstitutePickStore.TastesOf(_picks.ForRecipe("pasta")));
         Assert.Equal(["sahne"], _picks.SplitsFor("pasta"));
+    }
+
+    [Fact]
+    public void Delete_TakesTheirAnswersAfterCookingAlong()
+    {
+        _ = _cooked.Finish("pasta", Now, Now, _ => new CookedDish("d1", "pasta", "Pasta", Now, Now, [], [],
+            [new CookedAnswer(_robin.Id, true, 4), new CookedAnswer(ProfileStore.DefaultId, true, 4)], []));
+
+        Assert.True(PersonRemoval.Delete(_robin.Id, HouseholdRegistry.HomeId, _household, _people, _accounts, _diary, _photos, _picks, _votes, _history, _cooked, Now));
+
+        Assert.Equal(ProfileStore.DefaultId, Assert.Single(_cooked.Find("d1", Now)!.Answers).PersonId);
     }
 
     [Fact]
@@ -86,7 +101,7 @@ public sealed class PersonRemovalTests : IDisposable
         Assert.NotNull(_votes.Cast(vote.Id, _robin.Id, "pasta", yesterday));
         Assert.NotNull(_votes.Cast(vote.Id, ProfileStore.DefaultId, "suppe", yesterday));
 
-        Assert.True(PersonRemoval.Delete(_robin.Id, HouseholdRegistry.HomeId, _household, _people, _accounts, _diary, _photos, _picks, _votes, Now));
+        Assert.True(PersonRemoval.Delete(_robin.Id, HouseholdRegistry.HomeId, _household, _people, _accounts, _diary, _photos, _picks, _votes, _history, _cooked, Now));
 
         Assert.DoesNotContain(_robin.Id, File.ReadAllText(_votes.FilePath), StringComparison.Ordinal);
         Assert.Equal([ProfileStore.DefaultId], _votes.Past(yesterday.AddDays(1)).Single().Ballots.Keys);
@@ -96,7 +111,7 @@ public sealed class PersonRemovalTests : IDisposable
     public void Delete_InAnotherHousehold_KeepsHomeAccountsLinked()
     {
         // The demo household (ADR 0038) has its own people, some with the same ids as at home.
-        Assert.True(PersonRemoval.Delete(_robin.Id, HouseholdRegistry.DemoId, _household, _people, _accounts, _diary, _photos, _picks, _votes, Now));
+        Assert.True(PersonRemoval.Delete(_robin.Id, HouseholdRegistry.DemoId, _household, _people, _accounts, _diary, _photos, _picks, _votes, _history, _cooked, Now));
 
         Assert.Equal(_robin.Id, _accounts.Find("a1")!.ProfileId);
     }
@@ -104,7 +119,7 @@ public sealed class PersonRemovalTests : IDisposable
     [Fact]
     public void Delete_UnknownPerson_TouchesNothing()
     {
-        Assert.False(PersonRemoval.Delete("nobody", HouseholdRegistry.HomeId, _household, _people, _accounts, _diary, _photos, _picks, _votes, Now));
+        Assert.False(PersonRemoval.Delete("nobody", HouseholdRegistry.HomeId, _household, _people, _accounts, _diary, _photos, _picks, _votes, _history, _cooked, Now));
 
         Assert.Equal(2, _people.GetAll().Count);
         _ = Assert.Single(_diary.For(_robin.Id));
@@ -114,9 +129,9 @@ public sealed class PersonRemovalTests : IDisposable
     [Fact]
     public void Delete_LastPerson_KeepsTheirDiary()
     {
-        Assert.True(PersonRemoval.Delete(_robin.Id, HouseholdRegistry.HomeId, _household, _people, _accounts, _diary, _photos, _picks, _votes, Now));
+        Assert.True(PersonRemoval.Delete(_robin.Id, HouseholdRegistry.HomeId, _household, _people, _accounts, _diary, _photos, _picks, _votes, _history, _cooked, Now));
 
-        Assert.False(PersonRemoval.Delete(ProfileStore.DefaultId, HouseholdRegistry.HomeId, _household, _people, _accounts, _diary, _photos, _picks, _votes, Now));
+        Assert.False(PersonRemoval.Delete(ProfileStore.DefaultId, HouseholdRegistry.HomeId, _household, _people, _accounts, _diary, _photos, _picks, _votes, _history, _cooked, Now));
 
         _ = Assert.Single(_people.GetAll());
         _ = Assert.Single(_diary.For(ProfileStore.DefaultId));
@@ -144,7 +159,7 @@ public sealed class PersonRemovalTests : IDisposable
             Assert.True(held.Wait(TimeSpan.FromSeconds(10)));
 
             // Only the delete runs here: reading a store now would wait for the gate too.
-            var deleting = Task.Run(() => PersonRemoval.Delete(_robin.Id, HouseholdRegistry.HomeId, _household, _people, _accounts, _diary, _photos, _picks, _votes, Now));
+            var deleting = Task.Run(() => PersonRemoval.Delete(_robin.Id, HouseholdRegistry.HomeId, _household, _people, _accounts, _diary, _photos, _picks, _votes, _history, _cooked, Now));
             await Task.Delay(200);
             Assert.False(deleting.IsCompleted);
 

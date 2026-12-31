@@ -42,6 +42,12 @@ public interface IRecipeQuery
     IReadOnlyDictionary<string, string> IngredientDepartments() => new Dictionary<string, string>();
 
     /// <summary>
+    /// The drawing the ingest stamped per food, by <see cref="ShoppingList.KeyOf"/> of its name on the
+    /// shopping list, substitutes included (docs/features/ingredient-icons.md). Foods without one are missing.
+    /// </summary>
+    IReadOnlyDictionary<string, string> IngredientIcons() => new Dictionary<string, string>();
+
+    /// <summary>
     /// Whether another household has the recipe too: its row is stored once (ADR 0036), so the
     /// ingest refuses to replace its text.
     /// </summary>
