@@ -131,12 +131,109 @@ def test_what_the_recipe_could_make_is_compared_by_its_load(
         ("Nachmittag", ("200 g glutenfreies Mehl",), "Die Guetzli 10 Minuten backen."),
         ("Dessert", ("4 Bananen",), "Das Eis 2 Stunden gefrieren."),
         ("Suppe", ("1 Huhn",), "Das Huhn in 2 l Wasser köcheln. Brühe absieben."),
+        (
+            "Suppe",
+            ("1 Huhn", "1 Tasse Reis"),
+            "Huhn mit Wasser und Salz köcheln. Reis in der Brühe garen.",
+        ),
+        ("Suppe", ("1 Huhn",), "Huhn und Wasser zugeben und köcheln. Mit Brühe übergiessen."),
+        ("Zmorge", ("300 g glutenfreies Mehl",), "Den Teig zu Brötchen formen und backen."),
+        ("Brot", ("300 g glutenfreies Mehl",), "Den Teig kneten. Das Brot rösten."),
+        ("Zucchetti", ("2 Zucchetti",), "Die Zucchetti zu Spaghetti drehen."),
     ],
 )
 def test_what_a_step_visibly_makes_needs_no_flag(
     title: str, lines: tuple[str, ...], step: str
 ) -> None:
     assert _named(step, lines, title) == []
+
+
+@pytest.mark.parametrize(
+    "steps",
+    [
+        "Reis in Wasser kochen, Rindfleisch anbraten. Mit Brühe ablöschen.",
+        "Reis in Wasser kochen und das Poulet anbraten. Mit Brühe ablöschen.",
+        "Poulet mit kaltem Wasser abspülen und in Brühe köcheln.",
+        "Das Rindfleisch in 1 l Wasser mit 2 TL Brühe kochen.",
+        "Das Rindfleisch mit Wasser und Brühe kochen.",
+        "Mit Brühe ablöschen. Das Rindfleisch in Wasser kochen.",
+        "Den Reis im Wasser auf kleiner Flamme kochen. Mit Brühe ablöschen.",
+        "Fleischtomaten in kochendes Wasser tauchen. Mit Brühe ablöschen.",
+        "Das Fruchtfleisch in Wasser weich kochen. Mit Brühe ablöschen.",
+        "Das Poulet in Brühe kochen. Die Brühe absieben.",
+        "Das Poulet mit 2 EL Wasser garen. Mit Brühe ablöschen.",
+        "Das Poulet mit Wasser waschen und kochen. Mit Brühe ablöschen.",
+        "Das Rindfleisch in Wasser kochen. 2 TL Brühe zugeben.",
+    ],
+)
+def test_broth_is_only_made_here_after_meat_was_boiled_in_water(steps: str) -> None:
+    lines = ["400 g Reis", "400 g Rindfleisch", "400 g Poulet", "3 Fleischtomaten"]
+
+    assert [
+        (m["called"], m["kind"])
+        for m in mentioned_foods("Pfanne", lines, [steps])
+        if m["called"] == "Brühe"
+    ] == [("Brühe", "part")]
+
+
+@pytest.mark.parametrize(
+    ("step", "food"),
+    [
+        ("Die Glace aus dem Gefrierfach nehmen und servieren.", "Glace"),
+        ("Die Glace 10 Minuten vorher aus dem Gefrierschrank nehmen.", "Glace"),
+        ("Das Eis aus dem Gefrierfach holen und dazu servieren.", "Eis"),
+        ("Die Glace ins Gefrierfach stellen.", "Glace"),
+        ("Restliche Glace gefrieren.", "Glace"),
+        ("Die Glace nicht wieder gefrieren.", "Glace"),
+    ],
+)
+def test_ice_cream_out_of_the_freezer_is_not_made_here(step: str, food: str) -> None:
+    assert _named(step) == [food]
+
+
+@pytest.mark.parametrize("verb", ["mischen", "rühren", "mixen und servieren", "schlagen"])
+@pytest.mark.parametrize(
+    ("into", "food"),
+    [
+        ("den Erdnüssen", "Erdnüssen"),
+        ("den Eiern", "Eiern"),
+        ("den Crevetten", "Crevetten"),
+        ("den gerösteten Cashewnüssen", "gerösteten Cashewnüssen"),
+        ("gerösteten Cashewnüssen", "gerösteten Cashewnüssen"),
+        ("der Sojasauce", "Sojasauce"),
+        ("den Nudeln", "Nudeln"),
+        ("einem Ei", "Ei"),
+        ("einer Erdnusssauce", "Erdnusssauce"),
+    ],
+)
+def test_what_something_is_mixed_into_is_a_food(into: str, food: str, verb: str) -> None:
+    assert _named(f"Reis zu {into} {verb}.") == [food]
+
+
+@pytest.mark.parametrize(
+    ("title", "line", "step", "food"),
+    [
+        ("Poulet", "2 EL Reismehl", "Die Brötchen nach Packung backen.", "Brötchen"),
+        ("Poulet", "2 EL Reismehl", "Die Brötchen nach Packung fertig backen.", "Brötchen"),
+        ("Poulet", "300 g Reismehl", "Die Brötchen nach Packung backen.", "Brötchen"),
+        ("Poulet", "2 EL Maismehl", "Die Tortillas im Ofen knusprig backen.", "Tortillas"),
+        ("Poulet", "1 kg mehligkochende Kartoffeln", "Die Brötchen backen.", "Brötchen"),
+        ("Poulet", "2 EL Reismehl", "Brötchen:", "Brötchen"),
+        ("Poulet-Tortillas", "1 EL Reismehl", "Die Tortillas wärmen und füllen.", "Tortillas"),
+        ("Tortilla mit Poulet", "1 EL Reismehl", "Die Tortillas wärmen.", "Tortillas"),
+        ("Burger-Brötchen", "1 EL Reismehl", "Die Brötchen rösten.", "Brötchen"),
+        ("Pouletbrot", "2 EL Reismehl", "Das Brot rösten.", "Brot"),
+    ],
+)
+def test_a_spoon_of_flour_bakes_no_bread(title: str, line: str, step: str, food: str) -> None:
+    mentions = mentioned_foods(title, ["300 g Poulet", line], [step])
+
+    assert (food, "part") in [(m["called"], m["kind"]) for m in mentions]
+
+
+@pytest.mark.parametrize("line", ["500 g Raclettekartoffeln", "1 TL Fetagewürz"])
+def test_a_line_that_starts_with_a_cheese_is_no_cheese(line: str) -> None:
+    assert _named("Mit Käse überbacken.", (line,)) == ["Käse"]
 
 
 @pytest.mark.parametrize("stop", ["", "."])
@@ -194,6 +291,7 @@ def test_two_words_for_one_milk_product_are_one(line: str, step: str) -> None:
     [
         ("Ohne Erdnüsse, Mandeln oder Haselnüsse servieren.", []),
         ("Ohne Rühren, Butter oder Margarine zugeben.", ["Butter oder Margarine"]),
+        ("Ohne Pilze, Butter oder Margarine zugeben.", ["Butter oder Margarine"]),
     ],
 )
 def test_without_reaches_over_a_row_of_foods(step: str, foods: list[str]) -> None:

@@ -24,6 +24,11 @@ RULED_OUT_ROW_RE = re.compile(
     r"\b(?i:ohne|keine?[nmrs]?|weder)\s+(?P<foods>[^\W\d_]+(?:,\s+[^\W\d_]+)*)"
     r"(?:,\s+|\s+(?P<last>oder|noch)\s+)$"
 )
+#: "Ohne Pilze, Butter oder Margarine zugeben" may add the butter, so it stays a food.
+ADDING_RE = re.compile(
+    r"\b(?:(?:hin)?zu|bei|dazu|darunter|darüber|unter)(?:geben|fügen|streuen|giessen|gießen|mischen|rühren|ziehen)\b",
+    re.IGNORECASE,
+)
 ROW_GOES_ON_RE = re.compile(r"^(?:,\s+[A-ZÄÖÜ]\w+)*\s+(?:oder|noch)\s+[A-ZÄÖÜ]")
 #: "So gross wie eine Walnuss", "in Form von Spaghetti", "in der Grösse einer Haselnuss".
 LIKE_RE = re.compile(
@@ -34,13 +39,25 @@ LIKE_RE = re.compile(
 SIZED_RE = re.compile(r"-?gro(?:ss|ß)", re.IGNORECASE)
 #: "Falscher Hase", "Mock Duck".
 MOCK_RE = re.compile(r"\b(?:falsche[rnms]?|mock|faux)\s+$", re.IGNORECASE)
-#: "Zu einem Pesto mixen", "zu Spaghetti drehen": the steps make it of what is listed.
-INTO_RE = re.compile(rf"\bzu\s+(?:eine[mr]\s+)?{_ADJECTIVES}$", re.IGNORECASE)
+#: "Zu einem Pesto mixen": a part of the dish that comes out of the bowl. "Rahm zu den Erdnüssen
+#: mischen" and "zu gerösteten Nüssen mischen" put something to a food that is there already.
+INTO_ONE_RE = re.compile(rf"\bzu\s+eine[mr]\s+{_ADJECTIVES}$", re.IGNORECASE)
 MAKING_RE = re.compile(
     r"\s+(?:\w+\s+)?(?:(?:ver|zusammen|auf|ein|an|aus)?(?:mix|pürier|arbeit|form|rühr|schneid|schlag|knet|dreh"
     r"|hobel|mahl|koch|misch|back|roll|brat|zerstoss|zerstoß|mörser)\w*)",
     re.IGNORECASE,
 )
+#: "Zu Spaghetti drehen", "zu kleinen Brötchen formen": without "einem" only a new shape says so.
+INTO_SHAPE_RE = re.compile(
+    r"\bzu\s+(?!(?:de[rnm]|alle[rn]?|beiden|diese[rnm]|unsere[rnm]|ihre[rnm]|(?:rest|übr)\w+)\s)"
+    rf"{_ADJECTIVES}$",
+    re.IGNORECASE,
+)
+SHAPING_RE = re.compile(
+    r"\s+(?:\w+\s+)?(?:ver|aus|auf|ein)?(?:arbeit|form|dreh|hobel|mahl|roll|schneid)\w*",
+    re.IGNORECASE,
+)
+SHAPED_RE = re.compile(r"(?:nudeln?|spaghetti|tagliatelle|linguine|fettuccine|mehl)$")
 #: What the food is served with or put on is not what the step makes.
 SERVED_WITH_RE = re.compile(
     rf"\b(?:mit|zu[mr]?|dazu|auf|in|im|aus|als|von|vom|für)\s+{_ARTICLE}{_ADJECTIVES}$",
@@ -48,15 +65,35 @@ SERVED_WITH_RE = re.compile(
 )
 #: "Die Guetzli 10 Minuten im Ofen backen". "Aufbacken" is for bought ones.
 BAKING_RE = re.compile(r"^(?:(?!\bund\b)[^,]){0,60}\b(?:aus|fertig)?(?:backen|stechen)\b")
-FREEZING_RE = re.compile(
-    r"^(?:(?!\bund\b)[^,]){0,60}(?:gefrier|einfrier|glacemaschine|eismaschine)", re.IGNORECASE
-)
-#: Meat or bones boiled in water leave the broth of the later steps.
-BOILED_MEAT_RE = re.compile(
-    r"^(?=.*(?:poulet|huhn|hühn|hähnchen|rind|kalb|lamm|schwein|fleisch|knochen|fisch|gräten|karkasse))"
-    r"(?=.*wasser)(?=.*(?:koch|köchel|sied|ziehen|garen))",
+#: Bread that is only warmed, or prepared as the packet says, may be bought.
+WARMED_RE = re.compile(r"wärm|aufback|röst|toast|grill|auftau|aufgetaut", re.IGNORECASE)
+PACKET_RE = re.compile(r"packung|päckchen|verpackung|gekauft|fertigprodukt", re.IGNORECASE)
+#: Somebody works a dough: "Den Teig kneten", "zu einem Teig verrühren".
+DOUGH_WORKED_RE = re.compile(
+    r"teig(?:e?s)?\b.*(?:knet|rühr|misch|form|roll|ruhen|gehen|verarbeit)|(?:knet|rühr|misch)\w*.*teig\b",
     re.IGNORECASE,
 )
+#: Ice cream that is only frozen here. "Aus dem Gefrierfach nehmen" says it was ready, and what is
+#: put into the freezer or frozen again may be bought.
+FREEZING_RE = re.compile(
+    r"^(?:(?!\bund\b|\b(?:wieder|erneut|nochmals?)\b)[^,]){0,60}"
+    r"(?:\b(?:tief)?gefrier(?:en|t)\b|glacemaschine|eismaschine)",
+    re.IGNORECASE,
+)
+LEFTOVER_RE = re.compile(r"\b(?:rest|übrig)\w*", re.IGNORECASE)
+#: "Poulet mit Wasser und 1 TL Salz aufkochen" leaves the broth of the later steps. The meat itself
+#: has to go into the water, and enough of it; rinsing it, or a "Fleischtomate", makes no broth.
+MEAT_BOILED_RE = re.compile(
+    r"^(?:(?:das|die|den)\s+)?"
+    r"(?:(?:suppen)?(?:huhn|poulet|hähnchen|fleisch)|(?:suppen|rinds?|rinder|kalbs?|lamm|schweine?s?|hühner)?knochen"
+    r"|(?:poulet|huhn|hühner|hähnchen|rinds?|rinder|kalbs?|lamm|schweine?s?|suppen)"
+    r"(?:fleisch|schenkel|brust|brüste|keulen?|flügeli?|haxen?|braten|karkassen?))"
+    r"(?:,|\s+(?:in|mit|und))\s+(?:(?:\d[\d.,]*\s*(?:l|liter|dl|ml)|reichlich|viel|dem|kalte[mns]|kochende[mns]|gesalzene[mn])\s+)*"
+    r"wasser\b(?!.*(?:spül|wasch|wäss|träuf|pinsel|sprüh|tupf|brüh|bouillon|fond\b)).*(?:koch|köchel|sied|ziehen|garen)",
+    re.IGNORECASE,
+)
+#: "2 TL Brühe" is powder out of a jar, whatever was boiled before.
+BROTH_POWDER_RE = re.compile(r"\b(?:TL|KL|Teelöffel|Würfel)\s+$", re.IGNORECASE)
 COMPOUND_RE = re.compile(r"([^\W\d_]{3,})-([^\W\d_]{3,})")
 HEADING_START_RE = re.compile(r"^(?:(?:für\s+)?(?:de[rnms]|die|das)\s+)?$", re.IGNORECASE)
 #: Behind these a title names what goes with the dish.
@@ -121,8 +158,12 @@ BAKED_RE = re.compile(
     r"|gebaeck|zopf|streusel|eischnee|brote?|broetli|broetchen|tortillas?|fladen)(?:masse|teig|boeden|boden|stuecken?|rondellen)?$"
 )
 BAKED_OF_RE = re.compile(r"mehl|griess|staerke|flocken|teig|^gemahlene?n?$|^(?:eie?r?|eiweisse?)$")
-#: Enough of it for a dough, unlike the starch of a sauce.
-FLOUR_RE = re.compile(r"mehl|griess|teig")
+#: What a dough is made of. "Mehligkochend" is no flour, and breadcrumbs only coat.
+FLOUR_RE = re.compile(r"(?<!panier)(?:mehl(?:mischung|mix|e?s)?|griess(?:es)?|teig(?:e?s)?)$")
+#: Fewer grams bind a sauce or dust a board.
+DOUGH_GRAMS = 80
+#: These come from the shop as often as from the oven.
+BREAD_RE = re.compile(r"(?:brote?n?s?|broetli|broetchen|tortillas?|fladen|zopf|pizza)$")
 #: "Gewürzbutter" as a heading is made of the butter in the list.
 SPICED_RE = re.compile(r"^(?:gewuerz|kraeuter|knoblauch|zitronen|chili)butter$")
 #: The Spanish omelette, not the flatbread.
@@ -159,8 +200,9 @@ CALLED = [
         (r"^\w*kaese$", r"^pflanzen\w*kaese$"),
         (
             r"^kaeses?$",
-            r"kaese$|parmesan|gouda|emmentaler|gruyere|feta|mozzarella|ricotta|cheddar|camembert"
-            r"|halloumi|sbrinz|pecorino|raclette|edamer|appenzeller|manchego|burrata|mascarpone",
+            # To the end of the word: "Raclettekartoffeln" and "Fetagewürz" are no cheese.
+            r"(?:kaese|parmesan|gouda|emmentaler|gruyere|feta|mozzarella|ricotta|cheddar|camembert"
+            r"|halloumi|sbrinz|pecorino|raclette|edamer|appenzeller|manchego|burrata|mascarpone)s?$",
         ),
         (
             r"^(?:hack|hackfleisch)$",

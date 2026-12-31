@@ -31,30 +31,35 @@ from dataclasses import dataclass, replace
 from typing import Any
 
 from daolicious_ingest.cooking_context import detect_context
-from daolicious_ingest.departments import PLURAL_ENDINGS, normalize
+from daolicious_ingest.departments import normalize
 from daolicious_ingest.heat_state import detect_heat
+from daolicious_ingest.made_here import (
+    SHORTEST_FOOD,
+    could_bake,
+    forms_of,
+    has_flour_for_a_dough,
+    has_food,
+    is_dish,
+    made_here,
+    makes_into,
+    sentences,
+)
 from daolicious_ingest.mentioned_words import (
+    ADDING_RE,
     ASIDE_RE,
-    BAKED_OF_RE,
     BAKED_RE,
-    BAKING_RE,
     BAKING_WEIGHT_RE,
     BLIND_BAKING_RE,
-    BOILED_MEAT_RE,
+    BREAD_RE,
     CALLED,
     CHOICE_RE,
     COMPOUND_RE,
     CUT_RE,
     DATIVE_RE,
-    FLOUR_RE,
     FREE_WORD_RE,
-    FREEZING_RE,
-    HEADING_START_RE,
-    INTO_RE,
     KIND_RE,
     LEFT_OUT_RE,
     LIKE_RE,
-    MAKING_RE,
     MOCK_RE,
     NO_ADJECTIVE_RE,
     NOT_OF_ITS_FIRST_WORD_RE,
@@ -65,8 +70,6 @@ from daolicious_ingest.mentioned_words import (
     ROW_GOES_ON_RE,
     RULED_OUT_RE,
     RULED_OUT_ROW_RE,
-    SENTENCE_RE,
-    SERVED_WITH_RE,
     SIDE_RE,
     SIZED_RE,
     SPANISH_OMELETTE_RE,
@@ -80,8 +83,6 @@ from daolicious_ingest.suspended_compounds import write_out
 
 STEP = "step"
 TITLE = "title"
-
-SHORTEST_FOOD = 3
 
 FOOD, PART, KIND = "food", "part", "kind"
 
@@ -111,12 +112,12 @@ def mentioned_foods(
     listed = _words_of_lines(lines)
     steps = [write_out(step) for step in instructions if step and step.strip()]
     dish = _dish_of(title, listed)
-    made = _made_here(title, steps, listed, dish)
+    made = made_here(title, lines, steps, listed, dish)
     found: dict[str, _Mention] = {}
     for mention in _in_steps(title, steps, listed, made):
         _keep(found, mention)
     if with_title:
-        for mention in _in_title(title, listed, dish):
+        for mention in _in_title(title, lines, listed, dish):
             if mention.phrase.lower() not in found:
                 _keep(found, mention)
     names = {parse_ingredient(line).name for line in lines}
@@ -155,10 +156,6 @@ def _words_of_lines(lines: Sequence[str]) -> set[str]:
     return words | {CUT_RE.sub("", word) for word in words} - {""}
 
 
-def _sentences(step: str) -> list[str]:
-    return [part.strip() for part in SENTENCE_RE.split(step) if part.strip()]
-
-
 def _called(food: str) -> str:
     return DATIVE_RE.sub("", food[:1].upper() + food[1:])
 
@@ -171,66 +168,21 @@ def _dish_of(title: str, listed: set[str]) -> set[str]:
     side = SIDE_RE.search(title)
     dish = {normalize(word) for word in WORD_RE.findall(title[: side.start()] if side else title)}
     return dish | {
-        normalize(kind) for of, kind in COMPOUND_RE.findall(title) if _has(normalize(of), listed)
+        normalize(kind)
+        for of, kind in COMPOUND_RE.findall(title)
+        if has_food(normalize(of), listed)
     }
-
-
-def _is_dish(word: str, dish: set[str]) -> bool:
-    """ "Die Muffins" of the "Apfelmuffins"."""
-    return bool(PART_RE.search(word)) and any(
-        name.endswith(form) for name in dish for form in _forms(word) if len(form) > SHORTEST_FOOD
-    )
-
-
-def _made_here(title: str, steps: list[str], listed: set[str], dish: set[str]) -> set[str]:
-    """Parts of the dish a step visibly makes: a heading, "zu einem Pesto mixen", "Guetzli backen".
-
-    Only these need no look at their load. A gluten-free loaf is baked here though "Brot" holds
-    gluten; whatever could be bought just as well goes to the scorer.
-    """
-    flour = any(FLOUR_RE.search(word) for word in listed)
-    made: set[str] = set()
-    boiled = False
-    for step in steps:
-        for sentence in _sentences(step):
-            for start, end in foods_in(sentence):
-                word = normalize(sentence[start:end])
-                before, after = sentence[:start], sentence[end:]
-                baked = flour and bool(BAKED_RE.match(word))
-                if _is_heading(step, sentence, before, after):
-                    could_be = not BAKED_RE.match(word) or any(map(BAKED_OF_RE.search, listed))
-                    makes = bool(PART_RE.search(word)) and could_be
-                elif INTO_RE.search(before) and MAKING_RE.match(after):
-                    makes = True
-                elif SERVED_WITH_RE.search(before):
-                    makes = baked and _is_dish(word, dish)
-                else:
-                    makes = (baked and (_is_dish(word, dish) or bool(BAKING_RE.match(after)))) or (
-                        word in {"glace", "eis"} and bool(FREEZING_RE.match(after))
-                    )
-                if makes:
-                    made.add(word)
-            boiled = boiled or bool(BOILED_MEAT_RE.search(sentence))
-    if boiled:
-        made.add("bruehe")
-    if SPANISH_OMELETTE_RE.search(title):
-        made.add("tortilla")
-    return {form for word in made for form in _forms(word)}
-
-
-def _is_heading(step: str, sentence: str, before: str, after: str) -> bool:
-    """ "Pesto", "Für die Marinade:". "Mit Pesto servieren" is a step, with or without full stop."""
-    alone = sentence == step.strip()
-    return alone and bool(HEADING_START_RE.match(before)) and after.strip() in {"", ":"}
 
 
 def _in_steps(title: str, steps: list[str], listed: set[str], made: set[str]) -> Iterator[_Mention]:
     dish = _dish_of(title, listed)
     free = " ".join(FREE_WORD_RE.findall(title))
     weighed = any(BLIND_BAKING_RE.search(step) for step in steps)
-    for sentence in (s for step in steps for s in _sentences(step)):
+    for sentence in (s for step in steps for s in sentences(step)):
         spans = [_whole(sentence, span) for span in foods_in(sentence)]
-        open_spans = [span for span in spans if not _is_no_mention(sentence, span, weighed=weighed)]
+        open_spans = [
+            span for span in spans if not _is_no_mention(sentence, span, listed, weighed=weighed)
+        ]
         skip = False
         for i, (start, end) in enumerate(open_spans):
             food = sentence[start:end]
@@ -240,8 +192,10 @@ def _in_steps(title: str, steps: list[str], listed: set[str], made: set[str]) ->
             covered = _is_covered(food, sentence, listed, made)
             phrase = _phrase(sentence, start, end)
             kind, called = _kind_of(food, listed), _called(food)
-            if _is_dish(normalize(food).split()[-1], dish):
-                kind, phrase = KIND, f"{free} {phrase}".strip()
+            if is_dish(normalize(food).split()[-1], dish):
+                # Bread the steps do not bake may be bought, so what it may hold counts.
+                bought = BREAD_RE.search(normalize(food))
+                kind, phrase = PART if bought else KIND, f"{free} {phrase}".strip()
             after = open_spans[i + 1] if i + 1 < len(open_spans) else None
             if after and CHOICE_RE.match(sentence[end : after[0]]):
                 # "Mit Butter oder Öl ausstreichen": one of the two is enough.
@@ -258,16 +212,18 @@ def _in_steps(title: str, steps: list[str], listed: set[str], made: set[str]) ->
 def _has_other_choice(sentence: str, start: int, end: int, listed: set[str]) -> bool:
     """ "Mit Butter oder Öl": oil is on every shelf and no food of ``foods_in``, but enough."""
     others = (OR_WORD_RE.match(sentence[end:]), WORD_OR_RE.search(sentence[:start]))
-    return any(_has(normalize(other[1]), listed) for other in others if other)
+    return any(has_food(normalize(other[1]), listed) for other in others if other)
 
 
-def _in_title(title: str, listed: set[str], dish: set[str]) -> Iterator[_Mention]:
+def _in_title(
+    title: str, lines: Sequence[str], listed: set[str], dish: set[str]
+) -> Iterator[_Mention]:
     free = " ".join(FREE_WORD_RE.findall(title))
     side = SIDE_RE.search(title)
-    baked = any(map(BAKED_OF_RE.search, listed))
+    floury = has_flour_for_a_dough(lines)
     for start, end in foods_in(title):
         food = title[start:end]
-        if _is_no_mention(title, (start, end)) or SPANISH_OMELETTE_RE.match(title[start:]):
+        if _is_no_mention(title, (start, end), listed) or SPANISH_OMELETTE_RE.match(title[start:]):
             continue
         plain, kind = normalize(food), KIND
         if part := PART_RE.search(plain):
@@ -279,8 +235,8 @@ def _in_title(title: str, listed: set[str], dish: set[str]) -> Iterator[_Mention
                     continue
                 food = _first_letters(food, first)
             elif side and start >= side.end():
-                kind = KIND if _is_dish(plain.split()[-1], dish) else PART
-            elif not BAKED_RE.match(plain) or baked:
+                kind = KIND if is_dish(plain.split()[-1], dish) else PART
+            elif not BAKED_RE.match(plain) or could_bake(plain, listed, dough=floury):
                 continue
         if NOT_OF_ITS_FIRST_WORD_RE.match(plain) or _is_covered(food, title, listed, set()):
             continue
@@ -304,7 +260,9 @@ def _whole(sentence: str, span: tuple[int, int]) -> tuple[int, int]:
     return (start - len(front[0]) if front else start), end
 
 
-def _is_no_mention(sentence: str, span: tuple[int, int], *, weighed: bool = False) -> bool:
+def _is_no_mention(
+    sentence: str, span: tuple[int, int], listed: set[str], *, weighed: bool = False
+) -> bool:
     before, after = sentence[: span[0]], sentence[span[1] :]
     return bool(
         RULED_OUT_RE.search(before)
@@ -313,30 +271,32 @@ def _is_no_mention(sentence: str, span: tuple[int, int], *, weighed: bool = Fals
         or MOCK_RE.search(before)
         or SIZED_RE.match(after)
         or (weighed and BAKING_WEIGHT_RE.search(normalize(sentence[slice(*span)])))
-        or (INTO_RE.search(before) and MAKING_RE.match(after))
+        or makes_into(before, normalize(sentence[slice(*span)]), after, listed)
     )
 
 
 def _is_ruled_out_in_a_row(before: str, after: str) -> bool:
     """ "Ohne Erdnüsse, Mandeln oder Haselnüsse". Only foods in between and an "oder" make a row:
-    "Ohne Rühren, Butter oder Öl zugeben" adds butter."""
+    "Ohne Rühren, Butter oder Öl zugeben" adds butter, and "Ohne Pilze, Butter oder Öl zugeben"
+    may."""
     row = RULED_OUT_ROW_RE.search(before)
     return bool(
         row
         and all(names_food(word) for word in WORD_RE.findall(row["foods"]) if word[0].isupper())
         and (row["last"] or ROW_GOES_ON_RE.match(after))
+        and not ADDING_RE.search(after)
     )
 
 
 def _is_covered(food: str, sentence: str, listed: set[str], made: set[str]) -> bool:
     """Whether the list has *food* by name. What only looks like it is left to the scorer."""
     words = normalize(food).split()
-    if not words or all(_has(word, listed) for word in words):
+    if not words or all(has_food(word, listed) for word in words):
         return True
     plain = words[-1]
-    if SPICED_RE.match(plain) and _has("butter", listed):
+    if SPICED_RE.match(plain) and has_food("butter", listed):
         return True
-    if not made.isdisjoint(_forms(plain)) or _is_of_two_listed(plain, listed):
+    if not made.isdisjoint(forms_of(plain)) or _is_of_two_listed(plain, listed):
         return True
     return not ONE_OF_ITS_OWN_RE.search(sentence) and any(
         called.search(plain) and any(map(kind.search, listed)) for called, kind in CALLED
@@ -346,7 +306,8 @@ def _is_covered(food: str, sentence: str, listed: set[str], made: set[str]) -> b
 def _is_of_two_listed(word: str, listed: set[str]) -> bool:
     """ "Salbeibutter" of a recipe with sage and butter."""
     return any(
-        _has(word[:cut], listed) and _has(word[cut:], listed) for cut in range(3, len(word) - 2)
+        has_food(word[:cut], listed) and has_food(word[cut:], listed)
+        for cut in range(3, len(word) - 2)
     )
 
 
@@ -355,25 +316,6 @@ def _kind_of(food: str, listed: set[str]) -> str:
     if KIND_RE.match(plain) or not is_unlisted(food, listed):
         return KIND
     return PART if PART_RE.search(plain) else FOOD
-
-
-def _has(word: str, listed: set[str]) -> bool:
-    if word == "kirsch":
-        return word in listed  # the spirit, not one of the "Kirschen"
-    return any(_forms(word) & _forms(other) for other in listed)
-
-
-def _forms(word: str) -> frozenset[str]:
-    """The word and what it may be in the singular: "aepfel" and "apfel"."""
-    stems = {word} | {
-        word.removesuffix(ending)
-        for ending in PLURAL_ENDINGS
-        if ending and len(word.removesuffix(ending)) > 1
-    }
-    return frozenset(
-        stems
-        | {re.sub(r"(?<=[aou])e", "", stem) for stem in stems if len(stem) > SHORTEST_FOOD + 1}
-    )
 
 
 def _phrase(sentence: str, start: int, end: int) -> str:
