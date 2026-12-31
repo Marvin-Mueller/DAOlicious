@@ -40,6 +40,10 @@ def read_kind(kind: str, folder: Path, client: Any, model: str) -> bool:  # noqa
         from daolicious_ingest.recognise import recognise  # noqa: PLC0415 -- see above
 
         recognise(folder, client=client)
+    elif kind == "stock":
+        from daolicious_ingest.stocktake import take_stock  # noqa: PLC0415 -- see above
+
+        take_stock(folder, client=client)
     else:
         return False
     return True
