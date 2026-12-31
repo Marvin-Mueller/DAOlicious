@@ -192,6 +192,32 @@ def test_a_step_that_was_hard_to_read_is_no_ingredient(tmp_path: Path) -> None:
     assert rated["uncertain"] == ["100 g Re.s", "etwas Gelbes"]
 
 
+@pytest.mark.parametrize(
+    ("line", "step", "food", "kept"),
+    [
+        ("Erdnussöl", "In Erdnussöl anbraten.", "2 EL Öl", True),
+        ("rahm", "rahm zugeben", "2 dl Rahm", True),
+        ("den reis k.chen", "Wasser salzen. Den Reis k.chen. Servieren.", "100 g Reis", False),
+        ("Wasser salzen. Den Reis k.chen.", "Wasser salzen. Den Reis k.chen.", "100 g Reis", False),
+    ],
+)
+def test_only_a_whole_sentence_of_the_steps_is_left_out(
+    tmp_path: Path, line: str, step: str, food: str, kept: bool
+) -> None:
+    (_folder(tmp_path, "x") / "whole").touch()
+    answer = {
+        "is_recipe": True,
+        "title": "Reis",
+        "ingredients": [food, "Salz"],
+        "instructions": [step],
+        "uncertain": [line],
+    }
+
+    rated = rate_list(tmp_path, score=_score, client=FixtureClient(answer))
+
+    assert rated["uncertain"] == ([line] if kept else [])
+
+
 def test_main_names_why_a_page_cannot_be_read(
     tmp_path: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
 ) -> None:

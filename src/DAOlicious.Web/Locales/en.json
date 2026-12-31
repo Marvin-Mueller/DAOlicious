@@ -3128,6 +3128,7 @@
   "Host.Check.Unknown": "We don't know that one. Paste its ingredients.",
   "Host.Check.Failed": "That didn't work. Try again.",
   "Host.Check.TooLong": "That is too long. Paste the ingredients only, at most {0} lines.",
+  "Host.Check.WithSteps": "Paste the ingredients only, without the steps.",
   "Host.Check.UsedUp": "This link can't check any more lists. Single ingredients still work.",
   "Host.Check.Camera": "Recipe, list or package",
   "Host.Check.NoReading": "Photos and links don't work here. Paste the ingredients.",

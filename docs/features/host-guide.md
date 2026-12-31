@@ -72,11 +72,13 @@ then the answer names the word and asks the host to look for it.
 because a page somebody was sent must not ask for the camera by itself. There is no preview to confirm
 as in the app: nothing is added, so the answer follows at once. What was read stands in the field and
 can be corrected. A line that was hard to read shows as "not checked", beside its change if it has one, and the answer is never "Suits" then.
+It belongs to the ingredient worded like it ("Milch" never to "Buttermilch"); when it could be several, it is listed unless
+all of them are named. What was hard to read in the steps is left out only as a whole sentence: a single word may be a misread food.
 
 **Limits on reading.** Photos, whole recipes and links can cost money (Claude reads and translates) and nobody
 is signed in. So they have a limit of their own: 20 per link and 40 a day for the household over all links
 (`HostGuideStore.MaxReadings`, `DraftStore.MaxHostReadingsPerDay`), apart from the household's own. When it
-is reached, the page says so, and foods and lists still work. A page with more than 60 ingredients is refused like a list. Without a Claude key only links to recipe pages are read.
+is reached, the page says so, and foods and lists still work. A page with more than 60 ingredients is refused like a list. Without a Claude key only links to recipe pages are read. A short recipe with its steps is then asked for without them.
 
 **Sharing.** After the answer to a recipe with a title and steps the host can tap "Share the recipe with them",
 once. Only then does the household get it: a web page is imported like any link; a photo or text

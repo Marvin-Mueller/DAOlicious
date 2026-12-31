@@ -3128,6 +3128,7 @@
   "Host.Check.Unknown": "Das kennen wir nicht. Füg die Zutaten ein.",
   "Host.Check.Failed": "Das hat nicht geklappt. Versuch es noch einmal.",
   "Host.Check.TooLong": "Das ist zu lang. Füg nur die Zutaten ein, höchstens {0} Zeilen.",
+  "Host.Check.WithSteps": "Füg nur die Zutaten ein, ohne die Zubereitung.",
   "Host.Check.UsedUp": "Mit diesem Link geht keine weitere Liste mehr. Einzelne Zutaten schon.",
   "Host.Check.Camera": "Rezept, Liste oder Packung",
   "Host.Check.NoReading": "Fotos und Links gehen hier nicht. Füg die Zutaten ein.",

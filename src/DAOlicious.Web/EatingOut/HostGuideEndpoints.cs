@@ -40,6 +40,9 @@ public static class HostGuideEndpoints
     /// <summary>Value of <see cref="ProblemParam"/>: the text is too long.</summary>
     public const string TooLong = "long";
 
+    /// <summary>Value of <see cref="ProblemParam"/>: the steps of a recipe are not read here.</summary>
+    public const string WithSteps = "steps";
+
     /// <summary>Value of <see cref="ProblemParam"/>: the link has no checks left.</summary>
     public const string UsedUp = "limit";
 

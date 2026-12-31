@@ -144,7 +144,7 @@ public sealed partial class HostGuideTests
     [Theory]
     [InlineData("http://localhost/rezept", "problem=link")]
     [InlineData("https://www.tiktok.com/@koch/video/1", "problem=read")]
-    [InlineData("200 g Reis\n\nZubereitung:\nAlles kochen.", "problem=long")]
+    [InlineData("200 g Reis\n\nZubereitung:\nAlles kochen.", "problem=steps")]
     public async Task Plan_RefusesWhatItCannotRead_WithoutCounting(string text, string problem)
     {
         await using var factory = new HostFactory(_dir, _recipes, importer: new FakeRecipeImporter { RatedList = CreamList });
@@ -203,6 +203,33 @@ public sealed partial class HostGuideTests
         Assert.NotNull(change.To);
         Assert.True(change.IsUnsure);
         Assert.Equal(["Tom.ten", "100 g Re.s"], answer.Open);
+    }
+
+    [Theory]
+    [InlineData("Milch", "Milch", true, "Milch")]
+    [InlineData("Milch", "2 dl Milch", true, "Milch")]
+    [InlineData("Buttermilch (?)", "Milch", false, null)]
+    public void Check_AHardToReadLine_IsOnlyItsOwnIngredient(string unsure, string other, bool isListed, string? open)
+    {
+        var flag = Flag("Buttermilch", "buttermilch", "Supporting", new SubstitutionDto("Laktosefreie Buttermilch", "Any", "Equivalent", ""));
+        var list = List([Line("Buttermilch", "buttermilch"), Line(other, "milch")], [flag]);
+
+        var answer = HostCheck.ForList(list with { Uncertain = [unsure] }, Table(Robin));
+
+        Assert.Equal(!isListed, Assert.Single(answer.Changes).IsUnsure);
+        Assert.Equal(open is null ? [] : [open], answer.Open);
+    }
+
+    [Fact]
+    public void Check_AHardToReadLineOfTwoIngredients_IsListedUnlessBothAreShown()
+    {
+        var flag = Flag("Sahne", "sahne", "Supporting", new SubstitutionDto("Laktosefreie Sahne", "Any", "Equivalent", ""));
+        var list = List([Line("2 dl Sahne", "sahne"), Line("Sahne aus Hafer", "hafersahne")], [flag]);
+
+        var answer = HostCheck.ForList(list with { Uncertain = ["Sahne"] }, Table(Robin));
+
+        Assert.True(Assert.Single(answer.Changes).IsUnsure);
+        Assert.Equal(["Sahne"], answer.Open);
     }
 
     [Theory]

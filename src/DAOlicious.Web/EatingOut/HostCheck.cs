@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using DAOlicious.Data;
 using DAOlicious.Domain;
 using DAOlicious.Web.Localization;
@@ -158,21 +159,61 @@ public static class HostCheck
     }
 
     /// <summary>
-    /// Adds that <paramref name="line"/> was hard to read: beside its change, or as not checked where the
-    /// answer does not name it yet.
+    /// Adds that <paramref name="line"/> was hard to read: beside its change, or as not checked unless the
+    /// answer names every ingredient it may stand for.
     /// </summary>
     private static HostAnswer WithUnsure(HostAnswer answer, string line, RatedList list)
     {
-        var names = list.Headings.Prepend(list.Lines)
-            .SelectMany(part => part.Ingredients.Where(i => i.RawText.Contains(line, StringComparison.OrdinalIgnoreCase)).SelectMany(i => ShownNamesOf(part, i)))
-            .Append(line).ToHashSet(StringComparer.OrdinalIgnoreCase);
-        var isShown = answer.Changes.Any(c => names.Contains(c.From)) || answer.Open.Any(names.Contains);
+        var shown = answer.Changes.Select(c => c.From).Concat(answer.Open).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        List<HashSet<string>> named = [.. LinesFor(line, list).Select(l => ShownNamesOf(l.Part, l.Line).ToHashSet(StringComparer.OrdinalIgnoreCase))];
+        if (named.Count == 0)
+        {
+            named = [new([line], StringComparer.OrdinalIgnoreCase)];
+        }
+
         return answer with
         {
             Verdict = answer.Verdict == Verdict.Green ? Verdict.Yellow : answer.Verdict,
-            Changes = [.. answer.Changes.Select(c => names.Contains(c.From) ? c with { IsUnsure = true } : c)],
-            Open = isShown ? answer.Open : [.. answer.Open, line],
+            Changes = [.. answer.Changes.Select(c => named.Exists(names => names.Contains(c.From)) ? c with { IsUnsure = true } : c)],
+            Open = named.TrueForAll(shown.Overlaps) ? answer.Open : [.. answer.Open, line],
         };
+    }
+
+    /// <summary>
+    /// The ingredients a hard-to-read line stands for: the ones worded like it, and only without any
+    /// those that hold it as whole words. "Milch" must not pass for "Buttermilch".
+    /// </summary>
+    private static IReadOnlyList<(RecipeDetail Part, RecipeIngredientDto Line)> LinesFor(string line, RatedList list)
+    {
+        var words = WordsOf(line);
+        if (words.Length == 0)
+        {
+            return [];
+        }
+
+        var all = list.Headings.Prepend(list.Lines).SelectMany(part => part.Ingredients.Select(i => (Part: part, Line: i))).ToList();
+        var same = all.FindAll(l => WordsOf(l.Line.RawText).Equals(words, StringComparison.OrdinalIgnoreCase));
+        return same.Count > 0
+            ? same
+            : all.FindAll(l => Regex.IsMatch(l.Line.RawText, $@"(?<!\w){Regex.Escape(words)}(?!\w)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant));
+    }
+
+    /// <summary>The text without marks around it: a reader adds "(?)" to what it is not sure of.</summary>
+    private static string WordsOf(string text)
+    {
+        var start = 0;
+        var end = text.Length;
+        while (start < end && !char.IsLetterOrDigit(text[start]))
+        {
+            start++;
+        }
+
+        while (end > start && !char.IsLetterOrDigit(text[end - 1]))
+        {
+            end--;
+        }
+
+        return text[start..end];
     }
 
     /// <summary>What an answer may call the line.</summary>

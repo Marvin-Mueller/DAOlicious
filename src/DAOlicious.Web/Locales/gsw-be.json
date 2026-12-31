@@ -3128,6 +3128,7 @@
   "Host.Check.Unknown": "Das kenne mir nid. Füeg d Zuetate y.",
   "Host.Check.Failed": "Das het nid klappet. Probier's no einisch.",
   "Host.Check.TooLong": "Das isch z läng. Füeg nume d Zuetate y, höchschtens {0} Zyle.",
+  "Host.Check.WithSteps": "Füeg nume d Zuetate y, ohni d Zuebereitig.",
   "Host.Check.UsedUp": "Mit däm Link geit ke wyteri Lischte meh. Einzelni Zuetate scho.",
   "Host.Check.Camera": "Rezäpt, Lischte oder Packig",
   "Host.Check.NoReading": "Fotene u Links göh hie nid. Füeg d Zuetate y.",

@@ -85,6 +85,7 @@ internal static class HostCheckEndpoints
         {
             HostPlanKind.Link when DraftEndpoints.IsSocial(plan.Link) => canRead ? null : HostGuideEndpoints.NoReading,
             HostPlanKind.Link => RecipeImportHelper.ValidateRecipeAddress(plan.Link) is null ? null : HostGuideEndpoints.BadLink,
+            HostPlanKind.Whole when !canRead && !HostCheck.IsTooLong(plan.Text) => HostGuideEndpoints.WithSteps,
             HostPlanKind.Whole => canRead && plan.Text.Length <= DraftEndpoints.MaxTextChars ? null : HostGuideEndpoints.TooLong,
             HostPlanKind.Photos when !canRead => HostGuideEndpoints.NoReading,
             HostPlanKind.Photos => DraftEndpoints.Check(uploads, text: null, link: null, new DraftReading(true)),

@@ -56,6 +56,8 @@ _BULLET = re.compile(r"^\s*(?:[-*•\u2013·▪☐□]\s*)+")
 #: Between the foods of a list typed in one line; a comma inside a number ("2,5 dl") is none.
 _SEPARATOR = re.compile(r";|,(?!\d)")
 
+_SENTENCE_END = re.compile(r"(?<=[.!?])\s+|\n")
+
 #: A host also photographs a shopping list or the back of a package.
 _ALSO = """
 - Here a list of ingredients alone counts as a recipe too: a shopping list, a note or the \
@@ -109,12 +111,22 @@ def _positions(ingredients: list[dict[str, Any]], headings: list[str]) -> list[i
 def _unsure_lines(recipe: dict[str, Any], typed: list[str]) -> list[str]:
     """What was hard to read, without the steps: only the ingredients are checked here.
 
-    An entry worded like neither stays: better one line too many than a misread food unnoticed.
+    Only a whole step or sentence is left out. A word out of one stays, it may be a misread food:
+    better one line too many than that unnoticed.
     """
     unsure = [str(line).strip().rstrip(": ") for line in recipe.get("uncertain") or []]
-    foods = "\n".join(typed)
-    steps = "\n".join(str(step) for step in recipe.get("instructions") or [])
-    return [line for line in unsure if line and (line in foods or line not in steps)]
+    foods = "\n".join(typed).casefold()
+    steps = [str(step) for step in recipe.get("instructions") or []]
+    sentences = {_plain(s) for step in steps for s in (step, *_SENTENCE_END.split(step))}
+    return [
+        line
+        for line in unsure
+        if line and (line.casefold() in foods or _plain(line) not in sentences)
+    ]
+
+
+def _plain(sentence: str) -> str:
+    return " ".join(sentence.casefold().split()).strip(" .:!?")
 
 
 def _translate(page: dict[str, Any]) -> dict[str, Any]:
