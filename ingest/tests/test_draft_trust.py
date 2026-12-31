@@ -297,3 +297,18 @@ def test_a_word_that_is_no_food_is_not_asked(step: str) -> None:
 def test_foods_of_two_words_doughs_and_shelf_foods_are_asked(step: str, asked: list[str]) -> None:
     judged = _photo(READING, instructions=[step])
     assert (judged["sure"], judged["left_out"]) == (False, asked)
+
+
+def test_nutmeg_in_the_list_does_not_explain_nuts_in_a_step() -> None:
+    lines = ["300 g Karotten", "250 g Zucker", "4 Eier", "1 Prise Muskatnuss"]
+    step = "Nüsse unterheben, mit Muskatnuss würzen und backen."
+    text = "\n".join(["Rüeblikuchen", "Zutaten", *lines, "Zubereitung", step])
+    draft = {
+        **DRAFT,
+        "title": "Rüeblikuchen",
+        "servings": None,
+        "ingredients": lines,
+        "instructions": [step],
+    }
+    judged = judge(draft, text)
+    assert (judged["sure"], judged["left_out"]) == (False, ["Nüsse"])
