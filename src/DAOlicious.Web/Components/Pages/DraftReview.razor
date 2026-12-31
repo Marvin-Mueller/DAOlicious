@@ -28,7 +28,11 @@ else
         @* A generated draft was not "read" from anything: its notice below says what it is. *@
         @if (_draft.SourceKind != "generated")
         {
-            <p class="page-subtitle">@(_draft.Blank ? T["Draft.Own.Subtitle"] : OnlyUnclear ? T["Draft.Unclear"] : T["Draft.Subtitle"])</p>
+            @* With only missed foods in question, theirs above the chips is the one question. *@
+            @if (!OnlyUnclear || _draft.Doubts.Count > 0)
+            {
+                <p class="page-subtitle">@(_draft.Blank ? T["Draft.Own.Subtitle"] : OnlyUnclear ? T["Draft.Unclear"] : T["Draft.Subtitle"])</p>
+            }
         }
     </header>
     <ScanOrigin DraftId="@DraftId" />
@@ -75,7 +79,7 @@ else
         </Notice>
     }
 
-    @if (OtherUncertain is { Count: > 0 } uncertain)
+    @if (Named is { Count: > 0 } uncertain)
     {
         <Notice Kind="warn" Title="@T["Draft.Uncertain"]">
             <ul class="draft-uncertain">
@@ -166,9 +170,14 @@ else
     private bool OnlyUnclear => _error is null && _savedAt is null && (_draft is { Doubts.Count: > 0 } or { LeftOut.Count: > 0 })
         && _draft is { Title.Length: > 0, Instructions.Count: > 0, TranslatedFrom: null, WholeUnclear: false } && OtherUncertain.Count == 0;
 
+    private IEnumerable<string> DoubtLines => _draft is null ? []
+        : _draft.Doubts.Where(i => i >= 0 && i < _draft.Ingredients.Count).Select(i => _draft.Ingredients[i]);
+
     // What the reader was unsure of and no marked ingredient line shows already.
-    private IReadOnlyList<string> OtherUncertain => _draft is null ? []
-        : [.. _draft.Uncertain.Except(_draft.Doubts.Where(i => i >= 0 && i < _draft.Ingredients.Count).Select(i => _draft.Ingredients[i]), StringComparer.Ordinal)];
+    private IReadOnlyList<string> OtherUncertain => _draft is null ? [] : [.. _draft.Uncertain.Except(DoubtLines, StringComparer.Ordinal)];
+
+    // Among all lines a mark alone is easy to miss, so every line in doubt is named in words.
+    private IReadOnlyList<string> Named => OnlyUnclear ? [] : [.. DoubtLines.Union(OtherUncertain, StringComparer.Ordinal)];
 
     // Where the saved recipe is, once an old open page with other text was sent again.
     private string? _savedAt;

@@ -39,7 +39,7 @@ _CALLED = [
         (
             r"^(?:nudeln?|pasta)$",
             r"spaghetti|penne|fusilli|tagliatelle|linguine|rigatoni|farfalle|makkaroni|hoernli"
-            r"|lasagneblaetter|conchiglie|orecchiette|bucatini",
+            r"|lasagne(?:blaetter|platten)|conchiglie|orecchiette|bucatini",
         ),
         (
             r"^fisch(?:e[ns]?|s)?$",
@@ -54,6 +54,9 @@ _CALLED = [
         (r"^(?:bruehe|bouillon|fond)$", r"bruehe|bouillon|fond$"),
         (r"^(?:huhn|huhns|huehnchen|haehnchen|poulet)$", r"huhn|huehn|haehnchen|poulet"),
         (r"^(?:spiegel|ruehr)eier[n]?$", r"^eie?r?$"),
+        (r"^muskatnuss$", r"^muskat$"),
+        (r"^paprikaschoten?$", r"^paprikas?$"),
+        (r"^lasagne(?:blaettern?|platten)$", r"^lasagne(?:blaetter|platten)$"),
     )
 ]
 _OF_AN_EGG = frozenset({"eiweiss", "eigelb", "eigelbe", "eidotter", "eischnee", "eiklar"})
@@ -70,6 +73,16 @@ _BAKED = frozenset({
 _DOUGH_RE = re.compile(r"^(\w+teig)(?:e[ns]?|s|platten|blaetter[n]?|rollen?)?$")
 _BOUGHT_DOUGHS = ("blaetterteig", "filoteig", "yufkateig")
 _FLOUR_RE = re.compile(r"mehl|griess")
+#: "Mehl" in a step ("die Arbeitsfläche mit Mehl bestäuben") is mostly wheat: these flours of the
+#: list do not explain it.
+_OTHER_FLOUR_RE = re.compile(
+    r"(?:reis|mais|mandel|nuss|kokos|buchweizen|hirse|teff|quinoa|amaranth?|hafer|erbsen|linsen|bohnen"
+    r"|kern|soja|lupinen|kastanien|maroni|marroni|kartoffel|tapioka|maniok|leinsamen|sesam|panier)mehls?$"
+)
+#: "Äpfel" of the list is the "Apfel" of "Apfelspalten", "Kräuter" is no "Kraut" and "Brötchen" are
+#: no "Brot".
+_UMLAUT_RE = re.compile(r"(?<=[aou])e")
+_NO_PLURAL_RE = re.compile(r"^kraeuter|chen$")
 #: Shorter words also end others by chance: "Ei" in "Brei".
 _HEAD_MIN = 4
 #: Baked goods of this shape carry it in their name ("Laugenecke"); in a sentence it is the shape
@@ -191,6 +204,8 @@ def _stands_for(word: str, other: str, listed: set[str]) -> bool:
     """Whether *word* in a step means *other* of the list: "Zwiebelringe", "Nudeln", "Zimt" for
     "Bandnudeln" and "Zimtstange"."""
     forms, others = _forms(word), _forms(other)
+    if "mehl" in forms and _OTHER_FLOUR_RE.search(other):
+        return False
     if forms & others:
         return True
     themselves = bool(forms & _LISTED_THEMSELVES)
@@ -220,8 +235,12 @@ def _stands_for(word: str, other: str, listed: set[str]) -> bool:
 
 def _forms(word: str) -> set[str]:
     """The word, what it may be in the singular, and the animal a cut is from."""
-    return {word} | {
+    forms = {word} | {
         word.removesuffix(ending)
         for ending in (*PLURAL_ENDINGS, *_CUTS)
         if ending and len(word.removesuffix(ending)) > 1
     }
+    if _NO_PLURAL_RE.search(word):
+        return forms
+    singular = {_UMLAUT_RE.sub("", form) for form in forms} - forms
+    return forms | {form for form in singular if names_food(form)}

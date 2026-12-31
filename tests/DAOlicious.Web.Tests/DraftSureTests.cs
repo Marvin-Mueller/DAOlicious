@@ -144,6 +144,38 @@ public sealed class DraftSureTests : IDisposable
         Assert.Equal(2, page.Split("rows__row--doubt").Length);
         Assert.Contains("name=\"Form.Missed[0]\" value=\"1 Ei\"", page, StringComparison.Ordinal);
         Assert.DoesNotContain("draft-uncertain", page, StringComparison.Ordinal);
+        Assert.Contains("page-subtitle", page, StringComparison.Ordinal);
+        Assert.Equal(2, page.Split("aria-describedby=\"draft-doubt\"").Length);
+        Assert.Contains("id=\"draft-doubt\"", page, StringComparison.Ordinal);
+    }
+
+    /// <summary>Among all lines the mark alone would be a state told by colour only.</summary>
+    [Theory]
+    [InlineData("""["1 Zwiebel"]""")]
+    [InlineData("[]")]
+    public async Task TheFullCheckPage_NamesTheLinesInDoubt(string uncertain)
+    {
+        var id = await DraftAsync(json => (json["doubts"], json["uncertain"], json["whole_unclear"]) =
+            (new JsonArray(1), JsonNode.Parse(uncertain), true));
+
+        var page = await PageAsync($"/import/draft/{id}");
+
+        Assert.Equal(2, page.Split("<li>1 Zwiebel</li>").Length);
+        Assert.Contains("draft-uncertain", page, StringComparison.Ordinal);
+        Assert.Contains("aria-describedby=\"draft-doubt\"", page, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task OnlyAMissedFood_IsTheOneQuestionOfThePage()
+    {
+        var id = await DraftAsync(json => json["left_out"] = new JsonArray("Butter"));
+
+        var page = await PageAsync($"/import/draft/{id}");
+
+        Assert.Contains("form form--unclear", page, StringComparison.Ordinal);
+        Assert.Contains(Texts.For(UiLanguage.German)["Draft.Missed"], page, StringComparison.Ordinal);
+        Assert.DoesNotContain("page-subtitle", page, StringComparison.Ordinal);
+        Assert.DoesNotContain("draft-doubt", page, StringComparison.Ordinal);
     }
 
     [Theory]

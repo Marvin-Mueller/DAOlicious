@@ -19,6 +19,7 @@
         const field = copy.querySelector('[data-row-field]');
         field.value = text;
         field.removeAttribute('placeholder');
+        field.removeAttribute('aria-describedby');
         copy.querySelector('[data-reorder-grip]')?.setAttribute('aria-pressed', 'false');
         row.after(copy);
         return copy;

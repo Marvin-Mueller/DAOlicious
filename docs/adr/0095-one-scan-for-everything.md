@@ -80,7 +80,10 @@ there. So one tap leads to a page with all three, the camera already running.
    servings must stand in the source, handwriting is always checked, and so is a post the household
    may have already. Otherwise the check page shows only the lines in doubt and those the draft may
    have missed, with the rest one tap away; when more than single lines is unclear (`whole_unclear`:
-   cut off, handwritten, servings that differ), it shows everything.
+   cut off, handwritten, servings that differ), it shows everything and names the lines in doubt.
+   Known gaps: a general word is explained by any food of its kind ("Käse" by Parmesan or
+   Frischkäse, "Fisch" by Fischsauce, "Mandeln" by Mandelmus), though a second one may be meant,
+   and a plain "Teig", "Dressing" or "Vinaigrette" is not asked about.
 
 ## Consequences
 - The photo stays a day in the scan folder, for the correction. `DraftCleanup` then deletes it, at
