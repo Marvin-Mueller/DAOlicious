@@ -50,6 +50,7 @@ public sealed class RecipeImportOptions
     /// Maximum time in seconds to wait for the re-rating batch subprocess to complete.
     /// Default: 600 seconds (batch may re-score and translate many recipes;
     /// role and translation requests stop at their own time budgets well before).
+    /// The nightly search gets this time once per portal.
     /// </summary>
     public int RefreshTimeoutSeconds { get; set; } = 600;
 
@@ -72,11 +73,11 @@ public sealed class RecipeImportOptions
     public bool DiscoverRecipes { get; set; }
 
     /// <summary>
-    /// Names of the portals the search reads only while there is a single household
-    /// (<see cref="HouseholdOnlyPortals"/>): their terms leave only private use open. None unless
-    /// the installation names them.
+    /// Names of the portals the search reads only on request (<see cref="Import.PrivatePortals"/>):
+    /// their terms leave only private use open, or there are none. For an installation that only
+    /// people known to its operator use.
     /// </summary>
-    public IReadOnlyList<string> HouseholdOnlyPortals { get; set; } = [];
+    public IReadOnlyList<string> PrivatePortals { get; set; } = [];
 
     /// <summary>
     /// Timeout for reading or drafting a recipe with Claude (up to 90 s per request, a dish draft may need two,

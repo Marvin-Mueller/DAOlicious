@@ -15,13 +15,16 @@ public sealed class AgentDemoOptions
 
     /// <summary>Seconds after the start before the demo household is built (the app answers first).</summary>
     public int DelaySeconds { get; set; } = 20;
+
+    /// <summary>Folder with the demo recipes already rated (the image brings one); without it they are rated after every start.</summary>
+    public string? ReadyMade { get; set; }
 }
 
 /// <summary>
 /// The agent's demo household (ADR 0038 stage 2): after every start a fresh folder
 /// <c>households/agent-demo/</c> next to the data, with the demo recipes in a recipe DB of its
-/// own (<c>ingest/seed_demo.py</c>, the same seed as E2E and screenshots) and two made-up
-/// people. The agent key works on this household only; nothing in it is real, and a restart
+/// own (<c>ingest/seed_demo.py</c>, the same seed as E2E and screenshots; the image has run it
+/// while it was built) and two made-up people. The agent key works on this household only; nothing in it is real, and a restart
 /// throws away whatever an agent changed.
 /// </summary>
 public sealed partial class AgentDemoHousehold(
@@ -109,6 +112,12 @@ public sealed partial class AgentDemoHousehold(
 
         _ = Directory.CreateDirectory(dir);
         var db = Path.Combine(dir, "recipes.db");
+        if (options.Value.ReadyMade is { } ready && File.Exists(Path.Combine(ready, "recipes.db")))
+        {
+            CopyFolder(ready, dir);
+            return Stores(dir, db);
+        }
+
         var (python, workingDir, _) = PythonRecipeImporter.ResolvePaths(import.Value);
         var psi = new ProcessStartInfo(python)
         {
@@ -145,12 +154,24 @@ public sealed partial class AgentDemoHousehold(
         }
 
         return process.ExitCode == 0
-            ? new HouseholdStores(
-                HouseholdRegistry.DemoId,
-                new HouseholdFolder(dir),
-                time,
-                recipes: HouseholdRecipes.At(db, Path.Combine(dir, RecipePhotoStore.FolderName)))
+            ? Stores(dir, db)
             : throw new InvalidOperationException($"seed_demo.py exit {process.ExitCode}: {errors.Trim()}");
+    }
+
+    private HouseholdStores Stores(string dir, string db) => new(
+        HouseholdRegistry.DemoId,
+        new HouseholdFolder(dir),
+        time,
+        recipes: HouseholdRecipes.At(db, Path.Combine(dir, RecipePhotoStore.FolderName)));
+
+    private static void CopyFolder(string from, string to)
+    {
+        foreach (var file in Directory.EnumerateFiles(from, "*", SearchOption.AllDirectories))
+        {
+            var target = Path.Combine(to, Path.GetRelativePath(from, file));
+            _ = Directory.CreateDirectory(Path.GetDirectoryName(target)!);
+            File.Copy(file, target);
+        }
     }
 
     /// <summary>Two made-up people (the README's Alex and Sam) in the household group.</summary>
