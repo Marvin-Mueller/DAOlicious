@@ -916,7 +916,7 @@
   "People.Rennet": "El queso con cuajo animal está bien",
   "People.Rennet.Hint": "Muchos quesos curados como el parmesano llevan cuajo de ternera.",
   "People.Dislikes": "No le gusta",
-  "People.Dislikes.Hint": "Escribe en alemán. Solo es un aviso, el semáforo no cambia.",
+  "People.Taste.Hint": "Escribe en alemán. Solo es un aviso, el semáforo no cambia.",
   "People.Mild": "Le gusta suave",
   "People.Nutrition": "Nutrición",
   "People.Nutrition.Hint": "Mostrar en la lista de recetas, sin cambiar el semáforo:",

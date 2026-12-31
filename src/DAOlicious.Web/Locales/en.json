@@ -916,7 +916,7 @@
   "People.Rennet": "Cheese with animal rennet is fine",
   "People.Rennet.Hint": "Many hard cheeses such as Parmesan are made with calf rennet.",
   "People.Dislikes": "Doesn't like",
-  "People.Dislikes.Hint": "Type in German. Only a note, the traffic light stays the same.",
+  "People.Taste.Hint": "Type in German. Only a note, the traffic light stays the same.",
   "People.Mild": "Likes it mild",
   "People.Nutrition": "Nutrition",
   "People.Nutrition.Hint": "Show in the recipe list, without changing the traffic light:",

@@ -28,6 +28,8 @@ test('A new word lands, and the others close the gap of a removed one', async ({
   const moves = () => page.evaluate(() => (window as unknown as { moves: string[] }).moves);
   await page.goto('/profile/person/new');
   await openPersonSheet(page, 'taste');
+  // What the field is for stands above it, not only in the words for screen readers.
+  expect((await page.locator('#dislikes-label').boundingBox())!.height).toBeGreaterThan(10);
   const input = page.locator('#dislikes-input');
   for (const word of ['Oliven', 'Fenchel']) {
     await input.fill(word);
