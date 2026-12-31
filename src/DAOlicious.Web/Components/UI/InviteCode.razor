@@ -1,0 +1,46 @@
+@using DAOlicious.Web.Components.Access
+@* An invitation to pass on (guests, a person, a device, a household): the link as a code to scan and one
+   button that shares it. Shown once, because only the link's hash is stored: data-live-hold keeps a live
+   refresh from rendering the page without it. js/invite-code.js takes a used or expired code away. *@
+<div class="invite-code" data-live-hold data-scroll-here="@(Watch is null ? null : "")" data-link-id="@LinkId" data-invite-watch="@Watch" data-testid="invite-code">
+    <div class="invite-code__tile" role="img" aria-label="@T["InviteCode.Label", What]">
+        <QrImage Address="@Link" Class="invite-code__qr" />
+        <Icon Name="check" Class="invite-code__in" />
+    </div>
+    @* The link itself only shows where the browser can neither share nor copy (js/app.js). *@
+    <input id="@Id" type="text" class="input" readonly hidden value="@Link" aria-label="@ShareTitle" data-testid="@TestId" />
+    <div class="invite-code__actions" data-share-from="@Id" data-share-title="@ShareTitle">
+        <button type="button" class="btn btn--secondary" data-share hidden><Icon Name="share" />@T["Access.Link.Share"]</button>
+        <CopyButton />
+    </div>
+    @if (Joined is not null)
+    {
+        <p class="invite-code__joined" role="status" data-invite-joined="@Joined"></p>
+    }
+</div>
+
+@code {
+    /// <summary>Id of the field that holds the link (the share script and tests use it).</summary>
+    [Parameter, EditorRequired] public string Id { get; set; } = "";
+
+    /// <summary>The whole link.</summary>
+    [Parameter, EditorRequired] public string Link { get; set; } = "";
+
+    /// <summary>What the code is for ("Einladung für Robin"), for people who do not see it.</summary>
+    [Parameter, EditorRequired] public string What { get; set; } = "";
+
+    /// <summary>Title the share sheet sends along.</summary>
+    [Parameter, EditorRequired] public string ShareTitle { get; set; } = "";
+
+    /// <summary>Id of the link, where a form next to the code can end it (its <c>data-ends-link</c>).</summary>
+    [Parameter] public string? LinkId { get; set; }
+
+    /// <summary>Address that says whether a one-time link is still open; null for a link that works more than once.</summary>
+    [Parameter] public string? Watch { get; set; }
+
+    /// <summary>What to say once somebody came in through the link.</summary>
+    [Parameter] public string? Joined { get; set; }
+
+    /// <summary>Name of the field for the browser tests, where the id carries a day.</summary>
+    [Parameter] public string? TestId { get; set; }
+}
