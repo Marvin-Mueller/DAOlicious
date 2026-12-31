@@ -66,6 +66,7 @@ _COUNTED_RE = re.compile(
     r"|(?:\w+f|F)orm(?:en)?|Typ(?:e|en)?|Größen?|Groessen?|Grössen?)\b"
 )
 _PACK_RE = re.compile(PACK, re.IGNORECASE)
+_JOINER_IN_FRONT_RE = re.compile(r"(?:und|sowie|oder|mit|plus)\s", re.IGNORECASE)
 # The last thing in front of "/": behind the last joiner or comma, without its brackets.
 _LAST_PIECE_RE = re.compile(
     r".*(?:[,;:+&]|\b(?:und|mit|plus|sowie|oder|beziehungsweise)\s|\bbzw\.?\s)", re.IGNORECASE
@@ -128,7 +129,9 @@ def without_own_amounts(text: str, name_of: Callable[[str], str]) -> str:
         is_or = _OR_RE.fullmatch(joiner) is not None
         if food and (name_of(food) in map(name_of, foods) or not (is_or or _is_other(food, foods))):
             food = None
-        line += f"{joiner if food is None else ' oder '}{food or other}"
+        # "Teig oder Becher und Butter": the unit named nothing, so its joiner goes with it.
+        joined = " " if _JOINER_IN_FRONT_RE.match(food or "") else " oder "
+        line += f"{joiner if food is None else joined}{food or other}"
         foods.append(food or other)
     return line
 
