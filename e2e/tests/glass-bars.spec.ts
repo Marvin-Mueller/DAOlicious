@@ -25,7 +25,7 @@ test('Recipe: the round back button returns to the list', async ({ page, isMobil
   if (isMobile) expect(hero.y).toBeLessThanOrEqual(0); // up to the top edge, under the status bar
 
   await back.click();
-  await expect(page).toHaveURL(/\/$/);
+  await expect(page).toHaveURL(/\/recipes$/);
   await expect(page.locator('h1')).toBeVisible();
 });
 

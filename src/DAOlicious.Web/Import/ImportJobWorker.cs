@@ -1,3 +1,4 @@
+using DAOlicious.Web.History;
 using DAOlicious.Web.Localization;
 
 namespace DAOlicious.Web.Import;
@@ -19,6 +20,9 @@ public sealed partial class ImportJobWorker(
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "Could not mark draft {DraftId} as saved")]
     private static partial void LogMarkFailed(ILogger logger, Exception ex, string draftId);
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Could not note recipe {RecipeId} in the history")]
+    private static partial void LogNoteFailed(ILogger logger, Exception ex, string recipeId);
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "Push for import job {JobId} failed")]
     private static partial void LogPushFailed(ILogger logger, Exception ex, Guid jobId);
@@ -65,6 +69,8 @@ public sealed partial class ImportJobWorker(
             return;
         }
 
+        var known = job.Kind is ImportJobKind.Recipe or ImportJobKind.SaveDraft ? RecipesOf(job) : null;
+        ModelAccess.SetFor(job.HouseholdId);
         ImportOutcome outcome;
         try
         {
@@ -76,8 +82,10 @@ public sealed partial class ImportJobWorker(
             {
                 ImportJobKind.Reevaluate => await importer.ReevaluateAsync(progress, ct).ConfigureAwait(false),
                 ImportJobKind.Discover when job.Day is { } day => await queue.RunGivingWayAsync(stop => importer.DiscoverAsync(day, stop), ct).ConfigureAwait(false),
-                ImportJobKind.ExtractDraft or ImportJobKind.ExtractReceipt or ImportJobKind.MatchPlate or ImportJobKind.ExtractLabel or ImportJobKind.ExtractList => await ExtractAsync(DraftsOf(scope, job), importer, job.DraftId!, ct).ConfigureAwait(false),
+                ImportJobKind.ExtractDraft or ImportJobKind.ExtractReceipt or ImportJobKind.MatchPlate or ImportJobKind.ExtractLabel or ImportJobKind.ExtractList or ImportJobKind.ReadPerson => await ExtractAsync(DraftsOf(scope, job), importer, job.DraftId!, ct).ConfigureAwait(false),
                 ImportJobKind.Recognise => await RecogniseAsync(DraftsOf(scope, job), importer, job, ct).ConfigureAwait(false),
+                ImportJobKind.TakeStock when !DraftsOf(scope, job).IsStock(job.DraftId) => Superseded,
+                ImportJobKind.TakeStock => await importer.ExtractDraftAsync(DraftsOf(scope, job).FolderOf(job.DraftId!), ct).ConfigureAwait(false),
                 ImportJobKind.DesignMenu => await DesignMenuAsync(scope, importer, job, ct).ConfigureAwait(false),
                 ImportJobKind.CookbookPdf => await importer.LayOutCookbookAsync(DraftsOf(scope, job).FolderOf(job.DraftId!), ct).ConfigureAwait(false),
                 ImportJobKind.SaveDraft => await importer.SaveDraftAsync(
@@ -115,7 +123,13 @@ public sealed partial class ImportJobWorker(
             var extras = job.HouseholdId is null
                 ? scope.ServiceProvider.GetService<Recipes.RecipeExtrasStore>()
                 : scope.ServiceProvider.GetService<Household.HouseholdRegistry>()?.Find(job.HouseholdId)?.Extras;
+            var returned = extras?.Get(recipeId).DeletedAt is not null;
             extras?.SetDeleted(recipeId, null);
+            if (known is not null && (returned || !known.ContainsKey(recipeId)))
+            {
+                NoteInHistory(job, recipeId);
+            }
+
             // A cookbook page keeps its book as household knowledge (docs/features/cookbook-pages.md), in the
             // household that saved the draft.
             if (job is { Kind: ImportJobKind.SaveDraft, DraftId: { } draftId } && DraftsOf(scope, job).Book(draftId) is { } book)
@@ -202,6 +216,11 @@ public sealed partial class ImportJobWorker(
     private static async Task<ImportOutcome> ExtractAsync(
         DraftStore drafts, IRecipeImporter importer, string draftId, CancellationToken ct)
     {
+        if (DropSuperseded(drafts, draftId))
+        {
+            return Superseded;
+        }
+
         if (drafts.TakeReady(draftId))
         {
             return ImportOutcome.Success(new TextRef("Draft.Ready"));
@@ -235,8 +254,16 @@ public sealed partial class ImportJobWorker(
         var outcome = await importer.ExtractDraftAsync(drafts.FolderOf(id), ct).ConfigureAwait(false);
         if (outcome.IsSuccess && drafts.ScanOf(id) is { Sure: true } found)
         {
+            // A further page of what was scanned before it: that is read again, with all its pages.
+            var scan = drafts.JoinPages(id, found.Kind) ?? id;
+            var before = drafts.ScanTargetOf(scan);
             _ = await ScanHandover.StartAsync(
-                drafts, id, found.Kind, (kind, draft) => queue.Find(queue.RunInBackground(queue.EnqueueReader(kind, draft, job.HouseholdId)))!, ct).ConfigureAwait(false);
+                drafts, scan, found.Kind, (kind, draft) => queue.Find(queue.RunInBackground(queue.EnqueueReader(kind, draft, job.HouseholdId)))!, ct).ConfigureAwait(false);
+            // The reading without the new page; one that is still running is dropped when it is done.
+            if (before is not null && queue.Find(before.JobId) is not { IsFinished: false })
+            {
+                _ = queue.TryDiscard(drafts, before.DraftId);
+            }
         }
 
         return outcome;
@@ -306,6 +333,43 @@ public sealed partial class ImportJobWorker(
             shared.For(job.HouseholdId ?? Household.HouseholdRegistry.HomeId).Query, logger).HomemadeLinks().Count > 0;
     }
 
+    /// <summary>
+    /// Titles by id of what the job's household has, to tell a new recipe from one read again: only the
+    /// new one may be undone. Null when unknown (tests without households, an unreadable DB); then nothing is noted.
+    /// </summary>
+    private Dictionary<string, string>? RecipesOf(ImportJob job)
+    {
+        using var scope = scopeFactory.CreateScope();
+        var shared = scope.ServiceProvider.GetService<Household.SharedRecipes>();
+        if (shared is null)
+        {
+            return null;
+        }
+
+        var recipes = new Recipes.FailSafeRecipeQuery(shared.For(job.HouseholdId ?? Household.HouseholdRegistry.HomeId).Query, logger);
+        var known = recipes.Query(new DAOlicious.Data.RecipeFilter(HideRed: false)).ToDictionary(r => r.Id, r => r.Title, StringComparer.Ordinal);
+        return recipes.Failed ? null : known;
+    }
+
+    /// <summary>The household can undo the new recipe later (docs/features/history.md).</summary>
+    private void NoteInHistory(ImportJob job, string recipeId)
+    {
+        try
+        {
+            using var scope = scopeFactory.CreateScope();
+            var household = scope.ServiceProvider.GetService<Household.HouseholdRegistry>()?.Find(job.HouseholdId ?? Household.HouseholdRegistry.HomeId);
+            if (household is not null && RecipesOf(job)?.GetValueOrDefault(recipeId) is { } title)
+            {
+                _ = household.RecordRecipe(recipeId, title, scope.ServiceProvider.GetRequiredService<TimeProvider>().GetUtcNow());
+            }
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            // The recipe is stored; a full volume only costs its row in the history.
+            LogNoteFailed(logger, ex, recipeId);
+        }
+    }
+
     /// <summary>The job's household was deleted; without households (tests) nothing is.</summary>
     private bool IsDeleted(string householdId)
     {
@@ -317,6 +381,11 @@ public sealed partial class ImportJobWorker(
     private static async Task<ImportOutcome> ReadMenuAsync(
         DraftStore drafts, IRecipeImporter importer, string draftId, CancellationToken ct)
     {
+        if (DropSuperseded(drafts, draftId))
+        {
+            return Superseded;
+        }
+
         var outcome = await importer.ReadMenuAsync(drafts.FolderOf(draftId), ct).ConfigureAwait(false);
         DropRead(drafts, draftId);
         return outcome;
@@ -325,13 +394,25 @@ public sealed partial class ImportJobWorker(
     /// <summary>Drops the uploads of a read draft, or all of it when its photo is read as something else by now (ADR 0095).</summary>
     private static void DropRead(DraftStore drafts, string draftId)
     {
-        if (drafts.IsSuperseded(draftId))
+        if (!DropSuperseded(drafts, draftId))
+        {
+            drafts.DeleteInputs(draftId);
+        }
+    }
+
+    /// <summary>What a draft ends with whose photo went to another reading while it waited: nobody sees it.</summary>
+    private static ImportOutcome Superseded => ImportOutcome.Failed(new TextRef("Recognise.Failed"));
+
+    /// <summary>Deletes a draft whose photo is read again by now; before the reading it also saves the request.</summary>
+    private static bool DropSuperseded(DraftStore drafts, string draftId)
+    {
+        var superseded = drafts.IsSuperseded(draftId);
+        if (superseded)
         {
             drafts.Delete(draftId);
-            return;
         }
 
-        drafts.DeleteInputs(draftId);
+        return superseded;
     }
 
     /// <summary>Synchronous <see cref="IProgress{T}"/> that writes straight into the queue.</summary>

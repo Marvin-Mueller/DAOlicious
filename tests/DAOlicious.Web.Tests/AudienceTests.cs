@@ -203,6 +203,22 @@ public sealed partial class AudienceEndpointsTests : ProfileHostTestBase
         Assert.Contains("expires=", cookie, StringComparison.OrdinalIgnoreCase);
     }
 
+    [Theory]
+    [InlineData("/for/choose?all=1&guests=plus&returnUrl=%2Fweek", "cross-site", false)]
+    [InlineData("/profile/choose?id=alle&returnUrl=%2Fweek", "cross-site", false)]
+    [InlineData("/for/choose?all=1&returnUrl=%2Fweek", "same-origin", true)]
+    [InlineData("/profile/choose?id=alle&returnUrl=%2Fweek", "none", true)]
+    public async Task ALinkOnAnotherSite_OpensThePage_ButChoosesNobody(string address, string site, bool chosen)
+    {
+        using var req = new HttpRequestMessage(HttpMethod.Get, address);
+        req.Headers.Add("Sec-Fetch-Site", site);
+
+        using var resp = await Client.SendAsync(req);
+
+        Assert.Equal("/week", resp.Headers.Location!.ToString());
+        Assert.Equal(chosen, resp.Headers.Contains("Set-Cookie"));
+    }
+
     [Fact]
     public async Task ChooseGroup_StoresGroupId()
     {
@@ -215,11 +231,11 @@ public sealed partial class AudienceEndpointsTests : ProfileHostTestBase
     }
 
     [Fact]
-    public async Task HomePage_ShowsChips_ForGroupsAndPeople()
+    public async Task RecipeList_ShowsChips_ForGroupsAndPeople()
     {
         _ = _groups.Save(null, "Haushalt", [ProfileStore.DefaultId, LactoseOnly.Id], isDefault: true);
 
-        var html = await Client.GetStringAsync(new Uri("/", UriKind.Relative));
+        var html = await Client.GetStringAsync(new Uri("/recipes", UriKind.Relative));
 
         Assert.Contains("Heute für", html, StringComparison.Ordinal);
         Assert.Matches(@"name=""group""[^>]*aria-pressed=""true""", html);

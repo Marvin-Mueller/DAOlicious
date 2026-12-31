@@ -69,8 +69,10 @@ public static class TasteRule
     /// Whether a dislike matches a canonical ingredient name: the whole name or one of its words is
     /// the dislike or its singular ("Oliven" → "olive", "Bohnen" → "bohne"), or ends with it as the
     /// head of a German compound ("Garnelen" → "riesengarnele"). The head decides what a compound
-    /// is, so "Oliven" does not match "olivenöl". Spellings of one food meet, here and in the
-    /// other matches ("Clementinen" → "klementine", <see cref="FoodSpelling"/>).
+    /// is, so "Oliven" does not match "olivenöl". The name may be the plural as well, because the
+    /// ingest keeps it next to an adjective ("Tomate" → "getrocknete tomaten", "Apfel" →
+    /// "säuerliche äpfel"). Spellings of one food meet, here and in the other matches
+    /// ("Clementinen" → "klementine", <see cref="FoodSpelling"/>).
     /// </summary>
     public static bool Matches(string? dislike, string? canonicalName)
     {
@@ -81,7 +83,7 @@ public static class TasteRule
             return false;
         }
 
-        var words = Words(name);
+        var (words, nameKey) = (Words(name), name);
         if (forms.Contains(name) || words.Any(forms.Contains))
         {
             return true;
@@ -90,13 +92,116 @@ public static class TasteRule
         // Runs for thousands of names per page, so the keys are only made anew for the rare accent.
         if (FoodSpelling.EndsInAccent(LowerCase(dislike)))
         {
-            var (partKey, nameKey) = CompoundKeys(dislike, canonicalName);
+            (var partKey, nameKey) = CompoundKeys(dislike, canonicalName);
             (forms, words) = (Forms(partKey), Words(nameKey));
         }
 
         return words.Any(word => forms.Any(form =>
-            form.Length >= MinCompoundTail && word.EndsWith(form, StringComparison.Ordinal)));
+                form.Length >= MinCompoundTail && word.EndsWith(form, StringComparison.Ordinal)))
+            || MatchesPlural(forms, nameKey);
     }
+
+    /// <summary>
+    /// German plural endings, the empty one for "Äpfel". "er" is left out, it makes other words
+    /// ("Rind", "rinder…").
+    /// </summary>
+    private static readonly string[] PluralEndings = ["en", "n", "e", "s", ""];
+
+    /// <summary>
+    /// Words that only look like another number of a food: peel is not beef, wild rocket no game, charcoal no
+    /// cabbage, seafood no fruit, and nutmeg, squash, coconut and a cut of veal are no nuts.
+    /// </summary>
+    private static readonly (string Food, string[] Others)[] NoPlurals =
+    [
+        ("rind", ["rinde"]),
+        ("wild", ["wilde"]),
+        ("wein", ["schweine", "schweins"]),
+        ("kohl", ["kohle"]),
+        ("essig", ["fluessige"]),
+        ("ghee", ["karraghee"]),
+        ("frucht", ["meeresfrüchte", "hülsenfrüchte"]),
+        ("frücht", ["eierfrucht"]),
+        ("apfel", ["erdäpfel", "granatäpfel"]),
+        ("äpfel", ["erdapfel", "granatapfel"]),
+        ("nüss", ["muskatnuss", "butternuss", "kokosnuss", "tigernuss", "pfeffernuss", "kalbsnuss", "rindsnuss", "schweinsnuss"]),
+    ];
+
+    /// <summary>
+    /// Whether a word of the name is a plural of one of the forms, or the other way round with an
+    /// umlaut ("Äpfel", "apfel"). In front of a hyphen a plural only describes what follows
+    /// ("tomaten-saft"). Compares in place: it runs for every name that did not match.
+    /// </summary>
+    private static bool MatchesPlural(List<string> forms, string name)
+    {
+        foreach (var part in name.Split([' ', '/'], StringSplitOptions.RemoveEmptyEntries))
+        {
+            var word = part.AsSpan((part.LastIndexOf('-', StringComparison.Ordinal) + 1)..);
+            foreach (var ending in PluralEndings)
+            {
+                // Behind an "e" German adds "n" alone: "kamillentee" is no "kamillente" with an ending.
+                if (word.Length - ending.Length < 3 || !word.EndsWith(ending, StringComparison.Ordinal)
+                    || (ending is "e" && word.EndsWith("ee", StringComparison.Ordinal)))
+                {
+                    continue;
+                }
+
+                for (var i = 0; i < forms.Count; i++)
+                {
+                    // An umlaut may differ when just one side lost its plural ending, else "Käse" would be "kase".
+                    var umlauts = i == 0 ? ending.Length > 0 || word.EndsWith("el", StringComparison.Ordinal) : ending.Length == 0;
+                    if (EndsWithForm(word[..^ending.Length], forms[i], umlauts) && !IsNoPlural(word, forms[i]))
+                    {
+                        return true;
+                    }
+                }
+            }
+        }
+
+        return false;
+    }
+
+    private static bool IsNoPlural(ReadOnlySpan<char> word, string form)
+    {
+        foreach (var (food, others) in NoPlurals)
+        {
+            if (form != food)
+            {
+                continue;
+            }
+
+            foreach (var other in others)
+            {
+                if (word.TrimEnd('n').EndsWith(other, StringComparison.Ordinal))
+                {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>Whether the word is the form, or a compound that ends with it when it is long enough.</summary>
+    private static bool EndsWithForm(ReadOnlySpan<char> word, string form, bool umlauts)
+    {
+        if (word.Length < form.Length || (word.Length > form.Length && form.Length < MinCompoundTail))
+        {
+            return false;
+        }
+
+        var tail = word[^form.Length..];
+        for (var i = 0; i < form.Length; i++)
+        {
+            if (tail[i] != form[i] && !(umlauts && WithoutUmlaut(tail[i]) == WithoutUmlaut(form[i])))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    private static char WithoutUmlaut(char letter) => letter switch { 'ä' => 'a', 'ö' => 'o', 'ü' => 'u', _ => letter };
 
     /// <summary>
     /// Endings that make a paste, spread, purée or concentrate of the food itself

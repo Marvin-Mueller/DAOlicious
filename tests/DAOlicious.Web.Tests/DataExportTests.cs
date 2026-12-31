@@ -41,6 +41,7 @@ public sealed class DataExportTests : IDisposable
         File.WriteAllText(Path.Combine(_dir, RecipeExtrasStore.FileName), "{}");
         File.WriteAllText(Path.Combine(_dir, AccountStore.FileName), """{"secret":true}""");
         File.WriteAllText(Path.Combine(_dir, ShoppingShareStore.FileName), """{"token":"abc"}""");
+        File.WriteAllText(Path.Combine(_dir, History.HistoryStore.FileName), """[{"personId":"robin"}]""");
 
         var names = Entries(Export([]));
 
@@ -52,6 +53,7 @@ public sealed class DataExportTests : IDisposable
         Assert.Contains("export.json", names);
         Assert.DoesNotContain(AccountStore.FileName, names);
         Assert.DoesNotContain(ShoppingShareStore.FileName, names);
+        Assert.DoesNotContain(History.HistoryStore.FileName, names); // whose meals were added when
         Assert.DoesNotContain(names, n => n.EndsWith(".db", StringComparison.Ordinal));
     }
 
@@ -184,6 +186,15 @@ public sealed class DataExportTests : IDisposable
         Assert.Contains("Headache", json, StringComparison.Ordinal);
         Assert.DoesNotContain("Kim", json, StringComparison.Ordinal);
         Assert.DoesNotContain(DiaryStore.FileName, Entries(Export([])));
+    }
+
+    [Fact]
+    public void Reminders_BelongToADevice_AndStayWhereTheyAre()
+    {
+        File.WriteAllText(Path.Combine(_dir, Reminders.ReminderStore.FileName), "[]");
+
+        Assert.DoesNotContain(Reminders.ReminderStore.FileName, Entries(Export([])));
+        Assert.DoesNotContain(Reminders.ReminderStore.FileName, DataRestore.Restorable);
     }
 
     private byte[] Export(Dictionary<string, RecipeExtras> extras, IReadOnlyList<DiaryEntry>? diary = null)

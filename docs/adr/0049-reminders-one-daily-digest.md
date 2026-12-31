@@ -27,7 +27,8 @@ inside the app does not run. Web push needs a VAPID key pair, a new secret.
   to the browsers' push services (Apple, Google, Mozilla, Microsoft hosts on port 443,
   `PushEndpoint.PushHosts`), so a forged subscription cannot make it call any other host.
 - **Subscriptions are household data** (`reminders.json` in the household folder, gate,
-  backup, export and restore; ADR 0027, ADR 0036), one per device and account (ADR 0015).
+  backup; ADR 0027, ADR 0036), one per device and account (ADR 0015). The export ZIP leaves them
+  out and a restore keeps them as they are: a subscription belongs to its device.
 - The push text comes from the same pure function as the today card, from stored data only.
 
 ## Consequences

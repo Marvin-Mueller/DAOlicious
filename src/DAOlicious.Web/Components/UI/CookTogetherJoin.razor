@@ -4,7 +4,7 @@
 @inject IRecipeQuery Recipes
 @inject TimeProvider Time
 @* The way in for the second phone (docs/features/cooking-together.md): while two people cook together,
-   the recipe list says what and leads there. It appears by itself, the list is a live page. *@
+   the start page says what and leads there. It appears by itself, the start page is a live page. *@
 @if (_cooking is { } cooking && _title is { } title)
 {
     <a href="@CookTogetherEndpoints.Address(cooking)" class="cook-join" data-testid="cook-join">

@@ -1,7 +1,7 @@
 namespace DAOlicious.Data;
 
 /// <summary>
-/// "Today at a glance" on the recipe list: which planned meals belong to today, and which
+/// "Today at a glance" on the start page: which planned meals belong to today, and which
 /// planned meals of the next days want a "buy it fresh" reminder. Pure runtime rule over the
 /// stored plan (ADR 0001): no lookup, no scoring. The reminder names come from
 /// <see cref="FreshBuying.Items"/> over the stored flags.
@@ -17,6 +17,13 @@ public static class TodayGlance
         ArgumentNullException.ThrowIfNull(plan);
         return [.. plan.Where(m => m.Day == today).OrderBy(m => m.Meal)];
     }
+
+    /// <summary>
+    /// Whether the usual time of a meal has passed: breakfast at 11, lunch at 15, dinner never.
+    /// The start page then puts the next dish on top, also when nobody logs what was cooked.
+    /// </summary>
+    public static bool IsOver(MealSlot meal, TimeOnly now) =>
+        (meal == MealSlot.Breakfast && now.Hour >= 11) || (meal == MealSlot.Lunch && now.Hour >= 15);
 
     /// <summary>
     /// Meals of the next <see cref="LookAheadDays"/> days (not today) that may need fish or

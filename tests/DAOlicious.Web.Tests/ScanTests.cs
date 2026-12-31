@@ -3,8 +3,10 @@ using System.Net.Http.Headers;
 using System.Text.RegularExpressions;
 using DAOlicious.Data;
 using DAOlicious.Domain;
+using DAOlicious.Web.History;
 using DAOlicious.Web.Household;
 using DAOlicious.Web.Import;
+using DAOlicious.Web.Recipes;
 using DAOlicious.Web.Shopping;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
@@ -127,7 +129,7 @@ public sealed partial class ScanTests : IDisposable
     public async Task Text_LeadsToTheFeatureThatKnowsIt()
     {
         Assert.StartsWith("/shopping?scan=2000000000015", await SendTextAsync("2000000000015"), StringComparison.Ordinal);
-        Assert.Equal("/?q=Petersilie", await SendTextAsync("Petersilie"));
+        Assert.Equal("/recipes?q=Petersilie", await SendTextAsync("Petersilie"));
         Assert.Equal("/scan?problem=number", await SendTextAsync("2000000000016"));
         Assert.Equal("/scan?problem=empty", await SendTextAsync("  "));
         Assert.Equal("/scan?problem=link", await SendTextAsync("http://localhost/rezept"));
@@ -238,6 +240,9 @@ public sealed partial class ScanTests : IDisposable
         }
 
         Assert.Equal(["Eier", "Hafermilch", "Mehl"], list.GetAll().Select(e => e.Name));
+        var entry = Assert.Single(_app.Services.GetRequiredService<HouseholdRegistry>().Home.History.Recent(DateTimeOffset.UtcNow));
+        _ = await _client.PostFormAsync(HistoryEndpoints.PagePath, HistoryEndpoints.UndoPath, [new(HistoryEndpoints.IdField, entry.Id)]);
+        Assert.Equal(["Eier"], list.GetAll().Select(e => e.Name));
         var asRecipe = await _client.PostFormAsync(ScanEndpoints.Path, ScanEndpoints.Path, [new("text", pasted), new("as", "Recipe")]);
         Assert.StartsWith("/import/status/", asRecipe.Headers.Location?.OriginalString, StringComparison.Ordinal);
     }
@@ -332,8 +337,8 @@ public sealed partial class ScanTests : IDisposable
         Recognises("""{"v":1,"kind":"food","sure":true,"foods":[{"de":"Petersilie","text":"Petersilie"},{"de":"Koriander","text":"Koriander"}]}""");
         var page = await PageAsync(await ScannedAsync());
 
-        Assert.Contains("/?q=Petersilie", page, StringComparison.Ordinal);
-        Assert.Contains("/?q=Koriander", page, StringComparison.Ordinal);
+        Assert.Contains("/recipes?q=Petersilie", page, StringComparison.Ordinal);
+        Assert.Contains("/recipes?q=Koriander", page, StringComparison.Ordinal);
         Assert.DoesNotContain("class=\"verdict", page, StringComparison.Ordinal);
     }
 
@@ -528,7 +533,7 @@ public sealed partial class ScanTests : IDisposable
     [Fact]
     public async Task WithoutTheDiary_ThePageSaysWhyADishIsMissing()
     {
-        Assert.Contains("Speisekarte\u00a0· Gericht\u00a0· Zutat\u00a0· Einkaufsliste", await EntryAsync(), StringComparison.Ordinal);
+        Assert.Contains("Speisekarte\u00a0· Gericht\u00a0· Zutat\u00a0· Einkaufsliste\u00a0· Kassenzettel\u00a0· Vorräte", await EntryAsync(), StringComparison.Ordinal);
         _app.Services.GetRequiredService<HouseholdRegistry>().Home.Areas.Save(FeatureAreaChoice.AllOn with { Off = [nameof(FeatureArea.Diary)] });
         Recognises("""{"v":1,"kind":"meal","sure":true,"foods":[]}""");
         var page = await PageAsync(await ScannedAsync());
@@ -536,7 +541,7 @@ public sealed partial class ScanTests : IDisposable
         Assert.DoesNotContain("value=\"Meal\"", page, StringComparison.Ordinal);
         Assert.Contains("Gerichte brauchen das Tagebuch.", page, StringComparison.Ordinal);
         Assert.Contains("href=\"/profile/areas\"", page, StringComparison.Ordinal);
-        Assert.Contains("Produkt\u00a0· Rezept\u00a0· Speisekarte\u00a0· Zutat\u00a0· Einkaufsliste", await EntryAsync(), StringComparison.Ordinal);
+        Assert.Contains("Produkt\u00a0· Rezept\u00a0· Speisekarte\u00a0· Zutat\u00a0· Einkaufsliste\u00a0· Kassenzettel\u00a0· Vorräte", await EntryAsync(), StringComparison.Ordinal);
     }
 
     private async Task<string> EntryAsync() =>
@@ -545,7 +550,7 @@ public sealed partial class ScanTests : IDisposable
     private static async Task<string?> ScanAsync(DraftStore drafts)
     {
         await using var photo = new MemoryStream([1, 2, 3]);
-        return await drafts.CreateScanAsync([new DraftFile("a.jpg", "image/jpeg", photo)], new ScanFor(PersonId: null, "de", ShopsHere: true), CancellationToken.None);
+        return await drafts.CreateScanAsync([new DraftFile("a.jpg", "image/jpeg", photo)], new ScanFor(PersonId: null, "de", ShopsHere: true), after: null, CancellationToken.None);
     }
 
     /// <summary>The kinds the ingest may answer with are the names of <see cref="ScanKind"/> (recognise.py).</summary>
