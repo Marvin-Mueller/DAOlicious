@@ -3,13 +3,17 @@ namespace DAOlicious.Web.Import;
 /// <summary>Reading a recipe, storing a certain one right away, and the translations that follow.</summary>
 public sealed partial class ImportJobWorker
 {
-    /// <summary>Reads a recipe and, when the reading is certain (<c>draft_trust.py</c>), stores it right away.</summary>
+    /// <summary>
+    /// Reads a recipe and, when the reading is certain (<c>draft_trust.py</c>), stores it right away.
+    /// Not one from the camera: a further page can still join it, and a recipe stored from its first
+    /// page alone would stay in the list, rated without the foods of the pages after it.
+    /// </summary>
     private async Task<ImportOutcome> ReadRecipeAsync(IServiceScope scope, IRecipeImporter importer, ImportJob job, JobProgress progress, CancellationToken ct)
     {
         var drafts = DraftsOf(scope, job);
         var id = job.DraftId!;
         var outcome = await ExtractAsync(drafts, importer, id, ct).ConfigureAwait(false);
-        if (!outcome.IsSuccess || drafts.Read(id) is not { Sure: true } draft || !IsNew(scope, job, draft))
+        if (!outcome.IsSuccess || drafts.ScanBehind(id) is not null || drafts.Read(id) is not { Sure: true } draft || !IsNew(scope, job, draft))
         {
             return outcome;
         }

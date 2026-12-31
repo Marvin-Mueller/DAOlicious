@@ -69,7 +69,8 @@ public sealed partial class ImportJobWorker(
             return;
         }
 
-        var known = job.Kind is ImportJobKind.Recipe or ImportJobKind.SaveDraft ? RecipesOf(job) : null;
+        // A reading can end as a save of the same job, so it needs what was there before it too.
+        var known = job.Kind is ImportJobKind.Recipe or ImportJobKind.SaveDraft or ImportJobKind.ExtractDraft ? RecipesOf(job) : null;
         ModelAccess.SetFor(job.HouseholdId);
         ImportOutcome outcome;
         try
