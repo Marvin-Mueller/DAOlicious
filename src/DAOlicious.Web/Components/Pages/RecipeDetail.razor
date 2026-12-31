@@ -37,6 +37,7 @@ else
     var small = _recipe.SmallAmountFlags ?? [];
     var cooked = _recipe.CookedFlags ?? [];
 
+    <CookedNotice RecipeId="@_recipe.Id" />
     @if (_extras.DeletedAt is not null)
     {
         <Notice Kind="warn" Title="@T["Recipe.Deleted"]">

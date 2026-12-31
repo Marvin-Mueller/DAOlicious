@@ -14,11 +14,14 @@ public sealed class CookbookBuilder(CookbookStore books, RecipeExtrasStore extra
     /// <summary>Most own photos below the text of a recipe.</summary>
     private const int MorePhotos = 3;
 
-    /// <summary>Builds the book in the reader's language.</summary>
-    public PrintedCookbook Build(IRecipeQuery recipes, ContentLanguage language)
+    /// <summary>Builds the book as it is set up now, in the reader's language.</summary>
+    public PrintedCookbook Build(IRecipeQuery recipes, ContentLanguage language) => Build(books.Get(), recipes, language);
+
+    /// <summary>Builds <paramref name="book"/> in the reader's language.</summary>
+    public PrintedCookbook Build(Cookbook book, IRecipeQuery recipes, ContentLanguage language)
     {
+        ArgumentNullException.ThrowIfNull(book);
         ArgumentNullException.ThrowIfNull(recipes);
-        var book = books.Get();
         // Without a key: the default group, else everyone. Today's choice of people must not change a book.
         var household = audiences.Resolve((string?)null);
         var source = RecipeListSource.Load(recipes, extras, household, showRed: true, language);

@@ -103,6 +103,10 @@ public static class RecipeEndpoints
                     var on = audiences.LocalDate(InstantReplayMiddleware.TappedAt(request, time.GetUtcNow()));
                     stored = extras.SetTried(id, person.Id, form["tolerated"] == "true", form["note"].ToString(), on);
                 }
+                else
+                {
+                    stored = extras.SetTriedNote(id, person.Id, form["note"].ToString());
+                }
             }
 
             return InstantResults.Done(request, stored, Results.LocalRedirect(RecipePath(id) + "#vertragen"));
