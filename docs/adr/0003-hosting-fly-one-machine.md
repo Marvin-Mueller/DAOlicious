@@ -37,7 +37,8 @@ enforces this.
   re-rating. The web app grew as well, to 240 and 278 MB resident at the two lows of that day: compiled code and type data, and
   more of both once .NET recompiled the busy methods. The image now holds it precompiled and without tiered
   compilation, like the scorer: 235 instead of 268 MB once every page was opened eight times (measured with the
-  demo data), with first page loads as fast as before. `MemoryGuard` stops an import
+  demo data), with first page loads as fast as before. The files
+  joined into the two bundles have no routes of their own any more (ADR 0023): another 21 MB. `MemoryGuard` stops an import
   job or the market search when available memory stays under 32 MB, or at once under 20 MB:
   the job fails, the app stays up. The demo household's setup after a start is guarded the
   same way (it tries again up to twice) and takes turns with the import queue: on 2026-12-24 available memory fell to 53 MB

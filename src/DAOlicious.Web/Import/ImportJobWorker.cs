@@ -70,6 +70,7 @@ public sealed partial class ImportJobWorker(
         }
 
         var known = job.Kind is ImportJobKind.Recipe or ImportJobKind.SaveDraft ? RecipesOf(job) : null;
+        ModelAccess.SetFor(job.HouseholdId);
         ImportOutcome outcome;
         try
         {

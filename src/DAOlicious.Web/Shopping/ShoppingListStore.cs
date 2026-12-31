@@ -82,7 +82,7 @@ public sealed partial class ShoppingListStore(string filePath, Lock? gate = null
             var done = all
                 .Where(e => Replaced(e) && e.Done)
                 .GroupBy(e => ShoppingList.KeyOf(e.Name), StringComparer.Ordinal)
-                .ToDictionary(line => line.Key, line => line.Max(e => e.DoneAt), StringComparer.Ordinal);
+                .ToDictionary(line => line.Key, line => (At: line.Max(e => e.DoneAt), Market: line.First().BoughtAt), StringComparer.Ordinal);
             var before = ShoppingList.Bought(all).ToList();
             var putBack = PutBack(all.Where(e => e.RecipeId == recipeId), entries);
             _ = all.RemoveAll(Replaced);
@@ -90,7 +90,8 @@ public sealed partial class ShoppingListStore(string filePath, Lock? gate = null
             {
                 Batch = batch,
                 Done = e.LeftOut is not true && (e.Done || done.ContainsKey(ShoppingList.KeyOf(e.Name))),
-                DoneAt = e.LeftOut is not true ? done.GetValueOrDefault(ShoppingList.KeyOf(e.Name)) : null,
+                DoneAt = e.LeftOut is not true ? done.GetValueOrDefault(ShoppingList.KeyOf(e.Name)).At : null,
+                BoughtAt = e.BoughtAt ?? done.GetValueOrDefault(ShoppingList.KeyOf(e.Name)).Market,
             })));
         });
 
@@ -185,9 +186,9 @@ public sealed partial class ShoppingListStore(string filePath, Lock? gate = null
             var done = !matching.All(e => e.Done);
             for (var i = 0; i < all.Count; i++)
             {
-                if (ShoppingList.KeyOf(all[i].Name) == key)
+                if (ShoppingList.KeyOf(all[i].Name) == key && all[i].Done != done)
                 {
-                    all[i] = all[i] with { Done = done, DoneAt = done ? all[i].DoneAt ?? Clock.GetUtcNow() : null };
+                    all[i] = Ticked(all[i], done);
                 }
             }
 
@@ -225,7 +226,7 @@ public sealed partial class ShoppingListStore(string filePath, Lock? gate = null
             {
                 if (wanted.TryGetValue(ShoppingList.KeyOf(all[i].Name), out var done) && all[i].Done != done)
                 {
-                    all[i] = all[i] with { Done = done, DoneAt = done ? all[i].DoneAt ?? Clock.GetUtcNow() : null };
+                    all[i] = Ticked(all[i], done);
                 }
             }
 

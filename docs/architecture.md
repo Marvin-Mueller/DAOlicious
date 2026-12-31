@@ -103,7 +103,9 @@ one), each written by one store class in the web app with an atomic write-then-m
   `staples.json` (items always kept at home, wish 47b), `purchases.json` (what was bought when), `markets.json`,
   `market-favourites.json`, `market-notes.json`, `market-walk-orders.json`,
   `market-walks.json` and `market-aisles.json` (ticks of past trips and aisles per item the
-  walking order is learnt from, [ADR 0079](adr/0079-learned-walking-order.md)).
+  walking order is learnt from, [ADR 0079](adr/0079-learned-walking-order.md)),
+  `border-trip.json` (who comes along when shopping abroad,
+  [plans/shopping-abroad.md](plans/shopping-abroad.md)).
 - Eating out: `host-guides.json` (links for hosts, hashes only, ADR 0092), `menus.json` (rated menu dishes, wish 14c), `restaurants.json` (restaurants,
   visits and who tolerated what, [features/restaurant-memory.md](features/restaurant-memory.md)).
 - App: `reminders.json` (devices that get the daily reminder, ADR 0049), `feature-areas.json`
@@ -166,7 +168,7 @@ choice per device (`dao-masse`, `Measures`, [ADR 0080](adr/0080-german-metric-re
 Every page sits behind `SitePasswordMiddleware`: a passkey sign-in (cookie `dao-auth`,
 Identity with an own store on `accounts.json`, [ADR 0015](adr/0015-accounts-with-passkeys.md)).
 The site password (Basic auth, secret `SITE_PASSWORD`) only opens `/ops/*` for machines
-(ops check, deploy, backups). With a passkey, `/ops/*` opens only for accounts of household
+(ops check, deploy, backups). With a passkey, only `GET /ops/status` opens, for accounts of household
 one, the operator household ([ADR 0036](adr/0036-households-as-tenants.md)); every signed-in
 browser may post its page timings to `/ops/vitals`. Endpoints marked `AllowAnonymous` (sign-in, invitation links,
 passkey steps, static files) and `/api` (`X-DAO-Token`), `/healthz`, `/share/…` stay open;

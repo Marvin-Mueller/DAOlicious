@@ -6,6 +6,7 @@ using DAOlicious.Web.Planning;
 using DAOlicious.Web.Profiles;
 using DAOlicious.Web.Recipes;
 using DAOlicious.Web.Shopping;
+using DAOlicious.Web.Shopping.Abroad;
 using DAOlicious.Web.Shopping.Receipts;
 
 namespace DAOlicious.Web.Household;
@@ -85,6 +86,7 @@ public sealed class HouseholdStores
         MealPlan = new MealPlanStore(folder);
         Votes = new DishVoteStore(folder);
         PlanSettings = new PlanSettingsStore(folder);
+        BorderTrip = new BorderTripStore(folder);
         Areas = new FeatureAreaStore(folder);
         Occasions = new OccasionStore(folder);
         SavedMenus = new SavedMenuStore(folder);
@@ -193,6 +195,9 @@ public sealed class HouseholdStores
 
     /// <summary>Household settings of the week plan (weekly budget, docs/features/budget.md).</summary>
     public PlanSettingsStore PlanSettings { get; }
+
+    /// <summary>Who comes along when shopping abroad (docs/plans/shopping-abroad.md).</summary>
+    public BorderTripStore BorderTrip { get; }
 
     /// <summary>The areas of the app the household switched off (ADR 0078).</summary>
     public FeatureAreaStore Areas { get; }
