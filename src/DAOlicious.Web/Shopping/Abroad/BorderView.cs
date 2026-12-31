@@ -13,7 +13,7 @@ namespace DAOlicious.Web.Shopping.Abroad;
 /// parts of the page that need it. File reads only.
 /// </summary>
 public sealed class BorderView(
-    ShoppingListStore list, MarketStore markets, ShoppingPriceStore prices, BorderTripStore trips,
+    ShoppingListStore list, MarketStore markets, ShoppingPriceStore prices, BorderTripStore trips, ExportSlipStore slips,
     ProfileStore profiles, GroupStore groups, FeatureAreaStore areas, AudienceResolver audiences, ExchangeRates rates, Texts texts, TimeProvider time,
     HistoryStore history)
 {
@@ -34,6 +34,50 @@ public sealed class BorderView(
     /// <summary>What an item costs in the end, on either side of the border.</summary>
     public FinalPrices Final => field ??= new FinalPrices(
         MarketCountry.Home(texts.Language, markets.Favourites()), markets.Favourites(), Count, Party, audiences.Today(), rates.Franc);
+
+    /// <summary>
+    /// The slips that still matter: not redeemed yet, or only today (so a wrong tap can be taken back),
+    /// and an unstamped one only while the goods may still leave.
+    /// </summary>
+    public IReadOnlyList<ExportSlip> Slips => field ??= [.. slips.All().Where(s => RuleOf(s) is { } rule
+        && (s.RedeemedAt is { } done ? audiences.LocalDate(done) == audiences.Today() : s.StampedAt is not null || audiences.Today() <= rule.LastDay(s.Day)))];
+
+    /// <summary>Stamped slips of the shops of this trip.</summary>
+    public IReadOnlyList<ExportSlip> SlipsOfTrip
+    {
+        get
+        {
+            var shops = ShoppingMarketEndpoints.TripMarkets(list, markets.Favourites());
+            return [.. Slips.Where(s => s.Waits && shops.Any(m => m.Id == s.MarketId))];
+        }
+    }
+
+    /// <summary>The rule behind a slip.</summary>
+    public ExportSlipRule? RuleOf(ExportSlip slip)
+    {
+        ArgumentNullException.ThrowIfNull(slip);
+        return ExportSlip.RuleOf(slip.Country, Home);
+    }
+
+    /// <summary>What slips bring back, an estimate.</summary>
+    public decimal Refund(IEnumerable<ExportSlip> of) => of.Sum(s => RuleOf(s)?.Refund(s.Amount) ?? 0);
+
+    /// <summary>
+    /// Taking the refund off the purchase could pull it under the limit, and the new receipt may earn
+    /// no slip: then the money is better paid out in cash.
+    /// </summary>
+    public bool BetterInCash => Count?.Value is { SlipOver: { } over } value && value.Sum > over && value.Sum - Refund(SlipsOfTrip) <= over;
+
+    /// <summary>What to take along on this trip; empty once shopping has begun, then it is too late.</summary>
+    public IReadOnlyList<string> ToTake => SlipsOfTrip.Count > 0 && !Shopping ? TakeAlong.For(list.GetAll()) : [];
+
+    /// <summary>What of it is packed.</summary>
+    public IReadOnlyList<string> Packed => TakeAlong.Packed(trips.Get(), list.TripStartedAt());
+
+    private bool Shopping => list.GetAll().Any(e => e.Done && e.DoneAt >= list.TripStartedAt())
+        || TripPutAway.OfRunningTrip(list, history, time.GetUtcNow()).Any(e => e.DoneAt >= list.TripStartedAt());
+
+    private string? Home => MarketCountry.Home(texts.Language, markets.Favourites());
 
     /// <summary>The household asked not to see it on the list.</summary>
     public bool Hidden => trips.Get().Hidden;

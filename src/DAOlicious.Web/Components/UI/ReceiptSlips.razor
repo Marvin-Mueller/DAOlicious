@@ -1,0 +1,46 @@
+@using DAOlicious.Web.Shopping.Abroad
+@using DAOlicious.Web.Shopping.Currencies
+@inject BorderView Border
+@* In the receipt check: what the receipt came to (it may earn an export slip) and, only when older slips of
+   this shop are open, one switch that they were redeemed. All are meant, single ones can be left out. *@
+<input type="hidden" name="@SlipEndpoints.TotalField" value="@Total.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)" />
+@if (_open.Count > 0)
+{
+    <div class="toggle-group receipt-slips" data-testid="receipt-slips">
+        <label class="toggle toggle--master">
+            <span class="toggle__text"><span><Icon Name="coins" />@T["Shopping.Slips.Ask"] <span class="receipt-slips__sum">@T["Shopping.Slips.Refund", Text(Border.Refund(_open))]</span></span></span>
+            <input type="checkbox" role="switch" class="switch" name="@SlipEndpoints.RedeemedField" value="1" />
+        </label>
+        @if (_open.Count == 1)
+        {
+            <input type="hidden" name="@SlipEndpoints.SlipField" value="@_open[0].Id" />
+        }
+        else
+        {
+            <div class="toggle-group--nested chip-choices">
+                @foreach (var slip in _open)
+                {
+                    <label class="chip"><input type="checkbox" class="visually-hidden" name="@SlipEndpoints.SlipField" value="@slip.Id" checked />@slip.Day.ToString("d", T.Language.Culture) · @Text(slip.Amount)</label>
+                }
+            </div>
+        }
+    </div>
+}
+
+@code {
+    /// <summary>The receipt's shop, as far as it was recognised.</summary>
+    [Parameter] public Market? Market { get; set; }
+
+    /// <summary>Day of the receipt; its own slip and later ones cannot have been redeemed with it.</summary>
+    [Parameter, EditorRequired] public DateOnly Bought { get; set; }
+
+    /// <summary>What the receipt came to.</summary>
+    [Parameter, EditorRequired] public decimal Total { get; set; }
+
+    private IReadOnlyList<ExportSlip> _open = [];
+
+    protected override void OnParametersSet() =>
+        _open = [.. Border.Slips.Where(s => s.RedeemedAt is null && s.MarketId == Market?.Id && s.Day < Bought)];
+
+    private string Text(decimal amount) => new Money(amount, Currency.Euro).Text(T.Language.Culture);
+}

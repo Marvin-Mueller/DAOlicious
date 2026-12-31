@@ -8,7 +8,11 @@ namespace DAOlicious.Web.Shopping.Abroad;
 /// <param name="Others">Further people without a profile.</param>
 /// <param name="ChosenAt">When that was chosen; null = never.</param>
 /// <param name="Hidden">The household does not want to see the allowances.</param>
-public sealed record BorderTrip(IReadOnlyList<string> Persons, int Others = 0, DateTimeOffset? ChosenAt = null, bool Hidden = false)
+/// <param name="Packed">What lies ready to take along (keys of <see cref="TakeAlong"/>).</param>
+/// <param name="PackedAt">When something was last packed; from before the running trip it no longer counts.</param>
+public sealed record BorderTrip(
+    IReadOnlyList<string> Persons, int Others = 0, DateTimeOffset? ChosenAt = null, bool Hidden = false,
+    IReadOnlyList<string>? Packed = null, DateTimeOffset? PackedAt = null)
 {
     /// <summary>Nothing chosen yet.</summary>
     public static BorderTrip None { get; } = new([]);
@@ -45,6 +49,26 @@ public sealed class BorderTripStore(HouseholdFolder household)
         lock (_gate)
         {
             _file.Save([Load() with { Persons = [.. persons.Distinct(StringComparer.Ordinal)], Others = Math.Clamp(others, 0, MaxOthers), ChosenAt = at }]);
+        }
+    }
+
+    /// <summary>Ticks off something to take along, or takes the tick back.</summary>
+    /// <param name="item">Key of <see cref="TakeAlong"/>; anything else is ignored.</param>
+    /// <param name="packed">Whether it is packed.</param>
+    /// <param name="since">When the running trip began; ticks from before are gone.</param>
+    /// <param name="at">Now.</param>
+    public void Pack(string? item, bool packed, DateTimeOffset? since, DateTimeOffset at)
+    {
+        if (item is null || !TakeAlong.All.Contains(item, StringComparer.Ordinal))
+        {
+            return;
+        }
+
+        lock (_gate)
+        {
+            var trip = Load();
+            var kept = TakeAlong.Packed(trip, since).Where(p => p != item);
+            _file.Save([trip with { Packed = packed ? [.. kept, item] : [.. kept], PackedAt = at }]);
         }
     }
 

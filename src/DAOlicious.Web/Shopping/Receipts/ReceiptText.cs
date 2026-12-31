@@ -17,7 +17,12 @@ public sealed record ReceiptLine(string Name, decimal Amount, PackSize? Pack = n
 /// <param name="Chain">Chain key as in <see cref="MarketChains"/> ("migros", "coop"), when the header names one.</param>
 /// <param name="Date">Date of the purchase, when the receipt prints one.</param>
 /// <param name="Currency">ISO code, when the receipt names exactly one.</param>
-public sealed record ReceiptReading(IReadOnlyList<ReceiptLine> Lines, string? Chain, DateOnly? Date, string? Currency = null);
+/// <param name="PrintedTotal">What was to pay, when the receipt prints it.</param>
+public sealed record ReceiptReading(IReadOnlyList<ReceiptLine> Lines, string? Chain, DateOnly? Date, string? Currency = null, decimal? PrintedTotal = null)
+{
+    /// <summary>What the receipt came to: the printed total, else the sum of what was read.</summary>
+    public decimal Total => PrintedTotal ?? Lines.Sum(l => l.Amount);
+}
 
 /// <summary>
 /// Reads the text of a receipt (pasted from a chain's app or a text PDF, ADR 0030) into item
@@ -43,7 +48,13 @@ public static partial class ReceiptText
         [with(StringComparer.OrdinalIgnoreCase), "total", "summe", "zwischensumme", "subtotal", "zahlung", "bezahlt", "r\u00FCckgeld", "rueckgeld",
          "wechselgeld", "gegeben", "mwst", "ust", "steuer", "netto", "brutto", "karte", "kartenzahlung", "twint",
          "maestro", "visa", "mastercard", "debit", "postfinance", "cumulus", "supercard", "payback", "punkte", "bon",
-         "beleg", "kasse", "filiale", "datum", "uhrzeit", "chf", "eur", "betrag", "saldo", "gutschein", "trinkgeld"];
+         "beleg", "zahlen", "gesamtbetrag", "gesamtsumme", "kasse", "filiale", "datum", "uhrzeit", "chf", "eur", "betrag", "saldo", "gutschein", "trinkgeld"];
+
+    /// <summary>Words of the row that says what is to pay, and those that make it another sum.</summary>
+    private static readonly HashSet<string> Totals = [with(StringComparer.OrdinalIgnoreCase), "summe", "total", "zahlen", "gesamtbetrag", "gesamtsumme"];
+
+    private static readonly HashSet<string> OtherSums =
+        [with(StringComparer.OrdinalIgnoreCase), "mwst", "ust", "steuer", "netto", "brutto", "rabatt", "punkte", "gespart", "ersparnis", "pfand", "leergut"];
 
     /// <summary>Lines that are bought but are not food: deposit, bags, empties.</summary>
     private static readonly HashSet<string> NotFood =
@@ -67,6 +78,7 @@ public static partial class ReceiptText
         var rows = raw.Replace("\r", "", StringComparison.Ordinal).Split('\n');
         var lines = new List<ReceiptLine>();
         string? chain = null;
+        decimal? printedTotal = null;
         DateOnly? firstDate = null;
         DateOnly? stampDate = null;
         var header = true;
@@ -123,6 +135,7 @@ public static partial class ReceiptText
             if (words.Count == 0 || words.Any(NotItems.Contains) || words.Any(NotFood.Contains))
             {
                 // Totals, deposit, empties, bags, vouchers: skipped, and a discount below them is not an item's.
+                printedTotal ??= item.Amount > 0 && words.Any(Totals.Contains) && !words.Any(OtherSums.Contains) ? item.Amount : null;
                 discountTarget = null;
                 continue;
             }
@@ -148,7 +161,7 @@ public static partial class ReceiptText
             discountTarget = lines.Count - 1;
         }
 
-        return new ReceiptReading(lines, chain, stampDate ?? firstDate, Currencies.Currency.In(raw));
+        return new ReceiptReading(lines, chain, stampDate ?? firstDate, Currencies.Currency.In(raw), printedTotal);
     }
 
     /// <summary>

@@ -87,6 +87,7 @@ public sealed class HouseholdStores
         Votes = new DishVoteStore(folder);
         PlanSettings = new PlanSettingsStore(folder);
         BorderTrip = new BorderTripStore(folder);
+        ExportSlips = new ExportSlipStore(folder);
         Areas = new FeatureAreaStore(folder)
         {
             Traces = () => HouseholdSettling.Traces(this),
@@ -122,7 +123,7 @@ public sealed class HouseholdStores
 
     /// <summary>The stores whose rows <see cref="HouseholdRecording"/> compares; a new one only has to be added here.</summary>
     internal IReadOnlyList<IHistoryRows> HistoryRows =>
-        [ShoppingList.HistoryRows, Pantry.HistoryRows, Prices.HistoryRows, Products.HistoryRows, ReceiptAliases.HistoryRows];
+        [ShoppingList.HistoryRows, Pantry.HistoryRows, Prices.HistoryRows, Products.HistoryRows, ReceiptAliases.HistoryRows, ExportSlips.HistoryRows];
 
     /// <summary>Folder name of the import drafts inside a household's folder.</summary>
     public const string DraftsFolderName = "import-drafts";
@@ -204,6 +205,9 @@ public sealed class HouseholdStores
 
     /// <summary>Who comes along when shopping abroad (docs/plans/shopping-abroad.md).</summary>
     public BorderTripStore BorderTrip { get; }
+
+    /// <summary>Export slips of receipts from abroad (docs/plans/shopping-abroad.md).</summary>
+    public ExportSlipStore ExportSlips { get; }
 
     /// <summary>The areas of the app the household switched off (ADR 0078).</summary>
     public FeatureAreaStore Areas { get; }

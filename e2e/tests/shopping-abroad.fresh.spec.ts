@@ -215,3 +215,41 @@ test('The final price stays inside its line on a narrow phone', async ({ page })
   await removeShop(page, swiss);
   await removeShop(page, shop);
 });
+
+test('Export slips: a receipt from abroad makes one, two taps finish it', async ({ page }) => {
+  const item = 'Testmilch';
+  await addShop(page, shop, 'Beispielplatz 1, 78462 Konstanz', 47.66, 9.17);
+  await page.goto('/shopping');
+  await addOwnLine(page, item);
+  await pickMarket(page, new RegExp(`einkaufen \\(${shop}\\)`));
+
+  await page.goto('/shopping/receipt');
+  await page.locator('.group--add summary').click();
+  await page.locator('#receipt-text').fill(`${item} 61,20 A\nSUMME EUR 61,20`);
+  await afterPost(page, () => page.getByRole('button', { name: 'Kassenzettel lesen' }).click());
+  await afterPost(page, () => page.getByRole('button', { name: 'Preise speichern' }).click());
+
+  // The slip is there by itself; the first tap stays on the page.
+  const slip = page.getByTestId('export-slip');
+  await expect(slip).toContainText(/61\.20\s€/);
+  await afterPost(page, () => slip.getByRole('button', { name: 'Abgestempelt' }).click());
+  await expect(slip.getByRole('button', { name: 'Abgestempelt' })).toHaveAttribute('aria-pressed', 'true');
+
+  // On the next trip to the shop it stands on the list; redeemed in the sheet, it leaves the list.
+  await page.goto('/shopping');
+  const row = page.locator('.slips__row');
+  await row.click();
+  const sheet = page.locator('#shop-slips');
+  await afterPost(page, () => sheet.getByRole('button', { name: 'Eingelöst' }).click());
+  await expect(sheet).toBeVisible();
+  await expect(row).toHaveCount(0);
+  await expectNoHorizontalScroll(page);
+
+  // Back to the empty state: untouched slips can be removed.
+  await afterPost(page, () => sheet.getByRole('button', { name: 'Abgestempelt' }).click());
+  await afterPost(page, () => sheet.getByRole('button', { name: 'Kein Schein' }).click());
+  await expect(sheet).toHaveCount(0);
+  await unfoldTrip(page);
+  await afterPost(page, () => page.getByRole('button', { name: 'Ohne Markt' }).click());
+  await removeShop(page, shop);
+});

@@ -1,0 +1,18 @@
+@using DAOlicious.Web.Shopping.Abroad
+@inject BorderView Border
+@* After saving a receipt from abroad: the export slip it earned, ready for its first tap. *@
+@if (Border.Slips.FirstOrDefault(s => s.Id == Id) is { } slip)
+{
+    <section class="group" aria-labelledby="receipt-slip">
+        <h2 id="receipt-slip" class="slip__title"><Icon Name="receipt" />@T["Shopping.Abroad.Slip"]</h2>
+        <ul class="slips__list"><SlipItem Slip="slip" Noted="Noted" /></ul>
+    </section>
+}
+
+@code {
+    /// <summary>Id of the slip.</summary>
+    [Parameter] public string? Id { get; set; }
+
+    /// <summary>How many prices the receipt noted, for the way back to this page.</summary>
+    [Parameter, EditorRequired] public int Noted { get; set; }
+}
