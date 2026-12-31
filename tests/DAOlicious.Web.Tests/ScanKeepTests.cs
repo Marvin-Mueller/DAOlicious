@@ -205,6 +205,18 @@ public sealed class ScanKeepTests : IDisposable
     }
 
     [Fact]
+    public async Task Walk_InANewHousehold_BringsTheWayToAtHome()
+    {
+        var list = new Uri(ShoppingEndpoints.PagePath, UriKind.Relative);
+        Assert.DoesNotContain("data-tour=\"shop-views\"", await _client.GetStringAsync(list), StringComparison.Ordinal);
+        Ingest("""{"v":1,"kind":"stock","sure":true,"foods":[]}""");
+
+        _ = await ScannedAsync();
+
+        Assert.Contains("data-tour=\"shop-views\"", await _client.GetStringAsync(list), StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task Walk_TakesInAShelfPhotographedBeforeItWasKnown()
     {
         Ingest("""{"v":1,"kind":"stock","sure":true,"foods":[]}""");
