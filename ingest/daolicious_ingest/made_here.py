@@ -170,7 +170,7 @@ def has_food(word: str, listed: Set[str]) -> bool:
 
 def forms_of(word: str) -> frozenset[str]:
     """The word and what it may be in the singular: "aepfel" and "apfel"."""
-    if word == "eis":
+    if word in {"eis", "ein"}:
         return frozenset({word})  # not several of an "Ei"
     stems = {word} | {
         word.removesuffix(ending)

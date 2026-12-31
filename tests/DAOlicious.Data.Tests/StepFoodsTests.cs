@@ -90,6 +90,34 @@ public sealed class StepFoodsTests
         Assert.Contains("Margarine", bought.Select(e => e.Name));
     }
 
+    /// <summary>A title says nothing about buying, also not that of a linked recipe.</summary>
+    [Fact]
+    public void ATitleFoodOfAHomemadeRecipe_IsNotBought()
+    {
+        var bought = ShoppingList.Bought(ShoppingList.FromRecipe(Rice(Butter with { Via = "eigen-1", NamedIn = "title" }), [Alex], NewId));
+
+        Assert.Equal(["Reis", "Rahm"], bought.Select(e => e.Name));
+    }
+
+    [Fact]
+    public void ASecondWordForALeftOutFood_IsLeftOutToo()
+    {
+        var recipe = Rice(Peanuts with { AlsoNamed = ["erdnusskerne"] }) with { Instructions = ["Erdnüsse hacken.", "Reis mit Erdnusskernen bestreuen."] };
+
+        var step = AdaptedRecipe.MarkStep(recipe.Instructions[1], null, LeftOutLines.NamesOf(recipe));
+
+        Assert.Equal("Erdnusskernen", Assert.Single(step, s => s.LeftOut).Text);
+    }
+
+    [Fact]
+    public void AVerbNamedAfterTheFood_IsNotReplaced()
+    {
+        var adapted = AdaptedRecipe.For(Rice(Butter) with { Instructions = ["Die Form buttern.", "Reis in der Butter andünsten."] })!;
+
+        Assert.Null(Assert.Single(adapted.Steps[0]).Substitute);
+        Assert.Contains(adapted.Steps[1], s => s.Substitute == "Margarine");
+    }
+
     [Fact]
     public void NobodyMindsTheStepFood_NothingIsAdded()
     {

@@ -119,6 +119,18 @@ public sealed class MentionedFoodsOutputTests
     public void TwoWordsForOneFood_AreOneFlag() =>
         Assert.Single(Named(Process([Rice], Mention("Erdnüsse", "erdnüsse") with { Food = "erdnuss" }, Mention("Erdnusskerne", "erdnusskerne") with { Food = "erdnuss" })));
 
+    /// <summary>The steps are searched for every word, or the second one would ask for a food that was left out.</summary>
+    [Fact]
+    public void TheOtherWordsOfTheSteps_StayWithTheFlag()
+    {
+        var nuts = Mention("Erdnüsse", "erdnüsse") with { Food = "erdnuss", Called = "Erdnüsse", Listed = "erdnüsse" };
+        var kernels = Mention("Erdnusskernen", "erdnusskernen") with { Food = "erdnuss", Called = "Erdnusskerne", Listed = "erdnusskerne" };
+
+        Assert.Equal(["erdnusskerne"], Assert.Single(Named(Process([Rice], nuts, kernels)))["also_named"]!.AsArray().Select(n => n!.GetValue<string>()));
+        Assert.Null(Assert.Single(Named(Process([Rice], nuts, nuts)))["also_named"]);
+        Assert.Null(Assert.Single(Named(Process([Rice], nuts, kernels with { NamedIn = "title" })))["also_named"]);
+    }
+
     [Fact]
     public void ATitle_SaysOnlyWhatMayBeIn()
     {

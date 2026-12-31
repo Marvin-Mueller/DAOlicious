@@ -234,6 +234,7 @@ ErrorResponse
   error: string
 
 FlaggedIngredientDto
+  alsoNamed: string[]?
   alternatives: SubstitutionDto[]?
   canonicalName: string?
   contains: string[]?

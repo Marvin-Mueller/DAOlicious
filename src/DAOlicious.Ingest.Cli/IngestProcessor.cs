@@ -74,7 +74,7 @@ public sealed class IngestProcessor(
 
         var mentioned = Mentioned(scorer, collected, candidates, input.Mentions ?? []);
         candidates = [.. candidates, .. mentioned.Select(m => m.Flag)];
-        flags.AddRange(mentioned.Select(m => MapFlag(m.Flag, [m.Line]) with { NamedIn = m.NamedIn }));
+        flags.AddRange(mentioned.Select(m => MapFlag(m.Flag, [m.Line]) with { NamedIn = m.NamedIn, AlsoNamed = m.OtherNames }));
 
         // 4. Default verdict (stored in the verdict column for index/legacy use), gaps included (ADR 0074)
         var assessment = KnowledgeGapRule.EvaluateRecipe(candidates, [IntoleranceSettings.Default]);
@@ -108,10 +108,10 @@ public sealed class IngestProcessor(
     /// come behind the lines' flags, whose positions the stored nutrition refers to. <paramref name="cooked"/> has the
     /// household's homemade recipes in place of the lines of <paramref name="bought"/>.
     /// </summary>
-    private static List<(IngredientInputDto Line, string NamedIn, string? Food, FlaggedIngredient Flag)> Mentioned(
+    private static List<MentionedFood> Mentioned(
         RecipeScorer scorer, IReadOnlyList<FlaggedIngredient> bought, IReadOnlyList<FlaggedIngredient> cooked, IReadOnlyList<MentionInputDto> mentions)
     {
-        var found = new List<(IngredientInputDto Line, string NamedIn, string? Food, FlaggedIngredient Flag)>();
+        var found = new List<MentionedFood>();
         foreach (var mention in mentions)
         {
             var kind = Enum.Parse<MentionKind>(mention.Kind, ignoreCase: true);
@@ -123,22 +123,47 @@ public sealed class IngestProcessor(
                 // One food in two wordings is one flag: it is bought, replaced or left out once.
                 var same = found.FindIndex(other => (mention.Food is { } food && other.Food == food) || MentionedFoods.IsSameFood(other.Flag, stored));
                 // The step says for sure what the title only suggests.
-                if (same >= 0 && (MentionedFoods.SaysAsMuch(found[same].Flag, stored) || found[same].NamedIn != mention.NamedIn))
+                if (same >= 0 && found[same].NamedIn != mention.NamedIn)
                 {
+                    continue;
+                }
+
+                if (same >= 0 && MentionedFoods.SaysAsMuch(found[same].Flag, stored))
+                {
+                    found[same] = found[same].Also(mention.Listed);
                     continue;
                 }
 
                 if (same >= 0 && MentionedFoods.SaysAsMuch(stored, found[same].Flag))
                 {
-                    found[same] = (line, mention.NamedIn, mention.Food, stored);
+                    found[same] = (found[same] with { Line = line, Flag = stored }).Also(mention.Listed);
                     continue;
                 }
 
-                found.Add((line, mention.NamedIn, mention.Food, stored));
+                found.Add(new MentionedFood(line, mention.NamedIn, mention.Food, stored, mention.Listed is { } name ? [name] : []));
             }
         }
 
         return found;
+    }
+
+    /// <summary>One food only the steps or the title name.</summary>
+    /// <param name="Line">The mention as the line it stands for.</param>
+    /// <param name="NamedIn">"step" or "title".</param>
+    /// <param name="Food">The key all its wordings share.</param>
+    /// <param name="Flag">What it brings.</param>
+    /// <param name="Names">Every word for it, as a list writes it.</param>
+    private sealed record MentionedFood(
+        IngredientInputDto Line, string NamedIn, string? Food, FlaggedIngredient Flag, IReadOnlyList<string> Names)
+    {
+        /// <summary>The words the flag's own names do not say; null = none.</summary>
+        public IReadOnlyList<string>? OtherNames =>
+            Names.Where(n => !Same(n, Line.CanonicalName) && !Same(n, Flag.DisplayName)).ToList() is { Count: > 0 } others ? others : null;
+
+        public MentionedFood Also(string? name) =>
+            name is null || Names.Any(n => Same(n, name)) ? this : this with { Names = [.. Names, name] };
+
+        private static bool Same(string name, string? other) => string.Equals(name, other, StringComparison.OrdinalIgnoreCase);
     }
 
     /// <summary>

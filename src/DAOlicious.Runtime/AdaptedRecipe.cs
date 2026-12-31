@@ -147,7 +147,8 @@ public sealed record AdaptedRecipe(
             var (length, mark) = names
                 .Select(n => (Length: WordLengthAt(text, pos, n.Name, n.Inflected), n.Mark))
                 .FirstOrDefault(n => n.Length > 0);
-            if (mark is null)
+            // "Die Form buttern" asks to do something, no butter stands there to replace.
+            if (mark is null || (mark.Substitute is not null && StepLeaveOut.IsVerb(text.Substring(pos, length))))
             {
                 pos++;
                 continue;
@@ -204,11 +205,11 @@ public sealed record AdaptedRecipe(
         return [.. segments.SelectMany(part => part.Substitute is null ? Split(part.Text, marks) : [part])];
     }
 
-    /// <summary>The names an ingredient goes by in a recipe's text: canonical and shown name, without a bracket.</summary>
+    /// <summary>The names an ingredient goes by in a recipe's text: canonical and shown name and the other words of the steps, without a bracket.</summary>
     public static IReadOnlyList<string> NamesOf(FlaggedIngredientDto flag)
     {
         ArgumentNullException.ThrowIfNull(flag);
-        return [.. new[] { flag.CanonicalName, flag.DisplayName }
+        return [.. new[] { flag.CanonicalName, flag.DisplayName }.Concat(flag.AlsoNamed ?? [])
             .OfType<string>()
             .Select(Core)
             .Where(n => n.Length > 1)

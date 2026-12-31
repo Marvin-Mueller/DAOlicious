@@ -218,7 +218,10 @@ public sealed record FlagOutputDto(
     string? Via = null,
     // "step" or "title" for a food no line has (ADR 0097, flags_version 12); left out for a line.
     [property: JsonPropertyName("named_in"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    string? NamedIn = null);
+    string? NamedIn = null,
+    // The other words the steps have for that food ("erdnusskerne"), so the adapted steps find each.
+    [property: JsonPropertyName("also_named"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    IReadOnlyList<string>? AlsoNamed = null);
 
 /// <summary>Measured histamine content in mg/kg (ADR 0075); <c>median</c> null when the source gives none.</summary>
 public sealed record MeasuredHistamineOutputDto(

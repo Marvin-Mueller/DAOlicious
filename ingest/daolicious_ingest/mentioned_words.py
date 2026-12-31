@@ -15,15 +15,14 @@ _ARTICLE = r"(?:(?:de[rnms]|die|das|eine?[nmrs]?|etwas|wenig|zusätzliche[nrs]?|
 _ADJECTIVES = r"(?:[a-zäöüß]+(?:e[nmrs]?)\s+){0,2}"
 #: "Ohne Butter", "statt der Butter". "Nicht ohne Butter" and "ohne Butter und Sahne" keep theirs.
 RULED_OUT_RE = re.compile(
-    rf"(?<!nicht )\b(?:ohne|weder|keine?[nmrs]?|(?:an)?statt|anstelle(?:\s+von)?|frei\s+von)"
-    rf"\s+{_ARTICLE}{_ADJECTIVES}$",
-    re.IGNORECASE,
+    rf"(?<![Nn]icht )\b(?i:(?:ohne|weder|keine?[nmrs]?|(?:an)?statt|anstelle(?:\s+von)?|frei\s+von)"
+    rf"\s+{_ARTICLE}){_ADJECTIVES}$"
 )
 #: "Butter weglassen", "auf Butter verzichten". Where somebody only can, the food is in the recipe.
 GONE_RE = re.compile(
     r"^\s+(?:(?:ganz|einfach|komplett|dabei|hier)\s+)*weg(?:ge)?lassen\b", re.IGNORECASE
 )
-GIVEN_UP_RE = re.compile(rf"\bauf\s+{_ARTICLE}{_ADJECTIVES}$", re.IGNORECASE)
+GIVEN_UP_RE = re.compile(rf"\b(?i:auf\s+{_ARTICLE}){_ADJECTIVES}$")
 GIVING_UP_RE = re.compile(r"^\s+(?:\w+\s+)?verzichte[nt]?\b", re.IGNORECASE)
 MAY_RE = re.compile(r"\b(?:kann|können|könnt|darf|dürfen|wer|wenn|falls|für)\b", re.IGNORECASE)
 #: The later foods of "ohne Erdnüsse, Mandeln oder Haselnüsse".
@@ -155,7 +154,7 @@ _PARTS = (
 )
 _KINDS = (
     r"fleisch|fisch|fische|pilze?|nuesse|gemuese|obst|fruechte|beeren|kraeuter|gewuerze?|nudeln|pasta"
-    r"|huelsenfruechte"
+    r"|huelsenfruechte|teigwaren?"
 )
 #: "Butterreis" is rice, "Erdbeereis" ice cream.
 PART_RE = re.compile(
@@ -177,21 +176,52 @@ OFTEN_BOUGHT_RE = re.compile(
     r"(?:pesto|glace|glacen|eis|sorbet|gnocchi|spaetzl[ei]|knoedel|ravioli|hummus|mayonnaise|aioli|guacamole"
     r"|kekse?|guetzli|cookies?|biskuits?|brownies?|waffeln?|pfannkuchen|crepes?|meringues?|toast|wraps?|roesti|chutney"
     r"|salsa|brote?n?s?|broetli|broetchen|tortillas?|fladen|zopf|pizza|granola|muesli|streusel|krokant|marshmallows"
-    r"|pralinen?|puffer|frikadellen)$"
+    r"|pralinen?|puffer|frikadellen|(?:vanille|karamell?|schokoladen?)(?:sauce|sosse))$"
 )
 #: "Mit Pesto", "dazu passen Spätzli": no "the" says that it is there already.
+_PORTIONS = r"(?:kugeln?|scheiben?|stück|portion|löffel|klecks|tupfer)"
+_HOW_MANY = r"(?:(?:je(?:weils)?|etwas|wenig|viel|gutem|\d+(?:\s?[-\u2013/]\s?\d+)?|[½¼¾])\s+){0,3}"
 SERVED_BARE_RE = re.compile(
-    rf"\b(?:mit|zu|auf|als|dazu(?:\s+(?:passt|passen|gibt\s+es|schmeckt|schmecken))?)\s+(?:etwas\s+|wenig\s+|gutem\s+)?"
-    r"(?:\w+\s+(?:kugeln?|scheiben?|stück|portion|löffel|klecks|tupfer)\s+)?"
+    rf"\b(?:mit|zu|auf|als|dazu(?:\s+(?:passt|passen|gibt\s+es|schmeckt|schmecken))?)\s+{_HOW_MANY}"
+    rf"(?:(?:\w+\s+)?{_PORTIONS}\s+)?"
     rf"(?!de[rnms]\s|die\s|das\s|eine)(?:{_ADJECTIVES})$",
     re.IGNORECASE,
 )
+#: "Glace dazu servieren", "Je 1 Kugel Glace daraufgeben".
+BARE_START_RE = re.compile(
+    rf"^{_HOW_MANY}(?:(?:\w+\s+)?{_PORTIONS}\s+)?(?!de[rnms]\s|die\s|das\s|eine)(?:{_ADJECTIVES})$",
+    re.IGNORECASE,
+)
+SERVING_RE = re.compile(
+    r"\b(?:dazu|darauf|darüber|daneben)|servier|reichen|anricht|garnier|geniess|genieß",
+    re.IGNORECASE,
+)
+#: Nobody makes these for one dish, whatever the list has: flour and tofu are no soy sauce.
+NEVER_MADE_RE = re.compile(
+    r"^(?:(?:soja|shoyu|austern?|fisch|hoisin|worcester(?:shire)?|sriracha|tabasco)(?:sauce|sosse)"
+    r"|(?:miso|krabben|garnelen|shrimp|crevetten|sojabohnen)paste|fischfond)$"
+)
+#: Bought unless a sentence tells how it is made: the word alone says nothing.
+BOUGHT_UNLESS_MADE_RE = re.compile(
+    r"^(?:\w*blaetterteig|bruehe|bouillon|\w*(?:bruehe|bouillon|fond))$"
+)
+FOR_IT_RE = re.compile(rf"\bfür\s+(?:die|den|das|eine?n?)\s+{_ADJECTIVES}$", re.IGNORECASE)
+PREPARED_RE = re.compile(
+    r"^[^,]{0,60}\b(?:zu(?:zu)?bereite|her(?:zu)?stelle|an(?:zu)?setze|angesetzt|an(?:zu)?rühre|selbst\s|selber\s)",
+    re.IGNORECASE,
+)
+#: "Erdnusspfanne", "Bohnentopf": a dish named after what it is cooked in.
+PAN_DISH_RE = re.compile(r"(?<=\w{3})(?:pfanne|pfaennchen|topf|toepfchen)$")
 #: "Erdnusskerne" are the "Erdnüsse".
 KERNELS_RE = re.compile(r"(?<=\w{3})(?:kerne?n?|haelften?)$")
 #: Noodles are a food of their own, whatever else of the list holds wheat.
-NOODLE_RE = re.compile(
-    r"(?:nudeln?|spaghetti|tagliatelle|linguine|fettuccine|penne|rigatoni|fusilli|farfalle|makkaroni|hoernli|pasta|teigwaren?)$"
+_NOODLES = (
+    r"nudeln?|spaghetti(?:ni)?|tagliatelle|tagliolini|linguine|fettuccine|pappardelle|penne|rigatoni|fusilli"
+    r"|farfalle|maccheroni|makkaroni|magronen|hoernli|bucatini|conchiglie|orecchiette|fideli|ditalini"
+    r"|capellini|casarecce|gemelli|mafaldine|strozzapreti|trofie|orzo|kritharaki|tortellini|tortelloni"
+    r"|cappelletti|cannelloni|pasta|teigwaren?"
 )
+NOODLE_RE = re.compile(rf"(?:{_NOODLES}|^mie)$")
 #: What a dough is made of. "Mehligkochend" is no flour, and breadcrumbs only coat.
 FLOUR_RE = re.compile(r"(?<!panier)(?:mehl(?:mischung|mix|e?s)?|griess(?:es)?|teig(?:e?s)?)$")
 #: Fewer grams bind a sauce or dust a board.
@@ -229,6 +259,9 @@ CALLED = [
             r"^(?:nudeln?|pasta|spaghetti|linguine|fettuccine|lasagne\w*)$",
             r"nudeln?$|^(?:kon[jy]a[ck]|shirataki)",
         ),
+        # The general words are whatever noodles the list has, gluten-free ones too.
+        (r"^(?:nudeln?|pasta|teigwaren?)$", rf"(?:{_NOODLES}|ravioli|^mie)$"),
+        (r"^sojas(?:auce|osse)$", r"^(?:soja|shoyu)s(?:auce|osse)$|^(?:tamari|shoyu)$"),
         (r"^(?:milch|drink)$", rf"^{_PLANT}(?:milch|drink)$"),
         (
             r"^(?:schlag)?(?:rahm|sahne|obers)$",

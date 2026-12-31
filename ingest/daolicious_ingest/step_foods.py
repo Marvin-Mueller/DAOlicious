@@ -426,7 +426,7 @@ def _is_made_of(word: str, listed: set[str], dish: Sequence[str]) -> bool:
 
 def _forms(word: str) -> set[str]:
     """The word, what it may be in the singular, and the animal a cut is from."""
-    if word == "eis":
+    if word in {"eis", "ein"}:
         return {word}  # not several of an "Ei"
     return {word} | {
         word.removesuffix(ending)

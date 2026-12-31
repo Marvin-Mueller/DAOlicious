@@ -4,7 +4,9 @@ from __future__ import annotations
 
 import pytest
 
+from daolicious_ingest.known_foods import read_data
 from daolicious_ingest.mentioned_foods import mentioned_foods
+from daolicious_ingest.mentioned_words import NOODLE_RE
 from daolicious_ingest.recipe_build import build_recipe_dict
 
 
@@ -114,7 +116,7 @@ def test_dried_beans_that_weigh_a_pastry_case_down_are_not_eaten() -> None:
         (("300 g glutenfreies Mehl",), "Mit Brot servieren.", "food"),
         (("300 g glutenfreies Mehl",), "Brot im Ofen aufbacken.", "part"),
         (("50 g gemahlene Mandeln",), "Mit Brot servieren.", "food"),
-        (("200 g Reis",), "Den Reis in Wasser kochen. Mit Brühe ablöschen.", "part"),
+        (("200 g Reis",), "Den Reis in Wasser kochen. Mit Brühe ablöschen.", "food"),
         (("200 g Beeren",), "Mit Glace servieren. Reste einfrieren.", "food"),
     ],
 )
@@ -173,7 +175,7 @@ def test_broth_is_only_made_here_after_meat_was_boiled_in_water(steps: str) -> N
         (m["called"], m["kind"])
         for m in mentioned_foods("Pfanne", lines, [steps])
         if m["called"] == "Brühe"
-    ] == [("Brühe", "part")]
+    ] == [("Brühe", "food")]
 
 
 @pytest.mark.parametrize(
@@ -348,7 +350,7 @@ def test_a_line_that_only_shares_a_trait_is_not_meant(
     ("title", "line", "kinds"),
     [
         ("Poulet mit Spaghetti", "2 EL Mehl", ["food"]),
-        ("Poulet mit Pasta", "400 g Teigwaren", ["kind"]),
+        ("Poulet mit Pasta", "400 g Teigwaren", []),
         ("Poulet mit Spätzli", "2 EL Mehl", ["food"]),
         ("Erdnuss-Poulet", "2 EL Erdnussmus", ["kind"]),
     ],
@@ -425,6 +427,131 @@ def test_two_words_for_one_food_share_the_key(first: str, second: str) -> None:
     mentions = mentioned_foods("Pfanne", ["400 g Reis"], [f"{first} hacken. {second} beigeben."])
 
     assert len({m["food"] for m in mentions}) == 1 < len(mentions)
+
+
+@pytest.mark.parametrize(
+    ("lines", "step", "food"),
+    [
+        (("200 g Tofu", "2 EL Mehl"), "Mit Sojasauce ablöschen.", "Sojasauce"),
+        (("200 g Tofu", "2 EL Mehl"), "Die Sojasauce beigeben.", "Sojasauce"),
+        (("300 g Lachs",), "Mit Fischsauce würzen.", "Fischsauce"),
+        (("300 g Lachs",), "Fischfond angiessen.", "Fischfond"),
+        (("200 g Tofu",), "Misopaste einrühren.", "Misopaste"),
+        (("2 dl Rahm", "2 Eier"), "Mit Vanillesauce servieren.", "Vanillesauce"),
+        (("2 dl Rahm", "100 g Zucker"), "Karamellsauce darüber träufeln.", "Karamellsauce"),
+        (("200 g Mehl", "200 g Butter"), "Den Blätterteig ausrollen.", "Blätterteig"),
+        (("2 EL Mehl", "1 Sellerie"), "Bouillon dazugiessen.", "Bouillon"),
+        (("2 dl Rahm", "3 Eier"), "Glace dazu servieren.", "Glace"),
+        (("2 dl Rahm", "3 Eier"), "Mit je 1 Kugel Glace servieren.", "Glace"),
+    ],
+)
+def test_what_is_bought_is_no_part_of_the_dish(
+    lines: tuple[str, ...], step: str, food: str
+) -> None:
+    mentions = mentioned_foods("Pfanne", lines, [step])
+
+    assert [(m["called"], m["kind"]) for m in mentions] == [(food, "food")]
+
+
+@pytest.mark.parametrize(
+    ("lines", "steps", "kind"),
+    [
+        (("1 Sellerie",), "Für die Bouillon den Sellerie auskochen. Die Bouillon salzen.", "part"),
+        (("1 Sellerie",), "Die Bouillon nach Packung zubereiten.", "food"),
+        (("2 dl Rahm", "3 Eier"), "Alles aufkochen. Die Vanillesauce abkühlen lassen.", "part"),
+    ],
+)
+def test_a_sentence_about_making_it_makes_it_a_part(
+    lines: tuple[str, ...], steps: str, kind: str
+) -> None:
+    assert {m["kind"] for m in mentioned_foods("Pfanne", lines, [steps])} == {kind}
+
+
+@pytest.mark.parametrize("line", ["Ein Bund Petersilie", "1 TL Salz (oder ein wenig mehr)"])
+def test_an_article_is_no_egg(line: str) -> None:
+    assert _named("2 Eier unterrühren.", ("200 g Reis", line)) == ["Eier"]
+
+
+@pytest.mark.parametrize("general", ["Teigwaren", "Nudeln", "Pasta"])
+@pytest.mark.parametrize(
+    "line",
+    [
+        "400 g Penne",
+        "400 g Glutenfreie Penne",
+        "400 g Glutenfreie Pappardelle",
+        "250 g Tortellini",
+        "200 g Pasta aus Linsen",
+    ],
+)
+def test_a_general_word_is_the_noodles_of_the_list(line: str, general: str) -> None:
+    assert _named(f"Die {general} al dente kochen.", (line,)) == []
+    assert _named(f"Mit {general} servieren.", ("2 EL Mehl",)) == [general]
+
+
+def test_every_noodle_of_the_knowledge_data_is_one() -> None:
+    entries = next(
+        v for v in read_data("traits.json").values() if isinstance(v, list) and len(v) > 100
+    )
+    family = {"nudel", "pasta", "tagliatelle", "spaghetti", "penne"}
+    names = {e["key"].lower() for e in entries if str(e.get("alternativesOf")).lower() in family}
+
+    assert len(names) > 10
+    assert [name for name in sorted(names) if not NOODLE_RE.search(name)] == []
+
+
+@pytest.mark.parametrize(
+    ("step", "foods"),
+    [
+        ("Statt Rosinen Erdnüsse verwenden.", ["Erdnüsse"]),
+        ("Statt Butter Margarine verwenden.", ["Margarine"]),
+        ("Statt der gesalzenen Butter Margarine verwenden.", ["Margarine"]),
+        ("statt rosinen erdnüsse verwenden.", ["erdnüsse"]),
+        ("Ohne geröstete Erdnüsse servieren.", []),
+        ("Auf die Erdnüsse kann verzichtet werden.", ["Erdnüsse"]),
+        ("Auf die Erdnüsse verzichten.", []),
+    ],
+)
+def test_only_the_food_that_goes_is_ruled_out(step: str, foods: list[str]) -> None:
+    assert _named(step) == foods
+
+
+@pytest.mark.parametrize(
+    ("title", "foods"),
+    [
+        ("Erdnusspfanne", ["Erdnuss"]),
+        ("Cashewtopf", ["Cashew"]),
+        ("Reispfanne", []),
+        ("Eintopf", []),
+    ],
+)
+def test_a_dish_named_after_its_pan_names_the_food(title: str, foods: list[str]) -> None:
+    mentions = mentioned_foods(title, ["400 g Reis", "2 Rüebli"], ["Kochen."])
+
+    assert [m["called"] for m in mentions] == foods
+
+
+@pytest.mark.parametrize(
+    ("title", "own", "imported"),
+    [
+        ("Haus1 Quark", [], ["Quark"]),
+        ("Quark", [], ["Quark"]),
+        ("Erdnusskuchen", ["Erdnuss"], ["Erdnuss"]),
+        ("Erdnusspfanne", ["Erdnuss"], ["Erdnuss"]),
+        ("Erdnussbutter", ["Erdnussbutter"], ["Erdnussbutter"]),
+        ("Erdnuss-Reis", ["Erdnuss"], ["Erdnuss"]),
+        ("Reis mit Quark", ["Quark"], ["Quark"]),
+        ("Bowl Quark", ["Quark"], ["Quark"]),
+    ],
+)
+def test_an_own_recipe_named_like_a_food_stands_for_it(
+    title: str, own: list[str], imported: list[str]
+) -> None:
+    raw = {"title": title, "ingredients": ["100 g Reis", "1 l Wasser"], "instructions": ["Kochen."]}
+
+    def called(url: str) -> list[str]:
+        return [m["called"] for m in build_recipe_dict(url, "r", raw)["mentions"]]
+
+    assert (called("manual"), called("https://example.org/r")) == (own, imported)
 
 
 def test_builder_leaves_the_lines_alone_and_can_ignore_the_title() -> None:

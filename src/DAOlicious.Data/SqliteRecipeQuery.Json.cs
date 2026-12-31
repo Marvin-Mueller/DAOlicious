@@ -184,7 +184,8 @@ public sealed partial class SqliteRecipeQuery
                     f.HeatLabile is { Length: > 0 } labile ? labile : null,
                     ToDomain(f.HistamineMeasured),
                     string.IsNullOrWhiteSpace(f.Via) ? null : f.Via,
-                    string.IsNullOrWhiteSpace(f.NamedIn) ? null : f.NamedIn))];
+                    string.IsNullOrWhiteSpace(f.NamedIn) ? null : f.NamedIn,
+                    f.AlsoNamed is { Length: > 0 } ? f.AlsoNamed : null))];
         }
         catch (JsonException ex)
         {
@@ -293,6 +294,8 @@ public sealed partial class SqliteRecipeQuery
         [JsonPropertyName("via")] public string? Via { get; set; }
 
         [JsonPropertyName("named_in")] public string? NamedIn { get; set; }
+
+        [JsonPropertyName("also_named")] public string[]? AlsoNamed { get; set; }
     }
 
     private sealed class MeasuredHistamineJson

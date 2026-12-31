@@ -22,7 +22,7 @@ from daolicious_ingest.crescents import settle as settle_crescent
 from daolicious_ingest.dish_carrier import DishLine, carriers
 from daolicious_ingest.heat_state import detect_heat
 from daolicious_ingest.llm_role import RecipeContext, RoleClassifier
-from daolicious_ingest.mentioned_foods import mentioned_foods
+from daolicious_ingest.mentioned_foods import OWN, mentioned_foods
 from daolicious_ingest.parse_ingredients import ParsedIngredient, parse_ingredient
 from daolicious_ingest.structural_role import (
     IngredientSignals,
@@ -211,7 +211,11 @@ def build_recipe_dict(  # noqa: PLR0913 -- what an own recipe or a version keeps
         "ingredients": ingredient_dicts,
         "instructions": instructions,
         "mentions": mentioned_foods(
-            recipe_title, raw_ingredient_lines, instructions, with_title=title_names_foods
+            recipe_title,
+            raw_ingredient_lines,
+            instructions,
+            with_title=title_names_foods,
+            own=raw_recipe.get("source_url", url) == OWN,
         ),
         # Preparation times (minutes) carried through from the scraper; absent
         # values stay None.  See scrape_chefkoch.extract_preparation_times.

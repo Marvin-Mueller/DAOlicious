@@ -284,7 +284,9 @@ public sealed record FlaggedIngredientDto(
     /// "step" or "title" when only that names the food and no ingredient line has it (flags_version 12,
     /// ADR 0097); null for a line. Never part of the verdict.
     /// </summary>
-    string? NamedIn = null)
+    string? NamedIn = null,
+    /// <summary>The other words the steps have for a food only they name ("erdnusskerne" next to "erdnüsse"); null = none.</summary>
+    IReadOnlyList<string>? AlsoNamed = null)
 {
     /// <summary>Whether the flag stands for an ingredient line of this recipe.</summary>
     [JsonIgnore]

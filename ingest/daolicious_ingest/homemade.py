@@ -49,7 +49,7 @@ from daolicious_ingest.homemade_links import (
     stamp_of,
     stored_row,
 )
-from daolicious_ingest.mentioned_foods import mentioned_foods
+from daolicious_ingest.mentioned_foods import OWN, mentioned_foods
 from daolicious_ingest.score_bridge import ScoreBridgeError, score_recipes
 from daolicious_ingest.write_db import HOME_HOUSEHOLD, connect, create_schema
 
@@ -117,6 +117,7 @@ def _scorer_input(
             [str(line.get("raw") or "") for line in lines],
             steps,
             with_title=with_title,
+            own=row["source_url"] == OWN,
         ),
         "servings": row["servings"],
         "source_categories": json.loads(row["source_categories_json"] or "[]"),

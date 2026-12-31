@@ -78,8 +78,8 @@ public static partial class ShoppingList
         }
 
         // A food only the steps name is bought as its substitute; as itself it is on no list, and a title
-        // says nothing about buying.
-        var unlisted = unusedFlags.Where(f => f.Dto is { NamedIn: not null, Via: null }).ToList();
+        // says nothing about buying, that of a linked recipe neither.
+        var unlisted = unusedFlags.Where(f => f.Dto is { NamedIn: not null, Via: null } or { NamedIn: "title" }).ToList();
         _ = unusedFlags.RemoveAll(unlisted.Contains);
 
         // Safety net: a flag without a matching line still reaches the list when it matters, but not one whose
