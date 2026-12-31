@@ -55,6 +55,8 @@ tabs, ADR 0025).
      three days names it and it did not go home before; the undo takes that back.
    - The add field on "Zu Hause" (same `.shop-add` pattern) for things bought elsewhere.
    - A scanned product (13e) that matches no open line can go straight in (20c).
+   - A walk along fridge and cupboards with the scan camera: checked once, adds only what is not
+     there yet ([ADR 0098](../adr/0098-the-camera-stays-open.md)).
 4. **How things go out.** Finishing the cooking mode takes out by itself what the recipe used:
    amounts in the same unit (g and kg, ml and l, pieces) are subtracted, only rows without a clear
    amount are asked about ("Jetzt leer?"). It is named afterwards and undone with one tap, also

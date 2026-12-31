@@ -1,4 +1,5 @@
 @using DAOlicious.Web.Cookbooks
+@using DAOlicious.Web.Planning
 
 @* Which favourites are in the printed cookbook (docs/features/printed-cookbook.md): all of them until one is unticked. *@
 <div id="@SheetId" popover class="sheet" aria-labelledby="cookbook-recipes-title">
@@ -8,6 +9,11 @@
     </div>
     <form method="post" data-enhance data-close-sheet action="@CookbookEndpoints.RecipesPath" class="form">
         <AntiforgeryToken />
+        <input type="hidden" name="@CookbookEndpoints.MadeField" value="@Made" />
+        @if (Designing is not null)
+        {
+            <input type="hidden" name="@MenuDesignEndpoints.JobParam" value="@Designing" />
+        }
         @foreach (var chapter in Choices.GroupBy(c => c.Chapter))
         {
             <fieldset class="cookbook-pick">
@@ -19,6 +25,10 @@
                         <span>@choice.Title</span>
                     </label>
                     <input type="hidden" name="@CookbookEndpoints.ListedField" value="@choice.Id" />
+                    @if (choice.Included)
+                    {
+                        <input type="hidden" name="@(CookbookEndpoints.ShownPrefix + CookbookEndpoints.RecipeField)" value="@choice.Id" />
+                    }
                 }
             </fieldset>
         }
@@ -32,4 +42,10 @@
 
     /// <summary>Every favourite.</summary>
     [Parameter, EditorRequired] public IReadOnlyList<CookbookChoice> Choices { get; set; } = [];
+
+    /// <summary>Key of the design the last sentence made; null without one.</summary>
+    [Parameter] public string? Made { get; set; }
+
+    /// <summary>The job of a sentence still being followed; null when none is.</summary>
+    [Parameter] public string? Designing { get; set; }
 }

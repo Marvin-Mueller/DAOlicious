@@ -55,11 +55,35 @@
     resize: none;
 }
 
+.host__ways { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--space-3); }
+
+/* The button comes once there is something to check. */
+.host__check:has(.host__field:placeholder-shown) .btn--primary { display: none; }
+
 /* The answer matters now, the list stays to be corrected. */
 .host__field--checked { max-height: 9rem; }
 
+/* What a photo or page says arrives with the answer: its room is there from the start. */
+.host__field--read { height: 9rem; }
+
 /* Room for the answer while the list is being checked, so the rows below stay where they are. */
 .host__result { min-height: 12rem; }
+
+.host__result > .loading-shape,
+.host__share,
+.host__shared { margin-top: var(--space-4); }
+
+/* Stands where the button was. */
+.host__shared {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    min-height: var(--tap-min);
+    color: var(--color-text-2);
+}
+
+.host__shared .icon { animation: check-draw var(--dur) var(--ease) both; }
 
 .host__own-line { display: block; }
 

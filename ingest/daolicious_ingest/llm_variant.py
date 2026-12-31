@@ -13,8 +13,9 @@ import json
 import time
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, Any, Protocol
+from typing import Any, Protocol
 
+from daolicious_ingest.claude_api import ClaudeClient
 from daolicious_ingest.llm_client import (
     BudgetedClaude,
     ClaudeOptions,
@@ -23,9 +24,6 @@ from daolicious_ingest.llm_client import (
     warn,
 )
 from daolicious_ingest.llm_translate import RecipeSource
-
-if TYPE_CHECKING:
-    import anthropic
 
 DEFAULT_MODEL = "claude-opus-5-5"
 
@@ -50,7 +48,6 @@ _OPTIONS = ClaudeOptions(
     default_budget_s=180.0,
     timeout_s=90.0,
     max_retries=0,
-    without_package="no written variant",
 )
 
 _SYSTEM_PROMPT = """\
@@ -335,7 +332,7 @@ class ClaudeVariantWriter(BudgetedClaude[VariantCache]):
 
     def __init__(
         self,
-        client: anthropic.Anthropic,
+        client: ClaudeClient,
         cache: VariantCache,
         model: str = DEFAULT_MODEL,
         time_budget_s: float = _OPTIONS.default_budget_s,

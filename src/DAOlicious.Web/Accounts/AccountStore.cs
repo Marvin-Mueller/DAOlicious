@@ -159,9 +159,13 @@ public sealed partial class AccountStore
     /// <summary>
     /// Links an account to a person ("that's me"); null unlinks. A person belongs to at most
     /// one account of a household. False, with nothing changed, when another account of the
-    /// household is that person already or the account is gone.
+    /// household is that person already, the account is gone, or the person's diary is kept for
+    /// them (<see cref="KeptPeople"/>) and this is not their invitation.
     /// </summary>
-    public bool SetPerson(string accountId, string? profileId)
+    /// <param name="accountId">The account.</param>
+    /// <param name="profileId">The person, or null.</param>
+    /// <param name="invited">The account came with an invitation for exactly this person.</param>
+    public bool SetPerson(string accountId, string? profileId, bool invited = false)
     {
         lock (_lock)
         {
@@ -174,11 +178,21 @@ public sealed partial class AccountStore
                 return false;
             }
 
+            var person = new KeptPerson(Household.HouseholdInvites.HouseholdOf(account), profileId ?? "");
+            if (!invited && data.Kept.Contains(person))
+            {
+                return false;
+            }
+
             if (account.ProfileId != profileId)
             {
                 var changed = account.Copy();
                 changed.ProfileId = profileId;
-                Write(data with { Accounts = data.Accounts.ConvertAll(a => a.Id == accountId ? changed : a) });
+                Write(data with
+                {
+                    Accounts = data.Accounts.ConvertAll(a => a.Id == accountId ? changed : a),
+                    Kept = [.. data.Kept.Where(k => k != person)],
+                });
             }
 
             return true;
@@ -187,7 +201,8 @@ public sealed partial class AccountStore
 
     /// <summary>
     /// Removes an account, its device links and the invitations it created (a removed person
-    /// cannot come back through a link they still have). False when it did not exist.
+    /// cannot come back through a link they still have). The diary of the account's person stays
+    /// theirs (<see cref="KeptPeople"/>). False when it did not exist.
     /// </summary>
     public bool Delete(string id)
     {
@@ -195,13 +210,16 @@ public sealed partial class AccountStore
         {
             using var guard = LockFile();
             var data = Fresh();
-            if (data.Accounts.All(a => a.Id != id))
+            if (data.Accounts.FirstOrDefault(a => a.Id == id) is not { } gone)
             {
                 return false;
             }
 
             Write(data with
             {
+                Kept = gone.ProfileId is { Length: > 0 } person
+                    ? [.. data.Kept.Append(new KeptPerson(Household.HouseholdInvites.HouseholdOf(gone), person)).Distinct()]
+                    : data.Kept,
                 Accounts = [.. data.Accounts.Where(a => a.Id != id)],
                 Invitations = [.. data.Invitations.Where(i => i.ForAccountId != id && i.CreatedBy != id)],
             });
@@ -224,6 +242,7 @@ public sealed partial class AccountStore
             var gone = data.Accounts.Where(a => a.HouseholdId == householdId).Select(a => a.Id).ToHashSet(StringComparer.Ordinal);
             Write(data with
             {
+                Kept = [.. data.Kept.Where(k => k.HouseholdId != householdId)],
                 Accounts = [.. data.Accounts.Where(a => !gone.Contains(a.Id))],
                 Invitations = [.. data.Invitations.Where(i => i.HouseholdId != householdId && !gone.Contains(i.CreatedBy) && !gone.Contains(i.ForAccountId ?? ""))],
             });
@@ -299,6 +318,7 @@ public sealed partial class AccountStore
             {
                 Accounts = [.. file.Accounts ?? []],
                 Invitations = [.. file.Invitations ?? []],
+                Kept = file.Kept ?? [],
             };
         }
         catch (Exception ex) when (ex is JsonException or NotSupportedException or IOException)
@@ -341,6 +361,9 @@ public sealed partial class AccountStore
 
         /// <summary>The household's agent key for automated checks (ADR 0038), or null.</summary>
         public AgentKey? AgentKey { get; init; }
+
+        /// <summary>People whose account went and whose diary waits for them.</summary>
+        public IReadOnlyList<KeptPerson> Kept { get; init; } = [];
 
         /// <summary>The file could not be read and no good state is known (never written).</summary>
         [System.Text.Json.Serialization.JsonIgnore]

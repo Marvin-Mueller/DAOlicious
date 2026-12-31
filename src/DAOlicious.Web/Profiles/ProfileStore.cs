@@ -52,9 +52,10 @@ public sealed class ProfileStore(string filePath, Lock? gate = null, Func<DateOn
     /// applies; afterwards the switch decides.
     /// </param>
     /// <param name="appetite">Eats rather less or more (docs/plans/kids.md, amendment "Appetite"); null keeps the stored one.</param>
+    /// <param name="notLearned">What the learned taste is wrong about; null keeps the stored ones.</param>
     public PersonProfile Save(
         string? id, string name, IntoleranceSettings settings, IReadOnlyList<string>? dislikes = null, ListScore? listScore = null,
-        AgeGroup? ageGroup = null, bool? mild = null, Appetite? appetite = null)
+        AgeGroup? ageGroup = null, bool? mild = null, Appetite? appetite = null, IReadOnlyList<string>? notLearned = null)
     {
         ArgumentNullException.ThrowIfNull(settings);
         var cleanName = StoreText.CleanName(name);
@@ -78,6 +79,7 @@ public sealed class ProfileStore(string filePath, Lock? gate = null, Func<DateOn
                     AgeGroup = ageGroup ?? all[index].AgeGroup,
                     Mild = Mild(all[index].AgeGroup, ageGroup, mild, all[index].Mild),
                     Appetite = appetite ?? all[index].Appetite,
+                    NotLearned = notLearned is null ? all[index].NotLearned : NoneAsNull(TasteRule.Clean(notLearned, TasteRule.MaxNotLearned)),
                 };
                 all[index] = stored;
             }

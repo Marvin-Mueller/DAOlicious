@@ -1,0 +1,50 @@
+@using DAOlicious.Web.Recipes
+
+@* What the app worked out about a person's taste (docs/features/rating.md): ingredients as pictures, the
+   clearer the larger. Each is a ticked box of the person form; unticking takes it back, and it stays
+   there to be brought back. Never about tolerance, so never in the colours of the traffic light. *@
+@if (Foods.Count > 0)
+{
+    <div class="taste-map">
+        <span id="learned-hint" class="visually-hidden">@T["People.Learned.Aria"]</span>
+        @Group(liked: true, T["People.Learned.Likes"])
+        @Group(liked: false, T["People.Learned.RatherNot"])
+        @Group(liked: null, T["People.Learned.TakenBack"])
+    </div>
+}
+
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<TasteBubble> Foods { get; set; } = [];
+
+    private RenderFragment Group(bool? liked, string label) => __builder =>
+    {
+        var foods = Foods.Where(f => f.Liked == liked).ToList();
+        if (foods.Count > 0)
+        {
+            <fieldset class="taste-map__group @(liked == true ? "" : "taste-map__group--not")" aria-describedby="learned-hint">
+                <legend class="field__label">@label</legend>
+                <div class="taste-map__foods">
+                    @foreach (var food in foods)
+                    {
+                        <label class="taste-food" data-size="@food.Size">
+                            <input type="hidden" name="@TasteBubble.ShownField" value="@food.Key" />
+                            <input type="checkbox" class="visually-hidden" name="@TasteBubble.Field" value="@food.Key" checked="@(!food.TakenBack)" />
+                            <span class="taste-food__disc" aria-hidden="true">
+                                @if (food.Icon is null)
+                                {
+                                    <span class="taste-food__letter">@food.Name[..1]</span>
+                                }
+                                else
+                                {
+                                    <IngredientIcon Id="@food.Icon" />
+                                }
+                                <span class="taste-food__mark"><Icon Name="x" /></span>
+                            </span>
+                            <span class="taste-food__name">@food.Name</span>
+                        </label>
+                    }
+                </div>
+            </fieldset>
+        }
+    };
+}

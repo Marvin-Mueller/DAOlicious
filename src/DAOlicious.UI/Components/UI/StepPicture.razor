@@ -1,0 +1,70 @@
+@using System.Globalization
+@using DAOlicious.Web.Recipes
+
+@* What a step does, as a picture (StepScenes): the scene with the step's own ingredients in it. Decorative, the
+   step's text says the same; no words but the oven's temperature. Without a scene nothing is rendered. *@
+@if (Scene != StepScene.None)
+{
+    <svg class="step-picture" data-scene="@Scene.Id()" viewBox="0 0 320 220" aria-hidden="true" focusable="false">
+        <use href="@Part("back")" />
+        @if (Scene == StepScene.Oven && Temperature is not null)
+        {
+            <g class="step-picture__degrees" transform="translate(160 31)">@((MarkupString)DegreesText)</g>
+        }
+        @foreach (var (food, x, y, size) in Placed())
+        {
+            <use href="@($"{Assets["img/foods.svg"]}#{food}")" x="@N(x - (size / 2))" y="@N(y - (size / 2))" width="@N(size)" height="@N(size)" />
+        }
+        @if (Scene != StepScene.Serve && (!Empty || Scene != StepScene.Oven))
+        {
+            <use href="@Part("front")" />
+        }
+    </svg>
+}
+
+@code {
+    /// <summary>Most foods that still read as foods in one picture.</summary>
+    public const int MaxFoods = 3;
+
+    /// <summary>What the step does.</summary>
+    [Parameter, EditorRequired] public StepScene Scene { get; set; }
+
+    /// <summary>The oven's temperature ("180°"); null = none named.</summary>
+    [Parameter] public string? Temperature { get; set; }
+
+    /// <summary>Only getting hot, with nothing in it yet.</summary>
+    [Parameter] public bool Empty { get; set; }
+
+    /// <summary>Icon ids of the step's ingredients (docs/features/ingredient-icons.md).</summary>
+    [Parameter] public IReadOnlyList<string> Foods { get; set; } = [];
+
+    private string Part(string side) => $"{Assets["img/cook-scenes.svg"]}#{Scene.Id()}-{side}";
+
+    // Razor keeps <text> for itself, so the SVG element is written as markup; the value is digits and a degree sign only.
+    private string DegreesText => $"<text text-anchor=\"middle\">{Temperature}</text>";
+
+    /// <summary>Middle of the row, its height, the gap and the size of the foods in each scene.</summary>
+    private (double X, double Y, double Gap, double Size) Row => Scene switch
+    {
+        StepScene.Cut => (122, 136, 58, 76),
+        StepScene.Mix => (144, 100, 58, 72),
+        StepScene.Pan => (138, 122, 62, 72),
+        StepScene.Pot => (160, 82, 56, 66),
+        StepScene.Oven => (160, 130, 42, 48),
+        StepScene.Dish => (160, 104, 64, 76),
+        StepScene.Cool => (160, 112, 38, 42),
+        StepScene.Serve => (160, 122, 54, 72),
+        _ => default,
+    };
+
+    private IEnumerable<(string Food, double X, double Y, double Size)> Placed()
+    {
+        var (x, y, gap, size) = Row;
+        // A single one may be larger; the knife and the spoon keep their side.
+        var scale = Foods.Count == 1 ? 1.25 : 1;
+        return Foods.Take(MaxFoods).Select((food, i) =>
+            (food, x + ((i - ((Math.Min(Foods.Count, MaxFoods) - 1) / 2.0)) * gap), y, size * scale));
+    }
+
+    private static string N(double value) => value.ToString("0.#", CultureInfo.InvariantCulture);
+}
