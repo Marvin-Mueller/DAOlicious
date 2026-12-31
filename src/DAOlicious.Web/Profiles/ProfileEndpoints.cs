@@ -169,21 +169,9 @@ public static class ProfileEndpoints
 
         _ = app.MapPost("/profile/delete", (
             IFormCollection form, ProfileStore store, Accounts.AccountStore accounts, Diary.DiaryStore diary, PersonPhotoStore photos,
-<<<<<<< HEAD
-            Recipes.SubstitutePickStore picks, Household.HouseholdFolder household, History.HistoryStore history, TimeProvider time, HttpContext context) =>
-||||||| 1c5db3a946266103d9430a3d06e1e9fc04a02a73
-            Recipes.SubstitutePickStore picks, Household.HouseholdFolder household, TimeProvider time, HttpContext context) =>
-=======
-            Recipes.SubstitutePickStore picks, Planning.DishVoteStore votes, Household.HouseholdFolder household, TimeProvider time, HttpContext context) =>
->>>>>>> origin/master
+            Recipes.SubstitutePickStore picks, Planning.DishVoteStore votes, History.HistoryStore history, Household.HouseholdFolder household, TimeProvider time, HttpContext context) =>
             Results.LocalRedirect(PersonRemoval.Delete(
-<<<<<<< HEAD
-                form["id"].ToString(), context.RequestServices.CurrentHousehold().Id, household, store, accounts, diary, photos, picks, history, time.GetUtcNow())
-||||||| 1c5db3a946266103d9430a3d06e1e9fc04a02a73
-                form["id"].ToString(), context.RequestServices.CurrentHousehold().Id, household, store, accounts, diary, photos, picks, time.GetUtcNow())
-=======
-                form["id"].ToString(), context.RequestServices.CurrentHousehold().Id, household, store, accounts, diary, photos, picks, votes, time.GetUtcNow())
->>>>>>> origin/master
+                form["id"].ToString(), context.RequestServices.CurrentHousehold().Id, household, store, accounts, diary, photos, picks, votes, history, time.GetUtcNow())
                 ? "/profile?deleted=1"
                 : "/profile"));
 
