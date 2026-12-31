@@ -114,7 +114,7 @@ ASPNETCORE_ENVIRONMENT=Development Daolicious__DbPath="$data/recipes.db" Daolici
 app=$!
 # The fresh household also drafts recipes with a fixed answer instead of Claude (wish 28c):
 # the reading job runs for real, only the model's reply comes from the fixture file,
-# written piece by piece like a real one (about 3 s).
+# written piece by piece like a real one (about 3 s; one asked for as a whole takes as long).
 ASPNETCORE_ENVIRONMENT=Development Daolicious__DbPath="$fresh/recipes.db" Daolicious__SeasonMonth=7 \
   Daolicious__Ingest__PythonPath="$(command -v "$py")" DAOLICIOUS_LLM_FIXTURE="$root/e2e/fixtures/generated-draft.json" DAOLICIOUS_LLM_FIXTURE_PAUSE=0.03 \
   Daolicious__Ingest__DiscoverRecipes=true \

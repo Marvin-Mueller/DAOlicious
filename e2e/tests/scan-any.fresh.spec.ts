@@ -395,6 +395,48 @@ test('Scan: an undo that comes too late says so and leaves the message', async (
   await expect(note.getByRole('button', { name: 'Rückgängig' })).toBeHidden();
 });
 
+test.describe('with the live stream', () => {
+  test.use({ live: true });
+
+  test('Scan: a change of the household leaves the message as it is', async ({ page }) => {
+    await withClipboard(page, 'Einkaufsliste:\n- Backpapier\n- Teelichter');
+    await page.goto('/scan');
+    await page.getByRole('button', { name: 'Einfügen', exact: true }).click();
+    await page.getByRole('button', { name: 'Hinzufügen', exact: true }).click();
+    const note = page.locator('[data-added-note]');
+    await expect(note.getByRole('link', { name: '2 auf der Einkaufsliste' })).toBeVisible();
+    await page.evaluate(() => (window as unknown as { dao: { added(part: object): void } }).dao.added(
+      { entry: 'x', icon: 'home', count: 3, name: null, words: '3 zu Hause', href: '/pantry' }));
+
+    const version = page.locator('[data-live-version]').first();
+    const refreshed = async (change: () => Promise<void>): Promise<void> => {
+      const before = (await version.getAttribute('data-live-version'))!;
+      await change();
+      await expect(version).not.toHaveAttribute('data-live-version', before);
+    };
+    await refreshed(async () => {
+      const other = await page.context().newPage();
+      await other.goto('/shopping');
+      const line = other.locator('form[action="/shopping/tick"]', { hasText: 'Backpapier' }).getByRole('button').first();
+      // That page follows live too and renders anew for the list itself, which can swallow the tap:
+      // it is saved when the page says so after opening it again.
+      await expect(async () => {
+        if (await line.getAttribute('aria-pressed') !== 'true') await line.click();
+        await other.reload();
+        await expect(line).toHaveAttribute('aria-pressed', 'true', { timeout: 1000 });
+      }).toPass();
+      await other.close();
+    });
+    await expect(note.getByRole('link', { name: '3 zu Hause' })).toBeVisible();
+
+    // The pointer rests on the message, which must not keep its words unseen.
+    await refreshed(() => note.getByRole('listitem').first().getByRole('button', { name: 'Rückgängig' }).click());
+    await expect(note.getByText('Bleibt: Backpapier')).toBeVisible();
+    await expect(note.getByRole('listitem')).toHaveCount(1);
+    await expect.poll(() => note.evaluate(e => getComputedStyle(e).opacity)).toBe('1');
+  });
+});
+
 test('Scan: a pasted list that is a recipe after all is read as one', { tag: '@ingest' }, async ({ page }) => {
   test.setTimeout(90_000);
   await withClipboard(page, '150 g Hirse\n2 Pastinaken\n1 Prise Salz');

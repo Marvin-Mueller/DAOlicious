@@ -33,6 +33,8 @@
         if (!address.searchParams.has('added')) return;
         address.searchParams.delete('added');
         history.replaceState(history.state, '', address);
+        // The server knows the message by its entry (AddedNote.razor): from here on it is the one without.
+        note()?.setAttribute('data-permanent', 'added-');
     };
     document.addEventListener('animationend', e => {
         if (e.animationName === 'toast-out' && e.target === note()) said();
