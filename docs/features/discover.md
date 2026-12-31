@@ -21,7 +21,8 @@ that suit the people of "Today for". Which portals are read, and why only those:
    for again; after two refusals in a row the try ends.
 3. **What is stored**: a row in `discoveries` ([data contract](../data-contract.md), version 20) for
    seven days, without the recipe's text.
-4. **What is shown** (`NewFinds`): Green first, then "With changes", newest first. Left out: Red,
+4. **What is shown** (`NewFinds`): Green first, then "With changes"; within each what the party
+   probably likes first ([learned taste](../plans/learned-taste.md)), then the newest. Left out: Red,
    unchecked, anything somebody dislikes, and recipes the household has (also in the trash). Finds
    rated in an older flags format are hidden, and those of Migusto and Swissmilk once there is a second
    household. Not considered: who likes it mild, because the stored lines do not say whether one is hot. The roles come from the heuristic alone; the import after a

@@ -44,6 +44,9 @@ be noticed and be fixable, without the maintainer and without new accounts or co
 - **The watch runs in the public repo** (added 2026-12-23): `watch.yml` reads the lowest memory
   of 24 hours, restarts and the last call of the check from `/ops/status` every hour. The
   private repo's jobs had not started for a day, and nothing said so.
+- **The watch is the hourly check** (changed 2026-12-31): outage, health, error accumulation,
+  the volume, slow pages and the feedback moved from the data repo's workflow into `watch.yml`,
+  one issue per kind. Nothing scheduled runs on the private repo's limited minutes any more.
 - **The backup runs in the public repo and is stored in the private one** (changed 2026-12-23):
   `backup.yml` puts it into a release of the data repo, so it no longer depends on GitHub
   starting that repo's jobs, which had stopped. The log is public and says only that the backup
@@ -78,3 +81,7 @@ be noticed and be fixable, without the maintainer and without new accounts or co
 - Hourly check: uses Actions minutes (quota tight) and wakes the
   machine too often. Taken back since: the check became hourly on 2026-12-20, and the watch adds
   one short wake-up an hour next to the two of the reminders, in a repo where minutes are free.
+- The hourly check as a workflow of the private data repo, so that its log may show error texts:
+  that was the first design. The account's included minutes for private repos ran out and the
+  check failed unnoticed for nine days (2026-12-22 to 31). The watch does the check now; its
+  public log names only kinds, the texts go into the private issues.

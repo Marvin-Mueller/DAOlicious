@@ -39,15 +39,6 @@ from daolicious_ingest.scrape_chefkoch import scrape_recipe as scrape_chefkoch_r
 from daolicious_ingest.servings import servings_from_scraper
 from daolicious_ingest.step_media import from_scraper as step_media_from_scraper
 
-try:
-    from recipe_scrapers import scrape_html as _scrape_html
-
-    _RECIPE_SCRAPERS_AVAILABLE = True
-except ImportError:  # pragma: no cover
-    _RECIPE_SCRAPERS_AVAILABLE = False
-    _scrape_html = None  # type: ignore[assignment]
-
-
 USER_AGENT = ChefkochScraper.user_agent
 
 #: Pages larger than this are not recipes worth reading (protects memory).
@@ -336,9 +327,10 @@ def page_language(scraper: Any) -> str | None:  # noqa: ANN401 -- duck-typed scr
 
 
 def _parse_html(html: str, url: str) -> Any:  # noqa: ANN401 -- recipe-scrapers has no typed protocol
-    if not _RECIPE_SCRAPERS_AVAILABLE:  # pragma: no cover
-        raise ImportError("recipe-scrapers is not installed.")
-    return _scrape_html(html, org_url=url, supported_only=False)
+    # Imported here: its parsers take about 30 MB, and most ingest jobs read no page.
+    from recipe_scrapers import scrape_html  # noqa: PLC0415
+
+    return scrape_html(html, org_url=url, supported_only=False)
 
 
 def scrape_any(url: str) -> dict[str, Any]:
