@@ -39,6 +39,7 @@ from pathlib import Path
 from typing import Any
 
 from daolicious_ingest.draft_error import DraftError
+from daolicious_ingest.draft_files import delete_files, one_line, read_contract
 from daolicious_ingest.extract_draft import ask_claude, file_blocks
 from daolicious_ingest.llm_role import DEFAULT_MODEL
 from daolicious_ingest.logs import get_logger
@@ -120,24 +121,15 @@ def _schema(ids: list[str]) -> dict[str, Any]:
     }
 
 
-def _read_json(path: Path) -> dict[str, Any]:
-    """A contract file as an object, ``{}`` when missing, broken or of another version."""
-    try:
-        data = json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError):
-        return {}
-    return data if isinstance(data, dict) and data.get("v") == CONTRACT_VERSION else {}
-
-
 def _language(draft_dir: Path) -> str:
     """The language the app was shown in at the upload, German when it is none of the known."""
-    language = str(_read_json(draft_dir / "plate-candidates.json").get("language"))
+    language = str(read_contract(draft_dir / "plate-candidates.json").get("language"))
     return language if language in _LANGUAGES else "de"
 
 
 def read_candidates(draft_dir: Path) -> list[dict[str, Any]]:
     """The recipes the web app sent, cleaned and capped (``[]`` when missing or broken)."""
-    data = _read_json(draft_dir / "plate-candidates.json")
+    data = read_contract(draft_dir / "plate-candidates.json")
     recipes: list[dict[str, Any]] = []
     seen: set[str] = set()
     for item in data.get("recipes") or []:
@@ -164,10 +156,6 @@ def picks(answer: dict[str, Any], ids: list[str]) -> list[str]:
     return out[:MAX_PICKS]
 
 
-def _text(value: Any) -> str:  # noqa: ANN401 -- JSON value
-    return " ".join(value.split()) if isinstance(value, str) else ""
-
-
 def _grams(line: dict[str, Any]) -> list[float] | None:
     """The span of a line in ascending order, or None when it is no usable number."""
     ends = [line.get("grams_low"), line.get("grams_high")]
@@ -184,20 +172,20 @@ def to_guess(answer: dict[str, Any]) -> dict[str, Any] | None:
     One line per food: a food named twice keeps its first line, unless only the second was seen.
     """
     dish = answer.get("dish")
-    if not isinstance(dish, dict) or not _text(dish.get("name")):
+    if not isinstance(dish, dict) or not one_line(dish.get("name")):
         return None
     lines: dict[str, dict[str, Any]] = {}
     raw = dish.get("lines")
     for value in raw if isinstance(raw, list) else []:
-        if not isinstance(value, dict) or not _text(value.get("text")):
+        if not isinstance(value, dict) or not one_line(value.get("text")):
             continue
-        german = _text(value.get("de")) or _text(value.get("text"))
+        german = one_line(value.get("de")) or one_line(value.get("text"))
         likely = value.get("seen") is not True
         known = lines.get(german.casefold())
         if known is not None and (likely or not known["likely"]):
             continue
         lines[german.casefold()] = {
-            "text": _text(value.get("text")),
+            "text": one_line(value.get("text")),
             "de": german,
             "main": value.get("main") is True and not likely,
             "likely": likely,
@@ -208,7 +196,7 @@ def to_guess(answer: dict[str, Any]) -> dict[str, Any] | None:
     kind = dish.get("type")
     return {
         "v": CONTRACT_VERSION,
-        "name": _text(dish.get("name")),
+        "name": one_line(dish.get("name")),
         "type": kind if kind in DISH_TYPES else None,
         "lines": list(lines.values())[:MAX_LINES],
     }
@@ -252,11 +240,13 @@ def rating_request(guess: dict[str, Any], added: list[str], language: str = "de"
 
 def rate_guess(draft_dir: Path, *, cli_cmd: list[str] | None = None) -> None:
     """Rate ``guess.json`` with the added foods like a menu dish and write ``dish.json``."""
-    guess = _read_json(draft_dir / "guess.json")
+    guess = read_contract(draft_dir / "guess.json")
     if not guess:
         return
-    added = _read_json(draft_dir / "plate-added.json").get("lines") or []
-    request = rating_request(guess, [_text(v) for v in added if _text(v)], _language(draft_dir))
+    added = read_contract(draft_dir / "plate-added.json").get("lines") or []
+    request = rating_request(
+        guess, [one_line(v) for v in added if one_line(v)], _language(draft_dir)
+    )
     rated = rate_dishes(request, cli_cmd=cli_cmd)
     (draft_dir / "dish.json").write_text(json.dumps(rated, ensure_ascii=False), encoding="utf-8")
 
@@ -267,17 +257,6 @@ def _listing(recipes: list[dict[str, Any]]) -> str:
         names = f" ({', '.join(r['ingredients'])})" if r["ingredients"] else ""
         lines.append(f"{r['id']}: {r['title']}{names}")
     return "Recipes:\n" + "\n".join(lines)
-
-
-def _delete_photos(draft_dir: Path) -> None:
-    folder = draft_dir / "input"
-    if not folder.is_dir():
-        return
-    for path in folder.glob("*"):
-        try:
-            path.unlink()
-        except OSError as exc:  # the web app deletes the inputs again after the job
-            _log.warning("Plate photo not deleted: %s", exc)
 
 
 def match_plate(
@@ -334,4 +313,4 @@ def match_plate(
         )
         return found
     finally:
-        _delete_photos(draft_dir)
+        delete_files((draft_dir / "input").glob("*"))

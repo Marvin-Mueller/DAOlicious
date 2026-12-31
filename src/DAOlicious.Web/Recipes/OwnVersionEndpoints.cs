@@ -21,7 +21,7 @@ public static class OwnVersionEndpoints
             var id = form["recipeId"].ToString();
             if (string.IsNullOrWhiteSpace(id) || recipes.GetById(id) is null)
             {
-                return Results.LocalRedirect("/");
+                return Results.LocalRedirect(RecipeListView.Page);
             }
 
             // Recipes made with this one still carry what the own version contained, so an allergen

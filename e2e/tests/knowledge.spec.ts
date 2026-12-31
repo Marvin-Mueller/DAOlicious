@@ -49,7 +49,7 @@ test('Help: "Hintergründe" lists the articles', async ({ page }) => {
 // The same line in more places (articles-links): under the ingredient check and the kitchen
 // card, each coming back to where the reader was.
 test('Ingredient check: "Mehr dazu" opens an article and comes back to the search', async ({ page }) => {
-  await page.goto('/?showRed=true&q=tomaten');
+  await page.goto('/recipes?showRed=true&q=tomaten');
   const more = page.locator('section.ingredient-check .articles-more');
   await expect(more).toBeVisible();
   await more.locator('a').first().click();

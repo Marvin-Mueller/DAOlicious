@@ -1,6 +1,6 @@
 ---
 kind: improved
-spot: / recipes-title
+spot: /recipes recipes-title
 ---
 
 ## en

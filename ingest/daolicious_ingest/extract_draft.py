@@ -27,7 +27,8 @@ measuring convention the person picked (``draft_units``). A folder with ``kind.t
 ``receipt.json``; ``kind.txt`` = ``label`` is a product label photo (``label_extract``,
 ADR 0032) and writes ``label.json``; ``kind.txt`` = ``design`` is the description of a menu design
 (``menu_design``) and writes ``design.json``; ``kind.txt`` = ``plate`` is a photo of a meal
-(``plate_photo``); ``kind.txt`` = ``list`` is a shopping list
+(``plate_photo``); ``kind.txt`` = ``person`` is an allergy card or words about a person
+(``person_words``); ``kind.txt`` = ``list`` is a shopping list
 (``shopping_list_extract``) and writes ``list.json``; ``kind.txt`` = ``scan`` is a photo of
 anything (``recognise``, ADR 0095) and writes ``scan.json``. On success ``draft.json`` is
 written next to the inputs and ``Draft: ok`` printed; on failure ``Error-Code: <code>`` and
@@ -395,36 +396,12 @@ def main(argv: list[str] | None = None) -> int:
     model = os.environ.get("DAOLICIOUS_LLM_MODEL", "").strip() or DEFAULT_MODEL
     folder = Path(args.dir)
     try:
-        kind = _read(folder / "kind.txt")
-        if kind == "receipt":
-            # Imported here: receipt_extract imports this module (no cycle at load time).
-            from daolicious_ingest.receipt_extract import extract_receipt  # noqa: PLC0415
+        # Imported here: the readers import this module (no cycle at load time).
+        from daolicious_ingest.draft_kinds import read_kind  # noqa: PLC0415
 
-            extract_receipt(folder, client=default_client(), model=model)
-        elif kind == "label":
-            from daolicious_ingest.label_extract import extract_label  # noqa: PLC0415 -- as above
-
-            extract_label(folder, client=default_client(), model=model)
-        elif kind == "plate":
-            from daolicious_ingest.plate_photo import match_plate  # noqa: PLC0415 -- as above
-
-            match_plate(folder, client=default_client(), model=model)
-        elif kind == "design":
-            from daolicious_ingest.menu_design import design_menu  # noqa: PLC0415 -- as above
-
-            design_menu(folder, client=default_client())
-        elif kind == "list":
-            from daolicious_ingest.shopping_list_extract import (  # noqa: PLC0415 -- as above
-                extract_list,
-            )
-
-            extract_list(folder, client=default_client(), model=model)
-        elif kind == "scan":
-            from daolicious_ingest.recognise import recognise  # noqa: PLC0415 -- as above
-
-            recognise(folder, client=default_client())
-        else:
-            extract(folder, client=default_client(), model=model)
+        client = default_client()
+        if not read_kind(_read(folder / "kind.txt"), folder, client, model):
+            extract(folder, client=client, model=model)
     except DraftError as exc:
         _log.error("%s", exc)
         print(f"Error-Code: {exc.code}", flush=True)
