@@ -21,7 +21,7 @@ grep -Eq '^\s*count\s*=' fly.toml && err "fly.toml: 'count' not allowed"
 grep -q -- '--ha=false' .github/workflows/deploy.yml || err "deploy.yml: --ha=false missing"
 grep -Eq 'fly(ctl)? +scale' .github/workflows/*.yml && err "Workflows: 'fly scale' not allowed"
 
-bad=$(git ls-files -z | tr '\0' '\n' | grep -Ei '\.(db|sqlite|sqlite3|pdf)$|^data/recipe-images/' || true)
+bad=$(git ls-files -z | tr '\0' '\n' | grep -Ei '\.(db|sqlite|sqlite3|pdf)$|^data/recipe-images/|^data/market-logos/.*\.(svg|png)$' || true)
 [ -z "$bad" ] || err "Private data in the repo: $bad"
 
 # 2b. The SIGHI list is not openly licensed (ADR 0016): the full list lives in the

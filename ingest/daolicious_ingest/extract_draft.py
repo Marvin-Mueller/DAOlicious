@@ -27,9 +27,11 @@ measuring convention the person picked (``draft_units``). A folder with ``kind.t
 ``receipt.json``; ``kind.txt`` = ``label`` is a product label photo (``label_extract``,
 ADR 0032) and writes ``label.json``; ``kind.txt`` = ``design`` is the description of a menu design
 (``menu_design``) and writes ``design.json``; ``kind.txt`` = ``plate`` is a photo of a meal
-(``plate_photo``); ``kind.txt`` = ``scan`` is a photo of anything (``recognise``, ADR 0095) and
-writes ``scan.json``. On success ``draft.json`` is written next to the
-inputs and ``Draft: ok`` printed; on failure ``Error-Code: <code>`` and exit code 1.
+(``plate_photo``); ``kind.txt`` = ``list`` is a shopping list
+(``shopping_list_extract``) and writes ``list.json``; ``kind.txt`` = ``scan`` is a photo of
+anything (``recognise``, ADR 0095) and writes ``scan.json``. On success ``draft.json`` is
+written next to the inputs and ``Draft: ok`` printed; on failure ``Error-Code: <code>`` and
+exit code 1.
 """
 
 from __future__ import annotations
@@ -364,7 +366,7 @@ def _bring_back(draft_dir: Path, client: Any, model: str) -> dict[str, Any]:  # 
 
 def _write(draft_dir: Path, draft: dict[str, Any]) -> None:
     text = json.dumps(draft, ensure_ascii=False, indent=2)
-    (draft_dir / "draft.json").write_text(text, encoding="utf-8")
+    draft_units.write_whole(draft_dir / "draft.json", text)
 
 
 def _read(path: Path) -> str:
@@ -414,6 +416,12 @@ def main(argv: list[str] | None = None) -> int:
             from daolicious_ingest.menu_design import design_menu  # noqa: PLC0415 -- as above
 
             design_menu(folder, client=default_client())
+        elif kind == "list":
+            from daolicious_ingest.shopping_list_extract import (  # noqa: PLC0415 -- as above
+                extract_list,
+            )
+
+            extract_list(folder, client=default_client(), model=model)
         elif kind == "scan":
             from daolicious_ingest.recognise import recognise  # noqa: PLC0415 -- as above
 
