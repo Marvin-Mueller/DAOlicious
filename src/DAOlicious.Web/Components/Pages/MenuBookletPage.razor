@@ -331,7 +331,7 @@ else
         _made = made ?? (JobRaw is not null && job is null && chosen?.Name is not null && chosen.Key != BeforeRaw ? chosen : null);
         _designing = made is null && job is { IsFinished: false };
         _designFailed = JobRaw is not null && !_designing && _made is null;
-        // Until the design is there, and when it never comes, the look stays the one there was.
-        _designKey = (chosen ?? (JobRaw is null ? null : MenuDesign.Find(BeforeRaw, _own)))?.Key;
+        // Until the design is there, and when it never comes, the look stays the one there was. Without a key the suggested look was picked meanwhile.
+        _designKey = (chosen ?? (JobRaw is not null && MenuDesign.IsKey(DesignRaw) ? MenuDesign.Find(BeforeRaw, _own) : null))?.Key;
     }
 }

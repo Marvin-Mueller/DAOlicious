@@ -230,13 +230,12 @@ def _picked(answer: dict[str, Any], recipes: list[dict[str, Any]]) -> dict[str, 
     photos = {recipe["id"] for recipe in recipes if recipe.get("photo")}
     wanted = dict.fromkeys(ids[n] for n in answer.get("recipes") or [] if n in ids)
     cover = ids.get(answer.get("cover") or 0)
-    inside = [recipe["id"] for recipe in recipes if recipe.get("in")]
-    if cover and not wanted and inside and cover not in inside:
-        # Only the cover was named, by a dish that is left out so far: it joins the book.
-        wanted = dict.fromkeys(inside)
+    # Only the cover was named: its dish joins the book. The app adds it, because the recipes in
+    # the book may have changed since the sentence was sent.
+    joins = cover if not wanted else None
     if cover and wanted:
         wanted[cover] = None
-    return {"recipes": list(wanted), "cover": cover if cover in photos else None}
+    return {"recipes": list(wanted), "cover": cover if cover in photos else None, "joins": joins}
 
 
 def design_menu(

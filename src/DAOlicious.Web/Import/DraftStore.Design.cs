@@ -11,8 +11,10 @@ namespace DAOlicious.Web.Import;
 /// <param name="Recipes">The recipes it asks for; empty when it does not narrow them down.</param>
 /// <param name="Cover">The recipe on the cover; null without a wish.</param>
 /// <param name="Offered">The recipes there were to choose from.</param>
+/// <param name="Joins">A recipe that joins the ones in the book, whichever those are by now; null for none.</param>
 public sealed record BookWish(
-    string? Title, string? Dedication, bool Gift, IReadOnlyList<string> Recipes, string? Cover, IReadOnlyList<string> Offered);
+    string? Title, string? Dedication, bool Gift, IReadOnlyList<string> Recipes, string? Cover, IReadOnlyList<string> Offered,
+    string? Joins = null);
 
 /// <summary>A recipe a sentence can ask for.</summary>
 /// <param name="Id">The recipe.</param>
@@ -51,7 +53,8 @@ public sealed partial class DraftStore
         [property: JsonPropertyName("dedication")] string? Dedication = null,
         [property: JsonPropertyName("gift")] bool Gift = false,
         [property: JsonPropertyName("recipes")] IReadOnlyList<string>? Recipes = null,
-        [property: JsonPropertyName("cover")] string? Cover = null);
+        [property: JsonPropertyName("cover")] string? Cover = null,
+        [property: JsonPropertyName("joins")] string? Joins = null);
 
     private sealed record OfferedRecipes([property: JsonPropertyName("v")] int Version, [property: JsonPropertyName("recipes")] IReadOnlyList<OfferedRecipe> Recipes);
 
@@ -116,7 +119,7 @@ public sealed partial class DraftStore
         List<string> known = [.. offered.Recipes.Select(r => r.Id)];
         return new BookWish(
             found.Title, found.Dedication, found.Gift, [.. (found.Recipes ?? []).Where(known.Contains)],
-            known.Find(r => r == found.Cover), known);
+            known.Find(r => r == found.Cover), known, known.Find(r => r == found.Joins));
     }
 
     private T? ReadJson<T>(string id, string name)

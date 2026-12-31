@@ -175,6 +175,27 @@ public sealed partial class CookbookSentenceTests : IDisposable
         Assert.Equal(answered.Design, _books.Get().Design);
     }
 
+    /// <summary>Two taps in a row: the second form still says that the page showed what it goes back to.</summary>
+    [Theory]
+    [InlineData("purpose", "own", "gift")]
+    [InlineData("title", "Omas Buch", "")]
+    [InlineData("design", "summer", "")]
+    public async Task AChoiceTakenBackBeforeThePageAnswered_IsTheLastWord(string field, string first, string back)
+    {
+        _books.Change(b => b with { Gift = true });
+        var before = _books.Get();
+        var fields = Fields(WebUtility.HtmlDecode(await _client.GetStringAsync(new Uri("/cookbook", UriKind.Relative))), CookbookEndpoints.SavePath);
+        var at = fields.FindIndex(f => f.Key == field);
+        Assert.Equal(back, fields[at].Value);
+
+        fields[at] = KeyValuePair.Create(field, first);
+        using var changed = await _client.PostFormAsync("/cookbook", CookbookEndpoints.SavePath, fields);
+        Assert.NotEqual(before with { Cover = null }, _books.Get() with { Cover = null });
+        fields[at] = KeyValuePair.Create(field, back);
+        using var taken = await _client.PostFormAsync("/cookbook", CookbookEndpoints.SavePath, fields);
+        Assert.Equal(before with { Cover = null }, _books.Get() with { Cover = null });
+    }
+
     [Fact]
     public async Task WhileItIsAnswered_EveryWayOnThePage_KeepsTheJob()
     {
@@ -296,5 +317,7 @@ public sealed partial class CookbookSentenceTests : IDisposable
         Assert.Equal(book with { Design = made.Key, Made = made, Before = book }, changed);
         Assert.Equal("Für alle", book.Follow(new BookWish("Alt", null, false, [], null, []), made).Dedication);
         Assert.Null(book.Follow(new BookWish("Neu", null, false, [], null, []), made).Dedication);
+        // A dish named only for the cover joins what is in the book by now.
+        Assert.Equal(["c"], (book with { LeftOut = ["a", "c"] }).Follow(new BookWish(null, null, false, [], "a", ["a", "b", "c"], "a"), made).LeftOut);
     }
 }

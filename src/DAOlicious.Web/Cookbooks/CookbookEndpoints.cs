@@ -48,15 +48,26 @@ public static class CookbookEndpoints
     {
         _ = app.MapPost(SavePath, (IFormCollection form, CookbookStore books) =>
         {
-            books.Change(b => b with
+            books.Change(b =>
             {
-                Title = Changed(form, "title") ? Cookbook.Clean(form["title"], Cookbook.MaxTitle) : b.Title,
-                Dedication = Changed(form, "dedication") ? Cookbook.Clean(form["dedication"], Cookbook.MaxDedication) : b.Dedication,
-                Design = Changed(form, "design") ? Look(form) : b.Design,
-                Gift = Changed(form, "purpose") ? form["purpose"] == Gift : b.Gift,
-                // The choice of a cover photo only shows where the look has room for one.
-                Cover = form.ContainsKey("cover") && Changed(form, "cover") ? Cookbook.Clean(form["cover"], int.MaxValue) : b.Cover,
-                Before = StillBefore(form, b),
+                // Only after a sentence that was answered meanwhile it matters which fields a person changed. Otherwise the
+                // form's last word counts, also when it is what the page showed: a choice taken back at once.
+                var answered = Answered(form, b);
+                bool Changed(string field)
+                {
+                    return !answered || !form.TryGetValue(ShownPrefix + field, out var shown) || shown.ToString() != form[field].ToString();
+                }
+
+                return b with
+                {
+                    Title = Changed("title") ? Cookbook.Clean(form["title"], Cookbook.MaxTitle) : b.Title,
+                    Dedication = Changed("dedication") ? Cookbook.Clean(form["dedication"], Cookbook.MaxDedication) : b.Dedication,
+                    Design = Changed("design") ? Look(form) : b.Design,
+                    Gift = Changed("purpose") ? form["purpose"] == Gift : b.Gift,
+                    // The choice of a cover photo only shows where the look has room for one.
+                    Cover = form.ContainsKey("cover") && Changed("cover") ? Cookbook.Clean(form["cover"], int.MaxValue) : b.Cover,
+                    Before = StillBefore(form, b),
+                };
             });
             return Results.LocalRedirect(CookbookPage.Href(form[MenuDesignEndpoints.JobParam]));
         });
@@ -125,10 +136,6 @@ public static class CookbookEndpoints
     }
 
     private static string? Look(IFormCollection form) => MenuDesign.IsKey(form["design"]) ? form["design"].ToString() : null;
-
-    /// <summary>Whether a person changed the field; a form that does not say what it showed counts as changed.</summary>
-    private static bool Changed(IFormCollection form, string field) =>
-        !form.TryGetValue(ShownPrefix + field, out var shown) || shown.ToString() != form[field].ToString();
 
     /// <summary>Whether a sentence was answered after the page with this form was built.</summary>
     private static bool Answered(IFormCollection form, Cookbook book) =>

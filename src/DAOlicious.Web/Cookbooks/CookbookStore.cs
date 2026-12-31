@@ -60,11 +60,13 @@ public sealed record Cookbook(
             Design = design.Key,
             Made = design,
             Gift = Gift || wish.Gift,
-            LeftOut = wish.Recipes.Count == 0 ? LeftOut : [.. wish.Offered.Except(wish.Recipes, StringComparer.Ordinal)],
+            LeftOut = wish.Recipes.Count == 0 ? LeftOutWithout(wish.Joins) : [.. wish.Offered.Except(wish.Recipes, StringComparer.Ordinal)],
             Cover = wish.Cover ?? Cover,
             Before = this with { Before = null },
         };
     }
+
+    private IReadOnlyList<string>? LeftOutWithout(string? joins) => LeftOut?.Contains(joins) == true ? [.. LeftOut.Where(id => id != joins)] : LeftOut;
 
     /// <summary>Trimmed and cut to <paramref name="max"/>; null when nothing is left.</summary>
     public static string? Clean(string? text, int max)

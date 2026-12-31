@@ -48,7 +48,8 @@ gift, which favourites go in and whose photo is on the cover ([menu-booklet.md](
 4. **One tap goes back** to the book before the sentence (`Cookbook.Before`), until something is changed by hand,
    also after the day's last sentence. A field that was being changed while the sentence was answered saves only
    itself: the forms carry what they showed (`CookbookEndpoints.ShownPrefix`), so the rest of the answer and the
-   way back stay.
+   way back stay. Without an answer in between the whole form counts, so a choice taken back at once is the last word.
+   A dish named only for the cover joins the recipes that are in the book by then (`BookWish.Joins`).
 5. **Type only needs a photo.** When the look a sentence made has no drawing and the cover has no photo it may
    print, as in a gift of recipes from the web, the drawing that suits the title stands in
    (`Cookbook.MadeDesign`). It is not stored: "For us", or a photo of one's own, brings the photo back.

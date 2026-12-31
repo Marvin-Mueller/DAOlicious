@@ -68,14 +68,15 @@ else
         <AntiforgeryToken />
         @if (_designing)
         {
-            <input type="hidden" name="@MenuDesignEndpoints.JobParam" value="@JobRaw" />
+            <input type="hidden" name="@MenuDesignEndpoints.JobParam" data-state value="@JobRaw" />
         }
-        @* What the fields show: a sentence may be answered while one of them is being changed. *@
-        <input type="hidden" name="@CookbookEndpoints.MadeField" value="@_book.Made?.Key" />
-        <input type="hidden" name="@(CookbookEndpoints.ShownPrefix)title" value="@_book.Title" />
-        <input type="hidden" name="@(CookbookEndpoints.ShownPrefix)dedication" value="@_book.Dedication" />
-        <input type="hidden" name="@(CookbookEndpoints.ShownPrefix)design" value="@(_design == _suggested ? "" : _design.Key)" />
-        <input type="hidden" name="@(CookbookEndpoints.ShownPrefix)purpose" value="@(_book.Gift ? CookbookEndpoints.Gift : "own")" />
+        @* What the fields show: a sentence may be answered while one of them is being changed.
+           data-state: they change with the book and do not say which form this is (js/app.js, fieldSubject). *@
+        <input type="hidden" name="@CookbookEndpoints.MadeField" data-state value="@_book.Made?.Key" />
+        <input type="hidden" name="@(CookbookEndpoints.ShownPrefix)title" data-state value="@_book.Title" />
+        <input type="hidden" name="@(CookbookEndpoints.ShownPrefix)dedication" data-state value="@_book.Dedication" />
+        <input type="hidden" name="@(CookbookEndpoints.ShownPrefix)design" data-state value="@(_design == _suggested ? "" : _design.Key)" />
+        <input type="hidden" name="@(CookbookEndpoints.ShownPrefix)purpose" data-state value="@(_book.Gift ? CookbookEndpoints.Gift : "own")" />
         <MenuDesignPicker Name="design" Chosen="_design" Suggested="_suggested" Own="_own">
             <Preview Context="design">
                 <CookbookCover Preview="true" Title="@_title" Dedication="@_book.Dedication" Photo="@_print.Cover?.Sheet.Image" Art="@design.Art" />
@@ -111,7 +112,7 @@ else
                 {
                     <div class="field menu-options__name">
                         <label for="cookbook-cover" class="field__label">@T["Cookbook.Cover"]</label>
-                        <input type="hidden" name="@(CookbookEndpoints.ShownPrefix)cover" value="@CoverValue(covers.Find(r => r == _print.Cover) ?? covers[0])" />
+                        <input type="hidden" name="@(CookbookEndpoints.ShownPrefix)cover" data-state value="@CoverValue(covers.Find(r => r == _print.Cover) ?? covers[0])" />
                         <select id="cookbook-cover" name="cover" class="input">
                             @foreach (var recipe in covers)
                             {

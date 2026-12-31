@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test';
 import { test, expect, expectNoHorizontalScroll, afterInstant, afterPost } from './fixtures';
+import { openHeld } from './held-refresh';
 
 // The cover of the printed cookbook (docs/features/printed-cookbook.md): a gift leaves out the photo of
 // a recipe from a printed book, but the cover chosen "For us" has to come back with it.
@@ -99,4 +100,40 @@ test('A sentence and an example design the book, and one tap takes each back', {
   await page.goto('/recipe/yellow-kartoffelstock');
   await afterInstant(page, () => page.locator(heart).click());
   await expect(page.locator(heart)).toHaveAttribute('aria-pressed', 'false');
+});
+
+test.describe('A change elsewhere', () => {
+  // The page's own request is held back here, so no service worker may answer it.
+  test.use({ serviceWorkers: 'block' });
+
+  test('lands while the dedication is typed: the text stays', async ({ page }) => {
+    await page.goto('/recipe/yellow-kartoffelstock');
+    await afterInstant(page, () => page.locator(heart).click());
+    await expect(page.locator(heart)).toHaveAttribute('aria-pressed', 'true');
+
+    const held = await openHeld(page, '/cookbook');
+    await page.locator('.menu-sheets--first').click();
+    const elsewhere = await page.context().newPage();
+    const choose = async (purpose: string) => {
+      await elsewhere.goto('/cookbook');
+      await elsewhere.locator('.menu-sheets--first').click();
+      await afterPost(elsewhere, () => elsewhere.getByText(purpose, { exact: true }).click());
+    };
+    await choose('Zum Verschenken');
+    await held.refresh();
+    await held.onItsWay();
+    const dedication = page.locator('#cookbook-dedication');
+    await dedication.pressSequentially('In Liebe');
+    await held.land();
+
+    await expect(page.getByRole('radio', { name: 'Zum Verschenken' })).toBeChecked();
+    await expect(dedication).toHaveValue('In Liebe');
+
+    // Tidy up.
+    await page.close();
+    await choose('Für uns');
+    await elsewhere.goto('/recipe/yellow-kartoffelstock');
+    await afterInstant(elsewhere, () => elsewhere.locator(heart).click());
+    await expect(elsewhere.locator(heart)).toHaveAttribute('aria-pressed', 'false');
+  });
 });

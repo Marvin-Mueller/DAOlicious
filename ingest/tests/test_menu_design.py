@@ -132,6 +132,7 @@ def test_book_gets_its_words_and_the_recipes_asked_for(tmp_path: Path) -> None:
         "gift": True,
         "recipes": ["r2", "r3"],
         "cover": "r3",
+        "joins": None,
     }
 
 
@@ -174,18 +175,20 @@ def test_a_change_knows_how_it_looks_and_what_is_in_the_book(tmp_path: Path) -> 
 
 
 @pytest.mark.parametrize(
-    ("inside", "cover", "expected"),
-    [([1, 2], 3, ["r1", "r2", "r3"]), ([1, 3], 3, []), ([1, 2], 0, []), ([], 3, [])],
+    ("picked", "cover", "expected"),
+    [
+        ([], 3, ([], "r3", "r3")),
+        ([], 1, ([], None, "r1")),
+        ([], 0, ([], None, None)),
+        ([2], 3, (["r2", "r3"], "r3", None)),
+    ],
 )
 def test_a_dish_named_only_for_the_cover_joins_the_book(
-    tmp_path: Path, inside: list[int], cover: int, expected: list[str]
+    tmp_path: Path,
+    picked: list[int],
+    cover: int,
+    expected: tuple[list[str], str | None, str | None],
 ) -> None:
-    folder = _book(tmp_path, "Gazpacho", "Beerenkuchen", "Lasagne")
-    recipes = json.loads((folder / "recipes.json").read_text(encoding="utf-8"))
-    for number in inside:
-        recipes["recipes"][number - 1]["in"] = True
-    (folder / "recipes.json").write_text(json.dumps(recipes), encoding="utf-8")
-    client = FakeClient(BOOK, {"recipes": [], "cover": cover})
-    design = design_menu(folder, client=client)
-    assert design["recipes"] == expected
-    assert design["cover"] == (f"r{cover}" if cover else None)
+    client = FakeClient(BOOK, {"recipes": picked, "cover": cover})
+    design = design_menu(_book(tmp_path, "Fondue", "Gazpacho", "Lasagne"), client=client)
+    assert (design["recipes"], design["cover"], design["joins"]) == expected

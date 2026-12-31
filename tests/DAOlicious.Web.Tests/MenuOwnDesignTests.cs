@@ -257,8 +257,16 @@ public sealed partial class MealPlanEndpointsTests
         Assert.Contains("name=\"design\" value=\"summer\"", waiting, StringComparison.Ordinal);
         Assert.Contains("name=\"before\" value=\"summer\"", waiting, StringComparison.Ordinal);
 
-        // The save sheet leads back to the same wait, with the look to go back to.
         var job = DesigningPattern().Match(waiting).Groups[1].Value;
+
+        // The suggested look is a choice too: its tile sends no key.
+        var plain = Sheets(WebUtility.HtmlDecode(await client.GetStringAsync(new Uri($"/week/menu{Days(0, 0)}", UriKind.Relative))));
+        var suggested = WebUtility.HtmlDecode(await client.GetStringAsync(
+            new Uri($"/week/menu{Days(0, 0)}&design=&{MenuDesignEndpoints.JobParam}={job}&{MenuDesignEndpoints.BeforeParam}=summer", UriKind.Relative)));
+        Assert.NotEqual(LookPattern().Match(summer).Value, LookPattern().Match(plain).Value);
+        Assert.Equal(LookPattern().Match(plain).Value, LookPattern().Match(Sheets(suggested)).Value);
+
+        // The save sheet leads back to the same wait, with the look to go back to.
         using var saved = await DescribeAsync(client, SavedMenuEndpoints.SavePath, new() { ["name"] = "Fest", ["design"] = "summer", [MenuDesignEndpoints.JobParam] = job, [MenuDesignEndpoints.BeforeParam] = "summer" });
         Assert.Contains("&before=summer", saved.Headers.Location!.ToString(), StringComparison.Ordinal);
 
