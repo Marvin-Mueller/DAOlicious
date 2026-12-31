@@ -45,6 +45,8 @@ nobody has to watch for one.
    product is learned from ([learned-market.md](learned-market.md)), and what it noted as bought on its
    day ([restock.md](restock.md) point 7). Taking back a line the app put on the list by itself
    counts like removing it by hand: it waits a whole gap, and after two in a row the app stops.
+   What it had learned is taken back quietly (`IHistoryRows.IsQuiet`): whatever became of it since, it
+   neither blocks an undo nor is it named as kept.
 10. **A cooking** knows more than its rows: `CookFinish.Undo` also takes back the answers and
     counts in what later dishes used ([after-cooking.md](after-cooking.md)). The history calls it, and
     the message on the recipe page strikes the history's row through. Putting a cooking back uses the

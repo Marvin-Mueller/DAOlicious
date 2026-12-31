@@ -79,7 +79,10 @@ public sealed class BoughtProductStore(HouseholdFolder household, ShoppingProduc
 
     /// <summary>The rows for the history: a receipt taken back is no purchase to learn from.</summary>
     internal History.IHistoryRows HistoryRows => new History.HistoryRows<BoughtProduct>(
-        "bought", _gate, Load, b => b.Item + "\t" + (b.Market ?? "").Trim().ToUpperInvariant(), rows => Save([.. rows]));
+        "bought", _gate, Load, b => b.Item + "\t" + (b.Market ?? "").Trim().ToUpperInvariant(), rows => Save([.. rows]))
+    {
+        IsQuiet = true,
+    };
 
     private static bool Is(BoughtProduct bought, string item, string? market) =>
         bought.Item == item && ShoppingPriceStore.SameMarket(bought.Market, market);

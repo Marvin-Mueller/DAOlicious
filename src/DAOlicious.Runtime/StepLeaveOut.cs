@@ -36,6 +36,9 @@ public static partial class StepLeaveOut
     /// <summary>Words that join the last item of an enumeration.</summary>
     private static readonly string[] Joins = [" und ", " oder ", " sowie ", " and ", " or ", " y ", " e ", " o "];
 
+    /// <summary>What can stand between two items that share an adjective.</summary>
+    private static readonly string[] Separators = [", ", " & ", "/", .. Joins];
+
     /// <summary>
     /// Salt counts as kept even when no line lists it (de, en, es): steps ask for it anyway, and
     /// "mit Salz und Pfeffer abschmecken" is where pepper is mostly left out.
@@ -48,6 +51,12 @@ public static partial class StepLeaveOut
     /// </summary>
     private static readonly HashSet<string> Verbs = new(
         ["salzen", "salze", "pfeffern", "zuckern", "buttern", "fetten", "mehlen", "würzen"], StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>What ties the next word to a mention without a join.</summary>
+    private static readonly string[] BoundTo = [" & ", "/"];
+
+    /// <summary>What is done to a food before it is salted.</summary>
+    private static readonly string[] Preparing = ["waschen", "putzen", "rüsten", "schälen", "schneiden", "würfeln", "halbieren", "vierteln"];
 
     /// <summary>What separates two instructions within a sentence.</summary>
     private static readonly char[] ClauseEnds = [',', ';', ':', '&', '/', '(', ')'];
@@ -93,7 +102,7 @@ public static partial class StepLeaveOut
                 continue;
             }
 
-            var cleaned = CleanSentence(sentence, leftOut, names);
+            var cleaned = CleanSentence(sentence, leftOut, keptOnly, [.. names, .. SaltCompound().Matches(sentence).Select(m => m.Value)]);
             if (cleaned.Length > 0)
             {
                 _ = result.Append(result.Length > 0 ? " " : "").Append(cleaned);
@@ -112,7 +121,8 @@ public static partial class StepLeaveOut
     private static bool OnlyLeftOut(string sentence, IReadOnlyList<string> leftOut, IReadOnlyList<string> keptOnly)
     {
         var mentions = Mentions(sentence, leftOut);
-        if (mentions.Count == 0 || Foods(sentence, keptOnly).Count > 0 || sentence.Any(char.IsDigit))
+        if (mentions.Count == 0 || Foods(sentence, keptOnly).Count > 0 || sentence.Any(char.IsDigit)
+            || mentions.Any(m => GoesOnAsWord(sentence[(m.Start + m.Length)..])))
         {
             return false;
         }
@@ -137,7 +147,7 @@ public static partial class StepLeaveOut
 
         var words = rest.ToString()
             .Split([' ', ',', '.', '!', '?', ';', ':'], StringSplitOptions.RemoveEmptyEntries)
-            .Where(w => !Determiners.Contains(w) && !Prepositions.Contains(w) && !Joins.Any(j => j.Trim().Equals(w, StringComparison.OrdinalIgnoreCase)));
+            .Where(w => !IsDeterminer(w) && !Prepositions.Contains(w) && !Joins.Any(j => j.Trim().Equals(w, StringComparison.OrdinalIgnoreCase)));
         return words.Count() <= 3;
     }
 
@@ -160,22 +170,47 @@ public static partial class StepLeaveOut
         }
 
         var gone = Mentions(sentence, leftOut);
-        return SaltCompound().Matches(sentence).Any(m => !gone.Any(g => g.Start == m.Index) && !ServesLeftOut(sentence, m.Index, leftOut))
+        return SaltCompound().Matches(sentence).Any(m => !gone.Any(g => g.Start <= m.Index && m.Index < g.Start + g.Length) && !ServesLeftOut(sentence, m.Index, leftOut))
             || SaltVerb().Matches(sentence).Any(m => !SaltsLeftOut(sentence, m.Index, leftOut));
     }
 
-    /// <summary>True when the clause of the verb at <paramref name="verb"/> names a left-out food, the one to salt.</summary>
+    /// <summary>
+    /// True when the verb at <paramref name="verb"/> salts a left-out food: one its clause names ("Die
+    /// Auberginen salzen."), or one the clause before only prepares ("Die Auberginen waschen, salzen.").
+    /// </summary>
     private static bool SaltsLeftOut(string sentence, int verb, IReadOnlyList<string> leftOut)
     {
-        var start = sentence.LastIndexOfAny(ClauseEnds, verb) + 1;
-        var end = sentence.IndexOfAny(ClauseEnds, verb);
-        return Foods(sentence[start..(end < 0 ? sentence.Length : end)], leftOut).Count > 0;
+        // A describing word in brackets is no clause of its own: "Die Auberginen (geschält) salzen." Any
+        // other aside may name something that is salted too: "Die Auberginen (auch das Wasser) salzen."
+        var text = Aside().Replace(sentence, m => m.Index < verb && verb < m.Index + m.Length ? m.Value : new string(' ', m.Length));
+        var start = text.LastIndexOfAny(ClauseEnds, verb) + 1;
+        var end = text.IndexOfAny(ClauseEnds, verb);
+        var clause = text[start..(end < 0 ? text.Length : end)];
+        if (Foods(clause, leftOut).Count > 0)
+        {
+            return true;
+        }
+
+        if (start < 2)
+        {
+            return false;
+        }
+
+        var earlier = text[(text.LastIndexOfAny(ClauseEnds, start - 2) + 1)..(start - 1)].TrimEnd();
+        return !clause.Trim(' ', '.', '!').Contains(' ', StringComparison.Ordinal)
+            && Preparing.Any(p => earlier.EndsWith(" " + p, StringComparison.OrdinalIgnoreCase))
+            && Foods(earlier, leftOut).Count > 0;
     }
 
     /// <summary>True when the salt at <paramref name="salt"/> follows a left-out food with a preposition in between, in the same clause.</summary>
     private static bool ServesLeftOut(string sentence, int salt, IReadOnlyList<string> leftOut)
     {
         var before = sentence[..WithDeterminer(sentence, salt)];
+        if (LastWord(before) is { } adjective && adjective.TrimEnd().EndsWith("em", StringComparison.OrdinalIgnoreCase))
+        {
+            before = before[..^adjective.Length]; // "mit grobem Salz"
+        }
+
         if (LastWord(before) is not { } word || !Prepositions.Contains(word.Trim()))
         {
             return false;
@@ -186,16 +221,24 @@ public static partial class StepLeaveOut
             && !clause[(found[^1].Start + found[^1].Length)..].Any(char.IsPunctuation);
     }
 
-    private static string CleanSentence(string sentence, IReadOnlyList<string> leftOut, IReadOnlyList<string> names)
+    private static string CleanSentence(string sentence, IReadOnlyList<string> leftOut, IReadOnlyList<string> keptOnly, IReadOnlyList<string> names)
     {
         var text = sentence;
         var limit = text.Length;
         while (Foods(text[..limit], leftOut) is { Count: > 0 } found)
         {
             var (at, length) = found[^1];
-            var (start, end) = (WithDeterminer(text, at), at + length);
+            var end = at + length;
+            limit = at;
+            if (WithAdjectives(text, at) is not { } described)
+            {
+                continue;
+            }
+
+            var start = WithDeterminer(text, described);
             limit = start;
-            if (Removal(text, start, end, names) is { } cut)
+            if ((described == at || AdjectivesCanGo(text, start, described, at, end, keptOnly, names))
+                && Removal(text, start, end, names) is { } cut)
             {
                 text = text.Remove(cut.Start, cut.Length).Insert(cut.Start, cut.Insert);
                 limit = Math.Min(cut.Start + cut.Insert.Length, text.Length);
@@ -210,6 +253,11 @@ public static partial class StepLeaveOut
     {
         var before = text[..start];
         var after = text[end..];
+        if (IsShareOf(text, start, end, names) || TellsMore(after))
+        {
+            return null;
+        }
+
         if (after.StartsWith(", ", StringComparison.Ordinal) && NameStartsAt(text, end + 2, names))
         {
             // "X, B und C" / "A, X, B": the next item takes its place.
@@ -247,9 +295,9 @@ public static partial class StepLeaveOut
             return (start, end + next.Length - start, "");
         }
 
-        if (after.StartsWith(" (", StringComparison.Ordinal) || Joins.Any(j => after.StartsWith(j, StringComparison.Ordinal)))
+        if (BoundTo.Any(b => after.StartsWith(b, StringComparison.Ordinal)) || Joins.Any(j => after.StartsWith(j, StringComparison.Ordinal)))
         {
-            // "Mit X (und Salz)", "con X y con sal": what follows hangs on the mention.
+            // "Mit X & Salz", "con X y con sal": what follows hangs on the mention.
             return null;
         }
 
@@ -292,7 +340,7 @@ public static partial class StepLeaveOut
     private static bool NameStartsAt(string text, int pos, IReadOnlyList<string> names)
     {
         var space = text.AsSpan(pos).IndexOf(' ') is var i and >= 0 ? pos + i : -1;
-        if (space > pos && Determiners.Contains(text[pos..space]))
+        if (space > pos && IsDeterminer(text[pos..space]))
         {
             pos = space + 1;
         }
@@ -306,7 +354,9 @@ public static partial class StepLeaveOut
         Foods(text[..pos], names) is { Count: > 0 } found && found[^1].Start + found[^1].Length == pos;
 
     private static int WithDeterminer(string text, int start) =>
-        LastWord(text[..start]) is { } word && Determiners.Contains(word.Trim()) ? start - word.Length : start;
+        LastWord(text[..start]) is { } word && IsDeterminer(word.Trim()) && !(IsSpoon(word.Trim()) && EndsWithNumber(text[..(start - word.Length)]))
+            ? start - word.Length
+            : start;
 
     /// <summary>Spaces and commas left behind by a cut; a sentence that began with a capital keeps one.</summary>
     private static string Tidy(string text, string original)
@@ -348,8 +398,13 @@ public static partial class StepLeaveOut
         return found;
     }
 
-    [GeneratedRegex(@"(?<=\p{L}{3}[.!?;])\s+(?=\p{Lu})")]
+    /// <summary>Not behind an abbreviated amount: "2 Msp. Pfeffer", "1 gestr. EL Salz".</summary>
+    [GeneratedRegex(@"(?<=\p{L}{3}[.!?;])(?<!\b(?:Msp|Pck|Pkg|Pckg|Stk|gestr|geh|gehäuft)\.)\s+(?=\p{Lu})", RegexOptions.CultureInvariant)]
     private static partial Regex SentenceEnd();
+
+    /// <summary>"(geschält)", not "(Wasser)" or "(auch das Wasser)".</summary>
+    [GeneratedRegex(@"\(\p{Ll}+\)")]
+    private static partial Regex Aside();
 
     /// <summary>"Meersalz", "Kräutersalz".</summary>
     [GeneratedRegex(@"\b\p{L}+salz\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]

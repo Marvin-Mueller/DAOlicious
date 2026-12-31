@@ -302,7 +302,7 @@ public sealed partial class DraftStore(string root, TimeProvider time)
 
     private static TimeSpan LifetimeOf(string? kind) => kind switch
     {
-        ScanMark => ScanLifetime,
+        ScanMark or StockMark => ScanLifetime,
         PersonKind => PersonLifetime,
         _ => Lifetime,
     };
