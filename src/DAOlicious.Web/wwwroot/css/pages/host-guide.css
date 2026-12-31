@@ -63,6 +63,9 @@
 /* The answer matters now, the list stays to be corrected. */
 .host__field--checked { max-height: 9rem; }
 
+/* What a photo or page says arrives with the answer: its room is there from the start. */
+.host__field--read { height: 9rem; }
+
 /* Room for the answer while the list is being checked, so the rows below stay where they are. */
 .host__result { min-height: 12rem; }
 

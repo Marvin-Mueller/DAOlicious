@@ -103,9 +103,10 @@ internal static class HostCheckEndpoints
                 return Problem(HostGuideEndpoints.UsedUp);
             }
         }
-        else if (!household.HostGuides.TakeReading(link.Id) || !household.Drafts.CountHostReading())
+        // A used-up link must not use up the household's day, nor the day the link.
+        else if (link.Readings >= HostGuideStore.MaxReadings || !household.Drafts.CountHostReading() || !household.HostGuides.TakeReading(link.Id))
         {
-            return Problem(plan.Kind == HostPlanKind.Whole ? HostGuideEndpoints.TooLong : HostGuideEndpoints.NoReading);
+            return Problem(HostGuideEndpoints.ReadingUsedUp);
         }
 
         var draft = await CreateAsync(plan, uploads, household.Drafts, ctx.RequestAborted).ConfigureAwait(false);

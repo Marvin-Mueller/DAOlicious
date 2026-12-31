@@ -14,7 +14,8 @@ namespace DAOlicious.Web.EatingOut;
 /// <param name="To">What to take instead, with its amount ("200 ml Laktosefreier Rahm"); null when there is no other product.</param>
 /// <param name="CheckLabel">The food stays, but the product must be checked. Without it and without <paramref name="To"/> the line is left out.</param>
 /// <param name="Product">What to look for when buying; null = no hint.</param>
-public sealed record HostChange(string From, string? To, bool CheckLabel, string? Product);
+/// <param name="IsUnsure">The line was hard to read, so the change may not be all.</param>
+public sealed record HostChange(string From, string? To, bool CheckLabel, string? Product, bool IsUnsure = false);
 
 /// <summary>A dish the host can cook, by link to its source (never its text or photo).</summary>
 public sealed record HostDish(string Title, int? Minutes, Uri Source, IReadOnlyList<HostChange> Changes)

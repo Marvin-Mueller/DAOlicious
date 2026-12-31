@@ -46,6 +46,9 @@ public static class HostGuideEndpoints
     /// <summary>Value of <see cref="ProblemParam"/>: photos and links are not read (any more).</summary>
     public const string NoReading = "read";
 
+    /// <summary><see cref="ProblemParam"/>: no more photos, links or whole recipes for now; lists still work.</summary>
+    public const string ReadingUsedUp = "reads";
+
     /// <summary>Value of <see cref="ProblemParam"/>: the address cannot be opened.</summary>
     public const string BadLink = "link";
 

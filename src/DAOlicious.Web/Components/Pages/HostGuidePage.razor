@@ -217,6 +217,7 @@ else
     private IReadOnlyList<string> _notes = [];
     private HostRecipe? _recipe;
     private string? _typed;
+    private bool _isRead;
     private bool _waiting;
     private string? _problem;
 
@@ -257,7 +258,7 @@ else
 
     private void Answer(IServiceProvider services, HouseholdStores household, IReadOnlyList<PersonProfile> people)
     {
-        (_answers, _notes, _recipe, _typed, _waiting, _problem) = ([], [], null, null, false, null);
+        (_answers, _notes, _recipe, _typed, _isRead, _waiting, _problem) = ([], [], null, null, false, false, null);
         if (Problem is null && List is null && Name is null)
         {
             return;
@@ -271,10 +272,11 @@ else
             {
                 HostGuideEndpoints.UsedUp => T["Host.Check.UsedUp"],
                 HostGuideEndpoints.NoReading => T["Host.Check.NoReading"],
+                HostGuideEndpoints.ReadingUsedUp => T["Host.Check.ReadingUsedUp"],
                 HostGuideEndpoints.BadLink => T["Import.Error.BadLink"],
                 "large" => T["Draft.Error.TooLarge"],
                 "type" => T["Draft.Error.FileType"],
-                _ => T["Host.Check.TooLong"],
+                _ => T["Host.Check.TooLong", HostCheck.MaxLines],
             };
         }
         else if (List is not null)
@@ -282,6 +284,7 @@ else
             var job = HostCheckEndpoints.HostListJob(Jobs, List, household);
             _waiting = job is { IsFinished: false };
             _typed = household.Drafts.HostTextOf(job?.DraftId);
+            _isRead = household.Drafts.IsHostReading(job?.DraftId);
             if (!_waiting && household.Drafts.HostListOf(job?.DraftId) is { } list)
             {
                 _answers = Name is null
@@ -314,7 +317,7 @@ else
         job?.Outcome?.Message is
         {
             Key: "Import.Error.Robots" or "Import.Error.NoRecipe" or "Import.Error.BadLink" or "Import.Error.Unreachable"
-                or "Draft.Error.NotRecipe" or "Draft.Error.NoCaption" or "Draft.Error.NoCaptionInstagram" or "Draft.Error.FileType"
+                or "Draft.Error.NotRecipe" or "Draft.Error.NoCaption" or "Draft.Error.NoCaptionInstagram" or "Draft.Error.FileType" or "Host.Check.TooLong"
         } reason
             ? T.Text(reason)
             : T["Host.Check.Failed"];
@@ -322,7 +325,7 @@ else
     /// <summary>The field; one character more than is read, so a longer text is refused instead of cut.</summary>
     private RenderFragment Words => @<form method="post" data-enhance action="@HostCheckEndpoints.CheckPath(Token)" class="host__check" data-scan-form>
         <AntiforgeryToken />
-        <textarea name="text" class="input host__field @(_answers.Count > 0 ? "host__field--checked" : null)" rows="1" maxlength="@(DraftEndpoints.MaxTextChars + 1)" required
+        <textarea name="text" class="input host__field @(_isRead ? "host__field--read" : _answers.Count > 0 ? "host__field--checked" : null)" rows="1" maxlength="@(DraftEndpoints.MaxTextChars + 1)" required
                   aria-labelledby="host-check" placeholder="@T["Host.Check.Placeholder"]">@(_typed ?? Name)</textarea>
         <div class="host__ways">
             <button type="submit" class="btn btn--primary">@T["Host.Check.Button"]</button>

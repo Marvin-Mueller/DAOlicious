@@ -71,12 +71,12 @@ then the answer names the word and asks the host to look for it.
 `?scan=1` shows `ScanEntry` with `CheckAt`: camera, paste, photo or file, and the field. It opens by a tap,
 because a page somebody was sent must not ask for the camera by itself. There is no preview to confirm
 as in the app: nothing is added, so the answer follows at once. What was read stands in the field and
-can be corrected. A line that was hard to read shows as "not checked", and the answer is never "Suits" then.
+can be corrected. A line that was hard to read shows as "not checked", beside its change if it has one, and the answer is never "Suits" then.
 
 **Limits on reading.** Photos, whole recipes and links can cost money (Claude reads and translates) and nobody
 is signed in. So they have a limit of their own: 20 per link and 40 a day for the household over all links
 (`HostGuideStore.MaxReadings`, `DraftStore.MaxHostReadingsPerDay`), apart from the household's own. When it
-is reached, foods and lists still work. Without a Claude key only links to recipe pages are read.
+is reached, the page says so, and foods and lists still work. A page with more than 60 ingredients is refused like a list. Without a Claude key only links to recipe pages are read.
 
 **Sharing.** After the answer to a recipe with a title and steps the host can tap "Share the recipe with them",
 once. Only then does the household get it: a web page is imported like any link; a photo or text

@@ -106,6 +106,17 @@ def _positions(ingredients: list[dict[str, Any]], headings: list[str]) -> list[i
     return found if len(found) < len(raws) else []
 
 
+def _unsure_lines(recipe: dict[str, Any], typed: list[str]) -> list[str]:
+    """What was hard to read, without the steps: only the ingredients are checked here.
+
+    An entry worded like neither stays: better one line too many than a misread food unnoticed.
+    """
+    unsure = [str(line).strip().rstrip(": ") for line in recipe.get("uncertain") or []]
+    foods = "\n".join(typed)
+    steps = "\n".join(str(step) for step in recipe.get("instructions") or [])
+    return [line for line in unsure if line and (line in foods or line not in steps)]
+
+
 def _translate(page: dict[str, Any]) -> dict[str, Any]:
     return to_german(page, default_translator(None))
 
@@ -163,7 +174,7 @@ def rate_list(
     if not typed:
         raise DraftError("not_recipe", "no lines")
     if len(typed) > MAX_LINES:
-        raise DraftError("too_large", f"{len(typed)} lines")
+        raise DraftError("too_long", f"{len(typed)} lines")
     try:
         rated = score(build_recipe_dict("host", "host-list", raw))
     except (ScoreBridgeError, ValueError, OSError) as exc:  # OSError: no dotnet, no CLI build
@@ -171,7 +182,7 @@ def rate_list(
     result = {
         "title": title,
         "headings": _positions(rated.get("ingredients") or [], headings),
-        "uncertain": (recipe or {}).get("uncertain") or [],
+        "uncertain": _unsure_lines(recipe or {}, typed),
         **{key: rated.get(key) for key in ("ingredients", "flags", "flags_version")},
     }
     if recipe is not None:

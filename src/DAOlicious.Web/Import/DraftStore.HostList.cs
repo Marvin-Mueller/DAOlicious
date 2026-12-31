@@ -29,6 +29,7 @@ public sealed partial class DraftStore
     private const string HostSharedMark = "shared";
     private const string ReadyMark = "ready";
     private static readonly string[] HostTextFiles = ["text.txt", "url.txt"];
+    private static readonly string[] HostReadingFiles = [HostRecipeFile, "url.txt", "whole"];
 
     /// <summary>Counts one more reading by a host; false when today's cap is reached. The household's own scans are counted apart.</summary>
     public bool CountHostReading() => CountToday(HostReadingLog, MaxHostReadingsPerDay);
@@ -138,6 +139,11 @@ public sealed partial class DraftStore
         IsValidId(id) && IsHostList(FolderOf(id!))
             ? HostTextFiles.Select(name => Path.Combine(FolderOf(id!), name)).Where(File.Exists).Select(File.ReadAllText).FirstOrDefault()
             : null;
+
+    /// <summary>Whether it is or was read from a photo, link or whole recipe, so its text comes only with the answer.</summary>
+    public bool IsHostReading(string? id) =>
+        IsValidId(id) && FolderOf(id!) is var folder && IsHostList(folder)
+        && (Directory.Exists(Path.Combine(folder, "input")) || HostReadingFiles.Any(name => File.Exists(Path.Combine(folder, name))));
 
     /// <summary>Deletes the lists older than <see cref="HostListLifetime"/>.</summary>
     public void SweepHostLists()

@@ -96,7 +96,7 @@ def test_rate_list_refuses_instead_of_cutting(tmp_path: Path) -> None:
     with pytest.raises(DraftError) as error:
         rate_list(folder, score=_score)
 
-    assert error.value.code == "too_large"
+    assert error.value.code == "too_long"
     assert not (folder / "rated.json").exists()
 
 
@@ -175,6 +175,21 @@ def test_only_what_is_marked_as_a_whole_recipe_is_read_by_the_model(
         ("Rahmreis", ["100 g Re.s"]) if whole else ("", [])
     )
     assert (folder / "recipe.json").exists() == whole
+
+
+def test_a_step_that_was_hard_to_read_is_no_ingredient(tmp_path: Path) -> None:
+    (_folder(tmp_path, "x") / "whole").touch()
+    answer = {
+        "is_recipe": True,
+        "title": "Rahmreis",
+        "ingredients": ["2 dl Rahm", "100 g Re.s"],
+        "instructions": ["Den Reis k.chen."],
+        "uncertain": ["100 g Re.s", "Den Reis k.chen.", "etwas Gelbes"],
+    }
+
+    rated = rate_list(tmp_path, score=_score, client=FixtureClient(answer))
+
+    assert rated["uncertain"] == ["100 g Re.s", "etwas Gelbes"]
 
 
 def test_main_names_why_a_page_cannot_be_read(

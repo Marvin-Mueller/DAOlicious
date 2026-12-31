@@ -48,7 +48,7 @@ public static class HostCheck
     public const int MaxText = 4000;
 
     /// <summary>Most lines that are accepted; the ingest refuses more (<c>host_list.MAX_LINES</c>).</summary>
-    private const int MaxLines = 60;
+    public const int MaxLines = 60;
 
     /// <summary>Longest text that can be the name of a food or a dish.</summary>
     public const int MaxName = 60;
@@ -127,7 +127,10 @@ public static class HostCheck
     {
         ArgumentNullException.ThrowIfNull(list);
         ArgumentNullException.ThrowIfNull(table);
-        var answer = Judge(list.Headings.Count == 0 && list.Lines.Title.Length > 0 ? list.Lines.Title : null, list.Lines, table) with { Title = list.Lines.Title.Length > 0 ? list.Lines.Title : null };
+        var title = list.Lines.Title.Length > 0 ? list.Lines.Title : null;
+        // The name on top of a pasted list is a heading and judged below; the one of a page or photo is not.
+        var isHeading = list.Headings.Any(h => string.Equals(h.Ingredients[0].RawText, title, StringComparison.OrdinalIgnoreCase));
+        var answer = Judge(isHeading ? null : title, list.Lines, table) with { Title = title };
         foreach (var heading in list.Headings)
         {
             // "Erdnüsse" on top is a problem like in any line, "Für die Sauce" is only a name. A dish no
@@ -146,17 +149,36 @@ public static class HostCheck
             };
         }
 
-        if (list.Uncertain.Count > 0)
+        foreach (var line in list.Uncertain)
         {
-            answer = answer with
-            {
-                Verdict = answer.Verdict == Verdict.Green ? Verdict.Yellow : answer.Verdict,
-                Open = [.. answer.Open.Union(list.Uncertain, StringComparer.OrdinalIgnoreCase)],
-            };
+            answer = WithUnsure(answer, line, list);
         }
 
         return answer.Changes.Select(c => c.From).Concat(answer.Open).Concat(answer.Fresh).Contains(answer.Title, StringComparer.OrdinalIgnoreCase) ? answer with { Title = null } : answer;
     }
+
+    /// <summary>
+    /// Adds that <paramref name="line"/> was hard to read: beside its change, or as not checked where the
+    /// answer does not name it yet.
+    /// </summary>
+    private static HostAnswer WithUnsure(HostAnswer answer, string line, RatedList list)
+    {
+        var names = list.Headings.Prepend(list.Lines)
+            .SelectMany(part => part.Ingredients.Where(i => i.RawText.Contains(line, StringComparison.OrdinalIgnoreCase)).SelectMany(i => ShownNamesOf(part, i)))
+            .Append(line).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var isShown = answer.Changes.Any(c => names.Contains(c.From)) || answer.Open.Any(names.Contains);
+        return answer with
+        {
+            Verdict = answer.Verdict == Verdict.Green ? Verdict.Yellow : answer.Verdict,
+            Changes = [.. answer.Changes.Select(c => names.Contains(c.From) ? c with { IsUnsure = true } : c)],
+            Open = isShown ? answer.Open : [.. answer.Open, line],
+        };
+    }
+
+    /// <summary>What an answer may call the line.</summary>
+    private static IEnumerable<string> ShownNamesOf(RecipeDetail part, RecipeIngredientDto line) =>
+        part.Flags.Where(f => string.Equals(f.CanonicalName, line.CanonicalName, StringComparison.OrdinalIgnoreCase))
+            .Select(f => f.DisplayName).Append(ShoppingList.NameOf(line));
 
     /// <summary>
     /// Whether a heading says what its lines are for ("Für die Nudeln"). Nothing to leave out then: the

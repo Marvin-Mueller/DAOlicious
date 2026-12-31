@@ -1,5 +1,6 @@
 using System.Net;
 using System.Text.RegularExpressions;
+using DAOlicious.Data;
 using DAOlicious.Domain;
 using DAOlicious.Web.EatingOut;
 using DAOlicious.Web.Household;
@@ -125,8 +126,8 @@ public sealed partial class HostGuideTests
             Assert.True(home.HostGuides.TakeReading(link.Id));
         }
 
-        Assert.Contains("problem=read", await PostPhotoAsync(client, url), StringComparison.Ordinal);
-        Assert.Contains("problem=read", await PostAsync(client, url, "https://example.org/rahmreis"), StringComparison.Ordinal);
+        Assert.Contains("problem=reads", await PostPhotoAsync(client, url), StringComparison.Ordinal);
+        Assert.Contains("problem=reads", await PostAsync(client, url, "https://example.org/rahmreis"), StringComparison.Ordinal);
         Assert.Contains("list=", await PostAsync(client, url, "2 dl Rahm\n100 g Reis"), StringComparison.Ordinal);
     }
 
@@ -184,6 +185,60 @@ public sealed partial class HostGuideTests
         Assert.Equal(Verdict.Green, HostCheck.ForList(list, Table(Robin)).Verdict);
         Assert.Equal(Verdict.Yellow, answer.Verdict);
         Assert.Equal(["100 g Re.s"], answer.Open);
+    }
+
+    [Fact]
+    public void Check_SaysOnceThatALineWasHardToRead()
+    {
+        FlaggedIngredientDto[] flags =
+        [
+            Flag("Sahne", "sahne", "Supporting", new SubstitutionDto("Laktosefreie Sahne", "Any", "Equivalent", "")),
+            Flag("Tom.ten", "tom.ten", "Supporting") with { Lactose = "None", Gap = "unknown" },
+        ];
+        var list = List([Line("2 dl Sahne", "sahne"), Line("1 Dose Tom.ten", "tom.ten"), Line("100 g Re.s", "reis")], flags);
+
+        var answer = HostCheck.ForList(list with { Uncertain = ["2 dl Sahne", "1 Dose Tom.ten", "100 g Re.s"] }, Table(Robin));
+
+        var change = Assert.Single(answer.Changes);
+        Assert.NotNull(change.To);
+        Assert.True(change.IsUnsure);
+        Assert.Equal(["Tom.ten", "100 g Re.s"], answer.Open);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Check_ComparesTheNameOfARecipe_AlsoWithASubHeading(bool hasSubHeading)
+    {
+        var robin = Robin with { Dislikes = ["Pilz"] };
+        Add("Pilzpfanne", [Line("Pilz", "pilz")]);
+        var plain = List([Line("200 g Reis", "reis")], []);
+        var list = plain with
+        {
+            Lines = plain.Lines with { Title = "Pilzrisotto" },
+            Headings = hasSubHeading ? [List([Line("F\u00fcr den Reis", "reis")], []).Lines] : [],
+        };
+
+        var answer = HostCheck.ForList(list, Table(robin));
+
+        Assert.Equal(Verdict.Yellow, answer.Verdict);
+        Assert.Equal(["Pilzrisotto"], answer.Open);
+    }
+
+    [Fact]
+    public async Task Plan_ARefusedReadingUsesUpNeitherLimit()
+    {
+        await using var factory = new HostFactory(_dir, _recipes, importer: new FakeRecipeImporter { RatedList = CreamList }, reading: true);
+        using var client = factory.CreateClient(NoRedirect);
+        var (home, url) = Open(factory);
+        while (home.Drafts.CountHostReading())
+        {
+        }
+
+        Assert.Contains("problem=reads", await PostPhotoAsync(client, url), StringComparison.Ordinal);
+        Assert.Equal(0, Assert.Single(home.HostGuides.Open(DateOnly.MinValue)).Readings);
+        var page = await client.GetStringAsync(new Uri($"{url}?problem=reads", UriKind.Relative));
+        Assert.Contains("keine weiteren Fotos", page, StringComparison.Ordinal);
     }
 
     private static string JobOf(string address) => JobParam().Match(address).Groups[1].Value;
