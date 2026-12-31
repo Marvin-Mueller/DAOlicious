@@ -180,21 +180,7 @@ public sealed partial class PythonRecipeImporter : IRecipeImporter
         CancellationToken ct,
         bool background = false)
     {
-        // --- Build ProcessStartInfo ---
-        var psi = new ProcessStartInfo(pythonPath)
-        {
-            UseShellExecute = false,
-            RedirectStandardOutput = true,
-            RedirectStandardError = true,
-            WorkingDirectory = workingDir,
-        };
-
-        foreach (var arg in argList)
-        {
-            psi.ArgumentList.Add(arg);
-        }
-
-        using var process = new Process { StartInfo = psi };
+        using var process = new Process { StartInfo = StartInfoFor(pythonPath, workingDir, argList) };
 
         try
         {
