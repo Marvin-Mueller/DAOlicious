@@ -205,7 +205,7 @@
   "Draft.Row.AddStep.Label": "Schritt derzuetue",
   "Draft.Field.Title": "Titu",
   "Draft.Gone": "Entwurf nid gfunde",
-  "Draft.Gone.Text": "Entwürf blibe drei Täg. Lis ds Rezäpt eifach no mau i.",
+  "Draft.Gone.Text": "Er isch verworfe worde oder isch älter als drei Täg. Lis ds Rezäpt eifach no mau i.",
   "Draft.SavedAlready": "Scho gspycheret",
   "Draft.SavedAlready.Text": "Was du hie gänderet hesch, steit nid im Rezäpt. Dert chasch es nachetrage.",
   "Draft.SavedAlready.Open": "Zum Rezäpt",
