@@ -72,6 +72,23 @@ public sealed partial class ShoppingEndpointsTests
     }
 
     [Fact]
+    public async Task Left_CookedInAnotherLanguage_IsStoredByItsOwnTitle_AndShownInTheReaders()
+    {
+        _query.TranslatedTitles[("gratin", "es")] = "Gratinado de patatas";
+        using var spanish = await _client.GetAsync(new Uri("/language?code=es", UriKind.Relative));
+
+        _ = await FinishAsync((CookLeftovers.Field, "2"));
+
+        Assert.Equal("Kartoffelgratin", Assert.Single(Pantry.All()).Name);
+        Assert.Contains("Gratinado de patatas", await TextAsync("/"), StringComparison.Ordinal);
+
+        using var german = await _client.GetAsync(new Uri("/language?code=de", UriKind.Relative));
+        var today = await TextAsync("/");
+        Assert.Contains("today-left__dish\">Kartoffelgratin", today, StringComparison.Ordinal);
+        Assert.DoesNotContain("Gratinado", today, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task Left_PortionsCookedForTheFreezer_AreChosenAlready_AndGoInOnce()
     {
         _ = await ChooseRobinAsync();

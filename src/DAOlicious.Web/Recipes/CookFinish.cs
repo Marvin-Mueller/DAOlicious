@@ -137,7 +137,9 @@ public static class CookFinish
         var audience = Party(ctx, form, audiences);
         return household.Cooked.Finish(recipe.Id, at, now, before =>
         {
-            var dish = before ?? new CookedDish(StoreText.NewId(), recipe.Id, recipe.Title, at, now, [], [], [], []);
+            // The recipe's own title: each phone shows its language, and the freezer rules know no other.
+            var title = services.GetRequiredService<IRecipeQuery>().GetById(recipe.Id)?.Title ?? recipe.Title;
+            var dish = before ?? new CookedDish(StoreText.NewId(), recipe.Id, title, at, now, [], [], [], []);
             if (before is null)
             {
                 var lines = PantryCooked.Lines(services, recipe, audience, household.Extras.Get(recipe.Id).Servings, version);
