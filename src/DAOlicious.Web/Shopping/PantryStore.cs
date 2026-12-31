@@ -61,6 +61,9 @@ public sealed class PantryStore(HouseholdFolder household, StapleStore? staples 
         return clean.Length > 0 && Change(all => Pantry.PutAwayProduct(all, clean, quantity, department, today));
     }
 
+    /// <summary>Adds what a walk along the shelves found and is not at home yet (<see cref="Pantry.TakeStock"/>).</summary>
+    public bool TakeStock(IReadOnlyList<SeenFood> seen, DateOnly today) => Change(all => Pantry.TakeStock(all, seen, today));
+
     /// <summary>Adds an item by hand; overlong or empty names are ignored. True when it was added.</summary>
     public bool Add(string? name, string department, DateOnly today) =>
         (name ?? "").Trim().Length is > 0 and <= ShoppingListStore.MaxNameLength
