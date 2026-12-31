@@ -34,6 +34,24 @@ public sealed class PantryHistoryTests
     }
 
     [Fact]
+    public void TheEarlierAdditionWentFirst_TheLaterOneStillGoes()
+    {
+        Assert.True(Pantry.TryShift(Rice(100), Rice(200), Rice(100), out var row));
+
+        Assert.Null(row);
+    }
+
+    [Fact]
+    public void UsedUpByALaterStep_OnlyThisStepsAmountComesBack()
+    {
+        Assert.True(Pantry.TryShift(null, Rice(300), Rice(500), out var row));
+
+        Assert.Equal([new PantryAmount(200, "g")], row?.Amounts);
+        Assert.False(Pantry.TryShift(null, Rice(300) with { Amounts = [] }, Rice(500), out _));
+        Assert.False(Pantry.TryShift(null, Rice(500), Rice(300), out _));
+    }
+
+    [Fact]
     public void LessThanHasToGo_AnUnknownAmount_OrAGoneRow_StaysAsItIs()
     {
         Assert.False(Pantry.TryShift(Rice(200), Rice(500), null, out _));

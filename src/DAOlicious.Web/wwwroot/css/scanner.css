@@ -25,7 +25,7 @@
 /* No picture yet, or none allowed: the area stays and shows why (ScanCamera.razor). */
 .scan-view[data-state] .scan-view__video { transition: opacity var(--dur-slow) var(--ease); }
 .scan-view[data-state]:not([data-state="live"]) .scan-view__video { opacity: 0; }
-.scan-view[data-state]:not([data-state="live"]) > :not(.scan-view__video, .scan-gate),
+.scan-view[data-state]:not([data-state="live"]) > :not(.scan-view__video, .scan-gate, .history-last),
 .scan-view[data-state="live"] .scan-gate { display: none; }
 .scan-gate {
     position: relative;

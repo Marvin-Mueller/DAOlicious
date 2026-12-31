@@ -278,6 +278,15 @@ public sealed partial class ShoppingListStore(string filePath, Lock? gate = null
         }
     });
 
+    /// <summary>Whether any line belongs to the recipe.</summary>
+    public bool HasRecipe(string recipeId)
+    {
+        lock (_gate)
+        {
+            return Load().Exists(e => e.RecipeId == recipeId);
+        }
+    }
+
     /// <summary>Removes every entry of one recipe.</summary>
     public void RemoveRecipe(string? recipeId) => Change(all => all.RemoveAll(e => e.RecipeId == recipeId));
 
@@ -367,7 +376,7 @@ public sealed partial class ShoppingListStore(string filePath, Lock? gate = null
     /// <summary>
     /// "Hier einkaufen": the market replaces the current stop of this trip, the later stops stay
     /// (48b, docs/features/multi-market-trip.md point 3; "Auch hier" adds a stop instead). The current market
-    /// again leaves it ("Nicht mehr hier": the next stop becomes current, or the trip ends);
+    /// again leaves it ("Ohne Markt": the next stop becomes current, or the trip ends);
     /// an empty id or null ends the whole trip. Whether the id is one of the household's markets
     /// is the caller's check (the page only offers favourites).
     /// </summary>

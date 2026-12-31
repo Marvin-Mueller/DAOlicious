@@ -15,6 +15,9 @@ public sealed partial class ShoppingListStore
     /// <summary>Told which items <see cref="RunningLow"/> just put on the list.</summary>
     public Action<IReadOnlyCollection<string>>? Offered { get; init; }
 
+    /// <summary>Runs the write that adds them, so that the history can note it; null = just runs it.</summary>
+    public Action<Action>? Noting { get; init; }
+
     /// <summary>Where a restock line that could not be stored is reported.</summary>
     public ILogger? Logger { get; init; }
 
@@ -26,9 +29,26 @@ public sealed partial class ShoppingListStore
     {
         try
         {
-            if (AddRestock(RunningLow?.Invoke() ?? []) is { Count: > 0 } added)
+            if (RunningLow?.Invoke() is not { Count: > 0 } due)
             {
-                Offered?.Invoke([.. added.Select(s => s.Key)]);
+                return;
+            }
+
+            void Add()
+            {
+                if (AddRestock(due) is { Count: > 0 } added)
+                {
+                    Offered?.Invoke([.. added.Select(s => s.Key)]);
+                }
+            }
+
+            if (Noting is null)
+            {
+                Add();
+            }
+            else
+            {
+                Noting(Add);
             }
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
@@ -64,14 +84,14 @@ public sealed partial class ShoppingListStore
         return [.. due.Where(s => added.Any(e => ShoppingList.KeyOf(e.Name) == s.Key))];
     }
 
-    /// <summary>Notes the items of a receipt as bought on its day; only items on the list count.</summary>
-    public void NoteBought(IEnumerable<string?> names, DateOnly day)
+    /// <summary>Notes the items of a receipt as bought on its day, and returns them; only items on the list count.</summary>
+    public IReadOnlyList<BoughtItem> NoteBought(IEnumerable<string?> names, DateOnly day)
     {
         ArgumentNullException.ThrowIfNull(names);
         lock (_gate)
         {
             var keys = names.OfType<string>().Select(ShoppingList.KeyOf).ToHashSet(StringComparer.Ordinal);
-            NoteBought(Load(), keys, _ => day);
+            return NoteBought(Load(), keys, _ => day);
         }
     }
 
@@ -91,22 +111,24 @@ public sealed partial class ShoppingListStore
         }
 
         var changed = before.Zip(after).Where(p => p.First.Done != p.Second.Done).Select(p => p.Second).ToList();
-        NoteBought(after, changed.Where(e => e.Done).Select(e => ShoppingList.KeyOf(e.Name)).ToHashSet(StringComparer.Ordinal), Day);
+        _ = NoteBought(after, changed.Where(e => e.Done).Select(e => ShoppingList.KeyOf(e.Name)).ToHashSet(StringComparer.Ordinal), Day);
         foreach (var key in changed.Where(e => !e.Done).Select(e => ShoppingList.KeyOf(e.Name)).Distinct(StringComparer.Ordinal))
         {
             Habits.TakeBack(key);
         }
     }
 
-    private void NoteBought(IEnumerable<ShoppingEntry> all, HashSet<string> keys, Func<string, DateOnly?> dayOf) =>
-        Habits?.Buy(
-            ShoppingList.Bought(all)
-                .GroupBy(e => ShoppingList.KeyOf(e.Name), StringComparer.Ordinal)
-                .Where(line => keys.Contains(line.Key))
-                .Select(line => (Line: line, Day: dayOf(line.Key)))
-                .Where(bought => bought.Day is not null)
-                .Select(bought => (bought.Line.Key, bought.Line.First().Name, bought.Line.Select(e => e.Department).FirstOrDefault(d => d is not null),
-                    bought.Line.Any(e => e.RecipeId is null), bought.Day!.Value)));
+    private IReadOnlyList<BoughtItem> NoteBought(IEnumerable<ShoppingEntry> all, HashSet<string> keys, Func<string, DateOnly?> dayOf)
+    {
+        IReadOnlyList<BoughtItem> bought = [.. ShoppingList.Bought(all)
+            .GroupBy(e => ShoppingList.KeyOf(e.Name), StringComparer.Ordinal)
+            .Where(line => keys.Contains(line.Key))
+            .Select(line => (Line: line, Day: dayOf(line.Key)))
+            .Where(b => b.Day is not null)
+            .Select(b => new BoughtItem(b.Line.Key, b.Line.First().Name, b.Line.Select(e => e.Department).FirstOrDefault(d => d is not null),
+                b.Line.Any(e => e.RecipeId is null), b.Day!.Value))];
+        return Habits?.Buy(bought) ?? bought;
+    }
 
     /// <summary>Learns that open own lines were taken off the list without buying them.</summary>
     private void LearnDeclined(IEnumerable<ShoppingEntry> removed, bool offeredCounts)

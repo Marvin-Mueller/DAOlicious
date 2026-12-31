@@ -13,15 +13,20 @@ namespace DAOlicious.Web.History;
 /// <param name="CanMove">Whether the undo, or putting it back, would do something.</param>
 /// <param name="Kept">What stays because somebody changed it since.</param>
 /// <param name="Meal">The meal's title from the diary; null for every other entry.</param>
-public sealed record HistoryItem(HistoryEntry Entry, bool Undone, bool CanMove, IReadOnlyList<string> Kept, string? Meal = null);
+/// <param name="Unreadable">The recipe DB could not be read, so nothing is known about the recipe right now.</param>
+public sealed record HistoryItem(
+    HistoryEntry Entry, bool Undone, bool CanMove, IReadOnlyList<string> Kept, string? Meal = null, bool Unreadable = false);
 
 /// <summary>
 /// Reads the household's history for the signed-in person and undoes one entry
 /// (docs/features/history.md). A meal is only there for who may see that diary (ADR 0025).
 /// </summary>
 public sealed class HistoryUndo(
-    IHttpContextAccessor http, IRecipeQuery recipes, RecipeTrash trash, HomemadeView homemade, IImportJobScheduler jobs, TimeProvider time)
+    IHttpContextAccessor http, IRecipeQuery recipes, RecipeTrash trash, HomemadeView homemade, IImportJobScheduler jobs, TimeProvider time,
+    ILogger<HistoryUndo> logger)
 {
+    private readonly FailSafeRecipeQuery _recipes = new(recipes, logger);
+
     private HttpContext Context => http.HttpContext ?? throw new InvalidOperationException("The history is read within a request.");
 
     private HouseholdStores Household => Context.RequestServices.CurrentHousehold();
@@ -84,9 +89,49 @@ public sealed class HistoryUndo(
                         }
                     }
 
-                    household.History.SetMove(entry.Id, new HistoryMove(now, undo, plan!.Rows), now);
+                    Teach(household, entry, plan!.Rows, undo);
+                    household.History.SetMove(entry.Id, new HistoryMove(now, undo, plan.Rows), now);
                     return true;
             }
+        }
+    }
+
+    /// <summary>
+    /// What the app learns about regular purchases (docs/features/restock.md point 7). Without it, a
+    /// line the app had added would be back with the next look at the list.
+    /// </summary>
+    private static void Teach(HouseholdStores household, HistoryEntry entry, IReadOnlyList<HistoryChange> rows, bool undo)
+    {
+        if (entry.Source == HistorySource.Restock)
+        {
+            foreach (var key in rows.Where(r => r.Store == "list").Select(r => ShoppingList.KeyOf(HistoryPlanner.NameOf(r))).Distinct(StringComparer.Ordinal))
+            {
+                if (undo)
+                {
+                    household.Habits.Decline(key, offered: true);
+                }
+                else
+                {
+                    household.Habits.Undecline(key, offered: true);
+                }
+            }
+        }
+
+        if (entry.Bought is not { Count: > 0 } bought)
+        {
+            return;
+        }
+
+        if (undo)
+        {
+            foreach (var item in bought)
+            {
+                household.Habits.TakeBack(item);
+            }
+        }
+        else
+        {
+            _ = household.Habits.Buy(bought);
         }
     }
 
@@ -122,8 +167,8 @@ public sealed class HistoryUndo(
 
     /// <summary>
     /// The trash knows whether the recipe is undone, so deleting it on its page counts too. Once the
-    /// household planned, rated, annotated or rewrote it, it is no longer a mere addition: then
-    /// only its own page deletes it.
+    /// household planned, listed, rated, annotated or rewrote it, it is no longer a mere addition: then
+    /// only its own page deletes it (which also takes its lines off the shopping list).
     /// </summary>
     private HistoryItem? LookAtRecipe(HouseholdStores household, HistoryEntry entry)
     {
@@ -138,14 +183,22 @@ public sealed class HistoryUndo(
             return new HistoryItem(entry, Undone: true, CanMove: true, []);
         }
 
-        if (recipes.GetById(id) is null)
+        var there = _recipes.GetById(id) is not null;
+        var rewritten = there && _recipes.Variants(id).Any(v => v.IsOwnVersion);
+        if (_recipes.Failed)
+        {
+            return new HistoryItem(entry, Undone: false, CanMove: false, [], Unreadable: true);
+        }
+
+        if (!there)
         {
             return new HistoryItem(entry, Undone: true, CanMove: false, []);
         }
 
         var used = !(extras with { Book = null, Comeback = null, SharedFrom = null, Servings = null, Variants = null, Cover = null }).IsEmpty
             || household.MealPlan.GetAll().Any(m => m.RecipeId == id)
-            || recipes.Variants(id).Any(v => v.IsOwnVersion);
+            || household.ShoppingList.HasRecipe(id)
+            || rewritten;
         return new HistoryItem(entry, Undone: false, CanMove: !used, []);
     }
 }

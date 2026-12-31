@@ -74,6 +74,7 @@ public sealed class HouseholdStores
             Habits = Habits,
             RunningLow = () => Habits.Due(Pantry!.All(), Staples!.All()),
             Offered = keys => Habits.Offered(keys, Pantry!.All()),
+            Noting = write => this.Record(HistorySource.Restock, clock.GetUtcNow(), write, only: "list"),
             Logger = logger,
         };
         Aisles = new ShoppingAisleMemory(folder);

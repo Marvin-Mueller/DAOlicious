@@ -97,6 +97,72 @@ public sealed class HistoryPlannerTests : IDisposable
     }
 
     [Fact]
+    public void TwoAdditions_AreBothUndone_OldestFirst_AndPutBack()
+    {
+        var first = PutAway("1", "Reis");
+        var second = PutAway("2", "Reis");
+
+        _ = Move(first.Id);
+        Assert.Empty(Move(second.Id).Kept);
+        Assert.Empty(_household.Pantry.All());
+
+        _ = Move(second.Id, undo: false);
+        _ = Move(first.Id, undo: false);
+        Assert.Equal(200, Grams("Reis"));
+    }
+
+    [Theory]
+    [InlineData(null, null, 0)]
+    [InlineData("week:1", "week:1", 0)]
+    [InlineData("week:1", null, 0)]
+    [InlineData("week:1", "week:2", 1)]
+    [InlineData(null, "week:1", 1)]
+    public void PutBack_DoublesNothing_ThatCameOntoTheListAgain(string? batch, string? again, int comesBack)
+    {
+        var list = _household.ShoppingList;
+        var entry = _household.Record(HistorySource.RecipeOnList, Next(), () => list.SetRecipe("r", [Entry("1", "Reis")], batch))!;
+        _ = Move(entry.Id);
+        list.SetRecipe("r", [Entry("2", "Reis")], again);
+
+        Assert.Equal(comesBack, Move(entry.Id, undo: false).Rows.Count);
+        Assert.Equal(1 + comesBack, list.GetAll().Count);
+    }
+
+    [Fact]
+    public void Undo_OfAReplacedRecipe_DoesNotBringItsOlderLinesBack()
+    {
+        var list = _household.ShoppingList;
+        HistoryEntry Put(string id)
+        {
+            return _household.Record(HistorySource.RecipeOnList, Next(), () => list.SetRecipe("r", [Entry(id, "Reis")]))!;
+        }
+
+        _ = Put("1");
+        var second = Put("2");
+        _ = Put("3");
+
+        Assert.Empty(Move(second.Id).Rows);
+        Assert.Equal("3", Assert.Single(list.GetAll()).Id);
+    }
+
+    [Fact]
+    public void PutBack_BringsTheLineAsItWasRightBeforeTheUndo()
+    {
+        var list = _household.ShoppingList;
+        var entry = _household.Record(HistorySource.RecipeOnList, Next(), () => list.SetRecipe("r", [Entry("1", "Reis")]))!;
+        var moved = list.GetAll()[0] with { Department = "dairy" };
+        list.HistoryRows.Store(new Dictionary<string, System.Text.Json.JsonElement?>
+        {
+            ["1"] = System.Text.Json.JsonSerializer.SerializeToElement(moved, System.Text.Json.JsonSerializerOptions.Web),
+        });
+
+        _ = Move(entry.Id);
+        _ = Move(entry.Id, undo: false);
+
+        Assert.Equal("dairy", Assert.Single(list.GetAll()).Department);
+    }
+
+    [Fact]
     public void Undo_LeavesAnAmountSetByHand()
     {
         var entry = PutAway("1", "Reis");

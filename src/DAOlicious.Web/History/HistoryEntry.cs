@@ -20,7 +20,7 @@ public enum HistorySource
     /// <summary>The bought lines went into the pantry.</summary>
     PutAway = 4,
 
-    /// <summary>A scan put something on the list or into the pantry.</summary>
+    /// <summary>A scanned product went into the pantry.</summary>
     Scan = 5,
 
     /// <summary>A receipt brought prices, and what the app learned from it.</summary>
@@ -62,6 +62,7 @@ public sealed record HistoryMove(DateTimeOffset At, bool Undone, IReadOnlyList<H
 /// <param name="DiaryId">The diary entry. What was eaten stays in the diary only.</param>
 /// <param name="Group">Later writes with the same key join this entry: one walk, one trip.</param>
 /// <param name="Move">The last undo or "put back"; null = never undone.</param>
+/// <param name="Bought">What a receipt taught about regular purchases.</param>
 public sealed record HistoryEntry(
     string Id,
     DateTimeOffset At,
@@ -73,7 +74,8 @@ public sealed record HistoryEntry(
     string? PersonId = null,
     string? DiaryId = null,
     string? Group = null,
-    HistoryMove? Move = null)
+    HistoryMove? Move = null,
+    IReadOnlyList<Shopping.BoughtItem>? Bought = null)
 {
     /// <summary>Whether it is undone right now.</summary>
     [System.Text.Json.Serialization.JsonIgnore]

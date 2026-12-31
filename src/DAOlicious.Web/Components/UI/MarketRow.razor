@@ -6,40 +6,8 @@
 <div class="market" id="@DomId(Market.Id)" data-scroll-here="@(ScrollHere ? "" : null)">
     <div class="market__body">
         <span class="market__name">@Market.Name</span>
-        @if (MetaText(T, Market) is { Length: > 0 } meta)
-        {
-            <span class="market__meta">@meta</span>
-        }
-        @if (StatusText(T, _status) is { } status)
-        {
-            <span class="market__open">
-                <span class="market__hours market__hours--@(IsOpen(_status) ? "open" : "closed")"><Icon Name="clock" />@status</span>
-                @if (_status.State != OpeningState.AlwaysOpen)
-                {
-                    <span class="market__hours-raw">@Market.OpeningHours</span>
-                }
-            </span>
-        }
-        else if (Market.OpeningHours.Length > 0)
-        {
-            <span class="market__hours"><Icon Name="clock" />@Market.OpeningHours</span>
-        }
-        @if (ShowHints)
-        {
-            @foreach (var hint in Market.Hints ?? [])
-            {
-                <span class="market__hint"><Icon Name="swap" />@T["Markets.Hint", hint.Line, string.Join(", ", hint.Kinds.Select(KindText))]</span>
-            }
-        }
-        @if (IsFavourite && Notes.Count > 0)
-        {
-            <ul class="market-notes" aria-label="@T["Markets.Notes.Label", Market.Name]">
-                @foreach (var note in Notes)
-                {
-                    <li class="market-note"><Icon Name="text" /><span><span class="market-note__text">@note.Text</span><span class="market-note__meta">@NoteMeta(note)</span></span></li>
-                }
-            </ul>
-        }
+        <MarketFacts Market="Market" />
+        <MarketNotes Market="Market" ShowHints="ShowHints" Notes="@(IsFavourite ? Notes : [])" />
         @if (IsFavourite && CanEditNotes)
         {
             @* The visible text stays the accessible name (WCAG 2.5.3); the market name is added for screen readers. *@
@@ -57,7 +25,7 @@
                         @foreach (var note in Notes)
                         {
                             <li class="market-note">
-                                <span><span class="market-note__text">@note.Text</span><span class="market-note__meta">@NoteMeta(note)</span></span>
+                                <span><span class="market-note__text">@note.Text</span><span class="market-note__meta">@MarketNotes.NoteMeta(T, Audiences, note)</span></span>
                                 <form method="post" data-enhance action="/shopping/markets/note/delete">
                                     <AntiforgeryToken />
                                     <input type="hidden" name="id" value="@Market.Id" />
@@ -92,7 +60,7 @@
         }
         <div class="market__actions">
             @Actions
-            <a class="market__route" href="@RouteUrl" target="_blank" rel="noopener noreferrer"
+            <a class="market__route" href="@RouteUrl(Market)" target="_blank" rel="noopener noreferrer"
                aria-label="@T["Markets.RouteLabel", Market.Name]">@T["Markets.Route"]<Icon Name="external" /></a>
         </div>
     </div>
@@ -155,14 +123,6 @@
     /// <summary>Page to return to after toggling the favourite.</summary>
     [Parameter] public string Back { get; set; } = MarketEndpoints.PagePath;
 
-    private OpeningStatus _status = new(OpeningState.Unknown);
-
-    /// <inheritdoc />
-    protected override void OnParametersSet() =>
-        _status = OpeningStatus.Of(Market.Hours, Market.HoursComplete, Audiences.LocalNow());
-
-    private static bool IsOpen(OpeningStatus s) => s.State is OpeningState.AlwaysOpen or OpeningState.OpenUntil or OpeningState.ClosingSoon;
-
     /// <summary>
     /// The status as shown (texts <c>Markets.Open.*</c>); null when the hours
     /// could not be read, then the raw OSM text is shown instead.
@@ -189,19 +149,6 @@
 
     private string SheetId => "notes-" + DomId(Market.Id);
 
-    // "Kim · 7. Dezember", or only the date when nobody was signed in; the year only when it
-    // is not this year, so an old note does not look current.
-    private string NoteMeta(MarketNote note)
-    {
-        var day = Audiences.LocalDate(note.At);
-        var date = day.ToString(day.Year == Audiences.Today().Year ? "M" : "d", T.Language.Culture);
-        return note.Author is { Length: > 0 } author ? T["Markets.Notes.By", author, date] : date;
-    }
-
-    private string KindText(string kind) => kind == MarketHint.Gluten
-        ? T["Markets.HintKind.gluten"]
-        : T["Markets.HintKind.lactose"];
-
     /// <summary>"0,9 km", only when measured from the person's location; otherwise empty.</summary>
     public static string DistanceText(Texts t, Market market) => market.DistanceM is { } m
         ? t["Markets.Distance", (m / 1000.0).ToString(m < 10000 ? "0.0" : "0", t.Language.Culture)]
@@ -221,9 +168,11 @@
     /// <summary>Element id of a market's row ("market-node-1"), the map links to it.</summary>
     public static string DomId(string marketId) => MarketEndpoints.RowId(marketId);
 
-    // Opens the phone's map app (Apple Maps on iOS; elsewhere the web map hands over to Google Maps).
-    // An own shop without a place on the map is found by its address (or name) instead.
-    private string RouteUrl => OwnMarket.HasPlace(Market)
-        ? string.Create(CultureInfo.InvariantCulture, $"https://maps.apple.com/?daddr={Market.Lat},{Market.Lon}&q={Uri.EscapeDataString(Market.Name)}")
-        : $"https://maps.apple.com/?daddr={Uri.EscapeDataString(Market.Address.Length > 0 ? Market.Address : Market.Name)}";
+    /// <summary>
+    /// Opens the phone's map app (Apple Maps on iOS; elsewhere the web map hands over to Google Maps).
+    /// An own shop without a place on the map is found by its address (or name) instead.
+    /// </summary>
+    public static string RouteUrl(Market market) => OwnMarket.HasPlace(market)
+        ? string.Create(CultureInfo.InvariantCulture, $"https://maps.apple.com/?daddr={market.Lat},{market.Lon}&q={Uri.EscapeDataString(market.Name)}")
+        : $"https://maps.apple.com/?daddr={Uri.EscapeDataString(market.Address.Length > 0 ? market.Address : market.Name)}";
 }

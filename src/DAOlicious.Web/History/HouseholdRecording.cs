@@ -22,10 +22,12 @@ public static class HouseholdRecording
     /// <param name="recipeId">The recipe.</param>
     /// <param name="group">Writes of the same walk or trip share this key and become one entry.</param>
     /// <param name="only">Store whose changes count; null = all of them.</param>
+    /// <param name="bought">What the write noted as bought; read after it.</param>
     /// <returns>The entry, or null when nothing changed.</returns>
     public static HistoryEntry? Record(
         this HouseholdStores household, HistorySource source, DateTimeOffset now, Action write,
-        string? by = null, string? title = null, string? recipeId = null, string? group = null, string? only = null)
+        string? by = null, string? title = null, string? recipeId = null, string? group = null, string? only = null,
+        Func<IReadOnlyList<Shopping.BoughtItem>>? bought = null)
     {
         ArgumentNullException.ThrowIfNull(household);
         ArgumentNullException.ThrowIfNull(write);
@@ -36,7 +38,7 @@ public static class HouseholdRecording
             List<HistoryChange> changes = [.. before.SelectMany(b => b.Rows.Since(b.Then, now))];
             return changes.Count == 0
                 ? null
-                : household.History.Add(new HistoryEntry(StoreText.NewId(), now, source, changes, by, title, recipeId, Group: group), now);
+                : household.History.Add(new HistoryEntry(StoreText.NewId(), now, source, changes, by, title, recipeId, Group: group, Bought: bought?.Invoke()), now);
         }
     }
 

@@ -51,7 +51,7 @@ public sealed partial class ShoppingEndpointsTests
         _list.Toggle(ShoppingList.KeyOf(Assert.Single(_list.GetAll()).Name));
 
         var page = await HistoryPageAsync();
-        Assert.Contains("aria-label=\"Seither geändert\"", page, StringComparison.Ordinal);
+        Assert.Contains("Seither geändert", page, StringComparison.Ordinal);
         Assert.DoesNotContain(HistoryEndpoints.UndoPath, page, StringComparison.Ordinal);
 
         _ = await UndoAsync(Newest.Id);
@@ -86,6 +86,27 @@ public sealed partial class ShoppingEndpointsTests
         _ = Assert.NotNull(Home.Extras.Get("gratin").DeletedAt);
 
         _ = await UndoAsync(entry.Id, HistoryEndpoints.RedoPath);
+        Assert.Null(Home.Extras.Get("gratin").DeletedAt);
+
+        // Deleting it would also take its lines off the list, and nothing would bring them back.
+        _ = await PostAsync("/recipe/gratin", "/shopping/recipes", new() { ["recipeId"] = "gratin" });
+        _ = await UndoAsync(entry.Id);
+        Assert.Null(Home.Extras.Get("gratin").DeletedAt);
+        Assert.Equal(2, Home.ShoppingList.GetAll().Count);
+    }
+
+    [Fact]
+    public async Task History_UnreadableRecipes_KeepThePage_AndOfferNoUndoForThem()
+    {
+        var entry = Home.RecordRecipe("gratin", "Kartoffelgratin", DateTimeOffset.UtcNow);
+        _query.Failure = new IOException("gone");
+
+        var page = await HistoryPageAsync();
+
+        Assert.Contains("Kartoffelgratin", page, StringComparison.Ordinal);
+        Assert.DoesNotContain(HistoryEndpoints.UndoPath, page, StringComparison.Ordinal);
+        Assert.DoesNotContain("Seither geändert", page, StringComparison.Ordinal);
+        _ = await UndoAsync(entry.Id);
         Assert.Null(Home.Extras.Get("gratin").DeletedAt);
     }
 

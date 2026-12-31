@@ -16,5 +16,15 @@ public sealed partial class ShoppingListStore
             all.Clear();
             all.AddRange(rows);
         }),
-        same: (a, b) => a.Name == b.Name && a.Done == b.Done && a.Amount == b.Amount && a.Unit == b.Unit && a.LeftOut == b.LeftOut);
+        same: (a, b) => a.Name == b.Name && a.Done == b.Done && a.Amount == b.Amount && a.Unit == b.Unit && a.LeftOut == b.LeftOut,
+        twice: IsTwice);
+
+    /// <summary>
+    /// Bringing back an open line of something that came onto the list again meanwhile would have it
+    /// bought twice. A recipe counts per origin, as in <see cref="SetRecipe(string, IReadOnlyList{ShoppingEntry}, string)"/>.
+    /// </summary>
+    private static bool IsTwice(ShoppingEntry back, IEnumerable<ShoppingEntry> others) => !back.Done && others.Any(e =>
+        back.RecipeId is null
+            ? e is { RecipeId: null, Done: false } && ShoppingList.KeyOf(e.Name) == ShoppingList.KeyOf(back.Name)
+            : e.RecipeId == back.RecipeId && (e.Batch is null || e.Batch == back.Batch));
 }

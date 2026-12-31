@@ -48,7 +48,7 @@ public sealed class HistoryStore(HouseholdFolder household)
             if (entry.Group is { } group && all.Find(e => e.Group == group && !e.IsUndone) is { } open)
             {
                 _ = all.Remove(open);
-                entry = open with { At = entry.At, Changes = [.. open.Changes, .. entry.Changes], Title = entry.Title ?? open.Title, Move = null };
+                entry = open with { At = entry.At, Changes = [.. open.Changes, .. entry.Changes], Title = entry.Title ?? open.Title, Move = null, Bought = [.. open.Bought ?? [], .. entry.Bought ?? []] };
             }
 
             var rows = 0;
