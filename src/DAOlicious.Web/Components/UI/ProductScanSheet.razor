@@ -29,7 +29,10 @@
     @if (_job is { IsFinished: false })
     {
         <div class="scan__lookup" aria-live="polite" data-autorefresh="1500">
-            <p class="scan__code">@_barcode</p>
+            @if (!Gtin.IsOwn(_barcode))
+            {
+                <p class="scan__code">@_barcode</p>
+            }
             <LoadingShape Shape="lines" />
             <p class="hint">@WaitText</p>
         </div>
@@ -56,7 +59,14 @@
     {
         @if (_job is { IsFinished: true })
         {
-            <Notice Kind="error" Title="@T["Scan.Failed"]">@T["Scan.Failed.Text"]</Notice>
+            @if (_job.Kind == ImportJobKind.SaveLabel)
+            {
+                <Notice Kind="error" Title="@T["Scan.Label.Failed"]">@T["Scan.Label.SaveFailed"]</Notice>
+            }
+            else
+            {
+                <Notice Kind="error" Title="@T["Scan.Failed"]">@T["Scan.Failed.Text"]</Notice>
+            }
         }
         @if (Reading.Enabled && _barcode is not null && (_job is { IsFinished: true } || LabelProblem is not null))
         {
@@ -69,9 +79,8 @@
         }
 
         @* Only on the first step: the camera starts when the sheet opens (js/pages/scanner.js). *@
-        <ScanCamera Label="@T["Scan.Camera"]">
+        <ScanCamera Label="@T["Scan.Camera"]" Hint="@T["Scan.Hint"]">
             <span class="scan-view__frame" aria-hidden="true"></span>
-            <p class="scan-view__hint">@T["Scan.Hint"]</p>
         </ScanCamera>
         <p class="hint" data-scan-offline hidden>@T["Scan.Offline"]</p>
 
@@ -134,7 +143,7 @@
     };
 
     /// <summary>What the number field shows: a wrong number to fix, or the barcode of a lookup to retry.</summary>
-    private string? TypedValue => Invalid ?? _barcode;
+    private string? TypedValue => Invalid ?? (Gtin.IsOwn(_barcode) ? null : _barcode);
 
     protected override void OnParametersSet()
     {
