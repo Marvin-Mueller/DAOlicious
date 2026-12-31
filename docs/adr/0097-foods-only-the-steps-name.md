@@ -54,9 +54,12 @@ steps and is bought, and without a substitute the adapted steps lose it. A title
   vegetables in water gets a flag as if bought (only meat boiled in water makes one here), which errs on
   the safe side.
 - A listed broth, stock, cube or powder is the broth of the steps unless the two name different animals,
-  and a list that names none does not cover the chicken of a step. A line marked gluten-free that the
-  knowledge data cannot place is the "Nudeln" of the steps (`listed_as.py`); unmarked it is not, because
-  then only the step brings the gluten.
+  and a list that names none does not cover the chicken of a step. "Hühner-Bouillon" reads like
+  "Hühnerbouillon", and the Austrian "Rindsuppe", "Hühnersuppe" and "Gemüsesuppe" of a list are broths;
+  every other soup is a dish. A line marked gluten-free that the knowledge data cannot place is the
+  "Nudeln" of the steps (`listed_as.py`), unless its last word says what else it is (a mix, a seasoning,
+  a sauce, a binder, a starch, a dough, a base, a powder) or it is measured by the spoon or the pinch;
+  unmarked it is not, because then only the step brings the gluten.
 
 ## Rejected alternatives
 - **An extra ingredient line** for each food: every stored position (translations, edits, versions,

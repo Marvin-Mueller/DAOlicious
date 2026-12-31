@@ -41,6 +41,16 @@ def test_no_form_of_the_article_is_an_egg(article: str, step: str, food: str) ->
         ("5 dl Hühnerbrühe", "Geflügelbrühe"),
         ("5 dl Gemüsefond", "Brühe"),
         ("1 Bouillonwürfel", "Bouillon"),
+        ("5 dl Hühner-Bouillon", "Hühnerbrühe"),
+        ("5 dl Rinder-Fond", "Rinderbrühe"),
+        ("5 dl Rinder-Brühe", "Rinder-Brühe"),
+        ("5 dl Gemüse-Brühe", "Gemüsebouillon"),
+        ("1 TL Gemüsebrühepulver", "Gemüsebrühe"),
+        ("1 TL Gemüsebrühenpulver", "Gemüsebrühe"),
+        ("1 TL Hühnerbrühepulver", "Hühnerbrühe"),
+        ("1 Gemüsebrühewürfel", "Gemüsebouillon"),
+        ("5 dl Rindsuppe", "Rinderbrühe"),
+        ("5 dl Gemüsesuppe", "Gemüsebrühe"),
     ],
 )
 def test_a_broth_of_the_list_is_the_broth_of_the_step(listed: str, step: str) -> None:
@@ -54,6 +64,10 @@ def test_a_broth_of_the_list_is_the_broth_of_the_step(listed: str, step: str) ->
         ("5 dl Hühnerbouillon", "Gemüsebrühe"),
         ("5 dl Hühnerbouillon", "Rinderbrühe"),
         ("5 dl Bouillon", "Hühnerbrühe"),
+        ("5 dl Hühner-Bouillon", "Rinderbrühe"),
+        ("5 dl Hühner-Bouillon", "Gemüsebrühe"),
+        ("1 TL Hühnerbrühepulver", "Gemüsebrühe"),
+        ("5 dl Tomatensuppe", "Gemüsebrühe"),
         ("2 EL Mehl", "Gemüsebrühe"),
     ],
 )
@@ -121,6 +135,27 @@ def test_gluten_free_noodles_of_an_unknown_shape_are_the_noodles(line: str, gene
 )
 def test_other_lines_leave_the_noodles_to_the_step(line: str) -> None:
     assert _called("Die Nudeln kochen.", ("1 Zucchini", line)) == ["Nudeln"]
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        "1 EL glutenfreie Würzmischung", "1 Glas glutenfreie Sauce", "glutenfreie Fertigsauce",
+        "200 g glutenfreie Backmischung", "glutenfreie Fertigmischung", "glutenfreie Streuwürze",
+        "glutenfreies Bindemittel", "glutenfreier Saucenbinder", "50 g glutenfreie Stärke",
+        "1 glutenfreier Teig", "1 glutenfreier Kuchenboden", "glutenfreier Mix",
+        "Soße (glutenfrei)", "2 EL glutenfreie Bavette", "1 Prise glutenfreie Bavette",
+    ],
+)  # fmt: skip
+def test_a_gluten_free_mix_sauce_or_spoonful_is_no_noodle(line: str) -> None:
+    assert _called("Die Nudeln kochen und mischen.", ("1 Zwiebel", line)) == ["Nudeln"]
+    assert _called("Mischen.", ("1 Zwiebel", line), "Nudelsalat") == ["Nudel"]
+    assert _called("Die Pasta kochen.", ("400 g Bavette", line)) == ["Pasta"]
+
+
+@pytest.mark.parametrize("line", ["400 g glutenfreie Spirelli", "Tortiglioni (glutenfrei)"])
+def test_gluten_free_noodles_of_a_known_shape_are_the_noodles(line: str) -> None:
+    assert _called("Die Nudeln kochen und mischen.", ("1 Zwiebel", line), "Nudelsalat") == []
 
 
 @pytest.mark.parametrize(

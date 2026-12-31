@@ -35,7 +35,12 @@ from typing import Any
 from daolicious_ingest.cooking_context import detect_context
 from daolicious_ingest.departments import normalize
 from daolicious_ingest.heat_state import detect_heat
-from daolicious_ingest.listed_as import GENERAL_NOODLES, has_free_noodles, is_broth_of_list
+from daolicious_ingest.listed_as import (
+    GENERAL_NOODLES,
+    has_free_noodles,
+    is_broth_of_list,
+    join_hyphened_broths,
+)
 from daolicious_ingest.made_here import (
     SHORTEST_FOOD,
     forms_of,
@@ -197,7 +202,7 @@ def _words_of_lines(lines: Sequence[str]) -> set[str]:
     words = {
         normalize(word)
         for line in lines
-        for word in WORD_RE.findall(LEFT_OUT_RE.sub(" ", write_out(line)))
+        for word in WORD_RE.findall(LEFT_OUT_RE.sub(" ", join_hyphened_broths(write_out(line))))
     }
     return words | {CUT_RE.sub("", word) for word in words} - {""}
 
