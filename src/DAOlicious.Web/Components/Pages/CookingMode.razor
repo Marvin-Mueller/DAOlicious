@@ -108,6 +108,7 @@ else
             }
         </StepExtras>
         <End>
+            <CookDishServed ImagePath="@RecipeImage.For(_recipe.ImagePath, _extras)" />
             <CookFinishCard RecipeId="@_recipe.Id" Party="_party" View="_finish" Several="Audiences.People.Count > 1" Original="@ShowOriginal" Version="@VersionRaw" />
             @* Other ways on from here: js/cook-finish.js takes the pantry's amounts out for them too. *@
             <div data-cook-left>

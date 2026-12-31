@@ -1,0 +1,14 @@
+@* The finished dish on its plate, above the question how it was (docs/features/after-cooking.md).
+   It is served when the last screen opens (css/cook-finish.css). A recipe without a photo shows nothing:
+   never a picture of some other dish. *@
+@if (!string.IsNullOrWhiteSpace(ImagePath))
+{
+    <div class="dish-served" aria-hidden="true">
+        <img class="dish-served__dish" src="@ImagePath" alt="" decoding="async" />
+    </div>
+}
+
+@code {
+    /// <summary>The photo the recipe page shows, or null.</summary>
+    [Parameter] public string? ImagePath { get; set; }
+}
