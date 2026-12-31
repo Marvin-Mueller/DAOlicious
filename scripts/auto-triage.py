@@ -40,6 +40,8 @@ IDEAS = ROOT / "docs/automation/ideas.md"
 LIMITS = ROOT / "docs/automation/limits.md"
 TRUSTED = {"Marvin-Mueller", "dependabot[bot]"}
 NOW = datetime.now(UTC)
+# The required checks that report the result of full-tests.yml, whose own jobs are named "full / …".
+FULL_TEST_RESULTS = (".NET (build", "Build Docker image")
 
 
 def api(path: str) -> list | dict:
@@ -128,7 +130,12 @@ def locked(pr: dict) -> bool:
 
 def ci_red(sha: str) -> bool:
     runs = api(f"repos/{REPO}/commits/{sha}/check-runs?per_page=100")["check_runs"]  # type: ignore[index]
-    return any(r["conclusion"] in ("failure", "timed_out", "action_required") for r in runs)
+    # Full tests started again for the same head leave the checks of the first run behind.
+    newest = {r["name"]: r for r in sorted(runs, key=lambda r: r["id"])}
+    # Their result is reported only at the end, so until then an old one is the newest.
+    if any(r["name"].startswith("full / ") and r["conclusion"] is None for r in newest.values()):
+        newest = {name: r for name, r in newest.items() if not name.startswith(FULL_TEST_RESULTS)}
+    return any(r["conclusion"] in ("failure", "timed_out", "action_required") for r in newest.values())
 
 
 def mergeable(number: int, tries: int = 1) -> bool | None:

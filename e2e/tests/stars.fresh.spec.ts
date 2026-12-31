@@ -57,7 +57,7 @@ test('Recipe: stars per person on the recipe page, in the cooking mode and as a 
     await expect(stars).toContainText('lieber nicht wieder');
 
     // Sort "Meiste Sterne": the only rated recipe comes first.
-    await page.goto('/?sort=sterne');
+    await page.goto('/recipes?sort=sterne');
     await expect(page.locator('.recipe-list a.row').first()).toHaveAttribute('href', `/recipe/${recipe}`);
 
     // The other people's answers go again, for the specs after this one.

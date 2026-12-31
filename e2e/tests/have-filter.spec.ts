@@ -4,7 +4,7 @@ import { test, expect, expectNoHorizontalScroll } from './fixtures';
 // keeps recipes using them with "Hast du" on the row, removing a chip widens the list again.
 
 test('Ich habe noch: type two words, see what uses them, remove one', async ({ page }) => {
-  await page.goto('/?showRed=true');
+  await page.goto('/recipes?showRed=true');
   await page.locator('button[popovertarget="filter-sheet"]').first().click();
   const sheet = page.locator('#filter-sheet');
   const field = sheet.locator('#have-input');
@@ -40,7 +40,7 @@ test('Ich habe noch: type two words, see what uses them, remove one', async ({ p
 });
 
 test('Ich habe noch: nothing uses the word, the empty state says so and resets', async ({ page }) => {
-  await page.goto('/?showRed=true&have=Spargelspitzen');
+  await page.goto('/recipes?showRed=true&have=Spargelspitzen');
   await expect(page.getByText('Kein Rezept braucht das', { exact: true })).toBeVisible();
   await page.getByRole('link', { name: 'Filter zurücksetzen' }).click();
   await expect(page).not.toHaveURL(/have=/);

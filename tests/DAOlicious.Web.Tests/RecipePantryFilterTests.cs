@@ -61,7 +61,7 @@ public sealed class RecipePantryFilterTests
     {
         var view = new RecipeListView(FromPantry: true);
 
-        Assert.Equal("/?pantry=1", view.Url());
+        Assert.Equal("/recipes?pantry=1", view.Url());
         Assert.Equal(1, view.FilterCount);
         Assert.False(view.WithoutFilters().FromPantry);
         Assert.True(View("?pantry=1").FromPantry);

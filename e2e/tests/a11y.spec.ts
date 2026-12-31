@@ -9,7 +9,7 @@ import { schemes, seriousViolations } from './axe';
 // made on the way are checked where it is made: the guest form in plan-guests.spec.ts, a
 // valid invitation in accounts.spec.ts.
 const pages = [
-  '/', '/shopping', '/week', '/journey', '/profile', '/import', '/help', '/privacy', '/roadmap',
+  '/', '/recipes', '/shopping', '/week', '/journey', '/profile', '/import', '/help', '/privacy', '/roadmap',
   // More pages (backlog `a11y-ci-more-pages`, idea from #120).
   '/shopping/markets', '/shopping/receipt', '/diary', '/diary/report', '/news', '/profile/language', '/profile/reminders',
   '/profile/person/standard', '/profile/person/standard/foods', '/recipe/green-haehnchen-reis/cook', '/guide/share', '/guide/timer',
@@ -72,7 +72,7 @@ for (const scheme of schemes) {
 
   test(`No serious a11y violation on a recipe page (${scheme})`, async ({ page }) => {
     await page.emulateMedia({ colorScheme: scheme, reducedMotion: 'reduce' });
-    await page.goto('/');
+    await page.goto('/recipes');
     await page.locator('a[href^="/recipe/"]').first().click();
     await expect(page.locator('.verdict-panel')).toBeVisible();
     await page.waitForLoadState('networkidle');
@@ -83,7 +83,7 @@ for (const scheme of schemes) {
 // Sheets (native popovers) are hidden while a page is checked, so axe never saw them (idea
 // `a11y-sheets` from #130). Open every sheet of these pages one after the other and check
 // only the sheet; new sheets are covered without a test of their own.
-const sheetPages = ['/', '/profile', '/recipe/yellow-kartoffelgratin', '/shopping', '/shopping?scan=2000000000015', '/diary?person=standard', '/shopping/markets'];
+const sheetPages = ['/', '/recipes', '/profile', '/recipe/yellow-kartoffelgratin', '/shopping', '/shopping?scan=2000000000015', '/diary?person=standard', '/shopping/markets'];
 
 for (const scheme of schemes) {
   for (const path of sheetPages) {
