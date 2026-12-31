@@ -6,9 +6,11 @@
 --------------------------------------------------------------------------- */
 
 /* Press feedback, like .btn: chips, icon buttons and the heart give a little under the
-   finger. Transitions only run on a change, never when a page is rendered. */
+   finger, a card that adds a recipe a little less. Transitions only run on a change, never when a page is rendered. */
 .chip, .icon-btn { transition-property: background-color, border-color, color, transform; transition-duration: var(--dur-fast); transition-timing-function: var(--ease); }
 .chip:active:not([aria-disabled="true"]), .icon-btn:active { transform: scale(0.96); }
+.photo-card--add { transition: transform var(--dur-fast) var(--ease); }
+.photo-card--add:active { transform: scale(0.98); }
 .fav-btn .icon { transition: transform var(--dur) var(--ease-out), fill var(--dur-fast) var(--ease); }
 .fav-btn:active .icon { transform: scale(0.8); }
 /* Saved: the heart fills from the bottom like a rising wave, with a small spring (prototype),
@@ -42,6 +44,9 @@
 [data-refused="0"] { animation: instant-shake var(--dur-slow) var(--ease) both; }
 [data-refused="1"] { animation: refused-shake var(--dur-slow) var(--ease) both; }
 @keyframes refused-shake { 20%, 60% { translate: -4px 0; } 40%, 80% { translate: 4px 0; } }
+
+/* "Saved": the check of a success message draws itself, once with each message. */
+.notice--toast.notice--success .notice__icon { animation: check-draw var(--dur-slow) var(--ease-out) var(--dur) both; }
 
 /* A number a tap changed rolls to its new value (js/count-roll.js): the old one leaves, the new one
    follows in the direction of the change. Both are drawn over the real text, which stays as it is. */

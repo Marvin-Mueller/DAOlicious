@@ -12,7 +12,7 @@ from urllib.error import HTTPError
 import pytest
 
 from daolicious_ingest import discover as module
-from daolicious_ingest import scrape_web
+from daolicious_ingest import scrape_web, web_recipes
 from daolicious_ingest.discover import (
     PAGES_PER_NIGHT,
     PORTALS,
@@ -380,6 +380,69 @@ def test_the_sitemap_is_asked_for_packed_and_read_either_way(monkeypatch, packed
         module.fetch_text("https://fooby.ch/sitemap.xml", 5)
 
 
+def _names(conn: sqlite3.Connection) -> list[tuple[str, str]]:
+    return conn.execute("SELECT source_url, title FROM web_recipes ORDER BY source_url").fetchall()
+
+
+def test_the_sitemap_also_gives_the_names_for_the_search(conn):
+    _run(conn, Web(1, 2))
+    assert _names(conn) == [(_url(1), "Gericht 1"), (_url(2), "Gericht 2")]
+
+    _run(conn, Web(2, 3), "2026-12-25")
+    assert [url for url, _ in _names(conn)] == [_url(2), _url(3)]
+
+
+def test_an_empty_sitemap_keeps_the_names(conn):
+    _run(conn, Web(1))
+    with pytest.raises(module.PortalError, match="no recipe"):
+        _run(conn, Web(), "2026-12-25")
+
+    assert [url for url, _ in _names(conn)] == [_url(1)]
+
+
+def test_the_names_of_a_portal_no_longer_read_are_dropped(conn):
+    web_recipes.store(conn, "Gone", ["https://gone.example/rezepte/lasagne"])
+
+    _run(conn, Web(1))
+
+    assert _names(conn) == [(_url(1), "Gericht 1")]
+
+
+def test_a_day_already_done_still_fetches_missing_names_without_reading_more_pages(conn):
+    numbers = range(1, 50)
+    _run(conn, Web(*numbers))
+    conn.execute("DELETE FROM web_recipes")
+    again = Web(*numbers)
+
+    _run(conn, again)
+
+    assert again.scraped == []
+    assert len(_names(conn)) == len(numbers)
+
+
+def test_a_portal_for_private_use_gives_no_names(conn):
+    web_recipes.store(conn, "Migusto", ["https://migusto.migros.ch/de/rezepte/lasagne"])
+
+    _run(conn, TwoPortals([1], [2]), also=("Migusto",))
+
+    assert conn.execute("SELECT portal FROM discoveries ORDER BY portal").fetchall() == [
+        ("Fooby",),
+        ("Migusto",),
+    ]
+    assert _names(conn) == [(_url(1), "Gericht 1")]
+
+
+def test_missing_names_do_not_open_the_day_of_another_portal(conn):
+    _run(conn, TwoPortals([1], [2]), also=("Migusto",))
+    conn.execute("DELETE FROM web_recipes")
+    again = TwoPortals([1], [2, 3])
+
+    _run(conn, again, also=("Migusto",))
+
+    assert again.scraped == []
+    assert _names(conn) == [(_url(1), "Gericht 1")]
+
+
 def test_a_second_run_of_the_day_says_that_it_is_one(monkeypatch, tmp_path, capsys):
     db = tmp_path / "recipes.db"
     monkeypatch.setattr("sys.argv", ["discover", "--db", str(db), "--day", DAY])
@@ -480,5 +543,12 @@ def test_a_portal_without_running_numbers_is_a_draw_every_night():
     addresses = recipe_addresses(swissmilk, sitemap)
 
     assert len(addresses) == 30
+    assert recipe_addresses(swissmilk, sitemap * 2) == addresses
     assert max(addresses) < 0
     assert len(pick(addresses, 0, lambda _: False, DAY, 6)) == 6
+
+
+def test_a_misspelt_portal_does_not_stop_the_others(conn, caplog):
+    assert _run(conn, TwoPortals([1], [2]), also=("migusto",)) == 1
+
+    assert "migusto" in caplog.text

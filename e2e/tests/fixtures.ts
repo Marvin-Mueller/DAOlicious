@@ -92,18 +92,36 @@ export async function savePerson(page: Page): Promise<void> {
 }
 
 /**
- * After "Speichern" on a draft check page: saving runs in the background and the app is back on
- * the recipe list. Waits until the recipe is in (searching for its title), then opens it.
+ * Runs the action and expects each element to close in steps instead of vanishing at once: its height
+ * passes through values in between, however fast the server answers.
+ */
+export async function expectClosesSmoothly(page: Page, selectors: string[], action: () => Promise<void>): Promise<void> {
+  const watched = await Promise.all(selectors.map(selector => page.locator(selector).evaluateHandle(el => {
+    const seen: number[] = [];
+    const look = () => {
+      if (!el.isConnected) return;
+      seen.push((el as HTMLElement).offsetHeight);
+      requestAnimationFrame(look);
+    };
+    look();
+    return seen;
+  })));
+  await action();
+  for (const [i, heights] of watched.entries()) {
+    await expect(page.locator(selectors[i]!)).toHaveCount(0);
+    const seen = await heights.jsonValue();
+    expect(seen.filter(height => height > 0 && height < seen[0]!).length).toBeGreaterThan(2);
+    expect(seen.at(-1)).toBeLessThan(seen[0]! / 2);
+  }
+}
+
+/**
+ * After "Speichern" on a draft check page: saving runs in the background, and the page of the
+ * recipe taking shape opens it by itself once it is in.
  */
 export async function openSavedRecipe(page: Page, title: string, timeout = 30_000): Promise<void> {
-  await expect(page).toHaveURL(/\/(\?.*)?$/);
-  const link = page.locator('a[href^="/recipe/"]', { hasText: title }).first();
-  await expect(async () => {
-    await page.goto(`/?q=${encodeURIComponent(title)}`);
-    await expect(link).toBeVisible({ timeout: 1_000 });
-  }).toPass({ timeout });
-  await link.click();
-  await expect(page).toHaveURL(/\/recipe\/[^/]+$/);
+  await expect(page).toHaveURL(/\/recipe\/[^/]+$/, { timeout });
+  await expect(page.locator('h1')).toHaveText(title);
 }
 
 /** The household's day (Zurich, as the app counts) some days back, as yyyy-MM-dd: after 23:00 UTC the UTC date is a day behind. */

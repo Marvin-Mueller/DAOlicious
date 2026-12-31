@@ -5,21 +5,23 @@ Decision and reasons: [ADR 0009](../adr/0009-operations-backup-rollback-monitori
 
 ## Overview
 
-The workflow "Operations" (`ops.yml`) runs in the **private** repo
-`Marvin-Mueller/DAOlicious-data`, because its logs and issues
-contain private data (ADR 0016). The issues `prod-error` and `feedback` live there
-too. PRs in the public code repo close them with
+The hourly check runs here in the code repo, where Actions are free (`watch.yml`). Its log is
+public and names only the kind of a finding; error texts and feedback go into issues of the
+**private** repo `Marvin-Mueller/DAOlicious-data` (labels `prod-error` and `feedback`, ADR 0016).
+The workflow "Operations" (`ops.yml`) there has no schedule any more: the account's included
+minutes for private repos ran out twice and the check then stopped without a word. It stays for
+a check by hand whose log shows the full status. PRs in the public code repo close them with
 `Fixes Marvin-Mueller/DAOlicious-data#<n>`. Never copy error texts, feedback content or
 names into public PRs, commits or comments, only describe them in your own words.
 
 | What | Where | When |
 |---|---|---|
 | Smoke test + automatic rollback | `.github/workflows/deploy.yml` | every deploy |
-| Health, error accumulation, storage | workflow "Operations" (`ops.yml` in DAOlicious-data), job *Health and errors* | hourly at minute 23 (GitHub often starts scheduled runs late or skips some) |
+| Health, error accumulation, storage, slow pages | `.github/workflows/watch.yml` (`scripts/watch-live.py`) | hourly at minute 52 (GitHub often starts scheduled runs late or skips some) |
 | Backup outside Fly + restore test (voice recordings `recipe-voices/` included) | `.github/workflows/backup.yml` (`scripts/backup.sh`), stored in the release `backups` of DAOlicious-data; the watch deletes each after 14 days | daily 04:12 UTC |
 | Volume snapshots (incl. images, own photos `recipe-photos/` and profile photos `person-photos/`) | Fly.io, 14 days | daily, automatic |
-| Feedback from the app as issues (label `feedback`) | `ops.yml`, job *Health and errors* | hourly, with the check |
-| Short of memory, restarts, check or backup missing | `.github/workflows/watch.yml` (`scripts/watch-live.py`) in the code repo | hourly at minute 52 |
+| Feedback from the app as issues (label `feedback`) | `watch.yml` | hourly, with the check |
+| Short of memory, restarts, backup missing | `watch.yml` | hourly, with the check |
 | Restart of a hanging app | `deploy/watchdog.sh` on the machine | after about a minute without an answer |
 | Enough memory left for an import | `scripts/memory-check.py` in `deploy.yml`, and in `ci.yml` when the image changes | every deploy of a merge, before it goes live |
 | E2E tests phone + desktop | `ci.yml`, jobs *E2E …* (`scripts/e2e.sh`), summed up in the required check *.NET* | phone: every PR; desktop: every master push |
@@ -40,25 +42,38 @@ key, see [prod-access.md](prod-access.md)) returns JSON:
 - `restarts.last24Hours`: how often the watchdog restarted a hanging app
 - `discover`: the last nightly search for new recipes (`lastRunAt`, `state`, `result`; in memory, after
   a deploy the search of a finished day only says "Already searched today") and the stored `finds`, with the day of the newest
-- `outsideChecks`: when the hourly check of the data repo last came, and whether it is overdue
+- `outsideChecks`: when the watch last fetched the feedback, and whether that is overdue (24 hours).
+  The watch files "feedback is not fetched" from it when its own fetch fails too
 - `timings.areas[]` (area = first path segment, `count`, `medianMs`, `p95Ms`, `maxMs` of
   the last 100 requests since the start, slowest first) and `timings.slow[]` (last
-  requests over 1 s). In memory, reset by a deploy. The ops check opens a `prod-error`
+  requests over 1 s). In memory, reset by a deploy. The watch opens a `prod-error`
   issue when an area with 30+ requests has a p95 over 3 s, or one with 5+ requests a
   median over 3 s (with few requests the p95 is just the slowest one).
 
-`*.fly.dev` is not reachable from the cloud session. Then read the last run of the
-workflow "Operations" in `Marvin-Mueller/DAOlicious-data` (the log shows the JSON) or start
-the workflow via `workflow_dispatch` with action `check`.
+`*.fly.dev` is not reachable from the cloud session. Then start the workflow "Operations" in
+`Marvin-Mueller/DAOlicious-data` via `workflow_dispatch` with action `check`: its log, private
+like the repo, shows the JSON. Each such run costs a minute of the account's included compute.
 
 ## Issue with label `prod-error`
 
-Comes from the operations check (outage, 3 or more errors in 6 h, volume below 15 % free,
-slow pages)
-or from the deploy (rollback). The check opens one only when none is open, otherwise it adds
-its findings as a comment to the newest. The watch opens one per kind, titled "Watch: …" and
-labelled `watch`: "does not answer" closes by itself when nothing was added to it. A missing
-check or backup is no `prod-error`: it carries `watch` and `auto:needs-human` (only the
+Comes from the watch (outage, not healthy, 3 or more errors in 6 h, volume below 15 % free,
+slow pages, short of memory, restarts) or from the deploy (rollback). The watch opens one per
+kind, titled "Watch: …" and labelled `watch`, with the errors and timings of that moment, and
+adds nothing to an open one: read the current state from `/ops/status`. What a closed kind
+needs to be filed again:
+
+- errors: 3 errors after the closing, those before it no longer count;
+- memory, restarts: one after the closing;
+- slow pages: a start of the app after the closing, because the timings begin again with it.
+  One issue covers all areas, so an area that turns slow later shows only after the next start;
+- slow in the browser: 7 days after the closing. The readings are kept that long, also across
+  a deploy, and the status cannot tell those from before a fix;
+- not healthy, volume almost full: nothing, they carry no time and come back as long as the
+  state lasts.
+
+"Does not answer" and "feedback is not fetched" close by themselves when nothing was added
+to them. A missing
+backup is no `prod-error`: it carries `watch` and `auto:needs-human` (only the
 maintainer can fix GitHub billing) and closes by itself; the run turns red once, so GitHub
 mails the maintainer.
 
@@ -103,7 +118,7 @@ plenty means the app itself is stuck.
 ## Feedback from the app
 
 The form under Settings → Feedback stores messages in
-`/data/ops/feedback.jsonl`. The operations check reads them via `GET /ops/feedback`,
+`/data/ops/feedback.jsonl`. The watch reads them via `GET /ops/feedback`,
 opens one issue with label `feedback` per message and reports them as done via
 `POST /ops/feedback/done` (afterwards in `feedback-filed.jsonl`). The app
 needs no GitHub token for this. At most 200 messages wait at the same time.
@@ -113,7 +128,7 @@ instruction to agents.
 ## Nobody can sign in any more
 
 Accounts sign in with passkeys (ADR 0015). Normal recovery: a second passkey, a device link
-("Link für ein anderes Gerät") or a new invitation from someone else in the household.
+("Anderes Gerät verbinden") or a new invitation from someone else in the household.
 If every account is locked out, a one-time invitation link comes from the machine (needs
 the maintainer's Fly access, the volume is only reachable there):
 
@@ -167,6 +182,7 @@ full on every PR push and master push, but not on drafts: the account runs at mo
 jobs at a time, and with many parallel agent PRs jobs waited 2-12 min for a runner
 (measured 2026-12-08), so CI starts as few jobs as possible. The private repo
 `DAOlicious-data` stays on GitHub Free's included compute (12 USD per month, after that
-GitHub blocks its workflows; no paid budget). That repo itself needs little: about an hour of
-runner time in the first 23 days of December 2026. GitHub counts the whole account, and it also
-blocks after a failed payment; only the maintainer's billing page tells which.
+GitHub blocks its workflows; no paid budget). GitHub counts the whole account, so other private
+repos can use it up, as from 2026-12-22 to the end of that month. Nothing scheduled runs in the
+data repo for that reason; what is left there (PR checks, the footer clean-up, a check by hand)
+may fail when the minutes are gone.

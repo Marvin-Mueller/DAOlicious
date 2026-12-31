@@ -268,7 +268,7 @@ public sealed partial class AppRecipeContentTests
         var html = await RenderAsync(recipe);
 
         Assert.Equal(2, Count(html, "<li class=\"ingredients__item"));
-        Assert.Contains("data-testid=\"left-out\"", html, StringComparison.Ordinal);
+        Assert.Contains("data-testid=\"left-out-fold\"", html, StringComparison.Ordinal);
         Assert.Contains($"<a class=\"swap-link\" href=\"{AppRoutes.Why(recipe.Id, 1)}\">Quark</a>", html, StringComparison.Ordinal);
     }
 

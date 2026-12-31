@@ -15,7 +15,8 @@ COPY . .
 # here they only cost time (about 5x slower compile) and do not change the output.
 # The NuGet cache mount survives between builds on the builder, so restore downloads nothing.
 # The scorer starts anew for every import: precompiled (ReadyToRun) it needs 27 MB instead of the
-# 57 MB it takes when it compiles itself at each start (ADR 0003).
+# 57 MB it takes when it compiles itself at each start (ADR 0003). Without tiered compilation it
+# also stays there for a batch: recompiling its busy methods took 60 MB more after a few recipes.
 RUN --mount=type=cache,id=nuget,target=/root/.nuget/packages \
     tfm=$(sed -n 's:.*<TargetFramework>[[:space:]]*\([^<[:space:]]*\)[[:space:]]*</TargetFramework>.*:\1:p' Directory.Build.props | head -n 1) \
  && test -n "$tfm" \
@@ -25,6 +26,7 @@ RUN --mount=type=cache,id=nuget,target=/root/.nuget/packages \
  && dotnet publish src/DAOlicious.Ingest.Cli/DAOlicious.Ingest.Cli.csproj -c Release \
         -p:RunAnalyzers=false -p:EnforceCodeStyleInBuild=false \
         --use-current-runtime --self-contained false -p:PublishReadyToRun=true \
+        -p:TieredCompilation=false \
         -o "/out/src/DAOlicious.Ingest.Cli/bin/Debug/$tfm" \
  && cp Directory.Build.props /out/
 
@@ -32,8 +34,11 @@ RUN --mount=type=cache,id=nuget,target=/root/.nuget/packages \
 # Runtime: ASP.NET + Python for the on-demand import
 # ---------------------------------------------------------------------------
 FROM mcr.microsoft.com/dotnet/aspnet:11.0-resolute AS runtime
+# Pango and HarfBuzz set the text of the cookbook's PDF (WeasyPrint, ADR 0100). The two fonts have
+# the signs its own Latin ones lack: arrows, ticks, Cyrillic and Greek, and emoji.
 RUN apt-get update \
  && apt-get install -y --no-install-recommends python3 python3-venv ca-certificates \
+        libpango-1.0-0 libpangoft2-1.0-0 libharfbuzz-subset0 fonts-dejavu-core fonts-noto-color-emoji \
  && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
@@ -43,7 +48,8 @@ COPY ingest/pyproject.toml ingest/requirements.txt ingest/
 RUN python3 -m venv ingest/.venv \
  && python3 -c "import tomllib; print('\n'.join(tomllib.load(open('ingest/pyproject.toml', 'rb'))['project']['dependencies']))" > /tmp/deps.txt \
  && ingest/.venv/bin/pip install --no-cache-dir -c ingest/requirements.txt -r /tmp/deps.txt \
- && rm /tmp/deps.txt
+ && rm /tmp/deps.txt \
+ && ingest/.venv/bin/python -c "import weasyprint"
 COPY ingest/ ingest/
 # Editable install: score_bridge.py finds the repo root via __file__.
 RUN ingest/.venv/bin/pip install --no-cache-dir --no-deps -e ingest/

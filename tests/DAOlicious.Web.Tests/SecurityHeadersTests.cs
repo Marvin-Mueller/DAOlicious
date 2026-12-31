@@ -105,7 +105,7 @@ public sealed partial class SecurityHeadersTests : IDisposable
         var policy = SecurityHeaders.Policy("abc");
 
         Assert.Contains("script-src 'self' 'nonce-abc' 'wasm-unsafe-eval';", policy, StringComparison.Ordinal);
-        Assert.Contains("img-src 'self' data: blob: https://tile.openstreetmap.org;", policy, StringComparison.Ordinal);
+        Assert.Contains("img-src 'self' data: blob: https://tile.openstreetmap.org https://recipecontent.fooby.ch;", policy, StringComparison.Ordinal);
         Assert.Contains("frame-src https://www.youtube-nocookie.com https://player.vimeo.com;", policy, StringComparison.Ordinal);
         Assert.DoesNotContain("'unsafe-eval'", policy, StringComparison.Ordinal);
         Assert.DoesNotContain("script-src 'self' 'unsafe-inline'", policy, StringComparison.Ordinal);

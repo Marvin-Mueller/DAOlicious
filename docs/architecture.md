@@ -94,7 +94,8 @@ one), each written by one store class in the web app with an atomic write-then-m
   [features/occasions.md](features/occasions.md)), `saved-menus.json` and `menu-designs.json` (menus and print designs of one's own,
   [features/menu-booklet.md](features/menu-booklet.md)).
 - Cooking: `cook-together.json` (a recipe two people are cooking right now,
-  [features/cooking-together.md](features/cooking-together.md)).
+  [features/cooking-together.md](features/cooking-together.md)), `cooked.json` (dishes finished in the
+  last hours and what that changed, for the undo, [features/after-cooking.md](features/after-cooking.md)).
 - Shopping: `shopping-list.json`, `shopping-share.json`, `shopping-prices.json`,
   `receipt-aliases.json`, `shopping-aisles.json`, `shopping-products.json`,
   `checked-products.json` (barcodes checked last), `pantry.json`,
@@ -142,6 +143,9 @@ runtime reads it as `StepTags` and only shows it.
 Change them only together: skill
 `.claude/skills/change-schema`. The only exception: the runtime deletes rows permanently
 (`SqliteRecipeCommands`, after 7 days in the trash, ADR 0013).
+
+The words around a purpose ("zum Braten mit Speck") are one list for both sides:
+`ingest/daolicious_ingest/purposes.json`, read by the parser and embedded in `DAOlicious.Knowledge`.
 
 ## Languages
 
