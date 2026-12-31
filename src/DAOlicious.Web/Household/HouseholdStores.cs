@@ -87,7 +87,12 @@ public sealed class HouseholdStores
         Votes = new DishVoteStore(folder);
         PlanSettings = new PlanSettingsStore(folder);
         BorderTrip = new BorderTripStore(folder);
-        Areas = new FeatureAreaStore(folder);
+        Areas = new FeatureAreaStore(folder)
+        {
+            Traces = () => HouseholdSettling.Traces(this),
+            Today = Today,
+            Logger = logger,
+        };
         Occasions = new OccasionStore(folder);
         SavedMenus = new SavedMenuStore(folder);
         MenuDesigns = new MenuDesignStore(folder);

@@ -534,7 +534,9 @@ public sealed partial class ScanTests : IDisposable
     public async Task WithoutTheDiary_ThePageSaysWhyADishIsMissing()
     {
         Assert.Contains("Speisekarte\u00a0· Gericht\u00a0· Zutat\u00a0· Einkaufsliste\u00a0· Kassenzettel\u00a0· Vorräte", await EntryAsync(), StringComparison.Ordinal);
-        _app.Services.GetRequiredService<HouseholdRegistry>().Home.Areas.Save(FeatureAreaChoice.AllOn with { Off = [nameof(FeatureArea.Diary)] });
+        var areas = _app.Services.GetRequiredService<HouseholdRegistry>().Home.Areas;
+        areas.ShowEverything();
+        areas.Save(FeatureAreaChoice.AllOn with { Off = [nameof(FeatureArea.Diary)] });
         Recognises("""{"v":1,"kind":"meal","sure":true,"foods":[]}""");
         var page = await PageAsync(await ScannedAsync());
 
