@@ -58,6 +58,59 @@ public sealed class ToldRecipeTests : IDisposable
     }
 
     [Fact]
+    public void SavedAgain_WhileTheDeviceStillHasItsCopy_TheRecipeKeepsOneRecording()
+    {
+        var draft = _drafts.CreateBlank();
+        _drafts.MarkTold(draft, 7);
+        _drafts.KeepVoice(draft, new ToldBy("Oma", Day), Audio());
+        HandOver(draft);
+        var file = Assert.Single(Voices).File;
+
+        _drafts.KeepVoice(draft, new ToldBy(null, Day), Audio());
+        HandOver(draft);
+        Assert.Equal(("Oma", file), (Assert.Single(Voices).By, Voices[0].File));
+
+        // From another device, without a copy, and with the name put right.
+        _drafts.KeepVoice(draft, new ToldBy("Oma Rosa", Day), null);
+        HandOver(draft);
+        Assert.Equal(("Oma Rosa", file), (Assert.Single(Voices).By, Voices[0].File));
+        Assert.Equal("?told=7", TellEndpoints.AfterSave(_drafts, draft));
+        _ = Assert.Single(Directory.GetFiles(_voices.Folder));
+
+        _drafts.KeepVoice(draft, new ToldBy("Oma Rosa", Day, Keep: false), null);
+        HandOver(draft);
+        Assert.Null(Assert.Single(Voices).File);
+        Assert.Empty(Directory.GetFiles(_voices.Folder));
+    }
+
+    [Fact]
+    public async Task ADeviceThatNeverSawTheSavedRecipe_AsksWhatBecameOfItsRecording()
+    {
+        using var host = new RecipeListEndpointTests();
+        var drafts = host.Services.GetRequiredService<DraftStore>();
+        var draft = drafts.CreateBlank();
+        drafts.MarkTold(draft, 7);
+        Task<string> AskAsync()
+        {
+            return host.Client.GetStringAsync(new Uri($"{TellEndpoints.PostPath}/7", UriKind.Relative));
+        }
+
+        Assert.Contains("\"open\"", await AskAsync(), StringComparison.Ordinal);
+
+        drafts.MarkSaved(draft, "eigen-1");
+        var left = await AskAsync();
+        Assert.Contains("\"left\"", left, StringComparison.Ordinal);
+        Assert.Contains("\"recipe\":\"eigen-1\"", left, StringComparison.Ordinal);
+
+        drafts.KeepVoice(draft, new ToldBy(null, Day, Keep: false), null);
+        drafts.HandOverVoice(draft, "eigen-1", _extras, _voices);
+        Assert.Contains("\"taken\"", await AskAsync(), StringComparison.Ordinal);
+
+        drafts.Delete(draft);
+        Assert.Contains("\"gone\"", await AskAsync(), StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void WithoutTheRecording_OnlyThePersonStays_AndNobodyWithoutAName()
     {
         var draft = _drafts.CreateBlank();

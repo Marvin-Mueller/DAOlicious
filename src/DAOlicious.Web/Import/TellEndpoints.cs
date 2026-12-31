@@ -36,6 +36,23 @@ public static class TellEndpoints
         };
     }
 
+    /// <summary>
+    /// The same for a device that never came by that address (saving runs in the background): asked for
+    /// by the recording's number. A draft that is gone takes no recording any more.
+    /// </summary>
+    internal static ToldOutcome Outcome(DraftStore drafts, IImportJobScheduler jobs, long recording) =>
+        drafts.FindTold(recording) switch
+        {
+            null => new("gone"),
+            { } draft when jobs.IsSaving(draft) || drafts.SavedAs(draft) is null => new("open"),
+            { } draft when drafts.IsVoiceSettled(draft) => new("taken"),
+            { } draft => new("left", drafts.SavedAs(draft)),
+        };
+
+    /// <param name="State">"open" (not saved yet), "taken" (the recipe has it, or nobody wants it), "left" or "gone".</param>
+    /// <param name="Recipe">The saved recipe that did not get the recording.</param>
+    internal sealed record ToldOutcome(string State, string? Recipe = null);
+
     /// <summary>Address the words are posted to.</summary>
     public static string PostPath => Path;
 
@@ -53,6 +70,8 @@ public static class TellEndpoints
             drafts.MarkTold(id, recording ?? 0);
             return Results.LocalRedirect(ImportActivity.StatusHref(jobs.RunInBackground(jobs.EnqueueExtractDraft(id))));
         });
+        _ = app.MapGet($"{Path}/{{recording:long}}", (long recording, DraftStore drafts, IImportJobScheduler jobs) =>
+            Results.Json(Outcome(drafts, jobs, recording)));
         return app;
     }
 }

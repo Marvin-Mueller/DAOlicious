@@ -36,12 +36,13 @@ Decisions: [ADR 0091](../adr/0091-family-voices.md).
 4. The check page asks who told it and whether to **keep the recording** (on by default). Kept, it goes
    along with "Speichern" and the save job hands it to the recipe; a save that fails leaves it with the
    draft, where the next one finds it. Otherwise it is deleted from the device and never reached the
-   server. The device drops its copy only once the recipe has the recording or nobody wants it: the
-   address of the saved recipe says so (`TellEndpoints.AfterSave`). A recipe that did not get it (no
-   room left, or it never came along) offers it in its sheet "Person und Stimme". "Speichern" waits
-   until the recording is in the form. Name and switch are remembered with the draft. After a
-   discarded draft the recording stays on the device; the first recipe page or "Erzählen" opened a
-   week later deletes it.
+   server. The device drops its copy only once the recipe has the
+   recording or nobody wants it: the address of the saved recipe says so (`TellEndpoints.AfterSave`). Whoever never came by that address gets the answer from the next recipe
+   page, which asks the server (`TellEndpoints.Outcome`). A recipe that did not get it (no room left, or
+   it never came along) offers it in its sheet "Person und Stimme", which opens by itself. "Speichern"
+   waits until the recording is in the form. Name and switch are remembered with the draft. Saved a
+   second time, the recipe keeps its one recording (`told-given.txt`). When the draft is gone, discarded
+   or expired, the recording goes back to "Erzählen", which offers it again; "Neu aufnehmen" deletes it.
 5. A browser closes a page that takes too much memory. The next visit notices that and offers
    typing, or another try. A second window does not mistake one that is still writing for it (Web Lock `dao-tell`).
 

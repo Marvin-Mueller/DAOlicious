@@ -84,7 +84,8 @@
 
 @* Always here, also without room for another recording: the script drops the device's copy of a stored one. *@
 <div hidden data-page-script="@Assets["js/pages/voice-recorder.js"]" data-voice-of="@($"{Households.For(HttpContext).Id}/{RecipeId}")"
-     data-told-of="@ToldVoice.OfCheck(Households.For(HttpContext).Id)" data-told-taken="@Taken" data-told-left="@Left"
+     data-told-of="@ToldVoice.OfCheck(Households.For(HttpContext).Id)" data-tell-of="@ToldVoice.OfTell(Households.For(HttpContext).Id)"
+     data-told-ask="@TellEndpoints.PostPath" data-told-quiet="@(ProblemText is not null)" data-told-taken="@Taken" data-told-left="@Left"
      data-voice-stored="@(Result is RecipeVoiceEndpoints.Saved or RecipeVoiceEndpoints.SavedWithoutPhoto)"></div>
 @if (RecipeVoiceStore.CanAdd(Voices))
 {

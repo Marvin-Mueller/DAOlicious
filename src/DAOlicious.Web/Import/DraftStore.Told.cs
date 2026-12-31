@@ -20,6 +20,7 @@ public sealed partial class DraftStore
 {
     private const string ToldFile = "told.txt";
     private const string SettledFile = "told-settled.txt";
+    private const string GivenFile = "told-given.txt";
 
     /// <summary>Notes that the draft's text was told, with the recording's number on the device (0 = none).</summary>
     public void MarkTold(string id, long recording) =>
@@ -47,6 +48,12 @@ public sealed partial class DraftStore
 
     /// <summary>The device may drop its copy: the saved recipe has the recording, or nobody wants it. Stays with the draft.</summary>
     public bool IsVoiceSettled(string id) => File.Exists(SettledOf(id));
+
+    /// <summary>The draft whose recording has this number on the device; null once it is gone (discarded or expired).</summary>
+    public string? FindTold(long recording) =>
+        recording > 0 && Directory.Exists(Root)
+            ? Directory.EnumerateDirectories(Root).Select(d => Path.GetFileName(d)).FirstOrDefault(d => ToldRecording(d) == recording)
+            : null;
 
     /// <summary>Remembers the choice only, for a draft that is checked further.</summary>
     public void KeepTeller(string id, ToldBy teller) =>
@@ -78,7 +85,7 @@ public sealed partial class DraftStore
 
     /// <summary>
     /// Gives the saved recipe its teller and their recording. What was handed over leaves the draft, so
-    /// saving it twice adds nothing twice; what the household has no room for any more stays with the draft.
+    /// saving it twice adds nothing twice, also when the device sends its copy again; what the household has no room for any more stays with the draft.
     /// </summary>
     public void HandOverVoice(string id, string recipeId, RecipeExtrasStore extras, RecipeVoiceStore voices)
     {
@@ -86,6 +93,14 @@ public sealed partial class DraftStore
         ArgumentNullException.ThrowIfNull(voices);
         if (Teller(id) is not { } teller)
         {
+            return;
+        }
+
+        if (ReadLine(id, GivenFile) is { } given && extras.Get(recipeId).Voices?.FirstOrDefault(v => v.File == given) is { } known)
+        {
+            ChangeGiven(recipeId, known, teller, extras, voices);
+            _ = WriteWhole(SettledOf(id), string.Empty);
+            DropVoice(id, teller);
             return;
         }
 
@@ -109,11 +124,30 @@ public sealed partial class DraftStore
         var voice = new VoiceRecording(file, teller.On, teller.By, Id: file is null ? $"{Guid.NewGuid():N}" : null);
         if (extras.AddVoice(recipeId, voice).Stored)
         {
+            if (file is not null)
+            {
+                _ = WriteWhole(Path.Combine(FolderOf(id), GivenFile), file);
+            }
+
             DropVoice(id, teller);
         }
         else
         {
             voices.Delete(voice);
+        }
+    }
+
+    /// <summary>The recipe has this recording from an earlier save: only a new name or "do not keep" changes anything.</summary>
+    private static void ChangeGiven(string recipeId, VoiceRecording known, ToldBy teller, RecipeExtrasStore extras, RecipeVoiceStore voices)
+    {
+        if (teller.By is { } by && by != known.By)
+        {
+            _ = extras.ChangeVoice(recipeId, known.Key, v => v with { By = by });
+        }
+
+        if (!teller.Keep && extras.RemoveVoice(recipeId, known.Key, known.File) is { } gone)
+        {
+            voices.Delete(gone);
         }
     }
 

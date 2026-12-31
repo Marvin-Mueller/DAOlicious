@@ -241,18 +241,54 @@
         history.replaceState(history.state, '', url);
     };
 
-    // What became of a told recording (TellEndpoints.AfterSave). One the recipe did not get is offered in its sheet.
-    const week = 7 * 24 * 60 * 60 * 1000;
-    const settleTold = async (mark, of) => {
-        const { toldOf, toldTaken, toldLeft } = mark.dataset;
-        if (toldTaken || toldLeft) {
-            delete mark.dataset.toldTaken;
-            delete mark.dataset.toldLeft;
-            dropFromAddress('told', 'told-left');
+    // What became of the told recordings that still wait on this device. Only one the recipe has, or nobody
+    // wants, is dropped here. One the recipe did not get goes to its sheet; one whose draft is gone goes back
+    // to "Erzählen", which offers it again. "opened" is the recipe on the page: true when it got one.
+    const settle = async ({ toldOf, tellOf }, id, state, recipe, opened) => {
+        let isHere = false;
+        // "Speichern" before the check page's script ran leaves it under the name of "Erzählen".
+        for (const from of [toldOf, tellOf]) {
+            if (state === 'taken') await parts.dropOne(from, id);
+            else if (state === 'left') isHere = !!(await parts.move(from, recipe, id))?.length || isHere;
+            else if (state === 'gone' && from !== tellOf) await parts.move(from, tellOf, id);
         }
-        if (toldTaken) await parts.dropOne(toldOf, Number(toldTaken));
-        if (toldLeft) await parts.move(toldOf, of, Number(toldLeft));
-        await parts.dropOlder(toldOf, Date.now() - week);
+        return isHere && recipe === opened;
+    };
+    // The address of a recipe just saved says it at once (TellEndpoints.AfterSave).
+    const settleOpened = async (mark, of) => {
+        const { toldTaken, toldLeft } = mark.dataset;
+        if (!toldTaken && !toldLeft) return false;
+        delete mark.dataset.toldTaken;
+        delete mark.dataset.toldLeft;
+        dropFromAddress('told', 'told-left');
+        return settle(mark.dataset, Number(toldTaken || toldLeft), toldTaken ? 'taken' : 'left', of, of);
+    };
+    // Saving runs in the background, so many a person never comes by that address: the server is asked.
+    const settleOthers = async (mark, of) => {
+        const { toldOf, toldAsk } = mark.dataset;
+        if (!toldOf) return false;
+        let isHere = false;
+        for (const id of await parts.ids(toldOf)) {
+            try {
+                const { state, recipe } = await (await fetch(`${toldAsk}/${id}`)).json();
+                const to = recipe && `${of.slice(0, of.indexOf('/'))}/${recipe}`;
+                isHere = await settle(mark.dataset, id, state, to, of) || isHere;
+            } catch { /* offline: the next recipe page asks again */ }
+        }
+        return isHere;
+    };
+
+    // A recording kept on the device for this page: into the empty recorder.
+    const offer = async (box, of) => {
+        const found = await parts.newest(of);
+        if (!found || !box.isConnected || shownOf() !== of || box.dataset.state !== 'idle' || take || starting) return false;
+        finish(box, of, found.id, found.blob);
+        say(box, box.dataset.textFound);
+        return true;
+    };
+    // The recipe came without its voice: say so, in the sheet that has it, unless the page already does.
+    const point = (box, mark) => {
+        if (mark.dataset.toldQuiet === undefined && !document.querySelector(':popover-open')) box.closest('[popover]')?.showPopover();
     };
 
     // After every page change and refresh: the server's markup knows nothing of the state here.
@@ -262,7 +298,7 @@
         const box = $('[data-recorder]', document);
         if (take && (take.of !== of || take.box !== box)) stop(take);
         if (!mark) return;
-        const settled = settleTold(mark, of);
+        const opened = settleOpened(mark, of);
         const stored = mark.hasAttribute('data-voice-stored');
         if (stored) {
             mark.removeAttribute('data-voice-stored');
@@ -289,11 +325,9 @@
             return;
         }
         clear(box);
-        await settled;
-        const found = await parts.newest(of);
-        if (!found || !box.isConnected || shownOf() !== of || box.dataset.state !== 'idle' || take || starting) return;
-        finish(box, of, found.id, found.blob);
-        say(box, box.dataset.textFound);
+        const isLeft = await opened;
+        if (await offer(box, of) && isLeft) point(box, mark);
+        if (await settleOthers(mark, of) && await offer(box, of)) point(box, mark);
     };
 
     window.Blazor?.addEventListener('enhancedload', init);

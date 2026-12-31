@@ -41,6 +41,14 @@ async function toCheckPage(page: Page) {
   await expect(page.getByRole('switch', { name: 'Aufnahme behalten' })).toBeVisible();
 }
 
+/** The saved recipe opens the sheet that has the recording it did not get. */
+async function expectOffered(page: Page) {
+  await expect(page.getByRole('dialog', { name: 'Person und Stimme' })).toBeVisible();
+  await expect(page.locator('[data-recorder]')).toHaveAttribute('data-state', 'done');
+  await expect(page.getByText('Diese Aufnahme war noch nicht gespeichert.')).toBeVisible();
+  expect(await partsLeft(page)).toBeGreaterThan(0);
+}
+
 async function save(page: Page) {
   await page.getByRole('button', { name: 'Speichern' }).click();
   await page.waitForURL('**/recipe/**', { timeout: 60_000 });
@@ -193,12 +201,63 @@ test('A recording the recipe did not get is offered in its sheet', async ({ page
   await page.locator('[data-told-audio]').evaluate((input: HTMLInputElement) => { input.value = ''; });
   await save(page);
 
-  await expect(page.locator('[data-recorder]')).toHaveAttribute('data-state', 'done');
-  expect(await partsLeft(page)).toBeGreaterThan(0);
+  await expectOffered(page);
   expect(new URL(page.url()).search).toBe('');
 });
 
-/** Makes the only recording on the device look as if it was made (and, on the check page, moved) days ago. */
+test('A recipe saved before the check page\'s script ran offers its recording too', async ({ page }) => {
+  // Not by a route: the service worker would answer past it.
+  await page.addInitScript(() => {
+    const append = HTMLHeadElement.prototype.append;
+    HTMLHeadElement.prototype.append = function (...added) {
+      append.apply(this, added.filter(el => !(el instanceof HTMLScriptElement && el.src.includes('/told-voice'))));
+    };
+  });
+  await page.goto('/import/tell');
+  await record(page);
+  await words(page).fill('Zwei Pastinaken anbraten.');
+  await page.getByRole('button', { name: 'Weiter', exact: true }).click();
+  await page.waitForURL('**/import/draft/**', { timeout: 30_000 });
+  await save(page);
+
+  await expectOffered(page);
+});
+
+test('A saved recipe nobody opened gets its recording\'s outcome from the server', async ({ page }) => {
+  await page.goto('/import/tell');
+  await record(page);
+  await words(page).fill('Zwei Pastinaken anbraten.');
+  await toCheckPage(page);
+  await page.getByRole('button', { name: 'Speichern' }).click();
+  await page.waitForURL(url => !url.pathname.startsWith('/import/draft/'));
+  // Off to another recipe while this one is still being saved.
+  await page.goto('/recipe/yellow-kartoffelstock');
+  expect(await partsLeft(page)).toBeGreaterThan(0);
+
+  await expect(async () => {
+    await page.reload();
+    await expect.poll(() => partsLeft(page), { timeout: 2000 }).toBe(0);
+  }).toPass({ timeout: 60_000 });
+});
+
+test('The recording of a discarded draft waits on "Erzählen"', async ({ page }) => {
+  await page.goto('/import/tell');
+  await record(page);
+  await words(page).fill('Zwei Pastinaken anbraten.');
+  await toCheckPage(page);
+  await page.getByRole('button', { name: 'Verwerfen' }).click();
+  await page.waitForURL('**/import');
+
+  const asked = page.waitForResponse('**/import/told/*');
+  await page.goto('/recipe/yellow-kartoffelstock');
+  await asked;
+  await expect(async () => {
+    await page.goto('/import/tell');
+    await expect(page.getByLabel('Aufnahme anhören')).toBeVisible({ timeout: 2000 });
+  }).toPass();
+});
+
+/** Makes the only recording on the device look as if it was made days ago. */
 const age = (page: Page, days: number) => page.evaluate(ago => new Promise<number>(done => {
   const request = indexedDB.open('dao-voice', 1);
   request.onsuccess = () => {
