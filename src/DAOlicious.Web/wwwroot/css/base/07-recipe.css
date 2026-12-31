@@ -27,7 +27,7 @@
     .recipe__main { grid-area: main; }
     .recipe__steps { grid-area: steps; }
     /* Own note, photos and videos follow the steps in the reading column. */
-    .recipe__layout > .recipe-extras { grid-column: 1; }
+    .recipe__layout > .recipe-extras, .recipe__layout > .recipe-note { grid-column: 1; }
     .recipe__aside {
         grid-area: aside;
         position: sticky;
