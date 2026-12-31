@@ -1,18 +1,17 @@
 import { test, expect, expectNoHorizontalScroll, afterPost } from './fixtures';
 
 // "Hat der Ersatz geklappt?": one row per substitute the party cooks with, inside the
-// list of the "Wie war's?" card, right below the people, so after cooking there is one place to answer
-// (recipe page and cooking mode). For the demo household (histamine and lactose) only coconut milk works for the
+// list of the "Wie war's?" card, right below the people, so there is one place to answer
+// (recipe page). For the demo household (histamine and lactose) only coconut milk works for the
 // crème fraîche, so after a "no" it is still the substitute (learning only reorders, it never
 // hides the only one that works) and the traffic light stays. Which substitute moves up when
 // several work is covered by SubstituteExperienceTests. Runs in the second household of
 // scripts/e2e.sh (project "handy-fresh"): no spec of the shared demo household sees the answer.
 
 test('Substitute worked: the answer shows, the only working substitute stays, the light stays', async ({ page }) => {
-  // The cooking mode's last screen asks the open substitute in the same card as "Wie war's?".
+  // The cooking mode's last screen offers the open substitute under "Nicht ganz".
   await page.goto('/recipe/yellow-pasta-cremefraiche/cook');
-  await expect(page.locator('#vertragen-jetzt .tried__list > .tried__row--swap')).toHaveCount(1);
-  await expect(page.locator('#ersatz-geklappt')).toHaveCount(1);
+  await expect(page.locator('#cook-finish input[name=notWorked]')).toHaveCount(1);
 
   await page.goto('/recipe/yellow-pasta-cremefraiche');
   await page.locator('#vertragen .fold__summary').click(); // "Wie war's?" is folded on the recipe page
@@ -49,5 +48,5 @@ test('Substitute worked: the answer shows, the only working substitute stays, th
 
   // Answered: the cooking mode no longer asks about it.
   await page.goto('/recipe/yellow-pasta-cremefraiche/cook');
-  await expect(page.locator('#ersatz-geklappt')).toHaveCount(0);
+  await expect(page.locator('#cook-finish input[name=notWorked]')).toHaveCount(0);
 });

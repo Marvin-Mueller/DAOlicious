@@ -47,6 +47,7 @@ public sealed class BorderCountTests : IDisposable
     [InlineData("migros", "Rue Exemple 2, 74100 Annemasse", 46.19, 6.23, "FR")]
     [InlineData("rewe", "Beispielweg 4, 50667 Köln", 50.94, 6.96, "DE")]
     [InlineData("rewe", "Beispielweg 4, 67655 Kaiserslautern", 49.44, 7.77, "DE")]
+    [InlineData("own", "67655 Kaiserslautern", 49.44, 7.77, "DE")]
     [InlineData("own", "57100 Thionville", 49.36, 6.17, "FR")]
     [InlineData("own", "67000 Strasbourg", 48.58, 7.75, "FR")]
     [InlineData("own", "D-79761 Waldshut", 47.62, 8.21, "DE")]
@@ -107,6 +108,12 @@ public sealed class BorderCountTests : IDisposable
     [InlineData("Suppenfleisch", "meat")]
     [InlineData("Hühnersuppe", null)]
     [InlineData("Lachsschinken", "meat")]
+    [InlineData("Merguez", "meat")]
+    [InlineData("Spareribs", "meat")]
+    [InlineData("Rippli", "meat")]
+    [InlineData("Pulled Pork", "meat")]
+    [InlineData("Chicken Wings", "meat")]
+    [InlineData("Schlagobers 1 l", "butter")]
     [InlineData("Schweinelachse", "meat")]
     [InlineData("Lammlachs", "meat")]
     [InlineData("Lachs mit Speck", null)]
@@ -128,6 +135,8 @@ public sealed class BorderCountTests : IDisposable
     [InlineData("500 g, Hackfleisch", "meat")]
     [InlineData("½ Kilo Hackfleisch", "meat")]
     [InlineData("Selleriesteak", null)]
+    [InlineData("Veggie-Schnitzel 400 g", null)]
+    [InlineData("Veggie-Hack 700 g", null)]
     [InlineData("Käseschnitzel", null)]
     [InlineData("Speckbohnen", null)]
     [InlineData("Katzenfutter Huhn", null)]
@@ -197,6 +206,11 @@ public sealed class BorderCountTests : IDisposable
     [InlineData("Hackfleisch 20% Fett 500 g", 500)]
     [InlineData("500 g Hackfleisch", 500)]
     [InlineData("1,5 kg Hackfleisch", 1500)]
+    [InlineData("1,500 kg Hackfleisch", 1500)]
+    [InlineData("1.500 g Hackfleisch", 1500)]
+    [InlineData("Hackfleisch 1.200g", 1200)]
+    [InlineData("1,250 Gramm Hackfleisch", 1250)]
+    [InlineData("0,500 g Hackfleisch", null)]
     [InlineData("500 Gramm Hackfleisch", 500)]
     [InlineData("1 Kilo Hackfleisch", 1000)]
     [InlineData("1 Pfund Hackfleisch", 500)]
@@ -243,6 +257,37 @@ public sealed class BorderCountTests : IDisposable
         Assert.Equal("de", Assert.Single(list.GetAll()).BoughtAt);
         list.Toggle(ShoppingList.KeyOf("Hackfleisch"));
         Assert.Null(Assert.Single(list.GetAll()).BoughtAt);
+    }
+
+    [Fact]
+    public void APointInMillilitres_IsAThousand() => Assert.Equal(new PackSize(1000, PackSize.Millilitres), LineSize.Of("1.000 ml Rahm"));
+
+    [Fact]
+    public void WhatWasTickedOnTheLastTrip_IsNotCountedOnTheNext()
+    {
+        var list = new ShoppingListStore(Path.Combine(_dir, "shopping-list.json"));
+        _ = list.AddOwn("900 g Hackfleisch");
+        list.ChooseTrip("de");
+        list.Toggle(ShoppingList.KeyOf("900 g Hackfleisch"));
+        list.ChooseTrip(null);
+        list.ChooseTrip("ch");
+
+        Assert.Null(BorderCount.Of(list.GetAll(), [Swiss], [German, Swiss], "CH", Party(), NoPrices, Today));
+        Assert.True(Assert.Single(list.GetAll()).Done);
+    }
+
+    [Fact]
+    public void TickingALineAgain_LeavesWhatAlreadyLiesInTheCart()
+    {
+        var list = new ShoppingListStore(Path.Combine(_dir, "shopping-list.json"));
+        _ = list.AddOwn("Hackfleisch");
+        list.ChooseTrip("de");
+        list.Toggle(ShoppingList.KeyOf("Hackfleisch"));
+        list.ChooseTrip("ch");
+        list.SetRecipe("r1", [Line("Hackfleisch", 500, "g") with { RecipeId = "r1" }]);
+        list.Toggle(ShoppingList.KeyOf("Hackfleisch"));
+
+        Assert.Equal(["ch", "de"], list.GetAll().Select(e => e.BoughtAt).Order(StringComparer.Ordinal));
     }
 
     [Fact]
@@ -347,10 +392,12 @@ public sealed class BorderCountTests : IDisposable
         var split = new ShoppingTogether(Now, [new ShoppingPart("a", []), new ShoppingPart("b", [])]);
         var chosen = new BorderTrip(["a", "c", "gone"], 1, Now.AddMinutes(-5));
 
-        Assert.Equal(["a", "b", "c"], BorderParty.Of(BorderTrip.None, null, people).PersonIds);
-        Assert.Equal((1, 1), (BorderParty.Of(BorderTrip.None, null, []).Count, BorderParty.Of(BorderTrip.None, null, []).Grown));
-        Assert.Equal(["a", "b"], BorderParty.Of(chosen, split, people).PersonIds);
-        var later = BorderParty.Of(chosen with { ChosenAt = Now.AddMinutes(1) }, split, people);
+        Assert.Equal(["a", "b", "c"], BorderParty.Of(BorderTrip.None, null, people, []).PersonIds);
+        Assert.Equal((1, 1), (BorderParty.Of(BorderTrip.None, null, [], []).Count, BorderParty.Of(BorderTrip.None, null, [], []).Grown));
+        Assert.Equal(["a", "b"], BorderParty.Of(chosen, split, people, []).PersonIds);
+        CookingGroup[] groups = [new("g", "Zuhause", ["a", "c"], IsDefault: true)];
+        Assert.Equal(["a", "c"], BorderParty.Of(BorderTrip.None, null, people, groups).PersonIds);
+        var later = BorderParty.Of(chosen with { ChosenAt = Now.AddMinutes(1) }, split, people, []);
         Assert.Equal((3, 1), (later.Count, later.Grown));
     }
 

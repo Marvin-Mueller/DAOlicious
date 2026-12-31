@@ -15,6 +15,12 @@ public static partial class LineSize
     {
         ArgumentNullException.ThrowIfNull(name);
         var text = Units(Percent().Replace(Spelled(name), " "));
+        if (PartOfAGram().IsMatch(text))
+        {
+            return null; // "0,500 g" most likely means kilograms
+        }
+
+        text = Thousands().Replace(text, "");
         if (Fraction().Match(text) is { Success: true } part && decimal.Parse(part.Groups["d"].Value, CultureInfo.InvariantCulture) is > 0 and var divisor)
         {
             var whole = part.Groups["w"].Success ? decimal.Parse(part.Groups["w"].Value, CultureInfo.InvariantCulture) : 0;
@@ -59,6 +65,13 @@ public static partial class LineSize
 
     [GeneratedRegex(@"(?<=\d\s*)gramm\b", RegexOptions.IgnoreCase)]
     private static partial Regex Gram();
+
+    // The point in "1.500 g": three digits in front of the small units are thousands, "1,500 kg" stays one and a half.
+    [GeneratedRegex(@"(?<=(?<![\d.,])[1-9]\d{0,2})[.,](?=\d{3}\s*(?:gr|g|ml)\b)", RegexOptions.IgnoreCase)]
+    private static partial Regex Thousands();
+
+    [GeneratedRegex(@"(?<![\d.,])0+[.,]\d+\s*(?:gr|g|ml)\b", RegexOptions.IgnoreCase)]
+    private static partial Regex PartOfAGram();
 
     // "6 Butter 250g", "2x Hackfleisch 500 g": a count in front of a word that is no unit, not the "2 x 250g" of a multipack.
     [GeneratedRegex(@"^\s*(?<c>\d{1,2})\s*(?:[x×]\s+(?=\p{L})|(?<=\d)\s+(?!(?:kg|gr|g|mg|ml|cl|dl|lt|l|x)\b)(?=\p{L}))", RegexOptions.IgnoreCase)]

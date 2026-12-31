@@ -18,11 +18,11 @@ public sealed record BorderParty(IReadOnlyList<string> PersonIds, int Others, in
     /// else the last choice, else the household. Opening the shared list at home does not make
     /// anyone a traveller, and neither choice touches who eats ("Today for").
     /// </summary>
-    public static BorderParty Of(BorderTrip trip, ShoppingTogether? together, IReadOnlyList<PersonProfile> people)
+    public static BorderParty Of(BorderTrip trip, ShoppingTogether? together, IReadOnlyList<PersonProfile> people, IReadOnlyList<CookingGroup> groups)
     {
         ArgumentNullException.ThrowIfNull(trip);
         ArgumentNullException.ThrowIfNull(people);
-        HashSet<string> ids = trip.ChosenAt is null ? [.. PersonProfile.Everyone(people).Select(p => p.Id)] : [.. trip.Persons];
+        HashSet<string> ids = trip.ChosenAt is null ? [.. Household(people, groups).Select(p => p.Id)] : [.. trip.Persons];
         var others = trip.Others;
         if (together is not null && !(trip.ChosenAt > together.StartedAt))
         {
@@ -35,6 +35,10 @@ public sealed record BorderParty(IReadOnlyList<string> PersonIds, int Others, in
             [.. known.Select(p => p.Id)], others,
             known.Count + others == 0 ? 1 : known.Count(p => p.AgeGroup == AgeGroup.Adult));
     }
+
+    /// <summary>Who lives here, as "Today for" sees it: the default group, without one everybody but visitors.</summary>
+    public static IEnumerable<PersonProfile> Household(IReadOnlyList<PersonProfile> people, IReadOnlyList<CookingGroup> groups) =>
+        CookingGroup.Household(groups, people) is { } home ? people.Where(p => home.MemberIds.Contains(p.Id)) : PersonProfile.Everyone(people);
 }
 
 /// <summary>What the list holds of one allowance.</summary>

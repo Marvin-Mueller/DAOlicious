@@ -142,7 +142,7 @@
 
     /// <summary>The household and whoever comes along; everyone else follows after a divider.</summary>
     private List<PersonProfile> Shown =>
-        [.. Border.People.Where(p => PersonProfile.Everyone(Border.People).Contains(p) || Border.Party.PersonIds.Contains(p.Id))];
+        [.. Border.People.Where(p => Border.Household.Contains(p) || Border.Party.PersonIds.Contains(p.Id))];
 
     private IReadOnlyList<AllowanceUse> Near => [.. Border.Count!.Uses.Where(u => u.Close)];
 

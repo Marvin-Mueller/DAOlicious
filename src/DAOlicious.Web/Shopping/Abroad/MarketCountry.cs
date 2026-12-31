@@ -13,6 +13,9 @@ public static partial class MarketCountry
     /// <summary>Switzerland, the one home country with rules so far.</summary>
     public const string Switzerland = "CH";
 
+    /// <summary>Germany.</summary>
+    public const string Germany = "DE";
+
     /// <summary>ISO code of the market's country, or null when unsure.</summary>
     public static string? Of(Market market)
     {
@@ -58,6 +61,8 @@ public static partial class MarketCountry
         4 when code[0] == '6' && string.CompareOrdinal(code, "6700") >= 0 => "AT",
         4 when code[0] is '7' or '9' => Switzerland,
         5 when (lat >= 47.4 && lon >= 8.3) || (lon >= 7.5 && string.CompareOrdinal(code, "76000") >= 0 && string.CompareOrdinal(code, "80000") < 0) => "DE",
+        // 67 and 68 are Alsace in the south and the Palatinate further north.
+        5 when lat >= 49.1 && lon >= 6.5 && code[..2] is "66" or "67" or "68" => "DE",
         5 when lat < 46.7 && lon > 7.04 => "IT",
         // North of Alsace the border runs further west: the Saar and the Rhineland are German.
         5 when lat >= 49.5 && lon >= 5.85 => "DE",

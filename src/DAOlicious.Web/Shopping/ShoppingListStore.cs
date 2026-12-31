@@ -168,7 +168,7 @@ public sealed partial class ShoppingListStore(string filePath, Lock? gate = null
             var done = !matching.All(e => e.Done);
             for (var i = 0; i < all.Count; i++)
             {
-                if (ShoppingList.KeyOf(all[i].Name) == key)
+                if (ShoppingList.KeyOf(all[i].Name) == key && all[i].Done != done)
                 {
                     all[i] = Ticked(all[i], done);
                 }

@@ -11,14 +11,14 @@ namespace DAOlicious.Web.Shopping.Abroad;
 /// </summary>
 public sealed class BorderView(
     ShoppingListStore list, MarketStore markets, ShoppingPriceStore prices, BorderTripStore trips,
-    ProfileStore profiles, FeatureAreaStore areas, AudienceResolver audiences, Texts texts, TimeProvider time)
+    ProfileStore profiles, GroupStore groups, FeatureAreaStore areas, AudienceResolver audiences, Texts texts, TimeProvider time)
 {
     private readonly Lazy<BorderCount?> _count = new(() =>
     {
         var favourites = markets.Favourites();
         return MarketCountry.Home(texts.Language, favourites) is { } home
             ? BorderCount.Of(
-                list.GetAll(), ShoppingMarketEndpoints.TripMarkets(list, favourites), favourites, home, PartyOf(trips, list, profiles, time),
+                list.GetAll(), ShoppingMarketEndpoints.TripMarkets(list, favourites), favourites, home, PartyOf(trips, list, profiles, groups, time),
                 areas.Shows(FeatureArea.Budget) ? prices.ByItem() : new Dictionary<string, IReadOnlyList<PaidPrice>>(), audiences.Today())
             : null;
     });
@@ -32,9 +32,12 @@ public sealed class BorderView(
     /// <summary>Everyone who can be picked, in display order.</summary>
     public IReadOnlyList<PersonProfile> People => profiles.GetAll();
 
-    /// <summary>Who comes along.</summary>
-    public BorderParty Party => PartyOf(trips, list, profiles, time);
+    /// <summary>The people of the household.</summary>
+    public IEnumerable<PersonProfile> Household => BorderParty.Household(People, groups.GetAll());
 
-    private static BorderParty PartyOf(BorderTripStore trips, ShoppingListStore list, ProfileStore profiles, TimeProvider time) =>
-        BorderParty.Of(trips.Get(), list.Together(time.GetUtcNow()), profiles.GetAll());
+    /// <summary>Who comes along.</summary>
+    public BorderParty Party => PartyOf(trips, list, profiles, groups, time);
+
+    private static BorderParty PartyOf(BorderTripStore trips, ShoppingListStore list, ProfileStore profiles, GroupStore groups, TimeProvider time) =>
+        BorderParty.Of(trips.Get(), list.Together(time.GetUtcNow()), profiles.GetAll(), groups.GetAll());
 }

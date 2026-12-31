@@ -240,6 +240,18 @@ public sealed partial class ShoppingListStore
             _ = EndTogetherLocked();
         }
 
+        if (current is null && stops.Count > 0)
+        {
+            // A new trip: what was ticked off on the last one is at home by now.
+            ChangeStored(all =>
+            {
+                for (var i = 0; i < all.Count; i++)
+                {
+                    all[i] = all[i].BoughtAt is null ? all[i] : all[i] with { BoughtAt = null };
+                }
+            });
+        }
+
         _trip.Save([stops.Count == 0
             ? new ShoppingTrip("", LastMarketId: current)
             : new ShoppingTrip(stops[0], Next: stops.Count > 1 ? [.. stops.Skip(1)] : null)]);
