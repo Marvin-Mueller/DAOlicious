@@ -2,8 +2,9 @@ import { test, expect, afterPost } from './fixtures';
 import type { Page } from '@playwright/test';
 
 // Going on with a cooking on another device (docs/features/cooking-on-another-device.md): the step, the timers
-// and the ticks move with one tap, and exactly one device rings. Runs alone: what is being cooked
-// shows on the start page of the whole household.
+// and the ticks move with one tap, and exactly one device rings. Runs alone with the
+// other live-pages specs (playwright.config.ts): what is being cooked shows on the start page of the
+// whole household.
 test.use({ live: true });
 
 const recipe = 'red-shakshuka';
