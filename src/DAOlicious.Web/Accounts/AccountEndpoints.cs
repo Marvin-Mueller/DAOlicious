@@ -224,6 +224,11 @@ public static class AccountEndpoints
             return failed;
         }
 
+        if (target.Invitation is { } taken)
+        {
+            ctx.RequestServices.GetRequiredService<InvitationWatch>().Add(taken);
+        }
+
         if (household is not null && !LinkInvitedPerson(store, household.People, account, target.Invitation))
         {
             LinkPersonByName(store, household.People, account);
