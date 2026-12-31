@@ -18,6 +18,8 @@
     <EmbeddedResource Include="data\nutrition-foods.json" />
     <!-- Demo excerpt of the food table (ADR 0031); production reads data/nutrition-cache.json. -->
     <EmbeddedResource Include="..\..\data\nutrition-demo.json" LogicalName="DAOlicious.Knowledge.data.nutrition-demo.json" />
+    <!-- The parser's words around a purpose ("zum Braten mit Speck"), read by both sides. -->
+    <EmbeddedResource Include="..\..\ingest\daolicious_ingest\purposes.json" LogicalName="DAOlicious.Knowledge.data.purposes.json" />
     <EmbeddedResource Include="data\trait-doses.json" />
     <EmbeddedResource Include="data\histamine-measured.json" />
     <EmbeddedResource Include="data\hidden-ingredients.json" />
