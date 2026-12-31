@@ -124,7 +124,7 @@ def token(page: str) -> str:
 
 
 def demo_household_ready() -> bool:
-    """The app sets it up by itself soon after a start (AgentDemoHousehold); imports wait for it."""
+    """The app sets it up by itself soon after a start (AgentDemoHousehold)."""
     log = docker("logs", NAME)
     if failed := re.search(r"Agent demo household not set up: [^\n]*", log):
         sys.exit(f"::error::{failed[0]}")
