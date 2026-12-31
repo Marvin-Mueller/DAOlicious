@@ -105,6 +105,23 @@ test('Walk along the shelves: the camera takes the photos, one check puts the ti
   await afterPost(page, () => page.locator('.pantry-sheet:popover-open').getByRole('button', { name: 'Aufgebraucht' }).click());
 });
 
+test('Walk along the shelves: with the camera refused there is still no field for words', { tag: '@ingest' }, async ({ page }) => {
+  test.setTimeout(120_000);
+  await withCamera(page);
+  await startWalk(page);
+  const walk = page.url();
+  await page.addInitScript(() => { navigator.mediaDevices.getUserMedia = () => Promise.reject(new DOMException('', 'NotAllowedError')); });
+  await page.goto((await page.getByRole('link', { name: 'Weiter aufnehmen' }).getAttribute('href'))!);
+  await expect(page.locator('.scan-view[data-state="refused"]')).toBeVisible({ timeout: 15_000 });
+  await expect(page.locator('[data-keep-check]')).toBeVisible();
+  await expect(page.locator('.scan-any__words')).toBeHidden();
+  // Nothing put away, so the next walk is the only one waiting at home.
+  await page.goto(walk);
+  for (const food of ['Polenta', 'Kapern']) await page.getByRole('checkbox', { name: food }).uncheck({ timeout: 60_000 });
+  await page.getByRole('button', { name: 'Zu Hause einräumen' }).click();
+  await expect(page).toHaveURL(/\/shopping\/pantry$/);
+});
+
 test('Walk along the shelves: a photo over the limit is never ticked, and the camera stops', { tag: '@ingest' }, async ({ page }) => {
   test.setTimeout(120_000);
   await withCamera(page);
