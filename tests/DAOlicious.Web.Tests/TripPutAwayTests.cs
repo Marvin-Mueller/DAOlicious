@@ -141,7 +141,7 @@ public sealed partial class ShoppingEndpointsTests
         var page = await ListPageAsync();
         Assert.Contains("name=\"name\" value=\"Milch\"", page, StringComparison.Ordinal);
         Assert.Contains("name=\"name\" value=\"Brot\"", page, StringComparison.Ordinal);
-        _ = Assert.Single(System.Text.RegularExpressions.Regex.Matches(page, "id=\"shop-prices\""));
+        Assert.Equal(2, page.Split("id=\"shop-prices\"").Length);
     }
 
     private async Task<string> ListPageAsync() =>
