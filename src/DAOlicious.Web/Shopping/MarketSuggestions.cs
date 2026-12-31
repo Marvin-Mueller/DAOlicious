@@ -1,5 +1,6 @@
 using System.Text.RegularExpressions;
 using DAOlicious.Data;
+using DAOlicious.Web.Shopping.Abroad;
 
 namespace DAOlicious.Web.Shopping;
 
@@ -136,7 +137,7 @@ public static partial class MarketSuggestions
         }
 
         var best = trip
-            .Where(m => m != buyAt)
+            .Where(m => m != buyAt && SameMoney(m, buyAt, trip))
             .Select(m => (Market: m, Price: At(m)))
             .Where(x => x.Price is not null && Comparable(x.Price, instead) && (instead is null || x.Price.Amount < instead.Amount))
             .OrderBy(x => x.Price!.Amount)
@@ -144,6 +145,15 @@ public static partial class MarketSuggestions
         return best.Market is null ? null
             : new MarketSuggestion(line.Key, line.Name, best.Market, MarketSuggestionReason.Cheaper, Price: best.Price, Instead: instead);
     }
+
+    /// <summary>
+    /// Stored prices carry no currency, so 4 euros and 4 francs look equal. On a trip across the
+    /// border only markets with the same known currency are compared; elsewhere a market whose
+    /// country is unknown counts like the others.
+    /// </summary>
+    private static bool SameMoney(Market market, Market? buyAt, IReadOnlyList<Market> trip) =>
+        trip.Select(MarketCountry.Currency).OfType<string>().Distinct(StringComparer.Ordinal).Count() < 2
+        || (buyAt is not null && MarketCountry.Currency(buyAt) is { } money && MarketCountry.Currency(market) == money);
 
     /// <summary>Two prices for different pack sizes (from receipts) say nothing about which is cheaper.</summary>
     private static bool Comparable(PaidPrice? a, PaidPrice? b) =>
