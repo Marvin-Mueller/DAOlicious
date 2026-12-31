@@ -61,6 +61,8 @@ WORDINGS = (
     "{a}, zur Not ohne {b}",
     "{b}, z. B. ohne Salz inkl. {a}",
     "{b}, zur Not ohne Salz dazu {a}",
+    "{a}, z. B. ohne Salz in veganer {b}",
+    "Brot ohne Hefe, zur Not ohne Salz in {a}",
     "{b}, zum Teil geschmolzen, glutenfrei",
     "{b} ohne Salz zum Beispiel {a}",
     "frische statt getrocknete {a}",

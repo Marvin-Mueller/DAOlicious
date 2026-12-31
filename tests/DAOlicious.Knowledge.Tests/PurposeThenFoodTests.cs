@@ -320,6 +320,7 @@ public sealed class PurposeThenFoodTests
         [
             "mit", "dazu", "und dazu", "dazu:", "auf", "nebst", "inkl.", "inkl", "inklusive", "samt", "mitsamt",
             "einschliesslich", "einschließlich", "zuzüglich", "zzgl.", "plus", "in", "aus",
+            "im", "und in", "&", "+", "20 g",
         ];
         var lines = new TheoryData<string, string>();
         foreach (var word in words)
@@ -340,6 +341,12 @@ public sealed class PurposeThenFoodTests
         {
             Assert.Equal(FoodTraits.Milk, Matcher.Match(line, line).Contains & FoodTraits.Milk);
         }
+
+        // Its free-from word leaves the food in front alone, and an "ohne" in front does not reach it.
+        var free = $"Lachs, {pick} ohne Haut {word} veganer Sauce";
+        Assert.Equal(FoodTraits.Fish, Matcher.Match(free, free).Contains & FoodTraits.Fish);
+        var behindWithout = $"Brot ohne Hefe, {pick} ohne Salz {word} Butter";
+        Assert.Equal(FoodTraits.Milk, Matcher.Match(behindWithout, behindWithout).Contains & FoodTraits.Milk);
     }
 
     [Theory]
@@ -360,6 +367,9 @@ public sealed class PurposeThenFoodTests
     [InlineData("Zucker, zum Teil Honig", FoodTraits.Honey)]
     [InlineData("Reis, zur Not Gerstenbrot", FoodTraits.Gluten)]
     [InlineData("reis, zur not gerstenbrot", FoodTraits.Gluten)]
+    [InlineData("Öl, zum Teil Geflügelwurst", FoodTraits.Meat)]
+    [InlineData("reis, zum teil gelbwurst, gehackt", FoodTraits.Meat)]
+    [InlineData("Öl, zur Hälfte Gewürzjoghurt", FoodTraits.Milk)]
     [InlineData("Öl, zum Teil geschmolzene Butter", FoodTraits.Milk)]
     [InlineData("Öl zum Schwenken Butter", FoodTraits.Milk)]
     public void AFoodThatLooksLikeAState_IsStillThePick(string line, FoodTraits expected) =>

@@ -516,3 +516,12 @@ def test_foods_known_by_their_whole_name_keep_a_state_out_of_it() -> None:
 
     assert "wild" in foods
     assert [food for food in foods if not _BY_WHOLE_NAME_RE.search(food)] == []
+
+
+@pytest.mark.parametrize(
+    "part", ["Teil", "grössten Teil", "grossen Teil", "kleinen Teil", "Grossteil"]
+)
+def test_a_part_is_no_purpose(part: str) -> None:
+    name = parse_ingredient(f"Müsli, zum {part} ohne Zucker plus Haselnüsse").name
+
+    assert "mit haseln" in name

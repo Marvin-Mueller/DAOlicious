@@ -170,7 +170,8 @@ _SEGMENT_RE = _regex(
 )
 
 # "zum Beispiel", "zum Teil" and "zur Hälfte" say nothing of what the food is for.
-_PURPOSE_START_RE = _regex(r"(?<=\S)\s+zu[mr]\s+(?!(?:beispiel|teil|h(?:ä|ae)lfte)\b)(?=\w)")
+_PART = r"(?:(?:gro(?:ß|ss)en|gr(?:ö|oe)(?:ß|ss)ten|kleinen)\s+)?(?:gro(?:ß|ss))?teil"
+_PURPOSE_START_RE = _regex(rf"(?<=\S)\s+zu[mr]\s+(?!(?:beispiel|{_PART}|h(?:ä|ae)lfte)\b)(?=\w)")
 # Words without a verb: a food may stand right behind them ("Salz nach Belieben Pfeffer").
 _SHORT_PURPOSE_START_RE = _regex(
     rf"(?<=\S)\s+(?:f(?:ü|ue)r(?:s|\s+(?:die|das|den))\s+{_PLACE}|nach\s+(?:belieben|geschmack|bedarf|wunsch|gusto){_END})"

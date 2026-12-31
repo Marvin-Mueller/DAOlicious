@@ -11,12 +11,14 @@ internal static partial class ExamplePhrases
     /// <summary>
     /// The text with the words a choice is known by: "z. B." and "oder". They end an "ohne" in front ("Müsli ohne
     /// Zucker z. B. Nussmüsli" has the nuts), and an "ohne" behind them is only said of the example or the other pick
-    /// ("Nudeln, zur Not ohne Ei"), so it is dropped, up to a word that adds a food ("z. B. ohne Zucker inkl. Nüsse").
+    /// ("Nudeln, zur Not ohne Ei"), so it is dropped. A food added behind it ("z. B. ohne Haut
+    /// in veganer Sauce") joins with "mit": so its "vegan" leaves the food in front alone, and an "ohne" in front does
+    /// not run on into it.
     /// </summary>
     public static string Respell(string text)
     {
         var plain = OtherPick().Replace(Example().Replace(text, "z. B."), OtherPickMark);
-        plain = PickWithout().Replace(plain, string.Empty);
+        plain = PickWithout().Replace(plain, dropped => dropped.Groups["adds"].Success ? " mit " : string.Empty);
         return BehindWithout().Replace(plain, ", ").Replace(OtherPickMark, "oder", StringComparison.Ordinal);
     }
 
@@ -25,11 +27,14 @@ internal static partial class ExamplePhrases
 
     private const string Pick = @"(?:(?<![\p{L}.])z\.?\s?b\.|\u0001)";
 
-    /// <summary>One word of a state. Atomic, so that a long row of them is read once.</summary>
+    /// <summary>
+    /// One word of a state. A list, because "ge…t" is a food as well ("Geflügelwurst", "Gerstenbrot"), and an unknown
+    /// state only makes the line stricter. Atomic, so that a long row of them is read once.
+    /// </summary>
     private const string StateWord =
-        @"(?>(?:ge(?!\p{L}*(?:brot|gericht)(?!\p{L}))\p{L}+t|\p{L}+iert|(?:auf|an|ab|ein|vor)ge\p{L}+t"
-        + "|(?:auf|an|ab|vor|ein)?ge(?:schmolzen|schnitten|rieben|braten|backen|froren|hoben)"
-        + "|entkernt|entsteint|verquirlt|zerdrückt|zerlassen|aufgelöst|weich|flüssig|kalt|warm|roh|ganz|halb|fein|grob|frisch"
+        "(?>(?:(?:auf|an|ab|ein|vor)?ge(?:hackt|würfelt|raspelt|rührt|siebt|schält|kocht|röstet|viertelt|hobelt|presst|häutet|putzt|kühlt|toastet|zupft|tropft|stampft|dämpft|dünstet|grillt|taut|wärmt"
+        + "|schmolzen|schnitten|rieben|braten|backen|froren|hoben|mahlen|waschen)"
+        + @"|\p{L}+iert|entkernt|entsteint|verquirlt|zerdrückt|zerlassen|aufgelöst|weich|flüssig|kalt|warm|roh|ganz|halb|fein|grob|frisch"
         + @"|sehr|kurz|leicht|klein|dünn|dick|nur|schon|bereits|noch|und|oder)(?!\p{L}))";
 
     /// <summary>
@@ -39,7 +44,12 @@ internal static partial class ExamplePhrases
     private const string NoPick =
         @"\s*:?\s*(?:(?:f(?:ü|ue)rs?|zu[mr])(?!\p{L})|" + StateWord + @"(?:\s+" + StateWord + @")*\s*(?:$|[,;:()]))";
 
-    [GeneratedRegex(@"[\s,]*" + Pick + @"\s*:?\s*(?:auch\s+|ganz\s+)?ohne\s(?:(?!\s(?:und\s+)?(?:(?:mit|aus|in|im)(?!\p{L})|(?!" + AddingWords.OnNoFood + ")" + AddingWords.Pattern + @"))[^,;()+&\d])*", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    /// <summary>The word, sign or amount another food starts with.</summary>
+    private const string AddsFood =
+        @"(?:\s+(?:und\s+)?(?:(?:mit|aus|in|im)(?!\p{L})|(?!" + AddingWords.OnNoFood + ")" + AddingWords.Pattern
+        + @"):?(?=\s*[\p{L}\d])|\s*[&+](?=\s*[\p{L}\d])|\s*(?=\d))";
+
+    [GeneratedRegex(@"[\s,]*" + Pick + @"\s*:?\s*(?:auch\s+|ganz\s+)?ohne\s(?:(?!" + AddsFood + @")[^,;()+&\d])*(?<adds>" + AddsFood + ")?", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex PickWithout();
 
     [GeneratedRegex(@"(?<=(?<!\p{L})ohne\s[^,;()]{1,60})\s+(?=" + Pick + ")", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
