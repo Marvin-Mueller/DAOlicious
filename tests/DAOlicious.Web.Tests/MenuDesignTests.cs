@@ -39,7 +39,7 @@ public sealed partial class MealPlanEndpointsTests
     {
         const string mark = "class=\"menu-sheets";
         var first = page.IndexOf(mark, StringComparison.Ordinal);
-        var end = page.IndexOf("</a>", first, StringComparison.Ordinal);
+        var end = page.IndexOf("</section>", first, StringComparison.Ordinal);
         var rest = page.IndexOf(mark, end, StringComparison.Ordinal);
         return page[first..end] + (rest < 0 ? "" : page[rest..]);
     }
