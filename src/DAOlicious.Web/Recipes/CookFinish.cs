@@ -143,6 +143,16 @@ public static class CookFinish
         }
     }
 
+    /// <summary>Whether undoing a cooking would give back food or answers; not when somebody changed all of it since.</summary>
+    internal static bool GivesBack(HouseholdStores household, CookedDish dish, DateOnly cookedOn)
+    {
+        var pantry = household.Pantry.All();
+        var extras = household.Extras.Get(dish.RecipeId);
+        return Pantry.Differs(pantry, Pantry.PutBack(pantry, dish.Takes, cookedOn, household.Cooked.Since(dish)))
+            || dish.Answers.Any(a => StillTried(a, extras) || StillRated(a, extras) is not null)
+            || household.SubstituteExperience.ForRecipe(dish.RecipeId).Any(dish.Swaps.Contains);
+    }
+
     private static CookedDish Finish(
         HttpContext ctx, IFormCollection form, RecipeDetail recipe, ContentLanguage language, string version, DateTimeOffset at, DateTimeOffset now)
     {
@@ -244,9 +254,7 @@ public static class CookFinish
         {
             // An answer somebody changed since is theirs and stays.
             var now = household.Extras.Get(dish.RecipeId);
-            if (answer.Tolerated is { } tolerated
-                && now.Tried?.FirstOrDefault(t => t.PersonId == answer.PersonId) is { } tried
-                && tried.Note == answer.Replaced?.Note && tried.Tolerated == tolerated && tried.Early == tolerated)
+            if (StillTried(answer, now))
             {
                 if (answer.Replaced is { } before)
                 {
@@ -258,7 +266,7 @@ public static class CookFinish
                 }
             }
 
-            if (answer.Stars is { } stars && now.Ratings?.FirstOrDefault(r => r.PersonId == answer.PersonId) is { } rating && rating.Stars == stars)
+            if (StillRated(answer, now) is { } rating)
             {
                 _ = household.Extras.SetRating(dish.RecipeId, answer.PersonId, null, rating.On);
             }
@@ -269,6 +277,14 @@ public static class CookFinish
             household.SubstituteExperience.Remove(swap);
         }
     }
+
+    private static bool StillTried(CookedAnswer answer, RecipeExtras extras) =>
+        answer.Tolerated is { } tolerated
+        && extras.Tried?.FirstOrDefault(t => t.PersonId == answer.PersonId) is { } tried
+        && tried.Note == answer.Replaced?.Note && tried.Tolerated == tolerated && tried.Early == tolerated;
+
+    private static RatingEntry? StillRated(CookedAnswer answer, RecipeExtras extras) =>
+        answer.Stars is { } stars && extras.Ratings?.FirstOrDefault(r => r.PersonId == answer.PersonId) is { } rating && rating.Stars == stars ? rating : null;
 
     /// <summary>
     /// The answers that count for a cooking at this moment. "All good" said after an earlier one is
