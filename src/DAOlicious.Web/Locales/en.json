@@ -2859,7 +2859,7 @@
   "Shopping.Abroad.Duty": "above that {0} {1} per {2}",
   "Shopping.Abroad.Value": "Value per person",
   "Shopping.Abroad.Value.Note": "above that VAT on everything",
-  "Shopping.Abroad.Compared": "Green arrow",
+  "Shopping.Abroad.Compared": "Arrow: cheaper",
   "Shopping.Abroad.Compared.Refund": "without the {0} % VAT you get back",
   "Shopping.Abroad.Compared.HomeVat": "with {0} % VAT at home",
   "Shopping.Abroad.Checked": "As of {0}, no guarantee. Counted with {1} francs per euro ({2}).",

@@ -2859,7 +2859,7 @@
   "Shopping.Abroad.Duty": "por encima, {0} {1} por {2}",
   "Shopping.Abroad.Value": "Valor por persona",
   "Shopping.Abroad.Value.Note": "por encima, IVA sobre todo",
-  "Shopping.Abroad.Compared": "Flecha verde",
+  "Shopping.Abroad.Compared": "Flecha: más barato",
   "Shopping.Abroad.Compared.Refund": "sin el {0} % de IVA que te devuelven",
   "Shopping.Abroad.Compared.HomeVat": "con el {0} % de IVA de casa",
   "Shopping.Abroad.Checked": "A fecha de {0}, sin garantía. Calculado con {1} francos por euro ({2}).",

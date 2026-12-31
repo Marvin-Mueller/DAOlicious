@@ -2859,7 +2859,7 @@
   "Shopping.Abroad.Duty": "darüber {0} {1} pro {2}",
   "Shopping.Abroad.Value": "Wert pro Person",
   "Shopping.Abroad.Value.Note": "darüber Mehrwertsteuer auf alles",
-  "Shopping.Abroad.Compared": "Grüner Pfeil",
+  "Shopping.Abroad.Compared": "Pfeil: günstiger",
   "Shopping.Abroad.Compared.Refund": "ohne die {0} % Mehrwertsteuer, die zurückkommen",
   "Shopping.Abroad.Compared.HomeVat": "mit {0} % Mehrwertsteuer zu Hause",
   "Shopping.Abroad.Checked": "Stand {0}, ohne Gewähr. Gerechnet mit {1} Franken pro Euro ({2}).",
