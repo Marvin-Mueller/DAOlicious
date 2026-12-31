@@ -40,9 +40,10 @@ enforces this.
   demo data), with first page loads as fast as before. The files
   joined into the two bundles have no routes of their own any more (ADR 0023): another 21 MB. `MemoryGuard` stops an import
   job or the market search when available memory stays under 32 MB, or at once under 20 MB:
-  the job fails, the app stays up. The demo household's setup after a start is guarded the
-  same way (it tries again up to twice) and takes turns with the import queue: on 2026-12-24 available memory fell to 53 MB
-  two minutes after a start, when the setup and the re-rating could run at once.
+  the job fails, the app stays up. The demo household's setup after a start only copies
+  recipes the image has rated already (ADR 0038): on 2026-12-24 available memory fell to 53 MB two minutes after a
+  start, when rating them and the re-rating could run at once. Without that ready-made folder the app rates them
+  itself, guarded the same way and in turn with the import queue.
 - Storage for photos/videos is tight: limit uploads, link videos.
 - Growing only with the maintainer's consent (cost).
 

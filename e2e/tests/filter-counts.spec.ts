@@ -5,7 +5,7 @@ import { test, expect, expectNoHorizontalScroll } from './fixtures';
 // picked above the list, and the search row slides away while scrolling down.
 
 test('Filter sheet: live counts, reset in place, then show', async ({ page }) => {
-  await page.goto('/?showRed=true');
+  await page.goto('/recipes?showRed=true');
   await page.locator('button[popovertarget="filter-sheet"]').first().click();
   const sheet = page.locator('#filter-sheet');
   const apply = sheet.locator('[data-filter-apply]');
@@ -41,7 +41,7 @@ test('Filter sheet: live counts, reset in place, then show', async ({ page }) =>
 });
 
 test('Order above the list, kept by search and filters', async ({ page }) => {
-  await page.goto('/?showRed=true');
+  await page.goto('/recipes?showRed=true');
   await page.locator('.list-tools__sort').click();
   const sorts = page.locator('#sort-sheet');
   await expect(sorts).toBeVisible();
@@ -62,7 +62,7 @@ test('Order above the list, kept by search and filters', async ({ page }) => {
 
 test('The search row slides away on the way down and comes back on the way up', async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== 'handy', 'phone only: the list must be longer than the screen');
-  await page.goto('/?showRed=true');
+  await page.goto('/recipes?showRed=true');
   const finder = page.locator('form.finder');
   await page.mouse.wheel(0, 700);
   await expect(finder).toHaveClass(/finder--away/);
@@ -72,7 +72,7 @@ test('The search row slides away on the way down and comes back on the way up', 
 });
 
 test('Cancelling the filter sheet puts "Zeigen" back, so the search does not take it along', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/recipes');
   await page.locator('button[popovertarget="filter-sheet"]').first().click();
   const sheet = page.locator('#filter-sheet');
   await sheet.locator('label.segmented__item', { hasText: 'Alle' }).click();

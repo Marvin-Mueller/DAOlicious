@@ -3,7 +3,7 @@
    Tokens only, like css/base/.
 --------------------------------------------------------------------------- */
 
-/* Quiet card on the recipe list: "new since your last visit". */
+/* Quiet card on the start page: "new since your last visit". */
 /* Text first, the action below it, close in the corner (like a native banner). */
 .news-hint {
     position: relative;

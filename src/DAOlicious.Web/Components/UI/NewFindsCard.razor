@@ -12,24 +12,7 @@
             @foreach (var (find, verdict) in _finds)
             {
                 <li>
-                    <form method="post" action="@NewFindEndpoints.ImportPath" data-enhance>
-                        <AntiforgeryToken />
-                        <input type="hidden" name="id" value="@find.Id" />
-                        <button type="submit" class="row row--compact" title="@T["Finds.Add"]">
-                            <span class="row__body">
-                                <span class="row__title">@find.Title</span>
-                                <span class="row__meta">
-                                    <VerdictBadge Verdict="verdict" />
-                                    @if (find.TotalTimeMinutes is { } minutes)
-                                    {
-                                        <span class="today-card__quiet">@T.Minutes(minutes)</span>
-                                    }
-                                    <span class="today-card__quiet">@find.Portal</span>
-                                </span>
-                            </span>
-                            <Icon Name="plus" Class="row__chevron" />
-                        </button>
-                    </form>
+                    <NewFindRow Find="find" Verdict="verdict" />
                 </li>
             }
         </ul>
