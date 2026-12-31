@@ -281,7 +281,7 @@ def extract(
     return draft
 
 
-def read_inputs(
+def read_inputs(  # noqa: PLR0913 -- keyword-only options of one reading
     draft_dir: Path,
     *,
     client: Any,  # noqa: ANN401 -- anthropic client or test double
