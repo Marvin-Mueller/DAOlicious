@@ -23,9 +23,6 @@ public sealed record TasteDish(
     public static TasteDish Of(string id, IReadOnlyList<RecipeIngredientDto> lines) =>
         new(id, [.. lines.Select(l => l.CanonicalName)], [.. lines.Where(l => l.Role == nameof(StructuralRole.Defining)).Select(l => l.CanonicalName)], []);
 
-    /// <summary>Whether something in the dish is on the person's "does not like" list, in any language it was typed in.</summary>
-    internal bool IsDislikedBy(PersonProfile person) => TasteRule.Find([person], Names, TranslatedNames).Count > 0;
-
     /// <summary>
     /// What the dish is made of, each with its weight inside the dish: a defining ingredient says
     /// most about how it tastes.
