@@ -11,10 +11,10 @@ public sealed partial class TraitMatcher
 {
     /// <summary>The entries of <see cref="TraitEntry.After"/> behind their foods, and buns written in two words.</summary>
     private List<(int Start, int End, int Rank, TraitEntry Entry)> SplitBakeCandidates(
-        string text, string joined, LineShape shape, List<(int Start, int End, int Rank, TraitEntry Entry)> foods)
+        List<TraitEntry> writtenKeys, string text, string joined, LineShape shape, List<(int Start, int End, int Rank, TraitEntry Entry)> foods)
     {
         var bakes = new List<(int Start, int End, int Rank, TraitEntry Entry)>();
-        foreach (var entry in Entries.Where(e => e.After is not null || IsSnailWord(e)))
+        foreach (var entry in writtenKeys.Where(e => e.After is not null || IsSnailWord(e)))
         {
             foreach (var start in Occurrences(text, entry.Key, TraitMatchMode.Part).Where(s => s > 0))
             {
