@@ -134,7 +134,7 @@ and that is often lacking in histamine intolerance, where the project started.
   on your list ticks its line off and can be kept as your product for that item; when
   another one does not suit, the answer then names yours if it suits everyone. The
   products you checked last stay one tap away.
-- **Nutrition per person** at the end of the ingredients, counted with the substitutes
+- **Nutrition per person**, one tap on the energy under the recipe's title, counted with the substitutes
   of the people you cook for, as an estimate from public tables.
 - **In season**: a quiet leaf on recipes whose main ingredients come fresh from Switzerland
   this month, from public seasonal calendars; filter for it, and "Fill the week" prefers it.

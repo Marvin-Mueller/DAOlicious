@@ -93,7 +93,7 @@ public sealed class OwnPhotoEndpointTests : IDisposable
 
         var resp = await Upload(token, "brot", ("schritt", "1"));
 
-        Assert.Equal("/recipe/brot#fotos", resp.Headers.Location?.OriginalString);
+        Assert.Equal("/recipe/brot?media=photo#fotos", resp.Headers.Location?.OriginalString);
         var extras = _host.Extras.Get("brot");
         Assert.Empty(extras.Photos ?? []);
         var step = extras.StepPhotoOf(1);
@@ -110,7 +110,7 @@ public sealed class OwnPhotoEndpointTests : IDisposable
 
         var resp = await Upload(token, "gratin", ("schritt", ""));
 
-        Assert.Equal("/recipe/gratin#fotos", resp.Headers.Location?.OriginalString);
+        Assert.Equal("/recipe/gratin?media=photo#fotos", resp.Headers.Location?.OriginalString);
         _ = Assert.Single(_host.Extras.Get("gratin").Photos ?? []);
     }
 
