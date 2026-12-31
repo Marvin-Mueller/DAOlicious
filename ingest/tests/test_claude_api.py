@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import socket
 import threading
+import traceback
 from collections.abc import Iterator
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Any
@@ -107,6 +108,22 @@ def test_the_error_names_status_and_reason_but_not_the_key(api: Api) -> None:
     assert len(api.requests) == 1
 
 
+@pytest.mark.parametrize("stray", ["\n", "\r", "\u200b", "\u2014"])
+def test_a_key_that_cannot_be_sent_is_a_claude_error_without_the_key(api: Api, stray: str) -> None:
+    client = ClaudeClient(
+        api_key=f"front{stray}back", timeout=5, max_retries=2, sleep=api.sleeps.append
+    )
+    with pytest.raises(ClaudeError, match="cannot be sent") as caught:
+        ask(client)
+    # Without the source lines, which quote this test.
+    chain = traceback.TracebackException.from_exception(caught.value, lookup_lines=False)
+    shown = "".join(chain.format_exception_only()) + repr(caught.value.__context__)
+    assert "front" not in shown
+    assert "back" not in shown
+    assert api.requests == []
+    assert api.sleeps == []
+
+
 def test_retries_end(api: Api) -> None:
     for _ in range(3):
         api.error(529)
@@ -140,6 +157,14 @@ def test_an_error_page_and_an_unreadable_answer_are_claude_errors(api: Api) -> N
         api.reply(200, body)
         with pytest.raises(ClaudeError, match="no message"):
             ask(api.client())
+
+
+@pytest.mark.parametrize("pause", ["nan", "inf", "soon"])
+def test_an_unusable_asked_pause_falls_back_to_the_normal_one(api: Api, pause: str) -> None:
+    api.error(429, "rate_limit_error", retry_after=pause)
+    api.reply()
+    assert ask(api.client(retries=1)).stop_reason == "end_turn"
+    assert 0 < api.sleeps[0] <= 0.5
 
 
 def test_a_cut_answer_is_tried_again(api: Api) -> None:

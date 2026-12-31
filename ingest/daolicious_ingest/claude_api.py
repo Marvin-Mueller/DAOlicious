@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import http.client
 import json
+import math
 import random
 import socket
 import ssl
@@ -67,6 +68,9 @@ class ClaudeClient:
 
     def _create(self, *, betas: list[str], **body: Any) -> SimpleNamespace:  # noqa: ANN401 -- JSON
         """The answer with ``stop_reason`` and ``content`` blocks; raises ``ClaudeError``."""
+        # http.client quotes the whole header value in its error, and job logs show that text.
+        if not (self._api_key.isascii() and self._api_key.isprintable()):
+            raise ClaudeError("the API key contains a character that cannot be sent")
         request = urllib.request.Request(
             API_URL,
             data=json.dumps(body).encode(),
@@ -133,9 +137,10 @@ def _is_passing(status: int) -> bool:
 
 def _asked_wait(headers: Message) -> float | None:
     try:
-        return max(float(headers.get("retry-after", "")), 0)
+        seconds = float(headers.get("retry-after", ""))
     except ValueError:
         return None
+    return max(seconds, 0) if math.isfinite(seconds) else None
 
 
 class _NoRedirect(urllib.request.HTTPRedirectHandler):
