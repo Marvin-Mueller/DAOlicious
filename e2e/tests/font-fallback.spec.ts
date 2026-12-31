@@ -22,7 +22,7 @@ test('Text stays where it is when the fonts arrive late', async ({ page }) => {
     .filter(e => e.children.length === 0 && e.textContent!.trim() !== '' && e.getClientRects().length > 0)
     .map(e => `${e.textContent!.trim().slice(0, 40)} @ ${Math.round(e.getBoundingClientRect().top)}`));
 
-  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await page.goto('/recipes', { waitUntil: 'domcontentloaded' });
   await expect(page.locator('[data-results] a.row').first()).toBeVisible();
   expect(await loaded()).not.toContain('loaded');
   // Rows skipped off screen (content-visibility, css/base/05-lists.css) get their real height

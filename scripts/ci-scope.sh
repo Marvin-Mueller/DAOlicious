@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Which CI jobs a run needs (.github/workflows/ci.yml), written to $GITHUB_OUTPUT (or stdout):
+# Which CI jobs a run needs (.github/workflows/ci.yml, tests.yml), written to $GITHUB_OUTPUT (or stdout):
 #   unit       build of the whole solution with all analyzers, tests of everything but the web app
 #   web        true: all tests of the web app; light: only those that read files all over the
 #              repo (docs links, backlog, changelog, knowledge base), for every change; false: none
@@ -16,7 +16,8 @@
 # below starts everything. So a new folder is checked in full until someone adds it here.
 # The guardrails job (cost cap, stylelint, duplication) always runs and needs no entry.
 #
-# Pushes to master run everything (ci.yml adds the desktop E2E). A master push that a newer push has
+# Pushes to master run everything (tests.yml adds the desktop E2E). On a pull request, web, e2e and
+# docker matter only once a review has approved it (full-tests.yml). A master push that a newer push has
 # overtaken runs nothing: the newer run checks the combined state. (Master runs never cancel
 # each other, a cancelled run turns the README badge to "failing".)
 #
@@ -47,7 +48,7 @@ for_path() {
     CHANGELOG.md | changelog.d/*) ;;
     .automation-paused | .automation-finish-only | .claude/* | .github/ISSUE_TEMPLATE/* | .github/pull_request_template.md | .github/dependabot.yml) ;;
     # Other workflows do not run here; the guardrails job checks their cost limits.
-    .github/workflows/ci.yml) everything ;;
+    .github/workflows/ci.yml | .github/workflows/tests.yml | .github/workflows/full-tests.yml) everything ;;
     .github/workflows/*) ;;
 
     # ingest/tests/test_auto_triage.py, test_guardrails.py, test_rating_diff.py, test_watch_live.py

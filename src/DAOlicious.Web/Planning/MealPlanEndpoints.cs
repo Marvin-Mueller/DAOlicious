@@ -87,6 +87,20 @@ public static class MealPlanEndpoints
     /// <summary>ISO form of a day for URLs and form values ("2026-12-08").</summary>
     public static string Iso(DateOnly day) => PlanDays.Iso(day);
 
+    /// <summary>Remembers for an hour what the next recipe is picked for, and leads to the recipe list.</summary>
+    internal static IResult PickOnTheList(HttpContext ctx, string cookie, string value)
+    {
+        ctx.Response.Cookies.Append(cookie, value, new CookieOptions
+        {
+            HttpOnly = true,
+            IsEssential = true,
+            SameSite = SameSiteMode.Lax,
+            Secure = ctx.Request.IsHttps,
+            MaxAge = TimeSpan.FromHours(1),
+        });
+        return Results.LocalRedirect(RecipeListView.Page);
+    }
+
     /// <summary>Maps the week-plan routes.</summary>
     public static IEndpointRouteBuilder MapMealPlanEndpoints(this IEndpointRouteBuilder app)
     {
@@ -104,15 +118,7 @@ public static class MealPlanEndpoints
                 return Results.LocalRedirect(WeekUrl(audiences.Today()));
             }
 
-            ctx.Response.Cookies.Append(PickCookie, $"{Iso(date)}|{slot}", new CookieOptions
-            {
-                HttpOnly = true,
-                IsEssential = true,
-                SameSite = SameSiteMode.Lax,
-                Secure = ctx.Request.IsHttps,
-                MaxAge = TimeSpan.FromHours(1),
-            });
-            return Results.LocalRedirect("/");
+            return PickOnTheList(ctx, PickCookie, $"{Iso(date)}|{slot}");
         });
 
         _ = app.MapPost("/week/plan", (

@@ -1,0 +1,46 @@
+name: Full tests
+
+# All tests of a pull request, once, for the head a review has approved: turning on auto-merge
+# starts them (docs/automation/reviewer.md, section 2, step 4).
+#
+# Two required checks of the master ruleset come only from here: ".NET" and "Build Docker
+# image". Until this has run for a head, they are missing and GitHub refuses the merge, so a
+# push after the approval needs a new run: auto-merge off and on again. Why: ADR 0101.
+
+on:
+  pull_request:
+    # No other type here. Every event starts a run of its own, and after a later run without the
+    # two checks GitHub no longer let the PR merge, although the earlier run was green (ADR 0101).
+    types: [auto_merge_enabled]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: full-tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  full:
+    uses: ./.github/workflows/tests.yml
+    with:
+      all: true
+
+  # Reports the result under the names in the ruleset. A skipped check counts as passed there, so
+  # a cancelled run must not leave one behind: GitHub fills in a name from the matrix only when
+  # the job really runs, a skipped one is called "matrix.check". Keep the names in the matrix.
+  report:
+    needs: full
+    if: ${{ !cancelled() }}
+    strategy:
+      fail-fast: false
+      matrix:
+        check: [".NET (build, tests, E2E phone + desktop)", "Build Docker image"]
+    name: ${{ matrix.check }}
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          RESULT: ${{ needs.full.result }}
+        run: |
+          echo "Full tests: $RESULT"
+          [ "$RESULT" = success ]
