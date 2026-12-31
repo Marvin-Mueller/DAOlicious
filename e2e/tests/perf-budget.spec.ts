@@ -9,7 +9,7 @@ const budget = JSON.parse(readFileSync(join(__dirname, '..', 'perf-budget.json')
 // ("no layout jumps", principles item 5). The numbers live in e2e/perf-budget.json and only
 // ever go down; the scorecard (scripts/scorecard.py) shows the live count.
 
-const pages = ['/', '/week', '/shopping', '/diary', '/recipe/yellow-kartoffelstock'];
+const pages = ['/', '/recipes', '/week', '/shopping', '/diary', '/recipe/yellow-kartoffelstock'];
 
 for (const path of pages) {
   test(`Budget: ${path} stays within CSS/JS files, LCP and CLS`, async ({ page }, info) => {

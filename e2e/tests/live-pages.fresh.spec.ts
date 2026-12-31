@@ -102,7 +102,7 @@ test('Live: a page waits while text is typed, then catches up', async ({ page, b
 });
 
 test('Live: choosing who is cooked for settles, although the stream knew the old party', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/recipes');
   await page.waitForTimeout(1000); // the stream has sent its first stamp
   await countRefreshes(page);
 
@@ -161,7 +161,7 @@ test('Live: the cooking mode never follows', async ({ page }) => {
   expect(streams).toBe(0);
 });
 
-for (const path of ['/', '/week', '/shopping', '/shopping/pantry', '/diary', '/profile', '/eating-out', '/help', '/news', `/recipe/${recipe}`]) {
+for (const path of ['/', '/recipes', '/week', '/shopping', '/shopping/pantry', '/diary', '/profile', '/eating-out', '/help', '/news', `/recipe/${recipe}`]) {
   test(`Live: ${path} does not refresh by itself`, async ({ page }) => {
     await page.goto(path);
     await countRefreshes(page);

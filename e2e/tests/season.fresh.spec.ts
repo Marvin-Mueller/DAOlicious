@@ -5,7 +5,7 @@ import { test, expect, expectNoHorizontalScroll } from './fixtures';
 // seasonal main ingredient and stays neutral. Fresh household (*.fresh.spec.ts): the shared
 // demo household changes "Today for" in other specs, which can hide the gratin.
 test('In season: the ingredient line and the meta row show the leaf, the list card stays short', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/recipes');
   const gratin = page.locator('a.row', { hasText: 'Kartoffelgratin mit Sahne' });
   await expect(gratin).toBeVisible();
   // Declutter: the recipe list card shows photo, title, verdict and time only.
@@ -33,7 +33,7 @@ test('Help explains what "in season" means', async ({ page }) => {
 // The filter "In Saison" narrows the list to recipes in season this month (July in
 // E2E), the active chip removes it again, and "Filter zurücksetzen" clears it.
 test('In season: the filter narrows the list, the chip and reset clear it', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/recipes');
   const gratin = page.locator('a.row[href="/recipe/yellow-kartoffelgratin"]');
   const chicken = page.locator('a.row[href="/recipe/green-haehnchen-reis"]');
   await expect(chicken).toBeVisible();
@@ -57,7 +57,7 @@ test('In season: the filter narrows the list, the chip and reset clear it', asyn
   await expect(chicken).toBeVisible();
 
   // "Filter zurücksetzen" clears it too.
-  await page.goto('/?season=1');
+  await page.goto('/recipes?season=1');
   await expect(chicken).toHaveCount(0);
   await page.locator('button[popovertarget="filter-sheet"]').first().click();
   // "Filter zurücksetzen" clears the sheet in place; the button then shows the result.
