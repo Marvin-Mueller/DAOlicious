@@ -47,13 +47,14 @@ public static class VoteEndpoints
     }
 
     /// <summary>
-    /// The people of the vote's party this request may cast ballots for (the diary's rule, ADR 0025).
+    /// The people of the vote's party this request may cast ballots for: their own person and everyone
+    /// without an account. A pick is no diary data, so a removed account does not end it.
     /// Guests are never among them: they vote on their own invitation page.
     /// </summary>
     public static IReadOnlyList<PersonProfile> Voters(HttpContext? context, ActiveAudience party)
     {
         ArgumentNullException.ThrowIfNull(party);
-        return [.. DiaryAccess.Visible(context, party.People).Where(p => p.Guest is null)];
+        return [.. DiaryAccess.MayActFor(context, party.People).Where(p => p.Guest is null)];
     }
 
     /// <summary>Maps the vote routes.</summary>

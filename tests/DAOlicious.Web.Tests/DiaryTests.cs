@@ -96,6 +96,10 @@ public sealed class DiaryStoreTests : IDisposable
         Assert.Equal(["robin", "kid"], DiaryAccess.Visible(people, [kim, robin, guest], robin).Select(p => p.Id));
         Assert.Equal(["kid"], DiaryAccess.Visible(people, [kim, robin, guest], guest).Select(p => p.Id));
         Assert.Equal(["kim", "robin", "kid"], DiaryAccess.Visible(people, [kim, robin], null).Select(p => p.Id));
+        // Robin's account was removed.
+        Assert.Equal(["kim", "kid"], DiaryAccess.Visible(people, [kim], kim, new HashSet<string> { "robin" }).Select(p => p.Id));
+        Assert.Equal(["kim", "robin", "kid"], DiaryAccess.MayActFor(people, [kim], kim).Select(p => p.Id));
+        Assert.Equal(["kim", "kid"], DiaryAccess.MayActFor(people, [kim, robin], kim).Select(p => p.Id));
     }
 }
 

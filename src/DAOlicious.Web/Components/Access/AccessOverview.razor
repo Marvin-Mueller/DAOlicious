@@ -41,6 +41,7 @@
                 {
                     <Notice Kind="info">@T["Access.Welcome"]</Notice>
                 }
+                <KeptDiaries />
                 <form method="post" data-enhance action="/account/person" class="form access-person">
                     <AntiforgeryToken />
                     <div class="field">
@@ -116,7 +117,8 @@
         var people = People.GetAll();
         var known = people.Select(p => p.Id).ToHashSet(StringComparer.Ordinal);
         var taken = _accounts.Select(a => a.ProfileId).OfType<string>().ToHashSet(StringComparer.Ordinal);
-        _free = [.. people.Where(p => !taken.Contains(p.Id))];
+        var kept = HttpContext?.RequestServices.CurrentKeptPeople();
+        _free = [.. people.Where(p => !taken.Contains(p.Id) && kept?.Contains(p.Id) != true)];
         bool HasPerson(Account? a) => a?.ProfileId is { } id && known.Contains(id);
         _linked = HasPerson(_me);
         // Others only: your own account without a person is the "that's me" choice above.

@@ -1,13 +1,11 @@
 """Tests for llm_client.py: the shared cache, request and configuration of the LLM helpers.
 
-No live API calls: the Anthropic client is replaced by a small fake.
+No live API calls: the Claude client is replaced by a small fake.
 """
 
 from types import SimpleNamespace
 
-import anthropic
-import httpx2
-
+from daolicious_ingest.claude_api import ClaudeError
 from daolicious_ingest.llm_client import (
     BudgetedClaude,
     ClaudeOptions,
@@ -23,7 +21,6 @@ OPTIONS = ClaudeOptions(
     default_budget_s=30.0,
     timeout_s=5.0,
     max_retries=0,
-    without_package="nothing",
 )
 
 
@@ -98,8 +95,7 @@ def test_ask_json_returns_text_and_sends_one_structured_request():
 
 
 def test_ask_json_none_on_api_error_or_cut_answer():
-    request = httpx2.Request("POST", "https://api.anthropic.com/v1/messages")
-    failing, _ = _client(error=anthropic.APIConnectionError(request=request))
+    failing, _ = _client(error=ClaudeError("no network"))
     assert _ask(failing) is None
     cut, _ = _client(stop_reason="max_tokens")
     assert _ask(cut) is None
@@ -116,21 +112,6 @@ def test_budget_spent():
 def test_setup_none_without_key_or_when_switched_off():
     assert setup_from_env({}, None, OPTIONS) is None
     assert setup_from_env({"ANTHROPIC_API_KEY": "k", "DAO_TEST": "off"}, None, OPTIONS) is None
-
-
-def test_setup_client_is_the_real_one_at_the_first_request():
-    setup = setup_from_env({"ANTHROPIC_API_KEY": "k"}, None, OPTIONS)
-    assert setup is not None
-    assert isinstance(
-        setup.client.beta.messages, type(anthropic.Anthropic(api_key="k").beta.messages)
-    )
-    assert setup.client.beta.messages._client.api_key == "k"
-    assert setup.client.beta.messages._client.max_retries == OPTIONS.max_retries
-
-
-def test_setup_none_without_the_package(monkeypatch):
-    monkeypatch.setattr("importlib.util.find_spec", lambda _name: None)
-    assert setup_from_env({"ANTHROPIC_API_KEY": "k"}, None, OPTIONS) is None
 
 
 def test_setup_defaults_next_to_the_db():
