@@ -192,7 +192,9 @@ def _entry(mention: _Mention, steps: list[str]) -> dict[str, Any]:
 def _key(called: str) -> str:
     """The same for every wording of a food: "Eier" and "Ei", "Erdnüsse" and "Erdnusskerne"."""
     plain = KERNELS_RE.sub("", normalize(called))
-    return min(forms_of(plain), key=lambda form: (len(form), form))
+    # The "s" of "Erdnuss" is no plural.
+    forms = {form for form in forms_of(plain) if not (plain.endswith("ss") and form == plain[:-1])}
+    return min(forms, key=lambda form: (len(form), form))
 
 
 def _words_of_lines(lines: Sequence[str]) -> set[str]:
