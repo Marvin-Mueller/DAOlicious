@@ -12,6 +12,7 @@ public sealed partial class DraftStore
 {
     private const string ListKind = "list";
     private const string ListFile = "list.json";
+    private static readonly Lock TakeLock = new();
 
     private sealed record ListLines(
         [property: JsonPropertyName("v")] int Version,
@@ -48,15 +49,20 @@ public sealed partial class DraftStore
     /// <summary>The words a list was pasted as, or null for a photo.</summary>
     public string? ListTextOf(string id) => IsList(id) ? ReadLine(id, "text.txt") : null;
 
-    /// <summary>Deletes a list once it was checked; false when it is gone already (a second tap).</summary>
-    public bool TakeList(string? id)
+    /// <summary>
+    /// Runs <paramref name="add"/> for a checked list and then deletes it, so a write that fails can be
+    /// tried again. Does nothing when the list is gone already (a second tap, also one at the same time).
+    /// </summary>
+    public void TakeList(string? id, Action add)
     {
-        if (!IsList(id))
+        ArgumentNullException.ThrowIfNull(add);
+        lock (TakeLock)
         {
-            return false;
+            if (IsList(id))
+            {
+                add();
+                Delete(id!);
+            }
         }
-
-        Delete(id!);
-        return true;
     }
 }

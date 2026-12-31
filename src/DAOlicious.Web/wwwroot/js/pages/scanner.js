@@ -306,6 +306,7 @@
                         await take(view, form, link.area, mine, () => {
                             tried.set(link.text, 0);
                             window.dao.takeCode?.(link.text);
+                            filled = fieldOf(form).value; // not sent, it stays there: nobody typed it
                         });
                     }
                 }
@@ -398,6 +399,7 @@
             show(el, 'live');
             setUpTorch(view, stream.getVideoTracks()[0]);
             if (video.paused) video.play().catch(() => { /* the next opening starts it anew */ });
+            hintLater(view); // its text was in that markup, and a photo that was not sent took it away
             read(el, video, form, generation);
             return;
         }

@@ -37,7 +37,8 @@
     // The preview hands back what the person wants to add.
     const showWords = (text, look) => window.dao.previewWords?.(text, (words = text) => sendText(words), look);
     const urlIn = text => {
-        try { return new URL(text.match(/https?:\/\/[^\s<>"']+/i)?.[0]); } catch { return null; }
+        // A full stop behind the link ends the sentence, not the address (like linkIn in paste-preview.js).
+        try { return new URL(text.match(/https?:\/\/[^\s<>"'“”„«»‹›]+/i)?.[0].replace(/[.,;:!?…)\]]+$/, '')); } catch { return null; }
     };
     // The link of an invitation (InvitationPage.razor) is a secret: it is opened, never sent as words.
     const openInvitation = text => {
