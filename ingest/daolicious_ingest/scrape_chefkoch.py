@@ -29,16 +29,6 @@ from urllib.parse import urlparse
 from daolicious_ingest.categorize import source_categories
 from daolicious_ingest.servings import servings_from_scraper
 
-# Defensive import: recipe-scrapers may break on future Python minor versions.
-try:
-    from recipe_scrapers import scrape_me as _default_scraper_class
-
-    _RECIPE_SCRAPERS_AVAILABLE = True
-except ImportError:  # pragma: no cover
-    _RECIPE_SCRAPERS_AVAILABLE = False
-    _default_scraper_class = None  # type: ignore[assignment]
-
-
 # --- Exceptions --------------------------------------------------------------
 
 
@@ -228,11 +218,10 @@ class ChefkochScraper:
         rate_limit_seconds: float = 2.0,
     ) -> None:
         if scraper_class is None:
-            if not _RECIPE_SCRAPERS_AVAILABLE:  # pragma: no cover
-                raise ImportError(
-                    "recipe-scrapers is not available. Install it with: pip install recipe-scrapers"
-                )
-            scraper_class = _default_scraper_class
+            # Imported here: its parsers take about 30 MB, and most ingest jobs read no page.
+            from recipe_scrapers import scrape_me  # noqa: PLC0415
+
+            scraper_class = scrape_me
         self._scraper_class = scraper_class
         self._robots_parser = robots_parser
         self.rate_limit_seconds = rate_limit_seconds

@@ -18,6 +18,7 @@ import pytest
 from PIL import Image
 
 from daolicious_ingest.import_recipes import (
+    _print_found,
     _print_progress,
     _print_results,
     download_recipe_image,
@@ -892,6 +893,42 @@ class TestProgressReporting:
         _print_progress(2, 5, VALID_URL)
 
         assert capsys.readouterr().out == f"Progress: 2/5 {VALID_URL}\n"
+
+    def test_found_recipe_is_handed_on_before_it_is_rated(
+        self, db_path: str, capsys: pytest.CaptureFixture[str]
+    ) -> None:
+        order: list[str] = []
+        rate = _make_score_fn()
+
+        def score(recipe: dict[str, Any]) -> dict[str, Any]:
+            order.append("rated")
+            return rate(recipe)
+
+        def found(recipe: dict[str, Any]) -> None:
+            order.append("found")
+            _print_found(recipe)
+
+        import_many(
+            [VALID_URL],
+            db_path=db_path,
+            now_fn=lambda: FIXED_NOW,
+            scrape_fn=_make_scrape_fn(),
+            score_fn=score,
+            delay_fn=lambda _s: None,
+            found_fn=found,
+        )
+
+        assert order == ["found", "rated"]
+        kind, _, content = capsys.readouterr().out.partition(" ")
+        assert kind == "Found:"
+        assert set(json.loads(content)) == {
+            "title",
+            "steps",
+            "ingredients",
+            "foods",
+            "minutes",
+            "servings",
+        }
 
 
 class TestPrintResultsSummary:

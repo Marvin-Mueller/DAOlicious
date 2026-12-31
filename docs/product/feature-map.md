@@ -56,7 +56,7 @@ other gaps).
 ### Recipe management
 | Feature | Status | Note |
 |---|---|---|
-| Add a recipe: one sheet behind "+" on the recipe list with four equal ways (link, photo or PDF, text, written by hand), "Paste" for a copied link | ✅ | `AddRecipeSheet`; shared links and refused uploads land on `/import` with the same tiles |
+| Add a recipe: the round button opens the camera; paste a link, text or picture (shown before it is added), choose a photo or PDF, or write it by hand. The recipe takes shape while it is added; going on takes it along on the round button | ✅ | `/scan`, `ScanEntry`, link preview `peek.py`, ADR 0095; shared links and refused uploads land on `/import` with the same entry |
 | Import by Chefkoch URL, in the background with progress | ✅ | `/import` |
 | Re-rate automatically after updates | ✅ | at startup, only outdated rows, without reloading (ADR 0019) |
 | **Edit** a recipe (title, ingredients, steps, times) | ✅ | `/recipe/<id>/edit`, draft with recipe id → ingest re-rates, origin `edited` |
@@ -66,6 +66,8 @@ other gaps).
 | Import by **photo, camera or PDF** (handwritten/printed), with a review page | ✅ M | Claude reads it, ADR 0011 |
 | Recipes **from a cookbook**: book, author and page instead of a link | ✅ | "Aus einem Buch?" on the draft check and edit page, line on the recipe page, print foot, share text without the method; household knowledge in `recipe-extras.json` (wish 40b, [features/cookbook-pages.md](../features/cookbook-pages.md)) |
 | **New finds**: the app looks for recipes at night and shows up to three that suit everyone | ✅ M | recipe list, title, source and verdict only, a tap imports; Fooby, and Migusto and Swissmilk while the app stays private ([features/discover.md](../features/discover.md), ADR 0094) |
+| **A recipe by its name**: type "Lasagne" and pick a real recipe from the web | ✅ S | photo cards in the recipe search, below the own hits or first when there are none; no time or traffic light before the import, a tap imports; names from Fooby's sitemap, searched locally ([features/discover.md](../features/discover.md), ADR 0094) |
+| **Learned taste**: each person's taste from stars, heart, repeats and votes orders what suits equally well | 🔜 | stage 1 orders the vote's candidates and new finds; next: week, recipe list, search ([plan](../plans/learned-taste.md)) |
 | Import from **Instagram/TikTok** (post caption) and pasted text | ✅ M | TikTok via oEmbed; Instagram via screenshots of the caption (its oEmbed has none); shared text; no scraping |
 | **Share → DAOlicious** from other apps | ✅ M | Android: installed app as share target; iPhone via copied link or Shortcut. Illustrated setup guide per phone at `/guide/share` (import page, "Help and tours") |
 | Share screenshots and photos from the iPhone's Photos app to the photo import (Shortcut "Bild an DAOlicious" with a personal share key) | ✅ M | wish 52, ADR 0081: key on the person page and in the guide at `/guide/share`, `POST /share/image` (30 drafts per key and day); [plans/share-image-shortcut.md](../plans/share-image-shortcut.md) keeps the open iPhone check (several images in one request or one per request) |

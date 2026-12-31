@@ -89,19 +89,22 @@ public interface IImportJobScheduler
     ImportJob EnqueueHomemadeRefresh();
 
     /// <summary>
-    /// Marks an import started from the import page as running in the background: the person
-    /// lands on the recipe list, which shows it until it is done and seen, and this device gets
+    /// Marks an import as running in the background: the person may stay on its status page or go
+    /// on, then the round button shows it until it is done and seen, and this device gets
     /// a push when it ends (if it has reminders on). Returns the job's id for chaining.
     /// </summary>
     Guid RunInBackground(ImportJob job);
 
     /// <summary>
-    /// The recipe list told the person once that this background import runs; returns false when
-    /// it had already (the short "goes on in the background" toast shows only on arrival).
+    /// Keeps what a look at <paramref name="url"/> showed, for the import that may follow: the
+    /// person sees the recipe they just chose from the first moment.
     /// </summary>
-    bool Announce(Guid id);
+    void Foresee(string url, ImportSketch sketch);
 
-    /// <summary>The person looked at the finished job (its status page): the recipe list lets it go.</summary>
+    /// <summary>Adds what is known of the recipe a job is adding.</summary>
+    void Sketch(Guid id, ImportSketch sketch);
+
+    /// <summary>The person looked at the finished job (its status page or draft): the round button lets it go.</summary>
     void MarkSeen(Guid id);
 
     /// <summary>Returns the current snapshot of a job, or null if it is unknown or expired.</summary>

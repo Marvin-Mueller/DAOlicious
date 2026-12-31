@@ -84,6 +84,8 @@ and that is often lacking in histamine intolerance, where the project started.
   reading, and shows up to three that suit everyone (off by default, `Daolicious:Ingest:DiscoverRecipes`).
   A portal whose terms leave only private use open or that has none (Migusto, Swissmilk) is read only when the installation names it
   (`Daolicious:Ingest:PrivatePortals`), meant for an app that only people you know use.
+- **From the web.** With the same option on, searching a dish by its name also shows up to five recipes
+  from Fooby; a tap imports and rates one. The names are stored at night, so typing asks nobody.
 - **Your collection.** Search while typing, filters, categories, favourites, notes,
   your own photos and videos, your own recipes, editing with re-rating. Photo shelves on
   top (fits today, quick, in season, cooked lately) and categories as photo tiles. "I still have"
@@ -241,7 +243,7 @@ lactose and tree nuts and doesn't like courgette.
 <td valign="top">
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/screens/import-dark.png">
-  <img src="docs/assets/screens/import-light.png" alt="Import page: paste a link or write your own recipe">
+  <img src="docs/assets/screens/import-light.png" alt="Add a recipe: paste a link or write your own">
 </picture>
 <br><b>Import</b> from a link, photo, PDF, text or social media.
 </td>
