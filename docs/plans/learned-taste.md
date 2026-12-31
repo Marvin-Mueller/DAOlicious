@@ -70,8 +70,8 @@ variety against the neighbouring days and the week's shuffle choose among the wi
 A main dish somebody dislikes waits until no other one of its verdict is left, even if the others
 repeat an ingredient of the day before.
 With a weekly budget the cheaper dish stays first, because the budget is set by hand, and a roll of the
-dice stays chance: in both, taste only keeps disliked dishes for last. When the budget has no room for the other dishes,
-a disliked one of an equally good category and verdict that fits is planned before the evening stays open.
+dice stays chance: in both, taste only keeps disliked dishes for last. When the evening's pick
+is too dear, a dish of an equally good category and verdict that fits takes its place, a disliked one only when no other fits.
 
 **The list**: search relevance, then the verdict, then liked before open before disliked, then the title.
 Only the orders "Best fit" and "In season" follow it; an order chosen by hand (title, time, newest, stars)

@@ -179,7 +179,7 @@ public sealed class DraftSavingTests : IDisposable
         var id = ReadDraft("""{"title": "Alt", "ingredients": ["1 Ei"]}""");
         Directory.SetLastWriteTimeUtc(Folder(id), DateTime.UtcNow - TimeSpan.FromDays(2));
 
-        store.SaveCorrections(id, "Neu", ["1 Ei"], []);
+        _ = store.SaveCorrections(id, "Neu", ["1 Ei"], []);
 
         var open = Assert.Single(store.Open());
         Assert.True(open.KeptUntil > DateTimeOffset.UtcNow + DraftStore.Lifetime - TimeSpan.FromMinutes(1));

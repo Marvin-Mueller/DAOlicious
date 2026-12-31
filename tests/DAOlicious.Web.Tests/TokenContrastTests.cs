@@ -29,6 +29,7 @@ public sealed class TokenContrastTests
         (["--color-on-media"], ["--color-media"], Text),
         (["--color-control-line", "--color-focus", "--color-ink"], Surfaces, Control),
         (["--color-ok-dot", "--color-warn-dot", "--color-stop-dot"], Surfaces, Control),
+        (["--color-gain", "--color-duty"], Surfaces, Control),
         (["--color-switch-off"], ["--color-bg"], Control),
         (["--color-knob"], ["--color-switch-off"], Control),
     ];
@@ -52,6 +53,7 @@ public sealed class TokenContrastTests
         ["--color-line-strong"] = "decorative border; checked with more contrast",
         ["--color-overlay"] = "press feedback",
         ["--color-scrim"] = "dims the page behind a sheet",
+        ["--color-logo-plate"] = "lies under a logo in the chain's own colours, never under text",
     };
 
     private static readonly TokenColors Tokens = new(File.ReadAllText(
