@@ -55,6 +55,11 @@ _CALLED = [
         (r"^(?:huhn|huhns|huehnchen|haehnchen|poulet)$", r"huhn|huehn|haehnchen|poulet"),
         (r"^(?:spiegel|ruehr)eier[n]?$", r"^eie?r?$"),
         (r"^muskatnuss$", r"^muskat$"),
+        (
+            r"^n(?:uss|uessen?)$",
+            r"^(?:wal|hasel|erd|cashew|pekan|para|macadamia)n(?:uss|uesse)(?:n|kerne?n?|haelften)?$"
+            r"|^(?:mandel|pistazie|cashew)n?$|^nuss(?:kerne?n?|mischung)$",
+        ),
         (r"^paprikaschoten?$", r"^paprikas?$"),
         (r"^lasagne(?:blaettern?|platten)$", r"^lasagne(?:blaetter|platten)$"),
     )
@@ -73,12 +78,20 @@ _BAKED = frozenset({
 _DOUGH_RE = re.compile(r"^(\w+teig)(?:e[ns]?|s|platten|blaetter[n]?|rollen?)?$")
 _BOUGHT_DOUGHS = ("blaetterteig", "filoteig", "yufkateig")
 _FLOUR_RE = re.compile(r"mehl|griess")
-#: "Mehl" in a step ("die Arbeitsfläche mit Mehl bestäuben") is mostly wheat: these flours of the
-#: list do not explain it.
-_OTHER_FLOUR_RE = re.compile(
-    r"(?:reis|mais|mandel|nuss|kokos|buchweizen|hirse|teff|quinoa|amaranth?|hafer|erbsen|linsen|bohnen"
-    r"|kern|soja|lupinen|kastanien|maroni|marroni|kartoffel|tapioka|maniok|leinsamen|sesam|panier)mehls?$"
+#: "Mehl" in a step ("die Arbeitsfläche mit Mehl bestäuben") is mostly wheat: only plain flour and
+#: flours of wheat and its kin in the list explain it.
+_WHEAT_FLOUR_RE = re.compile(
+    r"^(?:weizen|ur|dinkel|roggen|gersten|emmer|einkorn|kamut|vollkorn|halb|weiss|ruch|hart|weich"
+    r"|zopf|brot|back|kuchen|pizza|spaetzle|spaetzli|bauern|universal|instant)*mehle?s?$"
 )
+#: Named after a food they are not: nutmeg and coconut are no nuts, a pomegranate is no apple.
+_BORROWED_RE = re.compile(
+    r"^(?:(?:muskat|kokos|tiger|betel)n(?:uss|uessen?)|(?:granat|erd)(?:apfel|aepfeln?))$"
+)
+#: "Walnusskerne" and "Walnusshälften" are the "Walnüsse".
+_PIECES_RE = re.compile(r"(?:kerne?n?|haelften?)$")
+#: What is pressed or mixed from a food does not say that the food itself is in the recipe.
+_MADE_OF_IT_RE = re.compile(r"^(?:kern)?(?:oel|essig|gewuerz|aroma|saft|mus|extrakt)(?:e?[ns])?$")
 #: "Äpfel" of the list is the "Apfel" of "Apfelspalten", "Kräuter" is no "Kraut" and "Brötchen" are
 #: no "Brot".
 _UMLAUT_RE = re.compile(r"(?<=[aou])e")
@@ -205,14 +218,16 @@ def _stands_for(word: str, other: str, listed: set[str]) -> bool:
     """Whether *word* in a step means *other* of the list: "Zwiebelringe", "Nudeln", "Zimt" for
     "Bandnudeln" and "Zimtstange"."""
     forms, others = _forms(word), _forms(other)
-    if "mehl" in forms and _OTHER_FLOUR_RE.search(other):
-        return False
-    if forms & others:
+    if "mehl" in forms:
+        return bool(_WHEAT_FLOUR_RE.search(other))
+    singular = _without_umlaut(others)
+    if (forms | _without_umlaut(forms)) & (others | singular | {_PIECES_RE.sub("", other)}):
         return True
     themselves = bool(forms & _LISTED_THEMSELVES)
     if any(
         len(form) >= _HEAD_MIN
         and name.endswith(form)
+        and not _BORROWED_RE.search(name)
         # "Magerquark" is quark, "Kokosmilch" is no milk.
         and not (themselves and names_food(name.removesuffix(form)))
         for form in forms
@@ -220,13 +235,18 @@ def _stands_for(word: str, other: str, listed: set[str]) -> bool:
     ):
         return True
     if not themselves and any(
-        len(form) >= _HEAD_MIN and other.startswith(form) and not names_food(other[len(form) :])
+        len(form) >= _HEAD_MIN
+        and other.startswith(form)
+        and not _MADE_OF_IT_RE.search(other[len(form) :])
+        and not names_food(other[len(form) :])
         for form in forms
     ):
         return True
     # "Buttermilch" is no butter: what follows is a food of its own. "Safranreis" is made of both.
     rests = {
-        word[len(name) :] for name in others if len(name) >= _HEAD_MIN and word.startswith(name)
+        word[len(name) :]
+        for name in others | singular
+        if len(name) >= _HEAD_MIN and word.startswith(name)
     }
     return any(
         not names_food(rest) or (rest not in _LISTED_THEMSELVES and rest in listed)
@@ -236,12 +256,16 @@ def _stands_for(word: str, other: str, listed: set[str]) -> bool:
 
 def _forms(word: str) -> set[str]:
     """The word, what it may be in the singular, and the animal a cut is from."""
-    forms = {word} | {
+    return {word} | {
         word.removesuffix(ending)
         for ending in (*PLURAL_ENDINGS, *_CUTS)
         if ending and len(word.removesuffix(ending)) > 1
     }
-    if _NO_PLURAL_RE.search(word):
-        return forms
-    singular = {_UMLAUT_RE.sub("", form) for form in forms} - forms
-    return forms | {form for form in singular if names_food(form)}
+
+
+def _without_umlaut(forms: set[str]) -> set[str]:
+    """The singular of "Äpfel" and "Nüsse". Only for the same word or a cut of it: as the end of
+    another word, "Nuss" would be found in "Muskatnuss"."""
+    plurals = {form for form in forms if not _NO_PLURAL_RE.search(form)}
+    singular = {_UMLAUT_RE.sub("", form) for form in plurals} - forms
+    return {form for form in singular if names_food(form)}
