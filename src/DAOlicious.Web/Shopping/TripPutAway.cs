@@ -35,7 +35,7 @@ public static class TripPutAway
                 ? null
                 : household.Record(HistorySource.PutAway, now,
                     () => household.Pantry.PutAway(household.ShoppingList.Take(due), today),
-                    group: Group + today.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture));
+                    group: () => Group + today.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture));
         }
     }
 
