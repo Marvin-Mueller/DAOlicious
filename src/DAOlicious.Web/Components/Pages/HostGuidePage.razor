@@ -49,7 +49,7 @@ else
             @* The ways in of the app's own scan page (ADR 0095). Opened by a tap: a page somebody was sent
                must not ask for the camera by itself. *@
             <div class="scan-any">
-                <ScanEntry Recipe CheckAt="@HostCheckEndpoints.CheckPath(Token)" CameraHint="@T["Host.Check.Camera"]" Words="Words" />
+                <ScanEntry Recipe CheckAt="@HostCheckEndpoints.CheckPath(Token)" Kinds="@T["Host.Check.Camera"]" Words="Words" />
             </div>
         }
         else
