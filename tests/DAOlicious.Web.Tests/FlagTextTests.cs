@@ -187,7 +187,7 @@ public sealed class FlagTextTests
     [Theory]
     [InlineData("defining", "Kein Ersatz")]
     [InlineData("garnish", "Weglassen")]
-    [InlineData("supporting", "Weglassen oder sparsam")]
+    [InlineData("supporting", "Weglassen")]
     public void ShortAction_WithoutSwap_MatchesThePanel(string role, string expected) =>
         Assert.Equal(expected, De.ShortAction(Flag(role: role)));
 
@@ -206,7 +206,7 @@ public sealed class FlagTextTests
     [Theory]
     [InlineData("defining", "Trägt das Gericht, kein Ersatz bekannt.")]
     [InlineData("garnish", "Nur Deko: einfach weglassen.")]
-    [InlineData("supporting", "Weglassen oder sparsam verwenden.")]
+    [InlineData("supporting", "Weglassen.")]
     public void WithoutSwap_DependsOnRole(string role, string expected) =>
         Assert.Equal(expected, De.WithoutSwap(Flag(role: role)));
 

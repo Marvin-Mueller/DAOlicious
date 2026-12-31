@@ -1,0 +1,137 @@
+@page "/cookbook/order"
+@using DAOlicious.Web.Cookbooks
+@using DAOlicious.Web.Import
+@inject DraftStore Drafts
+@inject IImportJobScheduler Jobs
+
+<PageTitle>@T["Page.Title", T["Cookbook.Order"]]</PageTitle>
+<HeadContent><link rel="stylesheet" href="@Assets["css/pages/cookbook.css"]" /></HeadContent>
+
+@* The way to a bound book (docs/features/printed-cookbook.md): the app lays out the PDF, the household
+   orders and pays at the printer itself. What a printer asks for stands here. *@
+<div class="narrow">
+<a class="back-link" href="@CookbookPage.PagePath"><Icon Name="chevron-left" />@T["Cookbook.Heading"]</a>
+<header class="page-header">
+    <h1 class="page-title">@T["Cookbook.Order"]</h1>
+</header>
+
+@if (_file is { } shown && (_working || shown.Pages is not null))
+{
+    @* One element for both states, so that the refresh closes the book in place instead of drawing a new one. *@
+    <div class="cookbook-bound" data-state="@(_working ? "working" : "done")" data-autorefresh="@(_working ? "3000" : null)" data-testid="cookbook-bound">
+        <div class="cookbook-bound__book" aria-hidden="true">
+            <span class="cookbook-bound__title">@shown.Title</span>
+            <span class="cookbook-bound__tick"><Icon Name="check" /></span>
+        </div>
+        <p class="visually-hidden" role="status">@(_working ? T["Cookbook.Order.Working"] : T["Cookbook.Order.Ready"])</p>
+        @if (_working)
+        {
+            <p class="hint">@T["Cookbook.Order.Wait"]</p>
+        }
+    </div>
+}
+
+@if (_file is { Pages: { } pages } file)
+{
+    <ol class="steps-list">
+        <li>
+            <div class="steps-list__body">
+                <h2 class="section__title">@T["Cookbook.Order.File"]</h2>
+                @if (file.SkippedPhotos > 0)
+                {
+                    <Notice Kind="warn">@T.Plural("Cookbook.Order.Skipped", file.SkippedPhotos)</Notice>
+                }
+                <a class="btn btn--primary" href="@CookbookEndpoints.PdfPath" download>@T["Cookbook.Order.File.Button"]</a>
+            </div>
+        </li>
+        <li>
+            <div class="steps-list__body">
+                <h2 class="section__title">@T["Cookbook.Order.Printer"]</h2>
+                @if (!file.Gift)
+                {
+                    <Notice Kind="warn">
+                        <span>@T["Cookbook.Order.Private"]</span>
+                        <a href="@CookbookPage.PagePath">@T["Cookbook.Order.Private.Gift", T["Cookbook.Gift"]]</a>
+                    </Notice>
+                }
+                @foreach (var country in _printers)
+                {
+                    @if (_printers.Count > 1)
+                    {
+                        <h3 class="cookbook-printers__country">@T.Text(country.Country)</h3>
+                    }
+                    <ul class="list cookbook-printers">
+                        @foreach (var (index, printer) in country.Printers.Index())
+                        {
+                            <li data-testid="cookbook-printer">
+                                @if (_printers.Count > 1)
+                                {
+                                    <h4 class="cookbook-printers__name">@printer.Name</h4>
+                                }
+                                else
+                                {
+                                    <h3 class="cookbook-printers__name">@printer.Name</h3>
+                                }
+                                @if (index == 0)
+                                {
+                                    <p class="cookbook-printers__pick"><Icon Name="check" />@T["Cookbook.Order.Suggested"]</p>
+                                }
+                                <dl class="facts facts--small">
+                                    <dt>@T["Cookbook.Order.Price"]</dt><dd>@(printer.Price is { } price ? T["Cookbook.Order.Price.From", printer.Amount(price, T.Language.Culture)] : T["Cookbook.Order.Price.There"])</dd>
+                                    <dt>@T["Cookbook.Order.Shipping"]</dt><dd>@Shipping(printer)</dd>
+                                    <dt>@T["Cookbook.Order.Cover"]</dt><dd>@(printer.CoverOnline ? T["Cookbook.Order.Cover.Online"] : T["Cookbook.Order.Cover.Own"])</dd>
+                                </dl>
+                                <a class="btn btn--secondary" href="@printer.Address" target="_blank" rel="noopener noreferrer">@T["Cookbook.Order.Go", printer.Name]<Icon Name="external" /></a>
+                            </li>
+                        }
+                    </ul>
+                }
+            </div>
+        </li>
+        <li>
+            <div class="steps-list__body">
+                <h2 class="section__title">@T["Cookbook.Order.Facts"]</h2>
+                <dl class="facts" data-testid="cookbook-order-facts">
+                    <dt>@T["Cookbook.Order.Format"]</dt><dd>@T["Cookbook.Order.Format.Value"]</dd>
+                    <dt>@T["Cookbook.Order.Binding"]</dt><dd>@T["Cookbook.Order.Binding.Value"]</dd>
+                    <dt>@T["Cookbook.Order.Pages"]</dt><dd>@pages</dd>
+                    <dt>@T["Cookbook.Order.Bleed"]</dt><dd>@T["Cookbook.Order.Bleed.Value"]</dd>
+                </dl>
+                <p class="hint">@T["Cookbook.Order.Rights"]</p>
+            </div>
+        </li>
+    </ol>
+}
+else if (!_working)
+{
+    @if (_file is not null)
+    {
+        <Notice Kind="error">@T["Cookbook.Order.Failed"]</Notice>
+    }
+    <form method="post" action="@CookbookEndpoints.PdfPath" data-enhance>
+        <AntiforgeryToken />
+        <button type="submit" class="btn btn--primary">@T["Cookbook.Order.Again"]</button>
+    </form>
+}
+</div>
+
+@code {
+    /// <summary>Address of the page.</summary>
+    public const string PagePath = CookbookPage.PagePath + "/order";
+
+    [CascadingParameter] private HttpContext? HttpContext { get; set; }
+
+    private CookbookPdfFile? _file;
+    private bool _working;
+    private IReadOnlyList<BookPrinters> _printers = [];
+
+    protected override void OnParametersSet()
+    {
+        (_file, _working) = CookbookEndpoints.Last(Drafts, Jobs);
+        _printers = BookPrinters.For(T.Language, HttpContext?.Request.GetTypedHeaders(), _file?.Pages ?? 0);
+    }
+
+    private string Shipping(BookPrinter printer) => printer.Shipping is not { } cost
+        ? T["Cookbook.Order.Shipping.Free"]
+        : printer.Abroad ? T["Cookbook.Order.Shipping.Customs", printer.Amount(cost, T.Language.Culture)] : printer.Amount(cost, T.Language.Culture);
+}

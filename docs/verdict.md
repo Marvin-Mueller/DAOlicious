@@ -106,6 +106,10 @@ Each counting flag contributes (`VerdictRule.ContributionOf`):
 | `Supporting` | *With changes* | *With changes* (left out), counted |
 | `Garnish` | *With changes* | *With changes* (left out) |
 
+"Left out" is one clear instruction, never "or use sparingly": an amount within the person's own
+limit (tolerated up to X g, small amounts fine) does not count in the first place, so a line that
+counts goes.
+
 Then two recipe-wide rules apply:
 
 - **Too much left out** ([ADR 0086](adr/0086-too-much-left-out-is-red.md)): three or more

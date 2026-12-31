@@ -49,7 +49,7 @@ public sealed class PantryCookedTests
     [Theory]
     [InlineData("Laktosefreie Sahne", "Sahne")]
     [InlineData("Sahne", "Laktosefreie Sahne")]
-    public void Used_EachFoodTakesFromItsOwnRow_WhateverTheOrder(string first, string second)
+    public void Used_EachFoodTakesFromItsOwnCupboardWhateverTheOrder(string first, string second)
     {
         var uses = Pantry.Used(
             [Row(first, new PantryAmount(200, "g")), Row(second, new PantryAmount(200, "g"))],
@@ -209,5 +209,89 @@ public sealed class PantryCookedTests
 
         Assert.Equal(pantry[0].Amounts, after.Amounts);
         Assert.Equal(Thursday, after.Opened);
+    }
+
+    [Fact]
+    public void Used_APieceIsAPlainCount()
+    {
+        var use = Assert.Single(Pantry.Used([Row("Zucchini", new PantryAmount(3, null))], [Line("Zucchini", 2, "Stück")]));
+
+        Assert.False(use.Unclear);
+        Assert.Equal([new PantryAmount(1, null)], use.Left);
+    }
+
+    [Fact]
+    public void PutBack_ARowALaterDishUsedUp_ComesBackWithWhatThisOneTook()
+    {
+        Cupboard cupboard = new([Row("Kartoffeln", new PantryAmount(400, "g"))]);
+        var first = cupboard.Cook(Line("Kartoffeln", 200, "g"));
+        var second = cupboard.Cook(Line("Kartoffeln", 200, "g"));
+        Assert.Empty(cupboard.Rows);
+
+        Assert.Empty(Pantry.PutBack(cupboard.Rows, first, Thursday));
+        var back = Pantry.PutBack(cupboard.Rows, first, Thursday, second);
+
+        Assert.Equal([new PantryAmount(200, "g")], Assert.Single(back).Amounts);
+        Assert.Equal([new PantryAmount(400, "g")], Assert.Single(Pantry.PutBack(back, second, Thursday)).Amounts);
+    }
+
+    [Fact]
+    public void PutBack_APackALaterDishUsedToo_StaysOpen()
+    {
+        Cupboard cupboard = new([Row("Kartoffeln", new PantryAmount(1000, "g"))]);
+        var first = cupboard.Cook(Line("Kartoffeln", 200, "g"));
+        var second = cupboard.Cook(Line("Kartoffeln", 200, "g"));
+
+        Assert.Equal(Thursday, Assert.Single(Pantry.PutBack(cupboard.Rows, first, Thursday, second)).Opened);
+        Assert.Null(Assert.Single(Pantry.PutBack(cupboard.Rows, first, Thursday)).Opened);
+    }
+
+    [Fact]
+    public void Emptied_CoversTheWholeRow_AndOnlyWhatCookingHadLeft()
+    {
+        var pantry = new[] { Row("Butter", new PantryAmount(1, "Pack")), Row("Kartoffeln", new PantryAmount(1000, "g")) };
+        var uses = Pantry.Used(pantry, [Line("Butter", 2, "EL"), Line("Kartoffeln", 200, "g")]);
+        var takes = Pantry.Takes(pantry, uses, []);
+        var after = Pantry.TakeOut(pantry, uses, [], Thursday);
+
+        var emptied = Pantry.Emptied(after, takes, ["BUTTER", "KARTOFFELN"]);
+
+        Assert.Equal((true, false), (emptied[0].Gone, emptied[0].Unclear));
+        Assert.Same(takes[1], emptied[1]);
+        var back = Pantry.PutBack([after[1]], emptied, Thursday).Single(p => p.Name == "Butter");
+        Assert.Equal([new PantryAmount(1, "Pack")], back.Amounts);
+        Assert.Null(back.Opened);
+    }
+
+    private sealed class Cupboard(IReadOnlyList<PantryItem> rows)
+    {
+        public IReadOnlyList<PantryItem> Rows { get; private set; } = rows;
+
+        public IReadOnlyList<PantryTake> Cook(ShoppingEntry line)
+        {
+            var uses = Pantry.Used(Rows, [line]);
+            var takes = Pantry.Takes(Rows, uses, []);
+            Rows = Pantry.TakeOut(Rows, uses, [], Thursday);
+            return takes;
+        }
+    }
+
+    [Fact]
+    public void PutBack_AddsToWhatIsThereNow()
+    {
+        var pantry = new[] { Row("Kartoffeln", new PantryAmount(1000, "g")), Row("Sahne", new PantryAmount(200, "ml")), Row("Butter") };
+        var uses = Pantry.Used(pantry, [Line("Kartoffeln", 800, "g"), Line("Sahne", 200, "ml"), Line("Butter", 2, "EL")]);
+        var takes = Pantry.Takes(pantry, uses, []);
+        var after = Pantry.TakeOut(pantry, uses, [], Thursday);
+        Assert.Equal(["Kartoffeln", "Butter"], after.Select(p => p.Name));
+
+        Assert.Equal(pantry.Select(p => p.Name).Order(), Pantry.PutBack(after, takes, Thursday).Select(p => p.Name).Order());
+        var bought = after.Select(p => p.Name == "Kartoffeln" ? p with { Amounts = [new PantryAmount(1700, "g")] } : p).Where(p => p.Name != "Butter").ToList();
+        var back = Pantry.PutBack(bought, takes, Thursday);
+
+        // What was bought since stays, and butter somebody removed since does not come back.
+        Assert.Equal([new PantryAmount(2500, "g")], back[0].Amounts);
+        Assert.Null(back[0].Opened);
+        Assert.Equal(["Kartoffeln", "Sahne"], back.Select(p => p.Name));
     }
 }
