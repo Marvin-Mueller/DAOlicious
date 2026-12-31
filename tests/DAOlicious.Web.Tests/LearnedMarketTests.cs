@@ -237,6 +237,25 @@ public sealed class LearnedMarketTests : IDisposable
     }
 
     [Fact]
+    public void AProductTakenAwayWithoutAMarket_StaysAwayAtEveryOne()
+    {
+        _ = _kept.Set("Milch", "Vollmilch", null, Now);
+        Assert.True(_kept.Set("Milch", "", null, Now));
+
+        foreach (var market in new[] { "Coop", null })
+        {
+            _ = _bought.Note("Milch", "Vollmilch", market, Monday, Now);
+            Assert.False(_bought.Note("Milch", "Vollmilch", market, Monday.AddDays(1), Now));
+        }
+
+        Assert.Empty(_kept.All());
+
+        // Only that item: another one is learned as usual.
+        _ = _bought.Note("Brot", "Zopf", "Coop", Monday, Now);
+        Assert.True(_bought.Note("Brot", "Zopf", "Coop", Monday.AddDays(1), Now));
+    }
+
+    [Fact]
     public void AStop_OutlivesTheLimit()
     {
         _ = _kept.Set("Milch", "Vollmilch", "Coop", Now.AddYears(-1));

@@ -375,7 +375,8 @@ else
                     }
                     @if (!line.Done)
                     {
-                        <ShopLinePrice Price="ShoppingPriceStore.For(_prices, line.Name)" Others="OtherPrices(line.Name)" Here="@HereMarket(line)" />
+                        <ShopLinePrice Price="ShoppingPriceStore.For(_prices, line.Name)" Others="OtherPrices(line.Name)" Here="@HereMarket(line)"
+                                       Above="@ShoppingProductStore.For(_products, line.Name)?.Market" />
                     }
                 </Household>
                 <End>

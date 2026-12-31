@@ -255,6 +255,26 @@ test('Refused because others are shopping: the list opens and the next opening a
   }
 });
 
+for (const by of ['tap', 'scan']) {
+  test(`Gone on to the next shop after a tick by ${by}: the trip comes along`, async ({ page, context }) => {
+    const next = { name: 'Laden im Nachbarort', latitude: 46.3, longitude: 7.35 };
+    await post(page, '/shopping/markets/own', { name: next.name, lat: String(next.latitude), lon: String(next.longitude) });
+    await addOwnLine(page, 'Reiswaffeln');
+    await switchedOn(page);
+    await unfoldTrip(page);
+    await afterPost(page, () => page.locator('.market-tiles').getByRole('button', { name: shop.name }).click());
+    if (by === 'tap') await tickLine(page, 'Reiswaffeln');
+    else {
+      await page.goto('/shopping?scan=2000000000060');
+      await afterPost(page, () => page.locator('#scan').getByRole('button', { name: 'Reiswaffeln abhaken' }).click());
+    }
+    await at(context, next);
+    const app = await openApp(context);
+    await expect(app).toHaveURL(/\/shopping$/);
+    await expect(trip(app)).toContainText(next.name);
+  });
+}
+
 test('Two shops next to each other: the list opens, the market is left to the person', async ({ page, context }) => {
   await post(page, '/shopping/markets/own', { name: nextDoor.name, lat: String(nextDoor.latitude), lon: String(nextDoor.longitude) });
   await at(context, { latitude: 46.20025, longitude: shop.longitude }, 40);

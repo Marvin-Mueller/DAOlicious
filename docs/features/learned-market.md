@@ -9,7 +9,8 @@ Nobody has to say where they shop or which product they buy:
 ## Rules
 - **A choice by hand always wins.** A market chosen for the trip is never replaced, and a product set
   by hand, or confirmed on the receipt check, is never overwritten. A product somebody
-  removes does not come back by itself at that market, whoever had set it. "Always buy our product
+  removes does not come back by itself at that market, whoever had set it; removed without a
+  market, it stays away at every one. "Always buy our product
   there" moves it, which is no removal: the old market may teach one again, but the moved one wins.
 - **Order of what counts for the market:** receipt, chosen or located market
   ([in-store.md](in-store.md)), own brands, habit.
@@ -20,7 +21,7 @@ Nobody has to say where they shop or which product they buy:
 - **Own brands** (`OwnBrands`): at least two different products checked within an hour, all of one
   chain, when a line is ticked by a scan. One product is only a hint, and two chains side by side
   settle nothing. With several markets of the chain, the usual one is taken, or none. A market
-  ended by hand does not return within three hours of the ending, and a list split between people is left alone.
+  ended by hand does not return within three hours of the ending (only the market that was the current one at the end), and a list split between people is left alone.
 - **Bought twice in a row** (`BoughtProductStore`): the same barcode, or the same printed name, on two different
   days at the same market. Counted are lines ticked by a scan and receipt lines saved with a price.
   A scan goes before the shortened name on a receipt.

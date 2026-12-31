@@ -48,7 +48,8 @@ public sealed class BoughtProductStore(HouseholdFolder household, ShoppingProduc
         {
             var all = Load();
             var last = all.Find(b => Is(b, item, market));
-            if (last is { Stopped: true } || last?.Day > day || (last?.Day == day && last.Barcode is not null && barcode is null))
+            // Taken away without a market, it stays away at every one.
+            if (all.Exists(b => b.Stopped && b.Item == item && (b.Market is null || Is(b, item, market))) || last?.Day > day || (last?.Day == day && last.Barcode is not null && barcode is null))
             {
                 return false;
             }

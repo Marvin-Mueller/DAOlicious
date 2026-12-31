@@ -57,6 +57,7 @@ public sealed partial class MarketEndpointsTests
         var page = await PageAsync("/shopping");
         Assert.Contains("Vollmilch UHT 1l</span>", page, StringComparison.Ordinal);
         Assert.DoesNotContain("Ruchbrot", page, StringComparison.Ordinal);
+        Assert.DoesNotContain("shop-item__note--price", page, StringComparison.Ordinal); // the product line names the market
 
         // Only learned, so the next receipt still offers to keep it as a choice by hand.
         var read = await PostAsync(Shopping.Receipts.ReceiptCheck.PagePath, new()
