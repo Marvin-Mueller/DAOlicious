@@ -82,6 +82,7 @@ public sealed class AdaptedRecipeTests
     [Theory]
     [InlineData("Frische Tomaten", "tomate", "Getrocknete Tomaten", "Die getrockneten Tomaten hacken.")] // the kept line
     [InlineData("Gehackte Nüsse", "gehackte nüsse", "Mandeln", "Die Nüsse hacken.")]
+    [InlineData("Geröstetes Sesamöl", "geröstetes sesamöl", "Sesamöl", "Das Sesamöl erhitzen.")]
     [InlineData("Strudelblätter", "strudelblätter", "Mehl", "Den Strudel backen.")]
     public void Step_KeepsAWordThatMayNotBeTheSwappedFood(string swapped, string canonical, string kept, string step)
     {

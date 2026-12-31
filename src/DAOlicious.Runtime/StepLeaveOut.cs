@@ -179,8 +179,8 @@ public static partial class StepLeaveOut
     /// </summary>
     private static bool SaltsLeftOut(string sentence, int verb, IReadOnlyList<string> leftOut)
     {
-        // An aside is no clause of its own: "Die Auberginen (geschält) salzen." It is one when it adds
-        // something that is salted too: "Die Auberginen (und das Wasser) salzen."
+        // A describing word in brackets is no clause of its own: "Die Auberginen (geschält) salzen." Any
+        // other aside may name something that is salted too: "Die Auberginen (auch das Wasser) salzen."
         var text = Aside().Replace(sentence, m => m.Index < verb && verb < m.Index + m.Length ? m.Value : new string(' ', m.Length));
         var start = text.LastIndexOfAny(ClauseEnds, verb) + 1;
         var end = text.IndexOfAny(ClauseEnds, verb);
@@ -252,6 +252,11 @@ public static partial class StepLeaveOut
     {
         var before = text[..start];
         var after = text[end..];
+        if (Share().IsMatch(before) || (Genitive().IsMatch(text[start..end]) && NounBefore().IsMatch(before)))
+        {
+            return null;
+        }
+
         if (after.StartsWith(", ", StringComparison.Ordinal) && NameStartsAt(text, end + 2, names))
         {
             // "X, B und C" / "A, X, B": the next item takes its place.
@@ -393,8 +398,8 @@ public static partial class StepLeaveOut
     [GeneratedRegex(@"(?<=\p{L}{3}[.!?;])\s+(?=\p{Lu})")]
     private static partial Regex SentenceEnd();
 
-    /// <summary>"(geschält)", not "(und das Wasser)".</summary>
-    [GeneratedRegex(@"\((?!\s*(?:und|oder|sowie|and|or|y|e|o|&|\+)\s)[^)]*\)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    /// <summary>"(geschält)", not "(Wasser)" or "(auch das Wasser)".</summary>
+    [GeneratedRegex(@"\(\p{Ll}+\)")]
     private static partial Regex Aside();
 
     /// <summary>"Meersalz", "Kräutersalz".</summary>

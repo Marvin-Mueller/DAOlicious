@@ -29,7 +29,7 @@ internal static partial class FoodAlone
     /// <summary>
     /// True when a step's <paramref name="food"/> could mean the kept <paramref name="line"/>, in
     /// singular or plural ("Zwiebeln" and "Zwiebel", "Äpfel" and "Apfel", "Knoblauch" and "Knoblauchpulver").
-    /// An oil is never called by its food alone, and olives often stand next to olive oil.
+    /// An oil is never called by its food alone, and olives often stand next to olive oil; only an oil can mean an oil.
     /// </summary>
     internal static bool CouldMean(string food, string line)
     {
@@ -39,11 +39,13 @@ internal static partial class FoodAlone
         }
 
         food = WithoutUmlauts(food);
-        var stems = AdaptedRecipe.Endings
+        var stems = Endings
             .Where(e => food.Length - e.Length > 3 && food.EndsWith(e, StringComparison.OrdinalIgnoreCase))
             .Select(e => food[..^e.Length])
             .ToList();
-        var named = string.Join(' ', line.Split(' ').Where(w => !w.TrimEnd(',').EndsWith("öl", StringComparison.OrdinalIgnoreCase)));
+        var named = food.EndsWith("ol", StringComparison.OrdinalIgnoreCase)
+            ? line
+            : string.Join(' ', line.Split(' ').Where(w => !w.TrimEnd(',').EndsWith("öl", StringComparison.OrdinalIgnoreCase)));
         return stems.Any(stem => WithoutUmlauts(named).Contains(stem, StringComparison.OrdinalIgnoreCase));
     }
 
@@ -67,7 +69,8 @@ internal static partial class FoodAlone
         var described = Describing().Match(name);
         var plain = name[described.Length..];
         var piece = AdaptedRecipe.PieceWords.Where(p => plain.EndsWith(p, StringComparison.OrdinalIgnoreCase)).MaxBy(p => p.Length);
-        if (plain.Length < name.Length && IsFood(plain) && !(described.Groups["more"].Success && Is(GroupWords, plain)))
+        if (plain.Length < name.Length && IsFood(plain) && !Is(GroupWords, plain)
+            && !(described.Groups["more"].Success && Is(ColouredGroupWords, plain)))
         {
             yield return plain;
         }
@@ -81,11 +84,18 @@ internal static partial class FoodAlone
     private static bool IsFood(string food) =>
         food.Length > 3 && !Is(GeneralWords, food) && !Stocks.Any(s => food.EndsWith(s, StringComparison.OrdinalIgnoreCase));
 
-    /// <summary>True when the last word of <paramref name="food"/> is one of <paramref name="words"/>, also with an ending ("Schokoladen|stücke").</summary>
+    /// <summary>The endings of a name, and the plural of "Kürbis" ("Kürbis|se").</summary>
+    private static readonly string[] Endings = [.. AdaptedRecipe.Endings, "se"];
+
+    /// <summary>
+    /// True when the last word of <paramref name="food"/> is one of <paramref name="words"/>, also with an ending
+    /// ("Schokoladen|stücke") or as a plural that changes the vowel ("Nüsse", "Würste").
+    /// </summary>
     private static bool Is(string[] words, string food)
     {
-        var word = food[(food.LastIndexOf(' ', StringComparison.Ordinal) + 1)..];
-        return words.Any(w => word.StartsWith(w, StringComparison.OrdinalIgnoreCase) && AdaptedRecipe.Endings.Contains(word[w.Length..], StringComparer.OrdinalIgnoreCase));
+        var word = WithoutUmlauts(food[(food.LastIndexOf(' ', StringComparison.Ordinal) + 1)..]);
+        return words.Select(WithoutUmlauts).Any(w =>
+            word.StartsWith(w, StringComparison.OrdinalIgnoreCase) && Endings.Contains(word[w.Length..], StringComparer.OrdinalIgnoreCase));
     }
 
     /// <summary>Colours, without their ending.</summary>
@@ -114,7 +124,7 @@ internal static partial class FoodAlone
         "Strudel", "Auflauf", "Gratin", "Quiche", "Tarte", "Eintopf", "Risotto", "Omelett", "Omelette", "Pfannkuchen", "Crêpe",
         "Muffin", "Taco", "Füllung", "Masse", "Mischung",
         "Käse", "Schokolade", "Schoggi", "Kuvertüre", "Couverture", "Wein", "Essig", "Salz", "Brot", "Reis", "Nudel", "Pasta",
-        "Fleisch", "Geflügel", "Filet", "Fisch", "Wurst", "Gemüse", "Kohl", "Obst", "Frucht", "Früchte", "Beere", "Kräuter", "Saft", "Limette",
+        "Fleisch", "Geflügel", "Filet", "Fisch", "Wurst", "Gemüse", "Kohl", "Obst", "Frucht", "Beere", "Kräuter", "Saft", "Limette",
     ];
 
     /// <summary>
@@ -123,11 +133,14 @@ internal static partial class FoodAlone
     /// </summary>
     private static readonly string[] GroupWords =
     [
-        "Waffel", "Keks", "Knödel", "Fladen", "Brötchen", "Wrap", "Sahne", "Rahm", "Creme", "Crème",
-        "Pilz", "Nuss", "Nüsse", "Kern", "Korn", "Körner", "Samen", "Flocke", "Getreide", "Müsli", "Hülsenfrucht", "Hülsenfrüchte",
-        "Trockenfrucht", "Trockenfrüchte", "Trockenobst", "Dörrobst", "Meeresfrucht", "Meeresfrüchte", "Muschel", "Alge", "Sprosse",
-        "Schinken", "Speck", "Rübe", "Kürbis", "Gewürz", "Schote", "Blatt", "Blätter", "Fett",
+        "Waffel", "Keks", "Knödel", "Fladen", "Wrap", "Sahne", "Rahm", "Creme", "Crème",
+        "Pilz", "Nuss", "Kern", "Korn", "Samen", "Flocke", "Getreide", "Müsli", "Hülsenfrucht",
+        "Trockenfrucht", "Trockenobst", "Dörrobst", "Meeresfrucht", "Muschel", "Alge", "Sprosse",
+        "Gewürz", "Schote", "Blatt", "Fett",
     ];
+
+    /// <summary>Groups a colour already tells apart ("Weiße Rüben" are the turnips), general only behind another describing word.</summary>
+    private static readonly string[] ColouredGroupWords = ["Brötchen", "Schinken", "Speck", "Rübe", "Kürbis"];
 
     /// <summary>What is left of a stock cube's name without its piece word ("Gemüsebrüh|würfel").</summary>
     private static readonly string[] Stocks = ["brüh", "brühe", "bouillon", "suppe", "suppen", "fond"];

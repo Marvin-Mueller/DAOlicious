@@ -74,6 +74,8 @@ public class StepLeaveOutTests
     [InlineData("Das Fleisch braten. Die Auberginen mit grobem Meersalz bestreuen.", "Das Fleisch braten.")]
     [InlineData("Das Fleisch braten. Auberginen würfeln, Nudelwasser salzen.", "Das Fleisch braten. Auberginen würfeln, Nudelwasser salzen.")]
     [InlineData("Das Fleisch braten. Die Auberginen (und das Wasser) salzen.", "Das Fleisch braten. Die Auberginen (und das Wasser) salzen.")]
+    [InlineData("Das Fleisch braten. Die Auberginen (auch das Wasser) salzen.", "Das Fleisch braten. Die Auberginen (auch das Wasser) salzen.")]
+    [InlineData("Das Fleisch braten. Die Auberginen (Wasser zugeben) salzen.", "Das Fleisch braten. Die Auberginen (Wasser zugeben) salzen.")]
     [InlineData("Das Fleisch braten. Auberginen zugeben, salzen.", "Das Fleisch braten. Auberginen zugeben, salzen.")]
     [InlineData("Das Fleisch braten. Mit Salz, Auberginen anrichten.", "Das Fleisch braten. Mit Salz, Auberginen anrichten.")]
     public void Clean_SaltOnTheLeftOutFoodGoesAlong(string step, string expected) =>
@@ -196,6 +198,30 @@ public class StepLeaveOutTests
         Assert.Equal(expected ?? step, Text(step, [leftOut], [leftOut, "Butter", "Zwiebel", "Tomate"]));
 
     [Theory]
+    [InlineData("200 g Gouda und die Butter zugeben.")]
+    [InlineData("200 g jungen Gouda und die Butter zugeben.")]
+    [InlineData("2 kleine Stücke Gouda und die Butter zugeben.")]
+    [InlineData("½ Gouda, Butter und Basilikum zugeben.")]
+    [InlineData("Die Hälfte des Goudas und die Butter zugeben.")]
+    [InlineData("Die Hälfte des jungen Goudas und die Butter zugeben.")]
+    [InlineData("Die Hälfte vom Gouda und die Butter zugeben.")]
+    [InlineData("Den Rest Gouda und die Butter zugeben.")]
+    [InlineData("Eine Prise Gouda und Butter zugeben.")]
+    [InlineData("Die Rinde des Goudas und die Butter zugeben.")]
+    [InlineData("Add half of the Gouda and the Butter.")]
+    [InlineData("Añadir 200 g de Gouda y Butter.")]
+    [InlineData("Die Hälfte der Butter und den Gouda zugeben.", "Die Hälfte der Butter zugeben.")] // the share of a kept food
+    [InlineData("Butter und Gouda 10 Minuten rühren.", "Butter 10 Minuten rühren.")]
+    [InlineData("In der Pfanne den Gouda und die Butter schmelzen.", "In der Pfanne die Butter schmelzen.")]
+    public void MarkStep_NeverLeavesAnAmountToTheNextFood(string step, string? expected = null)
+    {
+        var parts = AdaptedRecipe.MarkStep(step, null, ["Junger Gouda"], ["Junger Gouda", "Butter", "Basilikum"]);
+
+        Assert.Equal(expected ?? step, string.Concat(parts.Select(p => p.Text)));
+        Assert.Equal(expected is null ? 1 : 0, parts.Count(p => p.LeftOut));
+    }
+
+    [Theory]
     [InlineData("Speckwürfel", "Den Speck in der Pfanne knusprig anbraten.", "Den Speck in der Pfanne knusprig anbraten.", "Speck")]
     [InlineData("Schinkenwürfel", "Butter und Schinken zugeben.", "Butter zugeben.")]
     [InlineData("Geräucherte Schinkenwürfel", "Butter und Schinken zugeben.", "Butter zugeben.")]
@@ -239,6 +265,15 @@ public class StepLeaveOutTests
     [InlineData("Geröstete Kerne", "Sesam", "Kümmel und Kerne mischen.")]
     [InlineData("Gekochte Eier", "Ei", "Eier und Kümmel schaumig rühren.")]
     [InlineData("Frisches Eigelb", "Bio-Eier", "Eigelb und Kümmel verrühren.")]
+    [InlineData("Geröstetes Sesamöl", "Sesamöl", "Kümmel und Sesamöl mischen.")]
+    [InlineData("Mildes Olivenöl", "Olivenöl", "Mit Olivenöl beträufeln und den Kümmel zugeben.")]
+    [InlineData("Braune Pilze", "Champignons", "Kümmel und Pilze zugeben.")]
+    [InlineData("Weiße Pilze", "Champignons", "Kümmel und Pilze zugeben.")]
+    [InlineData("Braune Nüsse", "Mandeln", "Kümmel und Nüsse zugeben.")]
+    [InlineData("Kleiner Kürbis", "Hokkaido", "Den Kürbis und den Kümmel zugeben.")]
+    [InlineData("Kleine Kürbisse", "Hokkaido", "Die Kürbisse und den Kümmel zugeben.")]
+    [InlineData("Rote Kürbisse", "Kürbis", "Die Kürbisse und den Kümmel zugeben.")]
+    [InlineData("Kleine Würste", "Cervelat", "Die Würste und den Kümmel zugeben.")]
     [InlineData("Reife Äpfel", "Apfel", "Kümmel und Äpfel mischen.")]
     [InlineData("Frische Tomaten", "Getrocknete Tomaten", "Kümmel und Tomaten mischen.")]
     [InlineData("Strudelblätter", "Mehl", "Kümmel zugeben. Den Strudel backen.")]
