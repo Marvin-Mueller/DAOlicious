@@ -2,10 +2,12 @@
 
 Playwright tests that tap through the app like a person: on a phone (Pixel 7) and on a
 desktop viewport, against the demo app with seeded demo recipes and no site password.
-CI runs the phone projects on every pull request and adds the desktop project on every
-push to `master`, so a green pull request can still break desktop E2E there. CI runs them in
-parallel parts (two shards of the demo household, one for the fresh household), each with its
-own app and data (`.github/workflows/tests.yml`): a spec must not rely on what another spec left behind.
+CI runs the phone projects once per pull request, for the head a review has approved
+(`full-tests.yml`, [ADR 0101](../docs/adr/0101-full-tests-after-the-approval.md)), and adds the
+desktop project on every push to `master`, so a green pull request can still break desktop E2E
+there. CI runs them in parallel parts (two shards of the demo household, one for the fresh
+household), each with its own app and data (`.github/workflows/tests.yml`): a spec must not rely
+on what another spec left behind.
 
 ## Run them
 

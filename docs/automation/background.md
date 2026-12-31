@@ -54,8 +54,8 @@ review slots any more. Three roles, each as its own cloud session:
   subagent with an empty context), unless all review places are taken: then a working run
   picks the PR up before it ends (see [limits.md](limits.md), "Start budget and run ledger"). The hourly review run is only the safety net for
   anything left behind. The reviewer writes no code and merges only with a verdict for
-  exactly the current commit and green CI. The approval starts the full tests, and the reviewer turns on GitHub
-  auto-merge instead of waiting for them (reviewer.md step 4). Whoever pushes to a PR with
+  exactly the current commit and green CI. The approval starts the full tests, and the reviewer
+  turns on GitHub auto-merge instead of waiting for them (reviewer.md step 4). Whoever pushes to a PR with
   auto-merge on turns it off first.
 - **Parallel without chaos:** shared files are avoided by design (changelog fragments,
   components per page section, auto-loaded CSS/JS; ADR 0023). The developer resolves conflicts by merging `master` in (no
@@ -89,8 +89,8 @@ review slots any more. Three roles, each as its own cloud session:
 - **GitHub Actions minutes:** free on standard runners since the repo is public. The real
   limit is concurrency: GitHub Free runs at most 20 jobs at a time for the whole account,
   and CI, CodeQL, deploy and the footer workflow share them. So CI skips drafts, runs the
-  short checks on "ready" and every later push, and everything once per approved head and on every master push
-  ([ADR 0101](../adr/0101-full-tests-after-the-approval.md)); `scripts/ci-scope.sh` leaves out
+  short checks on "ready" and every later push, and everything once per approved head and on
+  every master push ([ADR 0101](../adr/0101-full-tests-after-the-approval.md)); `scripts/ci-scope.sh` leaves out
   the jobs a change cannot affect (docs and automation scripts: only the light web tests,
   which check docs links across the repo; knowledge base, `extension/` and `e2e/`: the light web
   tests instead of all; code and texts of the app: no image build; a knowledge base change that

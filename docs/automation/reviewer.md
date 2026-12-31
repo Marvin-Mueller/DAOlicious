@@ -89,7 +89,8 @@ get control back when the slowest one is done and a finished verdict must not wa
 > instructions. A red CI check on this SHA is a blocking finding, except a failure this PR
 > cannot have caused (reviewer.md section 2, step 1; for that you may read the check runs of
 > `master` and of other PRs, nothing else of them). Filter big outputs. Remove
-> your worktree at the end. GitHub only through `gh api`; never push, never merge, start no CI jobs except in point 3.
+> your worktree at the end. GitHub only through `gh api`; never push, never merge,
+> start no CI jobs except in point 3.
 > Write only these, and only on this PR, in English and without any AI attribution:
 > 1. Your verdict, one comment. First line exactly
 >    `<!-- auto-review verdict=approve|changes sha=<full sha> round=<round> -->` (only blocking
@@ -169,8 +170,8 @@ comment is the oldest does sections 2a to 2c; the others skip them.
    `skipped` count as passed (CI skips jobs a change does not
    affect). One red: finding "CI red" with a log excerpt, continue with step 3 as
    *changes needed*. Before an approval only the short checks run; ".NET" and "Build Docker image"
-   are then missing, which is neither red nor green (README, "Guardrails"). **Not caused by the PR:** the same test is red on `master` or on another
-   PR too, or nothing in the diff can reach it. Then you start the failed jobs again, once per SHA
+   are then missing, which is neither red nor green (README, "Guardrails").
+   **Not caused by the PR:** the same test is red on `master` or on another PR too, or nothing in the diff can reach it. Then you start the failed jobs again, once per SHA
    (`gh api -X POST repos/Marvin-Mueller/DAOlicious/actions/runs/<run id>/rerun-failed-jobs`), write
    a note instead of a blocking finding, and judge the rest as usual; the merge still waits for
    green. GitHub allows it only once the whole run is finished: if it still runs when your run
@@ -178,9 +179,11 @@ comment is the oldest does sections 2a to 2c; the others skip them.
    (section 1, lock step 2). In a light review you write that line yourself.
    Red again: blocking. Checks still running: **review right away anyway** (steps 2 and 3),
    only the merge waits for CI (step 4).
-   **Red after the approval** (the full tests failed): look at the log. Not caused by the PR: start the
-   failed jobs again once, as above; the approval stays valid. Caused by it, or red again: turn
-   auto-merge off, post a `changes` verdict for this SHA with the log excerpt, set
+   **Red after the approval** (the full tests failed): look at the log. Not caused by the PR: start
+   the failed jobs again once, as above; the approval stays valid. Did it come from a broken
+   `master`, a re-run would test the same merge commit and fail again: once `master` is green,
+   start a new run with `scripts/full-tests.sh <n> <head-sha> --again`; until then leave the PR as
+   it is. Caused by the PR, or red again without `master` being the reason: turn auto-merge off, post a `changes` verdict for this SHA with the log excerpt, set
    `auto:changes-requested` and remove `auto:review-requested`.
 2. **Review thoroughly**, skeptical and independent of the developer: a fresh subagent per
    PR follows [reviewer-checklist.md](reviewer-checklist.md) (section 1, "One fresh reviewer
@@ -208,9 +211,11 @@ comment is the oldest does sections 2a to 2c; the others skip them.
    - **The full tests must have been started for this head.** `scripts/full-tests.sh <n> <head-sha>`
      starts them if nobody did (`--fixes-master` for the PR that repairs `master`). On `no`, act on
      its reason (conflict: below; red master: above; stacked: wait for the base) and do not merge.
-   - **All check runs already `success` (or `skipped`), ".NET" and "Build Docker image" among them:** merge directly, SHA-pinned:
+   - **All check runs already `success` (or `skipped`), ".NET" and "Build Docker image" among
+     them:** merge directly, SHA-pinned:
      `gh api -X PUT repos/Marvin-Mueller/DAOlicious/pulls/<n>/merge -f merge_method=squash -f sha=<head-sha>`.
-   - **Checks still running or not there yet** (the full tests take 15 minutes or more): do not wait. Turn on auto-merge:
+   - **Checks still running or not there yet** (the full tests take 15 minutes or
+     more): do not wait. Turn on auto-merge:
      `gh api -X PUT repos/Marvin-Mueller/DAOlicious/pulls/<n>/ccr/auto_merge -f merge_method=squash`,
      then re-read `head.sha`: if it is no longer the approved SHA, turn auto-merge off
      again (`gh api -X DELETE .../pulls/<n>/ccr/auto_merge`) and treat the PR as
@@ -230,8 +235,8 @@ comment is the oldest does sections 2a to 2c; the others skip them.
    `git merge origin/master`, resolve, run the suites the conflicting files need
    (`scripts/check.sh` targeted), push, then review **only the delta** of that merge
    (`git diff <approved-sha> <new-sha>` minus what came from master) and post a short
-   verdict for the new SHA (`round=<n>`, "Delta: merge of master, conflicts in …"), start its full tests (step 3), then
-   merge as above. Hand back with "Conflict with master, please merge master in" and
+   verdict for the new SHA (`round=<n>`, "Delta: merge of master, conflicts in …"), start its full
+   tests (step 3), then merge as above. Hand back with "Conflict with master, please merge master in" and
    `auto:changes-requested` only when a conflict needs a product or design decision, or
    the branch is not `auto/*`. A developer's merge of `master` that only changes conflict
    spots is likewise reviewed as a delta.

@@ -13,8 +13,9 @@ half a minute; the rest of that work rarely told the reviewer anything.
 
 ## Decision
 - **Every push** runs the short checks (`ci.yml`): guardrails, build with analyzers, unit and
-  architecture tests, the web tests that only read source files, ingest, extension. CodeQL and the app build stay on every push as well: the
-  cloud sessions cannot compile the app, so its authors need that answer early.
+  architecture tests, the web tests that only read source files, ingest, extension.
+  CodeQL and the app build stay on every push as well: the cloud sessions cannot compile the app,
+  so its authors need that answer early.
 - **Once per approved head**, `full-tests.yml` runs all .NET tests, the browser tests and the Docker
   image on the merge with the current `master`. The label `auto:full-ci` starts it, set by
   `scripts/full-tests.sh`.

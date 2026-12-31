@@ -93,9 +93,9 @@ playbook it needs:
   as it is on `master`, but the workflows themselves come from the pull request: the reviewer has to
   catch a change to them.
 - **CI in two parts** ([ADR 0101](../adr/0101-full-tests-after-the-approval.md)): every push runs the
-  short checks (guardrails, build, unit tests, web tests that only read source files, ingest, extension); all web tests, browser tests and the
-  Docker image run once, for the head a review has approved. Until then the required checks ".NET"
-  and "Build Docker image" are missing and GitHub refuses the merge. "Green CI" for a merge always
+  short checks (guardrails, build, unit tests, web tests that only read source files, ingest,
+  extension); all web tests, browser tests and the Docker image run once, for the head a review has
+  approved. Until then the required checks ".NET" and "Build Docker image" are missing and GitHub refuses the merge. "Green CI" for a merge always
   means both parts. Merging by hand needs them too: run `scripts/full-tests.sh <pr> <head sha>` or
   put the label `auto:full-ci` on the PR (take it off first if it is there).
 - Questions to the maintainer only for new accounts, cost, secrets/keys, irreversible data

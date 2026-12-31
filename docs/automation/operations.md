@@ -178,8 +178,8 @@ volume, one machine.
 ## Actions minutes
 
 The code repo is public, so its CI and deploy run free on standard runners: CI runs in
-full once per approved PR head and on every master push, the short checks on every PR push, nothing on drafts: the account runs at most 20
-jobs at a time, and with many parallel agent PRs jobs waited 2-12 min for a runner
+full once per approved PR head and on every master push, the short checks on every PR push,
+nothing on drafts: the account runs at most 20 jobs at a time, and with many parallel agent PRs jobs waited 2-12 min for a runner
 (measured 2026-12-08), so CI starts as few jobs as possible. The private repo
 `DAOlicious-data` stays on GitHub Free's included compute (12 USD per month, after that
 GitHub blocks its workflows; no paid budget). GitHub counts the whole account, so other private

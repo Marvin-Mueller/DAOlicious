@@ -6,8 +6,8 @@ name: CI
 # - Draft PRs get no CI (every job is skipped); "ready for review" starts it.
 #   Agents check drafts locally with scripts/check.sh.
 # - A push to a PR runs the short checks: guardrails, build, unit tests, the web
-#   tests that only read source files, ingest, extension. All web tests, browser tests and Docker image follow once, for the head a review has
-#   approved (full-tests.yml, ADR 0101).
+#   tests that only read source files, ingest, extension. All web tests, browser tests and the
+#   Docker image follow once, for the head a review has approved (full-tests.yml, ADR 0101).
 # - Every job first asks scripts/ci-scope.sh whether the changed files can affect it, and ends
 #   after a few seconds if not. A master run overtaken by a newer push skips its checks. One
 #   scope job for all would save those seconds, but the others would queue for a runner only
