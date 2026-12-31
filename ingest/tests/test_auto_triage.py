@@ -324,13 +324,34 @@ def test_manual_pr_is_left_alone_while_its_head_is_fresh(
     assert result(github, capsys) == "handback_fires=1"
 
 
-@pytest.mark.parametrize(("newest", "waiting"), [("success", 0), (None, 0), ("failure", 1)])
+@pytest.mark.parametrize(("newest", "waiting"), [("success", 0), ("failure", 1)])
 def test_only_the_newest_run_of_a_check_makes_a_pr_red(
-    github: GitHub, capsys: pytest.CaptureFixture[str], newest: str | None, waiting: int
+    github: GitHub, capsys: pytest.CaptureFixture[str], newest: str, waiting: int
 ) -> None:
     github.pr(1)
     github.checks = [
-        {"id": 2, "name": ".NET", "conclusion": newest},
-        {"id": 1, "name": ".NET", "conclusion": "failure"},
+        {"id": 2, "name": "Build Docker image", "conclusion": newest},
+        {"id": 1, "name": "Build Docker image", "conclusion": "failure"},
+    ]
+    assert result(github, capsys) == f"handback_fires={waiting}"
+
+
+@pytest.mark.parametrize(
+    ("again", "short_checks", "waiting"),
+    [(None, "success", 0), (None, "failure", 1), ("failure", "success", 1)],
+)
+def test_full_tests_started_again_count_once_they_are_done(
+    github: GitHub,
+    capsys: pytest.CaptureFixture[str],
+    again: str | None,
+    short_checks: str,
+    waiting: int,
+) -> None:
+    github.pr(1)
+    github.checks = [
+        {"id": 1, "name": "Guardrails", "conclusion": short_checks},
+        {"id": 2, "name": "full / .NET web tests", "conclusion": "failure"},
+        {"id": 3, "name": ".NET (build, tests, E2E phone + desktop)", "conclusion": "failure"},
+        {"id": 4, "name": "full / .NET web tests", "conclusion": again},
     ]
     assert result(github, capsys) == f"handback_fires={waiting}"

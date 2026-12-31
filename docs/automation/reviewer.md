@@ -171,20 +171,21 @@ comment is the oldest does sections 2a to 2c; the others skip them.
    affect). One red: finding "CI red" with a log excerpt, continue with step 3 as
    *changes needed*. Before an approval only the short checks run; ".NET" and "Build Docker image"
    are then missing, which is neither red nor green (README, "Guardrails").
-   **Not caused by the PR:** the same test is red on `master` or on another PR too, or nothing in the diff can reach it. Then you start the failed jobs again, once per SHA
-   (`gh api -X POST repos/Marvin-Mueller/DAOlicious/actions/runs/<run id>/rerun-failed-jobs`), write
-   a note instead of a blocking finding, and judge the rest as usual; the merge still waits for
-   green. GitHub allows it only once the whole run is finished: if it still runs when your run
-   ends, the next run finds the line `rerun <run id> when finished` in the verdict
-   (section 1, lock step 2). In a light review you write that line yourself.
-   Red again: blocking. Checks still running: **review right away anyway** (steps 2 and 3),
-   only the merge waits for CI (step 4).
+   **Not caused by the PR:** the same test is red on `master` or on another PR too, or nothing in
+   the diff can reach it. Then you start the failed jobs again, once per SHA (`gh api -X POST
+   repos/Marvin-Mueller/DAOlicious/actions/runs/<run id>/rerun-failed-jobs`), write a note instead
+   of a blocking finding, and judge the rest as usual; the merge still waits for green. GitHub
+   allows it only once the whole run is finished: if it still runs when your run ends, the next run
+   finds the line `rerun <run id> when finished` in the verdict (section 1, lock step 2). In a light
+   review you write that line yourself. Red again: blocking. Checks still running: **review right
+   away anyway** (steps 2 and 3), only the merge waits for CI (step 4).
    **Red after the approval** (the full tests failed): look at the log. Not caused by the PR: start
    the failed jobs again once, as above; the approval stays valid. Did it come from a broken
-   `master`, a re-run would test the same merge commit and fail again: once `master` is green,
-   start a new run with `scripts/full-tests.sh <n> <head-sha> --again`; until then leave the PR as
-   it is. Caused by the PR, or red again without `master` being the reason: turn auto-merge off, post a `changes` verdict for this SHA with the log excerpt, set
-   `auto:changes-requested` and remove `auto:review-requested`.
+   `master`, a re-run would test the same merge commit and fail again: once `master` is green, start
+   a new run with `scripts/full-tests.sh <n> <head-sha> --again`; until then leave the PR as it is.
+   Caused by the PR, or red again without `master` being the reason: turn auto-merge off, post a
+   `changes` verdict for this SHA with the log excerpt, set `auto:changes-requested` and remove
+   `auto:review-requested`.
 2. **Review thoroughly**, skeptical and independent of the developer: a fresh subagent per
    PR follows [reviewer-checklist.md](reviewer-checklist.md) (section 1, "One fresh reviewer
    per PR"; you do not need to read the checklist yourself). Backlog PRs get the light
