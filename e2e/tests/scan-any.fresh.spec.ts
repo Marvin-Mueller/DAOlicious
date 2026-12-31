@@ -111,7 +111,9 @@ test('Scan: the way to type comes back after a refresh in place and a photo that
 
   await context.setOffline(true);
   await page.getByRole('button', { name: 'Foto machen' }).click();
-  await expect(hint).toHaveCount(0);
+  // The camera goes on here (ADR 0098): the photo leaves again, the page stays.
+  await expect(page.locator('[data-scan-any] [data-scan-offline]')).toBeVisible();
+  await expect(page.locator('[data-scan-keep]')).toBeHidden();
   await expect(hint).toBeVisible({ timeout: 10_000 });
   await expect(type).toHaveCSS('opacity', '1');
   await context.setOffline(false);
@@ -138,7 +140,7 @@ test('Scan: a code read without a connection does not keep the camera from the n
 
   await see('2000000000015', 'ean_13');
   await context.setOffline(false);
-  await expect(page).toHaveURL(/\/shopping\?scan=2000000000015/, { timeout: 15_000 });
+  await expect(page.locator('[data-keep-now]').getByRole('heading', { name: 'Tomatensauce Demo' })).toBeVisible({ timeout: 15_000 });
 });
 
 test('Scan: a photo of a product is answered from its barcode, without uploading it', async ({ page }) => {
