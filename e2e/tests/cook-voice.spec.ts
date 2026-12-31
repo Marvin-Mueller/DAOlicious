@@ -61,7 +61,7 @@ test('Voice moves through the steps, starts and stops a timer, and turns off', a
   await mic.click();
   const intro = page.locator('#voice-intro');
   await expect(intro).toBeVisible();
-  await expect(intro).toContainText('bleibt auf dem Gerät');
+  await expect(intro).toContainText('Bleibt auf dem Gerät');
   await intro.locator('[data-voice-go]').click();
   await expect(intro).toBeHidden();
   await expect(mic).toHaveAttribute('aria-pressed', 'true');

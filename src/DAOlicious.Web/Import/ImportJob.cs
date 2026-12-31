@@ -79,6 +79,12 @@ public enum ImportJobKind
 
     /// <summary>Name the foods in the photos of a walk along fridge and cupboards (Claude, ADR 0098).</summary>
     TakeStock = 21,
+
+    /// <summary>
+    /// Translate what was stored without its translations, after whoever added it has the recipe.
+    /// Gives way to anything somebody waits for. Started by the app itself.
+    /// </summary>
+    Translate = 22,
 }
 
 /// <summary>Lifecycle state of an import job.</summary>
@@ -124,13 +130,23 @@ public sealed record ImportJob(
     string? Ingredient = null,
     string? HomemadeRecipe = null,
     DateOnly? Day = null,
-    ImportSketch? Sketch = null)
+    ImportSketch? Sketch = null,
+    bool Unchecked = false)
 {
     /// <summary>
     /// Started to run on while the person does something else
     /// (<see cref="IImportJobScheduler.RunInBackground"/>): a push says when it has ended.
     /// </summary>
     public bool IsBackgroundImport => InBackground && Kind is ImportJobKind.Recipe or ImportJobKind.ExtractDraft or ImportJobKind.SaveDraft;
+
+    /// <summary>
+    /// Where the finished import leads: the recipe, with a way to take it back when it was
+    /// stored without a person checking it (<see cref="Unchecked"/>).
+    /// </summary>
+    public string? RecipeHref => RecipeId is { } recipe ? $"/recipe/{recipe}{(Unchecked ? $"?{AddedParam}=1" : null)}" : null;
+
+    /// <summary>Query parameter of a recipe page that offers to take the recipe back.</summary>
+    public const string AddedParam = "added";
 
     /// <summary>
     /// Stable recipe ID derived from <see cref="Url"/> (for example
@@ -168,7 +184,7 @@ public sealed record ImportJob(
         ImportJobKind.TakeStock => new TextRef("Stock.Working"),
         ImportJobKind.CookbookPdf => new TextRef("Cookbook.Order.Working"),
         ImportJobKind.ReadPerson => new TextRef("People.Words.Reading"),
-        ImportJobKind.Recipe or ImportJobKind.Product or ImportJobKind.Discover or ImportJobKind.HostList => null,
+        ImportJobKind.Recipe or ImportJobKind.Product or ImportJobKind.Discover or ImportJobKind.HostList or ImportJobKind.Translate => null,
         _ => null,
     };
 }

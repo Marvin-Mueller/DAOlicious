@@ -76,6 +76,21 @@ public sealed class PortionsTests
     public void ScaleLine_ScalesLargerWrittenUnits_KeepsTheWrittenUnit(string raw, double amount, string unit, double factor, string expected) =>
         Assert.Equal(expected, Portions.ScaleLine(raw, amount, unit, factor));
 
+    /// <summary>The dot of "1.000 g" groups thousands, as the ingest stores it; in front of kg and l it stays a decimal point.</summary>
+    [Theory]
+    [InlineData("1.000 g Mehl", 1000.0, "g", 2.0, "2000 g Mehl")]
+    [InlineData("1.000 g Mehl", 1000.0, "g", 0.5, "500 g Mehl")]
+    [InlineData("2.500 ml Milch", 2500.0, "ml", 2.0, "5000 ml Milch")]
+    [InlineData("1.000g Mehl", 1000.0, "g", 0.5, "500g Mehl")]
+    [InlineData("1.000 Gramm Mehl", 1000.0, "g", 0.5, "500 Gramm Mehl")]
+    [InlineData("1.000-1.500 g Kartoffeln", 1000.0, "g", 2.0, "2000–3000 g Kartoffeln")]
+    [InlineData("1.000 - 1.500 g Kartoffeln", 1000.0, "g", 2.0, "2000 - 3000 g Kartoffeln")]
+    [InlineData("1.250 kg Mehl", 1.25, "kg", 2.0, "2.5 kg Mehl")]
+    [InlineData("1.250 kg Mehl", 1250.0, "g", 2.0, "2.5 kg Mehl")]
+    [InlineData("1.000 l Wasser", 1.0, "l", 2.0, "2 l Wasser")]
+    public void ScaleLine_ReadsTheThousandsDot_OnlyBeforeGramsAndMillilitres(string raw, double amount, string unit, double factor, string expected) =>
+        Assert.Equal(expected, Portions.ScaleLine(raw, amount, unit, factor));
+
     [Theory]
     [InlineData("1 Packung à 1000 g Kartoffeln", 1.0, "packung", 2.0, "2 Packung à 1000 g Kartoffeln")]
     [InlineData("1 kg Kartoffeln", 1.0, "kg", 0.5, "500 g Kartoffeln")]

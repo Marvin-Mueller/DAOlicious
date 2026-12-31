@@ -167,6 +167,6 @@ public sealed class DraftPageNumbersTests : IDisposable
         Assert.EndsWith(ImportActivity.StatusHref(job.Id), resp.Headers.Location?.OriginalString, StringComparison.Ordinal);
         Assert.True(job.IsBackgroundImport);
         Assert.Equal("Omas Suppe", job.Sketch?.Title);
-        Assert.Equal(["1 l Wasser"], job.Sketch?.Ingredients);
+        Assert.Null(job.Sketch?.Ingredients); // the ingest names them, with their pictures
     }
 }

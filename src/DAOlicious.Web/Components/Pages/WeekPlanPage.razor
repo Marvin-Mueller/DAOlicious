@@ -123,7 +123,7 @@ else if (MealPlanEndpoints.ParseDay(MovedRaw) is { } moved)
 
 @* Budget and the week's cost from the household's own price notes belong to the budget area
    (ADR 0078); the cost also needs shopping (docs/features/budget.md). *@
-<AreaGate Area="DAOlicious.Web.Household.FeatureArea.Budget">
+<AreaGate Area="DAOlicious.Web.Household.FeatureArea.Budget" WayIn>
 @if (BudgetInvalid)
 {
     <Notice Kind="error">@T["Plan.Budget.Invalid"]</Notice>

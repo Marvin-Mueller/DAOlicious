@@ -15,7 +15,8 @@ What exists:
 - `ChipInput` turns typed words into chips with suggestions from the recipes' ingredient
   names (dislikes, tolerated words).
 - Own recipes from photo, PDF or text go through an import draft the household checks
-  before saving (ADR 0011: `ExtractDraft` job in the Python strand, `import-drafts/`,
+  before saving, unless the reading is certain
+  ([ADR 0095](../adr/0095-one-scan-for-everything.md), decision 15) (ADR 0011: `ExtractDraft` job in the Python strand, `import-drafts/`,
   optional `ANTHROPIC_API_KEY`).
 - The pantry design (wish 20, [features/pantry.md](pantry.md), open) plans "cook with what I have" (20d) as a list
   filter by pantry coverage.
