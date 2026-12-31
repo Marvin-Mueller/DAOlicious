@@ -170,7 +170,9 @@ public sealed partial class AudienceEndpointsTests
 
         Assert.Equal([lena.Id], People.GetAll().Select(p => p.Id));
         var page = await Client.GetStringAsync(new Uri($"/profile/person/{lena.Id}", UriKind.Relative));
-        Assert.Contains("checked", HouseholdSwitch().Match(page).Value, StringComparison.Ordinal);
+        // The last one in the household cannot leave it, so the page offers no switch.
+        Assert.DoesNotMatch(HouseholdSwitch(), page);
+        Assert.DoesNotContain("name=\"householdShown\"", page, StringComparison.Ordinal);
         await SavePerson("", household);
 
         var second = Assert.Single(People.GetAll(), p => p.Id != lena.Id);

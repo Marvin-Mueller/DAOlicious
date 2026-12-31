@@ -30,8 +30,9 @@ public sealed class PersonAgeGroupTests : ProfileHostTestBase
         var mia = Assert.Single(People.GetAll(), p => p.Name == "Mia");
         Assert.Equal(AgeGroup.Toddler, mia.AgeGroup);
         var page = WebUtility.HtmlDecode(await client.GetStringAsync(new Uri($"/profile/person/{mia.Id}", UriKind.Relative)));
-        Assert.Contains("<option value=\"Toddler\" selected", page, StringComparison.Ordinal);
-        Assert.Contains("Mia isst etwa die Hälfte einer Erwachsenenportion.", page, StringComparison.Ordinal);
+        Assert.Contains("value=\"Toddler\" selected", page, StringComparison.Ordinal);
+        // Every share stands in the page; the others are hidden.
+        Assert.Contains("\">Mia isst etwa die Hälfte einer Erwachsenenportion.", page, StringComparison.Ordinal);
     }
 
     [Theory]
@@ -59,7 +60,7 @@ public sealed class PersonAgeGroupTests : ProfileHostTestBase
         Assert.Equal(Appetite.Big, robin.Appetite);
         var page = WebUtility.HtmlDecode(await client.GetStringAsync(new Uri($"/profile/person/{robin.Id}", UriKind.Relative)));
         Assert.Contains("value=\"Big\" checked", page, StringComparison.Ordinal);
-        Assert.Contains("Robin isst etwa ein Viertel mehr als eine Erwachsenenportion.", page, StringComparison.Ordinal);
+        Assert.Contains("\">Robin isst etwa ein Viertel mehr als eine Erwachsenenportion.", page, StringComparison.Ordinal);
     }
 
     [Fact]
