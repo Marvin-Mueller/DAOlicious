@@ -156,6 +156,8 @@
     </ul>
 </section>
 
+<DesignMarkets />
+
 <DesignCooking />
 
 <section class="section" aria-labelledby="ds-scan">
@@ -287,6 +289,14 @@
         </span>
         <span class="photo-card__title">Beispielrezept mit zwei Zeilen Titel</span>
     </div>
+    @* WebRecipeHits: the card as a button that adds the recipe, here without a picture. *@
+    <button type="button" class="photo-card photo-card--add">
+        <span class="photo-card__photo" data-loaded>
+            <span class="photo-card__initial" aria-hidden="true">B</span>
+            <span class="photo-card__chip photo-card__plus"><Icon Name="plus" /></span>
+        </span>
+        <span class="photo-card__title">Beispiel aus dem Netz</span>
+    </button>
 </section>
 
 <DesignChoiceTiles />

@@ -7,7 +7,7 @@ test('Berechtigungen: the sheet shows what this device allows', async ({ page, c
   await context.grantPermissions(['notifications', 'camera']);
   await page.goto('/profile');
   const row = page.getByTestId('permissions-row');
-  await expect(row).toContainText('Mitteilungen, Kamera');
+  await expect(row).toContainText('Mitteilungen, Kamera, Standort');
   await row.click();
 
   const sheet = page.locator('#berechtigungen');
