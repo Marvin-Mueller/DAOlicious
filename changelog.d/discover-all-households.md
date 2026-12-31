@@ -1,5 +1,6 @@
 ---
-kind: fixed
+kind: improved
+spot: /recipes recipes-title
 ---
 
 ## en

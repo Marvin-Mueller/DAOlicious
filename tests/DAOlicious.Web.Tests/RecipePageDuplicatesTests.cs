@@ -62,13 +62,13 @@ public sealed class RecipePageDuplicatesTests : IDisposable
     }
 
     [Fact]
-    public async Task TotalTime_StandsOnlyInTheHeader()
+    public async Task TotalTime_StandsOnlyInTheFactStrip()
     {
         var html = await PageAsync(TestData.ValidId);
 
         Assert.Contains("<dt>Arbeitszeit</dt>", html, StringComparison.Ordinal);
         Assert.DoesNotContain("<dt>Gesamt</dt>", html, StringComparison.Ordinal);
-        Assert.Contains("class=\"recipe__meta\"", html, StringComparison.Ordinal);
+        Assert.Contains("<strong class=\"fact-strip__value\">45 Min.</strong>", html, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -77,6 +77,6 @@ public sealed class RecipePageDuplicatesTests : IDisposable
         var html = await PageAsync("nur-gesamt");
 
         Assert.DoesNotContain("class=\"times\"", html, StringComparison.Ordinal);
-        Assert.Contains("class=\"recipe__meta\"", html, StringComparison.Ordinal);
+        Assert.Contains("<strong class=\"fact-strip__value\">20 Min.</strong>", html, StringComparison.Ordinal);
     }
 }

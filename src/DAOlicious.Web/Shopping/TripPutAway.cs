@@ -76,23 +76,19 @@ public static class TripPutAway
 
     /// <summary>
     /// What went home by itself although the trip still runs: it may not have crossed the border yet
-    /// (<see cref="Abroad.BorderCount"/>). Only for 24 hours, because nobody has to end a trip. The
-    /// allowances start anew each calendar day; the longer time warns too much rather than too little.
+    /// (<see cref="Abroad.BorderCount"/>). Also from an earlier trip, because the allowances are per day:
+    /// the count keeps what was ticked off today. Only the last 24 hours are read here.
     /// </summary>
     public static IReadOnlyList<ShoppingEntry> OfRunningTrip(ShoppingListStore list, HistoryStore history, DateTimeOffset now)
     {
         ArgumentNullException.ThrowIfNull(list);
         ArgumentNullException.ThrowIfNull(history);
-        if (list.TripMarketId() is null)
-        {
-            return [];
-        }
-
-        var started = list.TripStartedAt();
-        return [.. history.Recent(now)
-            .Where(e => IsTrip(e) && !e.IsUndone)
-            .SelectMany(Lines)
-            .Where(e => e.DoneAt is { } at && now - at < BorderAhead && !(at < started))];
+        return list.TripMarketId() is null
+            ? []
+            : [.. history.Recent(now)
+                .Where(e => IsTrip(e) && !e.IsUndone)
+                .SelectMany(Lines)
+                .Where(e => e.DoneAt is { } at && now - at < BorderAhead)];
     }
 
     /// <summary>

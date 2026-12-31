@@ -64,7 +64,8 @@ public sealed class HouseholdStores
         PersonPhotos = new PersonPhotoStore(folder);
         Voices = new RecipeVoiceStore(folder);
         Groups = new GroupStore(folder.PathOf(GroupsFileName), gate, stamp);
-        Products = new ShoppingProductStore(folder);
+        Products = new ShoppingProductStore(folder) { Removed = product => Bought!.Stop(product) };
+        Bought = new BoughtProductStore(folder, Products);
         Checked = new CheckedProductStore(folder);
         Markets = new MarketStore(folder.PathOf(MarketStore.FileName), folder.PathOf(MarketStore.FavouritesFileName), gate, stamp);
         Habits = new BuyingHabitStore(folder, DayBefore);
@@ -101,6 +102,7 @@ public sealed class HouseholdStores
         Prices = new ShoppingPriceStore(folder.PathOf(ShoppingPriceStore.FileName), gate, stamp);
         ReceiptAliases = new ReceiptAliasStore(folder.PathOf(ReceiptAliasStore.FileName), gate, stamp);
         WalkOrders = new MarketWalkOrderStore(folder.PathOf(MarketWalkOrderStore.FileName), gate, stamp);
+        Learning = new TripLearning(ShoppingList, Markets, WalkOrders, Checked, Bought, Today);
         Share = new ShoppingShareStore(folder.PathOf(ShoppingShareStore.FileName), clock, gate, stamp);
         Extras = new RecipeExtrasStore(folder.PathOf(RecipeExtrasStore.FileName), gate, stamp);
         Drafts = new Import.DraftStore(draftsRoot ?? folder.PathOf(DraftsFolderName), clock);
@@ -122,7 +124,7 @@ public sealed class HouseholdStores
 
     /// <summary>The stores whose rows <see cref="HouseholdRecording"/> compares; a new one only has to be added here.</summary>
     internal IReadOnlyList<IHistoryRows> HistoryRows =>
-        [ShoppingList.HistoryRows, Pantry.HistoryRows, Prices.HistoryRows, Products.HistoryRows, ReceiptAliases.HistoryRows];
+        [ShoppingList.HistoryRows, Pantry.HistoryRows, Prices.HistoryRows, Products.HistoryRows, Bought.HistoryRows, ReceiptAliases.HistoryRows];
 
     /// <summary>Folder name of the import drafts inside a household's folder.</summary>
     public const string DraftsFolderName = "import-drafts";
@@ -177,6 +179,12 @@ public sealed class HouseholdStores
 
     /// <summary>"Our product" per item and market.</summary>
     public ShoppingProductStore Products { get; }
+
+    /// <summary>What was bought last per item and market.</summary>
+    public BoughtProductStore Bought { get; }
+
+    /// <summary>What a trip tells by itself: its market and the products bought again.</summary>
+    public TripLearning Learning { get; }
 
     /// <summary>The products checked last in the scan sheet.</summary>
     public CheckedProductStore Checked { get; }
