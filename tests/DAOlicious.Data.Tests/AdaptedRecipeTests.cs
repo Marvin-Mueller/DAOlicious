@@ -79,6 +79,17 @@ public sealed class AdaptedRecipeTests
         Assert.Equal(0, Adapted(gouda, Line("50 g Alter Gouda", "alter gouda", 50, "g")).ChangedSteps);
     }
 
+    [Theory]
+    [InlineData("Frische Tomaten", "tomate", "Getrocknete Tomaten", "Die getrockneten Tomaten hacken.")] // the kept line
+    [InlineData("Gehackte Nüsse", "gehackte nüsse", "Mandeln", "Die Nüsse hacken.")]
+    [InlineData("Strudelblätter", "strudelblätter", "Mehl", "Den Strudel backen.")]
+    public void Step_KeepsAWordThatMayNotBeTheSwappedFood(string swapped, string canonical, string kept, string step)
+    {
+        var lines = new[] { Line($"200 g {swapped}", canonical, 200, "g"), Line($"50 g {kept}", kept.ToUpperInvariant(), 50, "g") };
+
+        Assert.Equal(0, AdaptedRecipe.For(Recipe(lines, [Flag(swapped, canonical, Sub("Ersatz"))], [step]))!.ChangedSteps);
+    }
+
     /// <summary>The ingest rates these crescents as another food, but the flag keeps the word the steps use.</summary>
     [Fact]
     public void Step_MarksCrescents_SwappedOrLeftOut()

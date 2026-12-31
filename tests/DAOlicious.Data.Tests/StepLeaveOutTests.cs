@@ -123,7 +123,7 @@ public class StepLeaveOutTests
     }
 
     [Theory]
-    [InlineData("Knoblauchzehen", "Gehackten Knoblauch, Kümmel, Salz und wenig Wasser zugeben.", "Gehackten Kümmel, Salz und wenig Wasser zugeben.")]
+    [InlineData("Knoblauchzehen", "Knoblauch, Kümmel, Salz und wenig Wasser zugeben.", "Kümmel, Salz und wenig Wasser zugeben.")]
     [InlineData("knoblauchzehe", "Die Nudeln mit Knoblauch und Kümmel mischen.", "Die Nudeln mit Kümmel mischen.")]
     [InlineData("Zwiebelringe", "Kümmel und Zwiebel anbraten.", "Kümmel anbraten.")]
     [InlineData("Schwarze Oliven", "Kümmel und Oliven zugeben.", "Kümmel zugeben.")]
@@ -160,6 +160,21 @@ public class StepLeaveOutTests
     }
 
     [Theory]
+    [InlineData("Junger Gouda", "Den jungen Gouda und die Butter in die Pfanne geben.", "Die Butter in die Pfanne geben.")]
+    [InlineData("Getrocknete Tomaten", "Die getrockneten Tomaten und das Basilikum zugeben.", "Das Basilikum zugeben.")]
+    [InlineData("Frischer Ingwer", "Den frischen Ingwer und den Knoblauch zugeben.", "Den Knoblauch zugeben.")]
+    [InlineData("Gouda", "Butter, geriebenen Gouda und Basilikum mischen.", "Butter und Basilikum mischen.")]
+    [InlineData("Gouda", "Butter und den geriebenen Gouda mischen.", "Butter mischen.")]
+    [InlineData("Junger Gouda", "Den geriebenen Gouda und Butter zugeben.")] // the butter is not grated
+    [InlineData("Junger Gouda", "Den fein geriebenen Gouda und die Butter zugeben.")]
+    [InlineData("Junger Gouda", "Den jungen, geriebenen Gouda und die Butter zugeben.")]
+    [InlineData("Knoblauchzehen", "Gehackten Knoblauch, Basilikum und Butter zugeben.")] // the basil may be chopped too
+    [InlineData("Tomate", "Die gehackten Tomaten und die Butter zugeben.")] // a kept line is chopped tomatoes
+    public void MarkStep_NeverLeavesAnAdjectiveBehind(string leftOut, string step, string? expected = null) =>
+        Assert.Equal(expected ?? step, Text(step, [leftOut],
+            [leftOut, "Butter", "Basilikum", leftOut == "Tomate" ? "Gehackte Tomaten" : "Wasser", leftOut == "Knoblauchzehen" ? "Wasser" : "Knoblauch"]));
+
+    [Theory]
     [InlineData("Gemüsebrühwürfel", "Reis und Gemüsebrühe zugeben.")]
     [InlineData("Hühnerbrühwürfel", "Reis zugeben, mit Hühnerbrühe auffüllen und garen.")]
     [InlineData("Bouillonwürfel", "Reis und Bouillon zugeben.")]
@@ -180,6 +195,16 @@ public class StepLeaveOutTests
     [InlineData("Junger Gouda", "Alter Gouda", "Kümmel und Gouda mischen.")]
     [InlineData("Frische Sahne", "Rahm", "Kümmel und Sahne mischen.")]
     [InlineData("Saure Gurken", "Tomate", "Kümmel und Gurken mischen.")] // another food, not a described one
+    [InlineData("Getrocknete Pilze", "Champignons", "Zwiebeln und Pilze anbraten.")]
+    [InlineData("Getrocknete Pilze", "Champignons", "Die Pilze in Scheiben schneiden.")]
+    [InlineData("Gehackte Nüsse", "Mandeln", "Kümmel und Nüsse mischen.")]
+    [InlineData("Gemahlene Nüsse", "Walnusskerne", "Kümmel und Nüsse mischen.")]
+    [InlineData("Geröstete Kerne", "Sesam", "Kümmel und Kerne mischen.")]
+    [InlineData("Gekochte Eier", "Ei", "Eier und Kümmel schaumig rühren.")]
+    [InlineData("Frisches Eigelb", "Bio-Eier", "Eigelb und Kümmel verrühren.")]
+    [InlineData("Reife Äpfel", "Apfel", "Kümmel und Äpfel mischen.")]
+    [InlineData("Frische Tomaten", "Getrocknete Tomaten", "Kümmel und Tomaten mischen.")]
+    [InlineData("Strudelblätter", "Mehl", "Kümmel zugeben. Den Strudel backen.")]
     [InlineData("Teigblätter", "Mehl", "Den Teig kneten.")]
     [InlineData("Rote Sauce", "Mehl", "Die Sauce abschmecken und Kümmel zugeben.")]
     [InlineData("Weiße Schokolade", "Kuvertüre", "Den Teig rühren. Die Schokolade schmelzen.")]

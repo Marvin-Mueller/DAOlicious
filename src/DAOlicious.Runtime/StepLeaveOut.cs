@@ -49,6 +49,12 @@ public static partial class StepLeaveOut
     private static readonly HashSet<string> Verbs = new(
         ["salzen", "salze", "pfeffern", "zuckern", "buttern", "fetten", "mehlen", "würzen"], StringComparer.OrdinalIgnoreCase);
 
+    /// <summary>Words that end like an adjective but describe no food.</summary>
+    private static readonly HashSet<string> NoAdjectives = new(
+    [
+        "unter", "hinter", "neben", "gegen", "ohne", "zwischen", "inzwischen", "aber", "oder", "wieder", "weiter", "immer", "gerne",
+    ], StringComparer.OrdinalIgnoreCase);
+
     /// <summary>What ties the next word to a mention without a join.</summary>
     private static readonly string[] BoundTo = [" (", " & ", "/"];
 
@@ -99,7 +105,7 @@ public static partial class StepLeaveOut
                 continue;
             }
 
-            var cleaned = CleanSentence(sentence, leftOut, [.. names, .. SaltCompound().Matches(sentence).Select(m => m.Value)]);
+            var cleaned = CleanSentence(sentence, leftOut, keptOnly, [.. names, .. SaltCompound().Matches(sentence).Select(m => m.Value)]);
             if (cleaned.Length > 0)
             {
                 _ = result.Append(result.Length > 0 ? " " : "").Append(cleaned);
@@ -216,16 +222,19 @@ public static partial class StepLeaveOut
             && !clause[(found[^1].Start + found[^1].Length)..].Any(char.IsPunctuation);
     }
 
-    private static string CleanSentence(string sentence, IReadOnlyList<string> leftOut, IReadOnlyList<string> names)
+    private static string CleanSentence(string sentence, IReadOnlyList<string> leftOut, IReadOnlyList<string> keptOnly, IReadOnlyList<string> names)
     {
         var text = sentence;
         var limit = text.Length;
         while (Foods(text[..limit], leftOut) is { Count: > 0 } found)
         {
             var (at, length) = found[^1];
-            var (start, end) = (WithDeterminer(text, at), at + length);
+            var end = at + length;
+            var described = WithAdjectives(text, at);
+            var start = WithDeterminer(text, described);
             limit = start;
-            if (Removal(text, start, end, names) is { } cut)
+            if ((described == at || AdjectivesCanGo(text, start, described, at, end, keptOnly, names))
+                && Removal(text, start, end, names) is { } cut)
             {
                 text = text.Remove(cut.Start, cut.Length).Insert(cut.Start, cut.Insert);
                 limit = Math.Min(cut.Start + cut.Insert.Length, text.Length);
@@ -233,6 +242,32 @@ public static partial class StepLeaveOut
         }
 
         return Tidy(text, sentence);
+    }
+
+    /// <summary>
+    /// True when the adjectives at [<paramref name="described"/>, <paramref name="at"/>) belong to the mention alone
+    /// and can go with it ("Den jungen Gouda und die Butter zugeben."). Not when they may describe the next item too
+    /// ("Gehackten Knoblauch und Ingwer"), more words hang on them ("den fein gehackten Knoblauch") or a kept line is
+    /// described the same way: such a mention stays as written.
+    /// </summary>
+    private static bool AdjectivesCanGo(string text, int start, int described, int at, int end, IReadOnlyList<string> keptOnly, IReadOnlyList<string> names)
+    {
+        var stems = text[described..at].Split(' ', StringSplitOptions.RemoveEmptyEntries).Select(w => AdjectiveEnding().Replace(w, ""));
+        if (keptOnly.Any(k => FoodAlone.CouldMean(text[at..end], k) && stems.Any(s => k.Contains(s, StringComparison.OrdinalIgnoreCase))))
+        {
+            return false;
+        }
+
+        var before = text[..start];
+        if (Joins.Prepend(", ").Any(j => before.EndsWith(j, StringComparison.Ordinal) && NameEndsAt(text, start - j.Length, names)))
+        {
+            return true;
+        }
+
+        var next = Joins.Prepend(", ").FirstOrDefault(j => text[end..].StartsWith(j, StringComparison.Ordinal));
+        return next is not null
+            && (start < described || before.Length == 0)
+            && text[(end + next.Length)..].Split(' ', 2) is [var article, _] && Determiners.Contains(article);
     }
 
     /// <summary>What to cut around a mention at [start, end), or null when it must stay.</summary>
@@ -338,6 +373,22 @@ public static partial class StepLeaveOut
     private static int WithDeterminer(string text, int start) =>
         LastWord(text[..start]) is { } word && Determiners.Contains(word.Trim()) ? start - word.Length : start;
 
+    /// <summary>Where the adjectives right in front of <paramref name="start"/> begin ("den |jungen Gouda"), else <paramref name="start"/>.</summary>
+    private static int WithAdjectives(string text, int start)
+    {
+        while (LastWord(text[..start]) is { } word && IsAdjective(word.Trim(), start == word.Length))
+        {
+            start -= word.Length;
+        }
+
+        return start;
+    }
+
+    /// <summary>By its ending; a capital makes it a noun, except at the start of the sentence.</summary>
+    private static bool IsAdjective(string word, bool first) =>
+        word.Length > 3 && (first || char.IsLower(word[0])) && word.All(char.IsLetter) && AdjectiveEnding().IsMatch(word)
+        && !Determiners.Contains(word) && !Prepositions.Contains(word) && !NoAdjectives.Contains(word);
+
     /// <summary>Spaces and commas left behind by a cut; a sentence that began with a capital keeps one.</summary>
     private static string Tidy(string text, string original)
     {
@@ -380,6 +431,9 @@ public static partial class StepLeaveOut
 
     [GeneratedRegex(@"(?<=\p{L}{3}[.!?;])\s+(?=\p{Lu})")]
     private static partial Regex SentenceEnd();
+
+    [GeneratedRegex("e[nmrs]?$")]
+    private static partial Regex AdjectiveEnding();
 
     [GeneratedRegex(@"\([^)]*\)")]
     private static partial Regex Aside();
