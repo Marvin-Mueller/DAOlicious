@@ -254,17 +254,20 @@
     };
 
     // What became of the told recordings that still wait on this device. Only one the recipe has, or nobody
-    // wants, is dropped here. One the recipe did not get goes to its sheet; one whose draft is gone goes back
-    // to "Erzählen", which offers it again. "opened" is the recipe on the page: true when it got one.
+    // wants, is dropped here. One the recipe did not get goes to its sheet; one whose draft is gone or was
+    // never read goes back to "Erzählen", which offers it again. "opened" is the page's own name for its
+    // recordings (a recipe, or "Erzählen"): true when it got one.
     const settle = async ({ toldOf, tellOf }, id, state, recipe, opened) => {
         let isHere = false;
         // "Speichern" before the check page's script ran leaves it under the name of "Erzählen".
         for (const from of [toldOf, tellOf]) {
             if (state === 'taken') await parts.dropOne(from, id);
-            else if (state === 'left') isHere = !!(await parts.move(from, recipe, id))?.length || isHere;
-            else if (state === 'gone' && from !== tellOf) await parts.move(from, tellOf, id);
+            else if (state === 'left') isHere = (!!(await parts.move(from, recipe, id))?.length && recipe === opened) || isHere;
+            else if ((state === 'gone' || state === 'failed') && from !== tellOf) {
+                isHere = (!!(await parts.move(from, tellOf, id))?.length && tellOf === opened) || isHere;
+            }
         }
-        return isHere && recipe === opened;
+        return isHere;
     };
     // The address of a recipe just saved says it at once (TellEndpoints.AfterSave).
     const settleOpened = async (mark, of) => {

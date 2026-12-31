@@ -53,11 +53,15 @@ public static class TellEndpoints
         {
             _ when saved.Exists(drafts.IsVoiceSettled) => new("taken"),
             [var left, ..] => new("left", drafts.SavedAs(left)),
-            _ => new("open"),
+            _ when told.Any(d => drafts.Read(d) is not null || drafts.IsSaved(d) || jobs.IsSaving(d) || jobs.IsReading(d)) => new("open"),
+            _ => new("failed"),
         };
     }
 
-    /// <param name="State">"open" (not saved yet), "taken" (the recipe has it, or nobody wants it), "left" or "gone".</param>
+    /// <param name="State">
+    /// "open" (being read or checked), "taken" (the recipe has it, or nobody wants it), "left", "gone", or
+    /// "failed": no draft could be read from its words, so "Erzählen" has it again.
+    /// </param>
     /// <param name="Recipe">The saved recipe that did not get the recording.</param>
     internal sealed record ToldOutcome(string State, string? Recipe = null);
 

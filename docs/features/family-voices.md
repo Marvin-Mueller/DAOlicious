@@ -34,8 +34,10 @@ Decisions: [ADR 0091](../adr/0091-family-voices.md).
    (`told.txt`): clearly misheard words are put right and listed as uncertain, amounts nobody said
    stay empty and are listed too. Once the words are taken, the status page of the reading job moves
    the recording on the device from the name of "Erzählen" to that of the check page (`…/told`): the
-   next recipe can be told right away, and its recorder never finds the first one's recording. A
-   reading that fails gives it back, and "Nochmal versuchen" leads to "Erzählen". A device that could
+   next recipe can be told right away, and its recorder never finds the first one's recording. When
+   no draft came of the words (the reading failed and they were not sent again), the recording goes
+   back: on that status page, or when "Erzählen" is opened, which asks the server by the recording's
+   number. "Nochmal versuchen" leads to "Erzählen". A device that could
    not store the recording (full, private mode) says so under the recorder, before "Weiter".
 4. The check page asks who told it and whether to **keep the recording** (on by default). Kept, it goes
    along with "Speichern" and the save job hands it to the recipe; a save that fails leaves it with the

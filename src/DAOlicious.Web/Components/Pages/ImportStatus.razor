@@ -103,9 +103,10 @@ else
 
 @if (_sent is { } sent)
 {
-    @* Its words are taken: the recording leaves "Erzählen", which is free for the next recipe. A reading that failed gives it back. *@
+    @* Its words are taken: the recording leaves "Erzählen", which is free for the next recipe. When no draft
+       came of them it goes back; "Erzählen" asks the same (TellEndpoints.Outcome) when this page is never seen. *@
     <div hidden data-page-script="@Assets["js/pages/told-voice.js"]" data-of="@ToldVoice.OfCheck(Households.For(HttpContext).Id)" data-from="@ToldVoice.OfTell(Households.For(HttpContext).Id)"
-         data-told-sent="@(_job is { State: ImportJobState.Failed } ? null : sent)" data-told-back="@(_job is { State: ImportJobState.Failed } ? sent : null)"></div>
+         data-told-sent="@(_job is { State: ImportJobState.Failed } ? null : sent)" data-told-back="@(TellEndpoints.Outcome(Drafts, Jobs, sent).State == "failed" ? sent : null)"></div>
 }
 @if (_told is { } told)
 {

@@ -266,6 +266,30 @@ test('The recording of a discarded draft waits on "Erzählen"', async ({ page })
   }).toPass();
 });
 
+test('A recording whose words no draft came of is back on "Erzählen", with its words', async ({ page }) => {
+  await page.goto('/import/tell');
+  await record(page);
+  await words(page).fill('Zwei Pastinaken anbraten.');
+  // What the status page does once the words are sent; nobody saw it fail.
+  await page.evaluate(() => new Promise<void>(done => {
+    const request = indexedDB.open('dao-voice', 1);
+    request.onsuccess = () => {
+      const store = request.result.transaction('parts', 'readwrite').objectStore('parts');
+      const all = store.getAll();
+      all.onsuccess = () => {
+        for (const part of all.result) { store.delete([part.of, part.id, part.n]); store.put({ ...part, of: part.of.replace(/tell$/, 'told') }); }
+        store.transaction.oncomplete = () => done();
+      };
+    };
+  }));
+  await page.route('**/import/told/*', route => route.fulfill({ json: { state: 'failed' } }));
+
+  await page.goto('/import/tell');
+  await expect(page.getByLabel('Aufnahme anhören')).toBeVisible();
+  await expect(words(page)).toHaveValue('Zwei Pastinaken anbraten.');
+  expect(await partsUnder(page, 'told')).toBe(0);
+});
+
 /** Makes the only recording on the device look as if it was made days ago. */
 const age = (page: Page, days: number) => page.evaluate(ago => new Promise<number>(done => {
   const request = indexedDB.open('dao-voice', 1);

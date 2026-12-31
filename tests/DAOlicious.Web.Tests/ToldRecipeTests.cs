@@ -261,15 +261,60 @@ public sealed class ToldRecipeTests : IDisposable
         var drafts = app.Services.GetRequiredService<DraftStore>();
         var jobs = app.Services.GetRequiredService<IImportJobScheduler>();
         var draft = await drafts.CreateAsync([], "Zwei Pastinaken anbraten.", url: null, CancellationToken.None);
-        drafts.MarkTold(draft, 7);
+        // Its own number: the folder of drafts is shared with other tests.
+        const long recording = 1_798_000_000_456;
+        drafts.MarkTold(draft, recording);
 
         var job = jobs.RunInBackground(jobs.EnqueueExtractDraft(draft));
         _ = await jobs.WaitForCompletionAsync(job, CancellationToken.None);
         var status = await client.GetStringAsync(new Uri(ImportActivity.StatusHref(job), UriKind.Relative));
 
-        Assert.Contains("data-told-back=\"7\"", status, StringComparison.Ordinal);
+        Assert.Contains("data-told-back=\"1798000000456\"", status, StringComparison.Ordinal);
         Assert.DoesNotContain("data-told-sent", status, StringComparison.Ordinal);
         Assert.Contains($"href=\"{TellEndpoints.Page}\"", status, StringComparison.Ordinal);
+        // "Erzählen" learns it without that page.
+        Assert.Equal("failed", TellEndpoints.Outcome(drafts, jobs, recording).State);
+
+        // Sent again, and that draft was read: the old job's page must not take the recording from it.
+        var retry = drafts.CreateBlank();
+        drafts.MarkTold(retry, recording);
+        Assert.Equal("open", TellEndpoints.Outcome(drafts, jobs, recording).State);
+        var later = await client.GetStringAsync(new Uri(ImportActivity.StatusHref(job), UriKind.Relative));
+        Assert.DoesNotContain("data-told-back", later, StringComparison.Ordinal);
+        drafts.Delete(retry);
+        drafts.Delete(draft);
+    }
+
+    [Fact]
+    public void ANameThatJoinsAPersonWithARecording_IsCorrectedThere_AndTheirRecordingStays()
+    {
+        _ = _extras.AddVoice("eigen-1", new VoiceRecording("vom-rezept.m4a", Day, "Oma"));
+        var draft = _drafts.CreateBlank();
+        _drafts.KeepVoice(draft, new ToldBy("oma", Day, Keep: false), null);
+        HandOver(draft);
+
+        _drafts.KeepVoice(draft, new ToldBy("Oma Rosa", Day, Keep: false), null);
+        HandOver(draft);
+
+        var voice = Assert.Single(Voices);
+        Assert.Equal(("Oma Rosa", "vom-rezept.m4a"), (voice.By, voice.File));
+    }
+
+    [Fact]
+    public void ARecordingThePersonGotOnTheRecipePage_IsNotTakenForTheDraftsOwn()
+    {
+        var draft = _drafts.CreateBlank();
+        _drafts.MarkTold(draft, 7);
+        _drafts.KeepVoice(draft, new ToldBy("Oma", Day), null);
+        HandOver(draft);
+        _ = _extras.AddVoice("eigen-1", new VoiceRecording("vom-rezept.m4a", Day, "Oma"));
+
+        _drafts.KeepVoice(draft, new ToldBy("Oma", Day), Audio());
+        HandOver(draft);
+
+        Assert.Equal(2, Voices.Count);
+        Assert.All(Voices, v => Assert.NotNull(v.File));
+        Assert.True(_drafts.IsVoiceSettled(draft));
     }
 
     [Fact]

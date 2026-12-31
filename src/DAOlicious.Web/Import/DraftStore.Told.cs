@@ -97,10 +97,14 @@ public sealed partial class DraftStore
             return;
         }
 
-        if (ReadLine(id, GivenFile) is { } given && extras.Get(recipeId).Voices?.FirstOrDefault(v => v.Key == given) is { } known)
+        // Key of the entry an earlier save wrote to, then the recording it handed over, if any.
+        var given = ReadLine(id, GivenFile)?.Split('\n');
+        if (given is [var key, ..] && extras.Get(recipeId).Voices?.FirstOrDefault(v => v.Key == key) is { } known)
         {
-            ChangeGiven(recipeId, known, teller, extras, voices);
-            if (known.File is not null)
+            // A recording the entry got on the recipe page in between is not this draft's.
+            var isHandedOver = known.File is not null && given is [_, var handed] && handed == known.File;
+            ChangeGiven(recipeId, known, teller, isHandedOver, extras, voices);
+            if (isHandedOver)
             {
                 _ = WriteWhole(SettledOf(id), string.Empty);
                 DropVoice(id, teller);
@@ -135,12 +139,10 @@ public sealed partial class DraftStore
         }
 
         var voice = new VoiceRecording(file, teller.On, teller.By, Id: file is null ? $"{Guid.NewGuid():N}" : null);
-        if (extras.AddVoice(recipeId, voice).Stored)
+        if (extras.AddVoice(recipeId, voice) is (true, _, var written))
         {
             // The entry it joined keeps its own key.
-            var joined = extras.Get(recipeId).Voices?.FirstOrDefault(v =>
-                v.File == file && (file is not null || string.Equals(v.By, teller.By, StringComparison.OrdinalIgnoreCase)));
-            _ = WriteWhole(Path.Combine(FolderOf(id), GivenFile), joined?.Key ?? voice.Key);
+            _ = WriteWhole(Path.Combine(FolderOf(id), GivenFile), file is null ? written : $"{written}\n{file}");
             DropVoice(id, teller);
         }
         else
@@ -150,14 +152,14 @@ public sealed partial class DraftStore
     }
 
     /// <summary>The recipe has this entry from an earlier save: only a new name or "do not keep" changes anything.</summary>
-    private static void ChangeGiven(string recipeId, VoiceRecording known, ToldBy teller, RecipeExtrasStore extras, RecipeVoiceStore voices)
+    private static void ChangeGiven(string recipeId, VoiceRecording known, ToldBy teller, bool isHandedOver, RecipeExtrasStore extras, RecipeVoiceStore voices)
     {
         if (teller.By is { } by && by != known.By)
         {
             _ = extras.ChangeVoice(recipeId, known.Key, v => v with { By = by });
         }
 
-        if (!teller.Keep && known.File is not null && extras.RemoveVoice(recipeId, known.Key, known.File) is { } gone)
+        if (!teller.Keep && isHandedOver && extras.RemoveVoice(recipeId, known.Key, known.File) is { } gone)
         {
             voices.Delete(gone);
         }

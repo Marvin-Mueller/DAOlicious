@@ -136,7 +136,7 @@ public static class RecipeVoiceEndpoints
         // A photo that does not work never costs the recording: it can be added again.
         var (refused, photo) = SavePhoto(form, voices);
         var added = new VoiceRecording(file, today, by, photo, file is null ? $"{Guid.NewGuid():N}" : null);
-        var (stored, oldPhoto) = extras.AddVoice(id, added);
+        var (stored, oldPhoto, _) = extras.AddVoice(id, added);
         if (!stored)
         {
             voices.Delete(added);
