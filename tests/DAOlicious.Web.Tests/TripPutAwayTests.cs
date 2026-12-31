@@ -38,7 +38,8 @@ public sealed partial class ShoppingEndpointsTests
         var page = WebUtility.HtmlDecode(await _client.GetStringAsync(new Uri(ShoppingEndpoints.PagePath, UriKind.Relative)));
         Assert.Contains("2 Sachen jetzt zu Hause", page, StringComparison.Ordinal);
 
-        _ = await UndoAsync(entry.Id, back: ShoppingEndpoints.PagePath);
+        var undone = await UndoAsync(entry.Id, back: $"{ShoppingEndpoints.PagePath}?{TripPutAway.BackParam}=1");
+        Assert.Matches("<details class=\"section shop-done\" open", await _client.GetStringAsync(undone.Headers.Location));
         Assert.Equal(2, _list.GetAll().Count(e => e.Done));
         _ = Assert.Single(Home.Pantry.All());
         Assert.Null(AfterTheTrip());
@@ -80,6 +81,71 @@ public sealed partial class ShoppingEndpointsTests
         Assert.DoesNotContain(_list.GetAll(), e => e.Done);
         Assert.DoesNotContain(Home.Habits.All(), h => h.Name == "Brot" && h.Bought.Count > 0);
     }
+
+    [Fact]
+    public async Task Trip_AReceiptAfterIt_StillAsksAboutTheLinesNobodyTicked()
+    {
+        Assert.True(Home.Pantry.Add("Salz", ShoppingDepartments.Other, TripDay));
+        Buy("Milch");
+        _ = Assert.IsType<HistoryEntry>(AfterTheTrip());
+        Assert.True(_list.AddOwn("Brot"));
+        Assert.True(_list.AddOwn("Kaese"));
+
+        var read = await PostAsync(ReceiptCheck.PagePath, ReceiptCheck.PagePath,
+            new() { ["_handler"] = "receipt-read", ["Text"] = "MIGROS\nMilch   1.40\nRuchlaib   3.20\nGruyere   5.10\n" });
+        var page = WebUtility.HtmlDecode(await read.Content.ReadAsStringAsync());
+
+        Assert.All(["Milch", "Brot", "Kaese"], name => Assert.Contains($"name=\"name\" value=\"{name}\"", page, StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void Trip_LookingWhetherItIsOver_AddsNothingToTheList()
+    {
+        Assert.True(Home.Pantry.Add("Salz", ShoppingDepartments.Other, TripDay));
+        Buy("Milch");
+        _ = Home.Habits.Buy(Enumerable.Range(1, 4).Select(week =>
+            new BoughtItem(ShoppingList.KeyOf("Eier"), "Eier", ShoppingDepartments.Other, Own: true, TripDay.AddDays(-7 * (5 - week)))));
+
+        // An offered line would count as open, and the trip would wait for the longer time.
+        _ = Assert.IsType<HistoryEntry>(AfterTheTrip());
+
+        Assert.Empty(Home.ShoppingList.Stored());
+        Assert.Equal("Eier", Assert.Single(Home.ShoppingList.GetAll()).Name);
+    }
+
+    [Fact]
+    public async Task Trip_WhatIsUsedUpSince_OffersNoUndo()
+    {
+        Assert.True(Home.Pantry.Add("Salz", ShoppingDepartments.Other, TripDay));
+        Buy("Milch");
+        _ = Assert.IsType<HistoryEntry>(AfterTheTrip());
+        Assert.Contains(HistoryEndpoints.UndoPath, await ListPageAsync(), StringComparison.Ordinal);
+
+        Assert.True(Home.Pantry.UseUp(ShoppingList.KeyOf("Milch")));
+
+        var page = await ListPageAsync();
+        Assert.Contains("data-went-home", page, StringComparison.Ordinal);
+        Assert.DoesNotContain(HistoryEndpoints.UndoPath, page, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Trip_PricesCanStillBeTyped_ForWhatWentHome()
+    {
+        Assert.True(Home.Pantry.Add("Salz", ShoppingDepartments.Other, TripDay));
+        Buy("Milch");
+        _ = Assert.IsType<HistoryEntry>(AfterTheTrip());
+        Assert.Contains("name=\"name\" value=\"Milch\"", await ListPageAsync(), StringComparison.Ordinal);
+
+        // Together with what is ticked since, in one form.
+        Buy("Brot");
+        var page = await ListPageAsync();
+        Assert.Contains("name=\"name\" value=\"Milch\"", page, StringComparison.Ordinal);
+        Assert.Contains("name=\"name\" value=\"Brot\"", page, StringComparison.Ordinal);
+        _ = Assert.Single(System.Text.RegularExpressions.Regex.Matches(page, "id=\"shop-prices\""));
+    }
+
+    private async Task<string> ListPageAsync() =>
+        WebUtility.HtmlDecode(await _client.GetStringAsync(new Uri(ShoppingEndpoints.PagePath, UriKind.Relative)));
 
     private Task<HttpResponseMessage> SaveAsync(string name, string date) => PostAsync(ShoppingEndpoints.PagePath, ShoppingPriceEndpoints.Path,
         new() { ["name"] = name, ["price"] = "3.20", ["date"] = date, [ReceiptCheck.Marker] = "1" });

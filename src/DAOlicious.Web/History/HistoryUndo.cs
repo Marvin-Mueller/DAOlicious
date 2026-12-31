@@ -48,6 +48,18 @@ public sealed class HistoryUndo(
         }
     }
 
+    /// <summary>Whether undoing this entry would still do something, for a page that offers it on its own.</summary>
+    public bool CanUndo(HistoryEntry entry)
+    {
+        ArgumentNullException.ThrowIfNull(entry);
+        var household = Household;
+        lock (household.Folder.Gate)
+        {
+            var now = time.GetUtcNow();
+            return Look(household, entry, new HistoryPlanner(household.HistoryRows, household.History.Recent(now)), now).Item is { CanMove: true, Undone: false };
+        }
+    }
+
     /// <summary>
     /// Undoes an entry (<paramref name="undo"/>) or puts it back. False when it already is so, is
     /// not this person's, or when everything in it changed since: then nothing changes.

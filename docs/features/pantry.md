@@ -42,9 +42,16 @@ tabs, ADR 0025).
      house with the number and the undo for three hours, the history keeps it for 30 days as one entry
      per day. Once undone, the same lines are not moved again by themselves. The two times are a
      choice, not measured. Lines ticked before the update carry no time and wait for the button.
+     Looking whether the trip is over only reads the stored list (`ShoppingListStore.Stored`): what is
+     running low joins when somebody opens the list ([restock.md](restock.md) point 7).
+     The undo is only there while it can do something; afterwards the lines are back under "Erledigt",
+     which opens. Prices can be typed on the shopping page for as long as it shows what went home; later
+     a receipt still finds the lines.
    - **A receipt read later** still finds the lines that went home in the last three days, and
      ticks lines nobody ticked but it names with a price (not from an older receipt or
-     one without a usable date).
+     one without a usable date). Lines still open are asked about as before when none is ticked. A line
+     put on the list after the purchase, for the next time, is ticked too when a receipt of the last
+     three days names it and it did not go home before; the undo takes that back.
    - The add field on "Zu Hause" (same `.shop-add` pattern) for things bought elsewhere.
    - A scanned product (13e) that matches no open line can go straight in (20c).
 4. **How things go out.** Finishing the cooking mode takes out by itself what the recipe used:

@@ -1,4 +1,5 @@
 @page "/shopping"
+@using DAOlicious.Web.History
 @using DAOlicious.Web.Household
 @using DAOlicious.Data
 @inject ShoppingListStore Store
@@ -11,6 +12,7 @@
 @inject ShoppingProductStore Products
 @inject AudienceResolver Audiences
 @inject TimeProvider Time
+@inject IServiceProvider Services
 
 <PageTitle>@T["Page.Title", T["Shopping.Title"]]</PageTitle>
 
@@ -51,7 +53,10 @@
     </div>
 </header>
 <ShopViewSwitch />
-<ShopWentHome />
+@if (_trippedHome is { } trip)
+{
+    <ShopWentHome Entry="trip" Count="_home.Count" />
+}
 @if (_lines.Count > 0 || _markets.Count > 0)
 {
     <div class="shop-head">
@@ -104,6 +109,7 @@
         </EmptyState>
     </div>
     @AddLine()
+    @HomePrices()
     @MarketsSection()
 }
 else
@@ -140,12 +146,16 @@ else
 
     @if (_done.Count > 0)
     {
-        <details class="section shop-done" open="@(NotedPrices is not null)">
+        <details class="section shop-done" open="@(NotedPrices is not null || CameBack is not null)">
             <summary class="shop-done__summary">@T["Shopping.Done", _done.Count]<Icon Name="chevron-down" Class="shop-done__chevron" /></summary>
-            <ShopLines Lines="_done" Line="LineRow" Label="@T["Shopping.DoneList"]" />
-            <AreaGate Area="DAOlicious.Web.Household.FeatureArea.Budget"><ShopPrices Lines="_done" Prices="_prices" TripMarket="@_trip?.Name" /></AreaGate>
+            <ShopLines Lines="_done" Line="LineRow" Label="@T["Shopping.DoneList"]" Moves="shop-done" />
+            <AreaGate Area="DAOlicious.Web.Household.FeatureArea.Budget"><ShopPrices Lines="@([.. _done, .. _home.Where(h => _done.All(d => d.Key != h.Key))])" Prices="_prices" TripMarket="@_trip?.Name" /></AreaGate>
             <ShopDoneActions />
         </details>
+    }
+    else
+    {
+        @HomePrices()
     }
 
     @MarketsSection()
@@ -176,6 +186,8 @@ else
     private IReadOnlyList<ShoppingLine> _lines = [];
     private List<ShoppingLine> _open = [];
     private List<ShoppingLine> _done = [];
+    private HistoryEntry? _trippedHome;
+    private IReadOnlyList<ShoppingLine> _home = [];
     private IReadOnlyList<(string Department, IReadOnlyList<ShoppingLine> Lines)> _groups = [];
     private IReadOnlyList<Market> _tripMarkets = [];
     private IReadOnlyList<ShoppingSection> _sections = [];
@@ -203,6 +215,9 @@ else
 
     /// <summary>Set after noting prices: the ticked-off lines stay open to show the confirmation.</summary>
     [SupplyParameterFromQuery(Name = ShoppingPriceEndpoints.NotedParam)] private int? NotedPrices { get; set; }
+
+    /// <summary>Set after the undo of what went home: the lines are seen coming back.</summary>
+    [SupplyParameterFromQuery(Name = TripPutAway.BackParam)] private int? CameBack { get; set; }
 
     /// <summary>The product sheet's step: "1" = camera, digits = that product's answer.</summary>
     [SupplyParameterFromQuery(Name = ProductEndpoints.ScanParam)] private string? ScanStep { get; set; }
@@ -240,6 +255,8 @@ else
         _lines = ShoppingList.InWalkingOrder(_lines, _walkOrder, WalkOrders.Within(_trip?.Id));
         _open = [.. _lines.Where(l => !l.Done)];
         _done = [.. _lines.Where(l => l.Done)];
+        _trippedHome = TripPutAway.Latest(Services.CurrentHousehold(), Time.GetUtcNow());
+        _home = _trippedHome is null ? [] : ShoppingList.Merge([.. TripPutAway.Lines(_trippedHome)]);
         _prices = Prices.All(_trip?.Name); // at a chosen market its own last prices first
         _otherPrices = Prices.Elsewhere(_trip?.Name); // for comparison: other markets' last prices
         _products = Products.All(_trip?.Name); // the household's product per item, the trip market's first
@@ -271,6 +288,15 @@ else
             _bringUrl = ShoppingSharePage.BringUrl(ShoppingSharePage.PublicUrl(HttpContext.Request, share.Token)).AbsoluteUri;
         }
     }
+
+    // Prices are typed at home, when the bought lines may have left the list already.
+    private RenderFragment HomePrices() => __builder =>
+    {
+        @if (_home.Count > 0)
+        {
+            <AreaGate Area="DAOlicious.Web.Household.FeatureArea.Budget"><ShopPrices Lines="_home" Prices="_prices" TripMarket="@_trip?.Name" /></AreaGate>
+        }
+    };
 
     private RenderFragment CountLine() => __builder =>
     {

@@ -17,6 +17,9 @@ public static class TripPutAway
     /// <summary>How long a receipt still finds the lines that went home.</summary>
     public static readonly TimeSpan ReceiptDays = TimeSpan.FromDays(3);
 
+    /// <summary>Query key of the shopping page after the undo: the lines that came back are shown.</summary>
+    public const string BackParam = "back";
+
     private const string Group = "trip:";
 
     /// <summary>Puts away what is due. Returns the history entry, or null when nothing was.</summary>
@@ -30,7 +33,7 @@ public static class TripPutAway
                 return null;
             }
 
-            var due = TripDone.Due(household.ShoppingList.GetAll(), now, today, Undone(household, now));
+            var due = TripDone.Due(household.ShoppingList.Stored(), now, today, Undone(household, now));
             return due.Count == 0
                 ? null
                 : household.Record(HistorySource.PutAway, now,
@@ -38,6 +41,9 @@ public static class TripPutAway
                     group: () => Group + today.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture));
         }
     }
+
+    /// <summary>What an entry took off the list to have it at home; what a recipe leaves out was never bought.</summary>
+    public static IEnumerable<ShoppingEntry> Lines(HistoryEntry entry) => ShoppingList.Bought(ShoppingListStore.TakenBy(entry));
 
     /// <summary>What went home by itself a short while ago, to say so on the shopping page.</summary>
     public static HistoryEntry? Latest(HouseholdStores household, DateTimeOffset now)
@@ -55,7 +61,7 @@ public static class TripPutAway
         ArgumentNullException.ThrowIfNull(household);
         return [.. household.History.Recent(now)
             .Where(e => e.Source == HistorySource.PutAway && !e.IsUndone && now - e.At < ReceiptDays)
-            .SelectMany(ShoppingListStore.TakenBy)];
+            .SelectMany(Lines)];
     }
 
     /// <summary>

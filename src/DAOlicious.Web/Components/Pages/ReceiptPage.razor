@@ -197,7 +197,8 @@ else
         var household = DAOlicious.Web.Household.HouseholdSetup.CurrentHousehold(Services);
         var home = ShoppingList.Merge(TripPutAway.Bought(household, Time.GetUtcNow()));
         var list = ShoppingList.Merge(Store.GetAll());
-        _items = ReceiptCheck.Items([.. list.Where(l => home.All(h => h.Key != l.Key)), .. home]);
+        // Whether the open lines are asked about depends on the list alone, not on what already left it.
+        _items = [.. home, .. ReceiptCheck.Items(list).Where(l => home.All(h => h.Key != l.Key))];
         _forgotten = [.. list.Where(l => !l.Done && _items.All(i => i.Key != l.Key))];
         _favourites = Markets.Favourites();
         _products = Products.All();
