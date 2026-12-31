@@ -99,6 +99,12 @@
     </details>
 </section>
 
+<section class="section" aria-labelledby="ds-taste">
+    <h2 id="ds-taste" class="section__title">Gelernter Geschmack</h2>
+    <p class="hint"><code>&lt;LearnedTasteField&gt;</code> (docs/features/rating.md): je klarer, desto größer; ein Tipp nimmt eine Zutat zurück, noch einer bringt sie wieder. Nie die Ampelfarben.</p>
+    <LearnedTasteField Foods="_tasteFoods" />
+</section>
+
 <section class="section" aria-labelledby="ds-stars">
     <h2 id="ds-stars" class="section__title">Sterne pro Person</h2>
     <p class="hint"><code>&lt;StarRow&gt;</code> (docs/features/rating.md): fünf 44-px-Knöpfe mit <code>aria-pressed</code>, die Worte sagen „wieder kochen?“. Nie die Ampel.</p>
@@ -328,3 +334,14 @@
     </div>
 </section>
 </div>
+
+@code {
+    private static readonly IReadOnlyList<DAOlicious.Web.Recipes.TasteBubble> _tasteFoods =
+    [
+        new("kürbis", "Kürbis", "pumpkin", 3, Liked: true, TakenBack: false),
+        new("reis", "Reis", "rice", 2, Liked: true, TakenBack: false),
+        new("safran", "Safran", null, 1, Liked: true, TakenBack: false),
+        new("rüebli", "Rüebli", "carrot", 2, Liked: true, TakenBack: true),
+        new("aubergine", "Aubergine", "eggplant", 2, Liked: false, TakenBack: false),
+    ];
+}

@@ -33,6 +33,9 @@ public sealed class LearnedTaste
     /// <summary>Neutral evidence every ingredient starts with, so one dish does not decide about it.</summary>
     private const double Prior = 1.5;
 
+    /// <summary>What one dish alone suggests may be the dish and not the ingredient: it takes two to name one.</summary>
+    private const int MinDishesOfFood = 2;
+
     /// <summary>Repeats of a dish, and votes about it, that count at most.</summary>
     private const int MaxRepeats = 3;
 
@@ -62,8 +65,17 @@ public sealed class LearnedTaste
     public int People => _people.Count;
 
     /// <summary>One person: what they said or showed per dish, and what follows for ingredients.</summary>
-    private sealed record PersonTaste(PersonProfile Person, IReadOnlyDictionary<string, Evidence> Dishes, Dictionary<string, double> Parts)
+    private sealed record PersonTaste(PersonProfile Person, IReadOnlyDictionary<string, Evidence> Dishes, Dictionary<string, Learned> Parts)
     {
+        /// <summary>What the person said is not so; it counts for nothing until they bring it back.</summary>
+        public HashSet<string> TakenBack { get; } = [with(StringComparer.Ordinal), .. (Person.NotLearned ?? []).Select(TasteRule.Normalize)];
+
+        /// <summary>How much they like an ingredient or category, 0 when nothing is known or it was taken back.</summary>
+        public double Liking(string part) => TakenBack.Contains(part) ? 0 : Parts.GetValueOrDefault(part).Value;
+
+        /// <summary>Whether the person's own "does not like" list names it.</summary>
+        public bool Dislikes(string food) => Person.Dislikes is { Count: > 0 } && IsDisliked(food, translated: false);
+
         private readonly Dictionary<(string Name, bool Translated), bool> _disliked = [];
 
         /// <summary>
@@ -79,6 +91,9 @@ public sealed class LearnedTaste
                 ? known
                 : _disliked[(name, translated)] = TasteRule.Find([Person], translated ? [] : [name], translated ? [name] : null).Count > 0;
     }
+
+    /// <summary>What was learned about one ingredient or category, and from how many dishes.</summary>
+    private readonly record struct Learned(double Value, int Dishes);
 
     /// <summary>What speaks for (1) or against (-1) a dish and how much there is of it.</summary>
     private readonly record struct Evidence(double Value, double Weight, bool ByHand = false);
@@ -150,12 +165,43 @@ public sealed class LearnedTaste
         foreach (var (part, inDish) in _parts.GetValueOrDefault(dish.Id) ?? dish.Parts())
         {
             var weight = inDish * Rarity(part);
-            sum += weight * taste.Parts.GetValueOrDefault(part);
+            sum += weight * taste.Liking(part);
             weights += weight;
         }
 
         var similar = weights > 0 ? sum / weights : 0;
         return (similar + (own.Weight * own.Value)) / (1 + own.Weight);
+    }
+
+    /// <summary>
+    /// The ingredients the app thinks a person likes or does not like, the clearest first, then those they
+    /// took back. What is in very many dishes (salt, onion) is left out, and so is what the person said
+    /// themselves ("does not like").
+    /// </summary>
+    public IReadOnlyList<LearnedFood> Foods(string personId)
+    {
+        if (_people.FirstOrDefault(p => p.Person.Id == personId) is not { } taste)
+        {
+            return [];
+        }
+
+        var common = Math.Max(3, _parts.Count / 4);
+        var clear = taste.Parts
+            .Where(p => p.Key[0] != '#'
+                && p.Value.Dishes >= MinDishesOfFood
+                && Math.Abs(p.Value.Value) >= Clear
+                && _dishesWith.GetValueOrDefault(p.Key) <= common
+                && !taste.TakenBack.Contains(p.Key)
+                && !taste.Dislikes(p.Key))
+            .OrderByDescending(p => Math.Abs(p.Value.Value) * Rarity(p.Key))
+            .ThenBy(p => p.Key, StringComparer.Ordinal)
+            .Select(p => new LearnedFood(p.Key, p.Value.Value))
+            .ToList();
+        return
+        [
+            .. clear,
+            .. taste.TakenBack.Order(StringComparer.Ordinal).Select(f => new LearnedFood(f, taste.Parts.GetValueOrDefault(f).Value, TakenBack: true)),
+        ];
     }
 
     /// <summary>
@@ -236,20 +282,20 @@ public sealed class LearnedTaste
     }
 
     /// <summary>Per ingredient the mean of its dishes, pulled towards neutral while there are few.</summary>
-    private static Dictionary<string, double> PartsOf(
+    private static Dictionary<string, Learned> PartsOf(
         List<KeyValuePair<string, Evidence>> learned, Dictionary<string, IReadOnlyDictionary<string, double>> parts)
     {
-        var sums = new Dictionary<string, (double Value, double Weight)>(StringComparer.Ordinal);
+        var sums = new Dictionary<string, (double Value, double Weight, int Dishes)>(StringComparer.Ordinal);
         foreach (var (id, evidence) in learned)
         {
             foreach (var part in parts[id].Keys)
             {
-                var (value, weight) = sums.GetValueOrDefault(part);
-                sums[part] = (value + (evidence.Weight * evidence.Value), weight + evidence.Weight);
+                var (value, weight, count) = sums.GetValueOrDefault(part);
+                sums[part] = (value + (evidence.Weight * evidence.Value), weight + evidence.Weight, count + 1);
             }
         }
 
-        return sums.ToDictionary(s => s.Key, s => s.Value.Value / (s.Value.Weight + Prior), StringComparer.Ordinal);
+        return sums.ToDictionary(s => s.Key, s => new Learned(s.Value.Value / (s.Value.Weight + Prior), s.Value.Dishes), StringComparer.Ordinal);
     }
 
     /// <summary>What one person said or showed about one dish; no weight when nothing.</summary>

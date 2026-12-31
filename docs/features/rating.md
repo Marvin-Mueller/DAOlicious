@@ -47,7 +47,12 @@ uses (German "Bewertung" already means the traffic light: "So bewerten wir").
    verdicts. They are read by:
    - **Learned taste** ([plan](../plans/learned-taste.md)): among recipes that suit equally well, the
      default order "Passt am besten", the search, "Woche füllen", the vote and the new finds put
-     what the party likes first and what somebody dislikes last.
+     what the party likes first and what somebody dislikes last. The person page shows it under
+     "Taste" (`LearnedTasteField`): up to eight ingredients the person probably likes and four they rather do
+     not, each from at least two dishes, the clearer the larger. What is in very many dishes and kitchen
+     basics (water, salt, oil) are left out, and so is what stands under "Does not like". Unticking one takes
+     it back for good (`PersonProfile.NotLearned`, the only part that is stored); it stays there to be
+     brought back.
    - **List sort "Meiste Sterne"** (`sort=sterne`): recipes that every person of "Today
      for" rated 4 or 5 first, then by the lowest stars of the party, then by the mean, then
      unrated recipes in the usual order. A person without stars for the recipe counts as

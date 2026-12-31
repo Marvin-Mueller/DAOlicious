@@ -1,6 +1,6 @@
 # Learned taste: the app follows what each person likes
 
-Status: stage 1 live, stage 2 built except for the parts that wait for the simpler structure. The maintainer picked the idea on 2026-12-25.
+Status: stage 1 live, stages 2 and 3 built except for the parts that wait for the simpler structure (2b, 3b). The maintainer picked the idea on 2026-12-25.
 
 ## Problem
 
@@ -13,10 +13,10 @@ hash or the alphabet. What the household likes is stored in several places and r
    dishes choose better.
 2. **Concepts:** taste stays a second axis next to the verdict (ADR 0006,
    [rating](../features/rating.md)). "Does not like" words, stars and the heart stay what they are.
-3. **Design system:** nothing to see in the normal case; later one small symbol (stage 3).
+3. **Design system:** nothing to see in the normal case; what was learned sits in the "Taste" sheet of a person (stage 3).
 4. **Architecture:** worked out at runtime from stored rows by comparing names, no knowledge base, no
    network, no model (ADR 0001). No second taste store: the result is never written, so taking a star
-   back takes back everything that was learned from it.
+   back takes back everything that was learned from it. Only what a person took back by hand is stored.
 
 ## What counts
 
@@ -43,7 +43,7 @@ With fewer than three dishes nothing is concluded about others.
 - **Tolerance teaches no taste.** "Tolerated" is no praise. Low stars, repeats and votes about a dish the
   person did not tolerate are ignored. A dish somebody of the party did not tolerate is never put
   forward, however much it was liked.
-- **By hand wins**, and can be taken back.
+- **By hand wins**, and can be taken back. An ingredient the person took back counts for nothing.
 - **Everybody gets a turn.** With several suggestions the turns go round the party; a dish one of them
   dislikes comes last in everybody's turn.
 - **Something new on purpose.** One suggestion in three is a dish nobody had yet, whatever it is made of;
@@ -57,7 +57,8 @@ With fewer than three dishes nothing is concluded about others.
 | 1 | `LearnedTaste`, `HouseholdTaste`, past votes stay as long as the plan (62 days), candidates of the vote, order of "New finds" | built |
 | 2 | "Fill the week" and "Surprise me" (`WeekFillTaste`), order of the recipe list and of search hits within the same verdict (`RecipeListView.Apply`) | built |
 | 2b | The idea on "Today", the dishes offered per day, and a swapped-away proposal as a light sign against | after the simpler structure is live (it brings those places) |
-| 3 | What the app learned, visible per person: ingredient pictures that grow with the liking; a tap takes one back. A small symbol where a dish was put forward for somebody | open |
+| 3 | What the app learned, visible per person: ingredient pictures that grow with the liking; a tap takes one back | built |
+| 3b | A small symbol where a dish was put forward for somebody | with 2b |
 
 Stage 2 replaced two older decisions: "taste is never the default order" (rating.md) and "no stars in
 the plain fill" (surprise-me.md).

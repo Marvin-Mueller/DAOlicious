@@ -1,0 +1,66 @@
+/* ---------------------------------------------------------------------------
+   What the app learned about a person's taste (LearnedTasteField, docs/features/rating.md):
+   ingredient pictures that grow with the liking. A tap takes one back: it shrinks to a dashed
+   outline and its cross turns into a plus. Tokens only (tokens.css).
+--------------------------------------------------------------------------- */
+.taste-map { display: grid; gap: var(--space-4); margin-bottom: var(--space-5); }
+.taste-map__group > legend { padding: 0; }
+.taste-map + .chip-input > .field__label { margin-bottom: var(--space-2); }
+.taste-map__group { min-width: 0; margin: 0; padding: 0; border: 0; }
+.taste-map__foods { display: grid; grid-template-columns: repeat(auto-fill, minmax(4.75rem, 1fr)); gap: var(--space-2) var(--space-1); padding-top: var(--space-2); }
+
+.taste-food {
+    --disc: 2.75rem;
+    display: grid;
+    grid-template-rows: 4.25rem auto;
+    justify-items: center;
+    align-content: start;
+    gap: var(--space-1);
+    min-width: 0;
+    font: var(--type-footnote);
+    text-align: center;
+    cursor: pointer;
+}
+.taste-food[data-size="2"] { --disc: 3.5rem; }
+.taste-food[data-size="3"] { --disc: 4.25rem; }
+.taste-food__disc {
+    position: relative;
+    display: grid;
+    place-items: center;
+    align-self: center;
+    width: var(--disc);
+    height: var(--disc);
+    border: 1px solid transparent;
+    border-radius: var(--radius-pill);
+    background: var(--color-accent-soft);
+    color: var(--color-accent);
+    transition: scale var(--dur) var(--ease-spring), background-color var(--dur) var(--ease), border-color var(--dur) var(--ease), color var(--dur) var(--ease);
+}
+.taste-map__group--not .taste-food__disc { background: var(--color-surface-2); color: var(--color-text-2); }
+.taste-food__disc > .amount-line__icon { width: 56%; height: 56%; margin: 0; align-self: center; color: inherit; }
+.taste-food__letter { font: var(--type-title-3); }
+.taste-food__name { max-width: 100%; overflow-wrap: anywhere; hyphens: auto; }
+.taste-food__mark {
+    position: absolute;
+    inset: 0 0 auto auto;
+    display: grid;
+    place-items: center;
+    width: 1.125rem;
+    height: 1.125rem;
+    border-radius: var(--radius-pill);
+    background: var(--color-surface);
+    color: var(--color-text-2);
+    transition: rotate var(--dur) var(--ease-spring);
+}
+.taste-food__mark > .icon { width: 0.75rem; height: 0.75rem; }
+
+.taste-food:active .taste-food__disc { scale: 0.94; }
+.taste-food:has(:focus-visible) .taste-food__disc { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.taste-food:has(input:not(:checked, [type="hidden"])) .taste-food__disc {
+    scale: 0.8;
+    border: 1px dashed var(--color-control-line);
+    background: transparent;
+    color: var(--color-text-2);
+}
+.taste-food:has(input:not(:checked, [type="hidden"])) .taste-food__mark { rotate: 45deg; }
+.taste-food:has(input:not(:checked, [type="hidden"])) .taste-food__name { color: var(--color-text-2); }

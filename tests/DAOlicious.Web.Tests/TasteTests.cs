@@ -86,6 +86,31 @@ public sealed class TasteTests : IDisposable
     }
 
     [Fact]
+    public async Task SaveProfile_TakesALearnedTasteBack_AndBringsItBack()
+    {
+        using var client = _factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false, HandleCookies = true });
+        var id = Robin().Id;
+
+        await Post(new("learnedShown", "pilz"), new("learnedShown", "lachs"), new("learned", "lachs"));
+        Assert.Equal(["pilz"], Robin().NotLearned);
+        var page = await client.GetStringAsync(new Uri($"/profile/person/{id}", UriKind.Relative));
+        Assert.Matches("name=\"learned\" value=\"pilz\"(?! checked)", page);
+
+        await Post();
+        Assert.Equal(["pilz"], Robin().NotLearned);
+
+        await Post(new("learnedShown", "pilz"), new("learned", "pilz"));
+        Assert.Null(Robin().NotLearned);
+
+        async Task Post(params KeyValuePair<string, string>[] learned)
+        {
+            using var resp = await client.PostFormAsync(
+                $"/profile/person/{id}", "/profile/save", [new("id", id), new("name", "Robin"), new("histamine", "true"), new("dislikes", "Kapern"), .. learned]);
+            Assert.Equal(HttpStatusCode.Redirect, resp.StatusCode);
+        }
+    }
+
+    [Fact]
     public void Store_KeepsDislikes_WhenACallerDoesNotEditThem_AndReadsOlderFiles()
     {
         var robin = Robin();
