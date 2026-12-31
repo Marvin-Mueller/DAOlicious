@@ -8,7 +8,7 @@ here the household tells a host.
 
 ## Making the link
 "For your host" sits below the allergy card on `/eating-out`, because the card already says who
-it is for. The sheet asks for the day of the meal, shows the link once and lists the links that
+it is for. The sheet asks for the day of the meal, shows the link once as a QR code and lists the links that
 still work, with the day and the people, each with "End link". `host-guides.json` (`HostGuideStore`) keeps the token's hash,
 the day and the person ids; at most ten links are open. It is in the backup, not in the
 household's own export. Past links are deleted at the next change or start, links with a deleted
@@ -102,7 +102,7 @@ the household's own lists, because the host cooks from the source and does not k
   verdict, on purpose: a dish too few does no harm here. Other names of a food are not known: with
   "Nudeln" not tolerated a dish with "Teigwaren" can still appear, and with "Rindfleisch" one with
   "Rinderhackfleisch". The word itself always stands in the list.
-- A line without a substitute says "Leave out", never "or use sparingly".
+- A line without a substitute says "Leave out", as everywhere in the app.
 - A problem that cannot be matched to a line is still named.
 
 The choice stays the same for every view of one link.

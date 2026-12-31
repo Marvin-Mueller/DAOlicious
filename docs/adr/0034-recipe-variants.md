@@ -48,7 +48,9 @@ shopping list each grow their own idea of "which text is this".
 4. **One switch, everything follows.** The recipe page shows a segmented control
    "Original · Angepasst" below "Heute für", only when an adapted view exists; a Yellow
    recipe whose only advice is to leave lines out has one too (the lines leave the list;
-   decided 2026-12-11). The lines and steps show each change inline; the sentence naming
+   decided 2026-12-11), and a folded "Weggelassen" line under the list names them. A written
+   version only works the substitutes in, so the same lines leave its list and steps too
+   (page, cooking mode, share text, printed menu). The lines and steps show each change inline; the sentence naming
    what changed ("Für Standard und Gast: 1 Zutat ersetzt, 1 Schritt angepasst"), the
    substitutes, adapted step numbers, left-out lines and the written version's reasons sit
    together in the verdict's "Warum?" sheet, each ingredient named once with its way to the reason
