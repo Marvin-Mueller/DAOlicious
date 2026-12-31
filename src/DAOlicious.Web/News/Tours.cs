@@ -32,7 +32,7 @@ public static class Tours
         new("audience", new TextRef("Tour.Audience.Title"), new TextRef("Tour.Audience.Text"), "/"),
         new("filter-sheet", new TextRef("Tour.Filter.Title"), new TextRef("Tour.Filter.Text"), "/"),
         new("verdict", new TextRef("Tour.Verdict.Title"), new TextRef("Tour.Verdict.Text"), "/"),
-        new("import", new TextRef("Tour.Import.Title"), new TextRef("Tour.Import.Text"), "/"),
+        new("scan-any", new TextRef("Tour.Import.Title"), new TextRef("Tour.Import.Text"), "/"),
         new("nav-settings", new TextRef("Tour.Settings.Title"), new TextRef("Tour.Settings.Text"), "/"),
     ]);
 
