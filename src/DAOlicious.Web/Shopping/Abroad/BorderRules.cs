@@ -96,11 +96,13 @@ public sealed record EuroRate(decimal Euro, DateOnly On, Uri Source);
 /// <param name="ValueSource">Official page of the value limit.</param>
 /// <param name="Currency">Currency of duties and the value limit.</param>
 /// <param name="ValueLimit">Value per person and day that stays free of VAT.</param>
+/// <param name="Vat">VAT on food in percent, due on everything above the value limit.</param>
+/// <param name="VatSource">Official page of that rate.</param>
 /// <param name="Rate">Exchange rate for the value limit.</param>
 /// <param name="Groups">The allowances, the first match wins.</param>
 /// <param name="Slips">Export slip rule per country shopped in.</param>
 public sealed record HomeRules(
-    DateOnly Checked, Uri Source, Uri ValueSource, string Currency, decimal ValueLimit, EuroRate Rate,
+    DateOnly Checked, Uri Source, Uri ValueSource, string Currency, decimal ValueLimit, decimal Vat, Uri VatSource, EuroRate Rate,
     IReadOnlyList<AllowanceGroup> Groups, IReadOnlyDictionary<string, ExportSlipRule> Slips);
 
 /// <summary>

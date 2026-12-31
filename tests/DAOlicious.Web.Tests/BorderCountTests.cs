@@ -48,6 +48,7 @@ public sealed class BorderCountTests : IDisposable
     [InlineData("rewe", "Beispielweg 4, 50667 Köln", 50.94, 6.96, "DE")]
     [InlineData("rewe", "Beispielweg 4, 67655 Kaiserslautern", 49.44, 7.77, "DE")]
     [InlineData("own", "67655 Kaiserslautern", 49.44, 7.77, "DE")]
+    [InlineData("own", "1011 Amsterdam", 52.37, 4.90, null)]
     [InlineData("own", "57100 Thionville", 49.36, 6.17, "FR")]
     [InlineData("own", "67000 Strasbourg", 48.58, 7.75, "FR")]
     [InlineData("own", "D-79761 Waldshut", 47.62, 8.21, "DE")]
@@ -109,6 +110,28 @@ public sealed class BorderCountTests : IDisposable
     [InlineData("Hühnersuppe", null)]
     [InlineData("Lachsschinken", "meat")]
     [InlineData("Merguez", "meat")]
+    [InlineData("Roastbeef 1 kg", "meat")]
+    [InlineData("Braten 1,5 kg", "meat")]
+    [InlineData("Tatar 200 g", "meat")]
+    [InlineData("Kassler", "meat")]
+    [InlineData("Salsiccia", "meat")]
+    [InlineData("Rippenstück", "meat")]
+    [InlineData("Lachstatar", null)]
+    [InlineData("Rindstatar", "meat")]
+    [InlineData("Randentatar", null)]
+    [InlineData("Avocado-Tatar", null)]
+    [InlineData("Corned Beef", "meat")]
+    [InlineData("Beyond Beef", null)]
+    [InlineData("Planted Chicken", null)]
+    [InlineData("Nussbraten", null)]
+    [InlineData("Öl zum Braten", "oil")]
+    [InlineData("Öl zum Anbraten", "oil")]
+    [InlineData("Öl zum scharfen Anbraten", "oil")]
+    [InlineData("Öl zum scharfen Braten", "oil")]
+    [InlineData("Öl fürs Braten", "oil")]
+    [InlineData("Butter zum Anbraten", "butter")]
+    [InlineData("Rinderbraten", "meat")]
+    [InlineData("Braten 1 kg", "meat")]
     [InlineData("Spareribs", "meat")]
     [InlineData("Rippli", "meat")]
     [InlineData("Pulled Pork", "meat")]
@@ -179,6 +202,8 @@ public sealed class BorderCountTests : IDisposable
 
         var counted = stems.Where(s => group.Holds(s.TrimStart('~', '='), "meat-fish"));
 
+        // Said alone they may be of a fish or a vegetable: they count only in the meat department.
+        Assert.Equal(["~paniertes", "~nuggets", "brust", "keule", "schenkel", "filet"], meat.Where(s => !group.Holds(s.TrimStart('~'), null)));
         Assert.Equal([], counted.Except(meat).Where(s => !s.EndsWith("medaillon", StringComparison.Ordinal) && !s.EndsWith("ragout", StringComparison.Ordinal)));
     }
 
@@ -238,7 +263,7 @@ public sealed class BorderCountTests : IDisposable
     [Fact]
     public void ATickedLine_CrossesTheBorder_FromWhereItWasTicked()
     {
-        var meat = Line("Hackfleisch", 1500, "g") with { Done = true, BoughtAt = "de" };
+        var meat = Line("Hackfleisch", 1500, "g") with { Done = true, BoughtAt = "de", DoneAt = Now };
 
         Assert.Equal(1.5m, Use(BorderCount.Of([meat], [Swiss, German], [German, Swiss], "CH", Party(), NoPrices, Today), "meat").Amount);
         Assert.Equal(0m, Use(Count([meat with { BoughtAt = "ch" }]), "meat").Amount);
@@ -263,17 +288,34 @@ public sealed class BorderCountTests : IDisposable
     public void APointInMillilitres_IsAThousand() => Assert.Equal(new PackSize(1000, PackSize.Millilitres), LineSize.Of("1.000 ml Rahm"));
 
     [Fact]
-    public void WhatWasTickedOnTheLastTrip_IsNotCountedOnTheNext()
+    public void WhatWasTickedEarlier_CountsOnTheSameDay_ButIsNoNewsAtHome()
     {
-        var list = new ShoppingListStore(Path.Combine(_dir, "shopping-list.json"));
+        var clock = new TestClock { Now = Now };
+        var list = new ShoppingListStore(Path.Combine(_dir, "shopping-list.json")) { Clock = clock };
         _ = list.AddOwn("900 g Hackfleisch");
         list.ChooseTrip("de");
         list.Toggle(ShoppingList.KeyOf("900 g Hackfleisch"));
+        Assert.Equal(0.9m, CountOf(list, German)!.Uses[0].Amount);
+
+        clock.Now = Now.AddMinutes(5);
         list.ChooseTrip(null);
         list.ChooseTrip("ch");
+        Assert.Null(CountOf(list, Swiss));
 
-        Assert.Null(BorderCount.Of(list.GetAll(), [Swiss], [German, Swiss], "CH", Party(), NoPrices, Today));
-        Assert.True(Assert.Single(list.GetAll()).Done);
+        list.ChooseTrip(null); // ended by mistake, or back over the border
+        list.ChooseTrip("de");
+        Assert.Equal(0.9m, CountOf(list, German)!.Uses[0].Amount);
+        Assert.Equal(0, CountOf(list, German, Today.AddDays(1))!.Uses[0].Amount);
+    }
+
+    private static BorderCount? CountOf(ShoppingListStore list, Market at, DateOnly? day = null) =>
+        BorderCount.Of(list.GetAll(), [at], [German, Swiss], "CH", Party(), NoPrices, day ?? Today, since: list.TripStartedAt());
+
+    private sealed class TestClock : TimeProvider
+    {
+        public DateTimeOffset Now { get; set; }
+
+        public override DateTimeOffset GetUtcNow() => Now;
     }
 
     [Fact]
@@ -314,7 +356,7 @@ public sealed class BorderCountTests : IDisposable
         ShoppingEntry[] list =
         [
             Line("Rinderhackfleisch", 800, "g"), Line("1 kg Pouletbrust"), Line("Bratwurst", 4, null),
-            Line("Schinken", 300, "g", market: "ch"), Line("Olivenöl", 1, "l") with { Done = true, BoughtAt = "de" },
+            Line("Schinken", 300, "g", market: "ch"), Line("Olivenöl", 1, "l") with { Done = true, BoughtAt = "de", DoneAt = Now },
         ];
 
         var meat = Use(Count(list), "meat");

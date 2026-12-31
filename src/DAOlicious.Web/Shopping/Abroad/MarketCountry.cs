@@ -56,6 +56,7 @@ public static partial class MarketCountry
     /// </summary>
     private static string? OfPostcode(string code, double lat, double lon) => code.Length switch
     {
+        4 when lat >= 47.9 && lon < 9.5 => null, // Luxembourg, Belgium, the Netherlands
         4 when lon < 9.5 => Switzerland,
         4 when lon >= 10.5 => "AT",
         4 when code[0] == '6' && string.CompareOrdinal(code, "6700") >= 0 => "AT",

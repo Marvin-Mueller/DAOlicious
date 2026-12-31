@@ -1,7 +1,8 @@
 @using DAOlicious.Data
 @using DAOlicious.Web.Shopping
 @inject ShoppingProductStore Products
-@inject ShoppingPriceStore Prices
+@inject DAOlicious.Web.Shopping.Currencies.PriceBook Prices
+@inject DAOlicious.Web.Shopping.Abroad.BorderView Border
 @* Suggested market per line (48c, docs/features/multi-market-trip.md) below the trip card, while
    two or more markets are on the trip: for lines not yet placed at one of them, the market the
    household's own data points to, with its reason (usual product, a lower last price, a
@@ -21,7 +22,7 @@
                 <li class="shop-suggest__item">
                     <span class="shop-suggest__body">
                         <span class="shop-suggest__name">@T["Shopping.Suggest.Line", suggestion.Name, suggestion.Market.Name]</span>
-                        <span class="shop-suggest__why">@Why(suggestion)</span>
+                        <span class="shop-suggest__why"><ShopPriceGap Gap="suggestion.Gap" /> @Why(suggestion)</span>
                     </span>
                     <form method="post" data-enhance action="@ShoppingMarketEndpoints.SuggestPath">
                         <AntiforgeryToken />
@@ -53,18 +54,16 @@
     private IReadOnlyList<MarketSuggestion> _suggestions = [];
 
     protected override void OnParametersSet() =>
-        _suggestions = Trip.Count < 2 || Open.Count == 0 ? [] : MarketSuggestions.For(Open, Trip, Products.All(), Prices.ByItem());
+        _suggestions = Trip.Count < 2 || Open.Count == 0 ? [] : MarketSuggestions.For(Open, Trip, Products.All(), Prices.ByItem(), Border.Final);
 
-    // The reason in the person's words: "Unser Produkt: aha! Milch", "Zuletzt 1.90 dort statt 2.40".
+    // The reason in the person's words: "Unser Produkt: aha! Milch", "1.90 statt 2.40".
     private string Why(MarketSuggestion suggestion) => suggestion.Reason switch
     {
         MarketSuggestionReason.Usual => T["Shopping.Suggest.Usual", suggestion.Product ?? ""],
-        MarketSuggestionReason.Cheaper when suggestion.Instead is { } instead =>
-            T["Shopping.Suggest.Cheaper", Amount(suggestion.Price!), Amount(instead)],
-        MarketSuggestionReason.Cheaper => T["Shopping.Suggest.PaidThere", Amount(suggestion.Price!)],
+        MarketSuggestionReason.Cheaper when suggestion.Gap is { } gap =>
+            T["Shopping.Suggest.Cheaper", Prices.Text(gap.There, gap.Unit), Prices.Text(gap.Here, gap.Unit)],
+        MarketSuggestionReason.Cheaper => T["Shopping.Suggest.PaidThere", Prices.Both(suggestion.Price!)],
         _ when MarketKinds.Of(suggestion.Market) == MarketKinds.Drugstore => T["Shopping.Suggest.Drugstore"],
         _ => T["Shopping.Suggest.Organic"],
     };
-
-    private string Amount(PaidPrice price) => price.Amount.ToString("0.00", T.Language.Culture);
 }

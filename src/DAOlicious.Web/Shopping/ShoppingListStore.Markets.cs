@@ -35,6 +35,19 @@ public sealed partial class ShoppingListStore
     }
 
     /// <summary>
+    /// The market of the current trip, else the one of the last trip (remembered when the
+    /// trip ended), so the next shop can suggest it first; null when there was none.
+    /// </summary>
+    public string? LastTripMarketId()
+    {
+        lock (_gate)
+        {
+            var trip = _trip.Load(t => t is not null)?.FirstOrDefault();
+            return trip?.MarketId is { Length: > 0 } current ? current : trip?.LastMarketId;
+        }
+    }
+
+    /// <summary>
     /// "Auch hier": adds the market as the last stop of the trip; without a running trip it
     /// becomes the current one. A market already on the trip stays where it is.
     /// </summary>
@@ -224,10 +237,11 @@ public sealed partial class ShoppingListStore
 
     /// <summary>
     /// The entry ticked off now, with the market it was bought at (its own, else the trip's current one),
-    /// or open again. The trip may move on, what lies in the cart stays from there.
+    /// or open again. The trip may move on, what lies in the cart stays from there. A tick made offline keeps
+    /// its own time; one whose age says no day (<see cref="ShoppingWalks.MaxAge"/>) counts from now.
     /// </summary>
-    private ShoppingEntry Ticked(ShoppingEntry entry, bool done) =>
-        entry with { Done = done, DoneAt = done ? Clock.GetUtcNow() : null, BoughtAt = done ? entry.MarketId ?? FirstOf(TripMarketIds()) : null };
+    private ShoppingEntry Ticked(ShoppingEntry entry, bool done, TimeSpan ago = default) =>
+        entry with { Done = done, DoneAt = done ? Clock.GetUtcNow() - (ago > TimeSpan.Zero && ago <= ShoppingWalks.MaxAge ? ago : TimeSpan.Zero) : null, BoughtAt = done ? entry.MarketId ?? FirstOf(TripMarketIds()) : null };
 
     private static string? FirstOf(IReadOnlyList<string> stops) => stops.Count > 0 ? stops[0] : null;
 
@@ -247,18 +261,6 @@ public sealed partial class ShoppingListStore
         if (FirstOf(stops) != current && TogetherEndsWithMarket(tripEnds: stops.Count == 0))
         {
             _ = EndTogetherLocked();
-        }
-
-        if (current is null && stops.Count > 0)
-        {
-            // A new trip: what was ticked off on the last one is at home by now.
-            ChangeStored(all =>
-            {
-                for (var i = 0; i < all.Count; i++)
-                {
-                    all[i] = all[i].BoughtAt is null ? all[i] : all[i] with { BoughtAt = null };
-                }
-            });
         }
 
         _trip.Save([stops.Count == 0
