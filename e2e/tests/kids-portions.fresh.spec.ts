@@ -15,6 +15,9 @@ test('Person: a toddler counts as half a portion on the recipe page', async ({ p
   await form.locator('input[name=household]').uncheck({ force: true });
   await openPersonSheet(page, 'portion');
   await form.locator('select[name=ageGroup]').selectOption('Toddler');
+  // The plate follows the choice before it is saved.
+  await expect(page.locator('[data-portion-share]')).toHaveText('½');
+  await expect(page.getByTestId('person-age-share').locator('span:not([hidden])')).toHaveText('Etwa die Hälfte einer Erwachsenenportion.');
   await expectNoHorizontalScroll(page);
   await savePerson(page);
   await expect(page).toHaveURL(/\/profile(\?|$)/);
@@ -47,6 +50,7 @@ test('Person: a big eater counts as a quarter more on the recipe page', { tag: '
   await openPersonSheet(page, 'portion');
   await page.getByTestId('person-appetite').getByText('Eher viel').click();
   await expect(form.locator('input[name=appetite][value=Big]')).toBeChecked();
+  await expect(page.locator('[data-portion-share]')).toHaveText('1¼');
   await expectNoHorizontalScroll(page);
   await savePerson(page);
   await expect(page).toHaveURL(/\/profile(\?|$)/);
