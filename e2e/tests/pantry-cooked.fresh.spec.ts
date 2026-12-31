@@ -63,11 +63,12 @@ test('After cooking: what is left can be said later on "Today", and taken back',
 });
 
 // Without histamine intolerance at the table the rest is planned for tomorrow, and freezing it is one tap.
+// A dish no other spec finishes: finished again within hours it would be the same cooking, with the other spec's table.
 test('After cooking: portions picked on the last screen are planned, then frozen instead', async ({ page }) => {
   const { personId } = await ownPerson(page, `Reste ${Date.now() % 100000}`);
   try {
     await page.context().addCookies([{ name: 'dao-fuer', value: personId, url: page.url() }]);
-    await page.goto('/recipe/red-shakshuka/cook');
+    await page.goto('/recipe/yellow-pasta-cremefraiche/cook');
     const step = page.locator('.cook-step.is-current');
     const next = step.getByRole('link', { name: 'Weiter' });
     while (await next.isVisible()) await next.click();
@@ -76,22 +77,24 @@ test('After cooking: portions picked on the last screen are planned, then frozen
     await expect(portions.getByRole('radio', { name: '2' })).toBeChecked();
     await step.getByRole('button', { name: 'Fertig' }).click();
 
-    await expect(page).toHaveURL(/\/recipe\/red-shakshuka\?cooked=/);
+    await expect(page).toHaveURL(/\/recipe\/yellow-pasta-cremefraiche\?cooked=/);
+    // After midnight the kitchen's day still runs, and its tomorrow is called today.
+    const planned = /2 Portionen für (morgen|heute) eingeplant/;
     const toast = page.locator('[data-cooked]');
-    await expect(toast).toContainText('2 Portionen für morgen eingeplant');
+    await expect(toast).toContainText(planned);
     await expectNoHorizontalScroll(page);
 
     // The dish is today's only one and leads the card: what is left of it is said there, once and without its name again.
     await page.goto('/');
     await expect(page.getByTestId('today-left').filter({ hasText: '2 Portionen' })).toHaveCount(1);
     const left = page.locator('.today-card__lead').getByTestId('today-left');
-    await expect(left).toContainText('2 Portionen für morgen eingeplant');
-    await expect(left).not.toContainText('Shakshuka');
+    await expect(left).toContainText(planned);
+    await expect(left).not.toContainText('Pasta');
     await expectNoHorizontalScroll(page);
 
     await afterPost(page, () => left.getByRole('button', { name: 'Lieber einfrieren' }).click());
     const frozen = page.getByTestId('today-left').filter({ hasText: '2 Portionen einfrieren' });
-    await expect(frozen).toContainText('Shakshuka');
+    await expect(frozen).toContainText('Pasta');
     await expect(frozen).not.toContainText('Histamin');
 
     // Other fresh specs count what is planned and frozen.
