@@ -2,12 +2,10 @@
 @inject IServiceProvider Services
 @inject AudienceResolver Audiences
 
-@* This week's dish of the culinary journey, one quiet row in the week plan that leads to the map. *@
+@* This week's dish of the culinary journey, one slim card on the recipe list that leads to the map. *@
 @if (_journey.Stops.Count > 0)
 {
-    <div class="journey-row">
-        <SettingsRow Href="@JourneyView.Path" Icon="globe" Title="@T["Journey.Title"]" Meta="@Meta" Tour="journey" TestId="journey-row" />
-    </div>
+    <PlaceCard Href="@JourneyView.Path" Icon="globe" Title="@T["Journey.Title"]" Meta="@Meta" Tour="journey" TestId="journey-card" />
 }
 
 @code {

@@ -55,14 +55,14 @@ With fewer than three dishes nothing is concluded about others.
 | Stage | Content | State |
 |---|---|---|
 | 1 | `LearnedTaste`, `HouseholdTaste`, past votes stay as long as the plan (62 days), candidates of the vote, order of "New finds" | built |
-| 2 | "Fill the week" and "Surprise me" (`WeekFillTaste`), order of the recipe list and of search hits within the same verdict (`RecipeListView.Apply`) | built |
+| 2 | "Fill the week" (`WeekFillTaste`), order of the recipe list and of search hits within the same verdict (`RecipeListView.Apply`) | built |
 | 2b | The idea on "Today": among recipes with the same verdict the people's turns go round, every third one is new (`IdeaTaste`) | built |
 | 2c | The dishes offered per day, and a swapped-away proposal as a light sign against | after the week part of the simpler structure (it brings those places) |
 | 3 | What the app learned, visible per person: ingredient pictures that grow with the liking; a tap takes one back | built |
 | 3b | A small symbol where a dish was put forward for somebody | with 2c |
 
 Stage 2 replaced two older decisions: "taste is never the default order" (rating.md) and "no stars in
-the plain fill" (surprise-me.md).
+the plain fill".
 
 **The week** (`WeekFillTaste`): every evening first asks for what it wishes among the dishes of the best
 category and the same verdict. The evenings count through the party, on from week to week, so nobody

@@ -471,7 +471,7 @@ A week plan from favourites everyone likes and tolerates.
 - A mode of "Fill the week" (#48, #107): picks from recipes rated well by every person of
   the party (35) and Green (Yellow only if the party allows substitutes), still with the
   stable order per week (determinism). Variety rules from #107 apply.
-- **Decided (37a, [features/surprise-me.md](../features/surprise-me.md)):**
+- **Decided (37a, [features/week-fill.md](../features/week-fill.md)):**
   a quiet "Überrasch mich" button in the "Woche füllen" form, shown only when something
   fits; pool = every person of the party gave 4 or 5 stars, nobody's latest "Vertragen?" is
   no, Green before Yellow, never Red, the heart is no criterion; all "Woche füllen" rules

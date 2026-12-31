@@ -4,50 +4,53 @@
 @* The week's money in one box on the week plan (docs/features/budget.md points 6 and 7): what
    the rest of the week costs from the household's own paid prices, large on the right, and
    under "Rest der Woche" the budget ("of 120", "12.30 over budget") or where the sum comes from,
-   in muted text (never the traffic-light colours). Without any price and budget only the
-   button stays, which opens a sheet with one number field. *@
-<div class="plan-budget @(Boxed ? "plan-budget--box" : null)" data-tour="plan-budget">
-    @if (Boxed)
-    {
+   in muted text (never the traffic-light colours). Without any price and budget there is no box;
+   the sheet with its one number field opens from the week's "⋯" (PlanWeekMore). *@
+@if (Boxed)
+{
+    <div class="plan-budget plan-budget--box">
         <b class="plan-budget__title">@T["Plan.Cost.Rest"]</b>
         @if (Sum is { } sum)
         {
             <span class="plan-budget__sum" data-testid="shop-cost" data-count-roll="@($"week-{MealPlanEndpoints.Iso(WeekStart)}")">@T["Plan.Cost.Sum", Money(sum)]</span>
         }
-    }
-    <p class="hint plan-budget__line" data-testid="plan-budget">
-        @if (string.Join(" · ", Notes()) is { Length: > 0 } notes)
-        {
-            <span class="plan-budget__notes">@notes</span>
-        }
-        <button type="button" class="btn btn--quiet plan-budget__edit" popovertarget="plan-budget-sheet">
-            @(Budget is null ? T["Plan.Budget.Set"] : T["Plan.Budget.Change"])
-        </button>
-    </p>
-    <form id="plan-budget-sheet" popover class="sheet" method="post" action="@PlanBudgetEndpoints.Path" data-enhance aria-labelledby="plan-budget-title">
-        <AntiforgeryToken />
-        <input type="hidden" name="@MealPlanEndpoints.WeekParam" value="@MealPlanEndpoints.Iso(WeekStart)" />
-        <div class="sheet__head">
-            <h2 id="plan-budget-title" class="sheet__title">@T["Plan.Budget.Title"]</h2>
-            <button type="button" class="btn btn--quiet" popovertarget="plan-budget-sheet" popovertargetaction="hide">@T["Common.Cancel"]</button>
-        </div>
-        <p class="hint">@T["Plan.Budget.Hint"]</p>
-        <div class="field">
-            <label for="plan-budget-amount" class="field__label">@T["Plan.Budget.Amount"]</label>
-            <input id="plan-budget-amount" name="amount" class="input" inputmode="decimal" autocomplete="off" required
-                   value="@(Budget?.ToString("0.00", T.Language.Culture))" />
-        </div>
-        <div class="actions">
-            <button type="submit" class="btn btn--primary">@T["Common.Save"]</button>
-            @if (Budget is not null)
+        <p class="hint plan-budget__line" data-testid="plan-budget">
+            @if (string.Join(" · ", Notes()) is { Length: > 0 } notes)
             {
-                <button type="submit" name="remove" value="1" formnovalidate class="btn btn--quiet">@T["Plan.Budget.Remove"]</button>
+                <span class="plan-budget__notes">@notes</span>
             }
-        </div>
-    </form>
-</div>
+            <button type="button" class="btn btn--quiet plan-budget__edit" popovertarget="@SheetId">
+                @(Budget is null ? T["Plan.Budget.Set"] : T["Plan.Budget.Change"])
+            </button>
+        </p>
+    </div>
+}
+<form id="@SheetId" popover class="sheet" method="post" action="@PlanBudgetEndpoints.Path" data-enhance aria-labelledby="plan-budget-title">
+    <AntiforgeryToken />
+    <input type="hidden" name="@MealPlanEndpoints.WeekParam" value="@MealPlanEndpoints.Iso(WeekStart)" />
+    <div class="sheet__head">
+        <h2 id="plan-budget-title" class="sheet__title">@T["Plan.Budget.Title"]</h2>
+        <button type="button" class="btn btn--quiet" popovertarget="@SheetId" popovertargetaction="hide">@T["Common.Cancel"]</button>
+    </div>
+    <p class="hint">@T["Plan.Budget.Hint"]</p>
+    <div class="field">
+        <label for="plan-budget-amount" class="field__label">@T["Plan.Budget.Amount"]</label>
+        <input id="plan-budget-amount" name="amount" class="input" inputmode="decimal" autocomplete="off" required
+               value="@(Budget?.ToString("0.00", T.Language.Culture))" />
+    </div>
+    <div class="actions">
+        <button type="submit" class="btn btn--primary">@T["Common.Save"]</button>
+        @if (Budget is not null)
+        {
+            <button type="submit" name="remove" value="1" formnovalidate class="btn btn--quiet">@T["Plan.Budget.Remove"]</button>
+        }
+    </div>
+</form>
 
 @code {
+    /// <summary>Id of the sheet with the amount.</summary>
+    public const string SheetId = "plan-budget-sheet";
+
     /// <summary>The household's weekly budget, or null.</summary>
     [Parameter] public decimal? Budget { get; set; }
 

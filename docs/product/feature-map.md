@@ -168,7 +168,7 @@ other gaps).
 | **Choose together**: vote on tonight's dish from three suggestions that suit the whole party, the winner goes into the week plan | ✅ | "Today" card on the start page, [features/dish-vote.md](../features/dish-vote.md) (wish 31b); guests of tonight vote on their invitation page (31c); whoever started it swaps a candidate through a pick mode ("Zur Wahl" on the recipe page) and shares the link |
 | Move a planned dish to another day or meal (party, leftovers mark and fresh lines follow) | ✅ | sheet next to the dish, `MealPlan.Move` |
 | "Fill the week": green dinners for the free evenings, for the party under "Today for" | ✅ | `WeekFill` |
-| "Surprise me": the free evenings from dishes everyone of the party gave 4 or 5 stars and tolerated, Green before Yellow | ✅ | wish 37b, [features/surprise-me.md](../features/surprise-me.md), `WeekFillMode` |
+| "Fill the week": favourites everyone liked and something else take turns, nothing somebody did not tolerate; swipe a dish to exchange it | ✅ | wish 37b, [features/week-fill.md](../features/week-fill.md), `WeekFillMode`, `WeekSwap` |
 | Histamine hints in planning: leftovers ("freeze the second portion"), perishable fish and minced meat ("buy on the cooking day or frozen") | ✅ | `leftovers-histamine` (#153), `fresh-fish-timing` (#154); the today card and "Cook once, eat twice" build on them |
 | "Cook once, eat twice": plan leftovers, the list counts the amounts once | ✅ | #180 |
 | Meal prep: "Vorkochen" sheet in the plan row, later days and freezer portions eat from one batch, bought once, histamine storage hints (wish 24b, [features/meal-prep.md](../features/meal-prep.md)) | ✅ | `meal-prep-plan` |

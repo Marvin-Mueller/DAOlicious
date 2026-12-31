@@ -1,16 +1,55 @@
+@using DAOlicious.Data
 @using DAOlicious.Web.Planning
+@using DAOlicious.Web.Recipes
+@inject RecipeExtrasStore Extras
 
-@* One "⋯" per day of the week plan (declutter): recipe, occasion and guests wait in one small
-   sheet instead of three links under every day. Rows that open another sheet (occasion, guests)
-   hand over to it (MoreSheet); without script the second
-   sheet opens on top and the recipe row is a plain link. *@
-<MoreSheet Id="@SheetId" Title="@PlanDates.Relative(Day, Today, T)" Label="@T["Plan.Day.Add", PlanDates.Date(Day, T)]"
-           ButtonClass="plan-day__plus" Tour="@(Day == Today ? "plan-add" : null)">
-    <ul class="more-sheet__list plan-day-add__list" aria-label="@T["Plan.Day.Add", PlanDates.Date(Day, T)]">
+@* The sheet of a day in the week plan, opened by its "+" or its dashed dinner row: a few fitting dishes, each planned with one tap, then the whole
+   recipe list, an occasion and guests. Rows that open another sheet hand over to it
+   (js/recipe-more.js); without script the second sheet opens on top. *@
+@if (Button)
+{
+    <button type="button" class="icon-btn plan-day__plus" popovertarget="@SheetIdOf(Day)" aria-haspopup="dialog"
+            aria-label="@Label" title="@Label" data-tour="@(Day == Today ? "plan-add" : null)"><Icon Name="plus" /></button>
+}
+<div id="@SheetIdOf(Day)" popover class="sheet plan-day-add" aria-labelledby="@($"{SheetIdOf(Day)}-title")" data-more-sheet>
+    <div class="sheet__head">
+        <h2 id="@($"{SheetIdOf(Day)}-title")" class="sheet__title">@PlanDates.Date(Day, T)</h2>
+        <button type="button" class="btn btn--quiet" popovertarget="@SheetIdOf(Day)" popovertargetaction="hide">@T["Common.Cancel"]</button>
+    </div>
+    @if (Meal is { } meal && Dishes.Count > 0)
+    {
+        <form method="post" data-enhance data-close-sheet action="/week/plan" class="plan-dishes">
+            <AntiforgeryToken />
+            <input type="hidden" name="day" value="@MealPlanEndpoints.Iso(Day)" />
+            <input type="hidden" name="meal" value="@meal" />
+            <input type="hidden" name="@MealPlanEndpoints.WeekParam" value="@MealPlanEndpoints.Iso(Day)" />
+            <h3 id="@($"{SheetIdOf(Day)}-meal")" class="plan-dishes__meal">@PlanDates.Meal(meal, T)</h3>
+            <ul class="list" aria-labelledby="@($"{SheetIdOf(Day)}-meal")">
+                @foreach (var dish in Dishes)
+                {
+                    <li>
+                        <button data-day-bound type="submit" name="recipeId" value="@dish.Id" class="plan-meal__link plan-dish">
+                            @if (RecipeImage.For(dish.ImagePath, Extras.Get(dish.Id)) is { } image)
+                            {
+                                <span class="plan-meal__photo" aria-hidden="true"><img src="@image" alt="" loading="lazy" decoding="async" /></span>
+                            }
+                            else
+                            {
+                                <span class="plan-meal__photo row__thumb--empty" aria-hidden="true">@RecipeInitial.Of(dish.Title)</span>
+                            }
+                            <span class="plan-meal__title">@dish.Title</span>
+                            <span class="plan-meal__meta"><VerdictBadge Verdict="dish.Verdict" Uncertain="dish.Uncertain" /></span>
+                        </button>
+                    </li>
+                }
+            </ul>
+        </form>
+    }
+    <ul class="more-sheet__list plan-day-add__list" aria-label="@Label">
         @if (RecipeHref is { } href)
         {
             <li>
-                <a href="@href" class="more-row plan-day__add" data-more-close><Icon Name="plus" /><span>@T["Plan.Add"]</span></a>
+                <a href="@href" class="more-row plan-day__add" data-more-close><Icon Name="search" /><span>@T["Plan.Add.Other"]</span></a>
             </li>
         }
         @if (OccasionSheet is { } occasion)
@@ -27,7 +66,7 @@
             </li>
         }
     </ul>
-</MoreSheet>
+</div>
 
 @code {
     /// <summary>The day.</summary>
@@ -36,7 +75,16 @@
     /// <summary>The household's today.</summary>
     [Parameter, EditorRequired] public DateOnly Today { get; set; }
 
-    /// <summary>Where "+ Rezept" goes (pick mode of the recipe list); null when the day is full.</summary>
+    /// <summary>Whether the day needs a "+": not while its dashed dinner row opens the sheet already.</summary>
+    [Parameter] public bool Button { get; set; }
+
+    /// <summary>Fitting dishes to plan with one tap (<see cref="DayPicks"/>).</summary>
+    [Parameter] public IReadOnlyList<RecipeListItem> Dishes { get; set; } = [];
+
+    /// <summary>The meal the dishes are for; null when the day's meals are planned.</summary>
+    [Parameter] public MealSlot? Meal { get; set; }
+
+    /// <summary>Where "another recipe" goes (pick mode of the recipe list); null when the day is full.</summary>
     [Parameter] public string? RecipeHref { get; set; }
 
     /// <summary>The day's occasion sheet; null when the day has one already.</summary>
@@ -45,5 +93,8 @@
     /// <summary>The day's guest sheet; null when guests cannot be invited.</summary>
     [Parameter] public string? GuestsSheet { get; set; }
 
-    private string SheetId => $"plan-add-{MealPlanEndpoints.Iso(Day)}";
+    private string Label => T["Plan.Day.Add", PlanDates.Date(Day, T)];
+
+    /// <summary>The sheet's id, for the dashed dinner row that opens it too.</summary>
+    public static string SheetIdOf(DateOnly day) => $"plan-add-{MealPlanEndpoints.Iso(day)}";
 }

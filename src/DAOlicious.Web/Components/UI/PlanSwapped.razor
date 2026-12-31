@@ -1,0 +1,26 @@
+@using DAOlicious.Data
+@using DAOlicious.Web.Planning
+
+@* Said right under the dish that came, not at the top of the page: what was there before, and one tap to take it back. *@
+@if (Instead is { } before)
+{
+    <form method="post" data-enhance action="@WeekSwapEndpoints.Path" class="plan-swapped" role="status">
+        <AntiforgeryToken />
+        <input type="hidden" name="id" value="@Meal.Id" />
+        <input type="hidden" name="@WeekSwapEndpoints.BackField" value="@before.Id" />
+        <span class="plan-swapped__text">@T["Plan.Swapped", before.Title]</span>
+        <button data-day-bound type="submit" class="btn btn--quiet">@T["Plan.Swapped.Back"]</button>
+    </form>
+}
+else
+{
+    <p class="hint plan-swapped" role="status">@T["Plan.Swapped.None"]</p>
+}
+
+@code {
+    /// <summary>The meal as planned now.</summary>
+    [Parameter, EditorRequired] public PlannedMeal Meal { get; set; } = null!;
+
+    /// <summary>The dish it had before; null when nothing else fitted and it stayed.</summary>
+    [Parameter] public RecipeDetail? Instead { get; set; }
+}

@@ -43,19 +43,25 @@ public partial class WeekPlanPage
 
     private decimal? _budget;
 
-    [SupplyParameterFromQuery(Name = MealPlanEndpoints.ModeParam)] private string? ModeRaw { get; set; }
+    [SupplyParameterFromQuery(Name = WeekSwapEndpoints.SwappedParam)] private string? SwappedId { get; set; }
 
-    /// <summary>The notice is about "Surprise me" (docs/features/surprise-me.md).</summary>
-    private bool Surprised => WeekFillMode.IsLiked(ModeRaw);
+    [SupplyParameterFromQuery(Name = WeekSwapEndpoints.InsteadParam)] private string? InsteadId { get; set; }
 
-    /// <summary>"Surprise me" has at least one dish it can plan this week.</summary>
-    private bool _canSurprise;
+    /// <summary>The dish that was exchanged for another one, to say so and to take it back; null when nothing else fitted.</summary>
+    private DAOlicious.Data.RecipeDetail? _instead;
+
+    /// <summary>Meals whose dish can be exchanged for another one (<see cref="WeekSwap.CanSwap"/>).</summary>
+    private HashSet<string> _swappable = [];
 
     [SupplyParameterFromQuery(Name = GuestEndpoints.MenuParam)] private string? MenuRaw { get; set; }
 
     private int? Filled => int.TryParse(FilledRaw, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var n) ? n : null;
 
-    private int? AddedRecipes => int.TryParse(AddedRaw, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var n) ? n : null;
+    /// <summary>"Shop" had nothing to put on the list; otherwise it leads to the list itself.</summary>
+    private bool NothingToShop => AddedRaw == "0";
+
+    /// <summary>Dishes each day offers to plan with one tap.</summary>
+    private IReadOnlyDictionary<DateOnly, IReadOnlyList<RecipeListItem>> _picks = new Dictionary<DateOnly, IReadOnlyList<RecipeListItem>>();
 
     private DateOnly _today;
     private DateOnly _weekStart;
@@ -95,11 +101,30 @@ public partial class WeekPlanPage
             ? null
             : PlanCost.Week(plan, _weekStart, _today, recipes, language, Audiences, Extras, Prices.Counted());
         _budget = Prices.Budget;
-        var audience = Audiences.Resolve(HttpContext);
-        _canSurprise = _openEvenings > 0 && !_loadError && CanSurprise(recipes, plan, audience, language);
+        _instead = string.IsNullOrEmpty(InsteadId) ? null : recipes.GetById(InsteadId, language);
         _firstMovable = _meals.FirstOrDefault(m => m.Entry.Day >= _today)?.Entry.Id;
         LoadGuests();
         LoadOccasions();
+        LoadPicks(recipes, plan, language);
+        _swappable = _loadError ? [] : [.. _meals
+            .Where(m => m.Detail is { } dish && CourseLabel(m.Entry) is null
+                && WeekSwap.CanSwap(m.Entry, cookedIn, RecipeTags.Effective(dish.Tags, Extras.Get(dish.Id)), _today))
+            .Select(m => m.Entry.Id)];
+    }
+
+    private void LoadPicks(FailSafeRecipeQuery recipes, IReadOnlyList<PlannedMeal> plan, ContentLanguage language)
+    {
+        List<DateOnly> days = [.. MealPlan.Days(_weekStart)
+            .Where(d => MealPlanEndpoints.CanPlan(d, _today) && DayPicks.MealFor([.. plan.Where(m => m.Day == d)]) is not null)];
+        if (days.Count == 0 || _loadError)
+        {
+            return;
+        }
+
+        var party = Audiences.Resolve(HttpContext);
+        var extras = Extras.GetAll();
+        var (evaluated, planned) = PlanCandidates.For(recipes, extras, party.Settings, language, plan, _weekStart.AddDays(-1), _weekStart.AddDays(7));
+        _picks = DayPicks.For(evaluated, planned, extras, plan, days, WeekFillMode.For(extras, party.People, toChoose: true));
     }
 
     /// <summary>Occasions of this week (docs/features/occasions.md): name, serving time, course per dish and the timeline.</summary>
@@ -120,21 +145,6 @@ public partial class WeekPlanPage
     /// <summary>A dish of an occasion shows its course ("Vorspeise") instead of the meal.</summary>
     private string? CourseLabel(PlannedMeal entry) =>
         _occasions.FirstOrDefault(o => o.Courses.ContainsKey(entry.Id)) is { } view ? PlanOccasionText.Course(view.Courses[entry.Id], T) : null;
-
-    /// <summary>The list is only queried when some dish has stars from everyone of the party.</summary>
-    private bool CanSurprise(FailSafeRecipeQuery recipes, IReadOnlyList<PlannedMeal> plan, ActiveAudience audience, ContentLanguage? language)
-    {
-        var extras = Extras.GetAll();
-        if (!extras.Values.Any(e => RatingSummary.For(e.Ratings, audience.People).LikedByEveryone))
-        {
-            return false;
-        }
-
-        var evaluated = recipes.Query(new RecipeFilter(Audience: audience.Settings, Language: language))
-            .Where(r => !(extras.TryGetValue(r.Id, out var e) && e.DeletedAt is not null))
-            .ToList();
-        return WeekFillMode.Liked(extras, audience.People).CanPlan(evaluated, extras, plan, _weekStart);
-    }
 
     /// <summary>Guests of this week's meals (docs/features/guests.md); past guests go first, a link just made shows once.</summary>
     private List<GuestInvite> _invites = [];
