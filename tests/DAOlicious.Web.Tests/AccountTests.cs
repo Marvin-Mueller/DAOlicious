@@ -155,6 +155,27 @@ public sealed partial class AccountTests : IDisposable
     }
 
     [Fact]
+    public void ARemovedAccountsPerson_ComesBackOnlyByInvitation()
+    {
+        var store = new AccountStore(FilePath, _time);
+        Assert.True(store.TryCreate(NewAccount("a1", "Alex")));
+        Assert.True(store.TryCreate(NewAccount("a2", "Sam")));
+        Assert.True(store.SetPerson("a1", "p1"));
+
+        Assert.True(store.Delete("a1"));
+
+        Assert.Equal(["p1"], new AccountStore(FilePath, _time).KeptPeople("home"));
+        Assert.Empty(store.KeptPeople("abcdefghij"));
+        Assert.False(store.SetPerson("a2", "p1"));
+        Assert.True(store.SetPerson("a2", "p2"));
+
+        Assert.True(store.TryCreate(NewAccount("a3", "Alex")));
+        Assert.True(store.SetPerson("a3", "p1", invited: true));
+        Assert.Empty(store.KeptPeople("home"));
+        Assert.Equal("p1", store.Find("a3")!.ProfileId);
+    }
+
+    [Fact]
     public void TwoHouseholdsMayUseTheSamePersonId()
     {
         var store = new AccountStore(FilePath, _time);

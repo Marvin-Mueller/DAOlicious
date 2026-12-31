@@ -257,7 +257,7 @@ other gaps).
 | Onboarding on the first visit (pick a profile, explain the traffic light) | ✅ | the start page first asks for name and intolerances while only "Standard" exists (#60); the five-step tour is in the help, under the tours |
 | Well-designed empty, loading and error states on all pages | ✅ | recipe list and drawn empty states (#68), week plan and walk of the other pages (#117); diary without the recipe DB: `diary-without-db` |
 | Accessibility pass (contrast, screen reader, keyboard, font size) | ✅ S | axe (WCAG 2.2 AA) clean on every page and sheet light/dark, 200 % text without sideways scrolling, every focus stop has a ring and stays clear of the bars |
-| Data backup and export (JSON/ZIP) to download | ✅ S | "Download everything" on `/privacy`: household files + recipes as JSON, no images, no sign-in data; "Restore from a ZIP file" puts the household files back (old ones kept in `restore-backup/`) and re-imports linked recipes; own recipes are stored again from their text under their old id; daily ops backup separately |
+| Data backup and export (JSON/ZIP) to download | ✅ S | "Download everything" on `/privacy`: household files + recipes as JSON, no images, no reminders, no sign-in data; "Restore from a ZIP file" puts the household files back (old ones kept in `restore-backup/`) and re-imports linked recipes; own recipes are stored again from their text under their old id; daily ops backup separately |
 | Privacy note (what is stored, no sharing) | ✅ | `/privacy`, Settings → Help (#54) |
 
 ## Where new ideas come from

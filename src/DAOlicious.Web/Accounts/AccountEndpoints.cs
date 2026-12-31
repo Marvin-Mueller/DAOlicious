@@ -138,7 +138,7 @@ public static class AccountEndpoints
     /// is gone or has an account meanwhile. False when nothing was linked.
     /// </summary>
     private static bool LinkInvitedPerson(AccountStore store, Profiles.ProfileStore people, Account account, Invitation? invitation) =>
-        invitation?.ForProfileId is { } id && people.GetAll().Any(p => p.Id == id) && store.SetPerson(account.Id, id);
+        invitation?.ForProfileId is { } id && people.GetAll().Any(p => p.Id == id) && store.SetPerson(account.Id, id, invited: true);
 
     /// <summary>
     /// A new account whose name matches a person in the settings who has no account yet
