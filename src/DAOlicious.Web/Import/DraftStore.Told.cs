@@ -23,7 +23,7 @@ public sealed partial class DraftStore
 
     /// <summary>Notes that the draft's text was told, with the recording's number on the device (0 = none).</summary>
     public void MarkTold(string id, long recording) =>
-        File.WriteAllText(Path.Combine(FolderOf(id), ToldFile), recording.ToString(CultureInfo.InvariantCulture));
+        WriteWhole(Path.Combine(FolderOf(id), ToldFile), recording.ToString(CultureInfo.InvariantCulture));
 
     /// <summary>The recording's number on the device it was made on; null for a draft nobody told.</summary>
     public long? ToldRecording(string id) =>
@@ -34,7 +34,7 @@ public sealed partial class DraftStore
     {
         try
         {
-            return File.Exists(TellerOf(id)) ? JsonSerializer.Deserialize<ToldBy>(File.ReadAllText(TellerOf(id)), BookJson) : null;
+            return ReadText(TellerOf(id)) is { } text ? JsonSerializer.Deserialize<ToldBy>(text, BookJson) : null;
         }
         catch (JsonException)
         {
@@ -50,7 +50,7 @@ public sealed partial class DraftStore
 
     /// <summary>Remembers the choice only, for a draft that is checked further.</summary>
     public void KeepTeller(string id, ToldBy teller) =>
-        File.WriteAllText(TellerOf(id), JsonSerializer.Serialize(teller, BookJson));
+        WriteWhole(TellerOf(id), JsonSerializer.Serialize(teller, BookJson));
 
     /// <summary>
     /// Keeps who told the recipe and the recording for the save job. Without a new recording an earlier
@@ -61,15 +61,18 @@ public sealed partial class DraftStore
         ArgumentNullException.ThrowIfNull(teller);
         if (!teller.Keep)
         {
-            File.Delete(AudioOf(id));
+            DeleteFile(AudioOf(id));
         }
         else if (recording is not null)
         {
-            using var file = File.Create(AudioOf(id));
-            recording.CopyTo(file);
+            _ = WriteWhole(AudioOf(id), part =>
+            {
+                using var file = File.Create(part);
+                recording.CopyTo(file);
+            });
         }
 
-        File.Delete(SettledOf(id));
+        DeleteFile(SettledOf(id));
         KeepTeller(id, teller);
     }
 
@@ -119,11 +122,11 @@ public sealed partial class DraftStore
         // Wanted, but it never came along: then the device has the only copy.
         if (HasVoice(id) || !teller.Keep)
         {
-            File.WriteAllText(SettledOf(id), string.Empty);
+            _ = WriteWhole(SettledOf(id), string.Empty);
         }
 
-        File.Delete(TellerOf(id));
-        File.Delete(AudioOf(id));
+        DeleteFile(TellerOf(id));
+        DeleteFile(AudioOf(id));
     }
 
     private string SettledOf(string id) => Path.Combine(FolderOf(id), SettledFile);

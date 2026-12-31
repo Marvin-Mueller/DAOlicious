@@ -205,7 +205,7 @@
   "Draft.Row.AddStep.Label": "Añadir paso",
   "Draft.Field.Title": "Título",
   "Draft.Gone": "Borrador no encontrado",
-  "Draft.Gone.Text": "Los borradores se guardan tres días. Vuelve a leer la receta.",
+  "Draft.Gone.Text": "Se descartó o tiene más de tres días. Vuelve a leer la receta.",
   "Draft.SavedAlready": "Ya está guardada",
   "Draft.SavedAlready.Text": "Lo que has cambiado aquí no está en la receta. Puedes añadirlo allí.",
   "Draft.SavedAlready.Open": "Ir a la receta",

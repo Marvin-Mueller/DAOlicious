@@ -204,6 +204,21 @@ public sealed class ToldRecipeTests : IDisposable
     }
 
     [Fact]
+    public void ADraftDiscardedMeanwhile_TakesNoVoice_AndIsNoError()
+    {
+        var draft = _drafts.CreateBlank();
+        _drafts.MarkTold(draft, 7);
+        _drafts.Delete(draft);
+
+        _drafts.KeepVoice(draft, new ToldBy("Oma", Day), Audio());
+        _drafts.KeepVoice(draft, new ToldBy("Oma", Day, Keep: false), null);
+        HandOver(draft);
+
+        Assert.Empty(Voices);
+        Assert.False(Directory.Exists(_drafts.FolderOf(draft)));
+    }
+
+    [Fact]
     public void Check_SaysBeforehand_WhatSavingWouldRefuse()
     {
         Assert.Equal(RecipePhotoStore.SaveResult.Saved, _voices.Check(Audio(), FamilyVoiceTests.Mp4.Length));
