@@ -10,10 +10,12 @@
 @inject MealPlanStore Plan
 @inject AudienceResolver Audiences
 @inject NewFinds Finds
+@inject HouseholdTaste Taste
 @inject ILoggerFactory Logs
 
 @* One idea a day on the start page: a find of the night, this week's dish of the culinary journey
-   or a recipe that suits everyone, in turn. A source without one leaves its day to the next. *@
+   or a recipe that suits everyone, in turn. A source without one leaves its day to the next.
+   Among recipes that suit equally well the learned taste decides (docs/plans/learned-taste.md). *@
 @if (_find is not null || _recipe is not null)
 {
     <section class="section today-idea" aria-labelledby="today-idea-title" data-tour="today-idea">
@@ -41,6 +43,9 @@
     /// <summary>Days a planned dish is no idea: it was just eaten or is already coming.</summary>
     private const int PlannedDays = 7;
 
+    /// <summary>Kinds of ideas that take turns, one a day: find, journey, recipe.</summary>
+    private const int Kinds = 3;
+
     [CascadingParameter] private HttpContext? HttpContext { get; set; }
 
     private NewFind? _find;
@@ -59,9 +64,9 @@
             .Select(m => m.RecipeId)
             .ToHashSet(StringComparer.Ordinal);
         Func<bool>[] sources = [FromFinds, FromJourney, FromRecipes];
-        for (var i = 0; i < sources.Length; i++)
+        for (var i = 0; i < Kinds; i++)
         {
-            if (sources[(today.DayNumber + i) % sources.Length]())
+            if (sources[(today.DayNumber + i) % Kinds]())
             {
                 return;
             }
@@ -103,6 +108,8 @@
                     .Where(Suits)
                     .GroupBy(r => r.Verdict)
                     .MinBy(g => g.Key == Verdict.Green ? 0 : 1)?
+                    .GroupBy(Wish())
+                    .MinBy(g => g.Key)?
                     .OrderBy(r => r.Id, StringComparer.Ordinal)
                     .ToList() ?? [];
                 _recipe = fitting.Count == 0 ? null : fitting[today.DayNumber % fitting.Count];
@@ -114,6 +121,13 @@
             }
 
             return _recipe is not null;
+        }
+
+        Func<RecipeListItem, TasteStep> Wish()
+        {
+            var taste = Taste.For(_audience);
+            var extras = Extras.GetAll();
+            return recipe => IdeaTaste.Wish(taste, TasteDish.Of(recipe, extras.GetValueOrDefault(recipe.Id)), today, Kinds);
         }
     }
 }
