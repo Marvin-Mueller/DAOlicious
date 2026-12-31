@@ -185,13 +185,15 @@ internal static class AccessEndpoints
             if (id == NewPerson)
             {
                 var mine = people.Save(null, me.Name, DAOlicious.Domain.IntoleranceSettings.Unrestricted).Id;
-                store.SetPerson(me.Id, mine);
+                _ = store.SetPerson(me.Id, mine);
                 return Results.LocalRedirect(AccountEndpoints.WelcomePath(mine));
             }
 
             var person = people.GetAll().Any(p => p.Id == id) ? id : null;
-            store.SetPerson(me.Id, person);
-            return Results.LocalRedirect(AccountEndpoints.WithQuery(AccountEndpoints.MinePath(person), "person=1"));
+            // Only a free person, as offered on the page; one taken meanwhile leads back without the notice.
+            return Results.LocalRedirect(store.SetPerson(me.Id, person)
+                ? AccountEndpoints.WithQuery(AccountEndpoints.MinePath(person), "person=1")
+                : AccountEndpoints.MinePath(me.ProfileId));
         });
 
         // Personal token for the browser extension, shown once on the settings page.

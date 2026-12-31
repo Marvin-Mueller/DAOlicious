@@ -49,6 +49,9 @@ public static partial class StepLeaveOut
     private static readonly HashSet<string> Verbs = new(
         ["salzen", "salze", "pfeffern", "zuckern", "buttern", "fetten", "mehlen", "würzen"], StringComparer.OrdinalIgnoreCase);
 
+    /// <summary>What separates two instructions within a sentence.</summary>
+    private static readonly char[] ClauseEnds = [',', ';', ':', '&', '/', '(', ')'];
+
     /// <summary>Prepositions that go along when the whole enumeration after them goes.</summary>
     private static readonly HashSet<string> Prepositions = new(
     [
@@ -140,10 +143,34 @@ public static partial class StepLeaveOut
 
     /// <summary>
     /// True when the sentence needs its salt without the left-out food too: "Salz zugeben, Pfeffer
-    /// darübermahlen." In "Die Auberginen mit Salz bestreuen." the salt only serves that food.
+    /// darübermahlen.", "Kräftig salzen, pfeffern." In "Die Auberginen mit Salz bestreuen." and "Die
+    /// Auberginen salzen." the salt only serves that food.
     /// </summary>
-    private static bool AsksForSalt(string sentence, IReadOnlyList<string> leftOut, IReadOnlyList<string> salt) =>
-        Foods(sentence, salt).Any(s => !ServesLeftOut(sentence, s.Start, leftOut));
+    private static bool AsksForSalt(string sentence, IReadOnlyList<string> leftOut, IReadOnlyList<string> salt)
+    {
+        if (Foods(sentence, salt).Any(s => !ServesLeftOut(sentence, s.Start, leftOut)))
+        {
+            return true;
+        }
+
+        // The household leaves out salt itself: then no form of it is asked for.
+        if (!salt.Contains(Salt[0]))
+        {
+            return false;
+        }
+
+        var gone = Mentions(sentence, leftOut);
+        return SaltCompound().Matches(sentence).Any(m => !gone.Any(g => g.Start == m.Index) && !ServesLeftOut(sentence, m.Index, leftOut))
+            || SaltVerb().Matches(sentence).Any(m => !SaltsLeftOut(sentence, m.Index, leftOut));
+    }
+
+    /// <summary>True when the clause of the verb at <paramref name="verb"/> names a left-out food, the one to salt.</summary>
+    private static bool SaltsLeftOut(string sentence, int verb, IReadOnlyList<string> leftOut)
+    {
+        var start = sentence.LastIndexOfAny(ClauseEnds, verb) + 1;
+        var end = sentence.IndexOfAny(ClauseEnds, verb);
+        return Foods(sentence[start..(end < 0 ? sentence.Length : end)], leftOut).Count > 0;
+    }
 
     /// <summary>True when the salt at <paramref name="salt"/> follows a left-out food with a preposition in between, in the same clause.</summary>
     private static bool ServesLeftOut(string sentence, int salt, IReadOnlyList<string> leftOut)
@@ -218,6 +245,12 @@ public static partial class StepLeaveOut
         {
             // "X und B": "B".
             return (start, end + next.Length - start, "");
+        }
+
+        if (after.StartsWith(" (", StringComparison.Ordinal) || Joins.Any(j => after.StartsWith(j, StringComparison.Ordinal)))
+        {
+            // "Mit X (und Salz)", "con X y con sal": what follows hangs on the mention.
+            return null;
         }
 
         // The whole enumeration is gone: a preposition in front of it goes along.
@@ -317,6 +350,14 @@ public static partial class StepLeaveOut
 
     [GeneratedRegex(@"(?<=\p{L}{3}[.!?;])\s+(?=\p{Lu})")]
     private static partial Regex SentenceEnd();
+
+    /// <summary>"Meersalz", "Kräutersalz".</summary>
+    [GeneratedRegex(@"\b\p{L}+salz\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex SaltCompound();
+
+    /// <summary>"salzen", "salze", "nachsalzen".</summary>
+    [GeneratedRegex(@"\b\p{L}*salzen?\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex SaltVerb();
 
     [GeneratedRegex(@"\s{2,}")]
     private static partial Regex Spaces();
