@@ -68,11 +68,14 @@ public enum ImportJobKind
     /// <summary>Rate an ingredient list a host typed, without storing a recipe (docs/features/host-guide.md).</summary>
     HostList = 17,
 
+    /// <summary>Lay out the household's cookbook for a book printer (ADR 0100): <c>daolicious_ingest.book_pdf</c>.</summary>
+    CookbookPdf = 18,
+
     /// <summary>Read a photographed shopping list into lines to check (Claude, ADR 0095).</summary>
-    ExtractList = 18,
+    ExtractList = 19,
 
     /// <summary>Name the foods in the photos of a walk along fridge and cupboards (Claude, ADR 0098).</summary>
-    TakeStock = 19,
+    TakeStock = 20,
 }
 
 /// <summary>Lifecycle state of an import job.</summary>
@@ -160,6 +163,7 @@ public sealed record ImportJob(
         ImportJobKind.Recognise => new TextRef("Recognise.Working"),
         ImportJobKind.ExtractList => new TextRef("Recognise.Reading"),
         ImportJobKind.TakeStock => new TextRef("Stock.Working"),
+        ImportJobKind.CookbookPdf => new TextRef("Cookbook.Order.Working"),
         ImportJobKind.Recipe or ImportJobKind.Product or ImportJobKind.Discover or ImportJobKind.HostList => null,
         _ => null,
     };

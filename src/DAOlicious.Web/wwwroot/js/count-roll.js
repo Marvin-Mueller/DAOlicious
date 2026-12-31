@@ -7,13 +7,11 @@
 // answers it: never on load, on a link, or when someone else changed the list.
 (() => {
     if (!window.Blazor || !window.CSS?.highlights || !window.Highlight) return;
-    const answerMs = 10000; // as long as js/instant.js waits for an answer
     const still = matchMedia('(prefers-reduced-motion: reduce), (forced-colors: active)');
     const covered = new Highlight();
     CSS.highlights.set('count-roll', covered);
     const rolls = new Map(); // element → its running roll { from, to, start, range }
     let before = new Map(); // what each count said before the tap
-    let tapped = -Infinity;
 
     const counts = () => [...document.querySelectorAll('[data-count-roll]')].filter(el => el.firstChild instanceof Text);
     const numbers = text => [...text.matchAll(/\d+(?:[.,]\d+)?/g)];
@@ -57,7 +55,7 @@
     };
 
     const rollChanged = () => {
-        if (performance.now() - tapped > answerMs) return;
+        if (!post.answering()) return;
         for (const el of counts()) {
             const was = before.get(el.dataset.countRoll);
             const text = el.firstChild.data;
@@ -67,16 +65,10 @@
         }
     };
 
-    // Window, capture phase, loaded before js/instant.js: the counts still say the old value here.
-    window.addEventListener('submit', e => {
-        if (!(e.target instanceof HTMLFormElement) || e.target.method !== 'post') return;
+    const post = window.daoAfterPost(() => {
         before = new Map(counts().map(el => [el.dataset.countRoll, el.firstChild.data]));
-        tapped = performance.now();
         requestAnimationFrame(rollChanged);
-    }, true);
-    const forget = () => { tapped = -Infinity; };
-    document.addEventListener('click', e => { if (e.target instanceof Element && e.target.closest('a[href]')) forget(); }, true);
-    window.addEventListener('popstate', forget);
+    });
 
     // After every other listener: js/instant.js puts back the state of taps still on their way.
     window.Blazor.addEventListener('enhancedload', () => queueMicrotask(() => {

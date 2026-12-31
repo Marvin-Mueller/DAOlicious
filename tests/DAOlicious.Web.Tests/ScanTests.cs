@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Http.Headers;
 using System.Text.RegularExpressions;
+using DAOlicious.Data;
 using DAOlicious.Domain;
 using DAOlicious.Web.Household;
 using DAOlicious.Web.Import;
@@ -240,6 +241,36 @@ public sealed partial class ScanTests : IDisposable
         var asRecipe = await _client.PostFormAsync(ScanEndpoints.Path, ScanEndpoints.Path, [new("text", pasted), new("as", "Recipe")]);
         Assert.StartsWith("/import/status/", asRecipe.Headers.Location?.OriginalString, StringComparison.Ordinal);
     }
+
+    [Fact]
+    public async Task CheckedList_StaysUntilItIsAdded_AndIsAddedOnce()
+    {
+        var id = await Drafts.CreateListAsync("Milch\nEier", ["Milch", "Eier"], CancellationToken.None);
+
+        _ = Assert.Throws<IOException>(() => Drafts.TakeList(id, () => throw new IOException("disk full")));
+        Assert.True(Drafts.IsList(id));
+
+        var added = 0;
+        _ = Parallel.For(0, 4, _ => Drafts.TakeList(id, () => added++));
+        Assert.Equal(1, added);
+        Assert.False(Drafts.IsList(id));
+    }
+
+    [Theory]
+    [InlineData("250 g Butter", "Butter")]
+    [InlineData("Butter 250 g", "Butter")]
+    [InlineData("Butter, 250g", "Butter")]
+    [InlineData("Butter (250 g)", "Butter")]
+    [InlineData("Butter 2 Stk.", "Butter")]
+    [InlineData("Butter 2 Pckg.", "Butter")]
+    [InlineData("Butter 2 x 250 g", "Butter")]
+    [InlineData("Saure Sahne 2 Becher", "Saure Sahne")]
+    [InlineData("Mehl 550", "Mehl 550")]
+    [InlineData("Omega 3 Kapseln", "Omega 3 Kapseln")]
+    [InlineData("Rahm 35 %", "Rahm 35 %")]
+    [InlineData("2 Stk.", "2 Stk.")]
+    public void SameThingToBuy_WhateverItsAmount(string item, string food) =>
+        Assert.Equal(ShoppingList.KeyOf(food), ListText.FoodKey(item));
 
     [Theory]
     [InlineData("Einkaufstaschen", true)]

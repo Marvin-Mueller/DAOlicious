@@ -27,11 +27,7 @@ public static class ShoppingScanEndpoints
         _ = app.MapPost(PagePath + "/{id}", (string id, IFormCollection form, HttpContext ctx, DraftStore drafts, ShoppingListStore list, OwnEntryDepartment departments) =>
         {
             var names = ListText.Names(form[TakeField].Select(static row => int.TryParse(row, CultureInfo.InvariantCulture, out var number) ? number : -1).Select(row => form[NameField(row)].ToString()));
-            if (drafts.TakeList(id))
-            {
-                list.AddOwn([.. names.Select(n => (n, departments.For(chosen: null, n)))], Accounts.SignedIn.Account(ctx)?.Name);
-            }
-
+            drafts.TakeList(id, () => list.AddOwn([.. names.Select(n => (n, departments.For(chosen: null, n)))], Accounts.SignedIn.Account(ctx)?.Name));
             return Results.LocalRedirect(ShoppingEndpoints.PagePath);
         });
         return app;

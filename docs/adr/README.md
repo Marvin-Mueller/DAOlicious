@@ -109,11 +109,12 @@ Briefly, with a reason.
 - [0090 What a food overview may show of the histamine list](0090-what-a-food-overview-may-show.md)
 - [0091 Family recipes: recordings are household files, speech stays on the device](0091-family-voices.md)
 - [0092 A page without sign-in may show health data, for a host and for one day](0092-host-page-shows-health-data-by-link.md)
-- [0093 QR codes on paper come from a library (QRCoder)](0093-qr-codes-from-a-library.md)
+- [0093 QR codes come from a library (QRCoder)](0093-qr-codes-from-a-library.md)
 - [0094 New recipes are found at night, from portals that do not forbid it](0094-discover-recipes-at-night.md)
 - [0095 One scan that works out what it sees](0095-one-scan-for-everything.md)
 - [0096 The parser reads the food names of the knowledge base](0096-parser-reads-knowledge-names.md)
 - [0098 The camera stays open and works out what belongs together](0098-the-camera-stays-open.md)
+- [0100 The server lays out the book for a printer (WeasyPrint)](0100-the-server-lays-out-the-book.md)
 
 ## Numbers moved out (2026-12-08)
 
