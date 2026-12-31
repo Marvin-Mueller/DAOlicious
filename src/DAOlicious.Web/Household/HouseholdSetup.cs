@@ -88,6 +88,10 @@ public static class HouseholdSetup
     public static IReadOnlyList<Accounts.Account> CurrentAccounts(this IServiceProvider services) =>
         services.GetRequiredService<Accounts.AccountStore>().OfHousehold(services.CurrentHousehold().Id);
 
+    /// <summary>People of the request's household whose diary is kept for them (<see cref="Accounts.AccountStore.KeptPeople"/>).</summary>
+    public static IReadOnlySet<string> CurrentKeptPeople(this IServiceProvider services) =>
+        services.GetRequiredService<Accounts.AccountStore>().KeptPeople(services.CurrentHousehold().Id);
+
     /// <summary>The request's recipe DB: the household's own, else the shared one.</summary>
     public static HouseholdRecipes CurrentRecipes(this IServiceProvider services) =>
         services.CurrentHousehold() is var household && household.Recipes is { } own

@@ -60,7 +60,11 @@ public sealed class NoIngredientCatalog : IIngredientCatalog
 /// <param name="Department">Store department most of its recipe lines carry, or null when none does.</param>
 /// <param name="Spelling">The canonical name as a recipe line writes it ("Junger Gouda"), or null when no line does.</param>
 public sealed record IngredientInfo(
-    string CanonicalName, string DisplayName, FlaggedIngredientDto? Flag, int RecipeCount, bool LegacyOnly = false, string? Department = null, string? Spelling = null);
+    string CanonicalName, string DisplayName, FlaggedIngredientDto? Flag, int RecipeCount, bool LegacyOnly = false, string? Department = null, string? Spelling = null)
+{
+    /// <summary>Drawn icon most of its recipe lines carry (docs/features/ingredient-icons.md), or null when none does.</summary>
+    public string? Icon { get; init; }
+}
 
 /// <summary>What one person should know about an ingredient.</summary>
 /// <param name="Verdict">
@@ -122,6 +126,7 @@ public static class IngredientCatalog
         var current = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         var flags = new Dictionary<string, List<(FlaggedIngredientDto Flag, bool Legacy)>>(StringComparer.OrdinalIgnoreCase);
         var departments = new List<(string Name, string Department)>();
+        var icons = new List<(string Name, string Icon)>();
         var spellings = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         foreach (var (recipeFlags, ingredients, legacy) in recipes)
         {
@@ -160,6 +165,11 @@ public static class IngredientCatalog
                         _ = spellings.TryAdd(key, spelling);
                     }
 
+                    if (line.Icon is { Length: > 0 } icon)
+                    {
+                        icons.Add((key, icon));
+                    }
+
                     if (ShoppingDepartments.Normalize(line.Department) is not ShoppingDepartments.Other and var department)
                     {
                         departments.Add((key, department));
@@ -183,12 +193,21 @@ public static class IngredientCatalog
                 g => g.Key,
                 g => g.CountBy(d => d.Department).OrderByDescending(d => d.Value).ThenBy(d => ShoppingDepartments.Rank(d.Key)).First().Key,
                 StringComparer.OrdinalIgnoreCase);
+        var drawn = icons
+            .GroupBy(i => i.Name, StringComparer.OrdinalIgnoreCase)
+            .ToDictionary(
+                g => g.Key,
+                g => g.CountBy(i => i.Icon).OrderByDescending(i => i.Value).ThenBy(i => i.Key, StringComparer.Ordinal).First().Key,
+                StringComparer.OrdinalIgnoreCase);
         return [.. counts
             .Select(c =>
             {
                 var flag = flags.TryGetValue(c.Key, out var f) ? OneFlag(f) : null;
                 return new IngredientInfo(
-                    c.Key, DisplayOf(c.Key, flag), flag, c.Value, !current.Contains(c.Key), usual.GetValueOrDefault(c.Key), spellings.GetValueOrDefault(c.Key));
+                    c.Key, DisplayOf(c.Key, flag), flag, c.Value, !current.Contains(c.Key), usual.GetValueOrDefault(c.Key), spellings.GetValueOrDefault(c.Key))
+                {
+                    Icon = drawn.GetValueOrDefault(c.Key),
+                };
             })
             .OrderBy(i => i.CanonicalName, StringComparer.Ordinal)];
     }
@@ -307,16 +326,21 @@ public static class IngredientCatalog
         && (!settings.Tolerates(info.CanonicalName, grams) || (settings.EffectiveAvoid & ~TraitDoseRule.Dosable) != FoodTraits.None);
 
     /// <summary>Whether the name is a food to show in a list, not a collective entry or a whole recipe line.</summary>
-    internal static bool IsFoodName(IngredientInfo info) =>
-        info.CanonicalName.Length is >= 2 and <= MaxNameLength && !IsCollective(info);
+    public static bool IsFoodName(IngredientInfo info)
+    {
+        ArgumentNullException.ThrowIfNull(info);
+        return info.CanonicalName.Length is >= 2 and <= MaxNameLength && !IsCollective(info);
+    }
 
     /// <summary>
     /// The name to list a food under in this language: in German as the recipes write it, never the
     /// wording of a rating list's entry (ADR 0090). Flags carry the translated name of the entry, so
     /// it only stands for the food when the entry is that food ("Tomaten" for "tomate").
     /// </summary>
-    internal static string FoodName(IngredientInfo info, ContentLanguage language)
+    public static string FoodName(IngredientInfo info, ContentLanguage language)
     {
+        ArgumentNullException.ThrowIfNull(info);
+        ArgumentNullException.ThrowIfNull(language);
         var own = info.Spelling ?? (char.ToUpperInvariant(info.CanonicalName[0]) + info.CanonicalName[1..]);
         if (language.IsOriginal || info.Flag is null || !IsSameWord(Fold(WithoutNote(info.Flag.DisplayName)), Fold(info.CanonicalName)))
         {

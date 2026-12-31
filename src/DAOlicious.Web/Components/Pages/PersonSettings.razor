@@ -5,6 +5,8 @@
 @inject IRecipeQuery Recipes
 @inject GroupStore Groups
 @inject DAOlicious.Web.Recipes.RecipeExtrasStore Extras
+@inject DAOlicious.Web.Recipes.HouseholdTaste Taste
+@inject IIngredientCatalog Catalog
 
 @* One person on a page of their own (opened from the settings overview); "new" adds one.
    Everything about the person in one place: what they eat, whether they belong to the
@@ -180,6 +182,9 @@ else
 
     private IReadOnlyList<CommonCause> _causes = [];
 
+    /// <summary>What the app worked out about their taste; not part of the form's key, it is no saved value.</summary>
+    private IReadOnlyList<DAOlicious.Web.Recipes.TasteBubble> _learned = [];
+
     private bool Welcome => WelcomeParam == "1";
     private bool Linked => LinkedParam == "1";
     private bool IsMe => _person is not null && _person.Id == DAOlicious.Web.Accounts.SignedIn.PersonId(HttpContext);
@@ -219,6 +224,9 @@ else
         _inHousehold = _draft?.InHousehold ?? _inHousehold;
         _formKey = FormKey();
         _causes = _person is null ? [] : DAOlicious.Web.Recipes.TriedCommonCauses.For(_person, Extras.GetAll(), id => Recipes.GetById(id));
+        _learned = _person is not null && Taste.Foods(_shown) is { Count: > 0 } foods
+            ? DAOlicious.Web.Recipes.TasteBubble.Of(foods, _shown.Dislikes ?? [], Catalog.Ingredients(Extras.DeletedIds()), T.Language.Content)
+            : [];
     }
 
     /// <summary>
@@ -313,7 +321,8 @@ else
             </TraitFields>
         </SettingsSheet>
         <SettingsSheet Id="person-taste" Open="@(OpenSheet == "person-taste")" Title="@T["People.Taste"]">
-            <ChipInput Field="dislikes" Label="@T["People.Dislikes"]" Placeholder="@T["People.Dislikes.Placeholder"]"
+            <LearnedTasteField Foods="_learned" />
+            <ChipInput Field="dislikes" Small Label="@T["People.Dislikes"]" Placeholder="@T["People.Dislikes.Placeholder"]"
                        Hint="@T["People.Dislikes.Hint"]" Values="dislikes" SuggestionsId="@SuggestionsId" />
             @* Taste, like the dislikes (docs/plans/kids.md point 4): hot lines get a quiet note, never a colour. *@
             <input type="hidden" name="mildShown" value="true" />

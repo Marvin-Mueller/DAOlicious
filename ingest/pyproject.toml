@@ -8,9 +8,6 @@ version = "0.1.0"
 description = "DAOlicious ingest pipeline: Chefkoch scraping, ingredient parsing, structural role heuristics"
 requires-python = ">=3.12"
 dependencies = [
-    # Claude API for borderline structural roles (llm_role.py); only used when
-    # ANTHROPIC_API_KEY is set.
-    "anthropic>=2.17,<3",
     # recipe-scrapers 14.x is the last series tested against Python 3.14;
     # pin to avoid breaking changes from a future major bump.
     "recipe-scrapers>=14.0,<16",

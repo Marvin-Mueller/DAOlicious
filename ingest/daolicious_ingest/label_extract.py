@@ -96,7 +96,7 @@ def to_label(answer: dict[str, Any]) -> dict[str, Any]:
 def extract_label(
     draft_dir: Path,
     *,
-    client: Any = None,  # noqa: ANN401 -- anthropic client or test double
+    client: Any = None,  # noqa: ANN401 -- Claude client or test double
     model: str = DEFAULT_MODEL,
 ) -> dict[str, Any]:
     """Read the label photo in ``draft_dir/input`` and write ``label.json``."""

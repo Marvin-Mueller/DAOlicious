@@ -9,11 +9,13 @@
 @inject SavedMenuStore Menus
 @inject MenuDesignStore Designs
 @inject DAOlicious.Web.Import.DraftReading Reading
+@inject DAOlicious.Web.Import.DraftStore Drafts
 @inject DAOlicious.Web.Import.IImportJobScheduler Jobs
 @inject AudienceResolver Audiences
 @inject FeatureAreaStore Areas
 @inject IRecipeQuery RecipeQuery
 @inject ILoggerFactory Logs
+@inject NavigationManager Nav
 
 <PageTitle>@T["Page.Title", _title]</PageTitle>
 <HeadContent><link rel="stylesheet" href="@Assets["css/pages/menu-booklet.css"]" /><link rel="stylesheet" href="@Assets["css/pages/menu-designs.css"]" /></HeadContent>
@@ -28,11 +30,42 @@
 
 <SavedMenuNotices Menus="_menus" />
 
+@if (_booklet.Days.Count > 0)
+{
+    <div class="menu-sheets menu-sheets--first @_design.Css">
+        <a class="menu-sheets__adjust" href="@($"{Nav.Uri.Split('#')[0]}#{AdjustId}")" aria-label="@T["Booklet.Adjust"]"></a>
+        <MenuCover Booklet="_booklet" Title="@_title" Dates="@MenuText.Dates(_range, T)" Occasion="_range.Occasion" Numbers="_recipes" Tolerance="_tolerance" Art="@_design.Art" />
+    </div>
+}
+@if (_booklet.Days.Count > 0 && (_canDescribe || _designing || _designFailed || _made is not null))
+{
+    <MenuOwnDesign Action="@MenuDesignEndpoints.CreatePath" State="SentenceState" Examples="Examples" CanSend="_canDescribe" Working="_designing" Failed="_designFailed" Replaces="@(_own.Count >= MenuDesignStore.MaxDesigns ? _own[^1].Name : null)">
+        @if (_made is not null)
+        {
+            <a class="btn btn--quiet" href="@Href(_range, TitleRaw, ShowRaw, BeforeRaw, ToleranceRaw)">@T["Home.Deleted.Undo"]</a>
+        }
+    </MenuOwnDesign>
+}
+
+@if (_design.Name is not null)
+{
+    <form id="@DeleteFormId" method="post" data-enhance action="@MenuDesignEndpoints.DeletePath">@State</form>
+}
 <form method="get" action="@PagePath" data-enhance data-autosubmit class="menu-options@(_range.Occasion is null ? "" : " menu-options--card")" data-tour="menu-options">
     @if (_range.Occasion is { } occasion)
     {
         <input type="hidden" name="occasion" value="@occasion.Id" />
     }
+    @if (_booklet.Days.Count > 0)
+    {
+        <MenuDesignPicker Name="@DesignParam" Chosen="_design" Suggested="_suggested" Own="_own">
+            <Preview Context="design">
+                <MenuCover Preview="true" Booklet="_booklet" Title="@_title" Dates="@MenuText.Dates(_range, T)" Occasion="_range.Occasion" Numbers="_recipes" Tolerance="_tolerance" Art="@design.Art" />
+            </Preview>
+        </MenuDesignPicker>
+    }
+    <SectionFold Id="@AdjustId" HeadingId="menu-adjust-title" Title="@T["Booklet.Adjust"]" Value="@MenuText.Dates(_range, T)" KeepOpen="adjust" Open="_booklet.Days.Count == 0" Class="menu-options__more">
+    <div class="menu-options__fields">
     <div class="field menu-options__name">
         <label for="menu-name" class="field__label">@T["Draft.Field.Title"]</label>
         <input id="menu-name" name="title" class="input" maxlength="@Occasion.MaxName" autocomplete="off" value="@_typed" placeholder="@_named" />
@@ -50,13 +83,10 @@
             <input id="menu-to" name="to" type="date" class="input" required value="@MealPlanEndpoints.Iso(_range.To)" />
         </div>
     }
-    @if (_booklet.Days.Count > 0)
-    {
-        <MenuDesignPicker Name="@DesignParam" Chosen="_design" Suggested="_suggested" Own="_own" OwnSheet="@(Reading.Enabled ? MenuOwnDesign.SheetId : null)" />
-    }
     @if (_designing)
     {
         <input type="hidden" name="@MenuDesignEndpoints.JobParam" value="@JobRaw" />
+        <input type="hidden" name="@MenuDesignEndpoints.BeforeParam" value="@BeforeRaw" />
     }
     @* Always sent, so "both off" is not read as "no choice yet". *@
     <input type="hidden" name="show" value="menu" />
@@ -76,6 +106,15 @@
         <span class="toggle__text">@T["Booklet.Tolerance"]</span>
         <input type="checkbox" role="switch" class="switch" name="@ToleranceParam" value="yes" checked="@_tolerance" />
     </label>
+    @if (_design.Name is { } name)
+    {
+        <details class="confirm menu-options__name">
+            <summary class="btn btn--quiet btn--danger"><Icon Name="trash" />@T["Booklet.Design.Own.Delete", name]</summary>
+            <button type="submit" form="@DeleteFormId" class="btn btn--secondary btn--danger">@T["Booklet.Design.Own.Delete.Confirm"]</button>
+        </details>
+    }
+    </div>
+    </SectionFold>
     <noscript><button type="submit" class="btn btn--secondary">@T["Common.Done"]</button></noscript>
 </form>
 
@@ -97,7 +136,6 @@ else if (_booklet.Days.Count == 0)
 }
 else
 {
-    <MenuOwnDesign State="State" Chosen="_design" Working="_designing" Failed="_designFailed" Replaces="@(_own.Count >= MenuDesignStore.MaxDesigns ? _own[^1].Name : null)" />
     <div class="menu-booklet__actions">
         <button type="button" class="btn btn--primary menu-booklet__print" data-print hidden><Icon Name="printer" />@T["Recipe.Print"]</button>
         <button type="button" class="btn btn--secondary" popovertarget="menu-save">@T["Common.Save"]</button>
@@ -128,7 +166,6 @@ else
     }
     var dates = MenuText.Dates(_range, T);
     <div class="menu-sheets @_design.Css">
-        <MenuCover Booklet="_booklet" Title="@_title" Dates="@dates" Occasion="_range.Occasion" Numbers="_recipes" Tolerance="_tolerance" Art="@_design.Art" />
         @if (_recipes)
         {
             @foreach (var (first, recipe) in _booklet.Recipes)
@@ -147,6 +184,16 @@ else
 @code {
     /// <summary>Address of the page.</summary>
     public const string PagePath = "/week/menu";
+
+    /// <summary>What to say: at first an idea, then a change.</summary>
+    private IReadOnlyList<string> Examples => _design.Name is null
+        ? [T["Booklet.Example.Birthday"], T["Booklet.Example.Garden"], T["Booklet.Example.Two"]]
+        : [T["Booklet.Example.Calmer"], T["Booklet.Example.Festive"]];
+
+    /// <summary>Id of what can be changed by hand; a tap on the first sheet leads there.</summary>
+    private const string AdjustId = "menu-adjust";
+
+    private const string DeleteFormId = "menu-design-delete";
 
     /// <summary>The first day the form showed when it was sent.</summary>
     private const string ShownFromParam = "was";
@@ -174,6 +221,9 @@ else
 
     [SupplyParameterFromQuery(Name = MenuDesignEndpoints.JobParam)] private string? JobRaw { get; set; }
 
+    /// <summary>The look before the last sentence; empty when it followed the name.</summary>
+    [SupplyParameterFromQuery(Name = MenuDesignEndpoints.BeforeParam)] private string? BeforeRaw { get; set; }
+
     private bool _tolerance;
     private bool _toleranceDefault;
     private MenuDesign _design = MenuDesign.Plain;
@@ -181,6 +231,9 @@ else
     private IReadOnlyList<MenuDesign> _own = [];
     // Picked by hand or made from the description; null while the look follows the name.
     private string? _designKey;
+    // The design of the sentence just sent, once it is there.
+    private MenuDesign? _made;
+    private bool _canDescribe;
     private bool _designing;
     private bool _designFailed;
     private IReadOnlyList<SavedMenu> _menus = [];
@@ -205,7 +258,7 @@ else
     public static string WeekHref(DateOnly weekStart) => $"{PagePath}?from={MealPlanEndpoints.Iso(weekStart)}";
 
     /// <summary>The menu of a range under a typed name, with the parts the look and the verdict switch chosen for it, if any.</summary>
-    public static string Href(MenuRange range, string? title, IEnumerable<string?>? show = null, string? design = null, IEnumerable<string?>? tolerance = null, string? designing = null)
+    public static string Href(MenuRange range, string? title, IEnumerable<string?>? show = null, string? design = null, IEnumerable<string?>? tolerance = null, string? designing = null, string? before = null)
     {
         ArgumentNullException.ThrowIfNull(range);
         var what = range.Occasion is { } o
@@ -215,12 +268,20 @@ else
             .Concat((tolerance ?? []).OfType<string>().Select(s => $"&{ToleranceParam}={Uri.EscapeDataString(s)}")));
         return (string.IsNullOrWhiteSpace(title) ? what : $"{what}&title={Uri.EscapeDataString(title)}") + parts
             + (MenuDesign.IsKey(design) ? $"&{DesignParam}={design}" : "")
-            + (Guid.TryParse(designing, out var job) ? $"&{MenuDesignEndpoints.JobParam}={job}" : "");
+            + (Guid.TryParse(designing, out var job) ? $"&{MenuDesignEndpoints.JobParam}={job}" + (MenuDesign.IsKey(before) ? $"&{MenuDesignEndpoints.BeforeParam}={before}" : "") : "");
     }
 
     private RenderFragment State => __builder =>
     {
-        <MenuState Range="_range" Typed="@_typed" Design="@_designKey" Designing="@(_designing ? JobRaw : null)" Tolerance="ToleranceRaw" Parts="_parts" />
+        <MenuState Range="_range" Typed="@_typed" Design="@_designKey" Designing="@(_designing ? JobRaw : null)" Before="@BeforeRaw" Tolerance="ToleranceRaw" Parts="_parts" />
+    };
+
+    // A change starts from what is shown, also where the name and the look follow the days or the occasion.
+    private RenderFragment SentenceState => __builder =>
+    {
+        @State
+        <input type="hidden" name="@MenuDesignEndpoints.ShownTitleField" value="@_title" />
+        <input type="hidden" name="@MenuDesignEndpoints.ShownDesignField" value="@_design.Key" />
     };
 
     private List<string> Unfit => [.. _booklet.Days.SelectMany(d => d.Dishes).Where(d => d.Unfit).Select(d => d.Title).Distinct()];
@@ -245,7 +306,10 @@ else
         _booklet = Builder.Build(_range, recipes, T.Language.Content);
         _failed = recipes.Failed;
 
-        _typed = (TitleRaw ?? "").Trim();
+        _canDescribe = Reading.Enabled && Drafts.CanDesign();
+        ReadDesign();
+        // The name out of the sentence stands in the field like a typed one, so it can be changed there.
+        _typed = (_made?.Title ?? TitleRaw ?? "").Trim();
         if (_typed.Length > Occasion.MaxName)
         {
             _typed = _typed[..Occasion.MaxName].TrimEnd();
@@ -253,7 +317,7 @@ else
         _named = one?.Name ?? _booklet.Days.SelectMany(d => d.Dishes).Select(d => d.Occasion).OfType<string>().FirstOrDefault() ?? T["Booklet.Name.Default"];
         _title = _typed.Length > 0 ? _typed : _named;
         _suggested = MenuDesign.Suggest(_title, _booklet.Days.FirstOrDefault(d => d.Dishes.Any(x => x.Occasion is not null))?.Day);
-        ReadDesign();
+        _design = MenuDesign.Find(_designKey, _own) ?? _suggested;
     }
 
     private void ReadDesign()
@@ -263,10 +327,11 @@ else
         _own = Designs.GetAll();
         var made = job?.DraftId is { } draft ? MenuDesign.Find(MenuDesignStore.IdOf(draft), _own) : null;
         var chosen = made ?? MenuDesign.Find(DesignRaw, _own);
-        _designKey = chosen?.Key;
-        _design = chosen ?? _suggested;
+        // After a restart the job is forgotten, but the address still names the design it made.
+        _made = made ?? (JobRaw is not null && job is null && chosen?.Name is not null && chosen.Key != BeforeRaw ? chosen : null);
         _designing = made is null && job is { IsFinished: false };
-        // Finished without a design, or forgotten by a restart.
-        _designFailed = JobRaw is not null && !_designing && (job is null ? chosen is null : made is null);
+        _designFailed = JobRaw is not null && !_designing && _made is null;
+        // Until the design is there, and when it never comes, the look stays the one there was. Without a key the suggested look was picked meanwhile.
+        _designKey = (chosen ?? (JobRaw is not null && MenuDesign.IsKey(DesignRaw) ? MenuDesign.Find(BeforeRaw, _own) : null))?.Key;
     }
 }
