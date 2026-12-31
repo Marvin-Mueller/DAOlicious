@@ -310,11 +310,31 @@ def deploy_needs_human(runs: list[dict]) -> bool:
 
 
 def adoptable(pr: dict) -> bool:
-    """A manual thread's PR is left alone while its head is fresh (developer.md section 2)."""
+    """A manual thread's PR is left alone while its head or its verdict is fresh (developer.md
+    section 2): a verdict does not wake the thread, it looks for one after about 45 minutes."""
     if pr["head"]["ref"].startswith("auto/"):
         return True
+    if pr["draft"]:
+        return False
     head = api(f"repos/{REPO}/commits/{pr['head']['sha']}")
-    return not pr["draft"] and age_min(head["commit"]["committer"]["date"]) >= 30  # type: ignore[index, call-overload]
+    if age_min(head["commit"]["committer"]["date"]) < 30:  # type: ignore[index, call-overload]
+        return False
+    return not any(
+        c["body"].startswith("<!-- auto-review verdict=") and age_min(c["created_at"]) < 60
+        for c in recent_comments(pr["number"], 60)
+    )
+
+
+def waits_for_proof(issue: dict) -> bool:
+    """The fix is live and only time can prove it (developer.md section 1). Only the newest
+    marker counts, and it ends by itself, so a forgotten one hides nothing for good."""
+    if not issue["comments"]:
+        return False
+    path = f"repos/{DATA_REPO}/issues/{issue['number']}/comments?per_page=100"
+    markers = [
+        m[1] for c in api(path) if (m := re.match(r"<!-- auto-wait until=(\S+) -->", c["body"]))
+    ]
+    return bool(markers) and ts(markers[-1]) > NOW
 
 
 def handbacks(prs: list[dict], tries: int = 1) -> list[str]:
@@ -329,7 +349,7 @@ def handbacks(prs: list[dict], tries: int = 1) -> list[str]:
             work.append(line)
 
     for issue in api(f"repos/{DATA_REPO}/issues?labels=prod-error&state=open&per_page=20"):  # type: ignore[union-attr]
-        if "auto:needs-human" not in labels(issue):
+        if "auto:needs-human" not in labels(issue) and not waits_for_proof(issue):
             work.append(f"prod-error: {DATA_REPO}#{issue['number']}")
     runs = api(f"repos/{REPO}/actions/workflows/deploy.yml/runs?branch=master&per_page=30")
     last = runs["workflow_runs"][:1]  # type: ignore[index]
