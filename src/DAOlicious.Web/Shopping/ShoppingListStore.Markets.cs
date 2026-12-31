@@ -25,6 +25,15 @@ public sealed partial class ShoppingListStore
         }
     }
 
+    /// <summary>When the running trip got its first market; null without a trip, or when that is not known.</summary>
+    public DateTimeOffset? TripStartedAt()
+    {
+        lock (_gate)
+        {
+            return _trip.Load(t => t is not null)?.FirstOrDefault() is { MarketId.Length: > 0 } trip ? trip.StartedAt : null;
+        }
+    }
+
     /// <summary>
     /// "Auch hier": adds the market as the last stop of the trip; without a running trip it
     /// becomes the current one. A market already on the trip stays where it is.
@@ -254,7 +263,7 @@ public sealed partial class ShoppingListStore
 
         _trip.Save([stops.Count == 0
             ? new ShoppingTrip("", LastMarketId: current)
-            : new ShoppingTrip(stops[0], Next: stops.Count > 1 ? [.. stops.Skip(1)] : null)]);
+            : new ShoppingTrip(stops[0], Next: stops.Count > 1 ? [.. stops.Skip(1)] : null, StartedAt: current is null ? Clock.GetUtcNow() : TripStartedAt())]);
         Bump();
     }
 }

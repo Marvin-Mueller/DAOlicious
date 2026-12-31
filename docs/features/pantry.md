@@ -41,7 +41,8 @@ tabs, ADR 0025).
      households that already have something in the pantry. The shopping page shows the foods, a small
      house with the number and the undo for three hours, the history keeps it for 30 days as one entry
      per day. Once undone, the same lines are not moved again by themselves. The two times are a
-     choice, not measured. Lines ticked before the update carry no time and wait for the button.
+     choice, not measured. Bought abroad, they keep counting for the customs row while the trip runs
+     ([shopping-abroad.md](../plans/shopping-abroad.md)), because the border may still lie ahead. Lines ticked before the update carry no time and wait for the button.
      Looking whether the trip is over only reads the stored list (`ShoppingListStore.Stored`): what is
      running low joins when somebody opens the list ([restock.md](restock.md) point 7).
      The undo is only there while it can do something; afterwards the lines are back under "Erledigt",

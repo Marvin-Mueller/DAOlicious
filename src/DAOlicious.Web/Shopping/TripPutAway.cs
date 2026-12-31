@@ -17,6 +17,8 @@ public static class TripPutAway
     /// <summary>How long a receipt still finds the lines that went home.</summary>
     public static readonly TimeSpan ReceiptDays = TimeSpan.FromDays(3);
 
+    private static readonly TimeSpan AllowanceDay = TimeSpan.FromDays(1);
+
     /// <summary>Query key of the shopping page after the undo: the lines that came back are shown.</summary>
     public const string BackParam = "back";
 
@@ -70,6 +72,27 @@ public static class TripPutAway
         return [.. household.History.Recent(now)
             .Where(e => e.Source == HistorySource.PutAway && !e.IsUndone && now - e.At < ReceiptDays)
             .SelectMany(Lines)];
+    }
+
+    /// <summary>
+    /// What went home by itself although the trip still runs: it may not have crossed the border yet
+    /// (<see cref="Abroad.BorderCount"/>). Only the last day, because the allowances start anew each
+    /// day and nobody has to end a trip.
+    /// </summary>
+    public static IReadOnlyList<ShoppingEntry> OfRunningTrip(ShoppingListStore list, HistoryStore history, DateTimeOffset now)
+    {
+        ArgumentNullException.ThrowIfNull(list);
+        ArgumentNullException.ThrowIfNull(history);
+        if (list.TripMarketId() is null)
+        {
+            return [];
+        }
+
+        var started = list.TripStartedAt();
+        return [.. history.Recent(now)
+            .Where(e => IsTrip(e) && !e.IsUndone)
+            .SelectMany(Lines)
+            .Where(e => e.DoneAt is { } at && now - at < AllowanceDay && !(at < started))];
     }
 
     /// <summary>

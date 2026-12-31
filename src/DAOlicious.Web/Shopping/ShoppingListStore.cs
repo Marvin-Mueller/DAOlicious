@@ -435,4 +435,5 @@ public sealed partial class ShoppingListStore(string filePath, Lock? gate = null
 /// <param name="MarketId">OSM id of the current market ("node/123"); empty once the trip ended.</param>
 /// <param name="LastMarketId">The market of the last trip, remembered when it ended.</param>
 /// <param name="Next">The stops after the current one, in order (48b); null in files written before.</param>
-public sealed record ShoppingTrip(string MarketId, string? LastMarketId = null, IReadOnlyList<string>? Next = null);
+/// <param name="StartedAt">When the trip got its first market; null in files written before this was kept.</param>
+public sealed record ShoppingTrip(string MarketId, string? LastMarketId = null, IReadOnlyList<string>? Next = null, DateTimeOffset? StartedAt = null);
