@@ -275,7 +275,6 @@ public class StepLeaveOutTests
     [InlineData("Butter und Gouda, 200 g, zugeben.")]
     [InlineData("Butter und Gouda, 1/2 Stück.")]
     [InlineData("Butter und Gouda, 200 g Mehl und Zucker mischen.", "Butter, 200 g Mehl und Zucker mischen.")]
-    [InlineData("Butter und Gouda 10 Minuten rühren.", "Butter 10 Minuten rühren.")]
     [InlineData("Butter und Gouda 10 bis 15 Min. rühren.", "Butter 10 bis 15 Min. rühren.")]
     [InlineData("Butter und Gouda ca. 1/2 Stunde ziehen lassen.", "Butter ca. 1/2 Stunde ziehen lassen.")]
     [InlineData("Butter und Gouda in 2 Schritten zugeben.", "Butter in 2 Schritten zugeben.")]

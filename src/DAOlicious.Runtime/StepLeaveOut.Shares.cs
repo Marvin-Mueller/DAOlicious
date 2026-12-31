@@ -76,7 +76,7 @@ public static partial class StepLeaveOut
             return true;
         }
 
-        var words = after.StartsWith(' ') ? after.Split(' ', StringSplitOptions.RemoveEmptyEntries) : [];
+        var words = after is [' ', ..] ? after.Split(' ', StringSplitOptions.RemoveEmptyEntries) : [];
         var amount = words.SkipWhile(AmountLeads.Contains).ToList();
         if (amount is [var each, ..] && Each.Contains(each))
         {
