@@ -265,7 +265,7 @@ public sealed partial class MealPlanEndpointsTests
         var page = await FinishedAsync(client, sent.Headers.Location!);
 
         Assert.DoesNotContain("menu-own__form", page, StringComparison.Ordinal);
-        Assert.Equal(answered, page.Contains("Rückgängig", StringComparison.Ordinal));
+        Assert.Equal(answered, page.Contains(">Rückgängig</a>", StringComparison.Ordinal));
         Assert.Equal(!answered, page.Contains("Das hat nicht geklappt. Morgen geht es weiter.", StringComparison.Ordinal));
     }
 
