@@ -236,6 +236,191 @@ public sealed partial class ShoppingEndpointsTests
         Assert.Equal(day, row.Opened);
     }
 
+    /// <summary>The gratin of the day before yesterday opened the pack, the dish of today used it too.</summary>
+    [Theory]
+    [InlineData(1600, true)]
+    [InlineData(1600, false)]
+    [InlineData(5000, true)]
+    [InlineData(5000, false)]
+    public async Task History_DishesOnTwoDays_NoOpenedDayStaysBehind(double grams, bool earlierFirst)
+    {
+        SetupMash();
+        AtHome("Kartoffeln", grams);
+        Waited(TimeSpan.FromHours(48));
+        _ = await FinishAsync();
+        _ = _client.DefaultRequestHeaders.Remove(Pwa.InstantReplayMiddleware.AgeHeader);
+        var gratin = Newest.Id;
+        var today = _factory.Services.GetRequiredService<AudienceResolver>().Today();
+        var opened = Assert.Single(Pantry.All()).Opened;
+        Assert.Equal(today.AddDays(-2), opened);
+        _ = await FinishMashAsync();
+        var mash = Newest.Id;
+
+        _ = await UndoAsync(earlierFirst ? gratin : mash);
+        // Only one dish counts now, so the pack is open since that one.
+        Assert.Equal(earlierFirst ? today : opened, Assert.Single(Pantry.All()).Opened);
+        _ = await UndoAsync(earlierFirst ? mash : gratin);
+
+        var row = Assert.Single(Pantry.All());
+        Assert.Equal([new PantryAmount(grams, "g")], row.Amounts);
+        Assert.Null(row.Opened);
+    }
+
+    /// <summary>Two dishes of today used the pack the first one had opened: undoing the last leaves it open.</summary>
+    [Fact]
+    public async Task History_ThreeDishes_TheMiddleOneKeepsThePackOpen()
+    {
+        SetupMash();
+        AtHome("Kartoffeln", 5000);
+        Waited(TimeSpan.FromHours(48));
+        _ = await FinishAsync();
+        var first = Newest.Id;
+        _ = _client.DefaultRequestHeaders.Remove(Pwa.InstantReplayMiddleware.AgeHeader);
+        _ = await FinishMashAsync();
+        var middle = Newest.Id;
+        _ = await FinishAsync();
+        var last = Newest.Id;
+
+        _ = await UndoAsync(first);
+        _ = await UndoAsync(last);
+        Assert.Equal(_factory.Services.GetRequiredService<AudienceResolver>().Today(), Assert.Single(Pantry.All()).Opened);
+        _ = await UndoAsync(middle);
+
+        Assert.Null(Assert.Single(Pantry.All()).Opened);
+    }
+
+    /// <summary>Both dishes undone closed the pack. The one that counts again opens it on its own day, and its next undo closes it.</summary>
+    [Theory]
+    [InlineData(1600, true, 2)]
+    [InlineData(1600, false, 2)]
+    [InlineData(5000, true, 2)]
+    [InlineData(5000, false, 2)]
+    [InlineData(5000, true, 0)]
+    [InlineData(5000, false, 0)]
+    public async Task History_BothUndoneThenOnePutBack_ThePackIsOpenAgain(double grams, bool earlierBack, int daysApart)
+    {
+        SetupMash();
+        AtHome("Kartoffeln", grams);
+        var (gratin, mash) = await CookOnTwoDaysAsync(daysApart);
+        var today = _factory.Services.GetRequiredService<AudienceResolver>().Today();
+        var (back, other) = earlierBack ? (gratin, mash) : (mash, gratin);
+
+        _ = await UndoAsync(back);
+        _ = await UndoAsync(other);
+        _ = await UndoAsync(back, HistoryEndpoints.RedoPath);
+
+        var row = Assert.Single(Pantry.All());
+        Assert.Equal([new PantryAmount(grams - 800, "g")], row.Amounts);
+        Assert.Equal(earlierBack ? today.AddDays(-daysApart) : today, row.Opened);
+
+        _ = await UndoAsync(back);
+
+        row = Assert.Single(Pantry.All());
+        Assert.Equal([new PantryAmount(grams, "g")], row.Amounts);
+        Assert.Null(row.Opened);
+    }
+
+    /// <summary>A dish that finds such a pack open changes nothing and has no entry, so the second one is cooked while the first is undone.</summary>
+    [Fact]
+    public async Task History_BothUndoneThenOnePutBack_APackWithoutAnAmountIsOpenAgainToo()
+    {
+        SetupMash();
+        _ = Pantry.Add("Kartoffeln", "vegetables", new DateOnly(2026, 12, 1));
+        Waited(TimeSpan.FromDays(2));
+        _ = await FinishAsync();
+        _ = _client.DefaultRequestHeaders.Remove(Pwa.InstantReplayMiddleware.AgeHeader);
+        var gratin = Newest.Id;
+        var opened = Assert.Single(Pantry.All()).Opened;
+        _ = Assert.NotNull(opened);
+        _ = await UndoAsync(gratin);
+        _ = await FinishMashAsync();
+        var mash = Newest.Id;
+        Assert.NotEqual(gratin, mash);
+
+        _ = await UndoAsync(mash);
+        Assert.Null(Assert.Single(Pantry.All()).Opened);
+        _ = await UndoAsync(gratin, HistoryEndpoints.RedoPath);
+
+        Assert.Equal(opened, Assert.Single(Pantry.All()).Opened);
+
+        _ = await UndoAsync(gratin);
+
+        Assert.Null(Assert.Single(Pantry.All()).Opened);
+    }
+
+    /// <summary>The dish used up the old pack. The one bought since was never open, so putting the dish back must not open it.</summary>
+    [Fact]
+    public async Task History_CookedPutBack_LeavesAPackBoughtSinceClosed()
+    {
+        AtHome("Kartoffeln", 800);
+        _ = await FinishAsync();
+        Assert.Empty(Pantry.All());
+        AtHome("Kartoffeln", 1000);
+        _ = await UndoAsync(Newest.Id);
+        Assert.Equal([new PantryAmount(1800, "g")], Assert.Single(Pantry.All()).Amounts);
+
+        _ = await UndoAsync(Newest.Id, HistoryEndpoints.RedoPath);
+
+        var row = Assert.Single(Pantry.All());
+        Assert.Equal([new PantryAmount(1000, "g")], row.Amounts);
+        Assert.Null(row.Opened);
+    }
+
+    [Fact]
+    public async Task History_CookedPutBack_LeavesADaySomebodyClearedAway()
+    {
+        AtHome("Kartoffeln", 5000);
+        _ = await FinishAsync();
+        _ = Assert.NotNull(Assert.Single(Pantry.All()).Opened);
+        _ = Pantry.Update("KARTOFFELN", 4200, "g", null);
+        _ = await UndoAsync(Newest.Id);
+        Assert.Null(Assert.Single(Pantry.All()).Opened);
+
+        _ = await UndoAsync(Newest.Id, HistoryEndpoints.RedoPath);
+
+        var row = Assert.Single(Pantry.All());
+        Assert.Equal([new PantryAmount(4200, "g")], row.Amounts);
+        Assert.Null(row.Opened);
+    }
+
+    /// <summary>Put back, the earlier dish moves the day to its own. Undone once more, only the other dish counts, so its day is back.</summary>
+    [Fact]
+    public async Task History_PutBackAndUndoneAgain_HandsTheDayBackToTheDishThatCounts()
+    {
+        SetupMash();
+        AtHome("Kartoffeln", 5000);
+        var (gratin, mash) = await CookOnTwoDaysAsync(2);
+        var today = _factory.Services.GetRequiredService<AudienceResolver>().Today();
+
+        _ = await UndoAsync(gratin);
+        _ = await UndoAsync(gratin, HistoryEndpoints.RedoPath);
+        Assert.Equal(today.AddDays(-2), Assert.Single(Pantry.All()).Opened);
+        _ = await UndoAsync(gratin);
+
+        Assert.Equal(today, Assert.Single(Pantry.All()).Opened);
+
+        _ = await UndoAsync(mash);
+
+        var row = Assert.Single(Pantry.All());
+        Assert.Equal([new PantryAmount(5000, "g")], row.Amounts);
+        Assert.Null(row.Opened);
+    }
+
+    /// <summary>The gratin some days ago, the mash today; the ids of their history entries.</summary>
+    private async Task<(string Gratin, string Mash)> CookOnTwoDaysAsync(int daysApart)
+    {
+        if (daysApart > 0)
+        {
+            Waited(TimeSpan.FromDays(daysApart));
+        }
+
+        _ = await FinishAsync();
+        _ = _client.DefaultRequestHeaders.Remove(Pwa.InstantReplayMiddleware.AgeHeader);
+        var gratin = Newest.Id;
+        _ = await FinishMashAsync();
+        return (gratin, Newest.Id);
+    }
+
     [Fact]
     public async Task History_CookedPutBack_LeavesARowSomebodyChangedAlone_AlsoAtTheNextUndo()
     {

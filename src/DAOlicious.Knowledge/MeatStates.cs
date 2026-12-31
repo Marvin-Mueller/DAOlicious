@@ -30,7 +30,9 @@ internal static partial class MeatStates
         }
 
         var states = new List<(string State, Range At)>();
-        if (PackInFront().Match(line[..start]) is { Success: true } pack)
+        // "1 Dose T-Bone Steak": the cut starts before its last word. In "1 dose rumpsteak" the name holds the pack itself.
+        var cutStart = SighiProfileRepository.IsBeefCut(meat) && line.LastIndexOf(meat, StringComparison.OrdinalIgnoreCase) is >= 0 and var whole ? whole : start;
+        if (PackInFront().Match(line[..cutStart]) is { Success: true } pack)
         {
             states.Add((Can, pack.Index..start));
         }
@@ -58,7 +60,7 @@ internal static partial class MeatStates
             else if (!NamesAnotherFood(part) && IsSaidOfTheMeat(part))
             {
                 states.AddRange(State().Matches(part)
-                    .Where(m => !Negated().IsMatch(part[..m.Index]) && !IsWipedDry(line, at + m.Index, m.Value, part))
+                    .Where(m => !IsNegated(part[..m.Index], m.Value) && !IsWipedDry(line, at + m.Index, m.Value, part))
                     .Select(m => (Spelled(m.Value), (at + m.Index)..(at + m.Index + m.Length))));
             }
             else if (NamesAnotherFood(part) || (!Aside().IsMatch(part) && !onlyDescribes(part)))
@@ -75,6 +77,19 @@ internal static partial class MeatStates
             return Amount().IsMatch(part) && Word().Matches(part).Any(w => named(w.Value) != Named.Nothing);
         }
     }
+
+    /// <summary>
+    /// "nicht geräuchert", "ohne lange Reifung". A word behind "ohne" is what is left out and ends what is negated:
+    /// "ohne Knochen aus der Dose" and "ohne gewürze mariniert" leave out only the bone and the spices. It belongs to
+    /// the negation only right in front of the state, as a word for how long or how much or in front of the name of
+    /// a process ("ohne künstliche Reifung"); no capital letter is asked for, because lines in small letters have none.
+    /// </summary>
+    private static bool IsNegated(string inFront, string state) =>
+        Negated().Match(inFront) is { Success: true } negated
+        && !(negated.Groups["thing"] is { Success: true } thing
+            && (WholePartOfTheAnimal().IsMatch(thing.Value)
+                || (negated.Value.StartsWith("ohne", StringComparison.OrdinalIgnoreCase)
+                    && !(string.IsNullOrWhiteSpace(inFront[(thing.Index + thing.Length)..]) && (HowLongOrMuch().IsMatch(thing.Value) || (Process().IsMatch(state) && DescribesAProcess().IsMatch(thing.Value)))))));
 
     /// <summary>"gewaschen, getrocknet", "mit Küchenpapier getrocknet": dry on the outside only.</summary>
     private static bool IsWipedDry(string line, int at, string state, string part) =>
@@ -102,27 +117,38 @@ internal static partial class MeatStates
             && (part[..state.Index].Split(' ', StringSplitOptions.RemoveEmptyEntries).All(w => How().IsMatch(w)) || Aside().IsMatch(part));
 
     private static string Spelled(string state) =>
-        state.StartsWith("dry", StringComparison.OrdinalIgnoreCase) ? "dry aged" : state.ToUpperInvariant() switch
+        state.EndsWith("aged", StringComparison.OrdinalIgnoreCase) ? "dry aged" : state.ToUpperInvariant() switch
         {
             "EINGELEGT" => "mariniert",
-            "ABGEHANGEN" => "gereift",
+            "ABGEHANGEN" or "TROCKEN-GEREIFT" or "NASS-GEREIFT" => "gereift",
             _ => state,
         };
 
-    [GeneratedRegex(@"[,;()\[\]]|\s[–-]\s", RegexOptions.CultureInvariant)]
+    [GeneratedRegex(@"[,;()\[\]]|\s[–—-]\s", RegexOptions.CultureInvariant)]
     private static partial Regex Separator();
 
     /// <summary>Only without an ending: "gereifter" opens the name of another food.</summary>
     [GeneratedRegex("""
-        (?<![\p{L}-])(?:dry[ -]?aged|(?:(?:luft|kalt|heiss|heiß)-?)?(?:gereift|getrocknet|gedörrt|geräuchert)|abgehangen|gepökelt|mariniert|eingelegt
+        (?<![\p{L}-])(?:(?:dry|wet)[ -]?aged|(?:trocken|nass)-?gereift|(?:(?:luft|kalt|heiss|heiß)-?)?(?:gereift|getrocknet|gedörrt|geräuchert)|abgehangen|gepökelt|mariniert|eingelegt
         |reif|gebeizt|aufgewärmt|fermentiert|vom[ ]vortag)(?![\p{L}-])
         """, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.IgnorePatternWhitespace)]
     private static partial Regex State();
 
     /// <summary>"nicht gereift", "nicht geräuchert oder gepökelt", "keine Dose", "nicht aus der Dose".</summary>
-    [GeneratedRegex(@"(?<!\p{L})(?:nicht|nie|kein\p{L}*|ohne|weder|statt)\s+(?:\p{L}+\s+)?(?:(?:\p{L}*ge\p{L}+t|mariniert|abgehangen|eingelegt|aus|der|dem|einer|oder|und|noch|/)\s+)*$",
+    [GeneratedRegex(@"(?<!\p{L})(?:nicht|nie|kein\p{L}*|ohne|weder|statt)\s+(?:(?<thing>\p{L}+)\s+)?(?:(?:\p{L}*ge\p{L}+t|mariniert|abgehangen|eingelegt|aus|der|dem|einer|oder|und|noch|/)\s+)*$",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex Negated();
+
+    /// <summary>"ohne lange Reifung", "ohne weitere Marinade", "ohne zu räuchern".</summary>
+    [GeneratedRegex(@"^(?:(?:lang|länger|kurz|gro(?:ss|ß)|viel|jed|jeglich|weiter|zusätzlich|vorherig|extra|besonder)\p{L}{0,2}|zu)$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex HowLongOrMuch();
+
+    [GeneratedRegex("(?:ung|räuchern|pökeln|aging|marinade|fermentation)$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex Process();
+
+    /// <summary>An adjective has an ending and no capital: "ohne Gewürze Reifung" leaves out the spices.</summary>
+    [GeneratedRegex(@"^(?:\p{Ll}+e[mnrs]?|[Dd]ry|[Ww]et)$", RegexOptions.CultureInvariant)]
+    private static partial Regex DescribesAProcess();
 
     [GeneratedRegex(@"^(?:[\d.,–-]+|gut|lange?|lang|kurz|sehr|leicht|mild|stark|schon|bereits|fertig|selbst|am|knochen|trocken|nass|frisch|roh|nach|tage?n?|wochen?|monaten?|stunden|mindestens|mind\.?|ca\.?|und|nicht|noch)$",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
@@ -142,6 +168,9 @@ internal static partial class MeatStates
     private static partial Regex OnlyPossible();
 
     /// <summary>What a cut comes with; it is no second food.</summary>
+    [GeneratedRegex($"^(?:{PartsOfTheAnimal})$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex WholePartOfTheAnimal();
+
     private const string PartsOfTheAnimal = "knochen|haut|fett(?:rand|deckel|schicht)?|schwarte|bein|kruste|sehnen?";
 
     [GeneratedRegex($@"(?:(?<!\p{{L}})(?:und|oder|sowie|plus|mit(?!\s+(?:{PartsOfTheAnimal})(?!\p{{L}})))\s|[+/&])\s*(?<food>.+)$",

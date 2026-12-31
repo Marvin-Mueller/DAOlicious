@@ -153,6 +153,8 @@ public sealed class OtherNamesOfKnownFoodsTests
     [InlineData("rindermedaillons", "Rindermedaillons, dry aged")]
     [InlineData("rindermedaillons", "4 Rindermedaillons (dry-aged)")]
     [InlineData("rindermedaillons", "Rindermedaillons, 21 Tage gereift")]
+    [InlineData("rindermedaillons", "Rindermedaillons, trockengereift")]
+    [InlineData("rindermedaillons", "Rindermedaillons, wet aged")]
     [InlineData("bio-rindersteak", "Bio-Rindersteak (gereift)")]
     [InlineData("rindersteak", "Rindersteak (à 200 g), gut abgehangen")]
     [InlineData("rindfleisch", "Rindfleisch, gut abgehangen")]
@@ -195,8 +197,6 @@ public sealed class OtherNamesOfKnownFoodsTests
     [InlineData("rindermedaillons", "Rindermedaillons, irisch, dry aged")]
     [InlineData("rindermedaillons", "Rindermedaillons, ohne Fett, dry aged")]
     [InlineData("rindermedaillons", "Rindermedaillons, Zwiebeln, dry aged")] // no onion is
-    [InlineData("rindermedaillons", "Rindermedaillons, trockengereift")]
-    [InlineData("rindermedaillons", "Rindermedaillons, wet aged")]
     [InlineData("rindermedaillons", "Rindermedaillons (gut abgehangenes Fleisch)")]
     [InlineData("rindermedaillons", "Rindermedaillons (dry-aged-Qualität)")]
     [InlineData("rinderragout", "Rinderragout, Schulter, schön abgehangen")]

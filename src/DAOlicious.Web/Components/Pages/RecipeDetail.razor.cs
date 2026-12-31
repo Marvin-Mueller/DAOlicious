@@ -50,7 +50,7 @@ public partial class RecipeDetail
     /// in-place post must not show them again or reopen their sheet.
     /// </summary>
     internal static readonly string[] DoneParams =
-        ["shopping", DAOlicious.Web.Planning.MealPlanEndpoints.PlannedParam, DAOlicious.Web.Planning.MealPlanEndpoints.DayFullParam, DAOlicious.Web.Household.RecipeSharing.SentParam, RecipeVoiceEndpoints.Param, CookFinish.Param];
+        ["shopping", DAOlicious.Web.Planning.MealPlanEndpoints.PlannedParam, DAOlicious.Web.Planning.MealPlanEndpoints.DayFullParam, DAOlicious.Web.Household.RecipeSharing.SentParam, RecipeVoiceEndpoints.Param, CookFinish.Param, DAOlicious.Web.Import.ImportJob.AddedParam];
 
     /// <summary>"?original=1": show the German original instead of a stored translation.</summary>
     [SupplyParameterFromQuery(Name = "original")]
@@ -108,9 +108,6 @@ public partial class RecipeDetail
 
     /// <summary>The chosen text (<see cref="Recipes.RecipeVersion"/>); null = the best one.</summary>
     private string? Version => Recipes.RecipeVersion.Normalize(VersionRaw);
-
-    /// <summary>The gallery draws a strip only with the household's own photos; the heading follows it.</summary>
-    private bool OwnPhotos => _extras.PhotoCount > 0 || MediaProblem is not null;
 
     /// <summary>The recipe as the party can cook it.</summary>
     private AdaptedView _view = AdaptedView.None;
@@ -316,7 +313,7 @@ public partial class RecipeDetail
             SourceUrl = HasSource ? _recipe.SourceUrl : null,
             // The page's own URL with the anchor: a bare "#vertragen" resolves against <base href="/">
             // and would leave for the recipe list; the query keeps the version shown (?original=1).
-            TriedPath = $"{Nav.Uri.Split('#')[0]}#vertragen",
+            TriedPath = $"{UI.ReturnUrl.Without(HttpContext, DoneParams)}#vertragen",
             CookPath = _recipe.Instructions.Count > 0 ? CookUrlFor(version) : null,
             CanPlan = !Swapping && areas.Shows(FeatureArea.WeekPlan),
             PlanLabel = PlanLabel,
@@ -392,7 +389,6 @@ public partial class RecipeDetail
         builder.AddAttribute(3, nameof(UI.RecipeFactChips.Score), _stored?.Scores?.For(_stored.Flags, _audience.Settings));
         builder.AddAttribute(4, nameof(UI.RecipeFactChips.Adapted), ShownAdaptedFor(version));
         builder.AddAttribute(5, nameof(UI.RecipeFactChips.Servings), _servings);
-        builder.AddAttribute(6, nameof(UI.RecipeFactChips.Address), AddressOf(version));
         builder.CloseComponent();
     };
 }

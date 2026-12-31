@@ -1,9 +1,10 @@
+@inherits RecipeFactsBase
 @using DAOlicious.Data
 @using DAOlicious.Domain
 @inject DAOlicious.Web.Household.FeatureAreaStore Areas
 
 @* "Saison" and the Nutri-Score letter in the recipe's meta row, only where the ingest stored them.
-   The letter is neutral on purpose: colours stay the traffic light's (ADR 0031). It leads to the
+   The letter is neutral on purpose: colours stay the traffic light's (ADR 0031). It opens the
    nutrition label when the page has one. The wrapper always renders: the version switch swaps it. *@
 <div @attributes="Attributes" class="recipe__chips">
     <RecipeSeasonFact Season="Recipe.Season" Adapted="Adapted" />
@@ -11,7 +12,7 @@
     {
         if (Recipe.NutritionPerServing(Servings) is { Certainty: not NutritionCertainty.None })
         {
-            <a class="recipe__meta nutri-chip" href="@($"{Address}#nutrition-heading")">@Letter(score)</a>
+            <button type="button" class="recipe__meta nutri-chip" popovertarget="@RecipeNutrition.SheetId" aria-haspopup="dialog">@Letter(score)</button>
         }
         else
         {
@@ -21,23 +22,11 @@
 </div>
 
 @code {
-    /// <summary>Extra attributes on the wrapper (data-version-part on the recipe page).</summary>
-    [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? Attributes { get; set; }
-
-    /// <summary>The recipe as shown, evaluated for "Today for".</summary>
-    [Parameter, EditorRequired] public RecipeDetail Recipe { get; set; } = null!;
-
     /// <summary>The stored score for the party; null = no chip.</summary>
     [Parameter] public RecipeScore? Score { get; set; }
 
     /// <summary>The adapted lines when they are shown; null = as written.</summary>
     [Parameter] public AdaptedRecipe? Adapted { get; set; }
-
-    /// <summary>Servings the amounts are for.</summary>
-    [Parameter] public int? Servings { get; set; }
-
-    /// <summary>The page's own address with the text these chips belong to: a tap on the letter keeps that text.</summary>
-    [Parameter, EditorRequired] public string Address { get; set; } = "";
 
     private RenderFragment Letter(RecipeScore score) => __builder =>
     {

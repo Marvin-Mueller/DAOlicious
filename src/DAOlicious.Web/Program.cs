@@ -33,7 +33,7 @@ _ = builder.Services
     // Accounts with passkeys (ADR 0015): the global account index in the data root (ADR 0036).
     .AddAccounts(data.Home.PathOf(AccountStore.FileName), builder.Environment.IsDevelopment(), data.Home.Gate)
     .AddNativeAppIdentity(builder.Configuration)
-    .AddShopping(builder.Configuration, audienceZone)
+    .AddShopping(builder.Configuration, data.DataDir, audienceZone)
     .AddRoadmap(builder.Configuration)
     .AddPlanning()
     .AddCookbook()

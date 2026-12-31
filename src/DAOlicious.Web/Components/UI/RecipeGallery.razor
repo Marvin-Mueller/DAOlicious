@@ -1,44 +1,50 @@
 @using DAOlicious.Web.Recipes
 
-@* The household's own photos on the recipe page (docs/features/own-photos.md): a strip that
-   scrolls sideways right under the title, a viewer that fills the screen and swipes through
+@* The household's own photos and linked videos on the recipe page (docs/features/own-photos.md):
+   a folded row of "Mehr zum Rezept" with a strip that scrolls sideways, a viewer that fills the screen and swipes through
    every own photo (recipe and step pictures), and the sheet that adds one, to the recipe or
    to a step. "Als Rezeptbild" and removing live in the viewer, so the thumbnails stay clean.
    The viewer opens at the tapped photo (js/recipe-gallery.js); without script it opens at
    the first. The hero and the steps' camera marks open it too (data-viewer-index). *@
-<div id="@RecipeMediaEndpoints.PhotosAnchor" class="gallery">
-    @if (ProblemText is { } problem)
-    {
-        <Notice Kind="warn">@problem</Notice>
-    }
+@if (Strip.Count > 0 || Videos.Count > 0 || Trouble)
+{
+    <SectionFold HeadingId="recipe-photos-heading" Title="@Heading" KeepOpen="photos" Class="recipe__photos" Arrive="Arrive" Sub>
+        <div id="@RecipeMediaEndpoints.PhotosAnchor" class="gallery">
+            @if (ProblemText is { } problem)
+            {
+                <Notice Kind="warn">@problem</Notice>
+            }
 
-    @if (Strip.Count > 0)
-    {
-        <ul class="shelf__track gallery__strip" aria-label="@T["Recipe.Gallery"]">
-            @foreach (var (photo, index) in Strip)
+            @if (Strip.Count > 0)
             {
-                <li class="gallery__item">
-                    <button type="button" class="gallery__thumb" popovertarget="@RecipeSections.PhotoViewer" data-viewer-index="@index"
-                            aria-label="@Label(photo, index)">
-                        <img src="@RecipeImage.PhotoPath(photo.Photo)" alt="" loading="lazy" decoding="async" width="112" height="112" />
-                        @if (photo.Step is { } step)
-                        {
-                            <span class="gallery__step" aria-hidden="true">@step</span>
-                        }
-                    </button>
-                </li>
+                <ul class="shelf__track gallery__strip" aria-label="@T["Recipe.Gallery"]">
+                    @foreach (var (photo, index) in Strip)
+                    {
+                        <li class="gallery__item">
+                            <button type="button" class="gallery__thumb" popovertarget="@RecipeSections.PhotoViewer" data-viewer-index="@index"
+                                    aria-label="@Label(photo, index)">
+                                <img src="@RecipeImage.PhotoPath(photo.Photo)" alt="" loading="lazy" decoding="async" width="112" height="112" />
+                                @if (photo.Step is { } step)
+                                {
+                                    <span class="gallery__step" aria-hidden="true">@step</span>
+                                }
+                            </button>
+                        </li>
+                    }
+                    @if (HasRoom)
+                    {
+                        <li class="gallery__item">
+                            <button type="button" class="gallery__add" popovertarget="@AddSheetId" aria-label="@T["Recipe.Media.AddPhoto"]" title="@T["Recipe.Media.AddPhoto"]">
+                                <Icon Name="plus" />
+                            </button>
+                        </li>
+                    }
+                </ul>
             }
-            @if (HasRoom)
-            {
-                <li class="gallery__item">
-                    <button type="button" class="gallery__add" popovertarget="@AddSheetId" aria-label="@T["Recipe.Media.AddPhoto"]" title="@T["Recipe.Media.AddPhoto"]">
-                        <Icon Name="plus" />
-                    </button>
-                </li>
-            }
-        </ul>
-    }
-</div>
+        </div>
+        <RecipeMedia RecipeId="@RecipeId" Videos="Videos" Problem="@Problem" />
+    </SectionFold>
+}
 
 @if (Items.Count > 0)
 {
@@ -104,7 +110,7 @@
             <h2 id="@($"{AddSheetId}-title")" class="sheet__title">@T["Recipe.Media.AddPhoto"]</h2>
             <button type="button" class="btn btn--quiet" popovertarget="@AddSheetId" popovertargetaction="hide">@T["Common.Cancel"]</button>
         </div>
-        <form method="post" action="/recipes/photos" enctype="multipart/form-data" data-enhance data-upload data-busy-timeout="60000" class="form">
+        <form method="post" action="/recipes/photos" enctype="multipart/form-data" data-enhance data-close-sheet data-upload data-busy-timeout="60000" class="form">
             <AntiforgeryToken />
             <input type="hidden" name="recipeId" value="@RecipeId" />
             @if (Steps.Count > 0)
@@ -140,6 +146,9 @@
     /// <summary>All own photos in viewer order (<see cref="RecipeGalleryItems.For"/>).</summary>
     [Parameter, EditorRequired] public IReadOnlyList<GalleryPhoto> Items { get; set; } = [];
 
+    /// <summary>Stored video addresses.</summary>
+    [Parameter] public IReadOnlyList<string> Videos { get; set; } = [];
+
     /// <summary>The recipe's steps as stored (the sheet's "Gehört zu" list).</summary>
     [Parameter] public IReadOnlyList<string> Steps { get; set; } = [];
 
@@ -149,8 +158,11 @@
     /// <summary>Own photo files of the recipe, step pictures included (the limit counts both).</summary>
     [Parameter] public int PhotoCount { get; set; }
 
-    /// <summary>Problem code from the last upload (<c>?media=</c>), for photos.</summary>
+    /// <summary>How adding a photo or video went (<c>?media=</c>): a problem code, <see cref="RecipeMediaEndpoints.SavedVideo"/> or <see cref="RecipeMediaEndpoints.SavedPhoto"/>.</summary>
     [Parameter] public string? Problem { get; set; }
+
+    // The first photo becomes the recipe's picture at the top: then the page stays there.
+    private bool Arrive => Problem is not null && (Problem != RecipeMediaEndpoints.SavedPhoto || Strip.Count > 0);
 
     private bool HasRoom => PhotoCount < RecipePhotoStore.MaxPerRecipe;
 
@@ -174,6 +186,15 @@
         var words = text.Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
         return words.Length <= 5 ? string.Join(' ', words) : string.Join(' ', words[..5]) + " …";
     }
+
+    private bool Trouble => ProblemText is not null || RecipeMedia.ProblemOf(T, Problem) is not null;
+
+    private string Heading => (Strip.Count > 0, Videos.Count > 0) switch
+    {
+        (true, true) => T["Recipe.PhotosAndVideos"],
+        (false, true) => T["Recipe.Media.Videos"],
+        _ => T["Recipe.Photos"],
+    };
 
     private string? ProblemText => PhotoProblem.Text(T, Problem);
 }
