@@ -1,7 +1,13 @@
 @* One share as an element of its own: name left, numbers right, the bar below. *@
 <div class="share-row">
-    <span class="share-row__name">@Name</span>
-    <span class="share-row__count">@Count</span>
+    <span class="share-row__name">
+        @if (Symbol is not null)
+        {
+            <Icon Name="@Symbol" />
+        }
+        @Name
+    </span>
+    <span class="share-row__count" data-count-roll="@Roll">@Count</span>
     <ShareBar Value="Value" Of="Of" From="From" />
 </div>
 
@@ -9,8 +15,14 @@
     /// <summary>What is counted.</summary>
     [Parameter, EditorRequired] public string Name { get; set; } = "";
 
+    /// <summary>Icon in front of the name.</summary>
+    [Parameter] public string? Symbol { get; set; }
+
     /// <summary>The numbers as text, e.g. "7 von 10".</summary>
     [Parameter, EditorRequired] public string Count { get; set; } = "";
+
+    /// <summary>Lets the number roll when a tap changes it: what it counts, unique on the page.</summary>
+    [Parameter] public string? Roll { get; set; }
 
     /// <summary>The part.</summary>
     [Parameter, EditorRequired] public int Value { get; set; }
