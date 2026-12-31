@@ -78,8 +78,22 @@ public class StepLeaveOutTests
     [InlineData("Die Nudeln kochen. Mit Salz/Pfeffer würzen.")]
     [InlineData("Die Nudeln kochen. Mit Pfeffer, mit Salz abschmecken.", "Die Nudeln kochen. Mit Salz abschmecken.")]
     [InlineData("Die Nudeln kochen. Den Pfeffer mit etwas Salz mörsern.", "Die Nudeln kochen.")] // the salt only serves the pepper
+    [InlineData("Die Nudeln kochen. Kräftig salzen, pfeffern.")]
+    [InlineData("Die Nudeln kochen. Salzen & pfeffern.")]
+    [InlineData("Die Nudeln kochen. Erst salzen dann pfeffern.")]
+    [InlineData("Die Nudeln kochen. Mit Pfeffer würzen, salzen.", "Die Nudeln kochen. Würzen, salzen.")]
+    [InlineData("Die Nudeln kochen. Mit Meersalz, Pfeffer abschmecken.")]
+    [InlineData("Die Nudeln kochen. Den Pfeffer mit Meersalz mörsern.", "Die Nudeln kochen.")]
+    [InlineData("Die Nudeln mit Pfeffer (und Salz) würzen.")]
+    [InlineData("Sazonar con Pfeffer y con sal.")]
     public void Clean_KeepsTheSaltASentenceAsksFor(string step, string? expected = null) =>
         Assert.Equal(expected ?? step, StepLeaveOut.Clean(step, ["Pfeffer"], ["Nudeln"]));
+
+    [Theory]
+    [InlineData("Salz", "Kräftig salzen.")]
+    [InlineData("Kräutersalz", "Das Kräutersalz zugeben.")]
+    public void Clean_SaltThatIsLeftOutItselfGoes(string leftOut, string sentence) =>
+        Assert.Equal("Die Nudeln kochen.", StepLeaveOut.Clean($"Die Nudeln kochen. {sentence}", [leftOut], ["Nudeln"]));
 
     [Fact]
     public void Clean_KeepsASentenceWithANumber_AndNeverEmptiesAStep()
