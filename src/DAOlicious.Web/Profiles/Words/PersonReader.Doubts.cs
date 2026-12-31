@@ -1,3 +1,5 @@
+using System.Text.RegularExpressions;
+
 namespace DAOlicious.Web.Profiles.Words;
 
 /// <summary>
@@ -100,16 +102,8 @@ internal sealed partial class PersonReader
     private Word Hear(string text, List<Token> tokens, int i, int taken, int? named)
     {
         var key = tokens[i].Key;
-        var talk = _words.TalkOf(key);
-        if (named is not null)
-        {
-            // "Fish allergy" and "gluten-free" say no themselves, and so does an illness.
-            talk = _words.AllergyStems(key).Count > 0 || tokens.Skip(i).Take(taken).Any(t => _words.IsIllness(t.Key)) ? Talk.Allergy
-                : _words.FreeStems(key).Count > 0 ? Talk.Negative
-                : null;
-        }
-
-        return new Word(named, talk, tokens.Take(i + 1).Skip(1).Index().Count(t => IsBreak(text[tokens[t.Index].End..t.Item.Start])))
+        var talk = named is null ? _words.TalkOf(key) : TalkOfName(tokens, i, taken);
+        return new Word(named, talk, tokens.Take(i + 1).Skip(1).Index().Count(t => BreakRegex().IsMatch(text[tokens[t.Index].End..t.Item.Start])))
         {
             Contrast = _words.Contrasts(key),
             Affirms = _words.Affirms(key),
@@ -119,8 +113,18 @@ internal sealed partial class PersonReader
         };
     }
 
-    /// <summary>Whether a clause ends between two words. A hyphen inside a word ends none.</summary>
-    private static bool IsBreak(string gap) => gap.AsSpan().IndexOfAny(",:;()[]\u2013\u2014/\n") >= 0 || gap.Contains(" -", StringComparison.Ordinal);
+    /// <summary>"Fish allergy" and "gluten-free" say no themselves, and so does an illness.</summary>
+    private Talk? TalkOfName(List<Token> tokens, int i, int taken) =>
+        (_words.AllergyStems(tokens[i].Key).Count > 0 || tokens.Skip(i).Take(taken).Any(t => _words.IsIllness(t.Key)), _words.FreeStems(tokens[i].Key).Count > 0) switch
+        {
+            (true, _) => Talk.Allergy,
+            (_, true) => Talk.Negative,
+            _ => null,
+        };
+
+    /// <summary>What ends a clause between two words. A hyphen inside a word ends none.</summary>
+    [GeneratedRegex(@"[,:;()\[\]\u2013\u2014/\n]|\s-", RegexOptions.CultureInvariant)]
+    private static partial Regex BreakRegex();
 
     /// <summary>A word or name in a statement.</summary>
     /// <param name="Named">Which of the named foods it is, if any.</param>
