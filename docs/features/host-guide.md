@@ -85,7 +85,7 @@ the household's own lists, because the host cooks from the source and does not k
   verdict, on purpose: a dish too few does no harm here. Other names of a food are not known: with
   "Nudeln" not tolerated a dish with "Teigwaren" can still appear, and with "Rindfleisch" one with
   "Rinderhackfleisch". The word itself always stands in the list.
-- A line without a substitute says "Leave out", never "or use sparingly".
+- A line without a substitute says "Leave out", as everywhere in the app.
 - A problem that cannot be matched to a line is still named.
 
 The choice stays the same for every view of one link.

@@ -20,7 +20,7 @@ public sealed class GlossaryTests
         ("Grün", "Passt"),
         ("Gelb", "Mit Anpassung"),
         ("Substitution", "Ersatz"),
-        ("kein geeigneter Ersatz", "Ohne Ersatz: weglassen oder sparsam verwenden"),
+        ("kein geeigneter Ersatz", "Ohne Ersatz: weglassen"),
         ("laktosearm", "wenig Laktose"),
         ("Strukturrolle", "tragende Zutat"),
         ("Profil", "Person, Einstellungen, bei <Name> unter „Verträgt nicht“"),

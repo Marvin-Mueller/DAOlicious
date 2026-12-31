@@ -181,7 +181,9 @@ public sealed record AdaptedRecipe(
         ArgumentNullException.ThrowIfNull(leftOut);
         if (kept is not null)
         {
-            text = StepLeaveOut.Clean(text, leftOut, kept);
+            var alone = FoodAlone.Of(leftOut, kept);
+            leftOut = [.. leftOut, .. alone];
+            text = StepLeaveOut.Clean(text, leftOut, kept, alone);
         }
 
         var segments = adapted?.MarkStep(text) ?? [new AdaptedSegment(text)];
@@ -290,7 +292,7 @@ public sealed record AdaptedRecipe(
     /// German plural and case endings a step may add to a name ("Tomate" → "Tomaten", "Pilz" → "Pilze").
     /// Names of three letters or fewer stay exact, so "Ei" never matches "Ein".
     /// </summary>
-    private static readonly string[] Endings = ["", "n", "en", "e", "s", "es", "er"];
+    internal static readonly string[] Endings = ["", "n", "en", "e", "s", "es", "er"];
 
     /// <summary>
     /// Words for a cut or a piece of the food itself ("Knoblauch|zehe", "Tomaten|würfel",
@@ -301,7 +303,7 @@ public sealed record AdaptedRecipe(
     /// something the recipe never listed. Processed forms ("pulver", "mark", "saft", "paste") are
     /// other products and stay out.
     /// </summary>
-    private static readonly string[] PieceWords =
+    internal static readonly string[] PieceWords =
     [
         "zehe", "zehen", "knolle", "knollen", "würfel", "würfeln", "scheibe", "scheiben", "stück", "stücke", "stücken",
         "streifen", "ring", "ringe", "ringen", "hälfte", "hälften", "spalte", "spalten", "schnitz", "schnitze",

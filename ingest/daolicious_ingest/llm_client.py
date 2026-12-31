@@ -7,11 +7,13 @@ cache file only log a warning, and the caller falls back to its heuristic.
 
 from __future__ import annotations
 
+import importlib.util
 import os
 import sqlite3
 import time
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
+from functools import cached_property
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
@@ -115,7 +117,7 @@ class BudgetedClaude[C]:
         self, *, what: str, system: str, prompt: str, schema: dict[str, Any], max_tokens: int
     ) -> str | None:
         """One structured request; the answer text, or None (logged) on any failure."""
-        import anthropic  # noqa: PLC0415 -- only needed when a key is configured
+        import anthropic  # noqa: PLC0415 -- heavy, see LazyClaude
 
         try:
             response = self._client.beta.messages.create(
@@ -141,6 +143,27 @@ class BudgetedClaude[C]:
 
 
 # ─── Configuration ────────────────────────────────────────────────────────────
+
+
+class LazyClaude:
+    """The part of ``anthropic.Anthropic`` the helpers use, created at the first request.
+
+    The package takes about 60 MB. Most jobs find every answer in the cache, and they run
+    next to the web app on a small machine (ADR 0003).
+    """
+
+    def __init__(self, *, api_key: str, timeout: float, max_retries: int) -> None:
+        self._api_key = api_key
+        self._timeout = timeout
+        self._max_retries = max_retries
+
+    @cached_property
+    def beta(self) -> Any:  # noqa: ANN401 -- anthropic's own type, only known once loaded
+        import anthropic  # noqa: PLC0415 -- see the class
+
+        return anthropic.Anthropic(
+            api_key=self._api_key, timeout=self._timeout, max_retries=self._max_retries
+        ).beta
 
 
 @dataclass(frozen=True)
@@ -185,9 +208,7 @@ def setup_from_env(
     api_key = env.get("ANTHROPIC_API_KEY", "").strip()
     if not api_key:
         return None
-    try:
-        import anthropic  # noqa: PLC0415 -- optional at runtime
-    except ImportError:
+    if importlib.util.find_spec("anthropic") is None:
         warn(
             f"ANTHROPIC_API_KEY set, but package 'anthropic' is missing; {options.without_package}."
         )
@@ -196,9 +217,7 @@ def setup_from_env(
     cache_path = env.get(f"{options.prefix}_CACHE") or str(
         Path(db_path or "data/recipes.db").parent / options.cache_file_name
     )
-    client = anthropic.Anthropic(
-        api_key=api_key, timeout=options.timeout_s, max_retries=options.max_retries
-    )
+    client = LazyClaude(api_key=api_key, timeout=options.timeout_s, max_retries=options.max_retries)
     model = env.get(f"{options.prefix}_MODEL", "").strip() or options.default_model
     try:
         budget = float(env.get(f"{options.prefix}_BUDGET_S", "") or options.default_budget_s)
