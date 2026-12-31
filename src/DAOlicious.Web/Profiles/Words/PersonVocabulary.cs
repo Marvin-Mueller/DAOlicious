@@ -121,6 +121,10 @@ internal sealed partial class PersonVocabulary
     private readonly Dictionary<string, (HashSet<string> Behind, HashSet<string> Before)> _verbs;
     private readonly HashSet<string> _joins;
     private readonly HashSet<string> _contrasts;
+    private readonly HashSet<string> _affirms;
+    private readonly HashSet<string> _excepts;
+    private readonly HashSet<string> _rates;
+    private readonly HashSet<string> _reasons;
     private readonly HashSet<string> _leans;
     private readonly HashSet<string> _denies;
     private readonly HashSet<string> _illnesses;
@@ -174,6 +178,10 @@ internal sealed partial class PersonVocabulary
 
         _joins = [.. dto.Talk["joins"].Select(Key)];
         _contrasts = [.. dto.Talk["contrasts"].Select(Key)];
+        _affirms = [.. dto.Talk["affirms"].Select(Key)];
+        _excepts = [.. dto.Talk["excepts"].Select(Key)];
+        _rates = [.. dto.Talk["rates"].Select(Key)];
+        _reasons = [.. dto.Talk["reasons"].Select(Key)];
         _leans = [.. dto.Talk["leans"].Select(Key)];
         _denies = [.. dto.Talk["denies"].Select(Key)];
         _illnesses = [.. dto.Talk["illness"].Select(Key)];
@@ -226,6 +234,18 @@ internal sealed partial class PersonVocabulary
 
     /// <summary>Whether a joining word sets the two sides against each other ("but").</summary>
     public bool Contrasts(string key) => _contrasts.Contains(key);
+
+    /// <summary>Whether the word behind a food says yes to it after a "no" ("milk not, Fisch schon", "pescado sí").</summary>
+    public bool Affirms(string key) => _affirms.Contains(key);
+
+    /// <summary>Whether the word in front of a food can take it out of an allergy ("allergic to nuts, not to almonds").</summary>
+    public bool Excepts(string key) => _excepts.Contains(key);
+
+    /// <summary>Whether a word that says no only says how ("reacts badly"), so it takes no reaction back.</summary>
+    public bool Rates(string key) => _rates.Contains(key);
+
+    /// <summary>Whether the word gives a reason ("not because of a reaction"): a "not" in front of it is about something else.</summary>
+    public bool Reasons(string key) => _reasons.Contains(key);
 
     /// <summary>
     /// Whether the word may hang on another verb ("eat" on "can", "gut" on "verträgt"), or is a verb in one

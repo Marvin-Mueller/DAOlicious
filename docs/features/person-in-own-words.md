@@ -48,8 +48,12 @@ missed or misread allergy is dangerous, so what is understood is only ever a pro
   next to a word for eating or avoiding the allergen itself is proposed. So it is when a reaction follows
   ("mag keine Nüsse, ist allergisch", also in the next sentence). The reaction counts for every dislike before it
   ("mag keine Nüsse und keinen Fisch, ist allergisch"), and one in front that names nothing for those behind it.
-  A later sentence nobody understands ("muss davon erbrechen") may be such a reaction, so the allergen is
-  proposed with "Bitte prüfen", and the sentence stays listed.
+  Words nobody understands ("muss davon erbrechen") may be such a reaction, so every dislike before them, and
+  every one in the same sentence, is proposed as the allergen with "Bitte prüfen". The sentence stays listed as
+  a whole, with all foods the words may be about. The price: "mag keine Pilze, wohnt in Bern" asks, too.
+- **A denied reaction and an exception ask to be checked.** "Kein Problem mit Nüssen", "reagiert nicht auf Nüsse",
+  "isst kein Fleisch, aber Fisch" and "Milch nicht, Fisch schon" still propose the food, with "Bitte prüfen"
+  (`PersonReader.Doubts.cs`).
 - **A single food is saved with all its names.** Recipes say "Karotte", "Möhre" or "Rüebli", and next to
   "carrots" the app chose the word itself. The row names them all before anything is saved
   (`PersonVocabulary.Names`); singular and plural reach each other in `TasteRule.Matches`. Two names of one food are

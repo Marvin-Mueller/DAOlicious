@@ -80,7 +80,9 @@ internal sealed partial class PersonReader
         for (var i = 0; i < tokens.Count;)
         {
             var before = said.Count;
+            var named = said.Named.Count;
             var taken = Take(text, tokens, i, said);
+            said.Heard.Add(Hear(text, tokens, i, taken, said.Named.Count > named ? named : null));
             said.Place(i, names: said.Count > before, _words.TalkOf(tokens[i].Key), _words.Leans(tokens[i].Key));
             i += taken;
         }
@@ -102,22 +104,23 @@ internal sealed partial class PersonReader
         var spoken = said.HasVoice && !negative && !said.Free;
         // Whoever eats meat is no vegetarian: the word names no setting, so it is listed instead.
         var eatsMeat = spoken && !allergy && !part.Objected && said.Named.Exists(n => IsOnlyADietWithout(n.Term));
-        // "No nut allergy" and "not gluten-free" may mean either.
-        var clear = said.NamesSomething && said.Unknown.Count == 0 && !part.Open && !eatsMeat && !(negative && (allergy || said.Illness || said.Free));
+        // "No nut allergy", "not gluten-free" and "no problem with nuts" may mean either.
+        var clear = said.NamesSomething && said.Unknown.Count == 0 && !part.Open && !eatsMeat && !(negative && (allergy || said.Illness || said.Free)) && !DeniesReaction(part);
         var unsure = !clear || part.Doubt;
         var doubt = unsure || spoken || (negative && said.Talk.Contains(Talk.Dislike) && !taste);
 
         var traces = said.Talk.Contains(Talk.Traces) || part.Traces;
         var surely = said.Talk.Contains(Talk.Traces) || part.TracesNear;
         var tracesLeft = surely && said.Leads.Count > 0;
+        var excepted = Excepted(said.Heard);
         var proposals = new List<PersonProposal>();
-        foreach (var (term, quote) in said.Named.Where(n => !(eatsMeat && IsOnlyADietWithout(n.Term))))
+        foreach (var (at, (term, quote)) in said.Named.Index().Where(n => !(eatsMeat && IsOnlyADietWithout(n.Item.Term))))
         {
             var keys = Keys(term, allergy, taste, quote);
             var sureTerm = taste || (allergy ? term.ClearAsAllergy : term.Clear);
             proposals.AddRange(keys.Select(key => new PersonProposal(key, quote, Check: !sureTerm
                 // "Eats vegan" says it, "not vegan" does not.
-                || (key.StartsWith("diet:", StringComparison.Ordinal) ? unsure || said.Negative == term.Clear : doubt))));
+                || (key.StartsWith("diet:", StringComparison.Ordinal) ? unsure || said.Negative == term.Clear : doubt || excepted.Contains(at)))));
             if (traces)
             {
                 var kept = keys.Where(MayBeInTraces).Select(k => new PersonProposal(PersonChoice.Traces + k[PersonChoice.Trait.Length..], quote, doubt || part.Traces)).ToList();

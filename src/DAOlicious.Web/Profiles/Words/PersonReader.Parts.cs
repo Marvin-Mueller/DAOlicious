@@ -23,9 +23,11 @@ internal sealed partial class PersonReader
         var sentences = new List<List<Part>>();
         // "Is allergic, does not like nuts": a reaction in front that names nothing may be about what follows.
         var unplaced = false;
+        var ill = false;
         foreach (Match sentence in SentenceRegex().Matches(text))
         {
             var parts = new List<Part>();
+            var open = false;
             foreach (var (start, end) in Cuts(sentence.Value))
             {
                 var part = PartOf(text, sentence.Index + start, sentence.Index + end);
@@ -43,18 +45,10 @@ internal sealed partial class PersonReader
                     }
                 }
 
-                if (part.Said is { NamesSomething: false, Unknown.Count: > 0 })
-                {
-                    // "Does not like nuts. Has to throw up": nobody knows what it says, so it may be a reaction.
-                    foreach (var earlier in sentences)
-                    {
-                        for (var i = 0; i < earlier.Count; i++)
-                        {
-                            var dislike = earlier[i].Said.Talk.Contains(Talk.Dislike);
-                            earlier[i] = earlier[i] with { Objected = earlier[i].Objected || dislike, Doubt = earlier[i].Doubt || dislike };
-                        }
-                    }
-                }
+                open |= part.Said.Unknown.Count > 0;
+                // "Allergic to nuts, but not to almonds" takes the almonds out.
+                part = part with { Doubt = ill && TakesOut(part.Said) };
+                ill |= part.Said.Talk.Overlaps([Talk.Allergy, Talk.Reacts]);
 
                 if (parts is [{ Said.OnlyVerb: true } verb])
                 {
@@ -91,6 +85,11 @@ internal sealed partial class PersonReader
                 {
                     parts.Add(part);
                 }
+            }
+
+            if (open)
+            {
+                DoubtDislikes(sentences, parts);
             }
 
             ShareNot(text, parts);
@@ -148,17 +147,22 @@ internal sealed partial class PersonReader
                 && IsPlainAnd(text[parts[i].Start..parts[i].End]))
             {
                 parts[i - 1] = parts[i - 1] with { Denied = true };
+                // "Reacts to nuts and fish not" takes both out.
+                parts[i] = parts[i] with { Doubt = parts[i].Doubt || parts[i - 1].Said.Talk.Overlaps([Talk.Allergy, Talk.Reacts]) };
             }
         }
     }
 
-    /// <summary>A part without a verb of its own is shown and sent with the one whose verb it shares; alone nobody could place it.</summary>
+    /// <summary>
+    /// A part without a verb of its own is shown and sent with the one whose verb it shares, and a dislike with
+    /// the words that may be its reaction; alone nobody could place them.
+    /// </summary>
     private static IEnumerable<Part> ShareText(string text, List<Part> parts)
     {
         for (var from = 0; from < parts.Count;)
         {
             var to = from + 1;
-            while (parts[from].Said.OwnVerb && to < parts.Count && !parts[to].Said.OwnVerb)
+            while (to < parts.Count && (parts[to - 1].Tied || (parts[from].Said.OwnVerb && !parts[to].Said.OwnVerb)))
             {
                 to++;
             }
@@ -237,6 +241,9 @@ internal sealed partial class PersonReader
         /// <summary>Whether those words leave it open what holds.</summary>
         public bool Doubt { get; init; }
 
+        /// <summary>Whether it is shown and sent together with the part behind it.</summary>
+        public bool Tied { get; init; }
+
         /// <summary>Whether nobody knows all of those words.</summary>
         public bool Open { get; init; }
 
@@ -268,6 +275,9 @@ internal sealed partial class PersonReader
         public List<(PersonTerm Term, string Quote)> Named { get; } = [];
 
         public List<(TraitLead Lead, string Quote)> Leads { get; } = [];
+
+        /// <summary>What was heard, in order.</summary>
+        public List<Word> Heard { get; } = [];
 
         public HashSet<Talk> Talk { get; } = [];
 
