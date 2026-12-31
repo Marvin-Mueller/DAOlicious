@@ -120,7 +120,8 @@ public static partial class StepAmounts
     /// </summary>
     private static bool IsUsedAgain(IReadOnlyList<string> screens, int first, int line, IReadOnlyList<RecipeIngredientDto> ingredients) =>
         !StepWork.OnlyCuts(screens[first])
-        && (StepShare.IsRepeated(screens, first) || screens.Skip(first + 1).Any(screen => StepShare.UsesAgain(screen, line, ingredients)));
+        && (StepShare.IsRepeated(screens, first) || StepShare.FriesInTurns(screens, first, ingredients[line])
+            || screens.Skip(first + 1).Any(screen => StepShare.UsesAgain(screen, line, ingredients)));
 
     /// <summary>
     /// Whether <paramref name="shown"/> can stand in front of <paramref name="word"/>: a bare count needs the word in its

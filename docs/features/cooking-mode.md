@@ -53,14 +53,17 @@ and a screen that does not turn off. The phone is often offline in the kitchen (
    a wider name than the recipe's own ("Käse" for Gouda), a food another step may take unnamed ("alle Zutaten"), what only
    greases, dusts, coats or is sprinkled (a spoonful or a handful stays),
    or a food named in several steps, unless the first one only cuts it. Named again is also a shorter name ("Öl" for the
-   Olivenöl), its kind ("Käse" for the Gouda, "Kräuter" for the parsley) and "Schichten wiederholen". A wrong amount is worse than none.
+   Olivenöl), its kind ("Käse" for the Gouda, "Kräuter" for the parsley, "Fett" for the butter), "Schichten wiederholen" or "noch zwei
+   Schichten", and fat in which one piece is fried after another. A wrong amount is worse than none.
    **The list below** ("Dafür brauchst du") shows what no sentence has said, every line with a warning or a
    portion taken out, and from four ingredients on all of them, to tick off.
    **The picture** (`StepScenes`, `StepPicture`): board, bowl, pan, pot, oven with its temperature, dish, fridge or plate,
    picked from the step's words as shown (without what is left out), with up to three of the step's ingredients in it (the ids stamped at
    import, drawn in colour in `img/foods.svg`). Own drawings, so no cost per recipe and nothing at
    runtime. A step that says nothing certain has no picture; one that goes on cooking
-   without naming its pan keeps the one before. A named pan or dish wins over the verb and over what is carried along; the oven
+   without naming its pan keeps the one before. A named pan or dish wins over the verb and over what is carried along. German
+   "backen" without a vessel is a pan for pancakes, in hot fat or when it goes on in the heated pan ("darin", "auf beiden Seiten"), the oven
+   with a tin, a temperature or a long time, and has no picture when it may be either, nor has a waffle iron. The oven
    shows a temperature only when exactly one can be meant. Decorative for screen readers, which keep "Schritt 2 von 4".
    The first screen shows the ingredients as tiles with the same drawings.
 4. **Timers live in the browser** (`localStorage`, end time instead of a countdown), so

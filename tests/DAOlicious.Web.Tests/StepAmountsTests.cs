@@ -174,6 +174,7 @@ public sealed class StepAmountsTests
     private static readonly RecipeIngredientDto[] Pantry =
     [
         Line("4 EL Oliven\u00f6l", "Oliven\u00f6l", 4, "EL"), Line("500 ml Gem\u00fcsebouillon", "Gem\u00fcsebouillon", 500, "ml"),
+        Line("30 g Butter", "Butter", 30) with { Department = "dairy" },
         Line("600 g Kartoffeln", "Kartoffeln", 600), Line("100 g Gouda", "Gouda") with { Department = "dairy" },
         Line("200 ml Milch", "Milch", 200, "ml") with { Department = "dairy" }, Line("1 Lauch", "Lauch", 1, null), Line("2 EL Petersilie", "Petersilie", 2, "EL"),
     ];
@@ -200,6 +201,24 @@ public sealed class StepAmountsTests
     [InlineData("Milch", "Milch mit dem Mehl verr\u00fchren.", "Restliche Fl\u00fcssigkeit einr\u00fchren.")]
     [InlineData("Milch", "Milch mit dem Mehl verr\u00fchren.", "Whisk in the remaining liquid.")]
     [InlineData("Milch", "Milch mit dem Mehl verr\u00fchren.", "A\u00f1adir el l\u00edquido restante.", "A\u00f1adir el resto del l\u00edquido.")]
+    // Further layers in other words.
+    [InlineData("Kartoffeln", "Kartoffeln in die Form legen, darauf Rahm geben.", "Noch zwei Schichten ebenso einf\u00fcllen.")]
+    [InlineData("Kartoffeln", "Kartoffeln in die Form legen, Gouda darauf geben.", "Den Vorgang dreimal durchf\u00fchren.")]
+    [InlineData("Kartoffeln", "Kartoffeln in die Form legen, Gouda darauf geben.", "Eine zweite Lage darauf geben.")]
+    [InlineData("Kartoffeln", "Put the Kartoffeln in a dish and top with cheddar.", "Keep layering until the dish is full.")]
+    [InlineData("Kartoffeln", "Put the Kartoffeln in a dish and top with cheddar.", "Continue until everything is used.")]
+    [InlineData("Kartoffeln", "Put the Kartoffeln in a dish and top with cheddar.", "Do the same with the second layer.")]
+    [InlineData("Kartoffeln", "Kartoffeln in eine Form geben.", "A\u00f1adir otra capa.")]
+    // Fat and liquid by their general name.
+    [InlineData("Butter", "Butter in einer Pfanne erhitzen und einen Pfannkuchen backen.", "Wieder Fett in die Pfanne geben und den n\u00e4chsten backen.")]
+    [InlineData("Oliven\u00f6l", "Oliven\u00f6l erhitzen und die Zwiebeln andünsten.", "Nochmals Fett zugeben und den Speck braten.")]
+    [InlineData("Butter", "Melt the Butter in a pan.", "Add more fat for the next one.")]
+    [InlineData("Gem\u00fcsebouillon", "Gem\u00fcsebouillon angiessen und schmoren.", "Immer wieder Fl\u00fcssigkeit nachgiessen.")]
+    [InlineData("Gem\u00fcsebouillon", "Gem\u00fcsebouillon angiessen und schmoren.", "Immer wieder Br\u00fche nachgiessen.")]
+    // One piece after another in the same fat.
+    [InlineData("Butter", "Butter in einer Pfanne erhitzen.", "Pfannkuchen nacheinander backen.")]
+    [InlineData("Butter", "Butter in einer Pfanne erhitzen und die Pfannkuchen nacheinander backen.")]
+    [InlineData("Butter", "Melt the Butter in a pan.", "Fry the pancakes in batches.")]
     public void FoodUsedAgain_UnderAnotherWord_StaysInTheList(string word, params string[] screens) => Assert.False(Shows(word, screens));
 
     [Theory]
@@ -209,6 +228,10 @@ public sealed class StepAmountsTests
     [InlineData("Milch", "Milch und Mehl verr\u00fchren.", "Teig ausrollen.", "Falten und zweimal wiederholen.")]
     [InlineData("Milch", "Milch und Mehl verr\u00fchren.", "Die Pfanne erhitzen.", "Teig hineingeben und backen.", "Mit dem restlichen Teig wiederholen.")]
     [InlineData("Kartoffeln", "Kartoffeln sch\u00e4len und schneiden.", "In eine Form schichten.", "Schichten wiederholen.")]
+    [InlineData("Butter", "Butter und Mehl verr\u00fchren.", "Kekse portionsweise backen.")]
+    [InlineData("Butter", "Butter in einer Pfanne erhitzen.", "Pfannkuchen backen.")]
+    [InlineData("Milch", "Milch und Mehl verr\u00fchren.", "Kartoffeln in eine Form legen.", "Noch zwei Schichten einf\u00fcllen.")]
+    [InlineData("Kartoffeln", "Kartoffeln kochen.", "Fl\u00fcssigkeit nachgiessen.")]
     public void OtherFoodsAndOtherWork_LeaveTheAmount(string word, params string[] screens) => Assert.True(Shows(word, screens));
 
     [Theory]

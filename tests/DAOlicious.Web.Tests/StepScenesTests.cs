@@ -79,6 +79,52 @@ public sealed partial class StepScenesTests
         Assert.Equal([StepScene.Pan, StepScene.Pan], StepScenes.ForAll(["Teig in die Pfanne geben und 5 Minuten backen.", "Vierteln, wenden und 3 Minuten fertig backen."]));
 
     [Theory]
+    [InlineData("Eine Kelle Teig hineingeben und auf beiden Seiten goldbraun backen.", StepScene.Pan)]
+    [InlineData("Pfannkuchen darin goldgelb backen.", StepScene.Pan)]
+    [InlineData("Aus dem Teig dünne Omeletten backen.", StepScene.Pan)]
+    [InlineData("Den Teig portionsweise darin backen.", StepScene.Pan)]
+    [InlineData("Nacheinander dünne Fladen backen.", StepScene.Pan)]
+    [InlineData("Pro Seite 2 Minuten backen, auf einen Teller legen.", StepScene.Pan)]
+    [InlineData("Goldbraun backen.", StepScene.None)]
+    [InlineData("Wenden und 25 Minuten backen.", StepScene.None)]
+    [InlineData("Alles in die Form geben und 20 Minuten backen.", StepScene.Oven)]
+    [InlineData("Pfannkuchen füllen, in die Form legen und backen.", StepScene.Oven)]
+    [InlineData("Darauf verteilen und bei 200 \u00b0C backen.", StepScene.Oven)]
+    [InlineData("Auf den Pizzateig geben, die Pizza 12 Minuten backen.", StepScene.Oven)]
+    [InlineData("Die Bleche nacheinander 12 Minuten backen.", StepScene.Oven)]
+    public void BakingAfterAPanWasHeated_StaysThere_WhenItCanOnlyBeThePan(string step, StepScene expected) =>
+        Assert.Equal(expected, StepScenes.ForAll(["Butter in einer Pfanne erhitzen.", step])[1]);
+
+    [Theory]
+    [InlineData("Omeletten in Butter backen.", StepScene.Pan)]
+    [InlineData("Puffer in heissem Öl knusprig backen.", StepScene.Pan)]
+    [InlineData("Öl auf 170 \u00b0C erhitzen und die Krapfen im heissen Öl 4 Minuten backen.", StepScene.Pan)]
+    [InlineData("Backe die Blüten in Butterschmalz.", StepScene.Pan)]
+    [InlineData("Waffeln im Waffeleisen backen.", StepScene.None)]
+    [InlineData("Bake in the waffle iron.", StepScene.None)]
+    [InlineData("Waffeln goldgelb backen.", StepScene.None)]
+    [InlineData("Auf beiden Seiten goldbraun backen.", StepScene.None)]
+    [InlineData("Kartoffeln in Öl wenden und 40 Minuten backen.", StepScene.Oven)]
+    [InlineData("Mit heisser Butter bestreichen und backen.", StepScene.Oven)]
+    [InlineData("Den Apfelkuchen backen.", StepScene.Oven)]
+    [InlineData("Plätzchen goldgelb backen.", StepScene.Oven)]
+    [InlineData("Omeletten im Ofen backen.", StepScene.Oven)]
+    public void BakingWithoutAVessel_IsReadFromTheFood(string step, StepScene expected) => Assert.Equal(expected, StepScenes.Of(step));
+
+    [Fact]
+    public void BakingInHotFat_StaysInThePotThatHeatedIt_ButNotAmongBoilingPotatoes()
+    {
+        Assert.Equal([StepScene.Pot, StepScene.Pot], StepScenes.ForAll(["Öl in einem Topf erhitzen.", "Krapfen darin goldbraun backen."]));
+        Assert.Equal([StepScene.Pot, StepScene.Pan], StepScenes.ForAll(["Kartoffeln in Salzwasser kochen.", "Puffer in Butter backen."]));
+    }
+
+    [Fact]
+    public void WhatWasBakedInAPan_BakesLongOnlyInTheOven() =>
+        Assert.Equal(
+            [StepScene.Pan, StepScene.Pan, StepScene.Pan, StepScene.Oven],
+            StepScenes.ForAll(["Butter in einer Pfanne erhitzen.", "Pfannkuchen backen.", "Wenden und fertig backen.", "Füllen, aufrollen und 20 Minuten backen."]));
+
+    [Theory]
     [InlineData("Bis 65 \u00b0C Kerntemperatur im Ofen garen.", null)]
     [InlineData("Wasser auf 40 \u00b0C erw\u00e4rmen, Ofen auf 200 \u00b0C heizen.", "200\u00b0")]
     [InlineData("Ofen auf 180-200 \u00b0C heizen.", null)]

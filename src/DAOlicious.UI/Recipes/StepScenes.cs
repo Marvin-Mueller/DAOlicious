@@ -75,6 +75,12 @@ public static partial class StepScenes
     {
         ArgumentNullException.ThrowIfNull(text);
         var folded = StepWork.Fold(text);
+        // There is no picture of a waffle iron either, which gets hot and bakes as an oven does.
+        if (WaffleIron().IsMatch(folded))
+        {
+            return StepScene.None;
+        }
+
         var steams = Steams().IsMatch(folded);
         if (OvenItself().IsMatch(folded) || (!steams && OvenDishes.Read(folded).Cooks))
         {
@@ -102,7 +108,7 @@ public static partial class StepScenes
         var elsewhere = Bowl().IsMatch(folded) || Fills().IsMatch(folded);
         if (StepWork.NamesOven(text))
         {
-            return bakesInIt && onHeat == StepScene.Pan && !elsewhere ? StepScene.Pan : StepScene.Oven;
+            return Bakes(text, folded, onHeat, bakesInIt && !elsewhere, boilsInIt);
         }
 
         // Rice or pasta on the side cooks in a pot of its own, never in the pan of the step before.
@@ -132,6 +138,53 @@ public static partial class StepScenes
                 (Cools().Match(folded), StepScene.Cool), (Cuts().Match(folded), StepScene.Cut),
                 (mix, StepScene.Mix), (Fills().Match(folded), StepScene.Dish), (Serves().Match(folded), StepScene.Serve))
             ?? StepScene.None;
+    }
+
+    /// <summary>
+    /// Where something bakes when no vessel is named: German calls both "backen", the cake in the oven and the pancake in
+    /// the pan. <see cref="StepScene.None"/> when it may be either.
+    /// </summary>
+    private static StepScene Bakes(string text, string folded, StepScene onHeat, bool bakesInIt, bool boilsInIt)
+    {
+        var clauses = Clause().Split(text).Select(StepWork.Fold).ToList();
+        if (!GermanBakes().IsMatch(folded) || Fills().IsMatch(folded) || OnATray().IsMatch(folded)
+            || clauses.Exists(clause => OvenHeat().IsMatch(clause) && !OtherHeat(clause)))
+        {
+            return StepScene.Oven;
+        }
+
+        var takesLong = TakesLong().IsMatch(folded);
+        var turns = Turns().IsMatch(folded);
+        // Fat for frying is in the pan, or in the pot that got it hot; not in one where something boils.
+        var fries = onHeat == StepScene.Pot && !boilsInIt ? StepScene.Pot : StepScene.Pan;
+        if ((!takesLong && (HotFat().IsMatch(folded) || clauses.Exists(clause => InFat().IsMatch(clause) && GermanBakes().IsMatch(clause))))
+            || (PanFood().IsMatch(folded) && (turns || !takesLong)))
+        {
+            return fries;
+        }
+
+        if (Waffles().IsMatch(folded))
+        {
+            return StepScene.None;
+        }
+
+        if (bakesInIt && onHeat == StepScene.Pan && !takesLong)
+        {
+            return StepScene.Pan;
+        }
+
+        // Nothing was on the stove, and it takes longer than a pan does.
+        if (OvenFood().IsMatch(folded) || (takesLong && onHeat == StepScene.None))
+        {
+            return StepScene.Oven;
+        }
+
+        if (turns || (onHeat != StepScene.None && PointsBack().IsMatch(folded)))
+        {
+            return onHeat == StepScene.None || takesLong || (onHeat == StepScene.Pot && boilsInIt) ? StepScene.None : onHeat;
+        }
+
+        return onHeat == StepScene.Pan && !takesLong ? StepScene.None : StepScene.Oven;
     }
 
     /// <summary>Whether the step does something away from the stove, whatever it carries along ("die restlichen Auberginen").</summary>
@@ -193,8 +246,46 @@ public static partial class StepScenes
     [GeneratedRegex(@"OFEN(?!FEST|KARTOFFEL|GEMUESE|FRISCH)|\bOVEN|UEBERBACKEN|GRATINIER|\bBAKE\b|(?<!PAPEL DE )\bHORN(?:O|EA)", Options, RegexLimits.MatchMs)]
     private static partial Regex OvenItself();
 
-    [GeneratedRegex(@"\b(?:GE)?BACKEN\b", Options, RegexLimits.MatchMs)]
+    [GeneratedRegex(@"\b(?:GEBACKEN|BACK(?:EN?|T|ST))\b", Options, RegexLimits.MatchMs)]
     private static partial Regex GermanBakes();
+
+    [GeneratedRegex(@"WAFFELEISEN|WAFFELAUTOMAT|\bWAFFLE (?:IRON|MAKER)|\bGOFRERA|\bWAFFLERA", Options, RegexLimits.MatchMs)]
+    private static partial Regex WaffleIron();
+
+    [GeneratedRegex(@"WAFFELN?\b", Options, RegexLimits.MatchMs)]
+    private static partial Regex Waffles();
+
+    /// <summary>The tray in the plural and the paper on it, beside <see cref="Fills"/>.</summary>
+    [GeneratedRegex(@"BLECHEN?\b|\bAUF (?:\w+ )?BACKPAPIER|FOERMCHEN|FORMEN\b(?= (?:FUELLEN|GEBEN|VERTEILEN))", Options, RegexLimits.MatchMs)]
+    private static partial Regex OnATray();
+
+    [GeneratedRegex(@"\d{2,3}\s*(?:\u00b0|\u00ba|GRAD\b)|UMLUFT|HEISSLUFT|(?:OBER|UNTER)HITZE", Options, RegexLimits.MatchMs)]
+    private static partial Regex OvenHeat();
+
+    /// <summary>A quarter of an hour or more, longer than anything stays on one side in a pan.</summary>
+    [GeneratedRegex(@"\b(?:1[5-9]|[2-9]\d|\d{3})\s*MIN|\bSTUNDE|VIERTELSTUNDE", Options, RegexLimits.MatchMs)]
+    private static partial Regex TakesLong();
+
+    /// <summary>Baked from one side, then from the other.</summary>
+    [GeneratedRegex(@"\bSEITEN?\b|\bWENDEN\b|\bGEWENDET\b|\bUMDREHEN\b", Options, RegexLimits.MatchMs)]
+    private static partial Regex Turns();
+
+    /// <summary>What is baked goes into the pan of the step before, or bit by bit.</summary>
+    [GeneratedRegex(@"\bDARIN\b|HINEIN|PORTIONSWEISE|PORTIONENWEISE|NACHEINANDER", Options, RegexLimits.MatchMs)]
+    private static partial Regex PointsBack();
+
+    [GeneratedRegex(@"\bI(?:NS?|M) (?:\w+ ){0,3}?\w*(?:BUTTER|OEL|FETT|SCHMALZ|MARGARINE)\b(?!-)", Options, RegexLimits.MatchMs)]
+    private static partial Regex InFat();
+
+    [GeneratedRegex(@"\bI(?:NS?|M) (?:\w+ )?HEISSE[MNRS]? \w*(?:BUTTER|OEL|FETT|SCHMALZ|MARGARINE)\b", Options, RegexLimits.MatchMs)]
+    private static partial Regex HotFat();
+
+    /// <summary>What is baked in a pan and nowhere else.</summary>
+    [GeneratedRegex(@"PFANNE?KUCHEN|EIERKUCHEN|PALATSCHINKEN?\b|OMELETT|\bCREPES?\b|PUFFERN?\b|REIBEKUCHEN|\bROESTI\b|PLAETZLI\b|\bBLINIS?\b|FLAEDL[IE]\b|\bPANCAKES?\b|SCHMARRE?N\b|BRATLINGE?N?\b|\bARME[NR]? RITTER|FOTZELSCHNITTEN", Options, RegexLimits.MatchMs)]
+    private static partial Regex PanFood();
+
+    [GeneratedRegex(@"\b\w*(?<!PFANN|PFANNE|EIER|REIBE)KUCHENS?\b|BROTE?\b|BROETCHEN|\bWECKEN\b|TORTEN?\b|TARTES?\b|QUICHES?\b|\bWAEHEN?\b|PIZZ(?:A|AS|EN)\b|KEKSE?N?\b|GUETZLI|PLAETZCHEN|COOKIES?\b|BISKUIT|MUFFINS?\b|STRUDEL|AUFLAUF|GRATIN|LASAGNE|BAGUETTE|BAISERS?\b|MERINGUE", Options, RegexLimits.MatchMs)]
+    private static partial Regex OvenFood();
 
     [GeneratedRegex(@"\bDAMPF\b|DAEMPFEN\b|DAMPFGAR|\bSTEAM (?:FOR|THE|OVER|UNTIL)\b|\bSTEAMER\b|\bAL VAPOR\b", Options, RegexLimits.MatchMs)]
     private static partial Regex Steams();

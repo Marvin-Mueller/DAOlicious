@@ -71,7 +71,7 @@ internal static partial class StepShare
         var words = AnyWord().Matches(screen);
         return Enumerable.Range(0, words.Count).Any(n =>
             (IsRest(words, n) && !IsOfSomethingElse(screen, words, n, line, ingredients))
-            || (Liquid().IsMatch(At(words, n)) && More().IsMatch(At(words, n - 1)))
+            || (Liquid().IsMatch(At(words, n)) && (More().IsMatch(At(words, n - 1)) || (PoursOn().IsMatch(At(words, n + 1)) && IsLiquid(ingredients[line]))))
             || IsOtherName(words[n].Value, line, ingredients));
     }
 
@@ -84,6 +84,14 @@ internal static partial class StepShare
         || AnyWord().Matches(behind).Any(word => IsOtherName(word.Value, line, ingredients) && !PointsBack().IsMatch(StepWork.Fold(behind[..word.Index])));
 
     /// <summary>
+    /// Whether the fat of the screen <paramref name="at"/> is for frying one piece after another ("Butter erhitzen. Pfannkuchen
+    /// nacheinander backen."): each takes a bit of it. What was stirred into a dough is all in there.
+    /// </summary>
+    public static bool FriesInTurns(IReadOnlyList<string> screens, int at, RecipeIngredientDto line) =>
+        FatName().IsMatch(NameOf(line)) && !StepWork.MixIn(StepWork.Fold(screens[at])).Success
+        && screens.Skip(at).Any(screen => InTurns().IsMatch(StepWork.Fold(screen)) && StepWork.IsHot(screen));
+
+    /// <summary>
     /// Whether the steps up to a repeat ("Schichten wiederholen", "bis alles aufgebraucht ist") use the food of the screen
     /// <paramref name="at"/> bit by bit: it is one of the layers, or nothing was stirred together from there on
     /// (what went into a batter is all in there, however often the baking is repeated).
@@ -93,13 +101,14 @@ internal static partial class StepShare
         for (var n = at; n < screens.Count; n++)
         {
             var folded = StepWork.Fold(screens[n]);
-            if (!Repeats().IsMatch(folded))
+            var repeats = Repeats().IsMatch(folded);
+            if (!repeats && !(n > at && MoreLayers().IsMatch(folded)))
             {
                 continue;
             }
 
             // "Repeat the layers", and no step before calls them layers: any of them may be one.
-            var firstLayer = Enumerable.Range(0, n).FirstOrDefault(i => Layers().IsMatch(StepWork.Fold(screens[i])), Layers().IsMatch(folded) ? 0 : n);
+            var firstLayer = Enumerable.Range(0, n).FirstOrDefault(i => Layers().IsMatch(StepWork.Fold(screens[i])), repeats && Layers().IsMatch(folded) ? 0 : n);
             if (at >= firstLayer || !Enumerable.Range(at, n - at).Any(i => StepWork.MixIn(StepWork.Fold(screens[i])).Success))
             {
                 return true;
@@ -135,11 +144,18 @@ internal static partial class StepShare
     /// <summary>"Käse", "Kräuter": what a recipe may call a line by its kind; its department says which kinds it can be.</summary>
     private static bool IsKindOf(string folded, RecipeIngredientDto line)
     {
-        var name = StepWork.Fold($"{line.Item} {line.CanonicalName} {line.RawText}");
+        var name = NameOf(line);
         return (Cheese().IsMatch(folded) && line.Department is null or "dairy" && !OtherDairy().IsMatch(name))
             || (Herbs().IsMatch(folded) && line.Department is null or "produce" or "spices" && HerbName().IsMatch(name))
-            || (NutsOrSeeds().IsMatch(folded) && NutName().IsMatch(name));
+            || (NutsOrSeeds().IsMatch(folded) && NutName().IsMatch(name))
+            || (Fat().IsMatch(folded) && FatName().IsMatch(name))
+            || (Stock().IsMatch(folded) && Stock().IsMatch(name));
     }
+
+    private static string NameOf(RecipeIngredientDto line) => StepWork.Fold($"{line.Item} {line.CanonicalName} {line.RawText}");
+
+    private static bool IsLiquid(RecipeIngredientDto line) =>
+        LiquidUnit().IsMatch(line.Unit ?? "") || Stock().IsMatch(NameOf(line)) || LiquidName().IsMatch(NameOf(line));
 
     private static IEnumerable<string> OwnWords(RecipeIngredientDto line) =>
         AnyWord().Matches($"{line.RawText} {line.Item} {line.CanonicalName}").Select(m => StepWork.Fold(m.Value));
@@ -266,7 +282,31 @@ internal static partial class StepShare
     [GeneratedRegex(@"^(?:FLUESSIGKEIT|LIQUID|LIQUIDO)$", Options, RegexLimits.MatchMs)]
     private static partial Regex Liquid();
 
-    [GeneratedRegex(@"^(?:MEHR|NOCHMALS?|WEITERE|ETWAS|MORE|EXTRA|SOME|MAS)$", Options, RegexLimits.MatchMs)]
+    /// <summary>"Flüssigkeit nachgiessen": some of what was poured in before.</summary>
+    [GeneratedRegex(@"^(?:NACH|AN|AUF|ZU|DAZU|HINZU|UEBER)(?:ZU)?(?:GIESS|GEB|FUELL|FUEG)\w*$", Options, RegexLimits.MatchMs)]
+    private static partial Regex PoursOn();
+
+    [GeneratedRegex(@"^(?:ML|CL|DL|L|LITER|LITRES?|LITERS?|LITROS?)$", RegexOptions.IgnoreCase | Options, RegexLimits.MatchMs)]
+    private static partial Regex LiquidUnit();
+
+    [GeneratedRegex(@"MILCH\b|RAHM\b|SAHNE\b|WEIN\b|SAFT\b|WASSER\b|\bBIER\b|\bMILK\b|\bCREAM\b|\bWINE\b|\bJUICE\b|\bLECHE\b|\bNATA\b|\bVINO\b|\bZUMO\b", Options, RegexLimits.MatchMs)]
+    private static partial Regex LiquidName();
+
+    /// <summary>One and the same thing by several names.</summary>
+    [GeneratedRegex(@"(?:BRUEHE|BOUILLON|FOND|STOCK|BROTH|CALDO)\b", Options, RegexLimits.MatchMs)]
+    private static partial Regex Stock();
+
+    [GeneratedRegex(@"^(?:\w*FETTE?S?|FAT|GRASA)$", Options, RegexLimits.MatchMs)]
+    private static partial Regex Fat();
+
+    /// <summary>What a pan is greased with; a nut butter is none.</summary>
+    [GeneratedRegex(@"(?<!NUSS|MANDEL|KAKAO|\bPEANUT |\bALMOND |\bNUT )BUTTER\b|MARGARINE|SCHMALZ\b|\bGHEE\b|OEL\b|FETT\b|\bOIL\b|\bLARD\b|\bACEITE\b|\bMANTEQUILLA|\bMANTECA", Options, RegexLimits.MatchMs)]
+    private static partial Regex FatName();
+
+    [GeneratedRegex(@"NACHEINANDER|PORTIONSWEISE|\bONE AFTER (?:THE OTHER|ANOTHER)|\bONE BY ONE\b|\bAT A TIME\b|\bIN BATCHES\b|\bUN[AO] (?:A|POR) UN[AO]\b|\b(?:EN|POR) TANDAS\b", Options, RegexLimits.MatchMs)]
+    private static partial Regex InTurns();
+
+    [GeneratedRegex(@"^(?:MEHR|WIEDER|NOCHMALS?|WEITERE|ETWAS|MORE|EXTRA|SOME|MAS)$", Options, RegexLimits.MatchMs)]
     private static partial Regex More();
 
     [GeneratedRegex(@"^(?:KRAEUTERN?|HERBS?|HIERBAS?)$", Options, RegexLimits.MatchMs)]
@@ -292,8 +332,12 @@ internal static partial class StepShare
     [GeneratedRegex(@"\b(?:IM|IN (?:DEM|DIESEM|THE|THAT)|EN EL)(?: \w+)?\s*$", Options, RegexLimits.MatchMs)]
     private static partial Regex PointsBack();
 
-    [GeneratedRegex(@"WIEDERHOL|\bSO (?:WEITER|FORT)|\bWEITER\w*(?: SO)? \w*SCHICHT|WEITERSCHICHT|\bUSW\b|(?:AUF|VER)GEBRAUCHT|\bREPEAT|\bCONTINUE LAYER|\bUSED UP|\bREPET|\bREPIT|\bAGOTAR|\bACABAR (?:CON )?(?:TODO|LOS|LAS)", Options, RegexLimits.MatchMs)]
+    [GeneratedRegex(@"WIEDERHOL|\bSO (?:WEITER|FORT)|\bWEITER\w*(?: SO)? \w*SCHICHT|WEITERSCHICHT|\bUSW\b|(?:AUF|VER)GEBRAUCHT|\bVORGANG\b|\bBIS DIE FORM VOLL|\b(?:EBENSO|GENAUSO|GLEICH) VERFAHREN|\bREPEAT|\b(?:CONTINUE|KEEP(?: ON)?) LAYER|\bUNTIL (?:\w+ ){1,4}(?:USED|FULL)\b|\bDO THE SAME\b|\bUSED UP|\bHA(?:Z|CER|GA) LO MISMO|\bREPET|\bREPIT|\bAGOTAR|\bACABAR (?:CON )?(?:TODO|LOS|LAS)", Options, RegexLimits.MatchMs)]
     private static partial Regex Repeats();
+
+    /// <summary>Further layers, whatever is done with them; the first one took only a share.</summary>
+    [GeneratedRegex(@"\b(?:NOCH|WEITERE[NRS]?|(?:NAECHST|ZWEIT|DRITT|NEU|LETZT)E[NRS]?|MORE|ANOTHER|FURTHER|SECOND|THIRD|NEXT|FINAL|OTRAS?|SEGUNDA|TERCERA|SIGUIENTES?) (?:\w+ ){0,2}?(?:\w*SCHICHT(?:EN)?|LAGEN?|LAYERS?|CAPAS?)\b", Options, RegexLimits.MatchMs)]
+    private static partial Regex MoreLayers();
 
     [GeneratedRegex(@"SCHICHT|\bLAGEN?\b|\bLAYER|\bCAPAS?\b", Options, RegexLimits.MatchMs)]
     private static partial Regex Layers();
