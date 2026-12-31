@@ -95,6 +95,7 @@ public sealed class HistoryUndo(
                 case { Source: HistorySource.Cooked, Group: { } dish } when undo && CookFinish.Undo(household, dish, now, audiences) is not null:
                     return true;
                 default:
+                    var pantry = household.Pantry.All();
                     foreach (var store in household.HistoryRows)
                     {
                         var rows = plan!.Rows.Where(r => r.Store == store.Name).ToDictionary(r => r.Key, r => r.After, StringComparer.Ordinal);
@@ -108,7 +109,7 @@ public sealed class HistoryUndo(
                     Teach(household, entry, plan.Rows, undo, now);
                     if (!undo && entry.Source == HistorySource.Cooked)
                     {
-                        household.Cooked.Redo(entry.Group, now, plan.Rows.Where(r => r.Store == "pantry").Select(r => r.Key).ToHashSet(StringComparer.Ordinal));
+                        household.Cooked.Redo(entry.Group, now, pantry, household.Pantry.All());
                     }
 
                     return true;

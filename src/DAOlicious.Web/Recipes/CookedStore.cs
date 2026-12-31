@@ -27,6 +27,7 @@ public sealed record CookedAnswer(string PersonId, bool? Tolerated, int? Stars, 
 /// <param name="Swaps">The answers stored for substitutes.</param>
 /// <param name="Emptied">When a later tap said that something it had left is empty; null when none did.</param>
 /// <param name="Undone">When it was undone; it then only waits for being put back. Null while it counts.</param>
+/// <param name="Redone">When it was put back: from then on it counts as the later one of two dishes.</param>
 public sealed record CookedDish(
     string Id,
     string RecipeId,
@@ -38,8 +39,13 @@ public sealed record CookedDish(
     IReadOnlyList<CookedAnswer> Answers,
     IReadOnlyList<SubstituteAnswer> Swaps,
     DateTimeOffset? Emptied = null,
-    DateTimeOffset? Undone = null)
+    DateTimeOffset? Undone = null,
+    DateTimeOffset? Redone = null)
 {
+    /// <summary>When it took from the pantry, which is what puts two dishes in order.</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public DateTimeOffset Took => Redone ?? Stored;
+
     /// <summary>What left the pantry in an amount to name, or completely.</summary>
     [System.Text.Json.Serialization.JsonIgnore]
     public IReadOnlyList<PantryTake> TakenOut => [.. Takes.Where(t => t.Gone || t.Taken.Count > 0)];
@@ -116,7 +122,7 @@ public sealed class CookedStore(HouseholdFolder household)
         ArgumentNullException.ThrowIfNull(dish);
         lock (_gate)
         {
-            return [.. Load(dish.Stored).Where(d => d.Id != dish.Id && (d.Emptied ?? d.Stored) > dish.Stored).SelectMany(d => d.Takes)];
+            return [.. Load(dish.Stored).Where(d => d.Id != dish.Id && (d.Emptied ?? d.Took) > dish.Took).SelectMany(d => d.Takes)];
         }
     }
 
@@ -153,26 +159,33 @@ public sealed class CookedStore(HouseholdFolder household)
             }
 
             revert(dish);
-            _file.Save([.. Stored(now).Select(d => d.Id == id ? d with { Answers = [], Swaps = [], Undone = now } : d)]);
+            _file.Save([.. Stored(now).Select(d => d switch
+            {
+                _ when d.Id == id => d with { Answers = [], Swaps = [], Undone = now },
+                { Undone: null } when d.Took > dish.Took => OpenedInstead(d, dish),
+                _ => d,
+            })]);
             return dish;
         }
     }
 
     /// <summary>
-    /// Lets an undone cooking count again, as if it had never been undone: same moment, same amounts.
+    /// Lets an undone cooking count again: the same cooking, but what it took it took now.
     /// Without this a second tap would take the food out again, and the undo of an earlier dish would not
     /// know who had used up the rest.
     /// </summary>
     /// <param name="id">The cooking.</param>
     /// <param name="now">Now.</param>
-    /// <param name="taken">Keys of the pantry rows it took from again; what it did not take, a later undo must not give back.</param>
-    public void Redo(string? id, DateTimeOffset now, IReadOnlySet<string> taken)
+    /// <param name="before">The pantry before it took again.</param>
+    /// <param name="after">The pantry since. A row that did not change is not its own any more, so a later undo leaves it alone.</param>
+    public void Redo(string? id, DateTimeOffset now, IReadOnlyList<PantryItem> before, IReadOnlyList<PantryItem> after)
     {
-        ArgumentNullException.ThrowIfNull(taken);
+        ArgumentNullException.ThrowIfNull(before);
+        ArgumentNullException.ThrowIfNull(after);
         lock (_gate)
         {
             _file.Save([.. Stored(now).Select(d => d.Id == id
-                ? d with { Undone = null, Takes = [.. d.Takes.Where(t => t is { Gone: false, Taken.Count: 0 } || taken.Contains(t.Before.Key))] }
+                ? d with { Undone = null, Redone = now, Emptied = null, Takes = Pantry.TakesAgain(before, after, d.Takes) }
                 : d)]);
         }
     }
@@ -200,12 +213,7 @@ public sealed class CookedStore(HouseholdFolder household)
     }
 
     /// <summary>The cookings that count.</summary>
-    private List<CookedDish> Load(DateTimeOffset now)
-    {
-        var all = Stored(now);
-        var undone = all.Where(d => d.Undone is not null).ToList();
-        return [.. all.Where(d => d.Undone is null).Select(d => undone.Where(u => u.Stored < d.Stored).Aggregate(d, OpenedInstead))];
-    }
+    private List<CookedDish> Load(DateTimeOffset now) => [.. Stored(now).Where(d => d.Undone is null)];
 
     private List<CookedDish> Stored(DateTimeOffset now) =>
         [.. (_file.Load(d => d is { Id: not null, RecipeId: not null, Title: not null, Takes: not null, Restocked: not null, Answers: not null, Swaps: not null }) ?? [])

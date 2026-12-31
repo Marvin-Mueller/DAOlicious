@@ -24,6 +24,7 @@
   "mic": { "icon": "microphone" },
   "speaker": { "icon": "speaker-high" },
   "leaf": { "icon": "leaf" },
+  "history": { "icon": "clock-counter-clockwise" },
   "clock": { "icon": "clock", "bar": true },
   "users": { "icon": "users", "bar": true },
   "pencil": { "icon": "pencil-simple", "bar": true },

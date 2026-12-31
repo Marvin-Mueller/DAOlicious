@@ -194,6 +194,39 @@ public static partial class Pantry
                 .Select(t => t.Before with { Amounts = t.Taken, Opened = t.Before.Opened ?? cookedOn })];
     }
 
+    /// <summary>
+    /// What a cooking that was put back took this time, read from the rows as they were and as they are:
+    /// another dish may have used the same food meanwhile, so it can take the last of it now. A row that
+    /// did not change stays only when nobody knew how much was used and the pack was open already: undoing
+    /// that changes nothing, but it can still be said to be empty.
+    /// </summary>
+    public static IReadOnlyList<PantryTake> TakesAgain(IReadOnlyList<PantryItem> before, IReadOnlyList<PantryItem> after, IReadOnlyList<PantryTake> takes)
+    {
+        ArgumentNullException.ThrowIfNull(before);
+        ArgumentNullException.ThrowIfNull(after);
+        ArgumentNullException.ThrowIfNull(takes);
+        List<PantryTake> again = [];
+        foreach (var take in takes)
+        {
+            var row = before.FirstOrDefault(p => p.Key == take.Before.Key);
+            var left = after.FirstOrDefault(p => p.Key == take.Before.Key);
+            if (row is not null && left is null)
+            {
+                again.Add(new PantryTake(row, row.Amounts, Gone: true, Unclear: false));
+            }
+            else if (row is not null && Differs([row], [left!]))
+            {
+                again.Add(new PantryTake(row, [.. row.Amounts.Select(a => a with { Amount = Math.Round(a.Amount - In(left, a.Unit), 6) }).Where(a => a.Amount > Rounding)], Gone: false, take.Unclear));
+            }
+            else if (take is { Gone: false, Unclear: true, Taken.Count: 0, Before.Opened: not null })
+            {
+                again.Add(take);
+            }
+        }
+
+        return again;
+    }
+
     /// <summary>Whether two states of the pantry differ in a row, an amount or an opened pack.</summary>
     public static bool Differs(IReadOnlyList<PantryItem> before, IReadOnlyList<PantryItem> after)
     {

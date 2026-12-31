@@ -113,5 +113,31 @@ public static class MarketChains
         return market.Name.StartsWith(chain, StringComparison.OrdinalIgnoreCase) ? chain : market.Name;
     }
 
+    /// <summary>
+    /// What stands beside a chain's logo: nothing, or with another market of that chain in the household
+    /// what tells them apart, the rest of the name ("Limmatplatz") or else the street.
+    /// </summary>
+    public static string Branch(Market market, IEnumerable<Market> household)
+    {
+        ArgumentNullException.ThrowIfNull(market);
+        ArgumentNullException.ThrowIfNull(household);
+        var others = household.Where(m => m.Id != market.Id && m.Chain == market.Chain).ToList();
+        if (market.Chain.Length == 0 || others.Count == 0)
+        {
+            return "";
+        }
+
+        var rest = Rest(market);
+        return rest.Length > 0 && !others.Exists(m => string.Equals(Rest(m), rest, StringComparison.OrdinalIgnoreCase))
+            ? rest
+            : market.Address.Split(',')[0].Trim();
+
+        static string Rest(Market m)
+        {
+            var chain = Name(m.Chain);
+            return m.Name.StartsWith(chain, StringComparison.OrdinalIgnoreCase) ? m.Name[chain.Length..].Trim(' ', '-', ',') : m.Name;
+        }
+    }
+
     private static bool IsKey(string key) => key.Length is > 0 and <= 30 && key.All(c => char.IsAsciiLetterLower(c) || char.IsAsciiDigit(c) || c == '-');
 }

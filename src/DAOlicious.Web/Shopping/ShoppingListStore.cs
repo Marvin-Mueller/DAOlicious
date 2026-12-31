@@ -106,10 +106,24 @@ public sealed partial class ShoppingListStore(string filePath, Lock? gate = null
             return false;
         }
 
-        var clean = ShoppingList.CleanName(name);
-        Change(all => all.AddRange(WithLineMarkets(all, [new ShoppingEntry(StoreText.NewId(), clean, null, null, null, [], false, null, null, false,
-            AddedBy: addedBy, Department: KnownDepartment(department))])));
+        AddOwn([(name, department)], addedBy);
         return true;
+    }
+
+    /// <summary>Adds several own entries at once; empty names are skipped.</summary>
+    public void AddOwn(IReadOnlyCollection<(string Name, string? Department)> items, string? addedBy = null)
+    {
+        ArgumentNullException.ThrowIfNull(items);
+        List<ShoppingEntry> entries =
+        [
+            .. items.Where(static i => !string.IsNullOrWhiteSpace(i.Name)).Select(i => new ShoppingEntry(
+                StoreText.NewId(), ShoppingList.CleanName(i.Name), null, null, null, [], false, null, null, false,
+                AddedBy: addedBy, Department: KnownDepartment(i.Department))),
+        ];
+        if (entries.Count > 0)
+        {
+            Change(all => all.AddRange(WithLineMarkets(all, entries)));
+        }
     }
 
     /// <summary>Prefix of the ids of entries typed in without a connection (ADR 0017).</summary>
@@ -304,31 +318,6 @@ public sealed partial class ShoppingListStore(string filePath, Lock? gate = null
             there = all.Exists(e => ShoppingList.KeyOf(e.Name) == key);
         });
         return there;
-    }
-
-    /// <summary>Removes all ticked-off entries.</summary>
-    public void RemoveDone() => _ = TakeDone();
-
-    /// <summary>Removes all ticked-off entries and returns them (to put them away, docs/features/pantry.md).</summary>
-    public IReadOnlyList<ShoppingEntry> TakeDone() => TakeDone(_ => true);
-
-    private List<ShoppingEntry> TakeDone(Func<ShoppingEntry, bool> which)
-    {
-        List<ShoppingEntry> taken = [];
-        Change(all =>
-        {
-            taken = [.. all.Where(e => e.Done && which(e))];
-            _ = all.RemoveAll(taken.Contains);
-        });
-        return taken;
-    }
-
-    /// <summary>Removes these entries, as long as they are still ticked off, and returns them (<see cref="TripPutAway"/>).</summary>
-    public IReadOnlyList<ShoppingEntry> Take(IReadOnlyCollection<ShoppingEntry> entries)
-    {
-        ArgumentNullException.ThrowIfNull(entries);
-        var ids = entries.Select(e => e.Id).ToHashSet(StringComparer.Ordinal);
-        return TakeDone(e => ids.Contains(e.Id));
     }
 
     /// <summary>Empties the list and ends the trip: the next shop starts without a chosen market.</summary>

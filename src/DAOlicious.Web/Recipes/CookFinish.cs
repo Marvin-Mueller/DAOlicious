@@ -148,7 +148,10 @@ public static class CookFinish
     {
         var pantry = household.Pantry.All();
         var extras = household.Extras.Get(dish.RecipeId);
-        return Pantry.Differs(pantry, Pantry.PutBack(pantry, dish.Takes, cookedOn, household.Cooked.Since(dish)))
+        var since = household.Cooked.Since(dish);
+        return Pantry.Differs(pantry, Pantry.PutBack(pantry, dish.Takes, cookedOn, since))
+            // A pack that only a later dish keeps open: undoing hands it over to that one, nobody changed anything.
+            || dish.Takes.Any(t => t is { Gone: false, Before.Opened: null } && since.Any(s => s.Before.Key == t.Before.Key && (s.Gone || pantry.Any(p => p.Key == s.Before.Key))))
             || dish.Answers.Any(a => StillTried(a, extras) || StillRated(a, extras) is not null)
             || household.SubstituteExperience.ForRecipe(dish.RecipeId).Any(dish.Swaps.Contains);
     }

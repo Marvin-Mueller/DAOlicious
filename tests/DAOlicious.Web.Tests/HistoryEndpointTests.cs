@@ -139,6 +139,139 @@ public sealed partial class ShoppingEndpointsTests
         Assert.Equal([new PantryAmount(1600, "g")], Assert.Single(Pantry.All()).Amounts);
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task History_CookedPutBackAfterAnotherDish_BothCanStillBeUndone(bool gratinFirst)
+    {
+        SetupMash();
+        AtHome("Kartoffeln", 1600);
+        _ = await FinishAsync();
+        var gratin = Newest.Id;
+        _ = await UndoAsync(gratin);
+        _ = await FinishMashAsync();
+        var mash = Newest.Id;
+        _ = await UndoAsync(gratin, HistoryEndpoints.RedoPath);
+        Assert.Empty(Pantry.All());
+        Assert.DoesNotContain("Seither geändert", await HistoryPageAsync(), StringComparison.Ordinal);
+
+        _ = await UndoAsync(gratinFirst ? gratin : mash);
+        Assert.Equal([new PantryAmount(800, "g")], Assert.Single(Pantry.All()).Amounts);
+        _ = await UndoAsync(gratinFirst ? mash : gratin);
+        Assert.Equal([new PantryAmount(1600, "g")], Assert.Single(Pantry.All()).Amounts);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task History_TwoDishesFromOneUnknownPack_BothCanBeUndone_AndThePackCloses(bool gratinFirst)
+    {
+        SetupMash();
+        _ = Pantry.Add("Kartoffeln", "vegetables", new DateOnly(2026, 12, 1));
+        _ = await FinishAsync();
+        _ = await FinishMashAsync();
+        // Only the first one opened the pack, so only it changed a row and has an entry.
+        var gratin = Newest.Id;
+        var mash = Home.Cooked.Recent(DateTimeOffset.UtcNow)[0].Id;
+        Assert.DoesNotContain("Seither geändert", await HistoryPageAsync(), StringComparison.Ordinal);
+
+        if (gratinFirst)
+        {
+            _ = await UndoAsync(gratin);
+            Assert.True(Newest.IsUndone);
+            _ = Assert.NotNull(Pantry.All()[0].Opened);
+        }
+
+        _ = await PostAsync("/recipe/stampf", CookFinish.UndoPath, new() { ["id"] = mash });
+        if (!gratinFirst)
+        {
+            _ = await UndoAsync(gratin);
+        }
+
+        Assert.Null(Assert.Single(Pantry.All()).Opened);
+    }
+
+    [Fact]
+    public async Task History_ADishCookedAfterAnUndo_KeepsTheDayAPersonOpenedThePack()
+    {
+        SetupMash();
+        AtHome("Kartoffeln", 800);
+        _ = await FinishAsync();
+        _ = await UndoAsync(Newest.Id);
+        var opened = new DateOnly(2026, 12, 20);
+        _ = Pantry.Update("KARTOFFELN", 800, "g", opened);
+        _ = await FinishMashAsync();
+
+        _ = await UndoAsync(Newest.Id);
+
+        Assert.Equal(opened, Assert.Single(Pantry.All()).Opened);
+    }
+
+    [Fact]
+    public async Task History_CookedPutBack_LeavesARowSomebodyChangedAlone_AlsoAtTheNextUndo()
+    {
+        AtHome("Kartoffeln", 1000);
+        _ = Pantry.Add("Laktosefreie Sahne", "dairy", new DateOnly(2026, 12, 1));
+        _ = await FinishAsync();
+        var today = Pantry.All().Single(p => p.Name == "Laktosefreie Sahne").Opened;
+        _ = Assert.NotNull(today);
+        _ = await UndoAsync(Newest.Id);
+        _ = Pantry.Update("LAKTOSEFREIE SAHNE", 200, "ml", today);
+        _ = await UndoAsync(Newest.Id, HistoryEndpoints.RedoPath);
+
+        _ = await UndoAsync(Newest.Id);
+
+        Assert.Equal(1000, Pantry.All().Single(p => p.Name == "Kartoffeln").Amounts[0].Amount);
+        Assert.Equal(today, Pantry.All().Single(p => p.Name == "Laktosefreie Sahne").Opened);
+    }
+
+    /// <summary>Whatever was cooked, undone and put back in whatever order: once all of it is undone, all the food is back.</summary>
+    [Theory]
+    [InlineData(1600)]
+    [InlineData(1200)]
+    [InlineData(5000)]
+    public async Task History_AnyOrderOfCookingAndUndoing_LosesNothing(double grams)
+    {
+        SetupMash();
+        for (var seed = 0; seed < 12; seed++)
+        {
+#pragma warning disable CA5394 // a repeatable order, nothing secret
+            Random random = new(seed);
+            _ = Pantry.UseUp("KARTOFFELN");
+            AtHome("Kartoffeln", grams);
+            List<string> steps = [];
+            for (var step = 0; step < 8; step++)
+            {
+                var entries = Home.History.Recent(DateTimeOffset.UtcNow);
+                var pick = random.Next(5);
+                if (pick < 2 || entries.Count == 0)
+                {
+                    steps.Add(pick == 0 ? "gratin" : "mash");
+                    _ = pick == 0 ? await FinishAsync() : await FinishMashAsync();
+                }
+                else
+                {
+                    var entry = entries[random.Next(entries.Count)];
+                    steps.Add($"{(entry.IsUndone ? "redo" : "undo")} {entry.RecipeId}");
+                    _ = await UndoAsync(entry.Id, entry.IsUndone ? HistoryEndpoints.RedoPath : HistoryEndpoints.UndoPath);
+                }
+            }
+
+            foreach (var entry in Home.History.Recent(DateTimeOffset.UtcNow).Where(e => !e.IsUndone).OrderBy(_ => random.Next()).ToList())
+            {
+                _ = await UndoAsync(entry.Id);
+            }
+#pragma warning restore CA5394
+
+            var played = $"seed {seed}: {string.Join(", ", steps)}";
+            Assert.True(Home.History.Recent(DateTimeOffset.UtcNow).All(e => e.IsUndone), played);
+            Assert.True(Pantry.All() is [{ Amounts: [{ Unit: "g" } amount] }] && Math.Abs(amount.Amount - grams) < 0.01,
+                $"{played} -> {string.Join(", ", Pantry.All().SelectMany(p => p.Amounts))}");
+            File.Delete(Path.Combine(_dir, HistoryStore.FileName));
+            File.Delete(Path.Combine(_dir, CookedStore.FileName));
+        }
+    }
+
     [Fact]
     public async Task History_CookedAnew_KeepsTheUndoneOneAway()
     {
