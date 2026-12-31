@@ -335,6 +335,17 @@ public sealed class PantryCookedTests
         Assert.Equal(Thursday, Assert.Single(Pantry.PutBack(cupboard.Rows, first, Monday, On(Thursday, second))).Opened);
     }
 
+    /// <summary>A dish that was put back shows its own day on a pack another dish had opened.</summary>
+    [Fact]
+    public void PutBack_ADayTheDishMovedToItsOwn_GoesBackToTheDayItFound()
+    {
+        Cupboard cupboard = new([Row("Kartoffeln", new PantryAmount(1000, "g")) with { Opened = Thursday }]);
+        var takes = cupboard.Cook(Line("Kartoffeln", 200, "g"), Monday);
+        var moved = cupboard.Rows.Select(p => p with { Opened = Monday }).ToList();
+
+        Assert.Equal(Thursday, Assert.Single(Pantry.PutBack(moved, takes, Monday)).Opened);
+    }
+
     private static LaterTake[] On(DateOnly day, IReadOnlyList<PantryTake> takes) => [.. takes.Select(t => new LaterTake(t, day))];
 
     private sealed class Cupboard(IReadOnlyList<PantryItem> rows)

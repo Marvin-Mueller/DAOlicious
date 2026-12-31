@@ -174,8 +174,8 @@ public static partial class Pantry
     /// took, opened on the day the later dish found. The pack counts as closed again when cooking had
     /// opened it and no later dish used it; otherwise the next dish that used it opened it, on its own day.
     /// A day somebody set stays, unless it is the day of this dish: the two look the same.
-    /// A dish that was put back and found the pack opened by another one keeps no trace of having moved the
-    /// day to its own: undone once more, it leaves its own day, also when no dish counts any more.
+    /// A dish that was put back and found the pack opened by another one moved the day to its own: undone
+    /// once more, it hands back the day it found.
     /// </summary>
     /// <param name="since">What dishes finished after this one changed, in that order.</param>
     public static IReadOnlyList<PantryItem> PutBack(
@@ -195,6 +195,7 @@ public static partial class Pantry
                         { Before.Opened: null } when p.Opened == cookedOn && !later.Contains(p.Key) => null,
                         { Gone: true } => p.Opened ?? take.Before.Opened,
                         { Before.Opened: null } when p.Opened == cookedOn => NextOpened(p.Key) ?? p.Opened,
+                        { Before.Opened: { } found } when p.Opened == cookedOn => found,
                         _ => p.Opened,
                     },
                 }

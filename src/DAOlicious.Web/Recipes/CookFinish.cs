@@ -1,3 +1,4 @@
+using System.Text.Json;
 using DAOlicious.Data;
 using DAOlicious.Domain;
 using DAOlicious.Web.Accounts;
@@ -151,23 +152,35 @@ public static class CookFinish
     /// <summary>
     /// A cooking that counts again has opened the packs it uses, on its own day. The undo of another dish may
     /// have closed them meanwhile, and the rows the history sets back do not know that: the pack would stay
-    /// closed while a dish uses it. Returns <paramref name="rows"/> as the pantry holds them now.
+    /// closed while a dish uses it. Only such a pack: one that is closed for another reason (a new pack bought
+    /// since, a day somebody cleared) was not opened by this cooking and stays closed.
+    /// Returns <paramref name="rows"/> as the pantry holds them now.
     /// </summary>
+    /// <param name="entry">The cooking's entry, still undone.</param>
+    /// <param name="entries">All entries, to find the dishes undone after this one.</param>
     /// <param name="rows">The rows that putting the cooking back has just stored.</param>
     internal static IReadOnlyList<HistoryChange> OpenAgain(
-        HouseholdStores household, string? id, IReadOnlyList<HistoryChange> rows, DateTimeOffset now, Func<CookedDish, DateOnly> dayOf)
+        HouseholdStores household, HistoryEntry entry, IReadOnlyList<HistoryEntry> entries, IReadOnlyList<HistoryChange> rows, DateTimeOffset now, Func<CookedDish, DateOnly> dayOf)
     {
         ArgumentNullException.ThrowIfNull(household);
+        ArgumentNullException.ThrowIfNull(entry);
+        ArgumentNullException.ThrowIfNull(entries);
         ArgumentNullException.ThrowIfNull(rows);
         ArgumentNullException.ThrowIfNull(dayOf);
         var pantry = household.Pantry.HistoryRows;
-        if (household.Cooked.Undone(id, now) is not { } dish)
+        if (household.Cooked.Undone(entry.Group, now) is not { } dish || entry.Move is not { Undone: true } undone)
         {
             return rows;
         }
 
         var used = dish.Takes.Select(t => t.Before.Key).ToHashSet(StringComparer.Ordinal);
-        var keys = rows.Where(r => r.Store == pantry.Name && r.After is not null && used.Contains(r.Key)).Select(r => r.Key).ToHashSet(StringComparer.Ordinal);
+        var closed = entries
+            .Where(e => e.Id != entry.Id && e is { Source: HistorySource.Cooked, Move: { Undone: true } move } && move.At >= undone.At)
+            .SelectMany(e => e.Move!.Rows)
+            .Where(r => r.Store == pantry.Name && IsOpen(r.Before) == true && IsOpen(r.After) == false)
+            .Select(r => r.Key)
+            .ToHashSet(StringComparer.Ordinal);
+        var keys = rows.Where(r => r.Store == pantry.Name && r.After is not null && used.Contains(r.Key) && closed.Contains(r.Key)).Select(r => r.Key).ToHashSet(StringComparer.Ordinal);
         if (keys.Count == 0 || !household.Pantry.Open(keys, dayOf(dish)))
         {
             return rows;
@@ -175,6 +188,14 @@ public static class CookFinish
 
         var stored = pantry.Current();
         return [.. rows.Select(r => r.Store == pantry.Name && stored.TryGetValue(r.Key, out var row) ? r with { After = row } : r)];
+
+        // Null when the row is not there.
+        static bool? IsOpen(JsonElement? row)
+        {
+            return row is { ValueKind: JsonValueKind.Object } json
+                ? json.TryGetProperty("opened", out var opened) && opened.ValueKind == JsonValueKind.String
+                : null;
+        }
     }
 
     /// <summary>Whether undoing a cooking would give back food or answers; not when somebody changed all of it since.</summary>

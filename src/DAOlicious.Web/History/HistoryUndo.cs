@@ -95,7 +95,7 @@ public sealed class HistoryUndo(
 
                     // Before the cooking reads what it took this time: a pack it opens again is its own.
                     var again = !undo && entry.Source == HistorySource.Cooked;
-                    var moved = again ? CookFinish.OpenAgain(household, entry.Group, plan!.Rows, now, d => audiences.LocalDate(d.At)) : plan!.Rows;
+                    var moved = again ? CookFinish.OpenAgain(household, entry, all, plan!.Rows, now, d => audiences.LocalDate(d.At)) : plan!.Rows;
                     household.History.SetMove(entry.Id, new HistoryMove(now, undo, moved), now);
                     Teach(household, entry, moved, undo, now);
                     if (again)
