@@ -1,0 +1,271 @@
+using DAOlicious.Domain;
+
+namespace DAOlicious.Web.Recipes;
+
+/// <summary>Where a dish stands for a party when several suit it equally well.</summary>
+public enum TasteStep
+{
+    /// <summary>Probably to their taste.</summary>
+    Liked = 0,
+
+    /// <summary>Nothing known, or mixed.</summary>
+    Open = 1,
+
+    /// <summary>Probably not to somebody's taste: last, never hidden.</summary>
+    Disliked = 2,
+}
+
+/// <summary>
+/// What each person of a party likes, worked out from what the household stored anyway: stars, the
+/// heart, dishes cooked again and past votes (docs/plans/learned-taste.md). Nothing is kept, so taking
+/// a star back takes back what was learned from it. Pure and deterministic. It only orders dishes that
+/// suit equally well: it never touches a verdict, and a dish somebody did not tolerate teaches
+/// nothing about their taste.
+/// </summary>
+public sealed class LearnedTaste
+{
+    /// <summary>Fewer dishes than this say something about themselves only, not about similar ones.</summary>
+    public const int MinDishes = 3;
+
+    /// <summary>From this score on a dish counts as liked, below its negative as disliked.</summary>
+    internal const double Clear = 0.15;
+
+    /// <summary>Neutral evidence every ingredient starts with, so one dish does not decide about it.</summary>
+    private const double Prior = 1.5;
+
+    /// <summary>Repeats of a dish, and votes about it, that count at most.</summary>
+    private const int MaxRepeats = 3;
+
+    /// <summary>Nobody's taste is known: every dish is <see cref="TasteStep.Open"/>.</summary>
+    public static readonly LearnedTaste Nothing = new([], [], [], new Dictionary<string, int>(), 0);
+
+    private readonly IReadOnlyList<PersonTaste> _people;
+    private readonly HashSet<string> _known;
+    private readonly HashSet<string> _notTolerated;
+    private readonly IReadOnlyDictionary<string, int> _dishesWith;
+    private readonly int _dishes;
+
+    private LearnedTaste(
+        IReadOnlyList<PersonTaste> people, HashSet<string> known, HashSet<string> notTolerated, IReadOnlyDictionary<string, int> dishesWith, int dishes)
+    {
+        _people = people;
+        _known = known;
+        _notTolerated = notTolerated;
+        _dishesWith = dishesWith;
+        _dishes = dishes;
+    }
+
+    /// <summary>One person: what they said or showed per dish, and what follows for ingredients.</summary>
+    private sealed record PersonTaste(PersonProfile Person, IReadOnlyDictionary<string, Evidence> Dishes, Dictionary<string, double> Parts);
+
+    /// <summary>What speaks for (1) or against (-1) a dish and how much there is of it.</summary>
+    private readonly record struct Evidence(double Value, double Weight, bool ByHand = false);
+
+    /// <summary>Learns the taste of <paramref name="people"/>.</summary>
+    /// <param name="people">The party.</param>
+    /// <param name="dishes">Every dish of the household.</param>
+    /// <param name="extras">Stars, hearts and "Tolerated it?" answers per recipe id.</param>
+    /// <param name="eaten">Planned dishes of past days, cooked fresh.</param>
+    /// <param name="ballots">Picks of votes that are over.</param>
+    public static LearnedTaste Learn(
+        IReadOnlyList<PersonProfile> people,
+        IReadOnlyList<TasteDish> dishes,
+        IReadOnlyDictionary<string, RecipeExtras> extras,
+        IReadOnlyList<EatenDish> eaten,
+        IReadOnlyList<TasteBallot> ballots)
+    {
+        ArgumentNullException.ThrowIfNull(people);
+        ArgumentNullException.ThrowIfNull(dishes);
+        ArgumentNullException.ThrowIfNull(extras);
+        ArgumentNullException.ThrowIfNull(eaten);
+        ArgumentNullException.ThrowIfNull(ballots);
+
+        var parts = dishes.DistinctBy(d => d.Id).ToDictionary(d => d.Id, d => d.Parts(), StringComparer.Ordinal);
+        var dishesWith = parts.Values.SelectMany(p => p.Keys).CountBy(k => k, StringComparer.Ordinal).ToDictionary(StringComparer.Ordinal);
+        var tastes = people.Select(p => Of(p, parts, extras, eaten, ballots)).ToList();
+
+        var ids = people.Select(p => p.Id).ToHashSet(StringComparer.Ordinal);
+        // "Tolerated it" says nothing about taste, but it does say they have had the dish. Only offered in a
+        // vote and passed over is the other way round: a light sign against it, but nobody has had it.
+        HashSet<string> known =
+        [
+            with(StringComparer.Ordinal),
+            .. ballots.Where(b => ids.Contains(b.PersonId)).Select(b => b.Picked),
+            .. eaten.Where(e => e.People.Any(ids.Contains)).Select(e => e.RecipeId),
+            .. extras.Values
+                .Where(e => e.Favorite
+                    || e.Ratings?.Any(r => ids.Contains(r.PersonId)) == true
+                    || e.Tried?.Any(t => ids.Contains(t.PersonId)) == true)
+                .Select(e => e.RecipeId),
+        ];
+        HashSet<string> notTolerated = [with(StringComparer.Ordinal), .. extras.Values.Where(e => ids.Any(id => NotTolerated(e, id))).Select(e => e.RecipeId)];
+        return new LearnedTaste(tastes, known, notTolerated, dishesWith, parts.Count);
+    }
+
+    /// <summary>
+    /// How much a person probably likes a dish, from -1 to 1; 0 when nothing is known. What they set by
+    /// hand decides alone: their stars for this dish first, then a word on their "does not like" list.
+    /// </summary>
+    public double Score(string personId, TasteDish dish)
+    {
+        ArgumentNullException.ThrowIfNull(dish);
+        if (_people.FirstOrDefault(p => p.Person.Id == personId) is not { } taste)
+        {
+            return 0;
+        }
+
+        var own = taste.Dishes.GetValueOrDefault(dish.Id);
+        if (own.ByHand)
+        {
+            return own.Value;
+        }
+
+        if (dish.IsDislikedBy(taste.Person))
+        {
+            return -1;
+        }
+
+        double sum = 0, weights = 0;
+        foreach (var (part, inDish) in dish.Parts())
+        {
+            var weight = inDish * Rarity(part);
+            sum += weight * taste.Parts.GetValueOrDefault(part);
+            weights += weight;
+        }
+
+        var similar = weights > 0 ? sum / weights : 0;
+        return (similar + (own.Weight * own.Value)) / (1 + own.Weight);
+    }
+
+    /// <summary>
+    /// Where the dish stands for the whole party: disliked when it is for one of them, liked when they
+    /// like it on average, so everybody's own favourites are among the liked ones.
+    /// </summary>
+    public TasteStep For(TasteDish dish) => Step(dish, scores => scores.Average());
+
+    /// <summary>
+    /// The same when it is one person's turn: their taste counts, but still nothing another one dislikes.
+    /// The turns go round, so people with different tastes both get theirs.
+    /// </summary>
+    /// <param name="dish">The dish.</param>
+    /// <param name="turn">Number of the turn, 0 or more.</param>
+    public TasteStep ForTurn(TasteDish dish, int turn) => Step(dish, scores => scores[turn % scores.Count]);
+
+    /// <summary>
+    /// The same when it is time for something new: dishes nobody of the party has had or judged come
+    /// first, whatever they are made of.
+    /// </summary>
+    public TasteStep ForSomethingNew(TasteDish dish)
+    {
+        ArgumentNullException.ThrowIfNull(dish);
+        return Step(dish, _ => _known.Count == 0 || _known.Contains(dish.Id) ? 0 : 1);
+    }
+
+    private TasteStep Step(TasteDish dish, Func<IReadOnlyList<double>, double> liking)
+    {
+        ArgumentNullException.ThrowIfNull(dish);
+        if (_people.Count == 0)
+        {
+            return TasteStep.Open;
+        }
+
+        var scores = _people.Select(p => Score(p.Person.Id, dish)).ToList();
+        return scores.Min() switch
+        {
+            <= -Clear => TasteStep.Disliked,
+            _ when liking(scores) >= Clear && !_notTolerated.Contains(dish.Id) => TasteStep.Liked,
+            _ => TasteStep.Open,
+        };
+    }
+
+    /// <summary>What is in nearly every dish (onion, salt) says little about taste; what is rare says much.</summary>
+    private double Rarity(string part) =>
+        Math.Log(1 + ((double)_dishes / Math.Max(1, _dishesWith.GetValueOrDefault(part))));
+
+    private static PersonTaste Of(
+        PersonProfile person,
+        Dictionary<string, IReadOnlyDictionary<string, double>> parts,
+        IReadOnlyDictionary<string, RecipeExtras> extras,
+        IReadOnlyList<EatenDish> eaten,
+        IReadOnlyList<TasteBallot> ballots)
+    {
+        var days = eaten.Where(e => e.People.Contains(person.Id))
+            .GroupBy(e => e.RecipeId, StringComparer.Ordinal)
+            .ToDictionary(g => g.Key, g => g.Select(e => e.Day).Distinct().Count(), StringComparer.Ordinal);
+        var own = ballots.Where(b => b.PersonId == person.Id).ToList();
+        var picked = own.CountBy(b => b.Picked, StringComparer.Ordinal).ToDictionary(StringComparer.Ordinal);
+        var passed = own.SelectMany(b => b.Offered.Where(o => o != b.Picked)).CountBy(id => id, StringComparer.Ordinal).ToDictionary(StringComparer.Ordinal);
+
+        var dishes = new Dictionary<string, Evidence>(StringComparer.Ordinal);
+        foreach (var id in extras.Keys.Concat(days.Keys).Concat(picked.Keys).Concat(passed.Keys).Distinct(StringComparer.Ordinal))
+        {
+            var evidence = About(person.Id, extras.GetValueOrDefault(id), days.GetValueOrDefault(id), picked.GetValueOrDefault(id), passed.GetValueOrDefault(id));
+            if (evidence.Weight > 0)
+            {
+                dishes[id] = evidence;
+            }
+        }
+
+        var learned = dishes.Where(d => parts.ContainsKey(d.Key)).ToList();
+        return new PersonTaste(person, dishes, learned.Count < MinDishes ? [] : PartsOf(learned, parts));
+    }
+
+    /// <summary>Per ingredient the mean of its dishes, pulled towards neutral while there are few.</summary>
+    private static Dictionary<string, double> PartsOf(
+        List<KeyValuePair<string, Evidence>> learned, Dictionary<string, IReadOnlyDictionary<string, double>> parts)
+    {
+        var sums = new Dictionary<string, (double Value, double Weight)>(StringComparer.Ordinal);
+        foreach (var (id, evidence) in learned)
+        {
+            foreach (var part in parts[id].Keys)
+            {
+                var (value, weight) = sums.GetValueOrDefault(part);
+                sums[part] = (value + (evidence.Weight * evidence.Value), weight + evidence.Weight);
+            }
+        }
+
+        return sums.ToDictionary(s => s.Key, s => s.Value.Value / (s.Value.Weight + Prior), StringComparer.Ordinal);
+    }
+
+    /// <summary>What one person said or showed about one dish; no weight when nothing.</summary>
+    private static Evidence About(string personId, RecipeExtras? extras, int days, int picked, int passed)
+    {
+        var stars = extras?.Ratings?.FirstOrDefault(r => r.PersonId == personId)?.Stars;
+        if (extras is not null && NotTolerated(extras, personId))
+        {
+            // Few stars, few repeats and no votes may all come from the reaction. Praise cannot.
+            return stars >= RatingEntry.Liked ? new Evidence(Praise(stars.Value), 1, ByHand: true) : default;
+        }
+
+        if (stars is { } given)
+        {
+            return new Evidence(Praise(given), 1, ByHand: true);
+        }
+
+        // Once may be the app's own suggestion; coming back to a dish is the household's choice.
+        ReadOnlySpan<(double Value, double Weight)> signs =
+        [
+            (1, extras?.Favorite == true ? 0.5 : 0),
+            (0.6, 0.3 * Math.Clamp(days - 1, 0, MaxRepeats)),
+            (0.6, 0.3 * Math.Min(picked, MaxRepeats)),
+            (-0.3, 0.1 * Math.Min(passed, MaxRepeats)),
+        ];
+        double sum = 0, weight = 0;
+        foreach (var (value, much) in signs)
+        {
+            sum += value * much;
+            weight += much;
+        }
+
+        return weight > 0 ? new Evidence(sum / weight, weight) : default;
+    }
+
+    /// <summary>
+    /// Stars as a value. Four stars are half of five: one tap after cooking gives them to everybody at
+    /// the table.
+    /// </summary>
+    private static double Praise(int stars) => (stars - 3) / 2.0;
+
+    private static bool NotTolerated(RecipeExtras extras, string personId) =>
+        extras.Tried?.Any(t => !t.Tolerated && t.PersonId == personId) == true;
+}

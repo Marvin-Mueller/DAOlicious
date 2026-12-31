@@ -1,12 +1,38 @@
-@* Catalogue sample of the choice tiles behind "+" (AddRecipeWays.razor), one chosen. *@
+@* Catalogue sample of the choice tiles (ScanPage.razor: what a photo shows). *@
 <section class="section" aria-labelledby="ds-choice-tiles">
     <h2 id="ds-choice-tiles" class="section__title">Auswahl-Kacheln</h2>
-    <div class="add-ways">
-        <div class="add-ways__tiles" role="group" aria-label="Beispiel: Rezept hinzufügen">
-            <label class="add-way"><input type="radio" name="ds-way" class="add-way__input" checked /><Icon Name="link" />Link</label>
-            <button type="button" class="add-way"><Icon Name="camera" />Foto oder PDF</button>
-            <label class="add-way"><input type="radio" name="ds-way" class="add-way__input" /><Icon Name="text" />Text</label>
-            <button type="button" class="add-way"><Icon Name="pencil" />Selbst schreiben</button>
+    <div class="scan-any__choice">
+        <div class="add-ways__tiles" role="group" aria-label="Beispiel: Was ist es?">
+            <button type="button" class="add-way"><Icon Name="recipes" />Rezept</button>
+            <button type="button" class="add-way"><Icon Name="book" />Speisekarte</button>
+            <button type="button" class="add-way"><Icon Name="utensils" />Gericht</button>
         </div>
     </div>
 </section>
+
+@* What was pasted, before it is added (ScanEntry.razor). *@
+<section class="section" aria-labelledby="ds-paste-preview">
+    <h2 id="ds-paste-preview" class="section__title">Vorschau vor dem Hinzufügen</h2>
+    <div class="paste-preview">
+        <div class="paste-preview__card">
+            <div class="paste-preview__body">
+                <p class="hint">chefkoch.de</p>
+                <h3 class="paste-preview__title">Kürbissuppe mit Apfel</h3>
+                <p class="paste-preview__text">9 Zutaten · 40 Min.</p>
+            </div>
+        </div>
+        <button type="button" class="btn btn--primary btn--block">Hinzufügen</button>
+    </div>
+</section>
+
+@* A recipe while it is being added (RecipeForming.razor). *@
+<section class="section" aria-labelledby="ds-forming">
+    <h2 id="ds-forming" class="section__title">Rezept entsteht</h2>
+    <RecipeForming Sketch="_forming" Fallback="Rezept entsteht" State="@T["Import.Activity.Adding"]" />
+</section>
+
+@code {
+    private static readonly DAOlicious.Web.Import.ImportSketch _forming = new("Kürbissuppe mit Apfel",
+        Foods: [new("Kürbis", "pumpkin"), new("Apfel", "apple"), new("Zwiebel", "onion"), new("Kürbiskernöl")], Minutes: 40, Servings: 4,
+        Steps: ["Kürbis und Apfel würfeln, mit der Zwiebel andünsten.", "Alles 25 Minuten weich kochen und pürieren."]);
+}
