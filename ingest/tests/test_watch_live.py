@@ -15,7 +15,18 @@ SCRIPT = Path(__file__).resolve().parents[2] / "scripts/watch-live.py"
 FINE = {
     "memory": {"availableBytes": 300_000_000, "low": False},
     "restarts": {"last24Hours": 0},
-    "outsideChecks": {"checkOverdue": False},
+    "health": "Healthy",
+    "startedAt": "2026-12-23T08:00:00+00:00",
+    "errors": {"last6Hours": 2},
+    "recentErrors": [{"time": "2026-12-23T09:00:00+00:00", "category": "c", "message": "secret"}],
+    "disk": {"freeBytes": 20, "totalBytes": 100},
+    "timings": {
+        "areas": [
+            {"area": "few", "count": 29, "medianMs": 2000, "p95Ms": 9000, "maxMs": 9000},
+            {"area": "many", "count": 30, "medianMs": 100, "p95Ms": 3000, "maxMs": 9000},
+        ]
+    },
+    "vitals": {"slow": []},
 }
 
 
@@ -65,7 +76,15 @@ def test_fine_and_older_versions_have_no_problem(watch: ModuleType) -> None:
     [
         ({"memory": {"low": True}}, "MEMORY"),
         ({"restarts": {"last24Hours": 2}}, "RESTARTS"),
-        ({"outsideChecks": {"checkOverdue": True}}, "CHECK"),
+        ({"health": "Unhealthy"}, "UNHEALTHY"),
+        ({"errors": {"last6Hours": 3}}, "ERRORS"),
+        ({"disk": {"freeBytes": 14, "totalBytes": 100}}, "DISK"),
+        (
+            {"timings": {"areas": [{"area": "a", "count": 30, "medianMs": 1, "p95Ms": 3001}]}},
+            "SLOW",
+        ),
+        ({"timings": {"areas": [{"area": "a", "count": 5, "medianMs": 3001, "p95Ms": 1}]}}, "SLOW"),
+        ({"vitals": {"slow": [{"area": "a", "measure": "lcp", "p75": 5000.0}]}}, "VITALS"),
     ],
 )
 def test_each_finding_is_its_own_problem(watch: ModuleType, change: dict, problem: str) -> None:
@@ -100,10 +119,9 @@ def test_a_closed_problem_is_filed_again_only_when_it_happened_since(
 
 
 def test_what_only_the_maintainer_fixes_never_collects_production_errors(watch: ModuleType) -> None:
-    for problem in (watch.CHECK, watch.BACKUP):
-        assert "prod-error" not in problem.labels
-        assert "auto:needs-human" in problem.labels
-    for problem in (watch.DOWN, watch.MEMORY, watch.RESTARTS):
+    assert "prod-error" not in watch.BACKUP.labels
+    assert "auto:needs-human" in watch.BACKUP.labels
+    for problem in (watch.DOWN, watch.MEMORY, watch.RESTARTS, watch.ERRORS, watch.SLOW):
         assert "prod-error" in problem.labels
         assert "auto:needs-human" not in problem.labels
 
@@ -201,3 +219,81 @@ def test_without_an_answer_nothing_is_closed(
     monkeypatch.setattr(watch, "github", issues)
     assert watch.report({watch.DOWN: None}, answered=False) == [watch.DOWN]
     assert issues.closed == []
+
+
+def test_error_texts_go_into_the_issue_and_never_into_the_log(
+    watch: ModuleType, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    issues = Issues()
+    monkeypatch.setattr(watch, "github", issues)
+    monkeypatch.setattr(watch, "read_status", lambda password: FINE | {"errors": {"last6Hours": 3}})
+    monkeypatch.setattr(watch, "ask_app", lambda path, password, send=None: [])
+    monkeypatch.setenv("SITE_PASSWORD", "x")
+    monkeypatch.setenv("GH_TOKEN", "x")
+    with pytest.raises(SystemExit, match=watch.ERRORS.title):
+        watch.main()
+    assert "secret" in issues.opened[0][3]
+    assert "secret" not in capsys.readouterr().out
+
+
+def test_errors_are_filed_again_only_when_one_came_after_closing(
+    watch: ModuleType, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    issues = Issues(watch.ERRORS.title)
+    issues.filed[0] |= {"state": "closed", "closed_at": "2026-12-23T10:00:00+00:00"}
+    monkeypatch.setattr(watch, "github", issues)
+    status = FINE | {"errors": {"last6Hours": 3}}
+    assert watch.report(watch.problems(status), answered=True) == []
+    status["recentErrors"] = [{"time": "2026-12-23T11:00:00.1234567+00:00"}]
+    assert watch.report(watch.problems(status), answered=True) == [watch.ERRORS]
+
+
+def test_feedback_becomes_issues_and_is_marked_as_filed(
+    watch: ModuleType, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    issues = Issues()
+    sent: list[dict | None] = []
+    pending = [
+        {"id": "a", "text": "private words\nsecond line", "time": "t", "version": "v"},
+        {"id": "b", "text": "more", "time": "t", "version": "v"},
+    ]
+
+    def ask_app(path: str, password: str, send: dict | None = None) -> list | dict:
+        sent.append(send)
+        return pending if send is None else {"filed": 2}
+
+    monkeypatch.setattr(watch, "github", issues)
+    monkeypatch.setattr(watch, "ask_app", ask_app)
+    watch.file_feedback("x")
+    assert [fields[1] for fields in issues.opened] == [
+        "title=Feedback: private words second line",
+        "title=Feedback: more",
+    ]
+    assert issues.opened[0][3].startswith("body=> private words\n> second line\n")
+    assert issues.labels == ["name=feedback"]
+    assert sent == [None, {"ids": ["a", "b"]}]
+    assert "private" not in capsys.readouterr().out
+
+
+def test_feedback_filed_before_a_refusal_is_still_marked(
+    watch: ModuleType, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    sent: list[dict | None] = []
+    opened: list[str] = []
+
+    def github(path: str, *fields: str) -> list | dict:
+        if path == "issues":
+            if opened:
+                sys.exit("refused")
+            opened.append(fields[1])
+        return [{"name": "feedback"}]
+
+    def ask_app(path: str, password: str, send: dict | None = None) -> list | dict:
+        sent.append(send)
+        return [{"id": "a", "text": "one"}, {"id": "b", "text": "two"}] if send is None else {}
+
+    monkeypatch.setattr(watch, "github", github)
+    monkeypatch.setattr(watch, "ask_app", ask_app)
+    with pytest.raises(SystemExit, match="refused"):
+        watch.file_feedback("x")
+    assert sent == [None, {"ids": ["a"]}]

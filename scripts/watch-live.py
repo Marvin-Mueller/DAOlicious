@@ -2,12 +2,13 @@
 """Asks the live app how it is and files what needs attention as issues in the private data repo
 (.github/workflows/watch.yml, ADR 0009).
 
-It runs from the public code repo on purpose: the data repo's own check stops without a
-word when GitHub no longer starts jobs there, and nobody noticed for a day. The log of this
-run is public, so it only names the kind of problem, never error texts or household data.
+It runs from the public code repo on purpose: Actions are free here, while a check in the
+private data repo stops without a word once the account's included minutes are used up. The
+log of this run is public, so it only names the kind of problem, never error texts, feedback
+or household data; those go into the issues, which are private.
 
-SITE_PASSWORD reads the status, GH_TOKEN (DATA_REPO_TOKEN) files the issues and deletes
-old backups.
+SITE_PASSWORD reads the status and the feedback, GH_TOKEN (DATA_REPO_TOKEN) files the issues
+and deletes old backups.
 """
 
 from __future__ import annotations
@@ -32,6 +33,14 @@ BACKUP_OVERDUE = timedelta(hours=36)
 # /privacy promises that deleted data leaves the backups after this time.
 BACKUP_KEPT = timedelta(days=14)
 LABEL = "watch"
+FEEDBACK_LABEL = "feedback"
+ERRORS_IN_6_HOURS = 3
+VOLUME_FREE_PERCENT = 15
+SLOW_MS = 3000
+# With few requests the 95th percentile is just the slowest one and stays until the next
+# deploy, so it counts only from this many; below that most requests have to be slow.
+P95_FROM = 30
+MEDIAN_FROM = 5
 
 
 @dataclass(frozen=True)
@@ -44,6 +53,8 @@ class Problem:
     # its findings to an open one, and agents skip auto:needs-human, so an outage noted there
     # would go unseen.
     needs_maintainer: bool = False
+    # The issue also gets the errors and timings the status showed when it was found.
+    shows_status: bool = False
 
     @property
     def labels(self) -> list[str]:
@@ -51,7 +62,8 @@ class Problem:
 
 
 DOWN = Problem(
-    "Watch: the app does not answer", "`/ops/status` gave no answer for several minutes."
+    "Watch: the app does not answer",
+    "`/ops/status` gave no answer for several minutes.",
 )
 MEMORY = Problem(
     "Watch: the server was short of memory",
@@ -65,11 +77,34 @@ RESTARTS = Problem(
     "The watchdog restarted an app that no longer answered (`restarts` in `/ops/status`, "
     "`ops/restarts.log` on the volume). The restart only hides the cause: find it.",
 )
-CHECK = Problem(
-    "Watch: the hourly check no longer runs",
-    'The workflow "Operations" of this repo has not reached the app for over 24 hours. Usually '
-    "GitHub no longer starts its jobs: see https://github.com/settings/billing.",
-    needs_maintainer=True,
+UNHEALTHY = Problem(
+    "Watch: the app is not healthy",
+    "`health` in `/ops/status` is not `Healthy`; `healthDetail` says which part.",
+    shows_status=True,
+)
+ERRORS = Problem(
+    "Watch: errors pile up",
+    f"{ERRORS_IN_6_HOURS} or more errors in the last 6 hours (`errors.last6Hours` in "
+    "`/ops/status`).",
+    shows_status=True,
+)
+DISK = Problem(
+    "Watch: the volume is almost full",
+    f"Less than {VOLUME_FREE_PERCENT} % of the volume is free (`disk` in `/ops/status`).",
+    shows_status=True,
+)
+SLOW = Problem(
+    "Watch: slow pages",
+    f"The server takes over {SLOW_MS // 1000} s in an area: the 95th percentile from {P95_FROM} "
+    f"requests, or the median from {MEDIAN_FROM} (`timings` in `/ops/status`, counted since the "
+    "start).",
+    shows_status=True,
+)
+VITALS = Problem(
+    "Watch: slow in the browser",
+    "LCP or INP of an area is above the limit the app sets for it (`vitals.slow` in "
+    "`/ops/status`).",
+    shows_status=True,
 )
 BACKUP = Problem(
     "Watch: no backup for over 36 hours",
@@ -79,25 +114,38 @@ BACKUP = Problem(
     needs_maintainer=True,
 )
 # These end by themselves; the others stay open until someone found the cause.
-PASSING = (DOWN, CHECK, BACKUP)
+PASSING = (DOWN, BACKUP)
+
+
+def ask_app(path: str, password: str, send: dict | None = None) -> list | dict | None:
+    """What the app answers, or None; the log gets only the kind of failure."""
+    login = base64.b64encode(f"dao:{password}".encode()).decode()
+    headers = {"Authorization": f"Basic {login}"}
+    if send is not None:
+        headers["Content-Type"] = "application/json"
+    request = urllib.request.Request(
+        f"{APP}{path}",
+        headers=headers,
+        data=None if send is None else json.dumps(send).encode(),
+    )
+    try:
+        with urllib.request.urlopen(request, timeout=60) as answer:
+            return json.load(answer)
+    except urllib.error.HTTPError as error:
+        print(f"{path}: HTTP {error.code}")
+    except (OSError, ValueError) as error:
+        print(f"{path}: {type(error).__name__}")
+    return None
 
 
 def read_status(password: str) -> dict | None:
     """The status, or None when the app does not answer; a restart takes about a minute."""
-    login = base64.b64encode(f"dao:{password}".encode()).decode()
-    request = urllib.request.Request(
-        f"{APP}/ops/status", headers={"Authorization": f"Basic {login}"}
-    )
     for attempt in range(TRIES):
         if attempt:
             time.sleep(30)
-        try:
-            with urllib.request.urlopen(request, timeout=60) as answer:
-                return json.load(answer)
-        except urllib.error.HTTPError as error:
-            print(f"Try {attempt + 1}: HTTP {error.code}")
-        except (OSError, ValueError) as error:
-            print(f"Try {attempt + 1}: {type(error).__name__}")
+        status = ask_app("/ops/status", password)
+        if isinstance(status, dict):
+            return status
     return None
 
 
@@ -116,7 +164,9 @@ def age(backup: dict, now: datetime) -> timedelta:
 
 def backup_overdue(backups: list[dict], now: datetime) -> bool:
     """Looks at the stored files themselves: a backup that was fetched but not stored is none."""
-    return not any(b["state"] == "uploaded" and age(b, now) <= BACKUP_OVERDUE for b in backups)
+    return not any(
+        b["state"] == "uploaded" and age(b, now) <= BACKUP_OVERDUE for b in backups
+    )
 
 
 def delete_expired(backups: list[dict], now: datetime) -> None:
@@ -126,7 +176,9 @@ def delete_expired(backups: list[dict], now: datetime) -> None:
             github(f"releases/assets/{backup['id']}", "-X", "DELETE")
 
 
-def problems(status: dict | None, *, no_backup: bool = False) -> dict[Problem, str | None]:
+def problems(
+    status: dict | None, *, no_backup: bool = False
+) -> dict[Problem, str | None]:
     """What the status says is wrong, and when it last happened if that is known. A field an older
     version does not send is no problem."""
     backup = {BACKUP: None} if no_backup else {}
@@ -134,13 +186,76 @@ def problems(status: dict | None, *, no_backup: bool = False) -> dict[Problem, s
         return {DOWN: None} | backup
     memory = status.get("memory") or {}
     restarts = status.get("restarts") or {}
-    outside = status.get("outsideChecks") or {}
+    disk = status.get("disk") or {}
+    errors = (status.get("errors") or {}).get("last6Hours") or 0
+    last_error = max(
+        (e.get("time") or "" for e in status.get("recentErrors") or []), default=""
+    )
+    # Timings start again with the app, and a fix arrives as a new start.
+    started = status.get("startedAt")
     found = [
+        (UNHEALTHY, status.get("health", "Healthy") != "Healthy", None),
+        (ERRORS, errors >= ERRORS_IN_6_HOURS, last_error or None),
+        (DISK, volume_almost_full(disk), None),
+        (SLOW, slow_areas(status), started),
+        (VITALS, (status.get("vitals") or {}).get("slow"), started),
         (MEMORY, memory.get("low"), memory.get("lastLowAt")),
         (RESTARTS, restarts.get("last24Hours"), restarts.get("lastAt")),
-        (CHECK, outside.get("checkOverdue"), None),
     ]
     return {problem: at for problem, wrong, at in found if wrong} | backup
+
+
+def volume_almost_full(disk: dict) -> bool:
+    free, total = disk.get("freeBytes") or 0, disk.get("totalBytes") or 0
+    return total > 0 and free * 100 // total < VOLUME_FREE_PERCENT
+
+
+def slow_areas(status: dict) -> list[dict]:
+    return [
+        area
+        for area in (status.get("timings") or {}).get("areas") or []
+        if (area["count"] >= P95_FROM and area["p95Ms"] > SLOW_MS)
+        or (area["count"] >= MEDIAN_FROM and area["medianMs"] > SLOW_MS)
+    ]
+
+
+def shown(status: dict) -> str:
+    """What an agent needs to start on a finding. Only for an issue: it holds error texts."""
+    disk = status.get("disk") or {}
+    vitals = status.get("vitals") or {}
+    errors = [
+        f"{e.get('time')} {e.get('category')}\n  {e.get('message')}\n  {e.get('exception') or ''}"
+        for e in (status.get("recentErrors") or [])[:10]
+    ]
+    areas = [
+        f"- {a['area']}: n={a['count']}, median {a['medianMs']} ms, p95 {a['p95Ms']} ms, "
+        f"max {a.get('maxMs')} ms" + (" (slow)" if a in slow_areas(status) else "")
+        for a in ((status.get("timings") or {}).get("areas") or [])[:10]
+    ]
+    browser = [
+        f"- {v.get('area')}: {str(v.get('measure')).upper()} p75 {v.get('p75')} ms "
+        f"(limit {v.get('limit')} ms, n={v.get('count')})"
+        for v in vitals.get("slow") or []
+    ]
+    return "\n".join(
+        [
+            f"Found {datetime.now(UTC):%Y-%m-%dT%H:%MZ}, version `{status.get('version', '?')}`, "
+            f"health `{status.get('health', '?')}` ({status.get('healthDetail') or 'no detail'}), "
+            f"{(status.get('errors') or {}).get('last6Hours', '?')} errors in 6 hours, "
+            f"{(disk.get('freeBytes') or 0) // 1048576} MB of the volume free.",
+            "",
+            "Latest errors:",
+            "",
+            "```",
+            *(errors or ["none"]),
+            "```",
+            "",
+            f"Server time per area since the start {status.get('startedAt', '?')}:",
+            "",
+            *(areas or ["- none"]),
+            *(["", "Slow in the browser:", "", *browser] if browser else []),
+        ]
+    )
 
 
 def github(path: str, *fields: str) -> list | dict:
@@ -151,11 +266,62 @@ def github(path: str, *fields: str) -> list | dict:
         check=False,
     )
     if done.returncode:
-        sys.exit(f"::error::GitHub refused {path.partition('?')[0]}: {done.stderr.strip()}")
+        sys.exit(
+            f"::error::GitHub refused {path.partition('?')[0]}: {done.stderr.strip()}"
+        )
     return json.loads(done.stdout or "{}")  # a delete answers with nothing
 
 
-def report(found: dict[Problem, str | None], *, answered: bool) -> list[Problem]:
+def ensure_labels(names: set[str]) -> None:
+    """Not left to GitHub: without its label an issue is not found again and filed every hour."""
+    known = (
+        {label["name"] for label in github("labels?per_page=100")} if names else set()
+    )
+    for name in names - known:
+        github("labels", "-f", f"name={name}")
+
+
+def file_feedback(password: str) -> None:
+    """Messages from the app's feedback form become issues; the app then stops offering them."""
+    pending = ask_app("/ops/feedback", password)
+    if not isinstance(pending, list):
+        print("::warning::Feedback not readable")
+        return
+    print(f"{len(pending)} feedback message(s) open.")
+    if not pending:
+        return
+    ensure_labels({FEEDBACK_LABEL})
+    filed: list[str] = []
+    try:
+        for item in pending:
+            text = str(item.get("text") or "")
+            quoted = "\n".join(f"> {line}" for line in text.splitlines())
+            body = (
+                f"{quoted}\n\n_From the app, {item.get('time')}, version `{item.get('version')}`, "
+                f"language `{item.get('language')}`. Id `{item.get('id')}`._"
+            )
+            title = f"title=Feedback: {' '.join(text.split())[:70]}"
+            github(
+                "issues",
+                "-f",
+                title,
+                "-f",
+                f"body={body}",
+                "-f",
+                f"labels[]={FEEDBACK_LABEL}",
+            )
+            filed.append(item["id"])
+    finally:
+        # Also when GitHub refused one: what is an issue already must not be filed again.
+        if filed and ask_app("/ops/feedback/done", password, {"ids": filed}) is None:
+            print(
+                "::warning::Filed feedback could not be marked, it will be filed again"
+            )
+
+
+def report(
+    found: dict[Problem, str | None], *, answered: bool, status_shown: str = ""
+) -> list[Problem]:
     """Opens an issue for each new problem, closes those that passed; returns the new ones."""
     filed = github(f"issues?state=all&labels={LABEL}&per_page=100")
     issues = {i["title"]: i for i in filed if i["state"] == "open"}
@@ -169,21 +335,25 @@ def report(found: dict[Problem, str | None], *, answered: bool) -> list[Problem]
             for i in filed
         )
 
-    # Not left to GitHub: without its label an issue is not found again and gets filed every hour.
-    known = {label["name"] for label in github("labels?per_page=100")} if found else set()
-    for name in {label for problem in found for label in problem.labels} - known:
-        github("labels", "-f", f"name={name}")
+    ensure_labels({label for problem in found for label in problem.labels})
 
     new = [p for p, at in found.items() if p.title not in issues and not settled(p, at)]
     for problem in new:
-        labels = (part for label in problem.labels for part in ("-f", f"labels[]={label}"))
-        body = f"body={problem.text}\n\n{RUNBOOK}"
+        labels = (
+            part for label in problem.labels for part in ("-f", f"labels[]={label}")
+        )
+        detail = f"\n\n{status_shown}" if problem.shows_status and status_shown else ""
+        body = f"body={problem.text}{detail}\n\n{RUNBOOK}"
         github("issues", "-f", f"title={problem.title}", "-f", body, *labels)
     # Without an answer nothing is known about the checks.
     for problem in PASSING if answered else ():
         issue = issues.get(problem.title)
         # A comment on a prod-error may be another finding of the hourly check: leave it to agents.
-        if issue and problem not in found and (problem.needs_maintainer or not issue["comments"]):
+        if (
+            issue
+            and problem not in found
+            and (problem.needs_maintainer or not issue["comments"])
+        ):
             github(f"issues/{issue['number']}", "-X", "PATCH", "-f", "state=closed")
             print(f"Over: {problem.title}")
     return new
@@ -198,8 +368,12 @@ def main() -> None:
     now = datetime.now(UTC)
     backups = stored_backups()
     found = problems(status, no_backup=backup_overdue(backups, now))
-    new = report(found, answered=status is not None)
+    new = report(
+        found, answered=status is not None, status_shown=shown(status) if status else ""
+    )
     print("\n".join(f"Open: {p.title}" for p in found) or "All good.")
+    if status is not None:
+        file_feedback(password)
     # After the report: a refused deletion ends the run, and must not hide an outage.
     delete_expired(backups, now)
     # Red only for something new: GitHub mails the maintainer once per problem, not every hour.
