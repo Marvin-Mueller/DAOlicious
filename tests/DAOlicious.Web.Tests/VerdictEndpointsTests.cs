@@ -146,6 +146,9 @@ internal sealed class FakeRecipeImporter : IRecipeImporter
     /// <summary>What rating a host's list writes as <c>rated.json</c>; null = rating fails.</summary>
     public string? RatedList { get; set; }
 
+    /// <summary>What reading a host's photo, link or whole recipe would leave in the folder besides the rating.</summary>
+    public Action<string>? OnRateHostList { get; set; }
+
     /// <inheritdoc/>
     public async Task<ImportOutcome> RateHostListAsync(string draftFolder, CancellationToken ct)
     {
@@ -154,6 +157,7 @@ internal sealed class FakeRecipeImporter : IRecipeImporter
             return ImportOutcome.Failed("failed");
         }
 
+        OnRateHostList?.Invoke(draftFolder);
         await File.WriteAllTextAsync(Path.Combine(draftFolder, "rated.json"), RatedList, ct).ConfigureAwait(false);
         return ImportOutcome.Success("ok");
     }

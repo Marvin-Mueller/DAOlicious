@@ -246,4 +246,88 @@ public sealed class LearnedTasteTests
 
     private static RecipeListItem Row(string id, Verdict verdict = Verdict.Green) =>
         new(id, id, "manual", verdict, false, [], Tags: ["hauptgericht"], CanonicalNames: Of(id).Names, MainIngredients: Of(id).Mains);
+
+    private static RecipeExtras[] LikesMushroomsNotSalmon() =>
+    [
+        Stars("pilz-1", (Kim, 5)), Stars("pilz-2", (Kim, 5)), Stars("pilz-3", (Kim, 5)),
+        Stars("lachs-1", (Kim, 1)), Stars("lachs-2", (Kim, 1)), Stars("huhn-1", (Kim, 5)),
+    ];
+
+    [Fact]
+    public void Foods_NamesWhatSeveralDishesShare_NeitherTheCommonNorTheSingleOne()
+    {
+        var foods = Learn([Person(Kim)], LikesMushroomsNotSalmon()).Foods(Kim);
+
+        Assert.Equal(["pilz", "lachs"], foods.Select(f => f.Key));
+        Assert.True(foods[0].Liking > 0 && foods[1].Liking < 0);
+        Assert.Empty(Learn([Person(Kim)]).Foods(Kim));
+        Assert.Empty(Learn([Person(Kim)], LikesMushroomsNotSalmon()).Foods("somebody else"));
+    }
+
+    [Fact]
+    public void Foods_LeavesOutWhatThePersonSaidThemselves() =>
+        Assert.Equal(["pilz"], Learn([Person(Kim, "Lachs")], LikesMushroomsNotSalmon()).Foods(Kim).Select(f => f.Key));
+
+    [Fact]
+    public void TakenBack_CountsForNothing_AndStaysThereToBeBroughtBack()
+    {
+        var person = Person(Kim) with { NotLearned = ["Pilz"] };
+        var taste = Learn([person], LikesMushroomsNotSalmon());
+
+        Assert.Equal(TasteStep.Open, taste.For(Of("pilz-4")));
+        Assert.Equal(TasteStep.Disliked, taste.For(Of("lachs-3")));
+        Assert.Equal(TasteStep.Liked, taste.For(Of("pilz-1")));
+        var back = taste.Foods(Kim)[^1];
+        Assert.True(back is { Key: "pilz", TakenBack: true, Liking: > 0 });
+    }
+
+    [Fact]
+    public void Bubbles_GrowWithTheLiking_AndTakeNamesAndIconsFromTheRecipes()
+    {
+        IReadOnlyList<IngredientInfo> index =
+        [
+            new("pilz", "Pilz", null, 4, Spelling: "Pilz") { Icon = "mushroom" },
+            new("lachs", "Lachs", null, 4),
+            new("wasser", "Wasser", null, 4) { Icon = "water" },
+        ];
+        LearnedFood[] foods = [new("pilz", 0.6), new("wasser", 0.5), new("lachs", -0.2), new("gone", 0.9), new("alt", 0, TakenBack: true)];
+
+        var bubbles = TasteBubble.Of(foods, [], index, ContentLanguage.Original);
+
+        Assert.Equal(
+            [new("pilz", "Pilz", "mushroom", 3, true, false), new("lachs", "Lachs", null, 1, false, false), new("alt", "Alt", null, 1, null, true)],
+            bubbles);
+    }
+
+    [Fact]
+    public void Bubbles_LeaveOutWhatThePersonSaid_InTheShownLanguageToo()
+    {
+        FlaggedIngredientDto flag = new("Koriander", "Supporting", nameof(ToleranceClass.WellTolerated), [], false, nameof(LactoseLoad.None), null)
+        {
+            DisplayNames = new Dictionary<string, string> { ["en"] = "Coriander" },
+        };
+        IReadOnlyList<IngredientInfo> index = [new("koriander", "Koriander", flag, 4), new("lachs", "Lachs", null, 4)];
+        LearnedFood[] foods = [new("koriander", 0.6), new("lachs", 0.6)];
+        var english = new ContentLanguage(["en"]);
+
+        Assert.Equal(["Coriander", "Lachs"], TasteBubble.Of(foods, [], index, english).Select(b => b.Name));
+        Assert.Equal(["Lachs"], TasteBubble.Of(foods, ["coriander"], index, english).Select(b => b.Name));
+    }
+
+    [Fact]
+    public void TakenBack_KeepsItsSideWhileThereAreSigns_AndClaimsNothingAfterwards()
+    {
+        IReadOnlyList<IngredientInfo> index = [new("lachs", "Lachs", null, 4)];
+
+        Assert.False(Assert.Single(TasteBubble.Of([new("lachs", -0.5, TakenBack: true)], [], index, ContentLanguage.Original)).Liked);
+        Assert.Null(Assert.Single(TasteBubble.Of([new("lachs", 0, TakenBack: true)], [], index, ContentLanguage.Original)).Liked);
+    }
+
+    [Fact]
+    public void Form_ReadsWhatWasUnticked_AndKeepsTheStoredOnesWithoutAnyShown()
+    {
+        Assert.Equal(["lachs"], TasteBubble.TakenBackIn(["pilz", "lachs"], ["pilz"]));
+        Assert.Equal([], TasteBubble.TakenBackIn(["pilz"], ["pilz"]));
+        Assert.Null(TasteBubble.TakenBackIn([], []));
+    }
 }

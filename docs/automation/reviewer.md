@@ -178,8 +178,11 @@ comment is the oldest does sections 2a to 2c; the others skip them.
    away anyway** (steps 2 and 3), only the merge waits for CI (step 4).
    **Red after the approval** (the full tests failed): look at the log. Not caused by the PR: start
    the failed jobs again once, as above; the approval stays valid. Did it come from a broken
-   `master`, a re-run would test the same merge commit and fail again: once `master` is green, turn
-   auto-merge off and on again, which starts a new run; until then leave the PR as it is.
+   `master`, a re-run would test the same merge commit and fail again: leave the PR as it is until
+   `master` is green. GitHub does not always renew the merge commit when `master` moves, so look
+   first: `git fetch origin refs/pull/<n>/merge && git merge-base --is-ancestor <fix sha> FETCH_HEAD`.
+   If that succeeds, turn auto-merge off and on, which starts a new run; if not, turn it off, merge
+   `master` in (as for a conflict, step 4) and have the new head reviewed.
    Caused by the PR, or red again without `master` being the reason: turn auto-merge off, post a
    `changes` verdict for this SHA with the log excerpt, set `auto:changes-requested` and remove
    `auto:review-requested`.
@@ -213,6 +216,13 @@ comment is the oldest does sections 2a to 2c; the others skip them.
      unreviewed. GitHub merges once the required checks of the `master` ruleset pass;
      red checks keep it open (the developer agent picks it up). Add a line
      `Auto-merge on for <head-sha>.` to your verdict comment.
+   - **Check that the run really started.** Read the number of runs for the head right before the
+     `PUT` and again about a minute later:
+     `gh api "repos/Marvin-Mueller/DAOlicious/actions/workflows/full-tests.yml/runs?head_sha=<head-sha>" --jq .total_count`.
+     If it did not rise and the head has no ".NET" check either, turn auto-merge off and on once.
+     Still no run: turn auto-merge off again, so that the next run takes the PR up, and leave out
+     the line `Auto-merge on for`. A head whose CI ran before this workflow existed starts none, but
+     that CI run holds all tests: leave auto-merge on and start its failed jobs again instead.
    - **Never merge directly before that run:** ".NET" and "Build Docker image" are missing until it
      is done, and GitHub refuses the merge. If a PR has them green for the approved head and
      auto-merge is off (or cannot be turned on because everything is green), merge directly, SHA-pinned:

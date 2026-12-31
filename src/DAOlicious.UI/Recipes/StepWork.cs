@@ -55,6 +55,17 @@ public static partial class StepWork
             : StepWorkKind.Main;
     }
 
+    /// <summary>Only washes, peels or cuts: what it names is the whole food, and later steps mean the same one.</summary>
+    internal static bool OnlyCuts(string text) =>
+        KindOf(text, cold: true) == StepWorkKind.Prep && !Mix().IsMatch(Fold(text));
+
+    /// <summary>Whether folded text cuts or washes without cooking or mixing anything, also "everything": it is all still there afterwards.</summary>
+    internal static bool UsesNothingUp(string folded) =>
+        Cut().IsMatch(folded) && !Heat().IsMatch(folded) && !Mix().IsMatch(folded) && !CooksInOven(folded);
+
+    /// <summary>Where folded text stirs things together.</summary>
+    internal static Match MixIn(string folded) => Mix().Match(folded);
+
     /// <summary>The author says it runs beside the step before ("In der Zwischenzeit ...", "Meanwhile, ...").</summary>
     internal static bool StartsMeanwhile(string text) => Meanwhile().IsMatch(Fold(text));
 
@@ -123,7 +134,7 @@ public static partial class StepWork
 
     /// <summary>Anything on the stove or in the oven.</summary>
     [GeneratedRegex(
-        @"HITZ|\bHEISS|ERWAERM|AUFWAERM|\bWARM|BRATEN|BRAET|KOCH(?!SCHINKEN|SAHNE)|KOECHEL|\bSIED|DUENST|SCHWITZ|ROEST|\bBACK(?!PULVER|PAPIER|BLECH|FORM)|GEBACKEN|\bAUSBACK|OFEN(?!FEST)|\bTOPF|PFANNE|\bHERD|GRILL|SCHMELZ|GESCHMOLZEN|ZERLASS|SCHMOR|\bGAREN\b|\bGAR\b|BLANCHIER|ABGIESS|ABSCHRECK|ABLOESCH|QUELLEN|\bAUFSETZEN\b|KARAMELL|FRITTIER|DAEMPF|STOCKEN|REDUZIER"
+        @"HITZ|\bHEISS|ERWAERM|AUFWAERM|\bWARM|BRATEN|BRAET|KOCH(?!SCHINKEN|SAHNE)|KOECHEL|\bSIED|DUENST|SCHWITZ|ROEST|\bBACK(?!PULVER|PAPIER|BLECH|FORM|\b)|GEBACKEN|\bAUSBACK|OFEN(?!FEST)|\bTOPF|PFANNE|\bHERD|GRILL|SCHMELZ|GESCHMOLZEN|ZERLASS|SCHMOR|\bGAREN\b|\bGAR\b|BLANCHIER|ABGIESS|ABSCHRECK|ABLOESCH|QUELLEN|\bAUFSETZEN\b|KARAMELL|FRITTIER|DAEMPF|STOCKEN|REDUZIER"
         + @"|\bHEAT|\bHOT\b|\bWARM|\bFRY|\bFRIED|\bBOIL|\bSIMMER|\bBAK(?!ING (?:POWDER|SODA|PAPER|PARCHMENT|SHEET|TRAY|DISH|TIN))|\bOVEN|\bPANS?\b|\bPOTS?\b|\bSKILLET|\bWOK|SAUCEPAN|\bROAST|\bSAUT|\bBROWN\b|\bSEAR|\bTOAST|\bMELT|\bDRAIN|\bCOOK|\bSTEAM|\bSTOVE|\bREDUCE"
         + @"|\bCALIENT|\bCALENT|\bSARTEN|\bOLLA|\bCAZUELA|\bCAZO|\bHERV|\bHIERV|\bCOCE|\bCOCI|\bCUEC|\bFREI|\bFRIE|(?<!PAPEL DE )\bHORN|\bASA[RD]?\b|\bDORA|\bSOFR|\bESCURR|\bDERRET|\bFUEGO|\bSALTEA", Options, RegexLimits.MatchMs)]
     private static partial Regex Heat();
@@ -153,6 +164,6 @@ public static partial class StepWork
     [GeneratedRegex(@"\bALLES\b|\bALLE \w*ZUTATEN|\b\w*GEMUESE\b|\bZUTATEN\b|\bRESTLICHE|\bUEBRIGE|\bVORBEREITETE|\bEVERYTHING|\bVEGETABLES|\bINGREDIENTS|\bREMAINING|\bTODO|\bVERDURAS|\bINGREDIENTES|\bRESTANTE", Options, RegexLimits.MatchMs)]
     private static partial Regex Everything();
 
-    [GeneratedRegex(@"OFEN(?!FEST)|\bBACK(?!PULVER|PAPIER|BLECH|FORM)|\bOVEN|\bBAK(?!ING (?:POWDER|SODA|PAPER|PARCHMENT|SHEET|TRAY|DISH|TIN))|\bROAST|(?<!PAPEL DE )\bHORN", Options, RegexLimits.MatchMs)]
+    [GeneratedRegex(@"OFEN(?!FEST|KARTOFFEL|GEMUESE|FRISCH)|\bBACK(?!PULVER|PAPIER|BLECH|FORM|\b)|\bOVEN|\bBAK(?!ING (?:POWDER|SODA|PAPER|PARCHMENT|SHEET|TRAY|DISH|TIN))|\bROAST|(?<!PAPEL DE )\bHORN", Options, RegexLimits.MatchMs)]
     private static partial Regex Oven();
 }
