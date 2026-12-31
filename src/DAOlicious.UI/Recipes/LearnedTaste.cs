@@ -37,26 +37,48 @@ public sealed class LearnedTaste
     private const int MaxRepeats = 3;
 
     /// <summary>Nobody's taste is known: every dish is <see cref="TasteStep.Open"/>.</summary>
-    public static readonly LearnedTaste Nothing = new([], [], [], new Dictionary<string, int>(), 0);
+    public static readonly LearnedTaste Nothing = new([], [], [], []);
 
     private readonly IReadOnlyList<PersonTaste> _people;
     private readonly HashSet<string> _known;
     private readonly HashSet<string> _notTolerated;
-    private readonly IReadOnlyDictionary<string, int> _dishesWith;
-    private readonly int _dishes;
+    private readonly Dictionary<string, IReadOnlyDictionary<string, double>> _parts;
+    private readonly Dictionary<string, int> _dishesWith;
+
+    /// <summary>Scores of the dishes asked for so far: a week asks for the same dish on every evening.</summary>
+    private readonly Dictionary<string, IReadOnlyList<double>> _scores = [with(StringComparer.Ordinal)];
 
     private LearnedTaste(
-        IReadOnlyList<PersonTaste> people, HashSet<string> known, HashSet<string> notTolerated, IReadOnlyDictionary<string, int> dishesWith, int dishes)
+        IReadOnlyList<PersonTaste> people, HashSet<string> known, HashSet<string> notTolerated, Dictionary<string, IReadOnlyDictionary<string, double>> parts)
     {
         _people = people;
         _known = known;
         _notTolerated = notTolerated;
-        _dishesWith = dishesWith;
-        _dishes = dishes;
+        _parts = parts;
+        _dishesWith = parts.Values.SelectMany(p => p.Keys).CountBy(k => k, StringComparer.Ordinal).ToDictionary(StringComparer.Ordinal);
     }
 
+    /// <summary>How many people take turns (<see cref="ForTurn"/>).</summary>
+    public int People => _people.Count;
+
     /// <summary>One person: what they said or showed per dish, and what follows for ingredients.</summary>
-    private sealed record PersonTaste(PersonProfile Person, IReadOnlyDictionary<string, Evidence> Dishes, Dictionary<string, double> Parts);
+    private sealed record PersonTaste(PersonProfile Person, IReadOnlyDictionary<string, Evidence> Dishes, Dictionary<string, double> Parts)
+    {
+        private readonly Dictionary<(string Name, bool Translated), bool> _disliked = [];
+
+        /// <summary>
+        /// Whether something in the dish is on the person's "does not like" list, in any language it was
+        /// typed in. Dishes share most of their ingredients, so each name is compared once.
+        /// </summary>
+        public bool Dislikes(TasteDish dish) =>
+            Person.Dislikes is { Count: > 0 }
+            && (dish.Names.Any(n => IsDisliked(n, translated: false)) || dish.TranslatedNames?.Any(n => IsDisliked(n, translated: true)) == true);
+
+        private bool IsDisliked(string name, bool translated) =>
+            _disliked.TryGetValue((name, translated), out var known)
+                ? known
+                : _disliked[(name, translated)] = TasteRule.Find([Person], translated ? [] : [name], translated ? [name] : null).Count > 0;
+    }
 
     /// <summary>What speaks for (1) or against (-1) a dish and how much there is of it.</summary>
     private readonly record struct Evidence(double Value, double Weight, bool ByHand = false);
@@ -81,7 +103,6 @@ public sealed class LearnedTaste
         ArgumentNullException.ThrowIfNull(ballots);
 
         var parts = dishes.DistinctBy(d => d.Id).ToDictionary(d => d.Id, d => d.Parts(), StringComparer.Ordinal);
-        var dishesWith = parts.Values.SelectMany(p => p.Keys).CountBy(k => k, StringComparer.Ordinal).ToDictionary(StringComparer.Ordinal);
         var tastes = people.Select(p => Of(p, parts, extras, eaten, ballots)).ToList();
 
         var ids = people.Select(p => p.Id).ToHashSet(StringComparer.Ordinal);
@@ -99,7 +120,7 @@ public sealed class LearnedTaste
                 .Select(e => e.RecipeId),
         ];
         HashSet<string> notTolerated = [with(StringComparer.Ordinal), .. extras.Values.Where(e => ids.Any(id => NotTolerated(e, id))).Select(e => e.RecipeId)];
-        return new LearnedTaste(tastes, known, notTolerated, dishesWith, parts.Count);
+        return new LearnedTaste(tastes, known, notTolerated, parts);
     }
 
     /// <summary>
@@ -120,13 +141,13 @@ public sealed class LearnedTaste
             return own.Value;
         }
 
-        if (dish.IsDislikedBy(taste.Person))
+        if (taste.Dislikes(dish))
         {
             return -1;
         }
 
         double sum = 0, weights = 0;
-        foreach (var (part, inDish) in dish.Parts())
+        foreach (var (part, inDish) in _parts.GetValueOrDefault(dish.Id) ?? dish.Parts())
         {
             var weight = inDish * Rarity(part);
             sum += weight * taste.Parts.GetValueOrDefault(part);
@@ -169,7 +190,11 @@ public sealed class LearnedTaste
             return TasteStep.Open;
         }
 
-        var scores = _people.Select(p => Score(p.Person.Id, dish)).ToList();
+        if (!_scores.TryGetValue(dish.Id, out var scores))
+        {
+            _scores[dish.Id] = scores = [.. _people.Select(p => Score(p.Person.Id, dish))];
+        }
+
         return scores.Min() switch
         {
             <= -Clear => TasteStep.Disliked,
@@ -180,7 +205,7 @@ public sealed class LearnedTaste
 
     /// <summary>What is in nearly every dish (onion, salt) says little about taste; what is rare says much.</summary>
     private double Rarity(string part) =>
-        Math.Log(1 + ((double)_dishes / Math.Max(1, _dishesWith.GetValueOrDefault(part))));
+        Math.Log(1 + ((double)_parts.Count / Math.Max(1, _dishesWith.GetValueOrDefault(part))));
 
     private static PersonTaste Of(
         PersonProfile person,

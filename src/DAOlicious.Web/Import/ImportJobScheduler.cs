@@ -2,9 +2,6 @@ using System.Threading.Channels;
 
 namespace DAOlicious.Web.Import;
 
-/// <summary>The device a background import reports back to: its reminder subscription and the app's origin.</summary>
-public sealed record PushTarget(string SubscriptionId, string Origin);
-
 /// <summary>
 /// Thread-safe, in-memory implementation of <see cref="IImportJobScheduler"/>.
 /// Registered as a singleton; <see cref="ImportJobWorker"/> consumes it.
@@ -89,10 +86,12 @@ public sealed partial class ImportJobScheduler : IImportJobScheduler
         }
     }
 
-    /// <summary>Not the app's own upkeep: the re-rating after a start, what homemade links change, the search.</summary>
+    /// <summary>
+    /// Not the re-rating after a start and not the search itself. What homemade links change counts:
+    /// until it is done a recipe may lack an allergen.
+    /// </summary>
     private static bool SomebodyWaitsFor(ImportJob job) =>
-        job.Kind is not (ImportJobKind.Reevaluate or ImportJobKind.Discover)
-        && job is not { Kind: ImportJobKind.Homemade, Ingredient: null };
+        job.Kind is not (ImportJobKind.Reevaluate or ImportJobKind.Discover);
 
     /// <inheritdoc />
     public Guid RunInBackground(ImportJob job)

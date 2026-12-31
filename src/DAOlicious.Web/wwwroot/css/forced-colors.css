@@ -66,6 +66,7 @@
         .cook-voice[aria-pressed="true"],
         .timer-chip.is-running,
         .cook-timer--done,
+        .list-check__take :checked + .shop-item__check,
         .shop-item--done .shop-item__check {
             forced-color-adjust: none;
             border-color: Highlight;
