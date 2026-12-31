@@ -42,7 +42,8 @@ from pathlib import Path
 from typing import Any
 
 from daolicious_ingest.draft_error import DraftError
-from daolicious_ingest.extract_draft import ask_claude, default_client, file_blocks
+from daolicious_ingest.draft_files import file_blocks
+from daolicious_ingest.extract_draft import ask_claude, default_client
 from daolicious_ingest.llm_role import DEFAULT_MODEL
 from daolicious_ingest.logs import get_logger
 from daolicious_ingest.parse_ingredients import parse_ingredient

@@ -12,13 +12,11 @@ from typing import Any
 import pytest
 from PIL import Image
 
+from daolicious_ingest.draft_files import MAX_IMAGE_EDGE, file_blocks, shrink_image
 from daolicious_ingest.extract_draft import (
-    MAX_IMAGE_EDGE,
     DraftError,
     extract,
-    file_blocks,
     main,
-    shrink_image,
     to_draft,
 )
 from daolicious_ingest.import_draft import draft_recipe_id, import_draft, stored_drafts
