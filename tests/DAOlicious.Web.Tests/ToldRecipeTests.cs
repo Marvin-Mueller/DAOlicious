@@ -89,10 +89,12 @@ public sealed class ToldRecipeTests : IDisposable
         using var host = new RecipeListEndpointTests();
         var drafts = host.Services.GetRequiredService<DraftStore>();
         var draft = drafts.CreateBlank();
-        drafts.MarkTold(draft, 7);
+        // Its own number: the folder of drafts is shared with other tests.
+        const long recording = 1_798_000_000_123;
+        drafts.MarkTold(draft, recording);
         Task<string> AskAsync()
         {
-            return host.Client.GetStringAsync(new Uri($"{TellEndpoints.PostPath}/7", UriKind.Relative));
+            return host.Client.GetStringAsync(new Uri($"{TellEndpoints.PostPath}/{recording}", UriKind.Relative));
         }
 
         Assert.Contains("\"open\"", await AskAsync(), StringComparison.Ordinal);
@@ -105,6 +107,12 @@ public sealed class ToldRecipeTests : IDisposable
         drafts.KeepVoice(draft, new ToldBy(null, Day, Keep: false), null);
         drafts.HandOverVoice(draft, "eigen-1", _extras, _voices);
         Assert.Contains("\"taken\"", await AskAsync(), StringComparison.Ordinal);
+
+        // The words were sent a second time, and that draft is still open.
+        var second = drafts.CreateBlank();
+        drafts.MarkTold(second, recording);
+        Assert.Contains("\"taken\"", await AskAsync(), StringComparison.Ordinal);
+        drafts.Delete(second);
 
         drafts.Delete(draft);
         Assert.Contains("\"gone\"", await AskAsync(), StringComparison.Ordinal);

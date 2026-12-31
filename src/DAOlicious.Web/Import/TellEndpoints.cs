@@ -40,14 +40,22 @@ public static class TellEndpoints
     /// The same for a device that never came by that address (saving runs in the background): asked for
     /// by the recording's number. A draft that is gone takes no recording any more.
     /// </summary>
-    internal static ToldOutcome Outcome(DraftStore drafts, IImportJobScheduler jobs, long recording) =>
-        drafts.FindTold(recording) switch
+    internal static ToldOutcome Outcome(DraftStore drafts, IImportJobScheduler jobs, long recording)
+    {
+        var told = drafts.FindTold(recording);
+        if (told.Count == 0)
         {
-            null => new("gone"),
-            { } draft when jobs.IsSaving(draft) || drafts.SavedAs(draft) is null => new("open"),
-            { } draft when drafts.IsVoiceSettled(draft) => new("taken"),
-            { } draft => new("left", drafts.SavedAs(draft)),
+            return new("gone");
+        }
+
+        var saved = told.Where(d => !jobs.IsSaving(d) && drafts.SavedAs(d) is not null).ToList();
+        return saved switch
+        {
+            _ when saved.Exists(drafts.IsVoiceSettled) => new("taken"),
+            [var left, ..] => new("left", drafts.SavedAs(left)),
+            _ => new("open"),
         };
+    }
 
     /// <param name="State">"open" (not saved yet), "taken" (the recipe has it, or nobody wants it), "left" or "gone".</param>
     /// <param name="Recipe">The saved recipe that did not get the recording.</param>

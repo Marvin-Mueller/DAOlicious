@@ -49,11 +49,11 @@ public sealed partial class DraftStore
     /// <summary>The device may drop its copy: the saved recipe has the recording, or nobody wants it. Stays with the draft.</summary>
     public bool IsVoiceSettled(string id) => File.Exists(SettledOf(id));
 
-    /// <summary>The draft whose recording has this number on the device; null once it is gone (discarded or expired).</summary>
-    public string? FindTold(long recording) =>
+    /// <summary>The drafts whose recording has this number on the device: several when its words were sent twice, none once they are gone.</summary>
+    public IReadOnlyList<string> FindTold(long recording) =>
         recording > 0 && Directory.Exists(Root)
-            ? Directory.EnumerateDirectories(Root).Select(d => Path.GetFileName(d)).FirstOrDefault(d => ToldRecording(d) == recording)
-            : null;
+            ? [.. Directory.EnumerateDirectories(Root).Select(static d => Path.GetFileName(d)).Where(d => ToldRecording(d) == recording)]
+            : [];
 
     /// <summary>Remembers the choice only, for a draft that is checked further.</summary>
     public void KeepTeller(string id, ToldBy teller) =>
