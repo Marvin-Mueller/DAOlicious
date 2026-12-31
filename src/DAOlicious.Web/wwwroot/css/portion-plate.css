@@ -29,3 +29,6 @@
     transition: scale var(--dur-slow) var(--ease-spring);
 }
 .portion-plate__share { position: relative; font: var(--type-title-2); color: var(--color-text); }
+/* A legend takes no part in the field's grid gap, so it keeps its own distance. */
+.portion-plate ~ .field + .field { margin-top: var(--space-4); }
+.portion-plate ~ .field > legend { margin-bottom: var(--space-2); }

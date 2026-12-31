@@ -20,6 +20,7 @@
   "info": { "icon": "info" },
   "sun": { "icon": "sun" },
   "mic": { "icon": "microphone" },
+  "mic-off": { "icon": "microphone-slash" },
   "speaker": { "icon": "speaker-high" },
   "leaf": { "icon": "leaf" },
   "clock": { "icon": "clock", "bar": true },
