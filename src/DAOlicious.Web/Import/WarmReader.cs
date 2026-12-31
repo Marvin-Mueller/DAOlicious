@@ -258,6 +258,13 @@ public sealed partial class WarmReader(IOptions<RecipeImportOptions> options, Dr
                 await Task.Delay(Timeout.Infinite, idle.Token).ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);
             }
 
+            // Used meanwhile: taking the turn only to find that out would send the next photo away.
+            if (!ReferenceEquals(Volatile.Read(ref _idle), idle))
+            {
+                idle.Dispose();
+                return;
+            }
+
             await _turn.WaitAsync(CancellationToken.None).ConfigureAwait(false);
             if (ReferenceEquals(_idle, idle))
             {
