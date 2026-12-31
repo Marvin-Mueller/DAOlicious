@@ -25,17 +25,19 @@ internal static partial class ExamplePhrases
 
     private const string Pick = @"(?:(?<![\p{L}.])z\.?\s?b\.|\u0001)";
 
-    private const string State =
-        @"(?:(?:sehr|kurz|leicht|fein|grob|klein|dünn|dick|frisch|nur|schon|bereits|noch)\s+)*"
-        + @"(?:ge(?!\p{L}*(?:brot|gericht)(?!\p{L}))\p{L}+t|\p{L}+iert|(?:auf|an|ab|ein|vor)ge\p{L}+t|entkernt|entsteint|halbiert|verquirlt|zerdrückt"
-        + @"|(?:auf|an|ab|vor|ein)?ge(?:schmolzen|schnitten|rieben|braten|backen|froren|hoben)|zerlassen|aufgelöst|weich|flüssig|kalt|warm|roh|ganz|halb|fein|grob|frisch)";
+    /// <summary>One word of a state. Atomic, so that a long row of them is read once.</summary>
+    private const string StateWord =
+        @"(?>(?:ge(?!\p{L}*(?:brot|gericht)(?!\p{L}))\p{L}+t|\p{L}+iert|(?:auf|an|ab|ein|vor)ge\p{L}+t"
+        + "|(?:auf|an|ab|vor|ein)?ge(?:schmolzen|schnitten|rieben|braten|backen|froren|hoben)"
+        + "|entkernt|entsteint|verquirlt|zerdrückt|zerlassen|aufgelöst|weich|flüssig|kalt|warm|roh|ganz|halb|fein|grob|frisch"
+        + @"|sehr|kurz|leicht|klein|dünn|dick|nur|schon|bereits|noch|und|oder)(?!\p{L}))";
 
     /// <summary>
     /// "Butter, zur Hälfte für den Fisch", "Butter, zum Teil geschmolzen, laktosefrei": said of the food in front, no
     /// other pick.
     /// </summary>
     private const string NoPick =
-        @"\s*:?\s*(?:(?:f(?:ü|ue)rs?|zu[mr])(?!\p{L})|" + State + @"(?:\s+(?:(?:und|oder)\s+)?" + State + @")*\s*(?:$|[,;:()]))";
+        @"\s*:?\s*(?:(?:f(?:ü|ue)rs?|zu[mr])(?!\p{L})|" + StateWord + @"(?:\s+" + StateWord + @")*\s*(?:$|[,;:()]))";
 
     [GeneratedRegex(@"[\s,]*" + Pick + @"\s*:?\s*(?:auch\s+|ganz\s+)?ohne\s(?:(?!\s(?:und\s+)?(?:(?:mit|aus|in|im)(?!\p{L})|(?!" + AddingWords.OnNoFood + ")" + AddingWords.Pattern + @"))[^,;()+&\d])*", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex PickWithout();

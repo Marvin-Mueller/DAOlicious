@@ -228,6 +228,20 @@ public sealed class PurposeThenFoodTests
     }
 
     [Theory]
+    [InlineData("Butter, zum Teil ", "geviertelt fein und ")]
+    [InlineData("Sauce zum ", "geschmierten ")]
+    [InlineData("Nudeln, zur Not ohne ", "salz und ")]
+    public void ALongAside_IsReadQuickly(string start, string words)
+    {
+        var line = start + string.Concat(Enumerable.Repeat(words, 1_000)) + "Speck";
+        var watch = System.Diagnostics.Stopwatch.StartNew();
+
+        _ = Matcher.Match("butter", line);
+
+        Assert.True(watch.Elapsed < TimeSpan.FromSeconds(20), $"{words}: {watch.Elapsed}");
+    }
+
+    [Theory]
     [InlineData("Gemüse zum Beispiel Lauch und Sellerie", FoodTraits.Celery)]
     [InlineData("Öl, zum Beispiel Erdnussöl", FoodTraits.Peanut)]
     [InlineData("Öl (wie zum Beispiel Erdnussöl)", FoodTraits.Peanut)]

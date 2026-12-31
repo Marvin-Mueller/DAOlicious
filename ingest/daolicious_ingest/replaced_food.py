@@ -41,9 +41,10 @@ def without_replaced_food(text: str) -> str:
 
 
 def _ends_with_a_food(front: str, replaced: str) -> bool:
-    """Not "griechischer statt normaler Joghurt", "Hafer- statt Kuhmilch", "2 statt 3 Eier" or "Vollmilch statt Zartbitterschokolade".
+    """Not "griechischer statt normaler Joghurt", "Hafer- statt Kuhmilch" or "2 statt 3 Eier".
 
-    There the word behind "statt" belongs to both sides, and without it the line has no food left.
+    Nor "Vollmilch statt Zartbitterschokolade". There the word behind "statt"
+    belongs to both sides, and without it the line has no food left.
     """
     words = take_amount(_PIECE_START_RE.split(front)[-1].strip())[2].split()
     if not words or words[-1].endswith("-"):
