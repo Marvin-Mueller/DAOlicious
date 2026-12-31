@@ -78,14 +78,13 @@ test('Week plan: an occasion gets a name, a time and a timeline', async ({ page 
   expect(after.length).toBeGreaterThan(before.length);
   for (const top of after) expect(top).toBeGreaterThan(10);
 
-  // A design of one's own: described, made in the background, shown, deleted.
-  await page.locator('.menu-designs__new').click();
-  const own = page.locator('#menu-own');
-  await expect(own).toBeVisible();
+  // One sentence below the first sheet makes a design in the background; one tap takes it back.
+  const look = page.locator('.menu-sheets--first');
+  const sentence = page.locator('.menu-own');
   await expectNoHorizontalScroll(page);
-  await own.getByLabel('Kurz beschreiben').fill('Omas 80., Lavendel, schlicht');
-  await own.getByRole('button', { name: 'Gestalten' }).click();
-  const working = page.locator('p.menu-own');
+  await sentence.getByRole('textbox').fill('Omas 80., Lavendel, schlicht');
+  await sentence.getByRole('button', { name: 'Gestalten' }).click();
+  const working = page.locator('.menu-own__state');
   await expect(working).toBeVisible();
   // The page asks again every two seconds: neither a sheet nor its text may get lost to that.
   await page.getByRole('button', { name: 'Speichern', exact: true }).first().click();
@@ -97,12 +96,18 @@ test('Week plan: an occasion gets a name, a time and a timeline', async ({ page 
   await expect(working).toBeVisible();
   // Saving while it is made keeps waiting for it.
   await afterPost(page, () => save.getByRole('button', { name: 'Speichern' }).click());
-  await expect(page.locator('.menu-sheets')).toHaveClass(/menu-look--lavender/, { timeout: 30_000 });
+  await expect(look).toHaveClass(/menu-look--lavender/, { timeout: 30_000 });
   await expect(working).toBeHidden();
-  await expect(own).toBeHidden();
-  await page.locator('.menu-designs__new').click();
-  await own.locator('summary').click();
-  await afterPost(page, () => own.getByRole('button', { name: 'Design löschen' }).click());
+  await sentence.getByRole('link', { name: 'Rückgängig' }).click();
+  await expect(look).not.toHaveClass(/menu-look--lavender/);
+
+  // It stays among the looks, and is deleted where the menu is adjusted.
+  await page.locator('.menu-designs__item').filter({ has: page.locator('.menu-look--lavender') }).click();
+  await expect(look).toHaveClass(/menu-look--lavender/);
+  await look.click();
+  const remove = page.locator('#menu-adjust details.confirm');
+  await remove.locator('summary').click();
+  await afterPost(page, () => remove.getByRole('button', { name: 'Design löschen' }).click());
   await expect(page.locator('.menu-look--lavender')).toHaveCount(0);
   await page.goto(`/week?from=${day}`);
 

@@ -56,3 +56,9 @@ public sealed record EatenDish(string RecipeId, DateOnly Day, IReadOnlyCollectio
 /// <param name="Picked">The recipe they picked.</param>
 /// <param name="Offered">Every candidate of the vote.</param>
 public sealed record TasteBallot(string PersonId, string Picked, IReadOnlyList<string> Offered);
+
+/// <summary>An ingredient the app thinks somebody likes or does not like.</summary>
+/// <param name="Key">Its name as the taste compares it (<see cref="TasteRule.Normalize"/>).</param>
+/// <param name="Liking">From -1 to 1.</param>
+/// <param name="TakenBack">The person said it is not so.</param>
+public sealed record LearnedFood(string Key, double Liking, bool TakenBack = false);

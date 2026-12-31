@@ -47,6 +47,7 @@ const paths = [
   ['Open person', '/profile', p => p.locator('a.row[href^="/profile/person/"]').first()],
   // "Mag nicht": Enter turns the word into a chip without a request, then save.
   ['Dislike chip', '/profile/person/new', p => p.locator('.chip-input__chip').first(), async p => { await openSheet(p, 'person-taste'); await p.fill('#dislikes-input', 'Oliven'); await p.press('#dislikes-input', 'Enter'); }],
+  ['Taste taken back', '/design', p => p.locator('.taste-food').first()],
   ['Save person', '/profile', p => p.locator('form[action="/profile/save"] .person-form__footer button'), async p => { await p.locator('a.row[href^="/profile/person/"]').first().click(); await p.waitForURL(/person/); await p.locator('.person-form__footer button').waitFor(); }],
   ['Help button', '/', p => p.locator('a.topbar__help')],
   ['Accent plum', '/profile', p => p.locator('#darstellung a[href*="accent=pflaume"]'), p => openSheet(p, 'darstellung')],
@@ -128,7 +129,8 @@ const paths = [
   // text inside the preview (photo or drawing): a small cls there is that layout, not a flicker.
   ['Plan dish', '/recipe/yellow-kartoffelgratin', p => p.locator('form[action="/week/plan"] button[type=submit]'), p => p.locator('.section-dock [data-tour="plan"]').click()],
   ['Menu design', '/week/menu', p => p.locator('.menu-designs__item', { hasText: 'Sommer' })],
-  ['Menu verdicts', '/week/menu', p => p.locator('input[name="tolerance"][role="switch"]')],
+  ['Menu verdicts', '/week/menu', p => p.locator('input[name="tolerance"][role="switch"]'), p => p.locator('#menu-adjust .fold__summary').click()],
+  ['Menu sentence', '/week/menu', p => p.locator('.menu-own__form > button[type=submit]'), p => p.fill('#menu-own-text', 'Herbst')],
   // Groups need two people, and the first-visit setup above needs exactly one, so these come
   // last: add a second person, add a group with both, then open and save it from the overview.
   ['Add person', '/profile/person/new', p => p.locator('[data-no-restrictions] button'), async p => { await p.fill('#name', 'Robin'); await p.click('.person-form__footer button'); }],

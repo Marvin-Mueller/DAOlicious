@@ -71,7 +71,8 @@ public sealed class NewPersonTests : ProfileHostTestBase
         Assert.Contains("data-asks-restrictions", await client.GetStringAsync(new Uri(welcome, UriKind.Relative)), StringComparison.Ordinal);
 
         using var resp = await client.PostFormAsync(welcome, "/profile/save",
-            [new("id", alex.Id), new("name", "Alexa"), new("diet", "Omnivore"), new("restrictionsAsked", "true"), new("ageGroup", "School")]);
+            [new("id", alex.Id), new("name", "Alexa"), new("diet", "Omnivore"), new("restrictionsAsked", "true"), new("ageGroup", "School"),
+             new("learnedShown", "pilz"), new("learnedShown", "lachs"), new("learned", "lachs")]);
 
         var back = resp.Headers.Location!.OriginalString;
         Assert.StartsWith($"/profile/person/{alex.Id}?empty=1&typed=Alexa&", back, StringComparison.Ordinal);
@@ -80,6 +81,8 @@ public sealed class NewPersonTests : ProfileHostTestBase
         Assert.DoesNotMatch("data-no-restrictions[^>]*\\shidden", html);
         Assert.Contains("value=\"Alexa\"", html, StringComparison.Ordinal);
         Assert.Matches("<option value=\"School\"[^>]*\\sselected", html);
+        Assert.Matches("name=\"learned\" value=\"pilz\"(?! checked)", html);
+        Assert.DoesNotContain("value=\"lachs\"", html, StringComparison.Ordinal);
     }
 
     [Fact]

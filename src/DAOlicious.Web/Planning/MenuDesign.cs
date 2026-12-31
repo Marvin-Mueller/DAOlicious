@@ -103,8 +103,9 @@ public enum MenuLettering
 /// <param name="Ornament">The drawing.</param>
 /// <param name="Lettering">The face of the menu's name.</param>
 /// <param name="Name">What the household's own design is called; null for the app's designs.</param>
+/// <param name="Title">The menu's name out of the sentence the design was made from; null when it named none.</param>
 public sealed record MenuDesign(
-    string Key, MenuPalette Palette, MenuOrnament Ornament, MenuLettering Lettering = MenuLettering.Upright, string? Name = null)
+    string Key, MenuPalette Palette, MenuOrnament Ornament, MenuLettering Lettering = MenuLettering.Upright, string? Name = null, string? Title = null)
 {
     /// <summary>As the app itself looks.</summary>
     public static readonly MenuDesign Plain = new("plain", MenuPalette.Accent, MenuOrnament.None);

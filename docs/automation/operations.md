@@ -138,6 +138,9 @@ fly ssh console -a daolicious -C "sh -c 'cd /app/src/DAOlicious.Web/bin/Release/
 It prints `https://daolicious.fly.dev/invite/<token>` (7 days, once). The running app
 reads the change without a restart.
 
+The link always leads into household one, the operator household. It is no way back for somebody
+of an invited household; there, another account of that household makes the invitation.
+
 The new account is not yet the person it belongs to, because the old account still is. Signed in with it:
 1. Remove the old account on the person's page. Their diary stays private and is kept for them.
 2. Invite the person there and open that link in a private window (or on another device): this

@@ -306,12 +306,12 @@ public sealed partial class MealPlanEndpointsTests
         _ = await MarkLeftoversAsync(Assert.Single(_plan.GetAll(), m => m.Day == tomorrow).Id, tomorrow);
         var cookedOn = $"Vorgekocht am {CultureInfo.GetCultureInfo("de-CH").DateTimeFormat.GetDayName(_today.DayOfWeek)}";
 
-        var page = await MenuPage(Days(0, 1));
+        var page = Sheets(await MenuPage(Days(0, 1)));
         Assert.Equal(1, Count(page, cookedOn));
         Assert.DoesNotContain(freeze, page, StringComparison.Ordinal);
 
         _ = _people.Save(_robin.Id, "Robin", new IntoleranceSettings(true, true, true));
-        page = await MenuPage(Days(0, 1));
+        page = Sheets(await MenuPage(Days(0, 1)));
         Assert.Contains(cookedOn + ", aus dem Tiefkühler", page, StringComparison.Ordinal);
         Assert.Equal(1, Count(page, freeze));
         Assert.Equal(1, Count(page, "Am Vorabend in den Kühlschrank legen"));
@@ -326,7 +326,7 @@ public sealed partial class MealPlanEndpointsTests
         _ = occasions.Set(_today, MealSlot.Lunch, "Taufe", new TimeOnly(12, 0), _today);
         _ = occasions.Set(_today, MealSlot.Dinner, "Geburtstag", new TimeOnly(18, 30), _today);
 
-        var page = await MenuPage(Days(0, 0) + "&show=menu");
+        var page = Sheets(await MenuPage(Days(0, 0) + "&show=menu"));
 
         Assert.Equal(2, Count(page, "class=\"menu-item__label\">Hauptgang"));
         // The menu is titled "Taufe" already, so only its meal is left to say.

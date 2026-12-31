@@ -188,7 +188,7 @@
 
     // A copied recipe needs no tap where the browser has granted reading (Chrome).
     const lookAtClipboard = async () => {
-        if (shown || !entry() || entry().querySelector('[data-scan-prefilled]')) return;
+        if (shown || !box() || entry().querySelector('[data-scan-prefilled]')) return;
         const text = await window.dao.copiedRecipe?.();
         if (!text || shown || !entry()) return;
         window.dao.previewWords(text, (words = text) => {

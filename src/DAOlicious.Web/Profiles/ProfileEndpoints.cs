@@ -149,7 +149,8 @@ public static class ProfileEndpoints
                     Words(form, "dislikes"), ParseEnum<ListScore>(form["listScore"]), ParseEnum<AgeGroup>(form["ageGroup"]),
                     // "Mag es mild" (absent in older forms: the stored value stays).
                     IsChecked(form, "mildShown") ? IsChecked(form, "mild") : null,
-                    ParseEnum<Appetite>(form["appetite"]));
+                    ParseEnum<Appetite>(form["appetite"]),
+                    Recipes.TasteBubble.TakenBackIn(form[Recipes.TasteBubble.ShownField], form[Recipes.TasteBubble.Field]));
                 // The household switch on the person page (absent in older forms: membership stays).
                 if (IsChecked(form, "householdShown"))
                 {
@@ -269,10 +270,12 @@ public static class ProfileEndpoints
             _ => current.Key,
         };
 
-    private static void Remember(HttpContext ctx, AudienceResolver audiences, string key) =>
+    /// <summary>Sets who eats today on this device.</summary>
+    internal static void Remember(HttpContext ctx, AudienceResolver audiences, string key) =>
         ctx.Response.Cookies.Append(AudienceResolver.CookieName, key, CookieFor(ctx, audiences));
 
-    private static void RememberGuests(HttpContext ctx, AudienceResolver audiences, int count) =>
+    /// <summary>Sets today's number of guests on this device.</summary>
+    internal static void RememberGuests(HttpContext ctx, AudienceResolver audiences, int count) =>
         ctx.Response.Cookies.Append(
             AudienceResolver.GuestCookieName, count.ToString(CultureInfo.InvariantCulture), CookieFor(ctx, audiences));
 

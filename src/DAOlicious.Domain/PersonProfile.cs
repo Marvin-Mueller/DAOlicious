@@ -37,6 +37,12 @@ public sealed record PersonProfile(string Id, string Name, IntoleranceSettings S
     /// <summary>Whether a band starts with "Mag es mild" switched on when it is chosen (1 to 6 years, docs/plans/kids.md).</summary>
     public static bool MildByDefault(AgeGroup group) => group is AgeGroup.Toddler or AgeGroup.Small;
 
+    /// <summary>
+    /// Ingredients the learned taste is wrong about, taken back by hand (docs/features/rating.md): they count
+    /// for nothing until the person brings them back. Never part of the verdict. null or empty = none.
+    /// </summary>
+    public IReadOnlyList<string>? NotLearned { get; init; }
+
     /// <summary>File name of the profile photo; null shows the initial.</summary>
     public string? Photo { get; init; }
 
