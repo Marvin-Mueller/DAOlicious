@@ -178,7 +178,7 @@ def read_person(
             max_tokens=ANSWER_MAX_TOKENS,
         )
         if not photos:
-            # Typed sentences have no card: the app reads them itself, so these would only be invented.
+            # Typed sentences have no card: entries of one would only be invented.
             answer = {**answer, "lines": []}
         target = draft_dir / "person.json"
         result = _merged(
