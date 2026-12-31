@@ -262,6 +262,8 @@ public sealed class PurposeThenFoodTests
     [Theory]
     [InlineData("Butter, zum Beispiel vegane", FoodTraits.Milk)]
     [InlineData("Butter, zur Not vegane", FoodTraits.Milk)]
+    [InlineData("Butter (z. B. ohne Salz, vegan)", FoodTraits.Milk)]
+    [InlineData("Nudeln, zum Beispiel ohne Ei und Salz, glutenfrei", FoodTraits.Gluten)]
     [InlineData("Mehl, zum Teil glutenfrei", FoodTraits.Gluten)]
     [InlineData("Mehl, zur Hälfte glutenfreies", FoodTraits.Gluten)]
     [InlineData("Butter zum Braten vegane Margarine", FoodTraits.Milk)]

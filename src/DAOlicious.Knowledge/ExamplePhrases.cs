@@ -18,9 +18,13 @@ internal static partial class ExamplePhrases
     public static string Respell(string text)
     {
         var plain = OtherPick().Replace(Example().Replace(text, "z. B."), OtherPickMark);
-        plain = PickWithout().Replace(plain, dropped => dropped.Groups["adds"].Success ? " mit " : string.Empty);
+        plain = PickWithout().Replace(plain, Joined);
         return BehindWithout().Replace(plain, ", ").Replace(OtherPickMark, "oder", StringComparison.Ordinal);
     }
+
+    /// <summary>What stands in for the dropped "ohne …": in "Nudeln, z. B. ohne Ei, glutenfrei" the pasta may hold gluten.</summary>
+    private static string Joined(Match dropped) =>
+        dropped.Groups["adds"].Success ? " mit " : dropped.Groups["free"].Success ? " z. B. " : string.Empty;
 
     /// <summary>Keeps the respelled words apart from an "oder" that joins two foods of a list.</summary>
     private const string OtherPickMark = "\u0001";
@@ -49,7 +53,7 @@ internal static partial class ExamplePhrases
         @"(?:\s+(?:und\s+)?(?:(?:mit|aus|in|im)(?!\p{L})|(?!" + AddingWords.OnNoFood + ")" + AddingWords.Pattern
         + @"):?(?=\s*[\p{L}\d])|\s*[&+](?=\s*[\p{L}\d])|\s*(?=\d))";
 
-    [GeneratedRegex(@"[\s,]*" + Pick + @"\s*:?\s*(?:auch\s+|ganz\s+)?ohne\s(?:(?!" + AddsFood + @")[^,;()+&\d])*(?<adds>" + AddsFood + ")?", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    [GeneratedRegex(@"[\s,]*" + Pick + @"\s*:?\s*(?:auch\s+|ganz\s+)?ohne\s(?:(?!" + AddsFood + @")[^,;()+&\d])*(?:(?<adds>" + AddsFood + @")|(?<=z\.?\s?b\.[^,;()]*)(?<free>\s*,\s*)(?=(?:\p{L}*frei|vegan|vegetarisch|pflanzlich)(?:e[mnrs]?)?(?!\p{L})))?", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex PickWithout();
 
     [GeneratedRegex(@"(?<=(?<!\p{L})ohne\s[^,;()]{1,60})\s+(?=" + Pick + ")", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
