@@ -186,6 +186,15 @@ public sealed class DataExportTests : IDisposable
         Assert.DoesNotContain(DiaryStore.FileName, Entries(Export([])));
     }
 
+    [Fact]
+    public void Reminders_BelongToADevice_AndStayWhereTheyAre()
+    {
+        File.WriteAllText(Path.Combine(_dir, Reminders.ReminderStore.FileName), "[]");
+
+        Assert.DoesNotContain(Reminders.ReminderStore.FileName, Entries(Export([])));
+        Assert.DoesNotContain(Reminders.ReminderStore.FileName, DataRestore.Restorable);
+    }
+
     private byte[] Export(Dictionary<string, RecipeExtras> extras, IReadOnlyList<DiaryEntry>? diary = null)
     {
         var files = new HouseholdFiles("home", _dir, Path.Combine(_dir, "profiles.json"));
