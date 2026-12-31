@@ -83,15 +83,12 @@ public static class TripPutAway
     {
         ArgumentNullException.ThrowIfNull(list);
         ArgumentNullException.ThrowIfNull(history);
-        if (list.TripMarketId() is null)
-        {
-            return [];
-        }
-
-        return [.. history.Recent(now)
-            .Where(e => IsTrip(e) && !e.IsUndone)
-            .SelectMany(Lines)
-            .Where(e => e.DoneAt is { } at && now - at < BorderAhead)];
+        return list.TripMarketId() is null
+            ? []
+            : [.. history.Recent(now)
+                .Where(e => IsTrip(e) && !e.IsUndone)
+                .SelectMany(Lines)
+                .Where(e => e.DoneAt is { } at && now - at < BorderAhead)];
     }
 
     /// <summary>
