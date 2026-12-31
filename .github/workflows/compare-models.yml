@@ -1,0 +1,33 @@
+# Which Claude model reads our photos fastest without losing a word? (ingest/compare_models.py)
+# Started by hand only: it spends money, up to the limit given here. Made-up pages, no household data.
+name: Compare models
+
+on:
+  workflow_dispatch:
+    inputs:
+      limit:
+        description: Stop at this many US dollars
+        default: "3"
+
+permissions:
+  contents: read
+
+concurrency: compare-models
+
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: |
+          sudo apt-get install -y --no-install-recommends fonts-dejavu-core
+          pip install -r ingest/requirements.txt
+      - env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          LIMIT: ${{ inputs.limit }}
+        working-directory: ingest
+        run: python compare_models.py --limit "$LIMIT" --out "$GITHUB_STEP_SUMMARY"
