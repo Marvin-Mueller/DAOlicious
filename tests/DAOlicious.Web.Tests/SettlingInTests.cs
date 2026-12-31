@@ -1,9 +1,11 @@
 using DAOlicious.Data;
 using DAOlicious.Domain;
 using DAOlicious.Web.Diary;
+using DAOlicious.Web.History;
 using DAOlicious.Web.Household;
 using DAOlicious.Web.News;
 using DAOlicious.Web.Operations;
+using DAOlicious.Web.Shopping;
 
 namespace DAOlicious.Web.Tests;
 
@@ -53,6 +55,40 @@ public sealed class SettlingInTests : IDisposable
         Assert.Null(SettlingRule.Of(FeatureArea.Shopping));
         Assert.Null(SettlingRule.Of(FeatureArea.EatingOut));
         Assert.Equal(Enum.GetValues<SettlingPart>(), SettlingRule.All.Select(r => r.Part).Order());
+    }
+
+    private HistoryEntry? AfterShopping(string item)
+    {
+        Assert.True(Home().ShoppingList.AddOwn(item));
+        Home().ShoppingList.Toggle(ShoppingList.KeyOf(item));
+        _clock.Now += TripDone.AllBought;
+        return TripPutAway.Run(Home(), _clock.Now, DateOnly.FromDateTime(_clock.Now.Date));
+    }
+
+    [Fact]
+    public void FirstShopping_GoesHomeByItself_AndBringsThePantry()
+    {
+        OpenAppOnDay(0);
+        Assert.False(Home().Areas.Get().Shows(SettlingPart.Pantry));
+
+        Assert.NotNull(AfterShopping("Milch"));
+
+        Assert.Equal("Milch", Assert.Single(Home().Pantry.All()).Name);
+        Assert.True(Home().Areas.Get().Shows(SettlingPart.Pantry));
+    }
+
+    [Fact]
+    public void FirstShopping_TakenBack_NeverGoesHomeByItselfAgain()
+    {
+        OpenAppOnDay(0);
+        Assert.NotNull(AfterShopping("Milch"));
+        // What the undo does to the pantry; no page was opened in between.
+        Assert.True(Home().Pantry.UseUp(ShoppingList.KeyOf("Milch")));
+
+        OpenAppOnDay(40);
+
+        Assert.Null(AfterShopping("Brot"));
+        Assert.Empty(Home().Pantry.All());
     }
 
     [Fact]
