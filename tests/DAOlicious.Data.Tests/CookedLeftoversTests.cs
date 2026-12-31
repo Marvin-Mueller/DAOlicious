@@ -65,7 +65,10 @@ public class CookedLeftoversTests
         Assert.Empty(CookedLeftovers.Waiting(plan, Friday.AddDays(1), MealSlot.Dinner, "gratin"));
         Assert.Empty(CookedLeftovers.Waiting(plan, Friday, MealSlot.Dinner, "suppe"));
 
-        IEnumerable<string> Ids(MealSlot at) => CookedLeftovers.Waiting(plan, Friday, at, "gratin").Select(m => m.Id);
+        IEnumerable<string> Ids(MealSlot at)
+        {
+            return CookedLeftovers.Waiting(plan, Friday, at, "gratin").Select(m => m.Id);
+        }
     }
 
     [Fact]
