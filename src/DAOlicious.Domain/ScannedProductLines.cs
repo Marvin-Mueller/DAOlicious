@@ -4,7 +4,8 @@ namespace DAOlicious.Domain;
 /// <param name="Key">Merge key of the line.</param>
 /// <param name="Name">The line as shown ("Milch").</param>
 /// <param name="Barcode">Barcode of the household's product for this item, if one was kept from a scan.</param>
-public sealed record ScanListLine(string Key, string Name, string? Barcode = null);
+/// <param name="Learned">That product was learned from what was bought, nobody chose it.</param>
+public sealed record ScanListLine(string Key, string Name, string? Barcode = null, bool Learned = false);
 
 /// <summary>
 /// Which open shopping-list lines a scanned product probably is (ADR 0032): first the

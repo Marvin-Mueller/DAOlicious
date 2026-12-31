@@ -234,7 +234,7 @@ public sealed partial class ShoppingListStore
         }
 
         _trip.Save([stops.Count == 0
-            ? new ShoppingTrip("", LastMarketId: current)
+            ? new ShoppingTrip("", LastMarketId: current, EndedAt: Clock.GetUtcNow())
             : new ShoppingTrip(stops[0], Next: stops.Count > 1 ? [.. stops.Skip(1)] : null)]);
         Bump();
     }

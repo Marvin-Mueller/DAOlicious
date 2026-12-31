@@ -496,6 +496,95 @@
     "labels_tags": [],
     "last_modified_t": 1764547200
    }
+  },
+  {
+   "barcode": "2000000000060",
+   "name": "Reiswaffeln Demo",
+   "brand": "M-Budget",
+   "quantity": "200 g",
+   "state": "ok",
+   "lines_json": [
+    {
+     "raw": "Reis",
+     "canonical_name": "reis",
+     "percent": null,
+     "nested": false,
+     "heat": "unknown"
+    }
+   ],
+   "flags_json": [],
+   "unknown_json": [],
+   "traces_json": [],
+   "coverage": 1.0,
+   "lactose_free": 0,
+   "flags_version": 11,
+   "source_modified": "2025-12-01",
+   "fetched_at": "2026-06-10T10:00:00Z",
+   "source_json": {
+    "product_name_de": "Reiswaffeln Demo",
+    "brands": "M-Budget",
+    "quantity": "200 g",
+    "lang": "de",
+    "ingredients_text_de": "Reis",
+    "traces_tags": [],
+    "labels_tags": [],
+    "last_modified_t": 1764547200
+   }
+  },
+  {
+   "barcode": "2000000000077",
+   "name": "Hirsebrei Demo",
+   "brand": "M-Classic",
+   "quantity": "200 g",
+   "state": "ok",
+   "lines_json": [
+    {
+     "raw": "Hirse",
+     "canonical_name": "hirse",
+     "percent": null,
+     "nested": false,
+     "heat": "unknown"
+    }
+   ],
+   "flags_json": [
+    {
+     "display_name": "Hirse",
+     "role": "defining",
+     "histamine_class": "WellTolerated",
+     "mechanisms": [],
+     "freshness_dependent": false,
+     "lactose": "None",
+     "suggested_substitution": null,
+     "contains": [
+      "Nickel"
+     ],
+     "may_contain": [],
+     "alternatives": [],
+     "canonical_name": "hirse",
+     "display_names": {
+      "en": "Millet",
+      "es": "Mijo"
+     },
+     "gap": "histamine"
+    }
+   ],
+   "unknown_json": [],
+   "traces_json": [],
+   "coverage": 1.0,
+   "lactose_free": 0,
+   "flags_version": 11,
+   "source_modified": "2025-12-01",
+   "fetched_at": "2026-06-10T10:00:00Z",
+   "source_json": {
+    "product_name_de": "Hirsebrei Demo",
+    "brands": "M-Classic",
+    "quantity": "200 g",
+    "lang": "de",
+    "ingredients_text_de": "Hirse",
+    "traces_tags": [],
+    "labels_tags": [],
+    "last_modified_t": 1764547200
+   }
   }
  ],
  "recipe_homemade_flags": [],

@@ -32,11 +32,15 @@ public sealed class TripLearning(
 
         var fitting = markets.Favourites().Where(m => m.Chain == chain).ToList();
         var market = fitting is [var only] ? only : MarketTrip.Usual(fitting, walks.TripDays());
-        if (market is not null && !(market.Id == list.LastTripMarketId() && now - walks.LastTickAt(market.Id) < EndedByHand))
+        if (market is not null && !(list.EndedTrip() is { } ended && ended.MarketId == market.Id && now - ended.At < EndedByHand))
         {
             list.ChooseTrip(market.Id);
         }
     }
+
+    /// <summary>The line <paramref name="key"/> was ticked by a scan: it counts for the walk and as a trip, like a tapped one.</summary>
+    public void Ticked(string key, DateTimeOffset now) =>
+        ShoppingWalks.Record(list, walks, markets.FavouriteIds(), [(key, TimeSpan.Zero)], [], now);
 
     /// <summary>The product <paramref name="barcode"/> was put in the basket for the item <paramref name="name"/>.</summary>
     public void Bought(string name, string product, string? market, DateTimeOffset at, string barcode) =>

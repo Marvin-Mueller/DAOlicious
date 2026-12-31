@@ -61,7 +61,7 @@ else if (_reading is { Lines.Count: > 0 } reading)
         {
             <p id="receipt-source-hint" class="hint">@T["Receipt.Source.Hint"]</p>
         }
-        @if (_items.Any(l => ShoppingProductStore.For(_products, l.Name) is null))
+        @if (_items.Any(l => ShoppingProductStore.For(_products, l.Name) is null or { Learned: true }))
         {
             <p id="receipt-keep-hint" class="hint">@T["Receipt.Keep.Hint"]</p>
         }
@@ -100,9 +100,9 @@ else if (_reading is { Lines.Count: > 0 } reading)
             {
                 <input type="hidden" name="source" value="" />
             }
-            @if ((found is not null || _unmatched.Count > 0) && ShoppingProductStore.For(_products, line.Name) is null)
+            @if ((found is not null || _unmatched.Count > 0) && ShoppingProductStore.For(_products, line.Name) is null or { Learned: true })
             {
-                @* No product for the item yet: the receipt's line can become it, only when ticked. *@
+                @* No product for the item yet, or only a learned one: the receipt's line can become it, only when ticked. *@
                 <label class="toggle receipt-check__keep" for="receipt-keep-@i">
                     <span class="toggle__text"><span>@T["Receipt.Keep"]</span></span>
                     <input type="checkbox" role="switch" class="switch" id="receipt-keep-@i" name="keep" value="@i"

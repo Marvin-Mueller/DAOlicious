@@ -35,8 +35,8 @@ public sealed class ShoppingProductStore(HouseholdFolder household)
     private readonly Lock _gate = household.Gate;
     private readonly JsonListFile<ItemProduct> _file = household.ListFile<ItemProduct>(FileName);
 
-    /// <summary>Told the item key and market when somebody takes a product away.</summary>
-    public Action<string, string?>? Removed { get; init; }
+    /// <summary>Told which entry it was when somebody takes a product away.</summary>
+    public Action<ItemProduct>? Removed { get; init; }
 
     /// <summary>Path of the JSON file.</summary>
     public string FilePath => _file.FilePath;
@@ -78,9 +78,29 @@ public sealed class ShoppingProductStore(HouseholdFolder household)
     /// Sets the product of item <paramref name="name"/> at <paramref name="market"/> (null or
     /// empty = any market); an empty <paramref name="product"/> removes that entry. Overlong
     /// or empty names are ignored. <paramref name="barcode"/> comes from a scan and
-    /// must be a valid barcode, else it is dropped. Returns true when something changed.
+    /// must be a valid barcode, else it is dropped. A learned product saved again unchanged stays
+    /// a learned one: nobody chose anything. Returns true when something changed.
     /// </summary>
-    public bool Set(string? name, string? product, string? market, DateTimeOffset at, string? barcode = null)
+    public bool Set(string? name, string? product, string? market, DateTimeOffset at, string? barcode = null) =>
+        Put(name, product, market, at, barcode, learned: null);
+
+    /// <summary>"Keep as our product" on a scan: like <see cref="Set"/>, but always a choice by hand, also over a learned one.</summary>
+    public void Keep(string name, string product, string? market, DateTimeOffset at, string barcode) =>
+        _ = Put(name, product, market, at, barcode, learned: false);
+
+    /// <summary>Moves an item's product to another market. Not a removal: the old market may teach one again.</summary>
+    public void Move(ItemProduct product, string name, string market, DateTimeOffset at)
+    {
+        ArgumentNullException.ThrowIfNull(product);
+        lock (_gate)
+        {
+            _file.Save([.. Load().Where(p => !(p.Item == product.Item && ShoppingPriceStore.SameMarket(p.Market, product.Market)))]);
+            _ = Put(name, product.Product, market, at, product.Barcode, learned: false);
+        }
+    }
+
+    /// <param name="learned">null = as it was when the same product is saved again, else set by hand.</param>
+    private bool Put(string? name, string? product, string? market, DateTimeOffset at, string? barcode, bool? learned)
     {
         var key = ShoppingList.KeyOf(name ?? "");
         if (key.Length is 0 or > ShoppingListStore.MaxNameLength)
@@ -109,12 +129,12 @@ public sealed class ShoppingProductStore(HouseholdFolder household)
                 }
 
                 _file.Save(all);
-                Removed?.Invoke(key, where);
+                Removed?.Invoke(previous!);
                 return true;
             }
 
             var code = Gtin.Normalise(barcode) ?? (previous is { } same && same.Product == text ? same.Barcode : null);
-            all.Add(new ItemProduct(key, text, where, at, code));
+            all.Add(new ItemProduct(key, text, where, at, code, learned ?? (previous is { Learned: true } && previous.Product == text && previous.Barcode == code)));
             _file.Save([.. all.OrderByDescending(p => p.At).ThenBy(p => p.Item, StringComparer.Ordinal).Take(MaxItems)]);
             return true;
         }
@@ -133,7 +153,7 @@ public sealed class ShoppingProductStore(HouseholdFolder household)
         {
             return Clean(product).Length > 0
                 && !Load().Any(p => p.Item == key && !p.Learned && (p.Market is null || ShoppingPriceStore.SameMarket(p.Market, where)))
-                && Set(name, product, market, at);
+                && Put(name, product, market, at, barcode: null, learned: false);
         }
     }
 
@@ -150,15 +170,9 @@ public sealed class ShoppingProductStore(HouseholdFolder household)
         {
             var all = Load();
             var here = all.Find(p => p.Item == key && ShoppingPriceStore.SameMarket(p.Market, market));
-            if (here is { Learned: false } || all.Exists(p => p.Item == key && p is { Market: null, Learned: false })
-                || here?.Product == product || (here?.Barcode is not null && barcode is null)
-                || !Set(name, product, market, at, barcode))
-            {
-                return false;
-            }
-
-            _file.Save([.. Load().Select(p => p.Item == key && ShoppingPriceStore.SameMarket(p.Market, market) ? p with { Learned = true } : p)]);
-            return true;
+            return here is not { Learned: false } && !all.Exists(p => p.Item == key && p is { Market: null, Learned: false })
+                && here?.Product != product && (here?.Barcode is null || barcode is not null)
+                && Put(name, product, market, at, barcode, learned: true);
         }
     }
 

@@ -57,6 +57,14 @@ public sealed partial class MarketEndpointsTests
         var page = await PageAsync("/shopping");
         Assert.Contains("Vollmilch UHT 1l</span>", page, StringComparison.Ordinal);
         Assert.DoesNotContain("Ruchbrot", page, StringComparison.Ordinal);
+
+        // Only learned, so the next receipt still offers to keep it as a choice by hand.
+        var read = await PostAsync(Shopping.Receipts.ReceiptCheck.PagePath, new()
+        {
+            ["_handler"] = "receipt-read",
+            ["Text"] = "COOP City\nVollmilch UHT 1l   1.65\n06.01.2030",
+        });
+        Assert.Contains("id=\"receipt-keep-0\"", await read.Content.ReadAsStringAsync(), StringComparison.Ordinal);
     }
 
     private Task<HttpResponseMessage> PostRowsAsync(string day) => PostFieldsAsync(Shopping.ShoppingPriceEndpoints.Path,

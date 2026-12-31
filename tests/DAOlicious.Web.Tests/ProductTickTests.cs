@@ -1,5 +1,6 @@
 using DAOlicious.Data;
 using DAOlicious.Domain;
+using DAOlicious.Web.Components.UI;
 using DAOlicious.Web.Household;
 using DAOlicious.Web.Shopping;
 using Microsoft.AspNetCore.Http;
@@ -17,18 +18,21 @@ public sealed class ProductTickTests : IDisposable
     private readonly ShoppingProductStore _kept;
     private readonly MarketStore _markets;
     private readonly FakeProductQuery _products = new();
-    private readonly TimeProvider _time = TimeProvider.System;
+    private readonly ManualTimeProvider _time = new();
+    private readonly MarketWalkOrderStore _walks;
+    private readonly CheckedProductStore _checked;
     private readonly TripLearning _learning;
 
     public ProductTickTests()
     {
         _ = Directory.CreateDirectory(_dir);
-        _list = new ShoppingListStore(Path.Combine(_dir, ShoppingListStore.FileName));
+        _list = new ShoppingListStore(Path.Combine(_dir, ShoppingListStore.FileName)) { Clock = _time };
         _kept = new ShoppingProductStore(new HouseholdFolder(_dir));
         _markets = new MarketStore(Path.Combine(_dir, "markets.json"), Path.Combine(_dir, "market-favourites.json"));
         var folder = new HouseholdFolder(_dir);
-        _learning = new TripLearning(_list, _markets, new MarketWalkOrderStore(Path.Combine(_dir, MarketWalkOrderStore.FileName)),
-            new CheckedProductStore(folder), new BoughtProductStore(folder, _kept), static () => new DateOnly(2026, 12, 7));
+        _walks = new MarketWalkOrderStore(Path.Combine(_dir, MarketWalkOrderStore.FileName));
+        _checked = new CheckedProductStore(folder);
+        _learning = new TripLearning(_list, _markets, _walks, _checked, new BoughtProductStore(folder, _kept), () => DateOnly.FromDateTime(_time.GetUtcNow().UtcDateTime));
         _ = _list.AddOwn("Milch");
         _ = _list.AddOwn("Brot");
         _products.Add(new ProductReadModel(Barcode, "Valflora Vollmilch UHT", "Valflora", "1 l", ProductState.Ok,
@@ -95,6 +99,53 @@ public sealed class ProductTickTests : IDisposable
 
         _ = _kept.Set("Milch", "Coop Vollmilch", null, _time.GetUtcNow());
         Assert.Null(ShoppingProductStore.For(_kept.All(), "Milch")?.Barcode);
+    }
+
+    [Fact]
+    public void ScanTicks_SettleTheMarket_CountAsATrip_AndAnEndedOneStaysEnded()
+    {
+        OwnBrandsOfOneMarket();
+
+        _ = Tick(("code", Barcode), ("key", "MILCH"));
+        Assert.Equal("a", _list.TripMarketId());
+        Assert.Equal(1, _walks.TripDays().GetValueOrDefault("a"));
+
+        _time.Advance(TimeSpan.FromMinutes(5));
+        _list.ChooseTrip(null);
+        _time.Advance(TimeSpan.FromMinutes(5));
+        _ = Tick(("code", OtherBarcode), ("key", "BROT"));
+        Assert.Null(_list.TripMarketId());
+    }
+
+    [Fact]
+    public void Tick_LearnsOnTheSecondDay_AndTheThirdLeavesItLearned_UnlessKeptByHand()
+    {
+        for (var day = 0; day < 3; day++)
+        {
+            _ = Tick(("code", Barcode), ("key", "MILCH"));
+            _list.SetDone([("MILCH", false)]);
+            _time.Advance(TimeSpan.FromDays(1));
+        }
+
+        Assert.True(ShoppingProductStore.For(_kept.All(), "Milch")?.Learned);
+        var offered = Assert.Single(ProductScanLines.Find(_list, _kept, _markets, "Valflora Vollmilch UHT", Barcode, null).Lines);
+        Assert.Equal((Barcode, true), (offered.Barcode, offered.Learned));
+
+        _ = Tick(("code", Barcode), ("key", "MILCH"), ("keep", "1"));
+        Assert.False(ShoppingProductStore.For(_kept.All(), "Milch")?.Learned);
+    }
+
+    private const string OtherBarcode = "7610200337450";
+
+    private void OwnBrandsOfOneMarket()
+    {
+        File.WriteAllText(_markets.MarketsPath, """{"markets":[{"id":"a","chain":"migros","name":"Migros","street":"","city":"","lat":47.0,"lon":8.0}]}""");
+        _markets.ToggleFavourite("a");
+        foreach (var (code, brand) in new[] { (Barcode, "M-Budget"), (OtherBarcode, "M-Classic") })
+        {
+            _products.Add(new ProductReadModel(code, brand, brand, "", ProductState.Ok, [], [], [], [], false, null, DateTimeOffset.UnixEpoch));
+            _checked.Remember(code, _time.GetUtcNow());
+        }
     }
 
     [Fact]

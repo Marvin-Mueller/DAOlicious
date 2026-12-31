@@ -29,11 +29,13 @@ public sealed class LearnedMarketTests : IDisposable
     {
         _ = Directory.CreateDirectory(_dir);
         var folder = new HouseholdFolder(_dir);
-        _list = new ShoppingListStore(Path.Combine(_dir, ShoppingListStore.FileName));
+        var clock = new ManualTimeProvider();
+        clock.Advance(Now - clock.GetUtcNow());
+        _list = new ShoppingListStore(Path.Combine(_dir, ShoppingListStore.FileName)) { Clock = clock };
         _markets = new MarketStore(Path.Combine(_dir, "markets.json"), Path.Combine(_dir, MarketStore.FavouritesFileName));
         _walks = new MarketWalkOrderStore(Path.Combine(_dir, MarketWalkOrderStore.FileName));
         _checked = new CheckedProductStore(folder);
-        _kept = new ShoppingProductStore(folder) { Removed = (item, market) => _bought!.Stop(item, market) };
+        _kept = new ShoppingProductStore(folder) { Removed = product => _bought!.Stop(product) };
         _bought = new BoughtProductStore(folder, _kept);
         _learning = new TripLearning(_list, _markets, _walks, _checked, _bought, static () => Monday);
         Product(MigrosMilk, "M-Budget");
@@ -122,8 +124,33 @@ public sealed class LearnedMarketTests : IDisposable
         Assert.Equal("b", _list.TripMarketId());
 
         _list.ChooseTrip("a");
-        Trips("a", 1, Now.AddMinutes(-10));
         _list.ChooseTrip(null);
+        _learning.SettleMarket(_products, Now);
+        Assert.Null(_list.TripMarketId());
+
+        // Counted from the ending, not from the last tick; later it is a new trip.
+        Scan(MigrosMilk, MigrosPasta);
+        _learning.SettleMarket(_products, Now + TripLearning.SameTrip - TimeSpan.FromMinutes(10));
+        Assert.Null(_list.TripMarketId());
+        _checked.Remember(MigrosMilk, Now + TripLearning.EndedByHand);
+        _checked.Remember(MigrosPasta, Now + TripLearning.EndedByHand);
+        _learning.SettleMarket(_products, Now + TripLearning.EndedByHand);
+        Assert.Equal("a", _list.TripMarketId());
+    }
+
+    [Fact]
+    public void AMarketEndedByClearingTheList_OrByItsLastStop_DoesNotReturn()
+    {
+        Favourites(("a", "migros"));
+        Scan(MigrosMilk, MigrosPasta);
+        _list.ChooseTrip("a");
+        _list.Clear();
+        _learning.SettleMarket(_products, Now);
+        Assert.Null(_list.TripMarketId());
+
+        _list.ChooseTrip("a");
+        Assert.Null(_list.EndedTrip());
+        _list.RemoveTripStop("a");
         _learning.SettleMarket(_products, Now);
         Assert.Null(_list.TripMarketId());
     }
@@ -196,6 +223,57 @@ public sealed class LearnedMarketTests : IDisposable
         Assert.False(_bought.Note("Milch", "Vollmilch", "Coop", Monday.AddDays(2), Now));
         Assert.False(_bought.Note("Milch", "Vollmilch", "Coop", Monday.AddDays(3), Now));
         Assert.Empty(_kept.All());
+    }
+
+    [Fact]
+    public void AProductSetByHandAndTakenAway_IsNotLearned()
+    {
+        _ = _kept.Set("Milch", "Handverlesen", "Coop", Now);
+        Assert.True(_kept.Set("Milch", "", "Coop", Now));
+
+        _ = _bought.Note("Milch", "Vollmilch", "Coop", Monday, Now);
+        Assert.False(_bought.Note("Milch", "Vollmilch", "Coop", Monday.AddDays(1), Now));
+        Assert.Empty(_kept.All());
+    }
+
+    [Fact]
+    public void AStop_OutlivesTheLimit()
+    {
+        _ = _kept.Set("Milch", "Vollmilch", "Coop", Now.AddYears(-1));
+        _ = _kept.Set("Milch", "", "Coop", Now);
+        var file = Path.Combine(_dir, BoughtProductStore.FileName);
+        var stopped = System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(file))!.AsArray();
+        foreach (var i in Enumerable.Range(0, BoughtProductStore.MaxItems))
+        {
+            stopped.Add(System.Text.Json.Nodes.JsonNode.Parse($$"""{"item":"I{{i}}","product":"P","market":null,"day":"2026-12-06"}"""));
+        }
+
+        File.WriteAllText(file, stopped.ToJsonString());
+        var bought = new BoughtProductStore(new HouseholdFolder(_dir), _kept);
+        _ = bought.Note("Brot", "Zopf", null, Monday, Now);
+        _ = bought.Note("Milch", "Vollmilch", "Coop", Monday, Now);
+        Assert.False(bought.Note("Milch", "Vollmilch", "Coop", Monday.AddDays(1), Now));
+        Assert.Empty(_kept.All());
+    }
+
+    [Fact]
+    public void ALearnedProduct_SavedUnchanged_StaysLearned_MovedOrChangedItIsByHand()
+    {
+        _ = _bought.Note("Milch", "Vollmilch", "Coop", Monday, Now, MigrosMilk);
+        _ = _bought.Note("Milch", "Vollmilch", "Coop", Monday.AddDays(1), Now, MigrosMilk);
+        _ = _kept.Set("Milch", "Vollmilch", "Coop", Now);
+        var learned = Assert.Single(_kept.All().Values);
+        Assert.True(learned.Learned);
+
+        _kept.Move(learned, "Milch", "Migros", Now);
+        var moved = Assert.Single(_kept.All().Values);
+        Assert.Equal(("Migros", false), (moved.Market, moved.Learned));
+
+        // The old market is not stopped by the move.
+        _ = _bought.Note("Milch", "Bergmilch", "Coop", Monday.AddDays(2), Now);
+        Assert.True(_bought.Note("Milch", "Bergmilch", "Coop", Monday.AddDays(3), Now));
+        _ = _kept.Set("Milch", "Heumilch", "Coop", Now);
+        Assert.False(ShoppingProductStore.For(_kept.All("Coop"), "Milch")?.Learned);
     }
 
     [Fact]

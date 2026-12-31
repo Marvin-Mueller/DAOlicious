@@ -37,6 +37,9 @@ public sealed partial class ShoppingListStore(string filePath, Lock? gate = null
 
     private long _changes;
 
+    /// <summary>Clock for the end of a trip (<see cref="EndedTrip"/>).</summary>
+    public TimeProvider Clock { get; init; } = TimeProvider.System;
+
     /// <summary>Path of the JSON file.</summary>
     public string FilePath => _file.FilePath;
 
@@ -321,7 +324,7 @@ public sealed partial class ShoppingListStore(string filePath, Lock? gate = null
             _ = EndTogetherLocked();
             if (TripMarketId() is { } ended)
             {
-                _trip.Save([new ShoppingTrip("", LastMarketId: ended)]);
+                _trip.Save([new ShoppingTrip("", LastMarketId: ended, EndedAt: Clock.GetUtcNow())]);
                 Bump();
             }
         }
@@ -347,6 +350,15 @@ public sealed partial class ShoppingListStore(string filePath, Lock? gate = null
         {
             var trip = _trip.Load(t => t is not null)?.FirstOrDefault();
             return trip?.MarketId is { Length: > 0 } current ? current : trip?.LastMarketId;
+        }
+    }
+
+    /// <summary>The market of the trip that ended last, and when; null while a trip runs or when no time is known.</summary>
+    public (string MarketId, DateTimeOffset At)? EndedTrip()
+    {
+        lock (_gate)
+        {
+            return _trip.Load(t => t is not null)?.FirstOrDefault() is { MarketId: null or "", LastMarketId: { } last, EndedAt: { } at } ? (last, at) : null;
         }
     }
 
@@ -422,4 +434,5 @@ public sealed partial class ShoppingListStore(string filePath, Lock? gate = null
 /// <param name="MarketId">OSM id of the current market ("node/123"); empty once the trip ended.</param>
 /// <param name="LastMarketId">The market of the last trip, remembered when it ended.</param>
 /// <param name="Next">The stops after the current one, in order (48b); null in files written before.</param>
-public sealed record ShoppingTrip(string MarketId, string? LastMarketId = null, IReadOnlyList<string>? Next = null);
+/// <param name="EndedAt">When the trip ended; null while it runs and in files written before.</param>
+public sealed record ShoppingTrip(string MarketId, string? LastMarketId = null, IReadOnlyList<string>? Next = null, DateTimeOffset? EndedAt = null);

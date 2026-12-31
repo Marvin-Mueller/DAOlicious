@@ -118,8 +118,7 @@ public static class ShoppingMarketEndpoints
             && !ShoppingPriceStore.SameMarket(product.Market, market.Name))
         {
             // Moved, not copied: the old market's entry would otherwise compete as "usual".
-            _ = products.Set(line.Name, "", product.Market, at);
-            _ = products.Set(line.Name, product.Product, market.Name, at, product.Barcode);
+            products.Move(product, line.Name, market.Name, at);
         }
     }
 }

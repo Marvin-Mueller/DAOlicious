@@ -24,7 +24,7 @@ public sealed class BoughtProductStore(HouseholdFolder household, ShoppingProduc
     /// <summary>File name in the household folder.</summary>
     public const string FileName = "bought-products.json";
 
-    /// <summary>Most entries (item and market) kept; the ones bought longest ago go first.</summary>
+    /// <summary>Most entries (item and market) kept; the ones bought longest ago go first, a stop last.</summary>
     public const int MaxItems = 1000;
 
     private readonly Lock _gate = household.Gate;
@@ -62,17 +62,15 @@ public sealed class BoughtProductStore(HouseholdFolder household, ShoppingProduc
     }
 
     /// <summary>The product was taken away by hand: it does not come back by itself.</summary>
-    public void Stop(string item, string? market)
+    public void Stop(ItemProduct product)
     {
+        ArgumentNullException.ThrowIfNull(product);
         lock (_gate)
         {
             var all = Load();
-            if (all.Find(b => Is(b, item, market)) is { } last)
-            {
-                _ = all.Remove(last);
-                all.Add(last with { Stopped = true });
-                Save(all);
-            }
+            _ = all.RemoveAll(b => Is(b, product.Item, product.Market));
+            all.Add(new BoughtProduct(product.Item, product.Product, product.Market, DateOnly.FromDateTime(product.At.UtcDateTime), product.Barcode, Stopped: true));
+            Save(all);
         }
     }
 
@@ -84,7 +82,7 @@ public sealed class BoughtProductStore(HouseholdFolder household, ShoppingProduc
             ? last.Barcode == barcode
             : string.Equals(last.Product, product, StringComparison.OrdinalIgnoreCase);
 
-    private void Save(List<BoughtProduct> all) => _file.Save([.. all.OrderByDescending(b => b.Day).Take(MaxItems)]);
+    private void Save(List<BoughtProduct> all) => _file.Save([.. all.OrderByDescending(b => b.Stopped).ThenByDescending(b => b.Day).Take(MaxItems)]);
 
     /// <summary>Filters again after Save: JsonListFile returns the saved items from its cache unfiltered.</summary>
     private List<BoughtProduct> Load() => [.. (_file.Load(IsValid) ?? []).Where(IsValid)];

@@ -88,13 +88,18 @@ public static partial class ProductEndpoints
         list.SetDone([(line.Key, true)]);
         var now = time.GetUtcNow();
         learning.SettleMarket(products, now);
+        if (!line.Done)
+        {
+            learning.Ticked(line.Key, now);
+        }
+
         if (product.Name.Length > 0)
         {
             var name = ShoppingProductStore.Shorten(product.Name);
             var market = MarketTrip.Chosen(markets.Favourites(), list.TripMarketId())?.Name;
             if (form["keep"] == "1")
             {
-                _ = kept.Set(line.Name, name, market, now, barcode);
+                kept.Keep(line.Name, name, market, now, barcode);
             }
 
             learning.Bought(line.Name, name, market, now, barcode);
