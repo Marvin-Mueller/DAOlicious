@@ -11,4 +11,9 @@
         <button type="submit" class="btn btn--quiet">@T["Shopping.RemoveDone"]</button>
     </form>
 </div>
-<p class="hint">@T["Shopping.PutAway.Hint"]</p>
+<p class="hint">@(ByItself ? T["Shopping.PutAway.Auto"] : T["Shopping.PutAway.Hint"])</p>
+
+@code {
+    /// <summary>The ticked lines go home without a tap (<see cref="TripPutAway.GoesByItself"/>).</summary>
+    [Parameter, EditorRequired] public bool ByItself { get; set; }
+}
