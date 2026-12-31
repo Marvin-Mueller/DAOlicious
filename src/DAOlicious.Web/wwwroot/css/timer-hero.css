@@ -162,7 +162,9 @@
 
 /* On its own step a running timer stands in the step: the digits large, a tap opens the view above;
    the rim of the oven's window (StepPicture.razor) empties like the ring. Its tray row steps back. */
-.step-timer { display: flex; align-items: center; gap: var(--space-4); margin-bottom: var(--space-3); animation: cook-timer-in var(--dur-slow) var(--ease-out); }
+.step-timer { display: flex; align-items: center; gap: var(--space-4); margin-bottom: var(--space-3); }
+/* On the children: the slide of a step the person turned to holds the box itself (css/cooking.css). */
+.step-timer.is-new > * { animation: cook-timer-in var(--dur-slow) var(--ease-out); }
 .step-timer[hidden] { display: none; }
 .step-timer__left {
     min-height: var(--tap-min);

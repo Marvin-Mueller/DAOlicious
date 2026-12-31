@@ -180,6 +180,8 @@
         for (const box of document.querySelectorAll('[data-step-timer]')) {
             const step = box.closest('[data-step]');
             const t = timersOf(step).sort((a, b) => a.end - b.end)[0];
+            // Just started: the digits rise. Not when its step slides in, that is the step's own motion.
+            if (box.hidden && t) box.classList.add('is-new');
             box.hidden = !t;
             step.classList.toggle('is-timed', Boolean(t));
             if (!t) continue;
@@ -293,6 +295,7 @@
     setInterval(render, 1000);
     window.daoTimerHero = { open, set, close, render, renderStep };
     document.addEventListener('dao-cook-step', renderStep);
+    document.addEventListener('animationend', e => e.target.closest?.('[data-step-timer]')?.classList.remove('is-new'));
     window.addEventListener('hashchange', renderStep);
     renderStep();
 })();
