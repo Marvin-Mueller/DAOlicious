@@ -2425,5 +2425,5 @@ Büchsen-Forelle                        => Fish, Nickel ; -
 Nudeln, z. B. ohne Salz inkl. Butter => Fructans, Gluten, Milk, Wheat ; Egg
 Nudeln, zur Not ohne Salz dazu Butter => Fructans, Gluten, Milk, Wheat ; Egg
 Butter, zur Hälfte für den Fisch => Milk ; -
-Butter, zum Teil geschmolzen, vegan => - ; Almond, BirchPollenFoods, BrazilNut, Cashew, Gluten, Hazelnut, Macadamia, Pecan, Pistachio, Soy, TreeNuts, Walnut, Wheat
+Butter, zum Teil geschmolzen, vegan => - ; Soy, Gluten, Wheat, TreeNuts, AllNutKinds, BirchPollenFoods
 Dill zum geräucherten Saibling => MugwortPollenFoods ; Salicylates
