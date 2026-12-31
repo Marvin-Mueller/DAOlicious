@@ -1,4 +1,6 @@
 using DAOlicious.Web.Components.Pages;
+using DAOlicious.Web.Import;
+using DAOlicious.Web.Localization;
 using DAOlicious.Web.Planning;
 
 namespace DAOlicious.Web.Cookbooks;
@@ -12,6 +14,9 @@ public static class CookbookEndpoints
     /// <summary>Route that saves which favourites are in the book.</summary>
     public const string RecipesPath = CookbookPage.PagePath + "/recipes";
 
+    /// <summary>Route that makes the PDF for a book printer; the same address serves it.</summary>
+    public const string PdfPath = CookbookPage.PagePath + "/pdf";
+
     /// <summary>Form field: a favourite the list showed.</summary>
     public const string ListedField = "listed";
 
@@ -22,7 +27,7 @@ public static class CookbookEndpoints
     public const string Gift = "gift";
 
     /// <summary>Registers what the cookbook needs.</summary>
-    public static IServiceCollection AddCookbook(this IServiceCollection services) => services.AddTransient<CookbookBuilder>();
+    public static IServiceCollection AddCookbook(this IServiceCollection services) => services.AddTransient<CookbookBuilder>().AddTransient<CookbookSheets>();
 
     /// <summary>Maps the routes.</summary>
     public static IEndpointRouteBuilder MapCookbookEndpoints(this IEndpointRouteBuilder app)
@@ -49,6 +54,52 @@ public static class CookbookEndpoints
             return Results.LocalRedirect(CookbookPage.PagePath);
         });
 
+        _ = app.MapPost(PdfPath, (IFormCollection _, CookbookSheets sheets, CookbookStore books, DraftStore drafts, IImportJobScheduler jobs, Texts t) =>
+            OrderAsync(sheets, books, drafts, jobs, t));
+
+        _ = app.MapGet(PdfPath, (DraftStore drafts, HttpContext context) =>
+        {
+            context.Response.Headers.CacheControl = "no-store";
+            return drafts.Cookbook() is { Pages: not null } file
+                ? Results.File(file.Path, "application/pdf", $"{file.Title}.pdf", enableRangeProcessing: true)
+                : Results.LocalRedirect(CookbookOrderPage.PagePath);
+        });
+
         return app;
+    }
+
+    private static async Task<IResult> OrderAsync(CookbookSheets sheets, CookbookStore books, DraftStore drafts, IImportJobScheduler jobs, Texts t)
+    {
+        var book = books.Get();
+        if (await sheets.WriteAsync(book, t).ConfigureAwait(false) is not { } printed)
+        {
+            return Results.LocalRedirect(CookbookPage.PagePath);
+        }
+
+        lock (drafts.CookbookGate)
+        {
+            // The same book is kept, finished or in the making. A changed one must replace it: whoever
+            // switched to the gift must not get the pages with the household's notes.
+            var (last, working) = Last(drafts, jobs);
+            if (last is null || !(working || last.Pages is not null) || last.Gift != book.Gift || !drafts.IsCookbookOf(last.Id, printed))
+            {
+                _ = jobs.EnqueueCookbookPdf(drafts.CreateCookbook(printed, book.Title ?? t["Cookbook.Name.Default"], book.Gift));
+            }
+        }
+
+        return Results.LocalRedirect(CookbookOrderPage.PagePath);
+    }
+
+    /// <summary>The household's last book, and whether it is waiting for its layout or getting it right now.</summary>
+    public static (CookbookPdfFile? File, bool Working) Last(DraftStore drafts, IImportJobScheduler jobs)
+    {
+        ArgumentNullException.ThrowIfNull(drafts);
+        ArgumentNullException.ThrowIfNull(jobs);
+        lock (drafts.CookbookGate)
+        {
+            // The job before the file: one that finishes in between then counts as still running, not as failed.
+            var working = drafts.Cookbook() is { Pages: null } file && jobs.Recent(int.MaxValue).Any(j => j.DraftId == file.Id && !j.IsFinished);
+            return (drafts.Cookbook(), working);
+        }
     }
 }
