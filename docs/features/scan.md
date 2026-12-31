@@ -28,14 +28,16 @@
    twice, and after six photos in ten minutes only the tap is left.
 7. **On a phone the picture fills the screen**, always and without a choice. The controls lie on it as
    signs: close and light at the top; paste, photo or file, shutter and typing at the bottom. "Type"
-   brings the page below it back with the field, open drafts and the other ways. Without a camera, or
+   brings the page below it back with the field, open drafts and the other ways. It fills the screen while it
+   starts, too, but only where the camera ran before, so nothing jumps on a phone without one. Without a camera, or
    when the page has something to say, it stays a page. What to do is shown, not written: viewfinder
    corners beckon closer after a few seconds, the ring says "hold still", signs name the kinds. The
    words are there for screen readers.
 8. **What was added needs no page.** One message (`AddedNote.razor`, `js/pages/added-note.js`) sums up everything: a
    symbol and a count per kind, each leads there and has its undo. More of the same adds to the count and lets it
    stay longer. It goes after ten seconds, holds while touched, and a swipe or the cross takes it away; the camera
-   stays open meanwhile. On a phone it lies above the shutter, on a wide screen top right. It reads
+   stays open meanwhile. On a phone it lies above the shutter, on a wide screen top right.
+   What an undo had to leave, because somebody used or changed it since, stays in the message with the reason. It reads
    the [history](history.md), so nothing is lost with it. After an undo the photo asks what it is. A question (does
    this product suit, what is on this menu) still opens its answer. Other features join with
    `window.dao.added(part)`, `part` being an `AddedPart`.

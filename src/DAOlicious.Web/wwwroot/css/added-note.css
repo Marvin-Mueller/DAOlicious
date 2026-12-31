@@ -1,10 +1,14 @@
 /* The one message about what was just added (AddedNote.razor). Place, stay and pause are those of every
    toast with an action (base/14-busy-toast.css, calm-loading.css). */
-.added-note { display: flex; align-items: center; gap: var(--space-2); padding-block: var(--space-1); touch-action: pan-y; }
+.added-note { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); padding-block: var(--space-1); touch-action: pan-y; }
 .added-note[hidden] { display: none; }
 .added-note__parts { display: flex; flex: 1; flex-wrap: wrap; gap: var(--space-1) var(--space-4); min-width: 0; margin: 0; padding: 0; list-style: none; }
 .added-note__part { display: flex; align-items: center; min-width: 0; animation: food-in var(--dur-slow) var(--ease) both; }
 .added-note__part form { margin: 0; }
+.added-note__part form[hidden] { display: none; }
+/* What an undo had to leave, on a line of its own. */
+.added-note__stays { order: 1; flex-basis: 100%; margin: 0; padding-bottom: var(--space-2); overflow-wrap: anywhere; font: var(--type-subhead); }
+.added-note__stays:empty { display: none; }
 .added-note .icon-btn { background: none; border-color: transparent; box-shadow: none; }
 .added-note__open {
     display: flex;
@@ -19,7 +23,8 @@
 .added-note__open > span { display: flex; }
 .added-note__open strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 @media (min-width: 48rem) {
-    /* Nothing to press near the thumb there: top right, out of the way of the picture. */
-    .notice--toast.added-note { top: var(--space-6); bottom: auto; }
+    /* Nothing to press near the thumb there: top right, out of the way of the picture,
+       below the help and the initials there. */
+    .notice--toast.added-note { top: calc(var(--space-6) + var(--tap-min) + var(--space-3)); bottom: auto; }
 }
 @media (prefers-reduced-motion: reduce) { .added-note__part { animation: none; } }

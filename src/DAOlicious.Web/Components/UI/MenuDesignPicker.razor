@@ -1,34 +1,19 @@
 @using DAOlicious.Web.Planning
 
-@* The looks of the printed menu as small sheets (docs/features/menu-booklet.md point 8). The one that suits the
-   occasion sends an empty value, so it keeps following the menu's name until another is picked. *@
+@* The looks as the first sheet of the menu or cookbook itself, small (docs/features/menu-booklet.md point 8): what is
+   printed, not a symbol for it. The one that suits the occasion sends an empty value, so it keeps following the menu's name until another is picked. *@
 <fieldset class="menu-designs">
-    <legend class="field__label">@T["Booklet.Design"]</legend>
+    <legend class="visually-hidden">@T["Booklet.Design"]</legend>
     <div class="menu-designs__options">
-        @foreach (var design in MenuDesign.All.Concat(Own))
+        @foreach (var design in Own.Concat(MenuDesign.All))
         {
             <label class="menu-designs__item">
                 <input type="radio" name="@Name" value="@(design == Suggested ? "" : design.Key)" checked="@(design == Chosen)" class="visually-hidden" />
                 <span class="menu-designs__ring" aria-hidden="true">
-                    <span class="menu-designs__sheet @design.Css">
-                        @if (design.Art is { } art)
-                        {
-                            <img src="@Assets[art]" alt="" />
-                        }
-                        <span class="menu-designs__title"></span>
-                        <span class="menu-designs__line"></span>
-                        <span class="menu-designs__line"></span>
-                    </span>
+                    <span class="menu-designs__sheet @design.Css">@Preview(design)</span>
                 </span>
-                <span class="menu-designs__name">@Label(design)</span>
+                <span class="visually-hidden">@Label(design)</span>
             </label>
-        }
-        @if (OwnSheet is { } sheet)
-        {
-            <button type="button" class="menu-designs__item menu-designs__new" popovertarget="@sheet">
-                <span class="menu-designs__sheet"><Icon Name="plus" /></span>
-                <span class="menu-designs__name">@T["Booklet.Design.Own"]</span>
-            </button>
         }
     </div>
 </fieldset>
@@ -46,8 +31,8 @@
     /// <summary>The household's own designs.</summary>
     [Parameter] public IReadOnlyList<MenuDesign> Own { get; set; } = [];
 
-    /// <summary>Id of the sheet that makes an own design; null when that is not possible.</summary>
-    [Parameter] public string? OwnSheet { get; set; }
+    /// <summary>The first sheet of what is printed, in a design.</summary>
+    [Parameter, EditorRequired] public RenderFragment<MenuDesign> Preview { get; set; } = null!;
 
     private string Label(MenuDesign design) => design.Name ?? design.Key switch
     {

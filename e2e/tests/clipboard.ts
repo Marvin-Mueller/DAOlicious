@@ -4,8 +4,8 @@ import type { Page } from '@playwright/test';
 export async function withClipboard(page: Page, text: string, granted = false): Promise<void> {
   await page.addInitScript(([copied, isGranted]) => {
     const item = { types: ['text/plain'], getType: async () => new Blob([copied as string], { type: 'text/plain' }) };
-    Object.defineProperty(navigator, 'clipboard', { value: { read: async () => [item] } });
-    Object.defineProperty(navigator, 'permissions', { value: { query: async () => ({ state: isGranted ? 'granted' : 'prompt' }) } });
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { read: async () => [item] } });
+    Object.defineProperty(navigator, 'permissions', { configurable: true, value: { query: async () => ({ state: isGranted ? 'granted' : 'prompt' }) } });
   }, [text, granted] as const);
 }
 

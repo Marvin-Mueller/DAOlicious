@@ -36,7 +36,6 @@ from __future__ import annotations
 
 import argparse
 import base64
-import io
 import json
 import os
 import sys
@@ -45,6 +44,7 @@ from pathlib import Path
 from typing import Any
 
 from daolicious_ingest import bring_back, dish_draft, draft_units, generate_draft
+from daolicious_ingest.claude_api import ClaudeClient
 from daolicious_ingest.draft_error import DraftError
 from daolicious_ingest.found_so_far import FoundSoFar
 from daolicious_ingest.llm_answer import ask_claude
@@ -53,6 +53,7 @@ from daolicious_ingest.llm_role import DEFAULT_MODEL
 from daolicious_ingest.llm_translate import GERMAN_METRIC_RULES, SOURCE_LANGUAGE, language_code
 from daolicious_ingest.logs import get_logger
 from daolicious_ingest.servings import parse_servings
+from daolicious_ingest.shrink_photo import shrink_image
 from daolicious_ingest.social_caption import (
     SocialPost,
     caption_is_usable,
@@ -64,7 +65,6 @@ _log = get_logger(__name__)
 
 MAX_FILES = 6
 MAX_FILE_BYTES = 15 * 1024 * 1024
-MAX_IMAGE_EDGE = 1568  # Claude's sweet spot: larger images only cost more tokens
 MAX_TEXT_CHARS = 20_000
 _API_IMAGE_LIMIT = 5 * 1024 * 1024
 _REQUEST_TIMEOUT_S = 90.0
@@ -129,25 +129,6 @@ _OUTPUT_SCHEMA: dict[str, Any] = {
     ],
     "additionalProperties": False,
 }
-
-
-def shrink_image(data: bytes) -> tuple[bytes, str]:
-    """Return a JPEG at most ``MAX_IMAGE_EDGE`` px on the long edge.
-
-    Images Pillow cannot open (e.g. HEIC without plugin) are passed through
-    when the API accepts their type and size, else ``unsupported_file``.
-    """
-    from PIL import Image, ImageOps  # noqa: PLC0415 -- heavy import only when needed
-
-    try:
-        with Image.open(io.BytesIO(data)) as opened:
-            image = ImageOps.exif_transpose(opened).convert("RGB")
-    except OSError as exc:
-        raise DraftError("unsupported_file", str(exc)) from exc
-    image.thumbnail((MAX_IMAGE_EDGE, MAX_IMAGE_EDGE))
-    out = io.BytesIO()
-    image.save(out, format="JPEG", quality=85, optimize=True)
-    return out.getvalue(), "image/jpeg"
 
 
 def file_blocks(paths: list[Path]) -> list[dict[str, Any]]:
@@ -252,7 +233,7 @@ def _foreign_language(value: Any) -> str | None:  # noqa: ANN401 -- JSON value
 def extract(
     draft_dir: Path,
     *,
-    client: Any = None,  # noqa: ANN401 -- anthropic client or test double
+    client: Any = None,  # noqa: ANN401 -- Claude client or test double
     model: str = DEFAULT_MODEL,
     fetch_post: Callable[[str], SocialPost] | None = None,
 ) -> dict[str, Any]:
@@ -261,6 +242,23 @@ def extract(
         return _generate(draft_dir, client, model)
     if (origin := draft_units.requested(draft_dir)) and (draft_dir / "draft.json").is_file():
         return draft_units.reconvert(draft_dir, origin, client=client, model=model)
+    draft = read_inputs(draft_dir, client=client, model=model, fetch_post=fetch_post)
+    _write(draft_dir, draft)
+    return draft
+
+
+def read_inputs(
+    draft_dir: Path,
+    *,
+    client: Any,  # noqa: ANN401 -- anthropic client or test double
+    model: str = DEFAULT_MODEL,
+    fetch_post: Callable[[str], SocialPost] | None = None,
+    also: str = "",
+) -> dict[str, Any]:
+    """The recipe in *draft_dir*'s inputs, read with one request; writes nothing.
+
+    *also* adds rules to the prompt for a caller that accepts more than a recipe.
+    """
     inputs = sorted((draft_dir / "input").glob("*")) if (draft_dir / "input").is_dir() else []
     text = _read(draft_dir / "text.txt")
     url = _read(draft_dir / "url.txt")
@@ -288,13 +286,11 @@ def extract(
         client,
         model,
         content,
-        system=_SYSTEM_PROMPT,
+        system=_SYSTEM_PROMPT + also,
         schema=_OUTPUT_SCHEMA,
         so_far=FoundSoFar(draft_dir, _named),
     )
-    draft = to_draft(answer, kind, post)
-    _write(draft_dir, draft)
-    return draft
+    return to_draft(answer, kind, post)
 
 
 def _generate(draft_dir: Path, client: Any, model: str) -> dict[str, Any]:  # noqa: ANN401 -- client
@@ -347,7 +343,7 @@ def _read(path: Path) -> str:
     return path.read_text(encoding="utf-8").strip() if path.is_file() else ""
 
 
-def default_client(timeout_s: float = _REQUEST_TIMEOUT_S) -> Any:  # noqa: ANN401 -- anthropic.Anthropic or None
+def default_client(timeout_s: float = _REQUEST_TIMEOUT_S) -> Any:  # noqa: ANN401 -- Claude client or None
     """Claude client when ``ANTHROPIC_API_KEY`` is set, else None (*timeout_s* per request).
 
     ``DAOLICIOUS_LLM_FIXTURE`` (end-to-end tests only) names a JSON file with a fixed
@@ -359,9 +355,7 @@ def default_client(timeout_s: float = _REQUEST_TIMEOUT_S) -> Any:  # noqa: ANN40
     key = os.environ.get("ANTHROPIC_API_KEY", "").strip()
     if not key:
         return None
-    import anthropic  # noqa: PLC0415
-
-    return anthropic.Anthropic(api_key=key, timeout=timeout_s, max_retries=1)
+    return ClaudeClient(api_key=key, timeout=timeout_s, max_retries=1)
 
 
 def main(argv: list[str] | None = None) -> int:

@@ -9,11 +9,11 @@ public sealed partial class PythonRecipeImporter
     public async Task<ImportOutcome> RateHostListAsync(string draftFolder, CancellationToken ct)
     {
         var (pythonPath, workingDir, _) = ResolvePaths(_options);
-        return await RunPipelineAsync(
+        return await RunAloneAsync(
             pythonPath,
             workingDir,
             ["-m", "daolicious_ingest.host_list", "--dir", draftFolder],
-            timeoutSeconds: _options.TimeoutSeconds,
+            timeoutSeconds: Math.Max(_options.TimeoutSeconds, _options.ExtractTimeoutSeconds),
             successFallback: new TextRef("Menu.Rated"),
             progress: null,
             ct).ConfigureAwait(false);

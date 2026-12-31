@@ -1,9 +1,9 @@
 """warm_reader.py -- A reader process that is ready before the photo is (ADR 0095).
 
-Starting Python and loading the Claude client takes the small server two to three seconds, about as
-long as the reading itself, and a scan needs it twice: to sort the photo and to read it. The web app
-therefore starts this process when the camera opens, gives it one folder after the other and ends it
-soon after (``Import/WarmReader.cs``).
+Starting Python and loading what a reader needs keeps a photo waiting on the small server, and a
+scan needs it twice: to sort the photo and to read it. The web app therefore starts this process
+when the camera opens, gives it one folder after the other and ends it soon after
+(``Import/WarmReader.cs``).
 
 Protocol, one line each::
 
@@ -33,7 +33,6 @@ _READERS: dict[str, Callable[[list[str]], int]] = {
 
 def load() -> None:
     """Import what every photo needs, so the first one does not wait for it."""
-    import anthropic  # noqa: F401, PLC0415 -- loaded for its side effect
     from PIL import Image  # noqa: PLC0415
 
     from daolicious_ingest import recognise  # noqa: F401, PLC0415

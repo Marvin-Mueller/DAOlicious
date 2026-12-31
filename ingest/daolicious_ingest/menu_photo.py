@@ -183,7 +183,7 @@ def _named(answer: dict[str, Any]) -> tuple[str, list[Any]]:
 def read_menu(
     draft_dir: Path,
     *,
-    client: Any = None,  # noqa: ANN401 -- anthropic client or test double
+    client: Any = None,  # noqa: ANN401 -- Claude client or test double
     model: str = DEFAULT_MODEL,
 ) -> dict[str, Any]:
     """Read the photos in *draft_dir*, ask Claude once and write ``menu.json``."""

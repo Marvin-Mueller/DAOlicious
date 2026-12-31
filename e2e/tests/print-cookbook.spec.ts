@@ -32,7 +32,7 @@ test('A favourite becomes a cookbook, to keep or to give away', async ({ page },
   await page.goto('/recipes');
   await page.getByTestId('cookbook-card').click();
   await expect(page.getByRole('heading', { level: 1, name: 'Kochbuch' })).toBeVisible();
-  const sheets = page.locator('.menu-sheets');
+  const sheets = page.locator('.menu-sheets').last();
   const shakshuka = page.getByTestId('menu-recipe').filter({ hasText: 'Shakshuka' });
   await expect(shakshuka).toHaveCount(1);
   await expect(page.getByTestId('cookbook-contents')).toContainText('Shakshuka');
@@ -49,6 +49,8 @@ test('A favourite becomes a cookbook, to keep or to give away', async ({ page },
   expect(readFileSync(await (await download).path()).subarray(0, 5).toString()).toBe('%PDF-');
   await page.goto('/cookbook');
 
+  // A tap on the cover opens what can be changed by hand.
+  await page.locator('.menu-sheets--first').click();
   await afterPost(page, () => page.getByText('Zum Verschenken', { exact: true }).click());
   await expect(sheets).not.toContainText('Kein medizinisches Versprechen');
 
@@ -72,6 +74,7 @@ test('A favourite becomes a cookbook, to keep or to give away', async ({ page },
 
   // On paper: cover, contents and at least one recipe, no controls, text clear of the edge.
   const pdf = await page.pdf({ preferCSSPageSize: true });
+  expect(pdf.toString('latin1')).not.toContain('cookbook-adjust'); // the tap on the cover is no link on paper
   const lines = firstLines(pdf);
   expect(lines.length).toBeGreaterThanOrEqual(3);
   expect(Math.min(...lines)).toBeGreaterThan(8);
@@ -114,6 +117,7 @@ plain('An order whose save failed is off, the next save that works does not send
     }
     return route.continue();
   });
+  await page.locator('.menu-sheets--first').click();
   const dedication = page.getByLabel('Widmung');
   await dedication.fill('Zum Einzugg');
   await page.getByRole('button', { name: 'Als Buch bestellen' }).click();

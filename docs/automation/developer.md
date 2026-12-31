@@ -81,7 +81,8 @@ in the meantime. Take `auto:urgent` first, then the oldest.
    failure cannot come from its diff, push nothing: a new head loses the approval and its tests.
    Start the failed jobs again once (`gh api -X POST …/actions/runs/<run id>/rerun-failed-jobs`)
    and release the lock. If it came from a broken `master`, that would fail again: leave the PR to
-   the reviewer, who starts a new run once `master` is green (reviewer.md section 2, step 1).
+   the reviewer, who starts a new run once `master` is green (reviewer.md section 2, step 1). The
+   triage lists such a PR in every run until then: release the lock and take the next task.
 2. **Conflict:** `git merge origin/master` into the branch, resolve conflicts sensibly
    (keep both sides where possible; satisfy new guardrails from `master`).
    **Stacked and base merged:** merge `master` in, re-target the base with

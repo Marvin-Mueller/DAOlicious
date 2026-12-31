@@ -14,7 +14,7 @@
 .scan-btn:hover { color: var(--color-text); }
 .scan-btn .icon { width: 1.625rem; height: 1.625rem; }
 .scan-btn:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
-body:has(.cook) .scan-btn,
+body:has(.cook, .cook-away) .scan-btn,
 body:has(.allergy-card--full) .scan-btn { display: none; }
 
 @media (max-width: 47.99rem) {
@@ -172,11 +172,11 @@ body:has(.allergy-card--full) .scan-btn { display: none; }
 
 /* On a phone the running picture fills the screen and the ways lie on it. It is a layer of the page,
    not the Fullscreen API, which the iPhone does not offer for pages. It is there while the camera starts,
-   too; without a picture (a question left open, no camera, not allowed, something pasted to look at)
+   too, where it ran before (`data-soon`, js/pages/scanner.js); without a picture (a question left open, no camera, not allowed, something pasted to look at)
    the page is back and shows why. */
 .scan-any__more, .scan-any__close { display: none; }
 @media (max-width: 47.99rem) and (scripting: enabled) {
-    html:has([data-scan-full]:not([data-scan-small]) > .scan-any__start:not([hidden]) > .scan-view--any:is([data-state="live"], [data-state="waiting"])) {
+    html:has([data-scan-full]:not([data-scan-small]) > .scan-any__start:not([hidden]) > .scan-view--any:is([data-state="live"], [data-state="waiting"][data-soon])) {
         overflow: hidden;
 
         & :is(.tabbar, .scan-btn, .fsearch, .offline-bar, .scan-any > :not(.back-link, .scan-any__entry, .visually-hidden)) { display: none; }
@@ -243,7 +243,13 @@ body:has(.allergy-card--full) .scan-btn { display: none; }
         /* What was caught, the words about it and the ways lie above each other over the picture. */
         & .scan-any__start > :not(.scan-view--any) { position: relative; z-index: 1; }
         & .scan-any__start > .hint { color: var(--color-on-media); text-align: center; }
-        & .scan-any__kinds { color: var(--color-on-media); }
+        & .scan-any__kinds {
+            align-self: center;
+            padding: var(--space-2) var(--space-4);
+            border-radius: var(--radius-pill);
+            color: var(--color-on-media);
+            background: color-mix(in srgb, var(--color-media) 60%, transparent);
+        }
         & .scan-any__start > :is(.scan-form, .scan-any__words, .scan-any__type) { display: none; }
         & .scan-keep {
             max-height: 55dvh;
@@ -255,6 +261,8 @@ body:has(.allergy-card--full) .scan-btn { display: none; }
         }
         /* In the stack above the shutter, so it never lies on it. */
         & .added-note { --toast-x: 0; inset: auto; width: auto; }
+        /* Any other message has room below close and light. */
+        & .notice--toast:not(.added-note) { inset: calc(env(safe-area-inset-top) + var(--space-3) + var(--tap-min) + var(--space-3)) auto auto 50%; }
         /* Two on each side of the shutter, which belongs to the picture below. */
         & .scan-any__ways {
             display: grid;

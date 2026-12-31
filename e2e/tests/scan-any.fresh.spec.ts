@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { test, expect, addOwnLine, expectNoHorizontalScroll } from './fixtures';
+import { test, expect, addOwnLine, expectNoHorizontalScroll, tickLine } from './fixtures';
 import { withClipboard } from './clipboard';
 import { showChecks, showPage, showRecipeQr, withBarcodes, withCamera, withoutBarcodeReader, withQrCode } from './camera';
 
@@ -329,6 +329,59 @@ test('Scan: a pasted list with a title is added at once, one message says so and
   await expect(page.getByText('Alufolie')).toHaveCount(0);
 });
 
+test('Scan: the message about what was added goes with the cross or a swipe, what it says stays', async ({ page }) => {
+  await withClipboard(page, 'Einkaufsliste:\n- Holzspieße');
+  const note = page.locator('[data-added-note]');
+  const add = async (): Promise<void> => {
+    await page.goto('/scan');
+    await page.getByRole('button', { name: 'Einfügen', exact: true }).click();
+    await page.getByRole('button', { name: 'Hinzufügen', exact: true }).click();
+    await expect(note.getByRole('link', { name: '1 auf der Einkaufsliste' })).toBeVisible();
+    await expect(page).toHaveURL(/[?&]added=/);
+  };
+
+  await add();
+  await note.getByRole('button', { name: 'Schließen' }).click();
+  await expect(note).toBeHidden();
+  await expect(page).not.toHaveURL(/added=/);
+
+  await page.goto('/shopping');
+  await expect(page.getByText('Holzspieße').first()).toBeVisible();
+
+  await withClipboard(page, 'Einkaufsliste:\n- Butterbrotpapier');
+  await add();
+  const box = (await note.boundingBox())!;
+  const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x + 30, y);
+  await page.mouse.up();
+  await expect(note).toBeVisible();
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x + 90, y, { steps: 3 });
+  await page.mouse.up();
+  await expect(note).toBeHidden();
+  await expect(page).toHaveURL(/\/scan$/);
+});
+
+test('Scan: an undo that comes too late says so and leaves the message', async ({ page }) => {
+  await withClipboard(page, 'Einkaufsliste:\n- Küchengarn');
+  await page.goto('/scan');
+  await page.getByRole('button', { name: 'Einfügen', exact: true }).click();
+  await page.getByRole('button', { name: 'Hinzufügen', exact: true }).click();
+  const note = page.locator('[data-added-note]');
+  await expect(note.getByRole('link', { name: '1 auf der Einkaufsliste' })).toBeVisible();
+  const other = await page.context().newPage();
+  await other.goto('/shopping');
+  await tickLine(other, 'Küchengarn');
+  await other.close();
+  await note.getByRole('button', { name: 'Rückgängig' }).click();
+  await expect(note.getByText('Seither geändert')).toBeVisible();
+  await expect(note.getByRole('link', { name: '1 auf der Einkaufsliste' })).toBeVisible();
+  await expect(note.getByRole('button', { name: 'Rückgängig' })).toBeHidden();
+});
+
 test('Scan: a pasted list that is a recipe after all is read as one', { tag: '@ingest' }, async ({ page }) => {
   test.setTimeout(90_000);
   await withClipboard(page, '150 g Hirse\n2 Pastinaken\n1 Prise Salz');
@@ -367,8 +420,8 @@ for (const { kind, field, value } of kinds) {
   });
 }
 
-test('Scan: nothing moves while the page finds out about camera and clipboard', async ({ page }) => {
-  await page.setViewportSize(besideTheRail);
+for (const [where, size] of [['on a phone', null], ['beside the rail', besideTheRail]] as const) test(`Scan: nothing moves while the page finds out about camera and clipboard, ${where}`, async ({ page }) => {
+  if (size) await page.setViewportSize(size);
   await page.addInitScript(() => {
     const seen = window as unknown as { shifts: number };
     seen.shifts = 0;

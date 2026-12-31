@@ -38,8 +38,8 @@ nobody has to watch for one.
    what someone deleted must not stay on the disk. "Download everything" leaves the file out: it
    would tell whose meals were added when.
 8. **Joined writes.** `Record` can join writes with the same `group` into one entry, until that one is
-   undone. A second tap at the end of the same cooking ("Now empty?") does; it is also there for a
-   camera that stays open during a whole trip.
+   undone. The bought lines that go home by themselves use it: one entry per day
+   ([pantry.md](pantry.md) point 3). So does a second tap at the end of the same cooking ("Now empty?").
 9. **Undoing teaches.** Taking back a receipt also forgets which product and which text it had
    assigned, so the next receipt does not repeat the mistake, and what it noted as bought on its
    day ([restock.md](restock.md) point 7). Taking back a line the app put on the list by itself
@@ -62,7 +62,8 @@ sentence behind each symbol is there for screen readers only. "Changed since" an
 words: no symbol says that by itself. The drawings are the ones the ingest
 stamped (`IRecipeQuery.IngredientIcons`); a food no recipe has goes without.
 
-`POST /history/undo` and `/history/redo` take `id` and optionally `back`. Only the page posts
+`POST /history/undo` and `/history/redo` take `id` and optionally `back`; asked for JSON, the undo says whether it worked and what
+stayed (`UndoAnswer`, for the scan's message). Only the page posts
 there; the message after cooking posts to `/recipes/cooked/undo` and strikes the same entry
 through. The undo of a single removal (`UndoBin`, seconds long, in memory) stays separate: it brings
 back what a person removed, the history what the app added.

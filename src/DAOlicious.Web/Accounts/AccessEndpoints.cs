@@ -180,6 +180,12 @@ internal static class AccessEndpoints
                 return Results.Forbid();
             }
 
+            // Offered only without a person. A stale form must not move the link: the person left behind would lose their private diary.
+            if (AccountEndpoints.KnownPerson(me, people) is { } current)
+            {
+                return Results.LocalRedirect(AccountEndpoints.MinePath(current));
+            }
+
             // "neu": a new person with my name and nothing chosen, then straight to them; the welcome asks what they avoid.
             var id = form["profil"].ToString();
             if (id == NewPerson)
@@ -193,7 +199,7 @@ internal static class AccessEndpoints
             // Only a free person, as offered on the page; one taken meanwhile leads back without the notice.
             return Results.LocalRedirect(store.SetPerson(me.Id, person)
                 ? AccountEndpoints.WithQuery(AccountEndpoints.MinePath(person), "person=1")
-                : AccountEndpoints.MinePath(me.ProfileId));
+                : AccountEndpoints.SettingsPath);
         });
 
         // Personal token for the browser extension, shown once on the settings page.

@@ -5,9 +5,16 @@
 @* Quietly below the ways to add a recipe: a dish you miss, the guide for sharing from other apps and what the
    household imported last. *@
 <ComebackAdd />
-@* Sharing from Instagram, TikTok & co. needs a one-time setup per phone: illustrated guide on its
-   own page (ShareSetupPage.razor), opened for the phone at hand. *@
-<a href="@ShareGuide.Path" class="btn btn--quiet" aria-label="@T["Share.Title"]" title="@T["Share.Title"]"><Icon Name="share" />@T["Share.Short"]</a>
+<ul class="list">
+    @* Sharing from Instagram, TikTok & co. needs a one-time setup per phone: illustrated
+       guide on its own page (ShareSetupPage.razor), opened for the phone at hand. *@
+    <li>
+        <a href="@ShareGuide.Path" class="row row--compact">
+            <span class="row__body"><span class="row__title">@T["Share.Title"]</span></span>
+            <Icon Name="chevron-right" Class="row__chevron" />
+        </a>
+    </li>
+</ul>
 @if (_recent.Count > 0)
 {
     <section aria-labelledby="recent-heading">

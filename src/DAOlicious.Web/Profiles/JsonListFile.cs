@@ -50,7 +50,9 @@ internal sealed class JsonListFile<T>(string filePath, HouseholdStamp? stamp = n
     }
 
     /// <summary>Writes the list atomically (write-then-move) and updates the cache.</summary>
-    public void Save(List<T> items)
+    /// <param name="items">The whole list.</param>
+    /// <param name="quiet">No open page shows what changed, so none has to refresh.</param>
+    public void Save(List<T> items, bool quiet = false)
     {
         var dir = Path.GetDirectoryName(FilePath);
         if (!string.IsNullOrEmpty(dir))
@@ -60,7 +62,7 @@ internal sealed class JsonListFile<T>(string filePath, HouseholdStamp? stamp = n
 
         var text = JsonSerializer.Serialize(items, JsonOptions);
         // A save of the same content must not make every open page refresh.
-        var changed = stamp is not null && !(File.Exists(FilePath) && File.ReadAllText(FilePath) == text);
+        var changed = !quiet && stamp is not null && !(File.Exists(FilePath) && File.ReadAllText(FilePath) == text);
         var tmp = FilePath + ".tmp";
         File.WriteAllText(tmp, text);
         File.Move(tmp, FilePath, overwrite: true);

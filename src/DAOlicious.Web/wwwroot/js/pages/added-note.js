@@ -15,11 +15,15 @@
         return behind.get(row);
     };
 
+    // What an undo could not take back, in the server's words.
+    const tell = (at, words) => { at.querySelector('[data-added-stays]').textContent = [...new Set(words)].join(' · '); };
+
     const close = () => {
         const at = note();
         if (!at) return;
         at.hidden = true;
         at.querySelector('[data-added-parts]').replaceChildren();
+        tell(at, []);
         said();
     };
 
@@ -41,6 +45,14 @@
         at.hidden = false;
     };
 
+    // The number, seen and read out; a thing with a name has none.
+    const show = (row, total) => {
+        const [link, count] = [row.querySelector('a'), row.querySelector('[data-added-count]')];
+        if (!total) return;
+        link.setAttribute('aria-label', link.getAttribute('aria-label').replace(count.textContent, String(total)));
+        count.textContent = String(total);
+    };
+
     // part: what the server says about a history entry (AddedPart.cs); scan: the photo it came from.
     window.dao.added = (part, scan = null) => {
         const at = note();
@@ -48,6 +60,7 @@
         const parts = at.querySelector('[data-added-parts]');
         // A message that has faded out is over; the next one does not count it again.
         if (getComputedStyle(at).visibility === 'hidden') parts.replaceChildren();
+        tell(at, []);
         const mine = { id: part.entry, count: part.count, scan };
         let row = part.count === null ? null
             : [...parts.children].find(r => r.querySelector('a').getAttribute('href') === part.href && entriesOf(r).every(e => e.count !== null));
@@ -66,8 +79,10 @@
         const total = entries.reduce((sum, e) => sum + (e.count ?? 0), 0);
         const link = row.querySelector('a');
         link.setAttribute('href', part.href);
-        link.setAttribute('aria-label', part.count === null ? part.words : part.words.replace(String(part.count), String(total)));
-        row.querySelector('[data-added-count]').textContent = part.count === null ? part.name : String(total);
+        link.setAttribute('aria-label', part.words);
+        row.querySelector('[data-added-count]').textContent = String(part.count ?? part.name);
+        show(row, total);
+        row.querySelector('form').hidden = false;
         play(at);
     };
 
@@ -80,19 +95,33 @@
         const button = form.querySelector('button');
         if (button.getAttribute('aria-busy')) return;
         button.setAttribute('aria-busy', 'true');
+        const [stuck, words] = [[], []];
         try {
             while (entriesOf(row).length) {
                 const [entry, ...rest] = entriesOf(row);
                 const body = new FormData(form);
                 body.set('id', entry.id);
-                const response = await fetch(form.action, { method: 'POST', body, redirect: 'manual' });
-                if (response.type !== 'opaqueredirect' && !response.ok) throw new Error(String(response.status));
+                const response = await fetch(form.action, { method: 'POST', body, headers: { Accept: 'application/json' } });
+                if (!response.ok) throw new Error(String(response.status));
+                const { undone, stays } = await response.json();
                 behind.set(row, rest);
-                if (entry.scan) document.dispatchEvent(new CustomEvent('dao:added-undone', { detail: entry.scan }));
+                if (stays) words.push(stays);
+                if (!undone) stuck.push(entry);
+                else if (entry.scan) document.dispatchEvent(new CustomEvent('dao:added-undone', { detail: entry.scan }));
             }
-            row.remove();
-            if (!note()?.querySelector('[data-added-part]')) close();
+            if (stuck.length) {
+                // Used or changed since: it stays, and so does the way to it.
+                behind.set(row, stuck);
+                form.hidden = true;
+                show(row, stuck.reduce((sum, e) => sum + (e.count ?? 0), 0));
+            } else row.remove();
+            const at = note();
+            if (!at) return;
+            if (!words.length && !at.querySelector('[data-added-part]')) { close(); return; }
+            if (words.length) play(at);
+            tell(at, words);
         } catch {
+            behind.set(row, [...stuck, ...entriesOf(row)]);
             button.removeAttribute('aria-busy');
             document.querySelector('[data-scan-any] [data-scan-offline]')?.removeAttribute('hidden');
         }

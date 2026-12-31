@@ -71,6 +71,10 @@ public sealed class WarmReaderTests : IDisposable
         ModelAccess.SetFor(Household.HouseholdRegistry.DemoId);
 
         Assert.Null(await ReadAsync(reader));
+
+        await reader.MakeRoomAsync();
+        await reader.PrepareAsync();
+        Assert.False(reader.IsUp);
     }
 
     [Fact]
