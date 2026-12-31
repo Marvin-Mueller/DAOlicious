@@ -1,10 +1,12 @@
 using System.Net;
 using DAOlicious.Web.Accounts;
+using DAOlicious.Web.Appearance;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Data.Sqlite;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace DAOlicious.Web.Tests;
 
@@ -140,13 +142,32 @@ public sealed partial class AccountTests : IDisposable
         Assert.True(store.TryCreate(NewAccount("a1", "Alex")));
         Assert.True(store.TryCreate(NewAccount("a2", "Sam")));
 
-        store.SetPerson("a1", "p1");
-        store.SetPerson("a2", "p1");
+        Assert.True(store.SetPerson("a1", "p1"));
+        Assert.True(store.SetPerson("a1", "p1"));
+        Assert.False(store.SetPerson("a2", "p1"));
 
-        Assert.Null(store.Find("a1")!.ProfileId);
-        Assert.Equal("p1", store.Find("a2")!.ProfileId);
-        store.SetPerson("a2", null);
+        Assert.Equal("p1", store.Find("a1")!.ProfileId);
         Assert.Null(store.Find("a2")!.ProfileId);
+        Assert.True(store.SetPerson("a1", null));
+        Assert.True(store.SetPerson("a2", "p1"));
+        Assert.Equal("p1", store.Find("a2")!.ProfileId);
+        Assert.False(store.SetPerson("gone", "p2"));
+    }
+
+    [Fact]
+    public void TwoHouseholdsMayUseTheSamePersonId()
+    {
+        var store = new AccountStore(FilePath, _time);
+        var neighbour = NewAccount("b1", "Kim");
+        neighbour.HouseholdId = "abcdefghij";
+        Assert.True(store.TryCreate(NewAccount("a1", "Alex")));
+        Assert.True(store.TryCreate(neighbour));
+
+        Assert.True(store.SetPerson("a1", "p1"));
+        Assert.True(store.SetPerson("b1", "p1"));
+
+        Assert.Equal("p1", store.Find("a1")!.ProfileId);
+        Assert.Equal("p1", store.Find("b1")!.ProfileId);
     }
 
     [Fact]
@@ -231,7 +252,7 @@ public sealed partial class AccountTests : IDisposable
     {
         var store = new AccountStore(FilePath, _time);
         Assert.True(store.TryCreate(NewAccount("a1", "Alex")));
-        store.SetPerson("a1", "p1");
+        _ = store.SetPerson("a1", "p1");
         using var users = new AccountUserStore(store);
         var phone = (await users.FindByIdAsync("a1", default))!;
         var laptop = (await users.FindByIdAsync("a1", default))!;
@@ -282,7 +303,10 @@ public sealed partial class AccountTests : IDisposable
         // Open on purpose: sign-in, invitations, the app's static files.
         Assert.Equal(HttpStatusCode.OK, (await client.GetAsync(new Uri("/sign-in", UriKind.Relative))).StatusCode);
         Assert.Equal(HttpStatusCode.OK, (await client.GetAsync(new Uri("/invite/unbekannt", UriKind.Relative))).StatusCode);
-        Assert.Equal(HttpStatusCode.OK, (await client.GetAsync(new Uri("/js/passkey.js", UriKind.Relative))).StatusCode);
+        var script = factory.Services.GetRequiredService<ScriptBundle>().Href;
+        Assert.Equal(HttpStatusCode.OK, (await client.GetAsync(new Uri("/" + script, UriKind.Relative))).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await client.GetAsync(new Uri("/favicon.svg", UriKind.Relative))).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await client.GetAsync(new Uri("/js/pages/scanner.js", UriKind.Relative))).StatusCode);
 
         // The site password no longer opens pages; only machines use it, on /ops.
         using var withPassword = new HttpRequestMessage(HttpMethod.Get, "/shopping");

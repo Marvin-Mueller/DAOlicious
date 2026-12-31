@@ -67,7 +67,8 @@ public sealed partial class WarmReader(IOptions<RecipeImportOptions> options, Dr
     internal async Task<ImportOutcome?> RunAsync(
         string reader, string folder, int timeoutSeconds, Localization.TextRef done, CancellationToken ct)
     {
-        if (!await _turn.WaitAsync(0, ct).ConfigureAwait(false))
+        // The reader that is up holds the Claude key; a job without it needs a process of its own.
+        if (ModelAccess.IsOff || !await _turn.WaitAsync(0, ct).ConfigureAwait(false))
         {
             return null;
         }

@@ -61,7 +61,7 @@ test('Scan: a pasted barcode, food name and wrong number each find their place',
   await expect(page.getByText('Diese Nummer stimmt nicht.')).toBeVisible();
   await field.fill('Tomate');
   await page.getByRole('button', { name: 'Los', exact: true }).click();
-  await expect(page).toHaveURL(/\/\?q=Tomate/);
+  await expect(page).toHaveURL(/\/recipes\?q=Tomate/);
 });
 
 // On a phone the camera covers the page from the start; beside the rail it is a part of it.
@@ -98,6 +98,53 @@ test('Scan: with a running camera the field for words waits until it is needed',
   expect((await below.boundingBox())!.y).toBe(before);
   await type.click();
   await expect(field).toBeFocused();
+});
+
+test('Scan: the way to type comes back after a refresh in place and a photo that was not sent', async ({ page, context }) => {
+  await withCamera(page);
+  await page.goto('/scan');
+  const view = page.locator('[data-scan-view][data-state="live"]');
+  const hint = view.getByText('Strichcode näher halten');
+  const type = page.getByRole('button', { name: 'Eintippen' });
+  await expect(hint).toBeVisible({ timeout: 10_000 });
+
+  await page.evaluate(() => (window as unknown as { Blazor: { navigateTo: (to: string) => void } }).Blazor.navigateTo('/scan'));
+  await expect(hint).toHaveCount(0);
+  await expect(hint).toBeVisible({ timeout: 10_000 });
+  await expect(type).toHaveCSS('opacity', '1');
+
+  await context.setOffline(true);
+  await page.getByRole('button', { name: 'Foto machen' }).click();
+  // The camera goes on here (ADR 0098): the photo leaves again, the page stays.
+  await expect(page.locator('[data-scan-any] [data-scan-offline]')).toBeVisible();
+  await expect(page.locator('[data-scan-keep]')).toBeHidden();
+  await expect(hint).toBeVisible({ timeout: 10_000 });
+  await expect(type).toHaveCSS('opacity', '1');
+  await context.setOffline(false);
+});
+
+test('Scan: a code read without a connection does not keep the camera from the next one', async ({ page, context }) => {
+  await withCamera(page);
+  await page.addInitScript(() => {
+    Object.assign(window, {
+      codeSeen: null,
+      BarcodeDetector: class {
+        static getSupportedFormats = async () => ['ean_13', 'qr_code'];
+        detect = async () => [(window as unknown as { codeSeen: object | null }).codeSeen].filter(Boolean);
+      },
+    });
+  });
+  const see = (rawValue: string, format: string) => page.evaluate(
+    code => { Object.assign(window, { codeSeen: { ...code, cornerPoints: [] } }); }, { rawValue, format });
+  await page.goto('/scan');
+  await expect(page.locator('[data-scan-view][data-state="live"]')).toBeVisible();
+  await context.setOffline(true);
+  await see('https://www.instagram.com/p/abc/', 'qr_code');
+  await expect(page.locator('[data-scan-form] [name=text]')).toHaveValue(/instagram/, { timeout: 15_000 });
+
+  await see('2000000000015', 'ean_13');
+  await context.setOffline(false);
+  await expect(page.locator('[data-keep-now]').getByRole('heading', { name: 'Tomatensauce Demo' })).toBeVisible({ timeout: 15_000 });
 });
 
 test('Scan: a photo of a product is answered from its barcode, without uploading it', async ({ page }) => {
@@ -201,14 +248,16 @@ const watchPosts = (page: Page) => {
   return sent;
 };
 
-test('Scan: a pasted invitation is opened, not sent', async ({ page, baseURL }) => {
-  await withClipboard(page, `Komm dazu: ${baseURL}/invite/kein-echter-code`);
-  await page.goto('/scan');
-  const sent = watchPosts(page);
-  await page.getByRole('button', { name: 'Einfügen', exact: true }).click();
-  await expect(page).toHaveURL(/\/invite\/kein-echter-code$/);
-  expect(sent).toEqual([]);
-});
+for (const kind of ['invite', 'guest', 'host']) {
+  test(`Scan: a pasted /${kind} link is opened, not sent`, async ({ page, baseURL }) => {
+    await withClipboard(page, `Komm dazu: ${baseURL}/${kind}/kein-echter-code.`);
+    await page.goto('/scan');
+    const sent = watchPosts(page);
+    await page.getByRole('button', { name: 'Einfügen', exact: true }).click();
+    await expect(page).toHaveURL(new RegExp(`/${kind}/kein-echter-code$`));
+    expect(sent).toEqual([]);
+  });
+}
 
 test('Scan: an invitation in front of the camera is opened, not sent', async ({ page, baseURL }) => {
   await withCamera(page);

@@ -10,7 +10,7 @@
 2. **A shopping list without doubt goes on ours at once**, with one message and an undo (item 8). Without
    doubt means: a photo recognised as a list with every line readable, or a pasted text that says so itself, by its
    title or boxes to tick. Any other leads to `/shopping/add/{id}`, where lines can be corrected or left out. What is on the list already starts
-   unticked, whatever the amount, so nothing is bought twice. The page says when part of a photo could not be read. A short
+   unticked, whatever amount with a unit stands before or behind it, so nothing is bought twice. The page says when part of a photo could not be read. A short
    recipe can look like a list, so a pasted one can be read as a recipe from there.
 3. **A package without its barcode is read like a label.** The person compares the list of
    ingredients with the package before anything is rated. A photo without a readable German list says that

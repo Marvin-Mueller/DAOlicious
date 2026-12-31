@@ -39,11 +39,10 @@ tabs, ADR 0025).
    - A scanned product (13e) that matches no open line can go straight in (20c).
    - A walk along fridge and cupboards with the scan camera: checked once, adds only what is not
      there yet ([ADR 0098](../adr/0098-the-camera-stays-open.md)).
-4. **How things go out.** After cooking (the cooking mode's end, "Gekocht" in the diary)
-   one sheet "Was ist aufgebraucht?" lists the pantry items the recipe used: amounts in the
-   same unit are taken out automatically and shown ("300 g abgezogen, 200 g bleiben"),
-   everything else is asked with one checkbox ("Menge unklar: leer?"). Nothing changes
-   without "Speichern". On "Zu Hause" each row opens an item sheet: amount, "geöffnet am",
+4. **How things go out.** Finishing the cooking mode takes out by itself what the recipe used:
+   amounts in the same unit (g and kg, ml and l, pieces) are subtracted, only rows without a clear
+   amount are asked about ("Jetzt leer?"). It is named afterwards and undone with one tap, also
+   later in the history ([after-cooking.md](after-cooking.md)). On "Zu Hause" each row opens an item sheet: amount, "geöffnet am",
    "aufgebraucht".
 5. **Opened too long, from stored rules.** Storage rules (days after opening per food or
    group, with source; histamine-sensitive parties stricter) live in the knowledge base as
@@ -107,6 +106,6 @@ tabs, ADR 0025).
 - **Histamine:** no stricter value is stored yet. The searched food-safety sources give general
   storage times only; a histamine-specific value comes only with a source of its own.
 - **Today card (`today-opened-past`):** items past their rule (not the "soon" days) are also named
-  on the today card of the recipe list in one quiet clock line with a link to "Zu Hause", longest
+  on the today card of the start page in one quiet clock line with a link to "Zu Hause", longest
   over first (`PantryStorage.OpenTooLong`). It shows for every party, like the pantry row: the
   guide values are general storage times, not a histamine rule.

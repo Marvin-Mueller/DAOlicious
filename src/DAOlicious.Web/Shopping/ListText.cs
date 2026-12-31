@@ -49,8 +49,29 @@ public static partial class ListText
     public static IReadOnlyList<string> Names(IEnumerable<string> lines) =>
         [.. lines.Where(static l => !string.IsNullOrWhiteSpace(l)).Select(ShoppingList.CleanName).DistinctBy(ShoppingList.KeyOf, StringComparer.Ordinal).Take(MaxLines)];
 
-    /// <summary>What an item is without its amount: "2 l Milch" and "Milch" are the same thing to buy.</summary>
-    public static string FoodKey(string name) => ShoppingList.KeyOf(IngredientAmount.Split(name).Name);
+    /// <summary>What an item is without its amount: "2 l Milch", "Milch 2 l" and "Milch" are the same thing to buy.</summary>
+    public static string FoodKey(string name)
+    {
+        ArgumentNullException.ThrowIfNull(name);
+        return ShoppingList.KeyOf(IngredientAmount.Split(WithoutAmountBehind(name)).Name);
+    }
+
+    private static string WithoutAmountBehind(string name)
+    {
+        // Only with a unit: the number in "Mehl 550" or "Omega 3" belongs to the name.
+        var words = name.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
+        for (var i = 1; i < words.Length; i++)
+        {
+            var behind = string.Join(' ', words[i..]).Trim('(', ')');
+            if (behind.Length > 0 && (char.IsLetter(behind[^1]) || behind[^1] == '.')
+                && IngredientAmount.Split(behind, Abbreviation().Match(behind).Value, restMayBeEmpty: true) is { Amount: not null, Name: "" })
+            {
+                return string.Join(' ', words[..i]).TrimEnd(',', ':', '-', '–', ' ');
+            }
+        }
+
+        return name;
+    }
 
     private static IReadOnlyList<string> Items(List<string> raw) =>
         Names(raw.Where(static (l, i) => !Ticked().IsMatch(l) && !(i == 0 && ListTitle().IsMatch(l))).Select(static l => Bullet().Replace(l, "")));

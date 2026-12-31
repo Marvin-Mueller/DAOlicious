@@ -1,5 +1,6 @@
 using System.Globalization;
 using DAOlicious.Web.Components.UI;
+using DAOlicious.Web.Recipes;
 
 namespace DAOlicious.Web.Navigation;
 
@@ -72,7 +73,7 @@ public static class AppRoutes
     /// <summary>The tabs in their order.</summary>
     public static readonly IReadOnlyList<AppTab> Tabs =
     [
-        new("/", "Nav.Recipes", "recipes"),
+        new(RecipeListView.Page, "Nav.Recipes", "recipes"),
         new("/week", "Nav.Plan", "calendar"),
         new("/shopping", "Nav.Shopping", "bag"),
         new("/diary", "Nav.Diary", "notebook"),
@@ -105,10 +106,12 @@ public static class AppRoutes
         new(DiaryComplaint, AppRouteKind.Sheet),
 
         // Not in the shared components yet.
+        new("/", AppRouteKind.Browser),
         new("/recipe/{Id}/edit", AppRouteKind.Browser),
         new("/week/menu", AppRouteKind.Browser),
         new("/journey", AppRouteKind.Browser),
         new("/cookbook", AppRouteKind.Browser),
+        new("/cookbook/order", AppRouteKind.Browser),
         new("/import", AppRouteKind.Browser),
         new("/import/status/{JobId}", AppRouteKind.Browser),
         new("/import/draft/{DraftId}", AppRouteKind.Browser),
@@ -128,6 +131,7 @@ public static class AppRoutes
         new("/profile", AppRouteKind.Browser),
         new("/profile/person/{Id}", AppRouteKind.Browser),
         new("/profile/person/{Id}/foods", AppRouteKind.Browser),
+        new("/profile/words/{WordsId}", AppRouteKind.Browser),
         new("/profile/group/{Id}", AppRouteKind.Browser),
         new("/profile/groups", AppRouteKind.Browser),
         new("/profile/households", AppRouteKind.Browser),

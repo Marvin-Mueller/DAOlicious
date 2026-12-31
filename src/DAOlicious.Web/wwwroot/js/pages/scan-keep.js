@@ -31,7 +31,8 @@
         sending = Promise.resolve();
     };
 
-    const send = (address, fields, as = token()) => {
+    const send = async (address, fields, as = token()) => {
+        if (!navigator.onLine) throw new Error('offline');
         const body = new FormData();
         body.append('__RequestVerificationToken', as);
         Object.entries(fields).forEach(([name, value]) => body.append(name, value));

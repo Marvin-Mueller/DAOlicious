@@ -238,6 +238,6 @@ public sealed partial class DraftStore
     private string? ReadLine(string id, string name)
     {
         var path = Path.Combine(FolderOf(id), name);
-        return File.Exists(path) ? File.ReadAllText(path).Trim() : null;
+        return ReadText(path)?.Trim();
     }
 }

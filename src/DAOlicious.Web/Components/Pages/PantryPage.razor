@@ -1,6 +1,7 @@
 @page "/shopping/pantry"
 @using System.Globalization
 @using DAOlicious.Data
+@using DAOlicious.Web.History
 @using DAOlicious.Web.Planning
 @inject PantryStore Store
 @inject StapleStore Staples
@@ -8,6 +9,7 @@
 @inject AudienceResolver Audiences
 @inject IStorageRules StorageRules
 @inject DAOlicious.Web.Import.DraftReading Reading
+@inject HistoryUndo History
 
 <PageTitle>@T["Page.Title", T["Pantry.Title"]]</PageTitle>
 
@@ -31,6 +33,11 @@
            placeholder="@T["Pantry.AddPlaceholder"]" autocomplete="off" required />
     <ShopAddDepartment />
     <button type="submit" class="btn btn--secondary shop-add__btn" aria-label="@T["Pantry.Add"]"><Icon Name="plus" /></button>
+    @* A wrong amount is noticed here, so the undo of what changed it is one tap away. *@
+    @if (History.Last() is not null)
+    {
+        <a class="icon-btn shop-add__history" href="@HistoryEndpoints.FromPantryPath" aria-label="@T["History.Title"]" title="@T["History.Title"]" data-history-link><Icon Name="history" /></a>
+    }
 </form>
 
 <StockOpen />
@@ -64,7 +71,7 @@ else
                                     <span class="shop-item__name">@item.Name</span>
                                     @if (Amount(item) is { Length: > 0 } amount)
                                     {
-                                        <span class="shop-item__qty">@amount</span>
+                                        <span class="shop-item__qty" data-count-roll="@($"pantry-{item.Key}")">@amount</span>
                                     }
                                     <span class="pantry-item__since">@Since(item)</span>
                                     <PantryOpenedHint Hint="PantryStorage.For(item, _rules, _today)" Frozen="FreezerStorage.For(item, _freezer, _today)" />

@@ -6,7 +6,7 @@
 @inject ShoppingListStore Store
 @inject NavigationManager Nav
 @* A scanned or pasted shopping list before it goes on ours (ADR 0095): untick or correct what was
-   read. What is already on the list, in whatever amount, starts unticked, so nothing is bought twice. *@
+   read. What is already on the list, in whatever amount (ListText.FoodKey), starts unticked, so nothing is bought twice. *@
 <PageTitle>@T["Page.Title", T["Recognise.List.Title"]]</PageTitle>
 
 <div class="narrow scan-any">

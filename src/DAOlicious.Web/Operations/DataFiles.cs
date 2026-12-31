@@ -2,6 +2,7 @@ using DAOlicious.Web.Accounts;
 using DAOlicious.Web.Planning;
 using DAOlicious.Web.Recipes;
 using DAOlicious.Web.Shopping;
+using DAOlicious.Web.Shopping.Abroad;
 
 namespace DAOlicious.Web.Operations;
 
@@ -26,6 +27,7 @@ public static class DataFiles
         // Devices that get the daily reminder (ADR 0049): push endpoints and keys, no content.
         DAOlicious.Web.Reminders.ReminderStore.FileName,
         PlanSettingsStore.FileName,
+        BorderTripStore.FileName,
         // Areas of the app the household switched off (ADR 0078).
         DAOlicious.Web.Household.FeatureAreaStore.FileName,
         OccasionStore.FileName,
@@ -61,6 +63,7 @@ public static class DataFiles
         CookTogetherStore.FileName,
         // What the app added or took out in the last 30 days; meals only as an id (docs/features/history.md).
         DAOlicious.Web.History.HistoryStore.FileName,
+        CookedStore.FileName,
         // Guest invitations of the coming meals (token hashes only, docs/features/guests.md).
         Guests.GuestInviteStore.FileName,
         // Accounts: names and public passkey keys only (nothing that signs anyone in).

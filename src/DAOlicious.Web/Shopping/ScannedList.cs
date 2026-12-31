@@ -26,10 +26,10 @@ public static class ScannedList
             now,
             () =>
             {
-                var known = household.ShoppingList.GetAll().Where(static e => !e.Done).Select(static e => ShoppingList.KeyOf(e.Name)).ToHashSet(StringComparer.Ordinal);
-                household.ShoppingList.AddOwn([.. items.Where(i => !known.Contains(ShoppingList.KeyOf(i.Name)))], by);
+                var known = household.ShoppingList.GetAll().Where(static e => !e.Done).Select(static e => ListText.FoodKey(e.Name)).ToHashSet(StringComparer.Ordinal);
+                household.ShoppingList.AddOwn([.. items.Where(i => !known.Contains(ListText.FoodKey(i.Name)))], by);
             },
             by,
-            group: scan is null ? null : "scan:" + scan);
+            group: scan is null ? null : () => "scan:" + scan);
     }
 }

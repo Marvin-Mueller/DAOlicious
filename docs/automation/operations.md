@@ -23,8 +23,8 @@ names into public PRs, commits or comments, only describe them in your own words
 | Feedback from the app as issues (label `feedback`) | `watch.yml` | hourly, with the check |
 | Short of memory, restarts, backup missing | `watch.yml` | hourly, with the check |
 | Restart of a hanging app | `deploy/watchdog.sh` on the machine | after about a minute without an answer |
-| Enough memory left for an import | `scripts/memory-check.py` in `deploy.yml`, and in `ci.yml` when the image changes | every deploy of a merge, before it goes live |
-| E2E tests phone + desktop | `ci.yml`, jobs *E2E …* (`scripts/e2e.sh`), summed up in the required check *.NET* | phone: every PR; desktop: every master push |
+| Enough memory left for an import | `scripts/memory-check.py` in `deploy.yml`, and in `tests.yml` when the image changes | every deploy of a merge, before it goes live |
+| E2E tests phone + desktop | `tests.yml`, jobs *E2E …* (`scripts/e2e.sh`), summed up in the required check *.NET* (`full-tests.yml`) | phone: every approved PR; desktop: every master push |
 
 ## Reading the status (agents)
 
@@ -98,11 +98,10 @@ re-read program code from disk (Fly metrics: `iowait` over 90 %, available memor
 20 MB). A suspend keeps that state, and Fly does not restart a machine for a failed health
 check. Two things now act before anyone has to:
 
-- Import jobs, the market search and the setup of the demo household after a start stop
+- Import jobs and the market search stop
   themselves when memory runs low (`MemoryGuard`, ADR 0003). The Fly logs name what was stopped:
   - `Import job … (<kind>) stopped: the machine was short of memory`
   - `Loading markets failed (stopped for low memory: True)`
-  - `Agent demo household not set up: stopped, the machine was short of memory (attempt … of 3)`
 - `deploy/watchdog.sh` ends an app that gave no answer for about a minute, and Fly starts the
   machine afresh. Each restart within the last hour doubles that wait, so a slow app is not
   restarted over and over.
@@ -128,7 +127,7 @@ instruction to agents.
 ## Nobody can sign in any more
 
 Accounts sign in with passkeys (ADR 0015). Normal recovery: a second passkey, a device link
-("Link für ein anderes Gerät") or a new invitation from someone else in the household.
+("Anderes Gerät verbinden") or a new invitation from someone else in the household.
 If every account is locked out, a one-time invitation link comes from the machine (needs
 the maintainer's Fly access, the volume is only reachable there):
 
@@ -178,8 +177,8 @@ volume, one machine.
 ## Actions minutes
 
 The code repo is public, so its CI and deploy run free on standard runners: CI runs in
-full on every PR push and master push, but not on drafts: the account runs at most 20
-jobs at a time, and with many parallel agent PRs jobs waited 2-12 min for a runner
+full once per approved PR head and on every master push, the short checks on every PR push,
+nothing on drafts: the account runs at most 20 jobs at a time, and with many parallel agent PRs jobs waited 2-12 min for a runner
 (measured 2026-12-08), so CI starts as few jobs as possible. The private repo
 `DAOlicious-data` stays on GitHub Free's included compute (12 USD per month, after that
 GitHub blocks its workflows; no paid budget). GitHub counts the whole account, so other private

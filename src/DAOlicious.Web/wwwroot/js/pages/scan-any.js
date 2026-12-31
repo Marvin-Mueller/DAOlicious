@@ -37,15 +37,11 @@
     // The preview hands back what the person wants to add.
     const showWords = (text, look) => window.dao.previewWords?.(text, (words = text) => sendText(words), look);
     const urlIn = text => {
-        try { return new URL(text.match(/https?:\/\/[^\s<>"']+/i)?.[0]); } catch { return null; }
+        // A full stop behind the link ends the sentence, not the address (like linkIn in paste-preview.js).
+        try { return new URL(text.match(/https?:\/\/[^\s<>"'“”„«»‹›]+/i)?.[0].replace(/[.,;:!?…)\]]+$/, '')); } catch { return null; }
     };
-    // The link of an invitation (InvitationPage.razor) is a secret: it is opened, never sent as words.
-    const openInvitation = text => {
-        const url = urlIn(text);
-        if (url?.origin !== location.origin || !/^\/invite\/[^/]+\/?$/.test(url.pathname)) return false;
-        location.assign(url.pathname);
-        return true;
-    };
+    // The link of an invitation is a secret: js/invite-code.js opens it, it is never sent as words.
+    const openInvitation = text => window.dao.openInvitation(urlIn(text)?.href.replace(/\/$/, '') ?? '');
     const takeWords = text => { if (!openInvitation(text) && !showWords(text)) sendText(text); };
     // Packages carry the maker's Instagram page as a QR code: only a post can hold a recipe.
     window.dao.knowsCode = link => {

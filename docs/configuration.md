@@ -20,6 +20,7 @@ passes its own environment on to the ingest processes it starts.
 | `Daolicious:DbPath` | `data/recipes.db` (Docker image: `/data/recipes.db`) | The shared recipe DB. A relative path counts from the repository root. Its folder also holds household one's files, own photos, drafts and the LLM caches. | `Program.cs` |
 | `Daolicious:ProfilesPath` | `profiles.json` next to the DB | Profiles of household one; its folder is the data root with groups, accounts and further households. | `Program.cs` |
 | `Daolicious:DataProtectionKeysPath` | unset (keys in memory) | Folder for the Data Protection keys, so sign-ins and forms survive a restart. The Docker image sets `/data/keys`. | `Program.cs` |
+| `Daolicious:MarketLogosPath` | unset (names instead of logos) | Folder with the chains' logos, `<chain>.svg` or `.png`. Only for a private installation ([market logos](features/market-logos.md)). | `Shopping/MarketLogos.cs` |
 | `Daolicious:TimeZone` | `Europe/Zurich` | Zone in which "Today for" resets at night and the season month is taken (ADR 0006). | `Profiles/AudienceResolver.cs` |
 | `Daolicious:SeasonMonth` | unset (current month) | Fixes the season month to `1`–`12`; for screenshots and tests. | `Recipes/SeasonMonth.cs` |
 
@@ -35,6 +36,7 @@ passes its own environment on to the ingest processes it starts.
 | `SignUp:AccountsPerHousehold` | `12` | Most accounts per household, open invitations included. | `Household/SignUpLimits.cs` |
 | `Daolicious:AgentDemo:Enabled` | unset (production only) | Builds the agent's demo household after every start (ADR 0038). | `Household/AgentDemoHousehold.cs` |
 | `Daolicious:AgentDemo:DelaySeconds` | `20` | Wait after the start before the demo household is built. | `Household/AgentDemoHousehold.cs` |
+| `Daolicious:AgentDemo:ReadyMade` | unset (the image sets it) | Folder with the demo recipes already rated: copied after a start instead of rating them again. | `Household/AgentDemoHousehold.cs` |
 | `Daolicious:NativeApp:AppId` | `dev.daolicious.app` | Id of the native app on both platforms. | `Accounts/NativeAppIdentity.cs` |
 | `Daolicious:NativeApp:AndroidCertificates` | none | SHA-256 fingerprints of the certificates the Android app is signed with; only these builds sign in ([hosting](hosting.md#native-app)). | `Accounts/NativeAppIdentity.cs` |
 | `Daolicious:NativeApp:AppleTeamId` | none | Apple Developer team id that signs the app. | `Accounts/NativeAppIdentity.cs` |
@@ -50,7 +52,7 @@ All under `Daolicious:Ingest`, bound to `RecipeImportOptions` (`Import/RecipeImp
 | `Module` | `daolicious_ingest.import_recipes` | Module started as `python -m`. |
 | `DbPath` | `Daolicious:DbPath` | DB the ingest writes; follows the app's DB unless set. |
 | `TimeoutSeconds` | `120` | One recipe import (scrape, score, translate). |
-| `RefreshTimeoutSeconds` | `600` | Batch re-rating and translation. |
+| `RefreshTimeoutSeconds` | `600` | Batch re-rating and translation. The nightly search gets this time once per portal. |
 | `ReevaluateOnStartup` | unset (production only) | Re-rate recipes, scanned products and label photos rated with older rules after a start. |
 | `ReevaluateDelaySeconds` | `60` | Wait after the start before that job runs. |
 | `ExtractTimeoutSeconds` | `200` | Reading a photo, PDF or text into a draft with Claude, or drafting a recipe. |

@@ -40,6 +40,7 @@ The verdict itself, which every feature below builds on: [How a verdict is made]
 - [techniques.md](techniques.md): technique how-tos for tagged steps
 - [split-portion.md](split-portion.md): one pot, one portion taken out before a late line
 - [cooking-mode.md](cooking-mode.md): cooking mode and timers
+- [after-cooking.md](after-cooking.md): the last screen: one tap, and the pantry follows by itself
 - [cooking-together.md](cooking-together.md): two phones, one recipe, the steps divided
 - [ingredient-icons.md](ingredient-icons.md): small drawn icons beside the ingredient lines
 - [voice-in-cooking-mode.md](voice-in-cooking-mode.md): on-device voice commands
@@ -67,6 +68,7 @@ The verdict itself, which every feature below builds on: [How a verdict is made]
 - [pantry.md](pantry.md): "At home" as the list's third state
 - [restock.md](restock.md): restocking the basics
 - [learned-walk.md](learned-walk.md): the list learns the way through each store
+- [market-logos.md](market-logos.md): logos of the chains, and when they must be switched off
 - [in-store.md](in-store.md): the list opens by itself when the app is opened in a saved market
 - [multi-market-trip.md](multi-market-trip.md): one trip, several markets
 - [shopping-together.md](shopping-together.md): splitting the trip on the live list
@@ -77,6 +79,7 @@ The verdict itself, which every feature below builds on: [How a verdict is made]
 - [monthly-review.md](monthly-review.md): a month card that only counts what is stored
 - [nutrient-gaps.md](nutrient-gaps.md): fibre and calcium during elimination phases
 - [doctor-report.md](doctor-report.md): the report a person hands to their doctor
+- [person-in-own-words.md](person-in-own-words.md): a new person from a sentence or an allergy card, every setting confirmed
 - [scan.md](scan.md): scan anything: frame around the code, lists, packages, receipts, QR codes
 - [plate-photo.md](plate-photo.md): log a meal from a plate photo
 - [restaurant-memory.md](restaurant-memory.md): restaurants and who tolerated what

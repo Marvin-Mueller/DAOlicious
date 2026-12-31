@@ -1,6 +1,7 @@
 using System.Net;
 using DAOlicious.Data;
 using DAOlicious.Domain;
+using DAOlicious.Web.Appearance;
 using DAOlicious.Web.Cookbooks;
 using DAOlicious.Web.Household;
 using DAOlicious.Web.Profiles;
@@ -287,12 +288,12 @@ public sealed class CookbookPageTests : IDisposable
     {
         await SaveAsync(("title", "Lieblingsessen"));
 
-        var list = await _client.GetStringAsync(new Uri("/", UriKind.Relative));
+        var list = await _client.GetStringAsync(new Uri("/recipes", UriKind.Relative));
 
         Assert.Contains("href=\"/cookbook\"", list, StringComparison.Ordinal);
         Assert.Contains("Lieblingsessen", list, StringComparison.Ordinal);
-        Assert.Contains("href=\"/cookbook\"", await _client.GetStringAsync(new Uri("/?favorites=1", UriKind.Relative)), StringComparison.Ordinal);
-        foreach (var narrowed in new[] { "/?q=Suppe", "/?favorites=1&q=Suppe", "/?favorites=1&time=30" })
+        Assert.Contains("href=\"/cookbook\"", await _client.GetStringAsync(new Uri("/recipes?favorites=1", UriKind.Relative)), StringComparison.Ordinal);
+        foreach (var narrowed in new[] { "/recipes?q=Suppe", "/recipes?favorites=1&q=Suppe", "/recipes?favorites=1&time=30" })
         {
             Assert.DoesNotContain("href=\"/cookbook\"", await _client.GetStringAsync(new Uri(narrowed, UriKind.Relative)), StringComparison.Ordinal);
         }
@@ -307,8 +308,8 @@ public sealed class CookbookPageTests : IDisposable
         }
 
         Assert.Contains("Noch keine Favoriten", await PageAsync(), StringComparison.Ordinal);
-        Assert.Contains("href=\"/cookbook\"", await _client.GetStringAsync(new Uri("/?favorites=1", UriKind.Relative)), StringComparison.Ordinal);
-        Assert.DoesNotContain("href=\"/cookbook\"", await _client.GetStringAsync(new Uri("/", UriKind.Relative)), StringComparison.Ordinal);
+        Assert.Contains("href=\"/cookbook\"", await _client.GetStringAsync(new Uri("/recipes?favorites=1", UriKind.Relative)), StringComparison.Ordinal);
+        Assert.DoesNotContain("href=\"/cookbook\"", await _client.GetStringAsync(new Uri("/recipes", UriKind.Relative)), StringComparison.Ordinal);
     }
 
     private sealed class BookFactory(IRecipeQuery query, ProfileStore people) : WebApplicationFactory<Program>
@@ -339,14 +340,14 @@ public sealed class CookbookPartsTests
     [Fact]
     public void Qr_IsSquareWithAQuietZone_AndLeftOutWhenTooLong()
     {
-        var code = PaperQr.Of("https://example.org/");
+        var code = QrCode.Of("https://example.org/");
 
         Assert.NotNull(code);
         Assert.Equal(25 + 8, code.Side);
         // The first dark row is the top edge of two finder patterns, seven modules wide.
         Assert.StartsWith("M4 4h7v1h-7z", code.Path, StringComparison.Ordinal);
-        Assert.Null(PaperQr.Of("https://example.org/" + new string('a', 500)));
-        Assert.Null(PaperQr.Of(null));
+        Assert.Null(QrCode.Of("https://example.org/" + new string('a', 500)));
+        Assert.Null(QrCode.Of(null));
     }
 
     [Fact]

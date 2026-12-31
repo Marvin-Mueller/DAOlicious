@@ -1,3 +1,4 @@
+using System.Text.Json;
 using DAOlicious.Data;
 using DAOlicious.Web.Diary;
 using DAOlicious.Web.Household;
@@ -22,7 +23,7 @@ public sealed record HistoryItem(
 /// (docs/features/history.md). A meal is only there for who may see that diary (ADR 0025).
 /// </summary>
 public sealed class HistoryUndo(
-    IHttpContextAccessor http, IRecipeQuery recipes, RecipeTrash trash, HomemadeView homemade, IImportJobScheduler jobs, TimeProvider time,
+    IHttpContextAccessor http, IRecipeQuery recipes, RecipeTrash trash, AudienceResolver audiences, TimeProvider time,
     ILogger<HistoryUndo> logger)
 {
     private readonly FailSafeRecipeQuery _recipes = new(recipes, logger);
@@ -68,7 +69,6 @@ public sealed class HistoryUndo(
             switch (entry)
             {
                 case { Source: HistorySource.RecipeAdded, RecipeId: { } recipe } when undo:
-                    HomemadeEndpoints.UnlinkAll(homemade, jobs, recipe);
                     trash.Delete(recipe);
                     return true;
                 case { Source: HistorySource.RecipeAdded, RecipeId: { } recipe }:
@@ -79,7 +79,11 @@ public sealed class HistoryUndo(
                     return true;
                 case { DiaryId: { } meal }:
                     return household.Diary.Restore(meal, entry.PersonId, now);
+                // A cooking knows more than its rows: the answers it stored and what later dishes used.
+                case { Source: HistorySource.Cooked, Group: { } dish } when undo && CookFinish.Undo(household, dish, now, audiences) is not null:
+                    return true;
                 default:
+                    var pantry = household.Pantry.All();
                     foreach (var store in household.HistoryRows)
                     {
                         var rows = plan!.Rows.Where(r => r.Store == store.Name).ToDictionary(r => r.Key, r => r.After, StringComparer.Ordinal);
@@ -89,8 +93,13 @@ public sealed class HistoryUndo(
                         }
                     }
 
-                    Teach(household, entry, plan!.Rows, undo);
-                    household.History.SetMove(entry.Id, new HistoryMove(now, undo, plan.Rows), now);
+                    household.History.SetMove(entry.Id, new HistoryMove(now, undo, plan!.Rows), now);
+                    Teach(household, entry, plan.Rows, undo, now);
+                    if (!undo && entry.Source == HistorySource.Cooked)
+                    {
+                        household.Cooked.Redo(entry.Group, now, pantry, household.Pantry.All());
+                    }
+
                     return true;
             }
         }
@@ -100,7 +109,7 @@ public sealed class HistoryUndo(
     /// What the app learns about regular purchases (docs/features/restock.md point 7). Without it, a
     /// line the app had added would be back with the next look at the list.
     /// </summary>
-    private static void Teach(HouseholdStores household, HistoryEntry entry, IReadOnlyList<HistoryChange> rows, bool undo)
+    private static void Teach(HouseholdStores household, HistoryEntry entry, IReadOnlyList<HistoryChange> rows, bool undo, DateTimeOffset now)
     {
         if (entry.Source == HistorySource.Restock)
         {
@@ -131,7 +140,8 @@ public sealed class HistoryUndo(
         }
         else
         {
-            _ = household.Habits.Buy(bought);
+            // Noted anew, the purchases may meet other days than the first time: the next undo goes by these.
+            household.History.SetBought(entry.Id, household.Habits.Buy(bought), now);
         }
     }
 
@@ -155,20 +165,59 @@ public sealed class HistoryUndo(
                 var there = household.Diary.For(entry.PersonId).FirstOrDefault(d => d.Id == meal);
                 return (new HistoryItem(entry, there is null, there is not null || household.Diary.CanRestore(meal, entry.PersonId), [], there?.Title), null);
             default:
-                var plan = planner.Plan(entry, now);
-                // Once undone, the row says what had stayed; that no longer changes.
+                var plan = WithoutGoneRecipes(household, planner.Plan(entry, now));
+                var canMove = plan.Rows.Count > 0;
+                if (entry is { Source: HistorySource.Cooked, IsUndone: true })
+                {
+                    canMove = canMove && household.Cooked.CanRedo(entry.Group, now);
+                }
+                else if (entry.Source == HistorySource.Cooked && household.Cooked.Find(entry.Group, now) is { } dish)
+                {
+                    canMove = CookFinish.GivesBack(household, dish, audiences.LocalDate(dish.At));
+                }
+
+                // Once undone, the row says what had stayed, as long as it is there.
                 var kept = entry.Move is { Undone: true } move
-                    ? [.. entry.Changes.Where(c => !move.Rows.Any(r => (r.Store, r.Key) == (c.Store, c.Key))).Select(HistoryPlanner.NameOf)
+                    ? [.. entry.Changes.Where(c => !move.Rows.Any(r => (r.Store, r.Key) == (c.Store, c.Key)) && planner.IsThere(c)).Select(HistoryPlanner.NameOf)
                         .Where(n => n.Length > 0).Distinct(StringComparer.OrdinalIgnoreCase)]
                     : plan.Kept;
-                return (new HistoryItem(entry, entry.IsUndone, plan.Rows.Count > 0, kept), plan);
+                return (new HistoryItem(entry, entry.IsUndone, canMove, kept), plan);
         }
     }
 
     /// <summary>
+    /// Open lines of a recipe that is gone do not come back onto the list: nobody could cook from them.
+    /// Bought ones do, they are food somebody has.
+    /// </summary>
+    private HistoryPlan WithoutGoneRecipes(HouseholdStores household, HistoryPlan plan)
+    {
+        var returning = plan.Rows.Where(r => r is { Store: "list", Before: null }).Select(r => (Row: r, Recipe: OpenLineOf(r))).Where(r => r.Recipe is not null).ToList();
+        if (returning.Count == 0)
+        {
+            return plan;
+        }
+
+        var gone = returning.Select(r => r.Recipe!).Distinct(StringComparer.Ordinal).Where(id => IsGone(household, id)).ToHashSet(StringComparer.Ordinal);
+        var stay = returning.Where(r => gone.Contains(r.Recipe!)).Select(r => r.Row).ToHashSet();
+        return plan with { Rows = [.. plan.Rows.Where(r => !stay.Contains(r))] };
+    }
+
+    /// <summary>In the trash, or no longer in the DB; an unreadable DB says nothing.</summary>
+    private bool IsGone(HouseholdStores household, string recipe) =>
+        household.Extras.Get(recipe).DeletedAt is not null || (_recipes.GetById(recipe) is null && !_recipes.Failed);
+
+    private static string? OpenLineOf(HistoryChange change) =>
+        change.After is { } line
+        && !(line.TryGetProperty("done", out var done) && done.ValueKind == JsonValueKind.True)
+        && line.TryGetProperty("recipeId", out var recipe)
+            ? recipe.GetString()
+            : null;
+
+    /// <summary>
     /// The trash knows whether the recipe is undone, so deleting it on its page counts too. Once the
-    /// household planned, listed, rated, annotated or rewrote it, it is no longer a mere addition: then
-    /// only its own page deletes it (which also takes its lines off the shopping list).
+    /// household planned, listed, rated, annotated or rewrote it, or made it stand for an ingredient, it
+    /// is no longer a mere addition: then only its own page deletes it (which also takes its lines off
+    /// the shopping list and ends what it stands for).
     /// </summary>
     private HistoryItem? LookAtRecipe(HouseholdStores household, HistoryEntry entry)
     {
@@ -185,6 +234,7 @@ public sealed class HistoryUndo(
 
         var there = _recipes.GetById(id) is not null;
         var rewritten = there && _recipes.Variants(id).Any(v => v.IsOwnVersion);
+        var standsIn = there && _recipes.HomemadeLinks().Any(l => l.RecipeId == id);
         if (_recipes.Failed)
         {
             return new HistoryItem(entry, Undone: false, CanMove: false, [], Unreadable: true);
@@ -198,7 +248,8 @@ public sealed class HistoryUndo(
         var used = !(extras with { Book = null, Comeback = null, SharedFrom = null, Servings = null, Variants = null, Cover = null }).IsEmpty
             || household.MealPlan.GetAll().Any(m => m.RecipeId == id)
             || household.ShoppingList.HasRecipe(id)
-            || rewritten;
+            || rewritten
+            || standsIn;
         return new HistoryItem(entry, Undone: false, CanMove: !used, []);
     }
 }

@@ -25,6 +25,11 @@ public static class ProfileEndpoints
         _ = app.MapGet("/for/choose", (
             HttpContext ctx, AudienceResolver audiences, string? person, string? group, string? all, string? guests, string? returnUrl) =>
         {
+            if (FromAnotherSite(ctx.Request))
+            {
+                return Results.LocalRedirect(SafeReturnUrl(returnUrl));
+            }
+
             Remember(ctx, audiences, NextKey(audiences, audiences.Resolve(ctx), person, group, all));
             if (guests is not null)
             {
@@ -51,7 +56,11 @@ public static class ProfileEndpoints
         // Older links (single profile id or "alle").
         _ = app.MapGet("/profile/choose", (HttpContext ctx, AudienceResolver audiences, string? id, string? returnUrl) =>
         {
-            Remember(ctx, audiences, audiences.Resolve(id).Key);
+            if (!FromAnotherSite(ctx.Request))
+            {
+                Remember(ctx, audiences, audiences.Resolve(id).Key);
+            }
+
             return Results.LocalRedirect(SafeReturnUrl(returnUrl));
         });
 
@@ -142,13 +151,9 @@ public static class ProfileEndpoints
                     IsChecked(form, "mildShown") ? IsChecked(form, "mild") : null,
                     ParseEnum<Appetite>(form["appetite"]));
                 // The household switch on the person page (absent in older forms: membership stays).
-                // Only a real change sets the mark: people outside the default group from before it existed
-                // still count for "everyone", and saving an allergy must not end that (ADR 0006).
-                var member = IsChecked(form, "household");
-                var everybody = store.GetAll();
-                if (IsChecked(form, "householdShown") && (isNew || member != groups.InHousehold(saved.Id, everybody)))
+                if (IsChecked(form, "householdShown"))
                 {
-                    store.SetVisitor(saved.Id, !groups.SetInHousehold(saved.Id, member, everybody));
+                    SetInHousehold(store, groups, saved.Id, IsChecked(form, "household"), isNew);
                 }
             }
 
@@ -158,24 +163,47 @@ public static class ProfileEndpoints
                 return Results.LocalRedirect("/profile?saved=1");
             }
 
-            var party = audiences.Resolve(ctx);
-            if (!party.Includes(saved.Id))
-            {
-                Remember(ctx, audiences, audiences.Toggle(party, saved.Id));
-            }
-
+            JoinToday(ctx, audiences, saved.Id);
             return Results.LocalRedirect(SafeReturnUrl(form["returnUrl"].ToString()));
         });
 
         _ = app.MapPost("/profile/delete", (
             IFormCollection form, ProfileStore store, Accounts.AccountStore accounts, Diary.DiaryStore diary, PersonPhotoStore photos,
-            Recipes.SubstitutePickStore picks, Planning.DishVoteStore votes, History.HistoryStore history, Household.HouseholdFolder household, TimeProvider time, HttpContext context) =>
+            Recipes.SubstitutePickStore picks, Planning.DishVoteStore votes, Household.HouseholdFolder household, History.HistoryStore history,
+            Recipes.CookedStore cooked, TimeProvider time, HttpContext context) =>
             Results.LocalRedirect(PersonRemoval.Delete(
-                form["id"].ToString(), context.RequestServices.CurrentHousehold().Id, household, store, accounts, diary, photos, picks, votes, history, time.GetUtcNow())
+                form["id"].ToString(), context.RequestServices.CurrentHousehold().Id, household, store, accounts, diary, photos, picks, votes, history, cooked, time.GetUtcNow())
                 ? "/profile?deleted=1"
                 : "/profile"));
 
         return app;
+    }
+
+    /// <summary>
+    /// Puts a person into the household or out of it. Only a real change sets the mark: people outside the
+    /// default group from before it existed still count for "everyone", and saving an allergy must not end
+    /// that (ADR 0006).
+    /// </summary>
+    internal static void SetInHousehold(ProfileStore store, GroupStore groups, string id, bool member, bool isNew)
+    {
+        ArgumentNullException.ThrowIfNull(store);
+        ArgumentNullException.ThrowIfNull(groups);
+        var everybody = store.GetAll();
+        if (isNew || member != groups.InHousehold(id, everybody))
+        {
+            store.SetVisitor(id, !groups.SetInHousehold(id, member, everybody));
+        }
+    }
+
+    /// <summary>The person eats along today.</summary>
+    internal static void JoinToday(HttpContext ctx, AudienceResolver audiences, string id)
+    {
+        ArgumentNullException.ThrowIfNull(audiences);
+        var party = audiences.Resolve(ctx);
+        if (!party.Includes(id))
+        {
+            Remember(ctx, audiences, audiences.Toggle(party, id));
+        }
     }
 
     /// <summary>
@@ -223,6 +251,13 @@ public static class ProfileEndpoints
     internal static T? ParseEnum<T>(string? value)
         where T : struct, Enum =>
         Enum.TryParse<T>(value, out var parsed) && Enum.IsDefined(parsed) && !int.TryParse(value, out _) ? parsed : null;
+
+    /// <summary>
+    /// Whether another website's link or form sent the browser here: such a request opens the page but
+    /// changes no choice. Browsers without the header and typed addresses count as this site.
+    /// </summary>
+    private static bool FromAnotherSite(HttpRequest request) =>
+        request.Headers["Sec-Fetch-Site"].ToString() is "cross-site" or "same-site";
 
     /// <summary>The selection after one tap: a person toggles, a group or "alle" replaces.</summary>
     private static string NextKey(AudienceResolver audiences, ActiveAudience current, string? person, string? group, string? all) =>

@@ -31,6 +31,14 @@ CONVENTIONS: dict[str, str] = {
 #: The file the web app writes to ask for a new conversion (holds one key of CONVENTIONS).
 REQUEST_FILE = "units.txt"
 
+
+def write_whole(path: Path, text: str) -> None:
+    """Replace the file in one step: the check page may read the draft at this moment."""
+    part = path.with_name(f"{path.name}.part")
+    part.write_text(text, encoding="utf-8")
+    part.replace(path)
+
+
 _SYSTEM_PROMPT = """\
 You correct the measures of a recipe draft for an app that reads every ingredient line in \
 German. The draft was converted from the source with the wrong measuring convention. \
@@ -124,7 +132,7 @@ def reconvert(
     draft["instructions"] = _lines(answer.get("instructions")) or draft.get("instructions") or []
     draft["uncertain"] = _lines(answer.get("uncertain"))
     draft["unit_origin"] = origin
-    path.write_text(json.dumps(draft, ensure_ascii=False, indent=2), encoding="utf-8")
+    write_whole(path, json.dumps(draft, ensure_ascii=False, indent=2))
     return draft
 
 

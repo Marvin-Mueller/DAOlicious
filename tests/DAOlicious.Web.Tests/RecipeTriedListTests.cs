@@ -61,13 +61,22 @@ public sealed class RecipeTriedListTests
     }
 
     [Fact]
+    public void AllGoodRightAfterCooking_IsNoProofYet()
+    {
+        var early = new RecipeExtras("huhn", Tried: [new TriedEntry("kim", true, Day, At: DateTimeOffset.UnixEpoch)]);
+
+        Assert.Empty(RecipeTriedList.Marks(early, [Kim]));
+        Assert.False(RecipeTriedList.ByEveryone(early, [Kim]));
+    }
+
+    [Fact]
     public void Filter_ReadsAndWritesTheUrl()
     {
         var view = RecipeListView.From(new QueryCollection(Microsoft.AspNetCore.WebUtilities.QueryHelpers.ParseQuery("?tolerated=1")));
 
         Assert.True(view.OnlyTriedByAll);
         Assert.Equal(1, view.FilterCount);
-        Assert.Equal("/?tolerated=1", view.Url());
+        Assert.Equal("/recipes?tolerated=1", view.Url());
         Assert.False(view.WithoutFilters().OnlyTriedByAll);
     }
 
@@ -79,7 +88,7 @@ public sealed class RecipeTriedListTests
         Assert.True(view.OnlyLiked);
         Assert.True(view.OnlyTriedByAll);
         Assert.Equal(2, view.FilterCount);
-        Assert.Equal(view, RecipeListView.From(new QueryCollection(Microsoft.AspNetCore.WebUtilities.QueryHelpers.ParseQuery(view.Url()[1..]))));
+        Assert.Equal(view, RecipeListView.From(new QueryCollection(Microsoft.AspNetCore.WebUtilities.QueryHelpers.ParseQuery(view.Url()[RecipeListView.Page.Length..]))));
         Assert.Equal(["gratin"], view.Apply(Recipes, Extras, [Kim, Robin]).Select(r => r.Id));
     }
 
@@ -120,7 +129,7 @@ public sealed class RecipeTriedListPageTests : IDisposable
     [Fact]
     public async Task WithoutAnswers_NoMarkersAndNoFilter()
     {
-        var page = await _host.Client.GetStringAsync(new Uri("/", UriKind.Relative));
+        var page = await _host.Client.GetStringAsync(new Uri("/recipes", UriKind.Relative));
 
         Assert.DoesNotContain("row__tried", page, StringComparison.Ordinal);
         Assert.DoesNotContain("name=\"tolerated\"", page, StringComparison.Ordinal);
@@ -132,12 +141,12 @@ public sealed class RecipeTriedListPageTests : IDisposable
         _ = _host.Extras.SetTried("gratin", ProfileStore.DefaultId, tolerated: false, null, new DateOnly(2026, 12, 7));
         _ = _host.Extras.SetTried("pasta", ProfileStore.DefaultId, tolerated: true, null, new DateOnly(2026, 12, 7));
 
-        var page = await _host.Client.GetStringAsync(new Uri("/", UriKind.Relative));
+        var page = await _host.Client.GetStringAsync(new Uri("/recipes", UriKind.Relative));
         // Declutter: the answers wait on the recipe page, the card stays short.
         Assert.DoesNotContain("row__tried", page, StringComparison.Ordinal);
         Assert.Contains("name=\"tolerated\"", page, StringComparison.Ordinal);
 
-        var filtered = await _host.Client.GetStringAsync(new Uri("/?tolerated=1", UriKind.Relative));
+        var filtered = await _host.Client.GetStringAsync(new Uri("/recipes?tolerated=1", UriKind.Relative));
         Assert.Contains("/recipe/pasta", filtered, StringComparison.Ordinal);
         Assert.DoesNotContain("/recipe/gratin", filtered, StringComparison.Ordinal);
     }

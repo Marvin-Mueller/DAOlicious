@@ -137,18 +137,8 @@ public static class AccountEndpoints
     /// Invited from a person's page: the new account becomes that person, unless the person
     /// is gone or has an account meanwhile. False when nothing was linked.
     /// </summary>
-    private static bool LinkInvitedPerson(AccountStore store, Profiles.ProfileStore people, Account account, Invitation? invitation)
-    {
-        if (invitation?.ForProfileId is not { } id
-            || people.GetAll().All(p => p.Id != id)
-            || store.OfHousehold(Household.HouseholdInvites.HouseholdOf(account)).Any(a => a.Id != account.Id && a.ProfileId == id))
-        {
-            return false;
-        }
-
-        store.SetPerson(account.Id, id);
-        return true;
-    }
+    private static bool LinkInvitedPerson(AccountStore store, Profiles.ProfileStore people, Account account, Invitation? invitation) =>
+        invitation?.ForProfileId is { } id && people.GetAll().Any(p => p.Id == id) && store.SetPerson(account.Id, id);
 
     /// <summary>
     /// A new account whose name matches a person in the settings who has no account yet
@@ -161,7 +151,7 @@ public static class AccountEndpoints
             && string.Equals(p.Name.Trim(), account.Name.Trim(), StringComparison.OrdinalIgnoreCase)).ToList();
         if (match.Count == 1)
         {
-            store.SetPerson(account.Id, match[0].Id);
+            _ = store.SetPerson(account.Id, match[0].Id);
         }
     }
 
@@ -222,6 +212,11 @@ public static class AccountEndpoints
             }
 
             return failed;
+        }
+
+        if (target.Invitation is { } taken)
+        {
+            ctx.RequestServices.GetRequiredService<InvitationWatch>().Add(taken);
         }
 
         if (household is not null && !LinkInvitedPerson(store, household.People, account, target.Invitation))

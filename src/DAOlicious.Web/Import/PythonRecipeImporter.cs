@@ -29,12 +29,12 @@ public sealed partial class PythonRecipeImporter : IRecipeImporter
     private readonly WarmReader _reader;
 
     /// <summary>Initialises the importer with the bound options and the reader that is up already.</summary>
-    public PythonRecipeImporter(IOptions<RecipeImportOptions> options, WarmReader reader, HouseholdOnlyPortals? householdOnly = null)
+    public PythonRecipeImporter(IOptions<RecipeImportOptions> options, WarmReader reader, PrivatePortals? privatePortals = null)
     {
         ArgumentNullException.ThrowIfNull(options);
         _reader = reader;
         _options = options.Value;
-        _householdOnly = householdOnly;
+        _privatePortals = privatePortals;
     }
 
     /// <inheritdoc />

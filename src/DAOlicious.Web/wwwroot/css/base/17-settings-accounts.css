@@ -24,7 +24,6 @@
 .auth__form { margin-block: var(--space-6) var(--space-3); }
 .auth__alt { margin-top: var(--space-5); }
 .passkey-status { margin-top: var(--space-2); color: var(--color-stop); }
-.access-link .input { margin-block: var(--space-2); }
 .access-secret { font: var(--type-subhead); font-family: var(--font-mono); margin-block: var(--space-2); }
 .confirm > summary { list-style: none; cursor: pointer; }
 .confirm > summary::-webkit-details-marker { display: none; }

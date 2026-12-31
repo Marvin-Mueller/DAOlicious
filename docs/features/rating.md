@@ -34,17 +34,20 @@ uses (German "Bewertung" already means the traffic light: "So bewerten wir").
    tolerated, and a rating never needs a tolerance answer first. `recipe-extras.json` lives
    in the household folder and is already in the backup and the export (ADR 0027, 0036).
    When a person is deleted, their ratings go with their `Tried` entries.
-3. **Asked where "Vertragen?" is asked, in the same row.** The section on the recipe page
-   and on the cooking mode's last screen becomes "Wie war's?" with one row per person of
+3. **Asked where "Vertragen?" is asked, in the same row.** The section on the recipe page becomes "Wie war's?" with one row per person of
    "Today for": the tolerance answer as today, and below it a row of five star buttons
    (44 px tap targets, `aria-pressed`, label "4 von 5 Sternen für Lena"). One tap stores
    the stars (an instant action, `js/instant.js`: lit at the tap, saved in the background,
    a plain form post without script, like the tolerance buttons); tapping the
    chosen star again clears it. The edit sheet of a row shows both answers. No extra
-   prompt, no pop-up after cooking, no reminder.
+   prompt, no pop-up after cooking, no reminder. The cooking mode's last screen asks both at once
+   with "Alles gut" or "Nicht ganz" ([after-cooking.md](after-cooking.md)).
 4. **Never part of the traffic light, never a filter by default.** Stars do not change the
-   verdict, the "why", the default order "Passt am besten" or any suggestion that is about
-   tolerance. They are read by:
+   verdict, the "why" or any suggestion that is about tolerance, and never move a recipe across
+   verdicts. They are read by:
+   - **Learned taste** ([plan](../plans/learned-taste.md)): among recipes that suit equally well, the
+     default order "Passt am besten", the search, "Woche füllen", the vote and the new finds put
+     what the party likes first and what somebody dislikes last.
    - **List sort "Meiste Sterne"** (`sort=sterne`): recipes that every person of "Today
      for" rated 4 or 5 first, then by the lowest stars of the party, then by the mean, then
      unrated recipes in the usual order. A person without stars for the recipe counts as
@@ -69,7 +72,7 @@ uses (German "Bewertung" already means the traffic light: "So bewerten wir").
   one star icon and a star row component in the design system (`/design`), reused by 37.
 - The "Vertragen?" section is renamed "Wie war's?" and grows by one row per person; the
   tolerance question and its diary and threshold effects do not change.
-- The cooking mode's last screen gets the stars through the same component (`AskTried`).
+- The cooking mode's last screen gets the stars with one tap for everybody (`CookFinishCard`).
 - A household that never rates sees nothing new except the star row and the sort option.
 
 ## Rejected alternatives
@@ -83,7 +86,9 @@ uses (German "Bewertung" already means the traffic light: "So bewerten wir").
   by everyone" only works per person.
 - **Stars on every list row:** noise on the main list, which is about the traffic light;
   the sort brings the liked ones up without decorating every row.
-- **Ratings that change the default order:** the default order is about fit for the party
-  (ADR 0006); taste stays an explicit choice.
+- **Stars that outrank the fit:** the default order is about fit for the party (ADR 0006), so
+  stars never move a recipe across verdicts or above a better search hit. Among recipes that suit
+  equally well, the [learned taste](../plans/learned-taste.md) orders them since its stage 2 (it
+  replaced "taste never touches the default order").
 - **A rating prompt after cooking** (pop-up, notification): the existing row on the last
   cooking screen is enough; reminders are wish 30 and opt-in.

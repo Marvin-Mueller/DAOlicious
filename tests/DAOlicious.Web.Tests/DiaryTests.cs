@@ -355,12 +355,12 @@ public sealed partial class DiaryEndpointTests : IDisposable
     }
 
     [Fact]
-    public async Task SettingsAndManifest_LinkTheDiary()
+    public async Task StartPageAndManifest_LinkTheDiary()
     {
-        var settings = await _client.GetStringAsync(new Uri("/profile", UriKind.Relative));
+        var start = await _client.GetStringAsync(new Uri("/", UriKind.Relative));
         var manifest = await _client.GetStringAsync(new Uri("/manifest.webmanifest", UriKind.Relative));
 
-        Assert.Contains("href=\"/diary\"", settings, StringComparison.Ordinal);
+        Assert.Contains("href=\"/diary\"", start, StringComparison.Ordinal);
         Assert.Contains("\"/diary\"", manifest, StringComparison.Ordinal);
     }
 
@@ -423,6 +423,25 @@ public sealed class DiaryHintsTests
         var meal = Assert.Single(notLogged);
         Assert.True(meal.FollowedByComplaints);
         Assert.Equal([new DiaryFood("Tomate")], meal.Foods);
+    }
+
+    [Fact]
+    public void Meals_AnAllGoodAfterCooking_CountsByTheHoursAfterIt()
+    {
+        var day = new DateOnly(2026, 12, 7);
+        var at = new DateTimeOffset(2026, 12, 7, 19, 0, 0, TimeSpan.Zero);
+        var query = new OneRecipe(new RecipeDetail("shak", "Shakshuka", "manual", Verdict.Red, true,
+            [new("4 Tomaten", "Tomate", 4, null, "Defining")], [], []));
+        var early = new TriedEntry("kim", true, day, At: at);
+
+        Assert.Empty(Meals());
+        Assert.False(Assert.Single(Meals(new DiaryEntry("1", "kim", at.AddHours(3), DiaryKind.NoComplaints, null, null, null))).FollowedByComplaints);
+        Assert.True(Assert.Single(Meals(new DiaryEntry("1", "kim", at.AddHours(3), DiaryKind.Complaint, null, null, null))).FollowedByComplaints);
+
+        IEnumerable<CountedMeal> Meals(params DiaryEntry[] entries)
+        {
+            return DiaryHints.Meals(entries, [("shak", early)], query, a => DateOnly.FromDateTime(a.DateTime));
+        }
     }
 
     private sealed class OneRecipe(RecipeDetail recipe) : IRecipeQuery

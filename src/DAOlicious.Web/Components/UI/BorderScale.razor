@@ -1,0 +1,56 @@
+@using DAOlicious.Web.Shopping.Abroad
+@* The price of a trip abroad on a bar with the two limits on money as marks: the export slip's and the value
+   limit, with as many people as it is for. Hidden from screen readers: the sum and what it means
+   stand next to it as text, and so does the warning above the value limit. *@
+<span class="border-scale" data-zone="@Zone" style="--at: @Value.At(Value.Sum)%" aria-hidden="true">
+    <span class="border-scale__mark" style="--at: @Value.At(Value.FreeUpTo)%">
+        <span class="border-scale__label">
+            @if (Value.People > Figures)
+            {
+                <span data-count-roll="abroad-people">@Value.People</span>
+            }
+            <span class="border-scale__people">
+                @* All of them are always there, so one who joins or leaves can glide in or out. *@
+                @for (var i = 0; i < Figures; i++)
+                {
+                    <span data-on="@(i < Drawn ? "" : null)"><Icon Name="user" Class="icon--filled" /></span>
+                }
+            </span>
+            <span data-count-roll="abroad-limit">@T["Shopping.Abroad.Amount", Number(Value.FreeAtHome), Currency]</span>
+        </span>
+    </span>
+    @if (Value.SlipOver is { } over)
+    {
+        <span class="border-scale__mark" style="--at: @Value.At(over)%" data-reached="@(Value.Sum > over ? "" : null)">
+            @if (Value.At(Value.FreeUpTo) - Value.At(over) >= LabelRoom)
+            {
+                <span class="border-scale__label"><Icon Name="@(Value.Sum > over ? "check-strong" : "receipt")" />@T["Shopping.Abroad.Amount", Number(over), "€"]</span>
+            }
+        </span>
+    }
+</span>
+
+@code {
+    /// <summary>Below this distance of the marks, in percent of the bar, their labels would touch on a phone; the slip, long reached, then goes without.</summary>
+    private const int LabelRoom = 30;
+
+    /// <summary>Up to so many people each has a figure; above, the number and one figure.</summary>
+    private const int Figures = 5;
+
+    /// <summary>Sum and limits.</summary>
+    [Parameter, EditorRequired] public BorderValue Value { get; set; } = null!;
+
+    /// <summary>Currency of the value limit.</summary>
+    [Parameter, EditorRequired] public string Currency { get; set; } = "";
+
+    private int Drawn => Value.People > Figures ? 1 : Value.People;
+
+    private string Zone => Value.Zone switch
+    {
+        ValueZone.Slip => "slip",
+        ValueZone.Declare => "declare",
+        _ => "plain",
+    };
+
+    private string Number(decimal value) => value.ToString("0.##", T.Language.Culture);
+}

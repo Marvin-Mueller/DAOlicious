@@ -177,7 +177,8 @@ def master_ci() -> list[Line]:
             break
         jobs = gh(f"repos/{REPO}/actions/runs/{run['id']}/jobs?per_page=50")
         parts = [job for job in (jobs.get("jobs", []) if isinstance(jobs, dict) else [])
-                 if job["name"].startswith("E2E ")]
+                 # "tests / E2E …": jobs of a called workflow carry the calling job's name in front.
+                 if job["name"].split(" / ")[-1].startswith("E2E ")]
         # An overtaken push starts no browser tests, and a part can be cancelled.
         if not parts or any(job["conclusion"] not in ("success", "failure") for job in parts):
             continue

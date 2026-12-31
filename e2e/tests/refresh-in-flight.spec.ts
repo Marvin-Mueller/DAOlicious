@@ -46,7 +46,7 @@ test('Refresh lands while a "⋯" menu is open: it stays at its button', async (
 });
 
 test('Refresh lands on an open filter: the choice tapped last counts', async ({ page }) => {
-  const held = await openHeld(page, '/');
+  const held = await openHeld(page, '/recipes');
   await held.refresh();
   await held.onItsWay();
   await page.locator('button[popovertarget="filter-sheet"]').first().click();
@@ -59,7 +59,7 @@ test('Refresh lands on an open filter: the choice tapped last counts', async ({ 
 });
 
 test('Refresh lands after a cancelled filter: the choice does not come back', async ({ page }) => {
-  const held = await openHeld(page, '/');
+  const held = await openHeld(page, '/recipes');
   await held.refresh();
   await held.onItsWay();
   await page.locator('button[popovertarget="filter-sheet"]').first().click();

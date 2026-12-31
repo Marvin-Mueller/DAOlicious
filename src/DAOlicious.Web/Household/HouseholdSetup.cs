@@ -51,6 +51,7 @@ public static class HouseholdSetup
         PerRequest(services, h => h.MealPlan);
         PerRequest(services, h => h.Votes);
         PerRequest(services, h => h.PlanSettings);
+        PerRequest(services, h => h.BorderTrip);
         PerRequest(services, h => h.Areas);
         PerRequest(services, h => h.Occasions);
         PerRequest(services, h => h.SavedMenus);
@@ -73,6 +74,7 @@ public static class HouseholdSetup
         PerRequest(services, h => h.Reminders);
         PerRequest(services, h => h.CookTogether);
         PerRequest(services, h => h.History);
+        PerRequest(services, h => h.Cooked);
         return services;
     }
 

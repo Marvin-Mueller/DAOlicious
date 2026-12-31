@@ -11,7 +11,7 @@ test('Health', async ({ request }) => {
 });
 
 test('Start page shows tolerable recipes, red ones only under "All"', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/recipes');
   const rows = page.locator('a[href^="/recipe/"]');
   await expect(rows.first()).toBeVisible();
   await expect(page.locator('a[href="/recipe/red-shakshuka"]')).toHaveCount(0);
@@ -25,7 +25,7 @@ test('Start page shows tolerable recipes, red ones only under "All"', async ({ p
 });
 
 test('Recipe shows verdict and reasoning', async ({ page }) => {
-  await page.goto('/?showRed=true');
+  await page.goto('/recipes?showRed=true');
   await page.locator('a[href="/recipe/red-shakshuka"]').first().click();
   await expect(page).toHaveURL(/\/recipe\/red-shakshuka$/);
   await expect(page.locator('h1')).toContainText(/shakshuka/i);
@@ -39,7 +39,7 @@ test('Recipe shows verdict and reasoning', async ({ page }) => {
 test('Unknown recipe shows a friendly page instead of an error', async ({ page }) => {
   await page.goto('/recipe/does-not-exist');
   // A way home: the back button (on the phone it takes the logo's place in the top bar).
-  await expect(page.locator('a.back-link[href="/"]')).toBeVisible();
+  await expect(page.locator('a.back-link[href="/recipes"]')).toBeVisible();
 });
 
 test('Settings: a person opens on their own page, saving goes back to the overview', async ({ page }) => {
@@ -94,7 +94,7 @@ test('Settings: own tolerance is entered as chips and saved', async ({ page }, i
 });
 
 test('Search finds recipes despite typos, without reloading', async ({ page }) => {
-  await page.goto('/?showRed=true');
+  await page.goto('/recipes?showRed=true');
   await page.evaluate(() => ((window as unknown as { marker: number }).marker = 1));
   const search = page.locator('form[data-filter-form] input[name="q"]');
   await search.click();
@@ -111,7 +111,7 @@ test('Search finds recipes despite typos, without reloading', async ({ page }) =
 });
 
 test('Diet filter hides meat', async ({ page }) => {
-  await page.goto('/?showRed=true');
+  await page.goto('/recipes?showRed=true');
   await page.locator('button[popovertarget="filter-sheet"]').first().click();
   await page.locator('#filter-sheet label.chip', { hasText: 'Vegetarisch' }).click();
   await page.locator('#filter-sheet button[type="submit"]').click();
@@ -119,7 +119,7 @@ test('Diet filter hides meat', async ({ page }) => {
   await expect(page).toHaveURL(/diet=vegetarisch/);
   await expect(page.locator('a[href="/recipe/red-shakshuka"]')).toBeVisible();
   await expect(page.locator('a[href="/recipe/green-haehnchen-reis"]')).toHaveCount(0);
-  await page.goto('/?showRed=true&diet=vegan');
+  await page.goto('/recipes?showRed=true&diet=vegan');
   await expect(page.locator('a[href="/recipe/red-shakshuka"]')).toHaveCount(0);
   await expectNoHorizontalScroll(page);
 });
@@ -132,7 +132,7 @@ test('Mark favorite and filter', async ({ page }, testInfo) => {
   await afterInstant(page, () => heart.click());
   await expect(heart).toHaveAttribute('aria-pressed', 'true');
 
-  await page.goto('/?favorites=1');
+  await page.goto('/recipes?favorites=1');
   await expect(page.locator(`a[href="/recipe/${id}"]`)).toBeVisible();
   await expect(page.locator('a[href="/recipe/yellow-kartoffelgratin"]')).toHaveCount(0);
 
@@ -153,7 +153,7 @@ test('Assign own category and filter by it', async ({ page }, testInfo) => {
   await expect(chip).toBeVisible();
   await chip.click();
   await expect(page).toHaveURL(/category=/);
-  await page.goto(`/?showRed=true&category=${encodeURIComponent(word)}`);
+  await page.goto(`/recipes?showRed=true&category=${encodeURIComponent(word)}`);
   await expect(page.locator('.recipe-list .row__title')).toHaveCount(1);
   await expect(page.locator(`a[href="/recipe/${id}"]`)).toBeVisible();
 
@@ -176,7 +176,7 @@ test('Write a note and search for it', async ({ page }, testInfo) => {
   await page.locator('#note-sheet button[type="submit"]:not([name])').click();
   await expect(page.locator('.recipe-note__text')).toContainText(word);
 
-  await page.goto(`/?q=${word}`);
+  await page.goto(`/recipes?q=${word}`);
   await expect(page.locator('.recipe-list .row__title')).toHaveCount(1);
   await expect(page.locator(`a[href="/recipe/${id}"]`)).toBeVisible();
 
@@ -227,7 +227,7 @@ test('Delete recipe and undo', async ({ page }, testInfo) => {
   await page.locator('.notice--undo button').click();
 
   await expect(page).toHaveURL(new RegExp(`/recipe/${id}$`));
-  await page.goto('/');
+  await page.goto('/recipes');
   await expect(page.locator(`a[href="/recipe/${id}"]`)).toBeVisible();
 });
 

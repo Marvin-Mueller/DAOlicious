@@ -33,7 +33,7 @@ _ = builder.Services
     // Accounts with passkeys (ADR 0015): the global account index in the data root (ADR 0036).
     .AddAccounts(data.Home.PathOf(AccountStore.FileName), builder.Environment.IsDevelopment(), data.Home.Gate)
     .AddNativeAppIdentity(builder.Configuration)
-    .AddShopping()
+    .AddShopping(builder.Configuration)
     .AddRoadmap(builder.Configuration)
     .AddPlanning()
     .AddCookbook()
@@ -95,6 +95,7 @@ _ = app.UseInstantReplays();
 // CSS, scripts and fonts are open: the sign-in page needs them, they hold no data.
 _ = app.MapStaticAssets().AllowAnonymous();
 _ = app.UseRecipeImages();
+_ = app.UseMarketLogos();
 
 _ = app.MapAppShell();
 _ = app.MapPeopleArea();
@@ -106,9 +107,9 @@ app.MapRecipeArea();
 app.MapDraftEndpoints();
 app.MapMenuEndpoints();
 _ = app.MapScanEndpoints();
+_ = app.MapHistoryEndpoints();
 _ = app.MapLinkPreview();
 _ = app.MapImportActivity();
-_ = app.MapHistoryEndpoints();
 app.MapAccountEndpoints();
 // Verdict API for the browser extension, and the native app's API.
 app.MapVerdictApi();

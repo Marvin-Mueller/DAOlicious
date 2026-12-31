@@ -8,7 +8,7 @@ namespace DAOlicious.Data;
 /// <param name="Taken">Amounts taken out automatically (same unit as at home, or g/kg, ml/l).</param>
 /// <param name="Left">What stays after taking out; empty with <see cref="Unclear"/> false = all gone.</param>
 /// <param name="Unclear">The recipe used some of it in an amount the app cannot take out
-/// (no amount, another unit, or nothing known at home): the cooked sheet asks instead.</param>
+/// (no amount, another unit, or nothing known at home): the last cooking screen asks whether it is empty.</param>
 public sealed record PantryUse(
     string Key,
     string Name,
@@ -24,6 +24,15 @@ public sealed record PantryUse(
 /// <param name="Share">The portion's share of the dish (0 to 1).</param>
 /// <param name="Portion">What the portion gets instead; null = nothing.</param>
 public sealed record PortionTakenOut(double Share, SubstitutionDto? Portion);
+
+/// <summary>
+/// What cooking changed in one pantry row, kept so that it can be put back (docs/features/pantry.md point 4).
+/// </summary>
+/// <param name="Before">The row before.</param>
+/// <param name="Taken">What was taken out; everything that was there when the row went.</param>
+/// <param name="Gone">The row went.</param>
+/// <param name="Unclear">Some of it was used in an amount the app cannot take out, so the row stays as it was.</param>
+public sealed record PantryTake(PantryItem Before, IReadOnlyList<PantryAmount> Taken, bool Gone, bool Unclear);
 
 public static partial class Pantry
 {
@@ -78,12 +87,17 @@ public static partial class Pantry
     /// No shopping hints: no extra substitute of a partial swap, no entry for a flag without a line.
     /// </summary>
     public static IReadOnlyList<ShoppingEntry> Cooked(RecipeDetail recipe, double factor, AdaptedRecipe? adapted,
-        IReadOnlyDictionary<int, PortionTakenOut>? takenOut = null)
+        IReadOnlyDictionary<int, PortionTakenOut>? takenOut = null, IReadOnlySet<int>? leftOut = null)
     {
         ArgumentNullException.ThrowIfNull(recipe);
         var entries = new List<ShoppingEntry>(recipe.Ingredients.Count);
         for (var i = 0; i < recipe.Ingredients.Count; i++)
         {
+            if (leftOut?.Contains(i) == true)
+            {
+                continue;
+            }
+
             var line = recipe.Ingredients[i];
             var unit = string.IsNullOrWhiteSpace(line.Unit) ? null : line.Unit.Trim();
             // The cooked form of the same food is the food itself, so the whole line was used.
@@ -116,7 +130,7 @@ public static partial class Pantry
     }
 
     /// <summary>
-    /// Saves the cooked sheet: rows used up (automatically or ticked as "empty" in
+    /// Takes out what was cooked: rows used up (automatically or ticked as "empty" in
     /// <paramref name="emptyKeys"/>) go, the other used rows keep what is left (unclear amounts
     /// stay as they were) and count as opened from
     /// <paramref name="today"/> on (the pack is open now), unless they were opened earlier.
@@ -134,6 +148,112 @@ public static partial class Pantry
             .Select(p => byKey.TryGetValue(p.Key, out var use) && (use.Taken.Count > 0 || p.Opened is null)
                 ? p with { Amounts = use.Taken.Count > 0 ? use.Left : p.Amounts, Opened = p.Opened ?? today }
                 : p)];
+    }
+
+    /// <summary>What <see cref="TakeOut(IReadOnlyList{PantryItem}, IReadOnlyList{PantryUse}, IReadOnlyCollection{string}, DateOnly)"/> does to each used row, to show it and to put it back.</summary>
+    public static IReadOnlyList<PantryTake> Takes(IReadOnlyList<PantryItem> pantry, IReadOnlyList<PantryUse> uses, IReadOnlyCollection<string> emptyKeys)
+    {
+        ArgumentNullException.ThrowIfNull(pantry);
+        ArgumentNullException.ThrowIfNull(uses);
+        ArgumentNullException.ThrowIfNull(emptyKeys);
+        var rows = pantry.ToDictionary(p => p.Key);
+        return [.. uses.Select(u => u.UsedUp || emptyKeys.Contains(u.Key)
+            ? new PantryTake(rows[u.Key], rows[u.Key].Amounts, Gone: true, Unclear: false)
+            : new PantryTake(rows[u.Key], u.Taken, Gone: false, u.Unclear))];
+    }
+
+    /// <summary>
+    /// Puts back what cooking took out ("Undo"). It adds to what is there now, so what somebody
+    /// bought or changed since stays. A row that went comes back; one that cooking left and somebody
+    /// removed since stays away, unless a later dish used up the rest: then it comes back with what this one
+    /// took, opened on the day the later dish found. The pack counts as closed again when cooking had
+    /// opened it and no later dish used it; a day somebody set stays.
+    /// </summary>
+    /// <param name="since">What dishes finished after this one changed, in that order.</param>
+    public static IReadOnlyList<PantryItem> PutBack(
+        IReadOnlyList<PantryItem> pantry, IReadOnlyList<PantryTake> takes, DateOnly cookedOn, IReadOnlyList<PantryTake>? since = null)
+    {
+        ArgumentNullException.ThrowIfNull(pantry);
+        ArgumentNullException.ThrowIfNull(takes);
+        var byKey = takes.ToDictionary(t => t.Before.Key);
+        var later = (since ?? []).ToLookup(t => t.Before.Key);
+        var there = pantry.Select(p => p.Key).ToHashSet(StringComparer.Ordinal);
+        return [.. pantry.Select(p => byKey.TryGetValue(p.Key, out var take)
+                ? p with
+                {
+                    Amounts = Sum(p.Amounts, take.Taken),
+                    Opened = take switch
+                    {
+                        { Before.Opened: null } when p.Opened == cookedOn && !later.Contains(p.Key) => null,
+                        { Gone: true } => p.Opened ?? take.Before.Opened,
+                        _ => p.Opened,
+                    },
+                }
+                : p),
+            .. takes.Where(t => t.Gone && !there.Contains(t.Before.Key)).Select(t => t.Before),
+            .. takes.Where(t => !t.Gone && t.Taken.Count > 0 && !there.Contains(t.Before.Key) && later[t.Before.Key].Any(l => l.Gone))
+                .Select(t => t.Before with { Amounts = t.Taken, Opened = later[t.Before.Key].First(l => l.Gone).Before.Opened ?? t.Before.Opened ?? cookedOn })];
+    }
+
+    /// <summary>
+    /// What a cooking that was put back took this time, read from the rows as they were and as they are:
+    /// another dish may have used the same food meanwhile, so it can take the last of it now. A row that
+    /// did not change stays only when nobody knew how much was used and the pack was open already: undoing
+    /// that changes nothing, but it can still be said to be empty.
+    /// </summary>
+    public static IReadOnlyList<PantryTake> TakesAgain(IReadOnlyList<PantryItem> before, IReadOnlyList<PantryItem> after, IReadOnlyList<PantryTake> takes)
+    {
+        ArgumentNullException.ThrowIfNull(before);
+        ArgumentNullException.ThrowIfNull(after);
+        ArgumentNullException.ThrowIfNull(takes);
+        List<PantryTake> again = [];
+        foreach (var take in takes)
+        {
+            var row = before.FirstOrDefault(p => p.Key == take.Before.Key);
+            var left = after.FirstOrDefault(p => p.Key == take.Before.Key);
+            if (row is not null && left is null)
+            {
+                again.Add(new PantryTake(row, row.Amounts, Gone: true, Unclear: false));
+            }
+            else if (row is not null && Differs([row], [left!]))
+            {
+                again.Add(new PantryTake(row, [.. row.Amounts.Select(a => a with { Amount = Math.Round(a.Amount - In(left, a.Unit), 6) }).Where(a => a.Amount > Rounding)], Gone: false, take.Unclear));
+            }
+            else if (take is { Gone: false, Unclear: true, Taken.Count: 0, Before.Opened: not null })
+            {
+                again.Add(take);
+            }
+        }
+
+        return again;
+    }
+
+    /// <summary>Whether two states of the pantry differ in a row, an amount or an opened pack.</summary>
+    public static bool Differs(IReadOnlyList<PantryItem> before, IReadOnlyList<PantryItem> after)
+    {
+        ArgumentNullException.ThrowIfNull(before);
+        ArgumentNullException.ThrowIfNull(after);
+        return before.Count != after.Count
+            || before.Zip(after).Any(p => p.First.Key != p.Second.Key || p.First.Opened != p.Second.Opened || !p.First.Amounts.SequenceEqual(p.Second.Amounts));
+    }
+
+    /// <summary>
+    /// Rows cooking left because nobody knew how much was used, and that somebody says are empty
+    /// afterwards. Each take then covers the whole row, so putting it back brings all of it.
+    /// </summary>
+    public static IReadOnlyList<PantryTake> Emptied(IReadOnlyList<PantryItem> pantry, IReadOnlyList<PantryTake> takes, IReadOnlyCollection<string> emptyKeys)
+    {
+        ArgumentNullException.ThrowIfNull(pantry);
+        ArgumentNullException.ThrowIfNull(takes);
+        ArgumentNullException.ThrowIfNull(emptyKeys);
+        return [.. takes.Select(t => t is { Unclear: true, Gone: false } && emptyKeys.Contains(t.Before.Key) && pantry.FirstOrDefault(p => p.Key == t.Before.Key) is { } row
+            ? All(t, Sum(row.Amounts, t.Taken))
+            : t)];
+
+        static PantryTake All(PantryTake take, IReadOnlyList<PantryAmount> amounts)
+        {
+            return new(take.Before with { Amounts = amounts }, amounts, Gone: true, Unclear: false);
+        }
     }
 
     private static PantryUse TakeOut(PantryItem item, IReadOnlyList<ShoppingEntry> used)
@@ -183,7 +303,10 @@ public static partial class Pantry
             ? x.Size / y.Size
             : null;
 
-    private static string Unit(string? unit) => (unit ?? "").Trim().TrimEnd('.').ToUpperInvariant();
+    /// <summary>"3 Stück" and a plain "3" are the same count.</summary>
+    private static string Unit(string? unit) => (unit ?? "").Trim().TrimEnd('.').ToUpperInvariant() is var name && Pieces.Contains(name) ? "" : name;
+
+    private static readonly string[] Pieces = ["STÜCK", "STUECK", "STK", "ST"];
 
     private static readonly Dictionary<string, (char Dimension, double Size)> Base = new()
     {

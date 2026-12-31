@@ -89,6 +89,20 @@ public static class MealPlanEndpoints
     /// <summary>ISO form of a day for URLs and form values ("2026-12-08").</summary>
     public static string Iso(DateOnly day) => PlanDays.Iso(day);
 
+    /// <summary>Remembers for an hour what the next recipe is picked for, and leads to the recipe list.</summary>
+    internal static IResult PickOnTheList(HttpContext ctx, string cookie, string value)
+    {
+        ctx.Response.Cookies.Append(cookie, value, new CookieOptions
+        {
+            HttpOnly = true,
+            IsEssential = true,
+            SameSite = SameSiteMode.Lax,
+            Secure = ctx.Request.IsHttps,
+            MaxAge = TimeSpan.FromHours(1),
+        });
+        return Results.LocalRedirect(RecipeListView.Page);
+    }
+
     /// <summary>Maps the week-plan routes.</summary>
     public static IEndpointRouteBuilder MapMealPlanEndpoints(this IEndpointRouteBuilder app)
     {
@@ -106,15 +120,7 @@ public static class MealPlanEndpoints
                 return Results.LocalRedirect(WeekUrl(audiences.Today()));
             }
 
-            ctx.Response.Cookies.Append(PickCookie, $"{Iso(date)}|{slot}", new CookieOptions
-            {
-                HttpOnly = true,
-                IsEssential = true,
-                SameSite = SameSiteMode.Lax,
-                Secure = ctx.Request.IsHttps,
-                MaxAge = TimeSpan.FromHours(1),
-            });
-            return Results.LocalRedirect("/");
+            return PickOnTheList(ctx, PickCookie, $"{Iso(date)}|{slot}");
         });
 
         _ = app.MapPost("/week/plan", (
@@ -198,7 +204,8 @@ public static class MealPlanEndpoints
         // "Fill the week": a green dinner for every open evening, for the party under "Today for".
         _ = app.MapPost("/week/fill", (
             IFormCollection form, HttpContext ctx, IRecipeQuery recipes, AudienceResolver audiences,
-            MealPlanStore plan, Guests.GuestHost host, RecipeExtrasStore extras, PlanSettingsStore settings, Shopping.ShoppingPriceStore prices) =>
+            MealPlanStore plan, Guests.GuestHost host, RecipeExtrasStore extras, PlanSettingsStore settings, Shopping.ShoppingPriceStore prices,
+            HouseholdTaste taste) =>
         {
             var today = audiences.Today();
             var weekStart = MealPlan.WeekStart(ParseDay(form[WeekParam]) ?? today);
@@ -219,7 +226,9 @@ public static class MealPlanEndpoints
                 ? PlanCost.FillBudget(amount, PlanCost.Week(meals, weekStart, today, recipes, language, audiences, extras, paid),
                     recipes, language, audience, extras, paid)
                 : null;
-            var result = WeekFill.Fill(evaluated, all, meals, weekStart, today, planned, mode, budget);
+            // The budget is set by hand and the dice are chance: there taste only keeps disliked dishes for last.
+            var wishes = new WeekFillTaste(taste.For(audience), all, weekStart, favourites: budget is null && !dice);
+            var result = WeekFill.Fill(evaluated, all, meals, weekStart, today, planned, mode, budget, wishes);
             var filled = (dice ? result.Picks.Take(1) : result.Picks).Count(s => host.Plan(s.Day, MealSlot.Dinner, s.Recipe.Id, s.Recipe.Title, audience.Key, today));
             var modeQuery = liked ? $"&{ModeParam}={WeekFillMode.LikedValue}" : string.Empty;
             var budgetQuery = result.StoppedAtBudget && !(dice && filled > 0) ? $"&{BudgetReachedParam}=1" : string.Empty;

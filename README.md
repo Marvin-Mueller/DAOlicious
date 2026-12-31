@@ -51,7 +51,8 @@ and that is often lacking in histamine intolerance, where the project started.
   sorbitol, low FODMAP (all six groups, one by one if you like), salicylates, nickel, the 14 EU allergens plus single tree nuts, pine nuts, buckwheat, and wheat and rye apart from gluten, pork, red meat (alpha-gal), pollen allergy cross-reactions (birch, grass, mugwort, ragweed), latex cross-reactions (banana, avocado, kiwi, chestnut) and alcohol,
   nightshades and legumes (all, or pea, lentil, chickpea and bean one by one), diets (pescatarian, vegetarian, vegan), dislikes, "small
   amounts are fine" and "I do tolerate it" exceptions from your own experience (also up to an amount per
-  serving, suggested from the diary).
+  serving, suggested from the diary). Set it up with one sentence ("coeliac, no nuts, vegetarian")
+  or a photo of an allergy card, and confirm each setting it proposes.
 - **The adapted recipe.** Switch between *Original* and *Adapted*: the substitutes go
   into the ingredient lines with scaled amounts and are named in the steps.
 - **Homemade counts.** Say that your own stock, pesto or dough stands in for the bought one,
@@ -61,6 +62,8 @@ and that is often lacking in histamine intolerance, where the project started.
 - **Our version.** Edit a recipe from the web the way you really cook it and keep it as
   *Our version*: rated like any recipe, followed by the list, cooking mode, plan and shopping list,
   with the original one tap away.
+- **Today.** The app opens with today's dish and starts cooking in one tap; the diary, the allergy
+  card and one idea for the day are right below.
 - **Cooking for.** Pick who is eating today, add a guest in one tap, and every list,
   amount and substitute follows the strictest verdict at the table. Children get an age
   group and count as part of a portion, so amounts fit a family. Guests can also fill
@@ -85,9 +88,12 @@ and that is often lacking in histamine intolerance, where the project started.
 - **New finds.** At night the app can look for recipes on portals that do not forbid automated
   reading, and shows up to three that suit everyone (off by default, `Daolicious:Ingest:DiscoverRecipes`).
   A portal whose terms leave only private use open or that has none (Migusto, Swissmilk) is read only when the installation names it
-  (`Daolicious:Ingest:HouseholdOnlyPortals`) and a single household uses the app.
+  (`Daolicious:Ingest:PrivatePortals`), meant for an app that only people you know use.
 - **From the web.** With the same option on, searching a dish by its name also shows up to five recipes
   from Fooby; a tap imports and rates one. The names are stored at night, so typing asks nobody.
+- **Bring back a missed dish.** Name a dish nobody can have as it is, and the app drafts a version that suits
+  (with a Claude key); say what was still missing after cooking, and the next version gets closer.
+- **Where a recipe comes from.** Keep the name, photo and, if you like, the recorded voice of the person behind it.
 - **Your collection.** Search while typing, filters, categories, favourites, notes,
   your own photos and videos, your own recipes, editing with re-rating. Photo shelves on
   top (fits today, quick, in season, cooked lately) and categories as photo tiles. "I still have"
@@ -106,6 +112,8 @@ and that is often lacking in histamine intolerance, where the project started.
   ("thaw the salmon in the fridge tonight", "buy the fish for Thursday on the day") on
   the installed app. Can't decide? Vote on tonight's dish from
   three suggestions that suit everyone; invited guests vote through their link.
+- **Your cookbook.** Print the favourites as a book with cover and contents, for yourselves or, without
+  anything about your health, as a gift.
 - **World journey.** The week plan suggests a dish from another country each week, and a
   world map fills in with what you have cooked.
 - **Shopping list** that lists the substitute instead of the original, sorted by store
@@ -115,7 +123,7 @@ and that is often lacking in histamine intolerance, where the project started.
   favourite markets (also your own shops that no chain search finds; several on one trip, each with its own section in its walking order, a suggested market per item from your own prices and products, the stops ordered by opening hours with one maps link through all of them, and what each market will cost), opening hours, the prices you paid (also read from a receipt's text, PDF or photo) and your usual product per item.
 - **At home**: after shopping, put the ticked-off items away with one tap; the Shopping
   tab then knows what is in the cupboard, how much is left and since when a pack is open.
-  After cooking, "What is used up?" takes out what the recipe used. A product scanned in the shop goes in straight from its answer, with its package size, and
+  What you cook leaves the cupboard by itself at the end of the cooking mode, with one tap to undo. A product scanned in the shop goes in straight from its answer, with its package size, and
   "Cook with what's at home" lists the recipes the pantry covers, with what is still missing.
   Basics you always keep (oil, rice, lactose-free milk) go back on the list when they run out.
 - **Check a product in the shop.** Scan the barcode (or type the number) and see whether
@@ -184,10 +192,10 @@ lactose and tree nuts and doesn't like courgette.
 <tr>
 <td width="33%" valign="top">
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/screens/recipes-dark.png">
-  <img src="docs/assets/screens/recipes-light.png" alt="Recipe list with the Cooking for chips, today's dish and traffic lights">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/screens/today-dark.png">
+  <img src="docs/assets/screens/today-light.png" alt="Start page Today: tonight's dish with a Cook button, how you are, diary and eating out">
 </picture>
-<br><b>Cooking for</b>: everyone at the table, today's dish and what suits them.
+<br><b>Today</b>: tonight's dish, one tap from cooking, how you are, and an idea that suits everyone.
 </td>
 <td width="33%" valign="top">
 <picture>
