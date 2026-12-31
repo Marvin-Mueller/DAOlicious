@@ -84,11 +84,12 @@ public sealed partial class KnowledgeBase
     /// <summary>
     /// "Schweinelende (Teilsames)", "Hüftsteak (Heidschnucke)": there are more products and breeds than any list holds, so a
     /// cut whose name does not settle what it is stays open for every word that is not known to be harmless. "mit", "in" and
-    /// "für" excuse a food the lists know ("mit Kräutern"), but no unknown word ("mit Teilsames", "in Asche").
+    /// "für" excuse a food the lists know ("mit Kräutern"), but no unknown word ("mit Teilsames", "in Asche"), also not
+    /// further back in their list ("(mit Kräutern, sous vide gegart)").
     /// </summary>
     private bool IsLeftUnclear(string meat, string line) =>
         SighiProfileRepository.NeedsAClearLine(OrganicApart(meat))
-        && WordsAround(line, meat).Any(w => w.PartAt > 0 && !w.InListOfAdditions && (IsSteeped(w) || !IsHarmless(w, meat))
+        && WordsAround(line, meat).Any(w => w.PartAt > 0 && (!w.InListOfAdditions || Named(w.Text) == MeatStates.Named.Nothing) && (IsSteeped(w) || !IsHarmless(w, meat))
             && (IsSteeped(w) || (Named(w.Text) == MeatStates.Named.Nothing ? !(w.InBracket && w.BehindAnotherFood) && !RuledOut().IsMatch(w.InFront) : IsSaidOfTheCut(w))));
 
     /// <summary>

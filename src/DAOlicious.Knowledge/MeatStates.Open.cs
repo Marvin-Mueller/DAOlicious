@@ -44,7 +44,7 @@ internal static partial class MeatStates
             (KeptStem().IsMatch(word.Item.Text) || (word.Index > 0 && KeptInTwoWords().IsMatch($"{part.Item.Words[word.Index - 1].Text} {word.Item.Text}"))
                 || LiesInJellyOrBrine(line, part.Item, word.Item))
             && !read.Any(r => r.Start.Value <= word.Item.At && word.Item.At < r.End.Value)
-            && !Negated().IsMatch(line[part.Item.At..word.Item.At])
+            && !IsNegated(line[part.Item.At..word.Item.At], named)
             && !LeftoversOfThisDish().IsMatch(line[word.Item.At..])
             && !IsWipedDry(line, word.Item.At, word.Item.Text, part.Item.Text)
             && !IsSaidOfAnother(line, parts, part.Index, word.Index)));
@@ -172,8 +172,8 @@ internal static partial class MeatStates
         }
 
         // Else the food in front. What is only added ("mit Kräutern mariniert", "ohne Fett, dry aged") is none, but
-        // may be what lies in the can. No vegetable hangs or is dry aged.
-        var inFront = words.Take(position).ToList();
+        // may be what lies in the can, unless it is left out ("ohne Tomaten aus der Dose"). No vegetable hangs or is dry aged.
+        var inFront = words.Take(position).Where((_, i) => !(isPack && IsLeftOut(words, i))).ToList();
         var owner = isPack || !IsAside(inFront) ? NearestFood(inFront) : null;
         if (owner is null)
         {
@@ -207,6 +207,10 @@ internal static partial class MeatStates
         && !(line[(part.At + part.Text.Length)..].TrimStart() is ['(', ..]
             && part.Words.LastOrDefault(w => FoodJoiner().IsMatch(w.Text)) is { } joiner
             && !joiner.Text.Equals("mit", StringComparison.OrdinalIgnoreCase));
+
+    /// <summary>"ohne Haut und Tomaten": up to the next preposition everything is left out.</summary>
+    private static bool IsLeftOut(IReadOnlyList<Token> words, int at) =>
+        words.Take(at).LastOrDefault(w => Preposition().IsMatch(w.Text)) is { } before && before.Text.Equals("ohne", StringComparison.OrdinalIgnoreCase);
 
     private static Token? NearestFood(IReadOnlyList<Token> words) => words.LastOrDefault(w => w.Names != Named.Nothing);
 

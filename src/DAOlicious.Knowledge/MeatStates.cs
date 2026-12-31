@@ -60,7 +60,7 @@ internal static partial class MeatStates
             else if (!NamesAnotherFood(part) && IsSaidOfTheMeat(part))
             {
                 states.AddRange(State().Matches(part)
-                    .Where(m => !Negated().IsMatch(part[..m.Index]) && !IsWipedDry(line, at + m.Index, m.Value, part))
+                    .Where(m => !IsNegated(part[..m.Index], named) && !IsWipedDry(line, at + m.Index, m.Value, part))
                     .Select(m => (Spelled(m.Value), (at + m.Index)..(at + m.Index + m.Length))));
             }
             else if (NamesAnotherFood(part) || (!Aside().IsMatch(part) && !onlyDescribes(part)))
@@ -77,6 +77,16 @@ internal static partial class MeatStates
             return Amount().IsMatch(part) && Word().Matches(part).Any(w => named(w.Value) != Named.Nothing);
         }
     }
+
+    /// <summary>
+    /// "nicht geräuchert", "ohne lange Reifung". A noun behind "ohne" ends what is negated: "ohne Knochen aus der Dose" and
+    /// "ohne Salz mariniert" leave out only the bone and the salt.
+    /// </summary>
+    private static bool IsNegated(string inFront, Func<string, Named> named) =>
+        Negated().Match(inFront) is { Success: true } negated
+        && !(negated.Groups["thing"] is { Success: true } thing
+            && (WholePartOfTheAnimal().IsMatch(thing.Value)
+                || (negated.Value.StartsWith("ohne", StringComparison.OrdinalIgnoreCase) && (char.IsUpper(thing.Value[0]) || named(thing.Value) != Named.Nothing))));
 
     /// <summary>"gewaschen, getrocknet", "mit Küchenpapier getrocknet": dry on the outside only.</summary>
     private static bool IsWipedDry(string line, int at, string state, string part) =>
@@ -122,7 +132,7 @@ internal static partial class MeatStates
     private static partial Regex State();
 
     /// <summary>"nicht gereift", "nicht geräuchert oder gepökelt", "keine Dose", "nicht aus der Dose".</summary>
-    [GeneratedRegex(@"(?<!\p{L})(?:nicht|nie|kein\p{L}*|ohne|weder|statt)\s+(?:\p{L}+\s+)?(?:(?:\p{L}*ge\p{L}+t|mariniert|abgehangen|eingelegt|aus|der|dem|einer|oder|und|noch|/)\s+)*$",
+    [GeneratedRegex(@"(?<!\p{L})(?:nicht|nie|kein\p{L}*|ohne|weder|statt)\s+(?:(?<thing>\p{L}+)\s+)?(?:(?:\p{L}*ge\p{L}+t|mariniert|abgehangen|eingelegt|aus|der|dem|einer|oder|und|noch|/)\s+)*$",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex Negated();
 
@@ -144,6 +154,9 @@ internal static partial class MeatStates
     private static partial Regex OnlyPossible();
 
     /// <summary>What a cut comes with; it is no second food.</summary>
+    [GeneratedRegex($"^(?:{PartsOfTheAnimal})$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex WholePartOfTheAnimal();
+
     private const string PartsOfTheAnimal = "knochen|haut|fett(?:rand|deckel|schicht)?|schwarte|bein|kruste|sehnen?";
 
     [GeneratedRegex($@"(?:(?<!\p{{L}})(?:und|oder|sowie|plus|mit(?!\s+(?:{PartsOfTheAnimal})(?!\p{{L}})))\s|[+/&])\s*(?<food>.+)$",

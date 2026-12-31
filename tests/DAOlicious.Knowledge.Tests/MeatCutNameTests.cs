@@ -663,6 +663,46 @@ public sealed class MeatCutNameTests
     public void FoodOfItsOwnOrHarmlessWords_LeaveNothingOpen(string canonical, string raw) =>
         Assert.Equal(KnowledgeGap.None, Kb.GapOf(canonical, raw));
 
+    /// <summary>What is left out cannot be what lies in the can or was marinated.</summary>
+    [Theory]
+    [InlineData("ohne Knochen")]
+    [InlineData("ohne Haut")]
+    [InlineData("ohne Fett")]
+    [InlineData("ohne Schwarte")]
+    [InlineData("ohne Butter")]
+    [InlineData("ohne Gewürze")]
+    [InlineData("ohne Haut und Butter")]
+    [InlineData("kein Fett")]
+    public void StateBehindWhatIsLeftOut_IsSaidOfTheCut(string leftOut)
+    {
+        foreach (var (canonical, cut) in new[] { ("hüftsteak", "Hüftsteak"), ("schweinelende", "Schweinelende"), ("rindersteak", "Rindersteak") })
+        {
+            foreach (var state in new[] { "aus der Dose", "aus der Konserve", "Konserve", "Dosenware", "und Konserve", "mariniert" })
+            {
+                var line = $"{cut}, {leftOut} {state}";
+                Assert.True(Kb.GapOf(canonical, line) == KnowledgeGap.Histamine || Kb.LookupProfile(canonical, line)?.Histamine.Class == ToleranceClass.Avoid, line);
+            }
+        }
+    }
+
+    [Theory]
+    [InlineData("rindersteak", "Rindersteak, nicht aus der Dose")]
+    [InlineData("rindersteak", "Rindersteak, kein Fleisch aus der Dose")]
+    [InlineData("rindersteak", "Rindersteak, ohne lange Reifung")]
+    [InlineData("rindersteak", "Rindersteak, ohne Marinade")]
+    [InlineData("hüftsteak", "Hüftsteak, nicht mariniert")]
+    [InlineData("hüftsteak", "Hüftsteak (mit Butter, Salz)")]
+    [InlineData("hüftsteak", "Hüftsteak, ohne Knochen")]
+    public void NegatedState_LeavesNothingOpen(string canonical, string raw) =>
+        Assert.Equal(KnowledgeGap.None, Kb.GapOf(canonical, raw));
+
+    [Theory]
+    [InlineData("Hüftsteak (mit Butter, sous vide gegart)")]
+    [InlineData("Hüftsteak (in Butter, im eigenen Saft)")]
+    [InlineData("Hüftsteak (in Butter, Wollwurzler)")]
+    public void UnknownWordInAListOfAdditions_LeavesTheCutOpen(string raw) =>
+        Assert.Equal(KnowledgeGap.Histamine, Kb.GapOf("hüftsteak", raw));
+
     /// <summary>The offline ingest has no time limit of its own, so an odd line must not hang it.</summary>
     [Theory]
     [InlineData("feiner ")]

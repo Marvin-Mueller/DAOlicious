@@ -15,6 +15,8 @@ public sealed class LostFoodTests
           { "name": "Butter", "canonical_name": "butter", "category": "Dairy", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": false },
           { "name": "Tomate", "canonical_name": "tomate", "category": "VegetablesMushrooms", "class": "Avoid", "mechanisms": [], "freshness_dependent": false },
           { "name": "Tomatensauce", "canonical_name": "tomatensauce", "category": "VegetablesMushrooms", "class": "Avoid", "mechanisms": [], "freshness_dependent": false },
+          { "name": "Parmesan", "canonical_name": "parmesan", "category": "Dairy", "class": "Avoid", "mechanisms": [], "freshness_dependent": false },
+          { "name": "Miso", "canonical_name": "miso", "category": "Spices", "class": "Avoid", "mechanisms": [], "freshness_dependent": false },
           { "name": "Fischsauce", "canonical_name": "fischsauce", "category": "Fish", "class": "Avoid", "mechanisms": [], "freshness_dependent": false },
           { "name": "Thunfisch", "canonical_name": "thunfisch", "category": "Fish", "class": "Avoid", "mechanisms": [], "freshness_dependent": false }
         ]
@@ -84,6 +86,24 @@ public sealed class LostFoodTests
     [InlineData("Hüftsteak, vom Rücken oder Hals vom Lamm")]
     public void AnimalBehindTwoShopsOrParts_LeavesTheCutOpen(string raw) =>
         Assert.Equal(KnowledgeGap.Histamine, Kb.GapOf("hüftsteak", raw));
+
+    /// <summary>The cut is a food of its own, and must not hide a stricter one that shares its name.</summary>
+    [Theory]
+    [InlineData(" parmesan")]
+    [InlineData("-parmesan")]
+    [InlineData(" – parmesan")]
+    [InlineData(" auf parmesan")]
+    [InlineData(" an miso")]
+    [InlineData(" zu miso")]
+    [InlineData("-miso")]
+    public void StricterFoodInTheNameOfACut_IsRated(string rest)
+    {
+        foreach (var cut in new[] { "schweinelende", "schweinekotelett", "lammrücken", "rinderschulter", "kalbskotelett" })
+        {
+            var name = cut + rest;
+            Assert.True(Kb.LookupProfile(name, name)?.Histamine.Class == ToleranceClass.Avoid, name);
+        }
+    }
 
     private static string InSmallLetters(string text) => string.Create(text.Length, text, (to, from) => from.AsSpan().ToLowerInvariant(to));
 }
