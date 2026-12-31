@@ -49,6 +49,8 @@ _WHOLE_WORD = "="
 _WEAKEST = "~"
 _VOCABULARY = Path(__file__).with_name("departments.json")
 PLURAL_ENDINGS = ("", "n", "en", "e", "s", "es", "er", "nen")
+#: Every form of the article: without its ending "einen" would be an "Ei".
+A_OR_ONE = frozenset({"ein", "eine", "einen", "einem", "einer", "eines"})
 #: Separates two foods of a name ("Graved Lachs - Senfsauce"); a hyphen inside a word does not.
 _BETWEEN_FOODS = re.compile(r"[,;:/()+&]|\s[-\u2013\u2014]|[-\u2013\u2014]\s")
 #: What a food is bought for ("Butter für Plätzchen"): only the food in front says where it stands.

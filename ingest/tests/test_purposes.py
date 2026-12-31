@@ -516,3 +516,39 @@ def test_foods_known_by_their_whole_name_keep_a_state_out_of_it() -> None:
 
     assert "wild" in foods
     assert [food for food in foods if not _BY_WHOLE_NAME_RE.search(food)] == []
+
+
+@pytest.mark.parametrize(
+    "part", ["Teil", "grössten Teil", "grossen Teil", "kleinen Teil", "Grossteil"]
+)
+def test_a_part_is_no_purpose(part: str) -> None:
+    name = parse_ingredient(f"Müsli, zum {part} ohne Zucker plus Haselnüsse").name
+
+    assert "mit haseln" in name
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        "Müsli, zum grössten Teil ohne raffinierten Zucker plus Haselnüsse",
+        "Reis, zum grossen Teil ohne Zucker und Salz plus Haselnüsse",
+        "Nudeln, zum grössten Teil ohne Zucker und Salz plus 20 g Haselnüsse",
+        "Reis, zum größten Teil ohne viel Zucker plus etwas Haselnüsse",
+    ],
+)
+def test_a_part_is_no_purpose_with_several_words_left_out(line: str) -> None:
+    assert "haseln" in parse_ingredient(line).name
+
+
+def test_a_free_from_food_behind_what_a_part_leaves_out_stays_in_the_name() -> None:
+    name = parse_ingredient("Nudeln, zum Grossteil ohne Ei glutenfreies Rührei plus Pfeffer").name
+
+    assert "rührei" in name
+
+
+@pytest.mark.parametrize("part", ["grössten Teil", "grossen Teil", "kleinen Teil", "Grossteil"])
+def test_both_foods_behind_a_part_stay_in_the_name(part: str) -> None:
+    name = parse_ingredient(f"Reis, zum {part} Salami und Butter").name
+
+    assert "salami" in name
+    assert "butter" in name

@@ -2406,8 +2406,24 @@ Reis oder 1 Dose Loup de Mer statt Butter  => Fish, Nickel ; -
 250 g Nudeln alternativ aus glutenfreiem Mehl => Gluten, Fructans, Wheat ; Egg
 200 g Rotwein/Butter ersatzweise rote/gelbe Paprika => Alcohol, Milk, Nightshades, Salicylates, Sulphites ; - ; H=Avoid
 200 g Rotwein/Butter/Lachs ersatzweise Sellerie => Alcohol, BirchPollenFoods, Celery, Fish, Milk, MugwortPollenFoods, Salicylates, Sulphites ; - ; H=Avoid
+Öl, zum Beispiel Erdnussöl => GrassPollenFoods, Peanut ; -
+Öl (zum Beispiel Erdnussöl) => GrassPollenFoods, Peanut ; -
+Milch, zum Beispiel Sojamilch => BirchPollenFoods, Milk, Nickel, Soy ; Gos
+Öl, zur Not Butter => Milk ; -
+Reis, zur Not Couscous => Fructans, Gluten, Wheat ; -
+Mehl, zum Teil Roggenmehl => Fructans, Gluten, Rye, Wheat ; -
+Reis, zum Servieren Butter => Milk ; -
+Reis, zum Garnieren gehackte Erdnüsse => GrassPollenFoods, Nickel, Peanut ; -
+Parmesan statt Reis => AnimalRennet, Milk ; -
 1 Dose wahlweise Tomaten oder Mais     => GrassPollenFoods, LtpFoods, Nickel, Nightshades ; -
 1 Büchse Forelle                       => Fish, Nickel ; -
 Forelle (Büchse)                       => Fish, Nickel ; -
 2 Büchsen Kokosmilch                   => Nickel ; -
 Büchsen-Forelle                        => Fish, Nickel ; -
+Öl zum Braten und für 4 Pers. geeignet => - ; -
+Öl zum Braten und für 4 Pers. und Butter => Milk ; -
+Nudeln, z. B. ohne Salz inkl. Butter => Fructans, Gluten, Milk, Wheat ; Egg
+Nudeln, zur Not ohne Salz dazu Butter => Fructans, Gluten, Milk, Wheat ; Egg
+Butter, zur Hälfte für den Fisch => Milk ; -
+Butter, zum Teil geschmolzen, vegan => - ; Soy, Gluten, Wheat, TreeNuts, AllNutKinds, BirchPollenFoods
+Dill zum geräucherten Saibling => MugwortPollenFoods ; Salicylates

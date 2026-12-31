@@ -29,6 +29,8 @@ const areas = /.*\.areas\.spec\.ts/;
 // And what is left of a cooked dish: it writes the dish into today's plan, in the evening as the dinner the vote needs free.
 // And the history, whose undo leaves out what another spec changed meanwhile.
 const alone = /(in-store|shopping-last-tick|live-pages|instant-pages|instant-prefetch|instant-budget|count-roll|list-motion|cook-together|scan-any|scan-keep|add-recipe|add-recipe-sure|host-scan|person-photo|pantry-cooked|shopping-abroad|history)\.fresh\.spec\.ts/;
+// A new spec of this kind says so in its name (*.alone.fresh.spec.ts), then nobody has to touch the list above.
+const aloneByName = /.*\.alone\.fresh\.spec\.ts/;
 // Specs that plan and remove dishes in the shared week plan of the demo household. In parallel
 // workers they removed or counted each other's dishes (flaky in CI), so they run one after
 // the other in their own phone project; the other specs keep running in parallel beside them.
@@ -59,7 +61,7 @@ export default defineConfig({
     { name: 'desktop', testIgnore: [fresh, firstRun, areas, phonePlanOnly], use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 }, channel, launchOptions } },
     { name: 'handy-first-run', testMatch: firstRun, use: { ...devices['Pixel 7'], baseURL: freshURL, channel, launchOptions } },
     { name: 'handy-areas', testMatch: areas, dependencies: ['handy-first-run'], use: { ...devices['Pixel 7'], baseURL: freshURL, channel, launchOptions } },
-    { name: 'handy-alone', testMatch: alone, workers: 1, dependencies: ['handy-areas'], use: { ...devices['Pixel 7'], baseURL: freshURL, channel, launchOptions } },
-    { name: 'handy-fresh', testMatch: fresh, testIgnore: alone, dependencies: ['handy-alone'], use: { ...devices['Pixel 7'], baseURL: freshURL, channel, launchOptions } },
+    { name: 'handy-alone', testMatch: [alone, aloneByName], workers: 1, dependencies: ['handy-areas'], use: { ...devices['Pixel 7'], baseURL: freshURL, channel, launchOptions } },
+    { name: 'handy-fresh', testMatch: fresh, testIgnore: [alone, aloneByName], dependencies: ['handy-alone'], use: { ...devices['Pixel 7'], baseURL: freshURL, channel, launchOptions } },
   ],
 });
