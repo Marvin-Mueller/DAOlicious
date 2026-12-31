@@ -1,0 +1,34 @@
+/* ---------------------------------------------------------------------------
+   The person's portion on an adult's plate (PersonAgeGroup.razor): the dashed ring is an adult's
+   portion, the food fills its share of that area. Tokens only (tokens.css).
+--------------------------------------------------------------------------- */
+.portion-plate {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 8rem;
+    aspect-ratio: 1;
+    margin: 0 auto var(--space-4);
+    border: 1px solid var(--color-line-strong);
+    border-radius: 50%;
+    background: var(--color-surface);
+}
+.portion-plate::after {
+    content: "";
+    position: absolute;
+    inset: 15%;
+    border: 1px dashed var(--color-text-2);
+    border-radius: 50%;
+}
+.portion-plate__food {
+    position: absolute;
+    inset: 15%;
+    border-radius: 50%;
+    background: var(--color-accent-soft);
+    scale: sqrt(var(--share));
+    transition: scale var(--dur-slow) var(--ease-spring);
+}
+.portion-plate__share { position: relative; font: var(--type-title-2); color: var(--color-text); }
+/* A legend takes no part in the field's grid gap, so it keeps its own distance. */
+.portion-plate ~ .field + .field { margin-top: var(--space-4); }
+.portion-plate ~ .field > legend { margin-bottom: var(--space-2); }
