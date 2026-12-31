@@ -17,11 +17,14 @@ COPY . .
 # The scorer starts anew for every import: precompiled (ReadyToRun) it needs 27 MB instead of the
 # 57 MB it takes when it compiles itself at each start (ADR 0003). Without tiered compilation it
 # also stays there for a batch: recompiling its busy methods took 60 MB more after a few recipes.
+# The web app is built the same way: once every page was open it holds about 50 MB less.
 RUN --mount=type=cache,id=nuget,target=/root/.nuget/packages \
     tfm=$(sed -n 's:.*<TargetFramework>[[:space:]]*\([^<[:space:]]*\)[[:space:]]*</TargetFramework>.*:\1:p' Directory.Build.props | head -n 1) \
  && test -n "$tfm" \
  && dotnet publish src/DAOlicious.Web/DAOlicious.Web.csproj -c Release \
         -p:RunAnalyzers=false -p:EnforceCodeStyleInBuild=false \
+        --use-current-runtime --self-contained false -p:PublishReadyToRun=true \
+        -p:TieredCompilation=false \
         -o "/out/src/DAOlicious.Web/bin/Release/$tfm" \
  && dotnet publish src/DAOlicious.Ingest.Cli/DAOlicious.Ingest.Cli.csproj -c Release \
         -p:RunAnalyzers=false -p:EnforceCodeStyleInBuild=false \
