@@ -84,6 +84,7 @@ the slug out of this list for the rest.
   recipes found at night (#1118), cook together (#1119), bring back a missed dish (#1120), add a recipe (#1112).
 - Three big features the maintainer chose on 2026-12-25, each in its own thread: the recipe adapts to the
   kitchen, an evening from one sentence, the app learns everyone's taste.
+- **Web app needs less memory** (`web-app-precompiled`, `static-file-routes`): a manual thread builds both rows.
 
 ## Core track (about 70 % of the feature work)
 
