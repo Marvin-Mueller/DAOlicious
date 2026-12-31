@@ -47,6 +47,15 @@ public sealed partial class ShoppingListStore
         }
     }
 
+    /// <summary>The market of the trip that ended last, and when; null while a trip runs or when no time is known.</summary>
+    public (string MarketId, DateTimeOffset At)? EndedTrip()
+    {
+        lock (_gate)
+        {
+            return _trip.Load(t => t is not null)?.FirstOrDefault() is { MarketId: null or "", LastMarketId: { } last, EndedAt: { } at } ? (last, at) : null;
+        }
+    }
+
     /// <summary>
     /// Takes the market off the trip. The current market is followed by the next stop, the
     /// last one ends the trip (remembered for the next shop, as <see cref="ChooseTrip"/>).

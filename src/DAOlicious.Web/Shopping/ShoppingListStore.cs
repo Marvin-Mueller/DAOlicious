@@ -367,15 +367,6 @@ public sealed partial class ShoppingListStore(string filePath, Lock? gate = null
         }
     }
 
-    /// <summary>The market of the trip that ended last, and when; null while a trip runs or when no time is known.</summary>
-    public (string MarketId, DateTimeOffset At)? EndedTrip()
-    {
-        lock (_gate)
-        {
-            return _trip.Load(t => t is not null)?.FirstOrDefault() is { MarketId: null or "", LastMarketId: { } last, EndedAt: { } at } ? (last, at) : null;
-        }
-    }
-
     /// <summary>
     /// "Hier einkaufen": the market replaces the current stop of this trip, the later stops stay
     /// (48b, docs/features/multi-market-trip.md point 3; "Auch hier" adds a stop instead). The current market
