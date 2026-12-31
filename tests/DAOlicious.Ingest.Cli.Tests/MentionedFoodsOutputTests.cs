@@ -71,8 +71,8 @@ public sealed class MentionedFoodsOutputTests
     {
         var listed = new IngredientInputDto(raw, line, 2, "EL", "supporting");
 
-        Assert.Single(Named(Process([Chicken, listed], Mention(food, name))));
-        Assert.Single(Named(ProcessWithOwn(listed, Mention(food, name))));
+        _ = Assert.Single(Named(Process([Chicken, listed], Mention(food, name))));
+        _ = Assert.Single(Named(ProcessWithOwn(listed, Mention(food, name))));
     }
 
     [Fact]
@@ -82,9 +82,14 @@ public sealed class MentionedFoodsOutputTests
     [Fact]
     public void AFoodInSeveralWordings_IsOneFlag_WithTheWorstOfThem()
     {
-        MentionInputDto Cheese(string raw, string name) => Mention(raw, name) with { Food = "kaese" };
-
-        Assert.Single(Named(Process([Rice], Cheese("Käse", "käse"), Cheese("geriebenen Käse", "geriebenen käse"), Cheese("geriebenem Käse", "geriebenem käse"))));
+        MentionInputDto cheese = Mention("Käse", "käse") with { Food = "kaese" };
+        MentionInputDto[] wordings =
+        [
+            cheese,
+            cheese with { Raw = "geriebenen Käse", CanonicalName = "geriebenen käse" },
+            cheese with { Raw = "geriebenem Käse", CanonicalName = "geriebenem käse" },
+        ];
+        _ = Assert.Single(Named(Process([Rice], wordings)));
 
         var bread = Assert.Single(Named(Process([Rice],
             Mention("glutenfreies Brot", "glutenfreies brot") with { Food = "brot" }, Mention("Brot", "brot") with { Food = "brot" })));

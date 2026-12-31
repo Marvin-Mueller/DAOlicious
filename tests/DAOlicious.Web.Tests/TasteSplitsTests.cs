@@ -42,7 +42,7 @@ public sealed class TasteSplitsTests
         PersonProfile[] table = [Person("Alex"), Person("Lena", "Oliven")];
 
         Assert.Empty(TasteSplits.For(recipe with { Flags = [peanuts] }, table));
-        Assert.Single(TasteSplits.For(recipe with { Flags = [peanuts with { NamedIn = "step" }] }, table));
+        _ = Assert.Single(TasteSplits.For(recipe with { Flags = [peanuts with { NamedIn = "step" }] }, table));
     }
 
     [Fact]
