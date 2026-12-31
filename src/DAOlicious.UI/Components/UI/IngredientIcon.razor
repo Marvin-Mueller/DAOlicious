@@ -3,10 +3,13 @@
    text beside it carries the meaning, so it is hidden from screen readers and never a target. *@
 @if (Id is { Length: > 0 })
 {
-    <svg class="amount-line__icon" aria-hidden="true" focusable="false"><use href="@($"{Assets["img/ingredients.svg"]}#{Id}")" /></svg>
+    <svg class="amount-line__icon" aria-hidden="true" focusable="false"><use href="@($"{Assets[InColour ? "img/foods.svg" : "img/ingredients.svg"]}#{Id}")" /></svg>
 }
 
 @code {
     /// <summary>Icon id of the sprite; null or empty renders nothing.</summary>
     [Parameter] public string? Id { get; set; }
+
+    /// <summary>The same drawing filled in colour (img/foods.svg), where it is the picture and not a quiet mark.</summary>
+    [Parameter] public bool InColour { get; set; }
 }

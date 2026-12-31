@@ -1,0 +1,80 @@
+/* ---------------------------------------------------------------------------
+   Pictures of the cooking mode (StepPicture.razor, docs/features/cooking-mode.md): what the step does stands
+   above its words, on a wide screen beside them. Short screens (a phone on its side) keep the words.
+--------------------------------------------------------------------------- */
+.step-picture {
+    display: block;
+    width: calc(100% + 2 * var(--gutter));
+    height: min(38svh, 24rem);
+    margin: 0 calc(-1 * var(--gutter)) var(--space-6);
+    padding: var(--space-4) var(--gutter);
+    background: var(--color-accent-soft);
+}
+.step-picture__degrees text { font: var(--type-headline); fill: var(--color-on-media); }
+
+/* The bar shows where one is; without JavaScript there is no bar, so the words stay. */
+@media (scripting: enabled) {
+    .cook-step__count {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+    .cook-step--pictured { margin-top: calc(-1 * var(--space-6)); }
+}
+
+@media (max-height: 34rem) {
+    .step-picture { display: none; }
+}
+
+/* Laying out: every ingredient as a tile with its drawing, ticked off by a tap anywhere on it. */
+.list.cook-step__tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(6.5rem, 100%), 1fr)); gap: var(--space-2); }
+.list.cook-step__tiles > li { position: relative; display: grid; border: 0; }
+.cook-step__tiles .shop-row { display: contents; }
+.cook-step__tiles .shop-item {
+    display: flex;
+    width: 100%;
+    height: 100%;
+    padding: var(--space-3);
+    border: 0;
+    border-radius: var(--radius-inner);
+    background: var(--color-accent-soft);
+    text-align: start;
+    font: var(--type-subhead);
+}
+.cook-step__tiles .shop-item__check { position: absolute; top: var(--space-2); left: var(--space-2); }
+.cook-step__tiles .shop-item__body { width: 100%; }
+.cook-step__tiles .amount-line,
+.list.cook-step__tiles:has(.amount-line__icon) .amount-line { grid-template-columns: minmax(0, 1fr); gap: 0; }
+/* The drawing on top; a food without one keeps the same room, so amounts stay on one line. */
+.cook-step__tiles .amount-line { padding-top: var(--space-16); position: relative; }
+.cook-step__tiles .amount-line__icon {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: 3.25rem;
+    height: 3.25rem;
+    margin: 0;
+    transform: translateX(-50%);
+}
+.cook-step__tiles .amount-line__qty { justify-content: flex-start; text-align: start; font-weight: var(--weight-strong); }
+.cook-step__tiles .amount-line__name { grid-column: 1; hyphens: auto; }
+.cook-step__tiles .cook-swap__open { position: absolute; top: 0; right: 0; margin: 0; }
+
+@media (min-width: 64rem) {
+    .cook-step.cook-step--pictured { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(11, auto) 1fr; }
+    .cook-step.cook-step--pictured > :not(.step-picture, .cook-step__nav) { grid-column: 2; grid-row: auto; }
+    .cook-step.cook-step--pictured > .step-picture {
+        grid-column: 1;
+        grid-row: 1 / span 12;
+        width: 100%;
+        height: min(66svh, 40rem);
+        margin: 0;
+        border-radius: var(--radius-card);
+    }
+    .cook-step.cook-step--pictured > .cook-step__uses > .cook-step__sub { margin-top: var(--space-8); }
+    /* The tiles take the room beside them, where nothing else stands on this screen. */
+    .cook-step > .list.cook-step__tiles { grid-column: 1 / -1; grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr)); }
+}
