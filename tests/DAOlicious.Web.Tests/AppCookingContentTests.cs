@@ -209,7 +209,7 @@ public sealed partial class AppCookingContentTests
 
         var without = await RenderAsync(recipe, new()
         {
-            [nameof(CookingContent.LeftOut)] = new[] { "Mandeln" },
+            [nameof(CookingContent.LeftOut)] = new[] { "mandel", "Mandeln" },
             [nameof(CookingContent.LeftOutLines)] = new HashSet<int> { 0 },
         });
         Assert.DoesNotContain("trockenen Pfanne", without, StringComparison.Ordinal);
