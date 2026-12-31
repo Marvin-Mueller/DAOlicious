@@ -1,6 +1,7 @@
 // The parts of a recording, kept on this device (IndexedDB) until they are stored or no longer
 // wanted: for the recorder (js/pages/voice-recorder.js) and for a told recipe (js/pages/tell.js).
 // "of" names household and recipe; each recording has its own id.
+// In the bundle, not a page script: the recipe page has no room for another file (e2e/perf-budget.json).
 (() => {
     let opened = null;
     const database = () => opened ??= new Promise((resolve, reject) => {

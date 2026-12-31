@@ -104,7 +104,6 @@ else
 @if (_told is { } told)
 {
     @* Taken over from the check page (ToldVoice): the device's copy of the recording can go. *@
-    <div hidden data-page-script="@Assets["js/pages/voice-parts.js"]"></div>
     <div hidden data-page-script="@Assets["js/pages/told-voice.js"]" data-told-taken="@told" data-of="@ToldVoice.OfCheck(Households.For(HttpContext).Id)"></div>
 }
 
