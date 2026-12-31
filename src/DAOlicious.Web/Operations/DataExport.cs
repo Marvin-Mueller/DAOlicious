@@ -29,11 +29,12 @@ public static class DataExport
     /// data per person: only the diaries the downloader may see go in, ADR 0025), the reminders
     /// (each belongs to one device and account, a restore keeps them, ADR 0049), the guest
     /// invitations and the links for hosts (short-lived links for one meal, docs/features/guests.md
-    /// and docs/features/host-guide.md).
+    /// and docs/features/host-guide.md), and the history (it names whose meals were added when, and is
+    /// only good for an undo, docs/features/history.md).
     /// </summary>
     public static IReadOnlyList<string> Excluded { get; } =
         [AccountStore.FileName, ShoppingShareStore.FileName, DiaryStore.FileName, Reminders.ReminderStore.FileName,
-            Guests.GuestInviteStore.FileName, EatingOut.HostGuideStore.FileName];
+            Guests.GuestInviteStore.FileName, EatingOut.HostGuideStore.FileName, History.HistoryStore.FileName];
 
     /// <summary>How the diary is written into the ZIP (enums as names); the restore reads it the same way.</summary>
     internal static readonly JsonSerializerOptions DiaryJson = new(JsonSerializerDefaults.Web)

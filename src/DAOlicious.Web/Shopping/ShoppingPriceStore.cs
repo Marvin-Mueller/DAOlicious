@@ -263,6 +263,11 @@ public sealed class ShoppingPriceStore(string filePath, Lock? gate = null, House
     private static bool SameShop(PaidPrice a, PaidPrice b) =>
         a.Item == b.Item && SameMarket(a.Market, b.Market) && (a.Currency is null || b.Currency is null || a.Currency == b.Currency);
 
+    /// <summary>The rows for the history; the currency tells two shops of one name across the border apart, as in <see cref="SameShop"/>.</summary>
+    internal History.IHistoryRows HistoryRows => new History.HistoryRows<PaidPrice>(
+        "prices", _gate, Load, p => p.Item + "\t" + (p.Market ?? "").Trim().ToUpperInvariant() + (p.Currency is null ? "" : "\t" + p.Currency),
+        rows => _file.Save([.. rows.OrderByDescending(p => p.At).ThenBy(p => p.Item, StringComparer.Ordinal)]));
+
     private static DateOnly Day(DateTimeOffset at) => DateOnly.FromDateTime(at.UtcDateTime);
 
     private List<PaidPrice> Load() =>

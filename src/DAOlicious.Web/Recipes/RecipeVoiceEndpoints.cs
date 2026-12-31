@@ -47,7 +47,7 @@ public static class RecipeVoiceEndpoints
         {
             var id = form["recipeId"].ToString();
             return recipes.GetById(id) is null
-                ? Results.LocalRedirect("/")
+                ? Results.LocalRedirect(RecipeListView.Page)
                 : Back(id, Add(id, form, extras, voices, audiences.Today()));
         }).WithMetadata(new RequestSizeLimitAttribute(MaxRequestBytes));
 

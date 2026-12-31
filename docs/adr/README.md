@@ -115,6 +115,7 @@ Briefly, with a reason.
 - [0096 The parser reads the food names of the knowledge base](0096-parser-reads-knowledge-names.md)
 - [0100 The server lays out the book for a printer (WeasyPrint)](0100-the-server-lays-out-the-book.md)
 - [0102 Prices in two currencies: kept as paid, added up in the household's own](0102-prices-in-two-currencies.md)
+- [0101 All tests run once, after the approval](0101-full-tests-after-the-approval.md)
 
 ## Numbers moved out (2026-12-08)
 

@@ -214,6 +214,24 @@ public sealed class CurrencyTests : IDisposable
         public override DateTimeOffset GetUtcNow() => Now;
     }
 
+    [Fact]
+    public void UndoOfAReceipt_LeavesTheShopOfTheSameNameAcrossTheBorder()
+    {
+        using var dir = new TestDataDir("dao-currency-");
+        _ = Directory.CreateDirectory(dir);
+        var store = new ShoppingPriceStore(Path.Combine(dir, "shopping-prices.json"));
+        var at = new DateTimeOffset(2026, 12, 30, 10, 0, 0, TimeSpan.Zero);
+        _ = store.Note([("Butter", "2.00")], "Lidl", at, Currency.Euro);
+        var before = store.HistoryRows.Snapshot();
+        _ = store.Note([("Butter", "3.00")], "Lidl", at.AddHours(1), Currency.Franc);
+
+        var change = Assert.Single(store.HistoryRows.Since(before, at));
+        Assert.Null(change.Before);
+        store.HistoryRows.Store(new Dictionary<string, System.Text.Json.JsonElement?> { [change.Key] = change.Before });
+
+        Assert.Equal((2.00m, Currency.Euro), Assert.Single(store.Stored()) is var left ? (left.Amount, left.Currency) : default);
+    }
+
     private sealed class Clients(HttpMessageHandler handler) : IHttpClientFactory
     {
         public HttpClient CreateClient(string name) => new(handler, disposeHandler: false);

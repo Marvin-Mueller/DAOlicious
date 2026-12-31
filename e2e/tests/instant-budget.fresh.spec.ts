@@ -142,7 +142,7 @@ test('Instant budget: "Ohne Beschwerden" in the diary', async ({ page }) => {
 });
 
 test('Instant budget: tabs and a recipe opened before', async ({ page }) => {
-  const paths = ['/', '/week', '/shopping', '/diary', recipe];
+  const paths = ['/', '/recipes', '/week', '/shopping', '/diary', recipe];
   await start(page, '/');
   const open = (path: string) => page.evaluate(to => new Promise<number>(done => {
     const { Blazor } = window as unknown as { Blazor: {

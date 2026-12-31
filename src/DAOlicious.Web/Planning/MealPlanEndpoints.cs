@@ -1,5 +1,7 @@
 using System.Globalization;
 using DAOlicious.Data;
+using DAOlicious.Web.History;
+using DAOlicious.Web.Household;
 using DAOlicious.Web.Localization;
 using DAOlicious.Web.Profiles;
 using DAOlicious.Web.Pwa;
@@ -87,6 +89,20 @@ public static class MealPlanEndpoints
     /// <summary>ISO form of a day for URLs and form values ("2026-12-08").</summary>
     public static string Iso(DateOnly day) => PlanDays.Iso(day);
 
+    /// <summary>Remembers for an hour what the next recipe is picked for, and leads to the recipe list.</summary>
+    internal static IResult PickOnTheList(HttpContext ctx, string cookie, string value)
+    {
+        ctx.Response.Cookies.Append(cookie, value, new CookieOptions
+        {
+            HttpOnly = true,
+            IsEssential = true,
+            SameSite = SameSiteMode.Lax,
+            Secure = ctx.Request.IsHttps,
+            MaxAge = TimeSpan.FromHours(1),
+        });
+        return Results.LocalRedirect(RecipeListView.Page);
+    }
+
     /// <summary>Maps the week-plan routes.</summary>
     public static IEndpointRouteBuilder MapMealPlanEndpoints(this IEndpointRouteBuilder app)
     {
@@ -104,15 +120,7 @@ public static class MealPlanEndpoints
                 return Results.LocalRedirect(WeekUrl(audiences.Today()));
             }
 
-            ctx.Response.Cookies.Append(PickCookie, $"{Iso(date)}|{slot}", new CookieOptions
-            {
-                HttpOnly = true,
-                IsEssential = true,
-                SameSite = SameSiteMode.Lax,
-                Secure = ctx.Request.IsHttps,
-                MaxAge = TimeSpan.FromHours(1),
-            });
-            return Results.LocalRedirect("/");
+            return PickOnTheList(ctx, PickCookie, $"{Iso(date)}|{slot}");
         });
 
         _ = app.MapPost("/week/plan", (
@@ -229,16 +237,23 @@ public static class MealPlanEndpoints
         // The rest of the shown week (from today) onto the shopping list, each meal for its party.
         _ = app.MapPost("/week/shopping", (
             IFormCollection form, HttpContext ctx, IRecipeQuery recipes, AudienceResolver audiences,
-            MealPlanStore plan, ShoppingListStore list, RecipeExtrasStore extras) =>
+            MealPlanStore plan, ShoppingListStore list, RecipeExtrasStore extras, TimeProvider time) =>
         {
             var today = audiences.Today();
             var weekStart = MealPlan.WeekStart(ParseDay(form[WeekParam]) ?? today);
             var meals = Upcoming(plan.GetAll(), weekStart, today, recipes, LanguagePreference.Resolve(ctx).Content, audiences);
             var byRecipe = MealPlan.ShoppingEntries(meals, StoreText.NewId, id => extras.Get(id).Servings);
-            foreach (var (recipeId, entries) in byRecipe)
-            {
-                list.SetRecipe(recipeId, entries, $"week:{Iso(weekStart)}");
-            }
+            _ = ctx.RequestServices.CurrentHousehold().Record(
+                HistorySource.WeekOnList,
+                time.GetUtcNow(),
+                () =>
+                {
+                    foreach (var (recipeId, entries) in byRecipe)
+                    {
+                        list.SetRecipe(recipeId, entries, $"week:{Iso(weekStart)}");
+                    }
+                },
+                Accounts.SignedIn.Account(ctx)?.Name);
 
             return Results.LocalRedirect($"{WeekUrl(weekStart)}&shopping={byRecipe.Count}");
         });

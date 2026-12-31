@@ -28,7 +28,7 @@ test('Week plan: a weekly budget is set, shown and removed', async ({ page }) =>
     await sheet.getByRole('button', { name: 'Speichern' }).click();
   });
 
-  await expect(line).toContainText(/Budget 120[.,]00( CHF)? pro Woche/);
+  await expect(line).toContainText(/Budget 120[.,]00(\sCHF)? pro Woche/);
   await expect(page.locator('#plan-budget-sheet')).toBeHidden();
 
   // A typo is said plainly and keeps the budget.
@@ -38,7 +38,7 @@ test('Week plan: a weekly budget is set, shown and removed', async ({ page }) =>
     await page.locator('#plan-budget-sheet').getByRole('button', { name: 'Speichern' }).click();
   });
   await expect(page.locator('.notice--error')).toContainText('kein Betrag');
-  await expect(line).toContainText(/Budget 120[.,]00( CHF)? pro Woche/);
+  await expect(line).toContainText(/Budget 120[.,]00(\sCHF)? pro Woche/);
 
   // "Kein Budget" removes it.
   await afterPost(page, async () => {
