@@ -62,9 +62,12 @@ public static partial class StepLeaveOut
             }
         }
 
-        return WithDeterminer(text, start) < start ? start
-            : unknown.Length == 0 || unknown.EndsWith('e') ? known
-            : null;
+        if (WithDeterminer(text, start) < start)
+        {
+            return start;
+        }
+
+        return unknown.Length == 0 || unknown.EndsWith("e", StringComparison.Ordinal) ? known : null;
     }
 
     /// <summary>By its ending; a capital makes it a noun, except at the start of the sentence.</summary>
