@@ -143,13 +143,31 @@ public static class DiarySentence
         return factors;
     }
 
-    /// <summary>"Kein Wein", and the next one of its list: "weder Wein noch Bier", "ohne Stress und Wein".</summary>
+    /// <summary>"Kein Wein", and the next one of its list: "weder Käse noch Wein", "kein Wein oder Bier", "ohne Stress und Wein".</summary>
     private static bool IsDeniedMark(SentenceTokens tokens, DiaryWords words, int index)
     {
-        var isNext = !tokens.BreaksBefore(index)
-            && (tokens.Is(index - 1, words.And) || SentenceFelt.IsJoiner(tokens, words, index - 1))
-            && (tokens.Is(index - 1, words.Still) || !tokens.BreaksBefore(index - 1));
+        var isNext = !tokens.BreaksBefore(index) && SentenceFelt.IsJoiner(tokens, words, index - 1);
         return SentenceFelt.IsDenied(tokens, words, index)
-            || (isNext && Enumerable.Range(0, index - 1).Any(i => words.Factors.Values.Any(f => i + tokens.LengthAt(i, f) == index - 1) && IsDeniedMark(tokens, words, i)));
+            || (isNext && SentenceFelt.IsBehindNeither(tokens, words, index - 1))
+            || ((isNext || IsNextWithAnd(tokens, words, index)) && !tokens.BreaksBefore(index - 1)
+                && Enumerable.Range(0, index - 1).Any(i => words.Factors.Values.Any(f => i + tokens.LengthAt(i, f) == index - 1) && IsDeniedMark(tokens, words, i)));
+    }
+
+    /// <summary>
+    /// "Kein Wein und Bier" and "ohne Stress und Wein" are one list. "Kein Sport und Wein getrunken" is two
+    /// statements, and a mark that gets lost would let the day's meals count.
+    /// </summary>
+    private static bool IsNextWithAnd(SentenceTokens tokens, DiaryWords words, int index)
+    {
+        if (tokens.BreaksBefore(index) || !tokens.Is(index - 1, words.And))
+        {
+            return false;
+        }
+
+        var isSameMark = words.Factors.Values.Any(f => tokens.Is(index, f) && Enumerable.Range(0, index - 1).Any(i => i + tokens.LengthAt(i, f) == index - 1));
+        var negation = Enumerable.Range(0, index).LastOrDefault(i => tokens.Is(i, words.No), -1);
+        var isHad = Enumerable.Range(index, tokens.Count - index).Any(i => tokens.InOneClause(index, i)
+            && (tokens.Is(i, words.Ate) || words.Meals.Values.Any(m => tokens.Is(i, m))));
+        return isSameMark || (tokens.Is(negation, words.Without) && !isHad);
     }
 }

@@ -24,14 +24,16 @@ internal sealed partial class SentenceFelt
                 return false;
             }
 
+            var isSameSort = tokens.Is(start, words.States) == tokens.Is(places[p - 1].Start, words.States);
             if (start > from)
             {
-                return IsJoiner(tokens, words, from)
+                // "Weder Bauchweh, noch müde": behind a comma a new sort is a statement of its own.
+                return IsJoiner(tokens, words, from) && (isSameSort || p > 1 || !tokens.Is(from, words.Still) || !tokens.BreaksBefore(from))
                     && Enumerable.Range(from + 1, start - from - 1).All(i => IsDegree(tokens, words, i) || tokens.Is(i, words.Any));
             }
 
             // "Kein Bauchweh, müde oder schlapp": "kein" fits a complaint by name, not how somebody is.
-            if (!tokens.BreaksBefore(start) || tokens.Is(start, words.States) != tokens.Is(places[p - 1].Start, words.States))
+            if (!tokens.BreaksBefore(start) || !isSameSort)
             {
                 return false;
             }
@@ -50,7 +52,9 @@ internal sealed partial class SentenceFelt
         {
             if (tokens.Is(i, words.Or))
             {
-                return IsBehindNeither(tokens, words, i) ? Reach(isDegree) : Negation.None;
+                // Behind "Bauchweh, " the list itself was asked already (GoesOn).
+                var isDecided = tokens.BreaksBefore(i) && tokens.IsTaken(i - 1);
+                return !isDecided && IsBehindNeither(tokens, words, i) ? Reach(isDegree) : Negation.None;
             }
 
             if (!IsSmall(tokens, words, i) || IsWeak(tokens, words, i))
@@ -68,7 +72,7 @@ internal sealed partial class SentenceFelt
     /// Whether a "noch" belongs to a "weder" before it, also behind a comma. "Weder gegessen noch geschlafen und
     /// noch müde": behind a finished pair it only means "still".
     /// </summary>
-    private static bool IsBehindNeither(SentenceTokens tokens, DiaryWords words, int or)
+    public static bool IsBehindNeither(SentenceTokens tokens, DiaryWords words, int or)
     {
         var first = or;
         while (first > 0 && IsPlainGap(tokens, first))
@@ -78,7 +82,15 @@ internal sealed partial class SentenceFelt
 
         var before = Enumerable.Range(first, or - first).ToList();
         var neither = before.FindLastIndex(i => tokens.Is(i, words.Neither));
-        if (neither < 0 || tokens.Is(or - 1, words.And) || !(tokens.BreaksBefore(or) || tokens.InOneClause(before[neither], or)))
+        if (neither < 0 || tokens.Is(or - 1, words.And))
+        {
+            return false;
+        }
+
+        // "Weder Bauchweh, Kopfweh noch Schwindel", but not "weder gegessen, jetzt noch müde".
+        var isOneList = tokens.BreaksBefore(or) || tokens.InOneClause(before[neither], or)
+            || before.Skip(neither + 1).All(i => tokens.IsTaken(i) || IsDegree(tokens, words, i));
+        if (!isOneList)
         {
             return false;
         }

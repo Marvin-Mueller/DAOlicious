@@ -17,7 +17,7 @@ marks filled in. "Eintragen" stores them as ordinary diary entries; before that 
   round: **every** word must be one a good day may hold: the good word itself, a denied complaint, a whole
   day, what was eaten, or a small word of the list `plain`. Everything else leaves it open, known or
   not: "aber", "noch", "mehr" ("kein Bauchweh mehr" had some), "am Morgen", "um 8", "nach dem Abendessen",
-  "seit zwei Stunden", two days, a painkiller, a question. "Seit gestern alles gut" is about today, and
+  "seit zwei Stunden", two days, a painkiller, a question, an emoji that is not a happy one. "Seit gestern alles gut" is about today, and
   a time may stand beside what was eaten ("Pizza um 12 gegessen, alles gut"). One unknown word passes as
   the name of a dish, but only beside "gegessen". When it is left open, the sheet offers "Ohne
   Beschwerden" unticked with its time, so asking once too often costs one tap; "Eintragen" stays off until
@@ -28,7 +28,8 @@ marks filled in. "Eintragen" stores them as ordinary diary entries; before that 
 - **A negation** ends at a comma ("kein Bauchweh, müde") unless a plain list goes on to an "oder" ("kein
   Bauchweh, Kopfweh oder Schwindel"). Any other word, a full stop, or a change from a name to a state ("kein
   Kopfweh, müde oder schlapp", list `states`) starts a new statement. "Noch" means "still" ("kein Bauchweh, noch
-  müde"); it only denies behind "weder". Marks of a list are denied together ("weder Wein noch Bier").
+  müde"); it only denies behind "weder". Marks of a list are denied together ("weder Wein noch Bier"), but "kein
+  Sport und Wein getrunken" had wine.
   "Kein starkes Bauchweh" denies the strength, not the complaint: it is a mild one. "Nicht wenig" and "kein
   leichtes Bauchweh" are felt, at medium strength; only "kein bisschen" denies it (list `least`). "Nicht weg" is
   still there, and "Bauchweh ist weg" is neither felt nor good. The sheet of a good day keeps the

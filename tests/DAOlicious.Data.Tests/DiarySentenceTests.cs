@@ -173,6 +173,14 @@ public sealed class DiarySentenceTests
     [InlineData("Viel Stress und Kopfweh, Ibuprofen genommen", DayFactors.Stress | DayFactors.Painkillers)]
     [InlineData("Kein Alkohol, trotzdem Kopfweh", DayFactors.None)]
     [InlineData("Weder Wein noch Bier, müde", DayFactors.None)]
+    [InlineData("Weder Käse noch Wein", DayFactors.None)]
+    [InlineData("Weder Kaffee noch Wein, Kopfweh", DayFactors.None)]
+    [InlineData("Kein Wein und Bier getrunken, Kopfweh", DayFactors.None)]
+    [InlineData("Kein Sport und Wein getrunken", DayFactors.Alcohol)]
+    [InlineData("Heute kein Training und Bier getrunken", DayFactors.Alcohol)]
+    [InlineData("Kein Stress und Wein getrunken, Kopfweh", DayFactors.Alcohol)]
+    [InlineData("Kein Stress und Bier zum Abendessen", DayFactors.Alcohol)]
+    [InlineData("Ohne Stress und Wein zum Abendessen", DayFactors.Alcohol)]
     [InlineData("Ohne Stress und Wein und kein Kopfweh", DayFactors.None)]
     [InlineData("Kein Stress oder Alkohol, trotzdem Kopfweh", DayFactors.None)]
     [InlineData("Kein Stress, Wein getrunken, Kopfweh", DayFactors.Alcohol)]
@@ -322,6 +330,8 @@ public sealed class DiarySentenceTests
     [InlineData("es", "No me duele la cabeza, tengo náuseas o mareo", Complaints.Nausea | Complaints.Heart)]
     [InlineData("es", "Sin dolor de cabeza, tuve náuseas o mareos", Complaints.Nausea | Complaints.Heart)]
     [InlineData("es", "No tengo dolor de cabeza, me siento cansado o mareado", Complaints.Tired | Complaints.Heart)]
+    [InlineData("de", "Weder Bauchweh, noch müde", Complaints.Tired)]
+    [InlineData("de", "Weder Bauchweh, Kopfweh, noch müde", Complaints.Tired)]
     public void Complaint_IsNeverAGoodDay(string language, string text, Complaints expected)
     {
         var reading = Read(text, language);
@@ -502,6 +512,10 @@ public sealed class DiarySentenceTests
     [InlineData("de", "Ohne Wein und Bier kein Kopfweh")]
     [InlineData("en", "Never wine and beer without a headache")]
     [InlineData("es", "Nunca vino y cerveza sin dolor de cabeza")]
+    [InlineData("de", "Alles gut 🤢")]
+    [InlineData("de", "Kein Kopfweh, 🤢")]
+    [InlineData("de", "Alles gut :(")]
+    [InlineData("en", "All good 😵‍💫")]
     public void Doubt_TicksNothing(string language, string text)
     {
         var reading = Read(text, language);
@@ -513,6 +527,13 @@ public sealed class DiarySentenceTests
     [InlineData("de", "Weder Bauchweh noch Kopfweh")]
     [InlineData("de", "Kein Bauchweh, Kopfweh oder Schwindel")]
     [InlineData("de", "Weder Bauchweh, noch Kopfweh")]
+    [InlineData("de", "Weder Bauchweh, Kopfweh noch Schwindel")]
+    [InlineData("de", "Heute weder Bauchweh, Kopfweh noch Übelkeit gehabt")]
+    [InlineData("de", "Weder müde, schlapp noch schwindlig")]
+    [InlineData("en", "Neither headache, nausea nor cramps")]
+    [InlineData("de", "Alles gut 😊")]
+    [InlineData("de", "Alles gut 👍🏼")]
+    [InlineData("de", "Alles gut :)")]
     [InlineData("de", "Kein Bauchweh oder irgendwelche Krämpfe")]
     [InlineData("de", "Nicht müde, schlapp oder schwindlig")]
     [InlineData("en", "No headache, nausea or cramps")]

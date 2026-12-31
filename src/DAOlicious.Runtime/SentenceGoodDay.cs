@@ -37,7 +37,7 @@ internal sealed class SentenceGoodDay(
     {
         // "Gut" alone is only clear when the sentence is about nothing else.
         var isSaid = saidGood.Count > 0 || felt.HasDenied || (Places.Count > 0 && food is null && !ate && factors == DayFactors.None);
-        return isSaid && !felt.HasComplaint && !felt.IsOver && (factors & ~Harmless) == DayFactors.None && !tokens.IsQuestion && !IsRuleWithout()
+        return isSaid && !felt.HasComplaint && !felt.IsOver && (factors & ~Harmless) == DayFactors.None && !tokens.IsQuestion && !tokens.HasDoubtfulSign && !IsRuleWithout()
             && Enumerable.Range(0, tokens.Count).All(i => !tokens.Is(i, words.But) && IsExplained(i))
             && times.IsWholeDay(now, IsOfMeal);
     }

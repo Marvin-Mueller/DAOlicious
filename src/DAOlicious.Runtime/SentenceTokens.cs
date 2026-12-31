@@ -1,3 +1,5 @@
+using System.Globalization;
+using System.Text;
 using System.Text.RegularExpressions;
 
 namespace DAOlicious.Data;
@@ -10,6 +12,9 @@ internal sealed partial class SentenceTokens
 {
     /// <summary>Most words a ".." in a pattern stands for.</summary>
     private const int Gap = 5;
+
+    /// <summary>Signs that go with a good day; any other one may say the opposite of the words.</summary>
+    private const string HappySigns = "😀😃😄😁😊🙂☺😌😋😍🥰😎🤗🥳👍👌💪🙌👏🎉❤💚✨✅☀";
 
     private readonly string _text;
     private readonly List<Match> _words;
@@ -43,6 +48,10 @@ internal sealed partial class SentenceTokens
 
     /// <summary>"Alles gut?" asks and tells nothing.</summary>
     public bool IsQuestion => _text.Contains('?', StringComparison.Ordinal);
+
+    /// <summary>"Alles gut 🤢", "alles gut :(": a sign that no word explains.</summary>
+    public bool HasDoubtfulSign => SadFace().IsMatch(_text)
+        || _text.EnumerateRunes().Any(r => Rune.GetUnicodeCategory(r) == UnicodeCategory.OtherSymbol && !HappySigns.EnumerateRunes().Contains(r));
 
     /// <summary>A full stop at the very end, as in "Bauchweh am 5.12.".</summary>
     public bool EndsWithStop => _text.TrimEnd().EndsWith('.', StringComparison.Ordinal);
@@ -139,6 +148,9 @@ internal sealed partial class SentenceTokens
     // Only the digits a number is parsed from: \d takes those of every script.
     [GeneratedRegex(@"[0-9]{1,2}[:.][0-9]{2}(?![0-9])|[0-9]+[.,][0-9](?![0-9])|[0-9]+|\p{L}[\p{L}\p{M}]*")]
     private static partial Regex Words();
+
+    [GeneratedRegex(@"[:;=]['’]?-?[(\[/\\|]")]
+    private static partial Regex SadFace();
 
     // A full stop only with a space: "p.m." is one time.
     [GeneratedRegex(@"[,;!?:\n]|\.\s")]
