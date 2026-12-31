@@ -47,7 +47,7 @@ from typing import Any
 
 from daolicious_ingest import bring_back, dish_draft, draft_units, generate_draft
 from daolicious_ingest.draft_error import DraftError
-from daolicious_ingest.draft_uploads import file_blocks
+from daolicious_ingest.draft_media import file_blocks
 from daolicious_ingest.llm_fixture import FixtureClient
 from daolicious_ingest.llm_role import DEFAULT_MODEL
 from daolicious_ingest.llm_translate import GERMAN_METRIC_RULES, SOURCE_LANGUAGE, language_code
