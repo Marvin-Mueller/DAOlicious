@@ -249,7 +249,7 @@ public sealed class ProfileEndpointsTests : ProfileHostTestBase
         var accounts = Factory.Services.GetRequiredService<AccountStore>();
         var gone = People.Save(null, "Weg", new IntoleranceSettings(true, false, true));
         Assert.True(accounts.TryCreate(LinkedAccount("acc-weg", null)));
-        accounts.SetPerson("acc-weg", gone.Id);
+        _ = accounts.SetPerson("acc-weg", gone.Id);
         Assert.Equal(gone.Id, AccountEndpoints.KnownPerson(accounts.Find("acc-weg"), People));
 
         using var form = new FormUrlEncodedContent([new(PageForm.TokenField, token), new("id", gone.Id)]);

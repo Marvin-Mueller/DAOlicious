@@ -35,7 +35,8 @@
 /* The field for a link or text on the add page: there from the start without JavaScript,
    otherwise once it is needed. */
 @media (scripting: enabled) {
-    .import-words:not(.is-open) { display: none; }
+    /* A live refresh takes the class away: a field in use stays. */
+    .import-words:not(.is-open, :focus-within, :has(textarea:not(:placeholder-shown))) { display: none; }
 }
 .import-words > .hint, .import-words > .notice { margin: 0; }
 

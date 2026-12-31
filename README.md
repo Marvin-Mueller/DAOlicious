@@ -75,8 +75,8 @@ and that is often lacking in histamine intolerance, where the project started.
 
 **Collect**
 - **One scan for anything.** A round button beside the tabs opens the camera; paste and the photo
-  library sit below it. Barcode, recipe, menu, dish or ingredient: the app works out what it is,
-  asks when it is not sure, and never gives a verdict from a picture alone.
+  library sit below it. Barcode, ingredient list on a package, recipe, menu, dish, ingredient, shopping list or
+  receipt: the app works out what it is, asks when it is not sure, and never gives a verdict from a picture alone.
 - **Import from anywhere.** Any recipe page with schema.org markup, a photo or PDF of a
   printed or handwritten recipe, pasted text, a recipe told aloud and written down by the device itself,
   TikTok captions, screenshots of Instagram captions, the share
@@ -87,6 +87,9 @@ and that is often lacking in histamine intolerance, where the project started.
   (`Daolicious:Ingest:HouseholdOnlyPortals`) and a single household uses the app.
 - **From the web.** With the same option on, searching a dish by its name also shows up to five recipes
   from Fooby; a tap imports and rates one. The names are stored at night, so typing asks nobody.
+- **Bring back a missed dish.** Name a dish nobody can have as it is, and the app drafts a version that suits
+  (with a Claude key); say what was still missing after cooking, and the next version gets closer.
+- **Where a recipe comes from.** Keep the name, photo and, if you like, the recorded voice of the person behind it.
 - **Your collection.** Search while typing, filters, categories, favourites, notes,
   your own photos and videos, your own recipes, editing with re-rating. Photo shelves on
   top (fits today, quick, in season, cooked lately) and categories as photo tiles. "I still have"
@@ -105,6 +108,8 @@ and that is often lacking in histamine intolerance, where the project started.
   ("thaw the salmon in the fridge tonight", "buy the fish for Thursday on the day") on
   the installed app. Can't decide? Vote on tonight's dish from
   three suggestions that suit everyone; invited guests vote through their link.
+- **Your cookbook.** Print the favourites as a book with cover and contents, for yourselves or, without
+  anything about your health, as a gift.
 - **World journey.** The week plan suggests a dish from another country each week, and a
   world map fills in with what you have cooked.
 - **Shopping list** that lists the substitute instead of the original, sorted by store
