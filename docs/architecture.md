@@ -95,7 +95,9 @@ one), each written by one store class in the web app with an atomic write-then-m
   [features/menu-booklet.md](features/menu-booklet.md)).
 - Cooking: `cook-together.json` (a recipe two people are cooking right now,
   [features/cooking-together.md](features/cooking-together.md)), `cook-now.json` (what each device is cooking, to go on with on
-  another one, [features/cooking-on-another-device.md](features/cooking-on-another-device.md)).
+  another one, [features/cooking-on-another-device.md](features/cooking-on-another-device.md)),
+  `cooked.json` (dishes finished in the
+  last hours and what that changed, for the undo, [features/after-cooking.md](features/after-cooking.md)).
 - Shopping: `shopping-list.json`, `shopping-share.json`, `shopping-prices.json`,
   `receipt-aliases.json`, `shopping-aisles.json`, `shopping-products.json`,
   `checked-products.json` (barcodes checked last), `pantry.json`,

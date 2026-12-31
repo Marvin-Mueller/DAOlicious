@@ -12,6 +12,8 @@
     const againMs = 30_000;
     const lineMs = 3_000;
     const answerMs = 2_000;
+    // "Fertig" is a link, or sends the form that asks how it was; Enter in that form clicks its first button.
+    const endings = '.cook-step__nav a:not([data-cook-go]), .cook__bar [data-swipe-close], [type="submit"][form="cook-finish"], form[data-cook-finish] [type="submit"]';
     const $ = (sel, root = document) => root.querySelector(sel);
     const read = (key, empty) => { try { return JSON.parse(localStorage.getItem(key)) ?? empty; } catch { return empty; } };
     const write = (key, value) => {
@@ -107,7 +109,7 @@
             if (state.here && !state.held) { compare(); continue; } // it moved here, and this page has not heard yet
             if (state.here) {
                 // A step turned meanwhile is still to be told.
-                const newer = now?.fields && known[recipe] && JSON.stringify(now.fields) !== JSON.stringify(fields);
+                const newer = now?.fields && known[recipe] && [fields, known[recipe].fields].every(old => JSON.stringify(now.fields) !== JSON.stringify(old));
                 setMine(recipe, { ...now, id: state.id, fields: newer ? now.fields : fields, sent: newer ? undefined : timers });
                 // The card here was drawn before this step arrived and leads to the one before.
                 if (!onPage && !known[recipe].sent && $('[data-cook-offer] a.cook-move__go')) window.dao.refresh?.();
@@ -160,6 +162,7 @@
 
     let refreshed = '';
     let waiting = 0;
+    let unanswered = 0; // in a row: a device that is signed out is never answered, so it asks less and less
     let posted = 0; // answers to this device's own posts
     const compare = async () => {
         const page = pageNow();
@@ -174,7 +177,7 @@
             // Or it moved away and this device missed it: both would cook on, and ring.
             if (navigator.onLine && (arriving || (Object.keys(mine()).length && document.visibilityState === 'visible'))) {
                 clearTimeout(waiting);
-                waiting = setTimeout(compare, lineMs);
+                waiting = setTimeout(compare, Math.min(lineMs * 2 ** Math.max(0, unanswered++ - 3), 60_000));
             }
             if (arriving) return false;
             // Offline: go on here, the server compares with the first word that gets through.
@@ -183,6 +186,7 @@
             owed = false;
             return false;
         }
+        unanswered = 0;
         const recipe = page?.dataset.cookNow;
         write(awayKey, away().filter(a => !a.heard || list.some(s => s.id === a.cooking)));
         for (const [id, own] of Object.entries(mine())) {
@@ -324,7 +328,7 @@
         const offer = e.target.closest?.('[data-cook-take]');
         if (offer) { card = null; $('[data-cook-kind]', offer.form).value = kind(); return; }
         const page = pageNow();
-        if (page && e.target.closest?.('.cook-step__nav a:not([data-cook-go]), .cook__bar [data-swipe-close]')) end(page.dataset.cookNow);
+        if (page && e.target.closest?.(endings)) end(page.dataset.cookNow);
     }, true);
 
     window.daoCookMove = {

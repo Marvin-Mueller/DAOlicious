@@ -253,6 +253,35 @@ test('A device that missed the move asks again, and a step told on a bad line st
   }
 });
 
+test('A step turned before the first answer is not turned back when the page is left', async ({ browser }, info) => {
+  const phone = await (await browser.newContext({ ...info.project.use, serviceWorkers: 'block' })).newPage();
+  const screenThere = () => phone.evaluate(async () => (await (await fetch('/cook-now?check')).json())[0]?.place.screen);
+  try {
+    await clearStove(phone);
+    await phone.goto(cook);
+    const begun = told(phone);
+    await next(phone);
+    await begun;
+
+    // The machine wakes up: the questions of the loaded page get no answer.
+    await phone.route('**/cook-now', route => (route.request().method() === 'GET' ? route.fulfill({ status: 502 }) : route.continue()));
+    await phone.reload();
+    const turned = told(phone);
+    await next(phone);
+    await turned;
+    const screen = await phone.evaluate(() => (window as any).daoCook.current());
+    expect(await screenThere()).toBe(screen);
+    await phone.evaluate(() => (window as any).Blazor.navigateTo('/'));
+    await phone.waitForURL(url => url.pathname === '/');
+    await phone.waitForTimeout(1500); // what is still untold would be told now
+    expect(await screenThere()).toBe(screen);
+  } finally {
+    await phone.unrouteAll({ behavior: 'ignoreErrors' });
+    await clearStove(phone);
+    await phone.context().close();
+  }
+});
+
 test('Both cook it already: the card moves the step, and every timer stays', async ({ page, browser }, info) => {
   const context = await browser.newContext(info.project.use);
   const tablet = await context.newPage();
@@ -294,13 +323,18 @@ test('The start page leads back to the step, and offers what is cooked, not what
     await page.locator('[data-cook-offer] .cook-move__go').click();
     await expect(text(page)).toHaveText(step);
 
-    // Done: the card closes on the open start page instead of vanishing.
+    // Done: the open start page offers what is left, and after that the card closes instead of vanishing.
     await tablet.evaluate(() => {
       new MutationObserver(() => {
         const leaving = document.querySelector('.cook-move.is-leaving');
         if (leaving?.getAnimations().length) (window as any).leaving = true;
       }).observe(document.body, { childList: true, subtree: true });
     });
+    while (await page.locator('.cook-step.is-current [data-cook-go]').getByText('Weiter').count()) await next(page);
+    const ended = page.waitForResponse(r => new URL(r.url()).pathname === '/cook-now/end');
+    await page.locator('.cook-step.is-current').getByText('Fertig', { exact: true }).click();
+    await ended;
+    await expect(tablet.locator('[data-cook-offer]')).toHaveAttribute('data-cook-offer', 'yellow-kartoffelstock');
     await clearStove(page);
     await expect(tablet.locator('.cook-move')).toHaveCount(0);
     expect(await tablet.evaluate(() => (window as any).leaving)).toBe(true);

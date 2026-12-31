@@ -103,6 +103,7 @@ public sealed class HouseholdStores
         Reminders = new Reminders.ReminderStore(folder);
         CookTogether = new CookTogetherStore(folder);
         CookNow = new CookNowStore(folder);
+        Cooked = new CookedStore(folder);
     }
 
     /// <summary>Folder name of the import drafts inside a household's folder.</summary>
@@ -233,6 +234,9 @@ public sealed class HouseholdStores
 
     /// <summary>What the devices are cooking, to go on with on another one (docs/features/cooking-on-another-device.md).</summary>
     public CookNowStore CookNow { get; }
+
+    /// <summary>What was cooked in the last hours, to undo it (docs/features/after-cooking.md).</summary>
+    public CookedStore Cooked { get; }
 
     /// <summary>Invitation links for guests of one meal (docs/features/guests.md).</summary>
     public GuestInviteStore GuestInvites { get; }

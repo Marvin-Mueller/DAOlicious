@@ -73,6 +73,7 @@ public static class HouseholdSetup
         PerRequest(services, h => h.Reminders);
         PerRequest(services, h => h.CookTogether);
         PerRequest(services, h => h.CookNow);
+        PerRequest(services, h => h.Cooked);
         return services;
     }
 

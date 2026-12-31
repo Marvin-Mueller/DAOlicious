@@ -59,10 +59,7 @@
         else if (Recipe.Address is { } address)
         {
             <div class="cookbook-link">
-                @if (PaperQr.Of(address) is { } qr)
-                {
-                    <svg class="cookbook-link__code" viewBox="@($"0 0 {qr.Side} {qr.Side}")" shape-rendering="crispEdges" aria-hidden="true"><path d="@qr.Path" /></svg>
-                }
+                <QrImage Address="@address" Class="cookbook-link__code" />
                 <div>
                     <p>@T["Cookbook.Elsewhere"]</p>
                     <p class="cookbook-link__address">@CookbookText.Typed(address)</p>

@@ -40,6 +40,7 @@ The verdict itself, which every feature below builds on: [How a verdict is made]
 - [techniques.md](techniques.md): technique how-tos for tagged steps
 - [split-portion.md](split-portion.md): one pot, one portion taken out before a late line
 - [cooking-mode.md](cooking-mode.md): cooking mode and timers
+- [after-cooking.md](after-cooking.md): the last screen: one tap, and the pantry follows by itself
 - [cooking-together.md](cooking-together.md): two phones, one recipe, the steps divided
 - [cooking-on-another-device.md](cooking-on-another-device.md): one tap moves the step and the timers to the tablet
 - [ingredient-icons.md](ingredient-icons.md): small drawn icons beside the ingredient lines

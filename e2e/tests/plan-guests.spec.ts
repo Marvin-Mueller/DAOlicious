@@ -34,9 +34,9 @@ test('Week plan: a guest answers the invitation link, joins the dish and withdra
 
   // Back on the same day with the sheet open and the link in it, once.
   const field = page.locator('[data-testid=guest-link]');
-  await expect(field).toHaveAttribute('data-live-hold', ''); // shown once, a live refresh would take it away
+  await expect(page.locator('[data-live-hold]', { has: field })).toHaveCount(1); // shown once, a live refresh would take it away
   await expect(field).toHaveValue(/\/guest\/[A-Za-z0-9_-]{30,}$/);
-  await expect(page.locator(`#guests-${day}`)).toBeVisible();
+  await expect(page.locator(`#guests-${day} .invite-code__qr`)).toBeInViewport({ ratio: 1 }); // nothing to scroll before somebody can scan it
   const link = await field.inputValue();
   await expectNoHorizontalScroll(page);
 
