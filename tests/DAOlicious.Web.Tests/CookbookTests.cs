@@ -1,6 +1,7 @@
 using System.Net;
 using DAOlicious.Data;
 using DAOlicious.Domain;
+using DAOlicious.Web.Appearance;
 using DAOlicious.Web.Cookbooks;
 using DAOlicious.Web.Household;
 using DAOlicious.Web.Profiles;
@@ -339,14 +340,14 @@ public sealed class CookbookPartsTests
     [Fact]
     public void Qr_IsSquareWithAQuietZone_AndLeftOutWhenTooLong()
     {
-        var code = PaperQr.Of("https://example.org/");
+        var code = QrCode.Of("https://example.org/");
 
         Assert.NotNull(code);
         Assert.Equal(25 + 8, code.Side);
         // The first dark row is the top edge of two finder patterns, seven modules wide.
         Assert.StartsWith("M4 4h7v1h-7z", code.Path, StringComparison.Ordinal);
-        Assert.Null(PaperQr.Of("https://example.org/" + new string('a', 500)));
-        Assert.Null(PaperQr.Of(null));
+        Assert.Null(QrCode.Of("https://example.org/" + new string('a', 500)));
+        Assert.Null(QrCode.Of(null));
     }
 
     [Fact]

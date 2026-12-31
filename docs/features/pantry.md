@@ -37,11 +37,10 @@ tabs, ADR 0025).
      today's behaviour. Lines that came as a substitute go in under the substitute's name.
    - The add field on "Zu Hause" (same `.shop-add` pattern) for things bought elsewhere.
    - A scanned product (13e) that matches no open line can go straight in (20c).
-4. **How things go out.** After cooking (the cooking mode's end, "Gekocht" in the diary)
-   one sheet "Was ist aufgebraucht?" lists the pantry items the recipe used: amounts in the
-   same unit are taken out automatically and shown ("300 g abgezogen, 200 g bleiben"),
-   everything else is asked with one checkbox ("Menge unklar: leer?"). Nothing changes
-   without "Speichern". On "Zu Hause" each row opens an item sheet: amount, "geöffnet am",
+4. **How things go out.** Finishing the cooking mode takes out by itself what the recipe used:
+   amounts in the same unit (g and kg, ml and l, pieces) are subtracted, only rows without a clear
+   amount are asked about ("Jetzt leer?"). It is named afterwards and undone with one tap, also
+   later on "Zu Hause" ([after-cooking.md](after-cooking.md)). On "Zu Hause" each row opens an item sheet: amount, "geöffnet am",
    "aufgebraucht".
 5. **Opened too long, from stored rules.** Storage rules (days after opening per food or
    group, with source; histamine-sensitive parties stricter) live in the knowledge base as

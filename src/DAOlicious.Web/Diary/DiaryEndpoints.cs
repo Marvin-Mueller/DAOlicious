@@ -52,6 +52,7 @@ public static class DiaryEndpoints
             var saved = ctx.RequestServices.GetRequiredService<DiaryStore>().Add(ComplaintFrom(form, person.Id, at), now);
             if (saved)
             {
+                ctx.RequestServices.GetRequiredService<RecipeExtrasStore>().WithdrawEarly(person.Id, at);
                 DiaryDayEndpoints.FromForm(ctx, form, person, at, now);
             }
 

@@ -45,21 +45,30 @@ public static class DiaryHints
         // The same meals in the same order as in "meals".
         var hasOutcome = DiaryPatterns.Known(entries, localDate);
         var counted = entries.Where(e => e.Kind == DiaryKind.Meal && hasOutcome(e)).ToList();
+        var recorded = DiaryPatterns.RecordedDays(entries, localDate);
+        var followed = DiaryPatterns.ComplaintsAfter(entries);
         var marked = DiaryDays.Marked(entries, localDate);
         foreach (var (recipeId, answer) in tried)
         {
+            // "All good" right after cooking knows no more than a logged meal: it counts by what the diary says of the hours after.
+            var early = answer.Early;
+            if (early && !followed(answer.At!.Value) && !recorded.Contains(localDate(answer.At.Value)))
+            {
+                continue;
+            }
+
             // A meal of the answer's own day is meant first, also one whose outcome is not known yet.
             var on = entries.Any(e => e.Kind == DiaryKind.Meal && e.RecipeId == recipeId && localDate(e.At) == answer.On) ? answer.On : answer.On.AddDays(-1);
             var index = counted.FindIndex(e => e.RecipeId == recipeId && localDate(e.At) == on);
             if (index >= 0)
             {
-                // The one meal keeps the answer: a "no" must not vanish behind a meal logged as fine.
+                // The one meal keeps the answer: a "no" must not vanish behind a meal logged as fine, nor complaints behind an "all good".
                 meals[index] = meals[index] with { FollowedByComplaints = meals[index].FollowedByComplaints || !answer.Tolerated };
             }
             else if (recipes.GetById(recipeId) is { } recipe)
             {
                 var foods = DiaryFoods.Snapshot(recipe.Ingredients.Select(i => i.CanonicalName), recipe.Flags.Select(RecipeEvaluation.ToDomain));
-                meals.Add(new CountedMeal(foods, !answer.Tolerated, answer.On, marked.ContainsKey(answer.On) ? answer.On : null));
+                meals.Add(new CountedMeal(foods, !answer.Tolerated || (early && followed(answer.At!.Value)), answer.On, marked.ContainsKey(answer.On) ? answer.On : null));
             }
         }
 

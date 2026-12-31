@@ -467,6 +467,47 @@ public sealed class DiaryHintsTests
         Assert.Equal([(new DateOnly(2026, 12, 6), false), (new DateOnly(2026, 12, 7), true)], meals.Select(m => (m.On!.Value, m.FollowedByComplaints)));
     }
 
+    /// <summary>An "all good" given right after cooking, past midnight: one meal, judged by the hours after it.</summary>
+    [Theory]
+    [InlineData(DiaryKind.NoComplaints, false)]
+    [InlineData(DiaryKind.Complaint, true)]
+    public void Meals_AnEarlyAllGoodAfterMidnight_IsTheLoggedMeal_AndHidesNoComplaint(DiaryKind after, bool complaints)
+    {
+        var at = new DateTimeOffset(2026, 12, 6, 22, 0, 0, TimeSpan.Zero);
+        var query = new OneRecipe(new RecipeDetail("shak", "Shakshuka", "manual", Verdict.Red, true,
+            [new("4 Tomaten", "Tomate", 4, null, "Defining")], [], []));
+        DiaryEntry[] entries =
+        [
+            new("1", "kim", at, DiaryKind.Meal, "shak", "Shakshuka", [new("Tomate")]),
+            new("2", "kim", at.AddHours(1), after),
+            new("3", "kim", at.AddHours(4), after),
+        ];
+        var early = new TriedEntry("kim", true, new DateOnly(2026, 12, 7), At: at.AddHours(3));
+
+        var meal = Assert.Single(DiaryHints.Meals(entries, [("shak", early)], query, a => DateOnly.FromDateTime(a.DateTime)));
+
+        Assert.Equal((new DateOnly(2026, 12, 6), complaints), (meal.On!.Value, meal.FollowedByComplaints));
+    }
+
+    [Fact]
+    public void Meals_AnAllGoodAfterCooking_CountsByTheHoursAfterIt()
+    {
+        var day = new DateOnly(2026, 12, 7);
+        var at = new DateTimeOffset(2026, 12, 7, 19, 0, 0, TimeSpan.Zero);
+        var query = new OneRecipe(new RecipeDetail("shak", "Shakshuka", "manual", Verdict.Red, true,
+            [new("4 Tomaten", "Tomate", 4, null, "Defining")], [], []));
+        var early = new TriedEntry("kim", true, day, At: at);
+
+        Assert.Empty(Meals());
+        Assert.False(Assert.Single(Meals(new DiaryEntry("1", "kim", at.AddHours(3), DiaryKind.NoComplaints, null, null, null))).FollowedByComplaints);
+        Assert.True(Assert.Single(Meals(new DiaryEntry("1", "kim", at.AddHours(3), DiaryKind.Complaint, null, null, null))).FollowedByComplaints);
+
+        IEnumerable<CountedMeal> Meals(params DiaryEntry[] entries)
+        {
+            return DiaryHints.Meals(entries, [("shak", early)], query, a => DateOnly.FromDateTime(a.DateTime));
+        }
+    }
+
     private sealed class OneRecipe(RecipeDetail recipe) : IRecipeQuery
     {
         public RecipeDetail? GetById(string id, ContentLanguage? language = null) => id == recipe.Id ? recipe : null;
