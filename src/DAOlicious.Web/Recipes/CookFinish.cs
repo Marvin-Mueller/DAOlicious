@@ -148,6 +148,35 @@ public static class CookFinish
         }
     }
 
+    /// <summary>
+    /// A cooking that counts again has opened the packs it uses, on its own day. The undo of another dish may
+    /// have closed them meanwhile, and the rows the history sets back do not know that: the pack would stay
+    /// closed while a dish uses it. Returns <paramref name="rows"/> as the pantry holds them now.
+    /// </summary>
+    /// <param name="rows">The rows that putting the cooking back has just stored.</param>
+    internal static IReadOnlyList<HistoryChange> OpenAgain(
+        HouseholdStores household, string? id, IReadOnlyList<HistoryChange> rows, DateTimeOffset now, Func<CookedDish, DateOnly> dayOf)
+    {
+        ArgumentNullException.ThrowIfNull(household);
+        ArgumentNullException.ThrowIfNull(rows);
+        ArgumentNullException.ThrowIfNull(dayOf);
+        var pantry = household.Pantry.HistoryRows;
+        if (household.Cooked.Undone(id, now) is not { } dish)
+        {
+            return rows;
+        }
+
+        var used = dish.Takes.Select(t => t.Before.Key).ToHashSet(StringComparer.Ordinal);
+        var keys = rows.Where(r => r.Store == pantry.Name && r.After is not null && used.Contains(r.Key)).Select(r => r.Key).ToHashSet(StringComparer.Ordinal);
+        if (keys.Count == 0 || !household.Pantry.Open(keys, dayOf(dish)))
+        {
+            return rows;
+        }
+
+        var stored = pantry.Current();
+        return [.. rows.Select(r => r.Store == pantry.Name && stored.TryGetValue(r.Key, out var row) ? r with { After = row } : r)];
+    }
+
     /// <summary>Whether undoing a cooking would give back food or answers; not when somebody changed all of it since.</summary>
     internal static bool GivesBack(HouseholdStores household, CookedDish dish, Func<CookedDish, DateOnly> dayOf)
     {

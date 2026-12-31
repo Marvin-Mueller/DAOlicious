@@ -93,9 +93,12 @@ public sealed class HistoryUndo(
                         }
                     }
 
-                    household.History.SetMove(entry.Id, new HistoryMove(now, undo, plan!.Rows), now);
-                    Teach(household, entry, plan.Rows, undo, now);
-                    if (!undo && entry.Source == HistorySource.Cooked)
+                    // Before the cooking reads what it took this time: a pack it opens again is its own.
+                    var again = !undo && entry.Source == HistorySource.Cooked;
+                    var moved = again ? CookFinish.OpenAgain(household, entry.Group, plan!.Rows, now, d => audiences.LocalDate(d.At)) : plan!.Rows;
+                    household.History.SetMove(entry.Id, new HistoryMove(now, undo, moved), now);
+                    Teach(household, entry, moved, undo, now);
+                    if (again)
                     {
                         household.Cooked.Redo(entry.Group, now, pantry, household.Pantry.All());
                     }

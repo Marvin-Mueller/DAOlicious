@@ -98,6 +98,15 @@ public sealed class CookedStore(HouseholdFolder household)
         }
     }
 
+    /// <summary>The cooking with this id while it is undone and waits for being put back, or null.</summary>
+    public CookedDish? Undone(string? id, DateTimeOffset now)
+    {
+        lock (_gate)
+        {
+            return Stored(now).Find(d => d.Id == id && d.Undone is not null);
+        }
+    }
+
     /// <summary>
     /// Whether an undone cooking may count again: not when the same recipe was finished anew meanwhile,
     /// because one cooking would then take its food out twice.
