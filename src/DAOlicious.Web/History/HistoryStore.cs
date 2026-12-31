@@ -66,6 +66,15 @@ public sealed class HistoryStore(HouseholdFolder household)
         }
     }
 
+    /// <summary>Replaces what an entry taught about regular purchases, after they were noted anew.</summary>
+    public void SetBought(string id, IReadOnlyList<Shopping.BoughtItem> bought, DateTimeOffset now)
+    {
+        lock (_gate)
+        {
+            _file.Save([.. Load(now).Select(e => e.Id == id ? e with { Bought = bought } : e)]);
+        }
+    }
+
     /// <summary>Forgets what belongs to a deleted person.</summary>
     public void RemovePerson(string? personId, DateTimeOffset now)
     {

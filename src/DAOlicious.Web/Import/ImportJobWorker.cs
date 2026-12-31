@@ -229,7 +229,7 @@ public sealed partial class ImportJobWorker(
         if (outcome.IsSuccess && drafts.ScanOf(id) is { Sure: true } found)
         {
             _ = await ScanHandover.StartAsync(
-                drafts, id, found.Kind, (kind, draft) => queue.EnqueueReader(kind, draft, job.HouseholdId), ct).ConfigureAwait(false);
+                drafts, id, found.Kind, (kind, draft) => queue.Find(queue.RunInBackground(queue.EnqueueReader(kind, draft, job.HouseholdId)))!, ct).ConfigureAwait(false);
         }
 
         return outcome;
@@ -301,16 +301,20 @@ public sealed partial class ImportJobWorker(
 
     /// <summary>
     /// Titles by id of what the job's household has, to tell a new recipe from one read again: only the
-    /// new one may be undone. Null when unknown (tests without households); then nothing is noted.
+    /// new one may be undone. Null when unknown (tests without households, an unreadable DB); then nothing is noted.
     /// </summary>
     private Dictionary<string, string>? RecipesOf(ImportJob job)
     {
         using var scope = scopeFactory.CreateScope();
         var shared = scope.ServiceProvider.GetService<Household.SharedRecipes>();
-        return shared is null
-            ? null
-            : new Recipes.FailSafeRecipeQuery(shared.For(job.HouseholdId ?? Household.HouseholdRegistry.HomeId).Query, logger)
-                .Query(new DAOlicious.Data.RecipeFilter(HideRed: false)).ToDictionary(r => r.Id, r => r.Title, StringComparer.Ordinal);
+        if (shared is null)
+        {
+            return null;
+        }
+
+        var recipes = new Recipes.FailSafeRecipeQuery(shared.For(job.HouseholdId ?? Household.HouseholdRegistry.HomeId).Query, logger);
+        var known = recipes.Query(new DAOlicious.Data.RecipeFilter(HideRed: false)).ToDictionary(r => r.Id, r => r.Title, StringComparer.Ordinal);
+        return recipes.Failed ? null : known;
     }
 
     /// <summary>The household can undo the new recipe later (docs/features/history.md).</summary>

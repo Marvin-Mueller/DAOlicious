@@ -23,11 +23,12 @@ nobody has to watch for one.
    stayed is named after the undo.
 5. **Undone is not gone.** An undone entry stays in the list and can be put back: exactly what the
    undo had taken, as it was right before. An open line does not come back when the same recipe or
-   item came onto the list again meanwhile, so nothing is bought twice.
+   item came onto the list again meanwhile, so nothing is bought twice, and lines of a recipe that is
+   in the trash stay away until the recipe is back.
 6. **Recipes** go to the trash (ADR 0013), so putting one back works for its seven days. Once the
-   household planned, rated, annotated or rewrote the recipe, or has it on the shopping list, only its
-   own page deletes it. Reading
-   a recipe again that is already there is not noted.
+   household planned, rated, annotated or rewrote the recipe, has it on the shopping list or made it
+   stand for an ingredient, only its own page deletes it. Reading a recipe again that is already
+   there is not noted.
 7. **Private stays private.** The file never says what somebody ate, only which diary entry it was;
    the title is read from the diary. Only who may see that diary (ADR 0025) sees the row. A deleted
    person takes their rows along. A removed meal can be put back until the server restarts, because

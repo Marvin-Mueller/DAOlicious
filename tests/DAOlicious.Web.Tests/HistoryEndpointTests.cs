@@ -96,6 +96,36 @@ public sealed partial class ShoppingEndpointsTests
     }
 
     [Fact]
+    public async Task History_AddedRecipe_ThatStandsForAnIngredient_IsOnlyDeletedOnItsPage()
+    {
+        var entry = Home.RecordRecipe("gratin", "Kartoffelgratin", DateTimeOffset.UtcNow);
+        _query.Links.Add(new StoredHomemadeLink("Gratin", "gratin", "Kartoffelgratin"));
+
+        Assert.DoesNotContain(HistoryEndpoints.UndoPath, await HistoryPageAsync(), StringComparison.Ordinal);
+        _ = await UndoAsync(entry.Id);
+
+        Assert.Null(Home.Extras.Get("gratin").DeletedAt);
+    }
+
+    [Fact]
+    public async Task History_LinesOfADeletedRecipe_AreNotPutBack()
+    {
+        var added = Home.RecordRecipe("gratin", "Kartoffelgratin", DateTimeOffset.UtcNow.AddMinutes(-1));
+        _ = await PostAsync("/recipe/gratin", "/shopping/recipes", new() { ["recipeId"] = "gratin" });
+        var listed = Newest.Id;
+        _ = await UndoAsync(listed);
+        _ = await UndoAsync(added.Id);
+        _ = Assert.NotNull(Home.Extras.Get("gratin").DeletedAt);
+
+        _ = await UndoAsync(listed, HistoryEndpoints.RedoPath);
+        Assert.Empty(Home.ShoppingList.GetAll());
+
+        _ = await UndoAsync(added.Id, HistoryEndpoints.RedoPath);
+        _ = await UndoAsync(listed, HistoryEndpoints.RedoPath);
+        Assert.Equal(2, Home.ShoppingList.GetAll().Count);
+    }
+
+    [Fact]
     public async Task History_UnreadableRecipes_KeepThePage_AndOfferNoUndoForThem()
     {
         var entry = Home.RecordRecipe("gratin", "Kartoffelgratin", DateTimeOffset.UtcNow);

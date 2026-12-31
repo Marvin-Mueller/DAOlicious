@@ -10,7 +10,11 @@ namespace DAOlicious.Data;
 /// Days to add to the gap before it, where the app's own offer moved the purchase
 /// (<see cref="Offer"/>): the app must not learn from its own reminder.
 /// </param>
-public sealed record Purchase(DateOnly Day, bool Own, int Shift = 0);
+/// <param name="Again">
+/// Further notes of the same trip, such as the tick the day after a receipt's date: taking one
+/// of them back leaves the purchase.
+/// </param>
+public sealed record Purchase(DateOnly Day, bool Own, int Shift = 0, int Again = 0);
 
 /// <summary>The app put the item on the list by itself.</summary>
 /// <param name="Day">The day it did.</param>
@@ -95,7 +99,8 @@ public static class BuyingHabits
 
     /// <summary>
     /// Takes back the purchase of <paramref name="day"/>, also when later ones were noted since: the
-    /// gap after it is a new one then, so its <see cref="Purchase.Shift"/> no longer fits.
+    /// gap after its own-sake purchase is a new one then, so the next <see cref="Purchase.Shift"/> no
+    /// longer fits. A trip noted twice only loses one note.
     /// </summary>
     public static IReadOnlyList<BuyingHabit> Forget(IReadOnlyList<BuyingHabit> habits, string key, DateOnly day) =>
         Change(habits, key, h => h.Last is { } last && last.Day == day
@@ -104,13 +109,18 @@ public static class BuyingHabits
 
     private static BuyingHabit Without(BuyingHabit habit, DateOnly day)
     {
-        if (!habit.Bought.Any(p => p.Day == day))
+        if (habit.Bought.FirstOrDefault(p => p.Day == day) is not { } gone)
         {
             return habit;
         }
 
-        var next = habit.Bought.FirstOrDefault(p => p.Own && p.Day > day);
-        return habit with { Bought = [.. habit.Bought.Where(p => p.Day != day).Select(p => p == next ? p with { Shift = 0 } : p)] };
+        if (gone.Again > 0)
+        {
+            return habit with { Bought = [.. habit.Bought.Select(p => p == gone ? p with { Again = p.Again - 1 } : p)] };
+        }
+
+        var next = gone.Own ? habit.Bought.FirstOrDefault(p => p.Own && p.Day > day) : null;
+        return habit with { Bought = [.. habit.Bought.Where(p => p != gone).Select(p => p == next ? p with { Shift = 0 } : p)] };
     }
 
     /// <summary>
@@ -227,7 +237,7 @@ public static class BuyingHabits
         var before = IsStopped(habit) ? [] : habit.Bought;
         if (before.FirstOrDefault(p => Math.Abs(p.Day.DayNumber - day.DayNumber) <= 1) is { } same)
         {
-            return [.. before.Select(p => p == same ? p with { Own = p.Own || own } : p)];
+            return [.. before.Select(p => p == same ? p with { Own = p.Own || own, Again = p.Again + 1 } : p)];
         }
 
         // An older receipt splits the gap of the next purchase, so its shift no longer fits.

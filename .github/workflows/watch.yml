@@ -1,9 +1,10 @@
 name: Watch the live app
 
-# Asks the live app whether it was short of memory or had to be restarted, and whether the
-# hourly check of the private data repo still comes: it stops silently when GitHub no longer
-# starts that repo's jobs. Here, in the public repo, Actions are free. Also looks whether
-# backup.yml stored a backup, and deletes those older than 14 days.
+# The hourly check of the live app: health, piled-up errors, a full volume, slow pages, short
+# memory and restarts. It runs here because Actions are free in the public repo; in the
+# private data repo it stopped silently when the account's included minutes were used up.
+# Also files the app's feedback, looks whether backup.yml stored a backup, and deletes those
+# older than 14 days.
 # Findings become issues in the data repo; the log names only the kind (ADR 0009).
 
 on:

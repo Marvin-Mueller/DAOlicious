@@ -107,6 +107,8 @@ app.MapDraftEndpoints();
 app.MapMenuEndpoints();
 _ = app.MapScanEndpoints();
 _ = app.MapHistoryEndpoints();
+_ = app.MapLinkPreview();
+_ = app.MapImportActivity();
 app.MapAccountEndpoints();
 // Verdict API for the browser extension, and the native app's API.
 app.MapVerdictApi();

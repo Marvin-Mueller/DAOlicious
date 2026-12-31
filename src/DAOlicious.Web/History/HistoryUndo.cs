@@ -22,7 +22,7 @@ public sealed record HistoryItem(
 /// (docs/features/history.md). A meal is only there for who may see that diary (ADR 0025).
 /// </summary>
 public sealed class HistoryUndo(
-    IHttpContextAccessor http, IRecipeQuery recipes, RecipeTrash trash, HomemadeView homemade, IImportJobScheduler jobs, TimeProvider time,
+    IHttpContextAccessor http, IRecipeQuery recipes, RecipeTrash trash, TimeProvider time,
     ILogger<HistoryUndo> logger)
 {
     private readonly FailSafeRecipeQuery _recipes = new(recipes, logger);
@@ -68,7 +68,6 @@ public sealed class HistoryUndo(
             switch (entry)
             {
                 case { Source: HistorySource.RecipeAdded, RecipeId: { } recipe } when undo:
-                    HomemadeEndpoints.UnlinkAll(homemade, jobs, recipe);
                     trash.Delete(recipe);
                     return true;
                 case { Source: HistorySource.RecipeAdded, RecipeId: { } recipe }:
@@ -89,8 +88,8 @@ public sealed class HistoryUndo(
                         }
                     }
 
-                    Teach(household, entry, plan!.Rows, undo);
-                    household.History.SetMove(entry.Id, new HistoryMove(now, undo, plan.Rows), now);
+                    household.History.SetMove(entry.Id, new HistoryMove(now, undo, plan!.Rows), now);
+                    Teach(household, entry, plan.Rows, undo, now);
                     return true;
             }
         }
@@ -100,7 +99,7 @@ public sealed class HistoryUndo(
     /// What the app learns about regular purchases (docs/features/restock.md point 7). Without it, a
     /// line the app had added would be back with the next look at the list.
     /// </summary>
-    private static void Teach(HouseholdStores household, HistoryEntry entry, IReadOnlyList<HistoryChange> rows, bool undo)
+    private static void Teach(HouseholdStores household, HistoryEntry entry, IReadOnlyList<HistoryChange> rows, bool undo, DateTimeOffset now)
     {
         if (entry.Source == HistorySource.Restock)
         {
@@ -131,7 +130,8 @@ public sealed class HistoryUndo(
         }
         else
         {
-            _ = household.Habits.Buy(bought);
+            // Noted anew, the purchases may meet other days than the first time: the next undo goes by these.
+            household.History.SetBought(entry.Id, household.Habits.Buy(bought), now);
         }
     }
 
@@ -155,7 +155,7 @@ public sealed class HistoryUndo(
                 var there = household.Diary.For(entry.PersonId).FirstOrDefault(d => d.Id == meal);
                 return (new HistoryItem(entry, there is null, there is not null || household.Diary.CanRestore(meal, entry.PersonId), [], there?.Title), null);
             default:
-                var plan = planner.Plan(entry, now);
+                var plan = WithoutDeletedRecipes(household, planner.Plan(entry, now));
                 // Once undone, the row says what had stayed; that no longer changes.
                 var kept = entry.Move is { Undone: true } move
                     ? [.. entry.Changes.Where(c => !move.Rows.Any(r => (r.Store, r.Key) == (c.Store, c.Key))).Select(HistoryPlanner.NameOf)
@@ -165,10 +165,24 @@ public sealed class HistoryUndo(
         }
     }
 
+    /// <summary>Lines of a recipe in the trash do not come back onto the list: nobody could cook from them.</summary>
+    private static HistoryPlan WithoutDeletedRecipes(HouseholdStores household, HistoryPlan plan)
+    {
+        var deleted = household.Extras.DeletedIds();
+        return deleted.Count == 0
+            ? plan
+            : plan with
+            {
+                Rows = [.. plan.Rows.Where(r => !(r is { Store: "list", Before: null, After: { } line }
+                    && line.TryGetProperty("recipeId", out var recipe) && recipe.GetString() is { } id && deleted.Contains(id)))],
+            };
+    }
+
     /// <summary>
     /// The trash knows whether the recipe is undone, so deleting it on its page counts too. Once the
-    /// household planned, listed, rated, annotated or rewrote it, it is no longer a mere addition: then
-    /// only its own page deletes it (which also takes its lines off the shopping list).
+    /// household planned, listed, rated, annotated or rewrote it, or made it stand for an ingredient, it
+    /// is no longer a mere addition: then only its own page deletes it (which also takes its lines off
+    /// the shopping list and ends what it stands for).
     /// </summary>
     private HistoryItem? LookAtRecipe(HouseholdStores household, HistoryEntry entry)
     {
@@ -185,6 +199,7 @@ public sealed class HistoryUndo(
 
         var there = _recipes.GetById(id) is not null;
         var rewritten = there && _recipes.Variants(id).Any(v => v.IsOwnVersion);
+        var standsIn = there && _recipes.HomemadeLinks().Any(l => l.RecipeId == id);
         if (_recipes.Failed)
         {
             return new HistoryItem(entry, Undone: false, CanMove: false, [], Unreadable: true);
@@ -198,7 +213,8 @@ public sealed class HistoryUndo(
         var used = !(extras with { Book = null, Comeback = null, SharedFrom = null, Servings = null, Variants = null, Cover = null }).IsEmpty
             || household.MealPlan.GetAll().Any(m => m.RecipeId == id)
             || household.ShoppingList.HasRecipe(id)
-            || rewritten;
+            || rewritten
+            || standsIn;
         return new HistoryItem(entry, Undone: false, CanMove: !used, []);
     }
 }

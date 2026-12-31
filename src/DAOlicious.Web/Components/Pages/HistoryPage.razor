@@ -40,14 +40,19 @@ else
                         <span class="row__body">
                             <span class="row__title history__title">@HistoryText.Title(item, T)</span>
                             <span class="row__meta history__meta">
-                                <span class="history__what">
-                                    <Icon Name="@HistoryText.Icon(entry)" />
-                                    @if (HistoryText.Count(entry) is { } count)
-                                    {
+                                @* Without a count the symbol would only repeat the picture. *@
+                                @if (HistoryText.Count(entry) is { } count)
+                                {
+                                    <span class="history__what">
+                                        <Icon Name="@HistoryText.Icon(entry)" />
                                         <span aria-hidden="true">@count</span>
-                                    }
+                                        <span class="visually-hidden">@HistoryText.What(entry, T)</span>
+                                    </span>
+                                }
+                                else
+                                {
                                     <span class="visually-hidden">@HistoryText.What(entry, T)</span>
-                                </span>
+                                }
                                 <span>@When(entry)</span>
                                 @if (item is { CanMove: false, Undone: false, Unreadable: false })
                                 {

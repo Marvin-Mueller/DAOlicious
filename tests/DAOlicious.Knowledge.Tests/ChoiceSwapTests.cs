@@ -49,6 +49,53 @@ public class ChoiceSwapTests
     }
 
     [Fact]
+    public void ChoiceWithinAPurpose_IsNotOfferedForTheFood()
+    {
+        const string line = "Crevetten zum Servieren für Kinder oder Gäste mit Butter";
+        var usual = SwapsOf("crevetten mit butter", "Crevetten mit Butter");
+
+        Assert.Subset(usual, SwapsOf("crevetten und gäste mit butter", line));
+        Assert.Subset(usual, SwapsOf("crevetten oder gäste mit butter", line));
+    }
+
+    [Theory]
+    [InlineData("crevetten und hauptgang mit butter", "Crevetten zum Braten als Vorspeise oder Hauptgang mit Butter")]
+    [InlineData("crevetten und snack mit butter", "Crevetten zum Servieren als Vorspeise oder Snack mit Butter")]
+    [InlineData("crevetten und butter", "Crevetten zum Servieren für 4 oder 6 Personen mit Butter")]
+    [InlineData("crevetten oder personen mit butter", "Crevetten zum Servieren für 4 oder 6 Personen mit Butter")]
+    [InlineData("crevetten oder smoken 20 g butter", "Crevetten zum Braten oder Smoken 20 g Butter")]
+    [InlineData("crevetten und auflaufschale mit butter", "Crevetten zum Braten in der Pfanne oder Auflaufschale mit Butter")]
+    [InlineData("crevetten und länger mit butter", "Crevetten zum Braten 5 Minuten oder länger mit Butter")]
+    [InlineData("crevetten oder smoken mit butter", "Crevetten zum Braten oder Smoken mit Butter")]
+    [InlineData("crevetten oder hauptgang mit butter", "Crevetten oder Hauptgang mit Butter")]
+    [InlineData("crevetten oder hauptgang an butter", "Crevetten oder Hauptgang an Butter")]
+    [InlineData("crevetten oder hauptgang auf butter", "Crevetten oder Hauptgang auf Butter")]
+    public void WordNobodyKnowsInFrontOfAFood_IsNotOfferedForTheFood(string canonical, string raw) =>
+        Assert.Subset(SwapsOf("crevetten mit butter", "Crevetten mit Butter"), SwapsOf(canonical, raw));
+
+    [Fact]
+    public void VerbInFrontOfAFood_IsNotOfferedForTheFish() =>
+        Assert.DoesNotContain(
+            FlagFor("lachs und zubereiten von reis", "Lachs zum Braten oder Zubereiten von Reis").Alternatives ?? [],
+            swap => swap.Remaining is not { } left || !left.AnyTraits.HasFlag(FoodTraits.Fish));
+
+    [Fact]
+    public void FoodWithCompany_StaysAPick() =>
+        Assert.Contains("Reis mit butter", SwapsOf("crevetten oder reis mit butter", "Crevetten oder Reis mit Butter"));
+
+    [Theory]
+    [InlineData("rotwein oder saft von 1 zitrone", "Rotwein oder Saft von 1 Zitrone", "Rotwein", "Saft von 1 zitrone")]
+    [InlineData("milch oder mus aus 50 bis 60 mandeln", "Milch oder Mus aus 50 bis 60 Mandeln", "Milch", "Mus aus 50 bis 60 mandeln")]
+    [InlineData("lachs oder creme aus etwa 20 cashewkernen", "Lachs oder Creme aus etwa 20 Cashewkernen", "Lachs", "Creme aus etwa 20 cashewkernen")]
+    [InlineData("lachs oder haxe vom kalb", "Lachs oder Haxe vom Kalb", "Lachs", "Haxe vom kalb")]
+    [InlineData("milch oder drink aus hafer", "Milch oder Drink aus Hafer", "Milch", "Drink aus hafer")]
+    public void FoodNamedByWhatItIsMadeOf_StaysAPick(string canonical, string raw, params string[] picks) =>
+        Assert.Subset(SwapsOf(canonical, raw), picks.ToHashSet());
+
+    private static HashSet<string> SwapsOf(string canonical, string raw) =>
+        [.. (FlagFor(canonical, raw).Alternatives ?? []).Select(s => s.ToDisplay)];
+
+    [Fact]
     public void PlainChoice_SwapKeepsWhatItDoesNotTakeFromItsOwnFood()
     {
         var left = LeftBy("Laktosefreier Schmand", "salami oder schmand");
