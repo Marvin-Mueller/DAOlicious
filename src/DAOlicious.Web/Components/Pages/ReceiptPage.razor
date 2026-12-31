@@ -37,7 +37,9 @@
 }
 else if (_items.Count == 0)
 {
-    <Notice Kind="info">@T["Receipt.EmptyList"]</Notice>
+    <EmptyState Title="@T["Receipt.EmptyList"]" IconName="bag">
+        <Actions><a href="@ShoppingEndpoints.PagePath" class="btn btn--secondary">@T["Receipt.ToList"]</a></Actions>
+    </EmptyState>
 }
 else if (_reading is { Lines.Count: > 0 } reading)
 {
