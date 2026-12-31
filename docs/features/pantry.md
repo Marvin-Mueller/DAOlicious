@@ -40,7 +40,7 @@ tabs, ADR 0025).
 4. **How things go out.** Finishing the cooking mode takes out by itself what the recipe used:
    amounts in the same unit (g and kg, ml and l, pieces) are subtracted, only rows without a clear
    amount are asked about ("Jetzt leer?"). It is named afterwards and undone with one tap, also
-   later on "Zu Hause" ([after-cooking.md](after-cooking.md)). On "Zu Hause" each row opens an item sheet: amount, "geöffnet am",
+   later in the history ([after-cooking.md](after-cooking.md)). On "Zu Hause" each row opens an item sheet: amount, "geöffnet am",
    "aufgebraucht".
 5. **Opened too long, from stored rules.** Storage rules (days after opening per food or
    group, with source; histamine-sensitive parties stricter) live in the knowledge base as

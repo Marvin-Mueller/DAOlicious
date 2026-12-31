@@ -1,3 +1,5 @@
+using DAOlicious.Web.History;
+using DAOlicious.Web.Household;
 using DAOlicious.Web.Profiles;
 
 namespace DAOlicious.Web.Shopping;
@@ -21,7 +23,7 @@ public static class ShoppingPriceEndpoints
     {
         _ = Receipts.ReceiptUploadEndpoints.MapReceiptUploadEndpoints(app);
 
-        _ = app.MapPost(Path, (IFormCollection form, ShoppingListStore list, MarketStore markets, ShoppingPriceStore prices,
+        _ = app.MapPost(Path, (IFormCollection form, HttpContext ctx, ShoppingListStore list, MarketStore markets, ShoppingPriceStore prices,
             Receipts.ReceiptAliasStore aliases, ShoppingProductStore products, Import.DraftStore drafts, AudienceResolver audiences, TimeProvider time) =>
         {
             var names = form["name"];
@@ -32,6 +34,7 @@ public static class ShoppingPriceEndpoints
             // From the receipt check (/shopping/receipt): the market and date the person confirmed there.
             var fromReceipt = form.ContainsKey(Receipts.ReceiptCheck.Marker);
             IReadOnlyList<(string Item, string Product)> kept = [];
+            IReadOnlyList<(string? Text, string? Item)> learned = [];
             if (fromReceipt)
             {
                 // A read photo or PDF is not kept once its prices are saved (ADR 0030, privacy).
@@ -47,23 +50,39 @@ public static class ShoppingPriceEndpoints
                 var (picked, taught) = Receipts.ReceiptCheck.Picked(
                     [.. typed.Select((row, i) => (row.Item1, row.Item2, i < sources.Count ? sources[i] : null, i < packs.Count ? packs[i] : null))]);
                 typed = picked;
-                _ = aliases.Remember(taught, now);
+                learned = taught;
             }
 
             var market = fromReceipt
                 ? markets.Favourites().FirstOrDefault(m => m.Id == form["market"].ToString())?.Name
                 : MarketTrip.Chosen(markets.Favourites(), list.TripMarketId())?.Name;
             var at = fromReceipt ? Receipts.ReceiptCheck.At(form["date"], now) : now;
-            var noted = prices.Note(typed, market, at);
-            // Without a date that can be right, the receipt says nothing about when it was bought.
-            if (fromReceipt && Receipts.ReceiptCheck.Day(form["date"], audiences.Today()) is { } day)
+            var noted = 0;
+            IReadOnlyList<BoughtItem> bought = [];
+            void Save()
             {
-                list.NoteBought(typed.Where(t => PaidPrice.TryParse(t.Item2, out _)).Select(t => t.Item1), day);
+                noted = prices.Note(typed, market, at);
+                // Without a date that can be right, the receipt says nothing about when it was bought.
+                if (fromReceipt && Receipts.ReceiptCheck.Day(form["date"], audiences.Today()) is { } day)
+                {
+                    bought = list.NoteBought(typed.Where(t => PaidPrice.TryParse(t.Item2, out _)).Select(t => t.Item1), day);
+                }
+
+                _ = aliases.Remember(learned, now);
+                foreach (var (item, product) in kept)
+                {
+                    _ = products.Learn(item, product, market, at);
+                }
             }
 
-            foreach (var (item, product) in kept)
+            if (fromReceipt)
             {
-                _ = products.Learn(item, product, market, at);
+                _ = ctx.RequestServices.CurrentHousehold().Record(
+                    HistorySource.Receipt, now, Save, Accounts.SignedIn.Account(ctx)?.Name, market, bought: () => bought);
+            }
+            else
+            {
+                Save(); // typed by hand
             }
 
             return Results.LocalRedirect(fromReceipt
