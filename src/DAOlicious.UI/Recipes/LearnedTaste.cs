@@ -267,5 +267,5 @@ public sealed class LearnedTaste
     private static double Praise(int stars) => (stars - 3) / 2.0;
 
     private static bool NotTolerated(RecipeExtras extras, string personId) =>
-        extras.Tried?.Any(t => !t.Tolerated && t.PersonId == personId) == true;
+        extras.Tried?.Any(t => t.Doubtful && t.PersonId == personId) == true;
 }
