@@ -361,43 +361,6 @@ public sealed partial class ImportJobWorker(
             shared.For(job.HouseholdId ?? Household.HouseholdRegistry.HomeId).Query, logger).HomemadeLinks().Count > 0;
     }
 
-    /// <summary>
-    /// Titles by id of what the job's household has, to tell a new recipe from one read again: only the
-    /// new one may be undone. Null when unknown (tests without households, an unreadable DB); then nothing is noted.
-    /// </summary>
-    private Dictionary<string, string>? RecipesOf(ImportJob job)
-    {
-        using var scope = scopeFactory.CreateScope();
-        var shared = scope.ServiceProvider.GetService<Household.SharedRecipes>();
-        if (shared is null)
-        {
-            return null;
-        }
-
-        var recipes = new Recipes.FailSafeRecipeQuery(shared.For(job.HouseholdId ?? Household.HouseholdRegistry.HomeId).Query, logger);
-        var known = recipes.Query(new DAOlicious.Data.RecipeFilter(HideRed: false)).ToDictionary(r => r.Id, r => r.Title, StringComparer.Ordinal);
-        return recipes.Failed ? null : known;
-    }
-
-    /// <summary>The household can undo the new recipe later (docs/features/history.md).</summary>
-    private void NoteInHistory(ImportJob job, string recipeId)
-    {
-        try
-        {
-            using var scope = scopeFactory.CreateScope();
-            var household = scope.ServiceProvider.GetService<Household.HouseholdRegistry>()?.Find(job.HouseholdId ?? Household.HouseholdRegistry.HomeId);
-            if (household is not null && RecipesOf(job)?.GetValueOrDefault(recipeId) is { } title)
-            {
-                _ = household.RecordRecipe(recipeId, title, scope.ServiceProvider.GetRequiredService<TimeProvider>().GetUtcNow());
-            }
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-        {
-            // The recipe is stored; a full volume only costs its row in the history.
-            LogNoteFailed(logger, ex, recipeId);
-        }
-    }
-
     /// <summary>The job's household was deleted; without households (tests) nothing is.</summary>
     private bool IsDeleted(string householdId)
     {
