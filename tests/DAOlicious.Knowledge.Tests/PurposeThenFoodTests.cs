@@ -374,6 +374,11 @@ public sealed class PurposeThenFoodTests
     [InlineData("Vegane Nudeln, z. B. ohne Ei, glutenfrei und Butter", FoodTraits.Gluten)]
     [InlineData("Bier, z. B. ohne Salz, alkoholfrei und Butter", FoodTraits.Alcohol)]
     [InlineData("Bier, z. B. ohne Salz, alkoholfrei mit Butter", FoodTraits.Alcohol)]
+    [InlineData("Nudeln, z. B. ohne Salz, glutenfrei & Butter", FoodTraits.Gluten)]
+    [InlineData("Nudeln, z. B. ohne Salz, glutenfrei zum Fisch", FoodTraits.Gluten)]
+    [InlineData("Nudeln, z. B. ohne Salz, glutenfrei gekocht", FoodTraits.Gluten)]
+    [InlineData("Bier, zum Beispiel ohne Zucker, alkoholfrei gekühlt", FoodTraits.Alcohol)]
+    [InlineData("Vegane Wurst, z. B. ohne Soja, laktosefrei frisch geriebener Käse", FoodTraits.Milk)]
     public void AFreeWordOfTheFirstFood_DoesNotFreeTheOther(string line, FoodTraits kept) =>
         Assert.Equal(kept, Matcher.Match(line, line).Contains & kept);
 
