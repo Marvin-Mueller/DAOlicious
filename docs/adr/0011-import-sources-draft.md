@@ -46,6 +46,9 @@ preferably via "Share" in the respective app.
   memory on the small machine.
 
 ## Addendum 2026-12-12: imports run in the background
+(Where the person lands and what shows the import is replaced by ADR 0095, decision 9: the page of
+the recipe taking shape and the round button instead of the list and its chip.)
+
 Starting an import from the import page (link, photo, PDF, text, a share) no longer opens the
 waiting page: the person lands on the recipe list, where a quiet chip next to "+" shows the
 import while it reads ("Wird gelesen …", breathing like the loading shapes, the list
