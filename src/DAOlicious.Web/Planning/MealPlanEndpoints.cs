@@ -196,7 +196,8 @@ public static class MealPlanEndpoints
         // "Fill the week": a green dinner for every open evening, for the party under "Today for".
         _ = app.MapPost("/week/fill", (
             IFormCollection form, HttpContext ctx, IRecipeQuery recipes, AudienceResolver audiences,
-            MealPlanStore plan, Guests.GuestHost host, RecipeExtrasStore extras, PlanSettingsStore settings, Shopping.ShoppingPriceStore prices) =>
+            MealPlanStore plan, Guests.GuestHost host, RecipeExtrasStore extras, PlanSettingsStore settings, Shopping.ShoppingPriceStore prices,
+            HouseholdTaste taste) =>
         {
             var today = audiences.Today();
             var weekStart = MealPlan.WeekStart(ParseDay(form[WeekParam]) ?? today);
@@ -217,7 +218,9 @@ public static class MealPlanEndpoints
                 ? PlanCost.FillBudget(amount, PlanCost.Week(meals, weekStart, today, recipes, language, audiences, extras, paid),
                     recipes, language, audience, extras, paid)
                 : null;
-            var result = WeekFill.Fill(evaluated, all, meals, weekStart, today, planned, mode, budget);
+            // The budget is set by hand and the dice are chance: there taste only keeps disliked dishes for last.
+            var wishes = new WeekFillTaste(taste.For(audience), all, weekStart, favourites: budget is null && !dice);
+            var result = WeekFill.Fill(evaluated, all, meals, weekStart, today, planned, mode, budget, wishes);
             var filled = (dice ? result.Picks.Take(1) : result.Picks).Count(s => host.Plan(s.Day, MealSlot.Dinner, s.Recipe.Id, s.Recipe.Title, audience.Key, today));
             var modeQuery = liked ? $"&{ModeParam}={WeekFillMode.LikedValue}" : string.Empty;
             var budgetQuery = result.StoppedAtBudget && !(dice && filled > 0) ? $"&{BudgetReachedParam}=1" : string.Empty;

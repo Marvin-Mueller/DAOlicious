@@ -2725,7 +2725,7 @@
   "Privacy.Legal.Rights.Title": "Your rights",
   "Privacy.Legal.Rights": "You can see, download, correct and delete your data, here and in the settings; for anything else, write via feedback. If you think your data is handled wrongly, you can complain to the data protection authority: in Switzerland the FDPIC, in the EU the one of your country.",
   "Privacy.Export": "Take it with you",
-  "Privacy.Export.Text": "Download everything as one ZIP file: people, groups, shopping list, week plan, markets, notes and all recipes. Without pictures, voice recordings and sign-in data.",
+  "Privacy.Export.Text": "Download everything as one ZIP file: people, groups, shopping list, week plan, markets, notes and all recipes. Without pictures, voice recordings, reminders and sign-in data.",
   "Privacy.Export.Button": "Download everything",
   "Privacy.Restore": "Bring it back",
   "Privacy.Restore.Open": "Restore from a ZIP file",

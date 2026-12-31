@@ -61,7 +61,7 @@ jobs:
         run: gh release download backups --repo Marvin-Mueller/DAOlicious-data --pattern "$FILE" --output backup.tar.gz
         env:
           GH_TOKEN: ${{ secrets.DATA_REPO_TOKEN }}
-      - uses: superfly/flyctl-actions/setup-flyctl@master
+      - uses: superfly/flyctl-actions/setup-flyctl@bbcd1a56a152a17ba6a0f72011ea586b7364cbaa # master, 2026-12-31
       - name: Restore
         # The current DB stays in /data/backups (restore-data.sh). Its output can name files of
         # the household, and this log is public.

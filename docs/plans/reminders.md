@@ -42,7 +42,7 @@ the decision:
    that idea is merged).
 3. **Who gets it: a device of a signed-in person.** A push subscription belongs to one device
    and one account (ADR 0015), so to one person. It is stored per household in
-   `reminders.json` (household folder, gate, in backup, export and restore; ADR 0027/0036):
+   `reminders.json` (household folder, gate, in the backup; ADR 0027/0036):
    subscription id, account id, endpoint and keys, the kinds switched on, the hour, created
    date, the last day sent. A person only gets lines for meals whose party includes them and
    pantry items of their household. Without accounts (shared password only) there is no
