@@ -2,8 +2,8 @@
 
 ## What it does
 The market line and tiles on the shopping list show the chain's logo instead of its name. Without a
-logo, or when the feature is off, the name stands there. Shut shows as the no-entry sign on the logo's corner,
-and the logo is paler.
+logo, or when the feature is off, the name stands there. Shut shows as the no-entry sign at the logo's lower
+corner, clear of its letters; the logo itself stays as it is.
 
 ## Where it lives
 - `MarketLogos` reads the folder `Daolicious:MarketLogosPath` once at the start: one `<chain>.svg` or
@@ -18,12 +18,13 @@ and the logo is paler.
   installation sees them. Nothing switches them off by itself: before strangers can use the app, remove
   `Daolicious__MarketLogosPath` from `fly.toml`, or have the written permission of every chain shown
   ([public readiness](../plans/public-readiness.md)).
-- Only to name the shop the household saved, small and unchanged: no recolouring, no cropping, not in
+- Only to name the shop the household saved, small and unchanged: no recolouring, no fading, no cropping, not in
   screenshots, the README or the store entry, nothing that looks like a partnership. Dark mode shows
   them as they are; one that is too dark for it stands on a light plate there (`<chain>.plate.png`).
 - Only when the market is known under the chain's name: "migrolino" is found with Migros but has its
   own logo, Aldi Nord is not Aldi Süd, and the Danish Netto is not Netto Marken-Discount.
-- The name stays for screen readers, and beside the logo when the household has two markets of a chain.
+- The chain's name stays for screen readers. With two markets of a chain in the household, what tells them
+  apart stands beside the logo: the rest of the name ("Limmatplatz") or, without one, the street.
 
 ## Rejected alternatives
 - **Loading them from Wikimedia Commons in the app:** its servers throttle cloud addresses, and a file

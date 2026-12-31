@@ -41,7 +41,7 @@ public sealed class MarketLogos
         }
 
         Folder = Path.GetFullPath(folder);
-        foreach (var file in Directory.EnumerateFiles(Folder))
+        foreach (var file in Directory.EnumerateFiles(Folder).Order(StringComparer.Ordinal))
         {
             var ratio = Path.GetExtension(file) switch
             {

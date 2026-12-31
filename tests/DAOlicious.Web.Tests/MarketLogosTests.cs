@@ -87,6 +87,18 @@ public sealed class MarketLogosTests : IDisposable
     }
 
     [Theory]
+    [InlineData("Migros Limmatplatz", "Migros City", "Limmatplatz")]
+    [InlineData("Migros", "Migros City", "Demoweg 1")]
+    [InlineData("Migros City", "MIGROS City", "Demoweg 1")]
+    [InlineData("Migros Limmatplatz", null, "")]
+    public void BesideTheLogo_StandsOnlyWhatTellsTwoMarketsApart(string name, string? other, string expected)
+    {
+        var market = At("migros", name) with { Address = "Demoweg 1, 8000 Z\u00fcrich" };
+        Market[] household = other is null ? [market] : [market, At("migros", other) with { Id = "node/2" }];
+        Assert.Equal(expected, MarketChains.Branch(market, household));
+    }
+
+    [Theory]
     [InlineData("<svg")]
     [InlineData("""<svg xmlns="http://www.w3.org/2000/svg"/>""")]
     [InlineData("""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 0 10"/>""")]
