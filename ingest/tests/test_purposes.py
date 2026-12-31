@@ -540,6 +540,12 @@ def test_a_part_is_no_purpose_with_several_words_left_out(line: str) -> None:
     assert "haseln" in parse_ingredient(line).name
 
 
+def test_a_free_from_food_behind_what_a_part_leaves_out_stays_in_the_name() -> None:
+    name = parse_ingredient("Nudeln, zum Grossteil ohne Ei glutenfreies Rührei plus Pfeffer").name
+
+    assert "rührei" in name
+
+
 @pytest.mark.parametrize("part", ["grössten Teil", "grossen Teil", "kleinen Teil", "Grossteil"])
 def test_both_foods_behind_a_part_stay_in_the_name(part: str) -> None:
     name = parse_ingredient(f"Reis, zum {part} Salami und Butter").name
