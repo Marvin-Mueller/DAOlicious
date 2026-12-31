@@ -307,7 +307,8 @@ public sealed class ImportJobWorkerTests
 
         public Task<ImportOutcome> WriteVariantAsync(string recipeId, string swaps, string? onBase, CancellationToken ct)
         {
-            WithoutModel = ModelAccess.IsOff && !PythonRecipeImporter.StartInfoFor("python", ".", []).Environment.ContainsKey(ModelAccess.KeyName);
+            var key = new Dictionary<string, string> { [ModelAccess.KeyName] = "test" };
+            WithoutModel = !PythonRecipeImporter.StartInfoFor("python", ".", [], key).Environment.ContainsKey(ModelAccess.KeyName);
             return Task.FromResult(ImportOutcome.Failed("test"));
         }
 
