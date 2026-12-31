@@ -11,6 +11,7 @@
 @inject SeasonMonth Month
 @inject DAOlicious.Web.Shopping.PantryStore Pantry
 @inject DAOlicious.Web.Planning.MealPlanStore Plan
+@inject HouseholdTaste Taste
 
 <PageTitle>@T["Page.Title", T["Nav.Recipes"]]</PageTitle>
 
@@ -267,7 +268,7 @@ else
             _total = evaluated.Count;
             _dietUnknown = _view.Diet is null ? 0 : evaluated.Count(r => r.Traits is null);
             _pantry = Pantry.All();
-            _recipes = [.. _view.Apply(evaluated, _extras, _audience.People, Month.Current, _pantry)];
+            _recipes = [.. _view.Apply(evaluated, _extras, _audience.People, Month.Current, _pantry, _view.FollowsTaste ? Taste.For(_audience) : null)];
             _offersSeason = _view.OnlyInSeason || evaluated.Any(r => r.Season?.Recipe is not null);
             _offersTried = _view.OnlyTriedByAll || RecipeTriedList.AnyAnswer(evaluated, _extras, _audience.People);
             _offersTastes = _audience.People.Any(p => p.Dislikes is { Count: > 0 });
