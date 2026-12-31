@@ -274,11 +274,11 @@ public sealed partial class MealPlanEndpointsTests : IDisposable
     {
         var day = _today.AddDays(1);
         var pick = await _client.GetAsync(new Uri($"/week/choose?day={Iso(day)}&meal=Lunch", UriKind.Relative));
-        Assert.Equal("/", pick.Headers.Location?.OriginalString);
+        Assert.Equal("/recipes", pick.Headers.Location?.OriginalString);
         var cookie = pick.Headers.GetValues("Set-Cookie").Single(c => c.StartsWith(MealPlanEndpoints.PickCookie, StringComparison.Ordinal));
         _client.DefaultRequestHeaders.Add("Cookie", cookie.Split(';')[0]);
 
-        var home = WebUtility.HtmlDecode(await _client.GetStringAsync(new Uri("/", UriKind.Relative)));
+        var home = WebUtility.HtmlDecode(await _client.GetStringAsync(new Uri("/recipes", UriKind.Relative)));
         Assert.Contains("Wähle ein Rezept für morgen (Mittagessen).", home, StringComparison.Ordinal);
 
         var resp = await PlanAsync(day, meal: "Lunch");
@@ -303,6 +303,28 @@ public sealed partial class MealPlanEndpointsTests : IDisposable
 
         Assert.Equal($"{week}&filled=1", resp.Headers.Location?.OriginalString);
         Assert.Equal((_today, MealSlot.Dinner), (Assert.Single(_plan.GetAll()).Day, _plan.GetAll()[0].Meal));
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task FillWeek_LeavesOutWhatSomebodyDislikes_WhileThereIsMore(bool byDice)
+    {
+        _ = _people.Save(_robin.Id, "Robin", _robin.Settings, ["Kürbis"]);
+        _query.Items.AddRange(Enumerable.Range(0, 14).Select(i => new RecipeListItem(
+            $"r{i}", $"Rezept {i}", "manual", Verdict.Green, false, [], Tags: ["hauptgericht"], CanonicalNames: [i % 2 == 0 ? "kürbis" : "reis"])));
+        var week = MealPlanEndpoints.WeekUrl(_today);
+        Dictionary<string, string> fields = new() { [MealPlanEndpoints.WeekParam] = Iso(MealPlan.WeekStart(_today)) };
+        if (byDice)
+        {
+            fields[MealPlanEndpoints.ModeParam] = WeekFillMode.DiceValue;
+            fields[WeekFillMode.RollField] = "4711";
+        }
+
+        _ = await PostAsync(week, "/week/fill", fields);
+
+        Assert.NotEmpty(_plan.GetAll());
+        Assert.All(_plan.GetAll(), m => Assert.Equal(1, int.Parse(m.RecipeId[1..], CultureInfo.InvariantCulture) % 2));
     }
 
     [Fact]

@@ -80,7 +80,7 @@ public sealed class SettingsLinksTests : IDisposable
     }
 
     [Fact]
-    public async Task Settings_SitBehindTheTopButton_EatingOutIsATab()
+    public async Task Settings_SitBehindTheTopButton_EatingOutIsARowOnToday()
     {
         var html = await _client.GetStringAsync(new Uri("/", UriKind.Relative));
         var tabbar = html[html.IndexOf("class=\"tabbar\"", StringComparison.Ordinal)..];
@@ -88,16 +88,19 @@ public sealed class SettingsLinksTests : IDisposable
 
         Assert.Contains("href=\"/profile\" class=\"topbar__me\"", html, StringComparison.Ordinal);
         Assert.DoesNotContain("href=\"/profile\"", tabbar, StringComparison.Ordinal);
-        Assert.Contains("href=\"/eating-out/menu\"", tabbar, StringComparison.Ordinal);
+        Assert.DoesNotContain("href=\"/eating-out", tabbar, StringComparison.Ordinal);
+        Assert.DoesNotContain("href=\"/diary\"", tabbar, StringComparison.Ordinal);
+        Assert.Contains("href=\"/eating-out\"", html, StringComparison.Ordinal);
+        Assert.Contains("href=\"/diary\"", html, StringComparison.Ordinal);
     }
 
     [Fact]
-    public async Task EatingOut_IsATabRoot_WithoutBackLink()
+    public async Task EatingOut_LeadsBackToToday()
     {
         foreach (var path in new[] { "/eating-out", "/eating-out/menu", RestaurantEndpoints.PagePath })
         {
             var html = await _client.GetStringAsync(new Uri(path, UriKind.Relative));
-            Assert.DoesNotContain("class=\"back-link\"", html, StringComparison.Ordinal);
+            Assert.Contains("href=\"/\" class=\"back-link\"", html, StringComparison.Ordinal);
         }
     }
 }

@@ -26,7 +26,7 @@ review slots any more. Three roles, each as its own cloud session:
                                                                    checks plan, diff, CI, UI
                                ◄──────────────────────────────── changes needed
                                next run works them off
-                               → trigger again ─────────────────►  ✔ approval + CI green
+                               → trigger again ─────────────────►  ✔ approval → all tests, green
                                                                    → squash merge → deploy
 ```
 
@@ -54,8 +54,8 @@ review slots any more. Three roles, each as its own cloud session:
   subagent with an empty context), unless all review places are taken: then a working run
   picks the PR up before it ends (see [limits.md](limits.md), "Start budget and run ledger"). The hourly review run is only the safety net for
   anything left behind. The reviewer writes no code and merges only with a verdict for
-  exactly the current commit and green CI; while CI is still running it turns on GitHub
-  auto-merge instead of waiting (reviewer.md step 4). Whoever pushes to a PR with
+  exactly the current commit and green CI. For an approved PR the reviewer turns on GitHub
+  auto-merge, which starts the full tests and merges when they pass (reviewer.md step 4). Whoever pushes to a PR with
   auto-merge on turns it off first.
 - **Parallel without chaos:** shared files are avoided by design (changelog fragments,
   components per page section, auto-loaded CSS/JS; ADR 0023). The developer resolves conflicts by merging `master` in (no
@@ -88,13 +88,14 @@ review slots any more. Three roles, each as its own cloud session:
 
 - **GitHub Actions minutes:** free on standard runners since the repo is public. The real
   limit is concurrency: GitHub Free runs at most 20 jobs at a time for the whole account,
-  and CI, CodeQL, deploy and the footer workflow share them. So CI skips drafts and runs in
-  full on "ready", every later push and every master push; `scripts/ci-scope.sh` leaves out
+  and CI, CodeQL, deploy and the footer workflow share them. So CI skips drafts, runs the
+  short checks on "ready" and every later push, and everything once per approved head and on
+  every master push ([ADR 0101](../adr/0101-full-tests-after-the-approval.md)); `scripts/ci-scope.sh` leaves out
   the jobs a change cannot affect (docs and automation scripts: only the light web tests,
   which check docs links across the repo; knowledge base, `extension/` and `e2e/`: the light web
   tests instead of all; code and texts of the app: no image build; a knowledge base change that
   leaves the demo data as it is: only the `@ingest` browser tests, [e2e/README.md](../../e2e/README.md)). Try a change with
-  `git diff --name-only origin/master... | scripts/ci-scope.sh -`. PRs run the phone E2E only,
+  `git diff --name-only origin/master... | scripts/ci-scope.sh -`. Approved PRs run the phone E2E only,
   the desktop E2E runs on every master push. Master runs are never cancelled (that turns the
   README badge red); one that is overtaken by a newer push skips its checks. E2E specs that change the shared week
   plan run one after the other (project `handy-plan`). Run `scripts/check.sh` locally

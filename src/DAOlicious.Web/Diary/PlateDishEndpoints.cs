@@ -1,5 +1,7 @@
 using DAOlicious.Domain;
 using DAOlicious.Web.EatingOut;
+using DAOlicious.Web.History;
+using DAOlicious.Web.Household;
 using DAOlicious.Web.Import;
 using DAOlicious.Web.Profiles;
 
@@ -72,13 +74,14 @@ public static class PlateDishEndpoints
             var now = time.GetUtcNow();
             var guess = new PlateGuess(dish, review.Answers, person.Settings, language: null);
             var meal = new DiaryEntry(
-                "", person.Id, DiaryEndpoints.ParseTime(review.At, audiences, now), DiaryKind.Meal,
+                StoreText.NewId(), person.Id, DiaryEndpoints.ParseTime(review.At, audiences, now), DiaryKind.Meal,
                 Title: review.Name, Foods: guess.Foods(), Nutrition: guess.Nutrition?.Values);
             if (!diary.Add(meal, now))
             {
                 return Results.LocalRedirect(PageHref(id, from, problem: "name"));
             }
 
+            _ = ctx.RequestServices.CurrentHousehold().RecordMeal(person.Id, meal.Id, now);
             drafts.DeletePlate(id, owner);
             return Results.LocalRedirect(DiaryEndpoints.PageHref(person.Id, "mahlzeit"));
         });

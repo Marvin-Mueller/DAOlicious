@@ -205,7 +205,7 @@ public sealed class StepPhotoEndpointTests : IDisposable
 
         var resp = await Upload(token, 3, 1, RecipeMediaTests.Jpeg);
 
-        Assert.Equal("/", resp.Headers.Location?.OriginalString);
+        Assert.Equal("/recipes", resp.Headers.Location?.OriginalString);
         Assert.Null(_host.Extras.Get("brot").StepPhotos);
     }
 }

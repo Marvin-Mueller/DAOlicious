@@ -29,7 +29,7 @@ test('A favourite becomes a cookbook, to keep or to give away', async ({ page },
 
   await setFavourite(page, true);
 
-  await page.goto('/');
+  await page.goto('/recipes');
   await page.getByTestId('cookbook-card').click();
   await expect(page.getByRole('heading', { level: 1, name: 'Kochbuch' })).toBeVisible();
   const sheets = page.locator('.menu-sheets').last();

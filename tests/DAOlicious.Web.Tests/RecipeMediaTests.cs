@@ -112,14 +112,14 @@ public sealed class RecipeMediaEndpointTests : IDisposable
 
         var resp = await _host.PostAsync("/recipes/delete", token, ("recipeId", "gratin"));
 
-        Assert.Equal("/?deleted=gratin", resp.Headers.Location?.OriginalString);
-        var list = await _host.Client.GetStringAsync(new Uri("/?deleted=gratin", UriKind.Relative));
+        Assert.Equal("/recipes?deleted=gratin", resp.Headers.Location?.OriginalString);
+        var list = await _host.Client.GetStringAsync(new Uri("/recipes?deleted=gratin", UriKind.Relative));
         Assert.DoesNotContain("href=\"/recipe/gratin\"", list, StringComparison.Ordinal);
         Assert.Contains("action=\"/recipes/restore\"", list, StringComparison.Ordinal);
         Assert.Contains("Kartoffelgratin", list, StringComparison.Ordinal);
 
         _ = await _host.PostAsync("/recipes/restore", token, ("recipeId", "gratin"));
-        Assert.Contains("href=\"/recipe/gratin\"", await _host.Client.GetStringAsync(new Uri("/", UriKind.Relative)), StringComparison.Ordinal);
+        Assert.Contains("href=\"/recipe/gratin\"", await _host.Client.GetStringAsync(new Uri("/recipes", UriKind.Relative)), StringComparison.Ordinal);
     }
 
     [Fact]
