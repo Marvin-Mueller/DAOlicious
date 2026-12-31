@@ -28,6 +28,19 @@ public sealed partial class ShoppingListStore
         }
     }
 
+    /// <summary>
+    /// The market of the current trip, else the one of the last trip (remembered when the
+    /// trip ended), so the next shop can suggest it first; null when there was none.
+    /// </summary>
+    public string? LastTripMarketId()
+    {
+        lock (_gate)
+        {
+            var trip = _trip.Load(t => t is not null)?.FirstOrDefault();
+            return trip?.MarketId is { Length: > 0 } current ? current : trip?.LastMarketId;
+        }
+    }
+
     /// <summary>When the running trip began; null when none runs or it began before this was kept.</summary>
     public DateTimeOffset? TripSince()
     {
