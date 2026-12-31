@@ -36,6 +36,7 @@ class GitHub:
         self.conflicts: dict[int, list[bool | None]] = {}
         self.heads: dict[str, int] = {}
         self.errors: list[dict] = []
+        self.notes: list[dict] = []
         self.deploys: list[tuple[str, int]] = []
         self.issues: list[dict] = []
         self.budget = dict(BUDGET)
@@ -78,14 +79,23 @@ class GitHub:
             }
         )
 
-    def comment(self, issue: int, body: str, minutes: float) -> None:
-        self.comments.setdefault(issue, []).append({"body": body, "created_at": self.at(minutes)})
+    def comment(
+        self, issue: int, body: str, minutes: float, author: str = "Marvin-Mueller"
+    ) -> None:
+        self.comments.setdefault(issue, []).append(
+            {"body": body, "created_at": self.at(minutes), "user": {"login": author}}
+        )
+
+    def note(self, body: str, minutes: float = 5) -> None:
+        self.notes.append({"body": body, "created_at": self.at(minutes)})
 
     def api(self, path: str) -> Any:
         tail = path.partition("?")[0].split("/")
         answer: Any = self.prs
         if "/DAOlicious-data/" in path:
-            answer = self.errors if "prod-error" in path else []
+            answer = (
+                self.errors if "prod-error" in path else self.notes if "comments" in path else []
+            )
         elif tail[-1] == "comments":
             page = int(path.partition("&page=")[2] or 1)
             answer = self.comments.get(int(tail[-2]), [])[(page - 1) * 100 : page * 100]
@@ -181,7 +191,7 @@ def test_handback_a_fan_out_run_takes_none(
 def test_production_error_with_an_open_fix_starts_nobody(
     github: GitHub, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    github.errors = [{"number": 1, "labels": []}]
+    github.errors = [{"number": 1, "labels": [], "comments": 0}]
     github.budget["finish_only"] = "yes"
     assert result(github, capsys) == "handback_fires=1"
     assert result(github, capsys, "dev") == "successor=yes"
@@ -193,7 +203,7 @@ def test_production_error_with_an_open_fix_starts_nobody(
 def test_production_error_and_its_handed_back_fix_are_one_piece_of_work(
     github: GitHub, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    github.errors = [{"number": 1, "labels": []}]
+    github.errors = [{"number": 1, "labels": [], "comments": 0}]
     github.pr(1, "auto:changes-requested", ref="auto/fix-error", body=FIX)
     assert result(github, capsys) == "handback_fires=1"
 
@@ -236,7 +246,7 @@ def test_a_half_done_fix_covers_its_error_only_while_someone_works_on_it(
 def test_a_fix_stands_only_for_its_own_error(
     github: GitHub, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    github.errors = [{"number": 1, "labels": []}]
+    github.errors = [{"number": 1, "labels": [], "comments": 0}]
     github.pr(1, "auto:in-progress", ref="auto/fix-other", body=f"{FIX}2")
     assert result(github, capsys) == "handback_fires=1"
     github.pr(4, "auto:in-progress", body=FIX.replace("Fixes", "Not fixed here:"))
@@ -322,6 +332,52 @@ def test_manual_pr_is_left_alone_while_its_head_is_fresh(
     assert result(github, capsys) == "handback_fires=0"
     github.heads["s1"] = 40
     assert result(github, capsys) == "handback_fires=1"
+
+
+def test_manual_pr_is_left_to_its_thread_after_a_verdict(
+    github: GitHub, capsys: pytest.CaptureFixture[str]
+) -> None:
+    github.pr(1, "auto:changes-requested", ref="claude/a")
+    github.pr(2, "auto:changes-requested")
+    for n in (1, 2):
+        github.comment(n, f"<!-- auto-review verdict=changes sha=s{n} round=1 -->", 40)
+    assert result(github, capsys) == "handback_fires=1"
+    github.comments[1][0]["created_at"] = github.at(70)
+    assert result(github, capsys) == "handback_fires=2"
+    github.comment(1, "<!-- auto-review verdict=changes sha=s1 round=9 -->", 5, "stranger")
+    assert result(github, capsys) == "handback_fires=2"
+
+
+def test_production_error_that_waits_for_its_proof_starts_nobody(
+    github: GitHub, capsys: pytest.CaptureFixture[str]
+) -> None:
+    github.errors = [{"number": 1, "labels": [], "comments": 1}]
+    github.note("A new low.")
+    assert result(github, capsys) == "handback_fires=1"
+    github.note(f"<!-- auto-wait until={github.at(-60)} -->\nLive.")
+    assert result(github, capsys) == "handback_fires=0"
+    github.note(f"<!-- auto-wait until={github.at(5)} -->\nLive.")
+    assert result(github, capsys) == "handback_fires=1"
+
+
+@pytest.mark.parametrize(
+    ("until", "written", "waiting"),
+    [
+        ("<time>", 5, 1),
+        ("tomorrow", 5, 1),
+        ("2099-01-01", 5, 0),
+        ("2099-01-01T00:00:00", 5, 0),
+        ("2099-01-01T00:00:00Z", 5, 0),
+        ("2099-01-01T00:00:00Z", 2 * 24 * 60 + 5, 1),
+        ("2020-01-01", 5, 1),
+    ],
+)
+def test_a_slip_in_the_wait_marker_neither_stops_nor_hides_anything(
+    github: GitHub, capsys: pytest.CaptureFixture[str], until: str, written: int, waiting: int
+) -> None:
+    github.errors = [{"number": 1, "labels": [], "comments": 1}]
+    github.note(f"<!-- auto-wait until={until} -->", written)
+    assert result(github, capsys) == f"handback_fires={waiting}"
 
 
 @pytest.mark.parametrize(("newest", "waiting"), [("success", 0), ("failure", 1)])

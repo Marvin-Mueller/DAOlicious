@@ -21,13 +21,15 @@ const areas = /.*\.areas\.spec\.ts/;
 // on the fresh household, one after the other, before the fresh specs. So does the spec that needs
 // a shopping list with exactly one open line, the one whose saved market the others must not meet, and
 // the scan, whose drafts look like those of the add-recipe specs.
-// So does the market learned from own brands, which chooses favourites and a trip.
+// And the one that stores the recipe of the fixed model answer: leftover-draft expects it is not there.
 // The add-recipe specs and the host's scan too: the ring and the message on the round button tell of every import of the household, one at a time.
 // And the one whose person's photo shows on every page and is gone a moment later: a page another spec was
 // loading then missed the picture. And the trip abroad: it needs a favourite market, which this household must not have.
 // So does the list motion, which needs a pantry nobody else fills.
 // And the history, whose undo leaves out what another spec changed meanwhile.
-const alone = /(in-store|shopping-last-tick|live-pages|instant-pages|instant-prefetch|instant-budget|count-roll|list-motion|cook-together|scan-any|scan-keep|add-recipe|host-scan|person-photo|shopping-abroad|learned-market|history)\.fresh\.spec\.ts/;
+const alone = /(in-store|shopping-last-tick|live-pages|instant-pages|instant-prefetch|instant-budget|count-roll|list-motion|cook-together|scan-any|scan-keep|add-recipe|add-recipe-sure|host-scan|person-photo|shopping-abroad|history)\.fresh\.spec\.ts/;
+// A new spec of this kind says so in its name (*.alone.fresh.spec.ts), then nobody has to touch the list above.
+const aloneByName = /.*\.alone\.fresh\.spec\.ts/;
 // Specs that plan and remove dishes in the shared week plan of the demo household. In parallel
 // workers they removed or counted each other's dishes (flaky in CI), so they run one after
 // the other in their own phone project; the other specs keep running in parallel beside them.
@@ -58,7 +60,7 @@ export default defineConfig({
     { name: 'desktop', testIgnore: [fresh, firstRun, areas, phonePlanOnly], use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 }, channel, launchOptions } },
     { name: 'handy-first-run', testMatch: firstRun, use: { ...devices['Pixel 7'], baseURL: freshURL, channel, launchOptions } },
     { name: 'handy-areas', testMatch: areas, dependencies: ['handy-first-run'], use: { ...devices['Pixel 7'], baseURL: freshURL, channel, launchOptions } },
-    { name: 'handy-alone', testMatch: alone, workers: 1, dependencies: ['handy-areas'], use: { ...devices['Pixel 7'], baseURL: freshURL, channel, launchOptions } },
-    { name: 'handy-fresh', testMatch: fresh, testIgnore: alone, dependencies: ['handy-alone'], use: { ...devices['Pixel 7'], baseURL: freshURL, channel, launchOptions } },
+    { name: 'handy-alone', testMatch: [alone, aloneByName], workers: 1, dependencies: ['handy-areas'], use: { ...devices['Pixel 7'], baseURL: freshURL, channel, launchOptions } },
+    { name: 'handy-fresh', testMatch: fresh, testIgnore: [alone, aloneByName], dependencies: ['handy-alone'], use: { ...devices['Pixel 7'], baseURL: freshURL, channel, launchOptions } },
   ],
 });

@@ -8,7 +8,7 @@
    list shows for this person. Part of the person form: a row of the person list with its sheet.
   Hidden while no recipe has stored scores (no food table at ingest yet),
    unless the person already chose one and wants it off again. *@
-@if (_offered && Areas.Shows(DAOlicious.Web.Household.FeatureArea.Nutrition))
+@if (_offered && Areas.Get().Offers(DAOlicious.Web.Household.FeatureArea.Nutrition))
 {
 <li>
 <SettingsRow Sheet="person-nutrition" Icon="grid" Title="@T["People.Nutrition"]" Meta="@Label(Value)" Tour="person-list-score" TestId="person-row-nutrition" />

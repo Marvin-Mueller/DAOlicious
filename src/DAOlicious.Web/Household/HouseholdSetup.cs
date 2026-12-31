@@ -28,9 +28,9 @@ public static class HouseholdSetup
             var logger = sp.GetRequiredService<ILogger<HouseholdStores>>();
             // Further households use the same file names in households/<id>/.
             return new HouseholdRegistry(
-                new HouseholdStores(HouseholdRegistry.HomeId, home, clock, profilesFileName, draftsRoot: homeDrafts, zone: zone, logger: logger),
+                HouseholdSettling.Begin(new HouseholdStores(HouseholdRegistry.HomeId, home, clock, profilesFileName, draftsRoot: homeDrafts, zone: zone, logger: logger)),
                 sp.GetRequiredService<HouseholdIndex>(),
-                (entry, dir) => new HouseholdStores(entry.Id, new HouseholdFolder(dir), clock, profilesFileName, zone: zone, logger: logger));
+                (entry, dir) => HouseholdSettling.Begin(new HouseholdStores(entry.Id, new HouseholdFolder(dir), clock, profilesFileName, zone: zone, logger: logger)));
         });
 
         // Sending a recipe to another household works across two households' stores.
