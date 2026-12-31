@@ -217,12 +217,16 @@ public sealed partial class TraitMatcher
 
             // "und Scheiben Speck" and "zum Servieren Butter" end the line with a food. Not in a list: "ohne Nüsse und
             // ohne Soja" adds no soy.
-            return (known == RestOfPurpose || known == WhatFor)
+            if ((known == RestOfPurpose || known == WhatFor)
                 && FirstOtherWord(known, text, position, segmentEnd) is { } food
-                && !OnlyStates(text[food..segmentEnd])
-                    // Not in front of a new purpose: what follows it would be cut off as its aside.
-                    ? Math.Min(food, maybeAFood > context ? maybeAFood.Value : food)
-                    : segmentEnd < end && text[segmentEnd] is ':' or ';' ? segmentEnd : end;
+                && !OnlyStates(text[food..segmentEnd]))
+            {
+                // Not in front of a new purpose: what follows it would be cut off as its aside.
+                return Math.Min(food, maybeAFood > context ? maybeAFood.Value : food);
+            }
+
+            // "zum Servieren: Butter"
+            return segmentEnd < end && text[segmentEnd] is ':' or ';' ? segmentEnd : end;
         }
 
         private static bool OnlyStates(string text) =>
