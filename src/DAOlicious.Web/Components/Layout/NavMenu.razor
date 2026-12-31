@@ -55,7 +55,8 @@
         || Path.StartsWith("diary", StringComparison.Ordinal)
         || Path.StartsWith("eating-out", StringComparison.Ordinal);
 
-    private bool IsRecipes => Path is "recipes" or "cookbook"
+    private bool IsRecipes => Path == "recipes"
+        || Path.StartsWith("cookbook", StringComparison.Ordinal)
         || Path.StartsWith("recipe/", StringComparison.Ordinal)
         || Path.StartsWith("import", StringComparison.Ordinal);
 

@@ -1,0 +1,23 @@
+@using DAOlicious.Web.Recipes
+
+@* Takes one finished cooking back (docs/features/after-cooking.md): pantry, shopping list and answers. *@
+<form method="post" action="@CookFinish.UndoPath" data-enhance class="notice__action">
+    <AntiforgeryToken />
+    <input type="hidden" name="id" value="@Id" />
+    @if (FromPantry)
+    {
+        <input type="hidden" name="from" value="pantry" />
+    }
+    <button type="submit" class="btn btn--quiet" aria-label="@Label">@T["Menu.Undo"]</button>
+</form>
+
+@code {
+    /// <summary>Id of the finished cooking.</summary>
+    [Parameter, EditorRequired] public string Id { get; set; } = "";
+
+    /// <summary>Come back to the pantry instead of the recipe.</summary>
+    [Parameter] public bool FromPantry { get; set; }
+
+    /// <summary>Says which dish, where several buttons stand below each other.</summary>
+    [Parameter] public string? Label { get; set; }
+}

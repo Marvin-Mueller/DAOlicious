@@ -1,4 +1,5 @@
 using DAOlicious.Web.Household;
+using DAOlicious.Web.Planning;
 using DAOlicious.Web.Profiles;
 
 namespace DAOlicious.Web.Cookbooks;
@@ -9,7 +10,7 @@ namespace DAOlicious.Web.Cookbooks;
 /// </summary>
 /// <param name="Title">Its name; null for the default one.</param>
 /// <param name="Dedication">The line under the name; null for none.</param>
-/// <param name="Design">Key of the design picked by hand (<see cref="Planning.MenuDesign"/>); null while it follows the name.</param>
+/// <param name="Design">Key of the design picked by hand (<see cref="MenuDesign"/>); null while it follows the name.</param>
 /// <param name="Gift">Made to be given away: nothing about the household's health and no text or picture of others.</param>
 /// <param name="LeftOut">Favourites that are not in the book.</param>
 /// <param name="Cover">Recipe whose photo is on the cover; null for the first one that has a photo.</param>
@@ -21,6 +22,13 @@ public sealed record Cookbook(
 
     /// <summary>Longest dedication.</summary>
     public const int MaxDedication = 140;
+
+    /// <summary>The design that suits its words, unless another one is picked.</summary>
+    public MenuDesign SuggestedDesign => MenuDesign.Suggest($"{Title} {Dedication}", null);
+
+    /// <summary>The design it is printed in.</summary>
+    /// <param name="own">The household's own designs.</param>
+    public MenuDesign DesignFrom(IReadOnlyList<MenuDesign> own) => MenuDesign.Find(Design, own) ?? SuggestedDesign;
 
     /// <summary>Trimmed and cut to <paramref name="max"/>; null when nothing is left.</summary>
     public static string? Clean(string? text, int max)

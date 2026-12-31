@@ -39,7 +39,7 @@ The last two get longer on purpose: they are rarer than the first three.
 | Diary, eating out (allergy card first) | rows on Today |
 | One idea a day: new find, journey dish or a fitting recipe | Today |
 | Search, filters, new finds, shelves | Recipes |
-| Adding a recipe | the one round button beside the tabs; the "+" on Recipes goes once that button takes links, photos and own recipes (its own change) |
+| Adding a recipe | the one round button beside the tabs (links, photos, own recipes) |
 | Journey, cookbook | tiles on Recipes (stage 3) |
 | Time, people, nutrition | one strip under the recipe title (stage 2) |
 | "How was it?", photos, voices, notes and versions, category and source | list "More about this recipe" (stage 2) |
