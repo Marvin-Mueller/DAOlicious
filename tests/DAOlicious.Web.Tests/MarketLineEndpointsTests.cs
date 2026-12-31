@@ -51,6 +51,7 @@ public sealed partial class MarketEndpointsTests
         var all = _list.GetAll();
         Assert.Equal(["node/1", null], all.Select(e => e.MarketId));
         Assert.Equal([false, true], all.Select(e => e.Done));
+        Assert.Null(all[1].BoughtAt); // moved first, then ticked: not bought at the old market
     }
 
     [Fact]
