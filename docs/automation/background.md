@@ -54,8 +54,8 @@ review slots any more. Three roles, each as its own cloud session:
   subagent with an empty context), unless all review places are taken: then a working run
   picks the PR up before it ends (see [limits.md](limits.md), "Start budget and run ledger"). The hourly review run is only the safety net for
   anything left behind. The reviewer writes no code and merges only with a verdict for
-  exactly the current commit and green CI. The approval starts the full tests, and the reviewer
-  turns on GitHub auto-merge instead of waiting for them (reviewer.md step 4). Whoever pushes to a PR with
+  exactly the current commit and green CI. For an approved PR the reviewer turns on GitHub
+  auto-merge, which starts the full tests and merges when they pass (reviewer.md step 4). Whoever pushes to a PR with
   auto-merge on turns it off first.
 - **Parallel without chaos:** shared files are avoided by design (changelog fragments,
   components per page section, auto-loaded CSS/JS; ADR 0023). The developer resolves conflicts by merging `master` in (no

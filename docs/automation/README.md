@@ -74,7 +74,6 @@ playbook it needs:
 | `auto:stacked` | stacked PR, its base is another open PR |
 | `auto:core` | built from the core track (developer.md 4a counts it for the 70/30 split) |
 | `auto:urgent` | fixes a security hole, or food shown as tolerable that is not (missed allergen or intolerance, false green or yellow); reviewed and reworked before everything else. Nothing else gets it, Dependabot updates neither (reviewer-deps.md) |
-| `auto:full-ci` | starts all tests for the current head, once a review has approved it (set only by `scripts/full-tests.sh`); it is no approval, and after a push it means nothing |
 | `auto:needs-human` | only the maintainer can go on (see "Guardrails", and the cases the playbooks name); never because of the number of review rounds |
 
 
@@ -86,7 +85,7 @@ playbook it needs:
   the other workflows, `scripts/ci-scope.sh`, `scripts/guardrails.sh`, the setup hook (`.claude/settings.json`,
   `scripts/setup-cloud.sh`), the architecture tests (`tests/DAOlicious.Architecture.Tests/`)
   and the playbooks in `docs/automation/` (all `.md` files except `ideas.md` and
-  `prod-access.md`) plus `scripts/run-budget.sh`, `scripts/full-tests.sh`, `scripts/auto-triage.py`, the
+  `prod-access.md`) plus `scripts/run-budget.sh`, `scripts/auto-triage.py`, the
   scripts of the deploy (`scripts/newer-deploy.sh`, `scripts/memory-check.py`) and those of
   the backup and the watch (`scripts/backup.sh` with `deploy/restore-data.sh`, `scripts/watch-live.py`).
   Moving such a file away counts as changing it. For auto PRs, CI runs `scripts/guardrails.sh`
@@ -96,9 +95,10 @@ playbook it needs:
   the short checks (guardrails, build, unit tests, web tests that only read source files, ingest,
   extension); all web tests, browser tests and the Docker image run once, for the head a review has
   approved. Until then the required checks ".NET" and "Build Docker image" are missing and GitHub
-  refuses the merge. "Green CI" for a merge always means both parts. Merging by hand needs them too:
-  run `scripts/full-tests.sh <pr> <head sha>` or put the label `auto:full-ci` on the PR (take it off
-  first if it is there).
+  refuses the merge. Turning on auto-merge starts that run, so an approved PR is always merged
+  through auto-merge, by hand as well ("Enable auto-merge" on the PR page). To start it again for
+  the same head or after a push, turn auto-merge off and on. "Green CI" for a merge always means
+  both parts.
 - Questions to the maintainer only for new accounts, cost, secrets/keys, irreversible data
   changes or a product choice only the maintainer can make (label `auto:needs-human`).
 - **No round limit:** a PR gets correction rounds, without asking, until the review passes.

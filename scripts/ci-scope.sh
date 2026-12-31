@@ -57,7 +57,7 @@ for_path() {
       | scripts/newer-deploy.sh) python=true ;;
     scripts/memory-check.py) docker=true ;;
     # Tools of the automation and the maintainer: no build, no test and no page reads them.
-    scripts/run-budget.sh | scripts/full-tests.sh | scripts/scorecard.py | scripts/stylelint.sh \
+    scripts/run-budget.sh | scripts/scorecard.py | scripts/stylelint.sh \
       | scripts/duplication.sh | scripts/check.sh | scripts/live-check.sh | scripts/setup-cloud.sh | scripts/zap-* \
       | scripts/screenshots.sh | scripts/app-screens.sh | scripts/screenshots/* | scripts/icons.sh | scripts/icons/* | scripts/phosphor.sh | scripts/phosphor/*)
       ;;

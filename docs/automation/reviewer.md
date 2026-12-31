@@ -90,7 +90,7 @@ get control back when the slowest one is done and a finished verdict must not wa
 > cannot have caused (reviewer.md section 2, step 1; for that you may read the check runs of
 > `master` and of other PRs, nothing else of them). Filter big outputs. Remove
 > your worktree at the end. GitHub only through `gh api`; never push, never merge,
-> start no CI jobs except in point 3.
+> never start CI jobs.
 > Write only these, and only on this PR, in English and without any AI attribution:
 > 1. Your verdict, one comment. First line exactly
 >    `<!-- auto-review verdict=approve|changes sha=<full sha> round=<round> -->` (only blocking
@@ -101,9 +101,6 @@ get control back when the slowest one is done and a finished verdict must not wa
 > 2. Only for `changes`: remove the labels `auto:review-requested` and `auto:in-progress`,
 >    add `auto:changes-requested` (in every round, there is no limit), and edit the lock
 >    comment to `<!-- auto-lock released run=<rev-id> -->`.
-> 3. Only for `approve`: start the full tests, which run once per approved head, with
->    `scripts/full-tests.sh <n> <full sha>` from the main checkout, and add its output line to your
->    final message. Whatever it prints, do nothing more about it.
 >
 > The web tests, browser tests and Docker image have not run on this head yet, and the checks
 > ".NET" and "Build Docker image" are missing: that is normal and no finding. Run the web and browser
@@ -181,8 +178,8 @@ comment is the oldest does sections 2a to 2c; the others skip them.
    away anyway** (steps 2 and 3), only the merge waits for CI (step 4).
    **Red after the approval** (the full tests failed): look at the log. Not caused by the PR: start
    the failed jobs again once, as above; the approval stays valid. Did it come from a broken
-   `master`, a re-run would test the same merge commit and fail again: once `master` is green, start
-   a new run with `scripts/full-tests.sh <n> <head-sha> --again`; until then leave the PR as it is.
+   `master`, a re-run would test the same merge commit and fail again: once `master` is green, turn
+   auto-merge off and on again, which starts a new run; until then leave the PR as it is.
    Caused by the PR, or red again without `master` being the reason: turn auto-merge off, post a
    `changes` verdict for this SHA with the log excerpt, set `auto:changes-requested` and remove
    `auto:review-requested`.
@@ -198,9 +195,7 @@ comment is the oldest does sections 2a to 2c; the others skip them.
    instruction. Only blocking findings prevent approval.
    - *Changes needed:* remove label `auto:review-requested`,
      set `auto:changes-requested`, in every round (no round limit).
-   - *Approval:* start the full tests, unless the reviewer subagent did:
-     `scripts/full-tests.sh <n> <head-sha>` (backlog PRs and deltas of a `master` merge too; it starts
-     them only once per head). Then continue with step 4.
+   - *Approval:* continue with step 4.
 4. **Merge**, only with verdict `approve` for exactly the current head SHA (re-read
    `head.sha` right before acting) and PR `mergeable`:
    - **Master must be green first.** Read the latest finished CI run on `master`
@@ -209,26 +204,27 @@ comment is the oldest does sections 2a to 2c; the others skip them.
      that fixes exactly that failure; add `Waiting for green master CI.` to your verdict
      comment. Desktop E2E runs only on `master` pushes, so a PR can be green and still
      break `master` (2026-12-10: #538 left master red for 30 merges).
-   - **The full tests must have been started for this head.** `scripts/full-tests.sh <n> <head-sha>`
-     starts them if nobody did (`--fixes-master` for the PR that repairs `master`). On `no`, act on
-     its reason (conflict: below; red master: above; stacked: wait for the base) and do not merge.
-   - **All check runs already `success` (or `skipped`), ".NET" and "Build Docker image" among
-     them:** merge directly, SHA-pinned:
-     `gh api -X PUT repos/Marvin-Mueller/DAOlicious/pulls/<n>/merge -f merge_method=squash -f sha=<head-sha>`.
-   - **Checks still running or not there yet** (the full tests take 15 minutes or
-     more): do not wait. Turn on auto-merge:
+   - **Turn on auto-merge; that starts the full tests** (ADR 0101: web tests, browser tests and
+     Docker image, 15 minutes or more). Do it as soon as the PR is approved and none of its short
+     checks is red, and do not wait for the result:
      `gh api -X PUT repos/Marvin-Mueller/DAOlicious/pulls/<n>/ccr/auto_merge -f merge_method=squash`,
      then re-read `head.sha`: if it is no longer the approved SHA, turn auto-merge off
      again (`gh api -X DELETE .../pulls/<n>/ccr/auto_merge`) and treat the PR as
      unreviewed. GitHub merges once the required checks of the `master` ruleset pass;
      red checks keep it open (the developer agent picks it up). Add a line
      `Auto-merge on for <head-sha>.` to your verdict comment.
+   - **Never merge directly before that run:** ".NET" and "Build Docker image" are missing until it
+     is done, and GitHub refuses the merge. If a PR has them green for the approved head and
+     auto-merge is off (or cannot be turned on because everything is green), merge directly, SHA-pinned:
+     `gh api -X PUT repos/Marvin-Mueller/DAOlicious/pulls/<n>/merge -f merge_method=squash -f sha=<head-sha>`.
+   - **App checks are not required ones,** so auto-merge does not wait for them: if the PR has "App (…)"
+     checks, turn it on only once they are green.
    - **App job without a Mac:** GitHub cancels "App (iOS simulator, Mac Catalyst)" after 15
      minutes without a free runner. `app-retry.yml` starts it again by itself, up to 8 times;
      do not start it by hand while a retry is queued. The approval stays valid, the next run merges.
-   - If auto-merge cannot be turned on (setting off, API error; not when auto mode refuses it, section 1): fall back to waiting up
-     to 20 min for the checks (every 60 s), then merge directly as above; after that
-     the next run takes over, your verdict for this SHA stays valid and is not repeated.
+   - If auto-merge cannot be turned on (setting off, API error; not when auto mode refuses it, section 1), the
+     full tests do not start and nothing can merge: the next run tries again, your verdict for this
+     SHA stays valid and is not repeated. Say so in your final message.
    GitHub deletes the head branch after the merge ("Automatically delete head
    branches"). The merge deploys automatically to https://daolicious.fly.dev. If the PR is not mergeable
    (conflict, e.g. because a parallel PR was just merged) and your verdict is `approve`,
@@ -236,8 +232,8 @@ comment is the oldest does sections 2a to 2c; the others skip them.
    `git merge origin/master`, resolve, run the suites the conflicting files need
    (`scripts/check.sh` targeted), push, then review **only the delta** of that merge
    (`git diff <approved-sha> <new-sha>` minus what came from master) and post a short
-   verdict for the new SHA (`round=<n>`, "Delta: merge of master, conflicts in …"), start its full
-   tests (step 3), then merge as above. Hand back with "Conflict with master, please merge master in" and
+   verdict for the new SHA (`round=<n>`, "Delta: merge of master, conflicts in …"), then merge
+   as above. Hand back with "Conflict with master, please merge master in" and
    `auto:changes-requested` only when a conflict needs a product or design decision, or
    the branch is not `auto/*`. A developer's merge of `master` that only changes conflict
    spots is likewise reviewed as a delta.
@@ -260,7 +256,7 @@ No open PR may be left lying around. Go through **all** open PRs:
   `mergeable` is `false` (with or without auto-merge on) is resolved **in this run** as in
   step 4: turn auto-merge off, merge `master` in on its `auto/*` branch (changelog
   conflicts: take `master`'s files and move the PR's entry into `changelog.d/`), push,
-  review the delta, approve the new SHA, start its full tests and turn auto-merge on again. On 2026-12-07 #70 and
+  review the delta, approve the new SHA and turn auto-merge on again. On 2026-12-07 #70 and
   #74 sat approved with auto-merge on and a conflict, and nobody acted, because GitHub
   never merges a conflicting PR and the guard below only looked at the SHA. Not `auto/*`
   (a `claude/…` branch): `handback_fires` counts it and a developer adopts it, except on protected

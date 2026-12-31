@@ -1,44 +1,37 @@
 name: Full tests
-# scripts/full-tests.sh finds the runs that test something by this title.
-run-name: "${{ github.event.label.name == 'auto:full-ci' && 'Full tests' || 'Nothing to test' }}: ${{ github.event.pull_request.title }}"
 
-# All tests of a pull request, once, for the head a review has approved. The label
-# `auto:full-ci` starts them (scripts/full-tests.sh; docs/automation/reviewer.md, section 2).
+# All tests of a pull request, once, for the head a review has approved: turning on auto-merge
+# starts them (docs/automation/reviewer.md, section 2, step 4).
 #
 # Two required checks of the master ruleset come only from here: ".NET" and "Build Docker
 # image". Until this has run for a head, they are missing and GitHub refuses the merge, so a
-# push after the approval needs a new run. Why it is built like this: ADR 0101.
+# push after the approval needs a new run: auto-merge off and on again. Why: ADR 0101.
 
 on:
   pull_request:
-    # A push starts no tests, it only stops those of the old head (concurrency).
-    types: [labeled, synchronize]
+    # No other type here. Every event starts a run of its own, and after a later run without the
+    # two checks GitHub no longer let the PR merge, although the earlier run was green (ADR 0101).
+    types: [auto_merge_enabled]
 
 permissions:
   contents: read
 
-# Every other label also starts a run in which all jobs are skipped; in a group of its own it
-# cannot cancel the tests.
 concurrency:
-  group: full-tests-${{ github.ref }}${{ github.event.action == 'labeled' && github.event.label.name != 'auto:full-ci' && format('-{0}', github.run_id) || '' }}
+  group: full-tests-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   full:
-    if: github.event.action == 'labeled' && github.event.label.name == 'auto:full-ci' && !github.event.pull_request.draft
     uses: ./.github/workflows/tests.yml
     with:
       all: true
 
-  # Reports the result under the names in the ruleset. A skipped check counts as passed there,
-  # so a run for another label must not leave one behind: GitHub fills in a name from the
-  # matrix only when the job really runs, a skipped one is called "matrix.check".
-  # Keep the names in the matrix.
+  # Reports the result under the names in the ruleset. A skipped check counts as passed there, so
+  # a cancelled run must not leave one behind: GitHub fills in a name from the matrix only when
+  # the job really runs, a skipped one is called "matrix.check". Keep the names in the matrix.
   report:
     needs: full
-    if: >-
-      ${{ !cancelled() && github.event.action == 'labeled' && github.event.label.name == 'auto:full-ci'
-      && !github.event.pull_request.draft }}
+    if: ${{ !cancelled() }}
     strategy:
       fail-fast: false
       matrix:
