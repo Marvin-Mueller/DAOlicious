@@ -1,0 +1,14 @@
+@using DAOlicious.Data
+@* This week's dish of the culinary journey as the idea of the day (TodayIdea). The journey is named
+   in plain text: a link this close to the row would open the wrong page, and the recipe list has
+   a row to the journey. *@
+<p class="hint">@T["Journey.Title"] · @T[$"Journey.Country.{Country}"]</p>
+<RecipeRow Recipe="Recipe" Season="false" />
+
+@code {
+    /// <summary>Code of the dish's country.</summary>
+    [Parameter, EditorRequired] public string Country { get; set; } = "";
+
+    /// <summary>The dish, evaluated for "Today for".</summary>
+    [Parameter, EditorRequired] public RecipeListItem Recipe { get; set; } = null!;
+}

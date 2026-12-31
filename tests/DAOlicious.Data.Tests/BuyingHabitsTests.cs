@@ -205,6 +205,32 @@ public sealed class BuyingHabitsTests
         Assert.Same(twice, Buy(twice, 30));
     }
 
+    [Fact]
+    public void Forget_OfATripNotedTwice_LeavesThePurchase()
+    {
+        // The receipt is dated day 7, the line is ticked the day after: one trip, two notes.
+        var ticked = Buy(Buy(Bought(0), 7), 8);
+
+        var withoutReceipt = Assert.Single(BuyingHabits.Forget(ticked, Key, Day(7)));
+
+        Assert.Equal([Day(0), Day(7)], withoutReceipt.Bought.Select(p => p.Day));
+        Assert.Equal([Day(0)], Assert.Single(BuyingHabits.Forget([withoutReceipt], Key, Day(7))).Bought.Select(p => p.Day));
+    }
+
+    [Fact]
+    public void Forget_OfARecipePurchase_KeepsWhatTheOfferMoved()
+    {
+        var offered = BuyingHabits.Offered(Buy(Bought(0, 7, 14, 21), 24, own: false), [Key], [], Day(34));
+        var late = Buy(offered, 40);
+        var shift = Assert.Single(late).Bought[^1].Shift;
+        Assert.NotEqual(0, shift);
+
+        var forgotten = Assert.Single(BuyingHabits.Forget(late, Key, Day(24)));
+
+        Assert.DoesNotContain(forgotten.Bought, p => p.Day == Day(24));
+        Assert.Equal(shift, forgotten.Bought[^1].Shift);
+    }
+
     private static IReadOnlyList<BuyingHabit> Buy(IReadOnlyList<BuyingHabit> habits, int day, bool own = true) =>
         BuyingHabits.Buy(habits, Key, "Hafermilch", "dairy", own, Day(day));
 }

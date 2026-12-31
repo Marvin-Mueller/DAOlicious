@@ -90,7 +90,7 @@ public sealed class TasteListTests : IDisposable
     {
         var view = new RecipeListView(OnlyLiked: true);
 
-        Assert.Equal("/?liked=1", view.Url());
+        Assert.Equal("/recipes?liked=1", view.Url());
         Assert.Equal(1, view.FilterCount);
         Assert.False(view.WithoutFilters().OnlyLiked);
     }
@@ -99,7 +99,7 @@ public sealed class TasteListTests : IDisposable
     public async Task ListPage_OffersTheFilter_TheCardStaysShort()
     {
         using var client = _factory.CreateClient();
-        var html = await client.GetStringAsync(new Uri("/", UriKind.Relative));
+        var html = await client.GetStringAsync(new Uri("/recipes", UriKind.Relative));
 
         // Declutter: the note waits on the recipe page, the card shows photo, title, verdict, time.
         Assert.DoesNotContain("row__taste", html, StringComparison.Ordinal);
@@ -111,7 +111,7 @@ public sealed class TasteListTests : IDisposable
     public async Task ListPage_OnlyLiked_HidesTheRecipe_AndShowsTheChip()
     {
         using var client = _factory.CreateClient();
-        var html = await client.GetStringAsync(new Uri("/?liked=1", UriKind.Relative));
+        var html = await client.GetStringAsync(new Uri("/recipes?liked=1", UriKind.Relative));
 
         Assert.DoesNotContain("href=\"/recipe/salat\"", html, StringComparison.Ordinal);
         Assert.Contains("href=\"/recipe/reis\"", html, StringComparison.Ordinal);
@@ -124,7 +124,7 @@ public sealed class TasteListTests : IDisposable
         var robin = _store.GetAll().Single(p => p.Name == "Robin");
         _ = _store.Save(robin.Id, "Robin", IntoleranceSettings.Default, []);
         using var client = _factory.CreateClient();
-        var html = await client.GetStringAsync(new Uri("/", UriKind.Relative));
+        var html = await client.GetStringAsync(new Uri("/recipes", UriKind.Relative));
 
         Assert.DoesNotContain("row__taste", html, StringComparison.Ordinal);
         Assert.DoesNotContain("name=\"liked\"", html, StringComparison.Ordinal);
@@ -136,7 +136,7 @@ public sealed class TasteListTests : IDisposable
         var robin = _store.GetAll().Single(p => p.Name == "Robin");
         _ = _store.Save(robin.Id, "Robin", IntoleranceSettings.Default, [], mild: true);
         using var client = _factory.CreateClient();
-        var html = await client.GetStringAsync(new Uri("/", UriKind.Relative));
+        var html = await client.GetStringAsync(new Uri("/recipes", UriKind.Relative));
 
         Assert.DoesNotContain("Scharf für Robin", html, StringComparison.Ordinal);
         Assert.DoesNotContain("name=\"liked\"", html, StringComparison.Ordinal);

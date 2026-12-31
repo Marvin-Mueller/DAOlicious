@@ -20,6 +20,8 @@
     <Content Remove="Shopping\Abroad\border-rules.json" />
     <EmbeddedResource Include="Journey\world-map.json" LogicalName="DAOlicious.Web.Journey.world-map.json" WithCulture="false" />
     <Content Remove="Journey\world-map.json" />
+    <EmbeddedResource Include="Profiles\Words\person-words.json" LogicalName="DAOlicious.Web.Profiles.person-words.json" WithCulture="false" />
+    <Content Remove="Profiles\Words\person-words.json" />
     <EmbeddedResource Include="Locales\roadmap\*.json" LogicalName="DAOlicious.Web.Roadmap.%(Filename)%(Extension)" WithCulture="false" />
     <Content Remove="Locales\roadmap\*.json" />
     <!-- Knowledge articles (ADR 0041): one file per article plus the shared sources. -->
@@ -33,6 +35,14 @@
     <!-- One file per change (ADR 0023), merged into the changelogs above at startup; released.txt is written by the deploy. -->
     <EmbeddedResource Include="..\..\changelog.d\*.md" Exclude="..\..\changelog.d\README.md" LogicalName="DAOlicious.Web.News.fragment.%(Filename).md" WithCulture="false" />
     <EmbeddedResource Include="..\..\changelog.d\released.txt" Condition="Exists('..\..\changelog.d\released.txt')" LogicalName="DAOlicious.Web.News.released.txt" WithCulture="false" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Sources of the two bundles (ADR 0023): the app reads them from wwwroot, no browser asks for
+         one by name. As static assets each would get its own routes and hold memory for them (ADR 0003). -->
+    <BundledSource Include="wwwroot\css\*.css;wwwroot\css\base\*.css;wwwroot\js\*.js" />
+    <Content Remove="@(BundledSource)" />
+    <None Include="@(BundledSource)" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 
   <PropertyGroup>

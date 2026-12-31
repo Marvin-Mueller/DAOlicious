@@ -43,8 +43,11 @@ uses (German "Bewertung" already means the traffic light: "So bewerten wir").
    prompt, no pop-up after cooking, no reminder. The cooking mode's last screen asks both at once
    with "Alles gut" or "Nicht ganz" ([after-cooking.md](after-cooking.md)).
 4. **Never part of the traffic light, never a filter by default.** Stars do not change the
-   verdict, the "why", the default order "Passt am besten" or any suggestion that is about
-   tolerance. They are read by:
+   verdict, the "why" or any suggestion that is about tolerance, and never move a recipe across
+   verdicts. They are read by:
+   - **Learned taste** ([plan](../plans/learned-taste.md)): among recipes that suit equally well, the
+     default order "Passt am besten", the search, "Woche füllen", the vote and the new finds put
+     what the party likes first and what somebody dislikes last.
    - **List sort "Meiste Sterne"** (`sort=sterne`): recipes that every person of "Today
      for" rated 4 or 5 first, then by the lowest stars of the party, then by the mean, then
      unrated recipes in the usual order. A person without stars for the recipe counts as
@@ -83,7 +86,9 @@ uses (German "Bewertung" already means the traffic light: "So bewerten wir").
   by everyone" only works per person.
 - **Stars on every list row:** noise on the main list, which is about the traffic light;
   the sort brings the liked ones up without decorating every row.
-- **Ratings that change the default order:** the default order is about fit for the party
-  (ADR 0006); taste stays an explicit choice.
+- **Stars that outrank the fit:** the default order is about fit for the party (ADR 0006), so
+  stars never move a recipe across verdicts or above a better search hit. Among recipes that suit
+  equally well, the [learned taste](../plans/learned-taste.md) orders them since its stage 2 (it
+  replaced "taste never touches the default order").
 - **A rating prompt after cooking** (pop-up, notification): the existing row on the last
   cooking screen is enough; reminders are wish 30 and opt-in.

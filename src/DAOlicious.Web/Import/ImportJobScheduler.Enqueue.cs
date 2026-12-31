@@ -53,6 +53,13 @@ public sealed partial class ImportJobScheduler
     }
 
     /// <inheritdoc />
+    public ImportJob EnqueueReadPerson(string draftId)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(draftId);
+        return Enqueue(ImportJobKind.ReadPerson, url: null, draftId);
+    }
+
+    /// <inheritdoc />
     public ImportJob EnqueueRecognise(string draftId)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(draftId);

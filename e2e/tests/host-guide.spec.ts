@@ -4,10 +4,8 @@ import { expectAccessibleInBothSchemes } from './axe';
 // The link for whoever cooks for the household (docs/features/host-guide.md): made below the
 // allergy card, opened without the household's cookies, ended again. Leaves no link behind.
 
-test('A host opens the link without an account until it is ended', async ({ page, browser, baseURL }, info) => {
+test('A host opens the link without an account until it is ended', async ({ page, browser }, info) => {
   test.skip(info.project.name !== 'handy', 'shared household, phone run only');
-  // Not "everyone": a link ends with any person on it, and other specs add and delete theirs meanwhile.
-  await page.context().addCookies([{ name: 'dao-fuer', value: 'standard', url: baseURL! }]);
 
   await page.goto('/eating-out');
   await page.getByRole('button', { name: 'Für Gastgeber' }).click();
@@ -48,8 +46,8 @@ test('A host opens the link without an account until it is ended', async ({ page
     const end = sheet.getByRole('button', { name: /^Link beenden/ });
     const open = await end.count();
     await page.emulateMedia({ reducedMotion: 'reduce' }); // nothing moves, the link still ends (checked below)
-    // The row closes before the form is sent: leaving the page earlier would call the request off.
-    const ended = page.waitForResponse(r => r.request().method() === 'POST' && r.url().endsWith('/end'));
+    // The row goes before the server has answered: leaving the page earlier would cancel the request.
+    const ended = page.waitForResponse(r => r.request().method() === 'POST' && r.url().includes('/eating-out'));
     await end.first().click();
     await ended;
     await expect(end).toHaveCount(open - 1);

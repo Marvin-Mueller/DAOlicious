@@ -1,6 +1,6 @@
 ---
 kind: new
-spot: / recipes-title
+spot: /recipes recipes-title
 ---
 
 ## en
