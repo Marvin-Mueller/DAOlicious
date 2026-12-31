@@ -3258,6 +3258,8 @@
   "Homemade.Busy": "Eui Rezäpt werded neu bewertet …",
   "Homemade.Line": "Sälber gmacht: {0}",
   "Homemade.In": "i {0}",
+  "Named.In.step": "nur i de Schritt",
+  "Named.In.title": "nur im Titel",
   "Homemade.Job": "Sälber gmacht feschtlege",
   "Homemade.Done": "Neu bewertet",
   "Homemade.Failed": "Das isch grad nöd gange. Probiered's grad nomal.",
