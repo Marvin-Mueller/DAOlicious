@@ -17,7 +17,8 @@ favourites filter; a search or another filter hides it.
    ([menu-booklet.md](menu-booklet.md) points 8 to 11); `PaperRecipes` makes the recipe for both. A look
    with a drawing has it on the cover, otherwise the cover shows a photo: the chosen one, else the
    first the household took itself, else the first there is. Only a chosen one is stored, so a later
-   own photo can still become the cover. A gift that may not print the chosen photo shows the usual one
+   own photo can still become the cover. Without any photo the
+   book suggests the festive drawing, so the cover is no empty sheet unless somebody picks the plain look by hand. A gift that may not print the chosen photo shows the usual one
    and keeps the choice for "For us"; a recipe taken out of the book loses it with the next save.
 4. **"For us"** prints for the default group, not for "Today for": today's guests must not change a
    book. Substitutes stand in place, with verdict, note, up to three more own photos and the source.
@@ -34,6 +35,26 @@ favourites filter; a search or another filter hides it.
 7. **At most 60 recipes** (`PrintedCookbook.MaxRecipes`), because a phone holds every photo at once
    to print it. The photos melt one after the other (`js/menu-photos.js`), and the print button waits
    for them (`js/print.js`). The page says when more were chosen.
+
+## One sentence
+"For Grandma's 80th, lavender, our summer recipes" fills in the whole book: title, dedication, look, whether it is a
+gift, which favourites go in and whose photo is on the cover ([menu-booklet.md](menu-booklet.md) point 11 has the field).
+
+1. **It chooses, it does not write recipes or layout.** `menu_design.py` picks the look from the fixed sets and the
+   recipes from the numbered titles of the favourites; everything else is dropped.
+2. **What it does not mention stays** (`CookbookStore.Follow`), so the same field takes changes: "without desserts".
+3. **A gift stays a gift.** A sentence can turn "For us" into a gift, never back: only a person decides to print
+   notes and verdicts again.
+4. **One tap goes back** to the book before the sentence (`Cookbook.Before`), until something is changed by hand,
+   also after the day's last sentence. A field that was being changed while the sentence was answered saves only
+   itself: the forms carry what they showed (`CookbookEndpoints.ShownPrefix`), so the rest of the answer and the
+   way back stay. Without an answer in between the whole form counts, so a choice taken back at once is the last word.
+   A dish named only for the cover joins the recipes that are in the book by then (`BookWish.Joins`).
+5. **Type only needs a photo.** When the look a sentence made has no drawing and the cover has no photo it may
+   print, as in a gift of recipes from the web, the drawing that suits the title stands in
+   (`Cookbook.MadeDesign`). It is not stored: "For us", or a photo of one's own, brings the photo back.
+6. **Sent to Claude:** the sentence, the title, dedication and look in use, and only when the sentence asks for
+   certain recipes also the favourites' titles. No verdicts, notes, people or photos.
 
 ## Ordering
 "Order as a book" (`/cookbook/order`) makes a PDF a book printer accepts and leads to printers of the
