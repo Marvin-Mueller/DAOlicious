@@ -55,9 +55,9 @@ public static class RecipeShareText
         {
             lines.AddRange(["", t["Recipe.Ingredients"]]);
             lines.AddRange(recipe.Ingredients.Index().Where(l => leftOut?.Contains(l.Index) != true).Select(l => "- " + IngredientLine(l.Index, l.Item)));
-            if (leftOut is { Count: > 0 })
+            if (leftOut is not null && LeftOutLines.WordsOf(recipe, leftOut) is { Count: > 0 } words)
             {
-                lines.Add($"{t["Recipe.Adapt.LeftOut"]} {string.Join(", ", LeftOutLines.WordsAt(recipe.Ingredients, leftOut))}");
+                lines.Add($"{t["Recipe.Adapt.LeftOut"]} {string.Join(", ", words)}");
             }
         }
 
@@ -69,7 +69,8 @@ public static class RecipeShareText
             return portion ?? (adapted?.LineAt(i) is { } swapped ? t.AdaptedLine(swapped) : line(ing) + Action(t, marks[i]));
         }
 
-        var unmatched = recipe.Flags.Where(f => !marks.Any(m => ReferenceEquals(m, f))).ToList();
+        IReadOnlyList<FlaggedIngredientDto> goneFromSteps = leftOut is null ? [] : [.. LeftOutLines.InSteps(recipe)];
+        var unmatched = recipe.Flags.Except(goneFromSteps).Where(f => !marks.Any(m => ReferenceEquals(m, f))).ToList();
         if (unmatched.Count > 0)
         {
             lines.AddRange(["", t["Recipe.Share.Note"]]);
@@ -84,7 +85,7 @@ public static class RecipeShareText
         {
             lines.AddRange(["", t["Recipe.Steps"]]);
             // The same steps as on the page: substitutes behind their original, left-out foods taken out.
-            IReadOnlyList<string> gone = leftOut is null ? [] : [.. leftOut.Select(i => marks[i]).OfType<FlaggedIngredientDto>().SelectMany(AdaptedRecipe.NamesOf).Distinct(StringComparer.OrdinalIgnoreCase)];
+            IReadOnlyList<string> gone = leftOut is null ? [] : [.. leftOut.Select(i => marks[i]).OfType<FlaggedIngredientDto>().Concat(goneFromSteps).SelectMany(AdaptedRecipe.NamesOf).Distinct(StringComparer.OrdinalIgnoreCase)];
             var names = AdaptedRecipe.LineNames(recipe);
             lines.AddRange(recipe.Instructions.Select((step, i) => $"{i + 1}. {t.AdaptedStep(AdaptedRecipe.MarkStep(step, adapted, gone, names))}"));
         }

@@ -31,7 +31,7 @@ shopping list appears at once, with that market chosen for the trip, so in its w
 - **By hand wins:** a market changed or ended by hand is not chosen again within three hours.
 - **Others shopping go first:** the trip stays when another person ticked a line at its market in the
   last 30 minutes, or while the list is split ("Shop together"). The phone says how long ago it ticked
-  itself: when nobody ticked after that, the same person has gone on to the next shop. A refused
+  itself, by tap or by scan: when nobody ticked after that, the same person has gone on to the next shop. A refused
   arrival (409) is not remembered as a visit.
 - **Living next door:** a market whose list was left within 15 seconds three times in a row, without
   a tick, no longer opens it on this device. Switching it on again starts over.

@@ -55,6 +55,13 @@ public sealed class HistoryPlannerTests : IDisposable
     }
 
     [Fact]
+    public void WriteThatOnlyTeachesTheApp_LeavesNoEntry()
+    {
+        Assert.Null(_household.Record(HistorySource.Receipt, Now, () => _household.Bought.Note("Milch", "M-Budget Milch", "Migros", Today, Now)));
+        Assert.Empty(_household.History.Recent(Now));
+    }
+
+    [Fact]
     public void Undo_TakesTheLinesBack_AndPutBackBringsTheVerySameOnes()
     {
         var entry = _household.Record(HistorySource.RecipeOnList, Next(), () => _household.ShoppingList.SetRecipe("r", [Entry("1", "Reis"), Entry("2", "Lauch")]))!;

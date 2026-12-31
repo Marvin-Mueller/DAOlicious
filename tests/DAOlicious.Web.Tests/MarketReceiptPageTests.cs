@@ -40,4 +40,42 @@ public sealed partial class MarketEndpointsTests
         Assert.False(Assert.Single(_list.GetAll()).Done);
         Assert.Matches("Zuletzt 1[.,]65 bei Coop City", await PageAsync("/shopping"));
     }
+
+    /// <summary>Two receipts with the same product make it ours; a row with a cleared price counts for nothing.</summary>
+    [Fact]
+    public async Task Receipt_TheSameProductOnTwoDays_BecomesOurs()
+    {
+        await File.WriteAllTextAsync(_markets.MarketsPath, MarketStoreTests.SampleJson);
+        _markets.ToggleFavourite("way/2");
+        _ = _list.AddOwn("Milch");
+        _ = _list.AddOwn("Brot");
+
+        foreach (var day in new[] { "2030-01-02", "2030-01-05" })
+        {
+            Assert.DoesNotContain("Vollmilch UHT 1l", await PageAsync("/shopping"), StringComparison.Ordinal);
+            _ = await PostRowsAsync(day);
+        }
+
+        // The fresh receipt ticked the milk, and a ticked line names no product: next time it is needed again.
+        _list.SetDone([(DAOlicious.Data.ShoppingList.KeyOf("Milch"), false)]);
+        var page = await PageAsync("/shopping");
+        Assert.Contains("Vollmilch UHT 1l</span>", page, StringComparison.Ordinal);
+        Assert.DoesNotContain("Ruchbrot", page, StringComparison.Ordinal);
+        Assert.DoesNotContain("shop-item__note--price", page, StringComparison.Ordinal); // the product line names the market
+
+        // Only learned, so the next receipt still offers to keep it as a choice by hand.
+        var read = await PostAsync(Shopping.Receipts.ReceiptCheck.PagePath, new()
+        {
+            ["_handler"] = "receipt-read",
+            ["Text"] = "COOP City\nVollmilch UHT 1l   1.65\n06.01.2030",
+        });
+        Assert.Matches("id=\"receipt-keep-\\d+\"[^>]*Milch", await read.Content.ReadAsStringAsync());
+    }
+
+    private Task<HttpResponseMessage> PostRowsAsync(string day) => PostFieldsAsync(Shopping.ShoppingPriceEndpoints.Path,
+    [
+        new(Shopping.Receipts.ReceiptCheck.Marker, "1"), new("date", day), new("market", "way/2"),
+        new("name", "Milch"), new("price", "1.65"), new("line", "Vollmilch UHT 1l"),
+        new("name", "Brot"), new("price", ""), new("line", "Ruchbrot"),
+    ]);
 }

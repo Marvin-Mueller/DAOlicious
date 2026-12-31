@@ -37,7 +37,7 @@ internal sealed class HistoryPlanner(IReadOnlyList<IHistoryRows> stores, IReadOn
             {
                 rows.Add(new HistoryChange(store.Name, group.Key.Key, before, after, now));
             }
-            else
+            else if (!store.IsQuiet)
             {
                 kept.Add((store.Name, group.Key.Key, NameOf(group.First())));
             }
@@ -46,9 +46,9 @@ internal sealed class HistoryPlanner(IReadOnlyList<IHistoryRows> stores, IReadOn
         // A food that stays in one place must not come back in the other as well: put away, then half
         // eaten, it is at home and no longer on the list.
         var stays = kept.Select(k => k.Name).ToHashSet(StringComparer.OrdinalIgnoreCase);
-        _ = rows.RemoveAll(r => r is { Before: null, After: { } row } && (stays.Contains(NameOf(r)) || IsTwice(entry, r.Store, row)));
-        // A left-out line says nothing on its own: moving only that would strike the entry through and change nothing anyone sees.
-        if (rows.Count > 0 && rows.All(IsLeftOut) && !entry.Changes.All(IsLeftOut))
+        _ = rows.RemoveAll(r => r is { Before: null, After: { } row } && ((stays.Contains(NameOf(r)) && !IsQuiet(r)) || IsTwice(entry, r.Store, row)));
+        // A left-out line says nothing on its own, a quiet row even less: moving only those would strike the entry through and change nothing anyone sees.
+        if (rows.Count > 0 && rows.All(IsUnseen) && !entry.Changes.All(IsUnseen))
         {
             rows.Clear();
         }
@@ -56,8 +56,12 @@ internal sealed class HistoryPlanner(IReadOnlyList<IHistoryRows> stores, IReadOn
         return new HistoryPlan(rows, [.. kept.Select(k => k.Name).Where(n => n.Length > 0).Distinct(StringComparer.OrdinalIgnoreCase)]);
     }
 
-    /// <summary>Whether the row a change is about is there now, whatever became of it.</summary>
-    public bool IsThere(HistoryChange change) => _stores.TryGetValue(change.Store, out var store) && Current(store).ContainsKey(change.Key);
+    private bool IsUnseen(HistoryChange change) => IsLeftOut(change) || IsQuiet(change);
+
+    private bool IsQuiet(HistoryChange change) => _stores.TryGetValue(change.Store, out var store) && store.IsQuiet;
+
+    /// <summary>Whether the row a change is about is there now for people to see, whatever became of it.</summary>
+    public bool IsThere(HistoryChange change) => _stores.TryGetValue(change.Store, out var store) && !store.IsQuiet && Current(store).ContainsKey(change.Key);
 
     /// <summary>Whether the store got the same again meanwhile, by anything but this entry.</summary>
     private bool IsTwice(HistoryEntry entry, string store, JsonElement row)

@@ -3274,6 +3274,8 @@
   "Homemade.Busy": "Eure Rezepte werden neu bewertet …",
   "Homemade.Line": "Selbst gemacht: {0}",
   "Homemade.In": "in {0}",
+  "Named.In.step": "nur in den Schritten",
+  "Named.In.title": "nur im Titel",
   "Homemade.Job": "Selbst gemacht festlegen",
   "Homemade.Done": "Neu bewertet",
   "Homemade.Failed": "Das ging gerade nicht. Versucht es gleich nochmals.",

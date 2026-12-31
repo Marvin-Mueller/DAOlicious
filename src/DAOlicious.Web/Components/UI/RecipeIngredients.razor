@@ -12,6 +12,11 @@
         <h2 id="ingredients-heading" class="section__title">@T["Recipe.Ingredients"]</h2>
         <PortionsEditor RecipeId="@Recipe.Id" Servings="Servings" Audience="Audience" />
     </div>
+    @if (_unlisted.Count > 0)
+    {
+        @* No line shows them (ADR 0097), and whoever reads the list only would miss them. *@
+        <ReasonNames Label="@(T["Cook.WatchOut"] + ":")" TestId="unmarked" Flags="_unlisted" Reasons="Flags" />
+    }
     <ChecksProgress RecipeId="@Recipe.Id" />
     @* Ticks are kept per recipe for the session and shared with the cooking mode (data-checks). *@
     <ul class="list ingredients" data-checks="@Recipe.Id" data-tour="ingredients">
@@ -98,6 +103,9 @@
     // Split lines also when Marks gave up; kept apart, so the other lines still count as unmarked.
     private IReadOnlyList<FlaggedIngredientDto?> _splitMarks = [];
 
+    // Foods only the steps or the title name, but not those the adapted view leaves out.
+    private IReadOnlyList<FlaggedIngredientDto> _unlisted = [];
+
     // By the rule the cooking mode and the shopping list use, on the text shown: a written version carries its own flags.
     private HashSet<int> _leftOut = [];
 
@@ -109,7 +117,9 @@
         _splitMarks = SplitLines.Marks(Recipe, _splits);
         Marks = IngredientMarks.Match(Recipe.Ingredients, Recipe.Flags);
         _leftOut = AdaptedView ? LeftOutLines.IndexesOf(Recipe, _splits.Keys) : [];
-        _leftOutFoods = LeftOutLines.ReasonsOf(Recipe.Ingredients, Marks, [.. _leftOut.Order().Select(i => Marks[i]).OfType<FlaggedIngredientDto>().Distinct()]);
+        List<FlaggedIngredientDto> goneFromSteps = AdaptedView ? [.. LeftOutLines.InSteps(Recipe.Flags)] : [];
+        _leftOutFoods = LeftOutLines.ReasonsOf(Recipe.Ingredients, Marks, [.. _leftOut.Order().Select(i => Marks[i]).OfType<FlaggedIngredientDto>().Distinct(), .. goneFromSteps]);
+        _unlisted = [.. FlagText.BlockingFirst(Recipe.Flags).Where(f => f.NamedIn is not null).Except(goneFromSteps)];
     }
 
     // The chip of a marked line opens reason, substitute and notes in the line's RecipeWhySheet
