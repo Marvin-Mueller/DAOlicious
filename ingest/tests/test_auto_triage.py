@@ -79,8 +79,15 @@ class GitHub:
             }
         )
 
-    def comment(self, issue: int, body: str, minutes: float) -> None:
-        self.comments.setdefault(issue, []).append({"body": body, "created_at": self.at(minutes)})
+    def comment(
+        self, issue: int, body: str, minutes: float, author: str = "Marvin-Mueller"
+    ) -> None:
+        self.comments.setdefault(issue, []).append(
+            {"body": body, "created_at": self.at(minutes), "user": {"login": author}}
+        )
+
+    def note(self, body: str, minutes: float = 5) -> None:
+        self.notes.append({"body": body, "created_at": self.at(minutes)})
 
     def api(self, path: str) -> Any:
         tail = path.partition("?")[0].split("/")
@@ -337,18 +344,40 @@ def test_manual_pr_is_left_to_its_thread_after_a_verdict(
     assert result(github, capsys) == "handback_fires=1"
     github.comments[1][0]["created_at"] = github.at(70)
     assert result(github, capsys) == "handback_fires=2"
+    github.comment(1, "<!-- auto-review verdict=changes sha=s1 round=9 -->", 5, "stranger")
+    assert result(github, capsys) == "handback_fires=2"
 
 
 def test_production_error_that_waits_for_its_proof_starts_nobody(
     github: GitHub, capsys: pytest.CaptureFixture[str]
 ) -> None:
     github.errors = [{"number": 1, "labels": [], "comments": 1}]
-    github.notes = [{"body": "A new low."}]
+    github.note("A new low.")
     assert result(github, capsys) == "handback_fires=1"
-    github.notes.append({"body": f"<!-- auto-wait until={github.at(-60)} -->\nLive."})
+    github.note(f"<!-- auto-wait until={github.at(-60)} -->\nLive.")
     assert result(github, capsys) == "handback_fires=0"
-    github.notes.append({"body": f"<!-- auto-wait until={github.at(5)} -->\nLive."})
+    github.note(f"<!-- auto-wait until={github.at(5)} -->\nLive.")
     assert result(github, capsys) == "handback_fires=1"
+
+
+@pytest.mark.parametrize(
+    ("until", "written", "waiting"),
+    [
+        ("<time>", 5, 1),
+        ("tomorrow", 5, 1),
+        ("2099-01-01", 5, 0),
+        ("2099-01-01T00:00:00", 5, 0),
+        ("2099-01-01T00:00:00Z", 5, 0),
+        ("2099-01-01T00:00:00Z", 2 * 24 * 60 + 5, 1),
+        ("2020-01-01", 5, 1),
+    ],
+)
+def test_a_slip_in_the_wait_marker_neither_stops_nor_hides_anything(
+    github: GitHub, capsys: pytest.CaptureFixture[str], until: str, written: int, waiting: int
+) -> None:
+    github.errors = [{"number": 1, "labels": [], "comments": 1}]
+    github.note(f"<!-- auto-wait until={until} -->", written)
+    assert result(github, capsys) == f"handback_fires={waiting}"
 
 
 @pytest.mark.parametrize(("newest", "waiting"), [("success", 0), ("failure", 1)])

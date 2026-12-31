@@ -320,21 +320,35 @@ def adoptable(pr: dict) -> bool:
     if age_min(head["commit"]["committer"]["date"]) < 30:  # type: ignore[index, call-overload]
         return False
     return not any(
-        c["body"].startswith("<!-- auto-review verdict=") and age_min(c["created_at"]) < 60
+        c["user"]["login"] in TRUSTED
+        and c["body"].startswith("<!-- auto-review verdict=")
+        and age_min(c["created_at"]) < 60
         for c in recent_comments(pr["number"], 60)
     )
 
 
 def waits_for_proof(issue: dict) -> bool:
-    """The fix is live and only time can prove it (developer.md section 1). Only the newest
-    marker counts, and it ends by itself, so a forgotten one hides nothing for good."""
+    """The fix is live and only time can prove it (developer.md section 1). A slip in the
+    marker must neither stop the triage nor hide an error for good: a value that is no time
+    counts for nothing, and the wait ends two days after the comment at the latest."""
     if not issue["comments"]:
         return False
     path = f"repos/{DATA_REPO}/issues/{issue['number']}/comments?per_page=100"
     markers = [
-        m[1] for c in api(path) if (m := re.match(r"<!-- auto-wait until=(\S+) -->", c["body"]))
+        (m[1], ts(c["created_at"]))
+        for c in api(path)
+        if (m := re.match(r"<!-- auto-wait until=(.*?) *-->", c["body"]))
     ]
-    return bool(markers) and ts(markers[-1]) > NOW
+    if not markers:
+        return False
+    value, written = markers[-1]
+    try:
+        until = ts(value)
+    except ValueError:
+        return False
+    if until.tzinfo is None:
+        until = until.replace(tzinfo=UTC)
+    return min(until, written + timedelta(days=2)) > NOW
 
 
 def handbacks(prs: list[dict], tries: int = 1) -> list[str]:

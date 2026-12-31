@@ -67,8 +67,8 @@ draft, and [limits.md](limits.md) before your first `fire_trigger` or new backlo
 - After your fix for a `prod-error` is merged and deployed, `scripts/live-check.sh` must pass
   before you close the issue ([prod-access.md](prod-access.md)).
 - The fix is live, but only time can prove it (a nightly job, the next load)? Say so in a comment
-  on the issue that starts with `<!-- auto-wait until=<ISO time in UTC> -->`, at most two days
-  ahead. Until then the triage starts no run for it. The run after that closes the issue or goes on.
+  on the issue that starts with `<!-- auto-wait until=2027-01-31T04:00:00Z -->` (UTC), at most two days
+  ahead; later times end after two days all the same. Until then the triage starts no run for it. The run after that closes the issue or goes on.
 - If there is already an open, unlocked PR for it: continue as in section 2.
 
 ## 2. Open auto PR needs work
