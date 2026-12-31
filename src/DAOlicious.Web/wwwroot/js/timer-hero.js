@@ -9,7 +9,8 @@
 //    In the last minute the ring turns warm and breathes; when the time is up the ring
 //    closes, a check is drawn and steam rises three times. Other running timers sit below
 //    as small rings; tap one to show it large.
-// Escape or "Back to the step" closes it.
+// Escape or "Back to the step" closes it. On its own step a running timer then stands in the step
+// itself (renderStep): big digits, and the rim of the oven's window as its ring.
 (() => {
     const $ = (sel, root = document) => root.querySelector(sel);
     const dialog = () => $('[data-timer-hero]');
@@ -162,6 +163,39 @@
         others.hidden = others.children.length === 0;
     };
 
+    // On the step ----------------------------------------------------------------------
+    // The timers started from a time in this step. Its address and "Schritt 3: " tell them: a time
+    // set by hand has another label, and a timer moved here from another device keeps both.
+    const timersOf = step => {
+        const no = $('[data-timer]', step)?.dataset.stepNo;
+        const start = fill(dialog()?.dataset.textLabel, no, '');
+        return cook().timers().filter(t => Date.now() < t.end && t.label.startsWith(start)
+            && t.url?.split(/[?#]/)[0] === location.pathname && t.url.endsWith(`#${step.id}`));
+    };
+
+    const renderStep = () => {
+        if (!cook() || !$('[data-cook]')) return;
+        const current = cook().currentStep();
+        let here = null;
+        for (const box of document.querySelectorAll('[data-step-timer]')) {
+            const step = box.closest('[data-step]');
+            const t = timersOf(step).sort((a, b) => a.end - b.end)[0];
+            box.hidden = !t;
+            step.classList.toggle('is-timed', Boolean(t));
+            if (!t) continue;
+            if (step === current) here = t.id;
+            const left = $('[data-timer-open]', box);
+            left.dataset.timerOpen = t.id;
+            left.setAttribute('aria-label', `${cook().texts().textOpen ?? ''}: ${t.label}`);
+            setText(left, cook().format(t.end - Date.now()));
+            $('[data-step-plus]', box).hidden = Boolean(t.clock);
+            step.classList.toggle('is-ending', t.end - Date.now() <= 60_000);
+            step.style.setProperty('--timer-gone', String(100 - cook().share(t, Date.now()) * 100));
+        }
+        // Its row in the tray would say the same twice.
+        for (const row of document.querySelectorAll('[data-timer-id]')) row.classList.toggle('is-on-step', row.dataset.timerId === here);
+    };
+
     // Setting by hand ------------------------------------------------------------------
     const setMinutes = minutes => {
         if (!draft) return;
@@ -235,6 +269,8 @@
 
     document.addEventListener('click', e => {
         if (e.target.closest?.('[data-timer-new]')) { startOwn(); return; }
+        const more = e.target.closest?.('[data-step-plus]');
+        if (more) { cook()?.extendTimer($('[data-timer-open]', more.parentElement).dataset.timerOpen, 60); return; }
         const d = dialog();
         if (!d?.contains(e.target)) return;
         if (e.target.closest('[data-hero-close]')) close();
@@ -255,5 +291,8 @@
     document.addEventListener('close', e => { if (e.target === dialog()) draft = null; }, true);
 
     setInterval(render, 1000);
-    window.daoTimerHero = { open, set, close, render };
+    window.daoTimerHero = { open, set, close, render, renderStep };
+    document.addEventListener('dao-cook-step', renderStep);
+    window.addEventListener('hashchange', renderStep);
+    renderStep();
 })();

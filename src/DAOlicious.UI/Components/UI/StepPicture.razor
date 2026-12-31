@@ -19,6 +19,14 @@
         {
             <use href="@Part("front")" />
         }
+        @if (Scene == StepScene.Oven)
+        {
+            @* The window's rim is the ring of the step's timer (js/timer-hero.js); gone while none runs. *@
+            <g class="step-picture__time" data-step-ring>
+                <rect class="step-picture__track" x="70" y="78" width="180" height="120" rx="18" />
+                <rect class="step-picture__arc" x="70" y="78" width="180" height="120" rx="18" pathLength="100" />
+            </g>
+        }
     </svg>
 }
 

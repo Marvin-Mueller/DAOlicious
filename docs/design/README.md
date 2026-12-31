@@ -718,6 +718,8 @@ Character (decided 2026-12-07) comes from small, consistent things, not from dec
   the time in Fraunces digits, readable from across the kitchen. In the last minute the ring
   turns warm (`--color-warn-dot`) and breathes, the one loop we allow, because it says "soon";
   at the end it closes, a check is drawn and steam rises three times, then it rests.
+  On its own cooking step it stands in the step (`.step-timer`): large digits, and the rim of the
+  oven's window empties as its ring.
 - **Easter eggs** (`css/eggs.css`): rare, silent, never in the way, and never
   announced in the app or the news. What moves over the page plays on `.egg-stage` (MainLayout,
   takes no taps, survives a page patch) and stays away with reduced motion: the basket after the

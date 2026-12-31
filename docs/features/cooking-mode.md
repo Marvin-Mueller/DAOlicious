@@ -87,6 +87,10 @@ and a screen that does not turn off. The phone is often offline in the kitchen (
    button in the bar opens it at 5 minutes for a timer the step does not name ("Timer: 5 Min.").
    Voice ("Timer starten") still starts the step's time right away. The markup lives in
    `CookTimerHero.razor`.
+   **On its own step** a running timer stands in the step (`.step-timer`, `renderStep` in timer-hero.js): the digits
+   large above the words, +1 min beside them, and in an oven scene the window's rim empties like the ring. A tap on
+   the digits opens the large view, where it is cancelled. Its tray row is hidden there and back on every other
+   step; a finished timer always shows in the tray.
 6. **Lock screen through the Clock app (2026-12-07).** A web app cannot show a running timer
    on the lock screen (iOS Live Activities and Android's ongoing chronometer notification
    need native code, ADR 0018). On an iPhone a one-time Shortcut named „DAOlicious Timer“

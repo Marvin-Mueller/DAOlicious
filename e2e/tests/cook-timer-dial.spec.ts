@@ -122,3 +122,35 @@ test('In the native app a key gives the page its sound too', async ({ page }) =>
   await page.keyboard.press('Tab');
   await expect.poll(() => rung(page)).toBe(true);
 });
+
+test('On its own step a running timer stands large in the step, elsewhere in the tray', async ({ page }) => {
+  await page.goto('/recipe/yellow-kartoffelgratin/cook');
+  const id = await page.locator('[data-step]:has([data-scene="oven"]):has(.timer-chip)').first().getAttribute('id');
+  await page.goto(`/recipe/yellow-kartoffelgratin/cook#${id}`);
+  const step = page.locator(`#${id}`);
+  const row = page.locator('[data-cook-timers] .cook-timer');
+  await expect(step.locator('.step-timer')).toBeHidden();
+
+  // A time changed by hand has another label and still belongs to its step.
+  await step.locator('.timer-chip').first().click();
+  await page.getByRole('slider', { name: 'Dauer' }).press('ArrowUp');
+  await page.getByRole('button', { name: 'Timer starten' }).click();
+  await page.getByRole('button', { name: 'Zum Schritt' }).click();
+  await expect(step.locator('.step-timer__left')).toHaveText(/^4[56]:\d{2}$/);
+  await expect(step.locator('.step-picture__time')).toHaveCSS('opacity', '1');
+  await expect(row).toBeHidden();
+  await step.getByRole('button', { name: '+1 Min.' }).click();
+  await expect(step.locator('.step-timer__left')).toHaveText(/^4[67]:\d{2}$/);
+  await expectNoHorizontalScroll(page);
+
+  await step.getByRole('link', { name: 'Zurück' }).click();
+  await expect(row).toBeVisible();
+  await page.locator('.cook-step.is-current').getByRole('link', { name: 'Weiter' }).click();
+  await expect(row).toBeHidden();
+
+  // A tap on the digits opens the large view, where it can be cancelled.
+  await step.locator('.step-timer__left').click();
+  await page.getByRole('button', { name: 'Timer abbrechen' }).last().click();
+  await expect(step.locator('.step-timer')).toBeHidden();
+  await expect(row).toHaveCount(0);
+});

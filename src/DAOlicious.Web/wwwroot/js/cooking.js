@@ -341,6 +341,7 @@
             }
         });
         rows.forEach(el => el.remove());
+        window.daoTimerHero?.renderStep();
 
         // A chip whose timer is running says so; the hint to the Clock app only on an iPhone
         // that has not set it up yet.
