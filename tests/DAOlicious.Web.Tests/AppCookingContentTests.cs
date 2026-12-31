@@ -196,6 +196,27 @@ public sealed partial class AppCookingContentTests
     }
 
     [Fact]
+    public async Task ASentenceLeftOut_TakesItsPictureAlong()
+    {
+        var recipe = TestData.MakeDetail(TestData.ValidId, Verdict.Yellow) with
+        {
+            Ingredients = [new("50 g Mandeln", "mandel", 50, "g", "Garnish", "Mandeln"), new("300 g Couscous", "couscous", 300, "g", "Defining", "Couscous")],
+            Flags = [],
+            Instructions = ["Mandeln in einer trockenen Pfanne r\u00f6sten. Couscous nach Packungsangabe zubereiten."],
+        };
+
+        Assert.Contains("data-scene=\"pan\"", await RenderAsync(recipe), StringComparison.Ordinal);
+
+        var without = await RenderAsync(recipe, new()
+        {
+            [nameof(CookingContent.LeftOut)] = new[] { "Mandeln" },
+            [nameof(CookingContent.LeftOutLines)] = new HashSet<int> { 0 },
+        });
+        Assert.DoesNotContain("trockenen Pfanne", without, StringComparison.Ordinal);
+        Assert.DoesNotContain("data-scene", without, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void Chrome_KeepsTheScreenOn_AndOffersATimer()
     {
         var chrome = CookChrome.For(Texts.For(UiLanguage.German), "Shakshuka").ForApp();

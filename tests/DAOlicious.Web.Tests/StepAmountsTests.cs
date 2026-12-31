@@ -72,6 +72,121 @@ public sealed class StepAmountsTests
     public void Amount_IsLeftToTheList_WhenTheStepSaysHowMuch(string step) => Assert.Null(Only(step, Butter));
 
     [Theory]
+    // Only if needed, without "wenn" or "falls".
+    [InlineData("Ist der Teig zu fest, Butter zugeben.")]
+    [InlineData("Wird die Sauce zu dick, Butter zugeben.")]
+    [InlineData("Sollte der Teig kleben, Butter zugeben.")]
+    [InlineData("Butter zugeben, sollte die Sauce zu dick sein.")]
+    [InlineData("Klebt der Teig, Butter zugeben.")]
+    [InlineData("Vielleicht noch Butter zugeben.")]
+    [InlineData("Nach Wunsch Butter zugeben.")]
+    [InlineData("Butter nach Gef\u00fchl zugeben.")]
+    [InlineData("Nach Lust und Laune Butter zugeben.")]
+    [InlineData("Ansonsten Butter zugeben.")]
+    [InlineData("Man kann Butter zugeben.")]
+    [InlineData("Should the dough be dry, add butter.")]
+    [InlineData("Add butter as you like.")]
+    [InlineData("Perhaps add butter.")]
+    // Nearly all, mostly, some.
+    [InlineData("Beinahe die ganze Butter untermischen.")]
+    [InlineData("Nahezu die gesamte Butter untermischen.")]
+    [InlineData("\u00dcberwiegend Butter nehmen.")]
+    [InlineData("Mehrheitlich Butter und Milch nehmen.")]
+    [InlineData("Einzelne Butter zerdr\u00fccken.")]
+    [InlineData("Mehrere Butter zerdr\u00fccken.")]
+    [InlineData("Vorzugsweise Butter nehmen.")]
+    [InlineData("Tendenziell die weiche Butter nehmen.")]
+    [InlineData("Stir in the majority of the butter.")]
+    [InlineData("Stir in nearly all the butter.")]
+    [InlineData("Stir in butter, saving a handful for the top.")]
+    [InlineData("Occasionally butter.")]
+    // As much as it takes, or for a purpose of its own.
+    [InlineData("Butter zugeben, bis der Teig glatt ist.")]
+    [InlineData("Butter l\u00f6ffelweise unterr\u00fchren.")]
+    [InlineData("Zieht der Teig F\u00e4den, Butter zugeben.")]
+    [InlineData("Butter zum Bestreichen bereitstellen.")]
+    [InlineData("Add butter gradually until smooth.")]
+    // Brushing and coating.
+    [InlineData("Den Teig mit Butter bestreichen.")]
+    [InlineData("Teigr\u00e4nder mit Butter bestreichen.")]
+    [InlineData("Teig in Butter wenden.")]
+    [InlineData("Fisch in Butter, dann in Ei w\u00e4lzen.")]
+    [InlineData("Mit Butter betr\u00e4ufeln.")]
+    [InlineData("Coat the fish in butter.")]
+    [InlineData("Rebozar en butter.")]
+    // The step's own number, written out or behind a colon or a dash.
+    [InlineData("Butter (ein EL) schmelzen.")]
+    [InlineData("Butter (einen Essl\u00f6ffel) schmelzen.")]
+    [InlineData("Butter: 10 g schmelzen.")]
+    [InlineData("Butter - 10 g - schmelzen.")]
+    [InlineData("Butter und Mehl (10 g) mischen.")]
+    [InlineData("Butter und Mehl (je 10 g) mischen.")]
+    [InlineData("Melt butter (one tablespoon).")]
+    public void Amount_IsLeftToTheList_WhenTheSentenceMayMeanAShare(string step) => Assert.Null(Only(step, Butter));
+
+    [Theory]
+    [InlineData("In der Sch\u00fcssel Butter und Milch verr\u00fchren.")]
+    [InlineData("Anschliessend die weiche Butter unterr\u00fchren.")]
+    [InlineData("Mehl (gesiebt) und Butter verkneten.")]
+    [InlineData("Butter nach und nach zugeben.")]
+    [InlineData("Butter nach dem Kochen zugeben.")]
+    [InlineData("Geben Sie die Butter dazu.")]
+    [InlineData("Butter in einer Pfanne (24 cm) schmelzen.")]
+    [InlineData("Melt the softened butter.")]
+    [InlineData("Derretir la butter.")]
+    public void PlainSentences_KeepTheAmount(string step) =>
+        Assert.Contains(StepAmounts.ForAll([step], [Butter, Line("500 g Mehl", "Mehl", 500)])[0], a => a.Line == 0);
+
+    [Theory]
+    [InlineData("Rest dar\u00fcber streuen.", false)]
+    [InlineData("Rest unterr\u00fchren.", false)]
+    [InlineData("Restliche dar\u00fcber geben.", false)]
+    [InlineData("Den \u00fcbrigen Teil darauf verteilen.", false)]
+    [InlineData("Die andere H\u00e4lfte darauf verteilen.", false)]
+    [InlineData("Die zweite H\u00e4lfte unterheben.", false)]
+    [InlineData("Rest mit Zucker mischen.", false)]
+    [InlineData("Mit dem restlichen K\u00e4se bestreuen.", false)]
+    [InlineData("\u00dcbrigen K\u00e4se dar\u00fcber streuen.", false)]
+    [InlineData("K\u00e4se dar\u00fcber streuen.", false)]
+    [InlineData("Mit dem K\u00e4serest bestreuen.", false)]
+    [InlineData("Mit dem beiseitegestellten K\u00e4se bestreuen.", false)]
+    [InlineData("Sprinkle over the last third.", false)]
+    [InlineData("Top with remaining.", false)]
+    [InlineData("Top with what is left.", false)]
+    [InlineData("Add the other half.", false)]
+    [InlineData("Cubrir con lo que queda.", false)]
+    [InlineData("Restlichen Zucker zugeben.", true)]
+    [InlineData("Restliche Zutaten zugeben.", true)]
+    [InlineData("Die zweite H\u00e4lfte des Teigs ausrollen.", true)]
+    [InlineData("Die restlichen 10 Minuten offen backen.", true)]
+    [InlineData("Die andere Seite anbraten.", true)]
+    [InlineData("Rest for an hour.", true)]
+    [InlineData("Add the remaining sauce.", true)]
+    public void ARestLater_IsOneOfThisFood_UnlessItSurelyIsNot(string later, bool shown) =>
+        Assert.Equal(shown, StepAmounts.ForAll(["Gouda untermischen.", later], [Line("100 g Gouda", "Gouda", 100), Line("80 g Zucker", "Zucker", 80)])[0].Count == 1);
+
+    [Theory]
+    [InlineData("4 EL Oliven\u00f6l", "Oliven\u00f6l", "Oliven\u00f6l erhitzen.", "Restliches \u00d6l zugeben.")]
+    [InlineData("4 EL Sojasauce", "Sojasauce", "Sojasauce erhitzen.", "Restliche Sauce zugeben.")]
+    public void AShorterNameOfTheFood_IsTheFood(string raw, string name, string first, string later) =>
+        Assert.Empty(StepAmounts.ForAll([first, later], [Line(raw, name, 4, "EL")])[0]);
+
+    [Theory]
+    [InlineData("2 EL Raps\u00f6l", "Restliches \u00d6l zugeben.", true)]
+    [InlineData("5 Knoblauchzehen", "Restlichen Knoblauch hacken.", true)]
+    [InlineData("2 Eier", "Mit dem restlichen verquirlten Ei bestreichen.", true)]
+    [InlineData("50 g Frischk\u00e4se", "Restlichen K\u00e4se zugeben.", false)]
+    public void TheRestOfAnotherLine_LeavesTheAmount(string other, string later, bool shown) =>
+        Assert.Equal(shown, StepAmounts.ForAll(["Gouda untermischen.", later], [Line("100 g Gouda", "Gouda", 100), Line(other, other.Split(' ')[^1], 2)])[0].Count == 1);
+
+    [Theory]
+    [InlineData("dairy", true)]
+    [InlineData("produce", false)]
+    [InlineData(null, false)]
+    public void TheRestOfTheVegetables_IsNoRestOfAnotherDepartment(string? department, bool shown) =>
+        Assert.Equal(shown, StepAmounts.ForAll(["Butter schmelzen.", "Restliches Gem\u00fcse zugeben."], [Butter with { Department = department }])[0].Count == 1);
+
+    [Theory]
     [InlineData("Kartoffeln in 2 cm grosse W\u00fcrfel schneiden.")]
     [InlineData("Kartoffeln (20 cm lang) auslegen.")]
     [InlineData("Kartoffeln, 20 Minuten vorher gewaschen, zugeben.")]

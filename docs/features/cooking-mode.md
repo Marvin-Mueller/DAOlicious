@@ -46,15 +46,17 @@ and a screen that does not turn off. The phone is often offline in the kitchen (
    **Amounts in the sentence** (`StepAmounts`): the app puts a line's amount, scaled and with its
    substitute, at the ingredient's word ("**200 g Kartoffeln** schälen", "den **Rahm (50 ml)**"
    where an article or adjective stands before it, or a bare count and the word differ in number: "Zwiebel (2)"). The stored text is not rewritten. Only where the
-   whole line surely goes in there: not with "die Hälfte", "etwas", "der Grossteil", "bis auf 2 EL", "Rest" (also an unnamed one in a later step),
-   "bei Bedarf" or "wenn ..." in the same sentence, a number of the step's own before or behind the word, a food on two lines,
+   whole line surely goes in there. The words that lead up to the food must be known, plain ones (article, adjective, preposition, "dann",
+   a vessel; `StepShare`), so an unknown word before it means no amount. Not either with "die Hälfte", "etwas", "der Grossteil", "bis auf 2 EL",
+   a rest in a later step unless that one surely is of something else ("restliche Zutaten", "restlicher Zucker"),
+   "bei Bedarf", "wenn ..." or "ist der Teig zu fest, ..." in the same sentence, a number of the step's own before or behind the word, a food on two lines,
    a wider name than the recipe's own ("Käse" for Gouda), a food another step may take unnamed ("alle Zutaten"), what only
-   greases, dusts or is sprinkled (a spoonful or a handful stays),
+   greases, dusts, coats or is sprinkled (a spoonful or a handful stays),
    or a food named in several steps, unless the first one only cuts it. A wrong amount is worse than none.
    **The list below** ("Dafür brauchst du") shows what no sentence has said, every line with a warning or a
    portion taken out, and from four ingredients on all of them, to tick off.
    **The picture** (`StepScenes`, `StepPicture`): board, bowl, pan, pot, oven with its temperature, dish, fridge or plate,
-   picked from the step's words, with up to three of the step's ingredients in it (the ids stamped at
+   picked from the step's words as shown (without what is left out), with up to three of the step's ingredients in it (the ids stamped at
    import, drawn in colour in `img/foods.svg`). Own drawings, so no cost per recipe and nothing at
    runtime. A step that says nothing certain has no picture; one that goes on cooking
    without naming its pan keeps the one before. A named pan or dish wins over the verb and over what is carried along; the oven

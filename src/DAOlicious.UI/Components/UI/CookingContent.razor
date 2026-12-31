@@ -67,7 +67,7 @@
             var used = Listed(screen.Number - 1);
             var scene = _scenes[screen.Number - 1];
             <li class="cook-step @(scene == StepScene.None ? null : "cook-step--pictured")" id="schritt-@screen.Number" data-recipe-step="@screen.Step" data-step>
-                <StepPicture Scene="scene" Empty="StepWork.KindOf(screen.Text, cold: true) == StepWorkKind.Preheat" Temperature="@StepScenes.Temperature(Device.Step(screen.Text))" Foods="FoodsOf(screen.Number - 1)" />
+                <StepPicture Scene="scene" Empty="StepWork.KindOf(_shown[screen.Number - 1], cold: true) == StepWorkKind.Preheat" Temperature="@StepScenes.Temperature(_shown[screen.Number - 1])" Foods="FoodsOf(screen.Number - 1)" />
                 @* The bar above shows where one is; the words are for screen readers and reading aloud. *@
                 <p class="cook-step__label">
                     <span class="cook-step__count">@T["Cook.Step", screen.Step, Recipe.Instructions.Count]</span>
@@ -229,6 +229,7 @@
 
     private IReadOnlyList<StepScene> _scenes = [];
     private List<IReadOnlyList<AdaptedSegment>> _words = [];
+    private IReadOnlyList<string> _shown = [];
     private List<List<StepAmount>> _amounts = [];
 
     private int Last => _screens.Count;
@@ -242,8 +243,10 @@
         _portions = PortionNotes.ByStep(T, Recipe, _marks, Splits, TasteSplits, Factor);
         _unmarked = [.. IngredientMarks.Unmarked(_marks, Recipe.Flags).OrderByDescending(FlagText.Blocks)];
         _lineNames = AdaptedRecipe.LineNames(Recipe);
-        _scenes = StepScenes.ForAll([.. _screens.Select(screen => screen.Text)]);
         _words = [.. _screens.Select(screen => StepText.Mark(Device.Step(screen.Text), Adapted, LeftOut, _lineNames))];
+        // From the words that are left: a sentence that is left out takes its pan along.
+        _shown = [.. _words.Select(words => string.Concat(words.Where(s => !s.LeftOut).Select(s => s.Text)))];
+        _scenes = StepScenes.ForAll(_shown);
         _amounts = [.. StepAmounts.ForAll([.. _screens.Select(screen => screen.Text)], Recipe.Ingredients)
             .Select((amounts, n) => amounts.Select(a => a with
             {

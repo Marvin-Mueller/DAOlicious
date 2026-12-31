@@ -76,7 +76,7 @@ public static partial class StepAmounts
             var first = naming[0];
             if ((naming.Count == 1 || StepWork.OnlyCuts(screens[first]))
                 && !TakenUnnamed(screens, named, first)
-                && !RestFollows(screens, first)
+                && !RestFollows(screens, first, line, ingredients)
                 && Place(screens[first], line, ingredients) is { } place)
             {
                 found[first].Add(place);
@@ -115,11 +115,11 @@ public static partial class StepAmounts
     }
 
     /// <summary>
-    /// Whether a later screen uses "the rest" without saying of what ("mit dem Rest bestreuen"): then this one may have
-    /// taken only a part. What was only cut is still all there.
+    /// Whether a later screen uses a rest that may be one of this food ("mit dem Rest bestreuen", "restlichen Käse"): then
+    /// this one may have taken only a part. What was only cut is still all there.
     /// </summary>
-    private static bool RestFollows(IReadOnlyList<string> screens, int first) =>
-        !StepWork.OnlyCuts(screens[first]) && screens.Skip(first + 1).Any(screen => BareRest().IsMatch(StepWork.Fold(screen)));
+    private static bool RestFollows(IReadOnlyList<string> screens, int first, int line, IReadOnlyList<RecipeIngredientDto> ingredients) =>
+        !StepWork.OnlyCuts(screens[first]) && screens.Skip(first + 1).Any(screen => StepShare.UsesRestOf(screen, line, ingredients));
 
     /// <summary>
     /// Whether <paramref name="shown"/> can stand in front of <paramref name="word"/>: a bare count needs the word in its
@@ -161,7 +161,9 @@ public static partial class StepAmounts
         var behind = screen[(hit.Index + hit.Length)..];
         return StepIngredients.IsWiderName(ingredients[line], hit.Value)
             || (IsOnlyDusted(before, behind) && !Spoons().IsMatch(ingredients[line].Unit ?? ""))
+            || !StepShare.LeadsPlainlyTo(before[(before.LastIndexOfAny(SentenceEnds) + 1)..], ingredients)
             || OnlyIfNeeded().IsMatch(StepWork.Fold(before[(before.LastIndexOfAny(SentenceEnds) + 1)..] + hit.Value + behind.Split(SentenceEnds, 2)[0]))
+            || HasPurpose().IsMatch(StepWork.Fold(behind))
             || AmountBehind().IsMatch(StepWork.Fold(behind))
             || AmountBefore().IsMatch(StepWork.Fold(before)) || NotBefore().IsMatch(StepWork.Fold(before)) || NotBehind().IsMatch(StepWork.Fold(behind))
             ? null
@@ -175,6 +177,7 @@ public static partial class StepAmounts
     private static bool IsOnlyDusted(string before, string behind) =>
         DustsBefore().IsMatch(StepWork.Fold(before))
         || (VerbBehind().Match(behind) is { Success: true } verb && DustsBehind().IsMatch(StepWork.Fold(verb.Value)))
+        || (InBefore().IsMatch(StepWork.Fold(before)) && VerbBehind().Match(behind) is { Success: true } coats && CoatsBehind().IsMatch(StepWork.Fold(coats.Value)))
         || (SurfaceBefore().IsMatch(StepWork.Fold(before)) && RollsOut().IsMatch(StepWork.Fold(behind)));
 
     private static readonly char[] SentenceEnds = ['.', ';', '!', '?'];
@@ -198,13 +201,20 @@ public static partial class StepAmounts
     [GeneratedRegex(@"^[^.;:!?]*?\b\p{Ll}+n\b(?=\s*(?:$|[^\p{L}\s]|(?:und|oder|dann|danach|sowie)\b))", Options, RegexLimits.MatchMs)]
     private static partial Regex VerbBehind();
 
-    [GeneratedRegex(@"(?:STREUEN|STAEUBEN|PUDERN|FETTEN|AUSSTREICHEN|BUTTERN|OELEN|AUSREIBEN|AUSKLEIDEN|PINSELN|EINREIBEN|EINSTREICHEN)$", Options, RegexLimits.MatchMs)]
+    [GeneratedRegex(@"(?:STREUEN|STAEUBEN|PUDERN|FETTEN|STREICHEN|TRAEUFELN|BENETZEN|GLASIEREN|BUTTERN|OELEN|MEHLEN|VERDUENNEN|AUSREIBEN|AUSKLEIDEN|PINSELN|EINREIBEN)$", Options, RegexLimits.MatchMs)]
     private static partial Regex DustsBehind();
 
     [GeneratedRegex(
-        @"\b(?:BESTREUEN? SIE|BESTREUE|BESTAEUBEN? SIE|BESTAEUBE|(?:EIN)?FETTEN SIE|FETTE DIE|DUST(?:ED|ING)?|GREASE[DS]?|GREASING|BUTTER (?:A|THE)|SPRINKLE[DS]?|SPRINKLING|SCATTER|FLOUR (?:A|THE)|BRUSH"
-        + @"|ENGRAS\w+|ESPOLVOR\w+|ENHARIN\w+|UNT(?:A|AR|E)|PINT(?:A|AR|E))\b[^.;:!?]*$", Options, RegexLimits.MatchMs)]
+        @"\b(?:BESTREUEN? SIE|BESTREUE|BESTAEUBEN? SIE|BESTAEUBE|(?:EIN)?FETTEN SIE|FETTE DIE|DUST(?:ED|ING)?|GREASE[DS]?|GREASING|BUTTER (?:A|THE)|SPRINKLE[DS]?|SPRINKLING|SCATTER|FLOUR (?:A|THE)|BRUSH|COAT|DREDGE|DIP|DRIZZLE|RUB|GLAZE|(?:ROLL|TOSS|TURN) (?:\w+ ){0,4}IN"
+        + @"|ENGRAS\w+|ESPOLVOR\w+|ENHARIN\w+|UNT(?:A|AR|E)|PINT(?:A|AR|E)|REBOZ\w+|EMPAN\w+|ROCI\w+|PASAR POR)\b[^.;:!?]*$", Options, RegexLimits.MatchMs)]
     private static partial Regex DustsBefore();
+
+    /// <summary>"In Mehl, Ei und Paniermehl wenden": what the food is only coated with.</summary>
+    [GeneratedRegex(@"\b(?:IN|DURCH)\b[^.;:!?]*$", Options, RegexLimits.MatchMs)]
+    private static partial Regex InBefore();
+
+    [GeneratedRegex(@"(?:WENDEN|WAELZEN|TAUCHEN|TUNKEN|ZIEHEN|PANIEREN)$", Options, RegexLimits.MatchMs)]
+    private static partial Regex CoatsBehind();
 
     [GeneratedRegex(@"\b(?:AUF|MIT|ON|WITH|SOBRE|CON)(?: (?:DEM|DER|THE|LA|EL))?\s*$", Options, RegexLimits.MatchMs)]
     private static partial Regex SurfaceBefore();
@@ -225,20 +235,31 @@ public static partial class StepAmounts
         @"HAELFTE|\bHALBE[NRMS]?\b|DRITTEL|\bVIERTEL\b|\bREST|UEBRIG|\bETWAS\b|\bWENIG|\bEINIGE|\bTEIL|\bPORTION|\bJE\b|JEWEIL|\bPRO\b|NOCHMAL|\bWEITERE|\bNACH BEDARF|\bBEISEITE|ZURUECKBEHALT|AUFHEBEN|\d\s*%"
         + @"|GROSSTEIL|GROESSTENTEIL|\bMEISTE|DREIVIERTEL|\bFAST (?:ALLE|DEN|DIE|DAS|DER)|\bBIS AUF\b|\bAUSSER\b|\bAUSNAHME|\bBISSCHEN|\bEVTL\b|\bGGF\b"
         + @"|\bMOST\b|\bQUARTERS OF|\bALL BUT\b|\bALMOST ALL|\bEXCEPT|\bMAYORIA|\bCASI TOD|\bEXCEPTO|\bSALVO\b|\bMENOS\b"
+        + @"|\bBEINAHE|\bNAHEZU|\bANNAEHERND|\bUEBERWIEGEND|\bMEHRHEIT|\bHAUPTSAECHLICH|GROSSENTEILS|\bEINZELNE|\bVEREINZELT|\bMEHRERE|\bMANCHE|\bDIVERSE|\bETLICHE|\bEIN PAAR\b|\bABZUEGLICH|ZURUECK(?:BEHALTEN|HALTEN|LEGEN)|AUFBEWAHR|AUFSPAR"
+        + @"|\bMAJORITY|\bNEARLY|\bMOSTLY|\bMAINLY|\bSEVERAL|\bA FEW\b|\bSAVING\b|\bSAVE\b|\bKEEPING\b|\bHOLD(?:ING)? BACK|\bCASI\b|\bVARI[AO]S\b|\bALGUN|\bUN[AO]S\b|\bGUARDA"
         + @"|\bHALF\b|\bTHIRD|\bQUARTER OF|\bREMAINING|\bSOME\b|\bLITTLE\b|\bPART\b|\bEACH\b|\bPER\b|\bMORE\b|\bRESERVE|\bASIDE\b|\bANOTHER\b"
         + @"|\bMITAD|\bTERCI|\bCUARTO|\bRESTO\b|\bRESTANTE|\bPOCO|\bPARTE\b|\bCADA\b|\bMAS\b|\bRESERV", Options, RegexLimits.MatchMs)]
     private static partial Regex Part();
 
-    /// <summary>"Mit dem Rest bestreuen", without the food's name; "der Rest der Sauce" says what it is.</summary>
-    [GeneratedRegex(@"\b(?:DE[MNR]|THE) REST\b(?! (?:DER|DES|VOM|VON|OF)\b)|\bEL RESTO\b(?! DEL?\b)", Options, RegexLimits.MatchMs)]
-    private static partial Regex BareRest();
-
     /// <summary>The sentence leaves open whether, or how much of it, is used at all ("bei Bedarf Milch zugeben", "wenn der Teig klebt, ...").</summary>
     [GeneratedRegex(
-        @"BEDARF\b|\bNOETIG|\bFALLS\b|\bWENN\b|\bSOFERN\b|\bEVENTUELL|\bGEGEBENENFALLS|\bOPTIONAL|BELIEBEN\b|\bNACH GESCHMACK|\bWER (?:MAG|WILL|MOECHTE)|\bSO ?VIEL|\bGENUEGEND|\bAUSREICHEND"
-        + @"|\bIF\b|\bAS (?:NEEDED|DESIRED|MUCH|REQUIRED)|\bTO TASTE|\bENOUGH\b"
-        + @"|\bSI\b|\bAL GUSTO|\bOPCIONAL|\bNECESARI|\bSUFICIENTE", Options, RegexLimits.MatchMs)]
+        @"BEDARF\b|\bVIELLEICHT|MOEGLICHERWEISE|\bWOMOEGLICH|\bALLENFALLS|\bNOTFALL|\bANSONSTEN|\bANDERNFALLS|\bSONST\b|\bSOLLTEN?\b|\bK(?:ANN|OENNEN|OENNTEN?)\b|\bMAG\b|\bJE NACH|\bAUGENMASS"
+        + @"|(?<!\bUND )\bNACH (?!UND NACH|PACKUNG|ANLEITUNG|ANWEISUNG|ANGABE|REZEPT|DE[MNR]\b|EINE[RM]\b|CA\b|ETWA\b|\d)"
+        // "Ist der Teig zu fest, ...": the verb comes first, also in a clause of its own behind the comma.
+        + @"|(?:^|[,(:\u2013-])\s*(?:IST|SIND|WIRD|WERDEN|HAT|HABEN|KLEBT|KLEBEN|BLEIBT|BLEIBEN|SCHMECKT|WIRKT|FEHLT|REICHT|BINDET|GERINNT|SCHEINT|BRAUCHT|LAESST|HAELT|LOEST|ZERFAELLT) (?:DE[RMN]|DIE|DAS|ES|ER|SIE|SICH)\b"
+        + @"|^\s*\w+T (?:DE[RM]|DIE|DAS|ES) [^,]*,"
+        + @"|LOEFFELWEISE|\bSCHLUCKWEISE|\b\w*(?:GEBEN|GIESSEN|FUEGEN|ARBEITEN),? BIS\b|\bGRADUALLY|\bPOCO A POCO"
+        + @"|\bZU (?:FEST|DICK|DUENN|TROCKEN|FEUCHT|FLUESSIG|NASS|WEICH|HART|KLEBRIG|ZAEH|SAUER|SUESS|SCHARF|KOMPAKT|BROECKELIG)|"
+        + @"\bNOETIG|\bFALLS\b|\bWENN\b|\bSOFERN\b|\bEVENTUELL|\bGEGEBENENFALLS|\bOPTIONAL|BELIEBEN\b|\bNACH GESCHMACK|\bWER (?:MAG|WILL|MOECHTE)|\bSO ?VIEL|\bGENUEGEND|\bAUSREICHEND"
+        + @"|\bIF\b|\bAS (?:NEEDED|DESIRED|MUCH|REQUIRED|YOU)\b|\bUNLESS\b|\bSHOULD\b|\bPERHAPS|\bMAYBE|\bPOSSIBLY|\bMAY\b|\bMIGHT\b|\bCAN\b|\bCOULD\b|\bOTHERWISE|\bIN CASE\b|\bTOO \w+|\bYOUR (?:LIKING|TASTE)|\bTO TASTE|\bENOUGH\b"
+        + @"|\bSI\b|\b(?:AL?|A TU|A SU) GUSTO|\bQUIZAS?\b|\bTAL VEZ|\bPUEDEN?\b|\bDEMASIADO|\bSEGUN\b|\bOPCIONAL|\bNECESARI|\bSUFICIENTE", Options, RegexLimits.MatchMs)]
     private static partial Regex OnlyIfNeeded();
+
+    private const string Units = @"G|KG|MG|ML|CL|DL|L|GRAMM|GRAMS?|GRAMOS|LITER|LITROS?|EL|TL|KL|ESSLOEFFEL|TEELOEFFEL|TASSEN?|PRISEN?|STUECK|TBSPS?|TSPS?|TABLESPOONS?|TEASPOONS?|CUPS?|OZ|LBS?|CDAS?|CDTAS?|CUCHARAD(?:IT)?AS?|TAZAS?";
+
+    /// <summary>"Ein EL", "one heaped tablespoon", "eine Handvoll".</summary>
+    private const string SpelledOut =
+        @"\b(?:EINE?[NRM]?|HALBE?[NRS]?|ZWEI|DREI|VIER|FUENF|SECHS|ACHT|ZEHN|AN?|ONE|HALF|TWO|THREE|FOUR|FIVE|SIX|UNA?|MEDI[AO]|DOS|TRES|CUATRO|CINCO|SEIS) (?:\w+ ){0,2}?(?:" + Units + @"|HANDVOLL|SCHUSS|HANDFUL|PUNADO)\b";
 
     /// <summary>
     /// The step says a number of its own right behind the word: "Butter (10 g)", "Butter, ca. 50 g,". Times and sizes
@@ -246,8 +267,11 @@ public static partial class StepAmounts
     /// </summary>
     [GeneratedRegex(
         @"^\s*\([^)]*?(?>[\d\u00bc-\u00be\u2150-\u215e][\d\u00bc-\u00be\u2150-\u215e.,/\s\u2013-]*)(?!(?:CM|MM|MIN|MINUTEN?|MINUTES?|MINUTOS?|STD|STUNDEN?|HOURS?|HORAS?|SEK|SEKUNDEN|SECONDS?|SEGUNDOS|GRAD|INCH(?:ES)?)\b|[%\u00b0])"
-        + @"|^\s*,?\s*(?:(?:CA|CIRCA|ETWA|UNGEFAEHR|RUND|ABOUT|APPROX|APPROXIMATELY|UNOS|UNAS)\b\.?\s*)?[\d\u00bc-\u00be\u2150-\u215e][\d\u00bc-\u00be\u2150-\u215e.,/\s\u2013-]*"
-        + @"(?:G|KG|MG|ML|CL|DL|L|GRAMM|GRAMS?|GRAMOS|LITER|LITROS?|EL|TL|KL|ESSLOEFFEL|TEELOEFFEL|TASSEN?|PRISEN?|STUECK|TBSPS?|TSPS?|TABLESPOONS?|TEASPOONS?|CUPS?|OZ|LBS?|CDAS?|CDTAS?|CUCHARAD(?:IT)?AS?|TAZAS?)\b", Options, RegexLimits.MatchMs)]
+        + @"|^(?:\s*(?:,|UND\b|AND\b|Y\b|SOWIE\b)\s*\w+){0,3}\s*\([^)]*?" + SpelledOut
+        + @"|^(?:\s*(?:,|UND\b|AND\b|Y\b|SOWIE\b)\s*\w+){1,3}\s*\(\s*[\d\u00bc-\u00be\u2150-\u215e][\d\u00bc-\u00be\u2150-\u215e.,/\s\u2013-]*(?:" + Units + @")\b"
+        + @"|^\s*[,:\u2013-]?\s*" + SpelledOut
+        + @"|^\s*[,:\u2013-]?\s*(?:(?:CA|CIRCA|ETWA|UNGEFAEHR|RUND|ABOUT|APPROX|APPROXIMATELY|UNOS|UNAS)\b\.?\s*)?[\d\u00bc-\u00be\u2150-\u215e][\d\u00bc-\u00be\u2150-\u215e.,/\s\u2013-]*"
+        + @"(?:" + Units + @")\b", Options, RegexLimits.MatchMs)]
     private static partial Regex AmountBehind();
 
     /// <summary>A count that takes the singular: "1", "\u00bd", "0,5".</summary>
@@ -258,6 +282,10 @@ public static partial class StepAmounts
     [GeneratedRegex(
         @"(?:\d|[\u00bc-\u00be\u2150-\u215e]|\b(?:EIN|EINE|EINEN|EINER|EINEM|EINES|ZWEI|DREI|VIER|FUENF|SECHS|ACHT|ZEHN|BEIDEN?|ALLE|A|AN|ONE|TWO|THREE|FOUR|FIVE|SIX|BOTH|UN|UNA|DOS|TRES|CUATRO|CINCO|SEIS)\b)[^.,;:!?]{0,24}$", Options, RegexLimits.MatchMs)]
     private static partial Regex AmountBefore();
+
+    /// <summary>"Mehl zum Bestäuben", "cheese for the top": a share with a purpose of its own.</summary>
+    [GeneratedRegex(@"^\s*(?:ZUM|ZUR|FUER|FOR|PARA)\b", Options, RegexLimits.MatchMs)]
+    private static partial Regex HasPurpose();
 
     /// <summary>The food is not to be used here, or stands for another ("Kein Salz zugeben", "Butter statt Öl").</summary>
     [GeneratedRegex(

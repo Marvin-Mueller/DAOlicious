@@ -47,11 +47,13 @@ public static partial class StepScenes
         var scenes = new List<StepScene>(screens.Count);
         var onHeat = StepScene.None;
         var bakesInIt = false;
+        var boilsInIt = false;
         foreach (var screen in screens)
         {
-            var scene = Of(screen, onHeat, bakesInIt);
+            var scene = Of(screen, onHeat, bakesInIt, boilsInIt);
             scenes.Add(scene);
             bakesInIt = scene == StepScene.Pan && (bakesInIt || GermanBakes().IsMatch(StepWork.Fold(screen)));
+            boilsInIt = scene == StepScene.Pot ? boilsInIt || Boils().IsMatch(StepWork.Fold(screen)) : boilsInIt && scene is StepScene.None or StepScene.Cut or StepScene.Mix;
             onHeat = scene switch
             {
                 StepScene.Pan or StepScene.Pot => scene,
@@ -68,7 +70,8 @@ public static partial class StepScenes
     /// <param name="text">The step's words.</param>
     /// <param name="onHeat">The pan or pot of the screens before; none = nothing is cooking.</param>
     /// <param name="bakesInIt">Whether that pan is what the recipe bakes in ("in der Pfanne backen", pancakes).</param>
-    public static StepScene Of(string text, StepScene onHeat = StepScene.None, bool bakesInIt = false)
+    /// <param name="boilsInIt">Whether something boils in that pot: nothing is fried in it then.</param>
+    public static StepScene Of(string text, StepScene onHeat = StepScene.None, bool bakesInIt = false, bool boilsInIt = false)
     {
         ArgumentNullException.ThrowIfNull(text);
         var folded = StepWork.Fold(text);
@@ -105,7 +108,11 @@ public static partial class StepScenes
         // Rice or pasta on the side cooks in a pot of its own, never in the pan of the step before.
         var beside = SideDish().IsMatch(folded) && !Joins().IsMatch(folded);
         var boils = Boils().IsMatch(folded);
-        if (onHeat != StepScene.None && !elsewhere && !(beside && onHeat != StepScene.Pot))
+        // Its own verb may need another vessel: nothing fries among boiling potatoes, and "Wasser mit restlichem Salz aufkochen" is no pan.
+        var changesVessel = !Joins().IsMatch(folded)
+            && ((onHeat == StepScene.Pot && boilsInIt && Fries().IsMatch(folded))
+                || (onHeat == StepScene.Pan && boils && CarriesRest().IsMatch(folded) && !Everything().IsMatch(folded)));
+        if (onHeat != StepScene.None && !elsewhere && !changesVessel && !(beside && onHeat != StepScene.Pot))
         {
             if (Stays().IsMatch(folded) && !boils && !PackageTime().IsMatch(folded))
             {
@@ -219,6 +226,9 @@ public static partial class StepScenes
 
     [GeneratedRegex(@"\bWASCHEN\b|ABSPUELEN|\bWASH\b|\bRINSE\b|\bLAVA[RD]?\b", Options, RegexLimits.MatchMs)]
     private static partial Regex Washes();
+
+    [GeneratedRegex(@"\bRESTLICH|\bUEBRIGE|\bREMAINING|\bRESTANTE", Options, RegexLimits.MatchMs)]
+    private static partial Regex CarriesRest();
 
     [GeneratedRegex(@"\bALLES\b|\bEVERYTHING\b|\bTODO\b", Options, RegexLimits.MatchMs)]
     private static partial Regex Everything();

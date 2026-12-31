@@ -39,6 +39,9 @@ public sealed partial class StepScenesTests
     [InlineData("Take the meat out of the fridge.", StepScene.None)]
     [InlineData("Refrigerate for an hour.", StepScene.Cool)]
     [InlineData("Refrigerar una hora.", StepScene.Cool)]
+    [InlineData("Put the chicken back and simmer for 10 minutes.", StepScene.Pot)]
+    [InlineData("Cut back the stems.", StepScene.Cut)]
+    [InlineData("Backe den Kuchen 30 Minuten.", StepScene.Oven)]
     [InlineData("Vor dem Servieren 5 Minuten ruhen lassen.", StepScene.None)]
     public void Scene_FollowsTheWords(string step, StepScene expected) => Assert.Equal(expected, StepScenes.Of(step));
 
@@ -51,6 +54,15 @@ public sealed partial class StepScenesTests
     [Fact]
     public void DeepFrying_KeepsThePotBeforeIt() =>
         Assert.Equal([StepScene.Pot, StepScene.Pot], StepScenes.ForAll(["Öl in einem Topf erhitzen.", "Teigstücke darin goldbraun ausbacken."]));
+
+    [Theory]
+    [InlineData("Kartoffeln in Salzwasser weich kochen.", "Fleischb\u00e4llchen in der restlichen Butter bei mittlerer Hitze braten.", StepScene.Pan)]
+    [InlineData("Boil the potatoes.", "Fry the meatballs in the remaining butter over medium heat.", StepScene.Pan)]
+    [InlineData("Zwiebel im \u00d6l d\u00fcnsten.", "Wasser mit restlichem Salz aufkochen.", StepScene.Pot)]
+    [InlineData("Zwiebel im \u00d6l d\u00fcnsten.", "Restliche Sahne zugeben und aufkochen.", StepScene.Pan)]
+    [InlineData("Zwiebel im \u00d6l d\u00fcnsten.", "Alles aufkochen.", StepScene.Pan)]
+    public void AVerbThatNeedsAnotherVessel_LeavesTheOneBefore(string first, string second, StepScene expected) =>
+        Assert.Equal(expected, StepScenes.ForAll([first, second])[1]);
 
     [Theory]
     [InlineData("Kartoffeln in eine Form schichten, dann die restlichen Auberginen.", StepScene.Dish)]
