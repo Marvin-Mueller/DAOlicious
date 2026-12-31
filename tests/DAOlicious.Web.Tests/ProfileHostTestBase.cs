@@ -52,7 +52,7 @@ public abstract class ProfileHostTestBase : IDisposable
     protected HttpClient Client { get; }
 
     /// <summary>The same host for a request signed in with an account of this person.</summary>
-    private protected WebApplicationFactory<Program> SignedInAs(string personId)
+    private protected WebApplicationFactory<Program> SignedInAs(string? personId)
     {
         var accounts = new AccountStore(Path.Combine(Dir, AccountStore.FileName), TimeProvider.System);
         Assert.True(accounts.TryCreate(new Account

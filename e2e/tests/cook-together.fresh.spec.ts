@@ -10,6 +10,10 @@ test.use({ live: true });
 const recipe = 'red-shakshuka';
 const text = (page: Page) => page.locator('.cook-step.is-current .cook-step__text');
 const bar = (page: Page) => page.locator('[data-together-bar]');
+// The sentence carries the amounts, and they follow "Today for": only the words around them count.
+const onion = /Zwiebel (\(.+?\) )?schälen/;
+const oil = /Öl (\(.+?\) )?in einer weiten Pfanne/;
+const tomatoes = /Tomaten (\(.+?\) )?vierteln/;
 const next = (page: Page) => page.locator('.cook-step.is-current .cook-step__nav .btn--primary').click();
 const back = (page: Page) => page.locator('.cook-step.is-current .cook-step__nav .btn--secondary').click();
 
@@ -39,35 +43,35 @@ test('Two phones share the steps of one recipe', async ({ page, browser }, info)
 
     await next(page);
     await next(other);
-    await expect(text(other)).toContainText('Zwiebel schälen');
-    await expect(text(page)).toContainText('Öl in einer weiten Pfanne');
+    await expect(text(other)).toContainText(onion);
+    await expect(text(page)).toContainText(oil);
     await expect(bar(page)).toContainText('Warte auf Brett');
 
     // Reloaded, or left and opened again from the list: on at the own next step.
     await page.reload();
-    await expect(text(page)).toContainText('Öl in einer weiten Pfanne');
+    await expect(text(page)).toContainText(oil);
     await next(page);
-    await expect(text(page)).toContainText('Tomaten vierteln');
+    await expect(text(page)).toContainText(tomatoes);
     await page.reload();
-    await expect(text(page)).toContainText('Tomaten vierteln');
+    await expect(text(page)).toContainText(tomatoes);
     await page.goto('/');
     await page.getByTestId('cook-join').click();
-    await expect(text(page)).toContainText('Tomaten vierteln');
+    await expect(text(page)).toContainText(tomatoes);
 
     // "Zurück" opens the done step again, for both.
     await back(page);
-    await expect(text(page)).toContainText('Öl in einer weiten Pfanne');
-    await expect(bar(other)).toContainText('Öl in einer weiten Pfanne');
+    await expect(text(page)).toContainText(oil);
+    await expect(bar(other)).toContainText(oil);
     await next(page);
-    await expect(text(page)).toContainText('Tomaten vierteln');
+    await expect(text(page)).toContainText(tomatoes);
 
     // Chopped: the stove no longer waits, and the other one is offered a later step.
     await next(other);
     await expect(bar(page)).not.toContainText('Warte auf');
     await expect(other.locator('[data-together-rest]')).toBeVisible();
     await other.locator('[data-together-back]').click();
-    await expect(text(other)).toContainText('Zwiebel schälen');
-    await expect(bar(page)).toContainText('Zwiebel schälen');
+    await expect(text(other)).toContainText(onion);
+    await expect(bar(page)).toContainText(onion);
     await next(other);
     await expect(other.locator('[data-together-rest]')).toBeVisible();
     // The own name, already chosen for this phone: nothing changes, also right after a reload.
@@ -85,10 +89,10 @@ test('Two phones share the steps of one recipe', async ({ page, browser }, info)
     await afterPost(page, () => page.locator(`#cook-steps-sheet button[name=person][value="${beside.personId}"]`).click());
     await expect(text(page)).toContainText('Alles kräftig würzen');
     await expect(bar(page)).toContainText('Herd');
-    await expect(bar(page)).toContainText('Tomaten vierteln');
+    await expect(bar(page)).toContainText(tomatoes);
     if (!await page.locator('#cook-steps-sheet').isVisible()) await bar(page).click();
     await afterPost(page, () => page.locator(`#cook-steps-sheet button[name=person][value="${stove.personId}"]`).click());
-    await expect(text(page)).toContainText('Tomaten vierteln');
+    await expect(text(page)).toContainText(tomatoes);
     await expect(bar(page)).toContainText('Brett');
     await page.keyboard.press('Escape');
 
