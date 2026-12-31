@@ -88,16 +88,15 @@
             <h2 id="@($"{SheetId}-title")" class="sheet__title">@T["Guests.Sheet.Title"]</h2>
             <button type="button" class="btn btn--quiet" popovertarget="@SheetId" popovertargetaction="hide">@T["Common.Done"]</button>
         </div>
-        <p class="hint">@PlanDates.Relative(Day, Today, T). @T["Guests.Sheet.Hint"]</p>
         @if (NewLink is { } link)
         {
             @* A later "new link" makes a new token. *@
-            <LinkOnce Id="@($"{SheetId}-link")" Label="@T["Guests.Link"]" Url="@link" ShareTitle="@T["Guests.Link.ShareTitle"]" TestId="guest-link">
-                <p class="hint">@T["Guests.Link.Hint"]</p>
-            </LinkOnce>
+            <p class="hint">@PlanDates.Relative(Day, Today, T)</p>
+            <InviteCode Id="@($"{SheetId}-link")" Link="@link" What="@T["Guests.Sheet.Title"]" ShareTitle="@T["Guests.Link.ShareTitle"]" TestId="guest-link" />
         }
         else
         {
+            <p class="hint">@PlanDates.Relative(Day, Today, T). @T["Guests.Sheet.Hint"]</p>
             @if (Invites.Count > 0)
             {
                 <p class="hint" data-testid="guest-link-replaces">@T["Guests.Sheet.Replaces"]</p>
