@@ -1,5 +1,6 @@
 using DAOlicious.Data;
 using DAOlicious.Web.Shopping;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace DAOlicious.Web.Tests;
 
@@ -13,7 +14,7 @@ public sealed partial class MarketEndpointsTests
         _markets.ToggleFavourite("node/1");
         _markets.ToggleFavourite("way/2");
         var prices = new ShoppingPriceStore(Path.Combine(_dir, ShoppingPriceStore.FileName));
-        var at = DateTimeOffset.UtcNow;
+        var at = _factory.Services.GetRequiredService<TimeProvider>().GetUtcNow(); // old prices are no basis for a suggestion
         _ = prices.Note([("Reisnudeln", "3.00"), ("Kokosmilch", "2.10")], "Migros Limmatplatz", at);
         _ = prices.Note([("Reisnudeln", "2.40"), ("Kokosmilch", "1.80")], "Coop City", at);
         _ = _list.AddOwn("Reisnudeln");
@@ -27,7 +28,7 @@ public sealed partial class MarketEndpointsTests
         var html = await PageAsync("/shopping");
         Assert.Contains("2 Vorschläge für deine Runde", html, StringComparison.Ordinal);
         Assert.Contains("Reisnudeln bei Coop City", html, StringComparison.Ordinal);
-        Assert.Matches("Zuletzt 2[.,]40 dort statt 3[.,]00", html);
+        Assert.Matches("2[.,]40 statt 3[.,]00", html);
 
         _ = await PostAsync(ShoppingMarketEndpoints.SuggestPath, new() { ["key"] = ShoppingList.KeyOf("Reisnudeln") });
         Assert.Equal("way/2", Line("Reisnudeln").MarketId);

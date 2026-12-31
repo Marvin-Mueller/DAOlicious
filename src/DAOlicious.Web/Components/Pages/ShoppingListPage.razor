@@ -6,7 +6,7 @@
 @inject ShoppingShareStore Share
 @inject MarketStore Markets
 @inject MarketNoteStore MarketNotes
-@inject ShoppingPriceStore Prices
+@inject DAOlicious.Web.Shopping.Currencies.PriceBook Prices
 @inject MarketWalkOrderStore WalkOrders
 @inject ShoppingAisleMemory Aisles
 @inject ShoppingProductStore Products
@@ -125,14 +125,14 @@ else
     {
         <ShopMarketSuggest Open="_open" Trip="_tripMarkets" Expanded="@(SuggestTaken == 1)" />
     }
-    @if (_sections.Count > 1)
+    @if (Sectioned)
     {
         @* Several markets (48b): one section per market in trip order, each in its walking order. *@
         var owners = TogetherNames.MarketOwners(Store.Together(Time.GetUtcNow()), _tripMarkets.Select(m => m.Id), DAOlicious.Web.Accounts.SignedIn.Account(HttpContext)?.ProfileId, Audiences.People, T["Shopping.Together.You"]);
         <div class="shop-groups" role="group" aria-label="@T["Shopping.ToBuy"]">
             @for (var i = 0; i < _sections.Count; i++)
             {
-                <ShopMarketSection Section="_sections[i]" Index="i" Name="@MarketName(_sections[i].MarketId)" Owner="@owners.GetValueOrDefault(_sections[i].MarketId ?? "")" Line="LineRow" />
+                <ShopMarketSection Section="_sections[i]" Index="i" Market="_favourites.FirstOrDefault(m => m.Id == _sections[i].MarketId)" Owner="@owners.GetValueOrDefault(_sections[i].MarketId ?? "")" Line="LineRow" />
             }
         </div>
     }
@@ -156,7 +156,7 @@ else
         <details class="section shop-done" open="@(NotedPrices is not null || CameBack is not null)">
             <summary class="shop-done__summary">@T["Shopping.Done", _done.Count]<Icon Name="chevron-down" Class="shop-done__chevron" /></summary>
             <ShopLines Lines="_done" Line="LineRow" Label="@T["Shopping.DoneList"]" Moves="shop-done" />
-            <AreaGate Area="DAOlicious.Web.Household.FeatureArea.Budget" WayIn><ShopPrices Lines="@([.. _done, .. _home.Where(h => _done.All(d => d.Key != h.Key))])" Prices="_prices" TripMarket="@_trip?.Name" /></AreaGate>
+            <AreaGate Area="DAOlicious.Web.Household.FeatureArea.Budget" WayIn><ShopPrices Lines="@([.. _done, .. _home.Where(h => _done.All(d => d.Key != h.Key))])" Prices="_prices" Market="_trip" /></AreaGate>
             <ShopDoneActions ByItself="@TripPutAway.GoesByItself(Services.CurrentHousehold(), Time.GetUtcNow())" />
         </details>
     }
@@ -235,13 +235,9 @@ else
     [SupplyParameterFromQuery(Name = ProductEndpoints.BusyParam)] private string? ScanBusy { get; set; }
 
     private IReadOnlyDictionary<string, PaidPrice> _prices = new Dictionary<string, PaidPrice>();
-    private IReadOnlyDictionary<string, IReadOnlyList<PaidPrice>> _otherPrices = new Dictionary<string, IReadOnlyList<PaidPrice>>();
     private IReadOnlyDictionary<string, ItemProduct> _products = new Dictionary<string, ItemProduct>();
     private HashSet<string> _restock = [];
     private IReadOnlyList<Market> _favourites = [];
-
-    private IReadOnlyList<PaidPrice> OtherPrices(string name) =>
-        _otherPrices.TryGetValue(ShoppingPriceStore.Key(name), out var others) ? others : [];
 
     protected override void OnInitialized()
     {
@@ -264,8 +260,7 @@ else
         _done = [.. _lines.Where(l => l.Done)];
         _trippedHome = TripPutAway.Latest(Services.CurrentHousehold(), Time.GetUtcNow());
         _home = _trippedHome is null ? [] : ShoppingList.Merge([.. TripPutAway.Lines(_trippedHome)]);
-        _prices = Prices.All(_trip?.Name); // at a chosen market its own last prices first
-        _otherPrices = Prices.Elsewhere(_trip?.Name); // for comparison: other markets' last prices
+        _prices = Prices.All(_trip); // at a chosen market its own last prices first
         _products = Products.All(_trip?.Name); // the household's product per item, the trip market's first
         _favourites = favourites;
         // Headings only help when the list spans more than one department.
@@ -301,7 +296,7 @@ else
     {
         @if (_home.Count > 0)
         {
-            <AreaGate Area="DAOlicious.Web.Household.FeatureArea.Budget" WayIn><ShopPrices Lines="_home" Prices="_prices" TripMarket="@_trip?.Name" /></AreaGate>
+            <AreaGate Area="DAOlicious.Web.Household.FeatureArea.Budget" WayIn><ShopPrices Lines="_home" Prices="_prices" Market="_trip" /></AreaGate>
         }
     };
 
@@ -309,7 +304,7 @@ else
     {
         @if (_lines.Count > 0)
         {
-            <ShopCountLine Open="_open" Total="_lines.Count" Market="@_trip?.Name" Sections="@(_sections.Count > 1 ? [.. _sections.Select(s => (s, MarketName(s.MarketId)))] : null)" />
+            <ShopCountLine Open="_open" Total="_lines.Count" Market="_trip" Sections="@(Sectioned ? [.. _sections.Select(s => (s, _favourites.FirstOrDefault(m => m.Id == s.MarketId)))] : null)" />
         }
     };
 
@@ -409,13 +404,13 @@ else
                     }
                     @if (!line.Done)
                     {
-                        <ShopLinePrice Price="ShoppingPriceStore.For(_prices, line.Name)" Others="OtherPrices(line.Name)" Here="@HereMarket(line)" />
+                        <ShopLinePrice Line="line" Price="PriceOf(line)" Others="OtherPrices(line)" Here="@HereMarket(line)" />
                     }
                 </Household>
                 <End>
                     @if (!line.Done)
                     {
-                        <ShopLinePrice Price="ShoppingPriceStore.For(_prices, line.Name)" Here="@HereMarket(line)" Amount />
+                        <ShopLinePrice Line="line" Price="PriceOf(line)" Here="@HereMarket(line)" Amount />
                     }
                 </End>
             </ShopItem>

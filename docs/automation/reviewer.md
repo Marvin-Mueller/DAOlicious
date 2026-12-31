@@ -275,7 +275,8 @@ No open PR may be left lying around. Go through **all** open PRs:
   conflict, no active lock and no change for 30 min, or `auto:review-requested` without a
   verdict for its head SHA for 30 min. Review the latter in this run; the former count into
   `handback_fires` (section 2, step 5). This also covers handed-over `claude/…` PRs: the
-  developer adopts them (developer.md section 2). Exception: a `claude/…` PR that changes
+  developer adopts them, but not in the first 60 minutes after a verdict, which belong to their
+  own thread (developer.md section 2). Exception: a `claude/…` PR that changes
   guardrail-protected paths (`scripts/guardrails.sh`) cannot be adopted and the developer
   triage leaves it out. Do not fire for it; post the stuck alert below right away, saying
   that its own thread has to finish it.

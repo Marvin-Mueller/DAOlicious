@@ -128,7 +128,7 @@ public sealed class PantryStore(HouseholdFolder household, StapleStore? staples 
     /// put on the list off again, unless they still run low or somebody has ticked them off.
     /// </summary>
     /// <param name="since">What dishes finished after this one changed.</param>
-    public void PutBack(IReadOnlyList<PantryTake> takes, IReadOnlyCollection<string> restocked, DateOnly cookedOn, IReadOnlyList<PantryTake>? since = null)
+    public void PutBack(IReadOnlyList<PantryTake> takes, IReadOnlyCollection<string> restocked, DateOnly cookedOn, IReadOnlyList<LaterTake>? since = null)
     {
         ArgumentNullException.ThrowIfNull(restocked);
         lock (_gate)
@@ -154,6 +154,18 @@ public sealed class PantryStore(HouseholdFolder household, StapleStore? staples 
     /// <summary>Takes portions back that were just put in (<see cref="Freezer.TakeBack"/>).</summary>
     public bool TakeBackFromFreezer(string recipeId, int portions, FreezerPut put) =>
         Change(all => Freezer.TakeBack(all, recipeId, portions, put));
+
+    /// <summary>
+    /// Lets closed packs count as opened on <paramref name="day"/>, and the packs in <paramref name="fresher"/>
+    /// that show a later day. True when one changed.
+    /// </summary>
+    public bool Open(IReadOnlyCollection<string> keys, DateOnly day, IReadOnlyCollection<string>? fresher = null)
+    {
+        ArgumentNullException.ThrowIfNull(keys);
+        return Change(all => [.. all.Select(p => (p.Opened is null && keys.Contains(p.Key)) || (p.Opened > day && fresher?.Contains(p.Key) == true)
+            ? p with { Opened = day }
+            : p)]);
+    }
 
     /// <summary>Removes a used-up item. True when it was there.</summary>
     public bool UseUp(string? key) => Change(all => Pantry.UseUp(all, key ?? ""));

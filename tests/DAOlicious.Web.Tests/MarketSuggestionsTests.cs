@@ -51,7 +51,7 @@ public sealed class MarketSuggestionsTests
 
         Assert.Equal((Coop, MarketSuggestionReason.Cheaper), (suggestion.Market, suggestion.Reason));
         Assert.Equal(2.40m, suggestion.Price?.Amount);
-        Assert.Equal(3.00m, suggestion.Instead?.Amount);
+        Assert.Equal((2.40m, 3.00m, 20), (suggestion.Gap?.There, suggestion.Gap?.Here, suggestion.Gap?.Percent));
     }
 
     [Fact]
@@ -60,19 +60,6 @@ public sealed class MarketSuggestionsTests
         Assert.Empty(MarketSuggestions.For([Line("Reisnudeln")], [Migros, Coop], NoProducts, Prices(("Reisnudeln", 2.40m, "Coop City"))));
         Assert.Empty(MarketSuggestions.For([Line("Reisnudeln")], [Migros, Coop], NoProducts,
             Prices(("Reisnudeln", 2.00m, "Migros Limmatplatz"), ("Reisnudeln", 2.40m, "Coop City"))));
-    }
-
-    [Fact]
-    public void Euro_and_franc_prices_are_never_compared()
-    {
-        var edeka = Shop("e", "Edeka Demo", "edeka");
-        var rewe = Shop("r", "Rewe Demo", "rewe");
-        var prices = Prices(("Reis", 3.00m, "Migros Limmatplatz"), ("Reis", 2.40m, "Edeka Demo"), ("Reis", 1.90m, "Rewe Demo"), ("Reis", 1.00m, "Coop City"));
-
-        Assert.Empty(MarketSuggestions.For([Line("Reis")], [Migros, edeka], NoProducts, prices));
-        // Coop's address says nothing about its country, so on a trip across the border it is left out too.
-        var suggestion = Assert.Single(MarketSuggestions.For([Line("Reis")], [edeka, Migros, rewe, Coop], NoProducts, prices));
-        Assert.Equal((rewe, 2.40m), (suggestion.Market, suggestion.Instead?.Amount));
     }
 
     [Fact]
@@ -118,7 +105,7 @@ public sealed class MarketSuggestionsTests
 
         var off = Assert.Single(MarketSuggestions.For([Line("Reisnudeln") with { MarketId = "gone" }], [Migros, Coop], NoProducts, prices));
         Assert.Equal(Coop, off.Market);
-        Assert.Null(off.Instead);
+        Assert.Null(off.Gap);
     }
 
     [Theory]

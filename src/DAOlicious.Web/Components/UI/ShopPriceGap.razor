@@ -1,0 +1,33 @@
+@using DAOlicious.Web.Shopping.Abroad
+@inject DAOlicious.Web.Shopping.Currencies.PriceBook Prices
+@* How much lower a price is in the end, as an arrow with the percentage; the receipt beside it
+   says that the export slip is counted in, the globe the home VAT (explained in ShopAbroad). Nothing without a difference worth the way. *@
+@if (Gap is not null)
+{
+    <span class="price-gap" data-testid="price-gap">
+        <Icon Name="arrow-down" /><span class="visually-hidden">@T["Shopping.Prices.Lower"]</span>
+        <span>@Share</span>
+        @if (Gap.Refund)
+        {
+            <Icon Name="receipt" /><span class="visually-hidden">@T["Shopping.Prices.Refund"]</span>
+        }
+        @if (Gap.HomeVat)
+        {
+            <Icon Name="globe" /><span class="visually-hidden">@T["Shopping.Prices.HomeVat"]</span>
+        }
+        @if (Named && Gap.Differs)
+        {
+            <span>@Prices.Text(Gap.There, Gap.Unit)</span>
+        }
+    </span>
+}
+
+@code {
+    /// <summary>The difference, or null.</summary>
+    [Parameter] public PriceGap? Gap { get; set; }
+
+    /// <summary>Also the final price, where no number beside it says it.</summary>
+    [Parameter] public bool Named { get; set; }
+
+    private string Share => (Gap!.Percent / 100m).ToString("P0", T.Language.Culture);
+}

@@ -1,7 +1,10 @@
 /* Other markets' last prices next to the shown one ("· Migros 2.40"): a market and its
-   price never break apart, the separators wrap like a sentence. */
+   price move to the next line together and only break apart when a whole line is too short
+   for them; the separators wrap like a sentence. */
 .shop-item__price-other {
-  white-space: nowrap;
+  display: inline-block;
+  max-width: 100%;
+  overflow-wrap: anywhere;
 }
 
 /* The last price at the row's end, quiet and in tabular figures (prototype). */
@@ -13,3 +16,19 @@
   font: var(--type-subhead);
   font-variant-numeric: tabular-nums;
 }
+
+/* Where it is cheaper in the end: arrow and percentage, in the colour of a gain. The final
+   price may go below them, but no part is ever cut off at the row's edge. */
+.price-gap {
+  display: inline-flex;
+  flex-wrap: wrap;
+  max-width: 100%;
+  vertical-align: bottom;
+  align-items: center;
+  gap: var(--space-half);
+  color: var(--color-gain);
+  font-weight: var(--weight-strong);
+  white-space: nowrap;
+}
+
+.price-gap .icon { width: 1em; height: 1em; }
