@@ -50,7 +50,13 @@ steps and is bought, and without a substitute the adapted steps lose it. A title
 - Known limits: verbs name no food ("die Form buttern und bemehlen", "gebutterte Form"); "alle Zutaten" and "Teig" name no food; a state only the steps give ("geräuchert") does not
   change its line; "mit Pizza servieren" names none either, because "Pizza" is read as the dish; "Milch"
   counts as the plant drink of the list; a food without any known load stays unnamed, also when somebody put
-  it on their own list of foods they do not tolerate.
+  it on their own list of foods they do not tolerate. A broth cooked from bones, a whole chicken or only
+  vegetables in water gets a flag as if bought (only meat boiled in water makes one here), which errs on
+  the safe side.
+- A listed broth, stock, cube or powder is the broth of the steps unless the two name different animals,
+  and a list that names none does not cover the chicken of a step. A line marked gluten-free that the
+  knowledge data cannot place is the "Nudeln" of the steps (`listed_as.py`); unmarked it is not, because
+  then only the step brings the gluten.
 
 ## Rejected alternatives
 - **An extra ingredient line** for each food: every stored position (translations, edits, versions,

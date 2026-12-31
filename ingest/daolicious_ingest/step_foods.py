@@ -14,7 +14,13 @@ from functools import cache, lru_cache
 from itertools import pairwise
 
 from daolicious_ingest.carried_traits import carried_by, names_with_traits
-from daolicious_ingest.departments import OTHER, PLURAL_ENDINGS, department_of, normalize
+from daolicious_ingest.departments import (
+    A_OR_ONE,
+    OTHER,
+    PLURAL_ENDINGS,
+    department_of,
+    normalize,
+)
 from daolicious_ingest.known_foods import is_known_food
 
 _WORD_RE = re.compile(r"\d+(?:[.,/]\d+)?|[^\W\d_]+")
@@ -426,7 +432,7 @@ def _is_made_of(word: str, listed: set[str], dish: Sequence[str]) -> bool:
 
 def _forms(word: str) -> set[str]:
     """The word, what it may be in the singular, and the animal a cut is from."""
-    if word in {"eis", "ein"}:
+    if word == "eis" or word in A_OR_ONE:
         return {word}  # not several of an "Ei"
     return {word} | {
         word.removesuffix(ending)

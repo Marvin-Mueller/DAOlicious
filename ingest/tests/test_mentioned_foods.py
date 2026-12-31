@@ -494,6 +494,8 @@ def test_every_noodle_of_the_knowledge_data_is_one() -> None:
     )
     family = {"nudel", "pasta", "tagliatelle", "spaghetti", "penne"}
     names = {e["key"].lower() for e in entries if str(e.get("alternativesOf")).lower() in family}
+    # Noodles with entries of their own, which no family names.
+    names |= {"ramen", "udon", "soba"}
 
     assert len(names) > 10
     assert [name for name in sorted(names) if not NOODLE_RE.search(name)] == []

@@ -11,7 +11,7 @@ import re
 from collections.abc import Sequence, Set
 
 from daolicious_ingest.amount_units import line_grams
-from daolicious_ingest.departments import PLURAL_ENDINGS, normalize
+from daolicious_ingest.departments import A_OR_ONE, PLURAL_ENDINGS, normalize
 from daolicious_ingest.mentioned_words import (
     BAKED_OF_RE,
     BAKED_RE,
@@ -170,7 +170,7 @@ def has_food(word: str, listed: Set[str]) -> bool:
 
 def forms_of(word: str) -> frozenset[str]:
     """The word and what it may be in the singular: "aepfel" and "apfel"."""
-    if word in {"eis", "ein"}:
+    if word == "eis" or word in A_OR_ONE:
         return frozenset({word})  # not several of an "Ei"
     stems = {word} | {
         word.removesuffix(ending)

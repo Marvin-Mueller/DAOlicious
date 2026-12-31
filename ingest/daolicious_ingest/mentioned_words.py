@@ -211,7 +211,8 @@ PREPARED_RE = re.compile(
     re.IGNORECASE,
 )
 #: "Erdnusspfanne", "Bohnentopf": a dish named after what it is cooked in.
-PAN_DISH_RE = re.compile(r"(?<=\w{3})(?:pfanne|pfaennchen|topf|toepfchen)$")
+#: "Erdnusseintopf" is no "Erdnussein" in a pot.
+PAN_DISH_RE = re.compile(r"(?<=\w{3})(?:pfanne|pfaennchen|eintopf|eintoepfchen|topf|toepfchen)$")
 #: "Erdnusskerne" are the "Erdnüsse".
 KERNELS_RE = re.compile(r"(?<=\w{3})(?:kerne?n?|haelften?)$")
 #: Noodles are a food of their own, whatever else of the list holds wheat.
@@ -219,7 +220,8 @@ _NOODLES = (
     r"nudeln?|spaghetti(?:ni)?|tagliatelle|tagliolini|linguine|fettuccine|pappardelle|penne|rigatoni|fusilli"
     r"|farfalle|maccheroni|makkaroni|magronen|hoernli|bucatini|conchiglie|orecchiette|fideli|ditalini"
     r"|capellini|casarecce|gemelli|mafaldine|strozzapreti|trofie|orzo|kritharaki|tortellini|tortelloni"
-    r"|cappelletti|cannelloni|pasta|teigwaren?"
+    r"|cappelletti|cannelloni|ramen|udon|soba|somen|spirelli|tortiglioni|reginette|cavatelli|paccheri|risoni"
+    r"|mueschel[in]?|pasta|teigwaren?"
 )
 NOODLE_RE = re.compile(rf"(?:{_NOODLES}|^mie)$")
 #: What a dough is made of. "Mehligkochend" is no flour, and breadcrumbs only coat.
@@ -250,6 +252,9 @@ CUT_RE = re.compile(
 #: What a recipe calls by a plainer name than its list: the stand-in or the sort. Only these:
 #: a word may end in another food without being one ("Muskatnuss", "Kokosmilch", "Erdnussbutter").
 _PLANT = r"(?:pflanzen|hafer|soja|mandel|reis|hanf|erbsen|cashew|dinkel|lupinen)"
+_SHRIMPS = r"(?:krabben|garnelen|shrimp|crevetten)"
+#: Sauces known by their name alone.
+_BY_NAME = ("hoisin", "sriracha", "tabasco")
 CALLED = [
     (re.compile(called), re.compile(listed))
     for called, listed in (
@@ -260,8 +265,16 @@ CALLED = [
             r"nudeln?$|^(?:kon[jy]a[ck]|shirataki)",
         ),
         # The general words are whatever noodles the list has, gluten-free ones too.
-        (r"^(?:nudeln?|pasta|teigwaren?)$", rf"(?:{_NOODLES}|ravioli|^mie)$"),
+        (r"^(?:nudeln?|pasta|teigwaren?)$", rf"(?:{_NOODLES}|ravioli|^mie|^lasagne\w*)$"),
         (r"^sojas(?:auce|osse)$", r"^(?:soja|shoyu)s(?:auce|osse)$|^(?:tamari|shoyu)$"),
+        # Bought sauces and pastes under their other spellings.
+        (r"^miso(?:paste)?$", r"^miso(?:paste)?$"),
+        (r"^worcester(?:shire)?(?:sauce|sosse)?$", r"^worcester(?:shire)?(?:sauce|sosse)?$"),
+        *(
+            (rf"^{name}(?:sauce|sosse){bare}$", rf"^{name}(?:sauce|sosse){bare}$")
+            for name, bare in (("fisch", ""), ("austern?", ""), *((n, "?") for n in _BY_NAME))
+        ),
+        (rf"^{_SHRIMPS}paste$", rf"^{_SHRIMPS}paste$"),
         (r"^(?:milch|drink)$", rf"^{_PLANT}(?:milch|drink)$"),
         (
             r"^(?:schlag)?(?:rahm|sahne|obers)$",

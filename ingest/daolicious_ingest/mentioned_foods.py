@@ -28,13 +28,14 @@ When in doubt a mention stays: too much is a wrong "with changes", too little a 
 from __future__ import annotations
 
 import re
-from collections.abc import Iterator, Sequence
+from collections.abc import Iterator, Sequence, Set
 from dataclasses import dataclass, replace
 from typing import Any
 
 from daolicious_ingest.cooking_context import detect_context
 from daolicious_ingest.departments import normalize
 from daolicious_ingest.heat_state import detect_heat
+from daolicious_ingest.listed_as import GENERAL_NOODLES, has_free_noodles, is_broth_of_list
 from daolicious_ingest.made_here import (
     SHORTEST_FOOD,
     forms_of,
@@ -140,11 +141,12 @@ def mentioned_foods(
     dish = _dish_of(title, listed)
     recipe = Recipe(title, lines, steps, listed, dish, has_flour_for_a_dough(lines))
     made = made_here(title, lines, steps, listed, dish)
+    noodles = GENERAL_NOODLES if has_free_noodles(lines) else frozenset()
     found: dict[str, _Mention] = {}
-    for mention in _in_steps(recipe, steps, made):
+    for mention in _in_steps(recipe, steps, made | noodles):
         _keep(found, mention)
     if with_title and not (own and _is_name_of_one_food(title)):
-        for mention in _in_title(recipe):
+        for mention in _in_title(recipe, noodles):
             if mention.phrase.lower() not in found:
                 _keep(found, mention)
     names = {parse_ingredient(line).name for line in lines}
@@ -265,7 +267,7 @@ def _has_other_choice(sentence: str, start: int, end: int, listed: set[str]) -> 
     return any(has_food(normalize(other[1]), listed) for other in others if other)
 
 
-def _in_title(recipe: Recipe) -> Iterator[_Mention]:
+def _in_title(recipe: Recipe, noodles: frozenset[str]) -> Iterator[_Mention]:
     title, listed = recipe.title, recipe.listed
     free = " ".join(FREE_WORD_RE.findall(title))
     side = SIDE_RE.search(title)
@@ -293,7 +295,7 @@ def _in_title(recipe: Recipe) -> Iterator[_Mention]:
                     kind = FOOD
             elif not has_nothing_to_bake(plain, recipe):
                 continue
-        if NOT_OF_ITS_FIRST_WORD_RE.match(plain) or _is_covered(food, title, listed, set()):
+        if NOT_OF_ITS_FIRST_WORD_RE.match(plain) or _is_covered(food, title, listed, noodles):
             continue
         yield _Mention(food, f"{free} {food}".strip(), TITLE, kind, _called(food))
 
@@ -377,7 +379,7 @@ def _is_ruled_out_in_a_row(before: str, after: str) -> bool:
     )
 
 
-def _is_covered(food: str, sentence: str, listed: set[str], made: set[str]) -> bool:
+def _is_covered(food: str, sentence: str, listed: set[str], made: Set[str]) -> bool:
     """Whether the list has *food* by name. What only looks like it is left to the scorer."""
     words = normalize(food).split()
     if not words or all(has_food(word, listed) for word in words):
@@ -388,6 +390,8 @@ def _is_covered(food: str, sentence: str, listed: set[str], made: set[str]) -> b
     if SPICED_RE.match(plain) and has_food("butter", listed):
         return True
     if not made.isdisjoint(forms_of(plain)) or _is_of_two_listed(plain, listed):
+        return True
+    if is_broth_of_list(plain, listed):
         return True
     return not ONE_OF_ITS_OWN_RE.search(sentence) and any(
         called.search(plain) and any(map(kind.search, listed)) for called, kind in CALLED
