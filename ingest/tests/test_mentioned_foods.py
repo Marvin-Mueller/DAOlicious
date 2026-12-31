@@ -331,6 +331,7 @@ def test_grain_of_a_listed_flour_explains_the_bread_of_the_title() -> None:
         ("1 EL Erdnussbutter", "Mit Erdnüssen bestreuen.", "food", None),
         ("50 g Cashewkerne", "Mit Pesto servieren.", "food", None),
         ("50 g Cashewkerne", "Das Pesto darübergeben.", "part", None),
+        ("2 Eier", "Mit einer Kugel Eis servieren.", "food", None),
         ("100 g Maismehl", "Die Gnocchi in der Form im Ofen backen.", "part", None),
         ("400 g Rindshackfleisch", "Das Hackfleisch anbraten.", "kind", None),
     ],
@@ -414,6 +415,16 @@ def test_every_wording_of_a_food_has_one_key_and_one_role() -> None:
     assert [(m["listed"], m["food"], m["role"]) for m in mentions] == [
         ("käse", mentions[0]["food"], "supporting")
     ] * 3
+
+
+@pytest.mark.parametrize(
+    ("first", "second"),
+    [("Erdnüsse", "Erdnusskerne"), ("Ein Ei", "Eier"), ("Rahm", "kalten Rahm")],
+)
+def test_two_words_for_one_food_share_the_key(first: str, second: str) -> None:
+    mentions = mentioned_foods("Pfanne", ["400 g Reis"], [f"{first} hacken. {second} beigeben."])
+
+    assert len({m["food"] for m in mentions}) == 1 < len(mentions)
 
 
 def test_builder_leaves_the_lines_alone_and_can_ignore_the_title() -> None:

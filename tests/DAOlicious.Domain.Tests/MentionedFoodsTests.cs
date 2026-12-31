@@ -56,8 +56,8 @@ public sealed class MentionedFoodsTests
     [Fact]
     public void ASmallAmountOrACookedLine_DoesNotStandForMoreOrForTheRawFood()
     {
-        var some = Food("sirup", FoodTraits.ExcessFructose);
-        var little = some with { Doses = new Dictionary<FoodTraits, DoseClass> { [FoodTraits.ExcessFructose] = DoseClass.Small } };
+        var some = Food("sirup", FoodTraits.Fructose);
+        var little = some with { Doses = new Dictionary<FoodTraits, DoseClass> { [FoodTraits.Fructose] = DoseClass.Small } };
         var raw = Food("kompott", FoodTraits.BirchPollenFoods) with { HeatLabile = FoodTraits.BirchPollenFoods, Heat = HeatState.Raw };
         var cooked = raw with { Heat = HeatState.Heated };
 

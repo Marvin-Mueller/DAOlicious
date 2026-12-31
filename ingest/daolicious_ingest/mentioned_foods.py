@@ -63,6 +63,7 @@ from daolicious_ingest.mentioned_words import (
     GIVEN_UP_RE,
     GIVING_UP_RE,
     GONE_RE,
+    KERNELS_RE,
     KIND_RE,
     LEFT_OUT_RE,
     LIKE_RE,
@@ -189,8 +190,9 @@ def _entry(mention: _Mention, steps: list[str]) -> dict[str, Any]:
 
 
 def _key(called: str) -> str:
-    """The same for every wording of a food: "Käse", "geriebenem Käse", "Eiern"."""
-    return min(forms_of(normalize(called)), key=lambda form: (len(form), form))
+    """The same for every wording of a food: "Eier" and "Ei", "Erdnüsse" and "Erdnusskerne"."""
+    plain = KERNELS_RE.sub("", normalize(called))
+    return min(forms_of(plain), key=lambda form: (len(form), form))
 
 
 def _words_of_lines(lines: Sequence[str]) -> set[str]:

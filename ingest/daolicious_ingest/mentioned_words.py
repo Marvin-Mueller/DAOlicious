@@ -182,9 +182,12 @@ OFTEN_BOUGHT_RE = re.compile(
 #: "Mit Pesto", "dazu passen Spätzli": no "the" says that it is there already.
 SERVED_BARE_RE = re.compile(
     rf"\b(?:mit|zu|auf|als|dazu(?:\s+(?:passt|passen|gibt\s+es|schmeckt|schmecken))?)\s+(?:etwas\s+|wenig\s+|gutem\s+)?"
+    r"(?:\w+\s+(?:kugeln?|scheiben?|stück|portion|löffel|klecks|tupfer)\s+)?"
     rf"(?!de[rnms]\s|die\s|das\s|eine)(?:{_ADJECTIVES})$",
     re.IGNORECASE,
 )
+#: "Erdnusskerne" are the "Erdnüsse".
+KERNELS_RE = re.compile(r"(?<=\w{3})(?:kerne?n?|haelften?)$")
 #: Noodles are a food of their own, whatever else of the list holds wheat.
 NOODLE_RE = re.compile(
     r"(?:nudeln?|spaghetti|tagliatelle|linguine|fettuccine|penne|rigatoni|fusilli|farfalle|makkaroni|hoernli|pasta|teigwaren?)$"

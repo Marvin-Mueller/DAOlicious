@@ -112,7 +112,7 @@ public sealed class MentionedFoodsOutputTests
 
     [Fact]
     public void TwoWordsForOneFood_AreOneFlag() =>
-        Assert.Single(Named(Process([Rice], Mention("Erdnüsse", "erdnüsse"), Mention("Erdnusskerne", "erdnusskerne"))));
+        Assert.Single(Named(Process([Rice], Mention("Erdnüsse", "erdnüsse") with { Food = "erdnuss" }, Mention("Erdnusskerne", "erdnusskerne") with { Food = "erdnuss" })));
 
     [Fact]
     public void ATitle_SaysOnlyWhatMayBeIn()

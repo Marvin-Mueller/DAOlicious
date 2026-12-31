@@ -33,7 +33,12 @@ public static class MentionedFoods
     }
 
     /// <summary>Whether <paramref name="first"/> warns everybody whom <paramref name="second"/>, another wording for the same food, would.</summary>
-    public static bool SaysAsMuch(FlaggedIngredient first, FlaggedIngredient second) => Covers([first], second);
+    public static bool SaysAsMuch(FlaggedIngredient first, FlaggedIngredient second)
+    {
+        ArgumentNullException.ThrowIfNull(first);
+        ArgumentNullException.ThrowIfNull(second);
+        return Covers([first], second);
+    }
 
     /// <summary>Spellings of one food share the name the knowledge base shows.</summary>
     public static bool IsSameFood(FlaggedIngredient first, FlaggedIngredient second)
