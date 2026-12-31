@@ -141,12 +141,14 @@ Point 8 is built (`WeekFill.Fill` with a `WeekFillBudget`, costs from `PlanCost`
   lines "Auf die Einkaufsliste" adds; it counts only when the sum is shown (point 3),
   otherwise it is unknown and counts as the median of the known costs (0 without any, so the
   order stays as without a budget and the fill never stops).
-- Order: category rank, then Green before "Mit Anpassung" before "Ungeprüft", then cost, then the week's stable shuffle.
+- Order: category rank, then Green before "Mit Anpassung" before "Ungeprüft", then what somebody dislikes last
+  ([learned taste](../plans/learned-taste.md)), then cost, then the week's stable shuffle.
   Season and variety still choose among them as without a budget, so an in-season or varied
   dish may come before a cheaper one of the same rank.
 - The week starts from the known prices of what is already planned from today (`PlanCost.Week`,
-  the same sum as the week line). The fill stops as soon as the next pick would take the week
-  over the budget; a recipe's cost counts all its items, also those another meal of the week
+  the same sum as the week line). A pick that would take the week over the budget (season
+  or variety can put a dearer dish first) gives way to a dish of an equally good category and verdict that fits,
+  a disliked one only when no other does; the fill stops once none fits. A recipe's cost counts all its items, also those another meal of the week
   buys, so the fill rather stops early than goes over. The notice then says that the other
   evenings stay open (`?budget-full=1`).
 - "Überrasch mich" (`docs/features/surprise-me.md`) keeps the same budget rule.

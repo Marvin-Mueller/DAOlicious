@@ -237,6 +237,33 @@ class TestSafeFetching:
         with pytest.raises(UnsafeUrlError):
             ensure_public_host("https://example.com/x", resolve=lambda _h: ["8.8.8.8", "10.0.0.1"])
 
+    def test_the_connection_goes_to_the_address_that_was_checked(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        answers = iter([["93.184.216.34"], ["93.184.216.35"]])
+        asked: list[tuple[str, int]] = []
+
+        def refuse(address: tuple[str, int], *_: Any) -> None:
+            asked.append(address)
+            raise OSError("no network in tests")
+
+        monkeypatch.setattr(sw, "_resolve", lambda _h: next(answers))
+        monkeypatch.setattr(sw.urllib.request, "getproxies", dict)
+        monkeypatch.setattr(sw.socket, "create_connection", refuse)
+        with pytest.raises(OSError, match="no network"):
+            sw.fetch_bytes("https://example.com/x", 10)
+        assert asked == [("93.184.216.35", 443)]
+
+    @pytest.mark.parametrize("scheme", ["http", "https"])
+    def test_a_name_that_changes_before_the_connection_is_refused(
+        self, monkeypatch: pytest.MonkeyPatch, scheme: str
+    ) -> None:
+        answers = iter([["93.184.216.34"], ["10.0.0.1"]])
+        monkeypatch.setattr(sw, "_resolve", lambda _h: next(answers))
+        monkeypatch.setattr(sw.urllib.request, "getproxies", dict)
+        with pytest.raises(UnsafeUrlError):
+            sw.fetch_bytes(f"{scheme}://example.com/x", 10)
+
     def test_image_download_uses_the_safe_fetch(self, monkeypatch: pytest.MonkeyPatch) -> None:
         seen: list[tuple[str, int]] = []
 

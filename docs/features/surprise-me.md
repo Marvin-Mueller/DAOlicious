@@ -15,7 +15,8 @@ What exists today:
   recipes within a category.
 - **Stars per person** ([features/rating.md](rating.md), `RecipeExtras.Ratings`, `RatingSummary.For`): "liked by
   everyone" = every person of the party gave 4 or 5 stars; a person without stars counts as
-  unrated. Never part of the traffic light or the default order.
+  unrated. Never part of the traffic light; the default order follows them only among recipes that
+  suit equally well ([learned taste](../plans/learned-taste.md)).
 - **"Vertragen?"** per person (`RecipeExtras.Tried`): the latest answer per person.
 - **Favorit** (the heart): one per household and recipe.
 
@@ -81,8 +82,10 @@ fits the determinism rule, and which words it uses.
   plan is where weeks are filled.
 - **A switch "nur Gerichte, die allen geschmeckt haben" on "Woche füllen":** a setting to
   remember for a one-tap action; two buttons say the same with no state.
-- **Mixing stars into the plain "Woche füllen":** the plain mode is about fit for the party,
-  and [features/rating.md](rating.md) keeps taste an explicit choice.
+- **Stars that decide what the plain "Woche füllen" may pick:** the plain mode is about fit for the
+  party. Since stage 2 of the [learned taste](../plans/learned-taste.md) both modes order what they
+  may pick by it: each person's turn, disliked dishes last. Every third evening the plain fill also
+  asks for something new; "Überrasch mich" cannot, because everyone has rated every dish in its pool.
 - **Random picks on every tap:** breaks determinism and makes a bug look like a feature;
   the weekly seed already gives a new mix every week.
 - **The heart as the pool:** household-wide, so a dish one person loves and the guest

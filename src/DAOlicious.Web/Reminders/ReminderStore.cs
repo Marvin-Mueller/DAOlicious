@@ -6,7 +6,7 @@ namespace DAOlicious.Web.Reminders;
 
 /// <summary>
 /// The household's push subscriptions for the daily reminder (docs/plans/reminders.md, ADR 0049)
-/// in <c>reminders.json</c> in the household folder (ADR 0027; in the backup, export and restore).
+/// in <c>reminders.json</c> in the household folder (ADR 0027; in the backup, not in the export).
 /// One entry per device and account: a device that subscribes again replaces its entry.
 /// </summary>
 public sealed class ReminderStore(HouseholdFolder household)
