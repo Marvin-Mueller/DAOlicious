@@ -215,13 +215,14 @@ public sealed partial class TraitMatcher
                 maybeAFood ??= goesOn.OnlyListed ? joiner.Index : null;
             }
 
-            // "und Scheiben Speck" ends the line with a food. Not in a list: "ohne Nüsse und ohne Soja" adds no soy.
-            return position > purpose.Index + purpose.Length && (known == RestOfPurpose || known == WhatFor)
+            // "und Scheiben Speck" and "zum Servieren Butter" end the line with a food. Not in a list: "ohne Nüsse und
+            // ohne Soja" adds no soy.
+            return (known == RestOfPurpose || known == WhatFor)
                 && FirstOtherWord(known, text, position, segmentEnd) is { } food
                 && !OnlyStates(text[food..segmentEnd])
                     // Not in front of a new purpose: what follows it would be cut off as its aside.
                     ? Math.Min(food, maybeAFood > context ? maybeAFood.Value : food)
-                    : end;
+                    : segmentEnd < end && text[segmentEnd] is ':' or ';' ? segmentEnd : end;
         }
 
         private static bool OnlyStates(string text) =>

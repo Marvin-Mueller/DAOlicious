@@ -54,6 +54,7 @@ from daolicious_ingest.pickled_vegetables import (
 from daolicious_ingest.plain_joiners import with_plain_joiners
 from daolicious_ingest.prepared_states import drop_trailing_state
 from daolicious_ingest.purposes import without_purpose_in_front_of_food
+from daolicious_ingest.replaced_food import without_replaced_food
 from daolicious_ingest.spellings import colour_in_front, fold_spelling, form_in_front
 from daolicious_ingest.state_behind import state_to_its_food
 from daolicious_ingest.suspended_compounds import write_out, write_out_colours
@@ -200,7 +201,7 @@ def parse_ingredient(line: str) -> ParsedIngredient:
 
 def _parse(line: str) -> ParsedIngredient:
     remainder = strip_leading_noise(_PLURAL_SLASH_RE.sub("", line.strip()))
-    remainder = with_plain_joiners(remainder, _written_choice)
+    remainder = with_plain_joiners(without_replaced_food(remainder), _written_choice)
 
     # 1. Amount and unit in front of the name, then the joining words and shared word parts.
     counted = remainder

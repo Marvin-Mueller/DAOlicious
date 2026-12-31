@@ -51,6 +51,11 @@ public sealed class PurposeThenFoodTests
     [InlineData("Öl zum Braten und für den Teig 100 g Butter", FoodTraits.Milk)]
     [InlineData("Öl zum Braten und als Beilage Brot", FoodTraits.Gluten)]
     [InlineData("Öl zum Braten für ca. 6 Portionen und Butter", FoodTraits.Milk)]
+    [InlineData("Reis, zum Servieren Butter", FoodTraits.Milk)]
+    [InlineData("Reis zum Servieren: Butter", FoodTraits.Milk)]
+    [InlineData("Reis, zum Garnieren gehackte Erdnüsse", FoodTraits.Peanut)]
+    [InlineData("Öl, zum Schluss 20 g Butter", FoodTraits.Milk)]
+    [InlineData("Öl zum Braten z.B. Erdnussöl", FoodTraits.Peanut)]
     public void FoodBehindAPurpose_IsInTheLine(string line, FoodTraits expected)
     {
         Assert.Equal(expected, Matcher.Match(line, line).Contains & expected);
@@ -222,11 +227,31 @@ public sealed class PurposeThenFoodTests
         Assert.True(watch.Elapsed < TimeSpan.FromSeconds(20), $"{words}: {watch.Elapsed}");
     }
 
-    [Fact]
-    public void AnExampleBehindTheFood_StaysAnExample()
+    [Theory]
+    [InlineData("Gemüse zum Beispiel Lauch und Sellerie", FoodTraits.Celery)]
+    [InlineData("Öl, zum Beispiel Erdnussöl", FoodTraits.Peanut)]
+    [InlineData("Öl (wie zum Beispiel Erdnussöl)", FoodTraits.Peanut)]
+    [InlineData("Öl zum Bsp. Erdnussöl", FoodTraits.Peanut)]
+    [InlineData("Milch, zum Beispiel Sojamilch", FoodTraits.Milk | FoodTraits.Soy)]
+    [InlineData("Öl, zur Not Butter", FoodTraits.Milk)]
+    [InlineData("Öl zum Braten (zur Not Butter)", FoodTraits.Milk)]
+    [InlineData("vegane Butter, zur Not Butter", FoodTraits.Milk)]
+    [InlineData("Mehl, zum Teil Roggenmehl", FoodTraits.Rye | FoodTraits.Wheat)]
+    [InlineData("Mehl, zum grössten Teil Roggenmehl", FoodTraits.Rye | FoodTraits.Wheat)]
+    [InlineData("Öl, zur Hälfte Butter", FoodTraits.Milk)]
+    public void AnExampleOrOtherPick_IsInTheLine(string line, FoodTraits expected)
     {
-        const string line = "Gemüse zum Beispiel Lauch und Sellerie";
+        Assert.Equal(expected, Matcher.Match(line, line).Contains & expected);
+        Assert.Equal(expected, Matcher.Match(string.Empty, line).Contains & expected);
+    }
 
-        Assert.False(Matcher.Match("gemüse", line).Contains.HasFlag(FoodTraits.Celery));
+    [Theory]
+    [InlineData("Butter, zum Beispiel vegane", FoodTraits.Milk)]
+    [InlineData("Butter, zur Not vegane", FoodTraits.Milk)]
+    [InlineData("Mehl, zum Teil glutenfrei", FoodTraits.Gluten)]
+    [InlineData("Mehl, zur Hälfte glutenfreies", FoodTraits.Gluten)]
+    public void AFreeWordOfTheOtherPick_DoesNotFreeTheFood(string line, FoodTraits kept)
+    {
+        Assert.Equal(kept, Matcher.Match(line, line).Contains & kept);
     }
 }
