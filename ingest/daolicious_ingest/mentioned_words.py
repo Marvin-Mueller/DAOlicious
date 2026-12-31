@@ -19,6 +19,12 @@ RULED_OUT_RE = re.compile(
     rf"\s+{_ARTICLE}{_ADJECTIVES}$",
     re.IGNORECASE,
 )
+#: The later foods of "ohne Erdnüsse, Mandeln oder Haselnüsse".
+RULED_OUT_ROW_RE = re.compile(
+    r"\b(?i:ohne|keine?[nmrs]?|weder)\s+(?P<foods>[^\W\d_]+(?:,\s+[^\W\d_]+)*)"
+    r"(?:,\s+|\s+(?P<last>oder|noch)\s+)$"
+)
+ROW_GOES_ON_RE = re.compile(r"^(?:,\s+[A-ZÄÖÜ]\w+)*\s+(?:oder|noch)\s+[A-ZÄÖÜ]")
 #: "So gross wie eine Walnuss", "in Form von Spaghetti", "in der Grösse einer Haselnuss".
 LIKE_RE = re.compile(
     r"\b(?:(?:gro(?:ss|ß)|dick|dünn|fein|klein)\w*\s+wie|(?:grö(?:ss|ß)e|form|dicke)\s+(?:von|eine[rs]))\s+"
@@ -33,6 +39,29 @@ INTO_RE = re.compile(rf"\bzu\s+(?:eine[mr]\s+)?{_ADJECTIVES}$", re.IGNORECASE)
 MAKING_RE = re.compile(
     r"\s+(?:\w+\s+)?(?:(?:ver|zusammen|auf|ein|an|aus)?(?:mix|pürier|arbeit|form|rühr|schneid|schlag|knet|dreh"
     r"|hobel|mahl|koch|misch|back|roll|brat|zerstoss|zerstoß|mörser)\w*)",
+    re.IGNORECASE,
+)
+#: What the food is served with or put on is not what the step makes.
+SERVED_WITH_RE = re.compile(
+    rf"\b(?:mit|zu[mr]?|dazu|auf|in|im|aus|als|von|vom|für)\s+{_ARTICLE}{_ADJECTIVES}$",
+    re.IGNORECASE,
+)
+#: "Die Guetzli 10 Minuten im Ofen backen". "Aufbacken" is for bought ones.
+BAKING_RE = re.compile(r"^(?:(?!\bund\b)[^,]){0,60}\b(?:aus|fertig)?(?:backen|stechen)\b")
+FREEZING_RE = re.compile(
+    r"^(?:(?!\bund\b)[^,]){0,60}(?:gefrier|einfrier|glacemaschine|eismaschine)", re.IGNORECASE
+)
+#: Meat or bones boiled in water leave the broth of the later steps.
+BOILED_MEAT_RE = re.compile(
+    r"^(?=.*(?:poulet|huhn|hühn|hähnchen|rind|kalb|lamm|schwein|fleisch|knochen|fisch|gräten|karkasse))"
+    r"(?=.*wasser)(?=.*(?:koch|köchel|sied|ziehen|garen))",
+    re.IGNORECASE,
+)
+COMPOUND_RE = re.compile(r"([^\W\d_]{3,})-([^\W\d_]{3,})")
+HEADING_START_RE = re.compile(r"^(?:(?:für\s+)?(?:de[rnms]|die|das)\s+)?$", re.IGNORECASE)
+#: Behind these a title names what goes with the dish.
+SIDE_RE = re.compile(
+    r"\s(?:mit|und|an|auf|in|im|zu[mr]?|dazu|nebst|samt|sowie|&|\+)\s|[,:|]\s*|\s[-\u2013]\s",
     re.IGNORECASE,
 )
 #: Pulses that only weigh a pastry case down.
@@ -91,14 +120,11 @@ BAKED_RE = re.compile(
     r"|kuchen|torten?|pizza|quiche|gnocchi|spaetzle|spaetzli|knoedel|pfannkuchen|omeletten?|crepes?|waffeln?|galettes?"
     r"|gebaeck|zopf|streusel|eischnee|brote?|broetli|broetchen|tortillas?|fladen)(?:masse|teig|boeden|boden|stuecken?|rondellen)?$"
 )
-BAKED_OF_RE = re.compile(r"mehl|griess|staerke|flocken|teig|^gemahlene?n?$")
-OF_EGG_RE = re.compile(
-    r"^(?:meringue|baiser|eischnee|omelette|biskuit|pfannkuchen|crepe|spiegelei)"
-)
-EGG_RE = re.compile(r"^(?:eie?r?|eiweisse?)$")
+BAKED_OF_RE = re.compile(r"mehl|griess|staerke|flocken|teig|^gemahlene?n?$|^(?:eie?r?|eiweisse?)$")
+#: Enough of it for a dough, unlike the starch of a sauce.
+FLOUR_RE = re.compile(r"mehl|griess|teig")
 #: "Gewürzbutter" as a heading is made of the butter in the list.
 SPICED_RE = re.compile(r"^(?:gewuerz|kraeuter|knoblauch|zitronen|chili)butter$")
-FREEZE_RE = re.compile(r"gefrier|einfrier|glacemaschine|eismaschine", re.IGNORECASE)
 #: The Spanish omelette, not the flatbread.
 SPANISH_OMELETTE_RE = re.compile(r"\btortilla\s+(?:de|espa)", re.IGNORECASE)
 #: "Milchreis" is a kind of rice, whatever milk it is cooked in.
@@ -126,11 +152,16 @@ CALLED = [
         (r"^(?:milch|drink)$", rf"^{_PLANT}(?:milch|drink)$"),
         (
             r"^(?:schlag)?(?:rahm|sahne|obers)$",
-            rf"^(?:{_PLANT}|\w*(?:voll|halb|schlag|doppel))(?:rahm|sahne|obers|cuisine|creme)$",
+            rf"^(?:{_PLANT}|\w*(?:voll|halb|schlag|doppel|schlag))?(?:rahm|sahne|obers|cuisine|creme)$",
         ),
         (r"^(?:joghurt|jogurt|quark)$", rf"^{_PLANT}(?:joghurt|jogurt|quark)$|^skyralternative$"),
         (r"^(?:butter|bratbutter)$", r"^(?:pflanzenbutter|margarine|pflanzenmargarine)$"),
         (r"^\w*kaese$", r"^pflanzen\w*kaese$"),
+        (
+            r"^kaeses?$",
+            r"kaese$|parmesan|gouda|emmentaler|gruyere|feta|mozzarella|ricotta|cheddar|camembert"
+            r"|halloumi|sbrinz|pecorino|raclette|edamer|appenzeller|manchego|burrata|mascarpone",
+        ),
         (
             r"^(?:hack|hackfleisch)$",
             rf"^(?:{_PLANT}|tofu|linsen|vegan|veggie|gemuese|sonnenblumen)hack$",

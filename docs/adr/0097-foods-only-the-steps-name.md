@@ -12,10 +12,13 @@ often name a food nowhere else: "mit Erdnüssen bestreuen", "in Butter anbraten"
 
 ## Decision
 1. The ingest looks for foods in the steps and the title (`mentioned_foods.py`), leaves out what a line
-   covers by name, what the sentence rules out ("ohne Butter") and what the recipe makes itself ("zu einem
-   Pesto mixen"), and hands the rest to the scorer as `mentions`.
+   covers by name, what the sentence rules out ("ohne Butter") and what a step visibly makes ("zu einem
+   Pesto mixen", "die Guetzli backen"), and hands the rest to the scorer as `mentions`.
 2. The scorer rates a mention like a line and drops it when the lines explain its load
    (`MentionedFoods`): "nuts" are the walnuts of the list, not its nutmeg. Names cannot tell that, loads can.
+   That a recipe *could* make a food is no reason to drop it: starch in the list does not make "mit Brot
+   servieren" a loaf of its own. Only what is visibly made skips the comparison, because "Brot" holds
+   gluten in general and a loaf of gluten-free flour does not.
 3. What remains is a **flag** with `named_in` (`step` or `title`), behind the flags of the lines. The
    ingredient lines stay as the recipe wrote them, so amounts, translations, versions and edits keep
    their positions.

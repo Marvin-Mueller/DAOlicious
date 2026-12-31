@@ -48,6 +48,9 @@ def test_what_a_sentence_rules_out_or_only_compares_with_is_no_food(step: str) -
     [
         ("Mit Erdnüssen bestreuen.", "Erdnüsse"),
         ("Mit Eiern belegen.", "Eier"),
+        ("Gehackten erdnüsse darüberstreuen.", "Erdnüsse"),
+        ("Mit gehackten Mandeln oder Erdnüssen bestreuen.", "Mandeln oder Erdnüsse"),
+        ("Mit Brot oder Butter servieren.", "Brot oder Butter"),
     ],
 )
 def test_the_name_is_the_one_a_list_would_write(step: str, called: str) -> None:
@@ -100,6 +103,101 @@ def test_one_listed_food_of_a_choice_is_enough() -> None:
 
 def test_dried_beans_that_weigh_a_pastry_case_down_are_not_eaten() -> None:
     assert _named("Mit Linsen beschweren und blindbacken.", ("1 Kuchenteig",)) == []
+
+
+@pytest.mark.parametrize(
+    ("lines", "step", "kind"),
+    [
+        (("400 g Rindfleisch", "1 EL Maisstärke"), "Mit Brot servieren.", "part"),
+        (("400 g Rindfleisch", "1 EL Kartoffelstärke"), "Dazu passen Spätzli.", "part"),
+        (("400 g Rindfleisch", "2 EL Reismehl"), "Mit Brot servieren.", "part"),
+        (("300 g glutenfreies Mehl",), "Mit Brot servieren.", "part"),
+        (("300 g glutenfreies Mehl",), "Brot im Ofen aufbacken.", "part"),
+        (("50 g gemahlene Mandeln",), "Mit Brot servieren.", "part"),
+        (("200 g Reis",), "Den Reis in Wasser kochen. Mit Brühe ablöschen.", "part"),
+        (("200 g Beeren",), "Mit Glace servieren. Reste einfrieren.", "part"),
+    ],
+)
+def test_what_the_recipe_could_make_is_compared_by_its_load(
+    lines: tuple[str, ...], step: str, kind: str
+) -> None:
+    assert [m["kind"] for m in mentioned_foods("Pfanne", lines, [step])] == [kind]
+
+
+@pytest.mark.parametrize(
+    ("title", "lines", "step"),
+    [
+        ("Guetzli", ("200 g glutenfreies Mehl",), "Die Guetzli auskühlen lassen."),
+        ("Nachmittag", ("200 g glutenfreies Mehl",), "Die Guetzli 10 Minuten backen."),
+        ("Dessert", ("4 Bananen",), "Das Eis 2 Stunden gefrieren."),
+        ("Suppe", ("1 Huhn",), "Das Huhn in 2 l Wasser köcheln. Brühe absieben."),
+    ],
+)
+def test_what_a_step_visibly_makes_needs_no_flag(
+    title: str, lines: tuple[str, ...], step: str
+) -> None:
+    assert _named(step, lines, title) == []
+
+
+@pytest.mark.parametrize("stop", ["", "."])
+@pytest.mark.parametrize(
+    ("step", "food"),
+    [
+        ("Mit Sojasauce würzen", "Sojasauce"),
+        ("Fischsauce beigeben", "Fischsauce"),
+        ("Mit Mayonnaise servieren", "Mayonnaise"),
+        ("Mit Pesto servieren", "Pesto"),
+    ],
+)
+def test_a_short_step_is_no_heading(step: str, food: str, stop: str) -> None:
+    assert _named(step + stop) == [food]
+
+
+@pytest.mark.parametrize("heading", ["Pesto", "Pesto:", "Für das Pesto:"])
+def test_a_heading_names_what_the_recipe_makes(heading: str) -> None:
+    assert mentioned_foods("Pfanne", ["1 Bund Basilikum"], [heading, "Alles mixen."]) == []
+
+
+@pytest.mark.parametrize(
+    ("title", "food"),
+    [
+        ("Kartoffeln mit Mayonnaise", "Mayonnaise"),
+        ("Reis mit Pesto", "Pesto"),
+        ("Gemüse mit Hummus", "Hummus"),
+        ("Fisch mit Aioli", "Aioli"),
+        ("Ofengemüse mit Ravioli", "Ravioli"),
+        ("Rindfleisch mit Spätzli", "Spätzli"),
+    ],
+)
+def test_what_a_title_serves_with_the_dish_goes_to_the_scorer(title: str, food: str) -> None:
+    lines = ["400 g Kartoffeln", "Reis", "Gemüse", "Fisch", "Rindfleisch", "1 EL Maisstärke"]
+    mentions = mentioned_foods(title, lines, ["Alles kochen."])
+
+    assert [(m["raw"], m["kind"], m["named_in"]) for m in mentions] == [(food, "part", "title")]
+
+
+@pytest.mark.parametrize(
+    ("line", "step"),
+    [
+        ("2 dl Rahm", "Die Sahne dazugiessen."),
+        ("2 dl laktosefreie Sahne", "Den Rahm dazugiessen."),
+        ("1 laktosefreier Mozzarella", "Den Käse darüberstreuen."),
+        ("1 veganer Feta", "Den Käse darüberstreuen."),
+    ],
+)
+def test_two_words_for_one_milk_product_are_one(line: str, step: str) -> None:
+    assert _named(step, (line,)) == []
+
+
+@pytest.mark.parametrize(
+    ("step", "foods"),
+    [
+        ("Ohne Erdnüsse, Mandeln oder Haselnüsse servieren.", []),
+        ("Ohne Rühren, Butter oder Margarine zugeben.", ["Butter oder Margarine"]),
+    ],
+)
+def test_without_reaches_over_a_row_of_foods(step: str, foods: list[str]) -> None:
+    assert _named(step) == foods
 
 
 @pytest.mark.parametrize(

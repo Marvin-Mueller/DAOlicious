@@ -90,11 +90,28 @@ public static class LeftOutLines
         return [.. indexes.Order().Select(i => LineFood.Of(lines[i])).Distinct(StringComparer.OrdinalIgnoreCase)];
     }
 
+    /// <summary>
+    /// What the adapted view goes without, by name: the lines at <paramref name="indexes"/> and the foods only
+    /// the steps name, for a list that opens no reasons.
+    /// </summary>
+    public static IReadOnlyList<string> WordsOf(RecipeDetail recipe, IEnumerable<int> indexes)
+    {
+        ArgumentNullException.ThrowIfNull(recipe);
+        return [.. WordsAt(recipe.Ingredients, indexes).Concat(InSteps(recipe).Select(f => f.DisplayName)).Distinct(StringComparer.OrdinalIgnoreCase)];
+    }
+
     /// <summary>The foods only the steps name (ADR 0097) that go like a line: the steps lose them.</summary>
     public static IEnumerable<FlaggedIngredientDto> InSteps(IReadOnlyList<FlaggedIngredientDto> flags)
     {
         ArgumentNullException.ThrowIfNull(flags);
         return flags.Where(f => f.InStepsOnly && Applies(f, flags));
+    }
+
+    /// <summary>The same for a whole recipe; empty for Red, which has no adapted view.</summary>
+    public static IEnumerable<FlaggedIngredientDto> InSteps(RecipeDetail recipe)
+    {
+        ArgumentNullException.ThrowIfNull(recipe);
+        return recipe.Verdict == Verdict.Red ? [] : InSteps(recipe.Flags);
     }
 
     private static IEnumerable<FlaggedIngredientDto> Marks(RecipeDetail recipe)
