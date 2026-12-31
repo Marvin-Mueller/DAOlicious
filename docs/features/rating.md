@@ -83,7 +83,9 @@ uses (German "Bewertung" already means the traffic light: "So bewerten wir").
   by everyone" only works per person.
 - **Stars on every list row:** noise on the main list, which is about the traffic light;
   the sort brings the liked ones up without decorating every row.
-- **Ratings that change the default order:** the default order is about fit for the party
-  (ADR 0006); taste stays an explicit choice.
+- **Stars that outrank the fit:** the default order is about fit for the party (ADR 0006), so
+  stars never move a recipe across verdicts or above a better search hit. Among recipes that suit
+  equally well, the [learned taste](../plans/learned-taste.md) orders them since its stage 2 (it
+  replaced "taste never touches the default order").
 - **A rating prompt after cooking** (pop-up, notification): the existing row on the last
   cooking screen is enough; reminders are wish 30 and opt-in.

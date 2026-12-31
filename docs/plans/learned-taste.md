@@ -1,6 +1,6 @@
 # Learned taste: the app follows what each person likes
 
-Status: stage 1 built. The maintainer picked the idea on 2026-12-25.
+Status: stage 1 live, stage 2 built except for the parts that wait for the simpler structure. The maintainer picked the idea on 2026-12-25.
 
 ## Problem
 
@@ -55,17 +55,30 @@ With fewer than three dishes nothing is concluded about others.
 | Stage | Content | State |
 |---|---|---|
 | 1 | `LearnedTaste`, `HouseholdTaste`, past votes stay as long as the plan (62 days), candidates of the vote, order of "New finds" | built |
-| 2 | "Fill the week", dishes offered per day, the idea on "Today", order of the recipe list and search hits within the same verdict; a swapped-away proposal as a light sign against | after the simpler structure is live |
+| 2 | "Fill the week" and "Surprise me" (`WeekFillTaste`), order of the recipe list and of search hits within the same verdict (`RecipeListView.Apply`) | built |
+| 2b | The idea on "Today", the dishes offered per day, and a swapped-away proposal as a light sign against | after the simpler structure is live (it brings those places) |
 | 3 | What the app learned, visible per person: ingredient pictures that grow with the liking; a tap takes one back. A small symbol where a dish was put forward for somebody | open |
 
-Stage 2 replaces two older decisions: "taste is never the default order" (rating.md) and "no stars in
-the plain fill" (surprise-me.md). With a weekly budget, cost stays first, because the budget is set by hand;
-then taste only puts disliked dishes last.
+Stage 2 replaced two older decisions: "taste is never the default order" (rating.md) and "no stars in
+the plain fill" (surprise-me.md).
+
+**The week** (`WeekFillTaste`): every evening first asks for what it wishes among the dishes of the best
+category and the same verdict. The evenings count through the party, on from week to week, so nobody
+gets every Monday; every third evening (Wednesday, Saturday) asks for a dish nobody had yet. Season,
+variety against the neighbouring days and the week's shuffle choose among the wished dishes as before.
+A main dish somebody dislikes waits until no other one of its verdict is left, even if the others
+repeat an ingredient of the day before.
+With a weekly budget the cheaper dish stays first, because the budget is set by hand, and a roll of the
+dice stays chance: in both, taste only keeps disliked dishes for last.
+
+**The list**: search relevance, then the verdict, then liked before open before disliked, then the title.
+Only the orders "Best fit" and "In season" follow it; an order chosen by hand (title, time, newest, stars)
+stays as chosen. The device's own offline list does not learn (it has no plan or votes).
 
 ## Tests
 
 `LearnedTasteTests` holds one test per rule above; `DishVoteTests` the past votes, `NewFindsTests` the
-order of finds.
+order of finds, `TasteOrderTests` the week and the list.
 
 ## Risks
 
@@ -74,7 +87,8 @@ order of finds.
 - Meals from before somebody joined: the plan stores "everyone" or a group, not the people of that day, so a
   person added later is taken to have eaten what was cooked for "everyone" before. It counts lightly, only for dishes
   cooked again, and ends when those days leave the plan (62 days); their own stars win at once. Keeping the people with each
-  meal would end it and changes the plan's file, so it waits for stage 2.
+  meal would end it, but changes the plan's file and every place that moves a meal; not built while the
+  effect stays this small.
 - Speed: the recipe rows are cached in memory; a household without any sign does not read them at all.
 
 ## Out of scope

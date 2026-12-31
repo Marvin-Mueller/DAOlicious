@@ -64,6 +64,9 @@ public static class WeekFill
     /// over the budget. A recipe's cost counts all its items, also those another meal of the
     /// week buys too, so the fill rather stops early than goes over. Cost never changes a
     /// verdict and never ranks a recipe above a better category or a Yellow one above a Green one.
+    /// With a <paramref name="taste"/>, each evening first asks for what it wishes among the dishes of the
+    /// best category and the same verdict (<see cref="WeekFillTaste"/>): the people's turns go round, every
+    /// third evening is something new, and what somebody dislikes comes after everything else.
     /// </summary>
     public static WeekFillResult Fill(
         IReadOnlyList<RecipeListItem> evaluated,
@@ -73,7 +76,8 @@ public static class WeekFill
         DateOnly today,
         IReadOnlyList<RecipeListItem>? planned = null,
         WeekFillMode? mode = null,
-        WeekFillBudget? budget = null)
+        WeekFillBudget? budget = null,
+        WeekFillTaste? taste = null)
     {
         ArgumentNullException.ThrowIfNull(evaluated);
         ArgumentNullException.ThrowIfNull(extras);
@@ -104,17 +108,17 @@ public static class WeekFill
             }
 
             HashSet<string> neighbours = [with(StringComparer.OrdinalIgnoreCase), .. byDay.GetValueOrDefault(day.AddDays(-1)) ?? [], .. byDay.GetValueOrDefault(day.AddDays(1)) ?? []];
-            var best = candidates[0].Rank;
-            // In season on that day comes first within the best category, never
-            // above a better category and never at the cost of variety.
-            var index = candidates.FindIndex(c => c.Rank == best && InSeason(c.Recipe, day) && !c.Mains.Overlaps(neighbours));
-            if (index < 0)
-            {
-                index = candidates.FindIndex(c => !c.Mains.Overlaps(neighbours)
-                    && (c.Rank == best || (c.Rank <= UntaggedRank && c.Mains.Count > 0)));
-            }
+            var pool = Wished(candidates, day, taste);
+            var best = pool[0].Rank;
+            // In season on that day comes first within the best category, never above a better
+            // category, never above what the evening wishes and never at the cost of variety.
+            var varied = pool.FindIndex(c => c.Rank == best && !c.Mains.Overlaps(neighbours));
+            var wish = varied < 0 ? null : taste?.Wish(pool[varied].Recipe, day);
+            var index = varied < 0
+                ? pool.FindIndex(c => c.Rank <= UntaggedRank && c.Mains.Count > 0 && !c.Mains.Overlaps(neighbours))
+                : pool.FindIndex(c => c.Rank == best && taste?.Wish(c.Recipe, day) == wish && InSeason(c.Recipe, day) && !c.Mains.Overlaps(neighbours));
 
-            var pick = candidates[Math.Max(index, 0)];
+            var pick = pool[Math.Max(index, Math.Max(varied, 0))];
             if (budget is not null && costs is not null)
             {
                 if (spent + costs[pick.Recipe.Id] > budget.Budget)
@@ -125,7 +129,7 @@ public static class WeekFill
                 spent += costs[pick.Recipe.Id];
             }
 
-            candidates.RemoveAt(Math.Max(index, 0));
+            _ = candidates.RemoveAll(c => c.Recipe.Id == pick.Recipe.Id);
             picks.Add((day, pick.Recipe));
             if (!byDay.TryGetValue(day, out var taken))
             {
@@ -136,6 +140,25 @@ public static class WeekFill
         }
 
         return new WeekFillResult(picks, StoppedAtBudget: false);
+    }
+
+    /// <summary>
+    /// The candidates in the order the evening wishes them, within category and verdict. The sort is
+    /// stable, so cost and the week's shuffle still decide among equally wished dishes. What somebody
+    /// dislikes is left out while the best category has something else, even if that repeats an ingredient.
+    /// </summary>
+    private static List<(RecipeListItem Recipe, int Rank, HashSet<string> Mains)> Wished(
+        List<(RecipeListItem Recipe, int Rank, HashSet<string> Mains)> candidates, DateOnly day, WeekFillTaste? taste)
+    {
+        if (taste is null)
+        {
+            return candidates;
+        }
+
+        var wished = candidates.OrderBy(c => c.Rank).ThenBy(c => c.Recipe.PickOrder).ThenBy(c => taste.Wish(c.Recipe, day)).ToList();
+        return taste.Wish(wished[0].Recipe, day) == TasteStep.Disliked
+            ? wished
+            : [.. wished.Where(c => taste.Wish(c.Recipe, day) != TasteStep.Disliked)];
     }
 
     /// <summary>

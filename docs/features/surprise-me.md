@@ -81,8 +81,9 @@ fits the determinism rule, and which words it uses.
   plan is where weeks are filled.
 - **A switch "nur Gerichte, die allen geschmeckt haben" on "Woche füllen":** a setting to
   remember for a one-tap action; two buttons say the same with no state.
-- **Mixing stars into the plain "Woche füllen":** the plain mode is about fit for the party,
-  and [features/rating.md](rating.md) keeps taste an explicit choice.
+- **Stars that decide what the plain "Woche füllen" may pick:** the plain mode is about fit for the
+  party. Since stage 2 of the [learned taste](../plans/learned-taste.md) both modes order what they
+  may pick by it: each person's turn, every third evening something new, disliked dishes last.
 - **Random picks on every tap:** breaks determinism and makes a bug look like a feature;
   the weekly seed already gives a new mix every week.
 - **The heart as the pool:** household-wide, so a dish one person loves and the guest
