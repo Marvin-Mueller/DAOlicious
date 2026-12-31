@@ -5,20 +5,15 @@
 
 <PageTitle>@T["Page.Title", T["Offline.Title"]]</PageTitle>
 
-<header class="page-header">
-    <h1 class="page-title">@T["Offline.Title"]</h1>
-    <p class="page-subtitle">@T["Offline.Text"]</p>
-</header>
+<h1 class="visually-hidden">@T["Offline.Title"]</h1>
+<EmptyState Title="@T["Offline.Heading"]" IconName="cloud-off">
+    <Actions>
+        <a href="@ShoppingEndpoints.PagePath" class="btn btn--primary"><Icon Name="bag" />@T["Shopping.Title"]</a>
+        <a href="@DAOlicious.Web.Planning.MealPlanEndpoints.PagePath" class="btn btn--secondary"><Icon Name="calendar" />@T["Nav.Plan"]</a>
+    </Actions>
+</EmptyState>
 
-<a href="@ShoppingEndpoints.PagePath" class="btn btn--primary">
-    <Icon Name="bag" />@T["Offline.ToShopping"]
-</a>
-<a href="@DAOlicious.Web.Planning.MealPlanEndpoints.PagePath" class="btn btn--secondary">
-    <Icon Name="calendar" />@T["Plan.Open"]
-</a>
-
-<section class="section" aria-labelledby="offline-recipes-heading">
+<section class="section" aria-labelledby="offline-recipes-heading" data-offline-stored hidden>
     <h2 id="offline-recipes-heading" class="section__title">@T["Offline.Recipes"]</h2>
-    <ul class="list" data-offline-recipes hidden></ul>
-    <p class="hint" data-offline-none>@T["Offline.Recipes.None"]</p>
+    <ul class="list" data-offline-recipes></ul>
 </section>
