@@ -12,6 +12,15 @@ public static class NutritionText
     /// <summary>Energy with an estimate in it, to 50 kcal: a finer number would look measured.</summary>
     public static double Rough(decimal value) => Whole(value / 50) * 50;
 
+    /// <summary>The energy of a recipe's serving; a rough estimate says so.</summary>
+    public static string Energy(NutritionPerServing serving, Texts texts)
+    {
+        ArgumentNullException.ThrowIfNull(serving);
+        ArgumentNullException.ThrowIfNull(texts);
+        var energy = Whole(serving.Values.EnergyKcal);
+        return serving.Certainty == NutritionCertainty.Estimate ? texts["Nutrition.Kcal", energy] : texts["Nutrition.KcalRough", energy];
+    }
+
     /// <summary>The energy of an estimated serving, always as a span.</summary>
     public static string Energy(NutrientSpan span, Texts texts)
     {

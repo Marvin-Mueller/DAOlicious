@@ -1,9 +1,11 @@
 using DAOlicious.Data;
 using DAOlicious.Web.History;
 using DAOlicious.Web.Household;
+using DAOlicious.Web.Planning;
 using DAOlicious.Web.Profiles;
 using DAOlicious.Web.Shopping;
 using DAOlicious.Web.Shopping.Abroad;
+using DAOlicious.Web.Shopping.Currencies;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.Configuration;
@@ -122,7 +124,7 @@ public sealed class BorderPageTests : IDisposable
         Assert.Contains("≥ 60,00 €", page, StringComparison.Ordinal);
         Assert.Contains("mindestens 60,00 €", page, StringComparison.Ordinal);
         Assert.Contains("Ohne Preis: 1.5 kg Hackfleisch", page, StringComparison.Ordinal);
-        Assert.Matches("data-count-roll=\"shop-cost\">ca\\. 4,00<", page);
+        Assert.Matches("data-count-roll=\"shop-cost\">ca\\. 4,00(\u00a0|&#xA0;)CHF<", page);
     }
 
     [Fact]
@@ -183,6 +185,92 @@ public sealed class BorderPageTests : IDisposable
     }
 
     [Fact]
+    public async Task PricesOfTwoCurrencies_AddUpInTheOwnOne_WhichTheSettingsChange()
+    {
+        var client = _factory.CreateClient();
+        var prices = _factory.Services.GetRequiredService<ShoppingPriceStore>();
+        _ = prices.Note([("Butter", "2.00")], German.Name, DateTimeOffset.UtcNow);
+        _ = prices.Note([("Butter", "9.00")], Swiss.Name, DateTimeOffset.UtcNow);
+        _ = _list.AddOwn("Butter");
+        _list.ChooseTrip(Swiss.Id);
+
+        var page = await TextOf(client, Page);
+        Assert.Contains("9,00\u00a0CHF", page, StringComparison.Ordinal);
+        Assert.Contains("Edeka Demo 2,00\u00a0\u20ac \u2248\u00a01,", page, StringComparison.Ordinal);
+
+        var settings = new Uri("/profile", UriKind.Relative);
+        Assert.Contains("currency-row", await client.GetStringAsync(settings), StringComparison.Ordinal);
+        using var chosen = await client.PostFormAsync("/profile", CurrencyEndpoints.Path, [new("currency", Currency.Euro)]);
+        page = await TextOf(client, Page);
+        Assert.Contains("Migros Demo", page, StringComparison.Ordinal);
+        Assert.Contains("\u2248 9,", page, StringComparison.Ordinal); // 9 francs are a little more in euros
+        using var back = await client.PostFormAsync("/profile", CurrencyEndpoints.Path, [new("currency", Currency.Franc)]);
+        Assert.Null(_factory.Services.GetRequiredService<PlanSettingsStore>().Get().Currency);
+    }
+
+    [Fact]
+    public async Task NotedPrices_KeepTheCurrencyOfTheirField_AndNoConvertedAmountIsPaid()
+    {
+        var client = _factory.CreateClient();
+        var prices = _factory.Services.GetRequiredService<ShoppingPriceStore>();
+        _ = prices.Note([("Butter", "2.00")], German.Name, DateTimeOffset.UtcNow);
+        _ = prices.Note([("Milch", "1.50")], Swiss.Name, DateTimeOffset.UtcNow);
+        foreach (var name in (string[])["Butter", "Milch", "Brot"])
+        {
+            _ = _list.AddOwn(name);
+            _list.SetDone([(ShoppingList.KeyOf(name), true)]);
+        }
+
+        // No market chosen: the fields are in francs, so two euros are only a hint there.
+        var page = await TextOf(client, Page);
+        Assert.Contains("name=\"currency\" value=\"CHF\"", page, StringComparison.Ordinal);
+        Assert.DoesNotMatch("value=\"1,8\\d\"", page);
+        Assert.Matches("placeholder=\"1,8\\d\"", page);
+        Assert.Contains("value=\"1,50\"", page, StringComparison.Ordinal);
+
+        using var saved = await client.PostFormAsync(
+            ShoppingEndpoints.PagePath, ShoppingPriceEndpoints.Path, [new("currency", "CHF"), new("name", "Butter"), new("price", ""), new("name", "Brot"), new("price", "4.00")]);
+        Assert.Equal((4.00m, "CHF"), prices.Stored().Where(p => p.Name == "Brot").Select(p => (p.Amount, p.Currency)).Single());
+        Assert.Equal((2.00m, German.Name), prices.Stored().Where(p => p.Name == "Butter").Select(p => (p.Amount, p.Market)).Single());
+
+        _list.ChooseTrip(German.Id);
+        Assert.Contains("value=\"2,00\"", await TextOf(client, Page), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task ACheaperPriceForAnotherPack_NamesWhatWasCompared()
+    {
+        var client = _factory.CreateClient();
+        var prices = _factory.Services.GetRequiredService<ShoppingPriceStore>();
+        _ = prices.Note([("Nudeln", "1.50", new PackSize(1000, PackSize.Grams))], German.Name, DateTimeOffset.UtcNow);
+        _ = prices.Note([("Nudeln", "1.80", new PackSize(500, PackSize.Grams))], Swiss.Name, DateTimeOffset.UtcNow);
+        _ = _list.AddOwn("Nudeln");
+        _list.ChooseTrip(Swiss.Id);
+
+        Assert.Matches("(?s)data-testid=\"price-gap\".*?6\\d\\s?%.*?1,[34]\\d\u00a0CHF/kg", await TextOf(client, Page));
+    }
+
+    [Fact]
+    public async Task ABudget_KeepsItsWorth_WhenTheCurrencyChanges()
+    {
+        var client = _factory.CreateClient();
+        var prices = _factory.Services.GetRequiredService<ShoppingPriceStore>();
+        _ = prices.Note([("Butter", "2.00")], German.Name, DateTimeOffset.UtcNow);
+        var settings = _factory.Services.GetRequiredService<PlanSettingsStore>();
+        settings.SetBudget(120m); // from before a budget had a currency
+        var week = new Uri("/week", UriKind.Relative);
+
+        using var chosen = await client.PostFormAsync("/profile", CurrencyEndpoints.Path, [new("currency", Currency.Euro)]);
+        Assert.Equal((120m, "CHF"), (settings.Get().WeeklyBudget, settings.Get().BudgetCurrency));
+        var page = await TextOf(client, week);
+        Assert.DoesNotContain("120,00", page, StringComparison.Ordinal);
+        Assert.Matches("1[23]\\d,\\d\\d\u00a0€", page);
+
+        using var saved = await client.PostFormAsync("/week", PlanBudgetEndpoints.Path, [new("amount", "100")]);
+        Assert.Equal((100m, "EUR"), (settings.Get().WeeklyBudget, settings.Get().BudgetCurrency));
+    }
+
+    [Fact]
     public async Task WhatWentHomeByItself_StillCountsWhileTheTripRuns()
     {
         var client = _factory.CreateClient();
@@ -210,9 +298,10 @@ public sealed class BorderPageTests : IDisposable
 
         _list.ChooseTrip(null);
         Assert.Empty(TripPutAway.OfRunningTrip(_list, home.History, DateTimeOffset.UtcNow));
+        // A second trip on the same day: the allowances are per day, so the first one still counts.
         _list.ChooseTrip(German.Id);
-        Assert.Empty(TripPutAway.OfRunningTrip(_list, home.History, DateTimeOffset.UtcNow));
-        Assert.DoesNotContain(Row, await client.GetStringAsync(Page), StringComparison.Ordinal);
+        Assert.Equal(2, TripPutAway.OfRunningTrip(_list, home.History, DateTimeOffset.UtcNow).Count);
+        Assert.Contains("1,5 von 1 kg", System.Net.WebUtility.HtmlDecode(await client.GetStringAsync(Page)), StringComparison.Ordinal);
     }
 
     [Fact]
@@ -233,7 +322,7 @@ public sealed class BorderPageTests : IDisposable
     }
 
     [Fact]
-    public async Task ALineAnUndoBringsBack_DoesNotCountForTheNextTrip()
+    public async Task ALineAnUndoBringsBack_CountsOnce_OnTheNextTripOfTheDay()
     {
         var client = _factory.CreateClient();
         var home = _factory.Services.GetRequiredService<HouseholdRegistry>().Home;
@@ -249,8 +338,12 @@ public sealed class BorderPageTests : IDisposable
         using var undo = await client.PostFormAsync(ShoppingEndpoints.PagePath, HistoryEndpoints.UndoPath, [new("id", entry.Id)]);
 
         Assert.Equal(German.Id, Assert.Single(_list.GetAll()).BoughtAt);
-        Assert.DoesNotContain("1,5 von 1 kg", System.Net.WebUtility.HtmlDecode(await client.GetStringAsync(Page)), StringComparison.Ordinal);
+        Assert.Empty(TripPutAway.OfRunningTrip(_list, home.History, DateTimeOffset.UtcNow));
+        Assert.Contains("1,5 von 1 kg", System.Net.WebUtility.HtmlDecode(await client.GetStringAsync(Page)), StringComparison.Ordinal);
     }
+
+    private static async Task<string> TextOf(HttpClient client, Uri page) =>
+        System.Net.WebUtility.HtmlDecode(await client.GetStringAsync(page));
 
     private sealed class BorderFactory(string dir, ShoppingListStore list, MarketStore markets, BorderTripStore trips) : WebApplicationFactory<Program>
     {
@@ -267,6 +360,7 @@ public sealed class BorderPageTests : IDisposable
                 _ = services.RemoveAll<ShoppingShareStore>().AddSingleton(new ShoppingShareStore(Path.Combine(dir, "shopping-share.json"), TimeProvider.System));
                 _ = services.RemoveAll<MarketStore>().AddSingleton(markets);
                 _ = services.RemoveAll<ShoppingPriceStore>().AddSingleton(new ShoppingPriceStore(Path.Combine(dir, "shopping-prices.json")));
+                _ = services.RemoveAll<PlanSettingsStore>().AddSingleton(new PlanSettingsStore(new HouseholdFolder(dir)));
                 _ = services.RemoveAll<BorderTripStore>().AddSingleton(trips);
             });
         }

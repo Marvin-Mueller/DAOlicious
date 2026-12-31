@@ -76,6 +76,7 @@ page in the same PR.
 | `llm-role-cache.sqlite` | ingest | cache of borderline role decisions |
 | Household JSON files (list below) | the web app, one store class each, atomic write-then-move | household state, one folder per household ([ADR 0027](adr/0027-household-data-folder.md), [ADR 0036](adr/0036-households-as-tenants.md)) |
 | `recipe-images/`, own photos | ingest / web app | photos only in the backup with `?images=1`; Fly volume snapshots cover them |
+| `exchange-rates.json` | web app, in the background | newest euro rate of the ECB, public and not in the backup ([ADR 0102](adr/0102-prices-in-two-currencies.md)) |
 | `ops/` (`errors.jsonl`, feedback) | web app | operations, ADR 0009 |
 
 ### Household files
@@ -101,6 +102,7 @@ one), each written by one store class in the web app with an atomic write-then-m
 - Everything: `history.json` (what the app added lately, to undo it, [features/history.md](features/history.md)).
 - Shopping: `shopping-list.json`, `shopping-share.json`, `shopping-prices.json`,
   `receipt-aliases.json`, `shopping-aisles.json`, `shopping-products.json`,
+  `bought-products.json` (what was bought last per item and market),
   `checked-products.json` (barcodes checked last), `pantry.json`,
   `staples.json` (items always kept at home, wish 47b), `purchases.json` (what was bought when), `markets.json`,
   `market-favourites.json`, `market-notes.json`, `market-walk-orders.json`,

@@ -16,6 +16,13 @@ _SLASH_RE = re.compile(r"^(\d+)/(\d+)(?!\d)")
 _NUMBER_RE = re.compile(
     r"^(\d+(?:[,\.]\d+)?)(?:\s*[-–]\s*\d+(?:[,\.]\d+)?)?"  # noqa: RUF001
 )
+# "1.000 g" and "2.500 ml" are thousands: nobody weighs a thousandth of a gram, while "1.250 kg"
+# and "0.125 l" are decimals. A leading zero is never a thousand. The units are spelled as
+# ``amount_and_unit`` reads them, so a thousand never stands without its unit.
+_THOUSANDS_RE = re.compile(r"^[1-9]\d{0,2}\.\d{3}$")
+_THOUSANDS_UNIT_RE = re.compile(
+    r"^(?:\s*[-–]\s*\d+(?:[,\.]\d+)?)?\s*(?:g|Gramm|ml)\b"  # noqa: RUF001
+)
 # "je 1 rote und gelbe Peperoni": one of each. Only before a number, "je nach Grösse" is none.
 _EACH_RE = re.compile(rf"^je\s+(?=[\d{_FRACTION_SIGNS}])", re.IGNORECASE)
 
@@ -38,7 +45,10 @@ def read_amount(text: str) -> tuple[float | None, str]:
     if slash and int(slash.group(2)) > 0:
         return int(slash.group(1)) / int(slash.group(2)), counted[slash.end() :].strip()
     if number := _NUMBER_RE.match(counted):
-        whole = float(number.group(1).replace(",", "."))
+        written = number.group(1)
+        if _THOUSANDS_RE.match(written) and _THOUSANDS_UNIT_RE.match(counted[number.end(1) :]):
+            return float(written.replace(".", "")), counted[number.end() :].strip()
+        whole = float(written.replace(",", "."))
         return _mixed_number(whole, counted[number.end() :].strip())
     return None, text
 

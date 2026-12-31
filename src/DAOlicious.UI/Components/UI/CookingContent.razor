@@ -49,10 +49,10 @@
                         <li>@Line(i, tile: true)</li>
                     }
                 </ul>
-                @if (LeftOutLines.Count > 0)
+                @if (_gone.Count > 0)
                 {
                     @* Named like the recipe page's summary, so nobody wonders where the line went. *@
-                    <p class="hint" data-testid="cook-left-out">@T["Recipe.Adapt.LeftOut"] @string.Join(", ", DAOlicious.Data.LeftOutLines.WordsAt(Recipe.Ingredients, LeftOutLines))</p>
+                    <p class="hint" data-testid="cook-left-out">@T["Recipe.Adapt.LeftOut"] @string.Join(", ", _gone)</p>
                 }
                 <ChecksReset RecipeId="@Recipe.Id" />
             }
@@ -232,6 +232,7 @@
     private IReadOnlyList<IReadOnlyList<int>> _used = [];
     private IReadOnlyList<FlaggedIngredientDto?> _marks = [];
     private List<FlaggedIngredientDto> _unmarked = [];
+    private IReadOnlyList<string> _gone = [];
     private IReadOnlyList<string> _lineNames = [];
     private ILookup<int, PortionNote> _portions = Enumerable.Empty<PortionNote>().ToLookup(_ => 0);
 
@@ -249,7 +250,11 @@
         _used = StepIngredients.ForAll([.. _screens.Select(screen => screen.Text)], Recipe.Ingredients);
         _marks = SplitLines.Marks(Recipe, Splits);
         _portions = PortionNotes.ByStep(T, Recipe, _marks, Splits, TasteSplits, Factor);
-        _unmarked = [.. IngredientMarks.Unmarked(_marks, Recipe.Flags).OrderByDescending(FlagText.Blocks)];
+        // Names to take out of the steps come with the adapted view only.
+        var adapts = LeftOut.Count > 0 || LeftOutLines.Count > 0;
+        IEnumerable<FlaggedIngredientDto> goneFromSteps = adapts ? DAOlicious.Data.LeftOutLines.InSteps(Recipe) : [];
+        _gone = adapts ? DAOlicious.Data.LeftOutLines.WordsOf(Recipe, LeftOutLines) : [];
+        _unmarked = [.. IngredientMarks.Unmarked(_marks, Recipe.Flags).Except(goneFromSteps).OrderByDescending(FlagText.Blocks)];
         _lineNames = AdaptedRecipe.LineNames(Recipe);
         _words = [.. _screens.Select(screen => StepText.Mark(Device.Step(screen.Text), Adapted, LeftOut, _lineNames))];
         // From the words that are left: a sentence that is left out takes its pan along.

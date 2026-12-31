@@ -103,7 +103,9 @@ def variant_input(
         **dict(zip(_TIME_KEYS, variant.times, strict=True)),
     }
     kept = stored_roles(row.get("ingredients_json"))  # a new title never flips them (#405)
-    return build_recipe_dict(str(row["source_url"]), str(row["id"]), raw, classifier, kept)
+    return build_recipe_dict(
+        str(row["source_url"]), str(row["id"]), raw, classifier, kept, title_names_foods=False
+    )
 
 
 def rate(

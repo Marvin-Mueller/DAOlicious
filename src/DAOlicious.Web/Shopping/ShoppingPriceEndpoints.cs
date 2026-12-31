@@ -1,3 +1,4 @@
+using System.Globalization;
 using DAOlicious.Data;
 using DAOlicious.Web.History;
 using DAOlicious.Web.Household;
@@ -25,7 +26,7 @@ public static class ShoppingPriceEndpoints
         _ = Receipts.ReceiptUploadEndpoints.MapReceiptUploadEndpoints(app);
 
         _ = app.MapPost(Path, (IFormCollection form, HttpContext ctx, ShoppingListStore list, MarketStore markets, ShoppingPriceStore prices,
-            Receipts.ReceiptAliasStore aliases, ShoppingProductStore products, Import.DraftStore drafts, AudienceResolver audiences, TimeProvider time) =>
+            Receipts.ReceiptAliasStore aliases, ShoppingProductStore products, BoughtProductStore boughtProducts, Import.DraftStore drafts, AudienceResolver audiences, TimeProvider time) =>
         {
             var names = form["name"];
             var amounts = form["price"];
@@ -35,6 +36,7 @@ public static class ShoppingPriceEndpoints
             // From the receipt check (/shopping/receipt): the market and date the person confirmed there.
             var fromReceipt = form.ContainsKey(Receipts.ReceiptCheck.Marker);
             IReadOnlyList<(string Item, string Product)> kept = [];
+            IReadOnlyList<(string Item, string Product)> printed = [];
             IReadOnlyList<(string? Text, string? Item)> learned = [];
             if (fromReceipt)
             {
@@ -45,30 +47,41 @@ public static class ShoppingPriceEndpoints
                 var lines = form["line"];
                 var packs = form["pack"];
                 // Lines the person ticked "keep as our product" for; saved with the market below.
-                kept = Receipts.ReceiptCheck.Kept(
-                    [.. typed.Select((row, i) => (row.Item1, i < lines.Count ? lines[i] : null, i < sources.Count ? sources[i] : null))],
-                    form["keep"]);
+                IReadOnlyList<(string?, string?, string?)> rows =
+                    [.. typed.Select((row, i) => (row.Item1, i < lines.Count ? lines[i] : null, i < sources.Count ? sources[i] : null))];
+                kept = Receipts.ReceiptCheck.Kept(rows, form["keep"]);
                 var (picked, taught) = Receipts.ReceiptCheck.Picked(
                     [.. typed.Select((row, i) => (row.Item1, row.Item2, i < sources.Count ? sources[i] : null, i < packs.Count ? packs[i] : null))]);
                 typed = picked;
                 learned = taught;
+                // A row whose price was cleared is no purchase of that item.
+                printed = Receipts.ReceiptCheck.Kept(rows, picked
+                    .Select((row, i) => PaidPrice.TryParse(row.Amount, out _) ? i.ToString(CultureInfo.InvariantCulture) : null));
             }
 
-            var market = fromReceipt
-                ? markets.Favourites().FirstOrDefault(m => m.Id == form["market"].ToString())?.Name
-                : MarketTrip.Chosen(markets.Favourites(), list.TripMarketId())?.Name;
+            var shop = fromReceipt
+                ? markets.Favourites().FirstOrDefault(m => m.Id == form["market"].ToString())
+                : MarketTrip.Chosen(markets.Favourites(), list.TripMarketId());
+            var market = shop?.Name;
+            // The market says what is paid there; a receipt near the border may print both currencies.
+            var currency = (shop is null ? null : Abroad.MarketCountry.Currency(shop)) ?? Currencies.Currency.Known(form["currency"]);
             var at = fromReceipt ? Receipts.ReceiptCheck.At(form["date"], now) : now;
             var noted = 0;
             var household = ctx.RequestServices.CurrentHousehold();
             IReadOnlyList<BoughtItem> bought = [];
             void Save()
             {
-                noted = prices.Note(typed, market, at);
+                noted = prices.Note(typed, market, at, currency);
                 // Without a date that can be right, the receipt says nothing about when it was bought.
                 if (fromReceipt && Receipts.ReceiptCheck.Day(form["date"], audiences.Today()) is { } day)
                 {
                     var paid = typed.Where(t => PaidPrice.TryParse(t.Item2, out _)).Select(t => t.Item1).ToList();
                     bought = list.NoteBought(paid, day);
+                    foreach (var (item, product) in printed)
+                    {
+                        _ = boughtProducts.Note(item, product, market, day, at);
+                    }
+
                     if (now - at < TripPutAway.ReceiptDays)
                     {
                         TripPutAway.TickForgotten(household, paid, now);

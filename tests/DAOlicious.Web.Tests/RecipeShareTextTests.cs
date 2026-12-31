@@ -79,6 +79,22 @@ public sealed class RecipeShareTextTests
     }
 
     [Fact]
+    public void Share_FoodOnlyTheStepsName_IsLeftOutInTheAdaptedViewAndANoteInTheOriginal()
+    {
+        var recipe = Recipe([Line("200 g Reis", "reis")], [Flag("Erdnüsse", "garnish", null, "erdnüsse") with { NamedIn = "step" }]) with
+        {
+            Instructions = ["Reis kochen.", "Reis mit Erdnüssen bestreuen."],
+        };
+
+        var adapted = German.RecipeShare(recipe, "Person A", leftOut: new HashSet<int>());
+        var original = German.RecipeShare(recipe, "Person A");
+
+        Assert.Contains("- 200 g Reis\nWeggelassen: Erdnüsse", adapted, StringComparison.Ordinal);
+        Assert.DoesNotContain("Achtung", adapted, StringComparison.Ordinal);
+        Assert.Contains("Achtung\n- Erdnüsse (Weglassen)", original, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void Share_AdaptedView_NamesLeftOutLinesUnderTheListAndDropsThemFromTheSteps()
     {
         var recipe = Recipe(

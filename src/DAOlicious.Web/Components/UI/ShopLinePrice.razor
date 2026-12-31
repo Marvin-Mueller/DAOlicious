@@ -1,33 +1,45 @@
+@using DAOlicious.Data
 @using DAOlicious.Web.Shopping
 @inject DAOlicious.Web.Household.FeatureAreaStore Areas
+@inject DAOlicious.Web.Shopping.Currencies.PriceBook Prices
+@inject DAOlicious.Web.Shopping.Abroad.BorderView Border
 @* The last paid price of an open line, only the household's own notes, no shop data. With
    Amount the bare number at the row's end (prototype); screen readers hear the whole
    "Last 2.80 at Coop". Without it the note under the name, only when there is more to say:
-   the market the price is from when it is not the line's own, and what the item last cost at
-   up to two other markets ("Migros 2.40"). *@
+   the market the price is from when neither the line's header nor its product says it, and what the item last cost at
+   up to two other markets ("Migros 2.40"). A price in another currency adds what it is in the
+   household's own ("≈ 1.84 CHF"), so the numbers can be compared, and an arrow says where it is
+   cheaper in the end, with the final price when that is not the number beside it. *@
 @if (Price is { } paid && Areas.Shows(DAOlicious.Web.Household.FeatureArea.Budget))
 {
     @if (Amount)
     {
         <span class="shop-item__price"><span aria-hidden="true">@Money(paid)</span><span class="visually-hidden">@Shown(paid)</span></span>
     }
-    else if (Elsewhere(paid) || Others.Count > 0)
+    else if (Told(paid) || Others.Count > 0 || Converted(paid) is not null)
     {
         @* One inline run of text inside the note (a flex row), so the comparison wraps like a sentence. *@
         <span class="shop-item__note shop-item__note--price"><span>
-            @if (Elsewhere(paid))
+            @if (Told(paid))
             {
                 @T["Shopping.Prices.At", paid.Market!]
             }
+            @if (Converted(paid) is { } own)
+            {
+                @(Told(paid) ? " · " : "")<span class="shop-item__price-other">@T["Shopping.Prices.About", own]</span>
+            }
             @foreach (var (other, i) in Others.Select((o, i) => (o, i)))
             {
-                @(i > 0 || Elsewhere(paid) ? " · " : "")<span class="shop-item__price-other">@T["Shopping.Prices.Other", Money(other), other.Market!]</span>
+                @(i > 0 || Told(paid) || Converted(paid) is not null ? " · " : "")<span class="shop-item__price-other">@T["Shopping.Prices.Other", Prices.Both(other), other.Market!]</span> <ShopPriceGap Gap="Lower(other, paid)" Named />
             }
         </span></span>
     }
 }
 
 @code {
+    /// <summary>The line.</summary>
+    [Parameter, EditorRequired] public ShoppingLine Line { get; set; } = default!;
+
     /// <summary>The price shown for the line (the trip market's, else the newest), or null.</summary>
     [Parameter] public PaidPrice? Price { get; set; }
 
@@ -40,11 +52,21 @@
     /// <summary>The number at the row's end instead of the note.</summary>
     [Parameter] public bool Amount { get; set; }
 
+    /// <summary>The market the line's product names just above; the note does not say it again.</summary>
+    [Parameter] public string? Above { get; set; }
+
+    private bool Told(PaidPrice paid) => Elsewhere(paid) && !string.Equals(paid.Market, Above, StringComparison.OrdinalIgnoreCase);
+
     private bool Elsewhere(PaidPrice paid) =>
         paid.Market is not null && !string.Equals(paid.Market, Here, StringComparison.OrdinalIgnoreCase);
 
     private string Shown(PaidPrice paid) =>
         Elsewhere(paid) ? T["Shopping.Prices.LastAt", Money(paid), paid.Market!] : T["Shopping.Prices.Last", Money(paid)];
 
-    private string Money(PaidPrice price) => price.Amount.ToString("0.00", T.Language.Culture);
+    private string Money(PaidPrice price) => Prices.Text(price);
+
+    private DAOlicious.Web.Shopping.Abroad.PriceGap? Lower(PaidPrice other, PaidPrice paid) =>
+        Prices.Purse.Counts(other) && Prices.Purse.Counts(paid) ? Border.Final.Compare(Line, other, paid) : null;
+
+    private string? Converted(PaidPrice price) => Prices.Purse.OwnText(price, T.Language.Culture);
 }

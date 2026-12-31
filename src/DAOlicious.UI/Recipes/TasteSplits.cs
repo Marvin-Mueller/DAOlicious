@@ -57,9 +57,9 @@ public static class TasteSplits
         }
 
         var marks = IngredientMarks.Match(lines, recipe.Flags);
-        if (IngredientMarks.Unmarked(marks, recipe.Flags).Any())
+        if (IngredientMarks.Unmarked(marks, recipe.Flags).Any(f => f.NamedIn is null))
         {
-            // A problem without a line of its own could be any of these lines.
+            // A problem that finds no line could be any of these lines. One only the steps or the title name is none.
             return [];
         }
 

@@ -41,6 +41,10 @@ public sealed record RecipeInputDto(
     /// </summary>
     [JsonPropertyName("homemade")]
     public IReadOnlyList<HomemadeInputDto>? Homemade { get; init; }
+
+    /// <summary>Foods only the steps or the title name (<c>mentioned_foods.py</c>, ADR 0097); null = none.</summary>
+    [JsonPropertyName("mentions")]
+    public IReadOnlyList<MentionInputDto>? Mentions { get; init; }
 }
 
 /// <summary>
@@ -75,6 +79,34 @@ public sealed record IngredientInputDto(
     /// <summary>The name to look the food up by.</summary>
     [JsonIgnore]
     public string LookupName => string.IsNullOrWhiteSpace(RatedAs) ? CanonicalName : RatedAs;
+}
+
+/// <summary>
+/// A food a step or the title names and no line has by name (ADR 0097): rated like a line of its own when
+/// the lines do not explain it (<see cref="DAOlicious.Domain.MentionedFoods"/>).
+/// </summary>
+/// <param name="NamedIn">"step" or "title".</param>
+/// <param name="Kind">"food", "part" or "kind" (<see cref="DAOlicious.Domain.MentionKind"/>).</param>
+/// <param name="Called">The name as a list writes it, for people ("Erdnüsse" for "mit gehackten Erdnüssen").</param>
+/// <param name="Listed">The same as a canonical name, without the describing words; null for a choice of two foods.</param>
+/// <param name="Food">One key for every wording of the same food.</param>
+/// <param name="Among">Canonical names of the only lines a "kind" can mean; null = all of them.</param>
+public sealed record MentionInputDto(
+    [property: JsonPropertyName("raw")] string Raw,
+    [property: JsonPropertyName("canonical_name")] string CanonicalName,
+    [property: JsonPropertyName("role")] string Role,
+    [property: JsonPropertyName("named_in")] string NamedIn,
+    [property: JsonPropertyName("kind")] string Kind,
+    [property: JsonPropertyName("context")] string? Context = null,
+    [property: JsonPropertyName("heat")] string? Heat = null,
+    [property: JsonPropertyName("called")] string? Called = null,
+    [property: JsonPropertyName("listed")] string? Listed = null,
+    [property: JsonPropertyName("food")] string? Food = null,
+    [property: JsonPropertyName("among")] IReadOnlyList<string>? Among = null)
+{
+    /// <summary>The mention as the line it stands for; a step seldom gives the whole amount, so it has none.</summary>
+    [JsonIgnore]
+    public IngredientInputDto AsLine => new(Raw, CanonicalName, null, null, Role, Context, Heat);
 }
 
 // ---------------------------------------------------------------------------
@@ -138,9 +170,10 @@ public sealed record RecipeOutputDto(
     /// 8 = flags carry the heat state of pollen lines (ADR 0071);
     /// 9 = a flag carried from a household's homemade recipe names it in <c>via</c> (ADR 0073);
     /// 10 = <c>gap</c> also says when nobody checked the allergens of a line (<c>allergens</c>, ADR 0070);
-    /// 11 = gluten flags say whether the grain is rye (trait <c>Rye</c>).
+    /// 11 = gluten flags say whether the grain is rye (trait <c>Rye</c>);
+    /// 12 = foods only the steps or the title name are flags too, with <c>named_in</c> (ADR 0097).
     /// </summary>
-    public const int CurrentFlagsVersion = 11;
+    public const int CurrentFlagsVersion = 12;
 }
 
 /// <summary>
@@ -182,7 +215,13 @@ public sealed record FlagOutputDto(
     MeasuredHistamineOutputDto? HistamineMeasured = null,
     // The household's homemade recipe this flag was carried from (ADR 0073, flags_version 9); left out otherwise.
     [property: JsonPropertyName("via"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    string? Via = null);
+    string? Via = null,
+    // "step" or "title" for a food no line has (ADR 0097, flags_version 12); left out for a line.
+    [property: JsonPropertyName("named_in"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    string? NamedIn = null,
+    // The other words the steps have for that food ("erdnusskerne"), so the adapted steps find each.
+    [property: JsonPropertyName("also_named"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    IReadOnlyList<string>? AlsoNamed = null);
 
 /// <summary>Measured histamine content in mg/kg (ADR 0075); <c>median</c> null when the source gives none.</summary>
 public sealed record MeasuredHistamineOutputDto(

@@ -37,9 +37,6 @@ public sealed partial class ShoppingListStore(string filePath, Lock? gate = null
 
     private long _changes;
 
-    /// <summary>Clock for the time of a tick (<see cref="ShoppingEntry.DoneAt"/>).</summary>
-    public TimeProvider Clock { get; init; } = TimeProvider.System;
-
     /// <summary>Path of the JSON file.</summary>
     public string FilePath => _file.FilePath;
 
@@ -226,7 +223,7 @@ public sealed partial class ShoppingListStore(string filePath, Lock? gate = null
             {
                 if (wanted.TryGetValue(ShoppingList.KeyOf(all[i].Name), out var done) && all[i].Done != done)
                 {
-                    all[i] = Ticked(all[i], done);
+                    all[i] = Ticked(all[i], done, ago?.GetValueOrDefault(ShoppingList.KeyOf(all[i].Name)) ?? default);
                 }
             }
 
@@ -334,7 +331,7 @@ public sealed partial class ShoppingListStore(string filePath, Lock? gate = null
             _ = EndTogetherLocked();
             if (TripMarketId() is { } ended)
             {
-                _trip.Save([new ShoppingTrip("", LastMarketId: ended)]);
+                _trip.Save([new ShoppingTrip("", LastMarketId: ended, EndedAt: Clock.GetUtcNow())]);
                 Bump();
             }
         }
@@ -347,19 +344,6 @@ public sealed partial class ShoppingListStore(string filePath, Lock? gate = null
         {
             // An ended trip keeps only the last market (LastTripMarketId) and an empty id.
             return _trip.Load(t => t is not null)?.FirstOrDefault()?.MarketId is { Length: > 0 } id ? id : null;
-        }
-    }
-
-    /// <summary>
-    /// The market of the current trip, else the one of the last trip (remembered when the
-    /// trip ended), so the next shop can suggest it first; null when there was none.
-    /// </summary>
-    public string? LastTripMarketId()
-    {
-        lock (_gate)
-        {
-            var trip = _trip.Load(t => t is not null)?.FirstOrDefault();
-            return trip?.MarketId is { Length: > 0 } current ? current : trip?.LastMarketId;
         }
     }
 
@@ -436,4 +420,6 @@ public sealed partial class ShoppingListStore(string filePath, Lock? gate = null
 /// <param name="LastMarketId">The market of the last trip, remembered when it ended.</param>
 /// <param name="Next">The stops after the current one, in order (48b); null in files written before.</param>
 /// <param name="StartedAt">When the trip got its first market; null in files written before this was kept.</param>
-public sealed record ShoppingTrip(string MarketId, string? LastMarketId = null, IReadOnlyList<string>? Next = null, DateTimeOffset? StartedAt = null);
+/// <param name="EndedAt">When the trip ended; null while it runs and in files written before.</param>
+public sealed record ShoppingTrip(
+    string MarketId, string? LastMarketId = null, IReadOnlyList<string>? Next = null, DateTimeOffset? StartedAt = null, DateTimeOffset? EndedAt = null);

@@ -53,8 +53,8 @@ The last two get longer on purpose: they are rarer than the first three.
 | Stage | Content | State |
 |---|---|---|
 | 1 | start page and four tabs, recipe list at `/recipes` | built |
-| 2 | recipe page: fact strip, "More about this recipe" | open |
-| 3 | week and shopping: two buttons, a sheet with fitting dishes per day, tiles on Recipes | open |
+| 2 | recipe page: fact strip, "More about this recipe" | built |
+| 3 | week and shopping: two buttons, a sheet with fitting dishes per day, one button instead of "Fill week" and "Surprise me", a swipe (and a visible button) swaps a dish, tiles on Recipes | open |
 | 4 | help in the settings, tours and README pictures | open |
 | 5 | "Today" adapts by itself | open |
 
@@ -84,6 +84,27 @@ the page sweeps (contrast, text size, sideways scroll) run on `/` and `/recipes`
 
 Removing or merging features, the look of the pages (ADR 0085), the scan button (its own change), and a
 "paste a recipe" button on the start page: pasting stays behind the round button.
+
+## Design notes for stage 2
+
+- A value the recipe does not have leaves no cell in the strip. "People" opens "Heute für", the
+  energy opens the nutrition label as a sheet.
+- "More about this recipe" shows only rows that have something in them; adding stays behind "⋯".
+- Where a recipe comes from (own change, written, not test-cooked) stands under the list, never folded.
+- A saved voice opens its row, because the post cannot jump there.
+
+## Design notes for stage 3
+
+- One button fills the week. A dish nobody wants is swapped with a swipe or, for everybody who
+  cannot swipe, with a visible button.
+- Before the household's usual shopping day a finished proposal for the week is ready. The day is
+  learned from past shopping trips. It shows as a proposal: planned dishes stay, and nothing goes
+  on the shopping list before somebody accepts it. No push beyond the reminders people turned on.
+
+## Eating out
+
+Stays a row on "Today". Once the scan takes menus, the page keeps only the allergy card and the
+remembered restaurants, and the answer to a scanned menu links to both.
 
 ## Design notes for stage 5
 

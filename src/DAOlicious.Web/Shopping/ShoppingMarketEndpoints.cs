@@ -70,13 +70,13 @@ public static class ShoppingMarketEndpoints
             return Results.LocalRedirect(Back);
         });
 
-        _ = app.MapPost(SuggestPath, (IFormCollection form, ShoppingListStore list, MarketStore markets, ShoppingProductStore products, ShoppingPriceStore prices) =>
+        _ = app.MapPost(SuggestPath, (IFormCollection form, ShoppingListStore list, MarketStore markets, ShoppingProductStore products, Currencies.PriceBook prices, Abroad.BorderView border) =>
         {
             // Computed again here, so only a suggestion the page could show is taken.
             var key = form["key"].ToString();
             var all = form["all"] == "1";
             var open = ShoppingList.Merge(list.GetAll()).Where(l => !l.Done).ToList();
-            foreach (var suggestion in Suggestions(open, list, markets, products, prices).Where(s => all || s.Key == key))
+            foreach (var suggestion in Suggestions(open, list, markets, products, prices, border).Where(s => all || s.Key == key))
             {
                 _ = list.SetLineMarket(suggestion.Key, suggestion.Market.Id);
             }
@@ -97,13 +97,14 @@ public static class ShoppingMarketEndpoints
 
     /// <summary>The market suggestions (48c) for the open lines on the household's current trip.</summary>
     public static IReadOnlyList<MarketSuggestion> Suggestions(
-        IReadOnlyList<ShoppingLine> open, ShoppingListStore list, MarketStore markets, ShoppingProductStore products, ShoppingPriceStore prices)
+        IReadOnlyList<ShoppingLine> open, ShoppingListStore list, MarketStore markets, ShoppingProductStore products, Currencies.PriceBook prices, Abroad.BorderView border)
     {
+        ArgumentNullException.ThrowIfNull(border);
         ArgumentNullException.ThrowIfNull(markets);
         ArgumentNullException.ThrowIfNull(products);
         ArgumentNullException.ThrowIfNull(prices);
         var trip = TripMarkets(list, markets.Favourites());
-        return trip.Count < 2 ? [] : MarketSuggestions.For(open, trip, products.All(), prices.ByItem());
+        return trip.Count < 2 ? [] : MarketSuggestions.For(open, trip, products.All(), prices.ByItem(), border.Final);
     }
 
     /// <summary>
@@ -118,8 +119,7 @@ public static class ShoppingMarketEndpoints
             && !ShoppingPriceStore.SameMarket(product.Market, market.Name))
         {
             // Moved, not copied: the old market's entry would otherwise compete as "usual".
-            _ = products.Set(line.Name, "", product.Market, at);
-            _ = products.Set(line.Name, product.Product, market.Name, at, product.Barcode);
+            products.Move(product, line.Name, market.Name, at);
         }
     }
 }

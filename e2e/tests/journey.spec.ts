@@ -13,7 +13,12 @@ test('Week plan leads to the journey, a continent opens its dishes', async ({ pa
   await page.getByRole('heading', { name: 'Europa' }).click();
   await page.locator('[data-country="es"] a:visible').first().click();
   await expect(page).toHaveURL(/\/recipe\/journey-es$/);
-  await expect(page.getByText('Für die Weltreise geschrieben, nicht probegekocht')).toBeVisible();
+  // Nobody has cooked it yet: that stands unfolded, and on paper.
+  const origin = page.getByText('Für die Weltreise geschrieben', { exact: false }).filter({ visible: true });
+  await expect(origin).toHaveCount(1);
+  await page.emulateMedia({ media: 'print' });
+  await expect(origin).toHaveCount(1);
+  await page.emulateMedia({ media: 'screen' });
 });
 
 // js/pages/journey-map.js: recorded are the countries that arrive, since the mark goes with its motion.

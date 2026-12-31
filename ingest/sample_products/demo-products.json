@@ -1,5 +1,5 @@
 {
-  "_comment": "Demo products for the scan sheet (wish 13c): Open Food Facts answer shape, written by hand, invented names, in-store barcodes (prefix 20) that no real product carries.",
+  "_comment": "Demo products for the scan sheet (wish 13c): Open Food Facts answer shape, written by hand, invented names, in-store barcodes (prefix 20) that no real product carries. Two carry a retailer's own brand, so a test can learn the market from them.",
   "products": [
     {
       "code": "2000000000015",
@@ -66,6 +66,32 @@
         "serving_quantity_unit": "g",
         "lang": "de",
         "ingredients_text_de": "Haferflocken (70 %), Reis, Pflanzenöl, Honig (2 %)",
+        "traces_tags": [],
+        "labels_tags": [],
+        "last_modified_t": 1764547200
+      }
+    },
+    {
+      "code": "2000000000060",
+      "product": {
+        "product_name_de": "Reiswaffeln Demo",
+        "brands": "M-Budget",
+        "quantity": "200 g",
+        "lang": "de",
+        "ingredients_text_de": "Reis",
+        "traces_tags": [],
+        "labels_tags": [],
+        "last_modified_t": 1764547200
+      }
+    },
+    {
+      "code": "2000000000077",
+      "product": {
+        "product_name_de": "Hirsebrei Demo",
+        "brands": "M-Classic",
+        "quantity": "200 g",
+        "lang": "de",
+        "ingredients_text_de": "Hirse",
         "traces_tags": [],
         "labels_tags": [],
         "last_modified_t": 1764547200

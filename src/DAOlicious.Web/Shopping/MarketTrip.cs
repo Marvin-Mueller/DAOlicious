@@ -9,21 +9,37 @@ public static class MarketTrip
 {
     /// <summary>
     /// Favourites for the shopping list: open ones first, then those whose hours are
-    /// unknown, then closed ones; within each group the nearest first (markets without a
-    /// distance after those with one), then by name. The market of the last trip leads its
-    /// group ("same market again"), but an open one still comes before it while it is closed.
+    /// unknown, then closed ones. Within each group the usual markets lead, most trips first, then
+    /// the market of the last trip ("same market again"), then the nearest (markets without a
+    /// distance after those with one), then by name.
     /// </summary>
     /// <param name="markets">The household's markets.</param>
     /// <param name="now">Local time in the household's zone.</param>
     /// <param name="lastMarketId">Market of the last trip, if any.</param>
-    public static IReadOnlyList<Market> Order(IEnumerable<Market> markets, DateTime now, string? lastMarketId = null) =>
+    /// <param name="tripDays">Trips per market id (<see cref="MarketWalkOrderStore.TripDays"/>).</param>
+    public static IReadOnlyList<Market> Order(
+        IEnumerable<Market> markets, DateTime now, string? lastMarketId = null, IReadOnlyDictionary<string, int>? tripDays = null) =>
         [.. markets
             .Select(m => (Market: m, Rank: Rank(OpeningStatus.Of(m, now).State)))
             .OrderBy(x => x.Rank)
+            .ThenByDescending(x => Trips(x.Market, tripDays) is >= UsualTrips and var trips ? trips : 0)
             .ThenBy(x => x.Market.Id == lastMarketId ? 0 : 1)
             .ThenBy(x => x.Market.DistanceM ?? int.MaxValue)
             .ThenBy(x => x.Market.Name, StringComparer.CurrentCulture)
             .Select(x => x.Market)];
+
+    /// <summary>So many trips make a market one of the household's usual ones.</summary>
+    public const int UsualTrips = 3;
+
+    /// <summary>The market the household shops at most; null without <see cref="UsualTrips"/> trips or when two are level.</summary>
+    public static Market? Usual(IEnumerable<Market> markets, IReadOnlyDictionary<string, int>? tripDays)
+    {
+        var most = markets.OrderByDescending(m => Trips(m, tripDays)).Take(2).ToList();
+        return most.Count > 0 && Trips(most[0], tripDays) >= UsualTrips
+            && (most.Count == 1 || Trips(most[1], tripDays) < Trips(most[0], tripDays)) ? most[0] : null;
+    }
+
+    private static int Trips(Market market, IReadOnlyDictionary<string, int>? tripDays) => tripDays?.GetValueOrDefault(market.Id) ?? 0;
 
     /// <summary>Most markets suggested from the chain choice.</summary>
     public const int MaxSuggested = 3;

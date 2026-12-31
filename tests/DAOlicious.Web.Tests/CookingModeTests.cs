@@ -228,6 +228,25 @@ public sealed class CookingModeTests : IDisposable
     }
 
     [Fact]
+    public async Task FoodOnlyTheStepsName_IsLeftOutLikeALine_AndAWarningInTheOriginal()
+    {
+        _query.Setup(TestData.ValidId, TestData.MakeDetail(TestData.ValidId, Verdict.Yellow) with
+        {
+            Ingredients = [new("200 g Reis", "reis", 200, "g", "Defining", "Reis")],
+            Flags = [new("Tomaten", "garnish", "Avoid", [], false, "None", null, CanonicalName: "tomaten", NamedIn: "step")],
+            Instructions = ["Reis kochen.", "Mit Tomaten belegen."],
+        });
+        using var client = _factory.CreateClient();
+        var adapted = WebUtility.HtmlDecode(await client.GetStringAsync(new Uri($"/recipe/{TestData.ValidId}/cook", UriKind.Relative)));
+        var original = WebUtility.HtmlDecode(await client.GetStringAsync(new Uri($"/recipe/{TestData.ValidId}/cook?version=original", UriKind.Relative)));
+
+        Assert.Contains("data-testid=\"cook-left-out\">Weggelassen: Tomaten</p>", adapted, StringComparison.Ordinal);
+        Assert.DoesNotContain("cook-step__watch", adapted, StringComparison.Ordinal);
+        Assert.DoesNotContain("cook-left-out", original, StringComparison.Ordinal);
+        Assert.Contains("cook-step__watch", original, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task RecipePage_LinksToCookingMode()
     {
         using var client = _factory.CreateClient();

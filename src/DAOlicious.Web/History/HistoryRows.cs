@@ -8,6 +8,12 @@ public interface IHistoryRows
     /// <summary>Name in the history file; never renamed.</summary>
     string Name { get; }
 
+    /// <summary>
+    /// Nobody sees these rows: they are taken back along with an entry, but never decide whether it can
+    /// be undone and are never named as kept.
+    /// </summary>
+    bool IsQuiet { get; }
+
     /// <summary>The rows now, for <see cref="Since"/>.</summary>
     object Snapshot();
 
@@ -64,6 +70,8 @@ internal sealed class HistoryRows<T>(
     internal delegate bool Shift(T? current, T? from, T? to, out T? row);
 
     public string Name => name;
+
+    public bool IsQuiet { get; init; }
 
     public object Snapshot() => ByKey(Read());
 

@@ -14,7 +14,13 @@ from functools import cache, lru_cache
 from itertools import pairwise
 
 from daolicious_ingest.carried_traits import carried_by, names_with_traits
-from daolicious_ingest.departments import OTHER, PLURAL_ENDINGS, department_of, normalize
+from daolicious_ingest.departments import (
+    A_OR_ONE,
+    OTHER,
+    PLURAL_ENDINGS,
+    department_of,
+    normalize,
+)
 from daolicious_ingest.known_foods import is_known_food
 
 _WORD_RE = re.compile(r"\d+(?:[.,/]\d+)?|[^\W\d_]+")
@@ -132,19 +138,22 @@ _SHAPES = frozenset({"ecke", "eckchen", "stange", "staengel"})
 #: Articles, verbs and other words that only look like a food: "Ei", "Reis", "Soba", "Würze".
 _NO_FOOD_RE = re.compile(
     r"^(?:k?eine?[mnrs]?|eins|sobald|wuerzen|\w*mehlieren|einmehlen|(?:ein)?buttern|(?:ein)?fetten"
-    r"|(?:ueber|ein)?zuckern|pfeffern|salzen|(?:ein)?oelen|panieren|(?:an)?braten|braeter[ns]?|stocken"
+    r"|(?:ueber|ein)?zuckern|pfeffern|salzen|(?:ein)?oelen|panieren|(?:an|mit|fertig|scharf|kurz)?braten"
+    r"|halbieren|vierteln|\w*hacker[ns]?|(?:holz|grill)kohlen?|braeter[ns]?|stocken"
     r"|(?:\w*[kp]|durch|ab|an)?reisen?|\w*[kp]reis(?:es)?"
     # By chance: "herum" (Rum), "Moment" (Ente), "gleichmässig" (Essig), "Flamme" (Lamm).
     r"|\w*herum|[dw]arum|worum|drum|wiederum|andersrum|\w*zentrum|\w*(?:m|pon)enten?|\w*[au]essig\w*"
     r"|flammen?|klammern?|\w*schaff\w*|\w*probier\w*|\w*eisen|\w*haken|\w*kleber|schlauch|rahmens?"
     r"|\w*schicken|hacken|\w*glueck\w*|feiern?|starten?|rande|rinde"
+    # "Darüber" and "gegenüber" end like a "Rübe".
+    r"|(?:dar|hier|wor|gegen|vor)ueber"
     # Told by what the list has: nothing here names a food of its own.
     r"|gemuese|fleisch|obst|dosen?|kuchen|torten?|dressing|\w*(?<!spargel)wasser[ns]?|stock)$"
     # Equipment, named after what it is for. "Reispapier" and "Esspapier" are eaten.
     r"|(?<!^reis)(?<!^ess)papiere?s?$"
     r"|(?:form|holz|topf|reibe|wolf|presse|stampfer|klopfer|thermometer|kocher|loeffel|messer|kasten"
-    r"|heber|muehle|tasse|teller|schuessel|hobel|schaeler|schneider|stein|maschine|automat|streuer"
-    r"|schaber|pinsel|buerste|korb|brett|gabel|zange|sieb|kelle|tuch|rost|blech|gitter|folie"
+    r"|heber|behaelter|muehle|tasse|teller|schuessel|hobel|schaeler|schneider|stein|maschine|automat"
+    r"|streuer|schaber|pinsel|buerste|korb|brett|gabel|zange|sieb|kelle|tuch|rost|blech|gitter|folie"
     r"|waage|schere|pfanne|toepfe|toepfen|koerbe|bretter|tuecher|staebchen|ausstecher|zeit)"
     r"(?:e[ns]?|[ns])?$"
 )
@@ -234,8 +243,8 @@ def _long_names() -> dict[int, tuple[str, ...]]:
     return dict(sorted(by_length.items(), reverse=True))
 
 
-def _foods_in(sentence: str) -> Iterator[str]:
-    """The foods of *sentence* as it writes them, those of two words ("Pak Choi") as one."""
+def foods_in(sentence: str) -> Iterator[tuple[int, int]]:
+    """Where *sentence* names a food, one of two words ("Pak Choi") as one."""
     # "würzen", "braten": foods are nouns, unless somebody writes everything small.
     small = sentence[1:] == sentence[1:].lower()
     words = list(_WORD_RE.finditer(sentence))
@@ -245,21 +254,21 @@ def _foods_in(sentence: str) -> Iterator[str]:
             continue
         if length := _long_name_at(sentence, words[i:], small=small):
             taken = i + length - 1
-            yield sentence[word.start() : words[taken].end()]
+            yield word.start(), words[taken].end()
             continue
         after = words[i + 1] if i + 1 < len(words) else None
         if after and sentence[word.end() : after.start()] in {" ", "-"}:
             noun = small or not (word[0].islower() and after[0].islower())
             if noun and _is_pair(word[0], after[0]):
                 taken = i + 1
-                yield sentence[word.start() : after.end()]
+                yield word.start(), after.end()
                 continue
         if (small or not word[0].islower()) and (
             names_food(word[0])
             or _ANY_MEAT_RE.search(normalize(word[0]))
             or (word[0] == _ROAST and not _FRYING_RE.search(sentence[: word.start()]))
         ):
-            yield word[0]
+            yield word.span()
 
 
 def _long_name_at(sentence: str, words: list[re.Match[str]], *, small: bool) -> int:
@@ -282,7 +291,7 @@ def _long_name_at(sentence: str, words: list[re.Match[str]], *, small: bool) -> 
 def _is_pair(first: str, second: str) -> bool:
     """Whether only both words together are a food: "Crème fraîche", not "Butter schmelzen"."""
     alone = (normalize(first), normalize(second))
-    if not all(alone) or any(is_known_food(word) for word in alone):
+    if not all(alone) or _NO_FOOD_RE.search(alone[0]) or any(is_known_food(word) for word in alone):
         return False
     stem = _ADJECTIVE_ENDING_RE.sub("", alone[0])
     return any(is_known_food(f"{start} {alone[1]}") for start in {alone[0], stem})
@@ -293,16 +302,16 @@ def unlisted_foods(sentence: str, listed: set[str], dish: Sequence[str] = ()) ->
 
     *dish* are the words of the title: what is baked may be named after it.
     """
-    found = ((food, normalize(food).split()) for food in _foods_in(sentence))
-    return [
-        food
-        for food, words in found
-        if (
-            is_unlisted_food(food, listed, dish)
-            if len(words) == 1
-            else not _is_long_name_listed(words, listed, dish)
-        )
-    ]
+    foods = (sentence[start:end] for start, end in foods_in(sentence))
+    return [food for food in foods if is_unlisted(food, listed, dish)]
+
+
+def is_unlisted(food: str, listed: set[str], dish: Sequence[str] = ()) -> bool:
+    """Whether none of the *listed* words stands for *food*, of one word or two."""
+    words = normalize(food).split()
+    if len(words) == 1:
+        return is_unlisted_food(food, listed, dish)
+    return not _is_long_name_listed(words, listed, dish)
 
 
 def _is_long_name_listed(words: list[str], listed: set[str], dish: Sequence[str]) -> bool:
@@ -423,6 +432,8 @@ def _is_made_of(word: str, listed: set[str], dish: Sequence[str]) -> bool:
 
 def _forms(word: str) -> set[str]:
     """The word, what it may be in the singular, and the animal a cut is from."""
+    if word == "eis" or word in A_OR_ONE:
+        return {word}  # not several of an "Ei"
     return {word} | {
         word.removesuffix(ending)
         for ending in (*PLURAL_ENDINGS, *_CUTS)

@@ -24,7 +24,7 @@ public enum MarketSuggestionReason
 /// <param name="Reason">Which of the household's own data led to it.</param>
 /// <param name="Product">The household's product bought there (<see cref="MarketSuggestionReason.Usual"/>).</param>
 /// <param name="Price">Last price paid there (<see cref="MarketSuggestionReason.Cheaper"/>).</param>
-/// <param name="Instead">Last price paid where the line would be bought now; null when the line is off the trip.</param>
+/// <param name="Gap">How much lower it is there in the end; null when the line is off the trip.</param>
 public sealed record MarketSuggestion(
     string Key,
     string Name,
@@ -32,7 +32,7 @@ public sealed record MarketSuggestion(
     MarketSuggestionReason Reason,
     string? Product = null,
     PaidPrice? Price = null,
-    PaidPrice? Instead = null);
+    PriceGap? Gap = null);
 
 /// <summary>
 /// Suggested market per open line on a trip through several markets (48c): a pure ranking over
@@ -46,14 +46,16 @@ public static partial class MarketSuggestions
     /// <summary>
     /// The suggestions for <paramref name="open"/> on <paramref name="trip"/> (current market
     /// first). <paramref name="products"/> is the product per merge key (newest = usual),
-    /// <paramref name="prices"/> the last paid prices per price key, one per market.
+    /// <paramref name="prices"/> the last paid prices per price key, one per market, all in one currency.
+    /// <paramref name="final"/> says what a price means in the end (null: as it is).
     /// Empty with fewer than two markets on the trip.
     /// </summary>
     public static IReadOnlyList<MarketSuggestion> For(
         IReadOnlyList<ShoppingLine> open,
         IReadOnlyList<Market> trip,
         IReadOnlyDictionary<string, ItemProduct> products,
-        IReadOnlyDictionary<string, IReadOnlyList<PaidPrice>> prices)
+        IReadOnlyDictionary<string, IReadOnlyList<PaidPrice>> prices,
+        FinalPrices? final = null)
     {
         ArgumentNullException.ThrowIfNull(open);
         ArgumentNullException.ThrowIfNull(trip);
@@ -65,6 +67,8 @@ public static partial class MarketSuggestions
         }
 
         var onTrip = trip.Select(m => m.Id).ToHashSet(StringComparer.Ordinal);
+        var costs = final ?? new FinalPrices(null, [], null, new BorderParty([], 0, 1), default);
+        var room = costs.Room();
         List<MarketSuggestion> result = [];
         foreach (var line in open)
         {
@@ -80,7 +84,7 @@ public static partial class MarketSuggestions
                 continue; // the household's own product is bought right here: a cheaper market never overrides it
             }
 
-            if ((Usual(line, trip, products, buyAt) ?? Cheaper(line, trip, prices, buyAt) ?? Kind(line, trip, buyAt)) is { } suggestion)
+            if ((Usual(line, trip, products, prices, buyAt, room) ?? Cheaper(line, trip, prices, buyAt, costs, room) ?? Kind(line, trip, prices, buyAt, room)) is { } suggestion)
             {
                 result.Add(suggestion);
             }
@@ -106,7 +110,7 @@ public static partial class MarketSuggestions
         && product.Market is { } name
         && ShoppingPriceStore.SameMarket(buyAt.Name, name);
 
-    private static MarketSuggestion? Usual(ShoppingLine line, IReadOnlyList<Market> trip, IReadOnlyDictionary<string, ItemProduct> products, Market? buyAt)
+    private static MarketSuggestion? Usual(ShoppingLine line, IReadOnlyList<Market> trip, IReadOnlyDictionary<string, ItemProduct> products, IReadOnlyDictionary<string, IReadOnlyList<PaidPrice>> prices, Market? buyAt, BorderRoom room)
     {
         if (!products.TryGetValue(line.Key, out var product) || product.Market is not { } name)
         {
@@ -114,52 +118,44 @@ public static partial class MarketSuggestions
         }
 
         var market = trip.FirstOrDefault(m => ShoppingPriceStore.SameMarket(m.Name, name));
-        return market is null || market == buyAt ? null
+        return market is null || market == buyAt || !room.Take(line, market, buyAt, PriceAt(line, market, prices)) ? null
             : new MarketSuggestion(line.Key, line.Name, market, MarketSuggestionReason.Usual, Product: product.Product);
     }
 
-    private static MarketSuggestion? Cheaper(ShoppingLine line, IReadOnlyList<Market> trip, IReadOnlyDictionary<string, IReadOnlyList<PaidPrice>> prices, Market? buyAt)
+    private static MarketSuggestion? Cheaper(ShoppingLine line, IReadOnlyList<Market> trip, IReadOnlyDictionary<string, IReadOnlyList<PaidPrice>> prices, Market? buyAt, FinalPrices final, BorderRoom room)
     {
-        if (!prices.TryGetValue(ShoppingPriceStore.Key(line.Name), out var paid))
-        {
-            return null;
-        }
-
-        PaidPrice? At(Market market)
-        {
-            return paid.FirstOrDefault(p => ShoppingPriceStore.SameMarket(p.Market, market.Name));
-        }
-
-        var instead = buyAt is null ? null : At(buyAt);
+        var instead = buyAt is null ? null : PriceAt(line, buyAt, prices);
         if (buyAt is not null && instead is null)
         {
             return null; // nothing to compare with: "lower" would be a guess
         }
 
-        var best = trip
-            .Where(m => m != buyAt && SameMoney(m, buyAt, trip))
-            .Select(m => (Market: m, Price: At(m)))
-            .Where(x => x.Price is not null && Comparable(x.Price, instead) && (instead is null || x.Price.Amount < instead.Amount))
-            .OrderBy(x => x.Price!.Amount)
-            .FirstOrDefault();
-        return best.Market is null ? null
-            : new MarketSuggestion(line.Key, line.Name, best.Market, MarketSuggestionReason.Cheaper, Price: best.Price, Instead: instead);
+        var cheaper = trip
+            .Where(m => m != buyAt)
+            .Select(m => (Market: m, Price: PriceAt(line, m, prices)))
+            .Where(x => x.Price is not null)
+            .Select(x => (x.Market, x.Price, Gap: instead is null ? null : final.Compare(x.Price!, instead)))
+            .Where(x => instead is null || x.Gap is not null)
+            .OrderByDescending(x => x.Gap?.Percent)
+            .ThenBy(x => x.Price!.Amount);
+        foreach (var (market, price, gap) in cheaper)
+        {
+            // Where a limit speaks against the best one, the next best may still be allowed.
+            if (room.Take(line, market, buyAt, price))
+            {
+                return new MarketSuggestion(line.Key, line.Name, market, MarketSuggestionReason.Cheaper, Price: price, Gap: gap);
+            }
+        }
+
+        return null;
     }
 
-    /// <summary>
-    /// Stored prices carry no currency, so 4 euros and 4 francs look equal. On a trip across the
-    /// border only markets with the same known currency are compared; elsewhere a market whose
-    /// country is unknown counts like the others.
-    /// </summary>
-    private static bool SameMoney(Market market, Market? buyAt, IReadOnlyList<Market> trip) =>
-        trip.Select(MarketCountry.Currency).OfType<string>().Distinct(StringComparer.Ordinal).Count() < 2
-        || (buyAt is not null && MarketCountry.Currency(buyAt) is { } money && MarketCountry.Currency(market) == money);
+    private static PaidPrice? PriceAt(ShoppingLine line, Market market, IReadOnlyDictionary<string, IReadOnlyList<PaidPrice>> prices) =>
+        prices.TryGetValue(ShoppingPriceStore.Key(line.Name), out var paid)
+            ? paid.FirstOrDefault(p => ShoppingPriceStore.IsFrom(p, market.Name, MarketCountry.Currency(market)))
+            : null;
 
-    /// <summary>Two prices for different pack sizes (from receipts) say nothing about which is cheaper.</summary>
-    private static bool Comparable(PaidPrice? a, PaidPrice? b) =>
-        a?.Pack is null || b?.Pack is null || a.Pack == b.Pack;
-
-    private static MarketSuggestion? Kind(ShoppingLine line, IReadOnlyList<Market> trip, Market? buyAt)
+    private static MarketSuggestion? Kind(ShoppingLine line, IReadOnlyList<Market> trip, IReadOnlyDictionary<string, IReadOnlyList<PaidPrice>> prices, Market? buyAt, BorderRoom room)
     {
         if (!IsFreeFrom(line) || (buyAt is not null && MarketKinds.Of(buyAt) != MarketKinds.Supermarket))
         {
@@ -167,7 +163,7 @@ public static partial class MarketSuggestions
         }
 
         var market = trip.FirstOrDefault(m => m != buyAt && MarketKinds.Of(m) != MarketKinds.Supermarket);
-        return market is null ? null : new MarketSuggestion(line.Key, line.Name, market, MarketSuggestionReason.Kind);
+        return market is null || !room.Take(line, market, buyAt, PriceAt(line, market, prices)) ? null : new MarketSuggestion(line.Key, line.Name, market, MarketSuggestionReason.Kind);
     }
 
     [GeneratedRegex(@"(laktose|lactose|gluten|milch)\s*-?\s*frei|(lactose|gluten|dairy)[- ]free|sin (lactosa|gluten)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]

@@ -16,7 +16,7 @@ public static class PlanBudgetEndpoints
     /// <summary>Maps the budget route.</summary>
     public static IEndpointRouteBuilder MapPlanBudgetEndpoints(this IEndpointRouteBuilder app)
     {
-        _ = app.MapPost(Path, (IFormCollection form, PlanSettingsStore settings) =>
+        _ = app.MapPost(Path, (IFormCollection form, PlanSettingsStore settings, Shopping.Currencies.PriceBook prices) =>
         {
             var week = MealPlanEndpoints.ParseDay(form[MealPlanEndpoints.WeekParam]) is { } day
                 ? MealPlanEndpoints.WeekUrl(day) + "&"
@@ -32,7 +32,7 @@ public static class PlanBudgetEndpoints
                 return Results.LocalRedirect($"{week}{SavedParam}=x");
             }
 
-            settings.SetBudget(budget);
+            settings.SetBudget(budget, prices.Purse.Own);
             return Results.LocalRedirect($"{week}{SavedParam}=1");
         });
 

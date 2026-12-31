@@ -13,6 +13,11 @@
                 @* Carried from the household's own recipe (ADR 0073): say where it sits. *@
                 <span class="why__detail" data-testid="why-via">@T["Homemade.In", homemade]</span>
             }
+            else if (Flag.NamedIn is not null)
+            {
+                @* No line has it (ADR 0097): say where to look for it. *@
+                <span class="why__detail" data-testid="why-named-in">@(Flag.InStepsOnly ? T["Named.In.step"] : T["Named.In.title"])</span>
+            }
             <WhyAmount Flag="Flag" />
             @if (Swap is { } sub)
             {
