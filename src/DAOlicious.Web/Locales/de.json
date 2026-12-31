@@ -205,7 +205,7 @@
   "Draft.Row.AddStep.Label": "Schritt hinzufügen",
   "Draft.Field.Title": "Titel",
   "Draft.Gone": "Entwurf nicht gefunden",
-  "Draft.Gone.Text": "Entwürfe bleiben drei Tage. Lies das Rezept einfach nochmal ein.",
+  "Draft.Gone.Text": "Er wurde verworfen oder ist älter als drei Tage. Lies das Rezept einfach nochmal ein.",
   "Draft.SavedAlready": "Schon gespeichert",
   "Draft.SavedAlready.Text": "Was du hier geändert hast, steht nicht im Rezept. Dort kannst du es nachtragen.",
   "Draft.SavedAlready.Open": "Zum Rezept",

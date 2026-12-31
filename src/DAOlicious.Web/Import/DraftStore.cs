@@ -149,7 +149,7 @@ public sealed partial class DraftStore(string root, TimeProvider time)
             ["source_kind"] = sourceKind,
             ["source_url"] = edit.SourceUrl is { } url && url.StartsWith("http", StringComparison.Ordinal) ? url : null,
         };
-        File.WriteAllText(DraftFileOf(id), json.ToJsonString(Indented));
+        _ = WriteDraftJson(id, json);
         return id;
     }
 
@@ -172,7 +172,7 @@ public sealed partial class DraftStore(string root, TimeProvider time)
             ["source_kind"] = "text",
             ["blank"] = true,
         };
-        File.WriteAllText(DraftFileOf(id), json.ToJsonString(Indented));
+        _ = WriteDraftJson(id, json);
         return id;
     }
 
@@ -190,12 +190,7 @@ public sealed partial class DraftStore(string root, TimeProvider time)
     /// <summary>Reads the draft, or null when there is none (yet).</summary>
     public RecipeDraft? Read(string id)
     {
-        if (!IsValidId(id) || !File.Exists(DraftFileOf(id)))
-        {
-            return null;
-        }
-
-        var json = JsonNode.Parse(File.ReadAllText(DraftFileOf(id)))?.AsObject();
+        var json = ReadDraftJson(id);
         return json is null
             ? null
             : new RecipeDraft(
@@ -224,14 +219,18 @@ public sealed partial class DraftStore(string root, TimeProvider time)
     /// <summary>
     /// Stores the corrected title, ingredients and steps and, when given, the corrected times
     /// and servings; keeps all other fields the ingest wrote (rest time, source, image).
+    /// False when the draft is gone.
     /// </summary>
-    public void SaveCorrections(
+    public bool SaveCorrections(
         string id, string title, IEnumerable<string> ingredients, IEnumerable<string> instructions,
         RecipeNumbers? numbers = null)
     {
         ArgumentNullException.ThrowIfNull(title);
-        var path = DraftFileOf(id);
-        var json = JsonNode.Parse(File.ReadAllText(path))?.AsObject() ?? [];
+        if (ReadDraftJson(id) is not { } json)
+        {
+            return false;
+        }
+
         json["title"] = title.Trim();
         json["ingredients"] = ToArray(ingredients);
         json["instructions"] = ToArray(instructions);
@@ -243,8 +242,7 @@ public sealed partial class DraftStore(string root, TimeProvider time)
             json["servings"] = numbers.Servings;
         }
 
-        File.WriteAllText(path, json.ToJsonString(Indented));
-        Touch(id);
+        return WriteDraftJson(id, json) && Touch(id);
     }
 
     /// <summary>
@@ -255,33 +253,29 @@ public sealed partial class DraftStore(string root, TimeProvider time)
 
     /// <summary>
     /// Asks the reading job to convert the draft's measures again with <paramref name="origin"/>
-    /// (<c>units.txt</c>); false for an unknown convention.
+    /// (<c>units.txt</c>); false for an unknown convention or when the draft is gone.
     /// </summary>
     public bool RequestUnits(string id, string? origin)
     {
-        if (origin is null || !UnitOrigins.Contains(origin))
-        {
-            return false;
-        }
-
-        File.WriteAllText(Path.Combine(FolderOf(id), "units.txt"), origin);
-        return true;
+        return origin is not null && UnitOrigins.Contains(origin)
+            && WriteWhole(Path.Combine(FolderOf(id), "units.txt"), origin);
     }
 
     /// <summary>Stores the link the person gave as the source (null = none); only for photo and text drafts.</summary>
     public void SaveSourceUrl(string id, string? url)
     {
-        var path = DraftFileOf(id);
-        var json = JsonNode.Parse(File.ReadAllText(path))?.AsObject() ?? [];
-        json["source_url"] = url;
-        File.WriteAllText(path, json.ToJsonString(Indented));
+        if (ReadDraftJson(id) is { } json)
+        {
+            json["source_url"] = url;
+            _ = WriteDraftJson(id, json);
+        }
     }
 
     /// <summary>The Instagram/TikTok link the draft was started with, if any.</summary>
     public string? LinkOf(string id)
     {
         var path = IsValidId(id) ? Path.Combine(FolderOf(id), "url.txt") : null;
-        return path is not null && File.Exists(path) ? File.ReadAllText(path).Trim() : null;
+        return path is null ? null : ReadText(path)?.Trim();
     }
 
     /// <summary>Deletes the uploaded files once the draft exists (saves volume space).</summary>
@@ -299,7 +293,7 @@ public sealed partial class DraftStore(string root, TimeProvider time)
     {
         if (IsValidId(id) && Directory.Exists(FolderOf(id)))
         {
-            Directory.Delete(FolderOf(id), recursive: true);
+            DeleteFolder(FolderOf(id));
         }
     }
 
@@ -315,16 +309,10 @@ public sealed partial class DraftStore(string root, TimeProvider time)
         foreach (var dir in Directory.EnumerateDirectories(Root))
         {
             var id = Path.GetFileName(dir);
-            if (IsValidId(id) && Directory.GetLastWriteTimeUtc(dir) < now - (ReadLine(id, "kind.txt") == ScanMark ? ScanLifetime : Lifetime))
+            if (id.EndsWith(GoneSuffix, StringComparison.Ordinal)
+                || (IsValidId(id) && Directory.GetLastWriteTimeUtc(dir) < now - (ReadLine(id, "kind.txt") == ScanMark ? ScanLifetime : Lifetime)))
             {
-                try
-                {
-                    Directory.Delete(dir, recursive: true);
-                }
-                catch (DirectoryNotFoundException)
-                {
-                    // Two rounds met; the other one was faster.
-                }
+                DeleteFolder(dir);
             }
         }
     }
