@@ -154,7 +154,7 @@
         origin = null;
         heldBack = null; // a later save must not send an order that seemed to have failed
         showError(text('failed'), text('failedHint'), lastButton);
-        window.dispatchEvent(new Event('dao:failed')); // js/pages/scanner.js starts its camera again
+        window.dispatchEvent(new Event('dao:failed')); // js/pages/scanner.js starts its camera again, js/invite-code.js shows what it closed
     };
 
     // Forms marked data-geolocate (markets page) first fill their hidden lat/lon from the
