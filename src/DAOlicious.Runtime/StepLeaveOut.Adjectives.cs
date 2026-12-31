@@ -74,7 +74,7 @@ public static partial class StepLeaveOut
     private static bool LooksLikeAdjective(string word, bool first) =>
         word.Length > 3 && (first || char.IsLower(word[0])) && word.All(char.IsLetter) && AdjectiveEnding().IsMatch(word)
         && !Determiners.Contains(word) && !Prepositions.Contains(word) && !NoAdjectives.Contains(word)
-        && !Joins.Any(j => j.AsSpan().Trim().Equals(word, StringComparison.OrdinalIgnoreCase));
+        && !IsJoin(word);
 
     [GeneratedRegex("e[nmrs]?$")]
     private static partial Regex AdjectiveEnding();

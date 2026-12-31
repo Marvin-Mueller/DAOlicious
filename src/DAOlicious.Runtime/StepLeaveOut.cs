@@ -252,7 +252,7 @@ public static partial class StepLeaveOut
     {
         var before = text[..start];
         var after = text[end..];
-        if (Share().IsMatch(before) || (Genitive().IsMatch(text[start..end]) && NounBefore().IsMatch(before)))
+        if (IsShareOf(text, start, end, names))
         {
             return null;
         }

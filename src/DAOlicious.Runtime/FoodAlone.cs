@@ -17,12 +17,16 @@ internal static partial class FoodAlone
     /// </summary>
     public static IReadOnlyList<string> Of(IReadOnlyList<string> names, IReadOnlyList<string> kept)
     {
-        // Own is only a line with exactly this name or with the whole described one: "Getrocknete Tomaten"
-        // stays another line although the flag of "Frische Tomaten" goes by "tomate" too.
-        var others = kept.Where(k => !names.Contains(k, StringComparer.OrdinalIgnoreCase)).ToList();
+        // Own is a line with exactly one of the names or with a whole described one in it ("pitted black olives").
+        // A bare name is not enough: "Getrocknete Tomaten" stays another line although the flag of
+        // "Frische Tomaten" goes by "tomate" too.
+        var described = names.Where(n => n.Contains(' ', StringComparison.Ordinal) || Shorter(n).Any()).ToList();
+        var others = kept
+            .Where(k => !names.Contains(k, StringComparer.OrdinalIgnoreCase) && !described.Any(n => k.Contains(n, StringComparison.OrdinalIgnoreCase)))
+            .ToList();
         return [.. names
-            .SelectMany(name => Shorter(name).Where(food => !others.Any(k => !k.Contains(name, StringComparison.OrdinalIgnoreCase) && CouldMean(food, k))))
-            .Where(food => !names.Contains(food, StringComparer.OrdinalIgnoreCase))
+            .SelectMany(Shorter)
+            .Where(food => !names.Contains(food, StringComparer.OrdinalIgnoreCase) && !others.Any(k => CouldMean(food, k)))
             .Distinct(StringComparer.OrdinalIgnoreCase)];
     }
 
@@ -69,17 +73,20 @@ internal static partial class FoodAlone
         var described = Describing().Match(name);
         var plain = name[described.Length..];
         var piece = AdaptedRecipe.PieceWords.Where(p => plain.EndsWith(p, StringComparison.OrdinalIgnoreCase)).MaxBy(p => p.Length);
-        if (plain.Length < name.Length && IsFood(plain) && !Is(GroupWords, plain)
-            && !(described.Groups["more"].Success && Is(ColouredGroupWords, plain)))
+        if (described.Success && IsFood(plain) && !IsGroup(plain, described))
         {
             yield return plain;
         }
 
-        if (piece is not null && plain[..^piece.Length].Trim() is var whole && IsFood(whole))
+        if (piece is not null && plain[..^piece.Length].Trim() is var whole && IsFood(whole) && !IsGroup(whole, described))
         {
             yield return whole;
         }
     }
+
+    /// <summary>True when the words cut off in front of <paramref name="food"/> told which of a group it is.</summary>
+    private static bool IsGroup(string food, Match described) =>
+        (described.Success && Is(GroupWords, food)) || (described.Groups["more"].Success && Is(ColouredGroupWords, food));
 
     private static bool IsFood(string food) =>
         food.Length > 3 && !Is(GeneralWords, food) && !Stocks.Any(s => food.EndsWith(s, StringComparison.OrdinalIgnoreCase));

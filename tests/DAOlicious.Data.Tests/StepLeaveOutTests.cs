@@ -154,6 +154,15 @@ public class StepLeaveOutTests
     }
 
     [Fact]
+    public void MarkStep_ATranslatedLineIsStillTheFoodsOwn()
+    {
+        const string Step = "Add the olives to the pan.";
+        var parts = AdaptedRecipe.MarkStep(Step, null, ["schwarze olive", "Black olives"], ["schwarze olive", "pitted black olives", "Butter"]);
+
+        Assert.Equal(["olives"], parts.Where(p => p.LeftOut).Select(p => p.Text));
+    }
+
+    [Fact]
     public void MarkStep_ASentenceWithOnlyTheFoodAlone_StaysMarked()
     {
         var parts = AdaptedRecipe.MarkStep("Die Nudeln kochen. Den Knoblauch hacken.", null, ["Knoblauchzehen"], ["Knoblauchzehen", "Nudeln"]);
@@ -205,6 +214,17 @@ public class StepLeaveOutTests
     [InlineData("Die Hälfte des Goudas und die Butter zugeben.")]
     [InlineData("Die Hälfte des jungen Goudas und die Butter zugeben.")]
     [InlineData("Die Hälfte vom Gouda und die Butter zugeben.")]
+    [InlineData("Zwei Scheiben Gouda und die Butter zugeben.")]
+    [InlineData("Scheiben Gouda und die Butter zugeben.")]
+    [InlineData("Einige Scheiben Gouda und die Butter zugeben.")]
+    [InlineData("Ein paar Würfel Gouda und die Butter zugeben.")]
+    [InlineData("Einen Löffel Gouda und die Butter zugeben.")]
+    [InlineData("Einen Hauch Gouda und die Butter zugeben.")]
+    [InlineData("Mit einem Hauch Gouda und Butter bestreuen.")]
+    [InlineData("Einige Goudas und die Butter zugeben.")]
+    [InlineData("Die Scheiben vom Gouda und die Butter zugeben.")]
+    [InlineData("Rinde des Goudas und die Butter zugeben.")]
+    [InlineData("Add a slice of Gouda and the Butter.")]
     [InlineData("Den Rest Gouda und die Butter zugeben.")]
     [InlineData("Eine Prise Gouda und Butter zugeben.")]
     [InlineData("Die Rinde des Goudas und die Butter zugeben.")]
@@ -213,9 +233,19 @@ public class StepLeaveOutTests
     [InlineData("Die Hälfte der Butter und den Gouda zugeben.", "Die Hälfte der Butter zugeben.")] // the share of a kept food
     [InlineData("Butter und Gouda 10 Minuten rühren.", "Butter 10 Minuten rühren.")]
     [InlineData("In der Pfanne den Gouda und die Butter schmelzen.", "In der Pfanne die Butter schmelzen.")]
+    [InlineData("In einer großen Pfanne Gouda und die Butter schmelzen.", "In einer großen Pfanne die Butter schmelzen.")]
+    [InlineData("Zum Schluss Gouda und Butter zugeben.", "Zum Schluss Butter zugeben.")]
+    [InlineData("Mit dem Mixer Gouda und Butter verrühren.", "Mit dem Mixer Butter verrühren.")]
+    [InlineData("Dem Teig Gouda und Butter zugeben.", "Dem Teig Butter zugeben.")]
+    [InlineData("Wenn der Gouda und die Butter schmelzen, rühren.", "Wenn die Butter schmelzen, rühren.")]
+    [InlineData("3 Eier und Gouda verrühren.", "3 Eier verrühren.")]
+    [InlineData("Nach 5 Minuten den Gouda und die Butter zugeben.", "Nach 5 Minuten die Butter zugeben.")]
+    [InlineData("Nach 10 bis 15 Min Gouda und die Butter zugeben.", "Nach 10 bis 15 Min die Butter zugeben.")]
+    [InlineData("Bei 180 Grad Gouda und Butter backen.", "Bei 180 Grad Butter backen.")]
+    [InlineData("Bei 180°C Gouda und Butter backen.", "Bei 180°C Butter backen.")]
     public void MarkStep_NeverLeavesAnAmountToTheNextFood(string step, string? expected = null)
     {
-        var parts = AdaptedRecipe.MarkStep(step, null, ["Junger Gouda"], ["Junger Gouda", "Butter", "Basilikum"]);
+        var parts = AdaptedRecipe.MarkStep(step, null, ["Junger Gouda"], ["Junger Gouda", "Butter", "Basilikum", "Eier"]);
 
         Assert.Equal(expected ?? step, string.Concat(parts.Select(p => p.Text)));
         Assert.Equal(expected is null ? 1 : 0, parts.Count(p => p.LeftOut));
@@ -224,7 +254,7 @@ public class StepLeaveOutTests
     [Theory]
     [InlineData("Speckwürfel", "Den Speck in der Pfanne knusprig anbraten.", "Den Speck in der Pfanne knusprig anbraten.", "Speck")]
     [InlineData("Schinkenwürfel", "Butter und Schinken zugeben.", "Butter zugeben.")]
-    [InlineData("Geräucherte Schinkenwürfel", "Butter und Schinken zugeben.", "Butter zugeben.")]
+    [InlineData("Rote Kürbiswürfel", "Butter und Kürbis zugeben.", "Butter zugeben.")]
     [InlineData("Kürbiswürfel", "Den Kürbis und die Butter zugeben.", "Die Butter zugeben.")]
     [InlineData("Pilzscheiben", "Butter und Pilze zugeben.", "Butter zugeben.")]
     [InlineData("Brötchenwürfel", "Butter und Brötchen zugeben.", "Butter zugeben.")]
@@ -268,6 +298,10 @@ public class StepLeaveOutTests
     [InlineData("Geröstetes Sesamöl", "Sesamöl", "Kümmel und Sesamöl mischen.")]
     [InlineData("Mildes Olivenöl", "Olivenöl", "Mit Olivenöl beträufeln und den Kümmel zugeben.")]
     [InlineData("Braune Pilze", "Champignons", "Kümmel und Pilze zugeben.")]
+    [InlineData("Getrocknete Pilzscheiben", "Champignons", "Kümmel und Pilze anbraten.")]
+    [InlineData("Braune Pilzscheiben", "Champignons", "Kümmel und Pilze anbraten.")]
+    [InlineData("Kleine Kürbiswürfel", "Hokkaido", "Kümmel und Kürbis zugeben.")]
+    [InlineData("Geräucherte Speckwürfel", "Pancetta", "Kümmel und Speck zugeben.")]
     [InlineData("Weiße Pilze", "Champignons", "Kümmel und Pilze zugeben.")]
     [InlineData("Braune Nüsse", "Mandeln", "Kümmel und Nüsse zugeben.")]
     [InlineData("Kleiner Kürbis", "Hokkaido", "Den Kürbis und den Kümmel zugeben.")]
