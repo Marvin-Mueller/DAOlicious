@@ -1,0 +1,9 @@
+@* Asked once, after the first ticks of a trip: shall the list open by itself in the shop from now
+   on (docs/features/in-store.md). Below the open lines, so nothing somebody is about to tick moves.
+   js/in-store.js shows it, only on a device that has not answered yet. *@
+<div class="in-store-ask" data-in-store-ask role="group" aria-label="@T["InStore.Ask"]" hidden>
+    <Icon Name="locate" />
+    <span class="in-store-ask__text">@T["InStore.Ask"]</span>
+    <button type="button" class="btn btn--secondary btn--sm" data-in-store-yes>@T["InStore.Ask.Yes"]</button>
+    <button type="button" class="icon-btn icon-btn--plain" data-in-store-no aria-label="@T["InStore.Ask.No"]" title="@T["InStore.Ask.No"]"><Icon Name="x" /></button>
+</div>

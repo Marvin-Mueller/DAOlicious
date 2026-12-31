@@ -81,6 +81,25 @@ else
   done | jq -s 'add // []') || { echo "ledger unreadable: fire=no"; exit 1; }
 fi
 
+# Unlocked PRs that a new review run could review. One with a verdict for its current head is only
+# waiting for its merge or for master, so a run fired for it would find nothing to review.
+waiting_prs() {
+  local open n sha judged total=0
+  open=$(gh api "repos/$repo/pulls?state=open&per_page=100" --jq '
+    .[] | select(.draft | not) | select(.auto_merge == null)
+        | select([.labels[].name] | index("auto:review-requested") and (index("auto:in-progress") | not)
+                 and (index("auto:needs-human") | not))
+        | "\(.number) \(.head.sha)"') || return 1
+  while read -r n sha; do
+    [ -n "$n" ] || continue
+    judged=$(gh api "repos/$repo/issues/$n/comments?since=$since&per_page=100" --jq "
+      any(.[]; .user.login == \"${repo%%/*}\" and (.body | startswith(\"<!-- auto-review verdict=\"))
+               and (.body | split(\"\n\")[0] | contains(\"sha=$sha \")))") || judged=false
+    [ "$judged" = "true" ] || total=$((total + 1))
+  done <<<"$open"
+  echo "$total"
+}
+
 count() { # $1 = window in seconds
   jq --argjson now "$now" --argjson win "$1" '
     [ .[] | select(.body | startswith("<!-- auto-fire kind="))
@@ -209,10 +228,7 @@ if [ "$kind" = "review" ] && [ "$review_runs" -gt 0 ]; then
   else
     # A working run only looks for new PRs once its slowest reviewer is back, often after more
     # than an hour, so it does not count as somebody who will take this one.
-    waiting=${RUN_BUDGET_WAITING:-$(gh api "repos/$repo/pulls?state=open&per_page=100" --jq '
-      [ .[] | select(.draft | not) | select(.auto_merge == null) | [.labels[].name]
-        | select(index("auto:review-requested") and (index("auto:in-progress") | not)
-                 and (index("auto:needs-human") | not)) ] | length')} || waiting=0
+    waiting=${RUN_BUDGET_WAITING:-$(waiting_prs)} || waiting=0
     [ "$waiting" -gt $((review_starting * 3)) ] || fire=no
   fi
 fi
