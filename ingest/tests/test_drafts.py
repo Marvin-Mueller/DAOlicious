@@ -13,17 +13,16 @@ import pytest
 from PIL import Image
 
 from daolicious_ingest.extract_draft import (
-    MAX_IMAGE_EDGE,
     DraftError,
     extract,
     file_blocks,
     main,
-    shrink_image,
     to_draft,
 )
 from daolicious_ingest.import_draft import draft_recipe_id, import_draft, stored_drafts
 from daolicious_ingest.import_recipes import refresh_all
 from daolicious_ingest.llm_fixture import streamed
+from daolicious_ingest.shrink_photo import MAX_IMAGE_EDGE, shrink_image
 from daolicious_ingest.social_caption import SocialPost, fetch_social_post, html_to_text
 
 NOW = "2026-12-07T10:00:00+00:00"

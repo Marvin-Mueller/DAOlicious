@@ -61,6 +61,7 @@ public static partial class RecipeImportHelper
                 "no_version" => new TextRef("Comeback.Error"),
                 "llm_off" => new TextRef("Draft.Error.Off"),
                 "llm_failed" => new TextRef("Draft.Error.Failed"),
+                "too_long" => new TextRef("Host.Check.TooLong", DAOlicious.Web.EatingOut.HostCheck.MaxLines),
                 "too_large" => new TextRef("Draft.Error.TooLarge"),
                 "unsupported_file" => new TextRef("Draft.Error.FileType"),
                 "invalid_draft" => new TextRef("Draft.Error.Invalid"),

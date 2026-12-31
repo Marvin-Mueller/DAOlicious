@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using DAOlicious.Data;
 using DAOlicious.Domain;
 using DAOlicious.Web.Localization;
@@ -48,7 +49,7 @@ public static class HostCheck
     public const int MaxText = 4000;
 
     /// <summary>Most lines that are accepted; the ingest refuses more (<c>host_list.MAX_LINES</c>).</summary>
-    private const int MaxLines = 60;
+    public const int MaxLines = 60;
 
     /// <summary>Longest text that can be the name of a food or a dish.</summary>
     public const int MaxName = 60;
@@ -127,7 +128,10 @@ public static class HostCheck
     {
         ArgumentNullException.ThrowIfNull(list);
         ArgumentNullException.ThrowIfNull(table);
-        var answer = Judge(null, list.Lines, table) with { Title = list.Lines.Title.Length > 0 ? list.Lines.Title : null };
+        var title = list.Lines.Title.Length > 0 ? list.Lines.Title : null;
+        // The name on top of a pasted list is a heading and judged below; the one of a page or photo is not.
+        var isHeading = list.Headings.Any(h => string.Equals(h.Ingredients[0].RawText, title, StringComparison.OrdinalIgnoreCase));
+        var answer = Judge(isHeading ? null : title, list.Lines, table) with { Title = title };
         foreach (var heading in list.Headings)
         {
             // "Erdnüsse" on top is a problem like in any line, "Für die Sauce" is only a name. A dish no
@@ -146,8 +150,76 @@ public static class HostCheck
             };
         }
 
+        foreach (var line in list.Uncertain)
+        {
+            answer = WithUnsure(answer, line, list);
+        }
+
         return answer.Changes.Select(c => c.From).Concat(answer.Open).Concat(answer.Fresh).Contains(answer.Title, StringComparer.OrdinalIgnoreCase) ? answer with { Title = null } : answer;
     }
+
+    /// <summary>
+    /// Adds that <paramref name="line"/> was hard to read: beside its change, or as not checked unless the
+    /// answer names every ingredient it may stand for.
+    /// </summary>
+    private static HostAnswer WithUnsure(HostAnswer answer, string line, RatedList list)
+    {
+        var shown = answer.Changes.Select(c => c.From).Concat(answer.Open).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        List<HashSet<string>> named = [.. LinesFor(line, list).Select(l => ShownNamesOf(l.Part, l.Line).ToHashSet(StringComparer.OrdinalIgnoreCase))];
+        if (named.Count == 0)
+        {
+            named = [new([line], StringComparer.OrdinalIgnoreCase)];
+        }
+
+        return answer with
+        {
+            Verdict = answer.Verdict == Verdict.Green ? Verdict.Yellow : answer.Verdict,
+            Changes = [.. answer.Changes.Select(c => named.Exists(names => names.Contains(c.From)) ? c with { IsUnsure = true } : c)],
+            Open = named.TrueForAll(shown.Overlaps) ? answer.Open : [.. answer.Open, line],
+        };
+    }
+
+    /// <summary>
+    /// The ingredients a hard-to-read line stands for: the ones worded like it, and only without any
+    /// those that hold it as whole words. "Milch" must not pass for "Buttermilch".
+    /// </summary>
+    private static List<(RecipeDetail Part, RecipeIngredientDto Line)> LinesFor(string line, RatedList list)
+    {
+        var words = WordsOf(line);
+        if (words.Length == 0)
+        {
+            return [];
+        }
+
+        var all = list.Headings.Prepend(list.Lines).SelectMany(part => part.Ingredients.Select(i => (Part: part, Line: i))).ToList();
+        var same = all.FindAll(l => WordsOf(l.Line.RawText).Equals(words, StringComparison.OrdinalIgnoreCase));
+        return same.Count > 0
+            ? same
+            : all.FindAll(l => Regex.IsMatch(l.Line.RawText, $@"(?<!\w){Regex.Escape(words)}(?!\w)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant));
+    }
+
+    /// <summary>The text without marks around it: a reader adds "(?)" to what it is not sure of.</summary>
+    private static string WordsOf(string text)
+    {
+        var start = 0;
+        var end = text.Length;
+        while (start < end && !char.IsLetterOrDigit(text[start]))
+        {
+            start++;
+        }
+
+        while (end > start && !char.IsLetterOrDigit(text[end - 1]))
+        {
+            end--;
+        }
+
+        return text[start..end];
+    }
+
+    /// <summary>What an answer may call the line.</summary>
+    private static IEnumerable<string> ShownNamesOf(RecipeDetail part, RecipeIngredientDto line) =>
+        part.Flags.Where(f => string.Equals(f.CanonicalName, line.CanonicalName, StringComparison.OrdinalIgnoreCase))
+            .Select(f => f.DisplayName).Append(ShoppingList.NameOf(line));
 
     /// <summary>
     /// Whether a heading says what its lines are for ("Für die Nudeln"). Nothing to leave out then: the

@@ -35,6 +35,24 @@ tabs, ADR 0025).
    - The "Erledigt" block of the list gets **"Einräumen"**: ticked lines move to "Zu Hause"
      with their summed amount and today's date, and leave the list. "Nur entfernen" keeps
      today's behaviour. Lines that came as a substitute go in under the substitute's name.
+   - **By itself after the trip.** Nobody has to tap for that: once nothing is left to buy and
+     15 minutes passed since the last tick (90 minutes while lines are still open), the ticked
+     lines go home (`TripDone`, pure; `TripWatch` looks every minute and at the start). Only for
+     households that already have something in the pantry. The shopping page shows the foods, a small
+     house with the number and the undo for three hours, the history keeps it for 30 days as one entry
+     per day. Once undone, the same lines are not moved again by themselves. The two times are a
+     choice, not measured. Bought abroad, they keep counting for the customs row while the trip runs
+     ([shopping-abroad.md](../plans/shopping-abroad.md)), because the border may still lie ahead. Lines ticked before the update carry no time and wait for the button.
+     Looking whether the trip is over only reads the stored list (`ShoppingListStore.Stored`): what is
+     running low joins when somebody opens the list ([restock.md](restock.md) point 7).
+     The undo is only there while it can do something; afterwards the lines are back under "Erledigt",
+     which opens. Prices can be typed on the shopping page for as long as it shows what went home; later
+     a receipt still finds the lines.
+   - **A receipt read later** still finds the lines that went home in the last three days, and
+     ticks lines nobody ticked but it names with a price (not from an older receipt or
+     one without a usable date). Lines still open are asked about as before when none is ticked. A line
+     put on the list after the purchase, for the next time, is ticked too when a receipt of the last
+     three days names it and it did not go home before; the undo takes that back.
    - The add field on "Zu Hause" (same `.shop-add` pattern) for things bought elsewhere.
    - A scanned product (13e) that matches no open line can go straight in (20c).
    - A walk along fridge and cupboards with the scan camera: checked once, adds only what is not
@@ -81,8 +99,6 @@ tabs, ADR 0025).
   shopping; a fifth place to look would split one flow.
 - **Pantry rows inside `shopping-list.json`**: the list's lines are per recipe and its
   offline contract is in use; mixing per-item rows in would change both.
-- **Guessing stock from purchases without asking** (no "Einräumen"): ticking off in the shop
-  does not mean everything went home; one tap keeps the person in charge.
 - **Exact amounts everywhere**: units differ between recipe and pack ("1 Dose", "200 g",
   "etwas"); asking where unsure is calmer than wrong numbers.
 - **Best-before dates per item**: much typing for little benefit; the opened date plus

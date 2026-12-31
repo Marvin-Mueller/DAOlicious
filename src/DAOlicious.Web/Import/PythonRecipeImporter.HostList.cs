@@ -13,7 +13,7 @@ public sealed partial class PythonRecipeImporter
             pythonPath,
             workingDir,
             ["-m", "daolicious_ingest.host_list", "--dir", draftFolder],
-            timeoutSeconds: _options.TimeoutSeconds,
+            timeoutSeconds: Math.Max(_options.TimeoutSeconds, _options.ExtractTimeoutSeconds),
             successFallback: new TextRef("Menu.Rated"),
             progress: null,
             ct).ConfigureAwait(false);
