@@ -1,5 +1,6 @@
 using System.Text.RegularExpressions;
 using DAOlicious.Web.Recipes;
+using DAOlicious.Web.Shopping.Abroad;
 
 namespace DAOlicious.Web.Shopping;
 
@@ -34,18 +35,11 @@ public static partial class PublicHolidays
     private static readonly HashSet<(int Month, int Day)> GermanEverywhere = [(1, 1), (5, 1), (10, 3), (12, 25), (12, 26)];
     private static readonly HashSet<(int Month, int Day)> GermanSomewhere = [(1, 6), (3, 8), (8, 8), (8, 15), (9, 20), (10, 31), (11, 1)];
 
-    private enum Country
-    {
-        Unknown = 0,
-        Switzerland = 1,
-        Germany = 2,
-    }
-
     /// <summary>What <paramref name="date"/> means for the market's opening hours.</summary>
     public static HolidayEffect EffectOn(Market market, DateTime date)
     {
         ArgumentNullException.ThrowIfNull(market);
-        var (everywhere, somewhere) = On(CountryOf(market), date);
+        var (everywhere, somewhere) = On(MarketCountry.Of(market), date);
         if (!everywhere && !somewhere)
         {
             return (date.Month, date.Day) is (12, 24 or 31) ? HolidayEffect.ShortDay : HolidayEffect.None;
@@ -60,7 +54,7 @@ public static partial class PublicHolidays
         return closedThen && (everywhere || closedAnyway) ? HolidayEffect.Shut : HolidayEffect.Doubtful;
     }
 
-    private static (bool Everywhere, bool Somewhere) On(Country country, DateTime date)
+    private static (bool Everywhere, bool Somewhere) On(string? country, DateTime date)
     {
         var day = (date.Month, date.Day);
         var fromEaster = (date.Date - Easter(date.Year)).Days;
@@ -77,34 +71,11 @@ public static partial class PublicHolidays
         var german = (GermanEverywhere.Contains(day) || ascension || easterDays, GermanSomewhere.Contains(day) || corpusChristi || repentance);
         return country switch
         {
-            Country.Switzerland => swiss,
-            Country.Germany => german,
-            Country.Unknown or _ => (swiss.Item1 && german.Item1, swiss.Item1 || swiss.Item2 || german.Item1 || german.Item2),
+            MarketCountry.Switzerland => swiss,
+            MarketCountry.Germany => german,
+            _ => (swiss.Item1 && german.Item1, swiss.Item1 || swiss.Item2 || german.Item1 || german.Item2),
         };
     }
-
-    /// <summary>
-    /// By the postcode ("Beispielweg 1, 8000 Zürich"): four digits in Switzerland, five in Germany.
-    /// Austria has four too, further east; France and Italy have five.
-    /// </summary>
-    private static Country CountryOf(Market market) => Postcode().Match(market.Address) switch
-    {
-        { Success: false } => Country.Unknown,
-        { Groups: [_, { Length: 5 } code, ..] } => InGermany(code.Value, market) ? Country.Germany : Country.Unknown,
-        _ when market.Lon < 9.53 => Country.Switzerland,
-        _ => Country.Unknown,
-    };
-
-    /// <summary>
-    /// Along the French border places and postcodes of both countries lie side by side; there the
-    /// first two digits tell them apart, except 67 and 68, which are Alsace in the south and the
-    /// Palatinate further north.
-    /// </summary>
-    private static bool InGermany(string code, Market market) =>
-        market is { Lat: >= 47.27, Lon: >= 5.87 and <= 15.05 }
-        && (market.Lat >= 49.5 || market.Lon >= 8.25
-            || code[..2] is "66" or "69" or "76" or "77" or "78" or "79"
-            || (code[..2] is "67" or "68" && market.Lat >= 49.1));
 
     /// <summary>Easter Sunday by Gauss' rule in the form of Meeus, for the Gregorian calendar.</summary>
     private static DateTime Easter(int year)
@@ -123,7 +94,4 @@ public static partial class PublicHolidays
 
     [GeneratedRegex(@"\bPH\b[^;]*", RegexOptions.CultureInvariant, RegexLimits.MatchMs)]
     private static partial Regex HolidayRule();
-
-    [GeneratedRegex(@"(?:^|, )(\d{4,5}) \p{L}", RegexOptions.CultureInvariant, RegexLimits.MatchMs)]
-    private static partial Regex Postcode();
 }
