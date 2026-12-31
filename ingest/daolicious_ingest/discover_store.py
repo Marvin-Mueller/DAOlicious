@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import sqlite3
+from collections.abc import Sequence
 from typing import Any
 
 
@@ -50,3 +51,9 @@ def store(conn: sqlite3.Connection, portal: str, rated: dict[str, Any], day: str
 def drop_until(conn: sqlite3.Connection, day: str) -> None:
     """Forget the finds of *day* and before."""
     conn.execute("DELETE FROM discoveries WHERE found_on <= ?", (day,))
+
+
+def keep_portals(conn: sqlite3.Connection, names: Sequence[str]) -> None:
+    """Forget the finds of every portal that is not among *names*."""
+    marks = ", ".join("?" for _ in names)
+    conn.execute(f"DELETE FROM discoveries WHERE portal NOT IN ({marks})", tuple(names))

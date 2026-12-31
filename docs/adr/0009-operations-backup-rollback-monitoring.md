@@ -36,9 +36,17 @@ be noticed and be fixable, without the maintainer and without new accounts or co
   the heap setting of ADR 0003, 225 MB with the heap .NET takes on the server without it, which
   is what left production 21 MB. The demo is lighter than real use, so the limit finds a change
   that needs more; it does not tell the exact amount left in production.
+- **A low names what held the memory** (added 2026-12-25): the lowest moment of each hour under the
+  warning mark is stored with the largest processes, the kind of the running import job, and the
+  memory the host had taken back (`memory.lows` in `/ops/status`). Fly can do that through the
+  balloon driver when a host is short itself; inside the machine it looks like memory in use that
+  no process holds. Before, a low gave only a number and a time, so its cause was guesswork.
 - **The watch runs in the public repo** (added 2026-12-23): `watch.yml` reads the lowest memory
   of 24 hours, restarts and the last call of the check from `/ops/status` every hour. The
   private repo's jobs had not started for a day, and nothing said so.
+- **The watch is the hourly check** (changed 2026-12-31): outage, health, error accumulation,
+  the volume, slow pages and the feedback moved from the data repo's workflow into `watch.yml`,
+  one issue per kind. Nothing scheduled runs on the private repo's limited minutes any more.
 - **The backup runs in the public repo and is stored in the private one** (changed 2026-12-23):
   `backup.yml` puts it into a release of the data repo, so it no longer depends on GitHub
   starting that repo's jobs, which had stopped. The log is public and says only that the backup
@@ -73,3 +81,7 @@ be noticed and be fixable, without the maintainer and without new accounts or co
 - Hourly check: uses Actions minutes (quota tight) and wakes the
   machine too often. Taken back since: the check became hourly on 2026-12-20, and the watch adds
   one short wake-up an hour next to the two of the reminders, in a repo where minutes are free.
+- The hourly check as a workflow of the private data repo, so that its log may show error texts:
+  that was the first design. The account's included minutes for private repos ran out and the
+  check failed unnoticed for nine days (2026-12-22 to 31). The watch does the check now; its
+  public log names only kinds, the texts go into the private issues.

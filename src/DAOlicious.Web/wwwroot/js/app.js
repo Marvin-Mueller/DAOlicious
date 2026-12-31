@@ -13,6 +13,7 @@
 //  - a form marked data-upload is sent as soon as files are chosen (photo import);
 //    photos in an input[data-resize] are shrunk in the browser first (to that many pixels);
 //    data-busy-timeout gives slow uploads more time before "failed" shows;
+//  - a form marked data-after-options waits for a data-autosubmit form that is still being sent;
 //  - share boxes ([data-share-from]) offer the system share sheet and copying where the
 //    browser has them; a sheet marked data-open opens after the page loads;
 //  - a page marked data-live follows a version stream (Server-Sent Events) and re-renders in
@@ -43,6 +44,8 @@
     // The next patch only refreshes the page, nothing the person did: it must not open the
     // sheet again that the address once opened, scroll to a marked place or replay a toast.
     let quiet = false;
+    // An order that waits until the options are saved: { form, submitter, path, until }
+    let heldBack = null;
     // Such a refresh starts only while the person is not busy, but they may open a sheet or type
     // before it lands: what they did meanwhile stays.
     let catchingUp = false;
@@ -50,6 +53,7 @@
     // Another page may use the same sheets and fields: nothing of this one goes along.
     const leavePage = () => {
         catchingUp = false;
+        heldBack = null;
         typedMeanwhile.clear();
     };
     window.addEventListener('popstate', leavePage);
@@ -148,6 +152,7 @@
         if (!document.querySelector(busy)) return;
         clearBusy();
         origin = null;
+        heldBack = null; // a later save must not send an order that seemed to have failed
         showError(text('failed'), text('failedHint'), lastButton);
         window.dispatchEvent(new Event('dao:failed')); // js/pages/scanner.js starts its camera again
     };
@@ -327,6 +332,22 @@
         waitingForms.delete(form);
         if (form.isConnected) form.requestSubmit(e.submitter);
     }, true);
+
+    // Tapping "order" right out of a typed option: that option is still being saved, and a second
+    // post would make the browser drop the first. It goes out with the page that brings the saved
+    // options, unless that takes too long or the person has left.
+    window.addEventListener('submit', e => {
+        if (!e.target.matches?.('form[data-after-options]') || !optionsOnTheWay()) return;
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        heldBack = { form: e.target, submitter: e.submitter, path: location.pathname, until: Date.now() + busyTimeoutMs };
+        e.submitter?.setAttribute('aria-busy', 'true');
+    }, true);
+    const sendHeldBack = () => {
+        const held = heldBack;
+        heldBack = null;
+        if (held?.form.isConnected && held.path === location.pathname && Date.now() < held.until) held.form.requestSubmit(held.submitter);
+    };
 
     // One after the other: ten camera photos decoded at once can use up a phone's memory.
     const shrinkAll = async (chosen, side) => {
@@ -818,6 +839,7 @@
             source = null;
             armLive();
         }
+        sendHeldBack();
     });
 
     // Back/forward cache: never show a page frozen in its busy state.

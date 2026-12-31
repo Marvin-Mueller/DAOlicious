@@ -53,7 +53,11 @@ body:has(.allergy-card--full) .scan-btn { display: none; }
 .scan-any__entry { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
 .scan-any__entry > * { margin: 0; }
 .scan-any__entry > .hint:empty { display: none; }
-.scan-view.scan-view--any { aspect-ratio: 3 / 4; max-height: 56dvh; width: 100%; }
+.scan-view.scan-view--any { aspect-ratio: auto; width: 100%; }
+/* The size, limited on a low screen; a message in larger text may still be higher (css/scanner.css). */
+.scan-view--any::before { content: ""; width: 100%; max-height: 56dvh; aspect-ratio: 3 / 4; }
+.scan-view--any::before,
+.scan-view--any > .scan-gate { grid-area: 1 / 1; }
 .scan-view--any .scan-view__hint {
     inset: var(--space-3) auto auto var(--space-3);
     max-width: calc(100% - var(--tap-min) - 3 * var(--space-3));

@@ -166,8 +166,8 @@ public sealed class DiscoverNightlyTests : IDisposable
     public void TheProcess_GetsTheDayAsIsoDate()
     {
         Assert.Equal(
-            ["-m", "daolicious_ingest.discover", "--db", "x.db", "--day", "2026-12-04"],
-            PythonRecipeImporter.BuildDiscoverArgumentList("x.db", new DateOnly(2026, 12, 4)));
+            ["-m", "daolicious_ingest.discover", "--db", "x.db", "--day", "2026-12-04", "--also", "Migusto"],
+            PythonRecipeImporter.BuildDiscoverArgumentList("x.db", new DateOnly(2026, 12, 4), ["Migusto"]));
     }
 
     [Fact]

@@ -66,7 +66,7 @@ public sealed class CookbookOrderTests : IDisposable
         _dir.Dispose();
     }
 
-    private void LayOut(string folder, int pages)
+    private void LayOut(string folder, int pages, int skipped = 0)
     {
         lock (_sheets)
         {
@@ -74,7 +74,7 @@ public sealed class CookbookOrderTests : IDisposable
         }
 
         File.WriteAllText(Path.Combine(folder, "book.pdf"), "%PDF-1.7");
-        File.WriteAllText(Path.Combine(folder, "pages.json"), $$"""{"v":1,"pages":{{pages}}}""");
+        File.WriteAllText(Path.Combine(folder, "pages.json"), $$"""{"v":1,"pages":{{pages}},"skipped":{{skipped}}}""");
     }
 
     private async Task MakeAsync()
@@ -124,6 +124,23 @@ public sealed class CookbookOrderTests : IDisposable
         Assert.All(sheets.RootElement.GetProperty("files").EnumerateObject(), f => Assert.True(File.Exists(f.Value.GetString())));
     }
 
+    [Theory]
+    [InlineData(0, null)]
+    [InlineData(1, "Ein Foto fehlt im Buch")]
+    [InlineData(3, "3 Fotos fehlen im Buch")]
+    public async Task PhotosThatCouldNotBePrinted_AreNamedBeforeTheDownload(int skipped, string? said)
+    {
+        _importer.OnExtract = folder => LayOut(folder, 32, skipped);
+        await MakeAsync();
+        var page = await FinishedAsync();
+
+        Assert.Equal(said is not null, page.Contains("sich nicht drucken", StringComparison.Ordinal));
+        if (said is not null)
+        {
+            Assert.InRange(page.IndexOf(said, StringComparison.Ordinal), 0, page.IndexOf("PDF laden", StringComparison.Ordinal));
+        }
+    }
+
     [Fact]
     public async Task Gift_PrintsNothingAboutTheHousehold_AndNeedsNoWarning()
     {
@@ -146,6 +163,34 @@ public sealed class CookbookOrderTests : IDisposable
         await GiftAsync();
 
         Assert.Contains(Private, await PageAsync(), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task ARenamedBook_KeepsTheNamePrintedInThePdf()
+    {
+        await MakeAsync();
+        _ = await FinishedAsync();
+        using var renamed = await _client.PostFormAsync("/cookbook", CookbookEndpoints.SavePath, [KeyValuePair.Create("title", "Winterküche")]);
+        Assert.Equal(HttpStatusCode.Redirect, renamed.StatusCode);
+
+        Assert.Contains("cookbook-bound__title\">Unser Kochbuch<", await PageAsync(), StringComparison.Ordinal);
+        using var old = await _client.GetAsync(new Uri(CookbookEndpoints.PdfPath, UriKind.Relative));
+        Assert.Equal("Unser Kochbuch.pdf", old.Content.Headers.ContentDisposition?.FileNameStar);
+
+        await MakeAsync();
+        Assert.Contains("cookbook-bound__title\">Winterküche<", await FinishedAsync(), StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("de-CH", "h3")]
+    [InlineData("de", "h4")]
+    public async Task PrinterNames_FollowTheHeadingAboveThem(string accept, string heading)
+    {
+        await MakeAsync();
+        _ = await FinishedAsync();
+        _client.DefaultRequestHeaders.AcceptLanguage.ParseAdd(accept);
+
+        Assert.Contains($"<{heading} class=\"cookbook-printers__name\">epubli</{heading}>", await PageAsync(), StringComparison.Ordinal);
     }
 
     [Fact]

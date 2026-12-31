@@ -15,8 +15,8 @@
 #   (limits.md, "Reserve exception").
 # Exit code 0: a run may be fired. Exit code 1: budget used up (or ledger unreadable),
 # do not fire. With "review" as the first argument the parallel review limit also blocks, and
-# another review run next to active ones needs 3 waiting PRs per run that already works,
-# or one waiting PR with the label auto:urgent while no fired run is still starting.
+# next to active review runs a PR has to wait that no run fired moments ago will take
+# (each takes up to 3).
 # Usage: scripts/run-budget.sh [dev|review|idea] [--ignore-own-heartbeat <run-id>]
 #          [--usage <utilization 0..1 or percent> --resets-at <epoch seconds>] [--no-record]
 # --usage/--resets-at: the seven_day utilization and resetsAt of the calling session's newest
@@ -80,6 +80,25 @@ else
     page=$((page + 1))
   done | jq -s 'add // []') || { echo "ledger unreadable: fire=no"; exit 1; }
 fi
+
+# Unlocked PRs that a new review run could review. One with a verdict for its current head is only
+# waiting for its merge or for master, so a run fired for it would find nothing to review.
+waiting_prs() {
+  local open n sha judged total=0
+  open=$(gh api "repos/$repo/pulls?state=open&per_page=100" --jq '
+    .[] | select(.draft | not) | select(.auto_merge == null)
+        | select([.labels[].name] | index("auto:review-requested") and (index("auto:in-progress") | not)
+                 and (index("auto:needs-human") | not))
+        | "\(.number) \(.head.sha)"') || return 1
+  while read -r n sha; do
+    [ -n "$n" ] || continue
+    judged=$(gh api "repos/$repo/issues/$n/comments?since=$since&per_page=100" --jq "
+      any(.[]; .user.login == \"${repo%%/*}\" and (.body | startswith(\"<!-- auto-review verdict=\"))
+               and (.body | split(\"\n\")[0] | contains(\"sha=$sha \")))") || judged=false
+    [ "$judged" = "true" ] || total=$((total + 1))
+  done <<<"$open"
+  echo "$total"
+}
 
 count() { # $1 = window in seconds
   jq --argjson now "$now" --argjson win "$1" '
@@ -207,15 +226,10 @@ if [ "$kind" = "review" ] && [ "$review_runs" -gt 0 ]; then
   if [ "$review_runs" -ge "$max_review" ]; then
     fire=no
   else
-    # An urgent PR does not wait for a longer queue, only for a free review slot. A run that
-    # was fired moments ago takes it, so it opens one more slot, not all of them.
-    urgent=$([ "$review_starting" -eq 0 ] && echo 100 || echo 1)
-    waiting=${RUN_BUDGET_WAITING:-$(gh api "repos/$repo/pulls?state=open&per_page=100" --jq '
-      [ .[] | select(.draft | not) | select(.auto_merge == null) | [.labels[].name]
-        | select(index("auto:review-requested") and (index("auto:in-progress") | not)
-                 and (index("auto:needs-human") | not))
-        | if index("auto:urgent") then '"$urgent"' else 1 end ] | add // 0')} || waiting=0
-    [ "$waiting" -ge $((review_runs * 3)) ] || fire=no
+    # A working run only looks for new PRs once its slowest reviewer is back, often after more
+    # than an hour, so it does not count as somebody who will take this one.
+    waiting=${RUN_BUDGET_WAITING:-$(waiting_prs)} || waiting=0
+    [ "$waiting" -gt $((review_starting * 3)) ] || fire=no
   fi
 fi
 if [ "$kind" = "idea" ] && [ "$finish_only" = "yes" ]; then fire=no; fi

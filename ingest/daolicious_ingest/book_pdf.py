@@ -16,7 +16,8 @@ Contract v1::
                  "notes": "Notizen", "sheets": ["<section ...", ...],
                  "files": {"/recipes/photo/x.jpg": "/data/recipe-photos/x.jpg"}}
     book.pdf    the book
-    pages.json  {"v": 1, "pages": 24}, written last
+    pages.json  {"v": 1, "pages": 24, "skipped": 0}, written last; "skipped" counts the photos
+                that could not be printed and left their place empty
 
 The first sheet is the title page. ``files`` also names the three fonts (``fonts/...``).
 """
@@ -30,17 +31,21 @@ import logging
 import re
 import shutil
 import sys
+import tempfile
 from collections.abc import Mapping, Sequence
 from pathlib import Path
 from typing import Any
 
-from PIL import Image, ImageOps
+from PIL import Image, ImageFile, ImageOps
 from weasyprint import CSS, HTML
 from weasyprint.document import Document
 from weasyprint.text.fonts import FontConfiguration
 from weasyprint.urls import URLFetcher, URLFetcherResponse
 
 CONTRACT_VERSION = 1
+
+# WeasyPrint turns this on for the whole process, and a photo cut off halfway would print grey.
+ImageFile.LOAD_TRUNCATED_IMAGES = False
 
 # A hardcover takes at least 16 pages. Some printers bind in fours and would add blank pages.
 MIN_PAGES = 16
@@ -60,6 +65,13 @@ MAX_PIXELS = 2560
 SMALL_PIXELS = 700
 # Below this a photo over the whole width would look soft (165 dpi); it is printed smaller.
 MIN_WIDE_PIXELS = 1400
+
+# What decoding a photo may take. The machine has 512 MB in all, and the layout needs its part.
+MAX_DECODED_BYTES = 80_000_000
+# Pillow keeps four bytes a pixel. Its WebP decoder holds the picture four times while it reads it;
+# a progressive JPEG is held at full size as coefficients, however small it is wanted.
+_BYTES_PER_PIXEL = {"WEBP": 16}
+_BYTES_PER_PROGRESSIVE_PIXEL = 6
 
 NOTE_LINES = 20
 
@@ -81,6 +93,12 @@ class BookFiles(URLFetcher):  # type: ignore[misc]
         self._work = work
         self._ready: dict[str, Path | None] = {}
         self._widths: dict[str, int] = {}
+        self._skipped: set[str] = set()
+
+    @property
+    def skipped(self) -> int:
+        """Number of photos asked for so far that cannot be printed."""
+        return len(self._skipped)
 
     @staticmethod
     def _key(name: str) -> str:
@@ -104,7 +122,7 @@ class BookFiles(URLFetcher):  # type: ignore[misc]
         path = self._files.get(key.removesuffix(_SMALL))
         if path is None or not path.is_file():
             return None
-        if path.suffix.lower() in {".jpg", ".jpeg", ".png", ".webp"}:
+        if path.suffix.lower() in {".jpg", ".jpeg", ".png", ".webp", ".gif"}:
             path = self._photo(key, path)
         self._ready[key] = path
         return path
@@ -115,21 +133,38 @@ class BookFiles(URLFetcher):  # type: ignore[misc]
             with Image.open(path) as photo:
                 turned = photo.getexif().get(0x0112, 1) != 1
                 if photo.format == "JPEG" and not turned and max(photo.size) <= most:
+                    # Opening reads the header only: a file cut off behind it would pass.
+                    _draft(photo, most)
+                    photo.load()
                     self._widths[key] = photo.width
                     return path
-                photo.draft("RGB", (most, most))
+                _draft(photo, most)
+                photo.thumbnail((most, most))
                 upright = ImageOps.exif_transpose(photo)
-                upright.thumbnail((most, most))
                 target = self._work / f"{len(self._ready)}.jpg"
                 _on_paper(upright).save(
                     target, quality=88, icc_profile=photo.info.get("icc_profile")
                 )
                 self._widths[key] = upright.width
                 return target
-        except (OSError, ValueError, Image.DecompressionBombError) as exc:
+        except Exception as exc:
             # A broken or gigantic photo leaves its place empty, not the household without a book.
+            # Damaged files make Pillow raise all sorts: SyntaxError, TypeError, struct.error.
             _log.warning("Photo skipped: %s", type(exc).__name__)
+            self._skipped.add(key.removesuffix(_SMALL))
             return None
+
+
+def _draft(photo: Image.Image, most: int) -> None:
+    """Decodes a JPEG at a fraction of its size; refuses what still takes too much memory."""
+    full = photo.width * photo.height
+    shrink = min(1.0, most / max(photo.size))
+    photo.draft("RGB", (int(photo.width * shrink), int(photo.height * shrink)))
+    needed = photo.width * photo.height * _BYTES_PER_PIXEL.get(photo.format or "", 4)
+    if photo.info.get("progressive"):
+        needed += full * _BYTES_PER_PROGRESSIVE_PIXEL
+    if needed > MAX_DECODED_BYTES:
+        raise Image.DecompressionBombError(f"{needed} bytes")
 
 
 def _on_paper(photo: Image.Image) -> Image.Image:
@@ -141,12 +176,16 @@ def _on_paper(photo: Image.Image) -> Image.Image:
     return Image.alpha_composite(paper, see_through).convert("RGB")
 
 
+def _pages_missing(pages: int) -> int:
+    return max(MIN_PAGES - pages, -pages % PAGES_STEP)
+
+
 class Binder:
     """Sets sheets and joins them into one book."""
 
     def __init__(self, book: Mapping[str, Any], files: BookFiles, work: Path) -> None:
         self._book = book
-        self._images = work / "images"
+        self._work = work
         self._files = files
         self._fonts = FontConfiguration()
         self._css = CSS(
@@ -161,10 +200,20 @@ class Binder:
         title, contents, *recipes = map(self._with_small_photos, self._book["sheets"])
         fitted = [self._counted(self._boxed(s)) for s in (title, contents)]
         fitted += map(self._fitted, recipes)
-        # Counted sheet by sheet: a second go at the whole book would need twice the memory.
+        # Counted sheet by sheet: a second go at the whole book would need twice the time.
         pages = sum(count for _, count in fitted)
-        missing = max(MIN_PAGES - pages, -pages % PAGES_STEP)
-        return self._set([*(sheet for sheet, _ in fitted), *[self._notes()] * missing], whole=True)
+        missing = _pages_missing(pages)
+        document = self._bound(fitted, missing)
+        # Alone, the contents have no page numbers yet: with them a title can need another line,
+        # and the contents another page.
+        real = len(document.pages) - missing
+        if _pages_missing(real) != missing:
+            del document
+            document = self._bound(fitted, _pages_missing(real))
+        return document
+
+    def _bound(self, fitted: Sequence[tuple[str, int]], notes: int) -> Document:
+        return self._set([*(sheet for sheet, _ in fitted), *[self._notes()] * notes], whole=True)
 
     @staticmethod
     def _with_small_photos(sheet: str) -> str:
@@ -211,11 +260,12 @@ class Binder:
         )
         source = HTML(string=page, base_url=_BASE, url_fetcher=self._files)
         # With a folder to cache in, WeasyPrint keeps the pictures of the book on disk. It empties
-        # the folder once a document is gone: the ones made to count pages must not share it.
+        # the folder whenever the document is collected, so no two documents may share one.
+        cache = tempfile.mkdtemp(prefix="images-", dir=self._work) if whole else None
         return source.render(
             stylesheets=[self._css],
             font_config=self._fonts,
-            cache=str(self._images) if whole else None,
+            cache=cache,
         )
 
 
@@ -226,12 +276,14 @@ def make_book(folder: Path) -> int:
         raise ValueError("Unknown version of sheets.json")
     work = folder / "photos"
     work.mkdir(exist_ok=True)
-    document = Binder(book, BookFiles(book["files"], work), work).bind()
+    files = BookFiles(book["files"], work)
+    document = Binder(book, files, work).bind()
     document.write_pdf(folder / "book.pdf")
     shutil.rmtree(work, ignore_errors=True)
     pages = len(document.pages)
     (folder / "pages.json").write_text(
-        json.dumps({"v": CONTRACT_VERSION, "pages": pages}), encoding="utf-8"
+        json.dumps({"v": CONTRACT_VERSION, "pages": pages, "skipped": files.skipped}),
+        encoding="utf-8",
     )
     return pages
 

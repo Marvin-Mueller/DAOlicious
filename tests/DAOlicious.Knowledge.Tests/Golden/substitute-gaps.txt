@@ -1929,7 +1929,6 @@ MammalMeat aspik
 MammalMeat beef
 MammalMeat bresaola
 MammalMeat buendnerfleisch
-MammalMeat cabanossi
 MammalMeat coppa
 MammalMeat gaems
 MammalMeat gams
@@ -1943,16 +1942,13 @@ MammalMeat feldhase
 MammalMeat hasen
 MammalMeat wildhase
 MammalMeat hirsch
-MammalMeat hirschschinken
 MammalMeat kalb
 MammalMeat kalbs
 MammalMeat kaninchen
 MammalMeat kasseler
 MammalMeat kassler
 MammalMeat rippli
-MammalMeat lachsschinken
 MammalMeat lamm
-MammalMeat lammfleisch
 MammalMeat landjaeger
 MammalMeat mett
 MammalMeat mettorte
@@ -1964,24 +1960,15 @@ MammalMeat pferd
 MammalMeat reh
 MammalMeat rind
 MammalMeat rinder
-MammalMeat rinderschinken
-MammalMeat salsiccia
 MammalMeat schaf
-MammalMeat schinken
 MammalMeat schwein
-MammalMeat talg
 MammalMeat wild
 MammalMeat wildbraten
 MammalMeat wildbret
-MammalMeat wildfleisch
 MammalMeat wildfond
-MammalMeat wildplaetzli
-MammalMeat wild ragout
-MammalMeat wildragout
 MammalMeat wildschulter
 MammalMeat wildschwein
 MammalMeat zicklein
-MammalMeat ziegenfleisch
 MammalMeat bison
 MammalMeat gitzi
 MammalMeat luganig
@@ -2024,9 +2011,7 @@ Mannitol zuckerschote
 
 ## open: No substitute fixes Meat for these entries yet.
 Meat aspik
-Meat aufschnitt
 Meat beef
-Meat bierschinken
 Meat braet
 Meat braetkuegel
 Meat bratenfond
@@ -2036,21 +2021,14 @@ Meat bratensosse
 Meat bresaola
 Meat buendnerfleisch
 Meat bulette
-Meat cabanossi
-Meat cervelat
 Meat cevapcici
-Meat chorizo
 Meat coppa
 Meat doener
-Meat ente
 Meat fasan
-Meat fleischkaese
 Meat frikadelle
 Meat gaems
 Meat gaense
 Meat gams
-Meat gans
-Meat gefluegelschinken
 Meat gems
 Meat goetterspeise
 Meat griebenschmalz
@@ -2062,7 +2040,6 @@ Meat feldhase
 Meat hasen
 Meat wildhase
 Meat hirsch
-Meat hirschschinken
 Meat kalb
 Meat kalbs
 Meat kalbsbraet
@@ -2070,27 +2047,19 @@ Meat kaninchen
 Meat kasseler
 Meat kassler
 Meat rippli
-Meat lachsschinken
 Meat lamm
-Meat lammfleisch
 Meat landjaeger
-Meat leberkaese
 Meat mett
 Meat mettorte
 Meat milchlamm
-Meat mortadella
 Meat nduja
 Meat ochse
 Meat pastrami
 Meat pferd
-Meat prosciutto
-Meat putenschinken
 Meat putenspeck
 Meat reh
 Meat rind
 Meat rinder
-Meat rinderschinken
-Meat salami
 MammalMeat salsiz
 Meat demi glace
 Meat demiglace
@@ -2098,13 +2067,9 @@ Meat fleischglace
 Meat kalbsglace
 MammalMeat kalbsglace
 Meat salsiz
-Meat salsiccia
 Meat schaf
-Meat schinken
-Meat schmalz
 Meat schwein
 Meat strauss
-Meat talg
 Meat ringeltaube
 Meat ringeltaubeneintopf
 Meat taube
@@ -2119,15 +2084,10 @@ Meat wildgans
 Meat wildganseintopf
 Meat wildtaube
 Meat wildtaubeneintopf
-Meat wildfleisch
 Meat wildfond
-Meat wildplaetzli
-Meat wild ragout
-Meat wildragout
 Meat wildschulter
 Meat wildschwein
 Meat zicklein
-Meat ziegenfleisch
 Meat bison
 Meat cordon bleu
 Meat tonkatsu
@@ -2712,19 +2672,15 @@ Cashew cashewoel
 Cashew cashewaroma
 
 ## open: No substitute fixes Pork for these entries yet.
-Pork cabanossi
 Pork coppa
 Pork griebenschmalz
 Pork hackepeter
 Pork kasseler
 Pork kassler
 Pork rippli
-Pork lachsschinken
 Pork mett
 Pork mettorte
 Pork nduja
-Pork salsiccia
-Pork schinken
 Pork schwein
 Pork wildschwein
 Pork luganig

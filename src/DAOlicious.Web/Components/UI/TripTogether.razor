@@ -4,8 +4,8 @@
 @inject ShoppingListStore Store
 @inject ProfileStore People
 @inject TimeProvider Time
-@* "Gemeinsam einkaufen" in the trip card (docs/features/shopping-together.md): before a split, a
-   quiet button opens the sheet "who shops along"; while one runs, each person's part with its
+@* "Gemeinsam einkaufen" at the end of the list's top line (docs/features/shopping-together.md): before a split, a
+   quiet symbol opens the sheet "who shops along"; while one runs, each person's part with its
    open count, every department (or market, when the trip splits by market) one tap away from
    going to the next person, and "Beenden". Hidden with fewer than two people in the household
    (nobody to split with). *@
@@ -62,7 +62,8 @@
 }
 else if (_people.Count >= ShoppingListStore.MinShoppersTogether)
 {
-    <button type="button" class="shop-count__together hit" popovertarget="together-sheet">@T["Shopping.Together.Open"]</button>
+    <button type="button" class="icon-btn shop-head__tool" popovertarget="together-sheet" aria-haspopup="dialog"
+            aria-label="@T["Shopping.Together.Open"]" title="@T["Shopping.Together.Open"]"><Icon Name="users" /></button>
     <div id="together-sheet" popover class="sheet" aria-labelledby="together-title">
         <div class="sheet__head">
             <h2 id="together-title" class="sheet__title">@T["Shopping.Together.Title"]</h2>
