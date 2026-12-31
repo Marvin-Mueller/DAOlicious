@@ -116,6 +116,7 @@ Briefly, with a reason.
 - [0099 A new household settles in: areas join one by one, by one list of rules](0099-new-households-settle-in.md)
 - [0098 The camera stays open and works out what belongs together](0098-the-camera-stays-open.md)
 - [0100 The server lays out the book for a printer (WeasyPrint)](0100-the-server-lays-out-the-book.md)
+- [0102 Prices in two currencies: kept as paid, added up in the household's own](0102-prices-in-two-currencies.md)
 - [0101 All tests run once, after the approval](0101-full-tests-after-the-approval.md)
 
 ## Numbers moved out (2026-12-08)

@@ -67,21 +67,26 @@ public sealed record ShoppingCost(
             }
 
             priced++;
+            sum += price.Amount * Packs(price, needed);
             if (needed is not null && price.Pack?.Share(needed) is { } share)
             {
-                // A whole number of packs is bought; the share is what the lines use of them.
                 shared++;
-                sum += Math.Max(1, Math.Ceiling(share - 0.01m)) * price.Amount;
                 used += decimal.Round(share * price.Amount, 2, MidpointRounding.AwayFromZero);
             }
             else
             {
-                sum += price.Amount;
                 used += price.Amount;
             }
         }
 
         return new ShoppingCost(sum, priced, counted.Count - priced, items.Count - counted.Count, used, shared);
+    }
+
+    /// <summary>How many whole packs of a price are bought for what is needed; one when the sizes do not say.</summary>
+    public static decimal Packs(PaidPrice price, PackSize? needed)
+    {
+        ArgumentNullException.ThrowIfNull(price);
+        return needed is not null && price.Pack?.Share(needed) is { } share ? Math.Max(1, Math.Ceiling(share - 0.01m)) : 1;
     }
 
     /// <summary>What the entries of one item need together in base units; null when one has no amount or the units differ.</summary>
