@@ -17,7 +17,7 @@
     // MP4 first: every browser plays it; WebM is for those that cannot record MP4.
     const types = ['audio/mp4', 'audio/webm;codecs=opus', 'audio/webm'];
 
-    const parts = window.dao.voiceParts; // js/pages/voice-parts.js
+    const parts = window.dao.voiceParts; // js/voice-parts.js
     // Which recording was sent last. Kept over a reload: the answer may come with a whole new page.
     const sentKey = 'dao-voice-sent';
     const sentId = () => { try { return Number(sessionStorage.getItem(sentKey)); } catch { return 0; } };

@@ -83,7 +83,7 @@ the slug out of this list for the rest.
 - Adding and scanning: the scan (#1206, #1228), the open camera (#1198), the draft check (#1210), a person in own
   words (#1207).
 - Cooking: step pictures (#1208), another device (#1182), a told
-  recipe (#1185).
+  recipe (#1247).
 - Shopping: usual market and product (#1215), abroad (#1167), chain logos (#1211), after the trip (#1231).
 - The rest: diary in one sentence (#1163), history (#1172), settling in (#1174), one
   sentence for cookbook and menu (#1221), portion plate (#1224), learned taste stage 2

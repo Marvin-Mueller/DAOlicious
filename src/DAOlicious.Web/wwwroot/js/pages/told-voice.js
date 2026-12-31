@@ -3,7 +3,7 @@
 // copy goes when the status page says so ([data-told-taken]): the app has the recording by then, or
 // the person did not want it kept.
 (() => {
-    const parts = window.dao.voiceParts; // js/pages/voice-parts.js
+    const parts = window.dao.voiceParts; // js/voice-parts.js
     const $ = (sel, root = document) => root.querySelector(sel);
     const week = 7 * 24 * 60 * 60 * 1000;
 

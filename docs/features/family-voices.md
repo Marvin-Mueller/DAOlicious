@@ -55,7 +55,7 @@ and 1.4 GB of memory at its peak. Not measured on a phone.
 
 ## Code
 `Recipes/RecipeVoiceStore.cs`, `Recipes/RecipeVoiceEndpoints.cs`, `Components/UI/RecipeVoices.razor`,
-`Components/UI/VoiceRecorder.razor`, `css/family-voices.css`, `js/pages/voice-recorder.js`, `js/pages/voice-parts.js`.
+`Components/UI/VoiceRecorder.razor`, `css/family-voices.css`, `js/pages/voice-recorder.js`, `js/voice-parts.js`.
 Telling: `Components/Pages/TellPage.razor`, `Components/UI/ToldVoice.razor`, `Import/TellEndpoints.cs`,
 `Import/DraftStore.Told.cs`, `Import/SpeechFiles.cs`, `js/pages/tell.js`, `js/pages/told-voice.js`,
 `scripts/fetch-speech.sh`. To try the model locally: `scripts/fetch-speech.sh /tmp/speech`, then start the
