@@ -39,16 +39,20 @@ whatever the app can work out it does by itself, names it afterwards and takes i
    dish asks for whoever is picked then).
 
 9. **What is left finds its own place.** "Portionen übrig?" on the same screen is one tap; portions
-   cooked for the freezer in the week plan ("Vorkochen") are chosen already. Often it only shows after
-   the meal, so the today card asks "Etwas übrig von ...?" for the same six hours (`TodayLeftovers`).
+   cooked ahead in the week plan ("Vorkochen"), for a later day or for the freezer, are chosen already. Often it only shows after
+   the meal, so the today card asks "...: etwas übrig?" for the same six hours (`TodayLeftovers`).
    Nobody picks a place (`CookLeftovers.Store`): the rest is planned for the next day's first free lunch
-   or dinner. It goes into the freezer instead ("Zu Hause", `Freezer.PutIn`) when somebody
-   histamine-sensitive eats along, when it was cooked for the freezer, or when the next day is full.
+   or dinner. **A place it had before stays:** when later meals already eat from this cooking, the portions
+   left are theirs first (`CookedLeftovers.Waiting`), the dish counts as cooked, and only portions beyond them
+   need a new place. The rest goes into the freezer instead ("Zu Hause", `Freezer.PutIn`) when somebody
+   histamine-sensitive eats along, when it was cooked for the freezer, or when the next day is full (then the card says so).
    The today card keeps the advice to freeze it in sight, with how long the stored freezer rule gives
    it, and offers "Lieber einfrieren" and "Rückgängig". Only the next day is planned: how long a cooked
    dish keeps in the fridge has no stored rule with a source yet.
-   Who eats along is the party it was cooked for (`CookedDish.Party`), whichever phone answers. Without
-   "Zu Hause" and without a free meal the next day nothing is asked. In today's plan the line stands in
+   Who eats along is the party it was cooked for (`CookedDish.Party`), whichever phone answers. Histamine
+   always wins: portions that wait for a histamine-sensitive meal come with the advice to freeze them until
+   then, and without "Zu Hause" the advice to freeze is given all the same, only no freezer entry is
+   kept. Without "Zu Hause", a meal in the plan or a reason to freeze nothing is asked. In today's plan the line stands in
    the dish's own row and does not name it again.
 10. **The rest is a normal batch.** It is planned as cooked in today's meal ([meal-prep.md](meal-prep.md)).
    A dish cooked without a plan is written into today first. Both it and a dish that was planned are marked

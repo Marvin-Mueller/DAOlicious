@@ -41,18 +41,36 @@ public static class CookedLeftovers
             return null;
         }
 
-        var batch = Of(plan, cooked.Day, cooked.RecipeId);
-        if (batch is not null)
-        {
-            // Planned as a rest itself: what was bought and cooked is the dish it eats from.
-            batch = CookOnce.CookedIn(plan).GetValueOrDefault(batch.Id) ?? batch;
-        }
-
+        var batch = BatchOf(plan, cooked.Day, cooked.RecipeId);
         List<PlannedMeal> added = batch is null ? [cooked with { Id = newId(), Cooked = true }] : [];
         var source = batch ?? added[0];
         var eaten = new PlannedMeal(newId(), day, free[0], source.RecipeId, source.RecipeTitle, source.AudienceKey, CookedIn: source.Id);
         return new PlannedLeftovers(eaten, [.. added, eaten], batch is { Cooked: false } ? batch.Id : null);
     }
+
+    /// <summary>
+    /// The later meals the plan already feeds from what was cooked at this day and meal, in order: portions
+    /// left for them have their place.
+    /// </summary>
+    public static IReadOnlyList<PlannedMeal> Waiting(IReadOnlyList<PlannedMeal> plan, DateOnly day, MealSlot meal, string recipeId)
+    {
+        ArgumentNullException.ThrowIfNull(plan);
+        if (BatchOf(plan, day, recipeId) is not { } batch)
+        {
+            return [];
+        }
+
+        var cooked = batch with { Day = day, Meal = meal };
+        var from = CookOnce.IsBefore(batch, cooked) ? cooked : batch;
+        var cookedIn = CookOnce.CookedIn(plan);
+        return [.. plan
+            .Where(m => cookedIn.GetValueOrDefault(m.Id)?.Id == batch.Id && CookOnce.IsBefore(from, m))
+            .OrderBy(m => m.Day).ThenBy(m => m.Meal)];
+    }
+
+    /// <summary>What was bought and cooked for the dish of that day: for a dish planned as a rest itself, the one it eats from.</summary>
+    public static PlannedMeal? BatchOf(IReadOnlyList<PlannedMeal> plan, DateOnly day, string recipeId) =>
+        Of(plan, day, recipeId) is { } meal ? CookOnce.CookedIn(plan).GetValueOrDefault(meal.Id) ?? meal : null;
 
     /// <summary>The meal of the day this dish was cooked for, if it was planned; the last one when it is planned twice.</summary>
     public static PlannedMeal? Of(IEnumerable<PlannedMeal> plan, DateOnly day, string recipeId)

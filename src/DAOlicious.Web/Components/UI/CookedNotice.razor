@@ -31,7 +31,10 @@
             }
             @if (dish.Left is { } left)
             {
-                <span data-left>@CookedLeftText.Place(left, Audiences.Today(), T)</span>
+                @foreach (var place in CookedLeftText.Places(left, Audiences.Today(), T))
+                {
+                    <span data-left>@place</span>
+                }
             }
             @if (_names.Count == 0 && !dish.ChangedPantry && dish.Left is null)
             {

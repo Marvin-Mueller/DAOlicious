@@ -56,7 +56,7 @@ test('After cooking: what is left can be said later on "Today", and taken back',
   await expectNoHorizontalScroll(page);
 
   await afterPost(page, () => left.getByRole('button', { name: /rückgängig/i }).click());
-  await expect(left).toContainText('Etwas übrig von');
+  await expect(left).toContainText('etwas übrig?');
 });
 
 // Without histamine intolerance at the table the rest is planned for tomorrow, and freezing it is one tap.

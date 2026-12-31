@@ -11,21 +11,35 @@ namespace DAOlicious.Web.Recipes;
 /// <param name="Replaced">The "all good" of an earlier cooking this took the place of.</param>
 public sealed record CookedAnswer(string PersonId, bool? Tolerated, int? Stars, TriedEntry? Replaced = null);
 
+/// <summary>Portions left for a later meal that was planned to eat from this cooking all along.</summary>
+/// <param name="Portions">Portions it eats.</param>
+/// <param name="Day">Its day.</param>
+/// <param name="Meal">Its meal.</param>
+/// <param name="Histamine">Somebody who eats it is histamine-sensitive.</param>
+public sealed record WaitingPortions(int Portions, DateOnly Day, MealSlot Meal, bool Histamine);
+
 /// <summary>Where the portions left of a cooking went.</summary>
-/// <param name="Portions">Portions left.</param>
+/// <param name="Portions">Portions the app found a place for; those in <paramref name="Waiting"/> come on top.</param>
 /// <param name="Eaten">The day they are planned for; null = into the freezer.</param>
 /// <param name="Meal">The meal of that day.</param>
 /// <param name="Added">Ids of the entries this put into the week plan.</param>
 /// <param name="FrozenId">Planned meal whose freezer portions these are.</param>
 /// <param name="Histamine">Somebody who eats it is histamine-sensitive.</param>
 /// <param name="CookedId">The planned dish this marked as cooked.</param>
+/// <param name="FullDay">The day that had no free meal for them, when that is why they are frozen.</param>
+/// <param name="AdviceOnly">Only advised to freeze: the household keeps no list of its freezer.</param>
+/// <param name="Waiting">Portions that had their place in the week plan before; null = none.</param>
 public sealed record CookedLeft(
     int Portions, DateOnly? Eaten, MealSlot? Meal, IReadOnlyList<string> Added, string? FrozenId = null, bool Histamine = false,
-    string? CookedId = null)
+    string? CookedId = null, DateOnly? FullDay = null, bool AdviceOnly = false, IReadOnlyList<WaitingPortions>? Waiting = null)
 {
     /// <summary>Whether they go into the freezer.</summary>
     [System.Text.Json.Serialization.JsonIgnore]
-    public bool Frozen => Eaten is null;
+    public bool Frozen => Eaten is null && Portions > 0;
+
+    /// <summary>All portions left, as somebody said it.</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public int Total => Portions + (Waiting?.Sum(w => w.Portions) ?? 0);
 }
 
 /// <summary>

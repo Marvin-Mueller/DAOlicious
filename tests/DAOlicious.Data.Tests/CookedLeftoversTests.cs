@@ -50,6 +50,25 @@ public class CookedLeftoversTests
     }
 
     [Fact]
+    public void Waiting_LaterMealsThatEatFromTheSameCooking_InOrder()
+    {
+        PlannedMeal[] plan =
+        [
+            Meal("a", 0, MealSlot.Lunch, "gratin"),
+            Meal("sunday", 2, MealSlot.Dinner, "gratin") with { CookedIn = "a" },
+            Meal("tonight", 0, MealSlot.Dinner, "gratin") with { CookedIn = "a" },
+            Meal("own", 1, MealSlot.Dinner, "gratin"),
+        ];
+
+        Assert.Equal(["tonight", "sunday"], Ids(MealSlot.Lunch));
+        Assert.Equal(["sunday"], Ids(MealSlot.Dinner));
+        Assert.Empty(CookedLeftovers.Waiting(plan, Friday.AddDays(1), MealSlot.Dinner, "gratin"));
+        Assert.Empty(CookedLeftovers.Waiting(plan, Friday, MealSlot.Dinner, "suppe"));
+
+        IEnumerable<string> Ids(MealSlot at) => CookedLeftovers.Waiting(plan, Friday, at, "gratin").Select(m => m.Id);
+    }
+
+    [Fact]
     public void TakeBack_OpensAPlannedDishAgain_WithoutRemovingIt()
     {
         PlannedMeal[] plan = [Meal("a", 0, MealSlot.Dinner, "gratin") with { Cooked = true }, Meal("rest", 2, MealSlot.Lunch, "gratin") with { CookedIn = "a" }];

@@ -197,7 +197,7 @@
             ? DAOlicious.Web.EatingOut.RestaurantMemory.AskToday(Restaurants.All(), Audiences.Resolve(HttpContext).People, today)
             : [];
         _cooked = [.. CookedDishes.Recent(Time.GetUtcNow())
-            .Where(d => Time.GetUtcNow() - d.At < CookedStore.Lifetime && (d.Left is not null || CookLeftovers.HasPlace(Services, d.RecipeId, d.At)))];
+            .Where(d => Time.GetUtcNow() - d.At < CookedStore.Lifetime && (d.Left is not null || CookLeftovers.HasPlace(Services, d.RecipeId, d.At, CookLeftovers.Eaters(d, Audiences, HttpContext))))];
         IReadOnlyList<DAOlicious.Data.PantryItem> pantry = _areas.Shows(DAOlicious.Web.Household.FeatureArea.Shopping) ? Pantry.All() : [];
         // Opened too long by the stored rules; the rules are read only when something is open.
         _openTooLong = pantry.Any(i => i.Opened is not null)

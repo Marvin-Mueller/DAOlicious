@@ -161,6 +161,22 @@ public sealed class MealPlanStore(HouseholdFolder household)
         return planned;
     }
 
+    /// <summary>Marks a planned dish as cooked, so nothing is bought for it any more; false when it is gone or was marked before.</summary>
+    public bool MarkCooked(string id, DateOnly today)
+    {
+        var marked = false;
+        Change(today, all =>
+        {
+            var index = all.FindIndex(e => e.Id == id && !e.Cooked);
+            if (index >= 0)
+            {
+                all[index] = all[index] with { Cooked = true };
+                marked = true;
+            }
+        });
+        return marked;
+    }
+
     /// <summary>Takes <see cref="PlanLeftovers"/> and a freezer mark back (<see cref="CookedLeftovers.TakeBack"/>): the rest leaves the plan also when it was moved since.</summary>
     public void TakeBackLeftovers(IReadOnlyCollection<string> added, string? frozenId, string? cookedId, DateOnly today) => Change(today, all =>
     {

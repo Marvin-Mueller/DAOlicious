@@ -86,7 +86,7 @@ public static class CookFinish
             done || RecipeVersionText.Load(services.GetRequiredService<IRecipeQuery>(), recipe.Id, language, version) is not { } stored
                 ? []
                 : PantryCooked.Uses(PantryCooked.Lines(services, stored, audience, extras.Servings, version), household.Pantry),
-            dish?.Left is null && CookLeftovers.HasPlace(services, recipe.Id, now) ? CookLeftovers.Expected(services, recipe.Id, now) : null);
+            dish?.Left is null && CookLeftovers.HasPlace(services, recipe.Id, now, audience) ? CookLeftovers.Expected(services, recipe.Id, now) : null);
     }
 
     /// <summary>Form value that names a substitute.</summary>

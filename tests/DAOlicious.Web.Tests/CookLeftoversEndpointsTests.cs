@@ -64,7 +64,7 @@ public sealed partial class ShoppingEndpointsTests
     {
         _ = await ChooseRobinAsync();
         Assert.Equal("/recipe/gratin", await FinishAsync());
-        Assert.Contains("Etwas übrig von Kartoffelgratin?", await TextAsync("/"), StringComparison.Ordinal);
+        Assert.Contains("Kartoffelgratin: etwas übrig?", await TextAsync("/"), StringComparison.Ordinal);
         var id = CookedId();
 
         await LeftLaterAsync(id, (CookLeftovers.Field, "3"));
@@ -76,7 +76,7 @@ public sealed partial class ShoppingEndpointsTests
 
         await LeftLaterAsync(id, (CookLeftovers.Field, "0"));
         Assert.Equal(0, FrozenPortions);
-        Assert.Contains("Etwas übrig von Kartoffelgratin?", await TextAsync("/"), StringComparison.Ordinal);
+        Assert.Contains("Kartoffelgratin: etwas übrig?", await TextAsync("/"), StringComparison.Ordinal);
     }
 
     [Fact]
@@ -124,7 +124,7 @@ public sealed partial class ShoppingEndpointsTests
 
         Assert.Equal(0, FrozenPortions);
         Assert.Empty(MealPlans.GetAll());
-        Assert.DoesNotContain("Etwas übrig", await TextAsync("/"), StringComparison.Ordinal);
+        Assert.DoesNotContain("etwas übrig", await TextAsync("/"), StringComparison.Ordinal);
     }
 
     [Fact]
@@ -169,6 +169,101 @@ public sealed partial class ShoppingEndpointsTests
         }
     }
 
+    /// <summary>Tonight's gratin cooked ahead for the dinner so many days later, eaten by the same people.</summary>
+    private void CookAhead(string people, int days)
+    {
+        var day = Evening();
+        _ = MealPlans.Add(day, MealSlot.Dinner, "gratin", "Kartoffelgratin", people, day);
+        MealPlans.SaveBatch(MealPlans.GetAll()[0].Id, [day.AddDays(days)], 0, day);
+        Assert.Equal(2, MealPlans.GetAll().Count);
+    }
+
+    [Theory]
+    [InlineData(1)]
+    [InlineData(2)]
+    public async Task Left_CookedAheadForALaterMeal_KeepsThatPlace(int days)
+    {
+        _ = await ChooseRobinAsync();
+        CookAhead(_robin.Id, days);
+        Assert.Matches("name=\"left\" value=\"1\" checked", await TextAsync(CookPath));
+
+        var next = await FinishAsync((CookLeftovers.Field, "1"));
+
+        Assert.Equal(0, FrozenPortions);
+        Assert.Equal(2, MealPlans.GetAll().Count);
+        Assert.True(MealPlans.GetAll()[0].Cooked);
+        var toast = await TextAsync(next);
+        Assert.Contains("1 Portion für", toast, StringComparison.Ordinal);
+        Assert.DoesNotContain("einfrieren", toast, StringComparison.Ordinal);
+        Assert.DoesNotContain("Lieber einfrieren", await TextAsync("/"), StringComparison.Ordinal);
+
+        using var undo = await PostAsync("/recipe/gratin", CookFinish.UndoPath, new() { ["id"] = next.Split('=')[^1] });
+        Assert.Equal(2, MealPlans.GetAll().Count);
+        Assert.DoesNotContain(MealPlans.GetAll(), m => m.Cooked);
+    }
+
+    [Fact]
+    public async Task Left_MoreThanTheLaterMealEats_OnlyTheOthersNeedAPlace()
+    {
+        _ = await ChooseRobinAsync();
+        CookAhead(_robin.Id, 2);
+
+        _ = await FinishAsync((CookLeftovers.Field, "3"));
+
+        Assert.Equal((3, 0), (MealPlans.GetAll().Count, FrozenPortions));
+        var today = await TextAsync("/");
+        Assert.Contains("1 Portion für", today, StringComparison.Ordinal);
+        Assert.Contains("2 Portionen für", today, StringComparison.Ordinal);
+
+        // Freezing instead moves only those two; the later meal keeps its portion.
+        await LeftLaterAsync(CookedId(), (CookLeftovers.Field, "3"), ("freeze", "1"));
+        Assert.Equal((2, 2), (MealPlans.GetAll().Count, FrozenPortions));
+
+        await LeftLaterAsync(CookedId(), (CookLeftovers.Field, "0"));
+        Assert.Equal((2, 0), (MealPlans.GetAll().Count, FrozenPortions));
+    }
+
+    [Fact]
+    public async Task Left_CookedAheadWithHistamineAtTheTable_KeepsThePlace_AndSaysToFreezeUntilThen()
+    {
+        CookAhead(Profiles.ProfileStore.DefaultId, 2);
+
+        var next = await FinishAsync((CookLeftovers.Field, "1"));
+
+        Assert.Equal((2, 0), (MealPlans.GetAll().Count, FrozenPortions));
+        foreach (var page in new[] { next, "/" })
+        {
+            Assert.Contains("Reste gleich nach dem Abkühlen einfrieren", await TextAsync(page), StringComparison.Ordinal);
+        }
+    }
+
+    [Fact]
+    public async Task Left_WithHistamineButWithoutAtHome_IsAdvisedToFreeze_AndNotPlanned()
+    {
+        new FeatureAreaStore(new HouseholdFolder(_dir)).Save(FeatureAreaChoice.With([FeatureArea.WeekPlan]));
+
+        var next = await FinishAsync((CookLeftovers.Field, "2"));
+
+        Assert.Empty(MealPlans.GetAll());
+        Assert.Equal(0, FrozenPortions);
+        Assert.Contains("2 Portionen einfrieren", await TextAsync(next), StringComparison.Ordinal);
+        Assert.Contains("Im Kühlschrank bildet sich Histamin.", await TextAsync("/"), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Left_FrozenBecauseTheNextDayIsFull_SaysSo()
+    {
+        _ = await ChooseRobinAsync();
+        var tomorrow = Evening().AddDays(1);
+        _ = MealPlans.Add(tomorrow, MealSlot.Lunch, "old-gratin", "Altes Gratin", _robin.Id, tomorrow);
+        _ = MealPlans.Add(tomorrow, MealSlot.Dinner, "old-gratin", "Altes Gratin", _robin.Id, tomorrow);
+
+        _ = await FinishAsync((CookLeftovers.Field, "2"));
+
+        Assert.Equal(2, FrozenPortions);
+        Assert.Contains("ist schon alles geplant.", await TextAsync("/"), StringComparison.Ordinal);
+    }
+
     [Fact]
     public async Task Left_WithoutAFreeMealAndWithoutAFreezer_IsNotAsked()
     {
@@ -182,6 +277,6 @@ public sealed partial class ShoppingEndpointsTests
 
         Assert.DoesNotContain("Portionen übrig?", await TextAsync(CookPath), StringComparison.Ordinal);
         _ = await FinishAsync();
-        Assert.DoesNotContain("Etwas übrig", await TextAsync("/"), StringComparison.Ordinal);
+        Assert.DoesNotContain("etwas übrig", await TextAsync("/"), StringComparison.Ordinal);
     }
 }
