@@ -234,15 +234,16 @@ public sealed class RecipeExtrasStore(string filePath, Lock? gate = null, Househ
     /// answer of a later day stays: a tap that waited on a phone without a connection arrives after it.
     /// The day of the first answer is kept. The note is cleaned with <see cref="TriedEntry.CleanNote"/>.
     /// </summary>
+    /// <param name="at">The moment of an "all good" right after cooking (<see cref="TriedEntry.At"/>); null for a real answer.</param>
     /// <returns>False when nothing was stored, so the page can show the answer that counts.</returns>
-    public bool SetTried(string recipeId, string personId, bool tolerated, string? note, DateOnly on)
+    public bool SetTried(string recipeId, string personId, bool tolerated, string? note, DateOnly on, DateTimeOffset? at = null)
     {
         if (string.IsNullOrWhiteSpace(personId))
         {
             return false;
         }
 
-        var entry = new TriedEntry(personId, tolerated, on, TriedEntry.CleanNote(note));
+        var entry = new TriedEntry(personId, tolerated, on, TriedEntry.CleanNote(note), At: at);
         var stored = false;
         Change(recipeId, e =>
         {
@@ -255,8 +256,45 @@ public sealed class RecipeExtrasStore(string filePath, Lock? gate = null, Househ
         return stored;
     }
 
+    /// <summary>Changes only the note of a person's answer. False without an answer.</summary>
+    public bool SetTriedNote(string recipeId, string personId, string? note)
+    {
+        var stored = false;
+        Change(recipeId, e =>
+        {
+            stored = e.Tried?.Any(t => t.PersonId == personId) == true;
+            return stored ? e with { Tried = [.. e.Tried!.Select(t => t.PersonId == personId ? t with { Note = TriedEntry.CleanNote(note) } : t)] } : e;
+        });
+        return stored;
+    }
+
     /// <summary>The first day to keep with an answer of <paramref name="on"/>; null when that is the first.</summary>
     private static DateOnly? FirstDay(DateOnly? earlier, DateOnly on) => earlier < on ? earlier : null;
+
+    /// <summary>
+    /// Complaints came: takes back this person's "all good" (<see cref="TriedEntry.At"/>) for what they ate in the
+    /// hours before (<see cref="DAOlicious.Domain.DiaryPatterns.Window"/>). It does not become "not tolerated",
+    /// because nobody knows yet which dish it was; the question is just open again, and the note stays.
+    /// </summary>
+    public void WithdrawEarly(string personId, DateTimeOffset complaintsAt)
+    {
+        bool Doubted(TriedEntry t)
+        {
+            return t is { Tolerated: true, Withdrawn: false, At: { } at } && t.PersonId == personId && TriedEntry.Doubts(at, complaintsAt);
+        }
+
+        foreach (var recipeId in GetAll().Where(e => e.Value.Tried?.Any(Doubted) == true).Select(e => e.Key).ToList())
+        {
+            Change(recipeId, e => e with { Tried = [.. (e.Tried ?? []).Select(t => Doubted(t) ? t with { Withdrawn = true } : t)] });
+        }
+    }
+
+    /// <summary>Puts an earlier answer back in place of the one that is there now.</summary>
+    public void PutBackTried(string recipeId, TriedEntry before)
+    {
+        ArgumentNullException.ThrowIfNull(before);
+        Change(recipeId, e => e with { Tried = [.. (e.Tried ?? []).Where(t => t.PersonId != before.PersonId), before] });
+    }
 
     /// <summary>Removes a person's answer.</summary>
     public void RemoveTried(string recipeId, string personId) =>

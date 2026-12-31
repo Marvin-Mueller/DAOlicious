@@ -63,6 +63,8 @@ mark.adapted .adapted__arrow {
         text-decoration: underline;
         text-decoration-thickness: 1px;
     }
+    /* Named under "Weggelassen" among the printed changes. */
+    .left-out { display: none; }
 }
 
 /* On the recipe page the switch heads the ingredients it changes. */
@@ -75,6 +77,12 @@ mark.adapted .adapted__arrow {
     text-decoration-line: line-through;
     text-decoration-thickness: 1px;
 }
+
+/* The adapted list ends with one quiet line for what it goes without; a tap names the foods. */
+.left-out { color: var(--color-text-2); font: var(--type-footnote); }
+.left-out__count { font-variant-numeric: tabular-nums; }
+.left-out[open] .fold__chevron { transform: rotate(180deg); }
+.left-out__names { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0 var(--space-4); }
 
 /* Ingredient line: amount, the original struck through; the chip stands at the end of the row (.ingredients__why). */
 .ingredients__item--adapted s.adapted__was { font-size: inherit; color: var(--color-text-2); }
