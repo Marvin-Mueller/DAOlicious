@@ -172,7 +172,7 @@ public static partial class StepIngredients
     }
 
     /// <summary>Drops a plural or case ending: "ZWIEBELN" → "ZWIEBEL", "TOMATOES" → "TOMATO", "CEBOLLAS" → "CEBOLLA".</summary>
-    private static string Stem(string word)
+    internal static string Stem(string word)
     {
         foreach (var ending in (ReadOnlySpan<string>)["ES", "EN", "N", "E", "S"])
         {

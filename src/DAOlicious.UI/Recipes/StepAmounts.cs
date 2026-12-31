@@ -76,7 +76,7 @@ public static partial class StepAmounts
             var first = naming[0];
             if ((naming.Count == 1 || StepWork.OnlyCuts(screens[first]))
                 && !TakenUnnamed(screens, named, first)
-                && !RestFollows(screens, first, line, ingredients)
+                && !IsUsedAgain(screens, first, line, ingredients)
                 && Place(screens[first], line, ingredients) is { } place)
             {
                 found[first].Add(place);
@@ -115,11 +115,12 @@ public static partial class StepAmounts
     }
 
     /// <summary>
-    /// Whether a later screen uses a rest that may be one of this food ("mit dem Rest bestreuen", "restlichen Käse"): then
-    /// this one may have taken only a part. What was only cut is still all there.
+    /// Whether a later screen uses this food again without its full name ("mit dem Rest bestreuen", "nochmals Öl zugeben",
+    /// "Schichten wiederholen"): then this one may have taken only a part. What was only cut is still all there.
     /// </summary>
-    private static bool RestFollows(IReadOnlyList<string> screens, int first, int line, IReadOnlyList<RecipeIngredientDto> ingredients) =>
-        !StepWork.OnlyCuts(screens[first]) && screens.Skip(first + 1).Any(screen => StepShare.UsesRestOf(screen, line, ingredients));
+    private static bool IsUsedAgain(IReadOnlyList<string> screens, int first, int line, IReadOnlyList<RecipeIngredientDto> ingredients) =>
+        !StepWork.OnlyCuts(screens[first])
+        && (StepShare.IsRepeated(screens, first) || screens.Skip(first + 1).Any(screen => StepShare.UsesAgain(screen, line, ingredients)));
 
     /// <summary>
     /// Whether <paramref name="shown"/> can stand in front of <paramref name="word"/>: a bare count needs the word in its
@@ -161,7 +162,8 @@ public static partial class StepAmounts
         var behind = screen[(hit.Index + hit.Length)..];
         return StepIngredients.IsWiderName(ingredients[line], hit.Value)
             || (IsOnlyDusted(before, behind) && !Spoons().IsMatch(ingredients[line].Unit ?? ""))
-            || !StepShare.LeadsPlainlyTo(before[(before.LastIndexOfAny(SentenceEnds) + 1)..], ingredients)
+            || !StepShare.LeadsPlainlyTo(before[(before.LastIndexOfAny(SentenceEnds) + 1)..], line, ingredients)
+            || StepShare.NamedTwice(before, behind, line, ingredients)
             || OnlyIfNeeded().IsMatch(StepWork.Fold(before[(before.LastIndexOfAny(SentenceEnds) + 1)..] + hit.Value + behind.Split(SentenceEnds, 2)[0]))
             || HasPurpose().IsMatch(StepWork.Fold(behind))
             || AmountBehind().IsMatch(StepWork.Fold(behind))
@@ -248,12 +250,20 @@ public static partial class StepAmounts
         // "Ist der Teig zu fest, ...": the verb comes first, also in a clause of its own behind the comma.
         + @"|(?:^|[,(:\u2013-])\s*(?:IST|SIND|WIRD|WERDEN|HAT|HABEN|KLEBT|KLEBEN|BLEIBT|BLEIBEN|SCHMECKT|WIRKT|FEHLT|REICHT|BINDET|GERINNT|SCHEINT|BRAUCHT|LAESST|HAELT|LOEST|ZERFAELLT) (?:DE[RMN]|DIE|DAS|ES|ER|SIE|SICH)\b"
         + @"|^\s*\w+T (?:DE[RM]|DIE|DAS|ES) [^,]*,"
-        + @"|LOEFFELWEISE|\bSCHLUCKWEISE|\b\w*(?:GEBEN|GIESSEN|FUEGEN|ARBEITEN),? BIS\b|\bGRADUALLY|\bPOCO A POCO"
+        + @"|(?:LOEFFEL|KELLEN?|SCHLUCK|TASSEN|TROPFEN)WEISE|\b\w*(?:GEBEN|GIESSEN|FUEGEN|ARBEITEN),? BIS\b|\bGRADUALLY"
+        // "Add the milk until it is smooth", but not "add the milk and stir until it is smooth".
+        + @"|\b(?:ADD|POUR|DRIZZLE|(?:WORK|KNEAD) IN|ANAD|AGREG|INCORPOR|VIERT|VERT|ECH)\w*\b(?:(?!\b(?:AND|THEN|Y|LUEGO)(?: \w+LY)? " + GoesOnWith + @"|, (?:THEN )?" + GoesOnWith + @").)*\b(?:UNTIL|HASTA)\b"
+        + @"|\bAT A TIME|\bIN BATCHES|\bBY THE \w+|FUL BY \w+FUL|\b(\w+) (?:A|BY) \1\b|\b(?:EN|POR) TANDAS|\bWHEN(?:EVER)?\b|\bONCE\b|\bCUANDO\b|\bEN CUANTO|\bUNA VEZ QUE"
         + @"|\bZU (?:FEST|DICK|DUENN|TROCKEN|FEUCHT|FLUESSIG|NASS|WEICH|HART|KLEBRIG|ZAEH|SAUER|SUESS|SCHARF|KOMPAKT|BROECKELIG)|"
         + @"\bNOETIG|\bFALLS\b|\bWENN\b|\bSOFERN\b|\bEVENTUELL|\bGEGEBENENFALLS|\bOPTIONAL|BELIEBEN\b|\bNACH GESCHMACK|\bWER (?:MAG|WILL|MOECHTE)|\bSO ?VIEL|\bGENUEGEND|\bAUSREICHEND"
         + @"|\bIF\b|\bAS (?:NEEDED|DESIRED|MUCH|REQUIRED|YOU)\b|\bUNLESS\b|\bSHOULD\b|\bPERHAPS|\bMAYBE|\bPOSSIBLY|\bMAY\b|\bMIGHT\b|\bCAN\b|\bCOULD\b|\bOTHERWISE|\bIN CASE\b|\bTOO \w+|\bYOUR (?:LIKING|TASTE)|\bTO TASTE|\bENOUGH\b"
         + @"|\bSI\b|\b(?:AL?|A TU|A SU) GUSTO|\bQUIZAS?\b|\bTAL VEZ|\bPUEDEN?\b|\bDEMASIADO|\bSEGUN\b|\bOPCIONAL|\bNECESARI|\bSUFICIENTE", Options, RegexLimits.MatchMs)]
     private static partial Regex OnlyIfNeeded();
+
+    /// <summary>The verb an "until" belongs to when the food went in before it.</summary>
+    private const string GoesOnWith =
+        @"(?:STIR|MIX|WHISK|COOK|SIMMER|BEAT|KNEAD|BLEND|FRY|SAUTE|HEAT|BOIL|BAKE|ROAST|TOAST|TOSS|FOLD|BRING|LET|LEAVE|CHILL|REST|MASH|PUREE|PROCESS|PULSE|WAIT|COMBINE|BROWN|REDUCE"
+        + @"|REMOV|REMUEV|MEZCL|BAT|COC|CUEC|AMAS|FRE|FRI|REHOG|SOFR|HERV|HIERV|DEJ|TRITUR|CALENT|CALIENT|DOR|HORNE|REDU)\w*\b(?!,)";
 
     private const string Units = "G|KG|MG|ML|CL|DL|L|GRAMM|GRAMS?|GRAMOS|LITER|LITROS?|EL|TL|KL|ESSLOEFFEL|TEELOEFFEL|TASSEN?|PRISEN?|STUECK|TBSPS?|TSPS?|TABLESPOONS?|TEASPOONS?|CUPS?|OZ|LBS?|CDAS?|CDTAS?|CUCHARAD(?:IT)?AS?|TAZAS?";
 

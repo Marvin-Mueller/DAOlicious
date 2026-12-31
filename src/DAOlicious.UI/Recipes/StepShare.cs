@@ -4,9 +4,9 @@ using DAOlicious.Data;
 namespace DAOlicious.Web.Recipes;
 
 /// <summary>
-/// Whether a step may take only a share of a food, for <see cref="StepAmounts"/>. Both questions are asked the safe way
-/// round: the sentence has to lead up to the food in a known, plain way, and a rest on a later screen is a rest of this
-/// food unless it surely is one of something else.
+/// Whether a step may take only a share of a food, for <see cref="StepAmounts"/>. All questions are asked the safe way
+/// round: the sentence has to lead up to the food in a known, plain way, a rest on a later screen is a rest of this
+/// food unless it surely is one of something else, and so is a word that may be another name of it.
 /// </summary>
 internal static partial class StepShare
 {
@@ -14,9 +14,17 @@ internal static partial class StepShare
     /// Whether nothing unknown stands between the start of the clause and the food, so no word that could mean a share
     /// ("Überwiegend Mehl", "vielleicht noch Milch"). Of a list of foods ("Mehl, Zucker und Butter") the first one is asked.
     /// </summary>
-    public static bool LeadsPlainlyTo(string before, IReadOnlyList<RecipeIngredientDto> ingredients)
+    public static bool LeadsPlainlyTo(string before, int line, IReadOnlyList<RecipeIngredientDto> ingredients)
     {
         var rest = before.TrimEnd();
+
+        // "Olive" of the "olive oil": the food's own name.
+        var name = AnyWord().Matches($"{ingredients[line].Item} {ingredients[line].CanonicalName}").Select(m => StepWork.Fold(m.Value)).ToHashSet();
+        while (LastWord().Match(rest) is { Success: true } part && name.Contains(StepWork.Fold(part.Value)))
+        {
+            rest = rest[..part.Index].TrimEnd();
+        }
+
         while (rest.Length > 0)
         {
             rest = BracketAtEnd().Replace(rest, "");
@@ -57,16 +65,86 @@ internal static partial class StepShare
         return true;
     }
 
-    /// <summary>Whether a later <paramref name="screen"/> uses a rest that may be one of the line's food.</summary>
-    public static bool UsesRestOf(string screen, int line, IReadOnlyList<RecipeIngredientDto> ingredients)
+    /// <summary>Whether a later <paramref name="screen"/> uses the line's food again: a rest of it, or the food under another name.</summary>
+    public static bool UsesAgain(string screen, int line, IReadOnlyList<RecipeIngredientDto> ingredients)
     {
         var words = AnyWord().Matches(screen);
         return Enumerable.Range(0, words.Count).Any(n =>
             (IsRest(words, n) && !IsOfSomethingElse(screen, words, n, line, ingredients))
-            // "Käse darüber streuen" after "Gouda untermischen": the same one again, when no line is called that.
-            || (ingredients[line].Department is null or "dairy" && Cheese().IsMatch(StepWork.Fold(words[n].Value))
-                && !ingredients.Any(other => StepIngredients.Names(other, words[n].Value))));
+            || (Liquid().IsMatch(At(words, n)) && More().IsMatch(At(words, n - 1)))
+            || IsOtherName(words[n].Value, line, ingredients));
     }
+
+    /// <summary>
+    /// Whether the text around the food's word uses it a second time under a shorter name ("Olivenöl erhitzen. Kartoffeln
+    /// mit Öl beträufeln."). "Im Öl" points back to what is in the pan already.
+    /// </summary>
+    public static bool NamedTwice(string before, string behind, int line, IReadOnlyList<RecipeIngredientDto> ingredients) =>
+        AnyWord().Matches(before).Any(word => IsOtherName(word.Value, line, ingredients))
+        || AnyWord().Matches(behind).Any(word => IsOtherName(word.Value, line, ingredients) && !PointsBack().IsMatch(StepWork.Fold(behind[..word.Index])));
+
+    /// <summary>
+    /// Whether the steps up to a repeat ("Schichten wiederholen", "bis alles aufgebraucht ist") use the food of the screen
+    /// <paramref name="at"/> bit by bit: it is one of the layers, or nothing was stirred together from there on
+    /// (what went into a batter is all in there, however often the baking is repeated).
+    /// </summary>
+    public static bool IsRepeated(IReadOnlyList<string> screens, int at)
+    {
+        for (var n = at; n < screens.Count; n++)
+        {
+            var folded = StepWork.Fold(screens[n]);
+            if (!Repeats().IsMatch(folded))
+            {
+                continue;
+            }
+
+            // "Repeat the layers", and no step before calls them layers: any of them may be one.
+            var firstLayer = Enumerable.Range(0, n).FirstOrDefault(i => Layers().IsMatch(StepWork.Fold(screens[i])), Layers().IsMatch(folded) ? 0 : n);
+            if (at >= firstLayer || !Enumerable.Range(at, n - at).Any(i => StepWork.MixIn(StepWork.Fold(screens[i])).Success))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>
+    /// Whether a word may mean the line's food though it is not its name: the end or the start of it ("Öl" for the "Olivenöl",
+    /// "Knoblauch" for the "Knoblauchzehen"), or its kind ("Käse" for the Gouda). Not when another line is called that.
+    /// </summary>
+    private static bool IsOtherName(string word, int line, IReadOnlyList<RecipeIngredientDto> ingredients)
+    {
+        var folded = StepWork.Fold(word);
+        if (NoFood().IsMatch(folded) || StepIngredients.Names(ingredients[line], word)
+            || ingredients.Any(other => StepIngredients.Names(other, word) && !StepIngredients.IsWiderName(other, word)))
+        {
+            return false;
+        }
+
+        return IsKindOf(folded, ingredients[line])
+            || ((folded.Length > 3 || ShortFood().IsMatch(folded))
+                && (EndsWith(ingredients[line], folded)
+                    // "Reis" is no "Reisessig" when a "Basmatireis" is there too.
+                    || (folded.Length > 3 && char.IsUpper(word[0]) && OwnWords(ingredients[line]).Any(name => name != folded && name.StartsWith(folded, StringComparison.Ordinal))
+                        && !ingredients.Any(other => EndsWith(other, folded)))));
+    }
+
+    /// <summary>Whether a longer word of the line ends with that one, in whatever number ("Tomate" of the "Kirschtomaten").</summary>
+    private static bool EndsWith(RecipeIngredientDto line, string folded) =>
+        OwnWords(line).Any(name => name != folded
+            && (name.EndsWith(folded, StringComparison.Ordinal) || StepIngredients.Stem(name).EndsWith(StepIngredients.Stem(folded), StringComparison.Ordinal)));
+
+    /// <summary>"Käse", "Kräuter": what a recipe may call a line by its kind; its department says which kinds it can be.</summary>
+    private static bool IsKindOf(string folded, RecipeIngredientDto line) =>
+        Cheese().IsMatch(folded)
+            ? line.Department is null or "dairy" && !OtherDairy().IsMatch(StepWork.Fold($"{line.Item} {line.CanonicalName} {line.RawText}"))
+            : Herbs().IsMatch(folded)
+                ? line.Department is null or "produce" or "spices" && HerbName().IsMatch(StepWork.Fold($"{line.Item} {line.CanonicalName} {line.RawText}"))
+                : NutsOrSeeds().IsMatch(folded) && NutName().IsMatch(StepWork.Fold($"{line.Item} {line.CanonicalName} {line.RawText}"));
+
+    private static IEnumerable<string> OwnWords(RecipeIngredientDto line) =>
+        AnyWord().Matches($"{line.RawText} {line.Item} {line.CanonicalName}").Select(m => StepWork.Fold(m.Value));
 
     private static string At(MatchCollection words, int n) => n >= 0 && n < words.Count ? StepWork.Fold(words[n].Value) : "";
 
@@ -84,8 +162,7 @@ internal static partial class StepShare
     /// <summary>What the rest is one of: a mixture, the other ingredients, time, or a food that names another line.</summary>
     private static bool IsOfSomethingElse(string screen, MatchCollection words, int rest, int line, IReadOnlyList<RecipeIngredientDto> ingredients)
     {
-        var own = AnyWord().Matches($"{ingredients[line].RawText} {ingredients[line].Item} {ingredients[line].CanonicalName}")
-            .Select(m => StepWork.Fold(m.Value)).ToList();
+        var own = OwnWords(ingredients[line]).ToList();
         for (var n = rest + 1; n < words.Count && n <= rest + 5; n++)
         {
             var between = screen[(words[n - 1].Index + words[n - 1].Length)..words[n].Index];
@@ -184,10 +261,49 @@ internal static partial class StepShare
     [GeneratedRegex(@"^(?:KAESE|CHEESE|QUESO)$", Options, RegexLimits.MatchMs)]
     private static partial Regex Cheese();
 
+    /// <summary>What lies beside the cheese in the fridge and is never called that.</summary>
+    [GeneratedRegex(@"MILCH|BUTTER|RAHM|SAHNE|JOGH?URT|\bEI(?:ER|GELB|WEISS|KLAR)?\b|SCHMAND|CREME|MARGARINE|KEFIR|HEFE|TEIG|\bMILK|CREAM(?! CHEESE)|YOGH?URT|\bEGGS?\b|\bLECHE|\bNATA\b|MANTEQUILLA|YOGUR|\bHUEVO", Options, RegexLimits.MatchMs)]
+    private static partial Regex OtherDairy();
+
+    [GeneratedRegex(@"^(?:FLUESSIGKEIT|LIQUID|LIQUIDO)$", Options, RegexLimits.MatchMs)]
+    private static partial Regex Liquid();
+
+    [GeneratedRegex(@"^(?:MEHR|NOCHMALS?|WEITERE|ETWAS|MORE|EXTRA|SOME|MAS)$", Options, RegexLimits.MatchMs)]
+    private static partial Regex More();
+
+    [GeneratedRegex(@"^(?:KRAEUTERN?|HERBS?|HIERBAS?)$", Options, RegexLimits.MatchMs)]
+    private static partial Regex Herbs();
+
+    [GeneratedRegex(@"PETERSILIE|PETERLI|BASILIKUM|SCHNITTLAUCH|KORIANDER|\bDILL|MINZE|THYMIAN|ROSMARIN|OREGANO|MAJORAN|SALBEI|KERBEL|ESTRAGON|KRESSE|PARSLEY|BASIL\b|CHIVE|CILANTRO|CORIANDER|\bMINT\b|THYME|ROSEMARY|\bSAGE\b|TARRAGON|PEREJIL|ALBAHACA|CEBOLLINO|ENELDO|\bMENTA|TOMILLO|ROMERO|SALVIA", Options, RegexLimits.MatchMs)]
+    private static partial Regex HerbName();
+
+    [GeneratedRegex(@"^(?:NUESSEN?|KERNEN?|SAMEN|NUTS?|SEEDS?|KERNELS?|NUEZ|NUECES|SEMILLAS?)$", Options, RegexLimits.MatchMs)]
+    private static partial Regex NutsOrSeeds();
+
+    [GeneratedRegex(@"NUSS|NUESS|MANDEL|PISTAZIE|CASHEW|PEKAN|PECAN|KERNE|SESAM|SAMEN|ALMOND|PISTACHIO|SEEDS?\b|NUTS?\b|ALMENDRA|PINON|NUEZ|NUECES|AVELLANA|SEMILLA", Options, RegexLimits.MatchMs)]
+    private static partial Regex NutName();
+
+    /// <summary>Food words of three letters; other short words ("der" in "Koriander") say nothing.</summary>
+    [GeneratedRegex(@"^(?:OEL|TEE|OIL)$", Options, RegexLimits.MatchMs)]
+    private static partial Regex ShortFood();
+
+    /// <summary>Small words and states that a food's name happens to end or start with ("auch" in "Lauch", "ohne" in "Bohne", "Frisch" in "Frischkäse").</summary>
+    [GeneratedRegex(@"^(?:AUCH|OHNE|EINE[NRMS]?|EINS|ALLE[NRMS]?|UNTER|INNEN|AUSSEN|EBEN|OBEN|SEHR|DANN|WARM|KALT|WEICH|FEIN|GROB|KLEIN\w*|GROSS\w*|FRISCH\w*|SAUER|WEISS\w*|ROTE[NRMS]?|GRUENE?[NRMS]?|SCHWARZ\w*|GANZE?[NRMS]?|HALB|BACK\w*|BRAT\w*|KOCH\w*|STUECKE?N?|WUERFELN?|SCHEIBEN?|STREIFEN|STANGEN?|BLATT|BLAETTERN?|GLAS|DOSE|BUND|FRESH|WHOLE|LARGE|SMALL|SLICED?|CHOPPED|INTO|OVER|WITH|FROM|THEN|PARA|SOBRE|HASTA|FRESC[AO]S?|PICAD[AO]S?|CUCHARAD\w*|GRAM\w*)$", Options, RegexLimits.MatchMs)]
+    private static partial Regex NoFood();
+
+    [GeneratedRegex(@"\b(?:IM|IN (?:DEM|DIESEM|THE|THAT)|EN EL)(?: \w+)?\s*$", Options, RegexLimits.MatchMs)]
+    private static partial Regex PointsBack();
+
+    [GeneratedRegex(@"WIEDERHOL|\bSO (?:WEITER|FORT)|\bWEITER\w*(?: SO)? \w*SCHICHT|WEITERSCHICHT|\bUSW\b|(?:AUF|VER)GEBRAUCHT|\bREPEAT|\bCONTINUE LAYER|\bUSED UP|\bREPET|\bREPIT|\bAGOTAR|\bACABAR (?:CON )?(?:TODO|LOS|LAS)", Options, RegexLimits.MatchMs)]
+    private static partial Regex Repeats();
+
+    [GeneratedRegex(@"SCHICHT|\bLAGEN?\b|\bLAYER|\bCAPAS?\b", Options, RegexLimits.MatchMs)]
+    private static partial Regex Layers();
+
     /// <summary>Something made of several foods, the other ingredients, or no food at all.</summary>
     [GeneratedRegex(
-        @"^(?:\w*(?:ZUTATEN|SAUCE|SOSSE|TEIGE?S?|MARINADE|FUELLUNG|MASSE|MISCHUNG|DRESSING|GLASUR|GUSS|FLADEN|ZEIT|HITZE|WASSERS?|FLUESSIGKEIT)|MINUTEN?|STUNDEN?"
-        + @"|INGREDIENTS?|MIXTURE|DOUGH|BATTER|FILLING|TIME|MINUTES?|HOURS?|WATER|LIQUID|INGREDIENTES?|SALSA|MASA|MEZCLA|RELLENO|MARINADA|TIEMPO|MINUTOS?|AGUA|LIQUIDO)$", Options, RegexLimits.MatchMs)]
+        @"^(?:\w*(?:ZUTATEN|SAUCE|SOSSE|TEIGE?S?|MARINADE|FUELLUNG|MASSE|MISCHUNG|DRESSING|GLASUR|GUSS|FLADEN|ZEIT|HITZE|WASSERS?)|MINUTEN?|STUNDEN?"
+        + @"|INGREDIENTS?|MIXTURE|DOUGH|BATTER|FILLING|TIME|MINUTES?|HOURS?|WATER|INGREDIENTES?|SALSA|MASA|MEZCLA|RELLENO|MARINADA|TIEMPO|MINUTOS?|AGUA)$", Options, RegexLimits.MatchMs)]
     private static partial Regex Mixture();
 
     [GeneratedRegex(@"^(?:KAESES?|FLEISCH(?:ES)?|FISCH(?:ES)?|NUESSEN?|KERNEN?|KRAEUTERN?|GEWUERZEN?|BEEREN|CHEESE|MEAT|FISH|NUTS|SEEDS|HERBS|SPICES|BERRIES|QUESO|CARNE|PESCADO|NUECES|HIERBAS|ESPECIAS)$", Options, RegexLimits.MatchMs)]

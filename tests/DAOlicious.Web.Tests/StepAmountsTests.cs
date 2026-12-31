@@ -171,6 +171,69 @@ public sealed class StepAmountsTests
     public void AShorterNameOfTheFood_IsTheFood(string raw, string name, string first, string later) =>
         Assert.Empty(StepAmounts.ForAll([first, later], [Line(raw, name, 4, "EL")])[0]);
 
+    private static readonly RecipeIngredientDto[] Pantry =
+    [
+        Line("4 EL Oliven\u00f6l", "Oliven\u00f6l", 4, "EL"), Line("500 ml Gem\u00fcsebouillon", "Gem\u00fcsebouillon", 500, "ml"),
+        Line("600 g Kartoffeln", "Kartoffeln", 600), Line("100 g Gouda", "Gouda") with { Department = "dairy" },
+        Line("200 ml Milch", "Milch", 200, "ml") with { Department = "dairy" }, Line("1 Lauch", "Lauch", 1, null), Line("2 EL Petersilie", "Petersilie", 2, "EL"),
+    ];
+
+    private static bool Shows(string word, params string[] screens) => StepAmounts.ForAll(screens, Pantry)[0].Any(a => a.Word == word);
+
+    [Theory]
+    [InlineData("Oliven\u00f6l", "Oliven\u00f6l in einer Pfanne erhitzen und die Zwiebeln darin and\u00fcnsten.", "Nochmals \u00d6l in die Pfanne geben und die Kartoffeln braten.")]
+    [InlineData("Oliven\u00f6l", "Oliven\u00f6l in einer Pfanne erhitzen und die Zwiebeln darin and\u00fcnsten.", "Kartoffeln mit \u00d6l betr\u00e4ufeln und backen.")]
+    [InlineData("Oliven\u00f6l", "Oliven\u00f6l erhitzen. Kartoffeln mit \u00d6l betr\u00e4ufeln.")]
+    [InlineData("Gem\u00fcsebouillon", "Gem\u00fcsebouillon zugeben und k\u00f6cheln lassen.", "Mit Bouillon auff\u00fcllen und fertig garen.")]
+    [InlineData("Petersilie", "Petersilie unterr\u00fchren.", "Mit Kr\u00e4utern garnieren.")]
+    // Layers.
+    [InlineData("Kartoffeln", "Kartoffeln in eine Form schichten und Rahm dar\u00fcber giessen.", "Schichten wiederholen, bis alles aufgebraucht ist.")]
+    [InlineData("Kartoffeln", "Kartoffeln in eine Form schichten, Gouda darauf verteilen und die Schichten wiederholen.")]
+    [InlineData("Gouda", "Kartoffeln in eine Form schichten, Gouda darauf verteilen und die Schichten wiederholen.")]
+    [InlineData("Kartoffeln", "Kartoffeln in eine Form geben.", "Rahm dar\u00fcber giessen.", "Schichten wiederholen.")]
+    [InlineData("Kartoffeln", "Kartoffeln in eine Form schichten.", "Gouda darauf verteilen.", "Rahm dar\u00fcber giessen.", "So weiterfahren.")]
+    [InlineData("Kartoffeln", "Kartoffeln in eine Form geben.", "Repeat the layers.")]
+    [InlineData("Kartoffeln", "Kartoffeln in eine Form geben.", "Repetir las capas.")]
+    [InlineData("Kartoffeln", "Kartoffeln in eine Form legen.", "Rahm darauf giessen.", "Vorgang wiederholen.")]
+    // The rest of the liquid.
+    [InlineData("Milch", "Milch erhitzen.", "Pour in more liquid.")]
+    [InlineData("Milch", "Milch mit dem Mehl verr\u00fchren.", "Restliche Fl\u00fcssigkeit einr\u00fchren.")]
+    [InlineData("Milch", "Milch mit dem Mehl verr\u00fchren.", "Whisk in the remaining liquid.")]
+    [InlineData("Milch", "Milch mit dem Mehl verr\u00fchren.", "A\u00f1adir el l\u00edquido restante.", "A\u00f1adir el resto del l\u00edquido.")]
+    public void FoodUsedAgain_UnderAnotherWord_StaysInTheList(string word, params string[] screens) => Assert.False(Shows(word, screens));
+
+    [Theory]
+    [InlineData("Oliven\u00f6l", "Oliven\u00f6l erhitzen. Zwiebeln im heissen \u00d6l and\u00fcnsten.")]
+    [InlineData("Milch", "Milch erhitzen.", "K\u00e4se dar\u00fcber streuen.")]
+    [InlineData("Lauch", "Lauch and\u00fcnsten.", "Der Rahm kann auch warm sein.")]
+    [InlineData("Milch", "Milch und Mehl verr\u00fchren.", "Teig ausrollen.", "Falten und zweimal wiederholen.")]
+    [InlineData("Milch", "Milch und Mehl verr\u00fchren.", "Die Pfanne erhitzen.", "Teig hineingeben und backen.", "Mit dem restlichen Teig wiederholen.")]
+    [InlineData("Kartoffeln", "Kartoffeln sch\u00e4len und schneiden.", "In eine Form schichten.", "Schichten wiederholen.")]
+    public void OtherFoodsAndOtherWork_LeaveTheAmount(string word, params string[] screens) => Assert.True(Shows(word, screens));
+
+    [Theory]
+    [InlineData("Add the butter until the dough is smooth.", false)]
+    [InlineData("A\u00f1adir la butter hasta que la masa est\u00e9 suave.", false)]
+    [InlineData("Add the butter only when the dough is dry.", false)]
+    [InlineData("Add the butter once the sauce is thick.", false)]
+    [InlineData("A\u00f1adir la butter cuando la masa est\u00e9 seca.", false)]
+    [InlineData("Add the butter one spoon at a time.", false)]
+    [InlineData("Add the butter in batches.", false)]
+    [InlineData("Add the butter spoonful by spoonful.", false)]
+    [InlineData("A\u00f1adir la butter cucharada a cucharada.", false)]
+    [InlineData("Butter kellenweise zugeben.", false)]
+    [InlineData("Add the butter and stir until smooth.", true)]
+    [InlineData("Add the butter, then whisk until smooth.", true)]
+    [InlineData("A\u00f1adir la butter y mezclar hasta que quede suave.", true)]
+    [InlineData("Melt the butter until golden.", true)]
+    public void AsMuchAsItTakes_IsReadInEnglishAndSpanishToo(string step, bool shown) => Assert.Equal(shown, Only(step, Butter) is not null);
+
+    [Theory]
+    [InlineData("Heat the olive oil in a pan.", true)]
+    [InlineData("Occasionally olive oil.", false)]
+    public void ANameOfTwoWords_LeadsToItself(string step, bool shown) =>
+        Assert.Equal(shown, Only(step, Line("2 tbsp olive oil", "olive oil", 2, "tbsp")) is not null);
+
     [Theory]
     [InlineData("2 EL Raps\u00f6l", "Raps\u00f6l", "Restliches \u00d6l zugeben.", true)]
     [InlineData("5 Knoblauchzehen", "Knoblauchzehen", "Restlichen Knoblauch hacken.", true)]

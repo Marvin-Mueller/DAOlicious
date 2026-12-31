@@ -52,7 +52,8 @@ and a screen that does not turn off. The phone is often offline in the kitchen (
    "bei Bedarf", "wenn ..." or "ist der Teig zu fest, ..." in the same sentence, a number of the step's own before or behind the word, a food on two lines,
    a wider name than the recipe's own ("Käse" for Gouda), a food another step may take unnamed ("alle Zutaten"), what only
    greases, dusts, coats or is sprinkled (a spoonful or a handful stays),
-   or a food named in several steps, unless the first one only cuts it. A wrong amount is worse than none.
+   or a food named in several steps, unless the first one only cuts it. Named again is also a shorter name ("Öl" for the
+   Olivenöl), its kind ("Käse" for the Gouda, "Kräuter" for the parsley) and "Schichten wiederholen". A wrong amount is worse than none.
    **The list below** ("Dafür brauchst du") shows what no sentence has said, every line with a warning or a
    portion taken out, and from four ingredients on all of them, to tick off.
    **The picture** (`StepScenes`, `StepPicture`): board, bowl, pan, pot, oven with its temperature, dish, fridge or plate,
