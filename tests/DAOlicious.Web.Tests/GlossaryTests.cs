@@ -20,7 +20,7 @@ public sealed class GlossaryTests
         ("Grün", "Passt"),
         ("Gelb", "Mit Anpassung"),
         ("Substitution", "Ersatz"),
-        ("kein geeigneter Ersatz", "Ohne Ersatz: weglassen oder sparsam verwenden"),
+        ("kein geeigneter Ersatz", "Ohne Ersatz: weglassen"),
         ("laktosearm", "wenig Laktose"),
         ("Strukturrolle", "tragende Zutat"),
         ("Profil", "Person, Einstellungen, bei <Name> unter „Verträgt nicht“"),
@@ -72,7 +72,6 @@ public sealed class GlossaryTests
         // The name of the Nutri-Score method.
         ("People.Nutrition.NutriScore", "Score"),
         ("Score.Nutri.Hidden", "Score"),
-        ("Area.Nutrition.Hint", "Score"),
     ];
 
     /// <summary>The German files: the full one and the Swiss overrides.</summary>

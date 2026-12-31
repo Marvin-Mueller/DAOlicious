@@ -47,6 +47,9 @@ public interface IImportJobScheduler
     /// <summary>Queues reading a photographed shopping list (<see cref="DraftStore.ListLinesOf"/>).</summary>
     ImportJob EnqueueExtractList(string draftId);
 
+    /// <summary>Queues laying out the cookbook of a folder (<see cref="DraftStore.CreateCookbook"/>).</summary>
+    ImportJob EnqueueCookbookPdf(string draftId);
+
     /// <summary>Queues rating and storing a checked draft.</summary>
     ImportJob EnqueueSaveDraft(string draftId);
 
