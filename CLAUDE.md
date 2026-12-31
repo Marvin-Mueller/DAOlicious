@@ -134,7 +134,8 @@ Process, labels, guardrails and the pause switch: `docs/automation/`.
 Branches with the prefix `auto/` belong to the automation.
 
 **Handing a pull request over** (a thread the maintainer started, branch `claude/…`): once it is
-ready, local checks green and `master` merged in, set the labels `auto` and
+ready, local checks green and `master` merged in, take it out of draft (reviewers skip drafts:
+`docs/automation/developer.md`, section 5, step 2), set the labels `auto` and
 `auto:review-requested`, then start its review right away instead of leaving it to the hourly run:
 `docs/automation/developer.md`, section 6, step 1 (budget check, ledger entry, then the scheduled
 task "DAOlicious review agent"). The review stays independent: fire without text, never review

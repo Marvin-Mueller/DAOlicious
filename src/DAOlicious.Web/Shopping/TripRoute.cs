@@ -22,7 +22,7 @@ public static class TripRoute
     {
         ArgumentNullException.ThrowIfNull(stops);
         var ranked = stops
-            .Select((m, i) => (Market: m, Index: i, Key: Key(OpeningStatus.Of(m.Hours, m.HoursComplete, now))))
+            .Select((m, i) => (Market: m, Index: i, Key: Key(OpeningStatus.Of(m, now))))
             .OrderBy(x => x.Key.Rank).ThenBy(x => x.Key.At).ThenBy(x => x.Index)
             .ToList();
 
@@ -49,7 +49,7 @@ public static class TripRoute
     public static bool Reorders(IReadOnlyList<Market> stops, DateTime now)
     {
         ArgumentNullException.ThrowIfNull(stops);
-        return stops.Any(m => OpeningStatus.Of(m.Hours, m.HoursComplete, now).State != OpeningState.Unknown)
+        return stops.Any(m => OpeningStatus.Of(m, now).State != OpeningState.Unknown)
             && !Order(stops, now).Select(m => m.Id).SequenceEqual(stops.Select(m => m.Id), StringComparer.Ordinal);
     }
 

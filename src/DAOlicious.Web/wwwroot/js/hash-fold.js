@@ -43,6 +43,12 @@
         openTarget(jumped);
     };
 
+    // data-close-fold: the choice this fold was opened for is made.
+    document.addEventListener('submit', e => {
+        const fold = e.target instanceof Element && e.target.matches('[data-close-fold]') && e.target.closest('details');
+        if (fold) fold.open = false;
+    }, true);
+
     // "toggle" does not bubble; capture it on the document for every fold.
     document.addEventListener('toggle', e => {
         const fold = e.target;

@@ -1,0 +1,40 @@
+@using DAOlicious.Web.Shopping
+@* On top of the unfolded market on the shopping list: the household's markets as tiles, one tap
+   goes shopping there instead. The chosen one leads; then "no market" and "+" for the sheet with
+   all of them, a second stop and new ones. A tap folds the part again (js/hash-fold.js). *@
+<div class="market-tiles" role="group" aria-label="@T["Shopping.Trip.Title"]">
+    @if (Chosen is not null)
+    {
+        <span class="market-tile market-line" aria-current="true"><Icon Name="check" /><MarketLine Market="Chosen" Household="Markets" Short /></span>
+    }
+    @foreach (var market in Markets.Where(m => m.Id != Chosen?.Id).Take(MaxTiles))
+    {
+        <form method="post" data-enhance data-close-fold action="@ShoppingEndpoints.TripPath">
+            <AntiforgeryToken />
+            <input type="hidden" name="id" value="@market.Id" />
+            <button type="submit" name="step" value="now" class="market-tile market-line" title="@market.Name"><MarketLine Market="market" Household="Markets" Short /></button>
+        </form>
+    }
+    @if (Chosen is not null)
+    {
+        @* Without an id the whole trip ends, later stops included. *@
+        <form method="post" data-enhance data-close-fold data-trip-end="@Chosen.Id" action="@ShoppingEndpoints.TripPath">
+            <AntiforgeryToken />
+            <input type="hidden" name="id" value="" />
+            <button type="submit" class="market-tile"><Icon Name="x" />@T["Shopping.Trip.End"]</button>
+        </form>
+    }
+    <button type="button" class="market-tile" popovertarget="@TripMarkets.SheetId" aria-haspopup="dialog"
+            aria-label="@T["Shopping.Trip.More"]" title="@T["Shopping.Trip.More"]"><Icon Name="plus" /></button>
+</div>
+
+@code {
+    /// <summary>More than this would push the list away; the sheet behind "+" has them all.</summary>
+    private const int MaxTiles = 5;
+
+    /// <summary>The household's markets in the order that helps now (<see cref="MarketTrip.Order"/>).</summary>
+    [Parameter, EditorRequired] public IReadOnlyList<Market> Markets { get; set; } = [];
+
+    /// <summary>The market of this trip; null while none is chosen.</summary>
+    [Parameter] public Market? Chosen { get; set; }
+}

@@ -63,7 +63,7 @@ public sealed class ShoppingTripStopsTests : IDisposable
         store.ChooseTrip("node/1");
         store.AddTripStop("node/2");
 
-        store.ChooseTrip("node/1"); // "Nicht mehr hier"
+        store.ChooseTrip("node/1"); // "Ohne Markt"
         Assert.Equal(["node/2"], store.TripMarketIds());
 
         store.RemoveTripStop("node/2");

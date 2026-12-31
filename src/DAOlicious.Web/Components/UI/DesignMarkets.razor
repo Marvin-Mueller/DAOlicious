@@ -1,0 +1,30 @@
+@using DAOlicious.Web.Shopping
+@inject AudienceResolver Audiences
+@* Design catalogue: a market in one line, the tiles to change it and its hours as a week. Inert: the samples are no markets of the household. *@
+<section class="section" aria-labelledby="ds-markets">
+    <h2 id="ds-markets" class="section__title">Markt</h2>
+    <div class="ds-markets" inert>
+        <span class="market-line"><MarketLine Market="_open" Household="_all" /></span>
+        <span class="market-line"><MarketLine Market="_shut" Household="_all" /></span>
+        <MarketTiles Markets="_all" Chosen="_open" />
+        <MarketWeek Market="_open" />
+    </div>
+</section>
+
+@code {
+    private Market _open = default!;
+    private Market _shut = default!;
+    private IReadOnlyList<Market> _all = [];
+
+    /// <inheritdoc />
+    protected override void OnInitialized()
+    {
+        var inThreeDays = ((int)Audiences.LocalNow().DayOfWeek + 2) % 7;
+        _open = Sample("Dorfladen", [.. Enumerable.Range(0, 6).Select(day => new MarketHours(day, "07:00", "21:00"))]);
+        _shut = Sample("Hofladen", [new MarketHours(inThreeDays, "08:00", "12:00")]);
+        _all = [_open, _shut];
+    }
+
+    private static Market Sample(string name, IReadOnlyList<MarketHours> hours) =>
+        new("sample/" + name, "", name, "", "", 0, 0, null, Hours: hours, HoursComplete: true);
+}

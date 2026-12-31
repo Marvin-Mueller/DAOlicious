@@ -234,8 +234,8 @@ The review should start right away, not only at the next safety-net run:
    `fire_trigger`, without extra text; find the trigger id by name via `list_triggers`).
    It starts a fresh, independent session that checks all PRs with `auto:review-requested`.
    Follow the fire rules in [limits.md](limits.md) ("Start budget and run ledger"):
-   run `scripts/run-budget.sh review` first; on `fire=no` (enough review runs are
-   active and will pick your PR up before they end, or the start budget is used up) do **not** fire
+   run `scripts/run-budget.sh review` first; on `fire=no` (all review places are
+   taken, a run fired moments ago will take your PR, or the start budget is used up) do **not** fire
    and go on with step 3.
 2. If firing fails (not if you skipped it on purpose): start a **review subagent** with an empty context (agent tool, type
    `general-purpose`). It gets only: "You are the independent review agent of DAOlicious.
