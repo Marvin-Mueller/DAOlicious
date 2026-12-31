@@ -12,21 +12,15 @@ namespace DAOlicious.Knowledge.Tests;
 /// </summary>
 public class SubstitutionAuditTests
 {
-    private static readonly KnowledgeBase Kb = KnowledgeBase.Create(TestSighi.Load());
+    private static readonly KnowledgeBase Kb = EverySwap.Kb;
 
     private static IEnumerable<Substitution> AllOf(string from) =>
-        Enum.GetValues<CookingContext>()
-            .SelectMany(c => Kb.FindAll(from, from, c))
-            .DistinctBy(s => (s.ToDisplay, s.Context));
+        EverySwap.Of(from).DistinctBy(s => (s.ToDisplay, s.Context));
 
     public static TheoryData<string, string, CookingContext> AllSubstitutes()
     {
-        var sources = TraitMatcher.LoadEmbedded().Entries.Where(e => e.Alternatives.Count > 0).Select(e => e.Key)
-            .Concat(new SubstitutionRepository().Entries.Select(e => e.FromCanonical))
-            .Distinct(StringComparer.Ordinal);
-
         var data = new TheoryData<string, string, CookingContext>();
-        foreach (var from in sources)
+        foreach (var from in EverySwap.Foods)
         {
             foreach (var s in AllOf(from).Where(s => !s.LabelCheck))
             {
