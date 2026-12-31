@@ -21,8 +21,10 @@ public static class FeedbackEndpoints
         _ = app.MapGet("/ops/feedback", (FeedbackStore store, OutsideChecks outside) =>
         {
             // Only the hourly watch reads this, so its call tells that the feedback is still fetched.
+            // Noted after the read: a fetch that fails here every hour must count as overdue.
+            var pending = store.Pending();
             outside.CheckRan();
-            return Results.Ok(store.Pending());
+            return Results.Ok(pending);
         });
 
         _ = app.MapPost("/ops/feedback/done", (FiledRequest request, FeedbackStore store) =>

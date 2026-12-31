@@ -319,21 +319,44 @@ def test_a_refused_feedback_stops_neither_the_others_nor_the_deletion(
         if path == "issues":
             if fields[1] == "title=Feedback: two":
                 sys.exit("::error::GitHub refused issues: no")
+            if "\0" in fields[1]:
+                raise ValueError("embedded null byte")
             opened.append(fields[1])
-        return [{"name": "feedback"}] if path.startswith("labels?") else []
+        labels = [{"name": "feedback"}, {"name": "watch"}, {"name": "prod-error"}]
+        return labels if path.startswith("labels?") else []
 
     def ask_app(path: str, password: str, send: dict | None = None) -> list | dict:
         sent.append(send)
-        texts = ("one", "two", "three")
+        texts = ("one", "two", "nul\0", "three")
         return [{"id": t, "text": t} for t in texts] if send is None else {}
 
     monkeypatch.setattr(watch, "github", github)
     monkeypatch.setattr(watch, "ask_app", ask_app)
-    monkeypatch.setattr(watch, "read_status", lambda password: FINE)
+    monkeypatch.setattr(watch, "read_status", lambda password: FINE | {"health": "Unhealthy"})
     monkeypatch.setenv("SITE_PASSWORD", "x")
     monkeypatch.setenv("GH_TOKEN", "x")
-    with pytest.raises(SystemExit, match="refused issues"):
+    with pytest.raises(SystemExit) as end:
         watch.main()
-    assert opened == ["title=Feedback: one", "title=Feedback: three"]
+    assert "refused issues" in str(end.value)
+    assert "not filed: ValueError" in str(end.value)
+    assert "nul" not in str(end.value)
+    assert opened == [
+        "title=Feedback: one",
+        "title=Feedback: three",
+        f"title={watch.UNHEALTHY.title}",
+    ]
     assert sent == [None, {"ids": ["one", "three"]}]
     assert deleted == ["releases/assets/1"]
+
+
+def test_an_answer_cut_off_is_no_answer(
+    watch: ModuleType, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    import http.client  # noqa: PLC0415
+
+    def cut_off(request: object, timeout: int) -> None:
+        raise http.client.IncompleteRead(b"private")
+
+    monkeypatch.setattr(watch.urllib.request, "urlopen", cut_off)
+    assert watch.ask_app("/ops/feedback", "x") is None
+    assert capsys.readouterr().out == "/ops/feedback: IncompleteRead\n"

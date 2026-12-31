@@ -144,7 +144,9 @@ def ask_app(path: str, password: str, send: dict | None = None) -> list | dict |
             return json.load(answer)
     except urllib.error.HTTPError as error:
         print(f"{path}: HTTP {error.code}")
-    except (OSError, ValueError) as error:
+    # Also an answer cut off on the way (http.client): no failed request may end the run before
+    # the report.
+    except Exception as error:
         print(f"{path}: {type(error).__name__}")
     return None
 
@@ -309,25 +311,32 @@ def file_feedback(password: str) -> tuple[bool, list[str]]:
     refused: list[str] = []
     try:
         ensure_labels({FEEDBACK_LABEL} if pending else set())
+        for item in pending:
+            try:
+                text = str(item.get("text") or "")
+                quoted = "\n".join(f"> {line}" for line in text.splitlines())
+                body = (
+                    f"{quoted}\n\n_From the app, {item.get('time')}, version "
+                    f"`{item.get('version')}`, language `{item.get('language')}`. "
+                    f"Id `{item.get('id')}`._"
+                )
+                title = f"title=Feedback: {' '.join(text.split())[:70]}"
+                label = f"labels[]={FEEDBACK_LABEL}"
+                github("issues", "-f", title, "-f", f"body={body}", "-f", label)
+                filed.append(item["id"])
+            except SystemExit as refusal:
+                refused.append(str(refusal))
+            # Users write the text: whatever it does to this run (a NUL character cannot be
+            # passed on at all), the message waits and would do it again every hour. Only the
+            # kind goes into the public log.
+            except Exception as error:
+                refused.append(f"::error::A feedback message was not filed: {type(error).__name__}")
     except SystemExit as refusal:
-        return True, [str(refusal)]
-    for item in pending:
-        try:
-            text = str(item.get("text") or "")
-            quoted = "\n".join(f"> {line}" for line in text.splitlines())
-            body = (
-                f"{quoted}\n\n_From the app, {item.get('time')}, version `{item.get('version')}`, "
-                f"language `{item.get('language')}`. Id `{item.get('id')}`._"
-            )
-            title = f"title=Feedback: {' '.join(text.split())[:70]}"
-            label = f"labels[]={FEEDBACK_LABEL}"
-            github("issues", "-f", title, "-f", f"body={body}", "-f", label)
-            filed.append(item["id"])
-        except SystemExit as refusal:
-            refused.append(str(refusal))
-    # What is an issue already must not be filed again.
-    if filed and ask_app("/ops/feedback/done", password, {"ids": filed}) is None:
-        print("::warning::Filed feedback could not be marked, it will be filed again")
+        refused.append(str(refusal))
+    finally:
+        # What is an issue already must not be filed again.
+        if filed and ask_app("/ops/feedback/done", password, {"ids": filed}) is None:
+            print("::warning::Filed feedback could not be marked, it will be filed again")
     return True, refused
 
 
@@ -389,6 +398,7 @@ def main() -> None:
     # After the report: a refused deletion ends the run, and must not hide an outage.
     delete_expired(backups, now)
     # Red only for something new: GitHub mails the maintainer once per problem, not every hour.
+    # Feedback that could not be filed keeps the run red until it is: it waits in the app.
     if new or refused:
         sys.exit("\n".join([*(f"::error::{p.title}" for p in new), *refused]))
 
