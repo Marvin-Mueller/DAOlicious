@@ -8,12 +8,13 @@ that suit the people of "Today for". Which portals are read, and why only those:
    `ImportJobKind.Discover` runs `daolicious_ingest.discover`. If the machine slept, it runs when
    the machine next wakes, so new finds can appear a few minutes after the first visit of the day.
    A failed try is repeated after an hour, three tries a day. A night in which the portal gave
-   nothing to read (forbidden, empty, no page could be read) counts as failed. The search gives way: an import or any
-   other job somebody waits for stops it at once, which counts as a failed try.
+   nothing to read (forbidden, empty, no page could be read) counts as failed. The search gives way: an import, any
+   other job somebody waits for and the re-rating after a homemade ingredient changed stop it at once, which counts
+   as a failed try.
    One portal out of reach does not keep the others from being read; the next try asks only the
    ones that failed.
 2. **What is read**: per portal robots.txt, the sitemap and at most six recipe pages, with the crawl
-   delay between them. Migusto and Swissmilk only while there is a single household (`HouseholdOnlyPortals`).
+   delay between them. Migusto and Swissmilk only when the installation names them (`PrivatePortals`).
    `ingest_meta` remembers read pages (`discover_seen:`), the portal's highest number
    (`discover_newest:`) and the day it was done (`discover_day:`). Each page is rated and stored
    before the next one is asked for, so a stopped run keeps its finds, and the next try reads only
@@ -24,8 +25,8 @@ that suit the people of "Today for". Which portals are read, and why only those:
 4. **What is shown** (`NewFinds`): Green first, then "With changes"; within each what the party
    probably likes first ([learned taste](../plans/learned-taste.md)), then the newest. Left out: Red,
    unchecked, anything somebody dislikes, and recipes the household has (also in the trash). Finds
-   rated in an older flags format are hidden, and those of Migusto and Swissmilk once there is a second
-   household. Not considered: who likes it mild, because the stored lines do not say whether one is hot. The roles come from the heuristic alone; the import after a
+   rated in an older flags format are hidden, and those of a portal for private use the installation
+   does not name (`PrivatePortals`). Not considered: who likes it mild, because the stored lines do not say whether one is hot. The roles come from the heuristic alone; the import after a
    tap may ask Claude and can end with another verdict. Nothing fits: no card.
 5. **A tap** posts the find's id; the server takes the address from its own row, starts the normal
    import and opens the recipe.
