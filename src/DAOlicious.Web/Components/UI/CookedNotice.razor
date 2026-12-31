@@ -1,0 +1,57 @@
+@using DAOlicious.Web.Household
+@using DAOlicious.Web.Recipes
+@using DAOlicious.Web.Shopping
+@inject CookedStore Cooked
+@inject StapleStore Staples
+@inject ShoppingListStore List
+@inject AudienceResolver Audiences
+@inject TimeProvider Time
+
+@* What finishing the cooking stored, on the recipe page it leads to (docs/features/after-cooking.md):
+   nothing was asked before, so everything is named here and one tap takes it back. *@
+@if (_dish is { } dish)
+{
+    <Notice Kind="success" Toast Class="notice--undo">
+        <div class="cooked-notice" data-cooked>
+            @if (_names.Count > 0)
+            {
+                <span>@T["Cook.Finish.Noted", T.Text(TextRef.List(_names))]</span>
+            }
+            @if (dish.TakenOut.Count > 0)
+            {
+                <span>@T["Pantry.Cooked.Out", CookedText.TakenOut(dish, T)]</span>
+            }
+            @if (dish.Opened.Count > 0)
+            {
+                <span>@T["Pantry.Cooked.Opened", CookedText.Opened(dish, T)]</span>
+            }
+            @if (_restocked.Count > 0)
+            {
+                <span data-restocked>@T.Plural("Pantry.Cooked.Restocked", _restocked.Count, string.Join(", ", _restocked))</span>
+            }
+            @if (_names.Count == 0 && !dish.ChangedPantry)
+            {
+                <span>@T["Cook.Finish.Saved"]</span>
+            }
+        </div>
+        <CookedUndo Id="@dish.Id" />
+    </Notice>
+}
+
+@code {
+    /// <summary>The recipe on the page.</summary>
+    [Parameter, EditorRequired] public string RecipeId { get; set; } = "";
+
+    [SupplyParameterFromQuery(Name = CookFinish.Param)] private string? Id { get; set; }
+
+    private CookedDish? _dish;
+    private IReadOnlyList<string> _names = [];
+    private IReadOnlyList<string> _restocked = [];
+
+    protected override void OnParametersSet()
+    {
+        _dish = Id is null ? null : Cooked.Recent(Time.GetUtcNow()).FirstOrDefault(d => d.Id == Id && d.RecipeId == RecipeId);
+        _names = _dish is null ? [] : [.. Audiences.People.Where(p => _dish.Answers.Any(a => a.PersonId == p.Id)).Select(p => p.Name)];
+        _restocked = _dish is null ? [] : [.. _dish.Restocked.Select(s => s.Name)];
+    }
+}
