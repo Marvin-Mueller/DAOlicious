@@ -2,9 +2,9 @@
 @using DAOlicious.Web.Shopping
 @inject ShoppingPriceStore Prices
 @inject DAOlicious.Web.Household.FeatureAreaStore Areas
-@* The list at a glance under the switch (prototype): how many lines are still open of all, and
+@* The list at a glance in its top line: how many lines are still open of all, and
    what the open ones cost about, from the household's own paid prices at the trip's market. *@
-<p class="hint shop-count" data-testid="shop-count">
+<span class="hint shop-count" data-testid="shop-count">
     <span data-count-roll="shop-open">@T["Shopping.OpenOf", Open.Count, Total]</span>
     @if (Cost() is { } cost)
     {
@@ -12,7 +12,7 @@
             ? T["Shopping.Section.Cost", Money(cost.Sum)]
             : T["Shopping.Section.CostPartial", Money(cost.Sum), cost.Known, cost.Items])</span></span>
     }
-</p>
+</span>
 
 @code {
     /// <summary>The open lines.</summary>

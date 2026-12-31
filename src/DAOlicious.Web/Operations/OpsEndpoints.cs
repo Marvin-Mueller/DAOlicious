@@ -3,8 +3,8 @@ using Microsoft.Extensions.Diagnostics.HealthChecks;
 namespace DAOlicious.Web.Operations;
 
 /// <summary>
-/// Machine-readable operations endpoints for the scheduled ops check and the deploy
-/// smoke test (<c>ops.yml</c> in the private DAOlicious-data repo, <c>deploy.yml</c>). Behind the site
+/// Machine-readable operations endpoints for the hourly watch and the deploy
+/// smoke test (<c>watch.yml</c>, <c>deploy.yml</c>). Behind the site
 /// password like every page except <c>/healthz</c>. Read-only on the recipe DB.
 /// </summary>
 public static class OpsEndpoints
@@ -85,7 +85,7 @@ public static class OpsEndpoints
                 },
                 // How often the watchdog had to restart a hanging app (deploy/watchdog.sh).
                 restarts = new { last24Hours = restarts.Count, lastAt = restarts.Count == 0 ? (DateTimeOffset?)null : restarts[^1] },
-                // Whether the scheduled check of the data repo still comes.
+                // Whether the watch still fetches the feedback.
                 outsideChecks = outside.State(),
                 disk = disk is null ? null : new { freeBytes = disk.AvailableFreeSpace, totalBytes = disk.TotalSize },
                 // Further households against the sign-up limit and the volume's use:

@@ -145,7 +145,8 @@ public static partial class RecipeImportHelper
     }
 
     /// <summary>
-    /// Parses a single stdout line of the form <c>Progress: 3/12 &lt;url&gt;</c>.
+    /// Parses a single stdout line of the form <c>Progress: 3/12 &lt;url&gt;</c> or
+    /// <c>Found: {json}</c> (the recipe a single import has read).
     /// </summary>
     /// <returns>The parsed progress, or <see langword="null"/> for any other line.</returns>
     public static ImportProgress? ParseProgressLine(string? line)
@@ -153,6 +154,11 @@ public static partial class RecipeImportHelper
         if (string.IsNullOrWhiteSpace(line))
         {
             return null;
+        }
+
+        if (ImportSketch.ParseLine(line) is { } sketch)
+        {
+            return new ImportProgress(1, 1, null, sketch);
         }
 
         var match = ProgressLineRegex().Match(line);

@@ -92,18 +92,12 @@ export async function savePerson(page: Page): Promise<void> {
 }
 
 /**
- * After "Speichern" on a draft check page: saving runs in the background and the app is back on
- * the recipe list. Waits until the recipe is in (searching for its title), then opens it.
+ * After "Speichern" on a draft check page: saving runs in the background, and the page of the
+ * recipe taking shape opens it by itself once it is in.
  */
 export async function openSavedRecipe(page: Page, title: string, timeout = 30_000): Promise<void> {
-  await expect(page).toHaveURL(/\/(\?.*)?$/);
-  const link = page.locator('a[href^="/recipe/"]', { hasText: title }).first();
-  await expect(async () => {
-    await page.goto(`/?q=${encodeURIComponent(title)}`);
-    await expect(link).toBeVisible({ timeout: 1_000 });
-  }).toPass({ timeout });
-  await link.click();
-  await expect(page).toHaveURL(/\/recipe\/[^/]+$/);
+  await expect(page).toHaveURL(/\/recipe\/[^/]+$/, { timeout });
+  await expect(page.locator('h1')).toHaveText(title);
 }
 
 /** The household's day (Zurich, as the app counts) some days back, as yyyy-MM-dd: after 23:00 UTC the UTC date is a day behind. */
@@ -162,12 +156,21 @@ export async function openItem(page: Page, name: string): Promise<void> {
   await page.getByRole('button', { name: `${name}: Abteilung und Produkt` }).click();
 }
 
-/** Picks a market in the sheet behind the market card or, on a trip, behind "Lieber woanders?". */
+/** Unfolds the line of the trip's market (it stays unfolded for the browser session). */
+export async function unfoldTrip(page: Page): Promise<void> {
+  const fold = page.locator('.trip-market__fold');
+  if (await fold.getAttribute('open') === null) await fold.locator('summary').click();
+  await expect(fold).toHaveAttribute('open', '');
+}
+
+/** Picks a market in the sheet behind the "+" of the unfolded market line, and unfolds it again. */
 export async function pickMarket(page: Page, button: string | RegExp): Promise<void> {
+  await unfoldTrip(page);
   await page.locator('button[popovertarget="shop-markets"]').first().click();
   const sheet = page.locator('#shop-markets');
   await afterPost(page, () => sheet.getByRole('button', { name: button }).click());
   await expect(sheet).toBeHidden();
+  await unfoldTrip(page);
 }
 
 /**
@@ -206,3 +209,17 @@ export async function expectTourSpotOn(page: Page, target: Locator) {
     return spot && box ? Math.max(Math.abs(spot.x + 6 - box.x), Math.abs(spot.y + 6 - box.y), Math.abs(spot.height - 12 - box.height)) : Infinity;
   }).toBeLessThanOrEqual(2);
 }
+
+/** Notes in every frame which closed sheets are drawn, for a page that is still to be opened. */
+export const watchClosedSheets = (page: Page) => page.addInitScript(() => {
+  const seen = new Set<string>();
+  Object.assign(window, { closedSheets: seen });
+  const look = () => {
+    for (const el of document.querySelectorAll('[popover]:not(:popover-open)')) {
+      if (getComputedStyle(el).display !== 'none') seen.add(`${location.pathname} ${el.id || el.className}`);
+    }
+    requestAnimationFrame(look);
+  };
+  requestAnimationFrame(look);
+});
+export const closedSheetsSeen = (page: Page) => page.evaluate(() => [...(window as unknown as { closedSheets: Set<string> }).closedSheets]);

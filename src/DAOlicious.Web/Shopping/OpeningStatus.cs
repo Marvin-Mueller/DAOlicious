@@ -53,18 +53,48 @@ public sealed record OpeningStatus(OpeningState State, DateTime At = default, Da
     /// <summary>Days from today to the opening (0 today, 1 tomorrow, …).</summary>
     public int DaysAhead => (At.Date - Now.Date).Days;
 
-    /// <summary>The status of a market at local time <paramref name="now"/>.</summary>
+    /// <summary>
+    /// The status of a market at local time <paramref name="now"/>, public holidays included. Where a
+    /// holiday leaves it open, it is unknown; closed now but unclear until when is <see cref="OpeningState.Closed"/>.
+    /// </summary>
+    public static OpeningStatus Of(Market market, DateTime now)
+    {
+        ArgumentNullException.ThrowIfNull(market);
+        var usual = Of(market.Hours, market.HoursComplete, now);
+        if (usual.State is OpeningState.Unknown or OpeningState.AlwaysOpen or OpeningState.Closed)
+        {
+            return usual;
+        }
+
+        var today = PublicHolidays.EffectOn(market, now);
+        if (today == HolidayEffect.Doubtful)
+        {
+            return UnknownStatus;
+        }
+
+        var status = Of(market.Hours, market.HoursComplete, now, d => PublicHolidays.EffectOn(market, d) == HolidayEffect.Shut);
+        var open = status.State is OpeningState.OpenUntil or OpeningState.ClosingSoon;
+        return (open, today, status.State) switch
+        {
+            (true, HolidayEffect.ShortDay, _) => UnknownStatus,
+            (_, _, OpeningState.Opens) when PublicHolidays.EffectOn(market, status.At) == HolidayEffect.Doubtful => new(OpeningState.Closed, Now: now),
+            _ => status,
+        };
+    }
+
+    /// <summary>The status by the weekly hours alone.</summary>
     /// <param name="hours">Stored intervals; empty with <paramref name="complete"/> true means closed all week.</param>
     /// <param name="complete">Whether the ingest could read every rule; otherwise the status is unknown.</param>
     /// <param name="now">Local time in the household's zone.</param>
-    public static OpeningStatus Of(IReadOnlyList<MarketHours>? hours, bool complete, DateTime now)
+    /// <param name="shut">Dates on which it stays closed whatever the weekday says.</param>
+    public static OpeningStatus Of(IReadOnlyList<MarketHours>? hours, bool complete, DateTime now, Func<DateTime, bool>? shut = null)
     {
         if (!complete || hours is null)
         {
             return UnknownStatus;
         }
 
-        var spans = Spans(hours, now.Date);
+        var spans = Spans(hours, now.Date, shut);
         if (spans is null)
         {
             return UnknownStatus;
@@ -100,12 +130,17 @@ public sealed record OpeningStatus(OpeningState State, DateTime At = default, Da
     /// Open spans from yesterday to a week ahead, sorted and merged where they touch (so
     /// "Mo 00:00-24:00" next to "Tu 00:00-24:00" is one span). Null when a time is unreadable.
     /// </summary>
-    private static List<(DateTime Start, DateTime End)>? Spans(IReadOnlyList<MarketHours> hours, DateTime today)
+    private static List<(DateTime Start, DateTime End)>? Spans(IReadOnlyList<MarketHours> hours, DateTime today, Func<DateTime, bool>? shut)
     {
         List<(DateTime Start, DateTime End)> spans = [];
         for (var offset = -1; offset <= 8; offset++)
         {
             var date = today.AddDays(offset);
+            if (shut?.Invoke(date) == true)
+            {
+                continue;
+            }
+
             var weekday = ((int)date.DayOfWeek + 6) % 7;
             foreach (var h in hours.Where(h => h.Day == weekday))
             {
