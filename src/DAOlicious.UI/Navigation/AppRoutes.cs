@@ -109,6 +109,7 @@ public static class AppRoutes
         new("/week/menu", AppRouteKind.Browser),
         new("/journey", AppRouteKind.Browser),
         new("/cookbook", AppRouteKind.Browser),
+        new("/cookbook/order", AppRouteKind.Browser),
         new("/import", AppRouteKind.Browser),
         new("/import/status/{JobId}", AppRouteKind.Browser),
         new("/import/draft/{DraftId}", AppRouteKind.Browser),

@@ -61,6 +61,15 @@ public sealed class RecipeTriedListTests
     }
 
     [Fact]
+    public void AllGoodRightAfterCooking_IsNoProofYet()
+    {
+        var early = new RecipeExtras("huhn", Tried: [new TriedEntry("kim", true, Day, At: DateTimeOffset.UnixEpoch)]);
+
+        Assert.Empty(RecipeTriedList.Marks(early, [Kim]));
+        Assert.False(RecipeTriedList.ByEveryone(early, [Kim]));
+    }
+
+    [Fact]
     public void Filter_ReadsAndWritesTheUrl()
     {
         var view = RecipeListView.From(new QueryCollection(Microsoft.AspNetCore.WebUtilities.QueryHelpers.ParseQuery("?tolerated=1")));

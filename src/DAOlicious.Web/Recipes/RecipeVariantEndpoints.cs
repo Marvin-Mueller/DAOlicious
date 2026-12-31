@@ -115,4 +115,23 @@ public static class RecipeVariantEndpoints
             ? variant.On(original).EvaluatedFor(audience.Settings)
             : null;
     }
+
+    /// <summary>
+    /// The accepted written version the cooking mode shows instead of the adapted
+    /// <paramref name="recipe"/>, or null. It has its own steps, so it cannot say when to take a
+    /// chosen portion out: with one, the recipe is cooked line by line, as on the recipe page.
+    /// </summary>
+    public static RecipeDetail? Cooked(IServiceProvider services, RecipeDetail recipe, ActiveAudience audience)
+    {
+        ArgumentNullException.ThrowIfNull(services);
+        ArgumentNullException.ThrowIfNull(recipe);
+        ArgumentNullException.ThrowIfNull(audience);
+        var recipes = services.GetRequiredService<IRecipeQuery>();
+        var household = services.CurrentHousehold();
+        return TasteSplits.Picked(recipe, audience.People).Count == 0
+            && StateFor(recipe.Id, recipes, household.Extras, audience, services.GetRequiredService<IImportJobScheduler>(),
+                services.GetRequiredService<DraftReading>(), household.Id) is { } written
+            ? AcceptedVersion(written, recipe.Id, recipes, audience)
+            : null;
+    }
 }

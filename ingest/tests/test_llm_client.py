@@ -118,6 +118,21 @@ def test_setup_none_without_key_or_when_switched_off():
     assert setup_from_env({"ANTHROPIC_API_KEY": "k", "DAO_TEST": "off"}, None, OPTIONS) is None
 
 
+def test_setup_client_is_the_real_one_at_the_first_request():
+    setup = setup_from_env({"ANTHROPIC_API_KEY": "k"}, None, OPTIONS)
+    assert setup is not None
+    assert isinstance(
+        setup.client.beta.messages, type(anthropic.Anthropic(api_key="k").beta.messages)
+    )
+    assert setup.client.beta.messages._client.api_key == "k"
+    assert setup.client.beta.messages._client.max_retries == OPTIONS.max_retries
+
+
+def test_setup_none_without_the_package(monkeypatch):
+    monkeypatch.setattr("importlib.util.find_spec", lambda _name: None)
+    assert setup_from_env({"ANTHROPIC_API_KEY": "k"}, None, OPTIONS) is None
+
+
 def test_setup_defaults_next_to_the_db():
     setup = setup_from_env({"ANTHROPIC_API_KEY": "k"}, "/data/recipes.db", OPTIONS)
     assert setup is not None
