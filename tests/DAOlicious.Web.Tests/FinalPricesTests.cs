@@ -133,6 +133,68 @@ public sealed class FinalPricesTests
         _ = Assert.Single(MarketSuggestions.For([rice], [Swiss, German], products, prices, On(160)));
     }
 
+    [Theory]
+    [InlineData("Eier", "24", 6, PackSize.Pieces)]
+    [InlineData("3 kg Reis", "", 500, PackSize.Grams)]
+    public void ALineCosts_AsManyPacksAsItNeeds(string name, string quantity, int size, string unit)
+    {
+        var line = Line(name, quantity);
+        var pack = new PackSize(size, unit);
+        var packs = name == "Eier" ? 4 : 6;
+
+        Assert.Equal(3m * packs, FinalPrices.CostOf(line, Paid(3m, German, pack)));
+        Assert.Null(On(174 - (3 * packs)).Compare(line, Paid(3m, German, pack), Paid(5m, Swiss, pack)));
+        Assert.NotNull(On(173 - (3 * packs)).Compare(line, Paid(3m, German, pack), Paid(5m, Swiss, pack)));
+    }
+
+    [Fact]
+    public void AnAmountInTheName_CountsItsPacksInTheSum()
+    {
+        var prices = new Dictionary<string, IReadOnlyList<PaidPrice>>
+        {
+            [ShoppingPriceStore.Key("3 kg Reis")] = [new("X", "3 kg Reis", 3m, German.Name, At, new PackSize(500, PackSize.Grams), Currency.Euro)],
+        };
+
+        Assert.Equal(18m, BorderCount.Of([Entry("3 kg Reis")], [German], [German, Swiss], MarketCountry.Switzerland, Alone, prices, Today)?.Value?.Sum);
+    }
+
+    [Fact]
+    public void ALinePlannedAbroadOffTheTrip_IsNotCountedTwice()
+    {
+        var other = new Market("d2", "rewe", "Rewe Demo", "79761 Waldshut", "", 47.62, 8.21, null);
+        var meat = Line("Hackfleisch 1 kg", "") with { MarketId = other.Id };
+        var final = Planned(other, meat.Name, 30);
+
+        // 170 with this line at 30: at 20 it is 160, and its kilogram of meat is counted already.
+        var prices = new Dictionary<string, IReadOnlyList<PaidPrice>> { [ShoppingPriceStore.Key(meat.Name)] = [Paid(20m, German)] };
+        Assert.Equal(German, Assert.Single(MarketSuggestions.For([meat], [Swiss, German], new Dictionary<string, ItemProduct>(), prices, final)).Market);
+    }
+
+    [Fact]
+    public void ALineAlreadyAbroad_MayNotCostMoreThanTheLimitElsewhere()
+    {
+        var other = new Market("d2", "rewe", "Rewe Demo", "79761 Waldshut", "", 47.62, 8.21, null);
+        var rice = Line("Reis", "500 g") with { MarketId = other.Id };
+        var final = Planned(other, rice.Name, 2);
+        PaidPrice small = Paid(2m, other, new PackSize(500, PackSize.Grams)), large = Paid(12m, German, new PackSize(5000, PackSize.Grams));
+
+        Assert.Null(final.Compare(rice, large, small)); // 170 - 2 + 12
+        Assert.NotNull(final.Compare(rice, large with { Amount = 5m, Paid = new Money(5m, Currency.Euro) }, small));
+    }
+
+    /// <summary>170 euros abroad: a basket in the German shop and one line of <paramref name="cost"/> planned at another.</summary>
+    private static FinalPrices Planned(Market other, string name, int cost)
+    {
+        var prices = new Dictionary<string, IReadOnlyList<PaidPrice>>
+        {
+            [ShoppingPriceStore.Key("Korb")] = [new("X", "Korb", 170 - cost, German.Name, At, null, Currency.Euro)],
+            [ShoppingPriceStore.Key(name)] = [new("X", name, cost, other.Name, At, null, Currency.Euro)],
+        };
+        var count = BorderCount.Of(
+            [Entry("Korb"), Entry(name) with { MarketId = other.Id }], [German], [German, other, Swiss], MarketCountry.Switzerland, Alone, prices, Today);
+        return new FinalPrices(MarketCountry.Switzerland, [German, other, Swiss], count, Alone, Today);
+    }
+
     [Fact]
     public void TheSlipThatCounts_IsTheOneOfAnyShopOnTheList()
     {

@@ -225,7 +225,8 @@ public sealed record BorderCount(HomeRules Rules, IReadOnlyList<AllowanceUse> Us
             }
         }
 
-        var bought = entries.Select(e => e with { Basic = false }).ToList();
+        var bought = entries.Select(e => e with { Basic = false })
+            .Select(e => e.Amount is null && LineSize.Of(e.Name) is { } named ? e with { Amount = (double)named.Amount, Unit = named.Unit } : e).ToList();
         return (
             ShoppingCost.Of(bought, paidHere).Sum,
             bought.Where(e => !e.Done).GroupBy(e => ShoppingList.KeyOf(e.Name), StringComparer.Ordinal)

@@ -73,7 +73,7 @@ public sealed class FinalPrices(
         ArgumentNullException.ThrowIfNull(there);
         var counted = count?.OpenAbroad.Contains(line.Key) == true;
         var hasRoom = !IsAbroad(there) || GroupOf(line) is not { } group || (counted ? FreeOf(group) >= 0 : Fits(group, line, 0));
-        return hasRoom && (counted || !IsAbroad(there) || StaysFree(MarketOf(there), CostOf(line, there))) ? Compare(there, here) : null;
+        return hasRoom && (!IsAbroad(there) || StaysFree(MarketOf(there), CostOf(line, there) - PartOf(line))) ? Compare(there, here) : null;
     }
 
     /// <summary>Starts a round of suggestions, which together must respect the limits.</summary>
@@ -123,10 +123,19 @@ public sealed class FinalPrices(
     /// <summary>What the line adds to that market's sum now, all its packs together.</summary>
     internal decimal PartOf(Market market, ShoppingLine line) => count?.Parts.GetValueOrDefault((market.Id, line.Key)) ?? 0;
 
+    /// <summary>What the line is in the trip's sum with already, wherever abroad it is planned.</summary>
+    private decimal PartOf(ShoppingLine line) => count?.Parts.Where(p => p.Key.Line == line.Key).Sum(p => p.Value) ?? 0;
+
+    /// <summary>The market a line was put to, also when it is no stop of this trip.</summary>
+    internal Market? PlannedAt(ShoppingLine line) => favourites.FirstOrDefault(m => m.Id == line.MarketId);
+
     /// <summary>What the line costs at that price, in the money paid there, as many packs as it needs.</summary>
     internal static decimal CostOf(ShoppingLine line, PaidPrice price)
     {
-        var sizes = line.Quantity.Split(" + ").Select(LineSize.Of).ToList();
+        // An own line carries its amount in the name ("3 kg Reis"); a bare number counts pieces, as in BorderCount.
+        List<PackSize?> sizes = string.IsNullOrWhiteSpace(line.Quantity)
+            ? [LineSize.Of(line.Name)]
+            : [.. line.Quantity.Split(" + ").Select(q => LineSize.Of(q) ?? PackSize.Parse(q + " " + PackSize.Pieces))];
         var needed = sizes[0] is { } first && sizes.TrueForAll(s => s?.Unit == first.Unit) ? new PackSize(sizes.Sum(s => s!.Amount), first.Unit) : null;
         return (price.Paid?.Amount ?? price.Amount) * ShoppingCost.Packs(price, needed);
     }
@@ -139,7 +148,7 @@ public sealed class FinalPrices(
     {
         var sum = count?.Value?.Sum ?? 0;
         var limit = count?.Value?.FreeUpTo ?? (_rules is null ? decimal.MaxValue : BorderCount.FreeUpTo(_rules, party, market is null ? null : SlipAt(market)));
-        return sum > limit || sum + more <= limit;
+        return more <= 0 || sum > limit || sum + more <= limit;
     }
 
     internal AllowanceGroup? GroupOf(ShoppingLine line) => _rules?.Groups.FirstOrDefault(g => g.Holds(line.Name, line.Department));
@@ -178,12 +187,13 @@ public sealed class BorderRoom(FinalPrices prices)
     /// <summary>Notes that a line is bought at <paramref name="to"/>; false (and nothing noted) when a limit speaks against it.</summary>
     /// <param name="line">The line.</param>
     /// <param name="to">The suggested market.</param>
-    /// <param name="from">Where it would be bought now.</param>
+    /// <param name="from">Where it would be bought now; null when it is planned at a market off the trip.</param>
     /// <param name="price">Last price paid at <paramref name="to"/>; without one its value is unknown and not counted.</param>
     public bool Take(ShoppingLine line, Market to, Market? from, PaidPrice? price)
     {
         ArgumentNullException.ThrowIfNull(line);
         ArgumentNullException.ThrowIfNull(to);
+        from ??= prices.PlannedAt(line);
         var group = prices.IsAbroad(to) && !(from is not null && prices.IsAbroad(from)) ? prices.GroupOf(line) : null;
         var used = group is null ? 0 : _used.GetValueOrDefault(group.Key);
         if (group is not null && !prices.Fits(group, line, used))
