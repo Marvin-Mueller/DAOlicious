@@ -1,0 +1,60 @@
+/* The history: one row per thing the app added, pictures before words, the undo beside it as a symbol;
+   and its last picture on the camera page. */
+.page-header + .history { margin-top: var(--space-4); }
+.history__row { display: flex; align-items: center; gap: var(--space-2); scroll-margin-top: var(--space-16); }
+.history__thing { flex: 1; min-width: 0; }
+/* Undone: a line is drawn through the name, putting back takes it away again. */
+.history__title {
+    width: fit-content;
+    max-width: 100%;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    background: linear-gradient(currentcolor, currentcolor) 0 55% / 0 1px no-repeat;
+    transition: background-size var(--dur-slow) var(--ease), color var(--dur-fade) var(--ease);
+}
+.history__meta { display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--space-3); }
+.history__what { display: inline-flex; align-items: center; gap: var(--space-1); }
+.history__what .icon { width: 1.125rem; height: 1.125rem; }
+.history__undo { flex: none; margin: 0; }
+.history__thing .history-picture { transition: opacity var(--dur-fade) var(--ease); }
+.history__row--undone .history__title { color: var(--color-text-2); background-size: 100% 1px; }
+.history__row--undone .history-picture { opacity: 0.4; }
+@media (forced-colors: active) {
+    .history__row--undone .history__title { text-decoration: line-through; }
+}
+
+.history-picture {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 3.5rem;
+    height: 3.5rem;
+    border-radius: var(--radius-inner);
+    background: var(--color-accent-soft);
+    color: var(--color-accent);
+    object-fit: cover;
+}
+.history-picture .icon { width: 1.75rem; height: 1.75rem; }
+.history-picture--foods { place-content: center; gap: var(--space-half); background: var(--color-surface-2); }
+.history-picture--foods .amount-line__icon { width: 2rem; height: 2rem; margin: 0; color: var(--color-text); }
+.history-picture--foods:not([data-foods="1"]) { grid-template-columns: repeat(2, auto); }
+.history-picture--foods:not([data-foods="1"]) .amount-line__icon { width: 1.375rem; height: 1.375rem; }
+
+.history-last {
+    position: absolute;
+    z-index: 1; /* also over the area that says why there is no picture */
+    right: var(--space-4);
+    bottom: calc(var(--space-4) + (4.25rem - var(--tap-min)) / 2); /* centred on the shutter */
+    width: var(--tap-min);
+    height: var(--tap-min);
+    overflow: hidden;
+    border: 2px solid var(--color-on-media);
+    border-radius: var(--radius-inner);
+}
+.history-last .history-picture { width: 100%; height: 100%; border-radius: 0; }
+.history-last .history-picture--foods:not([data-foods="1"]) .amount-line__icon { width: 1.125rem; height: 1.125rem; }
+.history-last:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 3px; }
+/* Without a picture the area draws its corners: inside them. */
+.scan-view[data-state]:not([data-state="live"]) .history-last { right: var(--space-6); bottom: var(--space-6); }
+.scan-view[data-found] .history-last { visibility: hidden; }
