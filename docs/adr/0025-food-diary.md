@@ -128,3 +128,6 @@ themselves; the rule keeps a diary from being read by accident or in passing, no
 determined member of the same household. An account that has a person keeps it: "That's me" is
 answered only for an account without one. The dish vote is no diary data, so people whose
 diary is kept can still be picked for there.
+
+The list starts with the version that brought it: accounts removed earlier are not in it, and
+their people count as people without an account.

@@ -60,6 +60,7 @@ public static class DataFiles
         BuyingHabitStore.FileName,
         RecipeExtrasStore.FileName,
         SubstituteExperienceStore.FileName,
+        CookNowStore.FileName,
         SubstitutePickStore.FileName,
         CookTogetherStore.FileName,
         // What the app added or took out in the last 30 days; meals only as an id (docs/features/history.md).
