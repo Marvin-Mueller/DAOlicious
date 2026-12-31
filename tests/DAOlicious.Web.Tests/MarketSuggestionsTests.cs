@@ -63,6 +63,19 @@ public sealed class MarketSuggestionsTests
     }
 
     [Fact]
+    public void Euro_and_franc_prices_are_never_compared()
+    {
+        var edeka = Shop("e", "Edeka Demo", "edeka");
+        var rewe = Shop("r", "Rewe Demo", "rewe");
+        var prices = Prices(("Reis", 3.00m, "Migros Limmatplatz"), ("Reis", 2.40m, "Edeka Demo"), ("Reis", 1.90m, "Rewe Demo"), ("Reis", 1.00m, "Coop City"));
+
+        Assert.Empty(MarketSuggestions.For([Line("Reis")], [Migros, edeka], NoProducts, prices));
+        // Coop's address says nothing about its country, so on a trip across the border it is left out too.
+        var suggestion = Assert.Single(MarketSuggestions.For([Line("Reis")], [edeka, Migros, rewe, Coop], NoProducts, prices));
+        Assert.Equal((rewe, 2.40m), (suggestion.Market, suggestion.Instead?.Amount));
+    }
+
+    [Fact]
     public void Prices_for_different_packs_are_not_compared()
     {
         var prices = new Dictionary<string, IReadOnlyList<PaidPrice>>

@@ -78,15 +78,16 @@ public sealed partial class ShoppingListStore(string filePath, Lock? gate = null
 
             var done = all
                 .Where(e => Replaced(e) && e.Done)
-                .Select(e => ShoppingList.KeyOf(e.Name))
-                .ToHashSet(StringComparer.Ordinal);
+                .GroupBy(e => ShoppingList.KeyOf(e.Name), StringComparer.Ordinal)
+                .ToDictionary(g => g.Key, g => g.First().BoughtAt, StringComparer.Ordinal);
             var before = ShoppingList.Bought(all).ToList();
             var putBack = PutBack(all.Where(e => e.RecipeId == recipeId), entries);
             _ = all.RemoveAll(Replaced);
             all.AddRange(WithLineMarkets(before, putBack.Select(e => e with
             {
                 Batch = batch,
-                Done = e.LeftOut is not true && (e.Done || done.Contains(ShoppingList.KeyOf(e.Name))),
+                Done = e.LeftOut is not true && (e.Done || done.ContainsKey(ShoppingList.KeyOf(e.Name))),
+                BoughtAt = e.BoughtAt ?? done.GetValueOrDefault(ShoppingList.KeyOf(e.Name)),
             })));
         });
 
@@ -102,10 +103,24 @@ public sealed partial class ShoppingListStore(string filePath, Lock? gate = null
             return false;
         }
 
-        var clean = ShoppingList.CleanName(name);
-        Change(all => all.AddRange(WithLineMarkets(all, [new ShoppingEntry(StoreText.NewId(), clean, null, null, null, [], false, null, null, false,
-            AddedBy: addedBy, Department: KnownDepartment(department))])));
+        AddOwn([(name, department)], addedBy);
         return true;
+    }
+
+    /// <summary>Adds several own entries at once; empty names are skipped.</summary>
+    public void AddOwn(IReadOnlyCollection<(string Name, string? Department)> items, string? addedBy = null)
+    {
+        ArgumentNullException.ThrowIfNull(items);
+        List<ShoppingEntry> entries =
+        [
+            .. items.Where(static i => !string.IsNullOrWhiteSpace(i.Name)).Select(i => new ShoppingEntry(
+                StoreText.NewId(), ShoppingList.CleanName(i.Name), null, null, null, [], false, null, null, false,
+                AddedBy: addedBy, Department: KnownDepartment(i.Department))),
+        ];
+        if (entries.Count > 0)
+        {
+            Change(all => all.AddRange(WithLineMarkets(all, entries)));
+        }
     }
 
     /// <summary>Prefix of the ids of entries typed in without a connection (ADR 0017).</summary>
@@ -167,9 +182,9 @@ public sealed partial class ShoppingListStore(string filePath, Lock? gate = null
             var done = !matching.All(e => e.Done);
             for (var i = 0; i < all.Count; i++)
             {
-                if (ShoppingList.KeyOf(all[i].Name) == key)
+                if (ShoppingList.KeyOf(all[i].Name) == key && all[i].Done != done)
                 {
-                    all[i] = all[i] with { Done = done };
+                    all[i] = Ticked(all[i], done);
                 }
             }
 
@@ -207,7 +222,7 @@ public sealed partial class ShoppingListStore(string filePath, Lock? gate = null
             {
                 if (wanted.TryGetValue(ShoppingList.KeyOf(all[i].Name), out var done) && all[i].Done != done)
                 {
-                    all[i] = all[i] with { Done = done };
+                    all[i] = Ticked(all[i], done);
                 }
             }
 
