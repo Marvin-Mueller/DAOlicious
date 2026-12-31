@@ -124,6 +124,7 @@ never hides a flag error.
 | 2026-12-10 | 105 (45 Fooby, 60 Betty Bossi, new sample) | 1193 | 0 | 63 lines unknown, 52 not on the histamine list | 2 of 50 | 2 false (egg in "Eierschwämme", molluscs in "Conchiglie"), 1 doubtful (gluten in "Lebkuchengewürz"), 1 missed (gluten in "Butterguetzli") | 2 (pesto and stock flakes behind a brand name) | First role count: 103 garnish lines of 100 g or 1 dl and more, details below |
 | 2026-12-20 | 32 Chefkoch (most-rated hits of ten searches) | 377 | 0 | 6 lines unknown, 24 not on the histamine list | 15 of 377 before the fixes (stray brackets 11, size words 4), 0 after | 3 doubtful (white pepper shown as black, thyme shown under its wild-thyme entry, plain "Eis" only may contain milk) | 0 | No Green, so no false green; details below |
 | 2026-12-22 | 102 (70 Betty Bossi, 32 Fooby, new sample) | 1034 | 0 | 40 lines unknown, 54 not on the histamine list | 14 of 416 different names | 2 false (gluten and nuts on potatoes, meat on edible flowers) | 2 (vegan yoghurt and vegan quark substitute) | Histamine too low on food preserved in oil or water; details below |
+| 2026-12-31 | 102 (70 Migusto, 32 Fooby, new sample) | 1013 | 0 | 37 lines unknown, 87 not on the histamine list | not counted | 1 false (nuts in "Nuss-Schinkli") | 2 (pork in "Nuss-Schinkli", possible celery in "Bratenfond") | First Migusto sample: a size behind "à" stays in the name; details below |
 
 ## 2026-12-09: first run
 
@@ -384,3 +385,32 @@ app offers, sent through parser and rating on `master` with the full list.
   `offered-swaps-known`.
 - **Open mixes.** About 15 names such as "TK-Gemüsemischung" or "Salatsauce" are unknown and name
   no possible allergen, their neighbours do. Row `open-mix-names`.
+
+## 2026-12-31: fifth sample, first time Migusto
+
+**Sample.** 102 recipes drawn at random (seed 20261231) from the recipe sitemaps of
+migusto.migros.ch (70, 3 s apart) and fooby.ch (32, 10 s apart as its robots.txt asks), read with
+the import's own scraper, parsed and scored with the real ingest and the full histamine list,
+without the LLM tie-breaker, nothing stored. Rated once on `master` and once with the size behind
+"à" taken off the lines, to see what that alone changes.
+
+| | `master` | without "à 200 g" |
+|---|---|---|
+| Unknown lines | 37 | 27 |
+| Not on the histamine list | 87 | 72 |
+| Allergens not checked | 7 | 8 |
+| Recipes without any gap | 34 | 41 |
+| Verdicts (Green / Yellow / Red, default settings) | 0 / 46 / 56 | 0 / 43 / 59 |
+
+- **Sizes behind "à".** "1 Aubergine à ca. 200 g" keeps the size in its name and finds no
+  histamine entry: 28 lines in 21 recipes, 26 with a gap, three recipes Yellow instead of Red. Row
+  `size-behind-a`.
+- **Missed and false allergens.** Two lines of 1,013: "Nuss-Schinkli" (a cut of ham) names nuts and
+  no pork, "Bratenfond" no possible celery. Rows `nut-cut-is-meat`, `fond-holds-celery`.
+- **Names.** Footnote marks ("Gewürznelken*"), small forms ("Pouletflügeli", "Schinkenwürfeli") and
+  harmless words ("Oliven ohne Stein") keep known foods from their entry. Rows
+  `footnote-marks-in-names`, `little-forms-of-names`, `plain-words-around-food`, `names-audit5`.
+- **Roles.** Every recipe has a defining line now (22 had none on 2026-12-22). One garnish line of
+  100 g and more besides water: a salmon fillet with its 600 g in brackets. Fat for frying is
+  defining when it shares a word with the title. Rows `piece-weight-in-bracket`,
+  `tin-and-topping-not-defining`.
