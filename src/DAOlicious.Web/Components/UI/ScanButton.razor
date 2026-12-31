@@ -1,0 +1,56 @@
+@using DAOlicious.Web.Household
+@using DAOlicious.Web.Import
+@inject IImportJobScheduler Jobs
+@inject DraftStore Drafts
+@inject IServiceProvider Services
+@* The one action beside the places (ADR 0095): camera, clipboard and photos for anything. While a
+   recipe is being added it carries a ring and leads back to it, on every page; a read recipe to
+   check or a failure leaves a mark until it was looked at. js/import-activity.js keeps it current. *@
+@if (_now is { State: not ImportActivityState.None, Job: { } job })
+{
+    <a href="@ImportActivity.StatusHref(job.Id)" class="scan-btn scan-btn--@Name" data-import="@Name" aria-label="@Label" title="@Label" data-tour="scan-any">
+        <Icon Name="scan-plus" />
+        @if (_now.State == ImportActivityState.Adding)
+        {
+            <span class="scan-btn__ring" aria-hidden="true"></span>
+            <Icon Name="check" Class="scan-btn__tick" />
+        }
+        else
+        {
+            <span class="scan-btn__mark" aria-hidden="true"></span>
+        }
+    </a>
+}
+else
+{
+    <a href="@ScanEndpoints.Path" class="scan-btn" aria-label="@T["Recognise.Entry"]" title="@T["Recognise.Entry"]" data-tour="scan-any"><Icon Name="scan-plus" /></a>
+}
+
+@code {
+    /// <summary>On the page of an import itself: the button starts something new there.</summary>
+    [Parameter] public bool Plain { get; set; }
+
+    private ImportActivity _now = new(ImportActivityState.None, null);
+
+    private string Name => _now.State switch
+    {
+        ImportActivityState.Adding => "adding",
+        ImportActivityState.Check => "check",
+        _ => "failed",
+    };
+
+    private string Label => _now.State switch
+    {
+        ImportActivityState.Adding => T["Import.Activity.Adding"],
+        ImportActivityState.Check => T["Import.Activity.Check"],
+        _ => T["Import.Activity.Failed"],
+    };
+
+    protected override void OnInitialized()
+    {
+        if (!Plain)
+        {
+            _now = ImportActivity.Of(Jobs, Drafts, Services.CurrentHousehold().Id);
+        }
+    }
+}

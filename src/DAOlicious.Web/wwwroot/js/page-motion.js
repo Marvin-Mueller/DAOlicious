@@ -122,8 +122,11 @@
     const uncookName = () => document.querySelectorAll('[data-move-cook]').forEach(el => { el.style.viewTransitionName = ''; delete el.dataset.moveCook; });
     const cookButton = () => document.querySelector('.section-dock__cook');
 
+    const unadd = () => document.querySelectorAll('[data-forming], .scan-btn').forEach(el => { el.style.viewTransitionName = ''; });
+
     const finish = () => {
         unname();
+        unadd();
         uncookName();
         uncard();
         running = null;
@@ -244,7 +247,10 @@
         // Blazor can announce the navigation from its own popstate listener, before ours ran:
         // the event being handled tells it too.
         const traversed = popped || window.event?.type === 'popstate';
-        const move = pageMove(from, to, { popped: traversed, inBars: recentTap?.inBars ?? false, inTabs: recentTap?.inTabs ?? false, inSeg: recentTap?.inSeg ?? false, inSheet: recentTap?.inSheet ?? false, inTheme: recentTap?.inTheme ?? false, inBack: recentTap?.inBack ?? false, inSub: recentTap?.inSub ?? false, inFilter: (recentTap?.inFilter ?? false) && location.search !== shownSearch });
+        // The recipe a person waited for takes the place of its forming card (js/import-activity.js).
+        const landing = window.dao?.landing ?? false;
+        if (window.dao) window.dao.landing = false;
+        const move = landing ? 'land' : pageMove(from, to, { popped: traversed, inBars: recentTap?.inBars ?? false, inTabs: recentTap?.inTabs ?? false, inSeg: recentTap?.inSeg ?? false, inSheet: recentTap?.inSheet ?? false, inTheme: recentTap?.inTheme ?? false, inBack: recentTap?.inBack ?? false, inSub: recentTap?.inSub ?? false, inFilter: (recentTap?.inFilter ?? false) && location.search !== shownSearch });
         if (history.scrollRestoration === 'manual') {
             keepSpot(from);
             keepQuery(from, shownSearch);
@@ -269,6 +275,12 @@
         const thumb = recentTap?.row?.querySelector('img.row__thumb, img.photo-card__img');
         const growing = move === 'forward' && thumb && inView(thumb) && !reduced();
         if (growing) name(thumb);
+        const settling = move === 'land' && !reduced() && document.querySelector('[data-forming-photo]');
+        if (settling) name(settling);
+        // Going on shrinks the forming card into the round button, a tap on its ring opens it again.
+        const card = !reduced() && move !== 'land' ? document.querySelector('[data-forming]') : null;
+        const ring = !reduced() && recentTap?.link?.matches('.scan-btn[data-import="adding"]') ? recentTap.link : null;
+        if (card ?? ring) (card ?? ring).style.viewTransitionName = 'adding';
         const shrinking = move === 'back' && hero() && inView(hero()) && !reduced();
         if (shrinking) name(hero());
 
@@ -285,7 +297,12 @@
         const wait = {};
         const update = () => early ? undefined : untilLanded(wait, () => {
             unname();
-            if (growing && hero()) name(hero());
+            if ((growing || settling) && hero()) name(hero());
+            if (card ?? ring) {
+                unadd();
+                const end = document.querySelector(card ? '.scan-btn[data-import="adding"]' : '[data-forming]');
+                if (end) end.style.viewTransitionName = 'adding';
+            }
             if (shrinking) name(thumbFor(from));
             // Set on the new page: the landing replaces the attributes of <html>.
             if (move === 'theme') {
@@ -300,6 +317,7 @@
         });
         const types = [reduced() ? 'fade' : morph ? (move === 'rise' ? 'cook' : 'uncook') : move];
         if (reflow && recentTap.fromSheet) types.push('from-sheet');
+        if (card ?? ring) types.push(card ? 'stow' : 'unstow');
         const transition = document.startViewTransition({ update, types });
         // A stored page can land before the browser has taken its picture of the old one and
         // called `update`. There is nothing left to move from, and waiting for a landing that

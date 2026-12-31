@@ -379,10 +379,17 @@ async function answerShown(client, path) {
 }
 
 // Emptying the store (clearAll) took the offline page along; the next page behind the sign-in brings it back.
+// A copy from before a deploy is fetched again too: nobody visits this page online, so it would stay
+// for good and meet the new scripts with its old markup.
 async function restoreOfflinePage() {
-    const cache = await caches.open(PAGES);
-    if (await cache.match(OFFLINE_URL)) return;
-    await storePage(new URL(OFFLINE_URL, self.location.origin)).catch(() => { /* next page */ });
+    const stored = () => caches.open(PAGES).then(cache => cache.match(OFFLINE_URL));
+    const copy = await stored();
+    if (copy && await hasFiles(copy)) return;
+    try {
+        await storePage(new URL(OFFLINE_URL, self.location.origin));
+        const fresh = await stored();
+        if (fresh) await storeFiles(filesOf(fresh));
+    } catch { /* next page */ }
 }
 
 // The sign-in can end elsewhere (a removed passkey, a deleted household): the server then refuses

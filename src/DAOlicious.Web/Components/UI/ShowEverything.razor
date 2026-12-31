@@ -1,18 +1,19 @@
 @using DAOlicious.Web.Household
 
 @* Ends settling in with one tap (ADR 0099): every part of the app shows from now on. The symbols
-   show how far the household is: coloured = joined, pale = still to come; what it switched off is left out. On the start page they
-   lead to the areas, where each has its name and switch. *@
+   show how far the household is: coloured = joined, pale = still to come; what it switched off is
+   left out. They lead to the areas; there the switches say the same, so only the button is left. *@
 <form method="post" action="@FeatureAreaEndpoints.AllPath" data-enhance class="show-everything" data-testid="show-everything">
     <AntiforgeryToken />
     <input type="hidden" name="returnUrl" value="@(OnAreasPage ? FeatureAreaEndpoints.Path : "/")" />
-    @if (OnAreasPage)
+    @if (!OnAreasPage)
     {
-        <span class="show-everything__parts" role="img" aria-label="@Said">@Symbols</span>
-    }
-    else
-    {
-        <a class="show-everything__parts" href="@FeatureAreaEndpoints.Path" aria-label="@Said">@Symbols</a>
+        <a class="show-everything__parts" href="@FeatureAreaEndpoints.Path" aria-label="@Said">
+            @foreach (var (part, icon, _) in Kept)
+            {
+                <span class="show-everything__part @(Choice.Shows(part) ? "show-everything__part--in" : null)"><Icon Name="@icon" /></span>
+            }
+        </a>
     }
     <button type="submit" class="btn btn--quiet btn--sm">@T["Settling.All"]</button>
 </form>
@@ -30,7 +31,7 @@
     /// <summary>The household's areas while it settles in: what has joined, what waits, what is switched off.</summary>
     [Parameter, EditorRequired] public FeatureAreaChoice Choice { get; set; } = null!;
 
-    /// <summary>True on the areas page itself: the tap leads back there and the symbols lead nowhere.</summary>
+    /// <summary>True on the areas page itself: the tap leads back there, and its switches already show what is on.</summary>
     [Parameter] public bool OnAreasPage { get; set; }
 
     private IEnumerable<(SettlingPart Part, string Icon, string Name)> Kept => Parts.Where(p =>
@@ -45,9 +46,4 @@
 
     private string Names(bool waits) =>
         string.Join(", ", Kept.Where(p => Choice.Shows(p.Part) != waits).Select(p => T[p.Name].ToString()));
-
-    private RenderFragment Symbols => @<text>@foreach (var (part, icon, _) in Kept)
-        {
-            <span class="show-everything__part @(Choice.Shows(part) ? "show-everything__part--in" : null)"><Icon Name="@icon" /></span>
-        }</text>;
 }

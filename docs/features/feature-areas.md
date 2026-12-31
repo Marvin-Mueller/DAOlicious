@@ -16,12 +16,12 @@ when it is switched on again.
 | Diary | "How are you?" and row on "Today", "Cooked" on "Today", the diary link under "Tried it" |
 | Nutrition | nutrition label on a recipe, score badges in the list, the score choice on a person, nutrition in the diary report and the nutrient gaps |
 
-Rating, substitutes and the recipe collection are the core: no switch, the settings page
-says so in one line.
+Rating, substitutes and the recipe collection are the core: no switch.
 
 ## Where
 - **Settings:** row "Areas" in the app section opens `/profile/areas`, one switch per
-  area, costs as a dependent switch under shopping. A switch saves on its own.
+  area with its symbol instead of a sentence, costs as a dependent switch under shopping. A switch
+  saves on its own; while one is off, a line says that its entries stay.
 - Today and Recipes are no areas, so the tab bar always shows; week and shopping leave it when
   they are off, diary and eating out leave the start page.
 

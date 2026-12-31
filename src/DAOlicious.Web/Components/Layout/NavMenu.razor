@@ -5,7 +5,7 @@
 @inject FeatureAreaStore Areas
 @inject AudienceResolver Audiences
 
-@* Places, not actions (importing is the "+" on the recipe list), four of them. One nav for
+@* Places, not actions (those are behind the round button), four of them. One nav for
    every width (ADR 0085): a floating glass tab bar on phones (thumb reach) that shrinks to one
    round button while scrolling down (js/shell.js), a glass rail on the left from 48rem
    (css/shell.css). The start page "Today" holds the diary and eating out: both belong to the day
@@ -29,11 +29,10 @@
         @Item("/shopping", "bag", T["Nav.Shopping"], Path.StartsWith("shopping", StringComparison.Ordinal), "nav-shopping")
     }
 </nav>
-@* The one action beside the places (ADR 0095): camera, clipboard and photos for anything. Not on
-   sub-pages, where the bar is gone too. *@
-@if (!IsSubPage)
+@* Not on sub-pages, where the bar is gone too, nor where recipes are added: it leads to much the same page. *@
+@if (!IsSubPage && Path != "import")
 {
-    <a href="@ScanEndpoints.Path" class="scan-btn" aria-label="@T["Recognise.Title"]" data-tour="scan-any"><Icon Name="scan" /></a>
+    <ScanButton Plain="@(Path.StartsWith("import/status/", StringComparison.Ordinal))" />
 }
 
 @code {
