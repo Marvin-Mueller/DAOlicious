@@ -11,6 +11,7 @@
 }
 .shop-add:has(.shop-add__dept) > #shop-add-name { grid-column: 1; grid-row: 1; }
 .shop-add:has(.shop-add__dept) > .shop-add__btn { grid-column: 2; grid-row: 1; }
+.shop-add__history { grid-column: 2; grid-row: 2; justify-self: center; }
 .shop-add__dept {
     grid-column: 1;
     grid-row: 2;

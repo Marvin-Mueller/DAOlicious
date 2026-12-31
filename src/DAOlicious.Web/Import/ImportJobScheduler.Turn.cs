@@ -1,6 +1,6 @@
 namespace DAOlicious.Web.Import;
 
-/// <summary>One ingest process at a time, and work that gives way to somebody waiting.</summary>
+/// <summary>Who may run an ingest process now, and which job gives way to one somebody waits for.</summary>
 public sealed partial class ImportJobScheduler
 {
     /// <summary>
@@ -44,13 +44,6 @@ public sealed partial class ImportJobScheduler
             }
         }
     }
-
-    /// <summary>
-    /// Not the re-rating after a start, not the search and not the translations that follow a recipe.
-    /// What homemade links change counts: until it is done a recipe may lack an allergen.
-    /// </summary>
-    private static bool SomebodyWaitsFor(ImportJob job) =>
-        job.Kind is not (ImportJobKind.Reevaluate or ImportJobKind.Discover or ImportJobKind.Translate);
 
     private sealed class Turn(Action giveBack) : IDisposable
     {

@@ -22,9 +22,11 @@ public sealed record AdaptedSegment(string Text, string? Substitute = null, doub
 /// <param name="InUnit">The unit change the recipe's own line used, so steps and cooking mode name it.</param>
 /// <param name="Icon">The substitute's own drawn icon; null = none.</param>
 /// <param name="Inflected">True for a food only the steps name: they write it as the sentence needs it ("mit Erdnüssen").</param>
+/// <param name="StepNames">What only a step calls the original ("Gouda" for "Junger Gouda"); null = nothing else.</param>
 public sealed record AdaptedSwap(
     string Original, string Substitute, IReadOnlyList<string> Names, double Ratio,
-    IReadOnlyList<UnitSwapDto>? Units = null, UnitSwapDto? InUnit = null, string? Icon = null, bool Inflected = false)
+    IReadOnlyList<UnitSwapDto>? Units = null, UnitSwapDto? InUnit = null, string? Icon = null, bool Inflected = false,
+    IReadOnlyList<string>? StepNames = null)
 {
     /// <summary>How much of the substitute, in which unit, for a line of <paramref name="amount"/> <paramref name="unit"/>.</summary>
     public SubstituteMeasure MeasureFor(string? unit, double? amount) => SubstituteMeasure.For(Units, Ratio, unit, amount);
@@ -111,9 +113,10 @@ public sealed record AdaptedRecipe(
             return null;
         }
 
+        var lineNames = LineNames(recipe);
         var used = swaps
             .Where(s => inSteps.Contains(s.Original) || lines.Any(l => l.Original == s.Original))
-            .Select(s => s with { InUnit = UnitOfLines(recipe, lines, s) })
+            .Select(s => s with { InUnit = UnitOfLines(recipe, lines, s), StepNames = FoodAlone.Of(s.Names, lineNames) })
             .ToList();
         var steps = recipe.Instructions.Select(step => Mark(step, used)).ToList();
         return new AdaptedRecipe(lines, steps, used);
@@ -129,7 +132,7 @@ public sealed record AdaptedRecipe(
     {
         ArgumentNullException.ThrowIfNull(text);
         ArgumentNullException.ThrowIfNull(swaps);
-        return Split(text, [.. swaps.SelectMany(s => s.Names.Select(n => (n, s.Inflected, new AdaptedSegment("", s.Substitute, s.Ratio, s.InUnit))))]);
+        return Split(text, [.. swaps.SelectMany(s => s.Names.Concat(s.StepNames ?? []).Select(n => (n, s.Inflected, new AdaptedSegment("", s.Substitute, s.Ratio, s.InUnit))))]);
     }
 
     /// <summary>

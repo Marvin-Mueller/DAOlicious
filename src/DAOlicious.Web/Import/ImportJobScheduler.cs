@@ -44,6 +44,13 @@ public sealed partial class ImportJobScheduler : IImportJobScheduler
         _ = _turn.Writer.TryWrite(true);
     }
 
+    /// <summary>
+    /// Not the re-rating after a start, not the search and not the translations that follow a recipe.
+    /// What homemade links change counts: until it is done a recipe may lack an allergen.
+    /// </summary>
+    private static bool SomebodyWaitsFor(ImportJob job) =>
+        job.Kind is not (ImportJobKind.Reevaluate or ImportJobKind.Discover or ImportJobKind.Translate);
+
     /// <inheritdoc />
     public Guid RunInBackground(ImportJob job)
     {
@@ -167,13 +174,14 @@ public sealed partial class ImportJobScheduler : IImportJobScheduler
     {
         ImportJob job;
         var household = householdId is Household.HouseholdRegistry.HomeId ? null : householdId;
-        var isRefresh = kind == ImportJobKind.Translate || (kind == ImportJobKind.Homemade && ingredient is null);
+        // A running one may have looked already, so it misses what came after: the new links, the new photo, the new recipe.
+        var looksAgain = kind is ImportJobKind.TakeStock or ImportJobKind.Translate || (kind == ImportJobKind.Homemade && ingredient is null);
         lock (_gate)
         {
             PruneLocked();
 
             var existing = _jobs.Values.FirstOrDefault(j =>
-                !j.IsFinished && !(isRefresh && j.State == ImportJobState.Running) && j.Kind == kind && string.Equals(j.Url, url, StringComparison.Ordinal)
+                !j.IsFinished && !(looksAgain && j.State == ImportJobState.Running) && j.Kind == kind && string.Equals(j.Url, url, StringComparison.Ordinal)
                 && string.Equals(j.DraftId, draftId, StringComparison.Ordinal)
                 && string.Equals(j.Barcode, barcode, StringComparison.Ordinal)
                 && string.Equals(j.HouseholdId, household, StringComparison.Ordinal)

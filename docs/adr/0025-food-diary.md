@@ -11,6 +11,9 @@ elimination diet and re-tests). A diary of meals and complaints can show pattern
 the doctor an overview. This is health data of a single
 person, and so far all household state was shared by every account.
 
+(2026-12-25: a row and "How are you?" on the start page replace the diary tab; see
+[the plan](../plans/simpler-structure.md).)
+
 ## Decision
 
 1. **Own store `food-diary.json`** next to the profiles, one list of entries with the

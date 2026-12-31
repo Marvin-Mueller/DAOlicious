@@ -6,6 +6,7 @@ using Android.Views;
 using Android.Widget;
 using DAOlicious.App.Timers;
 using DAOlicious.Web.Localization;
+using DAOlicious.Web.Recipes;
 using DAOlicious.Web.Widgets;
 using AndroidUri = Android.Net.Uri;
 
@@ -145,7 +146,7 @@ internal sealed class WidgetViews(Context context, Texts texts)
     /// <param name="path">The page a filled widget opens.</param>
     private static string PathOr(HomeGlance? glance, string path) => glance switch
     {
-        null => "/",
+        null => RecipeListView.Page,
         { SignedOut: true } => "/sign-in",
         _ => path,
     };
