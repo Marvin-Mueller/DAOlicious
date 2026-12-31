@@ -21,8 +21,8 @@
 }
 @if (Reading.Enabled)
 {
-    <div class="tell" data-tell data-speech="@Speech.Address" data-worker="@($"/{Assets["js/pages/speech-worker.js"]}")"
-         data-text-nothing="@T["Tell.Nothing"]" data-text-failed="@T["Tell.Failed"]" data-text-weak="@T["Tell.Weak"]">
+    <div class="tell" data-tell data-live-hold data-speech="@Speech.Address" data-worker="@($"/{Assets["js/pages/speech-worker.js"]}")"
+         data-text-nothing="@T["Tell.Nothing"]" data-text-failed="@T["Tell.Failed"]" data-text-weak="@T["Tell.Weak"]" data-text-full="@T["Tell.Full"]">
         <VoiceRecorder />
         <div class="tell__words">
             <div class="tell__offer" data-tell-offer hidden>

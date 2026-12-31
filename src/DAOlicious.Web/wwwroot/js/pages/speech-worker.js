@@ -34,7 +34,16 @@ const load = async ({ base, language }) => {
             postMessage({ loaded: all.reduce((sum, f) => sum + f.loaded, 0) / all.reduce((sum, f) => sum + f.total, 0) });
         },
     });
+    await dropOthers(base);
     recognise = async sound => (await model(sound, { language, task: 'transcribe' })).text;
+};
+
+// An earlier version's files would stay on the device for good, hundreds of megabytes each.
+const dropOthers = async base => {
+    try {
+        const store = await caches.open('dao-speech');
+        for (const file of await store.keys()) if (!new URL(file.url).pathname.startsWith(`${base}/`)) await store.delete(file);
+    } catch { /* only room */ }
 };
 
 // The model sometimes gets stuck on a phrase; said three times in a row it is kept once.

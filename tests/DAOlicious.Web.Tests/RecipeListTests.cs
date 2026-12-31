@@ -3,6 +3,7 @@ using System.Text.RegularExpressions;
 using DAOlicious.Data;
 using DAOlicious.Domain;
 using DAOlicious.Web.Household;
+using DAOlicious.Web.Import;
 using DAOlicious.Web.Profiles;
 using DAOlicious.Web.Recipes;
 using Microsoft.AspNetCore.Hosting;
@@ -169,6 +170,10 @@ public sealed partial class RecipeListEndpointTests : IDisposable
 
     /// <summary>Adds or replaces a fake recipe.</summary>
     internal void Setup(RecipeDetail detail) => _query.Setup(detail.Id, detail);
+
+    /// <summary>The same app with another importer, for what follows a finished job.</summary>
+    internal WebApplicationFactory<Program> With(IRecipeImporter importer) => _factory.WithWebHostBuilder(builder =>
+        builder.ConfigureServices(services => services.RemoveAll<IRecipeImporter>().AddSingleton(importer)));
 
     /// <summary>Antiforgery token from a page.</summary>
     internal async Task<string> TokenAsync(string url) =>

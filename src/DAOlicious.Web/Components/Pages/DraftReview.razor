@@ -113,7 +113,7 @@ else
 
         @if (_told is { } told)
         {
-            <ToldVoice Recording="told" By="@Form?.By" Keep="@(Form is null || Form.KeepVoice)" Names="Extras.VoiceNames()" />
+            <ToldVoice Recording="told" By="@Form?.By" Keep="@(Form is null || Form.KeepVoice)" Stored="Drafts.HasVoice(DraftId)" Names="Extras.VoiceNames()" />
         }
 
         @if (!OwnSource && _draft.SourceUrl is { } source && source.StartsWith("http", StringComparison.Ordinal))
@@ -187,7 +187,9 @@ else
             Form.Cook = RecipeFormNumbers.Format(_draft.Numbers?.CookTimeMinutes);
             Form.Total = RecipeFormNumbers.Format(_draft.Numbers?.TotalTimeMinutes);
             Form.Servings = RecipeFormNumbers.Format(_draft.Numbers?.Servings);
-            Form.KeepVoice = true;
+            var teller = Drafts.Teller(DraftId);
+            Form.By = teller?.By;
+            Form.KeepVoice = teller?.Keep ?? true;
             Form.SetBook(Drafts.Book(DraftId));
             Form.SourceLink = _draft.SourceUrl is { } url && url.StartsWith("http", StringComparison.Ordinal) ? url : null;
         }
@@ -234,14 +236,14 @@ else
         if (Form.Check(out var numbers) is { } problem)
         {
             // Keep what was typed so far: the draft shows it again from the import page.
-            Drafts.KeepTyped(DraftId, Form);
+            KeepTyped(Form);
             _error = problem;
             return;
         }
 
         if (_told is not null && KeepVoice(Form) is { } refused)
         {
-            Drafts.KeepTyped(DraftId, Form);
+            KeepTyped(Form);
             _error = refused;
             return;
         }
@@ -270,10 +272,9 @@ else
     private TextRef? KeepVoice(DraftForm form)
     {
         var audio = form.KeepVoice ? HttpContext?.Request.Form.Files.GetFile("audio") : null;
-        var teller = new ToldBy(DAOlicious.Web.Recipes.VoiceRecording.CleanName(form.By), Audiences.Today());
         if (audio is not { Length: > 0 })
         {
-            Drafts.KeepVoice(DraftId, teller, null);
+            Drafts.KeepVoice(DraftId, TellerOf(form), null);
             return null;
         }
 
@@ -286,8 +287,20 @@ else
         }
 
         using var recording = audio.OpenReadStream();
-        Drafts.KeepVoice(DraftId, teller, recording);
+        Drafts.KeepVoice(DraftId, TellerOf(form), recording);
         return null;
+    }
+
+    private ToldBy TellerOf(DraftForm form) =>
+        new(DAOlicious.Web.Recipes.VoiceRecording.CleanName(form.By), Audiences.Today(), form.KeepVoice);
+
+    private void KeepTyped(DraftForm form)
+    {
+        Drafts.KeepTyped(DraftId, form);
+        if (_told is not null)
+        {
+            Drafts.KeepTeller(DraftId, TellerOf(form));
+        }
     }
 
     // The next version of a missed dish replaces the recipe as it stands now; one deleted meanwhile starts anew.
@@ -327,7 +340,7 @@ else
             return;
         }
 
-        Drafts.KeepTyped(DraftId, Form);
+        KeepTyped(Form);
         Drafts.SaveBook(DraftId, Form.Book);
         if (Drafts.RequestUnits(DraftId, Form.Units))
         {

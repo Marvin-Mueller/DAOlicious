@@ -1357,6 +1357,7 @@
   "Tell.Nothing": "No se entendió nada. Escribe mientras escuchas.",
   "Tell.Failed": "No ha funcionado. Prueba otra vez o escribe mientras escuchas.",
   "Tell.Weak": "Este dispositivo no puede escribirla. Escribe mientras escuchas.",
+  "Tell.Full": "El campo está lleno. Acorta el texto y sigue con «Ponerla por escrito».",
   "Tell.Text": "En palabras",
   "Tell.Text.Hint": "Ingredientes, cantidades, pasos: tal como se contó.",
   "Tell.Next": "Continuar",

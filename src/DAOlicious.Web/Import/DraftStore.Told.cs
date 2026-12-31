@@ -4,10 +4,11 @@ using DAOlicious.Web.Recipes;
 
 namespace DAOlicious.Web.Import;
 
-/// <summary>Who told a draft's recipe, and when; the recording itself lies next to it.</summary>
+/// <summary>Who told a draft's recipe, and what the person chose for the recording, which lies next to it.</summary>
 /// <param name="By">The person's name, null when none was given.</param>
 /// <param name="On">The day it was told.</param>
-public sealed record ToldBy(string? By, DateOnly On);
+/// <param name="Keep">The recording stays with the recipe.</param>
+public sealed record ToldBy(string? By, DateOnly On, bool Keep = true);
 
 /// <summary>
 /// Drafts of a recipe somebody told aloud (docs/features/family-voices.md). The recording stays on the
@@ -27,21 +28,47 @@ public sealed partial class DraftStore
     public long? ToldRecording(string id) =>
         IsValidId(id) && long.TryParse(ReadLine(id, ToldFile), CultureInfo.InvariantCulture, out var recording) ? recording : null;
 
-    /// <summary>Keeps who told the recipe and, when given, the recording for the save job; replaces an earlier choice.</summary>
+    /// <summary>Who told the recipe, as last chosen on the check page; null before that.</summary>
+    public ToldBy? Teller(string id)
+    {
+        try
+        {
+            return File.Exists(TellerOf(id)) ? JsonSerializer.Deserialize<ToldBy>(File.ReadAllText(TellerOf(id)), BookJson) : null;
+        }
+        catch (JsonException)
+        {
+            return null;
+        }
+    }
+
+    /// <summary>A recording waits here for the save job.</summary>
+    public bool HasVoice(string id) => File.Exists(AudioOf(id));
+
+    /// <summary>The device may drop its copy: the recording lies here, or the person does not want it kept.</summary>
+    public bool TookVoice(string id) => HasVoice(id) || Teller(id) is { Keep: false };
+
+    /// <summary>Remembers the choice only, for a draft that is checked further.</summary>
+    public void KeepTeller(string id, ToldBy teller) =>
+        File.WriteAllText(TellerOf(id), JsonSerializer.Serialize(teller, BookJson));
+
+    /// <summary>
+    /// Keeps who told the recipe and the recording for the save job. Without a new recording an earlier
+    /// one stays: after a save that failed it is the only copy. Only the person's choice drops it.
+    /// </summary>
     public void KeepVoice(string id, ToldBy teller, Stream? recording)
     {
         ArgumentNullException.ThrowIfNull(teller);
-        DropVoice(id);
-        if (recording is not null)
+        if (!teller.Keep)
+        {
+            File.Delete(AudioOf(id));
+        }
+        else if (recording is not null)
         {
             using var file = File.Create(AudioOf(id));
             recording.CopyTo(file);
         }
 
-        if (recording is not null || teller.By is not null)
-        {
-            File.WriteAllText(TellerOf(id), JsonSerializer.Serialize(teller, BookJson));
-        }
+        KeepTeller(id, teller);
     }
 
     /// <summary>
@@ -52,13 +79,19 @@ public sealed partial class DraftStore
     {
         ArgumentNullException.ThrowIfNull(extras);
         ArgumentNullException.ThrowIfNull(voices);
-        if (!File.Exists(TellerOf(id)) || JsonSerializer.Deserialize<ToldBy>(File.ReadAllText(TellerOf(id)), BookJson) is not { } teller)
+        if (Teller(id) is not { } teller)
         {
             return;
         }
 
+        if (teller.By is null && !HasVoice(id))
+        {
+            DropVoice(id);
+            return;
+        }
+
         string? file = null;
-        if (File.Exists(AudioOf(id)))
+        if (HasVoice(id))
         {
             using var recording = File.OpenRead(AudioOf(id));
             file = voices.Save(recording, recording.Length).Name;

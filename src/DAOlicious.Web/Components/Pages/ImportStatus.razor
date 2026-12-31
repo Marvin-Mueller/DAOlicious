@@ -4,6 +4,7 @@
 @inject NavigationManager Nav
 @inject TimeProvider Time
 @inject DraftStore Drafts
+@inject DAOlicious.Web.Household.HouseholdRegistry Households
 
 <PageTitle>@T["Page.Title", Title]</PageTitle>
 
@@ -100,6 +101,13 @@ else
 </div>
 }
 
+@if (_told is { } told)
+{
+    @* Taken over from the check page (ToldVoice): the device's copy of the recording can go. *@
+    <div hidden data-page-script="@Assets["js/pages/voice-parts.js"]"></div>
+    <div hidden data-page-script="@Assets["js/pages/told-voice.js"]" data-told-taken="@told" data-of="@ToldVoice.OfCheck(Households.For(HttpContext).Id)"></div>
+}
+
 @code {
     [Parameter]
     public Guid JobId { get; set; }
@@ -108,6 +116,9 @@ else
 
     private ImportJob? _job;
     private int _ahead;
+
+    // The recording's number on the device, once this app has it or the person does not want it kept.
+    private long? _told;
 
     private string Title => _job is null ? T["Import.Title"]
         : _job.Kind == ImportJobKind.ExtractDraft && IsGenerated ? T["Draft.Job.Generate"]
@@ -146,6 +157,7 @@ else
     {
         _job = Jobs.Find(JobId);
         _ahead = _job is null ? 0 : Jobs.JobsAhead(JobId);
+        _told = _job is { Kind: ImportJobKind.SaveDraft, DraftId: { } saving } && Drafts.TookVoice(saving) ? Drafts.ToldRecording(saving) : null;
         if (_job is { IsFinished: true })
         {
             ImportActivity.See(Jobs, JobId, HttpContext); // the round button lets go of it now

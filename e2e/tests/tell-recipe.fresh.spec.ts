@@ -116,3 +116,100 @@ test('A device whose browser closed the page while writing is offered typing ins
   await expect(page.getByRole('button', { name: 'Aufschreiben', exact: true })).toBeHidden();
   await expect(words(page)).toBeEditable();
 });
+
+/** Makes the only recording on the device look as if it was made (and, on the check page, moved) days ago. */
+const age = (page: Page, days: number) => page.evaluate(ago => new Promise<number>(done => {
+  const request = indexedDB.open('dao-voice', 1);
+  request.onsuccess = () => {
+    const store = request.result.transaction('parts', 'readwrite').objectStore('parts');
+    const all = store.getAll();
+    all.onsuccess = () => {
+      const id = Date.now() - ago * 24 * 60 * 60 * 1000;
+      for (const part of all.result) { store.delete([part.of, part.id, part.n]); store.put({ ...part, id }); }
+      store.transaction.oncomplete = () => done(id);
+    };
+  };
+}), days);
+
+test('A recording older than a week still comes along to its check page', async ({ page }) => {
+  await page.goto('/import/tell');
+  await record(page);
+  await age(page, 8);
+  await page.reload();
+  await expect(page.getByLabel('Aufnahme anhören')).toBeVisible();
+  await words(page).fill('Zwei Pastinaken anbraten.');
+
+  await toCheckPage(page);
+  expect(await partsLeft(page)).toBeGreaterThan(0);
+  await page.getByLabel('Von wem ist das Rezept?').fill('Tante');
+  await save(page);
+  await expect(page.locator('.voice audio')).toHaveCount(1);
+});
+
+test('A discard that did not get through takes nothing from the next save', async ({ page, context }) => {
+  await page.goto('/import/tell');
+  await record(page);
+  await words(page).fill('Zwei Pastinaken anbraten.');
+  await toCheckPage(page);
+
+  await context.setOffline(true);
+  await page.getByRole('button', { name: 'Verwerfen' }).click();
+  await expect(page.locator('form#draft-form')).not.toHaveAttribute('aria-busy', 'true');
+  await context.setOffline(false);
+  await expect(page.getByRole('switch', { name: 'Aufnahme behalten' })).toBeChecked();
+  await page.getByLabel('Von wem ist das Rezept?').fill('Onkel');
+  await save(page);
+
+  await expect(page.locator('.voice audio')).toHaveCount(1);
+  await expect.poll(() => partsLeft(page)).toBe(0);
+});
+
+test('Checking one recipe leaves the words of the next one alone', async ({ page, context }) => {
+  await page.goto('/import/tell');
+  await record(page);
+  await words(page).fill('Zwei Pastinaken anbraten.');
+  await toCheckPage(page);
+
+  const next = await context.newPage();
+  await next.goto('/import/tell');
+  await next.evaluate(() => localStorage.setItem('dao-tell-words', JSON.stringify({ id: 5, at: 0, text: 'Vom nächsten Rezept' })));
+  await page.reload();
+  await expect(page.getByRole('switch', { name: 'Aufnahme behalten' })).toBeVisible();
+
+  expect(await next.evaluate(() => localStorage.getItem('dao-tell-words'))).toContain('Vom nächsten Rezept');
+});
+
+test('A full field says so, and writing goes on once there is room', async ({ page }) => {
+  await page.goto('/import/tell');
+  await expect(page.locator('[data-tell]')).toHaveAttribute('data-live-hold', '');
+  await record(page);
+  await words(page).fill('a'.repeat(19_990));
+  await page.getByRole('button', { name: 'Aufschreiben', exact: true }).click();
+
+  await expect(page.getByText(/^Das Feld ist voll\./)).toBeVisible();
+  await words(page).fill('Zuerst schälen.');
+  await page.getByRole('button', { name: 'Aufschreiben', exact: true }).click();
+  await expect(words(page)).toHaveValue('Zuerst schälen. Zwei Pastinaken in Öl anbraten.');
+  await expect(page.getByText(/^Das Feld ist voll\./)).toBeHidden();
+});
+
+test('An earlier version of the model leaves the device once the new one is here', async ({ page }) => {
+  const kept = () => page.evaluate(async () => (await (await caches.open('dao-speech')).keys()).map(r => new URL(r.url).pathname));
+  await page.goto('/import/tell');
+  await page.evaluate(async () => (await caches.open('dao-speech')).put('/speech/0/whisper-small/onnx/decoder.onnx', new Response('old')));
+  await record(page);
+  await page.getByRole('button', { name: 'Aufschreiben', exact: true }).click();
+  await expect(words(page)).toHaveValue('Zwei Pastinaken in Öl anbraten.');
+
+  expect(await kept()).toEqual(['/speech/1/whisper-small/onnx/decoder.onnx']);
+});
+
+test('The ways in keep their places while the page learns about the clipboard', async ({ page }) => {
+  // Without the page's own script: the state before it knows.
+  await page.route('**/scan-any*.js', route => route.fulfill({ contentType: 'text/javascript', body: '' }));
+  await page.goto('/import');
+  const ways = page.locator('.scan-any__ways');
+  const before = await ways.evaluate(el => el.clientHeight);
+  await page.locator('[data-scan-paste]').evaluate((el: HTMLElement) => { el.dataset.asked = ''; el.hidden = false; });
+  expect(await ways.evaluate(el => el.clientHeight)).toBe(before);
+});

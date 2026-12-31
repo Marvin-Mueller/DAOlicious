@@ -1357,6 +1357,7 @@
   "Tell.Nothing": "Nothing could be understood. Type along while you listen.",
   "Tell.Failed": "That didn't work. Try again or type along while you listen.",
   "Tell.Weak": "This device can't write it down. Type along while you listen.",
+  "Tell.Full": "The field is full. Shorten the text, then “Write it down” goes on from here.",
   "Tell.Text": "In words",
   "Tell.Text.Hint": "Ingredients, amounts, steps: just as told.",
   "Tell.Next": "Continue",

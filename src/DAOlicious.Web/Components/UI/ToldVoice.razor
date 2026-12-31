@@ -3,9 +3,10 @@
 @inject HouseholdRegistry Households
 
 @* On the check page of a told recipe (docs/features/family-voices.md): who told it, and whether the
-   recording stays with it. The recording still lies on the device only; js/pages/told-voice.js shows
-   the switch where it does and puts the file into the draft's form. *@
-<fieldset class="group told-voice" data-told="@Recording" data-of="@($"{Household}/told")" data-from="@OfTell(Household)">
+   recording stays with it. The recording lies on the device only; js/pages/told-voice.js shows the
+   switch where it does and puts the file into the draft's form. After a save that failed it lies with
+   the draft (Stored), so the switch is there on any device. *@
+<fieldset class="group told-voice" data-told="@Recording" data-of="@OfCheck(Household)" data-from="@OfTell(Household)">
     <legend class="visually-hidden">@T["Recipe.Voice.Section"]</legend>
     <div class="field">
         <label for="told-by" class="field__label">@T["Recipe.Voice.By"]</label>
@@ -17,7 +18,7 @@
             }
         </datalist>
     </div>
-    <div data-told-voice hidden>
+    <div data-told-voice hidden="@(!Stored)">
         <label class="toggle" for="told-keep">
             <span class="toggle__text"><span>@T["Tell.Keep"]</span></span>
             <input type="checkbox" role="switch" class="switch" id="told-keep" name="Form.KeepVoice" value="true" checked="@Keep" data-told-keep />
@@ -40,6 +41,9 @@
     /// <summary>The switch, on until the person turns it off.</summary>
     [Parameter] public bool Keep { get; set; } = true;
 
+    /// <summary>The recording already lies with the draft.</summary>
+    [Parameter] public bool Stored { get; set; }
+
     /// <summary>Who told a recipe in this household before (suggestions).</summary>
     [Parameter] public IReadOnlyList<string> Names { get; set; } = [];
 
@@ -47,4 +51,7 @@
 
     /// <summary>Name under which the device keeps what is told on <c>TellPage</c>.</summary>
     internal static string OfTell(string household) => $"{household}/tell";
+
+    /// <summary>Name under which the device keeps it while the recipe is checked.</summary>
+    internal static string OfCheck(string household) => $"{household}/told";
 }

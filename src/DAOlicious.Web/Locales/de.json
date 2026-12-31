@@ -1357,6 +1357,7 @@
   "Tell.Nothing": "Es war nichts zu verstehen. Tippe beim Anhören mit.",
   "Tell.Failed": "Das hat nicht geklappt. Versuch es nochmal oder tippe beim Anhören mit.",
   "Tell.Weak": "Dieses Gerät schafft das Aufschreiben nicht. Tippe beim Anhören mit.",
+  "Tell.Full": "Das Feld ist voll. Kürze den Text, dann geht es mit „Aufschreiben“ weiter.",
   "Tell.Text": "In Worten",
   "Tell.Text.Hint": "Zutaten, Mengen, Schritte: so wie erzählt.",
   "Tell.Next": "Weiter",

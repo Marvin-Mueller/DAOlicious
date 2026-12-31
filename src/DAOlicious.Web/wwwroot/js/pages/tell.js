@@ -91,8 +91,18 @@
         const room = area.maxLength - area.value.length - 1;
         const end = area.value.length;
         // "preserve": someone may be correcting the first lines already.
-        if (text && room > 0) area.setRangeText((end ? ' ' : '') + text.slice(0, room), end, end, 'preserve');
-        return text.length <= room;
+        if (text.length > room) return false;
+        if (text) area.setRangeText((end ? ' ' : '') + text, end, end, 'preserve');
+        return true;
+    };
+
+    // The system lets go of the screen whenever the app was in the background.
+    const keepAwake = async mine => {
+        let lock = null;
+        try { lock = await navigator.wakeLock?.request('screen'); } catch { /* the screen may sleep */ }
+        if (writing !== mine) { lock?.release(); return; }
+        mine.wake?.release();
+        mine.wake = lock;
     };
 
     const write = async el => {
@@ -105,7 +115,7 @@
         stored.set(busyKey, speech);
         show(el);
         try {
-            navigator.wakeLock?.request('screen').then(lock => { if (writing === mine) mine.wake = lock; else lock.release(); }, () => { /* the screen may sleep */ });
+            keepAwake(mine);
             const sound = await decode(take.blob);
             const lang = document.documentElement.lang.slice(0, 2);
             await ask(mine.worker, { base: speech, language: languages[lang] ?? 'german' }, [], part => { bar.value = part; });
@@ -119,7 +129,13 @@
                     const piece = sound.slice(at, to);
                     const { text } = await ask(mine.worker, { sound: piece }, [piece.buffer]);
                     if (writing !== mine) return;
-                    if (!add(el, text)) break;
+                    if (!add(el, text)) {
+                        // Not done: with a shorter text, writing goes on from here.
+                        stop();
+                        say(el, el.dataset.textFull);
+                        show(el);
+                        return;
+                    }
                 }
                 at = to;
                 keep(el, at / rate);
@@ -171,7 +187,9 @@
     // Left in the background a phone may close the app for its own reasons: that says nothing about the device.
     document.addEventListener('visibilitychange', () => {
         if (!writing) return;
-        if (document.hidden) stored.drop(busyKey); else stored.set(busyKey, box()?.dataset.speech);
+        if (document.hidden) { stored.drop(busyKey); return; }
+        stored.set(busyKey, box()?.dataset.speech);
+        keepAwake(writing);
     });
     addEventListener('pagehide', () => stored.drop(busyKey));
 

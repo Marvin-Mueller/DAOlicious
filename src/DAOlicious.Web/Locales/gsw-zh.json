@@ -1357,6 +1357,7 @@
   "Tell.Nothing": "Mer hät nüt verstande. Tipp bim Lose mit.",
   "Tell.Failed": "Das hät nöd klappet. Probier s namal oder tipp bim Lose mit.",
   "Tell.Weak": "Das Grät schafft s Ufschriibe nöd. Tipp bim Lose mit.",
+  "Tell.Full": "S Fäld isch voll. Chürz de Text, dänn gaht s mit „Ufschriibe“ wiiter.",
   "Tell.Text": "I Wort",
   "Tell.Text.Hint": "Zuetate, Mängine, Schritt: so wie verzellt.",
   "Tell.Next": "Wiiter",

@@ -37,13 +37,17 @@
         put: (of, id, n, data, type) => inParts('readwrite', store => store.put({ of, id, n, data, type })),
         drop: of => inParts('readwrite', store => store.delete(allOf(of))),
         dropOne: (of, id) => inParts('readwrite', store => store.delete(oneOf(of, id))),
-        // Under another name, part by part: each is in one place at any moment.
+        // Under another name, part by part: each is in one place at any moment. "moved" is when.
         move: async (from, to, id) => {
             for (const part of await inParts('readonly', store => store.getAll(oneOf(from, id))) ?? []) {
-                await inParts('readwrite', store => { store.put({ ...part, of: to }); return store.delete([from, id, part.n]); });
+                await inParts('readwrite', store => { store.put({ ...part, of: to, moved: Date.now() }); return store.delete([from, id, part.n]); });
             }
         },
-        dropOlder: (of, id) => inParts('readwrite', store => store.delete(IDBKeyRange.bound([of], [of, id]))),
+        // Those moved here before the given time, but never the one named.
+        dropOlder: async (of, time, except) => {
+            const old = (await inParts('readonly', store => store.getAll(allOf(of))) ?? []).filter(p => p.id !== except && p.moved < time);
+            for (const id of new Set(old.map(p => p.id))) await inParts('readwrite', store => store.delete(oneOf(of, id)));
+        },
         newest: of => read(allOf(of)),
         one: (of, id) => read(oneOf(of, id)),
     };

@@ -1,6 +1,7 @@
 using DAOlicious.Web.Household;
 using DAOlicious.Web.Import;
 using DAOlicious.Web.Recipes;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace DAOlicious.Web.Tests;
 
@@ -62,7 +63,7 @@ public sealed class ToldRecipeTests : IDisposable
         var draft = _drafts.CreateBlank();
         _drafts.KeepVoice(draft, new ToldBy("Oma", Day), Audio());
         // Saving failed, and the person changed their mind.
-        _drafts.KeepVoice(draft, new ToldBy("Oma", Day), null);
+        _drafts.KeepVoice(draft, new ToldBy("Oma", Day, Keep: false), null);
         HandOver(draft);
 
         Assert.Null(Assert.Single(Voices).File);
@@ -72,6 +73,107 @@ public sealed class ToldRecipeTests : IDisposable
         _drafts.KeepVoice(nobody, new ToldBy(null, Day), null);
         HandOver(nobody);
         _ = Assert.Single(Voices);
+    }
+
+    [Fact]
+    public void AfterAFailedSave_TheRecordingWaitsForTheNextOne()
+    {
+        var draft = _drafts.CreateBlank();
+        _drafts.KeepVoice(draft, new ToldBy("Oma", Day), Audio());
+
+        // The device has dropped its copy by now, so the second save brings none.
+        _drafts.KeepVoice(draft, new ToldBy("Oma Rosa", Day), null);
+        HandOver(draft);
+
+        var voice = Assert.Single(Voices);
+        Assert.Equal("Oma Rosa", voice.By);
+        Assert.NotNull(voice.File);
+    }
+
+    [Fact]
+    public void TheDevicesCopy_GoesOnlyOnceTheAppHasIt_OrNobodyWantsIt()
+    {
+        var draft = _drafts.CreateBlank();
+        Assert.False(_drafts.TookVoice(draft));
+
+        // The switch is on, but no recording came along (the page was not ready yet).
+        _drafts.KeepVoice(draft, new ToldBy("Oma", Day), null);
+        Assert.False(_drafts.TookVoice(draft));
+
+        _drafts.KeepVoice(draft, new ToldBy("Oma", Day), Audio());
+        Assert.True(_drafts.TookVoice(draft));
+
+        _drafts.KeepVoice(draft, new ToldBy("Oma", Day, Keep: false), null);
+        Assert.True(_drafts.TookVoice(draft));
+        Assert.False(_drafts.HasVoice(draft));
+    }
+
+    [Fact]
+    public async Task FailBackSave_KeepsRecordingNameAndSwitch()
+    {
+        var importer = new FakeRecipeImporter();
+        importer.SetupOutcome(ImportOutcome.Failed("failed"));
+        using var host = new RecipeListEndpointTests();
+        var app = host.With(importer);
+        using var client = app.CreateClient(new() { AllowAutoRedirect = false });
+        var drafts = app.Services.GetRequiredService<DraftStore>();
+        var jobs = app.Services.GetRequiredService<IImportJobScheduler>();
+        var draft = drafts.CreateBlank();
+        drafts.MarkTold(draft, 7);
+        var page = new Uri($"/import/draft/{draft}", UriKind.Relative);
+
+        Assert.Contains("data-told-voice hidden", await client.GetStringAsync(page), StringComparison.Ordinal);
+
+        var status = await SaveAsync(client, page, "Oma", withAudio: true);
+        _ = await jobs.WaitForCompletionAsync(Guid.Parse(status.Split('/')[^1]), CancellationToken.None);
+        Assert.Contains("data-told-taken=\"7\"", await client.GetStringAsync(new Uri(status, UriKind.RelativeOrAbsolute)), StringComparison.Ordinal);
+
+        var again = await client.GetStringAsync(page);
+        Assert.DoesNotContain("data-told-voice hidden", again, StringComparison.Ordinal);
+        Assert.Contains("name=\"Form.By\" value=\"Oma\"", again, StringComparison.Ordinal);
+
+        status = await SaveAsync(client, page, "Oma", withAudio: false);
+        _ = await jobs.WaitForCompletionAsync(Guid.Parse(status.Split('/')[^1]), CancellationToken.None);
+        Assert.True(drafts.HasVoice(draft));
+    }
+
+    [Fact]
+    public async Task ARefusedForm_RemembersNameAndDeclinedRecording()
+    {
+        using var host = new RecipeListEndpointTests();
+        var drafts = host.Services.GetRequiredService<DraftStore>();
+        var draft = drafts.CreateBlank();
+        drafts.MarkTold(draft, 7);
+        var page = $"/import/draft/{draft}";
+
+        // Servings out of range; the switch is off, so the form does not name it.
+        using var answer = await host.PostAsync(page, await host.TokenAsync(page), ("_handler", "draft-form"), ("Form.Action", "save"),
+            ("Form.Title", "Suppe"), ("Form.Ingredients", "1 l Wasser"), ("Form.Servings", "0"), ("Form.By", "Oma"));
+
+        Assert.Equal(("Oma", false), (drafts.Teller(draft)?.By, drafts.Teller(draft)?.Keep));
+        var again = await host.Client.GetStringAsync(new Uri(page, UriKind.Relative));
+        Assert.Contains("name=\"Form.By\" value=\"Oma\"", again, StringComparison.Ordinal);
+        Assert.DoesNotMatch("id=\"told-keep\"[^>]* checked", again);
+    }
+
+    private static async Task<string> SaveAsync(HttpClient client, Uri page, string by, bool withAudio)
+    {
+        var token = await client.TokenAsync(page.OriginalString);
+        var values = new (string Name, string Value)[]
+        {
+            (PageForm.TokenField, token), ("_handler", "draft-form"), ("Form.Action", "save"), ("Form.Title", "Suppe"),
+            ("Form.Ingredients", "1 l Wasser"), ("Form.By", by), ("Form.KeepVoice", "true"),
+        }.Select(v => (v.Name, Content: new StringContent(v.Value))).ToList();
+        using var audio = new ByteArrayContent(FamilyVoiceTests.Mp4);
+        using var form = new MultipartFormDataContent();
+        values.ForEach(v => form.Add(v.Content, v.Name));
+        if (withAudio)
+        {
+            form.Add(audio, "audio", "aufnahme.m4a");
+        }
+
+        using var answer = await client.PostAsync(page, form);
+        return answer.Headers.Location!.OriginalString;
     }
 
     [Fact]
