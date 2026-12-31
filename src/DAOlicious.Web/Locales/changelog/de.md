@@ -14,7 +14,7 @@
 - Die Rezeptliste zeigt jetzt auch auf dem Handy Fotokarten, zwei nebeneinander, mit der Ampel auf dem Foto. Der Titel steht jetzt in einer Zeile mit „?“ und deinem Profilknopf, die Markierung in der Tab-Leiste gleitet beim Wechseln mit, und neben der geschrumpften Tab-Leiste sitzt ein runder Suchknopf. In der Personenliste stehst du zuoberst, mit einem Ring statt „Das bist du“. <!-- spot:/ -->
 - Beim Scrollen wandert der Titel in die obere Leiste, und auf langen Seiten schrumpft die Tab-Leiste zu einem runden Knopf; nach oben scrollen oder antippen öffnet sie wieder. Auf Tablet und Computer stehen die Bereiche jetzt in einer Glasleiste links. Das „?“ öffnet die Hilfe zur Seite, auf der du bist, mit „Zeig’s mir“ für ihren Rundgang, und die Hilfe lässt sich durchsuchen. <!-- spot:/shopping -->
 - In „Angepasst“ verschwinden weggelassene Zutaten jetzt einfach aus den Schritten, statt bei jeder Erwähnung „weglassen“ anzuzeigen; braucht ein Satz das Wort noch, ist es dezent durchgestrichen. Ein Rezept, bei dem drei oder mehr Zutaten ohne Ersatz wegfallen würden oder die Brühe einer Suppe, ist jetzt „Passt nicht“ und sagt, warum. <!-- spot:/recipe/* recipe-dock -->
-- Ruhiger: Knöpfe und gewählte Chips sind jetzt dunkel und hell statt grün, damit nur die Ampel laut ist. Die obere Leiste hat keine Fläche mehr, die Seite verläuft sanft darunter. Blätter schweben als Glas, und Glas-Bedienelemente leuchten unter dem Finger sanft auf. <!-- spot:/ import -->
+- Ruhiger: Knöpfe und gewählte Chips sind jetzt dunkel und hell statt grün, damit nur die Ampel laut ist. Die obere Leiste hat keine Fläche mehr, die Seite verläuft sanft darunter. Blätter schweben als Glas, und Glas-Bedienelemente leuchten unter dem Finger sanft auf. <!-- spot:/ scan-any -->
 - Auf dem Handy schweben die Leisten unten jetzt als runde Glasleisten, und Glasknöpfe fangen an ihren Kanten Licht ein und federn beim Tippen leicht. <!-- spot:/recipe/* recipe-dock -->
 
 ## 2026.12.12
@@ -27,8 +27,8 @@
 - **Testergebnis in deine Einstellungen**: Am Ende eines Low-FODMAP-Tests schlägt das Tagebuch ein Ergebnis vor und du wählst: „Vertragen“, „Bis 125 g Milch“, „Wenig davon ist okay“, „Nicht vertragen“ oder „Später nochmal testen“. Deine Wahl landet direkt in den Einstellungen der Person, die Rezepte zählen sofort neu; „Rückgängig“ nimmt sie zurück, solange die Pause läuft. Die Liste der Gruppen zeigt danach das letzte Ergebnis. <!-- spot:/diary diary-phase -->
 
 ### Verbessert
-- Auch das Speichern eines geprüften Entwurfs läuft jetzt im Hintergrund: Du bist sofort zurück in der Rezeptliste, „Wird gespeichert …“ neben dem „+“ zeigt es, und ein kurzer Hinweis sagt, dass du weitermachen kannst. Für Rezepte aus den USA und Indien gibt es jetzt eine gemeinsame Auswahl „USA, Indien (Cup 240 ml)“. <!-- spot:/ import -->
-- Importieren hält dich nicht mehr auf einer Warteseite fest: Nach Link, Foto oder Text bist du zurück in der Rezeptliste, wo „Wird gelesen …“ neben dem „+“ den Import zeigt, bis er fertig ist. Dann steht dort „Rezept ist da“ oder was schiefging, und ein Gerät mit eingeschalteten Erinnerungen bekommt auch eine Mitteilung. <!-- spot:/ import -->
+- Auch das Speichern eines geprüften Entwurfs läuft jetzt im Hintergrund: Du bist sofort zurück in der Rezeptliste, „Wird gespeichert …“ neben dem „+“ zeigt es, und ein kurzer Hinweis sagt, dass du weitermachen kannst. Für Rezepte aus den USA und Indien gibt es jetzt eine gemeinsame Auswahl „USA, Indien (Cup 240 ml)“. <!-- spot:/ scan-any -->
+- Importieren hält dich nicht mehr auf einer Warteseite fest: Nach Link, Foto oder Text bist du zurück in der Rezeptliste, wo „Wird gelesen …“ neben dem „+“ den Import zeigt, bis er fertig ist. Dann steht dort „Rezept ist da“ oder was schiefging, und ein Gerät mit eingeschalteten Erinnerungen bekommt auch eine Mitteilung. <!-- spot:/ scan-any -->
 - Eigene Rezepte bekommen auch einen Link als Quelle, etwa den Instagram-Post, von dem deine Screenshots stammen: auf der Prüf- oder Bearbeitungsseite unter „Woher stammt es?“, neben dem Kochbuch. <!-- spot:/import -->
 - Hat ein übersetztes Rezept die falschen Maße angenommen (etwa ein indisches Rezept als britisches), wählst du auf der Prüfseite unter „Maße aus“ das richtige Land: Die Mengen werden aus den Originalzeilen neu umgerechnet. Der Knopf dort heißt jetzt einfach „Speichern“, und offene Entwürfe stehen in der Rezeptliste neben „+“. <!-- spot:/import import-drafts -->
 - Bei Histamin gibt es für Zitronen- und Limettensaft, der über Salat, Dip oder Gemüse kommt, jetzt Sumach als Ersatz: Das säuerliche Gewürz ist auf der Histaminliste gut verträglich. Der Hinweis sagt, dass Sumach zur Familie von Cashew und Pistazie gehört. <!-- spot:/recipe/* recipe-why -->
@@ -554,7 +554,7 @@
   beim Import übersetzt, bestehende mit dem nächsten Update. <!-- spot:/profile -->
 - **Rezepte von fast jeder Seite**: Unter „Importieren“ nimmt die App jetzt Links von
   Chefkoch und den meisten anderen Rezeptseiten an. Findet sie auf einer Seite kein
-  Rezept, sagt sie es. <!-- spot:/ import -->
+  Rezept, sagt sie es. <!-- spot:/ scan-any -->
 - **Als App installieren**: Im Browser „Zum Startbildschirm hinzufügen“ legt DAOlicious mit
   eigenem Symbol aufs Handy und öffnet es ohne Browserleiste. <!-- spot:/ -->
 - **Neuigkeiten**: Nach einem Update zeigt die Rezeptliste kurz, was neu ist; unter

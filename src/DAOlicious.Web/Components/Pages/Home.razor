@@ -18,13 +18,6 @@
     <header class="page-header">
         <div class="page-header__row">
             <h1 class="page-title" data-tour="recipes-title">@T["Nav.Recipes"]</h1>
-            @* Adding is an action on the list, not a place: "+" like in a native app. *@
-            <div class="page-header__actions">
-                <button type="button" class="icon-btn icon-btn--accent" popovertarget="@AddRecipeSheet.Id" data-tour="import" aria-label="@T["Import.Title"]" title="@T["Import.Title"]">
-                    <Icon Name="plus" />
-                </button>
-            </div>
-            <ImportActivityLink />
         </div>
     </header>
 </div>
@@ -192,8 +185,6 @@ else
     <WebRecipeHits Hits="_web" />
 }
 
-<AddRecipeSheet />
-
 @code {
     [CascadingParameter] private HttpContext? HttpContext { get; set; }
 
@@ -319,7 +310,7 @@ else
     {
         <EmptyState Title="@T["Home.Empty"]">
             <ChildContent><p>@T["Home.Empty.Text"]</p></ChildContent>
-            <Actions><button type="button" class="btn btn--primary" popovertarget="@AddRecipeSheet.Id">@T["Import.Title"]</button></Actions>
+            <Actions><a href="/import" class="btn btn--primary">@T["Import.Title"]</a></Actions>
         </EmptyState>
     };
 

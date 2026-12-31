@@ -11,9 +11,9 @@ namespace DAOlicious.Web.Operations;
 public sealed record FeedbackItem(string Id, DateTimeOffset Time, string Text, string Version, string Language);
 
 /// <summary>
-/// Feedback waits in a JSON-lines file on the data volume until the scheduled ops check
-/// (<c>ops.yml</c> in the private DAOlicious-data repo) has filed it as a GitHub issue. So the app needs no
-/// GitHub token: only the workflow talks to GitHub.
+/// Feedback waits in a JSON-lines file on the data volume until the hourly watch
+/// (<c>watch.yml</c>, <c>scripts/watch-live.py</c>) has filed it as an issue in the private data repo.
+/// So the app needs no GitHub token: only the workflow talks to GitHub.
 /// </summary>
 public sealed class FeedbackStore(string directory, TimeProvider time)
 {

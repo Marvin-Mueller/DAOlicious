@@ -16,8 +16,11 @@ there. So one tap leads to a page with all three, the camera already running.
 
 ## Decision
 1. **One entry.** A round "Scan" button beside the tab bar (in the rail on wide screens) opens
-   `/scan`, a page of its own, so back leaves it and every tab reaches it with one tap. The "+"
-   sheet stays: it also writes own recipes.
+   `/scan`, a page of its own, so back leaves it and every tab reaches it with one tap. It is also
+   the way to add a recipe, so it writes own recipes too and the recipe list has no "+" (two
+   buttons to one page only raise the question which one to take). Its sign is a plus inside the
+   corners of a viewfinder. `/import` is the same entry (`ScanEntry.razor`) where it is known to be
+   a recipe: shared links, "try again", the empty recipe list.
 2. **The phone decides what it can.** A barcode is read on the device, in the live picture
    and in a chosen or pasted photo (`js/pages/scanner.js`, ADR 0032). Book and magazine codes
    (977 to 979) are ignored, they stand next to the recipe. A link, a number and a text are told
@@ -37,6 +40,27 @@ there. So one tap leads to a page with all three, the camera already running.
    was read. A plain food is never opened by itself: "This looks like tomato" is a proposal to
    tap, because look-alikes differ in what they do. A package is not judged from its picture: it
    needs the barcode, read by the device and not guessed by a model.
+
+7. **What was pasted is shown before it is added.** A link or text would start an import at once;
+   instead the page shows the recipe behind the link, or the first lines of the text, and only then
+   the button to add it exists. Pictures pasted on `/import` are shown too; on `/scan` the next page
+   says what they are. For a link the server reads the page once more than the import does
+   (`peek.py`, same URL rules, robots.txt and size caps; nothing is stored or rated). A person waits
+   for that answer, so it is no queued job, but it takes its turn like every ingest process and ends
+   when the person goes on. If it finds nothing out in 20 seconds, the link can still be added.
+8. **The clipboard is read without a tap only where the browser has granted it** (Chromium's
+   `clipboard-read`). Then only a link or text that is plainly a recipe is shown; anything else that
+   was copied is ignored and not sent anywhere. Safari and Firefox have no such permission.
+9. **Waiting is a choice nobody has to make.** After "Add" the page of the import shows the recipe
+   taking shape: first what the look at the link already found, then what the import reads
+   (`Found:` line of `import_recipes.py`, before translation and rating). Whoever stays gets the
+   recipe opened; whoever goes on sees a ring around the round button on every page, which leads back,
+   and a message when it is there. The message is shown once per device that was waiting (cookie
+   `dao-adding`), not once per household: two phones must not take it from each other. Only a draft that somebody
+   saved or discarded meanwhile is not announced any more. Only imports a person started count, not
+   what restoring a backup queues, and the ring closes with a tick only after a success. A failure and a
+   draft to check stay on the button until they were opened. This replaces the chip on the recipe list
+   (addendum of ADR 0011). Pages ask every two seconds, only while something runs and they are in view.
 
 ## Consequences
 - The photo stays a day in the scan folder, for the correction. `DraftCleanup` then deletes it, at
