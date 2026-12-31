@@ -47,8 +47,17 @@ internal sealed class HistoryPlanner(IReadOnlyList<IHistoryRows> stores, IReadOn
         // eaten, it is at home and no longer on the list.
         var stays = kept.Select(k => k.Name).ToHashSet(StringComparer.OrdinalIgnoreCase);
         _ = rows.RemoveAll(r => r is { Before: null, After: { } row } && (stays.Contains(NameOf(r)) || IsTwice(entry, r.Store, row)));
+        // A left-out line says nothing on its own: moving only that would strike the entry through and change nothing anyone sees.
+        if (rows.Count > 0 && rows.All(IsLeftOut) && !entry.Changes.All(IsLeftOut))
+        {
+            rows.Clear();
+        }
+
         return new HistoryPlan(rows, [.. kept.Select(k => k.Name).Where(n => n.Length > 0).Distinct(StringComparer.OrdinalIgnoreCase)]);
     }
+
+    /// <summary>Whether the row a change is about is there now, whatever became of it.</summary>
+    public bool IsThere(HistoryChange change) => _stores.TryGetValue(change.Store, out var store) && Current(store).ContainsKey(change.Key);
 
     /// <summary>Whether the store got the same again meanwhile, by anything but this entry.</summary>
     private bool IsTwice(HistoryEntry entry, string store, JsonElement row)
@@ -63,6 +72,11 @@ internal sealed class HistoryPlanner(IReadOnlyList<IHistoryRows> stores, IReadOn
         && (row.TryGetProperty("name", out var name) || row.TryGetProperty("item", out name))
             ? name.GetString() ?? ""
             : "";
+
+    /// <summary>A line kept with its recipe but not bought.</summary>
+    internal static bool IsLeftOut(HistoryChange change) =>
+        (change.After ?? change.Before) is { ValueKind: JsonValueKind.Object } line
+        && line.TryGetProperty("leftOut", out var leftOut) && leftOut.ValueKind == JsonValueKind.True;
 
     private static bool TryReverse(
         IHistoryRows store, IEnumerable<HistoryChange> newestFirst, JsonElement? current, JsonElement? latest, out JsonElement? row)

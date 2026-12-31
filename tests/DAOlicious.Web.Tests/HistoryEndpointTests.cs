@@ -58,18 +58,97 @@ public sealed partial class ShoppingEndpointsTests
         _ = Assert.Single(_list.GetAll());
     }
 
-    [Fact]
-    public async Task History_Cooked_GivesTheFoodBack()
+    private void AtHome(string name, double amount)
     {
-        _ = Pantry.Add("Kartoffeln", "vegetables", new DateOnly(2026, 12, 1));
-        _ = Pantry.Update("KARTOFFELN", 1000, "g", null);
-        _ = await PostAsync(CookPath, PantryCookedEndpoints.CookedPath, new() { ["recipeId"] = "gratin", ["schritt"] = "3" });
+        _ = Pantry.Add(name, "vegetables", new DateOnly(2026, 12, 1));
+        _ = Pantry.Update(ShoppingList.KeyOf(name), amount, "g", null);
+    }
+
+    [Fact]
+    public async Task History_Cooked_GivesTheFoodAndTheAnswersBack()
+    {
+        AtHome("Kartoffeln", 1000);
+        _ = await FinishAsync(("person", _robin.Id), ("answer", CookFinish.Good));
         Assert.Equal([new PantryAmount(200, "g")], Pantry.All()[0].Amounts);
+        _ = Assert.Single(Extras.Ratings!);
 
         _ = await UndoAsync(Newest.Id);
 
         Assert.Equal([new PantryAmount(1000, "g")], Pantry.All()[0].Amounts);
         Assert.Null(Pantry.All()[0].Opened);
+        Assert.True(Extras.Ratings is null or { Count: 0 });
+
+        // Put back: the food is used again.
+        _ = await UndoAsync(Newest.Id, HistoryEndpoints.RedoPath);
+        Assert.Equal([new PantryAmount(200, "g")], Pantry.All()[0].Amounts);
+        _ = await UndoAsync(Newest.Id);
+        Assert.Equal([new PantryAmount(1000, "g")], Pantry.All()[0].Amounts);
+    }
+
+    [Fact]
+    public async Task History_Cooked_IsOneEntry_AndUndoneByItsOwnMessageToo()
+    {
+        AtHome("Kartoffeln", 1000);
+        _ = Pantry.Add("Laktosefreie Sahne", "dairy", new DateOnly(2026, 12, 1));
+        _ = await FinishAsync();
+        var next = await FinishAsync(("empty", "LAKTOSEFREIE SAHNE"));
+        _ = Assert.Single(Pantry.All());
+        _ = Assert.Single(Home.History.Recent(DateTimeOffset.UtcNow));
+
+        _ = await PostAsync("/recipe/gratin", CookFinish.UndoPath, new() { ["id"] = next.Split('=')[^1] });
+
+        Assert.True(Newest.IsUndone);
+        Assert.Equal(2, Pantry.All().Count);
+        Assert.DoesNotContain("Bleibt", await HistoryPageAsync(), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task History_MovedHome_ComesBackToTheList_AlsoWhenItsRecipeIsGone()
+    {
+        _ = await PostAsync("/recipe/gratin", "/shopping/recipes", new() { ["recipeId"] = "gratin" });
+        foreach (var line in Home.ShoppingList.GetAll())
+        {
+            Home.ShoppingList.Toggle(ShoppingList.KeyOf(line.Name));
+        }
+
+        _ = await PostAsync(ShoppingEndpoints.PagePath, PantryEndpoints.PutAwayPath, []);
+        Assert.Equal(2, Pantry.All().Count);
+        Home.Extras.SetDeleted("gratin", DateTimeOffset.UtcNow);
+
+        _ = await UndoAsync(Newest.Id);
+
+        Assert.Empty(Pantry.All());
+        Assert.Equal(2, Home.ShoppingList.GetAll().Count);
+        Assert.DoesNotContain("Bleibt", await HistoryPageAsync(), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task History_LinesOfARecipeThatNoLongerExists_AreNotPutBack()
+    {
+        ShoppingEntry line = new("1", "Lauch", 100, "g", null, [], false, "purged", "Suppe", false);
+        var entry = Home.Record(HistorySource.RecipeOnList, DateTimeOffset.UtcNow, () => Home.ShoppingList.SetRecipe("purged", [line]))!;
+        _ = await UndoAsync(entry.Id);
+        Assert.Empty(Home.ShoppingList.GetAll());
+
+        _ = await UndoAsync(entry.Id, HistoryEndpoints.RedoPath);
+
+        Assert.Empty(Home.ShoppingList.GetAll());
+        Assert.DoesNotContain(HistoryEndpoints.RedoPath, await HistoryPageAsync(), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task History_WhenOnlyALeftOutLineIsUntouched_OffersNoUndo()
+    {
+        ShoppingEntry bought = new("1", "Lauch", 100, "g", null, [], false, "gratin", "Kartoffelgratin", false);
+        var entry = Home.Record(HistorySource.RecipeOnList, DateTimeOffset.UtcNow,
+            () => Home.ShoppingList.SetRecipe("gratin", [bought, bought with { Id = "2", Name = "Knoblauch", LeftOut = true }]))!;
+        Home.ShoppingList.Toggle(ShoppingList.KeyOf("Lauch"));
+
+        Assert.DoesNotContain(HistoryEndpoints.UndoPath, await HistoryPageAsync(), StringComparison.Ordinal);
+        _ = await UndoAsync(entry.Id);
+
+        Assert.False(Newest.IsUndone);
+        _ = Assert.Single(Home.ShoppingList.LeftOut());
     }
 
     [Fact]

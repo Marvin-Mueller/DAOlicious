@@ -1,3 +1,4 @@
+using System.Text.Json;
 using DAOlicious.Data;
 using DAOlicious.Web.Diary;
 using DAOlicious.Web.Household;
@@ -22,7 +23,7 @@ public sealed record HistoryItem(
 /// (docs/features/history.md). A meal is only there for who may see that diary (ADR 0025).
 /// </summary>
 public sealed class HistoryUndo(
-    IHttpContextAccessor http, IRecipeQuery recipes, RecipeTrash trash, TimeProvider time,
+    IHttpContextAccessor http, IRecipeQuery recipes, RecipeTrash trash, AudienceResolver audiences, TimeProvider time,
     ILogger<HistoryUndo> logger)
 {
     private readonly FailSafeRecipeQuery _recipes = new(recipes, logger);
@@ -78,6 +79,9 @@ public sealed class HistoryUndo(
                     return true;
                 case { DiaryId: { } meal }:
                     return household.Diary.Restore(meal, entry.PersonId, now);
+                // A cooking knows more than its rows: the answers it stored and what later dishes used.
+                case { Source: HistorySource.Cooked, Group: { } dish } when undo && CookFinish.Undo(household, dish, now, audiences) is not null:
+                    return true;
                 default:
                     foreach (var store in household.HistoryRows)
                     {
@@ -155,28 +159,44 @@ public sealed class HistoryUndo(
                 var there = household.Diary.For(entry.PersonId).FirstOrDefault(d => d.Id == meal);
                 return (new HistoryItem(entry, there is null, there is not null || household.Diary.CanRestore(meal, entry.PersonId), [], there?.Title), null);
             default:
-                var plan = WithoutDeletedRecipes(household, planner.Plan(entry, now));
-                // Once undone, the row says what had stayed; that no longer changes.
+                var plan = WithoutGoneRecipes(household, planner.Plan(entry, now));
+                var cooked = entry is { Source: HistorySource.Cooked, IsUndone: false } && household.Cooked.Find(entry.Group, now) is not null;
+                // Once undone, the row says what had stayed, as long as it is there.
                 var kept = entry.Move is { Undone: true } move
-                    ? [.. entry.Changes.Where(c => !move.Rows.Any(r => (r.Store, r.Key) == (c.Store, c.Key))).Select(HistoryPlanner.NameOf)
+                    ? [.. entry.Changes.Where(c => !move.Rows.Any(r => (r.Store, r.Key) == (c.Store, c.Key)) && planner.IsThere(c)).Select(HistoryPlanner.NameOf)
                         .Where(n => n.Length > 0).Distinct(StringComparer.OrdinalIgnoreCase)]
                     : plan.Kept;
-                return (new HistoryItem(entry, entry.IsUndone, plan.Rows.Count > 0, kept), plan);
+                return (new HistoryItem(entry, entry.IsUndone, cooked || plan.Rows.Count > 0, kept), plan);
         }
     }
 
-    /// <summary>Lines of a recipe in the trash do not come back onto the list: nobody could cook from them.</summary>
-    private static HistoryPlan WithoutDeletedRecipes(HouseholdStores household, HistoryPlan plan)
+    /// <summary>
+    /// Open lines of a recipe that is gone do not come back onto the list: nobody could cook from them.
+    /// Bought ones do, they are food somebody has.
+    /// </summary>
+    private HistoryPlan WithoutGoneRecipes(HouseholdStores household, HistoryPlan plan)
     {
-        var deleted = household.Extras.DeletedIds();
-        return deleted.Count == 0
-            ? plan
-            : plan with
-            {
-                Rows = [.. plan.Rows.Where(r => !(r is { Store: "list", Before: null, After: { } line }
-                    && line.TryGetProperty("recipeId", out var recipe) && recipe.GetString() is { } id && deleted.Contains(id)))],
-            };
+        var returning = plan.Rows.Where(r => r is { Store: "list", Before: null }).Select(r => (Row: r, Recipe: OpenLineOf(r))).Where(r => r.Recipe is not null).ToList();
+        if (returning.Count == 0)
+        {
+            return plan;
+        }
+
+        var gone = returning.Select(r => r.Recipe!).Distinct(StringComparer.Ordinal).Where(id => IsGone(household, id)).ToHashSet(StringComparer.Ordinal);
+        var stay = returning.Where(r => gone.Contains(r.Recipe!)).Select(r => r.Row).ToHashSet();
+        return plan with { Rows = [.. plan.Rows.Where(r => !stay.Contains(r))] };
     }
+
+    /// <summary>In the trash, or no longer in the DB; an unreadable DB says nothing.</summary>
+    private bool IsGone(HouseholdStores household, string recipe) =>
+        household.Extras.Get(recipe).DeletedAt is not null || (_recipes.GetById(recipe) is null && !_recipes.Failed);
+
+    private static string? OpenLineOf(HistoryChange change) =>
+        change.After is { } line
+        && !(line.TryGetProperty("done", out var done) && done.ValueKind == JsonValueKind.True)
+        && line.TryGetProperty("recipeId", out var recipe)
+            ? recipe.GetString()
+            : null;
 
     /// <summary>
     /// The trash knows whether the recipe is undone, so deleting it on its page counts too. Once the

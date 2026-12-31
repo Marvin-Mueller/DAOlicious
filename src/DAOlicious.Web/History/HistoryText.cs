@@ -96,7 +96,7 @@ public static class HistoryText
 
     /// <summary>A left-out line is kept with the recipe but not bought, so it does not count.</summary>
     private static bool IsBought(HistoryChange change) =>
-        change.After is { } line && !(line.TryGetProperty("leftOut", out var leftOut) && leftOut.ValueKind == System.Text.Json.JsonValueKind.True);
+        change.After is not null && !HistoryPlanner.IsLeftOut(change);
 
     private static int Keys(HistoryEntry entry, string store, Func<HistoryChange, bool> counts) =>
         entry.Changes.Where(c => c.Store == store && counts(c)).Select(c => c.Key).Distinct(StringComparer.Ordinal).Count();

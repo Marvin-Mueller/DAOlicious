@@ -28,7 +28,7 @@ public sealed class HistoryPlannerTests : IDisposable
     private DateTimeOffset Next() => Now.AddMinutes(_minute++);
 
     private HistoryEntry PutAway(string id, string name, string? group = null) =>
-        _household.Record(HistorySource.PutAway, Next(), () => _household.Pantry.PutAway([Entry(id, name, done: true)], Today), group: group)!;
+        _household.Record(HistorySource.PutAway, Next(), () => _household.Pantry.PutAway([Entry(id, name, done: true)], Today), group: () => group)!;
 
     /// <summary>The part of an undo that needs no request.</summary>
     private HistoryPlan Move(string id, bool undo = true)

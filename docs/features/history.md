@@ -23,8 +23,9 @@ nobody has to watch for one.
    stayed is named after the undo.
 5. **Undone is not gone.** An undone entry stays in the list and can be put back: exactly what the
    undo had taken, as it was right before. An open line does not come back when the same recipe or
-   item came onto the list again meanwhile, so nothing is bought twice, and lines of a recipe that is
-   in the trash stay away until the recipe is back.
+   item came onto the list again meanwhile, so nothing is bought twice, and open lines of a
+   recipe that is gone stay away (in the trash: until it is back). Bought lines do come back: they
+   are food somebody has.
 6. **Recipes** go to the trash (ADR 0013), so putting one back works for its seven days. Once the
    household planned, rated, annotated or rewrote the recipe, has it on the shopping list or made it
    stand for an ingredient, only its own page deletes it. Reading a recipe again that is already
@@ -36,12 +37,16 @@ nobody has to watch for one.
    would tell whose meals were added when.
 8. **Joined writes.** `Record` can join writes with the same `group` into one entry, until that one is
    undone. The bought lines that go home by themselves use it: one entry per day
-   ([pantry.md](pantry.md) point 3).
+   ([pantry.md](pantry.md) point 3). So does a second tap at the end of the same cooking ("Now empty?").
 9. **Undoing teaches.** Taking back a receipt also forgets which product and which text it had
    assigned, so the next receipt does not repeat the mistake, and what it noted as bought on its
    day ([restock.md](restock.md) point 7). Taking back a line the app put on the list by itself
    counts like removing it by hand: it waits a whole gap, and after two in a row the app stops.
-10. **Kept** in `history.json` for 30 days, at most 150 entries and 2,000 changed rows. The limits
+10. **A cooking** knows more than its rows: `CookFinish.Undo` also takes back the answers and
+    counts in what later dishes used ([after-cooking.md](after-cooking.md)). The history calls it, and
+    the message on the recipe page strikes the history's row through. Putting a cooking back uses the
+    food again; the answers do not return, "How was it?" is open again.
+11. **Kept** in `history.json` for 30 days, at most 150 entries and 2,000 changed rows. The limits
     are a choice, not measured.
 
 Opened from the camera page, the way back leads there (`?from=scan`).
