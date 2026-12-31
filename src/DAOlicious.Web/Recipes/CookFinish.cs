@@ -1,3 +1,5 @@
+using System.Globalization;
+using System.Text.Json;
 using DAOlicious.Data;
 using DAOlicious.Domain;
 using DAOlicious.Web.Accounts;
@@ -133,7 +135,7 @@ public static class CookFinish
         lock (household.Folder.Gate)
         {
             CookedDish? dish = null;
-            var rows = household.Changed(now, () => dish = household.Cooked.Undo(id ?? "", now, DayOf, d => Revert(household, d, DayOf(d))));
+            var rows = household.Changed(now, () => dish = household.Cooked.Undo(id ?? "", now, DayOf, d => Revert(household, d, DayOf)));
             if (dish is not null && household.History.Recent(now).FirstOrDefault(e => e.Source == HistorySource.Cooked && e.Group == dish.Id && !e.IsUndone) is { } entry)
             {
                 household.History.SetMove(entry.Id, new HistoryMove(now, Undone: true, rows), now);
@@ -148,15 +150,84 @@ public static class CookFinish
         }
     }
 
+    /// <summary>
+    /// A cooking that counts again has opened the packs it uses, on its own day. The undo of another dish may
+    /// have closed them meanwhile, and the rows the history sets back do not know that: the pack would stay
+    /// closed while a dish uses it. Only such a pack: one that is closed for another reason (a new pack bought
+    /// since, a day somebody cleared) was not opened by this cooking and stays closed.
+    /// A pack that was open before this cooking's undo and shows the day of a later dish now gets the earlier day:
+    /// also when it showed the day of a third dish then, which was undone since.
+    /// Returns <paramref name="rows"/> as the pantry holds them now.
+    /// </summary>
+    /// <param name="entry">The cooking's entry, still undone.</param>
+    /// <param name="entries">All entries, to find the dishes undone after this one.</param>
+    /// <param name="rows">The rows that putting the cooking back has just stored.</param>
+    internal static IReadOnlyList<HistoryChange> OpenAgain(
+        HouseholdStores household, HistoryEntry entry, IReadOnlyList<HistoryEntry> entries, IReadOnlyList<HistoryChange> rows, DateTimeOffset now, Func<CookedDish, DateOnly> dayOf)
+    {
+        ArgumentNullException.ThrowIfNull(household);
+        ArgumentNullException.ThrowIfNull(entry);
+        ArgumentNullException.ThrowIfNull(entries);
+        ArgumentNullException.ThrowIfNull(rows);
+        ArgumentNullException.ThrowIfNull(dayOf);
+        var pantry = household.Pantry.HistoryRows;
+        if (household.Cooked.Undone(entry.Group, now) is not { } dish || entry.Move is not { Undone: true } undone)
+        {
+            return rows;
+        }
+
+        var used = dish.Takes.Select(t => t.Before.Key).ToHashSet(StringComparer.Ordinal);
+        var closed = entries
+            .Where(e => e.Id != entry.Id && e is { Source: HistorySource.Cooked, Move: { Undone: true } move } && move.At >= undone.At)
+            .SelectMany(e => e.Move!.Rows)
+            .Where(r => r.Store == pantry.Name && IsOpen(r.Before) == true && IsOpen(r.After) == false)
+            .Select(r => r.Key)
+            .ToHashSet(StringComparer.Ordinal);
+        var mine = rows.Where(r => r.Store == pantry.Name && r.After is not null && used.Contains(r.Key)).ToList();
+        var keys = mine.Where(r => closed.Contains(r.Key)).Select(r => r.Key).ToHashSet(StringComparer.Ordinal);
+        var day = dayOf(dish);
+        // The pack was open until this cooking's undo. A dish of a later day that kept it open, or opened it
+        // again meanwhile, shows its own day now, and the amounts the history moves leave that day alone: the pack
+        // would look fresher than it is.
+        var fresher = mine
+            .Where(r => OpenedOn(undone.Rows.FirstOrDefault(u => u.Store == r.Store && u.Key == r.Key)?.Before) is not null
+                && OpenedOn(r.After) is { } shown && shown > day && household.Cooked.DaysOfOthers(dish, r.Key, dayOf).Contains(shown))
+            .Select(r => r.Key)
+            .ToHashSet(StringComparer.Ordinal);
+        if ((keys.Count == 0 && fresher.Count == 0) || !household.Pantry.Open(keys, day, fresher))
+        {
+            return rows;
+        }
+
+        var stored = pantry.Current();
+        return [.. rows.Select(r => r.Store == pantry.Name && stored.TryGetValue(r.Key, out var row) ? r with { After = row } : r)];
+
+        // Null when the row is not there.
+        static bool? IsOpen(JsonElement? row)
+        {
+            return row is { ValueKind: JsonValueKind.Object } json
+                ? json.TryGetProperty("opened", out var opened) && opened.ValueKind == JsonValueKind.String
+                : null;
+        }
+
+        static DateOnly? OpenedOn(JsonElement? row)
+        {
+            return row is { ValueKind: JsonValueKind.Object } json && json.TryGetProperty("opened", out var opened) && opened.ValueKind == JsonValueKind.String
+                && DateOnly.TryParseExact(opened.GetString(), "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var day)
+                ? day
+                : null;
+        }
+    }
+
     /// <summary>Whether undoing a cooking would give back food or answers; not when somebody changed all of it since.</summary>
-    internal static bool GivesBack(HouseholdStores household, CookedDish dish, DateOnly cookedOn)
+    internal static bool GivesBack(HouseholdStores household, CookedDish dish, Func<CookedDish, DateOnly> dayOf)
     {
         var pantry = household.Pantry.All();
         var extras = household.Extras.Get(dish.RecipeId);
-        var since = household.Cooked.Since(dish);
-        return Pantry.Differs(pantry, Pantry.PutBack(pantry, dish.Takes, cookedOn, since))
+        var since = household.Cooked.Since(dish, dayOf);
+        return Pantry.Differs(pantry, Pantry.PutBack(pantry, dish.Takes, dayOf(dish), since))
             // A pack that only a later dish keeps open: undoing hands it over to that one, nobody changed anything.
-            || dish.Takes.Any(t => t is { Gone: false, Before.Opened: null } && since.Any(s => s.Before.Key == t.Before.Key && (s.Gone || pantry.Any(p => p.Key == s.Before.Key))))
+            || dish.Takes.Any(t => t is { Gone: false, Before.Opened: null } && since.Any(s => s.Take.Before.Key == t.Before.Key && (s.Take.Gone || pantry.Any(p => p.Key == t.Before.Key))))
             || dish.Answers.Any(a => StillTried(a, extras) || StillRated(a, extras) is not null)
             || household.SubstituteExperience.ForRecipe(dish.RecipeId).Any(dish.Swaps.Contains);
     }
@@ -255,9 +326,9 @@ public static class CookFinish
             : audiences.Resolve(ctx);
 
     /// <summary>Takes back what a cooking stored.</summary>
-    internal static void Revert(HouseholdStores household, CookedDish dish, DateOnly cookedOn)
+    internal static void Revert(HouseholdStores household, CookedDish dish, Func<CookedDish, DateOnly> dayOf)
     {
-        household.Pantry.PutBack(dish.Takes, [.. dish.Restocked.Select(s => s.Key)], cookedOn, household.Cooked.Since(dish));
+        household.Pantry.PutBack(dish.Takes, [.. dish.Restocked.Select(s => s.Key)], dayOf(dish), household.Cooked.Since(dish, dayOf));
         foreach (var answer in dish.Answers)
         {
             // An answer somebody changed since is theirs and stays.

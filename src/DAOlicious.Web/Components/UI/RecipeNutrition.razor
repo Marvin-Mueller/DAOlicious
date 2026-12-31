@@ -2,11 +2,11 @@
 @using DAOlicious.Domain
 @inject DAOlicious.Web.Household.FeatureAreaStore Areas
 
-@* "Nährwerte" after the steps (ADR 0031): the eight values per serving with the share of the
-   reference intake as a fact label, and one note on what was counted, folded away behind the
-   energy per serving ("ca." when lines are not counted). Values per serving for
+@* "Nährwerte" (ADR 0031): the eight values per serving with the share of the reference intake as
+   a fact label, and one note on what was counted, in a sheet the energy in the fact strip opens
+   (RecipeFactStrip); on paper the label prints after the steps. Values per serving for
    "Today for": the substitutes it picks are counted (one pot for everyone at the table), the
-   number of people never scales them. Below 80 % coverage or without the servings the section
+   number of people never scales them. Below 80 % coverage or without the servings the sheet
    says what is missing instead; it is gone only when the ingest had no food table. *@
 
 @* The wrapper always renders: the version switch swaps it even when only one text has values. *@
@@ -15,22 +15,23 @@
     {
         if (Recipe.NutritionPerServing(Servings) is { Certainty: not NutritionCertainty.None } s)
         {
-            <SectionFold HeadingId="nutrition-heading" Title="@T["Nutrition.Title"]" KeepOpen="nutrition" Class="nutri" Tour="nutrition"
-                         Value="@Energy(s)">
-                <NutritionTable Values="s.Values" Title="@T["Nutrition.PerServing"]" Caption="@T["Nutrition.Caption"]" Foot="@Note(s)" />
-            </SectionFold>
+            <SettingsSheet Id="@SheetId" Title="@T["Nutrition.Title"]">@Label(s)</SettingsSheet>
+            <section class="section nutri print-only" aria-labelledby="nutrition-heading">
+                <h2 id="nutrition-heading" class="section__title">@T["Nutrition.Title"]</h2>
+                @Label(s)
+            </section>
         }
-        else if (Missing() is { } missing)
+        else if (Missing(Recipe, Servings, T) is { } missing)
         {
-            <SectionFold HeadingId="nutrition-heading" Title="@T["Nutrition.Title"]" KeepOpen="nutrition" Class="nutri" Tour="nutrition"
-                         Value="@T["Nutrition.Missing"]">
-                <p class="hint">@missing</p>
-            </SectionFold>
+            <SettingsSheet Id="@SheetId" Title="@T["Nutrition.Title"]"><p class="hint">@missing</p></SettingsSheet>
         }
     }
 </div>
 
 @code {
+    /// <summary>Id of the sheet with the label.</summary>
+    public const string SheetId = "nutrition-sheet";
+
     /// <summary>Extra attributes on the wrapper (data-version-part on the recipe page).</summary>
     [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? Attributes { get; set; }
 
@@ -40,19 +41,15 @@
     /// <summary>Servings the amounts are for (the recipe's own or the household's).</summary>
     [Parameter] public int? Servings { get; set; }
 
-    private IReadOnlyList<RecipeIngredientDto> Ingredients => Recipe.Ingredients;
-
     private IReadOnlyList<FlaggedIngredientDto?> Marks { get; set; } = [];
 
     /// <inheritdoc />
     protected override void OnParametersSet() => Marks = IngredientMarks.Match(Recipe.Ingredients, Recipe.Flags);
 
-    // A rough estimate says so while the section is closed.
-    private string Energy(NutritionPerServing s)
+    private RenderFragment Label(NutritionPerServing s) => __builder =>
     {
-        var kcal = NutritionText.Whole(s.Values.EnergyKcal);
-        return s.Certainty == NutritionCertainty.Estimate ? T["Nutrition.Kcal", kcal] : T["Nutrition.KcalRough", kcal];
-    }
+        <NutritionTable Values="s.Values" Title="@T["Nutrition.PerServing"]" Caption="@T["Nutrition.Caption"]" Foot="@Note(s)" />
+    };
 
     private string Note(NutritionPerServing s)
     {
@@ -67,15 +64,17 @@
             return counted + T["Nutrition.Note.Estimate"];
         }
 
-        return counted + T["Nutrition.Note.Rough", Names(s.NotCounted)];
+        return counted + T["Nutrition.Note.Rough", Names(Recipe, s.NotCounted, T)];
     }
 
-    // Everything that is missing at once, so filling one gap does not reveal the next. Null when
-    // nothing is: a recipe of water and spices has no values worth a section.
-    private string? Missing()
+    /// <summary>
+    /// Everything the values lack, at once, so filling one gap does not reveal the next. Null when
+    /// nothing does: a recipe of water and spices has no values worth a sheet.
+    /// </summary>
+    internal static string? Missing(RecipeDetail recipe, int? servings, Texts texts)
     {
-        var hasServings = Servings is > 0;
-        if (Recipe.NutritionPerServing(hasServings ? Servings : 1) is not { } s
+        var hasServings = servings is > 0;
+        if (recipe.NutritionPerServing(hasServings ? servings : 1) is not { } s
             || s is { Certainty: NutritionCertainty.None, NotCounted.Count: 0 })
         {
             return null;
@@ -83,12 +82,12 @@
 
         string?[] parts =
         [
-            hasServings ? null : T["Nutrition.Missing.Servings"],
-            s.Certainty == NutritionCertainty.None ? T["Nutrition.Missing.Lines", Names(s.NotCounted)] : null,
+            hasServings ? null : texts["Nutrition.Missing.Servings"],
+            s.Certainty == NutritionCertainty.None ? texts["Nutrition.Missing.Lines", Names(recipe, s.NotCounted, texts)] : null,
         ];
         return string.Join(' ', parts.OfType<string>());
     }
 
-    private string Names(IEnumerable<int> lines) => T.Text(TextRef.List(
-        lines.Where(i => i < Ingredients.Count).Select(i => ShoppingList.NameOf(Ingredients[i])).Distinct(StringComparer.OrdinalIgnoreCase)));
+    private static string Names(RecipeDetail recipe, IEnumerable<int> lines, Texts texts) => texts.Text(TextRef.List(
+        lines.Where(i => i < recipe.Ingredients.Count).Select(i => ShoppingList.NameOf(recipe.Ingredients[i])).Distinct(StringComparer.OrdinalIgnoreCase)));
 }

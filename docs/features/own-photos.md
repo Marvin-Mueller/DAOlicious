@@ -14,7 +14,8 @@ at the end of the recipe page with a large remove button on each; nothing else u
 2. **"Foto vom fertigen Gericht"** on the cooking mode's last screen, only while the recipe has
    no picture at all and room for a photo (`CookDishPhoto`). The photo becomes the recipe
    picture and the post lands on the recipe page, which shows it.
-3. **Photo strip** right under the title (`RecipeGallery`, `css/recipe-gallery.css`): square
+3. **Photo strip** in the folded row "Fotos" of "Mehr zum Rezept" after the steps, together with
+   linked videos (`RecipeGallery`, `css/recipe-gallery.css`): square
    thumbnails that scroll sideways, a step's picture with its step number, a "+" tile at the
    end. The photo already in the hero is not repeated in the strip; the hero opens it instead.
    With no own photos nothing shows; "⋯" → "Foto hinzufügen" adds the first.

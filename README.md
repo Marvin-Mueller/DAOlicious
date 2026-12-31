@@ -133,7 +133,7 @@ and that is often lacking in histamine intolerance, where the project started.
   on your list ticks its line off and can be kept as your product for that item; when
   another one does not suit, the answer then names yours if it suits everyone. The
   products you checked last stay one tap away.
-- **Nutrition per person** at the end of the ingredients, counted with the substitutes
+- **Nutrition per person**, one tap on the energy under the recipe's title, counted with the substitutes
   of the people you cook for, as an estimate from public tables.
 - **In season**: a quiet leaf on recipes whose main ingredients come fresh from Switzerland
   this month, from public seasonal calendars; filter for it, and "Fill the week" prefers it.
@@ -179,7 +179,8 @@ and that is often lacking in histamine intolerance, where the project started.
   view, data export and restore.
 - **Only what you use.** Switch off the areas your household does not need (week plan,
   shopping, costs, eating out, diary, nutrition): they leave the tabs, the recipe page and
-  the news, their data stays. Rating and substitutes are always on.
+  the news, their data stays. Rating and substitutes are always on. A new household starts
+  with the essentials and the rest joins by and by, or all at once with one tap.
 
 > **No medical advice.** "Suits" means tolerable according to the underlying food
 > lists. Individual thresholds differ: test what works for you.

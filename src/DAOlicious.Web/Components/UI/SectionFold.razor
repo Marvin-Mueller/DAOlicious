@@ -1,12 +1,19 @@
 @* A section of a page that folds away: its heading is the toggle, with an optional value on
    the right that says the gist while it is closed. For parts that are looked up now and then
-   (nutrition, "Wie war's?", the groups of the help page). Native <details>, no JS; a link to
+   ("Wie war's?", the note, the groups of the help page). Native <details>, no JS; a link to
    the section or to anything in it opens it, and it stays as the person left it for the
    browser session (js/hash-fold.js). *@
-<section id="@Id" class="@($"section {Class}".TrimEnd())" aria-labelledby="@HeadingId" data-tour="@Tour">
-    <details class="fold" data-keep-open="@KeepOpen" open="@Open">
+<section id="@Id" class="@($"section {Class}".TrimEnd())" aria-labelledby="@HeadingId" data-tour="@Tour" data-scroll-here="@(Arrive ? "" : null)">
+    <details class="fold" data-keep-open="@KeepOpen" open="@(Open || Arrive)">
         <summary class="fold__summary">
-            <h2 id="@HeadingId" class="section__title">@Title</h2>
+            @if (Sub)
+            {
+                <h3 id="@HeadingId" class="section__title">@Title</h3>
+            }
+            else
+            {
+                <h2 id="@HeadingId" class="section__title">@Title</h2>
+            }
             @if (Value is not null)
             {
                 <span class="fold__value">@Value</span>
@@ -33,8 +40,14 @@
     /// <summary>Name under which the open state is kept, unique on the page.</summary>
     [Parameter, EditorRequired] public string KeepOpen { get; set; } = "";
 
+    /// <summary>A row of a list that has its own heading ("Mehr zum Rezept").</summary>
+    [Parameter] public bool Sub { get; set; }
+
     /// <summary>Open from the start.</summary>
     [Parameter] public bool Open { get; set; }
+
+    /// <summary>Something in it was just saved or refused: open, and the page goes there (js/app.js).</summary>
+    [Parameter] public bool Arrive { get; set; }
 
     /// <summary>Extra classes on the section.</summary>
     [Parameter] public string? Class { get; set; }

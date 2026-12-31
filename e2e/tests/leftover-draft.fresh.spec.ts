@@ -22,7 +22,7 @@ test('Ich habe noch: nothing fits, draft a recipe, check it and save it', { tag:
   await page.locator('button[name="Form.Action"][value="save"]').click();
   await openSavedRecipe(page, 'Hirse-Pfanne mit Pastinake', 30_000);
   await expect(page.locator('h1')).toHaveText('Hirse-Pfanne mit Pastinake');
-  await expect(page.getByText('Von der KI entworfen, von dir geprüft')).toBeVisible();
+  await expect(page.locator('.recipe__edited', { hasText: 'Von der KI entworfen, von dir geprüft' })).toBeVisible();
 
   // Clean up: the fresh household is shared, so a retry must find the empty state again.
   await page.locator('button[data-tour="recipe-more"]').click();

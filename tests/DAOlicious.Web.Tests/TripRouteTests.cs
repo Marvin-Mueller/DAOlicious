@@ -128,8 +128,8 @@ public sealed class TripRouteTests : IDisposable
         var lines = ShoppingList.Merge(list.GetAll());
         var section = new ShoppingSection("node/2", true, lines, []);
 
-        Assert.Equal((4.50m, 2, 3), SectionCost.Of(prices, section, "Coop"));
-        Assert.Equal((5.10m, 2, 3), SectionCost.Of(prices, section, "Migros"));
+        Assert.Equal((4.50m, 2, 3), SectionCost.Of(prices.All("Coop"), section, "Coop"));
+        Assert.Equal((5.10m, 2, 3), SectionCost.Of(prices.All("Migros"), section, "Migros"));
         Assert.Equal((9.60m, 4, 6), SectionCost.Add([(4.50m, 2, 3), (5.10m, 2, 3)]));
     }
 }

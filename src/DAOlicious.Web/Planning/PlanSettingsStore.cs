@@ -4,9 +4,11 @@ using DAOlicious.Web.Shopping;
 
 namespace DAOlicious.Web.Planning;
 
-/// <summary>Household settings of the week plan (docs/features/budget.md point 7).</summary>
+/// <summary>Household settings of the week plan and its money (docs/features/budget.md point 7).</summary>
 /// <param name="WeeklyBudget">What the household wants to spend on a week's shopping; null = no budget.</param>
-public sealed record PlanSettings(decimal? WeeklyBudget = null)
+/// <param name="Currency">The household's currency when set by hand; null = worked out (<c>Purse</c>).</param>
+/// <param name="BudgetCurrency">What the budget was set in, so another household currency converts it; null = not known.</param>
+public sealed record PlanSettings(decimal? WeeklyBudget = null, string? Currency = null, string? BudgetCurrency = null)
 {
     /// <summary>
     /// How far the week's shopping goes over the budget: only when there is a budget and the
@@ -38,13 +40,22 @@ public sealed class PlanSettingsStore(HouseholdFolder household)
         }
     }
 
-    /// <summary>Sets the weekly budget, or removes it with null.</summary>
-    public void SetBudget(decimal? budget)
+    /// <summary>Sets the weekly budget in the household's <paramref name="currency"/>, or removes it with null.</summary>
+    public void SetBudget(decimal? budget, string? currency = null) =>
+        Change(s => s with { WeeklyBudget = budget, BudgetCurrency = budget is null ? null : currency });
+
+    /// <summary>
+    /// Sets the household's currency, or lets the app work it out with null. A budget from before
+    /// it had a currency was meant in the one so far (<paramref name="before"/>).
+    /// </summary>
+    public void SetCurrency(string? currency, string? before = null) =>
+        Change(s => s with { Currency = currency, BudgetCurrency = s.BudgetCurrency ?? (s.WeeklyBudget is null ? null : before) });
+
+    private void Change(Func<PlanSettings, PlanSettings> change)
     {
         lock (_gate)
         {
-            var current = _file.Load(s => s is not null)?.FirstOrDefault() ?? new PlanSettings();
-            _file.Save([current with { WeeklyBudget = budget }]);
+            _file.Save([change(Get())]);
         }
     }
 

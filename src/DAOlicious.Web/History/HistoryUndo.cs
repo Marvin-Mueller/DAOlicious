@@ -105,9 +105,12 @@ public sealed class HistoryUndo(
                         }
                     }
 
-                    household.History.SetMove(entry.Id, new HistoryMove(now, undo, plan!.Rows), now);
-                    Teach(household, entry, plan.Rows, undo, now);
-                    if (!undo && entry.Source == HistorySource.Cooked)
+                    // Before the cooking reads what it took this time: a pack it opens again is its own.
+                    var again = !undo && entry.Source == HistorySource.Cooked;
+                    var moved = again ? CookFinish.OpenAgain(household, entry, all, plan!.Rows, now, d => audiences.LocalDate(d.At)) : plan!.Rows;
+                    household.History.SetMove(entry.Id, new HistoryMove(now, undo, moved), now);
+                    Teach(household, entry, moved, undo, now);
+                    if (again)
                     {
                         household.Cooked.Redo(entry.Group, now, pantry, household.Pantry.All());
                     }
@@ -185,7 +188,7 @@ public sealed class HistoryUndo(
                 }
                 else if (entry.Source == HistorySource.Cooked && household.Cooked.Find(entry.Group, now) is { } dish)
                 {
-                    canMove = CookFinish.GivesBack(household, dish, audiences.LocalDate(dish.At));
+                    canMove = CookFinish.GivesBack(household, dish, d => audiences.LocalDate(d.At));
                 }
 
                 // Once undone, the row says what had stayed, as long as it is there.

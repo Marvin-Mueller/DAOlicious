@@ -34,6 +34,7 @@
 .forming__fact .verdict__dot { width: 1.125rem; height: 1.125rem; }
 .forming__fact:not(.forming__fact--known) .verdict__dot { border: 2px solid var(--color-text-2); background: none; }
 .forming__fact--known :is(.icon, .verdict__dot) { animation: light-up var(--dur-liquid) var(--ease-liquid) both; }
+.forming__fact--checking .verdict__dot { animation: checking var(--dur-sweep) var(--ease-soft) infinite alternate; }
 .forming__foods {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(4.5rem, 1fr));
@@ -55,9 +56,32 @@
     animation: food-in var(--dur-liquid) var(--ease-liquid) calc(var(--i) * var(--dur-fast)) both;
 }
 .forming__food .amount-line__icon { width: 2.25rem; height: 2.25rem; margin: 0; align-self: auto; color: var(--color-text); }
-.forming__food > span { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+/* Room for two lines: a substitute with a longer name moves nothing. */
+.forming__food > span:not(.visually-hidden) { min-height: 2lh; display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 /* No fitting picture: the name alone, as tall as its neighbours. */
 .forming__food--plain { align-content: center; min-height: 3.5rem; }
+.forming__food--plain > span:not(.visually-hidden) { min-height: 0; }
+/* The check runs over the foods: each nods, a flagged one gets its dot, a substitute slides into its place. */
+.forming__food--checked { position: relative; animation: food-nod var(--dur-slow) var(--ease-soft); }
+.forming__food--swapped { animation: food-swap var(--dur-liquid) var(--ease-liquid) both; }
+.forming__food:is(.forming__food--warn, .forming__food--stop)::after {
+    content: "";
+    position: absolute;
+    inset: 0 calc(50% - 1.5rem) auto auto;
+    width: 0.625rem;
+    height: 0.625rem;
+    border-radius: 50%;
+    background: var(--color-warn-dot);
+    animation: tick-in var(--dur-liquid) var(--ease-liquid) both;
+}
+/* A cross, so the two marks differ without their colours too. */
+.forming__food.forming__food--stop::after {
+    width: 0.875rem;
+    height: 0.875rem;
+    border-radius: 0;
+    clip-path: polygon(20% 0, 50% 30%, 80% 0, 100% 20%, 70% 50%, 100% 80%, 80% 100%, 50% 70%, 20% 100%, 0 80%, 30% 50%, 0 20%);
+    background: var(--color-stop-dot);
+}
 .forming__food--wait { width: 2.25rem; height: 2.25rem; margin-inline: auto; border-radius: 50%; background: var(--color-surface-2); animation: none; }
 /* Steps: a sheen runs over grey lines, then the text takes the place of its own lines, so nothing moves. */
 .forming > .loading-shape--lines,
@@ -97,6 +121,9 @@
 @keyframes photo-sharpen { from { filter: blur(1.5rem) saturate(0.7); transform: scale(1.12); } }
 @keyframes line-in { from { opacity: 0; transform: translateY(var(--space-3)); } }
 @keyframes food-in { from { opacity: 0; transform: translateY(var(--space-3)) scale(0.6); } }
+@keyframes food-nod { 50% { transform: scale(1.12); } }
+@keyframes food-swap { from { opacity: 0; transform: translateX(var(--space-6)) scale(0.6); } }
+@keyframes checking { from { transform: scale(0.8); } to { transform: scale(1.15); } }
 @keyframes light-up { from { opacity: 0.45; transform: scale(0.4); } }
 @media (min-width: 48rem) {
     .forming__frame { aspect-ratio: 16 / 9; }
@@ -195,6 +222,7 @@ html:active-view-transition-type(land)::view-transition-new(page) { animation: p
     .forming__frame--wait,
     .scan-btn__ring, .forming__ring { animation: none; }
     .scan-btn__ring, .forming__ring { mask: none; }
+    .forming__fact--checking .verdict__dot, .forming__food.forming__food--checked { animation: none; }
     .forming > .loading-shape--lines { mask: none; animation: none; }
     .forming__step-text::before { content: none; }
     .forming__photo, .forming__title, .forming__step-text, .forming__food:not(.forming__food--wait), .forming__fact--known :is(.icon, .verdict__dot), .import-ended__photo .icon { animation: page-fade-in var(--dur-fade) var(--ease) both; }

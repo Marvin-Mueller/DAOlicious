@@ -98,6 +98,15 @@ public sealed class CookedStore(HouseholdFolder household)
         }
     }
 
+    /// <summary>The cooking with this id while it is undone and waits for being put back, or null.</summary>
+    public CookedDish? Undone(string? id, DateTimeOffset now)
+    {
+        lock (_gate)
+        {
+            return Stored(now).Find(d => d.Id == id && d.Undone is not null);
+        }
+    }
+
     /// <summary>
     /// Whether an undone cooking may count again: not when the same recipe was finished anew meanwhile,
     /// because one cooking would then take its food out twice.
@@ -115,14 +124,31 @@ public sealed class CookedStore(HouseholdFolder household)
 
     /// <summary>
     /// What other dishes changed in the pantry after this one did: by when they arrived here, not by when
-    /// they were cooked, because a tap that waited offline takes out late. In that order.
+    /// they were cooked, because a tap that waited offline takes out late. In that order. A dish that took
+    /// earlier belongs to them where it found a pack opened on this dish's day: this dish was put back since
+    /// and took the day over, so its undo hands the day on to that one too.
     /// </summary>
-    public IReadOnlyList<PantryTake> Since(CookedDish dish)
+    public IReadOnlyList<LaterTake> Since(CookedDish dish, Func<CookedDish, DateOnly> dayOf)
     {
         ArgumentNullException.ThrowIfNull(dish);
+        ArgumentNullException.ThrowIfNull(dayOf);
         lock (_gate)
         {
-            return [.. Load(dish.Stored).Where(d => d.Id != dish.Id && (d.Emptied ?? d.Took) > dish.Took).OrderBy(d => d.Took).SelectMany(d => d.Takes)];
+            var day = dayOf(dish);
+            return [.. Load(dish.Stored).Where(d => d.Id != dish.Id).OrderBy(d => d.Took).SelectMany(d => (d.Emptied ?? d.Took) > dish.Took
+                ? d.Takes.Select(t => new LaterTake(t, dayOf(d)))
+                : d.Takes.Where(t => !t.Gone && t.Before.Opened == day).Select(t => new LaterTake(t, dayOf(d))))];
+        }
+    }
+
+    /// <summary>The days of the other cookings that count and used this pantry row without using it up.</summary>
+    public IReadOnlySet<DateOnly> DaysOfOthers(CookedDish dish, string key, Func<CookedDish, DateOnly> dayOf)
+    {
+        ArgumentNullException.ThrowIfNull(dish);
+        ArgumentNullException.ThrowIfNull(dayOf);
+        lock (_gate)
+        {
+            return Load(dish.Stored).Where(d => d.Id != dish.Id && d.Takes.Any(t => !t.Gone && t.Before.Key == key)).Select(dayOf).ToHashSet();
         }
     }
 
@@ -160,12 +186,10 @@ public sealed class CookedStore(HouseholdFolder household)
             }
 
             revert(dish);
-            _file.Save([.. Stored(now).Select(d => d switch
-            {
-                _ when d.Id == id => d with { Answers = [], Swaps = [], Undone = now },
-                { Undone: null } when d.Took > dish.Took => OpenedInstead(d, dish, dayOf(dish)),
-                _ => d,
-            })]);
+            var later = OpenedInstead([.. all.Where(d => d.Id != dish.Id).OrderBy(d => d.Took)], dish, dayOf);
+            _file.Save([.. Stored(now).Select(d => d.Id == id
+                ? d with { Answers = [], Swaps = [], Undone = now }
+                : later.Find(l => l.Id == d.Id) ?? d)]);
             return dish;
         }
     }
@@ -206,11 +230,41 @@ public sealed class CookedStore(HouseholdFolder household)
 
     private static bool IsSame(CookedDish dish, string recipeId, DateTimeOffset at) => dish.RecipeId == recipeId && (at - dish.At).Duration() < Lifetime;
 
-    /// <summary>A pack the undone dish had opened was opened by the next one that used it, so undoing that one too closes it. A day somebody set is not the dish's.</summary>
-    private static CookedDish OpenedInstead(CookedDish later, CookedDish undone, DateOnly cookedOn)
+    /// <summary>
+    /// A pack the undone dish had opened was opened by the earliest of the dishes that found it on that day, so
+    /// undoing that one too closes it, and the others found it opened on that one's day. By the day cooked, not by
+    /// who took first: a dish that was put back took late. A dish that had found the pack open already hands on
+    /// the day it found, to that earliest dish only when it is the earlier of the two days. A day somebody set
+    /// is not the dish's.
+    /// </summary>
+    private static List<CookedDish> OpenedInstead(IReadOnlyList<CookedDish> others, CookedDish undone, Func<CookedDish, DateOnly> dayOf)
     {
-        var opened = undone.Takes.Where(t => !t.Gone && t.Before.Opened is null).Select(t => t.Before.Key).ToHashSet(StringComparer.Ordinal);
-        return later with { Takes = [.. later.Takes.Select(t => t.Before.Opened == cookedOn && opened.Contains(t.Before.Key) ? t with { Before = t.Before with { Opened = null } } : t)] };
+        var cookedOn = dayOf(undone);
+        var found = undone.Takes.Where(t => !t.Gone).ToDictionary(t => t.Before.Key, t => t.Before.Opened, StringComparer.Ordinal);
+        var heirs = others
+            .SelectMany(d => d.Takes.Where(t => t.Before.Opened == cookedOn && found.ContainsKey(t.Before.Key)).Select(t => (t.Before.Key, Dish: d)))
+            .GroupBy(h => h.Key, StringComparer.Ordinal)
+            .ToDictionary(g => g.Key, g => g.Select(h => h.Dish).MinBy(dayOf)!, StringComparer.Ordinal);
+        return [.. others.Select(d => d with { Takes = [.. d.Takes.Select(t => HandedOver(d, t))] })];
+
+        PantryTake HandedOver(CookedDish dish, PantryTake take)
+        {
+            var key = take.Before.Key;
+            if (take.Before.Opened != cookedOn || !found.TryGetValue(key, out var before))
+            {
+                return take;
+            }
+
+            var heir = heirs[key];
+            var next = dayOf(heir);
+            var opened = before switch
+            {
+                { } day when day <= next => day,
+                _ when heir.Id == dish.Id => before,
+                _ => next,
+            };
+            return take with { Before = take.Before with { Opened = opened } };
+        }
     }
 
     /// <summary>The cookings that count.</summary>

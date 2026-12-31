@@ -12,9 +12,8 @@
 @inject IRecipeQuery RecipeQuery
 @inject AudienceResolver Audiences
 @inject ILoggerFactory Logs
-@inject DAOlicious.Web.Shopping.ShoppingPriceStore Prices
+@inject DAOlicious.Web.Shopping.Currencies.PriceBook Prices
 @inject RecipeExtrasStore Extras
-@inject PlanSettingsStore PlanSettings
 @inject DAOlicious.Web.Household.FeatureAreaStore Areas
 @inject OccasionStore OccasionStore
 
@@ -124,7 +123,7 @@ else if (MealPlanEndpoints.ParseDay(MovedRaw) is { } moved)
 
 @* Budget and the week's cost from the household's own price notes belong to the budget area
    (ADR 0078); the cost also needs shopping (docs/features/budget.md). *@
-<AreaGate Area="DAOlicious.Web.Household.FeatureArea.Budget">
+<AreaGate Area="DAOlicious.Web.Household.FeatureArea.Budget" WayIn>
 @if (BudgetInvalid)
 {
     <Notice Kind="error">@T["Plan.Budget.Invalid"]</Notice>
