@@ -9,7 +9,7 @@ const isOpen = (page: Page, id: string) =>
   page.evaluate(sheetId => document.getElementById(sheetId)?.matches(':popover-open') ?? false, id);
 
 test('Guest sheet stays open while counting guests', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/recipes');
   const sheet = page.locator('#audience-label-guest');
   await page.locator('.audience__pill').first().click();
   await expect(sheet).toBeVisible();
@@ -39,7 +39,7 @@ test('Guest sheet stays open while counting guests', async ({ page }) => {
 
 // Generic guard: every sheet on these pages that holds its own forms keeps open after the
 // first harmless one is used. New sheets are covered without a test of their own.
-for (const path of ['/', '/recipe/yellow-kartoffelgratin', '/shopping', '/shopping/pantry', '/eating-out', '/week']) {
+for (const path of ['/', '/recipes', '/recipe/yellow-kartoffelgratin', '/shopping', '/shopping/pantry', '/eating-out', '/week']) {
   test(`Sheets on ${path} stay open after a tap inside`, async ({ page }) => {
     await page.goto(path);
     const ids = await page.evaluate(() =>

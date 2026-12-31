@@ -65,7 +65,7 @@ public sealed class RecipeHaveFilterTests
 
         Assert.Equal(["Reis", "Zucchini", "Dill"], view.HaveWords);
         Assert.Equal(3, view.FilterCount);
-        Assert.Equal("/?have=Reis&have=Zucchini&have=Dill", view.Url());
+        Assert.Equal("/recipes?have=Reis&have=Zucchini&have=Dill", view.Url());
         Assert.Equal(["Reis", "Dill"], view.WithoutHave("zucchini").HaveWords);
         Assert.False(view.WithoutFilters().HasHave);
     }

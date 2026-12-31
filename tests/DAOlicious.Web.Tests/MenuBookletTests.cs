@@ -179,7 +179,7 @@ public sealed partial class MealPlanEndpointsTests
         var page = await MenuPage(Days(0, 0));
 
         Assert.Contains("3 Portionen", page, StringComparison.Ordinal);
-        Assert.Equal(2, Count(page, "600"));
+        Assert.Equal(2, Count(page, "600 g"));
     }
 
     [Fact]
