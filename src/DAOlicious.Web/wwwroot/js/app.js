@@ -502,7 +502,7 @@
     const fieldSubject = field => {
         const sheet = field.closest('[popover]');
         const row = sheet ? sheetSubject(sheet)
-            : [...field.form?.querySelectorAll('input[type="hidden"]:not([name^="__"])') ?? []].map(h => h.value).join(' ');
+            : [...field.form?.querySelectorAll('input[type="hidden"]:not([name^="__"], [data-state])') ?? []].map(h => h.value).join(' ');
         return [row, field.name, isCheck(field) ? field.value : ''].join('\n');
     };
     const optionsOnTheWay = () => document.querySelector('form[data-autosubmit][aria-busy="true"]') !== null;

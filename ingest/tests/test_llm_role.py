@@ -1,14 +1,12 @@
 """Tests for llm_role.py and its wiring into build_recipe_dict.
 
-No live API calls: the Anthropic client is replaced by a recording fake.
+No live API calls: the Claude client is replaced by a recording fake.
 """
 
 import json
 from types import SimpleNamespace
 
-import anthropic
-import httpx2
-
+from daolicious_ingest.claude_api import ClaudeError
 from daolicious_ingest.llm_role import (
     ClaudeRoleClassifier,
     RecipeContext,
@@ -151,8 +149,7 @@ class TestClaudeRoleClassifier:
         assert call["output_config"]["format"]["type"] == "json_schema"
 
     def test_api_error_falls_back_and_is_not_cached(self, tmp_path):
-        request = httpx2.Request("POST", "https://api.anthropic.com/v1/messages")
-        error = anthropic.APIConnectionError(request=request)
+        error = ClaudeError("no network")
         path = str(tmp_path / "c.sqlite")
         assert (
             ClaudeRoleClassifier(FakeClient(error=error), RoleCache(path)).classify(

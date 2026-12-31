@@ -6,8 +6,13 @@
 @inject CookbookBuilder Builder
 @inject CookbookStore Books
 @inject MenuDesignStore Designs
+@inject DAOlicious.Web.Import.DraftReading Reading
+@inject DAOlicious.Web.Import.DraftStore Drafts
+@inject ISeasonMonth Month
+@inject DAOlicious.Web.Import.IImportJobScheduler Jobs
 @inject IRecipeQuery RecipeQuery
 @inject ILoggerFactory Logs
+@inject NavigationManager Nav
 
 <PageTitle>@T["Page.Title", T["Cookbook.Heading"]]</PageTitle>
 <HeadContent><link rel="stylesheet" href="@Assets["css/pages/menu-booklet.css"]" /><link rel="stylesheet" href="@Assets["css/pages/menu-designs.css"]" /><link rel="stylesheet" href="@Assets["css/pages/cookbook.css"]" /></HeadContent>
@@ -32,60 +37,106 @@ else if (_print.Choices.Count == 0)
 }
 else
 {
-    <form method="post" action="@CookbookEndpoints.SavePath" data-enhance data-autosubmit class="menu-options" data-tour="cookbook-options">
+    @if (_print.Recipes.Count > 0)
+    {
+        <div class="menu-sheets menu-sheets--first @_design.Css">
+            <a class="menu-sheets__adjust" href="@($"{Nav.Uri.Split('#')[0]}#{AdjustId}")" aria-label="@T["Booklet.Adjust"]"></a>
+            <CookbookCover Title="@_title" Dedication="@_book.Dedication" Photo="@_print.Cover?.Sheet.Image" Art="@_design.Art" />
+        </div>
+    }
+    @if (ProblemRaw == MenuDesignEndpoints.ProblemLimit)
+    {
+        <Notice Kind="error">@T["Booklet.Design.Own.Limit", DAOlicious.Web.Import.DraftStore.MaxDesignsPerDay]</Notice>
+    }
+    @if (_canDescribe || _designing || _designFailed || _book.Before is not null)
+    {
+        <MenuOwnDesign Action="@CookbookEndpoints.DescribePath" Examples="Examples" CanSend="_canDescribe" Working="_designing" Failed="_designFailed">
+            <State><AntiforgeryToken /></State>
+            <ChildContent>
+                @if (_book.Before is not null && !_designing)
+                {
+                    <form method="post" action="@CookbookEndpoints.UndoPath" data-enhance>
+                        <AntiforgeryToken />
+                        <button type="submit" class="btn btn--quiet">@T["Home.Deleted.Undo"]</button>
+                    </form>
+                }
+            </ChildContent>
+        </MenuOwnDesign>
+    }
+    <form method="post" action="@CookbookEndpoints.SavePath" data-enhance data-autosubmit class="menu-options">
         <AntiforgeryToken />
-        <div class="cookbook-purpose segmented segmented--fill segmented--radio" role="radiogroup" aria-label="@T["Cookbook.Purpose"]">
-            <label class="segmented__item"><input type="radio" name="purpose" value="own" checked="@(!_book.Gift)" class="visually-hidden" />@T["Cookbook.Own"]</label>
-            <label class="segmented__item"><input type="radio" name="purpose" value="@CookbookEndpoints.Gift" checked="@_book.Gift" class="visually-hidden" />@T["Cookbook.Gift"]</label>
-        </div>
-        @if (_book.Gift)
+        @if (_designing)
         {
-            <p class="hint cookbook-purpose">@T["Cookbook.Gift.Hint"]</p>
-            @if (_elsewhere > 0)
-            {
-                <p class="hint cookbook-purpose">@T.Plural("Cookbook.Gift.Elsewhere", _elsewhere)</p>
-            }
-            @if (_print.NotGiven > 0)
-            {
-                <p class="hint cookbook-purpose">@T.Plural("Cookbook.Gift.Missing", _print.NotGiven)</p>
-            }
+            <input type="hidden" name="@MenuDesignEndpoints.JobParam" data-state value="@JobRaw" />
         }
-        <div class="field menu-options__name">
-            <label for="cookbook-title" class="field__label">@T["Draft.Field.Title"]</label>
-            <input id="cookbook-title" name="title" class="input" maxlength="@Cookbook.MaxTitle" autocomplete="off" value="@_book.Title" placeholder="@T["Cookbook.Name.Default"]" />
-        </div>
-        <div class="field menu-options__name">
-            <label for="cookbook-dedication" class="field__label">@T["Cookbook.Dedication"]</label>
-            <input id="cookbook-dedication" name="dedication" class="input" maxlength="@Cookbook.MaxDedication" autocomplete="off" value="@_book.Dedication" placeholder="@T["Cookbook.Dedication.Placeholder"]" />
-        </div>
-        <MenuDesignPicker Name="design" Chosen="_design" Suggested="_suggested" Own="_own" />
-        @if (_design.Art is null && Covers is { Count: > 1 } covers)
-        {
-            <div class="field menu-options__name">
-                <label for="cookbook-cover" class="field__label">@T["Cookbook.Cover"]</label>
-                <select id="cookbook-cover" name="cover" class="input">
-                    @foreach (var recipe in covers)
+        @* What the fields show: a sentence may be answered while one of them is being changed.
+           data-state: they change with the book and do not say which form this is (js/app.js, fieldSubject). *@
+        <input type="hidden" name="@CookbookEndpoints.MadeField" data-state value="@_book.Made?.Key" />
+        <input type="hidden" name="@(CookbookEndpoints.ShownPrefix)title" data-state value="@_book.Title" />
+        <input type="hidden" name="@(CookbookEndpoints.ShownPrefix)dedication" data-state value="@_book.Dedication" />
+        <input type="hidden" name="@(CookbookEndpoints.ShownPrefix)design" data-state value="@(_design == _suggested ? "" : _design.Key)" />
+        <input type="hidden" name="@(CookbookEndpoints.ShownPrefix)purpose" data-state value="@(_book.Gift ? CookbookEndpoints.Gift : "own")" />
+        <MenuDesignPicker Name="design" Chosen="_design" Suggested="_suggested" Own="_own">
+            <Preview Context="design">
+                <CookbookCover Preview="true" Title="@_title" Dedication="@_book.Dedication" Photo="@_print.Cover?.Sheet.Image" Art="@design.Art" />
+            </Preview>
+        </MenuDesignPicker>
+        <SectionFold Id="@AdjustId" HeadingId="cookbook-adjust-title" Title="@T["Booklet.Adjust"]" Value="@(_book.Gift ? T["Cookbook.Gift"] : T["Cookbook.Own"])" KeepOpen="adjust" Class="menu-options__more" Tour="cookbook-options">
+            <div class="menu-options__fields">
+                <div class="cookbook-purpose segmented segmented--fill segmented--radio" role="radiogroup" aria-label="@T["Cookbook.Purpose"]">
+                    <label class="segmented__item"><input type="radio" name="purpose" value="own" checked="@(!_book.Gift)" class="visually-hidden" />@T["Cookbook.Own"]</label>
+                    <label class="segmented__item"><input type="radio" name="purpose" value="@CookbookEndpoints.Gift" checked="@_book.Gift" class="visually-hidden" />@T["Cookbook.Gift"]</label>
+                </div>
+                @if (_book.Gift)
+                {
+                    <p class="hint cookbook-purpose">@T["Cookbook.Gift.Hint"]</p>
+                    @if (_elsewhere > 0)
                     {
-                        <option value="@CoverValue(recipe)" selected="@(recipe == _print.Cover)">@recipe.Sheet.Recipe.Title</option>
+                        <p class="hint cookbook-purpose">@T.Plural("Cookbook.Gift.Elsewhere", _elsewhere)</p>
                     }
-                </select>
+                    @if (_print.NotGiven > 0)
+                    {
+                        <p class="hint cookbook-purpose">@T.Plural("Cookbook.Gift.Missing", _print.NotGiven)</p>
+                    }
+                }
+                <div class="field menu-options__name">
+                    <label for="cookbook-title" class="field__label">@T["Draft.Field.Title"]</label>
+                    <input id="cookbook-title" name="title" class="input" maxlength="@Cookbook.MaxTitle" autocomplete="off" value="@_book.Title" placeholder="@T["Cookbook.Name.Default"]" />
+                </div>
+                <div class="field menu-options__name">
+                    <label for="cookbook-dedication" class="field__label">@T["Cookbook.Dedication"]</label>
+                    <input id="cookbook-dedication" name="dedication" class="input" maxlength="@Cookbook.MaxDedication" autocomplete="off" value="@_book.Dedication" placeholder="@T["Cookbook.Dedication.Placeholder"]" />
+                </div>
+                @if (_design.Art is null && Covers is { Count: > 1 } covers)
+                {
+                    <div class="field menu-options__name">
+                        <label for="cookbook-cover" class="field__label">@T["Cookbook.Cover"]</label>
+                        <input type="hidden" name="@(CookbookEndpoints.ShownPrefix)cover" data-state value="@CoverValue(covers.Find(r => r == _print.Cover) ?? covers[0])" />
+                        <select id="cookbook-cover" name="cover" class="input">
+                            @foreach (var recipe in covers)
+                            {
+                                <option value="@CoverValue(recipe)" selected="@(recipe == _print.Cover)">@recipe.Sheet.Recipe.Title</option>
+                            }
+                        </select>
+                    </div>
+                }
+                <button type="button" class="btn btn--secondary menu-options__name" popovertarget="@CookbookPicker.SheetId">@T["Cookbook.Recipes", _print.Choices.Count(c => c.Included), _print.Choices.Count]</button>
             </div>
-        }
+        </SectionFold>
         <noscript><button type="submit" class="btn btn--secondary">@T["Common.Done"]</button></noscript>
     </form>
 
-    <div class="menu-booklet__actions">
-        @if (_print.Recipes.Count > 0)
-        {
+    @if (_print.Recipes.Count > 0)
+    {
+        <div class="menu-booklet__actions">
             <button type="button" class="btn btn--primary menu-booklet__print" data-print hidden><Icon Name="printer" />@T["Recipe.Print"]</button>
             <form method="post" action="@CookbookEndpoints.PdfPath" data-enhance data-after-options data-tour="cookbook-order">
                 <AntiforgeryToken />
                 <button type="submit" class="btn btn--secondary"><Icon Name="book" />@T["Cookbook.Order"]</button>
             </form>
-        }
-        <button type="button" class="btn btn--secondary" popovertarget="@CookbookPicker.SheetId">@T["Cookbook.Recipes", _print.Choices.Count(c => c.Included), _print.Choices.Count]</button>
-    </div>
-    <CookbookPicker Choices="_print.Choices" />
+        </div>
+    }
+    <CookbookPicker Choices="_print.Choices" Made="@_book.Made?.Key" Designing="@(_designing ? JobRaw : null)" />
 
     @if (_print.Overfull)
     {
@@ -94,7 +145,6 @@ else
     @if (_print.Recipes.Count > 0)
     {
         <div class="menu-sheets @_design.Css">
-            <CookbookCover Title="@_title" Dedication="@_book.Dedication" Photo="@_print.Cover?.Sheet.Image" Art="@_design.Art" />
             <CookbookContents Recipes="_print.Recipes" Art="@_design.Art" />
             @foreach (var recipe in _print.Recipes)
             {
@@ -109,6 +159,39 @@ else
     /// <summary>Address of the page.</summary>
     public const string PagePath = "/cookbook";
 
+    /// <summary>What to say, out of the own book: at first an idea, then a change.</summary>
+    private IReadOnlyList<string> Examples
+    {
+        get
+        {
+            var chapters = _print.Recipes.Select(r => r.Chapter).OfType<string>().Distinct(StringComparer.Ordinal).ToList();
+            var last = chapters.Count > 1 ? CookbookText.Chapter(chapters[^1], T) : null;
+            return _book.Made is null
+                ? [T["Cookbook.Example.Gift"], Season, .. last is null ? Array.Empty<string>() : [T["Cookbook.Example.Only", last]]]
+                : [T["Booklet.Example.Calmer"], T["Booklet.Example.Festive"], .. last is null ? Array.Empty<string>() : [T["Cookbook.Example.Without", last]]];
+        }
+    }
+
+    private string Season => Month.Current switch
+    {
+        12 => T["Cookbook.Example.Christmas"],
+        >= 3 and <= 5 => T["Cookbook.Example.Spring"],
+        >= 6 and <= 8 => T["Cookbook.Example.Summer"],
+        >= 9 and <= 11 => T["Cookbook.Example.Autumn"],
+        _ => T["Cookbook.Example.Winter"],
+    };
+
+    /// <summary>Id of what can be changed by hand; a tap on the cover leads there.</summary>
+    private const string AdjustId = "cookbook-adjust";
+
+    /// <summary>The page while a sentence is being followed.</summary>
+    public static string Href(string? designing) =>
+        Guid.TryParse(designing, out var job) ? $"{PagePath}?{MenuDesignEndpoints.JobParam}={job}" : PagePath;
+
+    // Bound as strings: a malformed value must not fail the page.
+    [SupplyParameterFromQuery(Name = MenuDesignEndpoints.JobParam)] private string? JobRaw { get; set; }
+    [SupplyParameterFromQuery(Name = SavedMenuEndpoints.ProblemParam)] private string? ProblemRaw { get; set; }
+
     private static readonly string FavouritesHref = new RecipeListView { OnlyFavorites = true }.Url();
 
     private Cookbook _book = new();
@@ -119,6 +202,9 @@ else
     private MenuDesign _design = MenuDesign.Plain;
     private int _elsewhere;
     private bool _failed;
+    private bool _canDescribe;
+    private bool _designing;
+    private bool _designFailed;
 
     private List<CookbookRecipe> Covers => [.. _print.Recipes.Where(r => r.Sheet.Image is not null)];
 
@@ -135,13 +221,20 @@ else
     protected override void OnParametersSet()
     {
         var recipes = new FailSafeRecipeQuery(RecipeQuery, Logs.CreateLogger<CookbookPage>());
+        // The job before the book: one that finishes in between then counts as still running.
+        var job = Guid.TryParse(JobRaw, out var id) ? Jobs.Find(id) : null;
+        _canDescribe = Reading.Enabled && Drafts.CanDesign();
+        _designing = job is { IsFinished: false };
+        _designFailed = job is { IsFinished: true, Outcome.IsSuccess: false };
         _book = Books.Get();
         _print = Builder.Build(recipes, T.Language.Content);
         _failed = recipes.Failed;
         _title = _book.Title ?? T["Cookbook.Name.Default"];
-        _own = Designs.GetAll();
-        _suggested = _book.SuggestedDesign;
-        _design = _book.DesignFrom(_own);
+        var photo = _print.Cover?.Sheet.Image is not null;
+        var menus = Designs.GetAll();
+        _own = _book.MadeDesign(photo) is { } made ? [made, .. menus] : menus;
+        _suggested = _book.SuggestedDesign(photo);
+        _design = _book.DesignFrom(menus, photo);
         _elsewhere = _print.Recipes.Count(r => r.StepsElsewhere);
     }
 }

@@ -50,7 +50,9 @@ by day, one sheet per recipe and the shopping list.
    text, the verdict and the substitutes stay the same in every one, so nothing gets hard to
    read, also in black and white. The name of the menu suggests the design, then the
    occasion's day; only a design picked by hand stands in the address, so the suggestion keeps
-   following the name.
+   following the name. The picker shows the first sheet of this very menu or book in every look, not a
+   symbol for it. That sheet also opens the page: a tap on it leads to what can be changed by hand,
+   which stays folded away ("Adjust").
 9. **Verdicts on paper are a switch** (`tolerance`): on with the recipes, off on a card for the
    table. The disclaimer prints once and only with verdicts: on the first recipe, at the end of its text when that runs over several pages, or on the overview when no recipe follows. Substitutes and
    left-out lines always print, or someone cooks the wrong version. With the switch off, the
@@ -65,14 +67,19 @@ by day, one sheet per recipe and the shopping list.
     design the recipe's number, large; short recipes get larger text. The overview has the drawing, or
     in the plain design the first dish's photo. The card for the table has no photo, in the plain
     design its day as the number. Printing waits up to four seconds for photos still loading or melting. Without script a photo ends in a straight edge.
-11. **A design of one's own** (`menu-designs.json`, `MenuDesignStore`): the picker's last tile takes a
-    short description ("Grandma's 80th, lavender, simple"). A background job (`DesignMenu`,
-    `menu_design.py`) asks Claude once for a palette, an ornament, a lettering and a short name, all
-    but the name from the fixed sets, so an own design prints as safely as the app's. Only the
-    description is sent, and its folder is deleted afterwards. The address names the design before it exists: the
-    page waits, then shows it, or says that it failed and keeps the look that suits the menu. The
-    job's id stays in the address while the options are changed or the menu is saved. A household keeps the
-    latest five (the sheet names the one the next replaces) and tries at most ten a day. Without a Claude key there is no tile.
+11. **One sentence designs it** (`MenuOwnDesign`, `menu-designs.json`, `MenuDesignStore`): the field right below the
+    first sheet takes "Grandma's 80th, lavender" and later changes such as "less playful"; examples are there to
+    tap. A background job (`DesignMenu`, `menu_design.py`) asks Claude for a title, a palette, an ornament, a
+    lettering and a short name; the look comes from the fixed sets only, so it prints as safely as the app's.
+    Sent are the sentence, the title and the look in use, and the job's folder is deleted afterwards. The
+    address names the design before it exists: the page waits with light passing over the sheet, then shows
+    it, or says that it failed and keeps the look there was. "Undo" goes back to the look and title before. The address
+    carries the look before (`before`) as long as the job (`designing`).
+    The job's id stays in the address while the options are changed or the menu is saved. A household keeps
+    the latest five (the page names the one the next replaces) and sends at most ten sentences a day, menu and
+    cookbook together. Without a Claude key, or once the ten are used up, there is no field;
+    what became of the last sentence and "Undo" stay.
+    In the cookbook it fills in more: [printed-cookbook.md](printed-cookbook.md), "One sentence".
 
 ## Rejected alternatives
 - **Freely generated page layouts:** too easy to end up unreadable or cut off by the printer.

@@ -8,6 +8,7 @@
 @inject ShoppingListStore List
 @inject AudienceResolver Audiences
 @inject IStorageRules StorageRules
+@inject DAOlicious.Web.Import.DraftReading Reading
 @inject HistoryUndo History
 
 <PageTitle>@T["Page.Title", T["Pantry.Title"]]</PageTitle>
@@ -39,10 +40,17 @@
     }
 </form>
 
+<StockOpen />
 @if (_items.Count == 0 && _absent.Count == 0)
 {
     <EmptyState Title="@T["Pantry.Empty"]" IconName="home">
-        <Actions><a href="@ShoppingEndpoints.PagePath" class="btn btn--secondary">@T["Pantry.ToList"]</a></Actions>
+        <Actions>
+            @if (Reading.Enabled)
+            {
+                <a href="@DAOlicious.Web.Import.ScanEndpoints.Path" class="btn btn--primary"><Icon Name="scan" />@T["Pantry.Scan"]</a>
+            }
+            <a href="@ShoppingEndpoints.PagePath" class="btn @(Reading.Enabled ? "btn--secondary" : "btn--primary")">@T["Pantry.ToList"]</a>
+        </Actions>
     </EmptyState>
 }
 else
