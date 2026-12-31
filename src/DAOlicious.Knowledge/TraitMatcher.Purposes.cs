@@ -22,6 +22,13 @@ public sealed partial class TraitMatcher
         /// <summary>An adjective, but no verb: "zum gegrillten Fleisch", not "zum Confieren Fleisch".</summary>
         private const string Adjective = @"(?!\w+ieren)\w+en\s+";
 
+        /// <summary>
+        /// An adjective no word list has to know: "zum geräucherten Saibling", "zum frischen Lachs". Only these forms,
+        /// because "zum Schwenken Butter" names a purpose and a food.
+        /// </summary>
+        private const string SureAdjective =
+            @"(?:(?:\w*ge\w{2,}(?:ten|enen)|\w+ierten|(?:frisch|jung|klein|gro(?:ß|ss)|ganz|roh|kalt|warm|lauwarm|hei(?:ß|ss)|fein|zart|wei(?:ß|ss)|rot|grün)en)\s+)";
+
         /// <summary>One food with its adjectives: "der kleinen Brötchen".</summary>
         private const string ListedWords = @"\s*(?:(?-i:[a-zäöü])\w*e[nrs]\s+)*[\w-]+";
 
@@ -83,7 +90,7 @@ public sealed partial class TraitMatcher
         private static readonly Regex RestOfPurpose = AtStart(MoreOfIt);
 
         private static readonly Regex WhatFor = AtStart(
-            $@"\s*(?:{Article}\s+(?:\w+en\s+)?{Place}|(?:{Article}\s+)?(?:{Purpose}|{Dish}|[\w-]+)){MoreOfIt}");
+            $@"\s*(?:{Article}\s+(?:\w+en\s+)?{Place}|(?:{Article}\s+)?(?:{Purpose}|{Dish}|{SureAdjective}*[\w-]+)){MoreOfIt}");
 
         private static readonly Regex RestOfList = AtStart(ListedWords + MoreOfIt);
 
@@ -108,6 +115,8 @@ public sealed partial class TraitMatcher
 
         /// <summary>"zum Einfetten und für die Form".</summary>
         private static readonly Regex PurposeWord = AtStart(Any("purpose_words") + End);
+
+        private static readonly Regex PurposeBehind = AtStart($@"\s*{Any("purpose_words")}{End}");
 
         /// <summary>
         /// "und das Blech", "und in die Pfanne". A bare "Teig" and "die Sojasauce" are foods, "den Teig" and "die
@@ -246,8 +255,9 @@ public sealed partial class TraitMatcher
                 return maybeAFood > context && maybeAFood < food ? (maybeAFood.Value, false) : (food, true);
             }
 
-            // "zum Servieren: Butter"
+            // "zum Servieren: Butter", but "zum Braten: für den Fisch"
             return segmentEnd < end && text[segmentEnd] is ':' or ';' && !NoFood.IsMatch(text, segmentEnd + 1)
+                && !PurposeBehind.IsMatch(text, segmentEnd + 1)
                 ? (segmentEnd + 1, true)
                 : (end, false);
         }

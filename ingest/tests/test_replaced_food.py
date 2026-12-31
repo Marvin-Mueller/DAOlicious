@@ -58,6 +58,7 @@ def test_small_letters_hide_no_joining_word(line: str, name: str) -> None:
         ("Geräucherter statt frischer Lachs", "lachs"),
         # Only a part of a word.
         ("Vollmilch- statt Zartbitterschokolade", "schokolade"),
+        ("Vollmilch statt Zartbitterschokolade", "schokolade"),
         ("Hafer- statt Kuhmilch", "milch"),
         ("Cherry- statt Fleischtomaten", "tomate"),
         # Only an amount.

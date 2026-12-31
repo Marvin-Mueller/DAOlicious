@@ -300,6 +300,57 @@ public sealed class PurposeThenFoodTests
         Assert.Equal(kept, (match.Contains | match.MayContain) & kept);
     }
 
+    public static TheoryData<string, string> AddingBehindALeftOutFood()
+    {
+        string[] words =
+        [
+            "mit", "dazu", "und dazu", "dazu:", "auf", "nebst", "inkl.", "inkl", "inklusive", "samt", "mitsamt",
+            "einschliesslich", "einschließlich", "zuzüglich", "zzgl.", "plus", "in", "aus",
+        ];
+        var lines = new TheoryData<string, string>();
+        foreach (var word in words)
+        {
+            lines.Add("z. B.", word);
+            lines.Add("zum Beispiel", word);
+            lines.Add("zur Not", word);
+        }
+
+        return lines;
+    }
+
+    [Theory]
+    [MemberData(nameof(AddingBehindALeftOutFood))]
+    public void AFoodAddedBehindAnExampleWithout_StaysInTheLine(string pick, string word)
+    {
+        foreach (var line in new[] { $"Nudeln, {pick} ohne Salz {word} Butter", $"Nudeln ({pick} ohne Salz {word} Butter)" })
+        {
+            Assert.Equal(FoodTraits.Milk, Matcher.Match(line, line).Contains & FoodTraits.Milk);
+        }
+    }
+
+    [Theory]
+    [InlineData("Butter, zur Hälfte für den Fisch", FoodTraits.Fish)]
+    [InlineData("Öl, zum Teil für die Crevetten", FoodTraits.Crustaceans)]
+    [InlineData("Mehl, zum Teil für die Arbeitsfläche, glutenfrei", FoodTraits.Gluten)]
+    [InlineData("Butter, zur Hälfte geschmolzen, vegan", FoodTraits.Milk)]
+    [InlineData("Butter (zum Teil fein gerieben und geschmolzen), vegan", FoodTraits.Milk)]
+    [InlineData("Butter zum Braten: für den Fisch", FoodTraits.Fish)]
+    [InlineData("Öl zum Frittieren: für Crevetten", FoodTraits.Crustaceans)]
+    [InlineData("Dill zum geräucherten Saibling", FoodTraits.Fish)]
+    [InlineData("Dill zum frischen Lachs", FoodTraits.Fish)]
+    [InlineData("Sauce zum gegrillten Tofu", FoodTraits.Soy)]
+    public void AUseOrAStateBehindAPartOrAPurpose_IsNoFood(string line, FoodTraits absent) =>
+        Assert.Equal(FoodTraits.None, Matcher.Match(line, line).Contains & absent);
+
+    [Theory]
+    [InlineData("Zucker, zum Teil Honig", FoodTraits.Honey)]
+    [InlineData("Reis, zur Not Gerstenbrot", FoodTraits.Gluten)]
+    [InlineData("reis, zur not gerstenbrot", FoodTraits.Gluten)]
+    [InlineData("Öl, zum Teil geschmolzene Butter", FoodTraits.Milk)]
+    [InlineData("Öl zum Schwenken Butter", FoodTraits.Milk)]
+    public void AFoodThatLooksLikeAState_IsStillThePick(string line, FoodTraits expected) =>
+        Assert.Equal(expected, Matcher.Match(line, line).Contains & expected);
+
     /// <summary>The dot of "Pers." ends the words of the purpose, but not the line: this must neither throw nor lose the butter.</summary>
     [Theory]
     [InlineData("Öl zum Braten und für 4 Pers. geeignet", FoodTraits.None)]

@@ -11,7 +11,7 @@ internal static partial class ExamplePhrases
     /// <summary>
     /// The text with the words a choice is known by: "z. B." and "oder". They end an "ohne" in front ("Müsli ohne
     /// Zucker z. B. Nussmüsli" has the nuts), and an "ohne" behind them is only said of the example or the other pick
-    /// ("Nudeln, zur Not ohne Ei"), so it is dropped.
+    /// ("Nudeln, zur Not ohne Ei"), so it is dropped, up to a word that adds a food ("z. B. ohne Zucker inkl. Nüsse").
     /// </summary>
     public static string Respell(string text)
     {
@@ -25,7 +25,19 @@ internal static partial class ExamplePhrases
 
     private const string Pick = @"(?:(?<![\p{L}.])z\.?\s?b\.|\u0001)";
 
-    [GeneratedRegex(@"[\s,]*" + Pick + @"\s*:?\s*(?:auch\s+|ganz\s+)?ohne\s(?:(?!\s(?:mit|plus|samt)\s)[^,;()+&\d])*", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private const string State =
+        @"(?:(?:sehr|kurz|leicht|fein|grob|klein|dünn|dick|frisch|nur|schon|bereits|noch)\s+)*"
+        + @"(?:ge(?!\p{L}*(?:brot|gericht)(?!\p{L}))\p{L}+t|\p{L}+iert|(?:auf|an|ab|ein|vor)ge\p{L}+t|entkernt|entsteint|halbiert|verquirlt|zerdrückt"
+        + @"|(?:auf|an|ab|vor|ein)?ge(?:schmolzen|schnitten|rieben|braten|backen|froren|hoben)|zerlassen|aufgelöst|weich|flüssig|kalt|warm|roh|ganz|halb|fein|grob|frisch)";
+
+    /// <summary>
+    /// "Butter, zur Hälfte für den Fisch", "Butter, zum Teil geschmolzen, laktosefrei": said of the food in front, no
+    /// other pick.
+    /// </summary>
+    private const string NoPick =
+        @"\s*:?\s*(?:(?:f(?:ü|ue)rs?|zu[mr])(?!\p{L})|" + State + @"(?:\s+(?:(?:und|oder)\s+)?" + State + @")*\s*(?:$|[,;:()]))";
+
+    [GeneratedRegex(@"[\s,]*" + Pick + @"\s*:?\s*(?:auch\s+|ganz\s+)?ohne\s(?:(?!\s(?:und\s+)?(?:(?:mit|aus|in|im)(?!\p{L})|(?!" + AddingWords.OnNoFood + ")" + AddingWords.Pattern + @"))[^,;()+&\d])*", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex PickWithout();
 
     [GeneratedRegex(@"(?<=(?<!\p{L})ohne\s[^,;()]{1,60})\s+(?=" + Pick + ")", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
@@ -35,7 +47,7 @@ internal static partial class ExamplePhrases
     private static partial Regex Example();
 
     [GeneratedRegex(
-        @"(?<![\p{L}-])(?:zur\s+(?:not|h(?:ä|ae)lfte)|zum\s+(?:(?:gro(?:ß|ss)en|gr(?:ö|oe)(?:ß|ss)ten|kleinen)\s+)?(?:gro(?:ß|ss))?teil)(?![\p{L}-])",
+        @"(?<![\p{L}-])(?:zur\s+(?:not|h(?:ä|ae)lfte)|zum\s+(?:(?:gro(?:ß|ss)en|gr(?:ö|oe)(?:ß|ss)ten|kleinen)\s+)?(?:gro(?:ß|ss))?teil)(?![\p{L}-])(?!" + NoPick + ")",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex OtherPick();
 }
