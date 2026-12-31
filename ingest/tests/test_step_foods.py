@@ -217,3 +217,97 @@ def test_the_dish_of_the_title_is_made_of_the_list() -> None:
     listed = "Apfel Mehl Butter Milch Eier Mandeln"
     assert _asked("Den Apfelstrudel backen.", listed, "Apfelstrudel") == []
     assert _asked("Den Apfelstrudel backen.", "Apfel", "Apfelstrudel") == ["Apfelstrudel"]
+
+
+#: Names of the knowledge data that a step may use without being asked about, and why.
+_NOT_ASKED = {
+    "kuchen": "the dish itself",
+    "torte": "the dish itself",
+    "torten": "the dish itself",
+    "teig": "made of the list",
+    "boden": "part of the dish, or of the pot",
+    "ecke": "a shape",
+    "eckchen": "a shape",
+    "stange": "a shape",
+    "staengel": "part of a herb",
+    "fett": "whatever is in the pan",
+    "dressing": "made of the list",
+    "gemuese": "whatever the list has",
+    "gemuese allgemein": "whatever the list has",
+    "gemischtes gemuese": "whatever the list has",
+    "buntes gemuese": "whatever the list has",
+    "frisches gemuese": "whatever the list has",
+}
+
+
+def test_every_food_with_an_allergen_is_asked_when_the_list_has_nothing() -> None:
+    silent = {
+        normalize(entry["key"])
+        for entry in read_data("traits.json")["entries"]
+        if entry["match"] != "beforeCut"
+        and not entry.get("coating")
+        and (
+            GUARDED & {*entry.get("contains", []), *entry.get("may", [])}
+            or entry.get("lactose", "None") != "None"
+        )
+        and not _asked(f"Dann {entry['key'].title()} zugeben.", "")
+    }
+    assert silent == set(_NOT_ASKED)
+
+
+@pytest.mark.parametrize(
+    "food",
+    [
+        "Topfen",
+        "Topfens",
+        "Räucherfischstäbchen",
+        "Suppengrün",
+        "Weizenschrot",
+        "Roggenschrot",
+        "Dinkelschrot",
+        "Loup de mer",
+        "Dulce de leche",
+        "Süsskartoffelgratin",
+        "Fleisch",
+        "Knochen",
+    ],
+)
+def test_a_food_that_looks_like_something_else_is_asked(food: str) -> None:
+    listed = "Kartoffeln Zwiebel Rapsöl"
+    assert _asked(f"Dann {food} zugeben und kurz ziehen lassen.", listed) == [food]
+
+
+@pytest.mark.parametrize(
+    "word",
+    ["Topf", "Töpfen", "Kochtopf", "Wasser", "Kochwasser", "Fleischwolf", "Stäbchen", "Stopfen"],
+)
+def test_equipment_and_water_are_not_asked(word: str) -> None:
+    assert _asked(f"Mit {word} weiterarbeiten.", "Kartoffeln") == []
+
+
+@pytest.mark.parametrize(
+    ("sentence", "listed", "asked"),
+    [
+        ("Das Fleisch anbraten.", "Rindsgulasch", []),
+        ("Die Knochen auslösen.", "Pouletschenkel", []),
+        ("Das Fleisch anbraten.", "Sojahack", ["Fleisch"]),
+        ("Den Braten in den Ofen schieben.", "Kartoffeln", ["Braten"]),
+        ("Den Braten in den Ofen schieben.", "Schweinsbraten", []),
+        ("Zum Braten Öl erhitzen.", "Kartoffeln", []),
+        ("Beim scharfen Braten wenden.", "Kartoffeln", []),
+        ("Nach dem Braten ruhen lassen.", "Kartoffeln", []),
+        ("Die Kartoffeln braten.", "Kartoffeln", []),
+    ],
+)
+def test_meat_in_general_is_asked_when_the_list_has_none(
+    sentence: str, listed: str, asked: list[str]
+) -> None:
+    assert _asked(sentence, listed) == asked
+
+
+def test_a_name_of_several_words_is_explained_by_the_list() -> None:
+    assert _asked("Den Loup de mer braten.", "Loup de mer") == []
+    assert _asked("Den Pizza Teig ausrollen.", "Mehl") == []
+    listed = "Mehl Butter Mandeln"
+    assert _asked("Die Linzer Torte backen.", listed, "Linzer Torte") == []
+    assert _asked("Die Linzer Torte backen.", "Mehl", "Linzer Torte") == ["Linzer Torte"]

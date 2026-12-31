@@ -10,9 +10,10 @@ from __future__ import annotations
 
 import re
 from collections.abc import Iterator, Sequence
-from functools import lru_cache
+from functools import cache, lru_cache
+from itertools import pairwise
 
-from daolicious_ingest.carried_traits import carried_by
+from daolicious_ingest.carried_traits import carried_by, names_with_traits
 from daolicious_ingest.departments import OTHER, PLURAL_ENDINGS, department_of, normalize
 from daolicious_ingest.known_foods import is_known_food
 
@@ -124,6 +125,7 @@ _UMLAUT_RE = re.compile(r"(?<=[aou])e")
 _NO_PLURAL_RE = re.compile(r"^kraeuter|chen$")
 #: Shorter words also end others by chance: "Ei" in "Brei".
 _HEAD_MIN = 4
+_PART_MIN = 3
 #: Baked goods of this shape carry it in their name ("Laugenecke"); in a sentence it is the shape
 #: of something else, or part of another word: "Deckel", "Stück", "Zimtstange".
 _SHAPES = frozenset({"ecke", "eckchen", "stange", "staengel"})
@@ -146,6 +148,25 @@ _NO_FOOD_RE = re.compile(
     r"|waage|schere|pfanne|toepfe|toepfen|koerbe|bretter|tuecher|staebchen|ausstecher|zeit)"
     r"(?:e[ns]?|[ns])?$"
 )
+#: Names in the knowledge data that a step uses for the dish itself, a shape, a tool or whatever the
+#: recipe has: not asked about alone ("Den Boden in die Form legen"). Meat has a rule of its own.
+_SAID_OF_THE_DISH = _SHAPES | {
+    "kuchen", "torte", "torten", "teig", "boden", "fett", "dressing",
+    "gemuese", "gemuese allgemein", "gemischtes gemuese", "buntes gemuese", "frisches gemuese",
+    "fleisch", "braten", "knochen",
+}  # fmt: skip
+#: Grain that is only crushed: "Weizenschrot" ends like a colour.
+_CRUSHED = "schrot"
+#: Meat without its kind. Any meat of the list is meant by it; next to none it is asked about.
+_ANY_MEAT_RE = re.compile(r"^(?:fleisch(?:e?s)?|knochens?)$")
+_ROAST = "Braten"
+#: "Zum Braten", "nach dem Braten", "beim scharfen Braten": what is done, not the roast.
+_FRYING_RE = re.compile(
+    r"\b(?:zum|beim|vom|das|f(?:ü|ue)rs|durchs?|unter|ohne"
+    r"|(?:nach|vor|w(?:ä|ae)hrend|statt) de[ms])"
+    r"(?:\s+[a-zäöüß]+)?\s+$",
+    re.IGNORECASE,
+)
 #: What the store shelves know beside the knowledge data (honey, vinegar, yeast, doughs) counts, but
 #: not these: salt and oil, and words for whatever the recipe has ("den Salat", "die Kerne").
 _SHELF_ONLY_RE = re.compile(
@@ -160,11 +181,57 @@ _ADJECTIVE_ENDING_RE = re.compile(r"(?<=e)[mnrs]$")
 def names_food(word: str) -> bool:
     """Whether one word of a sentence is a food."""
     plain = normalize(word)
-    if not plain or _NO_FOOD_RE.search(plain):
+    return bool(plain) and (_looks_like_food(plain) or _is_named_food(plain))
+
+
+def _looks_like_food(plain: str) -> bool:
+    if _NO_FOOD_RE.search(plain):
         return False
     if is_known_food(plain, besides=_SHAPES) or _DOUGH_RE.match(plain):
         return True
     return not _SHELF_ONLY_RE.search(plain) and department_of(plain) != OTHER
+
+
+def _is_named_food(plain: str) -> bool:
+    """Whether the knowledge data names a food with an allergen that only looks like something else:
+    "Topfen" is no pot, "Seewolf" no mincer and "Suppengrün" no colour."""
+    forms = {plain, plain.removesuffix("s")}
+    if plain.endswith(_CRUSHED):
+        return bool(carried_by(plain).contains)
+    return bool(forms & _named_foods()) or any(
+        # "Stopfen" is no curd: what stands in front has to be a word.
+        form.endswith(name) and len(form) - len(name) >= _PART_MIN
+        for form in forms
+        for name in _misread_heads()
+    )
+
+
+@cache
+def _named_foods() -> frozenset[str]:
+    return frozenset(names_with_traits()) - _SAID_OF_THE_DISH
+
+
+@cache
+def _misread_heads() -> tuple[str, ...]:
+    """The names other foods may end in ("Räucherfischstäbchen") and ``_looks_like_food`` drops."""
+    return tuple(
+        name
+        for name, place in names_with_traits().items()
+        if place in {"part", "suffix"}
+        and name in _named_foods()
+        and " " not in name
+        and not _looks_like_food(name)
+    )
+
+
+@cache
+def _long_names() -> dict[int, tuple[str, ...]]:
+    """Names of several words, by their number: "Loup de mer"."""
+    by_length: dict[int, tuple[str, ...]] = {}
+    for name in _named_foods():
+        if count := name.count(" "):
+            by_length[count + 1] = (*by_length.get(count + 1, ()), name)
+    return dict(sorted(by_length.items(), reverse=True))
 
 
 def _foods_in(sentence: str) -> Iterator[str]:
@@ -176,6 +243,10 @@ def _foods_in(sentence: str) -> Iterator[str]:
     for i, word in enumerate(words):
         if i <= taken:
             continue
+        if length := _long_name_at(sentence, words[i:], small=small):
+            taken = i + length - 1
+            yield sentence[word.start() : words[taken].end()]
+            continue
         after = words[i + 1] if i + 1 < len(words) else None
         if after and sentence[word.end() : after.start()] in {" ", "-"}:
             noun = small or not (word[0].islower() and after[0].islower())
@@ -183,8 +254,29 @@ def _foods_in(sentence: str) -> Iterator[str]:
                 taken = i + 1
                 yield sentence[word.start() : after.end()]
                 continue
-        if (small or not word[0].islower()) and names_food(word[0]):
+        if (small or not word[0].islower()) and (
+            names_food(word[0])
+            or _ANY_MEAT_RE.search(normalize(word[0]))
+            or (word[0] == _ROAST and not _FRYING_RE.search(sentence[: word.start()]))
+        ):
             yield word[0]
+
+
+def _long_name_at(sentence: str, words: list[re.Match[str]], *, small: bool) -> int:
+    """How many of *words* are the food they start with, 0 if it has no name of several words.
+
+    Where one word alone is a food ("geräucherter Lachs"), that one is looked for in the list.
+    """
+    for length, names in _long_names().items():
+        part = words[:length]
+        between = {sentence[a.end() : b.start()] for a, b in pairwise(part)}
+        nouns = [word[0] for word in part if small or not word[0].islower()]
+        if len(part) < length or not nouns or not between <= {" ", "-"}:
+            continue
+        text = " ".join(normalize(word[0]) for word in part)
+        if text.startswith(names) and not any(names_food(noun) for noun in nouns):
+            return length
+    return 0
 
 
 def _is_pair(first: str, second: str) -> bool:
@@ -206,16 +298,28 @@ def unlisted_foods(sentence: str, listed: set[str], dish: Sequence[str] = ()) ->
         food
         for food, words in found
         if (
-            is_unlisted_food(words[0], listed, dish)
+            is_unlisted_food(food, listed, dish)
             if len(words) == 1
-            else not all(_is_listed(word, listed) for word in words)
+            else not _is_long_name_listed(words, listed, dish)
         )
     ]
+
+
+def _is_long_name_listed(words: list[str], listed: set[str], dish: Sequence[str]) -> bool:
+    if all(_is_listed(word, listed) for word in words):
+        return True
+    if dough := _DOUGH_RE.match("".join(words)):
+        return _has_dough(dough[1], {*listed, *dish})
+    # "Die Linzer Torte backen": the dish of the title, made of what the list has.
+    there = frozenset[str]().union(*(carried_by(other).any for other in listed))
+    return set(words) <= set(dish) and carried_by(" ".join(words)).contains <= there
 
 
 def is_unlisted_food(word: str, listed: set[str], dish: Sequence[str] = ()) -> bool:
     """Whether one word is a food that none of the *listed* words stands for."""
     plain = normalize(word)
+    if _ANY_MEAT_RE.search(plain) or word == _ROAST:
+        return not any("Meat" in carried_by(other).contains for other in listed)
     if not names_food(plain):
         return False
     if any(
@@ -224,9 +328,9 @@ def is_unlisted_food(word: str, listed: set[str], dish: Sequence[str] = ()) -> b
         for other in listed
     ):
         return False
-    if plain in _OF_AN_EGG and listed & {"ei", "eier"}:
-        return False
-    if plain in _BAKED and any(title.endswith(plain) for title in dish):
+    if (plain in _OF_AN_EGG and listed & {"ei", "eier"}) or (
+        plain in _BAKED and any(title.endswith(plain) for title in dish)
+    ):
         return False
     if dough := _DOUGH_RE.match(plain):
         return not _has_dough(dough[1], {*listed, *dish})
