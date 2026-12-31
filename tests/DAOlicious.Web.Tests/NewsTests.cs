@@ -438,7 +438,7 @@ public sealed class NewsTests : IDisposable
             }
 
             // The bar with the scan button stands around every page.
-            markup += files["NavMenu"];
+            markup += files["NavMenu"] + files["ScanButton"];
 
             // A tour target attribute or parameter, also inside an expression like Tour="@(first ? "x" : null)";
             // not any quoted word (an icon named "filter" is no target).

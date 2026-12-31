@@ -49,7 +49,9 @@ SHARDS = 2  # per version; both run at once and every shard starts two processes
 
 FOODS = (
     "Tomaten Thunfisch Parmesan Mehl Butter Sahne Eier Walnüsse Sellerie Senf Sojasauce Garnelen Salami "
-    "Sauerkraut Rotwein Spinat Joghurt Erdnüsse Sesam Schmand Lachs Gerste Mandeln Schinken Essiggurken"
+    "Sauerkraut Rotwein Spinat Joghurt Erdnüsse Sesam Schmand Lachs Gerste Mandeln Schinken Essiggurken "
+    # Count only by their whole name.
+    "Teig Wild"
 ).split()
 # {a} is the food under test, {b} another food with a load. Each also runs in small letters.
 WORDINGS = (
@@ -144,6 +146,17 @@ WORDINGS = (
     "Reis, evtl. {a}",
     "{a} ca. 500 g, {b}",
     "{a} zum Braten und {b}",
+    "{a} zum Braten mit {b}",
+    "{a} zum Braten in {b} und 100 g Mehl",
+    "{a} zum Braten/{b} und Mehl",
+    "{a} zum Braten und Backen oder 100 g {b}",
+    "{a} zum Servieren mit und ohne {b}",
+    "{a} zum Braten von Hand und {b} und 20 g Zucker",
+    "{a} zum Braten bzw. {b} oder Reis",
+    "{a} zum Braten oder Zubereiten von {b}",
+    "{a} zum Braten als Vorspeise oder Hauptgang mit {b}",
+    "{a} oder Saft von 1 Zitrone",
+    "{a} oder Haxe vom Kalb",
     "2 EL {b} zum Bestreichen, {a}",
     "{a}, fein gehackt",
     "{a} (20 % Fett)",
