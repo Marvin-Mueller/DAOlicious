@@ -103,6 +103,56 @@ public sealed class DraftSureTests : IDisposable
         Assert.Equal((ImportJobKind.SaveDraft, ImportJobState.Failed), (job.Kind, job.State));
     }
 
+    /// <summary>Nobody looked at this one, so the history is where it can still be taken back later.</summary>
+    [Fact]
+    public async Task ACertainReading_IsNotedInTheHistory()
+    {
+        using var dir = new TestDataDir("dao-sure-note-");
+        _ = Directory.CreateDirectory(dir);
+        var db = Path.Combine(dir, "recipes.db");
+        void Execute(string sql)
+        {
+            using var conn = new Microsoft.Data.Sqlite.SqliteConnection($"Data Source={db};Pooling=False");
+            conn.Open();
+            using var cmd = conn.CreateCommand();
+#pragma warning disable CA2100 // Fixed SQL of this test.
+            cmd.CommandText = sql;
+#pragma warning restore CA2100
+            _ = cmd.ExecuteNonQuery();
+        }
+
+        Execute("""
+            CREATE TABLE recipes (id TEXT PRIMARY KEY, title TEXT NOT NULL, source_url TEXT NOT NULL,
+                verdict INTEGER NOT NULL, has_unfixable_core INTEGER NOT NULL, ingredients_json TEXT NOT NULL,
+                flags_json TEXT NOT NULL, instructions_json TEXT NOT NULL DEFAULT '[]',
+                prep_time_minutes INTEGER, cook_time_minutes INTEGER, rest_time_minutes INTEGER,
+                total_time_minutes INTEGER, image_path TEXT, origin TEXT, ingested_at TEXT NOT NULL);
+            """);
+        var json = Soup();
+        json["sure"] = true;
+        var importer = new ReadingImporter(json.ToJsonString(), saves: true, onSave: () => Execute("""
+            INSERT INTO recipes (id, title, source_url, verdict, has_unfixable_core, ingredients_json, flags_json, ingested_at)
+                VALUES ('suppe', 'Linsensuppe', 'manual', 0, 0, '[]', '[]', '2026-12-08')
+            """));
+        var home = new Household.HouseholdStores(Household.HouseholdRegistry.HomeId, new Household.HouseholdFolder(dir), TimeProvider.System);
+        var services = new ServiceCollection();
+        _ = services.AddScoped<IRecipeImporter>(_ => importer);
+        _ = services.AddSingleton(Drafts);
+        _ = services.AddSingleton(new Household.SharedRecipes(db, dir));
+        _ = services.AddSingleton(new Household.HouseholdRegistry(home));
+        _ = services.AddSingleton(TimeProvider.System);
+        await using var provider = services.BuildServiceProvider();
+        var jobs = new ImportJobScheduler(TimeProvider.System);
+        using var worker = new ImportJobWorker(jobs, provider.GetRequiredService<IServiceScopeFactory>(), NullLogger<ImportJobWorker>.Instance);
+
+        var job = jobs.EnqueueExtractDraft(Drafts.CreateBlank());
+        await worker.RunJobAsync(job.Id, CancellationToken.None);
+
+        Assert.Equal((ImportJobKind.SaveDraft, ImportJobState.Succeeded), (jobs.Find(job.Id)!.Kind, jobs.Find(job.Id)!.State));
+        var note = Assert.Single(home.History.Recent(DateTimeOffset.UtcNow));
+        Assert.Equal((History.HistorySource.RecipeAdded, "suppe", "Linsensuppe"), (note.Source, note.RecipeId, note.Title));
+    }
+
     [Fact]
     public async Task ARecipeStoredUnchecked_CanBeTakenBack_OnlyRightAfterAdding()
     {
@@ -228,7 +278,7 @@ public sealed class DraftSureTests : IDisposable
     }
 
     /// <summary>Reads every draft as the given JSON.</summary>
-    private sealed class ReadingImporter(string draft, bool saves) : IRecipeImporter
+    private sealed class ReadingImporter(string draft, bool saves, Action? onSave = null) : IRecipeImporter
     {
         public Task<ImportOutcome> ImportAsync(string url, string? householdId, IProgress<ImportProgress>? progress, CancellationToken ct) => throw new NotSupportedException();
 
@@ -240,8 +290,11 @@ public sealed class DraftSureTests : IDisposable
             return ImportOutcome.Success(new TextRef("Draft.Ready"));
         }
 
-        public Task<ImportOutcome> SaveDraftAsync(string draftFile, string? householdId, CancellationToken ct) =>
-            Task.FromResult(saves ? ImportOutcome.Success(new TextRef("Draft.Ready"), "suppe") : ImportOutcome.Failed(new TextRef("Draft.Error.Failed")));
+        public Task<ImportOutcome> SaveDraftAsync(string draftFile, string? householdId, CancellationToken ct)
+        {
+            onSave?.Invoke();
+            return Task.FromResult(saves ? ImportOutcome.Success(new TextRef("Draft.Ready"), "suppe") : ImportOutcome.Failed(new TextRef("Draft.Error.Failed")));
+        }
 
         public Task<ImportOutcome> ImportProductAsync(string barcode, CancellationToken ct) => throw new NotSupportedException();
 

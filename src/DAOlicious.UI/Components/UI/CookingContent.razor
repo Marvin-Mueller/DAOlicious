@@ -43,10 +43,10 @@
             }
             @if (Recipe.Ingredients.Count > 0)
             {
-                <ul class="list cook-step__list">
+                <ul class="list cook-step__list cook-step__tiles">
                     @foreach (var i in Enumerable.Range(0, Recipe.Ingredients.Count).Where(i => !LeftOutLines.Contains(i)))
                     {
-                        <li>@Line(i)</li>
+                        <li>@Line(i, tile: true)</li>
                     }
                 </ul>
                 @if (_gone.Count > 0)
@@ -64,13 +64,16 @@
         </li>
         @foreach (var screen in _screens)
         {
-            var used = _used[screen.Number - 1].Where(i => !LeftOutLines.Contains(i)).ToList();
-            <li class="cook-step" id="schritt-@screen.Number" data-recipe-step="@screen.Step" data-step>
+            var used = Listed(screen.Number - 1);
+            var scene = _scenes[screen.Number - 1];
+            <li class="cook-step @(scene == StepScene.None ? null : "cook-step--pictured")" id="schritt-@screen.Number" data-recipe-step="@screen.Step" data-step>
+                <StepPicture Scene="scene" Empty="StepWork.KindOf(_shown[screen.Number - 1], cold: true) == StepWorkKind.Preheat" Temperature="@StepScenes.Temperature(_shown[screen.Number - 1])" Foods="FoodsOf(screen.Number - 1)" />
+                @* The bar above shows where one is; the words are for screen readers and reading aloud. *@
                 <p class="cook-step__label">
-                    @T["Cook.Step", screen.Step, Recipe.Instructions.Count]
+                    <span class="cook-step__count">@T["Cook.Step", screen.Step, Recipe.Instructions.Count]</span>
                     @if (screen.PartCount > 1)
                     {
-                        <span class="cook-step__part">@T["Cook.Part", screen.Part, screen.PartCount]</span>
+                        <span class="cook-step__count cook-step__part">@T["Cook.Part", screen.Part, screen.PartCount]</span>
                     }
                     @LabelTools
                 </p>
@@ -92,7 +95,7 @@
                     }
                 }
                 <p class="cook-step__text">
-                    <StepText Text="@Device.Step(screen.Text)" Number="screen.Step" Adapted="Adapted" LeftOut="LeftOut" LineNames="_lineNames" TimerLabel="@(time => T["Cook.Timer.SetTo", time])" />
+                    <StepText Text="@Device.Step(screen.Text)" Number="screen.Step" Adapted="Adapted" LeftOut="LeftOut" LineNames="_lineNames" Amounts="_amounts[screen.Number - 1]" TimerLabel="@(time => T["Cook.Timer.SetTo", time])" />
                 </p>
                 @(StepExtras is null ? null : StepExtras(screen))
                 @if (screen.Note is { } note)
@@ -187,6 +190,9 @@
     /// <summary>The screens of the steps when the page cuts them its own way (cooking together); null = as for one person.</summary>
     [Parameter] public IReadOnlyList<CookScreen>? Screens { get; set; }
 
+    /// <summary>Whether two cooks have divided the steps, so each sees only their own.</summary>
+    [Parameter] public bool Shared { get; set; }
+
     /// <summary>A line below the bar that stays on top while the steps change.</summary>
     [Parameter] public RenderFragment? Top { get; set; }
 
@@ -222,6 +228,11 @@
     private IReadOnlyList<string> _lineNames = [];
     private ILookup<int, PortionNote> _portions = Enumerable.Empty<PortionNote>().ToLookup(_ => 0);
 
+    private IReadOnlyList<StepScene> _scenes = [];
+    private List<IReadOnlyList<AdaptedSegment>> _words = [];
+    private IReadOnlyList<string> _shown = [];
+    private List<List<StepAmount>> _amounts = [];
+
     private int Last => _screens.Count;
 
     protected override void OnParametersSet()
@@ -237,10 +248,65 @@
         _gone = adapts ? DAOlicious.Data.LeftOutLines.WordsOf(Recipe, LeftOutLines) : [];
         _unmarked = [.. IngredientMarks.Unmarked(_marks, Recipe.Flags).Except(goneFromSteps).OrderByDescending(FlagText.Blocks)];
         _lineNames = AdaptedRecipe.LineNames(Recipe);
+        _words = [.. _screens.Select(screen => StepText.Mark(Device.Step(screen.Text), Adapted, LeftOut, _lineNames))];
+        // From the words that are left: a sentence that is left out takes its pan along.
+        _shown = [.. _words.Select(words => string.Concat(words.Where(s => !s.LeftOut).Select(s => s.Text)))];
+        _scenes = StepScenes.ForAll(_shown);
+        _amounts = [.. StepAmounts.ForAll([.. _screens.Select(screen => screen.Text)], Recipe.Ingredients)
+            .Select((amounts, n) => amounts.Select(a => a with
+            {
+                Text = AmountOf(a.Line) ?? "",
+                SwapSheet = _marks[a.Line] is { SuggestedSubstitution: not null } flag ? SwapSheet?.Invoke(flag) : null,
+                SwapHref = _marks[a.Line] is { SuggestedSubstitution: not null } swapped ? SwapHref?.Invoke(swapped) : null,
+            }).Where(a => a.Text.Length > 0 && Shows(a, n))
+              .Select(a => a with { Before = a.Before && StepAmounts.CountFits(Recipe.Ingredients[a.Line], a.Word, a.Text) }).ToList())];
+    }
+
+    /// <summary>
+    /// The amount of a line for the sentence. Null when its row says more than an amount: a portion taken out, or a
+    /// warning whose substitute is not worked into the recipe. Those rows always stay in the list.
+    /// </summary>
+    private string? AmountOf(int index)
+    {
+        var line = Recipe.Ingredients[index];
+        var adapted = Adapted?.LineAt(index);
+        if (LeftOutLines.Contains(index) || TasteAt(line) is not null
+            || (_marks[index] is { } flag && (adapted is null || Splits.ContainsKey(flag))))
+        {
+            return null;
+        }
+
+        var amount = adapted is null
+            ? IngredientAmount.Split(Portions.ScaleLine(line.RawText, line.Amount, line.Unit, Factor), line.Unit).Amount
+            : adapted.Segments is [{ Substitute: null } first, ..] ? IngredientAmount.Split(first.Text, line.Unit, restMayBeEmpty: true).Amount : null;
+        return amount is null ? null : Device.Amount(amount);
+    }
+
+    /// <summary>Whether the word still stands in the shown text, for a replaced line at its substitute.</summary>
+    private bool Shows(StepAmount amount, int screen) =>
+        _words[screen].Any(s =>
+            !s.LeftOut && s.Substitute is null == (Adapted?.LineAt(amount.Line) is null) && amount.SplitAt(s.Text) is not null);
+
+    /// <summary>The drawn foods in a step's picture; a replaced one as its substitute.</summary>
+    private IReadOnlyList<string> FoodsOf(int screen) =>
+        [.. _used[screen].Where(i => !LeftOutLines.Contains(i))
+            .Select(i => Adapted?.LineAt(i) is { } line ? line.Icon : Recipe.Ingredients[i].Icon)
+            .OfType<string>().Where(icon => icon.Length > 0).Distinct(StringComparer.Ordinal).Take(StepPicture.MaxFoods)];
+
+    /// <summary>
+    /// The lines listed below a step: all from <see cref="StepAmounts.ListFrom"/> on, to tick off; with fewer only
+    /// those whose amount neither this sentence nor the one that cut them has said.
+    /// </summary>
+    private List<int> Listed(int screen)
+    {
+        List<int> used = [.. _used[screen].Where(i => !LeftOutLines.Contains(i))];
+        // Two cooks each see their own steps, so an earlier one may have been the other's.
+        var said = !Shared ? _amounts.Take(screen + 1) : [_amounts[screen]];
+        return used.Count >= StepAmounts.ListFrom ? used : [.. used.Except(said.SelectMany(a => a).Select(a => a.Line))];
     }
 
     /// <summary>An ingredient line that can be ticked off; its position is shared by every screen and the recipe page.</summary>
-    private RenderFragment Line(int index) => __builder =>
+    private RenderFragment Line(int index, bool tile = false) => __builder =>
     {
         var line = Recipe.Ingredients[index];
         var flag = _marks[index];
@@ -251,12 +317,12 @@
             var portion = SplitLines.SaidAtStep(split, Recipe.Instructions.Count)
                 ? SplitLines.PortionGets(T, line, flag, split, Factor)
                 : SplitLines.TakeOutText(T, line, flag, split, Factor);
-            <CookLine Index="index" Line="line" Text="@SplitLines.OthersLine(line, split, Factor)" Flag="own" Portion="@portion"
+            <CookLine Index="index" Line="line" Text="@SplitLines.OthersLine(line, split, Factor)" Flag="own" Tile="tile" Portion="@portion"
                       SwapSheet="@SwapSheet?.Invoke(own)" SwapHref="@(split.Portion == flag.SuggestedSubstitution ? SwapHref?.Invoke(flag) : null)" />
             return;
         }
 
-        <CookLine Index="index" Line="line" Text="@Portions.ScaleLine(line.RawText, line.Amount, line.Unit, Factor)" Flag="flag" Adapted="Adapted?.LineAt(index)" Portion="@TasteAt(line)"
+        <CookLine Index="index" Line="line" Text="@Portions.ScaleLine(line.RawText, line.Amount, line.Unit, Factor)" Flag="flag" Tile="tile" Adapted="Adapted?.LineAt(index)" Portion="@TasteAt(line)"
                   SwapSheet="@(flag is null ? null : SwapSheet?.Invoke(flag))" SwapHref="@(flag is null ? null : SwapHref?.Invoke(flag))" />
     };
 

@@ -86,7 +86,11 @@ there. So one tap leads to a page with all three, the camera already running.
    two words and doughs, but not water, salt, oil and words for whatever is there, such as "Gemüse"
    or "Salat"), the
    servings must stand in the source, handwriting is always checked, and so is a post the household
-   may have already. Otherwise the check page shows only the lines in doubt and those the draft may
+   may have already. A recipe from the camera always goes to the check page: a further page can
+   still join it ([ADR 0098](0098-the-camera-stays-open.md)), and one stored from its first page
+   alone would stay in the list, rated without the foods of the pages after it. Every recipe
+   stored this way is in the history ([history.md](../features/history.md)), where it can be taken
+   back later. Otherwise the check page shows only the lines in doubt and those the draft may
    have missed, with the rest one tap away; when more than single lines is unclear (`whole_unclear`:
    cut off, handwritten, servings that differ), it shows everything and names the lines in doubt.
    A food of the list explains a word of a step only if it warns of everything that word holds

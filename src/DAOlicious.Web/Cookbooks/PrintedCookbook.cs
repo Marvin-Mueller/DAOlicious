@@ -8,7 +8,8 @@ namespace DAOlicious.Web.Cookbooks;
 /// <param name="Title">Title in the reader's language.</param>
 /// <param name="Chapter">Its chapter: a category (<see cref="Recipes.RecipeTags"/>); null for recipes without one.</param>
 /// <param name="Included">Whether it is in the book.</param>
-public sealed record CookbookChoice(string Id, string Title, string? Chapter, bool Included);
+/// <param name="HasPhoto">Whether it has a photo.</param>
+public sealed record CookbookChoice(string Id, string Title, string? Chapter, bool Included, bool HasPhoto);
 
 /// <summary>A recipe of the book.</summary>
 /// <param name="Id">The recipe.</param>

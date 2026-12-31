@@ -148,9 +148,11 @@ read with the recipes' flag parser). Tests on both sides: `test_menu_photo.py`,
 
 ## A host's ingredient list
 
-Job file in the draft folder, never in `recipes.db`: `rated.json`, written by
+Job files in the draft folder, never in `recipes.db`. The app writes one input: `text.txt` (a list), `url.txt`
+(a page or post), `input/` (photos, PDF), or `text.txt` with an empty file `whole` (a whole recipe). `rated.json` is written by
 `daolicious_ingest.host_list` ([features/host-guide.md](features/host-guide.md)): `{ "title":
 <first line when it is the dish's name, else "">, "ingredients": [<same objects as
-ingredients_json>], "headings": [<positions of lines that may be a name instead of a food>], "flags": [<same objects as flags_json>], "flags_version" }`. The app
+ingredients_json>], "headings": [<positions of lines that may be a name instead of a food>], "flags": [<same objects as flags_json>], "flags_version", "uncertain": [<lines that were hard to read>] }`. For
+everything but a list the ingest also writes what it read: `recipe.json` (as in a draft) and `text.txt`. The app
 (`RatedList`) gives no answer for another flags version. Tests on both sides: `test_host_list.py`,
 `RatedListTests`.

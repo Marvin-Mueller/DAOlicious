@@ -47,7 +47,8 @@ same sheet at any time. No new page.
   the fallback, else unknown (nothing is shown). **Home**: Switzerland for a Swiss app language or when at least half
   of the favourite markets with a known country are there.
 - **What counts:** open lines at a market abroad, a line without a market belongs to the current one, and ticked
-  lines at the market where they were ticked. Meat is meat words or the meat counter without fish and game (the Swiss rule leaves game out). Soup stock is
+  lines at the market where they were ticked. Ticked lines that went home by themselves
+  ([pantry.md](../features/pantry.md), point 3) still count while the trip runs, for 24 hours, so a way home past midnight keeps its warning. A line ticked before the trip began never counts, also when an undo brings it back. Meat is meat words or the meat counter without fish and game (the Swiss rule leaves game out). Soup stock is
   not counted; whether ready meals count as "meat preparations" is not stated clearly by customs.
   Lines without a weight, or with a number the reading cannot place, are named, never guessed. "Above 10 kg" (a higher duty) is not shown.
 - **Who comes along:** the people of a running [shopping together](../features/shopping-together.md)

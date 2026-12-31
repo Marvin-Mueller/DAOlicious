@@ -10,6 +10,7 @@ from typing import Any
 import pytest
 
 from daolicious_ingest import translate_recipes
+from daolicious_ingest.claude_api import ClaudeError
 from daolicious_ingest.import_recipes import import_url
 from daolicious_ingest.translate_recipes import (
     ClaudeRecipeTranslator,
@@ -250,8 +251,7 @@ def test_request_uses_structured_output_and_low_effort(tmp_path: Any) -> None:
 
 
 def test_api_error_gives_nothing_and_is_not_cached(tmp_path: Any) -> None:
-    anthropic = pytest.importorskip("anthropic")
-    error = anthropic.APIConnectionError(request=SimpleNamespace())  # type: ignore[arg-type]
+    error = ClaudeError("no network")
     failing = _translator(tmp_path, FakeClient(error=error))
     assert failing.translate(SOURCE, ["en"]) == {}
 
@@ -289,7 +289,6 @@ def test_default_translator_needs_key_and_can_be_switched_off(tmp_path: Any) -> 
         default_translator(db, env={"ANTHROPIC_API_KEY": "k", "DAOLICIOUS_TRANSLATE": "off"})
         is None
     )
-    pytest.importorskip("anthropic")
     assert default_translator(db, env={"ANTHROPIC_API_KEY": "k"}) is not None
 
 

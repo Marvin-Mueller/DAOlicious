@@ -90,8 +90,9 @@ public interface IRecipeImporter
     Task<ImportOutcome> RateMenuAsync(string draftFolder, CancellationToken ct);
 
     /// <summary>
-    /// Rates the <c>text.txt</c> of a draft folder into <c>rated.json</c> via
-    /// <c>daolicious_ingest.host_list</c>. Stores no recipe and asks no paid service.
+    /// Rates what a host has put into a draft folder (list, photos, link or whole recipe) into
+    /// <c>rated.json</c> via <c>daolicious_ingest.host_list</c>. Stores no recipe; only a plain list
+    /// never goes to a paid service.
     /// </summary>
     Task<ImportOutcome> RateHostListAsync(string draftFolder, CancellationToken ct) =>
         Task.FromResult(ImportOutcome.Failed(new TextRef("Import.Failed")));

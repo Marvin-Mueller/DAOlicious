@@ -350,6 +350,7 @@ PersonProfile
   listScore: ListScore
   mild: bool?
   name: string
+  notLearned: string[]?
   photo: string?
   settings: IntoleranceSettings
   visitor: bool
