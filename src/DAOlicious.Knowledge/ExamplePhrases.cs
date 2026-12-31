@@ -23,8 +23,15 @@ internal static partial class ExamplePhrases
     }
 
     /// <summary>What stands in for the dropped "ohne …": in "Nudeln, z. B. ohne Ei, glutenfrei" the pasta may hold gluten.</summary>
-    private static string Joined(Match dropped) =>
-        dropped.Groups["adds"].Success ? " mit " : dropped.Groups["free"].Success ? " z. B. " : string.Empty;
+    private static string Joined(Match dropped)
+    {
+        if (dropped.Groups["adds"].Success)
+        {
+            return " mit ";
+        }
+
+        return dropped.Groups["free"].Success ? " z. B. " : string.Empty;
+    }
 
     /// <summary>Keeps the respelled words apart from an "oder" that joins two foods of a list.</summary>
     private const string OtherPickMark = "\u0001";
