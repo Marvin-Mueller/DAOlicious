@@ -472,9 +472,7 @@ def test_the_can_of_the_next_food_is_not_the_can_of_the_fish(joiner: str, other:
 
 
 def test_a_fish_that_is_replaced_was_never_in_the_can() -> None:
-    assert (
-        parse_ingredient("Reis oder 1 Dose Mais statt Lachs").name == "reis oder mais statt lachs"
-    )
+    assert parse_ingredient("Reis oder 1 Dose Mais statt Lachs").name == "reis oder mais"
 
 
 _TRAITS = Path(__file__).parents[2] / "src" / "DAOlicious.Knowledge" / "data" / "traits.json"
