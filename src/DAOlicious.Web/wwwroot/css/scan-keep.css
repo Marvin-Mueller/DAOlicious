@@ -90,6 +90,8 @@
 /* On the walk the shutter goes off by itself: the same arc runs round it, and at the limit it is a tick. */
 .scan-view__shutter > .icon { display: none; width: 2rem; height: 2rem; margin: auto; color: var(--color-media); }
 .scan-view__shutter[data-auto="on"]::after {
+    opacity: 1;
+    background: none;
     position: absolute;
     inset: calc(var(--space-2) * -1);
     border: 3px solid var(--color-on-media);
