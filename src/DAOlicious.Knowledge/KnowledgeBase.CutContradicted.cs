@@ -188,7 +188,7 @@ public sealed partial class KnowledgeBase
             ? InsteadOrAsWell().Match(word.InFront) is { Success: true } first && string.IsNullOrWhiteSpace(word.InFront[..first.Index]) && !JoinedOrigin().IsMatch(word.InFront)
             : JoinedDirectly().Match(word.InFront) is { Success: true } joiner
                 && !JoinedPurpose().IsMatch(word.InFront)
-                && (joiner.Groups["cut"] is not { Success: true } cut || MeatStates.Cut().IsMatch(cut.Value))
+                && (joiner.Groups["cut"] is not { Success: true } cut || MeatStates.Cut().IsMatch(cut.Value) || PartOfAnAnimal().IsMatch(cut.Value))
                 && !LineWord().Matches(word.InFront[..joiner.Index]).Any(w => IsAnimal(w.Value, out _)));
 
     private static bool IsAddedOrRuledOut(WordAround word) =>
@@ -395,6 +395,10 @@ public sealed partial class KnowledgeBase
     private static partial Regex JoinedDirectly();
 
     private const string FoodJoinerWords = @"(?<!\p{L})(?i:oder|od\.|und|u\.|sowie|plus|bzw\.?|beziehungsweise|statt|alternativ|ersatzweise|wahlweise)(?!\p{L})|[+/&]";
+
+    /// <summary>"oder Haxe vom Kalb": a meat of its own, unlike "und Schwarte vom Schwein".</summary>
+    [GeneratedRegex("^(?:hax(?:en?|n)|h(?:ä|ae)xle|stelzen?|wade|keulen?|schenkel|rippchen|spareribs|leber|herz|nieren?|zunge|hack(?:fleisch)?|fleisch|steaks?|filets?|schnitzel|gulasch)$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex PartOfAnAnimal();
 
     [GeneratedRegex(FoodJoinerWords, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex InsteadOrAsWell();
