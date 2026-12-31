@@ -1,11 +1,13 @@
 @using DAOlicious.Web.Shopping
 @using DAOlicious.Web.Household
+@using DAOlicious.Web.Import
 @inject PantryStore Pantry
 @inject FeatureAreaStore Areas
+@inject DraftStore Drafts
 @* The Shopping tab's two views (docs/features/pantry.md): what to buy and what is at home. Links, not a
    form: each view has its own address and the tab stays active on both. A new household sees the
-   switch with the first thing at home (ADR 0099). *@
-@if (AtHome || Areas.Get().Shows(SettlingPart.Pantry))
+   switch with the first thing at home (ADR 0099), or while a walk along the shelves waits there. *@
+@if (AtHome || Areas.Get().Shows(SettlingPart.Pantry) || Drafts.OpenStocks().Count > 0)
 {
 <nav class="segmented segmented--fill shop-views" aria-label="@T["Pantry.Switch.Label"]" data-tour="shop-views">
     <a href="@ShoppingEndpoints.PagePath" class="segmented__item" aria-current="@(AtHome ? null : "page")">@T["Pantry.Switch.List"]</a>

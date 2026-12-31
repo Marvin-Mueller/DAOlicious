@@ -533,7 +533,7 @@ public sealed partial class ScanTests : IDisposable
     [Fact]
     public async Task WithoutTheDiary_ThePageSaysWhyADishIsMissing()
     {
-        Assert.Contains("Speisekarte\u00a0· Gericht\u00a0· Zutat\u00a0· Einkaufsliste", await EntryAsync(), StringComparison.Ordinal);
+        Assert.Contains("Speisekarte\u00a0· Gericht\u00a0· Zutat\u00a0· Einkaufsliste\u00a0· Kassenzettel\u00a0· Vorräte", await EntryAsync(), StringComparison.Ordinal);
         var areas = _app.Services.GetRequiredService<HouseholdRegistry>().Home.Areas;
         areas.ShowEverything();
         areas.Save(FeatureAreaChoice.AllOn with { Off = [nameof(FeatureArea.Diary)] });
@@ -543,7 +543,7 @@ public sealed partial class ScanTests : IDisposable
         Assert.DoesNotContain("value=\"Meal\"", page, StringComparison.Ordinal);
         Assert.Contains("Gerichte brauchen das Tagebuch.", page, StringComparison.Ordinal);
         Assert.Contains("href=\"/profile/areas\"", page, StringComparison.Ordinal);
-        Assert.Contains("Produkt\u00a0· Rezept\u00a0· Speisekarte\u00a0· Zutat\u00a0· Einkaufsliste", await EntryAsync(), StringComparison.Ordinal);
+        Assert.Contains("Produkt\u00a0· Rezept\u00a0· Speisekarte\u00a0· Zutat\u00a0· Einkaufsliste\u00a0· Kassenzettel\u00a0· Vorräte", await EntryAsync(), StringComparison.Ordinal);
     }
 
     private async Task<string> EntryAsync() =>
@@ -552,7 +552,7 @@ public sealed partial class ScanTests : IDisposable
     private static async Task<string?> ScanAsync(DraftStore drafts)
     {
         await using var photo = new MemoryStream([1, 2, 3]);
-        return await drafts.CreateScanAsync([new DraftFile("a.jpg", "image/jpeg", photo)], new ScanFor(PersonId: null, "de", ShopsHere: true), CancellationToken.None);
+        return await drafts.CreateScanAsync([new DraftFile("a.jpg", "image/jpeg", photo)], new ScanFor(PersonId: null, "de", ShopsHere: true), after: null, CancellationToken.None);
     }
 
     /// <summary>The kinds the ingest may answer with are the names of <see cref="ScanKind"/> (recognise.py).</summary>
