@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { test, expect, expectNoHorizontalScroll, afterPost, addOwnLine, pickMarket, tickLine, unfoldTrip, openDone } from './fixtures';
+import { test, expect, expectNoHorizontalScroll, afterPost, addOwnLine, openItem, pickMarket, tickLine, unfoldTrip, openDone } from './fixtures';
 
 // A trip across the border on the household without favourite markets (project "handy-alone"): an own
 // shop abroad joins the markets, and the list counts what may come home without duty. The test puts
@@ -141,6 +141,73 @@ test('Two currencies: the arrow across the border, a suggestion taken, and the c
 
   // Back to the empty state.
   await tickLine(page, item);
+  await openDone(page);
+  await afterPost(page, () => page.locator('form[action="/shopping/remove-done"] button').click());
+  await unfoldTrip(page);
+  await afterPost(page, () => page.getByRole('button', { name: 'Ohne Markt' }).click());
+  await removeShop(page, swiss);
+  await removeShop(page, shop);
+});
+
+test('The final price stays inside its line on a narrow phone', async ({ page }) => {
+  const swiss = 'Testladen Kreuzlingen';
+  const item = 'Testreis';
+  const basket = 'Testkorb';
+  const row = page.locator('.shop-item', { hasText: item });
+  const note = row.locator('.shop-item__note--price');
+  const gap = row.getByTestId('price-gap');
+
+  /** What a receipt says about the pack goes with the price. */
+  const readReceipt = async (line: string, currency: string) => {
+    await tickLine(page, item);
+    await page.goto('/shopping/receipt');
+    await page.getByText('Text einfügen').click();
+    await page.getByLabel('Text vom Kassenzettel').fill(`LADEN\n${line} A\nTotal ${currency} ${line.split(' ').at(-1)}\n`);
+    await afterPost(page, () => page.getByRole('button', { name: 'Kassenzettel lesen' }).click());
+    await afterPost(page, () => page.getByRole('button', { name: 'Preise speichern' }).click());
+    await page.goto('/shopping');
+    await openDone(page);
+    await tickLine(page, item);
+  };
+  const expectInside = async () => {
+    for (const width of [390, 360]) {
+      await page.setViewportSize({ width, height: 844 });
+      const [line, price] = [await row.boundingBox(), await gap.boundingBox()];
+      expect(price!.x + price!.width, `right edge at ${width} px`).toBeLessThanOrEqual(line!.x + line!.width);
+      expect(await note.evaluate(el => el.scrollWidth - el.clientWidth), `overflow at ${width} px`).toBeLessThanOrEqual(0);
+    }
+  };
+
+  await addShop(page, shop, 'Beispielplatz 1, 78462 Konstanz', 47.66, 9.17);
+  await addShop(page, swiss, 'Beispielweg 2, 8280 Kreuzlingen', 47.65, 9.17);
+  await page.goto('/shopping');
+  await addOwnLine(page, item);
+  await pickMarket(page, new RegExp(`einkaufen \\(${shop}\\)`));
+  await readReceipt(`${item} 1kg 1.50`, 'EUR');
+  await pickMarket(page, new RegExp(`einkaufen \\(${swiss}\\)`));
+  await readReceipt(`${item} 500g 1.80`, 'CHF');
+
+  // Different packs: the price per kilogram is named.
+  await expect(gap).toContainText(/6\d\s?%.*CHF\/kg/s);
+  await expectInside();
+
+  // A receipt above 50 euros brings the export slip, whose symbol comes on top.
+  await page.setViewportSize({ width: 412, height: 839 });
+  await addOwnLine(page, basket);
+  await pickMarket(page, new RegExp(`einkaufen \\(${shop}\\)`));
+  await notePrice(page, basket, '60,00');
+  await page.locator('button[popovertarget="shop-markets"]').first().click();
+  await afterPost(page, () => page.locator('#shop-markets').getByRole('button', { name: new RegExp(`Auch hier.*${swiss}`) }).click());
+  await openItem(page, item);
+  await afterPost(page, () => page.locator('#shop-move').getByRole('button', { name: swiss }).click());
+  await expect(gap.locator('.icon')).toHaveCount(2);
+  await expectInside();
+
+  // Back to the empty state.
+  await page.setViewportSize({ width: 412, height: 839 });
+  await page.goto('/shopping');
+  await tickLine(page, item);
+  await tickLine(page, basket);
   await openDone(page);
   await afterPost(page, () => page.locator('form[action="/shopping/remove-done"] button').click());
   await unfoldTrip(page);
