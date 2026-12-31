@@ -10,7 +10,8 @@
         request.onsuccess = () => resolve(request.result);
         request.onerror = () => { opened = null; reject(request.error); };
     });
-    // Without storage (private mode, full device) the recording still works, only unprotected.
+    // Without storage (private mode, full device) a recording in a form still works, only unprotected:
+    // null. "Erzählen" has no form, so there the caller has to say it (put answers false).
     const inParts = async (mode, work) => {
         try {
             const store = (await database()).transaction('parts', mode).objectStore('parts');
@@ -35,7 +36,7 @@
     };
 
     window.dao.voiceParts = {
-        put: (of, id, n, data, type) => inParts('readwrite', store => store.put({ of, id, n, data, type })),
+        put: async (of, id, n, data, type) => await inParts('readwrite', store => store.put({ of, id, n, data, type })) !== null,
         drop: of => inParts('readwrite', store => store.delete(allOf(of))),
         dropOne: (of, id) => inParts('readwrite', store => store.delete(oneOf(of, id))),
         // Under another name, all parts at once: an app closed half way leaves them where they were. Answers with those parts.

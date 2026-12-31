@@ -139,7 +139,8 @@
             const lang = document.documentElement.lang.slice(0, 2);
             await ask(mine.worker, { base: speech, language: languages[lang] ?? 'german' }, [], part => { bar.value = part; });
             if (writing !== mine) return;
-            let at = (stored.get(wordsKey)?.at ?? 0) * rate;
+            // Seconds times the rate is not always a whole sample (64.1 s): between two samples nothing is heard.
+            let at = Math.round((stored.get(wordsKey)?.at ?? 0) * rate);
             while (at < sound.length) {
                 bar.value = at / sound.length;
                 const to = cut(sound, at);

@@ -137,6 +137,45 @@ public sealed class ToldRecipeTests : IDisposable
     }
 
     [Fact]
+    public void ACorrectedName_ChangesThePerson_AlsoWithoutARecording()
+    {
+        var draft = _drafts.CreateBlank();
+        _drafts.KeepVoice(draft, new ToldBy("Oma", Day, Keep: false), null);
+        HandOver(draft);
+
+        _drafts.KeepVoice(draft, new ToldBy("Oma Rosa", Day, Keep: false), null);
+        HandOver(draft);
+
+        var voice = Assert.Single(Voices);
+        Assert.Equal("Oma Rosa", voice.By);
+        Assert.Null(voice.File);
+    }
+
+    [Fact]
+    public void ARecordingThatComesLater_JoinsThePersonOfTheFirstSave()
+    {
+        var draft = _drafts.CreateBlank();
+        _drafts.MarkTold(draft, 7);
+        // The switch was on, but the recording did not arrive in time.
+        _drafts.KeepVoice(draft, new ToldBy("Oma", Day), null);
+        HandOver(draft);
+        Assert.False(_drafts.IsVoiceSettled(draft));
+
+        _drafts.KeepVoice(draft, new ToldBy("Oma Rosa", Day), Audio());
+        HandOver(draft);
+
+        var voice = Assert.Single(Voices);
+        Assert.Equal("Oma Rosa", voice.By);
+        Assert.NotNull(voice.File);
+        Assert.True(_drafts.IsVoiceSettled(draft));
+
+        // And once it is there, "do not keep" takes the recording, not the person.
+        _drafts.KeepVoice(draft, new ToldBy("Oma Rosa", Day, Keep: false), null);
+        HandOver(draft);
+        Assert.Null(Assert.Single(Voices).File);
+    }
+
+    [Fact]
     public void AfterAFailedSave_TheRecordingWaitsForTheNextOne()
     {
         var draft = _drafts.CreateBlank();
@@ -209,6 +248,28 @@ public sealed class ToldRecipeTests : IDisposable
         status = await SaveAsync(client, page, "Oma", withAudio: false);
         _ = await jobs.WaitForCompletionAsync(Guid.Parse(status.Split('/')[^1]), CancellationToken.None);
         Assert.True(drafts.HasVoice(draft));
+    }
+
+    [Fact]
+    public async Task AReadingThatFailed_GivesTheRecordingBackToTheTellPage()
+    {
+        var importer = new FakeRecipeImporter();
+        importer.SetupOutcome(ImportOutcome.Failed("failed"));
+        using var host = new RecipeListEndpointTests();
+        var app = host.With(importer);
+        using var client = app.CreateClient(new() { AllowAutoRedirect = false });
+        var drafts = app.Services.GetRequiredService<DraftStore>();
+        var jobs = app.Services.GetRequiredService<IImportJobScheduler>();
+        var draft = await drafts.CreateAsync([], "Zwei Pastinaken anbraten.", url: null, CancellationToken.None);
+        drafts.MarkTold(draft, 7);
+
+        var job = jobs.RunInBackground(jobs.EnqueueExtractDraft(draft));
+        _ = await jobs.WaitForCompletionAsync(job, CancellationToken.None);
+        var status = await client.GetStringAsync(new Uri(ImportActivity.StatusHref(job), UriKind.Relative));
+
+        Assert.Contains("data-told-back=\"7\"", status, StringComparison.Ordinal);
+        Assert.DoesNotContain("data-told-sent", status, StringComparison.Ordinal);
+        Assert.Contains($"href=\"{TellEndpoints.Page}\"", status, StringComparison.Ordinal);
     }
 
     [Fact]

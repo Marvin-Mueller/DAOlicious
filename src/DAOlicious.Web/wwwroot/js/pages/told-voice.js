@@ -1,7 +1,8 @@
 // The check page of a told recipe (ToldVoice.razor, docs/features/family-voices.md): the recording
 // still lies on this device only. It goes along with "Speichern" when the switch is on. The device's
 // copy goes at once when the status page says that nobody wants it ([data-told-taken]), a kept one
-// only when the recipe has it (js/pages/voice-recorder.js).
+// only when the recipe has it (js/pages/voice-recorder.js). The status page of the reading job moves
+// it away from "Erzählen" ([data-told-sent]), so the next recipe can be told before this one is checked.
 (() => {
     const parts = window.dao.voiceParts; // js/voice-parts.js
     const $ = (sel, root = document) => root.querySelector(sel);
@@ -21,7 +22,7 @@
     const attach = async el => {
         const { told, of, from } = el.dataset;
         const id = Number(told);
-        // Out of the recorder's sight: the next person can tell theirs while this recipe is still being checked.
+        // Still under the name of "Erzählen" when the status page was never shown.
         await parts.move(from, of, id);
         dropWords(id);
         const found = await parts.one(of, id);
@@ -38,6 +39,12 @@
     const init = () => {
         const taken = $('[data-told-taken]');
         if (taken) parts.dropOne(taken.dataset.of, Number(taken.dataset.toldTaken));
+        // Its words are with a draft now: out of the recorder's sight, which drops what it finds for the next
+        // recipe. Reading failed: back, the retry starts on "Erzählen".
+        const sent = $('[data-told-sent]');
+        if (sent) parts.move(sent.dataset.from, sent.dataset.of, Number(sent.dataset.toldSent));
+        const back = $('[data-told-back]');
+        if (back) parts.move(back.dataset.of, back.dataset.from, Number(back.dataset.toldBack));
         const el = $('[data-told]');
         if (!el || el.dataset.ready !== undefined) return;
         el.dataset.ready = '';

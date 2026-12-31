@@ -85,7 +85,8 @@ public sealed partial class DraftStore
 
     /// <summary>
     /// Gives the saved recipe its teller and their recording. What was handed over leaves the draft, so
-    /// saving it twice adds nothing twice, also when the device sends its copy again; what the household has no room for any more stays with the draft.
+    /// saving it twice adds nothing twice, also when the device sends its copy again or the name was
+    /// corrected; what the household has no room for any more stays with the draft.
     /// </summary>
     public void HandOverVoice(string id, string recipeId, RecipeExtrasStore extras, RecipeVoiceStore voices)
     {
@@ -96,12 +97,24 @@ public sealed partial class DraftStore
             return;
         }
 
-        if (ReadLine(id, GivenFile) is { } given && extras.Get(recipeId).Voices?.FirstOrDefault(v => v.File == given) is { } known)
+        if (ReadLine(id, GivenFile) is { } given && extras.Get(recipeId).Voices?.FirstOrDefault(v => v.Key == given) is { } known)
         {
             ChangeGiven(recipeId, known, teller, extras, voices);
-            _ = WriteWhole(SettledOf(id), string.Empty);
-            DropVoice(id, teller);
-            return;
+            if (known.File is not null)
+            {
+                _ = WriteWhole(SettledOf(id), string.Empty);
+                DropVoice(id, teller);
+                return;
+            }
+
+            // Only the person so far: a recording that comes now joins that entry, under the name it has by now.
+            if (!HasVoice(id))
+            {
+                DropVoice(id, teller);
+                return;
+            }
+
+            teller = teller with { By = teller.By ?? known.By };
         }
 
         if (teller.By is null && !HasVoice(id))
@@ -124,11 +137,10 @@ public sealed partial class DraftStore
         var voice = new VoiceRecording(file, teller.On, teller.By, Id: file is null ? $"{Guid.NewGuid():N}" : null);
         if (extras.AddVoice(recipeId, voice).Stored)
         {
-            if (file is not null)
-            {
-                _ = WriteWhole(Path.Combine(FolderOf(id), GivenFile), file);
-            }
-
+            // The entry it joined keeps its own key.
+            var joined = extras.Get(recipeId).Voices?.FirstOrDefault(v =>
+                v.File == file && (file is not null || string.Equals(v.By, teller.By, StringComparison.OrdinalIgnoreCase)));
+            _ = WriteWhole(Path.Combine(FolderOf(id), GivenFile), joined?.Key ?? voice.Key);
             DropVoice(id, teller);
         }
         else
@@ -137,7 +149,7 @@ public sealed partial class DraftStore
         }
     }
 
-    /// <summary>The recipe has this recording from an earlier save: only a new name or "do not keep" changes anything.</summary>
+    /// <summary>The recipe has this entry from an earlier save: only a new name or "do not keep" changes anything.</summary>
     private static void ChangeGiven(string recipeId, VoiceRecording known, ToldBy teller, RecipeExtrasStore extras, RecipeVoiceStore voices)
     {
         if (teller.By is { } by && by != known.By)
@@ -145,7 +157,7 @@ public sealed partial class DraftStore
             _ = extras.ChangeVoice(recipeId, known.Key, v => v with { By = by });
         }
 
-        if (!teller.Keep && extras.RemoveVoice(recipeId, known.Key, known.File) is { } gone)
+        if (!teller.Keep && known.File is not null && extras.RemoveVoice(recipeId, known.Key, known.File) is { } gone)
         {
             voices.Delete(gone);
         }

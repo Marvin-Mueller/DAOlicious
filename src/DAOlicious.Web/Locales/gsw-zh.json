@@ -1392,6 +1392,7 @@
   "Recipe.Voice.Preview": "Ufnahm lose",
   "Recipe.Voice.Denied": "S Mikrofon isch gsperrt. Erlaub s i de Iistellige vom Grät.",
   "Recipe.Voice.Found": "Die Ufnahm isch nonig gspeicheret gsi.",
+  "Recipe.Voice.Unkept": "Das Grät cha d Ufnahm nöd sichere. Nach „Wiiter“ isch si wäg.",
   "Recipe.Voice.Download": "Abelade",
   "Recipe.Voice.Delete": "Ufnahm lösche",
   "Recipe.Voice.Delete.Text": "D Stimm isch dänn wäg.",

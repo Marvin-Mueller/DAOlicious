@@ -1392,6 +1392,7 @@
   "Recipe.Voice.Preview": "Aufnahme anhören",
   "Recipe.Voice.Denied": "Das Mikrofon ist gesperrt. Erlaube es in den Einstellungen des Geräts.",
   "Recipe.Voice.Found": "Diese Aufnahme war noch nicht gespeichert.",
+  "Recipe.Voice.Unkept": "Dieses Gerät kann die Aufnahme nicht sichern. Nach „Weiter“ ist sie weg.",
   "Recipe.Voice.Download": "Herunterladen",
   "Recipe.Voice.Delete": "Aufnahme löschen",
   "Recipe.Voice.Delete.Text": "Die Stimme ist danach weg.",

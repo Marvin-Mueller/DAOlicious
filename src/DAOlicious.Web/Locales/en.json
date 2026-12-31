@@ -1392,6 +1392,7 @@
   "Recipe.Voice.Preview": "Listen to the recording",
   "Recipe.Voice.Denied": "The microphone is blocked. Allow it in the device settings.",
   "Recipe.Voice.Found": "This recording was not saved yet.",
+  "Recipe.Voice.Unkept": "This device cannot keep the recording. It is gone after “Continue”.",
   "Recipe.Voice.Download": "Download",
   "Recipe.Voice.Delete": "Delete recording",
   "Recipe.Voice.Delete.Text": "The voice is gone after that.",

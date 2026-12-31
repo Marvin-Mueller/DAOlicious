@@ -32,17 +32,27 @@ Decisions: [ADR 0091](../adr/0091-family-voices.md).
    the words so far are kept, so a closed app goes on where it stopped.
 3. "Weiter" sends only the words, the way of any pasted text. Claude is told that they were spoken
    (`told.txt`): clearly misheard words are put right and listed as uncertain, amounts nobody said
-   stay empty and are listed too.
+   stay empty and are listed too. Once the words are taken, the status page of the reading job moves
+   the recording on the device from the name of "Erzählen" to that of the check page (`…/told`): the
+   next recipe can be told right away, and its recorder never finds the first one's recording. A
+   reading that fails gives it back, and "Nochmal versuchen" leads to "Erzählen". A device that could
+   not store the recording (full, private mode) says so under the recorder, before "Weiter".
 4. The check page asks who told it and whether to **keep the recording** (on by default). Kept, it goes
    along with "Speichern" and the save job hands it to the recipe; a save that fails leaves it with the
    draft, where the next one finds it. Otherwise it is deleted from the device and never reached the
-   server. The device drops its copy only once the recipe has the
-   recording or nobody wants it: the address of the saved recipe says so (`TellEndpoints.AfterSave`). Whoever never came by that address gets the answer from the next recipe
-   page, which asks the server (`TellEndpoints.Outcome`). A recipe that did not get it (no room left, or
-   it never came along) offers it in its sheet "Person und Stimme", which opens by itself. "Speichern"
-   waits until the recording is in the form. Name and switch are remembered with the draft. Saved a
-   second time, the recipe keeps its one recording (`told-given.txt`). When the draft is gone, discarded
-   or expired, the recording goes back to "Erzählen", which offers it again; "Neu aufnehmen" deletes it.
+   server. The device drops its copy only once the recipe has the recording or nobody wants it: the
+   address of the saved recipe says so (`TellEndpoints.AfterSave`). Whoever never came by that address
+   gets the answer from the next recipe page, which asks the server (`TellEndpoints.Outcome`). A recipe
+   that did not get it (no room left, or it never came along) offers it in its sheet "Person und
+   Stimme", which opens by itself. "Speichern" waits until the recording is in the form. Name and
+   switch are remembered with the draft. Saved a second time, the recipe keeps its one entry
+   (`told-given.txt`): a corrected name changes it, with or without a recording. When the draft is
+   gone, discarded or expired, the recording goes back to "Erzählen", which offers it again; "Neu
+   aufnehmen" deletes it.
+   **Known limit:** the server knows a recording only through its draft, and a draft expires three days
+   after it was saved. A device that opens no recipe page in that time learns nothing of the outcome:
+   afterwards "Erzählen" offers the recording again, also one the saved recipe already has and one
+   the person had declined.
 5. A browser closes a page that takes too much memory. The next visit notices that and offers
    typing, or another try. A second window does not mistake one that is still writing for it (Web Lock `dao-tell`).
 

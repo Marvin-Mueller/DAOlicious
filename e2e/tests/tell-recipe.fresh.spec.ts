@@ -35,6 +35,15 @@ const partsLeft = (page: Page) => page.evaluate(() => new Promise<number>(done =
   };
 }));
 
+/** Parts kept under the name of "Erzählen" ('tell') or of the check page ('told'). */
+const partsUnder = (page: Page, name: 'tell' | 'told') => page.evaluate(wanted => new Promise<number>(done => {
+  const request = indexedDB.open('dao-voice', 1);
+  request.onsuccess = () => {
+    const keys = request.result.transaction('parts').objectStore('parts').getAllKeys();
+    keys.onsuccess = () => done(keys.result.filter(key => String((key as string[])[0]).endsWith(`/${wanted}`)).length);
+  };
+}), name);
+
 async function toCheckPage(page: Page) {
   await page.getByRole('button', { name: 'Weiter', exact: true }).click();
   await page.waitForURL('**/import/draft/**', { timeout: 30_000 });
@@ -317,6 +326,87 @@ test('Checking one recipe leaves the words of the next one alone', async ({ page
   await expect(page.getByRole('switch', { name: 'Aufnahme behalten' })).toBeVisible();
 
   expect(await next.evaluate(() => localStorage.getItem('dao-tell-words'))).toContain('Vom nächsten Rezept');
+});
+
+test('A second recipe told before the first is checked leaves the first one its recording', async ({ page }) => {
+  await page.goto('/import/tell');
+  await record(page);
+  await words(page).fill('Zwei Pastinaken anbraten.');
+  await page.getByRole('button', { name: 'Weiter', exact: true }).click();
+  await page.waitForURL(/\/import\/(status|draft)\//, { timeout: 30_000 });
+  const first = page.url();
+  // Its words are taken, so the recording has left "Erzählen".
+  await expect.poll(() => partsUnder(page, 'told')).toBeGreaterThan(0);
+  expect(await partsUnder(page, 'tell')).toBe(0);
+
+  await page.goto('/import/tell');
+  await expect(page.locator('[data-recorder]')).toHaveAttribute('data-state', 'idle');
+  await expect(page.getByLabel('Aufnahme anhören')).toBeHidden();
+  await record(page);
+  await words(page).fill('Drei Karotten raffeln.');
+  await toCheckPage(page);
+  await page.getByLabel('Von wem ist das Rezept?').fill('Grossvater');
+  await save(page);
+  await expect(page.locator('.voice').getByRole('heading', { name: 'Grossvater erzählt' })).toBeVisible();
+  expect(await partsUnder(page, 'told')).toBeGreaterThan(0);
+
+  await page.goto(first);
+  await page.waitForURL('**/import/draft/**', { timeout: 30_000 });
+  await expect(page.getByRole('switch', { name: 'Aufnahme behalten' })).toBeVisible();
+  await page.getByLabel('Von wem ist das Rezept?').fill('Grossmutter');
+  await save(page);
+  const card = page.locator('.voice');
+  await expect(card.getByRole('heading', { name: 'Grossmutter erzählt' })).toBeVisible();
+  await expect.poll(() => card.locator('audio').evaluate(a => (a as HTMLAudioElement).readyState)).toBeGreaterThan(0);
+  expect(await partsLeft(page)).toBe(0);
+});
+
+/** A tone as a sound file: 16 bit, one channel. */
+function tone(seconds: number) {
+  const rate = 16000;
+  const sound = Buffer.alloc(44 + seconds * rate * 2);
+  sound.write('RIFF', 0);
+  sound.writeUInt32LE(sound.length - 8, 4);
+  sound.write('WAVEfmt ', 8);
+  sound.writeUInt32LE(16, 16);
+  sound.writeUInt16LE(1, 20);
+  sound.writeUInt16LE(1, 22);
+  sound.writeUInt32LE(rate, 24);
+  sound.writeUInt32LE(rate * 2, 28);
+  sound.writeUInt16LE(2, 32);
+  sound.writeUInt16LE(16, 34);
+  sound.write('data', 36);
+  sound.writeUInt32LE(sound.length - 44, 40);
+  for (let i = 0; i < seconds * rate; i++) sound.writeInt16LE(Math.round(8000 * Math.sin(i * 2 * Math.PI * 440 / rate)), 44 + i * 2);
+  return sound;
+}
+
+test('Writing that goes on after a stop hears the rest, wherever it stopped', async ({ page }) => {
+  await page.goto('/import/tell');
+  await page.locator('[data-recorder-file]').setInputFiles({ name: 'erzaehlt.wav', mimeType: 'audio/wav', buffer: tone(70) });
+  await expect(page.getByLabel('Aufnahme anhören')).toBeVisible();
+  await expect(page.getByRole('progressbar', { name: 'Schreibt auf' })).toBeHidden();
+  // Stopped at a moment that is no whole sample at the model's rate (64.1 s times 16,000).
+  await page.evaluate(() => {
+    const { id } = JSON.parse(localStorage.getItem('dao-tell-words')!);
+    localStorage.setItem('dao-tell-words', JSON.stringify({ id, at: 64.1, text: 'Zuerst schälen.' }));
+  });
+  await page.reload();
+  await expect(words(page)).toHaveValue('Zuerst schälen.');
+
+  await page.getByRole('button', { name: 'Aufschreiben', exact: true }).click();
+  await expect(words(page)).toHaveValue('Zuerst schälen. Zwei Pastinaken in Öl anbraten.');
+});
+
+test('A device that cannot keep the recording says so before "Weiter"', async ({ page }) => {
+  await page.addInitScript(() => {
+    IDBObjectStore.prototype.put = () => { throw new DOMException('full', 'QuotaExceededError'); };
+  });
+  await page.goto('/import/tell');
+  await record(page);
+
+  await expect(page.getByText('Dieses Gerät kann die Aufnahme nicht sichern.')).toBeVisible();
+  expect(await partsLeft(page)).toBe(0);
 });
 
 test('A full field says so, and writing goes on once there is room', async ({ page }) => {

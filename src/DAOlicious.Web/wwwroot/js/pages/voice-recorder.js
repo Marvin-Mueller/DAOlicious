@@ -74,6 +74,12 @@
         tell(box, { id, blob });
     };
 
+    // Without a form the device's copy is the only way on: a recording it could not keep ends with this page.
+    const warnUnkept = async (box, id, kept) => {
+        if (box.closest('form') || (await Promise.all(kept)).every(Boolean)) return;
+        if (finished?.box === box && finished.id === id) say(box, box.dataset.textUnkept);
+    };
+
     const clear = box => {
         finished = null;
         $('[data-recorder-preview]', box).pause();
@@ -123,6 +129,7 @@
         const mimeType = types.find(t => MediaRecorder.isTypeSupported(t));
         const recorder = new MediaRecorder(stream, { mimeType, audioBitsPerSecond: 64000 });
         const pieces = [];
+        const kept = [];
         let size = 0;
         const id = Date.now();
         const now = { box, of, stream, recorder, before: 0, since: performance.now(), wake: null, timer: 0 };
@@ -130,7 +137,7 @@
             if (!e.data.size) return;
             pieces.push(e.data);
             size += e.data.size;
-            parts.put(of, id, pieces.length, e.data, recorder.mimeType);
+            kept.push(parts.put(of, id, pieces.length, e.data, recorder.mimeType));
             // A browser may record at a higher rate than asked: end while the file can still be stored.
             if (size > maxBytes(box) * 0.95) stop(now);
         };
@@ -139,8 +146,10 @@
             stream.getTracks().forEach(t => t.stop());
             // Another recipe's form by now: the parts on the device wait for this one.
             if (!box.isConnected || shownOf() !== of) return;
-            if (pieces.length) finish(box, of, id, new Blob(pieces, { type: recorder.mimeType }));
-            else show(box, 'idle');
+            if (pieces.length) {
+                finish(box, of, id, new Blob(pieces, { type: recorder.mimeType }));
+                warnUnkept(box, id, kept);
+            } else show(box, 'idle');
         };
         // A call or another app took the microphone: keep what there is.
         stream.getAudioTracks()[0].onended = () => stop(now);
@@ -216,8 +225,11 @@
                 say(box, '');
                 const id = Date.now();
                 // No form takes a told recipe's file along: like a recording it waits on the device.
-                if (!box.closest('form')) parts.drop(shownOf()).then(() => parts.put(shownOf(), id, 1, input.files[0], input.files[0].type));
-                finish(box, shownOf(), id, input.files[0]);
+                const of = shownOf();
+                const file = input.files[0];
+                const kept = box.closest('form') ? [] : [parts.drop(of).then(() => parts.put(of, id, 1, file, file.type))];
+                finish(box, of, id, file);
+                warnUnkept(box, id, kept);
             }
         }
         input.closest('.voice__photo')?.toggleAttribute('data-chosen', input.files.length > 0);

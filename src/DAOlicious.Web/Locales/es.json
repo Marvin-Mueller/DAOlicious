@@ -1392,6 +1392,7 @@
   "Recipe.Voice.Preview": "Escuchar la grabación",
   "Recipe.Voice.Denied": "El micrófono está bloqueado. Permítelo en los ajustes del dispositivo.",
   "Recipe.Voice.Found": "Esta grabación aún no estaba guardada.",
+  "Recipe.Voice.Unkept": "Este dispositivo no puede conservar la grabación. Tras «Continuar» se pierde.",
   "Recipe.Voice.Download": "Descargar",
   "Recipe.Voice.Delete": "Borrar la grabación",
   "Recipe.Voice.Delete.Text": "Después, la voz se pierde.",
