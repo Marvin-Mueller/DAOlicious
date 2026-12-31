@@ -67,10 +67,11 @@ internal static partial class ExamplePhrases
     /// <summary>
     /// What a free-from word of the example ends at. A state, a purpose or a food joined behind it leaves it with the
     /// example: in "Nudeln, z. B. ohne Salz, glutenfrei und Butter" the pasta may hold gluten. Right in front of a
-    /// food it describes that one ("z. B. ohne Soja, laktosefreier Käse").
+    /// food it describes that one ("z. B. ohne Soja, laktosefreier Käse"), and in front of "oder" and "auf" the line
+    /// reads right without this: there the word would make the next food an example of a vegan one in front.
     /// </summary>
     private const string AloneBehind =
-        @"(?:\s+" + StateWord + @")*(?:\s*(?:$|[,;:()&+])|\s+(?:und|oder|sowie|mit|zu[mr]?|" + AddingWords.Pattern + @")(?!\p{L}))";
+        @"(?:\s+" + StateWord + @")*(?:\s*(?:$|[,;:()&+])|\s+(?:und|sowie|mit|zu[mr]?|(?!auf(?!\p{L}))" + AddingWords.Pattern + @")(?!\p{L}))";
 
     [GeneratedRegex(@"[\s,]*" + Pick + @"\s*:?\s*(?:auch\s+|ganz\s+)?ohne\s(?:(?!" + AddsFood + @")[^,;()+&\d])*(?:(?<adds>" + AddsFood + @")|(?<=z\.?\s?b\.[^,;()]*)(?<free>\s*,\s*)(?=(?:\p{L}*frei|vegan|vegetarisch|pflanzlich)(?:e[mnrs]?)?" + AloneBehind + "))?", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex PickWithout();
