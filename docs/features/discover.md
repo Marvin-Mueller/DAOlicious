@@ -25,8 +25,8 @@ that suit the people of "Today for". Which portals are read, and why only those:
 4. **What is shown** (`NewFinds`): Green first, then "With changes"; within each what the party
    probably likes first ([learned taste](../plans/learned-taste.md)), then the newest. Left out: Red,
    unchecked, anything somebody dislikes, and recipes the household has (also in the trash). Finds
-   rated in an older flags format are hidden, and those of Migusto and Swissmilk once there is a second
-   household. Not considered: who likes it mild, because the stored lines do not say whether one is hot. The roles come from the heuristic alone; the import after a
+   rated in an older flags format are hidden, and those of a portal for private use the installation
+   does not name (`PrivatePortals`). Not considered: who likes it mild, because the stored lines do not say whether one is hot. The roles come from the heuristic alone; the import after a
    tap may ask Claude and can end with another verdict. Nothing fits: no card.
 5. **A tap** posts the find's id; the server takes the address from its own row, starts the normal
    import and opens the recipe.
