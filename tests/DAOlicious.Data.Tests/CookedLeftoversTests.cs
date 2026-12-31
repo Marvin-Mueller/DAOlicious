@@ -81,6 +81,25 @@ public class CookedLeftoversTests
         Assert.Equal(("a", false), (back.Id, back.Cooked));
     }
 
+    [Theory]
+    [InlineData(MealSlot.Breakfast, "lunch")]
+    [InlineData(MealSlot.Lunch, "lunch")]
+    [InlineData(MealSlot.Dinner, "dinner")]
+    public void Of_DishPlannedTwice_TheMealItWasFinishedFor(MealSlot at, string id) =>
+        Assert.Equal(id, CookedLeftovers.Of([Meal("dinner", 0, MealSlot.Dinner), Meal("lunch", 0, MealSlot.Lunch)], Friday, at, "suppe")?.Id);
+
+    [Fact]
+    public void Of_DishFinishedAfterItsMeal_IsStillThatMeal() =>
+        Assert.Equal("lunch", CookedLeftovers.Of([Meal("lunch", 0, MealSlot.Lunch)], Friday, MealSlot.Dinner, "suppe")?.Id);
+
+    [Fact]
+    public void Plan_RestIsForThePeopleItWasCookedFor() =>
+        Assert.Equal("robin", CookedLeftovers.Plan([Meal("a", 0, MealSlot.Dinner, "gratin")], Cooked with { AudienceKey = "robin" }, Ids())?.Eaten.AudienceKey);
+
+    [Fact]
+    public void Plan_MealThatIsOver_IsNoPlace() =>
+        Assert.Equal(MealSlot.Dinner, CookedLeftovers.Plan([], Cooked, Ids(), slot => slot == MealSlot.Lunch)?.Eaten.Meal);
+
     [Fact]
     public void Plan_NextDayFull_FindsNoPlace() =>
         Assert.Null(CookedLeftovers.Plan([Meal("a", 1, MealSlot.Lunch), Meal("b", 1, MealSlot.Dinner, "gratin")], Cooked, Ids()));

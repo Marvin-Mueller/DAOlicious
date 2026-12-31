@@ -145,12 +145,12 @@ public sealed class MealPlanStore(HouseholdFolder household)
     /// Plans what was left of a cooking for the next day (<see cref="CookedLeftovers.Plan"/>).
     /// Null when that day has no free meal: then the plan stays as it is.
     /// </summary>
-    public PlannedLeftovers? PlanLeftovers(PlannedMeal cooked, DateOnly today)
+    public PlannedLeftovers? PlanLeftovers(PlannedMeal cooked, DateOnly today, Func<MealSlot, bool>? isOver = null)
     {
         PlannedLeftovers? planned = null;
         Change(today, all =>
         {
-            planned = CookedLeftovers.Plan(all, cooked, StoreText.NewId);
+            planned = CookedLeftovers.Plan(all, cooked, StoreText.NewId, isOver);
             all.AddRange(planned?.Added ?? []);
             if (planned?.CookedId is { } id)
             {

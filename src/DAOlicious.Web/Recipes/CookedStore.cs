@@ -29,9 +29,11 @@ public sealed record WaitingPortions(int Portions, DateOnly Day, MealSlot Meal, 
 /// <param name="FullDay">The day that had no free meal for them, when that is why they are frozen.</param>
 /// <param name="AdviceOnly">Only advised to freeze: the household keeps no list of its freezer.</param>
 /// <param name="Waiting">Portions that had their place in the week plan before; null = none.</param>
+/// <param name="Put">What the freezer held before they went in; null when they did not.</param>
 public sealed record CookedLeft(
     int Portions, DateOnly? Eaten, MealSlot? Meal, IReadOnlyList<string> Added, string? FrozenId = null, bool Histamine = false,
-    string? CookedId = null, DateOnly? FullDay = null, bool AdviceOnly = false, IReadOnlyList<WaitingPortions>? Waiting = null)
+    string? CookedId = null, DateOnly? FullDay = null, bool AdviceOnly = false, IReadOnlyList<WaitingPortions>? Waiting = null,
+    FreezerPut? Put = null)
 {
     /// <summary>Whether they go into the freezer.</summary>
     [System.Text.Json.Serialization.JsonIgnore]
@@ -121,6 +123,15 @@ public sealed class CookedStore(HouseholdFolder household)
         lock (_gate)
         {
             return [.. Load(now).Where(d => now - d.Stored < Lifetime).OrderByDescending(d => d.At)];
+        }
+    }
+
+    /// <summary>Every cooking that still counts.</summary>
+    public IReadOnlyList<CookedDish> All(DateTimeOffset now)
+    {
+        lock (_gate)
+        {
+            return Load(now);
         }
     }
 

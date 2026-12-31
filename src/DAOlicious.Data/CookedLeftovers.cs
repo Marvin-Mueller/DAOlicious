@@ -28,24 +28,29 @@ public static class CookedLeftovers
     /// Plans the rest of <paramref name="cooked"/> (its day, meal, recipe and party) for the next
     /// day; null only when that day has no free lunch or dinner. The dish standing in it already takes
     /// just the meal it stands in: portions beyond that meal are eaten at the other one.
+    /// The rest is for the party of <paramref name="cooked"/>, also when the plan named other people.
     /// </summary>
-    public static PlannedLeftovers? Plan(IReadOnlyList<PlannedMeal> plan, PlannedMeal cooked, Func<string> newId)
+    /// <param name="plan">The whole plan.</param>
+    /// <param name="cooked">What was cooked, as a meal of its day.</param>
+    /// <param name="newId">Gives an id for a new entry.</param>
+    /// <param name="isOver">Whether a meal of the next day has passed already: the answer can arrive that late.</param>
+    public static PlannedLeftovers? Plan(IReadOnlyList<PlannedMeal> plan, PlannedMeal cooked, Func<string> newId, Func<MealSlot, bool>? isOver = null)
     {
         ArgumentNullException.ThrowIfNull(plan);
         ArgumentNullException.ThrowIfNull(cooked);
         ArgumentNullException.ThrowIfNull(newId);
         var day = cooked.Day.AddDays(1);
         var next = plan.Where(m => m.Day == day).ToList();
-        var free = Slots.Where(s => next.TrueForAll(m => m.Meal != s)).ToList();
+        var free = Slots.Where(s => isOver?.Invoke(s) != true && next.TrueForAll(m => m.Meal != s)).ToList();
         if (free.Count == 0)
         {
             return null;
         }
 
-        var batch = BatchOf(plan, cooked.Day, cooked.RecipeId);
+        var batch = BatchOf(plan, cooked.Day, cooked.Meal, cooked.RecipeId);
         List<PlannedMeal> added = batch is null ? [cooked with { Id = newId(), Cooked = true }] : [];
         var source = batch ?? added[0];
-        var eaten = new PlannedMeal(newId(), day, free[0], source.RecipeId, source.RecipeTitle, source.AudienceKey, CookedIn: source.Id);
+        var eaten = new PlannedMeal(newId(), day, free[0], source.RecipeId, source.RecipeTitle, cooked.AudienceKey, CookedIn: source.Id);
         return new PlannedLeftovers(eaten, [.. added, eaten], batch is { Cooked: false } ? batch.Id : null);
     }
 
@@ -56,7 +61,7 @@ public static class CookedLeftovers
     public static IReadOnlyList<PlannedMeal> Waiting(IReadOnlyList<PlannedMeal> plan, DateOnly day, MealSlot meal, string recipeId)
     {
         ArgumentNullException.ThrowIfNull(plan);
-        if (BatchOf(plan, day, recipeId) is not { } batch)
+        if (BatchOf(plan, day, meal, recipeId) is not { } batch)
         {
             return [];
         }
@@ -70,14 +75,18 @@ public static class CookedLeftovers
     }
 
     /// <summary>What was bought and cooked for the dish of that day: for a dish planned as a rest itself, the one it eats from.</summary>
-    public static PlannedMeal? BatchOf(IReadOnlyList<PlannedMeal> plan, DateOnly day, string recipeId) =>
-        Of(plan, day, recipeId) is { } meal ? CookOnce.CookedIn(plan).GetValueOrDefault(meal.Id) ?? meal : null;
+    public static PlannedMeal? BatchOf(IReadOnlyList<PlannedMeal> plan, DateOnly day, MealSlot slot, string recipeId) =>
+        Of(plan, day, slot, recipeId) is { } meal ? CookOnce.CookedIn(plan).GetValueOrDefault(meal.Id) ?? meal : null;
 
-    /// <summary>The meal of the day this dish was cooked for, if it was planned; the last one when it is planned twice.</summary>
-    public static PlannedMeal? Of(IEnumerable<PlannedMeal> plan, DateOnly day, string recipeId)
+    /// <summary>
+    /// The meal of the day this dish was cooked for, if it was planned: the one it was finished at, else the next
+    /// one (cooked ahead of time), else the last one (cooked late).
+    /// </summary>
+    public static PlannedMeal? Of(IEnumerable<PlannedMeal> plan, DateOnly day, MealSlot slot, string recipeId)
     {
         ArgumentNullException.ThrowIfNull(plan);
-        return plan.Where(m => m.Day == day && m.RecipeId == recipeId && !m.FromFreezer).MaxBy(m => m.Meal);
+        var meals = plan.Where(m => m.Day == day && m.RecipeId == recipeId && !m.FromFreezer).OrderBy(m => m.Meal).ToList();
+        return meals.Find(m => m.Meal >= slot) ?? meals.LastOrDefault();
     }
 
     /// <summary>

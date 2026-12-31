@@ -88,7 +88,7 @@ public static class CookFinish
             done || RecipeVersionText.Load(services.GetRequiredService<IRecipeQuery>(), recipe.Id, language, version) is not { } stored
                 ? []
                 : PantryCooked.Uses(PantryCooked.Lines(services, stored, audience, extras.Servings, version), household.Pantry),
-            dish?.Left is null && CookLeftovers.HasPlace(services, recipe.Id, now, audience) ? CookLeftovers.Expected(services, recipe.Id, now) : null);
+            dish?.Left is null && CookLeftovers.HasPlace(services, recipe.Id, now, dish is null ? audience : CookLeftovers.Eaters(dish, services.GetRequiredService<AudienceResolver>(), audience)) ? CookLeftovers.Expected(services, recipe.Id, now) : null);
     }
 
     /// <summary>Form value that names a substitute.</summary>
@@ -189,7 +189,7 @@ public static class CookFinish
             _ = household.Record(HistorySource.Cooked, now, () => done = Store(), SignedIn.Account(ctx)?.Name, recipe.Title, recipe.Id, group: () => done.Id);
             // Not part of that entry: putting a cooking back would freeze the rest again without knowing it is there.
             return done.Left is null && CookLeftovers.Read(form) is > 0 and var portions
-                ? household.Cooked.Update(done.Id, now, d => d with { Left = CookLeftovers.Store(services, d, audience, portions, freeze: false) }) ?? done
+                ? household.Cooked.Update(done.Id, now, d => d with { Left = CookLeftovers.Store(services, d, CookLeftovers.Eaters(d, audiences, audience), portions, freeze: false) }) ?? done
                 : done;
         }
 

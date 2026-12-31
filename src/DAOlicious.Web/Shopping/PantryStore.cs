@@ -151,6 +151,10 @@ public sealed class PantryStore(HouseholdFolder household, StapleStore? staples 
     public bool TakeOutOfFreezer(string recipeId, int portions) =>
         Change(all => Freezer.TakeOut(all, recipeId, portions));
 
+    /// <summary>Takes portions back that were just put in (<see cref="Freezer.TakeBack"/>).</summary>
+    public bool TakeBackFromFreezer(string recipeId, int portions, FreezerPut put) =>
+        Change(all => Freezer.TakeBack(all, recipeId, portions, put));
+
     /// <summary>Removes a used-up item. True when it was there.</summary>
     public bool UseUp(string? key) => Change(all => Pantry.UseUp(all, key ?? ""));
 

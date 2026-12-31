@@ -60,9 +60,9 @@
                     @MealLink(lead)
                 }
                 <div class="today-card__actions">
-                    @if (lead.Cookable && lead.Cooked != CookedState.Logged && LeftOf(lead).Count == 0)
+                    @if (lead.Cookable && lead.Cooked != CookedState.Logged && !_onTheTable.Contains(lead.Entry.Id))
                     {
-                        @* Straight into the steps: the start page is where cooking begins. Not for a dish just cooked. *@
+                        @* Straight into the steps: the start page is where cooking begins. Not for a dish that is cooked already. *@
                         <a href="@($"{RecipeHref(lead)}/cook")" class="btn btn--primary" data-testid="today-cook" aria-label="@T["Today.Cook.Label", lead.Title]"><Icon Name="play" />@T["Recipe.Dock.Cook"]</a>
                     }
                     @CookedPart(lead)
@@ -203,6 +203,8 @@
     private List<TodayMeal> _today = [];
     private IReadOnlyList<DAOlicious.Web.EatingOut.OwedAnswer> _owed = [];
     private IReadOnlyList<CookedDish> _cooked = [];
+    /// <summary>Today's meals nobody has to cook any more: finished in the cooking mode, a rest, or from the freezer.</summary>
+    private HashSet<string> _onTheTable = [];
     private List<string> _fresh = [];
     private List<string> _thaw = [];
     private List<string> _openTooLong = [];
@@ -237,7 +239,7 @@
             ? DAOlicious.Web.EatingOut.RestaurantMemory.AskToday(Restaurants.All(), Audiences.Resolve(HttpContext).People, today)
             : [];
         _cooked = [.. CookedDishes.Recent(Time.GetUtcNow())
-            .Where(d => Time.GetUtcNow() - d.At < CookedStore.Lifetime && (d.Left is not null || CookLeftovers.HasPlace(Services, d.RecipeId, d.At, CookLeftovers.Eaters(d, Audiences, HttpContext))))];
+            .Where(d => Time.GetUtcNow() - d.At < CookedStore.Lifetime && (d.Left is not null || CookLeftovers.HasPlace(Services, d.RecipeId, d.At, CookLeftovers.Eaters(d, Audiences, Audiences.Resolve(HttpContext)))))];
         IReadOnlyList<DAOlicious.Data.PantryItem> pantry = _areas.Shows(DAOlicious.Web.Household.FeatureArea.Shopping) ? Pantry.All() : [];
         // Opened too long by the stored rules; the rules are read only when something is open.
         _openTooLong = pantry.Any(i => i.Opened is not null)
@@ -274,6 +276,11 @@
                 ? new TodayMeal(entry, entry.RecipeTitle, null, party.Label, cooked, showParty)
                 : Rated(entry, recipe, party, cooked, showParty);
         })];
+
+        var entries = _today.ConvertAll(m => m.Entry);
+        var cookedIn = CookOnce.CookedIn(plan);
+        _onTheTable = [.. entries.Where(m => m.Cooked || m.FromFreezer || cookedIn.ContainsKey(m.Id)).Select(m => m.Id),
+            .. CookedDishes.All(Time.GetUtcNow()).Select(d => CookLeftovers.RowOf(d, entries, Audiences)?.Id).OfType<string>()];
 
         // Same rule as the week plan's "buy it fresh" hint, only for a party with someone histamine-sensitive;
         // the daily reminder says the same lines (ReminderDigest).

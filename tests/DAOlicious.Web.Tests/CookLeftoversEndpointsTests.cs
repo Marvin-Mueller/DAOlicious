@@ -394,4 +394,82 @@ public sealed partial class ShoppingEndpointsTests
         _ = await FinishAsync();
         Assert.DoesNotContain("etwas übrig", await TextAsync("/"), StringComparison.Ordinal);
     }
+
+    [Fact]
+    public async Task Left_PlannedForOnePersonButCookedForAll_GoesIntoTheFreezer()
+    {
+        var day = Evening();
+        _ = MealPlans.Add(day, MealSlot.Dinner, "gratin", "Kartoffelgratin", _robin.Id, day);
+
+        var next = await FinishAsync((CookLeftovers.Field, "2"));
+
+        Assert.Equal(2, FrozenPortions);
+        _ = Assert.Single(MealPlans.GetAll());
+        Assert.Contains("2 Portionen einfrieren", await TextAsync(next), StringComparison.Ordinal);
+        Assert.Contains("Im Kühlschrank bildet sich Histamin.", await TextAsync("/"), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Left_SaidOnTheLastScreenOfAnotherPhone_FollowsThePeopleItWasCookedFor()
+    {
+        _ = await FinishAsync();
+        _ = await ChooseRobinAsync();
+
+        _ = await FinishAsync(("party", _robin.Id), (CookLeftovers.Field, "2"));
+
+        Assert.Equal(2, FrozenPortions);
+        Assert.Empty(MealPlans.GetAll());
+    }
+
+    [Fact]
+    public async Task Left_CookedForMorePeopleThanPlanned_IsPlannedForAllOfThem()
+    {
+        var alex = _people.Save(null, "Alex", new Domain.IntoleranceSettings(false, true, true));
+        var day = Evening();
+        _ = MealPlans.Add(day, MealSlot.Dinner, "gratin", "Kartoffelgratin", _robin.Id, day);
+
+        _ = await FinishAsync(("party", $"{_robin.Id},{alex.Id}"), (CookLeftovers.Field, "2"));
+
+        var rest = Assert.Single(MealPlans.GetAll(), m => m.CookedIn is not null);
+        Assert.Equal([_robin.Id, alex.Id], rest.AudienceKey.Split(','));
+    }
+
+    [Fact]
+    public async Task Left_MoreThanTheFreezerTakesByHand_LosesNoPortion()
+    {
+        _ = await ChooseRobinAsync();
+        CookAhead(_robin.Id, 2);
+        MealPlans.SaveBatch(MealPlans.GetAll()[0].Id, [Evening().AddDays(2)], MealPrep.MaxFreezerPortions, Evening());
+        const int all = MealPrep.MaxFreezerPortions + 1;
+        Assert.Matches($"name=\"left\" value=\"{all}\" checked", await TextAsync(CookPath));
+
+        _ = await FinishAsync((CookLeftovers.Field, $"{all}"));
+
+        Assert.Equal(MealPrep.MaxFreezerPortions, FrozenPortions);
+    }
+
+    [Fact]
+    public async Task Left_TakenBackFromTheFreezer_LeavesTheOlderPortionsTheirDay()
+    {
+        var september = new DateOnly(2026, 9, 1);
+        _ = Pantry.PutInFreezer("gratin", "Kartoffelgratin", 2, september);
+        var next = await FinishAsync((CookLeftovers.Field, "2"));
+        Assert.Equal(4, FrozenPortions);
+
+        using var undo = await PostAsync("/recipe/gratin", CookFinish.UndoPath, new() { ["id"] = next.Split('=')[^1] });
+
+        Assert.Equal((2, september), (FrozenPortions, Assert.Single(Pantry.All()).Added));
+    }
+
+    [Fact]
+    public async Task Left_EatenLongAgo_UndoingLeavesThePortionsFrozenSince()
+    {
+        var next = await FinishAsync((CookLeftovers.Field, "2"));
+        _ = Pantry.TakeOutOfFreezer("gratin", 2);
+        _ = Pantry.PutInFreezer("gratin", "Kartoffelgratin", 3, Evening().AddDays(9));
+
+        using var undo = await PostAsync("/recipe/gratin", CookFinish.UndoPath, new() { ["id"] = next.Split('=')[^1] });
+
+        Assert.Equal(3, FrozenPortions);
+    }
 }
