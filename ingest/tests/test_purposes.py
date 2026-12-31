@@ -527,6 +527,19 @@ def test_a_part_is_no_purpose(part: str) -> None:
     assert "mit haseln" in name
 
 
+@pytest.mark.parametrize(
+    "line",
+    [
+        "Müsli, zum grössten Teil ohne raffinierten Zucker plus Haselnüsse",
+        "Reis, zum grossen Teil ohne Zucker und Salz plus Haselnüsse",
+        "Nudeln, zum grössten Teil ohne Zucker und Salz plus 20 g Haselnüsse",
+        "Reis, zum größten Teil ohne viel Zucker plus etwas Haselnüsse",
+    ],
+)
+def test_a_part_is_no_purpose_with_several_words_left_out(line: str) -> None:
+    assert "haseln" in parse_ingredient(line).name
+
+
 @pytest.mark.parametrize("part", ["grössten Teil", "grossen Teil", "kleinen Teil", "Grossteil"])
 def test_both_foods_behind_a_part_stay_in_the_name(part: str) -> None:
     name = parse_ingredient(f"Reis, zum {part} Salami und Butter").name

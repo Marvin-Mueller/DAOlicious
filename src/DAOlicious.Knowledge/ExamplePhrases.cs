@@ -64,7 +64,13 @@ internal static partial class ExamplePhrases
         @"(?:\s+(?:und\s+)?(?:(?:mit|aus|in|im)(?!\p{L})|(?!" + AddingWords.OnNoFood + ")" + AddingWords.Pattern
         + @"):?(?=\s*[\p{L}\d])|\s*[&+;](?=\s*[\p{L}\d])|\s+(?=(?:etwas|(?:ein\s+)?wenig)\s)|\s*(?=\d))";
 
-    [GeneratedRegex(@"[\s,]*" + Pick + @"\s*:?\s*(?:auch\s+|ganz\s+)?ohne\s(?:(?!" + AddsFood + @")[^,;()+&\d])*(?:(?<adds>" + AddsFood + @")|(?<=z\.?\s?b\.[^,;()]*)(?<free>\s*,\s*)(?=(?:\p{L}*frei|vegan|vegetarisch|pflanzlich)(?:e[mnrs]?)?\s*(?:$|[,;:()])))?", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    /// <summary>
+    /// What a free-from word of the example ends at. A food joined behind it leaves it with the example: in "Nudeln,
+    /// z. B. ohne Salz, glutenfrei und Butter" the pasta may hold gluten.
+    /// </summary>
+    private const string AloneBehind = @"(?:\s*(?:$|[,;:()])|\s+(?:und|oder|sowie|mit|" + AddingWords.Pattern + @")(?!\p{L}))";
+
+    [GeneratedRegex(@"[\s,]*" + Pick + @"\s*:?\s*(?:auch\s+|ganz\s+)?ohne\s(?:(?!" + AddsFood + @")[^,;()+&\d])*(?:(?<adds>" + AddsFood + @")|(?<=z\.?\s?b\.[^,;()]*)(?<free>\s*,\s*)(?=(?:\p{L}*frei|vegan|vegetarisch|pflanzlich)(?:e[mnrs]?)?" + AloneBehind + "))?", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex PickWithout();
 
     [GeneratedRegex(@"(?<=(?<!\p{L})ohne\s[^,;()]{1,60})\s+(?=" + Pick + ")", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]

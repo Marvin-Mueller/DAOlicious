@@ -65,6 +65,7 @@ WORDINGS = (
     "Brot ohne Hefe, zur Not ohne Salz in {a}",
     "{b}, zum Teil geschmolzen, glutenfrei",
     "vegane {b}, z. B. ohne Salz, laktosefreie {a}",
+    "{b}, z. B. ohne Salz, glutenfrei und {a}",
     "Reis, zum grössten Teil {a} und {b}",
     "glutenfreie {b} zur Hälfte {a} und 20 g Zucker",
     "Brot ohne Hefe, zum Teil ohne Salz; {a}, Pfeffer",
