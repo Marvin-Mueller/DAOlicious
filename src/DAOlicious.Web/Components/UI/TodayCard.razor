@@ -14,89 +14,79 @@
 @inject DAOlicious.Web.Household.FeatureAreaStore Areas
 @inject RecipeExtrasStore Extras
 
-@* "Today at a glance" on the recipe list (TodayGlance): today's planned dishes with their
-   party's traffic light, frozen fish, meat or dishes for tomorrow that want thawing in the fridge
-   tonight (Thawing), and fish or meat for the next days that wants buying fresh. Reads the
-   stored plan, the pantry and the flags only; hidden when there is nothing to say.
+@* "Today at a glance" on the start page (TodayGlance): today's planned dishes with their party's
+   traffic light, the next one large with "Cook", frozen fish, meat or dishes for tomorrow that
+   want thawing in the fridge tonight (Thawing), and fish or meat for the next days that wants
+   buying fresh. Reads the stored plan, the pantry and the flags only.
    Opened pantry items past their stored guide value are named with a link to "At home" (PantryStorage.OpenTooLong).
-   With no dinner planned and a party of two or more, it offers the vote on tonight's dish (TodayVote, docs/features/dish-vote.md).
-   With no dinner planned and a stocked pantry it offers "Mit Vorrat kochen" (the list's pantry filter), beside the vote when that shows,
-   so the card also appears on an otherwise empty evening.
+   With no dinner planned it offers to choose one, from everything or from what is at home, and for a
+   party of two or more the vote on tonight's dish (TodayVote, docs/features/dish-vote.md).
    "Cooked" logs a dish in the diary of its party (DiaryCooked, feature map, diary row).
    The morning after eating out it asks "Tolerated it?" for the party's open orders (TodayRestaurantAsk).
    Each part belongs to its area and is left out when the household switched it off (ADR 0078). *@
-@if (_today.Count > 0 || _owed.Count > 0 || _thaw.Count > 0 || _fresh.Count > 0 || _openTooLong.Count > 0 || _offerVote || _cookFromPantry || _vote is { IsOpen: true })
+@if (_planOn || _owed.Count > 0 || _openTooLong.Count > 0)
 {
-    <section id="today-card" class="today-card" aria-labelledby="today-card-heading" data-testid="today-card" data-tour="today-card">
-        <div class="today-card__head">
-            <h2 id="today-card-heading" class="today-card__title"><Icon Name="calendar" />@T["Today.Title"]</h2>
-            @if (_areas.Shows(DAOlicious.Web.Household.FeatureArea.WeekPlan))
-            {
-                <a href="/week" class="today-card__more">@T["Plan.Open"]</a>
-            }
-        </div>
-        @if (Hero is { } hero)
+    <section id="today-card" class="today-card" aria-label="@T["Today.Card"]" data-testid="today-card" data-tour="today-card">
+        @if (Lead is { } lead)
         {
-            @* Photo first, the facts on a glass caption at its foot (never text on bare photo). *@
-            <a href="@($"/recipe/{Uri.EscapeDataString(hero.Entry.RecipeId)}")" class="today-hero" data-offline-keep="" data-testid="today-hero">
-                <img class="today-hero__img" src="@hero.ImagePath" alt="" decoding="async" />
-                <span class="today-hero__cap">
-                    <span class="today-hero__meta">
-                        <span>@PlanDates.Meal(hero.Entry.Meal, T)@(hero.Minutes is { } m ? $" · {T.Minutes(m)}" : "")</span>
-                        @if (hero.Verdict is { } v)
-                        {
-                            <VerdictBadge Verdict="v" Uncertain="hero.Uncertain" Chip="true" />
-                        }
-                    </span>
-                    <span class="today-hero__title">@hero.Title</span>
-                    @if (hero.ShowParty)
+            <div class="today-card__lead">
+                @if (lead.HasPhoto)
+                {
+                    @* Photo first, the facts on a glass caption at its foot (never text on bare photo). *@
+                    <a href="@RecipeHref(lead)" class="today-hero" data-offline-keep="" data-testid="today-hero">
+                        <img class="today-hero__img" src="@lead.ImagePath" alt="" decoding="async" />
+                        <span class="today-hero__cap">
+                            <span class="today-hero__meta">
+                                <span>@PlanDates.Meal(lead.Entry.Meal, T)@(lead.Minutes is { } m ? $" · {T.Minutes(m)}" : "")</span>
+                                @if (lead.Verdict is { } v)
+                                {
+                                    <VerdictBadge Verdict="v" Uncertain="lead.Uncertain" Chip="true" />
+                                }
+                            </span>
+                            <span class="today-hero__title">@lead.Title</span>
+                            @if (lead.ShowParty)
+                            {
+                                <span class="plan-meal__party"><Icon Name="users" />@T.Text(lead.Party)</span>
+                            }
+                        </span>
+                    </a>
+                }
+                else
+                {
+                    @MealLink(lead)
+                }
+                <div class="today-card__actions">
+                    @if (lead.Cookable && lead.Cooked != CookedState.Logged)
                     {
-                        <span class="plan-meal__party"><Icon Name="users" />@T.Text(hero.Party)</span>
+                        @* Straight into the steps: the start page is where cooking begins. *@
+                        <a href="@($"{RecipeHref(lead)}/cook")" class="btn btn--primary" data-testid="today-cook" aria-label="@T["Today.Cook.Label", lead.Title]"><Icon Name="play" />@T["Recipe.Dock.Cook"]</a>
                     }
-                </span>
-            </a>
+                    @CookedPart(lead)
+                </div>
+            </div>
         }
-        @if (_today.Count > 0)
+        @if (_today.Count > 1)
         {
             <ul class="list today-card__list">
-                @* The photo's own row ("Gekocht") comes first, right under the photo it belongs to. *@
-                @foreach (var meal in _today.OrderBy(m => m != Hero))
+                @foreach (var meal in _today.Where(m => m != Lead))
                 {
-                    <li class="today-card__row @(meal == Hero ? "today-card__row--hero" : null)">
-                        <a href="@($"/recipe/{Uri.EscapeDataString(meal.Entry.RecipeId)}")" class="today-card__meal" data-offline-keep="">
-                            <span class="plan-meal__slot">@PlanDates.Meal(meal.Entry.Meal, T)</span>
-                            <span class="plan-meal__title row__title">@meal.Title</span>
-                            <PlanMealMeta Verdict="meal.Verdict" Uncertain="meal.Uncertain" LoadError="_loadError" Party="meal.Party" ShowParty="meal.ShowParty" />
-                        </a>
-                        @if (meal.Cooked == CookedState.Open)
-                        {
-                            <form class="today-card__cooked" method="post" action="@DAOlicious.Web.Diary.DiaryCooked.Path" data-enhance>
-                                <AntiforgeryToken />
-                                <input type="hidden" name="mealId" value="@meal.Entry.Id" />
-                                <button data-day-bound type="submit" class="btn btn--secondary" data-testid="today-cooked" aria-label="@T["Today.Cooked.Label", meal.Title]">
-                                    <Icon Name="check" />@T["Today.Cooked"]
-                                </button>
-                            </form>
-                        }
-                        else if (meal.Cooked == CookedState.Logged)
-                        {
-                            <a class="today-card__logged" href="@DAOlicious.Web.Diary.DiaryEndpoints.PagePath" data-testid="today-logged">
-                                <Icon Name="check" />@T["Today.Cooked.Done"]
-                            </a>
-                        }
+                    <li class="today-card__row">
+                        @MealLink(meal)
+                        @CookedPart(meal)
                     </li>
                 }
             </ul>
         }
-        else if (!_offerVote && _vote is not { IsOpen: true } && _owed.Count == 0)
+        @if (_today.Count == 0 && _planOn && !_offerVote && _vote is not { IsOpen: true })
         {
-            <p class="today-card__none">@T["Today.Nothing"]</p>
+            @* The button to pick a dish shows it by itself; without that button the words are needed. *@
+            <p class="@(_pick ? "visually-hidden" : "today-card__none")">@T["Today.Nothing"]</p>
         }
-        @if (_cookFromPantry && !_offerVote)
+        @if (_pick && !_offerVote)
         {
-            <div class="today-card__actions">@CookFromPantry</div>
+            <div class="today-card__actions">@Choose</div>
         }
-        <TodayVote Vote="_vote" Offer="_offerVote" Beside="@(_cookFromPantry ? CookFromPantry : null)" />
+        <TodayVote Vote="_vote" Offer="_offerVote" Beside="@(_pick ? Choose : null)" />
         <TodayRestaurantAsk Owed="_owed" />
         @foreach (var thaw in _thaw)
         {
@@ -127,12 +117,49 @@
 }
 
 @code {
-    /// <summary>Nothing planned tonight and something at home: the list filtered to what the pantry covers (prototype).</summary>
+    /// <summary>The week plan is on: then the card always says what today brings, also when that is nothing yet.</summary>
+    private bool _planOn;
+
+    /// <summary>No dinner planned: offer the recipe list to choose one for tonight.</summary>
+    private bool _pick;
+
+    /// <summary>Something is at home: offer the list filtered to what the pantry covers.</summary>
     private bool _cookFromPantry;
 
-    private RenderFragment CookFromPantry => __builder =>
+    private RenderFragment Choose => __builder =>
     {
-        <a href="@($"/?{RecipeListView.PantryParam}=1")" class="btn btn--secondary" data-testid="today-pantry"><Icon Name="home" />@T["Today.CookFromPantry"]</a>
+        <a href="@($"/week/choose?day={MealPlanEndpoints.Iso(Audiences.Today())}&meal={VoteEndpoints.Meal}")" class="btn btn--secondary" data-testid="today-pick"><Icon Name="search" />@T["Today.Pick"]</a>
+        if (_cookFromPantry)
+        {
+            <a href="@($"/recipes?{RecipeListView.PantryParam}=1")" class="btn btn--secondary" data-testid="today-pantry"><Icon Name="home" />@T["Today.CookFromPantry"]</a>
+        }
+    };
+
+    private static string RecipeHref(TodayMeal meal) => $"/recipe/{Uri.EscapeDataString(meal.Entry.RecipeId)}";
+
+    private RenderFragment MealLink(TodayMeal meal) => __builder =>
+    {
+        <a href="@RecipeHref(meal)" class="today-card__meal" data-offline-keep="">
+            <span class="plan-meal__slot">@PlanDates.Meal(meal.Entry.Meal, T)</span>
+            <span class="plan-meal__title row__title">@meal.Title</span>
+            <PlanMealMeta Verdict="meal.Verdict" Uncertain="meal.Uncertain" LoadError="_loadError" Party="meal.Party" ShowParty="meal.ShowParty" />
+        </a>
+    };
+
+    private RenderFragment CookedPart(TodayMeal meal) => __builder =>
+    {
+        if (meal.Cooked == CookedState.Open)
+        {
+            <form class="today-card__cooked" method="post" action="@DAOlicious.Web.Diary.DiaryCooked.Path" data-enhance>
+                <AntiforgeryToken />
+                <input type="hidden" name="mealId" value="@meal.Entry.Id" />
+                <button data-day-bound type="submit" class="btn btn--secondary" data-testid="today-cooked" aria-label="@T["Today.Cooked.Label", meal.Title]">@T["Today.Cooked"]</button>
+            </form>
+        }
+        else if (meal.Cooked == CookedState.Logged)
+        {
+            <a class="today-card__logged" href="@DAOlicious.Web.Diary.DiaryEndpoints.PagePath" data-testid="today-logged" data-logged-meal="@meal.Entry.Id"><Icon Name="check" />@T["Today.Cooked.Done"]</a>
+        }
     };
 
     private TodayMeal Rated(PlannedMeal entry, RecipeDetail recipe, ActiveAudience party, CookedState cooked, bool showParty)
@@ -140,18 +167,24 @@
         var rated = recipe.EvaluatedFor(party.Settings);
         // The photo the household sees everywhere else: an own cover photo wins (RecipeImage).
         var image = RecipeImage.For(recipe.ImagePath, Extras.Get(recipe.Id));
-        return new TodayMeal(entry, recipe.Title, rated.Verdict, party.Label, cooked, showParty, rated.Uncertain, image, recipe.TotalTimeMinutes);
+        return new TodayMeal(entry, recipe.Title, rated.Verdict, party.Label, cooked, showParty, rated.Uncertain, image, recipe.TotalTimeMinutes, recipe.Instructions.Count > 0);
     }
 
     private sealed record TodayMeal(PlannedMeal Entry, string Title, Verdict? Verdict, TextRef Party, CookedState Cooked, bool ShowParty, bool Uncertain = false,
-        string? ImagePath = null, int? Minutes = null);
+        string? ImagePath = null, int? Minutes = null, bool Cookable = false)
+    {
+        public bool HasPhoto => !string.IsNullOrEmpty(ImagePath);
+    }
 
-    /// <summary>The first dish of today with a photo leads the card as a photo (prototype "hero" card, docs/features/redesign.md).</summary>
-    private TodayMeal? Hero => _today.FirstOrDefault(m => !string.IsNullOrEmpty(m.ImagePath));
+    /// <summary>The next dish still to cook leads the card, large; else one whose time has passed, else the first one.</summary>
+    private TodayMeal? Lead => _today.FirstOrDefault(m => m.Cooked != CookedState.Logged && !TodayGlance.IsOver(m.Entry.Meal, _now))
+        ?? _today.LastOrDefault(m => m.Cooked != CookedState.Logged)
+        ?? _today.FirstOrDefault();
 
     // Nobody whose diary this request may see eats it (no button), someone still owes the entry, or all logged.
     private enum CookedState { None, Open, Logged }
 
+    private TimeOnly _now;
     private List<TodayMeal> _today = [];
     private IReadOnlyList<DAOlicious.Web.EatingOut.OwedAnswer> _owed = [];
     private List<string> _fresh = [];
@@ -178,6 +211,7 @@
     {
         _areas = Areas.Get();
         var today = Audiences.Today();
+        _now = TimeOnly.FromDateTime(Audiences.LocalNow());
         var language = T.Language.Content;
         var recipes = new FailSafeRecipeQuery(RecipeQuery, Logs.CreateLogger<TodayCard>());
         _owed = _areas.Shows(DAOlicious.Web.Household.FeatureArea.EatingOut)
@@ -194,6 +228,7 @@
             return;
         }
 
+        _planOn = true;
         var plan = Plan.GetAll();
         _vote = Votes.Find(today, VoteEndpoints.Meal, today);
         // The result says "steht im Wochenplan": show it only while the winner is still tonight's dinner for the vote's party.
@@ -203,7 +238,8 @@
             _vote = null;
         }
         _offerVote = _vote is not { IsOpen: true } && VoteEndpoints.CanStart(VoteGuests.PartyOf(Audiences.Resolve(HttpContext), today, VoteEndpoints.Meal), plan, today);
-        _cookFromPantry = pantry.Count > 0 && !TodayGlance.Today(plan, today).Any(m => m.Meal == VoteEndpoints.Meal);
+        _pick = _vote is not { IsOpen: true } && !TodayGlance.Today(plan, today).Any(m => m.Meal == VoteEndpoints.Meal);
+        _cookFromPantry = _pick && pantry.Count > 0;
 
         // The pill above the card already names the chosen party: a dish names its own only when it differs.
         var chosen = T.Text(Audiences.Resolve(HttpContext).Label);

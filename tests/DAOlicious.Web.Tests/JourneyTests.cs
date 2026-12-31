@@ -112,7 +112,7 @@ public sealed partial class JourneyTests : IDisposable
     public async Task ARecipe_OpensUntaken_JoinsWithTheFirstAnswer_AndFillsTheMap()
     {
         using var client = _factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
-        Assert.DoesNotContain("journey-it", await Get(client, "/"), StringComparison.Ordinal);
+        Assert.DoesNotContain("journey-it", await Get(client, "/recipes"), StringComparison.Ordinal);
         Assert.Contains("nicht probegekocht", await Get(client, "/recipe/journey-it"), StringComparison.Ordinal);
         Assert.False(Taken());
         Assert.DoesNotContain("journey-map__stop--cooked", await Get(client, "/journey"), StringComparison.Ordinal);
@@ -125,7 +125,7 @@ public sealed partial class JourneyTests : IDisposable
         Assert.Equal(HttpStatusCode.Redirect, resp.StatusCode);
         Assert.True(Taken());
         Assert.Contains("journey-map__stop--cooked", await Get(client, "/journey"), StringComparison.Ordinal);
-        Assert.Contains("journey-it", await Get(client, "/"), StringComparison.Ordinal);
+        Assert.Contains("journey-it", await Get(client, "/recipes"), StringComparison.Ordinal);
     }
 
     [Fact]
@@ -174,6 +174,29 @@ public sealed partial class JourneyTests : IDisposable
     }
 
     [Fact]
+    public async Task TheWeeksDish_IsNoIdeaOnceItIsPlanned()
+    {
+        // The day the idea starts with the journey (TodayIdea takes its sources in turn).
+        await using var noon = At(new DateTimeOffset(2026, 12, 23, 11, 0, 0, TimeSpan.Zero));
+        using var client = noon.CreateClient();
+        var before = Idea(await Get(client, "/"));
+        Assert.Contains("href=\"/recipe/journey-it\"", before, StringComparison.Ordinal);
+        // The journey is named, but no second target sits right above the dish.
+        Assert.Contains("<p class=\"hint\">Weltreise · Italien</p>", before, StringComparison.Ordinal);
+
+        _ = new MealPlanStore(new HouseholdFolder(_dir)).Add(Monday.AddDays(2), MealSlot.Dinner, "journey-it", "Gnocchi", "alle", Monday);
+
+        var idea = Idea(await Get(client, "/"));
+        Assert.DoesNotContain("journey-it", idea, StringComparison.Ordinal);
+        Assert.Contains("href=\"/recipe/gratin\"", idea, StringComparison.Ordinal);
+
+        static string Idea(string page)
+        {
+            return page[page.IndexOf("today-idea-title", StringComparison.Ordinal)..];
+        }
+    }
+
+    [Fact]
     public async Task PlanningASavedMenu_TakesItsDishes()
     {
         var today = DateOnly.FromDateTime(DateTime.UtcNow);
@@ -200,19 +223,21 @@ public sealed partial class JourneyTests : IDisposable
         _ = cmd.ExecuteNonQuery();
     }
 
-    private WebApplicationFactory<Program> AtNight() => _factory.WithWebHostBuilder(b => b
+    /// <summary>Monday 00:30 in Zurich, still Sunday in UTC.</summary>
+    private WebApplicationFactory<Program> AtNight() => At(new(2026, 12, 20, 23, 30, 0, TimeSpan.Zero));
+
+    private WebApplicationFactory<Program> At(DateTimeOffset now) => _factory.WithWebHostBuilder(b => b
         .UseSetting("Daolicious:TimeZone", "Europe/Zurich")
-        .ConfigureServices(s => s.AddSingleton<TimeProvider>(new Night())));
+        .ConfigureServices(s => s.AddSingleton<TimeProvider>(new Clock(now))));
 
     private bool Taken() =>
         _factory.Services.GetRequiredService<SharedRecipes>().For(HouseholdRegistry.HomeId).Query.GetById("journey-it") is not null;
 
     private static Task<string> Get(HttpClient client, string path) => client.GetStringAsync(new Uri(path, UriKind.Relative));
 
-    /// <summary>Monday 00:30 in Zurich, still Sunday in UTC.</summary>
-    private sealed class Night : TimeProvider
+    private sealed class Clock(DateTimeOffset now) : TimeProvider
     {
-        public override DateTimeOffset GetUtcNow() => new(2026, 12, 20, 23, 30, 0, TimeSpan.Zero);
+        public override DateTimeOffset GetUtcNow() => now;
     }
 
     private sealed class Factory(string dir) : WebApplicationFactory<Program>

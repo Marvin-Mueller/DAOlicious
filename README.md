@@ -51,7 +51,8 @@ and that is often lacking in histamine intolerance, where the project started.
   sorbitol, low FODMAP (all six groups, one by one if you like), salicylates, nickel, the 14 EU allergens plus single tree nuts, pine nuts, buckwheat, and wheat and rye apart from gluten, pork, red meat (alpha-gal), pollen allergy cross-reactions (birch, grass, mugwort, ragweed), latex cross-reactions (banana, avocado, kiwi, chestnut) and alcohol,
   nightshades and legumes (all, or pea, lentil, chickpea and bean one by one), diets (pescatarian, vegetarian, vegan), dislikes, "small
   amounts are fine" and "I do tolerate it" exceptions from your own experience (also up to an amount per
-  serving, suggested from the diary).
+  serving, suggested from the diary). Set it up with one sentence ("coeliac, no nuts, vegetarian")
+  or a photo of an allergy card, and confirm each setting it proposes.
 - **The adapted recipe.** Switch between *Original* and *Adapted*: the substitutes go
   into the ingredient lines with scaled amounts and are named in the steps.
 - **Homemade counts.** Say that your own stock, pesto or dough stands in for the bought one,
@@ -61,6 +62,8 @@ and that is often lacking in histamine intolerance, where the project started.
 - **Our version.** Edit a recipe from the web the way you really cook it and keep it as
   *Our version*: rated like any recipe, followed by the list, cooking mode, plan and shopping list,
   with the original one tap away.
+- **Today.** The app opens with today's dish and starts cooking in one tap; the diary, the allergy
+  card and one idea for the day are right below.
 - **Cooking for.** Pick who is eating today, add a guest in one tap, and every list,
   amount and substitute follows the strictest verdict at the table. Children get an age
   group and count as part of a portion, so amounts fit a family. Guests can also fill
@@ -77,6 +80,8 @@ and that is often lacking in histamine intolerance, where the project started.
 - **One scan for anything.** A round button beside the tabs opens the camera; paste and the photo
   library sit below it. Barcode, ingredient list on a package, recipe, menu, dish, ingredient, shopping list or
   receipt: the app works out what it is, asks when it is not sure, and never gives a verdict from a picture alone.
+  The camera stays open for the next product or page, and a slow walk along fridge and cupboards fills the
+  "At home" list.
 - **Import from anywhere.** Any recipe page with schema.org markup, a photo or PDF of a
   printed or handwritten recipe, pasted text, TikTok captions, screenshots of Instagram captions, the share
   sheet on the phone (on the iPhone also for screenshots, through a Shortcut), and a browser extension for Chefkoch and Swiss portals.
@@ -187,10 +192,10 @@ lactose and tree nuts and doesn't like courgette.
 <tr>
 <td width="33%" valign="top">
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/screens/recipes-dark.png">
-  <img src="docs/assets/screens/recipes-light.png" alt="Recipe list with the Cooking for chips, today's dish and traffic lights">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/screens/today-dark.png">
+  <img src="docs/assets/screens/today-light.png" alt="Start page Today: tonight's dish with a Cook button, how you are, diary and eating out">
 </picture>
-<br><b>Cooking for</b>: everyone at the table, today's dish and what suits them.
+<br><b>Today</b>: tonight's dish, one tap from cooking, how you are, and an idea that suits everyone.
 </td>
 <td width="33%" valign="top">
 <picture>

@@ -91,7 +91,7 @@ public static class NewFindEndpoints
             var id = form["id"].ToString();
             return Results.LocalRedirect((finds.Find(id)?.SourceUrl ?? web.AddressOf(id)) is { } address
                 ? ImportActivity.StatusHref(jobs.RunInBackground(jobs.EnqueueRecipe(address)))
-                : "/");
+                : RecipeListView.Page);
         });
         return app;
     }

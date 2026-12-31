@@ -26,7 +26,7 @@ public static class RecipeMediaEndpoints
             var id = recipeId ?? "";
             if (recipes.GetById(id) is not { } recipe)
             {
-                return Results.LocalRedirect("/");
+                return Results.LocalRedirect(RecipeListView.Page);
             }
 
             IReadOnlyList<IFormFile> chosen = files is null ? [] : [.. files];
@@ -124,7 +124,7 @@ public static class RecipeMediaEndpoints
             var id = form["recipeId"].ToString();
             if (recipes.GetById(id) is null)
             {
-                return Results.LocalRedirect("/");
+                return Results.LocalRedirect(RecipeListView.Page);
             }
 
             string? problem = "link";
