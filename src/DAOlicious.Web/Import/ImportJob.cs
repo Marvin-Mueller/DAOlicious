@@ -67,6 +67,9 @@ public enum ImportJobKind
 
     /// <summary>Rate an ingredient list a host typed, without storing a recipe (docs/features/host-guide.md).</summary>
     HostList = 17,
+
+    /// <summary>Lay out the household's cookbook for a book printer (ADR 0100): <c>daolicious_ingest.book_pdf</c>.</summary>
+    CookbookPdf = 18,
 }
 
 /// <summary>Lifecycle state of an import job.</summary>
@@ -109,14 +112,14 @@ public sealed record ImportJob(
     string? PushTo = null,
     string? PushOrigin = null,
     bool Seen = false,
-    bool Announced = false,
     string? Ingredient = null,
     string? HomemadeRecipe = null,
-    DateOnly? Day = null)
+    DateOnly? Day = null,
+    ImportSketch? Sketch = null)
 {
     /// <summary>
-    /// Kinds started from the import page that run in the background while the person goes on
-    /// (<see cref="IImportJobScheduler.RunInBackground"/>): the recipe list shows them.
+    /// Started to run on while the person does something else
+    /// (<see cref="IImportJobScheduler.RunInBackground"/>): a push says when it has ended.
     /// </summary>
     public bool IsBackgroundImport => InBackground && Kind is ImportJobKind.Recipe or ImportJobKind.ExtractDraft or ImportJobKind.SaveDraft;
 
@@ -129,6 +132,9 @@ public sealed record ImportJob(
     /// <summary>Whether the job imports for this household (ADR 0036; no household = household one).</summary>
     public bool IsFor(string householdId) =>
         string.Equals(HouseholdId ?? Household.HouseholdRegistry.HomeId, householdId, StringComparison.Ordinal);
+
+    /// <summary>A recipe is being added: its status page shows it taking shape.</summary>
+    public bool AddsRecipe => Kind is ImportJobKind.Recipe or ImportJobKind.ExtractDraft or ImportJobKind.SaveDraft;
 
     /// <summary>True once the job has succeeded or failed.</summary>
     public bool IsFinished => State is ImportJobState.Succeeded or ImportJobState.Failed;
@@ -149,6 +155,7 @@ public sealed record ImportJob(
         ImportJobKind.Homemade => new TextRef("Homemade.Job"),
         ImportJobKind.DesignMenu => new TextRef("Booklet.Design.Own.Working"),
         ImportJobKind.Recognise => new TextRef("Recognise.Working"),
+        ImportJobKind.CookbookPdf => new TextRef("Cookbook.Order.Working"),
         ImportJobKind.Recipe or ImportJobKind.Product or ImportJobKind.Discover or ImportJobKind.HostList => null,
         _ => null,
     };

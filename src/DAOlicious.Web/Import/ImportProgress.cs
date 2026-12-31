@@ -7,4 +7,5 @@ namespace DAOlicious.Web.Import;
 /// <param name="Current">1-based index of the recipe that is being processed.</param>
 /// <param name="Total">Number of recipes the run will process.</param>
 /// <param name="Url">The recipe URL that is being processed, if known.</param>
-public sealed record ImportProgress(int Current, int Total, string? Url);
+/// <param name="Sketch">The recipe as far as it was read (<see cref="ImportSketch.ParseLine"/>).</param>
+public sealed record ImportProgress(int Current, int Total, string? Url, ImportSketch? Sketch = null);

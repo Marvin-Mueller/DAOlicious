@@ -32,7 +32,9 @@ enforces this.
   only: with a batch of ten or more, .NET recompiled the busy methods and the scorer grew to 85 MB. The
   re-rating after a start, with Python next to it, left 22 MB on 2026-12-25. Now the image's
   scorer never recompiles (`TieredCompilation=false`): 29 MB for a batch of 25, in the same time. The ingest loads
-  `recipe_scrapers` (30 MB) only when it reads a page. `MemoryGuard` stops an import
+  `recipe_scrapers` (30 MB) only when it reads a page. The `anthropic` package (60 MB) loads
+  only for a request to Claude, no longer for every job that has a key: on 2026-12-31 Python held 102 MB in a
+  re-rating. `MemoryGuard` stops an import
   job or the market search when available memory stays under 32 MB, or at once under 20 MB:
   the job fails, the app stays up. The demo household's setup after a start is guarded the
   same way (it tries again up to twice) and takes turns with the import queue: on 2026-12-24 available memory fell to 53 MB

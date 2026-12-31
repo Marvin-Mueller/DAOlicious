@@ -401,6 +401,7 @@ public sealed partial class ShoppingEndpointsTests : IDisposable
     {
         protected override void ConfigureWebHost(IWebHostBuilder builder)
         {
+            _ = builder.UseSetting("Daolicious:ProfilesPath", people.FilePath);
             _ = builder.ConfigureAppConfiguration((_, config) =>
                 config.AddInMemoryCollection(new Dictionary<string, string?> { ["Daolicious:DbPath"] = ":memory:" }));
 

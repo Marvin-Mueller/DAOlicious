@@ -2,17 +2,15 @@
 
 .import-source { margin: 0; }
 
-/* The ways to add a recipe (AddRecipeWays.razor): equal tiles two by two; the field of the chosen
-   one (link or text) opens below them. */
-.add-ways { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5); }
+/* Choices as equal tiles (ScanPage.razor: what a photo shows). */
 .add-ways__tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); }
-/* Spans the tiles' row, whether two or four stand side by side. */
-.add-ways__hint { grid-column: 1 / -1; text-align: center; }
-/* Beside an open field it would read as that field's hint; the photo tile is still described by it. */
-.add-ways__tiles:has([name="__way"]:checked) .add-ways__hint { display: none; }
-.add-ways__form { display: grid; grid-template-columns: minmax(0, 1fr); margin: 0; }
+.add-way, .paste-preview__card {
+    border: 1px solid var(--card-line);
+    border-radius: var(--radius-card);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-card);
+}
 .add-way {
-    position: relative;
     display: grid;
     justify-items: center;
     align-content: center;
@@ -20,10 +18,6 @@
     width: 100%;
     min-height: 6rem;
     padding: var(--space-3);
-    border: 1px solid var(--card-line);
-    border-radius: var(--radius-card);
-    background: var(--color-surface);
-    box-shadow: var(--shadow-card);
     color: var(--color-text);
     font: var(--type-subhead);
     font-weight: var(--weight-strong);
@@ -36,23 +30,14 @@
 .add-way:hover { background: var(--color-surface-2); }
 .add-way:active { transform: scale(0.98); }
 .add-way .icon { width: 1.75rem; height: 1.75rem; color: var(--color-accent); }
-.add-way:has(input:checked), .add-way--next { background: var(--color-accent-soft); box-shadow: inset var(--ring) var(--color-accent); }
-.add-way:focus-visible, .add-way:has(:focus-visible) { outline: 2px solid var(--color-focus); outline-offset: 2px; }
-/* Covers the tile, so the whole tile is the radio or the file button. */
-.add-way__input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
-.add-ways__panel { display: none; grid-template-columns: minmax(0, 1fr); }
-.add-ways__panel .notice { margin: 0; }
-.add-ways__panel .field { grid-template-columns: minmax(0, 1fr); }
-.add-ways:has([value="link"]:checked) .add-ways__panel--link,
-.add-ways:has([value="text"]:checked) .add-ways__panel--text { display: grid; }
-@media (min-width: 48rem) {
-    .add-ways__tiles:has(> :nth-child(4)) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-}
+.add-way:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
 
-/* A link field with "Einfügen" beside it; with very large text the button moves below. */
-.paste-field { display: flex; flex-wrap: wrap; gap: var(--space-2); }
-.paste-field .input { flex: 1 1 10rem; width: auto; }
-.paste-field .btn { flex: none; min-height: 3rem; }
+/* The field for a link or text on the add page: there from the start without JavaScript,
+   otherwise once it is needed. */
+@media (scripting: enabled) {
+    .import-words:not(.is-open) { display: none; }
+}
+.import-words > .hint, .import-words > .notice { margin: 0; }
 
 .add-recipe__more { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5); }
 .add-recipe__recent { margin-bottom: var(--space-2); font: var(--type-subhead); font-weight: var(--weight-strong); color: var(--color-text-2); }
@@ -88,25 +73,8 @@
 .open-draft__discard[open] { flex-basis: 100%; }
 .open-draft__discard > form { margin-top: 0; }
 
-/* Recipe list header: what the imports are doing (ImportActivityLink) sits quietly before "+" on
-   wide screens and below the title on phones, so "+" never moves.
-   A running one breathes like every loading shape (calm-loading.css), never a spinner. */
-.page-header__actions { display: flex; align-items: center; gap: var(--space-2); }
-.import-activity { border-color: transparent; background: var(--color-accent-soft); color: var(--color-accent); text-decoration: none; }
-@media (min-width: 48rem) {
-    .page-header__row > .import-activity { margin-inline-start: auto; }
-    .page-header__row:has(> .import-activity) > .page-header__actions { order: 1; }
-}
-.import-activity:hover { background: var(--color-accent-soft); border-color: var(--color-accent); }
-.import-activity--busy .icon { animation: calm-pulse var(--dur-pulse) var(--ease) infinite alternate; }
-.import-activity--failed { background: var(--color-warn-bg); color: var(--color-warn); }
-.import-activity--failed:hover { background: var(--color-warn-bg); border-color: var(--color-warn); }
-
 /* Draft check page: "Maße aus" under the translation notice; changing it converts again. */
 .draft-units { min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); margin-top: var(--space-3); }
 .draft-units__label { font-weight: var(--weight-medium); }
 .draft-units__select { flex: 1 1 100%; min-width: 0; width: auto; }
 .notice__body:has(.draft-units) { flex: 1; min-width: 0; }
-@media (prefers-reduced-motion: reduce) {
-    .import-activity--busy .icon { animation: none; }
-}
