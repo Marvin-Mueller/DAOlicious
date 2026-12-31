@@ -1,16 +1,26 @@
-"""host_list.py -- Rate the ingredient list a host pasted, without storing a recipe.
+"""host_list.py -- Rate what a host plans to cook, without storing a recipe.
 
 Whoever cooks for the household checks an own plan on the host page
-(docs/features/host-guide.md). The list runs through the same parse -> role -> score path as a
-draft, but nothing reaches the database and no paid service is asked: the page is open without
-sign-in. Who can eat it is compared at runtime from the flags, like for every recipe (ADR 0001).
+(docs/features/host-guide.md). It runs through the same parse -> role -> score path as a
+draft, but nothing reaches the database: the page is open without sign-in. Who can eat it is
+compared at runtime from the flags, like for every recipe (ADR 0001).
+
+The folder holds one of these:
+
+- ``text.txt``: an ingredient list, rated as typed, no paid service;
+- ``url.txt``: a recipe page, read with the scraper of the import and, when it is in another
+  language, translated like there;
+- ``input/`` (photos, PDF), ``text.txt`` with an empty file ``whole`` beside it (a recipe with its
+  steps) or a post in ``url.txt``: read by Claude first. The app counts these per link.
 
 CLI (web app)::
 
-    python -m daolicious_ingest.host_list --dir <draft folder with text.txt>
+    python -m daolicious_ingest.host_list --dir <draft folder>
 
 Writes ``rated.json`` next to it:
-``{"title": "...", "ingredients": [...], "headings": [0], "flags": [...], "flags_version": n}``.
+``{"title": "...", "ingredients": [...], "headings": [0], "flags": [...], "flags_version": n,
+"uncertain": ["..."]}``. ``uncertain`` are lines that were hard to read. What was read is also left
+as ``recipe.json`` (draft contract, ``import_draft``) and, for the page's field, as ``text.txt``.
 ``headings`` are the positions of lines that may be a name instead of a food ("Lasagne", "Für die
 Sauce:"): rated like all others, but the app only shows them when a list knows a problem in them.
 """
@@ -19,6 +29,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import sys
 from collections.abc import Callable
@@ -26,9 +37,15 @@ from pathlib import Path
 from typing import Any
 
 from daolicious_ingest.draft_error import DraftError
+from daolicious_ingest.extract_draft import default_client, read_inputs
+from daolicious_ingest.importer import error_code
+from daolicious_ingest.llm_role import DEFAULT_MODEL
+from daolicious_ingest.llm_translate import SOURCE_LANGUAGE, default_translator, language_code
 from daolicious_ingest.logs import get_logger
 from daolicious_ingest.recipe_build import build_recipe_dict
 from daolicious_ingest.score_bridge import ScoreBridgeError, score_recipe
+from daolicious_ingest.scrape_web import is_social_url, scrape_any
+from daolicious_ingest.translate_recipes import to_german
 
 _log = get_logger(__name__)
 
@@ -39,7 +56,14 @@ _BULLET = re.compile(r"^\s*(?:[-*•\u2013·▪☐□]\s*)+")
 #: Between the foods of a list typed in one line; a comma inside a number ("2,5 dl") is none.
 _SEPARATOR = re.compile(r";|,(?!\d)")
 
+#: A host also photographs a shopping list or the back of a package.
+_ALSO = """
+- Here a list of ingredients alone counts as a recipe too: a shopping list, a note or the \
+ingredients on a package. Then "instructions" is empty and "title" is what stands there."""
+
 Score = Callable[[dict[str, Any]], dict[str, Any]]
+Scrape = Callable[[str], dict[str, Any]]
+Translate = Callable[[dict[str, Any]], dict[str, Any]]
 
 
 def lines_of(text: str) -> list[str]:
@@ -82,43 +106,100 @@ def _positions(ingredients: list[dict[str, Any]], headings: list[str]) -> list[i
     return found if len(found) < len(raws) else []
 
 
-def rate_list(folder: Path, *, score: Score = score_recipe) -> dict[str, Any]:
-    """Rate ``text.txt`` in *folder* and write ``rated.json``."""
-    path = folder / "text.txt"
-    text = path.read_text(encoding="utf-8") if path.is_file() else ""
-    title = title_of(text)
-    typed = [line for line in lines_of(text) if line.strip(": ")]
-    lines = [line.rstrip(": ") for line in typed]
-    headings = [title] if title else []
+def _translate(page: dict[str, Any]) -> dict[str, Any]:
+    return to_german(page, default_translator(None))
+
+
+def _read_page(url: str, scrape: Scrape, translate: Translate) -> dict[str, Any]:
+    page = translate({**scrape(url), "source_kind": "web", "source_url": url})
+    language = language_code(page.get("language"))
+    if language and language != SOURCE_LANGUAGE and not page.get("translated_from"):
+        # Our lists know German names: nobody checked what stands there.
+        return {**page, "uncertain": page["ingredients"]}
+    return page
+
+
+def read_recipe(
+    folder: Path,
+    *,
+    client: Any = None,  # noqa: ANN401 -- anthropic client or test double
+    scrape: Scrape = scrape_any,
+    translate: Translate = _translate,
+) -> dict[str, Any] | None:
+    """What *folder* holds as a recipe (like a draft), or None for a plain list."""
+    link = folder / "url.txt"
+    url = link.read_text(encoding="utf-8").strip() if link.is_file() else ""
+    if url and not is_social_url(url):
+        return _read_page(url, scrape, translate)
+    if not url and not (folder / "input").is_dir() and not (folder / "whole").is_file():
+        return None
+    model = os.environ.get("DAOLICIOUS_LLM_MODEL", "").strip() or DEFAULT_MODEL
+    return read_inputs(folder, client=client or default_client(), model=model, also=_ALSO)
+
+
+def rate_list(
+    folder: Path,
+    *,
+    score: Score = score_recipe,
+    client: Any = None,  # noqa: ANN401 -- anthropic client or test double
+    scrape: Scrape = scrape_any,
+    translate: Translate = _translate,
+) -> dict[str, Any]:
+    """Rate what is in *folder* and write ``rated.json``."""
+    recipe = read_recipe(folder, client=client, scrape=scrape, translate=translate)
+    if recipe is None:
+        path = folder / "text.txt"
+        text = path.read_text(encoding="utf-8") if path.is_file() else ""
+        title = title_of(text)
+        typed = [line for line in lines_of(text) if line.strip(": ")]
+        headings = [title] if title else []
+        raw: dict[str, Any] = {"title": title, "ingredients": [line.rstrip(": ") for line in typed]}
+    else:
+        title = str(recipe.get("title") or "").strip()
+        typed = [str(line).strip() for line in recipe["ingredients"] if str(line).strip(": ")]
+        headings = []
+        raw = {**recipe, "title": title, "ingredients": [line.rstrip(": ") for line in typed]}
     headings += [line.rstrip(": ") for line in typed if _is_heading(line)]
-    if not lines:
+    if not typed:
         raise DraftError("not_recipe", "no lines")
-    if len(lines) > MAX_LINES:
-        raise DraftError("too_large", f"{len(lines)} lines")
-    recipe = build_recipe_dict("host", "host-list", {"title": title, "ingredients": lines})
+    if len(typed) > MAX_LINES:
+        raise DraftError("too_large", f"{len(typed)} lines")
     try:
-        rated = score(recipe)
+        rated = score(build_recipe_dict("host", "host-list", raw))
     except (ScoreBridgeError, ValueError, OSError) as exc:  # OSError: no dotnet, no CLI build
         raise DraftError("rating_failed", str(exc)) from exc
     result = {
         "title": title,
         "headings": _positions(rated.get("ingredients") or [], headings),
+        "uncertain": (recipe or {}).get("uncertain") or [],
         **{key: rated.get(key) for key in ("ingredients", "flags", "flags_version")},
     }
-    (folder / "rated.json").write_text(json.dumps(result, ensure_ascii=False), encoding="utf-8")
+    if recipe is not None:
+        read = "\n".join([*([title, ""] if title else []), *typed])
+        (folder / "text.txt").write_text(read, encoding="utf-8")
+        _write_json(folder / "recipe.json", recipe)
+    _write_json(folder / "rated.json", result)
     return result
+
+
+def _write_json(path: Path, value: dict[str, Any]) -> None:
+    path.write_text(json.dumps(value, ensure_ascii=False), encoding="utf-8")
 
 
 def main(argv: list[str] | None = None) -> int:
     """CLI entry point; returns the exit code."""
     parser = argparse.ArgumentParser(prog="python -m daolicious_ingest.host_list")
-    parser.add_argument("--dir", required=True, help="Draft folder with text.txt")
+    parser.add_argument("--dir", required=True, help="Draft folder")
     args = parser.parse_args(argv)
     try:
         rate_list(Path(args.dir))
     except DraftError as exc:
         _log.error("%s", exc.code)  # never the text: a stranger wrote it
         print(f"Error-Code: {exc.code}", flush=True)
+        return 1
+    except Exception as exc:  # any scraper failure ends in a reason, never in a stack trace
+        _log.error("%s", type(exc).__name__)
+        print(f"Error-Code: {error_code(exc)}", flush=True)
         return 1
     print("List: ok", flush=True)
     return 0

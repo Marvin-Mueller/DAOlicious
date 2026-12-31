@@ -267,7 +267,7 @@ public sealed partial class HostGuideTests
         for (var i = 0; i < 100; i++)
         {
             var html = WebUtility.HtmlDecode(await client.GetStringAsync(new Uri(url, UriKind.Relative)));
-            if (!html.Contains("Wir prüfen", StringComparison.Ordinal))
+            if (!html.Contains("Wird geprüft", StringComparison.Ordinal))
             {
                 return html;
             }

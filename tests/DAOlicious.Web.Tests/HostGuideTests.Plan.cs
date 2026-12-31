@@ -1,0 +1,221 @@
+using System.Net;
+using System.Text.RegularExpressions;
+using DAOlicious.Domain;
+using DAOlicious.Web.EatingOut;
+using DAOlicious.Web.Household;
+using DAOlicious.Web.Import;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace DAOlicious.Web.Tests;
+
+/// <summary>Photos, links and whole recipes on the host's page, and giving one to the household.</summary>
+public sealed partial class HostGuideTests
+{
+    private const string ReadFromPhoto =
+        """{"title": "Rahmreis", "ingredients": ["2 dl Rahm"], "instructions": ["Kochen."], "source_kind": "photo", "source_url": ""}""";
+
+    private const string ReadFromPage =
+        """{"title": "Rahmreis", "ingredients": ["2 dl Rahm"], "instructions": ["Kochen."], "source_kind": "web", "source_url": "https://example.org/rahmreis"}""";
+
+    private static readonly WebApplicationFactoryClientOptions NoRedirect = new() { AllowAutoRedirect = false };
+
+    [Theory]
+    [InlineData("  ", HostPlanKind.Empty)]
+    [InlineData("Lasagne", HostPlanKind.Name)]
+    [InlineData("200 g Reis\n2 dl Rahm", HostPlanKind.List)]
+    [InlineData("https://example.org/rahmreis", HostPlanKind.Link)]
+    [InlineData("Schau mal:\nhttps://example.org/rahmreis", HostPlanKind.Link)]
+    [InlineData("Rahmreis\n200 g Reis\n2 dl Rahm\nhttps://example.org/rahmreis", HostPlanKind.List)]
+    [InlineData("200 g Reis\n2 dl Rahm\n\nZubereitung:\nAlles kochen.", HostPlanKind.Whole)]
+    [InlineData("200 g rice\n2 dl cream\nInstructions\nCook.", HostPlanKind.Whole)]
+    [InlineData("200 g Reis\nDen Reis im Rahm bei kleiner Hitze unter gelegentlichem Rühren weich kochen. Danach salzen und sofort servieren.", HostPlanKind.Whole)]
+    [InlineData("Reis, Rahm, Butter, Salz, Pfeffer, Zwiebeln, Knoblauch, Petersilie, Schnittlauch, Olivenöl, Zitrone, Parmesan", HostPlanKind.List)]
+    public void Plan_TellsApartWhatAHostHandsOver(string text, object kind) =>
+        Assert.Equal((HostPlanKind)kind, HostPlan.Of(text, new FormFileCollection()).Kind);
+
+    [Fact]
+    public async Task Plan_APhotoIsReadAndGone_AndBecomesADraftOnlyWhenTheHostSharesIt()
+    {
+        var importer = new FakeRecipeImporter
+        {
+            RatedList = CreamList,
+            OnRateHostList = folder => File.WriteAllText(Path.Combine(folder, "recipe.json"), ReadFromPhoto),
+        };
+        await using var factory = new HostFactory(_dir, _recipes, importer: importer, reading: true);
+        using var client = factory.CreateClient(NoRedirect);
+        var (home, url) = Open(factory);
+
+        var answer = await PostPhotoAsync(client, url);
+        var html = await AnswerAsync(client, answer);
+
+        Assert.Contains("verdict-panel", html, StringComparison.Ordinal);
+        Assert.Contains("Rezept mit ihnen teilen", html, StringComparison.Ordinal);
+        Assert.Equal(1, Assert.Single(home.HostGuides.Open(DateOnly.MinValue)).Readings);
+        Assert.False(Directory.Exists(Path.Combine(Assert.Single(Directory.GetDirectories(home.Drafts.Root)), "input")));
+        Assert.Empty(home.Drafts.Open());
+
+        var list = new KeyValuePair<string, string>("list", JobOf(answer));
+        for (var i = 0; i < 2; i++)
+        {
+            using var shared = await client.PostFormAsync(url, $"{url}/share", [list]);
+            Assert.Equal(answer, shared.Headers.Location!.OriginalString);
+        }
+
+        Assert.Equal("Rahmreis", Assert.Single(home.Drafts.Open()).Title);
+        var after = await AnswerAsync(client, answer);
+        Assert.Contains("Geteilt", after, StringComparison.Ordinal);
+        Assert.DoesNotContain("Rezept mit ihnen teilen", after, StringComparison.Ordinal);
+
+        // Nothing is read a second time: the household only has to check it.
+        var jobs = factory.Services.GetRequiredService<IImportJobScheduler>();
+        var job = await FinishedAsync(jobs, ImportJobKind.ExtractDraft);
+        Assert.Equal(ImportJobState.Succeeded, job.State);
+        Assert.Empty(importer.DraftCalls);
+        Assert.Equal(ImportActivityState.Check, ImportActivity.Of(jobs, home.Drafts, home.Id).State);
+    }
+
+    [Fact]
+    public async Task Plan_ASharedPageIsImportedLikeAnyLink()
+    {
+        var importer = new FakeRecipeImporter
+        {
+            RatedList = CreamList,
+            OnRateHostList = folder => File.WriteAllText(Path.Combine(folder, "recipe.json"), ReadFromPage),
+        };
+        await using var factory = new HostFactory(_dir, _recipes, importer: importer);
+        using var client = factory.CreateClient(NoRedirect);
+        var (home, url) = Open(factory);
+
+        var answer = await PostAsync(client, url, "https://example.org/rahmreis");
+        _ = await AnswerAsync(client, answer);
+        Assert.Equal(0, importer.ImportCallCount);
+        using var shared = await client.PostFormAsync(url, $"{url}/share", [new("list", JobOf(answer))]);
+
+        var job = await FinishedAsync(factory.Services.GetRequiredService<IImportJobScheduler>(), ImportJobKind.Recipe);
+        Assert.Equal("https://example.org/rahmreis", job.Url);
+        Assert.Equal(1, importer.ImportCallCount);
+        Assert.Empty(home.Drafts.Open());
+    }
+
+    [Fact]
+    public async Task Plan_AListIsNoRecipeToShare()
+    {
+        await using var factory = new HostFactory(_dir, _recipes, importer: new FakeRecipeImporter { RatedList = CreamList });
+        using var client = factory.CreateClient(NoRedirect);
+        var (home, url) = Open(factory);
+
+        var answer = await PostAsync(client, url, "2 dl Rahm\n100 g Reis");
+
+        Assert.DoesNotContain("Rezept mit ihnen teilen", await AnswerAsync(client, answer), StringComparison.Ordinal);
+        using var shared = await client.PostFormAsync(url, $"{url}/share", [new("list", JobOf(answer))]);
+        Assert.Empty(home.Drafts.Open());
+    }
+
+    [Fact]
+    public async Task Plan_ReadingHasItsOwnLimit_AndListsStillWork()
+    {
+        await using var factory = new HostFactory(_dir, _recipes, importer: new FakeRecipeImporter { RatedList = CreamList }, reading: true);
+        using var client = factory.CreateClient(NoRedirect);
+        var (home, url) = Open(factory);
+        var link = Assert.Single(home.HostGuides.Open(DateOnly.MinValue));
+        for (var i = 0; i < HostGuideStore.MaxReadings; i++)
+        {
+            Assert.True(home.HostGuides.TakeReading(link.Id));
+        }
+
+        Assert.Contains("problem=read", await PostPhotoAsync(client, url), StringComparison.Ordinal);
+        Assert.Contains("problem=read", await PostAsync(client, url, "https://example.org/rahmreis"), StringComparison.Ordinal);
+        Assert.Contains("list=", await PostAsync(client, url, "2 dl Rahm\n100 g Reis"), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Plan_ReadingsAreCountedOverAllLinksOfADay()
+    {
+        var drafts = new DraftStore(Path.Combine(_dir, "drafts"), TimeProvider.System);
+
+        Assert.All(Enumerable.Range(0, DraftStore.MaxHostReadingsPerDay), _ => Assert.True(drafts.CountHostReading()));
+        Assert.False(drafts.CountHostReading());
+        Assert.True(drafts.CountRescan());
+    }
+
+    [Theory]
+    [InlineData("http://localhost/rezept", "problem=link")]
+    [InlineData("https://www.tiktok.com/@koch/video/1", "problem=read")]
+    [InlineData("200 g Reis\n\nZubereitung:\nAlles kochen.", "problem=long")]
+    public async Task Plan_RefusesWhatItCannotRead_WithoutCounting(string text, string problem)
+    {
+        await using var factory = new HostFactory(_dir, _recipes, importer: new FakeRecipeImporter { RatedList = CreamList });
+        using var client = factory.CreateClient(NoRedirect);
+        var (home, url) = Open(factory);
+
+        Assert.Contains(problem, await PostAsync(client, url, text), StringComparison.Ordinal);
+        Assert.Contains("problem=read", await PostPhotoAsync(client, url), StringComparison.Ordinal);
+        Assert.Equal(0, Assert.Single(home.HostGuides.Open(DateOnly.MinValue)).Readings);
+    }
+
+    [Fact]
+    public async Task Plan_ScanPageHasTheAppsWaysIn_ButAddsNothing()
+    {
+        await using var factory = new HostFactory(_dir, _recipes, reading: true);
+        using var client = factory.CreateClient();
+        var (_, url) = Open(factory);
+
+        var plain = await client.GetStringAsync(new Uri(url, UriKind.Relative));
+        var scan = await client.GetStringAsync(new Uri($"{url}?scan=1", UriKind.Relative));
+
+        Assert.DoesNotContain("data-scan-any", plain, StringComparison.Ordinal);
+        Assert.Contains("data-scan-shutter", scan, StringComparison.Ordinal);
+        Assert.Contains("data-scan-paste", scan, StringComparison.Ordinal);
+        Assert.Contains($"action=\"{url}/check\" enctype", scan, StringComparison.Ordinal);
+        Assert.DoesNotContain("data-scan-preview", scan, StringComparison.Ordinal);
+        Assert.DoesNotContain("\"/import", scan, StringComparison.Ordinal);
+        Assert.DoesNotContain("Robin", scan, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Check_NeverCallsAHardToReadLineFine()
+    {
+        var list = List([Line("100 g Re.s", "reis")], []);
+
+        var answer = HostCheck.ForList(list with { Uncertain = ["100 g Re.s"] }, Table(Robin));
+
+        Assert.Equal(Verdict.Green, HostCheck.ForList(list, Table(Robin)).Verdict);
+        Assert.Equal(Verdict.Yellow, answer.Verdict);
+        Assert.Equal(["100 g Re.s"], answer.Open);
+    }
+
+    private static string JobOf(string address) => JobParam().Match(address).Groups[1].Value;
+
+    private static async Task<string> PostPhotoAsync(HttpClient client, string url)
+    {
+        using var form = new MultipartFormDataContent();
+        using var token = new StringContent(await client.TokenAsync(url));
+        using var photo = new ByteArrayContent([1, 2, 3]);
+        photo.Headers.ContentType = new("image/jpeg");
+        form.Add(token, "__RequestVerificationToken");
+        form.Add(photo, "files", "rezept.jpg");
+        using var response = await client.PostAsync(new Uri($"{url}/check", UriKind.Relative), form);
+        Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
+        return response.Headers.Location!.OriginalString;
+    }
+
+    private static async Task<ImportJob> FinishedAsync(IImportJobScheduler jobs, ImportJobKind kind)
+    {
+        for (var i = 0; i < 100; i++)
+        {
+            if (jobs.Recent(10).FirstOrDefault(j => j.Kind == kind) is { IsFinished: true } job)
+            {
+                return job;
+            }
+
+            await Task.Delay(50);
+        }
+
+        throw new TimeoutException($"No finished {kind}.");
+    }
+
+    [GeneratedRegex("list=([0-9a-f]+)")]
+    private static partial Regex JobParam();
+}

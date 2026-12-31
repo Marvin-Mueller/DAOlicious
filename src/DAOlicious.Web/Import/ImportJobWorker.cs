@@ -84,8 +84,7 @@ public sealed partial class ImportJobWorker(
                 ImportJobKind.ReadMenu => await ReadMenuAsync(DraftsOf(scope, job), importer, job.DraftId!, ct).ConfigureAwait(false),
                 ImportJobKind.RateMenu => await importer.RateMenuAsync(
                     DraftsOf(scope, job).FolderOf(job.DraftId!), ct).ConfigureAwait(false),
-                ImportJobKind.HostList => await importer.RateHostListAsync(
-                    DraftsOf(scope, job).FolderOf(job.DraftId!), ct).ConfigureAwait(false),
+                ImportJobKind.HostList => await RateHostListAsync(DraftsOf(scope, job), importer, job.DraftId!, ct).ConfigureAwait(false),
                 ImportJobKind.Product => await importer.ImportProductAsync(job.Barcode ?? string.Empty, ct).ConfigureAwait(false),
                 ImportJobKind.SaveLabel => await SaveLabelAsync(DraftsOf(scope, job), importer, job, ct).ConfigureAwait(false),
                 ImportJobKind.Variant => await importer.WriteVariantAsync(job.VariantOf ?? string.Empty, job.Swaps ?? string.Empty, job.VariantBase, ct).ConfigureAwait(false),
@@ -202,9 +201,27 @@ public sealed partial class ImportJobWorker(
     private static async Task<ImportOutcome> ExtractAsync(
         DraftStore drafts, IRecipeImporter importer, string draftId, CancellationToken ct)
     {
+        if (drafts.TakeReady(draftId))
+        {
+            return ImportOutcome.Success(new TextRef("Draft.Ready"));
+        }
+
         var outcome = await importer.ExtractDraftAsync(drafts.FolderOf(draftId), ct).ConfigureAwait(false);
         DropRead(drafts, draftId);
         return outcome;
+    }
+
+    /// <summary>Reads and rates what a host has in mind, then drops the photos.</summary>
+    private static async Task<ImportOutcome> RateHostListAsync(DraftStore drafts, IRecipeImporter importer, string draftId, CancellationToken ct)
+    {
+        try
+        {
+            return await importer.RateHostListAsync(drafts.FolderOf(draftId), ct).ConfigureAwait(false);
+        }
+        finally
+        {
+            drafts.DeleteInputs(draftId);
+        }
     }
 
     /// <summary>
@@ -294,6 +311,7 @@ public sealed partial class ImportJobWorker(
         using var scope = scopeFactory.CreateScope();
         return scope.ServiceProvider.GetService<Household.HouseholdRegistry>() is { } registry && registry.Find(householdId) is null;
     }
+
     /// <summary>Reads a menu photo, then drops the photo: only the dish list stays (ADR 0033).</summary>
     private static async Task<ImportOutcome> ReadMenuAsync(
         DraftStore drafts, IRecipeImporter importer, string draftId, CancellationToken ct)

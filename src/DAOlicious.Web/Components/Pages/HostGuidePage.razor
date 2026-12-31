@@ -33,6 +33,10 @@
 }
 else
 {
+    @if (Scan is not null)
+    {
+        <a href="@HostGuideEndpoints.PageUrl(Token)" class="back-link"><Icon Name="chevron-left" />@T["Host.Title"]</a>
+    }
     <header class="page-header">
         <h1 class="page-title">@T["Host.Title"]</h1>
         <p class="page-subtitle">@PlanDates.Relative(day, Audiences.Today(), T)</p>
@@ -40,16 +44,23 @@ else
 
     <section id="@HostGuideEndpoints.CheckAnchor" class="section" aria-labelledby="host-check">
         <h2 id="host-check" class="section__title">@T["Host.Check"]</h2>
-        <form method="post" data-enhance action="@($"{HostGuideEndpoints.PageUrl(Token)}/check")" class="host__check">
-            <AntiforgeryToken />
-            <textarea name="text" class="input host__field @(_answers.Count > 0 ? "host__field--checked" : null)" rows="1" maxlength="@HostCheck.MaxText" required
-                      aria-labelledby="host-check" placeholder="@T["Host.Check.Placeholder"]">@(_typed ?? Name)</textarea>
-            <button type="submit" class="btn btn--primary">@T["Host.Check.Button"]</button>
-        </form>
+        @if (Scan is not null)
+        {
+            @* The ways in of the app's own scan page (ADR 0095). Opened by a tap: a page somebody was sent
+               must not ask for the camera by itself. *@
+            <div class="scan-any">
+                <ScanEntry Recipe CheckAt="@HostCheckEndpoints.CheckPath(Token)" CameraHint="@T["Host.Check.Camera"]" Words="Words" />
+            </div>
+        }
+        else
+        {
+            @Words
+        }
         <div class="@(List is null ? null : "host__result")" aria-live="polite" data-autorefresh="@(_waiting ? "2000" : null)">
             @if (_waiting)
             {
-                <p class="hint">@T["Host.Check.Waiting"]</p>
+                <p class="visually-hidden">@T["Host.Check.Waiting"]</p>
+                <LoadingShape Shape="lines" />
                 <noscript><p><a href="">@T["Status.Reload"]</a></p></noscript>
             }
             else if (_problem is { } problem)
@@ -79,82 +90,97 @@ else
                     <HostChanges Changes="answer.Changes" Fresh="answer.Fresh" Open="answer.Open" NoWay="answer.Verdict == Verdict.Red" />
                 </div>
             }
+            @if (_recipe is { IsShared: true })
+            {
+                <p class="host__shared"><Icon Name="check" />@T["Host.Shared"]</p>
+            }
+            else if (_recipe is not null)
+            {
+                <form method="post" data-enhance action="@HostCheckEndpoints.SharePath(Token)" class="host__share">
+                    <AntiforgeryToken />
+                    <input type="hidden" name="@HostGuideEndpoints.ListParam" value="@List" />
+                    <button type="submit" class="btn btn--secondary btn--block"><Icon Name="share" />@T["Host.Share"]</button>
+                </form>
+            }
         </div>
     </section>
 
-    @if (_avoid.Count + _own.Count + _dislikes.Count > 0)
+    @if (Scan is null)
     {
-        <details class="label-words">
-            <summary class="label-words__summary"><Icon Name="shield" /><span>@T["Host.Avoid"]</span><Icon Name="chevron-down" /></summary>
-            <ul class="host__tips">
-                @foreach (var line in _avoid)
-                {
-                    <li>
-                        @line.Text
-                        @if (line.Traces is { } traces)
-                        {
-                            <strong class="host__own-line">@traces</strong>
-                        }
-                    </li>
-                }
-                @if (_own.Count > 0)
-                {
-                    <li>@string.Join(", ", _own)</li>
-                }
-                @if (_dislikes.Count > 0)
-                {
-                    <li><strong>@T["Host.Dislikes"]</strong> @string.Join(", ", _dislikes)</li>
-                }
-            </ul>
-        </details>
-    }
-
-    @if (_courses.Count > 0)
-    {
-        <details class="label-words">
-            <summary class="label-words__summary"><Icon Name="book" /><span>@T["Host.Dishes"]</span><Icon Name="chevron-down" /></summary>
-            @foreach (var course in _courses)
-            {
-                <h3 class="host__course">@CourseName(course.Course)</h3>
-                <ul class="list">
-                    @foreach (var dish in course.Dishes)
+        @if (_avoid.Count + _own.Count + _dislikes.Count > 0)
+        {
+            <details class="label-words">
+                <summary class="label-words__summary"><Icon Name="shield" /><span>@T["Host.Avoid"]</span><Icon Name="chevron-down" /></summary>
+                <ul class="host__tips">
+                    @foreach (var line in _avoid)
                     {
-                        <li class="host__dish">
-                            <a href="@dish.Source.OriginalString" class="row row--compact" target="_blank" rel="noopener noreferrer">
-                                <span class="row__body">
-                                    <span class="row__title">@dish.Title</span>
-                                    <span class="row__meta">
-                                        <span>@dish.Website</span>
-                                        @if (dish.Minutes is { } minutes)
-                                        {
-                                            <span>@T.Minutes(minutes)</span>
-                                        }
-                                    </span>
-                                </span>
-                                <Icon Name="external" Class="row__chevron" />
-                            </a>
-                            <HostChanges Changes="dish.Changes" />
+                        <li>
+                            @line.Text
+                            @if (line.Traces is { } traces)
+                            {
+                                <strong class="host__own-line">@traces</strong>
+                            }
                         </li>
                     }
+                    @if (_own.Count > 0)
+                    {
+                        <li>@string.Join(", ", _own)</li>
+                    }
+                    @if (_dislikes.Count > 0)
+                    {
+                        <li><strong>@T["Host.Dislikes"]</strong> @string.Join(", ", _dislikes)</li>
+                    }
                 </ul>
-            }
-        </details>
-    }
+            </details>
+        }
 
-    @if (_tips.Count > 0)
-    {
-        <details class="label-words">
-            <summary class="label-words__summary"><Icon Name="info" /><span>@T["Host.Tips"]</span><Icon Name="chevron-down" /></summary>
-            <ul class="host__tips">
-                @foreach (var tip in _tips)
+        @if (_courses.Count > 0)
+        {
+            <details class="label-words">
+                <summary class="label-words__summary"><Icon Name="book" /><span>@T["Host.Dishes"]</span><Icon Name="chevron-down" /></summary>
+                @foreach (var course in _courses)
                 {
-                    <li>@tip</li>
+                    <h3 class="host__course">@CourseName(course.Course)</h3>
+                    <ul class="list">
+                        @foreach (var dish in course.Dishes)
+                        {
+                            <li class="host__dish">
+                                <a href="@dish.Source.OriginalString" class="row row--compact" target="_blank" rel="noopener noreferrer">
+                                    <span class="row__body">
+                                        <span class="row__title">@dish.Title</span>
+                                        <span class="row__meta">
+                                            <span>@dish.Website</span>
+                                            @if (dish.Minutes is { } minutes)
+                                            {
+                                                <span>@T.Minutes(minutes)</span>
+                                            }
+                                        </span>
+                                    </span>
+                                    <Icon Name="external" Class="row__chevron" />
+                                </a>
+                                <HostChanges Changes="dish.Changes" />
+                            </li>
+                        }
+                    </ul>
                 }
-            </ul>
-        </details>
-    }
+            </details>
+        }
 
-    <CardLabelWords Party="_party" Language="_language" />
+        @if (_tips.Count > 0)
+        {
+            <details class="label-words">
+                <summary class="label-words__summary"><Icon Name="info" /><span>@T["Host.Tips"]</span><Icon Name="chevron-down" /></summary>
+                <ul class="host__tips">
+                    @foreach (var tip in _tips)
+                    {
+                        <li>@tip</li>
+                    }
+                </ul>
+            </details>
+        }
+
+        <CardLabelWords Party="_party" Language="_language" />
+    }
 
     <p class="hint">@T["EatingOut.Hint"]</p>
 }
@@ -174,6 +200,9 @@ else
     /// <summary>Why a list was not taken.</summary>
     [SupplyParameterFromQuery(Name = HostGuideEndpoints.ProblemParam)] private string? Problem { get; set; }
 
+    /// <summary>Set: the ways to scan are shown.</summary>
+    [SupplyParameterFromQuery(Name = HostGuideEndpoints.ScanParam)] private string? Scan { get; set; }
+
     [CascadingParameter] private HttpContext? HttpContext { get; set; }
 
     private DateOnly? _day;
@@ -186,6 +215,7 @@ else
     private IReadOnlyList<HostCourse> _courses = [];
     private IReadOnlyList<HostAnswer> _answers = [];
     private IReadOnlyList<string> _notes = [];
+    private HostRecipe? _recipe;
     private string? _typed;
     private bool _waiting;
     private string? _problem;
@@ -227,7 +257,7 @@ else
 
     private void Answer(IServiceProvider services, HouseholdStores household, IReadOnlyList<PersonProfile> people)
     {
-        (_answers, _notes, _typed, _waiting, _problem) = ([], [], null, false, null);
+        (_answers, _notes, _recipe, _typed, _waiting, _problem) = ([], [], null, null, false, null);
         if (Problem is null && List is null && Name is null)
         {
             return;
@@ -237,11 +267,19 @@ else
         var table = new Lazy<HostTable>(() => HostCheck.TableOf(people, services, T));
         if (Problem is not null)
         {
-            _problem = Problem == HostGuideEndpoints.UsedUp ? T["Host.Check.UsedUp"] : T["Host.Check.TooLong"];
+            _problem = Problem switch
+            {
+                HostGuideEndpoints.UsedUp => T["Host.Check.UsedUp"],
+                HostGuideEndpoints.NoReading => T["Host.Check.NoReading"],
+                HostGuideEndpoints.BadLink => T["Import.Error.BadLink"],
+                "large" => T["Draft.Error.TooLarge"],
+                "type" => T["Draft.Error.FileType"],
+                _ => T["Host.Check.TooLong"],
+            };
         }
-        else if (Guid.TryParse(List, out var id))
+        else if (List is not null)
         {
-            var job = Jobs.Find(id) is { Kind: ImportJobKind.HostList } found && found.IsFor(household.Id) ? found : null;
+            var job = HostCheckEndpoints.HostListJob(Jobs, List, household);
             _waiting = job is { IsFinished: false };
             _typed = household.Drafts.HostTextOf(job?.DraftId);
             if (!_waiting && household.Drafts.HostListOf(job?.DraftId) is { } list)
@@ -250,10 +288,11 @@ else
                     ? [HostCheck.ForList(list, table.Value)]
                     : HostCheck.ForRatedName(list, table.Value) is { } answer ? [answer] : [];
                 _problem = _answers.Count == 0 ? T["Host.Check.Unknown"] : null;
+                _recipe = household.Drafts.HostRecipeOf(job?.DraftId);
             }
             else
             {
-                _problem = _waiting ? null : T["Host.Check.Failed"];
+                _problem = _waiting ? null : WhyNot(job);
             }
         }
         else if (!string.IsNullOrWhiteSpace(Name) && HostCheck.IsName(Name))
@@ -269,6 +308,30 @@ else
                 .. table.Value.Unplaced.Count > 0 ? [T["Host.LookFor", string.Join(", ", table.Value.Unplaced)]] : Array.Empty<string>()];
         }
     }
+
+    /// <summary>A page or photo without a recipe says so; anything else is ours and only "did not work".</summary>
+    private string WhyNot(ImportJob? job) =>
+        job?.Outcome?.Message is
+        {
+            Key: "Import.Error.Robots" or "Import.Error.NoRecipe" or "Import.Error.BadLink" or "Import.Error.Unreachable"
+                or "Draft.Error.NotRecipe" or "Draft.Error.NoCaption" or "Draft.Error.NoCaptionInstagram" or "Draft.Error.FileType"
+        } reason
+            ? T.Text(reason)
+            : T["Host.Check.Failed"];
+
+    /// <summary>The field; one character more than is read, so a longer text is refused instead of cut.</summary>
+    private RenderFragment Words => @<form method="post" data-enhance action="@HostCheckEndpoints.CheckPath(Token)" class="host__check" data-scan-form>
+        <AntiforgeryToken />
+        <textarea name="text" class="input host__field @(_answers.Count > 0 ? "host__field--checked" : null)" rows="1" maxlength="@(DraftEndpoints.MaxTextChars + 1)" required
+                  aria-labelledby="host-check" placeholder="@T["Host.Check.Placeholder"]">@(_typed ?? Name)</textarea>
+        <div class="host__ways">
+            <button type="submit" class="btn btn--primary">@T["Host.Check.Button"]</button>
+            @if (Scan is null)
+            {
+                <a href="@($"{HostGuideEndpoints.PageUrl(Token)}?{HostGuideEndpoints.ScanParam}=1")" class="btn btn--secondary"><Icon Name="scan-plus" />@T["Recognise.Title"]</a>
+            }
+        </div>
+    </form>;
 
     private string CourseName(MenuCourse course) => course switch
     {

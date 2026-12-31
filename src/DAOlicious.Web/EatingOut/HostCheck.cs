@@ -127,7 +127,7 @@ public static class HostCheck
     {
         ArgumentNullException.ThrowIfNull(list);
         ArgumentNullException.ThrowIfNull(table);
-        var answer = Judge(null, list.Lines, table) with { Title = list.Lines.Title.Length > 0 ? list.Lines.Title : null };
+        var answer = Judge(list.Headings.Count == 0 && list.Lines.Title.Length > 0 ? list.Lines.Title : null, list.Lines, table) with { Title = list.Lines.Title.Length > 0 ? list.Lines.Title : null };
         foreach (var heading in list.Headings)
         {
             // "Erdnüsse" on top is a problem like in any line, "Für die Sauce" is only a name. A dish no
@@ -143,6 +143,15 @@ public static class HostCheck
                 // "Für den Fisch" over "4 Filets" may be the only place that names the fish.
                 Fresh = [.. answer.Fresh.Union(found.Fresh, StringComparer.OrdinalIgnoreCase)],
                 Open = isDish && found.Changes.Count > 0 ? [.. answer.Open, name] : answer.Open,
+            };
+        }
+
+        if (list.Uncertain.Count > 0)
+        {
+            answer = answer with
+            {
+                Verdict = answer.Verdict == Verdict.Green ? Verdict.Yellow : answer.Verdict,
+                Open = [.. answer.Open.Union(list.Uncertain, StringComparer.OrdinalIgnoreCase)],
             };
         }
 
