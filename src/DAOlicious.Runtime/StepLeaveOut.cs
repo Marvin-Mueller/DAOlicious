@@ -49,6 +49,12 @@ public static partial class StepLeaveOut
     private static readonly HashSet<string> Verbs = new(
         ["salzen", "salze", "pfeffern", "zuckern", "buttern", "fetten", "mehlen", "würzen"], StringComparer.OrdinalIgnoreCase);
 
+    /// <summary>What ties the next word to a mention without a join.</summary>
+    private static readonly string[] BoundTo = [" (", " & ", "/"];
+
+    /// <summary>What is done to a food before it is salted.</summary>
+    private static readonly string[] Preparing = ["waschen", "putzen", "rüsten", "schälen", "schneiden", "würfeln", "halbieren", "vierteln"];
+
     /// <summary>What separates two instructions within a sentence.</summary>
     private static readonly char[] ClauseEnds = [',', ';', ':', '&', '/', '(', ')'];
 
@@ -93,7 +99,7 @@ public static partial class StepLeaveOut
                 continue;
             }
 
-            var cleaned = CleanSentence(sentence, leftOut, names);
+            var cleaned = CleanSentence(sentence, leftOut, [.. names, .. SaltCompound().Matches(sentence).Select(m => m.Value)]);
             if (cleaned.Length > 0)
             {
                 _ = result.Append(result.Length > 0 ? " " : "").Append(cleaned);
@@ -160,22 +166,46 @@ public static partial class StepLeaveOut
         }
 
         var gone = Mentions(sentence, leftOut);
-        return SaltCompound().Matches(sentence).Any(m => !gone.Any(g => g.Start == m.Index) && !ServesLeftOut(sentence, m.Index, leftOut))
+        return SaltCompound().Matches(sentence).Any(m => !gone.Any(g => g.Start <= m.Index && m.Index < g.Start + g.Length) && !ServesLeftOut(sentence, m.Index, leftOut))
             || SaltVerb().Matches(sentence).Any(m => !SaltsLeftOut(sentence, m.Index, leftOut));
     }
 
-    /// <summary>True when the clause of the verb at <paramref name="verb"/> names a left-out food, the one to salt.</summary>
+    /// <summary>
+    /// True when the verb at <paramref name="verb"/> salts a left-out food: one its clause names ("Die
+    /// Auberginen salzen."), or one the clause before only prepares ("Die Auberginen waschen, salzen.").
+    /// </summary>
     private static bool SaltsLeftOut(string sentence, int verb, IReadOnlyList<string> leftOut)
     {
-        var start = sentence.LastIndexOfAny(ClauseEnds, verb) + 1;
-        var end = sentence.IndexOfAny(ClauseEnds, verb);
-        return Foods(sentence[start..(end < 0 ? sentence.Length : end)], leftOut).Count > 0;
+        // An aside is no clause of its own: "Die Auberginen (geschält) salzen."
+        var text = Aside().Replace(sentence, m => m.Index < verb && verb < m.Index + m.Length ? m.Value : new string(' ', m.Length));
+        var start = text.LastIndexOfAny(ClauseEnds, verb) + 1;
+        var end = text.IndexOfAny(ClauseEnds, verb);
+        var clause = text[start..(end < 0 ? text.Length : end)];
+        if (Foods(clause, leftOut).Count > 0)
+        {
+            return true;
+        }
+
+        if (start < 2)
+        {
+            return false;
+        }
+
+        var earlier = text[(text.LastIndexOfAny(ClauseEnds, start - 2) + 1)..(start - 1)].TrimEnd();
+        return !clause.Trim(' ', '.', '!').Contains(' ', StringComparison.Ordinal)
+            && Preparing.Any(p => earlier.EndsWith(" " + p, StringComparison.OrdinalIgnoreCase))
+            && Foods(earlier, leftOut).Count > 0;
     }
 
     /// <summary>True when the salt at <paramref name="salt"/> follows a left-out food with a preposition in between, in the same clause.</summary>
     private static bool ServesLeftOut(string sentence, int salt, IReadOnlyList<string> leftOut)
     {
         var before = sentence[..WithDeterminer(sentence, salt)];
+        if (LastWord(before) is { } adjective && adjective.TrimEnd().EndsWith("em", StringComparison.OrdinalIgnoreCase))
+        {
+            before = before[..^adjective.Length]; // "mit grobem Salz"
+        }
+
         if (LastWord(before) is not { } word || !Prepositions.Contains(word.Trim()))
         {
             return false;
@@ -247,9 +277,9 @@ public static partial class StepLeaveOut
             return (start, end + next.Length - start, "");
         }
 
-        if (after.StartsWith(" (", StringComparison.Ordinal) || Joins.Any(j => after.StartsWith(j, StringComparison.Ordinal)))
+        if (BoundTo.Any(b => after.StartsWith(b, StringComparison.Ordinal)) || Joins.Any(j => after.StartsWith(j, StringComparison.Ordinal)))
         {
-            // "Mit X (und Salz)", "con X y con sal": what follows hangs on the mention.
+            // "Mit X (und Salz)", "Mit X & Salz", "con X y con sal": what follows hangs on the mention.
             return null;
         }
 
@@ -350,6 +380,9 @@ public static partial class StepLeaveOut
 
     [GeneratedRegex(@"(?<=\p{L}{3}[.!?;])\s+(?=\p{Lu})")]
     private static partial Regex SentenceEnd();
+
+    [GeneratedRegex(@"\([^)]*\)")]
+    private static partial Regex Aside();
 
     /// <summary>"Meersalz", "Kräutersalz".</summary>
     [GeneratedRegex(@"\b\p{L}+salz\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]

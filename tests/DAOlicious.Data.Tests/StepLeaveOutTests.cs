@@ -68,6 +68,12 @@ public class StepLeaveOutTests
     [Theory]
     [InlineData("Das Fleisch braten. Die Auberginen mit Salz bestreuen.", "Das Fleisch braten.")]
     [InlineData("Das Fleisch braten. Die Auberginen salzen.", "Das Fleisch braten.")]
+    [InlineData("Das Fleisch braten. Die Auberginen in Scheiben schneiden, salzen.", "Das Fleisch braten.")]
+    [InlineData("Das Fleisch braten. Auberginen würfeln & salzen.", "Das Fleisch braten.")]
+    [InlineData("Das Fleisch braten. Die Auberginen (geschält) salzen.", "Das Fleisch braten.")]
+    [InlineData("Das Fleisch braten. Die Auberginen mit grobem Meersalz bestreuen.", "Das Fleisch braten.")]
+    [InlineData("Das Fleisch braten. Auberginen würfeln, Nudelwasser salzen.", "Das Fleisch braten. Auberginen würfeln, Nudelwasser salzen.")]
+    [InlineData("Das Fleisch braten. Auberginen zugeben, salzen.", "Das Fleisch braten. Auberginen zugeben, salzen.")]
     [InlineData("Das Fleisch braten. Mit Salz, Auberginen anrichten.", "Das Fleisch braten. Mit Salz, Auberginen anrichten.")]
     public void Clean_SaltOnTheLeftOutFoodGoesAlong(string step, string expected) =>
         Assert.Equal(expected, StepLeaveOut.Clean(step, ["Auberginen"], ["Fleisch"]));
@@ -85,6 +91,9 @@ public class StepLeaveOutTests
     [InlineData("Die Nudeln kochen. Mit Meersalz, Pfeffer abschmecken.")]
     [InlineData("Die Nudeln kochen. Den Pfeffer mit Meersalz mörsern.", "Die Nudeln kochen.")]
     [InlineData("Die Nudeln mit Pfeffer (und Salz) würzen.")]
+    [InlineData("Die Nudeln kochen. Mit Pfeffer & Meersalz abschmecken.")]
+    [InlineData("Die Nudeln kochen. Mit Pfeffer/Meersalz würzen.")]
+    [InlineData("Die Nudeln kochen. Mit Pfeffer, Meersalz abschmecken.", "Die Nudeln kochen. Mit Meersalz abschmecken.")]
     [InlineData("Sazonar con Pfeffer y con sal.")]
     public void Clean_KeepsTheSaltASentenceAsksFor(string step, string? expected = null) =>
         Assert.Equal(expected ?? step, StepLeaveOut.Clean(step, ["Pfeffer"], ["Nudeln"]));
@@ -92,6 +101,7 @@ public class StepLeaveOutTests
     [Theory]
     [InlineData("Salz", "Kräftig salzen.")]
     [InlineData("Kräutersalz", "Das Kräutersalz zugeben.")]
+    [InlineData("Grobes Meersalz", "Grobes Meersalz zugeben.")]
     public void Clean_SaltThatIsLeftOutItselfGoes(string leftOut, string sentence) =>
         Assert.Equal("Die Nudeln kochen.", StepLeaveOut.Clean($"Die Nudeln kochen. {sentence}", [leftOut], ["Nudeln"]));
 
