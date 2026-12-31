@@ -231,10 +231,13 @@ public sealed partial class TraitMatcher
                 && FirstOtherWord(known, text, position, segmentEnd) is { } food
                 && !OnlyStates(text[food..segmentEnd]))
             {
+                if (NoFood.IsMatch(text, food))
+                {
+                    return (end, false);
+                }
+
                 // Not in front of a new purpose: what follows it would be cut off as its aside.
-                return NoFood.IsMatch(text, food) ? (end, false)
-                    : maybeAFood > context && maybeAFood < food ? (maybeAFood.Value, false)
-                    : (food, true);
+                return maybeAFood > context && maybeAFood < food ? (maybeAFood.Value, false) : (food, true);
             }
 
             // "zum Servieren: Butter"
