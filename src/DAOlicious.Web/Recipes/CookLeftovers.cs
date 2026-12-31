@@ -23,6 +23,10 @@ public static class CookLeftovers
     /// <summary>Most portions offered as a tap.</summary>
     public const int Offered = 4;
 
+    /// <summary>The numbers offered as a tap, from <paramref name="first"/> on; the portions cooked on top are always among them.</summary>
+    public static IEnumerable<int> Choices(int first, int expected) =>
+        Enumerable.Range(first, Offered + 1 - first).Union(expected >= first ? [expected] : []);
+
     /// <summary>Maps saying it later.</summary>
     public static IEndpointRouteBuilder MapCookLeftovers(this IEndpointRouteBuilder app)
     {

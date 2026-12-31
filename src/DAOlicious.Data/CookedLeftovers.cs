@@ -26,7 +26,8 @@ public static class CookedLeftovers
 
     /// <summary>
     /// Plans the rest of <paramref name="cooked"/> (its day, meal, recipe and party) for the next
-    /// day; null when that day has no free lunch or dinner, or already has the dish.
+    /// day; null only when that day has no free lunch or dinner. The dish standing in it already takes
+    /// just the meal it stands in: portions beyond that meal are eaten at the other one.
     /// </summary>
     public static PlannedLeftovers? Plan(IReadOnlyList<PlannedMeal> plan, PlannedMeal cooked, Func<string> newId)
     {
@@ -36,7 +37,7 @@ public static class CookedLeftovers
         var day = cooked.Day.AddDays(1);
         var next = plan.Where(m => m.Day == day).ToList();
         var free = Slots.Where(s => next.TrueForAll(m => m.Meal != s)).ToList();
-        if (free.Count == 0 || next.Exists(m => m.RecipeId == cooked.RecipeId))
+        if (free.Count == 0)
         {
             return null;
         }

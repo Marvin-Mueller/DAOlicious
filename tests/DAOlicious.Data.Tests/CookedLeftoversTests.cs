@@ -82,10 +82,21 @@ public class CookedLeftoversTests
     }
 
     [Fact]
-    public void Plan_NextDayFullOrWithTheDish_FindsNoPlace()
+    public void Plan_NextDayFull_FindsNoPlace() =>
+        Assert.Null(CookedLeftovers.Plan([Meal("a", 1, MealSlot.Lunch), Meal("b", 1, MealSlot.Dinner, "gratin")], Cooked, Ids()));
+
+    [Theory]
+    [InlineData(MealSlot.Dinner, null, MealSlot.Lunch)]
+    [InlineData(MealSlot.Lunch, null, MealSlot.Dinner)]
+    [InlineData(MealSlot.Dinner, "today", MealSlot.Lunch)]
+    [InlineData(MealSlot.Lunch, "today", MealSlot.Dinner)]
+    public void Plan_NextDayHasTheDish_AsItsOwnCookingOrARest_TakesTheOtherMeal(MealSlot taken, string? cookedIn, MealSlot free)
     {
-        Assert.Null(CookedLeftovers.Plan([Meal("a", 1, MealSlot.Lunch), Meal("b", 1, MealSlot.Dinner)], Cooked, Ids()));
-        Assert.Null(CookedLeftovers.Plan([Meal("a", 1, MealSlot.Dinner, "gratin")], Cooked, Ids()));
+        PlannedMeal[] plan = [Meal("today", 0, MealSlot.Dinner, "gratin"), Meal("a", 1, taken, "gratin") with { CookedIn = cookedIn }];
+
+        var planned = CookedLeftovers.Plan(plan, Cooked, Ids());
+
+        Assert.Equal((Friday.AddDays(1), free, "today"), (planned?.Eaten.Day, planned?.Eaten.Meal, planned?.Eaten.CookedIn));
     }
 
     [Fact]

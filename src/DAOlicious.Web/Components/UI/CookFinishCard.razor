@@ -42,7 +42,7 @@
         <fieldset class="cook-finish__group">
             <legend class="section__title">@T["Cook.Left"]</legend>
             <div class="segmented segmented--fill segmented--radio">
-                @foreach (var n in Enumerable.Range(0, CookLeftovers.Offered + 1).Union([expected]))
+                @foreach (var n in CookLeftovers.Choices(0, expected))
                 {
                     <label class="segmented__item">
                         <input type="radio" name="@CookLeftovers.Field" value="@n" checked="@(n == expected)" class="visually-hidden" />@n.ToString(T.Language.Culture)

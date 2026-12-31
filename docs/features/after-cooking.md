@@ -40,11 +40,11 @@ whatever the app can work out it does by itself, names it afterwards and takes i
 
 9. **What is left finds its own place.** "Portionen übrig?" on the same screen is one tap; portions
    cooked ahead in the week plan ("Vorkochen"), for a later day or for the freezer, are chosen already. Often it only shows after
-   the meal, so the today card asks "...: etwas übrig?" for the same six hours (`TodayLeftovers`).
+   the meal, so the today card asks "...: etwas übrig?" for the same six hours (`TodayLeftovers`), with the same numbers to tap.
    Nobody picks a place (`CookLeftovers.Store`): the rest is planned for the next day's first free lunch
    or dinner. **A place it had before stays:** when later meals already eat from this cooking, the portions
    left are theirs first (`CookedLeftovers.Waiting`), the dish counts as cooked, and only portions beyond them
-   need a new place. The rest goes into the freezer instead ("Zu Hause", `Freezer.PutIn`) when somebody
+   need a new place, which can be the other meal of the same day. The rest goes into the freezer instead ("Zu Hause", `Freezer.PutIn`) when somebody
    histamine-sensitive eats along, when it was cooked for the freezer, or when the next day is full (then the card says so).
    The today card keeps the advice to freeze it in sight, with how long the stored freezer rule gives
    it, and offers "Lieber einfrieren" and "Rückgängig". Only the next day is planned: how long a cooked

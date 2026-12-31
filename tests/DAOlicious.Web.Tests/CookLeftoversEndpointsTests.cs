@@ -203,6 +203,39 @@ public sealed partial class ShoppingEndpointsTests
     }
 
     [Fact]
+    public async Task Left_MoreThanTomorrowsDinnerEats_GoesToTomorrowsFreeLunch()
+    {
+        _ = await ChooseRobinAsync();
+        CookAhead(_robin.Id, 1);
+
+        _ = await FinishAsync((CookLeftovers.Field, "3"));
+
+        var tomorrow = Evening().AddDays(1);
+        Assert.Equal([MealSlot.Lunch, MealSlot.Dinner], MealPlans.GetAll().Where(m => m.Day == tomorrow).Select(m => m.Meal).Order());
+        Assert.Equal(0, FrozenPortions);
+        var today = await TextAsync("/");
+        Assert.Contains("1 Portion für", today, StringComparison.Ordinal);
+        Assert.Contains("2 Portionen für", today, StringComparison.Ordinal);
+        Assert.DoesNotContain("ist schon alles geplant.", today, StringComparison.Ordinal);
+
+        await LeftLaterAsync(CookedId(), (CookLeftovers.Field, "0"));
+        Assert.Equal(MealSlot.Dinner, Assert.Single(MealPlans.GetAll(), m => m.Day == tomorrow).Meal);
+    }
+
+    [Fact]
+    public async Task Left_MorePortionsCookedAheadThanTheUsualNumbers_AreOfferedLaterToo()
+    {
+        _ = await ChooseRobinAsync();
+        var day = Evening();
+        _ = MealPlans.Add(day, MealSlot.Dinner, "gratin", "Kartoffelgratin", _robin.Id, day);
+        MealPlans.SaveBatch(MealPlans.GetAll()[0].Id, [], CookLeftovers.Offered + 2, day);
+        _ = await FinishAsync();
+
+        using var today = await _client.GetAsync(new Uri("/", UriKind.Relative));
+        Assert.Contains($"name=\"{CookLeftovers.Field}\" value=\"{CookLeftovers.Offered + 2}\"", await today.Content.ReadAsStringAsync(), StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task Left_MoreThanTheLaterMealEats_OnlyTheOthersNeedAPlace()
     {
         _ = await ChooseRobinAsync();
