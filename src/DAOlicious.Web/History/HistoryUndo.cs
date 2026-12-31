@@ -173,7 +173,7 @@ public sealed class HistoryUndo(
                 }
                 else if (entry.Source == HistorySource.Cooked && household.Cooked.Find(entry.Group, now) is { } dish)
                 {
-                    canMove = CookFinish.GivesBack(household, dish, audiences.LocalDate(dish.At));
+                    canMove = CookFinish.GivesBack(household, dish, d => audiences.LocalDate(d.At));
                 }
 
                 // Once undone, the row says what had stayed, as long as it is there.

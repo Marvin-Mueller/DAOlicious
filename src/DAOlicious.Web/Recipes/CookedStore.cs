@@ -117,12 +117,13 @@ public sealed class CookedStore(HouseholdFolder household)
     /// What other dishes changed in the pantry after this one did: by when they arrived here, not by when
     /// they were cooked, because a tap that waited offline takes out late. In that order.
     /// </summary>
-    public IReadOnlyList<PantryTake> Since(CookedDish dish)
+    public IReadOnlyList<LaterTake> Since(CookedDish dish, Func<CookedDish, DateOnly> dayOf)
     {
         ArgumentNullException.ThrowIfNull(dish);
+        ArgumentNullException.ThrowIfNull(dayOf);
         lock (_gate)
         {
-            return [.. Load(dish.Stored).Where(d => d.Id != dish.Id && (d.Emptied ?? d.Took) > dish.Took).OrderBy(d => d.Took).SelectMany(d => d.Takes)];
+            return [.. Load(dish.Stored).Where(d => d.Id != dish.Id && (d.Emptied ?? d.Took) > dish.Took).OrderBy(d => d.Took).SelectMany(d => d.Takes.Select(t => new LaterTake(t, dayOf(d))))];
         }
     }
 
@@ -160,12 +161,10 @@ public sealed class CookedStore(HouseholdFolder household)
             }
 
             revert(dish);
-            _file.Save([.. Stored(now).Select(d => d switch
-            {
-                _ when d.Id == id => d with { Answers = [], Swaps = [], Undone = now },
-                { Undone: null } when d.Took > dish.Took => OpenedInstead(d, dish, dayOf(dish)),
-                _ => d,
-            })]);
+            var later = OpenedInstead([.. all.Where(d => d.Took > dish.Took).OrderBy(d => d.Took)], dish, dayOf);
+            _file.Save([.. Stored(now).Select(d => d.Id == id
+                ? d with { Answers = [], Swaps = [], Undone = now }
+                : later.Find(l => l.Id == d.Id) ?? d)]);
             return dish;
         }
     }
@@ -206,11 +205,29 @@ public sealed class CookedStore(HouseholdFolder household)
 
     private static bool IsSame(CookedDish dish, string recipeId, DateTimeOffset at) => dish.RecipeId == recipeId && (at - dish.At).Duration() < Lifetime;
 
-    /// <summary>A pack the undone dish had opened was opened by the next one that used it, so undoing that one too closes it. A day somebody set is not the dish's.</summary>
-    private static CookedDish OpenedInstead(CookedDish later, CookedDish undone, DateOnly cookedOn)
+    /// <summary>
+    /// A pack the undone dish had opened was opened by the next one that used it, so undoing that one too
+    /// closes it, and the dishes after that found it opened on that one's day. A day somebody set is not the dish's.
+    /// </summary>
+    private static List<CookedDish> OpenedInstead(IReadOnlyList<CookedDish> later, CookedDish undone, Func<CookedDish, DateOnly> dayOf)
     {
+        var cookedOn = dayOf(undone);
         var opened = undone.Takes.Where(t => !t.Gone && t.Before.Opened is null).Select(t => t.Before.Key).ToHashSet(StringComparer.Ordinal);
-        return later with { Takes = [.. later.Takes.Select(t => t.Before.Opened == cookedOn && opened.Contains(t.Before.Key) ? t with { Before = t.Before with { Opened = null } } : t)] };
+        Dictionary<string, DateOnly> next = [with(StringComparer.Ordinal)];
+        return [.. later.Select(d => d with { Takes = [.. d.Takes.Select(t => HandedOver(d, t))] })];
+
+        PantryTake HandedOver(CookedDish dish, PantryTake take)
+        {
+            var key = take.Before.Key;
+            if (take.Before.Opened != cookedOn || !opened.Contains(key))
+            {
+                return take;
+            }
+
+            DateOnly? found = next.TryGetValue(key, out var day) ? day : null;
+            _ = next.TryAdd(key, dayOf(dish));
+            return take with { Before = take.Before with { Opened = found } };
+        }
     }
 
     /// <summary>The cookings that count.</summary>

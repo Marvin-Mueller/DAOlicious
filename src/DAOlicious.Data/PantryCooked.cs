@@ -34,6 +34,11 @@ public sealed record PortionTakenOut(double Share, SubstitutionDto? Portion);
 /// <param name="Unclear">Some of it was used in an amount the app cannot take out, so the row stays as it was.</param>
 public sealed record PantryTake(PantryItem Before, IReadOnlyList<PantryAmount> Taken, bool Gone, bool Unclear);
 
+/// <summary>What a dish finished later changed, with the day it was cooked.</summary>
+/// <param name="Take">The change.</param>
+/// <param name="CookedOn">The day.</param>
+public sealed record LaterTake(PantryTake Take, DateOnly CookedOn);
+
 public static partial class Pantry
 {
     /// <summary>
@@ -167,16 +172,17 @@ public static partial class Pantry
     /// bought or changed since stays. A row that went comes back; one that cooking left and somebody
     /// removed since stays away, unless a later dish used up the rest: then it comes back with what this one
     /// took, opened on the day the later dish found. The pack counts as closed again when cooking had
-    /// opened it and no later dish used it; a day somebody set stays.
+    /// opened it and no later dish used it; otherwise the next dish that used it opened it, on its own day.
+    /// A day somebody set stays, unless it is the day of this dish: the two look the same.
     /// </summary>
     /// <param name="since">What dishes finished after this one changed, in that order.</param>
     public static IReadOnlyList<PantryItem> PutBack(
-        IReadOnlyList<PantryItem> pantry, IReadOnlyList<PantryTake> takes, DateOnly cookedOn, IReadOnlyList<PantryTake>? since = null)
+        IReadOnlyList<PantryItem> pantry, IReadOnlyList<PantryTake> takes, DateOnly cookedOn, IReadOnlyList<LaterTake>? since = null)
     {
         ArgumentNullException.ThrowIfNull(pantry);
         ArgumentNullException.ThrowIfNull(takes);
         var byKey = takes.ToDictionary(t => t.Before.Key);
-        var later = (since ?? []).ToLookup(t => t.Before.Key);
+        var later = (since ?? []).ToLookup(l => l.Take.Before.Key);
         var there = pantry.Select(p => p.Key).ToHashSet(StringComparer.Ordinal);
         return [.. pantry.Select(p => byKey.TryGetValue(p.Key, out var take)
                 ? p with
@@ -186,13 +192,25 @@ public static partial class Pantry
                     {
                         { Before.Opened: null } when p.Opened == cookedOn && !later.Contains(p.Key) => null,
                         { Gone: true } => p.Opened ?? take.Before.Opened,
+                        { Before.Opened: null } when p.Opened == cookedOn => NextOpened(p.Key) ?? p.Opened,
                         _ => p.Opened,
                     },
                 }
                 : p),
             .. takes.Where(t => t.Gone && !there.Contains(t.Before.Key)).Select(t => t.Before),
-            .. takes.Where(t => !t.Gone && t.Taken.Count > 0 && !there.Contains(t.Before.Key) && later[t.Before.Key].Any(l => l.Gone))
-                .Select(t => t.Before with { Amounts = t.Taken, Opened = later[t.Before.Key].First(l => l.Gone).Before.Opened ?? t.Before.Opened ?? cookedOn })];
+            .. takes.Where(t => !t.Gone && t.Taken.Count > 0 && !there.Contains(t.Before.Key) && later[t.Before.Key].Any(l => l.Take.Gone))
+                .Select(t => t.Before with { Amounts = t.Taken, Opened = OpenedBeforeItWent(t) })];
+
+        DateOnly? NextOpened(string key)
+        {
+            return later[key].FirstOrDefault(l => l.Take.Before.Opened == cookedOn)?.CookedOn;
+        }
+
+        DateOnly? OpenedBeforeItWent(PantryTake take)
+        {
+            var found = later[take.Before.Key].First(l => l.Take.Gone).Take.Before.Opened ?? take.Before.Opened ?? cookedOn;
+            return take.Before.Opened is null && found == cookedOn ? NextOpened(take.Before.Key) ?? found : found;
+        }
     }
 
     /// <summary>

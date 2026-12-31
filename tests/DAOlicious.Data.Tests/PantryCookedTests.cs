@@ -229,7 +229,7 @@ public sealed class PantryCookedTests
         Assert.Empty(cupboard.Rows);
 
         Assert.Empty(Pantry.PutBack(cupboard.Rows, first, Thursday));
-        var back = Pantry.PutBack(cupboard.Rows, first, Thursday, second);
+        var back = Pantry.PutBack(cupboard.Rows, first, Thursday, On(Thursday, second));
 
         Assert.Equal([new PantryAmount(200, "g")], Assert.Single(back).Amounts);
         Assert.Equal([new PantryAmount(400, "g")], Assert.Single(Pantry.PutBack(back, second, Thursday)).Amounts);
@@ -242,7 +242,7 @@ public sealed class PantryCookedTests
         var first = cupboard.Cook(Line("Kartoffeln", 200, "g"));
         var second = cupboard.Cook(Line("Kartoffeln", 200, "g"));
 
-        Assert.Equal(Thursday, Assert.Single(Pantry.PutBack(cupboard.Rows, first, Thursday, second)).Opened);
+        Assert.Equal(Thursday, Assert.Single(Pantry.PutBack(cupboard.Rows, first, Thursday, On(Thursday, second))).Opened);
         Assert.Null(Assert.Single(Pantry.PutBack(cupboard.Rows, first, Thursday)).Opened);
     }
 
@@ -256,7 +256,7 @@ public sealed class PantryCookedTests
         var first = cupboard.Cook(Line("Kartoffeln", 200, "g"));
         var second = cupboard.Cook(Line("Kartoffeln", 200, "g"));
 
-        var back = Pantry.PutBack(cupboard.Rows, first, Thursday, second);
+        var back = Pantry.PutBack(cupboard.Rows, first, Thursday, On(Thursday, second));
         Assert.Equal(day ?? Thursday, Assert.Single(back).Opened);
         // The undo of the first hands the opening over to the second.
         var handedOver = second.Select(t => t with { Before = t.Before with { Opened = day } }).ToList();
@@ -323,15 +323,29 @@ public sealed class PantryCookedTests
         Assert.Null(back.Opened);
     }
 
+    [Theory]
+    [InlineData(400)]
+    [InlineData(1000)]
+    public void PutBack_ALaterDishOnAnotherDay_OpenedItOnThatDay(int amount)
+    {
+        Cupboard cupboard = new([Row("Kartoffeln", new PantryAmount(amount, "g"))]);
+        var first = cupboard.Cook(Line("Kartoffeln", 200, "g"), Monday);
+        var second = cupboard.Cook(Line("Kartoffeln", 200, "g"));
+
+        Assert.Equal(Thursday, Assert.Single(Pantry.PutBack(cupboard.Rows, first, Monday, On(Thursday, second))).Opened);
+    }
+
+    private static LaterTake[] On(DateOnly day, IReadOnlyList<PantryTake> takes) => [.. takes.Select(t => new LaterTake(t, day))];
+
     private sealed class Cupboard(IReadOnlyList<PantryItem> rows)
     {
         public IReadOnlyList<PantryItem> Rows { get; private set; } = rows;
 
-        public IReadOnlyList<PantryTake> Cook(ShoppingEntry line)
+        public IReadOnlyList<PantryTake> Cook(ShoppingEntry line, DateOnly? day = null)
         {
             var uses = Pantry.Used(Rows, [line]);
             var takes = Pantry.Takes(Rows, uses, []);
-            Rows = Pantry.TakeOut(Rows, uses, [], Thursday);
+            Rows = Pantry.TakeOut(Rows, uses, [], day ?? Thursday);
             return takes;
         }
     }

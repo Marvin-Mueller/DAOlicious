@@ -125,7 +125,7 @@ public sealed class PantryStore(HouseholdFolder household, StapleStore? staples 
     /// put on the list off again, unless they still run low or somebody has ticked them off.
     /// </summary>
     /// <param name="since">What dishes finished after this one changed.</param>
-    public void PutBack(IReadOnlyList<PantryTake> takes, IReadOnlyCollection<string> restocked, DateOnly cookedOn, IReadOnlyList<PantryTake>? since = null)
+    public void PutBack(IReadOnlyList<PantryTake> takes, IReadOnlyCollection<string> restocked, DateOnly cookedOn, IReadOnlyList<LaterTake>? since = null)
     {
         ArgumentNullException.ThrowIfNull(restocked);
         lock (_gate)

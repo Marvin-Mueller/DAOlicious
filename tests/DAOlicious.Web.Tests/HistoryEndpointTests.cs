@@ -236,6 +236,59 @@ public sealed partial class ShoppingEndpointsTests
         Assert.Equal(day, row.Opened);
     }
 
+    /// <summary>The gratin of the day before yesterday opened the pack, the dish of today used it too.</summary>
+    [Theory]
+    [InlineData(1600, true)]
+    [InlineData(1600, false)]
+    [InlineData(5000, true)]
+    [InlineData(5000, false)]
+    public async Task History_DishesOnTwoDays_NoOpenedDayStaysBehind(double grams, bool earlierFirst)
+    {
+        SetupMash();
+        AtHome("Kartoffeln", grams);
+        Waited(TimeSpan.FromHours(48));
+        _ = await FinishAsync();
+        _ = _client.DefaultRequestHeaders.Remove(Pwa.InstantReplayMiddleware.AgeHeader);
+        var gratin = Newest.Id;
+        var today = _factory.Services.GetRequiredService<AudienceResolver>().Today();
+        var opened = Assert.Single(Pantry.All()).Opened;
+        Assert.Equal(today.AddDays(-2), opened);
+        _ = await FinishMashAsync();
+        var mash = Newest.Id;
+
+        _ = await UndoAsync(earlierFirst ? gratin : mash);
+        // Only one dish counts now, so the pack is open since that one.
+        Assert.Equal(earlierFirst ? today : opened, Assert.Single(Pantry.All()).Opened);
+        _ = await UndoAsync(earlierFirst ? mash : gratin);
+
+        var row = Assert.Single(Pantry.All());
+        Assert.Equal([new PantryAmount(grams, "g")], row.Amounts);
+        Assert.Null(row.Opened);
+    }
+
+    /// <summary>Two dishes of today used the pack the first one had opened: undoing the last leaves it open.</summary>
+    [Fact]
+    public async Task History_ThreeDishes_TheMiddleOneKeepsThePackOpen()
+    {
+        SetupMash();
+        AtHome("Kartoffeln", 5000);
+        Waited(TimeSpan.FromHours(48));
+        _ = await FinishAsync();
+        var first = Newest.Id;
+        _ = _client.DefaultRequestHeaders.Remove(Pwa.InstantReplayMiddleware.AgeHeader);
+        _ = await FinishMashAsync();
+        var middle = Newest.Id;
+        _ = await FinishAsync();
+        var last = Newest.Id;
+
+        _ = await UndoAsync(first);
+        _ = await UndoAsync(last);
+        Assert.Equal(_factory.Services.GetRequiredService<AudienceResolver>().Today(), Assert.Single(Pantry.All()).Opened);
+        _ = await UndoAsync(middle);
+
+        Assert.Null(Assert.Single(Pantry.All()).Opened);
+    }
+
     [Fact]
     public async Task History_CookedPutBack_LeavesARowSomebodyChangedAlone_AlsoAtTheNextUndo()
     {

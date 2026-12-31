@@ -133,7 +133,7 @@ public static class CookFinish
         lock (household.Folder.Gate)
         {
             CookedDish? dish = null;
-            var rows = household.Changed(now, () => dish = household.Cooked.Undo(id ?? "", now, DayOf, d => Revert(household, d, DayOf(d))));
+            var rows = household.Changed(now, () => dish = household.Cooked.Undo(id ?? "", now, DayOf, d => Revert(household, d, DayOf)));
             if (dish is not null && household.History.Recent(now).FirstOrDefault(e => e.Source == HistorySource.Cooked && e.Group == dish.Id && !e.IsUndone) is { } entry)
             {
                 household.History.SetMove(entry.Id, new HistoryMove(now, Undone: true, rows), now);
@@ -149,14 +149,14 @@ public static class CookFinish
     }
 
     /// <summary>Whether undoing a cooking would give back food or answers; not when somebody changed all of it since.</summary>
-    internal static bool GivesBack(HouseholdStores household, CookedDish dish, DateOnly cookedOn)
+    internal static bool GivesBack(HouseholdStores household, CookedDish dish, Func<CookedDish, DateOnly> dayOf)
     {
         var pantry = household.Pantry.All();
         var extras = household.Extras.Get(dish.RecipeId);
-        var since = household.Cooked.Since(dish);
-        return Pantry.Differs(pantry, Pantry.PutBack(pantry, dish.Takes, cookedOn, since))
+        var since = household.Cooked.Since(dish, dayOf);
+        return Pantry.Differs(pantry, Pantry.PutBack(pantry, dish.Takes, dayOf(dish), since))
             // A pack that only a later dish keeps open: undoing hands it over to that one, nobody changed anything.
-            || dish.Takes.Any(t => t is { Gone: false, Before.Opened: null } && since.Any(s => s.Before.Key == t.Before.Key && (s.Gone || pantry.Any(p => p.Key == s.Before.Key))))
+            || dish.Takes.Any(t => t is { Gone: false, Before.Opened: null } && since.Any(s => s.Take.Before.Key == t.Before.Key && (s.Take.Gone || pantry.Any(p => p.Key == t.Before.Key))))
             || dish.Answers.Any(a => StillTried(a, extras) || StillRated(a, extras) is not null)
             || household.SubstituteExperience.ForRecipe(dish.RecipeId).Any(dish.Swaps.Contains);
     }
@@ -255,9 +255,9 @@ public static class CookFinish
             : audiences.Resolve(ctx);
 
     /// <summary>Takes back what a cooking stored.</summary>
-    internal static void Revert(HouseholdStores household, CookedDish dish, DateOnly cookedOn)
+    internal static void Revert(HouseholdStores household, CookedDish dish, Func<CookedDish, DateOnly> dayOf)
     {
-        household.Pantry.PutBack(dish.Takes, [.. dish.Restocked.Select(s => s.Key)], cookedOn, household.Cooked.Since(dish));
+        household.Pantry.PutBack(dish.Takes, [.. dish.Restocked.Select(s => s.Key)], dayOf(dish), household.Cooked.Since(dish, dayOf));
         foreach (var answer in dish.Answers)
         {
             // An answer somebody changed since is theirs and stays.
