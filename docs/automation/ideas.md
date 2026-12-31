@@ -78,7 +78,7 @@ thread's last PR is merged; the idea agent then drops what the thread already di
 the slug out of this list for the rest.
 
 - **Foods only the steps name** (`foods-only-in-steps`): rated and shown like ingredients, builds on the check
-  over the foods of a draft (#1241 and its successor).
+  over the foods of a draft (#1257).
 - Start page "Today" and four tabs (#1156), then recipe page, week, shopping and help in the same thread
   (plan in that PR): `home-recipes-in-view`, `shopping-one-title`,
   `consolidate-shopping`, `today-card-large-text`, `wide-top-and-dock`.
