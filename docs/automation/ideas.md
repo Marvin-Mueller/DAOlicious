@@ -84,6 +84,8 @@ the slug out of this list for the rest.
   recipes found at night (#1118), cook together (#1119), bring back a missed dish (#1120), add a recipe (#1112).
 - Three big features the maintainer chose on 2026-12-25, each in its own thread: the recipe adapts to the
   kitchen, an evening from one sentence, the app learns everyone's taste.
+- Allergens missed in ingredient lines, one thread: `example-phrase-drops-food`, `breaded-dish-names`,
+  `nut-butters-english`, `filled-names-gap`, `instead-of-lines`, `small-trait-misses`.
 
 ## Core track (about 70 % of the feature work)
 
