@@ -170,7 +170,10 @@ _SEGMENT_RE = _regex(
 )
 
 # "zum Beispiel", "zum Teil" and "zur Hälfte" say nothing of what the food is for.
-_PART = r"(?:(?:gro(?:ß|ss)en|gr(?:ö|oe)(?:ß|ss)ten|kleinen)\s+)?(?:gro(?:ß|ss))?teil"
+# "zum grössten Teil" only in front of "ohne X plus": read as a purpose, it keeps the foods behind
+# it in the name ("Reis, zum grössten Teil Salami und Butter"), and with them their histamine.
+_BIG_PART = r"(?:(?:gro(?:ß|ss)en|gr(?:ö|oe)(?:ß|ss)ten|kleinen)\s+)?(?:gro(?:ß|ss))?teil"
+_PART = rf"{_BIG_PART}(?=\s+ohne\s+[\w-]+\s+(?:plus|[+&])\s)|teil"
 _PURPOSE_START_RE = _regex(rf"(?<=\S)\s+zu[mr]\s+(?!(?:beispiel|{_PART}|h(?:ä|ae)lfte)\b)(?=\w)")
 # Words without a verb: a food may stand right behind them ("Salz nach Belieben Pfeffer").
 _SHORT_PURPOSE_START_RE = _regex(

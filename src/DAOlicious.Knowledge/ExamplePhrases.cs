@@ -19,7 +19,7 @@ internal static partial class ExamplePhrases
     {
         var plain = OtherPick().Replace(Example().Replace(text, "z. B."), OtherPickMark);
         plain = PickWithout().Replace(plain, Joined);
-        return BehindWithout().Replace(plain, ", ").Replace(OtherPickMark, "oder", StringComparison.Ordinal);
+        return Mark().Replace(BehindWithout().Replace(plain, ", "), mark => mark.Groups["open"].Success ? mark.Groups["open"].Value + "oder" : ", oder");
     }
 
     /// <summary>What stands in for the dropped "ohne …": in "Nudeln, z. B. ohne Ei, glutenfrei" the pasta may hold gluten.</summary>
@@ -32,6 +32,13 @@ internal static partial class ExamplePhrases
 
     /// <summary>Keeps the respelled words apart from an "oder" that joins two foods of a list.</summary>
     private const string OtherPickMark = "\u0001";
+
+    /// <summary>
+    /// The comma keeps the free-from word of the first food off the other pick: "Glutenfreies Mehl zur Hälfte
+    /// Weizenmehl und 20 g Zucker".
+    /// </summary>
+    [GeneratedRegex("(?<open>^|[(])?[\\s,]*" + OtherPickMark)]
+    private static partial Regex Mark();
 
     private const string Pick = @"(?:(?<![\p{L}.])z\.?\s?b\.|\u0001)";
 
@@ -47,23 +54,23 @@ internal static partial class ExamplePhrases
 
     /// <summary>
     /// "Butter, zur Hälfte für den Fisch", "Butter, zum Teil geschmolzen, laktosefrei": said of the food in front, no
-    /// other pick.
+    /// other pick. And in "Vegane Sauce, zum Beispiel auf Thunfisch" the "auf" already adds the food.
     /// </summary>
     private const string NoPick =
-        @"\s*:?\s*(?:(?:f(?:ü|ue)rs?|zu[mr])(?!\p{L})|" + StateWord + @"(?:\s+" + StateWord + @")*\s*(?:$|[,;:()]))";
+        @"\s*:?\s*(?:(?:f(?:ü|ue)rs?|zu[mr])(?!\p{L})|(?:mit|aus|in|[ai]m|" + AddingWords.Pattern + @")(?!\p{L})|" + StateWord + @"(?:\s+" + StateWord + @")*\s*(?:$|[,;:()]))";
 
     /// <summary>The word, sign or amount another food starts with.</summary>
     private const string AddsFood =
         @"(?:\s+(?:und\s+)?(?:(?:mit|aus|in|im)(?!\p{L})|(?!" + AddingWords.OnNoFood + ")" + AddingWords.Pattern
-        + @"):?(?=\s*[\p{L}\d])|\s*[&+](?=\s*[\p{L}\d])|\s*(?=\d))";
+        + @"):?(?=\s*[\p{L}\d])|\s*[&+;](?=\s*[\p{L}\d])|\s+(?=(?:etwas|(?:ein\s+)?wenig)\s)|\s*(?=\d))";
 
-    [GeneratedRegex(@"[\s,]*" + Pick + @"\s*:?\s*(?:auch\s+|ganz\s+)?ohne\s(?:(?!" + AddsFood + @")[^,;()+&\d])*(?:(?<adds>" + AddsFood + @")|(?<=z\.?\s?b\.[^,;()]*)(?<free>\s*,\s*)(?=(?:\p{L}*frei|vegan|vegetarisch|pflanzlich)(?:e[mnrs]?)?(?!\p{L})))?", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    [GeneratedRegex(@"[\s,]*" + Pick + @"\s*:?\s*(?:auch\s+|ganz\s+)?ohne\s(?:(?!" + AddsFood + @")[^,;()+&\d])*(?:(?<adds>" + AddsFood + @")|(?<=z\.?\s?b\.[^,;()]*)(?<free>\s*,\s*)(?=(?:\p{L}*frei|vegan|vegetarisch|pflanzlich)(?:e[mnrs]?)?\s*(?:$|[,;:()])))?", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex PickWithout();
 
     [GeneratedRegex(@"(?<=(?<!\p{L})ohne\s[^,;()]{1,60})\s+(?=" + Pick + ")", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex BehindWithout();
 
-    [GeneratedRegex(@"(?<![\p{L}-])zum\s+(?:beispiel|bsp\.?)(?![\p{L}-])", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    [GeneratedRegex(@"(?<![\p{L}-])zum\s+(?:beispiel|bsp(?:\.|(?!\.)))(?![\p{L}-])(?!" + NoPick + ")", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex Example();
 
     [GeneratedRegex(

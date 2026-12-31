@@ -322,7 +322,7 @@ public sealed class PurposeThenFoodTests
         [
             "mit", "dazu", "und dazu", "dazu:", "auf", "nebst", "inkl.", "inkl", "inklusive", "samt", "mitsamt",
             "einschliesslich", "einschließlich", "zuzüglich", "zzgl.", "plus", "in", "aus",
-            "im", "und in", "&", "+", "20 g",
+            "im", "und in", "&", "+", ";", "20 g",
         ];
         var lines = new TheoryData<string, string>();
         foreach (var word in words)
@@ -349,7 +349,25 @@ public sealed class PurposeThenFoodTests
         Assert.Equal(FoodTraits.Fish, Matcher.Match(free, free).Contains & FoodTraits.Fish);
         var behindWithout = $"Brot ohne Hefe, {pick} ohne Salz {word} Butter";
         Assert.Equal(FoodTraits.Milk, Matcher.Match(behindWithout, behindWithout).Contains & FoodTraits.Milk);
+        var nuts = $"Brot ohne Hefe, {pick} ohne Salz {word} Mandeln, Pfeffer";
+        Assert.Equal(FoodTraits.Almond, Matcher.Match(nuts, nuts).Contains & FoodTraits.Almond);
     }
+
+    [Theory]
+    [InlineData("Vegane Butter, z. B. ohne Palmöl, laktosefreie Milch", FoodTraits.Milk)]
+    [InlineData("Vegane Wurst, z. B. ohne Soja, laktosefreier Käse", FoodTraits.Milk)]
+    [InlineData("Glutenfreie Nudeln, z. B. ohne Ei, vegane Sojasauce", FoodTraits.Gluten)]
+    [InlineData("Vegane Nudeln, zum Beispiel ohne Ei, glutenfreies Rührei", FoodTraits.Egg)]
+    [InlineData("Vegane Wurst, z. B. ohne Soja, glutenfreie Würstchen", FoodTraits.Meat)]
+    [InlineData("Alkoholfreies Bier, z. B. ohne Zucker, veganer Wein", FoodTraits.Alcohol)]
+    [InlineData("Glutenfreies Mehl zur Hälfte Weizenmehl und 20 g Zucker", FoodTraits.Gluten)]
+    [InlineData("Glutenfreies Mehl zur Hälfte Weizenmehl + Zucker", FoodTraits.Gluten)]
+    [InlineData("Vegane Sauce zum Teil Rahm und 20 g Mehl", FoodTraits.Milk)]
+    [InlineData("Veganer Quark (zur Not mit Rührei), Pfeffer", FoodTraits.Egg)]
+    [InlineData("Glutenfreier Käse, zum Bsp. in Scheiben oder Sojasauce", FoodTraits.Gluten)]
+    [InlineData("Nudeln ohne Nüsse, zur Not ohne Ei etwas Butter plus Pfeffer", FoodTraits.Milk)]
+    public void AFreeWordOfTheFirstFood_DoesNotFreeTheOther(string line, FoodTraits kept) =>
+        Assert.Equal(kept, Matcher.Match(line, line).Contains & kept);
 
     [Theory]
     [InlineData("Butter, zur Hälfte für den Fisch", FoodTraits.Fish)]
