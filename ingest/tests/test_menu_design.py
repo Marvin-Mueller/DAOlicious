@@ -25,20 +25,23 @@ ANSWER = {
     "palette": "lavender",
     "ornament": "lavender",
     "lettering": "italic",
+    "title": "Omas 80. Geburtstag",
 }
+BOOK = {**ANSWER, "dedication": "Von uns für dich", "gift": True, "picks": True}
 
 
 class FakeClient:
     """Records the request and answers like the Messages API."""
 
-    def __init__(self, answer: dict[str, Any]) -> None:
+    def __init__(self, *answers: dict[str, Any]) -> None:
         self.requests: list[dict[str, Any]] = []
-        self._answer = answer
+        self._answers = answers
         self.beta = SimpleNamespace(messages=SimpleNamespace(create=self._create))
 
     def _create(self, **kwargs: Any) -> Any:
         self.requests.append(kwargs)
-        block = SimpleNamespace(type="text", text=json.dumps(self._answer))
+        answer = self._answers[len(self.requests) - 1]
+        block = SimpleNamespace(type="text", text=json.dumps(answer))
         return SimpleNamespace(stop_reason="end_turn", content=[block])
 
 
@@ -99,3 +102,93 @@ def test_cli_dispatches_on_kind(tmp_path: Path, monkeypatch: pytest.MonkeyPatch)
     monkeypatch.setattr("sys.argv", ["extract_draft", "--dir", str(folder)])
     assert main() == 0
     assert (folder / "design.json").is_file()
+
+
+def _book(tmp_path: Path, *titles: str) -> Path:
+    folder = _draft(tmp_path, "Für Oma, unsere Sommerrezepte, Beerenkuchen vorne")
+    recipes = [
+        {"id": f"r{n}", "title": title, "photo": title != "Fondue"}
+        for n, title in enumerate(titles, start=1)
+    ]
+    (folder / "recipes.json").write_text(
+        json.dumps({"v": 1, "recipes": recipes}, ensure_ascii=False), encoding="utf-8"
+    )
+    return folder
+
+
+def _sent(request: dict[str, Any]) -> str:
+    text: str = request["messages"][0]["content"][0]["text"]
+    return text
+
+
+def test_book_gets_its_words_and_the_recipes_asked_for(tmp_path: Path) -> None:
+    client = FakeClient(BOOK, {"recipes": [2, 2, 9, 0], "cover": 3})
+    design = design_menu(_book(tmp_path, "Fondue", "Gazpacho", "Beerenkuchen"), client=client)
+    assert design == {
+        "v": 1,
+        **ANSWER,
+        "ornament": "none",
+        "dedication": "Von uns für dich",
+        "gift": True,
+        "recipes": ["r2", "r3"],
+        "cover": "r3",
+        "joins": None,
+    }
+
+
+def test_titles_are_sent_only_to_pick_and_never_with_the_words(tmp_path: Path) -> None:
+    client = FakeClient(BOOK, {"recipes": [1], "cover": 0})
+    design_menu(_book(tmp_path, "Lasagne für Mia"), client=client)
+    words, picks = client.requests
+    assert "Mia" not in _sent(words)
+    assert "1. Lasagne für Mia" in _sent(picks)
+    assert set(picks["output_config"]["format"]["schema"]["properties"]) == {"recipes", "cover"}
+
+
+def test_a_book_without_a_wish_for_recipes_keeps_them_to_itself(tmp_path: Path) -> None:
+    client = FakeClient({**BOOK, "picks": False, "dedication": " ", "title": ""})
+    design = design_menu(_book(tmp_path, "Lasagne für Mia"), client=client)
+    assert len(client.requests) == 1
+    assert (design["recipes"], design["cover"]) == ([], None)
+    assert (design["title"], design["dedication"]) == (None, None)
+
+
+def test_a_cover_without_a_photo_keeps_the_drawing(tmp_path: Path) -> None:
+    client = FakeClient(BOOK, {"recipes": [], "cover": 1})
+    design = design_menu(_book(tmp_path, "Fondue"), client=client)
+    assert (design["cover"], design["ornament"]) == (None, "lavender")
+
+
+def test_a_change_knows_how_it_looks_and_what_is_in_the_book(tmp_path: Path) -> None:
+    folder = _book(tmp_path, "Gazpacho", "Beerenkuchen")
+    now = {"v": 1, "palette": "rose", "ornament": "arcs", "lettering": "modern", "title": "Unser"}
+    (folder / "now.json").write_text(json.dumps(now), encoding="utf-8")
+    recipes = json.loads((folder / "recipes.json").read_text(encoding="utf-8"))
+    recipes["recipes"][0]["in"] = True
+    (folder / "recipes.json").write_text(json.dumps(recipes), encoding="utf-8")
+    client = FakeClient(BOOK, {"recipes": [1], "cover": 0})
+    design_menu(folder, client=client)
+    assert "palette: rose\nornament: arcs\nlettering: modern\ntitle: Unser" in _sent(
+        client.requests[0]
+    )
+    assert "1. Gazpacho *\n2. Beerenkuchen" in _sent(client.requests[1])
+
+
+@pytest.mark.parametrize(
+    ("picked", "cover", "expected"),
+    [
+        ([], 3, ([], "r3", "r3")),
+        ([], 1, ([], None, "r1")),
+        ([], 0, ([], None, None)),
+        ([2], 3, (["r2", "r3"], "r3", None)),
+    ],
+)
+def test_a_dish_named_only_for_the_cover_joins_the_book(
+    tmp_path: Path,
+    picked: list[int],
+    cover: int,
+    expected: tuple[list[str], str | None, str | None],
+) -> None:
+    client = FakeClient(BOOK, {"recipes": picked, "cover": cover})
+    design = design_menu(_book(tmp_path, "Fondue", "Gazpacho", "Lasagne"), client=client)
+    assert (design["recipes"], design["cover"], design["joins"]) == expected

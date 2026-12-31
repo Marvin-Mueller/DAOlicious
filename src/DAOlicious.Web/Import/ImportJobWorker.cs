@@ -279,7 +279,7 @@ public sealed partial class ImportJobWorker(
         return outcome;
     }
 
-    /// <summary>Keeps the picked print design for the household that described it, then drops the folder with the words.</summary>
+    /// <summary>Keeps the picked print design for the household that described it, for a cookbook also its words and recipes, then drops the folder with the words.</summary>
     private static async Task<ImportOutcome> DesignMenuAsync(IServiceScope scope, IRecipeImporter importer, ImportJob job, CancellationToken ct)
     {
         var drafts = DraftsOf(scope, job);
@@ -287,12 +287,30 @@ public sealed partial class ImportJobWorker(
         try
         {
             var outcome = await importer.ExtractDraftAsync(drafts.FolderOf(id), ct).ConfigureAwait(false);
-            var designs = job.HouseholdId is { } household
-                ? scope.ServiceProvider.GetRequiredService<Household.HouseholdRegistry>().Find(household)?.MenuDesigns
-                : scope.ServiceProvider.GetRequiredService<Planning.MenuDesignStore>();
-            return !outcome.IsSuccess || (drafts.DesignOf(id) is { } design && designs?.Add(design) == true)
-                ? outcome
-                : ImportOutcome.Failed(new TextRef("Booklet.Design.Own.Failed"));
+            if (!outcome.IsSuccess)
+            {
+                return outcome;
+            }
+
+            var stores = job.HouseholdId is { } household ? scope.ServiceProvider.GetRequiredService<Household.HouseholdRegistry>().Find(household) : null;
+            var designs = job.HouseholdId is null ? scope.ServiceProvider.GetRequiredService<Planning.MenuDesignStore>() : stores?.MenuDesigns;
+            var books = job.HouseholdId is null ? scope.ServiceProvider.GetRequiredService<Cookbooks.CookbookStore>() : stores?.Cookbook;
+            if (drafts.DesignOf(id) is not { } design || !Planning.MenuDesignStore.IsValid(design))
+            {
+                return ImportOutcome.Failed(new TextRef("Booklet.Design.Own.Failed"));
+            }
+
+            // The book keeps its design itself: trying out changes must not push out the menus' designs.
+            if (drafts.BookWishOf(id) is { } wish)
+            {
+                books?.Change(b => b.Follow(wish, design));
+            }
+            else
+            {
+                _ = designs?.Add(design);
+            }
+
+            return outcome;
         }
         finally
         {

@@ -69,9 +69,11 @@ public sealed partial class MenuDesignStore(HouseholdFolder household)
 
     private List<MenuDesign> Load() => _file.Load(IsValid) ?? [];
 
-    /// <summary>The person's accent changes with a setting, so a design of one's own has to say its colour.</summary>
-    private static bool IsValid(MenuDesign design) =>
-        IsId(design.Key) && design.Name is { Length: > 0 and <= MaxName }
+    /// <summary>
+    /// Whether it is made of known values. The person's accent changes with a setting, so a design of one's own has to say its colour.
+    /// </summary>
+    public static bool IsValid(MenuDesign design) =>
+        design is not null && IsId(design.Key) && design.Name is { Length: > 0 and <= MaxName }
         && Enum.IsDefined(design.Palette) && design.Palette != MenuPalette.Accent
         && Enum.IsDefined(design.Ornament) && Enum.IsDefined(design.Lettering);
 

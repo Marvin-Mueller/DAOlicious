@@ -48,7 +48,7 @@ public sealed class CookbookBuilder(CookbookStore books, RecipeExtrasStore extra
         var usualCover = printed.Find(p => p.Sheet.Image is { } image && image.StartsWith(RecipePhotoPaths.Own, StringComparison.Ordinal))
             ?? printed.Find(p => p.Sheet.Image is not null);
         return new PrintedCookbook(
-            [.. favourites.Select(f => new CookbookChoice(f.Item.Id, f.Item.Title, f.Chapter, !leftOut.Contains(f.Item.Id)))],
+            [.. favourites.Select(f => new CookbookChoice(f.Item.Id, f.Item.Title, f.Chapter, !leftOut.Contains(f.Item.Id), RecipeImage.For(f.Item.ImagePath, f.Extras) is not null))],
             printed,
             household,
             printed.Find(p => p.Id == book.Cover && p.Sheet.Image is not null) ?? usualCover,

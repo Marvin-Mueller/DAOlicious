@@ -4,7 +4,11 @@
    light also in dark mode, with drawing, kicker, title and folio, and the picker of its looks. *@
 <section class="section" aria-labelledby="ds-paper">
     <h2 id="ds-paper" class="section__title">@Title</h2>
-    <MenuDesignPicker Name="ds-menu-design" Chosen="MenuDesign.Festive" Suggested="MenuDesign.Festive" />
+    <MenuDesignPicker Name="ds-menu-design" Chosen="MenuDesign.Festive" Suggested="MenuDesign.Festive">
+        <Preview Context="design">
+            <CookbookCover Preview="true" Title="@T["Booklet.Name.Default"]" Art="@design.Art" />
+        </Preview>
+    </MenuDesignPicker>
     <div class="menu-sheets @MenuDesign.Festive.Css">
         <div class="menu-paper menu-paper--art">
             <img class="menu-paper__art" src="@Assets[MenuDesign.Festive.Art!]" alt="" />
