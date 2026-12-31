@@ -6,8 +6,8 @@ namespace DAOlicious.Web.Shopping;
 
 /// <summary>
 /// Puts the ticked lines away once a trip is over (<see cref="TripDone"/>, docs/features/pantry.md
-/// point 3), for households that use the pantry and new ones with their first shopping. Noted in the history, one entry per day, so it
-/// can be undone as a whole.
+/// point 3), for households that use the pantry and new ones with their first shopping. Noted in
+/// the history, one entry per day, so it can be undone as a whole.
 /// </summary>
 public static class TripPutAway
 {
@@ -36,18 +36,12 @@ public static class TripPutAway
             }
 
             var due = TripDone.Due(household.ShoppingList.Stored(), now, today, Undone(household, now));
-            if (due.Count == 0)
-            {
-                return null;
-            }
-
-            var entry = household.Record(HistorySource.PutAway, now,
-                () => household.Pantry.PutAway(household.ShoppingList.Take(due), today),
-                group: () => Group + today.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture));
-
-            // Reading the areas notes that "At home" has joined, before an undo can empty it again: that is what makes the undo last.
-            _ = household.Areas.Get();
-            return entry;
+            // An undo empties "At home" again, and only this note tells that it was there: without it, nothing goes home.
+            return due.Count == 0 || (household.Pantry.All().Count == 0 && !household.Areas.TryJoin(SettlingPart.Pantry))
+                ? null
+                : household.Record(HistorySource.PutAway, now,
+                    () => household.Pantry.PutAway(household.ShoppingList.Take(due), today),
+                    group: () => Group + today.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture));
         }
     }
 
@@ -56,7 +50,7 @@ public static class TripPutAway
     /// settling in and "At home" has never held anything, so its first shopping starts it (ADR 0099).
     /// </summary>
     private static bool KeepsAtHome(HouseholdStores household) =>
-        household.Pantry.All().Count > 0 || !household.Areas.Get().Shows(SettlingPart.Pantry);
+        household.Pantry.All().Count > 0 || household.Areas.NeverJoined(SettlingPart.Pantry);
 
     /// <summary>True while every ticked line still goes home by itself; after an undo they wait for a tap.</summary>
     public static bool GoesByItself(HouseholdStores household, DateTimeOffset now)

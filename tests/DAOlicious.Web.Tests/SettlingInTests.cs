@@ -62,8 +62,11 @@ public sealed class SettlingInTests : IDisposable
         Assert.True(Home().ShoppingList.AddOwn(item));
         Home().ShoppingList.Toggle(ShoppingList.KeyOf(item));
         _clock.Now += TripDone.AllBought;
-        return TripPutAway.Run(Home(), _clock.Now, DateOnly.FromDateTime(_clock.Now.Date));
+        return LookAtTheTrip();
     }
+
+    /// <summary>The round in the background; nobody opens the app.</summary>
+    private HistoryEntry? LookAtTheTrip() => TripPutAway.Run(Home(), _clock.Now, DateOnly.FromDateTime(_clock.Now.Date));
 
     [Fact]
     public void FirstShopping_GoesHomeByItself_AndBringsThePantry()
@@ -81,14 +84,47 @@ public sealed class SettlingInTests : IDisposable
     public void FirstShopping_TakenBack_NeverGoesHomeByItselfAgain()
     {
         OpenAppOnDay(0);
-        Assert.NotNull(AfterShopping("Milch"));
-        // What the undo does to the pantry; no page was opened in between.
-        Assert.True(Home().Pantry.UseUp(ShoppingList.KeyOf("Milch")));
+        var entry = Assert.IsType<HistoryEntry>(AfterShopping("Milch"));
+        _ = Home().Move(entry.Id, _clock.Now);
+        Assert.Empty(Home().Pantry.All());
+        _clock.Now += TripDone.AllBought;
+        Assert.Null(LookAtTheTrip());
+        Assert.True(Assert.Single(Home().ShoppingList.Stored()).Done);
 
         OpenAppOnDay(40);
 
         Assert.Null(AfterShopping("Brot"));
         Assert.Empty(Home().Pantry.All());
+        Assert.False(TripPutAway.GoesByItself(Home(), _clock.Now));
+    }
+
+    [Fact]
+    public void LookingWhetherATripIsOver_BringsNoPartUnseen()
+    {
+        OpenAppOnDay(0);
+        foreach (var day in new[] { 7, 14, 28 })
+        {
+            _clock.Now = new(Start.AddDays(day), new(12, 0), TimeSpan.Zero);
+            Assert.Null(LookAtTheTrip());
+        }
+
+        OpenAppOnDay(30);
+
+        var settling = Assert.IsType<SettlingIn>(Home().Areas.Get().Settling);
+        Assert.Equal(SettlingPart.Diary, settling.NewOn(Start.AddDays(30)));
+        _ = Assert.Single(settling.Joined);
+    }
+
+    [Fact]
+    public void FirstShopping_BringsNothingElseThatIsReady()
+    {
+        OpenAppOnDay(0);
+        _clock.Now = new(Start.AddDays(8), new(12, 0), TimeSpan.Zero);
+        Assert.NotNull(AfterShopping("Milch"));
+
+        OpenAppOnDay(9);
+
+        Assert.Equal(SettlingPart.Diary, Home().Areas.Get().Settling!.NewOn(Start.AddDays(9)));
     }
 
     [Fact]
