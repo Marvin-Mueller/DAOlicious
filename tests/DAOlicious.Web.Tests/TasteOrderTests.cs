@@ -175,6 +175,37 @@ public sealed class TasteOrderTests
     }
 
     [Fact]
+    public void Fill_PrefersAnAffordableDishNobodyDislikes_WhenTheSeasonalOneIsTooDear()
+    {
+        var december = new RecipeSeason(SeasonMask.Of([12]), new Dictionary<int, int>());
+        RecipeListItem[] recipes = [Recipe("saison-teuer", "kürbis") with { Season = december }, Recipe("günstig", "linse"), Recipe("günstig-ungeliebt", "lachs")];
+
+        Assert.Equal(["günstig", "günstig-ungeliebt"], FillWithin(10, recipes, dear: "saison-teuer", cheap: 5));
+    }
+
+    [Fact]
+    public void Fill_WithABudget_RatherRepeatsAnIngredient_ThanPlansWhatSomebodyDislikes()
+    {
+        RecipeListItem[] recipes = [Recipe("reis-1", "reis"), Recipe("reis-2", "reis"), Recipe("teuer", "huhn"), Recipe("ungeliebt", "lachs")];
+
+        var week = FillWithin(12, recipes, dear: "teuer", cheap: 4);
+
+        Assert.Equal(["reis-1", "reis-2"], week.Take(2).Order(StringComparer.Ordinal));
+        Assert.Equal("ungeliebt", Assert.Single(week.Skip(2)));
+    }
+
+    /// <summary>The week for somebody who does not like salmon: one dear dish, the others cost the same.</summary>
+    private static List<string> FillWithin(decimal budget, RecipeListItem[] recipes, string dear, decimal cheap)
+    {
+        var taste = new WeekFillTaste(Learn([Person(Kim, "lachs")], NoExtras, recipes), NoExtras, Monday, favourites: false);
+        var result = WeekFill.Fill(
+            recipes, NoExtras, [], Monday, Monday, budget: new WeekFillBudget(budget, 0, r => r.Id == dear ? 30 : cheap), taste: taste);
+
+        Assert.True(result.StoppedAtBudget);
+        return [.. result.Picks.Select(p => p.Recipe.Id)];
+    }
+
+    [Fact]
     public void Fill_StopsAtTheBudget_WhenTheDislikedDishIsTooDearToo()
     {
         RecipeListItem[] recipes = [Recipe("teuer", "huhn"), Recipe("auch-teuer", "lachs")];

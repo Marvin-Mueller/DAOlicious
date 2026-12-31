@@ -59,15 +59,15 @@ public static class WeekFill
     /// <see cref="Suggest"/>, within a weekly <paramref name="budget"/> when there is one
     /// (docs/features/budget.md point 8): within the same category rank, and after Green before
     /// Yellow, the cheaper candidate comes first (unknown cost counts as the median of the known
-    /// ones); season and variety still choose among them as without a budget. The fill stops,
-    /// leaving the remaining evenings open, as soon as the next pick would take the week's cost
-    /// over the budget. A recipe's cost counts all its items, also those another meal of the
+    /// ones); season and variety still choose among them as without a budget. A pick that would take the
+    /// week's cost over the budget gives way to a dish of an equally good category and verdict that
+    /// fits; the fill stops, leaving the remaining evenings open, once there is none. A recipe's cost counts all its items, also those another meal of the
     /// week buys too, so the fill rather stops early than goes over. Cost never changes a
     /// verdict and never ranks a recipe above a better category or a Yellow one above a Green one.
     /// With a <paramref name="taste"/>, each evening first asks for what it wishes among the dishes of the
     /// best category and the same verdict (<see cref="WeekFillTaste"/>): the people's turns go round, every
-    /// third evening is something new, and what somebody dislikes comes after everything else. When the budget
-    /// has no room for the other dishes, a disliked one that fits is planned before the fill stops.
+    /// third evening is something new, and what somebody dislikes comes after everything else, also
+    /// among the dishes that still fit the budget.
     /// </summary>
     public static WeekFillResult Fill(
         IReadOnlyList<RecipeListItem> evaluated,
@@ -115,14 +115,16 @@ public static class WeekFill
                 var left = budget.Budget - spent;
                 if (costs[pick.Recipe.Id] > left)
                 {
-                    // Disliked dishes were only kept for last: they come before an evening stays open.
-                    var affordable = KeptForLast(candidates, pick, day, taste).Where(c => costs[c.Recipe.Id] <= left).ToList();
+                    // Season and variety may have passed over a cheaper dish: it comes before an evening stays open.
+                    var affordable = candidates.Where(c =>
+                        costs[c.Recipe.Id] <= left
+                        && (c.Rank, c.Recipe.PickOrder).CompareTo((pick.Rank, pick.Recipe.PickOrder)) <= 0).ToList();
                     if (affordable.Count == 0)
                     {
                         return new WeekFillResult(picks, StoppedAtBudget: true);
                     }
 
-                    pick = Choose(affordable, day, neighbours, taste);
+                    pick = Choose(Wished(affordable, day, taste), day, neighbours, taste);
                 }
 
                 spent += costs[pick.Recipe.Id];
@@ -157,19 +159,6 @@ public static class WeekFill
             : pool.FindIndex(c => c.Rank == best && taste?.Wish(c.Recipe, day) == wish && InSeason(c.Recipe, day) && !c.Mains.Overlaps(neighbours));
         return pool[Math.Max(index, Math.Max(varied, 0))];
     }
-
-    /// <summary>
-    /// The disliked dishes <see cref="Wished"/> left out although their category and verdict are as good as
-    /// those of <paramref name="pick"/>; none when the pick is a disliked dish itself.
-    /// </summary>
-    private static IEnumerable<(RecipeListItem Recipe, int Rank, HashSet<string> Mains)> KeptForLast(
-        List<(RecipeListItem Recipe, int Rank, HashSet<string> Mains)> candidates,
-        (RecipeListItem Recipe, int Rank, HashSet<string> Mains) pick, DateOnly day, WeekFillTaste? taste) =>
-        taste is null || taste.Wish(pick.Recipe, day) == TasteStep.Disliked
-            ? []
-            : candidates.Where(c =>
-                (c.Rank, c.Recipe.PickOrder).CompareTo((pick.Rank, pick.Recipe.PickOrder)) <= 0
-                && taste.Wish(c.Recipe, day) == TasteStep.Disliked);
 
     /// <summary>
     /// The candidates in the order the evening wishes them, within category and verdict. The sort is
