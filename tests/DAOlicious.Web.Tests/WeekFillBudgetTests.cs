@@ -89,6 +89,20 @@ public sealed class WeekFillBudgetTests
     }
 
     [Fact]
+    public void ACheaperDishStepsIn_WhenTheSeasonalOneIsTooDear()
+    {
+        var december = new RecipeSeason(SeasonMask.Of([12]), new Dictionary<int, int>());
+        RecipeListItem[] recipes = [Recipe("seasonal") with { Season = december }, Recipe("cheap"), Recipe("soup", tag: "suppe")];
+
+        // The soup would fit too, but a lighter category never steps in for a main dish.
+        var fill = WeekFill.Fill(recipes, NoExtras, [], Monday, Today,
+            budget: Budget(10, new() { ["seasonal"] = 30, ["cheap"] = 5, ["soup"] = 2 }));
+
+        Assert.Equal(["cheap"], Ids(fill));
+        Assert.True(fill.StoppedAtBudget);
+    }
+
+    [Fact]
     public void AWeekAlreadyOverBudget_PlansNothing()
     {
         var fill = WeekFill.Fill([Recipe("a")], NoExtras, [], Monday, Today,

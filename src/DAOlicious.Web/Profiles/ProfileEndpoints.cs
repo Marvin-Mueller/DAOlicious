@@ -25,6 +25,11 @@ public static class ProfileEndpoints
         _ = app.MapGet("/for/choose", (
             HttpContext ctx, AudienceResolver audiences, string? person, string? group, string? all, string? guests, string? returnUrl) =>
         {
+            if (FromAnotherSite(ctx.Request))
+            {
+                return Results.LocalRedirect(SafeReturnUrl(returnUrl));
+            }
+
             Remember(ctx, audiences, NextKey(audiences, audiences.Resolve(ctx), person, group, all));
             if (guests is not null)
             {
@@ -51,7 +56,11 @@ public static class ProfileEndpoints
         // Older links (single profile id or "alle").
         _ = app.MapGet("/profile/choose", (HttpContext ctx, AudienceResolver audiences, string? id, string? returnUrl) =>
         {
-            Remember(ctx, audiences, audiences.Resolve(id).Key);
+            if (!FromAnotherSite(ctx.Request))
+            {
+                Remember(ctx, audiences, audiences.Resolve(id).Key);
+            }
+
             return Results.LocalRedirect(SafeReturnUrl(returnUrl));
         });
 
@@ -223,6 +232,13 @@ public static class ProfileEndpoints
     internal static T? ParseEnum<T>(string? value)
         where T : struct, Enum =>
         Enum.TryParse<T>(value, out var parsed) && Enum.IsDefined(parsed) && !int.TryParse(value, out _) ? parsed : null;
+
+    /// <summary>
+    /// Whether another website's link or form sent the browser here: such a request opens the page but
+    /// changes no choice. Browsers without the header and typed addresses count as this site.
+    /// </summary>
+    private static bool FromAnotherSite(HttpRequest request) =>
+        request.Headers["Sec-Fetch-Site"].ToString() is "cross-site" or "same-site";
 
     /// <summary>The selection after one tap: a person toggles, a group or "alle" replaces.</summary>
     private static string NextKey(AudienceResolver audiences, ActiveAudience current, string? person, string? group, string? all) =>

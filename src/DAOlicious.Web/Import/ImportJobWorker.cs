@@ -65,6 +65,7 @@ public sealed partial class ImportJobWorker(
             return;
         }
 
+        ModelAccess.SetFor(job.HouseholdId);
         ImportOutcome outcome;
         try
         {
@@ -76,7 +77,7 @@ public sealed partial class ImportJobWorker(
             {
                 ImportJobKind.Reevaluate => await importer.ReevaluateAsync(progress, ct).ConfigureAwait(false),
                 ImportJobKind.Discover when job.Day is { } day => await queue.RunGivingWayAsync(stop => importer.DiscoverAsync(day, stop), ct).ConfigureAwait(false),
-                ImportJobKind.ExtractDraft or ImportJobKind.ExtractReceipt or ImportJobKind.MatchPlate or ImportJobKind.ExtractLabel => await ExtractAsync(DraftsOf(scope, job), importer, job.DraftId!, ct).ConfigureAwait(false),
+                ImportJobKind.ExtractDraft or ImportJobKind.ExtractReceipt or ImportJobKind.MatchPlate or ImportJobKind.ExtractLabel or ImportJobKind.ExtractList => await ExtractAsync(DraftsOf(scope, job), importer, job.DraftId!, ct).ConfigureAwait(false),
                 ImportJobKind.Recognise => await RecogniseAsync(DraftsOf(scope, job), importer, job, ct).ConfigureAwait(false),
                 ImportJobKind.DesignMenu => await DesignMenuAsync(scope, importer, job, ct).ConfigureAwait(false),
                 ImportJobKind.CookbookPdf => await importer.LayOutCookbookAsync(DraftsOf(scope, job).FolderOf(job.DraftId!), ct).ConfigureAwait(false),

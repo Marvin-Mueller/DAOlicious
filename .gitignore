@@ -17,6 +17,9 @@ obj/
 data/sighi-cache.json
 # Nutrition food table (BLS 4.0, ADR 0031) also comes from the private data repo.
 data/nutrition-cache.json
+# Logos of the chains (trademarks) also come from the private data repo.
+data/market-logos/*
+!data/market-logos/README.md
 .data-repo/
 *.local.*
 data/sighi-merkblatt.local.pdf

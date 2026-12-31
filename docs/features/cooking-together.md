@@ -12,7 +12,7 @@ split of work between people ([shopping-together.md](shopping-together.md)).
 1. **Start.** "Zu zweit kochen" on the cooking mode's first screen (`CookTogetherStart.razor`)
    asks only who is at the stove and who prepares. With fewer than two people (guests do not
    count) or fewer than two screens it is not shown. The second phone joins by itself when it has
-   the recipe open; otherwise the recipe list says "Ihr kocht zu zweit" and leads there.
+   the recipe open; otherwise the start page says "Ihr kocht zu zweit" and leads there.
 2. **The division** (`CookDivision`, `StepWork`, pure and computed for display like the step
    timers, so it covers every stored recipe, our versions and translations without a schema
    change). The words of a step say what kind of work it is: goes on in the pan (the default),

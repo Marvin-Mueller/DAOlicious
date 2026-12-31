@@ -92,6 +92,7 @@ jobs:
           if [ -f .data-repo/sighi-cache.json ]; then
             cp .data-repo/sighi-cache.json data/sighi-cache.json
             [ ! -f .data-repo/nutrition-cache.json ] || cp .data-repo/nutrition-cache.json data/nutrition-cache.json
+            [ ! -d .data-repo/market-logos ] || find .data-repo/market-logos -name "*.svg" -o -name "*.png" | xargs -r cp -t data/market-logos/
             rm -rf .data-repo
           fi
           if [ ! -f data/sighi-cache.json ]; then
@@ -100,7 +101,7 @@ jobs:
           fi
 
       - if: steps.check.outputs.ready == 'true'
-        uses: superfly/flyctl-actions/setup-flyctl@master
+        uses: superfly/flyctl-actions/setup-flyctl@bbcd1a56a152a17ba6a0f72011ea586b7364cbaa # master, 2026-12-31
 
       - name: Create app (first time only)
         if: steps.check.outputs.ready == 'true'

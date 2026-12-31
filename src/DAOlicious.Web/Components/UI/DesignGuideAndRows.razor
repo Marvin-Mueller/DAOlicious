@@ -1,5 +1,5 @@
-@* Two step-by-step building blocks on /design: the guide steps of a how-to page, and the recipe
-   form's rows (one ingredient or step per row, "×" and "+", js/recipe-rows.js). *@
+@* Building blocks of rows on /design: the guide steps of a how-to page, the recipe form's rows (one
+   ingredient or step per row, "×" and "+", js/recipe-rows.js) and the card that leads to the cookbook. *@
 <section class="section" aria-labelledby="ds-guide">
     <h2 id="ds-guide" class="section__title">Anleitungsschritte</h2>
     <ol class="guide-steps">
@@ -13,4 +13,9 @@
     <div class="form">
         <RecipeDraftFields Prefix="Ds." Title="Kartoffelstock" Ingredients="@(["1 kg Kartoffeln", "200 ml Milch"])" Steps="@(["Kartoffeln weich kochen.", "Mit der Milch stampfen."])" />
     </div>
+</section>
+
+<section class="section" aria-labelledby="ds-cookbook">
+    <h2 id="ds-cookbook" class="section__title">Kochbuch-Karte</h2>
+    <CookbookCard />
 </section>
