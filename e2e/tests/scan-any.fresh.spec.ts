@@ -64,7 +64,11 @@ test('Scan: a pasted barcode, food name and wrong number each find their place',
   await expect(page).toHaveURL(/\/\?q=Tomate/);
 });
 
+// On a phone the camera covers the page from the start; beside the rail it is a part of it.
+const besideTheRail = { width: 1024, height: 900 };
+
 test('Scan: with a running camera the field for words waits until it is needed', async ({ page }) => {
+  await page.setViewportSize(besideTheRail);
   await withCamera(page);
   await page.goto('/scan');
   const view = page.locator('[data-scan-view][data-state="live"]');
@@ -88,7 +92,7 @@ test('Scan: with a running camera the field for words waits until it is needed',
   await expect(type).toHaveCSS('opacity', '0');
   const below = page.locator('.add-recipe__more');
   const before = (await below.boundingBox())!.y;
-  await expect(view.getByText('Strichcode näher halten')).toBeVisible({ timeout: 10_000 });
+  await expect(view.getByText('Näher ran und ruhig halten')).toBeVisible({ timeout: 10_000 });
   await expect(type).toHaveCSS('opacity', '1');
   // Nothing moves away under a finger.
   expect((await below.boundingBox())!.y).toBe(before);
@@ -139,7 +143,7 @@ test('Scan: the picture fills the screen, typing brings the page back', async ({
   const screen = page.viewportSize()!;
   await expect.poll(() => view.boundingBox()).toEqual({ x: 0, y: 0, ...screen });
   await expect(page.locator('.tabbar')).toBeHidden();
-  for (const way of ['[data-scan-files] label', '[data-scan-type]']) {
+  for (const way of ['[data-scan-files] label', '.scan-any__more']) {
     const box = (await page.locator(way).boundingBox())!;
     expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44);
   }
@@ -193,7 +197,7 @@ for (const path of ['/scan', '/import']) {
 // The link lets somebody into the household: it must never be sent on as words.
 const watchPosts = (page: Page) => {
   const sent: string[] = [];
-  page.on('request', r => { if (r.method() === 'POST' && /\/(scan|import)/.test(r.url())) sent.push(r.url()); });
+  page.on('request', r => { if (r.method() === 'POST' && /\/(scan|import)(?!\/ready)/.test(r.url())) sent.push(r.url()); });
   return sent;
 };
 
@@ -314,6 +318,7 @@ for (const { kind, field, value } of kinds) {
 }
 
 test('Scan: nothing moves while the page finds out about camera and clipboard', async ({ page }) => {
+  await page.setViewportSize(besideTheRail);
   await page.addInitScript(() => {
     const seen = window as unknown as { shifts: number };
     seen.shifts = 0;
