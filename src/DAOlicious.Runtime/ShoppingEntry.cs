@@ -50,6 +50,7 @@ public sealed record ShoppingPerson(string Name, IntoleranceSettings Settings, d
 /// All entries of one merged line share it.</param>
 /// <param name="LeftOut">True: the recipe page leaves the line out (<see cref="LeftOutLines"/>), so it is not
 /// bought, only named. False: the household put it back on the list. Null: never left out.</param>
+/// <param name="DoneAt">When it was ticked off, to notice the end of a trip (<c>TripDone</c>); null = open, or ticked before this was kept.</param>
 /// <param name="BoughtAt">Market the entry was ticked off at, set and cleared by the store with the tick; null = open or unknown.</param>
 public sealed record ShoppingEntry(
     string Id,
@@ -72,6 +73,7 @@ public sealed record ShoppingEntry(
     bool Basic = false,
     string? MarketId = null,
     bool? LeftOut = null,
+    DateTimeOffset? DoneAt = null,
     string? BoughtAt = null);
 
 /// <summary>Entries with the same name merged into one line of the list.</summary>
