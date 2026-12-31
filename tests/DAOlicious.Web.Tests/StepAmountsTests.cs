@@ -172,12 +172,12 @@ public sealed class StepAmountsTests
         Assert.Empty(StepAmounts.ForAll([first, later], [Line(raw, name, 4, "EL")])[0]);
 
     [Theory]
-    [InlineData("2 EL Raps\u00f6l", "Restliches \u00d6l zugeben.", true)]
-    [InlineData("5 Knoblauchzehen", "Restlichen Knoblauch hacken.", true)]
-    [InlineData("2 Eier", "Mit dem restlichen verquirlten Ei bestreichen.", true)]
-    [InlineData("50 g Frischk\u00e4se", "Restlichen K\u00e4se zugeben.", false)]
-    public void TheRestOfAnotherLine_LeavesTheAmount(string other, string later, bool shown) =>
-        Assert.Equal(shown, StepAmounts.ForAll(["Gouda untermischen.", later], [Line("100 g Gouda", "Gouda", 100), Line(other, other.Split(' ')[^1], 2)])[0].Count == 1);
+    [InlineData("2 EL Raps\u00f6l", "Raps\u00f6l", "Restliches \u00d6l zugeben.", true)]
+    [InlineData("5 Knoblauchzehen", "Knoblauchzehen", "Restlichen Knoblauch hacken.", true)]
+    [InlineData("2 Eier", "Eier", "Mit dem restlichen verquirlten Ei bestreichen.", true)]
+    [InlineData("50 g Frischk\u00e4se", "Frischk\u00e4se", "Restlichen K\u00e4se zugeben.", false)]
+    public void TheRestOfAnotherLine_LeavesTheAmount(string other, string name, string later, bool shown) =>
+        Assert.Equal(shown, StepAmounts.ForAll(["Gouda untermischen.", later], [Line("100 g Gouda", "Gouda", 100), Line(other, name, 2)])[0].Count == 1);
 
     [Theory]
     [InlineData("dairy", true)]
