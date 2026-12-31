@@ -1,5 +1,6 @@
 using System.Net;
 using DAOlicious.Data;
+using DAOlicious.Web.Household;
 using DAOlicious.Web.Planning;
 using DAOlicious.Web.Recipes;
 
@@ -8,11 +9,18 @@ namespace DAOlicious.Web.Tests;
 /// <summary>What was left of a dish: said when finishing or later on the today card, the app finds the place.</summary>
 public sealed partial class ShoppingEndpointsTests
 {
-    private MealPlanStore MealPlans => new(new Household.HouseholdFolder(_dir));
+    private MealPlanStore MealPlans => new(new HouseholdFolder(_dir));
 
     private int FrozenPortions => Freezer.PortionsOf(Pantry.All(), "gratin");
 
     private Task<HttpResponseMessage> ChooseRobinAsync() => _client.GetAsync(new Uri($"/profile/choose?id={_robin.Id}", UriKind.Relative));
+
+    /// <summary>The day an evening's cooking belongs to: after midnight it is still the day before.</summary>
+    private static DateOnly Evening() => DateOnly.FromDateTime(TimeZoneInfo
+        .ConvertTime(DateTimeOffset.UtcNow, Profiles.AudienceZone.Find(Profiles.AudienceZone.DefaultId))
+        .DateTime.AddHours(-Profiles.AudienceResolver.ResetHour));
+
+    private string CookedId() => Assert.Single(new CookedStore(new HouseholdFolder(_dir)).Recent(DateTimeOffset.UtcNow)).Id;
 
     private async Task LeftLaterAsync(string id, params (string Name, string Value)[] fields)
     {
@@ -57,7 +65,7 @@ public sealed partial class ShoppingEndpointsTests
         _ = await ChooseRobinAsync();
         Assert.Equal("/recipe/gratin", await FinishAsync());
         Assert.Contains("Etwas übrig von Kartoffelgratin?", await TextAsync("/"), StringComparison.Ordinal);
-        var id = Assert.Single(new CookedStore(new Household.HouseholdFolder(_dir)).Recent(DateTimeOffset.UtcNow)).Id;
+        var id = CookedId();
 
         await LeftLaterAsync(id, (CookLeftovers.Field, "3"));
         Assert.Equal(2, MealPlans.GetAll().Count);
@@ -92,9 +100,7 @@ public sealed partial class ShoppingEndpointsTests
     public async Task Left_PortionsCookedForTheFreezer_AreChosenAlready_AndGoInOnce()
     {
         _ = await ChooseRobinAsync();
-        // The day of the evening: after midnight it is still the day before.
-        var now = TimeZoneInfo.ConvertTime(DateTimeOffset.UtcNow, Profiles.AudienceZone.Find(Profiles.AudienceZone.DefaultId));
-        var day = DateOnly.FromDateTime(now.DateTime.AddHours(-Profiles.AudienceResolver.ResetHour));
+        var day = Evening();
         _ = MealPlans.Add(day, MealSlot.Dinner, "gratin", "Kartoffelgratin", _robin.Id, day);
         MealPlans.SaveBatch(MealPlans.GetAll()[0].Id, [], 2, day);
 
@@ -118,6 +124,64 @@ public sealed partial class ShoppingEndpointsTests
 
         Assert.Equal(0, FrozenPortions);
         Assert.Empty(MealPlans.GetAll());
+        Assert.DoesNotContain("Etwas übrig", await TextAsync("/"), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Left_SaidLaterOnAnotherPhone_FollowsThePeopleItWasCookedFor()
+    {
+        _ = await FinishAsync();
+        _ = await ChooseRobinAsync();
+
+        await LeftLaterAsync(CookedId(), (CookLeftovers.Field, "2"));
+
+        Assert.Equal(2, FrozenPortions);
+        Assert.Empty(MealPlans.GetAll());
+        Assert.Contains("Im Kühlschrank bildet sich Histamin.", await TextAsync("/"), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Left_OfAPlannedDish_IsNotBoughtAgain_AndNamedOnce()
+    {
+        _ = await ChooseRobinAsync();
+        var day = Evening();
+        _ = MealPlans.Add(day, MealSlot.Dinner, "gratin", "Kartoffelgratin", _robin.Id, day);
+        var bought = await BuyWeekAsync();
+
+        var next = await FinishAsync((CookLeftovers.Field, "2"));
+
+        Assert.Equal(2, MealPlans.GetAll().Count);
+        Assert.True(MealPlans.GetAll().Single(m => m.Day == day).Cooked);
+        Assert.Equal(bought, await BuyWeekAsync());
+        Assert.DoesNotContain("Koch gleich", await TextAsync("/week"), StringComparison.Ordinal);
+        var today = await TextAsync("/");
+        Assert.Contains("2 Portionen für", today, StringComparison.Ordinal);
+        Assert.DoesNotContain("today-left__dish", today, StringComparison.Ordinal);
+
+        using var undo = await PostAsync("/recipe/gratin", CookFinish.UndoPath, new() { ["id"] = next.Split('=')[^1] });
+        Assert.False(Assert.Single(MealPlans.GetAll()).Cooked);
+
+        async Task<List<string>> BuyWeekAsync()
+        {
+            using var resp = await PostAsync("/week", "/week/shopping", new() { ["week"] = day.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture) });
+            Assert.Equal(HttpStatusCode.Redirect, resp.StatusCode);
+            return [.. new Shopping.ShoppingListStore(Path.Combine(_dir, Shopping.ShoppingListStore.FileName)).GetAll().Select(e => $"{e.Name} {e.Amount} {e.Unit}")];
+        }
+    }
+
+    [Fact]
+    public async Task Left_WithoutAFreeMealAndWithoutAFreezer_IsNotAsked()
+    {
+        _ = await ChooseRobinAsync();
+        new FeatureAreaStore(new HouseholdFolder(_dir)).Save(FeatureAreaChoice.With([FeatureArea.WeekPlan]));
+        Assert.Contains("Portionen übrig?", await TextAsync(CookPath), StringComparison.Ordinal);
+
+        var tomorrow = Evening().AddDays(1);
+        _ = MealPlans.Add(tomorrow, MealSlot.Lunch, "old-gratin", "Altes Gratin", _robin.Id, tomorrow);
+        _ = MealPlans.Add(tomorrow, MealSlot.Dinner, "old-gratin", "Altes Gratin", _robin.Id, tomorrow);
+
+        Assert.DoesNotContain("Portionen übrig?", await TextAsync(CookPath), StringComparison.Ordinal);
+        _ = await FinishAsync();
         Assert.DoesNotContain("Etwas übrig", await TextAsync("/"), StringComparison.Ordinal);
     }
 }

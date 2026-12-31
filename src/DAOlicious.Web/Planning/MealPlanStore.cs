@@ -152,14 +152,19 @@ public sealed class MealPlanStore(HouseholdFolder household)
         {
             planned = CookedLeftovers.Plan(all, cooked, StoreText.NewId);
             all.AddRange(planned?.Added ?? []);
+            if (planned?.CookedId is { } id)
+            {
+                var index = all.FindIndex(e => e.Id == id);
+                all[index] = all[index] with { Cooked = true };
+            }
         });
         return planned;
     }
 
-    /// <summary>Takes <see cref="PlanLeftovers"/> and a freezer mark back; what somebody changed since stays.</summary>
-    public void TakeBackLeftovers(IReadOnlyCollection<string> added, string? frozenId, DateOnly today) => Change(today, all =>
+    /// <summary>Takes <see cref="PlanLeftovers"/> and a freezer mark back (<see cref="CookedLeftovers.TakeBack"/>): the rest leaves the plan also when it was moved since.</summary>
+    public void TakeBackLeftovers(IReadOnlyCollection<string> added, string? frozenId, string? cookedId, DateOnly today) => Change(today, all =>
     {
-        var kept = CookedLeftovers.TakeBack(all, added, frozenId);
+        var kept = CookedLeftovers.TakeBack(all, added, frozenId, cookedId);
         all.Clear();
         all.AddRange(kept);
     });

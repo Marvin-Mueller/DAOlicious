@@ -44,8 +44,8 @@ public enum MealSlot
 /// freezer, or the portions of a <paramref name="FromFreezer"/> meal were taken out.
 /// </param>
 /// <param name="Cooked">
-/// Written into the plan after it was cooked, so a later meal can eat what was left of it
-/// (docs/features/after-cooking.md): nothing is bought for it any more.
+/// Already cooked, and a later meal eats what was left of it (docs/features/after-cooking.md):
+/// nothing is bought or cooked for it any more.
 /// </param>
 public sealed record PlannedMeal(
     string Id,

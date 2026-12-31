@@ -36,6 +36,27 @@ public class CookedLeftoversTests
         Assert.NotNull(planned);
         var eaten = Assert.Single(planned.Added);
         Assert.Equal((MealSlot.Dinner, "a"), (eaten.Meal, eaten.CookedIn));
+        Assert.Equal("a", planned.CookedId);
+    }
+
+    [Fact]
+    public void Plan_DishPlannedAsARest_CountsTheDishItEatsFromAsCooked()
+    {
+        PlannedMeal[] plan = [Meal("lunch", 0, MealSlot.Lunch, "gratin"), Meal("dinner", 0, MealSlot.Dinner, "gratin") with { CookedIn = "lunch" }];
+
+        var planned = CookedLeftovers.Plan(plan, Cooked, Ids());
+
+        Assert.Equal(("lunch", "lunch"), (planned?.Eaten.CookedIn, planned?.CookedId));
+    }
+
+    [Fact]
+    public void TakeBack_OpensAPlannedDishAgain_WithoutRemovingIt()
+    {
+        PlannedMeal[] plan = [Meal("a", 0, MealSlot.Dinner, "gratin") with { Cooked = true }, Meal("rest", 2, MealSlot.Lunch, "gratin") with { CookedIn = "a" }];
+
+        var back = Assert.Single(CookedLeftovers.TakeBack(plan, ["rest"], null, "a"));
+
+        Assert.Equal(("a", false), (back.Id, back.Cooked));
     }
 
     [Fact]

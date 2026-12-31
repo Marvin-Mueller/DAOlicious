@@ -17,9 +17,11 @@ public sealed record CookedAnswer(string PersonId, bool? Tolerated, int? Stars, 
 /// <param name="Meal">The meal of that day.</param>
 /// <param name="Added">Ids of the entries this put into the week plan.</param>
 /// <param name="FrozenId">Planned meal whose freezer portions these are.</param>
-/// <param name="Histamine">Frozen because somebody at the table is histamine-sensitive.</param>
+/// <param name="Histamine">Somebody who eats it is histamine-sensitive.</param>
+/// <param name="CookedId">The planned dish this marked as cooked.</param>
 public sealed record CookedLeft(
-    int Portions, DateOnly? Eaten, MealSlot? Meal, IReadOnlyList<string> Added, string? FrozenId = null, bool Histamine = false)
+    int Portions, DateOnly? Eaten, MealSlot? Meal, IReadOnlyList<string> Added, string? FrozenId = null, bool Histamine = false,
+    string? CookedId = null)
 {
     /// <summary>Whether they go into the freezer.</summary>
     [System.Text.Json.Serialization.JsonIgnore]
@@ -42,6 +44,7 @@ public sealed record CookedLeft(
 /// <param name="Swaps">The answers stored for substitutes.</param>
 /// <param name="Left">What was left of it, once somebody said so.</param>
 /// <param name="Emptied">When a later tap said that something it had left is empty; null when none did.</param>
+/// <param name="Party">"Today for" key of the people it was cooked for; null in entries from before it was kept.</param>
 public sealed record CookedDish(
     string Id,
     string RecipeId,
@@ -53,7 +56,8 @@ public sealed record CookedDish(
     IReadOnlyList<CookedAnswer> Answers,
     IReadOnlyList<SubstituteAnswer> Swaps,
     CookedLeft? Left = null,
-    DateTimeOffset? Emptied = null)
+    DateTimeOffset? Emptied = null,
+    string? Party = null)
 {
     /// <summary>What left the pantry in an amount to name, or completely.</summary>
     [System.Text.Json.Serialization.JsonIgnore]

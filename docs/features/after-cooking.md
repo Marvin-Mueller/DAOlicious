@@ -47,9 +47,13 @@ whatever the app can work out it does by itself, names it afterwards and takes i
    The today card keeps the advice to freeze it in sight, with how long the stored freezer rule gives
    it, and offers "Lieber einfrieren" and "Rückgängig". Only the next day is planned: how long a cooked
    dish keeps in the fridge has no stored rule with a source yet.
+   Who eats along is the party it was cooked for (`CookedDish.Party`), whichever phone answers. Without
+   "Zu Hause" and without a free meal the next day nothing is asked. In today's plan the line stands in
+   the dish's own row and does not name it again.
 10. **The rest is a normal batch.** It is planned as cooked in today's meal ([meal-prep.md](meal-prep.md)).
-   A dish cooked without a plan is written into today first, marked `PlannedMeal.Cooked`, so nothing is
-   bought for it again.
+   A dish cooked without a plan is written into today first. Both it and a dish that was planned are marked
+   `PlannedMeal.Cooked`, so nothing is bought or suggested to cook for the rest. Undo takes the mark off a
+   planned dish, and one that was only written in leaves the plan.
 
 ## Rejected
 - **Asking where the rest should go:** the app knows the plan and who is at the table; changing it

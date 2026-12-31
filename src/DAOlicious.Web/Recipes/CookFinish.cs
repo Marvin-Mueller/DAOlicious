@@ -86,7 +86,7 @@ public static class CookFinish
             done || RecipeVersionText.Load(services.GetRequiredService<IRecipeQuery>(), recipe.Id, language, version) is not { } stored
                 ? []
                 : PantryCooked.Uses(PantryCooked.Lines(services, stored, audience, extras.Servings, version), household.Pantry),
-            dish?.Left is null && CookLeftovers.Possible(household) ? CookLeftovers.Expected(services, recipe.Id, now) : null);
+            dish?.Left is null && CookLeftovers.HasPlace(services, recipe.Id, now) ? CookLeftovers.Expected(services, recipe.Id, now) : null);
     }
 
     /// <summary>Form value that names a substitute.</summary>
@@ -139,7 +139,7 @@ public static class CookFinish
         {
             // The recipe's own title: each phone shows its language, and the freezer rules know no other.
             var title = services.GetRequiredService<IRecipeQuery>().GetById(recipe.Id)?.Title ?? recipe.Title;
-            var dish = before ?? new CookedDish(StoreText.NewId(), recipe.Id, title, at, now, [], [], [], []);
+            var dish = before ?? new CookedDish(StoreText.NewId(), recipe.Id, title, at, now, [], [], [], [], Party: audience.Key);
             if (before is null)
             {
                 var lines = PantryCooked.Lines(services, recipe, audience, household.Extras.Get(recipe.Id).Servings, version);

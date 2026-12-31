@@ -3,7 +3,8 @@ namespace DAOlicious.Data;
 /// <summary>What planning the rest of a cooking put into the week plan.</summary>
 /// <param name="Eaten">The meal that eats the rest.</param>
 /// <param name="Added">Every new entry: that meal, and the cooked dish itself when it was not planned.</param>
-public sealed record PlannedLeftovers(PlannedMeal Eaten, IReadOnlyList<PlannedMeal> Added);
+/// <param name="CookedId">The planned dish that counts as cooked from now on, so it is not bought again for the rest; null when none has to be marked.</param>
+public sealed record PlannedLeftovers(PlannedMeal Eaten, IReadOnlyList<PlannedMeal> Added, string? CookedId = null);
 
 /// <summary>
 /// The rest of a dish that was just cooked (docs/features/after-cooking.md): it is eaten at the
@@ -41,10 +42,16 @@ public static class CookedLeftovers
         }
 
         var batch = Of(plan, cooked.Day, cooked.RecipeId);
+        if (batch is not null)
+        {
+            // Planned as a rest itself: what was bought and cooked is the dish it eats from.
+            batch = CookOnce.CookedIn(plan).GetValueOrDefault(batch.Id) ?? batch;
+        }
+
         List<PlannedMeal> added = batch is null ? [cooked with { Id = newId(), Cooked = true }] : [];
         var source = batch ?? added[0];
         var eaten = new PlannedMeal(newId(), day, free[0], source.RecipeId, source.RecipeTitle, source.AudienceKey, CookedIn: source.Id);
-        return new PlannedLeftovers(eaten, [.. added, eaten]);
+        return new PlannedLeftovers(eaten, [.. added, eaten], batch is { Cooked: false } ? batch.Id : null);
     }
 
     /// <summary>The meal of the day this dish was cooked for, if it was planned; the last one when it is planned twice.</summary>
@@ -55,10 +62,11 @@ public static class CookedLeftovers
     }
 
     /// <summary>
-    /// The plan without the entries <paramref name="added"/> for a rest, and with the freezer mark
-    /// of <paramref name="frozenId"/> open again. The cooked dish stays while another meal eats from it.
+    /// The plan without the entries <paramref name="added"/> for a rest, wherever they were moved since,
+    /// and with the freezer mark of <paramref name="frozenId"/> and the cooked mark of
+    /// <paramref name="cookedId"/> open again. A dish written in as cooked stays while another meal eats from it.
     /// </summary>
-    public static IReadOnlyList<PlannedMeal> TakeBack(IReadOnlyList<PlannedMeal> plan, IReadOnlyCollection<string> added, string? frozenId)
+    public static IReadOnlyList<PlannedMeal> TakeBack(IReadOnlyList<PlannedMeal> plan, IReadOnlyCollection<string> added, string? frozenId, string? cookedId = null)
     {
         ArgumentNullException.ThrowIfNull(plan);
         ArgumentNullException.ThrowIfNull(added);
@@ -66,6 +74,7 @@ public static class CookedLeftovers
         var rest = plan.Where(m => !eaten.Contains(m.Id)).ToList();
         return [.. rest
             .Where(m => !(added.Contains(m.Id) && m.Cooked && rest.TrueForAll(o => o.CookedIn != m.Id)))
-            .Select(m => m.Id == frozenId ? m with { FreezerDone = false } : m)];
+            .Select(m => m.Id == frozenId ? m with { FreezerDone = false } : m)
+            .Select(m => m.Id == cookedId ? m with { Cooked = false } : m)];
     }
 }

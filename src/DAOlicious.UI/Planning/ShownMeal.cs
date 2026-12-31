@@ -44,7 +44,7 @@ public sealed record ShownMeal(PlannedMeal Entry, string Title, Verdict? Verdict
     /// <summary>Day of that cooking, when it is not the day before.</summary>
     public DateOnly? CookedOn { get; init; }
 
-    /// <summary>Portions to cook when later meals or the freezer eat from it.</summary>
+    /// <summary>Portions to cook when later meals or the freezer eat from it; null once it is cooked.</summary>
     public int? CookFor { get; init; }
 
     /// <summary>The cooking feeds only the next day and no freezer portions.</summary>
@@ -99,7 +99,7 @@ public sealed record ShownMeal(PlannedMeal Entry, string Title, Verdict? Verdict
         {
             FromLeftovers = source is not null,
             CookedOn = source is not null && source.Day != Entry.Day.AddDays(-1) ? source.Day : null,
-            CookFor = fed.Count > 0 || Entry.FreezerPortions > 0
+            CookFor = !Entry.Cooked && (fed.Count > 0 || Entry.FreezerPortions > 0)
                 ? Portions.ToBuy(fed.Prepend(Entry).Sum(m => PortionFactors.Default.Sum(partyOf(m.AudienceKey).People)) + Math.Max(0, Entry.FreezerPortions))
                 : null,
             ForTomorrow = fed.All(m => m.Day == Entry.Day.AddDays(1)),

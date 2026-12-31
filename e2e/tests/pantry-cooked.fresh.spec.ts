@@ -1,4 +1,5 @@
 import { test, expect, expectNoHorizontalScroll, afterPost } from './fixtures';
+import { deletePerson, ownPerson } from './diary-person';
 
 // docs/features/after-cooking.md: "Fertig" takes what was cooked out of "Zu Hause" by itself, asks
 // only about a row without an amount, and one tap puts everything back.
@@ -56,4 +57,43 @@ test('After cooking: what is left can be said later on "Today", and taken back',
 
   await afterPost(page, () => left.getByRole('button', { name: /rückgängig/i }).click());
   await expect(left).toContainText('Etwas übrig von');
+});
+
+// Without histamine intolerance at the table the rest is planned for tomorrow, and freezing it is one tap.
+test('After cooking: portions picked on the last screen are planned, then frozen instead', async ({ page }) => {
+  const { personId } = await ownPerson(page, `Reste ${Date.now() % 100000}`);
+  try {
+    await page.context().addCookies([{ name: 'dao-fuer', value: personId, url: page.url() }]);
+    await page.goto('/recipe/red-shakshuka/cook');
+    const step = page.locator('.cook-step.is-current');
+    const next = step.getByRole('link', { name: 'Weiter' });
+    while (await next.isVisible()) await next.click();
+    const portions = step.getByRole('group', { name: 'Portionen übrig?' });
+    await portions.locator('label', { hasText: '2' }).click();
+    await expect(portions.getByRole('radio', { name: '2' })).toBeChecked();
+    await step.getByRole('button', { name: 'Fertig' }).click();
+
+    await expect(page).toHaveURL(/\/recipe\/red-shakshuka\?cooked=/);
+    const toast = page.locator('[data-cooked]');
+    await expect(toast).toContainText('2 Portionen für morgen eingeplant');
+    await expectNoHorizontalScroll(page);
+
+    // The dish stands in today's rows: what is left of it is said there, without its name again.
+    await page.goto('/');
+    const left = page.locator('.today-card__row').getByTestId('today-left');
+    await expect(left).toContainText('2 Portionen für morgen eingeplant');
+    await expect(left).not.toContainText('Shakshuka');
+    await expectNoHorizontalScroll(page);
+
+    await afterPost(page, () => left.getByRole('button', { name: 'Lieber einfrieren' }).click());
+    const frozen = page.getByTestId('today-left').filter({ hasText: '2 Portionen einfrieren' });
+    await expect(frozen).toContainText('Shakshuka');
+    await expect(frozen).not.toContainText('Histamin');
+
+    // Other fresh specs count what is planned and frozen.
+    await afterPost(page, () => frozen.getByRole('button', { name: /rückgängig/i }).click());
+    await expect(frozen).toHaveCount(0);
+  } finally {
+    await deletePerson(page, personId);
+  }
 });

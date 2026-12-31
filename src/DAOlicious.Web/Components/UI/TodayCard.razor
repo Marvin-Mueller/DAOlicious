@@ -15,6 +15,7 @@
 @inject RecipeExtrasStore Extras
 @inject CookedStore CookedDishes
 @inject TimeProvider Time
+@inject IServiceProvider Services
 
 @* "Today at a glance" on the recipe list (TodayGlance): today's planned dishes with their
    party's traffic light, frozen fish, meat or dishes for tomorrow that want thawing in the fridge
@@ -26,7 +27,7 @@
    so the card also appears on an otherwise empty evening.
    "Cooked" logs a dish in the diary of its party (DiaryCooked, feature map, diary row).
    The morning after eating out it asks "Tolerated it?" for the party's open orders (TodayRestaurantAsk).
-   For some hours it asks what is left of a cooked dish and says where that went (TodayLeftovers).
+   For some hours it asks what is left of a cooked dish and says where that went (TodayLeftovers), in the dish's own row when it has one.
    Each part belongs to its area and is left out when the household switched it off (ADR 0078). *@
 @if (_today.Count > 0 || _owed.Count > 0 || _thaw.Count > 0 || _fresh.Count > 0 || _openTooLong.Count > 0 || _offerVote || _cookFromPantry || _vote is { IsOpen: true } || _cooked.Count > 0)
 {
@@ -87,6 +88,10 @@
                                 <Icon Name="check" />@T["Today.Cooked.Done"]
                             </a>
                         }
+                        @if (LeftOf(meal) is { Count: > 0 } left)
+                        {
+                            <TodayLeftovers Dishes="left" UnderDish />
+                        }
                     </li>
                 }
             </ul>
@@ -101,7 +106,7 @@
         }
         <TodayVote Vote="_vote" Offer="_offerVote" Beside="@(_cookFromPantry ? CookFromPantry : null)" />
         <TodayRestaurantAsk Owed="_owed" />
-        <TodayLeftovers Dishes="_cooked" />
+        <TodayLeftovers Dishes="[.. _cooked.Except(_today.SelectMany(LeftOf))]" />
         @foreach (var thaw in _thaw)
         {
             <p class="plan-hint today-card__fresh" data-testid="today-thaw">
@@ -164,6 +169,9 @@
     private List<string> _openTooLong = [];
     private bool _loadError;
 
+    private List<CookedDish> LeftOf(TodayMeal meal) =>
+        [.. _cooked.Where(d => CookLeftovers.RowOf(d, [.. _today.Select(m => m.Entry)], Audiences)?.Id == meal.Entry.Id)];
+
     // At most three names, longest open first; the rest as "and N more", so the line stays short.
     private const int OpenTooLongShown = 3;
     private string OpenTooLongNames()
@@ -188,9 +196,8 @@
         _owed = _areas.Shows(DAOlicious.Web.Household.FeatureArea.EatingOut)
             ? DAOlicious.Web.EatingOut.RestaurantMemory.AskToday(Restaurants.All(), Audiences.Resolve(HttpContext).People, today)
             : [];
-        _cooked = _areas.Shows(DAOlicious.Web.Household.FeatureArea.WeekPlan) || _areas.Shows(DAOlicious.Web.Household.FeatureArea.Shopping)
-            ? [.. CookedDishes.Recent(Time.GetUtcNow()).Where(d => Time.GetUtcNow() - d.At < CookedStore.Lifetime)]
-            : [];
+        _cooked = [.. CookedDishes.Recent(Time.GetUtcNow())
+            .Where(d => Time.GetUtcNow() - d.At < CookedStore.Lifetime && (d.Left is not null || CookLeftovers.HasPlace(Services, d.RecipeId, d.At)))];
         IReadOnlyList<DAOlicious.Data.PantryItem> pantry = _areas.Shows(DAOlicious.Web.Household.FeatureArea.Shopping) ? Pantry.All() : [];
         // Opened too long by the stored rules; the rules are read only when something is open.
         _openTooLong = pantry.Any(i => i.Opened is not null)

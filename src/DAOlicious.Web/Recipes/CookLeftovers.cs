@@ -35,11 +35,17 @@ public static class CookLeftovers
                 return dish with
                 {
                     Left = Read(form) is > 0 and var portions
-                        ? Store(services, dish, audiences.Resolve(ctx), portions, freeze: form["freeze"].ToString() == "1")
+                        ? Store(services, dish, Eaters(dish), portions, freeze: form["freeze"].ToString() == "1")
                         : null,
                 };
             });
             return Results.LocalRedirect("/");
+
+            // The people it was cooked for, not whoever the phone that answers is set to.
+            ActiveAudience Eaters(CookedDish dish)
+            {
+                return dish.Party is { Length: > 0 } party ? audiences.Resolve(party) : audiences.Resolve(ctx);
+            }
         });
         return app;
     }
@@ -51,12 +57,31 @@ public static class CookLeftovers
         return int.TryParse(form[Field], out var portions) ? Math.Clamp(portions, 0, MealPrep.MaxFreezerPortions) : 0;
     }
 
-    /// <summary>Whether the household uses a place for a rest: the week plan or "At home".</summary>
-    public static bool Possible(HouseholdStores household)
+    /// <summary>
+    /// Whether a rest of this dish has a place, so nobody is asked for nothing: the freezer ("At home"),
+    /// or without that area a free meal the next day.
+    /// </summary>
+    public static bool HasPlace(IServiceProvider services, string recipeId, DateTimeOffset at)
     {
-        ArgumentNullException.ThrowIfNull(household);
+        ArgumentNullException.ThrowIfNull(services);
+        var household = services.CurrentHousehold();
         var areas = household.Areas.Get();
-        return areas.Shows(FeatureArea.WeekPlan) || areas.Shows(FeatureArea.Shopping);
+        if (areas.Shows(FeatureArea.Shopping) || !areas.Shows(FeatureArea.WeekPlan))
+        {
+            return areas.Shows(FeatureArea.Shopping);
+        }
+
+        var (day, slot) = CookedOn(services.GetRequiredService<AudienceResolver>(), at);
+        return CookedLeftovers.Plan(household.MealPlan.GetAll(), new PlannedMeal("", day, slot, recipeId, "", ""), () => "") is not null;
+    }
+
+    /// <summary>The planned meal that already names this dish: the one it was cooked for, or the one that eats its rest.</summary>
+    public static PlannedMeal? RowOf(CookedDish dish, IReadOnlyList<PlannedMeal> shown, AudienceResolver audiences)
+    {
+        ArgumentNullException.ThrowIfNull(dish);
+        ArgumentNullException.ThrowIfNull(audiences);
+        return CookedLeftovers.Of(shown, CookedOn(audiences, dish.At).Day, dish.RecipeId)
+            ?? shown.FirstOrDefault(m => dish.Left?.Added.Contains(m.Id) == true);
     }
 
     /// <summary>Portions cooked today for the freezer on top of what is eaten (week plan, "Vorkochen"), not in there yet.</summary>
@@ -91,7 +116,7 @@ public static class CookLeftovers
         if (areas.Shows(FeatureArea.WeekPlan) && !(canFreeze && (freeze || histamine || forFreezer))
             && household.MealPlan.PlanLeftovers(new PlannedMeal("", day, slot, dish.RecipeId, dish.Title, audience.Key), today) is { } planned)
         {
-            return new CookedLeft(portions, planned.Eaten.Day, planned.Eaten.Meal, [.. planned.Added.Select(m => m.Id)], Histamine: histamine);
+            return new CookedLeft(portions, planned.Eaten.Day, planned.Eaten.Meal, [.. planned.Added.Select(m => m.Id)], Histamine: histamine, CookedId: planned.CookedId);
         }
 
         if (!canFreeze)
@@ -117,9 +142,9 @@ public static class CookLeftovers
             _ = household.Pantry.TakeOutOfFreezer(dish.RecipeId, left.Portions);
         }
 
-        if (left.Added.Count > 0 || left.FrozenId is not null)
+        if (left.Added.Count > 0 || left.FrozenId is not null || left.CookedId is not null)
         {
-            household.MealPlan.TakeBackLeftovers(left.Added, left.FrozenId, today);
+            household.MealPlan.TakeBackLeftovers(left.Added, left.FrozenId, left.CookedId, today);
         }
     }
 
