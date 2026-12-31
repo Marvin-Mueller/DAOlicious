@@ -68,17 +68,17 @@ internal static partial class StepShare
                 && !ingredients.Any(other => StepIngredients.Names(other, words[n].Value))));
     }
 
+    private static string At(MatchCollection words, int n) => n >= 0 && n < words.Count ? StepWork.Fold(words[n].Value) : "";
+
     private static bool IsRest(MatchCollection words, int n)
     {
-        string At(int i) => i >= 0 && i < words.Count ? StepWork.Fold(words[i].Value) : "";
-
-        var word = At(n);
+        var word = At(words, n);
         // "Let the dough rest", "Rest for an hour": the verb, not what is left.
         return word == "REST"
-            ? At(n - 1) is "THE" || (char.IsUpper(words[n].Value[0]) && !RestsAWhile().IsMatch(At(n + 1)))
+            ? At(words, n - 1) is "THE" || (char.IsUpper(words[n].Value[0]) && !RestsAWhile().IsMatch(At(words, n + 1)))
             : RestWord().IsMatch(word)
-                || (word == "LEFT" && (At(n - 1) is "IS" or "S" || At(n + 1) == "OVER"))
-                || (OtherOrSecond().IsMatch(word) && HalfOrPart().IsMatch(At(n + 1)));
+                || (word == "LEFT" && (At(words, n - 1) is "IS" or "S" || At(words, n + 1) == "OVER"))
+                || (OtherOrSecond().IsMatch(word) && HalfOrPart().IsMatch(At(words, n + 1)));
     }
 
     /// <summary>What the rest is one of: a mixture, the other ingredients, time, or a food that names another line.</summary>

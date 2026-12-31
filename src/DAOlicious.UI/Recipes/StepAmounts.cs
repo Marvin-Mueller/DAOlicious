@@ -255,7 +255,7 @@ public static partial class StepAmounts
         + @"|\bSI\b|\b(?:AL?|A TU|A SU) GUSTO|\bQUIZAS?\b|\bTAL VEZ|\bPUEDEN?\b|\bDEMASIADO|\bSEGUN\b|\bOPCIONAL|\bNECESARI|\bSUFICIENTE", Options, RegexLimits.MatchMs)]
     private static partial Regex OnlyIfNeeded();
 
-    private const string Units = @"G|KG|MG|ML|CL|DL|L|GRAMM|GRAMS?|GRAMOS|LITER|LITROS?|EL|TL|KL|ESSLOEFFEL|TEELOEFFEL|TASSEN?|PRISEN?|STUECK|TBSPS?|TSPS?|TABLESPOONS?|TEASPOONS?|CUPS?|OZ|LBS?|CDAS?|CDTAS?|CUCHARAD(?:IT)?AS?|TAZAS?";
+    private const string Units = "G|KG|MG|ML|CL|DL|L|GRAMM|GRAMS?|GRAMOS|LITER|LITROS?|EL|TL|KL|ESSLOEFFEL|TEELOEFFEL|TASSEN?|PRISEN?|STUECK|TBSPS?|TSPS?|TABLESPOONS?|TEASPOONS?|CUPS?|OZ|LBS?|CDAS?|CDTAS?|CUCHARAD(?:IT)?AS?|TAZAS?";
 
     /// <summary>"Ein EL", "one heaped tablespoon", "eine Handvoll".</summary>
     private const string SpelledOut =
