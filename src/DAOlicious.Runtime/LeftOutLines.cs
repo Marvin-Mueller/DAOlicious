@@ -6,7 +6,7 @@ namespace DAOlicious.Data;
 public static class LeftOutLines
 {
     /// <summary>
-    /// No substitute and not load-bearing: "leave out" or "leave out or use sparingly". Only with a
+    /// No substitute and not load-bearing: "leave out". Only with a
     /// "why?" sheet to point at (<paramref name="reasons"/>), so the reason stays one tap away.
     /// </summary>
     public static bool Applies(FlaggedIngredientDto? flag, IReadOnlyList<FlaggedIngredientDto> reasons) =>
