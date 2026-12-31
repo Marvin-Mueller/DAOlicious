@@ -32,7 +32,7 @@ public static class OneTimeSecret
     /// <summary>Kind for a new share key of the iPhone image Shortcut (ADR 0081).</summary>
     public const string ShareKey = "share";
 
-    /// <summary>On a page that shows a secret: the service worker (<c>wwwroot/sw.js</c>) must not store it.</summary>
+    /// <summary>On a page that shows something only once, like a secret: the service worker (<c>wwwroot/sw.js</c>) must not store it.</summary>
     public const string OnceHeader = "X-DAO-Once";
 
     private const string Purpose = "DAOlicious.Accounts.OneTimeSecret";

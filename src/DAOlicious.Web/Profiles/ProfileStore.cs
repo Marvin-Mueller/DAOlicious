@@ -173,6 +173,18 @@ public sealed class ProfileStore(string filePath, Lock? gate = null, Func<DateOn
         }
     }
 
+    /// <summary>
+    /// Ids of the stored people, or null when the file is missing or unreadable. For deleting what belongs
+    /// to people who are gone: <see cref="GetAll"/> answers with the built-in person then, as if everybody had left.
+    /// </summary>
+    public IReadOnlySet<string>? StoredIds()
+    {
+        lock (_gate)
+        {
+            return Stored() is null ? null : Load().Select(p => p.Id).ToHashSet(StringComparer.Ordinal);
+        }
+    }
+
     /// <summary>File names of every stored person's photo.</summary>
     public IReadOnlyCollection<string> Photos()
     {
