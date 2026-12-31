@@ -1,5 +1,5 @@
 /* The end of cooking (docs/features/after-cooking.md): "Alles gut" or "Nicht ganz" on the cooking
-   mode's last screen, and what finishing stored on the recipe and the pantry page. */
+   mode's last screen, and what finishing stored on the recipe page. */
 .cook-finish { display: grid; gap: var(--space-6); margin-top: var(--space-8); }
 .cook-finish__group { min-width: 0; margin: 0; padding: 0; border: 0; }
 .cook-finish__group > legend { padding: 0; margin-bottom: var(--space-2); }
@@ -18,14 +18,3 @@
 .cook-step:has(.cook-finish__except[open]) .cook-step__done:hover { color: var(--color-on-ink); background: var(--color-ink); }
 
 .cooked-notice { display: grid; gap: var(--space-1); min-width: 0; overflow-wrap: anywhere; }
-
-.pantry-cooked {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-3);
-    margin-bottom: var(--space-4);
-}
-.pantry-cooked__text { display: grid; min-width: 0; margin: 0; overflow-wrap: anywhere; }
-.pantry-cooked__title { font: var(--type-subhead); }
-.pantry-cooked__out { font: var(--type-footnote); color: var(--color-text-2); }

@@ -3,6 +3,7 @@ using System.Net.Http.Headers;
 using System.Text.RegularExpressions;
 using DAOlicious.Data;
 using DAOlicious.Domain;
+using DAOlicious.Web.History;
 using DAOlicious.Web.Household;
 using DAOlicious.Web.Import;
 using DAOlicious.Web.Recipes;
@@ -239,6 +240,9 @@ public sealed partial class ScanTests : IDisposable
         }
 
         Assert.Equal(["Eier", "Hafermilch", "Mehl"], list.GetAll().Select(e => e.Name));
+        var entry = Assert.Single(_app.Services.GetRequiredService<HouseholdRegistry>().Home.History.Recent(DateTimeOffset.UtcNow));
+        _ = await _client.PostFormAsync(HistoryEndpoints.PagePath, HistoryEndpoints.UndoPath, [new(HistoryEndpoints.IdField, entry.Id)]);
+        Assert.Equal(["Eier"], list.GetAll().Select(e => e.Name));
         var asRecipe = await _client.PostFormAsync(ScanEndpoints.Path, ScanEndpoints.Path, [new("text", pasted), new("as", "Recipe")]);
         Assert.StartsWith("/import/status/", asRecipe.Headers.Location?.OriginalString, StringComparison.Ordinal);
     }

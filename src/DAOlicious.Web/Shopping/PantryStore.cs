@@ -151,6 +151,13 @@ public sealed class PantryStore(HouseholdFolder household, StapleStore? staples 
     /// <summary>Removes a used-up item. True when it was there.</summary>
     public bool UseUp(string? key) => Change(all => Pantry.UseUp(all, key ?? ""));
 
+    /// <summary>
+    /// The rows for the history. Setting them back brings no restock line: the list's own rows
+    /// are set back in the same step.
+    /// </summary>
+    internal History.IHistoryRows HistoryRows => new History.HistoryRows<PantryItem>(
+        "pantry", _gate, Load, p => p.Key, rows => _file.Save([.. rows]), shift: Pantry.TryShift);
+
     /// <summary>The staples and what is bought regularly.</summary>
     private IReadOnlyList<Staple> WithRegular(StapleStore store) => habits?.WithStaples(store.All()) ?? store.All();
 

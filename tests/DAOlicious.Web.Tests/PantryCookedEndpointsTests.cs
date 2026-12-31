@@ -46,16 +46,14 @@ public sealed partial class ShoppingEndpointsTests
         Assert.Equal([new PantryAmount(200, "g")], left[0].Amounts);
         _ = Assert.NotNull(left[0].Opened);
         Assert.Contains("Zu Hause abgezogen: 800 g Kartoffeln, Laktosefreie Sahne", (await TextAsync(next)).Replace('\u00a0', ' '), StringComparison.Ordinal);
-        Assert.Contains("aria-label=\"Kartoffelgratin rückgängig machen\"", await TextAsync(PantryEndpoints.PagePath), StringComparison.Ordinal);
 
-        using var undo = await PostAsync(PantryEndpoints.PagePath, CookFinish.UndoPath, new() { ["id"] = next.Split('=')[^1], ["from"] = "pantry" });
+        using var undo = await PostAsync(PantryEndpoints.PagePath, CookFinish.UndoPath, new() { ["id"] = next.Split('=')[^1] });
 
-        Assert.Equal(PantryEndpoints.PagePath, undo.Headers.Location?.OriginalString);
+        Assert.Equal("/recipe/gratin", undo.Headers.Location?.OriginalString);
         var back = Pantry.All().ToDictionary(p => p.Name);
         Assert.Equal([new PantryAmount(1000, "g")], back["Kartoffeln"].Amounts);
         Assert.Null(back["Kartoffeln"].Opened);
         Assert.Contains("Laktosefreie Sahne", back.Keys);
-        Assert.DoesNotContain("data-pantry-cooked", await TextAsync(PantryEndpoints.PagePath), StringComparison.Ordinal);
     }
 
     [Fact]
@@ -221,7 +219,9 @@ public sealed partial class ShoppingEndpointsTests
         _ = await FinishAsync(("person", _robin.Id), ("answer", CookFinish.Good));
 
         Assert.Equal([new PantryAmount(1200, "g")], Assert.Single(Pantry.All()).Amounts);
-        Assert.Contains("data-pantry-cooked", await TextAsync(PantryEndpoints.PagePath), StringComparison.Ordinal);
+
+        _ = await UndoAsync(Newest.Id);
+        Assert.Equal([new PantryAmount(2000, "g")], Assert.Single(Pantry.All()).Amounts);
     }
 
     [Fact]
@@ -298,7 +298,6 @@ public sealed partial class ShoppingEndpointsTests
 
         _ = Assert.NotNull(Assert.Single(Pantry.All()).Opened);
         Assert.Contains("Jetzt offen: Kartoffeln", await TextAsync(next), StringComparison.Ordinal);
-        Assert.Contains("Jetzt offen: Kartoffeln", await TextAsync(PantryEndpoints.PagePath), StringComparison.Ordinal);
 
         using var undo = await PostAsync("/recipe/gratin", CookFinish.UndoPath, new() { ["id"] = next.Split('=')[^1] });
         Assert.Null(Assert.Single(Pantry.All()).Opened);
