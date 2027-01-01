@@ -39,7 +39,11 @@ else
     }
     @if (_new.Count == 0 && (_atHome > 0 || _unknown.Count == 0))
     {
-        <p>@(_atHome > 0 ? T["Stock.AllHome"] : T["Stock.Nothing"])</p>
+        @* Taken back, all of it: then neither is true. *@
+        @if (_atHome > 0 || _found.Count == 0)
+        {
+            <p>@(_atHome > 0 ? T["Stock.AllHome"] : T["Stock.Nothing"])</p>
+        }
     }
     else if (_new.Count > 0)
     {

@@ -224,9 +224,12 @@ else
             return;
         }
 
-        if (_phase == ScanPhase.Stock && ScanKeepEndpoints.IsSettled(ScanId!, Drafts, Jobs, Stock))
+        // Nothing to ask: on to where it went, with the message and its undo. Once that was taken back,
+        // this page stays and leads to the other kinds.
+        if (_phase == ScanPhase.Stock && ScanKeepEndpoints.IsSettled(ScanId!, Drafts, Jobs, Stock)
+            && Drafts.AddedFrom(ScanId!) is { } entry && HttpContext is { } http && DAOlicious.Web.History.AddedPart.Find(http, entry, T) is not null)
         {
-            Nav.NavigateTo(PantryEndpoints.PagePath);
+            Nav.NavigateTo(PantryEndpoints.AddedHref(entry));
             return;
         }
 

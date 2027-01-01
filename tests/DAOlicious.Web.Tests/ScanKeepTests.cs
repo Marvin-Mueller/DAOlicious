@@ -222,7 +222,7 @@ public sealed class ScanKeepTests : IDisposable
         Assert.Equal(0, (await StateAsync(id)).GetProperty("unread").GetInt32());
         // All of it is certain: no check, and nothing waits.
         var page = await _client.GetAsync(new Uri($"/scan/{id}", UriKind.Relative));
-        Assert.EndsWith("/shopping/pantry", page.Headers.Location?.OriginalString, StringComparison.Ordinal);
+        Assert.EndsWith($"/shopping/pantry?added={Assert.Single(Entries()).Id}", page.Headers.Location?.OriginalString, StringComparison.Ordinal);
         Assert.Equal(["Reis"], AtHome());
         Assert.DoesNotContain($"href=\"/scan/{id}\"", await _client.GetStringAsync(new Uri("/shopping/pantry", UriKind.Relative)), StringComparison.Ordinal);
     }
@@ -256,6 +256,58 @@ public sealed class ScanKeepTests : IDisposable
         _ = await _client.PostFormAsync($"/scan/{id}?choose=1", $"/scan/{id}", [new("kind", nameof(ScanKind.Stock))]);
         _ = await Jobs.WaitForCompletionAsync(Drafts.StockJob(id)!.Value, CancellationToken.None);
         Assert.Equal(["Reis"], AtHome());
+    }
+
+    [Fact]
+    public async Task Walk_WithNothingToAsk_LeadsHomeWithItsUndo_WhichAsksWhatThePhotoIs()
+    {
+        Ingest(OneShelf, Rice);
+        var id = await ScannedAsync();
+        var home = (await _client.GetAsync(new Uri($"/scan/{id}", UriKind.Relative))).Headers.Location!;
+        var entry = Assert.Single(Entries()).Id;
+        Assert.Equal($"/shopping/pantry?added={entry}", home.IsAbsoluteUri ? home.PathAndQuery : home.OriginalString);
+
+        var pantry = WebUtility.HtmlDecode(await _client.GetStringAsync(home));
+        Assert.Matches($"name=\"back\" value=\"/scan/{id}\\?choose=1\"", pantry);
+
+        var undone = await _client.PostFormAsync("/shopping/pantry", HistoryEndpoints.UndoPath, [new(HistoryEndpoints.IdField, entry), new(HistoryEndpoints.BackField, $"/scan/{id}?choose=1")]);
+        Assert.Equal($"/scan/{id}?choose=1", undone.Headers.Location?.OriginalString);
+        Assert.Empty(AtHome());
+
+        // Opened again, it does not hide behind the pantry.
+        var page = WebUtility.HtmlDecode(await _client.GetStringAsync(new Uri($"/scan/{id}", UriKind.Relative)));
+        Assert.Contains($"/scan/{id}?choose=1", page, StringComparison.Ordinal);
+        Assert.DoesNotContain("keine Lebensmittel erkannt", page, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("true")]
+    [InlineData("false")]
+    public async Task Walk_FoodThatWasAtHomeAndIsUsedUp_StaysOutAndIsNotAsked(string sure)
+    {
+        _ = Pantry.Add("Reis", ShoppingDepartments.Other, new DateOnly(2026, 1, 1));
+        Ingest(OneShelf, Rice.Replace("\"sure\":true", $"\"sure\":{sure}", StringComparison.Ordinal));
+        var id = await ScannedAsync();
+        Assert.Empty(Entries());
+
+        Assert.True(Pantry.UseUp(Assert.Single(Pantry.All()).Key));
+        _ = await ReadAgainAsync(id);
+        Assert.Empty(AtHome());
+        Assert.Equal(0, (await StateAsync(id)).GetProperty("asks").GetInt32());
+    }
+
+    [Fact]
+    public async Task Walk_ThatWasAShoppingListBefore_LeavesTheListAlone()
+    {
+        Ingest(OneShelf, Rice);
+        var id = await ScannedAsync();
+        var household = _app.Services.GetRequiredService<HouseholdRegistry>().Home;
+        _ = household.Record(HistorySource.Scan, TimeProvider.System.GetUtcNow(), () => household.ShoppingList.AddOwn([("Milch", null)], null), null, group: () => "scan:" + id);
+        Assert.Equal(2, Entries().Count);
+
+        _ = await _client.PostFormAsync($"/scan/{id}?choose=1", $"/scan/{id}", [new("kind", nameof(ScanKind.Recipe))]);
+        Assert.Empty(AtHome());
+        Assert.Equal("Milch", Assert.Single(household.ShoppingList.GetAll()).Name);
     }
 
     [Fact]

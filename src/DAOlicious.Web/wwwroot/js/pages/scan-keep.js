@@ -345,6 +345,8 @@
         const check = part('check');
         const word = part('word');
         check.href = state.href;
+        walk.asks = state.asks;
+        showCount(walk);
         check.toggleAttribute('data-asks', state.asks > 0);
         word.textContent = state.asks > 0 ? word.dataset.ask : word.dataset.done;
         part('film').dataset.check = word.textContent;
@@ -352,6 +354,9 @@
         tell(walk);
         void drip(walk);
     };
+
+    // Beside "Prüfen" stands what is to be answered, beside "Fertig" what was seen.
+    const showCount = mine => { part('count').textContent = String(mine.asks > 0 ? mine.asks : mine.shown.size); };
 
     // What is certain is at home already: one message, which grows with the walk.
     const say = (mine, added) => {
@@ -376,7 +381,7 @@
             const next = mine.foods.find(f => !mine.shown.has(f));
             if (next === undefined) break;
             mine.shown.add(next);
-            part('count').textContent = String(mine.shown.size);
+            showCount(mine);
             const food = document.createElement('li');
             food.textContent = next;
             part('names').prepend(food);

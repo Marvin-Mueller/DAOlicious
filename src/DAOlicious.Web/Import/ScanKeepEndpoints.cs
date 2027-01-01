@@ -173,7 +173,7 @@ public static class ScanKeepEndpoints
         return (drafts.StockJob(id) is { } last && jobs.Find(last) is { IsFinished: false }) || stock.IsLookingUp(id, drafts, jobs);
     }
 
-    /// <summary>True when a walk put foods away and has nothing left to ask, so it needs no check.</summary>
+    /// <summary>True when everything a walk saw is decided, so there is nothing left to ask.</summary>
     public static bool IsSettled(string id, DraftStore drafts, IImportJobScheduler jobs, StockList stock)
     {
         ArgumentNullException.ThrowIfNull(drafts);

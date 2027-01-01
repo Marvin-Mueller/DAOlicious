@@ -10,7 +10,7 @@ namespace DAOlicious.Web.History;
 /// <param name="Name">That name.</param>
 /// <param name="Words">All of it for a screen reader.</param>
 /// <param name="Href">Where a tap leads.</param>
-public sealed record AddedPart(string Entry, string Icon, int? Count, string? Name, string Words, string Href)
+public sealed record AddedPart(string Entry, string Icon, int? Count, string? Name, string Words, string Href, string? Walk = null)
 {
     /// <summary>The part for an entry; null when it is not there or undone by now.</summary>
     public static AddedPart? Find(HttpContext http, string? id, Texts t)
@@ -33,6 +33,6 @@ public sealed record AddedPart(string Entry, string Icon, int? Count, string? Na
             ({ } many, "bag") => t["History.OnList.Count", many],
             ({ } many, _) => $"{many} · {HistoryText.What(entry, t)}",
         };
-        return new AddedPart(entry.Id, icon, count, name, words, HistoryText.Href(entry));
+        return new AddedPart(entry.Id, icon, count, name, words, HistoryText.Href(entry), Import.StockPutAway.WalkOf(entry));
     }
 }

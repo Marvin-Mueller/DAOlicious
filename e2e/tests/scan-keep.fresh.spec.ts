@@ -96,7 +96,7 @@ test('Walk along the shelves: the camera takes the photos, what is certain goes 
   await shelf(page, 2);
   await expect(frames).toHaveCount(2, { timeout: 15_000 });
   await expect(page.locator('.scan-film__frame[data-state="read"]')).toHaveCount(2, { timeout: 60_000 });
-  await expect(check.locator('[data-keep-count]')).toHaveText('3');
+  await expect(check.locator('[data-keep-count]')).toHaveText('1');
   await expectNoHorizontalScroll(page);
 
   await check.click();
@@ -109,6 +109,35 @@ test('Walk along the shelves: the camera takes the photos, what is certain goes 
   await takeBack(page);
   await page.goto('/shopping/pantry');
   await expect(page.getByRole('button', { name: /^(Polenta|Kapern|Tapioka): / })).toHaveCount(0);
+});
+
+test('Walk along the shelves: with nothing to ask it ends at home, and its undo asks what the photo is', { tag: '@ingest' }, async ({ page }) => {
+  test.setTimeout(120_000);
+  await withCamera(page);
+  await page.goto('/shopping/pantry');
+  await page.locator('#pantry-add-name').fill('Tapioka');
+  await page.locator('.shop-add__btn').click();
+  const tapioka = page.getByRole('button', { name: /^Tapioka: / });
+  await expect(tapioka).toBeVisible();
+
+  await page.goto('/scan');
+  await page.getByRole('button', { name: 'Foto machen' }).click();
+  await expect(page).toHaveURL(/\/import\/draft\//, { timeout: 60_000 });
+  await page.getByRole('link', { name: /Etwas anderes\?/ }).click();
+  await page.getByRole('button', { name: 'Vorräte', exact: true }).click();
+  await expect(page).toHaveURL(/\/shopping\/pantry/, { timeout: 60_000 });
+  const note = page.locator('[data-added-note]');
+  await expect(note.getByRole('link', { name: '2 · Jetzt zu Hause' })).toBeVisible();
+  await expectNoHorizontalScroll(page);
+  await note.getByRole('button', { name: 'Rückgängig' }).click();
+  await expect(page).toHaveURL(/\/scan\/[0-9a-f]{32}\?choose=1/);
+  await expect(page.getByRole('button', { name: 'Rezept', exact: true })).toBeVisible();
+
+  // The household is shared by the specs.
+  await page.goto('/shopping/pantry');
+  await tapioka.click();
+  await afterPost(page, () => page.locator('.pantry-sheet:popover-open').getByRole('button', { name: 'Aufgebraucht' }).click());
+  await expect(tapioka).toHaveCount(0);
 });
 
 test('Walk along the shelves: with the camera refused there is still no field for words', { tag: '@ingest' }, async ({ page }) => {

@@ -144,14 +144,27 @@ public sealed partial class DraftStore
         return File.Exists(path) ? File.ReadAllLines(path) : [];
     }
 
-    /// <summary>Keys of the foods the app put into the pantry by itself: once each, so an undone one stays out.</summary>
+    /// <summary>Forgets what a walk that was none put away, and the entry about it when no other came after it.</summary>
+    public void ForgetWalk(string id, string? entryId)
+    {
+        if (IsScan(id) && !IsStock(id))
+        {
+            File.Delete(Path.Combine(FolderOf(id), StockTakenFile));
+            if (entryId is not null && AddedFrom(id) == entryId)
+            {
+                File.Delete(Path.Combine(FolderOf(id), AddedEntryFile));
+            }
+        }
+    }
+
+    /// <summary>Keys of the foods that are decided: the app put them into the pantry by itself, or they were there already. Once each, so an undone one stays out.</summary>
     public IReadOnlySet<string> StockTaken(string id)
     {
         var path = Path.Combine(FolderOf(id), StockTakenFile);
         return File.Exists(path) ? File.ReadAllLines(path).ToHashSet(StringComparer.Ordinal) : [];
     }
 
-    /// <summary>Notes foods the app put into the pantry by itself.</summary>
+    /// <summary>Notes foods that are decided.</summary>
     public void AddStockTaken(string id, IEnumerable<string> keys)
     {
         lock (StockLock)

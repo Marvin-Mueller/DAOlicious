@@ -86,7 +86,7 @@ public sealed record ScanProgress(ScanPhase Phase, ScanKind? Kind, string? Href)
 /// <param name="Food">What goes into the pantry.</param>
 /// <param name="Sure">Certain, so it goes home without a question.</param>
 /// <param name="AtHome">Already in the pantry, so taking it over changes nothing.</param>
-/// <param name="Taken">The app put it into the pantry by itself; when it is not there any more, somebody took it back.</param>
+/// <param name="Taken">The app put it into the pantry by itself, or it was there when the walk saw it; when it is not any more, somebody took it back or used it up.</param>
 public sealed record StockLine(string Id, string Text, SeenFood Food, bool Sure, bool AtHome, bool Taken)
 {
     /// <summary>The person still has to say whether it is there.</summary>
