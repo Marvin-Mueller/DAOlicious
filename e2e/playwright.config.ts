@@ -26,8 +26,9 @@ const areas = /.*\.areas\.spec\.ts/;
 // And the one whose person's photo shows on every page and is gone a moment later: a page another spec was
 // loading then missed the picture. And the trip abroad: it needs a favourite market, which this household must not have.
 // So does the list motion, which needs a pantry nobody else fills.
+// And what is left of a cooked dish: it writes the dish into today's plan, in the evening as the dinner the vote needs free.
 // And the history, whose undo leaves out what another spec changed meanwhile.
-const alone = /(in-store|shopping-last-tick|live-pages|instant-pages|instant-prefetch|instant-budget|count-roll|list-motion|cook-together|scan-any|scan-keep|add-recipe|add-recipe-sure|host-scan|person-photo|shopping-abroad|history)\.fresh\.spec\.ts/;
+const alone = /(in-store|shopping-last-tick|live-pages|instant-pages|instant-prefetch|instant-budget|count-roll|list-motion|cook-together|scan-any|scan-keep|add-recipe|add-recipe-sure|host-scan|person-photo|pantry-cooked|shopping-abroad|history)\.fresh\.spec\.ts/;
 // A new spec of this kind says so in its name (*.alone.fresh.spec.ts), then nobody has to touch the list above.
 const aloneByName = /.*\.alone\.fresh\.spec\.ts/;
 // Specs that plan and remove dishes in the shared week plan of the demo household. In parallel

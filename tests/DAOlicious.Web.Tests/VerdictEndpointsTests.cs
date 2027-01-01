@@ -56,8 +56,14 @@ internal sealed class FakeRecipeQuery : IRecipeQuery
 
         LastLanguage = language;
         Languages.Add(language);
-        return _db.TryGetValue(id, out var r) ? r : null;
+        var recipe = _db.GetValueOrDefault(id);
+        return language?.Chain.Select(l => TranslatedTitles.GetValueOrDefault((id, l))).FirstOrDefault(t => t is not null) is { } title
+            ? recipe! with { Title = title }
+            : recipe;
     }
+
+    /// <summary>Titles <see cref="GetById"/> gives a recipe in another language, by id and language code.</summary>
+    public Dictionary<(string Id, string Language), string> TranslatedTitles { get; } = [];
 
     /// <inheritdoc/>
     public IReadOnlyList<RecipeListItem> Query(RecipeFilter filter) => Items;

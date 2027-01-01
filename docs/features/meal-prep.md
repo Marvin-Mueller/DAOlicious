@@ -91,7 +91,8 @@ would leave two ways to say the same thing.
 - The cooking mode did not take anything out of the pantry then ([after-cooking.md](after-cooking.md) does now), so the
   person's tap that puts the portions in lives on the batch's plan row instead: "N Portionen
   in den Tiefkühler" from the cooking day on, once (`FreezerDone` on the planned meal). When
-  the end sheet arrives it calls the same rule (`Freezer.PutIn`) and sets the same mark.
+  the end sheet arrives it calls the same rule (`Freezer.PutIn`) and sets the same mark: it does now, see
+  "What is left" in [after-cooking.md](after-cooking.md).
 - Taking out by hand is the meal's own button "Herausgenommen", from the evening before
   (thaw in the fridge overnight), once per meal; until then the "Today" card says to thaw
   it in the fridge tonight for a histamine-sensitive party (`Thawing`, which also names raw

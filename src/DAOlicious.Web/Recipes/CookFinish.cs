@@ -18,12 +18,14 @@ namespace DAOlicious.Web.Recipes;
 /// <param name="TasteOpen">Those of them who have not given stars.</param>
 /// <param name="ToleranceOpen">Those of them who have not said whether they tolerated it.</param>
 /// <param name="Uses">Pantry rows the recipe used; empty when this cooking was finished already.</param>
+/// <param name="Left">Portions cooked on top of what is eaten today; null = the screen does not ask what is left.</param>
 public sealed record CookFinishView(
     IReadOnlyList<PersonProfile> People,
     IReadOnlyList<SubstituteWorkedRow> Swaps,
     IReadOnlyList<PersonProfile> TasteOpen,
     IReadOnlyList<PersonProfile> ToleranceOpen,
-    IReadOnlyList<PantryUse> Uses)
+    IReadOnlyList<PantryUse> Uses,
+    int? Left = null)
 {
     /// <summary>Nothing to ask and nothing to take out.</summary>
     public static readonly CookFinishView None = new([], [], [], [], []);
@@ -36,6 +38,9 @@ public sealed record CookFinishView(
 
     /// <summary>Whether finishing takes something out of the pantry.</summary>
     public bool TakesOut => Uses.Count > 0;
+
+    /// <summary>Whether there is anything to send when the cooking ends.</summary>
+    public bool HasForm => Asks || TakesOut || Left is not null;
 }
 
 /// <summary>
@@ -73,7 +78,8 @@ public static class CookFinish
         ArgumentNullException.ThrowIfNull(language);
         var household = services.CurrentHousehold();
         var now = services.GetRequiredService<TimeProvider>().GetUtcNow();
-        var done = household.Cooked.Of(recipe.Id, now) is not null;
+        var dish = household.Cooked.Of(recipe.Id, now);
+        var done = dish is not null;
         var tried = Answered(extras, now);
         var people = TriedOpen.For(tried, audience.People, extras.Ratings);
         return new CookFinishView(
@@ -83,7 +89,8 @@ public static class CookFinish
             [.. people.Where(p => !tried.Any(t => t.PersonId == p.Id))],
             done || RecipeVersionText.Load(services.GetRequiredService<IRecipeQuery>(), recipe.Id, language, version) is not { } stored
                 ? []
-                : PantryCooked.Uses(PantryCooked.Lines(services, stored, audience, extras.Servings, version), household.Pantry));
+                : PantryCooked.Uses(PantryCooked.Lines(services, stored, audience, extras.Servings, version), household.Pantry),
+            dish?.Left is null && CookLeftovers.HasPlace(services, recipe.Id, now, dish is null ? audience : CookLeftovers.Eaters(dish, services.GetRequiredService<AudienceResolver>(), audience)) ? CookLeftovers.Expected(services, recipe.Id, now) : null);
     }
 
     /// <summary>Form value that names a substitute.</summary>
@@ -121,6 +128,7 @@ public static class CookFinish
             var dish = Undo(household, form["id"].ToString(), time.GetUtcNow(), audiences);
             return Results.LocalRedirect(dish is null ? PantryEndpoints.PagePath : RecipeEndpoints.RecipePath(dish.RecipeId));
         });
+        _ = app.MapCookLeftovers();
         return app;
     }
 
@@ -134,6 +142,12 @@ public static class CookFinish
         ArgumentNullException.ThrowIfNull(audiences);
         lock (household.Folder.Gate)
         {
+            if (household.Cooked.Find(id, now) is { } left)
+            {
+                // Before the rows are compared: what is left is no part of the history's entry, so putting it back asks anew.
+                CookLeftovers.TakeBack(household, left, DayOf(left));
+            }
+
             CookedDish? dish = null;
             var rows = household.Changed(now, () => dish = household.Cooked.Undo(id ?? "", now, DayOf, d => Revert(household, d, DayOf)));
             if (dish is not null && household.History.Recent(now).FirstOrDefault(e => e.Source == HistorySource.Cooked && e.Group == dish.Id && !e.IsUndone) is { } entry)
@@ -241,14 +255,22 @@ public static class CookFinish
         var audience = Party(ctx, form, audiences);
         CookedDish done = null!;
         // A later tap for the same cooking ("Jetzt leer") joins its entry.
-        _ = household.Record(HistorySource.Cooked, now, () => done = Store(), SignedIn.Account(ctx)?.Name, recipe.Title, recipe.Id, group: () => done.Id);
-        return done;
+        lock (household.Folder.Gate)
+        {
+            _ = household.Record(HistorySource.Cooked, now, () => done = Store(), SignedIn.Account(ctx)?.Name, recipe.Title, recipe.Id, group: () => done.Id);
+            // Not part of that entry: putting a cooking back would freeze the rest again without knowing it is there.
+            return done.Left is null && CookLeftovers.Read(form) is > 0 and var portions
+                ? household.Cooked.Update(done.Id, now, d => d with { Left = CookLeftovers.Store(services, d, CookLeftovers.Eaters(d, audiences, audience), portions, freeze: false) }) ?? done
+                : done;
+        }
 
         CookedDish Store()
         {
             return household.Cooked.Finish(recipe.Id, at, now, before =>
             {
-                var dish = before ?? new CookedDish(StoreText.NewId(), recipe.Id, recipe.Title, at, now, [], [], [], []);
+                // The recipe's own title: each phone shows its language, and the freezer rules know no other.
+                var title = services.GetRequiredService<IRecipeQuery>().GetById(recipe.Id)?.Title ?? recipe.Title;
+                var dish = before ?? new CookedDish(StoreText.NewId(), recipe.Id, title, at, now, [], [], [], [], Party: audience.Key);
                 if (before is null)
                 {
                     var lines = PantryCooked.Lines(services, recipe, audience, household.Extras.Get(recipe.Id).Servings, version);

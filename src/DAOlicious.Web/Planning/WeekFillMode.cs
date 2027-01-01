@@ -38,7 +38,7 @@ public sealed class WeekFillMode
     /// <summary>
     /// "Surprise me" for a party: Green or Yellow, liked by everyone of the party
     /// (<see cref="RatingSummary.LikedByEveryone"/>) and nobody's "Tolerated it?" answer is
-    /// "no". Red never.
+    /// "no" or was taken back by complaints. Red never.
     /// </summary>
     /// <param name="extras">Household changes per recipe id (stars and tolerance answers).</param>
     /// <param name="party">People of the party under "Today for".</param>
@@ -51,7 +51,7 @@ public sealed class WeekFillMode
             r => r.Verdict is Verdict.Green or Verdict.Yellow
                 && extras.GetValueOrDefault(r.Id) is { } e
                 && RatingSummary.For(e.Ratings, party).LikedByEveryone
-                && !(e.Tried ?? []).Any(t => !t.Tolerated && ids.Contains(t.PersonId)),
+                && !(e.Tried ?? []).Any(t => t.Doubtful && ids.Contains(t.PersonId)),
             LikedValue + "|");
     }
 

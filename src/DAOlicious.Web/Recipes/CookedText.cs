@@ -11,6 +11,15 @@ public static class CookedText
 
     private const char Protected = '\u00a0';
 
+    /// <summary>The dish in the reader's language; the stored title when the recipe is gone or cannot be read.</summary>
+    public static string Title(CookedDish dish, FailSafeRecipeQuery recipes, Texts text)
+    {
+        ArgumentNullException.ThrowIfNull(dish);
+        ArgumentNullException.ThrowIfNull(recipes);
+        ArgumentNullException.ThrowIfNull(text);
+        return recipes.GetById(dish.RecipeId, text.Language.Content)?.Title ?? dish.Title;
+    }
+
     /// <summary>"800 g Kartoffeln, Rahm, +2".</summary>
     public static string TakenOut(CookedDish dish, Texts text)
     {

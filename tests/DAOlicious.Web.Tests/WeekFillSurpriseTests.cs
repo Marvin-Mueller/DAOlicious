@@ -51,6 +51,17 @@ public sealed class WeekFillSurpriseTests
     }
 
     [Fact]
+    public void Liked_LeavesOutDishesWhoseAllGoodComplaintsTookBack()
+    {
+        RecipeListItem[] recipes = [Recipe("fine"), Recipe("taken-back")];
+        var extras = Extras(
+            Stars("fine", 4, 4),
+            Stars("taken-back", 4, 4, new TriedEntry(Sam.Id, true, Rated, At: DateTimeOffset.UnixEpoch, Withdrawn: true)));
+
+        Assert.Equal(["fine"], Surprise(recipes, extras));
+    }
+
+    [Fact]
     public void Liked_AnswerOfSomeoneOutsideThePartyDoesNotCount()
     {
         RecipeListItem[] recipes = [Recipe("dish")];

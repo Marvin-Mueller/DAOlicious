@@ -47,7 +47,34 @@ With either, a step that serves drops its drawing of an empty plate.
    both phones for the party that was cooked for (`?ended=` in the address; a later cooking of the same
    dish asks for whoever is picked then).
 
+9. **What is left finds its own place.** "Portionen übrig?" on the same screen is one tap; portions
+   cooked ahead in the week plan ("Vorkochen"), for a later day or for the freezer, are chosen already. Often it only shows after
+   the meal, so the today card asks "...: etwas übrig?" for the same six hours (`TodayLeftovers`), with the same numbers to tap.
+   Nobody picks a place (`CookLeftovers.Store`): the rest is planned for the next day's first free lunch
+   or dinner. **A place it had before stays:** when later meals already eat from this cooking, the portions
+   left are theirs first (`CookedLeftovers.Waiting`), the dish counts as cooked, and only portions beyond them
+   need a new place, which can be the other meal of the same day. The rest goes into the freezer instead ("Zu Hause", `Freezer.PutIn`) when somebody
+   histamine-sensitive eats along, when it was cooked for the freezer, or when the next day is full (then the card says so).
+   The today card keeps the advice to freeze it in sight, with how long the stored freezer rule gives
+   it, and offers "Lieber einfrieren" and "Rückgängig". Only the next day is planned: how long a cooked
+   dish keeps in the fridge has no stored rule with a source yet.
+   Who eats along is the party it was cooked for (`CookedDish.Party`), whichever phone answers, together with
+   the people the plan names for that dish; the planned rest is for all of them. A dish planned twice that day
+   counts for the meal it was finished at. An answer that arrives the next day skips meals that are over. Histamine
+   always wins: portions that wait for a histamine-sensitive meal come with the advice to freeze them until
+   then, and without "Zu Hause" the advice to freeze is given all the same, only no freezer entry is
+   kept. Without "Zu Hause", a meal in the plan or a reason to freeze nothing is asked. A dish planned for today has the line
+   right below it, whether it leads the card or stands in a row, and is not named again.
+10. **The rest is a normal batch.** It is planned as cooked in today's meal ([meal-prep.md](meal-prep.md)).
+   A dish cooked without a plan is written into today first. Both it and a dish that was planned are marked
+   `PlannedMeal.Cooked`, so nothing is bought for the rest, on the shopping list or in the printed menu, and the today card does not offer "Kochen" for a dish that is cooked already. Undo takes the mark off a
+   planned dish, and one that was only written in leaves the plan. Undoing the whole cooking, also from the
+   [history](history.md), takes the rest along; putting the cooking back asks again what is left. Portions leave the freezer only while the
+   dish's row still dates from that day (`Freezer.TakeBack`): filled again since, it holds other portions. Older ones keep the day they were frozen.
+
 ## Rejected
+- **Asking where the rest should go:** the app knows the plan and who is at the table; changing it
+  afterwards is one tap.
 - **A sheet "What is used up?"** with a save button: it asked for something the app already knew.
 - **Asking everybody for stars and tolerance one by one:** up to five taps after every dish.
 - **Taking out from the plan** when the day passes: plans change, only finishing the cooking counts.

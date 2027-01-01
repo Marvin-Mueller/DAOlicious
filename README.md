@@ -83,7 +83,8 @@ and that is often lacking in histamine intolerance, where the project started.
   The camera stays open for the next product or page, and a slow walk along fridge and cupboards fills the
   "At home" list.
 - **Import from anywhere.** Any recipe page with schema.org markup, a photo or PDF of a
-  printed or handwritten recipe, pasted text, TikTok captions, screenshots of Instagram captions, the share
+  printed or handwritten recipe, pasted text, a recipe told aloud and written down by the device itself,
+  TikTok captions, screenshots of Instagram captions, the share
   sheet on the phone (on the iPhone also for screenshots, through a Shortcut), and a browser extension for Chefkoch and Swiss portals.
 - **New finds.** At night the app can look for recipes on portals that do not forbid automated
   reading, and shows up to three that suit everyone (off by default, `Daolicious:Ingest:DiscoverRecipes`).
@@ -123,7 +124,8 @@ and that is often lacking in histamine intolerance, where the project started.
   favourite markets (also your own shops that no chain search finds; several on one trip, each with its own section in its walking order, a suggested market per item from your own prices and products, the stops ordered by opening hours with one maps link through all of them, and what each market will cost), opening hours, the prices you paid (also read from a receipt's text, PDF or photo) and your usual product per item.
 - **At home**: after shopping, the ticked-off items move there by themselves, with undo; the Shopping
   tab then knows what is in the cupboard, how much is left and since when a pack is open.
-  What you cook leaves the cupboard by itself at the end of the cooking mode, with one tap to undo. A product scanned in the shop goes in straight from its answer, with its package size, and
+  What you cook leaves the cupboard by itself at the end of the cooking mode, with one tap to undo; portions left
+  over are planned for the next day or go into the freezer. A product scanned in the shop goes in straight from its answer, with its package size, and
   "Cook with what's at home" lists the recipes the pantry covers, with what is still missing.
   Basics you always keep (oil, rice, lactose-free milk) go back on the list when they run out.
 - **Check a product in the shop.** Scan the barcode (or type the number) and see whether

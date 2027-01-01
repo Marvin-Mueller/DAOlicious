@@ -68,7 +68,8 @@ self.addEventListener('install', event => {
 });
 
 self.addEventListener('activate', event => {
-    const current = [PAGES, AHEAD, ASSETS, META];
+    // The last one is the speech model (js/pages/speech-worker.js): hundreds of megabytes, loaded once.
+    const current = [PAGES, AHEAD, ASSETS, META, 'dao-speech'];
     event.waitUntil((async () => {
         for (const name of await caches.keys()) if (!current.includes(name)) await caches.delete(name);
         await self.clients.claim();

@@ -183,6 +183,19 @@ public sealed partial class MealPlanEndpointsTests
     }
 
     [Fact]
+    public async Task Menu_DishAlreadyCooked_IsNotBought()
+    {
+        _ = _plan.Add(_today, MealSlot.Dinner, "gratin", "Kartoffelgratin", _robin.Id, _today);
+        Assert.Contains("menu-shopping", await MenuPage(Days(0, 1)), StringComparison.Ordinal);
+
+        _ = _plan.PlanLeftovers(new PlannedMeal("", _today, MealSlot.Dinner, "gratin", "Kartoffelgratin", _robin.Id), _today);
+
+        var page = await MenuPage(Days(0, 1));
+        Assert.Contains("Kartoffelgratin", page, StringComparison.Ordinal);
+        Assert.DoesNotContain("menu-shopping", page, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task Menu_PortionTakenOut_CountsWhoEatsTwice_AndNoWrittenVersion()
     {
         _ = _people.Save(ProfileStore.DefaultId, "Luca", new IntoleranceSettings(false, false, true));
