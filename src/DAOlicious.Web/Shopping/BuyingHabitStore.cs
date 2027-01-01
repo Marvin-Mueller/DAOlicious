@@ -11,7 +11,8 @@ namespace DAOlicious.Web.Shopping;
 /// <param name="Own">It was on the list for its own sake, not only for a recipe.</param>
 /// <param name="Day">The day.</param>
 /// <param name="Added">Once noted: the day was new. False when a tick had already noted that trip.</param>
-public sealed record BoughtItem(string Key, string Name, string? Department, bool Own, DateOnly Day, bool Added = false);
+/// <param name="Packs">How many usual purchases it stands for.</param>
+public sealed record BoughtItem(string Key, string Name, string? Department, bool Own, DateOnly Day, bool Added = false, int Packs = 1);
 
 /// <summary>
 /// What the household bought when, in <c>purchases.json</c> in the household folder (ADR 0027; in
@@ -60,7 +61,7 @@ public sealed class BuyingHabitStore(HouseholdFolder household, Func<TimeSpan, D
         List<BoughtItem> noted = [];
         Change(all => items.Aggregate(all, (known, i) =>
         {
-            var after = BuyingHabits.Buy(known, i.Key, i.Name, ShoppingDepartments.Normalize(i.Department ?? ""), i.Own, i.Day);
+            var after = BuyingHabits.Buy(known, i.Key, i.Name, ShoppingDepartments.Normalize(i.Department ?? ""), i.Own, i.Day, i.Packs);
             noted.Add(i with { Added = !Has(known, i) && Has(after, i) });
             return after;
         }));

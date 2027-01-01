@@ -75,7 +75,7 @@ one list, the trip card and the item sheet instead of adding a second shopping f
   "Immer dort kaufen" hidden offline; the native outbox does not carry it yet (18c).
 - 48c: `MarketSuggestions` (household product, lower final price (`FinalPrices`: packs per kilogram, export slip and VAT at the border),
   drugstore or organic shop for free-from items, lines that lift a shop abroad over the export slip's limit:
-  [shopping-abroad.md](../plans/shopping-abroad.md), 2b), `ShopMarketSuggest`.
+  [shopping-abroad.md](../plans/shopping-abroad.md), 2b), `ShopMarketSuggest`; below it `ShopStockUp` for larger amounts from abroad (stage 4 there).
 - 48e: kind of shop from the ingest's chain list (`kind_of`, fallback `MarketKinds`).
 - 48f: own shops (`OwnMarket`, id `own/<hex>`, at most 20 per household, no geocoding).
 - 48d: `TripRoute`, `SectionCost`, `TripRouteBar`.

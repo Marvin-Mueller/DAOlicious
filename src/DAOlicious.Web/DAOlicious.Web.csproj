@@ -18,6 +18,8 @@
     <Content Remove="EatingOut\label-words.json" />
     <EmbeddedResource Include="Shopping\Abroad\border-rules.json" LogicalName="DAOlicious.Web.Shopping.border-rules.json" WithCulture="false" />
     <Content Remove="Shopping\Abroad\border-rules.json" />
+    <EmbeddedResource Include="Shopping\Abroad\stock-foods.json" LogicalName="DAOlicious.Web.Shopping.stock-foods.json" WithCulture="false" />
+    <Content Remove="Shopping\Abroad\stock-foods.json" />
     <EmbeddedResource Include="Journey\world-map.json" LogicalName="DAOlicious.Web.Journey.world-map.json" WithCulture="false" />
     <Content Remove="Journey\world-map.json" />
     <EmbeddedResource Include="Profiles\Words\person-words.json" LogicalName="DAOlicious.Web.Profiles.person-words.json" WithCulture="false" />

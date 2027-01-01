@@ -1,6 +1,6 @@
 # Shopping abroad: allowances, export slips, stocking up
 
-> Stages 1, 2, 2a, 2b and 3a are built. The other stages are open.
+> Stages 1, 2, 2a, 2b, 3a and 4 are built. The other stages are open.
 
 ## Problem
 Households near a border often shop on the other side. What they may bring home free of duty, from which
@@ -167,10 +167,20 @@ The app cannot learn from customs what became of a slip.
   "ask at the till". Open: press reports disagree whether it is still a pilot or, since
   [November 2026](https://ms-aktuell.de/?p=186374), regular; no page of customs with the branches was found.
 
-### 4. Stocking up
-From storage times, what is at home (pantry, freezer), how often something is used and the prices
-on both sides: what to buy, how much and when. More meat than the allowance is spread over people or days. When
-little is missing for the slip, only durable things the household uses anyway are offered.
+### 4. Stocking up (built)
+- **What:** only what the household buys regularly anyway (`BuyingHabits`, [restock.md](../features/restock.md) point 7),
+  that keeps long enough (`stock-foods.json`, months with source and date) and is cheaper at a shop abroad on the
+  trip than at every shop at home whose price is still known (`FinalPrices.AgainstHome`). Fish and cured meat are left out on
+  purpose (a cut counts only with its animal in the name): they keep only briefly in the freezer, and every day before it counts for histamine.
+- **How much** (`StockUp`, pure): what the household uses up within 60 days, or within half the time the food keeps if that
+  is shorter, minus what is at home (the counted amount there, else what earlier purchases still last for). At most six packs, at least two, and nothing more while a stock lasts longer than one usual gap. The allowances
+  and the value limit of everyone along hold for all rows together (`BorderRoom`), so meat stays within them and more people bring more.
+  Without a known pack size on both sides nothing is suggested, nor is meat counted in pieces, and a line with an amount stays as it is.
+- **Where:** a folded block `ShopStockUp` below the trip, at most three rows: amount, how much lower the price is, how long it lasts, and a
+  snowflake when it must be frozen right away. One tap puts a row on the list. It is never suggested because of the 50 euros.
+- **Afterwards:** the line carries its packs (`StockBatch`), the purchase keeps them (`Purchase.Packs`), so
+  the item comes back only when the stock is used up and the rhythm stays as it was.
+- Open: spreading more meat over several days, packs with two units, cans (not in the list yet).
 
 ### 5. The trip itself
 Savings against the usual prices minus travel cost; public holidays of the shop's country before the

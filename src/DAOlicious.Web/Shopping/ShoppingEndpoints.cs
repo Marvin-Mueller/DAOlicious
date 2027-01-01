@@ -291,6 +291,7 @@ public static class ShoppingEndpoints
         _ = app.MapShoppingWalkEndpoints();
         _ = Abroad.BorderEndpoints.MapBorderEndpoints(app);
         _ = Abroad.SlipEndpoints.MapSlipEndpoints(app);
+        _ = Abroad.StockUpEndpoints.MapStockUpEndpoints(app);
         _ = app.MapShoppingArrivalEndpoints();
         return app.MapShoppingTogetherEndpoints();
     }

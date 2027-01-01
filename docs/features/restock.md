@@ -66,6 +66,9 @@ out at home.
    - **When it is worked out:** on reading the list (`ShoppingListStore.RunningLow`), from the
      day and the stored purchases. No background job, no request to anyone. If the
      line cannot be stored, the list is shown without it.
+   - **Stocking up:** a line that stocks up at a shop abroad stands for several usual purchases
+     (`Purchase.Packs`): it lasts that many gaps, and the gap after it is divided by them
+     ([shopping-abroad.md](../plans/shopping-abroad.md), stage 4).
    - **By hand always wins:** a line taken off (or the list emptied) waits a whole gap again;
      after two restock lines removed in a row the app stops, until the item has been bought
      regularly anew. A receipt from before the removal changes nothing about it. Switching "Immer im Haus" off stops it too. An undo takes this back.

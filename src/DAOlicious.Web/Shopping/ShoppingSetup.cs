@@ -14,6 +14,7 @@ public static class ShoppingSetup
         _ = services.AddScoped<ShoppingListIcons>();
         _ = services.AddScoped<Import.StockList>();
         _ = services.AddScoped<Abroad.BorderView>();
+        _ = services.AddScoped<Abroad.StockUpView>();
         _ = services.AddScoped<Currencies.PriceBook>();
         _ = services.AddSingleton(new Currencies.ExchangeRates(Path.Combine(dataDir, Currencies.ExchangeRates.FileName)));
         _ = services.AddHttpClient(Currencies.ExchangeRateJob.ClientName, c =>
