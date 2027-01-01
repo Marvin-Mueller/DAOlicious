@@ -111,7 +111,8 @@ menus are folded under the restaurants.
 ## Design notes for stage 5
 
 - No layout settings: nobody arranges tiles or tabs. Switching areas off stays the only choice.
-- By time: today's dish leads in the evening, the shopping list on the shopping day.
+- By time: today's dish leads; on the usual shopping day a slim row above it leads to the list while
+  something is open. It keeps that place all day, so nothing moves in the evening.
 - By use: rows of "Today" that are never tapped sink below the others; nothing disappears.
 - The tabs and the round button never move.
 - The order is worked out when the page is opened and stays while somebody looks at it, also when
