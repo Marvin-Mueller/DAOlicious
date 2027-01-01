@@ -26,6 +26,22 @@ public sealed partial class MealPlanEndpointsTests
     }
 
     [Fact]
+    public async Task ShoppingRow_CountsLinesLikeTheList_NotEntries()
+    {
+        ShopsOn(_today);
+        foreach (var recipe in new[] { "r1", "r2" })
+        {
+            _list.SetRecipe(recipe, [new ShoppingEntry($"e-{recipe}", "Kartoffeln", 400, "g", null, [], false, recipe, recipe, false)]);
+        }
+
+        _ = _list.AddOwn("Brot");
+
+        var html = await StartPage();
+
+        Assert.Contains("2 offen", html[html.IndexOf(ShoppingRow, StringComparison.Ordinal)..], StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task ShoppingRow_IsNotThere_OnOtherDays()
     {
         ShopsOn(_today.AddDays(1));

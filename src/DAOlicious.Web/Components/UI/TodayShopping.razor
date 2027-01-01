@@ -21,15 +21,12 @@
 
     protected override void OnInitialized()
     {
-        if (!Areas.Shows(FeatureArea.Shopping) || List.GetAll().Count(l => !l.Done) is not (> 0 and var open))
-        {
-            return;
-        }
-
+        // The day comes first: reading the list also puts on it what runs low.
         var today = Audiences.Today();
-        if (ShoppingDay.Usual(Walks.TickTimes().Select(Audiences.LocalDate), today) == today.DayOfWeek)
+        if (Areas.Shows(FeatureArea.Shopping)
+            && ShoppingDay.Usual(Walks.TickTimes().Select(Audiences.LocalDate), today) == today.DayOfWeek)
         {
-            _open = open;
+            _open = ShoppingList.Merge(List.GetAll()).Count(l => !l.Done);
         }
     }
 }
