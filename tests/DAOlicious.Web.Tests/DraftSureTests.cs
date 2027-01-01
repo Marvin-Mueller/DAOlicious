@@ -47,9 +47,14 @@ public sealed class DraftSureTests : IDisposable
 
     private Task<string> PageAsync(string path) => _host.Client.GetStringAsync(new Uri(path, UriKind.Relative));
 
-    private async Task<(ImportJob Job, bool Stored)> ReadAsync(Action<JsonObject> change, bool saves = true)
+    private async Task<(ImportJob Job, bool Stored)> ReadAsync(Action<JsonObject> change, bool saves = true, bool told = false)
     {
         var id = Drafts.CreateBlank();
+        if (told)
+        {
+            Drafts.MarkTold(id, 0);
+        }
+
         var json = Soup();
         change(json);
         var importer = new ReadingImporter(json.ToJsonString(), saves);
@@ -79,6 +84,16 @@ public sealed class DraftSureTests : IDisposable
     public async Task AnUncertainReading_WaitsForThePerson()
     {
         var (job, stored) = await ReadAsync(json => json["sure"] = false);
+
+        Assert.False(stored);
+        Assert.Equal((ImportJobKind.ExtractDraft, ImportJobState.Succeeded), (job.Kind, job.State));
+    }
+
+    /// <summary>Whatever judged it: what a device heard is checked by a person, who also names the teller.</summary>
+    [Fact]
+    public async Task AToldRecipe_WaitsForThePerson_EvenWhenTheReadingCallsItselfCertain()
+    {
+        var (job, stored) = await ReadAsync(json => json["sure"] = true, told: true);
 
         Assert.False(stored);
         Assert.Equal((ImportJobKind.ExtractDraft, ImportJobState.Succeeded), (job.Kind, job.State));

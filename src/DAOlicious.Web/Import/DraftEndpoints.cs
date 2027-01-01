@@ -80,6 +80,7 @@ public static partial class DraftEndpoints
         _ = app.MapLeftoverDraftEndpoints();
         _ = app.MapComebackEndpoints();
         _ = app.MapShareImageEndpoint();
+        _ = app.MapTellEndpoints();
         return app;
     }
 

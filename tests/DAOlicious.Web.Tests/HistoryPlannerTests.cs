@@ -30,20 +30,7 @@ public sealed class HistoryPlannerTests : IDisposable
     private HistoryEntry PutAway(string id, string name, string? group = null) =>
         _household.Record(HistorySource.PutAway, Next(), () => _household.Pantry.PutAway([Entry(id, name, done: true)], Today), group: () => group)!;
 
-    /// <summary>The part of an undo that needs no request.</summary>
-    private HistoryPlan Move(string id, bool undo = true)
-    {
-        var now = Next();
-        var all = _household.History.Recent(now);
-        var plan = new HistoryPlanner(_household.HistoryRows, all).Plan(all.Single(e => e.Id == id), now);
-        foreach (var store in _household.HistoryRows)
-        {
-            store.Store(plan.Rows.Where(r => r.Store == store.Name).ToDictionary(r => r.Key, r => r.After));
-        }
-
-        _household.History.SetMove(id, new HistoryMove(now, undo, plan.Rows), now);
-        return plan;
-    }
+    private HistoryPlan Move(string id, bool undo = true) => _household.Move(id, Next(), undo);
 
     private double? Grams(string name) => _household.Pantry.All().SingleOrDefault(p => p.Name == name)?.Amounts.Single().Amount;
 

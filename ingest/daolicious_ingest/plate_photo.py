@@ -40,7 +40,8 @@ from typing import Any
 
 from daolicious_ingest.draft_error import DraftError
 from daolicious_ingest.draft_files import delete_files, one_line, read_contract
-from daolicious_ingest.extract_draft import ask_claude, file_blocks
+from daolicious_ingest.draft_media import file_blocks
+from daolicious_ingest.extract_draft import ask_claude
 from daolicious_ingest.llm_role import DEFAULT_MODEL
 from daolicious_ingest.logs import get_logger
 from daolicious_ingest.menu_photo import DISH_TYPES, dish_schema, rate_dishes

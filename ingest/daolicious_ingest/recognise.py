@@ -26,7 +26,8 @@ from pathlib import Path
 from typing import Any
 
 from daolicious_ingest.draft_error import DraftError
-from daolicious_ingest.extract_draft import ask_claude, file_blocks
+from daolicious_ingest.draft_media import file_blocks
+from daolicious_ingest.extract_draft import ask_claude
 
 CONTRACT_VERSION = 1
 

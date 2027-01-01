@@ -38,7 +38,9 @@ tabs, ADR 0025).
    - **By itself after the trip.** Nobody has to tap for that: once nothing is left to buy and
      15 minutes passed since the last tick (90 minutes while lines are still open), the ticked
      lines go home (`TripDone`, pure; `TripWatch` looks every minute and at the start). Only for
-     households that already have something in the pantry. The shopping page shows the foods, a small
+     households that already have something in the pantry, and for a new one with its first shopping:
+     that brings "Zu Hause" in ([feature-areas.md](feature-areas.md)); taken back, it never happens by
+     itself again until something is put there by hand. The shopping page shows the foods, a small
      house with the number and the undo for three hours, the history keeps it for 30 days as one entry
      per day. Once undone, the same lines are not moved again by themselves. The two times are a
      choice, not measured. Bought abroad, they keep counting for the customs row on that day while a trip runs
