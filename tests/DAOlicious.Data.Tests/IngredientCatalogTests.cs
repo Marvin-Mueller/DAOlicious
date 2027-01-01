@@ -44,6 +44,20 @@ public sealed class IngredientCatalogTests
         Assert.Equal("Reis", Index.Single(i => i.CanonicalName == "reis").DisplayName);
     }
 
+    [Fact]
+    public void Build_KeepsTheDrawingMostLinesCarry()
+    {
+        var index = IngredientCatalog.Build(
+        [
+            ([], [Line("reis") with { Icon = "rice" }, Line("ei")], false),
+            ([], [Line("reis") with { Icon = "grain" }], false),
+            ([], [Line("reis") with { Icon = "rice" }], false),
+        ]);
+
+        Assert.Equal("rice", index.Single(i => i.CanonicalName == "reis").Icon);
+        Assert.Null(index.Single(i => i.CanonicalName == "ei").Icon);
+    }
+
     [Theory]
     [InlineData("Sahne", "sahne")]
     [InlineData("  sahne ", "sahne")]

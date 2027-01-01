@@ -84,7 +84,8 @@ public static class WeekFill
         ArgumentNullException.ThrowIfNull(extras);
         ArgumentNullException.ThrowIfNull(plan);
 
-        var candidates = Candidates(evaluated, extras, plan, weekStart, mode ?? WeekFillMode.Plain);
+        mode ??= WeekFillMode.Plain;
+        var candidates = Candidates(evaluated, extras, plan, weekStart, mode);
         var costs = budget?.Costs(candidates.Select(c => c.Recipe));
         if (costs is not null)
         {
@@ -181,7 +182,7 @@ public static class WeekFill
 
     /// <summary>
     /// The dinners the mode may pick for the week, in order: category rank, then Green before
-    /// Yellow and "Mit Anpassung" before "Ungeprüft" (only "Surprise me" keeps Yellow), then a hash of mode, week and id that is stable
+    /// Yellow and "Mit Anpassung" before "Ungeprüft" (Yellow only when everyone liked it), then a hash of mode, week and id that is stable
     /// for a week. Nothing planned this week or the week before. The plain fill's seed is the
     /// week alone, so its order is the one of <see cref="Ranked(IEnumerable{RecipeListItem}, int, IReadOnlyDictionary{string, RecipeExtras}, IReadOnlySet{string}, string)"/> with Green (0).
     /// </summary>
@@ -255,7 +256,7 @@ public static class WeekFill
     private const int UntaggedRank = 1;
 
     /// <summary>0 = main dish, 1 = no category, 2 = light dinner, null = not a dinner.</summary>
-    private static int? Rank(IReadOnlyList<string> tags) => tags switch
+    internal static int? Rank(IReadOnlyList<string> tags) => tags switch
     {
         [] => 1,
         _ when Dinners.Any(t => RecipeTags.Has(tags, t)) => 0,

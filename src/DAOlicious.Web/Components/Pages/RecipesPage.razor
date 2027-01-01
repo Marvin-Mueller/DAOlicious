@@ -76,9 +76,18 @@ else if (_dietUnknown > 0)
     </Notice>
 }
 
-@if (!_loadError && LeadsToTheBook)
+@if (!_loadError)
 {
-    <CookbookCard />
+    <div class="place-cards">
+        @if (!_view.HasQuery && _view.FilterCount == 0)
+        {
+            <JourneyCard />
+        }
+        @if (LeadsToTheBook)
+        {
+            <CookbookCard />
+        }
+    </div>
 }
 
 @if (_loadError)

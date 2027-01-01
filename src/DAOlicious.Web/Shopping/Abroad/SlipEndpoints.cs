@@ -1,0 +1,82 @@
+using System.Globalization;
+using DAOlicious.Web.Household;
+using DAOlicious.Web.Shopping.Receipts;
+
+namespace DAOlicious.Web.Shopping.Abroad;
+
+/// <summary>
+/// One tap per step of an export slip (stamped, redeemed, none given) and per thing to take along
+/// (docs/plans/shopping-abroad.md, stage 3). Plain form posts that patch the page in place.
+/// </summary>
+public static class SlipEndpoints
+{
+    /// <summary>One step of one slip: <c>id</c> and one of <c>stamped</c>, <c>redeemed</c> (1 or 0) or <c>remove</c>.</summary>
+    public const string StepPath = "/shopping/slips/step";
+
+    /// <summary>Something to take along: its key as <c>pack</c> or <c>unpack</c>.</summary>
+    public const string PackPath = "/shopping/slips/pack";
+
+    /// <summary>Field of the receipt check: what the receipt came to.</summary>
+    public const string TotalField = "total";
+
+    /// <summary>Field of the receipt check: slips of this shop were redeemed with it.</summary>
+    public const string RedeemedField = "slips-redeemed";
+
+    /// <summary>Field of the receipt check: ids of the slips meant.</summary>
+    public const string SlipField = "slip";
+
+    /// <summary>Maps the posts.</summary>
+    public static IEndpointRouteBuilder MapSlipEndpoints(this IEndpointRouteBuilder app)
+    {
+        _ = app.MapPost(StepPath, (IFormCollection form, ExportSlipStore slips, TimeProvider time) =>
+        {
+            var id = form["id"].ToString();
+            if (form.ContainsKey("remove"))
+            {
+                slips.Remove(id);
+            }
+            else if (form.ContainsKey("redeemed"))
+            {
+                slips.Redeem(id, form["redeemed"] == "1", time.GetUtcNow());
+            }
+            else if (form.ContainsKey("stamped"))
+            {
+                slips.Stamp(id, form["stamped"] == "1", time.GetUtcNow());
+            }
+
+            // From the page after a receipt: back there, with the same confirmation.
+            return Results.LocalRedirect(int.TryParse(form[ShoppingPriceEndpoints.NotedParam], NumberStyles.None, CultureInfo.InvariantCulture, out var noted)
+                ? $"{ReceiptCheck.PagePath}?{ShoppingPriceEndpoints.NotedParam}={noted}&{ShoppingPriceEndpoints.SlipParam}={Uri.EscapeDataString(id)}"
+                : ShoppingEndpoints.PagePath);
+        });
+
+        _ = app.MapPost(PackPath, (IFormCollection form, BorderTripStore trips, ShoppingListStore list, TimeProvider time) =>
+        {
+            var packed = form.ContainsKey("pack");
+            trips.Pack(form[packed ? "pack" : "unpack"], packed, TakeAlong.Since(list.TripStartedAt(), time.GetUtcNow()), time.GetUtcNow());
+            return Results.LocalRedirect(ShoppingEndpoints.PagePath);
+        });
+
+        return app;
+    }
+
+    /// <summary>
+    /// What a saved receipt means for the slips: those the person said were redeemed with it are done,
+    /// and a receipt above the limit earns a new one.
+    /// </summary>
+    /// <returns>The slip of this receipt, or null.</returns>
+    internal static ExportSlip? Settle(IFormCollection form, ExportSlipStore slips, Market? shop, DateOnly day, string? home, DateTimeOffset now)
+    {
+        if (shop is null)
+        {
+            return null;
+        }
+
+        if (form[RedeemedField] == "1")
+        {
+            slips.Redeem(shop.Id, [.. form[SlipField].OfType<string>()], day, now);
+        }
+
+        return PaidPrice.TryParse(form[TotalField], out var total) && ExportSlip.Of(shop, day, total, home) is { } slip ? slips.Add(slip) : null;
+    }
+}

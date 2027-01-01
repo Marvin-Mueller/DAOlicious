@@ -47,7 +47,7 @@ test('Shopping list: print button opens the dialog, paper shows only the lines',
   await expect(page.locator('.shop-item', { hasText: own })).toHaveCount(0);
 });
 
-test('Week plan: the printer button opens the menu, paper shows its sheets without controls', async ({ page }, info) => {
+test('Week plan: "⋯" leads to the menu, paper shows its sheets without controls', async ({ page }, info) => {
   test.skip(info.project.name !== 'handy-plan', 'shared week plan, phone run only');
 
   await page.goto('/recipe/yellow-kartoffelgratin');
@@ -57,7 +57,8 @@ test('Week plan: the printer button opens the menu, paper shows its sheets witho
   await expect(page).toHaveURL(/\/week/);
   const week = page.url();
 
-  await page.getByRole('link', { name: 'Menü drucken' }).click();
+  await page.locator('.page-header').getByRole('button', { name: 'Mehr' }).click();
+  await page.locator('#plan-more').getByRole('link', { name: 'Menü drucken' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Menü', exact: true })).toBeVisible();
   const cover = page.getByTestId('menu-cover');
   const recipe = page.getByTestId('menu-recipe').filter({ hasText: 'Kartoffelgratin' }).first();
@@ -261,7 +262,8 @@ test.describe('Menu while the changed options are still loading', () => {
     await page.locator('.notice a[href^="/week"]').first().click();
     await expect(page).toHaveURL(/\/week/);
     const week = page.url();
-    await page.getByRole('link', { name: 'Menü drucken' }).click();
+    await page.locator('.page-header').getByRole('button', { name: 'Mehr' }).click();
+    await page.locator('#plan-more').getByRole('link', { name: 'Menü drucken' }).click();
     const cover = page.getByTestId('menu-cover');
     await expect(cover).toBeVisible();
     await page.locator('.menu-sheets--first').click();

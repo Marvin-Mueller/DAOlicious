@@ -1,0 +1,49 @@
+@using DAOlicious.Web.Shopping.Abroad
+@using DAOlicious.Web.Shopping.Currencies
+@inject BorderView Border
+@* One export slip: shop, purchase and what comes back, and its two steps as chips that a second tap takes back. *@
+@if (Border.RuleOf(Slip) is { } rule)
+{
+    <li class="slip" data-testid="export-slip">
+        <span class="slip__shop">@Slip.Market</span>
+        <span class="slip__refund"><span aria-hidden="true">@T["Shopping.Slips.Refund", Back]</span><span class="visually-hidden">@T["Shopping.Slips.Refund.Spoken", Back]</span></span>
+        <span class="slip__meta">@Day(Slip.Day) · @Text(Slip.Amount)</span>
+        @if (Slip.StampedAt is null)
+        {
+            <span class="slip__meta slip__until">@T["Shopping.Slips.Until", Day(rule.LastDay(Slip.Day))]</span>
+        }
+        <form method="post" data-enhance action="@SlipEndpoints.StepPath" class="slip__steps chip-choices">
+            <AntiforgeryToken />
+            <input type="hidden" name="id" value="@Slip.Id" />
+            @if (Noted is { } noted)
+            {
+                <input type="hidden" name="@ShoppingPriceEndpoints.NotedParam" value="@noted" />
+            }
+            <button type="submit" class="chip slip__step" name="stamped" value="@(Slip.StampedAt is null ? "1" : "0")" aria-pressed="@Pressed(Slip.StampedAt)"><Icon Name="stamp" />@T["Shopping.Slips.Stamped"]</button>
+            @if (Slip.StampedAt is not null)
+            {
+                <button type="submit" class="chip slip__step" name="redeemed" value="@(Slip.RedeemedAt is null ? "1" : "0")" aria-pressed="@Pressed(Slip.RedeemedAt)"><Icon Name="coins" />@T["Shopping.Slips.Redeemed"]</button>
+            }
+            else
+            {
+                <button type="submit" class="btn btn--quiet" name="remove" value="1" aria-label="@T["Shopping.Slips.None.Of", Slip.Market, Day(Slip.Day)]">@T["Shopping.Slips.None"]</button>
+            }
+        </form>
+    </li>
+}
+
+@code {
+    /// <summary>The slip.</summary>
+    [Parameter, EditorRequired] public ExportSlip Slip { get; set; } = null!;
+
+    /// <summary>Set on the page after a receipt, so a tap comes back there: how many prices were noted.</summary>
+    [Parameter] public int? Noted { get; set; }
+
+    private string Back => Text(Border.Refund([Slip]));
+
+    private static string Pressed(DateTimeOffset? at) => at is null ? "false" : "true";
+
+    private string Day(DateOnly day) => day.ToString("d", T.Language.Culture);
+
+    private string Text(decimal amount) => new Money(amount, Currency.Euro).Text(T.Language.Culture);
+}

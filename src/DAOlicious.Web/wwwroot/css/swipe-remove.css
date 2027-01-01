@@ -46,4 +46,38 @@
     to { block-size: 0; min-block-size: 0; padding-block: 0; border-width: 0; opacity: 0; visibility: hidden; }
 }
 
-@media print { .swipe-remove__under { display: none; } }
+/* Swipe right to act on a row (tick a shopping line, exchange a planned dish): the row scrolls sideways over an underlay. row-reverse
+   makes the resting position the row itself, so nothing jumps before the script runs. */
+.swipe-act {
+    display: flex;
+    flex-direction: row-reverse;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+}
+
+.swipe-act::-webkit-scrollbar { display: none; }
+.swipe-act > :first-child { flex: 0 0 100%; min-width: 0; scroll-snap-align: end; background: var(--color-bg); }
+
+.swipe-act__under {
+    display: flex;
+    flex: 0 0 40%;
+    align-items: center;
+    gap: var(--space-2);
+    padding-inline: var(--space-4);
+    border: 0;
+    border-radius: var(--radius-card);
+    background: var(--color-ok-bg);
+    color: var(--color-ok);
+    font: var(--type-body);
+    font-weight: var(--weight-strong);
+    scroll-snap-align: start;
+}
+
+/* A swipe left on an own line stays in the row; to the right, where the inner row has nothing to
+   show, the browser hands the gesture on. */
+.swipe-act > .swipe-remove { overscroll-behavior-x: auto; }
+.swipe-act__under--swap { background: var(--color-surface-2); color: var(--color-text); }
+
+@media print { :is(.swipe-remove__under, .swipe-act__under) { display: none; } }

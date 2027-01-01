@@ -1,6 +1,6 @@
 # Culinary journey: a dish from another country each week
 
-The week plan shows one row, "Weltreise", with this week's country and dish. It leads to
+The recipe list shows one card, "Weltreise", with this week's country and dish. It leads to
 `/journey`: a world map that fills with the countries the household cooked, this week's dish and
 every dish by continent.
 

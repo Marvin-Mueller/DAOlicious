@@ -30,6 +30,7 @@
 {
     @* Back from saving: say how many prices were noted, then the list or another receipt. *@
     <Notice Kind="@(noted > 0 ? "success" : "info")">@(noted > 0 ? T.Plural("Shopping.Prices.Noted", noted) : T["Shopping.Prices.None"])</Notice>
+    <ReceiptSlip Id="@SlipId" Noted="noted" />
     <div class="actions">
         <a href="@ShoppingEndpoints.PagePath" class="btn btn--primary">@T["Receipt.ToList"]</a>
         <a href="@ReceiptCheck.PagePath" class="btn btn--quiet">@T["Receipt.Another"]</a>
@@ -132,6 +133,7 @@ else if (_reading is { Lines.Count: > 0 } reading)
                 </ul>
             </details>
         }
+        <ReceiptSlips Market="_market" Bought="_date" Total="reading.Total" />
         <div class="actions">
             <button type="submit" class="btn btn--primary">@T["Shopping.Prices.Save"]</button>
             <a href="@ReceiptCheck.PagePath" class="btn btn--quiet">@(FileId is null ? T["Receipt.Again"] : T["Receipt.Another"])</a>
@@ -180,6 +182,8 @@ else
     [SupplyParameterFromForm(FormName = "receipt-read")] private string? Text { get; set; }
 
     [SupplyParameterFromQuery(Name = ShoppingPriceEndpoints.NotedParam)] private int? Noted { get; set; }
+
+    [SupplyParameterFromQuery(Name = ShoppingPriceEndpoints.SlipParam)] private string? SlipId { get; set; }
 
     /// <summary>A photo or PDF read in the background: its receipt folder and job.</summary>
     [SupplyParameterFromQuery(Name = ReceiptUploadEndpoints.ReceiptParam)] private string? FileId { get; set; }

@@ -1,4 +1,4 @@
-import { test, expect, expectNoHorizontalScroll, afterPost, removeMeal } from './fixtures';
+import { test, expect, expectNoHorizontalScroll, afterPost, removeMeal, addDays } from './fixtures';
 import type { Page } from '@playwright/test';
 
 // Histamine hints in the week plan and the "Today" card on the recipe list. Leftovers: the same dish
@@ -125,9 +125,9 @@ test('Shopping list: fish or meat from the week plan names its cooking day', asy
   // Three days ahead: a weekday name, not "tomorrow", and no leftovers pair with the tests above.
   const later = await plan(page, 3);
   await page.goto(`/week?from=${later}`);
-  await afterPost(page, () => page.locator('form[action="/week/shopping"] button[type=submit]').click());
+  await page.locator('form[action="/week/shopping"] button[type=submit]').click();
+  await expect(page).toHaveURL(/\/shopping$/);
 
-  await page.goto('/shopping');
   const line = page.locator('.shop-item', { hasText: 'schenkel' });
   await expect(line.locator('[data-tour=shop-fresh]')).toContainText(/Für \S+: erst am Kochtag kaufen/);
   // By the name alone: the line below the name lists the dishes, and "Hähnchen-Reis" says "Reis" too.
@@ -150,4 +150,33 @@ test('Shopping list: fish or meat from the week plan names its cooking day', asy
     .locator('.plan-meal', { has: page.locator(`a[href="${recipe}"]`) });
   await afterPost(page, () => removeMeal(meal));
   await expect(meal).toHaveCount(0);
+});
+
+test('Week plan: a dish offered on a day is planned with one tap, first the dinner, then the lunch', async ({ page }) => {
+  await page.goto('/week');
+  const today = new URL((await page.locator('.plan-day--today .plan-day__add').getAttribute('href'))!, page.url()).searchParams.get('day')!;
+  // A week no other spec plans in.
+  await page.goto(`/week?from=${addDays(today, 21)}`);
+  const day = page.locator('.plan-day').first();
+  const sheet = page.locator('.plan-day-add:popover-open');
+
+  for (const [meal, opener] of [['Abendessen', '.plan-day__dinner'], ['Mittagessen', '.plan-day__plus']]) {
+    await day.locator(opener).click();
+    await expect(sheet.locator('.plan-dishes__meal')).toHaveText(meal);
+    const dish = sheet.locator('.plan-dish').first();
+    const title = (await dish.locator('.plan-meal__title').textContent())!.trim();
+    await afterPost(page, () => dish.click());
+
+    await expect(sheet).toHaveCount(0);
+    await expect(page).toHaveURL(/\/week\?from=/);
+    const planned = day.locator('.plan-meal', { has: page.locator('.plan-meal__slot', { hasText: meal }) });
+    await expect(planned.locator('.plan-meal__title')).toHaveText(title);
+    await expectNoHorizontalScroll(page);
+  }
+
+  // Tidy up.
+  for (let left = 2; left > 0; left--) {
+    await afterPost(page, () => removeMeal(day.locator('.plan-meal').last()));
+    await expect(day.locator('.plan-meal')).toHaveCount(left - 1);
+  }
 });
