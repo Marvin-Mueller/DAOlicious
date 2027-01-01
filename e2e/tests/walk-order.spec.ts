@@ -468,7 +468,7 @@ test('Shopping together: split by market, give one away, stop', async ({ page },
     await expect(parts).toHaveCount(2);
     await expect(parts.first().locator('.together__dept')).toHaveText([market]);
     await expect(parts.nth(1).locator('.together__dept')).toHaveText([second]);
-    await expect(together.locator('.hint')).toHaveText('Tippe auf einen Markt, um ihn der nächsten Person zu geben.');
+    await expect(together.locator('.hint')).toHaveText('Tippen gibt ihn der nächsten Person.');
     const owners = page.locator('.market-section__owner');
     await expect(owners).toHaveCount(2);
     await expect(owners.first()).not.toHaveText(await owners.nth(1).innerText());

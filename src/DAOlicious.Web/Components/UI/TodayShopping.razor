@@ -1,0 +1,35 @@
+@using DAOlicious.Data
+@using DAOlicious.Web.Household
+@using DAOlicious.Web.Shopping
+@inject MarketWalkOrderStore Walks
+@inject ShoppingListStore List
+@inject AudienceResolver Audiences
+@inject FeatureAreaStore Areas
+
+@* The way to the list on the household's usual shopping day (ShoppingDay), while something is open.
+   One slim row above today's dish. It keeps that place all day: a row that moved in the evening
+   would jump under the eyes of whoever has the page open. *@
+@if (_open > 0)
+{
+    <div class="list today-shopping">
+        <SettingsRow Href="/shopping" Icon="bag" Title="@T["Nav.Shopping"]" Meta="@T.Plural("Shopping.Open", _open)" MetaCount="open" TestId="today-shopping" />
+    </div>
+}
+
+@code {
+    private int _open;
+
+    protected override void OnInitialized()
+    {
+        if (!Areas.Shows(FeatureArea.Shopping) || List.GetAll().Count(l => !l.Done) is not (> 0 and var open))
+        {
+            return;
+        }
+
+        var today = Audiences.Today();
+        if (ShoppingDay.Usual(Walks.TickTimes().Select(Audiences.LocalDate), today) == today.DayOfWeek)
+        {
+            _open = open;
+        }
+    }
+}
