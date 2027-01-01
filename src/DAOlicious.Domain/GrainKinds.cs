@@ -17,7 +17,8 @@ public static class GrainKinds
     [
         "roggen", "triticale",
         "brot", "broet", "buerli", "weggli", "schrippe", "semmel", "toast", "sauerteig", "backware", "lebkuchen", "printen", "honigkuchen", "pfefferkuchen", "pfeffern",
-        "laugen", "brez", "bagel", "broesel", "broesmeli", "brosmen", "panier", "weckmehl", "crouton", "knoedel", "nugget", "tonkatsu", "cordon bleu",
+        "laugen", "brez", "bagel", "broesel", "broesmeli", "brosmen", "panier", "weckmehl", "crouton", "knoedel", "nugget", "nusperli", "torpedo garnelen", "fischstaebli", "fischstick",
+        "backfisch", "knusperfisch", "kibbeling", "fischburger", "backhendl", "backcamembert", "back camembert", "tonkatsu", "cordon bleu", "pretzel", "naschwerkgebaeck",
         "fischstaebchen", "fish finger", "fish stick", "batonnet", "frikadelle", "koettbullar", "kottbullar", "hacktaetschli", "krokette", "plaetzchen",
     ];
 

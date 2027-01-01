@@ -140,6 +140,7 @@ public class PastrySwapTests
         "paccheri", "risoni", "mueschel", "somen", "aelplermagronen", "aelpler magronen", "tagliatelle", "pappardelle", "fettuccine",
         "lasagne", "lasagneblatt", "lasagneblaetter", "lasagneplatte", "lasagnenudel", "lasagneteig",
         "lasagne blatt", "lasagne blaetter", "lasagne platte", "lasagne platten", "platten lasagne", "blaetter lasagne", "lasagne nudeln", "lasagne teig",
+        "schwarze nudeln", "schwarze bandnudeln", "schwarze pasta", "schwarze spaghetti", "schwarze linguine", "schwarze tagliatelle",
         "cannelloni", "pizokel", "capuns", "udon", "ramen", "mie", "sobanudel", "soba nudel", "buchweizen nudel", "pizzoccheri",
         "krokette", "frikadelle", "smarties", "mehlschwitze", "roux", "bechamel", "dinkelmilch", "suppenwuerze", "maggi",
         "unagisauce", "unagi sauce", "unagisosse", "unagi sosse", "unagi tare", "aalsauce", "aal sauce", "aalsosse", "aal sosse", "eel sauce",
