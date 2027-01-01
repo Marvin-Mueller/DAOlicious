@@ -20,7 +20,7 @@ it. Only what a person took back by hand is stored (`PersonProfile.NotLearned`).
 | Cooked again (planned on two or more past days, leftovers not counted) | people of that meal | light, grows up to the fourth time |
 | Picked in a vote that is over | person | light |
 | Offered in that vote and not picked | person | very light, against |
-| Exchanged on the week ("another dish"), once that day is over | people of that meal | very light, against |
+| Exchanged on the week ("another dish"), once that day is over; the latest ten of a meal | people of that meal | very light, against |
 
 Once on the plan counts for nothing: it may have been the app's own suggestion, and the app must not
 learn from itself.

@@ -1,6 +1,6 @@
 ---
 kind: improved
-spot: /week plan-fill
+spot: /week plan-add
 ---
 
 ## en

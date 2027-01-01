@@ -21,9 +21,6 @@ public sealed class MealPlanStore(HouseholdFolder household)
     /// </summary>
     public const int KeepDays = 62;
 
-    /// <summary>Most exchanged dishes kept per meal (<see cref="PlannedMeal.SwappedAway"/>).</summary>
-    private const int MaxSwappedAway = 10;
-
     private readonly Lock _gate = household.Gate;
     private readonly JsonListFile<PlannedMeal> _file = household.ListFile<PlannedMeal>(FileName);
     private readonly UndoBin<PlannedMeal> _removed = new(e => e.Id);
@@ -230,18 +227,17 @@ public sealed class MealPlanStore(HouseholdFolder household)
             }
 
             var before = all[index];
-            List<string> away = [.. (before.SwappedAway ?? []).Append(swappedAway ? before.RecipeId : recipeId).Where(r => r != recipeId).Distinct()];
+            var shown = before.SwappedAway ?? [];
+
+            // A dish that comes although it was exchanged before means that every dish had its turn: a new round begins.
+            List<string> away = swappedAway
+                ? [.. shown.Contains(recipeId) ? [] : shown.Where(r => r != before.RecipeId), before.RecipeId]
+                : [.. shown.Where(r => r != recipeId)];
             all[index] = MealPrep.CookFresh(before) with
             {
                 RecipeId = recipeId,
                 RecipeTitle = recipeTitle.Trim(),
-                SwappedAway = away.Count switch
-                {
-                    0 => null,
-                    // The first one is the dish the exchanges began with: it stays (WeekSwap.Next passes it over), one in between goes.
-                    > MaxSwappedAway => [away[0], .. away.TakeLast(MaxSwappedAway - 1)],
-                    _ => away,
-                },
+                SwappedAway = away.Count > 0 ? away : null,
             };
             replaced = true;
         });

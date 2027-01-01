@@ -63,10 +63,13 @@ public sealed partial class HouseholdTaste(
         return [.. CookOnce.Cookings(past, past).Select(c => new EatenDish(c.Meal.RecipeId, c.Meal.Day, people[c.Meal.AudienceKey]))];
     }
 
+    /// <summary>Somebody who leafs through the whole list says little about each dish: only the latest count.</summary>
+    private const int MaxSwapped = 10;
+
     private List<SwappedDish> Swapped(List<PlannedMeal> past)
     {
         var people = Parties(past.Where(m => m.SwappedAway is not null));
-        return [.. past.SelectMany(m => (m.SwappedAway ?? []).Select(id => new SwappedDish(id, people[m.AudienceKey])))];
+        return [.. past.SelectMany(m => (m.SwappedAway ?? []).TakeLast(MaxSwapped).Select(id => new SwappedDish(id, people[m.AudienceKey])))];
     }
 
     private Dictionary<string, IReadOnlyCollection<string>> Parties(IEnumerable<PlannedMeal> meals) =>

@@ -81,10 +81,12 @@ public static class WeekSwap
         var following = order.Skip(start).Concat(order.Take(start)).Where(c => c.Recipe.Id != meal.RecipeId).ToList();
         var around = WeekFill.MainsByDay(evaluated, planned, others, meal.Day.AddDays(-1), meal.Day.AddDays(1)).Values.SelectMany(m => m).ToList();
 
-        // The dish the exchanges began with lies on the way; it comes back with the next round, not in the middle of this one.
+        // The dish the exchanges began with lies on the way; it comes back with the next round, not in the middle of
+        // this one. MealPlanStore.Replace begins that round once nothing else is left.
         var shown = meal.SwappedAway ?? [];
         return following.Find(c => !c.Mains.Overlaps(around) && !shown.Contains(c.Recipe.Id)).Recipe
             ?? following.Find(c => !c.Mains.Overlaps(around)).Recipe
+            ?? following.Find(c => !shown.Contains(c.Recipe.Id)).Recipe
             ?? following.FirstOrDefault().Recipe;
 
         TasteStep Step(RecipeListItem recipe)
