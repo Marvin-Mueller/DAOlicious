@@ -75,7 +75,10 @@ public static class FeatureAreaEndpoints
             var answer = form[AnswerField].ToString();
             if (answer == Undo)
             {
-                areas.Switch(area, on: true);
+                if (areas.Get().SwitchedOff(area))
+                {
+                    areas.Switch(area, on: true);
+                }
             }
             // A page stored on another phone may still ask about an area that was kept or used since.
             else if (answer is Hide or Keep && unused.Suggested() == area)

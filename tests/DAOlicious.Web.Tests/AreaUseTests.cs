@@ -22,7 +22,7 @@ public sealed class AreaUseTests : IDisposable
 
     private static AreaUses Fresh => new(Start, []);
 
-    private static DateOnly Now => DateOnly.FromDateTime(DateTime.UtcNow);
+    private static DateOnly Now => ProfileTestFactory.HouseholdToday;
 
     private FeatureAreaStore Areas => new(new HouseholdFolder(_dir)) { Today = () => Now };
 
@@ -143,6 +143,14 @@ public sealed class AreaUseTests : IDisposable
             using var resp = await _client.SendAsync(request);
             _ = resp.EnsureSuccessStatusCode();
         }
+
+        Assert.False(File.Exists(Path.Combine(_dir, AreaUseStore.FileName)));
+    }
+
+    [Fact]
+    public async Task APageForPeopleWithoutAnAccount_IsNotNoted()
+    {
+        Assert.NotEmpty(await Get("/privacy"));
 
         Assert.False(File.Exists(Path.Combine(_dir, AreaUseStore.FileName)));
     }

@@ -1,6 +1,7 @@
 using DAOlicious.Web.News;
 using DAOlicious.Web.Operations;
 using DAOlicious.Web.Security;
+using Microsoft.AspNetCore.Authorization;
 
 namespace DAOlicious.Web.Household;
 
@@ -19,7 +20,9 @@ public static class AreaUseNotes
         {
             await next(context).ConfigureAwait(false);
             var request = context.Request;
+            // Pages for people without an account (sign-in, invitations) say nothing about the household.
             if (context.Response.StatusCode >= StatusCodes.Status400BadRequest
+                || context.GetEndpoint()?.Metadata.GetMetadata<IAllowAnonymous>() is not null
                 || UsageCounting.IsPrefetch(request)
                 || AgentAccessMiddleware.IsAgent(context))
             {

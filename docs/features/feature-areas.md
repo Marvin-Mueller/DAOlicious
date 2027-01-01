@@ -69,8 +69,8 @@ Since 2026-12-31. The start page adapts to what a household uses; nobody arrange
   shopping, and one question a day at most. Never eating out, because it holds the allergy card, and never costs or nutrition, which
   only show on other pages.
 - **What counts:** a page opened or something saved, by anybody in the household, and what the area
-  holds from these 2 months wherever it was entered. Pages stored ahead, what a script looks up and
-  automated checks do not count. The native app counts when it syncs, so it rather asks too late than hides something in use.
+  holds from these 2 months wherever it was entered. Pages stored ahead, what a script looks up,
+  pages for people without an account and automated checks do not count. The native app counts when it syncs, so it rather asks too late than hides something in use.
 - **Time away:** after 2 weeks or more without anybody in the app (holiday, illness) the clock goes on
   where it stopped, so nobody comes home to a question.
 - **What is stored:** `area-use.json` (`AreaUseStore`): per area the last two days of use and whether it

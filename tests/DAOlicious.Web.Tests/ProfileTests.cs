@@ -93,6 +93,10 @@ public sealed class ProfileStoreTests : IDisposable
 internal sealed class ProfileTestFactory(IRecipeQuery query, ProfileStore store)
     : WebApplicationFactory<Program>
 {
+    /// <summary>Today as the app's own clock has it: around midnight UTC is a day behind.</summary>
+    public static DateOnly HouseholdToday =>
+        DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(DateTimeOffset.UtcNow, AudienceZone.Find(null)).DateTime);
+
     /// <inheritdoc/>
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
@@ -122,7 +126,7 @@ internal sealed class ProfileTestFactory(IRecipeQuery query, ProfileStore store)
             _ = services.AddSingleton(new DAOlicious.Web.Household.FeatureAreaStore(
                 new DAOlicious.Web.Household.HouseholdFolder(Path.GetDirectoryName(store.FilePath)!))
             {
-                Today = () => DateOnly.FromDateTime(DateTime.UtcNow),
+                Today = () => HouseholdToday,
             });
         });
     }
