@@ -83,7 +83,8 @@ and that is often lacking in histamine intolerance, where the project started.
   The camera stays open for the next product or page, and a slow walk along fridge and cupboards fills the
   "At home" list.
 - **Import from anywhere.** Any recipe page with schema.org markup, a photo or PDF of a
-  printed or handwritten recipe, pasted text, TikTok captions, screenshots of Instagram captions, the share
+  printed or handwritten recipe, pasted text, a recipe told aloud and written down by the device itself,
+  TikTok captions, screenshots of Instagram captions, the share
   sheet on the phone (on the iPhone also for screenshots, through a Shortcut), and a browser extension for Chefkoch and Swiss portals.
 - **New finds.** At night the app can look for recipes on portals that do not forbid automated
   reading, and shows up to three that suit everyone (off by default, `Daolicious:Ingest:DiscoverRecipes`).

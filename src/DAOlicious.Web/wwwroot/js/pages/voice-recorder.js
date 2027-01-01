@@ -7,6 +7,11 @@
 //  - Closing the sheet pauses, leaving the recipe ends the recording and frees the microphone.
 //  - [data-voice-of] names household and recipe. Parts are kept under that name, so neither another
 //    recipe nor another household on this device is ever offered them.
+//  - On "Erzählen" (TellPage.razor) no form sends the recording: it stays on the device under the
+//    name of the page. js/pages/tell.js hears of it through the event dao:voice, and asks
+//    dao.recorded when it starts later than this script.
+//  - A told recipe opened after saving says what became of its recording (data-told-taken,
+//    data-told-left): only when the recipe has it, or nobody wants it, does the device drop its copy.
 //  - Each recording has its own id, and only the one that was sent is dropped once stored: a slow
 //    upload may be answered while the next recording is already under way.
 (() => {
@@ -15,30 +20,7 @@
     // MP4 first: every browser plays it; WebM is for those that cannot record MP4.
     const types = ['audio/mp4', 'audio/webm;codecs=opus', 'audio/webm'];
 
-    // Parts on the device -----------------------------------------------------------
-    let opened = null;
-    const database = () => opened ??= new Promise((resolve, reject) => {
-        const request = indexedDB.open('dao-voice', 1);
-        request.onupgradeneeded = () => request.result.createObjectStore('parts', { keyPath: ['of', 'id', 'n'] });
-        request.onsuccess = () => resolve(request.result);
-        request.onerror = () => { opened = null; reject(request.error); };
-    });
-    const inParts = async (mode, work) => {
-        const store = (await database()).transaction('parts', mode).objectStore('parts');
-        const request = work(store);
-        return new Promise((resolve, reject) => {
-            store.transaction.oncomplete = () => resolve(request.result);
-            store.transaction.onerror = () => reject(store.transaction.error);
-            store.transaction.onabort = () => reject(store.transaction.error);
-        });
-    };
-    const allOf = of => IDBKeyRange.bound([of], [of, []]);
-    // Without storage (private mode, full device) the recording still works, only unprotected.
-    const quietly = promise => promise.catch(() => null);
-    const oneOf = (of, id) => IDBKeyRange.bound([of, id], [of, id, []]);
-    const drop = of => quietly(inParts('readwrite', store => store.delete(allOf(of))));
-    const dropOne = (of, id) => quietly(inParts('readwrite', store => store.delete(oneOf(of, id))));
-
+    const parts = window.dao.voiceParts; // js/voice-parts.js
     // Which recording was sent last. Kept over a reload: the answer may come with a whole new page.
     const sentKey = 'dao-voice-sent';
     const sentId = () => { try { return Number(sessionStorage.getItem(sentKey)); } catch { return 0; } };
@@ -47,14 +29,17 @@
     // The recording under way: one at a time, for the recipe it was started on.
     let take = null;
     let starting = false;
-    let finished = null; // { box, of, id } whose form holds a recording that is not saved yet
+    let finished = null; // { box, of, id, blob } whose form holds a recording that is not saved yet
     const clock = seconds => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`;
     const elapsed = () => take.before + (take.since ? (performance.now() - take.since) / 1000 : 0);
     const shownOf = () => $('[data-voice-of]', document)?.dataset.voiceOf;
     const maxBytes = box => Number(box.dataset.maxBytes);
 
     const canRecord = () => typeof MediaRecorder === 'function' && !!navigator.mediaDevices?.getUserMedia;
-    const isOpen = box => box.isConnected && box.closest('[popover]').matches(':popover-open');
+    // In a sheet it has to be open; on a page of its own it always is.
+    const isOpen = box => box.isConnected && box.closest('[popover]')?.matches(':popover-open') !== false;
+    window.dao.recorded = box => finished?.box === box && finished.of === shownOf() ? finished : null;
+    const tell = (box, take) => box.dispatchEvent(new CustomEvent('dao:voice', { bubbles: true, detail: take }));
 
     const show = (box, state) => {
         box.dataset.state = state;
@@ -64,6 +49,7 @@
         $('[data-recorder-result]', box).hidden = state !== 'done';
         // Enter in the name field must not send the form without the recording under way either.
         const form = box.closest('form');
+        if (!form) return;
         $('.recorder-save', form).disabled = state === 'recording' || state === 'paused';
         // The browser then asks in the open sheet, where a chosen photo stays; the server would refuse and lose it.
         $('[name="by"]', form).required = state === 'idle';
@@ -83,8 +69,15 @@
         blob.arrayBuffer().then(bytes => {
             preview.src = URL.createObjectURL(new Blob([bytes], { type: blob.type.startsWith('audio/') ? blob.type : '' }));
         });
-        finished = { box, of, id };
+        finished = { box, of, id, blob };
         show(box, 'done');
+        tell(box, { id, blob });
+    };
+
+    // Without a form the device's copy is the only way on: a recording it could not keep ends with this page.
+    const warnUnkept = async (box, id, kept) => {
+        if (box.closest('form') || (await Promise.all(kept)).every(Boolean)) return;
+        if (finished?.box === box && finished.id === id) say(box, box.dataset.textUnkept);
     };
 
     const clear = box => {
@@ -94,6 +87,7 @@
         showTime(box, 0);
         say(box, '');
         show(box, 'idle');
+        tell(box, null);
     };
 
     // The system lets the screen sleep again whenever the app was in the background.
@@ -121,7 +115,7 @@
             stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, autoGainControl: true, noiseSuppression: true } });
             // Closed or gone to another recipe while the browser asked: never record unseen.
             const wanted = () => isOpen(box) && shownOf() === of;
-            if (wanted()) await drop(of);
+            if (wanted()) await parts.drop(of);
             if (wanted()) record(box, of, stream);
         } catch {
             say(box, box.dataset.textDenied);
@@ -134,15 +128,16 @@
     const record = (box, of, stream) => {
         const mimeType = types.find(t => MediaRecorder.isTypeSupported(t));
         const recorder = new MediaRecorder(stream, { mimeType, audioBitsPerSecond: 64000 });
-        const parts = [];
+        const pieces = [];
+        const kept = [];
         let size = 0;
         const id = Date.now();
         const now = { box, of, stream, recorder, before: 0, since: performance.now(), wake: null, timer: 0 };
         recorder.ondataavailable = e => {
             if (!e.data.size) return;
-            parts.push(e.data);
+            pieces.push(e.data);
             size += e.data.size;
-            quietly(inParts('readwrite', store => store.put({ of, id, n: parts.length, data: e.data, type: recorder.mimeType })));
+            kept.push(parts.put(of, id, pieces.length, e.data, recorder.mimeType));
             // A browser may record at a higher rate than asked: end while the file can still be stored.
             if (size > maxBytes(box) * 0.95) stop(now);
         };
@@ -151,8 +146,10 @@
             stream.getTracks().forEach(t => t.stop());
             // Another recipe's form by now: the parts on the device wait for this one.
             if (!box.isConnected || shownOf() !== of) return;
-            if (parts.length) finish(box, of, id, new Blob(parts, { type: recorder.mimeType }));
-            else show(box, 'idle');
+            if (pieces.length) {
+                finish(box, of, id, new Blob(pieces, { type: recorder.mimeType }));
+                warnUnkept(box, id, kept);
+            } else show(box, 'idle');
         };
         // A call or another app took the microphone: keep what there is.
         stream.getAudioTracks()[0].onended = () => stop(now);
@@ -192,7 +189,7 @@
     const boxOf = el => el instanceof Element ? el.closest('[data-recorder]') : null;
 
     // js/app.js marks the form while it is on its way, and frees it when sending failed.
-    const isSending = box => box.closest('form').getAttribute('aria-busy') === 'true';
+    const isSending = box => box.closest('form')?.getAttribute('aria-busy') === 'true';
 
     document.addEventListener('submit', e => {
         const box = $('[data-recorder]', e.target);
@@ -211,7 +208,7 @@
             stop(take);
         } else if (e.target.closest('[data-recorder-again]') && !isSending(box)) {
             // Thrown away for good: else it would come back, and be saved under the next name.
-            if (finished) dropOne(finished.of, finished.id);
+            if (finished) parts.dropOne(finished.of, finished.id);
             clear(box);
         }
     });
@@ -226,7 +223,13 @@
                 say(box, box.dataset.textLarge);
             } else {
                 say(box, '');
-                finish(box, shownOf(), Date.now(), input.files[0]);
+                const id = Date.now();
+                // No form takes a told recipe's file along: like a recording it waits on the device.
+                const of = shownOf();
+                const file = input.files[0];
+                const kept = box.closest('form') ? [] : [parts.drop(of).then(() => parts.put(of, id, 1, file, file.type))];
+                finish(box, of, id, file);
+                warnUnkept(box, id, kept);
             }
         }
         input.closest('.voice__photo')?.toggleAttribute('data-chosen', input.files.length > 0);
@@ -244,6 +247,65 @@
         else keepAwake(take);
     });
 
+    const dropFromAddress = (...names) => {
+        const url = new URL(location.href);
+        names.forEach(name => url.searchParams.delete(name));
+        history.replaceState(history.state, '', url);
+    };
+
+    // What became of the told recordings that still wait on this device. Only one the recipe has, or nobody
+    // wants, is dropped here. One the recipe did not get goes to its sheet; one whose draft is gone or was
+    // never read goes back to "Erzählen", which offers it again. "opened" is the page's own name for its
+    // recordings (a recipe, or "Erzählen"): true when it got one.
+    const settle = async ({ toldOf, tellOf }, id, state, recipe, opened) => {
+        let isHere = false;
+        // "Speichern" before the check page's script ran leaves it under the name of "Erzählen".
+        for (const from of [toldOf, tellOf]) {
+            if (state === 'taken') await parts.dropOne(from, id);
+            else if (state === 'left') isHere = (!!(await parts.move(from, recipe, id))?.length && recipe === opened) || isHere;
+            else if ((state === 'gone' || state === 'failed') && from !== tellOf) {
+                isHere = (!!(await parts.move(from, tellOf, id))?.length && tellOf === opened) || isHere;
+            }
+        }
+        return isHere;
+    };
+    // The address of a recipe just saved says it at once (TellEndpoints.AfterSave).
+    const settleOpened = async (mark, of) => {
+        const { toldTaken, toldLeft } = mark.dataset;
+        if (!toldTaken && !toldLeft) return false;
+        delete mark.dataset.toldTaken;
+        delete mark.dataset.toldLeft;
+        dropFromAddress('told', 'told-left');
+        return settle(mark.dataset, Number(toldTaken || toldLeft), toldTaken ? 'taken' : 'left', of, of);
+    };
+    // Saving runs in the background, so many a person never comes by that address: the server is asked.
+    const settleOthers = async (mark, of) => {
+        const { toldOf, toldAsk } = mark.dataset;
+        if (!toldOf) return false;
+        let isHere = false;
+        for (const id of await parts.ids(toldOf)) {
+            try {
+                const { state, recipe } = await (await fetch(`${toldAsk}/${id}`)).json();
+                const to = recipe && `${of.slice(0, of.indexOf('/'))}/${recipe}`;
+                isHere = await settle(mark.dataset, id, state, to, of) || isHere;
+            } catch { /* offline: the next recipe page asks again */ }
+        }
+        return isHere;
+    };
+
+    // A recording kept on the device for this page: into the empty recorder.
+    const offer = async (box, of) => {
+        const found = await parts.newest(of);
+        if (!found || !box.isConnected || shownOf() !== of || box.dataset.state !== 'idle' || take || starting) return false;
+        finish(box, of, found.id, found.blob);
+        say(box, box.dataset.textFound);
+        return true;
+    };
+    // The recipe came without its voice: say so, in the sheet that has it, unless the page already does.
+    const point = (box, mark) => {
+        if (mark.dataset.toldQuiet === undefined && !document.querySelector(':popover-open')) box.closest('[popover]')?.showPopover();
+    };
+
     // After every page change and refresh: the server's markup knows nothing of the state here.
     const init = async () => {
         const mark = $('[data-voice-of]', document);
@@ -251,6 +313,7 @@
         const box = $('[data-recorder]', document);
         if (take && (take.of !== of || take.box !== box)) stop(take);
         if (!mark) return;
+        const opened = settleOpened(mark, of);
         const stored = mark.hasAttribute('data-voice-stored');
         if (stored) {
             mark.removeAttribute('data-voice-stored');
@@ -263,10 +326,8 @@
                 form?.querySelector('[data-chosen]')?.removeAttribute('data-chosen');
             }
             // Out of the address first: opening it again must not drop a newer recording.
-            const url = new URL(location.href);
-            url.searchParams.delete('voice');
-            history.replaceState(history.state, '', url);
-            await dropOne(of, id);
+            dropFromAddress('voice');
+            await parts.dropOne(of, id);
         }
         if (!box?.isConnected || shownOf() !== of) return;
         if (take) {
@@ -279,12 +340,9 @@
             return;
         }
         clear(box);
-        const parts = await quietly(inParts('readonly', store => store.getAll(allOf(of))));
-        if (!parts?.length || !box.isConnected || shownOf() !== of || box.dataset.state !== 'idle' || take || starting) return;
-        // Sorted by id: the last one is the newest.
-        const { id, type } = parts.at(-1);
-        finish(box, of, id, new Blob(parts.filter(p => p.id === id).map(p => p.data), { type }));
-        say(box, box.dataset.textFound);
+        const isLeft = await opened;
+        if (await offer(box, of) && isLeft) point(box, mark);
+        if (await settleOthers(mark, of) && await offer(box, of)) point(box, mark);
     };
 
     window.Blazor?.addEventListener('enhancedload', init);
