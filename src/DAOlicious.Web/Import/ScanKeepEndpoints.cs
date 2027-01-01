@@ -1,6 +1,7 @@
 using DAOlicious.Data;
 using DAOlicious.Domain;
 using DAOlicious.Web.History;
+using DAOlicious.Web.Household;
 using DAOlicious.Web.Localization;
 using DAOlicious.Web.Profiles;
 using DAOlicious.Web.Shopping;
@@ -27,9 +28,12 @@ public static class ScanKeepEndpoints
     /// <param name="Full">No further photo is taken.</param>
     /// <param name="Unread">Photos of the walk that are still to be read.</param>
     /// <param name="Added">What was added from it, for the message.</param>
+    /// <param name="Asks">How much of the walk the person has to answer at the end.</param>
     /// <param name="Refused">The photo or barcode just sent was not taken.</param>
+    /// <param name="Things">Scans of what else the photo showed.</param>
     internal sealed record State(
-        string Phase, string Title, string? Href, IReadOnlyList<string>? Foods = null, bool Full = false, int Unread = 0, bool Refused = false, AddedPart? Added = null);
+        string Phase, string Title, string? Href, IReadOnlyList<string>? Foods = null, bool Full = false, int Unread = 0, bool Refused = false, AddedPart? Added = null, int Asks = 0,
+        IReadOnlyList<string>? Things = null);
 
     /// <summary>Address that has the walk's unread photos read again.</summary>
     public static string AgainHref(string id) => $"{ScanEndpoints.PageHref(id)}/again";
@@ -41,7 +45,7 @@ public static class ScanKeepEndpoints
     public static IEndpointRouteBuilder MapScanKeepEndpoints(this IEndpointRouteBuilder app)
     {
         _ = app.MapGet(ScanEndpoints.Path + "/{id}/state", (string id, Guid? job, [AsParameters] Tools tools) =>
-            Results.Json(StateOf(id, job, tools)));
+            Results.Json(StateOf(id, job, tools) with { Things = [.. tools.Drafts.ThingsOf(tools.Drafts.ThingsBehind(id)).Where(thing => thing != id && thing != tools.Drafts.ScanJoined(id))] }));
 
         _ = app.MapPost(ScanEndpoints.Path + "/{id}/photos", async (string id, IFormCollection form, [AsParameters] Tools tools, CancellationToken ct) =>
         {
@@ -65,7 +69,7 @@ public static class ScanKeepEndpoints
         }).WithMetadata(new RequestSizeLimitAttribute(DraftEndpoints.MaxFileBytes + (1024 * 1024)));
 
         _ = app.MapPost(ScanEndpoints.Path + "/{id}/codes", (string id, [FromForm] string? code, [AsParameters] Tools tools,
-            CheckedProductStore history, TimeProvider time, ILoggerFactory logs) =>
+            CheckedProductStore history, AudienceResolver audiences, TimeProvider time, ILoggerFactory logs) =>
         {
             var added = StockAdd.Gone;
             if (tools.Drafts.IsStock(id) && Gtin.Normalise(code) is { } barcode)
@@ -73,6 +77,8 @@ public static class ScanKeepEndpoints
                 _ = ProductEndpoints.LookUp(barcode, tools.Products, tools.Jobs, history, time, logs);
                 added = tools.Drafts.AddStockCode(id, barcode);
                 tools.Drafts.SetStockProducts(id, tools.Stock.ProductsOf(id, tools.Drafts).Select(static p => p.Name));
+                // A product known already; any other goes home when its lookup ends (ImportJobWorker).
+                _ = StockPutAway.Sure(id, tools.Drafts, tools.Stock, tools.Http.RequestServices.CurrentHousehold(), time.GetUtcNow(), audiences.Today());
             }
 
             return Results.Json(StateOf(id, null, tools) with { Refused = added != StockAdd.Taken });
@@ -89,7 +95,7 @@ public static class ScanKeepEndpoints
         });
 
         _ = app.MapPost(ScanEndpoints.Path + "/{id}/stock", (string id, IFormCollection form, [AsParameters] Tools tools,
-            PantryStore pantry, AudienceResolver audiences) =>
+            AudienceResolver audiences, TimeProvider time) =>
         {
             // What is still being read or looked up would go with the walk.
             if (!tools.Drafts.IsStock(id) || IsBusy(id, tools.Drafts, tools.Jobs, tools.Stock))
@@ -99,8 +105,8 @@ public static class ScanKeepEndpoints
 
             // Only names the server listed itself, never one from the form.
             var ticked = form[FoodField].ToHashSet(StringComparer.Ordinal);
-            var seen = tools.Stock.Of(id, tools.Drafts).Where(l => ticked.Contains(l.Id)).Select(static l => l.Food).ToList();
-            _ = pantry.TakeStock(seen, audiences.Today());
+            var seen = tools.Stock.Of(id, tools.Drafts).Where(l => ticked.Contains(l.Id)).ToList();
+            _ = StockPutAway.Take(id, seen, tools.Drafts, tools.Http.RequestServices.CurrentHousehold(), time.GetUtcNow(), audiences.Today());
             tools.Drafts.Delete(id);
             return Results.LocalRedirect(PantryEndpoints.PagePath);
         });
@@ -129,25 +135,35 @@ public static class ScanKeepEndpoints
 
     private static State StateOf(string id, Guid? job, Tools tools)
     {
-        var (phase, kind, href) = ScanProgress.Of(id, job, tools.Drafts, tools.Jobs);
+        var progress = ScanProgress.Of(id, job, tools.Drafts, tools.Jobs);
+        var (phase, _, href) = progress;
 #pragma warning disable CA1308 // A name for the script, not a comparison.
         var name = phase.ToString().ToLowerInvariant();
 #pragma warning restore CA1308
-        var title = (kind, phase) switch
+        var title = NameOf(id, progress, tools.Drafts, tools.Texts);
+        if (phase != ScanPhase.Stock)
         {
-            (ScanKind.Recipe, ScanPhase.Ready) => RecipeTitle(id, tools.Drafts) ?? tools.Texts.Text(TitleOf(ScanKind.Recipe)),
-            ({ } known, _) => tools.Texts.Text(TitleOf(known)),
-            (null, ScanPhase.Ask) => tools.Texts["Recognise.What"],
-            _ => tools.Texts["Recognise.Working"],
-        };
-        return phase == ScanPhase.Stock
-            ? new State(name, title, href, [.. tools.Stock.Of(id, tools.Drafts).Select(static l => l.Text)],
-                tools.Drafts.IsStockFull(id), tools.Drafts.StockUnread(id))
-            : new State(name, title, href, Added: AddedOf(id, phase, tools));
+            return new State(name, title, href, Added: AddedOf(id, phase, tools));
+        }
+
+        var lines = tools.Stock.Of(id, tools.Drafts);
+        var unknown = tools.Stock.IsLookingUp(id, tools.Drafts, tools.Jobs) ? 0 : tools.Stock.UnknownCodes(id, tools.Drafts).Count;
+        return new State(name, title, href, [.. lines.Select(static l => l.Text)], tools.Drafts.IsStockFull(id), tools.Drafts.StockUnread(id),
+            Added: AddedOf(id, phase, tools), Asks: lines.Count(static l => l.IsOpen) + unknown);
     }
 
+    /// <summary>What a row calls a scan: what it is, as soon as that is known.</summary>
+    internal static string NameOf(string id, ScanProgress progress, DraftStore drafts, Texts texts) => (progress.Kind, progress.Phase) switch
+    {
+        (ScanKind.Recipe, ScanPhase.Ready) => RecipeTitle(id, drafts) ?? texts.Text(TitleOf(ScanKind.Recipe)),
+        (ScanKind.Food, _) when drafts.ScanOf(id)?.Foods is [var food, ..] => $"{food.Text}?",
+        ({ } known, _) => texts.Text(TitleOf(known)),
+        (null, ScanPhase.Ask) => texts["Recognise.What"],
+        _ => texts["Recognise.Working"],
+    };
+
     private static AddedPart? AddedOf(string id, ScanPhase phase, Tools tools) =>
-        phase == ScanPhase.Added && tools.Drafts.AddedFrom(id) is { } entry
+        phase is ScanPhase.Added or ScanPhase.Stock && tools.Drafts.AddedFrom(id) is { } entry
             ? AddedPart.Find(tools.Http, entry, tools.Texts)
             : null;
 
@@ -162,6 +178,15 @@ public static class ScanKeepEndpoints
         ArgumentNullException.ThrowIfNull(jobs);
         ArgumentNullException.ThrowIfNull(stock);
         return (drafts.StockJob(id) is { } last && jobs.Find(last) is { IsFinished: false }) || stock.IsLookingUp(id, drafts, jobs);
+    }
+
+    /// <summary>True when everything a walk saw is decided, so there is nothing left to ask.</summary>
+    public static bool IsSettled(string id, DraftStore drafts, IImportJobScheduler jobs, StockList stock)
+    {
+        ArgumentNullException.ThrowIfNull(drafts);
+        ArgumentNullException.ThrowIfNull(stock);
+        return !IsBusy(id, drafts, jobs, stock) && drafts.StockUnread(id) == 0 && drafts.StockTaken(id).Count > 0
+            && stock.UnknownCodes(id, drafts).Count == 0 && !stock.Of(id, drafts).Any(static l => l.IsOpen);
     }
 
     /// <summary>A kind's name.</summary>

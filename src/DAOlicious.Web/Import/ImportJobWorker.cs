@@ -89,7 +89,7 @@ public sealed partial class ImportJobWorker(
                 ImportJobKind.ExtractList => await ReadListAsync(scope, importer, job, ct).ConfigureAwait(false),
                 ImportJobKind.Recognise => await RecogniseAsync(DraftsOf(scope, job), importer, job, ct).ConfigureAwait(false),
                 ImportJobKind.TakeStock when !DraftsOf(scope, job).IsStock(job.DraftId) => Superseded,
-                ImportJobKind.TakeStock => await importer.ExtractDraftAsync(DraftsOf(scope, job).FolderOf(job.DraftId!), ct).ConfigureAwait(false),
+                ImportJobKind.TakeStock => await TakeStockAsync(scope, importer, job, ct).ConfigureAwait(false),
                 ImportJobKind.DesignMenu => await DesignMenuAsync(scope, importer, job, ct).ConfigureAwait(false),
                 ImportJobKind.CookbookPdf => await importer.LayOutCookbookAsync(DraftsOf(scope, job).FolderOf(job.DraftId!), ct).ConfigureAwait(false),
                 ImportJobKind.SaveDraft => await importer.SaveDraftAsync(
@@ -98,7 +98,7 @@ public sealed partial class ImportJobWorker(
                 ImportJobKind.RateMenu => await importer.RateMenuAsync(
                     DraftsOf(scope, job).FolderOf(job.DraftId!), ct).ConfigureAwait(false),
                 ImportJobKind.HostList => await RateHostListAsync(DraftsOf(scope, job), importer, job.DraftId!, ct).ConfigureAwait(false),
-                ImportJobKind.Product => await importer.ImportProductAsync(job.Barcode ?? string.Empty, ct).ConfigureAwait(false),
+                ImportJobKind.Product => await LookUpProductAsync(scope, importer, job, ct).ConfigureAwait(false),
                 ImportJobKind.SaveLabel => await SaveLabelAsync(DraftsOf(scope, job), importer, job, ct).ConfigureAwait(false),
                 ImportJobKind.Variant => await importer.WriteVariantAsync(job.VariantOf ?? string.Empty, job.Swaps ?? string.Empty, job.VariantBase, ct).ConfigureAwait(false),
                 ImportJobKind.Homemade => await importer.HomemadeAsync(job.HouseholdId, job.Ingredient, job.HomemadeRecipe, ct).ConfigureAwait(false),
@@ -268,7 +268,23 @@ public sealed partial class ImportJobWorker(
     {
         var id = job.DraftId!;
         var outcome = await importer.ExtractDraftAsync(drafts.FolderOf(id), ct).ConfigureAwait(false);
-        if (outcome.IsSuccess && drafts.ScanOf(id) is { Sure: true } found)
+        if (!outcome.IsSuccess)
+        {
+            return outcome;
+        }
+
+        foreach (var thing in (await drafts.SplitScanAsync(id, ct).ConfigureAwait(false)).Append(id))
+        {
+            await HandOnAsync(drafts, thing, job, ct).ConfigureAwait(false);
+        }
+
+        return outcome;
+    }
+
+    /// <summary>Hands a scan to the reader for what it shows; one that is not certain waits for the person.</summary>
+    private async Task HandOnAsync(DraftStore drafts, string id, ImportJob job, CancellationToken ct)
+    {
+        if (drafts.ScanOf(id) is { Sure: true } found)
         {
             // A further page of what was scanned before it: that is read again, with all its pages.
             var scan = drafts.JoinPages(id, found.Kind) ?? id;
@@ -281,8 +297,6 @@ public sealed partial class ImportJobWorker(
                 _ = queue.TryDiscard(drafts, before.DraftId);
             }
         }
-
-        return outcome;
     }
 
     /// <summary>Keeps the picked print design for the household that described it, for a cookbook also its words and recipes, then drops the folder with the words.</summary>

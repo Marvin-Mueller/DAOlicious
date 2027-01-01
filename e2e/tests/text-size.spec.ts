@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import type { Page } from '@playwright/test';
+import { ownPerson } from './diary-person';
 import { test, expect, expectNoHorizontalScroll } from './fixtures';
 
 // Text size per device (plans/display-settings.md): a segmented control under
@@ -125,6 +126,17 @@ test.describe('with "Sehr gross" at 320 px', () => {
     }
     const overflow = await tabs.evaluate(el => el.scrollWidth - el.clientWidth);
     expect(overflow).toBeLessThanOrEqual(1);
+  });
+
+  test('The allergy card for somebody with a long name keeps to the page', async ({ page }, info) => {
+    const { personId, post } = await ownPerson(page, `Maximiliane-Annegret ${info.project.name}`);
+    try {
+      await page.goto(`/eating-out?for=${personId}`);
+      await expect(page.locator('.audience__pill')).toContainText('Maximiliane');
+      await expectNoHorizontalScroll(page);
+    } finally {
+      await post('/profile/delete', { id: personId });
+    }
   });
 
   test('The full-screen allergy card grows with the text size, headings included', async ({ page }) => {

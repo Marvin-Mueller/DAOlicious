@@ -26,9 +26,7 @@
     <h2 id="restaurants-title" class="visually-hidden">@T["EatingOut.Tab.Restaurants"]</h2>
     @if (_all.Count == 0)
     {
-        <EmptyState Title="@T["Restaurants.Empty"]" IconName="signpost">
-            <p>@T["Restaurants.Empty.Text"]</p>
-        </EmptyState>
+        <EmptyPicture Label="@T["Restaurants.Empty"]" IconName="signpost" />
     }
     else
     {
@@ -58,6 +56,7 @@
     </button>
     <RestaurantFormSheet SheetId="restaurant-add" Action="@(RestaurantEndpoints.PagePath + "/new")" Title="@T["Restaurants.Add"]" />
 </section>
+<KeptMenus />
 <p class="hint eat__hint">@T["Restaurants.Private"]</p>
 </div>
 

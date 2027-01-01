@@ -64,6 +64,25 @@ test('Scan: a pasted barcode, food name and wrong number each find their place',
   await expect(page).toHaveURL(/\/recipes\?q=Tomate/);
 });
 
+test('Scan: from the shopping list the round button answers a number and keeps the products checked last', async ({ page }) => {
+  await page.goto('/shopping');
+  await page.locator('.scan-btn').click();
+  await expect(page).toHaveURL(/\/scan$/);
+  await page.getByLabel('Link, Text oder Nummer').fill('2000000000015');
+  await page.getByRole('button', { name: 'Los', exact: true }).click();
+  await expect(page).toHaveURL(/\/shopping\?scan=2000000000015/);
+  await expect(page.locator('#scan').getByRole('link', { name: 'Nächstes Produkt' })).toBeVisible();
+
+  await page.goto('/scan');
+  const recent = page.locator('.scan-recent');
+  const product = recent.getByRole('button', { name: /Tomatensauce Demo/ });
+  await expect(product).toBeHidden();
+  await recent.locator('summary').click();
+  await expectNoHorizontalScroll(page);
+  await product.click();
+  await expect(page).toHaveURL(/\/shopping\?scan=2000000000015/);
+});
+
 // On a phone the camera covers the page from the start; beside the rail it is a part of it.
 const besideTheRail = { width: 1024, height: 900 };
 
@@ -475,7 +494,14 @@ for (const { kind, field, value } of kinds) {
     await page.getByRole('link', { name: /Etwas anderes\?/ }).click();
     await page.getByRole('button', { name: kind, exact: true }).click();
     if (field) await expect(page.getByLabel(field, { exact: true })).toHaveValue(value, { timeout: 60_000 });
-    else if (kind === 'Einkaufsliste') await expect(page.getByRole('link', { name: value })).toBeVisible({ timeout: 60_000 });
+    else if (kind === 'Einkaufsliste') {
+      await expect(page.getByRole('link', { name: value })).toBeVisible({ timeout: 60_000 });
+      // The list belongs to the whole household: what was read must not wait there for the other specs.
+      await page.locator('[data-added-note]').getByRole('button', { name: 'Rückgängig' }).click();
+      await expect(page.locator('[data-added-note]')).toBeHidden();
+      await page.goto('/shopping');
+      await expect(page.getByText('2 l Milch')).toHaveCount(0);
+    }
     else await expect(page.getByText(value).first()).toBeVisible({ timeout: 60_000 });
   });
 }

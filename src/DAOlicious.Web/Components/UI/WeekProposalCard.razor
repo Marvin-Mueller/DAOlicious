@@ -1,0 +1,37 @@
+@using DAOlicious.Web.Planning
+@using DAOlicious.Web.Recipes
+@inject RecipeExtrasStore Extras
+
+@* The finished week before the household's shopping day (docs/features/week-fill.md): the dishes as
+   pictures under their weekday and one button that plans them. Until then nothing is planned and
+   nothing is on the shopping list. The same form as "Woche füllen". *@
+<form method="post" data-enhance action="/week/fill" class="week-proposal" data-testid="week-proposal" data-tour="plan-fill"
+      aria-label="@T["Plan.Proposal", PlanDates.Week(Proposal.WeekStart, T)]">
+    <AntiforgeryToken />
+    <input type="hidden" name="@MealPlanEndpoints.WeekParam" value="@MealPlanEndpoints.Iso(Proposal.WeekStart)" />
+    <ul class="week-proposal__days">
+        @foreach (var (day, dish) in Proposal.Dishes)
+        {
+            <li>
+                <a href="@DAOlicious.Web.Navigation.AppRoutes.Recipe(dish.Id)" class="week-proposal__dish">
+                    <span class="week-proposal__day"><span aria-hidden="true">@PlanDates.ShortWeekday(day, T)</span><span class="visually-hidden">@PlanDates.Weekday(day, T)</span></span>
+                    @if (RecipeImage.For(dish.ImagePath, Extras.Get(dish.Id)) is { } image)
+                    {
+                        <img class="week-proposal__photo" src="@image" alt="" loading="lazy" decoding="async" />
+                    }
+                    else
+                    {
+                        <span class="week-proposal__photo row__thumb--empty" aria-hidden="true">@RecipeInitial.Of(dish.Title)</span>
+                    }
+                    <span class="week-proposal__title">@dish.Title</span>
+                </a>
+            </li>
+        }
+    </ul>
+    <button data-day-bound type="submit" class="btn btn--secondary btn--block"><Icon Name="calendar" />@T["Plan.Proposal.Take"]</button>
+</form>
+
+@code {
+    /// <summary>The proposed week.</summary>
+    [Parameter, EditorRequired] public WeekProposal Proposal { get; set; } = null!;
+}

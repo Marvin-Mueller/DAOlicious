@@ -20,7 +20,7 @@ test('How-to opens as a sheet on the step and closes without losing the step or 
   // The large timer opens set to the step's time; started, back to the step.
   await page.getByRole('button', { name: 'Timer starten' }).click();
   await page.getByRole('button', { name: 'Zum Schritt' }).click();
-  await expect(page.locator('[data-cook-timers]')).toBeVisible();
+  await expect(screen.locator('.step-timer')).toBeVisible();
 
   const link = screen.locator('.howto-link', { hasText: 'Anschwitzen' });
   await expect(link).toBeVisible();
@@ -35,7 +35,7 @@ test('How-to opens as a sheet on the step and closes without losing the step or 
   await sheet.getByRole('button', { name: 'Fertig' }).click();
   await expect(sheet).toBeHidden();
   await expect(screen).toBeVisible();
-  await expect(page.locator('[data-cook-timers]')).toBeVisible();
+  await expect(screen.locator('.step-timer')).toBeVisible();
 });
 
 test('Help lists the how-tos as kitchen techniques', async ({ page }) => {

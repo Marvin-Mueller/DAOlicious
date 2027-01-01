@@ -59,12 +59,15 @@
     transform: rotate(90deg);
     transform-origin: 60px 60px;
 }
-.timer-hero__left {
+.timer-hero__left,
+.step-timer__left {
     font-family: var(--font-display);
     font-size: clamp(3rem, 17vw, 5.5rem);
     font-weight: var(--weight-strong);
     line-height: 1;
     font-variant-numeric: tabular-nums lining-nums;
+}
+.timer-hero__left {
     transition: opacity var(--dur) var(--ease), transform var(--dur) var(--ease);
 }
 .timer-hero__label { font: var(--type-headline); font-weight: var(--weight-medium); overflow-wrap: anywhere; }
@@ -156,3 +159,41 @@
 .timer-hero.is-setting .timer-hero__arc { transition: stroke-dashoffset var(--dur-fast) var(--ease-out); }
 .timer-hero.is-setting .timer-hero__ring.is-dragging .timer-hero__arc { transition: none; }
 .timer-hero__hint[hidden] { display: none; }
+
+/* On its own step a running timer stands in the step: the digits large, a tap opens the view above;
+   the rim of the oven's window (StepPicture.razor) empties like the ring. Its tray row steps back. */
+/* Wraps: with the largest text on a small phone the digits fill the line alone. */
+.step-timer { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); margin-bottom: var(--space-3); }
+.step-timer .btn { min-height: var(--tap-min); }
+/* On the children: the slide of a step the person turned to holds the box itself (css/cooking.css). */
+.step-timer.is-new > * { animation: cook-timer-in var(--dur-slow) var(--ease-out); }
+.step-timer[hidden] { display: none; }
+.step-timer__left {
+    min-width: 0;
+    min-height: var(--tap-min);
+    white-space: nowrap;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--color-text);
+    cursor: pointer;
+}
+/* With hours the digits are seven long (js/timer-hero.js). */
+.step-timer__left.is-long { font-size: clamp(2rem, 11vw, 4rem); }
+.step-timer__left:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; border-radius: var(--radius-small); }
+/* The share that is over; js/timer-hero.js sets it on the step. */
+.cook-step { --timer-gone: 0; }
+.step-picture__time { fill: none; stroke-width: 6; opacity: 0; transition: opacity var(--dur-fade) var(--ease); }
+.is-timed .step-picture__time { opacity: 1; }
+.step-picture__track { stroke: var(--color-on-media); opacity: 0.25; }
+.step-picture__arc {
+    stroke: var(--color-on-media);
+    stroke-linecap: round;
+    stroke-dasharray: 100 100;
+    stroke-dashoffset: var(--timer-gone);
+    transition: stroke-dashoffset var(--dur-tick) linear;
+}
+/* Without the `hidden` attribute, so the page keeps the room below the step (css/cooking.css): the
+   step does not grow and shrink while the row comes and goes with the scrolling. */
+.cook-timer.is-on-step,
+.cook__timers:not(:has(> :not([hidden], .is-on-step))) { display: none; }

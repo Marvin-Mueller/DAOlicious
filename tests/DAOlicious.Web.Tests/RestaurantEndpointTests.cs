@@ -50,13 +50,33 @@ public sealed class RestaurantEndpointTests : IDisposable
         WebUtility.HtmlDecode(await _client.GetStringAsync(new Uri(path, UriKind.Relative)));
 
     [Fact]
-    public async Task List_Empty_ShowsTheEmptyStateAndTheThirdSegment()
+    public async Task List_Empty_ShowsTheEmptyStateAndTheSecondSegment()
     {
         var html = await PageAsync(RestaurantEndpoints.PagePath);
 
         Assert.Contains("Noch keine Restaurants", html, StringComparison.Ordinal);
         Assert.Contains("href=\"/eating-out/restaurants\" class=\"segmented__item\" aria-current=\"page\"", html, StringComparison.Ordinal);
-        Assert.Contains("href=\"/eating-out/restaurants\"", await PageAsync("/eating-out/menu"), StringComparison.Ordinal);
+        Assert.DoesNotContain("class=\"segmented__item\" href=\"/eating-out/menu\"", html, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task KeptMenus_AreFoldedHere_AndAMenuLeadsToTheCardInItsLanguage()
+    {
+        Assert.DoesNotContain("Letzte Speisekarten", await PageAsync(RestaurantEndpoints.PagePath), StringComparison.Ordinal); // no Claude key, no menu
+        _ = _menus.Add("m1", "it", """{"v": 1, "dishes": [{"name": "Risotto", "lines": [], "flags": []}]}""", DateTimeOffset.UtcNow);
+
+        var list = await PageAsync(RestaurantEndpoints.PagePath);
+        Assert.Contains("Letzte Speisekarten", list, StringComparison.Ordinal);
+        Assert.Contains("href=\"/eating-out/menu?menu=m1\"", list, StringComparison.Ordinal);
+        var menu = await PageAsync("/eating-out/menu?menu=m1");
+        Assert.Contains("href=\"/eating-out?language=it\"", menu, StringComparison.Ordinal);
+        Assert.Contains("href=\"/eating-out/restaurants\" class=\"back-link\"", menu, StringComparison.Ordinal);
+
+        var removed = await PostAsync("/eating-out/menu/delete", new() { ["id"] = "m1" });
+        Assert.Equal("/eating-out/restaurants?deleted-menu=m1", removed.Headers.Location?.OriginalString);
+        Assert.Contains("Speisekarte gelöscht.", await PageAsync(removed.Headers.Location!.OriginalString), StringComparison.Ordinal);
+        var restored = await PostAsync("/eating-out/menu/restore", new() { ["id"] = "m1" });
+        Assert.Equal("/eating-out/menu?menu=m1", restored.Headers.Location?.OriginalString);
     }
 
     [Fact]

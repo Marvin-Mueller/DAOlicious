@@ -33,9 +33,11 @@ test('Shopping list: print button opens the dialog, paper shows only the lines',
   expect(await printed(page)).toBe(1);
   await expect(page.locator('#shop-more')).not.toBeVisible();
 
+  await expect(page.locator('.shop-item', { hasText: own }).locator('.shop-item__icon')).toBeVisible();
   await page.emulateMedia({ media: 'print' });
   const line = page.locator('.shop-item', { hasText: own });
   await expect(line).toBeVisible();
+  await expect(line.locator('.shop-item__icon')).toBeHidden();
   await expect(page.locator('#shop-add-name')).toBeHidden();
   await expect(page.locator('[aria-haspopup][popovertarget="shop-more"]')).toBeHidden();
   await page.emulateMedia({ media: 'screen' });

@@ -12,6 +12,7 @@ public static class PlanningSetup
         _ = services.AddTransient<VoteGuests>();
         _ = services.AddTransient<PaperRecipes>();
         _ = services.AddTransient<MenuBookletBuilder>();
+        _ = services.AddTransient<WeekFiller>();
         return services;
     }
 

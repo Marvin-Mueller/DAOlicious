@@ -2,12 +2,11 @@
 @* Feedback form on the help page (/help). The message waits on the server until the ops
    check files it as a GitHub issue (docs/automation/operations.md). Plain form post,
    enhanced navigation, no JS. *@
-<section class="section" id="feedback" aria-labelledby="feedback-heading">
-    <h2 id="feedback-heading" class="section__title">@T["Feedback.Title"]</h2>
-    @if (Sent)
-    {
-        <Notice Kind="success" Toast>@T["Feedback.Thanks"]</Notice>
-    }
+@if (Sent)
+{
+    <Notice Kind="success" Toast>@T["Feedback.Thanks"]</Notice>
+}
+<SectionFold Id="feedback" HeadingId="feedback-heading" Title="@T["Feedback.Title"]" KeepOpen="feedback" Open="@Empty">
     <form method="post" data-enhance action="/feedback" class="form">
         <AntiforgeryToken />
         <div class="field">
@@ -19,7 +18,7 @@
         </div>
         <button type="submit" class="btn btn--secondary">@T["Feedback.Send"]</button>
     </form>
-</section>
+</SectionFold>
 
 @code {
     [SupplyParameterFromQuery(Name = "feedback")] private string? FeedbackParam { get; set; }

@@ -23,12 +23,12 @@ test('A swipe from the left edge goes back; a short one springs back', async ({ 
   test.skip(!isMobile, 'a swipe is a touch gesture');
   await installed(page);
   await page.goto('/recipes');
-  await page.locator('.topbar__help').click();
-  await expect(page).toHaveURL(/\/help/);
+  await page.locator('.topbar__me').click();
+  await expect(page).toHaveURL(/\/profile/);
   await expect(page.locator('.main .back-link')).toBeVisible();
 
   await swipe(page, 60);
-  await expect(page).toHaveURL(/\/help/);
+  await expect(page).toHaveURL(/\/profile/);
   await expect.poll(() => page.locator('.main').evaluate(el => el.style.left)).toBe('');
 
   await swipe(page, 300, async () => {
@@ -41,8 +41,8 @@ test('A swipe from the left edge goes back; a short one springs back', async ({ 
 test('In the browser the edge belongs to the system gesture: the page does not follow', async ({ page, isMobile }) => {
   test.skip(!isMobile, 'a swipe is a touch gesture');
   await page.goto('/recipes');
-  await page.locator('.topbar__help').click();
-  await expect(page).toHaveURL(/\/help/);
+  await page.locator('.topbar__me').click();
+  await expect(page).toHaveURL(/\/profile/);
   const cdp = await page.context().newCDPSession(page);
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: 4, y: 400 }] });
   for (let x = 20; x <= 160; x += 20) {
@@ -56,8 +56,8 @@ test('A tap at the edge leaves nothing behind, and a swipe whose page never land
   test.skip(!isMobile, 'a swipe is a touch gesture');
   await installed(page);
   await page.goto('/recipes');
-  await page.locator('.topbar__help').click();
-  await expect(page).toHaveURL(/\/help/);
+  await page.locator('.topbar__me').click();
+  await expect(page).toHaveURL(/\/profile/);
   const main = page.locator('.main');
 
   const cdp = await page.context().newCDPSession(page);
@@ -80,7 +80,7 @@ test('A tap at the edge leaves nothing behind, and a swipe whose page never land
   await page.evaluate(() => { history.back = () => {}; });
   await swipe(page, 300);
   await expect.poll(() => main.evaluate(el => el.style.left), { timeout: 4000 }).toBe('');
-  await expect(page).toHaveURL(/\/help/);
+  await expect(page).toHaveURL(/\/profile/);
 });
 
 test('While the page is pulled, the recipe dock stays on screen', async ({ page, isMobile }) => {

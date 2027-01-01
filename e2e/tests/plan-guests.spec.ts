@@ -83,7 +83,7 @@ test('Week plan: a guest answers the invitation link, joins the dish and withdra
   await expectNoHorizontalScroll(page);
   // Again: every course that fits is planned already, so nothing new comes in.
   await afterPost(page, () => suggest.click());
-  await expect(notice).toHaveText(/Kein passendes Menü gefunden|schon Vorspeise, Hauptgericht und Dessert/);
+  await expect(notice).toHaveText(/Kein passendes Menü gefunden|schon komplett/);
   await expect(notice).toBeInViewport();
   await expect(meals).toHaveCount(courses);
 

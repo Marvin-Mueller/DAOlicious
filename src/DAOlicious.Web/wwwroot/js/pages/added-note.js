@@ -119,7 +119,13 @@
             } else row.remove();
             const at = note();
             if (!at) return;
-            if (!words.length && !at.querySelector('[data-added-part]')) { close(); return; }
+            if (!words.length && !at.querySelector('[data-added-part]')) {
+                close();
+                // Away from the camera there is no row that asks: the photo's own page does.
+                const back = form.elements.back.value;
+                if (!document.querySelector('[data-scan-keep]') && back.includes('choose')) window.Blazor.navigateTo(back);
+                return;
+            }
             if (words.length) play(at);
             tell(at, words);
         } catch {

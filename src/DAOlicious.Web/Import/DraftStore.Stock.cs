@@ -42,6 +42,7 @@ public sealed partial class DraftStore
     private const string StockJobFile = "stock-job.txt";
     private const string StockCodesFile = "codes.txt";
     private const string StockProductsFile = "products.txt";
+    private const string StockTakenFile = "taken.txt";
     private const string ScanAfterFile = "after.txt";
     private const string ScanJoinedFile = "joined.txt";
 
@@ -76,6 +77,7 @@ public sealed partial class DraftStore
         if (IsStock(id))
         {
             File.WriteAllText(Path.Combine(FolderOf(id), "kind.txt"), ScanMark);
+            File.Delete(Path.Combine(FolderOf(id), StockTakenFile));
         }
     }
 
@@ -140,6 +142,35 @@ public sealed partial class DraftStore
     {
         var path = Path.Combine(FolderOf(id), StockCodesFile);
         return File.Exists(path) ? File.ReadAllLines(path) : [];
+    }
+
+    /// <summary>Forgets what a walk that was none put away, and the entry about it when no other came after it.</summary>
+    public void ForgetWalk(string id, string? entryId)
+    {
+        if (IsScan(id) && !IsStock(id))
+        {
+            File.Delete(Path.Combine(FolderOf(id), StockTakenFile));
+            if (entryId is not null && AddedFrom(id) == entryId)
+            {
+                File.Delete(Path.Combine(FolderOf(id), AddedEntryFile));
+            }
+        }
+    }
+
+    /// <summary>Keys of the foods that are decided: the app put them into the pantry by itself, or they were there already. Once each, so an undone one stays out.</summary>
+    public IReadOnlySet<string> StockTaken(string id)
+    {
+        var path = Path.Combine(FolderOf(id), StockTakenFile);
+        return File.Exists(path) ? File.ReadAllLines(path).ToHashSet(StringComparer.Ordinal) : [];
+    }
+
+    /// <summary>Notes foods that are decided.</summary>
+    public void AddStockTaken(string id, IEnumerable<string> keys)
+    {
+        lock (StockLock)
+        {
+            File.AppendAllLines(Path.Combine(FolderOf(id), StockTakenFile), keys);
+        }
     }
 
     /// <summary>Tells the ingest which products are on the list already, so a photo does not name them again.</summary>
@@ -217,6 +248,7 @@ public sealed partial class DraftStore
             }
 
             File.WriteAllText(Path.Combine(FolderOf(id), ScanJoinedFile), walk);
+            HandOnThings(id, walk);
             return walk;
         }
 
@@ -240,6 +272,7 @@ public sealed partial class DraftStore
         }
 
         File.WriteAllText(Path.Combine(FolderOf(id), ScanJoinedFile), before);
+        HandOnThings(id, before);
         return before;
     }
 

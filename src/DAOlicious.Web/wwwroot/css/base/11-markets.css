@@ -9,6 +9,16 @@
 .market__hours-raw { color: var(--color-text-2); font: var(--type-footnote); padding-left: calc(1rem + var(--space-1)); overflow-wrap: anywhere; }
 .market__hint svg { margin-top: 0.2em; }
 .market__hours svg, .market__hint svg, .market__route svg { width: 1rem; height: 1rem; flex: none; }
+/* An entry of the markets page: two short lines until it is tapped. */
+.market__fold { flex: 1; display: block; }
+.market__summary { display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--space-2); min-height: var(--tap-min); cursor: pointer; list-style: none; }
+.market__summary::-webkit-details-marker { display: none; }
+.market__summary .market__name { flex: 1 0 100%; }
+.market__chevron { width: 1rem; height: 1rem; margin-left: var(--space-1); vertical-align: middle; color: var(--color-text-2); transition: transform var(--dur) var(--ease); }
+.market__fold[open] .market__chevron { transform: rotate(180deg); }
+.market__more { display: flex; flex-direction: column; gap: var(--space-1); padding-top: var(--space-2); }
+.market__dot { width: 0.5rem; height: 0.5rem; border: 1.5px solid currentColor; border-radius: 50%; }
+.market__hours--open .market__dot { background: currentColor; }
 .market__route { display: inline-flex; align-items: center; gap: var(--space-1); min-height: var(--tap-min); align-self: flex-start; }
 .market-notes { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-1); }
 .market-note { display: flex; align-items: flex-start; gap: var(--space-1); font: var(--type-footnote); color: var(--color-text); overflow-wrap: anywhere; }

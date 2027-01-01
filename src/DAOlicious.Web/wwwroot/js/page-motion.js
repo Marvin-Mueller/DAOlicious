@@ -30,7 +30,7 @@
     // tap was a choice in an open sheet that leads back to this page; inTheme: the tap chose light
     // or dark (the new look spreads from the finger); inFilter: the tap changed what the recipe list
     // shows (its cards glide to their new places); inBack: the tap was a page's back button;
-    // inSub: it was "?" or the round button, whose pages are steps to come back from. Pure, mirrored by e2e/tests/page-motion.spec.ts.
+    // inSub: it was the round button, whose pages are steps to come back from. Pure, mirrored by e2e/tests/page-motion.spec.ts.
     const pageMove = (from, to, { popped = false, inBars = false, inTabs = false, inSeg = false, inSheet = false, inTheme = false, inFilter = false, inBack = false, inSub = false } = {}) => {
         if (inTheme && !popped) return 'theme';
         if (inFilter && !popped && from === to) return 'filter';
@@ -71,7 +71,7 @@
         const inSheet = back !== null && new URL(back, location.href).pathname === location.pathname;
         const inSeg = !!link?.closest('.segmented') && !link.closest('[popover]');
         const inTheme = !!link?.closest('[data-theme-switch]') && link.getAttribute('aria-current') !== 'page';
-        tap = link ? { inBars: !!link.closest('.tabbar, .topbar'), inTabs: !!link.closest('.tabbar'), inSeg, inSheet, inTheme, inFilter: changesList(link), inBack: link.matches('.back-link'), inSub: link.matches('.topbar__help, .topbar__me'), fromSheet: !!link.closest('[popover]'), x: e.clientX, y: e.clientY, row: link.closest('.row, .photo-card'), link, at: Date.now() } : null;
+        tap = link ? { inBars: !!link.closest('.tabbar, .topbar'), inTabs: !!link.closest('.tabbar'), inSeg, inSheet, inTheme, inFilter: changesList(link), inBack: link.matches('.back-link'), inSub: link.matches('.topbar__me'), fromSheet: !!link.closest('[popover]'), x: e.clientX, y: e.clientY, row: link.closest('.row, .photo-card'), link, at: Date.now() } : null;
     }, true);
 
     // "Anzeigen" in the open filter sheet. The live search sends the same form while typing, and

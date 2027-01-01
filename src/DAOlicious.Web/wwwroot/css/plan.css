@@ -10,7 +10,7 @@
 /* Underlined: inside the subtitle text the link must not rely on colour alone (WCAG 1.4.1). */
 .plan-nav__now { margin-left: var(--space-2); font: var(--type-subhead); text-decoration: underline; text-underline-offset: 0.2em; }
 
-.plan-week-nav { display: flex; align-items: center; margin-right: calc(-1 * (2 * var(--tap-min) + var(--space-4))); }
+.plan-week-nav { display: flex; align-items: center; margin-right: calc(-1 * (var(--tap-min) + var(--space-2))); }
 .plan-week-nav__step {
     display: inline-grid;
     place-items: center;
@@ -26,8 +26,8 @@
     display: flex;
     gap: var(--space-2);
     margin-top: var(--space-4);
-    /* The header keeps room for "?" and the profile button (css/shell.css); the strip runs past it. */
-    margin-right: calc(-1 * (2 * var(--tap-min) + var(--space-4)));
+    /* The header keeps room for the profile button (css/shell.css); the strip runs past it. */
+    margin-right: calc(-1 * (var(--tap-min) + var(--space-2)));
     overflow-x: auto;
     scrollbar-width: none;
     scroll-snap-type: x proximity;
@@ -90,6 +90,9 @@
 .plan-day-add__list { margin-top: var(--space-4); }
 .plan-dishes__meal { margin-top: var(--space-4); font: var(--type-footnote); color: var(--color-text-2); }
 .plan-dish { width: 100%; border: 0; background: none; font: var(--type-body); text-align: start; cursor: pointer; }
+.plan-dish:has(> .offered-why) { grid-template-columns: 3.5rem minmax(0, 1fr) auto; }
+.offered-why { display: inline-flex; align-items: center; gap: var(--space-1); color: var(--color-accent); }
+.offered-why .icon { width: 1rem; height: 1rem; }
 
 .plan-meal { display: flex; align-items: center; gap: var(--space-2); min-height: var(--tap-min); }
 .plan-meal__link {
@@ -105,6 +108,7 @@
 }
 /* Every row after the photo sits in the text column. */
 .plan-meal__link > :not(.plan-meal__photo) { grid-column: 2; }
+.plan-meal__link > .offered-why { grid-column: 3; grid-row: 1 / span 2; align-self: center; }
 .plan-meal__photo {
     grid-row: 1 / span 4;
     align-self: start;

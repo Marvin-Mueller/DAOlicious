@@ -21,12 +21,19 @@
             {
                 <li class="shop-suggest__item">
                     <span class="shop-suggest__body">
-                        <span class="shop-suggest__name">@T["Shopping.Suggest.Line", suggestion.Name, suggestion.Market.Name]</span>
-                        <span class="shop-suggest__why"><ShopPriceGap Gap="suggestion.Gap" /> @Why(suggestion)</span>
+                        <span class="shop-suggest__name">@T["Shopping.Suggest.Line", suggestion.Names, suggestion.Market.Name]</span>
+                        <span class="shop-suggest__why">
+                            <ShopPriceGap Gap="suggestion.Gap" />
+                            @if (suggestion.Reason == MarketSuggestionReason.Slip)
+                            {
+                                <Icon Name="receipt" Class="shop-suggest__slip" />
+                            }
+                            @Why(suggestion)
+                        </span>
                     </span>
                     <form method="post" data-enhance action="@ShoppingMarketEndpoints.SuggestPath">
                         <AntiforgeryToken />
-                        <button type="submit" name="key" value="@suggestion.Key" class="btn btn--secondary btn--sm">@T["Shopping.Suggest.Take"]<span class="visually-hidden"> (@suggestion.Name)</span></button>
+                        <button type="submit" name="key" value="@suggestion.Key" class="btn btn--secondary btn--sm">@T["Shopping.Suggest.Take"]<span class="visually-hidden"> (@suggestion.Names)</span></button>
                     </form>
                 </li>
             }
@@ -63,6 +70,7 @@
         MarketSuggestionReason.Cheaper when suggestion.Gap is { } gap =>
             T["Shopping.Suggest.Cheaper", Prices.Text(gap.There, gap.Unit), Prices.Text(gap.Here, gap.Unit)],
         MarketSuggestionReason.Cheaper => T["Shopping.Suggest.PaidThere", Prices.Both(suggestion.Price!)],
+        MarketSuggestionReason.Slip => T["Shopping.Suggest.Slip", (suggestion.Over ?? 0).ToString("0", T.Language.Culture)],
         _ when MarketKinds.Of(suggestion.Market) == MarketKinds.Drugstore => T["Shopping.Suggest.Drugstore"],
         _ => T["Shopping.Suggest.Organic"],
     };

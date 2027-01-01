@@ -71,9 +71,9 @@ test('Shell: the nav is a rail on the left on wide screens', async ({ page, isMo
   await expectNoHorizontalScroll(page);
 });
 
-test('Context help: the "?" offers the page’s tour, and the help page can be searched', async ({ page }) => {
+test('Help is in the settings, offers the tour of the page they were opened from, and the help page can be searched', async ({ page }) => {
   await page.goto('/week');
-  await page.locator('.topbar__help').click();
+  await openHelp(page);
   await expect(page).toHaveURL(/\/help\?from=%2Fweek$/);
   const here = page.locator('.help-here');
   await expect(here.getByText('Wochenplan')).toBeVisible();
@@ -91,19 +91,24 @@ test('Context help: the "?" offers the page’s tour, and the help page can be s
   await expect(page.getByText('Deine Woche')).toBeVisible();
 });
 
-test('Shell: no logo row; the large title shares the line with "?" and the profile button', async ({ page }) => {
+test('Shell: no logo row; the large title shares the line with the profile button', async ({ page }) => {
   await page.goto('/week');
   await expect(page.locator('.topbar .brand')).toBeHidden();
-  const help = (await page.locator('.topbar__help').boundingBox())!;
+  const me = (await page.locator('.topbar__me').boundingBox())!;
   const title = (await page.locator('.main h1').boundingBox())!;
   // Same line on every width (the rail holds only the tabs): the title's middle is level
-  // with the buttons', and the buttons are to its right.
-  expect(Math.abs((title.y + title.height / 2) - (help.y + help.height / 2))).toBeLessThan(12);
-  expect(title.x + title.width).toBeLessThan(help.x);
+  // with the button's, and the button is to its right.
+  expect(Math.abs((title.y + title.height / 2) - (me.y + me.height / 2))).toBeLessThan(12);
+  expect(title.x + title.width).toBeLessThan(me.x);
   // The profile button shows the household's first person's initial, signed in or not.
   await expect(page.locator('.topbar__me .avatar')).toHaveText(/^\S$/);
   await expectNoHorizontalScroll(page);
 });
+
+const openHelp = async (page: Page) => {
+  await page.locator('.topbar__me').click();
+  await page.getByTestId('help-row').click();
+};
 
 // Sub-pages with a way back: no tab bar on phones, the rail stays on wide screens (prototype).
 const expectSubPageBar = async (page: Page, isMobile: boolean) => {
@@ -111,13 +116,30 @@ const expectSubPageBar = async (page: Page, isMobile: boolean) => {
   await expect(page.locator('nav.tabbar')).toBeVisible({ visible: !isMobile });
 };
 
-test('Help is a sub-page: back to the page of the "?", no tab bar, logo and version at the bottom', async ({ page, isMobile }) => {
+test('Help is a sub-page of the settings: back leads to them and on to the page, no tab bar, logo and version at the bottom', async ({ page, isMobile }) => {
   await page.goto('/week');
-  await page.locator('.topbar__help').click();
+  await openHelp(page);
   await expect(page).toHaveURL(/\/help\?from=%2Fweek/);
   await expectSubPageBar(page, isMobile);
-  await expect(page.locator('.topbar__help')).toHaveCount(0);
   await expect(page.locator('.help-version')).toBeVisible();
+  await page.locator('.back-link').click();
+  await expect(page).toHaveURL(/\/profile$/);
+  await page.locator('.back-link').click();
+  await expect(page).toHaveURL(/\/week$/);
+});
+
+test('Help leads into the settings without closing a circle: back still ends on the page before', async ({ page }) => {
+  await page.goto('/week');
+  await openHelp(page);
+  await expect(page).toHaveURL(/\/help\?from=%2Fweek/);
+  // Any link of the help page into the settings, as "Show me" of a change that sits there.
+  await page.locator('.help-version').evaluate(below => {
+    const link = Object.assign(document.createElement('a'), { href: '/profile', textContent: 'x' });
+    below.append(link);
+    link.click();
+  });
+  await expect(page).toHaveURL(/\/profile$/);
+  await expect(page.locator('[data-settings-back]')).toHaveAttribute('href', '/week');
   await page.locator('.back-link').click();
   await expect(page).toHaveURL(/\/week$/);
 });
@@ -129,8 +151,9 @@ test('Settings are a sub-page: back to where they were opened, also after a pers
   await expectSubPageBar(page, isMobile);
   await expectNoHorizontalScroll(page);
 
-  // The look comes first, the household after it.
+  // Help comes first, then the look, the household after it.
   const look = (await page.getByTestId('look-row').boundingBox())!;
+  expect((await page.getByTestId('help-row').boundingBox())!.y).toBeLessThan(look.y);
   expect(look.y).toBeLessThan((await page.getByTestId('language-row').boundingBox())!.y);
   if (isMobile) expect(look.y).toBeLessThan((await page.getByTestId('household-people').boundingBox())!.y);
   await expect(page.locator('[data-testid="household-people"] a[href="/profile/person/standard"]')).toContainText('Histamin, Laktose');
@@ -161,6 +184,8 @@ test('Settings lead back to the page of the latest way in, whichever link it was
   // tolerate. "+ Person" under "Heute für" has its own way back, so here it is a plain link.
   await page.locator('.nav-item[href="/recipes"]').click();
   await expect(page.locator('.nav-item[href="/recipes"]')).toHaveAttribute('aria-current', 'page');
+  // The mark on the tab can come before the page: the address says that it is there.
+  await expect(page).toHaveURL(/\/recipes$/);
   await page.locator('a.person-pick--add').first().evaluate((link: HTMLAnchorElement) => {
     link.href = '/profile/person/new';
     link.click();
@@ -184,13 +209,13 @@ test('A page opened from the settings is not their way out', async ({ page }) =>
   await page.goto('/week');
   await page.locator('.topbar__me').click();
   await expect(page).toHaveURL(/\/profile$/);
-  // An article with its own way back, then the browser's back.
-  const article = page.locator('a[href*="from=%2Fprofile"], a[href*="from=/profile"]').first();
-  await article.evaluate((link: HTMLElement) => link.click());
+  // Help with its own way back, then the browser's back.
+  const help = page.getByTestId('help-row');
+  await help.click();
   await expect(page).not.toHaveURL(/\/profile$/);
   await page.locator('.back-link').click();
   await expect(page.locator('[data-settings-back]')).toHaveAttribute('href', '/week');
-  await article.evaluate((link: HTMLElement) => link.click());
+  await help.click();
   await expect(page).not.toHaveURL(/\/profile$/);
   await page.goBack();
   await expect(page.locator('[data-settings-back]')).toHaveAttribute('href', '/week');
@@ -205,14 +230,13 @@ test('Sub-pages without a tab bar keep no room for one on phones', async ({ page
   }
 });
 
-test('Sub-pages on the phone: the nav bar holds back and the title, no "?" or profile button', async ({ page, isMobile }) => {
+test('Sub-pages on the phone: the nav bar holds back and the title, no profile button', async ({ page, isMobile }) => {
   test.skip(!isMobile, 'Phone only: wider screens keep them on the rail side.');
   await page.goto('/roadmap');
   await expect(page.locator('.back-link')).toBeVisible();
-  await expect(page.locator('.topbar__help')).toBeHidden();
   await expect(page.locator('.topbar__me')).toBeHidden();
   await page.goto('/week');
-  await expect(page.locator('.topbar__help')).toBeVisible();
+  await expect(page.locator('.topbar__me')).toBeVisible();
 });
 
 test('Tabs keep their place: back on a tab, its page is where it was left', async ({ page, isMobile }) => {

@@ -17,11 +17,11 @@
 }
 <EatingOutTabs ShowTabs="@(_origin is null)" />
 
+<div class="eat__who">
 <CardPartyPicker Chosen="_chosen" Me="_me" Origin="@_origin?.Id" Language="@LanguageParam" />
 
-@* The card's language as chips: each one sends the form, so who the card is for stays. *@
-<form method="get" action="/eating-out" data-enhance class="eat__languages" data-tour="kitchen-card-language"
-      role="group" aria-label="@T["EatingOut.Language"]">
+@* The card's language sends the form on change (js/app.js, data-autosubmit), so who the card is for stays. *@
+<form method="get" action="/eating-out" data-enhance data-autosubmit class="eat__languages" data-tour="kitchen-card-language">
     @if (_origin is not null)
     {
         <input type="hidden" name="person" value="@_origin.Id" />
@@ -33,12 +33,15 @@
             <input type="hidden" name="for" value="@p.Id" />
         }
     }
-    @foreach (var lang in Templates.Languages)
-    {
-        <button type="submit" name="language" value="@lang.Code" lang="@lang.Code" class="chip"
-                aria-pressed="@(lang.Code == _card.Language.Code ? "true" : "false")">@lang.Name</button>
-    }
+    <select name="language" class="input select" aria-label="@T["EatingOut.Language"]">
+        @foreach (var lang in Templates.Languages)
+        {
+            <option value="@lang.Code" lang="@lang.Code" selected="@(lang.Code == _card.Language.Code)">@lang.Name</option>
+        }
+    </select>
+    <noscript><button type="submit" class="btn btn--quiet">@T["Common.Save"]</button></noscript>
 </form>
+</div>
 
 @if (_card.IsEmpty)
 {

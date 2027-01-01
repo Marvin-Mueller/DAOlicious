@@ -4,6 +4,10 @@
 @if (Drafts.ScanBehind(DraftId) is { } scan)
 {
     <p class="scan-origin">
+        @if (Drafts.ThingsBehind(scan) is { } first)
+        {
+            <a href="@ScanEndpoints.ThingsHref(first)">@T["Recognise.Things"]</a>
+        }
         @if (Drafts.ScanTargetOf(scan) is { Kind: ScanKind.Recipe or ScanKind.Menu })
         {
             <a href="@ScanEndpoints.GoOnHref(scan)">@T["Keep.NextPage"]</a>

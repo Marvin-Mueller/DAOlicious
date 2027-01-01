@@ -16,6 +16,9 @@ public static class PantryEndpoints
     /// <summary>Page of what is at home, inside the Shopping tab.</summary>
     public const string PagePath = "/shopping/pantry";
 
+    /// <summary>Address of the page with the message about what a walk just brought home.</summary>
+    public static string AddedHref(string entryId) => $"{PagePath}?{Import.ScanEndpoints.AddedParam}={entryId}";
+
     /// <summary>Moves the ticked-off lines of the list into the pantry ("Einräumen").</summary>
     public const string PutAwayPath = "/shopping/stock";
 

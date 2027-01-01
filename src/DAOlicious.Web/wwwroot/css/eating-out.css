@@ -2,18 +2,10 @@
    ink rules, one line per row, high contrast for restaurant staff. Full screen enlarges it and
    keeps the screen awake (js/allergy-card.js). Only tokens, both themes. */
 
-/* The language chips wrap, so the chosen one is always in view and keeps its focus ring. */
-.eat__languages {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-2);
-    margin-block: var(--space-4);
-}
-.eat__languages .chip[aria-pressed="true"] {
-    background: var(--color-accent);
-    border-color: var(--color-accent);
-    color: var(--color-on-accent);
-}
+/* Who the card is for and its language share one line. */
+.eat__who { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); margin-block: var(--space-2) var(--space-4); }
+.eat__who > * { min-width: 0; max-width: 100%; }
+.eat__who .audience { margin-block: 0; }
 
 .eat__hint { margin-block: var(--space-3); }
 
@@ -178,6 +170,3 @@
 .allergy-card__close[hidden] {
     display: none;
 }
-
-/* "Gericht fotografieren" next to the menu photo (docs/features/plate-photo.md). */
-.plate-out { display: grid; gap: var(--space-2); margin-block: var(--space-4); }

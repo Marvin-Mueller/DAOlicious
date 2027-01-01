@@ -1,5 +1,5 @@
-@* Title and the three halves of "Auswärts essen" (ADR 0033): the kitchen card, the menu photo and
-   the restaurants with what went well for whom.
+@* Title and the two halves of "Auswärts essen" (ADR 0033): the allergy card and the
+   restaurants with what went well for whom. A menu is read by the round scan button.
    The segmented control only when the page is for "Today for" (not for one person). *@
 @if (ShowTabs)
 {
@@ -11,16 +11,12 @@
 @if (ShowTabs)
 {
     <nav class="segmented eat__tabs" aria-label="@T["Nav.EatingOut"]" data-tour="eat-tabs">
-        <a href="/eating-out" class="segmented__item" aria-current="@(Menu || Restaurants ? null : "page")">@T["EatingOut.Tab.Card"]</a>
-        <a href="/eating-out/menu" class="segmented__item" aria-current="@(Menu ? "page" : null)">@T["EatingOut.Tab.Menu"]</a>
+        <a href="/eating-out" class="segmented__item" aria-current="@(Restaurants ? null : "page")">@T["EatingOut.Tab.Card"]</a>
         <a href="@DAOlicious.Web.EatingOut.RestaurantEndpoints.PagePath" class="segmented__item" aria-current="@(Restaurants ? "page" : null)" data-tour="eat-restaurants">@T["EatingOut.Tab.Restaurants"]</a>
     </nav>
 }
 
 @code {
-    /// <summary>True on the menu half.</summary>
-    [Parameter] public bool Menu { get; set; }
-
     /// <summary>True on the restaurants half.</summary>
     [Parameter] public bool Restaurants { get; set; }
 

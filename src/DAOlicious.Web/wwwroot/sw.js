@@ -47,10 +47,10 @@ const RESTART_CODES = [502, 503, 504];
 // "help for this page" would push the recipes out of the store.
 const BARE_PAGES = ['/diary', '/profile', '/profile/groups', '/profile/areas', '/profile/language', '/help', '/news', '/roadmap'];
 const keepUrl = url => keepPage(url.pathname) || (url.search === '' && BARE_PAGES.includes(url.pathname));
-const keepPage = path => path === '/' || path === '/recipes' || path === '/shopping' || path === '/shopping/pantry' || path === '/week' || path === '/eating-out' || path === '/eating-out/menu' || path === OFFLINE_URL || path.startsWith('/recipe/');
-// The kitchen card (/eating-out) is pinned: restaurants often have no signal (ADR 0033). So is
-// the menu page beside it, so its tab still opens and the card stays one tap away.
-const pinned = path => path === '/' || path === '/recipes' || path === '/shopping' || path === '/eating-out' || path === '/eating-out/menu' || path === OFFLINE_URL;
+const keepPage = path => path === '/' || path === '/recipes' || path === '/shopping' || path === '/shopping/pantry' || path === '/week' || path === '/eating-out' || path === '/eating-out/menu' || path === '/eating-out/restaurants' || path === OFFLINE_URL || path.startsWith('/recipe/');
+// The kitchen card (/eating-out) is pinned: restaurants often have no signal (ADR 0033). So are
+// the restaurants beside it and the menus seen before, which their tab leads to.
+const pinned = path => path === '/' || path === '/recipes' || path === '/shopping' || path === '/eating-out' || path === '/eating-out/menu' || path === '/eating-out/restaurants' || path === OFFLINE_URL;
 const bypass = path => /^\/(_blazor|api|ops|healthz|share)(\/|$)/.test(path);
 const isAsset = path => /^\/(_framework|_content|css|js|fonts|icons|recipe-images|market-logos|recipes\/photo|profile\/photo)\//.test(path)
     || /\.(css|js|woff2?|png|jpe?g|webp|gif|svg|ico|webmanifest)$/.test(path);

@@ -78,9 +78,9 @@ test('The move follows the navigation', async ({ page }) => {
   expect(await move('/recipes', '/recipe/a', { popped: true })).toBe('forward');
   expect(await move('/recipe/a', '/recipe/a/cook')).toBe('rise');
   expect(await move('/recipe/a/cook', '/recipe/a', { popped: true })).toBe('sink');
-  expect(await move('/eating-out', '/eating-out/menu', { inSeg: true })).toBe('seg');
+  expect(await move('/eating-out', '/eating-out/restaurants', { inSeg: true })).toBe('seg');
   expect(await move('/profile', '/appearance', { inSheet: true })).toBe('none');
-  expect(await move('/eating-out/menu', '/eating-out', { inSeg: true, popped: true })).toBe('back');
+  expect(await move('/eating-out/restaurants', '/eating-out', { inSeg: true, popped: true })).toBe('back');
   expect(await move('/profile', '/profile', { inSheet: true, inTheme: true })).toBe('theme');
   expect(await move('/appearance', '/profile', { inTheme: true, popped: true })).not.toBe('theme');
   // Help and settings are sub-pages, whatever the depth of the page they open from.

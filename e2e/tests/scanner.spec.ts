@@ -14,7 +14,7 @@ test('Check a product: number field, answer, next product, wrong number', { tag:
 
   await context.addCookies([{ name: 'dao-fuer', value: 'standard', url: baseURL! }]);
   await page.goto('/shopping');
-  await page.getByRole('button', { name: 'Produkt prüfen' }).click();
+  await page.goto('/shopping?scan=1');
   const sheet = page.locator('#scan');
   await expect(sheet).toBeVisible();
   // No camera in the test browser: the hint says so and the field stays.
@@ -225,7 +225,7 @@ test('Check a product: after a page change the camera plays in a video this page
   const parsedElsewhere = () => video.evaluate(v => 'parsedElsewhere' in v);
   await expect.poll(parsedElsewhere).toBe(true);
 
-  await page.getByRole('button', { name: 'Produkt prüfen' }).click();
+  await page.locator('#scan').evaluate((e: HTMLElement) => e.showPopover());
   await expect(page.locator('#scan [data-scan-view][data-state="live"]')).toBeVisible();
   expect(await parsedElsewhere()).toBe(false);
   expect(await video.evaluate((v: HTMLVideoElement) => v.muted && v.playsInline && !v.paused && v.srcObject !== null)).toBe(true);
@@ -424,7 +424,7 @@ test('Check a product: a typed number is not replaced once the connection is bac
   await holdUp(page, null);
   await sheet.getByRole('button', { name: 'Fertig' }).click();
   await expect(sheet).toBeHidden();
-  await page.getByRole('button', { name: 'Produkt prüfen' }).click();
+  await page.locator('#scan').evaluate((e: HTMLElement) => e.showPopover());
   await expect(field).toHaveValue('');
   await holdUp(page, '2000000000015');
   await expect(sheet.getByRole('heading', { name: 'Tomatensauce Demo' })).toBeVisible();

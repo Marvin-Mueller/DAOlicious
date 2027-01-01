@@ -120,6 +120,10 @@ public sealed class HistoryUndo(
         }
     }
 
+    /// <summary>Undoes the entry of a walk or trip and returns its id; null when there is none left to undo.</summary>
+    public string? UndoGroup(string group) =>
+        Household.History.Recent(time.GetUtcNow()).FirstOrDefault(e => e.Group == group && !e.IsUndone) is { } entry && Move(entry.Id, undo: true) ? entry.Id : null;
+
     /// <summary>
     /// What the app learns about regular purchases (docs/features/restock.md point 7). Without it, a
     /// line the app had added would be back with the next look at the list.

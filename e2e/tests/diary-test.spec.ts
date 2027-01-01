@@ -149,6 +149,7 @@ test('Diary: a suggested food is tested and the day check marks the day', async 
     const check = card.locator('[data-test-check]');
     // Eaten today: what else played a part is marked with the day's chips on the page, not again in the card.
     await expect(check.locator('input[name=factor]')).toHaveCount(0);
+    await tap(page.locator('.diary__else summary'));
     const alcohol = page.locator('.diary__else button.chip', { hasText: 'Alkohol' });
     await afterInstant(page, () => tap(alcohol));
     await expect(alcohol).toHaveAttribute('aria-pressed', 'true');

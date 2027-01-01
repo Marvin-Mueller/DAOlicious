@@ -108,12 +108,21 @@ public partial class WeekPlanPage
         LoadGuests();
         LoadOccasions();
         LoadPicks(recipes, plan, language);
+        _proposal = !_loadError && Filler.Proposal(Audiences.Resolve(HttpContext), language, recipes) is { } proposal && proposal.WeekStart == _weekStart ? proposal : null;
+        // An empty week has read no recipe until the picks and the proposal.
+        _loadError = recipes.Failed;
+        _proposal = _loadError ? null : _proposal;
         var occasions = OccasionStore.GetAll();
         _swappable = _loadError ? [] : [.. _meals
             .Where(m => m.Detail is { } dish
                 && WeekSwap.CanSwap(m.Entry, cookedIn, occasions, RecipeTags.Effective(dish.Tags, Extras.Get(dish.Id)), _today))
             .Select(m => m.Entry.Id)];
     }
+
+    /// <summary>The finished week before the shopping day, when it is the shown one.</summary>
+    private WeekProposal? _proposal;
+
+    private LearnedTaste _taste = LearnedTaste.Nothing;
 
     private void LoadPicks(FailSafeRecipeQuery recipes, IReadOnlyList<PlannedMeal> plan, ContentLanguage language)
     {
@@ -125,9 +134,10 @@ public partial class WeekPlanPage
         }
 
         var party = Audiences.Resolve(HttpContext);
+        _taste = Taste.For(party);
         var extras = Extras.GetAll();
         var (evaluated, planned) = PlanCandidates.For(recipes, extras, party.Settings, language, plan, _weekStart.AddDays(-1), _weekStart.AddDays(7));
-        _picks = DayPicks.For(evaluated, planned, extras, plan, days, WeekFillMode.For(extras, party.People, toChoose: true));
+        _picks = DayPicks.For(evaluated, planned, extras, plan, days, WeekFillMode.For(extras, party.People, toChoose: true), _taste);
     }
 
     /// <summary>Occasions of this week (docs/features/occasions.md): name, serving time, course per dish and the timeline.</summary>

@@ -85,6 +85,12 @@ public static class ScanEndpoints
     /// <summary>Address of a scan.</summary>
     public static string PageHref(string id, Guid? job = null) => $"{Path}/{id}" + (job is null ? "" : $"?{JobParam}={job}");
 
+    /// <summary>Query key that lists everything that came with a scan.</summary>
+    public const string ThingsParam = "things";
+
+    /// <summary>Address of the list of everything that came with a scan.</summary>
+    public static string ThingsHref(string id) => $"{Path}/{id}?{ThingsParam}=1";
+
     /// <summary>Address of the scanned photo itself.</summary>
     public static string PhotoHref(string id) => $"{Path}/{id}/photo";
 
@@ -116,8 +122,18 @@ public static class ScanEndpoints
             return drafts.ScanPhotoOf(id) is { } photo ? Results.File(photo.Path, photo.ContentType) : Results.NotFound();
         });
 
-        _ = app.MapPost(Path + "/{id}", async (string id, [FromForm] string? kind, DraftStore drafts, IImportJobScheduler jobs, CancellationToken ct) =>
-            Results.LocalRedirect(await ReadAsAsync(id, kind, drafts, jobs, ct).ConfigureAwait(false)));
+        _ = app.MapPost(Path + "/{id}", async (string id, [FromForm] string? kind, DraftStore drafts, IImportJobScheduler jobs, HistoryUndo history, CancellationToken ct) =>
+        {
+            var wasWalk = drafts.IsStock(id);
+            var next = await ReadAsAsync(id, kind, drafts, jobs, ct).ConfigureAwait(false);
+            if (wasWalk && !drafts.IsStock(id))
+            {
+                // It showed no food stores, so nothing of it came home.
+                StockPutAway.TakeBack(id, drafts, history);
+            }
+
+            return Results.LocalRedirect(next);
+        });
         return app.MapScanKeepEndpoints();
     }
 

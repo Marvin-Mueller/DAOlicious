@@ -2,6 +2,8 @@ using System.Net;
 using DAOlicious.Data;
 using DAOlicious.Domain;
 using DAOlicious.Web.Planning;
+using DAOlicious.Web.Recipes;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace DAOlicious.Web.Tests;
 
@@ -27,13 +29,16 @@ public sealed partial class MealPlanEndpointsTests
 
         var meal = Assert.Single(_plan.GetAll());
         Assert.Equal((id, "Kartoffelgratin", _robin.Id, _today, MealSlot.Dinner), (meal.Id, meal.RecipeId, meal.AudienceKey, meal.Day, meal.Meal));
+        Assert.Equal(["Linsencurry"], meal.SwappedAway);
         var page = WebUtility.HtmlDecode(await _client.GetStringAsync(resp.Headers.Location));
         Assert.Contains("Statt Linsencurry", page, StringComparison.Ordinal);
 
         resp = await PostAsync(week, WeekSwapEndpoints.Path, new() { ["id"] = id, [WeekSwapEndpoints.BackField] = "Linsencurry", [WeekSwapEndpoints.CameParam] = "Kartoffelgratin" });
 
         Assert.Equal(week, resp.Headers.Location?.OriginalString);
-        Assert.Equal("Linsencurry", Assert.Single(_plan.GetAll()).RecipeId);
+        meal = Assert.Single(_plan.GetAll());
+        Assert.Equal("Linsencurry", meal.RecipeId);
+        Assert.Null(meal.SwappedAway);
     }
 
     [Fact]
@@ -59,6 +64,22 @@ public sealed partial class MealPlanEndpointsTests
         Assert.DoesNotContain("Statt Linsencurry", WebUtility.HtmlDecode(await _client.GetStringAsync(swapped)), StringComparison.Ordinal);
         _ = await PostAsync(week, WeekSwapEndpoints.Path, back);
         Assert.Equal("Kichererbsen", Assert.Single(_plan.GetAll()).RecipeId);
+    }
+
+    [Fact]
+    public async Task ADaysDishes_SayWhoProbablyLikesThem_AndWhatIsNew()
+    {
+        foreach (var id in (string[])["Linsencurry", "Kartoffelgratin", "Kürbissuppe"])
+        {
+            SeedDinner(id);
+        }
+
+        _ = _factory.Services.GetRequiredService<RecipeExtrasStore>().SetRating("Linsencurry", _robin.Id, 5, _today);
+
+        var page = WebUtility.HtmlDecode(await _client.GetStringAsync(new Uri(MealPlanEndpoints.WeekUrl(_today), UriKind.Relative)));
+
+        Assert.Contains("Schmeckt wahrscheinlich Robin", page, StringComparison.Ordinal);
+        Assert.Contains("Neu für euch", page, StringComparison.Ordinal);
     }
 
     [Fact]

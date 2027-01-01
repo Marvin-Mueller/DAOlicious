@@ -44,8 +44,8 @@ The last two get longer on purpose: they are rarer than the first three.
 | Time, people, nutrition | one strip under the recipe title (stage 2) |
 | "How was it?", photos, voices, notes and versions, category and source | list "More about this recipe" (stage 2) |
 | Print and budget of the week | "⋯" of the week (stage 3) |
-| "Shop together" | "⋯" of the shopping list (stage 3) |
-| Product scanner in the shopping header | the round button (stage 3); first check that it keeps "Next product" within the shop, recent products, the typed number, the offline hint and the tour spot `shop-scan`, and note it in ADR 0095 |
+| "Shop together" | the quiet symbol at the end of the market line, where it already takes no words |
+| Product scanner in the shopping header | the round button (ADR 0095); products checked last are folded on its page (stage 3) |
 | Help, tours, news | first row of the settings, no "?" in the headers (stage 4) |
 
 ## Stages
@@ -55,7 +55,7 @@ The last two get longer on purpose: they are rarer than the first three.
 | 1 | start page and four tabs, recipe list at `/recipes` | built |
 | 2 | recipe page: fact strip, "More about this recipe" | live |
 | 3 | week and shopping: two buttons, a sheet with fitting dishes per day, one button instead of "Fill week" and "Surprise me", a swipe (and a visible button) swaps a dish, tiles on Recipes | open |
-| 4 | help in the settings, tours and README pictures | open |
+| 4 | help in the settings, tours and README pictures | built |
 | 5 | "Today" adapts by itself | open |
 
 ## Design notes for stage 1
@@ -104,13 +104,15 @@ Removing or merging features, the look of the pages (ADR 0085), the scan button 
 
 ## Eating out
 
-Stays a row on "Today". Once the scan takes menus, the page keeps only the allergy card and the
-remembered restaurants, and the answer to a scanned menu links to both.
+Stays a row on "Today". The page keeps only the allergy card and the remembered restaurants; the
+round button reads menus, and a menu links to the card in its language and to its restaurant. Kept
+menus are folded under the restaurants.
 
 ## Design notes for stage 5
 
 - No layout settings: nobody arranges tiles or tabs. Switching areas off stays the only choice.
-- By time: today's dish leads in the evening, the shopping list on the shopping day.
+- By time: today's dish leads; on the usual shopping day a slim row above it leads to the list while
+  something is open. It keeps that place all day, so nothing moves in the evening.
 - By use: rows of "Today" that are never tapped sink below the others; nothing disappears.
 - The tabs and the round button never move.
 - The order is worked out when the page is opened and stays while somebody looks at it, also when

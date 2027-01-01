@@ -96,6 +96,36 @@ public sealed partial class ShoppingListStore
         return [.. due.Where(s => added.Any(e => ShoppingList.KeyOf(e.Name) == s.Key))];
     }
 
+    /// <summary>
+    /// Puts several packs on the list (<see cref="Abroad.StockUp"/>). The open line of the item becomes that many: a second
+    /// entry beside one without an amount would leave the amount of the line, and with it its cost, unknown.
+    /// </summary>
+    public void AddStock(Abroad.StockSuggestion suggestion, string? addedBy)
+    {
+        ArgumentNullException.ThrowIfNull(suggestion);
+        var stock = suggestion.ToEntry(StoreText.NewId(), addedBy);
+        Change(all =>
+        {
+            var at = all.FindIndex(e => IsOpenOwn(e, suggestion.Key));
+            if (at < 0)
+            {
+                all.Add(stock);
+                return;
+            }
+
+            var id = all[at].Id;
+            all[at] = all[at] with { Amount = stock.Amount, Unit = stock.Unit, Batch = stock.Batch, MarketId = stock.MarketId };
+            _ = all.RemoveAll(e => e.Id != id && IsOpenOwn(e, suggestion.Key));
+            for (var i = 0; i < all.Count; i++)
+            {
+                // One shop per line, also for what was ticked off before (as in SetLineMarkets).
+                all[i] = ShoppingList.KeyOf(all[i].Name) == suggestion.Key ? all[i] with { MarketId = stock.MarketId } : all[i];
+            }
+        });
+    }
+
+    private static bool IsOpenOwn(ShoppingEntry entry, string key) => !entry.Done && entry.RecipeId is null && ShoppingList.KeyOf(entry.Name) == key;
+
     /// <summary>Takes the open restock lines of these items off the list again (cooking was undone).</summary>
     public void RemoveRestock(IReadOnlyCollection<string> keys)
     {
@@ -113,7 +143,7 @@ public sealed partial class ShoppingListStore
         lock (_gate)
         {
             var keys = names.OfType<string>().Select(ShoppingList.KeyOf).ToHashSet(StringComparer.Ordinal);
-            return NoteBought(Load(), keys, _ => day);
+            return NoteBought(Load(), keys, _ => day, e => !e.Done);
         }
     }
 
@@ -133,14 +163,18 @@ public sealed partial class ShoppingListStore
         }
 
         var changed = before.Zip(after).Where(p => p.First.Done != p.Second.Done).Select(p => p.Second).ToList();
-        _ = NoteBought(after, changed.Where(e => e.Done).Select(e => ShoppingList.KeyOf(e.Name)).ToHashSet(StringComparer.Ordinal), Day);
+        _ = NoteBought(after, changed.Where(e => e.Done).Select(e => ShoppingList.KeyOf(e.Name)).ToHashSet(StringComparer.Ordinal), Day, changed.Contains);
         foreach (var key in changed.Where(e => !e.Done).Select(e => ShoppingList.KeyOf(e.Name)).Distinct(StringComparer.Ordinal))
         {
             Habits.TakeBack(key);
         }
     }
 
-    private IReadOnlyList<BoughtItem> NoteBought(IEnumerable<ShoppingEntry> all, HashSet<string> keys, Func<string, DateOnly?> dayOf)
+    /// <param name="all">The list.</param>
+    /// <param name="keys">The items that were bought.</param>
+    /// <param name="dayOf">The day each was bought; null when nobody can tell.</param>
+    /// <param name="isNow">The entries bought now: a stock ticked off earlier is no part of this purchase.</param>
+    private IReadOnlyList<BoughtItem> NoteBought(IEnumerable<ShoppingEntry> all, HashSet<string> keys, Func<string, DateOnly?> dayOf, Func<ShoppingEntry, bool> isNow)
     {
         IReadOnlyList<BoughtItem> bought = [.. ShoppingList.Bought(all)
             .GroupBy(e => ShoppingList.KeyOf(e.Name), StringComparer.Ordinal)
@@ -148,7 +182,7 @@ public sealed partial class ShoppingListStore
             .Select(line => (Line: line, Day: dayOf(line.Key)))
             .Where(b => b.Day is not null)
             .Select(b => new BoughtItem(b.Line.Key, b.Line.First().Name, b.Line.Select(e => e.Department).FirstOrDefault(d => d is not null),
-                b.Line.Any(e => e.RecipeId is null), b.Day!.Value))];
+                b.Line.Any(e => e.RecipeId is null), b.Day!.Value, Packs: b.Line.Where(isNow).Select(StockBatch.Packs).DefaultIfEmpty(1).Max()))];
         return Habits?.Buy(bought) ?? bought;
     }
 

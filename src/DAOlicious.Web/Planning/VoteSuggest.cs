@@ -10,7 +10,7 @@ namespace DAOlicious.Web.Planning;
 /// <see cref="WeekFill"/>. Green before Yellow, "Mit Anpassung" before "Ungeprüft", never Red; none planned from a week before to
 /// a week after; varied main ingredients against yesterday, today and tomorrow and among the
 /// candidates themselves, as long as enough varied ones are left. Among equally good ones each person's
-/// taste gets a candidate in turn, and the last one is something new (docs/plans/learned-taste.md).
+/// taste gets a candidate in turn, and the last one is something new (docs/features/learned-taste.md).
 /// Stable within a day.
 /// </summary>
 public static class VoteSuggest
@@ -70,13 +70,9 @@ public static class VoteSuggest
 
         TasteStep Step(RecipeListItem recipe)
         {
-            var dish = TasteDish.Of(recipe, extras.GetValueOrDefault(recipe.Id));
-            return taste switch
-            {
-                null => TasteStep.Open,
-                _ when picks.Count == Count - 1 => taste.ForSomethingNew(dish),
-                _ => taste.ForTurn(dish, day.DayNumber + picks.Count),
-            };
+            return taste is null
+                ? TasteStep.Open
+                : TasteChoice.Wish(taste, TasteDish.Of(recipe, extras.GetValueOrDefault(recipe.Id)), day, picks.Count, Count);
         }
     }
 }

@@ -1,9 +1,11 @@
 #!/usr/bin/env bash
 # Start and usage budget check for the automation (docs/automation/limits.md, "Start budget
-# and run ledger" and "Weekly usage budget"). Reads the run ledger (issue #322) and prints
-# one line, for example:
-#   usage=53% rate=3.6%/h pace=1.0%/h factor=0.28 max_parallel=3 new_work=yes
+# and run ledger" and "Weekly usage budget"). Reads the run ledger (the issues with the label
+# auto:ledger) and prints one line, for example:
+#   ledger=1300 usage=53% rate=3.6%/h pace=1.0%/h factor=0.28 max_parallel=3 new_work=yes
 #   fired_60m=1/2 fired_24h=41/44 review_active=1/3 finish_only=yes fire=yes
+# ledger: the issue that takes new entries. GitHub refuses comments on an issue that has 2,500, so
+#   this script opens the next one in time; entries of the last 24 hours count wherever they are.
 # factor: 1 below the weekly usage cap (100 % minus the reserve), 0 at the cap; there is no
 #   pacing towards the reset (decided 2026-12-09). new_work=no: the cap is reached, start no new backlog work.
 # finish_only=yes (3/4 of the daily fires used, less than 3 points below the usage cap, or the
@@ -13,7 +15,7 @@
 # reserve=N% (only while the "Reserve exception" of limits.md applies): the reserve in force.
 # notice=redeem: near the cap, once per exception; tell the maintainer right away
 #   (limits.md, "Reserve exception").
-# Exit code 0: a run may be fired. Exit code 1: budget used up (or ledger unreadable),
+# Exit code 0: a run may be fired. Exit code 1: budget used up (or ledger unreadable or full),
 # do not fire. With "review" as the first argument the parallel review limit also blocks, and
 # next to active review runs a PR has to wait that no run fired moments ago will take
 # (each takes up to 3).
@@ -41,7 +43,6 @@ while [ $# -gt 0 ]; do
 done
 
 repo="Marvin-Mueller/DAOlicious"
-issue=322
 readme="$(dirname "$0")/../docs/automation/limits.md"
 
 now=${RUN_BUDGET_NOW:-$(date -u +%s)}
@@ -69,16 +70,39 @@ if [ -n "$exception" ]; then
   [ "$now" -lt "$(date -u -d "$exception_until UTC" +%s)" ] || exception=""
 fi
 
+# Oldest first: stopping before the last page would miss the newest fires.
+ledger_since() { # $1 = ISO time; one JSON array per page, from every ledger that changed since
+  local number page batch numbers
+  numbers=$(jq -r --arg since "$1" '[.[] | select(.updated_at >= $since) | .number] | sort | .[]' <<<"$ledgers")
+  for number in $numbers; do
+    page=1
+    while :; do
+      batch=$(gh api "repos/$repo/issues/$number/comments?since=$1&per_page=100&page=$page") || return 1
+      echo "$batch"
+      [ "$(jq length <<<"$batch")" -eq 100 ] || break
+      page=$((page + 1))
+    done
+  done
+}
+
 if [ -n "${RUN_BUDGET_LEDGER_FILE:-}" ]; then # offline test: JSON array of ledger comments
   comments=$(cat "$RUN_BUDGET_LEDGER_FILE"); record=no
 else
-  # Oldest first: stopping before the last page would miss the newest fires.
-  comments=$(page=1; while :; do
-    batch=$(gh api "repos/$repo/issues/$issue/comments?since=$since&per_page=100&page=$page") || exit 2
-    echo "$batch"
-    [ "$(jq length <<<"$batch")" -eq 100 ] || break
-    page=$((page + 1))
-  done | jq -s 'add // []') || { echo "ledger unreadable: fire=no"; exit 1; }
+  ledgers=$(gh api "repos/$repo/issues?labels=auto:ledger&state=all&sort=created&direction=desc&per_page=100") \
+    || { echo "ledger unreadable: fire=no"; exit 1; }
+  # Early enough that runs which already know the old number can still finish there.
+  if [ "$record" = "yes" ] && [ "$(jq '.[0].comments // 0' <<<"$ledgers")" -ge 2300 ]; then
+    body="Run ledger of the automatic development pipeline, continued from #$(jq '.[0].number' <<<"$ledgers"). Agents add one comment per fired run, review heartbeat and fan-out reservation (docs/automation/limits.md, \"Start budget and run ledger\"). Keep it open; humans do not need to read it."
+    if next=$(gh api -X POST "repos/$repo/issues" -f title="Automation run ledger" -f "labels[]=auto:ledger" -f body="$body"); then
+      ledgers=$(jq --argjson next "$next" '[$next] + .' <<<"$ledgers")
+    fi
+  fi
+  issue=$(jq -r '.[0].number // ""' <<<"$ledgers")
+  # A fire that cannot be written down would not count, so there is none.
+  if [ -z "$issue" ] || jq -e '.[0] | .locked or .state != "open" or .comments >= 2490' <<<"$ledgers" >/dev/null; then
+    echo "ledger missing, closed or full: fire=no"; exit 1
+  fi
+  comments=$(ledger_since "$since" | jq -s 'add // []') || { echo "ledger unreadable: fire=no"; exit 1; }
 fi
 
 # Unlocked PRs that a new review run could review. One with a verdict for its current head is only
@@ -128,15 +152,8 @@ if [ -n "$exception" ]; then
   if [ -n "${RUN_BUDGET_LEDGER_FILE:-}" ]; then
     period=$comments
   else
-    period="[]"
-    page=1
-    while :; do
-      batch=$(gh api "repos/$repo/issues/$issue/comments?since=$(date -u -d "$exception_from UTC" +%Y-%m-%dT%H:%M:%SZ)&per_page=100&page=$page") \
-        || { exception=""; break; }
-      period=$(jq -s '.[0] + [.[1][] | select(.body | test("^<!-- auto-(usage|redeem-notice) ")) | {body, created_at}]' <<<"$period$batch")
-      [ "$(jq length <<<"$batch")" -eq 100 ] || break
-      page=$((page + 1))
-    done
+    period=$(ledger_since "$(date -u -d "$exception_from UTC" +%Y-%m-%dT%H:%M:%SZ)" \
+      | jq -s '[add // [] | .[] | select(.body | test("^<!-- auto-(usage|redeem-notice) ")) | {body, created_at}]') || exception=""
   fi
 fi
 if [ -n "$exception" ]; then
@@ -241,5 +258,5 @@ if git -C "$(dirname "$0")/.." cat-file -e origin/master:.automation-finish-only
   if [ "$kind" = "idea" ]; then fire=no; fi
 fi
 
-echo "$usage_info$extra max_parallel=$max_parallel new_work=$new_work fired_60m=$fired_hour/$max_hour fired_24h=$fired_day/$max_day review_active=$review_active/$max_review finish_only=$finish_only fire=$fire"
+echo "ledger=${issue:-file} $usage_info$extra max_parallel=$max_parallel new_work=$new_work fired_60m=$fired_hour/$max_hour fired_24h=$fired_day/$max_day review_active=$review_active/$max_review finish_only=$finish_only fire=$fire"
 [ "$fire" = "yes" ]

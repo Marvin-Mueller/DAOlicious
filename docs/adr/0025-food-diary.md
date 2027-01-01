@@ -64,7 +64,8 @@ today is picked daily with the "Today for" chips, guests are added there too. So
 a place of the daily flow. The tab bar now holds four places (Recipes, Week, Shopping,
 Diary); household and settings sit behind a round button at the far right of the top bar
 with the signed-in person's initial (the people icon without one), as iOS apps place the
-profile. Help stays the "?" next to it. The page and its address `/profile` are unchanged;
+profile. Help was the "?" next to it and is now the first row of the settings. The page and its
+address `/profile` are unchanged;
 the tour target `nav-settings` moved to the button.
 
 The freed slot goes to eating out (`/eating-out`, ADR 0033). It used to hang off the "Today

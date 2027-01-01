@@ -208,6 +208,15 @@
             item.title = state.title;
             item.href = state.href;
             item.phase = state.phase;
+            // The photo showed more than one thing: each has a row, and none opens by itself.
+            if (state.things?.length && !item.among) {
+                item.among = true;
+                state.things.filter(other => !catches.some(c => c.id === other)).forEach(other => {
+                    const further = { id: other, title: part('working').textContent, thumb: item.thumb, among: true };
+                    catches.push(further);
+                    void watch(further);
+                });
+            }
             if (state.phase === 'stock') {
                 // Another walk is on the screen: this one keeps its row, which leads to its own check.
                 if (walk) show(); else startWalk(item, state);
@@ -224,7 +233,7 @@
                     tell(walk);
                     return;
                 }
-                if (first) { drop(item); first.href = null; first.job = null; void watch(first); show(); return; }
+                if (first) { drop(item); first.among ||= item.among; first.href = null; first.job = null; void watch(first); show(); return; }
                 item.id = id;
                 item.job = null;
                 continue;
@@ -240,7 +249,7 @@
             }
             if (state.phase === 'ready' || state.phase === 'ask') {
                 // Alone it opens by itself: one tap for one thing, as without an open camera.
-                if (catches.length === 1 && !item.kept && !walk) leave(state.href); else show();
+                if (catches.length === 1 && !item.kept && !item.among && !walk) leave(state.href); else show();
                 return;
             }
             show();
@@ -342,9 +351,27 @@
         walk.full = state.full;
         walk.foods = state.foods;
         window.dao.filmRead?.(walk.film, state.unread);
-        part('check').href = state.href;
+        const check = part('check');
+        const word = part('word');
+        check.href = state.href;
+        walk.asks = state.asks;
+        showCount(walk);
+        check.toggleAttribute('data-asks', state.asks > 0);
+        word.textContent = state.asks > 0 ? word.dataset.ask : word.dataset.done;
+        part('film').dataset.check = word.textContent;
+        say(walk, state.added);
         tell(walk);
         void drip(walk);
+    };
+
+    // Beside "Prüfen" stands what is to be answered, beside "Fertig" what was seen.
+    const showCount = mine => { part('count').textContent = String(mine.asks > 0 ? mine.asks : mine.shown.size); };
+
+    // What is certain is at home already: one message, which grows with the walk.
+    const say = (mine, added) => {
+        const said = added && `${added.entry} ${added.count}`;
+        if (added && said !== mine.said) window.dao.added?.(added);
+        mine.said = said;
     };
 
     const tell = mine => {
@@ -363,7 +390,7 @@
             const next = mine.foods.find(f => !mine.shown.has(f));
             if (next === undefined) break;
             mine.shown.add(next);
-            part('count').textContent = String(mine.shown.size);
+            showCount(mine);
             const food = document.createElement('li');
             food.textContent = next;
             part('names').prepend(food);
@@ -487,6 +514,8 @@
         const begun = walk === scout;
         scout = null;
         walk.id = item.id;
+        // What went home before the walk was left has had its message.
+        if (item.kept && state.added) walk.said = `${state.added.entry} ${state.added.count}`;
         walk.goesOn = Boolean(item.kept); // nothing was photographed yet: the first shelf counts as new
         if (item.thumb) walk.film.unshift({ thumb: item.thumb, state: 'sent' });
         open = null;

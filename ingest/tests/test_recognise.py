@@ -11,6 +11,7 @@ from typing import Any
 import pytest
 from PIL import Image
 
+from daolicious_ingest.draft_media import beside_blocks
 from daolicious_ingest.extract_draft import DraftError, main
 from daolicious_ingest.recognise import DEFAULT_MODEL, KINDS, MAX_FOODS, clean, recognise
 
@@ -51,7 +52,7 @@ def test_menu_is_written_and_photo_stays(tmp_path: Path) -> None:
     request = client.requests[0]
     assert request["model"] == DEFAULT_MODEL
     blocks = request["messages"][0]["content"]
-    assert [b["type"] for b in blocks] == ["image", "image", "text"]
+    assert [b["type"] for b in blocks] == ["image"] * 4 + ["text"]
     assert "English" in blocks[-1]["text"]
     schema = request["output_config"]["format"]["schema"]
     assert schema["properties"]["kind"]["enum"] == list(KINDS)
@@ -85,6 +86,43 @@ def test_foods_are_named_once_and_capped() -> None:
 def test_other_kinds_name_no_food() -> None:
     answer = {"kind": "meal", "sure": True, "foods": [{"de": "Reis", "text": "rice"}]}
     assert clean(answer)["foods"] == []
+
+
+def _said(kind: str, *photos: int, sure: bool = True) -> dict[str, Any]:
+    return {"kind": kind, "sure": sure, "foods": [], "photos": list(photos)}
+
+
+def test_several_things_keep_their_photos() -> None:
+    answer = {**_said("recipe", 1, 2), "also": [_said("receipt", 3), _said("menu", 4, sure=False)]}
+    found = clean(answer, 4)
+    assert (found["kind"], found["photos"]) == ("recipe", [1, 2])
+    assert found["also"] == [_said("receipt", 3), _said("menu", 4, sure=False)]
+
+
+def test_one_picture_can_show_several_things() -> None:
+    found = clean({**_said("shoppinglist", 1), "also": [_said("recipe", 1)]})
+    assert found["also"] == [_said("recipe", 1)]
+
+
+def test_beside_something_else_a_guess_or_the_same_kind_is_no_thing() -> None:
+    also = [_said("meal", 1, sure=False), _said("recipe", 1), _said("receipt", 7)]
+    assert "also" not in clean({**_said("recipe", 1), "also": also})
+
+
+def test_a_photo_nobody_named_is_asked_about() -> None:
+    found = clean({**_said("recipe", 1), "also": [_said("receipt", 2)]}, 3)
+    assert found["also"][-1] == _said("other", 3, sure=False)
+
+
+def test_without_further_things_all_photos_are_one() -> None:
+    found = clean({**_said("recipe", 1), "also": []}, 3)
+    assert not {"also", "photos"} & found.keys()
+
+
+def test_readers_hear_what_else_is_in_the_picture(tmp_path: Path) -> None:
+    assert beside_blocks(tmp_path) == []
+    (tmp_path / "beside.txt").write_text("Recipe Receipt", encoding="utf-8")
+    assert "Recipe, Receipt" in beside_blocks(tmp_path)[0]["text"]
 
 
 @pytest.mark.parametrize("kind", ["other", "invoice", None])

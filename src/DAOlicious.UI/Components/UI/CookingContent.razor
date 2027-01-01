@@ -94,6 +94,14 @@
                         </p>
                     }
                 }
+                @if (StepTimers.Split(_shown[screen.Number - 1]).Any(part => part.Seconds is not null))
+                {
+                    @* The step's own timer while it runs, filled by js/timer-hero.js. *@
+                    <div class="step-timer" data-step-timer hidden>
+                        <button type="button" class="step-timer__left" data-timer-open></button>
+                        <button type="button" class="btn btn--secondary btn--sm" data-step-plus>@T["Cook.Timer.Plus"]</button>
+                    </div>
+                }
                 <p class="cook-step__text">
                     <StepText Text="@Device.Step(screen.Text)" Number="screen.Step" Adapted="Adapted" LeftOut="LeftOut" LineNames="_lineNames" Amounts="_amounts[screen.Number - 1]" TimerLabel="@(time => T["Cook.Timer.SetTo", time])" />
                 </p>

@@ -306,3 +306,116 @@ test('Export slips: from the receipt over packing to redeeming', async ({ page }
   await afterPost(page, () => page.getByRole('button', { name: 'Ohne Markt' }).click());
   await removeShop(page, shop);
 });
+
+test('Shopping abroad: every shop has its own way to the slip, and the list says what would get it there', async ({ page }) => {
+  test.slow();
+  const [first, second] = ['Testladen Konstanz', 'Testladen Waldshut'];
+  await addShop(page, first, 'Beispielplatz 1, 78462 Konstanz', 47.66, 9.17);
+  await addShop(page, second, 'Beispielplatz 2, 79761 Waldshut', 47.62, 8.21);
+  await page.goto('/shopping');
+  for (const item of ['Testkaffee', 'Testlinsen']) await addOwnLine(page, item);
+  await pickMarket(page, new RegExp(`einkaufen \\(${second}\\)`));
+  await notePrice(page, 'Testkaffee', '45.00');
+  await notePrice(page, 'Testlinsen', '9.00');
+
+  // The coffee stays there, the lentils would be bought at the first shop.
+  await pickMarket(page, new RegExp(`Auch hier.*${first}`));
+  await openItem(page, 'Testkaffee');
+  await afterPost(page, () => page.locator('#shop-move').getByRole('button', { name: second }).click());
+  await unfoldTrip(page);
+  await afterPost(page, () => page.getByRole('button', { name: new RegExp(`Jetzt hier.*${first}`) }).click());
+
+  const hint = page.locator('.shop-suggest');
+  await hint.locator('summary').click();
+  await expect(hint.locator('.shop-suggest__item')).toHaveCount(1);
+  await expect(hint).toContainText(`Testlinsen bei ${second}`);
+  await expect(hint).toContainText('über 50 €');
+  const rings = page.locator('.abroad .fill-ring');
+  await expect(rings).toHaveCount(1);
+  await expect(page.locator('.abroad .fill-ring[data-reached]')).toHaveCount(0);
+  await afterPost(page, () => hint.getByRole('button', { name: /Übernehmen/ }).click());
+  await expect(hint).toHaveCount(0);
+  // Receipts the tests before saved today count too; only without them does the price bar show the limit itself.
+  await expect(page.locator('.border-scale__mark[data-reached], .abroad .fill-ring[data-reached]')).toHaveCount(1);
+
+  // A receipt of the day counts with what it came to, and only the shop still to come has a ring.
+  // Something without a price is still open at the shop that was paid.
+  await addOwnLine(page, 'Testsalz');
+  const now = new Date();
+  await page.goto('/shopping/receipt');
+  await page.locator('.group--add summary').click();
+  await page.locator('#receipt-text').fill(`${now.getDate()}.${now.getMonth() + 1}.${now.getFullYear()} 10:15\nTestbrot 20,00 A\nSUMME 20,00 €`);
+  await afterPost(page, () => page.getByRole('button', { name: 'Kassenzettel lesen' }).click());
+  await page.getByLabel('Markt').selectOption({ label: first });
+  await afterPost(page, () => page.getByRole('button', { name: 'Preise speichern' }).click());
+  await page.goto('/shopping');
+  await expect(rings).toHaveCount(1);
+  await expect(rings).toHaveAttribute('data-reached', '');
+  await expectNoHorizontalScroll(page);
+  await page.locator('button.abroad').click();
+  const shops = page.getByTestId('abroad-shops');
+  await expect(shops.locator('.share-row', { hasText: first }).filter({ hasText: /20\.00\s€/ }).first()).toBeVisible();
+  await expect(shops.locator('[data-reached]')).toContainText(/54\.00\s€/);
+  await page.keyboard.press('Escape');
+
+  for (const item of ['Testkaffee', 'Testlinsen', 'Testsalz']) await tickLine(page, item);
+  await unfoldTrip(page);
+  for (const name of [second, first]) await removeShop(page, name);
+});
+
+test('Shopping abroad: what is bought every week and keeps long is suggested in a larger amount', async ({ page }) => {
+  test.slow();
+  const [there, home] = ['Testladen Konstanz', 'Testladen Kreuzlingen'];
+  const [item, meat] = ['Basmatireis', 'Hackfleisch'];
+  await addShop(page, there, 'Beispielplatz 1, 78462 Konstanz', 47.66, 9.17);
+  await addShop(page, home, 'Beispielplatz 3, 8280 Kreuzlingen', 47.65, 9.17);
+  await page.goto('/shopping');
+  for (const name of [item, meat]) await addOwnLine(page, name);
+
+  // Four weekly receipts make a habit, the first of them from home with the higher price.
+  for (const [weeks, market, rice, mince] of [[4, home, '4.50', '11.00'], [3, there, '2.00', '5.00'], [2, there, '2.00', '5.00'], [1, there, '2.00', '5.00']] as const) {
+    const day = new Date();
+    day.setDate(day.getDate() - weeks * 7);
+    await page.goto('/shopping/receipt');
+    await page.locator('.group--add summary').click();
+    await page.locator('#receipt-text').fill(`${day.getDate()}.${day.getMonth() + 1}.${day.getFullYear()} 10:15\n${item} 1kg ${rice} A\n${meat} 500g ${mince} A\nSUMME ${(Number(rice) + Number(mince)).toFixed(2)}`);
+    await afterPost(page, () => page.getByRole('button', { name: 'Kassenzettel lesen' }).click());
+    await page.getByLabel('Markt').selectOption({ label: market });
+    await afterPost(page, () => page.getByRole('button', { name: 'Preise speichern' }).click());
+  }
+
+  await page.goto('/shopping');
+  await pickMarket(page, new RegExp(`einkaufen \\(${there}\\)`));
+  const stock = page.locator('#shop-stock');
+  await stock.locator('summary').click();
+  await expect(stock.locator('.shop-suggest__item')).toHaveCount(2);
+  const rice = stock.locator('.shop-suggest__item', { hasText: item });
+  await expect(rice).toContainText(/6\skg/);
+  await expect(rice).toContainText('6 Wochen');
+  // One person comes along: a kilo of meat is free, and it has to go into the freezer.
+  const mince = stock.locator('.shop-suggest__item', { hasText: meat });
+  await expect(mince).toContainText(/1\skg/);
+  await expect(mince).toContainText('einfrieren');
+  await expectNoHorizontalScroll(page);
+  await afterPost(page, () => rice.getByRole('button', { name: /Übernehmen/ }).click());
+  // The block stays open for the other one.
+  await expect(stock.locator('.shop-suggest__item')).toHaveCount(1);
+  await afterPost(page, () => mince.getByRole('button', { name: /Übernehmen/ }).click());
+  await expect(stock).toHaveCount(0);
+  await expect(page.locator('.shop-item', { hasText: item })).toHaveCount(1);
+  await expect(page.locator('.shop-item', { hasText: item })).toContainText(/6\skg/);
+  // All packs count: six kilos of rice at 2 and two packs of meat at 5 euros.
+  // Read from the way to the slip, because receipts the tests before saved today are in the sum.
+  await expect(page.locator('button.abroad')).toContainText(/29\s€ bis zum Ausfuhrschein/);
+  await page.locator('button.abroad').click();
+  await expect(page.locator('#shop-abroad .share-row', { hasText: 'Fleisch' }).first()).not.toContainText('ohne Gewicht');
+  await page.keyboard.press('Escape');
+
+  for (const name of [item, meat]) await tickLine(page, name);
+  // Both are in the trolley: nothing more to stock up on, also after a fresh load.
+  await expect(stock).toHaveCount(0);
+  await page.goto('/shopping');
+  await expect(stock).toHaveCount(0);
+  await unfoldTrip(page);
+  for (const name of [home, there]) await removeShop(page, name);
+});

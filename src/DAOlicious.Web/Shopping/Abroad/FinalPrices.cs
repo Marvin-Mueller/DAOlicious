@@ -76,6 +76,18 @@ public sealed class FinalPrices(
         return hasRoom && (!IsAbroad(there) || StaysFree(MarketOf(there), CostOf(line, there) - PartOf(line))) ? Compare(there, here) : null;
     }
 
+    /// <summary>
+    /// How far a price abroad undercuts every price the household still knows from home: one shop there that is
+    /// as cheap makes carrying it over the border pointless. Null as well when nothing is known from home, or a pack
+    /// there has no size to compare.
+    /// </summary>
+    internal PriceGap? AgainstHome(PaidPrice there, IEnumerable<PaidPrice> paid)
+    {
+        var gaps = paid.Where(p => !IsAbroad(p) && !IsOld(p))
+            .Select(p => p.Pack is { } pack && pack.Unit == there.Pack?.Unit ? Compare(there, p) : null).ToList();
+        return gaps.Contains(null) ? null : gaps.MinBy(g => g!.Percent);
+    }
+
     /// <summary>Starts a round of suggestions, which together must respect the limits.</summary>
     public BorderRoom Room() => new(this);
 
@@ -119,6 +131,9 @@ public sealed class FinalPrices(
         _rules is not null && MarketCountry.Of(market) is { } country && _rules.Slips.TryGetValue(country, out var slip) && slip.Holds(today) ? slip : null;
 
     internal decimal SumAt(Market market) => count?.Sums.GetValueOrDefault(market.Id) ?? 0;
+
+    /// <summary>What is still to be bought there comes to.</summary>
+    internal decimal OpenAt(Market market) => count?.Parts.Where(p => p.Key.Market == market.Id).Sum(p => p.Value) ?? 0;
 
     /// <summary>What the line adds to that market's sum now, all its packs together.</summary>
     internal decimal PartOf(Market market, ShoppingLine line) => count?.Parts.GetValueOrDefault((market.Id, line.Key)) ?? 0;
@@ -183,6 +198,23 @@ public sealed class BorderRoom(FinalPrices prices)
     private readonly Dictionary<string, decimal> _used = [with(StringComparer.Ordinal)];
     private readonly Dictionary<string, decimal> _left = [with(StringComparer.Ordinal)];
     private decimal _spent;
+
+    /// <summary>The same room to try something in; the original stays as it is.</summary>
+    public BorderRoom Copy()
+    {
+        var copy = new BorderRoom(prices) { _spent = _spent };
+        foreach (var (key, kilos) in _used)
+        {
+            copy._used[key] = kilos;
+        }
+
+        foreach (var (id, sum) in _left)
+        {
+            copy._left[id] = sum;
+        }
+
+        return copy;
+    }
 
     /// <summary>Notes that a line is bought at <paramref name="to"/>; false (and nothing noted) when a limit speaks against it.</summary>
     /// <param name="line">The line.</param>

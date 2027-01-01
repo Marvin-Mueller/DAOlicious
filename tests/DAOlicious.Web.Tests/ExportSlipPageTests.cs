@@ -52,7 +52,7 @@ public sealed class ExportSlipPageTests : IDisposable
         var client = _factory.CreateClient();
         using var saved = await SaveReceipt(client, market, total);
 
-        Assert.Equal(slips, Home.ExportSlips.All().Count);
+        Assert.Equal(slips, Home.ExportSlips.All().Count(s => s.Earns));
         var page = WebUtility.HtmlDecode(await saved.Content.ReadAsStringAsync());
         Assert.Equal(slips, page.Split("data-testid=\"export-slip\"").Length - 1);
         if (slips == 0)
@@ -138,6 +138,20 @@ public sealed class ExportSlipPageTests : IDisposable
     }
 
     [Fact]
+    public async Task CashIsBetter_AlsoBesideAReceiptOfToday()
+    {
+        var client = _factory.CreateClient();
+        _ = AddSlip(German, 80m, stamped: true);
+        _ = Home.ExportSlips.Add(ExportSlip.Of(German, Today, 20m, "CH")!);
+        _ = _factory.Services.GetRequiredService<ShoppingPriceStore>().Note([("Milch", "52")], German.Name, DateTimeOffset.UtcNow);
+        _list.ChooseTrip(German.Id);
+
+        var sheet = await Text(client);
+        Assert.Contains("72,00", sheet, StringComparison.Ordinal);
+        Assert.Contains("Wird das Geld vom Einkauf abgezogen, liegt er vielleicht nicht mehr über 50 €.", sheet, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task AnUnstampedSlip_IsGoneAfterItsDeadline_AStampedOneStays()
     {
         var client = _factory.CreateClient();
@@ -158,6 +172,20 @@ public sealed class ExportSlipPageTests : IDisposable
         var page = await Text(client);
         Assert.DoesNotContain("an der Kasse einlösen", page, StringComparison.Ordinal);
         Assert.DoesNotContain("Mitnehmen", page, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task TodaysReceipts_CountWithWhatTheyCameTo_EachShopForItself()
+    {
+        var client = _factory.CreateClient();
+        _ = Home.ExportSlips.Add(ExportSlip.Of(German, Today, 62.35m, "CH")!);
+        _ = Home.ExportSlips.Add(ExportSlip.Of(German, Today.AddDays(-1), 80m, "CH")!);
+        _list.ChooseTrip(German.Id);
+        Assert.Contains("≥ 62,35 €", await Text(client), StringComparison.Ordinal);
+
+        _ = Home.ExportSlips.Add(ExportSlip.Of(German, Today, 20m, "CH")!);
+        var page = await Text(client);
+        Assert.Contains("≥ 82,35 €", page, StringComparison.Ordinal);
     }
 
     private ExportSlip AddSlip(Market shop, decimal total, bool stamped)

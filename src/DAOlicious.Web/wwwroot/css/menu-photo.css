@@ -1,14 +1,8 @@
-/* Menu photo: the "Speisekarte" half of /eating-out and its draft review.
+/* A photographed menu: its page, its draft review and the saved menus under the restaurants.
    Dish rows are list rows; the "why" opens in place (details), no extra surface. Tokens only. */
 
 .eat__tabs {
     margin-block: var(--space-4);
-}
-
-.menu-upload {
-    display: grid;
-    gap: var(--space-2);
-    margin-block: var(--space-6);
 }
 
 .menu-dish {
@@ -72,8 +66,8 @@
     overflow-wrap: anywhere;
 }
 
-.menu-new {
-    margin-block-start: var(--space-4);
+.menu-card {
+    margin-block: var(--space-3);
 }
 
 .menu-review__dish {

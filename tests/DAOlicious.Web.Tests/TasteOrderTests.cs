@@ -1,5 +1,6 @@
 using DAOlicious.Data;
 using DAOlicious.Domain;
+using DAOlicious.Web.Household;
 using DAOlicious.Web.Planning;
 using DAOlicious.Web.Recipes;
 
@@ -7,10 +8,11 @@ namespace DAOlicious.Web.Tests;
 
 /// <summary>
 /// Where the learned taste orders dishes that suit equally well: "Fill the week" and the recipe list
-/// (docs/plans/learned-taste.md, stage 2).
+/// (docs/features/learned-taste.md).
 /// </summary>
-public sealed class TasteOrderTests
+public sealed class TasteOrderTests : IDisposable
 {
+    private readonly TestDataDir _dir = new("dao-taste-order-");
     private const string Kim = "kim";
     private const string Luca = "luca";
 
@@ -53,6 +55,108 @@ public sealed class TasteOrderTests
 
         Assert.Equal(plain, Fill(Learn([Person(Kim)], NoExtras), NoExtras));
         Assert.Equal(plain, Fill(LearnedTaste.Nothing, NoExtras));
+    }
+
+    [Fact]
+    public void ADaysDishes_HaveOneForEachPerson_AndSomethingNew()
+    {
+        var extras = Praise(Kim, "pilz").Concat(Praise(Luca, "lachs")).ToDictionary();
+        var taste = Learn([Person(Kim), Person(Luca)], extras);
+        DateOnly[] days = [Monday, Monday.AddDays(1)];
+
+        var picks = DayPicks.For(Recipes, [], extras, [], days, WeekFillMode.Plain, taste);
+
+        Assert.All(picks.Values, dishes =>
+        {
+            Assert.Equal(["lachs", "pilz"], dishes.Take(2).Select(MainOf).Order());
+            Assert.False(extras.ContainsKey(dishes[2].Id));
+        });
+        Assert.Empty(picks[days[0]].Select(d => d.Id).Intersect(picks[days[1]].Select(d => d.Id)));
+    }
+
+    [Fact]
+    public void ADaysDishes_PutLastWhatSomebodyDislikes_ButNeverBelowAnotherVerdict()
+    {
+        RecipeListItem[] recipes = [Recipe("lachs-1", "lachs"), Recipe("pilz-1", "pilz"), Recipe("huhn-1", "huhn"), Recipe("linse-1", "linse", Verdict.Yellow)];
+        var taste = Learn([Person(Kim, "lachs")], NoExtras, recipes);
+
+        var dishes = DayPicks.For(recipes, [], NoExtras, [], [Monday], WeekFillMode.For(NoExtras, [Person(Kim)], toChoose: true), taste)[Monday];
+
+        Assert.Equal("lachs-1", dishes[2].Id);
+    }
+
+    public void Dispose() => _dir.Dispose();
+
+    /// <summary>Swaps on with the real store, which remembers on the meal what was shown.</summary>
+    private List<RecipeListItem> SwapOn(string from, WeekFillTaste wishes, Dictionary<string, RecipeExtras> extras, RecipeListItem[] recipes, int times, WeekFillMode? mode = null)
+    {
+        var plan = new MealPlanStore(new HouseholdFolder(_dir));
+        Assert.True(plan.Add(Monday, MealSlot.Dinner, from, from, Kim, Monday));
+        List<RecipeListItem> seen = [];
+        for (var i = 0; i < times; i++)
+        {
+            var meal = plan.GetAll()[0];
+            seen.Add(WeekSwap.Next(recipes, [], extras, [meal], meal, mode ?? WeekFillMode.Plain, wishes)!);
+            Assert.True(plan.Replace(meal.Id, seen[^1].Id, seen[^1].Title, Monday, swappedAway: true));
+        }
+
+        return seen;
+    }
+
+    [Theory]
+    [InlineData("pilz-1")]
+    [InlineData("pilz-4")]
+    [InlineData("linse-1")]
+    [InlineData("lachs-2")]
+    public void AnotherDish_BringsLikedThenOpenThenDisliked_WhateverDishTheMealHolds(string from)
+    {
+        var extras = Praise(Kim, "pilz");
+        var wishes = new WeekFillTaste(Learn([Person(Kim, "lachs")], extras), extras, Monday);
+
+        var seen = SwapOn(from, wishes, extras, Recipes, Recipes.Length - 1);
+
+        Assert.Equal(Recipes.Length - 1, seen.Distinct().Count());
+        Assert.NotEqual(from, seen[0].Id);
+        int[] steps = [.. seen.Select(r => MainOf(r) switch { "pilz" => 0, "lachs" => 2, _ => 1 })];
+        Assert.Equal(steps.Order(), steps);
+    }
+
+    /// <summary>With nothing learned the walk starts behind the dish, with something learned in front of it.</summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void AnotherDish_ShowsEveryDishOncePerRound_AlsoTheOneItBeganWith(bool learned)
+    {
+        var extras = learned ? Praise(Kim, "pilz") : NoExtras;
+        var wishes = new WeekFillTaste(Learn([Person(Kim)], extras), extras, Monday);
+
+        string[] walk = ["linse-4", .. SwapOn("linse-4", wishes, extras, Recipes, (Recipes.Length * 3) - 1).Select(r => r.Id)];
+
+        Assert.All(walk.Chunk(Recipes.Length), round => Assert.Equal(Recipes.Length, round.Distinct().Count()));
+    }
+
+    [Fact]
+    public void AnotherDish_ComesRound_AndKeepsVerdictAboveTaste()
+    {
+        RecipeListItem[] recipes = [.. Recipes, Recipe("pilz-gelb", "pilz", Verdict.Yellow)];
+        var extras = Praise(Kim, "pilz");
+        var wishes = new WeekFillTaste(Learn([Person(Kim, "lachs")], extras, recipes), extras, Monday);
+
+        var seen = SwapOn("linse-1", wishes, extras, recipes, recipes.Length * 2, WeekFillMode.For(extras, [Person(Kim, "lachs")], toChoose: true)).ConvertAll(r => r.Id);
+
+        // The liked yellow dish stays behind every green one, the disliked ones included.
+        Assert.All(Recipes, green => Assert.True(green.Id == "linse-1" || seen.IndexOf(green.Id) < seen.IndexOf("pilz-gelb")));
+        Assert.Equal(recipes.Length, seen.Distinct().Count());
+        Assert.StartsWith("pilz-", seen[seen.IndexOf("pilz-gelb") + 1], StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void AnotherDish_WithNothingLearned_StartsBehindTheDish()
+    {
+        var plain = SwapOn("linse-1", new WeekFillTaste(LearnedTaste.Nothing, NoExtras, Monday), NoExtras, Recipes, Recipes.Length);
+
+        Assert.Equal(Recipes.Length, plain.Distinct().Count());
+        Assert.Equal("linse-1", plain[^1].Id);
     }
 
     [Fact]

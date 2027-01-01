@@ -206,7 +206,15 @@ public sealed class MealPlanStore(HouseholdFolder household)
     /// Puts another dish in the place of a planned one: same day, meal and party, cooked fresh.
     /// False when the entry is gone or the meal has that dish already.
     /// </summary>
-    public bool Replace(string? id, string recipeId, string recipeTitle, DateOnly today)
+    /// <param name="id">The planned meal.</param>
+    /// <param name="recipeId">The dish it gets.</param>
+    /// <param name="recipeTitle">Its title.</param>
+    /// <param name="today">Household's today.</param>
+    /// <param name="swappedAway">
+    /// The dish that goes was not wanted (<see cref="PlannedMeal.SwappedAway"/>); false when an exchange is
+    /// taken back. The dish that comes is wanted again either way.
+    /// </param>
+    public bool Replace(string? id, string recipeId, string recipeTitle, DateOnly today, bool swappedAway = false)
     {
         ArgumentNullException.ThrowIfNull(recipeTitle);
         var replaced = false;
@@ -218,7 +226,19 @@ public sealed class MealPlanStore(HouseholdFolder household)
                 return;
             }
 
-            all[index] = MealPrep.CookFresh(all[index]) with { RecipeId = recipeId, RecipeTitle = recipeTitle.Trim() };
+            var before = all[index];
+            var shown = before.SwappedAway ?? [];
+
+            // A dish that comes although it was exchanged before means that every dish had its turn: a new round begins.
+            List<string> away = swappedAway
+                ? [.. shown.Contains(recipeId) ? [] : shown.Where(r => r != before.RecipeId), before.RecipeId]
+                : [.. shown.Where(r => r != recipeId)];
+            all[index] = MealPrep.CookFresh(before) with
+            {
+                RecipeId = recipeId,
+                RecipeTitle = recipeTitle.Trim(),
+                SwappedAway = away.Count > 0 ? away : null,
+            };
             replaced = true;
         });
         return replaced;

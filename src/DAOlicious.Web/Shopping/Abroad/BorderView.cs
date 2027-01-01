@@ -24,7 +24,7 @@ public sealed class BorderView(
             ? BorderCount.Of(
                 [.. list.GetAll(), .. TripPutAway.OfRunningTrip(list, history, time.GetUtcNow())], ShoppingMarketEndpoints.TripMarkets(list, favourites), favourites, home, PartyOf(trips, list, profiles, groups, time),
                 areas.Shows(FeatureArea.Budget) ? prices.ByItem() : new Dictionary<string, IReadOnlyList<PaidPrice>>(), audiences.Today(), rates.Franc,
-                list.TripStartedAt(), audiences.LocalDate)
+                list.TripStartedAt(), audiences.LocalDate, [.. slips.All().Where(s => s.Day == audiences.Today())])
             : null;
     });
 
@@ -39,7 +39,7 @@ public sealed class BorderView(
     /// The slips that still matter: not redeemed yet, or only today (so a wrong tap can be taken back),
     /// and an unstamped one only while the goods may still leave.
     /// </summary>
-    public IReadOnlyList<ExportSlip> Slips => field ??= [.. slips.All().Where(s => RuleOf(s) is { } rule
+    public IReadOnlyList<ExportSlip> Slips => field ??= [.. slips.All().Where(s => s.Earns && RuleOf(s) is { } rule
         && (s.RedeemedAt is { } done ? audiences.LocalDate(done) == audiences.Today() : s.StampedAt is not null || audiences.Today() <= rule.LastDay(s.Day)))];
 
     /// <summary>Stamped slips of the shops of this trip; one from today belongs to the purchase just made and waits for the next trip.</summary>
@@ -66,7 +66,9 @@ public sealed class BorderView(
     /// Taking the refund off the purchase could pull it under the limit, and the new receipt may earn
     /// no slip: then the money is better paid out in cash.
     /// </summary>
-    public bool BetterInCash => Count?.Value is { SlipOver: { } over } value && value.Sum > over && value.Sum - Refund(SlipsOfTrip) <= over;
+    /// <returns>The shop it is about, or null.</returns>
+    public BorderShop? BetterInCash => Count?.Shops.FirstOrDefault(shop => shop is { Paid: false, Reached: true }
+        && shop.Sum - Refund(SlipsOfTrip.Where(s => s.MarketId == shop.Id)) <= shop.Over);
 
     /// <summary>What to take along on this trip; empty once shopping has begun, then it is too late.</summary>
     public IReadOnlyList<string> ToTake => SlipsOfTrip.Count > 0 && !Shopping ? TakeAlong.For(list.GetAll()) : [];

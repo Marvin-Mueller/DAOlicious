@@ -49,7 +49,7 @@ const paths = [
   ['Dislike chip', '/profile/person/new', p => p.locator('.chip-input__chip').first(), async p => { await openSheet(p, 'person-taste'); await p.fill('#dislikes-input', 'Oliven'); await p.press('#dislikes-input', 'Enter'); }],
   ['Taste taken back', '/design', p => p.locator('.taste-food').first()],
   ['Save person', '/profile', p => p.locator('form[action="/profile/save"] .person-form__footer button'), async p => { await p.locator('a.row[href^="/profile/person/"]').first().click(); await p.waitForURL(/person/); await p.locator('.person-form__footer button').waitFor(); }],
-  ['Help button', '/', p => p.locator('a.topbar__help')],
+  ['Help row', '/profile', p => p.locator('.settings a[href^="/help"]')],
   ['Accent plum', '/profile', p => p.locator('#darstellung a[href*="accent=pflaume"]'), p => openSheet(p, 'darstellung')],
   ['Today for', '/', p => p.locator('.audience button.chip').last(), async p => { await p.locator('.audience__pill').click(); }],
   ['Add or scan', '/', p => p.locator('.scan-btn')],

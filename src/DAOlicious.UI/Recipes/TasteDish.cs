@@ -3,7 +3,7 @@ using DAOlicious.Domain;
 
 namespace DAOlicious.Web.Recipes;
 
-/// <summary>What the learned taste knows about a dish: stored names only (docs/plans/learned-taste.md).</summary>
+/// <summary>What the learned taste knows about a dish: stored names only (docs/features/learned-taste.md).</summary>
 /// <param name="Id">Recipe id.</param>
 /// <param name="Names">Canonical ingredient names.</param>
 /// <param name="Mains">The names among them that define the dish.</param>
@@ -50,6 +50,11 @@ public sealed record TasteDish(
 /// <param name="Day">The day it was planned for.</param>
 /// <param name="People">Ids of the people it was planned for.</param>
 public sealed record EatenDish(string RecipeId, DateOnly Day, IReadOnlyCollection<string> People);
+
+/// <summary>A dish that was exchanged for another one before it came to the table.</summary>
+/// <param name="RecipeId">The recipe.</param>
+/// <param name="People">Ids of the people it was planned for.</param>
+public sealed record SwappedDish(string RecipeId, IReadOnlyCollection<string> People);
 
 /// <summary>What one person picked in a vote that is over, out of which dishes.</summary>
 /// <param name="PersonId">The person.</param>

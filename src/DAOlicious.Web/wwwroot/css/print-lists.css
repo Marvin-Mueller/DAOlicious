@@ -17,6 +17,7 @@
     .shop-list > li + li { border-top: 0; }
     .shop-item { min-height: 0; padding: var(--space-1) 0; break-inside: avoid; }
     .shop-item__check { background: none; }
+    .shop-item__icon { display: none; }
     .shop-groups, .shop-list { columns: 2; column-gap: var(--space-8); }
     .shop-groups .shop-list { columns: auto; }
     .shop-group { break-inside: avoid; }

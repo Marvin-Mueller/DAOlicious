@@ -46,6 +46,14 @@
    refused or not possible, when there is no camera and after a wrong number. When the camera finds
    nothing, a button to it comes with the hint; its place is kept from the start. When the reader of codes
    cannot load, picture and shutter stay. For the keyboard and screen readers that button is always there.
+10. **Several things at once get a row each.** A recipe, a shopping list and an apple can come in one
+   upload or lie in one picture. Each becomes a scan of its own with its photos, its reader and its way to be
+   sorted again. They stand in a list (`ScanThings.razor`), with an open camera among its rows: photo, sign, name
+   and how far it is. None opens by itself. What is added at once (item 2) has its tick and undo there. A list
+   with something else in its picture goes to its check page first: a line may belong to the other thing. Every
+   check page leads back to the list, and a recipe or menu also to the camera for its next page. What a next
+   page shows besides joins the list of the first page. A single thing opens by itself as before, however many photos it has. A
+   photo nobody could place is asked about, never dropped. Two things of the same kind in one picture stay one.
 
 ## The camera stays open
 
@@ -70,12 +78,19 @@ Why there is no mode to choose: [ADR 0098](../adr/0098-the-camera-stays-open.md)
 5. **Limits.** At most 30 stills per walk, each counting towards the 60 photos per household and day. Once
    one of the two is reached, no still is taken any more, and the shutter becomes a tick that leads to
    the check.
-6. **One check at the end.** It waits until all photos are read and all barcodes are looked up. Clear
-   foods are ticked, guesses are not, what is at home already is only counted. A barcode nobody knows is
-   listed on its own and leads to the product check, where its label can be photographed. An entry
-   already at home stays as it is, because the size on a package says nothing about what is left in it.
-   When there is nothing new, "Done" ends the walk.
-7. **The walk was none.** Sorted as something else, only the photo that began it is read as that. Stills,
+6. **What is certain goes home at once** (`StockPutAway`), after every photo read and every barcode looked
+   up. The message of item 8 above counts along, and the whole walk is one entry of the history. Each food
+   goes in once: taken back or used up meanwhile, it stays out however often the walk is read again. Opened
+   with nothing to ask, the walk leads to "At home" with that message; its undo then asks what the photo
+   shows. An entry already at home
+   stays as it is, because the size on a package says nothing about what is left in it.
+7. **Only what is unsure is asked**, once, at the end. The button to it shows a tick, or a question mark
+   when there is something to answer. The check waits until everything is read; guesses start unticked,
+   what is at home is only counted. A barcode nobody knows leads to the product check, where its label can
+   be photographed. With nothing to ask, the way leads straight to "At home". When nothing was put away
+   at all, the check says why and "Done" ends the walk.
+8. **The walk was none.** Sorted as something else, only the photo that began it is read as that, and what
+   went home from it is taken back. Stills,
    foods and barcodes wait in the scan for its day: sorted as food stores again, the walk goes on.
-8. **What stays stored.** Stills are deleted as soon as they are read, except the first, which stays a
-   day so the scan can be sorted again. Everything goes when the list is taken over.
+9. **What stays stored.** Stills are deleted as soon as they are read, except the first, which stays a
+   day so the scan can be sorted again. Everything goes with the answer at the end, or after a day.

@@ -368,6 +368,7 @@ PlannedMeal
   meal: MealSlot
   recipeId: string
   recipeTitle: string
+  swappedAway: string[]?
 
 PriorWord
   grams: int?
@@ -458,6 +459,7 @@ ShoppingLine
   forPeople: string[]
   freshOn: date[]?
   hints: string[]?
+  icon: string?
   key: string
   marketId: string?
   name: string

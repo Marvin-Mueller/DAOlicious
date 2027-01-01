@@ -45,7 +45,7 @@ uses (German "Bewertung" already means the traffic light: "So bewerten wir").
 4. **Never part of the traffic light, never a filter by default.** Stars do not change the
    verdict, the "why" or any suggestion that is about tolerance, and never move a recipe across
    verdicts. They are read by:
-   - **Learned taste** ([plan](../plans/learned-taste.md)): among recipes that suit equally well, the
+   - **Learned taste** ([learned-taste.md](learned-taste.md)): among recipes that suit equally well, the
      default order "Passt am besten", the search, "Woche füllen", the vote and the new finds put
      what the party likes first and what somebody dislikes last. The person page shows it under
      "Taste" (`LearnedTasteField`): up to eight ingredients the person probably likes and four they rather do
@@ -93,7 +93,7 @@ uses (German "Bewertung" already means the traffic light: "So bewerten wir").
   the sort brings the liked ones up without decorating every row.
 - **Stars that outrank the fit:** the default order is about fit for the party (ADR 0006), so
   stars never move a recipe across verdicts or above a better search hit. Among recipes that suit
-  equally well, the [learned taste](../plans/learned-taste.md) orders them since its stage 2 (it
+  equally well, the [learned taste](learned-taste.md) orders them (it
   replaced "taste never touches the default order").
 - **A rating prompt after cooking** (pop-up, notification): the existing row on the last
   cooking screen is enough; reminders are wish 30 and opt-in.

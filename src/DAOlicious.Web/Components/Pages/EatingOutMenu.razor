@@ -10,34 +10,24 @@
 @inject DraftReading Reading
 @inject TimeProvider Time
 
-@* Menu photo (ADR 0033): a photographed menu, read and checked once, each dish
+@* One menu (ADR 0033): photographed with the round button, read and checked once, each dish
    estimated for "Today for" from its stored flags. Never "fine": only "probably not" or
    "ask about X" (DishEstimate). *@
 <PageTitle>@T["Page.Title", T["EatingOut.Tab.Menu"]]</PageTitle>
 
 <div class="narrow">
-<EatingOutTabs Menu="true" />
+<a href="@RestaurantEndpoints.PagePath" class="back-link"><Icon Name="chevron-left" />@T["EatingOut.Tab.Restaurants"]</a>
+<header class="page-header">
+    <h1 class="page-title">@T["EatingOut.Tab.Menu"]</h1>
+</header>
 <AudiencePicker LabelId="menu-audience" />
-
-@if (Deleted is not null)
-{
-    <UndoNotice Text="@T["Menu.Deleted"]" Action="/eating-out/menu/restore" Id="@Deleted" />
-}
-
-@if (ProblemText is { } problem)
-{
-    <Notice Kind="error">@problem</Notice>
-}
 
 @if (_menu is { } menu)
 {
-    @if (Reading.Enabled)
-    {
-        <PlatePhotoOut Problem="@PlateProblem" />
-    }
     <section class="section" aria-labelledby="menu-dishes">
         <h2 id="menu-dishes" class="section__title">@T["Menu.Dishes", LocalDate(menu.At)]</h2>
         <MenuRestaurantPick Menu="menu" Restaurants="_restaurants" />
+        <a href="/eating-out?language=@menu.Language" class="btn btn--secondary btn--block menu-card" data-testid="menu-card"><Icon Name="shield" />@T["EatingOut.Tab.Card"]</a>
         <ul class="list menu-dishes" data-tour="menu-dishes">
             @foreach (var (dish, estimate, shown) in _estimates)
             {
@@ -74,59 +64,13 @@
 }
 else
 {
-    @if (Reading.Enabled)
-    {
-        <form method="post" action="/eating-out/menu/read" enctype="multipart/form-data" data-enhance data-upload data-busy-timeout="90000" class="menu-upload" data-tour="menu-photo">
-            <AntiforgeryToken />
-            <label class="btn btn--primary btn--block upload">
-                <Icon Name="camera" />@T["Menu.Photo"]
-                <input type="file" name="files" accept="image/*,application/pdf" multiple class="upload__input" />
-            </label>
-            <p class="hint">@T["Menu.Photo.Hint"]</p>
-            <noscript><button type="submit" class="btn btn--quiet">@T["Draft.Read"]</button></noscript>
-        </form>
-        <PlatePhotoOut Problem="@PlateProblem" />
-    }
-    else
-    {
-        <Notice Kind="info">@T["Menu.Off"]</Notice>
-    }
-}
-
-<MenuPending />
-
-<section class="section" aria-labelledby="menu-recent">
-    <h2 id="menu-recent" class="section__title">@T["Menu.Recent"]</h2>
-    @if (_recent.Count == 0)
-    {
-        <EmptyState Title="@T["Menu.Empty"]" IconName="camera">
-            <p>@T["Menu.Empty.Text"]</p>
-        </EmptyState>
-    }
-    else
-    {
-        <ul class="list">
-            @foreach (var saved in _recent)
-            {
-                <li class="row menu-saved">
-                    <a href="/eating-out/menu?menu=@saved.Id" class="menu-saved__link" aria-current="@(saved.Id == _menu?.Id ? "page" : null)">
-                        <span class="menu-saved__title" lang="@saved.Language">@T.Text(TextRef.List([.. saved.Dishes.Take(2).Select(d => d.Name)]))</span>
-                        <span class="hint">@T.Plural("Menu.Count", saved.Dishes.Count) · @LocalDate(saved.At)</span>
-                    </a>
-                    <form method="post" action="/eating-out/menu/delete" data-enhance>
-                        <AntiforgeryToken />
-                        <input type="hidden" name="id" value="@saved.Id" />
-                        <button type="submit" class="icon-btn" aria-label="@T["Menu.Delete"]" title="@T["Menu.Delete"]"><Icon Name="trash" /></button>
-                    </form>
-                </li>
-            }
-        </ul>
-        @if (_menu is not null && Reading.Enabled)
+    <EmptyPicture Label="@T["Menu.Empty"]" IconName="camera">
+        @if (Reading.Enabled)
         {
-            <a href="/eating-out/menu?new=1" class="btn btn--secondary btn--block menu-new"><Icon Name="camera" />@T["Menu.Another"]</a>
+            <a href="@ScanEndpoints.Path" class="btn btn--primary"><Icon Name="scan" />@T["Menu.Photo"]</a>
         }
-    }
-</section>
+    </EmptyPicture>
+}
 </div>
 
 @code {
@@ -138,21 +82,10 @@ else
     /// <summary>A menu draft whose dishes were just rated: kept, then shown.</summary>
     [SupplyParameterFromQuery(Name = "draft")] private string? DraftParam { get; set; }
 
-    /// <summary>Show the photo button instead of the latest menu.</summary>
-    [SupplyParameterFromQuery(Name = "new")] private string? NewParam { get; set; }
-
-    /// <summary>A menu that was just removed (undo).</summary>
-    [SupplyParameterFromQuery(Name = "deleted")] private string? Deleted { get; set; }
-
-    [SupplyParameterFromQuery(Name = "problem")] private string? Problem { get; set; }
-
-    [SupplyParameterFromQuery(Name = DAOlicious.Web.Diary.PlateEndpoints.ProblemParam)] private string? PlateProblem { get; set; }
-
     private SavedMenu? _menu;
     private IReadOnlyList<Restaurant> _restaurants = [];
     private Restaurant? _restaurant;
     private IReadOnlyList<DAOlicious.Domain.PersonProfile> _party = [];
-    private IReadOnlyList<SavedMenu> _recent = [];
     private List<(SavedDish Dish, DishEstimateResult Estimate, IReadOnlyDictionary<string, string> Shown)> _estimates = [];
 
     protected override void OnParametersSet()
@@ -171,8 +104,7 @@ else
             id = draftId;
         }
 
-        _recent = Menus.Recent();
-        _menu = Menus.Find(id) ?? (id is null && NewParam is null && Deleted is null ? _recent.FirstOrDefault() : null);
+        _menu = Menus.Find(id) ?? (id is null ? Menus.Recent().FirstOrDefault() : null);
         var audience = Audiences.Resolve(HttpContext);
         var party = audience.Settings;
         _party = audience.People;
@@ -198,13 +130,4 @@ else
 
     // Day the menu was read, in the household time zone, as everywhere else in the app (AudienceResolver holds it).
     private string LocalDate(DateTimeOffset at) => Audiences.ToLocal(at).ToString("d", T.Language.Culture);
-
-    private string? ProblemText => Problem switch
-    {
-        "off" => T["Menu.Off"],
-        "empty" => T["Menu.Error.Empty"],
-        "large" => T["Menu.Error.TooLarge"],
-        "type" => T["Draft.Error.FileType"],
-        _ => null,
-    };
 }

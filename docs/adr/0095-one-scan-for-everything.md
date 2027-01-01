@@ -122,6 +122,13 @@ there. So one tap leads to a page with all three, the camera already running.
    the phone would not have helped with the start, the larger half of the wait that can be avoided.
 18. **On a phone the picture is a fixed layer of the page** (`css/scan-any.css`), not the Fullscreen API,
    so closing is the ordinary way back. It exists only while the picture starts or runs.
+19. **The one question about the photos may name several things**, each with the numbers of its photos
+   (`photos` and `also` in `scan.json`). That is one small call for a whole upload instead of one per
+   photo, and the model sees which pages belong together. The app splits the scan (`DraftStore.SplitScanAsync`),
+   so everything after it stays as it is for one thing. A reader whose photo shows more is told what else is in
+   it (`beside.txt`) and keeps a line when in doubt: a line too many is seen on the check page, a missing one may
+   be an allergen. So a shopping list with such a neighbour is never added without its check page. Beside another thing in the same picture only a certain one counts, so a plate behind a
+   cookbook makes no row.
 
 ## Consequences
 - The photo stays a day in the scan folder, for the correction. `DraftCleanup` then deletes it, at
@@ -130,7 +137,10 @@ there. So one tap leads to a page with all three, the camera already running.
 - Meals from here are estimated like a dish in a restaurant, without searching the household's
   own recipes; the diary's own photo button still does that. Without the diary area there is
   nowhere to put them, so the page says that dishes need it.
-- The older buttons ("Check a product", "Photograph the dish", the menu photo) stay for now. Once
-  the scan has proven itself in daily use, the ones that only duplicate it go.
+- The older buttons that only did the same ("Photograph the dish", the menu photo under "Eating
+  out") are gone.
+- "Check a product" has no button on the shopping list any more: a barcode or number taken here opens
+  the same answer there, with ticking off, "Next product" and the camera staying in that sheet. The
+  products checked last, which only the sheet's first step listed, are folded on `/scan` too.
 - A receipt photo stays the same day in the scan folder as every other scan, longer than one sent from the
   receipt page, which is deleted right after reading.
