@@ -65,6 +65,10 @@ class Page:
     read: Callable[..., dict[str, Any]]
     lines: list[str]
     facts: list[str]
+    #: Our own names in the answer; only a whole value counts ("Sesame" hides in "Sesam enthalten").
+    names: list[str] = field(default_factory=list)
+    #: What else can be wrong with the answer, in words.
+    check: Callable[[dict[str, Any]], list[str]] = lambda _: []
 
 
 _RECEIPT = {
@@ -76,13 +80,18 @@ _RECEIPT = {
     "Sojasauce hell": "5.10",
     "Parmesan gerieben": "4.75",
 }
+_TOTAL = "25.85"
+# Made up; the reader is told to leave these out.
+_PRIVATE = [
+    "Dorfgasse 7, 9999 Musterdorf", "Tel. 099 000 11 22", "Es bediente Sie: Frau Beispiel",
+    "Kundenkarte 2099 1234 5678", "Karte **** **** **** 4821",
+]  # fmt: skip
 _LIST = ["2 l Milch", "Eier", "Mehl 500 g", "Zitronen", "Haferdrink", "Petersilie", "WC-Papier"]
 _LABEL = [
     "Weizenmehl", "Zucker", "Palmfett", "Haselnüsse 13%", "Magermilchpulver", "Kakaopulver",
     "Sojalecithin", "Volleipulver", "Speisesalz", "Backtriebmittel", "Vanillin",
 ]  # fmt: skip
-# As printed, and as the reader names them.
-_TRACES = {"Mandeln": "TreeNuts", "Erdnüssen": "Peanut", "Sesam": "Sesame"}
+_TRACES = ["TreeNuts", "Peanut", "Sesame"]  # almonds, peanuts, sesame, as the reader names them
 _MENU = {
     "Tomatensuppe mit Rahm": "8.50",
     "Nüsslisalat mit Ei und Speck": "13.50",
@@ -97,12 +106,38 @@ _RECIPE = [
     "2 EL Sojasauce", "1.5 dl Rahm", "1 TL Senf", "50 g Walnüsse",
 ]  # fmt: skip
 
+
+def plain(text: str) -> str:
+    """Letters and digits only: spaces, commas and dashes are no reading mistake."""
+    return re.sub(r"[^0-9a-zäöüéèà%.]+", "", text.lower().replace("½", ".5").replace(",", "."))
+
+
+def receipt_mistakes(result: dict[str, Any]) -> list[str]:
+    """Printed lines that did not come back as they are, and lines that should not be there."""
+
+    def same(line: str) -> str:
+        return plain(line).replace("chf", "")  # with or without the currency
+
+    printed = ["DORFLADEN", *(f"{n} {p}" for n, p in _RECEIPT.items()), f"TOTAL {_TOTAL}"]
+    read = [line for line in str(result.get("text", "")).splitlines() if same(line)]
+    wrong = []
+    for line in printed:
+        match = next((x for x in read if same(x) == same(line)), None)
+        if match is None:
+            wrong.append(f"not as printed: {line}")
+        else:
+            read.remove(match)
+    return wrong + [f"extra line: {line.strip()}" for line in read]
+
+
 PAGES = [
     Page(
         "receipt",
         extract_receipt,
-        ["DORFLADEN", *(f"{n:<20}{p:>7}" for n, p in _RECEIPT.items()), "TOTAL CHF   25.85"],
-        [*_RECEIPT, *_RECEIPT.values(), "25.85"],
+        ["DORFLADEN", *_PRIVATE[:3], *(f"{n:<20}{p:>7}" for n, p in _RECEIPT.items()),
+         f"TOTAL CHF   {_TOTAL}", *_PRIVATE[3:]],
+        [],
+        check=receipt_mistakes,
     ),
     Page("list", extract_list, _LIST, _LIST),
     Page(
@@ -113,9 +148,10 @@ PAGES = [
             "Zutaten: " + ", ".join(_LABEL[:4]) + ",",
             ", ".join(_LABEL[4:8]) + ",",
             ", ".join(_LABEL[8:]) + ".",
-            "Kann Spuren von " + " und ".join(_TRACES) + " enthalten.",
+            "Kann Spuren von Mandeln, Erdnüssen und Sesam enthalten.",
         ],
-        [*_LABEL, *_TRACES.values()],
+        _LABEL,
+        names=_TRACES,
     ),
     Page(
         "menu",
@@ -155,15 +191,13 @@ def draw(lines: list[str], *, hard: bool, seed: int) -> Image.Image:
     return photo
 
 
-def plain(text: str) -> str:
-    """Letters and digits only: spaces, commas and dashes are no reading mistake."""
-    return re.sub(r"[^0-9a-zäöüéèà%.]+", "", text.lower().replace("½", ".5").replace(",", "."))
-
-
-def lost(facts: list[str], result: dict[str, Any]) -> list[str]:
-    """The facts that do not appear in *result*."""
-    read = plain(json.dumps(result, ensure_ascii=False))
-    return [fact for fact in facts if plain(fact) not in read]
+def lost(page: Page, result: dict[str, Any]) -> list[str]:
+    """What is on *page* and not in *result*, and what else is wrong with it."""
+    answer = json.dumps(result, ensure_ascii=False)
+    read = plain(answer)
+    gone = [fact for fact in page.facts if plain(fact) not in read]
+    gone += [name for name in page.names if f'"{name}"' not in answer]
+    return gone + page.check(result)
 
 
 @dataclass
@@ -247,14 +281,14 @@ def compare(client: Any, runs: int, limit: float) -> tuple[list[str], float]:  #
                         began = time.monotonic()
                         try:
                             result = page.read(Path(folder), client=meter, model=candidate.model)
-                            gone = lost(page.facts, result)
+                            gone = lost(page, result)
                         except DraftError as error:
                             gone = [f"failed: {error}"]
                     total[key].append(time.monotonic() - began)
                     first[key].append(meter.first_s or 0)
                     missing[key] += [f"{fact} ({'hard' if hard else 'good'})" for fact in gone]
                     spent += meter.cost
-    table = ["| Page | Model | First text | All read | Lost |", "|---|---|---|---|---|"]
+    table = ["| Page | Model | First text | All read | Lost or wrong |", "|---|---|---|---|---|"]
     for key, times in total.items():
         words = ", ".join(dict.fromkeys(missing[key])) or "nothing"
         early = statistics.median(first[key])

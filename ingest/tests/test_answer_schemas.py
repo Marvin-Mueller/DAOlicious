@@ -8,7 +8,7 @@ from collections.abc import Iterator
 from typing import Any
 
 import daolicious_ingest
-from daolicious_ingest import plate_photo
+from daolicious_ingest import dish_draft, extract_draft, person_words, plate_photo, recognise
 
 
 def _schemas() -> Iterator[tuple[str, dict[str, Any]]]:
@@ -20,6 +20,9 @@ def _schemas() -> Iterator[tuple[str, dict[str, Any]]]:
             if name.endswith("SCHEMA") and isinstance(value, dict):
                 yield f"{found.name}.{name}", value
     yield "plate_photo._schema", plate_photo._schema(["a"])
+    yield "person_words._schema", person_words._schema(["a"])
+    yield "dish_draft.with_changes", dish_draft.with_changes(extract_draft._OUTPUT_SCHEMA)
+    yield "recognise._with_continues", recognise._with_continues(recognise._SCHEMA)
 
 
 def _parts(node: Any) -> Iterator[dict[str, Any]]:
