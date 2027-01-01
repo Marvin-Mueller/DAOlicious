@@ -56,6 +56,7 @@ public static class HouseholdSetup
         PerRequest(services, h => h.BorderTrip);
         PerRequest(services, h => h.ExportSlips);
         PerRequest(services, h => h.Areas);
+        _ = services.AddTransient<UnusedAreas>();
         PerRequest(services, h => h.Occasions);
         PerRequest(services, h => h.SavedMenus);
         PerRequest(services, h => h.MenuDesigns);

@@ -1,5 +1,5 @@
 import { test, expect, expectNoHorizontalScroll, afterPost, removeMeal } from './fixtures';
-import { withSmallPhoto } from './small-photo';
+import { withSmallPhoto } from './own-photo';
 import { firstLines, repeatRows } from './pdf-text';
 
 // Occasions on the week plan (docs/features/occasions.md): "Anlass" names a day's meal with a serving

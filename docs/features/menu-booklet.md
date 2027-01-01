@@ -63,7 +63,7 @@ by day, one sheet per recipe and the shopping list.
 10. **One picture per sheet, and it leads:** a recipe opens with its photo, edge to edge at the top,
     taking the height the text leaves free, and melts into the paper towards the text. The fade is drawn into
     the picture itself (`js/menu-photos.js`) and ends in the paper's white. A dark photo (its lower
-    corners decide) would turn to grey fog on the way: it runs into its own dark instead, and the name stands on it in white. A long recipe (over 20 lines) has photo and ingredients on
+    corners decide) would turn to grey fog on the way: it runs into its own dark instead, and the name stands on it in white; on a book's cover, where the name stands below on the paper, it keeps its straight edge. A long recipe (over 20 lines) has photo and ingredients on
     one sheet and the steps on the next. A photo narrower than 800 px takes the top right
     corner instead of blurring, and melts towards the name beside it as well; the overview takes the next dish with a large one (`RecipePhotoFiles.FillsASheet`, so the tile in the week agrees). Without a photo the design's drawing takes the corner, in the plain
     design the recipe's number, large; short recipes get larger text. The overview has the drawing, or

@@ -1,0 +1,21 @@
+@using DAOlicious.Web.Household
+
+@* After "Hide" on the start page: take it back, or where to switch the area on later. *@
+@if (FeatureAreaChoice.Named([Hidden]) is [var area] && Choice.SwitchedOff(area))
+{
+    <Notice Kind="success" Toast Class="notice--undo">
+        <span>@T["Area.Unused.Hidden", T.Text(FeatureAreaText.Name(area))] <a href="@FeatureAreaEndpoints.Path">@T["Nav.Settings"] › @T["Area.Title"]</a></span>
+        <form method="post" action="@FeatureAreaEndpoints.UnusedPath" data-enhance class="notice__action">
+            <AntiforgeryToken />
+            <input type="hidden" name="@FeatureAreaEndpoints.Field" value="@area" />
+            <input type="hidden" name="@FeatureAreaEndpoints.AnswerField" value="@FeatureAreaEndpoints.Undo" />
+            <button type="submit" class="btn btn--quiet">@T["Menu.Undo"]</button>
+        </form>
+    </Notice>
+}
+
+@code {
+    [Parameter, EditorRequired] public string? Hidden { get; set; }
+
+    [Parameter, EditorRequired] public FeatureAreaChoice Choice { get; set; } = null!;
+}

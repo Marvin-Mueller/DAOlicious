@@ -104,7 +104,7 @@ tab (`nav-eating-out`, between Shopping and Diary); the "Today for" sheet and th
 page keep their links. This replaces the rejected "sixth tab" alternative above: there is
 no sixth tab, the slot came from settings.
 (2026-12-25: a row on the start page replaces the tab, and it opens on the allergy card; see
-[the plan](../plans/simpler-structure.md). 2026-12-31: the menu half is gone. The round scan button
+[the start page](../features/start-page.md). 2026-12-31: the menu half is gone. The round scan button
 of [ADR 0095](0095-one-scan-for-everything.md) reads menus, the kept ones are folded under the
 restaurants, and a menu links to the card in its own language.)
 The tab opens on the menu (`/eating-out/menu`), which also comes first in the segmented

@@ -13,9 +13,10 @@ port=${E2E_PORT:-5241}
 fresh_port=$((port + 1))
 data=$(mktemp -d)
 fresh=$(mktemp -d)
-# A third household that came home from shopping 20 minutes ago (trip-goes-home.fresh.spec.ts): its
-# pantry must not be empty, the fresh one's has to be. Its big shopping is always tomorrow's weekday
-# (week-proposal.fresh.spec.ts), with two more green dinners to propose.
+# A third household that came home from shopping 20 minutes ago (trip-goes-home.fresh.spec.ts) and
+# whose use of the areas unused-area.spec.ts writes: its pantry must not be empty, the
+# fresh one's has to be. Its big shopping is always tomorrow's weekday (week-proposal.fresh.spec.ts),
+# with two more green dinners to propose.
 trip_port=$((port + 3))
 trip=$(mktemp -d)
 # A fourth one with recipes and nothing else: a new household that is still settling in (ADR 0099).
@@ -168,6 +169,8 @@ curl -sf "localhost:$app_pages_port/healthz" >/dev/null || { cat "$data/app-page
 # Where a spec puts what the ingest would have read (a scanned form, shopping-abroad.fresh.spec.ts) or what
 # weeks of use would have left (an export slip, accounts.spec.ts).
 export E2E_FRESH_DATA="$fresh" E2E_DATA="$data"
+# The same for the third household (unused-area.spec.ts).
+export E2E_TRIP_DATA="$trip"
 
 # E2E_RUN_CMD runs another check against the two demo apps instead of Playwright (the weekly
 # security scan, .github/workflows/zap.yml); it gets E2E_BASE_URL and E2E_FRESH_URL.

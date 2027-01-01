@@ -1,6 +1,6 @@
 import { test, expect, expectNoHorizontalScroll } from './fixtures';
 
-// The diary and eating out live on the start page "Today" (docs/plans/simpler-structure.md):
+// The diary and eating out live on the start page "Today" (docs/features/start-page.md):
 // four tabs, both one tap below the first, and neither is a row in Settings.
 
 test('Today: diary and eating out open from the start page and keep its tab active', async ({ page }, info) => {

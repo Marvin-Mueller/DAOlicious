@@ -93,6 +93,13 @@
 .today-take { margin-bottom: var(--space-4); }
 .today-idea { margin-top: var(--space-6); }
 
+/* An area nobody uses: as quiet as a footnote, its two answers stay full tap targets. */
+.unused-area { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-1) var(--space-3); margin-top: var(--space-6); color: var(--color-text-2); }
+.unused-area__ask { display: inline-flex; align-items: center; gap: var(--space-2); min-width: 0; font: var(--type-subhead); }
+.unused-area__ask .icon { flex: none; width: 1.125rem; height: 1.125rem; }
+.unused-area__answers { display: flex; flex-wrap: wrap; gap: var(--space-1); }
+.unused-area__answers .btn { min-height: var(--tap-min); }
+
 /* A new household (ADR 0099): what joined today pops in once; what has joined and what is to come. */
 .settling-new { flex: none; margin: 0; }
 .settling-new, .nav-item__new { animation: settling-pop var(--dur-slow) var(--ease-out) backwards; }

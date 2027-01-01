@@ -91,5 +91,6 @@ The verdict itself, which every feature below builds on: [How a verdict is made]
 
 **App**
 - [redesign.md](redesign.md): the "cookbook under glass" look: two layers, neutral buttons, motion, deliberate deviations from the prototype
+- [start-page.md](start-page.md): start page "Today", four tabs, where every feature goes
 - [feature-areas.md](feature-areas.md): switching whole areas off
 - [usage-counters.md](usage-counters.md): which pages and actions are used, for merging or hiding features

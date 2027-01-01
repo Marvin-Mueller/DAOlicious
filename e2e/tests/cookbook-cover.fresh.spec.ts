@@ -8,11 +8,11 @@ import { openHeld } from './held-refresh';
 const heart = 'form[action="/recipes/favorite"] button';
 const favourites = ['yellow-pasta-cremefraiche', 'yellow-kartoffelstock', 'green-haehnchen-reis'];
 
-/** What the photos of the cover show right now, as tiny pictures; empty while one is still being drawn. */
+/** What the photos of the cover show once they are drawn, as tiny pictures; a dark one stays as it came. */
 const covers = (page: Page): Promise<string[]> => page.locator('.menu-cover .menu-paper__photo img').evaluateAll(async all => {
   await Promise.all((window as unknown as { dao: { menuPhotos: () => Promise<void>[] } }).dao.menuPhotos());
   return (all as HTMLImageElement[]).map(img => {
-    if (!img.complete || !img.src.startsWith('blob:')) return '';
+    if (!img.complete || !img.naturalWidth) return '';
     const canvas = document.createElement('canvas');
     canvas.width = canvas.height = 6;
     canvas.getContext('2d')!.drawImage(img, 0, 0, 6, 6);

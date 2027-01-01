@@ -93,6 +93,10 @@ public sealed class ProfileStoreTests : IDisposable
 internal sealed class ProfileTestFactory(IRecipeQuery query, ProfileStore store)
     : WebApplicationFactory<Program>
 {
+    /// <summary>Today as the app's own clock has it: in the first hours of the household's day, UTC is still on the day before.</summary>
+    public static DateOnly HouseholdToday =>
+        DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(DateTimeOffset.UtcNow, AudienceZone.Find(null)).DateTime);
+
     /// <inheritdoc/>
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
@@ -120,7 +124,10 @@ internal sealed class ProfileTestFactory(IRecipeQuery query, ProfileStore store)
             // Next to the people, never in the repo's data/ (ADR 0078's areas are read on every page).
             _ = services.RemoveAll<DAOlicious.Web.Household.FeatureAreaStore>();
             _ = services.AddSingleton(new DAOlicious.Web.Household.FeatureAreaStore(
-                new DAOlicious.Web.Household.HouseholdFolder(Path.GetDirectoryName(store.FilePath)!)));
+                new DAOlicious.Web.Household.HouseholdFolder(Path.GetDirectoryName(store.FilePath)!))
+            {
+                Today = () => HouseholdToday,
+            });
         });
     }
 }
