@@ -18,6 +18,9 @@ public sealed partial class FeatureAreaStore(HouseholdFolder household)
     private readonly HouseholdStamp _stamp = household.Stamp;
     private readonly JsonListFile<FeatureAreaChoice> _file = household.ListFile<FeatureAreaChoice>(FileName);
 
+    /// <summary>When the household last used its areas.</summary>
+    private AreaUseStore Use { get; } = new(household);
+
     /// <summary>The current choice (every area on when nothing is stored).</summary>
     public FeatureAreaChoice Get()
     {
@@ -59,6 +62,49 @@ public sealed partial class FeatureAreaStore(HouseholdFolder household)
                 !(Enum.TryParse<FeatureArea>(name, out var area) && OnlyNotYet(area, waited, settling?.AsOf(today)))
                 || before.Off.Contains(name));
             Write(new([.. off], Chosen: true, settling));
+            // Whoever switches an area on again wants it, however long ago it was used.
+            foreach (var area in FeatureAreaChoice.All.Where(a => before.SwitchedOff(a) && choice.IsOn(a)))
+            {
+                Use.Keep(area, today);
+            }
+        }
+    }
+
+    /// <summary>Switches one area off, or on again for good, and leaves the others as they are.</summary>
+    public void Switch(FeatureArea area, bool on)
+    {
+        lock (_gate)
+        {
+            var before = Current();
+            var off = before.Off.Where(name => name != area.ToString());
+            Write(before with { Off = on ? [.. off] : [.. off, area.ToString()], Chosen = true });
+            if (on)
+            {
+                Use.Keep(area, Today());
+            }
+        }
+    }
+
+    /// <summary>Never suggests hiding the area again.</summary>
+    public void KeepShown(FeatureArea area) => Use.Keep(area, Today());
+
+    /// <summary>The use so far, from today on when nothing was noted yet.</summary>
+    public AreaUses Used() => Use.Get(Today());
+
+    /// <summary>Notes that somebody used the app, and this area when it was one.</summary>
+    public void NoteUse(FeatureArea? area)
+    {
+        try
+        {
+            Use.Note(area, Today());
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            // Only a hint depends on it, never the page that was asked for.
+            if (Logger is not null)
+            {
+                LogUseFailed(Logger, ex);
+            }
         }
     }
 
@@ -177,6 +223,9 @@ public sealed partial class FeatureAreaStore(HouseholdFolder household)
             return false;
         }
     }
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "The use of an area could not be stored")]
+    private static partial void LogUseFailed(ILogger logger, Exception exception);
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "What joins a new household could not be stored")]
     private static partial void LogNoteFailed(ILogger logger, Exception exception);

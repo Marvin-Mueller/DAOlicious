@@ -22,15 +22,16 @@
 <p class="today-date">@Date</p>
 
 <DiarySavedNotice State="@DiarySentenceEndpoints.Shown(HttpContext, Saved)" />
+<HiddenAreaNotice Hidden="@Hidden" Choice="_areas" />
 
 <div class="narrow">
     <div class="page-toolbar__row home-party">
-        <AudiencePicker DropFromReturnUrl="@([DiaryEndpoints.SavedParam])" />
+        <AudiencePicker DropFromReturnUrl="@([DiaryEndpoints.SavedParam, FeatureAreaEndpoints.HiddenParam])" />
     </div>
 
     <CookTogetherJoin />
     <CookMoveOffers />
-    <SetupHint DropFromReturnUrl="@([DiaryEndpoints.SavedParam])" />
+    <SetupHint DropFromReturnUrl="@([DiaryEndpoints.SavedParam, FeatureAreaEndpoints.HiddenParam])" />
     <NewsHint />
     <TodayShopping />
     <TodayCard />
@@ -41,29 +42,35 @@
         <DiaryToday Person="_person" Mood="_mood" Marks="_marks" Today="_today" Now="_now" OnStart />
     }
 
-    @if (_person is not null || _areas.Shows(FeatureArea.EatingOut))
-    {
-        <div class="list today-places">
-            @if (_person is not null)
-            {
-                <SettingsRow Href="@DiaryEndpoints.PagePath" Icon="notebook" Title="@T["Nav.Diary"]" Meta="@Meals" MetaCount="meals" Tour="nav-diary">
-                    <Trailing>
-                        @if (_areas.Settling?.NewOn(_today) == SettlingPart.Diary)
-                        {
-                            <span class="news-hint__badge settling-new">@T["News.Hint.Badge"]</span>
-                        }
-                    </Trailing>
-                </SettingsRow>
-            }
-            @if (_areas.Shows(FeatureArea.EatingOut))
-            {
-                @* The allergy card first: it is what you need at the table, also without a signal. *@
-                <SettingsRow Href="/eating-out" Icon="utensils" Title="@T["Tour.EatingOut.Name"]" Tour="nav-eating-out" />
-            }
-        </div>
-    }
+    <div data-moves="today">
+        @if (Places is { Count: > 0 } places)
+        {
+            <div class="list today-places" data-row-key="places">
+                @foreach (var place in places)
+                {
+                    @if (place == FeatureArea.Diary)
+                    {
+                        <SettingsRow @key="place" Href="@DiaryEndpoints.PagePath" Icon="notebook" Title="@T["Nav.Diary"]" Meta="@Meals" MetaCount="meals" Tour="nav-diary">
+                            <Trailing>
+                                @if (_areas.Settling?.NewOn(_today) == SettlingPart.Diary)
+                                {
+                                    <span class="news-hint__badge settling-new">@T["News.Hint.Badge"]</span>
+                                }
+                            </Trailing>
+                        </SettingsRow>
+                    }
+                    else
+                    {
+                        @* The allergy card: it is what you need at the table, also without a signal. *@
+                        <SettingsRow @key="place" Href="/eating-out" Icon="utensils" Title="@T["Tour.EatingOut.Name"]" Tour="nav-eating-out" />
+                    }
+                }
+            </div>
+        }
 
-    <TodayIdea />
+        <div data-row-key="idea"><TodayIdea /></div>
+        <UnusedArea />
+    </div>
 
     @if (_areas.Settling is { BringsMore: true })
     {
@@ -76,13 +83,21 @@
 
     [SupplyParameterFromQuery(Name = DiaryEndpoints.SavedParam)] private string? Saved { get; set; }
 
+    [SupplyParameterFromQuery(Name = FeatureAreaEndpoints.HiddenParam)] private string? Hidden { get; set; }
+
     private FeatureAreaChoice _areas = FeatureAreaChoice.AllOn;
+    private AreaUses _uses = new(default, []);
     private PersonProfile? _person;
     private DateOnly _today;
     private DiaryMood _mood;
     private DayFactors _marks;
     private (string Field, long Ms) _now = ("", 0);
     private int _meals;
+
+    // One nobody uses goes below the other; the order stays the same all day (AreaUses).
+    private List<FeatureArea> Places => [.. new[] { FeatureArea.Diary, FeatureArea.EatingOut }
+        .Where(a => a == FeatureArea.Diary ? _person is not null : _areas.Shows(a))
+        .OrderBy(a => _uses.Sinks(a, _areas, _today))];
 
     private string? Meals => _meals == 0 ? null : T.Plural("Today.Meals", _meals);
 
@@ -100,6 +115,7 @@
     protected override void OnParametersSet()
     {
         _areas = Areas.Get();
+        _uses = Areas.Used();
         _today = Audiences.Today();
         // Asks about one person only, the one whose phone it is; the diary itself has everyone.
         _person = _areas.Shows(FeatureArea.Diary) ? DiaryAccess.Visible(HttpContext, Audiences.People).FirstOrDefault() : null;

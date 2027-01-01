@@ -1,6 +1,6 @@
 @* Building blocks of rows on /design: the guide steps of a how-to page, the recipe form's rows (one
    ingredient or step per row, "×" and "+", js/recipe-rows.js), the rows of several things from one scan
-   and the small sheets that lead to the cookbook and to a menu. *@
+   the small sheets that lead to the cookbook and to a menu, and the line about an unused area. *@
 @using DAOlicious.Data
 @using DAOlicious.Web.Guests
 @using DAOlicious.Web.Planning
@@ -40,6 +40,11 @@
 <section class="section" aria-labelledby="ds-menu-tile">
     <h2 id="ds-menu-tile" class="section__title">Menü als Kachel</h2>
     <div class="plan-day__actions"><MenuTile Day="_menuDay" Meals="_menu" /><MenuTile Day="_menuDay" Meals="_menu" View="_party" /></div>
+</section>
+
+<section class="section" aria-labelledby="ds-unused-area">
+    <h2 id="ds-unused-area" class="section__title">Bereich, den niemand nutzt</h2>
+    <UnusedArea Example="DAOlicious.Web.Household.FeatureArea.Diary" />
 </section>
 
 @code {

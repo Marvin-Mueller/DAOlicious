@@ -20,7 +20,7 @@ scripts/e2e.sh tests/diary.spec.ts     # arguments go to Playwright
 ```
 
 `scripts/e2e.sh` installs `node_modules` on the first run and starts the demo household on port 5241 and a second, untouched one on
-5242. A brand-new household that is still settling in runs on 5244, for `settling-in.spec.ts` only.
+5242. A brand-new household that is still settling in runs on 5245, for `settling-in.spec.ts` only.
 In Claude cloud sessions the preinstalled Chromium is used; in CI the runner's Chrome.
 
 ## How the specs are split
@@ -38,6 +38,7 @@ each other:
 | `*.fresh.spec.ts` | fresh household, last | states the demo household never reaches |
 | `*.alone.fresh.spec.ts` | fresh household, before the other fresh specs, one after the other | what other specs on this household would disturb; the name is enough, no entry in `playwright.config.ts` |
 | `trip-goes-home.fresh.spec.ts` | none: a third household on port 5244 whose last tick is 20 minutes old | takes back what went home by itself after the shopping |
+| `unused-area.spec.ts` | the same third household, phone only | it has not used the diary for three months |
 | `app-pages.spec.ts` | none: `tests/DAOlicious.AppPages.Host` on port 5243 | taps the content of the native app, with sample data in memory |
 
 Shared helpers are in `tests/fixtures.ts` (console-error guard and more) and

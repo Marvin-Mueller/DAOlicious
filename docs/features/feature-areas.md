@@ -60,6 +60,21 @@ eating out with the allergy card. The rest joins later, one part a day at most:
    has to wait for it, add one line to `SettlingRule.All` and one to the table above.
 Never an empty part that asks to be set up, and no introduction that starts by itself.
 
+## Nobody uses it
+Since 2026-12-31. The start page adapts to what a household uses; nobody arranges anything.
+- **Sinks:** the row of diary or eating out goes below the other one after 4 weeks without use. The
+  order is the same all day, so nothing moves while somebody looks. Tabs and the round button never move.
+- **Suggestion:** after 2 months without use one quiet line at the end of "Today" asks about one area:
+  "Keep" (never asks again) or "Hide" (with undo, and where to switch it on again). Only diary, week and
+  shopping. Never eating out, because it holds the allergy card, and never costs or nutrition, which
+  only show on other pages.
+- **What counts:** a page opened or something saved, by anybody in the household, and what the area
+  holds from these 2 months wherever it was entered. Pages stored ahead and automated checks do not
+  count. The native app counts when it syncs, so it rather asks too late than hides something in use.
+- **What is stored:** `area-use.json` (`AreaUseStore`): per area the last two days of use and whether it
+  was kept. No person, page or time. Counting starts with this version; an area that joined later gets
+  its own two months. Switching a hidden area on again keeps it for good.
+
 ## Rules
 - Store: `feature-areas.json` (`FeatureAreaStore`), one record with the names of the areas
   that are off. No file = all on; a new household gets one when it is created.

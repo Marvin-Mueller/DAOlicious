@@ -4,7 +4,8 @@ namespace DAOlicious.Web.Household;
 
 /// <summary>
 /// <c>POST /profile/areas</c>: saves which areas of the app the household uses (ADR 0078),
-/// from the settings page, and <c>POST /profile/areas/all</c>: ends settling in (ADR 0099).
+/// from the settings page, <c>POST /profile/areas/all</c>: ends settling in (ADR 0099), and
+/// <c>POST /profile/areas/unused</c>: the answer to "hide this area?" on the start page.
 /// Antiforgery-validated by <c>UseAntiforgery()</c>.
 /// </summary>
 public static class FeatureAreaEndpoints
@@ -14,6 +15,24 @@ public static class FeatureAreaEndpoints
 
     /// <summary>Target of "Show everything".</summary>
     public const string AllPath = "/profile/areas/all";
+
+    /// <summary>Target of the start page's line about an area nobody uses.</summary>
+    public const string UnusedPath = "/profile/areas/unused";
+
+    /// <summary>Form field of the answer: <see cref="Hide"/>, <see cref="Keep"/> or <see cref="Undo"/>.</summary>
+    public const string AnswerField = "answer";
+
+    /// <summary>Hide the area.</summary>
+    public const string Hide = "hide";
+
+    /// <summary>Leave it and never ask again.</summary>
+    public const string Keep = "keep";
+
+    /// <summary>Show it again right after hiding it.</summary>
+    public const string Undo = "undo";
+
+    /// <summary>Query parameter of the start page that names the area just hidden.</summary>
+    public const string HiddenParam = "hidden";
 
     /// <summary>Form field of one switched-on area (repeated).</summary>
     public const string Field = "area";
@@ -44,6 +63,32 @@ public static class FeatureAreaEndpoints
         {
             areas.ShowEverything();
             return Results.LocalRedirect(ProfileEndpoints.SafeReturnUrl(form["returnUrl"].ToString()));
+        });
+        _ = app.MapPost(UnusedPath, (IFormCollection form, FeatureAreaStore areas) =>
+        {
+            // Only the areas the line asks about, so nothing else can be switched here.
+            if (FeatureAreaChoice.Named(form[Field]) is not [var area] || !AreaUses.MayHide.Contains(area))
+            {
+                return Results.LocalRedirect("/");
+            }
+
+            var answer = form[AnswerField].ToString();
+            if (answer == Hide)
+            {
+                areas.Switch(area, on: false);
+                return Results.LocalRedirect($"/?{HiddenParam}={area}");
+            }
+
+            if (answer == Undo)
+            {
+                areas.Switch(area, on: true);
+            }
+            else if (answer == Keep)
+            {
+                areas.KeepShown(area);
+            }
+
+            return Results.LocalRedirect("/");
         });
         return app;
     }

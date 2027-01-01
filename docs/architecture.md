@@ -114,7 +114,8 @@ one), each written by one store class in the web app with an atomic write-then-m
   visits and who tolerated what, [features/restaurant-memory.md](features/restaurant-memory.md)).
 - App: `reminders.json` (devices that get the daily reminder, ADR 0049), `feature-areas.json`
   (areas the household switched off, [ADR 0078](adr/0078-switchable-feature-areas.md), and what still
-  waits for a new household, [ADR 0099](adr/0099-new-households-settle-in.md)).
+  waits for a new household, [ADR 0099](adr/0099-new-households-settle-in.md)), `area-use.json` (the last
+  days each area was used, [features/feature-areas.md](features/feature-areas.md)).
 
 Rules that hold for all of them:
 

@@ -56,7 +56,7 @@ The last two get longer on purpose: they are rarer than the first three.
 | 2 | recipe page: fact strip, "More about this recipe" | live |
 | 3 | week and shopping: two buttons, a sheet with fitting dishes per day, one button instead of "Fill week" and "Surprise me", a swipe (and a visible button) swaps a dish, tiles on Recipes; the cookbook card and the menu of an occasion or of a day with several dishes show the printed sheet itself | built |
 | 4 | help in the settings, tours and README pictures | live |
-| 5 | "Today" adapts by itself | open |
+| 5 | "Today" adapts by itself | built |
 
 ## Design notes for stage 1
 

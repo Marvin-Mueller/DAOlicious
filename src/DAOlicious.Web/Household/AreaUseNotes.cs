@@ -1,0 +1,58 @@
+using DAOlicious.Web.News;
+using DAOlicious.Web.Operations;
+using DAOlicious.Web.Security;
+
+namespace DAOlicious.Web.Household;
+
+/// <summary>Notes which area of the app a request uses, for the household it belongs to.</summary>
+public static class AreaUseNotes
+{
+    /// <summary>
+    /// After the access gate, so it is the household's own. A page opened or something saved counts,
+    /// from everybody; a page stored ahead and the automated checks do not. The native app counts
+    /// when it syncs: that may be too often, but never hides what somebody uses.
+    /// </summary>
+    public static IApplicationBuilder UseAreaUse(this IApplicationBuilder app)
+    {
+        ArgumentNullException.ThrowIfNull(app);
+        return app.Use(async (context, next) =>
+        {
+            await next(context).ConfigureAwait(false);
+            var request = context.Request;
+            if (context.Response.StatusCode >= StatusCodes.Status400BadRequest
+                || UsageCounting.IsPrefetch(request)
+                || AgentAccessMiddleware.IsAgent(context))
+            {
+                return;
+            }
+
+            var area = AreaOf(request.Path);
+            if (area is not null || request.Path == "/")
+            {
+                context.RequestServices.GetRequiredService<FeatureAreaStore>().NoteUse(area);
+            }
+        });
+    }
+
+    /// <summary>The area a page or action belongs to, or null.</summary>
+    public static FeatureArea? AreaOf(PathString path)
+    {
+        if (path.StartsWithSegments(Api.AppApi.Prefix, StringComparison.Ordinal, out var api))
+        {
+            return api.Value?.Split('/') is [_, var part, ..]
+                ? part switch
+                {
+                    "diary" => FeatureArea.Diary,
+                    "week-plan" => FeatureArea.WeekPlan,
+                    "shopping-list" => FeatureArea.Shopping,
+                    _ => null,
+                }
+                : null;
+        }
+
+        // "What do we eat?" fills the week without opening it.
+        return path.StartsWithSegments("/today/vote", StringComparison.Ordinal)
+            ? FeatureArea.WeekPlan
+            : NewsAreas.Of(path.Value, null);
+    }
+}
