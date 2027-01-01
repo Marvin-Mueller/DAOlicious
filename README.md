@@ -234,7 +234,7 @@ lactose and tree nuts and doesn't like courgette.
 <td valign="top">
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/screens/shopping-dark.png">
-  <img src="docs/assets/screens/shopping-light.png" alt="Shopping list by store department, with the list and at-home tabs and the scanner">
+  <img src="docs/assets/screens/shopping-light.png" alt="Shopping list by store department, with the list and at-home tabs and a picture beside each food">
 </picture>
 <br><b>Shopping list</b> by department, substitutes included.
 </td>

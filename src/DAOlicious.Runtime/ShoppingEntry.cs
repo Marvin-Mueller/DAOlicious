@@ -90,6 +90,7 @@ public sealed record ShoppingEntry(
 /// <param name="Hints">What to look for when buying it (product hints of the substitutes, no duplicates).</param>
 /// <param name="FreshOn">Planned cooking days of open entries that want it bought fresh (earliest first).</param>
 /// <param name="MarketId">Market the line is bought at (48b); null = anywhere.</param>
+/// <param name="Icon">Id of the drawn ingredient icon (<see cref="ShoppingIcons"/>); null = none.</param>
 public sealed record ShoppingLine(
     string Key,
     string Name,
@@ -103,4 +104,5 @@ public sealed record ShoppingLine(
     string Department = ShoppingDepartments.Other,
     IReadOnlyList<string>? Hints = null,
     IReadOnlyList<DateOnly>? FreshOn = null,
-    string? MarketId = null);
+    string? MarketId = null,
+    string? Icon = null);

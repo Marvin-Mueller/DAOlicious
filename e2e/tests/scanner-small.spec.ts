@@ -27,7 +27,7 @@ test('Check a product: a small amount late on the label is Yellow with the switc
 
     const check = async () => {
       await page.goto('/shopping');
-      await page.getByRole('button', { name: 'Produkt prüfen' }).click();
+      await page.goto('/shopping?scan=1');
       const sheet = page.locator('#scan');
       await sheet.getByLabel('Oder Nummer eintippen').fill('2000000000046');
       await afterPost(page, () => sheet.getByRole('button', { name: 'Prüfen' }).click());

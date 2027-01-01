@@ -14,14 +14,7 @@
 <PageTitle>@T["Page.Title", T["Plate.Title"]]</PageTitle>
 
 <div class="narrow plate">
-@if (FromOut)
-{
-    <a href="/eating-out/menu" class="back-link"><Icon Name="chevron-left" />@T["EatingOut.Tab.Menu"]</a>
-}
-else
-{
-    <a href="/diary" class="back-link"><Icon Name="chevron-left" />@T["Diary.Title"]</a>
-}
+<a href="/diary" class="back-link"><Icon Name="chevron-left" />@T["Diary.Title"]</a>
 <header class="page-header">
     <h1 class="page-title">@T["Plate.Title"]</h1>
     @if (_guess is not null)
@@ -42,7 +35,7 @@ else if (_owner is null)
 {
     <EmptyState Title="@T["Plate.Gone.Title"]" IconName="info">
         <ChildContent><p>@T["Plate.Gone"]</p></ChildContent>
-        <Actions><a href="@(FromOut ? "/eating-out/menu?new=1" : "/diary")" class="btn btn--primary">@(FromOut ? T["EatingOut.Tab.Menu"] : T["Diary.Title"])</a></Actions>
+        <Actions><a href="/diary" class="btn btn--primary">@T["Diary.Title"]</a></Actions>
     </EmptyState>
 }
 else if (_guess is not { } guess)
@@ -50,7 +43,7 @@ else if (_guess is not { } guess)
     <Notice Kind="@(_failed is null ? "info" : "error")">@(_failed ?? T["Plate.NoFood"])</Notice>
     @if (Reading.Enabled)
     {
-        <PlatePhotoForm PersonId="@_person.Id" From="@(FromOut ? PlateEndpoints.FromEatingOut : null)" Label="@T["Diary.Plate.Again"]" />
+        <PlatePhotoForm PersonId="@_person.Id" Label="@T["Diary.Plate.Again"]" />
     }
 }
 else
@@ -67,10 +60,6 @@ else
         <AntiforgeryToken />
         @* First, so Enter in a field keeps the corrections instead of logging the meal. *@
         <button type="submit" id="@UpdateButton" class="visually-hidden" tabindex="-1" aria-hidden="true">@T["Plate.Update"]</button>
-        @if (FromOut)
-        {
-            <input type="hidden" name="@PlateEndpoints.FromParam" value="@PlateEndpoints.FromEatingOut" />
-        }
         @if (_people.Count > 1)
         {
             <fieldset class="field">
@@ -194,11 +183,7 @@ else
 
     [SupplyParameterFromQuery(Name = PlateEndpoints.JobParam)] private Guid? JobId { get; set; }
 
-    [SupplyParameterFromQuery(Name = PlateEndpoints.FromParam)] private string? From { get; set; }
-
     [SupplyParameterFromQuery(Name = PlateEndpoints.ProblemParam)] private string? Problem { get; set; }
-
-    private bool FromOut => From == PlateEndpoints.FromEatingOut;
 
     private IReadOnlyList<PersonProfile> _people = [];
     private PersonProfile? _owner;

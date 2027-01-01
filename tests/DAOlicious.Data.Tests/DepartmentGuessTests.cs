@@ -24,7 +24,8 @@ public sealed class DepartmentGuessTests : IDisposable
             CREATE TABLE recipes (
                 id TEXT PRIMARY KEY, title TEXT NOT NULL, source_url TEXT NOT NULL, verdict INTEGER NOT NULL,
                 has_unfixable_core INTEGER NOT NULL, ingredients_json TEXT NOT NULL, flags_json TEXT NOT NULL,
-                instructions_json TEXT NOT NULL DEFAULT '[]', ingested_at TEXT NOT NULL)
+                instructions_json TEXT NOT NULL DEFAULT '[]', prep_time_minutes INTEGER, cook_time_minutes INTEGER,
+                rest_time_minutes INTEGER, total_time_minutes INTEGER, image_path TEXT, flags_version INTEGER, ingested_at TEXT NOT NULL)
         """);
     }
 

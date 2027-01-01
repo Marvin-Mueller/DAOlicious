@@ -11,6 +11,7 @@
 @inject ShoppingAisleMemory Aisles
 @inject ShoppingProductStore Products
 @inject AudienceResolver Audiences
+@inject ShoppingListIcons Icons
 @inject TimeProvider Time
 @inject FeatureAreaStore Areas
 @inject IServiceProvider Services
@@ -20,14 +21,10 @@
 <header class="page-header">
     <div class="page-header__row">
         <h1 class="page-title">@T["Nav.Shopping"]</h1>
-        @* Checking a product and the list's own actions sit on the title line (prototype): the
-           scanner, then one "⋯" for print, share (apps, copy and Bring! live in its sheet) and the markets,
-           the one row that also makes sense on an empty list. *@
+        @* The list's own actions sit on the title line (prototype), one "⋯": print, share (apps, copy
+           and Bring! live in its sheet) and the markets, the one row that also makes sense on an empty
+           list. Checking a product is the round button beside the tabs (ADR 0095). *@
         <div class="page-header__tools">
-            <button type="button" class="icon-btn" popovertarget="@ProductScanSheet.SheetId" data-tour="shop-scan"
-                    aria-label="@T["Scan.Open"]" title="@T["Scan.Open"]">
-                <Icon Name="barcode" />
-            </button>
             <MoreSheet Id="shop-more" Title="@T["Nav.Shopping"]" Label="@T["Recipe.More"]">
                 <ul class="more-sheet__list">
                     @if (_open.Count > 0)
@@ -245,7 +242,7 @@ else
     {
         _today = Audiences.Today();
         var entries = Store.GetAll();
-        _lines = ShoppingList.Merge(entries);
+        _lines = Icons.Mark(ShoppingList.Merge(entries));
         _restock = [.. entries.Where(e => e.Batch == Restock.Batch).Select(e => ShoppingList.KeyOf(e.Name))];
         _lastMarket = Store.LastTripMarketId();
         var favourites = Markets.Favourites();

@@ -45,8 +45,9 @@ public interface IRecipeQuery
     IReadOnlyDictionary<string, string> IngredientDepartments() => new Dictionary<string, string>();
 
     /// <summary>
-    /// The drawing the ingest stamped per food, by <see cref="ShoppingList.KeyOf"/> of its name on the
-    /// shopping list, substitutes included (docs/features/ingredient-icons.md). Foods without one are missing.
+    /// Drawn icon the ingest stored per name of a food (canonical name, the recipe's wording, its
+    /// translations and the substitutes; case ignored), for the shopping list
+    /// and the history (<see cref="ShoppingIcons"/>). Names without one single icon are left out.
     /// </summary>
     IReadOnlyDictionary<string, string> IngredientIcons() => new Dictionary<string, string>();
 

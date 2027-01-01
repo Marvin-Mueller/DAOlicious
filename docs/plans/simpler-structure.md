@@ -44,8 +44,8 @@ The last two get longer on purpose: they are rarer than the first three.
 | Time, people, nutrition | one strip under the recipe title (stage 2) |
 | "How was it?", photos, voices, notes and versions, category and source | list "More about this recipe" (stage 2) |
 | Print and budget of the week | "⋯" of the week (stage 3) |
-| "Shop together" | "⋯" of the shopping list (stage 3) |
-| Product scanner in the shopping header | the round button (stage 3); first check that it keeps "Next product" within the shop, recent products, the typed number, the offline hint and the tour spot `shop-scan`, and note it in ADR 0095 |
+| "Shop together" | the quiet symbol at the end of the market line, where it already takes no words |
+| Product scanner in the shopping header | the round button (ADR 0095); products checked last are folded on its page (stage 3) |
 | Help, tours, news | first row of the settings, no "?" in the headers (stage 4) |
 
 ## Stages
@@ -104,8 +104,9 @@ Removing or merging features, the look of the pages (ADR 0085), the scan button 
 
 ## Eating out
 
-Stays a row on "Today". Once the scan takes menus, the page keeps only the allergy card and the
-remembered restaurants, and the answer to a scanned menu links to both.
+Stays a row on "Today". The page keeps only the allergy card and the remembered restaurants; the
+round button reads menus, and a menu links to the card in its language and to its restaurant. Kept
+menus are folded under the restaurants.
 
 ## Design notes for stage 5
 
