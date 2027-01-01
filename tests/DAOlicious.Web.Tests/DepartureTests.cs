@@ -157,6 +157,19 @@ public sealed class DepartureTests : IDisposable
     }
 
     [Fact]
+    public async Task AMarketAtHomeLeftChosenAfterYesterdaysShopping_DoesNotOverruleTheUsualDay()
+    {
+        _ = StampedSlip();
+        ShopsOn(German, Today);
+        var evening = new DateTimeOffset(Today.AddDays(-1), new TimeOnly(17, 0), TimeSpan.Zero);
+        await File.WriteAllTextAsync(Path.Combine(_dir, ShoppingListStore.TripFileName),
+            System.Text.Json.JsonSerializer.Serialize(new[] { new ShoppingTrip(Swiss.Id, StartedAt: evening) }, System.Text.Json.JsonSerializerOptions.Web));
+        Home.WalkOrders.Record([new WalkTick(Swiss.Id, "brot", "bakery", evening.AddMinutes(30))]);
+
+        Assert.Contains(">Mitnehmen</span>", await Start(), StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void TheReminder_NamesTheThingsFirst_AndOnlyForThoseWhoWantIt()
     {
         var lines = new ReminderLines(["Lachs"], []) { Take = new TakeLine(Today.AddDays(1), TakeAlong.All, [TakeAlong.CoolBag]) };

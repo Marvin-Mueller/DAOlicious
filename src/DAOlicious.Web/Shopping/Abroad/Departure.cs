@@ -52,8 +52,10 @@ public sealed class Departure(
             // A trip started today says where it goes, and so does one chosen the evening before that nobody has
             // shopped on yet; a market that simply stays chosen after yesterday's shopping says nothing.
             if (list.TripStartedAt() is { } start
-                && (audiences.LocalDate(start) == today || (audiences.LocalDate(start) == today.AddDays(-1) && !ticks.Any(at => at >= start)))
-                && ShoppingMarketEndpoints.TripMarkets(list, markets.Favourites()) is { Count: > 0 } trip)
+                && ShoppingMarketEndpoints.TripMarkets(list, markets.Favourites()) is { Count: > 0 } trip
+                && (audiences.LocalDate(start) == today
+                    || (audiences.LocalDate(start) == today.AddDays(-1)
+                        && !walks.TickTimesAt([.. trip.Select(m => m.Id), ""]).Any(at => at >= start))))
             {
                 return trip.Any(m => shops.Contains(m.Id));
             }
