@@ -77,7 +77,7 @@ test('Start page: today\'s dish shows on the Today card, one tap opens the recip
   await expect(page).toHaveURL(new RegExp(`${gratin}$`));
   await expect(page.locator('.verdict-panel')).toBeVisible();
 
-  // One tap from the start page into the steps (docs/plans/simpler-structure.md).
+  // One tap from the start page into the steps (docs/features/start-page.md).
   await page.goto('/');
   await page.getByTestId('today-cook').click();
   await expect(page).toHaveURL(/\/recipe\/[^/]+\/cook/);

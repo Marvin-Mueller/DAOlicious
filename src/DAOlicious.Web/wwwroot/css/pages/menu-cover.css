@@ -81,10 +81,9 @@
 .menu-cover--card.menu-cover--many .menu-item + .menu-item { margin-top: 4.5mm; }
 .menu-cover--card.menu-cover--many .menu-item + .menu-item--same { margin-top: 2mm; }
 
-/* The cover carries the picture alone: larger than on a recipe, the name below it. With the sheet's own
-   class, so it also holds against .menu-paper--dark and --small, which menu-booklet.css brings later. */
-.cookbook-cover.menu-paper .menu-paper__photo { max-height: 224mm; }
-.cookbook-cover.menu-paper .menu-paper__main { margin-top: auto; }
+/* The cover carries the picture alone: larger than on a recipe, the name below it. */
+.cookbook-cover .menu-paper__photo { max-height: 224mm; }
+.cookbook-cover .menu-paper__main { margin-top: auto; }
 .cookbook-cover .menu-cover__title:is(.menu-paper .menu-cover__title) { margin-bottom: 0; }
 .cookbook-cover .cookbook-cover__dedication { margin-top: 5mm; font: var(--type-paper-lead); color: var(--color-text-2); text-wrap: balance; }
 

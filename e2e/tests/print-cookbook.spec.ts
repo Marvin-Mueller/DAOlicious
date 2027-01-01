@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { test as plain, type Page } from '@playwright/test';
 import { test, expect, expectNoHorizontalScroll, afterInstant, afterPost } from './fixtures';
 import { firstLines } from './pdf-text';
-import { withSmallPhoto } from './small-photo';
+import { withPhoto, withSmallPhoto } from './own-photo';
 
 // The printed cookbook (docs/features/printed-cookbook.md): from a heart to a book on paper.
 // Favourites and the book are shared server state, so only the phone run changes them.
@@ -42,24 +42,17 @@ test('A favourite becomes a cookbook, to keep or to give away', async ({ page },
   await expect(sheets).toContainText('Kein medizinisches Versprechen');
   await expectNoHorizontalScroll(page);
 
-  // A dark photo is worked on as on a recipe, but the cover keeps its large picture and the name at the bottom.
-  const shape = (dark: boolean) => page.getByTestId('cookbook-cover').evaluate((cover, on) => {
-    const sheet = cover.cloneNode(true) as HTMLElement;
-    sheet.querySelector('.menu-paper__art, .menu-paper__photo')?.remove();
-    sheet.className = `menu-paper menu-cover cookbook-cover menu-paper--photo${on ? ' menu-paper--dark' : ''}`;
-    const photo = document.createElement('div');
-    photo.className = 'menu-paper__photo';
-    sheet.prepend(photo);
-    cover.after(sheet);
-    const main = sheet.querySelector('.menu-paper__main')!;
-    const gap = sheet.getBoundingClientRect().bottom - main.getBoundingClientRect().bottom;
-    const height = getComputedStyle(photo).maxHeight;
-    sheet.remove();
-    return { height, gap: Math.round(gap) };
-  }, dark);
-  const light = await shape(false);
-  expect(light.gap).toBe(0);
-  expect(await shape(true)).toEqual(light);
+  // The name stands on the paper below the photo, so it stays dark under a dark one.
+  await withPhoto(page, 'red-shakshuka', { width: 1200, height: 800, colour: '#140f0c' }, async () => {
+    await page.goto('/cookbook');
+    const cover = page.getByTestId('cookbook-cover');
+    await expect(cover.locator('.menu-paper__photo img')).toBeVisible();
+    await page.evaluate(() => Promise.all((window as unknown as { dao: { menuPhotos(): Promise<void>[] } }).dao.menuPhotos()));
+    expect(await cover.locator('.menu-cover__title').evaluate(el => getComputedStyle(el).color))
+      .toBe(await cover.evaluate(el => getComputedStyle(el).color));
+    const photo = (await cover.locator('.menu-paper__photo').boundingBox())!;
+    expect((await cover.locator('.menu-cover__title').boundingBox())!.y).toBeGreaterThanOrEqual(photo.y + photo.height);
+  });
 
   // Too small for a sheet: the drawing takes the photo's place, on the card as on the cover.
   await withSmallPhoto(page, 'red-shakshuka', async () => {

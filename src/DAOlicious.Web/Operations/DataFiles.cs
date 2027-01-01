@@ -31,6 +31,8 @@ public static class DataFiles
         ExportSlipStore.FileName,
         // Areas of the app the household switched off (ADR 0078).
         DAOlicious.Web.Household.FeatureAreaStore.FileName,
+        // The last day each area was used, for "hide this area?" on the start page.
+        DAOlicious.Web.Household.AreaUseStore.FileName,
         OccasionStore.FileName,
         SavedMenuStore.FileName,
         MenuDesignStore.FileName,

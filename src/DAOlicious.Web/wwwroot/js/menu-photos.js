@@ -107,13 +107,19 @@
         }
         await photo.decode();
         const small = photo.naturalWidth < sharpFrom;
-        const dark = lightness(edgeColour(photo)) < darkBelow;
         const sheet = img.closest('.menu-paper');
+        const unlit = lightness(edgeColour(photo)) < darkBelow;
+        // A book's cover has its name on the paper below the photo, where white would be lost: a dark photo keeps its edge.
+        const edged = unlit && sheet.classList.contains('cookbook-cover');
+        const dark = unlit && !edged;
         // The overview has room for a large photo or none. The server leaves a small one out already (RecipePhotoFiles),
         // so this is for a file whose size it could not read.
         const bare = small && sheet.classList.contains('menu-cover');
         sheet.classList.toggle('menu-paper--bare', bare);
-        if (bare) return;
+        if (bare || edged) {
+            sheet.classList.remove('menu-paper--small', 'menu-paper--dark');
+            return;
+        }
         sheet.classList.toggle('menu-paper--small', small);
         sheet.classList.toggle('menu-paper--dark', dark);
         const name = dark ? sheet.querySelector('.menu-paper__name').offsetHeight : 0;
