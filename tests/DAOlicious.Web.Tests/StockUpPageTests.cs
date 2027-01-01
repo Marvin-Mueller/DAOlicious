@@ -63,6 +63,9 @@ public sealed class StockUpPageTests : IDisposable
         Assert.DoesNotContain("id=\"shop-stock\"", await taken.Content.ReadAsStringAsync(), StringComparison.Ordinal);
         var line = Assert.Single(_list.GetAll(), e => StockBatch.Packs(e) == 6);
         Assert.Equal((6, "kg", German.Id), (line.Amount, line.Unit, line.MarketId));
+
+        _list.Toggle(ShoppingList.KeyOf("Reis"));
+        Assert.Equal(6, Assert.Single(Home.Habits.All()).Bought[^1].Packs);
     }
 
     private static async Task<string> Text(HttpClient client) =>
