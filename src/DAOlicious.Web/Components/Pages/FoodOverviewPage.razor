@@ -52,7 +52,7 @@ else
             <ul class="food-tiles">
                 @foreach (var food in foods)
                 {
-                    <li>@Row(food)</li>
+                    <li><FoodTile Name="@food.Name" Href="@IngredientCheck.Url(food.CanonicalName, Id)" Icon="@food.Icon" Note="@Note(food)" /></li>
                 }
             </ul>
         </SectionFold>
@@ -141,26 +141,6 @@ else
         };
         <a href="@url" class="segmented__item" aria-current="@(tab == _tab ? "page" : null)">
             @label <span class="foods__count">@_foods.Count(f => TabOf(f.Fit) == tab)</span>
-        </a>
-    };
-
-    private RenderFragment Row(FoodEntry food) => __builder =>
-    {
-        var note = Note(food);
-        <a href="@IngredientCheck.Url(food.CanonicalName, Id)" class="food-tile">
-            @if (food.Icon is null)
-            {
-                <span class="food-tile__initial" aria-hidden="true">@food.Name[..1].ToUpper(T.Language.Culture)</span>
-            }
-            else
-            {
-                <IngredientIcon Id="@food.Icon" InColour="true" />
-            }
-            <span class="food-tile__name">@food.Name</span>
-            @if (note is not null)
-            {
-                <span class="food-tile__note">@note</span>
-            }
         </a>
     };
 

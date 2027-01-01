@@ -1,8 +1,8 @@
 {
   "About.Checked": "Was wir prüfen",
-  "About.Example.Green": "alles verträglich",
+  "About.Example.Green": "so, wie es ist",
   "About.Example.Yellow": "Zutat getauscht",
-  "About.Example.Red": "Hauptzutat ohne Ersatz",
+  "About.Example.Red": "tragende Zutat ohne Ersatz",
   "About.Example.Unchecked": "Zutat fehlt auf der Liste",
   "About.Disclaimer": "Kein medizinisches Versprechen: „Passt“ heißt laut Liste verträglich. Deine Grenze testest du selbst.",
   "About.Disclaimer.Plain": "Das ist kein medizinisches Versprechen. „Passt“ heißt: laut Liste verträglich. Wie viel du verträgst, testest du selbst.",

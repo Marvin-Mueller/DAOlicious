@@ -1,0 +1,32 @@
+@using System.Globalization
+@* One food to look through (docs/features/food-overview.md): its drawing, its name and a short note in words.
+   Without a drawing its first letter, never another food's picture. *@
+<a href="@Href" class="food-tile">
+    @if (Icon is null)
+    {
+        <span class="food-tile__initial" aria-hidden="true">@StringInfo.GetNextTextElement(Name).ToUpper(T.Language.Culture)</span>
+    }
+    else
+    {
+        <IngredientIcon Id="@Icon" InColour="true" />
+    }
+    <span class="food-tile__name">@Name</span>
+    @if (Note is not null)
+    {
+        <span class="food-tile__note">@Note</span>
+    }
+</a>
+
+@code {
+    /// <summary>The food, as the reader calls it.</summary>
+    [Parameter, EditorRequired] public string Name { get; set; } = "";
+
+    /// <summary>Where a tap leads.</summary>
+    [Parameter, EditorRequired] public string Href { get; set; } = "";
+
+    /// <summary>Id of its drawing; null = none.</summary>
+    [Parameter] public string? Icon { get; set; }
+
+    /// <summary>The condition or the reason; null = nothing to say.</summary>
+    [Parameter] public string? Note { get; set; }
+}

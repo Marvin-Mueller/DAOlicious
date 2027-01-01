@@ -51,3 +51,11 @@ test('Another choice under "Today for" gives the question back to the party, als
     await deletePerson(page, personId);
   }
 });
+
+test('A food without a drawing shows its first letter, never another picture', async ({ page }) => {
+  await page.goto('/design');
+  const tile = page.locator('.food-tile', { hasText: 'Topinambur' });
+  await expect(tile.locator('.food-tile__initial')).toHaveText('T');
+  await expect(tile.locator('svg')).toHaveCount(0);
+  await expect(page.locator('.food-tile', { hasText: 'Kartoffel' }).locator('.food-tile__initial')).toHaveCount(0);
+});
