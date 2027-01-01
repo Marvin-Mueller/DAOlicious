@@ -56,6 +56,90 @@ public sealed class TasteOrderTests
     }
 
     [Fact]
+    public void ADaysDishes_HaveOneForEachPerson_AndSomethingNew()
+    {
+        var extras = Praise(Kim, "pilz").Concat(Praise(Luca, "lachs")).ToDictionary();
+        var taste = Learn([Person(Kim), Person(Luca)], extras);
+        DateOnly[] days = [Monday, Monday.AddDays(1)];
+
+        var picks = DayPicks.For(Recipes, [], extras, [], days, WeekFillMode.Plain, taste);
+
+        Assert.All(picks.Values, dishes =>
+        {
+            Assert.Equal(["lachs", "pilz"], dishes.Take(2).Select(MainOf).Order());
+            Assert.False(extras.ContainsKey(dishes[2].Id));
+        });
+        Assert.Empty(picks[days[0]].Select(d => d.Id).Intersect(picks[days[1]].Select(d => d.Id)));
+    }
+
+    [Fact]
+    public void ADaysDishes_PutLastWhatSomebodyDislikes_ButNeverBelowAnotherVerdict()
+    {
+        RecipeListItem[] recipes = [Recipe("lachs-1", "lachs"), Recipe("pilz-1", "pilz"), Recipe("huhn-1", "huhn"), Recipe("linse-1", "linse", Verdict.Yellow)];
+        var taste = Learn([Person(Kim, "lachs")], NoExtras, recipes);
+
+        var dishes = DayPicks.For(recipes, [], NoExtras, [], [Monday], WeekFillMode.For(NoExtras, [Person(Kim)], toChoose: true), taste)[Monday];
+
+        Assert.Equal("lachs-1", dishes[2].Id);
+    }
+
+    /// <summary>Swaps on as the store does: every dish that goes stays on the meal, the last ten of them.</summary>
+    private static List<RecipeListItem> SwapOn(string from, WeekFillTaste wishes, Dictionary<string, RecipeExtras> extras, RecipeListItem[] recipes, int times, WeekFillMode? mode = null)
+    {
+        var meal = new PlannedMeal("m", Monday, MealSlot.Dinner, from, from, Kim);
+        List<RecipeListItem> seen = [];
+        for (var i = 0; i < times; i++)
+        {
+            seen.Add(WeekSwap.Next(recipes, [], extras, [meal], meal, mode ?? WeekFillMode.Plain, wishes)!);
+            meal = meal with { RecipeId = seen[^1].Id, SwappedAway = [.. (meal.SwappedAway ?? []).Append(meal.RecipeId).TakeLast(10)] };
+        }
+
+        return seen;
+    }
+
+    [Theory]
+    [InlineData("pilz-1")]
+    [InlineData("pilz-4")]
+    [InlineData("linse-1")]
+    [InlineData("lachs-2")]
+    public void AnotherDish_BringsLikedThenOpenThenDisliked_WhateverDishTheMealHolds(string from)
+    {
+        var extras = Praise(Kim, "pilz");
+        var wishes = new WeekFillTaste(Learn([Person(Kim, "lachs")], extras), extras, Monday);
+
+        var seen = SwapOn(from, wishes, extras, Recipes, Recipes.Length - 1);
+
+        Assert.Equal(Recipes.Length - 1, seen.Distinct().Count());
+        Assert.NotEqual(from, seen[0].Id);
+        int[] steps = [.. seen.Select(r => MainOf(r) switch { "pilz" => 0, "lachs" => 2, _ => 1 })];
+        Assert.Equal(steps.Order(), steps);
+    }
+
+    [Fact]
+    public void AnotherDish_ComesRound_AndKeepsVerdictAboveTaste()
+    {
+        RecipeListItem[] recipes = [.. Recipes, Recipe("pilz-gelb", "pilz", Verdict.Yellow)];
+        var extras = Praise(Kim, "pilz");
+        var wishes = new WeekFillTaste(Learn([Person(Kim, "lachs")], extras, recipes), extras, Monday);
+
+        var seen = SwapOn("linse-1", wishes, extras, recipes, recipes.Length * 2, WeekFillMode.For(extras, [Person(Kim, "lachs")], toChoose: true)).ConvertAll(r => r.Id);
+
+        // The liked yellow dish stays behind every green one, the disliked ones included.
+        Assert.All(Recipes, green => Assert.True(green.Id == "linse-1" || seen.IndexOf(green.Id) < seen.IndexOf("pilz-gelb")));
+        Assert.Equal(recipes.Length, seen.Distinct().Count());
+        Assert.StartsWith("pilz-", seen[seen.IndexOf("pilz-gelb") + 1], StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void AnotherDish_WithNothingLearned_StartsBehindTheDish()
+    {
+        var plain = SwapOn("linse-1", new WeekFillTaste(LearnedTaste.Nothing, NoExtras, Monday), NoExtras, Recipes, Recipes.Length);
+
+        Assert.Equal(Recipes.Length, plain.Distinct().Count());
+        Assert.Equal("linse-1", plain[^1].Id);
+    }
+
+    [Fact]
     public void Fill_GivesEachPersonTheirEvenings_AndEveryThirdToSomethingNew()
     {
         var extras = Praise(Kim, "pilz").Concat(Praise(Luca, "lachs")).ToDictionary();

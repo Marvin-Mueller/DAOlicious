@@ -61,6 +61,38 @@ public sealed class HouseholdTasteTests : IDisposable
     }
 
     [Fact]
+    public void ADishExchangedOnAPastDay_IsALightSignAgainst_ForWhoItWasFor()
+    {
+        Plan(-3, _luca.Id);
+        Plan(2, _robin.Id);
+        foreach (var meal in _plan.GetAll())
+        {
+            Assert.True(_plan.Replace(meal.Id, "soup", "Suppe", Today, swappedAway: true));
+        }
+
+        var taste = Taste();
+
+        Assert.InRange(taste.Score(_luca.Id, Pasta), -0.1, -0.001);
+        Assert.Equal(TasteStep.Open, taste.For(Pasta));
+        // Still to come: the order of "another dish" must not change while somebody swaps on.
+        Assert.Equal(0, taste.Score(_robin.Id, Pasta));
+    }
+
+    [Fact]
+    public void AnExchangeTakenBack_LeavesNoSign()
+    {
+        Plan(-3, _luca.Id);
+        var id = _plan.GetAll()[0].Id;
+        Assert.True(_plan.Replace(id, "soup", "Suppe", Today, swappedAway: true));
+        Assert.Equal(["pasta"], _plan.GetAll()[0].SwappedAway);
+
+        Assert.True(_plan.Replace(id, "pasta", "Pasta", Today));
+
+        Assert.Null(_plan.GetAll()[0].SwappedAway);
+        Assert.Equal(0, Taste().Score(_luca.Id, Pasta));
+    }
+
+    [Fact]
     public void LeftoversAndPlansAhead_AreNoRepeat()
     {
         Plan(-3, _luca.Id);
