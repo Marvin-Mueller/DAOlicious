@@ -1,0 +1,12 @@
+@using DAOlicious.Web.Shopping.Abroad
+@inject BorderView Border
+@* The way without a stamp, at a shop whose chain takes part; gone once the household has used it there. *@
+@if (Border.DigitalFor(MarketId) is { } digital)
+{
+    <a class="btn btn--quiet slip__app" href="@digital.App" target="_blank" rel="noopener noreferrer"><Icon Name="phone" /><span>@T["Shopping.Slips.App"]</span><Icon Name="external" /></a>
+}
+
+@code {
+    /// <summary>Id of the shop.</summary>
+    [Parameter, EditorRequired] public string MarketId { get; set; } = null!;
+}

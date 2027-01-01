@@ -10,7 +10,7 @@ namespace DAOlicious.Web.Shopping.Abroad;
 /// </summary>
 public static class SlipEndpoints
 {
-    /// <summary>One step of one slip: <c>id</c> and one of <c>stamped</c>, <c>redeemed</c> (1 or 0) or <c>remove</c>.</summary>
+    /// <summary>One step of one slip: <c>id</c> and one of <c>stamped</c>, <c>digital</c>, <c>redeemed</c> (1 or 0) or <c>remove</c>.</summary>
     public const string StepPath = "/shopping/slips/step";
 
     /// <summary>Something to take along: its key as <c>pack</c> or <c>unpack</c>.</summary>
@@ -28,6 +28,12 @@ public static class SlipEndpoints
     /// <summary>Field of the receipt check: ids of the slips meant.</summary>
     public const string SlipField = "slip";
 
+    /// <summary>Field of the receipt check: the scanned form has its customs stamp.</summary>
+    public const string StampedField = "slip-stamped";
+
+    /// <summary>Field of the receipt check: the customs form itself was scanned.</summary>
+    public const string PaperField = "slip-paper";
+
     /// <summary>Maps the posts.</summary>
     public static IEndpointRouteBuilder MapSlipEndpoints(this IEndpointRouteBuilder app)
     {
@@ -41,6 +47,10 @@ public static class SlipEndpoints
             else if (form.ContainsKey("redeemed"))
             {
                 slips.Redeem(id, form["redeemed"] == "1", time.GetUtcNow());
+            }
+            else if (form.ContainsKey("digital"))
+            {
+                slips.GoDigital(id, form["digital"] == "1");
             }
             else if (form.ContainsKey("stamped"))
             {
@@ -80,7 +90,16 @@ public static class SlipEndpoints
             slips.Redeem(shop.Id, [.. form[SlipField].OfType<string>()], day, now);
         }
 
-        return PaidPrice.TryParse(form[TotalField], out var total) && ExportSlip.Of(shop, day, total, home) is { } slip
-            && slips.Add(slip with { Time = form[TimeField].ToString() is { Length: > 0 and <= 20 } at ? at : null, SavedAt = now }) is { Earns: true } earned ? earned : null;
+        var earned = Earned(form, slips, shop, day, home, now);
+        if (earned is not null && form[StampedField] == "1")
+        {
+            slips.Stamp(earned.Id, stamped: true, now);
+        }
+
+        return earned;
     }
+
+    private static ExportSlip? Earned(IFormCollection form, ExportSlipStore slips, Market shop, DateOnly day, string? home, DateTimeOffset now) =>
+        PaidPrice.TryParse(form[TotalField], out var total) && ExportSlip.Of(shop, day, total, home) is { } slip
+            && slips.Add(slip with { Time = form[TimeField].ToString() is { Length: > 0 and <= 20 } at ? at : null, SavedAt = now }, paper: form[PaperField] == "1") is { Earns: true } earned ? earned : null;
 }

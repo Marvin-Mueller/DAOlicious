@@ -1,0 +1,15 @@
+@using DAOlicious.Web.Shopping.Abroad
+@* A scanned export slip the household may have already: nothing to note, only its steps. *@
+<section class="group" data-testid="paper-slips" aria-label="@T["Shopping.Abroad.Slip"]">
+    <ul class="slips__list">
+        @foreach (var slip in Slips)
+        {
+            <SlipItem Slip="slip" OnPaper="true" />
+        }
+    </ul>
+</section>
+
+@code {
+    /// <summary>The slips the paper can be.</summary>
+    [Parameter, EditorRequired] public IReadOnlyList<ExportSlip> Slips { get; set; } = [];
+}

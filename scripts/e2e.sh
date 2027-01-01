@@ -165,6 +165,9 @@ curl -sf "localhost:$new_port/healthz" >/dev/null || { cat "$new/web.log"; echo 
 
 curl -sf "localhost:$app_pages_port/healthz" >/dev/null || { cat "$data/app-pages.log"; echo "App pages do not start"; exit 1; }
 
+# Where a spec puts what the ingest would have read (a scanned form, shopping-abroad.fresh.spec.ts).
+export E2E_FRESH_DATA="$fresh"
+
 # E2E_RUN_CMD runs another check against the two demo apps instead of Playwright (the weekly
 # security scan, .github/workflows/zap.yml); it gets E2E_BASE_URL and E2E_FRESH_URL.
 if [ -n "${E2E_RUN_CMD:-}" ]; then

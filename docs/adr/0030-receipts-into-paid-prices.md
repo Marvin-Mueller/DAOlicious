@@ -63,3 +63,9 @@ draft system, without a new tab and without keeping more than needed.
   never show as open recipe drafts, and receipt jobs not in the import page's recent list.
 - New ingest dependency `pypdf` (BSD, pure Python, no cost, no account).
 
+## Amendment 2027-01-01 (export slips on paper)
+
+- `receipt.json` has a second field when the photo is a customs form for the VAT refund: `slip`, with what its customs
+  field shows (`stamped`, `open` or `unsure`). An ordinary receipt has no such field. It comes from the same call; the
+  buyer's name, address and passport number on the form are never written.
+- Only these three values are read. A form without one saved slip it surely belongs to is checked on the receipt page.

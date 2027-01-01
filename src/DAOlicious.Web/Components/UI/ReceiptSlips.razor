@@ -6,7 +6,7 @@
    has its group, js/pages/receipt-slips.js shows the one of the shop and day chosen in the form. *@
 <input type="hidden" name="@SlipEndpoints.TotalField" value="@Total.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)" />
 <input type="hidden" name="@SlipEndpoints.TimeField" value="@Time" />
-@foreach (var shop in Border.Slips.Where(s => s.RedeemedAt is null).GroupBy(s => s.MarketId, StringComparer.Ordinal))
+@foreach (var shop in Border.Slips.Where(s => Ask && s.RedeemedAt is null).GroupBy(s => s.MarketId, StringComparer.Ordinal))
 {
     var asked = shop.Key == Market?.Id && shop.Any(s => s.Day < Bought);
     <fieldset class="toggle-group receipt-slips" data-testid="receipt-slips" data-slips-of="@shop.Key" hidden="@(!asked)" disabled="@(!asked)"
@@ -37,6 +37,9 @@
 
     /// <summary>What the receipt came to.</summary>
     [Parameter, EditorRequired] public decimal Total { get; set; }
+
+    /// <summary>False for a customs form: nothing was bought with it, so nothing redeemed.</summary>
+    [Parameter] public bool Ask { get; set; } = true;
 
     /// <summary>Its printed time of day.</summary>
     [Parameter] public string? Time { get; set; }
