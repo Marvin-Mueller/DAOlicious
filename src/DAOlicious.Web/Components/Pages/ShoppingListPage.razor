@@ -48,6 +48,7 @@
                         <li><a href="@PantryEndpoints.PagePath" class="more-row" data-more-close><Icon Name="home" /><span>@T["Pantry.Title"]</span></a></li>
                     }
                     <ShopAbroad Menu />
+                    <ShopSlips Menu />
                     <li><a href="@MarketEndpoints.PagePath" class="more-row" data-more-close><Icon Name="locate" /><span>@T["Markets.Title"]</span></a></li>
                 </ul>
             </MoreSheet>
@@ -75,6 +76,7 @@
             @CountLine()
         }
         <ShopAbroad />
+        <ShopSlips />
         @if (_lines.Count > 0)
         {
             <div id="shop-together" class="shop-head__together" data-tour="shop-together">
@@ -83,6 +85,7 @@
         }
     </div>
 }
+<ShopSlips Sheet />
 
 @* What the list is for: one row, the recipes behind it. *@
 @if (_recipes.Count > 0)
