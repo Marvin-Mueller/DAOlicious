@@ -333,6 +333,12 @@ test('A scanned export slip: a new one is saved as its stamp says, a known one i
   const save = page.getByRole('button', { name: 'Speichern', exact: true });
   const slip = page.getByTestId('export-slip');
 
+  // No saved shop gives slips yet: one way on, to the shops.
+  await scanned('71,20', 'stamped');
+  await expect(page.getByLabel('Markt')).toHaveCount(0);
+  await expect(page.getByText('Markt wählen')).toHaveCount(1);
+  await expect(page.getByRole('link', { name: 'Markt wählen' })).toHaveAttribute('href', '/shopping/markets');
+
   await addShop(page, shop, 'Beispielplatz 1, 78462 Konstanz', 47.66, 9.17);
 
   // Nobody knows the purchase: the chip shows what the photo says and a tap corrects it.
@@ -350,6 +356,8 @@ test('A scanned export slip: a new one is saved as its stamp says, a known one i
   await afterPost(page, () => save.click());
   await expect(slip).toContainText(/71\.20\s€/);
   await expect(slip.getByRole('button', { name: 'Abgestempelt' })).toHaveAttribute('aria-pressed', 'false');
+
+  await expect(page.getByRole('heading', { name: 'Ausfuhrschein' })).toHaveCount(1);
 
   // The same day with another amount: the slip it could be, and its own purchase below.
   await scanned('55,10', 'open');

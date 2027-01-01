@@ -46,6 +46,10 @@ public static class PaperSlip
     public static IReadOnlyList<Market> Shops(IEnumerable<Market> markets, string? home) =>
         [.. markets.Where(m => MarketCountry.Of(m) is { } country && country != home && ExportSlip.RuleOf(country, home) is not null)];
 
+    /// <summary>Whether a form can say this amount: below every limit it was read wrong.</summary>
+    public static bool IsPossible(decimal total, string? home) =>
+        total > 0 && (home is null || !BorderRules.Default.Homes.TryGetValue(home, out var rules) || rules.Slips.Values.Any(r => total > r.Over));
+
     private static bool IsOf(ExportSlip slip, IReadOnlyList<Market> markets, string? chain) =>
         string.IsNullOrEmpty(chain)
         || (markets.FirstOrDefault(m => m.Id == slip.MarketId)?.Chain is { Length: > 0 } known

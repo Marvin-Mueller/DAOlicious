@@ -31,6 +31,9 @@ public static class SlipEndpoints
     /// <summary>Field of the receipt check: the scanned form has its customs stamp.</summary>
     public const string StampedField = "slip-stamped";
 
+    /// <summary>Field of the receipt check: the customs form itself was scanned.</summary>
+    public const string PaperField = "slip-paper";
+
     /// <summary>Maps the posts.</summary>
     public static IEndpointRouteBuilder MapSlipEndpoints(this IEndpointRouteBuilder app)
     {
@@ -98,5 +101,5 @@ public static class SlipEndpoints
 
     private static ExportSlip? Earned(IFormCollection form, ExportSlipStore slips, Market shop, DateOnly day, string? home, DateTimeOffset now) =>
         PaidPrice.TryParse(form[TotalField], out var total) && ExportSlip.Of(shop, day, total, home) is { } slip
-            && slips.Add(slip with { Time = form[TimeField].ToString() is { Length: > 0 and <= 20 } at ? at : null, SavedAt = now }) is { Earns: true } earned ? earned : null;
+            && slips.Add(slip with { Time = form[TimeField].ToString() is { Length: > 0 and <= 20 } at ? at : null, SavedAt = now }, paper: form[PaperField] == "1") is { Earns: true } earned ? earned : null;
 }

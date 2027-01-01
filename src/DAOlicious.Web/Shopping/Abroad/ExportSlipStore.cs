@@ -73,8 +73,10 @@ public sealed class ExportSlipStore(HouseholdFolder household)
     /// Adds what a receipt leaves behind. The same receipt again (shop, day and printed time, or the same amount)
     /// keeps its row; a corrected total replaces the old one while the slip is not stamped.
     /// </summary>
+    /// <param name="slip">What the receipt came to.</param>
+    /// <param name="paper">The form itself was scanned: the slip exists, and not in the customs app.</param>
     /// <returns>The slip of that receipt.</returns>
-    public ExportSlip Add(ExportSlip slip)
+    public ExportSlip Add(ExportSlip slip, bool paper = false)
     {
         ArgumentNullException.ThrowIfNull(slip);
         lock (_gate)
@@ -88,7 +90,8 @@ public sealed class ExportSlipStore(HouseholdFolder household)
                 var read = known with
                 {
                     Amount = slip.Amount,
-                    Earns = known.Amount == slip.Amount ? known.Earns : slip.Earns,
+                    Earns = known.Amount == slip.Amount && !paper ? known.Earns : slip.Earns,
+                    Digital = known.Digital && !paper,
                     Time = known.Time ?? slip.Time,
                     SavedAt = slip.SavedAt ?? known.SavedAt, // what this reading ticked is on the receipt too
                 };
@@ -97,7 +100,7 @@ public sealed class ExportSlipStore(HouseholdFolder household)
             }
 
             // The way the last slip of this shop went.
-            slip = slip with { Digital = slip.Earns && all.Find(s => s.MarketId == slip.MarketId && s.Earns) is { Digital: true } };
+            slip = slip with { Digital = !paper && slip.Earns && all.Find(s => s.MarketId == slip.MarketId && s.Earns) is { Digital: true } };
             Save([slip, .. all.Where(s => s.Earns || s.Day.AddDays(PlainDays) >= slip.Day)]);
             return slip;
         }

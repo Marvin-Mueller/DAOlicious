@@ -39,19 +39,19 @@ public static class ShoppingPriceEndpoints
             // From the receipt check (/shopping/receipt): the market and date the person confirmed there.
             var fromReceipt = form.ContainsKey(Receipts.ReceiptCheck.Marker);
             var file = form[Receipts.ReceiptCheck.Marker].ToString();
-            if (fromReceipt && names.Count == 0 && drafts.PaperSlipOf(file) is not null && markets.Favourites().All(m => m.Id != form["market"].ToString()))
-            {
-                // A customs form belongs to a shop: without one it is kept, and the page asks again.
-                return Results.LocalRedirect($"{Receipts.ReceiptCheck.PagePath}?{Receipts.ReceiptUploadEndpoints.ReceiptParam}={Uri.EscapeDataString(file)}");
-            }
-
+            // A customs form without items is only about its slip: it goes once that is saved.
+            var onlySlip = fromReceipt && names.Count == 0 && drafts.PaperSlipOf(file) is not null;
             IReadOnlyList<(string Item, string Product)> kept = [];
             IReadOnlyList<(string Item, string Product)> printed = [];
             IReadOnlyList<(string? Text, string? Item)> learned = [];
             if (fromReceipt)
             {
                 // A read photo or PDF is not kept once its prices are saved (ADR 0030, privacy).
-                drafts.DeleteReceipt(file);
+                if (!onlySlip)
+                {
+                    drafts.DeleteReceipt(file);
+                }
+
                 // Lines picked by hand for an item: their price fills an empty field, and they are remembered.
                 var sources = form["source"];
                 var lines = form["line"];
@@ -116,6 +116,16 @@ public static class ShoppingPriceEndpoints
             else
             {
                 Save(); // typed by hand
+            }
+
+            if (onlySlip && slip is null)
+            {
+                return Results.LocalRedirect($"{Receipts.ReceiptCheck.PagePath}?{Receipts.ReceiptUploadEndpoints.ReceiptParam}={Uri.EscapeDataString(file)}");
+            }
+
+            if (onlySlip)
+            {
+                drafts.DeleteReceipt(file);
             }
 
             return Results.LocalRedirect(fromReceipt

@@ -200,17 +200,74 @@ public sealed class PaperSlipTests : IDisposable
         Assert.DoesNotContain("name=\"redeemed\"", page, StringComparison.Ordinal);
     }
 
-    [Fact]
-    public async Task AFormWithoutAShop_IsKeptUntilOneIsChosen()
+    [Theory]
+    [InlineData("")]
+    [InlineData("node/3")] // a shop at home, from a page loaded earlier
+    public async Task AFormWithoutAShopAbroad_IsKeptUntilOneIsChosen(string market)
     {
         var (address, page, _) = await ScanAsync(Paper("Unbekannt", 1, "71,20"), "stamped");
         Assert.DoesNotContain("Migros Demo", page, StringComparison.Ordinal); // gives no slips
         var id = System.Web.HttpUtility.ParseQueryString(address.Query)[ReceiptUploadEndpoints.ReceiptParam]!;
 
-        using var saved = await _client.PostFormAsync(address.PathAndQuery, ShoppingPriceEndpoints.Path, [new(ReceiptCheck.Marker, id), new("market", ""), new("total", "71.20")]);
+        using var saved = await _client.PostFormAsync(address.PathAndQuery, ShoppingPriceEndpoints.Path, [new(ReceiptCheck.Marker, id), new("market", market), new("date", Today.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)), new("total", "71.20")]);
         Assert.Equal(address.PathAndQuery, saved.RequestMessage!.RequestUri!.PathAndQuery);
         Assert.NotNull(Drafts.ReceiptTextOf(id));
         Assert.Empty(Home.ExportSlips.All());
+
+        using var chosen = await _client.PostFormAsync(address.PathAndQuery, ShoppingPriceEndpoints.Path, [new(ReceiptCheck.Marker, id), new("market", Edeka.Id), new("date", Today.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)), new("total", "71.20")]);
+        Assert.Null(Drafts.ReceiptTextOf(id));
+        Assert.Equal("Edeka Demo", Assert.Single(Home.ExportSlips.All()).Market);
+    }
+
+    [Theory]
+    [InlineData("open", false)]
+    [InlineData("stamped", true)]
+    public async Task ANewForm_IsSavedAsPaper_WhereTheLastSlipWasDigital(string stamp, bool stamped)
+    {
+        var digital = Add(Lidl, 80m, 5);
+        Home.ExportSlips.GoDigital(digital.Id, true);
+        var (address, page, _) = await ScanAsync(Paper("Lidl", 1, "90,00"), stamp);
+        Assert.Contains($"name=\"{SlipEndpoints.PaperField}\" value=\"1\"", page, StringComparison.Ordinal);
+
+        List<KeyValuePair<string, string>> fields =
+            [new(ReceiptCheck.Marker, "1"), new(SlipEndpoints.PaperField, "1"), new("market", Lidl.Id), new("date", Today.AddDays(-1).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)), new("total", "90.00")];
+        if (stamped)
+        {
+            fields.Add(new(SlipEndpoints.StampedField, "1"));
+        }
+
+        using var saved = await _client.PostFormAsync(address.PathAndQuery, ShoppingPriceEndpoints.Path, [.. fields]);
+        var slip = Home.ExportSlips.All().Single(s => s.Amount == 90m);
+        Assert.Equal((false, stamped), (slip.Digital, slip.Waits));
+        Assert.True(Saved(digital.Id).Digital);
+    }
+
+    [Fact]
+    public async Task AFormWithItems_ShowsItsSlipAndTheSave_WithNothingTickedOnTheList()
+    {
+        var slip = Add(Edeka, 62.35m);
+        var (_, page, _) = await ScanAsync(Paper("Edeka", 1, "55,10").Replace("Total", "Seife 20,10\nWaschmittel 35,00\nTotal", StringComparison.Ordinal), "open");
+        Assert.DoesNotContain("Einkaufsliste ist leer", page, StringComparison.Ordinal);
+        Assert.Contains(slip.Id, page, StringComparison.Ordinal);
+        Assert.Contains("name=\"total\" value=\"55.10\"", page, StringComparison.Ordinal);
+        Assert.DoesNotContain("name=\"price\"", page, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task AnAmountTooSmallForAForm_WasReadWrong_AndIsNotOffered()
+    {
+        var (_, page, _) = await ScanAsync(Paper("Edeka", 1, "5,51"), "stamped");
+        Assert.DoesNotContain("name=\"total\"", page, StringComparison.Ordinal);
+        Assert.Contains("receipt-text", page, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task ATripAtHome_DoesNotHideTheShopAbroad()
+    {
+        _list.ChooseTrip(Swiss.Id);
+        Home.Markets.ToggleFavourite(Lidl.Id); // one shop abroad is left
+        var (_, page, _) = await ScanAsync(Paper("Unbekannt", 1, "71,20"), "stamped");
+        Assert.Contains($"value=\"{Edeka.Id}\" selected", page, StringComparison.Ordinal);
     }
 
     [Fact]

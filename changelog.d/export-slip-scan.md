@@ -10,4 +10,4 @@ spot: /shopping scan-any
 **Ausfuhrschein scannen**: Fotografiere den abgestempelten Schein mit dem runden Knopf, dann ist er abgehakt. Scheine in der deutschen Zoll-App brauchen keinen Stempel: Tippe einmal auf „Digital“, für diesen Markt merkt es sich die App.
 
 ## es
-**Escanea el formulario de exportación**: Haz una foto del formulario sellado con el botón redondo y queda marcado. Los de la app de la aduana alemana no necesitan sello: toca «Digital» una vez y la app lo recuerda para esa tienda.
+**Escanea el formulario de exportación**: Haz una foto del formulario sellado con el botón redondo y queda marcado. Los de la app de aduanas alemana no necesitan sello: toca «Digital» una vez y la app lo recuerda para esa tienda.

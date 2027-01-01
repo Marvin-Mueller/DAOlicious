@@ -3,8 +3,12 @@
 @* After saving a receipt from abroad: the export slip it earned, ready for its first tap. *@
 @if (Border.Slips.FirstOrDefault(s => s.Id == Id) is { } slip)
 {
-    <section class="group" aria-labelledby="receipt-slip">
-        <h2 id="receipt-slip" class="slip__title"><Icon Name="receipt" />@T["Shopping.Abroad.Slip"]</h2>
+    <section class="group" aria-label="@T["Shopping.Abroad.Slip"]">
+        @if (Noted > 0)
+        {
+            @* Without prices the page itself carries this title. *@
+            <h2 class="slip__title"><Icon Name="receipt" />@T["Shopping.Abroad.Slip"]</h2>
+        }
         <ul class="slips__list"><SlipItem Slip="slip" Noted="Noted" /></ul>
     </section>
 }
