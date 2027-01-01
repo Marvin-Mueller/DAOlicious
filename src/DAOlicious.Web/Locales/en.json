@@ -2938,6 +2938,7 @@
   "Shopping.Suggest.PaidThere": "Last paid {0} there",
   "Shopping.Suggest.Drugstore": "Free-from item, a drugstore is on your round",
   "Shopping.Suggest.Organic": "Free-from item, an organic shop is on your round",
+  "Shopping.Suggest.Slip": "Receipt then above €{0}",
   "Shopping.Suggest.Take": "Take it",
   "Shopping.Suggest.TakeAll": "Take all",
   "Shopping.Trip.Next": "After that",

@@ -2938,6 +2938,7 @@
   "Shopping.Suggest.PaidThere": "Zuletzt {0} dort bezahlt",
   "Shopping.Suggest.Drugstore": "Frei-von-Produkt, eine Drogerie liegt auf deiner Runde",
   "Shopping.Suggest.Organic": "Frei-von-Produkt, ein Bioladen liegt auf deiner Runde",
+  "Shopping.Suggest.Slip": "Kassenzettel dann über {0} €",
   "Shopping.Suggest.Take": "Übernehmen",
   "Shopping.Suggest.TakeAll": "Alle übernehmen",
   "Shopping.Trip.Next": "Danach",

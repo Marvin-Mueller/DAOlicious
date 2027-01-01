@@ -18,7 +18,8 @@ public sealed record ReceiptLine(string Name, decimal Amount, PackSize? Pack = n
 /// <param name="Date">Date of the purchase, when the receipt prints one.</param>
 /// <param name="Currency">ISO code, when the receipt names exactly one.</param>
 /// <param name="PrintedTotal">What was to pay, when the receipt prints it.</param>
-public sealed record ReceiptReading(IReadOnlyList<ReceiptLine> Lines, string? Chain, DateOnly? Date, string? Currency = null, decimal? PrintedTotal = null)
+/// <param name="Time">Time of day as printed beside the date; with shop and day it tells one receipt from another.</param>
+public sealed record ReceiptReading(IReadOnlyList<ReceiptLine> Lines, string? Chain, DateOnly? Date, string? Currency = null, decimal? PrintedTotal = null, string? Time = null)
 {
     /// <summary>What the receipt came to: the printed total, else the sum of what was read.</summary>
     public decimal Total => PrintedTotal ?? Lines.Sum(l => l.Amount);
@@ -81,6 +82,7 @@ public static partial class ReceiptText
         decimal? printedTotal = null;
         DateOnly? firstDate = null;
         DateOnly? stampDate = null;
+        string? stampTime = null;
         var header = true;
         int? discountTarget = null; // index of the item a discount right below may net into
         string? nameAbove = null; // a name-only row right above, for a weighed or quantity row
@@ -100,7 +102,11 @@ public static partial class ReceiptText
             if (DateOf(row) is { } date)
             {
                 firstDate ??= date;
-                stampDate ??= Time().IsMatch(row) ? date : null;
+                if (stampDate is null && Time().Match(row) is { Success: true } time)
+                {
+                    (stampDate, stampTime) = (date, time.Value.Trim());
+                }
+
             }
 
             var pendingName = nameAbove;
@@ -161,7 +167,7 @@ public static partial class ReceiptText
             discountTarget = lines.Count - 1;
         }
 
-        return new ReceiptReading(lines, chain, stampDate ?? firstDate, Currencies.Currency.In(raw), printedTotal);
+        return new ReceiptReading(lines, chain, stampDate ?? firstDate, Currencies.Currency.In(raw), printedTotal, stampTime);
     }
 
     /// <summary>

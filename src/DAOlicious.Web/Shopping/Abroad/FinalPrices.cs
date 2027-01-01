@@ -120,6 +120,9 @@ public sealed class FinalPrices(
 
     internal decimal SumAt(Market market) => count?.Sums.GetValueOrDefault(market.Id) ?? 0;
 
+    /// <summary>What is still to be bought there comes to.</summary>
+    internal decimal OpenAt(Market market) => count?.Parts.Where(p => p.Key.Market == market.Id).Sum(p => p.Value) ?? 0;
+
     /// <summary>What the line adds to that market's sum now, all its packs together.</summary>
     internal decimal PartOf(Market market, ShoppingLine line) => count?.Parts.GetValueOrDefault((market.Id, line.Key)) ?? 0;
 
@@ -183,6 +186,23 @@ public sealed class BorderRoom(FinalPrices prices)
     private readonly Dictionary<string, decimal> _used = [with(StringComparer.Ordinal)];
     private readonly Dictionary<string, decimal> _left = [with(StringComparer.Ordinal)];
     private decimal _spent;
+
+    /// <summary>The same room to try something in; the original stays as it is.</summary>
+    public BorderRoom Copy()
+    {
+        var copy = new BorderRoom(prices) { _spent = _spent };
+        foreach (var (key, kilos) in _used)
+        {
+            copy._used[key] = kilos;
+        }
+
+        foreach (var (id, sum) in _left)
+        {
+            copy._left[id] = sum;
+        }
+
+        return copy;
+    }
 
     /// <summary>Notes that a line is bought at <paramref name="to"/>; false (and nothing noted) when a limit speaks against it.</summary>
     /// <param name="line">The line.</param>

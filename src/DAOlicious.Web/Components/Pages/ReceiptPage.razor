@@ -133,7 +133,7 @@ else if (_reading is { Lines.Count: > 0 } reading)
                 </ul>
             </details>
         }
-        <ReceiptSlips Market="_market" Bought="_date" Total="reading.Total" />
+        <ReceiptSlips Market="_market" Bought="_date" Total="reading.Total" Time="@reading.Time" />
         <div class="actions">
             <button type="submit" class="btn btn--primary">@T["Shopping.Prices.Save"]</button>
             <a href="@ReceiptCheck.PagePath" class="btn btn--quiet">@(FileId is null ? T["Receipt.Again"] : T["Receipt.Another"])</a>

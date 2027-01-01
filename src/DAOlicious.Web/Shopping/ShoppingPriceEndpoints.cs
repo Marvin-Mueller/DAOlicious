@@ -91,7 +91,8 @@ public static class ShoppingPriceEndpoints
                         TripPutAway.TickForgotten(household, paid, now);
                     }
 
-                    slip = Abroad.SlipEndpoints.Settle(form, household.ExportSlips, shop, day, Abroad.MarketCountry.Home(texts.Language, markets.Favourites()), now);
+                    slip = Abroad.SlipEndpoints.Settle(form, household.ExportSlips, shop, day, Abroad.MarketCountry.Home(texts.Language, markets.Favourites()),
+                        time.GetUtcNow()); // not "now": what the receipt itself just ticked is covered by it
                 }
 
                 _ = aliases.Remember(learned, now);

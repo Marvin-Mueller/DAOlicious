@@ -22,6 +22,9 @@ public static class SlipEndpoints
     /// <summary>Field of the receipt check: slips of this shop were redeemed with it.</summary>
     public const string RedeemedField = "slips-redeemed";
 
+    /// <summary>Field of the receipt check: the receipt's printed time of day.</summary>
+    public const string TimeField = "time";
+
     /// <summary>Field of the receipt check: ids of the slips meant.</summary>
     public const string SlipField = "slip";
 
@@ -62,7 +65,7 @@ public static class SlipEndpoints
 
     /// <summary>
     /// What a saved receipt means for the slips: those the person said were redeemed with it are done,
-    /// and a receipt above the limit earns a new one.
+    /// and a receipt above the limit earns a new one. Every receipt from abroad counts towards its day.
     /// </summary>
     /// <returns>The slip of this receipt, or null.</returns>
     internal static ExportSlip? Settle(IFormCollection form, ExportSlipStore slips, Market? shop, DateOnly day, string? home, DateTimeOffset now)
@@ -77,6 +80,7 @@ public static class SlipEndpoints
             slips.Redeem(shop.Id, [.. form[SlipField].OfType<string>()], day, now);
         }
 
-        return PaidPrice.TryParse(form[TotalField], out var total) && ExportSlip.Of(shop, day, total, home) is { } slip ? slips.Add(slip) : null;
+        return PaidPrice.TryParse(form[TotalField], out var total) && ExportSlip.Of(shop, day, total, home) is { } slip
+            && slips.Add(slip with { Time = form[TimeField].ToString() is { Length: > 0 and <= 20 } at ? at : null, SavedAt = now }) is { Earns: true } earned ? earned : null;
     }
 }

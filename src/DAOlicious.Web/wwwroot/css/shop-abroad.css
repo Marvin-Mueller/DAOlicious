@@ -29,6 +29,8 @@
 .abroad__use .share-row { font: inherit; }
 .abroad__use[data-over] .share-row__count { color: inherit; font-weight: var(--weight-strong); }
 .abroad__use[data-over] .share-bar::before { background: var(--color-duty); }
+.abroad__use[data-reached] .share-bar::before { background: var(--color-gain); }
+.abroad__use[data-reached] .icon { color: var(--color-gain); }
 .abroad__meaning { margin-bottom: var(--space-4); }
 
 /* BorderScale: a sum on a bar with the two limits as marks. Its colours are its own, never the verdict's. */
@@ -70,6 +72,8 @@
 .fill-ring > .icon { width: 1.25rem; height: 1.25rem; }
 .fill-ring .fill-ring__arc { stroke: var(--color-text-2); transition: stroke-dasharray var(--dur-slow) var(--ease-soft); }
 .fill-ring[data-over] .fill-ring__arc { stroke: var(--color-duty); }
+.fill-ring[data-reached] .fill-ring__arc { stroke: var(--color-gain); }
+.fill-ring[data-reached] > .icon { color: var(--color-gain); }
 
 .abroad__row {
     display: grid;

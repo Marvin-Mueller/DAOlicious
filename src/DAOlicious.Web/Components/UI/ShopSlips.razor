@@ -21,9 +21,9 @@
             <h2 id="slips-title" class="sheet__title">@T["Shopping.Slips.Title"]</h2>
             <button type="button" class="btn btn--quiet" popovertarget="@SheetId" popovertargetaction="hide">@T["Common.Done"]</button>
         </div>
-        @if (Border.BetterInCash)
+        @if (Border.BetterInCash is { Over: { } over })
         {
-            <p class="abroad__meaning">@T["Shopping.Slips.Cash.Why", Border.Count!.Value!.SlipOver!.Value.ToString("0.##", T.Language.Culture)]</p>
+            <p class="abroad__meaning">@T["Shopping.Slips.Cash.Why", over.ToString("0.##", T.Language.Culture)]</p>
         }
         <ul class="slips__list">
             @foreach (var slip in Border.Slips)
@@ -108,7 +108,7 @@
     {
         { _trip: false } => T["Shopping.Slips.Stamp"],
         { _take: true } => T["Shopping.Slips.Title"],
-        _ when Border.BetterInCash => T["Shopping.Slips.Cash"],
+        _ when Border.BetterInCash is not null => T["Shopping.Slips.Cash"],
         _ => T["Shopping.Slips.Redeem"],
     };
 
