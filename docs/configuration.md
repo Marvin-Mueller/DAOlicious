@@ -111,6 +111,10 @@ own words (`extract_draft.py`), menu photos (`menu_photo.py`) and a host's list 
 Receipts, the sorting of photos, menu designs and the stocktake always use their own small
 model, whatever the variable says.
 
+Recipes, labels, menu photos and a host's list are read with Claude Opus 5.5 at its fast speed,
+which costs twice as much per token. Another `DAOLICIOUS_LLM_MODEL` is always asked at the
+normal speed.
+
 ## Keeping this page right
 
 `DocsTests` fails when a `Daolicious:*` key in the web app or a `DAOLICIOUS_*` variable in
