@@ -241,8 +241,9 @@ public sealed partial class ShoppingEndpointsTests
     public async Task Undo_KeepsAnAnswerGivenSince()
     {
         var next = await FinishAsync(("person", _robin.Id), ("answer", CookFinish.Good));
-        _ = new RecipeExtrasStore(Path.Combine(_dir, RecipeExtrasStore.FileName))
-            .SetTried("gratin", _robin.Id, tolerated: true, null, DateOnly.FromDateTime(DateTime.UtcNow));
+        // The household's day, not the UTC one: an answer of an earlier day does not replace this one.
+        var day = Assert.Single(Extras.Tried ?? []).On;
+        Assert.True(new RecipeExtrasStore(Path.Combine(_dir, RecipeExtrasStore.FileName)).SetTried("gratin", _robin.Id, tolerated: true, null, day));
 
         using var undo = await PostAsync("/recipe/gratin", CookFinish.UndoPath, new() { ["id"] = next.Split('=')[^1] });
 
