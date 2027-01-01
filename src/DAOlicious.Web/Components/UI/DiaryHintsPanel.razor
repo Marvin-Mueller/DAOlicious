@@ -4,119 +4,144 @@
    than otherwise, and what was eaten often without any. Counting only, phrased as hints;
    the person decides what goes onto their "does not tolerate" list. *@
 <section class="diary-hints" aria-labelledby="diary-hints-title" data-tour="diary-hints">
-    <h2 id="diary-hints-title" class="section__title">@T["Diary.Hints"]</h2>
-    <DiaryThresholdOffers Offers="Offers" PersonId="@PersonId" Saved="@Saved" UpTo="UpTo" />
-    @if (!Result.Enough)
+    @if (Waiting)
     {
-        <p class="hint">@T["Diary.Hints.NotYet"]</p>
-        <div class="diary-hints__list" data-hints-progress>
-            <ShareRow Name="@T["Diary.Hints.Meals"]" Count="@Reached(Result.Meals, DiaryPatterns.MinMeals)" Value="Result.Meals" Of="DiaryPatterns.MinMeals" />
-            <ShareRow Name="@T["Diary.Hints.MealsWithComplaints"]" Count="@Reached(Result.MealsWithComplaints, DiaryPatterns.MinMealsWithComplaints)" Value="Result.MealsWithComplaints" Of="DiaryPatterns.MinMealsWithComplaints" />
-        </div>
+        <details class="fold" data-keep-open="diary-hints">
+            <summary class="fold__summary">
+                <h2 id="diary-hints-title" class="section__title">@T["Diary.Hints"]</h2>
+                <span class="fold__value">
+                    <span class="visually-hidden">@T["Diary.Hints.Meals"] @Reached(Result.Meals, DiaryPatterns.MinMeals)</span>
+                    <ShareBar Value="Result.Meals" Of="DiaryPatterns.MinMeals" />
+                </span>
+                <Icon Name="chevron-down" Class="fold__chevron" />
+            </summary>
+            <div class="diary-hints__body">@Content</div>
+        </details>
     }
     else
     {
-        <h3 class="diary-hints__title">@T["Diary.Hints.Suspects"]</h3>
-        @if (Result.Suspects.Count == 0)
-        {
-            <p class="hint">@T["Diary.Hints.None"]</p>
-        }
-        else
-        {
-            @* What every row below counts, said once. *@
-            <p class="hint">@T["Diary.Hints.Followed"]</p>
-            <ul class="diary-hints__list">
-                @* The person's average comes first: only next to it a long bar says something. *@
-                <li class="diary-hint diary-hint--base">
-                    <span class="diary-hint__name">@T["Diary.Hints.Base"]</span>
-                    <span class="diary-hint__count">@T["Diary.Hints.CountOf", Result.MealsWithComplaints, Result.Meals]</span>
-                    <ShareBar Value="Result.MealsWithComplaints" Of="Result.Meals" />
-                </li>
-                @foreach (var hint in Result.Suspects)
-                {
-                    <li class="diary-hint">
-                        <span class="diary-hint__name">@(hint.Food is { } food ? DiaryText.FoodName(food) : DiaryText.Load(hint.Load, T))</span>
-                        <span class="diary-hint__count">@T["Diary.Hints.CountOf", hint.WithComplaints, hint.Meals]</span>
-                        <ShareBar Value="hint.WithComplaints" Of="hint.Meals" />
-                    </li>
-                }
-            </ul>
-        }
-        @if (Learnable.Count > 0 || Result.Fine.Count > 0)
-        {
-        <details class="diary-hints__more" open="@Open">
-            <summary class="diary-hints__summary">@T["Diary.Hints.More"]</summary>
-        @if (Learnable.Count > 0)
-        {
-            <form class="diary-hints__learn" method="post" action="/diary/remember" data-enhance>
-                <AntiforgeryToken />
-                <input type="hidden" name="personId" value="@PersonId" />
-                <fieldset aria-describedby="diary-learn-hint">
-                    <legend class="diary-hints__title">@T["Diary.Hints.Learn"]</legend>
-                    <p id="diary-learn-hint" class="hint">@T["Diary.Hints.Learn.Hint"]</p>
-                    <div class="chip-choices">
-                        @foreach (var name in Learnable)
-                        {
-                            <label class="chip">
-                                <input type="checkbox" name="word" value="@name" class="visually-hidden" />
-                                <Icon Name="check" Class="chip__check" />@DiaryText.FoodName(name)
-                            </label>
-                        }
-                    </div>
-                </fieldset>
-                <button type="submit" class="btn btn--secondary">@T["Recipe.Tried.Suspects.Save"]</button>
-            </form>
-        }
-        @if (Result.Fine.Count > 0)
-        {
-            <h3 class="diary-hints__title">@T["Diary.Hints.Fine"]</h3>
-            <ul class="diary-hints__list">
-                @foreach (var hint in Result.Fine)
-                {
-                    <li class="diary-hint">
-                        <span class="diary-hint__name">@DiaryText.FoodName(hint.Food ?? "")</span>
-                        <span class="diary-hint__count">@T.Plural("Diary.Hints.FineCount", hint.Meals)</span>
-                    </li>
-                }
-            </ul>
-        }
-        </details>
-        }
+        <h2 id="diary-hints-title" class="section__title">@T["Diary.Hints"]</h2>
+        @Content
     }
-    @if (DayHints.Count > 0)
-    {
-        <h3 class="diary-hints__title">@T["Diary.Hints.Days"]</h3>
-        <ul class="diary-hints__list diary-hints__days">
-            @foreach (var hint in DayHints)
-            {
-                <li class="diary-hint">
-                    <span class="diary-hint__name">@DiaryText.Factor(hint.Factor, T)</span>
-                    <span class="diary-hint__count">@T["Diary.Hints.DaysCount", hint.WithComplaints, hint.Days]</span>
-                    <ShareBar Value="hint.WithComplaints" Of="hint.Days" />
-                </li>
-            }
-        </ul>
-    }
-    @if (Unknown > 0)
-    {
-        <p class="hint diary-hints__unknown">@T.Plural("Diary.Hints.Unknown", Unknown)</p>
-    }
-    @if (Result.LeftOut > 0)
-    {
-        <p class="hint diary-hints__left-out">@T.Plural("Diary.Hints.LeftOut", Result.LeftOut, T.Plural("Diary.Hints.LeftOutDays", Result.LeftOutDays))</p>
-    }
-    <p class="hint">@T["Diary.Hints.NoDiagnosis"]</p>
-    <details class="diary-hints__more" open="@Open">
-        <summary class="diary-hints__summary">@T["Diary.Hints.Counting"]</summary>
-        <div class="hint diary-hints__how">
-            <p>@T["Diary.Hints.How", (int)DiaryPatterns.Window.TotalHours]</p>
-            <p>@T["Diary.Hints.HowFine"]</p>
-            <p>@T["Diary.Hints.Marked"]</p>
-        </div>
-    </details>
 </section>
 
 @code {
+    /// <summary>Nothing to say yet: one line with the progress until it is tapped.</summary>
+    private bool Waiting => !Open && Saved is null && !Result.Enough && Offers.Count == 0 && DayHints.Count == 0 && Unknown == 0 && Result.LeftOut == 0;
+
+    private RenderFragment Content => __builder =>
+    {
+        <DiaryThresholdOffers Offers="Offers" PersonId="@PersonId" Saved="@Saved" UpTo="UpTo" />
+        @if (!Result.Enough)
+        {
+            <p class="hint">@T["Diary.Hints.NotYet"]</p>
+            <div class="diary-hints__list" data-hints-progress>
+                <ShareRow Name="@T["Diary.Hints.Meals"]" Count="@Reached(Result.Meals, DiaryPatterns.MinMeals)" Value="Result.Meals" Of="DiaryPatterns.MinMeals" />
+                <ShareRow Name="@T["Diary.Hints.MealsWithComplaints"]" Count="@Reached(Result.MealsWithComplaints, DiaryPatterns.MinMealsWithComplaints)" Value="Result.MealsWithComplaints" Of="DiaryPatterns.MinMealsWithComplaints" />
+            </div>
+        }
+        else
+        {
+            <h3 class="diary-hints__title">@T["Diary.Hints.Suspects"]</h3>
+            @if (Result.Suspects.Count == 0)
+            {
+                <p class="hint">@T["Diary.Hints.None"]</p>
+            }
+            else
+            {
+                @* What every row below counts, said once. *@
+                <p class="hint">@T["Diary.Hints.Followed"]</p>
+                <ul class="diary-hints__list">
+                    @* The person's average comes first: only next to it a long bar says something. *@
+                    <li class="diary-hint diary-hint--base">
+                        <span class="diary-hint__name">@T["Diary.Hints.Base"]</span>
+                        <span class="diary-hint__count">@T["Diary.Hints.CountOf", Result.MealsWithComplaints, Result.Meals]</span>
+                        <ShareBar Value="Result.MealsWithComplaints" Of="Result.Meals" />
+                    </li>
+                    @foreach (var hint in Result.Suspects)
+                    {
+                        <li class="diary-hint">
+                            <span class="diary-hint__name">@(hint.Food is { } food ? DiaryText.FoodName(food) : DiaryText.Load(hint.Load, T))</span>
+                            <span class="diary-hint__count">@T["Diary.Hints.CountOf", hint.WithComplaints, hint.Meals]</span>
+                            <ShareBar Value="hint.WithComplaints" Of="hint.Meals" />
+                        </li>
+                    }
+                </ul>
+            }
+            @if (Learnable.Count > 0 || Result.Fine.Count > 0)
+            {
+            <details class="diary-hints__more" open="@Open">
+                <summary class="diary-hints__summary">@T["Diary.Hints.More"]</summary>
+            @if (Learnable.Count > 0)
+            {
+                <form class="diary-hints__learn" method="post" action="/diary/remember" data-enhance>
+                    <AntiforgeryToken />
+                    <input type="hidden" name="personId" value="@PersonId" />
+                    <fieldset aria-describedby="diary-learn-hint">
+                        <legend class="diary-hints__title">@T["Diary.Hints.Learn"]</legend>
+                        <p id="diary-learn-hint" class="hint">@T["Diary.Hints.Learn.Hint"]</p>
+                        <div class="chip-choices">
+                            @foreach (var name in Learnable)
+                            {
+                                <label class="chip">
+                                    <input type="checkbox" name="word" value="@name" class="visually-hidden" />
+                                    <Icon Name="check" Class="chip__check" />@DiaryText.FoodName(name)
+                                </label>
+                            }
+                        </div>
+                    </fieldset>
+                    <button type="submit" class="btn btn--secondary">@T["Recipe.Tried.Suspects.Save"]</button>
+                </form>
+            }
+            @if (Result.Fine.Count > 0)
+            {
+                <h3 class="diary-hints__title">@T["Diary.Hints.Fine"]</h3>
+                <ul class="diary-hints__list">
+                    @foreach (var hint in Result.Fine)
+                    {
+                        <li class="diary-hint">
+                            <span class="diary-hint__name">@DiaryText.FoodName(hint.Food ?? "")</span>
+                            <span class="diary-hint__count">@T.Plural("Diary.Hints.FineCount", hint.Meals)</span>
+                        </li>
+                    }
+                </ul>
+            }
+            </details>
+            }
+        }
+        @if (DayHints.Count > 0)
+        {
+            <h3 class="diary-hints__title">@T["Diary.Hints.Days"]</h3>
+            <ul class="diary-hints__list diary-hints__days">
+                @foreach (var hint in DayHints)
+                {
+                    <li class="diary-hint">
+                        <span class="diary-hint__name">@DiaryText.Factor(hint.Factor, T)</span>
+                        <span class="diary-hint__count">@T["Diary.Hints.DaysCount", hint.WithComplaints, hint.Days]</span>
+                        <ShareBar Value="hint.WithComplaints" Of="hint.Days" />
+                    </li>
+                }
+            </ul>
+        }
+        @if (Unknown > 0)
+        {
+            <p class="hint diary-hints__unknown">@T.Plural("Diary.Hints.Unknown", Unknown)</p>
+        }
+        @if (Result.LeftOut > 0)
+        {
+            <p class="hint diary-hints__left-out">@T.Plural("Diary.Hints.LeftOut", Result.LeftOut, T.Plural("Diary.Hints.LeftOutDays", Result.LeftOutDays))</p>
+        }
+        <p class="hint">@T["Diary.Hints.NoDiagnosis"]</p>
+        <details class="diary-hints__more" open="@Open">
+            <summary class="diary-hints__summary">@T["Diary.Hints.Counting"]</summary>
+            <div class="hint diary-hints__how">
+                <p>@T["Diary.Hints.How", (int)DiaryPatterns.Window.TotalHours]</p>
+                <p>@T["Diary.Hints.HowFine"]</p>
+                <p>@T["Diary.Hints.Marked"]</p>
+            </div>
+        </details>
+    };
+
     // A goal that is reached stays full: "10 von 10", not "14 von 10".
     private string Reached(int value, int goal) => T["Diary.Hints.CountOf", Math.Min(value, goal), goal];
 

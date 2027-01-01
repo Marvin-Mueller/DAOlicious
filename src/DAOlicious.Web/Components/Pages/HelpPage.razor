@@ -1,14 +1,13 @@
 @page "/help"
 @inject DAOlicious.Web.Operations.OpsPaths Ops
 
-@* Help and feedback (they do not belong in the settings). Reached from the "?" in the top
-   bar on every page, as a sub-page (prototype): back to where the "?" was, no tab bar. New
-   features first, then the tours of that page, all tours, background articles, questions,
+@* Help and feedback: a page of its own behind the first row of the settings, a sub-page with no
+   tab bar. New features first, then the tours of the page the settings were opened from, all tours, background articles, questions,
    feedback, and the logo with the version at the bottom. *@
 <PageTitle>@T["Page.Title", T["Help.Title"]]</PageTitle>
 
 <div class="narrow" data-help>
-<a href="@BackHref" class="back-link"><Icon Name="chevron-left" />@T["Help.Back"]</a>
+<a href="/profile" class="back-link"><Icon Name="chevron-left" />@T["Help.Back"]</a>
 <header class="page-header">
     <h1 class="page-title">@T["Help.Title"]</h1>
 </header>
@@ -38,16 +37,3 @@
 </p>
 <DaoEnzyme />
 </div>
-
-@code {
-    /// <summary>The page the "?" was tapped on (base-relative, with a leading slash).</summary>
-    [SupplyParameterFromQuery(Name = "from")] public string? From { get; set; }
-
-    /// <summary>Back to that page: only a local path. Browsers drop tabs and line breaks from a
-    /// URL before reading it, so a control character could turn "/\t/x" into "//x", another site.</summary>
-    private string BackHref => From is ['/', ..] && !From.Any(char.IsControl)
-        && !From.StartsWith("//", StringComparison.Ordinal) && !From.StartsWith("/\\", StringComparison.Ordinal)
-        && Uri.TryCreate(From, UriKind.Relative, out _)
-            ? From
-            : "/";
-}

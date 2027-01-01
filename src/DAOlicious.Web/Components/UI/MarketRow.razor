@@ -4,9 +4,105 @@
 @* One market: name, address, distance, opening hours, own-brand lines for substitutes,
    the household's notes (favourites only), route link and the favourite switch. *@
 <div class="market" id="@DomId(Market.Id)" data-scroll-here="@(ScrollHere ? "" : null)">
-    <div class="market__body">
-        <span class="market__name">@Market.Name</span>
-        <MarketFacts Market="Market" />
+    @if (Folded)
+    {
+        <details class="market__body market__fold" open="@(ScrollHere || OpenNotes)">
+            <summary class="market__summary">
+                <span class="market__name">@Market.Name<Icon Name="chevron-down" Class="market__chevron" /></span>
+                @if (StatusText(T, _status) is { } now)
+                {
+                    <span class="market__hours market__hours--@(_status.IsOpen ? "open" : "closed")"><i class="market__dot" aria-hidden="true"></i>@now</span>
+                }
+                @if (DistanceText(T, Market) is { Length: > 0 } distance)
+                {
+                    <span class="market__meta">@distance</span>
+                }
+            </summary>
+            <div class="market__more">
+                @if (AddressText(T, Market) is { Length: > 0 } address)
+                {
+                    <span class="market__meta">@address</span>
+                }
+                @if (Market.OpeningHours.Length > 0 && _status.State != OpeningState.AlwaysOpen)
+                {
+                    <span class="market__hours"><Icon Name="clock" />@Market.OpeningHours</span>
+                }
+                @More
+            </div>
+        </details>
+    }
+    else
+    {
+        <div class="market__body">
+            <span class="market__name">@Market.Name</span>
+            <MarketFacts Market="Market" />
+            @More
+        </div>
+    }
+    @if (CanFavourite && OwnMarket.IsOwn(Market))
+    {
+        @* An own shop exists only as a favourite: taking it off deletes it, so ask once. *@
+        <details class="confirm market__own-remove">
+            <summary class="btn btn--quiet market__fav" aria-label="@T["Markets.Own.Remove", Market.Name]"><Icon Name="trash" /></summary>
+            <form method="post" data-enhance action="/shopping/markets/favorite">
+                <AntiforgeryToken />
+                <input type="hidden" name="id" value="@Market.Id" />
+                <input type="hidden" name="zurueck" value="@Back" />
+                <button type="submit" class="btn btn--secondary btn--danger btn--sm">@T["Markets.Own.Remove.Confirm"]</button>
+            </form>
+        </details>
+    }
+    else if (CanFavourite)
+    {
+        <form method="post" data-enhance action="/shopping/markets/favorite">
+            <AntiforgeryToken />
+            <input type="hidden" name="id" value="@Market.Id" />
+            <input type="hidden" name="zurueck" value="@Back" />
+            <button type="submit" class="btn btn--quiet market__fav @(IsFavourite ? "market__fav--on" : "")"
+                    aria-pressed="@(IsFavourite ? "true" : "false")"
+                    aria-label="@(IsFavourite ? T["Markets.Favourite.Remove", Market.Name] : T["Markets.Favourite.Add", Market.Name])">
+                <Icon Name="heart" />
+            </button>
+        </form>
+    }
+</div>
+
+@code {
+    /// <summary>The market to show.</summary>
+    [Parameter, EditorRequired] public Market Market { get; set; } = default!;
+
+    /// <summary>Whether it is one of the household's markets.</summary>
+    [Parameter] public bool IsFavourite { get; set; }
+
+    /// <summary>One entry of a long list: name, open or closed and distance; a tap opens the rest.</summary>
+    [Parameter] public bool Folded { get; set; }
+
+    /// <summary>Whether to show the chain's own-brand lines for substitutes.</summary>
+    [Parameter] public bool ShowHints { get; set; } = true;
+
+    /// <summary>The household's notes on this market, oldest first (shown for favourites).</summary>
+    [Parameter] public IReadOnlyList<MarketNote> Notes { get; set; } = [];
+
+    /// <summary>Whether notes can be added and removed here (the markets page).</summary>
+    [Parameter] public bool CanEditNotes { get; set; }
+
+    /// <summary>Whether the heart (or, for an own shop, the bin) is offered here.</summary>
+    [Parameter] public bool CanFavourite { get; set; } = true;
+
+    /// <summary>Whether the notes sheet opens with the page (after deleting a note).</summary>
+    [Parameter] public bool OpenNotes { get; set; }
+
+    /// <summary>Whether the page scrolls to this row (after adding a note).</summary>
+    [Parameter] public bool ScrollHere { get; set; }
+
+    /// <summary>Extra buttons next to the route link ("Shop here" on the shopping list).</summary>
+    [Parameter] public RenderFragment? Actions { get; set; }
+
+    /// <summary>Page to return to after toggling the favourite.</summary>
+    [Parameter] public string Back { get; set; } = MarketEndpoints.PagePath;
+
+    private RenderFragment More => __builder =>
+    {
         <MarketNotes Market="Market" ShowHints="ShowHints" Notes="@(IsFavourite ? Notes : [])" />
         @if (IsFavourite && CanEditNotes)
         {
@@ -63,65 +159,13 @@
             <a class="market__route" href="@RouteUrl(Market)" target="_blank" rel="noopener noreferrer"
                aria-label="@T["Markets.RouteLabel", Market.Name]">@T["Markets.Route"]<Icon Name="external" /></a>
         </div>
-    </div>
-    @if (CanFavourite && OwnMarket.IsOwn(Market))
-    {
-        @* An own shop exists only as a favourite: taking it off deletes it, so ask once. *@
-        <details class="confirm market__own-remove">
-            <summary class="btn btn--quiet market__fav" aria-label="@T["Markets.Own.Remove", Market.Name]"><Icon Name="trash" /></summary>
-            <form method="post" data-enhance action="/shopping/markets/favorite">
-                <AntiforgeryToken />
-                <input type="hidden" name="id" value="@Market.Id" />
-                <input type="hidden" name="zurueck" value="@Back" />
-                <button type="submit" class="btn btn--secondary btn--danger btn--sm">@T["Markets.Own.Remove.Confirm"]</button>
-            </form>
-        </details>
-    }
-    else if (CanFavourite)
-    {
-        <form method="post" data-enhance action="/shopping/markets/favorite">
-            <AntiforgeryToken />
-            <input type="hidden" name="id" value="@Market.Id" />
-            <input type="hidden" name="zurueck" value="@Back" />
-            <button type="submit" class="btn btn--quiet market__fav @(IsFavourite ? "market__fav--on" : "")"
-                    aria-pressed="@(IsFavourite ? "true" : "false")"
-                    aria-label="@(IsFavourite ? T["Markets.Favourite.Remove", Market.Name] : T["Markets.Favourite.Add", Market.Name])">
-                <Icon Name="heart" />
-            </button>
-        </form>
-    }
-</div>
+    };
 
-@code {
-    /// <summary>The market to show.</summary>
-    [Parameter, EditorRequired] public Market Market { get; set; } = default!;
+    private OpeningStatus _status = new(OpeningState.Unknown);
 
-    /// <summary>Whether it is one of the household's markets.</summary>
-    [Parameter] public bool IsFavourite { get; set; }
-
-    /// <summary>Whether to show the chain's own-brand lines for substitutes.</summary>
-    [Parameter] public bool ShowHints { get; set; } = true;
-
-    /// <summary>The household's notes on this market, oldest first (shown for favourites).</summary>
-    [Parameter] public IReadOnlyList<MarketNote> Notes { get; set; } = [];
-
-    /// <summary>Whether notes can be added and removed here (the markets page).</summary>
-    [Parameter] public bool CanEditNotes { get; set; }
-
-    /// <summary>Whether the heart (or, for an own shop, the bin) is offered here.</summary>
-    [Parameter] public bool CanFavourite { get; set; } = true;
-
-    /// <summary>Whether the notes sheet opens with the page (after deleting a note).</summary>
-    [Parameter] public bool OpenNotes { get; set; }
-
-    /// <summary>Whether the page scrolls to this row (after adding a note).</summary>
-    [Parameter] public bool ScrollHere { get; set; }
-
-    /// <summary>Extra buttons next to the route link ("Shop here" on the shopping list).</summary>
-    [Parameter] public RenderFragment? Actions { get; set; }
-
-    /// <summary>Page to return to after toggling the favourite.</summary>
-    [Parameter] public string Back { get; set; } = MarketEndpoints.PagePath;
+    /// <inheritdoc />
+    protected override void OnParametersSet() =>
+        _status = OpeningStatus.Of(Market, Audiences.LocalNow());
 
     /// <summary>
     /// The status as shown (texts <c>Markets.Open.*</c>); null when the hours
@@ -161,8 +205,13 @@
     public static string MetaText(Texts t, Market market)
     {
         var distance = DistanceText(t, market);
+        return string.Join(" · ", new[] { AddressText(t, market), distance }.Where(x => x.Length > 0));
+    }
+
+    private static string AddressText(Texts t, Market market)
+    {
         var own = OwnMarket.IsOwn(market) ? t["Markets.Own.Tag"] : "";
-        return string.Join(" · ", new[] { own, market.Address, distance }.Where(x => x.Length > 0));
+        return string.Join(" · ", new[] { own, market.Address }.Where(x => x.Length > 0));
     }
 
     /// <summary>Element id of a market's row ("market-node-1"), the map links to it.</summary>

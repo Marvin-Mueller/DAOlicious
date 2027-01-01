@@ -46,17 +46,15 @@ public sealed class SettingsLinksTests : IDisposable
         Assert.DoesNotContain("%2Fprofile%23", html, StringComparison.Ordinal);
     }
 
-    [Theory]
-    [InlineData("%2Fweek", "/week")]
-    [InlineData("%2F%2Fevil.example", "/")]
-    [InlineData("%2F%09%2Fevil.example", "/")]
-    [InlineData("%2F%5Cevil.example", "/")]
-    [InlineData("https%3A%2F%2Fevil.example", "/")]
-    public async Task HelpPage_BackLink_OnlyToLocalPaths(string from, string expected)
+    [Fact]
+    public async Task Help_IsTheFirstRowOfTheSettings_AndLeadsBackToThem()
     {
-        var html = await _client.GetStringAsync(new Uri($"/help?from={from}", UriKind.Relative));
+        var settings = await _client.GetStringAsync(new Uri("/profile", UriKind.Relative));
+        var help = await _client.GetStringAsync(new Uri("/help?from=%2F%2Fevil.example", UriKind.Relative));
 
-        Assert.Contains($"href=\"{expected}\" class=\"back-link\"", html, StringComparison.Ordinal);
+        Assert.StartsWith("<a href=\"/help\"", settings[settings.IndexOf("<a href", settings.IndexOf("id=\"app-heading\"", StringComparison.Ordinal), StringComparison.Ordinal)..], StringComparison.Ordinal);
+        Assert.Contains("href=\"/profile\" class=\"back-link\"", help, StringComparison.Ordinal);
+        Assert.DoesNotContain("evil.example", help, StringComparison.Ordinal);
     }
 
     [Fact]

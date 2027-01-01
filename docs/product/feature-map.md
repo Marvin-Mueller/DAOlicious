@@ -244,7 +244,7 @@ other gaps).
 | Plain language as a setting, read each new step aloud | ✅ M | wish 45a (#367); plain language: Settings → Darstellung → "Texte: Einfach" shows short sentences for the verdict meanings, "why" lines, substitutes (sheet with its notes, short actions, step notes), disclaimer and empty state; new steps read aloud via the cooking-mode switch (45c) |
 | Choose the areas you use (week, shopping, costs, eating out, diary, nutrition); off = gone from tabs, recipe page, news and tours, data kept | ✅ M | ADR 0078, [features/feature-areas.md](../features/feature-areas.md); Settings → App → Areas |
 | A new household starts with the core; diary, week, nutrition, costs and "At home" join by and by, already filled; "Show everything" skips it | ✅ | ADR 0099, [features/feature-areas.md](../features/feature-areas.md) |
-| In-app feedback ("Send a wish" → GitHub issue) | ✅ | "?" top right → Feedback, the ops check files the issues |
+| In-app feedback ("Send a wish" → GitHub issue) | ✅ | settings → Help → Feedback, the ops check files the issues |
 
 ### Releases and quality
 | Feature | Status | Note |
@@ -255,10 +255,10 @@ other gaps).
 | How fast pages feel in real use: LCP, slowest tap and layout shift per area, kept 7 days, waits for the waking machine apart, no ids | ✅ | `/ops/status` `vitals`, [prod-access.md](../automation/prod-access.md) |
 | Version shown in the app (linked to the changelog) | ✅ | under Help (#56) |
 | "What's new" hint after an update (can be turned off) | ✅ M | `/news`, ADR 0010 |
-| Guided tour through new functions (optional, skippable) | ✅ M | tours, any time under "?" → "Help and feedback" |
+| Guided tour through new functions (optional, skippable) | ✅ M | tours, any time under settings → Help |
 | Knowledge articles: short, sourced background behind the "why" (histamine in food, fresh and leftovers, DAO, small amounts, lactose, how we rate, allergens and "may contain", fructose/sorbitol/FODMAP, salicylates, nickel) | ✅ M | `/knowledge/{id}`, "Mehr dazu" in the verdict panel, help section "Hintergründe" (ADR 0041, wishes 23b, 23b·); nightshades, legumes and diets later |
 | Cooking course paths: a short order of articles and kinds of dishes from the household's own recipes, progress from "How was it?" | ✅ | `/knowledge/course/{id}`, help group "Kochkurse", link on the diary's histamine phase card; first path "Low-histamine cooking: the basics" (wish 39b, [features/course-paths.md](../features/course-paths.md)) |
-| Roadmap: planned, in progress, live at a glance | ✅ M | `/roadmap` under "?" → "Help and feedback", ADR 0022 |
+| Roadmap: planned, in progress, live at a glance | ✅ M | `/roadmap` under settings → Help, ADR 0022 |
 | Onboarding on the first visit (pick a profile, explain the traffic light) | ✅ | the start page first asks for name and intolerances while only "Standard" exists (#60); the five-step tour is in the help, under the tours |
 | Well-designed empty, loading and error states on all pages | ✅ | recipe list and drawn empty states (#68), week plan and walk of the other pages (#117); diary without the recipe DB: `diary-without-db` |
 | Accessibility pass (contrast, screen reader, keyboard, font size) | ✅ S | axe (WCAG 2.2 AA) clean on every page and sheet light/dark, 200 % text without sideways scrolling, every focus stop has a ring and stays clear of the bars |

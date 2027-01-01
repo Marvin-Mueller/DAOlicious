@@ -118,6 +118,8 @@
     const openedFrom = 'dao-settings-from';
     const isSettings = path => /^\/profile(\/|$)/.test(path);
     const doors = /^\/(sign-in|invite|guest|offline)(\/|$)/; // nobody wants to go back to these
+    // Help, its news and its roadmap lead back to the settings, so they are no way out of them either.
+    const isHelp = path => /^\/(help|news|roadmap)(\/|$)/.test(path);
     const openedBySettings = url => isSettings(url.searchParams.get('from') ?? '');
     let shown = null; // the page on screen; null until the first one of this load is in
     let returning = false;
@@ -134,7 +136,7 @@
         shown = new URL(location.href);
         returning = false;
         if (!isSettings(location.pathname) || back) return;
-        if (from && (isSettings(from.pathname) || openedBySettings(from))) return;
+        if (from && (isSettings(from.pathname) || isHelp(from.pathname) || openedBySettings(from))) return;
         try {
             if (from && !doors.test(from.pathname)) sessionStorage.setItem(openedFrom, from.pathname + from.search);
             else sessionStorage.removeItem(openedFrom);
@@ -151,7 +153,12 @@
         keepWayOut();
         const link = document.querySelector('[data-settings-back]');
         if (!link) return;
-        try { link.setAttribute('href', sessionStorage.getItem(openedFrom) ?? '/'); } catch { /* keeps "/" */ }
+        try {
+            const from = sessionStorage.getItem(openedFrom) ?? '/';
+            link.setAttribute('href', from);
+            // Help offers the tours of that page first.
+            document.querySelector('.settings a[href^="/help"]')?.setAttribute('href', `/help?from=${encodeURIComponent(from.split('?')[0])}`);
+        } catch { /* keeps "/" */ }
     };
 
     window.addEventListener('scroll', onScroll, { passive: true });

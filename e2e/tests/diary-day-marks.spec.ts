@@ -26,11 +26,14 @@ test('Diary: today is marked with what else played a part, earlier days through 
     await page.goto(`/diary?person=${personId}`);
 
     const today = page.locator('.diary__else');
+    await tap(today.locator('summary'));
     await expect(page.getByRole('group', { name: 'Was sonst war' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Heute: Spielte noch etwas mit?' })).toHaveCount(0);
     await expectNoHorizontalScroll(page);
     const hint = today.locator('#diary-else-hint');
     await expect(hint).toBeHidden();
+    // The fold has finished opening.
+    await today.evaluate(e => Promise.all(e.getAnimations({ subtree: true }).map(a => a.finished)));
     const height = (await today.boundingBox())!.height;
     await tap(today.locator('button.chip', { hasText: 'Stress' }));
     await expect(today.locator('button.chip', { hasText: 'Stress' })).toHaveAttribute('aria-pressed', 'true');
@@ -105,6 +108,7 @@ test('Diary: quick taps on two chips while the first is still saving keep both',
       await route.continue();
     });
     const today = page.locator('.diary__else');
+    await tap(today.locator('summary'));
     await tap(today.locator('button.chip', { hasText: 'Alkohol' }));
     await page.waitForTimeout(150);
     await tap(today.locator('button.chip', { hasText: 'Stress' }));
@@ -129,6 +133,7 @@ test('Diary: taps still saving when the page switches to another person stay wit
       await route.continue();
     });
     const today = page.locator('.diary__else');
+    await tap(today.locator('summary'));
     await tap(today.locator('button.chip', { hasText: 'Alkohol' }));
     await tap(today.locator('button.chip', { hasText: 'Stress' }));
     await page.goto(`/diary?person=${second.personId}`);
@@ -151,6 +156,7 @@ plainTest('Diary: a chip whose save does not go out turns back', async ({ page, 
     await post('/diary/meal', { personId, what: 'Reis' });
     await page.goto(`/diary?person=${personId}`);
     await page.context().route('**/diary/day', route => route.fulfill({ status: 500 }));
+    await tap(page.locator('.diary__else summary'));
     const chip = page.locator('.diary__else button.chip', { hasText: 'Sport' });
     // Quick taps that all fail end where the chip started.
     await tap(chip);
@@ -284,6 +290,28 @@ test('Diary: chips in an instant form send their change, and keep the other mark
 
     await page.goto(`/diary?person=${personId}`);
     await expect(page.locator('.day-marks__mark')).toHaveText(['Alkohol', 'Stress']);
+  } finally {
+    await post('/profile/delete', { id: personId });
+  }
+});
+
+test('Diary: the hints wait in one row, a tap shows how far they are, and it stays open', async ({ page }, testInfo) => {
+  const { personId, post } = await ownPerson(page, `Hinweis ${testInfo.project.name}`);
+  try {
+    await page.goto(`/diary?person=${personId}`);
+    const hints = page.locator('.diary-hints');
+    await expect(hints.locator('.fold__summary .share-bar')).toBeVisible();
+    await expect(hints.locator('[data-hints-progress]')).toBeHidden();
+
+    await hints.locator('.fold__summary').click();
+    await expect(hints.locator('[data-hints-progress]')).toBeVisible();
+    await expect(hints.locator('[data-hints-progress] .share-row')).toHaveCount(2);
+    await expect(hints.getByText('Ein Hinweis, keine Diagnose')).toBeVisible();
+    await expect(hints.locator('.fold__summary .share-bar')).toBeHidden();
+    await expectNoHorizontalScroll(page);
+
+    await page.reload();
+    await expect(hints.locator('[data-hints-progress]')).toBeVisible();
   } finally {
     await post('/profile/delete', { id: personId });
   }

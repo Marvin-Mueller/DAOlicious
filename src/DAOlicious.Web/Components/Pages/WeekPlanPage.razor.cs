@@ -108,12 +108,18 @@ public partial class WeekPlanPage
         LoadGuests();
         LoadOccasions();
         LoadPicks(recipes, plan, language);
+        _proposal = !_loadError && Filler.Proposal(Audiences.Resolve(HttpContext), language, recipes) is { } proposal && proposal.WeekStart == _weekStart ? proposal : null;
+        // An empty week has read no recipe until the picks and the proposal.
+        _loadError = recipes.Failed;
         var occasions = OccasionStore.GetAll();
         _swappable = _loadError ? [] : [.. _meals
             .Where(m => m.Detail is { } dish
                 && WeekSwap.CanSwap(m.Entry, cookedIn, occasions, RecipeTags.Effective(dish.Tags, Extras.Get(dish.Id)), _today))
             .Select(m => m.Entry.Id)];
     }
+
+    /// <summary>The finished week before the shopping day, when it is the shown one.</summary>
+    private WeekProposal? _proposal;
 
     private void LoadPicks(FailSafeRecipeQuery recipes, IReadOnlyList<PlannedMeal> plan, ContentLanguage language)
     {
