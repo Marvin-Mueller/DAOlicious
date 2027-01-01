@@ -77,6 +77,7 @@ All under `Daolicious:Roadmap`, bound to `RoadmapOptions` (`Roadmap/RoadmapSourc
 |---|---|---|---|
 | `ANTHROPIC_API_KEY` | unset | Claude key. Without it the draft sources (photos, PDFs, text, posts) are hidden and the ingest stays heuristic. Hosted: Fly secret from the repo secret of the same name. | `Program.cs`, ingest |
 | `DAOLICIOUS_LLM_FIXTURE` | unset | JSON file with a fixed Claude answer for end-to-end tests; no request leaves the machine. | `Program.cs`, `extract_draft.py` |
+| `DAOLICIOUS_LLM_FIXTURE_PAUSE` | `0` | Seconds that fixed answer pauses between pieces of 24 characters, to look at results that arrive one by one. | `llm_fixture.py` |
 | `VAPID_PRIVATE_KEY` | unset (reminders off) | Key pair of the daily web push reminder (ADR 0049); the first deploy creates it as a Fly secret. | `Reminders/PushKeys.cs` |
 | `DAOLICIOUS_VERSION` | `dev` | Commit shown by `/ops/status`; the deploy sets it, the smoke test checks it. | `Program.cs` |
 | `FLY_APP_NAME` | unset | Set by Fly.io; host name for links printed by the account commands. | `Program.cs` |

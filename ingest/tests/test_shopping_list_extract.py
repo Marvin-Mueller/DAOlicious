@@ -10,14 +10,15 @@ from typing import Any
 import pytest
 
 from daolicious_ingest.extract_draft import DraftError, main
+from daolicious_ingest.llm_fixture import streamed
 from daolicious_ingest.shopping_list_extract import MAX_LINE, MAX_LINES, clean, extract_list
 
 
 def _client(*lines: str, missed: bool = False) -> Any:
     block = SimpleNamespace(type="text", text=json.dumps({"lines": lines, "missed": missed}))
     answer = SimpleNamespace(stop_reason="end_turn", content=[block])
-    create = SimpleNamespace(create=lambda **_: answer)
-    return SimpleNamespace(beta=SimpleNamespace(messages=create))
+    messages = SimpleNamespace(stream=streamed(lambda **_: answer))
+    return SimpleNamespace(beta=SimpleNamespace(messages=messages))
 
 
 @pytest.fixture

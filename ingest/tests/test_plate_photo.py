@@ -13,6 +13,7 @@ import pytest
 from PIL import Image
 
 from daolicious_ingest.extract_draft import DraftError, main
+from daolicious_ingest.llm_fixture import streamed
 from daolicious_ingest.plate_photo import (
     MAX_LINES,
     MAX_PICKS,
@@ -31,7 +32,9 @@ class FakeClient:
         self.requests: list[dict[str, Any]] = []
         self._answer = answer or {}
         self._fail = fail
-        self.beta = SimpleNamespace(messages=SimpleNamespace(create=self._create))
+        self.beta = SimpleNamespace(
+            messages=SimpleNamespace(create=self._create, stream=streamed(self._create))
+        )
 
     def _create(self, **kwargs: Any) -> Any:
         self.requests.append(kwargs)

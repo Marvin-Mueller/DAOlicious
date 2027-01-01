@@ -42,6 +42,13 @@
     const keepRefusal = refused => {
         try { if (refused) localStorage.setItem(refusedKey, '1'); else localStorage.removeItem(refusedKey); } catch { /* asks again next time */ }
     };
+    // The camera ran here before: only then does its picture take the whole screen before it is there
+    // (css/scan-any.css). Anywhere else the page would have to come back.
+    const ranKey = 'dao-camera-ran';
+    const ranBefore = () => { try { return localStorage.getItem(ranKey) !== null; } catch { return false; } };
+    const keepRan = ran => {
+        try { if (ran) localStorage.setItem(ranKey, '1'); else localStorage.removeItem(ranKey); } catch { /* the page shows first */ }
+    };
     // Allowed meanwhile in the settings: no question would come.
     const isAllowed = async () => {
         try { return (await navigator.permissions.query({ name: 'camera' })).state === 'granted'; } catch { return false; }
@@ -290,6 +297,7 @@
                 const hits = await detect(video, Boolean(anywhere));
                 // Stopped while this frame was read (another product was tapped): its code comes too late.
                 if (mine !== generation) return;
+                if (hits.length) window.dao.codeSeenAt = performance.now(); // js/pages/auto-shutter.js waits
                 const bars = hits.find(h => !h.qr);
                 const code = codeOf(bars);
                 // While things are collected (js/pages/scan-keep.js), a package's advertising must not lead away.
@@ -367,6 +375,9 @@
         shown = state;
         const view = el.querySelector('[data-scan-view]');
         if (!view) return;
+        if (state === 'live') keepRan(true);
+        else if (troubles.includes(state)) keepRan(false);
+        view.toggleAttribute('data-soon', state === 'waiting' && ranBefore());
         view.dataset.state = state;
         view.querySelector('[data-scan-nocam]')?.toggleAttribute('hidden', !troubles.includes(state));
         const owner = settingOwner();

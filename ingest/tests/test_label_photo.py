@@ -19,6 +19,7 @@ from PIL import Image
 from daolicious_ingest import product_import
 from daolicious_ingest.extract_draft import DraftError, main
 from daolicious_ingest.label_extract import extract_label, to_label
+from daolicious_ingest.llm_fixture import streamed
 from daolicious_ingest.products import LACTOSE_FREE_MARK, STATE_NO_INGREDIENTS, STATE_OK
 
 EAN13 = "4006381333931"
@@ -40,7 +41,9 @@ class FakeClient:
     def __init__(self, answer: dict[str, Any]) -> None:
         self.requests: list[dict[str, Any]] = []
         self._answer = answer
-        self.beta = SimpleNamespace(messages=SimpleNamespace(create=self._create))
+        self.beta = SimpleNamespace(
+            messages=SimpleNamespace(create=self._create, stream=streamed(self._create))
+        )
 
     def _create(self, **kwargs: Any) -> Any:
         self.requests.append(kwargs)

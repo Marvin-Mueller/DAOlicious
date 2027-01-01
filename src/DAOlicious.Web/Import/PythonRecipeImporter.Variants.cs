@@ -14,7 +14,7 @@ public sealed partial class PythonRecipeImporter
         }
 
         var (pythonPath, workingDir, dbPath) = ResolvePaths(_options);
-        var outcome = await RunPipelineAsync(
+        var outcome = await RunAloneAsync(
             pythonPath,
             workingDir,
             ["-m", "daolicious_ingest.write_variant", "--db", dbPath, "--recipe", recipeId, .. swapArgs],

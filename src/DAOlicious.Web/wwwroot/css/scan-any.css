@@ -61,16 +61,36 @@ body:has(.allergy-card--full) .scan-btn { display: none; }
 }
 .scan-view.scan-view--any { aspect-ratio: auto; width: 100%; }
 /* The size, limited on a low screen; a message in larger text may still be higher (css/scanner.css). */
-.scan-view--any::before { content: ""; width: 100%; max-height: 56dvh; aspect-ratio: 3 / 4; }
+.scan-view--any::before { content: ""; width: 100%; max-height: 62dvh; aspect-ratio: 3 / 4; }
 .scan-view--any::before,
 .scan-view--any > .scan-gate { grid-area: 1 / 1; }
-.scan-view--any .scan-view__hint {
-    inset: var(--space-3) auto auto var(--space-3);
-    max-width: calc(100% - var(--tap-min) - 3 * var(--space-3));
-    padding: var(--space-1) var(--space-3);
+/* What to do is shown, not written: the corners beckon closer when nothing was recognised for a while
+   and close in when the picture is held still. The words are read out. */
+.scan-view--any .scan-view__hint { inset: auto; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.scan-view__corners {
+    --corner: 2.25rem;
+    position: absolute;
+    inset: 12% 8% 30%;
+    border: 3px solid var(--color-on-media);
     border-radius: var(--radius-card);
-    background: color-mix(in srgb, var(--color-media) 60%, transparent);
+    /* Seen on white paper, too. */
+    box-shadow: inset var(--ring-line) color-mix(in srgb, var(--color-media) 45%, transparent);
+    opacity: 0.85;
+    mask:
+        conic-gradient(black 0 0) 0 0 / var(--corner) var(--corner),
+        conic-gradient(black 0 0) 100% 0 / var(--corner) var(--corner),
+        conic-gradient(black 0 0) 0 100% / var(--corner) var(--corner),
+        conic-gradient(black 0 0) 100% 100% / var(--corner) var(--corner);
+    mask-repeat: no-repeat;
+    pointer-events: none;
+    transition: scale var(--dur-slow) var(--ease-soft), opacity var(--dur-slow) var(--ease-soft);
 }
+@media (prefers-reduced-motion: no-preference) {
+    .scan-view:has(.scan-view__hint:not(:empty)):not([data-steady]) .scan-view__corners { animation: scan-closer calc(2 * var(--dur-hold)) var(--ease-soft) infinite; }
+}
+.scan-view[data-steady] .scan-view__corners { scale: 0.94; opacity: 1; }
+.scan-view[data-found] .scan-view__corners { visibility: hidden; }
+@keyframes scan-closer { 50% { scale: 0.88; } }
 .scan-view__shutter {
     position: absolute;
     bottom: var(--space-4);
@@ -85,6 +105,23 @@ body:has(.allergy-card--full) .scan-btn { display: none; }
     padding: var(--space-1);
     cursor: pointer;
     transition: scale var(--dur-fast) var(--ease);
+}
+/* Held still: the ring fills, then the photo is taken (js/pages/auto-shutter.js). */
+@property --shutter-ring { syntax: "<percentage>"; inherits: false; initial-value: 0%; }
+.scan-view__shutter::after {
+    content: "";
+    position: absolute;
+    inset: calc(-1 * var(--space-4));
+    border-radius: 50%;
+    opacity: 0;
+    /* A dark track, so the ring also shows on white paper. */
+    background: conic-gradient(var(--color-on-media) var(--shutter-ring), color-mix(in srgb, var(--color-media) 70%, transparent) 0);
+    mask: radial-gradient(farthest-side, transparent calc(100% - 7px), black calc(100% - 6px));
+}
+.scan-view[data-steady] .scan-view__shutter::after {
+    --shutter-ring: 100%;
+    opacity: 1;
+    transition: --shutter-ring var(--dur-hold) linear;
 }
 .scan-view__shutter:active { scale: 0.92; }
 .scan-view__shutter:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 3px; }
@@ -131,7 +168,202 @@ body:has(.allergy-card--full) .scan-btn { display: none; }
 .scan-any__choice :has(> .add-way:last-child:nth-child(3n + 2 of .add-way)) > .add-way:nth-last-child(-n + 2) { grid-column: span 3; }
 .scan-origin { margin: 0 0 var(--space-4); font: var(--type-subhead); }
 .scan-origin .btn { justify-self: start; padding-inline: 0; font: inherit; color: var(--color-accent); }
-.scan-any__kinds { text-align: center; text-wrap: balance; }
+.scan-any__kinds { display: flex; justify-content: center; gap: var(--space-4); padding: 0; list-style: none; color: var(--color-text-2); }
+.scan-any__kinds .icon { display: block; width: 1.25rem; height: 1.25rem; }
+
+/* On a phone the running picture fills the screen and the ways lie on it. It is a layer of the page,
+   not the Fullscreen API, which the iPhone does not offer for pages. It is there while the camera starts,
+   too, where it ran before (`data-soon`, js/pages/scanner.js); without a picture (a question left open, no camera, not allowed, something pasted to look at)
+   the page is back and shows why. */
+.scan-any__more, .scan-any__close { display: none; }
+@media (max-width: 47.99rem) and (scripting: enabled) {
+    html:has([data-scan-full]:not([data-scan-small]) > .scan-any__start:not([hidden]) > .scan-view--any:is([data-state="live"], [data-state="waiting"][data-soon])) {
+        overflow: hidden;
+
+        & :is(.tabbar, .scan-btn, .fsearch, .offline-bar, .scan-any > :not(.back-link, .scan-any__entry, .visually-hidden)) { display: none; }
+
+        & .back-link {
+            position: fixed;
+            top: calc(env(safe-area-inset-top) + var(--space-3));
+            left: var(--space-4);
+            z-index: calc(var(--z-bar) + 2);
+            display: grid;
+            place-items: center;
+            width: var(--tap-min);
+            height: var(--tap-min);
+            margin: 0;
+            padding: 0;
+            border-radius: 50%;
+            color: var(--color-on-media);
+            background: color-mix(in srgb, var(--color-media) 60%, transparent);
+
+            & > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+            & > .icon { display: none; }
+            & > .scan-any__close { display: block; width: 1.5rem; height: 1.5rem; }
+        }
+
+        & .scan-any__start {
+            position: fixed;
+            inset: 0;
+            z-index: calc(var(--z-bar) + 1);
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            gap: var(--space-3);
+            padding: 0 var(--space-4) calc(env(safe-area-inset-bottom) + var(--space-4));
+            background: var(--color-media);
+            animation: scan-full var(--dur-slow) var(--ease-enter);
+            @media (prefers-reduced-motion: reduce) { animation: none; }
+        }
+        & .scan-view--any {
+            position: absolute;
+            inset: 0;
+            width: auto;
+            margin: 0;
+            max-height: none;
+            border-radius: 0;
+
+            &::before { max-height: none; height: 100%; aspect-ratio: auto; }
+            & > .scan-gate { border: 0; }
+            /* Where the corners of the running picture are, so nothing jumps when it comes. */
+            & > .scan-gate::before { inset: 16% 8% 26%; }
+            /* The controls stay readable on white paper. */
+            &::after {
+                content: "";
+                position: absolute;
+                inset: auto 0 0;
+                height: 14rem;
+                background: linear-gradient(transparent, color-mix(in srgb, var(--color-media) 72%, transparent));
+                pointer-events: none;
+            }
+        }
+        & .scan-view__shutter { z-index: 1; bottom: calc(env(safe-area-inset-bottom) + var(--space-4)); }
+        & .scan-view__torch { top: calc(env(safe-area-inset-top) + var(--space-3)); right: var(--space-4); }
+        & .scan-view__corners { inset: 16% 8% 26%; }
+
+        /* What was caught, the words about it and the ways lie above each other over the picture. */
+        & .scan-any__start > :not(.scan-view--any) { position: relative; z-index: 1; }
+        & .scan-any__start > .hint { color: var(--color-on-media); text-align: center; }
+        & .scan-any__kinds {
+            align-self: center;
+            padding: var(--space-2) var(--space-4);
+            border-radius: var(--radius-pill);
+            color: var(--color-on-media);
+            background: color-mix(in srgb, var(--color-media) 60%, transparent);
+        }
+        & .scan-any__start > :is(.scan-form, .scan-any__words, .scan-any__type) { display: none; }
+        & .scan-keep {
+            max-height: 55dvh;
+            overflow-y: auto;
+            overscroll-behavior: contain;
+            padding: var(--space-3) var(--space-4);
+            border-radius: var(--radius-card);
+            background: var(--color-surface);
+        }
+        /* In the stack above the shutter, so it never lies on it. */
+        & .added-note { --toast-x: 0; inset: auto; width: auto; }
+        /* Any other message has room below close and light. */
+        & .notice--toast:not(.added-note) { inset: calc(env(safe-area-inset-top) + var(--space-3) + var(--tap-min) + var(--space-3)) auto auto 50%; }
+        /* Two on each side of the shutter, which belongs to the picture below. */
+        & .scan-any__ways {
+            display: grid;
+            grid-template-columns: 1fr 1fr 6.5rem 1fr 1fr;
+            grid-auto-flow: row;
+            align-items: center;
+            justify-items: center;
+            gap: 0;
+            min-height: 4.25rem;
+            /* The ring around the shutter reaches above it. */
+            margin-top: var(--space-4);
+            pointer-events: none;
+
+            & > * { grid-row: 1; pointer-events: auto; }
+            & > [data-scan-paste] { grid-column: 1; }
+            & > [data-scan-files] { grid-column: 2; }
+            & > .scan-any__more { grid-column: 4; display: grid; }
+            & .btn {
+                display: grid;
+                place-items: center;
+                width: 3rem;
+                min-height: 3rem;
+                padding: 0;
+                border-radius: 50%;
+                color: var(--color-on-media);
+                background: color-mix(in srgb, var(--color-media) 60%, transparent);
+            }
+            & .btn[hidden] { display: none; }
+            & > :not([data-scan-paste], [data-scan-files], .scan-any__more) { display: none; }
+            /* On a walk there is only the shutter, and its place stays free. */
+            .scan-any__entry:has([data-keep-stock]:not([hidden])) & { visibility: hidden; }
+            & .btn .icon { width: 1.5rem; height: 1.5rem; margin: 0; }
+        }
+        & .scan-any__way { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+        & :is(.back-link, .scan-view__torch, .scan-any__ways .btn):focus-visible { outline: 3px solid var(--color-on-media); outline-offset: 2px; }
+    }
+}
+@keyframes scan-full { from { opacity: 0; } }
+
+/* While a photo is read: it stays where the camera was, light passes over it, and what was read
+   appears on it line by line (ScanReading.razor). */
+.scan-reading {
+    position: relative;
+    overflow: hidden;
+    aspect-ratio: 3 / 4;
+    max-height: 62dvh;
+    width: 100%;
+    border-radius: var(--radius-card);
+    background: var(--color-media);
+    color: var(--color-on-media);
+}
+.scan-reading__photo { display: block; width: 100%; height: 100%; object-fit: cover; }
+.scan-reading__light {
+    position: absolute;
+    inset: -40% 0 auto;
+    height: 40%;
+    background: linear-gradient(transparent, color-mix(in srgb, var(--color-on-media) 38%, transparent), transparent);
+    animation: scan-light calc(2 * var(--dur-sweep)) var(--ease-soft) infinite;
+}
+@keyframes scan-light { to { translate: 0 350%; } }
+.scan-reading__kind {
+    position: absolute;
+    inset: var(--space-3) auto auto var(--space-3);
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin: 0;
+    padding: var(--space-1) var(--space-3);
+    border-radius: var(--radius-pill);
+    background: color-mix(in srgb, var(--color-media) 70%, transparent);
+    font: var(--type-subhead);
+}
+.scan-reading__text {
+    position: absolute;
+    inset: auto 0 0;
+    display: grid;
+    gap: var(--space-1);
+    padding: var(--space-6) var(--space-4) var(--space-4);
+    background: linear-gradient(transparent, color-mix(in srgb, var(--color-media) 82%, transparent) var(--space-6));
+}
+.scan-reading__text > * { margin: 0; }
+.scan-reading__title { font: var(--type-title-3); }
+/* The newest line is always in sight, older ones move up and out. */
+.scan-reading__items {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    max-height: 9lh;
+    overflow: hidden;
+    padding: 0;
+    list-style: none;
+    font: var(--type-subhead);
+}
+.scan-reading__items > li { flex: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.scan-reading :is(.scan-reading__kind, .scan-reading__title, .scan-reading__items > li) {
+    transition: opacity var(--dur-slow) var(--ease-enter), translate var(--dur-slow) var(--ease-enter);
+    @starting-style { opacity: 0; translate: 0 0.5rem; }
+}
+.scan-reading__status { font: var(--type-footnote); }
+@media (prefers-reduced-motion: reduce) { .scan-reading__light { display: none; } }
 
 /* A scanned or pasted shopping list before it goes on ours. */
 .list-check { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
@@ -150,6 +382,8 @@ body:has(.allergy-card--full) .scan-btn { display: none; }
 .paste-preview[hidden], .paste-preview [hidden] { display: none; }
 .paste-preview > * { margin: 0; }
 .paste-preview__card { overflow: hidden; animation: line-in var(--dur-slow) var(--ease-enter) both; }
+.paste-preview__do { display: flex; align-items: center; gap: var(--space-3); }
+.paste-preview__do .btn { flex: 1; }
 .paste-preview__pictures img,
 .scan-any__start--back { animation: page-fade-in var(--dur) var(--ease) both; }
 @media (prefers-reduced-motion: reduce) { .paste-preview__card { animation: page-fade-in var(--dur-fade) var(--ease) both; } }

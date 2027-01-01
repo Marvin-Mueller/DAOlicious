@@ -5,10 +5,11 @@
 1. **The picture itself says what happens.** A barcode is taken without a tap: the picture stands
    still, a frame with a tick snaps around the code and after 0.6 seconds the answer stands below the
    picture, while the camera goes on (without the script it opens as its own page). The
-   start is calm: only after five seconds without a code does one short hint stand in the picture.
+   start is calm: only after five seconds without a code do the viewfinder corners beckon closer.
    A page that keeps the camera open takes the code itself by cancelling the event `dao:scan-code`.
-2. **Shopping lists are checked before they go on ours.** Photographed or pasted, both lead to
-   `/shopping/add/{id}`, where lines can be corrected or left out. What is on the list already starts
+2. **A shopping list without doubt goes on ours at once**, with one message and an undo (item 8). Without
+   doubt means: a photo recognised as a list with every line readable, or a pasted text that says so itself, by its
+   title or boxes to tick. Any other leads to `/shopping/add/{id}`, where lines can be corrected or left out. What is on the list already starts
    unticked, whatever amount with a unit stands before or behind it, so nothing is bought twice. The page says when part of a photo could not be read. A short
    recipe can look like a list, so a pasted one can be read as a recipe from there.
 3. **A package without its barcode is read like a label.** The person compares the list of
@@ -21,7 +22,27 @@
    second without one. On `/import` barcodes are ignored and QR codes read. An
    invitation to a household is opened, scanned or pasted, and never sent. Of Instagram only posts count, not
    profiles; a post is answered with the way to its screenshots.
-6. **Typing is the way out, not a way in.** The field for a link, text or number shows when pasting is
+6. **A page held still is photographed by itself.** About three times a second the phone looks for rows of
+   letters. When they stay still for 0.6 seconds, a ring fills around the shutter for 0.9 more, then the
+   photo is taken. Moving away stops it, a code in the picture goes first, the same page is not taken
+   twice, and after six photos in ten minutes only the tap is left.
+7. **On a phone the picture fills the screen**, always and without a choice. The controls lie on it as
+   signs: close and light at the top; paste, photo or file, shutter and typing at the bottom. "Type"
+   brings the page below it back with the field, open drafts and the other ways. It fills the screen while it
+   starts, too, but only where the camera ran before, so nothing jumps on a phone without one. Without a camera, or
+   when the page has something to say, it stays a page. What to do is shown, not written: viewfinder
+   corners beckon closer after a few seconds, the ring says "hold still", signs name the kinds. The
+   words are there for screen readers.
+8. **What was added needs no page.** One message (`AddedNote.razor`, `js/pages/added-note.js`) sums up everything: a
+   symbol and a count per kind, each leads there and has its undo. More of the same adds to the count and lets it
+   stay longer. It goes after ten seconds, holds while touched, and a swipe or the cross takes it away; the camera
+   stays open meanwhile. On a phone it lies above the shutter, on a wide screen top right.
+   A change by somebody else renders the page anew and leaves the message as it is.
+   What an undo had to leave, because somebody used or changed it since, stays in the message with the reason. It reads
+   the [history](history.md), so nothing is lost with it. After an undo the photo asks what it is. A question (does
+   this product suit, what is on this menu) still opens its answer. Other features join with
+   `window.dao.added(part)`, `part` being an `AddedPart`.
+9. **Typing is the way out, not a way in.** The field for a link, text or number shows when pasting is
    refused or not possible, when there is no camera and after a wrong number. When the camera finds
    nothing, a button to it comes with the hint; its place is kept from the start. When the reader of codes
    cannot load, picture and shutter stay. For the keyboard and screen readers that button is always there.
