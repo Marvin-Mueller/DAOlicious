@@ -85,7 +85,9 @@ public sealed partial class DraftStore
         [property: JsonPropertyName("kind")] string? Kind,
         [property: JsonPropertyName("sure")] bool Sure,
         [property: JsonPropertyName("foods")] IReadOnlyList<ScannedFood>? Foods,
-        [property: JsonPropertyName("continues")] bool Continues = false);
+        [property: JsonPropertyName("continues")] bool Continues = false,
+        [property: JsonPropertyName("photos")] IReadOnlyList<int>? Photos = null,
+        [property: JsonPropertyName("also")] IReadOnlyList<ScanThing>? Also = null);
 
     /// <summary>
     /// Creates a scan folder and returns its id, or null when today's cap is reached.
@@ -181,6 +183,7 @@ public sealed partial class DraftStore
                 ScanKind.Recipe or ScanKind.Menu or ScanKind.Other or ScanKind.Food or ScanKind.Stock or _ => await CreateAsync(files, text: null, url: null, ct).ConfigureAwait(false),
             };
             await File.WriteAllTextAsync(Path.Combine(FolderOf(copy), ScanOriginFile), id, ct).ConfigureAwait(false);
+            HandOnBeside(id, copy, kind);
             return copy;
         }
         finally

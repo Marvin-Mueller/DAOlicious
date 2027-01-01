@@ -122,6 +122,13 @@ there. So one tap leads to a page with all three, the camera already running.
    the phone would not have helped with the start, the larger half of the wait that can be avoided.
 18. **On a phone the picture is a fixed layer of the page** (`css/scan-any.css`), not the Fullscreen API,
    so closing is the ordinary way back. It exists only while the picture starts or runs.
+19. **The one question about the photos may name several things**, each with the numbers of its photos
+   (`photos` and `also` in `scan.json`). That is one small call for a whole upload instead of one per
+   photo, and the model sees which pages belong together. The app splits the scan (`DraftStore.SplitScanAsync`),
+   so everything after it stays as it is for one thing. A reader whose photo shows more is told what else is in
+   it (`beside.txt`) and keeps a line when in doubt: a line too many is seen on the check page, a missing one may
+   be an allergen. Beside another thing in the same picture only a certain one counts, so a plate behind a
+   cookbook makes no row.
 
 ## Consequences
 - The photo stays a day in the scan folder, for the correction. `DraftCleanup` then deletes it, at

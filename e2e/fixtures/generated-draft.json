@@ -50,6 +50,8 @@
   "lettering": "italic",
   "kind": "recipe",
   "sure": true,
+  "photos": [1],
+  "also": [{ "kind": "shoppinglist", "sure": true, "foods": [], "photos": [2] }],
   "foods": [
     { "de": "Polenta", "text": "Polenta", "amount": "500 g", "sure": true },
     { "de": "Kapern", "text": "Kapern", "amount": "", "sure": true },

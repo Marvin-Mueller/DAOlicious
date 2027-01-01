@@ -1,0 +1,67 @@
+@using DAOlicious.Web.History
+@using DAOlicious.Web.Import
+@inject DraftStore Drafts
+@inject IImportJobScheduler Jobs
+
+@* Several things from one upload or one picture (ADR 0095): a row each, with its photo, what it is and
+   how far it is. Nothing opens by itself; what was certain is done already and has its undo here. *@
+<ul class="list scan-keep__rows scan-things" aria-live="polite" data-autorefresh="@(_rows.Any(static r => r.Waits) ? "1200" : null)">
+    @foreach (var row in _rows)
+    {
+        <li @key="row.Id" class="scan-things__row">
+            <a class="scan-keep__row" href="@row.Href" aria-busy="@(row.Waits ? "true" : null)">
+                <img class="scan-keep__thumb" src="@ScanEndpoints.PhotoHref(row.Id)" alt="" />
+                <span class="scan-things__name"><Icon Name="@row.IconName" />@row.Name</span>
+                <Icon Name="@row.Sign" />
+            </a>
+            @if (row.Added is { } added)
+            {
+                <form method="post" action="@HistoryEndpoints.UndoPath" data-enhance>
+                    <AntiforgeryToken />
+                    <input type="hidden" name="@HistoryEndpoints.IdField" value="@added.Entry" />
+                    <input type="hidden" name="@HistoryEndpoints.BackField" value="@ScanEndpoints.ThingsHref(ScanId)" />
+                    <button type="submit" class="icon-btn" aria-label="@T["Menu.Undo"]"><Icon Name="undo" /></button>
+                </form>
+            }
+        </li>
+    }
+</ul>
+
+@code {
+    /// <summary>The scan they came with.</summary>
+    [Parameter, EditorRequired] public string ScanId { get; set; } = "";
+
+    /// <summary>The icon of a kind, as on the scan's own page.</summary>
+    [Parameter, EditorRequired] public Func<ScanKind, string> IconOf { get; set; } = static _ => "";
+
+    [CascadingParameter] private HttpContext? HttpContext { get; set; }
+
+    private List<Row> _rows = [];
+
+    private sealed record Row(string Id, string Name, string IconName, string Sign, string Href, bool Waits, AddedPart? Added);
+
+    protected override void OnParametersSet() => _rows = [.. Drafts.ThingsOf(ScanId).Select(RowOf)];
+
+    private Row RowOf(string id)
+    {
+        var progress = ScanProgress.Of(id, null, Drafts, Jobs);
+        if (progress is { Phase: ScanPhase.Ready, Kind: ScanKind.Recipe } && Drafts.ScanTargetOf(id) is { } read)
+        {
+            // Its row says so: no message on top of it.
+            ImportActivity.SeeDraft(Jobs, read.DraftId, HttpContext);
+        }
+
+        var waits = progress.Phase is ScanPhase.Working or ScanPhase.Reading;
+        var added = progress.Phase == ScanPhase.Added && HttpContext is { } http ? AddedPart.Find(http, Drafts.AddedFrom(id), T) : null;
+        // Taken back: perhaps it was something else, so the photo asks.
+        var href = progress.Phase == ScanPhase.Added ? added?.Href ?? ScanEndpoints.ChooseHref(id) : ScanEndpoints.PageHref(id);
+        var sign = (waits, added, progress.Phase) switch
+        {
+            (true, _, _) => "clock",
+            (_, not null, _) => "check",
+            (_, _, ScanPhase.Ask) => "help",
+            _ => "chevron-right",
+        };
+        return new(id, added?.Words ?? ScanKeepEndpoints.NameOf(id, progress, Drafts, T), IconOf(progress.Kind ?? ScanKind.Other), sign, href, waits, added);
+    }
+}

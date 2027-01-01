@@ -208,6 +208,15 @@
             item.title = state.title;
             item.href = state.href;
             item.phase = state.phase;
+            // The photo showed more than one thing: each has a row, and none opens by itself.
+            if (state.things?.length && !item.among) {
+                item.among = true;
+                state.things.forEach(other => {
+                    const further = { id: other, title: part('working').textContent, thumb: item.thumb, among: true };
+                    catches.push(further);
+                    void watch(further);
+                });
+            }
             if (state.phase === 'stock') {
                 // Another walk is on the screen: this one keeps its row, which leads to its own check.
                 if (walk) show(); else startWalk(item, state);
@@ -224,7 +233,7 @@
                     tell(walk);
                     return;
                 }
-                if (first) { drop(item); first.href = null; first.job = null; void watch(first); show(); return; }
+                if (first) { drop(item); first.among ||= item.among; first.href = null; first.job = null; void watch(first); show(); return; }
                 item.id = id;
                 item.job = null;
                 continue;
@@ -240,7 +249,7 @@
             }
             if (state.phase === 'ready' || state.phase === 'ask') {
                 // Alone it opens by itself: one tap for one thing, as without an open camera.
-                if (catches.length === 1 && !item.kept && !walk) leave(state.href); else show();
+                if (catches.length === 1 && !item.kept && !item.among && !walk) leave(state.href); else show();
                 return;
             }
             show();

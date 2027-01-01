@@ -268,7 +268,31 @@ public sealed partial class ImportJobWorker(
     {
         var id = job.DraftId!;
         var outcome = await importer.ExtractDraftAsync(drafts.FolderOf(id), ct).ConfigureAwait(false);
-        if (outcome.IsSuccess && drafts.ScanOf(id) is { Sure: true } found)
+        if (!outcome.IsSuccess)
+        {
+            return outcome;
+        }
+
+        // Listed before this photo goes on: whoever watches it must not see it done without the others.
+        var others = await drafts.SplitScanAsync(id, ct).ConfigureAwait(false);
+        foreach (var other in others)
+        {
+            await HandOnAsync(drafts, other, job, ct).ConfigureAwait(false);
+        }
+
+        if (others.Count > 0)
+        {
+            drafts.SetThings(id, others);
+        }
+
+        await HandOnAsync(drafts, id, job, ct).ConfigureAwait(false);
+        return outcome;
+    }
+
+    /// <summary>Hands a scan to the reader for what it shows; one that is not certain waits for the person.</summary>
+    private async Task HandOnAsync(DraftStore drafts, string id, ImportJob job, CancellationToken ct)
+    {
+        if (drafts.ScanOf(id) is { Sure: true } found)
         {
             // A further page of what was scanned before it: that is read again, with all its pages.
             var scan = drafts.JoinPages(id, found.Kind) ?? id;
@@ -281,8 +305,6 @@ public sealed partial class ImportJobWorker(
                 _ = queue.TryDiscard(drafts, before.DraftId);
             }
         }
-
-        return outcome;
     }
 
     /// <summary>Keeps the picked print design for the household that described it, for a cookbook also its words and recipes, then drops the folder with the words.</summary>
