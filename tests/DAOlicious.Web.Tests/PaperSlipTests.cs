@@ -254,6 +254,15 @@ public sealed class PaperSlipTests : IDisposable
     }
 
     [Fact]
+    public async Task AFormWithItems_KeepsThePrices_WhenSomethingIsTicked()
+    {
+        _list.Toggle(ShoppingList.KeyOf("Milch"));
+        var (_, page, _) = await ScanAsync(Paper("Edeka", 1, "55,10").Replace("Total", "Seife 20,10\nWaschmittel 35,00\nTotal", StringComparison.Ordinal), "open");
+        Assert.Contains("name=\"price\"", page, StringComparison.Ordinal); // the line can be picked by hand
+        Assert.Contains($"name=\"{SlipEndpoints.StampedField}\"", page, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task AnAmountTooSmallForAForm_WasReadWrong_AndIsNotOffered()
     {
         var (_, page, _) = await ScanAsync(Paper("Edeka", 1, "5,51"), "stamped");

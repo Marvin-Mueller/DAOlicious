@@ -1,4 +1,4 @@
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { Page } from '@playwright/test';
 import { test, expect, expectNoHorizontalScroll, afterPost, addOwnLine, openItem, pickMarket, tickLine, unfoldTrip, openDone } from './fixtures';
@@ -358,6 +358,7 @@ test('A scanned export slip: a new one is saved as its stamp says, a known one i
   await expect(slip.getByRole('button', { name: 'Abgestempelt' })).toHaveAttribute('aria-pressed', 'false');
 
   await expect(page.getByRole('heading', { name: 'Ausfuhrschein' })).toHaveCount(1);
+  await expect(slip.getByRole('button', { name: 'Digital' })).toHaveCount(0); // it is on paper
 
   // The same day with another amount: the slip it could be, and its own purchase below.
   await scanned('55,10', 'open');
@@ -376,6 +377,32 @@ test('A scanned export slip: a new one is saved as its stamp says, a known one i
   await page.locator('#shop-more').getByRole('button', { name: 'Ausfuhrscheine' }).click();
   await expect(slip.getByRole('button', { name: 'Abgestempelt' })).toHaveAttribute('aria-pressed', 'true');
 
+  // Three trips there on tomorrow's weekday: the start page says what to take along, until it is packed.
+  const walks = join(process.env.E2E_FRESH_DATA!, 'market-walks.json');
+  const before = await readFile(walks, 'utf8').catch(() => '[]');
+  const favourites = JSON.parse(await readFile(join(process.env.E2E_FRESH_DATA!, 'market-favourites.json'), 'utf8')) as { id: string; name: string }[];
+  const marketId = favourites.find(m => m.name === shop)!.id;
+  const trips = [6, 13, 20].flatMap(days => [0, 1, 2, 3, 4].map(n => (
+    { marketId, item: `ding${n}`, department: 'other', at: new Date(Date.now() - days * 86_400_000 + n * 1000).toISOString() })));
+  await writeFile(walks, JSON.stringify([...JSON.parse(before), ...trips]));
+  // What the slip test above packed a minute ago would still count for this trip.
+  await writeFile(join(process.env.E2E_FRESH_DATA!, 'border-trip.json'), '[]');
+  await page.goto('/');
+  const take = page.getByTestId('take-along');
+  await expect(take).toContainText('Morgen mitnehmen');
+  await expectNoHorizontalScroll(page);
+  await afterPost(page, () => take.getByRole('button', { name: 'Ausweis' }).click());
+  await expect(page).toHaveURL(/\/$/);
+  await expect(take.getByRole('button', { name: 'Ausweis' })).toHaveAttribute('aria-pressed', 'true');
+  for (let open = await take.locator('[aria-pressed="false"]').count(); open > 0; open--) {
+    await afterPost(page, () => take.locator('[aria-pressed="false"]').first().click());
+  }
+  await expect(take).toHaveCount(0);
+  await writeFile(walks, before);
+
+  await page.goto('/shopping');
+  await page.locator('.page-header__tools > button[popovertarget="shop-more"]').click();
+  await page.locator('#shop-more').getByRole('button', { name: 'Ausfuhrscheine' }).click();
   await afterPost(page, () => slip.getByRole('button', { name: 'Abgestempelt' }).click());
   await afterPost(page, () => slip.getByRole('button', { name: /^Kein Schein/ }).click());
   await expect(slip).toHaveCount(0);

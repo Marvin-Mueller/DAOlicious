@@ -36,7 +36,7 @@
     {
         <Notice Kind="@(noted > 0 ? "success" : "info")">@(noted > 0 ? T.Plural("Shopping.Prices.Noted", noted) : T["Shopping.Prices.None"])</Notice>
     }
-    <ReceiptSlip Id="@SlipId" Noted="noted" />
+    <ReceiptSlip Id="@SlipId" Noted="noted" OnPaper="@SavedSlip" />
     <div class="actions">
         <a href="@ShoppingEndpoints.PagePath" class="btn btn--primary">@T["Receipt.ToList"]</a>
         @if (!SavedSlip)
@@ -77,7 +77,7 @@ else if (_reading is { } reading && (_slipOnly || (reading.Lines.Count > 0 && _i
         <div class="receipt-check__meta">
             <div class="field">
                 <label for="receipt-date" class="field__label">@T["Receipt.Date"]</label>
-                <input id="receipt-date" name="date" type="date" class="input" value="@_date.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)"
+                <input id="receipt-date" name="date" type="date" class="input" required="@_slipOnly" value="@_date.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)"
                        max="@_today.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)" />
             </div>
             @if (_shops.Count > 0 || !_slipOnly)
@@ -239,6 +239,9 @@ else
 
     [SupplyParameterFromQuery(Name = ShoppingPriceEndpoints.SlipParam)] private string? SlipId { get; set; }
 
+    /// <summary>The slip was saved from its scanned form.</summary>
+    [SupplyParameterFromQuery(Name = ShoppingPriceEndpoints.FormParam)] private string? Form { get; set; }
+
     /// <summary>A photo or PDF read in the background: its receipt folder and job.</summary>
     [SupplyParameterFromQuery(Name = ReceiptUploadEndpoints.ReceiptParam)] private string? FileId { get; set; }
 
@@ -269,7 +272,7 @@ else
     private bool _slipOnly;
 
     /// <summary>Back from saving such a form: a slip, and no price.</summary>
-    private bool SavedSlip => Noted == 0 && SlipId is not null;
+    private bool SavedSlip => Form is not null && SlipId is not null;
 
     private string Title => _stamp is null && !SavedSlip ? T["Receipt.Title"] : T["Shopping.Abroad.Slip"];
 
@@ -288,7 +291,8 @@ else
         _products = Products.All();
         _today = DateOnly.FromDateTime(Audiences.LocalNow());
         // The text read from an uploaded photo or PDF goes through the same check as pasted text.
-        _stamp = Drafts.PaperSlipOf(FileId);
+        // A household that gets no slips anywhere has no use for a form: then it is a receipt like any other.
+        _stamp = MarketCountry.Home(T.Language, _favourites) is null ? null : Drafts.PaperSlipOf(FileId);
         if ((_items.Count > 0 || _stamp is not null) && Text is null && Drafts.ReceiptTextOf(FileId) is { } read)
         {
             Text = read;
@@ -319,7 +323,7 @@ else
             _unmatched = rest;
         }
 
-        _slipOnly = possible && _matched.Count == 0;
+        _slipOnly = possible && (_reading.Lines.Count == 0 || (_matched.Count == 0 && !_items.Any(i => i.Done)));
         if (_slipOnly)
         {
             (_items, _unmatched) = ([], []);

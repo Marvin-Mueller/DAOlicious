@@ -34,6 +34,9 @@ public static class SlipEndpoints
     /// <summary>Field of the receipt check: the customs form itself was scanned.</summary>
     public const string PaperField = "slip-paper";
 
+    /// <summary>Field of a thing to take along: tapped on the start page, so the tap comes back there.</summary>
+    public const string TodayField = "today";
+
     /// <summary>Maps the posts.</summary>
     public static IEndpointRouteBuilder MapSlipEndpoints(this IEndpointRouteBuilder app)
     {
@@ -59,7 +62,7 @@ public static class SlipEndpoints
 
             // From the page after a receipt: back there, with the same confirmation.
             return Results.LocalRedirect(int.TryParse(form[ShoppingPriceEndpoints.NotedParam], NumberStyles.None, CultureInfo.InvariantCulture, out var noted)
-                ? $"{ReceiptCheck.PagePath}?{ShoppingPriceEndpoints.NotedParam}={noted}&{ShoppingPriceEndpoints.SlipParam}={Uri.EscapeDataString(id)}"
+                ? $"{ReceiptCheck.PagePath}?{ShoppingPriceEndpoints.NotedParam}={noted}&{ShoppingPriceEndpoints.SlipParam}={Uri.EscapeDataString(id)}{(form.ContainsKey(ShoppingPriceEndpoints.FormParam) ? $"&{ShoppingPriceEndpoints.FormParam}=1" : "")}"
                 : ShoppingEndpoints.PagePath);
         });
 
@@ -67,7 +70,7 @@ public static class SlipEndpoints
         {
             var packed = form.ContainsKey("pack");
             trips.Pack(form[packed ? "pack" : "unpack"], packed, TakeAlong.Since(list.TripStartedAt(), time.GetUtcNow()), time.GetUtcNow());
-            return Results.LocalRedirect(ShoppingEndpoints.PagePath);
+            return Results.LocalRedirect(form.ContainsKey(TodayField) ? "/" : ShoppingEndpoints.PagePath);
         });
 
         return app;

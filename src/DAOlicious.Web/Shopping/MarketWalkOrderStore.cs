@@ -103,6 +103,15 @@ public sealed class MarketWalkOrderStore(string filePath, Lock? gate = null, Hou
         }
     }
 
+    /// <summary>When lines were ticked off at some of the markets (ids).</summary>
+    public IReadOnlyList<DateTimeOffset> TickTimesAt(IReadOnlyCollection<string> marketIds)
+    {
+        lock (_gate)
+        {
+            return [.. LoadWalks().Where(t => marketIds.Contains(t.MarketId)).Select(t => t.At)];
+        }
+    }
+
     /// <summary>When a line was last ticked off at a market; null when never.</summary>
     public DateTimeOffset? LastTickAt(string marketId)
     {

@@ -89,7 +89,8 @@
 .today-head .page-header__row { min-height: var(--tap-min); }
 .today-date { margin: 0 0 var(--space-3); color: var(--color-text-2); }
 .today-places { margin-top: var(--space-4); }
-.today-shopping { margin-bottom: var(--space-4); }
+.today-shopping,
+.today-take { margin-bottom: var(--space-4); }
 .today-idea { margin-top: var(--space-6); }
 
 /* A new household (ADR 0099): what joined today pops in once; what has joined and what is to come. */

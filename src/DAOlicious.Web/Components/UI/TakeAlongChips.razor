@@ -1,0 +1,39 @@
+@using DAOlicious.Web.Shopping.Abroad
+@* What to take along across the border, each ticked with one tap: on the shopping list and, before
+   leaving, on the start page. *@
+<form method="post" data-enhance action="@SlipEndpoints.PackPath" class="slips__take" aria-labelledby="slips-take" data-testid="take-along">
+    <AntiforgeryToken />
+    @if (Today)
+    {
+        <input type="hidden" name="@SlipEndpoints.TodayField" value="1" />
+    }
+    <span id="slips-take" class="slips__label">@Label</span>
+    <span class="chip-choices">
+        @foreach (var item in Items)
+        {
+            var packed = Packed.Contains(item);
+            <button type="submit" class="chip slip__step" name="@(packed ? "unpack" : "pack")" value="@item" aria-pressed="@(packed ? "true" : "false")"><Icon Name="@Symbol(item)" />@TakeAlong.Name(item, T)</button>
+        }
+    </span>
+</form>
+
+@code {
+    /// <summary>Keys of what to take along (<see cref="TakeAlong"/>).</summary>
+    [Parameter, EditorRequired] public IReadOnlyList<string> Items { get; set; } = [];
+
+    /// <summary>What of it is packed.</summary>
+    [Parameter, EditorRequired] public IReadOnlyList<string> Packed { get; set; } = [];
+
+    /// <summary>Words in front of the chips.</summary>
+    [Parameter, EditorRequired] public string Label { get; set; } = "";
+
+    /// <summary>On the start page: a tap comes back there.</summary>
+    [Parameter] public bool Today { get; set; }
+
+    private static string Symbol(string item) => item switch
+    {
+        TakeAlong.Slips => "receipt",
+        TakeAlong.Id => "id-card",
+        _ => "snowflake",
+    };
+}

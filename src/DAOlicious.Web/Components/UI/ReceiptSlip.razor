@@ -4,12 +4,12 @@
 @if (Border.Slips.FirstOrDefault(s => s.Id == Id) is { } slip)
 {
     <section class="group" aria-label="@T["Shopping.Abroad.Slip"]">
-        @if (Noted > 0)
+        @if (!OnPaper)
         {
-            @* Without prices the page itself carries this title. *@
+            @* After a scanned form the page itself carries this title. *@
             <h2 class="slip__title"><Icon Name="receipt" />@T["Shopping.Abroad.Slip"]</h2>
         }
-        <ul class="slips__list"><SlipItem Slip="slip" Noted="Noted" /></ul>
+        <ul class="slips__list"><SlipItem Slip="slip" Noted="Noted" OnPaper="OnPaper" /></ul>
     </section>
 }
 
@@ -19,4 +19,7 @@
 
     /// <summary>How many prices the receipt noted, for the way back to this page.</summary>
     [Parameter, EditorRequired] public int Noted { get; set; }
+
+    /// <summary>Saved from its scanned form, so it is on paper.</summary>
+    [Parameter] public bool OnPaper { get; set; }
 }

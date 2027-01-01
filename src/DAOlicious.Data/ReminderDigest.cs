@@ -66,14 +66,17 @@ public static class ReminderDigest
 /// <param name="Fresh">Fish or meat to buy fresh, per planned day.</param>
 public sealed record ReminderLines(IReadOnlyList<string> Thaw, IReadOnlyList<FreshLine> Fresh)
 {
+    /// <summary>What to take along across the border, or null.</summary>
+    public TakeLine? Take { get; init; }
+
     /// <summary>True when there is nothing to say: then there is no push at all.</summary>
-    public bool IsEmpty => Thaw.Count == 0 && Fresh.Count == 0;
+    public bool IsEmpty => Thaw.Count == 0 && Fresh.Count == 0 && Take is null;
 
     /// <summary>The kinds of the lines left after keeping only <paramref name="kinds"/>.</summary>
     public ReminderLines Only(IReadOnlyCollection<ReminderKind> kinds)
     {
         ArgumentNullException.ThrowIfNull(kinds);
-        return new(kinds.Contains(ReminderKind.Thaw) ? Thaw : [], kinds.Contains(ReminderKind.Fresh) ? Fresh : []);
+        return new(kinds.Contains(ReminderKind.Thaw) ? Thaw : [], kinds.Contains(ReminderKind.Fresh) ? Fresh : []) { Take = kinds.Contains(ReminderKind.TakeAlong) ? Take : null };
     }
 }
 
@@ -81,6 +84,11 @@ public sealed record ReminderLines(IReadOnlyList<string> Thaw, IReadOnlyList<Fre
 /// <param name="Day">The planned day.</param>
 /// <param name="Items">The names, at most <see cref="FreshBuying.MaxNames"/>.</param>
 public sealed record FreshLine(DateOnly Day, IReadOnlyList<string> Items);
+
+/// <summary>What to take along on a trip across the border.</summary>
+/// <param name="Day">Day of the trip.</param>
+/// <param name="Items">Keys of the things.</param>
+public sealed record TakeLine(DateOnly Day, IReadOnlyList<string> Items);
 
 /// <summary>What a person can be reminded of (docs/plans/reminders.md, design point 2).</summary>
 public enum ReminderKind
@@ -90,4 +98,7 @@ public enum ReminderKind
 
     /// <summary>Frozen fish, meat or a dish planned tomorrow: thaw it in the fridge tonight.</summary>
     Thaw = 1,
+
+    /// <summary>Export slips, an ID and a cool bag before a trip across the border.</summary>
+    TakeAlong = 2,
 }

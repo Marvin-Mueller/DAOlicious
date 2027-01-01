@@ -23,6 +23,9 @@ public static class ShoppingPriceEndpoints
     /// <summary>Query key of the export slip the receipt earned.</summary>
     public const string SlipParam = "slip";
 
+    /// <summary>Query key: that slip was saved from its scanned form, not from a receipt.</summary>
+    public const string FormParam = "form";
+
     /// <summary>Maps <see cref="Path"/>.</summary>
     public static IEndpointRouteBuilder MapShoppingPriceEndpoints(this IEndpointRouteBuilder app)
     {
@@ -129,7 +132,7 @@ public static class ShoppingPriceEndpoints
             }
 
             return Results.LocalRedirect(fromReceipt
-                ? $"{Receipts.ReceiptCheck.PagePath}?{NotedParam}={noted}{(slip is null ? "" : $"&{SlipParam}={slip.Id}")}"
+                ? $"{Receipts.ReceiptCheck.PagePath}?{NotedParam}={noted}{(slip is null ? "" : $"&{SlipParam}={slip.Id}")}{(onlySlip ? $"&{FormParam}=1" : "")}"
                 : $"{ShoppingEndpoints.PagePath}?{NotedParam}={noted}");
         });
 
