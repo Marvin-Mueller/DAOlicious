@@ -115,6 +115,7 @@ public sealed class BreadedAndFilledNamesTests
     [InlineData("gefüllte Tomaten mit Reis", KnowledgeGap.Histamine)]
     [InlineData("Tomaten, gefüllt mit Tomatensauce", KnowledgeGap.Histamine)]
     [InlineData("Tomaten gefüllt mit Deckel", KnowledgeGap.Allergens)]
+    [InlineData("Tomaten, gefüllt mit Sauce", KnowledgeGap.Allergens)]
     [InlineData("Tomaten, gefüllt mit Strunk", KnowledgeGap.Allergens)]
     [InlineData("Tomaten gefüllt mit grünem Stiel", KnowledgeGap.Allergens)]
     [InlineData("gefüllte Tomaten (mit Hackfleisch)", KnowledgeGap.Histamine)]
