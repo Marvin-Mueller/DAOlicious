@@ -145,6 +145,10 @@ test('On its own step a running timer stands large in the step, elsewhere in the
 
   await step.getByRole('link', { name: 'Zurück' }).click();
   await expect(row).toBeVisible();
+  // Loaded on another step, the digits wait without their rise: they come in with the step.
+  await page.reload();
+  await expect(row).toBeVisible();
+  await expect(step.locator('.step-timer')).not.toHaveClass(/is-new/);
   await page.locator('.cook-step.is-current').getByRole('link', { name: 'Weiter' }).click();
   await expect(row).toBeHidden();
 
@@ -177,11 +181,44 @@ test('The timer in its step holds on a small phone with the largest text, and it
   expect(plus.height).toBeGreaterThanOrEqual(44);
   expect(plus.x + plus.width).toBeLessThanOrEqual(320);
 
-  await digits.scrollIntoViewIfNeeded();
+  await digits.evaluate(el => el.scrollIntoView({ block: 'center' }));
   await expect(row).toBeHidden();
   await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
   await expect(digits).not.toBeInViewport();
   await expect(row).toBeVisible();
-  await digits.scrollIntoViewIfNeeded();
+  await digits.evaluate(el => el.scrollIntoView({ block: 'center' }));
   await expect(row).toBeHidden();
+});
+
+test('Behind the tray of another timer the digits count as out of view, so the step\'s timer shows somewhere', async ({ page, context, baseURL }) => {
+  await context.addCookies([{ name: 'dao-text', value: 'sehr-gross', url: baseURL! }]);
+  for (const size of [{ width: 320, height: 568 }, { width: 375, height: 667 }]) {
+    await page.setViewportSize(size);
+    await page.goto('/recipe/yellow-kartoffelgratin/cook');
+    await page.evaluate(() => localStorage.clear());
+    const id = await page.locator('[data-step]:has([data-scene="oven"]):has(.timer-chip)').first().getAttribute('id');
+    await page.goto(`/recipe/yellow-kartoffelgratin/cook#${id}`);
+    const step = page.locator(`#${id}`);
+    await step.locator('.timer-chip').first().click();
+    await page.getByRole('button', { name: 'Timer starten' }).click();
+    await page.getByRole('button', { name: 'Zum Schritt' }).click();
+    await page.locator('[data-timer-new]').click();
+    await page.getByRole('button', { name: 'Timer starten' }).click();
+    await page.getByRole('button', { name: 'Zum Schritt' }).click();
+    await expect(page.locator('[data-cook-timers] .cook-timer')).toHaveCount(2);
+
+    // At rest, and at every place on the way down: the whole digits are free, or the row is there.
+    const shown = () => page.evaluate(stepId => {
+      const digits = document.querySelector(`#${CSS.escape(stepId)} .step-timer__left`)!.getBoundingClientRect();
+      const top = document.querySelector('.cook__top')!.getBoundingClientRect().bottom;
+      const tray = document.querySelector('[data-cook-timers]')!.getBoundingClientRect();
+      const free = digits.top >= top && digits.bottom <= (tray.height > 0 ? tray.top : innerHeight);
+      const rows = [...document.querySelectorAll('[data-cook-timers] .cook-timer')].filter(r => r.getBoundingClientRect().height > 0).length;
+      return { free, rows };
+    }, id!);
+    for (const y of [0, 60, 120, 180, 240, 300]) {
+      await page.evaluate(to => window.scrollTo(0, to), y);
+      await expect.poll(async () => { const s = await shown(); return s.free ? s.rows >= 1 : s.rows === 2; }, { message: `${size.width} px, scrolled to ${y}` }).toBe(true);
+    }
+  }
 });

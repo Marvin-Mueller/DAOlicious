@@ -166,29 +166,40 @@
     // On the step ----------------------------------------------------------------------
     // The timers started from a time in this step. Its address and "Schritt 3: " tell them: a time
     // set by hand has another label, and a timer moved here from another device keeps both.
-    const timersOf = step => {
+    const timersOf = (step, list) => {
         const no = $('[data-timer]', step)?.dataset.stepNo;
         const start = fill(dialog()?.dataset.textLabel, no, '');
-        return cook().timers().filter(t => Date.now() < t.end && t.label.startsWith(start)
+        return list.filter(t => Date.now() < t.end && t.label.startsWith(start)
             && t.url?.split(/[?#]/)[0] === location.pathname && t.url.endsWith(`#${step.id}`));
     };
 
-    // Scrolled away or under the bar at the top, the digits say nothing: then the timer's tray row stays.
-    const inView = el => {
+    // Scrolled away, or behind the bar at the top, the tray or back/next, the digits say nothing: then
+    // the timer's tray row stays. The tray is measured as it stands without that row, so the answer
+    // does not depend on whether the row shows right now, and the row cannot come and go.
+    const inView = (el, step, id) => {
         const box = el.getBoundingClientRect();
-        const middle = box.top + box.height / 2;
-        return box.height > 0 && middle > ($('.cook__top')?.getBoundingClientRect().bottom ?? 0) && middle < window.innerHeight;
+        const fixedTop = cover => cover && getComputedStyle(cover).position === 'fixed' ? cover.getBoundingClientRect().top : null;
+        const tray = $('[data-cook-timers]');
+        const rows = [...tray?.children ?? []].filter(row => !row.hidden);
+        const own = rows.find(row => row.dataset.timerId === id)?.getBoundingClientRect();
+        const trayTop = rows.some(row => row.dataset.timerId !== id) ? fixedTop(tray) : null;
+        const floor = trayTop === null ? fixedTop($('.cook-step__nav', step))
+            : trayTop + (own?.height ? own.height + (parseFloat(getComputedStyle(tray).rowGap) || 0) : 0);
+        return box.height > 0 && box.top >= ($('.cook__top')?.getBoundingClientRect().bottom ?? 0)
+            && box.bottom <= Math.min(floor ?? Infinity, window.innerHeight);
     };
 
     const renderStep = () => {
         if (!cook() || !$('[data-cook]')) return;
         const current = cook().currentStep();
+        const list = cook().timers();
         let here = null;
         for (const box of document.querySelectorAll('[data-step-timer]')) {
             const step = box.closest('[data-step]');
-            const t = timersOf(step).sort((a, b) => a.end - b.end)[0];
-            // Just started: the digits rise. Not when its step slides in, that is the step's own motion.
-            if (box.hidden && t) box.classList.add('is-new');
+            const t = timersOf(step, list).sort((a, b) => a.end - b.end)[0];
+            // Just started: the digits rise. Not on a step that is not shown: the class would wait there
+            // and play once the step slides in, which is the step's own motion.
+            if (box.hidden && t && step === current) box.classList.add('is-new');
             box.hidden = !t;
             step.classList.toggle('is-timed', Boolean(t));
             if (!t) continue;
@@ -198,7 +209,7 @@
             left.setAttribute('aria-label', `${time}, ${cook().texts().textOpen ?? ''}: ${t.label}`);
             setText(left, time);
             left.classList.toggle('is-long', time.length > 5);
-            if (step === current && inView(left)) here = t.id;
+            if (step === current && inView(left, step, t.id)) here = t.id;
             $('[data-step-plus]', box).hidden = Boolean(t.clock);
             step.style.setProperty('--timer-gone', String(100 - cook().share(t, Date.now()) * 100));
         }

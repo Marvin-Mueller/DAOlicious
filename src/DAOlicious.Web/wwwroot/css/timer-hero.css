@@ -193,5 +193,7 @@
     stroke-dashoffset: var(--timer-gone);
     transition: stroke-dashoffset var(--dur-tick) linear;
 }
+/* Without the `hidden` attribute, so the page keeps the room below the step (css/cooking.css): the
+   step does not grow and shrink while the row comes and goes with the scrolling. */
 .cook-timer.is-on-step,
 .cook__timers:not(:has(> :not([hidden], .is-on-step))) { display: none; }
