@@ -1,4 +1,5 @@
 import { test, expect, expectNoHorizontalScroll, afterPost, removeMeal } from './fixtures';
+import { withSmallPhoto } from './small-photo';
 import { firstLines, repeatRows } from './pdf-text';
 
 // Occasions on the week plan (docs/features/occasions.md): "Anlass" names a day's meal with a serving
@@ -125,6 +126,7 @@ test('Week plan: an occasion gets a name, a time and a timeline', async ({ page 
 });
 
 test('Week plan: a day with two dishes at one meal leads to its menu, lunch and dinner alone do not', async ({ page }) => {
+  test.slow(); // three dishes planned and a photo changed, each with its own pages
   let day = '';
   const plan = async (dish: string, meal: string) => {
     await page.goto(`/recipe/${dish}`);
@@ -161,6 +163,16 @@ test('Week plan: a day with two dishes at one meal leads to its menu, lunch and 
     const cover = page.getByTestId('menu-cover');
     await expect(cover.locator('.menu-item__title')).toHaveText(dishes);
     await expect(cover.locator('.menu-paper__art')).toHaveCount(drawn);
+
+    // The first dish's photo is too small for a sheet: tile and menu take the same other one.
+    await withSmallPhoto(page, 'yellow-kartoffelstock', async () => {
+      await page.goto(`/week?from=${day}`);
+      const photo = await tile().locator('.menu-paper__photo img').getAttribute('src');
+      expect(photo).toMatch(/kartoffelgratin|pasta/);
+      await tile().click();
+      await expect(cover.locator('.menu-paper__photo')).toHaveAttribute('data-permanent', photo!);
+      await expect(cover.locator('.menu-paper__photo')).toBeVisible();
+    });
   } finally {
     await page.goto(`/week?from=${day}`);
     for (let left = await block().locator('.plan-meal').count(); left > 0; left--) {

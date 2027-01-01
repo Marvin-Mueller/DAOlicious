@@ -9,7 +9,7 @@ namespace DAOlicious.Web.Cookbooks;
 /// Puts the printed cookbook together (docs/features/printed-cookbook.md) from the stored favourites,
 /// recipes and flags, with the runtime rule only (ADR 0001).
 /// </summary>
-public sealed class CookbookBuilder(CookbookStore books, RecipeExtrasStore extras, AudienceResolver audiences, PaperRecipes paper)
+public sealed class CookbookBuilder(CookbookStore books, RecipeExtrasStore extras, AudienceResolver audiences, PaperRecipes paper, RecipePhotoFiles files)
 {
     /// <summary>Most own photos below the text of a recipe.</summary>
     private const int MorePhotos = 3;
@@ -38,13 +38,13 @@ public sealed class CookbookBuilder(CookbookStore books, RecipeExtrasStore extra
             }
         }
 
-        var usualCover = printed.Find(p => IsOwnPhoto(p.Sheet.Image))
-            ?? printed.Find(p => p.Sheet.Image is not null);
+        var usualCover = printed.Find(p => IsOwnPhoto(p.Sheet.Image) && files.FillsASheet(p.Sheet.Image))
+            ?? printed.Find(p => files.FillsASheet(p.Sheet.Image));
         return new PrintedCookbook(
             [.. favourites.Select(f => new CookbookChoice(f.Item.Id, f.Item.Title, f.Chapter, !leftOut.Contains(f.Item.Id), RecipeImage.For(f.Item.ImagePath, f.Extras) is not null))],
             printed,
             household,
-            printed.Find(p => p.Id == book.Cover && p.Sheet.Image is not null) ?? usualCover,
+            printed.Find(p => p.Id == book.Cover && files.FillsASheet(p.Sheet.Image)) ?? usualCover,
             usualCover)
         {
             NotGiven = chosen.Count - given.Count,
@@ -60,7 +60,7 @@ public sealed class CookbookBuilder(CookbookStore books, RecipeExtrasStore extra
     /// <param name="source">The loaded list.</param>
     /// <param name="recipes">Where the hidden favourites are read.</param>
     /// <param name="language">The reader's language, which decides the order.</param>
-    public static string? CoverPhoto(Cookbook book, RecipeListSource source, IRecipeQuery recipes, ContentLanguage language)
+    public string? CoverPhoto(Cookbook book, RecipeListSource source, IRecipeQuery recipes, ContentLanguage language)
     {
         ArgumentNullException.ThrowIfNull(book);
         ArgumentNullException.ThrowIfNull(source);
@@ -75,9 +75,10 @@ public sealed class CookbookBuilder(CookbookStore books, RecipeExtrasStore extra
             .Where(f => book.LeftOut?.Contains(f.Item.Id, StringComparer.Ordinal) != true && MayBeGiven(book, f))
             .Take(PrintedCookbook.MaxRecipes)
             .Select(f => (f.Item.Id, Photo: PhotoOf(f.Item.ImagePath, f.Extras, book.Gift && IsForeign(f.Item.SourceUrl, f.Extras))))
-            .Where(p => p.Photo is not null)
             .ToList();
-        return photos.Find(p => p.Id == book.Cover).Photo ?? photos.Find(p => IsOwnPhoto(p.Photo)).Photo ?? photos.FirstOrDefault().Photo;
+        // In this order, so that only the photos up to the first large one are opened.
+        return photos.Where(p => p.Id == book.Cover).Concat(photos.Where(p => IsOwnPhoto(p.Photo))).Concat(photos)
+            .Select(p => p.Photo).FirstOrDefault(files.FillsASheet);
     }
 
     /// <summary>The favourites in the order they are printed.</summary>

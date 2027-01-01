@@ -2,7 +2,7 @@
 // drawn into the picture itself: a CSS mask or gradient reaches the PDF as a soft mask, which Apple's
 // viewer has shown as solid pink. Without script the photo ends in a straight edge.
 (() => {
-    // A small photo stretched across the sheet prints as mush: it takes the corner of the sheet instead.
+    // A small photo stretched across the sheet prints as mush: it takes the corner of the sheet instead (the same number as in RecipePhotoFiles).
     const sharpFrom = 800;
     // A4 width at about 200 dpi; more only makes the print slower.
     const maxWidth = 1650;
@@ -109,7 +109,8 @@
         const small = photo.naturalWidth < sharpFrom;
         const dark = lightness(edgeColour(photo)) < darkBelow;
         const sheet = img.closest('.menu-paper');
-        // The overview has room for a large photo or none: without one it stays plain type.
+        // The overview has room for a large photo or none. The server leaves a small one out already (RecipePhotoFiles),
+        // so this is for a file whose size it could not read.
         const bare = small && sheet.classList.contains('menu-cover');
         sheet.classList.toggle('menu-paper--bare', bare);
         if (bare) return;

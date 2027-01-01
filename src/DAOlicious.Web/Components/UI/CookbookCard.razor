@@ -2,6 +2,7 @@
 @using DAOlicious.Web.Planning
 @using DAOlicious.Web.Recipes
 @inject CookbookStore Books
+@inject CookbookBuilder Builder
 @inject MenuDesignStore Designs
 @inject DAOlicious.Data.IRecipeQuery Recipes
 
@@ -27,7 +28,7 @@
     {
         _book = Books.Get();
         _title = _book.Title ?? T["Cookbook.Name.Default"];
-        _photo = Source is null ? null : CookbookBuilder.CoverPhoto(_book, Source, Recipes, T.Language.Content);
+        _photo = Source is null ? null : Builder.CoverPhoto(_book, Source, Recipes, T.Language.Content);
         _design = _book.DesignFrom(Designs.GetAll(), _photo is not null);
     }
 }

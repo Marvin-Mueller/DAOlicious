@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { test as plain, type Page } from '@playwright/test';
 import { test, expect, expectNoHorizontalScroll, afterInstant, afterPost } from './fixtures';
 import { firstLines } from './pdf-text';
+import { withSmallPhoto } from './small-photo';
 
 // The printed cookbook (docs/features/printed-cookbook.md): from a heart to a book on paper.
 // Favourites and the book are shared server state, so only the phone run changes them.
@@ -59,6 +60,16 @@ test('A favourite becomes a cookbook, to keep or to give away', async ({ page },
   const light = await shape(false);
   expect(light.gap).toBe(0);
   expect(await shape(true)).toEqual(light);
+
+  // Too small for a sheet: the drawing takes the photo's place, on the card as on the cover.
+  await withSmallPhoto(page, 'red-shakshuka', async () => {
+    for (const [path, place] of [['/recipes', 'cookbook-card'], ['/cookbook', 'cookbook-cover']]) {
+      await page.goto(path);
+      await expect(page.getByTestId(place).locator('.menu-paper__art')).toBeVisible();
+      await expect(page.getByTestId(place).locator('.menu-paper__photo')).toHaveCount(0);
+    }
+  });
+  await page.goto('/cookbook');
 
   // Bound by a printer: the PDF, a warning about what the printer reads, and where to order.
   await orderBook(page);

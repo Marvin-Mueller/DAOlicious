@@ -3,12 +3,10 @@ using DAOlicious.Data;
 using DAOlicious.Web.Components.UI;
 using DAOlicious.Web.Import;
 using DAOlicious.Web.Localization;
-using DAOlicious.Web.Operations;
 using DAOlicious.Web.Planning;
 using DAOlicious.Web.Recipes;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Web;
-using Microsoft.Extensions.FileProviders;
 
 namespace DAOlicious.Web.Cookbooks;
 
@@ -17,13 +15,11 @@ namespace DAOlicious.Web.Cookbooks;
 /// <c>/cookbook</c> as markup, and the files they show. The ingest reads no other file.
 /// </summary>
 public sealed class CookbookSheets(
-    CookbookBuilder builder, MenuDesignStore designs, IRecipeQuery recipes, RecipePhotoStore photos,
-    OpsPaths paths, IWebHostEnvironment web, IServiceProvider services, ILoggerFactory logs)
+    CookbookBuilder builder, MenuDesignStore designs, IRecipeQuery recipes, RecipePhotoFiles photos,
+    IWebHostEnvironment web, IServiceProvider services, ILoggerFactory logs)
 {
     /// <summary>Version of the contract with <c>daolicious_ingest.book_pdf</c>.</summary>
     private const int Version = 1;
-
-    private const string DownloadedImages = "/recipe-images/";
 
     private static readonly string[] Fonts = ["fonts/fraunces-soft-latin.woff2", "fonts/fraunces-soft-italic-latin.woff2", "fonts/hankengrotesk-latin.woff2"];
 
@@ -44,7 +40,7 @@ public sealed class CookbookSheets(
         var files = new Dictionary<string, string>(StringComparer.Ordinal);
         string? Shown(string? image)
         {
-            if (image is null || FileOf(image) is not { } file)
+            if (image is null || photos.Find(image) is not { } file)
             {
                 return null;
             }
@@ -113,21 +109,4 @@ public sealed class CookbookSheets(
     private static async Task<string> RenderAsync<T>(HtmlRenderer renderer, Dictionary<string, object?> parameters)
         where T : IComponent =>
         (await renderer.RenderComponentAsync<T>(ParameterView.FromDictionary(parameters)).ConfigureAwait(true)).ToHtmlString();
-
-    /// <summary>The file behind the web path of a photo; null when it is gone.</summary>
-    private string? FileOf(string image)
-    {
-        if (image.StartsWith(RecipePhotoPaths.Own, StringComparison.Ordinal))
-        {
-            return photos.Find(image[RecipePhotoPaths.Own.Length..])?.Path;
-        }
-
-        if (!image.StartsWith(DownloadedImages, StringComparison.Ordinal) || !Directory.Exists(paths.ImagesPath))
-        {
-            return null;
-        }
-
-        using var downloaded = new PhysicalFileProvider(paths.ImagesPath);
-        return downloaded.GetFileInfo(image[DownloadedImages.Length..]) is { Exists: true, PhysicalPath: { } path } ? path : null;
-    }
 }

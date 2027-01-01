@@ -1,4 +1,6 @@
 @using DAOlicious.Web.Planning
+@using DAOlicious.Web.Recipes
+@inject RecipePhotoFiles Files
 
 @* First sheet of the printed menu (docs/features/menu-booklet.md): the name, the days and every dish with the
    number of its recipe. One occasion is a menu card instead: its courses, as they are served. *@
@@ -89,7 +91,7 @@
     [Parameter] public bool Preview { get; set; }
 
     // One picture per sheet: the look's drawing, else a dish. The card for the table has no photo.
-    private string? Photo => Art is null && Occasion is null ? Booklet.Photo : null;
+    private string? Photo => Art is null && Occasion is null ? Booklet.PhotoFrom(Files) : null;
 
     private string Css => string.Join(' ', new[]
     {
