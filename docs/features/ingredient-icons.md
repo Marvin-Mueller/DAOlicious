@@ -7,8 +7,8 @@ plain. Mock-up: [`docs/design/mockups/ingredient-icons.js`](../design/mockups/in
 ## Where it lives
 
 - Only where a line is read while cooking: `AmountLine` renders the icon column for the
-  cooking mode. **Not** on the recipe page, whose ingredient table stays amount and name (redesign), nor on the shopping list (the department
-  heading already does the finding), the week plan, recipe cards, the diary or printed lines
+  cooking mode, and the shopping list shows it between the box and the name (`ShopItem`), where the
+  eye looks for the next item on the shelf. **Not** on the recipe page, whose ingredient table stays amount and name (redesign), nor on the week plan, recipe cards, the diary or printed lines
   (print hides the column). One exception: the overview of a printed menu
   ([menu-booklet.md](menu-booklet.md)) shows up to seven of its ingredients' icons under the
   title, as an ornament. There they replace a photo, which costs ink and not every recipe has; they
@@ -46,6 +46,17 @@ plain. Mock-up: [`docs/design/mockups/ingredient-icons.js`](../design/mockups/in
 - The rules stamp hashes the JSON, so a vocabulary change re-stamps every stored recipe on
   the next start (`rerate`, ADR 0019) without a backfill.
 
+## On the shopping list
+
+- The list holds names, not recipe lines, so a line takes the icon stored for the same name:
+  canonical name, the recipe's own wording, its translations and the substitutes
+  (`IRecipeQuery.IngredientIcons`, one read of stored columns, kept until the database changes;
+  `ShoppingIcons`). That covers typed items and restocked staples too, and nothing is stored on the list.
+- Whole names only, plus "Bio" in front and the plural in "-n": "Milchreis" is no milk, "Kohle"
+  no cabbage. A name whose lines carry different icons, or none, gets no icon.
+- Without an icon (household goods, rare foods) a small dot keeps the place, so the names line up.
+- The box stays what is ticked and the whole row is its target; the drawing is no control.
+
 ## Drawing rules
 
 - 24 grid, stroke 1.5, round caps and joins, no fill, `currentColor` in `--color-text-2`;
@@ -80,6 +91,6 @@ plain. Mock-up: [`docs/design/mockups/ingredient-icons.js`](../design/mockups/in
 
 - Photos per ingredient (commercial recipe apps do this): own line drawings fit the app's
   style, work in light and dark and need no third-party images.
-- Icons on the shopping list, week plan, cards or printed lines (the ornament on a printed menu is
+- Icons on the week plan, cards or printed lines (the ornament on a printed menu is
   the exception above), colour or filled icons, icons for
   steps or techniques, a switch to turn them off.

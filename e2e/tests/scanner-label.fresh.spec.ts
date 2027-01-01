@@ -24,7 +24,7 @@ test('Scanner: an unknown product is read from a label photo, checked and rated'
   const code = freshBarcode();
 
   await page.goto('/shopping');
-  await page.getByRole('button', { name: 'Produkt prüfen' }).click();
+  await page.goto('/shopping?scan=1');
   const sheet = page.locator('#scan');
   await sheet.getByLabel('Oder Nummer eintippen').fill(code);
   await afterPost(page, () => sheet.getByRole('button', { name: 'Prüfen' }).click());

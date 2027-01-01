@@ -7,6 +7,7 @@
 @inject IImportJobScheduler Jobs
 @inject NavigationManager Nav
 @inject FeatureAreaStore Areas
+@inject DAOlicious.Web.Profiles.AudienceResolver Audiences
 @inject StockList Stock
 
 @* One entry for anything (ADR 0095). Without an id: camera, clipboard, photos and a text field,
@@ -44,6 +45,8 @@
             </form>
         </Words>
     </ScanEntry>
+
+    <ProductScanRecent Audience="Audiences.Resolve(HttpContext)" Folded />
 
     <ImportOpenDrafts />
 

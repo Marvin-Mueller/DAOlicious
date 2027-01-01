@@ -1,17 +1,19 @@
 import { test, expect, expectNoHorizontalScroll } from './fixtures';
 
-// Menu photo (ADR 0033): the "Speisekarte" half of /eating-out with the made-up
+// Menu photo (ADR 0033): a kept menu under /eating-out/restaurants, the made-up
 // menu from e2e/fixtures/menus.json (no vision call in tests). Dishes are never "fine":
 // only "Eher nicht" or "Nachfragen", with the reason in one line and more on tap.
 test.skip(({ isMobile }) => !isMobile, 'Phone only: menus are photographed in the restaurant.');
 
-test('The menu half shows each dish with its estimate, the why on tap, and delete with undo', async ({ page }) => {
+test('A kept menu shows each dish with its estimate, the why on tap, and delete with undo', async ({ page }) => {
   await page.goto('/eating-out');
-  await page.locator('.eat__tabs a', { hasText: 'Speisekarte' }).click();
-  await expect(page).toHaveURL(/\/eating-out\/menu$/);
-  await expect(page.locator('.eat__tabs a[aria-current="page"]')).toHaveText('Speisekarte');
-  // The review test below may have added a newer menu; this one looks at the fixture menu.
-  await page.goto('/eating-out/menu?menu=demo-menu');
+  await page.locator('.eat__tabs a', { hasText: 'Restaurants' }).click();
+  const kept = page.locator('.menu-saved a[href$="menu=demo-menu"]');
+  await expect(kept).toBeHidden();
+  await page.locator('[data-tour="menu-recent"] summary').click();
+  await expectNoHorizontalScroll(page);
+  await kept.click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Speisekarte');
 
   const dishes = page.locator('.menu-dish');
   await expect(dishes).toHaveCount(4);
@@ -55,10 +57,11 @@ test('The menu half shows each dish with its estimate, the why on tap, and delet
   await expectNoHorizontalScroll(page);
 
   // Delete and undo: the menu goes, a toast offers it back, undo shows it again.
-  await page.locator('.menu-saved form button[aria-label="Speisekarte löschen"]').click();
-  await expect(page).toHaveURL(/deleted=demo-menu/);
-  await expect(page.locator('.menu-dish')).toHaveCount(0);
-  await expect(page.getByText('Noch keine Speisekarte')).toBeVisible();
+  await page.getByRole('link', { name: 'Restaurants' }).click();
+  const row = page.locator('.menu-saved', { has: page.locator('a[href$="menu=demo-menu"]') });
+  await row.getByRole('button', { name: 'Speisekarte löschen' }).click();
+  await expect(page).toHaveURL(/deleted-menu=demo-menu/);
+  await expect(kept).toHaveCount(0);
   await page.locator('.notice--toast button', { hasText: 'Rückgängig' }).click();
   await expect(page).toHaveURL(/menu=demo-menu/);
   await expect(page.locator('.menu-dish')).toHaveCount(4);
@@ -86,8 +89,8 @@ test('A read menu is checked, a dish left out and a line fixed, then every dish 
   await expect(dishes.filter({ hasText: 'Panna cotta' }).getByText(/Auf der Karte: .*Vanille/)).toBeVisible();
 });
 
-test('A read menu that was left on the status page waits on the menu page and opens its check', async ({ page }) => {
-  await page.goto('/eating-out/menu');
+test('A read menu that was left on the status page waits with the restaurants and opens its check', async ({ page }) => {
+  await page.goto('/eating-out/restaurants');
   const pending = page.getByTestId('menu-pending');
   await expect(pending.getByRole('heading')).toHaveText('Noch nicht fertig');
   const left = pending.locator('a[href$="/draft/0000000000000000000000000000014d"]');

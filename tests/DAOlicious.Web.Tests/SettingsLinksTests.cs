@@ -95,7 +95,7 @@ public sealed class SettingsLinksTests : IDisposable
     [Fact]
     public async Task EatingOut_LeadsBackToToday()
     {
-        foreach (var path in new[] { "/eating-out", "/eating-out/menu", RestaurantEndpoints.PagePath })
+        foreach (var path in new[] { "/eating-out", RestaurantEndpoints.PagePath })
         {
             var html = await _client.GetStringAsync(new Uri(path, UriKind.Relative));
             Assert.Contains("href=\"/\" class=\"back-link\"", html, StringComparison.Ordinal);

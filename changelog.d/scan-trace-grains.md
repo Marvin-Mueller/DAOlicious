@@ -1,6 +1,6 @@
 ---
 kind: improved
-spot: /shopping shop-scan
+spot: /shopping scan-any
 ---
 
 ## en

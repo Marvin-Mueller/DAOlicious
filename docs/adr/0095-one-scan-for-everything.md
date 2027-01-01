@@ -130,7 +130,10 @@ there. So one tap leads to a page with all three, the camera already running.
 - Meals from here are estimated like a dish in a restaurant, without searching the household's
   own recipes; the diary's own photo button still does that. Without the diary area there is
   nowhere to put them, so the page says that dishes need it.
-- The older buttons ("Check a product", "Photograph the dish", the menu photo) stay for now. Once
-  the scan has proven itself in daily use, the ones that only duplicate it go.
+- The older buttons that only did the same ("Photograph the dish", the menu photo under "Eating
+  out") are gone.
+- "Check a product" has no button on the shopping list any more: a barcode or number taken here opens
+  the same answer there, with ticking off, "Next product" and the camera staying in that sheet. The
+  products checked last, which only the sheet's first step listed, are folded on `/scan` too.
 - A receipt photo stays the same day in the scan folder as every other scan, longer than one sent from the
   receipt page, which is deleted right after reading.

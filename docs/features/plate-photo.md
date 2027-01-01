@@ -17,10 +17,10 @@ a proposal, and the rules below keep it from counting for more than the person c
 1. **Today's dishes come first, without a photo.** The meal sheet offers what is planned today
    and what was cooked today (a "Tolerated it?" answer or stars from today,
    `PlateCandidates.CookedOn`).
-2. **Two places, one flow.** "Foto vom Teller" in the diary's meal sheet and "Gericht
-   fotografieren" on `/eating-out/menu` (`PlatePhotoForm`) upload to `/diary/plate`. From the
-   diary the household's recipes go along (at most 150 titles with main ingredients, today's
-   first); from eating out none do, because a restaurant does not cook them.
+2. **Two places, one flow.** "Foto vom Teller" in the diary's meal sheet (`PlatePhotoForm`)
+   uploads to `/diary/plate`; the round scan button (ADR 0095) hands over what it recognises as a
+   dish. From the diary the household's recipes go along (at most 150 titles with main
+   ingredients, today's first); from the scan none do, it may be a restaurant's dish.
 3. **One vision call in a background job** (`ImportJobKind.MatchPlate`, `plate_photo.py`), never
    at runtime (ADR 0001). It returns up to three ids from the sent list and the dish it probably
    is: name, dish type, and per food whether it is seen or only likely, with a span of grams.

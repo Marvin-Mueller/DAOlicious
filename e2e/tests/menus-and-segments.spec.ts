@@ -19,9 +19,9 @@ test('Segments: the knob stands under the chosen item and follows a new choice',
   await expect(page.locator(knob)).toHaveCount(1);
   await expect.poll(async () => JSON.stringify(await box(page, knob)) === JSON.stringify(await box(page, current))).toBe(true);
 
-  await page.locator('.eat__tabs a[href="/eating-out/menu"]').click();
-  await expect(page).toHaveURL(/\/eating-out\/menu$/);
-  await expect(page.locator('.eat__tabs a[href="/eating-out/menu"]')).toHaveAttribute('aria-current', 'page');
+  await page.locator('.eat__tabs a[href="/eating-out/restaurants"]').click();
+  await expect(page).toHaveURL(/\/eating-out\/restaurants$/);
+  await expect(page.locator('.eat__tabs a[href="/eating-out/restaurants"]')).toHaveAttribute('aria-current', 'page');
   await expect(page.locator(knob)).toHaveCount(1);
   await expect.poll(async () => JSON.stringify(await box(page, knob)) === JSON.stringify(await box(page, current))).toBe(true);
   await expect(page.locator(knob)).toHaveAttribute('aria-hidden', 'true');

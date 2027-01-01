@@ -321,28 +321,6 @@ public sealed partial class DiaryEndpointTests
         Assert.DoesNotContain("auch drin: Pfeffer", page, StringComparison.Ordinal);
     }
 
-    [Fact]
-    public async Task EatingOut_SendsNoRecipes_AndWaitsOnTheReviewPage()
-    {
-        await using var app = WithPhotos(new FakeRecipeImporter());
-        using var client = PhotoClient(app);
-        var menuPage = await client.GetStringAsync(new Uri("/eating-out/menu", UriKind.Relative));
-        Assert.Contains("Gericht fotografieren", menuPage, StringComparison.Ordinal);
-
-        var resp = await UploadAsync(client, await TokenOfAsync(client), "teller.jpg", "image/jpeg", PlateEndpoints.FromEatingOut);
-
-        var location = resp.Headers.Location!.OriginalString;
-        Assert.Matches("^/diary/plate/[^?]+\\?from=eating-out&job=", location);
-        var id = location["/diary/plate/".Length..].Split('?')[0];
-        var sent = await File.ReadAllTextAsync(Path.Combine(app.Services.GetRequiredService<DraftStore>().FolderOf(id), "plate-candidates.json"));
-        Assert.DoesNotContain("pasta", sent, StringComparison.Ordinal);
-        Assert.Contains("\"de\"", sent, StringComparison.Ordinal);
-
-        resp = await UploadAsync(client, await TokenOfAsync(client), "beleg.pdf", "application/pdf", PlateEndpoints.FromEatingOut);
-        Assert.StartsWith("/eating-out/menu?", resp.Headers.Location!.OriginalString, StringComparison.Ordinal);
-        Assert.Contains("Das geht nur mit einem Foto", await client.GetStringAsync(resp.Headers.Location), StringComparison.Ordinal);
-    }
-
     [Theory]
     [InlineData("gone")]
     [InlineData("..%2Fdrafts")]
