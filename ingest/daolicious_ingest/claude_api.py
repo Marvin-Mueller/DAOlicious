@@ -121,7 +121,7 @@ class ClaudeClient:
             except _AttemptError as failure:
                 if failure.refused and body.pop("speed", None):
                     # The fast speed has limits of its own: go on at the normal one, at once.
-                    _log.warning("Not at fast speed: %s", failure)
+                    _log.warning("Fast request refused, asking at normal speed: %s", failure)
                     continue
                 wait_s = failure.wait_s or _backoff(attempt)
                 if (

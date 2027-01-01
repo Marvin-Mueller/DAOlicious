@@ -2,9 +2,12 @@
 
 from __future__ import annotations
 
+from types import SimpleNamespace
+from typing import Any
+
 import pytest
 
-from compare_models import PAGES, lost
+from compare_models import PAGES, Candidate, Meter, lost
 
 PAGE = next(page for page in PAGES if page.kind == "receipt")
 GOOD = [
@@ -49,3 +52,42 @@ def test_one_more_digit_is_a_mistake(right: str, wrong: str) -> None:
 )
 def test_a_line_that_should_not_be_there_is_a_mistake(line: str) -> None:
     assert _mistakes("\n".join([*GOOD, line])) == [f"extra line: {line}"]
+
+
+class Stream:
+    """Stands in for the client and its stream; says at which speed it ran."""
+
+    def __init__(self, speed: str) -> None:
+        self.request: dict[str, Any] = {}
+        self.beta = SimpleNamespace(messages=self)
+        self._usage = SimpleNamespace(input_tokens=1, output_tokens=1, speed=speed)
+
+    def stream(self, **request: Any) -> Stream:
+        self.request = request
+        return self
+
+    def __enter__(self) -> Stream:
+        return self
+
+    def __exit__(self, *_: object) -> None:
+        pass
+
+    def get_final_message(self) -> Any:
+        return SimpleNamespace(usage=self._usage)
+
+
+@pytest.mark.parametrize(
+    ("fast", "ran", "slowed"),
+    [(False, "standard", False), (True, "fast", False), (True, "standard", True)],
+)
+def test_the_candidate_sets_the_speed_and_a_slower_run_is_noticed(
+    fast: bool, ran: str, slowed: bool
+) -> None:
+    client = Stream(ran)
+    meter = Meter(client, Candidate("x", "m", 1, 1, fast=fast))
+
+    with meter.stream(model="m", speed="fast") as answer:
+        answer.get_final_message()
+
+    assert client.request.get("speed") == ("fast" if fast else None)
+    assert meter.slowed is slowed
