@@ -1,7 +1,13 @@
 using System.Net;
+using DAOlicious.Web.Diary;
 using DAOlicious.Web.Household;
+using DAOlicious.Web.Planning;
 using DAOlicious.Web.Profiles;
+using DAOlicious.Web.Shopping;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.TestHost;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace DAOlicious.Web.Tests;
 
@@ -11,12 +17,20 @@ public sealed class AreaUseTests : IDisposable
     private static readonly DateOnly Start = new(2026, 1, 5);
 
     private readonly TestDataDir _dir = new("dao-area-use-");
-    private readonly ProfileTestFactory _factory;
+    private readonly ProfileTestFactory _shared;
+    private readonly WebApplicationFactory<Program> _factory;
     private readonly HttpClient _client;
 
     public AreaUseTests()
     {
-        _factory = new ProfileTestFactory(new FakeRecipeQuery(), new ProfileStore(Path.Combine(_dir, "profiles.json")));
+        _shared = new ProfileTestFactory(new FakeRecipeQuery(), new ProfileStore(Path.Combine(_dir, "profiles.json")));
+        // What the areas hold counts as use, and the shared data folder holds what other tests enter.
+        _factory = _shared.WithWebHostBuilder(b => b.ConfigureTestServices(services =>
+        {
+            _ = services.RemoveAll<DiaryStore>().AddSingleton(new DiaryStore(Path.Combine(_dir, DiaryStore.FileName)));
+            _ = services.RemoveAll<MealPlanStore>().AddSingleton(new MealPlanStore(new HouseholdFolder(_dir)));
+            _ = services.RemoveAll<ShoppingListStore>().AddSingleton(new ShoppingListStore(Path.Combine(_dir, ShoppingListStore.FileName)));
+        }));
         _client = _factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
     }
 
@@ -33,6 +47,7 @@ public sealed class AreaUseTests : IDisposable
     {
         _client.Dispose();
         _factory.Dispose();
+        _shared.Dispose();
         _dir.Dispose();
     }
 

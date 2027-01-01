@@ -93,7 +93,7 @@ public sealed class ProfileStoreTests : IDisposable
 internal sealed class ProfileTestFactory(IRecipeQuery query, ProfileStore store)
     : WebApplicationFactory<Program>
 {
-    /// <summary>Today as the app's own clock has it: around midnight UTC is a day behind.</summary>
+    /// <summary>Today as the app's own clock has it: in the first hours of the household's day, UTC is still on the day before.</summary>
     public static DateOnly HouseholdToday =>
         DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(DateTimeOffset.UtcNow, AudienceZone.Find(null)).DateTime);
 
