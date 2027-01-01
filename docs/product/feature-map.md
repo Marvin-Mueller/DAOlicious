@@ -174,7 +174,7 @@ other gaps).
 | "Cook once, eat twice": plan leftovers, the list counts the amounts once | ✅ | #180 |
 | Meal prep: "Vorkochen" sheet in the plan row, later days and freezer portions eat from one batch, bought once, histamine storage hints (wish 24b, [features/meal-prep.md](../features/meal-prep.md)) | ✅ | `meal-prep-plan` |
 | Freezer: batch portions go into "Zu Hause" as dish rows, frozen dishes first when picking a day, planned from the freezer buys nothing, "Herausgenommen" takes portions out (wish 24c, [features/meal-prep.md](../features/meal-prep.md) point 5) | ✅ | `meal-prep-freezer`; storage-time rows with sources and "too long in the freezer" next |
-| "Today at a glance" card on the start page (today's dishes, party, what to buy fresh) | ✅ | #177 |
+| "Today at a glance" card on the start page (today's dishes, party, what to buy fresh; on the usual shopping day the way to the list above it) | ✅ | #177 |
 | Photo shelves at the top of the recipe list (fits today, quick, in season, cooked lately) with a chevron to the filtered list, categories as photo tiles | ✅ | wish 49h, `ShelfPicker`, [plans/look-and-feel.md](../plans/look-and-feel.md); only on the plain list, only recipes with a photo |
 | Reminders: one opt-in push a day per device with the today card's thaw and buy-fresh lines, at a chosen hour (Settings → App → Erinnerungen) | ✅ M | wishes 30a, 30b, ADR 0049, [plans/reminders.md](../plans/reminders.md); "opened too long" and "from the freezer" kinds come with their stages |
 | Shopping list from recipes, follows "Today for", substitute instead of original; what the recipe leaves out is named under the list and added on a tap | ✅ M | `/shopping`, same rule as the recipe page (`LeftOutLines`) |
