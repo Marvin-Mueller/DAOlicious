@@ -23,21 +23,23 @@ public sealed class WeekFiller(
     /// <param name="language">Language of the titles.</param>
     /// <param name="weekStart">Monday of the week.</param>
     /// <param name="adapt">Changes which recipes may come (the dice); null is the plain fill.</param>
-    public WeekFillResult Fill(ActiveAudience audience, ContentLanguage language, DateOnly weekStart, Func<WeekFillMode, WeekFillMode>? adapt = null)
+    /// <param name="from">Where the recipes are read, for a page that goes on without them; null is the recipe DB.</param>
+    public WeekFillResult Fill(ActiveAudience audience, ContentLanguage language, DateOnly weekStart, Func<WeekFillMode, WeekFillMode>? adapt = null, IRecipeQuery? from = null)
     {
         ArgumentNullException.ThrowIfNull(audience);
+        var source = from ?? recipes;
         var today = audiences.Today();
         var all = extras.GetAll();
         var meals = plan.GetAll();
         var (evaluated, planned) = PlanCandidates.For(
-            recipes, all, audience.Settings, language, meals, weekStart.AddDays(-1), weekStart.AddDays(7));
+            source, all, audience.Settings, language, meals, weekStart.AddDays(-1), weekStart.AddDays(7));
         var mode = WeekFillMode.For(all, audience.People);
 
         // With a weekly budget, cheaper first within the same fit, up to the budget (docs/features/budget.md point 8).
         var paid = prices.Counted();
         var budget = prices.Budget is { } amount
-            ? PlanCost.FillBudget(amount, PlanCost.Week(meals, weekStart, today, recipes, language, audiences, extras, paid),
-                recipes, language, audience, extras, paid)
+            ? PlanCost.FillBudget(amount, PlanCost.Week(meals, weekStart, today, source, language, audiences, extras, paid),
+                source, language, audience, extras, paid)
             : null;
         // The budget is set by hand and the dice are chance: there taste only keeps disliked dishes for last.
         var wishes = new WeekFillTaste(taste.For(audience), all, weekStart, favourites: budget is null && adapt is null);
@@ -48,7 +50,7 @@ public sealed class WeekFiller(
     /// The finished week shown before the usual shopping day (<see cref="ShoppingDay"/>); null when it
     /// is not the time, or the week is planned already.
     /// </summary>
-    public WeekProposal? Proposal(ActiveAudience audience, ContentLanguage language)
+    public WeekProposal? Proposal(ActiveAudience audience, ContentLanguage language, IRecipeQuery? from = null)
     {
         var today = audiences.Today();
         if (ShoppingDay.WeekToPlan(ShoppingDay.Usual(walks.TickTimes().Select(audiences.LocalDate), today), today) is not { } week
@@ -57,7 +59,7 @@ public sealed class WeekFiller(
             return null;
         }
 
-        var dishes = Fill(audience, language, week).Picks;
+        var dishes = Fill(audience, language, week, from: from).Picks;
         return dishes.Count < MinProposal ? null : new WeekProposal(week, dishes);
     }
 }

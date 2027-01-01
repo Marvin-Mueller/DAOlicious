@@ -128,6 +128,22 @@ test('Help is a sub-page of the settings: back leads to them and on to the page,
   await expect(page).toHaveURL(/\/week$/);
 });
 
+test('Help leads into the settings without closing a circle: back still ends on the page before', async ({ page }) => {
+  await page.goto('/week');
+  await openHelp(page);
+  await expect(page).toHaveURL(/\/help\?from=%2Fweek/);
+  // Any link of the help page into the settings, as "Show me" of a change that sits there.
+  await page.locator('.help-version').evaluate(below => {
+    const link = Object.assign(document.createElement('a'), { href: '/profile', textContent: 'x' });
+    below.append(link);
+    link.click();
+  });
+  await expect(page).toHaveURL(/\/profile$/);
+  await expect(page.locator('[data-settings-back]')).toHaveAttribute('href', '/week');
+  await page.locator('.back-link').click();
+  await expect(page).toHaveURL(/\/week$/);
+});
+
 test('Settings are a sub-page: back to where they were opened, also after a person page', async ({ page, isMobile }) => {
   await page.goto('/recipes?sort=zeit');
   await page.locator('.topbar__me').click();

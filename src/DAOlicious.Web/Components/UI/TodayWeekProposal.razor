@@ -10,7 +10,10 @@
 @if (_proposal is { } proposal)
 {
     <section class="section" aria-labelledby="today-week-title">
-        <h2 id="today-week-title" class="section__title">@T["Plan.Proposal.Title"]</h2>
+        <div class="week-proposal-head">
+            <h2 id="today-week-title" class="section__title">@T["Plan.Proposal.Title"]</h2>
+            <span class="week-proposal-head__week">@PlanDates.Week(proposal.WeekStart, T)</span>
+        </div>
         <WeekProposalCard Proposal="proposal" />
     </section>
 }

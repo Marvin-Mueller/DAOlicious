@@ -8,6 +8,7 @@ test('Before the shopping day the finished week is proposed and planned with one
   await page.goto('/');
   const proposal = page.getByTestId('week-proposal');
   await expect(proposal).toBeVisible();
+  await expect(page.locator('.week-proposal-head__week')).toBeVisible();
   const titles = (await proposal.locator('.week-proposal__title').allTextContents()).map(t => t.trim());
   expect(titles.length).toBeGreaterThan(1);
   await expectNoHorizontalScroll(page);

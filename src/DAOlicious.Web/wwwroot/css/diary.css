@@ -164,3 +164,7 @@ a.diary-item__title:hover { text-decoration: underline; }
 }
 .diary-item__photo img { width: 100%; height: 100%; object-fit: cover; }
 .diary-item__verdict { text-decoration: none; }
+
+/* The folded hints: how far the diary is, as a bar; opened, the rows below say it with numbers. */
+.diary-hints .fold__value { width: 5rem; }
+.diary-hints .fold[open] > .fold__summary .fold__value { visibility: hidden; }

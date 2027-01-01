@@ -108,7 +108,9 @@ public partial class WeekPlanPage
         LoadGuests();
         LoadOccasions();
         LoadPicks(recipes, plan, language);
-        _proposal = !_loadError && Filler.Proposal(Audiences.Resolve(HttpContext), language) is { } proposal && proposal.WeekStart == _weekStart ? proposal : null;
+        _proposal = !_loadError && Filler.Proposal(Audiences.Resolve(HttpContext), language, recipes) is { } proposal && proposal.WeekStart == _weekStart ? proposal : null;
+        // An empty week has read no recipe until the picks and the proposal.
+        _loadError = recipes.Failed;
         var occasions = OccasionStore.GetAll();
         _swappable = _loadError ? [] : [.. _meals
             .Where(m => m.Detail is { } dish

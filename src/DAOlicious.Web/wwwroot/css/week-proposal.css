@@ -1,5 +1,7 @@
 /* The proposed week (WeekProposalCard): a row of small dish pictures under their weekday. */
 /* The column may be narrower than the row of pictures, so the row scrolls and not the page. */
+.week-proposal-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; column-gap: var(--space-3); }
+.week-proposal-head__week { font: var(--type-subhead); color: var(--color-text-2); }
 .week-proposal { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); margin-bottom: var(--space-4); }
 .week-proposal__days {
     display: flex;

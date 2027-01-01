@@ -1,6 +1,6 @@
 @* How much of a whole, as a thin neutral bar: a share is compared faster as a length than as
-   "7 von 10" in a sentence. Never alone: the numbers stand next to it as text, so the bar is
-   hidden from screen readers and needs no colour meaning. *@
+   "7 von 10" in a sentence. Never alone: the numbers stand next to it as text (in a folded
+   row behind the tap, and for screen readers in the row), so the bar is hidden from screen readers and needs no colour meaning. *@
 <span class="share-bar" style="--share: @Percent(Value)%@(From is { } from ? $"; --from: {Percent(from)}%" : null)" data-from="@(From is null ? null : "")" aria-hidden="true"></span>
 
 @code {

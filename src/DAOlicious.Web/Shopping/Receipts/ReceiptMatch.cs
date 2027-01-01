@@ -45,11 +45,13 @@ public static partial class ReceiptMatch
         foreach (var head in (bool[])[true, false])
         {
             // Most constrained item first, so "Vollmilch" keeps its only line and "Milch" takes another.
+            // With equally many, the one that names more of the line: the only "Hafermilch" is no "Milch".
             var candidates = names.Where(n => !result.ContainsKey(n))
                 .Select(n => (Name: n, Lines: Enumerable.Range(0, lines.Count)
                     .Where(i => Words(n).All(w => lineWords[i].Any(lw => Fits(w, lw, head)))).ToList()))
                 .Where(c => c.Lines.Count > 0)
-                .OrderBy(c => c.Lines.Count);
+                .OrderBy(c => c.Lines.Count)
+                .ThenByDescending(c => Words(c.Name).Sum(w => w.Length));
             foreach (var (name, matching) in candidates)
             {
                 var index = matching.FirstOrDefault(i => !used[i], -1);

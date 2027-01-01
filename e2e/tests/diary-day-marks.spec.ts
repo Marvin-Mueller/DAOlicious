@@ -294,3 +294,25 @@ test('Diary: chips in an instant form send their change, and keep the other mark
     await post('/profile/delete', { id: personId });
   }
 });
+
+test('Diary: the hints wait in one row, a tap shows how far they are, and it stays open', async ({ page }, testInfo) => {
+  const { personId, post } = await ownPerson(page, `Hinweis ${testInfo.project.name}`);
+  try {
+    await page.goto(`/diary?person=${personId}`);
+    const hints = page.locator('.diary-hints');
+    await expect(hints.locator('.fold__summary .share-bar')).toBeVisible();
+    await expect(hints.locator('[data-hints-progress]')).toBeHidden();
+
+    await hints.locator('.fold__summary').click();
+    await expect(hints.locator('[data-hints-progress]')).toBeVisible();
+    await expect(hints.locator('[data-hints-progress] .share-row')).toHaveCount(2);
+    await expect(hints.getByText('Ein Hinweis, keine Diagnose')).toBeVisible();
+    await expect(hints.locator('.fold__summary .share-bar')).toBeHidden();
+    await expectNoHorizontalScroll(page);
+
+    await page.reload();
+    await expect(hints.locator('[data-hints-progress]')).toBeVisible();
+  } finally {
+    await post('/profile/delete', { id: personId });
+  }
+});

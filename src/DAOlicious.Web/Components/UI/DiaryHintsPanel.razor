@@ -9,7 +9,10 @@
         <details class="fold" data-keep-open="diary-hints">
             <summary class="fold__summary">
                 <h2 id="diary-hints-title" class="section__title">@T["Diary.Hints"]</h2>
-                <span class="fold__value">@Reached(Result.Meals, DiaryPatterns.MinMeals)</span>
+                <span class="fold__value">
+                    <span class="visually-hidden">@T["Diary.Hints.Meals"] @Reached(Result.Meals, DiaryPatterns.MinMeals)</span>
+                    <ShareBar Value="Result.Meals" Of="DiaryPatterns.MinMeals" />
+                </span>
                 <Icon Name="chevron-down" Class="fold__chevron" />
             </summary>
             <div class="diary-hints__body">@Content</div>
