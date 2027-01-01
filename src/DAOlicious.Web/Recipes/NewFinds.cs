@@ -15,7 +15,7 @@ public sealed record NewFind(Discovery Find, Verdict Verdict);
 /// "New finds" on the recipe list (ADR 0094): which finds suit the party. Compares stored flags
 /// with the people's settings only, like every recipe. A find that is unchecked, holds something
 /// somebody dislikes, or is a recipe of the household already is left out. What is probably to the
-/// party's taste comes before the rest (docs/plans/learned-taste.md).
+/// party's taste comes before the rest (docs/features/learned-taste.md).
 /// </summary>
 public sealed partial class NewFinds(
     IDiscoveries discoveries, IRecipeQuery recipes, PrivatePortals privatePortals, ILogger<NewFinds> logger,

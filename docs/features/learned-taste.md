@@ -1,22 +1,14 @@
 # Learned taste: the app follows what each person likes
 
-Status: stages 1, 2, 2b and 3 live, 2c built, 3b open. The maintainer picked the idea on 2026-12-25.
+> How the app works out each person's taste and where it uses it.
 
-## Problem
+Among dishes that suit equally well, those come first that the people at the table probably like. There
+is no questionnaire and nothing to switch on. Taste is a second axis next to the verdict (ADR 0006,
+[rating](rating.md)).
 
-The app knows exactly what each person tolerates, but orders dishes that suit equally well by a
-hash or the alphabet. What the household likes is stored in several places and read by almost nobody.
-
-## Fit
-
-1. **Flow:** no new page, no questionnaire, nothing to switch on. Places that already choose among
-   dishes choose better.
-2. **Concepts:** taste stays a second axis next to the verdict (ADR 0006,
-   [rating](../features/rating.md)). "Does not like" words, stars and the heart stay what they are.
-3. **Design system:** nothing to see in the normal case; what was learned sits in the "Taste" sheet of a person (stage 3).
-4. **Architecture:** worked out at runtime from stored rows by comparing names, no knowledge base, no
-   network, no model (ADR 0001). No second taste store: the result is never written, so taking a star
-   back takes back everything that was learned from it. Only what a person took back by hand is stored.
+It is worked out at runtime from stored rows by comparing names: no knowledge base, no network, no model
+(ADR 0001). The result is never written, so taking a star back takes back everything that was learned from
+it. Only what a person took back by hand is stored (`PersonProfile.NotLearned`).
 
 ## What counts
 
@@ -28,7 +20,7 @@ hash or the alphabet. What the household likes is stored in several places and r
 | Cooked again (planned on two or more past days, leftovers not counted) | people of that meal | light, grows up to the fourth time |
 | Picked in a vote that is over | person | light |
 | Offered in that vote and not picked | person | very light, against |
-| Exchanged on the week ("another dish"), once that day is over | people of that meal | very light, against |
+| Exchanged on the week ("another dish"), once that day is over; the latest ten of a meal | people of that meal | very light, against |
 
 Once on the plan counts for nothing: it may have been the app's own suggestion, and the app must not
 learn from itself.
@@ -51,19 +43,19 @@ With fewer than three dishes nothing is concluded about others.
   offered in a vote and passed over, or exchanged on the week, does not count as had.
 - **Same data, same order.** No clock, no random numbers.
 
-## Stages
+## Where it is used
 
-| Stage | Content | State |
-|---|---|---|
-| 1 | `LearnedTaste`, `HouseholdTaste`, past votes stay as long as the plan (62 days), candidates of the vote, order of "New finds" | built |
-| 2 | "Fill the week" (`WeekFillTaste`), order of the recipe list and of search hits within the same verdict (`RecipeListView.Apply`) | built |
-| 2b | The idea on "Today": among recipes with the same verdict the people's turns go round, every third one is new (`IdeaTaste`) | built |
-| 2c | The dishes offered per day, and a swapped-away proposal as a light sign against | built |
-| 3 | What the app learned, visible per person: ingredient pictures that grow with the liking; a tap takes one back | built |
-| 3b | A small symbol where a dish was put forward for somebody | open |
+| Place | How |
+|---|---|
+| Vote on tonight's dish (`VoteSuggest`) and the dishes offered for a day (`DayPicks`) | the places go to the people in turn, the last one is something new (`TasteChoice`) |
+| "Fill the week" (`WeekFillTaste`) and "another dish" (`WeekSwap`) | see below |
+| Recipe list and search (`RecipeListView.Apply`) | see below |
+| The idea on "Today" (`IdeaTaste`) | the turns go round, every third recipe is new |
+| "New finds" (`NewFinds`) | probably liked first |
+| Sheet "Taste" of a person (`LearnedTasteField`) | ingredient pictures that grow with the liking; a tap takes one back |
 
-Stage 2 replaced two older decisions: "taste is never the default order" (rating.md) and "no stars in
-the plain fill".
+The dishes offered for a day say why, with a small sign (`OfferedWhy`): a heart with the faces of who
+probably likes it, a sparkle when nobody had it yet. No reason, no sign.
 
 **The week** (`WeekFillTaste`): every evening first asks for what it wishes among the dishes of the best
 category and the same verdict. The evenings count through the party, on from week to week, so nobody
@@ -79,12 +71,7 @@ is too dear, a dish of an equally good category and verdict that fits takes its 
 Only the orders "Best fit" and "In season" follow it; an order chosen by hand (title, time, newest, stars)
 stays as chosen. The device's own offline list does not learn (it has no plan or votes).
 
-## Tests
-
-`LearnedTasteTests` holds one test per rule above; `DishVoteTests` the past votes, `NewFindsTests` the
-order of finds, `TasteOrderTests` the week and the list.
-
-## Risks
+## Limits
 
 - A self-fulfilling loop (suggested, cooked, suggested again): repeats are capped, the week and the
   vote skip recent dishes, and one suggestion in three is new.
@@ -95,7 +82,7 @@ order of finds, `TasteOrderTests` the week and the list.
   effect stays this small.
 - Speed: the recipe rows are cached in memory; a household without any sign does not read them at all.
 
-## Out of scope
+## Left out on purpose
 
 Asking for tastes, learning from the diary (private to one person, health data), sharing tastes
 between households.

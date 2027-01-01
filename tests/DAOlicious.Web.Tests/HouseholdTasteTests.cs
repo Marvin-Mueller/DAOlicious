@@ -79,6 +79,20 @@ public sealed class HouseholdTasteTests : IDisposable
     }
 
     [Fact]
+    public void LeafingThroughManyDishes_CountsOnlyTheLatest()
+    {
+        Plan(-3, _luca.Id);
+        var id = _plan.GetAll()[0].Id;
+        for (var i = 1; i <= 11; i++)
+        {
+            Assert.True(_plan.Replace(id, $"dish-{i}", "Gericht", Today, swappedAway: true));
+        }
+
+        Assert.Equal(11, _plan.GetAll()[0].SwappedAway!.Count);
+        Assert.Equal(0, Taste().Score(_luca.Id, Pasta));
+    }
+
+    [Fact]
     public void AnExchangeTakenBack_LeavesNoSign()
     {
         Plan(-3, _luca.Id);

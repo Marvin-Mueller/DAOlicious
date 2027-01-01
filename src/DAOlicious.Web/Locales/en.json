@@ -974,6 +974,8 @@
   "People.UpTo.More": "{0}: more",
   "People.UpTo.Hint": "Up to this amount per serving it counts as tolerated. Leave it empty for any amount.",
   "Plan.Add.Other": "Find another recipe",
+  "Plan.Dish.Likes": "{0} will probably like it",
+  "Plan.Dish.New": "New for you",
   "Plan.Shop": "Shop",
   "Plan.Occasion.Add": "Occasion",
   "Plan.Occasion.Add.Label": "Plan an occasion on {0}",

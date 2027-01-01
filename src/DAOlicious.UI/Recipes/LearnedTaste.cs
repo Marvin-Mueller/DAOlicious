@@ -17,7 +17,7 @@ public enum TasteStep
 
 /// <summary>
 /// What each person of a party likes, worked out from what the household stored anyway: stars, the
-/// heart, dishes cooked again and past votes (docs/plans/learned-taste.md). Nothing is kept, so taking
+/// heart, dishes cooked again and past votes (docs/features/learned-taste.md). Nothing is kept, so taking
 /// a star back takes back what was learned from it. Pure and deterministic. It only orders dishes that
 /// suit equally well: it never touches a verdict, and a dish somebody did not tolerate teaches
 /// nothing about their taste.
@@ -227,7 +227,21 @@ public sealed class LearnedTaste
     public TasteStep ForSomethingNew(TasteDish dish)
     {
         ArgumentNullException.ThrowIfNull(dish);
-        return Step(dish, _ => _known.Count == 0 || _known.Contains(dish.Id) ? 0 : 1);
+        return Step(dish, _ => IsNew(dish) ? 1 : 0);
+    }
+
+    /// <summary>Who of the party probably likes the dish, to say why it is offered; nobody when somebody did not tolerate it.</summary>
+    public IReadOnlyList<PersonProfile> LikedBy(TasteDish dish)
+    {
+        ArgumentNullException.ThrowIfNull(dish);
+        return _notTolerated.Contains(dish.Id) ? [] : [.. _people.Select(p => p.Person).Where(p => Score(p.Id, dish) >= Clear)];
+    }
+
+    /// <summary>Whether nobody of the party has had or judged the dish; false while nothing is known about any dish.</summary>
+    public bool IsNew(TasteDish dish)
+    {
+        ArgumentNullException.ThrowIfNull(dish);
+        return _known.Count > 0 && !_known.Contains(dish.Id);
     }
 
     private TasteStep Step(TasteDish dish, Func<IReadOnlyList<double>, double> liking)

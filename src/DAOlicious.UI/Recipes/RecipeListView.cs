@@ -12,7 +12,7 @@ public enum RecipeSort
 {
     /// <summary>
     /// Best fit first: search relevance, then <see cref="RecipeListItem.PickOrder"/>, then what the party
-    /// probably likes (docs/plans/learned-taste.md), then title.
+    /// probably likes (docs/features/learned-taste.md), then title.
     /// </summary>
     Fit = 0,
 

@@ -25,7 +25,7 @@
             <input type="hidden" name="@MealPlanEndpoints.WeekParam" value="@MealPlanEndpoints.Iso(Day)" />
             <h3 id="@($"{SheetIdOf(Day)}-meal")" class="plan-dishes__meal">@PlanDates.Meal(meal, T)</h3>
             <ul class="list" aria-labelledby="@($"{SheetIdOf(Day)}-meal")">
-                @foreach (var dish in Dishes)
+                @foreach (var (place, dish) in Dishes.Index())
                 {
                     <li>
                         <button data-day-bound type="submit" name="recipeId" value="@dish.Id" class="plan-meal__link plan-dish">
@@ -39,6 +39,7 @@
                             }
                             <span class="plan-meal__title">@dish.Title</span>
                             <span class="plan-meal__meta"><VerdictBadge Verdict="dish.Verdict" Uncertain="dish.Uncertain" /></span>
+                            @Why(dish, place)
                         </button>
                     </li>
                 }
@@ -92,6 +93,16 @@
 
     /// <summary>The day's guest sheet; null when guests cannot be invited.</summary>
     [Parameter] public string? GuestsSheet { get; set; }
+
+    /// <summary>What the party likes, for the sign that says why a dish is offered.</summary>
+    [Parameter] public LearnedTaste Taste { get; set; } = LearnedTaste.Nothing;
+
+    // Only the place for something new says so: in a young household nearly every dish is new.
+    private RenderFragment Why(RecipeListItem recipe, int place)
+    {
+        var dish = TasteDish.Of(recipe, Extras.Get(recipe.Id));
+        return @<OfferedWhy LikedBy="Taste.LikedBy(dish)" New="place == DayPicks.Count - 1 && Taste.IsNew(dish)" Several="Taste.People > 1" />;
+    }
 
     private string Label => T["Plan.Day.Add", PlanDates.Date(Day, T)];
 

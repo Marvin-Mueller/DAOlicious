@@ -1,5 +1,6 @@
 using DAOlicious.Data;
 using DAOlicious.Domain;
+using DAOlicious.Web.Household;
 using DAOlicious.Web.Planning;
 using DAOlicious.Web.Recipes;
 
@@ -7,10 +8,11 @@ namespace DAOlicious.Web.Tests;
 
 /// <summary>
 /// Where the learned taste orders dishes that suit equally well: "Fill the week" and the recipe list
-/// (docs/plans/learned-taste.md, stage 2).
+/// (docs/features/learned-taste.md).
 /// </summary>
-public sealed class TasteOrderTests
+public sealed class TasteOrderTests : IDisposable
 {
+    private readonly TestDataDir _dir = new("dao-taste-order-");
     private const string Kim = "kim";
     private const string Luca = "luca";
 
@@ -83,15 +85,19 @@ public sealed class TasteOrderTests
         Assert.Equal("lachs-1", dishes[2].Id);
     }
 
-    /// <summary>Swaps on as the store does: every dish that goes stays on the meal, the last ten of them.</summary>
-    private static List<RecipeListItem> SwapOn(string from, WeekFillTaste wishes, Dictionary<string, RecipeExtras> extras, RecipeListItem[] recipes, int times, WeekFillMode? mode = null)
+    public void Dispose() => _dir.Dispose();
+
+    /// <summary>Swaps on with the real store, which remembers on the meal what was shown.</summary>
+    private List<RecipeListItem> SwapOn(string from, WeekFillTaste wishes, Dictionary<string, RecipeExtras> extras, RecipeListItem[] recipes, int times, WeekFillMode? mode = null)
     {
-        var meal = new PlannedMeal("m", Monday, MealSlot.Dinner, from, from, Kim);
+        var plan = new MealPlanStore(new HouseholdFolder(_dir));
+        Assert.True(plan.Add(Monday, MealSlot.Dinner, from, from, Kim, Monday));
         List<RecipeListItem> seen = [];
         for (var i = 0; i < times; i++)
         {
+            var meal = plan.GetAll()[0];
             seen.Add(WeekSwap.Next(recipes, [], extras, [meal], meal, mode ?? WeekFillMode.Plain, wishes)!);
-            meal = meal with { RecipeId = seen[^1].Id, SwappedAway = [.. (meal.SwappedAway ?? []).Append(meal.RecipeId).TakeLast(10)] };
+            Assert.True(plan.Replace(meal.Id, seen[^1].Id, seen[^1].Title, Monday, swappedAway: true));
         }
 
         return seen;
@@ -113,6 +119,20 @@ public sealed class TasteOrderTests
         Assert.NotEqual(from, seen[0].Id);
         int[] steps = [.. seen.Select(r => MainOf(r) switch { "pilz" => 0, "lachs" => 2, _ => 1 })];
         Assert.Equal(steps.Order(), steps);
+    }
+
+    /// <summary>With nothing learned the walk starts behind the dish, with something learned in front of it.</summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void AnotherDish_ShowsEveryDishOncePerRound_AlsoTheOneItBeganWith(bool learned)
+    {
+        var extras = learned ? Praise(Kim, "pilz") : NoExtras;
+        var wishes = new WeekFillTaste(Learn([Person(Kim)], extras), extras, Monday);
+
+        string[] walk = ["linse-4", .. SwapOn("linse-4", wishes, extras, Recipes, (Recipes.Length * 3) - 1).Select(r => r.Id)];
+
+        Assert.All(walk.Chunk(Recipes.Length), round => Assert.Equal(Recipes.Length, round.Distinct().Count()));
     }
 
     [Fact]
