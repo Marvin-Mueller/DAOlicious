@@ -77,8 +77,8 @@ and that is often lacking in histamine intolerance, where the project started.
   shows, computed at import for the original and the substituted recipe.
 
 **Collect**
-- **One scan for anything.** A round button beside the tabs opens the camera; paste and the photo
-  library sit below it. Barcode, ingredient list on a package, recipe, menu, dish, ingredient, shopping list or
+- **One scan for anything.** A round button beside the tabs opens the camera, on a phone over the whole
+  screen; paste and the photo library are right there. Barcode, ingredient list on a package, recipe, menu, dish, ingredient, shopping list or
   receipt: the app works out what it is, asks when it is not sure, and never gives a verdict from a picture alone.
   The camera stays open for the next product or page, and a slow walk along fridge and cupboards fills the
   "At home" list.

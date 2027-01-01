@@ -43,7 +43,9 @@ from typing import Any
 
 from daolicious_ingest.draft_error import DraftError
 from daolicious_ingest.draft_media import file_blocks
-from daolicious_ingest.extract_draft import ask_claude, default_client
+from daolicious_ingest.extract_draft import default_client
+from daolicious_ingest.found_so_far import FoundSoFar
+from daolicious_ingest.llm_answer import ask_claude
 from daolicious_ingest.llm_role import DEFAULT_MODEL
 from daolicious_ingest.logs import get_logger
 from daolicious_ingest.parse_ingredients import parse_ingredient
@@ -174,6 +176,11 @@ def to_menu(answer: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def _named(answer: dict[str, Any]) -> tuple[str, list[Any]]:
+    """The dishes of a menu that is still being read."""
+    return "", [dish.get("name") for dish in answer.get("dishes") or []]
+
+
 def read_menu(
     draft_dir: Path,
     *,
@@ -199,6 +206,7 @@ def read_menu(
             system=_SYSTEM_PROMPT,
             schema=_OUTPUT_SCHEMA,
             max_tokens=MENU_MAX_TOKENS,
+            so_far=FoundSoFar(draft_dir, _named),
         )
     )
     (draft_dir / "menu.json").write_text(

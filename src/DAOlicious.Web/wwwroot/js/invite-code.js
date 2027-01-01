@@ -136,6 +136,8 @@
         let url;
         try { url = new URL(text.trim()); } catch { return false; }
         if (url.origin !== location.origin || !/^\/(invite|guest|host)\/[\w-]+$/.test(url.pathname)) return false;
+        // Their layout does not fade in, and a browser that finds that out late reports an error.
+        window.addEventListener('pageswap', e => e.viewTransition?.skipTransition(), { once: true });
         location.assign(url.pathname);
         return true;
     };

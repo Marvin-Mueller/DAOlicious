@@ -33,7 +33,8 @@ export const withCamera = (page: Page) => page.addInitScript(() => {
   setInterval(() => {
     context.fillStyle = 'gray';
     context.fillRect(0, 0, 1280, 960);
-    if (window.cameraShows) context.drawImage(window.cameraShows, 340, 330);
+    const shown = window.cameraShows;
+    if (shown) context.drawImage(shown, (1280 - shown.width) / 2, (960 - shown.height) / 2);
   }, 100);
   const getUserMedia = async () => { const stream = canvas.captureStream(); cameras.push(stream); return stream; };
   Object.defineProperty(navigator, 'mediaDevices', { value: { getUserMedia } });
@@ -50,6 +51,30 @@ export const showRecipeQr = (page: Page) => page.evaluate(() => {
   context.fillStyle = 'black';
   rows.forEach((row, y) => [...parseInt(row, 16).toString(2).padStart(25, '0')]
     .forEach((bit, x) => { if (bit === '1') context.fillRect(40 + x * 10, 40 + y * 10, 10, 10); }));
+  window.cameraShows = canvas;
+});
+
+/** The camera looks at a printed recipe. */
+export const showPage = (page: Page) => page.evaluate(() => {
+  const canvas = Object.assign(document.createElement('canvas'), { width: 1000, height: 900 });
+  const context = canvas.getContext('2d')!;
+  context.fillStyle = '#faf6ec';
+  context.fillRect(0, 0, 1000, 900);
+  context.fillStyle = '#222';
+  context.font = '40px Georgia, serif';
+  ['Hirse-Pfanne mit Pastinake', '150 g Hirse', '2 Pastinaken, gewürfelt', '1 EL Rapsöl', '1 Prise Salz', 'Hirse in Wasser weich garen.',
+    'Pastinaken im heissen Öl anbraten.', 'Alles mischen und salzen.'].forEach((line, i) => context.fillText(line, 80, 110 + i * 100));
+  window.cameraShows = canvas;
+});
+
+/** The camera looks at a checked table cloth. */
+export const showChecks = (page: Page) => page.evaluate(() => {
+  const canvas = Object.assign(document.createElement('canvas'), { width: 1280, height: 960 });
+  const context = canvas.getContext('2d')!;
+  context.fillStyle = 'white';
+  context.fillRect(0, 0, 1280, 960);
+  context.fillStyle = 'rgba(180, 30, 30, .5)';
+  for (let i = 0; i < 1280; i += 60) { context.fillRect(i, 0, 30, 960); context.fillRect(0, i, 1280, 30); }
   window.cameraShows = canvas;
 });
 

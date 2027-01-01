@@ -185,6 +185,16 @@ public sealed class ReceiptTests
         Assert.Equal([new ReceiptLine("Schoggi", 1.50m)], unmatched);
     }
 
+    [Theory]
+    [InlineData("Milch", "Hafermilch")]
+    [InlineData("Hafermilch", "Milch")]
+    public void Match_TheOnlyLine_BelongsToTheItemThatNamesIt(string first, string second)
+    {
+        var (byItem, _) = ReceiptMatch.Match([first, second], [new ReceiptLine("HAFERMILCH 1L", 2.20m)]);
+
+        Assert.Equal("Hafermilch", Assert.Single(byItem).Key);
+    }
+
     [Fact]
     public void Items_TickedOffLinesFirst_ElseTheWholeList()
     {

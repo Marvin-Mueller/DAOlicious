@@ -34,7 +34,7 @@ from typing import Any
 from daolicious_ingest import draft_error
 from daolicious_ingest.draft_files import delete_files, one_line, read_contract
 from daolicious_ingest.draft_media import file_blocks
-from daolicious_ingest.extract_draft import ask_claude
+from daolicious_ingest.llm_answer import ask_claude
 from daolicious_ingest.llm_role import DEFAULT_MODEL
 
 CONTRACT_VERSION = 1
@@ -151,7 +151,7 @@ def _merged(before: dict[str, Any], now: dict[str, Any]) -> dict[str, Any]:
 def read_person(
     draft_dir: Path,
     *,
-    client: Any = None,  # noqa: ANN401 -- anthropic client or test double
+    client: Any = None,  # noqa: ANN401 -- Claude client or test double
     model: str = DEFAULT_MODEL,
 ) -> dict[str, Any]:
     """Read the photos in ``draft_dir/input`` or the sent sentences and write ``person.json``."""

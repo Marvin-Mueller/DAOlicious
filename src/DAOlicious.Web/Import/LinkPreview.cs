@@ -32,7 +32,7 @@ public interface ILinkPreview
 /// preview or adding the recipe ends the request and with it the process. It takes a turn like every
 /// other ingest process, so it never runs beside an import.
 /// </summary>
-public sealed class PythonLinkPreview(IOptions<RecipeImportOptions> options, ImportJobScheduler jobs) : ILinkPreview
+public sealed class PythonLinkPreview(IOptions<RecipeImportOptions> options, ImportJobScheduler jobs, WarmReader reader) : ILinkPreview
 {
     /// <summary>A preview that takes longer is of no use; includes waiting for a running import.</summary>
     private static readonly TimeSpan Patience = TimeSpan.FromSeconds(20);
@@ -47,6 +47,7 @@ public sealed class PythonLinkPreview(IOptions<RecipeImportOptions> options, Imp
         try
         {
             using var turn = await jobs.TakeTurnAsync(limit.Token).ConfigureAwait(false);
+            await reader.MakeRoomAsync().ConfigureAwait(false);
             var (python, workingDir, _) = PythonRecipeImporter.ResolvePaths(options.Value);
             return Parse(await PythonRecipeImporter.RunPipelineAsync(
                 python,

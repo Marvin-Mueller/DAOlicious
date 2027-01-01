@@ -1,6 +1,7 @@
 using DAOlicious.Data;
 using DAOlicious.Domain;
 using DAOlicious.Web.Diary;
+using DAOlicious.Web.History;
 using DAOlicious.Web.Household;
 using DAOlicious.Web.Localization;
 using DAOlicious.Web.Profiles;
@@ -18,6 +19,9 @@ public static class ScanEndpoints
 {
     /// <summary>The page, and where its forms post.</summary>
     public const string Path = "/scan";
+
+    /// <summary>Where the camera page says that a photo may come soon.</summary>
+    public const string ReadyPath = Path + "/ready";
 
     /// <summary>Query key of the job that recognises the photo.</summary>
     public const string JobParam = "job";
@@ -66,6 +70,12 @@ public static class ScanEndpoints
         ShoppingList = 6,
     }
 
+    /// <summary>Query key with the history entry the message on the page is about.</summary>
+    public const string AddedParam = "added";
+
+    /// <summary>Address of the page with the message about something just added.</summary>
+    public static string AddedHref(string entryId) => $"{Path}?{AddedParam}={entryId}";
+
     /// <summary>Form field and query key naming the scan taken before with the same open camera (ADR 0098).</summary>
     public const string AfterParam = "after";
 
@@ -74,6 +84,9 @@ public static class ScanEndpoints
 
     /// <summary>Address of a scan.</summary>
     public static string PageHref(string id, Guid? job = null) => $"{Path}/{id}" + (job is null ? "" : $"?{JobParam}={job}");
+
+    /// <summary>Address of the scanned photo itself.</summary>
+    public static string PhotoHref(string id) => $"{Path}/{id}/photo";
 
     /// <summary>Address that offers the other kinds for a scan.</summary>
     public static string ChooseHref(string id) => $"{Path}/{id}?{ChooseParam}=1";
@@ -89,6 +102,19 @@ public static class ScanEndpoints
                 ? await TakePhotosAsync(files, form[AfterParam].ToString(), ctx, drafts, reading, jobs, ct).ConfigureAwait(false)
                 : await TakeWordsAsync(form["text"].ToString().Trim(), form[AsField] == nameof(ScanKind.Recipe), ctx, drafts, reading, jobs, ct).ConfigureAwait(false));
         }).WithMetadata(new RequestSizeLimitAttribute(MaxRequestBytes));
+
+        // The camera is open: the reader starts now, so it is up when the photo comes.
+        _ = app.MapPost(ReadyPath, static async (HttpContext ctx, WarmReader reader) =>
+        {
+            ModelAccess.SetFor(ctx.RequestServices.CurrentHousehold().Id);
+            await reader.PrepareAsync().ConfigureAwait(false);
+            return Results.NoContent();
+        });
+        _ = app.MapGet(Path + "/{id}/photo", static (string id, HttpContext ctx, DraftStore drafts) =>
+        {
+            ctx.Response.Headers.CacheControl = "private, max-age=600";
+            return drafts.ScanPhotoOf(id) is { } photo ? Results.File(photo.Path, photo.ContentType) : Results.NotFound();
+        });
 
         _ = app.MapPost(Path + "/{id}", async (string id, [FromForm] string? kind, DraftStore drafts, IImportJobScheduler jobs, CancellationToken ct) =>
             Results.LocalRedirect(await ReadAsAsync(id, kind, drafts, jobs, ct).ConfigureAwait(false)));
@@ -128,7 +154,9 @@ public static class ScanEndpoints
                 services.GetRequiredService<ILoggerFactory>()),
             Words.Name => SearchHref(text),
             Words.ShoppingList when !asRecipe && services.GetRequiredService<FeatureAreaStore>().Shows(FeatureArea.Shopping) =>
-                ShoppingScanEndpoints.PageHref(await drafts.CreateListAsync(text, ListText.Items(text), ct).ConfigureAwait(false)),
+                ListText.SaysSo(text) && AddList(text, ctx) is { } entry
+                    ? AddedHref(entry.Id)
+                    : ShoppingScanEndpoints.PageHref(await drafts.CreateListAsync(text, ListText.Items(text), ct).ConfigureAwait(false)),
             Words.Link when NeedsScreenshots(input) => DraftEndpoints.InstagramAddress(input.Link!),
             Words.Link when !DraftEndpoints.IsSocial(input.Link) && (input.TextWithoutLink?.Length ?? 0) <= MaxNameChars
                 && RecipeImportHelper.ValidateRecipeAddress(input.Link) is not null =>
@@ -136,6 +164,14 @@ public static class ScanEndpoints
             Words.Link or Words.Text or Words.ShoppingList or _ => await DraftEndpoints.StartAsync(input, drafts, reading, jobs, ct).ConfigureAwait(false),
         };
     }
+
+    private static HistoryEntry? AddList(string text, HttpContext ctx) =>
+        ScannedList.Add(
+            ctx.RequestServices.CurrentHousehold(),
+            ctx.RequestServices.GetRequiredService<OwnEntryDepartment>(),
+            ListText.Items(text),
+            ctx.RequestServices.GetRequiredService<TimeProvider>().GetUtcNow(),
+            Accounts.SignedIn.Account(ctx)?.Name);
 
     /// <summary>Why pasted or typed words cannot become a recipe (<c>/import</c>); null when they can.</summary>
     /// <param name="words">What was pasted or typed.</param>
@@ -203,7 +239,8 @@ public static class ScanEndpoints
         var whom = new ScanFor(
             MealPersonOf(ctx),
             services.GetRequiredService<Texts>().Language.BaseLanguage,
-            services.GetRequiredService<FeatureAreaStore>().Shows(FeatureArea.Shopping));
+            services.GetRequiredService<FeatureAreaStore>().Shows(FeatureArea.Shopping),
+            Accounts.SignedIn.Account(ctx)?.Name);
         var uploads = files.ConvertAll(static f => new DraftFile(f.FileName, f.ContentType, f.OpenReadStream()));
         try
         {
