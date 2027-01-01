@@ -1,0 +1,51 @@
+@using DAOlicious.Web.EatingOut
+@using DAOlicious.Web.Import
+@inject AudienceResolver Audiences
+@inject MenuStore Menus
+@inject DraftReading Reading
+
+@* The menus read last, folded under the restaurants: each opens its dishes. Without one the fold
+   leads to the scan, the one place that takes a photo. Nothing shows when there is neither. *@
+@if (Deleted is not null)
+{
+    <UndoNotice Text="@T["Menu.Deleted"]" Action="@(MenuEndpoints.PagePath + "/restore")" Id="@Deleted" />
+}
+<MenuPending />
+@if (_recent.Count > 0 || Reading.Enabled)
+{
+    <SectionFold HeadingId="menu-recent" Title="@T["Menu.Recent"]" KeepOpen="menus" Tour="menu-recent"
+                 Value="@(_recent.Count > 0 ? _recent.Count.ToString(T.Language.Culture) : null)">
+        @if (_recent.Count == 0)
+        {
+            <a href="@ScanEndpoints.Path" class="btn btn--secondary btn--block"><Icon Name="scan" />@T["Menu.Photo"]</a>
+        }
+        else
+        {
+            <ul class="list">
+                @foreach (var saved in _recent)
+                {
+                    <li class="row menu-saved">
+                        <a href="@($"{MenuEndpoints.PagePath}?menu={saved.Id}")" class="menu-saved__link">
+                            <span class="menu-saved__title" lang="@saved.Language">@T.Text(TextRef.List([.. saved.Dishes.Take(2).Select(d => d.Name)]))</span>
+                            <span class="hint">@T.Plural("Menu.Count", saved.Dishes.Count) · @Audiences.ToLocal(saved.At).ToString("d", T.Language.Culture)</span>
+                        </a>
+                        <form method="post" action="@(MenuEndpoints.PagePath + "/delete")" data-enhance>
+                            <AntiforgeryToken />
+                            <input type="hidden" name="id" value="@saved.Id" />
+                            <button type="submit" class="icon-btn" aria-label="@T["Menu.Delete"]" title="@T["Menu.Delete"]"><Icon Name="trash" /></button>
+                        </form>
+                    </li>
+                }
+            </ul>
+        }
+    </SectionFold>
+}
+
+@code {
+    /// <summary>A menu that was just removed (undo).</summary>
+    [SupplyParameterFromQuery(Name = MenuEndpoints.DeletedParam)] private string? Deleted { get; set; }
+
+    private IReadOnlyList<SavedMenu> _recent = [];
+
+    protected override void OnParametersSet() => _recent = Menus.Recent();
+}

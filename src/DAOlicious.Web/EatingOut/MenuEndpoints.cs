@@ -10,46 +10,18 @@ namespace DAOlicious.Web.EatingOut;
 /// </summary>
 public static class MenuEndpoints
 {
-    /// <summary>The page of the menu half.</summary>
+    /// <summary>The page of one menu.</summary>
     public const string PagePath = "/eating-out/menu";
+
+    /// <summary>Query parameter of the restaurants page: the menu just removed there (undo).</summary>
+    public const string DeletedParam = "deleted-menu";
 
     /// <summary>At most this many photos per menu (pages of one menu).</summary>
     public const int MaxFiles = 4;
 
-    private const long MaxRequestBytes = (MaxFiles * DraftEndpoints.MaxFileBytes) + (1024 * 1024);
-
     /// <summary>Maps the menu endpoints (antiforgery checked by the form binding).</summary>
     public static IEndpointRouteBuilder MapMenuEndpoints(this IEndpointRouteBuilder app)
     {
-        _ = app.MapPost(PagePath + "/read", async (
-            [FromForm] IFormFileCollection? files,
-            DraftStore drafts,
-            DraftReading reading,
-            IImportJobScheduler jobs,
-            CancellationToken ct) =>
-        {
-            var chosen = (files?.ToList() ?? []).Where(static f => f.Length > 0).ToList();
-            var problem = Check(chosen, reading);
-            if (problem is not null)
-            {
-                return Results.Redirect($"{PagePath}?problem={problem}");
-            }
-
-            var uploads = chosen.ConvertAll(static f => new DraftFile(f.FileName, f.ContentType, f.OpenReadStream()));
-            try
-            {
-                var id = await drafts.CreateAsync(uploads, text: null, url: null, ct).ConfigureAwait(false);
-                return Results.Redirect($"/import/status/{jobs.EnqueueReadMenu(id).Id}");
-            }
-            finally
-            {
-                foreach (var upload in uploads)
-                {
-                    await upload.Content.DisposeAsync().ConfigureAwait(false);
-                }
-            }
-        }).WithMetadata(new RequestSizeLimitAttribute(MaxRequestBytes));
-
         _ = app.MapPost(PagePath + "/draft/{id}", (string id, [FromForm] string? language, HttpRequest request, DraftStore drafts, IImportJobScheduler jobs) =>
         {
             if (!DraftStore.IsValidId(id) || drafts.ReadMenu(id) is not { } menu)
@@ -76,7 +48,7 @@ public static class MenuEndpoints
         });
 
         _ = app.MapPost(PagePath + "/delete", ([FromForm] string? id, MenuStore menus) =>
-            Results.Redirect(menus.Remove(id) ? $"{PagePath}?deleted={Uri.EscapeDataString(id!)}" : PagePath));
+            Results.Redirect(RestaurantEndpoints.PagePath + (menus.Remove(id) ? $"?{DeletedParam}={Uri.EscapeDataString(id!)}" : "")));
 
         _ = app.MapPost(PagePath + "/restore", ([FromForm] string? id, MenuStore menus) =>
             Results.Redirect(menus.Restore(id) ? $"{PagePath}?menu={Uri.EscapeDataString(id!)}" : PagePath));
@@ -89,7 +61,7 @@ public static class MenuEndpoints
             return Results.LocalRedirect(menus.Link(id, restaurant?.Id) ? $"{PagePath}?menu={Uri.EscapeDataString(id)}" : PagePath);
         });
 
-        // The third half of "Auswärts essen" maps with the menu half.
+        // The restaurants of "Auswärts essen", where the menus wait, map with them.
         return app.MapRestaurantEndpoints().MapHostGuideEndpoints();
     }
 

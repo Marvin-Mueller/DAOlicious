@@ -1,6 +1,7 @@
+import type { Page } from '@playwright/test';
 import { test, expect, expectNoHorizontalScroll, deleteDiaryEntry } from './fixtures';
 
-// A dish guessed from a photo under "Auswärts" (docs/features/plate-photo.md): the job runs for real
+// A dish guessed from a photo with the scan (docs/features/plate-photo.md): the job runs for real
 // with the fixed model answer of scripts/e2e.sh (a carbonara whose cream no photo shows), the
 // review page asks about it, narrows the span with each answer and logs the meal as an estimate.
 
@@ -8,12 +9,18 @@ const png = Buffer.from(
   'iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAEElEQVR4nGM4UaEBRAwQCgAp7gWhjAnOiAAAAABJRU5ErkJggg==',
   'base64');
 
-test('Eating out: a photographed dish is estimated, corrected and logged', { tag: '@ingest' }, async ({ page }) => {
+/** The scan takes the photo for a recipe here (its fixed answer), so it is sorted again as a dish. */
+async function scanDish(page: Page): Promise<void> {
+  await page.goto('/scan');
+  await page.locator('[data-scan-files] input[type=file]').setInputFiles({ name: 'teller.png', mimeType: 'image/png', buffer: png });
+  await page.getByRole('link', { name: /Etwas anderes\?/ }).click({ timeout: 60_000 });
+  await page.getByRole('button', { name: 'Gericht', exact: true }).click();
+}
+
+test('Scan: a photographed dish is estimated, corrected and logged', { tag: '@ingest' }, async ({ page }) => {
   test.setTimeout(120_000);
 
-  await page.goto('/eating-out/menu');
-  await page.locator('[data-tour="plate-photo"] input[type=file]')
-    .setInputFiles({ name: 'teller.png', mimeType: 'image/png', buffer: png });
+  await scanDish(page);
 
   await expect(page.getByLabel('Gericht', { exact: true })).toHaveValue('Spaghetti Carbonara', { timeout: 60_000 });
   await expect(page.getByText('Nachfragen').or(page.getByText('Eher nicht')).first()).toBeVisible();
@@ -67,10 +74,8 @@ test('Eating out: a photographed dish is estimated, corrected and logged', { tag
 
 test('Diary: without an own recipe the sheet leads to the estimate', { tag: '@ingest' }, async ({ page }) => {
   test.setTimeout(120_000);
-  // From eating out no recipes go along, so this photo matches none.
-  await page.goto('/eating-out/menu');
-  await page.locator('[data-tour="plate-photo"] input[type=file]')
-    .setInputFiles({ name: 'teller.png', mimeType: 'image/png', buffer: png });
+  // From the scan no recipes go along, so this photo matches none.
+  await scanDish(page);
   await expect(page.getByLabel('Gericht', { exact: true })).toBeVisible({ timeout: 60_000 });
   const id = new URL(page.url()).pathname.split('/').pop();
 

@@ -11,6 +11,7 @@ public static class ShoppingSetup
         ArgumentNullException.ThrowIfNull(configuration);
         _ = services.AddSingleton(_ => new MarketLogos(configuration[MarketLogos.PathKey]));
         _ = services.AddScoped<OwnEntryDepartment>();
+        _ = services.AddScoped<ShoppingListIcons>();
         _ = services.AddScoped<Import.StockList>();
         _ = services.AddScoped<Abroad.BorderView>();
         _ = services.AddScoped<Currencies.PriceBook>();

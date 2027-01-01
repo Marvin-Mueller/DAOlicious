@@ -64,7 +64,7 @@ Opened from the camera page, the way back leads there (`?from=scan`).
 (`<HistoryPicture>`), a symbol with a count for what happened, and the undo as a symbol. The
 sentence behind each symbol is there for screen readers only. "Changed since" and what stayed are
 words: no symbol says that by itself. The drawings are the ones the ingest
-stamped (`IRecipeQuery.IngredientIcons`); a food no recipe has goes without.
+stamped (`ShoppingIcons`, as on the shopping list); a food no recipe has goes without.
 
 `POST /history/undo` and `/history/redo` take `id` and optionally `back`; asked for JSON, the undo says whether it worked and what
 stayed (`UndoAnswer`, for the scan's message). Only the page posts

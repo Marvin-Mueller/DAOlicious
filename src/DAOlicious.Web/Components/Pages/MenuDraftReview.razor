@@ -10,14 +10,14 @@
 <PageTitle>@T["Page.Title", T["Menu.Review.Title"]]</PageTitle>
 
 <div class="narrow">
-<a href="/eating-out/menu" class="back-link"><Icon Name="chevron-left" />@T["EatingOut.Tab.Menu"]</a>
+<a href="@RestaurantEndpoints.PagePath" class="back-link"><Icon Name="chevron-left" />@T["EatingOut.Tab.Restaurants"]</a>
 
 @if (_menu is null)
 {
     <EmptyState Title="@T["Draft.Gone"]" IconName="info">
         <ChildContent><p>@T["Menu.Review.Gone"]</p></ChildContent>
         <Actions>
-            <a href="/eating-out/menu?new=1" class="btn btn--primary">@T["Menu.Photo"]</a>
+            <a href="@ScanEndpoints.Path" class="btn btn--primary">@T["Menu.Photo"]</a>
         </Actions>
     </EmptyState>
 }

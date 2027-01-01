@@ -22,18 +22,16 @@ public sealed partial class DiaryEndpointTests
         _ = s.RemoveAll<IRecipeImporter>().AddSingleton<IRecipeImporter>(importer);
     }));
 
-    private static async Task<HttpResponseMessage> UploadAsync(HttpClient client, string token, string fileName, string contentType, string from = "")
+    private static async Task<HttpResponseMessage> UploadAsync(HttpClient client, string token, string fileName, string contentType)
     {
         using var antiforgery = new StringContent(token);
         using var person = new StringContent(ProfileStore.DefaultId);
-        using var origin = new StringContent(from);
         using var file = new ByteArrayContent([0xFF, 0xD8, 0xFF, 0xE0, 1, 2, 3]);
         file.Headers.ContentType = new MediaTypeHeaderValue(contentType);
         using var form = new MultipartFormDataContent
         {
             { antiforgery, PageForm.TokenField },
             { person, "personId" },
-            { origin, PlateEndpoints.FromParam },
             { file, "file", fileName },
         };
         return await client.PostAsync(new Uri(PlateEndpoints.Path, UriKind.Relative), form);
