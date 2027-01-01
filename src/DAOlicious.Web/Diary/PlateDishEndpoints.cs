@@ -28,14 +28,12 @@ public static class PlateDishEndpoints
 
     /// <summary>The review page of a plate folder.</summary>
     /// <param name="id">The plate folder.</param>
-    /// <param name="from">Where the photo was taken from (<see cref="PlateEndpoints.FromParam"/>).</param>
     /// <param name="job">The job the page waits for.</param>
     /// <param name="problem">Problem code of the last post.</param>
-    public static string PageHref(string id, string? from = null, Guid? job = null, string? problem = null)
+    public static string PageHref(string id, Guid? job = null, string? problem = null)
     {
         string?[] query =
         [
-            from == PlateEndpoints.FromEatingOut ? $"{PlateEndpoints.FromParam}={from}" : null,
             job is null ? null : $"{PlateEndpoints.JobParam}={job}",
             problem is null ? null : $"{PlateEndpoints.ProblemParam}={problem}",
         ];
@@ -49,13 +47,12 @@ public static class PlateDishEndpoints
         _ = app.MapPost(PlateEndpoints.Path + "/{id}", (string id, HttpContext ctx, IFormCollection form, AudienceResolver audiences,
             DraftStore drafts, IImportJobScheduler jobs, DiaryStore diary, TimeProvider time) =>
         {
-            var from = form[PlateEndpoints.FromParam].ToString();
             var owner = drafts.PlateOwner(id);
             if (DiaryAccess.Find(ctx, audiences.People, owner) is null
                 || DiaryAccess.Find(ctx, audiences.People, form["personId"].ToString()) is not { } person
                 || drafts.PlateDishOf(id, owner) is not { } dish)
             {
-                return Results.LocalRedirect(PageHref(DraftStore.IsValidId(id) ? id : "gone", from));
+                return Results.LocalRedirect(PageHref(DraftStore.IsValidId(id) ? id : "gone"));
             }
 
             var review = Corrected(dish, drafts.PlateReviewOf(id)?.Settled(dish), form, person.Id);
@@ -63,12 +60,12 @@ public static class PlateDishEndpoints
             if (Typed(form["add"].ToString()).Count > 0)
             {
                 // Also when the meal was to be saved: the new food may be the one that matters.
-                return Results.LocalRedirect(PageHref(id, from, jobs.EnqueueMatchPlate(id).Id));
+                return Results.LocalRedirect(PageHref(id, jobs.EnqueueMatchPlate(id).Id));
             }
 
             if (form[StepField] != SaveStep)
             {
-                return Results.LocalRedirect(PageHref(id, from));
+                return Results.LocalRedirect(PageHref(id));
             }
 
             var now = time.GetUtcNow();
@@ -78,7 +75,7 @@ public static class PlateDishEndpoints
                 Title: review.Name, Foods: guess.Foods(), Nutrition: guess.Nutrition?.Values);
             if (!diary.Add(meal, now))
             {
-                return Results.LocalRedirect(PageHref(id, from, problem: "name"));
+                return Results.LocalRedirect(PageHref(id, problem: "name"));
             }
 
             _ = ctx.RequestServices.CurrentHousehold().RecordMeal(person.Id, meal.Id, now);

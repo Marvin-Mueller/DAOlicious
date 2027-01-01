@@ -53,7 +53,7 @@ else
             }
 
             var icons = Recipes.IngredientIcons();
-            _foods = [.. HistoryText.Foods(Entry).Select(f => icons.GetValueOrDefault(ShoppingList.KeyOf(f))).OfType<string>().Distinct(StringComparer.Ordinal).Take(Most)];
+            _foods = [.. HistoryText.Foods(Entry).Select(f => ShoppingIcons.For(f, icons)).OfType<string>().Distinct(StringComparer.Ordinal).Take(Most)];
         }
         catch (Exception ex) when (ex is DbException or IOException or InvalidOperationException)
         {

@@ -8,9 +8,8 @@ using Microsoft.AspNetCore.Mvc;
 namespace DAOlicious.Web.Diary;
 
 /// <summary>
-/// "Foto vom Teller" in the diary's meal sheet and "Gericht fotografieren" under eating out
-/// (docs/features/plate-photo.md): the photo becomes a plate folder of the draft store, from the diary
-/// together with the household's recipes it may match (a plain read of stored data), and the
+/// "Foto vom Teller" in the diary's meal sheet (docs/features/plate-photo.md): the photo becomes a
+/// plate folder of the draft store, together with the household's recipes it may match (a plain read of stored data), and the
 /// ingest reads it as a background job. The meal sheet then offers up to three of those recipes;
 /// the guessed dish is checked on its own page (<see cref="PlateDishEndpoints"/>). Antiforgery is
 /// checked by the form binding.
@@ -29,12 +28,6 @@ public static class PlateEndpoints
     /// <summary>Query parameter with a problem code of the upload (empty, type, large).</summary>
     public const string ProblemParam = "plate-problem";
 
-    /// <summary>Form field and query parameter: where the photo was taken from, <see cref="FromEatingOut"/> or nothing (diary).</summary>
-    public const string FromParam = "from";
-
-    /// <summary>The photo comes from the eating-out page: a restaurant's dish, so no own recipe is searched.</summary>
-    public const string FromEatingOut = "eating-out";
-
     /// <summary>Maps the upload route.</summary>
     public static IEndpointRouteBuilder MapPlateEndpoints(this IEndpointRouteBuilder app)
     {
@@ -46,24 +39,21 @@ public static class PlateEndpoints
                 return Results.LocalRedirect(DiaryEndpoints.PagePath);
             }
 
-            var eatingOut = form[FromParam] == FromEatingOut;
-            var page = eatingOut ? $"{EatingOut.MenuEndpoints.PagePath}?new=1" : DiaryEndpoints.PageHref(person.Id);
+            var page = DiaryEndpoints.PageHref(person.Id);
             var file = form.Files.GetFile("file");
             if (Problem(file) is { } problem)
             {
                 return Results.LocalRedirect($"{page}&{ProblemParam}={problem}");
             }
 
-            var recipes = eatingOut ? [] : ForPhoto(ctx.RequestServices, person.Id);
+            var recipes = ForPhoto(ctx.RequestServices, person.Id);
             var language = ctx.RequestServices.GetRequiredService<Localization.Texts>().Language.BaseLanguage;
             var photo = new DraftFile(file!.FileName, file.ContentType, file.OpenReadStream());
             await using (photo.Content.ConfigureAwait(false))
             {
                 var id = await drafts.CreatePlateAsync(photo, person.Id, recipes, language, ct).ConfigureAwait(false);
                 var job = jobs.EnqueueMatchPlate(id);
-                return Results.LocalRedirect(eatingOut
-                    ? PlateDishEndpoints.PageHref(id, FromEatingOut, job.Id)
-                    : $"{page}&{PlateParam}={id}&{JobParam}={job.Id}");
+                return Results.LocalRedirect($"{page}&{PlateParam}={id}&{JobParam}={job.Id}");
             }
         }).WithMetadata(new RequestSizeLimitAttribute(DraftEndpoints.MaxFileBytes + (1024 * 1024)));
 

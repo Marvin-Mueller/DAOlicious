@@ -45,7 +45,7 @@ test('Two own brands set the market, and ended by hand it stays ended', { tag: '
   await addOwnLine(page, 'Reiswaffeln');
   await addOwnLine(page, 'Hirsebrei');
   await addOwnLine(page, 'Brot');
-  await page.getByRole('button', { name: 'Produkt prüfen' }).click();
+  await page.goto('/shopping?scan=1');
   await scan('2000000000060');
   await afterPost(page, () => sheet.getByRole('link', { name: 'Nächstes Produkt' }).click());
   await scan('2000000000077');
@@ -58,7 +58,7 @@ test('Two own brands set the market, and ended by hand it stays ended', { tag: '
   await afterPost(page, () => page.getByRole('button', { name: 'Ohne Markt' }).click());
   await expect(trip(page)).toHaveCount(0);
 
-  await page.getByRole('button', { name: 'Produkt prüfen' }).click();
+  await page.goto('/shopping?scan=1');
   await scan('2000000000060');
   await tick('Reiswaffeln');
   await sheet.getByRole('button', { name: 'Fertig' }).click();

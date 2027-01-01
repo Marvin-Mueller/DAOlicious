@@ -184,6 +184,8 @@ test('Settings lead back to the page of the latest way in, whichever link it was
   // tolerate. "+ Person" under "Heute für" has its own way back, so here it is a plain link.
   await page.locator('.nav-item[href="/recipes"]').click();
   await expect(page.locator('.nav-item[href="/recipes"]')).toHaveAttribute('aria-current', 'page');
+  // The mark on the tab can come before the page: the address says that it is there.
+  await expect(page).toHaveURL(/\/recipes$/);
   await page.locator('a.person-pick--add').first().evaluate((link: HTMLAnchorElement) => {
     link.href = '/profile/person/new';
     link.click();

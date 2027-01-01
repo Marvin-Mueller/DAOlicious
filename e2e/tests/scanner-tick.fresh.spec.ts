@@ -11,7 +11,7 @@ test('Scan to tick off: the matching line is offered, ticked off and the product
   await page.goto('/shopping');
   await addOwnLine(page, 'Kartoffel-Pfanne');
 
-  await page.getByRole('button', { name: 'Produkt prüfen' }).click();
+  await page.goto('/shopping?scan=1');
   const sheet = page.locator('#scan');
   await sheet.getByLabel('Oder Nummer eintippen').fill('2000000000022');
   await afterPost(page, () => sheet.getByRole('button', { name: 'Prüfen' }).click());
@@ -63,7 +63,7 @@ test('A product that does not suit names our own one', { tag: '@ingest' }, async
 
   await page.goto('/shopping');
   await addOwnLine(page, 'Demo');
-  await page.getByRole('button', { name: 'Produkt prüfen' }).click();
+  await page.goto('/shopping?scan=1');
 
   // Nothing kept yet: the red answer names nothing.
   await check('2000000000015');

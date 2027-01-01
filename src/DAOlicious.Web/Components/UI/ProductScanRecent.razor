@@ -5,13 +5,24 @@
 @inject CheckedProductStore Checked
 @inject IProductQuery Products
 @inject ILoggerFactory Logs
-@* The products the household checked last, on the first step of the scan sheet: each with its answer
+@* The products the household checked last, on the first step of the scan sheet and behind the round button: each with its answer
    for the people of "Today for" as it is now. A tap is a normal check of that number, so an old
    product is fetched again like after a scan. *@
-@if (_rows.Count > 0)
+@if (_rows.Count > 0 && Folded)
+{
+    <SectionFold HeadingId="scan-recent-title" Title="@T["Scan.Recent"]" Value="@_rows.Count.ToString(T.Language.Culture)" KeepOpen="scan-recent" Class="scan-recent">@Answers</SectionFold>
+}
+else if (_rows.Count > 0)
 {
     <section class="scan-recent" aria-labelledby="scan-recent-title">
         <h3 id="scan-recent-title" class="scan-recent__title">@T["Scan.Recent"]</h3>
+        @Answers
+    </section>
+}
+
+@code {
+    private RenderFragment Answers => __builder =>
+    {
         <p class="scan-answer__for">@T["Scan.For", T.Text(Audience.Label)]</p>
         <form method="post" data-enhance action="@ProductEndpoints.Path" data-scan-recent>
             <AntiforgeryToken />
@@ -44,15 +55,16 @@
                 }
             </ul>
         </form>
-    </section>
-}
+    };
 
-@code {
     /// <summary>Most products shown: what fits below the number field without much scrolling.</summary>
     public const int MaxShown = 8;
 
     /// <summary>Who the answers are for ("Today for").</summary>
     [Parameter, EditorRequired] public ActiveAudience Audience { get; set; } = null!;
+
+    /// <summary>One line until it is tapped, where the products are not what the page is for.</summary>
+    [Parameter] public bool Folded { get; set; }
 
     private IReadOnlyList<(ProductReadModel Product, ProductAnswer Answer)> _rows = [];
 

@@ -11,3 +11,10 @@ test('The "+" next to the restaurant choice opens the restaurants page', async (
   await row.getByRole('link', { name: 'Restaurant hinzufügen' }).click();
   await expect(page).toHaveURL(/\/eating-out\/restaurants$/);
 });
+
+test('A menu leads to the allergy card in its own language', async ({ page }) => {
+  await page.goto('/eating-out/menu?menu=demo-menu');
+  await page.getByTestId('menu-card').click();
+  await expect(page).toHaveURL(/\/eating-out\?language=it$/);
+  await expect(page.locator('#kitchen-card')).toHaveAttribute('lang', 'it');
+});

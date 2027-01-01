@@ -1,13 +1,13 @@
 ---
 kind: improved
-spot: /shopping shop-scan
+spot: /shopping scan-any
 ---
 
 ## en
-The shopping list is called "Shopping" like its tab. Checking a product is a button on the title line, print and share sit in its "⋯", and departments have small serif headings with square tick boxes below.
+The shopping list is called "Shopping" like its tab. Print and share sit in the "⋯" on the title line, and departments have small serif headings with square tick boxes below.
 
 ## de
-Die Einkaufsliste heisst wie ihr Tab „Einkauf“. Produkt prüfen ist ein Knopf auf der Titelzeile, Drucken und Teilen stehen in ihrem „⋯“, und die Abteilungen haben kleine Überschriften in der Titelschrift mit eckigen Kästchen darunter.
+Die Einkaufsliste heisst wie ihr Tab „Einkauf“. Drucken und Teilen stehen im „⋯“ auf der Titelzeile, und die Abteilungen haben kleine Überschriften in der Titelschrift mit eckigen Kästchen darunter.
 
 ## es
-La lista se llama «Compra», como su pestaña. Comprobar un producto es un botón en la línea del título, imprimir y compartir están en su «⋯», y las secciones tienen pequeños títulos con serifa y casillas cuadradas debajo.
+La lista se llama «Compra», como su pestaña. Imprimir y compartir están en el «⋯» de la línea del título, y las secciones tienen pequeños títulos con serifa y casillas cuadradas debajo.

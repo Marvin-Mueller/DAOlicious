@@ -85,7 +85,7 @@ else
             }
             else if (_job.Kind == ImportJobKind.ReadMenu)
             {
-                <a href="/eating-out/menu?new=1" class="btn btn--primary">@T["Status.Retry"]</a>
+                <a href="@ScanEndpoints.Path" class="btn btn--primary">@T["Status.Retry"]</a>
             }
             else if (_job.Kind == ImportJobKind.RateMenu)
             {
