@@ -434,8 +434,11 @@ public sealed class BorderCountTests : IDisposable
         var prices = Paid(100m, German);
         prices["BUTTER"] = [new("BUTTER", "Butter", 40m, other.Name, Now)];
         var bought = Line("Olivenöl") with { Done = true, DoneAt = Now, BoughtAt = German.Id };
-        BorderCount With(params ShoppingEntry[] entries) => BorderCount.Of(
-            entries, [other, German], [German, other, Swiss], "CH", Party(), prices, Today, receipts: [ExportSlip.Of(German, Today, 62m, "CH")!])!;
+        BorderCount With(params ShoppingEntry[] entries)
+        {
+            return BorderCount.Of(
+                entries, [other, German], [German, other, Swiss], "CH", Party(), prices, Today, receipts: [ExportSlip.Of(German, Today, 62m, "CH")!])!;
+        }
 
         var count = With(bought, Line("Butter"));
 

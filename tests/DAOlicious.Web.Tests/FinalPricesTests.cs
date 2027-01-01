@@ -254,7 +254,11 @@ public sealed class FinalPricesTests
             products[ShoppingList.KeyOf(usual)] = new ItemProduct(ShoppingList.KeyOf(usual), "Hausmarke", "Bioladen", At);
         }
 
-        IReadOnlyList<PaidPrice> Offers(decimal there) => here is { } amount ? [Paid(there, German), Paid(amount, Swiss)] : [Paid(there, German)];
+        IReadOnlyList<PaidPrice> Offers(decimal there)
+        {
+            return here is { } amount ? [Paid(there, German), Paid(amount, Swiss)] : [Paid(there, German)];
+        }
+
         var suggestions = MarketSuggestions.For(
             lines, [Swiss, German], products,
             new Dictionary<string, IReadOnlyList<PaidPrice>> { [ShoppingPriceStore.Key("Reis")] = Offers(rice), [ShoppingPriceStore.Key("Nudeln")] = Offers(noodles) }, final);
