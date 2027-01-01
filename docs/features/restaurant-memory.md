@@ -20,9 +20,9 @@ risotto was fine and the fish soup was not.
    "not answered yet", newest first; the list row counts only the party's answers. Guests and
    people outside the party are not shown. No score and no recommendation beyond the
    household's own answers.
-3. **The third half of "Auswärts essen".** `/eating-out/restaurants` (list) and
+3. **The second half of "Auswärts essen".** `/eating-out/restaurants` (list) and
    `/eating-out/restaurants/{id}` (detail, "Neuer Besuch" sheet, answering in place) next to
-   "Küchenkarte" and "Speisekarte" in `EatingOutTabs`. No new tab, header button or setting.
+   the allergy card in `EatingOutTabs`; the latest menus wait folded below the list. No new tab, header button or setting.
    A kept menu can be picked for a restaurant ("Welches Restaurant?" on the menu,
    `SavedMenu.RestaurantId`); its dish rows then show "Letztes Mal: Mia vertragen" when an earlier
    answered order of the party has the same dish name. The estimate itself never changes

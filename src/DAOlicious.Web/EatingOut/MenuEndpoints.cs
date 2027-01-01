@@ -19,7 +19,6 @@ public static class MenuEndpoints
     /// <summary>At most this many photos per menu (pages of one menu).</summary>
     public const int MaxFiles = 4;
 
-
     /// <summary>Maps the menu endpoints (antiforgery checked by the form binding).</summary>
     public static IEndpointRouteBuilder MapMenuEndpoints(this IEndpointRouteBuilder app)
     {
@@ -62,7 +61,7 @@ public static class MenuEndpoints
             return Results.LocalRedirect(menus.Link(id, restaurant?.Id) ? $"{PagePath}?menu={Uri.EscapeDataString(id)}" : PagePath);
         });
 
-        // The third half of "Auswärts essen" maps with the menu half.
+        // The restaurants of "Auswärts essen", where the menus wait, map with them.
         return app.MapRestaurantEndpoints().MapHostGuideEndpoints();
     }
 

@@ -13,6 +13,9 @@ import pytest
 SCRIPT = Path(__file__).resolve().parents[2] / "scripts/auto-triage.py"
 BUDGET = {"max_parallel": "12", "fired_60m": "3/30", "fired_24h": "255/300", "fire": "yes"}
 
+LEDGER = 1300
+FULL_LEDGER = 322
+
 FIX = "Fixes Marvin-Mueller/DAOlicious-data#1"
 
 
@@ -41,6 +44,7 @@ class GitHub:
         self.issues: list[dict] = []
         self.budget = dict(BUDGET)
         self.paused = False
+        self.full_ledger_age = 1
         self.checks: list[dict] = []
         monkeypatch.setattr(triage, "api", self.api)
         monkeypatch.setattr(triage, "budget", lambda *_: self.budget)
@@ -105,6 +109,11 @@ class GitHub:
                 for end, minutes in self.deploys
             ]
             answer = {"workflow_runs": deploys, "check_runs": self.checks}
+        elif "labels=auto:ledger" in path:
+            answer = [
+                {"number": n, "updated_at": self.at(age)}
+                for n, age in ((LEDGER, 1), (FULL_LEDGER, self.full_ledger_age))
+            ]
         elif "labels=auto:needs-human" in path:
             answer = self.issues
         elif tail[-1] == "files":
@@ -171,7 +180,7 @@ def test_handback_a_starting_run_takes_one(
 ) -> None:
     github.pr(1, "auto:changes-requested")
     github.pr(2, "auto:changes-requested")
-    github.comment(github.t.LEDGER, "<!-- auto-fire kind=dev run=rev-a -->", 8)
+    github.comment(LEDGER, "<!-- auto-fire kind=dev run=rev-a -->", 8)
     assert result(github, capsys) == "handback_fires=1"
     # The fired run has its PR by now, so it is no longer about to take one of the others.
     github.pr(3, "auto:changes-requested", "auto:in-progress")
@@ -179,12 +188,23 @@ def test_handback_a_starting_run_takes_one(
     assert result(github, capsys) == "handback_fires=2"
 
 
+def test_a_run_written_down_before_the_ledger_changed_still_takes_one(
+    github: GitHub, capsys: pytest.CaptureFixture[str]
+) -> None:
+    github.pr(1, "auto:changes-requested")
+    github.pr(2, "auto:changes-requested")
+    github.comment(FULL_LEDGER, "<!-- auto-fire kind=dev run=rev-a -->", 8)
+    assert result(github, capsys) == "handback_fires=1"
+    github.comment(LEDGER, "<!-- auto-fire kind=dev run=rev-b -->", 4)
+    assert result(github, capsys) == "handback_fires=0"
+
+
 def test_handback_a_fan_out_run_takes_none(
     github: GitHub, capsys: pytest.CaptureFixture[str]
 ) -> None:
     github.pr(1, "auto:changes-requested")
-    github.comment(github.t.LEDGER, "<!-- auto-fanout slug=a run=dev-a until=x -->", 4)
-    github.comment(github.t.LEDGER, "<!-- auto-fire kind=dev run=dev-a -->", 4)
+    github.comment(LEDGER, "<!-- auto-fanout slug=a run=dev-a until=x -->", 4)
+    github.comment(LEDGER, "<!-- auto-fire kind=dev run=dev-a -->", 4)
     assert result(github, capsys) == "handback_fires=1"
 
 
@@ -283,7 +303,7 @@ def test_a_run_that_lost_a_lock_race_counts_once(
     for n in range(1, 4):
         github.pr(n, "auto:changes-requested")
     for _ in range(2):
-        github.comment(github.t.LEDGER, "<!-- auto-fire kind=dev run=rev-a -->", 5)
+        github.comment(LEDGER, "<!-- auto-fire kind=dev run=rev-a -->", 5)
     github.pr(4, "auto:changes-requested", "auto:in-progress")
     github.comment(3, "<!-- auto-lock released run=6e6a2c -->", 3)
     github.comment(4, "<!-- auto-lock run=6e6a2c -->", 2)
@@ -297,8 +317,8 @@ def test_a_fan_out_run_without_a_draft_takes_a_parallel_slot(
         github.pr(n, "auto:changes-requested")
     github.budget["max_parallel"] = "3"
     for slug in ("a", "b"):
-        github.comment(github.t.LEDGER, f"<!-- auto-fanout slug={slug} run=dev-a until=x -->", 4)
-        github.comment(github.t.LEDGER, "<!-- auto-fire kind=dev run=dev-a -->", 4)
+        github.comment(LEDGER, f"<!-- auto-fanout slug={slug} run=dev-a until=x -->", 4)
+        github.comment(LEDGER, "<!-- auto-fire kind=dev run=dev-a -->", 4)
     assert result(github, capsys) == "handback_fires=1"
 
 
@@ -308,7 +328,7 @@ def test_successor_under_finish_only_leaves_the_pr_to_a_starting_run(
     github.budget["finish_only"] = "yes"
     github.pr(1, "auto:changes-requested")
     assert result(github, capsys, "dev") == "successor=yes"
-    github.comment(github.t.LEDGER, "<!-- auto-fire kind=dev run=dev-a -->", 1)
+    github.comment(LEDGER, "<!-- auto-fire kind=dev run=dev-a -->", 1)
     assert result(github, capsys, "dev") == "successor=no"
 
 

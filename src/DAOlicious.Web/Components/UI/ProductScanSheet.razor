@@ -7,7 +7,7 @@
 @inject IImportJobScheduler Jobs
 @inject DraftStore Drafts
 @inject DraftReading Reading
-@* "Check a product" on the shopping list (ADR 0032): one sheet with three steps.
+@* A product checked from the shopping list (ADR 0032, 0095): one sheet with three steps.
    1. Camera and number field: js/pages/scanner.js reads the barcode on the phone (native
       BarcodeDetector, else the self-hosted reader in /lib/barcode/) and submits the form;
       the image never leaves the device.
@@ -104,7 +104,7 @@
 </div>
 
 @code {
-    /// <summary>Id of the sheet, the target of the "Check a product" button.</summary>
+    /// <summary>Id of the sheet; the page opens it for a product from the address.</summary>
     public const string SheetId = "scan";
 
     /// <summary>The step from the address: null = closed, "1" = camera, digits = that product.</summary>

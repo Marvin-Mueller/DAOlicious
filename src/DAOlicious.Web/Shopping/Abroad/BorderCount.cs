@@ -70,8 +70,20 @@ public enum ValueZone
     Declare = 2,
 }
 
+/// <summary>One shop abroad and how far its receipt is from the export slip: every receipt stands alone.</summary>
+/// <param name="Id">Market id.</param>
+/// <param name="Name">Its name.</param>
+/// <param name="Sum">What the next receipt there will come to; when <paramref name="Paid"/>, what the highest one of today came to.</param>
+/// <param name="Over">The slip's limit; null without a rule for the country.</param>
+/// <param name="Paid">The sum is from a receipt, nothing is left to buy there.</param>
+public sealed record BorderShop(string Id, string Name, decimal Sum, decimal? Over, bool Paid)
+{
+    /// <summary>High enough for the slip.</summary>
+    public bool Reached => Sum > Over;
+}
+
 /// <summary>What the list costs abroad, from the prices paid there, against the two limits on money.</summary>
-/// <param name="Sum">Sum of the known prices, in euros with the shop's VAT.</param>
+/// <param name="Sum">Sum of the day's receipts and of the known prices of the rest, in euros with the shop's VAT.</param>
 /// <param name="Unpriced">Names of the items without a price there; the real sum is higher.</param>
 /// <param name="SlipOver">The export slip's limit; null without a rule or with more than one receipt.</param>
 /// <param name="FreeUpTo">The value limit of everyone who comes along, as a price in the shop (converted, VAT added).</param>
@@ -101,12 +113,13 @@ public sealed record BorderValue(decimal Sum, IReadOnlyList<string> Unpriced, de
 /// <param name="Rules">Rules of the household's country.</param>
 /// <param name="Uses">Every allowance in the order of the rules.</param>
 /// <param name="Slip">The export slip rule of the shop's country; null when there is none (any more).</param>
-/// <param name="Sums">What the list costs so far per market abroad (by id), in the money paid there.</param>
+/// <param name="Sums">What the next receipt comes to so far per market abroad (by id), in the money paid there.</param>
 /// <param name="Parts">What each open line (by merge key) adds to the sum of its market (by id).</param>
 /// <param name="Value">What it costs; null when no price paid there is known.</param>
 /// <param name="OpenAbroad">Merge keys of the open lines bought abroad; the others are paid at home.</param>
+/// <param name="Shops">The shops abroad of this day, one receipt each.</param>
 public sealed record BorderCount(HomeRules Rules, IReadOnlyList<AllowanceUse> Uses, ExportSlipRule? Slip, IReadOnlyDictionary<string, decimal> Sums,
-    IReadOnlyDictionary<(string Market, string Line), decimal> Parts, BorderValue? Value, IReadOnlySet<string> OpenAbroad)
+    IReadOnlyDictionary<(string Market, string Line), decimal> Parts, BorderValue? Value, IReadOnlySet<string> OpenAbroad, IReadOnlyList<BorderShop> Shops)
 {
     /// <summary>
     /// Counts the list, or null when nothing is bought abroad: the trip's current market is at home
@@ -121,11 +134,12 @@ public sealed record BorderCount(HomeRules Rules, IReadOnlyList<AllowanceUse> Us
     /// <param name="today">Today, for rules that end.</param>
     /// <param name="since">When the trip began.</param>
     /// <param name="dayOf">The household's day of a moment (UTC when not given); what was ticked off on another day is at home.</param>
+    /// <param name="receipts">Today's receipts from abroad: they replace the estimate for what was ticked off at their shop before.</param>
     /// <param name="rate">The newest exchange rate; null = the one of the rules.</param>
     public static BorderCount? Of(
         IReadOnlyList<ShoppingEntry> entries, IReadOnlyList<Market> trip, IReadOnlyList<Market> favourites, string? home,
         BorderParty party, IReadOnlyDictionary<string, IReadOnlyList<PaidPrice>> prices, DateOnly today, EuroRate? rate = null,
-        DateTimeOffset? since = null, Func<DateTimeOffset, DateOnly>? dayOf = null)
+        DateTimeOffset? since = null, Func<DateTimeOffset, DateOnly>? dayOf = null, IReadOnlyList<ExportSlip>? receipts = null)
     {
         ArgumentNullException.ThrowIfNull(entries);
         ArgumentNullException.ThrowIfNull(trip);
@@ -155,19 +169,40 @@ public sealed record BorderCount(HomeRules Rules, IReadOnlyList<AllowanceUse> Us
             return null;
         }
 
-        // One receipt means one market: with lines for several there is no single distance to the slip.
-        var shops = bought.Select(b => b.Market!).DefaultIfEmpty(current!).DistinctBy(m => m.Id).ToList();
-        var slip = MarketCountry.Of(shops[0]) is { } country && rules.Slips.TryGetValue(country, out var rule) && rule.Holds(today) ? rule : null;
-        var costs = shops.ConvertAll(shop => CostAt(shop, bought.Where(b => b.Market!.Id == shop.Id).Select(b => b.Entry), prices, SharesItsName(shop, known.Values)));
+        var paid = (receipts ?? []).ToLookup(r => r.MarketId, StringComparer.Ordinal);
+        var shops = bought.Select(b => b.Market!).Concat(paid.Select(p => known.GetValueOrDefault(p.Key)).OfType<Market>())
+            .DefaultIfEmpty(current!).DistinctBy(m => m.Id)
+            .OrderBy(m => trip.TakeWhile(t => t.Id != m.Id).Count()).ToList();
+        var slip = SlipOf(MarketCountry.Of(shops[0]));
+        // What was ticked before a receipt was saved is on it; what came later goes onto the next one.
+        var unpaid = bought.Where(b => !(b.Entry.Done && paid[b.Market!.Id].Any(r => !(b.Entry.DoneAt > r.SavedAt)))).ToLookup(b => b.Market!.Id, b => b.Entry, StringComparer.Ordinal);
+        var costs = shops.ConvertAll(shop => CostAt(shop, unpaid[shop.Id], prices, SharesItsName(shop, known.Values)));
         var free = rules.ValueLimit * party.Count;
+        List<BorderShop> perShop =
+        [
+            // Until something open there has a price, the paid amount is all there is to say.
+            .. shops.Zip(costs).Select(x => paid.Contains(x.First.Id) && x.Second.Sum == 0
+                ? new BorderShop(x.First.Id, x.First.Name, paid[x.First.Id].Max(r => r.Amount), SlipOf(MarketCountry.Of(x.First))?.Over, true)
+                : new BorderShop(x.First.Id, x.First.Name, x.Second.Sum, SlipOf(MarketCountry.Of(x.First))?.Over, false)),
+            // A shop that is no favourite any more: its goods are in the car all the same.
+            .. paid.Where(p => shops.TrueForAll(s => s.Id != p.Key))
+                .Select(p => new BorderShop(p.Key, p.First().Market, p.Max(r => r.Amount), SlipOf(p.First().Country)?.Over, true)),
+        ];
+        // One bar can only show the distance to the slip when everything is on one receipt.
+        var oneReceipt = perShop.Count == 1 && paid[perShop[0].Id].Count() + (unpaid.Contains(perShop[0].Id) ? 1 : 0) == 1;
         var value = new BorderValue(
-            costs.Sum(c => c.Sum), [.. costs.SelectMany(c => c.Unpriced)], shops.Count == 1 ? slip?.Over : null,
+            costs.Sum(c => c.Sum) + paid.Sum(p => p.Sum(r => r.Amount)), [.. costs.SelectMany(c => c.Unpriced)], oneReceipt ? slip?.Over : null,
             FreeUpTo(rules, party, slip), free, party.Count);
         return new BorderCount(
             rules, Count(rules, [.. bought.Select(b => b.Entry)], party), slip,
             shops.Zip(costs).ToDictionary(x => x.First.Id, x => x.Second.Sum, StringComparer.Ordinal),
             shops.Zip(costs).SelectMany(x => x.Second.Parts.Select(p => (Shop: x.First.Id, Line: p.Key, p.Value))).ToDictionary(p => (p.Shop, p.Line), p => p.Value), value.Sum > 0 ? value : null,
-            bought.Where(b => !b.Entry.Done).Select(b => ShoppingList.KeyOf(b.Entry.Name)).ToHashSet(StringComparer.Ordinal));
+            bought.Where(b => !b.Entry.Done).Select(b => ShoppingList.KeyOf(b.Entry.Name)).ToHashSet(StringComparer.Ordinal), perShop);
+
+        ExportSlipRule? SlipOf(string? country)
+        {
+            return country is not null && rules.Slips.TryGetValue(country, out var rule) && rule.Holds(today) ? rule : null;
+        }
     }
 
     /// <summary>The value limit of everyone who comes along as a price in the shop: converted, with the VAT the receipt shows.</summary>

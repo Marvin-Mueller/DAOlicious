@@ -143,7 +143,7 @@ Otherwise stop ("Nichts Wichtiges.").
 
 The idea agent finds and scores ideas ([idea-finder.md](idea-finder.md)); you build them.
 Order, always the first **free** entry:
-0. an `auto-fanout` reservation in the run ledger (issue #322) that is unexpired and not
+0. an `auto-fanout` reservation in the run ledger (limits.md) that is unexpired and not
    yet taken: it was reserved for you by the run that fired you (section 8); edit the
    comment to `auto-fanout taken slug=<slug> run=<your id>` and build that entry;
 1. open issues with label `feedback` in `Marvin-Mueller/DAOlicious-data` (wishes and bug

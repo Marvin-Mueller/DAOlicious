@@ -5,6 +5,7 @@
    its shop are open, one switch that they were redeemed; single ones can be left out. Every shop with slips
    has its group, js/pages/receipt-slips.js shows the one of the shop and day chosen in the form. *@
 <input type="hidden" name="@SlipEndpoints.TotalField" value="@Total.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)" />
+<input type="hidden" name="@SlipEndpoints.TimeField" value="@Time" />
 @foreach (var shop in Border.Slips.Where(s => s.RedeemedAt is null).GroupBy(s => s.MarketId, StringComparer.Ordinal))
 {
     var asked = shop.Key == Market?.Id && shop.Any(s => s.Day < Bought);
@@ -36,4 +37,7 @@
 
     /// <summary>What the receipt came to.</summary>
     [Parameter, EditorRequired] public decimal Total { get; set; }
+
+    /// <summary>Its printed time of day.</summary>
+    [Parameter] public string? Time { get; set; }
 }
