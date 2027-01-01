@@ -1,7 +1,7 @@
 import type { Page } from '@playwright/test';
-import { test, expect, addOwnLine, expectNoHorizontalScroll } from './fixtures';
+import { test, expect, addOwnLine, expectNoHorizontalScroll, tickLine } from './fixtures';
 import { withClipboard } from './clipboard';
-import { showRecipeQr, withBarcodes, withCamera, withoutBarcodeReader, withQrCode } from './camera';
+import { showChecks, showPage, showRecipeQr, withBarcodes, withCamera, withoutBarcodeReader, withQrCode } from './camera';
 
 // One entry for anything (ADR 0095). Runs in the second household of scripts/e2e.sh, whose ingest
 // answers with e2e/fixtures/generated-draft.json: every photo is "surely a recipe". The camera is
@@ -64,7 +64,11 @@ test('Scan: a pasted barcode, food name and wrong number each find their place',
   await expect(page).toHaveURL(/\/recipes\?q=Tomate/);
 });
 
+// On a phone the camera covers the page from the start; beside the rail it is a part of it.
+const besideTheRail = { width: 1024, height: 900 };
+
 test('Scan: with a running camera the field for words waits until it is needed', async ({ page }) => {
+  await page.setViewportSize(besideTheRail);
   await withCamera(page);
   await page.goto('/scan');
   const view = page.locator('[data-scan-view][data-state="live"]');
@@ -88,7 +92,7 @@ test('Scan: with a running camera the field for words waits until it is needed',
   await expect(type).toHaveCSS('opacity', '0');
   const below = page.locator('.add-recipe__more');
   const before = (await below.boundingBox())!.y;
-  await expect(view.getByText('Strichcode näher halten')).toBeVisible({ timeout: 10_000 });
+  await expect(view.getByText('Näher ran und ruhig halten')).toBeVisible({ timeout: 10_000 });
   await expect(type).toHaveCSS('opacity', '1');
   // Nothing moves away under a finger.
   expect((await below.boundingBox())!.y).toBe(before);
@@ -97,10 +101,11 @@ test('Scan: with a running camera the field for words waits until it is needed',
 });
 
 test('Scan: the way to type comes back after a refresh in place and a photo that was not sent', async ({ page, context }) => {
+  await page.setViewportSize(besideTheRail);
   await withCamera(page);
   await page.goto('/scan');
   const view = page.locator('[data-scan-view][data-state="live"]');
-  const hint = view.getByText('Strichcode näher halten');
+  const hint = view.getByText('Näher ran und ruhig halten');
   const type = page.getByRole('button', { name: 'Eintippen' });
   await expect(hint).toBeVisible({ timeout: 10_000 });
 
@@ -162,7 +167,7 @@ test('Scan: a barcode in the picture gets a frame and its answer without a tap, 
   await page.goto('/scan');
   const view = page.locator('[data-scan-view][data-state="live"]');
   await expect(view).toBeVisible();
-  const hint = view.getByText('Strichcode näher halten');
+  const hint = view.getByText('Näher ran und ruhig halten');
   await expect(hint).toHaveCount(0);
   await expect(hint).toBeVisible({ timeout: 10_000 });
 
@@ -176,6 +181,60 @@ test('Scan: a barcode in the picture gets a frame and its answer without a tap, 
   await expect(page.locator('[data-keep-rows]')).toBeHidden();
   await expect(view).toBeVisible();
   await expectNoHorizontalScroll(page);
+});
+
+test('Scan: the picture fills the screen, typing brings the page back', async ({ page }) => {
+  await withCamera(page);
+  await page.goto('/scan');
+  const view = page.locator('[data-scan-view]');
+  await expect(view).toBeVisible();
+  const screen = page.viewportSize()!;
+  await expect.poll(() => view.boundingBox()).toEqual({ x: 0, y: 0, ...screen });
+  await expect(page.locator('.tabbar')).toBeHidden();
+  for (const way of ['[data-scan-files] label', '.scan-any__more']) {
+    const box = (await page.locator(way).boundingBox())!;
+    expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44);
+  }
+
+  // The way to tell a recipe would lie on the shutter: it waits with the other ways of the page.
+  const tell = page.getByRole('link', { name: 'Erzählen' });
+  await expect(tell).toBeHidden();
+
+  await page.getByRole('button', { name: 'Tippen und mehr' }).click();
+  await expect(page.locator('#scan-text')).toBeFocused();
+  await expect(tell).toBeVisible();
+  expect((await view.boundingBox())!.height).toBeLessThan(screen.height * 0.7);
+  await expect(view).toBeVisible();
+  await expectNoHorizontalScroll(page);
+});
+
+test('Scan: what is read appears on the photo while it is read', { tag: '@ingest' }, async ({ page }) => {
+  test.setTimeout(90_000);
+  await page.goto('/scan');
+  await page.locator('[data-scan-files] input[type=file]').setInputFiles({ name: 'zettel.png', mimeType: 'image/png', buffer: png });
+  await expect(page.locator('.scan-reading__items li').first()).toBeVisible({ timeout: 30_000 });
+  await expect(page).toHaveURL(/\/scan\//);
+  await expect(page).toHaveURL(/\/import\/draft\//, { timeout: 60_000 });
+  await page.locator('button[name="Form.Action"][value="discard"]').click();
+  await expect(page).not.toHaveURL(/\/import\/draft\//);
+});
+
+test('Scan: a page held still is photographed by itself, a cloth is not', { tag: '@ingest' }, async ({ page }) => {
+  test.setTimeout(120_000);
+  await withCamera(page);
+  await page.goto('/scan');
+  const view = page.locator('[data-scan-view]');
+  await expect(view).toBeVisible();
+  await showChecks(page);
+  await page.waitForTimeout(3500);
+  await expect(view).not.toHaveAttribute('data-steady', '');
+  await expect(page).toHaveURL(/\/scan$/);
+
+  await showPage(page);
+  await expect(view).toHaveAttribute('data-steady', '', { timeout: 10_000 });
+  await expect(page).toHaveURL(/\/import\/draft\//, { timeout: 60_000 });
+  await page.locator('button[name="Form.Action"][value="discard"]').click();
+  await expect(page).not.toHaveURL(/\/import\/draft\//);
 });
 
 for (const path of ['/scan', '/import']) {
@@ -202,18 +261,20 @@ for (const path of ['/scan', '/import']) {
 // The link lets somebody into the household: it must never be sent on as words.
 const watchPosts = (page: Page) => {
   const sent: string[] = [];
-  page.on('request', r => { if (r.method() === 'POST' && /\/(scan|import)/.test(r.url())) sent.push(r.url()); });
+  page.on('request', r => { if (r.method() === 'POST' && /\/(scan|import)(?!\/ready)/.test(r.url())) sent.push(r.url()); });
   return sent;
 };
 
-test('Scan: a pasted invitation is opened, not sent', async ({ page, baseURL }) => {
-  await withClipboard(page, `Komm dazu: ${baseURL}/invite/kein-echter-code.`);
-  await page.goto('/scan');
-  const sent = watchPosts(page);
-  await page.getByRole('button', { name: 'Einfügen', exact: true }).click();
-  await expect(page).toHaveURL(/\/invite\/kein-echter-code$/);
-  expect(sent).toEqual([]);
-});
+for (const kind of ['invite', 'guest', 'host']) {
+  test(`Scan: a pasted /${kind} link is opened, not sent`, async ({ page, baseURL }) => {
+    await withClipboard(page, `Komm dazu: ${baseURL}/${kind}/kein-echter-code.`);
+    await page.goto('/scan');
+    const sent = watchPosts(page);
+    await page.getByRole('button', { name: 'Einfügen', exact: true }).click();
+    await expect(page).toHaveURL(new RegExp(`/${kind}/kein-echter-code$`));
+    expect(sent).toEqual([]);
+  });
+}
 
 test('Scan: an invitation in front of the camera is opened, not sent', async ({ page, baseURL }) => {
   await withCamera(page);
@@ -252,7 +313,7 @@ for (const path of ['/scan', '/import']) {
 }
 
 test('Scan: a pasted shopping list is checked before it goes on ours', async ({ page }) => {
-  await withClipboard(page, 'Einkaufsliste:\n- Zahnstocher\n- Backpapier');
+  await withClipboard(page, '- Zahnstocher\n- Backpapier');
   await page.goto('/scan');
   await page.getByRole('button', { name: 'Einfügen', exact: true }).click();
   await page.getByRole('button', { name: 'Hinzufügen', exact: true }).click();
@@ -264,6 +325,121 @@ test('Scan: a pasted shopping list is checked before it goes on ours', async ({ 
   await expect(page).toHaveURL(/\/shopping$/);
   await expect(page.getByText('Backpapier breit').first()).toBeVisible();
   await expect(page.getByText('Zahnstocher')).toHaveCount(0);
+});
+
+test('Scan: a pasted list with a title is added at once, one message says so and undoes it', async ({ page }) => {
+  await withClipboard(page, 'Einkaufsliste:\n- Zahnseide\n- Alufolie');
+  await page.goto('/scan');
+  await page.getByRole('button', { name: 'Einfügen', exact: true }).click();
+  await page.getByRole('button', { name: 'Hinzufügen', exact: true }).click();
+  const note = page.locator('[data-added-note]');
+  await expect(note.getByRole('link', { name: '2 auf der Einkaufsliste' })).toBeVisible();
+  // Something more joins the same message instead of a second one.
+  await page.evaluate(() => (window as unknown as { dao: { added(part: object): void } }).dao.added(
+    { entry: 'x', icon: 'bag', count: 3, name: null, words: '3 auf der Einkaufsliste', href: '/shopping' }));
+  await expect(note.getByRole('link', { name: '5 auf der Einkaufsliste' })).toBeVisible();
+  await expect(note.getByRole('listitem')).toHaveCount(1);
+  await note.getByRole('button', { name: 'Rückgängig' }).click();
+  // The entry nobody knows stays, the real one is taken back.
+  await expect(note.getByRole('link', { name: '3 auf der Einkaufsliste' })).toBeVisible();
+  await expect(note.getByText('Seither geändert')).toBeVisible();
+  await page.goto('/shopping');
+  await expect(page.getByText('Alufolie')).toHaveCount(0);
+});
+
+test('Scan: the message about what was added goes with the cross or a swipe, what it says stays', async ({ page }) => {
+  await withClipboard(page, 'Einkaufsliste:\n- Holzspieße');
+  const note = page.locator('[data-added-note]');
+  const add = async (): Promise<void> => {
+    await page.goto('/scan');
+    await page.getByRole('button', { name: 'Einfügen', exact: true }).click();
+    await page.getByRole('button', { name: 'Hinzufügen', exact: true }).click();
+    await expect(note.getByRole('link', { name: '1 auf der Einkaufsliste' })).toBeVisible();
+    await expect(page).toHaveURL(/[?&]added=/);
+  };
+
+  await add();
+  await note.getByRole('button', { name: 'Schließen' }).click();
+  await expect(note).toBeHidden();
+  await expect(page).not.toHaveURL(/added=/);
+
+  await page.goto('/shopping');
+  await expect(page.getByText('Holzspieße').first()).toBeVisible();
+
+  await withClipboard(page, 'Einkaufsliste:\n- Butterbrotpapier');
+  await add();
+  const box = (await note.boundingBox())!;
+  const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x + 30, y);
+  await page.mouse.up();
+  await expect(note).toBeVisible();
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x + 90, y, { steps: 3 });
+  await page.mouse.up();
+  await expect(note).toBeHidden();
+  await expect(page).toHaveURL(/\/scan$/);
+});
+
+test('Scan: an undo that comes too late says so and leaves the message', async ({ page }) => {
+  await withClipboard(page, 'Einkaufsliste:\n- Küchengarn');
+  await page.goto('/scan');
+  await page.getByRole('button', { name: 'Einfügen', exact: true }).click();
+  await page.getByRole('button', { name: 'Hinzufügen', exact: true }).click();
+  const note = page.locator('[data-added-note]');
+  await expect(note.getByRole('link', { name: '1 auf der Einkaufsliste' })).toBeVisible();
+  const other = await page.context().newPage();
+  await other.goto('/shopping');
+  await tickLine(other, 'Küchengarn');
+  await other.close();
+  await note.getByRole('button', { name: 'Rückgängig' }).click();
+  await expect(note.getByText('Seither geändert')).toBeVisible();
+  await expect(note.getByRole('link', { name: '1 auf der Einkaufsliste' })).toBeVisible();
+  await expect(note.getByRole('button', { name: 'Rückgängig' })).toBeHidden();
+});
+
+test.describe('with the live stream', () => {
+  test.use({ live: true });
+
+  test('Scan: a change of the household leaves the message as it is', async ({ page }) => {
+    await withClipboard(page, 'Einkaufsliste:\n- Backpapier\n- Teelichter');
+    await page.goto('/scan');
+    await page.getByRole('button', { name: 'Einfügen', exact: true }).click();
+    await page.getByRole('button', { name: 'Hinzufügen', exact: true }).click();
+    const note = page.locator('[data-added-note]');
+    await expect(note.getByRole('link', { name: '2 auf der Einkaufsliste' })).toBeVisible();
+    await page.evaluate(() => (window as unknown as { dao: { added(part: object): void } }).dao.added(
+      { entry: 'x', icon: 'home', count: 3, name: null, words: '3 zu Hause', href: '/pantry' }));
+
+    const version = page.locator('[data-live-version]').first();
+    const refreshed = async (change: () => Promise<void>): Promise<void> => {
+      const before = (await version.getAttribute('data-live-version'))!;
+      await change();
+      await expect(version).not.toHaveAttribute('data-live-version', before);
+    };
+    await refreshed(async () => {
+      const other = await page.context().newPage();
+      await other.goto('/shopping');
+      const line = other.locator('form[action="/shopping/tick"]', { hasText: 'Backpapier' }).getByRole('button').first();
+      // That page follows live too and renders anew for the list itself, which can swallow the tap:
+      // it is saved when the page says so after opening it again.
+      await expect(async () => {
+        if (await line.getAttribute('aria-pressed') !== 'true') await line.click();
+        await other.reload();
+        await expect(line).toHaveAttribute('aria-pressed', 'true', { timeout: 1000 });
+      }).toPass();
+      await other.close();
+    });
+    await expect(note.getByRole('link', { name: '3 zu Hause' })).toBeVisible();
+
+    // The pointer rests on the message, which must not keep its words unseen.
+    await refreshed(() => note.getByRole('listitem').first().getByRole('button', { name: 'Rückgängig' }).click());
+    await expect(note.getByText('Bleibt: Backpapier')).toBeVisible();
+    await expect(note.getByRole('listitem')).toHaveCount(1);
+    await expect.poll(() => note.evaluate(e => getComputedStyle(e).opacity)).toBe('1');
+  });
 });
 
 test('Scan: a pasted list that is a recipe after all is read as one', { tag: '@ingest' }, async ({ page }) => {
@@ -280,7 +456,8 @@ test('Scan: a pasted list that is a recipe after all is read as one', { tag: '@i
 
 // The model's fixed answer is always "recipe", so each of these corrects it first.
 const kinds = [
-  { kind: 'Einkaufsliste', field: 'Eintrag 1', value: '2 l Milch' },
+  // Certain, so it is on the list at once and the message says so.
+  { kind: 'Einkaufsliste', field: '', value: '2 auf der Einkaufsliste' },
   { kind: 'Produkt', field: 'Zutaten', value: 'Wasser, Linsen 30 %, Karotten, Salz' },
   { kind: 'Kassenzettel', field: '', value: '1 Zeile gelesen' },
 ];
@@ -298,11 +475,20 @@ for (const { kind, field, value } of kinds) {
     await page.getByRole('link', { name: /Etwas anderes\?/ }).click();
     await page.getByRole('button', { name: kind, exact: true }).click();
     if (field) await expect(page.getByLabel(field, { exact: true })).toHaveValue(value, { timeout: 60_000 });
+    else if (kind === 'Einkaufsliste') {
+      await expect(page.getByRole('link', { name: value })).toBeVisible({ timeout: 60_000 });
+      // The list belongs to the whole household: what was read must not wait there for the other specs.
+      await page.locator('[data-added-note]').getByRole('button', { name: 'Rückgängig' }).click();
+      await expect(page.locator('[data-added-note]')).toBeHidden();
+      await page.goto('/shopping');
+      await expect(page.getByText('2 l Milch')).toHaveCount(0);
+    }
     else await expect(page.getByText(value).first()).toBeVisible({ timeout: 60_000 });
   });
 }
 
-test('Scan: nothing moves while the page finds out about camera and clipboard', async ({ page }) => {
+for (const [where, size] of [['on a phone', null], ['beside the rail', besideTheRail]] as const) test(`Scan: nothing moves while the page finds out about camera and clipboard, ${where}`, async ({ page }) => {
+  if (size) await page.setViewportSize(size);
   await page.addInitScript(() => {
     const seen = window as unknown as { shifts: number };
     seen.shifts = 0;

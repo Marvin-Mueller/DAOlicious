@@ -15,7 +15,7 @@ const png = Buffer.from(
 async function expectDraftFrom(page: Page, source: string): Promise<void> {
   await expect(page).toHaveURL(/\/import\/draft\//, { timeout: 60_000 });
   const draft = new URL(page.url()).pathname;
-  await page.goto('/import');
+  await page.goto('/import#drafts-heading');
   await expect(page.locator('.open-draft', { hasText: source }).locator(`a[href="${draft}"]`)).toBeVisible();
   await discard(page, draft);
 }

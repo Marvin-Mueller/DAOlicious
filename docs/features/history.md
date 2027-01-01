@@ -66,7 +66,8 @@ sentence behind each symbol is there for screen readers only. "Changed since" an
 words: no symbol says that by itself. The drawings are the ones the ingest
 stamped (`IRecipeQuery.IngredientIcons`); a food no recipe has goes without.
 
-`POST /history/undo` and `/history/redo` take `id` and optionally `back`. Only the page posts
+`POST /history/undo` and `/history/redo` take `id` and optionally `back`; asked for JSON, the undo says whether it worked and what
+stayed (`UndoAnswer`, for the scan's message). Only the page posts
 there; the message after cooking posts to `/recipes/cooked/undo` and strikes the same entry
 through. The undo of a single removal (`UndoBin`, seconds long, in memory) stays separate: it brings
 back what a person removed, the history what the app added.

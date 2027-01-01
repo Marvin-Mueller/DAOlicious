@@ -18,3 +18,27 @@
 .cook-step:has(.cook-finish__except[open]) .cook-step__done:hover { color: var(--color-on-ink); background: var(--color-ink); }
 
 .cooked-notice { display: grid; gap: var(--space-1); min-width: 0; overflow-wrap: anywhere; }
+
+/* The finished dish (CookDishServed.razor): the plate lands when the last screen opens, then the
+   dish is on it. Nothing waits for it. */
+.dish-served { display: grid; place-items: center; margin-top: var(--space-6); }
+.dish-served__plate {
+    display: grid;
+    place-items: center;
+    width: 9rem;
+    aspect-ratio: 1;
+    border: 1px solid var(--color-line-strong);
+    border-radius: 50%;
+    background: var(--color-surface);
+}
+.dish-served__dish { width: 78%; aspect-ratio: 1; border-radius: 50%; object-fit: cover; }
+.cook-step.is-current .dish-served__plate { animation: dish-lands var(--dur-slow) var(--ease-spring) both; }
+.cook-step.is-current .dish-served__dish { animation: dish-lands var(--dur-slow) var(--ease-spring) var(--dur) both; }
+.dish-served + .cook-finish { margin-top: var(--space-4); }
+@keyframes dish-lands { from { opacity: 0; scale: 0.7; } }
+@media (prefers-reduced-motion: reduce) {
+    .cook-step.is-current .dish-served__plate,
+    .cook-step.is-current .dish-served__dish { animation: dish-fades var(--dur-fade) both; }
+}
+@keyframes dish-fades { from { opacity: 0; } }
+@media print { .dish-served { display: none; } }

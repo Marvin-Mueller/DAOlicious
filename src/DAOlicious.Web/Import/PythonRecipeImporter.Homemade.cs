@@ -17,7 +17,7 @@ public sealed partial class PythonRecipeImporter
             return ImportOutcome.Failed(new TextRef("Homemade.Failed"));
         }
 
-        var outcome = await RunPipelineAsync(
+        var outcome = await RunAloneAsync(
             pythonPath,
             workingDir,
             args,

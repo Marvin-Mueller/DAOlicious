@@ -41,6 +41,8 @@ test('Scan camera: a refresh in place keeps the running picture', async ({ page 
   await withCamera(page, { wait: 0 });
   await page.goto('/scan');
   await expect(area(page)).toHaveAttribute('data-state', 'live');
+  // This camera has no light to switch on.
+  await expect(page.locator('[data-scan-torch]')).toBeHidden();
   await refresh(page);
   await expect(area(page)).toHaveAttribute('data-state', 'live');
   expect(await asked(page)).toBe(1);

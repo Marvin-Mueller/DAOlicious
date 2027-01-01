@@ -26,11 +26,13 @@ public sealed partial class PythonRecipeImporter : IRecipeImporter
     private static partial Regex ChefkochRecipeUrlRegex();
 
     private readonly RecipeImportOptions _options;
+    private readonly WarmReader _reader;
 
-    /// <summary>Initialises the importer with the bound options.</summary>
-    public PythonRecipeImporter(IOptions<RecipeImportOptions> options, PrivatePortals? privatePortals = null)
+    /// <summary>Initialises the importer with the bound options and the reader that is up already.</summary>
+    public PythonRecipeImporter(IOptions<RecipeImportOptions> options, WarmReader reader, PrivatePortals? privatePortals = null)
     {
         ArgumentNullException.ThrowIfNull(options);
+        _reader = reader;
         _options = options.Value;
         _privatePortals = privatePortals;
     }
@@ -51,7 +53,7 @@ public sealed partial class PythonRecipeImporter : IRecipeImporter
         var (pythonPath, workingDir, dbPath) = ResolvePaths(_options);
         var argList = BuildArgumentList(_options.Module, url, dbPath, householdId);
 
-        return await RunPipelineAsync(
+        return await RunAloneAsync(
             pythonPath,
             workingDir,
             argList,
@@ -66,7 +68,7 @@ public sealed partial class PythonRecipeImporter : IRecipeImporter
         IProgress<ImportProgress>? progress, CancellationToken ct)
     {
         var (pythonPath, workingDir, dbPath) = ResolvePaths(_options);
-        return await RunPipelineAsync(
+        return await RunAloneAsync(
             pythonPath,
             workingDir,
             BuildReevaluateArgumentList(dbPath),
@@ -81,7 +83,7 @@ public sealed partial class PythonRecipeImporter : IRecipeImporter
     public async Task<ImportOutcome> TranslateAsync(CancellationToken ct)
     {
         var (pythonPath, workingDir, dbPath) = ResolvePaths(_options);
-        return await RunPipelineAsync(
+        return await RunAloneAsync(
             pythonPath,
             workingDir,
             ["-m", "daolicious_ingest.translate_recipes", "--db", dbPath],
@@ -95,13 +97,19 @@ public sealed partial class PythonRecipeImporter : IRecipeImporter
     /// <inheritdoc />
     public async Task<ImportOutcome> ExtractDraftAsync(string draftFolder, CancellationToken ct)
     {
+        var done = new TextRef("Draft.Ready");
+        if (await _reader.RunAsync(WarmReader.Draft, draftFolder, _options.ExtractTimeoutSeconds, done, ct).ConfigureAwait(false) is { } read)
+        {
+            return read;
+        }
+
         var (pythonPath, workingDir, _) = ResolvePaths(_options);
-        return await RunPipelineAsync(
+        return await RunAloneAsync(
             pythonPath,
             workingDir,
             ["-m", "daolicious_ingest.extract_draft", "--dir", draftFolder],
             timeoutSeconds: _options.ExtractTimeoutSeconds,
-            successFallback: new TextRef("Draft.Ready"),
+            successFallback: done,
             progress: null,
             ct).ConfigureAwait(false);
     }
@@ -114,7 +122,7 @@ public sealed partial class PythonRecipeImporter : IRecipeImporter
     public async Task<ImportOutcome> SaveDraftAsync(string draftFile, string? householdId, IProgress<ImportProgress>? progress, CancellationToken ct)
     {
         var (pythonPath, workingDir, dbPath) = ResolvePaths(_options);
-        return await RunPipelineAsync(
+        return await RunAloneAsync(
             pythonPath,
             workingDir,
             ["-m", "daolicious_ingest.import_draft", draftFile, "--db", dbPath, TranslateLater, .. HouseholdArgs(householdId)],
@@ -146,7 +154,7 @@ public sealed partial class PythonRecipeImporter : IRecipeImporter
         }
 
         var (pythonPath, workingDir, dbPath) = ResolvePaths(_options);
-        return await RunPipelineAsync(
+        return await RunAloneAsync(
             pythonPath,
             workingDir,
             ["-m", "daolicious_ingest.product_import", barcode, .. source, "--db", dbPath],
@@ -157,8 +165,12 @@ public sealed partial class PythonRecipeImporter : IRecipeImporter
     }
 
     /// <inheritdoc />
-    public Task<ImportOutcome> ReadMenuAsync(string draftFolder, CancellationToken ct) =>
-        RunMenuAsync(["--dir", draftFolder], _options.MenuReadTimeoutSeconds, new TextRef("Menu.Ready"), ct);
+    public async Task<ImportOutcome> ReadMenuAsync(string draftFolder, CancellationToken ct)
+    {
+        var done = new TextRef("Menu.Ready");
+        return await _reader.RunAsync(WarmReader.Menu, draftFolder, _options.MenuReadTimeoutSeconds, done, ct).ConfigureAwait(false)
+            ?? await RunMenuAsync(["--dir", draftFolder], _options.MenuReadTimeoutSeconds, done, ct).ConfigureAwait(false);
+    }
 
     /// <inheritdoc />
     public Task<ImportOutcome> RateMenuAsync(string draftFolder, CancellationToken ct) =>
@@ -167,7 +179,7 @@ public sealed partial class PythonRecipeImporter : IRecipeImporter
     private async Task<ImportOutcome> RunMenuAsync(string[] arguments, int timeoutSeconds, TextRef done, CancellationToken ct)
     {
         var (pythonPath, workingDir, _) = ResolvePaths(_options);
-        return await RunPipelineAsync(
+        return await RunAloneAsync(
             pythonPath,
             workingDir,
             ["-m", "daolicious_ingest.menu_photo", .. arguments],
@@ -175,116 +187,6 @@ public sealed partial class PythonRecipeImporter : IRecipeImporter
             successFallback: done,
             progress: null,
             ct).ConfigureAwait(false);
-    }
-
-    // ------------------------------------------------------------------
-    // Shared subprocess runner
-    // ------------------------------------------------------------------
-
-    /// <summary>
-    /// Starts a Python subprocess with the given <paramref name="argList"/>, waits for it
-    /// to complete within <paramref name="timeoutSeconds"/>, and interprets the result as an
-    /// <see cref="ImportOutcome"/>.
-    ///
-    /// This is the single place where a process is actually started — both
-    /// <see cref="ImportAsync"/> and <see cref="ReevaluateAsync"/> delegate here.
-    /// </summary>
-    internal static async Task<ImportOutcome> RunPipelineAsync(
-        string pythonPath,
-        string workingDir,
-        IReadOnlyList<string> argList,
-        int timeoutSeconds,
-        TextRef successFallback,
-        IProgress<ImportProgress>? progress,
-        CancellationToken ct,
-        bool background = false)
-    {
-        using var process = new Process { StartInfo = StartInfoFor(pythonPath, workingDir, argList) };
-
-        try
-        {
-            _ = process.Start();
-        }
-        catch (InvalidOperationException ex)
-        {
-            return ImportOutcome.Failed(new TextRef("Import.Error.Start", ex.Message));
-        }
-        catch (System.ComponentModel.Win32Exception ex)
-        {
-            return ImportOutcome.Failed(new TextRef("Import.Error.Start", ex.Message));
-        }
-
-        if (background)
-        {
-            LowerPriority(process);
-        }
-
-        // --- Collect output with timeout ---
-        using var timeoutCts = CancellationTokenSource.CreateLinkedTokenSource(ct);
-        timeoutCts.CancelAfter(TimeSpan.FromSeconds(timeoutSeconds));
-        var memory = MemoryGuard.ForMachine.Watch(timeoutCts);
-        await using var watching = memory.ConfigureAwait(false);
-
-        string stdout;
-        string stderr;
-        try
-        {
-            // stdout is read line by line so progress lines reach the UI while
-            // the pipeline is still running.
-            var stdoutTask = ReadStdoutAsync(process.StandardOutput, progress, timeoutCts.Token);
-            var stderrTask = process.StandardError.ReadToEndAsync(timeoutCts.Token);
-
-            await process.WaitForExitAsync(timeoutCts.Token).ConfigureAwait(false);
-
-            stdout = await stdoutTask.ConfigureAwait(false);
-            stderr = await stderrTask.ConfigureAwait(false);
-        }
-        catch (OperationCanceledException)
-        {
-            try
-            {
-                process.Kill(entireProcessTree: true);
-            }
-            catch (InvalidOperationException)
-            {
-                // Process already exited — ignore.
-            }
-
-            return (memory.Stopped, ct.IsCancellationRequested) switch
-            {
-                (true, _) => ImportOutcome.OutOfMemory(),
-                (_, true) => ImportOutcome.Failed(new TextRef("Import.Error.Cancelled", timeoutSeconds)),
-                _ => ImportOutcome.Failed(new TextRef("Import.Error.Timeout", timeoutSeconds)),
-            };
-        }
-
-        // --- Interpret exit code ---
-        if (process.ExitCode == 0)
-        {
-            // Prefer the structured German summary derived from the Python summary line.
-            // Falls back to the raw stdout (trimmed) or a hardcoded fallback message.
-            var parsedSummary = RecipeImportHelper.ParseRefreshSummary(stdout);
-            var summary = parsedSummary
-                ?? (string.IsNullOrWhiteSpace(stdout) ? successFallback : TextRef.Raw(stdout.Trim()));
-            return ImportOutcome.Success(summary, RecipeImportHelper.ParseImportedRecipeId(stdout), RecipeImportHelper.LeftTranslation(stdout));
-        }
-
-        // A single import that failed for a known reason gets a message that says what to do.
-        if (RecipeImportHelper.ParseErrorCode(stdout) is { } reason)
-        {
-            return ImportOutcome.Failed(reason);
-        }
-
-        // On failure: prefer the summary line from stdout (concise) over the raw
-        // stderr block (often repetitive stack traces).
-        var parsedError = RecipeImportHelper.ParseRefreshSummary(stdout);
-        if (parsedError is not null)
-        {
-            return ImportOutcome.Failed(new TextRef("Import.Error.RefreshPartly", parsedError));
-        }
-
-        var detail = string.IsNullOrWhiteSpace(stderr) ? stdout : stderr;
-        return ImportOutcome.Failed(new TextRef("Import.Error.Process", process.ExitCode, End(detail.Trim(), 500)));
     }
 
     // ------------------------------------------------------------------
@@ -381,46 +283,5 @@ public sealed partial class PythonRecipeImporter : IRecipeImporter
 #pragma warning restore IDE0046
 
         return Path.GetFullPath(Path.Combine(baseDir, path));
-    }
-
-    /// <summary>
-    /// Reads <paramref name="reader"/> to the end, forwarding every progress line
-    /// to <paramref name="progress"/>, and returns the complete text.
-    /// </summary>
-    private static async Task<string> ReadStdoutAsync(
-        StreamReader reader, IProgress<ImportProgress>? progress, CancellationToken ct)
-    {
-        var all = new System.Text.StringBuilder();
-        while (await reader.ReadLineAsync(ct).ConfigureAwait(false) is { } line)
-        {
-            _ = all.AppendLine(line);
-            if (progress is not null && RecipeImportHelper.ParseProgressLine(line) is { } p)
-            {
-                progress.Report(p);
-            }
-        }
-
-        return all.ToString();
-    }
-
-    /// <summary>The end of a long text: Python names the reason last, below the stack trace and the warnings.</summary>
-    internal static string End(string s, int maxLength) =>
-        s.Length <= maxLength ? s : $"…{s[^maxLength..]}";
-
-    /// <summary>
-    /// Runs a background job (the re-rating after start) below the web app's priority, so a
-    /// page request on the single small machine gets the CPU first. On Linux this is the
-    /// process's nice value, which the scorer it starts inherits. Best effort.
-    /// </summary>
-    internal static void LowerPriority(Process process)
-    {
-        try
-        {
-            process.PriorityClass = ProcessPriorityClass.BelowNormal;
-        }
-        catch (Exception ex) when (ex is InvalidOperationException or System.ComponentModel.Win32Exception or PlatformNotSupportedException)
-        {
-            // Already exited or not allowed: the job just runs at normal priority.
-        }
     }
 }

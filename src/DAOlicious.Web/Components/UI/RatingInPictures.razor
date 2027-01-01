@@ -1,0 +1,20 @@
+@* "How we rate" at a glance: one example per answer, drawn, with the word the recipes carry.
+   The drawings are decorative; answer and caption say the same in words. *@
+<ul class="rating-pictures">
+    <li>
+        <span class="rating-pictures__foods" aria-hidden="true"><IngredientIcon Id="potato" InColour="true" /><IngredientIcon Id="carrot" InColour="true" /></span>
+        <span class="rating-pictures__answer"><VerdictBadge Verdict="Verdict.Green" /><span>@T["About.Example.Green"]</span></span>
+    </li>
+    <li>
+        <span class="rating-pictures__foods" aria-hidden="true"><IngredientIcon Id="pasta" InColour="true" /><Icon Name="swap" /><IngredientIcon Id="rice" InColour="true" /></span>
+        <span class="rating-pictures__answer"><VerdictBadge Verdict="Verdict.Yellow" /><span>@T["About.Example.Yellow"]</span></span>
+    </li>
+    <li>
+        <span class="rating-pictures__foods rating-pictures__foods--main" aria-hidden="true"><IngredientIcon Id="tomato" InColour="true" /></span>
+        <span class="rating-pictures__answer"><VerdictBadge Verdict="Verdict.Red" /><span>@T["About.Example.Red"]</span></span>
+    </li>
+    <li>
+        <span class="rating-pictures__foods" aria-hidden="true"><span class="rating-pictures__unknown">?</span></span>
+        <span class="rating-pictures__answer"><VerdictBadge Verdict="Verdict.Yellow" Uncertain="true" /><span>@T["About.Example.Unchecked"]</span></span>
+    </li>
+</ul>

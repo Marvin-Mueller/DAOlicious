@@ -26,8 +26,9 @@ from typing import Any
 
 from daolicious_ingest.draft_error import DraftError
 from daolicious_ingest.draft_media import MAX_FILE_BYTES, MAX_FILES, file_blocks
-from daolicious_ingest.extract_draft import ask_claude
+from daolicious_ingest.found_so_far import FoundSoFar, finished_parts
 from daolicious_ingest.label_traces import TRACE_TRAIT_NAMES
+from daolicious_ingest.llm_answer import ask_claude
 from daolicious_ingest.llm_role import DEFAULT_MODEL
 
 #: Longest ingredient list kept (labels of compound products run to about 1500 characters).
@@ -94,6 +95,15 @@ def to_label(answer: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def _named(answer: dict[str, Any]) -> tuple[str, list[Any]]:
+    """Product and ingredients of a label that is still being read."""
+    if not answer.get("label"):
+        return "", []
+    # While the name itself is being written there is nothing after it yet.
+    name = str(answer["name"]) if "brand" in answer else ""
+    return name, finished_parts(answer.get("ingredients_text"), ",")
+
+
 def extract_label(
     draft_dir: Path,
     *,
@@ -111,7 +121,12 @@ def extract_label(
         raise DraftError("llm_off")
     prompt = {"type": "text", "text": "Read this product label."}
     answer = ask_claude(
-        client, model, [*file_blocks(inputs), prompt], system=_SYSTEM_PROMPT, schema=_OUTPUT_SCHEMA
+        client,
+        model,
+        [*file_blocks(inputs), prompt],
+        system=_SYSTEM_PROMPT,
+        schema=_OUTPUT_SCHEMA,
+        so_far=FoundSoFar(draft_dir, _named, cut_texts=True),
     )
     label = to_label(answer)
     (draft_dir / "label.json").write_text(json.dumps(label, ensure_ascii=False), encoding="utf-8")

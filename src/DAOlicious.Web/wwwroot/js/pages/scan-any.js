@@ -40,13 +40,8 @@
         // A full stop behind the link ends the sentence, not the address (like linkIn in paste-preview.js).
         try { return new URL(text.match(/https?:\/\/[^\s<>"'“”„«»‹›]+/i)?.[0].replace(/[.,;:!?…)\]]+$/, '')); } catch { return null; }
     };
-    // The link of an invitation (InvitationPage.razor) is a secret: it is opened, never sent as words.
-    const openInvitation = text => {
-        const url = urlIn(text);
-        if (url?.origin !== location.origin || !/^\/invite\/[^/]+\/?$/.test(url.pathname)) return false;
-        location.assign(url.pathname);
-        return true;
-    };
+    // The link of an invitation is a secret: js/invite-code.js opens it, it is never sent as words.
+    const openInvitation = text => window.dao.openInvitation(urlIn(text)?.href.replace(/\/$/, '') ?? '');
     const takeWords = text => { if (!openInvitation(text) && !showWords(text)) sendText(text); };
     // Packages carry the maker's Instagram page as a QR code: only a post can hold a recipe.
     window.dao.knowsCode = link => {
@@ -70,6 +65,14 @@
         const form = textForm();
         form?.classList.add('is-open');
         return form?.elements.text;
+    };
+
+    // On a phone the picture covers the page (css/scan-any.css). Typing brings the page back, until
+    // another page is opened; a refresh of the page takes the mark away, so it is put on again.
+    let small = null;
+    const showPage = () => {
+        small = location.pathname;
+        page()?.toggleAttribute('data-scan-small', true);
     };
 
     const barcodeIn = async file => {
@@ -118,7 +121,7 @@
     // null: refused (the "Paste" bubble was tapped away), so the field takes it by hand.
     const take = content => {
         say(false);
-        if (!content) openField()?.focus();
+        if (!content) { showPage(); openField()?.focus(); }
         else if (content.files.length && filesForm()) takeFiles(content.files);
         else if (content.text) takeWords(content.text);
         else say(true);
@@ -134,7 +137,7 @@
         const target = e.target instanceof Element ? e.target : null;
         if (target?.closest('[data-scan-shutter]')) shoot();
         else if (target?.closest('[data-scan-paste]')) paste();
-        else if (target?.closest('[data-scan-type]')) openField()?.focus();
+        else if (target?.closest('[data-scan-type]')) { showPage(); openField()?.focus(); }
     });
 
     // Back to where the scan was opened from; without a page before it the link leads home.
@@ -166,6 +169,10 @@
     });
 
     const arm = () => {
+        // A link to a part of the page, such as the open drafts, wants to be read.
+        if (page() && location.hash) small = location.pathname;
+        else if (!page() || small !== location.pathname) small = null;
+        page()?.toggleAttribute('data-scan-small', Boolean(small));
         const button = document.querySelector('[data-scan-paste]');
         if (!button) return;
         button.dataset.asked = '';

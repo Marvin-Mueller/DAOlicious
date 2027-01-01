@@ -13,14 +13,15 @@ test('The person page leads to the foods, sorted by tab, and a food to its check
   const tabs = page.locator('.foods__tabs a');
   await expect(tabs).toHaveCount(3);
   await expect(tabs.nth(0)).toHaveAttribute('aria-current', 'page');
-  await expect(page.locator('.fold .row__title', { hasText: 'Reis' })).toBeVisible();
+  await expect(page.locator('.fold .food-tile', { hasText: 'Reis' })).toBeVisible();
+  await expect(page.locator('.food-tile', { hasText: 'Reis' }).locator('use')).toHaveAttribute('href', /foods.*#rice$/);
   await expectNoHorizontalScroll(page);
 
   await tabs.nth(2).click();
   await expect(page).toHaveURL(/show=avoid$/);
   await expect(tabs.nth(2)).toHaveAttribute('aria-current', 'page');
-  const cream = page.locator('.fold a.row', { hasText: /Sahne|Rahm/ });
-  await expect(cream.locator('.row__meta')).toHaveText('Laktose');
+  const cream = page.locator('.fold a.food-tile', { hasText: /Sahne|Rahm/ });
+  await expect(cream.locator('.food-tile__note')).toHaveText('Laktose');
   await cream.click();
   await expect(page.locator('#ingredient-check-title')).toContainText(/Sahne|Rahm/);
   // The check answers for the person whose list it was, not for "Today for".
@@ -49,4 +50,12 @@ test('Another choice under "Today for" gives the question back to the party, als
   } finally {
     await deletePerson(page, personId);
   }
+});
+
+test('A food without a drawing shows its first letter, never another picture', async ({ page }) => {
+  await page.goto('/design');
+  const tile = page.locator('.food-tile', { hasText: 'Topinambur' });
+  await expect(tile.locator('.food-tile__initial')).toHaveText('T');
+  await expect(tile.locator('svg')).toHaveCount(0);
+  await expect(page.locator('.food-tile', { hasText: 'Kartoffel' }).locator('.food-tile__initial')).toHaveCount(0);
 });

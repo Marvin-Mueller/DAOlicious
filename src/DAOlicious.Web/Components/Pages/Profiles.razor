@@ -116,7 +116,11 @@
 <SettingsPermissionsSheet />
 <CurrencySetting AsSheet Open="@(Sheet == CurrencySetting.Id)" />
 <SettingsSheet Id="@AboutSheet" Title="@T["About.Title"]">
-    <p>@T["About.Text"]</p>
+    <RatingInPictures />
+    <details class="fold">
+        <summary class="fold__summary"><span>@T["About.Checked"]</span><Icon Name="chevron-down" Class="fold__chevron" /></summary>
+        <p>@T["About.Text"]</p>
+    </details>
     <p class="hint">@T["About.Disclaimer"]</p>
     <p><a href="@DAOlicious.Web.Articles.ArticleTopics.Href("rating", "/profile")">@T["Articles.ReadMore"]</a></p>
 </SettingsSheet>

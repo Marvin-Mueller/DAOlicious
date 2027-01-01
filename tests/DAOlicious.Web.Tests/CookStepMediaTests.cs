@@ -51,6 +51,25 @@ public sealed class CookStepMediaTests : IDisposable
         return end < 0 ? html[start..] : html[start..end];
     }
 
+    [Theory]
+    [InlineData("/recipe-images/brot.jpg", null, true, false)] // the dish on its plate, no empty one above it
+    [InlineData("/recipe-images/brot.jpg", "/recipe-images/brot-s1.jpg", false, false)] // the step shows the dish
+    [InlineData(null, null, false, true)] // no photo: the drawing stays
+    public async Task LastStepThatServes_ShowsOnePlate(string? dish, string? step, bool plate, bool drawing)
+    {
+        _query.Setup(TestData.ValidId, TestData.MakeDetail(TestData.ValidId, Verdict.Green) with
+        {
+            ImagePath = dish,
+            Instructions = ["Das Brot servieren."],
+            StepMedia = step is null ? [] : [new StepMedia(step, null)],
+        });
+
+        var html = Screen(await Get($"/recipe/{TestData.ValidId}/cook"), 1);
+
+        Assert.Equal(plate, html.Contains("class=\"dish-served\"", StringComparison.Ordinal));
+        Assert.Equal(drawing, html.Contains("data-scene=\"serve\"", StringComparison.Ordinal));
+    }
+
     [Fact]
     public async Task CookingMode_ShowsThePictureOnTheLastPartOfItsStep()
     {

@@ -2,7 +2,8 @@
 
 The official package takes about 70 MB for it, next to the web app on a small machine
 (ADR 0003). The client offers only what the helpers call, under the package's names:
-``client.beta.messages.create(...)`` and ``client.with_options(...)``.
+``client.beta.messages.create(...)``, ``client.beta.messages.stream(...)`` and
+``client.with_options(...)``.
 """
 
 from __future__ import annotations
@@ -16,7 +17,8 @@ import ssl
 import time
 import urllib.error
 import urllib.request
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
+from contextlib import contextmanager
 from email.message import Message
 from types import SimpleNamespace
 from typing import Any
@@ -58,7 +60,9 @@ class ClaudeClient:
         self._timeout = timeout
         self._max_retries = max_retries
         self._sleep = sleep
-        self.beta = SimpleNamespace(messages=SimpleNamespace(create=self._create))
+        self.beta = SimpleNamespace(
+            messages=SimpleNamespace(create=self._create, stream=self._stream)
+        )
 
     def with_options(self, *, timeout: float, max_retries: int) -> ClaudeClient:
         """The same client with other limits for a single request."""
@@ -68,10 +72,19 @@ class ClaudeClient:
 
     def _create(self, *, betas: list[str], **body: Any) -> SimpleNamespace:  # noqa: ANN401 -- JSON
         """The answer with ``stop_reason`` and ``content`` blocks; raises ``ClaudeError``."""
+        return self._try(self._request(betas, body), _send)
+
+    @contextmanager
+    def _stream(self, *, betas: list[str], **body: Any) -> Iterator[AnswerStream]:  # noqa: ANN401 -- JSON
+        """The same answer while it is written; only a failure before it begins is tried again."""
+        with self._try(self._request(betas, {**body, "stream": True}), _open) as response:
+            yield AnswerStream(response)
+
+    def _request(self, betas: list[str], body: dict[str, Any]) -> urllib.request.Request:
         # http.client quotes the whole header value in its error, and job logs show that text.
         if not (self._api_key.isascii() and self._api_key.isprintable()):
             raise ClaudeError("the API key contains a character that cannot be sent")
-        request = urllib.request.Request(
+        return urllib.request.Request(
             API_URL,
             data=json.dumps(body).encode(),
             headers={
@@ -82,10 +95,14 @@ class ClaudeClient:
                 "anthropic-beta": ",".join(betas),
             },
         )
+
+    def _try[T](
+        self, request: urllib.request.Request, send: Callable[[urllib.request.Request, float], T]
+    ) -> T:
         attempt = 0
         while True:
             try:
-                return _send(request, self._timeout)
+                return send(request, self._timeout)
             except _AttemptError as failure:
                 wait_s = failure.wait_s or _backoff(attempt)
                 if (
@@ -103,14 +120,68 @@ def _backoff(attempt: int) -> float:
     return longest * random.uniform(0.75, 1)
 
 
-def _send(request: urllib.request.Request, timeout_s: float) -> SimpleNamespace:
+class AnswerStream:
+    """An answer that is still being written: its text piece by piece, then the whole of it."""
+
+    def __init__(self, response: http.client.HTTPResponse) -> None:
+        self._blocks: dict[int, SimpleNamespace] = {}
+        self._stop_reason: str | None = None
+        self._ended = False
+        self.text_stream = self._pieces(response)
+
+    def get_final_message(self) -> SimpleNamespace:
+        """The answer as ``create`` gives it, once all of it is there."""
+        for _ in self.text_stream:
+            pass
+        if not self._ended:
+            raise ClaudeError("the answer broke off")
+        blocks = [self._blocks[index] for index in sorted(self._blocks)]
+        return SimpleNamespace(stop_reason=self._stop_reason, content=blocks)
+
+    def _pieces(self, response: http.client.HTTPResponse) -> Iterator[str]:
+        try:
+            for line in response:
+                if line.startswith(b"data:") and (piece := self._take(json.loads(line[5:]))):
+                    yield piece
+        except (OSError, http.client.HTTPException) as exc:
+            raise ClaudeError(f"{type(exc).__name__}: {exc}") from exc
+        except (ValueError, KeyError, TypeError, AttributeError) as exc:
+            raise ClaudeError("answer is no message") from exc
+
+    def _take(self, event: dict[str, Any]) -> str:
+        """Note one event and return the text it adds; kinds that are not known mean nothing."""
+        match event["type"]:
+            case "content_block_start":
+                self._blocks[event["index"]] = SimpleNamespace(**event["content_block"])
+            case "content_block_delta" if event["delta"]["type"] == "text_delta":
+                text: str = event["delta"]["text"]
+                self._blocks[event["index"]].text += text
+                return text
+            case "message_delta":
+                self._stop_reason = event["delta"]["stop_reason"]
+            case "message_stop":
+                self._ended = True
+            case "error":
+                raise ClaudeError(f"{event['error']['type']}: {event['error']['message']}")
+        return ""
+
+
+def _open(request: urllib.request.Request, timeout_s: float) -> http.client.HTTPResponse:
     opener = urllib.request.build_opener(_KeepAliveHandler, _NoRedirect)
     try:
-        with opener.open(request, timeout=timeout_s) as response:
-            raw = response.read()
+        response: http.client.HTTPResponse = opener.open(request, timeout=timeout_s)
     except urllib.error.HTTPError as exc:
         with exc:
             raise _status_failure(exc) from exc
+    except (OSError, http.client.HTTPException) as exc:
+        raise _AttemptError(f"{type(exc).__name__}: {exc}") from exc
+    return response
+
+
+def _send(request: urllib.request.Request, timeout_s: float) -> SimpleNamespace:
+    try:
+        with _open(request, timeout_s) as response:
+            raw = response.read()
     except (OSError, http.client.HTTPException) as exc:
         raise _AttemptError(f"{type(exc).__name__}: {exc}") from exc
     try:

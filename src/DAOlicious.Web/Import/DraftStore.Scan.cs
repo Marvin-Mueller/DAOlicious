@@ -40,7 +40,8 @@ public enum ScanKind
 /// <param name="PersonId">Whose diary a meal would go to; null when nobody's.</param>
 /// <param name="Language">Language for the names of foods (de, en, es).</param>
 /// <param name="ShopsHere">Whether the household uses the shopping list.</param>
-public sealed record ScanFor(string? PersonId, string Language, bool ShopsHere);
+/// <param name="By">Name of the account that scans; what is added carries it.</param>
+public sealed record ScanFor(string? PersonId, string Language, bool ShopsHere, string? By = null);
 
 /// <summary>A plain food the photo may show.</summary>
 /// <param name="German">Its German name, the one the knowledge base and the search know.</param>
@@ -74,6 +75,8 @@ public sealed partial class DraftStore
     private const string ScanMark = "scan";
     private const string ScanLog = "scans.log";
     private const string ShopsMark = "shops.txt";
+    private const string ByFile = "by.txt";
+    private const string AddedEntryFile = "added-entry.txt";
     private const string ScanTargetFile = "scan-target.json";
     private const string ScanOriginFile = "scan-origin.txt";
 
@@ -111,6 +114,11 @@ public sealed partial class DraftStore
         if (whom.ShopsHere)
         {
             await File.WriteAllTextAsync(Path.Combine(dir, ShopsMark), "1", ct).ConfigureAwait(false);
+        }
+
+        if (whom.By is not null)
+        {
+            await File.WriteAllTextAsync(Path.Combine(dir, ByFile), whom.By, ct).ConfigureAwait(false);
         }
 
         await RememberBeforeAsync(dir, after, ct).ConfigureAwait(false);
@@ -184,12 +192,25 @@ public sealed partial class DraftStore
         }
     }
 
+    /// <summary>Name of the account that took a scan; null when nobody was signed in.</summary>
+    public string? ScannedBy(string id) => ReadLine(id, ByFile);
+
+    /// <summary>The history entry of what the app added from this scan by itself, or null.</summary>
+    public string? AddedFrom(string id) => IsScan(id) ? ReadLine(id, AddedEntryFile) : null;
+
+    /// <summary>Remembers what was added from a scan; its photo stays, to be read as something else.</summary>
+    public void SetAddedFrom(string id, string entryId) => File.WriteAllText(Path.Combine(FolderOf(id), AddedEntryFile), entryId);
+
     /// <summary>The reader the photo was handed to last, or null.</summary>
     public ScanTarget? ScanTargetOf(string id) =>
         IsScan(id) && ReadPlateFile<ScanTarget>(id, ScanTargetFile) is { } target && IsValidId(target.DraftId) ? target : null;
 
-    /// <summary>Forgets the reader, before the next one is queued.</summary>
-    public void ClearScanTarget(string id) => File.Delete(Path.Combine(FolderOf(id), ScanTargetFile));
+    /// <summary>Forgets the reader and what came of it, before the next one is queued.</summary>
+    public void ClearScanTarget(string id)
+    {
+        File.Delete(Path.Combine(FolderOf(id), ScanTargetFile));
+        File.Delete(Path.Combine(FolderOf(id), AddedEntryFile));
+    }
 
     /// <summary>Remembers the reader the photo was handed to.</summary>
     public void SetScanTarget(string id, ScanTarget target) =>

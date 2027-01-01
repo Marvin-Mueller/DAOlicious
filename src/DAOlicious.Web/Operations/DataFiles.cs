@@ -28,6 +28,7 @@ public static class DataFiles
         DAOlicious.Web.Reminders.ReminderStore.FileName,
         PlanSettingsStore.FileName,
         BorderTripStore.FileName,
+        ExportSlipStore.FileName,
         // Areas of the app the household switched off (ADR 0078).
         DAOlicious.Web.Household.FeatureAreaStore.FileName,
         OccasionStore.FileName,

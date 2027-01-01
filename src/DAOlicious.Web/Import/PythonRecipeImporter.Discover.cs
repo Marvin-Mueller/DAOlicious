@@ -13,7 +13,7 @@ public sealed partial class PythonRecipeImporter
         var (pythonPath, workingDir, dbPath) = ResolvePaths(_options);
         var also = _privatePortals?.Readable ?? [];
         // One limit for all, longer with every portal: a slow one should leave time for those after it.
-        return RunPipelineAsync(
+        return RunAloneAsync(
             pythonPath, workingDir, BuildDiscoverArgumentList(dbPath, day, also),
             _options.RefreshTimeoutSeconds * (1 + also.Count), new TextRef("Import.RefreshDone"), progress: null, ct, background: true);
     }

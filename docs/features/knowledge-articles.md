@@ -72,7 +72,8 @@ Four things have to be settled before any text is written:
      at most three, then "Alle Hintergründe" to the help list). No link per row: the rows
      stay one sentence each and the panel gets one line, not one per ingredient.
    - **"So bewerten wir"** in the panel, today a jump to `/profile#bewertung`, opens the
-     `rating` article instead; the short `About.Text` on the settings page stays and links there
+     `rating` article instead; the sheet on the settings page shows one drawn example per answer,
+     keeps the short `About.Text` folded below and links there
      too.
    - **Article page** `/knowledge/{id}`: title, text, the disclaimer sentence
      (`About.Disclaimer`, always shown as a quiet line, not the dismissable card), sources
