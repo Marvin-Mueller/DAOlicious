@@ -6,7 +6,7 @@
 /* Picture and answer fit on one phone screen together. */
 .scan-any__entry:has([data-keep-now]:not([hidden])) .scan-view--any { max-height: 32dvh; }
 /* The first look says what can be scanned; after a catch it only covers the picture. */
-.scan-any__entry:has(.scan-keep:not([hidden])) :is(.scan-view__hint, .scan-any__kinds),
+.scan-any__entry:has(.scan-keep:not([hidden])) :is(.scan-view__hint, .scan-view__corners, .scan-any__kinds),
 /* Open drafts would name the rows a second time. */
 .scan-any:has(.scan-keep:not([hidden])) .scan-any__entry ~ *,
 /* On the walk there is one thing to do. */
@@ -90,6 +90,8 @@
 /* On the walk the shutter goes off by itself: the same arc runs round it, and at the limit it is a tick. */
 .scan-view__shutter > .icon { display: none; width: 2rem; height: 2rem; margin: auto; color: var(--color-media); }
 .scan-view__shutter[data-auto="on"]::after {
+    opacity: 1;
+    background: none;
     position: absolute;
     inset: calc(var(--space-2) * -1);
     border: 3px solid var(--color-on-media);

@@ -146,6 +146,7 @@
     color: var(--color-on-media);
     background: color-mix(in srgb, var(--color-media) 60%, transparent);
 }
+.scan-view__torch[hidden] { display: none; }
 .scan-view__torch[aria-pressed="true"] {
     color: var(--color-text);
     background: var(--color-surface);

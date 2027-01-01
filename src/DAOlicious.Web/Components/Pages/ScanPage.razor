@@ -15,9 +15,10 @@
 
 <div class="narrow scan-any">
 <a href="@(ScanId is null ? "/" : ScanEndpoints.Path)" class="back-link" data-scan-back="@(ScanId is null ? "" : null)">
-    <Icon Name="chevron-left" />@(ScanId is null ? T["Common.ToRecipes"] : T["Recognise.Title"])
+    <Icon Name="chevron-left" /><Icon Name="x" Class="scan-any__close" /><span>@(ScanId is null ? T["Common.ToRecipes"] : T["Recognise.Title"])</span>
 </a>
-<header class="page-header">
+@* The camera and the photo being read say it all; the name is there for screen readers. *@
+<header class="page-header@(ScanId is null || _waiting ? " visually-hidden" : "")">
     <h1 class="page-title">@Title</h1>
 </header>
 
@@ -27,7 +28,7 @@
     {
         <Notice Kind="error">@problem</Notice>
     }
-    <ScanEntry Kinds="@(string.Join("\u00a0· ", Kinds))" After="@After">
+    <ScanEntry Kinds="Kinds" After="@After" Added="@Added" Full="@(ProblemText is null)">
         <Words>
             @* Like the field on /import: with JavaScript it shows only when it is needed. *@
             <form method="post" action="@ScanEndpoints.Path" enctype="multipart/form-data" data-enhance data-scan-form
@@ -64,10 +65,8 @@ else
 {
     @if (_waiting)
     {
-        <div aria-live="polite" data-autorefresh="1500">
-            <LoadingShape Shape="rows" />
-            <p class="hint">@(_target is null ? T["Recognise.Working"] : T["Recognise.Reading"])</p>
-        </div>
+        <ScanReading ScanId="@ScanId" Kind="@(_target is null ? null : NameOf(_target.Kind))" IconName="@(_target is null ? null : IconOf(_target.Kind))"
+                     Found="@Drafts.FoundSoFar(_target?.DraftId)" />
     }
     else if (_unread is not null && !Choosing)
     {
@@ -136,6 +135,9 @@ else
     /// <summary>The scan the camera goes on with (ADR 0098).</summary>
     [SupplyParameterFromQuery(Name = ScanEndpoints.AfterParam)] private string? After { get; set; }
 
+    /// <summary>What was just added (docs/features/scan.md).</summary>
+    [SupplyParameterFromQuery(Name = ScanEndpoints.AddedParam)] private string? Added { get; set; }
+
     [CascadingParameter] private HttpContext? HttpContext { get; set; }
 
     private ScanPhase _phase;
@@ -148,15 +150,28 @@ else
     private ScanTarget? _target;
 
     /// <summary>What the camera can take; a dish only when somebody's diary can have it.</summary>
-    private IEnumerable<string> Kinds =>
-    [
-        NameOf(ScanKind.Package),
-        NameOf(ScanKind.Recipe),
-        NameOf(ScanKind.Menu),
-        .. HttpContext is { } ctx && ScanEndpoints.MealPersonOf(ctx) is not null ? [NameOf(ScanKind.Meal)] : Array.Empty<string>(),
-        T["Recognise.Food"],
-        .. Areas.Shows(FeatureArea.Shopping) ? [NameOf(ScanKind.ShoppingList), NameOf(ScanKind.Receipt), NameOf(ScanKind.Stock)] : Array.Empty<string>(),
-    ];
+    private IReadOnlyList<(string Icon, string Name)> Kinds =>
+        [.. KindsNow.Select(k => (k == ScanKind.Food ? "leaf" : IconOf(k), NameOf(k)))];
+
+    private IEnumerable<ScanKind> KindsNow
+    {
+        get
+        {
+            var list = new List<ScanKind> { ScanKind.Package, ScanKind.Recipe, ScanKind.Menu };
+            if (HttpContext is { } ctx && ScanEndpoints.MealPersonOf(ctx) is not null)
+            {
+                list.Add(ScanKind.Meal);
+            }
+
+            list.Add(ScanKind.Food);
+            if (Areas.Shows(FeatureArea.Shopping))
+            {
+                list.AddRange(ScanKind.ShoppingList, ScanKind.Receipt, ScanKind.Stock);
+            }
+
+            return list;
+        }
+    }
 
     private bool Choosing => Choose is not null;
 
@@ -168,7 +183,6 @@ else
 
     private string Title => (ScanId, _target, _found) switch
     {
-        (null, _, _) => T["Recognise.Ask"],
         _ when _phase == ScanPhase.Stock && !Choosing => NameOf(ScanKind.Stock),
         (_, { } target, _) when !Choosing => NameOf(target.Kind),
         (_, null, { Kind: ScanKind.Food, Foods.Count: > 0 }) when !Choosing => T["Recognise.Food"],
@@ -212,7 +226,7 @@ else
         _found = Drafts.ScanOf(ScanId!);
         _target = Drafts.ScanTargetOf(ScanId!);
         _waiting = _phase is ScanPhase.Working or ScanPhase.Reading;
-        if (_phase is ScanPhase.Ready or ScanPhase.Joined)
+        if (_phase is ScanPhase.Ready or ScanPhase.Joined or ScanPhase.Added)
         {
             Nav.NavigateTo(href!);
             return;

@@ -35,6 +35,8 @@
     <p class="status-pill status-pill--inline" role="status">Weiter</p>
     @* Step media (docs/features/step-media.md): a step's picture sits here full width; a step video is only this link. *@
     <CookStepMedia Media="@(new DAOlicious.Data.StepMedia(null, "https://www.example.org/video"))" Step="2" />
+    @* The finished dish on its plate (CookDishServed), as on the last screen above "Wie war's?". *@
+    <CookDishServed ImagePath="/img/sample-dish.svg" />
 </section>
 
 @code {

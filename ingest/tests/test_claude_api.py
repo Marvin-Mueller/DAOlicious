@@ -74,6 +74,62 @@ def api(monkeypatch: pytest.MonkeyPatch) -> Iterator[Api]:
     server.server_close()
 
 
+def events(*parts: dict[str, Any]) -> bytes:
+    """A streamed answer as it comes over the wire."""
+    return b"".join(f"event: {p['type']}\ndata: {json.dumps(p)}\n\n".encode() for p in parts)
+
+
+START = {"type": "message_start", "message": {"stop_reason": None, "content": []}}
+THINKING = {"type": "content_block_start", "index": 0, "content_block": {"type": "thinking"}}
+TEXT = {"type": "content_block_start", "index": 1, "content_block": {"type": "text", "text": ""}}
+OVERLOADED = {"type": "error", "error": {"type": "overloaded_error", "message": "Not now"}}
+STOP = {"type": "message_delta", "delta": {"stop_reason": "end_turn"}}
+
+
+def delta(text: str) -> dict[str, Any]:
+    return {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": {"type": "text_delta", "text": text},
+    }
+
+
+def stream(client: ClaudeClient) -> tuple[list[str], Any]:
+    with client.beta.messages.stream(model="m", max_tokens=10, betas=["one"]) as answer:
+        return list(answer.text_stream), answer.get_final_message()
+
+
+def test_a_streamed_answer_comes_in_pieces_and_is_whole_in_the_end(api: Api) -> None:
+    end = {"type": "message_stop"}
+    api.error(529)
+    api.reply(
+        body=events(
+            START, {"type": "ping"}, THINKING, TEXT, delta('{"a": "K'), delta('äse"}'), STOP, end
+        )
+    )
+    pieces, answer = stream(api.client(retries=1))
+    assert pieces == ['{"a": "K', 'äse"}']
+    assert answer.stop_reason == "end_turn"
+    assert [b.text for b in answer.content if b.type == "text"] == ['{"a": "Käse"}']
+    assert api.requests[1][1]["stream"] is True
+    assert len(api.sleeps) == 1
+
+
+@pytest.mark.parametrize(
+    ("body", "reason"),
+    [
+        (events(START, TEXT, delta("{")), "broke off"),
+        (events(START, OVERLOADED), "overloaded_error"),
+        (b"data: no json\n\n", "no message"),
+    ],
+)
+def test_a_stream_that_fails_on_the_way_is_no_answer(api: Api, body: bytes, reason: str) -> None:
+    api.reply(body=body)
+    with pytest.raises(ClaudeError, match=reason):
+        stream(api.client(retries=2))
+    assert len(api.requests) == 1
+
+
 def ask(client: ClaudeClient) -> Any:
     return client.beta.messages.create(model="m", max_tokens=10, betas=["one", "two"])
 

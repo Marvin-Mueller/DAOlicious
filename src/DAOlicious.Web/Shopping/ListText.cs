@@ -28,6 +28,14 @@ public static partial class ListText
             && !raw.Exists(static l => RecipeHeading().IsMatch(l)) && Items(raw).Count >= least;
     }
 
+    /// <summary>True when a list also says so itself, by its title or boxes to tick: then nobody has to be asked.</summary>
+    public static bool SaysSo(string text)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        var raw = RawLines(text);
+        return IsList(text) && (ListTitle().IsMatch(raw[0]) || raw.Exists(static l => Checkbox().IsMatch(l)));
+    }
+
     /// <summary>
     /// The open items of a list: without bullets, a title and what is ticked already, each only once.
     /// </summary>
