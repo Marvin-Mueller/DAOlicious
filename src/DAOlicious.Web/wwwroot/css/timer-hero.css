@@ -185,8 +185,7 @@
     stroke-linecap: round;
     stroke-dasharray: 100 100;
     stroke-dashoffset: var(--timer-gone);
-    transition: stroke-dashoffset var(--dur-tick) linear, stroke var(--dur-slow) var(--ease);
+    transition: stroke-dashoffset var(--dur-tick) linear;
 }
-.is-ending .step-picture__arc { stroke: var(--color-warn-dot); }
 .cook-timer.is-on-step,
 .cook__timers:not(:has(> :not([hidden], .is-on-step))) { display: none; }

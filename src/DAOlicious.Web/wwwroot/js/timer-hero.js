@@ -191,7 +191,6 @@
             left.setAttribute('aria-label', `${cook().texts().textOpen ?? ''}: ${t.label}`);
             setText(left, cook().format(t.end - Date.now()));
             $('[data-step-plus]', box).hidden = Boolean(t.clock);
-            step.classList.toggle('is-ending', t.end - Date.now() <= 60_000);
             step.style.setProperty('--timer-gone', String(100 - cook().share(t, Date.now()) * 100));
         }
         // Its row in the tray would say the same twice.
