@@ -1,6 +1,6 @@
 # Shopping abroad: allowances, export slips, stocking up
 
-> Stages 1 to 4 are built, except the reminder before leaving (3c). Stage 5 is open.
+> Stages 1 to 4 are built, except the comparison by kind of food (2c) and the reminder before leaving (3c). Stage 5 is open.
 
 ## Problem
 Households near a border often shop on the other side. What they may bring home free of duty, from which
@@ -44,7 +44,7 @@ same sheet at any time. No new page.
 | 3a | Export slips by themselves from a receipt, with deadline: open, stamped, redeemed; what to take along; the question at the next receipt | built |
 | 3b | Reading the stamped slip with the round button, the digital slip | built |
 | 3c | The reminder before leaving | open: needs the day of a trip, which the app does not know yet |
-| 4 | What to stock up on, how much and when | open |
+| 4 | What to stock up on, how much and when | built |
 | 5 | Is the trip worth it, holidays abroad, cold chain | open |
 
 ### 1. Allowances and the distance to the slip

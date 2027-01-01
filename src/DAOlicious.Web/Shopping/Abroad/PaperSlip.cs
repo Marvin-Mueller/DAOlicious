@@ -19,8 +19,8 @@ public enum PaperStamp
 public static class PaperSlip
 {
     /// <summary>
-    /// The slips the paper can be. <c>Sure</c> only when one slip has its amount and nothing printed speaks against
-    /// it; else the person picks among those with the same amount or day.
+    /// The slips the paper can be. <c>Sure</c> only when one slip has its amount, its shop or day was read too and
+    /// nothing printed speaks against it; else the person picks among those with the same amount or day.
     /// </summary>
     public static (ExportSlip? Sure, IReadOnlyList<ExportSlip> Likely) Find(
         IEnumerable<ExportSlip> slips, IReadOnlyList<Market> markets, ReceiptReading paper)
@@ -32,14 +32,19 @@ public static class PaperSlip
         var exact = shop.FindAll(s => s.Amount == paper.Total && (paper.Date is null || paper.Date == s.Day));
         // Of two alike, the one that still misses its stamp.
         var open = exact.FindAll(s => s.StampedAt is null);
+        var told = !string.IsNullOrEmpty(paper.Chain) || paper.Date is not null;
         return (open, exact) switch
         {
-            ([var only], _) => (only, [only]),
-            ([], [var only]) => (only, [only]),
+            ([var only], _) => (told ? only : null, [only]),
+            ([], [var only]) => (told ? only : null, [only]),
             _ when exact.Count > 0 => (null, exact),
             _ => (null, shop.FindAll(s => s.Amount == paper.Total || s.Day == paper.Date)),
         };
     }
+
+    /// <summary>The shops that give slips to a household living in <paramref name="home"/>.</summary>
+    public static IReadOnlyList<Market> Shops(IEnumerable<Market> markets, string? home) =>
+        [.. markets.Where(m => MarketCountry.Of(m) is { } country && country != home && ExportSlip.RuleOf(country, home) is not null)];
 
     private static bool IsOf(ExportSlip slip, IReadOnlyList<Market> markets, string? chain) =>
         string.IsNullOrEmpty(chain)

@@ -1,3 +1,5 @@
+import { mkdir, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
 import type { Page } from '@playwright/test';
 import { test, expect, expectNoHorizontalScroll, afterPost, addOwnLine, openItem, pickMarket, tickLine, unfoldTrip, openDone } from './fixtures';
 
@@ -311,6 +313,64 @@ test('Export slips: from the receipt over packing to redeeming', async ({ page }
   await tickLine(page, item);
   await unfoldTrip(page);
   await afterPost(page, () => page.getByRole('button', { name: 'Ohne Markt' }).click());
+  await removeShop(page, shop);
+});
+
+test('A scanned export slip: a new one is saved as its stamp says, a known one is marked with a tap', async ({ page }) => {
+  const day = new Date(Date.now() - 12 * 86_400_000);
+  const printed = `${String(day.getDate()).padStart(2, '0')}.${String(day.getMonth() + 1).padStart(2, '0')}.${day.getFullYear()}`;
+  // What the ingest leaves behind for a photographed customs form, without a model.
+  const scanned = async (total: string, slip: string) => {
+    const id = crypto.randomUUID().replaceAll('-', '');
+    const folder = join(process.env.E2E_FRESH_DATA!, 'import-drafts', id);
+    await mkdir(folder, { recursive: true });
+    await writeFile(join(folder, 'kind.txt'), 'receipt');
+    await writeFile(join(folder, 'receipt.json'), JSON.stringify({ text: `${printed}\nTotal ${total}`, source: 'claude', slip }));
+    await page.goto(`/shopping/receipt?file=${id}`);
+    await expect(page.getByRole('heading', { level: 1, name: 'Ausfuhrschein' })).toBeVisible();
+  };
+  const stamp = page.locator('.receipt-check .chip', { hasText: 'Abgestempelt' });
+  const save = page.getByRole('button', { name: 'Speichern', exact: true });
+  const slip = page.getByTestId('export-slip');
+
+  await addShop(page, shop, 'Beispielplatz 1, 78462 Konstanz', 47.66, 9.17);
+
+  // Nobody knows the purchase: the chip shows what the photo says and a tap corrects it.
+  await scanned('71,20', 'stamped');
+  await expect(stamp.getByRole('checkbox')).toBeChecked();
+  await stamp.click();
+  await expect(stamp.getByRole('checkbox')).not.toBeChecked();
+  await expectNoHorizontalScroll(page);
+  // Without a shop nothing is sent, and the form stays.
+  await page.getByLabel('Markt').selectOption('');
+  await save.click();
+  await expect(page.getByLabel('Markt')).toHaveJSProperty('validity.valueMissing', true);
+  await expect(save).toBeVisible();
+  await page.getByLabel('Markt').selectOption({ label: shop });
+  await afterPost(page, () => save.click());
+  await expect(slip).toContainText(/71\.20\s€/);
+  await expect(slip.getByRole('button', { name: 'Abgestempelt' })).toHaveAttribute('aria-pressed', 'false');
+
+  // The same day with another amount: the slip it could be, and its own purchase below.
+  await scanned('55,10', 'open');
+  await expect(page.getByTestId('paper-slips')).toContainText(/71\.20\s€/);
+  await expect(page.getByRole('heading', { name: 'Anderer Einkauf' })).toBeVisible();
+  await expect(page.locator('.receipt-check')).toContainText(/55\.10\s€/);
+  await expect(save).toBeVisible();
+
+  // The same form again, now stamped on paper: its slip is known, one tap marks it.
+  await scanned('71,20', 'unsure');
+  await expect(page.getByTestId('paper-slips').getByTestId('export-slip')).toHaveCount(1);
+  await expect(save).toHaveCount(0);
+  await afterPost(page, () => slip.getByRole('button', { name: 'Abgestempelt' }).click());
+  await expect(page).toHaveURL(/\/shopping$/);
+  await page.locator('.page-header__tools > button[popovertarget="shop-more"]').click();
+  await page.locator('#shop-more').getByRole('button', { name: 'Ausfuhrscheine' }).click();
+  await expect(slip.getByRole('button', { name: 'Abgestempelt' })).toHaveAttribute('aria-pressed', 'true');
+
+  await afterPost(page, () => slip.getByRole('button', { name: 'Abgestempelt' }).click());
+  await afterPost(page, () => slip.getByRole('button', { name: /^Kein Schein/ }).click());
+  await expect(slip).toHaveCount(0);
   await removeShop(page, shop);
 });
 

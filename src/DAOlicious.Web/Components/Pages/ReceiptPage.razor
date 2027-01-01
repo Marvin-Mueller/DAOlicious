@@ -42,17 +42,9 @@
         <a href="@ReceiptCheck.PagePath" class="btn btn--quiet">@T["Receipt.Another"]</a>
     </div>
 }
-else if (_slips.Count > 0)
+else if (_slips.Count > 0 && !_other)
 {
-    @* An export slip on paper that the household has already: nothing to note, only its steps. *@
-    <section class="group" data-testid="paper-slips" aria-label="@Title">
-        <ul class="slips__list">
-            @foreach (var slip in _slips)
-            {
-                <SlipItem Slip="slip" OnPaper="true" />
-            }
-        </ul>
-    </section>
+    <PaperSlips Slips="_slips" />
     <div class="actions">
         <a href="@ShoppingEndpoints.PagePath" class="btn btn--primary">@T["Receipt.ToList"]</a>
     </div>
@@ -65,6 +57,12 @@ else if (_items.Count == 0 && !SlipOnly)
 }
 else if (_reading is { } reading && (reading.Lines.Count > 0 || SlipOnly))
 {
+    @if (_other)
+    {
+        @* Same shop and day, but another amount: one of these read wrong, or a purchase of its own. *@
+        <PaperSlips Slips="_slips" />
+        <h2 class="slips__other">@T["Shopping.Slips.Other"]</h2>
+    }
     @if (!SlipOnly)
     {
         <Notice Kind="success">@T.Plural("Receipt.Read", reading.Lines.Count, _matched.Count)</Notice>
@@ -81,9 +79,9 @@ else if (_reading is { } reading && (reading.Lines.Count > 0 || SlipOnly))
             </div>
             <div class="field">
                 <label for="receipt-market" class="field__label">@T["Receipt.Market"]</label>
-                <select id="receipt-market" name="market" class="input select">
-                    <option value="" selected="@(_market is null)">@T["Receipt.Market.None"]</option>
-                    @foreach (var market in _favourites)
+                <select id="receipt-market" name="market" class="input select" required="@SlipOnly">
+                    <option value="" selected="@(_market is null)">@(SlipOnly ? T["Shopping.Trip.Pick"] : T["Receipt.Market.None"])</option>
+                    @foreach (var market in _shops)
                     {
                         <option value="@market.Id" selected="@(market.Id == _market?.Id)">@market.Name</option>
                     }
@@ -173,7 +171,15 @@ else if (_reading is { } reading && (reading.Lines.Count > 0 || SlipOnly))
         }
         <ReceiptSlips Market="_market" Bought="_date" Total="reading.Total" Time="@reading.Time" Ask="@(!SlipOnly)" />
         <div class="actions">
-            <button type="submit" class="btn btn--primary">@(SlipOnly ? T["Common.Save"] : T["Shopping.Prices.Save"])</button>
+            @if (_shops.Count == 0 && SlipOnly)
+            {
+                @* No saved shop gives slips: the form waits until one is chosen. *@
+                <a href="@MarketEndpoints.PagePath" class="btn btn--primary">@T["Shopping.Trip.Pick"]</a>
+            }
+            else
+            {
+                <button type="submit" class="btn btn--primary">@(SlipOnly ? T["Common.Save"] : T["Shopping.Prices.Save"])</button>
+            }
             @if (!SlipOnly)
             {
                 <a href="@ReceiptCheck.PagePath" class="btn btn--quiet">@(FileId is null ? T["Receipt.Again"] : T["Receipt.Another"])</a>
@@ -236,6 +242,12 @@ else
     private IReadOnlyList<ShoppingLine> _items = [];
     private IReadOnlyList<ExportSlip> _slips = [];
     private PaperStamp? _stamp;
+
+    /// <summary>The form names an amount none of the slips it could be has.</summary>
+    private bool _other;
+
+    /// <summary>What the form can be saved for: a customs form only for a shop that gives slips.</summary>
+    private IReadOnlyList<Market> _shops = [];
     private IReadOnlyList<ShoppingLine> _forgotten = [];
     private IReadOnlyList<Market> _favourites = [];
     private IReadOnlyDictionary<string, ItemProduct> _products = new Dictionary<string, ItemProduct>();
@@ -281,9 +293,11 @@ else
         if (_stamp is not null)
         {
             _slips = PaperSlip.Find(Slips.All(), _favourites, _reading).Likely;
+            _other = _reading.Total > 0 && _slips.Count > 0 && _slips.All(s => s.Amount != _reading.Total);
             _items = SlipOnly ? [] : _items;
         }
 
+        _shops = SlipOnly ? PaperSlip.Shops(_favourites, MarketCountry.Home(T.Language, _favourites)) : _favourites;
         (_matched, _unmatched) = ReceiptMatch.Match(_items.Select(l => l.Name), _reading.Lines, Aliases.All());
         // Lines nobody ticked, but the receipt names: only from what the ticked ones left over.
         var (forgotten, rest) = ReceiptMatch.Match(_forgotten.Select(l => l.Name), _unmatched, Aliases.All());
@@ -295,7 +309,7 @@ else
         }
 
         var trip = MarketTrip.Chosen(_favourites, Store.TripMarketId());
-        _market = ReceiptCheck.Preselect(_favourites, trip, _reading.Chain, WalkOrders.TripDays());
+        _market = ReceiptCheck.Preselect(_shops, trip, _reading.Chain, WalkOrders.TripDays());
         _date = _reading.Date is { } printed && printed <= _today ? printed : _today;
     }
 }

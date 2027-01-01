@@ -166,6 +166,63 @@ public sealed class PaperSlipTests : IDisposable
         Assert.Equal(first.Id, Find(read).Sure?.Id);
     }
 
+    [Fact]
+    public void TheAmountAlone_IsNotSure()
+    {
+        var slip = Add(Edeka, 60m);
+        var found = Find(ReceiptText.Read("Total 60,00"));
+        Assert.Null(found.Sure);
+        Assert.Equal(slip.Id, Assert.Single(found.Likely).Id);
+    }
+
+    [Fact]
+    public async Task AnotherAmountOnTheSameDay_CanStillBeSavedAsItsOwnPurchase()
+    {
+        var slip = Add(Edeka, 62.35m);
+        var (address, page, _) = await ScanAsync(Paper("Edeka", 1, "55,10"), "stamped");
+        Assert.Contains(slip.Id, page, StringComparison.Ordinal);
+        Assert.Contains("Anderer Einkauf", page, StringComparison.Ordinal);
+        Assert.Contains("name=\"total\" value=\"55.10\"", page, StringComparison.Ordinal);
+
+        using var saved = await _client.PostFormAsync(address.PathAndQuery, ShoppingPriceEndpoints.Path,
+            [new(ReceiptCheck.Marker, "1"), new("market", Edeka.Id), new("date", Today.AddDays(-1).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)), new("total", "55.10")]);
+        Assert.Equal([55.10m, 62.35m], Home.ExportSlips.All().Select(s => s.Amount).Order());
+    }
+
+    [Fact]
+    public async Task AScannedForm_IsPaper_EvenWhenTheShopIsMostlyDigital()
+    {
+        var slip = Add(Lidl, 80m);
+        Home.ExportSlips.GoDigital(slip.Id, true);
+        var (_, page, _) = await ScanAsync(Paper("Lidl", 1, "80,00"), "unsure");
+        Assert.Contains("name=\"stamped\" value=\"1\"", page, StringComparison.Ordinal);
+        Assert.DoesNotContain("name=\"digital\"", page, StringComparison.Ordinal);
+        Assert.DoesNotContain("name=\"redeemed\"", page, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task AFormWithoutAShop_IsKeptUntilOneIsChosen()
+    {
+        var (address, page, _) = await ScanAsync(Paper("Unbekannt", 1, "71,20"), "stamped");
+        Assert.DoesNotContain("Migros Demo", page, StringComparison.Ordinal); // gives no slips
+        var id = System.Web.HttpUtility.ParseQueryString(address.Query)[ReceiptUploadEndpoints.ReceiptParam]!;
+
+        using var saved = await _client.PostFormAsync(address.PathAndQuery, ShoppingPriceEndpoints.Path, [new(ReceiptCheck.Marker, id), new("market", ""), new("total", "71.20")]);
+        Assert.Equal(address.PathAndQuery, saved.RequestMessage!.RequestUri!.PathAndQuery);
+        Assert.NotNull(Drafts.ReceiptTextOf(id));
+        Assert.Empty(Home.ExportSlips.All());
+    }
+
+    [Fact]
+    public async Task ADigitalSlipOfToday_CannotBeRedeemedYet()
+    {
+        _ = Add(Lidl, 80m, 0);
+        Home.ExportSlips.GoDigital(Home.ExportSlips.All()[0].Id, true);
+        var page = await List();
+        Assert.Contains("1 offen, 0 zum Einl\u00f6sen", page, StringComparison.Ordinal);
+        Assert.DoesNotContain("name=\"redeemed\"", page, StringComparison.Ordinal);
+    }
+
     private (ExportSlip? Sure, IReadOnlyList<ExportSlip> Likely) Find(ReceiptReading paper) =>
         PaperSlip.Find(Home.ExportSlips.All(), Home.Markets.Favourites(), paper);
 
@@ -173,13 +230,13 @@ public sealed class PaperSlipTests : IDisposable
     public async Task ADigitalSlip_NeedsNoStampAndNoPaper_AndTheShopKeepsIt()
     {
         var slip = Add(Lidl, 80m, 0);
-        Assert.Contains("Ohne Stempel mit der Zoll-App", await List(), StringComparison.Ordinal);
+        Assert.Contains("Zoll-App, in einigen Filialen", await List(), StringComparison.Ordinal);
         using var tap = await _client.PostFormAsync(ShoppingEndpoints.PagePath, SlipEndpoints.StepPath, [new("id", slip.Id), new("digital", "1")]);
 
         var page = await List();
         Assert.Contains("in der Zoll-App anmelden", page, StringComparison.Ordinal);
         Assert.DoesNotContain("am Zoll stempeln lassen", page, StringComparison.Ordinal);
-        Assert.DoesNotContain("Ohne Stempel mit der Zoll-App", page, StringComparison.Ordinal);
+        Assert.DoesNotContain("Zoll-App, in einigen Filialen", page, StringComparison.Ordinal);
 
         // The next one of that shop, from before today, only waits for its redemption.
         Home.ExportSlips.Redeem(slip.Id, true, DateTimeOffset.UtcNow);
@@ -201,9 +258,9 @@ public sealed class PaperSlipTests : IDisposable
     public async Task TheCustomsApp_IsSuggestedOnlyWhereTheChainTakesPart()
     {
         _list.ChooseTrip(Edeka.Id);
-        Assert.DoesNotContain("Ohne Stempel mit der Zoll-App", await List(), StringComparison.Ordinal);
+        Assert.DoesNotContain("Zoll-App, in einigen Filialen", await List(), StringComparison.Ordinal);
         _list.ChooseTrip(Lidl.Id);
-        Assert.Contains("Ohne Stempel mit der Zoll-App", await List(), StringComparison.Ordinal);
+        Assert.Contains("Zoll-App, in einigen Filialen", await List(), StringComparison.Ordinal);
     }
 
     private async Task<string> List() => WebUtility.HtmlDecode(await _client.GetStringAsync(new Uri(ShoppingEndpoints.PagePath, UriKind.Relative)));

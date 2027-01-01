@@ -48,6 +48,9 @@ public sealed class BorderView(
     /// <summary>Bought today, so the goods are still on the way home.</summary>
     public bool IsNew(ExportSlip slip) => slip?.Day == audiences.Today();
 
+    /// <summary>It can bring its money back at the next purchase: a digital one only once the goods have left.</summary>
+    public bool IsReady(ExportSlip slip) => slip is { Waits: true } && !(slip.Digital && IsNew(slip));
+
     /// <summary>The digital slip, for a shop whose chain takes part and that never gave one here; else null.</summary>
     public DigitalSlipRule? DigitalFor(string marketId) =>
         markets.Favourites().FirstOrDefault(m => m.Id == marketId) is { } shop && MarketCountry.Of(shop) is { } country

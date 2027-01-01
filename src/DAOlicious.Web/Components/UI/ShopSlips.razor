@@ -38,7 +38,7 @@
 {
     <div class="slips" data-tour="shop-slips">
         <button type="button" class="slips__row" popovertarget="@SheetId" aria-haspopup="dialog">
-            <span class="visually-hidden">@T["Shopping.Slips.Title"], @T["Shopping.Slips.Spoken", _shown.Count(s => !s.Waits), _shown.Count(s => s.Waits)]</span>
+            <span class="visually-hidden">@T["Shopping.Slips.Title"], @T["Shopping.Slips.Spoken", _shown.Count(s => !Border.IsReady(s)), _shown.Count(Border.IsReady)]</span>
             <span class="slips__icons" aria-hidden="true">
                 @foreach (var slip in _shown.Take(MaxSymbols))
                 {
