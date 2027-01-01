@@ -31,6 +31,7 @@ test('A new word lands, and the others close the gap of a removed one', async ({
   // What the field is for stands above it, not only in the words for screen readers.
   expect((await page.locator('#dislikes-label').boundingBox())!.height).toBeGreaterThan(10);
   const input = page.locator('#dislikes-input');
+  await expect(input).toHaveAccessibleDescription(/die Ampel bleibt gleich/);
   for (const word of ['Oliven', 'Fenchel']) {
     await input.fill(word);
     await input.press('Enter');
