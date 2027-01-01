@@ -11,10 +11,6 @@ public sealed partial class ShoppingEndpointsTests
 {
     private const string CookPath = "/recipe/gratin/cook";
 
-    /// <summary>The household's own day: for an hour or two each night it is ahead of the UTC date.</summary>
-    private static DateOnly HouseholdToday =>
-        DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(DateTimeOffset.UtcNow, TimeZoneInfo.FindSystemTimeZoneById("Europe/Zurich")).DateTime);
-
     private RecipeExtras Extras => new RecipeExtrasStore(Path.Combine(_dir, RecipeExtrasStore.FileName)).Get("gratin");
 
     private Task<string> TextAsync(string url) => _client.GetStringAsync(new Uri(url, UriKind.Relative))
@@ -245,8 +241,9 @@ public sealed partial class ShoppingEndpointsTests
     public async Task Undo_KeepsAnAnswerGivenSince()
     {
         var next = await FinishAsync(("person", _robin.Id), ("answer", CookFinish.Good));
-        _ = new RecipeExtrasStore(Path.Combine(_dir, RecipeExtrasStore.FileName))
-            .SetTried("gratin", _robin.Id, tolerated: true, null, HouseholdToday);
+        // The household's day, not the UTC one: an answer of an earlier day does not replace this one.
+        var day = Assert.Single(Extras.Tried ?? []).On;
+        Assert.True(new RecipeExtrasStore(Path.Combine(_dir, RecipeExtrasStore.FileName)).SetTried("gratin", _robin.Id, tolerated: true, null, day));
 
         using var undo = await PostAsync("/recipe/gratin", CookFinish.UndoPath, new() { ["id"] = next.Split('=')[^1] });
 
