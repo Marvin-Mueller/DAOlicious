@@ -84,9 +84,14 @@ public sealed record ScanProgress(ScanPhase Phase, ScanKind? Kind, string? Href)
 /// <param name="Id">What the form sends for it.</param>
 /// <param name="Text">What the person reads.</param>
 /// <param name="Food">What goes into the pantry.</param>
-/// <param name="Sure">Ticked from the start.</param>
+/// <param name="Sure">Certain, so it goes home without a question.</param>
 /// <param name="AtHome">Already in the pantry, so taking it over changes nothing.</param>
-public sealed record StockLine(string Id, string Text, SeenFood Food, bool Sure, bool AtHome);
+/// <param name="Taken">The app put it into the pantry by itself, or it was there when the walk saw it; when it is not any more, somebody took it back or used it up.</param>
+public sealed record StockLine(string Id, string Text, SeenFood Food, bool Sure, bool AtHome, bool Taken)
+{
+    /// <summary>The person still has to say whether it is there.</summary>
+    public bool IsOpen => !AtHome && !Taken;
+}
 
 /// <summary>What a walk along fridge and cupboards found: foods from the photos, products from the barcodes.</summary>
 public sealed class StockList(IProductQuery products, PantryStore pantry, OwnEntryDepartment departments)
@@ -96,6 +101,7 @@ public sealed class StockList(IProductQuery products, PantryStore pantry, OwnEnt
     {
         ArgumentNullException.ThrowIfNull(drafts);
         var known = pantry.All().Select(p => p.Key).ToHashSet(StringComparer.Ordinal);
+        var taken = drafts.StockTaken(id);
         var listed = new HashSet<string>(StringComparer.Ordinal);
         var lines = new List<StockLine>();
         void Add(string lineId, string text, string name, string? quantity, bool sure)
@@ -104,7 +110,7 @@ public sealed class StockList(IProductQuery products, PantryStore pantry, OwnEnt
             if (listed.Add(key))
             {
                 var food = new SeenFood(name, quantity, departments.For(ShoppingDepartments.Automatic, name));
-                lines.Add(new StockLine(lineId, text, food, sure, known.Contains(key)));
+                lines.Add(new StockLine(lineId, text, food, sure, known.Contains(key), taken.Contains(key)));
             }
         }
 

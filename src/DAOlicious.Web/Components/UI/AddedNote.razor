@@ -41,7 +41,7 @@
             <form method="post" action="@HistoryEndpoints.UndoPath" data-enhance data-added-undo>
                 <AntiforgeryToken />
                 <input type="hidden" name="@HistoryEndpoints.IdField" value="@part.Entry" />
-                <input type="hidden" name="@HistoryEndpoints.BackField" value="@ScanEndpoints.Path" />
+                <input type="hidden" name="@HistoryEndpoints.BackField" value="@(part.Walk is { } walk ? ScanEndpoints.ChooseHref(walk) : ScanEndpoints.Path)" />
                 <button type="submit" class="icon-btn" aria-label="@T["Menu.Undo"]"><Icon Name="undo" /></button>
             </form>
         </li>;

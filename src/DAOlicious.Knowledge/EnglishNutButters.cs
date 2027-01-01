@@ -28,6 +28,9 @@ internal static partial class EnglishNutButters
         ["shea"] = "sheabutter",
     };
 
+    /// <summary>What the words for a sweet begin with in traits.json.</summary>
+    public const string SweetWord = "naschwerk";
+
     public static string Respell(string text) =>
         NutButter().Replace(text, m => German[m.Groups["nut"].Value] + Sweet(m.Groups["sweet"].Value.ToUpperInvariant()));
 
@@ -38,9 +41,9 @@ internal static partial class EnglishNutButters
     private static string Sweet(string name) => name switch
     {
         "" => string.Empty,
-        _ when name.StartsWith("ICE", StringComparison.Ordinal) => " naschwerkeis",
-        _ when name.StartsWith("PRETZEL", StringComparison.Ordinal) || name.StartsWith("COOKIE", StringComparison.Ordinal) => " naschwerkgebaeck",
-        _ => " naschwerkschokolade",
+        _ when name.StartsWith("ICE", StringComparison.Ordinal) => " " + SweetWord + "eis",
+        _ when name.StartsWith("PRETZEL", StringComparison.Ordinal) || name.StartsWith("COOKIE", StringComparison.Ordinal) => " " + SweetWord + "gebaeck",
+        _ => " " + SweetWord + "schokolade",
     };
 
     [GeneratedRegex(
