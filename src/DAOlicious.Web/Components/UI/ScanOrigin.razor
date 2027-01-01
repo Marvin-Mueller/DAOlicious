@@ -8,7 +8,7 @@
         {
             <a href="@ScanEndpoints.ThingsHref(first)">@T["Recognise.Things"]</a>
         }
-        else if (Drafts.ScanTargetOf(scan) is { Kind: ScanKind.Recipe or ScanKind.Menu })
+        @if (Drafts.ScanTargetOf(scan) is { Kind: ScanKind.Recipe or ScanKind.Menu })
         {
             <a href="@ScanEndpoints.GoOnHref(scan)">@T["Keep.NextPage"]</a>
         }

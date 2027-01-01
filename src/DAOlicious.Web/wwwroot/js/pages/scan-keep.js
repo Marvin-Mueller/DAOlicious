@@ -211,7 +211,7 @@
             // The photo showed more than one thing: each has a row, and none opens by itself.
             if (state.things?.length && !item.among) {
                 item.among = true;
-                state.things.forEach(other => {
+                state.things.filter(other => !catches.some(c => c.id === other)).forEach(other => {
                     const further = { id: other, title: part('working').textContent, thumb: item.thumb, among: true };
                     catches.push(further);
                     void watch(further);

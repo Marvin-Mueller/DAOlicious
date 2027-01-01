@@ -64,7 +64,8 @@ public sealed record ScanProgress(ScanPhase Phase, ScanKind? Kind, string? Href)
             return new(ScanPhase.Working, kind, null);
         }
 
-        var waiting = (target?.JobId ?? recognising) is { } job && jobs.Find(job) is { IsFinished: false };
+        var waiting = ((target?.JobId ?? recognising) is { } job && jobs.Find(job) is { IsFinished: false })
+            || (target is null && IsBeingRecognised(id, drafts, jobs));
         return (waiting, target) switch
         {
             (true, null) => new(ScanPhase.Working, kind, null),
@@ -73,6 +74,13 @@ public sealed record ScanProgress(ScanPhase Phase, ScanKind? Kind, string? Href)
             (_, { } read) when ScanHandover.CheckPage(drafts, read) is { } page => new(ScanPhase.Ready, kind, page),
             _ => new(ScanPhase.Ask, kind, ScanEndpoints.PageHref(id)),
         };
+    }
+
+    /// <summary>True until the photo, or the one it came with, is recognised and everything on it has its reader.</summary>
+    private static bool IsBeingRecognised(string id, DraftStore drafts, IImportJobScheduler jobs)
+    {
+        var first = drafts.ThingsBehind(id) ?? id;
+        return jobs.Recent(int.MaxValue).Any(j => j is { Kind: ImportJobKind.Recognise, IsFinished: false } && (j.DraftId == id || j.DraftId == first));
     }
 
     /// <summary>True from the moment a further page joined the scan until its new reading is queued.</summary>

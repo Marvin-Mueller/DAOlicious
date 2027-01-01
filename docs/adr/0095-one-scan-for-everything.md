@@ -127,7 +127,7 @@ there. So one tap leads to a page with all three, the camera already running.
    photo, and the model sees which pages belong together. The app splits the scan (`DraftStore.SplitScanAsync`),
    so everything after it stays as it is for one thing. A reader whose photo shows more is told what else is in
    it (`beside.txt`) and keeps a line when in doubt: a line too many is seen on the check page, a missing one may
-   be an allergen. Beside another thing in the same picture only a certain one counts, so a plate behind a
+   be an allergen. So a shopping list with such a neighbour is never added without its check page. Beside another thing in the same picture only a certain one counts, so a plate behind a
    cookbook makes no row.
 
 ## Consequences

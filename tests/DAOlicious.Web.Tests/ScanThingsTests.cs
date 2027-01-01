@@ -46,7 +46,7 @@ public sealed class ScanThingsTests : IDisposable
 
     private IImportJobScheduler Jobs => _app.Services.GetRequiredService<IImportJobScheduler>();
 
-    private async Task<string> UploadAsync(string scan, int photos)
+    private async Task<string> UploadAsync(string scan, int photos, string? after = null)
     {
         _importer.OnExtract = folder =>
         {
@@ -60,14 +60,15 @@ public sealed class ScanThingsTests : IDisposable
             File.WriteAllText(Path.Combine(folder, file), content);
         };
         using var token = new StringContent(await _client.TokenAsync(ScanEndpoints.Path));
-        using var form = new MultipartFormDataContent { { token, PageForm.TokenField } };
+        using var before = new StringContent(after ?? "");
+        using var form = new MultipartFormDataContent { { token, PageForm.TokenField }, { before, ScanEndpoints.AfterParam } };
         // The form disposes of its parts.
         Enumerable.Range(1, photos).Select(Photo).ToList().ForEach(photo => form.Add(photo, "files", "scan.jpg"));
 
         var address = (await _client.PostAsync(new Uri(ScanEndpoints.Path, UriKind.Relative), form)).Headers.Location!.OriginalString;
         _ = await Jobs.WaitForCompletionAsync(Guid.Parse(address[(address.IndexOf('=', StringComparison.Ordinal) + 1)..]), CancellationToken.None);
         var id = address["/scan/".Length..address.IndexOf('?', StringComparison.Ordinal)];
-        foreach (var job in Drafts.ThingsOf(id).Append(id).Select(t => Drafts.ScanTargetOf(t)?.JobId).OfType<Guid>())
+        foreach (var job in Drafts.ThingsOf(Drafts.ThingsBehind(id)).Append(Drafts.ScanJoined(id) ?? id).Select(t => Drafts.ScanTargetOf(t)?.JobId).OfType<Guid>())
         {
             _ = await Jobs.WaitForCompletionAsync(job, CancellationToken.None);
         }
@@ -154,6 +155,67 @@ public sealed class ScanThingsTests : IDisposable
         Assert.Equal("menu", Beside(things[0]));
         Assert.Equal("recipe", Beside(things[1]));
         Assert.Equal([1], LastBytes(things[1]));
+    }
+
+    /// <summary>A line of it may belong to the other thing, so the person looks before it is on the list.</summary>
+    [Fact]
+    public async Task ShoppingList_BesideSomethingElse_WaitsForItsCheckPage()
+    {
+        var address = await UploadAsync(
+            """{"v":1,"kind":"recipe","sure":true,"foods":[],"photos":[1],"also":[{"kind":"shoppinglist","sure":true,"foods":[],"photos":[1]}]}""", photos: 1);
+
+        var list = Drafts.ThingsOf(IdIn(address))[1];
+        Assert.Null(Drafts.AddedFrom(list));
+        Assert.Empty(_app.Services.GetRequiredService<HouseholdRegistry>().Home.ShoppingList.GetAll());
+        var page = await _client.GetAsync(new Uri($"/scan/{list}", UriKind.Relative));
+        Assert.StartsWith("/shopping/add/", page.Headers.Location?.AbsolutePath, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task FurtherPage_WithSomethingElseOnIt_ListsThatWithTheFirstPage()
+    {
+        var first = IdIn(await UploadAsync("""{"v":1,"kind":"recipe","sure":true,"foods":[]}""", photos: 1));
+        var second = IdIn(await UploadAsync(
+            """{"v":1,"kind":"recipe","sure":true,"foods":[],"photos":[1],"continues":true,"also":[{"kind":"menu","sure":true,"foods":[],"photos":[1]}]}""", photos: 1, after: first));
+
+        Assert.Equal(first, Drafts.ScanJoined(second));
+        var things = Drafts.ThingsOf(first);
+        Assert.Equal(2, things.Count);
+        Assert.DoesNotContain(second, things);
+        Assert.Equal(first, Drafts.ThingsBehind(things[1]));
+        Assert.Equal("menu", Beside(first));
+        Assert.Equal(2, LastBytes(first).Length);
+
+        // The open camera still hears of it from the photo it sent.
+        var state = JsonElement.Parse(await _client.GetStringAsync(new Uri($"/scan/{second}/state", UriKind.Relative)));
+        Assert.Equal([things[1]], state.GetProperty("things").EnumerateArray().Select(static t => t.GetString()));
+        var check = await PageAsync($"/import/draft/{Drafts.ScanTargetOf(first)!.DraftId}");
+        Assert.Contains($"/scan/{first}?things=1", check, StringComparison.Ordinal);
+        Assert.Contains($"/scan?after={first}", check, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Recognising_Again_SplitsNothingTwice_AndNoRowAsksMeanwhile()
+    {
+        var address = await UploadAsync(RecipeAndList, photos: 4);
+        var things = Drafts.ThingsOf(IdIn(address));
+        Assert.Equal(ScanPhase.Ask, ScanProgress.Of(things[2], null, Drafts, Jobs).Phase);
+
+        using var go = new ManualResetEventSlim();
+        var extract = _importer.OnExtract!;
+        _importer.OnExtract = folder =>
+        {
+            go.Wait(TimeSpan.FromSeconds(20));
+            extract(folder);
+        };
+        var job = Jobs.EnqueueRecognise(things[0]).Id;
+        Assert.Equal(ScanPhase.Working, ScanProgress.Of(things[2], null, Drafts, Jobs).Phase);
+        Assert.Contains("data-autorefresh=\"1200\"", await PageAsync(ScanEndpoints.ThingsHref(things[0])), StringComparison.Ordinal);
+        go.Set();
+        _ = await Jobs.WaitForCompletionAsync(job, CancellationToken.None);
+
+        Assert.Equal(things, Drafts.ThingsOf(things[0]));
+        Assert.Equal(ScanPhase.Ask, ScanProgress.Of(things[2], null, Drafts, Jobs).Phase);
     }
 
     [Fact]

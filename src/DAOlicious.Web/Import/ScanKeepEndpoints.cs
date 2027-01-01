@@ -45,7 +45,7 @@ public static class ScanKeepEndpoints
     public static IEndpointRouteBuilder MapScanKeepEndpoints(this IEndpointRouteBuilder app)
     {
         _ = app.MapGet(ScanEndpoints.Path + "/{id}/state", (string id, Guid? job, [AsParameters] Tools tools) =>
-            Results.Json(StateOf(id, job, tools) with { Things = [.. tools.Drafts.ThingsOf(id).Skip(1)] }));
+            Results.Json(StateOf(id, job, tools) with { Things = [.. tools.Drafts.ThingsOf(tools.Drafts.ThingsBehind(id)).Where(thing => thing != id && thing != tools.Drafts.ScanJoined(id))] }));
 
         _ = app.MapPost(ScanEndpoints.Path + "/{id}/photos", async (string id, IFormCollection form, [AsParameters] Tools tools, CancellationToken ct) =>
         {

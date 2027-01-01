@@ -9,14 +9,14 @@
     @foreach (var row in _rows)
     {
         <li @key="row.Id" class="scan-things__row">
-            <a class="scan-keep__row" href="@row.Href" aria-busy="@(row.Waits ? "true" : null)">
+            <a id="thing-@row.Id" class="scan-keep__row" href="@row.Href" aria-busy="@(row.Waits ? "true" : null)">
                 <img class="scan-keep__thumb" src="@ScanEndpoints.PhotoHref(row.Id)" alt="" />
                 <span class="scan-things__name"><Icon Name="@row.IconName" />@row.Name</span>
                 <Icon Name="@row.Sign" />
             </a>
             @if (row.Added is { } added)
             {
-                <form method="post" action="@HistoryEndpoints.UndoPath" data-enhance>
+                <form method="post" action="@HistoryEndpoints.UndoPath" data-enhance data-focus-after="thing-@row.Id">
                     <AntiforgeryToken />
                     <input type="hidden" name="@HistoryEndpoints.IdField" value="@added.Entry" />
                     <input type="hidden" name="@HistoryEndpoints.BackField" value="@ScanEndpoints.ThingsHref(ScanId)" />

@@ -273,19 +273,11 @@ public sealed partial class ImportJobWorker(
             return outcome;
         }
 
-        // Listed before this photo goes on: whoever watches it must not see it done without the others.
-        var others = await drafts.SplitScanAsync(id, ct).ConfigureAwait(false);
-        foreach (var other in others)
+        foreach (var thing in (await drafts.SplitScanAsync(id, ct).ConfigureAwait(false)).Append(id))
         {
-            await HandOnAsync(drafts, other, job, ct).ConfigureAwait(false);
+            await HandOnAsync(drafts, thing, job, ct).ConfigureAwait(false);
         }
 
-        if (others.Count > 0)
-        {
-            drafts.SetThings(id, others);
-        }
-
-        await HandOnAsync(drafts, id, job, ct).ConfigureAwait(false);
         return outcome;
     }
 

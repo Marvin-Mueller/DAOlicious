@@ -27,8 +27,11 @@ public sealed partial class DraftStore
     /// <summary>The things that came with a scan, itself first; empty when it shows one thing only.</summary>
     public IReadOnlyList<string> ThingsOf(string? id) =>
         IsScan(id) && ReadText(Path.Combine(FolderOf(id!), ThingsFile)) is { } others
-            ? [id!, .. others.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Where(IsScan)]
+            ? [.. Names(others).Prepend(id!).Where(thing => IsScan(thing) && ScanJoined(thing) is null)]
             : [];
+
+    /// <summary>True when the picture a reader got also shows something else, so a line may belong to that.</summary>
+    public bool IsBeside(string draft) => File.Exists(Path.Combine(FolderOf(draft), BesideFile));
 
     /// <summary>The scan that lists this one among its things, or null when it stands alone.</summary>
     public string? ThingsBehind(string? id)
@@ -38,11 +41,16 @@ public sealed partial class DraftStore
     }
 
     /// <summary>
-    /// Gives every further thing the ingest named a scan of its own, with its photos, and returns their
-    /// ids. They are listed only with <see cref="SetThings"/>, once each has its reader.
+    /// Gives every further thing the ingest named a scan of its own, with its photos, lists them and
+    /// returns those that have no reader yet. Recognised a second time, the scan is not split again.
     /// </summary>
     public async Task<IReadOnlyList<string>> SplitScanAsync(string id, CancellationToken ct)
     {
+        if (ThingsOf(id) is { Count: > 0 } split)
+        {
+            return [.. split.Where(thing => thing != id && ScanTargetOf(thing) is null && !IsStock(thing))];
+        }
+
         if (!IsScan(id) || ReadPlateFile<ScanFile>(id, "scan.json") is not { Version: 1, Also.Count: > 0 } found)
         {
             return [];
@@ -58,6 +66,8 @@ public sealed partial class DraftStore
             ids.Add(await CreateThingAsync(id, thing, PagesOf(thing, pages), ct).ConfigureAwait(false));
         }
 
+        // Listed before a photo leaves the first scan: after a restart in between none of them is lost.
+        SetThings(id, ids);
         for (var i = 0; i < things.Count; i++)
         {
             NoteBeside(i == 0 ? id : ids[i - 1], things[i], things);
@@ -67,9 +77,36 @@ public sealed partial class DraftStore
         return ids;
     }
 
-    /// <summary>Lists the things that came with a scan.</summary>
-    public void SetThings(string id, IReadOnlyList<string> others) =>
+    private void SetThings(string id, IEnumerable<string> others) =>
         _ = WriteWhole(Path.Combine(FolderOf(id), ThingsFile), string.Join('\n', others));
+
+    private static string[] Names(string lines) => lines.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+
+    /// <summary>
+    /// The scan <paramref name="id"/> became a page of <paramref name="scan"/>: what else its picture
+    /// showed is listed there from now on, and the reader of all the pages is told about it.
+    /// </summary>
+    private void HandOnThings(string id, string scan)
+    {
+        if (ReadText(Path.Combine(FolderOf(id), ThingsFile)) is not { } lines)
+        {
+            return;
+        }
+
+        var first = ThingsBehind(scan) ?? scan;
+        var others = Names(lines);
+        SetThings(first, Names(ReadText(Path.Combine(FolderOf(first), ThingsFile)) ?? "").Union(others, StringComparer.Ordinal));
+        foreach (var thing in others.Append(id).Where(IsScan))
+        {
+            File.WriteAllText(Path.Combine(FolderOf(thing), ThingOfFile), first);
+        }
+
+        if (ReadLine(id, BesideFile) is { } beside)
+        {
+            var kinds = (ReadLine(scan, BesideFile)?.Split(' ') ?? []).Union(beside.Split(' '), StringComparer.Ordinal);
+            File.WriteAllText(Path.Combine(FolderOf(scan), BesideFile), string.Join(' ', kinds));
+        }
+    }
 
     private async Task<string> CreateThingAsync(string first, ScanThing thing, IReadOnlyList<string> pages, CancellationToken ct)
     {

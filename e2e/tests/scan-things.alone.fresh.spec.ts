@@ -25,12 +25,13 @@ test('Scan: a recipe and a shopping list in one upload get a row each, and none 
   // What was added at once is taken back right here.
   await undo.click();
   await expect(undo).toHaveCount(0);
+  await expect(rows.nth(1).getByRole('link')).toBeFocused();
   await expect(rows).toHaveCount(2);
 
   // One thing, and back to all of them.
   await recipe.click();
   await expect(page).toHaveURL(/\/import\/draft\//);
-  await page.getByRole('link', { name: 'Alles vom Foto' }).click();
+  await page.getByRole('link', { name: 'Alles Erkannte' }).click();
   await expect(rows).toHaveCount(2);
 
   // The household is shared by the specs: leave no open draft behind.
