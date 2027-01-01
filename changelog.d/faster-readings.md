@@ -1,6 +1,6 @@
 ---
 kind: improved
-spot: /import add-recipe
+spot: /import import-photo
 ---
 
 ## en
