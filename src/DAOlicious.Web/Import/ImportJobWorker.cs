@@ -86,7 +86,7 @@ public sealed partial class ImportJobWorker(
                 ImportJobKind.Discover when job.Day is { } day => await queue.RunGivingWayAsync(stop => importer.DiscoverAsync(day, stop), ct).ConfigureAwait(false),
                 ImportJobKind.ExtractDraft => await ReadRecipeAsync(scope, importer, job, progress, ct).ConfigureAwait(false),
                 ImportJobKind.MatchPlate or ImportJobKind.ExtractLabel or ImportJobKind.ReadPerson => await ExtractAsync(DraftsOf(scope, job), importer, job.DraftId!, ct).ConfigureAwait(false),
-                ImportJobKind.ExtractReceipt => await ReadReceiptAsync(scope, importer, job, ct).ConfigureAwait(false),
+                ImportJobKind.ExtractReceipt => await ReadReceiptAsync(scope, DraftsOf(scope, job), importer, job, job.DraftId!, ct).ConfigureAwait(false),
                 ImportJobKind.ExtractList => await ReadListAsync(scope, importer, job, ct).ConfigureAwait(false),
                 ImportJobKind.Recognise => await RecogniseAsync(DraftsOf(scope, job), importer, job, ct).ConfigureAwait(false),
                 ImportJobKind.TakeStock when !DraftsOf(scope, job).IsStock(job.DraftId) => Superseded,

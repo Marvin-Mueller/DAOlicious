@@ -82,7 +82,7 @@ public sealed class PaperSlipTests : IDisposable
         file.Headers.ContentType = new MediaTypeHeaderValue("image/jpeg");
         using var form = new MultipartFormDataContent { { token, PageForm.TokenField }, { file, "files", "scan.jpg" } };
         using var sent = await _client.PostAsync(new Uri(ScanEndpoints.Path, UriKind.Relative), form);
-        var id = Directory.GetDirectories(Path.Combine(_dir, "drafts")).Select(Path.GetFileName).Single(d => Drafts.IsScan(d))!;
+        var id = Directory.GetDirectories(Path.Combine(_dir, "drafts")).Select(Path.GetFileName).Single(Drafts.IsScan)!;
         var jobs = _app.Services.GetRequiredService<IImportJobScheduler>();
         foreach (var job in jobs.Recent(int.MaxValue).Reverse().ToList())
         {
@@ -164,10 +164,10 @@ public sealed class PaperSlipTests : IDisposable
         Assert.Empty(Find(ReceiptText.Read("Lidl\nTotal 60,00")).Likely);
         Home.ExportSlips.Redeem(second.Id, true, DateTimeOffset.UtcNow);
         Assert.Equal(first.Id, Find(read).Sure?.Id);
-
-        (ExportSlip? Sure, IReadOnlyList<ExportSlip> Likely) Find(ReceiptReading paper) =>
-            PaperSlip.Find(Home.ExportSlips.All(), Home.Markets.Favourites(), paper);
     }
+
+    private (ExportSlip? Sure, IReadOnlyList<ExportSlip> Likely) Find(ReceiptReading paper) =>
+        PaperSlip.Find(Home.ExportSlips.All(), Home.Markets.Favourites(), paper);
 
     [Fact]
     public async Task ADigitalSlip_NeedsNoStampAndNoPaper_AndTheShopKeepsIt()

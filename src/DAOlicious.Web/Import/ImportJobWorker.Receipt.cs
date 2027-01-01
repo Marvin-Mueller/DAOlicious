@@ -10,10 +10,9 @@ namespace DAOlicious.Web.Import;
 /// </summary>
 public sealed partial class ImportJobWorker
 {
-    private async Task<ImportOutcome> ReadReceiptAsync(IServiceScope scope, IRecipeImporter importer, ImportJob job, CancellationToken ct)
+    private static async Task<ImportOutcome> ReadReceiptAsync(
+        IServiceScope scope, DraftStore drafts, IRecipeImporter importer, ImportJob job, string id, CancellationToken ct)
     {
-        var drafts = DraftsOf(scope, job);
-        var id = job.DraftId!;
         var outcome = await ExtractAsync(drafts, importer, id, ct).ConfigureAwait(false);
         if (outcome.IsSuccess && drafts.PaperSlipOf(id) is PaperStamp.Stamped && HouseholdOf(scope, job) is { } household
             && PaperSlip.Find(household.ExportSlips.All(), household.Markets.Favourites(), ReceiptText.Read(drafts.ReceiptTextOf(id))).Sure is { } slip)
