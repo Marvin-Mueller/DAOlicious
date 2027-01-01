@@ -263,10 +263,10 @@ public sealed class PaperSlipTests : IDisposable
         Assert.Matches("name=\"date\"[^>]* required", page);
         Assert.Matches("name=\"market\"[^>]* required", page);
         var id = System.Web.HttpUtility.ParseQueryString(address.Query)[ReceiptUploadEndpoints.ReceiptParam]!;
-        KeyValuePair<string, string>[] Fields(string market)
+        KeyValuePair<string, string>[] Fields(string market, string total = "55.10")
         {
             return [new(ReceiptCheck.Marker, id), new(SlipEndpoints.PaperField, "1"), new("market", market), new("name", "Milch"), new("price", "1.20"),
-                new("date", Today.AddDays(-1).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)), new("total", "55.10")];
+                new("date", Today.AddDays(-1).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)), new("total", total)];
         }
 
         // Without its shop it comes back, and nothing is lost or saved twice.
@@ -275,11 +275,42 @@ public sealed class PaperSlipTests : IDisposable
         Assert.NotNull(Drafts.ReceiptTextOf(id));
         Assert.Empty(Home.Prices.ByItem());
 
+        // An amount the shop's country gives no slip for comes back as well.
+        using var low = await _client.PostFormAsync(address.PathAndQuery, ShoppingPriceEndpoints.Path, Fields(Edeka.Id, "30.00"));
+        Assert.Equal(address.PathAndQuery, low.RequestMessage!.RequestUri!.PathAndQuery);
+        Assert.NotNull(Drafts.ReceiptTextOf(id));
+        Assert.Empty(Home.Prices.ByItem());
+        Assert.Empty(Home.ExportSlips.All());
+
         using var saved = await _client.PostFormAsync(address.PathAndQuery, ShoppingPriceEndpoints.Path, Fields(Edeka.Id));
         var after = await saved.Content.ReadAsStringAsync();
         Assert.Contains("data-testid=\"export-slip\"", after, StringComparison.Ordinal);
         Assert.DoesNotContain("name=\"digital\"", after, StringComparison.Ordinal); // it is on paper
         Assert.Equal(55.10m, Assert.Single(Home.ExportSlips.All()).Amount);
+    }
+
+    [Fact]
+    public async Task AFormWithItems_FromAShopThatIsNotSaved_KeepsItsPricesWithoutASlip()
+    {
+        _list.Toggle(ShoppingList.KeyOf("Milch"));
+        var (address, page, _) = await ScanAsync(Paper("Drogerie", 1, "55,10").Replace("Total", "Seife 20,10\nWaschmittel 35,00\nTotal", StringComparison.Ordinal), "open");
+        Assert.Contains($"<option value=\"{SlipEndpoints.NoSlipShop}\">Kein Markt</option>", page, StringComparison.Ordinal);
+        Assert.Matches("name=\"date\"[^>]* min=\"", page);
+        var id = System.Web.HttpUtility.ParseQueryString(address.Query)[ReceiptUploadEndpoints.ReceiptParam]!;
+
+        using var saved = await _client.PostFormAsync(address.PathAndQuery, ShoppingPriceEndpoints.Path,
+            [new(ReceiptCheck.Marker, id), new(SlipEndpoints.PaperField, "1"), new("market", SlipEndpoints.NoSlipShop), new("name", "Milch"), new("price", "1.20"),
+                new("date", Today.AddDays(-1).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)), new("total", "55.10")]);
+        Assert.Null(Drafts.ReceiptTextOf(id));
+        Assert.NotEmpty(Home.Prices.ByItem());
+        Assert.Empty(Home.ExportSlips.All());
+    }
+
+    [Fact]
+    public async Task AFormOfItsOwn_OffersNoWayAroundItsShop()
+    {
+        var (_, page, _) = await ScanAsync(Paper("Unbekannt", 1, "71,20"), "stamped");
+        Assert.DoesNotContain($"value=\"{SlipEndpoints.NoSlipShop}\"", page, StringComparison.Ordinal);
     }
 
     [Fact]

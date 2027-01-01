@@ -48,8 +48,9 @@ public static class ShoppingPriceEndpoints
                 ? markets.Favourites().FirstOrDefault(m => m.Id == form["market"].ToString())
                 : MarketTrip.Chosen(markets.Favourites(), list.TripMarketId());
             var home = Abroad.MarketCountry.Home(texts.Language, markets.Favourites());
-            // A customs form that gives no slip as it stands (no shop, no day) goes back before anything is saved.
-            var paper = fromReceipt && form.ContainsKey(Abroad.SlipEndpoints.PaperField);
+            // A customs form that gives no slip as it stands (no shop, no day) goes back before anything is saved,
+            // unless the person said its shop is none of theirs: then it is a receipt like any other.
+            var paper = fromReceipt && form.ContainsKey(Abroad.SlipEndpoints.PaperField) && form["market"] != Abroad.SlipEndpoints.NoSlipShop;
             if (paper && !Abroad.SlipEndpoints.Gives(form, shop, Receipts.ReceiptCheck.Day(form["date"], audiences.Today()), home))
             {
                 return Results.LocalRedirect(Back(file));

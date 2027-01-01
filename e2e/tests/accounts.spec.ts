@@ -80,17 +80,21 @@ async function remindersOnThisDevice(page: Page) {
   await writeFile(slips, JSON.stringify([{
     id: 'e2e-slip', marketId: 'node/1', market: 'Testladen Konstanz', country: 'DE', day: at.slice(0, 10), amount: 80, earns: true, stampedAt: at, redeemedAt: at,
   }]));
-  await row.click();
-  const take = page.locator('#reminders-TakeAlong');
-  await expect(take).not.toBeChecked();
-  const added = page.waitForResponse(r => r.url().endsWith('/reminders') && r.request().method() === 'POST');
-  await page.locator('label[for="reminders-TakeAlong"]').click();
-  expect((await added).status()).toBe(200);
-  await page.reload();
-  await expect(take).toBeChecked();
-  await page.goto('/profile');
-  await expect(row).toContainText('Ausfuhrscheine');
-  await rm(slips);
+  // Removed also when a step fails, so that the specs after this one start without it.
+  try {
+    await row.click();
+    const take = page.locator('#reminders-TakeAlong');
+    await expect(take).not.toBeChecked();
+    const added = page.waitForResponse(r => r.url().endsWith('/reminders') && r.request().method() === 'POST');
+    await page.locator('label[for="reminders-TakeAlong"]').click();
+    expect((await added).status()).toBe(200);
+    await page.reload();
+    await expect(take).toBeChecked();
+    await page.goto('/profile');
+    await expect(row).toContainText('Ausfuhrscheine');
+  } finally {
+    await rm(slips);
+  }
 
   // Off again: the server forgets the device.
   await row.click();

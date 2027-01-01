@@ -110,6 +110,17 @@ public sealed class DepartureTests : IDisposable
     }
 
     [Fact]
+    public async Task ATickWithoutAChosenMarket_EndsTheDayToo()
+    {
+        _ = StampedSlip();
+        ShopsOn(German, Today);
+        Home.WalkOrders.Record([new WalkTick("", "brot", "bakery", DateTimeOffset.UtcNow.AddDays(-1))]);
+        Assert.Contains(Chips, await Start(), StringComparison.Ordinal); // yesterday's says nothing about today
+        Home.WalkOrders.Record([new WalkTick("", "milch", "dairy", DateTimeOffset.UtcNow)]);
+        Assert.DoesNotContain(Chips, await Start(), StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void TheReminder_NamesTheThingsFirst_AndOnlyForThoseWhoWantIt()
     {
         var lines = new ReminderLines(["Lachs"], []) { Take = new TakeLine(Today.AddDays(1), TakeAlong.All, [TakeAlong.CoolBag]) };

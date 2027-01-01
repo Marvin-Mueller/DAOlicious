@@ -34,6 +34,9 @@ public static class SlipEndpoints
     /// <summary>Field of the receipt check: the customs form itself was scanned.</summary>
     public const string PaperField = "slip-paper";
 
+    /// <summary>Value of the shop on a scanned form with price rows: none of the listed shops, so only the prices are saved.</summary>
+    public const string NoSlipShop = "none";
+
     /// <summary>Field of a thing to take along: tapped on the start page, so the tap comes back there.</summary>
     public const string TodayField = "today";
 
@@ -104,7 +107,7 @@ public static class SlipEndpoints
 
     /// <summary>Whether the posted receipt earns a slip at all.</summary>
     internal static bool Gives(IFormCollection form, Market? shop, DateOnly? day, string? home) =>
-        shop is not null && day is { } bought && PaidPrice.TryParse(form[TotalField], out var total) && ExportSlip.Of(shop, bought, total, home) is not null;
+        shop is not null && day is { } bought && PaidPrice.TryParse(form[TotalField], out var total) && ExportSlip.Of(shop, bought, total, home) is { Earns: true };
 
     private static ExportSlip? Earned(IFormCollection form, ExportSlipStore slips, Market shop, DateOnly day, string? home, DateTimeOffset now) =>
         PaidPrice.TryParse(form[TotalField], out var total) && ExportSlip.Of(shop, day, total, home) is { } slip

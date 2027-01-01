@@ -78,6 +78,7 @@ else if (_reading is { } reading && (_slipOnly || (reading.Lines.Count > 0 && _i
             <div class="field">
                 <label for="receipt-date" class="field__label">@T["Receipt.Date"]</label>
                 <input id="receipt-date" name="date" type="date" class="input" required="@_paper" value="@_date.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)"
+                       min="@(_paper ? _today.AddDays(-(int)ReceiptCheck.MaxAge.TotalDays).ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture) : null)"
                        max="@_today.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)" />
             </div>
             @if (_shops.Count > 0 || !_slipOnly)
@@ -89,6 +90,11 @@ else if (_reading is { } reading && (_slipOnly || (reading.Lines.Count > 0 && _i
                         @foreach (var market in _shops)
                         {
                             <option value="@market.Id" selected="@(market.Id == _market?.Id)">@market.Name</option>
+                        }
+                        @if (_paper && !_slipOnly)
+                        {
+                            @* The form is from a shop that is not saved: its prices still count, without a slip. *@
+                            <option value="@SlipEndpoints.NoSlipShop">@T["Receipt.Market.None"]</option>
                         }
                     </select>
                 </div>

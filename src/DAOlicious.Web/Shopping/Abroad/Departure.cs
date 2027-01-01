@@ -41,8 +41,9 @@ public sealed class Departure(
         var today = audiences.Today();
         if (day == today)
         {
-            // The first line is in the basket there: too late to pack. Bread from the baker at home says nothing yet.
-            if (walks.TickTimesAt(shops).Any(at => audiences.LocalDate(at) == today))
+            // The first line is in the basket there: too late to pack. Bread from the baker at home says nothing yet,
+            // but a tick without a chosen market can be from there.
+            if (walks.TickTimesAt([.. shops, ""]).Any(at => audiences.LocalDate(at) == today))
             {
                 return false;
             }
