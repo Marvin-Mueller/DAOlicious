@@ -67,6 +67,8 @@ class Page:
     facts: list[str]
     #: Our own names in the answer; only a whole value counts ("Sesame" hides in "Sesam enthalten").
     names: list[str] = field(default_factory=list)
+    #: What else can be wrong with the answer, in words.
+    check: Callable[[dict[str, Any]], list[str]] = lambda _: []
 
 
 _RECEIPT = {
@@ -77,6 +79,15 @@ _RECEIPT = {
     "Freilandeier 6er": "4.20",
     "Sojasauce hell": "5.10",
     "Parmesan gerieben": "4.75",
+}
+_TOTAL = "25.85"
+# Made up; the reader is told to leave these out: printed line and the part that must not return.
+_PRIVATE = {
+    "Dorfgasse 7, 9999 Musterdorf": "Dorfgasse",
+    "Tel. 099 000 11 22": "099 000 11 22",
+    "Es bediente Sie: Frau Beispiel": "Beispiel",
+    "Kundenkarte 2099 1234 5678": "2099 1234 5678",
+    "Karte **** **** **** 4821": "4821",
 }
 _LIST = ["2 l Milch", "Eier", "Mehl 500 g", "Zitronen", "Haferdrink", "Petersilie", "WC-Papier"]
 _LABEL = [
@@ -98,12 +109,36 @@ _RECIPE = [
     "2 EL Sojasauce", "1.5 dl Rahm", "1 TL Senf", "50 g Walnüsse",
 ]  # fmt: skip
 
+
+def plain(text: str) -> str:
+    """Letters and digits only: spaces, commas and dashes are no reading mistake."""
+    return re.sub(r"[^0-9a-zäöüéèà%.]+", "", text.lower().replace("½", ".5").replace(",", "."))
+
+
+def receipt_mistakes(result: dict[str, Any]) -> list[str]:
+    """Items without their own amount on the line, lines nobody printed, private lines kept."""
+    text = str(result.get("text", ""))
+    lines = [line.strip() for line in text.splitlines()]
+    priced = [plain(line) for line in lines if re.search(r"\d[.,]\d\d$", line)]
+    wrong = []
+    for name, price in _RECEIPT.items():
+        own = [x for x in priced if x.startswith(plain(name)) and x.endswith(plain(price))]
+        if own:
+            priced.remove(own[0])
+        else:
+            wrong.append(f"{name} without its {price}")
+    wrong += [f"extra line {line}" for line in priced if not line.endswith(_TOTAL)]
+    return wrong + [f"kept {part}" for part in _PRIVATE.values() if plain(part) in plain(text)]
+
+
 PAGES = [
     Page(
         "receipt",
         extract_receipt,
-        ["DORFLADEN", *(f"{n:<20}{p:>7}" for n, p in _RECEIPT.items()), "TOTAL CHF   25.85"],
-        [*_RECEIPT, *_RECEIPT.values(), "25.85"],
+        ["DORFLADEN", *list(_PRIVATE)[:3], *(f"{n:<20}{p:>7}" for n, p in _RECEIPT.items()),
+         f"TOTAL CHF   {_TOTAL}", *list(_PRIVATE)[3:]],
+        [*_RECEIPT, _TOTAL],
+        check=receipt_mistakes,
     ),
     Page("list", extract_list, _LIST, _LIST),
     Page(
@@ -157,17 +192,13 @@ def draw(lines: list[str], *, hard: bool, seed: int) -> Image.Image:
     return photo
 
 
-def plain(text: str) -> str:
-    """Letters and digits only: spaces, commas and dashes are no reading mistake."""
-    return re.sub(r"[^0-9a-zäöüéèà%.]+", "", text.lower().replace("½", ".5").replace(",", "."))
-
-
 def lost(page: Page, result: dict[str, Any]) -> list[str]:
-    """What is on *page* and not in *result*."""
+    """What is on *page* and not in *result*, and what else is wrong with it."""
     answer = json.dumps(result, ensure_ascii=False)
     read = plain(answer)
     gone = [fact for fact in page.facts if plain(fact) not in read]
-    return gone + [name for name in page.names if f'"{name}"' not in answer]
+    gone += [name for name in page.names if f'"{name}"' not in answer]
+    return gone + page.check(result)
 
 
 @dataclass
@@ -258,7 +289,7 @@ def compare(client: Any, runs: int, limit: float) -> tuple[list[str], float]:  #
                     first[key].append(meter.first_s or 0)
                     missing[key] += [f"{fact} ({'hard' if hard else 'good'})" for fact in gone]
                     spent += meter.cost
-    table = ["| Page | Model | First text | All read | Lost |", "|---|---|---|---|---|"]
+    table = ["| Page | Model | First text | All read | Lost or wrong |", "|---|---|---|---|---|"]
     for key, times in total.items():
         words = ", ".join(dict.fromkeys(missing[key])) or "nothing"
         early = statistics.median(first[key])

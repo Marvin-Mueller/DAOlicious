@@ -106,8 +106,10 @@ seconds) and the cache file (in the DB's folder unless set) can be changed per h
 | Translation | `DAOLICIOUS_TRANSLATE` | `DAOLICIOUS_TRANSLATE_MODEL` (`claude-opus-5-5`) | `DAOLICIOUS_TRANSLATE_BUDGET_S` (`120`) | `DAOLICIOUS_TRANSLATE_CACHE` (`llm-translation-cache.sqlite`) | `llm_translate.py` |
 | Written variants | `DAOLICIOUS_VARIANTS` | `DAOLICIOUS_VARIANTS_MODEL` (`claude-opus-5-5`) | `DAOLICIOUS_VARIANTS_BUDGET_S` (`180`) | `DAOLICIOUS_VARIANTS_CACHE` (`llm-variant-cache.sqlite`) | `llm_variant.py` |
 
-Reading drafts and menu photos uses `DAOLICIOUS_LLM_MODEL` too (`extract_draft.py`,
-`menu_photo.py`).
+`DAOLICIOUS_LLM_MODEL` also covers recipes, labels, shopping lists, plate photos and a person in
+own words (`extract_draft.py`), menu photos (`menu_photo.py`) and a host's list (`host_list.py`).
+Receipts, the sorting of photos, menu designs and the stocktake always use their own small
+model, whatever the variable says.
 
 ## Keeping this page right
 

@@ -86,7 +86,8 @@ the volume), so re-imports cost nothing. There are no LLM calls at runtime.
   web app's time limit.
 - Deleting the secret in GitHub and redeploying also removes the key on Fly.
 - `DAOLICIOUS_LLM_MODEL` selects a different model (default `claude-opus-5-5`,
-  cheaper e.g. `claude-haiku-5-5`).
+  cheaper e.g. `claude-haiku-5-5`); which readers follow it:
+  [configuration.md](configuration.md).
 - API errors or unusable answers are reported on stderr; the heuristic then
   still applies and the import runs through.
 
