@@ -61,6 +61,15 @@ public static class DraftSaving
         return true;
     }
 
+    /// <summary>True while <paramref name="draftId"/> waits to be read or is being read.</summary>
+    public static bool IsReading(this IImportJobScheduler jobs, string draftId)
+    {
+        ArgumentNullException.ThrowIfNull(jobs);
+        return jobs.Recent(int.MaxValue).Any(job =>
+            job is { Kind: ImportJobKind.ExtractDraft, State: ImportJobState.Queued or ImportJobState.Running }
+            && job.DraftId == draftId);
+    }
+
     private static ImportJob? SaveJobOf(this IImportJobScheduler jobs, string draftId) =>
         jobs.Recent(int.MaxValue).FirstOrDefault(job =>
             job is { Kind: ImportJobKind.SaveDraft, State: ImportJobState.Queued or ImportJobState.Running }

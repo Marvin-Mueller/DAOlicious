@@ -8,7 +8,7 @@
    under "Today for" (`POST /week/fill`, `WeekFill`). It never touches a planned dish.
 2. **What may come** (`WeekFillMode.For`): every green dinner, plus a yellow one when everyone of the
    party gave it 4 or 5 stars; they cooked it with its substitutes before. Red never. What somebody of
-   the party answered "Tolerated it?" with "no" never comes, whatever its verdict. Deleted recipes,
+   the party answered "Tolerated it?" with "no", or whose "yes" was taken back by complaints, never comes, whatever its verdict. Deleted recipes,
    sides and desserts never come.
 3. **Everyone's taste takes turns** (`WeekFillTaste`, [learned taste](../plans/learned-taste.md)):
    the people's turns go round the week, every third evening asks for a dish nobody had yet, and what
@@ -25,7 +25,7 @@
    says what was there before, with one tap to take it back, as long as the meal still has the dish the swap brought and could
    itself be exchanged.
 7. **What cannot be exchanged:** breakfast, past days, sides and desserts, courses of an occasion, a
-   dish other days or the freezer live on, and portions from the freezer. Moving, removing and
+   dish other days or the freezer live on, one already cooked, and portions from the freezer. Moving, removing and
    planning by hand work as before.
 
 8. **A dish for one day** (`DayPicks`): "+" on a day, or its dashed "Abendessen", offers three dishes of

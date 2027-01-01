@@ -45,10 +45,11 @@ public sealed class WeekFillFavouritesTests
     [Fact]
     public void WhatSomeoneDidNotTolerate_NeverComes()
     {
-        RecipeListItem[] recipes = [Recipe("fine"), Recipe("liked-but-not-tolerated"), Recipe("not-tolerated"), Recipe("guest-only")];
+        RecipeListItem[] recipes = [Recipe("fine"), Recipe("liked-but-not-tolerated"), Recipe("not-tolerated"), Recipe("taken-back"), Recipe("guest-only")];
         var extras = Extras(
             Stars("liked-but-not-tolerated", 5, 5, new TriedEntry(Sam.Id, false, Rated)),
             new RecipeExtras("not-tolerated", Tried: [new TriedEntry(Alex.Id, false, Rated)]),
+            new RecipeExtras("taken-back", Tried: [new TriedEntry(Sam.Id, true, Rated, At: DateTimeOffset.UnixEpoch, Withdrawn: true)]),
             new RecipeExtras("guest-only", Tried: [new TriedEntry("guest", false, Rated)]));
 
         Assert.Equal(["fine", "guest-only"], Fill(recipes, extras).Order(StringComparer.Ordinal));

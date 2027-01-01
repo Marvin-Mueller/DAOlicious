@@ -33,12 +33,14 @@ public sealed partial class DraftStore
     /// Writes beside the file and moves the result over it: readers see the old or the new text,
     /// never a part. False when the draft was deleted meanwhile and there is nothing to write to.
     /// </summary>
-    private static bool WriteWhole(string path, string text)
+    private static bool WriteWhole(string path, string text) => WriteWhole(path, part => File.WriteAllText(part, text));
+
+    private static bool WriteWhole(string path, Action<string> write)
     {
         var part = $"{path}.{Guid.NewGuid():N}.part";
         try
         {
-            File.WriteAllText(part, text);
+            write(part);
             File.Move(part, path, overwrite: true);
             return true;
         }

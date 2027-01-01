@@ -11,7 +11,7 @@ namespace DAOlicious.Web.Planning;
 public static class WeekSwap
 {
     /// <summary>
-    /// Whether the meal can be exchanged: a lunch or dinner from today on that is cooked for itself.
+    /// Whether the meal can be exchanged: a lunch or dinner from today on that is cooked for itself and not cooked yet.
     /// A dish other days or the freezer live on stays, and so does a side or a dessert, which no
     /// dinner can stand in for. An occasion's courses belong together (docs/features/occasions.md).
     /// </summary>
@@ -27,7 +27,7 @@ public static class WeekSwap
         ArgumentNullException.ThrowIfNull(occasions);
         return meal.Day >= today
             && meal.Meal != MealSlot.Breakfast
-            && meal is { FromFreezer: false, FreezerPortions: 0 }
+            && meal is { FromFreezer: false, FreezerPortions: 0, Cooked: false }
             && !cookedIn.ContainsKey(meal.Id)
             && cookedIn.Values.All(m => m.Id != meal.Id)
             && occasions.All(o => o.Day != meal.Day || o.Meal != meal.Meal)

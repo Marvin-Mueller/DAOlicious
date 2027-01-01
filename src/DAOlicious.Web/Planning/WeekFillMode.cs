@@ -35,7 +35,8 @@ public sealed class WeekFillMode
     /// <summary>
     /// The fill for a party: every green dinner, plus the Yellow ones everyone of the party gave 4 or
     /// 5 stars (<see cref="RatingSummary.LikedByEveryone"/>; they cooked it with its substitutes
-    /// before). Nothing somebody of the party answered "Tolerated it?" with "no". Red never.
+    /// before). Nothing with a "Tolerated it?" answer of the party that is "no" or was taken back by
+    /// complaints. Red never.
     /// </summary>
     /// <param name="extras">Household changes per recipe id (stars and tolerance answers).</param>
     /// <param name="party">People the dishes are planned for.</param>
@@ -56,7 +57,7 @@ public sealed class WeekFillMode
 
         bool Tolerated(RecipeListItem r)
         {
-            return !(extras.GetValueOrDefault(r.Id)?.Tried ?? []).Any(t => !t.Tolerated && ids.Contains(t.PersonId));
+            return !(extras.GetValueOrDefault(r.Id)?.Tried ?? []).Any(t => t.Doubtful && ids.Contains(t.PersonId));
         }
     }
 

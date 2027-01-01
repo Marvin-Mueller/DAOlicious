@@ -2,7 +2,7 @@
 //  - without a connection the tap waits in the device's outbox (js/outbox.js) and the recipe opens;
 //  - "not tolerated" goes on at the question which ingredient it was: an enhanced post would drop
 //    the "#vertragen" of the redirect, so that one is a plain post;
-//  - leaving by another way forward (photo, own version, next version) takes the pantry's amounts out too.
+//  - leaving by another way forward (photo, own version, next version) takes the pantry's amounts out and stores what is left too.
 (() => {
     const finishForm = () => document.querySelector('form[data-cook-finish]');
     const wait = (form, submitter) => {
@@ -15,7 +15,8 @@
     };
     const settle = target => {
         const form = finishForm();
-        if (form?.dataset.cookFinish === 'pantry' && target.closest?.('[data-cook-left]')) wait(form);
+        const left = form?.querySelector('[name="left"]:checked')?.value ?? '0';
+        if ((form?.dataset.cookFinish === 'pantry' || left !== '0') && target.closest?.('[data-cook-left]')) wait(form);
     };
 
     window.addEventListener('submit', e => {

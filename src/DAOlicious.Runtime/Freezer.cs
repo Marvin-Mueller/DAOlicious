@@ -1,5 +1,11 @@
 namespace DAOlicious.Data;
 
+/// <summary>How the freezer's row of a dish stood when portions were put in, so exactly these can be taken back.</summary>
+/// <param name="On">The day they went in.</param>
+/// <param name="Before">Portions that were there already.</param>
+/// <param name="Since">The day those were frozen; null when there were none.</param>
+public sealed record FreezerPut(DateOnly On, int Before = 0, DateOnly? Since = null);
+
 /// <summary>
 /// What is in the freezer (docs/features/meal-prep.md point 5): cooked portions are pantry rows, not a
 /// list of their own. A row per dish (key <c>dish:&lt;recipe id&gt;</c>, department
@@ -83,6 +89,27 @@ public static class Freezer
             : [.. pantry
                 .Select(p => p.Key == key ? p with { Amounts = [new PantryAmount(Math.Max(0, Portions(p) - portions), null)] } : p)
                 .Where(p => p.Key != key || Portions(p) > 0)];
+    }
+
+    /// <summary>
+    /// Takes portions back that <see cref="PutIn"/> added. Nothing happens once the row is gone or was
+    /// filled again on another day: then those portions were eaten and these are others. The day the
+    /// older portions were frozen comes back, unless more came in on the same day.
+    /// </summary>
+    public static IReadOnlyList<PantryItem> TakeBack(IReadOnlyList<PantryItem> pantry, string recipeId, int portions, FreezerPut put)
+    {
+        ArgumentNullException.ThrowIfNull(pantry);
+        ArgumentNullException.ThrowIfNull(put);
+        var key = Key(recipeId ?? "");
+        if (pantry.FirstOrDefault(p => p.Key == key) is not { } row || row.Added != put.On)
+        {
+            return pantry;
+        }
+
+        var rest = TakeOut(pantry, recipeId ?? "", portions);
+        return put.Since is { } since && Portions(row) <= put.Before + portions
+            ? [.. rest.Select(p => p.Key == key ? p with { Added = since } : p)]
+            : rest;
     }
 
     /// <summary>

@@ -70,6 +70,7 @@ public sealed class WeekSwapTests
         Assert.False(WeekSwap.CanSwap(meal, NoBatch, [], ["dessert"], Monday));
         Assert.False(WeekSwap.CanSwap(meal, NoBatch, [], main, Monday.AddDays(1)));
         Assert.False(WeekSwap.CanSwap(meal with { FreezerPortions = 2 }, NoBatch, [], main, Monday));
+        Assert.False(WeekSwap.CanSwap(meal with { Cooked = true }, NoBatch, [], main, Monday));
         Assert.False(WeekSwap.CanSwap(meal with { FromFreezer = true }, NoBatch, [], main, Monday));
         Assert.False(WeekSwap.CanSwap(meal, NoBatch, [new Occasion("o", Monday, MealSlot.Dinner, "Fest", new TimeOnly(18, 0))], main, Monday));
         Assert.True(WeekSwap.CanSwap(meal, NoBatch, [new Occasion("o", Monday, MealSlot.Lunch, "Fest", new TimeOnly(12, 0))], main, Monday));

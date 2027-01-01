@@ -32,6 +32,9 @@ public static class RecipeVoiceEndpoints
     /// <summary>The new photo of a recording that was there already was not stored.</summary>
     public const string PhotoNotChanged = "foto-wechsel";
 
+    /// <summary>The household has no room for the recording.</summary>
+    public const string NoRoom = "speicher";
+
     /// <summary>Anchor of the recordings on the recipe page.</summary>
     public const string Anchor = "voices";
 
@@ -133,7 +136,7 @@ public static class RecipeVoiceEndpoints
         // A photo that does not work never costs the recording: it can be added again.
         var (refused, photo) = SavePhoto(form, voices);
         var added = new VoiceRecording(file, today, by, photo, file is null ? $"{Guid.NewGuid():N}" : null);
-        var (stored, oldPhoto) = extras.AddVoice(id, added);
+        var (stored, oldPhoto, _) = extras.AddVoice(id, added);
         if (!stored)
         {
             voices.Delete(added);
