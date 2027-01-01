@@ -55,3 +55,4 @@ the maintainer. The maintainer can reopen any line; then delete the line and add
 | 2026-12-25 | A model reads the one-sentence diary entry | complaints are health data and would leave the household, with a cost and a wait, for something fixed words can do ([diary-sentence.md](../features/diary-sentence.md)) |
 | 2026-12-25 | The one-sentence diary entry is stored at once, with an undo | a misread complaint would count in the hints and threshold offers unnoticed; a sheet shows it first |
 | 2026-12-25 | Medicines as something the scan recognises (ADR 0095) | the app knows foods, not active ingredients or interactions; an answer beside a medicine would read like medical advice, which the app never gives |
+| 2027-01-01 | Saying once "this is your usual market now", with an undo | the market simply comes first, and a choice by hand always wins ([learned-market.md](../features/learned-market.md)); one more message would interrupt without anything to decide |

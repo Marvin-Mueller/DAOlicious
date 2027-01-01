@@ -27,7 +27,7 @@ from pathlib import Path
 from typing import Any
 
 from daolicious_ingest.draft_error import DraftError
-from daolicious_ingest.draft_media import MAX_FILES, file_blocks
+from daolicious_ingest.draft_media import MAX_FILES, beside_blocks, file_blocks
 from daolicious_ingest.draft_uploads import uploads_of
 from daolicious_ingest.found_so_far import FoundSoFar, finished_parts
 from daolicious_ingest.llm_answer import ask_claude
@@ -108,7 +108,7 @@ def extract_receipt(
     if len(text) < _MIN_PDF_TEXT_CHARS:
         if client is None:
             raise DraftError("llm_off")
-        blocks = file_blocks(inputs)
+        blocks = [*file_blocks(inputs), *beside_blocks(draft_dir)]
         prompt = {"type": "text", "text": "Transcribe this receipt."}
         answer = ask_claude(
             client,

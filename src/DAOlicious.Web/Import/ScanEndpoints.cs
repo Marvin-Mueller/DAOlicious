@@ -85,6 +85,12 @@ public static class ScanEndpoints
     /// <summary>Address of a scan.</summary>
     public static string PageHref(string id, Guid? job = null) => $"{Path}/{id}" + (job is null ? "" : $"?{JobParam}={job}");
 
+    /// <summary>Query key that lists everything that came with a scan.</summary>
+    public const string ThingsParam = "things";
+
+    /// <summary>Address of the list of everything that came with a scan.</summary>
+    public static string ThingsHref(string id) => $"{Path}/{id}?{ThingsParam}=1";
+
     /// <summary>Address of the scanned photo itself.</summary>
     public static string PhotoHref(string id) => $"{Path}/{id}/photo";
 

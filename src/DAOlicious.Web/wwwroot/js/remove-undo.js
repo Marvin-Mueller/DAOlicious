@@ -113,9 +113,14 @@
         e.preventDefault();
         window.dao.refresh(path ? removedHere.get(path).drop : dropOf(form));
     });
+    // A form whose button is gone afterwards names where the keyboard goes on.
+    let after = null;
+    document.addEventListener('submit', e => { after = e.target.dataset.focusAfter ?? after; });
     window.Blazor?.addEventListener('enhancedload', () => {
         hideWaiting();
         focusRestored();
+        if (after && document.activeElement === document.body) document.getElementById(after)?.focus({ preventScroll: true });
+        after = null;
     });
     hideWaiting();
 })();
