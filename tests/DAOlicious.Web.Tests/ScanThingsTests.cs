@@ -114,7 +114,6 @@ public sealed class ScanThingsTests : IDisposable
         var things = Drafts.ThingsOf(IdIn(address));
 
         var page = await PageAsync(address);
-        Assert.DoesNotContain("data-import-ended", page, StringComparison.Ordinal);
         Assert.Contains("Suppe", page, StringComparison.Ordinal);
         Assert.Contains("Apfel?", page, StringComparison.Ordinal);
         Assert.Contains("action=\"/history/undo\"", page, StringComparison.Ordinal);
@@ -128,6 +127,20 @@ public sealed class ScanThingsTests : IDisposable
 
         var state = JsonElement.Parse(await _client.GetStringAsync(new Uri($"/scan/{things[0]}/state", UriKind.Relative)));
         Assert.Equal(things.Skip(1), state.GetProperty("things").EnumerateArray().Select(static t => t.GetString()));
+    }
+
+    [Fact]
+    public async Task Upload_OfSeveralThings_SaysInTheRowWhatIsRead_NotInAMessageToo()
+    {
+        var address = await UploadAsync(RecipeAndList, photos: 4);
+        var recipe = Drafts.ScanTargetOf(Drafts.ThingsOf(IdIn(address))[0])!.DraftId;
+        var job = Jobs.Recent(20).Single(j => j.Kind == ImportJobKind.ExtractDraft && j.DraftId == recipe);
+
+        // A phone that showed the reader at work would be told on the next page.
+        using var phone = _app.CreateClient(new WebApplicationFactoryClientOptions { HandleCookies = false });
+        phone.DefaultRequestHeaders.Add("Cookie", $"dao-adding={job.Id:N}");
+        Assert.Contains("data-import-ended", await phone.GetStringAsync(new Uri("/shopping", UriKind.Relative)), StringComparison.Ordinal);
+        Assert.DoesNotContain("data-import-ended", await phone.GetStringAsync(new Uri(address, UriKind.RelativeOrAbsolute)), StringComparison.Ordinal);
     }
 
     /// <summary>The list on the same picture must not end up among the recipe's ingredients, nor the other way round.</summary>

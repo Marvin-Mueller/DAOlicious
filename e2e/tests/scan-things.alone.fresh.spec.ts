@@ -18,6 +18,8 @@ test('Scan: a recipe and a shopping list in one upload get a row each, and none 
   await expect(recipe).toBeVisible({ timeout: 60_000 });
   await expect(undo).toBeVisible({ timeout: 60_000 });
   await expect(page).toHaveURL(/\/scan\/[0-9a-f]{32}/);
+  // The rows say it: no message on top.
+  await expect(page.locator('[data-import-ended]')).toHaveCount(0);
   await expectNoHorizontalScroll(page);
 
   // What was added at once is taken back right here.

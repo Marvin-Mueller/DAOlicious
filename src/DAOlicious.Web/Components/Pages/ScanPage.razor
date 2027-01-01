@@ -240,6 +240,16 @@ else
         // Who comes from the upload sees all of it; a row leads to one thing.
         _listed = (JobId is not null || Things is not null) && Drafts.ThingsOf(ScanId).Count > 0;
         _among = _listed ? null : Drafts.ThingsBehind(ScanId);
+        // Their rows say what is read: no message on top of it. Here, as the layout asks for the message
+        // before the rows are built.
+        foreach (var id in _listed ? Drafts.ThingsOf(ScanId) : [])
+        {
+            if (ScanProgress.Of(id, null, Drafts, Jobs) is { Phase: ScanPhase.Ready, Kind: ScanKind.Recipe } && Drafts.ScanTargetOf(id) is { } read)
+            {
+                ImportActivity.SeeDraft(Jobs, read.DraftId, HttpContext);
+            }
+        }
+
         if (!_kept || Choosing || _listed)
         {
             return;

@@ -45,12 +45,6 @@
     private Row RowOf(string id)
     {
         var progress = ScanProgress.Of(id, null, Drafts, Jobs);
-        if (progress is { Phase: ScanPhase.Ready, Kind: ScanKind.Recipe } && Drafts.ScanTargetOf(id) is { } read)
-        {
-            // Its row says so: no message on top of it.
-            ImportActivity.SeeDraft(Jobs, read.DraftId, HttpContext);
-        }
-
         var waits = progress.Phase is ScanPhase.Working or ScanPhase.Reading;
         var added = progress.Phase == ScanPhase.Added && HttpContext is { } http ? AddedPart.Find(http, Drafts.AddedFrom(id), T) : null;
         // Taken back: perhaps it was something else, so the photo asks.
